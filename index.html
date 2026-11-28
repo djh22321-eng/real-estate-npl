@@ -8686,7 +8686,8 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
         </div>
       </div>`
     ].join('');
-    $$('#rights-addr-result [data-copy-addr]').forEach((b) => b.onclick = async () => {
+    $$('#rights-addr-result [data-copy-addr]').forEach((b) => b.onclick = async (e) => {
+      e.stopPropagation();          // 문서 공통 복사 처리와 겹쳐 알림이 두 번 뜨지 않게
       await copyText(b.dataset.copyAddr);
       toast('ok', '주소를 복사했습니다', '인터넷등기소·토지이음 검색창에 붙여넣으세요(Ctrl+V).');
     });
