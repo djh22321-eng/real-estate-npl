@@ -920,6 +920,14 @@ body{
 .quick-rail .btn{color:var(--ink-2)}
 .quick-rail .btn:hover{background:#fffdf8;border-color:var(--line)}
 
+/* ---------------------------------------------------------------- 권리분석 · 주소로 조회 */
+.addr-panel{margin-bottom:16px}
+.addr-panel .search-box{margin-top:0}
+.addr-panel .metric-grid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+.addr-panel .map-btn{white-space:nowrap}
+.addr-panel .note b{color:var(--ink)}
+@media (max-width:760px){.addr-panel .metric-grid{grid-template-columns:1fr 1fr}}
+
 /* ---------------------------------------------------------------- 대출 검색 */
 .loan-head{display:flex;align-items:center;gap:14px;padding:16px 18px;flex-wrap:wrap}
 .loan-head-main{flex:1;min-width:240px}
@@ -1530,6 +1538,22 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
 
       <!-- ==================== 권리분석 ==================== -->
       <section class="view hidden" id="view-rights">
+        <div class="card addr-panel" id="rights-addr-card">
+          <div class="card-head">
+            <h3>주소로 권리 확인</h3>
+            <span class="chip">주소 검색 · 원클릭 열람</span>
+            <div class="right"><span class="tiny muted">물건함 10건과 자동 대조</span></div>
+          </div>
+          <div class="panel-body">
+            <div class="search-box">
+              <input class="inp" id="rights-addr" placeholder="예: 경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호 · 단지명만 넣어도 됩니다">
+              <button class="btn primary" id="btn-rights-addr">주소로 조회</button>
+              <button class="btn sm" id="btn-rights-addr-clear">지우기</button>
+            </div>
+            <div class="row" id="rights-addr-quick" style="margin-top:8px;gap:5px"></div>
+            <div id="rights-addr-result"></div>
+          </div>
+        </div>
         <div class="split wide">
           <div class="card sticky-col">
             <div class="card-head"><h3>등기부 입력</h3><span class="chip">PDF · 텍스트</span></div>
@@ -2873,6 +2897,12 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     if (seizures.length >= 3) {
       flags.push({ code: 'MULTI_SEIZURE', label: '다수 채권자 경합', level: 'low', weight: 8,
         detail: `압류·가압류·경매가 ${seizures.length}건입니다. 배당 순위가 복잡해집니다.` });
+    } else if (seizures.length && !flags.some((f) => f.code === 'SENIOR_SEIZURE')) {
+      const kinds = [];
+      if (seizures.some((e) => e.category === 'auction')) kinds.push('경매개시결정');
+      if (seizures.some((e) => ['seizure', 'provisional_seizure'].includes(e.category))) kinds.push('압류·가압류');
+      flags.push({ code: 'SEIZURE_PRESENT', label: '압류·경매개시결정 등기', level: 'low', weight: 6,
+        detail: `${kinds.join('·')}이 ${seizures.length}건 있습니다. 말소기준권리보다 뒤면 경매로 소멸해 배당으로 정리되지만, 배당 순위와 잔액은 매각물건명세서로 확인하세요.` });
     }
     const owner = (reg.owner || {}).name || '';
     if (/(캐나다|미국|중국|일본|대만|호주|영국|독일|프랑스|러시아|베트남)/.test(owner)) {
@@ -2925,6 +2955,10 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     }
     flags.sort((a, b) => (b.weight || 0) - (a.weight || 0));
     const score = Math.min(100, flags.reduce((s, f) => s + (f.weight || 0), 0));
+    // 근저당·압류 집계 — 화면 요약과 테스트가 같은 숫자를 봅니다.
+    const liveEntries = (reg.entries || []).filter((e) => !e.canceled);
+    const mortgages = liveEntries.filter((e) => e.category === 'mortgage');
+    const seizureEntries = liveEntries.filter((e) => ['seizure', 'provisional_seizure', 'auction'].indexOf(e.category) >= 0);
     return {
       ok: true, address: reg.address, kind: reg.kind, owner: reg.owner,
       baseRight: base.baseRight, timeline, assumed, extinguished, canceled: base.canceled,
@@ -2932,6 +2966,12 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
       assumedFromRegistry: registryAssumed,
       assumedFromTenant: tenantAssumed,
       assumedUnknown: assumed.filter((t) => !t.amount).length,
+      mortgageTotal: mortgages.reduce((s, e) => s + (e.amount || 0), 0),
+      mortgageCount: mortgages.length,
+      mortgageUnknown: mortgages.filter((e) => !e.amount).length,
+      seizureCount: seizureEntries.length,
+      seizureItems: seizureEntries.map((e) => ({ purpose: e.purpose, date: e.date, holder: e.holder, amount: e.amount })),
+      hasAuctionStart: liveEntries.some((e) => /경매개시결정|임의경매|강제경매/.test(String(e.purpose || ''))),
       tenant, flags, score, signal: signalFor(score),
       checklist: buildChecklist(reg, base, tenant, opts.itemType),
       counts: reg.counts, warnings: reg.warnings || [], titleSection: reg.titleSection
@@ -3722,6 +3762,16 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
 
   // ============================================================ 통합 검색 허브
   const SEARCH_SOURCES = [
+    // --- 한방부동산과 연동된 매물 검증 채널 (2026-11 추가) ---
+    { id: 'karhanbang', name: '한방부동산', cat: 'hanbang', url: 'https://karhanbang.com/main/', paid: false, verified: true,
+      check: '한방 검증 매물 · 권리·가격 검증 리포트',
+      tip: '한방이 검증한 매물과 권리·가격 리포트를 봅니다. 사이트 안 검색창에는 검색어를 복사해 붙여넣으세요.' },
+    { id: 'r114', name: '부동산R114', cat: 'hanbang', url: 'https://www.r114.com/', paid: false, verified: true,
+      check: '아파트 시세·분양·입주 분석 · 한방 검증 매물 공식 연동',
+      tip: '한방 검증 매물이 공식 연동되어 있습니다. 단지 시세와 입주 물량을 함께 확인하세요.' },
+    { id: 'ddangzipgo', name: '땅집고 AI부동산', cat: 'hanbang', url: 'https://realty.chosun.com/', paid: false, verified: true,
+      check: '한방 매물 실시간 연동 · AI 시세·권리 분석 기사',
+      tip: '한방 매물이 실시간으로 연동됩니다. 경매·급매 기사와 AI 분석을 함께 봅니다.' },
     { id: 'bdsplanet', name: '부동산플래닛', cat: 'commercial', url: 'https://www.bdsplanet.com/', paid: true,
       check: '상업용·업무용 실거래가 · AI 시세 · 노후도',
       tip: '빌딩·상가의 최근 실거래와 ㎡당 단가, 공실 위험을 봅니다. 호가와 실거래가의 차이를 먼저 확인하세요.' },
@@ -3778,6 +3828,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
       tip: '계약 직전 발급용 등기부(말소사항 포함)로 권리를 다시 확인하세요.' }
   ];
   const SEARCH_CATEGORIES = {
+    hanbang: { label: '한방 검증·실시간 연동', desc: '한방부동산과 묶여 있는 매물·시세 채널' },
     commercial: { label: '상업용·실거래', desc: '시세와 임대 호가를 확인' },
     auction: { label: '경매·공매', desc: '권리와 기일을 확인' },
     npl: { label: 'NPL 판매법인', desc: '담보 채권 매각 목록' },
@@ -3792,9 +3843,82 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
       return Object.assign({}, s, {
         href: s.url, query: q, status, searchHref,
         openHref: status === 'closed' ? searchHref : s.url,
+        verified: !!s.verified,
         domain: s.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
       });
     });
+  }
+
+  // ============================================================ 주소로 권리 확인 (권리분석 창)
+  // 주소만으로 등기부를 자동 수집할 수는 없습니다(인터넷등기소 공개 API 없음 · 1건 700원 유료 열람).
+  // 그래서 ① 물건함 매칭 ② 원클릭 열람 링크 ③ 등기부 PDF/텍스트 판독으로 바로 잇습니다.
+  const ADDRESS_SITES = [
+    { id: 'iros', name: '대법원 인터넷등기소', url: 'https://www.iros.go.kr/', badge: '유료 700원',
+      check: '등기사항전부증명서 열람·발급', tip: '열람 700원 · 발급 1,000원. 주소를 붙여넣고 열람하기를 누르세요.' },
+    { id: 'eum', name: '토지이음', url: 'https://www.eum.go.kr/', badge: '무료',
+      check: '용도지역·토지이용규제·건폐율', tip: '지번으로 검색하면 용도지역과 규제가 한 번에 나옵니다.' },
+    { id: 'gov', name: '정부24 건축물대장', url: 'https://www.gov.kr/', badge: '무료',
+      check: '건축물대장·위반건축물·사용승인', tip: '위반건축물 표기가 있으면 대출·보험·명도에 영향이 있습니다.' },
+    { id: 'court', name: '대법원 경매정보', url: 'https://www.courtauction.go.kr/', badge: '무료',
+      check: '경매 사건·감정평가서·매각물건명세서', tip: '주소로 사건을 찾으려면 법원별 물건검색에서 지번을 넣으세요.' },
+    { id: 'naverland', name: '네이버부동산', url: 'https://land.naver.com/', badge: '무료',
+      check: '시세·호가·매물·전세가율', tip: '같은 단지·평형의 호가와 최근 거래를 비교합니다.' }
+  ];
+  const ADDRESS_NOTICE = {
+    title: '주소만으로 등기부를 자동으로 가져올 수는 없습니다',
+    text: '대법원 인터넷등기소는 공개 API가 없고 1건 열람에 700원이 듭니다. 그래서 이 화면은 ① 물건함에 있는 물건은 바로 권리분석을 띄우고 ② 새 주소는 원클릭 열람으로 열고 ③ 내려받은 등기부 PDF·텍스트를 아래에서 자동 판독하는 순서로 이어집니다.',
+    fee: 700
+  };
+
+  function normalizeAddress(value) {
+    return String(value === undefined || value === null ? '' : value).toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/[.,()[\]{}'"`·ㆍ、\/\\:;~!?\-_]/g, '');
+  }
+
+  function addressTokens(query) {
+    return String(query || '').trim().split(/\s+/)
+      .map((t) => t.trim()).filter((t) => t.length >= 2)
+      .map((t) => ({ raw: t, key: normalizeAddress(t) })).filter((t) => t.key);
+  }
+
+  function addressLookupLinks(address) {
+    const q = String(address || '').trim();
+    return ADDRESS_SITES.map((s) => Object.assign({}, s, {
+      query: q, href: s.url,
+      searchHref: 'https://search.naver.com/search.naver?query=' + encodeURIComponent([s.name, q].filter(Boolean).join(' ')),
+      domain: s.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    }));
+  }
+
+  function matchPropertyByAddress(query, properties) {
+    const q = String(query || '').trim();
+    const tokens = addressTokens(q);
+    const out = { ok: false, query: q, tokens: tokens.map((t) => t.raw), match: null, candidates: [], notice: ADDRESS_NOTICE };
+    if (!q) return out;
+    const qn = normalizeAddress(q);
+    const rows = (properties || []).map((p) => {
+      const name = normalizeAddress(p.name);
+      const addr = normalizeAddress(p.address);
+      const hay = name + addr + normalizeAddress(p.region);
+      const hitTokens = tokens.filter((t) => hay.indexOf(t.key) >= 0);
+      const missedTokens = tokens.filter((t) => hay.indexOf(t.key) < 0);
+      const ratio = tokens.length ? hitTokens.length / tokens.length : 0;
+      let score = 0, reason = '';
+      if (qn && name && name === qn) { score = 100; reason = '물건명이 정확히 일치'; }
+      else if (qn && qn.length >= 6 && addr && addr.indexOf(qn) >= 0) { score = 94; reason = '주소가 일치'; }
+      else if (qn && qn.length >= 4 && hay.indexOf(qn) >= 0) { score = 90; reason = '주소·물건명에 포함'; }
+      if (score < 90 && tokens.length) {
+        const partial = Math.round(40 + 45 * ratio);
+        if (ratio > 0 && partial > score) { score = partial; reason = '입력한 ' + tokens.length + '개 항목 중 ' + hitTokens.length + '개 일치'; }
+      }
+      if (tokens.length === 1 && tokens[0].raw.length < 4) score = Math.min(score, 62);
+      return { property: p, score, reason, ratio,
+        hitTokens: hitTokens.map((t) => t.raw), missedTokens: missedTokens.map((t) => t.raw) };
+    }).filter((r) => r.score >= 55).sort((a, b) => b.score - a.score);
+    out.candidates = rows.slice(0, 3);
+    if (rows.length && rows[0].score >= 70) { out.ok = true; out.match = rows[0]; }
+    return out;
   }
 
   // ============================================================ 외부 텍스트 파서
@@ -4560,6 +4684,8 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
   const RE = {
     PYEONG, ZONE_TABLE, SMALL_DEPOSIT, FLAG_CATALOG, CATEGORY_LABEL, CLAIM_KINDS, RADAR_TYPES,
     SEARCH_SOURCES, SEARCH_CATEGORIES, EXTERNAL_FIELD_LABEL, REDEV_STAGES, CONTRACT_FORMS,
+    ADDRESS_SITES, ADDRESS_NOTICE, addressLookupLinks, matchPropertyByAddress,
+    normalizeAddress, addressTokens,
     searchLinks, parseExternalText, parseAmountText, moneyAfter,
     rentValuation, valuationThree, acquisitionTaxDetail, capitalGainsTax, holdingTax, taxBundle,
     bracketRate, CGT_BRACKETS, PROPERTY_TAX_BRACKETS, CB_TAX_BRACKETS,
@@ -6693,7 +6819,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     radarFilters: { types: [], regions: [], minDiscount: 20, maxInvestment: 0 },
     agent: { running: false, intervalMinutes: 60, lastScan: null, scans: 0, alerts: [], briefings: [], unread: 0 },
     auctionPropId: null, rightsResult: null, marketKind: 'apartment',
-    modalProp: null, modalTab: 'summary'
+    modalProp: null, modalTab: 'summary', addressLookup: null
   };
   window.__RE_STATE__ = state;
 
@@ -7832,7 +7958,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     market: ['시세·투자성 분석', '아파트·토지·건물의 5단계 투자 의견'],
     agent: ['24시간 AI 에이전트', '주기 스캔 · 브리핑 · 알림'],
     settings: ['설정', '공공데이터 키, 스캔 주기, 알림 채널'],
-    search: ['통합 검색', '18개 포털·기관을 한 번에 열고, 복사한 글은 자동 해석'],
+    search: ['통합 검색', '포털·기관을 한 번에 열고, 복사한 글은 자동 해석'],
     valuation: ['평가·세금 계산기', '월세 적정가 · 3대 평가공식 · 취득·양도·보유세'],
     redev: ['재개발·재건축·뉴타운', '입주권 수익 예측과 단계별 확인 사항'],
     contract: ['계약서·전자계약', '근저당 설정·말소부터 양수도·입주권까지 자동 작성 → 인쇄·전자계약 연결'],
@@ -8022,6 +8148,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
       if (e.dataTransfer.files[0]) handlePdf(e.dataTransfer.files[0]);
     });
     $('#rights-prop').onchange = (e) => pickRightsProperty(e.target.value);
+    initRightsAddress();
     $('#btn-market-run').onclick = runMarket;
     $$('#market-tabs button').forEach((b) => b.onclick = () => {
       state.marketKind = b.dataset.kind;
@@ -8460,6 +8587,177 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
       </div>`;
   }
 
+  // ================================================================== 권리분석 · 주소로 조회
+  const ADDR_QUICK = ['덕소마리드블랑 205호', '선학대진아파트 64㎡', '마곡우림필유 102동 108호', '서울 강남구 역삼동 123-45'];
+
+  function renderAddressEmpty() {
+    const box = $('#rights-addr-result');
+    if (!box || state.addressLookup) return;
+    box.innerHTML = `<div class="note" style="margin-top:10px">주소나 단지명을 넣고 <b>[주소로 조회]</b>를 누르면
+      물건함과 대조해 등기부·권리분석·시세·위험도를 바로 보여 드리고, 물건함에 없는 새 주소는
+      인터넷등기소·토지이음·정부24·경매정보·네이버부동산으로 한 번에 열어 드립니다.</div>`;
+  }
+
+  function addressLinksHtml(links) {
+    return `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">
+      ${links.map((s) => `<a class="map-btn" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer"
+        title="${esc(s.check)} · ${esc(s.tip)}">🔗 ${esc(s.name)} <span class="tiny muted" style="font-weight:600">${esc(s.badge)}</span> ↗</a>`).join('')}
+      <button class="btn ghost sm" data-copy-addr="${esc(links.length ? links[0].query : '')}">📋 주소 복사</button>
+    </div>`;
+  }
+
+  function addressNoticeHtml() {
+    const n = RE.ADDRESS_NOTICE;
+    return `<div class="note" style="margin-top:10px;border-style:solid;background:#fffdf6">
+      <b>${esc(n.title)}</b><br>${esc(n.text)}</div>`;
+  }
+
+  function rightsSnapshot(p) {
+    if (!p.registryText) return null;
+    try {
+      const reg = RE.parseRegistry(p.registryText);
+      if (!reg || !reg.entries || !reg.entries.length) return null;
+      return RE.analyzeRights(reg, { marketValue: p.marketPrice || 0, itemType: p.type });
+    } catch (e) { return null; }
+  }
+
+  function addressMatchHtml(res) {
+    const m = res.match;
+    const p = m.property;
+    const r = rightsSnapshot(p);
+    const disc = p.marketPrice && p.askPrice ? 1 - p.askPrice / p.marketPrice : null;
+    const sig = r ? r.signal : null;
+    const color = sig ? (sig.color === 'green' ? 'green' : sig.color === 'red' ? 'red' : 'amber') : 'gray';
+    return `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--teal)">
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <span class="chip">물건함에서 찾음 · ${Math.round(m.score)}점</span>
+        <span class="tag">${esc(m.reason)}</span>
+        <span class="tag">${esc(TYPE_LABEL[p.type] || p.type || '물건')}</span>
+        ${sig ? `<span class="badge ${color}">${esc(sig.label)} ${r.score}</span>` : ''}
+        <div class="spacer"></div>
+        <span class="tiny muted">${esc((m.hitTokens || []).join(' · '))}</span>
+      </div>
+      <h3 style="margin-top:8px;font-size:16px">${esc(p.name)}</h3>
+      <p class="small muted" style="margin-top:3px">${esc(p.address || '주소 미등록')}</p>
+      <div class="metric-grid" style="margin-top:12px">
+        <div class="metric"><small>말소기준권리</small><b style="font-size:13.5px">${r && r.baseRight ? esc(r.baseRight.date + ' ' + r.baseRight.purpose) : '없음'}</b></div>
+        <div class="metric"><small>인수 금액</small><b style="font-size:13.5px">${r && r.assumedTotal ? money(r.assumedTotal) : '없음'}</b></div>
+        <div class="metric"><small>근저당 채권최고액 합계</small><b style="font-size:13.5px">${r && r.mortgageTotal ? money(r.mortgageTotal) : '-'}</b></div>
+        <div class="metric"><small>시세 대비</small><b style="font-size:13.5px">${disc === null ? '-' : (disc >= 0 ? '-' : '+') + Math.abs(disc * 100).toFixed(1) + '%'}</b></div>
+      </div>
+      ${r && r.flags && r.flags.length ? `<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:10px">
+        ${r.flags.slice(0, 4).map((f) => `<span class="badge ${f.level === 'high' ? 'red' : f.level === 'medium' ? 'amber' : 'gray'}">${esc(f.label)}</span>`).join('')}</div>` : ''}
+      <div class="row" style="margin-top:12px;gap:6px;flex-wrap:wrap">
+        ${p.registryText ? `<button class="btn primary sm" data-addr-rights="${esc(p.id)}">권리분석 결과 보기</button>`
+          : `<button class="btn primary sm" data-addr-pdf="1">등기부 PDF 올리기</button>
+             <button class="btn sm" data-addr-paste="1">등기부 텍스트 붙여넣기</button>`}
+        <button class="btn sm" data-addr-open="${esc(p.id)}">물건 상세 보기</button>
+      </div>
+      ${r ? `<div class="tiny muted" style="margin-top:7px">등기 판독 — 인수 ${r.assumed.length}건 · 소멸 ${r.extinguished.length}건 · 압류·경매 ${r.seizureCount || 0}건${p.registryText ? ' · 아래에 전체 타임라인이 표시됩니다' : ''}</div>` : ''}
+    </div>`;
+  }
+
+  function addressEmptyMatchHtml(res) {
+    const cand = res.candidates || [];
+    return `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--gold)">
+      <div class="row"><span class="chip">새 주소</span><b style="font-size:14px">물건함 ${state.properties.length}건에 없는 주소입니다</b></div>
+      <p class="small muted" style="margin-top:5px">아래 원클릭 열람으로 바로 확인하고, 내려받은 등기부 PDF·텍스트를 넣으면 이 프로그램이 권리를 판독합니다.</p>
+      ${cand.length ? `<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:8px"><span class="tiny muted">비슷환 물건</span>
+        ${cand.map((c) => `<button class="fchip" data-addr-pick="${esc(c.property.name)}">${esc(c.property.name)} · ${Math.round(c.score)}점</button>`).join('')}</div>` : ''}
+    </div>`;
+  }
+
+  function renderAddressResult(res) {
+    const box = $('#rights-addr-result');
+    if (!box) return;
+    box.innerHTML = [
+      res.ok ? addressMatchHtml(res) : addressEmptyMatchHtml(res),
+      `<div class="card card-pad" style="margin-top:12px">
+        <div class="row"><b style="font-size:13.5px">원클릭 열람</b><span class="tag">${esc(res.query)}</span>
+          <div class="spacer"></div><span class="tiny muted">새 탭으로 열립니다</span></div>
+        ${addressLinksHtml(res.links || RE.addressLookupLinks(res.query))}
+        ${addressNoticeHtml()}
+        <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
+          <button class="btn primary sm" data-addr-pdf="1">📄 등기부 PDF 올리기</button>
+          <button class="btn sm" data-addr-paste="1">📝 등기부 텍스트 붙여넣기</button>
+          <span class="tiny muted">등기를 내려받으면 여기서 바로 판독합니다</span>
+        </div>
+      </div>`
+    ].join('');
+    $$('#rights-addr-result [data-copy-addr]').forEach((b) => b.onclick = async () => {
+      await copyText(b.dataset.copyAddr);
+      toast('ok', '주소를 복사했습니다', '인터넷등기소·토지이음 검색창에 붙여넣으세요(Ctrl+V).');
+    });
+    $$('#rights-addr-result [data-addr-rights]').forEach((b) => b.onclick = () => {
+      $('#rights-prop').value = b.dataset.addrRights;
+      pickRightsProperty(b.dataset.addrRights);
+      toast('ok', '권리분석을 불러왔습니다', '아래에 말소기준권리·인수/소멸 타임라인이 표시됩니다.');
+    });
+    $$('#rights-addr-result [data-addr-open]').forEach((b) => b.onclick = () => openProperty(b.dataset.addrOpen));
+    $$('#rights-addr-result [data-addr-pick]').forEach((b) => b.onclick = () => {
+      $('#rights-addr').value = b.dataset.addrPick;
+      lookupAddress();
+    });
+    $$('#rights-addr-result [data-addr-pdf]').forEach((b) => b.onclick = () => {
+      $('#pdf-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#pdf-input').click();
+    });
+    $$('#rights-addr-result [data-addr-paste]').forEach((b) => b.onclick = () => {
+      $('#registry-text').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#registry-text').focus();
+      toast('gold', '등기부 텍스트를 붙여넣으세요', '인터넷등기소에서 복사한 내용을 그대로 넣고 [권리분석 실행]을 누르세요.');
+    });
+  }
+
+  function lookupAddress() {
+    const input = $('#rights-addr');
+    if (!input) return;
+    const q = (input.value || '').trim();
+    if (!q) {
+      toast('gold', '주소를 입력해 주세요', '예: 경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호');
+      input.focus();
+      return;
+    }
+    const res = RE.matchPropertyByAddress(q, state.properties);
+    res.links = RE.addressLookupLinks(q);
+    state.addressLookup = { query: q, result: res };
+    renderAddressResult(res);
+    if (res.ok) {
+      const p = res.match.property;
+      if (p.registryText) {
+        $('#rights-prop').value = p.id;
+        pickRightsProperty(p.id);
+        toast('ok', '물건함에서 찾음 · 권리분석 완료', p.name + ' — 아래에 타임라인이 표시됩니다.');
+      } else {
+        toast('gold', '물건함에서 찾았습니다', p.name + ' · 등기부 원문이 없어 PDF나 텍스트를 넣어 주세요.');
+      }
+    } else {
+      toast('gold', '새 주소로 봅니다', '물건함에 없어 원클릭 열람으로 연결했습니다.');
+    }
+    const box = $('#rights-addr-result');
+    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function initRightsAddress() {
+    const input = $('#rights-addr');
+    if (!input || input.dataset.init) return;
+    input.dataset.init = '1';
+    $('#btn-rights-addr').onclick = lookupAddress;
+    input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); lookupAddress(); } };
+    $('#btn-rights-addr-clear').onclick = () => {
+      input.value = ''; state.addressLookup = null; renderAddressEmpty();
+    };
+    const quick = $('#rights-addr-quick');
+    if (quick) {
+      quick.innerHTML = '<span class="tiny muted">빠른 입력</span>' + ADDR_QUICK.map((c) =>
+        `<button class="fchip" data-addr-quick="${esc(c)}">${esc(c)}</button>`).join('');
+      $$('#rights-addr-quick [data-addr-quick]').forEach((b) => b.onclick = () => {
+        input.value = b.dataset.addrQuick; lookupAddress();
+      });
+    }
+    renderAddressEmpty();
+  }
+
   // ================================================================== 권리분석
   function pickRightsProperty(id) {
     const p = state.properties.find((x) => x.id === id);
@@ -8488,6 +8786,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
       flagsRoot.dataset.init = '1';
     }
     if (state.rightsResult) renderRights(state.rightsResult);
+    if (state.addressLookup) renderAddressResult(state.addressLookup.result); else renderAddressEmpty();
   }
 
   async function handlePdf(file) {
@@ -8617,11 +8916,17 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
             <div class="hero-meta">
               ${r.assumedTotal ? `<span>${term('인수')} <b style="color:var(--red)">${money(r.assumedTotal)}</b></span>` : `<span>${term('인수')} <b style="color:var(--green)">없음</b></span>`}
               <span>인수 ${r.assumed.length}건 · 소멸 ${r.extinguished.length}건</span>
+              <span>근저당 채권최고액 합계 <b>${r.mortgageTotal ? money(r.mortgageTotal) : '-'}</b></span>
               <span>${term('말소기준권리')} <b>${base ? esc(base.date) : '없음'}</b></span>
             </div>
           </div>
         </div>
         ${(r.warnings || []).length ? `<div class="warnbox" style="margin-top:12px">${r.warnings.map((w) => esc(w)).join('<br>')}</div>` : ''}
+        <div class="metric-grid" style="margin-top:12px">
+          <div class="metric"><small>근저당·저당권</small><b style="font-size:14px">${r.mortgageCount ? r.mortgageCount + '건 · ' + money(r.mortgageTotal) : '없음'}</b></div>
+          <div class="metric"><small>압류·가압류·경매</small><b style="font-size:14px">${r.seizureCount ? r.seizureCount + '건' : '없음'}</b></div>
+          <div class="metric"><small>경매개시결정</small><b style="font-size:14px">${r.hasAuctionStart ? '있음' : '없음'}</b></div>
+        </div>
       </div>
 
       <div class="card card-pad" style="margin-bottom:16px">
@@ -8966,11 +9271,12 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
   function srcCardHtml(s) {
     const badge = s.status === 'closed' ? '<span class="badge red">공식 사이트 폐쇄</span>'
       : s.status === 'unstable' ? '<span class="badge amber">응답 불안정</span>' : '';
+    const linked = s.verified ? '<span class="chip" style="background:var(--teal-soft);border-color:#bfe0d9;color:var(--teal)">한방 연동</span>' : '';
     const primary = s.status === 'closed'
-      ? `<a class="btn sm primary" href="${esc(s.searchHref)}" target="_blank" rel="noopener noreferrer">검색으로 열기 ↗</a>`
-      : `<a class="btn sm primary" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer">사이트 열기 ↗</a>`;
+      ? `<a class="btn sm primary" data-open-src="${esc(s.id)}" href="${esc(s.searchHref)}" target="_blank" rel="noopener noreferrer">검색으로 열기 ↗</a>`
+      : `<a class="btn sm primary" data-open-src="${esc(s.id)}" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer">사이트 열기 ↗</a>`;
     return `<div class="src-card" data-src="${esc(s.id)}">
-      <div class="src-top"><b>${esc(s.name)}</b>${s.paid ? '<span class="chip">유료</span>' : ''}${badge}</div>
+      <div class="src-top"><b>${esc(s.name)}</b>${linked}${s.paid ? '<span class="chip">유료</span>' : ''}${badge}</div>
       <div class="src-domain">${esc(s.domain)}</div>
       <div class="src-check">${esc(s.check)}</div>
       <div class="src-tip">${esc(s.tip)}</div>
@@ -8997,6 +9303,20 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
         <span class="small muted">${RE.SEARCH_CATEGORIES[cat].desc}</span></div>
         <div class="src-grid">${list.map(srcCardHtml).join('')}</div></div>`;
     }).join('');
+    // 검색어가 있으면 사이트를 열기 전에 검색어를 먼저 복사합니다 — 새 탭에서 바로 붙여넣기.
+    $$('#search-results [data-open-src]').forEach((a) => a.onclick = () => {
+      const q = ($('#search-q').value || '').trim();
+      if (!q) return;
+      const s = RE.SEARCH_SOURCES.find((x) => x.id === a.dataset.openSrc);
+      let copied = false;
+      try { copied = fallbackCopy(q); } catch (err) { copied = false; }
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(q).catch(() => {});
+        copied = true;
+      }
+      toast(copied ? 'ok' : 'gold', copied ? '검색어를 복사했습니다' : '검색어를 복사하지 못했습니다',
+        (s ? s.name : '사이트') + ' 검색창에 붙여넣으세요(Ctrl+V).');
+    });
     $$('#search-results [data-copy-q]').forEach((b) => b.onclick = async (e) => {
       e.stopPropagation();
       const s = RE.SEARCH_SOURCES.find((x) => x.id === b.dataset.copyQ);
