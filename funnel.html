@@ -338,6 +338,7 @@ table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
 .pay-row:first-of-type{border-top:0}
 .pay-row .k{color:#2F5C3B}
 .pay-row .v{display:flex;align-items:center;gap:6px;font-weight:700;color:#2F4636}
+.pay-row .v .acct{font-family:var(--mono);font-size:13px;letter-spacing:.02em;color:#1F3A2A}
 .pay-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .pay-links a{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #BBD8C4;border-radius:2px;padding:6px 10px;font-size:11px;font-weight:800;color:#2F4636}
 .pay-links a:hover{background:#EFF6F0}
@@ -681,7 +682,7 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
         </div>
         <div class="box">
           <h4>결제 안내</h4>
-          <p style="font-size:11px;color:#a9bccc;line-height:1.7">주문서를 보내면 화면에 <b style="color:#fff">계좌이체 정보 또는 토스·카카오페이·크몽 결제 링크</b>가 표시됩니다. 담당자가 결제 수단을 등록하기 전에는 <b style="color:#fff">"결제 링크/계좌 설정 대기"</b>로 안내하며, 문의 채널로 바로 안내드립니다.</p>
+          <p style="font-size:11px;color:#a9bccc;line-height:1.7">주문서를 보내면 받는 <b style="color:#fff">주문 접수증에 입금 계좌·금액·복사 버튼</b>이 함께 표시됩니다. 입금하실 때 <b style="color:#fff">주문번호 뒤 4자리</b>를 적어 주시면 확인이 빠릅니다. 카드·간편결제 링크는 관리자 설정에서 연결할 수 있습니다.</p>
         </div>
         <div class="legal">
           <b>법적 고지.</b> 본 서비스는 법률 대리·부동산 중개·투자자문이 아니며, 공개된 법원 매각공고·등기부·실거래가를 정리해 제공하는 <b>분석 자료 서비스</b>입니다. 수익을 보장하지 않으며, 입찰·계약·권리 행사의 최종 판단과 책임은 이용자에게 있습니다.
@@ -1059,7 +1060,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     endpoint: '',
     tgToken: '',
     tgChat: '',
-    bank: '', account: '', holder: '', toss: '', kakaopay: '', market: '',
+    bank: '카카오뱅크', account: '3333-28-6555156', holder: '임동호', toss: '', kakaopay: '', market: '',
     payNote: '입금 시 주문번호 뒤 4자리를 적어 주세요.',
     pageUrl: 'https://djh22321-eng.github.io/real-estate-npl/funnel.html',
     ltv: 60, rate: 4.5, months: 8, saleRatio: 95, tax: 4.6, etc: 1.4, evict: 500, sellFee: 0.5,
@@ -1811,8 +1812,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (C.market) links += '<a href="' + R.esc(C.market) + '" target="_blank" rel="noopener">크몽·숨고 →</a>';
     var rows = '';
     if (C.bank && C.account) {
-      rows += '<div class="pay-row"><span class="k">' + R.esc(C.bank) + '</span><span class="v">' + R.esc(C.account) + (C.holder ? ' / ' + R.esc(C.holder) : '') +
-        ' <button class="copy-btn" data-copyacct="1">복사</button></span></div>';
+      rows += '<div class="pay-row"><span class="k">입금 계좌</span><span class="v"><b class="acct">' + R.esc(C.account) + '</b> <button class="copy-btn" data-copyacct="1">복사</button></span></div>' +
+        '<div class="pay-row"><span class="k">은행 / 예금주</span><span class="v">' + R.esc(C.bank) + (C.holder ? ' · ' + R.esc(C.holder) : '') + '</span></div>';
     }
     var hasAny = rows || links;
     return '<div class="pay-box"><div class="ph"><b>Payment</b><span class="amt">' + (s.amount ? s.amount.toLocaleString('ko-KR') + '원' : '상담 후 안내') + '</span></div>' +
