@@ -851,6 +851,12 @@ body{
 .mp-head b{font-size:13px}
 .mp-head span{flex:1}
 .mp-close{border:none;background:none;color:var(--muted);font-size:13px;padding:2px 4px}
+.mp-now{font-size:11px;color:var(--muted);background:var(--paper);border:1px solid var(--line-soft);
+  border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.5}
+.mp-now b{font-size:11.5px;color:var(--ink)}
+.mp-now small{display:block;font-size:10.2px;color:var(--muted-2);margin-top:1px}
+.mp-now .on{color:#15803d;font-weight:800}
+.mp-now .off{color:#8a9992;font-weight:700}
 .mp-genres{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .mp-genre{display:flex;flex-direction:column;gap:1px;text-align:left;padding:8px 10px;border-radius:10px;
   border:1px solid var(--line);background:var(--card);transition:.15s}
@@ -1512,6 +1518,29 @@ table.tbl tr.base td{background:var(--amber-soft)}
 .pcard.cz-demo .foot{display:flex;justify-content:space-between;align-items:center;font-size:calc(11.5px * var(--fs,1));color:var(--muted)}
 .pcard.cz-demo .linkish{color:var(--blue)}
 
+/* 레이더 — 정확한 주소 줄 */
+.ri-addr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.8px;color:#41524b;margin-top:4px}
+.ri-addr b{font-weight:800;color:#0f2a24;letter-spacing:-.01em}
+.ri-addr span{font-size:10.5px;color:#8a9992}
+
+/* 음성 명령·TTS 버튼 */
+.btn.listening{background:#1f8f57;color:#fff;border-color:#1f8f57;animation:micpulse 1.1s infinite}
+.btn.on{background:#0f2a24;color:#fff;border-color:#0f2a24}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(31,143,87,.5)}50%{box-shadow:0 0 0 7px rgba(31,143,87,0)}}
+
+/* 지역 정보 링크 묶음 */
+.region-links{border:1px solid #dfeae4;background:linear-gradient(135deg,#f7fcf9,#ffffff);border-radius:12px;padding:12px 14px;margin:12px 0}
+.rl-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rl-head b{font-size:12.5px;color:#0f2a24}
+.rl-btns{display:flex;flex-wrap:wrap;gap:6px}
+.rl-btn{display:inline-flex;align-items:center;gap:5px;font-size:11.6px;font-weight:700;color:#17453a;background:#fff;
+  border:1px solid #d5e6dc;border-radius:20px;padding:6px 11px;line-height:1.2;transition:.15s}
+.rl-btn:hover{border-color:#1f8f57;background:#f2fbf6;color:#0c6b3f}
+.rl-btn em{font-style:normal;font-size:9.5px;font-weight:700;color:#9aa8a3;background:#f3f6f4;border-radius:6px;padding:1px 4px}
+.rl-integrated{margin-top:9px;border:1px solid #1f8f57;background:#fff;color:#0f7a52;font-size:11.6px;font-weight:800;
+  border-radius:8px;padding:7px 12px}
+.rl-integrated:hover{background:#f2fbf6}
+
 </style>
 <style>
 /* RE:NPL Pro — 브랜드 이미지 (tools/make_assets.py 자동 생성) */
@@ -1601,6 +1630,9 @@ table.tbl tr.base td{background:var(--amber-soft)}
       <div class="topbar-actions">
         <div class="music-mount" id="music-mount"></div>
         <div class="voice-mount" id="voice-mount"></div>
+        <button class="btn sm" id="btn-voice-cmd" title="말로 명령하기">🎙️ 음성 명령</button>
+        <button class="btn sm" id="btn-tts-top" title="편안한 여성 목소리로 브리핑">🔊 음성으로 듣기</button>
+        <button class="btn sm" id="btn-phone" title="담당자에게 전화 (다이얼 화면)">📞 전화</button>
         <button class="btn sm" id="btn-help">용어 풀이</button>
         <button class="btn sm" id="btn-export">내보내기</button>
         <button class="btn sm" id="btn-import">가져오기</button>
@@ -1774,6 +1806,11 @@ table.tbl tr.base td{background:var(--amber-soft)}
 
       <!-- ==================== NPL ==================== -->
       <section class="view hidden" id="view-npl">
+        <div class="seg nr-tabs" id="npl-tabs" style="margin-bottom:14px">
+          <button data-ntab="sim" class="active">NPL 수익 시뮬레이터</button>
+          <button data-ntab="report">📄 의뢰인용 1장 종합 리포트</button>
+        </div>
+        <div id="npl-sim-panel">
         <div class="split wide">
           <div class="card sticky-col">
             <div class="card-head"><h3>채권 정보</h3><span class="chip">론세일 기준</span></div>
@@ -1801,6 +1838,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
           </div>
           <div id="npl-result"></div>
         </div>
+        </div>
+        <div id="npl-report-panel" class="hidden"><div id="npl-report-app"></div></div>
       </section>
 
       <!-- ==================== 경매 ==================== -->
@@ -2321,6 +2360,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
   <div class="modal" id="modal">
     <div class="modal-head">
       <div><h2 id="modal-title">물건</h2><div class="sub" id="modal-sub"></div></div>
+      <button class="btn sm" id="btn-tts-modal" data-tts="property" style="margin-left:auto">🔊 음성으로 듣기</button>
       <button class="close" id="modal-close">✕</button>
     </div>
     <div class="modal-tabs" id="modal-tabs"></div>
@@ -2331,7 +2371,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
 <div class="tooltip" id="tooltip"></div>
 <input type="file" id="import-file" accept="application/json" class="hidden">
 
-<script>window.RE_MODE='standalone';window.__SEED__={"properties":[{"id":"prop-deokso-205","name":"덕소마리드블랑 205호","type":"auction","region":"경기 남양주시","address":"경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호","size":"오피스텔 전용 24.87㎡ (7.52평)","marketPrice":135000000,"askPrice":94500000,"signal":"안전","score":17,"tags":["무융자","외국인 소유","1회 유찰"],"summary":"을구 기록이 없는 무융자 오피스텔. 시세 1.35억, 1회 유찰 최저가 9,450만원(30% 저감 기준).","highlights":["등기부 갑구는 캐나다인 단독소유, 을구는 기록 없음","동일 평형 최근 매매 1.35억(2024.05), 월세 75~80만원","외국인 매도인 — 거소·인감·비거주자 양도세 원천징수 확인 필요","열람용 등기부이므로 발급용으로 재확인"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n고유번호 2841-2017-000636\n열 람 용\n열람일시 : 2026년11월26일 18시13분32초\n1/3\n【  표  제  부  】\n( 1동의 건물의 표시 )\n표시번호\n접  수\n소재지번,건물명칭 및 번호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n경기도 남양주시 와부읍\n철근콘크리트구조\n덕소리 567-2\n(철근)콘크리트지붕 9층\n덕소마리드블랑\n업무시설\n[도로명주소]\n지2층 105.9㎡\n경기도 남양주시 와부읍\n지1층 462.2169㎡\n덕소로116번길 27\n1층 67.7045㎡\n2층 352.6713㎡\n3층 352.6713㎡\n4층 352.6713㎡\n5층 282.9192㎡\n6층 282.9192㎡\n7층 282.9192㎡\n8층 214.1291㎡\n9층 214.1291㎡\n( 대지권의 목적인 토지의 표시 )\n표시번호\n소 재 지 번\n지  목\n면  적\n등기원인 및 기타사항\n1\n1. 경기도 남양주시 와부읍\n전\n893㎡\n2017년1월26일 등기\n   덕소리 567-2\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n표시번호\n접  수\n건 물 번 호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n제2층 제205호\n철근콘크리트구조\n24.8688㎡\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n2/3\n( 대지권의 표시 )\n표시번호\n대지권종류\n대지권비율\n등기원인 및 기타사항\n1\n1 소유권대지권\n  893분의 13.74\n2017년1월10일 대지권\n2017년1월26일 등기\n2\n별도등기 있음\n1토지(갑구 14번 신탁등기)\n2017년1월26일 등기\n3\n2번의 1토지에 관한 별도등기 말소\n2017년3월17일 등기\n【  갑      구  】\n( 소유권에 관한 사항 )\n순위번호\n등 기 목 적\n접  수\n등 기 원 인\n권리자 및 기타사항\n1\n소유권보존\n2017년1월26일\n소유자  코리아신탁주식회사  110111-2937831\n제8048호\n    서울특별시 강남구 테헤란로 508,\n    10층(대치동,해성2빌딩)\n신탁\n신탁원부  제2017-314호\n2\n소유권이전\n2017년3월17일\n2016년11월17일\n소유자  캐나다인  주은경  621010-*******\n제22996호\n매매\n    경기도 남양주시 와부읍 덕소로 150, 103동\n    1202호 (강변현대아파트)\n1번 신탁등기말소\n산탁재산의\n처분\n【  을      구  】\n( 소유권 이외의 권리에 관한 사항 )\n기록사항 없음\n --  이   하   여   백  --\n3/3\n관할등기소  의정부지방법원 남양주지원 등기과\n* 본 등기사항증명서는 열람용이므로 출력하신 등기사항증명서는 법적인 효력이 없습니다.\n* 실선으로 그어진 부분은 말소사항을 표시함.\n","rightsParams":{"tenant":{"deposit":0},"flags":[],"marketValue":135000000},"auctionParams":{"appraisal":135000000,"failCount":1,"failRate":0.3,"bidPrice":94500000,"ltvRate":60,"ltvBase":"bid","assetType":"officetel","residential":false,"houses":1,"evictionCost":2000000,"otherCost":1500000,"marketValue":135000000,"resaleDiscount":5,"months":6},"note":"임동호님이 2026-11-26 등기부 PDF로 검토한 물건. 예상 1회 유찰 9,450만 / 2회 6,615만."},{"id":"prop-miyoung-18","name":"수원 세류동 미영아파트 18평","type":"apartment","region":"경기 수원시 권선구","address":"경기도 수원시 권선구 세류동 미영아파트","size":"아파트 전용 46.68㎡ (18평형)","marketPrice":260000000,"askPrice":254000000,"signal":"관망","score":57,"tags":["정비예정구역","1988년 준공","600세대"],"summary":"세류1구역 정비예정구역 초기 단계. 18평 최근 실거래 2.54~2.73억, 전세 1.85억 수준.","highlights":["1988년 준공 9개 동 600세대, 88%가 16·18평 소형","제2종일반주거지역 · 현 용적률 약 124%","대지지분이 작아 재건축 분담금 부담이 큼","단기 시세차익보다 10년 이상 장기 관점"],"marketParams":{"price":260000000,"jeonse":185000000,"deposit":20000000,"monthlyRent":650000,"exclusiveArea":46.68,"landSharePyeong":8.2,"landPricePerSqm":2100000,"far":124,"builtYear":1988,"stationDistance":700,"redevelopmentStage":"정비예정구역","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 투자 가치 문의. 소형 평형 위주라 장기 보유 관점이 아니면 매력이 낮다는 의견을 전달."},{"id":"prop-seonhak-64","name":"인천 선학대진아파트 64㎡","type":"apartment","region":"인천 연수구","address":"인천광역시 연수구 선학동 선학대진아파트","size":"아파트 전용 64㎡","marketPrice":194000000,"askPrice":190000000,"signal":"관망","score":61,"tags":["더블 역세권","1991년 준공","300세대"],"summary":"선학역·신연수역 더블 역세권. 매매 1.94억, 전세 1.59억(전세가율 82%).","highlights":["1991년 6월 준공 5개 동 300세대(통합 900세대)","전용 64㎡ 매매 1.94억(2026.10) · 전세 1.59억","평균 대지지분 약 16평, 현 용적률 약 143%","2026년 8월 인천 노후계획도시 선도지구에서 제외"],"marketParams":{"price":194000000,"jeonse":159000000,"deposit":20000000,"monthlyRent":570000,"exclusiveArea":64,"landSharePyeong":16,"landPricePerSqm":1400000,"far":143,"builtYear":1991,"stationDistance":350,"redevelopmentStage":"없음","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 문의. 소액 실거주·임대는 방어력이 있으나 재건축 시세차익 목적은 신중."},{"id":"prop-bupyeong-npl","name":"부평 다세대 NPL 채권","type":"npl","region":"인천 부평구","address":"인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호","size":"다세대 전용 59.84㎡","marketPrice":360000000,"askPrice":178000000,"signal":"주의","score":30,"tags":["선순위 임차인","근저당","연체 14개월"],"summary":"채권원금 2.9억·채권최고액 3.12억. 시세 3.6억, 매입가 1.78억(원금 대비 38.6% 할인).","highlights":["대항력 있는 임차인 보증금 6,000만원 인수","예상 낙찰가율 72% → 배당 회수 약 1.97억","가압류·임의경매개시결정은 모두 후순위로 소멸","월세 수요 탄탄한 부평역 생활권"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호\n고유번호 2812-2013-004512\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2013년5월20일\n제1층 제101호\n철근콘크리트구조\n59.84㎡\n【  갑      구  】\n1\n소유권보존\n2013년5월20일\n소유자  김민수  680315-1******\n제11234호\n신축\n2\n가압류\n2024년3월12일\n2024년2월28일\n채권자  우리카드 주식회사\n제4021호\n가압류\n청구금액 금 12,000,000원\n3\n임의경매개시결정\n2024년9월5일\n2024년8월20일\n채권자  부평신협\n제8891호\n근저당권 실행\n청구금액 금 290,000,000원\n【  을      구  】\n1\n근저당권설정\n2022년11월4일\n2022년10월27일\n근저당권자  부평신협\n제33210호\n근저당권설정계약\n채권최고액 금 312,000,000원\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":60000000,"moveIn":"2020-06-01","confirmDate":"2020-06-05","region":"metro","delivered":true},"flags":[],"marketValue":360000000},"nplParams":{"principal":290000000,"overdueRate":18,"overdueMonths":14,"maxClaim":312000000,"collateralValue":360000000,"seniorDebt":60000000,"bidRate":72,"discountRate":38.6,"purchasePrice":178000000,"holdingMonths":10,"dueDiligenceCost":3000000,"transferCost":1450000,"evictionCost":3000000,"resaleDiscount":5,"assetType":"officetel","residential":false,"houses":1},"note":"선순위 임차인 + 근저당이 겹친 복합 NPL 샘플."},{"id":"prop-daejeon-auction","name":"대전 둔산동 아파트 84㎡","type":"auction","region":"대전 서구","address":"대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호","size":"아파트 전용 84.93㎡","marketPrice":215000000,"askPrice":137600000,"signal":"주의","score":42,"tags":["2회 유찰","임차인 대항력","선순위 근저당"],"summary":"감정가 2.15억, 2회 유찰 최저 1.376억(20%씩 저감). 보증금 1.1억 임차인을 인수하는 구조.","highlights":["말소기준권리: 2019년 근저당(채권최고액 1.89억)","2024년 근저당·가압류는 경매로 소멸","대항력 있는 임차인 보증금 1.1억 인수 → 실투자금 급증","명도 협의 또는 배당요구 종기 확인 필요"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호\n고유번호 3056-2008-002211\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2008년4월10일\n제3층 제302호\n철근콘크리트구조\n84.9312㎡\n【  갑      구  】\n1\n소유권보존\n2008년4월10일\n소유자  박정호  710203-1******\n제2231호\n신축\n2\n소유권이전\n2015년2월3일\n2015년1월20일\n소유자  박정호  710203-1******\n제4120호\n매매\n3\n가압류\n2023년7월12일\n2023년6월30일\n채권자  신용정보 주식회사\n제7012호\n가압류\n청구금액 금 8,500,000원\n【  을      구  】\n1\n근저당권설정\n2019년9월2일\n2019년8월20일\n근저당권자  대전은행 주식회사\n제15220호\n근저당권설정계약\n채권최고액 금 189,000,000원\n2\n임차권등기명령\n2023년4월18일\n2023년4월10일\n임차권자  이수진\n제5512호\n임차권등기명령\n보증금 금 110,000,000원\n3\n근저당권설정\n2024년5월30일\n2024년5월10일\n근저당권자  ○○캐피탈 주식회사\n제22310호\n근저당권설정계약\n채권최고액 금 60,000,000원\n4\n임의경매개시결정\n2024년11월14일\n2024년10월25일\n채권자  대전은행 주식회사\n제44210호\n근저당권 실행\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":110000000,"moveIn":"2019-03-01","confirmDate":"2019-03-04","region":"city","delivered":true},"flags":["occupant"],"marketValue":215000000},"auctionParams":{"appraisal":215000000,"failCount":2,"failRate":0.2,"bidPrice":137600000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2000000,"marketValue":215000000,"resaleDiscount":5,"months":8},"note":"임차인 인수형 경매 샘플. 배당표와 실투자금을 함께 보세요."},{"id":"prop-yongin-land","name":"용인 처인 계획관리 1,250㎡","type":"land","region":"경기 용인시 처인구","address":"경기도 용인시 처인구 이동읍 일원","size":"계획관리지역 1,250㎡","marketPrice":940000000,"askPrice":710000000,"signal":"적극 매수","score":75,"tags":["계획관리","개발부지","도로 6m"],"summary":"계획관리지역 1,250㎡, 호가 7.1억. 용적률 100%로 연면적 1,250㎡ 개발 가능.","highlights":["공시지가 ㎡당 42만원, 호가 공시지가의 1.35배","건폐율 40% · 용적률 100%","6m 도로 접면, 개발행위 허가 대상","간이 사업수지 마진 30%대(분양가 ㎡당 230만 가정)"],"landParams":{"area":1250,"zone":"계획관리지역","officialPrice":420000,"askPrice":710000000,"roadAccess":"접함","shape":"정형","salePricePerSqm":2300000,"buildCostPerSqm":700000},"note":"토지 개발부지 샘플. 토지이용계획확인원으로 실제 규제를 확인해야 합니다."},{"id":"prop-guro-building","name":"구로 역세권 꼬마빌딩","type":"building","region":"서울 구로구","address":"서울특별시 구로구 구로동 일원","size":"연면적 1,180㎡ · 지하1/지상5층","marketPrice":3200000000,"askPrice":2850000000,"signal":"신중","score":38,"tags":["역세권","Cap 4.5%","보증금 3억"],"summary":"2호선 역 220m 꼬마빌딩. 월세 1,450만원, Cap Rate 4.5% 추정.","highlights":["연면적 1,180㎡, 보증금 3억 / 월세 1,450만원","공실 1개층(공실률 8%) 반영","대출 18억 · 금리 5% 가정 시 ROE 5%대","임차인 보증금 반환 리스크 확인 필요"],"buildingParams":{"price":2850000000,"deposit":300000000,"monthlyRent":14500000,"maintenance":800000,"vacancyRate":8,"loanAmount":1800000000,"loanRate":5.0,"otherCostRate":0.5,"buildingArea":1180},"note":"상업용 건물 샘플. 실제 임대차계약서·관리비 정산으로 확인하세요."},{"id":"prop-gyeyang-hyoseong-901","name":"계양효성해링턴플레이스 116동 901호","type":"auction","region":"인천 계양구","address":"인천광역시 계양구 서운동 230, 서운로 34 계양효성해링턴플레이스 116동 901호","caseNo":"2026타경505433","court":"인천지법","bidDate":"2026-12-10","size":"아파트 전용 39.88㎡ (12.1평) · 2021년 준공 · 9층/31층","marketPrice":247000000,"askPrice":174300000,"signal":"안전","score":18,"tags":["인수 권리 없음","임차인 없음","12/10 2차 입찰"],"summary":"인천지법 2026타경505433. 감정 2.49억 → 2차 최저 1.743억(70%). 시세 2.47억, 임차인·인수 권리 없음.","highlights":["인천지방법원 2026타경505433 · 2026.11.10 1차 유찰 → 2026.12.10(목) 10:00 2차 입찰(보증금 1,743만원)","2021년 준공 9층 · 전용 12.1평 — 세 건 중 권리·명도 리스크가 가장 작음","매각물건명세서·현황조사 모두 임차인 없음, 인수할 권리 없음(말소기준권리 2024.9.30 가압류)","최근 1년 같은 단지·면적 9건 거래 평균 2.47억(2026.11.6 6층 2.5억, 10.21 8층 2.53억)","전세 시세 2.1억(2026.8.10) — 전세로 돌리면 보유 부담이 거의 없음","입찰 상한 1.9억 권고(1.9억에서도 예상 수익률 25.6%) · 기일 전날 변경·취하 재확인"],"auctionParams":{"appraisal":249000000,"failCount":1,"failRate":0.3,"bidPrice":174300000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2091600,"marketValue":247000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 8,518만원으로 들어가 4,000만원 안팎 수익, 권리·명도 리스크가 가장 작은 물건. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-gwangju-ssangyong-1404","name":"쌍용더플래티넘광주 114동 1404호","type":"auction","region":"경기 광주시","address":"경기도 광주시 초월읍 대쌍령리 496, 경충대로1284번길 40 쌍용더플래티넘광주 114동 1404호","caseNo":"2025타경5607","court":"수원지법 성남지원","bidDate":"2026-11-30","size":"아파트 전용 73.53㎡ (22.2평) · 2022년 준공 · 14층/19층","marketPrice":397000000,"askPrice":290500000,"signal":"안전","score":16,"tags":["공실","2022년 준공 873세대","11/30 2차 입찰"],"summary":"수원지법 성남지원 2025타경5607. 감정 4.15억 → 2차 최저 2.905억(70%). 시세 3.97억, 공실·인수 권리 없음.","highlights":["수원지방법원 성남지원 2025타경5607(부동산임의경매) · 2026.10.26 1차 유찰 → 2026.11.30(월) 10:00 2차 입찰(보증금 2,905만원)","매각물건명세서·현황조사(2025.12.29 폐문부재) 모두 임차인 없음(공실), 인수할 권리 없음","말소기준권리 2022.5.2 근저당 · 청구금액 3억 5,604만원","같은 단지·면적 2026.10.6 14층(같은 층) 3.97억 — 시세 근거가 확실","최저가 2.905억은 시세 대비 26.8% 낮음 · 같은 단지 85㎡ 낙찰가율 83.8%(2026.5)","단점은 초월읍 입지 — 매도까지 시간이 걸릴 수 있어 보유 8개월 가정이 틀리면 수익률이 떨어짐","기일이 11/30(월) — 보증금 2,905만원 은행 일정을 즉시 잡아야 함"],"auctionParams":{"appraisal":415000000,"failCount":1,"failRate":0.3,"bidPrice":290500000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":3486000,"marketValue":397000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 세 건 중 권리가 가장 깨끗하고 시세 근거가 확실. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-magok-woorim-108","name":"마곡우림필유 102동 108호 (1층)","type":"auction","region":"서울 강서구","address":"서울특별시 강서구 마곡동 1467, 양천로28길 29 마곡우림필유아파트 102동 108호","caseNo":"2026타경23","court":"서울남부지법","bidDate":"2026-12-09","size":"아파트 전용 74.95㎡ (22.7평) · 2003년 준공 · 1층/15층","marketPrice":888000000,"askPrice":659200000,"signal":"주의","score":34,"tags":["1층","폐문부재","12/09 2차 입찰"],"summary":"서울남부지법 2026타경23. 감정 8.24억 → 2차 최저 6.592억(80%). 시세 8.88억, 인수 권리 없음·임차인 미확인.","highlights":["서울남부지방법원 2026타경23 · 2026.11.6 1차 유찰 → 2026.12.9(수) 10:00 2차 입찰(보증금 6,592만원), 매각결정 12.16","매각물건명세서상 인수할 권리 없음 · 조사된 임차인 없음","현황조사는 폐문부재, 전입세대에 소유자 가족 등재 → 소유자 점유 가능성, 명도 비용·기간 확인 필요","청구금액이 4,752만원뿐인 소액 경매 — 가격이 세게 나올 수 있고, 유찰되면 2027.2.4 5.2736억(64%)까지 하락","시세 근거가 약함: 같은 단지·면적 최근 1년 1건(2026.1.28 3층 8.88억), 2025.2.15 7층 8.3억 — 1층 실제 시세는 더 낮을 수 있음","9호선 신방화역 인근 · 제2종일반주거지역(7층 이하)·공항 중요시설물보호지구"],"auctionParams":{"appraisal":824000000,"failCount":1,"failRate":0.2,"bidPrice":659200000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":7910400,"marketValue":888000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 서울에서 인수 권리 없는 아파트지만 1층·시세 근거 1건·소액 청구라 가격이 세게 나올 위험이 있음. 관리비 체납과 점유자 명도 비용은 공개 자료에 없어 현장 확인이 필요합니다. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."}],"glossary":{"말소기준권리":"경매로 물건이 넘어갈 때, 이 권리보다 뒤에 등기된 권리는 모두 소멸합니다. 압류·가압류·경매개시결정·담보가등기·근저당권 중 가장 먼저 등기된 것이 기준이 됩니다.","인수":"낙찰자가 권리와 의무를 그대로 떠안는 것. 선순위 근저당·전세권·대항력 있는 임차인이 대표적입니다.","소멸":"경매로 권리가 사라지는 것. 낙찰자는 깨끗한 소유권을 얻지만, 말소 등기는 직접 신청해야 합니다.","대항력":"임차인이 집을 인도하고 전입신고를 마치면 다음 날 0시부터 임대인·새 집주인에게 임대차를 주장할 수 있는 힘.","확정일자":"임대차계약서에 날짜를 확정받는 것. 배당 순위에서 임차인의 우선변제권을 만들어 줍니다.","최우선변제":"소액임차인이 다른 채권자보다 먼저 보증금 일부를 배당받는 제도. 지역별 기준 금액이 다릅니다.","근저당권":"채권최고액 한도 안에서 계속 거래되는 채권을 담보하는 저당권. 경매의 말소기준권리가 되는 경우가 많습니다.","채권최고액":"근저당권이 담보하는 최대 금액. 실제 채권액보다 10~20% 높게 설정하는 것이 보통입니다.","담보가등기":"나중에 소유권을 넘겨받을 수 있는 권리를 미리 등기해 두는 것. 경매에서 말소기준권리가 될 수 있습니다.","유치권":"공사대금 등을 받을 때까지 건물을 점유할 수 있는 권리. 등기 없이 성립할 수 있고 경매로 소멸하지 않습니다.","법정지상권":"토지와 건물의 소유자가 달라졌을 때 건물을 위해 토지를 사용할 수 있는 권리. 경매에서 인수될 수 있습니다.","가압류":"재판 전에 채무자의 재산을 묶어두는 것. 경매의 말소기준권리가 될 수 있습니다.","가처분":"처분금지가처분 등으로 소유권 이전·저당 설정을 막는 것. 경매로 소멸하지만 말소가 필요합니다.","예고등기":"등기 원인이 무효·취소 소송 중임을 알리는 등기. 소송 결과에 따라 소유권이 흔들릴 수 있습니다.","전세권":"전세보증금을 담보로 등기한 권리. 경매에서 선순위면 낙찰자가 인수합니다.","임차권등기":"임대차 종료 후 보증금을 못 받은 임차인이 하는 등기. 대항력과 우선변제권이 유지됩니다.","감정가":"법원이 감정평가사에게 의뢰해 정한 물건 가격. 최저매각가의 기준이 됩니다.","유찰":"입찰자가 없어 매각되지 않은 것. 유찰될 때마다 최저매각가가 낮아집니다.","낙찰가율":"감정가 대비 낙찰가의 비율. 지역·물건별 평균 낙찰가율을 참고합니다.","LTV":"담보가치 대비 대출금 비율. 경매에서는 감정가 또는 낙찰가를 기준으로 한도를 잡습니다.","실투자금":"낙찰가에서 대출을 뺀 뒤 취득세·등기비·명도비를 더한 실제로 필요한 현금.","배당":"매각대금을 채권자들에게 순위대로 나눠주는 절차.","배당요구":"경매절차에서 채권자가 배당을 받겠다고 신청하는 것. 임차인은 종기 안에 해야 합니다.","Cap Rate":"연간 순운영수익(NOI)을 매매가로 나눈 수익률. 건물의 기본 수익성을 보여줍니다.","NOI":"임대수입에서 관리비·세금·수선비 등 운영비를 뺀 순수익.","ROE":"자기자본 대비 세전 현금흐름 비율. 대출 레버리지 효과를 보여줍니다.","전세가율":"매매가 대비 전세가 비율. 높을수록 갭이 작고 하방 경직성이 큽니다.","대지지분":"아파트 등 집합건물이 갖는 토지 지분. 재건축 가치와 직결됩니다.","용적률":"대지면적 대비 건축물 연면적 비율. 높을수록 개발 여력이 적습니다.","건폐율":"대지면적 대비 건축물 바닥면적 비율.","NPL":"부실채권(Non-Performing Loan). 금융기관이 회수하지 못한 대출 채권을 할인해 사고파는 시장이 있습니다.","론세일":"채권을 원금 대비 할인해 파는 것. NPL 매입의 기본 구조입니다.","IRR":"투자 현금흐름의 내부수익률. 기간과 금액을 함께 반영한 연 수익률입니다.","말소사항 포함":"이미 말소된 등기까지 모두 보여주는 등기부. 권리 변동 이력을 확인할 수 있습니다."},"meta":{"types":{"npl":"NPL","auction":"경매","apartment":"아파트","land":"토지","building":"건물"},"zones":{"제1종전용주거지역":{"bcr":50,"far":100,"kind":"주거"},"제2종전용주거지역":{"bcr":50,"far":150,"kind":"주거"},"제1종일반주거지역":{"bcr":60,"far":200,"kind":"주거"},"제2종일반주거지역":{"bcr":60,"far":250,"kind":"주거"},"제3종일반주거지역":{"bcr":50,"far":300,"kind":"주거"},"준주거지역":{"bcr":70,"far":500,"kind":"주거·상업"},"중심상업지역":{"bcr":90,"far":1500,"kind":"상업"},"일반상업지역":{"bcr":80,"far":1300,"kind":"상업"},"근린상업지역":{"bcr":70,"far":900,"kind":"상업"},"유통상업지역":{"bcr":80,"far":1100,"kind":"상업"},"전용공업지역":{"bcr":70,"far":300,"kind":"공업"},"일반공업지역":{"bcr":70,"far":350,"kind":"공업"},"준공업지역":{"bcr":70,"far":400,"kind":"공업"},"보전녹지지역":{"bcr":20,"far":80,"kind":"녹지"},"생산녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"자연녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"계획관리지역":{"bcr":40,"far":100,"kind":"관리"},"생산관리지역":{"bcr":20,"far":80,"kind":"관리"},"보전관리지역":{"bcr":20,"far":80,"kind":"관리"},"농림지역":{"bcr":20,"far":100,"kind":"농림"},"자연환경보전지역":{"bcr":20,"far":80,"kind":"보전"},"개발제한구역":{"bcr":20,"far":100,"kind":"보전"}},"smallDepositRegions":{"seoul":{"label":"서울특별시","limit":165000000,"cap":55000000},"metro":{"label":"과밀억제권역(인천·경기 일부)","limit":145000000,"cap":48000000},"city":{"label":"광역시 등","limit":85000000,"cap":28000000},"other":{"label":"그 밖의 지역","limit":60000000,"cap":20000000}},"claimKinds":{"cost":{"label":"경매집행비용","group":0},"small":{"label":"최우선변제 임차인","group":1},"tax":{"label":"당해세","group":2},"mortgage":{"label":"근저당권","group":3},"jeonse":{"label":"전세권","group":3},"lease":{"label":"임차인(확정일자)","group":3},"general":{"label":"일반채권","group":4},"lien":{"label":"유치권(인수)","group":9}},"radarTypes":{"npl":{"label":"NPL","color":"violet"},"auction":{"label":"경매","color":"blue"},"urgent":{"label":"급매","color":"amber"},"land":{"label":"토지","color":"olive"},"building":{"label":"건물","color":"brown"}},"regions":["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"],"flags":{"lien":{"label":"유치권 신고","detail":"유치권은 등기 없이도 성립할 수 있어 경매로 소멸하지 않습니다. 공사대금 채권·점유 사실을 반드시 확인하세요."},"legal_superficies":{"label":"법정지상권 성립 가능","detail":"토지와 건물 소유자가 다르거나 매각으로 달라진 경우 법정지상권이 성립할 수 있습니다."},"illegal_building":{"label":"위반건축물·미등기","detail":"건축물대장과 등기부가 다르면 이전등기·대출이 막힐 수 있습니다."},"tax_delinquency":{"label":"체납·당해세 위험","detail":"당해세(재산세·종합부동산세)는 후순위여도 배당에서 우선합니다. 지자체에 체납 확인이 필요합니다."},"occupant":{"label":"점유자·명도 필요","detail":"점유자가 있으면 명도 소송·강제집행에 3~6개월이 걸릴 수 있습니다."},"illegal_lease":{"label":"미등기 임대차 다수","detail":"전입세대열람으로 등기되지 않은 임차인을 확인해야 합니다."},"readonly_copy":{"label":"열람용 등기부","detail":"열람용은 법적 효력이 없습니다. 거래 전 발급용 등기부로 다시 확인하세요."}},"levels":["긴급","추천","참고"]},"radar":[{"id":"npl-부평-다세대","type":"npl","title":"인천 부평구 부평동 다세대 근저당 채권","region":"인천","district":"부평구","size":"다세대 1개호 59㎡","marketPrice":360000000,"askPrice":215000000,"daysLeft":12,"source":"채권시장(론세일)","risk":"주의","reason":"선순위 임차인 보증금 6,000만원 · 채권최고액 3.12억","facts":["채권원금 2.9억 / 연체 14개월","예상 낙찰가율 72%","배당 후 회수 추정 2.4억"]},{"id":"npl-해운대-오피스텔","type":"npl","title":"부산 해운대구 우동 오피스텔 담보 채권","region":"부산","district":"해운대구","size":"오피스텔 전용 29㎡","marketPrice":190000000,"askPrice":110000000,"daysLeft":9,"source":"채권시장(론세일)","risk":"주의","reason":"임차인 대항력 없음 · 을구 근저당 단독","facts":["채권원금 1.5억 / 연체 8개월","무융자 물건","월세 62만원 수요 확인"]},{"id":"npl-분당-근저당","type":"npl","title":"성남 분당구 정자동 상가 근저당 채권","region":"경기","district":"성남시 분당구","size":"근린상가 2층 82㎡","marketPrice":840000000,"askPrice":530000000,"daysLeft":18,"source":"채권시장","risk":"위험","reason":"선순위 임차인 + 유치권 신고 이력","facts":["채권원금 7.2억","선순위 보증금 1.2억","공실 6개월"]},{"id":"auction-덕소-마리드블랑","type":"auction","title":"남양주 덕소리 덕소마리드블랑 205호","region":"경기","district":"남양주시","size":"오피스텔 전용 24.87㎡","marketPrice":135000000,"askPrice":94500000,"daysLeft":5,"source":"법원경매(1회 유찰)","risk":"안전","reason":"무융자·을구 기록 없음 · 외국인 소유","facts":["감정가 1.35억 · 최저 9,450만원","월세 75~80만원 시세","열람용 아닌 발급용 등기 확인 필요"]},{"id":"auction-대전-서구","type":"auction","title":"대전 서구 둔산동 아파트 84㎡","region":"대전","district":"서구","size":"아파트 전용 84㎡","marketPrice":215000000,"askPrice":137600000,"daysLeft":3,"source":"법원경매(2회 유찰)","risk":"주의","reason":"임차인 보증금 1.1억 · 대항력 있음","facts":["감정가 2.15억 · 최저 1.376억","전세가 1.6억","배당요구 종기 임박"]},{"id":"urgent-화곡-다세대","type":"urgent","title":"서울 강서구 화곡동 다세대 1층","region":"서울","district":"강서구","size":"다세대 전용 49㎡","marketPrice":320000000,"askPrice":255000000,"daysLeft":7,"source":"중개망(급매)","risk":"주의","reason":"전세 세입자 퇴거 조건 · 보증금 승계","facts":["전세 1.9억 세입자","갭 6,500만","역 450m"]},{"id":"urgent-안산-단원","type":"urgent","title":"안산 단원구 고잔동 아파트 24평","region":"경기","district":"안산시 단원구","size":"아파트 전용 59㎡","marketPrice":290000000,"askPrice":235000000,"daysLeft":14,"source":"중개망(급매)","risk":"안전","reason":"집주인 이주 급매 · 융자 8,000만","facts":["전세 2.05억","전세가율 71%","즉시 입주 가능"]},{"id":"urgent-미추홀-상가","type":"urgent","title":"인천 미추홀구 주안동 근린상가","region":"인천","district":"미추홀구","size":"상가 1층 66㎡","marketPrice":420000000,"askPrice":310000000,"daysLeft":21,"source":"중개망(급매)","risk":"위험","reason":"권리금·유치권 분쟁 · 임대인 변경","facts":["월세 220만원","권리금 4,000만 별도","건물 노후 28년"]},{"id":"land-용인-처인","type":"land","title":"용인 처인구 이동읍 계획관리지역 1,250㎡","region":"경기","district":"용인시 처인구","size":"계획관리 1,250㎡","marketPrice":940000000,"askPrice":710000000,"daysLeft":25,"source":"토지중개","risk":"주의","reason":"도로 접면 6m · 개발행위 허가 필요","facts":["건폐율 40% · 용적률 100%","공시지가 ㎡당 42만","연면적 1,250㎡ 가능"]},{"id":"land-화성-향남","type":"land","title":"화성 향남읍 답 3,300㎡","region":"경기","district":"화성시","size":"답 3,300㎡","marketPrice":660000000,"askPrice":462000000,"daysLeft":30,"source":"토지중개","risk":"위험","reason":"농지취득자격증명 필요 · 맹지 일부","facts":["공시지가 ㎡당 13.8만","농림지역 인접","진입로 3m"]},{"id":"land-원주-임야","type":"land","title":"원주 소초면 임야 5,000㎡","region":"강원","district":"원주시","size":"임야 5,000㎡","marketPrice":250000000,"askPrice":180000000,"daysLeft":40,"source":"토지중개","risk":"위험","reason":"보전관리지역 · 형질변경 제한","facts":["공시지가 ㎡당 4.2만","도로 미접속","산지전용 불가"]},{"id":"building-구로-꼬마빌딩","type":"building","title":"서울 구로구 구로동 역세권 꼬마빌딩","region":"서울","district":"구로구","size":"연면적 1,180㎡ · 지하1/지상5층","marketPrice":3200000000,"askPrice":2850000000,"daysLeft":16,"source":"상업용 부동산 중개","risk":"주의","reason":"공실 1개층 · 보증금 3억 승계","facts":["월세 850만원","Cap Rate 4.6% 추정","2호선 역 220m"]},{"id":"auction-수원-세류","type":"auction","title":"수원 권선구 세류동 미영아파트 18평","region":"경기","district":"수원시 권선구","size":"아파트 전용 46.68㎡","marketPrice":260000000,"askPrice":208000000,"daysLeft":8,"source":"법원경매(1회 유찰)","risk":"주의","reason":"세류1구역 정비예정구역 · 소형 평형","facts":["감정가 2.6억 · 최저 2.08억","전세 1.85억","1988년 준공"]},{"id":"npl-수원-오피스텔","type":"npl","title":"수원 권선구 오피스텔 담보 채권","region":"경기","district":"수원시 권선구","size":"오피스텔 전용 27㎡","marketPrice":260000000,"askPrice":145000000,"daysLeft":11,"source":"채권시장(론세일)","risk":"주의","reason":"채권최고액 2.2억 · 연체 20개월","facts":["원금 1.8억","월세 68만","경매 개시 전 단계"]}],"settings":{"dataGoKrKey":"","auctionApiKey":"","courtEndpoint":"","liveRadar":true,"scanInterval":30,"agentInterval":60,"agentEnabled":true,"region":"metro","notifyLevels":["긴급","추천"],"alertRule":{"enabled":true,"regions":["서울","인천","경기"],"types":[],"maxInvestment":0,"minDiscount":20},"channels":{"telegram":{"enabled":false,"token":"","chatId":""},"webhook":{"enabled":false,"url":""},"email":{"enabled":false,"host":"","port":587,"user":"","password":"","to":"","from":""}},"customize":{"theme":"navy_gold","fontSize":"normal","density":"wide","cardMetrics":{"invest":true,"roi":true,"profit":true,"discount":true,"risk":true},"navHidden":[],"homeRegions":["서울","인천","경기"],"reportTemplate":"[{지역}] {물건명} | 실투자금 {실투자금} → 예상 수익률 {수익률}% (예상 순이익 +{예상이익})","assumptions":{"targetRoi":20.0,"ltv":60.0,"loanRate":4.5,"acquisitionRate":4.6,"evictionCost":5000000,"otherRate":1.2,"resaleDiscount":5.0,"months":8},"fine":{"paper":"","card":"","accent":"","ink":"","sidebar":"","muted":"","fontFamily":"gothic","fontPx":14,"radius":14,"gap":16}},"hasDataGoKrKey":false,"hasAuctionApiKey":false}};</script>
+<script>window.RE_MODE='standalone';window.__SEED__={"properties":[{"id":"prop-deokso-205","name":"덕소마리드블랑 205호","type":"auction","region":"경기 남양주시","address":"경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호","size":"오피스텔 전용 24.87㎡ (7.52평)","marketPrice":135000000,"askPrice":94500000,"signal":"안전","score":17,"tags":["무융자","외국인 소유","1회 유찰"],"summary":"을구 기록이 없는 무융자 오피스텔. 시세 1.35억, 1회 유찰 최저가 9,450만원(30% 저감 기준).","highlights":["등기부 갑구는 캐나다인 단독소유, 을구는 기록 없음","동일 평형 최근 매매 1.35억(2024.05), 월세 75~80만원","외국인 매도인 — 거소·인감·비거주자 양도세 원천징수 확인 필요","열람용 등기부이므로 발급용으로 재확인"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n고유번호 2841-2017-000636\n열 람 용\n열람일시 : 2026년11월26일 18시13분32초\n1/3\n【  표  제  부  】\n( 1동의 건물의 표시 )\n표시번호\n접  수\n소재지번,건물명칭 및 번호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n경기도 남양주시 와부읍\n철근콘크리트구조\n덕소리 567-2\n(철근)콘크리트지붕 9층\n덕소마리드블랑\n업무시설\n[도로명주소]\n지2층 105.9㎡\n경기도 남양주시 와부읍\n지1층 462.2169㎡\n덕소로116번길 27\n1층 67.7045㎡\n2층 352.6713㎡\n3층 352.6713㎡\n4층 352.6713㎡\n5층 282.9192㎡\n6층 282.9192㎡\n7층 282.9192㎡\n8층 214.1291㎡\n9층 214.1291㎡\n( 대지권의 목적인 토지의 표시 )\n표시번호\n소 재 지 번\n지  목\n면  적\n등기원인 및 기타사항\n1\n1. 경기도 남양주시 와부읍\n전\n893㎡\n2017년1월26일 등기\n   덕소리 567-2\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n표시번호\n접  수\n건 물 번 호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n제2층 제205호\n철근콘크리트구조\n24.8688㎡\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n2/3\n( 대지권의 표시 )\n표시번호\n대지권종류\n대지권비율\n등기원인 및 기타사항\n1\n1 소유권대지권\n  893분의 13.74\n2017년1월10일 대지권\n2017년1월26일 등기\n2\n별도등기 있음\n1토지(갑구 14번 신탁등기)\n2017년1월26일 등기\n3\n2번의 1토지에 관한 별도등기 말소\n2017년3월17일 등기\n【  갑      구  】\n( 소유권에 관한 사항 )\n순위번호\n등 기 목 적\n접  수\n등 기 원 인\n권리자 및 기타사항\n1\n소유권보존\n2017년1월26일\n소유자  코리아신탁주식회사  110111-2937831\n제8048호\n    서울특별시 강남구 테헤란로 508,\n    10층(대치동,해성2빌딩)\n신탁\n신탁원부  제2017-314호\n2\n소유권이전\n2017년3월17일\n2016년11월17일\n소유자  캐나다인  주은경  621010-*******\n제22996호\n매매\n    경기도 남양주시 와부읍 덕소로 150, 103동\n    1202호 (강변현대아파트)\n1번 신탁등기말소\n산탁재산의\n처분\n【  을      구  】\n( 소유권 이외의 권리에 관한 사항 )\n기록사항 없음\n --  이   하   여   백  --\n3/3\n관할등기소  의정부지방법원 남양주지원 등기과\n* 본 등기사항증명서는 열람용이므로 출력하신 등기사항증명서는 법적인 효력이 없습니다.\n* 실선으로 그어진 부분은 말소사항을 표시함.\n","rightsParams":{"tenant":{"deposit":0},"flags":[],"marketValue":135000000},"auctionParams":{"appraisal":135000000,"failCount":1,"failRate":0.3,"bidPrice":94500000,"ltvRate":60,"ltvBase":"bid","assetType":"officetel","residential":false,"houses":1,"evictionCost":2000000,"otherCost":1500000,"marketValue":135000000,"resaleDiscount":5,"months":6},"note":"임동호님이 2026-11-26 등기부 PDF로 검토한 물건. 예상 1회 유찰 9,450만 / 2회 6,615만."},{"id":"prop-miyoung-18","name":"수원 세류동 미영아파트 18평","type":"apartment","region":"경기 수원시 권선구","address":"경기도 수원시 권선구 세류동 미영아파트","size":"아파트 전용 46.68㎡ (18평형)","marketPrice":260000000,"askPrice":254000000,"signal":"관망","score":57,"tags":["정비예정구역","1988년 준공","600세대"],"summary":"세류1구역 정비예정구역 초기 단계. 18평 최근 실거래 2.54~2.73억, 전세 1.85억 수준.","highlights":["1988년 준공 9개 동 600세대, 88%가 16·18평 소형","제2종일반주거지역 · 현 용적률 약 124%","대지지분이 작아 재건축 분담금 부담이 큼","단기 시세차익보다 10년 이상 장기 관점"],"marketParams":{"price":260000000,"jeonse":185000000,"deposit":20000000,"monthlyRent":650000,"exclusiveArea":46.68,"landSharePyeong":8.2,"landPricePerSqm":2100000,"far":124,"builtYear":1988,"stationDistance":700,"redevelopmentStage":"정비예정구역","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 투자 가치 문의. 소형 평형 위주라 장기 보유 관점이 아니면 매력이 낮다는 의견을 전달."},{"id":"prop-seonhak-64","name":"인천 선학대진아파트 64㎡","type":"apartment","region":"인천 연수구","address":"인천광역시 연수구 선학동 선학대진아파트","size":"아파트 전용 64㎡","marketPrice":194000000,"askPrice":190000000,"signal":"관망","score":61,"tags":["더블 역세권","1991년 준공","300세대"],"summary":"선학역·신연수역 더블 역세권. 매매 1.94억, 전세 1.59억(전세가율 82%).","highlights":["1991년 6월 준공 5개 동 300세대(통합 900세대)","전용 64㎡ 매매 1.94억(2026.10) · 전세 1.59억","평균 대지지분 약 16평, 현 용적률 약 143%","2026년 8월 인천 노후계획도시 선도지구에서 제외"],"marketParams":{"price":194000000,"jeonse":159000000,"deposit":20000000,"monthlyRent":570000,"exclusiveArea":64,"landSharePyeong":16,"landPricePerSqm":1400000,"far":143,"builtYear":1991,"stationDistance":350,"redevelopmentStage":"없음","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 문의. 소액 실거주·임대는 방어력이 있으나 재건축 시세차익 목적은 신중."},{"id":"prop-bupyeong-npl","name":"부평 다세대 NPL 채권","type":"npl","region":"인천 부평구","address":"인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호","size":"다세대 전용 59.84㎡","marketPrice":360000000,"askPrice":178000000,"signal":"주의","score":30,"tags":["선순위 임차인","근저당","연체 14개월"],"summary":"채권원금 2.9억·채권최고액 3.12억. 시세 3.6억, 매입가 1.78억(원금 대비 38.6% 할인).","highlights":["대항력 있는 임차인 보증금 6,000만원 인수","예상 낙찰가율 72% → 배당 회수 약 1.97억","가압류·임의경매개시결정은 모두 후순위로 소멸","월세 수요 탄탄한 부평역 생활권"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호\n고유번호 2812-2013-004512\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2013년5월20일\n제1층 제101호\n철근콘크리트구조\n59.84㎡\n【  갑      구  】\n1\n소유권보존\n2013년5월20일\n소유자  김민수  680315-1******\n제11234호\n신축\n2\n가압류\n2024년3월12일\n2024년2월28일\n채권자  우리카드 주식회사\n제4021호\n가압류\n청구금액 금 12,000,000원\n3\n임의경매개시결정\n2024년9월5일\n2024년8월20일\n채권자  부평신협\n제8891호\n근저당권 실행\n청구금액 금 290,000,000원\n【  을      구  】\n1\n근저당권설정\n2022년11월4일\n2022년10월27일\n근저당권자  부평신협\n제33210호\n근저당권설정계약\n채권최고액 금 312,000,000원\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":60000000,"moveIn":"2020-06-01","confirmDate":"2020-06-05","region":"metro","delivered":true},"flags":[],"marketValue":360000000},"nplParams":{"principal":290000000,"overdueRate":18,"overdueMonths":14,"maxClaim":312000000,"collateralValue":360000000,"seniorDebt":60000000,"bidRate":72,"discountRate":38.6,"purchasePrice":178000000,"holdingMonths":10,"dueDiligenceCost":3000000,"transferCost":1450000,"evictionCost":3000000,"resaleDiscount":5,"assetType":"officetel","residential":false,"houses":1},"note":"선순위 임차인 + 근저당이 겹친 복합 NPL 샘플."},{"id":"prop-daejeon-auction","name":"대전 둔산동 아파트 84㎡","type":"auction","region":"대전 서구","address":"대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호","size":"아파트 전용 84.93㎡","marketPrice":215000000,"askPrice":137600000,"signal":"주의","score":42,"tags":["2회 유찰","임차인 대항력","선순위 근저당"],"summary":"감정가 2.15억, 2회 유찰 최저 1.376억(20%씩 저감). 보증금 1.1억 임차인을 인수하는 구조.","highlights":["말소기준권리: 2019년 근저당(채권최고액 1.89억)","2024년 근저당·가압류는 경매로 소멸","대항력 있는 임차인 보증금 1.1억 인수 → 실투자금 급증","명도 협의 또는 배당요구 종기 확인 필요"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호\n고유번호 3056-2008-002211\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2008년4월10일\n제3층 제302호\n철근콘크리트구조\n84.9312㎡\n【  갑      구  】\n1\n소유권보존\n2008년4월10일\n소유자  박정호  710203-1******\n제2231호\n신축\n2\n소유권이전\n2015년2월3일\n2015년1월20일\n소유자  박정호  710203-1******\n제4120호\n매매\n3\n가압류\n2023년7월12일\n2023년6월30일\n채권자  신용정보 주식회사\n제7012호\n가압류\n청구금액 금 8,500,000원\n【  을      구  】\n1\n근저당권설정\n2019년9월2일\n2019년8월20일\n근저당권자  대전은행 주식회사\n제15220호\n근저당권설정계약\n채권최고액 금 189,000,000원\n2\n임차권등기명령\n2023년4월18일\n2023년4월10일\n임차권자  이수진\n제5512호\n임차권등기명령\n보증금 금 110,000,000원\n3\n근저당권설정\n2024년5월30일\n2024년5월10일\n근저당권자  ○○캐피탈 주식회사\n제22310호\n근저당권설정계약\n채권최고액 금 60,000,000원\n4\n임의경매개시결정\n2024년11월14일\n2024년10월25일\n채권자  대전은행 주식회사\n제44210호\n근저당권 실행\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":110000000,"moveIn":"2019-03-01","confirmDate":"2019-03-04","region":"city","delivered":true},"flags":["occupant"],"marketValue":215000000},"auctionParams":{"appraisal":215000000,"failCount":2,"failRate":0.2,"bidPrice":137600000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2000000,"marketValue":215000000,"resaleDiscount":5,"months":8},"note":"임차인 인수형 경매 샘플. 배당표와 실투자금을 함께 보세요."},{"id":"prop-yongin-land","name":"용인 처인 계획관리 1,250㎡","type":"land","region":"경기 용인시 처인구","address":"경기도 용인시 처인구 이동읍 일원","size":"계획관리지역 1,250㎡","marketPrice":940000000,"askPrice":710000000,"signal":"적극 매수","score":75,"tags":["계획관리","개발부지","도로 6m"],"summary":"계획관리지역 1,250㎡, 호가 7.1억. 용적률 100%로 연면적 1,250㎡ 개발 가능.","highlights":["공시지가 ㎡당 42만원, 호가 공시지가의 1.35배","건폐율 40% · 용적률 100%","6m 도로 접면, 개발행위 허가 대상","간이 사업수지 마진 30%대(분양가 ㎡당 230만 가정)"],"landParams":{"area":1250,"zone":"계획관리지역","officialPrice":420000,"askPrice":710000000,"roadAccess":"접함","shape":"정형","salePricePerSqm":2300000,"buildCostPerSqm":700000},"note":"토지 개발부지 샘플. 토지이용계획확인원으로 실제 규제를 확인해야 합니다."},{"id":"prop-guro-building","name":"구로 역세권 꼬마빌딩","type":"building","region":"서울 구로구","address":"서울특별시 구로구 구로동 일원","size":"연면적 1,180㎡ · 지하1/지상5층","marketPrice":3200000000,"askPrice":2850000000,"signal":"신중","score":38,"tags":["역세권","Cap 4.5%","보증금 3억"],"summary":"2호선 역 220m 꼬마빌딩. 월세 1,450만원, Cap Rate 4.5% 추정.","highlights":["연면적 1,180㎡, 보증금 3억 / 월세 1,450만원","공실 1개층(공실률 8%) 반영","대출 18억 · 금리 5% 가정 시 ROE 5%대","임차인 보증금 반환 리스크 확인 필요"],"buildingParams":{"price":2850000000,"deposit":300000000,"monthlyRent":14500000,"maintenance":800000,"vacancyRate":8,"loanAmount":1800000000,"loanRate":5.0,"otherCostRate":0.5,"buildingArea":1180},"note":"상업용 건물 샘플. 실제 임대차계약서·관리비 정산으로 확인하세요."},{"id":"prop-gyeyang-hyoseong-901","name":"계양효성해링턴플레이스 116동 901호","type":"auction","region":"인천 계양구","address":"인천광역시 계양구 서운동 230, 서운로 34 계양효성해링턴플레이스 116동 901호","caseNo":"2026타경505433","court":"인천지법","bidDate":"2026-12-10","size":"아파트 전용 39.88㎡ (12.1평) · 2021년 준공 · 9층/31층","marketPrice":247000000,"askPrice":174300000,"signal":"안전","score":18,"tags":["인수 권리 없음","임차인 없음","12/10 2차 입찰"],"summary":"인천지법 2026타경505433. 감정 2.49억 → 2차 최저 1.743억(70%). 시세 2.47억, 임차인·인수 권리 없음.","highlights":["인천지방법원 2026타경505433 · 2026.11.10 1차 유찰 → 2026.12.10(목) 10:00 2차 입찰(보증금 1,743만원)","2021년 준공 9층 · 전용 12.1평 — 세 건 중 권리·명도 리스크가 가장 작음","매각물건명세서·현황조사 모두 임차인 없음, 인수할 권리 없음(말소기준권리 2024.9.30 가압류)","최근 1년 같은 단지·면적 9건 거래 평균 2.47억(2026.11.6 6층 2.5억, 10.21 8층 2.53억)","전세 시세 2.1억(2026.8.10) — 전세로 돌리면 보유 부담이 거의 없음","입찰 상한 1.9억 권고(1.9억에서도 예상 수익률 25.6%) · 기일 전날 변경·취하 재확인"],"auctionParams":{"appraisal":249000000,"failCount":1,"failRate":0.3,"bidPrice":174300000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2091600,"marketValue":247000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 8,518만원으로 들어가 4,000만원 안팎 수익, 권리·명도 리스크가 가장 작은 물건. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-gwangju-ssangyong-1404","name":"쌍용더플래티넘광주 114동 1404호","type":"auction","region":"경기 광주시","address":"경기도 광주시 초월읍 대쌍령리 496, 경충대로1284번길 40 쌍용더플래티넘광주 114동 1404호","caseNo":"2025타경5607","court":"수원지법 성남지원","bidDate":"2026-11-30","size":"아파트 전용 73.53㎡ (22.2평) · 2022년 준공 · 14층/19층","marketPrice":397000000,"askPrice":290500000,"signal":"안전","score":16,"tags":["공실","2022년 준공 873세대","11/30 2차 입찰"],"summary":"수원지법 성남지원 2025타경5607. 감정 4.15억 → 2차 최저 2.905억(70%). 시세 3.97억, 공실·인수 권리 없음.","highlights":["수원지방법원 성남지원 2025타경5607(부동산임의경매) · 2026.10.26 1차 유찰 → 2026.11.30(월) 10:00 2차 입찰(보증금 2,905만원)","매각물건명세서·현황조사(2025.12.29 폐문부재) 모두 임차인 없음(공실), 인수할 권리 없음","말소기준권리 2022.5.2 근저당 · 청구금액 3억 5,604만원","같은 단지·면적 2026.10.6 14층(같은 층) 3.97억 — 시세 근거가 확실","최저가 2.905억은 시세 대비 26.8% 낮음 · 같은 단지 85㎡ 낙찰가율 83.8%(2026.5)","단점은 초월읍 입지 — 매도까지 시간이 걸릴 수 있어 보유 8개월 가정이 틀리면 수익률이 떨어짐","기일이 11/30(월) — 보증금 2,905만원 은행 일정을 즉시 잡아야 함"],"auctionParams":{"appraisal":415000000,"failCount":1,"failRate":0.3,"bidPrice":290500000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":3486000,"marketValue":397000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 세 건 중 권리가 가장 깨끗하고 시세 근거가 확실. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-magok-woorim-108","name":"마곡우림필유 102동 108호 (1층)","type":"auction","region":"서울 강서구","address":"서울특별시 강서구 마곡동 1467, 양천로28길 29 마곡우림필유아파트 102동 108호","caseNo":"2026타경23","court":"서울남부지법","bidDate":"2026-12-09","size":"아파트 전용 74.95㎡ (22.7평) · 2003년 준공 · 1층/15층","marketPrice":888000000,"askPrice":659200000,"signal":"주의","score":34,"tags":["1층","폐문부재","12/09 2차 입찰"],"summary":"서울남부지법 2026타경23. 감정 8.24억 → 2차 최저 6.592억(80%). 시세 8.88억, 인수 권리 없음·임차인 미확인.","highlights":["서울남부지방법원 2026타경23 · 2026.11.6 1차 유찰 → 2026.12.9(수) 10:00 2차 입찰(보증금 6,592만원), 매각결정 12.16","매각물건명세서상 인수할 권리 없음 · 조사된 임차인 없음","현황조사는 폐문부재, 전입세대에 소유자 가족 등재 → 소유자 점유 가능성, 명도 비용·기간 확인 필요","청구금액이 4,752만원뿐인 소액 경매 — 가격이 세게 나올 수 있고, 유찰되면 2027.2.4 5.2736억(64%)까지 하락","시세 근거가 약함: 같은 단지·면적 최근 1년 1건(2026.1.28 3층 8.88억), 2025.2.15 7층 8.3억 — 1층 실제 시세는 더 낮을 수 있음","9호선 신방화역 인근 · 제2종일반주거지역(7층 이하)·공항 중요시설물보호지구"],"auctionParams":{"appraisal":824000000,"failCount":1,"failRate":0.2,"bidPrice":659200000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":7910400,"marketValue":888000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 서울에서 인수 권리 없는 아파트지만 1층·시세 근거 1건·소액 청구라 가격이 세게 나올 위험이 있음. 관리비 체납과 점유자 명도 비용은 공개 자료에 없어 현장 확인이 필요합니다. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."}],"glossary":{"말소기준권리":"경매로 물건이 넘어갈 때, 이 권리보다 뒤에 등기된 권리는 모두 소멸합니다. 압류·가압류·경매개시결정·담보가등기·근저당권 중 가장 먼저 등기된 것이 기준이 됩니다.","인수":"낙찰자가 권리와 의무를 그대로 떠안는 것. 선순위 근저당·전세권·대항력 있는 임차인이 대표적입니다.","소멸":"경매로 권리가 사라지는 것. 낙찰자는 깨끗한 소유권을 얻지만, 말소 등기는 직접 신청해야 합니다.","대항력":"임차인이 집을 인도하고 전입신고를 마치면 다음 날 0시부터 임대인·새 집주인에게 임대차를 주장할 수 있는 힘.","확정일자":"임대차계약서에 날짜를 확정받는 것. 배당 순위에서 임차인의 우선변제권을 만들어 줍니다.","최우선변제":"소액임차인이 다른 채권자보다 먼저 보증금 일부를 배당받는 제도. 지역별 기준 금액이 다릅니다.","근저당권":"채권최고액 한도 안에서 계속 거래되는 채권을 담보하는 저당권. 경매의 말소기준권리가 되는 경우가 많습니다.","채권최고액":"근저당권이 담보하는 최대 금액. 실제 채권액보다 10~20% 높게 설정하는 것이 보통입니다.","담보가등기":"나중에 소유권을 넘겨받을 수 있는 권리를 미리 등기해 두는 것. 경매에서 말소기준권리가 될 수 있습니다.","유치권":"공사대금 등을 받을 때까지 건물을 점유할 수 있는 권리. 등기 없이 성립할 수 있고 경매로 소멸하지 않습니다.","법정지상권":"토지와 건물의 소유자가 달라졌을 때 건물을 위해 토지를 사용할 수 있는 권리. 경매에서 인수될 수 있습니다.","가압류":"재판 전에 채무자의 재산을 묶어두는 것. 경매의 말소기준권리가 될 수 있습니다.","가처분":"처분금지가처분 등으로 소유권 이전·저당 설정을 막는 것. 경매로 소멸하지만 말소가 필요합니다.","예고등기":"등기 원인이 무효·취소 소송 중임을 알리는 등기. 소송 결과에 따라 소유권이 흔들릴 수 있습니다.","전세권":"전세보증금을 담보로 등기한 권리. 경매에서 선순위면 낙찰자가 인수합니다.","임차권등기":"임대차 종료 후 보증금을 못 받은 임차인이 하는 등기. 대항력과 우선변제권이 유지됩니다.","감정가":"법원이 감정평가사에게 의뢰해 정한 물건 가격. 최저매각가의 기준이 됩니다.","유찰":"입찰자가 없어 매각되지 않은 것. 유찰될 때마다 최저매각가가 낮아집니다.","낙찰가율":"감정가 대비 낙찰가의 비율. 지역·물건별 평균 낙찰가율을 참고합니다.","LTV":"담보가치 대비 대출금 비율. 경매에서는 감정가 또는 낙찰가를 기준으로 한도를 잡습니다.","실투자금":"낙찰가에서 대출을 뺀 뒤 취득세·등기비·명도비를 더한 실제로 필요한 현금.","배당":"매각대금을 채권자들에게 순위대로 나눠주는 절차.","배당요구":"경매절차에서 채권자가 배당을 받겠다고 신청하는 것. 임차인은 종기 안에 해야 합니다.","Cap Rate":"연간 순운영수익(NOI)을 매매가로 나눈 수익률. 건물의 기본 수익성을 보여줍니다.","NOI":"임대수입에서 관리비·세금·수선비 등 운영비를 뺀 순수익.","ROE":"자기자본 대비 세전 현금흐름 비율. 대출 레버리지 효과를 보여줍니다.","전세가율":"매매가 대비 전세가 비율. 높을수록 갭이 작고 하방 경직성이 큽니다.","대지지분":"아파트 등 집합건물이 갖는 토지 지분. 재건축 가치와 직결됩니다.","용적률":"대지면적 대비 건축물 연면적 비율. 높을수록 개발 여력이 적습니다.","건폐율":"대지면적 대비 건축물 바닥면적 비율.","NPL":"부실채권(Non-Performing Loan). 금융기관이 회수하지 못한 대출 채권을 할인해 사고파는 시장이 있습니다.","론세일":"채권을 원금 대비 할인해 파는 것. NPL 매입의 기본 구조입니다.","IRR":"투자 현금흐름의 내부수익률. 기간과 금액을 함께 반영한 연 수익률입니다.","말소사항 포함":"이미 말소된 등기까지 모두 보여주는 등기부. 권리 변동 이력을 확인할 수 있습니다."},"meta":{"types":{"npl":"NPL","auction":"경매","apartment":"아파트","land":"토지","building":"건물"},"zones":{"제1종전용주거지역":{"bcr":50,"far":100,"kind":"주거"},"제2종전용주거지역":{"bcr":50,"far":150,"kind":"주거"},"제1종일반주거지역":{"bcr":60,"far":200,"kind":"주거"},"제2종일반주거지역":{"bcr":60,"far":250,"kind":"주거"},"제3종일반주거지역":{"bcr":50,"far":300,"kind":"주거"},"준주거지역":{"bcr":70,"far":500,"kind":"주거·상업"},"중심상업지역":{"bcr":90,"far":1500,"kind":"상업"},"일반상업지역":{"bcr":80,"far":1300,"kind":"상업"},"근린상업지역":{"bcr":70,"far":900,"kind":"상업"},"유통상업지역":{"bcr":80,"far":1100,"kind":"상업"},"전용공업지역":{"bcr":70,"far":300,"kind":"공업"},"일반공업지역":{"bcr":70,"far":350,"kind":"공업"},"준공업지역":{"bcr":70,"far":400,"kind":"공업"},"보전녹지지역":{"bcr":20,"far":80,"kind":"녹지"},"생산녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"자연녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"계획관리지역":{"bcr":40,"far":100,"kind":"관리"},"생산관리지역":{"bcr":20,"far":80,"kind":"관리"},"보전관리지역":{"bcr":20,"far":80,"kind":"관리"},"농림지역":{"bcr":20,"far":100,"kind":"농림"},"자연환경보전지역":{"bcr":20,"far":80,"kind":"보전"},"개발제한구역":{"bcr":20,"far":100,"kind":"보전"}},"smallDepositRegions":{"seoul":{"label":"서울특별시","limit":165000000,"cap":55000000},"metro":{"label":"과밀억제권역(인천·경기 일부)","limit":145000000,"cap":48000000},"city":{"label":"광역시 등","limit":85000000,"cap":28000000},"other":{"label":"그 밖의 지역","limit":60000000,"cap":20000000}},"claimKinds":{"cost":{"label":"경매집행비용","group":0},"small":{"label":"최우선변제 임차인","group":1},"tax":{"label":"당해세","group":2},"mortgage":{"label":"근저당권","group":3},"jeonse":{"label":"전세권","group":3},"lease":{"label":"임차인(확정일자)","group":3},"general":{"label":"일반채권","group":4},"lien":{"label":"유치권(인수)","group":9}},"radarTypes":{"npl":{"label":"NPL","color":"violet"},"auction":{"label":"경매","color":"blue"},"urgent":{"label":"급매","color":"amber"},"land":{"label":"토지","color":"olive"},"building":{"label":"건물","color":"brown"}},"regions":["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"],"flags":{"lien":{"label":"유치권 신고","detail":"유치권은 등기 없이도 성립할 수 있어 경매로 소멸하지 않습니다. 공사대금 채권·점유 사실을 반드시 확인하세요."},"legal_superficies":{"label":"법정지상권 성립 가능","detail":"토지와 건물 소유자가 다르거나 매각으로 달라진 경우 법정지상권이 성립할 수 있습니다."},"illegal_building":{"label":"위반건축물·미등기","detail":"건축물대장과 등기부가 다르면 이전등기·대출이 막힐 수 있습니다."},"tax_delinquency":{"label":"체납·당해세 위험","detail":"당해세(재산세·종합부동산세)는 후순위여도 배당에서 우선합니다. 지자체에 체납 확인이 필요합니다."},"occupant":{"label":"점유자·명도 필요","detail":"점유자가 있으면 명도 소송·강제집행에 3~6개월이 걸릴 수 있습니다."},"illegal_lease":{"label":"미등기 임대차 다수","detail":"전입세대열람으로 등기되지 않은 임차인을 확인해야 합니다."},"readonly_copy":{"label":"열람용 등기부","detail":"열람용은 법적 효력이 없습니다. 거래 전 발급용 등기부로 다시 확인하세요."}},"levels":["긴급","추천","참고"]},"radar":[{"id":"npl-부평-다세대","type":"npl","title":"인천 부평구 부평동 다세대 근저당 채권","region":"인천","district":"부평구","size":"다세대 1개호 59㎡","address":"인천광역시 부평구 부흥로 314","jibun":"인천광역시 부평구 부평동 123-4 삼성빌라 101호","marketPrice":360000000,"askPrice":215000000,"daysLeft":12,"source":"채권시장(론세일)","risk":"주의","reason":"선순위 임차인 보증금 6,000만원 · 채권최고액 3.12억","facts":["채권원금 2.9억 / 연체 14개월","예상 낙찰가율 72%","배당 후 회수 추정 2.4억"]},{"id":"npl-해운대-오피스텔","type":"npl","title":"부산 해운대구 우동 오피스텔 담보 채권","region":"부산","district":"해운대구","size":"오피스텔 전용 29㎡","address":"부산광역시 해운대구 마린시티1로 88","jibun":"부산광역시 해운대구 우동 1490-3","marketPrice":190000000,"askPrice":110000000,"daysLeft":9,"source":"채권시장(론세일)","risk":"주의","reason":"임차인 대항력 없음 · 을구 근저당 단독","facts":["채권원금 1.5억 / 연체 8개월","무융자 물건","월세 62만원 수요 확인"]},{"id":"npl-분당-근저당","type":"npl","title":"성남 분당구 정자동 상가 근저당 채권","region":"경기","district":"성남시 분당구","size":"근린상가 2층 82㎡","address":"성남시 분당구 정자일로 95","jibun":"성남시 분당구 정자동 178-1","marketPrice":840000000,"askPrice":530000000,"daysLeft":18,"source":"채권시장","risk":"위험","reason":"선순위 임차인 + 유치권 신고 이력","facts":["채권원금 7.2억","선순위 보증금 1.2억","공실 6개월"]},{"id":"auction-덕소-마리드블랑","type":"auction","title":"남양주 덕소리 덕소마리드블랑 205호","region":"경기","district":"남양주시","size":"오피스텔 전용 24.87㎡","address":"남양주시 와부읍 덕소로 97","jibun":"남양주시 와부읍 덕소리 567-2 덕소마리드블랑 205호","marketPrice":135000000,"askPrice":94500000,"daysLeft":5,"source":"법원경매(1회 유찰)","risk":"안전","reason":"무융자·을구 기록 없음 · 외국인 소유","facts":["감정가 1.35억 · 최저 9,450만원","월세 75~80만원 시세","열람용 아닌 발급용 등기 확인 필요"]},{"id":"auction-대전-서구","type":"auction","title":"대전 서구 둔산동 아파트 84㎡","region":"대전","district":"서구","size":"아파트 전용 84㎡","address":"대전광역시 서구 둔산로 100","jibun":"대전광역시 서구 둔산동 1400","marketPrice":215000000,"askPrice":137600000,"daysLeft":3,"source":"법원경매(2회 유찰)","risk":"주의","reason":"임차인 보증금 1.1억 · 대항력 있음","facts":["감정가 2.15억 · 최저 1.376억","전세가 1.6억","배당요구 종기 임박"]},{"id":"urgent-화곡-다세대","type":"urgent","title":"서울 강서구 화곡동 다세대 1층","region":"서울","district":"강서구","size":"다세대 전용 49㎡","address":"서울특별시 강서구 화곡로 268","jibun":"서울특별시 강서구 화곡동 1042-7","marketPrice":320000000,"askPrice":255000000,"daysLeft":7,"source":"중개망(급매)","risk":"주의","reason":"전세 세입자 퇴거 조건 · 보증금 승계","facts":["전세 1.9억 세입자","갭 6,500만","역 450m"]},{"id":"urgent-안산-단원","type":"urgent","title":"안산 단원구 고잔동 아파트 24평","region":"경기","district":"안산시 단원구","size":"아파트 전용 59㎡","address":"안산시 단원구 중앙대로 512","jibun":"안산시 단원구 고잔동 721-1","marketPrice":290000000,"askPrice":235000000,"daysLeft":14,"source":"중개망(급매)","risk":"안전","reason":"집주인 이주 급매 · 융자 8,000만","facts":["전세 2.05억","전세가율 71%","즉시 입주 가능"]},{"id":"urgent-미추홀-상가","type":"urgent","title":"인천 미추홀구 주안동 근린상가","region":"인천","district":"미추홀구","size":"상가 1층 66㎡","address":"인천광역시 미추홀구 주안중로 38","jibun":"인천광역시 미추홀구 주안동 1563-4","marketPrice":420000000,"askPrice":310000000,"daysLeft":21,"source":"중개망(급매)","risk":"위험","reason":"권리금·유치권 분쟁 · 임대인 변경","facts":["월세 220만원","권리금 4,000만 별도","건물 노후 28년"]},{"id":"land-용인-처인","type":"land","title":"용인 처인구 이동읍 계획관리지역 1,250㎡","region":"경기","district":"용인시 처인구","size":"계획관리 1,250㎡","address":"용인시 처인구 이동읍 백옥대로 1520","jibun":"용인시 처인구 이동읍 송전리 320-1","marketPrice":940000000,"askPrice":710000000,"daysLeft":25,"source":"토지중개","risk":"주의","reason":"도로 접면 6m · 개발행위 허가 필요","facts":["건폐율 40% · 용적률 100%","공시지가 ㎡당 42만","연면적 1,250㎡ 가능"]},{"id":"land-화성-향남","type":"land","title":"화성 향남읍 답 3,300㎡","region":"경기","district":"화성시","size":"답 3,300㎡","address":"화성시 향남읍 서봉로 210","jibun":"화성시 향남읍 장짐리 412","marketPrice":660000000,"askPrice":462000000,"daysLeft":30,"source":"토지중개","risk":"위험","reason":"농지취득자격증명 필요 · 맹지 일부","facts":["공시지가 ㎡당 13.8만","농림지역 인접","진입로 3m"]},{"id":"land-원주-임야","type":"land","title":"원주 소초면 임야 5,000㎡","region":"강원","district":"원주시","size":"임야 5,000㎡","address":"원주시 소초면 치악로 2200","jibun":"원주시 소초면 판관리 산 12-3","marketPrice":250000000,"askPrice":180000000,"daysLeft":40,"source":"토지중개","risk":"위험","reason":"보전관리지역 · 형질변경 제한","facts":["공시지가 ㎡당 4.2만","도로 미접속","산지전용 불가"]},{"id":"building-구로-꼬마빌딩","type":"building","title":"서울 구로구 구로동 역세권 꼬마빌딩","region":"서울","district":"구로구","size":"연면적 1,180㎡ · 지하1/지상5층","address":"서울특별시 구로구 구로중앙로 182","jibun":"서울특별시 구로구 구로동 235-2","marketPrice":3200000000,"askPrice":2850000000,"daysLeft":16,"source":"상업용 부동산 중개","risk":"주의","reason":"공실 1개층 · 보증금 3억 승계","facts":["월세 850만원","Cap Rate 4.6% 추정","2호선 역 220m"]},{"id":"auction-수원-세류","type":"auction","title":"수원 권선구 세류동 미영아파트 18평","region":"경기","district":"수원시 권선구","size":"아파트 전용 46.68㎡","address":"수원시 권선구 세지로 61","jibun":"수원시 권선구 세류동 267-5 미영아파트 202호","marketPrice":260000000,"askPrice":208000000,"daysLeft":8,"source":"법원경매(1회 유찰)","risk":"주의","reason":"세류1구역 정비예정구역 · 소형 평형","facts":["감정가 2.6억 · 최저 2.08억","전세 1.85억","1988년 준공"]},{"id":"npl-수원-오피스텔","type":"npl","title":"수원 권선구 오피스텔 담보 채권","region":"경기","district":"수원시 권선구","size":"오피스텔 전용 27㎡","address":"수원시 권선구 권광로 47","jibun":"수원시 권선구 권선동 1234-6","marketPrice":260000000,"askPrice":145000000,"daysLeft":11,"source":"채권시장(론세일)","risk":"주의","reason":"채권최고액 2.2억 · 연체 20개월","facts":["원금 1.8억","월세 68만","경매 개시 전 단계"]}],"settings":{"dataGoKrKey":"","auctionApiKey":"","courtEndpoint":"","liveRadar":true,"scanInterval":30,"agentInterval":60,"agentEnabled":true,"region":"metro","notifyLevels":["긴급","추천"],"alertRule":{"enabled":true,"regions":["서울","인천","경기"],"types":[],"maxInvestment":0,"minDiscount":20},"channels":{"telegram":{"enabled":false,"token":"","chatId":""},"webhook":{"enabled":false,"url":""},"email":{"enabled":false,"host":"","port":587,"user":"","password":"","to":"","from":""}},"customize":{"theme":"navy_gold","fontSize":"normal","density":"wide","cardMetrics":{"invest":true,"roi":true,"profit":true,"discount":true,"risk":true},"navHidden":[],"homeRegions":["서울","인천","경기"],"reportTemplate":"[{지역}] {물건명} | 실투자금 {실투자금} → 예상 수익률 {수익률}% (예상 순이익 +{예상이익})","assumptions":{"targetRoi":20.0,"ltv":60.0,"loanRate":4.5,"acquisitionRate":4.6,"evictionCost":5000000,"otherRate":1.2,"resaleDiscount":5.0,"months":8},"fine":{"paper":"","card":"","accent":"","ink":"","sidebar":"","muted":"","fontFamily":"gothic","fontPx":14,"radius":14,"gap":16}},"hasDataGoKrKey":false,"hasAuctionApiKey":false}};</script>
 <script>
 /* 등기부 PDF 텍스트 추출 (단독 HTML용, 외부 라이브러리 없음)
    Flate 압축 스트림과 폰트별 ToUnicode CMap을 직접 해석합니다.
@@ -5429,12 +5469,11 @@ table.tbl tr.base td{background:var(--amber-soft)}
 
   // ================================================================ 5. 소리 (Web Audio)
   const GENRES = [
-    { key: 'jazz', label: '재즈', desc: '스윙 리듬 · 7th 코드', yt: 'https://music.youtube.com/search?q=jazz+cafe+music' },
-    { key: 'lofi', label: '로파이 카페', desc: '따뜻한 코드 · 바이닐 노이즈', yt: 'https://music.youtube.com/search?q=lofi+hip+hop+study' },
-    { key: 'classic', label: '클래식 피아노', desc: '아르페지오 · 잔향', yt: 'https://music.youtube.com/search?q=classical+piano+relax' },
-    { key: 'bossa', label: '보사노바', desc: '느긋한 기타 리듬', yt: 'https://music.youtube.com/search?q=bossa+nova+cafe' },
-    { key: 'rain', label: '빗소리', desc: '창밖의 비 · 낮은 패드', yt: 'https://music.youtube.com/search?q=rain+sounds+sleep' },
-    { key: 'focus', label: '집중 화이트노이즈', desc: '부드러운 노이즈 · 드론', yt: 'https://music.youtube.com/search?q=white+noise+focus' }
+    { key: 'classic', label: '🎹 클래식 피아노', desc: '아르페지오 · 잔향', yt: 'https://music.youtube.com/search?q=classical+piano+relax' },
+    { key: 'jazz', label: '🎷 재즈 라운지', desc: '스윙 리듬 · 7th 코드', yt: 'https://music.youtube.com/search?q=jazz+cafe+music' },
+    { key: 'lofi', label: '🎧 로파이 집중', desc: '따뜻한 코드 · 바이닐 노이즈', yt: 'https://music.youtube.com/search?q=lofi+hip+hop+study' },
+    { key: 'acoustic', label: '🎸 어쿠스틱', desc: '핑거피킹 기타 · 부드러운 저음', yt: 'https://music.youtube.com/search?q=acoustic+guitar+relax' },
+    { key: 'rain', label: '🌧️ 빗소리·자연', desc: '창밖의 비 · 낮은 패드', yt: 'https://music.youtube.com/search?q=rain+sounds+sleep' }
   ];
   const RADIO_LINKS = [
     { name: 'SomaFM — Groove Salad', url: 'https://somafm.com/groovesalad/', desc: '로파이·다운템포 실시간 방송' },
@@ -5548,6 +5587,12 @@ table.tbl tr.base td{background:var(--amber-soft)}
           this.tone(fifth, t + b * beat, beat * 0.45, 'triangle', 0.030 * g, { cutoff: 2600, verb: 0.2 });
           this.noise(t + b * beat, 0.07, 0.012 * g, 4800, 'highpass');
         });
+      } else if (this.genre === 'acoustic') {
+        const seq = [root * 2, third * 2, fifth * 2, seventh * 2, fifth * 2, third * 2, root * 2, fifth * 2];
+        seq.forEach((fr, i) => this.tone(fr, t + i * beat * 0.5, beat * 0.55, 'triangle',
+          Math.max(0.012, 0.055 - i * 0.004) * g, { cutoff: 2800, verb: 0.18, attack: 0.004 }));
+        this.tone(root * 0.5, t, beat * 4.1, 'sine', 0.05 * g, { cutoff: 520, verb: 0.2 });
+        this.noise(t + beat * 2, 0.09, 0.009 * g, 5200, 'highpass');
       } else if (this.genre === 'rain') {
         this.noise(t, beat * 4, 0.10 * g, 1200, 'lowpass');
         this.noise(t + 0.7, 0.5, 0.05 * g, 3200, 'bandpass');
@@ -6701,73 +6746,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     </div>`;
   };
 
-  // ================================================================ 음악 플레이어
-  REP.mountMusic = function (mount) {
-    if (!mount) return;
-    const M = REP.Music;
-    const saved = LS.get('music', { genre: 'jazz', volume: 34 });
-    M.genre = saved.genre || 'jazz'; M.volume = (saved.volume || 34) / 100;
-    mount.innerHTML = `
-      <button class="music-toggle" id="music-toggle" title="음악 켜기/끄기" aria-label="음악">
-        <span class="mt-ic">♪</span><span class="mt-label">음악</span>
-      </button>
-      <div class="music-panel" id="music-panel" hidden>
-        <div class="mp-head"><b>배경 음악</b><span class="tiny muted">${M.supported() ? 'Web Audio 생성음' : '이 브라우저는 소리를 지원하지 않습니다'}</span>
-          <button class="mp-close" id="music-close">✕</button></div>
-        <div class="mp-genres" id="mp-genres">
-          ${REP.GENRES.map((g) => `<button class="mp-genre ${M.genre === g.key ? 'active' : ''}" data-genre="${g.key}">
-            <b>${esc(g.label)}</b><small>${esc(g.desc)}</small></button>`).join('')}
-        </div>
-        <div class="mp-controls">
-          <button class="btn primary sm" id="music-play">▶ 재생</button>
-          <div class="range" style="flex:1"><input type="range" id="music-vol" min="0" max="100" step="1" value="${Math.round(M.volume * 100)}"><b id="music-vol-v">${Math.round(M.volume * 100)}%</b></div>
-        </div>
-        <div class="mp-links">
-          <span class="tiny muted">외부 음원</span>
-          <a href="${esc((REP.GENRES.filter((g) => g.key === M.genre)[0] || REP.GENRES[0]).yt)}" target="_blank" rel="noopener noreferrer" id="mp-yt">유튜브 뮤직 ↗</a>
-          ${REP.RADIO_LINKS.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.desc)}">${esc(r.name)} ↗</a>`).join('')}
-        </div>
-      </div>`;
-    const toggle = $('#music-toggle');
-    const panel = $('#music-panel');
-    const playBtn = $('#music-play');
-    const setPlaying = (on) => {
-      playBtn.textContent = on ? '❚❚ 일시정지' : '▶ 재생';
-      toggle.classList.toggle('on', on);
-      mount.classList.toggle('playing', on);
-    };
-    toggle.onclick = () => {
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden && !M.playing) {
-        if (M.play()) setPlaying(true);
-        else toast('gold', '소리를 켤 수 없습니다', '브라우저가 오디오를 막았습니다. 화면을 한 번 누른 뒤 다시 시도하세요.');
-      }
-    };
-    $('#music-close').onclick = () => { panel.hidden = true; };
-    playBtn.onclick = () => {
-      if (M.playing) { M.pause(); setPlaying(false); }
-      else if (M.play()) setPlaying(true);
-      else toast('gold', '소리를 켤 수 없습니다', '이 브라우저에서는 Web Audio를 쓸 수 없습니다.');
-    };
-    $$('#mp-genres [data-genre]').forEach((b) => b.onclick = () => {
-      M.setGenre(b.dataset.genre);
-      $$('#mp-genres [data-genre]').forEach((x) => x.classList.toggle('active', x === b));
-      const yt = $('#mp-yt');
-      const g = REP.GENRES.filter((x) => x.key === b.dataset.genre)[0];
-      if (yt && g) yt.href = g.yt;
-      LS.set('music', { genre: M.genre, volume: Math.round(M.volume * 100) });
-      if (!M.playing) { if (M.play()) setPlaying(true); }
-    });
-    const vol = $('#music-vol');
-    vol.oninput = () => {
-      M.setVolume(Number(vol.value) / 100);
-      $('#music-vol-v').textContent = vol.value + '%';
-      LS.set('music', { genre: M.genre, volume: Number(vol.value) });
-    };
-    document.addEventListener('click', (e) => {
-      if (!mount.contains(e.target) && !panel.hidden && M.playing === false) panel.hidden = true;
-    });
-  };
+  // 음악 플레이어는 web/music.js (드라이브 뮤직 · 실시간 스트림 + 미니 플레이어)가 맡습니다.
 
   // ================================================================ 시계·날씨 위젯
   REP.mountClock = function (els) {
@@ -7045,6 +7024,10 @@ table.tbl tr.base td{background:var(--amber-soft)}
         const pulse = $('#' + prefix + ' .voice-pulse');
         if (pulse) pulse.classList.remove('on');
         const text = (input ? input.value : '').trim();
+        if (text && global.REP && REP.VoiceCmd && REP.VoiceCmd.isCommand && REP.VoiceCmd.isCommand(text)) {
+          REP.VoiceCmd.handle(text);
+          return;
+        }
         if (text && (!voiceState.result || voiceState.result.parsed.text !== text)) {
           voiceState.text = text;
           voiceState.result = REP.voice.search(text, voiceItems());
@@ -7728,6 +7711,11 @@ table.tbl tr.base td{background:var(--amber-soft)}
     const v = r.verdict;
     return `
     <div class="pm-print-head"><b style="font-size:16px">개발·인허가 로드맵 진단</b><div class="pm-note">${esc(r.address || '주소 미입력')} · ${esc(r.zone.name)} · ${esc(r.sectorLabel)} · 대지 ${num(r.area.sqm)}㎡(${num(r.area.pyeong, 1)}평)</div></div>
+    <div class="row" style="gap:8px;margin:0 0 10px;flex-wrap:wrap">
+      <button class="btn primary sm" id="pm-tts-top" data-tts="permit">🔊 여성 음성으로 술술 듣기</button>
+      <button class="btn sm" id="pm-print-top">🖨️ 인쇄 · PDF</button>
+      <span class="tiny muted">진단 결과·절차·비용·현장 체크포인트를 음성으로 읽어 드립니다</span>
+    </div>
     <div class="pm-verdict ${VERDICT_CLASS[v.level]}">
       <div class="pm-badge"><span class="ico">${VERDICT_ICON[v.level]}</span><b>${esc(v.label)}</b><span>${esc(v.confidence)}</span></div>
       <div>
@@ -7737,6 +7725,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
       </div>
     </div>
     ${kpiHtml(r)}
+    ${(window.REP && REP.Region) ? REP.Region.html(r.address, { integrated: true }) : ''}
     <div class="pm-sec-title"><h3>절차·비용을 한눈에</h3><span>${esc(r.sectorIcon)} ${esc(r.sectorSummary)}</span></div>
     <div class="grid" style="gap:16px">
       ${checklistHtml(r)}
@@ -7747,6 +7736,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     ${notesHtml(r)}
     <div class="pm-actions" style="margin-top:16px">
       <button class="btn primary" id="pm-print">🖨️ 인쇄 · PDF 저장</button>
+      <button class="btn sm" id="pm-tts" data-tts="permit">🔊 음성으로 듣기</button>
       <button class="btn sm" id="pm-copy-report">진단 요약 복사</button>
       <button class="btn ghost sm" id="pm-open-all2">6개 포털 순서대로 열기</button>
       <span class="tiny muted">${esc(r.notice)}</span>
@@ -7782,6 +7772,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
     if ($('#pm-open-all2', root)) $('#pm-open-all2', root).onclick = () => openAll();
     if ($('#pm-more', root)) $('#pm-more', root).onclick = () => { const box = $('#pm-more-box', root); box.classList.toggle('hidden'); };
     if ($('#pm-print', root)) $('#pm-print', root).onclick = printReport;
+    if ($('#pm-print-top', root)) $('#pm-print-top', root).onclick = printReport;
+    if (window.REP && REP.Region) REP.Region.bind(root);
     if ($('#pm-copy-report', root)) $('#pm-copy-report', root).onclick = copyReport;
   }
 
@@ -7869,6 +7861,1542 @@ table.tbl tr.base td{background:var(--amber-soft)}
   REP.views = REP.views || {};
   REP.views.permit = function () { render(); };
   REP.Permit = { ZONES, SECTORS, PORTALS, compute, capacity, costs, roadmap, checklist, verdictOf, compatOf, zoneInfo, state };
+  global.REP = REP;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* RE:NPL Pro — 의뢰인용 NPL 1장 종합 리포트 (engine/npl_report.py 와 같은 규칙)
+   12개 항목을 A4 한 장에 계산·표시하고 그대로 인쇄/PDF 저장합니다. */
+(function (global) {
+  'use strict';
+  const REP = global.REP || {};
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s === undefined || s === null ? '' : s)
+    .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const krw = (v) => (global.RE && RE.fmtKrw ? RE.fmtKrw(v) : Math.round(Number(v) || 0).toLocaleString('ko-KR') + '원');
+  const num = (v) => (Math.round(Number(v) || 0)).toLocaleString('ko-KR');
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('renpl.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('renpl.' + k, JSON.stringify(v)); } catch (e) { /* quota */ } }
+  };
+  const toast = (kind, title, msg) => { if (global.__toast) global.__toast(kind, title, msg); };
+  const _f = (v, d) => { const n = parseFloat(String(v === undefined || v === null ? '' : v).replace(/[,\s원%]/g, '')); return isNaN(n) ? (d === undefined ? 0 : d) : n; };
+
+  const DEFAULTS = {
+    name: '', address: '',
+    principal: 290000000, overdueRate: 18, overdueMonths: 14, maxClaim: 312000000,
+    aiAppraisal: 360000000, marketValue: 360000000, bidRate: 72, seniorDebt: 60000000,
+    targetRoi: 15, purchasePrice: 0, pledgeRatio: 70, pledgeRate: 5.5, months: 10,
+    acqTaxRate: 4.6, interestTaxRate: 15.4,
+    dueDiligence: 3000000, transferCost: 0, eviction: 3000000, otherCost: 0
+  };
+  const PLEDGE_NOTE = '질권대출은 은행별·채권별 심사로 정해져 실시간 조회가 없습니다. 표준 비율(매입가의 60~80%)로 계산했으니 실제 한도·금리는 대출 검색에서 확인하거나 직접 고치세요.';
+
+  function build(params) {
+    const p = Object.assign({}, DEFAULTS);
+    Object.keys(params || {}).forEach((k) => { const v = params[k]; if (v !== null && v !== undefined && v !== '') p[k] = v; });
+    const principal = Math.round(_f(p.principal));
+    const overdueRate = _f(p.overdueRate) / 100;
+    const overdueMonths = _f(p.overdueMonths);
+    const maxClaim = Math.round(_f(p.maxClaim)) || Math.round(principal * 1.2);
+    const ai = Math.round(_f(p.aiAppraisal));
+    const market = Math.round(_f(p.marketValue));
+    const bidRate = Math.max(0.01, Math.min(1.2, _f(p.bidRate) / 100));
+    const senior = Math.round(_f(p.seniorDebt));
+    const target = Math.max(0, _f(p.targetRoi)) / 100;
+    const months = Math.max(1, Math.round(_f(p.months, 10)));
+    const acqRate = _f(p.acqTaxRate) / 100;
+    const intRate = _f(p.pledgeRate) / 100;
+    const pledgeRatio = Math.max(0, Math.min(1, _f(p.pledgeRatio) / 100));
+    const dd = Math.round(_f(p.dueDiligence));
+    const eviction = Math.round(_f(p.eviction));
+    const other = Math.round(_f(p.otherCost));
+
+    const overdueInterest = Math.round(principal * overdueRate * overdueMonths / 12);
+    const claimTotal = principal + overdueInterest;
+    const expectedBid = Math.round(ai * bidRate);
+    const execCost = Math.max(Math.round(expectedBid * 0.007), 300000);
+    const distributable = Math.max(expectedBid - execCost - senior, 0);
+    const recovery = Math.min(claimTotal, maxClaim, distributable);
+    const recoveryRate = claimTotal ? recovery / claimTotal : 0;
+    const transfer = Math.round(_f(p.transferCost)) || Math.round(expectedBid * 0.008);
+
+    function evaluate(purchaseAmount) {
+      const pledge = Math.round(Math.min(purchaseAmount, maxClaim) * pledgeRatio);
+      const interest = Math.round(pledge * intRate * months / 12);
+      const acq = Math.round(expectedBid * acqRate);
+      const itax = Math.round(interest * (_f(p.interestTaxRate) / 100));
+      const tax = acq + itax;
+      const transferTotal = transfer + eviction + dd + other;
+      const totalOut = purchaseAmount + interest + tax + transferTotal;
+      const equity = Math.max(0, totalOut - pledge);
+      const profit = recovery - totalOut;
+      const roi = equity ? profit / equity : 0;
+      return { pledge, interest, acqTax: acq, interestTax: itax, tax, transferTotal, totalOut, equity, profit,
+        roi, annual: roi * 12 / months };
+    }
+
+    const cap = Math.max(0, Math.min(maxClaim, claimTotal));
+    let lo = 0, hi = cap, fair = 0;
+    if (evaluate(0).roi > target) {
+      for (let i = 0; i < 44; i += 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (evaluate(mid).roi > target) lo = mid + 1; else hi = mid;
+      }
+      fair = Math.max(0, lo - 1);
+    }
+    fair = Math.max(0, Math.min(fair, cap));
+    const low = Math.round(fair * 0.95);
+    const high = Math.min(cap, Math.round(fair * 1.05));
+    const purchase = Math.max(0, Math.min(Math.round(_f(p.purchasePrice)) || fair, cap));
+    const c = evaluate(purchase);
+
+    const collateral = Math.min(...[ai, market].filter((v) => v > 0));
+    const ltv = collateral ? maxClaim / collateral : 0;
+    const bidDiscount = market ? 1 - expectedBid / market : 0;
+    const safety = Math.round(market * 0.95 - expectedBid);
+    const safetyRate = market ? safety / market : 0;
+
+    let score = 0;
+    score += c.annual >= 0.25 ? 2 : (c.annual >= 0.15 ? 1 : 0);
+    score += ltv <= 0.70 ? 2 : (ltv <= 0.85 ? 1 : 0);
+    if (safetyRate >= 0.15) score += 1;
+    const grade = score >= 5 ? 'A' : (score >= 3 ? 'B' : (score >= 1 ? 'C' : 'D'));
+    const gradeLabel = { A: '우수 — 안전마진·수익률 모두 양호', B: '양호 — 조건부 추천', C: '보통 — 권리·명도 재확인 필요', D: '신중 — 수익성·담보 우려' }[grade];
+    const pct = (v, d) => (v * 100).toFixed(d === undefined ? 1 : d) + '%';
+
+    const items = [
+      { no: 1, key: 'ai', label: 'AI감정가', value: ai, kind: 'money',
+        detail: (market && Math.abs(ai / market - 1) < 0.005) ? '실거래가와 동일 · 감정평가서로 보정' : '실거래가 대비 ' + (market ? pct(ai / market - 1) : '-') + ' · 감정·실거래 보정' },
+      { no: 2, key: 'market', label: '실거래가', value: market, kind: 'money', detail: '국토부 실거래·주변 시세 기준' },
+      { no: 3, key: 'bid', label: '실 낙찰예상가', value: expectedBid, kind: 'money', detail: 'AI감정가 × 낙찰가율 ' + Math.round(bidRate * 100) + '% · 시세 대비 ' + pct(bidDiscount) + ' 할인' },
+      { no: 4, key: 'purchase', label: '채권 사는 적정금액', value: purchase, kind: 'money', detail: '채권최고액의 ' + pct(maxClaim ? purchase / maxClaim : 0) + ' · 권장 ' + krw(low) + '~' + krw(high) },
+      { no: 5, key: 'pledge', label: '질권대출 금융한도', value: c.pledge, kind: 'money', detail: '매입가의 ' + Math.round(pledgeRatio * 100) + '% · 연 ' + (intRate * 100).toFixed(1) + '% (표준 비율 산출)' },
+      { no: 6, key: 'interest', label: '이자', value: c.interest, kind: 'money', detail: '대출 ' + krw(c.pledge) + ' × ' + (intRate * 100).toFixed(1) + '% × ' + months + '개월' },
+      { no: 7, key: 'tax', label: '세금', value: c.tax, kind: 'money', detail: '취득세 ' + krw(c.acqTax) + '(4.6%) + 이자소득세 ' + krw(c.interestTax) + '(15.4%)' },
+      { no: 8, key: 'transfer', label: '이전·명도비용', value: c.transferTotal, kind: 'money', detail: '등기 ' + krw(transfer) + ' + 명도 ' + krw(eviction) + ' + 실사 ' + krw(dd) + ' + 기타 ' + krw(other) },
+      { no: 9, key: 'equity', label: '실투자금', value: c.equity, kind: 'money', detail: '매입가 + 이자 + 세금 + 이전비용 − 질권대출' },
+      { no: 10, key: 'months', label: '처리기간', value: months, kind: 'months', detail: '채권 인수 → 경매 배당·명도 완료까지' },
+      { no: 11, key: 'roi', label: '투자대비 수익률', value: Math.round(c.roi * 1000) / 10, kind: 'percent', detail: '순이익 ' + krw(c.profit) + ' · 연환산 ' + pct(c.annual) },
+      { no: 12, key: 'value', label: '가치금액 평가', value: grade, kind: 'grade', detail: '담보가치 ' + krw(collateral) + ' · LTV ' + Math.round(ltv * 100) + '% · 안전마진 ' + krw(safety) }
+    ];
+
+    return {
+      ok: true, name: p.name || '', address: p.address || '', items,
+      claim: { principal, overdueInterest, total: claimTotal, maxClaim },
+      bid: { expected: expectedBid, execCost, distributable, recovery, recoveryRate },
+      purchase: { fair, range: [low, high], used: purchase, discountVsMax: maxClaim ? 1 - purchase / maxClaim : 0,
+        advice: purchase > fair * 1.02 ? '입력 매입가가 적정가보다 ' + krw(purchase - fair) + ' 높습니다. 매입가를 낮추거나 목표수익률을 조정하세요.' : '적정 범위 안의 매입가입니다.' },
+      finance: { pledgeLimit: c.pledge, pledgeRatio: pledgeRatio * 100, rate: intRate * 100, interest: c.interest, months, note: PLEDGE_NOTE },
+      tax: { acqTax: c.acqTax, interestTax: c.interestTax, total: c.tax, acqRate: acqRate * 100 },
+      transfer: { transfer, eviction, dueDiligence: dd, other, total: c.transferTotal },
+      investment: { totalOut: c.totalOut, equity: c.equity, profit: c.profit, roi: c.roi, annual: c.annual },
+      value: { collateral, ltv, bidDiscount, safety, safetyRate },
+      grade: { code: grade, label: gradeLabel, score },
+      disclaimers: [
+        '질권대출 한도는 은행 실시간 연동이 없어 표준 비율로 산출한 값입니다. 실제 한도·금리는 은행 심사로 정해집니다.',
+        '세금은 취득세(4.6% 가정)와 이자소득세(15.4%)만 반영했습니다. 보유세·양도세·법인세는 별도입니다.',
+        '낙찰가율·회수액은 가정치입니다. 실제 배당은 법원 배당표와 권리관계로 확정됩니다.'
+      ]
+    };
+  }
+
+  function fromProperty(prop) {
+    const p = prop.nplParams || {};
+    return {
+      name: prop.name || '', address: prop.address || '',
+      principal: p.principal || prop.marketPrice || 0,
+      overdueRate: p.overdueRate || 18, overdueMonths: p.overdueMonths || 12,
+      maxClaim: p.maxClaim || Math.round((p.principal || 0) * 1.1),
+      aiAppraisal: p.collateralValue || prop.marketPrice || 0,
+      marketValue: prop.marketPrice || p.collateralValue || 0,
+      bidRate: p.bidRate || 72, seniorDebt: p.seniorDebt || 0,
+      purchasePrice: p.purchasePrice || prop.askPrice || 0,
+      months: p.holdingMonths || 10,
+      dueDiligence: p.dueDiligenceCost || 3000000,
+      transferCost: p.transferCost || 0,
+      eviction: p.evictionCost || 3000000
+    };
+  }
+
+  const state = { input: Object.assign({}, DEFAULTS, LS.get('nplReportInput', {})), result: null };
+
+  function styleTag() {
+    if ($('#nplr-style')) return;
+    const css = `
+    .nr-tabs{margin-bottom:14px}
+    .nr-wrap{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+    .nr-form{position:sticky;top:76px}
+    .nr-fields{display:block;max-height:none}
+    .nr-fields .form-grid{grid-template-columns:1fr 1fr}
+    .nr-fields .field.span2{grid-column:1 / -1}
+    .nr-hint{font-size:10.8px;color:#8794a2;line-height:1.55}
+    .nr-paper{background:#fff;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 10px 30px rgba(15,42,36,.08);padding:22px 24px;color:#101c17}
+    .nr-head{border-bottom:2px solid #0f2a24;padding-bottom:10px}
+    .nr-brand{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#15803d}
+    .nr-brand span{font-weight:700;letter-spacing:.06em;color:#7c8b99}
+    .nr-head h1{font-size:19px;font-weight:900;letter-spacing:-.03em;margin-top:6px}
+    .nr-meta{font-size:10.5px;color:#66756f;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+    .nr-meta b{color:#1d2d27}
+    .nr-sumrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+    .nr-sum{background:#f7fbf9;border:1px solid #dfeae4;border-radius:8px;padding:9px 11px}
+    .nr-sum .lb{font-size:9.6px;font-weight:800;color:#6d7f78;letter-spacing:.02em}
+    .nr-sum .vl{font-size:15.5px;font-weight:900;letter-spacing:-.03em;margin-top:2px;color:#0f2a24}
+    .nr-sum.hot{background:#f0faf4;border-color:#bfe4cf}
+    .nr-sum.hot .vl{color:#0c7a52}
+    .nr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    .nr-cell{border:1px solid #e6ecef;border-radius:7px;padding:8px 10px 9px;position:relative;background:#fff;min-height:74px}
+    .nr-cell .no{position:absolute;right:7px;top:6px;font-size:9px;font-weight:800;color:#c3cec9}
+    .nr-cell b{display:block;font-size:10.2px;font-weight:800;color:#3c4e46;letter-spacing:.01em}
+    .nr-cell .v{font-size:14.5px;font-weight:900;color:#0f2a24;letter-spacing:-.03em;margin-top:3px;line-height:1.2}
+    .nr-cell .d{font-size:9.1px;color:#85948d;line-height:1.45;margin-top:3px}
+    .nr-cell.grade .v{font-size:17px;color:#0c7a52}
+    .nr-cell.grade.d .v{color:#b4362a}
+    .nr-cell.grade.c .v{color:#9a6412}
+    .nr-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;border-top:1px dashed #dbe4df;padding-top:10px}
+    .nr-bar div{font-size:10.5px;color:#4d5d56}
+    .nr-bar b{display:block;font-size:12.5px;color:#0f2a24;margin-top:2px}
+    .nr-foot{margin-top:10px;font-size:8.9px;color:#8b9a93;line-height:1.55;border-top:1px solid #eef3f0;padding-top:8px}
+    .nr-foot b{color:#5d6e66}
+    .nr-advice{margin-top:8px;font-size:10.6px;background:#fff8ea;border:1px solid #f0dfb6;color:#8a5a11;border-radius:6px;padding:6px 9px}
+    .nr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+    .nr-actions .sp{margin-left:auto;font-size:10.5px;color:#8794a2}
+    @media (max-width:1100px){.nr-wrap{grid-template-columns:1fr}.nr-form{position:static}.nr-grid{grid-template-columns:1fr 1fr}.nr-sumrow{grid-template-columns:1fr 1fr}}
+    @media (max-width:640px){.nr-grid{grid-template-columns:1fr}.nr-paper{padding:16px}}
+    @media print{
+      @page{size:A4 portrait;margin:9mm}
+      body.print-nr{background:#fff}
+      body.print-nr .sidebar,body.print-nr .topbar,body.print-nr .nav-scrim,body.print-nr .toast-wrap,body.print-nr .modal-root{display:none!important}
+      body.print-nr .app{display:block}
+      body.print-nr .content{padding:0;max-width:none;width:auto}
+      body.print-nr .view{display:none!important}
+      body.print-nr #view-npl{display:block!important}
+      body.print-nr #npl-sim-panel,body.print-nr .nr-tabs,body.print-nr .nr-form,body.print-nr .nr-actions{display:none!important}
+      body.print-nr .nr-wrap{display:block}
+      body.print-nr .nr-paper{border:0;box-shadow:none;padding:0;border-radius:0}
+      body.print-nr .nr-cell{break-inside:avoid}
+      body.print-nr #npl-result{display:none!important}
+    }`;
+    const st = document.createElement('style');
+    st.id = 'nplr-style';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  const FIELDS = [
+    ['name', '물건명', 'text', 'span2', '예: 부평 다세대 NPL 채권'],
+    ['address', '주소', 'text', 'span2', '예: 인천 부평구 부평동 123-4'],
+    ['principal', '채권원금', 'money', '', ''],
+    ['maxClaim', '채권최고액', 'money', '', ''],
+    ['overdueRate', '연체이율(%)', 'num', '', ''],
+    ['overdueMonths', '연체기간(개월)', 'num', '', ''],
+    ['aiAppraisal', 'AI감정가', 'money', '', ''],
+    ['marketValue', '실거래가', 'money', '', ''],
+    ['bidRate', '낙찰가율(%)', 'num', '', ''],
+    ['seniorDebt', '선순위 채권·보증금', 'money', '', ''],
+    ['targetRoi', '목표수익률(%)', 'num', '', ''],
+    ['purchasePrice', '매입가(비우면 적정가)', 'money', '', ''],
+    ['pledgeRatio', '질권대출 비율(%)', 'num', '', ''],
+    ['pledgeRate', '질권대출 금리(연 %)', 'num', '', ''],
+    ['months', '처리기간(개월)', 'num', '', ''],
+    ['eviction', '명도비', 'money', '', ''],
+    ['transferCost', '등기·이전비용(비우면 자동)', 'money', '', ''],
+    ['dueDiligence', '실사비', 'money', '', '']
+  ];
+
+  function fmtField(key, type) {
+    const v = state.input[key];
+    if (type === 'money') return num(v);
+    return v === undefined || v === null ? '' : String(v);
+  }
+
+  function formHtml() {
+    return `
+    <div class="card nr-form">
+      <div class="card-head"><h3>리포트 입력값</h3><span class="chip">적힌 값 그대로 계산</span></div>
+      <div class="panel-body">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <select class="inp" id="nr-load" style="flex:1;min-width:150px">
+            <option value="">물건함 NPL 샘플 불러오기…</option>
+          </select>
+          <button class="btn sm" id="nr-load-btn">불러오기</button>
+        </div>
+        <div class="form-grid nr-fields-grid">
+          ${FIELDS.map(([k, label, type, cls, ph]) => `
+            <div class="field ${cls}"><label>${esc(label)}</label>
+              <input class="inp" data-nr="${k}" data-type="${type}" inputmode="${type === 'text' ? 'text' : 'decimal'}" placeholder="${esc(ph)}" value="${esc(fmtField(k, type))}">
+            </div>`).join('')}
+        </div>
+        <div class="nr-hint">질권대출 비율·금리와 낙찰가율은 은행·시장 기준으로 직접 고쳐 보세요. 매입가를 비우면 목표수익률을 만족하는 적정가로 계산합니다.</div>
+        <button class="btn primary" id="nr-run">리포트 다시 계산</button>
+      </div>
+    </div>`;
+  }
+
+  function paperHtml(r) {
+    if (!r) return '';
+    const g = r.grade.code;
+    const sum = (lb, val, hot) => `<div class="nr-sum${hot ? ' hot' : ''}"><div class="lb">${lb}</div><div class="vl">${val}</div></div>`;
+    return `
+    <div class="nr-paper" id="nr-paper">
+      <div class="nr-head">
+        <div class="nr-brand">LLANO DISCOVERY <span>· RE:NPL Pro</span></div>
+        <h1>의뢰인용 NPL 종합 리포트</h1>
+        <div class="nr-meta">
+          <span>물건 <b>${esc(r.name || '이름 미입력')}</b></span>
+          <span>소재지 <b>${esc(r.address || '주소 미입력')}</b></span>
+          <span>작성일 <b>${new Date().toLocaleDateString('ko-KR')}</b></span>
+          <span>채권 <b>${krw(r.claim.total)} (최고액 ${krw(r.claim.maxClaim)})</b></span>
+        </div>
+      </div>
+      <div class="nr-sumrow">
+        ${sum('실 낙찰예상가', krw(r.bid.expected))}
+        ${sum('채권 적정 매입가', krw(r.purchase.used))}
+        ${sum('실투자금', krw(r.investment.equity))}
+        ${sum('투자대비 수익률', (r.investment.roi * 100).toFixed(1) + '%', true)}
+      </div>
+      <div class="nr-grid">
+        ${r.items.map((it) => `
+          <div class="nr-cell ${it.kind === 'grade' ? 'grade ' + g.toLowerCase() : ''}">
+            <span class="no">${it.no}</span>
+            <b>${esc(it.label)}</b>
+            <div class="v">${it.kind === 'money' ? krw(it.value) : (it.kind === 'percent' ? (it.value > 0 ? '+' : '') + it.value + '%' : (it.kind === 'months' ? it.value + '개월' : esc(it.value)))}</div>
+            <div class="d">${esc(it.detail)}</div>
+          </div>`).join('')}
+      </div>
+      <div class="nr-bar">
+        <div>예상 회수액(배당)<b>${krw(r.bid.recovery)} · 회수율 ${(r.bid.recoveryRate * 100).toFixed(0)}%</b></div>
+        <div>순이익<b>${krw(r.investment.profit)}</b></div>
+        <div>연환산 수익률<b>${(r.investment.annual * 100).toFixed(1)}% · 등급 ${esc(g)}</b></div>
+      </div>
+      <div class="nr-advice">채권 매입가 점검 — ${esc(r.purchase.advice)}</div>
+      <div class="nr-foot">
+        <b>가정</b> 낙찰가율 ${Math.round(_f(state.input.bidRate))}% · 질권대출 매입가의 ${Math.round(_f(state.input.pledgeRatio))}% · 연 ${_f(state.input.pledgeRate).toFixed(1)}% · 처리 ${r.finance.months}개월 · 목표수익률 ${_f(state.input.targetRoi)}%<br>
+        <b>고지</b> ${r.disclaimers.join(' ')}<br>
+        <b>출처</b> 등기부등본 · 법원 매각공고 · 국토부 실거래가 · 토지이음 (의뢰인 제공 자료 기준)
+      </div>
+    </div>`;
+  }
+
+  function actionsHtml() {
+    return `<div class="nr-actions">
+      <button class="btn primary" id="nr-print">🖨️ 의뢰인용 1장 리포트 인쇄 / PDF 저장</button>
+      <button class="btn sm" id="nr-tts" data-tts="npl">🔊 음성으로 듣기</button>
+      <button class="btn sm" id="nr-copy">리포트 요약 복사</button>
+      <button class="btn ghost sm" id="nr-edit">입력값 펼치기</button>
+      <span class="sp">A4 한 장 · 사이드바·입력폼 없이 인쇄됩니다</span>
+    </div>`;
+  }
+
+  function nplProperties() {
+    const st = global.__RE_STATE__;
+    const props = (st && st.properties) || [];
+    return props.filter((p) => p.type === 'npl');
+  }
+
+  function render() {
+    styleTag();
+    const root = $('#npl-report-app');
+    if (!root) return;
+    const r = build(state.input);
+    state.result = r;
+    root.innerHTML = `<div class="nr-tabs"></div><div class="nr-wrap">${formHtml()}<div id="nr-pane">${actionsHtml()}${paperHtml(r)}</div></div>`;
+    const sel = $('#nr-load');
+    if (sel) {
+      const list = nplProperties();
+      sel.innerHTML = '<option value="">물건함 NPL 샘플 불러오기…</option>' +
+        list.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.region || '')}</option>`).join('');
+      if (!list.length) sel.innerHTML = '<option value="">물건함에 NPL 물건이 없습니다</option>';
+    }
+    bind(root);
+  }
+
+  function refresh() {
+    const pane = $('#nr-pane');
+    if (!pane) return;
+    const r = build(state.input);
+    state.result = r;
+    pane.innerHTML = actionsHtml() + paperHtml(r);
+    bindActions();
+    LS.set('nplReportInput', state.input);
+  }
+
+  function bindActions() {
+    const pr = $('#nr-print');
+    if (pr) pr.onclick = printReport;
+    const cp = $('#nr-copy');
+    if (cp) cp.onclick = copySummary;
+  }
+
+  function bind(root) {
+    $$('[data-nr]', root).forEach((el) => {
+      const key = el.dataset.nr;
+      const type = el.dataset.type;
+      el.onchange = () => {
+        const raw = el.value;
+        state.input[key] = type === 'text' ? raw : _f(raw);
+        refresh();
+      };
+    });
+    const run = $('#nr-run', root);
+    if (run) run.onclick = () => { refresh(); toast('ok', '리포트를 다시 계산했습니다', '12개 항목이 갱신되었습니다.'); };
+    const loadBtn = $('#nr-load-btn', root);
+    if (loadBtn) loadBtn.onclick = () => {
+      const id = ($('#nr-load') || {}).value;
+      if (!id) { toast('error', '불러올 물건을 고르세요', '물건함의 NPL 물건만 표시됩니다.'); return; }
+      const prop = nplProperties().find((p) => p.id === id);
+      if (!prop) return;
+      Object.assign(state.input, fromProperty(prop));
+      LS.set('nplReportInput', state.input);
+      render();
+      toast('ok', '불러왔습니다', prop.name + ' — 12개 항목을 다시 계산했습니다.');
+    };
+    const edit = $('#nr-edit');
+    if (edit) edit.onclick = () => { const f = $('.nr-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    bindActions();
+  }
+
+  function printReport() {
+    if (!state.result) refresh();
+    document.body.classList.add('print-nr');
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-nr'), 700);
+    }, 80);
+  }
+
+  function copySummary() {
+    const r = state.result || build(state.input);
+    const lines = [
+      '[의뢰인용 NPL 종합 리포트]',
+      '물건: ' + (r.name || '미입력') + ' / ' + (r.address || '주소 미입력'),
+      ...r.items.map((i) => i.no + '. ' + i.label + ': ' + (i.kind === 'money' ? krw(i.value) : (i.kind === 'percent' ? i.value + '%' : (i.kind === 'months' ? i.value + '개월' : i.value)))),
+      '예상 회수 ' + krw(r.bid.recovery) + ' · 순이익 ' + krw(r.investment.profit) + ' · 등급 ' + r.grade.code,
+      '※ 가정치 기반 사전 검토 자료입니다.'
+    ];
+    const text = lines.join('\n');
+    if (global.RE_APP && global.RE_APP.copyText) global.RE_APP.copyText(text);
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    toast('ok', '리포트 요약을 복사했습니다', '메일·메시지에 붙여넣으세요.');
+  }
+
+  // NPL 화면의 탭 전환
+  function initTabs() {
+    const tabs = $('#npl-tabs');
+    if (!tabs) return;
+    const show = (tab) => {
+      const sim = $('#npl-sim-panel');
+      const rep = $('#npl-report-panel');
+      if (sim) sim.classList.toggle('hidden', tab !== 'sim');
+      if (rep) rep.classList.toggle('hidden', tab !== 'report');
+      $$('#npl-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.ntab === tab));
+      LS.set('nplTab', tab);
+      if (tab === 'report') render();
+    };
+    $$('#npl-tabs button').forEach((b) => { b.onclick = () => show(b.dataset.ntab); });
+    tabs.__show = show;
+  }
+
+  REP.views = REP.views || {};
+  REP.views.nplReport = function () {
+    initTabs();
+    const tab = LS.get('nplTab', 'sim');
+    const tabs = $('#npl-tabs');
+    if (tabs && tabs.__show) tabs.__show(tab === 'report' ? 'report' : 'sim');
+    else render();
+  };
+  REP.NplReport = { build, fromProperty, state, refresh, render };
+  global.REP = REP;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* RE:NPL Pro — 드라이브 뮤직 (실시간 스트림 + 오프라인 연주 백업)
+   · 장르 5종을 누르면 이 화면 안에서 실제 방송(스트림)이 재생됩니다. (새 탭 이동 없음)
+   · 창을 닫거나 다른 메뉴로 이동해도 하단 미니 플레이어에서 계속 재생됩니다.
+   · 날씨 × 연령대로 오늘의 드라이브 채널을 추천합니다. */
+(function (global) {
+  'use strict';
+  const REP = global.REP || {};
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s === undefined || s === null ? '' : s)
+    .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('renpl.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('renpl.' + k, JSON.stringify(v)); } catch (e) { /* quota */ } }
+  };
+  const toast = (kind, title, msg) => { if (global.__toast) global.__toast(kind, title, msg); };
+
+  const HLS_CDN = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';
+
+  const GENRES = [
+    { key: 'kpop', label: '🎤 가요·발라드', short: '가요', desc: '한국 가요·팝 실시간', yt: 'https://music.youtube.com/search?q=korean+ballad+playlist' },
+    { key: 'jazz', label: '🎷 재즈·라운지', short: '재즈', desc: '재즈·라운지 실시간', yt: 'https://music.youtube.com/search?q=jazz+lounge+radio' },
+    { key: 'lofi', label: '🎧 로파이·카페', short: '로파이', desc: '로파이·칠아웃 실시간', yt: 'https://music.youtube.com/search?q=lofi+chill+radio' },
+    { key: 'acoustic', label: '🎸 어쿠스틱·포크', short: '어쿠스틱', desc: '어쿠스틱·어덜트 팝', yt: 'https://music.youtube.com/search?q=acoustic+folk+radio' },
+    { key: 'classic', label: '🎹 클래식', short: '클래식', desc: '클래식 실시간', yt: 'https://music.youtube.com/search?q=classical+radio' }
+  ];
+
+  // 모두 공개 라이브 스트림입니다. 앞에서부터 시도하고, 실패하면 다음 후보 → 오프라인 연주로 내려갑니다.
+  const STATIONS = [
+    { id: 'cbs939', genre: 'kpop', ages: ['2030', '4050', '5060', 'all'], name: 'CBS 음악FM',
+      url: 'https://m-aac.cbs.co.kr/mweb_cbs939/_definst_/cbs939.stream/playlist.m3u8', type: 'hls',
+      mood: ['clear', 'cloudy', 'rain', 'snow'], note: '가요·팝 24시간 (국내 방송)' },
+    { id: 'fipjazz', genre: 'jazz', ages: ['2030', '4050', '5060', 'all'], name: 'FIP Jazz',
+      url: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3', type: 'mp3', mood: ['cloudy', 'rain', 'snow'],
+      note: '프랑스 공영 라디오 재즈 채널' },
+    { id: 'rsjazz', genre: 'jazz', ages: ['4050', '5060', 'all'], name: 'Radio Swiss Jazz',
+      url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128', type: 'mp3', mood: ['clear', 'cloudy'],
+      note: '스위스 공영 재즈 채널' },
+    { id: 'rpmellow', genre: 'lofi', ages: ['2030', 'all'], name: 'Radio Paradise Mellow',
+      url: 'https://stream.radioparadise.com/mellow-128', type: 'mp3', mood: ['rain', 'cloudy', 'snow'],
+      note: '칠아웃·다운템포 (광고 없는 공개 스트림)' },
+    { id: 'fipgroove', genre: 'lofi', ages: ['2030', '4050', 'all'], name: 'FIP Groove',
+      url: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3', type: 'mp3', mood: ['clear', 'cloudy'],
+      note: '그루브·소울·누 재즈' },
+    { id: 'rp', genre: 'acoustic', ages: ['2030', '4050', 'all'], name: 'Radio Paradise',
+      url: 'https://stream.radioparadise.com/mp3-128', type: 'mp3', mood: ['clear', 'cloudy', 'rain'],
+      note: '어쿠스틱·록·어덜트 팝 큐레이션' },
+    { id: 'francemusique', genre: 'classic', ages: ['4050', '5060', 'all'], name: 'France Musique',
+      url: 'https://icecast.radiofrance.fr/francemusique-midfi.mp3', type: 'mp3', mood: ['clear', 'cloudy', 'snow'],
+      note: '프랑스 공영 클래식 채널' },
+    { id: 'wqxr', genre: 'classic', ages: ['5060', 'all'], name: 'WQXR New York',
+      url: 'https://stream.wqxr.org/wqxr', type: 'mp3', mood: ['rain', 'cloudy'],
+      note: '미국 뉴욕 클래식 라디오' },
+    { id: 'rswissclassic', genre: 'classic', ages: ['5060', 'all'], name: 'Radio Swiss Classic',
+      url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', type: 'mp3', mood: ['clear', 'cloudy', 'rain', 'snow'],
+      note: '스위스 공영 클래식 채널' }
+  ];
+
+  const AGES = [
+    { key: '2030', label: '2030 트렌디', desc: '가요·로파이 중심' },
+    { key: '4050', label: '4050 감성가요/7080', desc: '가요·재즈·어쿠스틱' },
+    { key: '5060', label: '5060+ 명곡/트로트', desc: '옛 가요·클래식' },
+    { key: 'all', label: '전연령 드라이브', desc: '전체 채널' }
+  ];
+  const MOODS = [
+    { key: 'clear', label: '☀️ 맑음' },
+    { key: 'cloudy', label: '⛅ 구름' },
+    { key: 'rain', label: '🌧️ 비' },
+    { key: 'snow', label: '❄️ 눈' }
+  ];
+  const MOOD_TEXT = { clear: '오늘처럼 맑은 날', cloudy: '구름 낀 날', rain: '비 오는 날', snow: '눈 오는 날' };
+
+  const state = {
+    genre: 'kpop', age: 'all', station: null, status: 'idle',  // idle|loading|playing|error|fallback
+    volume: (LS.get('music', { volume: 42 }).volume || 42) / 100,
+    weatherOverride: LS.get('musicWeather', '') || '', startedAt: 0,
+    timer: null, retryTimer: null, hls: null, tried: [], fallbackGenre: null
+  };
+  state.age = LS.get('musicAge', 'all');
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.crossOrigin = 'anonymous';
+  audio.volume = state.volume;
+
+  // ---------------------------------------------------------------- 날씨
+  function currentMood() {
+    if (state.weatherOverride) return state.weatherOverride;
+    const w = REP.Weather;
+    const code = w && w.data && typeof w.data.code === 'number' ? w.data.code : null;
+    if (code === null) return 'clear';
+    if (code >= 71 && code <= 77) return 'snow';
+    if (code >= 85 && code <= 86) return 'snow';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99) || code === 45 || code === 48) return 'rain';
+    if (code === 0 || code === 1) return 'clear';
+    return 'cloudy';
+  }
+
+  function recommend(age, mood) {
+    const byAge = STATIONS.filter((s) => s.ages.indexOf(age) >= 0 || age === 'all');
+    const moodOk = byAge.filter((s) => s.mood.indexOf(mood) >= 0);
+    const pool = moodOk.length ? moodOk : byAge;
+    const order = {
+      clear: { '2030': ['kpop', 'lofi', 'acoustic'], '4050': ['kpop', 'jazz', 'acoustic'], '5060': ['kpop', 'classic'], all: ['kpop', 'jazz', 'classic'] },
+      cloudy: { '2030': ['lofi', 'kpop', 'jazz'], '4050': ['jazz', 'kpop', 'acoustic'], '5060': ['classic', 'kpop'], all: ['jazz', 'kpop', 'classic'] },
+      rain: { '2030': ['lofi', 'acoustic', 'jazz'], '4050': ['jazz', 'acoustic', 'kpop'], '5060': ['classic', 'kpop'], all: ['lofi', 'jazz', 'classic'] },
+      snow: { '2030': ['lofi', 'classic'], '4050': ['classic', 'jazz', 'kpop'], '5060': ['classic', 'kpop'], all: ['classic', 'jazz'] }
+    }[mood][age] || ['kpop', 'jazz', 'classic'];
+    for (const g of order) {
+      const hit = pool.find((s) => s.genre === g);
+      if (hit) return hit;
+    }
+    return pool[0] || STATIONS[0];
+  }
+
+  function genreOf(key) { return GENRES.filter((g) => g.key === key)[0] || GENRES[0]; }
+  function stationOf(key) { return STATIONS.filter((s) => s.id === key)[0] || null; }
+  function stationsFor(genre, age) {
+    return STATIONS.filter((s) => s.genre === genre && (age === 'all' || s.ages.indexOf(age) >= 0 || s.ages.indexOf('all') >= 0));
+  }
+
+  // ---------------------------------------------------------------- 재생 엔진
+  let hlsLoading = false;
+  const hlsQueue = [];
+  function ensureHls(cb) {
+    if (global.Hls) return cb(true);
+    if (!navigator.onLine) return cb(false);
+    hlsQueue.push(cb);
+    if (hlsLoading) return;
+    hlsLoading = true;
+    const s = document.createElement('script');
+    s.src = HLS_CDN;
+    s.async = true;
+    s.onload = () => { hlsLoading = false; hlsQueue.splice(0).forEach((fn) => fn(!!global.Hls)); };
+    s.onerror = () => { hlsLoading = false; hlsQueue.splice(0).forEach((fn) => fn(false)); };
+    document.head.appendChild(s);
+  }
+
+  function stopHls() {
+    if (state.hls) {
+      try { state.hls.destroy(); } catch (e) { /* noop */ }
+      state.hls = null;
+    }
+    if (state.retryTimer) { clearTimeout(state.retryTimer); state.retryTimer = null; }
+    try { audio.pause(); } catch (e) { /* noop */ }
+    audio.removeAttribute('src');
+    try { audio.load(); } catch (e) { /* noop */ }
+  }
+
+  function setStatus(status, station) {
+    state.status = status;
+    if (station) state.station = station;
+    renderNow();
+    renderMini();
+    updateMediaSession();
+  }
+
+  function playStation(st, queue) {
+    if (!st) return false;
+    stopHls();
+    if (REP.Music && REP.Music.playing) REP.Music.pause();
+    state.station = st;
+    state.genre = st.genre;
+    setStatus('loading', st);
+    if (st.type === 'hls') {
+      ensureHls((ok) => {
+        if (ok && global.Hls && global.Hls.isSupported()) attachHls(st, queue);
+        else nextCandidate(st, queue);
+      });
+    } else {
+      attachMp3(st, queue);
+    }
+    return true;
+  }
+
+  function armWatchdog(st, queue) {
+    if (state.retryTimer) clearTimeout(state.retryTimer);
+    state.retryTimer = setTimeout(() => {
+      if (state.status !== 'playing') nextCandidate(st, queue);
+    }, 8000);
+  }
+
+  function attachMp3(st, queue) {
+    armWatchdog(st, queue);
+    audio.onplaying = () => { onPlaying(st); };
+    audio.onerror = () => { nextCandidate(st, queue); };
+    audio.src = st.url;
+    audio.load();
+    const pr = audio.play();
+    if (pr && pr.catch) pr.catch(() => { /* 자동재생 차단은 사용자 클릭으로 해제됩니다 */ });
+  }
+
+  function attachHls(st, queue) {
+    armWatchdog(st, queue);
+    const hls = new global.Hls({ debug: false, lowLatencyMode: false, enableWorker: true });
+    state.hls = hls;
+    hls.on(global.Hls.Events.ERROR, (evt, data) => {
+      if (data && data.fatal) {
+        if (data.type === 'mediaError') { try { hls.recoverMediaError(); return; } catch (e) { /* noop */ } }
+        nextCandidate(st, queue);
+      }
+    });
+    hls.on(global.Hls.Events.MANIFEST_PARSED, () => {
+      audio.onplaying = () => { onPlaying(st); };
+      audio.onerror = () => nextCandidate(st, queue);
+      const pr = audio.play();
+      if (pr && pr.catch) pr.catch(() => { /* 사용자 클릭 대기 */ });
+    });
+    hls.loadSource(st.url);
+    hls.attachMedia(audio);
+  }
+
+  function onPlaying(st) {
+    if (state.retryTimer) { clearTimeout(state.retryTimer); state.retryTimer = null; }
+    state.startedAt = Date.now();
+    setStatus('playing', st);
+    if (state.timer) clearInterval(state.timer);
+    state.timer = setInterval(() => { renderNow(); renderMini(); }, 1000);
+  }
+
+  function nextCandidate(st, queue) {
+    const list = queue && queue.length ? queue : stationsFor(st.genre, state.age);
+    const idx = list.findIndex((x) => x.id === st.id);
+    const next = list[idx + 1] || (idx < 0 ? list[0] : null);
+    if (next) { playStation(next, list); return; }
+    // 모든 후보 실패 → 오프라인 연주(Web Audio)
+    fallback(st);
+  }
+
+  function fallback(st) {
+    stopHls();
+    state.status = 'fallback';
+    state.station = st;
+    state.fallbackGenre = st.genre;
+    const map = { kpop: 'lofi', jazz: 'jazz', lofi: 'lofi', acoustic: 'acoustic', classic: 'classic' };
+    if (REP.Music && REP.Music.supported()) {
+      REP.Music.genre = map[st.genre] || 'lofi';
+      REP.Music.volume = state.volume;
+      if (REP.Music.play()) {
+        REP.Music.playing = true;
+      }
+    }
+    renderNow(); renderMini(); updateMediaSession();
+    toast('gold', '실시간 방송에 연결하지 못했습니다', '같은 화면에서 내장 연주로 대신 재생합니다. 네트워크가 되면 다시 눌러 주세요.');
+  }
+
+  function toggle() {
+    if (state.status === 'playing') { pause(); return; }
+    if (state.status === 'fallback' && REP.Music && REP.Music.playing) { REP.Music.pause(); setStatus('error'); return; }
+    const st = state.station || recommend(state.age, currentMood()) || STATIONS[0];
+    playStation(st, stationsFor(st.genre, state.age));
+  }
+
+  function pause() {
+    if (state.status === 'playing') { try { audio.pause(); } catch (e) { /* noop */ } }
+    if (state.status === 'fallback' && REP.Music && REP.Music.playing) REP.Music.pause();
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    setStatus(state.status === 'fallback' ? 'error' : 'paused');
+  }
+
+  function stop() {
+    stopHls();
+    if (REP.Music && REP.Music.playing) REP.Music.pause();
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    state.status = 'idle';
+    state.station = null;
+    renderNow(); renderMini(); updateMediaSession();
+  }
+
+  function setVolume(v) {
+    state.volume = Math.max(0, Math.min(1, Number(v) || 0));
+    audio.volume = state.volume;
+    if (REP.Music) REP.Music.setVolume(state.volume);
+    LS.set('music', { volume: Math.round(state.volume * 100) });
+  }
+
+  function nextGenre(dir) {
+    const i = GENRES.findIndex((g) => g.key === state.genre);
+    const g = GENRES[(i + dir + GENRES.length) % GENRES.length];
+    state.genre = g.key;
+    const st = stationsFor(g.key, state.age)[0] || STATIONS[0];
+    playStation(st, stationsFor(g.key, state.age));
+    renderPanel();
+    toast('ok', g.label, st ? st.name + ' 재생' : '');
+  }
+
+  // 음성 브리핑이 읽는 동안 배경 음악을 잠시 낮춥니다.
+  let duckSaved = null;
+  function duck(on) {
+    if (on) {
+      if (duckSaved !== null) return;
+      duckSaved = { vol: state.volume, music: REP.Music ? REP.Music.volume : null, wasPlaying: !!(REP.Music && REP.Music.playing) };
+      const low = Math.min(0.10, state.volume * 0.25);
+      audio.volume = low;
+      if (REP.Music && REP.Music.playing) REP.Music.setVolume(low);
+    } else {
+      if (duckSaved === null) return;
+      audio.volume = duckSaved.vol;
+      if (REP.Music && REP.Music.playing && duckSaved.music !== null) REP.Music.setVolume(duckSaved.music);
+      duckSaved = null;
+    }
+  }
+
+  function updateMediaSession() {
+    if (!navigator.mediaSession) return;
+    try {
+      const st = state.station;
+      navigator.mediaSession.metadata = new global.MediaMetadata({
+        title: st ? st.name : 'RE:NPL Pro 드라이브 뮤직',
+        artist: st ? (genreOf(st.genre).label + ' · LLANO Radio') : 'LLANO Radio',
+        album: 'RE:NPL Pro'
+      });
+      navigator.mediaSession.playbackState = state.status === 'playing' || (state.status === 'fallback' && REP.Music && REP.Music.playing) ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => toggle());
+      navigator.mediaSession.setActionHandler('pause', () => pause());
+      navigator.mediaSession.setActionHandler('nexttrack', () => nextGenre(1));
+      navigator.mediaSession.setActionHandler('previoustrack', () => nextGenre(-1));
+    } catch (e) { /* 미지원 브라우저 */ }
+  }
+
+  function statusText() {
+    const st = state.station;
+    if (state.status === 'loading') return '연결 중…';
+    if (state.status === 'playing') {
+      const sec = Math.max(0, Math.floor((Date.now() - state.startedAt) / 1000));
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      return '실시간 재생 ' + mm + ':' + ss;
+    }
+    if (state.status === 'fallback') return '오프라인 연주 재생 중';
+    if (state.status === 'error') return '연결 실패 — 다시 눌러 주세요';
+    return '대기 중';
+  }
+
+  // ---------------------------------------------------------------- 화면
+  function styleTag() {
+    if ($('#music-style')) return;
+    const css = `
+    .music-panel{max-height:min(76vh,640px);overflow:auto}
+    .mp-now{font-size:11.5px;color:var(--muted);background:var(--paper);border:1px solid var(--line-soft);border-radius:9px;padding:8px 10px;margin-bottom:9px;line-height:1.5}
+    .mp-now b{font-size:12.5px;color:var(--ink)}
+    .mp-now small{display:block;font-size:10.4px;color:var(--muted-2);margin-top:1px}
+    .mp-now .on{color:#15803d;font-weight:800}
+    .mp-now .off{color:#8a9992;font-weight:700}
+    .mp-rec{border:1px solid #cfe2d5;background:linear-gradient(135deg,#f3fbf6,#ffffff);border-radius:11px;padding:10px 11px;margin-bottom:10px}
+    .mp-rec .t{font-size:10.6px;font-weight:800;color:#15803d;letter-spacing:.02em}
+    .mp-rec .n{font-size:13px;font-weight:850;color:#0f2a24;margin-top:2px}
+    .mp-rec .d{font-size:10.6px;color:#6d7f78;margin-top:2px;line-height:1.45}
+    .mp-rec .row{margin-top:7px;display:flex;gap:6px;align-items:center}
+    .mp-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+    .mp-chip{font-size:10.8px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 9px;color:#5d6e66}
+    .mp-chip.on{background:#0f2a24;border-color:#0f2a24;color:#fff}
+    .mp-chip .wm{font-size:9.5px;font-weight:700;color:#94a3a0;margin-left:3px}
+    .mp-genres{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+    .mp-genre{display:flex;flex-direction:column;gap:1px;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:.15s}
+    .mp-genre b{font-size:12px;font-weight:800}
+    .mp-genre small{font-size:10.4px;color:var(--muted);line-height:1.3}
+    .mp-genre:hover{border-color:#bcd8c8}
+    .mp-genre.active{border-color:var(--teal);background:var(--teal-soft);box-shadow:inset 0 0 0 1px var(--teal)}
+    .mp-controls{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .mp-controls .btn{min-width:86px}
+    .mp-stations{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+    .mp-station{display:flex;align-items:center;gap:7px;border:1px solid var(--line-soft);border-radius:8px;padding:6px 9px;background:#fff;text-align:left}
+    .mp-station b{font-size:11.6px;color:var(--ink)}
+    .mp-station small{font-size:10.1px;color:var(--muted-2)}
+    .mp-station.on{border-color:#9ed4b6;background:#f2fbf6}
+    .mp-links{display:flex;flex-wrap:wrap;gap:6px 10px;border-top:1px solid var(--line-soft);padding-top:8px}
+    .mp-links a{font-size:10.8px;font-weight:600;color:var(--teal)}
+    /* 하단 드라이브 미니 플레이어 */
+    .drive-bar{position:fixed;left:0;right:0;bottom:0;z-index:120;display:none;align-items:center;gap:10px;
+      padding:10px 14px;background:linear-gradient(180deg,#0f2a24,#0b1f1a);color:#eaf5ef;box-shadow:0 -8px 26px rgba(6,20,16,.28);
+      border-top:1px solid rgba(255,255,255,.12);min-height:68px}
+    .drive-bar.on{display:flex}
+    body.has-drive .content{padding-bottom:96px}
+    .db-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+    .db-ic{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:19px;flex:0 0 40px}
+    .db-txt{min-width:0}
+    .db-txt b{display:block;font-size:13px;font-weight:850;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .db-txt span{display:block;font-size:10.8px;color:#a9c6b9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .db-eq{display:flex;gap:2px;align-items:flex-end;height:16px;margin-left:4px}
+    .db-eq i{width:3px;background:#5fd39a;border-radius:2px;animation:dbEq 1s infinite ease-in-out}
+    .db-eq i:nth-child(2){animation-delay:.18s}.db-eq i:nth-child(3){animation-delay:.36s}.db-eq i:nth-child(4){animation-delay:.54s}
+    @keyframes dbEq{0%,100%{height:4px}50%{height:15px}}
+    .db-btns{display:flex;align-items:center;gap:6px}
+    .db-btn{width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);
+      color:#eaf5ef;font-size:17px;display:grid;place-items:center;transition:.15s}
+    .db-btn:hover{background:rgba(255,255,255,.16)}
+    .db-btn.play{width:56px;height:52px;background:#1f8f57;border-color:#2aa768;font-size:20px}
+    .db-btn.play.paused{background:#2b4a3f}
+    .db-btn.close{width:40px;height:40px;font-size:14px;color:#c9ddd4}
+    .db-vol{display:flex;align-items:center;gap:6px;width:120px}
+    .db-vol input{width:100%;accent-color:#5fd39a}
+    @media (max-width:760px){
+      .drive-bar{gap:6px;padding:8px 10px;min-height:64px}
+      .db-ic{width:34px;height:34px;flex:0 0 34px;font-size:16px}
+      .db-txt b{font-size:12px}.db-txt span{font-size:10px}
+      .db-btn{width:42px;height:42px}.db-btn.play{width:50px;height:46px}
+      .db-vol{display:none}
+      .db-eq{display:none}
+    }`;
+    const st = document.createElement('style');
+    st.id = 'music-style';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  let mountRef = null;
+  let panelOpen = false;
+
+  function stationLine(st, active) {
+    return `<button class="mp-station ${active ? 'on' : ''}" data-station="${st.id}">
+      <b>${esc(st.name)}</b><small>${esc(st.note || '')}</small>
+      ${active ? '<span class="badge teal" style="margin-left:auto;font-size:9.5px">재생 중</span>' : ''}
+    </button>`;
+  }
+
+  function panelHtml() {
+    const mood = currentMood();
+    const rec = recommend(state.age, mood);
+    const genre = genreOf(state.genre);
+    const list = stationsFor(genre.key, state.age);
+    return `
+    <div class="mp-rec" id="mp-rec">
+      <div class="t">${MOODS.filter((m) => m.key === mood)[0].label} ${MOOD_TEXT[mood]} · ${AGES.filter((a) => a.key === state.age)[0].label} 추천</div>
+      <div class="n">${esc(rec.name)}</div>
+      <div class="d">${esc(rec.note || '')} · ${esc(genreOf(rec.genre).label)}</div>
+      <div class="row">
+        <button class="btn primary sm" id="mp-rec-play">바로 듣기</button>
+        <span class="tiny muted">날씨는 상단 위젯에서 자동으로 읽습니다</span>
+      </div>
+    </div>
+    <div class="mp-chips" id="mp-ages">
+      ${AGES.map((a) => `<button class="mp-chip ${state.age === a.key ? 'on' : ''}" data-age="${a.key}" title="${esc(a.desc)}">${esc(a.label)}</button>`).join('')}
+    </div>
+    <div class="mp-chips" id="mp-moods">
+      ${MOODS.map((m) => `<button class="mp-chip ${mood === m.key ? 'on' : ''}" data-mood="${m.key}">${esc(m.label)}${!state.weatherOverride && mood === m.key ? '<span class="wm">오늘</span>' : ''}</button>`).join('')}
+    </div>
+    <div class="mp-now" id="mp-now"></div>
+    <div class="mp-genres" id="mp-genres">
+      ${GENRES.map((g) => `<button class="mp-genre ${state.genre === g.key ? 'active' : ''}" data-genre="${g.key}">
+        <b>${esc(g.label)}</b><small>${esc(g.desc)}</small></button>`).join('')}
+    </div>
+    <div class="mp-stations">
+      ${list.map((s) => stationLine(s, state.station && state.station.id === s.id)).join('')}
+      ${list.length ? '' : '<div class="tiny muted">이 연령대에 맞는 채널이 없습니다. 전연령을 골라 보세요.</div>'}
+    </div>
+    <div class="mp-controls">
+      <button class="btn primary sm" id="music-play">▶ 재생</button>
+      <div class="range" style="flex:1"><input type="range" id="music-vol" min="0" max="100" step="1" value="${Math.round(state.volume * 100)}"><b id="music-vol-v">${Math.round(state.volume * 100)}%</b></div>
+    </div>
+    <div class="mp-links">
+      <span class="tiny muted">보조 링크</span>
+      <a href="${esc(genre.yt)}" target="_blank" rel="noopener noreferrer" id="mp-yt">유튜브 뮤직에서 ${esc(genre.short)} ↗</a>
+      <a href="https://www.jazz24.org/" target="_blank" rel="noopener noreferrer">Jazz24 ↗</a>
+      <a href="https://onair.kbs.co.kr/?ch=1fm" target="_blank" rel="noopener noreferrer">KBS 클래식FM ↗</a>
+      <a href="https://www.cbs.co.kr/radio/onair/" target="_blank" rel="noopener noreferrer">CBS 음악FM 웹 ↗</a>
+    </div>`;
+  }
+
+  function renderPanel() {
+    if (!mountRef) return;
+    const panel = $('#music-panel', mountRef);
+    if (panel) {
+      panel.innerHTML = `<div class="mp-head"><b>🎵 드라이브 뮤직</b><span class="tiny muted">실시간 방송 · 이 화면에서 바로 재생</span>
+        <button class="mp-close" id="music-close">✕</button></div>` + panelHtml();
+      bindPanel();
+      renderNow();
+    }
+  }
+
+  function renderNow() {
+    const now = $('#mp-now');
+    if (!now) return;
+    const st = state.station;
+    const g = genreOf(state.genre || (st && st.genre));
+    now.innerHTML = `<span class="${state.status === 'playing' ? 'on' : (state.status === 'fallback' ? 'on' : 'off')}">${statusText()}</span> · <b>${esc(st ? st.name : g.label)}</b>
+      <small>${esc(st ? g.label + ' · ' + (st.note || '') : '장르를 누르면 이 화면에서 바로 재생됩니다')}</small>`;
+    const play = $('#music-play');
+    if (play) play.textContent = (state.status === 'playing' || (state.status === 'fallback' && REP.Music && REP.Music.playing)) ? '❚❚ 일시정지' : '▶ 재생';
+    $$('#mp-genres [data-genre]').forEach((b) => b.classList.toggle('active', b.dataset.genre === state.genre));
+    $$('.mp-station').forEach((b) => b.classList.toggle('on', !!st && b.dataset.station === st.id));
+    const toggle = $('#music-toggle');
+    if (toggle) toggle.classList.toggle('on', state.status === 'playing' || state.status === 'fallback');
+  }
+
+  function bindPanel() {
+    const panel = $('#music-panel', mountRef);
+    if (!panel) return;
+    $('#music-close', panel).onclick = () => { panel.hidden = true; panelOpen = false; };
+    const play = $('#music-play', panel);
+    if (play) play.onclick = () => { toggle(); renderNow(); };
+    $$('#mp-genres [data-genre]', panel).forEach((b) => {
+      b.onclick = () => {
+        state.genre = b.dataset.genre;
+        const list = stationsFor(state.genre, state.age);
+        const st = list[0] || stationsFor(state.genre, 'all')[0] || STATIONS[0];
+        playStation(st, list);
+        renderPanel();
+      };
+    });
+    $$('.mp-station', panel).forEach((b) => {
+      b.onclick = () => { const st = stationOf(b.dataset.station); if (st) { playStation(st, stationsFor(st.genre, state.age)); renderPanel(); } };
+    });
+    $$('#mp-ages [data-age]', panel).forEach((b) => {
+      b.onclick = () => { state.age = b.dataset.age; LS.set('musicAge', state.age); renderPanel(); };
+    });
+    $$('#mp-moods [data-mood]', panel).forEach((b) => {
+      b.onclick = () => { state.weatherOverride = state.weatherOverride === b.dataset.mood ? '' : b.dataset.mood; LS.set('musicWeather', state.weatherOverride); renderPanel(); };
+    });
+    const rec = $('#mp-rec-play', panel);
+    if (rec) rec.onclick = () => { const st = recommend(state.age, currentMood()); playStation(st, stationsFor(st.genre, state.age)); renderPanel(); };
+    const vol = $('#music-vol', panel);
+    if (vol) vol.oninput = () => { setVolume(Number(vol.value) / 100); $('#music-vol-v').textContent = vol.value + '%'; };
+  }
+
+  function miniHtml() {
+    const st = state.station;
+    const g = genreOf(state.genre || (st && st.genre));
+    const playing = state.status === 'playing' || (state.status === 'fallback' && REP.Music && REP.Music.playing);
+    return `
+      <div class="db-main">
+        <div class="db-ic">🎵</div>
+        <div class="db-txt"><b>${esc(st ? st.name : g.label)}</b><span>${esc(g.label)} · ${esc(statusText())}</span></div>
+        <div class="db-eq" aria-hidden="true" style="${playing ? '' : 'opacity:.25'}"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="db-btns">
+        <button class="db-btn" id="db-prev" title="이전 장르" aria-label="이전 장르">⏮</button>
+        <button class="db-btn play ${playing ? '' : 'paused'}" id="db-play" title="재생/일시정지" aria-label="재생 또는 일시정지">${playing ? '❚❚' : '▶'}</button>
+        <button class="db-btn" id="db-next" title="다음 장르" aria-label="다음 장르">⏭</button>
+        <div class="db-vol"><input type="range" id="db-vol" min="0" max="100" step="1" value="${Math.round(state.volume * 100)}" aria-label="볼륨"></div>
+        <button class="db-btn" id="db-tts" title="음성 브리핑 (편안한 여성 목소리)" aria-label="음성 브리핑">🔊</button>
+        <button class="db-btn close" id="db-close" title="음악 끄기" aria-label="음악 끄기">✕</button>
+      </div>`;
+  }
+
+  function renderMini() {
+    let bar = $('#drive-bar');
+    const show = !!state.station && state.status !== 'idle';
+    if (!show) {
+      if (bar) { bar.classList.remove('on'); document.body.classList.remove('has-drive'); }
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'drive-bar';
+      bar.className = 'drive-bar';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', '드라이브 미니 플레이어');
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML = miniHtml();
+    bar.classList.add('on');
+    document.body.classList.add('has-drive');
+    $('#db-play').onclick = () => { toggle(); renderMini(); renderNow(); };
+    $('#db-prev').onclick = () => { nextGenre(-1); renderMini(); };
+    $('#db-next').onclick = () => { nextGenre(1); renderMini(); };
+    $('#db-close').onclick = () => { stop(); toast('ok', '음악을 멈췄습니다', '상단 🎵 로 다시 켤 수 있습니다.'); };
+    const tts = $('#db-tts');
+    if (tts) tts.onclick = () => { if (REP.Voice) REP.Voice.toggle('dashboard'); };
+    const v = $('#db-vol');
+    if (v) v.oninput = () => { setVolume(Number(v.value) / 100); const pv = $('#music-vol'); if (pv) { pv.value = v.value; $('#music-vol-v').textContent = v.value + '%'; } };
+  }
+
+  function mount(mountEl) {
+    if (!mountEl) return;
+    styleTag();
+    mountRef = mountEl;
+    mountEl.innerHTML = `
+      <button class="music-toggle" id="music-toggle" title="드라이브 음악" aria-label="음악">
+        <span class="mt-ic">♪</span><span class="mt-label">음악</span>
+      </button>
+      <div class="music-panel" id="music-panel" hidden></div>`;
+    const toggleBtn = $('#music-toggle', mountEl);
+    const panel = $('#music-panel', mountEl);
+    toggleBtn.onclick = () => {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) { renderPanel(); }
+    };
+    renderPanel();
+    renderMini();
+    audio.onpause = () => { if (state.status === 'playing') { state.status = 'paused'; renderNow(); renderMini(); } };
+    audio.onwaiting = () => { if (state.status === 'playing') { /* 버퍼링 */ } };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) renderNow(); });
+    // 날씨가 갱신되면 추천 문구도 갱신
+    setInterval(() => { if (panelOpen) return; }, 60000);
+  }
+
+  REP.GENRES = GENRES;
+  REP.STATIONS = STATIONS;
+  REP.AGES = AGES;
+  REP.MOODS = MOODS;
+  REP.mountMusic = mount;
+  REP.MusicUI = {
+    state, stations: STATIONS, genres: GENRES, recommend, currentMood, playStation, toggle, pause, stop,
+    setVolume, nextGenre, renderPanel, renderMini, mount, duck,
+    status: () => state.status, time: () => { try { return audio.currentTime; } catch (e) { return 0; } },
+    stationName: () => (state.station ? state.station.name : ''),
+    playById(id) { const st = stationOf(id); if (st) { playStation(st, stationsFor(st.genre, state.age)); renderPanel(); return true; } return false; },
+    setAge(age) { state.age = age; LS.set('musicAge', age); renderPanel(); },
+    setWeather(mood) { state.weatherOverride = mood; LS.set('musicWeather', mood); renderPanel(); }
+  };
+  global.REP = REP;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* RE:NPL Pro — 편안한 여성 음성 브리핑 (TTS)
+   · 한국어 여성 음성을 우선 선택하고, 차분한 톤(rate 0.93 · pitch 1.04)으로 읽습니다.
+   · 읽는 동안 배경 음악 볼륨을 낮추고, 끝나면 원래 볼륨으로 되돌립니다. */
+(function (global) {
+  'use strict';
+  const REP = global.REP || {};
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s === undefined || s === null ? '' : s)
+    .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = (kind, title, msg) => { if (global.__toast) global.__toast(kind, title, msg); };
+  const synth = global.speechSynthesis;
+  const FEMALE = /(sunhi|yuna|heami|hyeryun|jimin|seoyeon|sora|female|woman|google\s*한국어|google\s*korean|microsoft\s*heami)/i;
+
+  const state = { speaking: false, voice: null, voiceName: '', utterance: null, context: 'dashboard', ducks: false };
+
+  function voices() { try { return synth ? synth.getVoices() || [] : []; } catch (e) { return []; } }
+
+  function pickVoice() {
+    const list = voices();
+    const ko = list.filter((v) => /^ko([-_]|$)/i.test(v.lang || ''));
+    if (!ko.length) return null;
+    const female = ko.filter((v) => FEMALE.test(v.name || ''));
+    const local = female.filter((v) => v.localService);
+    return local[0] || female[0] || ko[0];
+  }
+
+  function refreshVoice() {
+    const v = pickVoice();
+    if (v) { state.voice = v; state.voiceName = v.name; }
+  }
+  if (synth) {
+    refreshVoice();
+    try { synth.onvoiceschanged = refreshVoice; } catch (e) { /* noop */ }
+  }
+
+  const money = (v) => {
+    if (!v) return '0원';
+    if (REP.moneyKor) { try { return REP.moneyKor(v); } catch (e) { /* noop */ } }
+    return Math.round(v).toLocaleString('ko-KR') + '원';
+  };
+  const pct = (v) => (Number(v || 0) * 100).toFixed(1).replace(/\.0$/, '') + '퍼센트';
+
+  // ---------------------------------------------------------------- 읽을 글
+  function dashboardText() {
+    const st = global.__RE_STATE__ || {};
+    const props = (st.properties || []).slice().sort((a, b) => (b.discount || 0) - (a.discount || 0)).slice(0, 3);
+    if (!props.length) return '아직 등록된 물건이 없습니다. 물건을 등록하거나 특가 레이더에서 담아 주세요.';
+    const parts = props.map((p, i) => {
+      const plan = RE.investmentPlan ? RE.investmentPlan(p, (st.settings && st.settings.customize && st.settings.customize.assumptions) || {}) : { invest: p.askPrice, roi: p.discount };
+      return (i + 1) + '번째, ' + (p.name || '이름 없는 물건') + '. 주소는 ' + (p.address || '미등록') + '. '
+        + '제안가는 ' + money(p.askPrice) + ', 실투자금은 약 ' + money(plan.invest) + ', 예상 수익률은 ' + pct(plan.roi) + '. '
+        + '주의할 점은 ' + (p.reason || p.summary || '권리관계 확인이 필요합니다') + '.';
+    });
+    return '오늘의 추천 물건을 읽어 드립니다. ' + parts.join(' ') + ' 편안하게 검토해 보세요.';
+  }
+
+  function propertyText(prop) {
+    if (!prop) return dashboardText();
+    const st = global.__RE_STATE__ || {};
+    const plan = RE.investmentPlan ? RE.investmentPlan(prop, (st.settings && st.settings.customize && st.settings.customize.assumptions) || {}) : { invest: prop.askPrice, roi: prop.discount };
+    const flags = (prop.tags || []).join(', ');
+    return (prop.name || '물건') + ' 브리핑입니다. 주소는 ' + (prop.address || '미등록') + '입니다. '
+      + '시세는 ' + money(prop.marketPrice) + ', 제안가는 ' + money(prop.askPrice) + ', 실투자금은 약 ' + money(plan.invest) + '입니다. '
+      + '예상 수익률은 ' + pct(plan.roi) + '입니다. '
+      + (flags ? '확인할 점은 ' + flags + '.' : '') + ' '
+      + (prop.reason || prop.summary || '권리관계와 명도 가능성을 꼭 확인하세요.');
+  }
+
+  function nplText() {
+    const r = (REP.NplReport && REP.NplReport.state && REP.NplReport.state.result);
+    if (!r) return '먼저 의뢰인용 엔피엘 리포트를 계산해 주세요.';
+    const get = (k) => (r.items || []).filter((i) => i.key === k)[0] || { value: 0 };
+    return '의뢰인용 엔피엘 종합 리포트입니다. 물건은 ' + (r.name || '이름 미입력') + ', 주소는 ' + (r.address || '미입력') + '입니다. '
+      + '에이아이 감정가는 ' + money(get('ai').value) + ', 실거래가는 ' + money(get('market').value) + ', 실 낙찰예상가는 ' + money(get('bid').value) + '입니다. '
+      + '채권을 사는 적정금액은 ' + money(get('purchase').value) + ', 질권대출 한도는 ' + money(get('pledge').value) + '입니다. '
+      + '이자 ' + money(get('interest').value) + ', 세금 ' + money(get('tax').value) + ', 이전과 명도 비용 ' + money(get('transfer').value) + '. '
+      + '실투자금은 ' + money(get('equity').value) + ', 처리기간은 ' + get('months').value + '개월, 투자대비 수익률은 ' + get('roi').value + '퍼센트입니다. '
+      + '종합 등급은 ' + r.grade.code + '등급, ' + r.grade.label + '입니다. ' + r.purchase.advice;
+  }
+
+  function permitText() {
+    const r = (REP.Permit && REP.Permit.state && REP.Permit.state.result);
+    if (!r) return '먼저 개발 인허가 로드맵을 계산해 주세요.';
+    const c = r.capacity;
+    return '개발 인허가 로드맵 브리핑입니다. 주소는 ' + (r.address || '미입력') + ', 용도지역은 ' + r.zone.name + ', 사업은 ' + r.sectorLabel + '입니다. '
+      + '판정은 ' + r.verdict.label + '. ' + r.verdict.headline + ' '
+      + '최대 건축면적은 ' + Math.round(c.maxBuildingArea) + '제곱미터, 최대 연면적은 ' + Math.round(c.maxFloorArea) + '제곱미터, 약 ' + c.estFloors + '층입니다. '
+      + '절차는 ' + r.roadmap.steps.length + '단계로, 약 ' + r.roadmap.totalMonths[0] + '개월에서 ' + r.roadmap.totalMonths[1] + '개월 걸립니다. '
+      + '예상 필요경비는 ' + money(r.costs.total[0]) + '에서 ' + money(r.costs.total[1]) + '입니다. '
+      + '현장 임장 체크포인트입니다. 첫째, 도로 폭과 접도 상태, 둘째, 인접 대지와의 거리와 일조권, 셋째, 상하수도와 전기 인입 위치, 넷째, 지하 매설물과 정화조, 다섯째, 주변 분양가와 임대 시세, 여섯째, 진입로와 주차 동선입니다. '
+      + '실제 허가 여부는 토지이음에서 용도지역과 조례를 확인한 뒤 결정됩니다.';
+  }
+
+  function contextText(ctx) {
+    if (ctx === 'property') {
+      const st = global.__RE_STATE__ || {};
+      return propertyText(st.modalProp);
+    }
+    if (ctx === 'npl') return nplText();
+    if (ctx === 'permit') return permitText();
+    return dashboardText();
+  }
+
+  // ---------------------------------------------------------------- 재생
+  function duck(on) {
+    if (REP.MusicUI && REP.MusicUI.duck) { REP.MusicUI.duck(on); state.ducks = on; }
+  }
+
+  function stop() {
+    if (!synth) return;
+    try { synth.cancel(); } catch (e) { /* noop */ }
+    state.speaking = false; state.utterance = null;
+    if (state.ducks) { duck(false); }
+    updateButtons();
+  }
+
+  function speak(text, opts) {
+    const o = opts || {};
+    if (!synth) {
+      toast('gold', '음성 읽기를 지원하지 않는 브라우저입니다', '크롬·엣지·사파리에서 사용할 수 있습니다.');
+      return false;
+    }
+    stop();
+    if (!text) { toast('gold', '읽을 내용이 없습니다', '물건이나 리포트를 먼저 열어 주세요.'); return false; }
+    refreshVoice();
+    const u = new global.SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    if (state.voice) u.voice = state.voice;
+    u.rate = o.rate || 0.93;
+    u.pitch = o.pitch || 1.04;
+    u.volume = 1;
+    u.onstart = () => { state.speaking = true; duck(true); updateButtons(); };
+    u.onend = () => { state.speaking = false; state.utterance = null; duck(false); updateButtons(); };
+    u.onerror = (e) => {
+      state.speaking = false; state.utterance = null; duck(false); updateButtons();
+      if (e && e.error === 'not-allowed') toast('gold', '음성 재생이 막혀 있습니다', '브라우저 설정에서 소리를 허용해 주세요.');
+    };
+    state.utterance = u;
+    state.context = o.context || 'dashboard';
+    try { synth.speak(u); } catch (e) { toast('gold', '음성 재생에 실패했습니다', '다시 눌러 주세요.'); return false; }
+    return true;
+  }
+
+  function toggle(ctx) {
+    if (state.speaking) { stop(); toast('ok', '음성을 멈췄습니다', ''); return; }
+    const context = ctx || state.context || 'dashboard';
+    state.context = context;
+    speak(contextText(context), { context });
+  }
+
+  function updateButtons() {
+    const ids = ['btn-tts-top', 'btn-tts-modal', 'nr-tts', 'pm-tts', 'pm-tts-top', 'db-tts'];
+    ids.forEach((id) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      if (b.id === 'db-tts') return;
+      b.textContent = state.speaking ? '❚❚ 음성 멈춤' : '🔊 음성으로 듣기';
+      b.classList.toggle('on', state.speaking);
+    });
+  }
+
+  function bindButtons() {
+    const top = $('#btn-tts-top');
+    if (top) top.onclick = () => toggle('dashboard');
+    const modal = $('#btn-tts-modal');
+    if (modal) modal.onclick = () => toggle('property');
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-tts]');
+      if (!b) return;
+      toggle(b.dataset.tts);
+    });
+  }
+
+  REP.Voice = {
+    state, speak, stop, toggle, voices, pickVoice,
+    get speaking() { return state.speaking; },
+    get voiceName() { return state.voiceName; },
+    textFor: contextText,
+    updateButtons
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindButtons);
+  else bindButtons();
+  global.REP = REP;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* RE:NPL Pro — 한국어 음성 인식(명령·검색)
+   "읽어줘 / 음악 / 특가 / 로드맵 / NPL" 같은 말을 알아듣고, 나머지는 물건 검색어로 씁니다.
+   마이크 권한이 없거나 미지원이면 안내만 하고 오류를 내지 않습니다. */
+(function (global) {
+  'use strict';
+  const REP = global.REP || {};
+  const $ = (s, r) => (r || document).querySelector(s);
+  const toast = (kind, title, msg) => { if (global.__toast) global.__toast(kind, title, msg); };
+  const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+
+  const state = { listening: false, rec: null, text: '', error: '', last: '' };
+
+  const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+
+  const RULES = [
+    { re: /(브리핑|읽어|읽어줘|말해줘|들려줘|리포트 읽)/, run: (t) => {
+      const view = (global.__RE_STATE__ || {}).view;
+      const ctx = view === 'permit' ? 'permit' : view === 'npl' ? 'npl' : ($('#modal-root.open') ? 'property' : 'dashboard');
+      if (REP.Voice) REP.Voice.toggle(ctx);
+    }, say: '음성 브리핑을 시작합니다' },
+    { re: /(전화|통화|콜\s*해|dial)/, run: (t) => {
+      const m = String(t || '').match(/0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}/);
+      if (REP.Phone) REP.Phone.call(m ? m[0] : undefined);
+    }, say: '전화 다이얼 화면을 엽니다' },
+    { re: /(음악|노래|뮤직|라디오|틀어)/, run: () => { if (REP.MusicUI) REP.MusicUI.toggle(); }, say: '음악을 재생합니다' },
+    { re: /(특가|레이더|급매)/, run: () => app().showView('radar'), say: '특가 레이더로 이동합니다' },
+    { re: /(로드맵|인허가|허가|건축)/, run: () => app().showView('permit'), say: '개발·인허가 로드맵으로 이동합니다' },
+    { re: /(엔피엘|npl|채권)/i, run: () => app().showView('npl'), say: '엔피엘 수익 화면으로 이동합니다' },
+    { re: /(경매|배당)/, run: () => app().showView('auction'), say: '경매·배당 화면으로 이동합니다' },
+    { re: /(권리|등기)/, run: () => app().showView('rights'), say: '권리분석으로 이동합니다' },
+    { re: /(대시보드|물건함|처음|홈)/, run: () => app().showView('dashboard'), say: '대시보드로 이동합니다' },
+    { re: /(날씨|비 와|맑)/, run: () => { if (REP.MusicUI) { REP.MusicUI.renderPanel(); } }, say: '날씨에 맞춘 음악을 추천합니다' }
+  ];
+
+  function app() { return global.RE_APP || { showView() {} }; }
+
+  function search(text) {
+    const t = norm(text);
+    const st = global.__RE_STATE__;
+    if (st) st.dashQuery = t;
+    const q = $('#search-q');
+    if (q) q.value = t;
+    app().showView('dashboard');
+    if (app().renderDashboard) app().renderDashboard();
+    toast('ok', '음성으로 찾았습니다', '"' + t + '" — 물건함에서 걸러 보여 드립니다.');
+  }
+
+  function handle(text) {
+    const t = norm(text);
+    if (!t) return false;
+    state.last = t;
+    for (let i = 0; i < RULES.length; i += 1) {
+      if (RULES[i].re.test(t)) {
+        try { RULES[i].run(t); } catch (e) { /* noop */ }
+        toast('ok', '음성 명령', RULES[i].say + ' ("' + t + '")');
+        return true;
+      }
+    }
+    search(t);
+    return true;
+  }
+
+  function isCommand(text) {
+    const t = norm(text);
+    return RULES.some((r) => r.re.test(t));
+  }
+
+  function fail(message) {
+    state.error = message;
+    const hint = $('#voice-cmd-hint');
+    if (hint) hint.textContent = message;
+    toast('gold', '음성 인식을 쓸 수 없습니다', message);
+  }
+
+  function listen(btn) {
+    if (!SR) {
+      fail('이 브라우저는 음성 인식을 지원하지 않습니다. 크롬·엣지에서 사용하거나 검색창에 직접 입력해 주세요.');
+      return;
+    }
+    if (state.listening && state.rec) { try { state.rec.stop(); } catch (e) { /* noop */ } return; }
+    let rec;
+    try { rec = new SR(); } catch (e) { fail('마이크를 열지 못했습니다. 브라우저 설정을 확인해 주세요.'); return; }
+    rec.lang = 'ko-KR';
+    rec.interimResults = false;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    state.rec = rec;
+    const setBtn = (on) => {
+      state.listening = on;
+      if (btn) btn.classList.toggle('listening', on);
+      document.querySelectorAll('[data-voice-mic]').forEach((b) => b.classList.toggle('listening', on));
+      const hint = $('#voice-cmd-hint');
+      if (hint) hint.textContent = on ? '듣고 있습니다… "특가", "음악", "읽어줘", 또는 지역·물건명을 말하세요.' : '';
+    };
+    rec.onstart = () => setBtn(true);
+    rec.onresult = (ev) => {
+      const text = Array.from(ev.results).map((r) => r[0].transcript).join(' ');
+      if (text) handle(text);
+    };
+    rec.onerror = (ev) => {
+      setBtn(false);
+      if (!ev) return;
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+        fail('마이크 권한이 막혀 있습니다. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주세요.');
+      } else if (ev.error === 'no-speech') {
+        toast('gold', '소리가 들리지 않았습니다', '다시 마이크를 누르고 말씀해 주세요.');
+      } else if (ev.error === 'network') {
+        fail('음성 인식 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      } else {
+        fail('음성 인식이 중단되었습니다. 다시 눌러 주세요.');
+      }
+    };
+    rec.onend = () => setBtn(false);
+    try { rec.start(); } catch (e) { setBtn(false); fail('마이크를 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
+  }
+
+  function bind() {
+    const top = $('#btn-voice-cmd');
+    if (top) top.onclick = () => listen(top);
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-voice-mic]');
+      if (b) { e.preventDefault(); listen(b); }
+    });
+  }
+
+  REP.VoiceCmd = { state, handle, listen, bind, isCommand, supported: !!SR };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+  global.REP = REP;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* RE:NPL Pro — 입력한 주소에서 시·군·구 + 읍·면·동을 뽑아 지역 정보 사이트 링크를 만듭니다. */
+(function (global) {
+  'use strict';
+  const REP = global.REP || {};
+  const esc = (s) => String(s === undefined || s === null ? '' : s)
+    .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const enc = encodeURIComponent;
+
+  const SIDO = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+  const SIDO_FULL = { '서울': '서울특별시', '부산': '부산광역시', '대구': '대구광역시', '인천': '인천광역시', '광주': '광주광역시',
+    '대전': '대전광역시', '울산': '울산광역시', '세종': '세종특별자치시', '경기': '경기도', '강원': '강원특별자치도',
+    '충북': '충청북도', '충남': '충청남도', '전북': '전북특별자치도', '전남': '전라남도', '경북': '경상북도', '경남': '경상남도', '제주': '제주특별자치도' };
+
+  function parse(address) {
+    const raw = String(address || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!raw) return { sido: '', sigungu: '', dong: '', keyword: '', ok: false };
+    const tokens = raw.split(' ');
+    let sido = '', sigungu = '', dong = '';
+    const first = tokens[0] || '';
+    SIDO.forEach((s) => { if (!sido && first.indexOf(s) === 0) sido = SIDO_FULL[s] || s; });
+    let i = sido ? 1 : 0;
+    for (; i < tokens.length; i += 1) {
+      const t = tokens[i];
+      if (/[시군구]$/.test(t) && !sigungu) { sigungu += (sigungu ? ' ' : '') + t; continue; }
+      if (/[읍면동리]$/.test(t) && !dong) { dong = t; break; }
+      if (/[읍면동리]$/.test(t) && dong) break;
+    }
+    const keyword = [sido && sido.replace(/(특별시|광역시|특별자치시|특별자치도|도)$/, ''), sigungu, dong].filter(Boolean).join(' ').trim() || raw;
+    return { sido, sigungu, dong, keyword, ok: !!(sido || sigungu) };
+  }
+
+  function links(address) {
+    const p = parse(address);
+    const k = p.keyword || String(address || '').trim();
+    const q = enc(k);
+    return [
+      { id: 'naverland', name: '네이버부동산', icon: '🏠', url: 'https://new.land.naver.com/search?query=' + q, copy: false },
+      { id: 'asil', name: '아실', icon: '📊', url: 'https://asil.kr/asil/index.jsp', copy: true },
+      { id: 'hogang', name: '호갱노노', icon: '🧭', url: 'https://hogangnono.com/search?q=' + q, copy: false },
+      { id: 'kakaomap', name: '카카오맵', icon: '🗺️', url: 'https://map.kakao.com/?q=' + q, copy: false },
+      { id: 'navermap', name: '네이버지도', icon: '📍', url: 'https://map.naver.com/p/search/' + q, copy: false },
+      { id: 'rt', name: '국토부 실거래가', icon: '📈', url: 'https://rt.molit.go.kr/', copy: true },
+      { id: 'eum', name: '토지이음', icon: '🗂️', url: 'https://www.eum.go.kr/', copy: true },
+      { id: 'court', name: '대법원 경매', icon: '⚖️', url: 'https://www.courtauction.go.kr/', copy: true },
+      { id: 'search', name: '통합검색', icon: '🔎', url: 'https://search.naver.com/search.naver?query=' + enc(k + ' 부동산 시세'), copy: false }
+    ].map((l) => Object.assign(l, { keyword: k, parsed: p }));
+  }
+
+  function html(address, opts) {
+    const o = opts || {};
+    const p = parse(address);
+    const list = links(address);
+    return `<div class="region-links" data-region-keyword="${esc(p.keyword)}">
+      <div class="rl-head">
+        <b>🔍 ${esc(p.keyword || '지역')} 부동산 정보 바로 검색</b>
+        <span class="tiny muted">${esc([p.sido, p.sigungu, p.dong].filter(Boolean).join(' · ') || '주소를 넣으면 시·군·구·동을 자동으로 잡습니다')}</span>
+      </div>
+      <div class="rl-btns">
+        ${list.map((l) => `<a class="rl-btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"
+          data-rl-copy="${l.copy ? '1' : ''}" data-rl-keyword="${esc(l.keyword)}" title="${esc(l.name + (l.copy ? ' — 검색창에 붙여넣기' : ' — 검색어가 자동 입력됩니다'))}">
+          <span>${l.icon}</span>${esc(l.name)}${l.copy ? '<em>복사</em>' : ''}</a>`).join('')}
+      </div>
+      ${o.integrated ? `<button class="rl-integrated" type="button" data-rl-integrated="${esc(p.keyword)}">이 지역으로 통합검색 열기 →</button>` : ''}
+    </div>`;
+  }
+
+  function copy(text) {
+    const APP = global.RE_APP;
+    if (APP && APP.copyText) return APP.copyText(text);
+    if (navigator.clipboard) return navigator.clipboard.writeText(text).catch(() => {});
+    return Promise.resolve();
+  }
+
+  function bind(root) {
+    const scope = root || document;
+    Array.from(scope.querySelectorAll('[data-rl-copy="1"]')).forEach((a) => {
+      a.addEventListener('click', () => { copy(a.dataset.rlKeyword || ''); });
+    });
+    Array.from(scope.querySelectorAll('[data-rl-integrated]')).forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.rlIntegrated || '';
+        const APP = global.RE_APP;
+        if (APP && APP.showView) {
+          APP.showView('search');
+          const q = document.getElementById('search-q');
+          if (q) { q.value = k; q.dispatchEvent(new Event('input', { bubbles: true })); }
+        }
+      };
+    });
+  }
+
+  REP.Region = { parse, links, html, bind, copy };
+  global.REP = REP;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* RE:NPL Pro — 전화 걸기(tel:) 도우미
+   · 브라우저는 자동 발신을 할 수 없어, 스마트폰의 다이얼 화면을 엽니다. */
+(function (global) {
+  'use strict';
+  const REP = global.REP || {};
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('renpl.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('renpl.' + k, JSON.stringify(v)); } catch (e) { /* quota */ } }
+  };
+  const toast = (kind, title, msg) => { if (global.__toast) global.__toast(kind, title, msg); };
+  const state = { number: LS.get('contactPhone', '') || '' };
+
+  const digits = (n) => String(n || '').replace(/[^\d+]/g, '');
+  const pretty = (n) => {
+    const d = digits(n);
+    if (/^01\d{9}$/.test(d)) return d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+    if (/^0\d{9,10}$/.test(d)) return d.replace(/(\d{2,3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+    return d;
+  };
+
+  function set(number) {
+    state.number = pretty(number);
+    LS.set('contactPhone', state.number);
+    return state.number;
+  }
+
+  function ask() {
+    let v = state.number;
+    try { v = global.prompt('전화할 번호를 입력하세요 (예: 010-1234-5678)', state.number || '010-') || ''; } catch (e) { v = ''; }
+    if (!v) return '';
+    const n = set(v);
+    toast('ok', '번호를 저장했습니다', pretty(n) + ' — 📞 버튼으로 바로 다이얼 화면을 열 수 있습니다.');
+    return n;
+  }
+
+  function call(number) {
+    let n = digits(number || state.number);
+    if (!n) { n = digits(ask()); if (!n) { toast('gold', '저장된 전화번호가 없습니다', '"010-1234-5678 전화해줘"라고 말하거나 📞 버튼에서 번호를 저장하세요.'); return false; } }
+    if (n.length < 7) { toast('gold', '번호가 짧습니다', '지역번호나 휴대폰 번호 전체를 입력해 주세요.'); return false; }
+    try {
+      const a = document.createElement('a');
+      a.href = 'tel:' + n;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 800);
+    } catch (e) { /* noop */ }
+    toast('ok', '전화 다이얼 화면을 엽니다', pretty(n) + ' — 브라우저는 자동 발신을 할 수 없어 다이얼 화면까지만 열립니다.');
+    return true;
+  }
+
+  function bind() {
+    const b = document.getElementById('btn-phone');
+    if (b) b.onclick = () => { if (state.number) call(); else ask(); };
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest && e.target.closest('[data-phone]');
+      if (t) { e.preventDefault(); call(t.dataset.phone); }
+    });
+  }
+  REP.Phone = { state, set, ask, call, digits, pretty, get number() { return state.number; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
   global.REP = REP;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -9195,7 +10723,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     if (name === 'radar') renderRadar();
     if (name === 'agent') { renderAgentStatus(); renderChannels(); }
     if (name === 'settings') renderSettings();
-    if (name === 'npl') runNpl();
+    if (name === 'npl') { runNpl(); if (window.REP && REP.views.nplReport) REP.views.nplReport(); }
     if (name === 'auction') { syncAuctionProps(); runAuction(); }
     if (name === 'market') { renderMarketForm(); runMarket(); }
     if (name === 'rights') restoreRightsView();
@@ -9547,6 +11075,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
         <div class="ri-top"><span class="chip ${esc(item.type)}">${esc(item.typeLabel || item.type)}</span>
           <h4>${esc(item.title)}</h4><span class="badge ${cls}">${esc(item.level)}</span>
           ${item.fresh ? '<span class="badge red" style="padding:2px 7px;font-size:9.5px">NEW</span>' : ''}</div>
+        <div class="ri-addr">📍 <b>${esc(item.address || item.road || (item.region || '') + ' ' + (item.district || '') + ' (상세 주소 확인 필요)')}</b>${item.jibun && item.jibun !== item.address ? ` <span>지번 ${esc(item.jibun)}</span>` : ''}</div>
         <div class="ri-meta"><span>${esc(item.region || '')} ${esc(item.district || '')}</span><span>·</span>
           <span>${esc(item.size || '')}</span><span>·</span><span>${esc(item.source || '')}</span>
           <span>·</span><span>마감 ${due}</span></div>
@@ -9570,10 +11099,15 @@ table.tbl tr.base td{background:var(--amber-soft)}
     const wrap = document.createElement('div');
     wrap.className = 'modal-root open';
     wrap.innerHTML = `<div class="modal-back"></div><div class="modal" style="max-width:620px">
-      <div class="modal-head"><div><h2>${esc(item.title)}</h2><div class="sub">${esc(item.region || '')} ${esc(item.district || '')} · ${esc(item.source || '')}</div></div>
+      <div class="modal-head"><div><h2>${esc(item.title)}</h2><div class="sub">📍 ${esc(item.address || item.road || '')}${item.jibun && item.jibun !== item.address ? ' (지번 ' + esc(item.jibun) + ')' : ''} · ${esc(item.source || '')}</div></div>
         <button class="close" data-close>✕</button></div>
       <div class="modal-body">
         <div class="inv-line" style="margin-top:0">${esc(czLine(item))}</div>
+        <div class="row" style="gap:8px;margin:10px 0 0">
+          <button class="btn sm" data-copy-addr="${esc(item.address || item.jibun || '')}">주소 복사</button>
+          <a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.eum.go.kr/">토지이음 열기</a>
+          <a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.iros.go.kr/">등기소 열기</a>
+        </div>
         <div class="metric-grid">
           <div class="metric"><small>기준 시세</small><b>${money(item.marketPrice)}</b></div>
           <div class="metric"><small>제안가·최저가</small><b style="color:var(--teal)">${money(item.askPrice)}</b></div>
@@ -9647,7 +11181,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
     const typeMap = { npl: 'npl', auction: 'auction', urgent: 'apartment', land: 'land', building: 'building' };
     const prop = {
       name: item.title, type: typeMap[item.type] || 'auction', region: `${item.region || ''} ${item.district || ''}`.trim(),
-      address: `${item.region || ''} ${item.district || ''}`.trim(), size: item.size || '',
+      address: (item.address || item.road || `${item.region || ''} ${item.district || ''}`.trim()) +
+        (item.jibun && item.jibun !== item.address ? ` (지번 ${item.jibun})` : ''), size: item.size || '',
       marketPrice: item.marketPrice, askPrice: item.askPrice,
       tags: [item.typeLabel || item.type, item.source || ''].filter(Boolean),
       summary: item.reason || '', highlights: item.facts || [], note: `레이더에서 담음 · 마감 ${item.deadline || '-'}`

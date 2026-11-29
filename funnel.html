@@ -1414,6 +1414,13 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
 #diag .d-cta small{font-size:11px;color:#8794A2;align-self:center;line-height:1.5}
 #diag .d-empty{margin-top:14px;padding:20px;border:1px dashed #D8E4DE;border-radius:10px;background:#FCFEFD;font-size:12.5px;color:#7C8B99;text-align:center}
 #diag .d-flag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:20px;background:#FFF6E5;color:#9A6412;border:1px solid #F0DFB6}
+#diag .d-region{margin-top:12px;border:1px solid #DFEAE4;background:#F8FCFA;border-radius:10px;padding:11px 13px}
+#diag .d-region b{font-size:12px;color:#0F2A24;display:block;margin-bottom:7px}
+#diag .d-region .r{display:flex;flex-wrap:wrap;gap:6px}
+#diag .d-region a{font-size:11.5px;font-weight:700;color:#17453A;background:#fff;border:1px solid #D5E6DC;border-radius:20px;padding:5px 10px;text-decoration:none}
+#diag .d-region a:hover{border-color:#1F8F57;background:#F1FBF5;color:#0C6B3F}
+#diag .d-tts{display:inline-flex;align-items:center;gap:6px;height:40px;border-radius:8px;border:1px solid #15803D;background:#fff;color:#0F7A52;font-weight:800;font-size:12.5px;padding:0 14px;margin-top:10px}
+#diag .d-tts:hover{background:#F1FBF5}
 @media(max-width:900px){
   #diag .d-form{grid-template-columns:1fr 1fr}
   #diag .d-grid{grid-template-columns:1fr}
@@ -1682,6 +1689,8 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
             '<b>투자가치 등급 ' + r.grade.g + ' · ' + esc(r.grade.label) + '</b>' +
             '<p>연환산 수익률 ' + (r.annual * 100).toFixed(1) + '% 기준 (A 20%↑ · B 12%↑ · C 5%↑ · D 5%↓). 등급은 비용·기간 가정에 따라 달라지며 투자 권유가 아닙니다.</p>' +
           '</div></div>' +
+          regionHtml(r) +
+          '<button type="button" class="d-tts" id="dTts">🔊 여성 음성으로 술술 듣기</button>' +
           '<div class="d-assume"><b>계산 가정</b> — ' + r.assume.map(esc).join(' · ') + '. 실제 값은 토지이음·실거래가·견적·세무 상담으로 확인해야 합니다.</div>' +
           '<div class="d-cta">' +
             '<button type="button" class="go-report" data-dgo="report">이 주소로 정밀 리포트 의뢰하기 →</button>' +
@@ -1699,6 +1708,81 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
     Array.prototype.forEach.call(document.querySelectorAll('#dOut [data-dgo]'), function (b) {
       b.onclick = function () { goApply(b.getAttribute('data-dgo'), r); };
     });
+    var tts = document.getElementById('dTts');
+    if (tts) tts.onclick = function () { speak(r); };
+  }
+
+  function parseRegion(addr) {
+    var raw = String(addr || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!raw) return { keyword: '', label: '주소를 넣으면 지역이 자동으로 잡힙니다' };
+    var tokens = raw.split(' ');
+    var sido = '', sigungu = '', dong = '';
+    var first = tokens[0] || '';
+    var SIDO = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+    SIDO.forEach(function (s) { if (!sido && first.indexOf(s) === 0) sido = s; });
+    var i = sido ? 1 : 0;
+    for (; i < tokens.length; i += 1) {
+      var t = tokens[i];
+      if (/[시군구]$/.test(t) && !sigungu) { sigungu += (sigungu ? ' ' : '') + t; continue; }
+      if (/[읍면동리]$/.test(t)) { dong = t; break; }
+    }
+    var keyword = [sido, sigungu, dong].filter(Boolean).join(' ') || raw;
+    return { keyword: keyword, label: [sido, sigungu, dong].filter(Boolean).join(' · ') };
+  }
+
+  function regionHtml(r) {
+    var p = parseRegion(r.addr);
+    var q = encodeURIComponent(p.keyword);
+    var list = [
+      ['🏠 네이버부동산', 'https://new.land.naver.com/search?query=' + q],
+      ['📊 아실', 'https://asil.kr/asil/index.jsp'],
+      ['🧭 호갱노노', 'https://hogangnono.com/search?q=' + q],
+      ['🗺️ 카카오맵', 'https://map.kakao.com/?q=' + q],
+      ['📍 네이버지도', 'https://map.naver.com/p/search/' + q],
+      ['📈 실거래가', 'https://rt.molit.go.kr/'],
+      ['🗂️ 토지이음', 'https://www.eum.go.kr/'],
+      ['⚖️ 대법원 경매', 'https://www.courtauction.go.kr/']
+    ];
+    return '<div class="d-region"><b>🔍 ' + esc(p.keyword) + ' 부동산 정보 바로 검색</b>'
+      + '<div class="tiny" style="color:#7C8B99;font-size:11px;margin:-3px 0 7px">' + esc(p.label || '') + '</div>'
+      + '<div class="r">' + list.map(function (x) {
+        return '<a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + ' ↗</a>';
+      }).join('') + '</div></div>';
+  }
+
+  var ttsVoice = null;
+  function pickVoice() {
+    try {
+      var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      var ko = vs.filter(function (v) { return /^ko([-_]|$)/i.test(v.lang || ''); });
+      var fem = ko.filter(function (v) { return /(sunhi|yuna|heami|hyeryun|female|woman|google)/i.test(v.name || ''); });
+      ttsVoice = fem[0] || ko[0] || null;
+    } catch (e) { ttsVoice = null; }
+    return ttsVoice;
+  }
+
+  function briefText(r) {
+    var v = r.verdict;
+    var m = r.metrics;
+    return '주소 진단 결과를 읽어 드립니다. 주소는 ' + (r.addr || '미입력') + '. 목적은 ' + r.sector + '입니다. '
+      + '가능성 판정은 ' + v.label + '. ' + v.headline + ' '
+      + '진행 절차는 ' + r.steps.length + '단계로 약 ' + r.months + '개월 걸립니다. '
+      + m.map(function (x) { return x.lb + ' ' + x.vl; }).join(', ') + '. '
+      + '투자가치 등급은 ' + r.grade.g + '등급, ' + r.grade.label + '입니다. '
+      + '현장에 가시면 도로 폭과 접도, 인접 대지 이격, 상하수도와 전기 인입 위치, 지하 매설물과 정화조, 주변 시세와 공실, 진입로와 주차 동선을 꼭 확인하세요. '
+      + '이 결과는 가정치 기반 사전 검토 자료입니다.';
+  }
+
+  function speak(r) {
+    if (!window.speechSynthesis) { if (window.RE24 && RE24.toast) RE24.toast('gold', '음성 읽기를 지원하지 않는 브라우저입니다', '크롬·엣지·사파리에서 사용해 주세요.'); return; }
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(briefText(r));
+    u.lang = 'ko-KR';
+    var v = pickVoice();
+    if (v) u.voice = v;
+    u.rate = 0.93; u.pitch = 1.04;
+    speechSynthesis.speak(u);
+    if (window.RE24 && RE24.toast) RE24.toast('ok', '음성 브리핑을 시작합니다', '편안한 여성 목소리로 읽어 드립니다.');
   }
 
   function copyAddr(addr) {
