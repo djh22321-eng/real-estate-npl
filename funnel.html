@@ -47,7 +47,7 @@ img{max-width:100%}
 .topbar{position:sticky;top:0;z-index:60;background:rgba(8,19,32,.96);border-bottom:1px solid rgba(35,127,56,.28);backdrop-filter:blur(12px)}
 .topbar .wrap{display:flex;align-items:center;gap:20px;height:64px}
 .brand{display:flex;align-items:center;gap:14px;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.01em;flex:0 0 auto}
-.brand .ll-logo{height:27px;width:128px}
+.brand .ll-logo{height:30px;width:143px}
 .brand-svc{padding-left:14px;border-left:1px solid rgba(255,255,255,.16);line-height:1.25;white-space:nowrap}
 .brand-svc b{display:block;font-size:12.5px;font-weight:800;letter-spacing:.01em;color:#eef3f7}
 .brand small{display:block;font-size:9px;font-weight:700;color:#8ea3b6;letter-spacing:.16em;text-transform:uppercase;margin-top:2px}
@@ -254,7 +254,7 @@ img{max-width:100%}
 footer{background:#0B1826;color:#7f95a8;padding:42px 0 30px;font-size:11.5px}
 .foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
 .foot-brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:800;font-size:14px}
-.foot-brand .ll-logo{height:26px;width:124px}
+.foot-brand .ll-logo{height:33px;width:157px}
 .foot-brand .fb-txt{font-size:11px;font-weight:600;color:#8ea3b6;letter-spacing:-.01em;line-height:1.5}
 .foot-brand .fb-txt b{display:block;color:#dde7ef;font-size:11.5px;letter-spacing:.02em;font-weight:800}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap}
@@ -277,7 +277,7 @@ footer{background:#0B1826;color:#7f95a8;padding:42px 0 30px;font-size:11.5px}
 .report-doc{color:#16202A;font-size:12.5px}
 .rp-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:16px;border-bottom:2px solid var(--navy);margin-bottom:6px}
 .rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.rp-brand .ll-logo{height:30px;width:143px}
+.rp-brand .ll-logo{height:36px;width:171px}
 .rp-brand span{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--faint);font-weight:700;text-transform:uppercase;padding-left:12px;border-left:1px solid var(--line)}
 .rp-head h2{font-size:23px;letter-spacing:-.04em;line-height:1.3;margin:7px 0 4px;font-weight:800}
 .rp-head .sub{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -371,6 +371,26 @@ table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
 .ad-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .ad-head h1{font-size:21px;letter-spacing:-.035em}
 .ad-head p{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* ---------- 관리자 인증 잠금 ---------- */
+.ad-gate{min-height:100vh;display:grid;place-items:center;padding:34px 18px}
+.ag-card{width:100%;max-width:392px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 55px rgba(15,23,42,.10);padding:30px 28px 22px;text-align:center}
+.ag-card .ll-logo{margin:0 auto 16px}
+.ag-eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:#94A3B8;font-weight:800}
+.ag-card h1{font-size:17.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em;margin:7px 0 5px}
+.ag-sub{font-size:12px;color:#64748B;line-height:1.6}
+.ag-label{display:block;text-align:left;font-size:11px;font-weight:900;color:#334155;letter-spacing:.02em;margin:18px 0 6px}
+.ag-input{width:100%;border:1px solid #CBD5E1;border-radius:8px;padding:12px 13px;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.3em;color:#0F172A;background:#fff;outline:0}
+.ag-input::placeholder{font-weight:600;letter-spacing:normal;color:#94A3B8}
+.ag-input:focus{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.13)}
+.ag-btn{width:100%;margin-top:12px;border:0;border-radius:8px;background:#166534;color:#fff;font-family:inherit;font-size:13.5px;font-weight:900;padding:12px;cursor:pointer;letter-spacing:-.01em}
+.ag-btn:hover{background:#14532D}
+.ag-err{min-height:17px;margin-top:8px;font-size:11.5px;font-weight:800;color:#DC2626;text-align:left;line-height:1.5}
+.ag-foot{margin-top:10px;padding-top:11px;border-top:1px solid var(--line2);font-size:10.5px;color:#94A3B8;line-height:1.75;text-align:left}
+.ag-back{display:inline-block;margin-top:12px;font-size:11.5px;font-weight:800;color:#475569}
+.ag-back:hover{color:#166534}
+.ag-shake{animation:agshake .3s}
+@keyframes agshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .tabs{display:flex;gap:2px;background:#fff;border:1px solid var(--line);padding:3px;border-radius:3px;margin-bottom:14px;overflow-x:auto}
 .tabs button{border:0;background:none;padding:9px 14px;border-radius:2px;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;letter-spacing:-.01em}
 .tabs button.on{background:var(--navy);color:#fff}
@@ -414,12 +434,12 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 
 /* ---------- brand lockup (LLANO Discovery) ---------- */
 .ll-logo{display:block;flex:0 0 auto;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ll-logo .w{fill:#2B8A3E}
-.ll-logo .r{stroke:#2B8A3E;fill:none}
-.ll-logo .s{fill:#374151}
-.ll-logo.ll-dark .w{fill:#5FC37A}
-.ll-logo.ll-dark .r{stroke:#5FC37A}
-.ll-logo.ll-dark .s{fill:#C3CCD6}
+.ll-logo .w{fill:#166534}
+.ll-logo .r{stroke:#166534;fill:none}
+.ll-logo .s{fill:#1E293B}
+.ll-logo.ll-dark .w{fill:#22C55E}
+.ll-logo.ll-dark .r{stroke:#22C55E}
+.ll-logo.ll-dark .s{fill:#E2E8F0}
 
 /* ---------- trust strip ---------- */
 .trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
@@ -675,7 +695,7 @@ footer{font-size:12.5px;line-height:1.85}
   --red:#DC2626; --red-dk:#B91C1C; --red-bg:#FEF2F2; --red-line:#FECACA;
   --navy:#0F172A; --paper:#F1F5F9;
 }
-html{scroll-padding-top:76px}
+html{scroll-padding-top:84px}
 body{color:#334155}
 .wrap{max-width:1240px;padding:0 22px}
 .hidden{display:none!important}
@@ -683,18 +703,44 @@ body{color:#334155}
 /* ---------- 헤더 : 화이트 · 간결 메뉴 ---------- */
 .topbar{position:sticky;top:0;z-index:60;background:#fff;backdrop-filter:none;border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04)}
 #publicTopbar{background:#fff;border-bottom:1px solid var(--line)}
-#publicTopbar .wrap{display:flex;align-items:center;gap:14px;height:62px}
-.brand{display:flex;align-items:center;gap:10px;color:#0F172A;flex:0 0 auto}
-.brand .ll-logo{height:23px;width:109px}
-#publicTopbar .brand-svc{padding-left:12px;border-left:1px solid var(--line);line-height:1.2}
-#publicTopbar .brand-svc b{font-size:11.5px;font-weight:900;color:#0F172A;letter-spacing:.01em}
-#publicTopbar .brand small{font-size:8px;letter-spacing:.15em;color:#94A3B8;margin-top:1px}
+#publicTopbar .wrap{display:flex;align-items:center;gap:14px;height:68px}
+.brand{display:flex;align-items:center;gap:12px;color:#0F172A;flex:0 0 auto}
+.brand .ll-logo{height:40px;width:190px}
+#publicTopbar .brand-svc{padding-left:14px;border-left:1px solid var(--line);line-height:1.2}
+#publicTopbar .brand-svc b{font-size:12.5px;font-weight:900;color:#0F172A;letter-spacing:.01em}
+#publicTopbar .brand small{font-size:8.5px;letter-spacing:.15em;color:#94A3B8;margin-top:1px}
 #publicTopbar .topnav{gap:2px;margin-left:auto}
 #publicTopbar .topnav a{font-size:13px;font-weight:800;color:#334155;padding:8px 11px;border-radius:6px;letter-spacing:-.02em;white-space:nowrap}
 #publicTopbar .topnav a:hover{color:#1D4ED8;background:#EFF6FF}
 #publicTopbar .cta{background:#1D4ED8;border:1px solid #1D4ED8;color:#fff;font-size:13px;font-weight:900;padding:9px 15px;border-radius:6px;box-shadow:0 4px 12px rgba(29,78,216,.22);white-space:nowrap}
 #publicTopbar .cta:hover{background:#1E40AF;border-color:#1E40AF;box-shadow:0 6px 16px rgba(29,78,216,.28)}
+/* ---------- 헤더 CTA 3종 : 정회원 가입 · 분석 의뢰 · 무료 리포트 ---------- */
+.cta-group{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:2px}
+#publicTopbar .cta-group .cta{padding:9px 12px;font-size:12.5px;border-radius:7px;font-weight:900;letter-spacing:-.02em;box-shadow:none;line-height:1.15}
+#publicTopbar .cta-group .cta-member{background:linear-gradient(135deg,#1B7A37,#166534);border:1px solid #166534;color:#fff;box-shadow:0 4px 12px rgba(22,101,52,.24)}
+#publicTopbar .cta-group .cta-member:hover{background:linear-gradient(135deg,#166534,#14532D);border-color:#14532D;box-shadow:0 6px 16px rgba(22,101,52,.3)}
+.cta-price{font-size:10.5px;font-weight:800;opacity:.88;letter-spacing:-.01em}
+#publicTopbar .cta-group .cta-request{background:#1D4ED8;border:1px solid #1D4ED8;color:#fff;box-shadow:0 4px 12px rgba(29,78,216,.2)}
+#publicTopbar .cta-group .cta-request:hover{background:#1E40AF;border-color:#1E40AF;box-shadow:0 6px 16px rgba(29,78,216,.26)}
+#publicTopbar .cta-group .cta-free{background:#fff;border:1px solid #CBD5E1;color:#334155;font-weight:800}
+#publicTopbar .cta-group .cta-free:hover{background:#F8FAFC;border-color:#94A3B8;color:#0F172A}
+/* ---------- 첫 화면 안내 줄 : 가입·의뢰 진입점 ---------- */
+.pf-entry{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pf-entry a{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:6px;border:1px solid;letter-spacing:-.01em;white-space:nowrap;line-height:1.3}
+.pf-join{background:#ECFDF5;border-color:#A7F3D0;color:#166534}
+.pf-join:hover{background:#D1FAE5;border-color:#6EE7B7}
+.pf-order{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+.pf-order:hover{background:#DBEAFE;border-color:#93C5FD}
 #publicTopbar .menu-btn{border:1px solid var(--line);color:#0F172A;background:#fff;border-radius:6px;padding:6px 10px}
+
+/* ---------- 관리자 데스크 헤더 (다크 네이비) ---------- */
+#adminView .topbar{background:#0F172A;border-bottom:1px solid rgba(34,197,94,.30);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+#adminView .topbar .brand-svc{border-left:1px solid rgba(255,255,255,.16)}
+#adminView .topbar .brand-svc b{color:#EEF3F7;font-size:12.5px}
+#adminView .topbar .brand small{color:#8EA3B6;font-size:9px}
+#adminView .topbar .topnav a{color:#B3C4D3;font-size:13px;font-weight:700}
+#adminView .topbar .topnav a:hover{color:#fff}
+#adminView .topbar .cta{box-shadow:0 4px 12px rgba(0,0,0,.22)}
 
 /* ---------- 첫 화면 : 포털 히어로 ---------- */
 .ph{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 52%,#F1F5F9 100%);border-bottom:1px solid var(--line);padding:18px 0 24px;overflow:visible}
@@ -714,7 +760,7 @@ body{color:#334155}
 .ph-stats span{display:block;font-size:10px;font-weight:800;color:#64748B;letter-spacing:-.01em;margin-top:1px;white-space:nowrap}
 
 /* ---------- 필터 바 ---------- */
-.pf{position:sticky;top:62px;z-index:40;background:#fff;border:1px solid #CBD5E1;border-radius:9px;margin-top:12px;box-shadow:0 6px 18px rgba(15,23,42,.07)}
+.pf{position:sticky;top:68px;z-index:40;background:#fff;border:1px solid #CBD5E1;border-radius:9px;margin-top:12px;box-shadow:0 6px 18px rgba(15,23,42,.07)}
 .pf-row{display:flex;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap}
 .pf-seg{display:inline-flex;background:#F1F5F9;border-radius:7px;padding:3px;gap:2px;flex:0 0 auto}
 .pf-chip{border:0;background:none;font-size:12.5px;font-weight:900;color:#475569;padding:6px 11px;border-radius:5px;letter-spacing:-.02em;line-height:1.2;transition:.12s}
@@ -981,7 +1027,9 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
   #publicTopbar .cta{display:inline-flex;padding:7px 10px;font-size:11.5px;border-radius:5px}
   .pl-c1{justify-content:flex-start!important}
   .ph h1{font-size:20px;line-height:1.28}
-  #publicTopbar .wrap{height:56px;gap:8px}
+  #publicTopbar .wrap{height:60px;gap:8px}
+  #publicTopbar .brand{gap:9px}
+  #publicTopbar .brand .ll-logo,.brand .ll-logo{height:30px;width:143px}
   #publicTopbar .cta{padding:8px 11px;font-size:12px}
   .ph{padding:12px 0 18px}
   .ph h1{font-size:21px;line-height:1.25;letter-spacing:-.04em}
@@ -1012,13 +1060,51 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
   .faq summary{font-size:13px}
   .foot-links{gap:10px}
 }
+@media(max-width:400px){
+  #publicTopbar .wrap{gap:6px}
+  #publicTopbar .brand{gap:8px}
+  #publicTopbar .cta{padding:7px 9px;font-size:11px}
+  .menu-btn{padding:5px 8px;font-size:12px}
+}
+@media(max-width:1180px){
+  #publicTopbar .cta-free{display:none}
+}
+@media(max-width:860px){
+  #publicTopbar .topnav{display:none}
+  #publicTopbar .menu-btn{display:block}
+  #publicTopbar .topnav.open{display:flex;position:absolute;top:68px;left:0;right:0;background:#fff;box-shadow:0 12px 28px rgba(15,23,42,.1);flex-direction:column;padding:10px 20px 16px;border-bottom:1px solid #E2E8F0}
+  #publicTopbar .topnav.open a{padding:10px 6px;width:100%}
+}
+@media(max-width:780px){
+  #adminView .topbar .topnav a{font-size:12px;padding:6px 8px;white-space:nowrap}
+  #adminView .topbar .topnav a:not(#backPublic){display:none}
+  .ag-card{padding:26px 20px 18px}
+  .ag-card h1{font-size:16px}
+  .cta-group{gap:5px}
+  #publicTopbar .topnav.open{top:60px}
+  #publicTopbar .cta-group .cta{padding:7px 9px;font-size:11.5px;border-radius:6px}
+  .cta-price{font-size:9.5px}
+  .pf-entry{width:100%;order:1;margin-top:2px}
+  .pf-count{order:0}
+  .pf-sort{order:2}
+  .pf-alert{order:3}
+  .pf-join,.pf-order{font-size:11px;padding:4px 8px}
+}
+@media(max-width:430px){
+  #publicTopbar .cta-price{display:none}
+  #publicTopbar .cta-suf{display:none}
+  #publicTopbar .cta-group .cta{padding:7px 8px;font-size:11.5px;letter-spacing:-.03em}
+}
+@media(max-width:345px){
+  #publicTopbar .cta-request{display:none}
+}
 </style>
 </head>
 <body>
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="LLANO Discovery — 경매·NPL 리서치">
-      <svg class="ll-logo" width="109.4" height="23" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
+      <svg class="ll-logo" width="190.3" height="40" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
       <span class="brand-svc"><b>경매·NPL 리서치</b><small>LLANO DISCOVERY</small></span>
     </a>
     <nav class="topnav" id="topnav">
@@ -1029,7 +1115,11 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
       <a href="#apply">24시 접수</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
-    <a class="cta" href="#apply">무료 리포트 신청</a>
+    <div class="cta-group">
+      <a class="cta cta-member" href="#apply" id="ctaMember">정회원 가입 <span class="cta-price">월 4.9만</span></a>
+      <a class="cta cta-request" href="#apply" id="ctaRequest">분석 의뢰<span class="cta-suf">하기</span></a>
+      <a class="cta cta-free" href="#apply" id="ctaFree">무료 리포트 신청</a>
+    </div>
   </div>
 </header>
 
@@ -1081,6 +1171,10 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
       </div>
       <div class="pf-foot">
         <span class="pf-count" id="pfCount">수도권 <b>4</b>건 · 평균 할인 <b>29.3%</b></span>
+        <div class="pf-entry">
+          <a class="pf-join" href="#apply" id="pfJoin">정회원 가입하기 →</a>
+          <a class="pf-order" href="#apply" id="pfOrder">개별 물건 의뢰하기 →</a>
+        </div>
         <div class="pf-sort" id="pfSort" role="group" aria-label="정렬">
           <span style="font-size:11px;font-weight:800;color:#94A3B8;padding-right:3px">정렬</span>
           <button type="button" class="on" data-sort="cash">실투자금 낮은 순</button>
@@ -1421,7 +1515,7 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><svg class="ll-logo ll-dark" width="123.7" height="26" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg><span class="fb-txt"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span></div>
+      <div class="foot-brand"><svg class="ll-logo ll-dark" width="157.0" height="33" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg><span class="fb-txt"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span></div>
       <div class="foot-links">
         <a href="#research">추천물건</a>
         <a href="#segments">고객맞춤</a>
@@ -1476,9 +1570,25 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 <div id="adminView" class="admin hidden">
+  <div class="ad-gate" id="adminGate">
+    <form class="ag-card" id="adminPinForm" autocomplete="off" novalidate>
+      <svg class="ll-logo" width="190.3" height="40" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
+      <div class="ag-eyebrow">ADMIN CONSOLE</div>
+      <h1>LLΛNO Discovery 관리자 인증</h1>
+      <p class="ag-sub">관리자 데스크는 비밀번호를 입력해야 열립니다.</p>
+      <label class="ag-label" for="adminPin">비밀번호</label>
+      <input id="adminPin" class="ag-input" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 비밀번호" aria-describedby="adminPinErr">
+      <div class="ag-err" id="adminPinErr" role="alert" aria-live="polite"></div>
+      <button class="ag-btn" id="adminPinGo" type="submit">인증하고 들어가기</button>
+      <div class="ag-foot">인증은 이 탭에서만 유지되며, 탭을 닫으면 다시 잠깁니다.<br>비밀번호를 잊었다면 브라우저의 이 사이트 데이터를 지우면 기본 비밀번호로 돌아갑니다.</div>
+      <a class="ag-back" href="#top">← 고객 페이지로 돌아가기</a>
+    </form>
+  </div>
+  <div id="adminRoot"></div>
+  <template id="adminTpl">
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="#top" aria-label="LLANO Discovery"><svg class="ll-logo ll-dark" width="114.2" height="24" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg><span class="brand-svc"><b>관리자 데스크</b><small>Promotion · Report · Orders</small></span></a>
+      <a class="brand" href="#top" aria-label="LLANO Discovery"><svg class="ll-logo ll-dark" width="142.7" height="30" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg><span class="brand-svc"><b>관리자 데스크</b><small>Promotion · Report · Orders</small></span></a>
       <nav class="topnav" style="display:flex">
         <a href="#top" id="backPublic">← 고객 페이지</a>
         <a href="#admin-report">리포트 생성</a>
@@ -1663,6 +1773,22 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
 
     <!-- ============ CONFIG ============ -->
     <div class="adp" id="tab-config">
+      <div class="card" id="pinCard">
+        <h3>관리자 비밀번호 · 잠금</h3>
+        <p class="sub">관리자 데스크에 들어갈 때 쓰는 비밀번호입니다. 이 브라우저에는 평문이 아니라 SHA-256 해시로만 저장됩니다.</p>
+        <div class="f-row">
+          <div class="f-field"><label>현재 비밀번호</label><input id="pin-cur" type="password" autocomplete="off" placeholder="현재 비밀번호"></div>
+          <div class="f-field"><label>새 비밀번호</label><input id="pin-new" type="password" autocomplete="new-password" placeholder="4자 이상"></div>
+        </div>
+        <div class="f-row">
+          <div class="f-field"><label>새 비밀번호 확인</label><input id="pin-new2" type="password" autocomplete="new-password" placeholder="한 번 더 입력"></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-gold btn-sm" id="pinSave">비밀번호 변경</button>
+          <button class="btn btn-line btn-sm" id="pinLock">지금 잠금</button>
+        </div>
+        <div class="tab-hint">바꾼 비밀번호는 이 브라우저에만 적용됩니다. [지금 잠금]을 누르면 탭을 닫지 않아도 바로 잠깁니다.</div>
+      </div>
       <div class="two-side">
         <div class="card">
           <h3>① 결제 수단</h3>
@@ -1734,6 +1860,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       </div>
     </div>
   </div>
+  </template>
 </div>
 
 <div class="layer" id="helpLayer" role="dialog" aria-modal="true" aria-label="관리자 사용법">
@@ -1743,7 +1870,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       <p><b>1. 결제·전송 설정</b> — ④ 탭에 계좌 또는 토스·카카오페이·크몽 링크를 넣으세요. 주문 접수증에 바로 표시됩니다. Formspree나 server.py 주소를 넣으면 주문이 실시간으로 전달되고, 텔레그램 봇을 넣으면 카톡처럼 알림을 받습니다.</p>
       <p><b>2. 홍보</b> — ① 탭에서 고객층과 채널을 고르고 [이 조합으로 생성]을 누르면 제목·본문·해시태그·카드뉴스 6장 문구가 나옵니다. 복사해 붙여넣기만 하면 됩니다.</p>
       <p><b>3. 납품</b> — ② 탭에 사건번호·주소·감정가·최저가·시세·권리를 넣으면 AI 감정가·적정가·금융비용·실투자금·수익률이 계산됩니다. [인쇄/PDF] 또는 [HTML 파일]로 고객에게 보내세요.</p>
-      <p style="margin-top:12px;padding:11px;background:#FAFBF6;border:1px solid #D6E7DA;font-size:12px;color:#3D5643">주의: 이 페이지는 공개 주소에 올라가는 정적 페이지입니다. 관리자 모드에 별도 비밀번호는 없으니 민감한 메모는 넣지 마세요. 주문 내역은 브라우저에만 저장되고 서버로 자동 전송되지 않습니다(전송 채널 연결 시 제외).</p>
+      <p style="margin-top:12px;padding:11px;background:#FAFBF6;border:1px solid #D6E7DA;font-size:12px;color:#3D5643">주의: 관리자 데스크는 비밀번호로 잠금니다(④ 설정 탭에서 변경·잠금). 다만 공개 주소에 올리는 정적 페이지인 만큼 서버 인증이 아닌 간단한 브라우저 잠금이므로, 계좌 비밀번호 같은 민감한 정보는 넣지 마세요. 주문 내역은 브라우저에만 저장되고 서버로 자동 전송되지 않습니다(전송 채널 연결 시 제외).</p>
     </div>
   </div>
 </div>
@@ -1759,7 +1886,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     brand: 'LLANO Discovery',
     owner: '',
     phone: '',
-    email: 'djh22321@naver.com',
+    email: 'llanodiscovery@naver.com',
     kakao: 'https://open.kakao.com/o/sJNeXgZi',
     endpoint: '',
     tgToken: '',
@@ -2151,7 +2278,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var ai = aiValue(p), inc = fairIncome(p);
     return '<div class="report-doc" id="reportDoc">' +
       '<div class="rp-head"><div>' +
-        '<div class="rp-brand">' + logoSvg('', 30) + '<span>Property Research Report</span></div>' +
+        '<div class="rp-brand">' + logoSvg('', 36) + '<span>Property Research Report</span></div>' +
         '<h2>' + esc(p.name) + '</h2>' +
         '<div class="sub">' + esc(p.caseNo) + ' · ' + esc(p.court) + ' · 매각기일 ' + esc(p.bidDate) + '</div>' +
         '<div class="sub">' + esc(p.addrRoad) + ' (' + esc(p.addrJibun) + ')</div>' +
@@ -2330,6 +2457,104 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var LS_CFG = 're24_cfg_v2', LS_SUB = 're24_subs_v2';
+
+  /* ================= 관리자 잠금 (PIN · SHA-256) ================= */
+  var LS_PIN = 'llano_admin_pin_v1', SS_AUTH = 'llano_admin_auth_v1';
+  /* 기본 비밀번호 '2026'의 SHA-256 — 소스에 평문을 두지 않습니다. */
+  var PIN_DEFAULT_HASH = '158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab';
+  function sha256hex(msg) {
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var bytes = [], i, c, c2, cp;
+    for (i = 0; i < msg.length; i++) {
+      c = msg.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) { bytes.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+      else if (c >= 0xD800 && c <= 0xDBFF) {
+        c2 = msg.charCodeAt(++i); cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+        bytes.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else { bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+    }
+    var len = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0);
+    bytes.push((len >>> 24) & 255, (len >>> 16) & 255, (len >>> 8) & 255, len & 255);
+    var w = new Array(64), off, a, b, cc, d, e, f, g, h, t1, t2, S0, S1, ch, mj;
+    for (off = 0; off < bytes.length; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+      for (i = 16; i < 64; i++) w[i] = (w[i - 16] + (rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0;
+      a = H[0]; b = H[1]; cc = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (i = 0; i < 64; i++) {
+        S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25); ch = (e & f) ^ (~e & g);
+        t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22); mj = (a & b) ^ (a & cc) ^ (b & cc);
+        t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
+  function pinHash() { try { return localStorage.getItem(LS_PIN) || PIN_DEFAULT_HASH; } catch (e) { return PIN_DEFAULT_HASH; } }
+  function isAdminUnlocked() { try { return sessionStorage.getItem(SS_AUTH) === '1'; } catch (e) { return false; } }
+  function setAdminSession(on) { try { if (on) sessionStorage.setItem(SS_AUTH, '1'); else sessionStorage.removeItem(SS_AUTH); } catch (e) {} }
+  var adminReady = false;
+  function adminInject() {
+    var tpl = document.getElementById('adminTpl'), root = document.getElementById('adminRoot');
+    if (!tpl || !root || adminReady) return;
+    root.innerHTML = '';
+    root.appendChild(tpl.content.cloneNode(true));
+    var gate = document.getElementById('adminGate'); if (gate) gate.classList.add('hidden');
+    adminReady = true;
+    initAdmin();
+  }
+  function adminWipe() {
+    var root = document.getElementById('adminRoot'); if (root) root.innerHTML = '';
+    var hp = document.getElementById('helpLayer'); if (hp) hp.classList.remove('on');
+    document.body.classList.remove('no-scroll');
+    adminReady = false;
+  }
+  function adminLock(msg) {
+    setAdminSession(false);
+    adminWipe();
+    var gate = document.getElementById('adminGate'); if (gate) gate.classList.remove('hidden');
+    var pin = document.getElementById('adminPin'); if (pin) pin.value = '';
+    var err = document.getElementById('adminPinErr'); if (err) err.textContent = '';
+    if (location.hash !== '#admin') location.hash = '#admin'; else route();
+    if (msg) toast('관리자 화면을 잠갔습니다. 다시 들어가려면 비밀번호가 필요합니다.');
+  }
+  function adminSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var inp = document.getElementById('adminPin'), err = document.getElementById('adminPinErr');
+    var v = (inp && inp.value) || '';
+    if (!v) { if (err) err.textContent = '비밀번호를 입력해 주세요.'; if (inp) inp.focus(); return; }
+    if (sha256hex(v) !== pinHash()) {
+      if (err) err.textContent = '비밀번호가 맞지 않습니다. 다시 확인해 주세요.';
+      if (inp) {
+        inp.value = ''; inp.classList.add('ag-shake');
+        setTimeout(function () { inp.classList.remove('ag-shake'); }, 340);
+        inp.focus();
+      }
+      return;
+    }
+    setAdminSession(true);
+    if (err) err.textContent = '';
+    if (inp) inp.value = '';
+    adminInject();
+    route();
+    toast('관리자 데스크에 들어왔습니다.');
+  }
+
   function loadCfg() {
     try {
       var raw = localStorage.getItem(LS_CFG);
@@ -2676,6 +2901,29 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     });
   }
 
+  /* ---------- 가입·의뢰 바로가기 (헤더 CTA · 첫 화면 안내 줄) ---------- */
+  function goApply(productId, title, note) {
+    if (productId) chooseProduct(productId);
+    var a = document.getElementById('apply');
+    if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () {
+      var n = document.getElementById('f-name');
+      if (n) try { n.focus({ preventScroll: true }); } catch (e) {}
+    }, 620);
+    if (title) toast('ok', title, note);
+  }
+  function bindEntry() {
+    [['#ctaMember', 'subscribe'], ['#pfJoin', 'subscribe'], ['#ctaRequest', 'report'], ['#pfOrder', 'report']].forEach(function (p) {
+      var el = document.querySelector(p[0]);
+      if (!el) return;
+      el.onclick = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (p[1] === 'subscribe') goApply('subscribe', '정회원 가입을 선택했습니다', '월 49,000원 · 수도권 저평가 경매 주 2회. 이름·연락처를 넣으면 주문번호가 바로 나옵니다.');
+        else goApply('report', '물건 분석 의뢰를 선택했습니다', '사건번호를 넣으면 권리·수익률 리포트로 정리해 드립니다.');
+      };
+    });
+  }
+
   /* ---------- 리포트 ---------- */
   function openReport(propId, segId) {
     var p = R.PROPERTIES[propId]; if (!p) return;
@@ -2933,6 +3181,18 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     };
     $('#cfgSnippetCopy').onclick = function () { copyText($('#cfgSnippet').textContent).then(function () { toast('스니펫을 복사했습니다.'); }); };
 
+    /* ---- 관리자 비밀번호 변경 · 즉시 잠금 ---- */
+    if ($('#pinSave')) $('#pinSave').onclick = function () {
+      var cur = $('#pin-cur').value, n1 = $('#pin-new').value, n2 = $('#pin-new2').value;
+      if (sha256hex(cur) !== pinHash()) { toast('현재 비밀번호가 맞지 않습니다.', true); $('#pin-cur').focus(); return; }
+      if (n1.length < 4) { toast('새 비밀번호는 4자 이상으로 정해 주세요.', true); $('#pin-new').focus(); return; }
+      if (n1 !== n2) { toast('새 비밀번호 확인이 서로 다릅니다.', true); $('#pin-new2').focus(); return; }
+      try { localStorage.setItem(LS_PIN, sha256hex(n1)); } catch (e) { toast('이 브라우저에 저장하지 못했습니다.', true); return; }
+      $('#pin-cur').value = ''; $('#pin-new').value = ''; $('#pin-new2').value = '';
+      toast('관리자 비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 들어와 주세요.');
+    };
+    if ($('#pinLock')) $('#pinLock').onclick = function () { adminLock(true); };
+
     fillConfigForm(); updateSnippet(); liveCalc(); renderInbox();
   }
 
@@ -3080,8 +3340,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function downloadHtml() {
     if (!lastGen) { toast('먼저 리포트를 생성해 주세요.', true); return; }
     var css = '.report-doc{font-family:-apple-system,"Malgun Gothic",sans-serif;color:#16202A;max-width:800px;margin:0 auto;padding:26px;line-height:1.6;font-size:12.5px}' +
-      '.rp-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #081320;padding-bottom:14px}.rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:9px}.rp-brand .ll-logo{height:30px;width:143px}.rp-brand span{font-family:monospace;font-size:8.5px;letter-spacing:.15em;color:#93a3b2;padding-left:11px;border-left:1px solid #dde3ea}' +
-      '.ll-logo{display:block}.ll-logo .w{fill:#2B8A3E}.ll-logo .r{stroke:#2B8A3E;fill:none}.ll-logo .s{fill:#374151}' +
+      '.rp-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #081320;padding-bottom:14px}.rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:9px}.rp-brand .ll-logo{height:36px;width:171px}.rp-brand span{font-family:monospace;font-size:8.5px;letter-spacing:.15em;color:#93a3b2;padding-left:11px;border-left:1px solid #dde3ea}' +
+      '.ll-logo{display:block}.ll-logo .w{fill:#166534}.ll-logo .r{stroke:#166534;fill:none}.ll-logo .s{fill:#1E293B}' +
       '.rp-head h2{font-size:23px;margin:6px 0 4px}.rp-head .sub{font-size:11.5px;color:#6d7f90}.rp-stamp{border:1px solid #CFE2D5;background:#FAFBF6;padding:9px 12px;text-align:center;min-width:100px}.rp-stamp b{font-size:17px;color:#237F38}.rp-stamp span{font-family:monospace;font-size:8px;color:#4C7D5B}' +
       '.rp-meta{display:flex;justify-content:space-between;font-family:monospace;font-size:8.5px;color:#93a3b2;padding:6px 0}.rp-meta .srcs{display:flex;gap:4px;flex-wrap:wrap}.src{display:inline-block;padding:1px 5px;border:1px solid #e2e8ee;background:#f5f7fa;border-radius:2px;font-family:monospace;font-size:8px;color:#5a6d7e}.rp-head .sub{display:block}.rp-stamp b{display:block}.rp-stamp span{display:block}.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#dde3ea;border:1px solid #dde3ea;margin:16px 0}.rp-kpi{background:#fff;padding:10px}.rp-kpi span{font-family:monospace;font-size:8.5px;color:#6d7f90;display:block}.rp-kpi b{font-size:14px}.rp-kpi b.ok{color:#1c7a52}.rp-kpi b.red{color:#a83226}' +
       '.rp-h{font-size:12.5px;margin:20px 0 7px;padding-bottom:4px;border-bottom:1px solid #081320}.rp-h span{display:none}table.rt{width:100%;border-collapse:collapse;font-size:11.5px}table.rt th,table.rt td{border:1px solid #e9eef3;padding:6px 8px;text-align:left}table.rt th{background:#f5f7fa;font-size:10.5px;width:25%}table.rt td.num{text-align:right}table.rt tr.total td,table.rt tr.total th{background:#F4F8F3;font-weight:700}table.rt thead th{text-align:center}' +
@@ -3158,12 +3418,24 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* ---------- 라우팅 ---------- */
   function route() {
     var h = (location.hash || '').toLowerCase(), admin = h.indexOf('#admin') === 0;
+    var open = admin && isAdminUnlocked();
+    if (open) adminInject();
     $('#adminView').classList.toggle('hidden', !admin);
     var pt = $('#publicTopbar'); if (pt) pt.classList.toggle('hidden', admin);
     $('#publicView').classList.toggle('hidden', admin);
+    var gate = document.getElementById('adminGate'), root = document.getElementById('adminRoot');
+    if (admin && !open) {
+      if (root) root.innerHTML = '';
+      adminReady = false;
+      if (gate) gate.classList.remove('hidden');
+      var pin = document.getElementById('adminPin');
+      if (pin) setTimeout(function () { try { pin.focus({ preventScroll: true }); } catch (e) {} }, 80);
+    }
     if (admin) {
-      document.title = '관리자 데스크 — LLANO Discovery';
-      if (h === '#admin-report') switchTab('report'); else if (h === '#admin-inbox') switchTab('inbox'); else if (h === '#admin-config') switchTab('config');
+      document.title = (open ? '관리자 데스크' : '관리자 인증') + ' — LLANO Discovery';
+      if (open) {
+        if (h === '#admin-report') switchTab('report'); else if (h === '#admin-inbox') switchTab('inbox'); else if (h === '#admin-config') switchTab('config');
+      }
       window.scrollTo(0, 0);
     } else { document.title = 'LLANO Discovery — 수도권 저평가 경매·NPL·권리분석 24시 포털'; }
   }
@@ -3171,7 +3443,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function init() {
     loadCfg();
     renderSegments(); renderMethod(); renderProducts(); renderProdPick(); fillHero();
-    bindPortal(); renderResearch();
+    bindPortal(); bindEntry(); renderResearch();
     window.RE24.openReport = openReport;
     window.RE24.chooseProduct = chooseProduct;
     $('#applyForm').addEventListener('submit', submitForm);
@@ -3191,7 +3463,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeReport(); closeReceipt(); $('#helpLayer').classList.remove('on'); document.body.classList.remove('no-scroll'); } });
     window.addEventListener('hashchange', route);
-    initAdmin(); route();
+    var pinForm = document.getElementById('adminPinForm');
+    if (pinForm) pinForm.addEventListener('submit', adminSubmit);
+    route();
   }
 
   window.RE24.chooseSample = function (segId) { closeReport(); pickSegment(segId, false); setTimeout(function () { document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); }, 80); };
