@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLANO Discovery — 경매·NPL 권리·수익률 리서치 | 24시간 자동 접수</title>
 <meta name="description" content="수도권 경매·NPL 물건을 공개 매각공고·등기부·국토부 실거래가로 분석해 AI 감정가·적정가·실투자금·예상 수익률까지 정리한 리서치 리포트. 24시간 무인 접수.">
-<meta name="theme-color" content="#081320">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%232B8A3E'/%3E%3Cpath fill='%23fff' d='M17 46V18h5V41h12v5H17Z M25 46 35 18h5l10 28h-5.3l-2.2-6.4h-10l-2.2 6.4H25Z m6.4-10.8h7.2L35 22.6l-3.6 12.6Z'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -16,12 +18,12 @@
   --line:#dde3ea; --line2:#e9eef3; --paper:#f7f8fa; --white:#fff;
   --ok:#1c7a52; --okbg:#eaf5ef; --warn:#a4561d; --red:#a83226; --redbg:#fbeeec;
   --r:4px; --shadow:0 1px 2px rgba(8,19,32,.05),0 8px 24px rgba(8,19,32,.05);
-  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",Roboto,sans-serif;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",Roboto,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:82px}
-body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);line-height:1.62;-webkit-text-size-adjust:100%;font-feature-settings:"tnum" 0}
+body{margin:0;font-family:var(--sans);color:#1E293B;background:var(--white);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 body.no-scroll{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
@@ -56,54 +58,67 @@ img{max-width:100%}
 .topbar .cta:hover{filter:brightness(1.06)}
 .menu-btn{display:none;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:3px;padding:7px 10px;font-size:13px;margin-left:auto}
 
+/* ---------- public topbar (밝은 리서치 톤) ---------- */
+#publicTopbar{background:rgba(255,255,255,.96);border-bottom:1px solid #E2E8F0;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+#publicTopbar .brand{color:#0F172A}
+#publicTopbar .brand-svc{border-left:1px solid #E2E8F0}
+#publicTopbar .brand-svc b{color:#0F172A;font-size:13px}
+#publicTopbar .brand small{color:#64748B;font-size:9.5px}
+#publicTopbar .topnav a{color:#334155;font-size:13.5px}
+#publicTopbar .topnav a:hover{color:#237F38}
+#publicTopbar .cta{background:#237F38;border:1px solid #237F38;color:#fff;box-shadow:0 4px 12px rgba(35,127,56,.16);font-weight:800;font-size:13.5px;padding:11px 18px}
+#publicTopbar .cta:hover{background:#1E6E31;filter:none;box-shadow:0 6px 16px rgba(35,127,56,.22)}
+#publicTopbar .menu-btn{border:1px solid #E2E8F0;color:#0F172A;background:#fff}
+
 /* ---------- hero ---------- */
 .hero{position:relative;background:
-  radial-gradient(900px 380px at 82% -10%, rgba(35,127,56,.12), transparent 60%),
-  linear-gradient(180deg,#081320 0%,#0a1826 55%,#0c1f30 100%);
-  color:#fff;overflow:hidden;border-bottom:1px solid rgba(35,127,56,.22)}
-.hero:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:64px 64px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+  radial-gradient(900px 420px at 84% -14%, rgba(35,127,56,.07), transparent 62%),
+  linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 56%,#F3F6F4 100%);
+  color:#0F172A;overflow:hidden;border-bottom:1px solid #E2E8F0}
+.hero:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(15,23,42,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.028) 1px,transparent 1px);background-size:64px 64px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000,transparent 72%)}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:52px;padding-top:66px;padding-bottom:60px;align-items:center}
-.hero .eyebrow{color:var(--gold-lt)}
-.hero h1{font-size:42px;line-height:1.24;letter-spacing:-.045em;font-weight:800;margin:18px 0 16px}
-.hero h1 em{font-style:normal;color:var(--gold-lt)}
-.hero p.lead{color:#a5b8c8;font-size:15px;max-width:530px;line-height:1.8}
-.hero p.lead b{color:#fff;font-weight:700}
-.hero-cta{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}
+.hero .eyebrow{color:var(--brand);font-size:12px}
+.hero h1{font-size:46px;line-height:1.26;letter-spacing:-.045em;font-weight:800;margin:18px 0 18px;color:#0F172A}
+.hero h1 em{font-style:normal;color:#237F38}
+.hero p.lead{color:#334155;font-size:16.5px;max-width:540px;line-height:1.85}
+.hero p.lead b{color:#0F172A;font-weight:800}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.hero-cta .btn{padding:16px 26px;font-size:15px;border-radius:4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:3px;font-weight:800;font-size:13px;padding:13px 20px;border:1px solid transparent;transition:.15s;text-align:center;letter-spacing:-.01em;line-height:1.3}
 .btn-gold{background:linear-gradient(135deg,#3FA25A,#237F38);color:#fff;box-shadow:0 8px 22px rgba(35,127,56,.22)}
 .btn-gold:hover{filter:brightness(1.06)}
-.btn-ghost{background:transparent;border-color:rgba(255,255,255,.24);color:#e8f0f6}
-.btn-ghost:hover{background:rgba(255,255,255,.07)}
+.btn-ghost{background:#fff;border-color:#CBD5E1;color:#0F172A}
+.btn-ghost:hover{background:#F1F5F9;border-color:#94A3B8}
 .btn-line{background:#fff;border-color:#d5dde6;color:var(--ink)}
 .btn-line:hover{border-color:#b9c5d1;background:#fafbfc}
 .btn-navy{background:var(--navy2);color:#fff}
 .btn-navy:hover{background:var(--slate)}
 .btn-sm{padding:9px 13px;font-size:12px;border-radius:3px}
-.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:34px;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
-.hero-stats div{padding:14px 14px 14px 0;border-right:1px solid rgba(255,255,255,.1)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:38px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0}
+.hero-stats div{padding:16px 14px 16px 0;border-right:1px solid #E8EDF2}
 .hero-stats div:last-child{border-right:0}
-.hero-stats b{display:block;font-size:19px;letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
-.hero-stats span{font-size:10.5px;color:#8ea3b6;letter-spacing:.02em}
+.hero-stats b{display:block;font-size:22px;letter-spacing:-.04em;color:#0F172A;font-variant-numeric:tabular-nums}
+.hero-stats span{font-size:12px;color:#64748B;letter-spacing:-.005em}
 
 /* hero research card */
-.snap{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);border-radius:4px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
-.snap-top{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.03)}
-.snap-top span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:#9db1c3}
-.snap-live{display:inline-flex;align-items:center;gap:5px;color:#7fd3a7;font-family:var(--mono);font-size:9.5px}
-.snap-live i{width:5px;height:5px;border-radius:50%;background:#5ac08d;animation:pulse 2s infinite}
+.snap{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:6px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 40px rgba(15,23,42,.08);overflow:hidden}
+.snap-top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #EEF2F6;background:#F8FAFC}
+.snap-top span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#64748B}
+.snap-live{display:inline-flex;align-items:center;gap:5px;color:#1E7A37;font-family:var(--mono);font-size:10.5px;font-weight:700}
+.snap-live i{width:5px;height:5px;border-radius:50%;background:#237F38;animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.snap-body{padding:16px}
-.snap-id{font-family:var(--mono);font-size:10px;color:var(--gold-lt);letter-spacing:.06em}
-.snap h3{font-size:15.5px;letter-spacing:-.03em;margin:4px 0 2px}
-.snap .addr{font-size:11px;color:#8ea3b6;line-height:1.5}
-.snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.1);margin-top:14px;border:1px solid rgba(255,255,255,.1)}
-.snap-grid div{background:#0b1a29;padding:9px 11px}
-.snap-grid span{display:block;font-size:9.5px;color:#8ea3b6;letter-spacing:.04em}
-.snap-grid b{display:block;font-size:13.5px;letter-spacing:-.03em;margin-top:1px;font-variant-numeric:tabular-nums}
-.snap-grid b.gold{color:var(--gold-lt)}
-.snap-grid b.ok{color:#6fc99a}
-.snap-foot{padding:9px 16px;border-top:1px solid rgba(255,255,255,.11);display:flex;flex-wrap:wrap;gap:5px}
-.snap-foot .src{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#9db1c3}
+.snap-body{padding:18px}
+.snap-id{font-family:var(--mono);font-size:11px;color:#237F38;letter-spacing:.05em;font-weight:700}
+.snap h3{font-size:17.5px;letter-spacing:-.03em;margin:5px 0 3px;color:#0F172A;line-height:1.4}
+.snap .addr{font-size:12.5px;color:#64748B;line-height:1.6}
+.snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#E8EDF2;margin-top:16px;border:1px solid #E8EDF2;border-radius:3px;overflow:hidden}
+.snap-grid div{background:#FFFFFF;padding:11px 13px}
+.snap-grid span{display:block;font-size:11px;color:#64748B;letter-spacing:-.005em}
+.snap-grid b{display:block;font-size:15.5px;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums;color:#0F172A}
+.snap-grid b.gold{color:#237F38}
+.snap-grid b.ok{color:#137A48}
+.snap-foot{padding:10px 18px;border-top:1px solid #EEF2F6;display:flex;flex-wrap:wrap;gap:5px;background:#FCFDFE}
+.snap-foot .src{background:#F1F5F9;border-color:#E2E8F0;color:#475569;font-size:10.5px}
 
 /* ---------- section ---------- */
 .sec{padding:78px 0}
@@ -184,15 +199,15 @@ img{max-width:100%}
 .prod .pbtn{background:#f2f5f9;border:1px solid var(--line);border-radius:2px;padding:9px;font-size:11.5px;font-weight:800;color:var(--ink);text-align:center}
 .prod.hot .pbtn{background:var(--navy);border-color:var(--navy);color:#fff}
 
-/* ---------- form ---------- */
-.form-sec{background:linear-gradient(180deg,#0a1826,#081320);color:#fff;padding:78px 0;border-top:1px solid rgba(35,127,56,.22)}
-.form-sec .sec-head h2{color:#fff}
-.form-sec .sec-head p{color:#9db1c3}
-.form-sec .tag{background:rgba(35,127,56,.1);border-color:rgba(35,127,56,.32);color:var(--gold-lt)}
-.form-grid{display:grid;grid-template-columns:1.22fr .78fr;gap:24px;align-items:start}
-.panel{background:#fff;color:var(--ink);border-radius:3px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.28)}
-.panel h3{font-size:17px;letter-spacing:-.03em}
-.panel .hint{font-size:11.5px;color:var(--muted);margin:4px 0 16px}
+/* ---------- form (밝은 접수 섹션) ---------- */
+.form-sec{background:linear-gradient(180deg,#F8FAFC 0%,#F3F6F4 100%);color:#0F172A;padding:84px 0;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0}
+.form-sec .sec-head h2{color:#0F172A}
+.form-sec .sec-head p{color:#475569}
+.form-sec .tag{background:#EFF7F1;border-color:#CFE2D5;color:#1E7A37}
+.form-grid{display:grid;grid-template-columns:1.22fr .78fr;gap:26px;align-items:start}
+.panel{background:#fff;color:var(--ink);border:1px solid #E2E8F0;border-radius:6px;padding:30px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 14px 36px rgba(15,23,42,.06)}
+.panel h3{font-size:20px;letter-spacing:-.03em;color:#0F172A}
+.panel .hint{font-size:13px;color:#64748B;margin:6px 0 18px;line-height:1.7}
 .prod-pick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}
 .pp{border:1px solid var(--line);border-radius:2px;padding:10px 11px;cursor:pointer;transition:.13s;background:#fff}
 .pp:hover{border-color:#A8CDB4;background:#FAFBF7}
@@ -212,12 +227,12 @@ img{max-width:100%}
 .f-confirm input{margin-top:3px;width:15px;height:15px;flex:0 0 15px;accent-color:#217A36}
 .panel .submit{width:100%;padding:14px;font-size:14px}
 .form-note{display:flex;gap:7px;font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.55}
-.side .box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);border-radius:3px;padding:18px;margin-bottom:12px}
-.side .box h4{font-family:var(--mono);font-size:10px;color:var(--gold-lt);letter-spacing:.12em;margin-bottom:12px;font-weight:700;text-transform:uppercase}
-.steps li{display:flex;gap:9px;font-size:12px;color:#a9bccc;margin-bottom:11px;line-height:1.55}
-.steps li>b{flex:0 0 18px;height:18px;border:1px solid rgba(35,127,56,.4);color:var(--gold-lt);font-family:var(--mono);font-size:9.5px;display:grid;place-items:center;font-weight:700;margin-top:2px}
-.side .legal{font-size:10.5px;color:#8ea3b6;line-height:1.7;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:15px}
-.side .legal b{color:#c9d8e5}
+.side .box{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:5px;padding:20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.side .box h4{font-family:var(--mono);font-size:11px;color:#237F38;letter-spacing:.12em;margin-bottom:12px;font-weight:700;text-transform:uppercase}
+.steps li{display:flex;gap:10px;font-size:13.5px;color:#475569;margin-bottom:12px;line-height:1.7}
+.steps li>b{flex:0 0 20px;height:20px;border:1px solid #CFE2D5;background:#EFF7F1;color:#1E7A37;font-family:var(--mono);font-size:10px;display:grid;place-items:center;font-weight:700;margin-top:2px;border-radius:2px}
+.side .legal{font-size:12px;color:#64748B;line-height:1.8;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:5px;padding:17px}
+.side .legal b{color:#1E293B}
 
 /* ---------- payment preview ---------- */
 .pay-note{background:#FBFBF4;border:1px solid #CFE2D5;border-left:2px solid var(--gold);padding:11px 12px;font-size:11px;color:#3D5643;line-height:1.6;margin-top:10px}
@@ -407,19 +422,103 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 .ll-logo.ll-dark .s{fill:#C3CCD6}
 
 /* ---------- trust strip ---------- */
-.trust{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
-.trust span{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#b9c8d5;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035);padding:6px 10px;border-radius:2px;letter-spacing:-.01em}
-.trust span i{width:5px;height:5px;border-radius:50%;background:var(--brand-lt);display:block;flex:0 0 5px}
-.trust b{color:#fff;font-weight:800}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.trust span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#475569;border:1px solid #E2E8F0;background:#FFFFFF;padding:7px 11px;border-radius:3px;letter-spacing:-.01em}
+.trust span i{width:5px;height:5px;border-radius:50%;background:var(--brand);display:block;flex:0 0 5px}
+.trust b{color:#0F172A;font-weight:800}
 .panel .trust{margin-top:16px}
 .panel .trust span{color:#4b5b69;border-color:var(--line);background:#f8fafb}
 .panel .trust b{color:var(--ink)}
+
+/* ================= 가독성 · 타이포그래피 ================= */
+.wrap{max-width:1160px;padding:0 26px}
+.eyebrow{font-size:12px;letter-spacing:.16em}
+.tag{font-size:11.5px;letter-spacing:.12em;padding:5px 10px}
+.src{font-size:11px;padding:3px 7px;letter-spacing:0}
+.rule{margin:0}
+.sec{padding:88px 0}
+.sec-head{max-width:820px;margin-bottom:42px}
+.sec-head h2{font-size:33px;line-height:1.4;letter-spacing:-.035em}
+.sec-head p{font-size:15.5px;line-height:1.85;color:#334155;margin-top:12px}
+.sec-head .src-row{gap:6px;margin-top:16px}
+
+/* 세그먼트 */
+.seg-card{padding:26px 22px 20px;gap:9px}
+.seg-card h3{font-size:16.5px;line-height:1.5;margin-top:8px}
+.seg-card .st{font-size:10.5px}
+.seg-card p{font-size:13.5px;line-height:1.7;min-height:46px;color:#475569}
+.seg-card .go{font-size:12.5px;padding-top:12px;margin-top:auto}
+.seg-card .num{font-size:11px}
+.seg-detail{padding:30px}
+.seg-detail h3{font-size:22px}
+.seg-detail .sd-sub{font-size:14.5px;line-height:1.75;color:#334155}
+.pain li{font-size:14px;line-height:1.75;margin-bottom:10px;color:#334155}
+.sd-box{padding:18px}
+.sd-box h4{font-size:10.5px}
+.sd-box .nm{font-size:15px;line-height:1.5}
+.sd-box .cs{font-size:11.5px}
+
+/* 리포트 카드 */
+.res-card{border-radius:6px}
+.res-top{padding:18px 20px 15px}
+.res-card h4{font-size:17px;line-height:1.45}
+.res-loc{font-size:10.5px}
+.res-case{font-size:11.5px}
+.res-badge{font-size:11px}
+.res-body{padding:0 20px}
+.res-row{grid-template-columns:98px 1fr;font-size:13px;padding:9px 0}
+.res-row dt{font-size:12.5px}
+.res-row dd{line-height:1.6}
+.res-row dd .sub{font-size:11.5px;line-height:1.55}
+.res-foot{padding:14px 20px;gap:12px}
+.res-foot .roi{font-size:16px;background:#EAF5EF;border:1px solid #CFE2D5;border-radius:4px;padding:6px 11px;line-height:1.35}
+.res-foot .roi small{font-size:11px;color:#3F6B4E;margin-top:2px}
+.res-open{font-size:12.5px;padding:9px 14px;border-radius:3px}
+
+/* 산출 기준 */
+.meth-card{padding:24px 20px}
+.meth-card .n{font-size:10.5px}
+.meth-card h4{font-size:15px;margin:8px 0 10px}
+.formula{font-size:12px;line-height:1.85;padding:13px}
+.meth-card p{font-size:13px;line-height:1.7;margin-top:12px;color:#475569}
+
+/* 상품 */
+.prod{padding:24px 20px;gap:11px;border-radius:6px}
+.prod .pnum{font-size:10.5px}
+.prod h3{font-size:16.5px;line-height:1.5}
+.prod .pdesc{font-size:13.5px;line-height:1.7;color:#475569}
+.prod .pprice{font-size:25px}
+.prod .pprice small{font-size:12px}
+.prod .pmeta{font-size:11.5px;padding:8px 9px}
+.prod .pbtn{font-size:13px;padding:11px;border-radius:3px}
+
+/* 접수 폼 */
+.pp{padding:12px 13px;border-radius:3px}
+.pp b{font-size:13px;line-height:1.5}
+.pp span{font-size:11.5px}
+.f-field label{font-size:13px}
+.f-field input,.f-field select,.f-field textarea{font-size:15px;padding:12px 13px;border-radius:3px}
+.f-field small{font-size:12px}
+.f-confirm{font-size:13px;line-height:1.75;padding:12px 13px}
+.panel .submit{padding:16px;font-size:16px;border-radius:4px}
+.form-note{font-size:12px;line-height:1.7;margin-top:12px}
+
+/* FAQ · 고지 */
+.faq details{padding:19px 0}
+.faq summary{font-size:16px;line-height:1.6}
+.faq p{font-size:15px;line-height:1.85;margin-top:11px;color:#334155}
+.legal-box{padding:22px;border-radius:4px}
+.legal-box h4{font-size:11px}
+.legal-box p{font-size:13.5px;line-height:1.85;color:#3D5643}
+.notice{font-size:12.5px;line-height:1.75}
+.pay-note{font-size:12.5px;line-height:1.75}
+footer{font-size:12.5px;line-height:1.85}
 
 /* responsive */
 @media(max-width:1000px){
   .brand-svc{display:none}
   .hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:44px;padding-bottom:44px}
-  .hero h1{font-size:33px}
+  .hero h1{font-size:36px}
   .res-grid{grid-template-columns:1fr}
   .meth{grid-template-columns:1fr 1fr}
   .prod-grid{grid-template-columns:1fr 1fr}
@@ -432,14 +531,16 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 @media(max-width:780px){
   .topnav{display:none}
   .menu-btn{display:block}
-  .topnav.open{display:flex;position:absolute;top:64px;left:0;right:0;background:#081320;flex-direction:column;padding:8px 18px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .topnav.open{display:flex;position:absolute;top:64px;left:0;right:0;background:#FFFFFF;box-shadow:0 12px 28px rgba(15,23,42,.1);flex-direction:column;padding:10px 20px 16px;border-bottom:1px solid #E2E8F0}
   .topnav.open a{padding:10px 6px;width:100%}
   .topbar .cta{display:none}
-  .hero h1{font-size:28px}
+  .hero h1{font-size:31px}
+  .hero p.lead{font-size:15.5px}
   .hero-stats{grid-template-columns:1fr 1fr}
   .hero-stats div:nth-child(2){border-right:0}
-  .sec{padding:54px 0}
-  .sec-head h2{font-size:22px}
+  .sec{padding:60px 0}
+  .sec-head h2{font-size:26px}
+  .sec-head p{font-size:15px}
   .rp-kpis{grid-template-columns:1fr 1fr}
   .rp-head{flex-direction:column}
   .rp-two,.rp-cols{grid-template-columns:1fr}
@@ -488,7 +589,7 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="LLANO Discovery — 경매·NPL 리서치">
-      <svg class="ll-logo ll-dark" width="128.4" height="27" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
+      <svg class="ll-logo" width="128.4" height="27" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
       <span class="brand-svc"><b>경매·NPL 리서치</b><small>Real Estate Research Desk</small></span>
     </a>
     <nav class="topnav" id="topnav">
@@ -791,8 +892,9 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
         <h1>관리자 데스크</h1>
         <p>홍보 글 30종 + 카드뉴스 문구 · 고객 납품용 리포트 · 주문 접수함 · 결제/전송 설정을 한 화면에서 처리합니다. 설정은 이 브라우저에만 저장됩니다.</p>
       </div>
-      <div style="display:flex;gap:6px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-line btn-sm" id="adminHelpBtn">사용법</button>
+        <a class="btn btn-line btn-sm" href="./analyzer.html" id="openAnalyzer" title="부동산·NPL·경매 통합 분석 프로그램 (관리자용)">통합 분석기 열기 ↗</a>
         <a class="btn btn-navy btn-sm" href="#top">고객 화면 보기</a>
       </div>
     </div>
@@ -1062,7 +1164,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     tgChat: '',
     bank: '카카오뱅크', account: '3333-28-6555156', holder: '임동호', toss: '', kakaopay: '', market: '',
     payNote: '입금 시 주문번호 뒤 4자리를 적어 주세요.',
-    pageUrl: 'https://djh22321-eng.github.io/real-estate-npl/funnel.html',
+    pageUrl: 'https://djh22321-eng.github.io/real-estate-npl/',
     ltv: 60, rate: 4.5, months: 8, saleRatio: 95, tax: 4.6, etc: 1.4, evict: 500, sellFee: 0.5,
     asOf: '2026-11-29'
   };
