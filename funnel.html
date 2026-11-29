@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RE:NPL 24 — 경매·NPL 권리·수익률 리서치 | 24시간 자동 접수</title>
+<title>LLANO Discovery — 경매·NPL 권리·수익률 리서치 | 24시간 자동 접수</title>
 <meta name="description" content="수도권 경매·NPL 물건을 공개 매각공고·등기부·국토부 실거래가로 분석해 AI 감정가·적정가·실투자금·예상 수익률까지 정리한 리서치 리포트. 24시간 무인 접수.">
 <meta name="theme-color" content="#081320">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23081320'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23c9a86a' text-anchor='middle'%3ERN%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%232B8A3E'/%3E%3Cpath fill='%23fff' d='M17 46V18h5V41h12v5H17Z M25 46 35 18h5l10 28h-5.3l-2.2-6.4h-10l-2.2 6.4H25Z m6.4-10.8h7.2L35 22.6l-3.6 12.6Z'/%3E%3C/svg%3E">
 <style>
 :root{
   --navy:#081320; --navy2:#0c1c2c; --navy3:#132a3f; --slate:#1b3045;
-  --gold:#b08d57; --gold-lt:#d8bc8a; --gold-pale:#f6efe2; --gold-line:#e6d5b8;
+  --gold:#237F38; --gold-lt:#5FC37A; --gold-pale:#EFF7F1; --gold-line:#CFE2D5;
+  --brand:#2B8A3E; --brand-dk:#217A36; --brand-lt:#5FC37A; --ivory:#FBFAF4;
   --ink:#0f1b26; --ink2:#3a4c5e; --muted:#6d7f90; --faint:#93a3b2;
   --line:#dde3ea; --line2:#e9eef3; --paper:#f7f8fa; --white:#fff;
   --ok:#1c7a52; --okbg:#eaf5ef; --warn:#a4561d; --red:#a83226; --redbg:#fbeeec;
@@ -41,23 +42,25 @@ img{max-width:100%}
 .rule{height:1px;background:var(--line);border:0;margin:0}
 
 /* ---------- topbar ---------- */
-.topbar{position:sticky;top:0;z-index:60;background:rgba(8,19,32,.96);border-bottom:1px solid rgba(176,141,87,.28);backdrop-filter:blur(12px)}
+.topbar{position:sticky;top:0;z-index:60;background:rgba(8,19,32,.96);border-bottom:1px solid rgba(35,127,56,.28);backdrop-filter:blur(12px)}
 .topbar .wrap{display:flex;align-items:center;gap:20px;height:64px}
-.brand{display:flex;align-items:center;gap:11px;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.01em}
-.brand .mark{width:34px;height:34px;border-radius:3px;background:linear-gradient(150deg,#d8bc8a,#a9834e);color:#0b1622;display:grid;place-items:center;font-family:Georgia,serif;font-size:14px;font-weight:700;letter-spacing:-.02em;flex:0 0 34px}
+.brand{display:flex;align-items:center;gap:14px;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.01em;flex:0 0 auto}
+.brand .ll-logo{height:27px;width:128px}
+.brand-svc{padding-left:14px;border-left:1px solid rgba(255,255,255,.16);line-height:1.25;white-space:nowrap}
+.brand-svc b{display:block;font-size:12.5px;font-weight:800;letter-spacing:.01em;color:#eef3f7}
 .brand small{display:block;font-size:9px;font-weight:700;color:#8ea3b6;letter-spacing:.16em;text-transform:uppercase;margin-top:2px}
 .topnav{display:flex;gap:0;margin-left:auto;align-items:center}
 .topnav a{color:#b3c4d3;font-size:12.5px;font-weight:600;padding:8px 12px;letter-spacing:-.01em}
 .topnav a:hover{color:#fff}
-.topbar .cta{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#d8bc8a,#b08d57);color:#0b1622;font-weight:800;font-size:12.5px;padding:10px 16px;border-radius:3px;border:0;white-space:nowrap;letter-spacing:-.01em}
+.topbar .cta{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#3FA25A,#237F38);color:#fff;font-weight:800;font-size:12.5px;padding:10px 16px;border-radius:3px;border:0;white-space:nowrap;letter-spacing:-.01em}
 .topbar .cta:hover{filter:brightness(1.06)}
 .menu-btn{display:none;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:3px;padding:7px 10px;font-size:13px;margin-left:auto}
 
 /* ---------- hero ---------- */
 .hero{position:relative;background:
-  radial-gradient(900px 380px at 82% -10%, rgba(176,141,87,.12), transparent 60%),
+  radial-gradient(900px 380px at 82% -10%, rgba(35,127,56,.12), transparent 60%),
   linear-gradient(180deg,#081320 0%,#0a1826 55%,#0c1f30 100%);
-  color:#fff;overflow:hidden;border-bottom:1px solid rgba(176,141,87,.22)}
+  color:#fff;overflow:hidden;border-bottom:1px solid rgba(35,127,56,.22)}
 .hero:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:64px 64px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:52px;padding-top:66px;padding-bottom:60px;align-items:center}
 .hero .eyebrow{color:var(--gold-lt)}
@@ -67,7 +70,7 @@ img{max-width:100%}
 .hero p.lead b{color:#fff;font-weight:700}
 .hero-cta{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:3px;font-weight:800;font-size:13px;padding:13px 20px;border:1px solid transparent;transition:.15s;text-align:center;letter-spacing:-.01em;line-height:1.3}
-.btn-gold{background:linear-gradient(135deg,#d8bc8a,#b08d57);color:#0b1622;box-shadow:0 8px 22px rgba(176,141,87,.22)}
+.btn-gold{background:linear-gradient(135deg,#3FA25A,#237F38);color:#fff;box-shadow:0 8px 22px rgba(35,127,56,.22)}
 .btn-gold:hover{filter:brightness(1.06)}
 .btn-ghost{background:transparent;border-color:rgba(255,255,255,.24);color:#e8f0f6}
 .btn-ghost:hover{background:rgba(255,255,255,.07)}
@@ -127,7 +130,7 @@ img{max-width:100%}
 .seg-detail h3{font-size:19px;letter-spacing:-.035em;margin-top:7px}
 .seg-detail .sd-sub{color:var(--ink2);font-size:13px;margin-top:5px;max-width:640px}
 .sd-cols{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line2)}
-.pain li{position:relative;padding-left:17px;font-size:13px;color:#334454;margin-bottom:8px;line-height:1.6}
+.pain li{position:relative;padding-left:17px;font-size:13px;color:#33414E;margin-bottom:8px;line-height:1.6}
 .pain li:before{content:"";position:absolute;left:1px;top:8px;width:6px;height:1px;background:var(--gold)}
 .sd-box{background:var(--paper);border:1px solid var(--line);padding:15px}
 .sd-box h4{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:8px}
@@ -138,7 +141,7 @@ img{max-width:100%}
 /* ---------- research cards ---------- */
 .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .res-card{background:#fff;border:1px solid var(--line);border-radius:2px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
-.res-card:hover{box-shadow:var(--shadow);border-color:#c9b691}
+.res-card:hover{box-shadow:var(--shadow);border-color:#A8CDB4}
 .res-top{padding:16px 18px 13px;border-bottom:1px solid var(--line2);position:relative}
 .res-badge{position:absolute;top:16px;right:18px;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:2px;background:var(--redbg);color:var(--red);letter-spacing:.02em}
 .res-loc{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
@@ -169,7 +172,7 @@ img{max-width:100%}
 /* ---------- products ---------- */
 .prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .prod{position:relative;background:#fff;border:1px solid var(--line);border-radius:2px;padding:22px 18px;display:flex;flex-direction:column;gap:9px;transition:.15s;text-align:left}
-.prod:hover{border-color:#c9b691;box-shadow:var(--shadow)}
+.prod:hover{border-color:#A8CDB4;box-shadow:var(--shadow)}
 .prod.hot{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .prod .pbadge{position:absolute;top:-1px;left:-1px;font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.1em;background:var(--gold);color:#fff;padding:4px 8px;border-radius:2px 0 2px 0}
 .prod .pnum{font-family:var(--mono);font-size:9.5px;color:#aebbc7;letter-spacing:.12em}
@@ -182,43 +185,43 @@ img{max-width:100%}
 .prod.hot .pbtn{background:var(--navy);border-color:var(--navy);color:#fff}
 
 /* ---------- form ---------- */
-.form-sec{background:linear-gradient(180deg,#0a1826,#081320);color:#fff;padding:78px 0;border-top:1px solid rgba(176,141,87,.22)}
+.form-sec{background:linear-gradient(180deg,#0a1826,#081320);color:#fff;padding:78px 0;border-top:1px solid rgba(35,127,56,.22)}
 .form-sec .sec-head h2{color:#fff}
 .form-sec .sec-head p{color:#9db1c3}
-.form-sec .tag{background:rgba(176,141,87,.1);border-color:rgba(176,141,87,.32);color:var(--gold-lt)}
+.form-sec .tag{background:rgba(35,127,56,.1);border-color:rgba(35,127,56,.32);color:var(--gold-lt)}
 .form-grid{display:grid;grid-template-columns:1.22fr .78fr;gap:24px;align-items:start}
 .panel{background:#fff;color:var(--ink);border-radius:3px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.28)}
 .panel h3{font-size:17px;letter-spacing:-.03em}
 .panel .hint{font-size:11.5px;color:var(--muted);margin:4px 0 16px}
 .prod-pick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}
 .pp{border:1px solid var(--line);border-radius:2px;padding:10px 11px;cursor:pointer;transition:.13s;background:#fff}
-.pp:hover{border-color:#c9b691;background:#fdfbf7}
+.pp:hover{border-color:#A8CDB4;background:#FAFBF7}
 .pp.on{border-color:var(--gold);background:var(--gold-pale);box-shadow:inset 0 0 0 1px var(--gold)}
 .pp b{display:block;font-size:11.5px;letter-spacing:-.02em;line-height:1.45;font-weight:800}
 .pp span{font-family:var(--mono);font-size:10.5px;color:var(--gold);font-weight:700}
 .f-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
 .f-field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .f-field.full{grid-column:1/-1}
-.f-field label{font-size:11px;font-weight:800;color:#3c4c5c;letter-spacing:-.01em}
+.f-field label{font-size:11px;font-weight:800;color:#3C4A57;letter-spacing:-.01em}
 .f-field label .req{color:var(--red)}
 .f-field input,.f-field select,.f-field textarea{width:100%;border:1px solid #d5dde6;border-radius:2px;padding:10px 11px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;transition:.13s}
-.f-field input:focus,.f-field select:focus,.f-field textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 2px rgba(176,141,87,.16)}
+.f-field input:focus,.f-field select:focus,.f-field textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 2px rgba(35,127,56,.16)}
 .f-field input.err,.f-field select.err,.f-field textarea.err{border-color:#c2705f;background:#fdf7f5}
 .f-field small{font-size:10.5px;color:var(--muted);line-height:1.5}
-.f-confirm{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:#41525f;line-height:1.6;margin:4px 0 14px;background:#f7f9fb;border:1px solid var(--line2);padding:10px 11px}
-.f-confirm input{margin-top:3px;width:15px;height:15px;flex:0 0 15px;accent-color:#a9834e}
+.f-confirm{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:#3F4E5B;line-height:1.6;margin:4px 0 14px;background:#f7f9fb;border:1px solid var(--line2);padding:10px 11px}
+.f-confirm input{margin-top:3px;width:15px;height:15px;flex:0 0 15px;accent-color:#217A36}
 .panel .submit{width:100%;padding:14px;font-size:14px}
 .form-note{display:flex;gap:7px;font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.55}
 .side .box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);border-radius:3px;padding:18px;margin-bottom:12px}
 .side .box h4{font-family:var(--mono);font-size:10px;color:var(--gold-lt);letter-spacing:.12em;margin-bottom:12px;font-weight:700;text-transform:uppercase}
 .steps li{display:flex;gap:9px;font-size:12px;color:#a9bccc;margin-bottom:11px;line-height:1.55}
-.steps li>b{flex:0 0 18px;height:18px;border:1px solid rgba(176,141,87,.4);color:var(--gold-lt);font-family:var(--mono);font-size:9.5px;display:grid;place-items:center;font-weight:700;margin-top:2px}
+.steps li>b{flex:0 0 18px;height:18px;border:1px solid rgba(35,127,56,.4);color:var(--gold-lt);font-family:var(--mono);font-size:9.5px;display:grid;place-items:center;font-weight:700;margin-top:2px}
 .side .legal{font-size:10.5px;color:#8ea3b6;line-height:1.7;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:15px}
 .side .legal b{color:#c9d8e5}
 
 /* ---------- payment preview ---------- */
-.pay-note{background:#fdf9f1;border:1px solid #ecdcbd;border-left:2px solid var(--gold);padding:11px 12px;font-size:11px;color:#6f5a35;line-height:1.6;margin-top:10px}
-.pay-note b{color:#5c4a2a}
+.pay-note{background:#FBFBF4;border:1px solid #CFE2D5;border-left:2px solid var(--gold);padding:11px 12px;font-size:11px;color:#3D5643;line-height:1.6;margin-top:10px}
+.pay-note b{color:#2F4636}
 
 /* ---------- faq ---------- */
 .faq{border-top:1px solid var(--line)}
@@ -228,14 +231,17 @@ img{max-width:100%}
 .faq summary:after{content:"＋";color:var(--gold);font-size:14px;font-weight:400;line-height:1}
 .faq details[open] summary:after{content:"－"}
 .faq p{font-size:13px;color:var(--ink2);margin-top:9px;line-height:1.8}
-.legal-box{background:#fbf8f2;border:1px solid #eadbbf;border-radius:2px;padding:20px;margin-top:26px}
-.legal-box h4{font-family:var(--mono);font-size:10.5px;color:#7a5a21;letter-spacing:.1em;margin-bottom:7px;font-weight:800;text-transform:uppercase}
-.legal-box p{font-size:12px;color:#6b5a3c;line-height:1.8}
+.legal-box{background:#F8FAF5;border:1px solid #CFE2D5;border-radius:2px;padding:20px;margin-top:26px}
+.legal-box h4{font-family:var(--mono);font-size:10.5px;color:#2F5C3B;letter-spacing:.1em;margin-bottom:7px;font-weight:800;text-transform:uppercase}
+.legal-box p{font-size:12px;color:#3D5643;line-height:1.8}
 
 /* ---------- footer ---------- */
-footer{background:#06101a;color:#7f95a8;padding:40px 0 30px;font-size:11.5px}
-.foot-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
-.foot-brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:14px}
+footer{background:#0B1826;color:#7f95a8;padding:42px 0 30px;font-size:11.5px}
+.foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.foot-brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:800;font-size:14px}
+.foot-brand .ll-logo{height:26px;width:124px}
+.foot-brand .fb-txt{font-size:11px;font-weight:600;color:#8ea3b6;letter-spacing:-.01em;line-height:1.5}
+.foot-brand .fb-txt b{display:block;color:#dde7ef;font-size:11.5px;letter-spacing:.02em;font-weight:800}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap}
 .foot-links a{color:#9db2c4}
 .foot-links a:hover{color:#fff}
@@ -253,14 +259,16 @@ footer{background:#06101a;color:#7f95a8;padding:40px 0 30px;font-size:11.5px}
 .sheet-body{padding:30px 34px 36px}
 
 /* ---------- report document ---------- */
-.report-doc{color:#16222e;font-size:12.5px}
+.report-doc{color:#16202A;font-size:12.5px}
 .rp-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:16px;border-bottom:2px solid var(--navy);margin-bottom:6px}
-.rp-brand{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--gold);font-weight:700;text-transform:uppercase}
+.rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.rp-brand .ll-logo{height:30px;width:143px}
+.rp-brand span{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--faint);font-weight:700;text-transform:uppercase;padding-left:12px;border-left:1px solid var(--line)}
 .rp-head h2{font-size:23px;letter-spacing:-.04em;line-height:1.3;margin:7px 0 4px;font-weight:800}
 .rp-head .sub{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.rp-stamp{flex:0 0 auto;border:1px solid var(--gold-line);background:#fdfaf4;padding:9px 12px;text-align:center;min-width:104px;align-self:flex-start}
-.rp-stamp b{display:block;font-size:17px;color:#8a6836;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.rp-stamp span{font-family:var(--mono);font-size:8.5px;color:#9a7c46;letter-spacing:.08em}
+.rp-stamp{flex:0 0 auto;border:1px solid var(--gold-line);background:#FAFBF6;padding:9px 12px;text-align:center;min-width:104px;align-self:flex-start}
+.rp-stamp b{display:block;font-size:17px;color:#237F38;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rp-stamp span{font-family:var(--mono);font-size:8.5px;color:#4C7D5B;letter-spacing:.08em}
 .rp-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0 0;font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.04em}
 .rp-meta .srcs{display:flex;gap:4px;flex-wrap:wrap}
 .rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 4px}
@@ -274,7 +282,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numer
 table.rt th,table.rt td{border:1px solid var(--line2);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.5}
 table.rt th{background:#f5f7fa;font-size:10.5px;color:#4a5b6b;font-weight:800;width:25%}
 table.rt td.num{text-align:right;white-space:nowrap}
-table.rt tr.total th,table.rt tr.total td{background:#faf6ee;font-weight:800;border-top:1px solid var(--gold-line)}
+table.rt tr.total th,table.rt tr.total td{background:#F4F8F3;font-weight:800;border-top:1px solid var(--gold-line)}
 table.rt thead th{width:auto;text-align:center;background:#eef2f6;font-size:9.5px;letter-spacing:.02em}
 table.rt thead th:first-child{text-align:left}
 table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
@@ -293,10 +301,10 @@ table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
 .tl .pt .t{font-size:11.5px;font-weight:700;line-height:1.45}
 .tl .pt.sold:before{background:var(--ok)}
 .tl .pt.risk:before{background:var(--red)}
-.rp-list li{position:relative;padding-left:13px;font-size:11.5px;color:#334454;line-height:1.65;margin-bottom:5px}
+.rp-list li{position:relative;padding-left:13px;font-size:11.5px;color:#33414E;line-height:1.65;margin-bottom:5px}
 .rp-list li:before{content:"";position:absolute;left:1px;top:7px;width:4px;height:4px;background:var(--gold)}
 .rp-list.warn li:before{background:var(--red)}
-.rp-tip{background:#fdfaf4;border:1px solid #efe2c9;padding:10px 12px;font-size:10.5px;color:#6b5a3c;line-height:1.7;margin-top:9px}
+.rp-tip{background:#FAFBF6;border:1px solid #D6E7DA;padding:10px 12px;font-size:10.5px;color:#3D5643;line-height:1.7;margin-top:9px}
 .rp-foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:9px;color:var(--muted);line-height:1.7}
 .rp-cta{margin-top:14px;background:var(--navy);color:#fff;border-radius:2px;padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .rp-cta b{font-size:13px;letter-spacing:-.02em}
@@ -310,6 +318,7 @@ table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
 .receipt .rsub{text-align:center;font-size:11.5px;color:var(--muted);margin-top:5px}
 .rc-card{border:1px solid var(--line);margin-top:18px}
 .rc-head{background:var(--navy);color:#fff;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rc-head .ll-logo{height:19px;width:90px;margin-right:auto}
 .rc-head span{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#9db1c3}
 .rc-head b{color:var(--gold-lt);font-family:var(--mono);letter-spacing:.03em;font-size:11.5px}
 .rc-body{padding:5px 15px}
@@ -321,18 +330,18 @@ table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
 .rc-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
 .rc-actions .btn{font-size:11.5px;padding:10px}
 .rc-tip{font-size:10.5px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.7}
-.pay-box{border:1px solid var(--gold-line);background:#fdfaf4;padding:14px 15px;margin-top:14px}
+.pay-box{border:1px solid var(--gold-line);background:#FAFBF6;padding:14px 15px;margin-top:14px}
 .pay-box .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.pay-box .ph b{font-size:11px;letter-spacing:.04em;color:#7a5a21;font-family:var(--mono);text-transform:uppercase}
-.pay-box .amt{font-size:16px;font-weight:800;letter-spacing:-.04em;color:#5c4a2a;font-variant-numeric:tabular-nums}
-.pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #e6d5b8;font-size:11.5px}
+.pay-box .ph b{font-size:11px;letter-spacing:.04em;color:#2F5C3B;font-family:var(--mono);text-transform:uppercase}
+.pay-box .amt{font-size:16px;font-weight:800;letter-spacing:-.04em;color:#2F4636;font-variant-numeric:tabular-nums}
+.pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #CFE2D5;font-size:11.5px}
 .pay-row:first-of-type{border-top:0}
-.pay-row .k{color:#7a5a21}
-.pay-row .v{display:flex;align-items:center;gap:6px;font-weight:700;color:#3d3222}
+.pay-row .k{color:#2F5C3B}
+.pay-row .v{display:flex;align-items:center;gap:6px;font-weight:700;color:#2F4636}
 .pay-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.pay-links a{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #dcc9a4;border-radius:2px;padding:6px 10px;font-size:11px;font-weight:800;color:#5c4a2a}
-.pay-links a:hover{background:#f8f1e4}
-.pay-wait{font-size:11px;color:#7a5a21;line-height:1.6}
+.pay-links a{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #BBD8C4;border-radius:2px;padding:6px 10px;font-size:11px;font-weight:800;color:#2F4636}
+.pay-links a:hover{background:#EFF6F0}
+.pay-wait{font-size:11px;color:#2F5C3B;line-height:1.6}
 
 /* ---------- toast ---------- */
 .toast-wrap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
@@ -358,12 +367,12 @@ table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chip-row{display:flex;gap:5px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:#fff;border-radius:2px;padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--ink2)}
-.chip:hover{border-color:#c9b691}
+.chip:hover{border-color:#A8CDB4}
 .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .gen-out{margin-top:12px}
 .gen-box{border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-top:8px}
 .gen-box .gh{background:#f5f7fa;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.06em}
-.gen-box pre{margin:0;padding:13px;font-family:var(--sans);font-size:12px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:#26384a;max-height:400px;overflow:auto;background:#fff}
+.gen-box pre{margin:0;padding:13px;font-family:var(--sans);font-size:12px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:#26343F;max-height:400px;overflow:auto;background:#fff}
 .copy-btn{border:1px solid #d5dde6;background:#fff;border-radius:2px;padding:3px 8px;font-size:10.5px;font-weight:800;color:var(--ink2)}
 .copy-btn:hover{background:#eef3f7}
 .copy-btn.done{background:var(--okbg);border-color:#b9e2ce;color:var(--ok)}
@@ -376,8 +385,8 @@ table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
 .stat{background:#fff;border:1px solid var(--line);border-radius:3px;padding:13px 14px}
 .stat span{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .stat b{display:block;font-size:19px;letter-spacing:-.04em;margin-top:3px}
-.notice{background:#fdfaf4;border:1px solid #efe2c9;border-radius:2px;padding:11px 13px;font-size:11.5px;color:#6b5a3c;line-height:1.7;margin-bottom:12px}
-.notice b{color:#7a5a21}
+.notice{background:#FAFBF6;border:1px solid #D6E7DA;border-radius:2px;padding:11px 13px;font-size:11.5px;color:#3D5643;line-height:1.7;margin-bottom:12px}
+.notice b{color:#2F5C3B}
 table.list{width:100%;border-collapse:collapse;font-size:11.5px}
 table.list th,table.list td{border-bottom:1px solid var(--line2);padding:8px;text-align:left;vertical-align:top}
 table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafbfc;letter-spacing:.04em}
@@ -387,8 +396,27 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 .snippet{background:#0b1a29;color:#c9d8e5;border-radius:2px;padding:12px;font-family:var(--mono);font-size:10.5px;line-height:1.7;white-space:pre-wrap;word-break:break-all;margin-top:9px;max-height:220px;overflow:auto}
 .two-side{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 
+/* ---------- brand lockup (LLANO Discovery) ---------- */
+.ll-logo{display:block;flex:0 0 auto;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ll-logo .w{fill:#2B8A3E}
+.ll-logo .r{stroke:#2B8A3E;fill:none}
+.ll-logo .s{fill:#374151}
+.ll-logo.ll-dark .w{fill:#5FC37A}
+.ll-logo.ll-dark .r{stroke:#5FC37A}
+.ll-logo.ll-dark .s{fill:#C3CCD6}
+
+/* ---------- trust strip ---------- */
+.trust{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+.trust span{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#b9c8d5;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035);padding:6px 10px;border-radius:2px;letter-spacing:-.01em}
+.trust span i{width:5px;height:5px;border-radius:50%;background:var(--brand-lt);display:block;flex:0 0 5px}
+.trust b{color:#fff;font-weight:800}
+.panel .trust{margin-top:16px}
+.panel .trust span{color:#4b5b69;border-color:var(--line);background:#f8fafb}
+.panel .trust b{color:var(--ink)}
+
 /* responsive */
 @media(max-width:1000px){
+  .brand-svc{display:none}
   .hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:44px;padding-bottom:44px}
   .hero h1{font-size:33px}
   .res-grid{grid-template-columns:1fr}
@@ -440,9 +468,14 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
   body.print-receipt #receiptLayer .sheet{box-shadow:none;border-radius:0;max-width:none;animation:none}
   body.print-receipt #receiptLayer .sheet-bar,body.print-receipt .rc-actions{display:none}
   .rp-kpi,table.rt th,.rp-tip,.rc-card,.rc-foot,.pay-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .rp-kpis{grid-template-columns:repeat(4,1fr)!important}
-  .rp-two,.rp-cols{grid-template-columns:1fr 1fr!important}
+  .ll-logo,.ll-logo *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rp-brand{margin-bottom:8px}
+  .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .rp-kpi{min-width:0}
+  .rp-two,.rp-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .report-doc{width:100%!important;max-width:100%;overflow-wrap:anywhere}
   .rp-head{flex-direction:row!important}
+  .toast-wrap{display:none!important}
   .sheet-body{padding:0!important}
   table.rt tr,.rp-kpi,.ai-box,.rp-tip,.tl .pt{page-break-inside:avoid}
   .rp-h{page-break-after:avoid}
@@ -453,9 +486,9 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 <body>
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
-    <a class="brand" href="#top">
-      <span class="mark">RN</span>
-      <span>RE:NPL 24<small>Real Estate Research Desk</small></span>
+    <a class="brand" href="#top" aria-label="LLANO Discovery — 경매·NPL 리서치">
+      <svg class="ll-logo ll-dark" width="128.4" height="27" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
+      <span class="brand-svc"><b>경매·NPL 리서치</b><small>Real Estate Research Desk</small></span>
     </a>
     <nav class="topnav" id="topnav">
       <a href="#segments">고객 상황</a>
@@ -479,6 +512,11 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
       <div class="hero-cta">
         <a class="btn btn-gold" href="#segments">내 상황에 맞는 샘플 보기</a>
         <a class="btn btn-ghost" href="#research">수도권 4건 분석 보기</a>
+      </div>
+      <div class="trust">
+        <span><i></i><b>LLANO Discovery</b> 리서치 데스크</span>
+        <span><i></i>공개 매각공고·등기부·실거래가 근거</span>
+        <span><i></i>법률 대리·중개 아님</span>
       </div>
       <div class="hero-stats">
         <div><b>4건</b><span>수도권 실물 분석 사례</span></div>
@@ -624,6 +662,11 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
           </div>
           <label class="f-confirm"><input type="checkbox" id="f-agree"><span>「법률 대리·중개·투자자문·수익 보장이 아닌, 공개 자료와 실거래 데이터에 기반한 <b>분석 자료 제공 서비스</b>」임을 확인했고, 상담을 위한 이름·연락처 수집에 동의합니다.</span></label>
           <button class="btn btn-gold submit" type="submit" id="submitBtn">24시간 접수하기 · 주문번호 즉시 발급</button>
+          <div class="trust">
+            <span><i></i><b>LLANO Discovery</b></span>
+            <span><i></i>공개 자료 기반</span>
+            <span><i></i>24시간 무인 접수</span>
+          </div>
           <div class="form-note"><span>■</span><span>입력 내용은 이 브라우저에 보관되며, 전송 수단(웹훅·문자·메일)을 선택할 때만 담당자에게 전달됩니다.</span></div>
         </form>
       </div>
@@ -691,7 +734,7 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><span style="width:30px;height:30px;border-radius:2px;background:linear-gradient(150deg,#d8bc8a,#a9834e);color:#0b1622;display:grid;place-items:center;font-family:Georgia,serif;font-size:12px;font-weight:700">RN</span> RE:NPL 24 — Real Estate Research Desk</div>
+      <div class="foot-brand"><svg class="ll-logo ll-dark" width="123.7" height="26" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg><span class="fb-txt"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span></div>
       <div class="foot-links">
         <a href="#segments">고객 상황</a>
         <a href="#research">분석 리포트</a>
@@ -700,7 +743,7 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
         <a href="#admin" id="adminLink">관리자 모드</a>
       </div>
     </div>
-    <p class="foot-disc">RE:NPL 24 · 공개 자료 기반 부동산 경매·NPL 분석 자료 서비스 · 조회 기준 2026-11-29<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
+    <p class="foot-disc">LLANO Discovery · 공개 자료 기반 부동산 경매·NPL 분석 자료 서비스 · 조회 기준 2026-11-29<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
   </div>
 </footer>
 </div><!-- /publicView -->
@@ -731,7 +774,7 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 <div id="adminView" class="admin hidden">
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="#top"><span class="mark">RN</span><span>관리자 데스크<small>Promotion · Report · Orders</small></span></a>
+      <a class="brand" href="#top" aria-label="LLANO Discovery"><svg class="ll-logo ll-dark" width="114.2" height="24" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg><span class="brand-svc"><b>관리자 데스크</b><small>Promotion · Report · Orders</small></span></a>
       <nav class="topnav" style="display:flex">
         <a href="#top" id="backPublic">← 고객 페이지</a>
         <a href="#admin-report">리포트 생성</a>
@@ -921,7 +964,7 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
           <p class="sub">입력한 내용은 주문 접수증에 즉시 표시됩니다. 비워 두면 “결제 링크/계좌 설정 대기”로 정직하게 안내합니다.</p>
           <div class="f-row">
             <div class="f-field"><label>은행</label><input id="c-bank" placeholder="예: 국민은행"></div>
-            <div class="f-field"><label>예금주</label><input id="c-holder" placeholder="예: 임동호"></div>
+            <div class="f-field"><label>예금주</label><input id="c-holder" placeholder="예금주 이름"></div>
           </div>
           <div class="f-row">
             <div class="f-field full"><label>계좌번호</label><input id="c-account" placeholder="000-000000-00-000"></div>
@@ -953,10 +996,10 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
           </div>
           <div class="f-row">
             <div class="f-field"><label>카톡 ID / 오픈채팅 URL</label><input id="c-kakao" placeholder="kakao ID 또는 https://open.kakao.com/..."></div>
-            <div class="f-field"><label>담당자 이름</label><input id="c-owner" placeholder="임동호"></div>
+            <div class="f-field"><label>담당자 이름</label><input id="c-owner" placeholder="담당자 이름"></div>
           </div>
           <div class="f-row">
-            <div class="f-field full"><label>서비스명</label><input id="c-brand" placeholder="RE:NPL 24"></div>
+            <div class="f-field full"><label>서비스명</label><input id="c-brand" placeholder="LLANO Discovery"></div>
           </div>
           <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
             <button class="btn btn-gold btn-sm" id="cfgSave">설정 저장</button>
@@ -991,26 +1034,26 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 <div class="layer" id="helpLayer" role="dialog" aria-modal="true" aria-label="관리자 사용법">
   <div class="sheet" style="max-width:720px">
     <div class="sheet-bar"><span class="t">관리자 데스크 3분 사용법</span><button class="icon-btn" id="helpClose">닫기 ✕</button></div>
-    <div class="sheet-body" style="font-size:13px;line-height:1.85;color:#334454">
+    <div class="sheet-body" style="font-size:13px;line-height:1.85;color:#33414E">
       <p><b>1. 결제·전송 설정</b> — ④ 탭에 계좌 또는 토스·카카오페이·크몽 링크를 넣으세요. 주문 접수증에 바로 표시됩니다. Formspree나 server.py 주소를 넣으면 주문이 실시간으로 전달되고, 텔레그램 봇을 넣으면 카톡처럼 알림을 받습니다.</p>
       <p><b>2. 홍보</b> — ① 탭에서 고객층과 채널을 고르고 [이 조합으로 생성]을 누르면 제목·본문·해시태그·카드뉴스 6장 문구가 나옵니다. 복사해 붙여넣기만 하면 됩니다.</p>
       <p><b>3. 납품</b> — ② 탭에 사건번호·주소·감정가·최저가·시세·권리를 넣으면 AI 감정가·적정가·금융비용·실투자금·수익률이 계산됩니다. [인쇄/PDF] 또는 [HTML 파일]로 고객에게 보내세요.</p>
-      <p style="margin-top:12px;padding:11px;background:#fdfaf4;border:1px solid #efe2c9;font-size:12px;color:#6b5a3c">주의: 이 페이지는 공개 주소에 올라가는 정적 페이지입니다. 관리자 모드에 별도 비밀번호는 없으니 민감한 메모는 넣지 마세요. 주문 내역은 브라우저에만 저장되고 서버로 자동 전송되지 않습니다(전송 채널 연결 시 제외).</p>
+      <p style="margin-top:12px;padding:11px;background:#FAFBF6;border:1px solid #D6E7DA;font-size:12px;color:#3D5643">주의: 이 페이지는 공개 주소에 올라가는 정적 페이지입니다. 관리자 모드에 별도 비밀번호는 없으니 민감한 메모는 넣지 마세요. 주문 내역은 브라우저에만 저장되고 서버로 자동 전송되지 않습니다(전송 채널 연결 시 제외).</p>
     </div>
   </div>
 </div>
 <script>
 /* =====================================================================
-   RE:NPL 24 — Data · Model · Report Builder
+   LLANO Discovery — Data · Model · Report Builder
    모든 수치는 공개 매각공고·등기부·국토부 실거래가(2026-11-29 조회) 기준.
    ===================================================================== */
 (function () {
   'use strict';
 
   var CONFIG = {
-    brand: 'RE:NPL 24',
-    owner: '임동호',
-    phone: '010-8302-9778',
+    brand: 'LLANO Discovery',
+    owner: '',
+    phone: '',
     email: '',
     kakao: '',
     endpoint: '',
@@ -1022,6 +1065,18 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     ltv: 60, rate: 4.5, months: 8, saleRatio: 95, tax: 4.6, etc: 1.4, evict: 500, sellFee: 0.5,
     asOf: '2026-11-29'
   };
+
+  /* ---------- LLANO Discovery 로고 (SVG path, 폰트 의존 없음) ---------- */
+  var LLANO_W = 'M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z';
+  var LLANO_S = 'M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z';
+  function logoSvg(cls, h) {
+    var w = (h * 218.8 / 46).toFixed(1);
+    return '<svg class="ll-logo' + (cls ? ' ' + cls : '') + '" width="' + w + '" height="' + h + '" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet">' +
+      '<path class="w" transform="translate(0,26)" d="' + LLANO_W + '"/>' +
+      '<line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/>' +
+      '<path class="s" transform="translate(129.2,41)" d="' + LLANO_S + '"/>' +
+      '</svg>';
+  }
 
   /* ---------- 표기 ---------- */
   function fmtWon(v) {
@@ -1383,7 +1438,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
 
   function reportId(p) {
-    return 'RN-' + String(p.caseNo).replace(/[^0-9]/g, '').slice(-8) + '-' + CONFIG.asOf.replace(/-/g, '');
+    return 'LD-' + String(p.caseNo).replace(/[^0-9]/g, '').slice(-8) + '-' + CONFIG.asOf.replace(/-/g, '');
   }
 
   function buildReport(p, segId, cfg) {
@@ -1391,7 +1446,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var ai = aiValue(p), inc = fairIncome(p);
     return '<div class="report-doc" id="reportDoc">' +
       '<div class="rp-head"><div>' +
-        '<div class="rp-brand">RE:NPL 24 · Property Research Report</div>' +
+        '<div class="rp-brand">' + logoSvg('', 30) + '<span>Property Research Report</span></div>' +
         '<h2>' + esc(p.name) + '</h2>' +
         '<div class="sub">' + esc(p.caseNo) + ' · ' + esc(p.court) + ' · 매각기일 ' + esc(p.bidDate) + '</div>' +
         '<div class="sub">' + esc(p.addrRoad) + ' (' + esc(p.addrJibun) + ')</div>' +
@@ -1427,7 +1482,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<div class="rp-tip"><b>민감도</b><br>입찰가 +5%(' + fmtWon(c.bid * 0.05) + ') 시 순이익은 약 ' + fmtWon(c.profit - c.bid * 0.05 * 1.06) + '로 감소합니다.</div>' +
       '</div></div>' +
       '<h3 class="rp-h">5. ' + esc(seg.name) + ' 관점<span>Perspective</span></h3>' +
-      '<p style="font-size:11.5px;color:#334454;line-height:1.8">' + esc(p.why) + '</p>' +
+      '<p style="font-size:11.5px;color:#33414E;line-height:1.8">' + esc(p.why) + '</p>' +
       segExtra(segId, p, c) +
       '<h3 class="rp-h">6. 입찰 전 체크리스트<span>Checklist</span></h3>' +
       '<ul class="rp-list warn">' +
@@ -1489,7 +1544,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var tags = (segTags[seg.id] || []).concat(tagsBase.slice(0, 4));
     var hash = tags.map(function (t) { return '#' + t; }).join(' ');
     var cardnews = [
-      { n: '01', k: 'COVER', h: seg.hook, s: 'RE:NPL 24 · 공개 자료 기반 경매 리서치' },
+      { n: '01', k: 'COVER', h: seg.hook, s: 'LLANO Discovery · 공개 자료 기반 경매 리서치' },
       { n: '02', k: 'PROBLEM', h: seg.pains[0], s: seg.pains[1] },
       { n: '03', k: 'CASE', h: p.shortName, s: esc(p.addrRoad) + ' · ' + p.caseNo },
       { n: '04', k: 'NUMBER', h: '시세 대비 ' + nums.d, s: '실투자금 ' + nums.cash + ' → 예상 ' + nums.roi },
@@ -1500,7 +1555,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var t, b;
     if (ch.id === 'naver') {
       t = '[' + p.addrJibun.split(' ').slice(0, 2).join(' ') + ' ' + p.kind + ' 경매] ' + seg.short + ' — ' + nums.d + ', 실투자금 ' + nums.cash;
-      b = '안녕하세요. 공개 매각공고와 국토부 실거래가를 대조해 경매 물건을 정리하는 RE:NPL 24입니다.\n\n' +
+      b = '안녕하세요. 공개 매각공고와 국토부 실거래가를 대조해 경매 물건을 정리하는 LLANO Discovery입니다.\n\n' +
         seg.pains[0] + '\n' + seg.pains[1] + '\n\n' +
         '이번에 정리한 물건은 ' + p.name + '입니다.\n\n' +
         '■ 물건 개요\n· 주소: ' + p.addrRoad + ' (' + p.addrJibun + ')\n· 전용 ' + p.area + ' · ' + p.built + ' · ' + p.floor + '\n· 사건번호: ' + p.caseNo + ' (' + p.court + ')\n\n' +
@@ -1551,7 +1606,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     CONFIG: CONFIG, SEGMENTS: SEGMENTS, CHANNELS: CHANNELS, PRODUCTS: PRODUCTS,
     PROPERTIES: PROPERTIES, PROMO_PLAN: PROMO_PLAN, METHOD: METHOD,
     calc: calc, calcFor: calcFor, aiValue: aiValue, fairIncome: fairIncome,
-    buildReport: buildReport, buildPromo: buildPromo, reportId: reportId,
+    buildReport: buildReport, buildPromo: buildPromo, reportId: reportId, logoSvg: logoSvg,
     fmtWon: fmtWon, wonShort: wonShort, m: m, pct: pct, esc: esc, sampleFor: sampleFor,
     contactLine: contactLine, priceLine: priceLine
   };
@@ -1736,12 +1791,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* ---------- 주문 ---------- */
   function newOrderNo() {
     var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
-    return 'RN-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + String(Math.floor(Math.random() * 90) + 10);
+    return 'LD-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + String(Math.floor(Math.random() * 90) + 10);
   }
   function prodOf(id) { return R.PRODUCTS.filter(function (p) { return p.id === id; })[0] || R.PRODUCTS[0]; }
   function orderText(s) {
     var p = prodOf(s.product);
-    return '[RE:NPL 24 주문서]\n' +
+    return '[LLANO Discovery 주문서]\n' +
       '주문번호: ' + s.id + '\n접수시각: ' + s.at + '\n' +
       '상품: ' + s.productName + '\n결제금액: ' + (s.amount ? s.amount.toLocaleString('ko-KR') + '원' : '상담 후 안내') + '\n' +
       '사건/지역: ' + (s.caseNo || '-') + '\n예산: ' + (s.budget || '-') + '\n' +
@@ -1762,7 +1817,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var hasAny = rows || links;
     return '<div class="pay-box"><div class="ph"><b>Payment</b><span class="amt">' + (s.amount ? s.amount.toLocaleString('ko-KR') + '원' : '상담 후 안내') + '</span></div>' +
       (hasAny ? rows + (links ? '<div class="pay-links">' + links + '</div>' : '') +
-        '<div style="font-size:10px;color:#7a5a21;margin-top:8px;line-height:1.6">' + R.esc(C.payNote || '') + '</div>'
+        '<div style="font-size:10px;color:#2F5C3B;margin-top:8px;line-height:1.6">' + R.esc(C.payNote || '') + '</div>'
         : '<div class="pay-wait">결제 링크/계좌 설정 대기 — 아래 문의 채널로 즉시 안내드립니다.</div>') +
       '</div>';
   }
@@ -1807,7 +1862,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (C.endpoint) {
       jobs.push(fetch(C.endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(Object.assign({ _subject: '[RE:NPL] ' + s.name + ' · ' + s.productName }, payloadOf(s)))
+        body: JSON.stringify(Object.assign({ _subject: '[LLANO] ' + s.name + ' · ' + s.productName }, payloadOf(s)))
       }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return 'endpoint'; }));
     }
     if (C.tgToken && C.tgChat) {
@@ -1831,17 +1886,17 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (withActions) {
       actions = '<div class="rc-actions">' +
         (C.phone ? '<a class="btn btn-gold" href="' + smsHref(txt) + '">문자로 주문서 보내기</a>' : '<button class="btn btn-gold" id="rcCopy">주문서 복사</button>') +
-        (C.email ? '<a class="btn btn-line" href="' + mailHref('[RE:NPL] ' + s.name + ' 주문 ' + s.id, txt) + '">메일로 보내기</a>' : '') +
+        (C.email ? '<a class="btn btn-line" href="' + mailHref('[LLANO] ' + s.name + ' 주문 ' + s.id, txt) + '">메일로 보내기</a>' : '') +
         '<button class="btn btn-line" id="rcKakao">카톡으로 보내기</button>' +
-        '<button class="btn btn-line" id="rcCopy2">주문서 복사</button>' +
+        (C.phone ? '<button class="btn btn-line" id="rcCopy2">주문서 복사</button>' : '') +
         '<button class="btn btn-line" id="rcSave">접수증 저장</button>' +
         '<button class="btn btn-navy" id="rcNew">새 주문 작성</button></div>' +
-        '<p class="rc-tip">문자·메일은 휴대폰의 문자/메일 앱이 열립니다. 전송 후 창을 닫아도 접수증은 저장해 두실 수 있습니다.</p>';
+        '<p class="rc-tip">' + ((C.phone || C.email) ? '문자·메일은 휴대폰의 문자/메일 앱이 열립니다. ' : '주문서 복사로 문자·카톡에 붙여넣을 수 있습니다. ') + '전송 후 창을 닫아도 접수증은 저장해 두실 수 있습니다.</p>';
     }
     $('#receiptBody').innerHTML =
       '<div class="receipt"><div class="ok-ico">✓</div><h2>주문이 접수되었습니다</h2>' +
       '<p class="rsub">주문번호를 저장해 두세요. 확인 후 순서대로 연락드립니다.</p>' +
-      '<div class="rc-card"><div class="rc-head"><span>ORDER RECEIPT</span><b>' + R.esc(s.id) + '</b></div>' +
+      '<div class="rc-card"><div class="rc-head">' + R.logoSvg('ll-dark', 19) + '<span>ORDER RECEIPT</span><b>' + R.esc(s.id) + '</b></div>' +
       '<div class="rc-body">' +
         '<div class="rc-row"><span>접수 시각</span><b>' + R.esc(s.at) + '</b></div>' +
         '<div class="rc-row"><span>주문 상품</span><b>' + R.esc(s.productName) + '</b></div>' +
@@ -1957,7 +2012,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     cfgKeys().forEach(function (k) { var el = $('#c-' + k); if (el) el.addEventListener('input', updateSnippet); });
     $('#cfgSave').onclick = function () {
       var patch = {}; cfgKeys().forEach(function (k) { var el = $('#c-' + k); if (el) patch[k] = el.value.trim(); });
-      if (!patch.brand) patch.brand = 'RE:NPL 24';
+      if (!patch.brand) patch.brand = 'LLANO Discovery';
       saveCfg(patch); updateSnippet(); toast('설정을 저장했습니다. 주문 접수증과 홍보 글에 반영됩니다.');
     };
     $('#cfgReset').onclick = function () { try { localStorage.removeItem(LS_CFG); } catch (e) {} location.reload(); };
@@ -2119,13 +2174,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   function downloadHtml() {
     if (!lastGen) { toast('먼저 리포트를 생성해 주세요.', true); return; }
-    var css = '.report-doc{font-family:-apple-system,"Malgun Gothic",sans-serif;color:#16222e;max-width:800px;margin:0 auto;padding:26px;line-height:1.6;font-size:12.5px}' +
-      '.rp-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #081320;padding-bottom:14px}.rp-brand{font-family:monospace;font-size:9.5px;letter-spacing:.15em;color:#b08d57}' +
-      '.rp-head h2{font-size:23px;margin:6px 0 4px}.rp-head .sub{font-size:11.5px;color:#6d7f90}.rp-stamp{border:1px solid #e6d5b8;background:#fdfaf4;padding:9px 12px;text-align:center;min-width:100px}.rp-stamp b{font-size:17px;color:#8a6836}.rp-stamp span{font-family:monospace;font-size:8px;color:#9a7c46}' +
-      '.rp-meta{display:flex;justify-content:space-between;font-family:monospace;font-size:8.5px;color:#93a3b2;padding:6px 0}.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#dde3ea;border:1px solid #dde3ea;margin:16px 0}.rp-kpi{background:#fff;padding:10px}.rp-kpi span{font-family:monospace;font-size:8.5px;color:#6d7f90;display:block}.rp-kpi b{font-size:14px}.rp-kpi b.ok{color:#1c7a52}.rp-kpi b.red{color:#a83226}' +
-      '.rp-h{font-size:12.5px;margin:20px 0 7px;padding-bottom:4px;border-bottom:1px solid #081320}.rp-h span{display:none}table.rt{width:100%;border-collapse:collapse;font-size:11.5px}table.rt th,table.rt td{border:1px solid #e9eef3;padding:6px 8px;text-align:left}table.rt th{background:#f5f7fa;font-size:10.5px;width:25%}table.rt td.num{text-align:right}table.rt tr.total td,table.rt tr.total th{background:#faf6ee;font-weight:700}table.rt thead th{text-align:center}' +
-      '.rp-two,.rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ai-box{border:1px solid #dde3ea;background:#f7f8fa;padding:10px;margin-top:7px}.ai-box .val{font-size:17px;font-weight:700}.ai-box .f{font-family:monospace;font-size:9px;color:#5a6d7e;margin-top:4px;background:#fff;padding:5px}.tl{border-left:1px solid #e6d5b8;padding-left:13px}.tl .pt{margin-bottom:8px}.tl .d{font-family:monospace;font-size:8.5px;color:#6d7f90}.tl .t{font-size:11.5px}' +
-      '.rp-list li{font-size:11.5px;margin-bottom:4px}.rp-tip{background:#fdfaf4;border:1px solid #efe2c9;padding:9px;font-size:10.5px;color:#6b5a3c;margin-top:8px}.rp-foot{margin-top:20px;border-top:1px solid #dde3ea;padding-top:10px;font-size:9px;color:#6d7f90}.rp-cta{display none}@media print{@page{margin:13mm}}';
+    var css = '.report-doc{font-family:-apple-system,"Malgun Gothic",sans-serif;color:#16202A;max-width:800px;margin:0 auto;padding:26px;line-height:1.6;font-size:12.5px}' +
+      '.rp-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #081320;padding-bottom:14px}.rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:9px}.rp-brand .ll-logo{height:30px;width:143px}.rp-brand span{font-family:monospace;font-size:8.5px;letter-spacing:.15em;color:#93a3b2;padding-left:11px;border-left:1px solid #dde3ea}' +
+      '.ll-logo{display:block}.ll-logo .w{fill:#2B8A3E}.ll-logo .r{stroke:#2B8A3E;fill:none}.ll-logo .s{fill:#374151}' +
+      '.rp-head h2{font-size:23px;margin:6px 0 4px}.rp-head .sub{font-size:11.5px;color:#6d7f90}.rp-stamp{border:1px solid #CFE2D5;background:#FAFBF6;padding:9px 12px;text-align:center;min-width:100px}.rp-stamp b{font-size:17px;color:#237F38}.rp-stamp span{font-family:monospace;font-size:8px;color:#4C7D5B}' +
+      '.rp-meta{display:flex;justify-content:space-between;font-family:monospace;font-size:8.5px;color:#93a3b2;padding:6px 0}.rp-meta .srcs{display:flex;gap:4px;flex-wrap:wrap}.src{display:inline-block;padding:1px 5px;border:1px solid #e2e8ee;background:#f5f7fa;border-radius:2px;font-family:monospace;font-size:8px;color:#5a6d7e}.rp-head .sub{display:block}.rp-stamp b{display:block}.rp-stamp span{display:block}.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#dde3ea;border:1px solid #dde3ea;margin:16px 0}.rp-kpi{background:#fff;padding:10px}.rp-kpi span{font-family:monospace;font-size:8.5px;color:#6d7f90;display:block}.rp-kpi b{font-size:14px}.rp-kpi b.ok{color:#1c7a52}.rp-kpi b.red{color:#a83226}' +
+      '.rp-h{font-size:12.5px;margin:20px 0 7px;padding-bottom:4px;border-bottom:1px solid #081320}.rp-h span{display:none}table.rt{width:100%;border-collapse:collapse;font-size:11.5px}table.rt th,table.rt td{border:1px solid #e9eef3;padding:6px 8px;text-align:left}table.rt th{background:#f5f7fa;font-size:10.5px;width:25%}table.rt td.num{text-align:right}table.rt tr.total td,table.rt tr.total th{background:#F4F8F3;font-weight:700}table.rt thead th{text-align:center}' +
+      '.rp-two,.rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ai-box{border:1px solid #dde3ea;background:#f7f8fa;padding:10px;margin-top:7px}.ai-box .val{font-size:17px;font-weight:700}.ai-box .f{font-family:monospace;font-size:9px;color:#5a6d7e;margin-top:4px;background:#fff;padding:5px}.tl{border-left:1px solid #CFE2D5;padding-left:13px}.tl .pt{margin-bottom:8px}.tl .d{font-family:monospace;font-size:8.5px;color:#6d7f90}.tl .t{font-size:11.5px}' +
+      '.rp-list li{font-size:11.5px;margin-bottom:4px}.rp-tip{background:#FAFBF6;border:1px solid #D6E7DA;padding:9px;font-size:10.5px;color:#3D5643;margin-top:8px}.rp-foot{margin-top:20px;border-top:1px solid #dde3ea;padding-top:10px;font-size:9px;color:#6d7f90}.rp-cta{display none}@media print{@page{margin:13mm}}';
     var doc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + R.esc(lastGen.p.name) + ' 리포트</title><style>' + css + '</style></head><body>' + lastGen.html + '</body></html>';
     var blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -2201,10 +2257,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var pt = $('#publicTopbar'); if (pt) pt.classList.toggle('hidden', admin);
     $('#publicView').classList.toggle('hidden', admin);
     if (admin) {
-      document.title = '관리자 데스크 — RE:NPL 24';
+      document.title = '관리자 데스크 — LLANO Discovery';
       if (h === '#admin-report') switchTab('report'); else if (h === '#admin-inbox') switchTab('inbox'); else if (h === '#admin-config') switchTab('config');
       window.scrollTo(0, 0);
-    } else { document.title = 'RE:NPL 24 — 경매·NPL 권리·수익률 리서치 | 24시간 자동 접수'; }
+    } else { document.title = 'LLANO Discovery — 경매·NPL 권리·수익률 리서치 | 24시간 자동 접수'; }
   }
 
   function init() {
