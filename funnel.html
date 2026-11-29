@@ -514,6 +514,53 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
 .pay-note{font-size:12.5px;line-height:1.75}
 footer{font-size:12.5px;line-height:1.85}
 
+/* ================= 혼자서 진행 가이드 · 서류 센터 ================= */
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.flow-item{display:grid;grid-template-columns:64px 1fr;gap:22px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:24px 26px;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:.16s}
+.flow-item:hover{border-color:#BFDCC8;box-shadow:0 10px 26px rgba(15,23,42,.06)}
+.flow-n{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#EFF7F1;color:#1E7A37;font-weight:800;font-size:16px;border:1px solid #CFE2D5;font-variant-numeric:tabular-nums}
+.flow-when{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:#237F38;font-weight:700}
+.flow-body h3{font-size:19px;margin:7px 0 12px;letter-spacing:-.03em;color:#0F172A;line-height:1.45}
+.flow-checks{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.flow-checks label{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;line-height:1.7;color:#334155;cursor:pointer}
+.flow-checks input{margin-top:4px;width:17px;height:17px;accent-color:#237F38;flex:0 0 17px}
+.flow-checks input:checked~span{color:#8A99AA}
+.flow-tip{margin-top:14px;font-size:13.5px;color:#4B5B6B;background:#F8FAFC;border:1px solid #EEF2F6;border-radius:6px;padding:12px 14px;line-height:1.75}
+.flow-tip b{color:#0F172A}
+
+.doc-head{margin:52px 0 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.doc-head h3{font-size:24px;letter-spacing:-.03em;color:#0F172A;line-height:1.4}
+.doc-head p{font-size:14px;color:#64748B;margin-top:8px;max-width:660px;line-height:1.75}
+.doc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.doc-card{background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:23px 21px;display:flex;flex-direction:column;gap:9px;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:.15s}
+.doc-card:hover{border-color:#BFDCC8;box-shadow:0 12px 28px rgba(15,23,42,.07);transform:translateY(-2px)}
+.doc-card .dn{font-family:var(--mono);font-size:11px;color:#237F38;font-weight:700;letter-spacing:.1em}
+.doc-card h4{font-size:16.5px;line-height:1.5;letter-spacing:-.03em;color:#0F172A}
+.doc-card p{font-size:13.5px;color:#475569;line-height:1.7;flex:1}
+.doc-actions{display:flex;gap:7px;margin-top:4px}
+.doc-actions .btn{flex:1;padding:11px 12px;font-size:13px}
+
+/* 서류 작성 레이어 */
+.doc-sheet{max-width:980px}
+.doc-form{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-bottom:22px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:18px}
+.doc-form .full{grid-column:1/-1}
+.doc-form label{display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:6px}
+.doc-form input{width:100%;border:1px solid #CBD5E1;border-radius:4px;padding:11px 13px;font-size:14.5px;font-family:inherit;color:#0F172A;background:#fff}
+.doc-form input:focus{outline:0;border-color:#237F38;box-shadow:0 0 0 3px rgba(35,127,56,.14)}
+.doc-paper{background:#fff;border:1px solid #E2E8F0;border-radius:4px;padding:36px 38px;box-shadow:0 1px 2px rgba(15,23,42,.04);font-size:14px;line-height:1.85;color:#1E293B}
+.doc-paper h1{font-size:22px;text-align:center;letter-spacing:.12em;margin-bottom:6px;color:#0F172A}
+.doc-paper .sub{text-align:center;font-size:12.5px;color:#64748B;margin-bottom:24px;letter-spacing:.02em}
+.doc-paper h2{font-size:15px;margin:24px 0 9px;padding-bottom:6px;border-bottom:1px solid #E2E8F0;color:#0F172A}
+.doc-paper table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13.5px}
+.doc-paper th,.doc-paper td{border:1px solid #CBD5E1;padding:9px 11px;text-align:left;vertical-align:top;line-height:1.7}
+.doc-paper th{background:#F8FAFC;width:132px;font-weight:700;color:#334155}
+.doc-paper ul,.doc-paper ol{padding-left:20px;margin:8px 0}
+.doc-paper li{margin-bottom:6px}
+.doc-paper .sign{text-align:right;margin-top:28px;line-height:2.1}
+.doc-paper .note{font-size:12.5px;color:#64748B;border-top:1px dashed #CBD5E1;margin-top:22px;padding-top:12px;line-height:1.75}
+.doc-paper .blank{display:inline-block;min-width:120px;border-bottom:1px solid #94A3B8;margin:0 4px}
+.doc-note{font-size:12.5px;color:#64748B;margin-top:16px;line-height:1.75}
+
 /* responsive */
 @media(max-width:1000px){
   .brand-svc{display:none}
@@ -541,6 +588,11 @@ footer{font-size:12.5px;line-height:1.85}
   .sec{padding:60px 0}
   .sec-head h2{font-size:26px}
   .sec-head p{font-size:15px}
+  .flow-item{grid-template-columns:1fr;gap:14px;padding:22px 18px}
+  .doc-grid{grid-template-columns:1fr}
+  .doc-form{grid-template-columns:1fr;padding:14px}
+  .doc-head h3{font-size:21px}
+  .doc-paper{padding:26px 20px}
   .rp-kpis{grid-template-columns:1fr 1fr}
   .rp-head{flex-direction:column}
   .rp-two,.rp-cols{grid-template-columns:1fr}
@@ -569,6 +621,12 @@ footer{font-size:12.5px;line-height:1.85}
   body.print-receipt #receiptLayer{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
   body.print-receipt #receiptLayer .sheet{box-shadow:none;border-radius:0;max-width:none;animation:none}
   body.print-receipt #receiptLayer .sheet-bar,body.print-receipt .rc-actions{display:none}
+  body.print-doc .topbar,body.print-doc .hero,body.print-doc .sec,body.print-doc .form-sec,body.print-doc footer,body.print-doc #reportLayer,body.print-doc #receiptLayer,body.print-doc #adminView,body.print-doc #helpLayer{display:none!important}
+  body.print-doc #docLayer{position:static;display:block!important;background:#fff;padding:0;overflow:visible;backdrop-filter:none}
+  body.print-doc #docLayer .sheet{box-shadow:none;border-radius:0;max-width:none;animation:none}
+  body.print-doc #docLayer .sheet-body{padding:0}
+  body.print-doc #docLayer .sheet-bar,body.print-doc .doc-form,body.print-doc .doc-note{display:none!important}
+  body.print-doc .doc-paper{border:0!important;box-shadow:none!important;padding:0!important}
   .rp-kpi,table.rt th,.rp-tip,.rc-card,.rc-foot,.pay-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ll-logo,.ll-logo *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .rp-brand{margin-bottom:8px}
@@ -595,6 +653,7 @@ footer{font-size:12.5px;line-height:1.85}
     <nav class="topnav" id="topnav">
       <a href="#segments">고객 상황</a>
       <a href="#research">분석 리포트</a>
+      <a href="#selfserve">진행 가이드</a>
       <a href="#method">산출 기준</a>
       <a href="#products">이용 상품</a>
       <a href="#apply">24시간 접수</a>
@@ -702,11 +761,103 @@ footer{font-size:12.5px;line-height:1.85}
   </div>
 </section>
 
+<!-- ============ STEP 4 : 혼자서도 진행 가이드 + 서류 센터 ============ -->
+<section class="sec" id="selfserve">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">Step 04 · Self-serve Kit</span>
+      <h2>리포트를 받은 뒤, 혼자서도 척척 진행하도록.</h2>
+      <p>입찰 전 확인부터 잔금·명도까지 실제 순서를 5단계 체크리스트로 정리했고, 현장에서 바로 쓰는 서류 5종을 화면에서 작성해 인쇄하거나 파일로 저장할 수 있게 만들었습니다. 순서만 따라오시면 리서치 데스크 없이도 진행됩니다.</p>
+    </div>
+
+    <ol class="flow" id="flowList">
+      <li class="flow-item">
+        <div class="flow-n">01</div>
+        <div class="flow-body">
+          <div class="flow-when">D-14 ~ D-3 · 입찰 전 확인</div>
+          <h3>사도 되는 물건인지 먼저 가립니다</h3>
+          <ul class="flow-checks">
+            <li><label><input type="checkbox" data-k="f1a"><span>매각물건명세서·현황조사서로 점유자·배당요구·인수되는 권리를 확인</span></label></li>
+            <li><label><input type="checkbox" data-k="f1b"><span>등기부등본 갑구 최상위(말소기준권리)와 인수 권리(유치권·법정지상권·대항력 임차인) 확인</span></label></li>
+            <li><label><input type="checkbox" data-k="f1c"><span>최저매각가격·유찰 횟수, 예상 낙찰가로 실투자금(취득세 4.6%·등기·명도·이자) 계산</span></label></li>
+            <li><label><input type="checkbox" data-k="f1d"><span>잔금 기일(허가결정 후 1개월 내외)까지 자금·대출 가능 여부를 은행에 먼저 확인</span></label></li>
+          </ul>
+          <div class="flow-tip">체크가 끝나면 이 페이지의 <b>무료 샘플 리포트</b>나 <b>권리·수익률 리포트</b>로 같은 숫자를 다시 확인하세요. 인수 권리가 하나라도 있으면 입찰가를 다시 계산해야 합니다.</div>
+        </div>
+      </li>
+      <li class="flow-item">
+        <div class="flow-n">02</div>
+        <div class="flow-body">
+          <div class="flow-when">입찰 당일 · 법원 경매계</div>
+          <h3>준비물과 입찰표만 들고 가면 됩니다</h3>
+          <ul class="flow-checks">
+            <li><label><input type="checkbox" data-k="f2a"><span>신분증(주민등록증·운전면허증), 도장 또는 서명</span></label></li>
+            <li><label><input type="checkbox" data-k="f2b"><span>입찰보증금 = 최저매각가격의 10% (자기앞수표 또는 법원 지정 납부수단)</span></label></li>
+            <li><label><input type="checkbox" data-k="f2c"><span>대리입찰 시 위임장·인감증명서·대리인 신분증 (배우자·직계 제한 여부는 법원 안내 확인)</span></label></li>
+            <li><label><input type="checkbox" data-k="f2d"><span>입찰표에 사건번호·물건번호·입찰가격(숫자와 한글 병기) 기재 후 밀봉</span></label></li>
+          </ul>
+          <div class="flow-tip">입찰표는 <b>① 경매 기일입찰표 작성 예시 &amp; 준비물 체크표</b>를 열면 그대로 따라 쓸 수 있습니다.</div>
+        </div>
+      </li>
+      <li class="flow-item">
+        <div class="flow-n">03</div>
+        <div class="flow-body">
+          <div class="flow-when">매각결정기일 · 허가결정 후 1개월</div>
+          <h3>매각허가와 대출을 같은 주에 정리합니다</h3>
+          <ul class="flow-checks">
+            <li><label><input type="checkbox" data-k="f3a"><span>매각결정기일 최고가매수신고인 출석, 허가결정 후 7일 내 항고 없으면 확정</span></label></li>
+            <li><label><input type="checkbox" data-k="f3b"><span>매각허가결정문·납부서로 경락잔금대출 심사 신청 (허가 전에 은행 상담을 먼저)</span></label></li>
+            <li><label><input type="checkbox" data-k="f3c"><span>잔금 납부일·대출 실행일·등기 접수일을 한 날로 묶어 일정 확정</span></label></li>
+            <li><label><input type="checkbox" data-k="f3d"><span>취득세 신고(취득일부터 60일 내)·등기 필요 경비 준비</span></label></li>
+          </ul>
+          <div class="flow-tip">대출이 매각허가보다 늦어지면 입찰보증금을 잃을 수 있습니다. 허가 전에 <b>가승인</b>을 받아 두세요.</div>
+        </div>
+      </li>
+      <li class="flow-item">
+        <div class="flow-n">04</div>
+        <div class="flow-body">
+          <div class="flow-when">잔금일 · 소유권이전등기</div>
+          <h3>잔금 납부와 등기까지 한 번에 끝냅니다</h3>
+          <ul class="flow-checks">
+            <li><label><input type="checkbox" data-k="f4a"><span>법원에 잔금 납부 → 매각허가결정·납부확인서로 등기촉탁 신청</span></label></li>
+            <li><label><input type="checkbox" data-k="f4b"><span>등기완료 후 등기사항전부증명서·확정일자 출력해 보관</span></label></li>
+            <li><label><input type="checkbox" data-k="f4c"><span>관리비·재산세·수도광열 정산, 보험 가입(화재·누수)</span></label></li>
+            <li><label><input type="checkbox" data-k="f4d"><span>현장 점검으로 누수·파손·공과금 채납 확인 후 수리 견적</span></label></li>
+          </ul>
+        </div>
+      </li>
+      <li class="flow-item">
+        <div class="flow-n">05</div>
+        <div class="flow-body">
+          <div class="flow-when">인도 · 점유자 명도</div>
+          <h3>협의로 풀고, 안 되면 인도명령으로</h3>
+          <ul class="flow-checks">
+            <li><label><input type="checkbox" data-k="f5a"><span>명도 협의 안내문·내용증명 발송으로 이삿날·이사비 협의 시도</span></label></li>
+            <li><label><input type="checkbox" data-k="f5b"><span>협의 불발 시 잔금 납부 후 <b>인도명령</b> 신청 (확정판결 없이 가능)</span></label></li>
+            <li><label><input type="checkbox" data-k="f5c"><span>인도명령 확정 후 집행관 강제집행, 명도 비용·보관 이삿짐 예산 확보</span></label></li>
+            <li><label><input type="checkbox" data-k="f5d"><span>인도 완료 후 도어락·시설 점검, 재임대 또는 매도 준비</span></label></li>
+          </ul>
+          <div class="flow-tip">명도 협의가 길어지면 비용이 그대로 늘어납니다. <b>② 안내문</b> → <b>③ 인도명령 신청서</b> 순서로 바로 넘어가세요.</div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="doc-head">
+      <div>
+        <h3>필수 서류 양식 5종 — 화면에서 작성하고 바로 인쇄</h3>
+        <p>빈칸을 채우면 서류가 그 자리에서 완성됩니다. 인쇄하거나 PDF로 저장하고, 필요하면 HTML 파일로 내려받아 보관하세요. 모두 공개 표준 양식에 기반한 작성 보조 자료이며 법률 대리가 아닙니다.</p>
+      </div>
+      <a class="btn btn-line btn-sm" href="#apply">진행이 어려우면 접수하기 →</a>
+    </div>
+    <div class="doc-grid" id="docGrid"></div>
+  </div>
+</section>
+
 <!-- ============ 신청 ============ -->
 <section class="form-sec" id="apply">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">Step 04 · 24/7 Intake</span>
+      <span class="tag">Step 05 · 24/7 Intake</span>
       <h2>24시간 접수 — 새벽에도 접수증이 발급됩니다.</h2>
       <p>영업시간이 없습니다. 접수 내용은 담당자 설정에 따라 즉시 전송되며, 전송 수단이 연결되지 않은 경우에도 주문서를 원클릭으로 보내실 수 있습니다.</p>
     </div>
@@ -840,6 +991,7 @@ footer{font-size:12.5px;line-height:1.85}
       <div class="foot-links">
         <a href="#segments">고객 상황</a>
         <a href="#research">분석 리포트</a>
+        <a href="#selfserve">진행 가이드</a>
         <a href="#method">산출 기준</a>
         <a href="#apply">24시간 접수</a>
         <a href="#admin" id="adminLink">관리자 모드</a>
@@ -869,6 +1021,22 @@ footer{font-size:12.5px;line-height:1.85}
       <button class="icon-btn" id="receiptClose">닫기 ✕</button>
     </div>
     <div class="sheet-body" id="receiptBody"></div>
+  </div>
+</div>
+
+<div class="layer" id="docLayer" role="dialog" aria-modal="true" aria-label="서류 작성·인쇄">
+  <div class="sheet doc-sheet">
+    <div class="sheet-bar">
+      <span class="t" id="docBarTitle">서류 작성</span>
+      <button class="icon-btn" id="docPrint">인쇄 / PDF 저장</button>
+      <button class="icon-btn" id="docSave">HTML 저장</button>
+      <button class="icon-btn" id="docClose">닫기 ✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="doc-form" id="docForm"></div>
+      <div class="doc-paper" id="docPaper"></div>
+      <p class="doc-note" id="docNote">※ 본 양식은 공개 표준 양식에 기반한 작성 보조 자료입니다. 법률 대리·중개·투자자문이 아니며, 제출 전 관할 법원·기관의 최신 안내와 발급용 서류를 확인하시기 바랍니다.</p>
+    </div>
   </div>
 </div>
 
@@ -2404,5 +2572,361 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<script>
+/* =====================================================================
+   혼자서 진행 가이드 · 필수 서류 센터 (독립 모듈)
+   ===================================================================== */
+(function () {
+  var D = document;
+  function $(s) { return D.querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function val(o, k, ph) {
+    var v = (o[k] || '').trim();
+    return v ? esc(v) : '<span class="blank">' + esc(ph || '　　　　') + '</span>';
+  }
+  function today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  var DOCS = [
+    {
+      id: 'bid',
+      no: '①',
+      title: '경매 기일입찰표 작성 예시 & 준비물 체크표',
+      desc: '법원에 내는 입찰표를 그대로 따라 쓰는 예시와, 당일 들고 갈 준비물을 한 장으로 정리했습니다.',
+      fields: [
+        { k: 'court', label: '법원', ph: '예: 서울북부지방법원 경매계' },
+        { k: 'caseNo', label: '사건번호', ph: '예: 2025타경13779' },
+        { k: 'itemNo', label: '물건번호', ph: '예: 1' },
+        { k: 'bidDate', label: '매각기일', ph: '예: 2026-12-08 10:00' },
+        { k: 'price', label: '입찰가격(원)', ph: '예: 656,000,000' },
+        { k: 'priceKor', label: '입찰가격(한글)', ph: '예: 육억오천육백만' },
+        { k: 'name', label: '입찰자 성명', ph: '예: 홍길동' },
+        { k: 'rrn', label: '주민등록번호', ph: '예: 690723-1******' },
+        { k: 'addr', label: '주소', ph: '예: 서울시 도봉구 도봉로 100' },
+        { k: 'phone', label: '연락처', ph: '예: 010-0000-0000' }
+      ],
+      render: function (v) {
+        return '' +
+          '<h1>경 매 기 일 입 찰 표</h1>' +
+          '<p class="sub">작성 예시 · 입찰 당일 봉투에 밀봉하여 제출</p>' +
+          '<table>' +
+          '<tr><th>법원</th><td>' + val(v, 'court', '법원명') + '</td></tr>' +
+          '<tr><th>사건번호</th><td>' + val(v, 'caseNo', '2026타경000') + '</td></tr>' +
+          '<tr><th>물건번호</th><td>' + val(v, 'itemNo', '1') + '</td></tr>' +
+          '<tr><th>매각기일</th><td>' + val(v, 'bidDate', '날짜·시간') + '</td></tr>' +
+          '<tr><th>입찰가격</th><td><b>' + val(v, 'price', '금액') + ' 원</b><br>(' + val(v, 'priceKor', '한글 금액') + ')</td></tr>' +
+          '<tr><th>입찰자</th><td>' + val(v, 'name', '성명') + '</td></tr>' +
+          '<tr><th>주민등록번호</th><td>' + val(v, 'rrn', '주민번호') + '</td></tr>' +
+          '<tr><th>주소</th><td>' + val(v, 'addr', '주소') + '</td></tr>' +
+          '<tr><th>연락처</th><td>' + val(v, 'phone', '연락처') + '</td></tr>' +
+          '</table>' +
+          '<p>위 물건에 대하여 위 금액으로 입찰합니다.</p>' +
+          '<div class="sign">' + today() + '<br>입찰자 ' + val(v, 'name', '성명') + ' (인)</div>' +
+          '<h2>당일 준비물 체크표</h2>' +
+          '<ul>' +
+          '<li>신분증(주민등록증·운전면허증) — 본인 확인용</li>' +
+          '<li>도장 또는 서명 — 입찰표·확인서에 날인</li>' +
+          '<li>입찰보증금 = 최저매각가격의 10% (자기압수표·현금 등 법원 지정 수단)</li>' +
+          '<li>대리입찰 시: 위임장, 인감증명서, 대리인 신분증 (배우자·직계 제한 여부는 법원에 확인)</li>' +
+          '<li>입찰표 기재 후 봉투에 밀봉 — 개봉된 입찰표는 무효</li>' +
+          '<li>입찰 시간 30분 전 도착 — 경매계 위치·입찰 장소 확인</li>' +
+          '</ul>' +
+          '<p class="note">※ 입찰가격은 숫자와 한글을 함께 적습니다. 숫자만 있거나 한글만 있으면 무효가 될 수 있고, 정정은 인장을 찍어야 합니다. 최저매각가격 미만 입찰은 무효입니다.</p>';
+      }
+    },
+    {
+      id: 'vacate',
+      no: '②',
+      title: '점유자 명도 협의 안내문 / 내용증명 초안',
+      desc: '잔금을 낸 뒤 점유자에게 인도를 요청하는 안내문입니다. 우체국 내용증명으로 보내면 발송 사실이 증빙으로 남습니다.',
+      fields: [
+        { k: 'toName', label: '받는 사람(점유자)', ph: '예: 김점유' },
+        { k: 'property', label: '물건 소재지', ph: '예: 서울시 도봉구 도봉로136가길 68 106동 202호' },
+        { k: 'payDate', label: '잔금 납부일', ph: '예: 2026-12-20' },
+        { k: 'moveDate', label: '인도 요청일', ph: '예: 2027-01-15' },
+        { k: 'fromName', label: '보내는 사람', ph: '예: 홍길동' },
+        { k: 'contact', label: '연락처', ph: '예: 010-0000-0000' }
+      ],
+      render: function (v) {
+        return '' +
+          '<h1>안 내 문</h1>' +
+          '<p class="sub">점유자 명도 협의 요청</p>' +
+          '<table><tr><th>수신</th><td>' + val(v, 'toName', '점유자 성명') + '</td></tr>' +
+          '<tr><th>발신</th><td>' + val(v, 'fromName', '소유자 성명') + ' (' + val(v, 'contact', '연락처') + ')</td></tr>' +
+          '<tr><th>대상 물건</th><td>' + val(v, 'property', '물건 소재지') + '</td></tr>' +
+          '<tr><th>작성일</th><td>' + today() + '</td></tr></table>' +
+          '<h2>1. 사실관계</h2>' +
+          '<p>본인은 위 물건을 경매 절차를 통해 취득하였고, ' + val(v, 'payDate', '잔금 납부일') + ' 매각대금을 모두 납부하여 소유권을 취득하였습니다. 현재 위 물건은 귀하께서 점유 중인 것으로 확인됩니다.</p>' +
+          '<h2>2. 요청 사항</h2>' +
+          '<p>위 물건에 대한 소유권에 기하여, ' + val(v, 'moveDate', '인도 요청일') + '까지 위 물건을 인도하여 주시기 바랍니다. 인도 시까지의 협의(이사 일정·보관 물품·명도비 지원 여부)는 아래 연락처로 언제든 연락 주시면 조정하겠습니다.</p>' +
+          '<h2>3. 안내</h2>' +
+          '<p>기한 내 협의가 이루어지지 않을 경우, 법원에 인도명령을 신청하고 집행관을 통한 강제집행 절차를 진행하게 됩니다. 그 경우 집행 비용과 보관 비용이 발생하며, 이는 귀하께 불리하게 작용할 수 있습니다. 원만한 협의를 먼저 요청드립니다.</p>' +
+          '<div class="sign">' + today() + '<br>발신인 ' + val(v, 'fromName', '성명') + ' (인)</div>' +
+          '<p class="note">※ 내용증명 발송 방법: 같은 내용의 문서 2통을 작성해 우체국 창구에서 내용증명으로 보내면 1통은 발송인이 보관합니다. 등기·배달증명과 함께 보내면 도달 사실까지 남습니다. 이 안내문은 협의를 위한 초안이며 법률 자문이 아닙니다.</p>';
+      }
+    },
+    {
+      id: 'delivery',
+      no: '③',
+      title: '인도명령 신청서 작성 가이드 & 양식',
+      desc: '명도 협의가 안 될 때 법원에 내는 인도명령 신청서입니다. 잔금을 낸 뒤 사건번호로 바로 신청할 수 있습니다.',
+      fields: [
+        { k: 'court', label: '법원', ph: '예: 서울북부지방법원' },
+        { k: 'caseNo', label: '사건번호', ph: '예: 2025타경13779' },
+        { k: 'applicant', label: '신청인(소유자)', ph: '예: 홍길동' },
+        { k: 'applicantAddr', label: '신청인 주소', ph: '예: 서울시 도봉구 도봉로 100' },
+        { k: 'occupant', label: '피신청인(점유자)', ph: '예: 김점유 (주소 미상이면 기재 생략)' },
+        { k: 'property', label: '부동산 표시', ph: '예: 서울시 도봉구 도봉로136가길 68 106동 202호' }
+      ],
+      render: function (v) {
+        return '' +
+          '<h1>부동산 인도명령 신청서</h1>' +
+          '<p class="sub">민사집행법 제136조 · 경매 목적 부동산의 인도</p>' +
+          '<table>' +
+          '<tr><th>신청인</th><td>' + val(v, 'applicant', '성명') + '<br>' + val(v, 'applicantAddr', '주소') + '</td></tr>' +
+          '<tr><th>피신청인</th><td>' + val(v, 'occupant', '점유자 성명') + '</td></tr>' +
+          '<tr><th>사건</th><td>' + val(v, 'court', '법원') + ' ' + val(v, 'caseNo', '사건번호') + ' 부동산강제경매</td></tr>' +
+          '<tr><th>부동산</th><td>' + val(v, 'property', '부동산 표시') + '</td></tr>' +
+          '</table>' +
+          '<h2>신청 취지</h2>' +
+          '<p>피신청인은 위 부동산을 신청인에게 인도하라.<br>집행비용은 피신청인이 부담한다.</p>' +
+          '<h2>신청 이유</h2>' +
+          '<p>신청인은 위 사건의 경매절차에서 위 부동산을 매수하여 매각대금을 완납하고 소유권을 취득하였습니다. 그럼에도 피신청인이 위 부동산을 점유하고 있어, 인도를 구하기 위해 이 신청에 이르렀습니다.</p>' +
+          '<div class="sign">' + today() + '<br>신청인 ' + val(v, 'applicant', '성명') + ' (인)</div>' +
+          '<h2>첨부 서류</h2>' +
+          '<ul>' +
+          '<li>매각허가결정문 사본</li>' +
+          '<li>매각대금 완납 증명서(납부서) 사본</li>' +
+          '<li>등기사항전부증명서(말소된 등기 포함)</li>' +
+          '<li>신청인 신분증·인감증명서(법원 안내에 따라)</li>' +
+          '</ul>' +
+          '<p class="note">※ 인도명령은 잔금을 낸 뒤 담당 재판부에 신청합니다. 관할은 경매 사건을 진행한 법원이고, 신청서 접수 시 수수료가 있고 피신청인 주소로 송달됩니다. 주소가 확인되지 않으면 공시송달 절차가 필요할 수 있습니다.</p>';
+      }
+    },
+    {
+      id: 'dividend',
+      no: '④',
+      title: '임차인 권리신고 및 배당요구 체크리스트',
+      desc: '보증금을 돌려받기 위해 경매 절차에 참여하는 방법입니다. 배당요구 종기 전에 신고해야 배당 대상이 됩니다.',
+      fields: [
+        { k: 'caseNo', label: '사건번호(법원)', ph: '예: 2025타경13779 (서울북부지법)' },
+        { k: 'lessee', label: '임차인', ph: '예: 이임차' },
+        { k: 'deposit', label: '보증금', ph: '예: 2억 원' },
+        { k: 'moveIn', label: '전입일', ph: '예: 2023-03-01' },
+        { k: 'fixDate', label: '확정일자', ph: '예: 2023-03-02' },
+        { k: 'reqDate', label: '배당요구 신청일', ph: '예: 2026-12-10' }
+      ],
+      render: function (v) {
+        return '' +
+          '<h1>권리신고 및 배당요구 신청</h1>' +
+          '<p class="sub">임차인 보증금 회수를 위한 체크리스트</p>' +
+          '<table>' +
+          '<tr><th>사건</th><td>' + val(v, 'caseNo', '법원·사건번호') + '</td></tr>' +
+          '<tr><th>신고인</th><td>' + val(v, 'lessee', '임차인 성명') + '</td></tr>' +
+          '<tr><th>보증금</th><td>' + val(v, 'deposit', '금액') + '</td></tr>' +
+          '<tr><th>전입일</th><td>' + val(v, 'moveIn', '날짜') + '</td></tr>' +
+          '<tr><th>확정일자</th><td>' + val(v, 'fixDate', '날짜') + '</td></tr>' +
+          '<tr><th>신청일</th><td>' + val(v, 'reqDate', '날짜') + '</td></tr>' +
+          '</table>' +
+          '<h2>신청 전 체크</h2>' +
+          '<ul>' +
+          '<li>배당요구 종기가 지나지 않았는지 먼저 확인 — 종기 후에는 배당요구를 할 수 없습니다.</li>' +
+          '<li>임대차계약서, 주민등록등본(전입세대확인서), 확정일자부, 계약금·차임 입금 내역 준비</li>' +
+          '<li>우선변제 대상 여부 확인 — 건물 면적·지역에 따른 소액임차인 최우선변제 한도</li>' +
+          '<li>반대항력(대항력) 성립일이 말소기준권리보다 앞서는지 확인</li>' +
+          '</ul>' +
+          '<h2>필요 서류</h2>' +
+          '<ul>' +
+          '<li>권리신고 및 배당요구 신청서</li>' +
+          '<li>임대차계약서 사본(갱신·증액이 있으면 모두)</li>' +
+          '<li>주민등록등본 및 전입세대확인서</li>' +
+          '<li>확정일자부 등본·임대차계약서 원본 지참</li>' +
+          '<li>임차인 신분증, 인감 또는 서명</li>' +
+          '</ul>' +
+          '<div class="sign">' + today() + '<br>신고인 ' + val(v, 'lessee', '성명') + ' (인)</div>' +
+          '<p class="note">※ 배당요구는 담당 법원 집행관·경매계에 접수합니다. 신청서 양식과 접수 방법은 법원마다 안내가 다를 수 있으니 접수 전 전화로 확인하세요.</p>';
+      }
+    },
+    {
+      id: 'spec',
+      no: '⑤',
+      title: '매각물건명세서 · 등기부등본 3줄 요약',
+      desc: '어려운 서류를 세 줄로 읽는 법입니다. 이 세 가지만 확인하면 사도 되는 물건인지 대부분 갈립니다.',
+      fields: [
+        { k: 'caseNo', label: '사건번호', ph: '예: 2025타경13779' },
+        { k: 'property', label: '물건 표시', ph: '예: 서울시 도봉구 도봉로136가길 68 106동 202호' }
+      ],
+      render: function (v) {
+        return '' +
+          '<h1>매각물건명세서 · 등기부등본 핵심 3줄</h1>' +
+          '<p class="sub">' + val(v, 'caseNo', '사건번호') + ' · ' + val(v, 'property', '물건 표시') + '</p>' +
+          '<table>' +
+          '<tr><th>1줄 — 말소기준권리</th><td>등기부 갑구 가장 위(최선순위) 저당권·가압류의 접수일. 이보다 늦은 권리는 원칙적으로 매각으로 소멸합니다. 이 날짜보다 <b>앞선</b> 임차인이 있으면 대항력이 남을 수 있습니다.</td></tr>' +
+          '<tr><th>2줄 — 인수 권리</th><td>매각물건명세서의 “인수되는 권리”란. 유치권·법정지상권·대항력 있는 임차인의 보증금처럼 <b>낙찰자가 그대로 떠안는</b> 금액이므로 입찰가에서 빼야 합니다.</td></tr>' +
+          '<tr><th>3줄 — 점유와 배당요구</th><td>현황조사서의 점유자·점유 형태, 배당요구 신청 내역. 점유자가 있으면 명도 비용과 기간이 추가됩니다.</td></tr>' +
+          '</table>' +
+          '<h2>확인 순서</h2>' +
+          '<ol>' +
+          '<li>등기부 갑구 접수일 → 말소기준권리 확정</li>' +
+          '<li>매각물건명세서 “인수 권리” 확인 → 실투자금에 가산</li>' +
+          '<li>현황조사서 점유자 → 명도 비용·기간 계산</li>' +
+          '<li>실거래가·AI 감정가와 비교 → 입찰 상한 결정</li>' +
+          '</ol>' +
+          '<p class="note">※ 등기부등본은 반드시 발급본(열람이 아닌 발급)으로 확인하고, 명세서는 법원에 공고된 최신 판을 보세요. 모든 판단의 근거는 공적장부와 매각공고입니다.</p>';
+      }
+    }
+  ];
+
+  /* ---------- 서류 카드 ---------- */
+  function buildCards() {
+    var grid = $('#docGrid');
+    if (!grid) return;
+    grid.innerHTML = DOCS.map(function (d, i) {
+      return '<article class="doc-card">' +
+        '<div class="dn">DOC ' + (i + 1) + ' ' + d.no + '</div>' +
+        '<h4>' + esc(d.title) + '</h4>' +
+        '<p>' + esc(d.desc) + '</p>' +
+        '<div class="doc-actions">' +
+        '<button class="btn btn-line doc-open" data-doc="' + d.id + '">작성 · 인쇄</button>' +
+        '<button class="btn btn-gold doc-save-quick" data-doc="' + d.id + '">HTML 저장</button>' +
+        '</div></article>';
+    }).join('');
+    Array.prototype.forEach.call(grid.querySelectorAll('.doc-open'), function (b) {
+      b.onclick = function () { openDoc(b.getAttribute('data-doc')); };
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll('.doc-save-quick'), function (b) {
+      b.onclick = function () { openDoc(b.getAttribute('data-doc'), true); };
+    });
+  }
+
+  /* ---------- 체크리스트 저장 ---------- */
+  var FLOW_KEY = 'll_flow_v1';
+  function initFlow() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(FLOW_KEY) || '{}'); } catch (e) { saved = {}; }
+    Array.prototype.forEach.call(D.querySelectorAll('.flow-checks input[data-k]'), function (cb) {
+      var k = cb.getAttribute('data-k');
+      cb.checked = !!saved[k];
+      cb.addEventListener('change', function () {
+        var o = {};
+        Array.prototype.forEach.call(D.querySelectorAll('.flow-checks input[data-k]'), function (x) {
+          if (x.checked) o[x.getAttribute('data-k')] = 1;
+        });
+        try { localStorage.setItem(FLOW_KEY, JSON.stringify(o)); } catch (e) {}
+      });
+    });
+  }
+
+  /* ---------- 서류 작성 ---------- */
+  var cur = null, curVals = {};
+  function draftKey(id) { return 'll_doc_' + id; }
+  function loadDraft(id) {
+    try { return JSON.parse(localStorage.getItem(draftKey(id)) || '{}'); } catch (e) { return {}; }
+  }
+  function saveDraft(id, v) { try { localStorage.setItem(draftKey(id), JSON.stringify(v)); } catch (e) {} }
+
+  function paintPaper() {
+    if (!cur) return;
+    $('#docPaper').innerHTML = cur.render(curVals);
+  }
+
+  function openDoc(id, thenSave) {
+    var d = null;
+    for (var i = 0; i < DOCS.length; i++) if (DOCS[i].id === id) d = DOCS[i];
+    if (!d) return;
+    cur = d;
+    curVals = loadDraft(id);
+    $('#docBarTitle').textContent = '서류 작성 · ' + d.no + ' ' + d.title;
+    $('#docForm').innerHTML = d.fields.map(function (f, i) {
+      var cls = (d.fields.length % 2 === 1 && i === d.fields.length - 1) ? ' class="full"' : '';
+      return '<div' + cls + '><label for="df-' + d.id + '-' + f.k + '">' + esc(f.label) + '</label>' +
+        '<input id="df-' + d.id + '-' + f.k + '" data-f="' + f.k + '" placeholder="' + esc(f.ph) + '" value="' + esc(curVals[f.k] || '') + '"></div>';
+    }).join('');
+    paintPaper();
+    Array.prototype.forEach.call($('#docForm').querySelectorAll('input[data-f]'), function (inp) {
+      inp.addEventListener('input', function () {
+        curVals[inp.getAttribute('data-f')] = inp.value;
+        paintPaper();
+        saveDraft(d.id, curVals);
+      });
+    });
+    $('#docLayer').classList.add('on');
+    D.body.classList.add('no-scroll');
+    if (thenSave) saveHtml();
+  }
+
+  function closeDoc() {
+    $('#docLayer').classList.remove('on');
+    D.body.classList.remove('no-scroll');
+    cur = null;
+  }
+
+  function paperCss() {
+    return 'body{margin:0;background:#eef2f6;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;color:#1E293B}' +
+      '.paper{max-width:840px;margin:24px auto;background:#fff;padding:48px 54px;font-size:14px;line-height:1.9;box-shadow:0 2px 14px rgba(15,23,42,.09)}' +
+      '.paper h1{font-size:22px;text-align:center;letter-spacing:.12em;margin:0 0 6px;color:#0F172A}' +
+      '.paper .sub{text-align:center;font-size:12.5px;color:#64748B;margin-bottom:24px;letter-spacing:.02em}' +
+      '.paper h2{font-size:15px;margin:24px 0 9px;padding-bottom:6px;border-bottom:1px solid #E2E8F0;color:#0F172A}' +
+      '.paper table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13.5px}' +
+      '.paper th,.paper td{border:1px solid #CBD5E1;padding:9px 11px;text-align:left;vertical-align:top;line-height:1.7}' +
+      '.paper th{background:#F8FAFC;width:132px;font-weight:700;color:#334155}' +
+      '.paper ul,.paper ol{padding-left:20px;margin:8px 0}' +
+      '.paper li{margin-bottom:6px}' +
+      '.paper .sign{text-align:right;margin-top:28px;line-height:2.1}' +
+      '.paper .note{font-size:12.5px;color:#64748B;border-top:1px dashed #CBD5E1;margin-top:22px;padding-top:12px;line-height:1.75}' +
+      '.paper .blank{display:inline-block;min-width:120px;border-bottom:1px solid #94A3B8;margin:0 4px}' +
+      '@media print{body{background:#fff}.paper{margin:0;box-shadow:none;padding:0;max-width:none}}';
+  }
+
+  function saveHtml() {
+    if (!cur) return;
+    var t = cur.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 40);
+    var html = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(t) + '</title>' +
+      '<style>' + paperCss() + '</style></head><body><div class="paper">' + cur.render(curVals) + '</div></body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var a = D.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = t + '_' + today() + '.html';
+      D.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      if (window.RE24 && window.RE24.toast) window.RE24.toast('ok', 'HTML 파일을 저장했습니다', '내려받은 파일을 열어 인쇄하거나 그대로 보관하세요.');
+    } catch (e) {
+      var w = window.open('', '_blank');
+      if (w) { w.document.write(html); w.document.close(); }
+    }
+  }
+
+  function printDoc() {
+    D.body.classList.add('print-doc');
+    var done = function () { D.body.classList.remove('print-doc'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { try { window.print(); } catch (e) {} }, 80);
+  }
+
+  function init() {
+    buildCards();
+    initFlow();
+    var p = $('#docPrint'), s = $('#docSave'), c = $('#docClose');
+    if (p) p.onclick = printDoc;
+    if (s) s.onclick = saveHtml;
+    if (c) c.onclick = closeDoc;
+    D.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('#docLayer') && $('#docLayer').classList.contains('on')) closeDoc();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.LLDOCS = { open: openDoc, close: closeDoc };
+})();
+</script>
+
 </body>
 </html>
