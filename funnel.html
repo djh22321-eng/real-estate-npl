@@ -713,7 +713,13 @@ body{color:#334155}
 #publicTopbar .cta{background:#1D4ED8;border:1px solid #1D4ED8;color:#fff;font-size:13px;font-weight:900;padding:9px 15px;border-radius:6px;box-shadow:0 4px 12px rgba(29,78,216,.22);white-space:nowrap}
 #publicTopbar .cta:hover{background:#1E40AF;border-color:#1E40AF;box-shadow:0 6px 16px rgba(29,78,216,.28)}
 /* ---------- 헤더 CTA 3종 : 정회원 가입 · 분석 의뢰 · 무료 리포트 ---------- */
-.cta-group{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:2px}
+#publicTopbar .cta-group{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:2px}
+/* RE:NPL Pro 통합분석기 — 양방향 이동 버튼 (하단 .plate-analyzer-banner 참고) */
+#publicTopbar .cta-group .cta-pro{display:inline-flex;align-items:center;gap:5px;text-decoration:none;text-align:center;justify-content:center;
+  background:linear-gradient(135deg,#0F172A,#1E293B);border:1px solid #C9A15C;color:#F6E7C8;font-weight:900;
+  box-shadow:0 4px 12px rgba(15,23,42,.22)}
+#publicTopbar .cta-group .cta-pro:hover{background:linear-gradient(135deg,#1E293B,#334155);border-color:#E4C88A;color:#FFF7E6;box-shadow:0 6px 16px rgba(15,23,42,.28)}
+#publicTopbar .cta-group .cta-pro .cta-suf{font-size:10px;font-weight:800;color:#C9A15C;letter-spacing:-.01em}
 #publicTopbar .cta-group .cta{padding:9px 12px;font-size:12.5px;border-radius:7px;font-weight:900;letter-spacing:-.02em;box-shadow:none;line-height:1.15}
 #publicTopbar .cta-group .cta-member{background:linear-gradient(135deg,#1B7A37,#166534);border:1px solid #166534;color:#fff;box-shadow:0 4px 12px rgba(22,101,52,.24)}
 #publicTopbar .cta-group .cta-member:hover{background:linear-gradient(135deg,#166534,#14532D);border-color:#14532D;box-shadow:0 6px 16px rgba(22,101,52,.3)}
@@ -1064,6 +1070,14 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
   #publicTopbar .cta{padding:7px 9px;font-size:11px}
   .menu-btn{padding:5px 8px;font-size:12px}
 }
+@media(max-width:1500px){ #publicTopbar .topnav a{padding:8px 9px} }
+@media(max-width:1400px){
+  /* 좌표 간격이 좁을 때는 메뉴를 줄바꿈 대신 가로 스크롤로 두어 헤더가 화면을 넘치지 않게 합니다. */
+  #publicTopbar .topnav{min-width:0;flex:1 1 auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none}
+  #publicTopbar .topnav::-webkit-scrollbar{display:none}
+  #publicTopbar .topnav a{white-space:nowrap;flex:0 0 auto}
+  #publicTopbar .cta-group{flex:0 0 auto}
+}
 @media(max-width:1180px){
   #publicTopbar .cta-free{display:none}
 }
@@ -1088,10 +1102,17 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
   .pf-alert{order:3}
   .pf-join,.pf-order{font-size:11px;padding:4px 8px}
 }
+@media(max-width:520px){
+  /* 좁은 화면: 헤더가 넘치지 않도록 정회원 가입은 본문 CTA로 돌리고, RE:NPL Pro 버튼은 이름만 유지 */
+  #publicTopbar .cta-group .cta-member{display:none}
+  #publicTopbar .cta-group .cta-pro .cta-suf{display:none}
+  #publicTopbar .cta-group .cta-pro{padding:7px 9px;font-size:11.5px}
+}
 @media(max-width:430px){
   #publicTopbar .cta-price{display:none}
   #publicTopbar .cta-suf{display:none}
   #publicTopbar .cta-group .cta{padding:7px 8px;font-size:11.5px;letter-spacing:-.03em}
+  #publicTopbar .brand .ll-logo,.brand .ll-logo{height:30px;width:98px}
 }
 @media(max-width:345px){
   #publicTopbar .cta-request{display:none}
@@ -1211,6 +1232,7 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
     <div class="cta-group">
+      <a class="cta cta-pro" href="./analyzer.html" id="ctaPro" target="_self" title="RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동">📊 RE:NPL Pro<span class="cta-suf"> 통합분석기</span></a>
       <a class="cta cta-member" href="#apply" id="ctaMember">정회원 가입 <span class="cta-price">월 4.9만</span></a>
       <a class="cta cta-request" href="#apply" id="ctaRequest">분석 의뢰<span class="cta-suf">하기</span></a>
       <a class="cta cta-free" href="#apply" id="ctaFree">무료 리포트 신청</a>
@@ -2248,6 +2270,7 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
         <a href="#selfserve">혼자진행·서류</a>
         <a href="#products">이용상품</a>
         <a href="#apply">24시 접수</a>
+        <a href="./analyzer.html" title="부동산·NPL·경매 통합분석기">📊 RE:NPL Pro 통합분석기</a>
         <a href="#admin" id="adminLink">관리자 모드</a>
       </div>
     </div>
