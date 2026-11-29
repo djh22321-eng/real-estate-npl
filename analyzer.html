@@ -1471,6 +1471,24 @@ table.tbl tr.base td{background:var(--amber-soft)}
 .brief-item:hover{background:var(--paper)}
 .dchip-break{flex:0 0 100%;height:0;margin:0}
 
+/* 모바일 — 첫 화면에서 물건 목록이 더 빨리 보이도록 필터를 한 줄 스크롤로 */
+@media (max-width:760px){
+  .wealth-band{padding:13px 14px}
+  .wb-text .loan-kicker{font-size:calc(9.5px * var(--fs,1))}
+  .wb-text h2{font-size:calc(15.5px * var(--fs,1));margin:3px 0 0}
+  .wb-text p{display:none}
+  .wb-actions{gap:6px}
+  .wb-actions .btn{padding:6px 10px;font-size:calc(11.5px * var(--fs,1))}
+  .dash-chips{gap:6px 8px}
+  .dchip-group{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:2px}
+  .dchip-group::-webkit-scrollbar{display:none}
+  .dchip-label{position:sticky;left:0;z-index:1;background:var(--card);padding:2px 6px 2px 0}
+  .dash-chips .fchip{flex:0 0 auto}
+  .dcount{width:auto;text-align:left}
+}
+
+@media (max-width:760px){.dchip-label{white-space:nowrap}}
+
 </style>
 <style>
 /* RE:NPL Pro — 브랜드 이미지 (tools/make_assets.py 자동 생성) */
