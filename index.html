@@ -9870,5 +9870,24 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
 })();
 
 </script>
+
+<!-- RE:NPL 24시 자동영업 진입 링크 (기존 화면에는 영향 없음) -->
+<script>
+(function(){
+  function addLink(){
+    var nav = document.getElementById('nav');
+    if (!nav || document.getElementById('link-funnel')) return;
+    var group = nav.querySelector('.nav-group') || nav;
+    var a = document.createElement('a');
+    a.id = 'link-funnel';
+    a.href = 'funnel.html';
+    a.title = '24시간 자동 홍보·문의접수·자료발송';
+    a.setAttribute('style','display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#f0d9a8;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(214,178,113,.35);background:rgba(214,178,113,.08)');
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;flex:0 0 18px;color:#d6b271"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/></svg><span>24시 자동영업</span>';
+    group.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addLink); else addLink();
+})();
+</script>
 </body>
 </html>
