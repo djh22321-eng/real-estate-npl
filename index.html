@@ -1202,6 +1202,7 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
     </a>
     <nav class="topnav" id="topnav">
       <a href="#research">추천물건</a>
+      <a href="#diag">1초진단</a>
       <a href="#tools">부동산도구</a>
       <a href="#segments">고객맞춤</a>
       <a href="#selfserve">혼자진행·서류</a>
@@ -1336,6 +1337,448 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
 </section>
 
 <!-- ============ 부동산 만능 도구 · 정보 센터 ============ -->
+<!-- ============ 주소 1초 원스톱 진단 (주소 + 목적 → 가능여부·절차·비트·수익률) ============ -->
+<style id="diagStyle">
+#diag{background:linear-gradient(180deg,#F7FBF8 0%,#FFFFFF 55%);border-top:1px solid #E4EFE8}
+#diag .d-head{max-width:800px;margin-bottom:24px}
+#diag .d-head h2{font-size:29px;letter-spacing:-.04em;line-height:1.32;font-weight:800;margin-top:12px;color:#0F172A}
+#diag .d-head p{color:#475569;margin-top:10px;font-size:14.5px;line-height:1.75}
+#diag .d-head b{color:#15803D}
+#diag .d-box{background:#fff;border:1px solid #DCE8E1;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.06);padding:18px 18px 14px}
+#diag .d-form{display:grid;grid-template-columns:1.5fr 1.5fr .8fr auto;gap:10px;align-items:end}
+#diag .d-field label{display:block;font-size:11.5px;font-weight:800;color:#475569;letter-spacing:.02em;margin-bottom:5px}
+#diag .d-inp{width:100%;height:44px;border:1px solid #CBD5E1;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#0F172A;background:#fff}
+#diag .d-inp:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 3px rgba(21,128,61,.12)}
+#diag .d-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#diag .d-seg button{height:44px;border:1px solid #CBD5E1;background:#fff;border-radius:8px;font-size:12.5px;font-weight:800;color:#475569;padding:0 8px;transition:.15s;line-height:1.2}
+#diag .d-seg button em{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:#94A3B8;margin-top:1px}
+#diag .d-seg button.on{background:#0F2A24;border-color:#0F2A24;color:#fff}
+#diag .d-seg button.on em{color:#A7E3C4}
+#diag .d-run{height:44px;border:0;border-radius:8px;background:#15803D;color:#fff;font-weight:800;font-size:14px;padding:0 18px;white-space:nowrap;transition:.15s}
+#diag .d-run:hover{background:#116B32}
+#diag .d-honest{margin-top:11px;font-size:11.5px;color:#7C8B99;line-height:1.6}
+#diag .d-honest b{color:#9A6412}
+#diag .d-out{margin-top:18px}
+#diag .d-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start}
+#diag .d-card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}
+#diag .d-card-h{display:flex;align-items:center;gap:8px;padding:12px 15px;border-bottom:1px solid #EEF2F5;background:#FBFDFC}
+#diag .d-card-h b{font-size:13px;font-weight:850;color:#0F172A}
+#diag .d-card-h span{margin-left:auto;font-size:10.5px;font-weight:700;color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0;padding:2px 8px;border-radius:20px}
+#diag .d-card-b{padding:14px 15px}
+#diag .d-verdict{display:flex;gap:13px;align-items:center;padding:14px 15px;border-radius:10px;border:1px solid #E2E8F0;background:#FBFDFC}
+#diag .d-verdict.ok{background:#F1FBF5;border-color:#BBE7CC}
+#diag .d-verdict.cond{background:#FFFBEF;border-color:#F2DFB4}
+#diag .d-verdict.no{background:#FEF5F4;border-color:#F3CBC6}
+#diag .d-gr{flex:0 0 62px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#0F2A24;color:#fff;font-size:22px;font-weight:900;letter-spacing:-.04em}
+#diag .d-verdict.ok .d-gr{background:#15803D}
+#diag .d-verdict.cond .d-gr{background:#B4791B}
+#diag .d-verdict.no .d-gr{background:#B4362A}
+#diag .d-verdict h4{font-size:14.5px;font-weight:850;color:#0F172A}
+#diag .d-verdict p{font-size:12px;color:#526274;line-height:1.6;margin-top:4px}
+#diag .d-check{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed #E9EEF2;font-size:12.2px;color:#3F4F5F;line-height:1.55}
+#diag .d-check:last-child{border-bottom:0}
+#diag .d-check i{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:#15803D;margin-top:7px}
+#diag .d-check b{color:#0F172A;font-weight:800}
+#diag .d-portals{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#diag .d-portals a,#diag .d-portals button{font-size:11.5px;font-weight:700;color:#15803D;background:#F1FBF5;border:1px solid #CFE9D9;border-radius:20px;padding:5px 10px;line-height:1.3;text-decoration:none}
+#diag .d-portals a:hover,#diag .d-portals button:hover{background:#E3F6EA}
+#diag .d-steps{list-style:none;margin:0;padding:0}
+#diag .d-steps li{position:relative;padding:0 0 13px 24px;font-size:12.4px;color:#3F4F5F;line-height:1.55}
+#diag .d-steps li:last-child{padding-bottom:0}
+#diag .d-steps li::before{content:attr(data-n);position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:#E9F7EF;color:#15803D;font-size:9.5px;font-weight:900;display:grid;place-items:center}
+#diag .d-steps li::after{content:"";position:absolute;left:8px;top:19px;bottom:2px;width:1px;background:#E6EEF0}
+#diag .d-steps li:last-child::after{display:none}
+#diag .d-steps b{color:#0F172A;font-weight:800;display:block}
+#diag .d-steps em{font-style:normal;font-size:10.8px;color:#15803D;font-weight:800}
+#diag .d-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#E7EDEA;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden}
+#diag .d-metric{background:#fff;padding:12px}
+#diag .d-metric .lb{font-size:10.8px;font-weight:700;color:#7C8B99}
+#diag .d-metric .vl{font-size:18px;font-weight:900;color:#0F2A24;letter-spacing:-.03em;margin-top:3px}
+#diag .d-metric .sb{font-size:10.3px;color:#94A3B8;margin-top:2px;line-height:1.4}
+#diag .d-grade{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:10px;border:1px dashed #D6E4DC;background:#FCFEFD}
+#diag .d-grade .big{flex:0 0 54px;width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;background:#475569;letter-spacing:-.04em}
+#diag .d-grade.g-a .big{background:#15803D}
+#diag .d-grade.g-b .big{background:#1D6FB8}
+#diag .d-grade.g-c .big{background:#B4791B}
+#diag .d-grade.g-d .big{background:#B4362A}
+#diag .d-grade b{font-size:12.8px;color:#0F172A}
+#diag .d-grade p{font-size:11.6px;color:#5B6B7B;line-height:1.55;margin-top:3px}
+#diag .d-assume{margin-top:12px;font-size:11px;color:#8794A2;line-height:1.65;border-top:1px dashed #E6EDE9;padding-top:10px}
+#diag .d-assume b{color:#526274}
+#diag .d-cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #EEF2F5}
+#diag .d-cta button{height:44px;border-radius:8px;font-weight:850;font-size:13.5px;padding:0 18px;border:1px solid transparent}
+#diag .d-cta .go-report{background:#15803D;color:#fff}
+#diag .d-cta .go-report:hover{background:#116B32}
+#diag .d-cta .go-member{background:#fff;color:#0F2A24;border-color:#0F2A24}
+#diag .d-cta .go-member:hover{background:#F1FBF5}
+#diag .d-cta small{font-size:11px;color:#8794A2;align-self:center;line-height:1.5}
+#diag .d-empty{margin-top:14px;padding:20px;border:1px dashed #D8E4DE;border-radius:10px;background:#FCFEFD;font-size:12.5px;color:#7C8B99;text-align:center}
+#diag .d-flag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:20px;background:#FFF6E5;color:#9A6412;border:1px solid #F0DFB6}
+@media(max-width:900px){
+  #diag .d-form{grid-template-columns:1fr 1fr}
+  #diag .d-grid{grid-template-columns:1fr}
+  #diag .d-metrics{grid-template-columns:1fr 1fr}
+  #diag .d-head h2{font-size:23px}
+}
+@media(max-width:560px){
+  #diag .d-form{grid-template-columns:1fr}
+  #diag .d-seg{grid-template-columns:1fr}
+  #diag .d-run{width:100%}
+  #diag .d-cta button{width:100%}
+}
+</style>
+
+<section class="sec" id="diag">
+  <div class="wrap">
+    <div class="d-head">
+      <span class="tag">주소 1초 원스톱 진단 · 무료</span>
+      <h2>주소와 목적만 넣으면 — <b>가능 여부 · 절차 · 비용 · 수익률</b>까지 한 화면에.</h2>
+      <p>경매·NPL 매입, 신축·개발, 용도변경·리모델링 중 목적을 고르고 주소를 넣어 보세요. 공개 기준과 입력하신 면적으로 <b>개략 판정·4~6단계 절차·예상 비용·투자가치 등급</b>을 바로 계산합니다. 결과는 그대로 정밀 리포트 의뢰로 이어집니다.</p>
+    </div>
+
+    <div class="d-box">
+      <div class="d-form">
+        <div class="d-field">
+          <label for="dAddr">주소 (지번·도로명)</label>
+          <input class="d-inp" id="dAddr" type="text" placeholder="예: 인천 부평구 부평동 123-4" autocomplete="off">
+        </div>
+        <div class="d-field">
+          <label>목적 · 섹터</label>
+          <div class="d-seg" id="dSeg" role="group" aria-label="목적 선택">
+            <button type="button" data-ds="auction" class="on">경매·NPL 매입<em>권리·수익률</em></button>
+            <button type="button" data-ds="build">신축·개발<em>인허가·사업성</em></button>
+            <button type="button" data-ds="change">용도변경·리모델링<em>비용·가치상승</em></button>
+          </div>
+        </div>
+        <div class="d-field">
+          <label for="dArea">대지·전용면적(㎡)</label>
+          <input class="d-inp" id="dArea" type="text" inputmode="decimal" value="330" autocomplete="off">
+        </div>
+        <button class="d-run" id="dRun" type="button">한눈에 진단하기 →</button>
+      </div>
+      <div class="d-honest">※ 지번을 자동으로 크롤링하는 기능이 아닙니다. 입력하신 <b>면적</b>과 공개 단가 기준으로 계산한 <b>추정치</b>이며, 실제 용도지역·권리·시세는 아래 공공 포털에서 확인하세요. 정밀 리포트는 담당자가 직접 확인해 드립니다.</div>
+    </div>
+
+    <div class="d-out" id="dOut" aria-live="polite">
+      <div class="d-empty">주소와 면적을 넣고 <b>한눈에 진단하기</b>를 누르면, 여기에 ① 가능 여부와 추천 방향 ② 진행 절차 ③ 예상 비용·수익률·투자가치 등급이 나옵니다.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  var PYEONG = 3.305785;
+  var gradeOf = function (annual) {
+    if (annual >= 20) return { g: 'A', label: '투자가치 높음', cls: 'g-a' };
+    if (annual >= 12) return { g: 'B', label: '검토할 만함', cls: 'g-b' };
+    if (annual >= 5) return { g: 'C', label: '조건에 따라 가능', cls: 'g-c' };
+    return { g: 'D', label: '신중·재검토', cls: 'g-d' };
+  };
+  var won = function (v) {
+    var n = Math.round(Number(v) || 0), a = Math.abs(n);
+    if (a >= 100000000) return (n / 100000000).toFixed(2).replace(/\.00$/, '') + '억원';
+    if (a >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만원';
+    return n.toLocaleString('ko-KR') + '원';
+  };
+  var num = function (v, d) { return (Number(v) || 0).toLocaleString('ko-KR', { maximumFractionDigits: d === undefined ? 0 : d }); };
+  var esc = function (s) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  var state = { addr: '', sector: 'auction', area: 330, result: null };
+
+  var PORTALS = [
+    { name: '토지이음', url: 'https://www.eum.go.kr/', what: '용도지역·규제' },
+    { name: '세움터', url: 'https://cloud.eais.go.kr/', what: '건축허가' },
+    { name: '인터넷등기소', url: 'https://www.iros.go.kr/', what: '등기·근저당' },
+    { name: '실거래가', url: 'https://rt.molit.go.kr/', what: '시세·거래' },
+    { name: '정부24', url: 'https://www.gov.kr/', what: '건축물대장' }
+  ];
+
+  function compute(addr, sector, areaSqm) {
+    var a = Math.max(0, Number(areaSqm) || 0);
+    var p = a / PYEONG;
+    var out = { addr: addr, sector: sector, area: a, pyeong: p, checks: [], steps: [], portals: PORTALS };
+
+    if (sector === 'auction') {
+      var perPyeong = 1200;                 // 만원/평 (수도권 아파트·다세대 혼합 가정)
+      var market = p * perPyeong * 10000;
+      var bid = Math.round(market * 0.78);  // 감정가의 78% 낙찰 가정
+      var acq = Math.round(bid * 0.046);    // 취득세 4.6%
+      var etc = Math.round(bid * 0.012);    // 등기·법무·기타 1.2%
+      var evict = 5000000;                  // 명도비
+      var loan = Math.round(bid * 0.6);
+      var interest = Math.round(loan * 0.05 * 8 / 12);
+      var sell = Math.round(market * 0.95);
+      var fee = Math.round(sell * 0.005);
+      var invest = bid + acq + etc + evict + interest;
+      var profit = sell - fee - invest;
+      var roi = invest ? profit / invest : 0;
+      var months = 8;
+      out.verdict = { level: 'cond', label: '입찰 가능 · 권리 확인 필요',
+        headline: '공개 자료만으로는 "조건부"입니다 — 등기부·임차인 확인이 결론을 바꿉니다.',
+        detail: '시세 ' + won(market) + ' 기준 낙찰 ' + won(bid) + ' 가정. 말소기준권리·인수 권리·명도 난이도를 확인하기 전에는 입찰가를 확정하지 마세요.' };
+      out.checks = [
+        { t: '말소기준권리·인수 권리', d: '등기부등본 갑구·을구에서 근저당·압류·전세권을 확인. 선순위 인수분이 있으면 수익률이 즉시 사라집니다.' },
+        { t: '임차인·명도', d: '전입세대 열람으로 대항력 있는 임차인을 확인. 명도 협의에 3~6개월이 걸릴 수 있습니다.' },
+        { t: '자금·이자', d: '낙찰가 60% 대출·연 5%·8개월 가정으로 이자 ' + won(interest) + '. 금리 1%p 상승 시 약 ' + won(loan * 0.01 * 8 / 12) + ' 증가.' },
+        { t: '세금·보유비용', d: '취득세 4.6%(' + won(acq) + ') + 보유세·관리비. 매도까지 8개월 이상이면 보유비용을 더 잡으세요.' }
+      ];
+      out.steps = [
+        { t: '입찰 전 권리분석', s: '1~2주', d: '등기부·매각물건명세서·현황조사서로 인수 권리와 명도 리스크를 정리합니다.' },
+        { t: '자금·입찰가 확정', s: '3~5일', d: '실투자금과 손익분기 낙찰가를 계산해 보수·기본·공격 3안을 만듭니다.' },
+        { t: '입찰·낙찰', s: '1일~1주', d: '법원 입찰표 작성·제출. 낙찰 후 7일 내 대금 납부입니다.' },
+        { t: '잔금·소유권이전', s: '2~4주', d: '낙찰대금 납부 → 등기이전 → 배당·말소 확인.' },
+        { t: '명도·인도', s: '1~4개월', d: '협의 명도 우선, 불응 시 인도명령·강제집행.' },
+        { t: '임대 또는 매도', s: '1~6개월', d: '불경기에는 매도보다 임대 전환이 유리할 수 있습니다.' }
+      ];
+      out.metrics = [
+        { lb: '실투자금', vl: won(invest), sb: '낙찰 ' + won(bid) + ' + 취득·등기·명도·이자' },
+        { lb: '예상 순이익', vl: won(profit), sb: '매도 ' + won(sell) + ' − 비용 (8개월)' },
+        { lb: '예상 수익률', vl: (roi * 100).toFixed(1) + '%', sb: '연환산 ' + (roi * 12 / months * 100).toFixed(1) + '%' }
+      ];
+      out.roi = roi; out.months = months; out.invest = invest;
+      out.assume = ['시세 평당 ' + perPyeong + '만원(수도권 아파트·다세대 혼합 가정)', '낙찰가 = 시세의 78%', '취득세 4.6% · 등기/기타 1.2% · 명도비 500만원',
+        '대출 60% · 연 5% · 보유 8개월', '매도가 = 시세의 95% · 매도비 0.5%'];
+      out.memo = '경매·NPL 매입 진단: 시세 ' + won(market) + ', 실투자금 ' + won(invest) + ', 예상 수익률 ' + (roi * 100).toFixed(1) + '%. 권리분석·명도 가능성 검토를 요청합니다.';
+
+    } else if (sector === 'build') {
+      var floorArea = a * 2.0;              // 용적률 200% 가정
+      var fp = floorArea / PYEONG;
+      var landCost = Math.round(p * 1200 * 10000);   // 대지 평당 1,200만원
+      var buildCost = Math.round(fp * 600 * 10000);  // 공사비 평당 600만원
+      var soft = Math.round(buildCost * 0.16);       // 설계·감리·인허가·부담금 16%
+      var tax = Math.round(landCost * 0.046 + buildCost * 0.028); // 토지 4.6% + 건물 원시취득 2.8%
+      var totalCost = landCost + buildCost + soft + tax;
+      var saleValue = Math.round(fp * 1500 * 10000 * 0.97); // 분양가 평당 1,500만 × 97%
+      var profit2 = saleValue - totalCost;
+      var roi2 = totalCost ? profit2 / totalCost : 0;
+      var months2 = 18;
+      out.verdict = { level: 'cond', label: '용도지역·조례 확인 후 가능',
+        headline: '면적 기준으로는 사업성이 있으나, 인허가 가능성과 분양 시점이 결론을 좌우합니다.',
+        detail: '대지 ' + num(a) + '㎡에 용적률 200% 가정 → 연면적 ' + num(floorArea) + '㎡(' + num(fp) + '평). 실제 용적률·건폐율은 토지이음에서 확인해야 합니다.' };
+      out.checks = [
+        { t: '용도지역·건폐율·용적률', d: '법정 상한과 조례·지구단위계획이 다릅니다. 토지이음에서 실제 값부터 확인하세요.' },
+        { t: '도로 접도(4m 이상)', d: '건축법 제44조. 4m 미만 도로면 건축선 후퇴·대지 2m 접도 요건을 확인해야 합니다.' },
+        { t: '인허가 기간', d: '설계·협의·허가에 4~6개월, 심의·재심의로 3개월 이상 늘어나는 일이 흔합니다.' },
+        { t: '공사비·분양 리스크', d: '평당 공사비 600만원 가정. 불경기에는 분양 지연·미분양으로 금융비용이 급증합니다.' }
+      ];
+      out.steps = [
+        { t: '사전 타당성·토지이용 확인', s: '1~2주', d: '토지이음·건축물대장·등기부로 용도지역·규제·권리를 확인합니다.' },
+        { t: '건축사 가설계·사전협의', s: '4~8주', d: '배치·규모 가설계와 구청 건축과 사전협의. 지구단위·경관심의 대상 확인.' },
+        { t: '건축허가(또는 신고)', s: '3~6주', d: '세움터 신청. 소방·상하수도·정화조·에너지절약계획서 협의 동시 진행.' },
+        { t: '착공·시공', s: '8~14개월', d: '착공신고·감리자 지정 후 시공. 자재비 변동과 공정 지연을 관리합니다.' },
+        { t: '사용승인·보존등기', s: '2~4주', d: '준공검사·사용승인 후 건축물대장 생성, 소유권보존등기.' },
+        { t: '분양·임대', s: '3~6개월', d: '불경기에는 임대 전환·단계 분양으로 위험을 나누는 편이 안전합니다.' }
+      ];
+      out.metrics = [
+        { lb: '총사업비', vl: won(totalCost), sb: '토지 ' + won(landCost) + ' + 공사 ' + won(buildCost) + ' + 간접비·세' },
+        { lb: '예상 매출(분양)', vl: won(saleValue), sb: '연면적 ' + num(fp) + '평 × 평당 1,500만원 × 97%' },
+        { lb: '예상 수익률', vl: (roi2 * 100).toFixed(1) + '%', sb: '총사업비 대비 · 약 ' + months2 + '개월' }
+      ];
+      out.roi = roi2; out.months = months2; out.invest = totalCost;
+      out.assume = ['용적률 200%·건폐율 60% 가정(실제는 조례 확인)', '대지 평당 1,200만원 · 공사비 평당 600만원',
+        '설계·감리·인허가·부담금 = 공사비의 16%', '취득세 토지 4.6% · 건물 2.8%(원시취득)',
+        '분양가 평당 1,500만원 · 매출의 97% 회수', '기간 18개월'];
+      out.memo = '신축·개발 진단: 대지 ' + num(a) + '㎡, 연면적 가정 ' + num(floorArea) + '㎡, 총사업비 ' + won(totalCost) + '(토지비 포함), 예상 수익률 ' + (roi2 * 100).toFixed(1) + '%. 용도지역·인허가 로드맵과 사업성 검토를 요청합니다.';
+
+    } else {
+      var fa = a * 1.5;                     // 기존 건물 연면적 가정
+      var fp2 = fa / PYEONG;
+      var remodelCost = fp2 * 260 * 10000;  // 평당 260만원
+      var other = Math.round(remodelCost * 0.12);
+      var invest3 = remodelCost + other;
+      var valueBefore = fp2 * 850 * 10000;  // 기존 가치 평당 850만원
+      var valueAfter = Math.round(valueBefore * 1.30);
+      var rentYear = fp2 * 4.0 * 10000 * 12; // 평당 월 4만원
+      var gain = valueAfter - valueBefore;
+      var profit3 = Math.round((gain + rentYear * 3) * 0.97) - invest3;
+      var roi3 = invest3 ? profit3 / invest3 : 0;
+      var months3 = 36;
+      out.verdict = { level: 'ok', label: '대체로 가능 · 대장 확인 필요',
+        headline: '용도변경은 대부분 가능하지만, 위반건축물·주차·소방 보완이 비용을 바꿉니다.',
+        detail: '연면적 ' + num(fa) + '㎡(' + num(fp2) + '평) 가정. 리모델링 후 가치상승 30%·임대수익 평당 월 4만원 가정으로 3년 회수를 계산했습니다.' };
+      out.checks = [
+        { t: '건축물대장 위반 표기', d: '위반건축물이면 이행강제금·대출 거절로 이어집니다. 먼저 양성화 여부를 판단하세요.' },
+        { t: '용도변경 허가·신고 구분', d: '건축법 제19조. 같은 건물이라도 층·면적별로 허가와 신고가 갈립니다.' },
+        { t: '주차·소방·정화조 보완', d: '변경 후 용도 기준으로 부설주차를 다시 계산합니다. 보완공사비가 총비용의 20~30%를 차지하기도 합니다.' },
+        { t: '임대 수요', d: '불경기에는 공실 위험이 큽니다. 주변 공실률·임대료를 실거래·상권 자료로 확인하세요.' }
+      ];
+      out.steps = [
+        { t: '현황·건축물대장 확인', s: '1~2주', d: '대장·도면·내력벽·위반 표기를 확인하고 변경 가능 범위를 정합니다.' },
+        { t: '용도변경 허가·신고', s: '3~6주', d: '변경 전후 용도표를 만들어 구청에 신청. 필요 시 대수선 허가 동시 진행.' },
+        { t: '보완공사', s: '4~8주', d: '주차·소방·정화조·전기 보완. 구조 안전확인(내진)이 붙는 경우가 많습니다.' },
+        { t: '사용승인·대장 변경', s: '1~2주', d: '사용승인 후 건축물대장 기재변경, 필요 시 등기 정리.' },
+        { t: '임대·매도', s: '1~3개월', d: '임대 수요를 확인하고 임대차 계약 또는 매도로 회수합니다.' }
+      ];
+      out.metrics = [
+        { lb: '투입비(공사+기타)', vl: won(invest3), sb: '연면적 ' + num(fp2) + '평 × 평당 260만원 + 12%' },
+        { lb: '가치 상승분', vl: won(gain), sb: '기존 ' + won(valueBefore) + ' → ' + won(valueAfter) + ' (30%)' },
+        { lb: '3년 수익률', vl: (roi3 * 100).toFixed(1) + '%', sb: '가치상승 + 3년 임대료 대비 투입비' }
+      ];
+      out.roi = roi3; out.months = months3; out.invest = invest3;
+      out.assume = ['연면적 = 대지(전용)면적 × 1.5 가정', '리모델링 평당 260만원 + 기타 12%', '기존 가치 평당 850만원 · 리모델링 후 30% 상승',
+        '임대수익 평당 월 4만원', '3년 보유 기준 · 회수율 97%'];
+      out.memo = '용도변경·리모델링 진단: 연면적 가정 ' + num(fa) + '㎡, 투입비 ' + won(invest3) + ', 3년 수익률 ' + (roi3 * 100).toFixed(1) + '%. 대장·주차·소방 보완 가능성 검토를 요청합니다.';
+    }
+
+    var annual = (out.roi || 0) * 12 / (out.months || 12);
+    var g = gradeOf(annual * 100);
+    out.grade = g;
+    out.annual = annual;
+    return out;
+  }
+
+  function portalButtons(addr) {
+    return PORTALS.map(function (p) {
+      return '<a href="' + p.url + '" target="_blank" rel="noopener" data-dportal="' + esc(addr) + '" title="' + esc(p.name + ' · ' + p.what) + '">' + esc(p.name) + ' ↗</a>';
+    }).join('') + '<button type="button" id="dCopy">주소 복사</button>';
+  }
+
+  function render(r) {
+    var out = document.getElementById('dOut');
+    if (!out) return;
+    if (!r) {
+      out.innerHTML = '<div class="d-empty">주소와 면적을 넣고 <b>한눈에 진단하기</b>를 누르면, 여기에 ① 가능 여부와 추천 방향 ② 진행 절차 ③ 예상 비용·수익률·투자가치 등급이 나옵니다.</div>';
+      return;
+    }
+    var v = r.verdict;
+    out.innerHTML =
+      '<div class="d-grid">' +
+        '<div class="d-card">' +
+          '<div class="d-card-h"><b>① 가능 여부 · 추천 방향</b><span>' + (r.addr ? esc(r.addr) : '주소 미입력') + ' · ' + num(r.area) + '㎡</span></div>' +
+          '<div class="d-card-b">' +
+            '<div class="d-verdict ' + v.level + '">' +
+              '<div class="d-gr">' + r.grade.g + '</div>' +
+              '<div><h4>' + esc(v.label) + '</h4><p>' + esc(v.headline) + '</p></div>' +
+            '</div>' +
+            '<p style="font-size:12px;color:#526274;line-height:1.7;margin-top:10px">' + esc(v.detail) + '</p>' +
+            r.checks.map(function (c) {
+              return '<div class="d-check"><i></i><div><b>' + esc(c.t) + '</b> — ' + esc(c.d) + '</div></div>';
+            }).join('') +
+            '<div class="d-portals">' + portalButtons(r.addr) + '</div>' +
+            '<div style="font-size:10.8px;color:#8794A2;margin-top:8px">포털을 누르면 주소가 복사되고 새 탭에서 열립니다. 토지이음 → 등기소 → 실거래가 순서로 확인하세요.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="d-card">' +
+          '<div class="d-card-h"><b>② 진행 절차</b><span>' + r.steps.length + '단계 · 약 ' + r.months + '개월</span></div>' +
+          '<div class="d-card-b"><ul class="d-steps">' +
+            r.steps.map(function (s, i) {
+              return '<li data-n="' + (i + 1) + '"><b>' + esc(s.t) + '</b><em>' + esc(s.s) + '</em> — ' + esc(s.d) + '</li>';
+            }).join('') +
+          '</ul></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="d-card" style="margin-top:14px">' +
+        '<div class="d-card-h"><b>③ 예상 필요비용 · 수익률 · 투자가치</b><span class="d-flag">추정치 · 가정 명시</span></div>' +
+        '<div class="d-card-b">' +
+          '<div class="d-metrics">' + r.metrics.map(function (m) {
+            return '<div class="d-metric"><div class="lb">' + esc(m.lb) + '</div><div class="vl">' + esc(m.vl) + '</div><div class="sb">' + esc(m.sb) + '</div></div>';
+          }).join('') + '</div>' +
+          '<div class="d-grade ' + r.grade.cls + '"><div class="big">' + r.grade.g + '</div><div>' +
+            '<b>투자가치 등급 ' + r.grade.g + ' · ' + esc(r.grade.label) + '</b>' +
+            '<p>연환산 수익률 ' + (r.annual * 100).toFixed(1) + '% 기준 (A 20%↑ · B 12%↑ · C 5%↑ · D 5%↓). 등급은 비용·기간 가정에 따라 달라지며 투자 권유가 아닙니다.</p>' +
+          '</div></div>' +
+          '<div class="d-assume"><b>계산 가정</b> — ' + r.assume.map(esc).join(' · ') + '. 실제 값은 토지이음·실거래가·견적·세무 상담으로 확인해야 합니다.</div>' +
+          '<div class="d-cta">' +
+            '<button type="button" class="go-report" data-dgo="report">이 주소로 정밀 리포트 의뢰하기 →</button>' +
+            '<button type="button" class="go-member" data-dgo="member">정회원 가입(월 4.9만)하고 전체 보기</button>' +
+            '<small>버튼을 누르면 입력한 주소·진단 요약이 접수란에 자동으로 채워집니다.</small>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var copyBtn = document.getElementById('dCopy');
+    if (copyBtn) copyBtn.onclick = function () { copyAddr(r.addr); };
+    Array.prototype.forEach.call(document.querySelectorAll('#dOut [data-dportal]'), function (a) {
+      a.onclick = function () { copyAddr(r.addr); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#dOut [data-dgo]'), function (b) {
+      b.onclick = function () { goApply(b.getAttribute('data-dgo'), r); };
+    });
+  }
+
+  function copyAddr(addr) {
+    var t = String(addr || '').trim();
+    if (!t) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).catch(function () {});
+    }
+  }
+
+  function goApply(kind, r) {
+    var prodId = kind === 'member' ? 'subscribe' : 'report';
+    var pp = document.querySelector('#prodPick .pp[data-pp="' + prodId + '"]');
+    if (pp) pp.click();
+    var c = document.getElementById('f-case');
+    if (c) {
+      c.value = [r.addr || '주소 미입력', r.sector === 'auction' ? '경매·NPL 매입' : (r.sector === 'build' ? '신축·개발' : '용도변경·리모델링'), num(r.area) + '㎡'].join(' / ');
+      c.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    var m = document.getElementById('f-memo');
+    if (m) {
+      m.value = '[1초 진단] ' + r.memo + (kind === 'member' ? '\n정회원(월 4.9만) 가입 후 전체 리포트 열람을 원합니다.' : '');
+      m.dispatchEvent(new Event('input', { bubbles: true }));
+      m.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    var apply = document.getElementById('apply');
+    if (apply) apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () {
+      var n = document.getElementById('f-name');
+      if (n) { try { n.focus({ preventScroll: true }); } catch (e) {} }
+      if (window.RE24 && window.RE24.toast) {
+        window.RE24.toast('ok', kind === 'member' ? '정회원 상품을 선택했습니다' : '정밀 리포트 상품을 선택했습니다',
+          '입력한 주소가 의뢰 내용에 들어갔습니다. 이름·연락처만 넣으면 주문번호가 발급됩니다.');
+      }
+    }, 700);
+  }
+
+  function run() {
+    var addr = (document.getElementById('dAddr') || {}).value || '';
+    var area = Number(String((document.getElementById('dArea') || {}).value || '').replace(/[^\d.]/g, '')) || 330;
+    state.addr = addr.trim();
+    state.area = area;
+    var r = compute(state.addr, state.sector, area);
+    state.result = r;
+    render(r);
+    var out = document.getElementById('dOut');
+    if (out) {
+      var y = out.getBoundingClientRect().top + window.pageYOffset - 90;
+      if (window.pageYOffset < y - 40 || window.pageYOffset > y + out.offsetHeight) window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  }
+
+  function init() {
+    var runBtn = document.getElementById('dRun');
+    if (!runBtn) return;
+    runBtn.onclick = run;
+    Array.prototype.forEach.call(document.querySelectorAll('#dSeg [data-ds]'), function (b) {
+      b.onclick = function () {
+        state.sector = b.getAttribute('data-ds');
+        Array.prototype.forEach.call(document.querySelectorAll('#dSeg [data-ds]'), function (x) { x.classList.toggle('on', x === b); });
+        if (state.result) run();
+      };
+    });
+    var addr = document.getElementById('dAddr');
+    if (addr) addr.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+    var seg = document.getElementById('dSeg');
+    if (seg) {
+      var u = new URLSearchParams(location.search);
+      var pre = u.get('diag');
+      if (pre === 'build' || pre === 'change' || pre === 'auction') {
+        var b2 = seg.querySelector('[data-ds="' + pre + '"]');
+        if (b2) b2.click();
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+
 <section class="sec alt tool-sec" id="tools">
   <div class="wrap">
     <div class="sec-head">
@@ -1344,6 +1787,12 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
       <p>도구를 누르면 분석 프로그램(<b>analyzer</b>)이 새 탭에서 열립니다. 통합검색은 주요 사이트로 바로 연결됩니다.</p>
     </div>
     <div class="tool-grid" id="toolGrid">
+      <a class="tool-card tool-permit" href="./analyzer.html#permit" target="_blank" rel="noopener">
+        <span class="tool-ico">🏗️</span>
+        <b>불경기 특화: NPL·급매 + 개발·인허가 로드맵</b>
+        <span class="tool-sub">주소·용도지역·섹터 → 허가 가능성 · 6단계 절차 · 필요경비 · 예상 층수</span>
+        <em>로드맵 툴 열기 →</em>
+      </a>
       <button type="button" class="tool-card tool-search" id="toolSearchBtn" aria-expanded="false" aria-controls="toolSites">
         <span class="tool-ico">🔎</span>
         <b>통합검색 20곳</b>

@@ -1545,6 +1545,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
         <button data-view="auction"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>경매·배당</button>
         <button data-view="rights"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 16h6"/></svg>권리분석</button>
         <button data-view="market"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/></svg>시세·투자성</button>
+        <button data-view="permit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V11l7-6 7 6v10"/><path d="M9 21v-5h6v5"/><path d="M12 3v2"/></svg>🏗️ 개발·인허가 로드맵</button>
       </div>
       <div class="nav-group">
         <span class="nav-label">계산기</span>
@@ -2061,6 +2062,11 @@ table.tbl tr.base td{background:var(--amber-soft)}
           </div>
           <div id="redev-result"></div>
         </div>
+      </section>
+
+      <!-- ==================== 개발·인허가 로드맵 ==================== -->
+      <section class="view hidden" id="view-permit">
+        <div id="pm-app"></div>
       </section>
 
       <!-- ==================== 대출 검색 ==================== -->
@@ -3846,7 +3852,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
   const NAV_ITEMS = [
     ['dashboard', '대시보드'], ['search', '통합 검색'], ['radar', '특가 레이더'],
     ['npl', 'NPL 수익'], ['auction', '경매·배당'], ['rights', '권리분석'], ['market', '시세·투자성'],
-    ['valuation', '평가·세금'], ['redev', '재개발·입주권'],
+    ['valuation', '평가·세금'], ['redev', '재개발·입주권'], ['permit', '개발·인허가 로드맵'],
     ['contract', '계약·전자계약'], ['agent', 'AI 에이전트'], ['settings', '설정'],
     ['customize', '디자인·기능 맞춤']
   ];
@@ -7090,6 +7096,784 @@ table.tbl tr.base td{background:var(--amber-soft)}
 
 </script>
 <script>
+/* RE:NPL Pro — 개발·인허가 로드맵 (engine/permit.py 와 같은 규칙)
+   주소·대지면적·용도지역·개발 섹터 → 허가 가능성 · 체크리스트 · 6단계 로드맵 · 필요경비 */
+(function (global) {
+  'use strict';
+  const REP = global.REP || {};
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s === undefined || s === null ? '' : s)
+    .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SQM_PER_PYEONG = 3.305785;
+  const krw = (v) => (global.RE && RE.fmtKrw ? RE.fmtKrw(v) : Math.round(Number(v) || 0).toLocaleString('ko-KR') + '원');
+  const num = (v, d) => (Number(v) || 0).toLocaleString('ko-KR', { maximumFractionDigits: d === undefined ? 0 : d });
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('renpl.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('renpl.' + k, JSON.stringify(v)); } catch (e) { /* quota */ } }
+  };
+  const toast = (kind, title, msg) => { if (global.__toast) global.__toast(kind, title, msg); };
+
+  // ------------------------------------------------------------------ 기준표
+  const ZONES = {
+    '제1종전용주거지역': { bcr: 50, far: 100, kind: '주거', note: '단독주택 중심. 근린생활시설·오피스텔은 원칙적으로 불가.' },
+    '제2종전용주거지역': { bcr: 50, far: 150, kind: '주거', note: '단독·공동주택 중심. 근린생활시설은 조례로 일부 허용.' },
+    '제1종일반주거지역': { bcr: 60, far: 200, kind: '주거', note: '저층 주거 중심. 근린생활시설은 조례가 정한 범위에서만 허용.' },
+    '제2종일반주거지역': { bcr: 60, far: 250, kind: '주거', note: '중층 주거 중심. 근린생활시설·의료·교육시설 일부 허용.' },
+    '제3종일반주거지역': { bcr: 50, far: 300, kind: '주거', note: '중·고층 주거. 상업·업무 기능도 일부 허용.' },
+    '준주거지역': { bcr: 70, far: 500, kind: '주거·상업', note: '주거+상업 복합. 오피스텔·근린생활시설 입지로 가장 흔한 용도지역.' },
+    '중심상업지역': { bcr: 90, far: 1500, kind: '상업', note: '도심 핵심 상업·업무. 최고 용적률. 공개공지·경관심의 조건이 붙습니다.' },
+    '일반상업지역': { bcr: 80, far: 1300, kind: '상업', note: '일반적 상업·업무. 주상복합·오피스텔 입지.' },
+    '근린상업지역': { bcr: 70, far: 900, kind: '상업', note: '근린생활시설 중심. 주거 기능도 일부 허용.' },
+    '유통상업지역': { bcr: 80, far: 1100, kind: '상업', note: '유통시설 중심. 대형 창고형 매장·물류에 유리.' },
+    '전용공업지역': { bcr: 70, far: 300, kind: '공업', note: '공장 전용. 주거·상업시설 불가.' },
+    '일반공업지역': { bcr: 70, far: 350, kind: '공업', note: '공장 + 일부 지원시설. 물류·창고 입지.' },
+    '준공업지역': { bcr: 70, far: 400, kind: '공업', note: '공업+주거+업무 혼합. 오피스텔·지식산업센터가 자주 들어섭니다.' },
+    '보전녹지지역': { bcr: 20, far: 80, kind: '녹지', note: '경관·재해 방지 보전. 개발행위가 원칙적으로 제한됩니다.' },
+    '생산녹지지역': { bcr: 20, far: 100, kind: '녹지', note: '농업 생산 중심. 주거·상업 개발은 대부분 불가.' },
+    '자연녹지지역': { bcr: 20, far: 100, kind: '녹지', note: '보존+개발 가능. 단독주택·창고는 개발행위허가를 받아 가능한 경우가 많습니다.' },
+    '계획관리지역': { bcr: 40, far: 100, kind: '관리', note: '계획적 개발 용도. 공장·물류·단독주택이 개발행위허가로 가능.' },
+    '생산관리지역': { bcr: 20, far: 80, kind: '관리', note: '농림·생산 위주. 소규모 창고·가공시설만 제한적 허용.' },
+    '보전관리지역': { bcr: 20, far: 80, kind: '관리', note: '자연환경 보전. 개발행위가 강하게 제한됩니다.' },
+    '농림지역': { bcr: 20, far: 100, kind: '농림', note: '농림업 중심. 건축 시 농지전용허가·개발행위허가가 필요합니다.' },
+    '자연환경보전지역': { bcr: 20, far: 80, kind: '보전', note: '자연환경 보전. 건축은 예외적 허용.' },
+    '개발제한구역': { bcr: 20, far: 100, kind: '보전', note: '개발제한구역(그린벨트). 원칙적으로 건축 불가, 취락지구 등 예외만 허용.' }
+  };
+
+  const SECTORS = {
+    house: {
+      label: '단독·다가구 신축', icon: '🏠', summary: '내 땅에 단독주택·다가구를 짓는 가장 기본 경로',
+      compat: { '주거': 'ok', '주거·상업': 'cond', '상업': 'cond', '공업': 'no', '녹지': 'cond', '관리': 'cond', '농림': 'cond', '보전': 'no' },
+      compatNote: { '제2종전용주거지역': 'ok', '제1종전용주거지역': 'ok', '자연녹지지역': 'cond', '보전녹지지역': 'no', '생산녹지지역': 'no', '생산관리지역': 'cond', '보전관리지역': 'no' },
+      buildCost: [480, 680], designPct: [3.5, 6.5], permitPct: [1.0, 2.0], parking: [50, 60],
+      parkingBasis: '단독주택 시설면적 50~60㎡당 1대(조례)',
+      permits: ['건축허가(규모에 따라 건축신고)', '착공신고', '사용승인', '건축물대장 생성', '소유권보존등기'],
+      extraSteps: [],
+      notes: ['연면적 100㎡ 이하·2층 이하 등 소규모는 건축허가 대신 건축신고로 갈음될 수 있습니다(건축법 제14조).',
+        '다가구주택은 19세대 이하·3층 이하(전용 85㎡ 이하) 요건을 함께 봐야 합니다.',
+        '소규모주택·가설건축물 규제가 자주 바뀌므로 착공 전 관할 구청 건축과 확인이 필요합니다.']
+    },
+    neighborhood: {
+      label: '근린생활시설 신축', icon: '🏪', summary: '상가·사무실·편의시설. 용도지역 허용 범위가 관건',
+      compat: { '주거': 'cond', '주거·상업': 'ok', '상업': 'ok', '공업': 'cond', '녹지': 'no', '관리': 'cond', '농림': 'no', '보전': 'no' },
+      compatNote: { '제1종전용주거지역': 'no', '제2종전용주거지역': 'cond', '제1종일반주거지역': 'cond', '제2종일반주거지역': 'ok', '제3종일반주거지역': 'ok', '자연녹지지역': 'cond' },
+      buildCost: [450, 650], designPct: [3.5, 6.0], permitPct: [1.2, 2.2], parking: [100, 150],
+      parkingBasis: '근린생활시설 시설면적 134㎡당 1대 안팎(용도·조례별 차이)',
+      permits: ['건축허가', '착공신고', '사용승인', '건축물대장 생성', '소유권보존등기'],
+      extraSteps: [],
+      notes: ['1종 근린생활시설과 2종 근린생활시설은 허용 용도가 다릅니다. 어떤 업종이 들어갈지 먼저 정해야 합니다.',
+        '주거지역에 상가는 주차·소음·층수 제한이 붙습니다. 지구단위계획이 있으면 1층 용도까지 지정됩니다.']
+    },
+    officetel: {
+      label: '오피스텔·도시형생활주택', icon: '🏢', summary: '준주거·상업지역의 소형 주거·업무. 세대수 요건 확인 필수',
+      compat: { '주거': 'cond', '주거·상업': 'ok', '상업': 'ok', '공업': 'cond', '녹지': 'no', '관리': 'no', '농림': 'no', '보전': 'no' },
+      compatNote: { '제1종전용주거지역': 'no', '제2종전용주거지역': 'no', '제1종일반주거지역': 'no', '제2종일반주거지역': 'cond', '제3종일반주거지역': 'cond', '준공업지역': 'cond' },
+      buildCost: [550, 780], designPct: [4.0, 6.5], permitPct: [1.5, 2.5], parking: [85, 120],
+      parkingBasis: '오피스텔·도시형생활주택 시설면적 85~120㎡당 1대 안팎(조례)',
+      permits: ['건축허가', '주택건설사업계획승인(도시형 300세대 이상)', '착공신고', '사용승인', '건축물대장 생성', '소유권보존등기'],
+      extraSteps: [{ name: '도시형생활주택 요건 검토', weeks: [1, 2], pos: 'pre_design',
+        task: '전용면적(원룸형 12~30㎡ 등)·세대수(300세대 미만)·주차 기준을 확인합니다.', output: '사업 유형 확정' }],
+      notes: ['오피스텔은 건축법상 업무시설이라 주거지역에는 원칙적으로 못 들어갑니다(조례·지구단위계획 예외).',
+        '도시형생활주택은 300세대 이상이면 주택법 주택건설사업계획승인 대상이고, 그 미만이면 건축허가로 진행합니다.',
+        '준공 후 주택 수 산입·취득세·종부세 기준이 일반 주택과 달라 사전 세무 검토가 필요합니다.']
+    },
+    warehouse: {
+      label: '창고·공장·물류', icon: '🏭', summary: '공업·관리지역 중심. 공장설립승인·농지전용이 변수',
+      compat: { '주거': 'no', '주거·상업': 'cond', '상업': 'cond', '공업': 'ok', '녹지': 'cond', '관리': 'cond', '농림': 'no', '보전': 'no' },
+      compatNote: { '자연녹지지역': 'cond', '계획관리지역': 'cond', '생산관리지역': 'cond', '보전관리지역': 'no', '보전녹지지역': 'no', '생산녹지지역': 'no', '중심상업지역': 'no', '일반상업지역': 'cond', '근린상업지역': 'no' },
+      buildCost: [330, 520], designPct: [3.0, 5.0], permitPct: [1.2, 2.2], parking: [200, 350],
+      parkingBasis: '창고·공장 부설주차장은 시설면적 200~350㎡당 1대 안팎(조례)',
+      permits: ['건축허가', '공장설립승인(공장인 경우)', '개발행위허가(관리·녹지)', '농지전용허가(농지인 경우)', '착공신고', '사용승인', '소유권보존등기'],
+      extraSteps: [
+        { name: '공장설립 승인·입지 확인', weeks: [4, 8], pos: 'post_design', task: '산업집적법상 공장설립승인(500㎡ 이상) 대상인지, 산단·개별입지 가능 여부를 확인합니다.', output: '공장설립승인서 또는 입지확인서' },
+        { name: '농지·산지 전용', weeks: [4, 12], pos: 'post_design', task: '지목이 농지·임야이면 농지전용허가·산지전용허가와 대체산림자원조성비를 검토합니다.', output: '전용허가 고시' }
+      ],
+      notes: ['공장은 소방·환경(대기·폐수) 인허가가 별도로 필요합니다. 업종별 배출시설 기준을 먼저 보세요.',
+        '물류창고는 「물류시설의 개발 및 운영에 관한 법률」상 등록·신고 대상일 수 있습니다.',
+        '관리지역은 개발행위허가 심의에서 경관·교통·재해 항목이 까다롭습니다.']
+    },
+    remodel: {
+      label: '용도변경·리모델링', icon: '🔧', summary: '이미 있는 건물을 바꿔 쓰는 가장 빠른 길',
+      compat: { '주거': 'cond', '주거·상업': 'cond', '상업': 'cond', '공업': 'cond', '녹지': 'cond', '관리': 'cond', '농림': 'cond', '보전': 'cond' },
+      compatNote: { '개발제한구역': 'no' },
+      buildCost: [250, 450], designPct: [4.0, 7.0], permitPct: [1.0, 2.0], parking: [100, 150],
+      parkingBasis: '변경 후 용도의 부설주차 기준을 새로 적용(기존 대비 증가분)',
+      permits: ['용도변경 허가 또는 신고', '대수선 허가(구조 변경 시)', '소방·정화조·주차 보완', '건축물대장 기재변경', '사용승인(허가 대상)'],
+      extraSteps: [{ name: '기존 건축물 현황 조사', weeks: [1, 2], pos: 'pre_design',
+        task: '건축물대장·위반건축물 표기·구조도·내력벽을 확인하고 불법 증축분이 있는지 봅니다.', output: '현황 도면·위반 항목 정리' }],
+      notes: ['용도변경은 층별·면적별로 허가/신고가 갈립니다(건축법 제19조). 같은 건물에서도 층마다 다를 수 있습니다.',
+        '위반건축물이 있으면 이행강제금·대출 거절·보험 거절로 이어집니다. 먼저 양성화 여부를 판단하세요.',
+        '리모델링은 구조 안전확인(내진 포함)과 석면 조사가 붙는 경우가 많습니다.']
+    },
+    rebuild: {
+      label: '소규모 재건축·모아타운', icon: '🏗️', summary: '노후 주거지 정비. 기간이 길고 동의율이 핵심',
+      compat: { '주거': 'ok', '주거·상업': 'cond', '상업': 'cond', '공업': 'no', '녹지': 'no', '관리': 'no', '농림': 'no', '보전': 'no' },
+      compatNote: { '제1종전용주거지역': 'cond', '준주거지역': 'cond' },
+      buildCost: [550, 780], designPct: [4.0, 7.0], permitPct: [2.0, 4.0], parking: [60, 85],
+      parkingBasis: '공동주택 세대당 1대 이상(전용 60~85㎡ 기준, 조례)',
+      permits: ['정비구역 지정·정비계획 수립', '안전진단', '조합설립인가', '사업시행인가', '관리처분인가', '착공·준공', '이전고시·등기'],
+      extraSteps: [
+        { name: '노후도·동의율 요건 확인', weeks: [4, 12], pos: 'pre_design', task: '소규모주택정비법상 노후 건축물 비율·동의율 요건과 모아타운 대상 여부를 확인합니다.', output: '사업 방식 확정' },
+        { name: '정비구역 지정·조합설립', weeks: [26, 78], pos: 'post_design', task: '구역 지정 고시, 추진위원회·조합 설립, 시공사 선정까지 진행합니다.', output: '정비구역 고시·조합설립인가' },
+        { name: '사업시행인가·관리처분', weeks: [26, 52], pos: 'post_design', task: '사업시행계획 인가와 관리처분계획 인가를 거쳐 분양·이주를 진행합니다.', output: '사업시행인가·관리처분인가 고시' }
+      ],
+      notes: ['소규모재건축은 1만㎡ 미만, 가로주택정비도 1만㎡ 미만 등 면적 요건이 있습니다.',
+        '모아타운은 지자체(서울시 등) 공모·관리계획 승인이 선행됩니다.',
+        '기간은 통상 5~10년이고, 금융비용·이주비 부담이 사업성을 좌우합니다.']
+    }
+  };
+
+  const PORTALS = [
+    { id: 'eum', name: '토지이음', host: 'eum.go.kr', url: 'https://www.eum.go.kr/', badge: '무료', check: '용도지역·토지이용규제·건폐율/용적률 조례', tip: '지번으로 검색 → 토지이용계획확인원. 여기 값이 이 화면 계산보다 우선합니다.' },
+    { id: 'eais', name: '세움터 건축행정', host: 'cloud.eais.go.kr', url: 'https://cloud.eais.go.kr/', badge: '무료', check: '건축허가 신청·진행상태·허가 이력', tip: '민원 신청과 진행 조회. 주변 허가 사례를 찾아볼 수 있습니다.' },
+    { id: 'gov', name: '정부24 건축물대장', host: 'gov.kr', url: 'https://www.gov.kr/', badge: '무료', check: '건축물대장·위반건축물·층별 용도', tip: '기존 건물이면 먼저 대장부터. 위반 표기가 있으면 계획이 달라집니다.' },
+    { id: 'iros', name: '인터넷등기소', host: 'iros.go.kr', url: 'https://www.iros.go.kr/', badge: '유료 700원', check: '등기부등본·근저당·압류·소유자', tip: '내 땅인지, 담보가 얼마나 잡혀 있는지 확인합니다.' },
+    { id: 'law', name: '국가법령정보센터', host: 'law.go.kr', url: 'https://www.law.go.kr/', badge: '무료', check: '건축법·국토계획법 조문과 조례', tip: '건폐율·용적률 근거는 국토계획법 시행령 제84·85조입니다.' },
+    { id: 'rt', name: '국토부 실거래가', host: 'rt.molit.go.kr', url: 'https://rt.molit.go.kr/', badge: '무료', check: '주변 실거래·분양가·시세 추정', tip: '준공 후 분양·매도 가격을 잡을 때 이웃 단지 실거래를 봅니다.' }
+  ];
+
+  const DEV_KINDS = { '관리': 1, '녹지': 1, '농림': 1, '보전': 1 };
+  const DISCLAIMERS = [
+    '건폐율·용적률은 국토계획법 시행령 제84·85조의 법정 상한입니다. 지자체 조례·지구단위계획이 우선하므로 토지이음에서 실제 값을 확인하세요.',
+    '허가 가능성 판정은 개략 검토입니다. 실제 허가 여부는 관할 구청 건축과·심의 결과로 결정되며, 이 결과는 허가를 보증하지 않습니다.',
+    '공사비·설계비·부담금·세율은 2026년 기준 개략 범위입니다. 실제 금액은 견적·고시·감정에 따라 달라집니다.',
+    '이 화면은 공공 포털을 대신 조회하지 않습니다. 공공 API·자동 수집이 없는 사이트라 주소를 복사해 새 탭으로 엽니다.'
+  ];
+  const DOWNTURN_TIPS = [
+    { title: '분양·매도 시점을 늦출 수 있게 설계', detail: '불경기에는 준공 직후 매도가 가장 불리합니다. 임대 전환·용도 변경이 쉬운 구조(가변 벽체·1층 분리)로 설계하세요.' },
+    { title: '공사비 고정 계약', detail: '자재비 변동분을 도급계약에 명시하고, 착공 전에 자재를 선확보하면 총사업비 초과 위험을 줄입니다.' },
+    { title: '금융비용을 먼저 계산', detail: 'PF·중도금 금리 1%p가 총사업비에서 차지하는 몫을 먼저 봅니다. 아래 금융이자는 이를 위한 개략치입니다.' },
+    { title: '단계 개발로 위험 분산', detail: '한 번에 최대 용적률을 다 쓰기보다 1차분만 짓고 나머지를 남겨 두면 자금 압박을 줄일 수 있습니다.' },
+    { title: '세제·보유비용 확인', detail: '준공 후 빈 채로 두면 재산세·종부세·관리비가 계속 나갑니다. 취득세와 보유세를 합쳐 손익분기를 다시 계산하세요.' },
+    { title: '인허가 기간을 자금계획에 넣기', detail: '심의·재심의로 3~6개월이 늘어나는 일이 흔합니다. 로드맵의 최대 기간으로 자금을 잡으세요.' }
+  ];
+
+  // ------------------------------------------------------------------ 계산
+  const _f = (v, d) => {
+    const n = parseFloat(String(v === undefined || v === null ? '' : v).replace(/[,\s㎡평]/g, ''));
+    return isNaN(n) ? (d === undefined ? 0 : d) : n;
+  };
+  const pyeongOf = (sqm) => Math.round((_f(sqm) / SQM_PER_PYEONG) * 10) / 10;
+  const sqmFrom = (v, unit) => {
+    const n = Math.max(0, _f(v));
+    return (unit === 'pyeong' || unit === '평') ? n * SQM_PER_PYEONG : n;
+  };
+  const todayIso = () => {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+
+  function zoneInfo(zone) {
+    const name = String(zone || '').trim();
+    const z = ZONES[name];
+    if (!z) return { name, bcr: 60, far: 200, kind: '주거', known: false, note: '입력한 용도지역을 표에서 찾지 못해 일반주거지역 기준(60%·200%)으로 계산했습니다.' };
+    return Object.assign({ name, known: true }, z);
+  }
+
+  function compatOf(zone, sector) {
+    const s = SECTORS[sector] || SECTORS.house;
+    const z = zoneInfo(zone);
+    const level = (s.compatNote || {})[z.name] || (s.compat || {})[z.kind] || 'cond';
+    const label = { ok: '가능', cond: '조건부 가능', no: '어려움' }[level];
+    const reason = {
+      ok: z.name + '(' + z.kind + ')은(는) ' + s.label + '이 통상 허용되는 용도지역입니다.',
+      cond: z.name + '(' + z.kind + ')은(는) 조례·지구단위계획·심의에 따라 갈립니다. 사전협의가 필요합니다.',
+      no: z.name + '(' + z.kind + ')에서는 ' + s.label + '이 원칙적으로 허용되지 않습니다. 용도지역 변경이나 다른 부지를 검토하세요.'
+    }[level];
+    return { level, label, reason, zoneKind: z.kind };
+  }
+
+  function capacity(areaSqm, zone, bcrIn, farIn) {
+    const z = zoneInfo(zone);
+    const b = bcrIn !== '' && bcrIn !== undefined && bcrIn !== null ? Math.max(1, Math.min(100, _f(bcrIn))) : z.bcr;
+    const f = farIn !== '' && farIn !== undefined && farIn !== null ? Math.max(1, Math.min(2000, _f(farIn))) : z.far;
+    const a = Math.max(0, _f(areaSqm));
+    const maxBuilding = a * b / 100;
+    const maxFloor = a * f / 100;
+    const floors = b ? Math.floor(f / b) : 0;
+    return {
+      bcr: Math.round(b * 10) / 10, far: Math.round(f * 10) / 10,
+      bcrSource: (bcrIn !== '' && bcrIn !== undefined && bcrIn !== null) ? '직접 입력' : '법정 상한',
+      farSource: (farIn !== '' && farIn !== undefined && farIn !== null) ? '직접 입력' : '법정 상한',
+      maxBuildingArea: Math.round(maxBuilding * 100) / 100, maxBuildingPyeong: pyeongOf(maxBuilding),
+      maxFloorArea: Math.round(maxFloor * 100) / 100, maxFloorPyeong: pyeongOf(maxFloor),
+      estFloors: a ? Math.max(1, floors) : 0, usableRatio: (z.kind === '주거' || z.kind === '주거·상업') ? 0.65 : 0.60
+    };
+  }
+
+  function parkingCount(floorSqm, sector) {
+    const s = SECTORS[sector] || SECTORS.house;
+    const lo = s.parking[0], hi = s.parking[1];
+    const a = Math.max(0, _f(floorSqm));
+    return { min: a ? Math.ceil(a / hi) : 0, max: a ? Math.ceil(a / lo) : 0, basis: s.parkingBasis };
+  }
+
+  function weeksText(w) {
+    const lo = w[0], hi = w[1];
+    if (lo === hi) return lo + '주';
+    if (hi >= 8) return lo + '~' + Math.max(lo, hi) + '주(' + Math.round(lo / 4.345) + '~' + Math.round(Math.max(lo, hi) / 4.345) + '개월)';
+    return lo + '~' + hi + '주';
+  }
+
+  function addDays(iso, weeks) {
+    const d = new Date(iso + 'T00:00:00');
+    d.setDate(d.getDate() + Math.round(weeks * 7));
+    return d.toISOString().slice(0, 10);
+  }
+  const shortDate = (iso) => iso.slice(2).replace(/-/g, '.');
+
+  function roadmap(sector, zone, floorSqm, startDate) {
+    const s = SECTORS[sector] || SECTORS.house;
+    const z = zoneInfo(zone);
+    const dev = !!DEV_KINDS[z.kind];
+    const steps = [{ key: 'feasibility', name: '사전 타당성·토지이용 확인', weeks: [1, 2], owner: '건축주·건축사',
+      task: '토지이음에서 용도지역·규제·도로를 확인하고, 건축물대장·등기부·지적도로 권리와 현황을 맞춰 봅니다.',
+      docs: ['토지이용계획확인원', '건축물대장', '등기사항전부증명서', '지적도·현황측량도'], output: '사업 개요서(규모·용도·예산)' }];
+    (s.extraSteps || []).forEach((ex) => {
+      if ((ex.pos || 'post_design') === 'pre_design') steps.push({ key: 'sector_pre_' + steps.length, name: ex.name, weeks: ex.weeks.slice(), owner: '건축주·전문 대행', task: ex.task, docs: ['요건 검토서'], output: ex.output });
+    });
+    steps.push({ key: 'design', name: '건축사 가설계·사전협의', weeks: [4, 8], owner: '건축사',
+      task: '배치·규모 가설계를 만들고 관할 구청 건축과와 사전협의합니다. 지구단위계획·경관·교통심의 대상인지 확인합니다.',
+      docs: ['가설계도', '배치도·평면도', '구조·설비 개요'], output: '사전협의 의견서·설계 개요' });
+    (s.extraSteps || []).forEach((ex) => {
+      if ((ex.pos || 'post_design') !== 'pre_design') steps.push({ key: 'sector_post_' + steps.length, name: ex.name, weeks: ex.weeks.slice(), owner: '건축주·전문 대행', task: ex.task, docs: ['요건 검토서'], output: ex.output });
+    });
+    if (dev) steps.push({ key: 'devpermit', name: '개발행위허가', weeks: [4, 8], owner: '건축주·대행사',
+      task: '관리·녹지지역은 개발행위허가가 필요합니다(건축허가와 함께 의제 처리되는 경우가 많습니다). 경관·교통·재해 심의 자료를 준비합니다.',
+      docs: ['개발행위허가 신청서', '배치도·구적도', '재해·경관 검토서'], output: '개발행위허가 고시' });
+    steps.push({ key: 'buildingpermit', name: '건축허가(또는 신고) 신청·승인', weeks: [3, 6], owner: '건축사·대행',
+      task: '세움터로 건축허가를 신청합니다. 소방·상하수도·정화조·에너지절약계획서 등 협의가 함께 진행됩니다.',
+      docs: ['건축허가 신청서', '설계도서 일체', '구조계산서', '소방·급수·정화조 협의서'], output: '건축허가서' });
+    steps.push({ key: 'start', name: '착공신고·감리자 지정', weeks: [1, 2], owner: '건축주',
+      task: '공사감리자를 지정하고 착공신고를 냅니다. 인접 대지·도로에 피해가 없도록 안전관리 계획을 세웁니다.',
+      docs: ['착공신고서', '감리자 지정서', '공사 예정·안전관리 계획'], output: '착공신고필증' });
+    const months = Math.max(6, Math.min(24, Math.round(Math.max(1, _f(floorSqm)) / 300)));
+    steps.push({ key: 'build', name: '시공 및 사용승인(준공검사)', weeks: [Math.round(months * 4.345 * 0.8), Math.round(months * 4.345)], owner: '시공사·감리자',
+      task: '공사를 진행하며 중간 감리·검측을 받습니다. 완료 후 사용승인(또는 준공검사)을 신청합니다.',
+      docs: ['감리일지', '검측·시험성과표', '사용승인 신청서', '정화조·소방 완료서'], output: '사용승인서' });
+    steps.push({ key: 'register', name: '건축물대장 생성·소유권보존등기', weeks: [1, 2], owner: '건축주·법무사',
+      task: '건축물대장을 만들고 소유권보존등기를 신청합니다. 취득세 신고·납부도 이 단계에서 끝냅니다.',
+      docs: ['건축물대장', '취득세 신고서', '보존등기 신청서'], output: '건축물대장·등기부등본' });
+
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(String(startDate || '')) ? String(startDate) : todayIso();
+    let cum = 0;
+    const out = steps.map((st, i) => {
+      const lo = st.weeks[0], hi = st.weeks[1];
+      const sDate = addDays(start, cum);
+      cum += hi;
+      const eDate = addDays(sDate, hi);
+      return { no: i + 1, key: st.key, name: st.name, task: st.task, owner: st.owner, weeks: [lo, hi],
+        weeksText: weeksText([lo, hi]), months: Math.round(hi / 0.4345) / 10, startDate: sDate, endDate: eDate,
+        documents: st.docs || [], output: st.output || '' };
+    });
+    const totalLo = out.reduce((a, x) => a + x.weeks[0], 0);
+    const totalHi = out.reduce((a, x) => a + x.weeks[1], 0);
+    return { steps: out, totalWeeks: [totalLo, totalHi],
+      totalMonths: [Math.round(totalLo / 0.4345) / 10, Math.round(totalHi / 0.4345) / 10],
+      startDate: start, endDate: addDays(start, totalHi), devPermit: dev };
+  }
+
+  function normRange(base, pct) { return [Math.round(base * pct[0] / 100), Math.round(base * pct[1] / 100)]; }
+
+  function costs(floorSqm, sector, landPrice, months, interestRateIn) {
+    const s = SECTORS[sector] || SECTORS.house;
+    const a = Math.max(0, _f(floorSqm));
+    const p = a / SQM_PER_PYEONG;
+    const cLo = s.buildCost[0], cHi = s.buildCost[1];
+    const build = [Math.round(p * cLo * 10000), Math.round(p * cHi * 10000)];
+    const mid = (build[0] + build[1]) / 2;
+    const items = [];
+    items.push({ key: 'build', label: '공사비(건축·토목·설비 포함)', min: build[0], max: build[1], basis: '연면적 ' + num(a) + '㎡(' + num(p) + '평) × 평당 ' + cLo + '~' + cHi + '만원', note: '골조·마감·설비 기준. 조경·인테리어·가구는 별도.' });
+    const design = normRange(mid, s.designPct);
+    items.push({ key: 'design', label: '설계비(건축사)', min: design[0], max: design[1], basis: '공사비의 ' + s.designPct[0] + '~' + s.designPct[1] + '%', note: '구조·설비·소방 설계 포함 기준. 특수 구조는 더 듭니다.' });
+    const sup = normRange(mid, [2.0, 3.5]);
+    items.push({ key: 'supervision', label: '감리비(공사감리)', min: sup[0], max: sup[1], basis: '공사비의 2.0~3.5%', note: '건축주가 감리자를 지정하는 경우 기준.' });
+    const structure = a >= 500 ? [2500000, 8000000] : [1500000, 4500000];
+    items.push({ key: 'structure', label: '구조·지질조사', min: structure[0], max: structure[1], basis: '규모별 1회 조사 기준', note: '지질조사는 3층 이상 또는 연약지반에서 사실상 필수.' });
+    items.push({ key: 'survey', label: '측량·지적 정리', min: 500000, max: 1500000, basis: '현황측량 1필지 기준', note: '경계 복원·분할 측량이 필요하면 추가.' });
+    const permitFee = normRange(mid, s.permitPct);
+    items.push({ key: 'permit_fee', label: '인허가 대행료', min: permitFee[0], max: permitFee[1], basis: '공사비의 ' + s.permitPct[0] + '~' + s.permitPct[1] + '%', note: '건축사·행정사 대행 기준. 직접 하면 줄지만 기간이 늘어납니다.' });
+    items.push({ key: 'gov_fee', label: '인허가 수수료·증명발급', min: 300000, max: 900000, basis: '허가 수수료·대장·지적·등기 열람', note: '건축허가 수수료는 면적 구간별로 다릅니다.' });
+    const infra = normRange(mid, [0.5, 1.5]);
+    items.push({ key: 'infra', label: '기반시설·상하수도 부담금', min: infra[0], max: infra[1], basis: '공사비의 0.5~1.5%', note: '원인자부담금·도로·상수도 인입. 지역 편차가 큽니다.' });
+    const tax = normRange(mid, [2.8, 3.4]);
+    items.push({ key: 'acq_tax', label: '취득세(건물 원시취득)', min: tax[0], max: tax[1], basis: '건물 취득가액(공사비)의 2.8~3.4%', note: '본세 2.8% + 지방교육세·농어촌특별세. 토지 매입분은 별도.' });
+    const reg = [Math.round(mid * 0.002) + 600000, Math.round(mid * 0.002) + 1200000];
+    items.push({ key: 'reg_fee', label: '보존등기(등록면허세·법무사)', min: reg[0], max: reg[1], basis: '건물가액 0.2%(등록면허세) + 법무사 보수 60~120만원', note: '보존등기 후 근저당 설정 비용은 별도.' });
+    const rate = (interestRateIn !== '' && interestRateIn !== undefined && interestRateIn !== null) ? _f(interestRateIn) : 5.75;
+    const fin = [Math.round(mid * 0.6 * (rate - 0.75) / 100 * months / 12), Math.round(mid * 0.6 * (rate + 0.75) / 100 * months / 12)];
+    items.push({ key: 'finance', label: '금융이자(공사기간)', min: fin[0], max: fin[1], basis: '공사비 60% × 연 ' + (rate - 0.75).toFixed(1) + '~' + (rate + 0.75).toFixed(1) + '% × ' + months + '개월', note: 'PF·중도금 금리와 인출 시점에 따라 크게 달라집니다.' });
+    const subLo = items.reduce((x, it) => x + it.min, 0);
+    const subHi = items.reduce((x, it) => x + it.max, 0);
+    const reserve = [Math.round(subLo * 0.05), Math.round(subHi * 0.10)];
+    items.push({ key: 'reserve', label: '예비비(5~10%)', min: reserve[0], max: reserve[1], basis: '위 항목 합계의 5~10%', note: '심의 재심·자재 인상·민원 대응 몫.' });
+    const totalLo = subLo + reserve[0], totalHi = subHi + reserve[1];
+    const land = Math.max(0, _f(landPrice));
+    return {
+      items, subtotal: [subLo, subHi], total: [totalLo, totalHi], buildCost: build,
+      landPurchase: land ? { price: Math.round(land), tax: [Math.round(land * 0.046), Math.round(land * 0.048)] } : null,
+      perPyeongTotal: [p ? Math.round(totalLo / p) : 0, p ? Math.round(totalHi / p) : 0],
+      interestRate: rate, months
+    };
+  }
+
+  function checklist(zone, sector, areaSqm, floorSqm, roadWidthIn) {
+    const z = zoneInfo(zone);
+    const roadKnown = roadWidthIn !== '' && roadWidthIn !== undefined && roadWidthIn !== null;
+    const road = _f(roadWidthIn, -1);
+    let roadState, roadDetail;
+    if (!roadKnown) { roadState = '확인 필요'; roadDetail = '도로 폭을 입력하면 접도 요건을 바로 판정합니다. 건축법 제44조: 4m 이상 도로에 2m 이상 접해야 합니다.'; }
+    else if (road >= 6) { roadState = '충족 가능'; roadDetail = road.toFixed(1) + 'm 도로 — 6m 이상이라 대지 2m 이상 접도 요건을 채우기 쉽습니다.'; }
+    else if (road >= 4) { roadState = '조건 충족'; roadDetail = road.toFixed(1) + 'm 도로 — 4m 이상이므로 2m 이상 접도면 허가 가능. 건축선 후퇴를 확인하세요.'; }
+    else { roadState = '위험'; roadDetail = road.toFixed(1) + 'm 도로 — 4m 미만은 건축선 후퇴(도로 중심선 기준)와 대지 2m 접도를 충족해야 합니다. 구청 협의 필수.'; }
+    const park = parkingCount(floorSqm, sector);
+    const dev = !!DEV_KINDS[z.kind];
+    const items = [
+      { key: 'road', label: '도로 접도(건축법 제44조)', state: roadState, detail: roadDetail, action: '토지이음·지적도에서 도로 저촉 여부와 건축선 확인' },
+      { key: 'setback', label: '일조권·대지경계선 이격(건축법 제61조)', state: '설계 반영', detail: '전용·일반주거지역의 단독·공동주택은 인접 대지경계선에서 9m 이하 높이는 1.5m 이상, 9m 초과 높이는 높이의 1/2 이상 띄워야 합니다.', action: '배치도에서 이격거리를 도면에 표기' },
+      { key: 'parking', label: '부설주차장 대수', state: park.min + '~' + park.max + '대', detail: park.basis + ' — 연면적 ' + num(floorSqm) + '㎡ 기준 개략치입니다.', action: '관할 조례 별표와 지구단위계획 주차 기준을 함께 확인' },
+      { key: 'district', label: '지구단위계획·경관·교통심의', state: '확인 필요', detail: '지구단위계획구역이면 건폐율·용적률·층수·1층 용도가 별도로 정해집니다. 일정 규모 이상은 교통영향평가·경관심의 대상입니다.', action: '토지이음에서 지구단위계획구역·고시 확인' },
+      { key: 'devpermit', label: '개발행위허가 대상 여부', state: dev ? '대상' : '건축허가로 의제 가능', detail: dev ? '관리·녹지·농림·보전 계열은 개발행위허가가 필요합니다. 건축허가 신청 시 함께 의제 처리되는 경우가 많습니다.' : '주거·상업·공업지역은 개발행위허가 대신 건축허가 절차로 진행됩니다.', action: '관할 구청 도시과에 의제 처리 가능 여부 확인' },
+      { key: 'land', label: '농지·산지 전용', state: (z.kind === '농림' || z.kind === '관리' || z.kind === '녹지') ? '확인 필요' : '해당 없음(지목 확인)', detail: '지목이 농지·임야이면 농지전용허가·산지전용허가와 대체산림자원조성비·농지보전부담금이 붙습니다.', action: '토지이용계획확인원의 지목·규제 확인' },
+      { key: 'utility', label: '상하수도·정화조·전기 인입', state: '확인 필요', detail: '하수도가 없는 지역은 정화조 설치, 상수도 미급수 지역은 지하수 허가가 필요합니다. 전기 인입 거리도 비용에 들어갑니다.', action: '상수도사업본부·한전에 인입 가능 여부 문의' },
+      { key: 'fire', label: '소방·에너지절약계획서', state: '확인 필요', detail: '연면적 500㎡ 이상 등 일정 규모는 소방시설 설치 신고와 에너지절약계획서 제출 대상입니다.', action: '소방서 사전협의(세움터 협의 기능)' },
+      { key: 'heritage', label: '문화재 지표조사', state: '확인 필요', detail: '사업면적 3만㎡ 이상이거나 매장문화재 유존지역이면 지표조사가 필요합니다.', action: '문화재청 GIS·지자체 문화재과 확인' }
+    ];
+    if (sector === 'remodel') {
+      items.push({ key: 'violation', label: '위반건축물·불법 증축', state: '확인 필요', detail: '건축물대장의 위반 표기는 이행강제금·대출 거절로 이어집니다. 용도변경 전에 양성화 여부를 판단해야 합니다.', action: '정부24 건축물대장 발급 후 위반 표기 확인' });
+      items.push({ key: 'usechange', label: '용도변경 허가·신고 구분', state: '확인 필요', detail: '같은 건물이라도 층·면적별로 허가와 신고가 갈립니다(건축법 제19조·시행령 별표1).', action: '변경 전후 용도를 표로 만들어 구청에 확인' });
+    }
+    if (sector === 'rebuild') items.push({ key: 'consent', label: '노후도·동의율', state: '확인 필요', detail: '소규모주택정비법상 노후 건축물 비율과 토지등소유자 동의율 요건을 충족해야 구역 지정이 됩니다.', action: '구역 내 건축물 연한·소유자 명부 작성' });
+    if (sector === 'warehouse') items.push({ key: 'factory', label: '공장설립승인·환경 인허가', state: '확인 필요', detail: '500㎡ 이상 공장은 공장설립승인이 필요하고, 업종에 따라 대기·폐수 배출시설 허가가 붙습니다.', action: '산업단지공단·지자체 투자유치과 확인' });
+    if (sector === 'officetel') items.push({ key: 'housing', label: '주택건설사업계획승인 여부', state: '300세대 이상이면 대상', detail: '도시형생활주택 300세대 이상은 주택법 승인 대상입니다. 300세대 미만은 건축허가로 진행합니다.', action: '세대수 확정 후 주택과에 사전 문의' });
+    return items;
+  }
+
+  function verdictOf(zone, sector) {
+    const c = compatOf(zone, sector);
+    const reasons = [c.reason];
+    if (zoneInfo(zone).name === '개발제한구역') reasons.push('개발제한구역은 원칙적으로 건축이 금지되고 취락지구 등 예외만 허용됩니다.');
+    if (c.level === 'no') return { level: 'no', label: '사전협의 필요·사실상 어려움', headline: '다른 부지나 용도지역 변경을 먼저 검토하세요', reasons, confidence: '개략 판정' };
+    if (c.level === 'cond') return { level: 'cond', label: '조건부 가능', headline: '조례·지구단위계획 확인 후 가능', reasons, confidence: '개략 판정' };
+    return { level: 'ok', label: '가능성 높음', headline: '용도지역상 통상 허용되는 조합입니다', reasons, confidence: '개략 판정' };
+  }
+
+  function compute(input) {
+    const i = Object.assign({}, input || {});
+    const areaSqm = Math.max(0, sqmFrom(i.area, i.unit));
+    const zone = ZONES[i.zone] ? i.zone : '제2종일반주거지역';
+    const sector = SECTORS[i.sector] ? i.sector : 'house';
+    const cap = capacity(areaSqm, zone, i.bcr, i.far);
+    let planFloorRaw = Math.max(0, _f(i.planFloorArea)) || cap.maxFloorArea;
+    const planFloor = cap.maxFloorArea ? Math.min(planFloorRaw, cap.maxFloorArea) : planFloorRaw;
+    const capped = planFloorRaw > planFloor + 0.01;
+    const rm = roadmap(sector, zone, planFloor, i.startDate);
+    const months = (i.buildMonths && _f(i.buildMonths)) || Math.max(6, Math.min(24, Math.round(planFloor / 300)));
+    const cost = costs(planFloor, sector, i.landPrice, months, i.interestRate);
+    const s = SECTORS[sector];
+    return {
+      ok: true, address: String(i.address || '').trim(), sector, sectorLabel: s.label, sectorIcon: s.icon, sectorSummary: s.summary,
+      zone: zoneInfo(zone), area: { sqm: Math.round(areaSqm * 100) / 100, pyeong: pyeongOf(areaSqm) },
+      planFloorArea: { sqm: Math.round(planFloor * 100) / 100, pyeong: pyeongOf(planFloor), capped },
+      capacity: cap, parking: parkingCount(planFloor, sector),
+      verdict: verdictOf(zone, sector), checklist: checklist(zone, sector, areaSqm, planFloor, i.roadWidth),
+      roadmap: rm, costs: cost, permits: s.permits, sectorNotes: s.notes,
+      portals: PORTALS, disclaimers: DISCLAIMERS, downturnTips: DOWNTURN_TIPS,
+      notice: '이 결과는 사전 검토용입니다. 실제 허가 여부·금액은 관할 관청의 조례·심의·견적에 따라 달라지며, 토지이음에서 실제 용도지역과 규제를 먼저 확인하세요.'
+    };
+  }
+
+  // ------------------------------------------------------------------ 화면
+  const defaultInput = () => ({
+    address: '', area: '660', unit: 'sqm', zone: '제2종일반주거지역', sector: 'house',
+    planFloorArea: '', roadWidth: '', landPrice: '', startDate: todayIso(), bcr: '', far: '', interestRate: '', buildMonths: ''
+  });
+  const state = { input: Object.assign(defaultInput(), LS.get('permitInput', {})), result: null };
+
+  const VERDICT_CLASS = { ok: 'ok', cond: 'cond', no: 'no' };
+  const VERDICT_ICON = { ok: '✅', cond: '⚠️', no: '⛔' };
+  const STATE_CLASS = (stateText) => {
+    if (/위험|불가|어려움/.test(stateText)) return 'bad';
+    if (/확인 필요|조건|대상|대기/.test(stateText)) return 'warn';
+    return 'good';
+  };
+
+  function styleTag() {
+    if ($('#permit-style')) return;
+    const css = `
+    .pm-hero{background:linear-gradient(135deg,#ffffff 0%,#f3f8f6 60%,#eef6f2 100%);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 10px 26px rgba(15,42,36,.06);position:relative;overflow:hidden}
+    .pm-hero::after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#d7ecdf 0%,rgba(215,236,223,0) 70%)}
+    .pm-hero h2{font-size:22px;font-weight:850;letter-spacing:-.03em;color:#0f2a24}
+    .pm-hero p.sub{font-size:13px;color:#5c6b66;margin-top:6px;max-width:760px;line-height:1.6}
+    .pm-form{display:grid;grid-template-columns:1.6fr .9fr .9fr 1.1fr;gap:10px;margin-top:16px;position:relative;z-index:1}
+    .pm-form .field label{font-size:11.5px;font-weight:700;color:#4a5b55}
+    .pm-unit{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .pm-unit button{border:0;background:#fff;padding:0 9px;font-size:11.5px;font-weight:700;color:#6b7a74;cursor:pointer;height:100%}
+    .pm-unit button.on{background:#0f2a24;color:#fff}
+    .pm-sectors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+    .pm-sector{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 11px;cursor:pointer;text-align:left;transition:.15s}
+    .pm-sector:hover{border-color:#9fc9b4;transform:translateY(-1px)}
+    .pm-sector.on{border-color:#0f7a5a;background:#f0faf5;box-shadow:0 0 0 2px rgba(15,122,90,.12)}
+    .pm-sector .ico{font-size:16px}
+    .pm-sector b{display:block;font-size:11.8px;color:#12231e;margin-top:3px;line-height:1.3}
+    .pm-sector span{display:block;font-size:10.5px;color:#7b8a84;margin-top:2px;line-height:1.35}
+    .pm-actions{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
+    .pm-portals{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+    .pm-portal{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 10px;text-align:left;cursor:pointer;transition:.15s}
+    .pm-portal:hover{border-color:#0f7a5a;background:#f7fbf9}
+    .pm-portal b{display:block;font-size:11.5px;color:#12231e}
+    .pm-portal span{display:block;font-size:10.2px;color:#87968f;margin-top:2px}
+    .pm-portal em{font-style:normal;font-size:9.5px;color:#0f7a5a;font-weight:700}
+    .pm-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(15,42,36,.04)}
+    .pm-card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #eef2f0}
+    .pm-card-head h3{font-size:14px;font-weight:800;color:#12231e}
+    .pm-card-head .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+    .pm-card-body{padding:16px 18px}
+    .pm-verdict{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:20px 22px;border-radius:14px;border:1px solid var(--line);background:#fff}
+    .pm-verdict.ok{background:linear-gradient(135deg,#f2fbf6,#ffffff);border-color:#bfe6d2}
+    .pm-verdict.cond{background:linear-gradient(135deg,#fffaf0,#ffffff);border-color:#f0dcae}
+    .pm-verdict.no{background:linear-gradient(135deg,#fff5f4,#ffffff);border-color:#f3c9c4}
+    .pm-badge{display:grid;place-items:center;gap:4px;height:104px;border-radius:12px;background:#fff;border:1px dashed #d9e3de}
+    .pm-badge .ico{font-size:26px}
+    .pm-badge b{font-size:13px;font-weight:850;color:#12231e}
+    .pm-badge span{font-size:10.5px;color:#7d8c86}
+    .pm-verdict h3{font-size:17px;font-weight:850;color:#12231e;letter-spacing:-.02em}
+    .pm-verdict p{font-size:12.6px;color:#56655f;margin-top:6px;line-height:1.65}
+    .pm-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+    .pm-kpi{border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px 14px}
+    .pm-kpi .lb{font-size:11px;font-weight:700;color:#7b8a84}
+    .pm-kpi .vl{font-size:19px;font-weight:850;color:#0f2a24;letter-spacing:-.03em;margin-top:4px}
+    .pm-kpi .sb{font-size:10.5px;color:#8a9992;margin-top:3px;line-height:1.4}
+    .pm-checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .pm-check{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:#fff}
+    .pm-check .top{display:flex;align-items:center;gap:8px}
+    .pm-check b{font-size:12.2px;font-weight:800;color:#16241f;flex:1}
+    .pm-pill{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:20px;white-space:nowrap}
+    .pm-pill.good{background:#e8f7ef;color:#0c7a52}
+    .pm-pill.warn{background:#fdf3dd;color:#9a6412}
+    .pm-pill.bad{background:#fdeae7;color:#b4362a}
+    .pm-check p{font-size:11.6px;color:#63726c;line-height:1.6;margin-top:6px}
+    .pm-check .act{font-size:11px;color:#0f7a5a;margin-top:5px;font-weight:600}
+    .pm-timeline{position:relative;padding-left:26px}
+    .pm-timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(#cfe6dc,#e9f1ed)}
+    .pm-step{position:relative;padding:0 0 16px 0}
+    .pm-step:last-child{padding-bottom:0}
+    .pm-step::before{content:attr(data-no);position:absolute;left:-26px;top:0;width:18px;height:18px;border-radius:50%;background:#0f7a5a;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+    .pm-step .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pm-step .hd b{font-size:13px;font-weight:800;color:#12231e}
+    .pm-step .wk{font-size:10.5px;font-weight:800;color:#0f7a5a;background:#eaf7f0;padding:2px 7px;border-radius:20px}
+    .pm-step .dt{font-size:10.5px;color:#8a9992}
+    .pm-step p{font-size:11.8px;color:#5f6e68;line-height:1.6;margin-top:5px}
+    .pm-step .docs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+    .pm-step .docs span{font-size:10.3px;background:#f4f6f5;border:1px solid #e7ece9;color:#6d7c76;padding:2px 7px;border-radius:5px}
+    .pm-cost-table{width:100%;border-collapse:collapse}
+    .pm-cost-table th{font-size:10.8px;text-align:left;color:#7b8a84;font-weight:700;padding:8px 6px;border-bottom:1px solid #e9eeeb}
+    .pm-cost-table td{font-size:11.9px;padding:9px 6px;border-bottom:1px solid #f2f5f3;vertical-align:top;color:#22322c}
+    .pm-cost-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+    .pm-cost-table tr.total td{border-top:2px solid #0f7a5a;border-bottom:0;font-weight:850;color:#0f2a24;background:#f7fbf9}
+    .pm-cost-table .pm-basis{display:block;font-size:10.4px;color:#7f8f89;font-weight:400}
+    .pm-cost-table .pm-sub{display:block;font-size:10.3px;color:#9aa8a3;margin-top:2px;font-weight:400}
+    .pm-tips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .pm-tip{border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fcfefd}
+    .pm-tip b{font-size:12px;font-weight:800;color:#12231e}
+    .pm-tip p{font-size:11.3px;color:#66756f;line-height:1.6;margin-top:5px}
+    .pm-note{font-size:11.3px;color:#7b8a84;line-height:1.65}
+    .pm-notes li{font-size:11.8px;color:#5f6e68;line-height:1.6;margin-left:14px}
+    .pm-empty{padding:36px 20px;text-align:center;color:#8a9992;font-size:12.5px;border:1px dashed #dbe4df;border-radius:14px;background:#fcfdfc}
+    .pm-sec-title{display:flex;align-items:center;gap:8px;margin:22px 0 10px}
+    .pm-sec-title h3{font-size:14.5px;font-weight:850;color:#12231e}
+    .pm-sec-title span{font-size:11px;color:#8a9992}
+    .pm-print-head{display:none}
+    @media (max-width:1100px){.pm-form{grid-template-columns:1fr 1fr}.pm-sectors{grid-template-columns:repeat(3,1fr)}.pm-portals{grid-template-columns:repeat(3,1fr)}.pm-kpis{grid-template-columns:1fr 1fr}.pm-checks{grid-template-columns:1fr}.pm-tips{grid-template-columns:1fr}}
+    @media (max-width:640px){.pm-form{grid-template-columns:1fr}.pm-sectors{grid-template-columns:1fr 1fr}.pm-portals{grid-template-columns:1fr 1fr}.pm-verdict{grid-template-columns:1fr}}
+    @media print{
+      body.print-permit .sidebar,body.print-permit .topbar,body.print-permit .nav-scrim,body.print-permit .pm-hero,body.print-permit .pm-actions{display:none!important}
+      body.print-permit .app{display:block}
+      body.print-permit .content{padding:0;max-width:none}
+      body.print-permit .view{display:none!important}
+      body.print-permit #view-permit{display:block!important}
+      body.print-permit .pm-card,body.print-permit .pm-verdict{box-shadow:none;break-inside:avoid}
+      body.print-permit .pm-print-head{display:block;margin-bottom:12px}
+    }`;
+    const st = document.createElement('style');
+    st.id = 'permit-style';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  const zoneOptions = () => {
+    const groups = { '주거': [], '주거·상업': [], '상업': [], '공업': [], '녹지': [], '관리': [], '농림': [], '보전': [] };
+    Object.keys(ZONES).forEach((name) => { (groups[ZONES[name].kind] || groups['주거']).push(name); });
+    return Object.keys(groups).map((kind) => groups[kind].length
+      ? '<optgroup label="' + kind + '">' + groups[kind].map((n) => '<option value="' + esc(n) + '" ' + (state.input.zone === n ? 'selected' : '') + '>' + esc(n) + ' (건폐 ' + ZONES[n].bcr + '%·용적 ' + ZONES[n].far + '%)</option>').join('') + '</optgroup>'
+      : '').join('');
+  };
+
+  function heroHtml() {
+    const i = state.input;
+    return `
+    <div class="pm-hero">
+      <div style="position:relative;z-index:1">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span class="chip" style="background:#0f2a24;color:#fff">불경기 특화</span>
+          <span class="chip">주소 1건 → 로드맵·비용까지</span>
+          <span class="chip">공공 포털 6곳 원클릭</span>
+        </div>
+        <h2 style="margin-top:10px">주소와 섹터만 넣으면, 개발·인허가 로드맵이 바로 나옵니다</h2>
+        <p class="sub">대지면적·용도지역으로 <b>최대 건축면적·연면적·층수</b>를 계산하고, <b>허가 가능성</b>과 <b>6단계 절차</b>, <b>필요경비</b>를 한 화면에 정리합니다. 아래 6개 공공 포털은 주소를 복사해 새 탭으로 바로 열어 드립니다.</p>
+      </div>
+      <div class="pm-form">
+        <div class="field"><label>주소 (지번·도로명)</label>
+          <input class="inp" id="pm-address" placeholder="예: 서울 강남구 역삼동 123-45" value="${esc(i.address)}"></div>
+        <div class="field"><label>대지면적</label>
+          <div class="inp-group">
+            <input class="inp" id="pm-area" inputmode="decimal" value="${esc(i.area)}">
+            <span class="pm-unit"><button type="button" data-unit="sqm" class="${i.unit !== 'pyeong' ? 'on' : ''}">㎡</button><button type="button" data-unit="pyeong" class="${i.unit === 'pyeong' ? 'on' : ''}">평</button></span>
+          </div></div>
+        <div class="field"><label>용도지역</label><select class="inp" id="pm-zone">${zoneOptions()}</select></div>
+        <div class="field"><label>개발 섹터</label><select class="inp" id="pm-sector">${Object.keys(SECTORS).map((k) => `<option value="${k}" ${i.sector === k ? 'selected' : ''}>${SECTORS[k].icon} ${esc(SECTORS[k].label)}</option>`).join('')}</select></div>
+      </div>
+      <div class="pm-sectors">${Object.keys(SECTORS).map((k) => `
+        <button class="pm-sector ${i.sector === k ? 'on' : ''}" data-sector="${k}">
+          <span class="ico">${SECTORS[k].icon}</span><b>${esc(SECTORS[k].label)}</b><span>${esc(SECTORS[k].summary)}</span>
+        </button>`).join('')}</div>
+      <div class="pm-actions">
+        <button class="btn primary" id="pm-run">🏗️ 한눈에 진단</button>
+        <button class="btn sm" id="pm-addr-copy">주소 복사</button>
+        <button class="btn ghost sm" id="pm-open-all">6개 포털 순서대로 열기</button>
+        <button class="btn ghost sm" id="pm-more">세부 조건(도로 폭·계획 연면적·토지가)</button>
+        <span class="tiny muted" id="pm-run-hint">주소를 비워도 계산은 됩니다. 실제 값은 공공 포털에서 확인하세요.</span>
+      </div>
+      <div id="pm-more-box" class="hidden" style="margin-top:12px;position:relative;z-index:1">
+        <div class="form-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="field"><label>도로 폭(m)</label><input class="inp" id="pm-road" inputmode="decimal" placeholder="예: 6" value="${esc(i.roadWidth)}"></div>
+          <div class="field"><label>계획 연면적(㎡, 비우면 최대)</label><input class="inp" id="pm-planfloor" inputmode="decimal" placeholder="예: 1500" value="${esc(i.planFloorArea)}"></div>
+          <div class="field"><label>토지 매입가(원, 선택)</label><input class="inp" id="pm-land" inputmode="numeric" placeholder="예: 800,000,000" value="${esc(i.landPrice)}"></div>
+          <div class="field"><label>착수 예정일</label><input class="inp" type="date" id="pm-start" value="${esc(i.startDate)}"></div>
+          <div class="field"><label>건폐율 직접 입력(%)</label><input class="inp" id="pm-bcr" inputmode="decimal" placeholder="조례 확인값" value="${esc(i.bcr)}"></div>
+          <div class="field"><label>용적률 직접 입력(%)</label><input class="inp" id="pm-far" inputmode="decimal" placeholder="조례 확인값" value="${esc(i.far)}"></div>
+          <div class="field"><label>대출 금리(연 %)</label><input class="inp" id="pm-rate" inputmode="decimal" placeholder="기본 5.75" value="${esc(i.interestRate)}"></div>
+          <div class="field"><label>공사기간(개월)</label><input class="inp" id="pm-months" inputmode="numeric" placeholder="자동" value="${esc(i.buildMonths)}"></div>
+        </div>
+      </div>
+      <div class="pm-portals">${PORTALS.map((p) => `
+        <button class="pm-portal" data-portal="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.check)}</span><em>${esc(p.host)} · ${esc(p.badge)}</em></button>`).join('')}</div>
+      <div class="note" style="margin-top:10px">공공 API·자동 수집이 없는 사이트라 <b>주소 복사 + 새 탭 열기</b> 방식입니다. 브라우저가 팝업을 막으면 위 버튼을 하나씩 눌러 주세요.</div>
+    </div>`;
+  }
+
+  function kpiHtml(r) {
+    const c = r.capacity;
+    return `<div class="pm-kpis">
+      <div class="pm-kpi"><div class="lb">최대 건축면적(건폐 ${c.bcr}%)</div><div class="vl">${num(c.maxBuildingArea)}㎡</div><div class="sb">약 ${num(c.maxBuildingPyeong, 1)}평 · ${c.bcrSource}</div></div>
+      <div class="pm-kpi"><div class="lb">최대 연면적(용적 ${c.far}%)</div><div class="vl">${num(c.maxFloorArea)}㎡</div><div class="sb">약 ${num(c.maxFloorPyeong, 1)}평 · ${c.farSource}</div></div>
+      <div class="pm-kpi"><div class="lb">예상 층수</div><div class="vl">약 ${num(c.estFloors)}층</div><div class="sb">용적률÷건폐율 개략치(부대면적 미반영)</div></div>
+      <div class="pm-kpi"><div class="lb">부설주차 대수</div><div class="vl">${num(r.parking.min)}~${num(r.parking.max)}대</div><div class="sb">${esc(r.parking.basis)}</div></div>
+    </div>`;
+  }
+
+  function checklistHtml(r) {
+    return `<div class="pm-card"><div class="pm-card-head"><h3>허가 가능 여부 · 핵심 체크리스트</h3><div class="right"><span class="chip">${r.checklist.length}개 항목</span></div></div>
+      <div class="pm-card-body"><div class="pm-checks">${r.checklist.map((c) => `
+        <div class="pm-check"><div class="top"><b>${esc(c.label)}</b><span class="pm-pill ${STATE_CLASS(c.state)}">${esc(c.state)}</span></div>
+        <p>${esc(c.detail)}</p><div class="act">→ ${esc(c.action)}</div></div>`).join('')}</div></div></div>`;
+  }
+
+  function roadmapHtml(r) {
+    const rm = r.roadmap;
+    return `<div class="pm-card"><div class="pm-card-head"><h3>단계별 인허가 로드맵</h3>
+        <div class="right"><span class="chip">${rm.steps.length}단계</span><span class="chip">약 ${rm.totalMonths[0]}~${rm.totalMonths[1]}개월</span></div></div>
+      <div class="pm-card-body">
+        <div class="pm-note" style="margin-bottom:14px">착수 ${shortDate(rm.startDate)} 기준 · 최단 ${rm.totalWeeks[0]}주 ~ 최장 ${rm.totalWeeks[1]}주 · 예상 완료 <b>${shortDate(rm.endDate)}</b>${rm.devPermit ? ' · 개발행위허가 포함' : ''}</div>
+        <div class="pm-timeline">${rm.steps.map((s) => `
+          <div class="pm-step" data-no="${s.no}">
+            <div class="hd"><b>${esc(s.name)}</b><span class="wk">${esc(s.weeksText)}</span><span class="dt">${shortDate(s.startDate)}~${shortDate(s.endDate)} · ${esc(s.owner)}</span></div>
+            <p>${esc(s.task)}</p>
+            <div class="docs">${s.documents.map((d) => `<span>${esc(d)}</span>`).join('')}<span style="background:#eef8f2;border-color:#cce8d9;color:#0f7a5a">산출: ${esc(s.output)}</span></div>
+          </div>`).join('')}</div>
+      </div></div>`;
+  }
+
+  function costHtml(r) {
+    const c = r.costs;
+    return `<div class="pm-card"><div class="pm-card-head"><h3>예상 필요경비</h3><div class="right"><span class="chip">연면적 ${num(r.planFloorArea.sqm)}㎡ 기준</span><span class="chip">2026년 개략 단가</span></div></div>
+      <div class="pm-card-body">
+        <table class="pm-cost-table"><thead><tr><th style="width:34%">항목</th><th style="width:40%">산출 근거</th><th class="num" style="text-align:right">최소</th><th class="num" style="text-align:right">최대</th></tr></thead>
+        <tbody>${c.items.map((it) => `<tr><td><b>${esc(it.label)}</b><span class="pm-sub">${esc(it.note)}</span></td>
+          <td><span class="pm-basis">${esc(it.basis)}</span></td>
+          <td class="num">${krw(it.min)}</td><td class="num">${krw(it.max)}</td></tr>`).join('')}
+          <tr class="total"><td>합계(예비비 포함)</td><td><span class="pm-basis">평당 총사업비 ${krw(c.perPyeongTotal[0])} ~ ${krw(c.perPyeongTotal[1])}</span></td>
+          <td class="num">${krw(c.total[0])}</td><td class="num">${krw(c.total[1])}</td></tr>
+        </tbody></table>
+        ${c.landPurchase ? `<div class="note" style="margin-top:10px">토지 매입가 ${krw(c.landPurchase.price)}의 취득세는 별도 <b>${krw(c.landPurchase.tax[0])}~${krw(c.landPurchase.tax[1])}</b>(유상취득 4.6~4.8% 기준)입니다.</div>` : ''}
+        <div class="note" style="margin-top:10px">설계·감리·공사비는 공사비 중간값 기준으로 계산한 범위입니다. 실제 견적 3곳을 받아 대조하세요.</div>
+      </div></div>`;
+  }
+
+  function tipsHtml(r) {
+    return `<div class="pm-sec-title"><h3>💡 불경기 대응 6가지</h3><span>지금 같은 침체기에는 비용보다 '순서'가 사업성을 바꿉니다</span></div>
+      <div class="pm-tips">${r.downturnTips.map((t) => `<div class="pm-tip"><b>${esc(t.title)}</b><p>${esc(t.detail)}</p></div>`).join('')}</div>`;
+  }
+
+  function notesHtml(r) {
+    return `<div class="pm-card" style="margin-top:16px"><div class="pm-card-head"><h3>${esc(r.sectorLabel)} — 놓치기 쉬운 점</h3></div>
+      <div class="pm-card-body"><ul class="pm-notes">${r.sectorNotes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+      <div class="pm-sec-title" style="margin:14px 0 8px"><h3>필요한 인허가</h3></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${r.permits.map((p) => `<span class="tag">${esc(p)}</span>`).join('')}</div>
+      <div class="note" style="margin-top:14px">${r.disclaimers.map((d) => esc(d)).join('<br>')}</div></div></div>`;
+  }
+
+  function resultHtml(r) {
+    if (!r) return `<div class="pm-empty">주소·대지면적·용도지역·섹터를 넣고 <b>한눈에 진단</b>을 누르면 여기에 로드맵이 나옵니다.</div>`;
+    const v = r.verdict;
+    return `
+    <div class="pm-print-head"><b style="font-size:16px">개발·인허가 로드맵 진단</b><div class="pm-note">${esc(r.address || '주소 미입력')} · ${esc(r.zone.name)} · ${esc(r.sectorLabel)} · 대지 ${num(r.area.sqm)}㎡(${num(r.area.pyeong, 1)}평)</div></div>
+    <div class="pm-verdict ${VERDICT_CLASS[v.level]}">
+      <div class="pm-badge"><span class="ico">${VERDICT_ICON[v.level]}</span><b>${esc(v.label)}</b><span>${esc(v.confidence)}</span></div>
+      <div>
+        <h3>${esc(v.headline)}</h3>
+        ${v.reasons.map((x) => `<p>· ${esc(x)}</p>`).join('')}
+        <p style="margin-top:8px"><b>${esc(r.zone.name)}</b> · ${esc(r.zone.note)}</p>
+      </div>
+    </div>
+    ${kpiHtml(r)}
+    <div class="pm-sec-title"><h3>절차·비용을 한눈에</h3><span>${esc(r.sectorIcon)} ${esc(r.sectorSummary)}</span></div>
+    <div class="grid" style="gap:16px">
+      ${checklistHtml(r)}
+      ${roadmapHtml(r)}
+      ${costHtml(r)}
+    </div>
+    ${tipsHtml(r)}
+    ${notesHtml(r)}
+    <div class="pm-actions" style="margin-top:16px">
+      <button class="btn primary" id="pm-print">🖨️ 인쇄 · PDF 저장</button>
+      <button class="btn sm" id="pm-copy-report">진단 요약 복사</button>
+      <button class="btn ghost sm" id="pm-open-all2">6개 포털 순서대로 열기</button>
+      <span class="tiny muted">${esc(r.notice)}</span>
+    </div>`;
+  }
+
+  function bind(root) {
+    const i = state.input;
+    const bindVal = (sel, key, transform) => {
+      const el = $(sel, root);
+      if (!el) return;
+      el.onchange = () => { i[key] = transform ? transform(el.value) : el.value; LS.set('permitInput', i); };
+      if (el.type === 'text' || el.tagName === 'INPUT') el.oninput = () => { i[key] = transform ? transform(el.value) : el.value; };
+    };
+    bindVal('#pm-address', 'address');
+    bindVal('#pm-area', 'area');
+    bindVal('#pm-road', 'roadWidth');
+    bindVal('#pm-planfloor', 'planFloorArea');
+    bindVal('#pm-land', 'landPrice');
+    bindVal('#pm-start', 'startDate');
+    bindVal('#pm-bcr', 'bcr');
+    bindVal('#pm-far', 'far');
+    bindVal('#pm-rate', 'interestRate');
+    bindVal('#pm-months', 'buildMonths');
+    if ($('#pm-zone', root)) $('#pm-zone', root).onchange = (e) => { i.zone = e.target.value; LS.set('permitInput', i); run(true); };
+    if ($('#pm-sector', root)) $('#pm-sector', root).onchange = (e) => { i.sector = e.target.value; LS.set('permitInput', i); render(); run(true); };
+    $$('[data-unit]', root).forEach((b) => b.onclick = () => { i.unit = b.dataset.unit; LS.set('permitInput', i); render(); });
+    $$('[data-sector]', root).forEach((b) => b.onclick = () => { i.sector = b.dataset.sector; LS.set('permitInput', i); render(); run(true); });
+    $$('[data-portal]', root).forEach((b) => b.onclick = () => openPortal(b.dataset.portal, false));
+    if ($('#pm-run', root)) $('#pm-run', root).onclick = () => run(false);
+    if ($('#pm-addr-copy', root)) $('#pm-addr-copy', root).onclick = copyAddress;
+    if ($('#pm-open-all', root)) $('#pm-open-all', root).onclick = () => openAll();
+    if ($('#pm-open-all2', root)) $('#pm-open-all2', root).onclick = () => openAll();
+    if ($('#pm-more', root)) $('#pm-more', root).onclick = () => { const box = $('#pm-more-box', root); box.classList.toggle('hidden'); };
+    if ($('#pm-print', root)) $('#pm-print', root).onclick = printReport;
+    if ($('#pm-copy-report', root)) $('#pm-copy-report', root).onclick = copyReport;
+  }
+
+  function run(silent) {
+    const r = compute(state.input);
+    state.result = r;
+    const box = $('#pm-result');
+    if (box) { box.innerHTML = resultHtml(r); bind($('#pm-app')); }
+    if (!silent) {
+      const v = r.verdict;
+      toast(v.level === 'ok' ? 'ok' : (v.level === 'cond' ? 'info' : 'error'),
+        v.label, r.sectorLabel + ' · ' + r.zone.name + ' · 최대 연면적 ' + num(r.capacity.maxFloorArea) + '㎡');
+    }
+  }
+
+  function copyText(text) {
+    if (global.RE_APP && global.RE_APP.copyText) return global.RE_APP.copyText(text);
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+    return Promise.resolve(false);
+  }
+
+  function copyAddress() {
+    const a = String(state.input.address || '').trim();
+    if (!a) { toast('error', '주소가 비어 있습니다', '주소를 먼저 입력하세요.'); return; }
+    Promise.resolve(copyText(a)).then(() => toast('ok', '주소를 복사했습니다', '포털 검색창에 붙여넣으세요.'));
+  }
+
+  function openPortal(id, all) {
+    const p = PORTALS.find((x) => x.id === id);
+    if (!p) return;
+    const a = String(state.input.address || '').trim();
+    if (a) copyText(a);
+    const w = window.open(p.url, '_blank', 'noopener');
+    if (!all) toast('ok', p.name + ' 열기', a ? '주소를 복사했으니 검색창에 붙여넣으세요.' : '주소를 입력하면 자동으로 복사됩니다.');
+    return w;
+  }
+
+  function openAll() {
+    const a = String(state.input.address || '').trim();
+    if (a) copyText(a);
+    let blocked = 0;
+    PORTALS.forEach((p, idx) => {
+      setTimeout(() => {
+        const w = window.open(p.url, '_blank', 'noopener');
+        if (!w) blocked += 1;
+      }, idx * 550);
+    });
+    toast('ok', '6개 포털을 엽니다', (a ? '주소는 복사해 두었습니다. ' : '') + '팝업이 막히면 포털 버튼을 하나씩 눌러 주세요.');
+    setTimeout(() => { if (blocked) toast('error', '팝업이 막혔습니다', '주소창 오른쪽 팝업 허용 후 다시 시도하세요.'); }, 3600);
+  }
+
+  function printReport() {
+    document.body.classList.add('print-permit');
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-permit'), 600);
+    }, 60);
+  }
+
+  function copyReport() {
+    const r = state.result || compute(state.input);
+    const lines = [
+      '[개발·인허가 로드맵 진단]',
+      '주소: ' + (r.address || '미입력'),
+      '용도지역: ' + r.zone.name + ' (건폐 ' + r.capacity.bcr + '% · 용적 ' + r.capacity.far + '%)',
+      '섹터: ' + r.sectorLabel,
+      '대지: ' + num(r.area.sqm) + '㎡ (' + num(r.area.pyeong, 1) + '평)',
+      '최대 건축면적: ' + num(r.capacity.maxBuildingArea) + '㎡ / 최대 연면적: ' + num(r.capacity.maxFloorArea) + '㎡ / 약 ' + r.capacity.estFloors + '층',
+      '판정: ' + r.verdict.label + ' — ' + r.verdict.headline,
+      '절차: ' + r.roadmap.steps.map((s) => s.name + '(' + s.weeksText + ')').join(' → '),
+      '예상 필요경비: ' + krw(r.costs.total[0]) + ' ~ ' + krw(r.costs.total[1]),
+      '※ 사전 검토용 추정치입니다. 토지이음에서 실제 용도지역·조례를 확인하세요.'
+    ];
+    Promise.resolve(copyText(lines.join('\n'))).then(() => toast('ok', '진단 요약을 복사했습니다', '메시지·메일에 붙여넣으세요.'));
+  }
+
+  function render() {
+    styleTag();
+    const app = $('#pm-app');
+    if (!app) return;
+    app.innerHTML = heroHtml() + '<div id="pm-result" style="margin-top:16px">' + resultHtml(state.result) + '</div>';
+    bind(app);
+  }
+
+  REP.views = REP.views || {};
+  REP.views.permit = function () { render(); };
+  REP.Permit = { ZONES, SECTORS, PORTALS, compute, capacity, costs, roadmap, checklist, verdictOf, compatOf, zoneInfo, state };
+  global.REP = REP;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* RE:NPL Pro — 화면 (1) 공통·대시보드·상세 */
 (function () {
   'use strict';
@@ -8382,6 +9166,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     auction: ['경매·배당 시뮬레이터', '유찰별 최저가, 실투자금, 배당 순위'],
     rights: ['등기부 권리분석', '말소기준권리 기준선으로 인수와 소멸을 구분'],
     market: ['시세·투자성 분석', '아파트·토지·건물의 5단계 투자 의견'],
+    permit: ['개발·인허가 로드맵', '주소·용도지역·섹터로 허가 가능성·절차·필요경비를 한 번에'],
     agent: ['24시간 AI 에이전트', '주기 스캔 · 브리핑 · 알림'],
     settings: ['설정', '공공데이터 키, 스캔 주기, 알림 채널'],
     search: ['통합 검색', '포털·기관을 한 번에 열고, 복사한 글은 자동 해석'],
@@ -8421,6 +9206,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     if (name === 'loans' && window.REP) REP.views.loans();
     if (name === 'practice' && window.REP) REP.views.practice();
     if (name === 'tools' && window.REP) REP.views.tools();
+    if (name === 'permit' && window.REP && REP.views.permit) REP.views.permit();
     if (name === 'customize') { CZ.render(); if (window.REP && REP.renderFine) REP.renderFine($('#cz-fine'), CZ.cfg, (fine) => CZ.setFine(fine)); }
     window.scrollTo({ top: 0 });
   }
@@ -8471,6 +9257,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     await initialRadarScan();
     renderAgentStatus();
     renderMiniBriefing();
+    applyHash();
     if (MODE === 'standalone' && window.Notification && Notification.permission === 'default') {
       // 사용자가 에이전트를 켤 때 권한을 요청합니다.
     }
@@ -8502,12 +9289,29 @@ table.tbl tr.base td{background:var(--amber-soft)}
     if (scrim) scrim.classList.toggle('on', !!open);
   }
 
+  // 주소창 해시로 바로 열기: #permit · #roadmap · #인허가
+  const HASH_ALIAS = { permit: 'permit', roadmap: 'permit', '인허가': 'permit', '개발': 'permit', '개발·인허가': 'permit' };
+  function syncHash(name) {
+    try {
+      const h = name === 'dashboard' ? '' : '#' + name;
+      if (location.hash !== h) history.replaceState(null, '', h || (location.pathname + location.search));
+    } catch (e) { /* file:// 등에서 해시 변경이 막혀도 화면은 동작합니다 */ }
+  }
+  function applyHash() {
+    const raw = String(location.hash || '').replace(/^#/, '').trim();
+    if (!raw) return false;
+    const name = HASH_ALIAS[raw] || raw;
+    if (document.querySelector('#view-' + name)) { showView(name); return true; }
+    return false;
+  }
+  window.addEventListener('hashchange', applyHash);
+
   function initNav() {
     const menuBtn = $('#btn-menu');
     if (menuBtn) menuBtn.onclick = (e) => { e.stopPropagation(); setMenu(!document.body.classList.contains('nav-open')); };
     const scrim = $('#nav-scrim');
     if (scrim) scrim.onclick = () => setMenu(false);
-    $$('#nav button').forEach((b) => b.onclick = () => { showView(b.dataset.view); setMenu(false); });
+    $$('#nav button').forEach((b) => b.onclick = () => { showView(b.dataset.view); setMenu(false); syncHash(b.dataset.view); });
     $$('[data-goto]').forEach((b) => b.onclick = () => showView(b.dataset.goto));
     $('#btn-new').onclick = () => openPropertyEditor(null);
     $('#modal-close').onclick = closeModal;
@@ -10293,34 +11097,6 @@ table.tbl tr.base td{background:var(--amber-soft)}
   else boot();
 })();
 
-</script>
-
-<!-- RE:NPL 24시 자동영업 진입 링크 (첫 화면 = 24시간 자동영업 페이지) -->
-<script>
-(function(){
-  function addLink(){
-    var nav = document.getElementById('nav');
-    if (!nav || document.getElementById('link-funnel')) return;
-    var group = nav.querySelector('.nav-group') || nav;
-    var a = document.createElement('a');
-    a.id = 'link-funnel';
-    a.href = './index.html';
-    a.title = '24시간 자동 홍보·문의접수·자료발송';
-    a.setAttribute('style','display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#BFDBFE;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(147,197,253,.38);background:rgba(96,165,250,.10)');
-    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;flex:0 0 18px;color:#93C5FD"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/></svg><span>24시 자동영업</span>';
-    group.appendChild(a);
-    if (!document.getElementById('link-guide')) {
-      var g = document.createElement('a');
-      g.id = 'link-guide';
-      g.href = './index.html#selfserve';
-      g.title = '입찰 전 확인부터 명도까지 5단계 체크리스트 + 필수 서류 양식 5종';
-      g.setAttribute('style','display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#cfe0d4;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(120,190,140,.3);background:rgba(120,190,140,.07)');
-      g.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;flex:0 0 18px;color:#8fc79c"><path d="M4 5.5C6.5 4.5 9 4.5 12 6v13c-3-1.5-5.5-1.5-8-0.5V5.5Z"/><path d="M20 5.5C17.5 4.5 15 4.5 12 6v13c3-1.5 5.5-1.5 8-0.5V5.5Z"/></svg><span>진행 가이드 · 서류</span>';
-      group.appendChild(g);
-    }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addLink); else addLink();
-})();
 </script>
 </body>
 </html>
