@@ -2584,9 +2584,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
-  function val(o, k, ph) {
+  function val(o, k) {
     var v = (o[k] || '').trim();
-    return v ? esc(v) : '<span class="blank">' + esc(ph || '　　　　') + '</span>';
+    return v ? esc(v) : '<span class="blank"></span>';
   }
   function today() {
     var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -2789,12 +2789,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (!grid) return;
     grid.innerHTML = DOCS.map(function (d, i) {
       return '<article class="doc-card">' +
-        '<div class="dn">DOC ' + (i + 1) + ' ' + d.no + '</div>' +
+        '<div class="dn">DOC ' + (i + 1) + '</div>' +
         '<h4>' + esc(d.title) + '</h4>' +
         '<p>' + esc(d.desc) + '</p>' +
         '<div class="doc-actions">' +
-        '<button class="btn btn-line doc-open" data-doc="' + d.id + '">작성 · 인쇄</button>' +
-        '<button class="btn btn-gold doc-save-quick" data-doc="' + d.id + '">HTML 저장</button>' +
+        '<button class="btn btn-gold doc-open" data-doc="' + d.id + '">작성 · 인쇄</button>' +
+        '<button class="btn btn-line doc-save-quick" data-doc="' + d.id + '">HTML 저장</button>' +
         '</div></article>';
     }).join('');
     Array.prototype.forEach.call(grid.querySelectorAll('.doc-open'), function (b) {
@@ -2858,7 +2858,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     });
     $('#docLayer').classList.add('on');
     D.body.classList.add('no-scroll');
-    if (thenSave) saveHtml();
+    if (thenSave) setTimeout(function () { saveHtml(); }, 260);
   }
 
   function closeDoc() {
@@ -2906,6 +2906,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
 
   function printDoc() {
+    if (cur) {
+      var oldTitle = D.title;
+      D.title = cur.no + ' ' + cur.title;
+      var restore = function () { D.title = oldTitle; window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore);
+      setTimeout(restore, 8000);
+    }
     D.body.classList.add('print-doc');
     var done = function () { D.body.classList.remove('print-doc'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
