@@ -9885,6 +9885,15 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     a.setAttribute('style','display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#f0d9a8;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(214,178,113,.35);background:rgba(214,178,113,.08)');
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;flex:0 0 18px;color:#d6b271"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/></svg><span>24시 자동영업</span>';
     group.appendChild(a);
+    if (!document.getElementById('link-guide')) {
+      var g = document.createElement('a');
+      g.id = 'link-guide';
+      g.href = './index.html#selfserve';
+      g.title = '입찰 전 확인부터 명도까지 5단계 체크리스트 + 필수 서류 양식 5종';
+      g.setAttribute('style','display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#cfe0d4;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(120,190,140,.3);background:rgba(120,190,140,.07)');
+      g.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;flex:0 0 18px;color:#8fc79c"><path d="M4 5.5C6.5 4.5 9 4.5 12 6v13c-3-1.5-5.5-1.5-8-0.5V5.5Z"/><path d="M20 5.5C17.5 4.5 15 4.5 12 6v13c3-1.5 5.5-1.5 8-0.5V5.5Z"/></svg><span>진행 가이드 · 서류</span>';
+      group.appendChild(g);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addLink); else addLink();
 })();
