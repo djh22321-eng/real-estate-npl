@@ -8862,8 +8862,15 @@ table.tbl tr.base td{background:var(--amber-soft)}
     const mood = currentMood();
     const rec = recommend(state.age, mood);
     const genre = genreOf(state.genre);
-    const list = stationsFor(genre.key, state.age);
     return `
+    <div class="mp-now" id="mp-now"></div>
+    <div class="mp-radio-sec">
+      <div class="mp-sec-t"><b>📻 실시간 라디오 방송국</b><span>누르면 이 화면에서 바로 재생</span></div>
+      <div class="mp-stations" id="mp-stations">
+        ${stationGroups(state.station ? state.station.id : '')}
+      </div>
+    </div>
+    ${hitsHtml()}
     <div class="mp-rec" id="mp-rec">
       <div class="t">${MOODS.filter((m) => m.key === mood)[0].label} ${MOOD_TEXT[mood]} · ${AGES.filter((a) => a.key === state.age)[0].label} 추천</div>
       <div class="n">${esc(rec.name)}</div>
@@ -8878,14 +8885,6 @@ table.tbl tr.base td{background:var(--amber-soft)}
     </div>
     <div class="mp-chips" id="mp-moods">
       ${MOODS.map((m) => `<button class="mp-chip ${mood === m.key ? 'on' : ''}" data-mood="${m.key}">${esc(m.label)}${!state.weatherOverride && mood === m.key ? '<span class="wm">오늘</span>' : ''}</button>`).join('')}
-    </div>
-    <div class="mp-now" id="mp-now"></div>
-    ${hitsHtml()}
-    <div class="mp-radio-sec">
-      <div class="mp-sec-t"><b>📻 실시간 라디오 방송국</b><span>누르면 이 화면에서 바로 재생</span></div>
-      <div class="mp-stations" id="mp-stations">
-        ${stationGroups(state.station ? state.station.id : '')}
-      </div>
     </div>
     <div class="mp-sec-t"><b>장르로 빠르게</b><span>${esc(genre.desc)}</span></div>
     <div class="mp-genres" id="mp-genres">
