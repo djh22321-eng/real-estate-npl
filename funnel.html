@@ -561,6 +561,22 @@ footer{font-size:12.5px;line-height:1.85}
 .doc-paper .blank{display:inline-block;min-width:120px;border-bottom:1px solid #94A3B8;margin:0 4px}
 .doc-note{font-size:12.5px;color:#64748B;margin-top:16px;line-height:1.75}
 
+/* ---------- 소개 영상 · 정회원 전환 ---------- */
+.promo-sec{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);border-bottom:1px solid #E2E8F0;padding:58px 0}
+.promo-wrap{display:grid;grid-template-columns:minmax(0,470px) 1fr;gap:46px;align-items:center}
+.promo-media{position:relative;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;background:#0F172A;box-shadow:0 20px 46px rgba(15,23,42,.12)}
+.promo-video{display:block;width:100%;height:auto;aspect-ratio:1/1;background:#0F172A;object-fit:cover}
+.promo-copy .tag{margin-bottom:4px}
+.promo-copy h2{font-size:31px;line-height:1.4;letter-spacing:-.035em;color:#0F172A;margin:14px 0 12px}
+.promo-copy > p{font-size:15.5px;line-height:1.8;color:#475569}
+.promo-list{display:grid;gap:9px;margin:18px 0 24px;padding:0;list-style:none}
+.promo-list li{display:flex;gap:10px;font-size:14.5px;color:#334155;line-height:1.6}
+.promo-list b{color:#237F38;font-weight:800;flex:0 0 auto}
+.promo-cta{display:flex;gap:10px;flex-wrap:wrap}
+.promo-cta .btn{padding:15px 22px;font-size:14.5px;border-radius:4px}
+.promo-note{margin-top:16px;font-size:12.5px;color:#64748B;line-height:1.75}
+.promo-note b{color:#1E293B}
+
 /* responsive */
 @media(max-width:1000px){
   .brand-svc{display:none}
@@ -593,6 +609,10 @@ footer{font-size:12.5px;line-height:1.85}
   .doc-form{grid-template-columns:1fr;padding:14px}
   .doc-head h3{font-size:21px}
   .doc-paper{padding:26px 20px}
+  .promo-sec{padding:40px 0}
+  .promo-wrap{grid-template-columns:1fr;gap:22px}
+  .promo-copy h2{font-size:23px}
+  .promo-cta .btn{width:100%}
   .hero p.lead{font-size:15px;line-height:1.8}
   .flow-body h3{font-size:17.5px}
   .rp-kpis{grid-template-columns:1fr 1fr}
@@ -704,6 +724,30 @@ footer{font-size:12.5px;line-height:1.85}
         </div>
       </div>
       <div class="snap-foot"><span class="src">법원 매각공고</span><span class="src">국토부 실거래가</span><span class="src">등기부 공적장부</span><span class="src">자체 추정모델</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 소개 영상 + 정회원 전환 ============ -->
+<section class="sec promo-sec" id="promo">
+  <div class="wrap promo-wrap">
+    <div class="promo-media">
+      <video class="promo-video" id="promoVideo" src="promo.mp4" poster="promo-poster.jpg" controls playsinline preload="metadata" aria-label="LLANO Discovery 소개 영상"></video>
+    </div>
+    <div class="promo-copy">
+      <span class="tag">소개 영상 · 36초</span>
+      <h2>영상 하나로, 무엇을 대신해 드리는지 보입니다.</h2>
+      <p>싼 물건 찾기부터 등기부 권리분석, 경매 입찰 전략, NPL, 그리고 필수 서류까지 — 흩어져 있던 네 가지를 한 화면에 묶었습니다.</p>
+      <ul class="promo-list">
+        <li><b>①</b> 시세 대비 -20~40% 저평가 물건 레이더</li>
+        <li><b>②</b> 선순위·임차인 인수 위험 사전 차단</li>
+        <li><b>③</b> 실투자금·입찰가·명도까지 원스톱</li>
+      </ul>
+      <div class="promo-cta">
+        <button class="btn btn-gold" id="promoCta" type="button">영상 보고 바로 정회원(월 49,000원) 신청하기</button>
+        <a class="btn btn-line" href="#research">무료 샘플 리포트 먼저 보기</a>
+      </div>
+      <p class="promo-note">정회원은 <b>수도권 저평가 경매 주 2회 · 월 49,000원</b> 구독입니다. 매주 새 물건 3건과 권리·수익률 리포트를 받고, 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.</p>
     </div>
   </div>
 </section>
@@ -2937,5 +2981,32 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 })();
 </script>
 
+<script>
+/* 소개 영상 → 정회원(월 49,000원) 신청 연결 */
+(function () {
+  function pick() {
+    var pp = document.querySelector('#prodPick .pp[data-pp="subscribe"]');
+    if (pp) pp.click();
+    var apply = document.getElementById('apply');
+    if (apply) apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () {
+      var n = document.getElementById('f-name');
+      if (n) try { n.focus({ preventScroll: true }); } catch (e) {}
+      if (window.RE24 && window.RE24.toast) {
+        window.RE24.toast('ok', '월 정회원 상품을 선택했습니다', '이름·연락처만 넣으면 주문번호가 바로 발급됩니다.');
+      }
+    }, 750);
+  }
+  function init() {
+    var b = document.getElementById('promoCta');
+    if (b) b.onclick = pick;
+    var v = document.getElementById('promoVideo');
+    if (v) {
+      v.addEventListener('play', function () { window.__promoPlayed = 1; }, { once: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body>
 </html>
