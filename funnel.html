@@ -1055,8 +1055,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     brand: 'LLANO Discovery',
     owner: '',
     phone: '',
-    email: '',
-    kakao: '',
+    email: 'djh22321@naver.com',
+    kakao: 'https://open.kakao.com/o/sJNeXgZi',
     endpoint: '',
     tgToken: '',
     tgChat: '',
@@ -1514,7 +1514,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function contactLine() {
     var b = [];
     if (CONFIG.phone) b.push('문자 ' + CONFIG.phone);
-    if (CONFIG.kakao) b.push('카톡 ' + CONFIG.kakao);
+    if (CONFIG.kakao) b.push((/^https?:\/\//.test(CONFIG.kakao) ? '카톡 오픈채팅 ' : '카톡 ') + CONFIG.kakao);
     if (CONFIG.email) b.push('메일 ' + CONFIG.email);
     return b.join(' · ');
   }
@@ -1582,13 +1582,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         'AI 감정가 ' + nums.ai + ' / 1년 평균 ' + nums.avg + '\n' +
         '인수 권리 ' + p.rightsShort + '\n\n' +
         seg.pains[0] + '\n' + seg.offer.replace(/<[^>]+>/g, '') + '\n\n' +
+        (contact ? '문의: ' + contact + '\n' : '') +
         '샘플 리포트 무료 공개 중\n' + CONFIG.pageUrl + '\n\n#경매 #NPL #부동산경매';
     } else if (ch.id === 'kakao') {
       t = '[자료 공유] ' + p.shortName + ' ' + nums.d + ' — ' + seg.short;
       b = '📌 오늘의 경매 자료 (' + p.caseNo + ')\n\n' +
         '· 주소: ' + p.addrRoad + '\n· 최저가 ' + fmtWon(p.minBid) + ' / 1년 평균 ' + fmtWon(p.market) + ' (' + nums.d + ')\n· AI 감정가 ' + fmtWon(ai) + '\n· 실투자금 ' + fmtWon(c.cash) + ' → 예상 ' + nums.roi + '\n· 권리: ' + p.rightsShort + '\n\n' +
-        '필요하신 분은 ' + (CONFIG.phone ? '문자(' + CONFIG.phone + ') 또는 ' : '') + '댓글로 "사건번호 + 예산"만 남겨 주세요. 순서대로 권리·수익률 리포트 보내 드립니다.\n\n' +
-        '무료 샘플: ' + CONFIG.pageUrl + '\n※ 법률 대리·수익 보장이 아닌 공개 자료 기반 분석 서비스입니다.';
+        '필요하신 분은 ' + (CONFIG.phone ? '문자(' + CONFIG.phone + ') 또는 ' : '') + '오픈채팅에 "사건번호 + 예산"만 남겨 주세요. 순서대로 권리·수익률 리포트 보내 드립니다.\n' +
+        (contact ? '· ' + contact + '\n' : '') +
+        '\n무료 샘플: ' + CONFIG.pageUrl + '\n※ 법률 대리·수익 보장이 아닌 공개 자료 기반 분석 서비스입니다.';
     } else {
       t = seg.short + ' 맞춤 경매·NPL 권리분석 리포트 (사건 1건)';
       b = '[서비스 소개]\n감정가·최저가·실거래가·등기부를 넣고 계산한 경매·NPL 리포트를 만들어 드립니다.\n\n' +
@@ -1887,12 +1889,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (withActions) {
       actions = '<div class="rc-actions">' +
         (C.phone ? '<a class="btn btn-gold" href="' + smsHref(txt) + '">문자로 주문서 보내기</a>' : '<button class="btn btn-gold" id="rcCopy">주문서 복사</button>') +
-        (C.email ? '<a class="btn btn-line" href="' + mailHref('[LLANO] ' + s.name + ' 주문 ' + s.id, txt) + '">메일로 보내기</a>' : '') +
+        (C.email ? '<a class="btn btn-line" href="' + mailHref('[LLANO] ' + s.name + ' 주문 ' + s.id, txt) + '">메일로 주문서 보내기</a>' : '') +
         '<button class="btn btn-line" id="rcKakao">카톡으로 보내기</button>' +
         (C.phone ? '<button class="btn btn-line" id="rcCopy2">주문서 복사</button>' : '') +
         '<button class="btn btn-line" id="rcSave">접수증 저장</button>' +
         '<button class="btn btn-navy" id="rcNew">새 주문 작성</button></div>' +
-        '<p class="rc-tip">' + ((C.phone || C.email) ? '문자·메일은 휴대폰의 문자/메일 앱이 열립니다. ' : '주문서 복사로 문자·카톡에 붙여넣을 수 있습니다. ') + '전송 후 창을 닫아도 접수증은 저장해 두실 수 있습니다.</p>';
+        '<p class="rc-tip">' +
+        (C.email ? '메일로 주문서 보내기는 휴대폰 메일 앱이 열립니다. ' : '') +
+        (/^https?:\/\//.test(C.kakao) ? '카톡으로 보내기는 오픈채팅으로 이동하며 주문서가 자동 복사됩니다. ' : '') +
+        ((C.phone || C.email) ? '' : '주문서 복사로 문자·카톡에 붙여넣을 수 있습니다. ') +
+        '전송 후 창을 닫아도 접수증은 저장해 두실 수 있습니다.</p>';
     }
     $('#receiptBody').innerHTML =
       '<div class="receipt"><div class="ok-ico">✓</div><h2>주문이 접수되었습니다</h2>' +
@@ -1918,9 +1924,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var acctBtn = $('[data-copyacct]');
     if (acctBtn) acctBtn.onclick = function () { copyText(C.bank + ' ' + C.account + (C.holder ? ' 예금주 ' + C.holder : '')).then(function () { toast('계좌번호를 복사했습니다.'); }); };
     if ($('#rcKakao')) $('#rcKakao').onclick = function () {
-      if (/^https?:\/\//.test(C.kakao)) { window.open(C.kakao, '_blank'); return; }
-      copyText(txt + (C.kakao ? '\n\n카톡 ID: ' + C.kakao : '')).then(function () {
-        toast(C.kakao ? '카톡 ID ' + C.kakao + ' 로 보내 주세요. 내용을 복사했습니다.' : '카카오톡에 붙여넣을 내용을 복사했습니다.');
+      var isUrl = /^https?:\/\//.test(C.kakao);
+      if (isUrl) { try { window.open(C.kakao, '_blank', 'noopener'); } catch (e) {} }
+      copyText(isUrl ? txt : txt + (C.kakao ? '\n\n카톡 ID: ' + C.kakao : '')).then(function () {
+        toast(isUrl ? '오픈채팅으로 이동했습니다. 복사된 주문서를 붙여넣어 보내 주세요.' : (C.kakao ? '카톡 ID ' + C.kakao + ' 로 보내 주세요. 내용을 복사했습니다.' : '카카오톡에 붙여넣을 내용을 복사했습니다.'));
+      }).catch(function () {
+        toast(isUrl ? '오픈채팅으로 이동했습니다. 다만 주문서 복사는 실패했습니다.' : '주문서 복사에 실패했습니다.', true);
       });
     };
     if ($('#rcSave')) $('#rcSave').onclick = function () { printLayer('receipt'); };
