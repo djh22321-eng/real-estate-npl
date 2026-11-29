@@ -19,7 +19,7 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);line-height:1.62;-webkit-text-size-adjust:100%;font-feature-settings:"tnum" 0}
 body.no-scroll{overflow:hidden}
 a{color:inherit;text-decoration:none}
@@ -212,7 +212,7 @@ img{max-width:100%}
 .side .box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);border-radius:3px;padding:18px;margin-bottom:12px}
 .side .box h4{font-family:var(--mono);font-size:10px;color:var(--gold-lt);letter-spacing:.12em;margin-bottom:12px;font-weight:700;text-transform:uppercase}
 .steps li{display:flex;gap:9px;font-size:12px;color:#a9bccc;margin-bottom:11px;line-height:1.55}
-.steps b{flex:0 0 18px;height:18px;border:1px solid rgba(176,141,87,.4);color:var(--gold-lt);font-family:var(--mono);font-size:9.5px;display:grid;place-items:center;font-weight:700;margin-top:2px}
+.steps li>b{flex:0 0 18px;height:18px;border:1px solid rgba(176,141,87,.4);color:var(--gold-lt);font-family:var(--mono);font-size:9.5px;display:grid;place-items:center;font-weight:700;margin-top:2px}
 .side .legal{font-size:10.5px;color:#8ea3b6;line-height:1.7;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:15px}
 .side .legal b{color:#c9d8e5}
 
@@ -631,9 +631,9 @@ table.list th{font-size:10px;color:var(--muted);font-weight:800;background:#fafb
         <div class="box">
           <h4>접수 후 진행</h4>
           <ul class="steps">
-            <li><b>01</b><span><b style="color:#fff">즉시</b> — 주문번호·접수증 발급, 결제 안내 표시</span></li>
-            <li><b>02</b><span><b style="color:#fff">확인</b> — 사건번호·예산·권리관계 확인 후 범위 안내</span></li>
-            <li><b>03</b><span><b style="color:#fff">납품</b> — 권리·수익률 리포트 PDF, 입찰 전 체크리스트</span></li>
+            <li><b>01</b><span><strong style="color:#fff">즉시</strong> — 주문번호·접수증 발급, 결제 안내 표시</span></li>
+            <li><b>02</b><span><strong style="color:#fff">확인</strong> — 사건번호·예산·권리관계 확인 후 범위 안내</span></li>
+            <li><b>03</b><span><strong style="color:#fff">납품</strong> — 권리·수익률 리포트 PDF, 입찰 전 체크리스트</span></li>
           </ul>
         </div>
         <div class="box">
@@ -1258,7 +1258,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
   function txTable(p) {
     var rows = (p.tx || []).map(function (t) {
-      return '<tr><td>' + esc(t.d) + '</td><td style="text-align:center">' + esc(t.f) + '</td><td class="num">' + m(t.a / 10000) + '만</td></tr>';
+      return '<tr><td>' + esc(t.d) + '</td><td style="text-align:center">' + esc(t.f) + '</td><td class="num">' + wonShort(t.a) + '</td></tr>';
     }).join('');
     return '<table class="rt"><thead><tr><th>계약일</th><th>층</th><th style="text-align:right">거래금액</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<p class="rp-note">최근 1년 동일 면적 ' + (p.marketCount || 0) + '건 · 평균 <b>' + wonShort(p.market) + '</b> · 중앙값 ' + wonShort(p.median) + ' · 범위 ' + esc(p.marketRange) + '. 국토교통부 실거래가(계약일 기준, 해제 제외).</p>';
@@ -1673,7 +1673,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           '<div class="res-row"><dt>최저입찰가</dt><dd><b class="hot">' + R.wonShort(p.minBid) + '</b><span class="sub">보증금 ' + R.wonShort(c.deposit) + ' · ' + (p.fails || 0) + '회 유찰</span></dd></div>' +
           '<div class="res-row"><dt>실거래가</dt><dd>' + R.wonShort(p.market) + ' <span class="sub">최근 1년 ' + p.marketCount + '건 평균' + (t0 ? ' · ' + R.esc(t0.d) + ' ' + R.esc(t0.f) + ' ' + R.wonShort(t0.a) : '') + '</span></dd></div>' +
           '<div class="res-row"><dt>AI 감정가</dt><dd>' + R.wonShort(ai) + ' <span class="sub">자체 추정모델 v1.2</span></dd></div>' +
-          '<div class="res-row"><dt>적정가</dt><dd>' + R.wonShort(c.sale) + ' <span class="sub">보수적 매도가(1년 평균×95%)' + (R.fairIncome(p) ? ' · 수익환원 ' + R.wonShort(R.fairIncome(p)) : '') + '</span></dd></div>' +
+          '<div class="res-row"><dt>적정가</dt><dd>' + R.wonShort(c.sale) + ' <span class="sub">보수적 매도가(1년 평균×95%)' + (R.fairIncome(p) ? ' · 수익환원 ' + R.wonShort(R.fairIncome(p)) + ' (Cap ' + (p.capTarget || 6).toFixed(1) + '%)' : '') + '</span></dd></div>' +
           '<div class="res-row"><dt>금융비용</dt><dd>실투자금 <b>' + R.wonShort(c.cash) + '</b><span class="sub">대출 ' + R.wonShort(c.loan) + ' · 이자 ' + R.wonShort(c.interest) + ' · 취득세 ' + R.wonShort(c.acqTax) + ' · 등기 ' + R.wonShort(c.etcCost) + ' · 명도 ' + R.wonShort(c.evict) + '</span></dd></div>' +
         '</div>' +
         '<div class="res-foot"><div class="roi">' + R.pct(c.roi) + ' · 순이익 ' + R.wonShort(c.profit) + '<small>실투자금 ' + R.wonShort(c.cash) + '</small></div>' +
@@ -2066,7 +2066,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       addrJibun: $('#g-addr').value.trim() || '-', addrRoad: $('#g-road').value.trim() || '-',
       bidDate: $('#g-biddate').value.trim() || '-',
       appraisal: num('g-appraisal') * 10000, minBid: num('g-minbid') * 10000, market: market,
-      marketCount: num('g-count', 0), marketRange: '관리자 입력',
+      marketCount: num('g-count', 0),
+      marketRange: tx.length ? (R.wonShort(Math.min.apply(null, tx.map(function (t) { return t.a; }))) + ' ~ ' + R.wonShort(Math.max.apply(null, tx.map(function (t) { return t.a; })))) : '입력된 개별 거래 없음',
       median: tx.length ? tx.map(function (t) { return t.a; }).sort(function (a, b) { return a - b; })[Math.floor(tx.length / 2)] : market,
       tx: tx, fails: num('g-fail', 0),
       area: $('#g-area').value.trim() ? $('#g-area').value.trim() + '㎡' : '-',
