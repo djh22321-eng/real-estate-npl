@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLANO Discovery — 경매·NPL 권리·수익률 리서치 | 24시간 자동 접수</title>
-<meta name="description" content="수도권 경매·NPL 물건을 공개 매각공고·등기부·국토부 실거래가로 분석해 AI 감정가·적정가·실투자금·예상 수익률까지 정리한 리서치 리포트. 24시간 무인 접수.">
+<title>LLANO Discovery — 수도권 저평가 경매·NPL·권리분석 24시 포털</title>
+<meta name="description" content="수도권 저평가 경매·NPL 물건을 감정가→최저가, 실투자금→수익률로 한눈에. 권리분석 리포트와 필수서류 5종, 24시간 무인 접수.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -634,16 +634,16 @@ footer{font-size:12.5px;line-height:1.85}
 @media print{
   @page{margin:13mm;size:A4}
   body{background:#fff}
-  body.print-report .topbar,body.print-report .hero,body.print-report .sec,body.print-report .form-sec,body.print-report footer,body.print-report #reportLayer .sheet-bar,body.print-report #receiptLayer,body.print-report #adminView,body.print-report #helpLayer{display:none!important}
+  body.print-report #publicView,body.print-report .topbar,body.print-report .hero,body.print-report .sec,body.print-report .form-sec,body.print-report footer,body.print-report #reportLayer .sheet-bar,body.print-report #receiptLayer,body.print-report #adminView,body.print-report #helpLayer{display:none!important}
   body.print-report #reportLayer{position:static;display:block!important;background:#fff;padding:0;backdrop-filter:none;overflow:visible}
   body.print-report #reportLayer .sheet{box-shadow:none;border-radius:0;max-width:none;animation:none}
   body.print-report #reportLayer .sheet-body{padding:0}
   body.print-report .rp-cta{display:none}
-  body.print-receipt .topbar,body.print-receipt .hero,body.print-receipt .sec,body.print-receipt .form-sec,body.print-receipt footer,body.print-receipt #reportLayer,body.print-receipt #adminView,body.print-receipt #helpLayer{display:none!important}
+  body.print-receipt #publicView,body.print-receipt .topbar,body.print-receipt .hero,body.print-receipt .sec,body.print-receipt .form-sec,body.print-receipt footer,body.print-receipt #reportLayer,body.print-receipt #adminView,body.print-receipt #helpLayer{display:none!important}
   body.print-receipt #receiptLayer{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
   body.print-receipt #receiptLayer .sheet{box-shadow:none;border-radius:0;max-width:none;animation:none}
   body.print-receipt #receiptLayer .sheet-bar,body.print-receipt .rc-actions{display:none}
-  body.print-doc .topbar,body.print-doc .hero,body.print-doc .sec,body.print-doc .form-sec,body.print-doc footer,body.print-doc #reportLayer,body.print-doc #receiptLayer,body.print-doc #adminView,body.print-doc #helpLayer{display:none!important}
+  body.print-doc #publicView,body.print-doc .topbar,body.print-doc .hero,body.print-doc .sec,body.print-doc .form-sec,body.print-doc footer,body.print-doc #reportLayer,body.print-doc #receiptLayer,body.print-doc #adminView,body.print-doc #helpLayer{display:none!important}
   body.print-doc #docLayer{position:static;display:block!important;background:#fff;padding:0;overflow:visible;backdrop-filter:none}
   body.print-doc #docLayer .sheet{box-shadow:none;border-radius:0;max-width:none;animation:none}
   body.print-doc #docLayer .sheet-body{padding:0}
@@ -663,22 +663,370 @@ footer{font-size:12.5px;line-height:1.85}
   .rp-h{page-break-after:avoid}
   .rp-h{break-after:avoid}
 }
+
+/* =====================================================================
+   AUCTION1 PORTAL v3 — 고대비 · 초간결 첫 화면 (2026-11-30 개편)
+   화이트 + 쿨그레이 바탕 / 네이비·로얄블루 / 브랜드 그린 / 강조 레드
+   ===================================================================== */
+:root{
+  --ink:#0F172A; --ink2:#334155; --muted:#64748B; --line:#E2E8F0; --line2:#F1F5F9;
+  --blue:#1D4ED8; --blue-dk:#1E3A8A; --blue-bg:#EFF6FF; --blue-line:#BFDBFE;
+  --green:#16A34A; --green-dk:#15803D; --green-bg:#ECFDF5; --green-line:#A7F3D0;
+  --red:#DC2626; --red-dk:#B91C1C; --red-bg:#FEF2F2; --red-line:#FECACA;
+  --navy:#0F172A; --paper:#F1F5F9;
+}
+html{scroll-padding-top:76px}
+body{color:#334155}
+.wrap{max-width:1240px;padding:0 22px}
+.hidden{display:none!important}
+
+/* ---------- 헤더 : 화이트 · 간결 메뉴 ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:#fff;backdrop-filter:none;border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+#publicTopbar{background:#fff;border-bottom:1px solid var(--line)}
+#publicTopbar .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;color:#0F172A;flex:0 0 auto}
+.brand .ll-logo{height:23px;width:109px}
+#publicTopbar .brand-svc{padding-left:12px;border-left:1px solid var(--line);line-height:1.2}
+#publicTopbar .brand-svc b{font-size:11.5px;font-weight:900;color:#0F172A;letter-spacing:.01em}
+#publicTopbar .brand small{font-size:8px;letter-spacing:.15em;color:#94A3B8;margin-top:1px}
+#publicTopbar .topnav{gap:2px;margin-left:auto}
+#publicTopbar .topnav a{font-size:13px;font-weight:800;color:#334155;padding:8px 11px;border-radius:6px;letter-spacing:-.02em;white-space:nowrap}
+#publicTopbar .topnav a:hover{color:#1D4ED8;background:#EFF6FF}
+#publicTopbar .cta{background:#1D4ED8;border:1px solid #1D4ED8;color:#fff;font-size:13px;font-weight:900;padding:9px 15px;border-radius:6px;box-shadow:0 4px 12px rgba(29,78,216,.22);white-space:nowrap}
+#publicTopbar .cta:hover{background:#1E40AF;border-color:#1E40AF;box-shadow:0 6px 16px rgba(29,78,216,.28)}
+#publicTopbar .menu-btn{border:1px solid var(--line);color:#0F172A;background:#fff;border-radius:6px;padding:6px 10px}
+
+/* ---------- 첫 화면 : 포털 히어로 ---------- */
+.ph{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 52%,#F1F5F9 100%);border-bottom:1px solid var(--line);padding:18px 0 24px;overflow:visible}
+.ph-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:13px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ph-lead{min-width:0}
+.ph-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:.05em;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:4px 10px}
+.ph-eyebrow i{width:6px;height:6px;border-radius:50%;background:#DC2626;animation:pulse 2s infinite}
+.ph h1{font-size:32px;line-height:1.18;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.055em;font-weight:900;color:#0F172A;margin:9px 0 0}
+.ph h1 em{font-style:normal;color:#1D4ED8}
+.ph h1 .hl{color:#DC2626;white-space:nowrap}
+.ph-stats{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.ph-stats div{padding:8px 15px;border-right:1px solid var(--line);text-align:center;min-width:92px}
+.ph-stats div:last-child{border-right:0}
+.ph-stats b{display:block;font-size:18px;font-weight:900;letter-spacing:-.045em;line-height:1.25;color:#0F172A;font-variant-numeric:tabular-nums}
+.ph-stats b.red{color:#DC2626}
+.ph-stats b.green{color:#16A34A}
+.ph-stats span{display:block;font-size:10px;font-weight:800;color:#64748B;letter-spacing:-.01em;margin-top:1px;white-space:nowrap}
+
+/* ---------- 필터 바 ---------- */
+.pf{position:sticky;top:62px;z-index:40;background:#fff;border:1px solid #CBD5E1;border-radius:9px;margin-top:12px;box-shadow:0 6px 18px rgba(15,23,42,.07)}
+.pf-row{display:flex;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap}
+.pf-seg{display:inline-flex;background:#F1F5F9;border-radius:7px;padding:3px;gap:2px;flex:0 0 auto}
+.pf-chip{border:0;background:none;font-size:12.5px;font-weight:900;color:#475569;padding:6px 11px;border-radius:5px;letter-spacing:-.02em;line-height:1.2;transition:.12s}
+.pf-chip:hover{background:#E2E8F0;color:#0F172A}
+.pf-chip.on{background:#0F172A;color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.22)}
+.pf-budget{display:inline-flex;align-items:center;gap:6px;border:1px solid #CBD5E1;border-radius:7px;padding:0 6px 0 10px;background:#fff;flex:0 0 auto}
+.pf-budget>span{font-size:11px;font-weight:900;color:#64748B;letter-spacing:.02em}
+.pf-budget select{border:0;background:none;font-family:inherit;font-size:12.5px;font-weight:800;color:#0F172A;padding:7px 4px;outline:0;cursor:pointer;max-width:132px}
+.pf-search{display:flex;align-items:center;gap:0;flex:1 1 260px;min-width:220px;border:1px solid #CBD5E1;border-radius:7px;overflow:hidden;background:#fff}
+.pf-search input{flex:1;border:0;outline:0;font-family:inherit;font-size:13px;color:#0F172A;padding:8px 11px;min-width:0;background:#fff}
+.pf-search input::placeholder{color:#94A3B8}
+.pf-search button{border:0;background:#1D4ED8;color:#fff;font-size:12.5px;font-weight:900;padding:9px 15px;letter-spacing:-.01em;white-space:nowrap}
+.pf-search button:hover{background:#1E40AF}
+.pf-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 11px;border-top:1px solid var(--line2);background:#F8FAFC;border-radius:0 0 9px 9px;flex-wrap:wrap}
+.pf-count{font-size:11.5px;font-weight:800;color:#475569;letter-spacing:-.01em}
+.pf-count b{color:#DC2626;font-size:13px;font-weight:900}
+.pf-sort{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.pf-sort button{border:0;background:none;font-size:11.5px;font-weight:800;color:#64748B;padding:3px 7px;border-radius:4px;letter-spacing:-.01em}
+.pf-sort button:hover{background:#E2E8F0;color:#0F172A}
+.pf-sort button.on{color:#1D4ED8;background:#EFF6FF}
+.pf-alert{font-size:11.5px;font-weight:900;color:#1D4ED8;white-space:nowrap}
+.pf-alert:hover{text-decoration:underline}
+
+/* ---------- 퀵 액션 4 ---------- */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.qa-t{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;padding:8px 11px;text-align:left;transition:.14s;min-width:0}
+.qa-t:hover{border-color:#1D4ED8;box-shadow:0 8px 18px rgba(29,78,216,.13);transform:translateY(-1px)}
+.qa-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:16px;background:#EFF6FF;border:1px solid #DBEAFE;flex:0 0 32px}
+.qa-t:nth-child(2) .qa-ic{background:#ECFDF5;border-color:#A7F3D0}
+.qa-t:nth-child(3) .qa-ic{background:#FEF2F2;border-color:#FECACA}
+.qa-t:nth-child(4) .qa-ic{background:#FFFBEB;border-color:#FDE68A}
+.qa-t b{display:block;font-size:13px;font-weight:900;letter-spacing:-.03em;color:#0F172A;line-height:1.25;white-space:nowrap}
+.qa-t span{display:block;font-size:10.5px;font-weight:700;color:#64748B;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 물건 리스트 (옥션원 스타일 표) ---------- */
+.pl{border:1px solid #CBD5E1;border-radius:10px;overflow:hidden;background:#fff;margin-top:10px;box-shadow:0 12px 30px rgba(15,23,42,.07)}
+.pl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0F172A;padding:8px 13px;flex-wrap:wrap}
+.pl-head .pl-title{display:flex;align-items:baseline;gap:8px;color:#fff;min-width:0}
+.pl-head b{font-size:13.5px;font-weight:900;letter-spacing:-.02em}
+.pl-head span{font-size:10.5px;font-weight:700;color:#94A3B8;letter-spacing:0}
+.pl-legend{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pl-legend span{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:-.01em}
+.pl-legend .lg-red{background:rgba(220,38,38,.18);color:#FCA5A5;border:1px solid rgba(220,38,38,.5)}
+.pl-legend .lg-green{background:rgba(22,163,74,.18);color:#86EFAC;border:1px solid rgba(22,163,74,.5)}
+.pl-cols,.pl-row{display:grid;grid-template-columns:126px minmax(0,1fr) 246px 156px 130px;align-items:stretch}
+.pl-cols{background:#F8FAFC;border-bottom:1px solid var(--line)}
+.pl-cols>div{font-size:10px;font-weight:900;letter-spacing:.05em;color:#64748B;padding:6px 11px;border-right:1px solid var(--line2);text-transform:uppercase}
+.pl-cols>div:last-child{border-right:0;text-align:center}
+.pl-row{border-bottom:1px solid var(--line2);transition:.12s;background:#fff}
+.pl-row:last-child{border-bottom:0}
+.pl-row:hover{background:#F8FAFC}
+.pl-row>div{padding:9px 11px;border-right:1px solid var(--line2);min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.pl-row>div:last-child{border-right:0}
+.pl-c1{gap:3px}
+.pl-bds{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:1px}
+.bd{font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:3px;letter-spacing:-.01em;border:1px solid transparent;white-space:nowrap;line-height:1.5}
+.bd-region{background:#0F172A;color:#fff;border-color:#0F172A}
+.bd-region.r-seoul{background:#1D4ED8;border-color:#1D4ED8}
+.bd-region.r-incheon{background:#0891B2;border-color:#0891B2}
+.bd-region.r-gyeonggi{background:#4338CA;border-color:#4338CA}
+.bd-kind{background:#F1F5F9;color:#334155;border-color:#E2E8F0}
+.bd-new{background:#16A34A;color:#fff;border-color:#16A34A}
+.pl-case{font-family:var(--mono);font-size:11px;font-weight:700;color:#0F172A;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.pl-date{font-size:10.5px;font-weight:800;color:#DC2626;letter-spacing:-.01em;white-space:nowrap}
+.pl-date.na{color:#94A3B8}
+.pl-c2 h3{font-size:14.5px;font-weight:900;letter-spacing:-.035em;color:#0F172A;line-height:1.3;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-addr{font-size:11px;color:#64748B;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-addr span{color:#94A3B8}
+.pl-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+.pl-tag{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:3px;background:#F8FAFC;border:1px solid #E2E8F0;color:#475569;white-space:nowrap;line-height:1.5}
+.pl-tag.ok{background:#ECFDF5;border-color:#A7F3D0;color:#15803D}
+.pl-tag.warn{background:#FFFBEB;border-color:#FDE68A;color:#B45309}
+.pl-price{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.pl-min{display:flex;align-items:center;gap:5px}
+.pl-appr{font-size:11px;color:#94A3B8;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.pl-price b{font-size:16.5px;font-weight:900;letter-spacing:-.045em;color:#DC2626;font-variant-numeric:tabular-nums;line-height:1.15}
+.pl-price .dc{font-style:normal;font-size:10px;font-weight:900;background:#DC2626;color:#fff;padding:1px 5px;border-radius:3px;letter-spacing:-.01em}
+.pl-sub{font-size:9.5px;color:#64748B;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-kpi{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.pl-kpi span{font-size:10px;font-weight:800;color:#94A3B8;white-space:nowrap}
+.pl-kpi b{font-size:13px;font-weight:900;letter-spacing:-.03em;color:#0F172A;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-kpi b.green{color:#15803D;background:#ECFDF5;border:1px solid #A7F3D0;padding:1px 6px;border-radius:4px;font-size:13.5px}
+.pl-kpi b.blue{color:#1D4ED8}
+.pl-c5{gap:5px}
+.pl-btn{border-radius:6px;font-size:11.5px;font-weight:900;padding:6px 8px;border:1px solid transparent;letter-spacing:-.02em;white-space:nowrap;line-height:1.2;transition:.12s}
+.pl-btn.ghost{background:#fff;border-color:#CBD5E1;color:#0F172A}
+.pl-btn.ghost:hover{border-color:#1D4ED8;color:#1D4ED8;background:#EFF6FF}
+.pl-btn.solid{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+.pl-btn.solid:hover{background:#1E40AF;border-color:#1E40AF}
+.pl-foot-src{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-top:1px solid var(--line2);background:#F8FAFC;font-size:10px;color:#94A3B8;font-weight:700;flex-wrap:wrap}
+.pl-empty{padding:26px 18px;text-align:center}
+.pl-empty b{display:block;font-size:14px;font-weight:900;color:#0F172A}
+.pl-empty p{font-size:12px;color:#64748B;margin:5px 0 12px;line-height:1.6}
+
+/* ---------- 섹션 공통 ---------- */
+.sec{padding:56px 0}
+.sec.alt{background:#F8FAFC;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{max-width:780px;margin-bottom:24px}
+.sec-head h2{font-size:27px;font-weight:900;letter-spacing:-.05em;line-height:1.26;margin-top:9px;color:#0F172A}
+.sec-head p{font-size:14px;color:#475569;line-height:1.7;margin-top:7px}
+.sec-head p b{color:#0F172A}
+.sec-head .src-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.tag{background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;letter-spacing:.03em}
+.src{font-size:10px;font-weight:700;background:#F8FAFC;border:1px solid #E2E8F0;color:#64748B;padding:2px 7px;border-radius:3px}
+.src:before{width:4px;height:4px;background:#1D4ED8}
+.btn-gold{background:#1D4ED8;box-shadow:0 6px 16px rgba(29,78,216,.2)}
+.btn-gold:hover{background:#1E40AF;filter:none}
+.btn-line{background:#fff;border-color:#CBD5E1;color:#0F172A}
+.btn-line:hover{border-color:#1D4ED8;background:#EFF6FF;color:#1D4ED8}
+
+/* ---------- 소개 영상 + 정회원 ---------- */
+.promo-sec{padding:44px 0;background:#fff;border-bottom:1px solid var(--line)}
+.promo-wrap{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:34px;align-items:center}
+.promo-media{border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;background:#0F172A;box-shadow:0 16px 40px rgba(15,23,42,.14)}
+.promo-video{display:block;width:100%;height:auto;aspect-ratio:1/1;background:#0F172A;object-fit:cover}
+.promo-copy h2{font-size:25px;line-height:1.3;letter-spacing:-.05em;color:#0F172A;margin:9px 0 8px;font-weight:900}
+.promo-copy>p{font-size:13.5px;line-height:1.65;color:#475569}
+.promo-list{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px;padding:0;list-style:none}
+.promo-list li{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:999px;padding:4px 10px;line-height:1.4}
+.promo-list b{color:#DC2626;font-weight:900}
+.promo-cta{display:flex;gap:8px;flex-wrap:wrap}
+.promo-cta .btn{padding:12px 18px;font-size:13.5px;border-radius:7px}
+.promo-note{margin-top:12px;font-size:11.5px;color:#64748B;line-height:1.65}
+.promo-note b{color:#0F172A}
+.promo-badge{display:inline-flex;align-items:center;gap:6px;background:#0F172A;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px}
+.promo-badge em{font-style:normal;color:#86EFAC}
+
+/* ---------- 고객 상황 6카드 ---------- */
+.seg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;background:none;border:0}
+.seg-card{border:1px solid #E2E8F0;border-radius:9px;padding:13px 14px 11px;gap:4px;background:#fff;box-shadow:none}
+.seg-card:hover{border-color:#1D4ED8;background:#F8FAFC;box-shadow:0 8px 20px rgba(15,23,42,.07);transform:none}
+.seg-card.on{border-color:#1D4ED8;background:#EFF6FF;box-shadow:inset 0 0 0 1px #1D4ED8}
+.seg-card .num{top:12px;right:13px;font-size:10px;color:#CBD5E1}
+.seg-card .st{font-size:9.5px;letter-spacing:.04em;color:#1D4ED8;background:#EFF6FF;border-radius:3px;padding:1px 6px;display:inline-block;align-self:flex-start}
+.seg-card h3{font-size:14.5px;line-height:1.35;margin-top:3px;letter-spacing:-.035em}
+.seg-card p{font-size:12px;line-height:1.5;min-height:0;color:#64748B;margin-top:1px}
+.seg-card .go{padding-top:7px;margin-top:5px;font-size:11.5px;font-weight:900;color:#1D4ED8;border-top:1px solid #F1F5F9}
+.seg-detail{margin-top:12px;border-radius:9px;padding:20px;border-left:3px solid #1D4ED8}
+.seg-detail h3{font-size:18px}
+.seg-detail .sd-sub{font-size:13px}
+.pain li{font-size:12.5px;margin-bottom:5px;line-height:1.55}
+
+/* ---------- 산출 기준 ---------- */
+.meth{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:none;border:0}
+.meth-card{border:1px solid #E2E8F0;border-radius:8px;padding:14px;background:#fff}
+.meth-card .n{font-size:9.5px;letter-spacing:.08em;color:#1D4ED8}
+.meth-card h4{font-size:13.5px;margin:5px 0 7px}
+.formula{font-size:10px;line-height:1.6;background:#0F172A;padding:9px;border-radius:5px}
+.meth-card p{font-size:11px;line-height:1.55;margin-top:7px;color:#64748B}
+
+/* ---------- 상품 ---------- */
+.prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.prod{padding:15px 14px;gap:6px;border-radius:9px}
+.prod h3{font-size:14.5px;line-height:1.35}
+.prod .pdesc{font-size:11.5px;line-height:1.55;color:#64748B}
+.prod .pprice{font-size:21px}
+.prod .pmeta{font-size:10px;padding:5px 7px;border-radius:4px}
+.prod .pbtn{font-size:11.5px;padding:8px;border-radius:5px}
+.prod:hover{border-color:#1D4ED8;box-shadow:0 10px 24px rgba(15,23,42,.08)}
+.prod.hot{border-color:#1D4ED8;box-shadow:inset 0 0 0 1px #1D4ED8}
+.prod .pbadge{background:#DC2626;border-radius:0 0 4px 0}
+.prod.hot .pnum{margin-top:9px}
+.prod.hot .pbtn{background:#1D4ED8;border-color:#1D4ED8}
+
+/* ---------- 혼자 진행 5단계 (아코디언) ---------- */
+.flow{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.flow-item{display:block;border:1px solid #E2E8F0;border-radius:8px;padding:0;background:#fff;overflow:hidden;box-shadow:none}
+.flow-item:hover{border-color:#BFDBFE;box-shadow:none}
+.flow-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;padding:11px 14px;background:#fff}
+.flow-item summary::-webkit-details-marker{display:none}
+.flow-item summary:after{content:"＋";margin-left:auto;font-size:14px;color:#94A3B8;font-weight:400}
+.flow-item[open] summary:after{content:"－";color:#1D4ED8}
+.flow-item[open] summary{background:#F8FAFC;border-bottom:1px solid var(--line2)}
+.flow-n{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#0F172A;color:#fff;font-weight:900;font-size:12.5px;flex:0 0 30px;font-variant-numeric:tabular-nums}
+.flow-sum-t{font-size:14px;font-weight:900;letter-spacing:-.03em;color:#0F172A;line-height:1.3;min-width:0}
+.flow-when{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:#1D4ED8;font-weight:700;white-space:nowrap}
+.flow-body{padding:12px 14px 14px}
+.flow-body h3{display:none}
+.flow-checks{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.flow-checks label{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.55;color:#334155;cursor:pointer}
+.flow-checks input{margin-top:3px;width:15px;height:15px;accent-color:#1D4ED8;flex:0 0 15px}
+.flow-tip{margin-top:9px;font-size:12px;color:#475569;background:#F8FAFC;border:1px solid #EEF2F6;border-radius:6px;padding:9px 11px;line-height:1.6}
+.doc-head{display:block;margin:26px 0 14px}
+.doc-head h3{font-size:19px;letter-spacing:-.04em}
+.doc-head p{font-size:12.5px;color:#64748B;margin-top:5px;max-width:720px;line-height:1.6}
+.doc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.doc-card{padding:13px;border-radius:8px;gap:5px}
+.doc-card .dn{font-size:9.5px;letter-spacing:.06em;color:#1D4ED8}
+.doc-card h4{font-size:13px;line-height:1.35}
+.doc-card p{font-size:11px;line-height:1.5;color:#64748B}
+.doc-actions{gap:5px;flex-wrap:wrap}
+.doc-actions .btn{padding:7px 8px;font-size:11px;border-radius:5px;flex:1 1 46%}
+.doc-card:hover{border-color:#1D4ED8;box-shadow:0 10px 24px rgba(15,23,42,.07);transform:none}
+
+/* ---------- 접수 ---------- */
+.form-sec{background:linear-gradient(180deg,#F8FAFC 0%,#F1F5F9 100%);padding:52px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.form-grid{grid-template-columns:1.25fr .75fr;gap:16px}
+.panel{padding:22px;border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,.06)}
+.panel h3{font-size:18px}
+.panel .hint{font-size:12.5px;margin:4px 0 14px;line-height:1.6}
+.prod-pick{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}
+.pp{padding:9px 10px;border-radius:6px}
+.pp b{font-size:12px}
+.pp span{font-size:10.5px;color:#1D4ED8}
+.pp.on{border-color:#1D4ED8;background:#EFF6FF;box-shadow:inset 0 0 0 1px #1D4ED8}
+.f-row{gap:9px;margin-bottom:9px}
+.f-field label{font-size:11.5px}
+.f-field input,.f-field select,.f-field textarea{font-size:14px;padding:10px 11px;border-radius:6px}
+.f-field input:focus,.f-field select:focus,.f-field textarea:focus{border-color:#1D4ED8;box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+.f-confirm{font-size:11.5px;line-height:1.6;padding:9px 10px;border-radius:6px}
+.panel .submit{padding:13px;font-size:14.5px;border-radius:7px}
+.side .box{border-radius:9px;padding:16px;margin-bottom:10px}
+.side .box h4{font-size:10px;color:#1D4ED8}
+.steps li{font-size:12.5px;margin-bottom:9px;line-height:1.6}
+.steps li>b{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+.side .legal{font-size:11.5px;line-height:1.7;padding:14px;border-radius:9px}
+
+/* ---------- FAQ ---------- */
+.faq details{padding:12px 0}
+.faq summary{font-size:14px}
+.faq p{font-size:13px;line-height:1.75;margin-top:7px}
+.legal-box{padding:16px;border-radius:8px;margin-top:16px;background:#F8FAFC;border-color:#E2E8F0}
+.legal-box h4{color:#64748B;font-size:10px;margin-bottom:5px}
+.legal-box p{font-size:11.5px;line-height:1.7;color:#64748B}
+
+/* ---------- 푸터 ---------- */
+footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
+.foot-top{padding-bottom:14px;margin-bottom:12px}
+.foot-disc{font-size:11px;line-height:1.7;color:#64748B}
+
+/* ---------- 포털 반응형 ---------- */
+@media(max-width:1100px){
+  .pl-cols,.pl-row{grid-template-columns:112px minmax(0,1fr) 214px 142px 120px}
+  .ph h1{font-size:28px}
+  .doc-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:980px){
+  #publicTopbar .brand-svc{display:none}
+  .ph-stats{display:none}
+  .ph h1{font-size:25px}
+  .qa{grid-template-columns:repeat(2,1fr)}
+  .pf{position:static}
+  .pl-cols{display:none}
+  .pl-row{grid-template-columns:1fr;padding:2px 0}
+  .pl-row>div{border-right:0;padding:2px 13px}
+  .pl-c1{flex-direction:row!important;align-items:center;gap:6px!important;padding-top:9px!important;flex-wrap:wrap}
+  .pl-c1 .pl-bds{margin-bottom:0}
+  .pl-c3{border-top:1px dashed var(--line);margin-top:6px;padding-top:7px!important}
+  .pl-c4{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding-top:7px!important}
+  .pl-c5{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding:8px 13px 11px!important}
+  .pl-kpi{justify-content:flex-start;gap:5px}
+  .pl-price b{font-size:18px}
+  .seg-grid{grid-template-columns:repeat(2,1fr)}
+  .meth{grid-template-columns:repeat(2,1fr)}
+  .prod-grid{grid-template-columns:repeat(2,1fr)}
+  .doc-grid{grid-template-columns:repeat(2,1fr)}
+  .promo-wrap{grid-template-columns:1fr;gap:18px}
+  .promo-media{max-width:320px;margin:0 auto}
+  .form-grid{grid-template-columns:1fr}
+  .flow-when{margin-left:0}
+}
+@media(max-width:780px){
+  .wrap{padding:0 14px}
+  #publicTopbar .cta{display:inline-flex;padding:7px 10px;font-size:11.5px;border-radius:5px}
+  .pl-c1{justify-content:flex-start!important}
+  .ph h1{font-size:20px;line-height:1.28}
+  #publicTopbar .wrap{height:56px;gap:8px}
+  #publicTopbar .cta{padding:8px 11px;font-size:12px}
+  .ph{padding:12px 0 18px}
+  .ph h1{font-size:21px;line-height:1.25;letter-spacing:-.04em}
+  .ph-eyebrow{font-size:10px;padding:3px 8px}
+  .pf-row{gap:6px;padding:8px}
+  .pf-seg{width:100%}
+  .pf-seg .pf-chip{flex:1;text-align:center;padding:6px 4px}
+  .pf-budget{flex:1}
+  .pf-budget select{max-width:none;flex:1}
+  .pf-search{flex:1 1 100%}
+  .pf-foot{gap:6px}
+  .pf-sort{width:100%;justify-content:flex-start}
+  .qa-t{padding:7px 9px;gap:7px}
+  .qa-t b{font-size:12px}
+  .qa-t span{font-size:9.5px}
+  .qa-ic{width:28px;height:28px;flex:0 0 28px;font-size:14px}
+  .pl-c2 h3{font-size:14px;white-space:normal}
+  .pl-addr{white-space:normal}
+  .sec{padding:38px 0}
+  .sec-head h2{font-size:21px}
+  .sec-head p{font-size:13px}
+  .seg-grid,.prod-grid,.meth,.doc-grid{grid-template-columns:1fr}
+  .seg-card p{min-height:0}
+  .flow-item summary{padding:10px 12px;gap:9px;flex-wrap:wrap}
+  .flow-sum-t{font-size:13px;flex:1 1 60%}
+  .flow-item summary:after{margin-left:0}
+  .promo-copy h2{font-size:20px}
+  .faq summary{font-size:13px}
+  .foot-links{gap:10px}
+}
 </style>
 </head>
 <body>
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="LLANO Discovery — 경매·NPL 리서치">
-      <svg class="ll-logo" width="128.4" height="27" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
-      <span class="brand-svc"><b>경매·NPL 리서치</b><small>Real Estate Research Desk</small></span>
+      <svg class="ll-logo" width="109.4" height="23" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg>
+      <span class="brand-svc"><b>경매·NPL 리서치</b><small>LLANO DISCOVERY</small></span>
     </a>
     <nav class="topnav" id="topnav">
-      <a href="#segments">고객 상황</a>
-      <a href="#research">분석 리포트</a>
-      <a href="#selfserve">진행 가이드</a>
-      <a href="#method">산출 기준</a>
-      <a href="#products">이용 상품</a>
-      <a href="#apply">24시간 접수</a>
+      <a href="#research">추천물건</a>
+      <a href="#segments">고객맞춤</a>
+      <a href="#selfserve">혼자진행·서류</a>
+      <a href="#products">이용상품</a>
+      <a href="#apply">24시 접수</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
     <a class="cta" href="#apply">무료 리포트 신청</a>
@@ -686,156 +1034,193 @@ footer{font-size:12.5px;line-height:1.85}
 </header>
 
 <div id="publicView">
-<section class="hero" id="top">
+<!-- ============ 첫 화면 = 옥션원 스타일 포털 대시보드 ============ -->
+<section class="ph" id="top">
   <div class="wrap">
-    <div>
-      <span class="eyebrow">경매 · NPL · 권리분석 리서치</span>
-      <h1>감이 아니라 숫자로,<br><em>공개 자료를 기관 리포트처럼</em><br>정리해 드립니다.</h1>
-      <p class="lead">법원 매각공고 · 등기부 · 국토교통부 실거래가를 대조해 <b>AI 감정가, 적정가, 실투자금, 예상 수익률</b>까지 한 장에 담습니다. 상담원 없이 <b>24시간 접수</b>되고, 접수 즉시 리포트 양식이 생성됩니다.</p>
-      <div class="hero-cta">
-        <a class="btn btn-gold" href="#segments">내 상황에 맞는 샘플 보기</a>
-        <a class="btn btn-ghost" href="#research">수도권 4건 분석 보기</a>
+    <div class="ph-head">
+      <div class="ph-lead">
+        <span class="ph-eyebrow"><i></i>수도권 경매 · NPL · 권리분석 24시 데스크</span>
+        <h1>수도권 저평가 <em>경매 · NPL</em> · 권리분석 <span class="hl">24시 포털</span></h1>
       </div>
-      <div class="trust">
-        <span><i></i><b>LLANO Discovery</b> 리서치 데스크</span>
-        <span><i></i>공개 매각공고·등기부·실거래가 근거</span>
-        <span><i></i>법률 대리·중개 아님</span>
-      </div>
-      <div class="hero-stats">
-        <div><b>4건</b><span>수도권 실물 분석 사례</span></div>
-        <div><b>24/7</b><span>무인 접수 · 즉시 발급</span></div>
-        <div><b>6개</b><span>상황별 맞춤 해설</span></div>
-        <div><b>0원</b><span>샘플 리포트</span></div>
+      <div class="ph-stats" aria-label="요약">
+        <div><b id="stCount">4</b><span>수도권 실물 분석</span></div>
+        <div><b class="red" id="stDisc">-29.3%</b><span>평균 시세 할인</span></div>
+        <div><b class="green" id="stBest">+77.7%</b><span>최고 예상 수익률</span></div>
+        <div><b>24/7</b><span>무인 접수·즉시 발급</span></div>
       </div>
     </div>
-    <div class="snap" aria-label="최신 분석 스냅샷">
-      <div class="snap-top"><span>RESEARCH SNAPSHOT / SEOUL·INCHEON·GYEONGGI</span><span class="snap-live"><i></i>LIVE</span></div>
-      <div class="snap-body">
-        <div class="snap-id">2026타경344 · 의정부지방법원</div>
-        <h3>호원가든아파트 101동 1층 101호</h3>
-        <p class="addr">경기도 의정부시 호동로 56 (호원동 360) · 전용 84.96㎡ · 1997년</p>
-        <div class="snap-grid">
-          <div><span>법원 감정가</span><b id="hsApp">3억 4,000만</b></div>
-          <div><span>최저입찰가 (70%)</span><b class="gold" id="hsMin">2억 3,800만</b></div>
-          <div><span>AI 감정가</span><b id="hsAi">3억 5,757만</b></div>
-          <div><span>1년 실거래 평균</span><b id="hsAvg">3억 7,436만</b></div>
-          <div><span>실투자금</span><b id="hsCash">1억 1,876만</b></div>
-          <div><span>예상 수익률 / 순이익</span><b class="ok" id="hsRoi">+77.7% / +9,230만</b></div>
+
+    <!-- 필터 · 검색 -->
+    <form class="pf" id="portalFilter" role="search" onsubmit="return false">
+      <div class="pf-row">
+        <div class="pf-seg" id="pfRegion" role="group" aria-label="지역">
+          <button type="button" class="pf-chip on" data-region="all">전체</button>
+          <button type="button" class="pf-chip" data-region="서울">서울</button>
+          <button type="button" class="pf-chip" data-region="인천">인천</button>
+          <button type="button" class="pf-chip" data-region="경기">경기</button>
+        </div>
+        <div class="pf-seg" id="pfType" role="group" aria-label="유형">
+          <button type="button" class="pf-chip on" data-type="all">전체</button>
+          <button type="button" class="pf-chip" data-type="경매">경매</button>
+          <button type="button" class="pf-chip" data-type="NPL">NPL</button>
+          <button type="button" class="pf-chip" data-type="급매">급매</button>
+        </div>
+        <label class="pf-budget"><span>예산</span>
+          <select id="pfBudget" aria-label="실투자금 예산">
+            <option value="all">전체</option>
+            <option value="1">1억 이하</option>
+            <option value="2">1~2억</option>
+            <option value="3">2~3억</option>
+            <option value="4">3억 이상</option>
+          </select>
+        </label>
+        <div class="pf-search">
+          <input id="pfQuery" type="search" placeholder="사건번호 · 단지명 · 주소 검색 (예: 2026타경344)" aria-label="사건번호 검색" autocomplete="off">
+          <button type="button" id="pfGo">검색</button>
         </div>
       </div>
-      <div class="snap-foot"><span class="src">법원 매각공고</span><span class="src">국토부 실거래가</span><span class="src">등기부 공적장부</span><span class="src">자체 추정모델</span></div>
+      <div class="pf-foot">
+        <span class="pf-count" id="pfCount">수도권 <b>4</b>건 · 평균 할인 <b>29.3%</b></span>
+        <div class="pf-sort" id="pfSort" role="group" aria-label="정렬">
+          <span style="font-size:11px;font-weight:800;color:#94A3B8;padding-right:3px">정렬</span>
+          <button type="button" class="on" data-sort="cash">실투자금 낮은 순</button>
+          <button type="button" data-sort="discount">할인율 높은 순</button>
+          <button type="button" data-sort="roi">수익률 높은 순</button>
+          <button type="button" data-sort="date">입찰 임박순</button>
+        </div>
+        <a class="pf-alert" href="#apply">조건 저장하고 알림 받기 →</a>
+      </div>
+    </form>
+
+    <!-- 퀵 액션 4 -->
+    <div class="qa" id="quickActions">
+      <button type="button" class="qa-t" data-qa="cheap"><span class="qa-ic">🔍</span><span><b>싼물건 찾기</b><span>시세 대비 28%↑ 할인</span></span></button>
+      <button type="button" class="qa-t" data-qa="rights"><span class="qa-ic">🛡️</span><span><b>권리분석</b><span>인수 권리 0원 확인</span></span></button>
+      <button type="button" class="qa-t" data-qa="report"><span class="qa-ic">⚖️</span><span><b>경매 리포트</b><span>샘플 즉시 열람</span></span></button>
+      <button type="button" class="qa-t" data-qa="docs"><span class="qa-ic">📄</span><span><b>필수서류 5종</b><span>작성·인쇄·저장</span></span></button>
+    </div>
+
+    <!-- 물건 리스트 : 첫 화면에서 바로 -->
+    <div class="pl" id="research">
+      <div class="pl-head">
+        <div class="pl-title"><b>추천 물건</b><span id="plMeta">2026-11-29 조회 · 수도권 4건</span></div>
+        <div class="pl-legend"><span class="lg-red">감정가 → 최저가</span><span class="lg-green">실투자금 → 수익률</span></div>
+      </div>
+      <div class="pl-cols" aria-hidden="true">
+        <div>지역 · 사건</div><div>물건 · 주소</div><div>감정가 → 최저가</div><div>실투자금 · 수익률</div><div>바로가기</div>
+      </div>
+      <div id="researchGrid"><!-- JS 렌더 --></div>
+      <div class="pl-empty hidden" id="plEmpty">
+        <b id="plEmptyTitle">조건에 맞는 물건이 없습니다.</b>
+        <p id="plEmptyMsg">지역·유형·예산을 바꾸시거나, 원하는 조건을 접수해 주시면 다음 스캔에서 찾아드립니다.</p>
+        <button type="button" class="btn btn-gold" id="plEmptyGo" style="padding:9px 16px;font-size:12.5px;border-radius:6px">이 조건으로 물건 요청하기</button>
+      </div>
+      <div class="pl-foot-src">
+        <span>법원 매각공고 · 국토부 실거래가 · 등기부 공적장부 · 자체 추정모델 v1.2</span>
+        <span>※ 수익률은 최저가 · LTV 60% · 연 4.5% · 보유 8개월 가정의 추정치입니다</span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ 소개 영상 + 정회원 전환 ============ -->
+<!-- ============ 소개 영상 + 정회원 ============ -->
 <section class="sec promo-sec" id="promo">
   <div class="wrap promo-wrap">
     <div class="promo-media">
       <video class="promo-video" id="promoVideo" src="promo.mp4" poster="promo-poster.jpg" controls playsinline preload="metadata" aria-label="LLANO Discovery 소개 영상"></video>
     </div>
     <div class="promo-copy">
-      <span class="tag">소개 영상 · 36초</span>
-      <h2>영상 하나로, 무엇을 대신해 드리는지 보입니다.</h2>
-      <p>싼 물건 찾기부터 등기부 권리분석, 경매 입찰 전략, NPL, 그리고 필수 서류까지 — 흩어져 있던 네 가지를 한 화면에 묶었습니다.</p>
+      <span class="promo-badge">소개 영상 · 36초 <em>월 49,000원</em></span>
+      <h2>싼 물건 · 권리분석 · 경매 · NPL — 넷을 한 화면에.</h2>
+      <p>영상 하나로 무엇을 대신해 드리는지 확인하세요. 매주 새 물건 3건과 권리·수익률 리포트를 받는 정회원 구독입니다.</p>
       <ul class="promo-list">
-        <li><b>①</b> 시세 대비 -20~40% 저평가 물건 레이더</li>
-        <li><b>②</b> 선순위·임차인 인수 위험 사전 차단</li>
-        <li><b>③</b> 실투자금·입찰가·명도까지 원스톱</li>
+        <li><b>①</b> 저평가 물건 레이더</li>
+        <li><b>②</b> 선순위·임차인 인수 차단</li>
+        <li><b>③</b> 실투자금·입찰가·명도</li>
       </ul>
       <div class="promo-cta">
-        <button class="btn btn-gold" id="promoCta" type="button">영상 보고 바로 정회원(월 49,000원) 신청하기</button>
-        <a class="btn btn-line" href="#research">무료 샘플 리포트 먼저 보기</a>
+        <button class="btn btn-gold" id="promoCta" type="button">정회원 신청 (월 49,000원)</button>
+        <a class="btn btn-line" href="#segments">무료 샘플 먼저 보기</a>
       </div>
-      <p class="promo-note">정회원은 <b>수도권 저평가 경매 주 2회 · 월 49,000원</b> 구독입니다. 매주 새 물건 3건과 권리·수익률 리포트를 받고, 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.</p>
+      <p class="promo-note">정회원은 <b>수도권 저평가 경매 주 2회 · 월 49,000원</b>이며 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ STEP 1 : 고객 상황 ============ -->
+<!-- ============ 고객 상황 6 ============ -->
 <section class="sec" id="segments">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">Step 01 · Situation</span>
-      <h2>지금 상황과 가장 가까운 항목을 골라 주세요.</h2>
-      <p>선택하시면 그 상황에 맞춘 <b>무료 샘플 리포트</b>가 바로 열립니다. 가입·결제 없이 전체 내용을 보실 수 있고, 인쇄하거나 PDF로 저장하실 수 있습니다.</p>
+      <span class="tag">고객맞춤 · 6가지 상황</span>
+      <h2>내 상황을 고르면, 그 상황의 샘플 리포트가 바로 열립니다.</h2>
+      <p>가입·결제 없이 전체 내용을 보실 수 있고, 인쇄하거나 PDF로 저장할 수 있습니다.</p>
     </div>
     <div class="seg-grid" id="segGrid"></div>
     <div class="seg-detail" id="segDetail"></div>
   </div>
 </section>
 
-<!-- ============ STEP 2 : 실시간 분석 리포트 ============ -->
-<section class="sec alt" id="research">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="tag">Step 02 · Live Research</span>
-      <h2>실시간 업데이트 분석 리포트 — 수도권 4건</h2>
-      <p>2026년 12월 매각기일이 잡힌 물건 가운데 권리관계가 비교적 깔끔한 4건입니다. 주소·실거래가·AI 감정가·금융비용을 모두 공개하고, 같은 가정으로 계산했습니다. <b>조회 기준 2026-11-29</b>.</p>
-      <div class="src-row"><span class="src">법원 매각공고</span><span class="src">국토교통부 실거래가 (2026-11-29 조회)</span><span class="src">등기부 공적장부</span><span class="src">자체 AI 추정모델 v1.2</span></div>
-    </div>
-    <div class="res-grid" id="researchGrid"></div>
-    <p style="font-size:10.5px;color:var(--muted);margin-top:14px;line-height:1.75">※ 물건·실거래 수치는 <b>2026-11-29 조회 시점</b> 기준이며, 이후 매각기일 변경·취하·실거래 추가는 반영되지 않습니다. 신규 물건은 접수 시 다시 확인해 드립니다.<br>※ 모든 수익률은 <b>최저입찰가 · LTV 60% · 연 4.5% · 보유 8개월 · 취득세 4.6% · 등기·법무비 1.4% · 명도비 500만 · 매도 시세 95% · 중개수수료 0.5%</b> 가정의 추정치입니다. 실제 낙찰가·명도·수리비에 따라 달라지며, 수익을 보장하지 않습니다.</p>
-  </div>
-</section>
-
 <!-- ============ 산출 기준 ============ -->
-<section class="sec" id="method">
+<section class="sec alt" id="method">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">Methodology</span>
-      <h2>숫자가 나온 방식을 그대로 공개합니다.</h2>
-      <p>리포트의 모든 금액에는 산식과 자료 출처를 붙입니다. 가정을 바꾸면 결과도 바뀌므로, 가정치를 숨기지 않는 것이 이 서비스의 기본입니다.</p>
+      <span class="tag">산출 기준 · 숫자의 근거</span>
+      <h2>모든 금액에 산식과 출처를 붙였습니다.</h2>
+      <p>가정을 바꾸면 결과도 바뀝니다. 그래서 가정치를 숨기지 않습니다 — <b>최저입찰가 · LTV 60% · 연 4.5% · 보유 8개월 · 취득세 4.6% · 등기 1.4% · 명도 500만 · 매도 시세 95% · 중개 0.5%</b>.</p>
     </div>
     <div class="meth" id="methGrid"></div>
-    <div class="legal-box" style="margin-top:22px">
-      <h4>Data Sources &amp; Limits</h4>
-      <p>① <b>법원 매각공고</b> — 감정가·최저입찰가·매각기일·보증금. ② <b>국토교통부 실거래가 공개시스템</b> — 최근 1년 매매 실거래(계약일·층·금액). ③ <b>등기부 공적장부</b> — 말소기준권리·인수 권리·소유자. ④ <b>자체 AI 추정모델</b> — 실거래 평균에 층·연식·최근 추세 보정을 적용한 참고 시세. 공개 자료는 신고 지연·정정·해제가 있을 수 있고, 현장 상태(누수·점유·체납)는 포함되지 않습니다. 최종 확인은 법원 열람과 임장으로 하셔야 합니다.</p>
-    </div>
+    <details class="legal-box" style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:900;font-size:12.5px;color:#334155">데이터 출처와 한계 보기</summary>
+      <p style="margin-top:8px">① <b>법원 매각공고</b> — 감정가·최저입찰가·매각기일·보증금. ② <b>국토교통부 실거래가 공개시스템</b> — 최근 1년 매매 실거래(계약일·층·금액). ③ <b>등기부 공적장부</b> — 말소기준권리·인수 권리·소유자. ④ <b>자체 AI 추정모델</b> — 실거래 평균에 층·연식·최근 추세 보정을 적용한 참고 시세. 공개 자료는 신고 지연·정정·해제가 있을 수 있고, 현장 상태(누수·점유·체납)는 포함되지 않습니다. 최종 확인은 법원 열람과 임장으로 하셔야 합니다.</p>
+    </details>
   </div>
 </section>
 
-<!-- ============ 상품 ============ -->
-<section class="sec alt" id="products">
+<!-- ============ 이용 상품 ============ -->
+<section class="sec" id="products">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">Step 03 · Products</span>
-      <h2>필요한 깊이만큼, 네 가지로 정리했습니다.</h2>
-      <p>샘플은 무료입니다. 실제 사건으로 깊이 들어갈 때만 신청하시면 됩니다. 주문 즉시 고유 주문번호가 발급되고, 결제 안내가 화면에 표시됩니다.</p>
+      <span class="tag">이용상품 · 4종</span>
+      <h2>필요한 깊이만큼 고르세요. 샘플은 무료입니다.</h2>
+      <p>주문 즉시 고유 주문번호가 발급되고 결제 안내가 화면에 표시됩니다.</p>
     </div>
     <div class="prod-grid" id="prodGrid"></div>
   </div>
 </section>
 
-<!-- ============ STEP 4 : 혼자서도 진행 가이드 + 서류 센터 ============ -->
-<section class="sec" id="selfserve">
+<!-- ============ 혼자 진행 + 서류 ============ -->
+<section class="sec alt" id="selfserve">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">Step 04 · Self-serve Kit</span>
-      <h2>리포트를 받은 뒤, 혼자서도 척척 진행하도록.</h2>
-      <p>입찰 전 확인부터 잔금·명도까지 실제 순서를 5단계 체크리스트로 정리했고, 현장에서 바로 쓰는 서류 5종을 화면에서 작성해 인쇄하거나 파일로 저장할 수 있게 만들었습니다. 순서만 따라오시면 리서치 데스크 없이도 진행됩니다.</p>
+      <span class="tag">혼자진행 · 필수서류</span>
+      <h2>리포트를 받은 뒤, 혼자서 끝까지 갈 수 있게.</h2>
+      <p>입찰 전 확인부터 명도까지 5단계 체크리스트, 현장에서 바로 쓰는 서류 5종. 작성하면 그 자리에서 인쇄·PDF·HTML 저장됩니다.</p>
     </div>
 
-    <ol class="flow" id="flowList">
-      <li class="flow-item">
-        <div class="flow-n">01</div>
+    <div class="flow" id="flowList">
+      <details class="flow-item" open>
+        <summary>
+          <span class="flow-n">01</span>
+          <span class="flow-sum-t">사도 되는 물건인지 먼저 가립니다</span>
+          <span class="flow-when">D-14 ~ D-3 · 입찰 전</span>
+        </summary>
         <div class="flow-body">
-          <div class="flow-when">D-14 ~ D-3 · 입찰 전 확인</div>
-          <h3>사도 되는 물건인지 먼저 가립니다</h3>
           <ul class="flow-checks">
             <li><label><input type="checkbox" data-k="f1a"><span>매각물건명세서·현황조사서로 점유자·배당요구·인수되는 권리를 확인</span></label></li>
             <li><label><input type="checkbox" data-k="f1b"><span>등기부등본 갑구 최상위(말소기준권리)와 인수 권리(유치권·법정지상권·대항력 임차인) 확인</span></label></li>
             <li><label><input type="checkbox" data-k="f1c"><span>최저매각가격·유찰 횟수, 예상 낙찰가로 실투자금(취득세 4.6%·등기·명도·이자) 계산</span></label></li>
             <li><label><input type="checkbox" data-k="f1d"><span>잔금 기일(허가결정 후 1개월 내외)까지 자금·대출 가능 여부를 은행에 먼저 확인</span></label></li>
           </ul>
-          <div class="flow-tip">체크가 끝나면 이 페이지의 <b>무료 샘플 리포트</b>나 <b>권리·수익률 리포트</b>로 같은 숫자를 다시 확인하세요. 인수 권리가 하나라도 있으면 입찰가를 다시 계산해야 합니다.</div>
+          <div class="flow-tip">인수 권리가 하나라도 있으면 입찰가를 다시 계산해야 합니다. <b>리포트 보기</b>에서 같은 숫자를 다시 확인하세요.</div>
         </div>
-      </li>
-      <li class="flow-item">
-        <div class="flow-n">02</div>
+      </details>
+      <details class="flow-item">
+        <summary>
+          <span class="flow-n">02</span>
+          <span class="flow-sum-t">준비물과 입찰표만 들고 가면 됩니다</span>
+          <span class="flow-when">입찰 당일 · 법원 경매계</span>
+        </summary>
         <div class="flow-body">
-          <div class="flow-when">입찰 당일 · 법원 경매계</div>
-          <h3>준비물과 입찰표만 들고 가면 됩니다</h3>
           <ul class="flow-checks">
             <li><label><input type="checkbox" data-k="f2a"><span>신분증(주민등록증·운전면허증), 도장 또는 서명</span></label></li>
             <li><label><input type="checkbox" data-k="f2b"><span>입찰보증금 = 최저매각가격의 10% (자기앞수표 또는 법원 지정 납부수단)</span></label></li>
@@ -844,12 +1229,14 @@ footer{font-size:12.5px;line-height:1.85}
           </ul>
           <div class="flow-tip">입찰표는 <b>① 경매 기일입찰표 작성 예시 &amp; 준비물 체크표</b>를 열면 그대로 따라 쓸 수 있습니다.</div>
         </div>
-      </li>
-      <li class="flow-item">
-        <div class="flow-n">03</div>
+      </details>
+      <details class="flow-item">
+        <summary>
+          <span class="flow-n">03</span>
+          <span class="flow-sum-t">매각허가와 대출을 같은 주에 정리합니다</span>
+          <span class="flow-when">매각결정기일 · 허가 후 1개월</span>
+        </summary>
         <div class="flow-body">
-          <div class="flow-when">매각결정기일 · 허가결정 후 1개월</div>
-          <h3>매각허가와 대출을 같은 주에 정리합니다</h3>
           <ul class="flow-checks">
             <li><label><input type="checkbox" data-k="f3a"><span>매각결정기일 최고가매수신고인 출석, 허가결정 후 7일 내 항고 없으면 확정</span></label></li>
             <li><label><input type="checkbox" data-k="f3b"><span>매각허가결정문·납부서로 경락잔금대출 심사 신청 (허가 전에 은행 상담을 먼저)</span></label></li>
@@ -858,59 +1245,60 @@ footer{font-size:12.5px;line-height:1.85}
           </ul>
           <div class="flow-tip">대출이 매각허가보다 늦어지면 입찰보증금을 잃을 수 있습니다. 허가 전에 <b>가승인</b>을 받아 두세요.</div>
         </div>
-      </li>
-      <li class="flow-item">
-        <div class="flow-n">04</div>
+      </details>
+      <details class="flow-item">
+        <summary>
+          <span class="flow-n">04</span>
+          <span class="flow-sum-t">잔금 납부와 등기까지 한 번에 끝냅니다</span>
+          <span class="flow-when">잔금일 · 소유권이전등기</span>
+        </summary>
         <div class="flow-body">
-          <div class="flow-when">잔금일 · 소유권이전등기</div>
-          <h3>잔금 납부와 등기까지 한 번에 끝냅니다</h3>
           <ul class="flow-checks">
             <li><label><input type="checkbox" data-k="f4a"><span>법원에 잔금 납부 → 매각허가결정·납부확인서로 등기촉탁 신청</span></label></li>
             <li><label><input type="checkbox" data-k="f4b"><span>등기완료 후 등기사항전부증명서·확정일자 출력해 보관</span></label></li>
             <li><label><input type="checkbox" data-k="f4c"><span>관리비·재산세·수도광열 정산, 보험 가입(화재·누수)</span></label></li>
-            <li><label><input type="checkbox" data-k="f4d"><span>현장 점검으로 누수·파손·공과금 채납 확인 후 수리 견적</span></label></li>
+            <li><label><input type="checkbox" data-k="f4d"><span>현장 점검으로 누수·파손·공과금 체납 확인 후 수리 견적</span></label></li>
           </ul>
         </div>
-      </li>
-      <li class="flow-item">
-        <div class="flow-n">05</div>
+      </details>
+      <details class="flow-item">
+        <summary>
+          <span class="flow-n">05</span>
+          <span class="flow-sum-t">협의로 풀고, 안 되면 인도명령으로</span>
+          <span class="flow-when">인도 · 점유자 명도</span>
+        </summary>
         <div class="flow-body">
-          <div class="flow-when">인도 · 점유자 명도</div>
-          <h3>협의로 풀고, 안 되면 인도명령으로</h3>
           <ul class="flow-checks">
             <li><label><input type="checkbox" data-k="f5a"><span>명도 협의 안내문·내용증명 발송으로 이삿날·이사비 협의 시도</span></label></li>
             <li><label><input type="checkbox" data-k="f5b"><span>협의 불발 시 잔금 납부 후 <b>인도명령</b> 신청 (확정판결 없이 가능)</span></label></li>
             <li><label><input type="checkbox" data-k="f5c"><span>인도명령 확정 후 집행관 강제집행, 명도 비용·보관 이삿짐 예산 확보</span></label></li>
             <li><label><input type="checkbox" data-k="f5d"><span>인도 완료 후 도어락·시설 점검, 재임대 또는 매도 준비</span></label></li>
           </ul>
-          <div class="flow-tip">명도 협의가 길어지면 비용이 그대로 늘어납니다. <b>② 안내문</b> → <b>③ 인도명령 신청서</b> 순서로 바로 넘어가세요.</div>
+          <div class="flow-tip">명도 협의가 길어지면 비용이 그대로 늘어납니다. <b>② 안내문</b> → <b>③ 인도명령 신청서</b> 순서로 넘어가세요.</div>
         </div>
-      </li>
-    </ol>
+      </details>
+    </div>
 
     <div class="doc-head">
-      <div>
-        <h3>필수 서류 양식 5종 — 화면에서 작성하고 바로 인쇄</h3>
-        <p>빈칸을 채우면 서류가 그 자리에서 완성됩니다. 인쇄하거나 PDF로 저장하고, 필요하면 HTML 파일로 내려받아 보관하세요. 모두 공개 표준 양식에 기반한 작성 보조 자료이며 법률 대리가 아닙니다.</p>
-      </div>
-      <a class="btn btn-line btn-sm" href="#apply">진행이 어려우면 접수하기 →</a>
+      <h3>필수 서류 양식 5종 — 화면에서 작성하고 바로 인쇄</h3>
+      <p>빈칸을 채우면 서류가 그 자리에서 완성됩니다. 인쇄·PDF·HTML 저장 모두 가능하며, 공개 표준 양식에 기반한 작성 보조 자료입니다(법률 대리 아님).</p>
     </div>
     <div class="doc-grid" id="docGrid"></div>
   </div>
 </section>
 
-<!-- ============ 신청 ============ -->
+<!-- ============ 24시간 접수 ============ -->
 <section class="form-sec" id="apply">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">Step 05 · 24/7 Intake</span>
-      <h2>24시간 접수 — 새벽에도 접수증이 발급됩니다.</h2>
-      <p>영업시간이 없습니다. 접수 내용은 담당자 설정에 따라 즉시 전송되며, 전송 수단이 연결되지 않은 경우에도 주문서를 원클릭으로 보내실 수 있습니다.</p>
+      <span class="tag">24시 접수 · 24/7 Intake</span>
+      <h2>새벽에도 접수증이 발급됩니다.</h2>
+      <p>필수 항목 3개(이름·연락처·동의)만 채우면 주문번호가 즉시 나옵니다.</p>
     </div>
     <div class="form-grid">
       <div class="panel">
         <h3>주문 · 문의서</h3>
-        <p class="hint">필수 항목 3개(이름·연락처·동의)만 채우시면 됩니다. 제출 후 주문번호와 접수증이 발급됩니다.</p>
+        <p class="hint">상품을 고르고 사건번호·연락처만 넣으면 접수증이 발급됩니다.</p>
         <form id="applyForm" novalidate>
           <div class="prod-pick" id="prodPick"></div>
           <div class="f-row">
@@ -956,7 +1344,7 @@ footer{font-size:12.5px;line-height:1.85}
           <div class="f-row">
             <div class="f-field full">
               <label for="f-memo">하고 싶은 말 (선택)</label>
-              <textarea id="f-memo" name="memo" rows="3" placeholder="예: 전세보증금 2억을 못 받아 경매 배당으로 회수할 수 있는지 알고 싶습니다."></textarea>
+              <textarea id="f-memo" name="memo" rows="2" placeholder="예: 전세보증금 2억을 못 받아 경매 배당으로 회수할 수 있는지 알고 싶습니다."></textarea>
             </div>
           </div>
           <label class="f-confirm"><input type="checkbox" id="f-agree"><span>「법률 대리·중개·투자자문·수익 보장이 아닌, 공개 자료와 실거래 데이터에 기반한 <b>분석 자료 제공 서비스</b>」임을 확인했고, 상담을 위한 이름·연락처 수집에 동의합니다.</span></label>
@@ -980,10 +1368,10 @@ footer{font-size:12.5px;line-height:1.85}
         </div>
         <div class="box">
           <h4>결제 안내</h4>
-          <p style="font-size:13px;color:#475569;line-height:1.8">주문서를 보내면 받는 <b style="color:#0F172A">주문 접수증에 입금 계좌·금액·복사 버튼</b>이 함께 표시됩니다. 입금하실 때 <b style="color:#0F172A">주문번호 뒤 4자리</b>를 적어 주시면 확인이 빠릅니다. 카드·간편결제 링크는 관리자 설정에서 연결할 수 있습니다.</p>
+          <p style="font-size:12px;color:#475569;line-height:1.7">주문서를 보내면 <b style="color:#0F172A">접수증에 입금 계좌·금액·복사 버튼</b>이 표시됩니다. 입금할 때 <b style="color:#0F172A">주문번호 뒤 4자리</b>를 적어 주세요.</p>
         </div>
         <div class="legal">
-          <b>법적 고지.</b> 본 서비스는 법률 대리·부동산 중개·투자자문이 아니며, 공개된 법원 매각공고·등기부·실거래가를 정리해 제공하는 <b>분석 자료 서비스</b>입니다. 수익을 보장하지 않으며, 입찰·계약·권리 행사의 최종 판단과 책임은 이용자에게 있습니다.
+          <b>법적 고지.</b> 본 서비스는 법률 대리·부동산 중개·투자자문이 아니며, 공개된 법원 매각공고·등기부·실거래가를 정리해 제공하는 <b>분석 자료 서비스</b>입니다. 수익을 보장하지 않으며, 입찰·계약의 최종 판단과 책임은 이용자에게 있습니다.
         </div>
       </aside>
     </div>
@@ -992,7 +1380,7 @@ footer{font-size:12.5px;line-height:1.85}
 
 <!-- ============ FAQ ============ -->
 <section class="sec" id="faq">
-  <div class="wrap" style="max-width:920px">
+  <div class="wrap" style="max-width:960px">
     <div class="sec-head">
       <span class="tag">FAQ</span>
       <h2>신청 전에 가장 많이 물으시는 것</h2>
@@ -1004,11 +1392,11 @@ footer{font-size:12.5px;line-height:1.85}
       </details>
       <details>
         <summary>AI 감정가와 실거래가, 적정가는 무엇이 다른가요?</summary>
-        <p>실거래가는 국토교통부에 신고된 실제 계약 금액입니다. AI 감정가는 그 실거래 평균에 층·연식·최근 추세를 보정해 계산한 참고 시세이고, 적정가는 실제 매도에 적용하는 보수적 가격(실거래 1년 평균의 95%)입니다. 세 값을 함께 보셔야 호가와 실제 회수 가능 금액의 차이를 판단하실 수 있습니다.</p>
+        <p>실거래가는 국토교통부에 신고된 실제 계약 금액입니다. AI 감정가는 그 실거래 평균에 층·연식·최근 추세를 보정해 계산한 참고 시세이고, 적정가는 실제 매도에 적용하는 보수적 가격(실거래 1년 평균의 95%)입니다.</p>
       </details>
       <details>
         <summary>수익률은 어떤 가정으로 계산하나요?</summary>
-        <p>최저입찰가, LTV 60%, 연 4.5% 금리, 보유 8개월, 취득세 4.6%, 등기·법무비 1.4%, 명도비 500만 원, 매도 시세 95%, 중개수수료 0.5%를 적용합니다. 리포트에는 항목별 금액이 모두 표시되며, 가정을 바꾸면 결과도 달라집니다.</p>
+        <p>최저입찰가, LTV 60%, 연 4.5% 금리, 보유 8개월, 취득세 4.6%, 등기·법무비 1.4%, 명도비 500만 원, 매도 시세 95%, 중개수수료 0.5%를 적용합니다. 리포트에는 항목별 금액이 모두 표시됩니다.</p>
       </details>
       <details>
         <summary>자료만 받고 입찰은 제가 직접 하면 되나요?</summary>
@@ -1016,7 +1404,7 @@ footer{font-size:12.5px;line-height:1.85}
       </details>
       <details>
         <summary>문의는 정말 24시간 접수되나요?</summary>
-        <p>네. 이 페이지는 서버 없이도 작동하도록 만들어져 새벽에도 주문번호와 접수증이 발급됩니다. 실제 답변은 확인 가능한 시간에 순서대로 드리며, 담당자가 전송 수단을 연결해 두면 접수 즉시 알림을 받습니다.</p>
+        <p>네. 이 페이지는 서버 없이도 작동하도록 만들어져 새벽에도 주문번호와 접수증이 발급됩니다. 실제 답변은 확인 가능한 시간에 순서대로 드립니다.</p>
       </details>
       <details>
         <summary>개인정보는 어떻게 처리하나요?</summary>
@@ -1025,7 +1413,7 @@ footer{font-size:12.5px;line-height:1.85}
     </div>
     <div class="legal-box">
       <h4>Legal Notice</h4>
-      <p>본 페이지와 리포트는 법률 대리, 부동산 중개, 투자자문, 경매 대행이 아닌 <b>공개 자료 및 실거래 데이터 기반 분석 자료 제공 서비스</b>입니다. 감정가·최저입찰가는 법원 매각공고, 실거래가는 국토교통부 공개 자료를 정리한 것이며, AI 감정가·적정가·수익률·세금은 추정치로 실제와 다를 수 있습니다. 수익을 보장하지 않으며, 투자·입찰·계약의 최종 판단과 결과에 대한 책임은 이용자에게 있습니다. 등기부 등 공식 서류는 반드시 발급본으로 다시 확인하시기 바랍니다.</p>
+      <p>본 페이지와 리포트는 법률 대리, 부동산 중개, 투자자문, 경매 대행이 아닌 <b>공개 자료 및 실거래 데이터 기반 분석 자료 제공 서비스</b>입니다. 감정가·최저입찰가는 법원 매각공고, 실거래가는 국토교통부 공개 자료를 정리한 것이며, AI 감정가·적정가·수익률·세금은 추정치로 실제와 다를 수 있습니다. 수익을 보장하지 않으며, 투자·입찰·계약의 최종 판단과 결과에 대한 책임은 이용자에게 있습니다.</p>
     </div>
   </div>
 </section>
@@ -1035,11 +1423,11 @@ footer{font-size:12.5px;line-height:1.85}
     <div class="foot-top">
       <div class="foot-brand"><svg class="ll-logo ll-dark" width="123.7" height="26" viewBox="0 0 218.8 46" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" transform="translate(0,26)" d="M2.27 0V-23.39H7.17V-3.79H19.72V0Z M24.04 0V-23.39H28.94V-3.79H41.49V0Z M65.98 -0.02H60.92L56.12 -14.71Q55.41 -17.18 54.93 -19.12Q54.49 -17.46 54.09 -16.04Q53.68 -14.61 48.88 -0.02H43.77L52.42 -23.41H57.38Z M83.73 0 73.54 -18.01Q73.84 -15.39 73.84 -13.8V0H69.49V-23.39H75.08L85.43 -5.23Q85.13 -7.74 85.13 -9.79V-23.39H89.48V0Z M117.79 -11.8Q117.79 -8.15 116.34 -5.38Q114.9 -2.61 112.21 -1.14Q109.52 0.33 105.93 0.33Q100.42 0.33 97.29 -2.91Q94.16 -6.16 94.16 -11.8Q94.16 -17.43 97.28 -20.59Q100.41 -23.74 105.97 -23.74Q111.53 -23.74 114.66 -20.55Q117.79 -17.37 117.79 -11.8ZM112.79 -11.8Q112.79 -15.59 111 -17.74Q109.2 -19.89 105.97 -19.89Q102.68 -19.89 100.89 -17.76Q99.09 -15.62 99.09 -11.8Q99.09 -7.95 100.93 -5.74Q102.76 -3.52 105.93 -3.52Q109.22 -3.52 111.01 -5.68Q112.79 -7.84 112.79 -11.8Z"/><line class="r" x1="0" y1="37.4" x2="109.7" y2="37.4" stroke-width="1.5"/><path class="s" transform="translate(129.2,41)" d="M8.5 -4.36Q8.5 -3.03 7.98 -2.04Q7.46 -1.05 6.5 -0.52Q5.55 0 4.32 0H0.84V-8.6H3.95Q6.12 -8.6 7.31 -7.5Q8.5 -6.41 8.5 -4.36ZM6.69 -4.36Q6.69 -5.75 5.97 -6.48Q5.25 -7.21 3.91 -7.21H2.64V-1.39H4.16Q5.32 -1.39 6.01 -2.19Q6.69 -2.99 6.69 -4.36Z M13.5 -7.79V-9.06H15.21V-7.79ZM13.5 0V-6.6H15.21V0Z M26.14 -1.93Q26.14 -0.97 25.35 -0.42Q24.57 0.12 23.19 0.12Q21.82 0.12 21.1 -0.31Q20.38 -0.74 20.14 -1.65L21.65 -1.87Q21.78 -1.4 22.09 -1.21Q22.4 -1.01 23.19 -1.01Q23.91 -1.01 24.23 -1.2Q24.56 -1.38 24.56 -1.77Q24.56 -2.09 24.3 -2.27Q24.03 -2.46 23.4 -2.59Q21.95 -2.87 21.44 -3.12Q20.93 -3.37 20.67 -3.76Q20.4 -4.16 20.4 -4.73Q20.4 -5.68 21.13 -6.2Q21.86 -6.73 23.2 -6.73Q24.38 -6.73 25.09 -6.27Q25.81 -5.82 25.99 -4.95L24.47 -4.79Q24.39 -5.19 24.11 -5.39Q23.82 -5.59 23.2 -5.59Q22.59 -5.59 22.28 -5.44Q21.98 -5.28 21.98 -4.91Q21.98 -4.63 22.21 -4.46Q22.45 -4.29 23 -4.18Q23.78 -4.02 24.38 -3.85Q24.98 -3.69 25.34 -3.45Q25.71 -3.22 25.92 -2.86Q26.14 -2.5 26.14 -1.93Z M33.88 0.12Q32.38 0.12 31.56 -0.77Q30.74 -1.67 30.74 -3.27Q30.74 -4.9 31.56 -5.81Q32.39 -6.73 33.9 -6.73Q35.07 -6.73 35.83 -6.14Q36.59 -5.55 36.79 -4.52L35.06 -4.44Q34.99 -4.94 34.7 -5.25Q34.4 -5.55 33.87 -5.55Q32.54 -5.55 32.54 -3.33Q32.54 -1.05 33.89 -1.05Q34.38 -1.05 34.71 -1.36Q35.04 -1.67 35.12 -2.28L36.84 -2.2Q36.75 -1.52 36.35 -0.99Q35.96 -0.46 35.32 -0.17Q34.68 0.12 33.88 0.12Z M47.95 -3.31Q47.95 -1.7 47.06 -0.79Q46.17 0.12 44.59 0.12Q43.05 0.12 42.17 -0.79Q41.29 -1.71 41.29 -3.31Q41.29 -4.9 42.17 -5.81Q43.05 -6.73 44.63 -6.73Q46.25 -6.73 47.1 -5.84Q47.95 -4.96 47.95 -3.31ZM46.16 -3.31Q46.16 -4.49 45.77 -5.02Q45.39 -5.55 44.66 -5.55Q43.09 -5.55 43.09 -3.31Q43.09 -2.2 43.47 -1.63Q43.86 -1.05 44.58 -1.05Q46.16 -1.05 46.16 -3.31Z M56.5 0H54.45L52.09 -6.6H53.9L55.05 -2.91Q55.15 -2.61 55.49 -1.39Q55.55 -1.64 55.74 -2.26Q55.93 -2.89 57.14 -6.6H58.94Z M66.17 0.12Q64.68 0.12 63.88 -0.76Q63.08 -1.64 63.08 -3.33Q63.08 -4.97 63.89 -5.85Q64.7 -6.73 66.19 -6.73Q67.61 -6.73 68.37 -5.78Q69.12 -4.84 69.12 -3.02V-2.97H64.88Q64.88 -2.01 65.24 -1.52Q65.59 -1.03 66.25 -1.03Q67.16 -1.03 67.4 -1.81L69.02 -1.67Q68.32 0.12 66.17 0.12ZM66.17 -5.65Q65.56 -5.65 65.24 -5.22Q64.91 -4.8 64.89 -4.05H67.46Q67.41 -4.85 67.07 -5.25Q66.74 -5.65 66.17 -5.65Z M74.02 0V-5.05Q74.02 -5.6 74 -5.96Q73.99 -6.32 73.97 -6.6H75.6Q75.62 -6.49 75.65 -5.94Q75.68 -5.38 75.68 -5.19H75.71Q75.96 -5.89 76.15 -6.17Q76.35 -6.46 76.62 -6.59Q76.88 -6.73 77.29 -6.73Q77.62 -6.73 77.82 -6.64V-5.21Q77.4 -5.3 77.09 -5.3Q76.45 -5.3 76.09 -4.78Q75.73 -4.26 75.73 -3.24V0Z M83.33 2.59Q82.72 2.59 82.25 2.51V1.29Q82.58 1.34 82.85 1.34Q83.21 1.34 83.45 1.23Q83.7 1.11 83.89 0.84Q84.08 0.57 84.32 -0.07L81.71 -6.6H83.52L84.56 -3.51Q84.8 -2.84 85.17 -1.47L85.32 -2.05L85.72 -3.49L86.7 -6.6H88.49L85.88 0.35Q85.36 1.62 84.79 2.11Q84.23 2.59 83.33 2.59Z"/></svg><span class="fb-txt"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span></div>
       <div class="foot-links">
-        <a href="#segments">고객 상황</a>
-        <a href="#research">분석 리포트</a>
-        <a href="#selfserve">진행 가이드</a>
-        <a href="#method">산출 기준</a>
-        <a href="#apply">24시간 접수</a>
+        <a href="#research">추천물건</a>
+        <a href="#segments">고객맞춤</a>
+        <a href="#selfserve">혼자진행·서류</a>
+        <a href="#products">이용상품</a>
+        <a href="#apply">24시 접수</a>
         <a href="#admin" id="adminLink">관리자 모드</a>
       </div>
     </div>
@@ -1958,7 +2346,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function getSubs() { try { return JSON.parse(localStorage.getItem(LS_SUB) || '[]'); } catch (e) { return []; } }
   function setSubs(a) { try { localStorage.setItem(LS_SUB, JSON.stringify(a)); } catch (e) {} }
 
-  function toast(msg, isErr) {
+  function toast(a, b, c) {
+    var msg = a, isErr = false;
+    if (a === 'ok' || a === 'err') { isErr = (a === 'err'); msg = b || ''; if (c) msg = msg + ' — ' + c; }
+    else { isErr = !!b; }
     var w = $('#toastWrap'); if (!w) return;
     var el = document.createElement('div');
     el.className = 'toast' + (isErr ? ' err' : ''); el.textContent = msg;
@@ -2031,29 +2422,217 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     set('hsRoi', R.pct(c.roi) + ' / ' + R.wonShort(c.profit).replace('-', '+'));
   }
 
-  function renderResearch() {
-    $('#researchGrid').innerHTML = Object.keys(R.PROPERTIES).map(function (k) {
-      var p = R.PROPERTIES[k], c = R.calcFor(p), ai = R.aiValue(p);
-      var t0 = p.tx && p.tx[0];
-      return '<article class="res-card">' +
-        '<div class="res-top"><span class="res-badge">-' + c.discount.toFixed(1) + '%</span>' +
-        '<div class="res-loc">' + R.esc(p.addrJibun.split(' ').slice(0, 2).join(' ')) + ' · ' + R.esc(p.kind) + '</div>' +
-        '<h4>' + R.esc(p.name) + '</h4>' +
-        '<div class="res-case">' + R.esc(p.caseNo) + ' · ' + R.esc(p.court) + ' · ' + R.esc(p.bidDate) + '</div></div>' +
-        '<div class="res-body">' +
-          '<div class="res-row"><dt>주소</dt><dd>' + R.esc(p.addrRoad) + '<span class="sub">지번 ' + R.esc(p.addrJibun) + '</span></dd></div>' +
-          '<div class="res-row"><dt>면적·준공</dt><dd>' + R.esc(p.area) + ' · ' + R.esc(p.built) + ' · ' + R.esc(p.floor) + '</dd></div>' +
-          '<div class="res-row"><dt>감정가</dt><dd>' + R.wonShort(p.appraisal) + '</dd></div>' +
-          '<div class="res-row"><dt>최저입찰가</dt><dd><b class="hot">' + R.wonShort(p.minBid) + '</b><span class="sub">보증금 ' + R.wonShort(c.deposit) + ' · ' + (p.fails || 0) + '회 유찰</span></dd></div>' +
-          '<div class="res-row"><dt>실거래가</dt><dd>' + R.wonShort(p.market) + ' <span class="sub">최근 1년 ' + p.marketCount + '건 평균' + (t0 ? ' · ' + R.esc(t0.d) + ' ' + R.esc(t0.f) + ' ' + R.wonShort(t0.a) : '') + '</span></dd></div>' +
-          '<div class="res-row"><dt>AI 감정가</dt><dd>' + R.wonShort(ai) + ' <span class="sub">자체 추정모델 v1.2</span></dd></div>' +
-          '<div class="res-row"><dt>적정가</dt><dd>' + R.wonShort(c.sale) + ' <span class="sub">보수적 매도가(1년 평균×95%)' + (R.fairIncome(p) ? ' · 수익환원 ' + R.wonShort(R.fairIncome(p)) + ' (Cap ' + (p.capTarget || 6).toFixed(1) + '%)' : '') + '</span></dd></div>' +
-          '<div class="res-row"><dt>금융비용</dt><dd>실투자금 <b>' + R.wonShort(c.cash) + '</b><span class="sub">대출 ' + R.wonShort(c.loan) + ' · 이자 ' + R.wonShort(c.interest) + ' · 취득세 ' + R.wonShort(c.acqTax) + ' · 등기 ' + R.wonShort(c.etcCost) + ' · 명도 ' + R.wonShort(c.evict) + '</span></dd></div>' +
+  /* ---------- 포털 물건 리스트 (옥션원 스타일 한 줄 표) ---------- */
+  var PF = { region: 'all', type: 'all', budget: 'all', q: '', sort: 'cash' };
+  var PF_TYPES = ['경매', '급매', 'NPL'];
+
+  function regionOf(p) {
+    var a = p.addrJibun || '';
+    if (a.indexOf('서울') === 0) return '서울';
+    if (a.indexOf('인천') === 0) return '인천';
+    if (a.indexOf('경기') === 0) return '경기';
+    return '기타';
+  }
+  function regionCls(r) { return r === '서울' ? 'r-seoul' : r === '인천' ? 'r-incheon' : r === '경기' ? 'r-gyeonggi' : ''; }
+  function tagsOf(p, c) {
+    var t = [];
+    if (/타경/.test(p.caseNo || '')) t.push('경매');
+    if (c.discount >= 30) t.push('급매');
+    if (p.npl) t.push('NPL');
+    return t;
+  }
+  function bidShort(p) {
+    var m = /(\d{4})-(\d{2})-(\d{2})\s*\(([^)]*)\)/.exec(p.bidDate || '');
+    if (m) return m[2] + '.' + m[3] + ' (' + m[4] + ')';
+    return '입찰 전';
+  }
+  function bidTs(p) {
+    var m = /(\d{4})-(\d{2})-(\d{2})/.exec(p.bidDate || '');
+    return m ? +(m[1] + m[2] + m[3]) : 99999999;
+  }
+  function budgetBucket(cash) {
+    if (cash <= 1e8) return 'money1';
+    if (cash <= 2e8) return 'money2';
+    if (cash <= 3e8) return 'money3';
+    return 'money4';
+  }
+  function pfPass(k, p, c) {
+    if (PF.region !== 'all' && regionOf(p) !== PF.region) return false;
+    if (PF.type !== 'all' && tagsOf(p, c).indexOf(PF.type) < 0) return false;
+    var bk = 'money' + PF.budget;
+    if (PF.budget !== 'all' && budgetBucket(c.cash) !== bk) return false;
+    if (PF.q) {
+      var hay = (p.caseNo + ' ' + p.name + ' ' + (p.shortName || '') + ' ' + p.addrRoad + ' ' + p.addrJibun + ' ' + p.court).replace(/\s+/g, '').toLowerCase();
+      if (hay.indexOf(PF.q.replace(/\s+/g, '').toLowerCase()) < 0) return false;
+    }
+    return true;
+  }
+  function pfRows() {
+    var rows = Object.keys(R.PROPERTIES).map(function (k) {
+      var p = R.PROPERTIES[k]; return { k: k, p: p, c: R.calcFor(p) };
+    }).filter(function (x) { return pfPass(x.k, x.p, x.c); });
+    rows.sort(function (a, b) {
+      if (PF.sort === 'discount') return b.c.discount - a.c.discount;
+      if (PF.sort === 'roi') return b.c.roi - a.c.roi;
+      if (PF.sort === 'date') return bidTs(a.p) - bidTs(b.p);
+      return a.c.cash - b.c.cash;
+    });
+    return rows;
+  }
+
+  function rowHtml(k, p, c) {
+    var ai = R.aiValue(p), region = regionOf(p), tags = tagsOf(p, c);
+    var rFirst = (p.rightsShort || '').split(' · ')[0];
+    var areaM = /[\d.]+\s*㎡/.exec(p.area || '');
+    return '<article class="pl-row" data-k="' + k + '">' +
+      '<div class="pl-c1">' +
+        '<div class="pl-bds"><span class="bd bd-region ' + regionCls(region) + '">' + region + '</span>' +
+        '<span class="bd bd-kind">' + R.esc(p.kind) + '</span></div>' +
+        '<div class="pl-case">' + R.esc(/타경/.test(p.caseNo || '') ? p.caseNo : '사건 미개시') + '</div>' +
+        '<div class="pl-date' + (/타경/.test(p.caseNo || '') ? '' : ' na') + '">' + R.esc(/타경/.test(p.caseNo || '') ? '입찰 ' + bidShort(p) : '입찰 전 (시뮬레이션)') + '</div>' +
+      '</div>' +
+      '<div class="pl-c2">' +
+        '<h3>' + R.esc(p.shortName || p.name) + '</h3>' +
+        '<div class="pl-addr">' + R.esc(p.addrRoad) + ' <span>· 지번 ' + R.esc(p.addrJibun) + '</span></div>' +
+        '<div class="pl-tags">' +
+          '<span class="pl-tag ' + (/인수 권리 없음|인수 권리·임차인 없음/.test(p.rightsShort || '') ? 'ok' : 'warn') + '">' + R.esc(rFirst) + '</span>' +
+          (areaM ? '<span class="pl-tag">' + R.esc(areaM[0].replace(/\s+/g, '')) + '</span>' : '') +
+          '<span class="pl-tag">' + (p.fails || 0) + '회 유찰</span>' +
+          (tags.indexOf('급매') >= 0 ? '<span class="pl-tag warn">급매</span>' : '') +
+          (tags.indexOf('경매') < 0 ? '<span class="pl-tag">시세 시뮬레이션</span>' : '') +
         '</div>' +
-        '<div class="res-foot"><div class="roi">' + R.pct(c.roi) + ' · 순이익 ' + R.wonShort(c.profit) + '<small>실투자금 ' + R.wonShort(c.cash) + '</small></div>' +
-        '<button class="res-open" data-open="' + k + '">리포트 열기</button></div></article>';
-    }).join('');
-    $$('#researchGrid [data-open]').forEach(function (b) { b.onclick = function () { openReport(b.getAttribute('data-open'), null); }; });
+      '</div>' +
+      '<div class="pl-c3">' +
+        '<div class="pl-price"><span class="pl-appr">감정 ' + R.wonShort(p.appraisal) + ' →</span>' +
+        '<div class="pl-min"><b>' + R.wonShort(p.minBid) + '</b><em class="dc">-' + c.discount.toFixed(1) + '%</em></div></div>' +
+        '<div class="pl-sub">AI ' + R.wonShort(ai).replace(/만$/, '') + ' · 실거래 ' + R.wonShort(p.market).replace(/만$/, '') + '</div>' +
+      '</div>' +
+      '<div class="pl-c4">' +
+        '<div class="pl-kpi"><span>실투자금</span><b>' + R.wonShort(c.cash) + '</b></div>' +
+        '<div class="pl-kpi"><span>수익률</span><b class="green">' + R.pct(c.roi) + '</b></div>' +
+      '</div>' +
+      '<div class="pl-c5">' +
+        '<button type="button" class="pl-btn ghost" data-open="' + k + '">리포트 보기</button>' +
+        '<button type="button" class="pl-btn solid" data-order="' + k + '">의뢰하기</button>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderResearch() {
+    var rows = pfRows(), all = Object.keys(R.PROPERTIES).map(function (k) {
+      return { k: k, p: R.PROPERTIES[k], c: R.calcFor(R.PROPERTIES[k]) };
+    });
+    var grid = $('#researchGrid'), empty = $('#plEmpty');
+    if (!grid) return;
+    grid.innerHTML = rows.map(function (x) { return rowHtml(x.k, x.p, x.c); }).join('');
+    if (empty) empty.classList.toggle('hidden', rows.length > 0);
+
+    var cnt = $('#pfCount'), meta = $('#plMeta');
+    var avg = rows.length ? rows.reduce(function (s, x) { return s + x.c.discount; }, 0) / rows.length : 0;
+    if (cnt) cnt.innerHTML = (PF.region === 'all' ? '수도권' : PF.region) + ' <b>' + rows.length + '</b>건' + (rows.length ? ' · 평균 할인 <b>' + avg.toFixed(1) + '%</b>' : '');
+    if (meta) meta.textContent = '2026-11-29 조회 · ' + (PF.region === 'all' ? '수도권' : PF.region) + ' ' + rows.length + '건';
+
+    var t = $('#plEmptyTitle'), m = $('#plEmptyMsg');
+    if (!rows.length && t) {
+      if (PF.type === 'NPL') {
+        t.textContent = 'NPL 물건은 지금 스캔 중입니다.';
+        if (m) m.textContent = '수도권 NPL(부실채권)은 조건을 접수해 주시면 다음 스캔에서 채권원금·할인율·회수 시나리오까지 정리해 보내드립니다.';
+      } else if (PF.q) {
+        t.textContent = '“' + PF.q + '” 검색 결과가 없습니다.';
+        if (m) m.textContent = '사건번호·단지명·주소 일부만 넣어 다시 검색해 보시거나, 원하는 물건을 접수해 주세요.';
+      } else {
+        t.textContent = '이 조건에 맞는 물건이 없습니다.';
+        if (m) m.textContent = '지역·유형·예산을 바꾸시거나, 원하는 조건을 접수해 주시면 다음 스캔에서 찾아드립니다.';
+      }
+    }
+    var go = $('#plEmptyGo');
+    if (go) go.onclick = function () { orderFor(null); };
+
+    Array.prototype.forEach.call(grid.querySelectorAll('[data-open]'), function (b) {
+      b.onclick = function () { openReport(b.getAttribute('data-open'), null); };
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll('[data-order]'), function (b) {
+      b.onclick = function () { orderFor(b.getAttribute('data-order')); };
+    });
+  }
+
+  function orderFor(k) {
+    var p = k ? R.PROPERTIES[k] : null;
+    chooseProduct(p && p.seg === 'investor' ? 'scenario' : 'report');
+    var cs = document.getElementById('f-case');
+    if (cs && p) cs.value = p.caseNo;
+    if (cs && !p && !cs.value) cs.value = (PF.region === 'all' ? '' : PF.region + ' ') + (PF.type === 'all' ? '' : PF.type);
+    var apply = document.getElementById('apply');
+    if (apply) apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () {
+      var n = document.getElementById('f-name');
+      if (n) try { n.focus({ preventScroll: true }); } catch (e) {}
+    }, 620);
+    toast('ok', p ? (p.shortName || p.name) + ' 의뢰' : '물건 요청 접수', p ? '사건번호 ' + p.caseNo + '가 입력되었습니다. 이름·연락처만 넣으면 접수증이 발급됩니다.' : '원하는 조건을 적어 주시면 다음 스캔에서 찾아드립니다.');
+  }
+
+  function pfSync() {
+    $$('#pfRegion .pf-chip').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-region') === PF.region); });
+    $$('#pfType .pf-chip').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-type') === PF.type); });
+    $$('#pfSort button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sort') === PF.sort); });
+    var bd = $('#pfBudget'); if (bd) bd.value = PF.budget;
+  }
+
+  function bindPortal() {
+    $$('#pfRegion .pf-chip').forEach(function (b) {
+      b.onclick = function () { PF.region = b.getAttribute('data-region'); pfSync(); renderResearch(); };
+    });
+    $$('#pfType .pf-chip').forEach(function (b) {
+      b.onclick = function () { PF.type = b.getAttribute('data-type'); pfSync(); renderResearch(); };
+    });
+    var bd = $('#pfBudget');
+    if (bd) bd.onchange = function () { PF.budget = bd.value; renderResearch(); };
+    var q = $('#pfQuery');
+    if (q) {
+      q.addEventListener('input', function () { PF.q = q.value.trim(); renderResearch(); });
+      q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); PF.q = q.value.trim(); renderResearch(); } });
+    }
+    var go = $('#pfGo');
+    if (go) go.onclick = function () { PF.q = q ? q.value.trim() : ''; renderResearch(); toast('ok', '검색했습니다', PF.q ? '“' + PF.q + '” 결과 ' + pfRows().length + '건' : '전체 물건을 보여드립니다.'); };
+    $$('#pfSort button').forEach(function (b) {
+      b.onclick = function () { PF.sort = b.getAttribute('data-sort'); pfSync(); renderResearch(); };
+    });
+
+    var all = Object.keys(R.PROPERTIES).map(function (k) { return R.calcFor(R.PROPERTIES[k]); });
+    var avg = all.reduce(function (s, c) { return s + c.discount; }, 0) / (all.length || 1);
+    var best = all.reduce(function (m, c) { return c.roi > m ? c.roi : m; }, -999);
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('stCount', String(all.length));
+    set('stDisc', '-' + avg.toFixed(1) + '%');
+    set('stBest', R.pct(best));
+
+    $$('#quickActions .qa-t').forEach(function (b) {
+      b.onclick = function () {
+        var a = b.getAttribute('data-qa');
+        if (a === 'cheap') {
+          PF.region = 'all'; PF.type = 'all'; PF.budget = 'all'; PF.q = ''; PF.sort = 'discount';
+          if (q) q.value = ''; pfSync(); renderResearch();
+          var t = document.getElementById('research');
+          if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          toast('ok', '싼 물건부터', '시세 대비 할인율 높은 순으로 정렬했습니다.');
+        } else if (a === 'rights') {
+          window.RE24.openReport('sanggok');
+        } else if (a === 'report') {
+          window.RE24.openReport('howon');
+        } else if (a === 'docs') {
+          var d = document.getElementById('docGrid');
+          if (d) {
+            d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            d.style.transition = 'outline-color .3s';
+            d.style.outline = '3px solid #1D4ED8';
+            d.style.outlineOffset = '6px';
+            d.style.borderRadius = '10px';
+            setTimeout(function () { d.style.outline = '3px solid transparent'; }, 1600);
+          }
+          toast('ok', '필수서류 5종', '서류를 누르면 화면에서 작성해 바로 인쇄·저장할 수 있습니다.');
+        }
+      };
+    });
   }
 
   function renderMethod() {
@@ -2586,12 +3165,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       document.title = '관리자 데스크 — LLANO Discovery';
       if (h === '#admin-report') switchTab('report'); else if (h === '#admin-inbox') switchTab('inbox'); else if (h === '#admin-config') switchTab('config');
       window.scrollTo(0, 0);
-    } else { document.title = 'LLANO Discovery — 경매·NPL 권리·수익률 리서치 | 24시간 자동 접수'; }
+    } else { document.title = 'LLANO Discovery — 수도권 저평가 경매·NPL·권리분석 24시 포털'; }
   }
 
   function init() {
     loadCfg();
-    renderSegments(); renderResearch(); renderMethod(); renderProducts(); renderProdPick(); fillHero();
+    renderSegments(); renderMethod(); renderProducts(); renderProdPick(); fillHero();
+    bindPortal(); renderResearch();
+    window.RE24.openReport = openReport;
+    window.RE24.chooseProduct = chooseProduct;
     $('#applyForm').addEventListener('submit', submitForm);
     $('#reportClose').onclick = closeReport;
     $('#reportPrint').onclick = function () { printLayer('report'); };
