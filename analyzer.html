@@ -1492,6 +1492,26 @@ table.tbl tr.base td{background:var(--amber-soft)}
 /* 실투자금·예상 수익률은 한 덩어리로 에메랄드 — 회수 가능한 돈으로 읽히게 */
 .pc-e .iv [data-metric="invest"]{color:#15803D}
 
+/* [디자인·기능 맞춤]의 카드 미리보기 — 예전 세로 카드 모양 그대로 */
+.pcard.cz-demo{display:flex;flex-direction:column;gap:9px;padding:16px;align-items:stretch;grid-template-columns:none}
+.pcard.cz-demo .pcard-top{display:flex;width:auto;margin-left:0;align-items:center;gap:6px}
+.pcard.cz-demo .pcard-top .badge{margin-left:auto}
+.pcard.cz-demo h3{font-size:calc(14.5px * var(--fs,1));white-space:normal;overflow:visible}
+.pcard.cz-demo .loc{display:flex;gap:6px;align-items:center;white-space:normal;font-size:calc(11.5px * var(--fs,1))}
+.pcard.cz-demo .loc .sep{width:1px;height:9px;background:var(--line)}
+.pcard.cz-demo .prices{display:flex;align-items:flex-end;gap:10px;border-top:1px dashed var(--line);padding:9px 0 0}
+.pcard.cz-demo .prices div{display:flex;flex-direction:column;gap:1px}
+.pcard.cz-demo .prices small{font-size:calc(10.5px * var(--fs,1));color:var(--muted-2);font-weight:700}
+.pcard.cz-demo .prices b{font-size:calc(14.5px * var(--fs,1));font-weight:800}
+.pcard.cz-demo .prices .ask b{color:var(--blue)}
+.pcard.cz-demo .inv-line{background:var(--blue-soft);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.pcard.cz-demo .inv-main{font-size:calc(11px * var(--fs,1));color:var(--muted);font-weight:600}
+.pcard.cz-demo .inv-main b{font-size:calc(12.5px * var(--fs,1));font-weight:800;color:var(--ink)}
+.pcard.cz-demo .inv-main b.pos{color:var(--green)}
+.pcard.cz-demo .inv-sub{font-size:calc(10.5px * var(--fs,1));color:var(--muted);display:flex;flex-wrap:wrap;gap:4px}
+.pcard.cz-demo .foot{display:flex;justify-content:space-between;align-items:center;font-size:calc(11.5px * var(--fs,1));color:var(--muted)}
+.pcard.cz-demo .linkish{color:var(--blue)}
+
 </style>
 <style>
 /* RE:NPL Pro — 브랜드 이미지 (tools/make_assets.py 자동 생성) */
