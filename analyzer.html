@@ -8,10 +8,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RE:NPL Pro — 부동산·NPL·경매 통합분석</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64' role='img' aria-label='RE:NPL Pro'%3E %3Cdefs%3E %3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E %3Cstop offset='0' stop-color='%2316324c'/%3E %3Cstop offset='.55' stop-color='%230c1a2b'/%3E %3Cstop offset='1' stop-color='%23081320'/%3E %3C/linearGradient%3E %3ClinearGradient id='gold' x1='0' y1='0' x2='.5' y2='1'%3E %3Cstop offset='0' stop-color='%23f4dda8'/%3E %3Cstop offset='.5' stop-color='%23cca45e'/%3E %3Cstop offset='1' stop-color='%23a2742b'/%3E %3C/linearGradient%3E %3ClinearGradient id='gold2' x1='0' y1='0' x2='0' y2='1'%3E %3Cstop offset='0' stop-color='%23f7e6bd'/%3E %3Cstop offset='1' stop-color='%23c79c52'/%3E %3C/linearGradient%3E %3C/defs%3E %3Crect width='64' height='64' rx='14' fill='url(%23bg)'/%3E %3Crect x='.8' y='.8' width='62.4' height='62.4' rx='13.4' fill='none' stroke='%23d6b271' stroke-opacity='.38' stroke-width='1.2'/%3E %3Cg fill='url(%23gold)'%3E %3Crect x='13.5' y='40' width='10' height='15' rx='1.6' opacity='.78'/%3E %3Crect x='27' y='28' width='10.5' height='27' rx='1.6'/%3E %3Crect x='41' y='35.5' width='9.5' height='19.5' rx='1.6' opacity='.78'/%3E %3C/g%3E %3Cg fill='%230b1a29' opacity='.5'%3E %3Crect x='30' y='32' width='1.9' height='1.9' rx='.5'/%3E %3Crect x='33' y='32' width='1.9' height='1.9' rx='.5'/%3E %3Crect x='30' y='36.4' width='1.9' height='1.9' rx='.5'/%3E %3Crect x='33' y='36.4' width='1.9' height='1.9' rx='.5'/%3E %3Crect x='30' y='40.8' width='1.9' height='1.9' rx='.5'/%3E %3Crect x='33' y='40.8' width='1.9' height='1.9' rx='.5'/%3E %3C/g%3E %3Cpath d='M13.5 55.6h37' stroke='url(%23gold2)' stroke-width='1.7' stroke-linecap='round' stroke-opacity='.62'/%3E %3Cpath d='M15.5 37.5 L25 29 L32.5 34 L46.5 19.5' fill='none' stroke='url(%23gold2)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E %3Cpath d='M39.6 18.6 L47.4 18.2 L47 26' fill='none' stroke='url(%23gold2)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E %3C/svg%3E">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
-<meta name="theme-color" content="#0c1a2b">
+<meta name="theme-color" content="#0F172A">
 <meta name="application-name" content="RE:NPL Pro">
 <meta name="description" content="부동산·NPL·경매 통합분석 — 권리·수익·대출·중개 실무를 한 화면에서">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,16 +23,19 @@
 <style>
 /* RE:NPL Pro — 부동산·NPL·경매 통합분석 */
 :root{
-  --ink:#0c1a2b; --ink-2:#14293f; --ink-3:#1d3a55;
-  --paper:#f4f3ee; --card:#ffffff; --line:#e6e2d8; --line-soft:#efebe2;
-  --muted:#6c7a88; --muted-2:#94a0ab;
-  --teal:#0e7469; --teal-soft:#e3f2ef; --gold:#b3863c; --gold-soft:#f7eeda;
-  --red:#b93b2f; --red-soft:#fbe9e6; --amber:#b5730f; --amber-soft:#fbf0dc;
-  --green:#1c7a4f; --green-soft:#e5f3ec; --violet:#6a4d9c; --violet-soft:#efeafa;
-  --blue:#2b5f92; --blue-soft:#e7f0f8; --olive:#5f6f2a; --olive-soft:#eef1e0;
-  --brown:#7b5334; --brown-soft:#f4eae1;
-  --shadow:0 1px 2px rgba(12,26,43,.05), 0 8px 24px -16px rgba(12,26,43,.28);
-  --radius:16px;
+  /* 옥션원 스타일 고대비 포털 팔레트 — 화이트/쿨그레이 바탕 + 딥 네이비 글씨 */
+  --ink:#0F172A; --ink-2:#1E293B; --ink-3:#334155;
+  --paper:#F1F5F9; --card:#ffffff; --line:#E2E8F0; --line-soft:#EEF2F7;
+  --muted:#64748B; --muted-2:#94A3B8;
+  --blue:#1D4ED8; --blue-soft:#EFF6FF;
+  --red:#DC2626; --red-soft:#FEF2F2; --green:#16A34A; --green-soft:#F0FDF4;
+  --amber:#D97706; --amber-soft:#FFFBEB;
+  --teal:#1D4ED8; --teal-soft:#EFF6FF;   /* 강조(링크·포커스) = 로얄 블루 */
+  --gold:#0F172A; --gold-soft:#F1F5F9;   /* 주요 실행 버튼 = 차콜 */
+  --violet:#6D28D9; --violet-soft:#F5F3FF; --olive:#4D7C0F; --olive-soft:#F7FEE7;
+  --brown:#92400E; --brown-soft:#FEF3C7;
+  --shadow:0 1px 2px rgba(15,23,42,.06);
+  --radius:12px;
   --mono:'SF Mono', ui-monospace, 'Cascadia Code', 'Consolas', monospace;
 }
 *{box-sizing:border-box}
@@ -56,39 +61,39 @@ p{margin:0}
 .app{display:flex;min-height:100vh}
 .sidebar{
   width:248px;flex:0 0 248px;background:
-    var(--sidebar-bg, radial-gradient(120% 70% at 0% 0%, #17364f 0%, #0c1a2b 55%, #08131f 100%));
-  color:#dfe7ee;padding:26px 18px 20px;position:sticky;top:0;height:100vh;
+    var(--sidebar-bg, #0F172A);
+  color:#E2E8F0;padding:26px 18px 20px;position:sticky;top:0;height:100vh;
   display:flex;flex-direction:column;gap:26px;z-index:20;
 }
 .brand{display:flex;align-items:center;gap:11px;padding:0 6px}
 .brand-mark{
-  width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#d8b872,#b3863c);
-  display:grid;place-items:center;color:#10243a;font-weight:800;font-size:15px;letter-spacing:-.04em;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 6px 14px -8px rgba(0,0,0,.8);
+  width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#3B82F6,#1D4ED8);
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.04em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 6px 14px -8px rgba(0,0,0,.8);
 }
 .brand-name{font-size:16.5px;font-weight:800;letter-spacing:.01em;color:#fff}
-.brand-name span{color:#d6b271}
-.brand-sub{font-size:10.5px;color:#8fa3b5;letter-spacing:.06em;margin-top:1px}
+.brand-name span{color:#93C5FD}
+.brand-sub{font-size:10.5px;color:#94A3B8;letter-spacing:.06em;margin-top:1px}
 .nav{display:flex;flex-direction:column;gap:3px}
 .nav button{
-  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
-  color:#b9c7d3;font-weight:500;text-align:left;font-size:13.5px;transition:.15s;
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;
+  color:#CBD5E1;font-weight:500;text-align:left;font-size:13.5px;transition:.15s;
 }
-.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
-.nav button.active{background:rgba(214,178,113,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(214,178,113,.28)}
-.nav button.active .ic{color:#d6b271}
-.nav .ic{width:18px;height:18px;flex:0 0 18px;color:#7f95a8}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.active{background:#1D4ED8;color:#fff;box-shadow:0 8px 18px -12px rgba(29,78,216,.95)}
+.nav button.active .ic{color:#fff}
+.nav .ic{width:18px;height:18px;flex:0 0 18px;color:#94A3B8}
 .nav .badge-count{margin-left:auto;background:#c0392b;color:#fff;font-size:10.5px;font-weight:700;
   border-radius:20px;padding:1px 6px;min-width:18px;text-align:center}
-.side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.09);padding-top:14px;font-size:11.5px;color:#8299ac}
+.side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:14px;font-size:11.5px;color:#94A3B8}
 .side-foot .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3fbf87;margin-right:6px;
   box-shadow:0 0 0 3px rgba(63,191,135,.16)}
 .side-foot .dot.off{background:#8b5e5e;box-shadow:0 0 0 3px rgba(139,94,94,.16)}
 
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{
-  display:flex;align-items:center;gap:18px;padding:22px 30px 14px;position:sticky;top:0;z-index:15;
-  background:linear-gradient(var(--paper) 72%, rgba(244,243,238,0));backdrop-filter:blur(3px);
+  display:flex;align-items:center;gap:18px;padding:18px 30px 12px;position:sticky;top:0;z-index:15;
+  background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);
 }
 .page-title{font-size:21px;font-weight:800;letter-spacing:-.03em}
 .page-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -422,7 +427,7 @@ table.tbl tr.base td{background:#fdf6e7}
 /* ---------------------------------------------------------- nav groups */
 .nav{overflow-y:auto;min-height:0}
 .nav-group{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
-.nav-label{font-size:9.5px;letter-spacing:.12em;color:#6f869a;font-weight:700;padding:8px 12px 3px}
+.nav-label{font-size:9.5px;letter-spacing:.12em;color:#64748B;font-weight:700;padding:8px 12px 3px}
 
 /* ---------------------------------------------------------- dashboard summary bar */
 .summary-bar{display:grid;grid-template-columns:1.5fr 1fr auto;gap:20px;align-items:center;
@@ -593,7 +598,7 @@ table.tbl tr.base td{background:#fdf6e7}
 
 /* ================================================================ 테마 (디자인·기능 맞춤)
    body[data-theme] 의 변수만 바뀌어도 전체 화면이 즉시 바뀝니다. */
-body[data-theme="navy_gold"]{--sidebar-bg:radial-gradient(120% 70% at 0% 0%, #17364f 0%, #0c1a2b 55%, #08131f 100%)}
+body[data-theme="navy_gold"]{--sidebar-bg:#0F172A}
 
 body[data-theme="light_mint"]{
   --ink:#0b2b24; --ink-2:#12463a; --ink-3:#1a5a4b;
@@ -776,10 +781,10 @@ body[data-theme="dark_pro"] .cz-nav-chip.active{background:var(--teal);color:#08
 /* ================================================================ 프리미엄 톤 (프라이빗 뱅킹 스타일)
    여백·대비·줄간격을 조금 더 여유 있게 다듬고, 미세 조정 변수를 연결합니다. */
 :root{
-  --paper:#f6f4ef; --card:#ffffff; --line:#e7e2d7; --line-soft:#f1ece2;
-  --ink:#0b1a2b; --ink-2:#152b40; --muted:#5f6e7c; --muted-2:#8b98a4;
-  --teal:#0d6a60; --gold:#b0843a; --radius:14px; --gap:16px; --font-px:14px; --fs:1;
-  --shadow:0 1px 2px rgba(11,26,43,.04), 0 12px 32px -24px rgba(11,26,43,.38);
+  --paper:#F1F5F9; --card:#ffffff; --line:#E2E8F0; --line-soft:#EEF2F7;
+  --ink:#0F172A; --ink-2:#1E293B; --muted:#64748B; --muted-2:#94A3B8;
+  --teal:#1D4ED8; --gold:#0F172A; --radius:12px; --gap:16px; --font-px:14px; --fs:1;
+  --shadow:0 1px 2px rgba(15,23,42,.06);
 }
 body{
   font-size:calc(14px * var(--fs,1)); line-height:1.62; letter-spacing:-.003em;
@@ -807,7 +812,7 @@ body{
   outline:2px solid var(--teal); outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
 ::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:#d9d3c6;border-radius:10px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:10px;border:2px solid var(--paper)}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ---------------------------------------------------------------- 상단 실시간 (시계·날씨·음악) */
@@ -1232,6 +1237,239 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
 .fine-colors{padding-bottom:4px}
 .fine-colors + .divider{margin:16px 0 14px}
 .fine-sliders{padding-top:2px}
+/* ================================================================ 옥션원 스타일 개편 (고대비 · 초간결 포털)
+   2026-11-30 — 첫 화면(대시보드/물건함)을 옥션원처럼 한눈에 스캔되는
+   고대비 화이트 포털로 바꿨습니다. 색은 모두 CSS 변수라서
+   [디자인·기능 맞춤]의 테마 전환도 그대로 동작합니다. */
+
+/* ------------------------------------------------ 상단 바 · 본문 여백 */
+.topbar{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);padding:16px 30px 12px}
+body[data-theme="dark_pro"] .topbar{background:rgba(13,18,24,.94)}
+.page-title{font-size:calc(20px * var(--fs,1));font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.content{padding:18px 30px 60px}
+
+/* ------------------------------------------------ 히어로 — 긴 문장 대신 한 줄 */
+.wealth-band{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  min-height:0;box-shadow:var(--shadow);gap:14px;align-items:center}
+.wealth-band::after,.wb-glow{display:none}
+.wb-text{max-width:660px}
+.wb-text .loan-kicker{color:var(--blue)}
+.wb-text h2{color:var(--ink);font-size:calc(21px * var(--fs,1));font-weight:800;letter-spacing:-.035em;margin:4px 0 3px}
+.wb-text h2 b{color:var(--red)}
+.wb-text p{color:var(--muted);font-size:calc(12.5px * var(--fs,1))}
+.wb-actions .btn{background:var(--card);border-color:var(--line);color:var(--ink-2)}
+.wb-actions .btn:hover{background:#F8FAFC;border-color:#CBD5E1;box-shadow:none}
+.wb-actions .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.wb-actions .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ------------------------------------------------ KPI 4개 */
+.kpis{grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.kpi{padding:15px 17px;gap:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.kpi-a::before{background:var(--ink)} .kpi-b::before{background:var(--red)}
+.kpi-c::before{background:var(--amber)} .kpi-d::before{background:var(--blue)}
+.kpi .label{font-size:calc(11px * var(--fs,1));color:var(--muted);font-weight:700;letter-spacing:0}
+.kpi .value{font-size:calc(26px * var(--fs,1));font-weight:800;letter-spacing:-.045em;line-height:1.12;color:var(--ink)}
+.kpi .value .u{font-size:.48em;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0}
+.kpi .value.red{color:var(--red)} .kpi .value.amber{color:var(--amber)}
+.kpi .value.green{color:var(--green)} .kpi .value.blue{color:var(--blue)}
+.kpi .sub{font-size:calc(11.5px * var(--fs,1));color:var(--muted);line-height:1.45}
+.kpi .sub b.red{color:var(--red)}
+.kpi .sub.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ------------------------------------------------ 검색 · 필터 바 */
+.dash-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;margin:12px 0 10px;box-shadow:var(--shadow)}
+.dash-search{display:flex;align-items:center;gap:8px;flex:1 1 250px;min-width:210px;background:var(--paper);
+  border:1px solid var(--line);border-radius:9px;padding:0 10px;height:38px;transition:.15s}
+.dash-search svg{width:16px;height:16px;flex:0 0 16px;color:var(--muted)}
+.dash-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;height:36px;
+  font-size:calc(13px * var(--fs,1));color:var(--ink);font-weight:600}
+.dash-search input::placeholder{color:var(--muted-2);font-weight:500}
+.dash-search input::-webkit-search-cancel-button{display:none}
+.dash-search:focus-within{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+.dq-clear{color:var(--muted);font-size:12px;padding:2px 5px;border-radius:6px}
+.dq-clear:hover{background:var(--line);color:var(--ink)}
+.dash-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;flex:3 1 520px}
+.dchip-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.dchip-label{font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--muted-2);letter-spacing:.04em;margin-right:2px}
+.dash-chips .fchip{padding:5px 10px;border-radius:7px;font-size:calc(12px * var(--fs,1));
+  background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+.dash-chips .fchip:hover{border-color:#CBD5E1;background:#F8FAFC}
+.dash-chips .fchip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.dash-chips .fchip .n{opacity:.62;font-weight:600;margin-left:4px;font-size:.9em}
+.dash-chips .fchip.active .n{opacity:.85}
+.dcount{margin-left:auto;font-size:calc(11.5px * var(--fs,1));font-weight:800;color:var(--muted)}
+
+/* ------------------------------------------------ 물건함 — 옥션원식 컴팩트 표 */
+.list-head{display:grid;grid-template-columns:112px 142px minmax(0,1fr) 186px 198px 132px;gap:12px;
+  padding:0 15px 6px;font-size:calc(10.5px * var(--fs,1));font-weight:800;color:var(--muted-2);letter-spacing:.04em}
+.list-head .ta-r{text-align:right}
+.prop-grid{display:flex;flex-direction:column;gap:7px}
+.pcard{display:grid;grid-template-columns:112px 142px minmax(0,1fr) 186px 198px 132px;gap:12px;align-items:center;
+  padding:12px 15px;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--radius) * .85);
+  box-shadow:none;transition:border-color .15s, box-shadow .15s, background .15s}
+.pcard:hover{transform:none;border-color:#CBD5E1;box-shadow:0 8px 22px -20px rgba(15,23,42,.55)}
+.pcard::after{width:3px;opacity:1;background:var(--green)}
+.pcard[data-signal="주의"]::after{background:var(--amber)}
+.pcard[data-signal="위험"]::after{background:var(--red)}
+.pc-cell{min-width:0}
+.pc-a{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.reg-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;background:var(--blue-soft);
+  color:var(--blue);font-size:calc(11.5px * var(--fs,1));font-weight:800;letter-spacing:-.01em}
+body[data-theme="dark_pro"] .reg-badge{background:#16283a;color:#8ab6e8}
+.pc-type{font-size:calc(11.5px * var(--fs,1));color:var(--muted);font-weight:700}
+.pcard .pcard-top{margin-left:0;display:flex;width:100%}
+.pcard .pcard-top .badge{margin-left:0;padding:2px 8px;font-size:calc(10.5px * var(--fs,1))}
+.pcard-top .badge::before{width:6px;height:6px}
+.pc-b{display:flex;flex-direction:column;gap:2px}
+.case-no{font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.case-no.none{color:var(--muted-2);font-weight:700}
+.case-sub{font-size:calc(10.5px * var(--fs,1));color:var(--muted);font-weight:600}
+.bid{font-size:calc(11px * var(--fs,1));color:var(--ink-2);font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.bid.none{color:var(--muted-2);font-weight:600}
+.dday{font-style:normal;font-size:calc(10px * var(--fs,1));font-weight:800;padding:1px 5px;border-radius:5px;
+  background:var(--paper);color:var(--muted)}
+.dday.hot{background:var(--red);color:#fff}
+.dday.soon{background:var(--red-soft);color:var(--red)}
+.dday.done{background:var(--paper);color:var(--muted-2)}
+.pc-c h3{font-size:calc(14.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-c .loc{display:block;font-size:calc(11.5px * var(--fs,1));color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-meta{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.pc-meta .tag{font-size:calc(10px * var(--fs,1));padding:1px 6px;border-radius:5px}
+.pc-km{font-size:calc(10.5px * var(--fs,1));color:var(--muted-2);font-weight:600}
+.pc-d{display:flex;flex-direction:column;gap:2px}
+.pc-d .pr{display:flex;align-items:baseline;gap:6px}
+.pc-d .pr small{font-size:calc(10.5px * var(--fs,1));color:var(--muted-2);font-weight:700;min-width:42px}
+.pc-d .apr{font-size:calc(12.5px * var(--fs,1));color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;
+  text-decoration:line-through;text-decoration-color:#CBD5E1}
+.pc-d .low{font-size:calc(15px * var(--fs,1));color:var(--red);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.disc-badge{margin-left:auto;font-size:calc(11px * var(--fs,1));font-weight:800;color:#fff;background:var(--red);
+  border-radius:5px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.disc-badge.weak{background:var(--red-soft);color:var(--red)}
+.pc-d .discbar{margin-top:3px;height:4px}
+.pc-d .discbar span{background:var(--red)}
+.pc-d .discbar.amber span{background:var(--amber)}
+.pc-e .inv-line{background:transparent;border:0;padding:0;border-radius:0;gap:2px}
+.pc-e .iv{display:flex;align-items:baseline;justify-content:space-between;gap:8px;line-height:1.35}
+.pc-e .iv-k{font-size:calc(10.5px * var(--fs,1));color:var(--muted);font-weight:700;white-space:nowrap}
+.pc-e .iv b{font-size:calc(13px * var(--fs,1));font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.pc-e .iv [data-metric="roi"]{color:var(--green);background:var(--green-soft);border-radius:5px;padding:0 6px}
+.pc-e .iv [data-metric="roi"].neg{color:var(--red);background:var(--red-soft)}
+.pc-e .inv-sub{font-size:calc(10px * var(--fs,1));color:var(--muted);gap:3px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-e .inv-sub b{font-size:calc(10px * var(--fs,1));color:var(--muted)}
+.pc-e .inv-sub b.pos{color:var(--green)} .pc-e .inv-sub b.neg{color:var(--red)}
+.pc-e .inv-sub .ib{display:none}
+.pc-e .inv-line .ia{color:var(--muted-2);font-size:9px}
+.pc-f{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pc-open{font-size:calc(12px * var(--fs,1));font-weight:800;color:var(--blue);white-space:nowrap}
+.pc-f .map-bar{margin:0;gap:3px;justify-content:flex-end}
+.pc-f .map-bar.compact .map-btn{padding:2px 4px;font-size:calc(9.5px * var(--fs,1));border-radius:5px;color:var(--muted);border-color:transparent;background:transparent}
+.pc-f .map-bar.compact .map-btn:hover{background:var(--paper);border-color:var(--line);color:var(--blue)}
+
+/* ------------------------------------------------ 요약 바 (밝은 한 줄) */
+.summary-bar{display:grid;grid-template-columns:1.6fr 1fr auto;gap:16px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:14px;box-shadow:var(--shadow);color:var(--ink)}
+.summary-bar::after{display:none}
+.sum-kicker{display:none}
+.sum-line{font-size:calc(13.5px * var(--fs,1));font-weight:700;color:var(--ink-2);margin:0}
+.sum-line b{color:var(--ink);font-weight:800}
+.sum-line b.neg{color:var(--red)}
+.sum-sub{font-size:calc(11.5px * var(--fs,1));color:var(--muted);margin-top:2px}
+.sum-sub b{color:var(--blue);font-weight:700}
+.sum-stats div{background:var(--paper);border:1px solid var(--line-soft);border-radius:8px;padding:6px 9px}
+.sum-stats small{color:var(--muted);font-size:calc(10px * var(--fs,1))}
+.sum-stats b{color:var(--ink);font-size:calc(12.5px * var(--fs,1))}
+.sum-actions .btn{background:var(--card);border-color:var(--line);color:var(--ink-2)}
+.sum-actions .btn:hover{background:#F8FAFC}
+.sum-actions .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+body[data-theme="classic_white"] .summary-bar{background:var(--card);color:var(--ink)}
+
+/* ------------------------------------------------ 버튼 · 칩 마감 */
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#1E40AF;border-color:#1E40AF}
+.btn.gold{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.gold:hover{background:#1E293B}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.dark:hover{background:#1E293B}
+.btn:hover{background:#F8FAFC;border-color:#CBD5E1}
+.btn.ghost:hover{background:var(--paper);color:var(--ink)}
+
+/* ------------------------------------------------ 좁은 화면 */
+@media (max-width:1180px){
+  .list-head{display:none}
+  .pcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a a" "c c" "d e" "b f";gap:10px 16px}
+  .pc-a{grid-area:a}.pc-c{grid-area:c}.pc-d{grid-area:d}.pc-e{grid-area:e}.pc-b{grid-area:b}.pc-f{grid-area:f}
+  .pc-f{align-items:flex-start}.pc-f .map-bar{justify-content:flex-start}
+  .pc-a .pcard-top{width:auto;margin-left:auto}
+  .pc-e .iv{justify-content:flex-start;gap:8px}
+}
+@media (max-width:760px){
+  .topbar{padding:12px 14px 10px}
+  .content{padding:12px 14px 80px}
+  .wealth-band{padding:14px;gap:10px}
+  .wb-text h2{font-size:calc(17px * var(--fs,1))}
+  .kpis{grid-template-columns:1fr 1fr !important;gap:9px}
+  .kpi{padding:12px 13px}
+  .kpi .value{font-size:calc(21px * var(--fs,1))}
+  .dash-bar{padding:9px 10px;gap:9px}
+  .dash-search{flex:1 1 100%}
+  .dash-chips{gap:8px 10px}
+  .dchip-group{width:100%}
+  .dcount{width:100%;text-align:right}
+  .pcard{grid-template-columns:1fr;grid-template-areas:"a" "c" "d" "e" "b" "f";gap:8px;padding:13px}
+  .pc-a .pcard-top{margin-left:auto}
+  .pc-f{flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
+  .pc-d .pr small{min-width:48px}
+  .summary-bar{grid-template-columns:1fr;gap:10px}
+  .sum-stats{grid-template-columns:repeat(3,1fr)}
+  .sum-actions{justify-content:flex-start}
+}
+
+/* ================================================================ 톤 통일 — 크림/골드 잔여 색을 쿨그레이로
+   (다른 화면의 예전 베이지 톤을 옥션원 화이트·슬레이트 톤에 맞춥니다) */
+.btn:hover{border-color:#CBD5E1;background:#F8FAFC;box-shadow:none}
+.btn.ghost:hover{background:var(--paper);color:var(--ink)}
+.inp{background:var(--card);border-color:var(--line)}
+.inp:focus{background:var(--card);border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+.note{background:var(--paper);border-color:var(--line)}
+.tl-body{background:var(--paper);border-color:var(--line)}
+.tl-item[data-fate="base"] .tl-body{background:var(--amber-soft);border-color:#FDE68A}
+.tl-item[data-fate="assumed"] .tl-body{background:var(--red-soft);border-color:#FECACA}
+.baseline .cap{background:var(--amber-soft);border-color:#FDE68A;color:#92400E}
+.radar-item:hover{background:var(--paper)}
+.alert-row.unread{background:var(--blue-soft)}
+.warnbox{background:var(--amber-soft);border-color:#FDE68A;color:#92400E}
+.warnbox.red{background:var(--red-soft);border-color:#FECACA;color:#B91C1C}
+table.tbl th{background:var(--paper);color:var(--muted)}
+table.tbl tr.assumed td{background:var(--red-soft)}
+table.tbl tr.base td{background:var(--amber-soft)}
+.dropzone{border-color:#CBD5E1;background:var(--paper)}
+.dropzone:hover,.dropzone.over{border-color:var(--blue);background:var(--blue-soft)}
+.chip{background:var(--paper);color:var(--ink-2)}
+.tag{background:var(--paper);border-color:var(--line);color:var(--muted)}
+.contract-form-btn.active{background:var(--blue-soft);border-color:var(--blue)}
+.step3{background:var(--paper);border-color:var(--line)}
+.music-toggle:hover{border-color:#CBD5E1;background:#F8FAFC}
+.search-hero{background:var(--card)}
+.quick-rail{background:var(--paper);border-color:var(--line)}
+.quick-rail .btn:hover{background:var(--card);border-color:var(--line)}
+.fchip:hover{border-color:#CBD5E1;background:#F8FAFC}
+.loan-chips .fchip{background:var(--paper);border-color:var(--line)}
+.loan-chips .fchip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.src-note{background:var(--paper);color:#92400E}
+.verdict{background:var(--blue-soft);border-color:#DBEAFE}
+.verdict h4{color:#1E3A8A}
+.verdict ul{color:#1E40AF}
+.infobox{background:var(--blue-soft);border-color:#DBEAFE;color:#1E3A8A}
+.badge.orange{background:#FFF7ED;color:#C2410C}
+.badge.gray{background:var(--paper);color:var(--muted)}
+.modal-head .close:hover{background:var(--paper)}
+.brief-item:hover{background:var(--paper)}
+.dchip-break{flex:0 0 100%;height:0;margin:0}
 
 </style>
 <style>
@@ -1329,24 +1567,39 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     </header>
     <div class="content">
 
-      <!-- ==================== 대시보드 ==================== -->
+      <!-- ==================== 대시보드 (옥션원 스타일 물건함) ==================== -->
       <section class="view" id="view-dashboard">
         <div class="wealth-band" id="wealth-band">
           <div class="wb-text">
-            <div class="loan-kicker">오늘의 자산 점검</div>
-            <h2>쓸 수 있는 돈을 먼저 보고, 남는 돈으로 사세요</h2>
+            <div class="loan-kicker">수도권 저평가 경매 · NPL 물건함</div>
+            <h2>감정가보다 <b>얼마나 싼지</b>, 한 줄에서 바로</h2>
             <p class="small" id="wealth-line">권리·수익·대출 한도를 한 화면에서 맞춰 보세요.</p>
           </div>
           <div class="wb-actions">
-            <button class="btn sm" data-goto="loans">대출 한도 보기</button>
-            <button class="btn ghost sm" data-goto="radar">저평가 물건 보기</button>
+            <button class="btn primary sm" data-goto="radar">특가 레이더</button>
+            <button class="btn sm" data-goto="search">통합 검색</button>
+            <button class="btn sm" data-goto="loans">대출 한도</button>
+            <button class="btn dark sm" data-goto="contract">계약서</button>
           </div>
-          <div class="wb-glow"></div>
         </div>
-        <div class="summary-bar" id="summary-bar"></div>
+
         <div class="kpis" id="kpis"></div>
-        <div class="filters" id="dash-filters"></div>
+
+        <div class="dash-bar">
+          <div class="dash-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <input id="dash-q" type="search" autocomplete="off" placeholder="물건명 · 주소 · 사건번호로 바로 찾기">
+            <button id="dash-q-clear" class="dq-clear hidden" aria-label="검색어 지우기">✕</button>
+          </div>
+          <div class="dash-chips" id="dash-filters"></div>
+        </div>
+
+        <div class="list-head" id="list-head">
+          <span>지역 · 위험</span><span>사건번호 · 입찰일</span><span>물건 · 주소</span>
+          <span>감정가 → 최저가</span><span>실투자금 · 예상 수익률</span><span class="ta-r">상세</span>
+        </div>
         <div class="prop-grid" id="prop-grid"></div>
+        <div class="summary-bar" id="summary-bar"></div>
       </section>
 
       <!-- ==================== 통합 검색 ==================== -->
@@ -2031,7 +2284,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
 <div class="tooltip" id="tooltip"></div>
 <input type="file" id="import-file" accept="application/json" class="hidden">
 
-<script>window.RE_MODE='standalone';window.__SEED__={"properties":[{"id":"prop-deokso-205","name":"덕소마리드블랑 205호","type":"auction","region":"경기 남양주시","address":"경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호","size":"오피스텔 전용 24.87㎡ (7.52평)","marketPrice":135000000,"askPrice":94500000,"signal":"안전","score":17,"tags":["무융자","외국인 소유","1회 유찰"],"summary":"을구 기록이 없는 무융자 오피스텔. 시세 1.35억, 1회 유찰 최저가 9,450만원(30% 저감 기준).","highlights":["등기부 갑구는 캐나다인 단독소유, 을구는 기록 없음","동일 평형 최근 매매 1.35억(2024.05), 월세 75~80만원","외국인 매도인 — 거소·인감·비거주자 양도세 원천징수 확인 필요","열람용 등기부이므로 발급용으로 재확인"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n고유번호 2841-2017-000636\n열 람 용\n열람일시 : 2026년11월26일 18시13분32초\n1/3\n【  표  제  부  】\n( 1동의 건물의 표시 )\n표시번호\n접  수\n소재지번,건물명칭 및 번호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n경기도 남양주시 와부읍\n철근콘크리트구조\n덕소리 567-2\n(철근)콘크리트지붕 9층\n덕소마리드블랑\n업무시설\n[도로명주소]\n지2층 105.9㎡\n경기도 남양주시 와부읍\n지1층 462.2169㎡\n덕소로116번길 27\n1층 67.7045㎡\n2층 352.6713㎡\n3층 352.6713㎡\n4층 352.6713㎡\n5층 282.9192㎡\n6층 282.9192㎡\n7층 282.9192㎡\n8층 214.1291㎡\n9층 214.1291㎡\n( 대지권의 목적인 토지의 표시 )\n표시번호\n소 재 지 번\n지  목\n면  적\n등기원인 및 기타사항\n1\n1. 경기도 남양주시 와부읍\n전\n893㎡\n2017년1월26일 등기\n   덕소리 567-2\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n표시번호\n접  수\n건 물 번 호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n제2층 제205호\n철근콘크리트구조\n24.8688㎡\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n2/3\n( 대지권의 표시 )\n표시번호\n대지권종류\n대지권비율\n등기원인 및 기타사항\n1\n1 소유권대지권\n  893분의 13.74\n2017년1월10일 대지권\n2017년1월26일 등기\n2\n별도등기 있음\n1토지(갑구 14번 신탁등기)\n2017년1월26일 등기\n3\n2번의 1토지에 관한 별도등기 말소\n2017년3월17일 등기\n【  갑      구  】\n( 소유권에 관한 사항 )\n순위번호\n등 기 목 적\n접  수\n등 기 원 인\n권리자 및 기타사항\n1\n소유권보존\n2017년1월26일\n소유자  코리아신탁주식회사  110111-2937831\n제8048호\n    서울특별시 강남구 테헤란로 508,\n    10층(대치동,해성2빌딩)\n신탁\n신탁원부  제2017-314호\n2\n소유권이전\n2017년3월17일\n2016년11월17일\n소유자  캐나다인  주은경  621010-*******\n제22996호\n매매\n    경기도 남양주시 와부읍 덕소로 150, 103동\n    1202호 (강변현대아파트)\n1번 신탁등기말소\n산탁재산의\n처분\n【  을      구  】\n( 소유권 이외의 권리에 관한 사항 )\n기록사항 없음\n --  이   하   여   백  --\n3/3\n관할등기소  의정부지방법원 남양주지원 등기과\n* 본 등기사항증명서는 열람용이므로 출력하신 등기사항증명서는 법적인 효력이 없습니다.\n* 실선으로 그어진 부분은 말소사항을 표시함.\n","rightsParams":{"tenant":{"deposit":0},"flags":[],"marketValue":135000000},"auctionParams":{"appraisal":135000000,"failCount":1,"failRate":0.3,"bidPrice":94500000,"ltvRate":60,"ltvBase":"bid","assetType":"officetel","residential":false,"houses":1,"evictionCost":2000000,"otherCost":1500000,"marketValue":135000000,"resaleDiscount":5,"months":6},"note":"임동호님이 2026-11-26 등기부 PDF로 검토한 물건. 예상 1회 유찰 9,450만 / 2회 6,615만."},{"id":"prop-miyoung-18","name":"수원 세류동 미영아파트 18평","type":"apartment","region":"경기 수원시 권선구","address":"경기도 수원시 권선구 세류동 미영아파트","size":"아파트 전용 46.68㎡ (18평형)","marketPrice":260000000,"askPrice":254000000,"signal":"관망","score":57,"tags":["정비예정구역","1988년 준공","600세대"],"summary":"세류1구역 정비예정구역 초기 단계. 18평 최근 실거래 2.54~2.73억, 전세 1.85억 수준.","highlights":["1988년 준공 9개 동 600세대, 88%가 16·18평 소형","제2종일반주거지역 · 현 용적률 약 124%","대지지분이 작아 재건축 분담금 부담이 큼","단기 시세차익보다 10년 이상 장기 관점"],"marketParams":{"price":260000000,"jeonse":185000000,"deposit":20000000,"monthlyRent":650000,"exclusiveArea":46.68,"landSharePyeong":8.2,"landPricePerSqm":2100000,"far":124,"builtYear":1988,"stationDistance":700,"redevelopmentStage":"정비예정구역","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 투자 가치 문의. 소형 평형 위주라 장기 보유 관점이 아니면 매력이 낮다는 의견을 전달."},{"id":"prop-seonhak-64","name":"인천 선학대진아파트 64㎡","type":"apartment","region":"인천 연수구","address":"인천광역시 연수구 선학동 선학대진아파트","size":"아파트 전용 64㎡","marketPrice":194000000,"askPrice":190000000,"signal":"관망","score":61,"tags":["더블 역세권","1991년 준공","300세대"],"summary":"선학역·신연수역 더블 역세권. 매매 1.94억, 전세 1.59억(전세가율 82%).","highlights":["1991년 6월 준공 5개 동 300세대(통합 900세대)","전용 64㎡ 매매 1.94억(2026.10) · 전세 1.59억","평균 대지지분 약 16평, 현 용적률 약 143%","2026년 8월 인천 노후계획도시 선도지구에서 제외"],"marketParams":{"price":194000000,"jeonse":159000000,"deposit":20000000,"monthlyRent":570000,"exclusiveArea":64,"landSharePyeong":16,"landPricePerSqm":1400000,"far":143,"builtYear":1991,"stationDistance":350,"redevelopmentStage":"없음","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 문의. 소액 실거주·임대는 방어력이 있으나 재건축 시세차익 목적은 신중."},{"id":"prop-bupyeong-npl","name":"부평 다세대 NPL 채권","type":"npl","region":"인천 부평구","address":"인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호","size":"다세대 전용 59.84㎡","marketPrice":360000000,"askPrice":178000000,"signal":"주의","score":30,"tags":["선순위 임차인","근저당","연체 14개월"],"summary":"채권원금 2.9억·채권최고액 3.12억. 시세 3.6억, 매입가 1.78억(원금 대비 38.6% 할인).","highlights":["대항력 있는 임차인 보증금 6,000만원 인수","예상 낙찰가율 72% → 배당 회수 약 1.97억","가압류·임의경매개시결정은 모두 후순위로 소멸","월세 수요 탄탄한 부평역 생활권"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호\n고유번호 2812-2013-004512\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2013년5월20일\n제1층 제101호\n철근콘크리트구조\n59.84㎡\n【  갑      구  】\n1\n소유권보존\n2013년5월20일\n소유자  김민수  680315-1******\n제11234호\n신축\n2\n가압류\n2024년3월12일\n2024년2월28일\n채권자  우리카드 주식회사\n제4021호\n가압류\n청구금액 금 12,000,000원\n3\n임의경매개시결정\n2024년9월5일\n2024년8월20일\n채권자  부평신협\n제8891호\n근저당권 실행\n청구금액 금 290,000,000원\n【  을      구  】\n1\n근저당권설정\n2022년11월4일\n2022년10월27일\n근저당권자  부평신협\n제33210호\n근저당권설정계약\n채권최고액 금 312,000,000원\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":60000000,"moveIn":"2020-06-01","confirmDate":"2020-06-05","region":"metro","delivered":true},"flags":[],"marketValue":360000000},"nplParams":{"principal":290000000,"overdueRate":18,"overdueMonths":14,"maxClaim":312000000,"collateralValue":360000000,"seniorDebt":60000000,"bidRate":72,"discountRate":38.6,"purchasePrice":178000000,"holdingMonths":10,"dueDiligenceCost":3000000,"transferCost":1450000,"evictionCost":3000000,"resaleDiscount":5,"assetType":"officetel","residential":false,"houses":1},"note":"선순위 임차인 + 근저당이 겹친 복합 NPL 샘플."},{"id":"prop-daejeon-auction","name":"대전 둔산동 아파트 84㎡","type":"auction","region":"대전 서구","address":"대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호","size":"아파트 전용 84.93㎡","marketPrice":215000000,"askPrice":137600000,"signal":"주의","score":42,"tags":["2회 유찰","임차인 대항력","선순위 근저당"],"summary":"감정가 2.15억, 2회 유찰 최저 1.376억(20%씩 저감). 보증금 1.1억 임차인을 인수하는 구조.","highlights":["말소기준권리: 2019년 근저당(채권최고액 1.89억)","2024년 근저당·가압류는 경매로 소멸","대항력 있는 임차인 보증금 1.1억 인수 → 실투자금 급증","명도 협의 또는 배당요구 종기 확인 필요"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호\n고유번호 3056-2008-002211\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2008년4월10일\n제3층 제302호\n철근콘크리트구조\n84.9312㎡\n【  갑      구  】\n1\n소유권보존\n2008년4월10일\n소유자  박정호  710203-1******\n제2231호\n신축\n2\n소유권이전\n2015년2월3일\n2015년1월20일\n소유자  박정호  710203-1******\n제4120호\n매매\n3\n가압류\n2023년7월12일\n2023년6월30일\n채권자  신용정보 주식회사\n제7012호\n가압류\n청구금액 금 8,500,000원\n【  을      구  】\n1\n근저당권설정\n2019년9월2일\n2019년8월20일\n근저당권자  대전은행 주식회사\n제15220호\n근저당권설정계약\n채권최고액 금 189,000,000원\n2\n임차권등기명령\n2023년4월18일\n2023년4월10일\n임차권자  이수진\n제5512호\n임차권등기명령\n보증금 금 110,000,000원\n3\n근저당권설정\n2024년5월30일\n2024년5월10일\n근저당권자  ○○캐피탈 주식회사\n제22310호\n근저당권설정계약\n채권최고액 금 60,000,000원\n4\n임의경매개시결정\n2024년11월14일\n2024년10월25일\n채권자  대전은행 주식회사\n제44210호\n근저당권 실행\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":110000000,"moveIn":"2019-03-01","confirmDate":"2019-03-04","region":"city","delivered":true},"flags":["occupant"],"marketValue":215000000},"auctionParams":{"appraisal":215000000,"failCount":2,"failRate":0.2,"bidPrice":137600000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2000000,"marketValue":215000000,"resaleDiscount":5,"months":8},"note":"임차인 인수형 경매 샘플. 배당표와 실투자금을 함께 보세요."},{"id":"prop-yongin-land","name":"용인 처인 계획관리 1,250㎡","type":"land","region":"경기 용인시 처인구","address":"경기도 용인시 처인구 이동읍 일원","size":"계획관리지역 1,250㎡","marketPrice":940000000,"askPrice":710000000,"signal":"적극 매수","score":75,"tags":["계획관리","개발부지","도로 6m"],"summary":"계획관리지역 1,250㎡, 호가 7.1억. 용적률 100%로 연면적 1,250㎡ 개발 가능.","highlights":["공시지가 ㎡당 42만원, 호가 공시지가의 1.35배","건폐율 40% · 용적률 100%","6m 도로 접면, 개발행위 허가 대상","간이 사업수지 마진 30%대(분양가 ㎡당 230만 가정)"],"landParams":{"area":1250,"zone":"계획관리지역","officialPrice":420000,"askPrice":710000000,"roadAccess":"접함","shape":"정형","salePricePerSqm":2300000,"buildCostPerSqm":700000},"note":"토지 개발부지 샘플. 토지이용계획확인원으로 실제 규제를 확인해야 합니다."},{"id":"prop-guro-building","name":"구로 역세권 꼬마빌딩","type":"building","region":"서울 구로구","address":"서울특별시 구로구 구로동 일원","size":"연면적 1,180㎡ · 지하1/지상5층","marketPrice":3200000000,"askPrice":2850000000,"signal":"신중","score":38,"tags":["역세권","Cap 4.5%","보증금 3억"],"summary":"2호선 역 220m 꼬마빌딩. 월세 1,450만원, Cap Rate 4.5% 추정.","highlights":["연면적 1,180㎡, 보증금 3억 / 월세 1,450만원","공실 1개층(공실률 8%) 반영","대출 18억 · 금리 5% 가정 시 ROE 5%대","임차인 보증금 반환 리스크 확인 필요"],"buildingParams":{"price":2850000000,"deposit":300000000,"monthlyRent":14500000,"maintenance":800000,"vacancyRate":8,"loanAmount":1800000000,"loanRate":5.0,"otherCostRate":0.5,"buildingArea":1180},"note":"상업용 건물 샘플. 실제 임대차계약서·관리비 정산으로 확인하세요."},{"id":"prop-gyeyang-hyoseong-901","name":"계양효성해링턴플레이스 116동 901호","type":"auction","region":"인천 계양구","address":"인천광역시 계양구 서운동 230, 서운로 34 계양효성해링턴플레이스 116동 901호","size":"아파트 전용 39.88㎡ (12.1평) · 2021년 준공 · 9층/31층","marketPrice":247000000,"askPrice":174300000,"signal":"안전","score":18,"tags":["인수 권리 없음","임차인 없음","12/10 2차 입찰"],"summary":"인천지법 2026타경505433. 감정 2.49억 → 2차 최저 1.743억(70%). 시세 2.47억, 임차인·인수 권리 없음.","highlights":["인천지방법원 2026타경505433 · 2026.11.10 1차 유찰 → 2026.12.10(목) 10:00 2차 입찰(보증금 1,743만원)","2021년 준공 9층 · 전용 12.1평 — 세 건 중 권리·명도 리스크가 가장 작음","매각물건명세서·현황조사 모두 임차인 없음, 인수할 권리 없음(말소기준권리 2024.9.30 가압류)","최근 1년 같은 단지·면적 9건 거래 평균 2.47억(2026.11.6 6층 2.5억, 10.21 8층 2.53억)","전세 시세 2.1억(2026.8.10) — 전세로 돌리면 보유 부담이 거의 없음","입찰 상한 1.9억 권고(1.9억에서도 예상 수익률 25.6%) · 기일 전날 변경·취하 재확인"],"auctionParams":{"appraisal":249000000,"failCount":1,"failRate":0.3,"bidPrice":174300000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2091600,"marketValue":247000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 8,518만원으로 들어가 4,000만원 안팎 수익, 권리·명도 리스크가 가장 작은 물건. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-gwangju-ssangyong-1404","name":"쌍용더플래티넘광주 114동 1404호","type":"auction","region":"경기 광주시","address":"경기도 광주시 초월읍 대쌍령리 496, 경충대로1284번길 40 쌍용더플래티넘광주 114동 1404호","size":"아파트 전용 73.53㎡ (22.2평) · 2022년 준공 · 14층/19층","marketPrice":397000000,"askPrice":290500000,"signal":"안전","score":16,"tags":["공실","2022년 준공 873세대","11/30 2차 입찰"],"summary":"수원지법 성남지원 2025타경5607. 감정 4.15억 → 2차 최저 2.905억(70%). 시세 3.97억, 공실·인수 권리 없음.","highlights":["수원지방법원 성남지원 2025타경5607(부동산임의경매) · 2026.10.26 1차 유찰 → 2026.11.30(월) 10:00 2차 입찰(보증금 2,905만원)","매각물건명세서·현황조사(2025.12.29 폐문부재) 모두 임차인 없음(공실), 인수할 권리 없음","말소기준권리 2022.5.2 근저당 · 청구금액 3억 5,604만원","같은 단지·면적 2026.10.6 14층(같은 층) 3.97억 — 시세 근거가 확실","최저가 2.905억은 시세 대비 26.8% 낮음 · 같은 단지 85㎡ 낙찰가율 83.8%(2026.5)","단점은 초월읍 입지 — 매도까지 시간이 걸릴 수 있어 보유 8개월 가정이 틀리면 수익률이 떨어짐","기일이 11/30(월) — 보증금 2,905만원 은행 일정을 즉시 잡아야 함"],"auctionParams":{"appraisal":415000000,"failCount":1,"failRate":0.3,"bidPrice":290500000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":3486000,"marketValue":397000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 세 건 중 권리가 가장 깨끗하고 시세 근거가 확실. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-magok-woorim-108","name":"마곡우림필유 102동 108호 (1층)","type":"auction","region":"서울 강서구","address":"서울특별시 강서구 마곡동 1467, 양천로28길 29 마곡우림필유아파트 102동 108호","size":"아파트 전용 74.95㎡ (22.7평) · 2003년 준공 · 1층/15층","marketPrice":888000000,"askPrice":659200000,"signal":"주의","score":34,"tags":["1층","폐문부재","12/09 2차 입찰"],"summary":"서울남부지법 2026타경23. 감정 8.24억 → 2차 최저 6.592억(80%). 시세 8.88억, 인수 권리 없음·임차인 미확인.","highlights":["서울남부지방법원 2026타경23 · 2026.11.6 1차 유찰 → 2026.12.9(수) 10:00 2차 입찰(보증금 6,592만원), 매각결정 12.16","매각물건명세서상 인수할 권리 없음 · 조사된 임차인 없음","현황조사는 폐문부재, 전입세대에 소유자 가족 등재 → 소유자 점유 가능성, 명도 비용·기간 확인 필요","청구금액이 4,752만원뿐인 소액 경매 — 가격이 세게 나올 수 있고, 유찰되면 2027.2.4 5.2736억(64%)까지 하락","시세 근거가 약함: 같은 단지·면적 최근 1년 1건(2026.1.28 3층 8.88억), 2025.2.15 7층 8.3억 — 1층 실제 시세는 더 낮을 수 있음","9호선 신방화역 인근 · 제2종일반주거지역(7층 이하)·공항 중요시설물보호지구"],"auctionParams":{"appraisal":824000000,"failCount":1,"failRate":0.2,"bidPrice":659200000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":7910400,"marketValue":888000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 서울에서 인수 권리 없는 아파트지만 1층·시세 근거 1건·소액 청구라 가격이 세게 나올 위험이 있음. 관리비 체납과 점유자 명도 비용은 공개 자료에 없어 현장 확인이 필요합니다. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."}],"glossary":{"말소기준권리":"경매로 물건이 넘어갈 때, 이 권리보다 뒤에 등기된 권리는 모두 소멸합니다. 압류·가압류·경매개시결정·담보가등기·근저당권 중 가장 먼저 등기된 것이 기준이 됩니다.","인수":"낙찰자가 권리와 의무를 그대로 떠안는 것. 선순위 근저당·전세권·대항력 있는 임차인이 대표적입니다.","소멸":"경매로 권리가 사라지는 것. 낙찰자는 깨끗한 소유권을 얻지만, 말소 등기는 직접 신청해야 합니다.","대항력":"임차인이 집을 인도하고 전입신고를 마치면 다음 날 0시부터 임대인·새 집주인에게 임대차를 주장할 수 있는 힘.","확정일자":"임대차계약서에 날짜를 확정받는 것. 배당 순위에서 임차인의 우선변제권을 만들어 줍니다.","최우선변제":"소액임차인이 다른 채권자보다 먼저 보증금 일부를 배당받는 제도. 지역별 기준 금액이 다릅니다.","근저당권":"채권최고액 한도 안에서 계속 거래되는 채권을 담보하는 저당권. 경매의 말소기준권리가 되는 경우가 많습니다.","채권최고액":"근저당권이 담보하는 최대 금액. 실제 채권액보다 10~20% 높게 설정하는 것이 보통입니다.","담보가등기":"나중에 소유권을 넘겨받을 수 있는 권리를 미리 등기해 두는 것. 경매에서 말소기준권리가 될 수 있습니다.","유치권":"공사대금 등을 받을 때까지 건물을 점유할 수 있는 권리. 등기 없이 성립할 수 있고 경매로 소멸하지 않습니다.","법정지상권":"토지와 건물의 소유자가 달라졌을 때 건물을 위해 토지를 사용할 수 있는 권리. 경매에서 인수될 수 있습니다.","가압류":"재판 전에 채무자의 재산을 묶어두는 것. 경매의 말소기준권리가 될 수 있습니다.","가처분":"처분금지가처분 등으로 소유권 이전·저당 설정을 막는 것. 경매로 소멸하지만 말소가 필요합니다.","예고등기":"등기 원인이 무효·취소 소송 중임을 알리는 등기. 소송 결과에 따라 소유권이 흔들릴 수 있습니다.","전세권":"전세보증금을 담보로 등기한 권리. 경매에서 선순위면 낙찰자가 인수합니다.","임차권등기":"임대차 종료 후 보증금을 못 받은 임차인이 하는 등기. 대항력과 우선변제권이 유지됩니다.","감정가":"법원이 감정평가사에게 의뢰해 정한 물건 가격. 최저매각가의 기준이 됩니다.","유찰":"입찰자가 없어 매각되지 않은 것. 유찰될 때마다 최저매각가가 낮아집니다.","낙찰가율":"감정가 대비 낙찰가의 비율. 지역·물건별 평균 낙찰가율을 참고합니다.","LTV":"담보가치 대비 대출금 비율. 경매에서는 감정가 또는 낙찰가를 기준으로 한도를 잡습니다.","실투자금":"낙찰가에서 대출을 뺀 뒤 취득세·등기비·명도비를 더한 실제로 필요한 현금.","배당":"매각대금을 채권자들에게 순위대로 나눠주는 절차.","배당요구":"경매절차에서 채권자가 배당을 받겠다고 신청하는 것. 임차인은 종기 안에 해야 합니다.","Cap Rate":"연간 순운영수익(NOI)을 매매가로 나눈 수익률. 건물의 기본 수익성을 보여줍니다.","NOI":"임대수입에서 관리비·세금·수선비 등 운영비를 뺀 순수익.","ROE":"자기자본 대비 세전 현금흐름 비율. 대출 레버리지 효과를 보여줍니다.","전세가율":"매매가 대비 전세가 비율. 높을수록 갭이 작고 하방 경직성이 큽니다.","대지지분":"아파트 등 집합건물이 갖는 토지 지분. 재건축 가치와 직결됩니다.","용적률":"대지면적 대비 건축물 연면적 비율. 높을수록 개발 여력이 적습니다.","건폐율":"대지면적 대비 건축물 바닥면적 비율.","NPL":"부실채권(Non-Performing Loan). 금융기관이 회수하지 못한 대출 채권을 할인해 사고파는 시장이 있습니다.","론세일":"채권을 원금 대비 할인해 파는 것. NPL 매입의 기본 구조입니다.","IRR":"투자 현금흐름의 내부수익률. 기간과 금액을 함께 반영한 연 수익률입니다.","말소사항 포함":"이미 말소된 등기까지 모두 보여주는 등기부. 권리 변동 이력을 확인할 수 있습니다."},"meta":{"types":{"npl":"NPL","auction":"경매","apartment":"아파트","land":"토지","building":"건물"},"zones":{"제1종전용주거지역":{"bcr":50,"far":100,"kind":"주거"},"제2종전용주거지역":{"bcr":50,"far":150,"kind":"주거"},"제1종일반주거지역":{"bcr":60,"far":200,"kind":"주거"},"제2종일반주거지역":{"bcr":60,"far":250,"kind":"주거"},"제3종일반주거지역":{"bcr":50,"far":300,"kind":"주거"},"준주거지역":{"bcr":70,"far":500,"kind":"주거·상업"},"중심상업지역":{"bcr":90,"far":1500,"kind":"상업"},"일반상업지역":{"bcr":80,"far":1300,"kind":"상업"},"근린상업지역":{"bcr":70,"far":900,"kind":"상업"},"유통상업지역":{"bcr":80,"far":1100,"kind":"상업"},"전용공업지역":{"bcr":70,"far":300,"kind":"공업"},"일반공업지역":{"bcr":70,"far":350,"kind":"공업"},"준공업지역":{"bcr":70,"far":400,"kind":"공업"},"보전녹지지역":{"bcr":20,"far":80,"kind":"녹지"},"생산녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"자연녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"계획관리지역":{"bcr":40,"far":100,"kind":"관리"},"생산관리지역":{"bcr":20,"far":80,"kind":"관리"},"보전관리지역":{"bcr":20,"far":80,"kind":"관리"},"농림지역":{"bcr":20,"far":100,"kind":"농림"},"자연환경보전지역":{"bcr":20,"far":80,"kind":"보전"},"개발제한구역":{"bcr":20,"far":100,"kind":"보전"}},"smallDepositRegions":{"seoul":{"label":"서울특별시","limit":165000000,"cap":55000000},"metro":{"label":"과밀억제권역(인천·경기 일부)","limit":145000000,"cap":48000000},"city":{"label":"광역시 등","limit":85000000,"cap":28000000},"other":{"label":"그 밖의 지역","limit":60000000,"cap":20000000}},"claimKinds":{"cost":{"label":"경매집행비용","group":0},"small":{"label":"최우선변제 임차인","group":1},"tax":{"label":"당해세","group":2},"mortgage":{"label":"근저당권","group":3},"jeonse":{"label":"전세권","group":3},"lease":{"label":"임차인(확정일자)","group":3},"general":{"label":"일반채권","group":4},"lien":{"label":"유치권(인수)","group":9}},"radarTypes":{"npl":{"label":"NPL","color":"violet"},"auction":{"label":"경매","color":"blue"},"urgent":{"label":"급매","color":"amber"},"land":{"label":"토지","color":"olive"},"building":{"label":"건물","color":"brown"}},"regions":["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"],"flags":{"lien":{"label":"유치권 신고","detail":"유치권은 등기 없이도 성립할 수 있어 경매로 소멸하지 않습니다. 공사대금 채권·점유 사실을 반드시 확인하세요."},"legal_superficies":{"label":"법정지상권 성립 가능","detail":"토지와 건물 소유자가 다르거나 매각으로 달라진 경우 법정지상권이 성립할 수 있습니다."},"illegal_building":{"label":"위반건축물·미등기","detail":"건축물대장과 등기부가 다르면 이전등기·대출이 막힐 수 있습니다."},"tax_delinquency":{"label":"체납·당해세 위험","detail":"당해세(재산세·종합부동산세)는 후순위여도 배당에서 우선합니다. 지자체에 체납 확인이 필요합니다."},"occupant":{"label":"점유자·명도 필요","detail":"점유자가 있으면 명도 소송·강제집행에 3~6개월이 걸릴 수 있습니다."},"illegal_lease":{"label":"미등기 임대차 다수","detail":"전입세대열람으로 등기되지 않은 임차인을 확인해야 합니다."},"readonly_copy":{"label":"열람용 등기부","detail":"열람용은 법적 효력이 없습니다. 거래 전 발급용 등기부로 다시 확인하세요."}},"levels":["긴급","추천","참고"]},"radar":[{"id":"npl-부평-다세대","type":"npl","title":"인천 부평구 부평동 다세대 근저당 채권","region":"인천","district":"부평구","size":"다세대 1개호 59㎡","marketPrice":360000000,"askPrice":215000000,"daysLeft":12,"source":"채권시장(론세일)","risk":"주의","reason":"선순위 임차인 보증금 6,000만원 · 채권최고액 3.12억","facts":["채권원금 2.9억 / 연체 14개월","예상 낙찰가율 72%","배당 후 회수 추정 2.4억"]},{"id":"npl-해운대-오피스텔","type":"npl","title":"부산 해운대구 우동 오피스텔 담보 채권","region":"부산","district":"해운대구","size":"오피스텔 전용 29㎡","marketPrice":190000000,"askPrice":110000000,"daysLeft":9,"source":"채권시장(론세일)","risk":"주의","reason":"임차인 대항력 없음 · 을구 근저당 단독","facts":["채권원금 1.5억 / 연체 8개월","무융자 물건","월세 62만원 수요 확인"]},{"id":"npl-분당-근저당","type":"npl","title":"성남 분당구 정자동 상가 근저당 채권","region":"경기","district":"성남시 분당구","size":"근린상가 2층 82㎡","marketPrice":840000000,"askPrice":530000000,"daysLeft":18,"source":"채권시장","risk":"위험","reason":"선순위 임차인 + 유치권 신고 이력","facts":["채권원금 7.2억","선순위 보증금 1.2억","공실 6개월"]},{"id":"auction-덕소-마리드블랑","type":"auction","title":"남양주 덕소리 덕소마리드블랑 205호","region":"경기","district":"남양주시","size":"오피스텔 전용 24.87㎡","marketPrice":135000000,"askPrice":94500000,"daysLeft":5,"source":"법원경매(1회 유찰)","risk":"안전","reason":"무융자·을구 기록 없음 · 외국인 소유","facts":["감정가 1.35억 · 최저 9,450만원","월세 75~80만원 시세","열람용 아닌 발급용 등기 확인 필요"]},{"id":"auction-대전-서구","type":"auction","title":"대전 서구 둔산동 아파트 84㎡","region":"대전","district":"서구","size":"아파트 전용 84㎡","marketPrice":215000000,"askPrice":137600000,"daysLeft":3,"source":"법원경매(2회 유찰)","risk":"주의","reason":"임차인 보증금 1.1억 · 대항력 있음","facts":["감정가 2.15억 · 최저 1.376억","전세가 1.6억","배당요구 종기 임박"]},{"id":"urgent-화곡-다세대","type":"urgent","title":"서울 강서구 화곡동 다세대 1층","region":"서울","district":"강서구","size":"다세대 전용 49㎡","marketPrice":320000000,"askPrice":255000000,"daysLeft":7,"source":"중개망(급매)","risk":"주의","reason":"전세 세입자 퇴거 조건 · 보증금 승계","facts":["전세 1.9억 세입자","갭 6,500만","역 450m"]},{"id":"urgent-안산-단원","type":"urgent","title":"안산 단원구 고잔동 아파트 24평","region":"경기","district":"안산시 단원구","size":"아파트 전용 59㎡","marketPrice":290000000,"askPrice":235000000,"daysLeft":14,"source":"중개망(급매)","risk":"안전","reason":"집주인 이주 급매 · 융자 8,000만","facts":["전세 2.05억","전세가율 71%","즉시 입주 가능"]},{"id":"urgent-미추홀-상가","type":"urgent","title":"인천 미추홀구 주안동 근린상가","region":"인천","district":"미추홀구","size":"상가 1층 66㎡","marketPrice":420000000,"askPrice":310000000,"daysLeft":21,"source":"중개망(급매)","risk":"위험","reason":"권리금·유치권 분쟁 · 임대인 변경","facts":["월세 220만원","권리금 4,000만 별도","건물 노후 28년"]},{"id":"land-용인-처인","type":"land","title":"용인 처인구 이동읍 계획관리지역 1,250㎡","region":"경기","district":"용인시 처인구","size":"계획관리 1,250㎡","marketPrice":940000000,"askPrice":710000000,"daysLeft":25,"source":"토지중개","risk":"주의","reason":"도로 접면 6m · 개발행위 허가 필요","facts":["건폐율 40% · 용적률 100%","공시지가 ㎡당 42만","연면적 1,250㎡ 가능"]},{"id":"land-화성-향남","type":"land","title":"화성 향남읍 답 3,300㎡","region":"경기","district":"화성시","size":"답 3,300㎡","marketPrice":660000000,"askPrice":462000000,"daysLeft":30,"source":"토지중개","risk":"위험","reason":"농지취득자격증명 필요 · 맹지 일부","facts":["공시지가 ㎡당 13.8만","농림지역 인접","진입로 3m"]},{"id":"land-원주-임야","type":"land","title":"원주 소초면 임야 5,000㎡","region":"강원","district":"원주시","size":"임야 5,000㎡","marketPrice":250000000,"askPrice":180000000,"daysLeft":40,"source":"토지중개","risk":"위험","reason":"보전관리지역 · 형질변경 제한","facts":["공시지가 ㎡당 4.2만","도로 미접속","산지전용 불가"]},{"id":"building-구로-꼬마빌딩","type":"building","title":"서울 구로구 구로동 역세권 꼬마빌딩","region":"서울","district":"구로구","size":"연면적 1,180㎡ · 지하1/지상5층","marketPrice":3200000000,"askPrice":2850000000,"daysLeft":16,"source":"상업용 부동산 중개","risk":"주의","reason":"공실 1개층 · 보증금 3억 승계","facts":["월세 850만원","Cap Rate 4.6% 추정","2호선 역 220m"]},{"id":"auction-수원-세류","type":"auction","title":"수원 권선구 세류동 미영아파트 18평","region":"경기","district":"수원시 권선구","size":"아파트 전용 46.68㎡","marketPrice":260000000,"askPrice":208000000,"daysLeft":8,"source":"법원경매(1회 유찰)","risk":"주의","reason":"세류1구역 정비예정구역 · 소형 평형","facts":["감정가 2.6억 · 최저 2.08억","전세 1.85억","1988년 준공"]},{"id":"npl-수원-오피스텔","type":"npl","title":"수원 권선구 오피스텔 담보 채권","region":"경기","district":"수원시 권선구","size":"오피스텔 전용 27㎡","marketPrice":260000000,"askPrice":145000000,"daysLeft":11,"source":"채권시장(론세일)","risk":"주의","reason":"채권최고액 2.2억 · 연체 20개월","facts":["원금 1.8억","월세 68만","경매 개시 전 단계"]}],"settings":{"dataGoKrKey":"","auctionApiKey":"","courtEndpoint":"","liveRadar":true,"scanInterval":30,"agentInterval":60,"agentEnabled":true,"region":"metro","notifyLevels":["긴급","추천"],"alertRule":{"enabled":true,"regions":["서울","인천","경기"],"types":[],"maxInvestment":0,"minDiscount":20},"channels":{"telegram":{"enabled":false,"token":"","chatId":""},"webhook":{"enabled":false,"url":""},"email":{"enabled":false,"host":"","port":587,"user":"","password":"","to":"","from":""}},"customize":{"theme":"navy_gold","fontSize":"normal","density":"wide","cardMetrics":{"invest":true,"roi":true,"profit":true,"discount":true,"risk":true},"navHidden":[],"homeRegions":["서울","인천","경기"],"reportTemplate":"[{지역}] {물건명} | 실투자금 {실투자금} → 예상 수익률 {수익률}% (예상 순이익 +{예상이익})","assumptions":{"targetRoi":20.0,"ltv":60.0,"loanRate":4.5,"acquisitionRate":4.6,"evictionCost":5000000,"otherRate":1.2,"resaleDiscount":5.0,"months":8}},"hasDataGoKrKey":false,"hasAuctionApiKey":false}};</script>
+<script>window.RE_MODE='standalone';window.__SEED__={"properties":[{"id":"prop-deokso-205","name":"덕소마리드블랑 205호","type":"auction","region":"경기 남양주시","address":"경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호","size":"오피스텔 전용 24.87㎡ (7.52평)","marketPrice":135000000,"askPrice":94500000,"signal":"안전","score":17,"tags":["무융자","외국인 소유","1회 유찰"],"summary":"을구 기록이 없는 무융자 오피스텔. 시세 1.35억, 1회 유찰 최저가 9,450만원(30% 저감 기준).","highlights":["등기부 갑구는 캐나다인 단독소유, 을구는 기록 없음","동일 평형 최근 매매 1.35억(2024.05), 월세 75~80만원","외국인 매도인 — 거소·인감·비거주자 양도세 원천징수 확인 필요","열람용 등기부이므로 발급용으로 재확인"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n고유번호 2841-2017-000636\n열 람 용\n열람일시 : 2026년11월26일 18시13분32초\n1/3\n【  표  제  부  】\n( 1동의 건물의 표시 )\n표시번호\n접  수\n소재지번,건물명칭 및 번호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n경기도 남양주시 와부읍\n철근콘크리트구조\n덕소리 567-2\n(철근)콘크리트지붕 9층\n덕소마리드블랑\n업무시설\n[도로명주소]\n지2층 105.9㎡\n경기도 남양주시 와부읍\n지1층 462.2169㎡\n덕소로116번길 27\n1층 67.7045㎡\n2층 352.6713㎡\n3층 352.6713㎡\n4층 352.6713㎡\n5층 282.9192㎡\n6층 282.9192㎡\n7층 282.9192㎡\n8층 214.1291㎡\n9층 214.1291㎡\n( 대지권의 목적인 토지의 표시 )\n표시번호\n소 재 지 번\n지  목\n면  적\n등기원인 및 기타사항\n1\n1. 경기도 남양주시 와부읍\n전\n893㎡\n2017년1월26일 등기\n   덕소리 567-2\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n표시번호\n접  수\n건 물 번 호\n건 물 내 역\n등기원인 및 기타사항\n1\n2017년1월26일\n제2층 제205호\n철근콘크리트구조\n24.8688㎡\n[집합건물] 경기도 남양주시 와부읍 덕소리 567-2 덕소마리드블랑 제2층 제205호\n2/3\n( 대지권의 표시 )\n표시번호\n대지권종류\n대지권비율\n등기원인 및 기타사항\n1\n1 소유권대지권\n  893분의 13.74\n2017년1월10일 대지권\n2017년1월26일 등기\n2\n별도등기 있음\n1토지(갑구 14번 신탁등기)\n2017년1월26일 등기\n3\n2번의 1토지에 관한 별도등기 말소\n2017년3월17일 등기\n【  갑      구  】\n( 소유권에 관한 사항 )\n순위번호\n등 기 목 적\n접  수\n등 기 원 인\n권리자 및 기타사항\n1\n소유권보존\n2017년1월26일\n소유자  코리아신탁주식회사  110111-2937831\n제8048호\n    서울특별시 강남구 테헤란로 508,\n    10층(대치동,해성2빌딩)\n신탁\n신탁원부  제2017-314호\n2\n소유권이전\n2017년3월17일\n2016년11월17일\n소유자  캐나다인  주은경  621010-*******\n제22996호\n매매\n    경기도 남양주시 와부읍 덕소로 150, 103동\n    1202호 (강변현대아파트)\n1번 신탁등기말소\n산탁재산의\n처분\n【  을      구  】\n( 소유권 이외의 권리에 관한 사항 )\n기록사항 없음\n --  이   하   여   백  --\n3/3\n관할등기소  의정부지방법원 남양주지원 등기과\n* 본 등기사항증명서는 열람용이므로 출력하신 등기사항증명서는 법적인 효력이 없습니다.\n* 실선으로 그어진 부분은 말소사항을 표시함.\n","rightsParams":{"tenant":{"deposit":0},"flags":[],"marketValue":135000000},"auctionParams":{"appraisal":135000000,"failCount":1,"failRate":0.3,"bidPrice":94500000,"ltvRate":60,"ltvBase":"bid","assetType":"officetel","residential":false,"houses":1,"evictionCost":2000000,"otherCost":1500000,"marketValue":135000000,"resaleDiscount":5,"months":6},"note":"임동호님이 2026-11-26 등기부 PDF로 검토한 물건. 예상 1회 유찰 9,450만 / 2회 6,615만."},{"id":"prop-miyoung-18","name":"수원 세류동 미영아파트 18평","type":"apartment","region":"경기 수원시 권선구","address":"경기도 수원시 권선구 세류동 미영아파트","size":"아파트 전용 46.68㎡ (18평형)","marketPrice":260000000,"askPrice":254000000,"signal":"관망","score":57,"tags":["정비예정구역","1988년 준공","600세대"],"summary":"세류1구역 정비예정구역 초기 단계. 18평 최근 실거래 2.54~2.73억, 전세 1.85억 수준.","highlights":["1988년 준공 9개 동 600세대, 88%가 16·18평 소형","제2종일반주거지역 · 현 용적률 약 124%","대지지분이 작아 재건축 분담금 부담이 큼","단기 시세차익보다 10년 이상 장기 관점"],"marketParams":{"price":260000000,"jeonse":185000000,"deposit":20000000,"monthlyRent":650000,"exclusiveArea":46.68,"landSharePyeong":8.2,"landPricePerSqm":2100000,"far":124,"builtYear":1988,"stationDistance":700,"redevelopmentStage":"정비예정구역","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 투자 가치 문의. 소형 평형 위주라 장기 보유 관점이 아니면 매력이 낮다는 의견을 전달."},{"id":"prop-seonhak-64","name":"인천 선학대진아파트 64㎡","type":"apartment","region":"인천 연수구","address":"인천광역시 연수구 선학동 선학대진아파트","size":"아파트 전용 64㎡","marketPrice":194000000,"askPrice":190000000,"signal":"관망","score":61,"tags":["더블 역세권","1991년 준공","300세대"],"summary":"선학역·신연수역 더블 역세권. 매매 1.94억, 전세 1.59억(전세가율 82%).","highlights":["1991년 6월 준공 5개 동 300세대(통합 900세대)","전용 64㎡ 매매 1.94억(2026.10) · 전세 1.59억","평균 대지지분 약 16평, 현 용적률 약 143%","2026년 8월 인천 노후계획도시 선도지구에서 제외"],"marketParams":{"price":194000000,"jeonse":159000000,"deposit":20000000,"monthlyRent":570000,"exclusiveArea":64,"landSharePyeong":16,"landPricePerSqm":1400000,"far":143,"builtYear":1991,"stationDistance":350,"redevelopmentStage":"없음","loanAmount":0,"loanRate":4.5},"note":"2026-11-26 문의. 소액 실거주·임대는 방어력이 있으나 재건축 시세차익 목적은 신중."},{"id":"prop-bupyeong-npl","name":"부평 다세대 NPL 채권","type":"npl","region":"인천 부평구","address":"인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호","size":"다세대 전용 59.84㎡","marketPrice":360000000,"askPrice":178000000,"signal":"주의","score":30,"tags":["선순위 임차인","근저당","연체 14개월"],"summary":"채권원금 2.9억·채권최고액 3.12억. 시세 3.6억, 매입가 1.78억(원금 대비 38.6% 할인).","highlights":["대항력 있는 임차인 보증금 6,000만원 인수","예상 낙찰가율 72% → 배당 회수 약 1.97억","가압류·임의경매개시결정은 모두 후순위로 소멸","월세 수요 탄탄한 부평역 생활권"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 인천광역시 부평구 부평동 123-4 삼성빌라 제1층 제101호\n고유번호 2812-2013-004512\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2013년5월20일\n제1층 제101호\n철근콘크리트구조\n59.84㎡\n【  갑      구  】\n1\n소유권보존\n2013년5월20일\n소유자  김민수  680315-1******\n제11234호\n신축\n2\n가압류\n2024년3월12일\n2024년2월28일\n채권자  우리카드 주식회사\n제4021호\n가압류\n청구금액 금 12,000,000원\n3\n임의경매개시결정\n2024년9월5일\n2024년8월20일\n채권자  부평신협\n제8891호\n근저당권 실행\n청구금액 금 290,000,000원\n【  을      구  】\n1\n근저당권설정\n2022년11월4일\n2022년10월27일\n근저당권자  부평신협\n제33210호\n근저당권설정계약\n채권최고액 금 312,000,000원\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":60000000,"moveIn":"2020-06-01","confirmDate":"2020-06-05","region":"metro","delivered":true},"flags":[],"marketValue":360000000},"nplParams":{"principal":290000000,"overdueRate":18,"overdueMonths":14,"maxClaim":312000000,"collateralValue":360000000,"seniorDebt":60000000,"bidRate":72,"discountRate":38.6,"purchasePrice":178000000,"holdingMonths":10,"dueDiligenceCost":3000000,"transferCost":1450000,"evictionCost":3000000,"resaleDiscount":5,"assetType":"officetel","residential":false,"houses":1},"note":"선순위 임차인 + 근저당이 겹친 복합 NPL 샘플."},{"id":"prop-daejeon-auction","name":"대전 둔산동 아파트 84㎡","type":"auction","region":"대전 서구","address":"대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호","size":"아파트 전용 84.93㎡","marketPrice":215000000,"askPrice":137600000,"signal":"주의","score":42,"tags":["2회 유찰","임차인 대항력","선순위 근저당"],"summary":"감정가 2.15억, 2회 유찰 최저 1.376억(20%씩 저감). 보증금 1.1억 임차인을 인수하는 구조.","highlights":["말소기준권리: 2019년 근저당(채권최고액 1.89억)","2024년 근저당·가압류는 경매로 소멸","대항력 있는 임차인 보증금 1.1억 인수 → 실투자금 급증","명도 협의 또는 배당요구 종기 확인 필요"],"registryText":"등기사항전부증명서(말소사항 포함)\n- 집합건물 -\n[집합건물] 대전광역시 서구 둔산동 987 대전센트럴파크 제3층 제302호\n고유번호 3056-2008-002211\n【  표  제  부  】\n( 전유부분의 건물의 표시 )\n1\n2008년4월10일\n제3층 제302호\n철근콘크리트구조\n84.9312㎡\n【  갑      구  】\n1\n소유권보존\n2008년4월10일\n소유자  박정호  710203-1******\n제2231호\n신축\n2\n소유권이전\n2015년2월3일\n2015년1월20일\n소유자  박정호  710203-1******\n제4120호\n매매\n3\n가압류\n2023년7월12일\n2023년6월30일\n채권자  신용정보 주식회사\n제7012호\n가압류\n청구금액 금 8,500,000원\n【  을      구  】\n1\n근저당권설정\n2019년9월2일\n2019년8월20일\n근저당권자  대전은행 주식회사\n제15220호\n근저당권설정계약\n채권최고액 금 189,000,000원\n2\n임차권등기명령\n2023년4월18일\n2023년4월10일\n임차권자  이수진\n제5512호\n임차권등기명령\n보증금 금 110,000,000원\n3\n근저당권설정\n2024년5월30일\n2024년5월10일\n근저당권자  ○○캐피탈 주식회사\n제22310호\n근저당권설정계약\n채권최고액 금 60,000,000원\n4\n임의경매개시결정\n2024년11월14일\n2024년10월25일\n채권자  대전은행 주식회사\n제44210호\n근저당권 실행\n--  이   하   여   백  --\n","rightsParams":{"tenant":{"deposit":110000000,"moveIn":"2019-03-01","confirmDate":"2019-03-04","region":"city","delivered":true},"flags":["occupant"],"marketValue":215000000},"auctionParams":{"appraisal":215000000,"failCount":2,"failRate":0.2,"bidPrice":137600000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2000000,"marketValue":215000000,"resaleDiscount":5,"months":8},"note":"임차인 인수형 경매 샘플. 배당표와 실투자금을 함께 보세요."},{"id":"prop-yongin-land","name":"용인 처인 계획관리 1,250㎡","type":"land","region":"경기 용인시 처인구","address":"경기도 용인시 처인구 이동읍 일원","size":"계획관리지역 1,250㎡","marketPrice":940000000,"askPrice":710000000,"signal":"적극 매수","score":75,"tags":["계획관리","개발부지","도로 6m"],"summary":"계획관리지역 1,250㎡, 호가 7.1억. 용적률 100%로 연면적 1,250㎡ 개발 가능.","highlights":["공시지가 ㎡당 42만원, 호가 공시지가의 1.35배","건폐율 40% · 용적률 100%","6m 도로 접면, 개발행위 허가 대상","간이 사업수지 마진 30%대(분양가 ㎡당 230만 가정)"],"landParams":{"area":1250,"zone":"계획관리지역","officialPrice":420000,"askPrice":710000000,"roadAccess":"접함","shape":"정형","salePricePerSqm":2300000,"buildCostPerSqm":700000},"note":"토지 개발부지 샘플. 토지이용계획확인원으로 실제 규제를 확인해야 합니다."},{"id":"prop-guro-building","name":"구로 역세권 꼬마빌딩","type":"building","region":"서울 구로구","address":"서울특별시 구로구 구로동 일원","size":"연면적 1,180㎡ · 지하1/지상5층","marketPrice":3200000000,"askPrice":2850000000,"signal":"신중","score":38,"tags":["역세권","Cap 4.5%","보증금 3억"],"summary":"2호선 역 220m 꼬마빌딩. 월세 1,450만원, Cap Rate 4.5% 추정.","highlights":["연면적 1,180㎡, 보증금 3억 / 월세 1,450만원","공실 1개층(공실률 8%) 반영","대출 18억 · 금리 5% 가정 시 ROE 5%대","임차인 보증금 반환 리스크 확인 필요"],"buildingParams":{"price":2850000000,"deposit":300000000,"monthlyRent":14500000,"maintenance":800000,"vacancyRate":8,"loanAmount":1800000000,"loanRate":5.0,"otherCostRate":0.5,"buildingArea":1180},"note":"상업용 건물 샘플. 실제 임대차계약서·관리비 정산으로 확인하세요."},{"id":"prop-gyeyang-hyoseong-901","name":"계양효성해링턴플레이스 116동 901호","type":"auction","region":"인천 계양구","address":"인천광역시 계양구 서운동 230, 서운로 34 계양효성해링턴플레이스 116동 901호","caseNo":"2026타경505433","court":"인천지법","bidDate":"2026-12-10","size":"아파트 전용 39.88㎡ (12.1평) · 2021년 준공 · 9층/31층","marketPrice":247000000,"askPrice":174300000,"signal":"안전","score":18,"tags":["인수 권리 없음","임차인 없음","12/10 2차 입찰"],"summary":"인천지법 2026타경505433. 감정 2.49억 → 2차 최저 1.743억(70%). 시세 2.47억, 임차인·인수 권리 없음.","highlights":["인천지방법원 2026타경505433 · 2026.11.10 1차 유찰 → 2026.12.10(목) 10:00 2차 입찰(보증금 1,743만원)","2021년 준공 9층 · 전용 12.1평 — 세 건 중 권리·명도 리스크가 가장 작음","매각물건명세서·현황조사 모두 임차인 없음, 인수할 권리 없음(말소기준권리 2024.9.30 가압류)","최근 1년 같은 단지·면적 9건 거래 평균 2.47억(2026.11.6 6층 2.5억, 10.21 8층 2.53억)","전세 시세 2.1억(2026.8.10) — 전세로 돌리면 보유 부담이 거의 없음","입찰 상한 1.9억 권고(1.9억에서도 예상 수익률 25.6%) · 기일 전날 변경·취하 재확인"],"auctionParams":{"appraisal":249000000,"failCount":1,"failRate":0.3,"bidPrice":174300000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":2091600,"marketValue":247000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 8,518만원으로 들어가 4,000만원 안팎 수익, 권리·명도 리스크가 가장 작은 물건. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-gwangju-ssangyong-1404","name":"쌍용더플래티넘광주 114동 1404호","type":"auction","region":"경기 광주시","address":"경기도 광주시 초월읍 대쌍령리 496, 경충대로1284번길 40 쌍용더플래티넘광주 114동 1404호","caseNo":"2025타경5607","court":"수원지법 성남지원","bidDate":"2026-11-30","size":"아파트 전용 73.53㎡ (22.2평) · 2022년 준공 · 14층/19층","marketPrice":397000000,"askPrice":290500000,"signal":"안전","score":16,"tags":["공실","2022년 준공 873세대","11/30 2차 입찰"],"summary":"수원지법 성남지원 2025타경5607. 감정 4.15억 → 2차 최저 2.905억(70%). 시세 3.97억, 공실·인수 권리 없음.","highlights":["수원지방법원 성남지원 2025타경5607(부동산임의경매) · 2026.10.26 1차 유찰 → 2026.11.30(월) 10:00 2차 입찰(보증금 2,905만원)","매각물건명세서·현황조사(2025.12.29 폐문부재) 모두 임차인 없음(공실), 인수할 권리 없음","말소기준권리 2022.5.2 근저당 · 청구금액 3억 5,604만원","같은 단지·면적 2026.10.6 14층(같은 층) 3.97억 — 시세 근거가 확실","최저가 2.905억은 시세 대비 26.8% 낮음 · 같은 단지 85㎡ 낙찰가율 83.8%(2026.5)","단점은 초월읍 입지 — 매도까지 시간이 걸릴 수 있어 보유 8개월 가정이 틀리면 수익률이 떨어짐","기일이 11/30(월) — 보증금 2,905만원 은행 일정을 즉시 잡아야 함"],"auctionParams":{"appraisal":415000000,"failCount":1,"failRate":0.3,"bidPrice":290500000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":3486000,"marketValue":397000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 세 건 중 권리가 가장 깨끗하고 시세 근거가 확실. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."},{"id":"prop-magok-woorim-108","name":"마곡우림필유 102동 108호 (1층)","type":"auction","region":"서울 강서구","address":"서울특별시 강서구 마곡동 1467, 양천로28길 29 마곡우림필유아파트 102동 108호","caseNo":"2026타경23","court":"서울남부지법","bidDate":"2026-12-09","size":"아파트 전용 74.95㎡ (22.7평) · 2003년 준공 · 1층/15층","marketPrice":888000000,"askPrice":659200000,"signal":"주의","score":34,"tags":["1층","폐문부재","12/09 2차 입찰"],"summary":"서울남부지법 2026타경23. 감정 8.24억 → 2차 최저 6.592억(80%). 시세 8.88억, 인수 권리 없음·임차인 미확인.","highlights":["서울남부지방법원 2026타경23 · 2026.11.6 1차 유찰 → 2026.12.9(수) 10:00 2차 입찰(보증금 6,592만원), 매각결정 12.16","매각물건명세서상 인수할 권리 없음 · 조사된 임차인 없음","현황조사는 폐문부재, 전입세대에 소유자 가족 등재 → 소유자 점유 가능성, 명도 비용·기간 확인 필요","청구금액이 4,752만원뿐인 소액 경매 — 가격이 세게 나올 수 있고, 유찰되면 2027.2.4 5.2736억(64%)까지 하락","시세 근거가 약함: 같은 단지·면적 최근 1년 1건(2026.1.28 3층 8.88억), 2025.2.15 7층 8.3억 — 1층 실제 시세는 더 낮을 수 있음","9호선 신방화역 인근 · 제2종일반주거지역(7층 이하)·공항 중요시설물보호지구"],"auctionParams":{"appraisal":824000000,"failCount":1,"failRate":0.2,"bidPrice":659200000,"ltvRate":60,"ltvBase":"bid","assetType":"apartment","residential":true,"houses":1,"evictionCost":5000000,"otherCost":7910400,"marketValue":888000000,"resaleDiscount":5,"months":8},"note":"2026-11-27 조사. 서울에서 인수 권리 없는 아파트지만 1층·시세 근거 1건·소액 청구라 가격이 세게 나올 위험이 있음. 관리비 체납과 점유자 명도 비용은 공개 자료에 없어 현장 확인이 필요합니다. 카드의 실투자금·수익률은 보수적 가정(취득세 4.6%·LTV 60%) 기준이고, [경매·배당] 탭은 주택 세율을 자동 적용해 숫자가 다를 수 있습니다."}],"glossary":{"말소기준권리":"경매로 물건이 넘어갈 때, 이 권리보다 뒤에 등기된 권리는 모두 소멸합니다. 압류·가압류·경매개시결정·담보가등기·근저당권 중 가장 먼저 등기된 것이 기준이 됩니다.","인수":"낙찰자가 권리와 의무를 그대로 떠안는 것. 선순위 근저당·전세권·대항력 있는 임차인이 대표적입니다.","소멸":"경매로 권리가 사라지는 것. 낙찰자는 깨끗한 소유권을 얻지만, 말소 등기는 직접 신청해야 합니다.","대항력":"임차인이 집을 인도하고 전입신고를 마치면 다음 날 0시부터 임대인·새 집주인에게 임대차를 주장할 수 있는 힘.","확정일자":"임대차계약서에 날짜를 확정받는 것. 배당 순위에서 임차인의 우선변제권을 만들어 줍니다.","최우선변제":"소액임차인이 다른 채권자보다 먼저 보증금 일부를 배당받는 제도. 지역별 기준 금액이 다릅니다.","근저당권":"채권최고액 한도 안에서 계속 거래되는 채권을 담보하는 저당권. 경매의 말소기준권리가 되는 경우가 많습니다.","채권최고액":"근저당권이 담보하는 최대 금액. 실제 채권액보다 10~20% 높게 설정하는 것이 보통입니다.","담보가등기":"나중에 소유권을 넘겨받을 수 있는 권리를 미리 등기해 두는 것. 경매에서 말소기준권리가 될 수 있습니다.","유치권":"공사대금 등을 받을 때까지 건물을 점유할 수 있는 권리. 등기 없이 성립할 수 있고 경매로 소멸하지 않습니다.","법정지상권":"토지와 건물의 소유자가 달라졌을 때 건물을 위해 토지를 사용할 수 있는 권리. 경매에서 인수될 수 있습니다.","가압류":"재판 전에 채무자의 재산을 묶어두는 것. 경매의 말소기준권리가 될 수 있습니다.","가처분":"처분금지가처분 등으로 소유권 이전·저당 설정을 막는 것. 경매로 소멸하지만 말소가 필요합니다.","예고등기":"등기 원인이 무효·취소 소송 중임을 알리는 등기. 소송 결과에 따라 소유권이 흔들릴 수 있습니다.","전세권":"전세보증금을 담보로 등기한 권리. 경매에서 선순위면 낙찰자가 인수합니다.","임차권등기":"임대차 종료 후 보증금을 못 받은 임차인이 하는 등기. 대항력과 우선변제권이 유지됩니다.","감정가":"법원이 감정평가사에게 의뢰해 정한 물건 가격. 최저매각가의 기준이 됩니다.","유찰":"입찰자가 없어 매각되지 않은 것. 유찰될 때마다 최저매각가가 낮아집니다.","낙찰가율":"감정가 대비 낙찰가의 비율. 지역·물건별 평균 낙찰가율을 참고합니다.","LTV":"담보가치 대비 대출금 비율. 경매에서는 감정가 또는 낙찰가를 기준으로 한도를 잡습니다.","실투자금":"낙찰가에서 대출을 뺀 뒤 취득세·등기비·명도비를 더한 실제로 필요한 현금.","배당":"매각대금을 채권자들에게 순위대로 나눠주는 절차.","배당요구":"경매절차에서 채권자가 배당을 받겠다고 신청하는 것. 임차인은 종기 안에 해야 합니다.","Cap Rate":"연간 순운영수익(NOI)을 매매가로 나눈 수익률. 건물의 기본 수익성을 보여줍니다.","NOI":"임대수입에서 관리비·세금·수선비 등 운영비를 뺀 순수익.","ROE":"자기자본 대비 세전 현금흐름 비율. 대출 레버리지 효과를 보여줍니다.","전세가율":"매매가 대비 전세가 비율. 높을수록 갭이 작고 하방 경직성이 큽니다.","대지지분":"아파트 등 집합건물이 갖는 토지 지분. 재건축 가치와 직결됩니다.","용적률":"대지면적 대비 건축물 연면적 비율. 높을수록 개발 여력이 적습니다.","건폐율":"대지면적 대비 건축물 바닥면적 비율.","NPL":"부실채권(Non-Performing Loan). 금융기관이 회수하지 못한 대출 채권을 할인해 사고파는 시장이 있습니다.","론세일":"채권을 원금 대비 할인해 파는 것. NPL 매입의 기본 구조입니다.","IRR":"투자 현금흐름의 내부수익률. 기간과 금액을 함께 반영한 연 수익률입니다.","말소사항 포함":"이미 말소된 등기까지 모두 보여주는 등기부. 권리 변동 이력을 확인할 수 있습니다."},"meta":{"types":{"npl":"NPL","auction":"경매","apartment":"아파트","land":"토지","building":"건물"},"zones":{"제1종전용주거지역":{"bcr":50,"far":100,"kind":"주거"},"제2종전용주거지역":{"bcr":50,"far":150,"kind":"주거"},"제1종일반주거지역":{"bcr":60,"far":200,"kind":"주거"},"제2종일반주거지역":{"bcr":60,"far":250,"kind":"주거"},"제3종일반주거지역":{"bcr":50,"far":300,"kind":"주거"},"준주거지역":{"bcr":70,"far":500,"kind":"주거·상업"},"중심상업지역":{"bcr":90,"far":1500,"kind":"상업"},"일반상업지역":{"bcr":80,"far":1300,"kind":"상업"},"근린상업지역":{"bcr":70,"far":900,"kind":"상업"},"유통상업지역":{"bcr":80,"far":1100,"kind":"상업"},"전용공업지역":{"bcr":70,"far":300,"kind":"공업"},"일반공업지역":{"bcr":70,"far":350,"kind":"공업"},"준공업지역":{"bcr":70,"far":400,"kind":"공업"},"보전녹지지역":{"bcr":20,"far":80,"kind":"녹지"},"생산녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"자연녹지지역":{"bcr":20,"far":100,"kind":"녹지"},"계획관리지역":{"bcr":40,"far":100,"kind":"관리"},"생산관리지역":{"bcr":20,"far":80,"kind":"관리"},"보전관리지역":{"bcr":20,"far":80,"kind":"관리"},"농림지역":{"bcr":20,"far":100,"kind":"농림"},"자연환경보전지역":{"bcr":20,"far":80,"kind":"보전"},"개발제한구역":{"bcr":20,"far":100,"kind":"보전"}},"smallDepositRegions":{"seoul":{"label":"서울특별시","limit":165000000,"cap":55000000},"metro":{"label":"과밀억제권역(인천·경기 일부)","limit":145000000,"cap":48000000},"city":{"label":"광역시 등","limit":85000000,"cap":28000000},"other":{"label":"그 밖의 지역","limit":60000000,"cap":20000000}},"claimKinds":{"cost":{"label":"경매집행비용","group":0},"small":{"label":"최우선변제 임차인","group":1},"tax":{"label":"당해세","group":2},"mortgage":{"label":"근저당권","group":3},"jeonse":{"label":"전세권","group":3},"lease":{"label":"임차인(확정일자)","group":3},"general":{"label":"일반채권","group":4},"lien":{"label":"유치권(인수)","group":9}},"radarTypes":{"npl":{"label":"NPL","color":"violet"},"auction":{"label":"경매","color":"blue"},"urgent":{"label":"급매","color":"amber"},"land":{"label":"토지","color":"olive"},"building":{"label":"건물","color":"brown"}},"regions":["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"],"flags":{"lien":{"label":"유치권 신고","detail":"유치권은 등기 없이도 성립할 수 있어 경매로 소멸하지 않습니다. 공사대금 채권·점유 사실을 반드시 확인하세요."},"legal_superficies":{"label":"법정지상권 성립 가능","detail":"토지와 건물 소유자가 다르거나 매각으로 달라진 경우 법정지상권이 성립할 수 있습니다."},"illegal_building":{"label":"위반건축물·미등기","detail":"건축물대장과 등기부가 다르면 이전등기·대출이 막힐 수 있습니다."},"tax_delinquency":{"label":"체납·당해세 위험","detail":"당해세(재산세·종합부동산세)는 후순위여도 배당에서 우선합니다. 지자체에 체납 확인이 필요합니다."},"occupant":{"label":"점유자·명도 필요","detail":"점유자가 있으면 명도 소송·강제집행에 3~6개월이 걸릴 수 있습니다."},"illegal_lease":{"label":"미등기 임대차 다수","detail":"전입세대열람으로 등기되지 않은 임차인을 확인해야 합니다."},"readonly_copy":{"label":"열람용 등기부","detail":"열람용은 법적 효력이 없습니다. 거래 전 발급용 등기부로 다시 확인하세요."}},"levels":["긴급","추천","참고"]},"radar":[{"id":"npl-부평-다세대","type":"npl","title":"인천 부평구 부평동 다세대 근저당 채권","region":"인천","district":"부평구","size":"다세대 1개호 59㎡","marketPrice":360000000,"askPrice":215000000,"daysLeft":12,"source":"채권시장(론세일)","risk":"주의","reason":"선순위 임차인 보증금 6,000만원 · 채권최고액 3.12억","facts":["채권원금 2.9억 / 연체 14개월","예상 낙찰가율 72%","배당 후 회수 추정 2.4억"]},{"id":"npl-해운대-오피스텔","type":"npl","title":"부산 해운대구 우동 오피스텔 담보 채권","region":"부산","district":"해운대구","size":"오피스텔 전용 29㎡","marketPrice":190000000,"askPrice":110000000,"daysLeft":9,"source":"채권시장(론세일)","risk":"주의","reason":"임차인 대항력 없음 · 을구 근저당 단독","facts":["채권원금 1.5억 / 연체 8개월","무융자 물건","월세 62만원 수요 확인"]},{"id":"npl-분당-근저당","type":"npl","title":"성남 분당구 정자동 상가 근저당 채권","region":"경기","district":"성남시 분당구","size":"근린상가 2층 82㎡","marketPrice":840000000,"askPrice":530000000,"daysLeft":18,"source":"채권시장","risk":"위험","reason":"선순위 임차인 + 유치권 신고 이력","facts":["채권원금 7.2억","선순위 보증금 1.2억","공실 6개월"]},{"id":"auction-덕소-마리드블랑","type":"auction","title":"남양주 덕소리 덕소마리드블랑 205호","region":"경기","district":"남양주시","size":"오피스텔 전용 24.87㎡","marketPrice":135000000,"askPrice":94500000,"daysLeft":5,"source":"법원경매(1회 유찰)","risk":"안전","reason":"무융자·을구 기록 없음 · 외국인 소유","facts":["감정가 1.35억 · 최저 9,450만원","월세 75~80만원 시세","열람용 아닌 발급용 등기 확인 필요"]},{"id":"auction-대전-서구","type":"auction","title":"대전 서구 둔산동 아파트 84㎡","region":"대전","district":"서구","size":"아파트 전용 84㎡","marketPrice":215000000,"askPrice":137600000,"daysLeft":3,"source":"법원경매(2회 유찰)","risk":"주의","reason":"임차인 보증금 1.1억 · 대항력 있음","facts":["감정가 2.15억 · 최저 1.376억","전세가 1.6억","배당요구 종기 임박"]},{"id":"urgent-화곡-다세대","type":"urgent","title":"서울 강서구 화곡동 다세대 1층","region":"서울","district":"강서구","size":"다세대 전용 49㎡","marketPrice":320000000,"askPrice":255000000,"daysLeft":7,"source":"중개망(급매)","risk":"주의","reason":"전세 세입자 퇴거 조건 · 보증금 승계","facts":["전세 1.9억 세입자","갭 6,500만","역 450m"]},{"id":"urgent-안산-단원","type":"urgent","title":"안산 단원구 고잔동 아파트 24평","region":"경기","district":"안산시 단원구","size":"아파트 전용 59㎡","marketPrice":290000000,"askPrice":235000000,"daysLeft":14,"source":"중개망(급매)","risk":"안전","reason":"집주인 이주 급매 · 융자 8,000만","facts":["전세 2.05억","전세가율 71%","즉시 입주 가능"]},{"id":"urgent-미추홀-상가","type":"urgent","title":"인천 미추홀구 주안동 근린상가","region":"인천","district":"미추홀구","size":"상가 1층 66㎡","marketPrice":420000000,"askPrice":310000000,"daysLeft":21,"source":"중개망(급매)","risk":"위험","reason":"권리금·유치권 분쟁 · 임대인 변경","facts":["월세 220만원","권리금 4,000만 별도","건물 노후 28년"]},{"id":"land-용인-처인","type":"land","title":"용인 처인구 이동읍 계획관리지역 1,250㎡","region":"경기","district":"용인시 처인구","size":"계획관리 1,250㎡","marketPrice":940000000,"askPrice":710000000,"daysLeft":25,"source":"토지중개","risk":"주의","reason":"도로 접면 6m · 개발행위 허가 필요","facts":["건폐율 40% · 용적률 100%","공시지가 ㎡당 42만","연면적 1,250㎡ 가능"]},{"id":"land-화성-향남","type":"land","title":"화성 향남읍 답 3,300㎡","region":"경기","district":"화성시","size":"답 3,300㎡","marketPrice":660000000,"askPrice":462000000,"daysLeft":30,"source":"토지중개","risk":"위험","reason":"농지취득자격증명 필요 · 맹지 일부","facts":["공시지가 ㎡당 13.8만","농림지역 인접","진입로 3m"]},{"id":"land-원주-임야","type":"land","title":"원주 소초면 임야 5,000㎡","region":"강원","district":"원주시","size":"임야 5,000㎡","marketPrice":250000000,"askPrice":180000000,"daysLeft":40,"source":"토지중개","risk":"위험","reason":"보전관리지역 · 형질변경 제한","facts":["공시지가 ㎡당 4.2만","도로 미접속","산지전용 불가"]},{"id":"building-구로-꼬마빌딩","type":"building","title":"서울 구로구 구로동 역세권 꼬마빌딩","region":"서울","district":"구로구","size":"연면적 1,180㎡ · 지하1/지상5층","marketPrice":3200000000,"askPrice":2850000000,"daysLeft":16,"source":"상업용 부동산 중개","risk":"주의","reason":"공실 1개층 · 보증금 3억 승계","facts":["월세 850만원","Cap Rate 4.6% 추정","2호선 역 220m"]},{"id":"auction-수원-세류","type":"auction","title":"수원 권선구 세류동 미영아파트 18평","region":"경기","district":"수원시 권선구","size":"아파트 전용 46.68㎡","marketPrice":260000000,"askPrice":208000000,"daysLeft":8,"source":"법원경매(1회 유찰)","risk":"주의","reason":"세류1구역 정비예정구역 · 소형 평형","facts":["감정가 2.6억 · 최저 2.08억","전세 1.85억","1988년 준공"]},{"id":"npl-수원-오피스텔","type":"npl","title":"수원 권선구 오피스텔 담보 채권","region":"경기","district":"수원시 권선구","size":"오피스텔 전용 27㎡","marketPrice":260000000,"askPrice":145000000,"daysLeft":11,"source":"채권시장(론세일)","risk":"주의","reason":"채권최고액 2.2억 · 연체 20개월","facts":["원금 1.8억","월세 68만","경매 개시 전 단계"]}],"settings":{"dataGoKrKey":"","auctionApiKey":"","courtEndpoint":"","liveRadar":true,"scanInterval":30,"agentInterval":60,"agentEnabled":true,"region":"metro","notifyLevels":["긴급","추천"],"alertRule":{"enabled":true,"regions":["서울","인천","경기"],"types":[],"maxInvestment":0,"minDiscount":20},"channels":{"telegram":{"enabled":false,"token":"","chatId":""},"webhook":{"enabled":false,"url":""},"email":{"enabled":false,"host":"","port":587,"user":"","password":"","to":"","from":""}},"customize":{"theme":"navy_gold","fontSize":"normal","density":"wide","cardMetrics":{"invest":true,"roi":true,"profit":true,"discount":true,"risk":true},"navHidden":[],"homeRegions":["서울","인천","경기"],"reportTemplate":"[{지역}] {물건명} | 실투자금 {실투자금} → 예상 수익률 {수익률}% (예상 순이익 +{예상이익})","assumptions":{"targetRoi":20.0,"ltv":60.0,"loanRate":4.5,"acquisitionRate":4.6,"evictionCost":5000000,"otherRate":1.2,"resaleDiscount":5.0,"months":8},"fine":{"paper":"","card":"","accent":"","ink":"","sidebar":"","muted":"","fontFamily":"gothic","fontPx":14,"radius":14,"gap":16}},"hasDataGoKrKey":false,"hasAuctionApiKey":false}};</script>
 <script>
 /* 등기부 PDF 텍스트 추출 (단독 HTML용, 외부 라이브러리 없음)
    Flate 압축 스트림과 폰트별 ToUnicode CMap을 직접 해석합니다.
@@ -3518,7 +3771,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
   // ------------------------------------------------------------ 디자인·기능 맞춤
   const DEFAULT_REGIONS = ['서울', '인천', '경기'];
   const THEMES = {
-    navy_gold: { label: '네이비골드', desc: '기본 · 네이비 바탕에 골드 포인트', swatch: ['#0c1a2b', '#b3863c', '#f4f3ee'] },
+    navy_gold: { label: '옥션원 화이트', desc: '기본 · 고대비 화이트에 레드·블루·그린', swatch: ['#0F172A', '#1D4ED8', '#DC2626'] },
     light_mint: { label: '라이트민트', desc: '밝은 민트 바탕 · 눈이 편한 리포트용', swatch: ['#0a8a72', '#f2faf7', '#ffffff'] },
     dark_pro: { label: '다크프로', desc: '어두운 화면 · 밤에 오래 보는 작업용', swatch: ['#0f1419', '#33c9a5', '#171e26'] },
     classic_white: { label: '클래식화이트', desc: '흰 종이 느낌 · 인쇄·보고서용', swatch: ['#ffffff', '#1f3a5f', '#e5e5e5'] }
@@ -6816,7 +7069,7 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
 
   const state = {
     properties: [], settings: {}, glossary: {}, meta: {}, radarSamples: [],
-    view: 'dashboard', dashFilter: 'all', dashSignal: 'all',
+    view: 'dashboard', dashFilter: 'all', dashSignal: 'all', dashRegion: 'all', dashDisc: 0, dashQuery: '',
     radar: { items: [], scannedAt: null, mode: 'simulation', sources: [], summary: null, matched: [] },
     radarFilters: { types: [], regions: [], minDiscount: 20, maxInvestment: 0 },
     agent: { running: false, intervalMinutes: 60, lastScan: null, scans: 0, alerts: [], briefings: [], unread: 0 },
@@ -7380,9 +7633,34 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     return out;
   }
 
-  // ------------------------------------------------------------------ 대시보드
+  // ------------------------------------------------------------------ 대시보드 (옥션원 스타일 물건함)
+  const REGION_ORDER = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+
+  function regionKey(p) {
+    const raw = String(p.region || p.address || '').trim();
+    if (!raw) return '기타';
+    return raw.split(/\s+/)[0].replace(/(특별시|광역시|특별자치시|특별자치도|도)$/, '') || '기타';
+  }
+
+  // 입찰일 → 남은 날짜(D-day). 3일 이내는 hot, 2주 이내는 soon.
+  function ddayInfo(value) {
+    if (!value) return null;
+    const s = String(value).trim().replace(/\./g, '-').replace(/[^\d-]/g, '');
+    const t = Date.parse(s);
+    if (isNaN(t)) return null;
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const dt = new Date(t); dt.setHours(0, 0, 0, 0);
+    const d = Math.round((dt.getTime() - d0.getTime()) / 86400000);
+    const wd = '일월화수목금토'[dt.getDay()];
+    return {
+      d,
+      label: d === 0 ? 'D-DAY' : d > 0 ? 'D-' + d : '지난 기일',
+      tone: d < 0 ? 'done' : d <= 3 ? 'hot' : d <= 14 ? 'soon' : '',
+      text: `${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getDate()).padStart(2, '0')}(${wd})`
+    };
+  }
+
   function renderDashboard() {
-    const props = filteredProperties();
     const all = state.properties;
     const computed = all.map((p) => ({ p, c: propertyAnalysis(p) }));
     renderSummaryBar(computed);
@@ -7390,40 +7668,31 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     const risky = computed.filter((x) => ['위험', '주의'].includes(x.c.signalLabel)).length;
     const radarCount = state.radar.items.length;
     const urgent = state.radar.summary ? state.radar.summary.urgent : 0;
+    const soon = computed.filter((x) => { const d = ddayInfo(x.p.bidDate); return d && d.d >= 0 && d.d <= 14; }).length;
+    const avgDisc = computed.length ? computed.reduce((s, x) => s + (x.c.discount || 0), 0) / computed.length : 0;
 
     $('#kpis').innerHTML = `
-      <div class="card kpi">
+      <div class="card kpi kpi-a">
         <div class="label">등록 물건</div>
-        <div class="value num">${all.length}<span style="font-size:14px;font-weight:600;color:var(--muted)">건</span></div>
+        <div class="value num">${all.length}<span class="u">건</span></div>
         <div class="sub">경매 ${all.filter((p) => p.type === 'auction').length} · NPL ${all.filter((p) => p.type === 'npl').length} · 아파트 ${all.filter((p) => p.type === 'apartment').length} · 토지·건물 ${all.filter((p) => ['land', 'building'].includes(p.type)).length}</div>
       </div>
-      <div class="card kpi">
+      <div class="card kpi kpi-b">
         <div class="label">시세 대비 최대 할인</div>
-        <div class="value num" style="color:var(--teal)">${maxDisc ? pct(maxDisc.c.discount, 0) : '-'}</div>
-        <div class="sub">${maxDisc ? esc(maxDisc.p.name) : '물건을 등록해 주세요'}</div>
+        <div class="value num red">${maxDisc ? pct(maxDisc.c.discount, 0) : '-'}</div>
+        <div class="sub ellip">${maxDisc ? esc(maxDisc.p.name) : '물건을 등록해 주세요'}</div>
       </div>
-      <div class="card kpi">
+      <div class="card kpi kpi-c">
         <div class="label">권리 위험 신호</div>
-        <div class="value num" style="color:${risky ? 'var(--amber)' : 'var(--green)'}">${risky}<span style="font-size:14px;font-weight:600;color:var(--muted)">건</span></div>
-        <div class="sub">주의·위험 물건 · 나머지는 안전</div>
+        <div class="value num ${risky ? 'amber' : 'green'}">${risky}<span class="u">건</span></div>
+        <div class="sub">${soon ? `입찰 임박 <b class="red">${soon}건</b> · ` : ''}주의·위험 물건</div>
       </div>
-      <div class="card kpi">
+      <div class="card kpi kpi-d">
         <div class="label">레이더 포착</div>
-        <div class="value num">${radarCount}<span style="font-size:14px;font-weight:600;color:var(--muted)">건</span></div>
+        <div class="value num blue">${radarCount}<span class="u">건</span></div>
         <div class="sub">긴급 ${urgent}건 · ${state.radar.scannedAt ? esc(state.radar.scannedAt.slice(11, 16)) + ' 스캔' : '아직 스캔 전'}</div>
       </div>`;
 
-    const types = [['all', '전체', all.length], ['auction', '경매', all.filter((p) => p.type === 'auction').length],
-      ['npl', 'NPL', all.filter((p) => p.type === 'npl').length], ['apartment', '아파트', all.filter((p) => p.type === 'apartment').length],
-      ['land', '토지', all.filter((p) => p.type === 'land').length], ['building', '건물', all.filter((p) => p.type === 'building').length]];
-    $('#dash-filters').innerHTML = types.map(([k, label, n]) =>
-      `<button class="fchip ${state.dashFilter === k ? 'active' : ''}" data-filter="${k}">${label}<span class="n">${n}</span></button>`).join('')
-      + `<span style="width:10px"></span>`
-      + ['all', '안전', '주의', '위험'].map((s) =>
-        `<button class="fchip ${state.dashSignal === s ? 'active' : ''}" data-signal="${s}">${s === 'all' ? '신호 전체' : s}</button>`).join('')
-      + `<span class="spacer"></span><span class="small muted">${props.length}건 표시</span>`;
-
-    const avgDisc = computed.length ? computed.reduce((s, x) => s + (x.c.discount || 0), 0) / computed.length : 0;
     const wealthLine = $('#wealth-line');
     if (wealthLine) {
       const best = computed.filter((x) => x.p.marketPrice).sort((a, b) => b.c.discount - a.c.discount)[0];
@@ -7431,16 +7700,86 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
         ? `등록 ${all.length}건 · 평균 ${pct(avgDisc, 0)} 낮게 보고 있음${best ? ' · 최고 할인 ' + esc(best.p.name) + ' ' + pct(best.c.discount, 0) : ''}`
         : '물건을 등록하면 오늘의 요약이 이 자리에 나옵니다.';
     }
+
+    renderDashFilters();
+    renderPropList();
+    bindDashSearch();
+  }
+
+  function renderDashFilters() {
+    const all = state.properties;
+    const types = [['all', '전체', all.length], ['auction', '경매', all.filter((p) => p.type === 'auction').length],
+      ['npl', 'NPL', all.filter((p) => p.type === 'npl').length], ['apartment', '아파트', all.filter((p) => p.type === 'apartment').length],
+      ['land', '토지', all.filter((p) => p.type === 'land').length], ['building', '건물', all.filter((p) => p.type === 'building').length]];
+
+    const regionCount = {};
+    all.forEach((p) => { const k = regionKey(p); regionCount[k] = (regionCount[k] || 0) + 1; });
+    const regionKeys = ['all'].concat(Object.keys(regionCount).sort((a, b) => {
+      const ia = REGION_ORDER.indexOf(a), ib = REGION_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    }));
+
+    const discChips = [[0, '전체'], [20, '-20%'], [30, '-30%']];
+    const signalChips = ['all', '안전', '주의', '위험'];
+    const curRegion = state.dashRegion || 'all';
+    const curDisc = state.dashDisc || 0;
+    const shown = filteredProperties().length;
+
+    $('#dash-filters').innerHTML = `
+      <div class="dchip-group"><span class="dchip-label">지역</span>
+        ${regionKeys.map((k) => `<button class="fchip ${curRegion === k ? 'active' : ''}" data-region="${k}">${k === 'all' ? '전체' : esc(k)}${k === 'all' ? '' : `<span class="n">${regionCount[k]}</span>`}</button>`).join('')}
+      </div>
+      <div class="dchip-group"><span class="dchip-label">유형</span>
+        ${types.map(([k, label, n]) => `<button class="fchip ${state.dashFilter === k ? 'active' : ''}" data-filter="${k}">${label}<span class="n">${n}</span></button>`).join('')}
+      </div>
+      <span class="dchip-break"></span>
+      <div class="dchip-group"><span class="dchip-label">할인</span>
+        ${discChips.map(([v, label]) => `<button class="fchip ${curDisc === v ? 'active' : ''}" data-disc="${v}">${label}</button>`).join('')}
+      </div>
+      <div class="dchip-group"><span class="dchip-label">위험</span>
+        ${signalChips.map((s) => `<button class="fchip ${state.dashSignal === s ? 'active' : ''}" data-signal="${s}">${s === 'all' ? '전체' : s}</button>`).join('')}
+      </div>
+      <span class="dcount" id="dash-count">${shown}건</span>`;
+
+    const box = $('#dash-filters');
+    $$('[data-region]', box).forEach((b) => b.onclick = () => { state.dashRegion = b.dataset.region; renderDashFilters(); renderPropList(); });
+    $$('[data-filter]', box).forEach((b) => b.onclick = () => { state.dashFilter = b.dataset.filter; renderDashFilters(); renderPropList(); });
+    $$('[data-disc]', box).forEach((b) => b.onclick = () => { state.dashDisc = Number(b.dataset.disc) || 0; renderDashFilters(); renderPropList(); });
+    $$('[data-signal]', box).forEach((b) => b.onclick = () => { state.dashSignal = b.dataset.signal; renderDashFilters(); renderPropList(); });
+  }
+
+  function bindDashSearch() {
+    const q = $('#dash-q');
+    if (!q || q.dataset.bound) return;
+    q.dataset.bound = '1';
+    const clear = $('#dash-q-clear');
+    q.addEventListener('input', () => {
+      state.dashQuery = q.value;
+      if (clear) clear.classList.toggle('hidden', !q.value);
+      renderPropList();
+    });
+    q.addEventListener('keydown', (e) => { if (e.key === 'Escape') { q.value = ''; state.dashQuery = ''; if (clear) clear.classList.add('hidden'); renderPropList(); } });
+    if (clear) clear.onclick = () => {
+      q.value = ''; state.dashQuery = '';
+      clear.classList.add('hidden');
+      renderPropList();
+      q.focus();
+    };
+  }
+
+  function renderPropList() {
+    const props = filteredProperties();
     const grid = $('#prop-grid');
-    if (!props.length) {
-      grid.innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>조건에 맞는 물건이 없습니다</b>필터를 바꾸거나 [+ 물건 등록]으로 추가해 보세요.</div>`;
-    } else {
-      grid.innerHTML = props.map((p) => propCard(p)).join('');
-    }
-    $$('#dash-filters [data-filter]').forEach((b) => b.onclick = () => { state.dashFilter = b.dataset.filter; renderDashboard(); });
-    $$('#dash-filters [data-signal]').forEach((b) => b.onclick = () => { state.dashSignal = b.dataset.signal; renderDashboard(); });
-    $$('#prop-grid .pcard').forEach((el) => el.onclick = () => openProperty(el.dataset.id));
-    $$('#prop-grid .map-btn').forEach((el) => el.addEventListener('click', (e) => e.stopPropagation()));
+    if (!grid) return;
+    grid.innerHTML = props.length
+      ? props.map((p) => propCard(p)).join('')
+      : `<div class="card empty" style="grid-column:1/-1"><b>조건에 맞는 물건이 없습니다</b>검색어나 필터를 바꾸거나 [+ 물건 등록]으로 추가해 보세요.</div>`;
+    $$('.pcard', grid).forEach((el) => el.onclick = () => openProperty(el.dataset.id));
+    $$('.map-btn', grid).forEach((el) => el.addEventListener('click', (e) => e.stopPropagation()));
+    const count = $('#dash-count');
+    if (count) count.textContent = props.length + '건';
+    const head = $('#list-head');
+    if (head) head.classList.toggle('hidden', !props.length);
   }
 
   function renderSummaryBar(computed) {
@@ -7454,7 +7793,6 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     const top = computed.filter((x) => x.p.marketPrice).sort((a, b) => b.c.discount - a.c.discount)[0];
     el.innerHTML = `
       <div class="sum-lead">
-        <div class="sum-kicker">오늘의 요약</div>
         <div class="sum-line">등록 <b>${total}건</b> · 평균 할인 <b>${pct(avgDisc, 1)}</b> · 권리 위험 <b class="${risky ? 'neg' : ''}">${risky}건</b> · 레이더 <b>${radarN}건</b></div>
         <div class="sum-sub">${top ? `가장 싼 물건 <b>${esc(top.p.name)}</b> · 시세 대비 ${pct(top.c.discount, 0)}` : '물건을 등록하면 여기에 요약이 나옵니다'}</div>
       </div>
@@ -7467,18 +7805,43 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
         <button class="btn sm" data-goto="search">통합 검색</button>
         <button class="btn sm" data-goto="valuation">평가·세금</button>
         <button class="btn sm" data-goto="redev">재개발</button>
-        <button class="btn gold sm" data-goto="contract">계약서</button>
+        <button class="btn dark sm" data-goto="contract">계약서</button>
       </div>`;
     el.querySelectorAll('[data-goto]').forEach((b) => b.onclick = () => showView(b.dataset.goto));
   }
 
   function filteredProperties() {
+    const q = String(state.dashQuery || '').trim().toLowerCase();
+    const region = state.dashRegion || 'all';
+    const disc = state.dashDisc || 0;
     return state.properties.filter((p) => {
       const c = propertyAnalysis(p);
       if (state.dashFilter !== 'all' && p.type !== state.dashFilter) return false;
+      if (region !== 'all' && regionKey(p) !== region) return false;
       if (state.dashSignal !== 'all' && c.signalLabel !== state.dashSignal) return false;
+      if (disc && (c.discount || 0) * 100 < disc - 0.01) return false;
+      if (q) {
+        const hay = [p.name, p.address, p.region, p.caseNo, p.court, p.size, (p.tags || []).join(' ')]
+          .join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
       return true;
     });
+  }
+
+  // 물건함 한 줄용 — 실투자금·예상 수익률을 위아래로 정렬해 숫자만 보이게
+  function rowInvest(item) {
+    const badges = RE.summaryBadges(item, CZ.cfg);
+    const pick = (k) => badges.find((x) => x.key === k);
+    const invest = pick('invest'), roi = pick('roi'), profit = pick('profit');
+    const sign = (b) => (b && (b.positive || String(b.value).indexOf('+') === 0) ? 'pos' : (b && String(b.value).indexOf('-') === 0 ? 'neg' : ''));
+    const rows = [];
+    if (invest) rows.push(`<div class="iv"><span class="iv-k">실투자금</span><b data-metric="invest">${esc(invest.value)}</b></div>`);
+    if (roi) rows.push(`<div class="iv"><span class="iv-k">예상 수익률</span><b data-metric="roi" class="${sign(roi)}">${esc(roi.value)}</b></div>`);
+    const sub = [];
+    if (profit) sub.push(`<span class="paren" data-metric="profit">예상 이익 <b class="${sign(profit)}">${esc(profit.value)}</b></span>`);
+    if (!rows.length && !sub.length) return '<div class="inv-line"><div class="inv-sub"><span class="muted">계산할 금액이 아직 없습니다</span></div></div>';
+    return `<div class="inv-line">${rows.join('')}${sub.length ? `<div class="inv-sub">${sub.join('')}</div>` : ''}</div>`;
   }
 
   function propCard(p) {
@@ -7488,7 +7851,11 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     const metrics = (CZ.cfg && CZ.cfg.cardMetrics) || {};
     const showDisc = metrics.discount !== false;
     const showRisk = metrics.risk !== false;
-    const askLabel = p.type === 'npl' ? '매입가' : p.type === 'auction' ? '최저가' : '제안가';
+    const askLabel = p.type === 'npl' ? '매입가' : p.type === 'auction' ? '최저가' : '기준가';
+    const appraisal = (p.auctionParams && p.auctionParams.appraisal) || p.marketPrice || 0;
+    const appraisalLabel = p.type === 'auction' ? '감정가' : p.type === 'npl' ? '담보시세' : '기준시세';
+    const dd = ddayInfo(p.bidDate);
+
     const keyMetrics = [];
     if (c.rights && c.rights.baseRight) keyMetrics.push(`${term('말소기준권리')} ${c.rights.baseRight.date.slice(0, 7)}`);
     if (c.rights && c.rights.assumedTotal) keyMetrics.push(`인수 ${money(c.rights.assumedTotal)}`);
@@ -7497,25 +7864,38 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     if (c.building) keyMetrics.push(`Cap ${pct(c.building.capRate, 2)}`);
     if (c.land) keyMetrics.push(`연면적 ${num(c.land.gfa)}㎡`);
     if (c.npl) keyMetrics.push(`IRR ${c.npl.dividend.irr !== null ? pct(c.npl.dividend.irr, 1) : '-'}`);
+
     const summaryItem = Object.assign({}, p, { title: p.name, marketPrice: p.marketPrice, askPrice: p.askPrice, risk: c.signalLabel });
+    const caseLine = p.caseNo
+      ? `<b class="case-no">${esc(p.caseNo)}</b>${p.court ? `<span class="case-sub">${esc(p.court)}</span>` : ''}`
+      : `<b class="case-no none">${p.type === 'auction' ? '사건번호 미등록' : p.type === 'npl' ? 'NPL 채권' : '—'}</b>`;
+    const bidLine = dd
+      ? `<span class="bid">입찰 ${dd.text} <i class="dday ${dd.tone}">${dd.label}</i></span>`
+      : `<span class="bid none">${p.type === 'auction' ? '입찰일 미정' : ''}</span>`;
+    const discText = disc >= 0 ? '-' + pct(disc, 0) : '+' + pct(-disc, 0);
+
     return `<article class="pcard" data-id="${esc(p.id)}" data-signal="${esc(c.signalLabel)}">
-      <div class="pcard-top">
-        <span class="chip ${esc(p.type)}">${esc(TYPE_LABEL[p.type] || p.type)}</span>
-        ${showRisk ? `<span class="badge ${cls}">${esc(c.signalLabel)}</span>` : ''}
+      <div class="pc-cell pc-a">
+        <span class="reg-badge">${esc(regionKey(p))}</span>
+        <span class="pc-type">${esc(TYPE_LABEL[p.type] || p.type)}</span>
+        <div class="pcard-top">${showRisk ? `<span class="badge ${cls}">${esc(c.signalLabel)}</span>` : ''}</div>
       </div>
-      <h3>${esc(p.name)}</h3>
-      <div class="loc"><span>${esc(p.region || '')}</span><span class="sep"></span><span>${esc(p.size || '')}</span></div>
-      <div class="prices">
-        <div><small>기준 시세</small><b>${money(p.marketPrice)}</b></div>
-        <div class="arrow">→</div>
-        <div class="ask"><small>${askLabel}</small><b>${money(p.askPrice)}</b></div>
-        ${showDisc ? `<div style="margin-left:auto;text-align:right"><small>할인</small><b style="color:${disc >= 0.2 ? 'var(--teal)' : 'var(--muted)'}">${pct(disc, 0)}</b></div>` : ''}
+      <div class="pc-cell pc-b">${caseLine}${bidLine}</div>
+      <div class="pc-cell pc-c">
+        <h3>${esc(p.name)}</h3>
+        <div class="loc"><span>${esc(p.address || p.region || '')}</span></div>
+        <div class="pc-meta">${(p.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${keyMetrics.length ? `<span class="pc-km">${keyMetrics.slice(0, 2).join(' · ')}</span>` : ''}</div>
       </div>
-      ${showDisc ? `<div class="discbar ${disc >= 0.25 ? '' : 'amber'}"><span style="width:${Math.min(Math.max(disc, 0), 1) * 100}%"></span></div>` : ''}
-      ${invBadges(summaryItem)}
-      <div class="tags">${(p.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-      ${p.address && window.REP ? REP.mapBarHtml(p.address, { compact: true, hideCopy: true, only: ['naver', 'kakao', 'tmap', 'eum'] }) : ''}
-      <div class="foot"><span>${keyMetrics.slice(0, 2).join(' · ')}</span><span class="linkish">자세히 →</span></div>
+      <div class="pc-cell pc-d">
+        <div class="pr"><small>${appraisalLabel}</small><b class="apr">${money(appraisal)}</b></div>
+        <div class="pr"><small>${askLabel}</small><b class="low">${money(p.askPrice)}</b>${showDisc ? `<span class="disc-badge ${disc >= 0.2 ? '' : 'weak'}">${discText}</span>` : ''}</div>
+        ${showDisc ? `<div class="discbar ${disc >= 0.25 ? '' : 'amber'}"><span style="width:${Math.min(Math.max(disc, 0), 1) * 100}%"></span></div>` : ''}
+      </div>
+      <div class="pc-cell pc-e">${rowInvest(summaryItem)}</div>
+      <div class="pc-cell pc-f">
+        <span class="pc-open">상세 →</span>
+        ${p.address && window.REP ? REP.mapBarHtml(p.address, { compact: true, hideCopy: true, only: ['naver'] }) : ''}
+      </div>
     </article>`;
   }
 
@@ -7924,6 +8304,9 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
             <div class="field"><label>지역</label><input class="inp" data-f="region" value="${esc(p.region || '')}" placeholder="경기 남양주시"></div>
             <div class="field span2"><label>주소</label><input class="inp" data-f="address" value="${esc(p.address || '')}"></div>
             <div class="field span2"><label>면적·규모</label><input class="inp" data-f="size" value="${esc(p.size || '')}" placeholder="오피스텔 전용 24.87㎡"></div>
+            <div class="field"><label>사건번호</label><input class="inp" data-f="caseNo" value="${esc(p.caseNo || '')}" placeholder="예: 2026타경505433"></div>
+            <div class="field"><label>입찰일(매각기일)</label><input class="inp" data-f="bidDate" type="date" value="${esc(p.bidDate || '')}"></div>
+            <div class="field span2"><label>법원</label><input class="inp" data-f="court" value="${esc(p.court || '')}" placeholder="예: 인천지법 · 수원지법 성남지원"></div>
             <div class="field"><label>기준 시세</label><input class="inp" data-money data-f="marketPrice" value="${p.marketPrice ? num(p.marketPrice) : ''}"></div>
             <div class="field"><label>제안가·최저가</label><input class="inp" data-money data-f="askPrice" value="${p.askPrice ? num(p.askPrice) : ''}"></div>
             <div class="field span2"><label>메모</label><textarea class="inp" data-f="note" rows="3">${esc(p.note || '')}</textarea></div>
@@ -9882,8 +10265,8 @@ body[data-theme="dark_pro"] .brief-item:hover{background:#1c2632}
     a.id = 'link-funnel';
     a.href = './index.html';
     a.title = '24시간 자동 홍보·문의접수·자료발송';
-    a.setAttribute('style','display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#f0d9a8;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(214,178,113,.35);background:rgba(214,178,113,.08)');
-    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;flex:0 0 18px;color:#d6b271"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/></svg><span>24시 자동영업</span>';
+    a.setAttribute('style','display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#BFDBFE;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(147,197,253,.38);background:rgba(96,165,250,.10)');
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:18px;height:18px;flex:0 0 18px;color:#93C5FD"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/></svg><span>24시 자동영업</span>';
     group.appendChild(a);
     if (!document.getElementById('link-guide')) {
       var g = document.createElement('a');
