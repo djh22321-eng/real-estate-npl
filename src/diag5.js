@@ -314,7 +314,7 @@
     type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
     caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false,
-    paste: null, roadAddr: ''
+    paste: null, roadAddr: '', marketBlocked: false
   };
   var root = null;
 
@@ -329,6 +329,163 @@
     if (!v) v = 'https://llano-api.djh22321.workers.dev';
     return v.replace(/\/+$/, '');
   })();
+
+  /* ───────────────────────── 3회 무료 체험 → 얼리버드 정회원 전환
+     · 주소 조회·1장 출력(마지노선 입찰가·PDF)을 쓸 때마다 1회씩 셉니다(localStorage).
+     · 3회를 다 쓰면 잠그고 「얼리버드 정회원 첫 달 19,000원」 안내를 띄웁니다.
+     · 관리자(#admin 로그인)·정회원(member=1)에게는 제한을 걸지 않습니다. */
+  var TRIAL_KEY = 'llanoTrialV1';
+  var TRIAL_LIMIT = 3;
+  var MEMBER_KEY = 'llanoMember';
+  var TRIAL = (function () {
+    function read() {
+      try {
+        var raw = global.localStorage && global.localStorage.getItem(TRIAL_KEY);
+        var o = raw ? JSON.parse(raw) : null;
+        if (!o || typeof o !== 'object') o = {};
+        o.used = Number(o.used) > 0 ? Number(o.used) : 0;
+        if (!(o.addrs instanceof Array)) o.addrs = [];
+        return o;
+      } catch (e) { return { used: 0, addrs: [] }; }
+    }
+    function write(o) { try { global.localStorage && global.localStorage.setItem(TRIAL_KEY, JSON.stringify(o)); } catch (e) { /* 무시 */ } }
+    function isAdmin() {
+      try { return !!(global.sessionStorage && global.sessionStorage.getItem('llano_admin_auth_v1') === '1'); } catch (e) { return false; }
+    }
+    function isMember() {
+      try {
+        if (global.localStorage && global.localStorage.getItem(MEMBER_KEY) === '1') return true;
+        var q = String((global.location && global.location.search) || '');
+        if (/[?&]member=1(&|$)/.test(q)) { global.localStorage.setItem(MEMBER_KEY, '1'); return true; }
+        return false;
+      } catch (e) { return false; }
+    }
+    function used() { return read().used; }
+    function left() { return Math.max(0, TRIAL_LIMIT - used()); }
+    function unlimited() { return isAdmin() || isMember(); }
+    function use(tag) {
+      if (unlimited()) return { ok: true, left: TRIAL_LIMIT, counted: false, unlimited: true };
+      var o = read();
+      var t = String(tag || '').trim();
+      if (t && o.addrs.indexOf(t) >= 0) return { ok: o.used < TRIAL_LIMIT, left: Math.max(0, TRIAL_LIMIT - o.used), counted: false };
+      if (o.used >= TRIAL_LIMIT) return { ok: false, left: 0, counted: false };
+      o.used += 1;
+      if (t) o.addrs = o.addrs.concat([t]).slice(-20);
+      write(o);
+      paintChips();
+      return { ok: o.used <= TRIAL_LIMIT, left: Math.max(0, TRIAL_LIMIT - o.used), counted: true };
+    }
+    function can() { return unlimited() || left() > 0; }
+    function reset() { write({ used: 0, addrs: [] }); paintChips(); }
+    return { limit: TRIAL_LIMIT, used: used, left: left, use: use, can: can, reset: reset, isAdmin: isAdmin, isMember: isMember, unlimited: unlimited };
+  })();
+
+  function trialChipHtml() {
+    if (TRIAL.unlimited()) {
+      return '<span class="ds-trial member" data-ds-trial>' + (TRIAL.isAdmin() ? '관리자 · 제한 없음' : '정회원 · 제한 없음') + '</span>';
+    }
+    var l = TRIAL.left();
+    return '<span class="ds-trial' + (l ? '' : ' off') + '" data-ds-trial>무료 체험 ' + l + '/' + TRIAL.limit + '회 남음</span>';
+  }
+  function paintChips() {
+    try {
+      var all = doc.querySelectorAll('[data-ds-trial]');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (TRIAL.unlimited()) {
+          el.className = 'ds-trial member';
+          el.textContent = TRIAL.isAdmin() ? '관리자 · 제한 없음' : '정회원 · 제한 없음';
+        } else {
+          el.className = 'ds-trial' + (TRIAL.left() ? '' : ' off');
+          el.textContent = '무료 체험 ' + TRIAL.left() + '/' + TRIAL.limit + '회 남음';
+        }
+      }
+    } catch (e) { /* 무시 */ }
+  }
+
+  // 얼리버드 정회원 안내 — 무료 3회를 다 쎼거나 정회원 기능을 누를 때.
+  var EARLY_BIRD = {
+    price: '19,000원', listPrice: '49,000원', seats: 30,
+    mail: 'llanodiscovery@naver.com',
+    kakao: 'https://open.kakao.com/o/sJNeXgZi'
+  };
+  function ensureTrialCss() {
+    if (doc.getElementById('ds-trial-style')) return;
+    var st = doc.createElement('style');
+    st.id = 'ds-trial-style';
+    st.textContent = [
+      '.ds-trial{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:999px;background:#ECFDF5;color:#15803D;border:1px solid #A7F3D0;font-size:11.5px;font-weight:800;white-space:nowrap}',
+      '.ds-trial.off{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}',
+      '.ds-trial.member{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}',
+      '.ds-eb-wrap{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}',
+      '.ds-eb{width:100%;max-width:430px;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.35);padding:22px 20px 18px;font-family:inherit;color:#0F172A}',
+      '.ds-eb h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.4}',
+      '.ds-eb .ds-eb-badge{display:inline-block;background:#DC2626;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px;margin-bottom:8px}',
+      '.ds-eb p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#334155}',
+      '.ds-eb .ds-eb-price{margin-top:12px;padding:12px 14px;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0}',
+      '.ds-eb .ds-eb-price b{font-size:24px;font-weight:900;color:#15803D;letter-spacing:-.03em}',
+      '.ds-eb .ds-eb-price s{color:#94A3B8;font-size:13px;margin-left:6px}',
+      '.ds-eb .ds-eb-price span{display:block;font-size:11.5px;color:#166534;font-weight:700;margin-top:2px}',
+      '.ds-eb ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.75;color:#334155}',
+      '.ds-eb .ds-eb-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}',
+      '.ds-eb a.ds-eb-btn{display:block;text-align:center;text-decoration:none;padding:11px 12px;border-radius:10px;font-size:13.5px;font-weight:800}',
+      '.ds-eb a.pri{background:#15803D;color:#fff}',
+      '.ds-eb a.sec{background:#F1F5F9;color:#0F172A;border:1px solid #CBD5E1}',
+      '.ds-eb .ds-eb-x{position:absolute;top:10px;right:12px;border:0;background:transparent;font-size:20px;color:#94A3B8;cursor:pointer}',
+      '.ds-eb .ds-eb-foot{margin-top:10px;font-size:11px;color:#94A3B8;text-align:center}'
+    ].join('\n');
+    doc.head.appendChild(st);
+  }
+  function openEarlyBird(reason) {
+    ensureTrialCss();
+    try { var old = doc.querySelector('.ds-eb-wrap'); if (old) old.remove(); } catch (e) { /* 무시 */ }
+    var why = reason === 'print'
+      ? 'A4 1장 PDF · 보고서 저장은 정회원 기능입니다.'
+      : reason === 'margin'
+        ? '보수적 마지노선 입찰가(3안)는 정회원 기능입니다.'
+        : '무료 체험 ' + TRIAL.limit + '회를 모두 사용하셨습니다.';
+    var wrap = doc.createElement('div');
+    wrap.className = 'ds-eb-wrap';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML =
+      '<div class="ds-eb" style="position:relative">' +
+      '<button type="button" class="ds-eb-x" aria-label="닫기">×</button>' +
+      '<span class="ds-eb-badge">얼리버드 · 선착순 ' + EARLY_BIRD.seats + '명</span>' +
+      '<h3>' + esc(why) + '<br>첫 달 ' + EARLY_BIRD.price + '으로 계속 쓰세요</h3>' +
+      '<div class="ds-eb-price"><b>월 ' + EARLY_BIRD.price + '</b><s>정가 월 ' + EARLY_BIRD.listPrice + '</s>' +
+      '<span>얼리버드 정회원 · 선착순 ' + EARLY_BIRD.seats + '명 한정 (첫 달 이후 월 ' + EARLY_BIRD.listPrice + ')</span></div>' +
+      '<ul>' +
+      '<li>수도권 저평가 경매·공매 물건 <b>주 2회</b> 발굴 리포트</li>' +
+      '<li>보수·기본·공격 <b>입찰가 3안</b> + 배당표</li>' +
+      '<li>5종 1장 계산기 <b>무제한</b> · A4 PDF 저장·인쇄</li>' +
+      '<li>권리분석·실거래·건축물대장 자동 조회 무제한</li>' +
+      '</ul>' +
+      '<div class="ds-eb-btns">' +
+      '<a class="ds-eb-btn pri" href="' + EARLY_BIRD.kakao + '" target="_blank" rel="noopener">💬 카카오톡으로 바로 가입하기</a>' +
+      '<a class="ds-eb-btn sec" href="mailto:' + EARLY_BIRD.mail + '?subject=' + encodeURIComponent('[LLANO 얼리버드 정회원] 첫 달 19,000원 신청') + '&body=' + encodeURIComponent('성함 / 연락처 / 물건 관심 지역을 적어 보내주세요.\n\n· 얼리버드 첫 달 19,000원 (정가 월 49,000원)\n· 선착순 30명\n') + '">✉️ 메일로 신청 (' + EARLY_BIRD.mail + ')</a>' +
+      '<a class="ds-eb-btn sec" href="#apply" data-eb-apply="1">📝 사이트 신청 폼으로 이동</a>' +
+      '</div>' +
+      '<div class="ds-eb-foot">가입·결제 확인 후 정회원 링크를 보내 드립니다 · 언제든 해지할 수 있습니다</div>' +
+      '</div>';
+    doc.body.appendChild(wrap);
+    var x = wrap.querySelector('.ds-eb-x');
+    if (x) x.onclick = function () { wrap.remove(); };
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap) { wrap.remove(); return; }
+      var ap = e.target.closest ? e.target.closest('[data-eb-apply]') : null;
+      if (ap) {
+        wrap.remove();
+        try {
+          var t = doc.getElementById('apply') || doc.getElementById('ctaMember');
+          if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var m = doc.getElementById('memo') || doc.getElementById('fName');
+          if (m && m.focus) setTimeout(function () { m.focus(); }, 400);
+        } catch (err) { /* 무시 */ }
+      }
+    });
+    return wrap;
+  }
 
   // ───────────────────────── 사건번호 → 사이트에 등록된 분석 물건
   //   대법원 경매정보는 공개 API가 없지만, LLANO에 이미 조사·등록된 물건은 사건번호로
@@ -649,6 +806,27 @@
       var L = state.lookup.summary;
       var U = unitInfo(state.lookup);
       var bt = bestTrade(state.lookup);
+      var nb = state.lookup.bldg || {};
+      // ⓪ 비주거(상업·업무·근생) 건물 — 주거 실거래가를 시세로 쓰지 않았다는 것을 먼저 밝힙니다.
+      if (state.lookup.marketAllowed === false || nb.nonResidential) {
+        rows.push('<div class="ds-src-row err">🏢 <b>상업·업무용(비주거) 건물</b>' +
+          (nb.mainPurps ? ' — 주용도 <b>' + esc(nb.mainPurps) + '</b>' : '') +
+          '<br>' + esc(state.lookup.marketBlockedReason || '상업·업무용(비주거) 건물은 주거 실거래가와 달라 시세를 자동 대입하지 않았습니다. 토지·수익가치 기준으로 직접 입력해 주세요.') + '</div>');
+        if (nb.ok) {
+          var bbits = [];
+          if (nb.platArea) bbits.push('대지 <b>' + num3(nb.platArea) + '㎡</b>');
+          if (nb.totArea) bbits.push('연면적 <b>' + num3(nb.totArea) + '㎡</b>');
+          if (nb.bcRat) bbits.push('건폐율 ' + nb.bcRat + '%');
+          if (nb.vlRat) bbits.push('용적률 ' + nb.vlRat + '%');
+          if (nb.grndFlrCnt) bbits.push('지상 ' + nb.grndFlrCnt + '층');
+          if (nb.useAprDay) bbits.push('사용승인 ' + dateKo(nb.useAprDay));
+          if (nb.zones && nb.zones.length) bbits.push(nb.zones.join(' · '));
+          if (bbits.length) rows.push('<div class="ds-src-row ds-hit">📐 건축물대장 실측 — ' + bbits.join(' · ') + '</div>');
+        }
+        if (bt && bt.median) {
+          rows.push('<div class="ds-src-row warn">아래 수치는 <b>' + esc((state.lookup.geo || {}).dong || '동') + ' 전체 주거 실거래</b> 통계입니다. 이 건물의 시세가 아니므로 <b>참고용</b>으로만 보세요.</div>');
+        }
+      }
       // ① 이 호의 실제 전용면적 (건축물대장 전유면적)
       if (U) {
         var who = unitLabel(U);
@@ -783,6 +961,7 @@
         ' title="주소를 복사한 뒤 그 사이트 검색창에 붙여넣으세요">' + esc(q[0]) + ' ↗</a>';
     }).join('');
     html += '<button type="button" class="ds-quick-cp" data-ds="copyaddr">📋 주소 복사</button>';
+    html += trialChipHtml();
     if (a || c) {
       html += '<span class="ds-quick-note">대상: <b>' + esc((c ? c + ' · ' : '') + (a || '')) + '</b></span>';
     }
@@ -1040,11 +1219,22 @@
     var u = unitInfo(j);
     var t = bestTrade(j);
     var market = t && t.median ? t.median : 0;
+    // 비주거(상업·업무·근생) 건물 — 같은 동네 주거 실거래가를 시세로 넣지 않습니다.
+    //  예: 서초동 1317-14(제1종근린생활시설)에 아파트 중위 14.5억이 들어가는 오류를 막습니다.
+    var nonResi = !!((j && j.marketAllowed === false) || (b && b.nonResidential));
+    state.marketBlocked = nonResi;
+    if (nonResi) state.marketNote = 'nonresi';
     if (j.addr && ('addr' in v) && !opts.keepAddr && !hit) v.addr = j.addr;
     if ('caseNo' in v && !hit && String(v.caseNo || '') === String((defaults(state.type) || {}).caseNo || '\u0000')) v.caseNo = '';
     if ('use' in v && !hit) {
       var purp = b && b.mainPurps ? b.mainPurps : '';
-      if (u) {
+      if (nonResi) {
+        // 비주거 건물은 건축물대장 주용도 + 연면적을 그대로 적습니다(주거 평형으로 바꾸지 않음).
+        var nrUse = (b && b.mainPurps) ? b.mainPurps : '';
+        if (b && b.totArea) nrUse += (nrUse ? ' · ' : '') + '연면적 ' + Math.round(b.totArea).toLocaleString('ko-KR') + '㎡';
+        else if (b && b.platArea) nrUse += (nrUse ? ' · ' : '') + '대지 ' + Math.round(b.platArea).toLocaleString('ko-KR') + '㎡';
+        if (nrUse) v.use = nrUse;
+      } else if (u) {
         // 건축물대장 전유면적(호별 실제 전용면적)이 확인되면 그 값을 그대로 씁니다.
         var nm = purp && !/공동주택/.test(purp) ? purp : (/아파트/.test(String(u.unitBldNm || '')) ? '아파트' : (purp || '아파트'));
         v.use = nm + ' ' + u.unitArea + '㎡';
@@ -1062,7 +1252,7 @@
         if (b.zones && b.zones.length) v.zone = b.zones.join(' / ');
         if (b.mainPurps) v.use = b.mainPurps + (b.hhldCnt ? ' ' + Number(b.hhldCnt).toLocaleString('ko-KR') + '세대' : '');
       }
-    } else if (t && t.median && !(hit && hit.market)) {
+    } else if (t && t.median && !nonResi && !(hit && hit.market)) {
       v.market = t.median;
     }
     var ob = j.onbid && j.onbid.ok ? (j.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
@@ -1071,7 +1261,7 @@
       if (ob) {
         if (ob.appraisal) { v.appraisal = ob.appraisal; state.appraisalAuto = false; }
         if (typeof ob.fails === 'number') v.fails = ob.fails;
-      } else if (market && !(hit && hit.appraisal) && (state.appraisalAuto || String(v.appraisal) === String(def.appraisal))) {
+      } else if (market && !nonResi && !(hit && hit.appraisal) && (state.appraisalAuto || String(v.appraisal) === String(def.appraisal))) {
         // 대법원 감정가는 공개 API가 없습니다. 예시값(또는 앞서 시세로 채운 값)이면 주변 시세(중위)로 임시 적용합니다.
         v.appraisal = market;
         state.appraisalAuto = true;
@@ -1082,10 +1272,15 @@
       v.market = ob.appraisal;
       state.marketNote = 'appraisal';
     }
-    if (state.type === 'buy' && market && String(v.price) === String(def.price)) v.price = market;
+    if (state.type === 'buy' && market && !nonResi && String(v.price) === String(def.price)) v.price = market;
     // 매도 예상가가 예시값 그대로면, 매입가와 동떨어진 수익률이 나오지 않도록 현재 시세로 맞춰 둡니다.
-    if (state.type === 'buy' && market && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
-    if (state.type === 'sell' && market && String(v.ask) === String(def.ask)) v.ask = market;
+    if (state.type === 'buy' && market && !nonResi && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
+    if (state.type === 'sell' && market && !nonResi && String(v.ask) === String(def.ask)) v.ask = market;
+    // 비주거 건물이면 예시값·앞 주소에서 들어온 시세를 지웁니다(직접 입력하게 비워 둠).
+    if (nonResi) {
+      ['market', 'price', 'saleAfter', 'ask'].forEach(function (k) { if (k in v) v[k] = 0; });
+      if (state.type === 'auction' && !(ob && ob.appraisal)) { if ('appraisal' in v) v.appraisal = 0; state.appraisalAuto = false; }
+    }
 
     // ── 공공데이터로 확인되지 않는 예시값은 새 주소의 실제 값처럼 남기지 않습니다.
     //    조회로 채우지 못했는데 칸에 기본 예시값이 그대로 있으면 0으로 비웁니다.
@@ -1369,6 +1564,16 @@
         state.lookup = j;
         state.lookupState = 'ok';
         state.lookupAt = Date.now();
+        // 무료 체험 1회 — 같은 주소는 다시 세지 않습니다. 3회를 다 쓰면 다음 조회는 안내로 막습니다.
+        var trial = TRIAL.use('addr:' + String(addr).replace(/\s+/g, ''));
+        if (!trial.ok) {
+          state.lookup = null;
+          state.lookupState = 'error';
+          state.lookupError = '무료 체험 ' + TRIAL.limit + '회를 모두 사용하셨습니다. 얼리버드 정회원(첫 달 19,000원)으로 계속 쓰실 수 있습니다.';
+          paintSrc();
+          openEarlyBird('trial');
+          return;
+        }
         applyLookup(j, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
         render();
       })
@@ -1992,6 +2197,10 @@
       return;
     }
     if (kind === 'print' || kind === 'save') {
+      // 무료 체험 3회를 다 쎼거나 비회원이 1장 출력을 누를 때 → 얼리버드 정회원 안내
+      if (!TRIAL.can()) { openEarlyBird('print'); return; }
+      var pass = TRIAL.use('output:' + state.type + ':' + (state.vals.addr || state.vals.caseNo || ''));
+      if (!pass.ok) { openEarlyBird('print'); return; }
       var html = staticHtml();
       if (kind === 'save') {
         var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
@@ -2133,6 +2342,8 @@
     looksRoadLike: looksRoadLike,
     openJuso: openJuso,
     looksComplete: looksComplete,
+    trial: TRIAL,
+    openEarlyBird: openEarlyBird,
     get state() { return state; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

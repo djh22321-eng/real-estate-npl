@@ -809,6 +809,25 @@ body{color:#334155}
 .pl-legend span{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:-.01em}
 .pl-legend .lg-red{background:rgba(220,38,38,.18);color:#FCA5A5;border:1px solid rgba(220,38,38,.5)}
 .pl-legend .lg-green{background:rgba(22,163,74,.18);color:#86EFAC;border:1px solid rgba(22,163,74,.5)}
+/* ---------- 📍 내 위치 주변 매물 ---------- */
+.pl-near{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;margin-right:auto}
+.pl-near-btn{border:1px solid #38BDF8;background:#0EA5E9;color:#fff;font-size:11.5px;font-weight:900;letter-spacing:-.02em;padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.15s}
+.pl-near-btn:hover{background:#0284C7;border-color:#0EA5E9}
+.pl-near-btn:disabled{opacity:.7;cursor:default}
+.pl-near-hint{font-size:9.5px;font-weight:700;color:#7DD3FC;letter-spacing:-.01em}
+.pf-near-box{display:none}
+.pf-near-box.on{display:block;background:#F0F9FF;border-bottom:1px solid #BAE6FD;padding:9px 13px;font-size:11.5px;font-weight:700;color:#075985;line-height:1.6}
+.pf-near-box.on.err{background:#FEF2F2;border-bottom-color:#FECACA;color:#991B1B}
+.pf-near-box.on em{font-style:normal;font-size:10px;color:#0EA5E9;font-weight:800}
+.pf-near-acts{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px}
+.pf-near-acts button{border:1px solid #7DD3FC;background:#fff;color:#0369A1;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;cursor:pointer}
+.pf-near-acts button:hover{background:#E0F2FE}
+.pf-near-tip{margin-top:4px;font-size:10.5px;font-weight:700;color:#0369A1}
+.pl-dist{font-size:10px;font-weight:900;color:#0284C7;letter-spacing:-.01em;white-space:nowrap}
+.pl-map{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.pl-map a{font-size:9.5px;font-weight:800;color:#1D4ED8;text-decoration:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:3px;padding:1px 5px;white-space:nowrap}
+.pl-map a:hover{background:#DBEAFE}
+.pl-tag.fresh{background:#16A34A;border-color:#15803D;color:#fff;letter-spacing:.02em}
 .pl-cols,.pl-row{display:grid;grid-template-columns:126px minmax(0,1fr) 246px 156px 130px;align-items:stretch}
 .pl-cols{background:#F8FAFC;border-bottom:1px solid var(--line)}
 .pl-cols>div{font-size:10px;font-weight:900;letter-spacing:.05em;color:#64748B;padding:6px 11px;border-right:1px solid var(--line2);text-transform:uppercase}
@@ -1052,6 +1071,10 @@ footer{background:#0F172A;color:#94A3B8;padding:26px 0 22px;font-size:11.5px}
   .qa-ic{width:28px;height:28px;flex:0 0 28px;font-size:14px}
   .pl-c2 h3{font-size:14px;white-space:normal}
   .pl-addr{white-space:normal}
+  .pl-near{margin-left:0;margin-right:0;width:100%}
+  .pl-near-hint{display:none}
+  .pl-map a{font-size:10px}
+  .pf-near-acts{margin-left:0;margin-top:4px;display:flex}
   .sec{padding:38px 0}
   .sec-head h2{font-size:21px}
   .sec-head p{font-size:13px}
@@ -1309,6 +1332,9 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
 .mg-r b{display:block;font-size:10.5px;color:#8A6A1F;margin-bottom:2px}
 .mg-r span{display:block;margin-bottom:5px}
 .mg-r a{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--navy);border-radius:5px;padding:5px 9px;text-decoration:none}
+.mg-open{margin:4px 0 2px;border:0;background:var(--gold);color:#3B2A00;font-size:11.5px;font-weight:900;border-radius:6px;padding:6px 11px;cursor:pointer;letter-spacing:-.02em}
+.mg-open:hover{filter:brightness(.96)}
+.mg-l small.mg-free{color:#15803D;font-weight:800}
 .src-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:8px 0 4px}
 .src-links a{display:block;border:1px solid #DCE6F0;border-radius:8px;padding:9px 10px;text-decoration:none;background:#fff;transition:.14s}
 .src-links a:hover{border-color:var(--navy);background:#F7FAFD}
@@ -1342,7 +1368,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
     <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
     <div class="cta-group">
       <a class="cta cta-pro" href="./analyzer.html" id="ctaPro" target="_self" title="RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동">📊 RE:NPL Pro<span class="cta-suf"> 통합분석기</span></a>
-      <a class="cta cta-member" href="#apply" id="ctaMember">정회원 가입 <span class="cta-price">월 4.9만</span></a>
+      <a class="cta cta-member" href="#apply" id="ctaMember">정회원 가입 <span class="cta-price">첫 달 1.9만</span></a>
       <a class="cta cta-request" href="#apply" id="ctaRequest">분석 의뢰<span class="cta-suf">하기</span></a>
     </div>
   </div>
@@ -1399,6 +1425,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
         <div class="pf-sort" id="pfSort" role="group" aria-label="정렬">
           <span style="font-size:11px;font-weight:800;color:#94A3B8;padding-right:3px">정렬</span>
           <button type="button" class="on" data-sort="pick">추천순</button>
+          <button type="button" data-sort="near">📍 가까운 순</button>
           <button type="button" data-sort="cash">실투자금 낮은 순</button>
           <button type="button" data-sort="discount">할인율 높은 순</button>
           <button type="button" data-sort="roi">수익률 높은 순</button>
@@ -1420,8 +1447,13 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
     <div class="pl" id="research">
       <div class="pl-head">
         <div class="pl-title"><b>추천 물건</b><span id="plMeta">2026-11-30 조회 · 수도권 11건</span></div>
+        <div class="pl-near">
+          <button type="button" class="pl-near-btn" id="pfNear">📍 내 위치 주변 매물 보기</button>
+          <span class="pl-near-hint">가까운 순 정렬 · 지도 바로 열기 · 이 지역 실거래 조회</span>
+        </div>
         <div class="pl-legend"><span class="lg-red">감정가 → 최저가</span><span class="lg-green">실투자금 → 수익률</span></div>
       </div>
+      <div class="pf-near-box" id="pfNearBox"></div>
       <div class="pl-cols" aria-hidden="true">
         <div>지역 · 사건</div><div>물건 · 주소</div><div>감정가 → 최저가</div><div>실투자금 · 수익률</div><div>바로가기</div>
       </div>
@@ -1447,7 +1479,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
       <video class="promo-video" id="promoVideo" src="promo.mp4" poster="promo-poster.jpg" controls playsinline preload="metadata" aria-label="LLANO Discovery 소개 영상"></video>
     </div>
     <div class="promo-copy">
-      <span class="promo-badge">소개 영상 · 36초 <em>월 49,000원</em></span>
+      <span class="promo-badge">소개 영상 · 36초 <em>얼리버드 첫 달 19,000원</em></span>
       <h2>싼 물건 · 권리분석 · 경매 · NPL — 넷을 한 화면에.</h2>
       <p>영상 하나로 무엇을 대신해 드리는지 확인하세요. 매주 새 물건 3건과 권리·수익률 리포트를 받는 정회원 구독입니다.</p>
       <ul class="promo-list">
@@ -1456,10 +1488,10 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
         <li><b>③</b> 실투자금·입찰가·명도</li>
       </ul>
       <div class="promo-cta">
-        <button class="btn btn-gold" id="promoCta" type="button">정회원 신청 (월 49,000원)</button>
+        <button class="btn btn-gold" id="promoCta" type="button">얼리버드 정회원 신청 (첫 달 19,000원)</button>
         <a class="btn btn-line" href="#segments">무료 샘플 먼저 보기</a>
       </div>
-      <p class="promo-note">정회원은 <b>수도권 저평가 경매 주 2회 · 월 49,000원</b>이며 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.</p>
+      <p class="promo-note">정회원은 <b>수도권 저평가 경매 주 2회</b>입니다. 지금 가입하면 <b>얼리버드 첫 달 19,000원</b>(정가 월 49,000원 · 선착순 30명)이며 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.</p>
     </div>
   </div>
 </section>
@@ -1849,7 +1881,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
           '<div class="d-assume"><b>계산 가정</b> — ' + r.assume.map(esc).join(' · ') + '. 실제 값은 토지이음·실거래가·견적·세무 상담으로 확인해야 합니다.</div>' +
           '<div class="d-cta">' +
             '<button type="button" class="go-report" data-dgo="report">이 주소로 정밀 리포트 의뢰하기 →</button>' +
-            '<button type="button" class="go-member" data-dgo="member">정회원 가입(월 4.9만)하고 전체 보기</button>' +
+            '<button type="button" class="go-member" data-dgo="member">정회원 가입(첫 달 1.9만)하고 전체 보기</button>' +
             '<small>버튼을 누르면 입력한 주소·진단 요약이 접수란에 자동으로 채워집니다.</small>' +
           '</div>' +
         '</div>' +
@@ -1959,7 +1991,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
     }
     var m = document.getElementById('f-memo');
     if (m) {
-      m.value = '[1초 진단] ' + r.memo + (kind === 'member' ? '\n정회원(월 4.9만) 가입 후 전체 리포트 열람을 원합니다.' : '');
+      m.value = '[1초 진단] ' + r.memo + (kind === 'member' ? '\n정회원(얼리버드 첫 달 1.9만) 가입 후 전체 리포트 열람을 원합니다.' : '');
       m.dispatchEvent(new Event('input', { bubbles: true }));
       m.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -2245,6 +2277,16 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
       <h2>새벽에도 접수증이 발급됩니다.</h2>
       <p>경매·NPL 분석부터 <b>알짜 매수·매도(급매) 물건 연결</b>까지 24시간 접수합니다. 이름·연락처·동의만 채우면 주문번호가 바로 나옵니다.</p>
     </div>
+    <div id="earlybird" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#F0FDF4;border:2px solid #16A34A;border-radius:14px;padding:14px 16px;margin:0 0 16px">
+      <span style="background:#DC2626;color:#fff;font-size:11.5px;font-weight:900;border-radius:999px;padding:4px 11px;letter-spacing:-.02em">얼리버드 · 선착순 30명</span>
+      <div style="min-width:0;flex:1 1 260px">
+        <b style="display:block;font-size:17px;font-weight:900;color:#0F172A;letter-spacing:-.03em;line-height:1.4">정회원 첫 달 <span style="color:#15803D">19,000원</span> <s style="font-size:12.5px;color:#94A3B8;font-weight:700">정가 월 49,000원</s></b>
+        <span style="display:block;font-size:12px;color:#166534;font-weight:700;line-height:1.6;margin-top:3px">수도권 저평가 경매 주 2회 · 입찰가 3안·배당표 · 5종 계산기 무제한 · A4 PDF 저장. 지금 쓰고 계신 무료 체험 <b id="ebTrial">3회</b> 이후에도 그대로 이어집니다.</span>
+      </div>
+      <a href="https://open.kakao.com/o/sJNeXgZi" target="_blank" rel="noopener" style="background:#15803D;color:#fff;text-decoration:none;font-size:13px;font-weight:900;border-radius:9px;padding:10px 16px;white-space:nowrap">💬 카카오톡으로 가입</a>
+      <a href="mailto:llanodiscovery@naver.com?subject=%5BLLANO%20%EC%96%BC%EB%A6%AC%EB%B2%84%EB%93%9C%20%EC%A0%95%ED%9A%8C%EC%9B%90%5D%20%EC%B2%AB%20%EB%8B%AC%2019%2C000%EC%9B%90%20%EC%8B%A0%EC%B2%AD" style="background:#fff;color:#15803D;border:1px solid #86EFAC;text-decoration:none;font-size:13px;font-weight:900;border-radius:9px;padding:10px 16px;white-space:nowrap">✉️ 메일로 신청</a>
+    </div>
+    <script>document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{var T=window.DIAG5&&window.DIAG5.trial;var el=document.getElementById('ebTrial');if(el&&T){el.textContent=T.unlimited()?(T.isAdmin()?'제한 없음':'정회원'):(T.left()+'/'+T.limit+'회');}}catch(e){}},900);});</script>
     <div class="form-grid">
       <div class="panel">
         <h3>주문 · 문의서</h3>
@@ -2895,7 +2937,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   var PRODUCTS = [
     { id: 'report', no: '①', name: '원스톱 권리·수익률 리포트', price: 39000, unit: '원', meta: '사건 1건 · 24시간 내 · PDF', desc: '등기부 권리분석, AI 감정가·적정가, 실투자금·예상 수익률, 현장 체크리스트까지 한 장.', hot: false },
     { id: 'scenario', no: '②', name: '입찰가 시나리오 풀패키지', price: 99000, unit: '원', meta: '사건 1건 · 입찰가 3안 + 배당표', desc: '보수·기본·공격 3가지 입찰가, 배당표, 명도 시나리오, 임장 체크리스트.', hot: true },
-    { id: 'subscribe', no: '③', name: '수도권 저평가 경매 주 2회', price: 49000, unit: '원 / 월', meta: '서울·인천·경기 · 주 2회 3건', desc: '할인율·실투자금·수익률을 계산한 물건 3건을 주 2회. 조건 필터 적용.', hot: false },
+    { id: 'subscribe', no: '③', name: '얼리버드 정회원 · 수도권 저평가 경매 주 2회', price: 19000, unit: '원 / 첫 달', meta: '선착순 30명 · 이후 월 49,000원', desc: '할인율·실투자금·수익률을 계산한 물건 3건을 주 2회. 보수·기본·공격 입찰가 3안·배당표·5종 계산기 무제한 포함.', hot: true },
     { id: 'broker', no: '④', name: '중개사 AI 비서 웹 세팅', price: 0, unit: '상담', meta: '사무소 1곳 · 브랜딩 포함', desc: '사무소 이름으로 나가는 리포트 생성기와 홍보 글 30종을 세팅합니다.', hot: false }
   ];
 
@@ -2905,7 +2947,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'haeoreum', kind: '아파트', seg: 'investor', pick: 1, addedOn: '2026-11-28',
       name: '해오름마을3단지 제일풍경채그랑베뉴2차 302동 603호', shortName: '다율동 해오름마을3단지 302동 603호',
       caseNo: '2026타경61281', court: '의정부지방법원 고양지원', agency: 'court', bidDate: '2026-12-08 (화) 10:00',
-      addrJibun: '경기도 파주시 다율동 1006', addrRoad: '경기도 파주시 청암로 161',
+      addrJibun: '경기도 파주시 다율동 1006', geo: { lat: 37.735476, lng: 126.727774 }, addrRoad: '경기도 파주시 청암로 161',
       area: '84.96㎡ (25.7평)', built: '2023년 12월', floor: '6층 / 603호', households: '660세대 · 7개동 · 최고 23층',
       landShare: '원문(등기부)에서 확인',
       appraisal: 429000000, minBid: 300300000, market: 480000000, marketCount: 12,
@@ -2931,7 +2973,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'howon', kind: '아파트', seg: 'small', pick: 2, addedOn: '2026-11-29',
       name: '호원가든아파트 101동 1층 101호', shortName: '호원가든아파트 101동 101호',
       caseNo: '2026타경344', court: '의정부지방법원', agency: 'court', bidDate: '2026-12-09 (수) 10:30',
-      addrJibun: '경기도 의정부시 호원동 360', addrRoad: '경기도 의정부시 호동로 56',
+      addrJibun: '경기도 의정부시 호원동 360', geo: { lat: 37.717436, lng: 127.039694 }, addrRoad: '경기도 의정부시 호동로 56',
       area: '84.96㎡ (25.7평)', built: '1997년 3월', floor: '1층 / 101호', households: '806세대 · 6개동 · 최고 24층',
       landShare: '원문(등기부)에서 확인',
       appraisal: 340000000, minBid: 238000000, market: 374360000, marketCount: 22,
@@ -2962,7 +3004,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'seohae', kind: '아파트', seg: 'small', pick: 3, addedOn: '2026-11-29',
       name: '서해그린아파트(서해3차) 1동 605호', shortName: '계산동 서해그린 1동 605호',
       caseNo: '2026타경503887', court: '인천지방법원', agency: 'court', bidDate: '2026-12-14 (월) 10:00',
-      addrJibun: '인천광역시 계양구 계산동 954-30', addrRoad: '인천광역시 계양구 주부토로501번길 26',
+      addrJibun: '인천광역시 계양구 계산동 954-30', geo: { lat: 37.541756, lng: 126.727032 }, addrRoad: '인천광역시 계양구 주부토로501번길 26',
       area: '59.97㎡ (18.1평)', built: '1991년 8월', floor: '5층 / 605호', households: '498세대 · 6개동 · 최고 6층',
       landShare: '원문(등기부)에서 확인',
       appraisal: 209000000, minBid: 102410000, market: 159000000, marketCount: 6,
@@ -2990,7 +3032,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'illumi', kind: '아파트', seg: 'investor', pick: 4, addedOn: '2026-11-30',
       name: '일루미스테이트 413동 404호', shortName: '범박동 일루미스테이트 413동 404호',
       caseNo: '2026타경129', court: '인천지방법원 부천지원', agency: 'court', bidDate: '2026-12-01 (화) 10:00',
-      addrJibun: '경기도 부천시 소사구 범박동 327', addrRoad: '경기도 부천시 소사구 범안로 157-7',
+      addrJibun: '경기도 부천시 소사구 범박동 327', geo: { lat: 37.469715, lng: 126.811716 }, addrRoad: '경기도 부천시 소사구 범안로 157-7',
       area: '84.97㎡ (25.7평)', built: '2024년 1월', floor: '4층 / 404호', households: '3,724세대 · 37개동 · 최고 29층',
       landShare: '원문(등기부)에서 확인',
       appraisal: 803000000, minBid: 562100000, market: 790000000, marketCount: 78,
@@ -3018,7 +3060,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'yojin', kind: '아파트', seg: 'investor', pick: 5, addedOn: '2026-11-29',
       name: '일산요진와이시티 101동 2101호', shortName: '백석동 일산요진와이시티 2101호',
       caseNo: '2026타경61631', court: '의정부지방법원 고양지원', agency: 'court', bidDate: '2026-12-16 (수) 10:00',
-      addrJibun: '경기도 고양시 일산동구 백석동 1237', addrRoad: '경기도 고양시 일산동구 강송로 33',
+      addrJibun: '경기도 고양시 일산동구 백석동 1237', geo: { lat: 37.643673, lng: 126.787853 }, addrRoad: '경기도 고양시 일산동구 강송로 33',
       area: '90.33㎡ (27.3평)', built: '2016년 6월', floor: '21층 / 2101호', households: '2,404세대 · 6개동 · 최고 59층',
       landShare: '원문(등기부)에서 확인',
       appraisal: 1042000000, minBid: 729400000, market: 1020000000, marketCount: 2,
@@ -3043,7 +3085,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'sanggok', kind: '아파트', seg: 'credit', pick: 7, addedOn: '2026-11-29',
       name: '현대아파트 123동 11층 1106호', shortName: '산곡동 현대아파트 123동 1106호',
       caseNo: '2025타경500515', court: '인천지방법원 부평지원', agency: 'court', bidDate: '2026-12-09 (수) 10:00',
-      addrJibun: '인천광역시 부평구 산곡동 307', addrRoad: '인천광역시 부평구 경원대로 1269',
+      addrJibun: '인천광역시 부평구 산곡동 307', geo: { lat: 37.499181, lng: 126.702419 }, addrRoad: '인천광역시 부평구 경원대로 1269',
       area: '84.60㎡ (25.6평)', built: '1985년', floor: '11층 / 1106호', households: '2,204세대 · 23개동',
       landShare: '원문(등기부)에서 확인',
       appraisal: 387000000, minBid: 270900000, market: 372920000, marketCount: 38,
@@ -3072,7 +3114,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'changdong', kind: '아파트', seg: 'investor', pick: 8, addedOn: '2026-11-29',
       name: '창동금호어울림아파트 106동 2층 202호', shortName: '창동금호어울림 106동 202호',
       caseNo: '2025타경13779', court: '서울북부지방법원', agency: 'court', bidDate: '2026-12-08 (화) 10:00',
-      addrJibun: '서울특별시 도봉구 창동 823', addrRoad: '서울특별시 도봉구 도봉로136가길 68',
+      addrJibun: '서울특별시 도봉구 창동 823', geo: { lat: 37.646430, lng: 127.043260 }, addrRoad: '서울특별시 도봉구 도봉로136가길 68',
       area: '84.99㎡ (25.7평)', built: '2004년 1월', floor: '2층 / 202호', households: '299세대 · 7개동',
       landShare: '원문(등기부)에서 확인',
       appraisal: 820000000, minBid: 656000000, market: 870640000, marketCount: 11,
@@ -3103,7 +3145,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'ganseok', kind: '아파트', seg: 'credit', pick: 9, addedOn: '2026-11-30',
       name: '간석두진아파트 10층 1009호', shortName: '간석동 간석두진아파트 1009호',
       caseNo: '2026-09416-001', court: '한국자산관리공사(캠코) 온비드 공매', agency: 'onbid', bidDate: '2026-12-21 ~ 12-23 (3일 입찰)',
-      addrJibun: '인천광역시 남동구 간석동 917-2', addrRoad: '인천광역시 남동구 호구포로899번길 8',
+      addrJibun: '인천광역시 남동구 간석동 917-2', geo: { lat: 37.462753, lng: 126.703637 }, addrRoad: '인천광역시 남동구 호구포로899번길 8',
       area: '84.93㎡ (25.7평)', built: '1994년 12월', floor: '10층 / 1009호', households: '354세대 · 1개동 · 최고 23층',
       landShare: '원문(등기부)에서 확인',
       appraisal: 248000000, minBid: 173600000, market: 230000000, marketCount: 6,
@@ -3129,10 +3171,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '온비드 공매공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
     },
     songdo: {
-      id: 'songdo', kind: '아파트', seg: 'investor', pick: 6, addedOn: '2026-11-30',
+      id: 'songdo', fresh: true, kind: '아파트', seg: 'investor', pick: 6, addedOn: '2026-11-30',
       name: '송도에듀포레푸르지오 202동 2701호', shortName: '송도동 송도에듀포레푸르지오 202동 2701호',
       caseNo: '2026타경501976', court: '인천지방법원', agency: 'court', bidDate: '2026-12-09 (수) 10:00',
-      addrJibun: '인천광역시 연수구 송도동 191-4', addrRoad: '인천광역시 연수구 송도문화로84번길 24',
+      addrJibun: '인천광역시 연수구 송도동 191-4', geo: { lat: 37.385150, lng: 126.645743 }, addrRoad: '인천광역시 연수구 송도문화로84번길 24',
       area: '84.52㎡ (25.6평)', built: '2016년 8월', floor: '27층 / 2701호', households: '1,406세대 · 8개동 · 최고 41층',
       landShare: '원문(등기부)에서 확인',
       appraisal: 816000000, minBid: 571200000, market: 788950000, marketCount: 46,
@@ -3161,10 +3203,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '법원 매각공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
     },
     oryu: {
-      id: 'oryu', kind: '다세대', seg: 'small', pick: 10, addedOn: '2026-11-30',
+      id: 'oryu', fresh: true, kind: '다세대', seg: 'small', pick: 10, addedOn: '2026-11-30',
       name: '별장양지쉐르빌 제씨동 202호 (HUG 인수조건변경부)', shortName: '오류동 별장양지쉐르빌 C동 202호',
       caseNo: '2026타경4148', court: '서울남부지방법원', agency: 'court', bidDate: '2026-12-04 (금) 10:00',
-      addrJibun: '서울특별시 구로구 오류동 279', addrRoad: '서울특별시 구로구 서해안로 2220',
+      addrJibun: '서울특별시 구로구 오류동 279', geo: { lat: 37.491010, lng: 126.837738 }, addrRoad: '서울특별시 구로구 서해안로 2220',
       area: '42.77㎡ (12.9평)', built: '2015년 12월', floor: '2층 / 202호', households: '28세대 · 3개동 · 지상 5층',
       landShare: '대지권 32.48㎡ (9.8평)',
       appraisal: 261000000, minBid: 208800000, market: 273500000, marketCount: 530,
@@ -3189,10 +3231,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '법원 매각공고 · 국토부 연립다세대 실거래가 2026-11-30 조회 · 등기부 공적장부'
     },
     sinwol: {
-      id: 'sinwol', kind: '오피스텔', seg: 'investor', pick: 11, addedOn: '2026-11-30',
+      id: 'sinwol', fresh: true, kind: '오피스텔', seg: 'investor', pick: 11, addedOn: '2026-11-30',
       name: '신월동 52-13 제5층 505호 오피스텔 (온비드 공매)', shortName: '신월동 52-13 505호 오피스텔',
       caseNo: '2026-17873-014', court: '한국자산관리공사(캠코) 온비드 공매', agency: 'onbid', bidDate: '2026-11-30 ~ 12-02 (3일 입찰)',
-      addrJibun: '서울특별시 양천구 신월동 52-13', addrRoad: '서울특별시 양천구 남부순환로 323',
+      addrJibun: '서울특별시 양천구 신월동 52-13', geo: { lat: 37.527820, lng: 126.836920 }, addrRoad: '서울특별시 양천구 남부순환로 323',
       area: '29.77㎡ (9.0평)', built: '2022년 8월', floor: '5층 / 505호', households: '10세대 · 업무시설 · 지상 10층',
       landShare: '대지 498.9㎡ 중 지분 — 등기부에서 확인',
       appraisal: 322000000, minBid: 225400000, market: 287225000, marketCount: 2,
@@ -3222,7 +3264,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       id: 'deokso', kind: '오피스텔', seg: 'shop', hidden: true, pick: 99, addedOn: '',
       name: '덕소마리드블랑 205호', shortName: '덕소마리드블랑 205호',
       caseNo: '사건 미개시 (시세 시뮬레이션)', court: '의정부지법 남양주지원 관할', agency: 'sim', bidDate: '입찰 전 (가정)',
-      addrJibun: '경기도 남양주시 와부읍 덕소리 567-2', addrRoad: '경기도 남양주시 덕소로116번길 27',
+      addrJibun: '경기도 남양주시 와부읍 덕소리 567-2', geo: { lat: 37.590053, lng: 127.215532 }, addrRoad: '경기도 남양주시 덕소로116번길 27',
       area: '전용 24.87㎡ (7.5평)', built: '2017년 1월', floor: '2층 / 205호', households: '42세대 · 주차 31대',
       appraisal: 135000000, minBid: 94500000, market: 132500000, marketCount: 2,
       fails: 1, failRate: 0.3,
@@ -3266,7 +3308,33 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return rows;
   }
 
-  /* 보수적 마지노선 입찰가 — 목표 수익률을 유지하는 최대 입찰가 */
+  /* ---------- 보수적 마지노선 입찰가 — 무료 체험 3회 또는 정회원 ---------- */
+  var MG_OPEN = false;   // 이번 방문에서 열어 본 상태
+  function mgTrial() { try { return (window.DIAG5 && window.DIAG5.trial) || null; } catch (e) { return null; } }
+  function mgAllowed() {
+    var T = mgTrial();
+    if (!T) return true;
+    if (T.unlimited() || MG_OPEN) return true;
+    return T.left() > 0;
+  }
+  function mgClick() {
+    var T = mgTrial();
+    if (!T) { MG_OPEN = true; return; }
+    if (T.unlimited()) { MG_OPEN = true; location.reload(); return; }
+    if (T.left() <= 0) { if (window.DIAG5.openEarlyBird) window.DIAG5.openEarlyBird('margin'); return; }
+    T.use('margin');
+    MG_OPEN = true;
+    document.querySelectorAll('[data-mg-value]').forEach(function (el) {
+      var real = el.getAttribute('data-mg-real') || '';
+      if (real) el.textContent = real;
+    });
+    document.querySelectorAll('[data-mg-lock]').forEach(function (el) { el.style.display = 'none'; });
+    document.querySelectorAll('[data-mg-free]').forEach(function (el) {
+      el.textContent = T.left() > 0 ? ('무료 체험 ' + T.left() + '/' + T.limit + '회 남음') : '무료 체험 종료';
+    });
+  }
+  window.LLANO_MG = mgClick;
+
   function marginBid(p, c, target) {
     var t = (target || 20) / 100;
     var k = 1 + CONFIG.tax / 100 + CONFIG.etc / 100 + CONFIG.ltv / 100 * CONFIG.rate / 100 * CONFIG.months / 12;
@@ -3500,6 +3568,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function profitBlock(p, c) {
     var mg = marginBid(p, c, 20);
     var over = mg > c.bid;
+    var T = mgTrial();
+    var member = T ? T.unlimited() : true;
+    var canSee = mgAllowed();
+    var realMg = over ? fmtWon(mg) : '최저가에서도 목표 미달';
     return '<div class="rp-kpis" style="margin-top:0">' +
         '<div class="rp-kpi"><span>시세 대비 할인</span><b class="red">-' + c.discount.toFixed(1) + '%</b></div>' +
         '<div class="rp-kpi"><span>실투자금</span><b>' + fmtWon(c.cash) + '</b></div>' +
@@ -3507,9 +3579,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<div class="rp-kpi"><span>예상 순이익</span><b class="ok">' + fmtWon(c.profit) + '</b></div>' +
       '</div>' +
       '<div class="rp-two"><div>' + costTable(p, c) + '</div><div>' +
-        '<div class="mg"><div class="mg-l"><span>보수적 마지노선 입찰가</span><b>' + (over ? fmtWon(mg) : '최저가에서도 목표 미달') + '</b>' +
-          '<small>목표 수익률 20% 기준 · 이 가격을 넘기면 수익률이 20% 아래로 떨어집니다.' + (over ? ' (최저가보다 ' + fmtWon(mg - c.bid) + ' 위)' : '') + '</small></div>' +
-          '<div class="mg-r"><b>🔒 정회원 전용</b><span>보수·기본·공격 입찰가 3안과 배당표는 정회원 리포트에서 공개됩니다.</span><a href="#apply">정회원 신청 →</a></div></div>' +
+        '<div class="mg"><div class="mg-l"><span>보수적 마지노선 입찰가</span><b data-mg-value data-mg-real="' + esc(realMg) + '">' + (canSee ? esc(realMg) : '🔒 정회원 공개') + '</b>' +
+          '<small>목표 수익률 20% 기준 · 이 가격을 넘기면 수익률이 20% 아래로 떨어집니다.' + (canSee && over ? ' (최저가보다 ' + fmtWon(mg - c.bid) + ' 위)' : '') + '</small>' +
+          (canSee ? '' : '<button type="button" class="mg-open" onclick="LLANO_MG()">보수적 마지노선 입찰가 보기</button>' +
+            '<small class="mg-free">무료 체험 ' + (T ? T.left() : 0) + '/' + (T ? T.limit : 3) + '회 남음 · 첫 달 19,000원으로 무제한</small>') + '</div>' +
+          '<div class="mg-r" data-mg-lock' + (canSee ? ' style="display:none"' : '') + '><b>🔒 정회원 전용</b><span>보수·기본·공격 입찰가 3안과 배당표는 정회원 리포트에서 공개됩니다.</span><a href="#apply">정회원 신청 →</a></div></div>' +
         '<div class="rp-tip" style="margin-top:10px"><b>적용 가정</b><br>LTV ' + CONFIG.ltv + '% · 금리 연 ' + CONFIG.rate + '% · 보유 ' + CONFIG.months + '개월 · 취득세 ' + CONFIG.tax + '% · 등기·법무비 ' + CONFIG.etc + '% · 명도비 ' + wonShort(c.evict) + ' · 매도가 ' + wonShort(c.sale) + ' (시세의 ' + salePctText(p, c) + '%) · 중개수수료 ' + CONFIG.sellFee + '%</div>' +
         '<div class="rp-tip"><b>민감도</b><br>입찰가 +5%(' + fmtWon(c.bid * 0.05) + ') 시 순이익은 약 ' + fmtWon(c.profit - c.bid * 0.05 * 1.06) + '으로 감소합니다.</div>' +
         '<div class="rp-tip"><b>이 계산이 말하는 것</b><br>최저가에 받고 8개월 뒤 ' + wonShort(c.sale) + '에 판다면, 현금 ' + fmtWon(c.cash) + '을 넣고 ' + fmtWon(c.profit) + '을 남긴다는 뜻입니다. 낙찰가가 오르면 수익률은 빠르게 줄어듭니다.</div>' +
@@ -3892,6 +3966,157 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   var PF = { region: 'all', type: 'all', budget: 'all', q: '', sort: 'pick', open: false };
   var PF_HEAD = 4;   // 첫 화면에 바로 보이는 핵심 매물 수
   var PF_TYPES = ['경매', '급매', 'NPL'];
+  // 📍 내 위치 주변 매물 — 브라우저 위치 권한을 받아 가리운 순으로 정렬합니다.
+  var NEAR = { on: false, lat: 0, lng: 0, label: '', msg: '' };
+
+  function haversineKm(a, b) {
+    if (!a || !b) return null;
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function distKm(p) {
+    if (!NEAR.on || !p || !p.geo) return null;
+    return haversineKm({ lat: NEAR.lat, lng: NEAR.lng }, p.geo);
+  }
+  function kmText(d) {
+    if (d === null || d === undefined) return '';
+    if (d < 1) return Math.round(d * 1000) + 'm';
+    return (d < 10 ? d.toFixed(1) : Math.round(d)) + 'km';
+  }
+  function mapLinks(p) {
+    var q = encodeURIComponent(p.addrRoad || p.addrJibun || p.name || '');
+    if (!q) return '';
+    return '<span class="pl-map">' +
+      '<a href="https://map.kakao.com/link/search/' + q + '" target="_blank" rel="noopener" title="카카오맵에서 위치 보기">🗺️ 카카오맵</a>' +
+      '<a href="https://map.naver.com/p/search/' + q + '" target="_blank" rel="noopener" title="네이버지도에서 위치 보기">네이버지도</a>' +
+      '</span>';
+  }
+  function geoLocate() {
+    var btn = document.getElementById('pfNear');
+    var box = document.getElementById('pfNearBox');
+    function say(t, kind) {
+      if (!box) return;
+      box.className = 'pf-near-box on' + (kind ? ' ' + kind : '');
+      box.innerHTML = t;
+    }
+    if (!navigator.geolocation) {
+      say('이 브라우저에서는 위치 기능을 쓸 수 없습니다. 주소로 검색해 주세요.', 'err');
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = '📍 위치 확인 중…'; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      NEAR.on = true;
+      NEAR.lat = pos.coords.latitude;
+      NEAR.lng = pos.coords.longitude;
+      NEAR.acc = pos.coords.accuracy || 0;
+      PF.sort = 'near'; PF.open = false;
+      try {
+        var sb = document.querySelectorAll('#pfSort [data-sort]');
+        for (var i = 0; i < sb.length; i++) sb[i].classList.toggle('on', sb[i].getAttribute('data-sort') === 'near');
+      } catch (e) { /* 무시 */ }
+      if (btn) { btn.disabled = false; btn.textContent = '📍 내 위치 다시 확인'; }
+      say('현재 위치 좌표 ' + NEAR.lat.toFixed(4) + ', ' + NEAR.lng.toFixed(4) + ' 기준 가리운 순으로 정렬했습니다.' +
+        (NEAR.acc ? ' (±' + Math.round(NEAR.acc) + 'm)' : ''), '');
+      renderResearch();
+      // 무료 역지오코딩(OpenStreetMap) — 실패하면 가장 가까운 물건의 동으로 대체합니다.
+      reverseGeocode(NEAR.lat, NEAR.lng);
+    }, function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = '📍 내 위치 주변 매물 보기'; }
+      var m = (err && err.code === 1)
+        ? '위치 권한이 거부되었습니다. 브라우저 주소창의 자물쇠에서 위치를 허용하거나, 아래 검색창에 동·지번을 직접 넣어 주세요.'
+        : (err && err.code === 3)
+          ? '위치를 확인하는 데 시간이 오래 걸립니다. 잠시 뒤 다시 눌러 주세요.'
+          : '현재 위치를 확인하지 못했습니다. 주소로 검색하시면 같은 목록을 볼 수 있습니다.';
+      say('⚠️ ' + m, 'err');
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  }
+  function reverseGeocode(lat, lng) {
+    var box = document.getElementById('pfNearBox');
+    var rows = pfRows();
+    var nearest = null, nd = null;
+    rows.forEach(function (x) { var d = distKm(x.p); if (d !== null && (nd === null || d < nd)) { nd = d; nearest = x.p; } });
+    var fallback = nearest ? (nearest.addrJibun || '').split(' ').slice(0, 3).join(' ') : '';
+    function paint(label, src) {
+      NEAR.label = label;
+      if (!box) return;
+      box.className = 'pf-near-box on';
+      box.innerHTML = '📍 현재 위치: <b>' + label + '</b>' +
+        (src ? ' <em>' + src + '</em>' : '') +
+        (nearest ? ' · 가장 가까운 물건 <b>' + Math.round(nd * 10) / 10 + 'km</b> (' + (nearest.shortName || nearest.name) + ')' : '') +
+        '<span class="pf-near-acts">' +
+        (nearest ? '<button type="button" data-near-open="' + nearest.id + '">그 물건 5종 계산하기</button>' : '') +
+        '<button type="button" data-near-trade="' + encodeURIComponent(fallback) + '">이 지역 실거래 조회</button>' +
+        '<button type="button" data-near-off="1">위치 끄기</button></span>';
+      bindNearActs();
+    }
+    paint(fallback || '위치 확인됨', '');
+    try {
+      fetch('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=ko&lat=' + lat + '&lon=' + lng,
+        { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var a = (j && j.address) || {};
+          var parts = [a.city || a.province || a.state || '', a.borough || a.county || a.city_district || '', a.suburb || a.town || a.village || a.neighbourhood || a.quarter || ''].filter(Boolean);
+          var label = parts.join(' ') || (j && j.display_name ? String(j.display_name).split(',').slice(0, 3).join(' ') : '');
+          if (label) paint(label, '역지오코딩 · OpenStreetMap');
+        })
+        .catch(function () { /* 실패하면 가장 가까운 물건의 동으로 표시 */ });
+    } catch (e) { /* 무시 */ }
+  }
+  function bindNearActs() {
+    var box = document.getElementById('pfNearBox');
+    if (!box) return;
+    var o = box.querySelector('[data-near-open]');
+    if (o) o.onclick = function () { nearOpenCalc(o.getAttribute('data-near-open')); };
+    var t = box.querySelector('[data-near-trade]');
+    if (t) t.onclick = function () { nearTrade(decodeURIComponent(t.getAttribute('data-near-trade'))); };
+    var off = box.querySelector('[data-near-off]');
+    if (off) off.onclick = function () {
+      NEAR.on = false; PF.sort = 'pick';
+      var sb = document.querySelectorAll('#pfSort [data-sort]');
+      for (var i = 0; i < sb.length; i++) sb[i].classList.toggle('on', sb[i].getAttribute('data-sort') === 'pick');
+      box.className = 'pf-near-box';
+      box.innerHTML = '';
+      var btn = document.getElementById('pfNear');
+      if (btn) btn.textContent = '📍 내 위치 주변 매물 보기';
+      renderResearch();
+    };
+  }
+  // 가장 가까운 물건을 5종 계산기 주소칸에 넣고 바로 조회합니다.
+  function nearOpenCalc(id) {
+    var p = R.PROPERTIES[id];
+    if (!p) return;
+    var addr = p.addrJibun || p.addrRoad || '';
+    var el = document.getElementById('dSheetAddr') || document.getElementById('c5Addr');
+    if (el) { el.value = addr; }
+    try {
+      if (window.DIAG5_RUN) { window.DIAG5_RUN('auction', { raw: addr, force: true }); }
+      else if (window.DIAG5 && window.DIAG5.mount) {
+        var out = document.getElementById('dSheetOut');
+        if (out) window.DIAG5.mount(out, { type: 'auction', addr: addr, caseNo: '' });
+      } else { location.href = 'analyzer.html?view=calc5&addr=' + encodeURIComponent(addr); return; }
+    } catch (e) { /* 무시 */ }
+    var sec = document.getElementById('diag') || document.getElementById('calc5');
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // 현재 위치 지역의 실거래·물건 목록을 국토부 실거래가 화면으로 잇습니다.
+  function nearTrade(region) {
+    var q = String(region || '').trim();
+    if (!q) { location.href = 'https://rt.molit.go.kr/'; return; }
+    var w = window.open('https://rt.molit.go.kr/', '_blank', 'noopener');
+    try { if (w) w.focus(); } catch (e) { /* 무시 */ }
+    var box = document.getElementById('pfNearBox');
+    if (box) {
+      var tip = document.createElement('div');
+      tip.className = 'pf-near-tip';
+      tip.textContent = '국토부 실거래가 화면에서 「' + q + '」으로 검색하세요(주소를 복사했습니다).';
+      box.appendChild(tip);
+    }
+    try { navigator.clipboard && navigator.clipboard.writeText(q); } catch (e) { /* 무시 */ }
+  }
 
   function regionOf(p) {
     var a = p.addrJibun || '';
@@ -3903,6 +4128,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function regionCls(r) { return r === '서울' ? 'r-seoul' : r === '인천' ? 'r-incheon' : r === '경기' ? 'r-gyeonggi' : ''; }
   function tagsOf(p, c) {
     var t = [];
+    if (p.fresh) t.push('신규');
     if (R.isReal(p)) t.push('경매');
     if (p.agency === 'onbid') t.push('공매');
     if (c.discount >= 30) t.push('급매');
@@ -3948,30 +4174,46 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (PF.sort === 'discount') return b.c.discount - a.c.discount;
       if (PF.sort === 'roi') return b.c.roi - a.c.roi;
       if (PF.sort === 'date') return bidTs(a.p) - bidTs(b.p);
-      if (PF.sort === 'pick') return (a.p.pick || 99) - (b.p.pick || 99) || b.c.roi - a.c.roi;
+      if (PF.sort === 'near') {
+        var da = distKm(a.p), db = distKm(b.p);
+        if (da === null && db === null) return (a.p.pick || 99) - (b.p.pick || 99);
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      }
+      // 추천순 — 오늘 새로 올린 물건(fresh)이 첫 화면에 바로 보이도록 먼저 배치합니다.
+      if (PF.sort === 'pick') {
+        var fa = a.p.fresh ? 0 : 1, fb = b.p.fresh ? 0 : 1;
+        if (fa !== fb) return fa - fb;
+        return (a.p.pick || 99) - (b.p.pick || 99) || b.c.roi - a.c.roi;
+      }
       return a.c.cash - b.c.cash;
     });
     return rows;
   }
   function pfDefault() {
-    return PF.region === 'all' && PF.type === 'all' && PF.budget === 'all' && !PF.q && PF.sort === 'pick';
+    return PF.region === 'all' && PF.type === 'all' && PF.budget === 'all' && !PF.q && (PF.sort === 'pick' || PF.sort === 'near');
   }
 
   function rowHtml(k, p, c) {
     var ai = R.aiValue(p), region = regionOf(p), tags = tagsOf(p, c);
     var rFirst = (p.rightsShort || '').split(' · ')[0];
     var areaM = /[\d.]+\s*㎡/.exec(p.area || '');
+    var dkm = distKm(p);
     return '<article class="pl-row" data-k="' + k + '">' +
       '<div class="pl-c1">' +
         '<div class="pl-bds"><span class="bd bd-region ' + regionCls(region) + '">' + region + '</span>' +
         '<span class="bd bd-kind">' + R.esc(p.kind) + '</span></div>' +
         '<div class="pl-case">' + R.esc(R.isReal(p) ? p.caseNo : '사건 미개시') + '</div>' +
         '<div class="pl-date' + (R.isReal(p) ? '' : ' na') + '">' + R.esc(R.isReal(p) ? (p.agency === 'onbid' ? '공매 ' : '입찰 ') + bidShort(p) : '입찰 전 (시뮬레이션)') + '</div>' +
+        (dkm !== null ? '<div class="pl-dist">📍 ' + kmText(dkm) + '</div>' : '') +
       '</div>' +
       '<div class="pl-c2">' +
         '<h3>' + R.esc(p.shortName || p.name) + '</h3>' +
         '<div class="pl-addr">' + R.esc(p.addrRoad) + ' <span>· 지번 ' + R.esc(p.addrJibun) + '</span></div>' +
+        mapLinks(p) +
         '<div class="pl-tags">' +
+          (p.fresh ? '<span class="pl-tag fresh">NEW 신규</span>' : '') +
           '<span class="pl-tag ' + (/인수 권리 없음|인수 권리·임차인 없음/.test(p.rightsShort || '') ? 'ok' : 'warn') + '">' + R.esc(rFirst) + '</span>' +
           (areaM ? '<span class="pl-tag">' + R.esc(areaM[0].replace(/\s+/g, '')) + '</span>' : '') +
           (rFirst.indexOf('유찰') >= 0 ? '' : '<span class="pl-tag">' + (p.agency === 'onbid' ? '공매 1회차' : (p.fails || 0) + '회 유찰') + '</span>') +
@@ -4002,7 +4244,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     });
     var grid = $('#researchGrid'), empty = $('#plEmpty'), more = $('#plMore');
     if (!grid) return;
-    var fold = pfDefault() && !PF.open && rows.length > PF_HEAD;
+    var fold = pfDefault() && PF.sort !== 'near' && !PF.open && rows.length > PF_HEAD;
     var shown = fold ? rows.slice(0, PF_HEAD) : rows;
     grid.innerHTML = shown.map(function (x) { return rowHtml(x.k, x.p, x.c); }).join('');
     if (empty) empty.classList.toggle('hidden', rows.length > 0);
@@ -4020,7 +4262,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var cnt = $('#pfCount'), meta = $('#plMeta');
     var avg = rows.length ? rows.reduce(function (s, x) { return s + x.c.discount; }, 0) / rows.length : 0;
     if (cnt) cnt.innerHTML = (PF.region === 'all' ? '수도권' : PF.region) + ' <b>' + rows.length + '</b>건' + (rows.length ? ' · 평균 할인 <b>' + avg.toFixed(1) + '%</b>' : '');
-    if (meta) meta.textContent = '2026-11-30 조회 · ' + (PF.region === 'all' ? '수도권' : PF.region) + ' ' + rows.length + '건' + (fold ? ' (핵심 ' + shown.length + '건 표시)' : '');
+    if (meta) meta.textContent = '2026-11-30 조회 · ' + (PF.region === 'all' ? '수도권' : PF.region) + ' ' + rows.length + '건' + (fold ? ' (핵심 ' + shown.length + '건 표시)' : '') + (PF.sort === 'near' && NEAR.on ? ' · 가까운 순' : '');
 
     var t = $('#plEmptyTitle'), m = $('#plEmptyMsg');
     if (!rows.length && t) {
@@ -4085,8 +4327,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var go = $('#pfGo');
     if (go) go.onclick = function () { PF.q = q ? q.value.trim() : ''; renderResearch(); toast('ok', '검색했습니다', PF.q ? '“' + PF.q + '” 결과 ' + pfRows().length + '건' : '전체 물건을 보여드립니다.'); };
     $$('#pfSort button').forEach(function (b) {
-      b.onclick = function () { PF.sort = b.getAttribute('data-sort'); pfSync(); renderResearch(); };
+      b.onclick = function () {
+        var s = b.getAttribute('data-sort');
+        PF.sort = s; PF.open = false;
+        pfSync(); renderResearch();
+        if (s === 'near' && !NEAR.on) geoLocate();   // 가까운 순은 위치를 먼저 받아야 합니다.
+      };
     });
+    var nearBtn = $('#pfNear');
+    if (nearBtn) nearBtn.onclick = geoLocate;
 
     var all = R.listedKeys().map(function (k) { return R.calcFor(R.PROPERTIES[k]); });
     var avg = all.reduce(function (s, c) { return s + c.discount; }, 0) / (all.length || 1);
@@ -6389,7 +6638,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
     caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false,
-    paste: null, roadAddr: ''
+    paste: null, roadAddr: '', marketBlocked: false
   };
   var root = null;
 
@@ -6404,6 +6653,163 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (!v) v = 'https://llano-api.djh22321.workers.dev';
     return v.replace(/\/+$/, '');
   })();
+
+  /* ───────────────────────── 3회 무료 체험 → 얼리버드 정회원 전환
+     · 주소 조회·1장 출력(마지노선 입찰가·PDF)을 쓸 때마다 1회씩 셉니다(localStorage).
+     · 3회를 다 쓰면 잠그고 「얼리버드 정회원 첫 달 19,000원」 안내를 띄웁니다.
+     · 관리자(#admin 로그인)·정회원(member=1)에게는 제한을 걸지 않습니다. */
+  var TRIAL_KEY = 'llanoTrialV1';
+  var TRIAL_LIMIT = 3;
+  var MEMBER_KEY = 'llanoMember';
+  var TRIAL = (function () {
+    function read() {
+      try {
+        var raw = global.localStorage && global.localStorage.getItem(TRIAL_KEY);
+        var o = raw ? JSON.parse(raw) : null;
+        if (!o || typeof o !== 'object') o = {};
+        o.used = Number(o.used) > 0 ? Number(o.used) : 0;
+        if (!(o.addrs instanceof Array)) o.addrs = [];
+        return o;
+      } catch (e) { return { used: 0, addrs: [] }; }
+    }
+    function write(o) { try { global.localStorage && global.localStorage.setItem(TRIAL_KEY, JSON.stringify(o)); } catch (e) { /* 무시 */ } }
+    function isAdmin() {
+      try { return !!(global.sessionStorage && global.sessionStorage.getItem('llano_admin_auth_v1') === '1'); } catch (e) { return false; }
+    }
+    function isMember() {
+      try {
+        if (global.localStorage && global.localStorage.getItem(MEMBER_KEY) === '1') return true;
+        var q = String((global.location && global.location.search) || '');
+        if (/[?&]member=1(&|$)/.test(q)) { global.localStorage.setItem(MEMBER_KEY, '1'); return true; }
+        return false;
+      } catch (e) { return false; }
+    }
+    function used() { return read().used; }
+    function left() { return Math.max(0, TRIAL_LIMIT - used()); }
+    function unlimited() { return isAdmin() || isMember(); }
+    function use(tag) {
+      if (unlimited()) return { ok: true, left: TRIAL_LIMIT, counted: false, unlimited: true };
+      var o = read();
+      var t = String(tag || '').trim();
+      if (t && o.addrs.indexOf(t) >= 0) return { ok: o.used < TRIAL_LIMIT, left: Math.max(0, TRIAL_LIMIT - o.used), counted: false };
+      if (o.used >= TRIAL_LIMIT) return { ok: false, left: 0, counted: false };
+      o.used += 1;
+      if (t) o.addrs = o.addrs.concat([t]).slice(-20);
+      write(o);
+      paintChips();
+      return { ok: o.used <= TRIAL_LIMIT, left: Math.max(0, TRIAL_LIMIT - o.used), counted: true };
+    }
+    function can() { return unlimited() || left() > 0; }
+    function reset() { write({ used: 0, addrs: [] }); paintChips(); }
+    return { limit: TRIAL_LIMIT, used: used, left: left, use: use, can: can, reset: reset, isAdmin: isAdmin, isMember: isMember, unlimited: unlimited };
+  })();
+
+  function trialChipHtml() {
+    if (TRIAL.unlimited()) {
+      return '<span class="ds-trial member" data-ds-trial>' + (TRIAL.isAdmin() ? '관리자 · 제한 없음' : '정회원 · 제한 없음') + '</span>';
+    }
+    var l = TRIAL.left();
+    return '<span class="ds-trial' + (l ? '' : ' off') + '" data-ds-trial>무료 체험 ' + l + '/' + TRIAL.limit + '회 남음</span>';
+  }
+  function paintChips() {
+    try {
+      var all = doc.querySelectorAll('[data-ds-trial]');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (TRIAL.unlimited()) {
+          el.className = 'ds-trial member';
+          el.textContent = TRIAL.isAdmin() ? '관리자 · 제한 없음' : '정회원 · 제한 없음';
+        } else {
+          el.className = 'ds-trial' + (TRIAL.left() ? '' : ' off');
+          el.textContent = '무료 체험 ' + TRIAL.left() + '/' + TRIAL.limit + '회 남음';
+        }
+      }
+    } catch (e) { /* 무시 */ }
+  }
+
+  // 얼리버드 정회원 안내 — 무료 3회를 다 쎼거나 정회원 기능을 누를 때.
+  var EARLY_BIRD = {
+    price: '19,000원', listPrice: '49,000원', seats: 30,
+    mail: 'llanodiscovery@naver.com',
+    kakao: 'https://open.kakao.com/o/sJNeXgZi'
+  };
+  function ensureTrialCss() {
+    if (doc.getElementById('ds-trial-style')) return;
+    var st = doc.createElement('style');
+    st.id = 'ds-trial-style';
+    st.textContent = [
+      '.ds-trial{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:999px;background:#ECFDF5;color:#15803D;border:1px solid #A7F3D0;font-size:11.5px;font-weight:800;white-space:nowrap}',
+      '.ds-trial.off{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}',
+      '.ds-trial.member{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}',
+      '.ds-eb-wrap{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}',
+      '.ds-eb{width:100%;max-width:430px;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.35);padding:22px 20px 18px;font-family:inherit;color:#0F172A}',
+      '.ds-eb h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.4}',
+      '.ds-eb .ds-eb-badge{display:inline-block;background:#DC2626;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px;margin-bottom:8px}',
+      '.ds-eb p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#334155}',
+      '.ds-eb .ds-eb-price{margin-top:12px;padding:12px 14px;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0}',
+      '.ds-eb .ds-eb-price b{font-size:24px;font-weight:900;color:#15803D;letter-spacing:-.03em}',
+      '.ds-eb .ds-eb-price s{color:#94A3B8;font-size:13px;margin-left:6px}',
+      '.ds-eb .ds-eb-price span{display:block;font-size:11.5px;color:#166534;font-weight:700;margin-top:2px}',
+      '.ds-eb ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.75;color:#334155}',
+      '.ds-eb .ds-eb-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}',
+      '.ds-eb a.ds-eb-btn{display:block;text-align:center;text-decoration:none;padding:11px 12px;border-radius:10px;font-size:13.5px;font-weight:800}',
+      '.ds-eb a.pri{background:#15803D;color:#fff}',
+      '.ds-eb a.sec{background:#F1F5F9;color:#0F172A;border:1px solid #CBD5E1}',
+      '.ds-eb .ds-eb-x{position:absolute;top:10px;right:12px;border:0;background:transparent;font-size:20px;color:#94A3B8;cursor:pointer}',
+      '.ds-eb .ds-eb-foot{margin-top:10px;font-size:11px;color:#94A3B8;text-align:center}'
+    ].join('\n');
+    doc.head.appendChild(st);
+  }
+  function openEarlyBird(reason) {
+    ensureTrialCss();
+    try { var old = doc.querySelector('.ds-eb-wrap'); if (old) old.remove(); } catch (e) { /* 무시 */ }
+    var why = reason === 'print'
+      ? 'A4 1장 PDF · 보고서 저장은 정회원 기능입니다.'
+      : reason === 'margin'
+        ? '보수적 마지노선 입찰가(3안)는 정회원 기능입니다.'
+        : '무료 체험 ' + TRIAL.limit + '회를 모두 사용하셨습니다.';
+    var wrap = doc.createElement('div');
+    wrap.className = 'ds-eb-wrap';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML =
+      '<div class="ds-eb" style="position:relative">' +
+      '<button type="button" class="ds-eb-x" aria-label="닫기">×</button>' +
+      '<span class="ds-eb-badge">얼리버드 · 선착순 ' + EARLY_BIRD.seats + '명</span>' +
+      '<h3>' + esc(why) + '<br>첫 달 ' + EARLY_BIRD.price + '으로 계속 쓰세요</h3>' +
+      '<div class="ds-eb-price"><b>월 ' + EARLY_BIRD.price + '</b><s>정가 월 ' + EARLY_BIRD.listPrice + '</s>' +
+      '<span>얼리버드 정회원 · 선착순 ' + EARLY_BIRD.seats + '명 한정 (첫 달 이후 월 ' + EARLY_BIRD.listPrice + ')</span></div>' +
+      '<ul>' +
+      '<li>수도권 저평가 경매·공매 물건 <b>주 2회</b> 발굴 리포트</li>' +
+      '<li>보수·기본·공격 <b>입찰가 3안</b> + 배당표</li>' +
+      '<li>5종 1장 계산기 <b>무제한</b> · A4 PDF 저장·인쇄</li>' +
+      '<li>권리분석·실거래·건축물대장 자동 조회 무제한</li>' +
+      '</ul>' +
+      '<div class="ds-eb-btns">' +
+      '<a class="ds-eb-btn pri" href="' + EARLY_BIRD.kakao + '" target="_blank" rel="noopener">💬 카카오톡으로 바로 가입하기</a>' +
+      '<a class="ds-eb-btn sec" href="mailto:' + EARLY_BIRD.mail + '?subject=' + encodeURIComponent('[LLANO 얼리버드 정회원] 첫 달 19,000원 신청') + '&body=' + encodeURIComponent('성함 / 연락처 / 물건 관심 지역을 적어 보내주세요.\n\n· 얼리버드 첫 달 19,000원 (정가 월 49,000원)\n· 선착순 30명\n') + '">✉️ 메일로 신청 (' + EARLY_BIRD.mail + ')</a>' +
+      '<a class="ds-eb-btn sec" href="#apply" data-eb-apply="1">📝 사이트 신청 폼으로 이동</a>' +
+      '</div>' +
+      '<div class="ds-eb-foot">가입·결제 확인 후 정회원 링크를 보내 드립니다 · 언제든 해지할 수 있습니다</div>' +
+      '</div>';
+    doc.body.appendChild(wrap);
+    var x = wrap.querySelector('.ds-eb-x');
+    if (x) x.onclick = function () { wrap.remove(); };
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap) { wrap.remove(); return; }
+      var ap = e.target.closest ? e.target.closest('[data-eb-apply]') : null;
+      if (ap) {
+        wrap.remove();
+        try {
+          var t = doc.getElementById('apply') || doc.getElementById('ctaMember');
+          if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var m = doc.getElementById('memo') || doc.getElementById('fName');
+          if (m && m.focus) setTimeout(function () { m.focus(); }, 400);
+        } catch (err) { /* 무시 */ }
+      }
+    });
+    return wrap;
+  }
 
   // ───────────────────────── 사건번호 → 사이트에 등록된 분석 물건
   //   대법원 경매정보는 공개 API가 없지만, LLANO에 이미 조사·등록된 물건은 사건번호로
@@ -6724,6 +7130,27 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var L = state.lookup.summary;
       var U = unitInfo(state.lookup);
       var bt = bestTrade(state.lookup);
+      var nb = state.lookup.bldg || {};
+      // ⓪ 비주거(상업·업무·근생) 건물 — 주거 실거래가를 시세로 쓰지 않았다는 것을 먼저 밝힙니다.
+      if (state.lookup.marketAllowed === false || nb.nonResidential) {
+        rows.push('<div class="ds-src-row err">🏢 <b>상업·업무용(비주거) 건물</b>' +
+          (nb.mainPurps ? ' — 주용도 <b>' + esc(nb.mainPurps) + '</b>' : '') +
+          '<br>' + esc(state.lookup.marketBlockedReason || '상업·업무용(비주거) 건물은 주거 실거래가와 달라 시세를 자동 대입하지 않았습니다. 토지·수익가치 기준으로 직접 입력해 주세요.') + '</div>');
+        if (nb.ok) {
+          var bbits = [];
+          if (nb.platArea) bbits.push('대지 <b>' + num3(nb.platArea) + '㎡</b>');
+          if (nb.totArea) bbits.push('연면적 <b>' + num3(nb.totArea) + '㎡</b>');
+          if (nb.bcRat) bbits.push('건폐율 ' + nb.bcRat + '%');
+          if (nb.vlRat) bbits.push('용적률 ' + nb.vlRat + '%');
+          if (nb.grndFlrCnt) bbits.push('지상 ' + nb.grndFlrCnt + '층');
+          if (nb.useAprDay) bbits.push('사용승인 ' + dateKo(nb.useAprDay));
+          if (nb.zones && nb.zones.length) bbits.push(nb.zones.join(' · '));
+          if (bbits.length) rows.push('<div class="ds-src-row ds-hit">📐 건축물대장 실측 — ' + bbits.join(' · ') + '</div>');
+        }
+        if (bt && bt.median) {
+          rows.push('<div class="ds-src-row warn">아래 수치는 <b>' + esc((state.lookup.geo || {}).dong || '동') + ' 전체 주거 실거래</b> 통계입니다. 이 건물의 시세가 아니므로 <b>참고용</b>으로만 보세요.</div>');
+        }
+      }
       // ① 이 호의 실제 전용면적 (건축물대장 전유면적)
       if (U) {
         var who = unitLabel(U);
@@ -6858,6 +7285,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         ' title="주소를 복사한 뒤 그 사이트 검색창에 붙여넣으세요">' + esc(q[0]) + ' ↗</a>';
     }).join('');
     html += '<button type="button" class="ds-quick-cp" data-ds="copyaddr">📋 주소 복사</button>';
+    html += trialChipHtml();
     if (a || c) {
       html += '<span class="ds-quick-note">대상: <b>' + esc((c ? c + ' · ' : '') + (a || '')) + '</b></span>';
     }
@@ -7115,11 +7543,22 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var u = unitInfo(j);
     var t = bestTrade(j);
     var market = t && t.median ? t.median : 0;
+    // 비주거(상업·업무·근생) 건물 — 같은 동네 주거 실거래가를 시세로 넣지 않습니다.
+    //  예: 서초동 1317-14(제1종근린생활시설)에 아파트 중위 14.5억이 들어가는 오류를 막습니다.
+    var nonResi = !!((j && j.marketAllowed === false) || (b && b.nonResidential));
+    state.marketBlocked = nonResi;
+    if (nonResi) state.marketNote = 'nonresi';
     if (j.addr && ('addr' in v) && !opts.keepAddr && !hit) v.addr = j.addr;
     if ('caseNo' in v && !hit && String(v.caseNo || '') === String((defaults(state.type) || {}).caseNo || '\u0000')) v.caseNo = '';
     if ('use' in v && !hit) {
       var purp = b && b.mainPurps ? b.mainPurps : '';
-      if (u) {
+      if (nonResi) {
+        // 비주거 건물은 건축물대장 주용도 + 연면적을 그대로 적습니다(주거 평형으로 바꾸지 않음).
+        var nrUse = (b && b.mainPurps) ? b.mainPurps : '';
+        if (b && b.totArea) nrUse += (nrUse ? ' · ' : '') + '연면적 ' + Math.round(b.totArea).toLocaleString('ko-KR') + '㎡';
+        else if (b && b.platArea) nrUse += (nrUse ? ' · ' : '') + '대지 ' + Math.round(b.platArea).toLocaleString('ko-KR') + '㎡';
+        if (nrUse) v.use = nrUse;
+      } else if (u) {
         // 건축물대장 전유면적(호별 실제 전용면적)이 확인되면 그 값을 그대로 씁니다.
         var nm = purp && !/공동주택/.test(purp) ? purp : (/아파트/.test(String(u.unitBldNm || '')) ? '아파트' : (purp || '아파트'));
         v.use = nm + ' ' + u.unitArea + '㎡';
@@ -7137,7 +7576,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (b.zones && b.zones.length) v.zone = b.zones.join(' / ');
         if (b.mainPurps) v.use = b.mainPurps + (b.hhldCnt ? ' ' + Number(b.hhldCnt).toLocaleString('ko-KR') + '세대' : '');
       }
-    } else if (t && t.median && !(hit && hit.market)) {
+    } else if (t && t.median && !nonResi && !(hit && hit.market)) {
       v.market = t.median;
     }
     var ob = j.onbid && j.onbid.ok ? (j.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
@@ -7146,7 +7585,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (ob) {
         if (ob.appraisal) { v.appraisal = ob.appraisal; state.appraisalAuto = false; }
         if (typeof ob.fails === 'number') v.fails = ob.fails;
-      } else if (market && !(hit && hit.appraisal) && (state.appraisalAuto || String(v.appraisal) === String(def.appraisal))) {
+      } else if (market && !nonResi && !(hit && hit.appraisal) && (state.appraisalAuto || String(v.appraisal) === String(def.appraisal))) {
         // 대법원 감정가는 공개 API가 없습니다. 예시값(또는 앞서 시세로 채운 값)이면 주변 시세(중위)로 임시 적용합니다.
         v.appraisal = market;
         state.appraisalAuto = true;
@@ -7157,10 +7596,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       v.market = ob.appraisal;
       state.marketNote = 'appraisal';
     }
-    if (state.type === 'buy' && market && String(v.price) === String(def.price)) v.price = market;
+    if (state.type === 'buy' && market && !nonResi && String(v.price) === String(def.price)) v.price = market;
     // 매도 예상가가 예시값 그대로면, 매입가와 동떨어진 수익률이 나오지 않도록 현재 시세로 맞춰 둡니다.
-    if (state.type === 'buy' && market && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
-    if (state.type === 'sell' && market && String(v.ask) === String(def.ask)) v.ask = market;
+    if (state.type === 'buy' && market && !nonResi && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
+    if (state.type === 'sell' && market && !nonResi && String(v.ask) === String(def.ask)) v.ask = market;
+    // 비주거 건물이면 예시값·앞 주소에서 들어온 시세를 지웁니다(직접 입력하게 비워 둠).
+    if (nonResi) {
+      ['market', 'price', 'saleAfter', 'ask'].forEach(function (k) { if (k in v) v[k] = 0; });
+      if (state.type === 'auction' && !(ob && ob.appraisal)) { if ('appraisal' in v) v.appraisal = 0; state.appraisalAuto = false; }
+    }
 
     // ── 공공데이터로 확인되지 않는 예시값은 새 주소의 실제 값처럼 남기지 않습니다.
     //    조회로 채우지 못했는데 칸에 기본 예시값이 그대로 있으면 0으로 비웁니다.
@@ -7444,6 +7888,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         state.lookup = j;
         state.lookupState = 'ok';
         state.lookupAt = Date.now();
+        // 무료 체험 1회 — 같은 주소는 다시 세지 않습니다. 3회를 다 쓰면 다음 조회는 안내로 막습니다.
+        var trial = TRIAL.use('addr:' + String(addr).replace(/\s+/g, ''));
+        if (!trial.ok) {
+          state.lookup = null;
+          state.lookupState = 'error';
+          state.lookupError = '무료 체험 ' + TRIAL.limit + '회를 모두 사용하셨습니다. 얼리버드 정회원(첫 달 19,000원)으로 계속 쓰실 수 있습니다.';
+          paintSrc();
+          openEarlyBird('trial');
+          return;
+        }
         applyLookup(j, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
         render();
       })
@@ -8067,6 +8521,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       return;
     }
     if (kind === 'print' || kind === 'save') {
+      // 무료 체험 3회를 다 쎼거나 비회원이 1장 출력을 누를 때 → 얼리버드 정회원 안내
+      if (!TRIAL.can()) { openEarlyBird('print'); return; }
+      var pass = TRIAL.use('output:' + state.type + ':' + (state.vals.addr || state.vals.caseNo || ''));
+      if (!pass.ok) { openEarlyBird('print'); return; }
       var html = staticHtml();
       if (kind === 'save') {
         var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
@@ -8208,6 +8666,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     looksRoadLike: looksRoadLike,
     openJuso: openJuso,
     looksComplete: looksComplete,
+    trial: TRIAL,
+    openEarlyBird: openEarlyBird,
     get state() { return state; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
