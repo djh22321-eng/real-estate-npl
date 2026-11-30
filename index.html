@@ -2286,7 +2286,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
       <a href="https://open.kakao.com/o/sJNeXgZi" target="_blank" rel="noopener" style="background:#15803D;color:#fff;text-decoration:none;font-size:13px;font-weight:900;border-radius:9px;padding:10px 16px;white-space:nowrap">💬 카카오톡으로 가입</a>
       <a href="mailto:llanodiscovery@naver.com?subject=%5BLLANO%20%EC%96%BC%EB%A6%AC%EB%B2%84%EB%93%9C%20%EC%A0%95%ED%9A%8C%EC%9B%90%5D%20%EC%B2%AB%20%EB%8B%AC%2019%2C000%EC%9B%90%20%EC%8B%A0%EC%B2%AD" style="background:#fff;color:#15803D;border:1px solid #86EFAC;text-decoration:none;font-size:13px;font-weight:900;border-radius:9px;padding:10px 16px;white-space:nowrap">✉️ 메일로 신청</a>
     </div>
-    <script>document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{var T=window.DIAG5&&window.DIAG5.trial;var el=document.getElementById('ebTrial');if(el&&T){el.textContent=T.unlimited()?(T.isAdmin()?'제한 없음':'정회원'):(T.left()+'/'+T.limit+'회');}}catch(e){}},900);});</script>
+    <script>document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{var T=window.DIAG5&&window.DIAG5.trial;var el=document.getElementById('ebTrial');if(el&&T){el.textContent=T.unlimited()?(T.isAdmin()?'제한 없음':'정회원'):(T.left()>=T.limit?'3회 모두 남아 있음':(T.left()+'회 남음'));}}catch(e){}},900);});</script>
     <div class="form-grid">
       <div class="panel">
         <h3>주문 · 문의서</h3>

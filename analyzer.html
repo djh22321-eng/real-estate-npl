@@ -15371,12 +15371,15 @@ table.tbl tr.base td{background:var(--amber-soft)}
       const sp = new URLSearchParams(location.search || '');
       if (sp.get('view') !== 'rights') return;
       const addr = sp.get('addr') || '';
+      // 5종 계산기의 「등기부 권리분석기 열기」로 들어온 경우 — 먼저 권리분석 화면으로 전환합니다.
+      //   (전환하지 않으면 결과가 숨은 화면에서 계산되어 사용자가 볼 수 없습니다)
+      showView('rights');
       if (!addr) return;
       const box = $('#rights-addr-result');
       if (box && box.innerHTML.trim()) return;   // diag5 핸드오프가 이미 실행됨
       const inp = $('#rights-addr');
       if (inp) inp.value = addr;
-      setTimeout(() => { try { lookupAddress(); } catch (e) { /* 무시 */ } }, 60);
+      setTimeout(() => { try { lookupAddress(); } catch (e) { /* 무시 */ } }, 80);
     } catch (e) { /* 무시 */ }
   }
 
