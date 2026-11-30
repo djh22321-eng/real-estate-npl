@@ -94,7 +94,7 @@
             ['예상 순수익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / months)]
           ],
           income: [['예상 매도가', sale], ['임차보증금 승계', 0]],
-          cost: [['낙찰가', bid], ['취득세 ' + fmt(s.taxRate) + '%', acq], ['등기·이전', reg],
+          cost: [['낙찰가', bid], ['취득세 ' + fmt1(s.taxRate) + '%', acq], ['등기·이전', reg],
             ['명도비', won(s.evict)], ['실사·기타', won(s.dd)], ['인수 보증금', deposit],
             ['매도 수수료', fee]],
           profit: profit, roi: roi, annual: roi * 12 / months,
@@ -337,6 +337,7 @@
     var b = j.bldg && j.bldg.ok ? j.bldg : null;
     var t = bestTrade(j);
     if (j.addr && ('addr' in v)) v.addr = j.addr;
+    if ('caseNo' in v && String(v.caseNo || '') === String((defaults(state.type) || {}).caseNo || '\u0000')) v.caseNo = '';
     if ('use' in v) {
       var use = b && b.mainPurps ? b.mainPurps : '';
       if (t && t.avgArea) use += (use ? ' ' : '') + Math.round(t.avgArea) + '㎡';
@@ -421,8 +422,9 @@
     if (opts.type !== 'npl') state.images = {};
     applyInputs();
     if (!el.__dsBound) { bind(); el.__dsBound = true; }
-    render();
     var q = String(state.vals.addr || '').trim();
+    if (state.lookup && q && q === state.lookupAddr) applyLookup(state.lookup);
+    render();
     if (q && q !== state.lookupAddr && !/(타경|타채|타합|타기)/.test(q)) runLookup(q);
   }
 
