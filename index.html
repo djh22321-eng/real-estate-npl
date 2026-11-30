@@ -1221,6 +1221,8 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
 .topbar .wrap{gap:14px}
 .topbar .topnav{min-width:0}
 .cta-group .cta{height:36px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+/* 상단 필터가 붙어 있으면 스크롤할 때 물건 표 제목·첫 줄을 가립니다 → 흐름에 두기 */
+#portalFilter.pf{position:static;top:auto;box-shadow:none}
 /* 도구 타일 9개 → 8칸 + 마지막 서류센터 전폭 */
 .tool-grid .tool-wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:14px;min-height:0;padding:13px 16px}
 .tool-grid .tool-wide .tool-ico{font-size:20px}
