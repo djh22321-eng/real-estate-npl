@@ -5224,6 +5224,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
 
 
+
+
+
+
+
 <!-- SHEET5:START -->
 <style id="ds-style">
 /* LLANO 5종 자동계산 양식 — 화면·A4 인쇄 공용 (밝은 바탕 · 진한 글씨 · 큰 글자) */
@@ -6382,7 +6387,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   var state = {
     type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
-    caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false
+    caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false,
+    paste: null, roadAddr: ''
   };
   var root = null;
 
@@ -6520,8 +6526,39 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     '.ds-reg-miss{margin-top:6px;padding:7px 10px;background:#FFF7ED;border:1px solid #C2410C;border-radius:8px;color:#9A3412;font-weight:800;word-break:keep-all}',
     '.ds-reg-note{margin-top:6px;font-size:11.5px;color:#475569}',
     '.ds-reg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
-    '.ds-searchwrap{display:flex;align-items:center;gap:8px;width:100%}',
+    '.ds-searchwrap{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
     '.ds-searchwrap #dSheetAddr,.ds-searchwrap #c5Addr{flex:1 1 auto!important;width:auto!important;min-width:0}',
+    /* 그리드 칸(min-width:auto)이 100% 입력칸+버튼 폭을 밀어내 390px에서 30px 넘치던 문제 — 칸을 0부터 줄어들게 */
+    '.d-sheet-bar>*,.c5-bar>*{min-width:0}',
+    '.ds-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;padding:8px 9px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:9px}',
+    '.ds-quick-lb{font-size:11.5px;font-weight:900;color:#0F2A24;margin-right:2px}',
+    '.ds-quick-a{display:inline-block;padding:6px 10px;border:1.5px solid #15803D;border-radius:8px;background:#fff;color:#14532D;font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap}',
+    '.ds-quick-a:hover{background:#F0FDF4}',
+    '.ds-quick-cp{border:1.5px solid #94A3B8;background:#fff;color:#334155;border-radius:8px;padding:5px 9px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}',
+    '.ds-quick-cp:hover{background:#F1F5F9}',
+    '.ds-quick-note{flex:1 1 100%;font-size:11.5px;font-weight:800;color:#15803D;line-height:1.5;word-break:keep-all}',
+    '.ds-quick-note:empty{display:none}',
+    '.ds-fact{margin:0 0 9px;border:1.5px solid #15803D;border-radius:10px;background:#fff;overflow:hidden}',
+    '.ds-fact-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 8px;padding:7px 11px;background:#F0FDF4;border-bottom:1px solid #BBE5C9;font-size:13px;font-weight:900;color:#14532D;word-break:keep-all}',
+    '.ds-fact-h span{font-size:11px;font-weight:800;color:#15803D;white-space:normal;text-align:right;flex:1 1 160px;min-width:0;word-break:keep-all;line-height:1.5}',
+    '.ds-fact-g{display:grid;grid-template-columns:1fr 1fr;gap:0}',
+    '.ds-fact-r{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 11px;border-bottom:1px solid #E2E8F0;font-size:12.5px;min-width:0}',
+    '.ds-fact-r .k{color:#475569;font-weight:800;white-space:nowrap;flex:none}',
+    '.ds-fact-r .v{color:#0F172A;font-weight:900;text-align:right;word-break:keep-all;min-width:0}',
+    '.ds-fact-r .v em{font-style:normal;font-size:11px;font-weight:800;color:#475569}',
+    '.ds-fact-n{padding:7px 11px;font-size:11.5px;color:#334155;font-weight:700;line-height:1.55;background:#F8FAFC;word-break:keep-all}',
+    '.ds-fact-n b{color:#0F172A}',
+    '.ds-fact-sub{padding:6px 11px;font-size:11.5px;color:#334155;line-height:1.75;background:#F8FAFC;border-top:1px solid #E2E8F0;word-break:keep-all}',
+    '.ds-fact-sub b{color:#0F172A}',
+    '.ds-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}',
+    '.ds-tbl th{background:#F1F5F9;border-bottom:1.5px solid #94A3B8;padding:5px 4px;font-weight:900;color:#334155;font-size:11.5px;white-space:nowrap}',
+    '.ds-tbl td{border-bottom:1px solid #E2E8F0;padding:5px 4px;font-weight:800;color:#0F172A;text-align:center;font-variant-numeric:tabular-nums;word-break:keep-all}',
+    '.ds-tbl td em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#64748B;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ds-tbl td.money{text-align:right;white-space:nowrap}',
+    '.ds-tbl tr:last-child td{border-bottom:0}',
+    '.ds-tbl .none{text-align:center;font-weight:800;color:#9A3412;background:#FFF7ED}',
+    '.ds-juso-box{width:100%;height:420px;border:1px solid #CBD5E1;border-radius:8px;overflow:auto;background:#F8FAFC}',
+    '.ds-juso-box .ds-empty{padding:18px;font-size:12.5px;line-height:1.7}',
     '.ds-search{flex:none;height:48px;padding:0 18px;border-radius:9px;border:1.5px solid #15803D;background:#15803D;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}',
     '.ds-search:hover{background:#0F2A24;border-color:#0F2A24}',
     '.ds-search:active{transform:translateY(1px)}',
@@ -6535,7 +6572,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     '.ds-gnote{padding:5px 7px;margin:0 0 4px;font-size:10.5px;font-weight:800;color:#9A3412;background:#FFF7ED;border-bottom:1px solid #FDBA74;line-height:1.45;word-break:keep-all}',
     '.ds-kv.txt{font-size:14px!important;white-space:normal!important;line-height:1.3}',
     '.ds-need-box{margin-top:8px;padding:10px 12px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.6;word-break:keep-all}',
-    '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}.ds-search{height:46px;padding:0 14px;font-size:14px}}',
+    '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}.ds-search{height:46px;padding:0 13px;font-size:13.5px}.ds-quick-a{padding:6px 8px;font-size:11.5px}.ds-fact-g{grid-template-columns:1fr}.ds-fact-r{padding:6px 9px}.ds-tbl{font-size:12px}.ds-tbl th,.ds-tbl td{padding:5px 3px}}',
     '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal{display:none!important}}'
   ].join('\n');
 
@@ -6641,7 +6678,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
   // ── 공공데이터로 확인되지 않는 값 안내 (5종 공통)
   var NEED = {
-    auction: '채권최고액·선순위 채권·임차보증금은 등기부 기준입니다. 공공데이터로 확인되지 않는 값은 비워 두었으니 <b>「등기부 붙여넣기 자동채움」</b>이나 직접 입력으로 채워 주세요.',
+    auction: '채권최고액·선순위 채권·임차보증금은 등기부 기준입니다. 공공데이터로 확인되지 않는 값은 비워 두었으니 <b>「경매·등기부 붙여넣기 자동채움」</b>이나 직접 입력으로 채워 주세요.',
     npl: '채권원금·양수가·질권대출은 등기부·채권명세서 기준으로 직접 입력해 주세요. 주소 조회로는 채워지지 않습니다.',
     develop: '토지비·공사비·분양가는 공공데이터에 없는 <b>예시값</b>입니다. 실제 값을 넣으면 총사업비·사업이익이 바로 다시 계산됩니다.',
     buy: '월 임대료·매도 예상가는 공공데이터에 없습니다. 월 임대료를 넣으면 임대수익·Cap Rate가 계산됩니다.',
@@ -6667,20 +6704,30 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       rows.push('<div class="ds-src-hit">🏷️ 사건번호 <b>' + esc(hit.caseNo) + '</b> → <b>' + esc(hit.name) + '</b>' +
         (bits.length ? '<span>' + esc(bits.join(' · ')) + '</span>' : '') + '</div>');
     }
-    if (state.lookupState === 'loading') {
+    if (state.lookupState === 'road') {
+      var rd = state.roadAddr || state.lookupAddr || curAddr();
+      rows.push('<div class="ds-src-row warn">🛣️ <b>도로명 주소</b>로 보입니다: ' + esc(rd) + '</div>');
+      rows.push('<div class="ds-src-row">국토부 무료 공공데이터에는 <b>도로명→지번 자동 변환</b> API가 없습니다. ' +
+        '<b>[🔎 주소로 지번 찾기]</b>를 누르고 주소를 고르면 지번으로 바꿔 바로 조회합니다. ' +
+        '지번을 이미 알면 <b>‘신월동 52-13’</b>처럼 동과 번지를 넣어 주세요.</div>' +
+        '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="juso">🔎 주소로 지번 찾기(무료)</button>' +
+        '<a class="ds-regpaste" href="https://map.kakao.com/?q=' + encodeURIComponent(rd) + '" target="_blank" rel="noopener">🗺️ 지도에서 지번 보기</a>' +
+        '<a class="ds-regpaste" href="https://www.juso.go.kr/" target="_blank" rel="noopener">📮 도로명주소 안내</a></div>');
+    } else if (state.lookupState === 'loading') {
       rows.push('<div class="ds-src-row loading">🔎 국토부 실거래가·건축물대장·온비드 공매를 조회하는 중입니다…</div>');
     } else if (state.lookupState === 'error') {
       rows.push('<div class="ds-src-row err">⚠️ ' + esc(state.lookupError || '조회하지 못했습니다.') + '</div>' +
-        '<div class="ds-src-row">숫자는 그대로 두고 직접 고쳐 계산할 수 있습니다. 대법원 경매정보·국토부 실거래가에서 확인한 값을 넣어 주세요.</div>');
+        '<div class="ds-src-row">숫자는 그대로 두고 직접 고쳐 계산할 수 있습니다. 대법원 경매정보·국토부 실거래가에서 확인한 값을 넣어 주세요.</div>' +
+        '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="juso">🔎 도로명·지번 주소 찾기</button></div>');
     } else if (state.lookup && state.lookup.summary) {
       var L = state.lookup.summary;
       var U = unitInfo(state.lookup);
       var bt = bestTrade(state.lookup);
       // ① 이 호의 실제 전용면적 (건축물대장 전유면적)
       if (U) {
-        var who = ((U.unitBldNm || '') + ' ' + (U.dongNm || '') + ' ' + (U.hoNm || '')).replace(/\s+/g, ' ').trim();
+        var who = unitLabel(U);
         rows.push('<div class="ds-src-row ds-unit">🏢 <b>' + esc(who) + '</b> 전용 <b>' + fmtA(U.unitArea) + '㎡</b>' +
-          (U.matched ? ' <em>건축물대장 전유면적</em>' : ' <em>건축물대장(동 단위 면적 동일)</em>') + '</div>');
+          (U.matched ? ' <em>건축물대장 전유면적</em>' : ' <em>건축물대장 이 호</em>') + '</div>');
       } else if (state.lookup.geo && (state.lookup.geo.dongNm || state.lookup.geo.hoNm)) {
         var ur = (state.lookup.unit && state.lookup.unit.reason) || '전유면적을 찾지 못했습니다.';
         rows.push('<div class="ds-src-row warn">ℹ️ ' + esc((state.lookup.geo.dongNm || '') + ' ' + (state.lookup.geo.hoNm || '')).trim() + ' 호별 전용면적: ' + esc(ur) + '</div>');
@@ -6744,7 +6791,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var from = L.sources && L.sources.length ? '출처 · ' + L.sources.join(' / ') : '';
       var rightsAddr = String(state.lookup.addr || (state.vals || {}).addr || '');
       rows.push('<div class="ds-acts2"><a class="ds-rights" href="' + esc(rightsLink(rightsAddr)) + '" data-rights-addr="' + esc(rightsAddr) + '">📑 등기부 권리분석기 열기</a>' +
-        '<button type="button" class="ds-regpaste" data-ds="registry">📋 등기부 붙여넣기 자동채움</button></div>');
+        '<button type="button" class="ds-regpaste" data-ds="registry">📋 경매·등기부 붙여넣기 자동채움</button></div>');
       rows.push('<div class="ds-src-row from">' +
         esc(String(state.lookup.fetchedAt || '').replace('T', ' ').slice(0, 16)) + ' 조회' + (from ? ' · ' + esc(from) : '') + '</div>');
     } else {
@@ -6755,10 +6802,255 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       rows.join('') + '</div>';
   }
 
+  /* ───────────────────────── 주소 조회 결과 카드
+     · 바로 위: 대법원 경매정보 · 옥션원 · 인터넷등기소 바로가기(주소 복사)
+     · 결과 아래: 「📋 해당 지번 상세 정보」(건축물대장) + 「📊 최근 실거래 내역」표 */
+  function pad2s(x) { x = parseInt(x, 10) || 0; return (x < 10 ? '0' : '') + x; }
+  function dateKo(v) {
+    var s = String(v || '').replace(/\D/g, '');
+    return s.length === 8 ? s.slice(0, 4) + '.' + s.slice(4, 6) + '.' + s.slice(6) : String(v || '').trim();
+  }
+  function monthKo(v) { return String(v || '').slice(0, 7).replace('-', '.'); }
+  function num3(v) { return Math.round(Number(v) || 0).toLocaleString('ko-KR'); }
+  function curAddr() {
+    var a = (state.lookup && state.lookup.addr) || (state.vals || {}).addr || state.addr || '';
+    return String(a).trim();
+  }
+  function curCase() { return String((state.vals || {}).caseNo || state.caseNo || '').trim(); }
+
+  function copyText(txt) {
+    try {
+      if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+        global.navigator.clipboard.writeText(String(txt));
+        return true;
+      }
+    } catch (e) { /* 아래 예비 경로 */ }
+    try {
+      var ta = doc.createElement('textarea');
+      ta.value = String(txt);
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      doc.body.appendChild(ta);
+      ta.select();
+      var ok = doc.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function note(txt) {
+    var el = doc.getElementById('ds-quick-note');
+    if (!el) return;
+    el.textContent = String(txt || '');
+    if (el.__timer) clearTimeout(el.__timer);
+    el.__timer = setTimeout(function () { el.textContent = ''; }, 6000);
+  }
+
+  var QUICK_LINKS = [
+    ['⚖️ 대법원 경매 확인', 'https://www.courtauction.go.kr/'],
+    ['🔍 옥션원/경매 검색', 'https://www.auction1.co.kr/'],
+    ['📑 등기부등본 열람(인터넷등기소)', 'https://www.iros.go.kr/PMainJ.jsp']
+  ];
+  function quickHtml() {
+    var a = curAddr(), c = curCase();
+    var html = '<div class="ds-quick" id="ds-quickbar"><span class="ds-quick-lb">경매·등기 바로가기</span>';
+    html += QUICK_LINKS.map(function (q) {
+      return '<a class="ds-quick-a" href="' + q[1] + '" target="_blank" rel="noopener" data-quick="1"' +
+        ' title="주소를 복사한 뒤 그 사이트 검색창에 붙여넣으세요">' + esc(q[0]) + ' ↗</a>';
+    }).join('');
+    html += '<button type="button" class="ds-quick-cp" data-ds="copyaddr">📋 주소 복사</button>';
+    if (a || c) {
+      html += '<span class="ds-quick-note">대상: <b>' + esc((c ? c + ' · ' : '') + (a || '')) + '</b></span>';
+    }
+    html += '<span class="ds-quick-note" id="ds-quick-note"></span></div>';
+    return html;
+  }
+  function quickBlock() { return '<div id="ds-quick">' + quickHtml() + '</div>'; }
+
+  // 「📋 해당 지번 상세 정보」 — 건축물대장이 돌려주는 값을 빠짐없이 정리합니다.
+  function specCardHtml(j) {
+    if (!j || !j.bldg) return '';
+    var b = j.bldg;
+    var u = unitInfo(j);
+    var g = (j.geo || {});
+    var rows = [];
+    var add = function (k, v) {
+      var s = (v === undefined || v === null ? '' : String(v)).trim();
+      if (s && s !== '-' && s !== '0') rows.push([k, s]);
+    };
+    if (b.ok) {
+      var nmMain = b.name || (u && u.unitBldNm) || '';
+      add('건물명', nmMain || '건축물대장에 이름 없음');
+      add('주용도', [b.mainPurps, b.etcPurps].filter(Boolean).join(' · '));
+      if (u) add('전유면적', fmtA(u.unitArea) + '㎡ <em>' + esc(unitLabel(u)) + '</em>');
+      else if (g.dongNm || g.hoNm) add('전유면적', '확인 안 됨');
+      add('대지면적', b.platArea ? num3(b.platArea) + '㎡' : '');
+      add('건축면적', b.archArea ? num3(b.archArea) + '㎡' : '');
+      add('연면적', b.totArea ? num3(b.totArea) + '㎡' : '');
+      add('건폐율 / 용적률', [b.bcRat ? b.bcRat + '%' : '', b.vlRat ? b.vlRat + '%' : ''].filter(Boolean).join(' / '));
+      add('사용승인일', dateKo(b.useAprDay));
+      add('세대수 / 호수', [b.hhldCnt ? num3(b.hhldCnt) + '세대' : '', b.hoCnt ? num3(b.hoCnt) + '호' : ''].filter(Boolean).join(' / '));
+      add('층수', (b.grndFlrCnt || b.ugrndFlrCnt) ? '지상 ' + (b.grndFlrCnt || '-') + '층 / 지하 ' + (b.ugrndFlrCnt || '-') + '층' : '');
+      add('구조', b.strct);
+      add('용도지역', (b.zones || []).join(' · '));
+      add('도로명주소', b.roadAddr);
+      add('건축물대장', [b.regstrKind, (b.buildingCount > 1 ? '이 지번 건물 ' + b.buildingCount + '동' : '')].filter(Boolean).join(' · '));
+      if (b.ambiguous) {
+        // 여러 동이어도 대지·건폐율·용적률은 같은 필지 값입니다.
+        add('대지면적(이 지번)', b.platAreaAll ? num3(b.platAreaAll) + '㎡' : '');
+        add('건폐율 / 용적률(이 지번)', [b.bcRatAll ? b.bcRatAll + '%' : '', b.vlRatAll ? b.vlRatAll + '%' : ''].filter(Boolean).join(' / '));
+        var mineKey = '';
+        if (u && u.unitBldNm && b.byName) {
+          mineKey = Object.keys(b.byName).filter(function (k) {
+            return k === u.unitBldNm || k.indexOf(u.unitBldNm) >= 0 || u.unitBldNm.indexOf(k) >= 0;
+          })[0] || '';
+        }
+        if (mineKey) {
+          var mine = b.byName[mineKey] || {};
+          if (mine.totArea) add('이 단지 연면적', num3(Math.round(mine.totArea)) + '㎡');
+          if (mine.hhld) add('이 단지 세대수', num3(mine.hhld) + '세대 <em>' + esc(mineKey) + '</em>');
+        }
+      }
+      var rc = b.recap;
+      if (rc && (rc.mainBldCnt > 1 || (rc.hhldCnt && b.hhldCnt && rc.hhldCnt !== b.hhldCnt))) {
+        add('단지 전체(총괄표제부)', [rc.mainBldCnt ? rc.mainBldCnt + '개 동' : '', rc.hhldCnt ? num3(rc.hhldCnt) + '세대' : '', rc.totArea ? num3(rc.totArea) + '㎡' : ''].filter(Boolean).join(' · '));
+      }
+    }
+    var sub = '';
+    if (b.ok && b.ambiguous && b.byName) {
+      var list = Object.keys(b.byName).slice(0, 6).map(function (k) {
+        var x = b.byName[k] || {};
+        var bits = [x.dongs ? x.dongs + '동' : '', x.hhld ? num3(x.hhld) + '세대' : '', x.totArea ? num3(Math.round(x.totArea)) + '㎡' : ''].filter(Boolean).join(' · ');
+        return '<b>' + esc(k) + '</b>' + (bits ? ' (' + esc(bits) + ')' : '');
+      });
+      sub = '<div class="ds-fact-sub">이 지번에 주건축물 <b>' + num3(b.buildingCount) + '동</b>이 있어 대지·연면적·세대수는 동별로 다릅니다. ' +
+        (u && u.unitBldNm ? '<b>' + esc(u.unitBldNm) + '</b> 기준으로 확인했습니다.<br>' : '주소에 <b>동·호</b>를 함께 적으면 그 호 기준으로 확인합니다.<br>') + list.join(' / ') +
+        (!b.platAreaAll && b.platAreaAll === 0 ? '<br>※ 건축물대장 표제부에 이 지번의 <b>대지면적·건폐율·용적률</b>이 없습니다(집합건물·대지권). 토지이음(eum.go.kr)에서 확인하세요.' : '') + '</div>';
+    }
+    if (!b.ok) {
+      sub = '<div class="ds-fact-sub">⚠️ 건축물대장에서 이 지번 건물을 확인하지 못했습니다. ' + esc(b.reason || '') +
+        '<br>도로명이 아닌 <b>지번</b>(예: 인천 부평구 부평동 442-17)으로 다시 조회해 보세요.</div>';
+    } else if (!rows.length) {
+      sub = '<div class="ds-fact-sub">건축물대장이 이 지번의 상세 값을 돌려주지 않았습니다. (미등기 건물·산 지번일 수 있습니다)</div>';
+    }
+    var jibun = g.jibun ? ('지번 ' + esc(g.jibun) + (g.platGbCd === '1' ? ' (산)' : '')) : '';
+    return '<div class="ds-fact" id="ds-spec">' +
+      '<div class="ds-fact-h">📋 해당 지번 상세 정보<span>' + (jibun ? jibun + ' · ' : '') + '건축물대장</span></div>' +
+      (rows.length ? '<div class="ds-fact-g">' + rows.map(function (r) {
+        return '<div class="ds-fact-r"><span class="k">' + esc(r[0]) + '</span><span class="v">' + r[1] + '</span></div>';
+      }).join('') + '</div>' : '') +
+      sub +
+      '<div class="ds-fact-n">출처 · 국토교통부 건축HUB 건축물대장(표제부·총괄표제부·지역지구·전유공용면적). 표제부 값과 실제 현황은 다를 수 있습니다.</div></div>';
+  }
+
+  // 「📊 최근 실거래 내역」 — 같은 지번·같은 평형 우선, 최대 5건.
+  function tradePick(j) {
+    var t = (j && j.trades) || {};
+    var rank = { unit: 3, jibun: 2, dong: 1 };
+    var best = null;
+    ['apt', 'offi', 'rh'].forEach(function (k) {
+      var s = t[k];
+      if (!s || !s.ok) return;
+      var cands = [];
+      if (s.sameUnit && s.sameUnit.count) cands.push({ kind: 'unit', stat: s.sameUnit, label: s.label, type: k });
+      if (s.sameJibun && s.sameJibun.count) cands.push({ kind: 'jibun', stat: s.sameJibun, label: s.label, type: k });
+      if (s.recent && s.recent.length) cands.push({ kind: 'dong', stat: s, label: s.label, type: k });
+      cands.forEach(function (o) {
+        o.score = (rank[o.kind] || 1) * 1000 + Math.min(999, o.stat.count || 0);
+        if (!best || o.score > best.score) best = o;
+      });
+    });
+    return best;
+  }
+  function tradeCardHtml(j) {
+    if (!j || !j.trades) return '';
+    var pick = tradePick(j);
+    var u = unitInfo(j);
+    var g = (j.geo || {});
+    var head = '<thead><tr><th>계약월</th><th>층</th><th>전용면적</th><th>거래금액</th></tr></thead>';
+    var body = '';
+    var cap = '';
+    var note2 = '';
+    if (!pick) {
+      body = '<tr><td class="none" colspan="4">최근 6개월 실거래 신고 내역이 없습니다.</td></tr>';
+      cap = '<span>국토부 실거래가</span>';
+      var anyReason = '';
+      ['apt', 'offi', 'rh'].forEach(function (k) { var s = (j.trades || {})[k]; if (!anyReason && s && s.reason) anyReason = String(s.reason); });
+      note2 = '<div class="ds-fact-n">' + esc(anyReason || '이 동·기간에 실거래 신고가 없습니다.') + '</div>';
+    } else {
+      var rows = (pick.stat.recent || []).slice();
+      var sameArea = false;
+      if (pick.kind !== 'unit' && u && u.unitArea) {
+        var near = rows.filter(function (r) { return Math.abs((Number(r.area) || 0) - u.unitArea) <= 5; });
+        if (near.length) { rows = near; sameArea = true; }
+      }
+      rows.sort(function (a, b) { return String(b.ymd || '') < String(a.ymd || '') ? -1 : 1; });
+      var total = rows.length;
+      rows = rows.slice(0, 5);
+      body = rows.map(function (r) {
+        var nmTag = (pick.kind === 'dong' && r.name) ? '<em>' + esc(r.name) + '</em>' : '';
+        return '<tr><td>' + monthKo(r.ymd) + nmTag + '</td><td>' + (r.floor ? esc(r.floor) + '층' : '—') +
+          '</td><td>' + (r.area ? fmtA(r.area) + '㎡' : '—') + '</td><td class="money" title="' + num3(r.amount) + '원">' + won2(r.amount) + '</td></tr>';
+      }).join('');
+      var who = ((pick.stat.name ? pick.stat.name + ' ' : '') + (pick.stat.jibun || '')).trim();
+      if (pick.kind === 'unit') {
+        cap = '같은 지번 <b>' + esc(who) + '</b> · 같은 평형 ' + fmtA(pick.stat.area || (u && u.unitArea) || 0) + '㎡ ' + num3(pick.stat.count) + '건 중 최근 ' + rows.length + '건';
+      } else if (pick.kind === 'jibun') {
+        cap = '같은 지번 <b>' + esc(who || (g.jibun || '')) + '</b> ' + num3(pick.stat.count) + '건 중 최근 ' + rows.length + '건' + (sameArea ? ' · 같은 평형 우선' : '');
+      } else {
+        cap = '<b>' + esc(g.dong || '동') + ' 전체</b> ' + num3(pick.stat.count) + '건 중 최근 ' + rows.length + '건 · 다른 단지·평형 포함';
+      }
+      if (pick.stat.median) cap += ' · 중위 ' + won2(pick.stat.median);
+      if (pick.kind === 'dong' && g.jibun) {
+        note2 = '<div class="ds-fact-n">⚠️ 이 지번(<b>' + esc(g.jibun) + '</b>)의 최근 6개월 실거래가 없어 <b>동 전체</b> 값을 보여 줍니다. 다른 단지·평형이 섞여 있으니 위 표의 면적·건물명을 꼭 확인하세요.</div>';
+      } else if (total > rows.length) {
+        note2 = '<div class="ds-fact-n">최근 ' + total + '건 중 ' + rows.length + '건만 표시했습니다. 매각·매입 전 국토부 실거래가에서 전체 내역을 확인하세요.</div>';
+      }
+    }
+    return '<div class="ds-fact" id="ds-trade">' +
+      '<div class="ds-fact-h">📊 최근 실거래 내역<span>' + cap + '</span></div>' +
+      '<table class="ds-tbl">' + head + '<tbody>' + body + '</tbody></table>' + note2 + '</div>';
+  }
+
+  // 붙여넣기로 읽은 경매·등기 값 요약 카드
+  function pasteHtml(p) {
+    if (!p) return '';
+    var rows = [];
+    if (p.caseNo) rows.push(['사건번호', esc(p.caseNo) + (p.court ? ' <em>' + esc(p.court) + '</em>' : '')]);
+    if (p.appraisal) rows.push(['감정가', won2(p.appraisal)]);
+    if (p.low) rows.push(['최저가', won2(p.low) + (p.appraisal ? ' <em>' + pct(p.low / p.appraisal) + '</em>' : '')]);
+    if (p.fails >= 0) rows.push(['유찰', p.fails + '회']);
+    if (p.bidDate) rows.push(['매각기일', esc(p.bidDate)]);
+    if (p.cancelBase) rows.push(['말소기준일', esc(p.cancelBase)]);
+    if (p.maxClaim) rows.push(['근저당 채권최고액', won2(p.maxClaim) + (p.maxClaimCount > 1 ? ' <em>' + p.maxClaimCount + '건 합계</em>' : '')]);
+    if (p.deposit) rows.push(['임차인 보증금', won2(p.deposit)]);
+    if (p.seizure) rows.push(['가압류·압류', won2(p.seizure) + (p.seizureCount > 1 ? ' <em>' + p.seizureCount + '건</em>' : '')]);
+    if (p.unitArea) rows.push(['전유면적', fmtA(p.unitArea) + '㎡']);
+    if (!rows.length) return '';
+    return '<div class="ds-fact" id="ds-paste">' +
+      '<div class="ds-fact-h">📋 붙여넣기로 읽은 경매·등기 정보<span>원문과 대조 필수</span></div>' +
+      '<div class="ds-fact-g">' + rows.map(function (r) {
+        return '<div class="ds-fact-r"><span class="k">' + esc(r[0]) + '</span><span class="v">' + r[1] + '</span></div>';
+      }).join('') + '</div>' +
+      '<div class="ds-fact-n">읽은 값으로 계산표를 채웠습니다. 금액·날짜는 <b>경매정보 원문</b>과 반드시 대조하세요. ' +
+      '<button type="button" class="ds-quick-cp" data-ds="paste-clear">이 정보 지우기</button></div></div>';
+  }
+  function factsHtml() {
+    return specCardHtml(state.lookup) + tradeCardHtml(state.lookup) + pasteHtml(state.paste);
+  }
+  function factsBlock() { return '<div id="ds-facts">' + factsHtml() + '</div>'; }
+  function paintPaste() {
+    if (!root) return;
+    var f = root.querySelector('#ds-facts');
+    if (f) f.outerHTML = factsBlock();
+  }
+
   function paintSrc() {
     if (!root) return;
+    var q = root.querySelector('#ds-quick');
+    if (q) q.outerHTML = quickBlock();
     var box = root.querySelector('#ds-src');
     if (box) box.outerHTML = srcHtml();
+    var f = root.querySelector('#ds-facts');
+    if (f) f.outerHTML = factsBlock();
   }
 
   function bestTrade(j) {
@@ -6802,6 +7094,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function unitInfo(j) {
     var u = j && j.unit;
     return u && u.ok && n(u.unitArea) > 0 ? u : null;
+  }
+  // "별장양지쉐르빌A동 A동 202" 처럼 건물명에 동 이름이 이미 들어 있으면 한 번만 씁나다.
+  function unitLabel(u) {
+    if (!u) return '';
+    var bld = String(u.unitBldNm || '').trim();
+    var dong = String(u.dongNm || '').trim();
+    var ho = String(u.hoNm || '').trim();
+    if (bld && dong && bld.replace(/\s+/g, '').slice(-dong.length) === dong.replace(/\s+/g, '')) dong = '';
+    return (bld + ' ' + dong + ' ' + ho).replace(/\s+/g, ' ').trim();
   }
 
   function applyLookup(j, opts) {
@@ -6996,6 +7297,89 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (item.size && 'use' in v && 'use' in d && v.use !== d.use && /^\S+ \d+㎡$/.test(String(v.use))) v.use = d.use;
   }
 
+  function openJuso() {
+    try {
+      var old = doc.getElementById('ds-juso-modal');
+      if (old) old.remove();
+      var hint = curAddr();
+      var box = doc.createElement('div');
+      box.id = 'ds-juso-modal';
+      box.className = 'ds-reg-modal';
+      box.innerHTML =
+        '<div class="ds-reg-card" role="dialog" aria-label="도로명·지번 주소 찾기">' +
+        '<div class="ds-reg-h">🔎 도로명·지번 주소 찾기' +
+        '<button type="button" class="ds-reg-x" data-ds="juso-close" aria-label="닫기">✕</button></div>' +
+        '<p class="ds-reg-p">도로명 주소를 검색해 목록에서 주소를 고르면 <b>지번주소</b>로 바꿔 바로 조회합니다. ' +
+        '(무료 주소 검색 · 키 필요 없음)</p>' +
+        '<div id="ds-juso-box" class="ds-juso-box"><div class="ds-empty">주소 검색을 불러오는 중입니다…</div></div>' +
+        '<div class="ds-reg-btns">' +
+        '<a class="ds-regpaste" href="https://map.kakao.com/?q=' + encodeURIComponent(hint || '') + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>' +
+        '<a class="ds-regpaste" href="https://map.naver.com/p/search/' + encodeURIComponent(hint || '') + '" target="_blank" rel="noopener">🧭 네이버지도</a>' +
+        '<a class="ds-regpaste" href="https://www.juso.go.kr/" target="_blank" rel="noopener">📮 도로명주소 안내</a>' +
+        '<button type="button" class="ds-btn" data-ds="juso-close">닫기</button></div></div>';
+      doc.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        if (e.target === box) { box.remove(); return; }
+        var b = e.target.closest ? e.target.closest('[data-ds]') : null;
+        if (b && b.getAttribute('data-ds') === 'juso-close') box.remove();
+      });
+      loadPostcode(function (ok) {
+        if (ok) return;
+        var host = doc.getElementById('ds-juso-box');
+        if (host) host.innerHTML = '<div class="ds-empty">주소 검색을 불러오지 못했습니다(인터넷 연결 확인).<br>위 <b>카카오맵</b>에서 주소를 검색하면 지번을 볼 수 있으니, 그 지번을 위 주소칸에 넣어 주세요.</div>';
+      });
+    } catch (e) { /* 무시 */ }
+  }
+
+  // 카카오 우편번호(주소 검색) — 무료·키 없음. 고른 주소의 지번으로 바로 조회합니다.
+  function loadPostcode(cb) {
+    function embed() {
+      var host = doc.getElementById('ds-juso-box');
+      if (!host || !(global.kakao && global.kakao.Postcode)) { cb(false); return; }
+      try {
+        new global.kakao.Postcode({
+          oncomplete: function (data) {
+            var road = String((data && data.roadAddress) || '').trim();
+            var jibun = String((data && (data.jibunAddress || data.autoJibunAddress)) || '').trim();
+            var pick = jibun || road;
+            var modal = doc.getElementById('ds-juso-modal');
+            if (modal) modal.remove();
+            if (!pick) return;
+            state.roadAddr = road && road !== pick ? road : '';
+            if (state.vals && 'addr' in state.vals) state.vals.addr = pick;
+            state.addr = pick;
+            try {
+              var el = root && root.querySelector('[data-k="addr"]');
+              if (el) el.value = pick;
+            } catch (e) { /* 무시 */ }
+            syncTop(pick);
+            runAddrLookup(pick, { force: true });
+          },
+          width: '100%',
+          height: '100%'
+        }).embed(host);
+      } catch (e) { cb(false); }
+    }
+    if (global.kakao && global.kakao.Postcode) { embed(); return; }
+    try {
+      var s = doc.createElement('script');
+      s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+      s.async = true;
+      s.onload = function () { embed(); };
+      s.onerror = function () { cb(false); };
+      (doc.head || doc.body).appendChild(s);
+    } catch (e) { cb(false); }
+  }
+
+  // 도로명 주소(지번 없음)인지 — 이 경우 공공데이터로 지번을 만들 수 없어 안내합니다.
+  function looksRoadLike(v) {
+    var s = String(v || '').trim();
+    if (!s) return false;
+    if (/(동|읍|면|리|가)\s*\d+(?:-\d+)?/.test(s)) return false;   // 지번이 함께 있음
+    if (/(동|읍|면|리|가)\s*$/.test(s)) return false;              // 동 이름만
+    return /(로|길|대로|번길)\s*\d+(?:-\d+)?/.test(s);
+  }
+
   function runAddrLookup(addr, opts) {
     opts = opts || {};
     addr = String(addr === undefined || addr === null ? '' : addr).trim();
@@ -7005,6 +7389,17 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
     if (state.lookupState === 'loading' && state.lookupAddr === addr) return;
     if (!opts.force && state.lookupState === 'ok' && state.lookupAddr === addr) return;
+    // 도로명 주소는 지번으로 바꿔야 공공데이터를 조회할 수 있습니다.
+    if (!state.caseHit && looksRoadLike(addr)) {
+      state.lookup = null;
+      state.lookupState = 'road';
+      state.lookupError = '';
+      state.roadAddr = addr;
+      state.lookupAddr = addr;
+      state.lastReq = addr;
+      paintSrc();
+      return;
+    }
     if (!opts.caseItem && state.caseHit) {
       // 주소를 새로 넣었으므로 앞서 사건번호로 찾은 물건은 이 표의 대상이 아닙니다.
       // 사건번호가 채워 놓은 숫자만 골라 예시값으로 되돌려, 새 주소 결과로 다시 계산되게 합니다.
@@ -7030,6 +7425,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       .then(function (j) {
         if (state.lookupAddr !== mine) return;   // 그 사이 다른 주소를 조회했습니다.
         if (!j || j.ok !== true) {
+          if (j && j.roadName) {
+            state.lookup = null;
+            state.lookupState = 'road';
+            state.roadAddr = addr;
+            state.lookupError = '';
+            paintSrc();
+            return;
+          }
           state.lookupState = 'error';
           state.lookupError = (j && (j.reason || (j.geo && j.geo.reason) || j.error)) || '주소를 알아보지 못했습니다.';
           paintSrc();
@@ -7057,17 +7460,92 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return out;
   }
 
-  /* ───────────────────────── 등기부등본 텍스트 → 표 자동채움
-     · 채권최고액(근저당) 합계 · 가압류·압류 청구금액 합계 · 전유부분 면적만 읽습니다.
+  /* ───────────────────────── 경매정보·등기부 텍스트 → 표 자동채움
+     · 사건번호·감정가·최저가·유찰·매각기일·말소기준일·채권최고액·임차보증금·전유면적만 읽습니다.
      · 읽지 못한 항목은 건드리지 않습니다(0이나 임의값으로 덮어쓰지 않음). */
   function money(s) {
     var x = String(s || '').replace(/[^\d]/g, '');
     return x ? parseInt(x, 10) : 0;
   }
-  function parseRegistry(text) {
-    var out = { maxClaim: 0, maxClaimCount: 0, seizure: 0, seizureCount: 0, seizureUnknown: 0, unitArea: 0, lines: [] };
+  // "2억 6,100만원" · "261,000,000원" · "8,700만" → 원 단위 숫자
+  function amt(s) {
+    var t = String(s || '').replace(/,/g, '').replace(/\s+/g, '');
+    var total = 0, hit = false, m;
+    var re = /(\d+(?:\.\d+)?)(억|만|천)?/g;
+    while ((m = re.exec(t))) {
+      var v = parseFloat(m[1]);
+      if (isNaN(v)) continue;
+      hit = true;
+      total += m[2] === '억' ? v * 100000000 : m[2] === '만' ? v * 10000 : m[2] === '천' ? v * 1000 : v;
+    }
+    return hit ? Math.round(total) : 0;
+  }
+  function pickMoney(t, labels) {
+    for (var i = 0; i < labels.length; i++) {
+      var re = new RegExp('(?:' + labels[i] + ')[^0-9\\n]{0,10}([0-9][0-9,\\s억만천.]{0,26})');
+      var m = re.exec(t);
+      if (!m) continue;
+      var v = amt(m[1]);
+      if (v >= 10000) return { value: v, text: String(m[1]).trim() };
+    }
+    return null;
+  }
+  function pickDate(t, labels) {
+    for (var i = 0; i < labels.length; i++) {
+      var re = new RegExp('(?:' + labels[i] + ')[^0-9\\n]{0,12}(\\d{4})\\s*[.\\-/년]\\s*(\\d{1,2})\\s*[.\\-/월]\\s*(\\d{1,2})');
+      var m = re.exec(t);
+      if (m) return m[1] + '-' + pad2s(m[2]) + '-' + pad2s(m[3]);
+    }
+    return '';
+  }
+  function pickCaseNo(t) {
+    var m = /(\d{4})\s*타\s*([경채합기])\s*(\d{1,6})/.exec(t);
+    if (m) return m[1] + '타' + m[2] + String(parseInt(m[3], 10));
+    var m2 = /(?:사건\s*번호|관리\s*번호)[^0-9]{0,6}(\d{4})\s*[-–]\s*(\d{2,6})/.exec(t);
+    if (m2) return m2[1] + '-' + m2[2];
+    var m3 = /(20\d{2})-(\d{4,6})-(\d{2,4})/.exec(t);   // 온비드 관리번호 2026-17873-014
+    return m3 ? m3[0] : '';
+  }
+  function pickFails(t) {
+    var m = /(\d{1,2})\s*회\s*유찰/.exec(t) || /유찰\s*(?:횟수)?\s*[:：]?\s*(\d{1,2})\s*회?/.exec(t);
+    return m ? parseInt(m[1], 10) : -1;
+  }
+  // 임차보증금 — 감정가의 10%인 '입찰보증금'과 구분합니다.
+  function pickDeposit(t) {
+    var re = /(임차인?\s*보증금|보증금)[^0-9\n]{0,8}([0-9][0-9,\s억만천.]{0,24})/g, m;
+    while ((m = re.exec(t))) {
+      var pre = t.slice(Math.max(0, m.index - 12), m.index);
+      if (/입찰|공탁|낙찰|배당/.test(pre)) continue;
+      var v = amt(m[2]);
+      if (v >= 10000) return v;
+    }
+    return 0;
+  }
+
+  /* ───────────────────────── 붙여넣기 텍스트 → 경매·등기 값
+     대법원 경매정보·옥션원·딸깍경매·리치고·인터넷등기소에서 복사한 글에서
+     사건번호·감정가·최저가·유찰·매각기일·말소기준일·채권최고액·임차보증금을 나눕니다.
+     · 읽지 못한 항목은 건드리지 않습니다(0이나 임의값으로 덮어쓰지 않음). */
+  function parsePaste(text) {
+    var out = { caseNo: '', court: '', appraisal: 0, low: 0, fails: -1, bidDate: '', cancelBase: '',
+      maxClaim: 0, maxClaimCount: 0, seizure: 0, seizureCount: 0, seizureUnknown: 0,
+      deposit: 0, unitArea: 0, addr: '', lines: [] };
     var t = String(text || '').replace(/\r/g, '');
     if (!t.trim()) return out;
+
+    out.caseNo = pickCaseNo(t);
+    var mc = /([가-힣]{2,8}(?:지방법원|고등법원|가정법원|법원)(?:\s*[가-힣]{2,4}지원)?)/.exec(t);
+    if (mc) out.court = mc[1].replace(/\s+/g, ' ').trim();
+    var ap = pickMoney(t, ['감정평가액', '감정가격', '감정가', '감정\\s*평가액']);
+    if (ap) out.appraisal = ap.value;
+    var lo = pickMoney(t, ['최저매각가격', '최저입찰가격', '최저입찰가', '최저매각가', '최저가']);
+    if (lo) out.low = lo.value;
+    out.fails = pickFails(t);
+    out.bidDate = pickDate(t, ['매각기일', '입찰기일', '매각일자', '매각일']);
+    out.cancelBase = pickDate(t, ['말소기준권리', '말소기준일', '말소기준', '등기말소기준']);
+    out.deposit = pickDeposit(t);
+    var maddr = /소재지\s*[:：]?\s*([^\n]{4,90})/.exec(t);
+    if (maddr) out.addr = maddr[1].trim();
 
     // ① 근저당 채권최고액 — "채권최고액  금 240,000,000원" (줄바꿈·'금' 표기 허용)
     var reClaim = /채권\s*최고액[^\d]{0,20}?([\d,]{4,})\s*원/g;
@@ -7111,6 +7589,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
     return out;
   }
+  // 예전 이름(global.DIAG5.parseRegistry) 그대로 쓸 수 있게 남깁니다.
+  function parseRegistry(text) { return parsePaste(text); }
 
   function setField(k, val) {
     if (!state.vals || !(k in state.vals)) return false;
@@ -7128,31 +7608,81 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
   function applyRegistry() {
     var box = doc.getElementById('ds-reg-text');
-    var res = parseRegistry(box ? box.value : '');
+    var res = parsePaste(box ? box.value : '');
     var done = [];
     var miss = [];
-    if (res.maxClaimCount) {
-      if (setField('maxClaim', res.maxClaim)) done.push('채권최고액 ' + res.maxClaimCount + '건 합계 <b>' + won2(res.maxClaim) + '</b> → 채권최고액');
-      else miss.push('채권최고액(이 계산표에는 해당 칸이 없음)');
-    } else miss.push('근저당 채권최고액');
-    if (res.seizureCount) {
-      if (setField('senior', res.seizure)) done.push('가압류·압류 ' + res.seizureCount + '건 <b>' + won2(res.seizure) + '</b> → 선순위 채권·보증금');
-      else miss.push('가압류·압류(이 계산표에는 해당 칸이 없음)');
-    } else miss.push('가압류·압류 금액' + (res.seizureUnknown ? ' (' + res.seizureUnknown + '건은 금액 표시 없음)' : ''));
+    var isNpl = state.type === 'npl';
+    var put = function (k, val, label) {
+      if (setField(k, val)) { done.push(label); return true; }
+      if (!isNpl) miss.push(label.replace(/ <b>[^<]*<\/b>/g, '') + '(이 계산표에는 그 칸이 없음)');
+      return false;
+    };
+
+    // ① 사건번호 — 경매·NPL
+    if (res.caseNo) put('caseNo', res.caseNo, '사건번호 <b>' + esc(res.caseNo) + '</b>' + (res.court ? ' <span>(' + esc(res.court) + ')</span>' : ''));
+    else if (!isNpl) miss.push('사건번호');
+
+    // ② 감정가
+    if (res.appraisal) {
+      if (setField('appraisal', res.appraisal)) { state.appraisalAuto = false; done.push('감정가 <b>' + won2(res.appraisal) + '</b>'); }
+      else if (!isNpl) miss.push('감정가(이 계산표에는 그 칸이 없음)');
+    } else if (!isNpl) miss.push('감정가');
+
+    // ③ 유찰 횟수 — 없으면 감정가·최저가 비율로 계산(유찰 저감 30%)
+    var fails = res.fails, derived = false;
+    if (fails < 0 && res.appraisal && res.low && res.low < res.appraisal) {
+      fails = Math.max(0, Math.round(Math.log(res.low / res.appraisal) / Math.log(0.7)));
+      derived = true;
+    }
+    if (fails >= 0) put('fails', fails, '유찰 <b>' + fails + '회</b>' + (derived ? ' <span>(감정가·최저가로 계산)</span>' : ''));
+    else if (!isNpl) miss.push('유찰 횟수');
+
+    // ④ 근저당 채권최고액
+    if (res.maxClaimCount) put('maxClaim', res.maxClaim, '채권최고액 ' + res.maxClaimCount + '건 합계 <b>' + won2(res.maxClaim) + '</b> → 채권최고액');
+    else if (!isNpl) miss.push('근저당 채권최고액');
+
+    // ⑤ 가압류·압류 → 선순위
+    if (res.seizureCount) put('senior', res.seizure, '가압류·압류 ' + res.seizureCount + '건 <b>' + won2(res.seizure) + '</b> → 선순위 채권·보증금');
+    else if (res.seizureUnknown) miss.push('가압류·압류 금액(' + res.seizureUnknown + '건은 금액 표시 없음)');
+
+    // ⑥ 임차보증금
+    if (res.deposit) put('deposit', res.deposit, '임차보증금 <b>' + won2(res.deposit) + '</b> → 임차보증금');
+    else if (!isNpl) miss.push('임차인 보증금');
+
+    // ⑦ 전유면적 → 용도
     if (res.unitArea) {
       var cur = String((state.vals || {}).use || '');
       var pre = (/^([가-힣]+)/.exec(cur) || [])[1] || '전유';
       if (setField('use', pre + ' ' + res.unitArea + '㎡')) done.push('전유부분 <b>' + res.unitArea + '㎡</b> → 용도');
-      else miss.push('전유부분 면적');
-    } else miss.push('전유부분 면적');
+      else if (!isNpl) miss.push('전유부분 면적');
+    } else if (!isNpl) miss.push('전유부분 면적');
 
+    // ⑧ NPL 계산서(법원 매각표)에도 바로 넣습니다.
+    if (isNpl && global.NPLSheet && global.NPLSheet.setState) {
+      var seed = {}, put2 = [];
+      if (res.appraisal) { seed.appraisal = res.appraisal; put2.push('감정가'); }
+      if (res.maxClaim) { seed.maxClaim = res.maxClaim; put2.push('채권최고금액'); }
+      if (res.low) { seed.round3Bid = res.low; put2.push('3차 최저입찰가'); }
+      if (res.bidDate) { seed.round3 = res.bidDate.slice(2); put2.push('3차경매일'); }
+      if (put2.length) {
+        try { global.NPLSheet.setState(seed); done.push('NPL 계산서 → <b>' + put2.join(' · ') + '</b>'); } catch (e) { /* 무시 */ }
+      }
+    }
+
+    state.paste = res;
     var rep = doc.getElementById('ds-reg-report');
     if (rep) {
+      var got = [['사건번호', res.caseNo], ['감정가', res.appraisal ? won2(res.appraisal) : ''],
+        ['최저가', res.low ? won2(res.low) : ''], ['유찰', res.fails >= 0 ? res.fails + '회' : '']];
       rep.innerHTML = '<div class="ds-reg-ok">' +
         (done.length ? done.map(function (x) { return '· ' + x; }).join('<br>') : '· 읽어낸 항목이 없습니다.') + '</div>' +
+        '<div class="ds-reg-note">읽은 값: ' + got.map(function (g) { return esc(g[0]) + ' ' + (g[1] ? '<b>' + esc(String(g[1])) + '</b>' : '—'); }).join(' · ') +
+        (res.bidDate ? ' · 매각기일 <b>' + esc(res.bidDate) + '</b>' : '') +
+        (res.cancelBase ? ' · 말소기준일 <b>' + esc(res.cancelBase) + '</b>' : '') + '</div>' +
         (miss.length ? '<div class="ds-reg-miss">읽지 못해 <b>그대로 둔</b> 항목: ' + esc(miss.join(' · ')) + '</div>' : '') +
-        '<div class="ds-reg-note">등기부 원문과 반드시 대조하세요. 근저당이 여러 건이면 합계로 넣었습니다.</div>';
+        '<div class="ds-reg-note">경매정보·등기부 원문과 반드시 대조하세요. 근저당이 여러 건이면 합계로 넣었습니다.</div>';
     }
+    paintPaste();
     paint();
     return res;
   }
@@ -7165,12 +7695,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       box.id = 'ds-reg-modal';
       box.className = 'ds-reg-modal';
       box.innerHTML =
-        '<div class="ds-reg-card" role="dialog" aria-label="등기부 붙여넣기 자동채움">' +
-        '<div class="ds-reg-h">📋 등기부 붙여넣기 자동채움' +
+        '<div class="ds-reg-card" role="dialog" aria-label="경매·등기부 붙여넣기 자동채움">' +
+        '<div class="ds-reg-h">📋 경매·등기부 붙여넣기 자동채움' +
         '<button type="button" class="ds-reg-x" data-ds="registry-close" aria-label="닫기">✕</button></div>' +
-        '<p class="ds-reg-p">인터넷등기소에서 <b>등기사항전부증명서(말소사항 포함)</b>를 열어 본문을 복사해 붙여넣으세요. ' +
-        '채권최고액·가압류(압류) 청구금액·전유부분 면적만 읽어 표에 넣습니다.</p>' +
-        '<textarea id="ds-reg-text" class="ds-reg-ta" placeholder="예)\n【 을 구 】\n2  근저당권설정  채권최고액  금 240,000,000원\n3  가압류  청구금액  금 35,000,000원\n( 전유부분의 건물의 표시 ) … 84.96㎡"></textarea>' +
+        '<p class="ds-reg-p"><b>대법원 경매정보</b>·<b>옥션원</b>·<b>딸깍경매</b>·<b>리치고</b>·<b>인터넷등기소</b> 화면의 글을 그대로 복사해 붙여넣으세요. ' +
+        '사건번호 · 감정가 · 최저가 · 유찰 횟수 · 매각기일 · 말소기준일 · 근저당 채권최고액 · 임차인 보증금 · 전유면적을 한 번에 읽어 계산표에 넣습니다.</p>' +
+        '<textarea id="ds-reg-text" class="ds-reg-ta" placeholder="예) 2026타경4148  서울남부지법  감정가 261,000,000원  최저가 208,800,000원  유찰 1회\n매각기일 2026.12.04 10:00  말소기준권리 2021.05.03  전용면적 42.77㎡\n【 을 구 】 2  근저당권설정  채권최고액  금 240,000,000원\n3  임차권설정  보증금 120,000,000원"></textarea>' +
         '<div id="ds-reg-report" class="ds-reg-rep"></div>' +
         '<div class="ds-reg-btns"><button type="button" class="ds-btn pri" data-ds="registry-apply">자동 분석·채우기</button>' +
         '<button type="button" class="ds-btn" data-ds="registry-close">닫기</button></div></div>';
@@ -7289,7 +7819,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       }
     } catch (e) { keep = null; }
     if (state.type === 'npl') {
-      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + srcHtml() + needHtml() + '<div id="ds-npl-mount"></div>';
+      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + quickBlock() + srcHtml() + factsBlock() + needHtml() + '<div id="ds-npl-mount"></div>';
       mountNpl(root.querySelector('#ds-npl-mount'));
       return;
     }
@@ -7299,7 +7829,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<div class="ds-title"><span class="ds-badge">' + def.label + '</span>' +
       '<b>' + esc(state.vals.addr || def.label + ' 분석 대상') + '</b>' +
       '<span class="ds-date">작성일 ' + esc(today()) + ' · (단위 원)</span></div>' +
+      quickBlock() +
       srcHtml() +
+      factsBlock() +
       needHtml() +
       '<div class="ds-cols">' +
       '<div class="ds-left">' + def.fields.map(groupHtml).join('') +
@@ -7310,7 +7842,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '</div>' +
       '<div class="ds-actions">' +
       '<button type="button" class="ds-btn load" data-ds="lookup">🔎 실제 시세·건축정보 불러오기</button>' +
-      '<button type="button" class="ds-btn" data-ds="registry">📋 등기부 붙여넣기 자동채움</button>' +
+      '<button type="button" class="ds-btn" data-ds="registry">📋 경매·등기부 붙여넣기 자동채움</button>' +
       '<button type="button" class="ds-btn pri" data-ds="print">🖨️ A4 1장 인쇄 / PDF 저장</button>' +
       '<button type="button" class="ds-btn" data-ds="save">💾 HTML 저장</button>' +
       '<button type="button" class="ds-btn" data-ds="reset">예시값으로 초기화</button>' +
@@ -7422,6 +7954,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       }
     });
     root.addEventListener('click', function (e) {
+      var qa = e.target.closest ? e.target.closest('a[data-quick]') : null;
+      if (qa) {
+        var qv = curAddr() || curCase();
+        if (qv && copyText(qv)) note('주소를 복사했습니다 — 사이트 검색창에 붙여넣으세요: ' + qv);
+        return;
+      }
       var b = e.target.closest ? e.target.closest('[data-ds]') : null;
       if (b) { act(b.dataset.ds, b.dataset.lk); return; }
       var rl = e.target.closest ? e.target.closest('.ds-rights') : null;
@@ -7507,9 +8045,17 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
 
   function act(kind, field) {
-    if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; state.caseHit = null; state.appraisalAuto = false; state.lookup = null; state.lookupState = ''; state.lookupAddr = ''; state.lastReq = ''; state.lastCommit = ''; render(); return; }
+    if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; state.caseHit = null; state.appraisalAuto = false; state.lookup = null; state.lookupState = ''; state.lookupAddr = ''; state.lastReq = ''; state.lastCommit = ''; state.paste = null; state.roadAddr = ''; render(); return; }
     if (kind === 'recalc') { paint(); return; }
     if (kind === 'registry') { openRegistry(); return; }
+    if (kind === 'juso') { openJuso(); return; }
+    if (kind === 'paste-clear') { state.paste = null; paintPaste(); return; }
+    if (kind === 'copyaddr') {
+      var cv = curAddr() || curCase();
+      if (!cv) { note('복사할 주소가 없습니다. 주소나 사건번호를 먼저 넣어 주세요.'); return; }
+      note(copyText(cv) ? ('복사했습니다: ' + cv) : '복사하지 못했습니다. 주소를 직접 선택해 복사해 주세요.');
+      return;
+    }
     if (kind === 'lookup') {
       var v = field ? String((state.vals || {})[field] || '').trim() : '';
       if (v) lookupField(field, v);
@@ -7654,6 +8200,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     casebook: casebook,
     parseTarget: parseTarget,
     parseRegistry: parseRegistry,
+    parsePaste: parsePaste,
+    looksRoadLike: looksRoadLike,
+    openJuso: openJuso,
     looksComplete: looksComplete,
     get state() { return state; }
   };
