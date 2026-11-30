@@ -345,6 +345,7 @@
     if (!v || !j) return;
     var b = j.bldg && j.bldg.ok ? j.bldg : null;
     var t = bestTrade(j);
+    var market = t && t.median ? t.median : 0;
     if (j.addr && ('addr' in v)) v.addr = j.addr;
     if ('caseNo' in v && String(v.caseNo || '') === String((defaults(state.type) || {}).caseNo || '\u0000')) v.caseNo = '';
     if ('use' in v) {
@@ -415,7 +416,7 @@
       })
       .catch(function (e) {
         state.lookupState = 'error';
-        state.lookupError = '중계 서버에 연결하지 못했습니다. (' + ((e && e.message) || 'network') + ')';
+        state.lookupError = '조회 결과를 받지 못했습니다. (' + ((e && e.message) || 'network') + ') 잠시 뒤 다시 눌러 주세요.';
         paintSrc();
       });
   }
