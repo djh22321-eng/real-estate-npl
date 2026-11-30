@@ -3124,7 +3124,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
   };
 
-  function isReal(p) { return /타경|공매/.test(p.caseNo || '') || p.real === true; }
+  function isReal(p) { return /타경|공매/.test(p.caseNo || '') || p.agency === 'onbid' || p.real === true; }
   function listedKeys() { return Object.keys(PROPERTIES).filter(function (k) { return !PROPERTIES[k].hidden; }); }
 
   /* 유찰 회차별 최저가 — 공매는 감정가 70% 1회차에서 시작 */
@@ -3850,7 +3850,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<div class="pl-tags">' +
           '<span class="pl-tag ' + (/인수 권리 없음|인수 권리·임차인 없음/.test(p.rightsShort || '') ? 'ok' : 'warn') + '">' + R.esc(rFirst) + '</span>' +
           (areaM ? '<span class="pl-tag">' + R.esc(areaM[0].replace(/\s+/g, '')) + '</span>' : '') +
-          '<span class="pl-tag">' + (p.fails || 0) + '회 유찰</span>' +
+          (rFirst.indexOf('유찰') >= 0 ? '' : '<span class="pl-tag">' + (p.agency === 'onbid' ? '공매 1회차' : (p.fails || 0) + '회 유찰') + '</span>') +
           (tags.indexOf('급매') >= 0 ? '<span class="pl-tag warn">급매</span>' : '') +
           (tags.indexOf('경매') < 0 ? '<span class="pl-tag">시세 시뮬레이션</span>' : '') +
           (tags.indexOf('공매') >= 0 ? '<span class="pl-tag">온비드 공매</span>' : '') +
