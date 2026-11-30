@@ -430,6 +430,8 @@
         btn.title = '주소·사건번호로 바로 조회';
         btn.setAttribute('aria-label', '주소·사건번호로 바로 조회');
         btn.addEventListener('click', function () {
+          // 주소를 그대로 두고 다시 눌러도 방금 결과를 재사용하지 않고 새로 조회합니다.
+          state.searchForce = true;
           try {
             var ev = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, cancelable: true });
             inp.dispatchEvent(ev);
@@ -838,6 +840,7 @@
         }
         state.lookup = j;
         state.lookupState = 'ok';
+        state.lookupAt = Date.now();
         applyLookup(j, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
         render();
       })
@@ -1019,11 +1022,13 @@
       return;
     }
     var given = state.addr;
-    if (state.lookup && state.lookupState === 'ok' && given === state.lookupAddr) {
+    var fresh = state.lookupAt && (Date.now() - state.lookupAt) < 120000;
+    if (!state.searchForce && fresh && state.lookup && state.lookupState === 'ok' && given === state.lookupAddr) {
       applyLookup(state.lookup);
       render();
       return;
     }
+    state.searchForce = false;
     render();
     runLookup(given, { force: true });
   }
