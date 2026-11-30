@@ -9373,6 +9373,11 @@ table.tbl tr.base td{background:var(--amber-soft)}
         }
       } else if (U && bt) {
         rows.push('<div class="ds-src-row warn">⚠️ 이 지번(' + esc((state.lookup.geo || {}).jibun || '') + ')에는 최근 6개월 실거래 신고가 없습니다. 아래 수치는 <b>동 전체(다른 단지·평형 포함)</b> 기준입니다.</div>');
+      } else if (bt && bt.kind === 'dong' && state.lookup.geo && state.lookup.geo.jibun) {
+        rows.push('<div class="ds-src-row warn">⚠️ 이 지번(' + esc(state.lookup.geo.jibun) + ')의 최근 6개월 실거래 신고가 없습니다. 아래 시세는 <b>' + esc(state.lookup.geo.dong || '동') + ' 전체(다른 단지·평형 포함)</b> 중위입니다.</div>');
+      }
+      if (state.marketNote === 'appraisal') {
+        rows.push('<div class="ds-src-row warn">ℹ️ 이 지번 실거래가 없어 <b>같은 지번 공매 감정가</b>를 주변 시세 대신 넣었습니다. 감정가와 실거래 시세는 다를 수 있습니다.</div>');
       }
       rows.push('<ul class="ds-src-list">' + (L.lines || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
       var ob = state.lookup.onbid;
@@ -9512,6 +9517,11 @@ table.tbl tr.base td{background:var(--amber-soft)}
         state.appraisalAuto = true;
       }
     }
+    // 이 지번 실거래가 없는데 공매 감정가(같은 지번)가 있으면, 동 전체 중위 대신 그 감정가를 시세로 넣습니다.
+    if (state.type === 'auction' && ob && ob.appraisal && (!t || t.kind === 'dong') && !(hit && hit.market)) {
+      v.market = ob.appraisal;
+      state.marketNote = 'appraisal';
+    }
     if (state.type === 'buy' && market && String(v.price) === String(def.price)) v.price = market;
     // 매도 예상가가 예시값 그대로면, 매입가와 동떨어진 수익률이 나오지 않도록 현재 시세로 맞춰 둡니다.
     if (state.type === 'buy' && market && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
@@ -9639,6 +9649,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     state.lastReq = state.caseHit ? String(state.caseHit.caseNo || '') : addr;
     state.lookupState = 'loading';
     state.lookupError = '';
+    state.marketNote = '';
     paintSrc();
     var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr) + '&months=6';
     var mine = addr;
