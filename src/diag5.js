@@ -807,6 +807,7 @@
       var U = unitInfo(state.lookup);
       var bt = bestTrade(state.lookup);
       var nb = state.lookup.bldg || {};
+      var isNonResi = state.lookup.marketAllowed === false || !!nb.nonResidential;
       // ⓪ 비주거(상업·업무·근생) 건물 — 주거 실거래가를 시세로 쓰지 않았다는 것을 먼저 밝힙니다.
       if (state.lookup.marketAllowed === false || nb.nonResidential) {
         rows.push('<div class="ds-src-row err">🏢 <b>상업·업무용(비주거) 건물</b>' +
@@ -855,7 +856,6 @@
       if (state.marketNote === 'appraisal') {
         rows.push('<div class="ds-src-row warn">ℹ️ 이 지번 실거래가 없어 <b>같은 지번 공매 감정가</b>를 주변 시세 대신 넣었습니다. 감정가와 실거래 시세는 다를 수 있습니다.</div>');
       }
-      var isNonResi = state.lookup.marketAllowed === false || nb.nonResidential;
       var summaryLines = (L.lines || []).filter(function (t) {
         // 비주거 안내는 바로 위 카드에 이미 있으므로 요약 줄에서는 빼서 두 번 보이지 않게 합니다.
         if (isNonResi && /상업·업무용/.test(t)) return false;
