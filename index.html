@@ -5112,6 +5112,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
 
 
+
 <!-- SHEET5:START -->
 <style id="ds-style">
 /* LLANO 5종 자동계산 양식 — 화면·A4 인쇄 공용 (밝은 바탕 · 진한 글씨 · 큰 글자) */
@@ -6216,6 +6217,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     state.caseNo = opts.caseNo || '';
     if (opts.type !== 'npl') state.images = {};
     applyInputs();
+    if (!el.__dsBound) { bind(); el.__dsBound = true; }
     render();
   }
 
@@ -6265,7 +6267,6 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<button type="button" class="ds-btn" data-ds="recalc">다시 계산</button>' +
       '<span class="ds-hint">입력칸을 고치면 1원 단위로 바로 다시 계산합니다</span>' +
       '</div>' + portalHtml();
-    bind();
     paint();
   }
 

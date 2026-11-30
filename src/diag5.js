@@ -275,6 +275,7 @@
     state.caseNo = opts.caseNo || '';
     if (opts.type !== 'npl') state.images = {};
     applyInputs();
+    if (!el.__dsBound) { bind(); el.__dsBound = true; }
     render();
   }
 
@@ -324,7 +325,6 @@
       '<button type="button" class="ds-btn" data-ds="recalc">다시 계산</button>' +
       '<span class="ds-hint">입력칸을 고치면 1원 단위로 바로 다시 계산합니다</span>' +
       '</div>' + portalHtml();
-    bind();
     paint();
   }
 
