@@ -826,9 +826,9 @@
     state.lookupError = '';
     state.marketNote = '';
     paintSrc();
-    var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr) + '&months=6';
+    var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr) + '&months=6' + '&_t=' + Date.now();
     var mine = addr;
-    fetch(url, { method: 'GET', headers: { Accept: 'application/json' } })
+    fetch(url, { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (state.lookupAddr !== mine) return;   // 그 사이 다른 주소를 조회했습니다.
