@@ -6032,7 +6032,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           { k: 'bidRate', label: '예상 낙찰가율', kind: 'num', def: 85, unit: '%' }
         ] },
         { group: '권리·비용', rows: [
-          { k: 'maxClaim', label: '채권최고액', kind: 'money', def: 360000000 },
+          { k: 'maxClaim', label: '채권최고액', kind: 'money', def: 360000000,
+            need: '등기부등본의 채권최고액(근저당)을 넣어 주세요 · 근저당이 없으면 0' },
           { k: 'senior', label: '선순위 채권·보증금', kind: 'money', def: 0 },
           { k: 'deposit', label: '임차보증금', kind: 'money', def: 0 },
           { k: 'takeDeposit', label: '보증금 인수', kind: 'select', def: 'no', options: [['no', '인수 없음(소멸)'], ['yes', '인수함']] },
@@ -6042,14 +6043,25 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           { k: 'dd', label: '실사·기타', kind: 'money', def: 1000000 }
         ] },
         { group: '매도·수익', rows: [
-          { k: 'market', label: '주변 시세', kind: 'money', def: 460000000 },
+          { k: 'market', label: '주변 시세', kind: 'money', def: 460000000,
+            need: '국토부 실거래가로 확인하지 못했습니다 · 확인한 시세를 넣어 주세요' },
           { k: 'saleRatio', label: '매도가(시세 대비)', kind: 'num', def: 95, unit: '%' },
           { k: 'sellFee', label: '매도 수수료', kind: 'num', def: 0.5, unit: '%' },
           { k: 'months', label: '보유 기간', kind: 'num', def: 6, unit: '개월' }
         ] }
       ],
       calc: function (s) {
-        var minPrice = won(s.appraisal) * Math.pow(1 - n(s.cutRate) / 100, Math.max(0, n(s.fails)));
+        var ap = won(s.appraisal);
+        if (!ap) {
+          // 감정가가 없으면(예시값을 비운 상태) 숫자를 지어내지 않고 안내만 남깁니다.
+          return {
+            nd: '감정가가 없어 계산하지 않았습니다. 대법원 경매정보·온비드 매각공고의 감정가를 넣으면 최저입찰가·실투자금·순수익이 바로 계산됩니다.',
+            kpis: [['최저입찰가', '—', '감정가 입력 후 계산'], ['예상 낙찰가', '—', '감정가 입력 후 계산'],
+              ['실투자금', '—', '감정가 입력 후 계산'], ['예상 순수익', '—', '감정가 입력 후 계산']],
+            income: [], cost: [], profit: 0, roi: 0, annual: 0, notes: []
+          };
+        }
+        var minPrice = ap * Math.pow(1 - n(s.cutRate) / 100, Math.max(0, n(s.fails)));
         var bid = minPrice * n(s.bidRate) / 100;
         var acq = bid * n(s.taxRate) / 100;
         var reg = bid * n(s.regRate) / 100;
@@ -6086,25 +6098,36 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         { group: '대지·규모', rows: [
           { k: 'addr', label: '소재지', kind: 'text', def: '경기 용인시 처인구 역북동 123' },
           { k: 'zone', label: '용도지역', kind: 'text', def: '제2종일반주거지역' },
-          { k: 'land', label: '대지면적', kind: 'num', def: 1000, unit: '㎡' },
-          { k: 'far', label: '용적률', kind: 'num', def: 200, unit: '%' },
-          { k: 'buildRatio', label: '건폐율', kind: 'num', def: 60, unit: '%' },
+          { k: 'land', label: '대지면적', kind: 'num', def: 1000, unit: '㎡', need: '건축물대장에서 대지면적을 확인하지 못했습니다 · 직접 입력해 주세요' },
+          { k: 'far', label: '용적률', kind: 'num', def: 200, unit: '%', need: '용적률을 확인하지 못했습니다 · 토지이음·조례에서 확인해 넣어 주세요' },
+          { k: 'buildRatio', label: '건폐율', kind: 'num', def: 60, unit: '%', need: '건폐율을 확인하지 못했습니다 · 토지이음·조례에서 확인해 넣어 주세요' },
           { k: 'use', label: '건축 용도', kind: 'text', def: '공동주택 60세대' }
         ] },
-        { group: '사업비', rows: [
-          { k: 'landPrice', label: '토지비', kind: 'money', def: 3000000000 },
-          { k: 'buildPerPy', label: '공사비(평당)', kind: 'money', def: 4500000 },
+        { group: '사업비', note: '※ 토지비·공사비는 공공데이터에 없는 예시값입니다. 실제 값을 넣으면 총사업비·사업이익이 바로 다시 계산됩니다.', rows: [
+          { k: 'landPrice', label: '토지비', kind: 'money', def: 3000000000, eg: true },
+          { k: 'buildPerPy', label: '공사비(평당)', kind: 'money', def: 4500000, eg: true },
           { k: 'designPct', label: '설계·인허가', kind: 'num', def: 5, unit: '%공사비' },
           { k: 'financePct', label: '금융비', kind: 'num', def: 5, unit: '%' },
           { k: 'etcPct', label: '예비비·기타', kind: 'num', def: 3, unit: '%' }
         ] },
-        { group: '분양·수익', rows: [
-          { k: 'salePerPy', label: '분양가(평당)', kind: 'money', def: 12000000 },
+        { group: '분양·수익', note: '※ 분양가는 공공데이터에 없는 예시값입니다. 실제 분양가를 넣어 주세요.', rows: [
+          { k: 'salePerPy', label: '분양가(평당)', kind: 'money', def: 12000000, eg: true },
           { k: 'saleRate', label: '분양률', kind: 'num', def: 95, unit: '%' },
           { k: 'months', label: '사업 기간', kind: 'num', def: 30, unit: '개월' }
         ] }
       ],
       calc: function (s) {
+        var blank = function (msg) {
+          return {
+            nd: msg,
+            kpis: [['연면적', '—', '대지면적·용적률 입력 후 계산'], ['분양수입', '—', '분양가 입력 후 계산'],
+              ['총사업비', '—', '사업비 입력 후 계산'], ['사업이익', '—', '사업비·분양가 입력 후 계산']],
+            income: [], cost: [], profit: 0, roi: 0, annual: 0, notes: []
+          };
+        };
+        if (!n(s.land)) return blank('대지면적을 확인하지 못했습니다. 건축물대장·토지이음에서 확인한 대지면적을 넣어 주세요.');
+        if (!n(s.far)) return blank('용적률을 확인하지 못했습니다. 토지이음·지자체 조례에서 확인해 넣어 주세요.');
+        if (!n(s.salePerPy)) return blank('분양가(평당)를 넣으면 분양수입·사업이익이 계산됩니다.');
         var floorArea = n(s.land) * n(s.far) / 100;
         var floorPy = floorArea / 3.305785;
         var build = floorPy * won(s.buildPerPy);
@@ -6149,7 +6172,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           { k: 'ltv', label: 'LTV', kind: 'num', def: 60, unit: '%' },
           { k: 'rate', label: '대출 금리', kind: 'num', def: 4.5, unit: '%/년' },
           { k: 'months', label: '보유 기간', kind: 'num', def: 36, unit: '개월' },
-          { k: 'rent', label: '월 임대료', kind: 'money', def: 1500000 },
+          { k: 'rent', label: '월 임대료', kind: 'money', def: 1500000,
+            need: '월 임대료를 넣으면 임대수익·Cap Rate가 계산됩니다' },
           { k: 'vacancy', label: '공실률', kind: 'num', def: 5, unit: '%' }
         ] },
         { group: '매도 계획', rows: [
@@ -6159,6 +6183,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       ],
       calc: function (s) {
         var price = won(s.price);
+        if (!price) {
+          return {
+            nd: '매매가(또는 주변 시세)가 없어 계산하지 않았습니다. 매매가를 넣으면 대출·실투자금·수익률이 바로 계산됩니다.',
+            kpis: [['실투자금(자기자본)', '—', '매매가 입력 후 계산'], ['연 임대수익', '—', '매매가 입력 후 계산'],
+              ['Cap Rate', '—', '매매가 입력 후 계산'], ['총수익(차익+임대)', '—', '매매가 입력 후 계산']],
+            income: [], cost: [], profit: 0, roi: 0, annual: 0, notes: []
+          };
+        }
         var loan = price * n(s.ltv) / 100;
         var interest = loan * n(s.rate) / 100 * n(s.months) / 12;
         var acq = price * n(s.taxRate) / 100;
@@ -6174,7 +6206,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         return {
           kpis: [
             ['실투자금(자기자본)', fmt(equity), '대출 ' + fmt(loan) + ' · 이자 ' + fmt(interest)],
-            ['연 임대수익', fmt(rentYear), '월 ' + fmt(s.rent) + ' · 공실 ' + fmt(s.vacancy) + '%'],
+            ['연 임대수익', fmt(rentYear), n(s.rent) ? '월 ' + fmt(s.rent) + ' · 공실 ' + fmt(s.vacancy) + '%' : '월 임대료를 입력하면 계산됩니다'],
             ['Cap Rate', pct(rentYear / (price + acq + reg + won(s.other))), '매입원가 대비'],
             ['총수익(차익+임대)', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / Math.max(1, n(s.months)))]
           ],
@@ -6194,9 +6226,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         { group: '물건·가격', rows: [
           { k: 'addr', label: '소재지', kind: 'text', def: '경기 성남시 분당구 정자동 88' },
           { k: 'use', label: '용도', kind: 'text', def: '아파트 84㎡' },
-          { k: 'market', label: '주변 시세', kind: 'money', def: 500000000 },
+          { k: 'market', label: '주변 시세', kind: 'money', def: 500000000,
+            need: '국토부 실거래가로 확인하지 못했습니다 · 확인한 시세를 넣어 주세요' },
           { k: 'ask', label: '희망 매도가', kind: 'money', def: 520000000 },
-          { k: 'cost', label: '취득원가(취득세 포함)', kind: 'money', def: 400000000 },
+          { k: 'cost', label: '취득원가(취득세 포함)', kind: 'money', def: 400000000,
+            need: '취득원가(매입가)를 입력하면 차익·양도세가 계산됩니다' },
           { k: 'years', label: '보유 기간', kind: 'num', def: 3, unit: '년' }
         ] },
         { group: '비용·세금', rows: [
@@ -6207,24 +6241,42 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       ],
       calc: function (s) {
         var ask = won(s.ask), market = won(s.market), cost = won(s.cost);
+        // 취득원가는 공공데이터에 없습니다. 비어 있으면(0) 양도세·차익을 지어내지 않습니다.
+        var hasCost = cost > 0;
         var fee = ask * n(s.feeRate) / 100;
-        var gain = Math.max(0, ask - cost);
-        var tax = gain * n(s.taxRate) / 100;
+        var gain = hasCost ? Math.max(0, ask - cost) : 0;
+        var tax = hasCost ? gain * n(s.taxRate) / 100 : 0;
         var net = ask - fee - tax - won(s.other);
-        var profit = net - cost;
-        var roi = cost ? profit / cost : 0;
+        var profit = hasCost ? net - cost : 0;
+        var roi = hasCost && cost ? profit / cost : 0;
         var gap = market ? ask / market - 1 : 0;
+        var costRows = [['중개수수료', fee]];
+        if (hasCost) costRows.push(['양도세(간이)', tax]);
+        costRows.push(['말소·이사 등', won(s.other)]);
+        if (hasCost) costRows.push(['취득원가', cost]);
+        var notes = ['양도세는 보유·거주 기간, 조정대상지역 여부, 1세대1주택 비과세 등에 따라 크게 달라집니다. 국세청 홈택스 모의계산으로 확인하세요.'];
+        if (!hasCost) notes.unshift('취득원가(매입가)를 입력하면 양도세와 원가 대비 차익이 계산됩니다. 지금은 취득원가를 쓰지 않고 실수령액(양도세 제외)만 보여 줍니다.');
         return {
           kpis: [
-            ['시세 대비', (gap >= 0 ? '+' : '') + pct(gap), '시세 ' + fmt(market) + ' · 희망가 ' + fmt(ask)],
-            ['중개·세금', fmt(fee + tax + won(s.other)), '수수료 ' + fmt(fee) + ' + 양도세 ' + fmt(tax)],
-            ['실수령액', fmt(net), '매도가 − 비용·세금'],
-            ['원가 대비 차익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi / Math.max(1, n(s.years)))]
+            market
+              ? ['시세 대비', (gap >= 0 ? '+' : '') + pct(gap), '시세 ' + fmt(market) + ' · 희망가 ' + fmt(ask)]
+              : ['시세 대비', '시세 미확인', '국토부 실거래가로 시세를 찾지 못했습니다', 'txt'],
+            hasCost
+              ? ['중개·세금', fmt(fee + tax + won(s.other)), '수수료 ' + fmt(fee) + ' + 양도세 ' + fmt(tax)]
+              : ['중개·기타', fmt(fee + won(s.other)), '수수료 ' + fmt(fee) + ' + 말소·이사 등 ' + fmt(won(s.other)) + ' · 양도세는 취득원가 입력 후'],
+            ['실수령액', fmt(net), hasCost ? '매도가 − 비용·세금' : '매도가 − 중개수수료·기타 (양도세 제외)'],
+            hasCost
+              ? ['원가 대비 차익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi / Math.max(1, n(s.years)))]
+              : ['원가 대비 차익', '취득원가 미입력', '취득원가(매입가)를 넣으면 차익·수익률이 계산됩니다', 'txt']
           ],
           income: [['매도가', ask]],
-          cost: [['중개수수료', fee], ['양도세(간이)', tax], ['말소·이사 등', won(s.other)], ['취득원가', cost]],
+          cost: costRows,
           profit: profit, roi: roi, annual: roi / Math.max(1, n(s.years)),
-          notes: ['양도세는 보유·거주 기간, 조정대상지역 여부, 1세대1주택 비과세 등에 따라 크게 달라집니다. 국세청 홈택스 모의계산으로 확인하세요.']
+          noCost: !hasCost,
+          profitText: hasCost ? '' : '취득원가 입력 후 계산',
+          roiText: hasCost ? '' : '—',
+          annualText: hasCost ? '' : '—',
+          notes: notes
         };
       }
     }
@@ -6373,6 +6425,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     '.ds-search{flex:none;height:48px;padding:0 18px;border-radius:9px;border:1.5px solid #15803D;background:#15803D;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}',
     '.ds-search:hover{background:#0F2A24;border-color:#0F2A24}',
     '.ds-search:active{transform:translateY(1px)}',
+    '.ds-needbar{margin:6px 0 8px;padding:8px 10px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.55;word-break:keep-all}',
+    '.ds-needbar b{color:#7C2D12}',
+    '.ds-needbar.pre{background:#F1F5F9;border-color:#94A3B8;color:#334155}',
+    '.ds-needbar.pre b{color:#0F172A}',
+    '.ds-need{margin:-2px 0 5px;font-size:11px;font-weight:800;color:#C2410C;line-height:1.4;word-break:keep-all}',
+    '.ds-in.need{background:#FFF7ED;border-bottom-color:#C2410C}',
+    '.ds-eg{font-style:normal;font-size:10px;font-weight:900;color:#9A3412;background:#FFEDD5;border:1px solid #FDBA74;border-radius:5px;padding:1px 4px;margin-left:4px}',
+    '.ds-gnote{padding:5px 7px;margin:0 0 4px;font-size:10.5px;font-weight:800;color:#9A3412;background:#FFF7ED;border-bottom:1px solid #FDBA74;line-height:1.45;word-break:keep-all}',
+    '.ds-kv.txt{font-size:14px!important;white-space:normal!important;line-height:1.3}',
+    '.ds-need-box{margin-top:8px;padding:10px 12px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.6;word-break:keep-all}',
     '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}.ds-search{height:46px;padding:0 14px;font-size:14px}}',
     '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal{display:none!important}}'
   ].join('\n');
@@ -6477,6 +6539,22 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return eok ? eok + '억' : man.toLocaleString('ko-KR') + '만';
   }
 
+  // ── 공공데이터로 확인되지 않는 값 안내 (5종 공통)
+  var NEED = {
+    auction: '채권최고액·선순위 채권·임차보증금은 등기부 기준입니다. 공공데이터로 확인되지 않는 값은 비워 두었으니 <b>「등기부 붙여넣기 자동채움」</b>이나 직접 입력으로 채워 주세요.',
+    npl: '채권원금·양수가·질권대출은 등기부·채권명세서 기준으로 직접 입력해 주세요. 주소 조회로는 채워지지 않습니다.',
+    develop: '토지비·공사비·분양가는 공공데이터에 없는 <b>예시값</b>입니다. 실제 값을 넣으면 총사업비·사업이익이 바로 다시 계산됩니다.',
+    buy: '월 임대료·매도 예상가는 공공데이터에 없습니다. 월 임대료를 넣으면 임대수익·Cap Rate가 계산됩니다.',
+    sell: '취득원가는 공공데이터에 없습니다. <b>취득원가(매입가)</b>를 넣으면 차익·양도세가 계산됩니다.'
+  };
+  function needHtml() {
+    var live = state.lookupState === 'ok' || !!state.caseHit;
+    var t = live ? (NEED[state.type] || '')
+      : '아래 숫자는 <b>표준 예시값</b>입니다. 주소나 사건번호를 넣고 [🔎 검색]을 누르면 실제 공공데이터로 다시 채웁니다.';
+    if (!t) return '';
+    return '<div class="ds-needbar' + (live ? '' : ' pre') + '">※ ' + t + '</div>';
+  }
+
   function srcHtml() {
     var rows = [];
     var hit = state.caseHit;
@@ -6542,8 +6620,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       }
       if (state.type === 'auction' && !hit) {
         var obx = state.lookup.onbid && state.lookup.onbid.ok ? (state.lookup.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
-        if (!obx && state.lookup.trades) {
+        var btA = bestTrade(state.lookup);
+        if (!obx && btA && btA.median) {
           rows.push('<div class="ds-src-row">대법원 경매 <b>감정가</b>는 공개 API가 없어 <b>주변 시세(중위)</b>로 임시 적용했습니다. 법원 매각공고의 감정가·유찰 횟수로 고쳐 주세요.</div>');
+        } else if (!obx) {
+          rows.push('<div class="ds-src-row warn">⚠️ 감정가·주변 시세를 확인하지 못했습니다. 법원 매각공고(온비드 공매 포함)의 감정가를 직접 넣어 주세요. 확인 전에는 계산하지 않습니다.</div>');
         }
       }
       if (hit && hit.market) {
@@ -6553,7 +6634,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         rows.push('<div class="ds-src-row">' + note2 + '. 입찰 전 법원 매각공고로 다시 확인하세요.</div>');
       }
       if (state.type === 'develop' && state.lookup.bldg && state.lookup.bldg.ok) {
-        rows.push('<div class="ds-src-row">대지면적·용적률·건폐율·용도지역은 건축물대장에서 채웠습니다. <b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>');
+        var gotLand = !!(state.lookup.bldg.platArea), gotFar = !!(state.lookup.bldg.vlRat);
+        rows.push('<div class="ds-src-row' + (gotLand || gotFar ? '' : ' warn') + '">' +
+          (gotLand || gotFar
+            ? '대지면적·용적률·건폐율·용도지역 중 <b>건축물대장에서 확인된 값만</b> 채웠습니다. '
+            : '⚠️ 건축물대장에서 대지면적·용적률을 확인하지 못했습니다. ') +
+          '<b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>');
       }
       var from = L.sources && L.sources.length ? '출처 · ' + L.sources.join(' / ') : '';
       var rightsAddr = String(state.lookup.addr || (state.vals || {}).addr || '');
@@ -6673,6 +6759,45 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     // 매도 예상가가 예시값 그대로면, 매입가와 동떨어진 수익률이 나오지 않도록 현재 시세로 맞춰 둡니다.
     if (state.type === 'buy' && market && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
     if (state.type === 'sell' && market && String(v.ask) === String(def.ask)) v.ask = market;
+
+    // ── 공공데이터로 확인되지 않는 예시값은 새 주소의 실제 값처럼 남기지 않습니다.
+    //    조회로 채우지 못했는데 칸에 기본 예시값이 그대로 있으면 0으로 비웁니다.
+    var wipeIfExample = function (k) {
+      if (!(k in v)) return false;
+      if (String(v[k]) !== String(def[k])) return false;
+      v[k] = 0;
+      return true;
+    };
+    // 채권최고액은 사건번호로 찾은 물건도 공공데이터에 없습니다 — 예시값을 남기지 않습니다.
+    if (state.type === 'auction') wipeIfExample('maxClaim');
+    if (!hit) {
+      if (state.type === 'auction') {
+        // 앞 주소에서 시세로 채운 감정가도 이 주소 확인값이 아니면 지웁니다.
+        if (!market && !(ob && ob.appraisal) && state.appraisalAuto) { v.appraisal = def.appraisal; state.appraisalAuto = false; }
+        wipeIfExample('appraisal');
+        wipeIfExample('market');
+      } else if (state.type === 'buy') {
+        wipeIfExample('market');
+        wipeIfExample('price');
+        wipeIfExample('rent');
+        wipeIfExample('saleAfter');
+      } else if (state.type === 'sell') {
+        var sellMarket = market > 0;
+        wipeIfExample('market');
+        wipeIfExample('cost');
+        if (!sellMarket) wipeIfExample('ask');
+      } else if (state.type === 'develop') {
+        // 건축물대장에서 확인하지 못한 대지면적·용적률·건폐율은 예시값을 남기지 않습니다.
+        if (!(b && b.platArea)) wipeIfExample('land');
+        if (!(b && b.vlRat)) wipeIfExample('far');
+        if (!(b && b.bcRat)) wipeIfExample('buildRatio');
+        if (!(b && b.zones && b.zones.length) && String(v.zone || '') === String(def.zone || '')) v.zone = '';
+      }
+      // 용도도 건축물대장·실거래로 확인된 경우에만 남깁니다.
+      if ('use' in v && 'use' in def && !(u && u.unitArea) && !(b && b.mainPurps) && !(t && t.avgArea)) {
+        if (String(v.use || '') === String(def.use || '')) v.use = '';
+      }
+    }
   }
 
   // ── 주소·사건번호 한 번에 조회하기
@@ -7010,17 +7135,45 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (state.caseNo) state.vals.caseNo = state.caseNo;
   }
 
+  // NPL 탭: 주소만 넣었는데 용인 천리 샘플 금액이 그대로 남으면 다른 물건의 값이 이 주소의 값처럼 보입니다.
+  //   → 계산서에 저장된 제목이 지금 주소와 다르면 금액·일정을 비운 빈 계산서로 시작합니다.
+  //     (샘플은 [📑 용인 천리 샘플 불러오기] 버튼으로 언제든 복원됩니다)
+  function nplSavedTitle() {
+    try {
+      var s = JSON.parse((global.localStorage && global.localStorage.getItem('renpl.nplsheet.v1')) || 'null');
+      return s && String(s.title || '').trim();
+    } catch (e) { return ''; }
+  }
+  function nplBlankSeed(line) {
+    var s = {
+      title: line, written: today(), overview: line, exclusive: '', nearbyNote: '',
+      evalPyeong: 0, appraisal: 0, aiPlanet: 0, aiPiper: 0, minDefense: 0,
+      saleExpect: 0, nearbyAsk: 0, maxClaim: 0, salePrice: 0,
+      saleClaim: 0, principal: 0, prepaid: 0, agreedInterest: 0,
+      overdueRate: 0, overdueDays: 0, round3Bid: 0,
+      seniorMemo: 0, seniorSettle: 0, execCost: 0,
+      purchaseCost: 0, transferCost: 0, preCost: 0, postCost: 0
+    };
+    ['calcDate', 'buyPlanDate', 'balanceDate', 'auctionStart', 'dividendClose', 'round1', 'round2', 'round3', 'dividendDate']
+      .forEach(function (k) { s[k] = ''; });
+    return s;
+  }
+
   function mountNpl(box) {
     if (!global.NPLSheet) {
       box.innerHTML = '<div class="ds-empty">NPL 계산기를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</div>';
       return;
     }
-    global.NPLSheet.mount(box, {});
     var line = ((state.caseNo || '') + ' ' + (state.addr || '')).trim();
-    if (line && global.NPLSheet.setState) {
+    var seed = null;
+    if (line && nplSavedTitle() !== line) seed = nplBlankSeed(line);
+    global.NPLSheet.mount(box, seed ? { seed: seed } : {});
+    if (seed || !line) return;
+    // 같은 주소를 다시 열었으면 사용자가 넣은 값을 그대로 둡니다.
+    if (global.NPLSheet.setState) {
       var st = global.NPLSheet.state || {};
       var rest = String(st.overview || '').split('\n').slice(1).join('\n');
-      global.NPLSheet.setState({ overview: line + (rest ? '\n' + rest : ''), title: line });
+      if (!st.overview) global.NPLSheet.setState({ overview: line + (rest ? '\n' + rest : ''), title: line });
     }
   }
 
@@ -7036,7 +7189,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       }
     } catch (e) { keep = null; }
     if (state.type === 'npl') {
-      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + srcHtml() + '<div id="ds-npl-mount"></div>';
+      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + srcHtml() + needHtml() + '<div id="ds-npl-mount"></div>';
       mountNpl(root.querySelector('#ds-npl-mount'));
       return;
     }
@@ -7047,6 +7200,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<b>' + esc(state.vals.addr || def.label + ' 분석 대상') + '</b>' +
       '<span class="ds-date">작성일 ' + esc(today()) + ' · (단위 원)</span></div>' +
       srcHtml() +
+      needHtml() +
       '<div class="ds-cols">' +
       '<div class="ds-left">' + def.fields.map(groupHtml).join('') +
       '<div class="ds-note-box">' + esc(def.desc) + '</div></div>' +
@@ -7080,9 +7234,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
   function groupHtml(g) {
     return '<div class="ds-box"><div class="ds-h">' + esc(g.group) + '</div>' +
+      (g.note ? '<div class="ds-gnote">' + esc(g.note) + '</div>' : '') +
       g.rows.map(function (r) {
         var val = state.vals[r.k];
-        var inner;
+        var inner, under = '';
         if (r.kind === 'select') {
           inner = '<select class="ds-in" data-k="' + r.k + '">' + r.options.map(function (o) {
             return '<option value="' + o[0] + '"' + (String(val) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
@@ -7096,10 +7251,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
             inner = '<input class="ds-in txt" data-k="' + r.k + '" value="' + esc(val) + '"' + ph + '>';
           }
         } else {
-          inner = '<span class="ds-unit"><input class="ds-in" data-k="' + r.k + '" inputmode="decimal" value="' +
-            esc(r.kind === 'money' ? fmt(val) : String(val)) + '">' + (r.unit ? '<em>' + r.unit + '</em>' : '') + '</span>';
+          var isMoney = r.kind === 'money';
+          var empty = !!r.need && !n(val);
+          var shown = empty ? '' : (isMoney ? fmt(val) : String(val));
+          var ph2 = empty ? ' placeholder="' + esc(r.need) + '"' : '';
+          inner = '<span class="ds-unit"><input class="ds-in' + (empty ? ' need' : '') + '" data-k="' + r.k + '" inputmode="decimal" value="' +
+            esc(shown) + '"' + ph2 + '>' + (r.unit ? '<em>' + r.unit + '</em>' : '') + '</span>';
+          if (empty) under = '<div class="ds-need">※ ' + esc(r.need) + '</div>';
         }
-        return '<div class="ds-row' + (r.k === 'addr' || r.k === 'caseNo' ? ' ds-row-addr' : '') + '"><span class="ds-lb">' + esc(r.label) + '</span>' + inner + '</div>';
+        var badge = (r.eg && String(val) === String(r.def)) ? '<em class="ds-eg">예시</em>' : '';
+        return '<div class="ds-row' + (r.k === 'addr' || r.k === 'caseNo' ? ' ds-row-addr' : '') + '"><span class="ds-lb">' + esc(r.label) + badge + '</span>' + inner + '</div>' + under;
       }).join('') + '</div>';
   }
 
@@ -7180,10 +7341,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var box = root.querySelector('#ds-right');
     if (!box) return;
     var r = result();
+    var kpiHtml = '<div class="ds-kpis">' + r.kpis.map(function (k) {
+      return '<div class="ds-kpi"><div class="ds-kl">' + k[0] + '</div><div class="ds-kv' + (k[3] ? ' ' + k[3] : '') + '">' + k[1] + '</div><div class="ds-ks">' + k[2] + '</div></div>';
+    }).join('') + '</div>';
+    if (r.nd) {
+      // 필수 값이 비어 있으면 숫자를 지어내지 않고 안내만 보여 줍니다.
+      box.innerHTML = kpiHtml + '<div class="ds-need-box">※ ' + esc(r.nd) + '</div>';
+      return;
+    }
     box.innerHTML =
-      '<div class="ds-kpis">' + r.kpis.map(function (k) {
-        return '<div class="ds-kpi"><div class="ds-kl">' + k[0] + '</div><div class="ds-kv">' + k[1] + '</div><div class="ds-ks">' + k[2] + '</div></div>';
-      }).join('') + '</div>' +
+      kpiHtml +
       '<div class="ds-box"><div class="ds-h">수입</div>' +
       r.income.map(function (x) { return '<div class="ds-row"><span class="ds-lb">' + x[0] + '</span><span class="ds-v">' + fmt(x[1]) + '</span></div>'; }).join('') +
       '<div class="ds-row tot"><span class="ds-lb">수입 합계</span><span class="ds-v">' + fmt(r.income.reduce(function (a, x) { return a + x[1]; }, 0)) + '</span></div></div>' +
@@ -7191,9 +7358,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       r.cost.map(function (x) { return '<div class="ds-row"><span class="ds-lb">' + x[0] + '</span><span class="ds-v">' + fmt(x[1]) + '</span></div>'; }).join('') +
       '<div class="ds-row tot"><span class="ds-lb">지출 합계</span><span class="ds-v">' + fmt(r.cost.reduce(function (a, x) { return a + x[1]; }, 0)) + '</span></div></div>' +
       '<div class="ds-box"><div class="ds-h">수익 · 수익성</div>' +
-      '<div class="ds-row hl"><span class="ds-lb">순수익 (수입−지출)</span><span class="ds-v red">' + fmt(r.profit) + '</span></div>' +
-      '<div class="ds-row hl2"><span class="ds-lb">수익률 (투입 대비)</span><span class="ds-v">' + pct(r.roi) + '</span></div>' +
-      '<div class="ds-row"><span class="ds-lb">연환산 수익률</span><span class="ds-v red">' + pct(r.annual) + '</span></div>' +
+      '<div class="ds-row hl"><span class="ds-lb">순수익 (수입−지출)</span><span class="ds-v' + (r.profitText ? '' : ' red') + '">' + (r.profitText || fmt(r.profit)) + '</span></div>' +
+      '<div class="ds-row hl2"><span class="ds-lb">수익률 (투입 대비)</span><span class="ds-v">' + (r.roiText || pct(r.roi)) + '</span></div>' +
+      '<div class="ds-row"><span class="ds-lb">연환산 수익률</span><span class="ds-v' + (r.annualText ? '' : ' red') + '">' + (r.annualText || pct(r.annual)) + '</span></div>' +
       '</div>' +
       (r.notes && r.notes.length ? '<div class="ds-note-box">※ ' + r.notes.map(esc).join('<br>※ ') + '</div>' : '');
   }
