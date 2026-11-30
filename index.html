@@ -7173,13 +7173,19 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         }
       } else if (U && bt) {
         rows.push('<div class="ds-src-row warn">⚠️ 이 지번(' + esc((state.lookup.geo || {}).jibun || '') + ')에는 최근 6개월 실거래 신고가 없습니다. 아래 수치는 <b>동 전체(다른 단지·평형 포함)</b> 기준입니다.</div>');
-      } else if (bt && bt.kind === 'dong' && state.lookup.geo && state.lookup.geo.jibun) {
+      } else if (bt && bt.kind === 'dong' && !isNonResi && state.lookup.geo && state.lookup.geo.jibun) {
         rows.push('<div class="ds-src-row warn">⚠️ 이 지번(' + esc(state.lookup.geo.jibun) + ')의 최근 6개월 실거래 신고가 없습니다. 아래 시세는 <b>' + esc(state.lookup.geo.dong || '동') + ' 전체(다른 단지·평형 포함)</b> 중위입니다.</div>');
       }
       if (state.marketNote === 'appraisal') {
         rows.push('<div class="ds-src-row warn">ℹ️ 이 지번 실거래가 없어 <b>같은 지번 공매 감정가</b>를 주변 시세 대신 넣었습니다. 감정가와 실거래 시세는 다를 수 있습니다.</div>');
       }
-      rows.push('<ul class="ds-src-list">' + (L.lines || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
+      var isNonResi = state.lookup.marketAllowed === false || nb.nonResidential;
+      var summaryLines = (L.lines || []).filter(function (t) {
+        // 비주거 안내는 바로 위 카드에 이미 있으므로 요약 줄에서는 빼서 두 번 보이지 않게 합니다.
+        if (isNonResi && /상업·업무용/.test(t)) return false;
+        return true;
+      });
+      rows.push('<ul class="ds-src-list">' + summaryLines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
       var ob = state.lookup.onbid;
       if (ob && ob.ok && ob.items && ob.items.length) {
         rows.push('<div class="ds-src-row from">온비드 공매 후보</div><ul class="ds-src-ob">' +
