@@ -5117,6 +5117,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
 
 
+
 <!-- SHEET5:START -->
 <style id="ds-style">
 /* LLANO 5종 자동계산 양식 — 화면·A4 인쇄 공용 (밝은 바탕 · 진한 글씨 · 큰 글자) */
@@ -6264,6 +6265,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
             if (x.bidEnd) bits.push('마감 ' + String(x.bidEnd).slice(4, 6) + '.' + String(x.bidEnd).slice(6, 8));
             return '<li>' + esc(x.name) + ' <b>' + bits.join(' · ') + '</b>' + (x.sameJibun ? ' <em class="ds-same">이 지번</em>' : '') + '</li>';
           }).join('') + '</ul>';
+      }
+      if (state.type === 'develop' && state.lookup.bldg && state.lookup.bldg.ok) {
+        box += '<div class="ds-src-row">대지면적·용적률·건폐율·용도지역은 건축물대장에서 채웠습니다. <b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>';
       }
       var from = L.sources && L.sources.length ? '출처 · ' + L.sources.join(' / ') : '';
       box += '<div class="ds-src-row from">' +

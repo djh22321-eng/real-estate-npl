@@ -9133,6 +9133,9 @@ table.tbl tr.base td{background:var(--amber-soft)}
             return '<li>' + esc(x.name) + ' <b>' + bits.join(' · ') + '</b>' + (x.sameJibun ? ' <em class="ds-same">이 지번</em>' : '') + '</li>';
           }).join('') + '</ul>';
       }
+      if (state.type === 'develop' && state.lookup.bldg && state.lookup.bldg.ok) {
+        box += '<div class="ds-src-row">대지면적·용적률·건폐율·용도지역은 건축물대장에서 채웠습니다. <b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>';
+      }
       var from = L.sources && L.sources.length ? '출처 · ' + L.sources.join(' / ') : '';
       box += '<div class="ds-src-row from">' +
         esc(String(state.lookup.fetchedAt || '').replace('T', ' ').slice(0, 16)) + ' 조회' + (from ? ' · ' + esc(from) : '') + '</div>';
