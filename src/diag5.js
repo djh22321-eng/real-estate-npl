@@ -709,7 +709,7 @@
     if ('addr' in v) v.addr = item.addr || v.addr;
     if ('use' in v && item.size) {
       var m = /(아파트|오피스텔|다세대|연립|단독|상가|근린생활|토지|건물)?[^0-9]*([\d.]+)\s*㎡/.exec(String(item.size));
-      var u = (m && m[1] ? m[1] + ' ' : '') + (m && m[2] ? Math.round(parseFloat(m[2])) + '㎡' : '');
+      var u = (m && m[1] ? m[1] + ' ' : '') + (m && m[2] ? (Math.round(parseFloat(m[2]) * 100) / 100) + '㎡' : '');
       if (u) v.use = u;
     }
     if (state.type === 'auction') {
