@@ -577,6 +577,9 @@
 
   // ── 자동조회 UI([조회] 버튼 등) 스타일은 필요한 화면에만 한 번 심습니다.
   var AUTO_CSS = [
+    '.ds-paper-note{margin:8px 0 0;padding:9px 12px;border-radius:9px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:12px;font-weight:700;line-height:1.6}',
+    '.ds-paper-note b{font-weight:900}',
+    '.ds-paper-note.warn{background:#FEF2F2;border-color:#FECACA;color:#991B1B}',
     '.ds-addrwrap{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;justify-content:flex-end}',
     '.ds-addrwrap .ds-in.txt{width:auto;flex:1;min-width:110px}',
     '.ds-row-addr{flex-wrap:wrap}',
@@ -976,6 +979,22 @@
   }
   function quickBlock() { return '<div id="ds-quick">' + quickHtml() + '</div>'; }
 
+  // 조회 전·실패 상태에서 표 안의 숫자가 '이 주소의 값'으로 오해되지 않도록 밝힙니다.
+  function paperNoticeHtml() {
+    var addr = String((state.vals && state.vals.addr) || '').trim();
+    if (!addr || state.caseHit) return '';
+    if (state.lookupState === 'loading') {
+      return '<div class="ds-paper-note">🔎 <b>' + esc(addr) + '</b> 의 실제 시세·건축물대장을 조회하는 중입니다. 아래 숫자는 아직 <b>표준 예시값</b>입니다.</div>';
+    }
+    if (!state.lookupState) {
+      return '<div class="ds-paper-note">ℹ️ <b>' + esc(addr) + '</b> 의 공공데이터를 아직 불러오지 않았습니다. 아래 숫자는 <b>표준 예시값</b>이며, [🔎 실제 시세·건축정보 불러오기]를 누르면 이 주소의 실측값으로 바뀝니다.</div>';
+    }
+    if (state.lookupState === 'error' || state.lookupState === 'road') {
+      return '<div class="ds-paper-note warn">⚠️ <b>' + esc(addr) + '</b> 의 공공데이터를 반영하지 못했습니다. 아래 숫자는 <b>표준 예시값</b>이니 그대로 인쇄·저장하지 말고 직접 값을 넣어 주세요.</div>';
+    }
+    return '';
+  }
+
   // 「📋 해당 지번 상세 정보」 — 건축물대장이 돌려주는 값을 빠짐없이 정리합니다.
   function specCardHtml(j) {
     if (!j || !j.bldg) return '';
@@ -1152,6 +1171,21 @@
     if (!root) return;
     var f = root.querySelector('#ds-facts');
     if (f) f.outerHTML = factsBlock();
+    paintNotice();
+  }
+
+  // 표를 새로 그리지 않고 안내 줄만 갱신합니다(입력 중 포커스 유지).
+  function paintNotice() {
+    if (!root) return;
+    var host = root.querySelector('#ds-paper');
+    if (!host) return;
+    var el = host.querySelector('.ds-paper-note');
+    var html = paperNoticeHtml();
+    if (!html) { if (el) el.remove(); return; }
+    if (el) { el.outerHTML = html; return; }
+    var q = host.querySelector('#ds-quick');
+    if (q) q.insertAdjacentHTML('afterend', html);
+    else host.insertAdjacentHTML('afterbegin', html);
   }
 
   function paintSrc() {
@@ -1970,6 +2004,7 @@
       '<b>' + esc(state.vals.addr || def.label + ' 분석 대상') + '</b>' +
       '<span class="ds-date">작성일 ' + esc(today()) + ' · (단위 원)</span></div>' +
       quickBlock() +
+      paperNoticeHtml() +
       srcHtml() +
       factsBlock() +
       needHtml() +
