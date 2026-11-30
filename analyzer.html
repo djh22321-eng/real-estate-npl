@@ -9202,8 +9202,35 @@ table.tbl tr.base td{background:var(--amber-soft)}
     '.ds-src .ds-lk.re{position:absolute;top:7px;right:9px;font-size:11px;padding:3px 8px}',
     '.ds-src-hit{margin:2px 0 6px;padding:6px 9px;background:#DCFCE7;border:1px solid #15803D;border-radius:7px;font-weight:800;color:#14532D;word-break:keep-all}',
     '.ds-src-hit span{display:block;font-weight:700;color:#334155;font-size:11.5px;margin-top:2px}',
-    '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}}',
-    '@media print{.ds-lk{display:none!important}}'
+    '.ds-src-row.ds-unit{margin:2px 0 4px;padding:6px 9px;background:#EFF6FF;border:1px solid #1D4ED8;border-radius:7px;font-weight:800;color:#1E3A8A;word-break:keep-all}',
+    '.ds-src-row.ds-unit em{font-style:normal;font-size:11px;font-weight:700;color:#475569;margin-left:4px}',
+    '.ds-src-row.ds-hit{margin:2px 0 6px;padding:7px 9px;background:#F0FDF4;border:1.5px solid #15803D;border-radius:7px;font-weight:800;color:#14532D;word-break:keep-all}',
+    '.ds-src-row.ds-hit b{color:#0F2A24}',
+    '.ds-src-row.warn{margin:2px 0 6px;padding:6px 9px;background:#FFF7ED;border:1px solid #C2410C;border-radius:7px;font-weight:800;color:#9A3412;word-break:keep-all}',
+    '.ds-rights{display:inline-block;margin:8px 0 4px;padding:8px 14px;border-radius:9px;background:#0F2A24;color:#fff;font-size:12.5px;font-weight:900;text-decoration:none;border:1.5px solid #0F2A24}',
+    '.ds-rights:hover{background:#15803D;border-color:#15803D;color:#fff}',
+    '.ds-acts2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}',
+    '.ds-regpaste{display:inline-block;padding:8px 14px;border-radius:9px;background:#fff;color:#0F2A24;border:1.5px solid #0F2A24;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}',
+    '.ds-regpaste:hover{background:#F0FDF4}',
+    '.ds-reg-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}',
+    '.ds-reg-card{background:#fff;border-radius:14px;box-shadow:0 24px 64px rgba(15,23,42,.35);width:min(640px,100%);max-height:88vh;overflow:auto;padding:16px 18px 18px}',
+    '.ds-reg-h{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900;color:#0F172A}',
+    '.ds-reg-x{border:0;background:#F1F5F9;color:#334155;font-size:14px;font-weight:900;border-radius:8px;width:30px;height:30px;cursor:pointer}',
+    '.ds-reg-p{margin:8px 0 10px;font-size:12.5px;color:#334155;line-height:1.65}',
+    '.ds-reg-ta{width:100%;min-height:180px;border:1.5px solid #94A3B8;border-radius:10px;padding:10px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#0F172A;background:#F8FAFC;resize:vertical}',
+    '.ds-reg-ta:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 3px rgba(21,128,61,.18)}',
+    '.ds-reg-rep{margin-top:10px;font-size:12.5px;line-height:1.6}',
+    '.ds-reg-ok{padding:8px 10px;background:#F0FDF4;border:1px solid #15803D;border-radius:8px;color:#14532D;font-weight:800;word-break:keep-all}',
+    '.ds-reg-miss{margin-top:6px;padding:7px 10px;background:#FFF7ED;border:1px solid #C2410C;border-radius:8px;color:#9A3412;font-weight:800;word-break:keep-all}',
+    '.ds-reg-note{margin-top:6px;font-size:11.5px;color:#475569}',
+    '.ds-reg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
+    '.ds-searchwrap{display:flex;align-items:center;gap:8px;width:100%}',
+    '.ds-searchwrap #dSheetAddr,.ds-searchwrap #c5Addr{flex:1 1 auto!important;width:auto!important;min-width:0}',
+    '.ds-search{flex:none;height:48px;padding:0 18px;border-radius:9px;border:1.5px solid #15803D;background:#15803D;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}',
+    '.ds-search:hover{background:#0F2A24;border-color:#0F2A24}',
+    '.ds-search:active{transform:translateY(1px)}',
+    '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}.ds-search{height:46px;padding:0 14px;font-size:14px}}',
+    '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal{display:none!important}}'
   ].join('\n');
 
   function ensureCss() {
@@ -9214,6 +9241,86 @@ table.tbl tr.base td{background:var(--amber-soft)}
       st.textContent = AUTO_CSS;
       (doc.head || doc.body || doc.documentElement).appendChild(st);
     } catch (e) { /* 무시 */ }
+  }
+
+  // ── 주소·사건번호 입력칸 바로 옆 [🔎 검색] 버튼 (모바일에서도 한눈에)
+  //    index.html(#dSheetAddr)과 analyzer.html(#c5Addr) 두 화면 모두에 붙입니다.
+  function attachTopSearch() {
+    try {
+      ['dSheetAddr', 'c5Addr'].forEach(function (id) {
+        var inp = doc.getElementById(id);
+        if (!inp || inp.__dsSearch) return;
+        inp.__dsSearch = true;
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ds-search';
+        btn.textContent = '🔎 검색';
+        btn.title = '주소·사건번호로 바로 조회';
+        btn.setAttribute('aria-label', '주소·사건번호로 바로 조회');
+        btn.addEventListener('click', function () {
+          try {
+            var ev = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, cancelable: true });
+            inp.dispatchEvent(ev);
+          } catch (e) {
+            var ev2 = doc.createEvent('Event');
+            ev2.initEvent('keydown', true, true);
+            ev2.key = 'Enter';
+            inp.dispatchEvent(ev2);
+          }
+          inp.focus();
+        });
+        var wrap = doc.createElement('span');
+        wrap.className = 'ds-searchwrap';
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        wrap.appendChild(btn);
+      });
+    } catch (e) { /* 무시 */ }
+  }
+
+  // ── 등기부 권리분석기로 이어가기 (analyzer.html #rights 화면)
+  function rightsLink(addr) {
+    var a = String(addr || '').trim();
+    return 'analyzer.html?view=rights' + (a ? '&addr=' + encodeURIComponent(a) : '');
+  }
+  function openRights(addr) {
+    var inp = doc.getElementById('rights-addr');
+    if (!inp) return false;
+    var navBtn = doc.querySelector('#nav button[data-view="rights"]');
+    if (navBtn && navBtn.click) navBtn.click();
+    try {
+      if (addr) {
+        inp.value = String(addr);
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (e) { /* 무시 */ }
+    var go = doc.getElementById('btn-rights-addr');
+    if (go) setTimeout(function () { try { go.click(); } catch (e) { /* 무시 */ } }, 80);
+    return true;
+  }
+
+  // analyzer.html?view=rights&addr=주소 로 열렸을 때 그 주소로 바로 권리분석을 켭니다.
+  function initHandoff() {
+    try {
+      if (!global.location || !global.location.search) return;
+      var sp = new global.URLSearchParams(global.location.search);
+      if (sp.get('view') !== 'rights') return;
+      var addr = sp.get('addr') || '';
+      var tries = 0;
+      var tick = function () {
+        tries += 1;
+        if (doc.getElementById('rights-addr')) { openRights(addr); return; }
+        if (tries < 30) setTimeout(tick, 200);
+      };
+      tick();
+    } catch (e) { /* 무시 */ }
+  }
+
+  function initAll() {
+    ensureCss();
+    attachTopSearch();
+    initHandoff();
   }
 
   function won2(v) {
@@ -9243,6 +9350,28 @@ table.tbl tr.base td{background:var(--amber-soft)}
         '<div class="ds-src-row">숫자는 그대로 두고 직접 고쳐 계산할 수 있습니다. 대법원 경매정보·국토부 실거래가에서 확인한 값을 넣어 주세요.</div>');
     } else if (state.lookup && state.lookup.summary) {
       var L = state.lookup.summary;
+      var U = unitInfo(state.lookup);
+      var bt = bestTrade(state.lookup);
+      // ① 이 호의 실제 전용면적 (건축물대장 전유면적)
+      if (U) {
+        var who = ((U.unitBldNm || '') + ' ' + (U.dongNm || '') + ' ' + (U.hoNm || '')).replace(/\s+/g, ' ').trim();
+        rows.push('<div class="ds-src-row ds-unit">🏢 <b>' + esc(who) + '</b> 전용 <b>' + fmt1(U.unitArea) + '㎡</b>' +
+          (U.matched ? ' <em>건축물대장 전유면적</em>' : ' <em>건축물대장(동 단위 면적 동일)</em>') + '</div>');
+      }
+      // ② 이 지번·이 평형 실거래 (가장 중요 — 동 전체 평균과 섞이지 않게 따로 표시)
+      if (bt && bt.kind === 'unit') {
+        rows.push('<div class="ds-src-row ds-hit">📍 해당 지번(<b>' + esc((bt.name ? bt.name + ' ' : '') + bt.jibun) + '</b>) ' +
+          '<b>' + fmt1(bt.unitArea || bt.avgArea) + '㎡ 같은 평형</b> 최근 실거래 <b>' + fmt(bt.count) + '건</b> · ' +
+          '중위 <b>' + won2(bt.median) + '</b> · 평균 ' + won2(bt.avg) + '</div>');
+      } else if (bt && bt.kind === 'jibun') {
+        rows.push('<div class="ds-src-row ds-hit">📍 해당 지번(<b>' + esc((bt.name ? bt.name + ' ' : '') + bt.jibun) + '</b>) 실거래 <b>' + fmt(bt.count) + '건</b> · ' +
+          '중위 <b>' + won2(bt.median) + '</b> · 평균 ' + won2(bt.avg) + (bt.avgArea ? ' · 평균 ' + fmt1(bt.avgArea) + '㎡' : '') + '</div>');
+        if (U) {
+          rows.push('<div class="ds-src-row warn">⚠️ 이 호의 평형(<b>' + fmt1(U.unitArea) + '㎡</b>) 최근 6개월 실거래는 없습니다. 위 중위값은 <b>같은 지번의 다른 평형까지 섭인 값</b>입니다.</div>');
+        }
+      } else if (U && bt) {
+        rows.push('<div class="ds-src-row warn">⚠️ 이 지번(' + esc((state.lookup.geo || {}).jibun || '') + ')에는 최근 6개월 실거래 신고가 없습니다. 아래 수치는 <b>동 전체(다른 단지·평형 포함)</b> 기준입니다.</div>');
+      }
       rows.push('<ul class="ds-src-list">' + (L.lines || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
       var ob = state.lookup.onbid;
       if (ob && ob.ok && ob.items && ob.items.length) {
@@ -9273,6 +9402,9 @@ table.tbl tr.base td{background:var(--amber-soft)}
         rows.push('<div class="ds-src-row">대지면적·용적률·건폐율·용도지역은 건축물대장에서 채웠습니다. <b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>');
       }
       var from = L.sources && L.sources.length ? '출처 · ' + L.sources.join(' / ') : '';
+      var rightsAddr = String(state.lookup.addr || (state.vals || {}).addr || '');
+      rows.push('<div class="ds-acts2"><a class="ds-rights" href="' + esc(rightsLink(rightsAddr)) + '" data-rights-addr="' + esc(rightsAddr) + '">📑 등기부 권리분석기 열기</a>' +
+        '<button type="button" class="ds-regpaste" data-ds="registry">📋 등기부 붙여넣기 자동채움</button></div>');
       rows.push('<div class="ds-src-row from">' +
         esc(String(state.lookup.fetchedAt || '').replace('T', ' ').slice(0, 16)) + ' 조회' + (from ? ' · ' + esc(from) : '') + '</div>');
     } else {
@@ -9291,15 +9423,45 @@ table.tbl tr.base td{background:var(--amber-soft)}
 
   function bestTrade(j) {
     var t = (j && j.trades) || {};
-    var first = null;
-    ['apt', 'offi', 'rh'].forEach(function (k) {
-      var s = t[k];
-      if (s && s.ok && s.median) {
-        if (!first) first = s;
-        if (k === 'apt' && s.count >= 3) first = s;
-      }
+    var rank = { unit: 3, jibun: 2, dong: 1 };
+    var best = null, bestScore = -1;
+    ['apt', 'offi', 'rh'].forEach(function (k, idx) {
+      var s = tradeStat(t[k]);
+      if (!s || !s.ok || !s.median) return;
+      // 같은 지번·같은 평형 > 같은 지번 > 동 전체. 동률이면 아파트 → 오피스텔 → 연립 순서.
+      var score = (rank[s.kind] || 1) * 1000 + (s.count >= 3 ? 300 : s.count) - idx * 0.5;
+      if (score > bestScore) { bestScore = score; best = s; }
     });
-    return first;
+    return best;
+  }
+
+  // 거래 통계에서 "이 물건 기준" 값을 골라냅니다.
+  //   kind: 'unit'(같은 지번·같은 평형) > 'jibun'(같은 지번) > 'dong'(동 전체)
+  function tradeStat(s) {
+    if (!s) return null;
+    var out = {
+      label: s.label, ok: !!s.ok, count: s.count || 0, median: s.median || 0, avg: s.avg || 0,
+      avgArea: s.avgArea || 0, perPyeong: s.perPyeong || 0, name: '', jibun: '', kind: 'dong',
+      sameJibun: s.sameJibun || null, sameUnit: s.sameUnit || null, raw: s
+    };
+    var su = s.sameUnit, sj = s.sameJibun;
+    if (su && su.count) {
+      out.count = su.count; out.median = su.median; out.avg = su.avg;
+      out.avgArea = su.area || su.avgArea || s.avgArea || 0; out.perPyeong = su.perPyeong || 0;
+      out.name = su.name || ''; out.jibun = su.jibun || ''; out.kind = 'unit'; out.unitArea = su.area || 0;
+      return out;
+    }
+    if (sj && sj.count) {
+      out.count = sj.count; out.median = sj.median; out.avg = sj.avg;
+      out.avgArea = sj.avgArea || 0; out.perPyeong = sj.perPyeong || 0;
+      out.name = sj.name || ''; out.jibun = sj.jibun || ''; out.kind = 'jibun';
+    }
+    return out;
+  }
+
+  function unitInfo(j) {
+    var u = j && j.unit;
+    return u && u.ok && n(u.unitArea) > 0 ? u : null;
   }
 
   function applyLookup(j, opts) {
@@ -9308,14 +9470,22 @@ table.tbl tr.base td{background:var(--amber-soft)}
     if (!v || !j) return;
     var hit = state.caseHit || null;
     var b = j.bldg && j.bldg.ok ? j.bldg : null;
+    var u = unitInfo(j);
     var t = bestTrade(j);
     var market = t && t.median ? t.median : 0;
     if (j.addr && ('addr' in v) && !opts.keepAddr && !hit) v.addr = j.addr;
     if ('caseNo' in v && !hit && String(v.caseNo || '') === String((defaults(state.type) || {}).caseNo || '\u0000')) v.caseNo = '';
     if ('use' in v && !hit) {
-      var use = b && b.mainPurps ? b.mainPurps : '';
-      if (t && t.avgArea) use += (use ? ' ' : '') + Math.round(t.avgArea) + '㎡';
-      if (use) v.use = use;
+      var purp = b && b.mainPurps ? b.mainPurps : '';
+      if (u) {
+        // 건축물대장 전유면적(호별 실제 전용면적)이 확인되면 그 값을 그대로 씁니다.
+        var nm = purp && !/공동주택/.test(purp) ? purp : (/아파트/.test(String(u.unitBldNm || '')) ? '아파트' : (purp || '아파트'));
+        v.use = nm + ' ' + u.unitArea + '㎡';
+      } else {
+        var use = purp;
+        if (t && t.avgArea) use += (use ? ' ' : '') + Math.round(t.avgArea) + '㎡';
+        if (use) v.use = use;
+      }
     }
     if (state.type === 'develop') {
       if (b) {
@@ -9418,7 +9588,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
     state.lookupAddr = '';
     state.lookupState = item.jibun ? 'loading' : '';
     render();
-    if (item.jibun) runAddrLookup(item.jibun, { quiet: true, keepAddr: true, caseItem: item });
+    // 동·호까지 넘겨야 그 호의 전용면적(건축물대장 전유면적)까지 한 번에 확인됩니다.
+    if (item.jibun || item.addr) runAddrLookup(item.addr || item.jibun, { quiet: true, keepAddr: true, caseItem: item });
   }
 
   // 사건번호가 채워 놓은 값만 골라 예시값으로 되돌립니다(직접 고친 숫자는 그대로 둡니다).
@@ -9498,6 +9669,136 @@ table.tbl tr.base td{background:var(--amber-soft)}
     return out;
   }
 
+  /* ───────────────────────── 등기부등본 텍스트 → 표 자동채움
+     · 채권최고액(근저당) 합계 · 가압류·압류 청구금액 합계 · 전유부분 면적만 읽습니다.
+     · 읽지 못한 항목은 건드리지 않습니다(0이나 임의값으로 덮어쓰지 않음). */
+  function money(s) {
+    var x = String(s || '').replace(/[^\d]/g, '');
+    return x ? parseInt(x, 10) : 0;
+  }
+  function parseRegistry(text) {
+    var out = { maxClaim: 0, maxClaimCount: 0, seizure: 0, seizureCount: 0, seizureUnknown: 0, unitArea: 0, lines: [] };
+    var t = String(text || '').replace(/\r/g, '');
+    if (!t.trim()) return out;
+
+    // ① 근저당 채권최고액 — "채권최고액  금 240,000,000원" (줄바꿈·'금' 표기 허용)
+    var reClaim = /채권\s*최고액[^\d]{0,20}?([\d,]{4,})\s*원/g;
+    var m;
+    while ((m = reClaim.exec(t))) {
+      var v = money(m[1]);
+      if (v > 0) { out.maxClaim += v; out.maxClaimCount += 1; }
+    }
+
+    // ② 가압류·압류 — 목적 줄부터 다음 등기 항목 전까지의 청구금액만 씁니다(중복 합산 방지)
+    var lines = t.split('\n');
+    var starts = [];
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i] || '';
+      if (!/가압류|압류/.test(ln)) continue;
+      if (/말소/.test(ln)) continue;
+      if (!starts.length || i - starts[starts.length - 1] > 3) starts.push(i);
+    }
+    for (var k = 0; k < starts.length; k++) {
+      var from = starts[k];
+      var to = k + 1 < starts.length ? starts[k + 1] : Math.min(lines.length, from + 8);
+      var win = lines.slice(from, Math.min(to, from + 10)).join(' ');
+      var mm = /청구금액\s*금?\s*([\d,]{4,})\s*원/.exec(win) || /(?:^|\s)금\s*([\d,]{4,})\s*원/.exec(win);
+      if (mm && money(mm[1]) > 0) { out.seizure += money(mm[1]); out.seizureCount += 1; }
+      else out.seizureUnknown += 1;
+    }
+
+    // ③ 전유부분 면적 — "( 전유부분의 건물의 표시 )" 뒤의 ㎡
+    var idx = t.indexOf('전유부분');
+    if (idx >= 0) {
+      var seg = t.slice(idx, idx + 900);
+      var ma = /(?<![\d.])(\d{1,4}(?:\.\d{1,4})?)\s*㎡/.exec(seg);
+      if (ma) out.unitArea = parseFloat(ma[1]);
+    }
+    if (!out.unitArea) {   // 전유부분 표기가 없으면 '면적 …㎡' 중 10~1,000㎡ 범위의 첫 값
+      var reAll = /(?<![\d.])(\d{1,4}(?:\.\d{1,4})?)\s*㎡/g, m2;
+      while ((m2 = reAll.exec(t))) {
+        var a = parseFloat(m2[1]);
+        if (a >= 10 && a <= 1000) { out.unitArea = a; break; }
+      }
+    }
+    return out;
+  }
+
+  function setField(k, val) {
+    if (!state.vals || !(k in state.vals)) return false;
+    state.vals[k] = val;
+    var el = root && root.querySelector('[data-k="' + k + '"]');
+    if (el) {
+      var row = null;
+      (TYPES[state.type].fields || []).forEach(function (g) {
+        g.rows.forEach(function (r) { if (r.k === k) row = r; });
+      });
+      el.value = row && row.kind === 'money' ? fmt(val) : String(val);
+    }
+    return true;
+  }
+
+  function applyRegistry() {
+    var box = doc.getElementById('ds-reg-text');
+    var res = parseRegistry(box ? box.value : '');
+    var done = [];
+    var miss = [];
+    if (res.maxClaimCount) {
+      if (setField('maxClaim', res.maxClaim)) done.push('채권최고액 ' + res.maxClaimCount + '건 합계 <b>' + won2(res.maxClaim) + '</b> → 채권최고액');
+      else miss.push('채권최고액(이 계산표에는 해당 칸이 없음)');
+    } else miss.push('근저당 채권최고액');
+    if (res.seizureCount) {
+      if (setField('senior', res.seizure)) done.push('가압류·압류 ' + res.seizureCount + '건 <b>' + won2(res.seizure) + '</b> → 선순위 채권·보증금');
+      else miss.push('가압류·압류(이 계산표에는 해당 칸이 없음)');
+    } else miss.push('가압류·압류 금액' + (res.seizureUnknown ? ' (' + res.seizureUnknown + '건은 금액 표시 없음)' : ''));
+    if (res.unitArea) {
+      var cur = String((state.vals || {}).use || '');
+      var pre = (/^([가-힣]+)/.exec(cur) || [])[1] || '전유';
+      if (setField('use', pre + ' ' + res.unitArea + '㎡')) done.push('전유부분 <b>' + res.unitArea + '㎡</b> → 용도');
+      else miss.push('전유부분 면적');
+    } else miss.push('전유부분 면적');
+
+    var rep = doc.getElementById('ds-reg-report');
+    if (rep) {
+      rep.innerHTML = '<div class="ds-reg-ok">' +
+        (done.length ? done.map(function (x) { return '· ' + x; }).join('<br>') : '· 읽어낸 항목이 없습니다.') + '</div>' +
+        (miss.length ? '<div class="ds-reg-miss">읽지 못해 <b>그대로 둔</b> 항목: ' + esc(miss.join(' · ')) + '</div>' : '') +
+        '<div class="ds-reg-note">등기부 원문과 반드시 대조하세요. 근저당이 여러 건이면 합계로 넣었습니다.</div>';
+    }
+    paint();
+    return res;
+  }
+
+  function openRegistry() {
+    try {
+      var old = doc.getElementById('ds-reg-modal');
+      if (old) old.remove();
+      var box = doc.createElement('div');
+      box.id = 'ds-reg-modal';
+      box.className = 'ds-reg-modal';
+      box.innerHTML =
+        '<div class="ds-reg-card" role="dialog" aria-label="등기부 붙여넣기 자동채움">' +
+        '<div class="ds-reg-h">📋 등기부 붙여넣기 자동채움' +
+        '<button type="button" class="ds-reg-x" data-ds="registry-close" aria-label="닫기">✕</button></div>' +
+        '<p class="ds-reg-p">인터넷등기소에서 <b>등기사항전부증명서(말소사항 포함)</b>를 열어 본문을 복사해 붙여넣으세요. ' +
+        '채권최고액·가압류(압류) 청구금액·전유부분 면적만 읽어 표에 넣습니다.</p>' +
+        '<textarea id="ds-reg-text" class="ds-reg-ta" placeholder="예)\n【 을 구 】\n2  근저당권설정  채권최고액  금 240,000,000원\n3  가압류  청구금액  금 35,000,000원\n( 전유부분의 건물의 표시 ) … 84.96㎡"></textarea>' +
+        '<div id="ds-reg-report" class="ds-reg-rep"></div>' +
+        '<div class="ds-reg-btns"><button type="button" class="ds-btn pri" data-ds="registry-apply">자동 분석·채우기</button>' +
+        '<button type="button" class="ds-btn" data-ds="registry-close">닫기</button></div></div>';
+      doc.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        if (e.target === box) box.remove();
+        var b = e.target.closest ? e.target.closest('[data-ds]') : null;
+        if (!b) return;
+        if (b.getAttribute('data-ds') === 'registry-apply') applyRegistry();
+        else if (b.getAttribute('data-ds') === 'registry-close') box.remove();
+      });
+      var ta = doc.getElementById('ds-reg-text');
+      if (ta) setTimeout(function () { try { ta.focus(); } catch (e) { /* 무시 */ } }, 60);
+    } catch (e) { /* 무시 */ }
+  }
+
   function mount(el, opts) {
     opts = opts || {};
     root = el;
@@ -9512,6 +9813,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
     applyInputs();
     if (!el.__dsBound) { bind(); el.__dsBound = true; }
     ensureCss();
+    attachTopSearch();
+    setTimeout(attachTopSearch, 400);
     if (state.caseNo) {
       render();
       runCaseLookup(state.caseNo, { force: true });
@@ -9588,6 +9891,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
       '</div>' +
       '<div class="ds-actions">' +
       '<button type="button" class="ds-btn load" data-ds="lookup">🔎 실제 시세·건축정보 불러오기</button>' +
+      '<button type="button" class="ds-btn" data-ds="registry">📋 등기부 붙여넣기 자동채움</button>' +
       '<button type="button" class="ds-btn pri" data-ds="print">🖨️ A4 1장 인쇄 / PDF 저장</button>' +
       '<button type="button" class="ds-btn" data-ds="save">💾 HTML 저장</button>' +
       '<button type="button" class="ds-btn" data-ds="reset">예시값으로 초기화</button>' +
@@ -9694,6 +9998,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
     root.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-ds]') : null;
       if (b) { act(b.dataset.ds, b.dataset.lk); return; }
+      var rl = e.target.closest ? e.target.closest('.ds-rights') : null;
+      if (rl && openRights(rl.getAttribute('data-rights-addr') || '')) { e.preventDefault(); return; }
       var ph = e.target.closest ? e.target.closest('.ds-ph') : null;
       if (ph) { var f = ph.querySelector('input[type=file]'); if (f && e.target.tagName !== 'INPUT') f.click(); }
     });
@@ -9771,6 +10077,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
   function act(kind, field) {
     if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; state.caseHit = null; state.appraisalAuto = false; state.lookup = null; state.lookupState = ''; state.lookupAddr = ''; state.lastReq = ''; state.lastCommit = ''; render(); return; }
     if (kind === 'recalc') { paint(); return; }
+    if (kind === 'registry') { openRegistry(); return; }
     if (kind === 'lookup') {
       var v = field ? String((state.vals || {})[field] || '').trim() : '';
       if (v) lookupField(field, v);
@@ -9866,8 +10173,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
         var b = e.target.closest ? e.target.closest('button[data-type]') : null;
         if (!b) return;
         run(b.getAttribute('data-type'));
-      });
-      if (input) {
+      });      if (input) {
         input.addEventListener('keydown', function (e) {
           if (e.key === 'Enter') { e.preventDefault(); run(host.__c5Type, { force: true }); }
         });
@@ -9896,7 +10202,14 @@ table.tbl tr.base td{background:var(--amber-soft)}
       host.__c5Bound = true;
     }
     run(host.__c5Type || 'auction');
+    attachTopSearch();
   }
+
+  // 페이지가 뜨면 CSS·[🔎 검색] 버튼·권리분석 이어받기를 준비합니다.
+  try {
+    if (doc && doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { initAll(); setTimeout(attachTopSearch, 600); });
+    else setTimeout(function () { initAll(); setTimeout(attachTopSearch, 600); }, 0);
+  } catch (e) { /* 무시 */ }
 
   global.DIAG5 = {
     TYPES: TYPES,
@@ -9908,6 +10221,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     findCase: findCase,
     casebook: casebook,
     parseTarget: parseTarget,
+    parseRegistry: parseRegistry,
     looksComplete: looksComplete,
     get state() { return state; }
   };

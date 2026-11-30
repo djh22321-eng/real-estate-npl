@@ -21,15 +21,17 @@ END = "\n</script>"
 
 def main() -> None:
     diag = io.open(SRC, encoding="utf-8").read().rstrip("\n")
-    path = os.path.join(BASE, "analyzer.html")
-    html = io.open(path, encoding="utf-8").read()
-
-    i = html.index(START)
-    j = html.index(END, i)
-    new = "<script>\n" + diag + END
-    html = html[:i] + new + html[j + len(END):]
-    io.open(path, "w", encoding="utf-8").write(html)
-    print(f"analyzer.html · diag5 {len(diag) / 1024:.0f}KB 반영 · 전체 {len(html) / 1024:,.0f} KB")
+    for name in ("analyzer.html", "index.html"):
+        path = os.path.join(BASE, name)
+        if not os.path.exists(path):
+            continue
+        html = io.open(path, encoding="utf-8").read()
+        i = html.index(START)
+        j = html.index(END, i)
+        new = "<script>\n" + diag + END
+        html = html[:i] + new + html[j + len(END):]
+        io.open(path, "w", encoding="utf-8").write(html)
+        print(f"{name} · diag5 {len(diag) / 1024:.0f}KB 반영 · 전체 {len(html) / 1024:,.0f} KB")
 
 
 if __name__ == "__main__":
