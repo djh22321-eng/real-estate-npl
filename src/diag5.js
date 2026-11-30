@@ -296,7 +296,6 @@
             var bits = [];
             if (x.appraisal) bits.push('감정 ' + won2(x.appraisal));
             if (x.lowBid) bits.push('최저 ' + won2(x.lowBid));
-            else if (x.deposit) bits.push('보증금 ' + won2(x.deposit));
             if (x.round) bits.push((parseInt(x.round, 10) || x.round) + '회차');
             if (x.fails) bits.push(x.fails + '회 유찰');
             if (x.bidEnd) bits.push('마감 ' + String(x.bidEnd).slice(4, 6) + '.' + String(x.bidEnd).slice(6, 8));
