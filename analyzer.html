@@ -9255,10 +9255,10 @@ table.tbl tr.base td{background:var(--amber-soft)}
     if (opts.type !== 'npl') state.images = {};
     applyInputs();
     if (!el.__dsBound) { bind(); el.__dsBound = true; }
-    var q = String(state.vals.addr || '').trim();
-    if (state.lookup && q && q === state.lookupAddr) applyLookup(state.lookup);
+    var given = String(opts.addr || '').trim();
+    if (state.lookup && given && given === state.lookupAddr) applyLookup(state.lookup);
     render();
-    if (q && q !== state.lookupAddr && !/(타경|타채|타합|타기)/.test(q)) runLookup(q);
+    if (given && given !== state.lookupAddr && !/(타경|타채|타합|타기)/.test(given)) runLookup(given);
   }
 
   function applyInputs() {
