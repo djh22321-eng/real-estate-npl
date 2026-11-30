@@ -6655,6 +6655,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       }
     }
     if (state.type === 'buy' && market && String(v.price) === String(def.price)) v.price = market;
+    // 매도 예상가가 예시값 그대로면, 매입가와 동떨어진 수익률이 나오지 않도록 현재 시세로 맞춰 둡니다.
+    if (state.type === 'buy' && market && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
     if (state.type === 'sell' && market && String(v.ask) === String(def.ask)) v.ask = market;
   }
 
