@@ -10636,16 +10636,6 @@ table.tbl tr.base td{background:var(--amber-soft)}
     for (let i = 1; i <= fails + 1; i++) { rows.push({ label: i + '차', price }); price = Math.round(price * (1 - rate) / 10000) * 10000; }
     return rows;
   }
-  function detailMargin(p, c) {
-    const a = c.auction; if (!a) return null;
-    const t = 0.20;
-    const sale = a.expectedSale || 0;
-    const k = 1 + 0.046 + 0.012 + 0.6 * 0.045 * 8 / 12;
-    const cashK = k - 0.6;
-    const fixed = (a.eviction || 0) + (a.other || 0);
-    const b = (sale * 0.996 - fixed * (1 + t)) / (k + t * cashK);
-    return Math.max(0, Math.round(b / 10000) * 10000);
-  }
   function tabDetail5(p, c) {
     const a = c.auction || null;
     const d = detailOf(p);
@@ -10655,15 +10645,27 @@ table.tbl tr.base td{background:var(--amber-soft)}
     const deposit = Math.round(bid * 0.1);
     const disc = p.marketPrice ? (1 - bid / p.marketPrice) : 0;
     const ladder = detailLadder(p);
-    const mg = detailMargin(p, c);
+    const plan = RE.investmentPlan(p, (CZ.cfg && CZ.cfg.assumptions) || RE.DEFAULT_ASSUMPTIONS);
+    const asm = (CZ.cfg && CZ.cfg.assumptions) || RE.DEFAULT_ASSUMPTIONS;
+    const kRate = 1 + asm.acquisitionRate / 100 + 0.002 + asm.otherRate / 100 + asm.ltv / 100 * asm.loanRate / 100 * asm.months / 12;
+    const cashRate = (1 + asm.acquisitionRate / 100 + 0.002 + asm.otherRate / 100) - asm.ltv / 100;
+    const tgt = (asm.targetRoi || 20) / 100;
+    const mg = plan && plan.proceeds
+      ? Math.max(0, Math.round((plan.proceeds - plan.sellCost - plan.eviction * (1 + tgt)) / (kRate + tgt * cashRate) / 10000) * 10000)
+      : null;
     const assumed = (d.assumeTotal !== undefined && d.assumeTotal !== null) ? d.assumeTotal
       : (c.rights && c.rights.assumedTotal ? c.rights.assumedTotal : null);
     const baseRight = c.rights && c.rights.baseRight ? c.rights.baseRight : null;
+    const sizeParts = String(p.size || '').split('·').map((x) => x.trim()).filter(Boolean);
+    const areaPart = sizeParts[0] || '—';
+    const builtPart = sizeParts[1] || '';
+    const floorPart = sizeParts[2] || '';
     const rowsLadder = ladder.map((x, i) => {
       const cur = i === ladder.length - 1;
+      const vs = p.marketPrice ? (1 - x.price / p.marketPrice) * 100 : null;
       return `<tr class="${cur ? 'on' : ''}"><td>${esc(x.label)}${cur ? ' <i class="now">이번</i>' : ''}</td>
         <td class="num">${money(x.price)}</td><td class="num">${appraisal ? Math.round(x.price / appraisal * 100) : 0}%</td>
-        <td class="num">${p.marketPrice ? '-' + pct(1 - x.price / p.marketPrice, 1) : '—'}</td></tr>`;
+        <td class="num">${vs === null ? '—' : (vs >= 0 ? '-' + pct(vs, 1) : '+' + pct(-vs, 1))}</td></tr>`;
     }).join('');
 
     return `
@@ -10673,9 +10675,9 @@ table.tbl tr.base td{background:var(--amber-soft)}
         <table class="dt">
           <tr><th>사건번호</th><td><b>${esc(p.caseNo || '미등록')}</b></td></tr>
           <tr><th>관할 법원 · 공매기관</th><td>${esc(p.court || '원문 링크에서 확인')}${p.agency === 'onbid' ? ' · 온비드 공매' : ''}</td></tr>
-          <tr><th>물건 종류</th><td>${esc(TYPE_LABEL[p.type] || p.type)} · ${esc(p.size || '—')}</td></tr>
-          <tr><th>전용면적 · 대지권</th><td>${esc(p.size || '—')}<br><span class="mini">대지권: ${esc(d.landShare || '원문(등기부)에서 확인')}</span></td></tr>
-          <tr><th>층 · 준공 · 세대수</th><td>${esc(p.size || '')}<br><span class="mini">${esc(p.address || '')}</span></td></tr>
+          <tr><th>물건 종류</th><td>${esc(TYPE_LABEL[p.type] || p.type)} · ${esc(areaPart)}</td></tr>
+          <tr><th>전용면적 · 대지권</th><td>${esc(areaPart)}<br><span class="mini">대지권: ${esc(d.landShare || '원문(등기부)에서 확인')}</span></td></tr>
+          <tr><th>층 · 준공 · 세대수</th><td>${esc([floorPart, builtPart].filter(Boolean).join(' · ') || '원문에서 확인')}<br><span class="mini">${esc(p.address || '')}</span></td></tr>
           <tr><th>매각기일 · 유찰</th><td>${esc(p.bidDate || '입찰일 미정')} · ${p.agency === 'onbid' ? '공매 1회차' : (ap.failCount || 0) + '회 유찰'}</td></tr>
           <tr class="on"><th>입찰보증금 (최저가 10%)</th><td class="num"><b class="gold">${money(deposit)}</b></td></tr>
         </table>
@@ -10721,22 +10723,23 @@ table.tbl tr.base td{background:var(--amber-soft)}
 
       <section class="d5-sec">
         <div class="d5-h"><span class="d5-n">5</span><h3>수익 · 입찰가 계산 <em class="plus">+ 원문</em></h3><em>Return</em></div>
-        ${a ? `<div class="d5-nums">
-          <div><small>실투자금</small><b>${money(a.equity)}</b></div>
-          <div><small>대출 (LTV 60%)</small><b>${money(a.loan)}</b></div>
-          <div><small>이자 (연 4.5%·8개월)</small><b>${money(a.holdingCost)}</b></div>
-          <div><small>예상 순이익</small><b class="${a.profit >= 0 ? 'pos' : 'neg'}">${money(a.profit)}</b></div>
-          <div><small>예상 수익률</small><b class="${a.roi >= 0 ? 'pos' : 'neg'}">${pct(a.roi, 1)}</b></div>
+        ${plan && plan.price ? `<div class="d5-nums">
+          <div><small>실투자금</small><b>${money(plan.invest)}</b></div>
+          <div><small>대출 (LTV ${(CZ.cfg.assumptions.ltv)}%)</small><b>${money(plan.loan)}</b></div>
+          <div><small>이자 (연 ${CZ.cfg.assumptions.loanRate}%·${CZ.cfg.assumptions.months}개월)</small><b>${money(plan.interest)}</b></div>
+          <div><small>예상 순이익</small><b class="${plan.profit >= 0 ? 'pos' : 'neg'}">${money(plan.profit)}</b></div>
+          <div><small>예상 수익률</small><b class="${plan.roi >= 0 ? 'pos' : 'neg'}">${(plan.roi * 100 >= 0 ? '+' : '') + (plan.roi * 100).toFixed(1)}%</b></div>
         </div>
         <table class="dt">
-          <tr><th>낙찰가(입찰가)</th><td class="num">${money(a.bidPrice)}</td></tr>
-          <tr><th>취득세</th><td class="num">${money(a.tax.tax)}</td></tr>
-          <tr><th>등기비용</th><td class="num">${money(a.registration)}</td></tr>
-          <tr><th>명도비</th><td class="num">${money(a.eviction)}</td></tr>
-          <tr><th>기타비용</th><td class="num">${money(a.other)}</td></tr>
-          <tr><th>예상 매도가 (시세 -5%)</th><td class="num">${money(a.expectedSale)}</td></tr>
-          <tr><th>매도 중개수수료</th><td class="num">- ${money(a.sellingFee)}</td></tr>
-          <tr class="on"><th>보수적 마지노선 입찰가</th><td class="num"><b class="gold">${mg ? money(mg) : '—'}</b><br><span class="mini">목표 수익률 20% · 이 가격을 넘기면 20% 아래로 떨어집니다${mg && mg > a.bidPrice ? ' (최저가보다 ' + money(mg - a.bidPrice) + ' 위)' : ''}</span></td></tr>
+          <tr><th>낙찰가(입찰가)</th><td class="num">${money(plan.price)}</td></tr>
+          <tr><th>취득세 (${CZ.cfg.assumptions.acquisitionRate}%)</th><td class="num">${money(plan.tax)}</td></tr>
+          <tr><th>등기·법무비 (0.2%)</th><td class="num">${money(plan.legal)}</td></tr>
+          <tr><th>명도비</th><td class="num">${money(plan.eviction)}</td></tr>
+          <tr><th>기타비용 (${CZ.cfg.assumptions.otherRate}%)</th><td class="num">${money(plan.other)}</td></tr>
+          <tr><th>보유이자</th><td class="num">${money(plan.interest)}</td></tr>
+          <tr><th>예상 매도가 (시세 -${CZ.cfg.assumptions.resaleDiscount}%)</th><td class="num">${money(plan.proceeds)}</td></tr>
+          <tr><th>매도 중개수수료</th><td class="num">- ${money(plan.sellCost)}</td></tr>
+          <tr class="on"><th>보수적 마지노선 입찰가</th><td class="num"><b class="gold">${mg ? money(mg) : '—'}</b><br><span class="mini">목표 수익률 ${CZ.cfg.assumptions.targetRoi}% · 이 가격을 넘기면 목표 아래로 떨어집니다${mg && mg > plan.price ? ' (최저가보다 ' + money(mg - plan.price) + ' 위)' : ''}</span></td></tr>
         </table>
         <div class="d5-lock"><b>🔒 정회원 전용</b><span>보수·기본·공격 입찰가 3안과 배당표는 정회원 리포트에서 공개됩니다.</span>
           <span class="d5-lock-note">정회원 안내는 상단 [요금제·구독]에서 확인하세요.</span></div>`

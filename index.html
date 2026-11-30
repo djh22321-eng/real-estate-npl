@@ -3337,7 +3337,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       return '<tr' + (cur ? ' class="total"' : '') + '><td>' + esc(x.r) + (cur ? ' <em class="now">이번</em>' : '') + '</td>' +
         '<td class="num">' + fmtWon(x.price) + '</td>' +
         '<td class="num">' + vsAppr.toFixed(0) + '%</td>' +
-        '<td class="num">-' + vsMkt.toFixed(1) + '%</td></tr>';
+        '<td class="num">' + (vsMkt >= 0 ? '-' + vsMkt.toFixed(1) : '+' + (-vsMkt).toFixed(1)) + '%</td></tr>';
     }).join('');
     return '<table class="rt"><thead><tr><th>회차</th><th style="text-align:right">최저매각가</th><th style="text-align:right">감정가 대비</th><th style="text-align:right">시세 대비</th></tr></thead><tbody>' + body + '</tbody></table>' +
       '<p class="rp-note">' + (p.agency === 'onbid'
