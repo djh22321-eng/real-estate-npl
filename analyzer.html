@@ -10674,7 +10674,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
         <div class="d5-h"><span class="d5-n">1</span><h3>사건 기본내역</h3><em>Case</em></div>
         <table class="dt">
           <tr><th>사건번호</th><td><b>${esc(p.caseNo || '미등록')}</b></td></tr>
-          <tr><th>관할 법원 · 공매기관</th><td>${esc(p.court || '원문 링크에서 확인')}${p.agency === 'onbid' ? ' · 온비드 공매' : ''}</td></tr>
+          <tr><th>관할 법원 · 공매기관</th><td>${esc(p.court || '원문 링크에서 확인')}${p.agency === 'onbid' && String(p.court || '').indexOf('공매') < 0 ? ' · 온비드 공매' : ''}</td></tr>
           <tr><th>물건 종류</th><td>${esc(TYPE_LABEL[p.type] || p.type)} · ${esc(areaPart)}</td></tr>
           <tr><th>전용면적 · 대지권</th><td>${esc(areaPart)}<br><span class="mini">대지권: ${esc(d.landShare || '원문(등기부)에서 확인')}</span></td></tr>
           <tr><th>층 · 준공 · 세대수</th><td>${esc([floorPart, builtPart].filter(Boolean).join(' · ') || '원문에서 확인')}<br><span class="mini">${esc(p.address || '')}</span></td></tr>
