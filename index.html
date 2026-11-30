@@ -4045,7 +4045,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       box.className = 'pf-near-box on';
       box.innerHTML = '📍 현재 위치: <b>' + label + '</b>' +
         (src ? ' <em>' + src + '</em>' : '') +
-        (nearest ? ' · 가장 가까운 물건 <b>' + Math.round(nd * 10) / 10 + 'km</b> (' + (nearest.shortName || nearest.name) + ')' : '') +
+        (nearest ? ' · 가장 가까운 물건 <b>' + kmText(nd) + '</b> (' + (nearest.shortName || nearest.name) + ')' : '') +
         '<span class="pf-near-acts">' +
         (nearest ? '<button type="button" data-near-open="' + nearest.id + '">그 물건 5종 계산하기</button>' : '') +
         '<button type="button" data-near-trade="' + encodeURIComponent(fallback) + '">이 지역 실거래 조회</button>' +
