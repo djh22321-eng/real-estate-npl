@@ -303,6 +303,12 @@
             return '<li>' + esc(x.name) + ' <b>' + bits.join(' · ') + '</b>' + (x.sameJibun ? ' <em class="ds-same">이 지번</em>' : '') + '</li>';
           }).join('') + '</ul>';
       }
+      if (state.type === 'auction') {
+        var obx = state.lookup.onbid && state.lookup.onbid.ok ? (state.lookup.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
+        if (!obx && state.lookup.trades) {
+          box += '<div class="ds-src-row">대법원 경매 <b>감정가</b>는 공개 API가 없어 <b>주변 시세(중위)</b>로 임시 적용했습니다. 법원 매각공고의 감정가·유찰 횟수로 고쳐 주세요.</div>';
+        }
+      }
       if (state.type === 'develop' && state.lookup.bldg && state.lookup.bldg.ok) {
         box += '<div class="ds-src-row">대지면적·용적률·건폐율·용도지역은 건축물대장에서 채웠습니다. <b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>';
       }
@@ -358,10 +364,18 @@
       v.market = t.median;
     }
     var ob = j.onbid && j.onbid.ok ? (j.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
-    if (state.type === 'auction' && ob) {
-      if (ob.appraisal) v.appraisal = ob.appraisal;
-      if (typeof ob.fails === 'number') v.fails = ob.fails;
+    var def = defaults(state.type) || {};
+    if (state.type === 'auction') {
+      if (ob) {
+        if (ob.appraisal) v.appraisal = ob.appraisal;
+        if (typeof ob.fails === 'number') v.fails = ob.fails;
+      } else if (market && String(v.appraisal) === String(def.appraisal)) {
+        // 대법원 감정가는 공개 API가 없습니다. 예시값이 남아 있으면 주변 시세(중위)로 임시 적용합니다.
+        v.appraisal = market;
+      }
     }
+    if (state.type === 'buy' && market && String(v.price) === String(def.price)) v.price = market;
+    if (state.type === 'sell' && market && String(v.ask) === String(def.ask)) v.ask = market;
   }
 
   function runLookup(addr, quiet) {
