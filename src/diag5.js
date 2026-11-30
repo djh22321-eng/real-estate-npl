@@ -49,7 +49,7 @@
       desc: '감정가와 유찰 횟수로 최저가를 잡고, 낙찰가율·취득세·명도비까지 넣어 실투자금과 순수익을 계산합니다.',
       fields: [
         { group: '물건·사건', rows: [
-          { k: 'caseNo', label: '사건번호', kind: 'text', def: '2026타경105432' },
+          { k: 'caseNo', label: '사건번호', kind: 'text', def: '', ph: '예: 2026타경344' },
           { k: 'addr', label: '소재지', kind: 'text', def: '인천 부평구 부평동 123-4' },
           { k: 'use', label: '용도', kind: 'text', def: '다세대주택 84㎡' },
           { k: 'appraisal', label: '감정가', kind: 'money', def: 480000000 },
@@ -256,7 +256,11 @@
     }
   };
 
-  var state = { type: 'auction', vals: {}, images: {}, addr: '', caseNo: '', lookup: null, lookupState: '', lookupError: '', lookupAddr: '' };
+  var state = {
+    type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
+    lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
+    caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false
+  };
   var root = null;
 
   // ───────────────────────── 공공데이터 자동 조회 (Cloudflare Worker 중계 서버)
@@ -271,6 +275,117 @@
     return v.replace(/\/+$/, '');
   })();
 
+  // ───────────────────────── 사건번호 → 사이트에 등록된 분석 물건
+  //   대법원 경매정보는 공개 API가 없지만, LLANO에 이미 조사·등록된 물건은 사건번호로
+  //   바로 찾아 감정가·최저가·시세를 채우고, 그 지번으로 공공데이터를 한 번 더 보강합니다.
+  var CASEBOOK_RAW = [
+    {"caseNo": "2026타경505433", "name": "계양효성해링턴플레이스 116동 901호", "court": "인천지법", "bidDate": "2026-12-10", "addr": "인천광역시 계양구 서운동 230, 서운로 34 계양효성해링턴플레이스 116동 901호", "jibun": "인천광역시 계양구 서운동 230", "market": 247000000, "low": 174300000, "appraisal": 249000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 2091600, "size": "아파트 전용 39.88㎡ (12.1평) · 2021년 준공 · 9층/31층", "type": "auction"},
+    {"caseNo": "2026타경23", "name": "마곡우림필유 102동 108호 (1층)", "court": "서울남부지법", "bidDate": "2026-12-09", "addr": "서울특별시 강서구 마곡동 1467, 양천로28길 29 마곡우림필유아파트 102동 108호", "jibun": "서울특별시 강서구 마곡동 1467", "market": 888000000, "low": 659200000, "appraisal": 824000000, "fails": 1, "failRate": 0.2, "evict": 5000000, "other": 7910400, "size": "아파트 전용 74.95㎡ (22.7평) · 2003년 준공 · 1층/15층", "type": "auction"},
+    {"caseNo": "2026타경61281", "name": "해오름마을3단지 제일풍경채그랑베뉴2차 302동 603호", "court": "의정부지법 고양지원", "bidDate": "2026-12-08", "addr": "경기도 파주시 다율동 1006, 청암로 161 해오름마을3단지 제일풍경채그랑베뉴2차 302동 603호", "jibun": "경기도 파주시 다율동 1006", "market": 480000000, "low": 300300000, "appraisal": 429000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 3603600, "size": "아파트 전용 84.96㎡ (25.7평) · 2023년 12월 준공 · 6층/23층", "type": "auction"},
+    {"caseNo": "2026타경129", "name": "일루미스테이트 413동 404호", "court": "인천지법 부천지원", "bidDate": "2026-12-01", "addr": "경기도 부천시 소사구 범박동 327, 범안로 157-7 일루미스테이트 413동 404호", "jibun": "경기도 부천시 소사구 범박동 327", "market": 790000000, "low": 562100000, "appraisal": 803000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 6745200, "size": "아파트 전용 84.97㎡ (25.7평) · 2024년 1월 준공 · 4층/28층", "type": "auction"},
+    {"caseNo": "2026타경503887", "name": "서해그린아파트(서해3차) 1동 605호", "court": "인천지법", "bidDate": "2026-12-14", "addr": "인천광역시 계양구 계산동 954-30, 주부토로501번길 26 서해그린아파트 1동 605호", "jibun": "인천광역시 계양구 계산동 954-30", "market": 159000000, "low": 102410000, "appraisal": 209000000, "fails": 2, "failRate": 0.3, "evict": 5000000, "other": 1228920, "size": "아파트 전용 59.97㎡ (18.1평) · 1991년 8월 준공 · 5층/6층", "type": "auction"},
+    {"caseNo": "2026타경344", "name": "호원가든아파트 101동 1층 101호", "court": "의정부지법", "bidDate": "2026-12-09", "addr": "경기도 의정부시 호원동 360, 호동로 56 호원가든아파트 101동 101호", "jibun": "경기도 의정부시 호원동 360", "market": 374360000, "low": 238000000, "appraisal": 340000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 2856000, "size": "아파트 전용 84.96㎡ (25.7평) · 1997년 3월 준공 · 1층/24층", "type": "auction"},
+    {"caseNo": "2026타경61631", "name": "일산요진와이시티 101동 2101호", "court": "의정부지법 고양지원", "bidDate": "2026-12-16", "addr": "경기도 고양시 일산동구 백석동 1237, 강송로 33 일산요진와이시티 101동 2101호", "jibun": "경기도 고양시 일산동구 백석동 1237", "market": 1020000000, "low": 729400000, "appraisal": 1042000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 8752800, "size": "아파트 전용 90.33㎡ (27.3평) · 2016년 6월 준공 · 21층/59층", "type": "auction"},
+    {"caseNo": "2025타경500515", "name": "현대아파트 123동 11층 1106호", "court": "인천지법 부평지원", "bidDate": "2026-12-09", "addr": "인천광역시 부평구 산곡동 307, 경원대로 1269 현대아파트 123동 1106호", "jibun": "인천광역시 부평구 산곡동 307", "market": 372920000, "low": 270900000, "appraisal": 387000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 3250800, "size": "아파트 전용 84.60㎡ (25.6평) · 1985년 준공 · 11층/15층", "type": "auction"},
+    {"caseNo": "2025타경13779", "name": "창동금호어울림아파트 106동 2층 202호", "court": "서울북부지법", "bidDate": "2026-12-08", "addr": "서울특별시 도봉구 창동 823, 도봉로136가길 68 창동금호어울림아파트 106동 202호", "jibun": "서울특별시 도봉구 창동 823", "market": 870640000, "low": 656000000, "appraisal": 820000000, "fails": 1, "failRate": 0.2, "evict": 5000000, "other": 7910400, "size": "아파트 전용 84.99㎡ (25.7평) · 2004년 1월 준공 · 2층/15층", "type": "auction"},
+    {"caseNo": "2026-09416-001", "name": "간석두진아파트 10층 1009호", "court": "캠코 온비드 공매", "bidDate": "2026-12-21", "addr": "인천광역시 남동구 간석동 917-2, 호구포로899번길 8 간석두진아파트 10층 1009호", "jibun": "인천광역시 남동구 간석동 917-2", "market": 230000000, "low": 173600000, "appraisal": 248000000, "fails": 0, "failRate": 0.3, "evict": 5000000, "other": 2083200, "size": "아파트 전용 84.93㎡ (25.7평) · 1994년 12월 준공 · 10층/23층", "type": "auction", "agency": "onbid"}
+  ];
+
+  function jibunOf(a) {
+    var m = /^(.+?(?:동|읍|면|리|가))\s*\d+(?:-\d+)?/.exec(String(a || ''));
+    return m ? m[1] : String(a || '');
+  }
+
+  function caseKey(v) {
+    var s = String(v || '').replace(/[\s.\-]/g, '');
+    var m = /(\d{4})(?:타경|타채|타합|타기)?(\d+)$/.exec(s);
+    if (!m) return '';
+    return m[1] + '-' + String(parseInt(m[2], 10));
+  }
+
+  var _caseCache = null;
+  function casebook() {
+    if (_caseCache) return _caseCache;
+    var list = [];
+    try {
+      var seed = global.__SEED__;
+      if (seed && seed.properties && seed.properties.length) {
+        list = seed.properties.filter(function (p) { return p && p.caseNo; }).map(function (p) {
+          var ap = p.auctionParams || {};
+          return {
+            caseNo: p.caseNo, name: p.name || '', court: p.court || '', bidDate: p.bidDate || '',
+            addr: p.address || '', jibun: jibunOf(p.address), market: p.marketPrice, low: p.askPrice,
+            appraisal: ap.appraisal, fails: ap.failCount, failRate: ap.failRate,
+            evict: ap.evictionCost, other: ap.otherCost, size: p.size || '', type: p.type || ''
+          };
+        });
+      } else if (global.LLANO_CASEBOOK && global.LLANO_CASEBOOK.length) {
+        list = Array.prototype.slice.call(global.LLANO_CASEBOOK);
+      }
+    } catch (e) { list = []; }
+    if (!list.length) list = CASEBOOK_RAW;
+    _caseCache = list.map(function (x) {
+      var o = {};
+      Object.keys(x || {}).forEach(function (k) { o[k] = x[k]; });
+      o.key = caseKey(o.caseNo);
+      if (!o.jibun) o.jibun = jibunOf(o.addr);
+      return o;
+    }).filter(function (o) { return !!o.key; });
+    return _caseCache;
+  }
+
+  function findCase(v) {
+    var k = caseKey(v);
+    if (!k) return null;
+    var list = casebook();
+    for (var i = 0; i < list.length; i++) if (list[i].key === k) return list[i];
+    return null;
+  }
+
+  // 주소인지 사건번호인지 가려냅니다.
+  function parseTarget(v) {
+    v = String(v || '').trim();
+    if (!v) return { addr: '', caseNo: '' };
+    var isCase = /(타경|타채|타합|타기)/.test(v) || /^\d{4}[\s.\-]?\d{3,}$/.test(v);
+    return { addr: isCase ? '' : v, caseNo: isCase ? v : '' };
+  }
+
+  // 다 치기 전에 조회하지 않도록, 주소·사건번호가 끝까지 들어온 것처럼 보일 때만 true
+  function looksComplete(v) {
+    v = String(v || '').trim();
+    if (!v) return false;
+    if (/(타경|타채|타합|타기)\s*\d/.test(v)) return true;
+    if (/^\d{4}[\s.\-]?\d{3,}$/.test(v)) return true;
+    if (v.replace(/\s/g, '').length < 8) return false;
+    return /(동|읍|면|리|가)\s*\d+(?:-\d+)?\s*$/.test(v) || /(로|길)\s*\d+(?:-\d+)?\s*$/.test(v);
+  }
+
+  // ── 자동조회 UI([조회] 버튼 등) 스타일은 필요한 화면에만 한 번 심습니다.
+  var AUTO_CSS = [
+    '.ds-addrwrap{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;justify-content:flex-end}',
+    '.ds-addrwrap .ds-in.txt{width:auto;flex:1;min-width:110px}',
+    '.ds-row-addr{flex-wrap:wrap}',
+    '.ds-lk{border:1.5px solid #15803D;background:#F0FDF4;color:#14532D;font:inherit;font-size:11.5px;font-weight:900;border-radius:7px;padding:3px 8px;cursor:pointer;line-height:1.2;white-space:nowrap;flex:none}',
+    '.ds-lk:hover{background:#DCFCE7}',
+    '.ds-lk:active{transform:translateY(1px)}',
+    '.ds-src{position:relative}',
+    '.ds-src .ds-lk.re{position:absolute;top:7px;right:9px;font-size:11px;padding:3px 8px}',
+    '.ds-src-hit{margin:2px 0 6px;padding:6px 9px;background:#DCFCE7;border:1px solid #15803D;border-radius:7px;font-weight:800;color:#14532D;word-break:keep-all}',
+    '.ds-src-hit span{display:block;font-weight:700;color:#334155;font-size:11.5px;margin-top:2px}',
+    '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}}',
+    '@media print{.ds-lk{display:none!important}}'
+  ].join('\n');
+
+  function ensureCss() {
+    try {
+      if (!doc || doc.getElementById('ds-auto-style')) return;
+      var st = doc.createElement('style');
+      st.id = 'ds-auto-style';
+      st.textContent = AUTO_CSS;
+      (doc.head || doc.body || doc.documentElement).appendChild(st);
+    } catch (e) { /* 무시 */ }
+  }
+
   function won2(v) {
     var x = Math.round(Number(v) || 0);
     if (!x) return '-';
@@ -280,44 +395,62 @@
   }
 
   function srcHtml() {
-    var box;
+    var rows = [];
+    var hit = state.caseHit;
+    if (hit) {
+      var bits = [];
+      if (hit.court) bits.push(hit.court);
+      if (hit.bidDate) bits.push('입찰 ' + String(hit.bidDate).slice(0, 10));
+      if (hit.appraisal) bits.push('감정 ' + won2(hit.appraisal));
+      if (hit.low) bits.push('최저 ' + won2(hit.low));
+      rows.push('<div class="ds-src-hit">🏷️ 사건번호 <b>' + esc(hit.caseNo) + '</b> → <b>' + esc(hit.name) + '</b>' +
+        (bits.length ? '<span>' + esc(bits.join(' · ')) + '</span>' : '') + '</div>');
+    }
     if (state.lookupState === 'loading') {
-      box = '<div class="ds-src-row loading">🔎 국토부 실거래가·건축물대장·온비드 공매를 조회하는 중입니다…</div>';
+      rows.push('<div class="ds-src-row loading">🔎 국토부 실거래가·건축물대장·온비드 공매를 조회하는 중입니다…</div>');
     } else if (state.lookupState === 'error') {
-      box = '<div class="ds-src-row err">⚠️ ' + esc(state.lookupError || '조회하지 못했습니다.') + '</div>' +
-        '<div class="ds-src-row">숫자는 그대로 두고 직접 고쳐 계산할 수 있습니다. 대법원 경매정보·국토부 실거래가에서 확인한 값을 넣어 주세요.</div>';
+      rows.push('<div class="ds-src-row err">⚠️ ' + esc(state.lookupError || '조회하지 못했습니다.') + '</div>' +
+        '<div class="ds-src-row">숫자는 그대로 두고 직접 고쳐 계산할 수 있습니다. 대법원 경매정보·국토부 실거래가에서 확인한 값을 넣어 주세요.</div>');
     } else if (state.lookup && state.lookup.summary) {
       var L = state.lookup.summary;
-      box = '<ul class="ds-src-list">' + (L.lines || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+      rows.push('<ul class="ds-src-list">' + (L.lines || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
       var ob = state.lookup.onbid;
       if (ob && ob.ok && ob.items && ob.items.length) {
-        box += '<div class="ds-src-row from">온비드 공매 후보</div><ul class="ds-src-ob">' +
+        rows.push('<div class="ds-src-row from">온비드 공매 후보</div><ul class="ds-src-ob">' +
           ob.items.slice(0, 3).map(function (x) {
-            var bits = [];
-            if (x.appraisal) bits.push('감정 ' + won2(x.appraisal));
-            if (x.lowBid) bits.push('최저 ' + won2(x.lowBid));
-            if (x.round) bits.push((parseInt(x.round, 10) || x.round) + '회차');
-            if (x.fails) bits.push(x.fails + '회 유찰');
-            if (x.bidEnd) bits.push('마감 ' + String(x.bidEnd).slice(4, 6) + '.' + String(x.bidEnd).slice(6, 8));
-            return '<li>' + esc(x.name) + ' <b>' + bits.join(' · ') + '</b>' + (x.sameJibun ? ' <em class="ds-same">이 지번</em>' : '') + '</li>';
-          }).join('') + '</ul>';
+            var bits2 = [];
+            if (x.appraisal) bits2.push('감정 ' + won2(x.appraisal));
+            if (x.lowBid) bits2.push('최저 ' + won2(x.lowBid));
+            if (x.round) bits2.push((parseInt(x.round, 10) || x.round) + '회차');
+            if (x.fails) bits2.push(x.fails + '회 유찰');
+            if (x.bidEnd) bits2.push('마감 ' + String(x.bidEnd).slice(4, 6) + '.' + String(x.bidEnd).slice(6, 8));
+            return '<li>' + esc(x.name) + ' <b>' + bits2.join(' · ') + '</b>' + (x.sameJibun ? ' <em class="ds-same">이 지번</em>' : '') + '</li>';
+          }).join('') + '</ul>');
       }
-      if (state.type === 'auction') {
+      if (state.type === 'auction' && !hit) {
         var obx = state.lookup.onbid && state.lookup.onbid.ok ? (state.lookup.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
         if (!obx && state.lookup.trades) {
-          box += '<div class="ds-src-row">대법원 경매 <b>감정가</b>는 공개 API가 없어 <b>주변 시세(중위)</b>로 임시 적용했습니다. 법원 매각공고의 감정가·유찰 횟수로 고쳐 주세요.</div>';
+          rows.push('<div class="ds-src-row">대법원 경매 <b>감정가</b>는 공개 API가 없어 <b>주변 시세(중위)</b>로 임시 적용했습니다. 법원 매각공고의 감정가·유찰 횟수로 고쳐 주세요.</div>');
         }
       }
+      if (hit && hit.market) {
+        var t2 = bestTrade(state.lookup);
+        var note2 = '사건번호 물건의 감정가·최저가·시세로 채웠습니다. 아래 실거래는 이 지번의 최근 거래입니다';
+        if (t2 && t2.median) note2 += ' (중위 ' + won2(t2.median) + ' · ' + (t2.count || 0) + '건)';
+        rows.push('<div class="ds-src-row">' + note2 + '. 입찰 전 법원 매각공고로 다시 확인하세요.</div>');
+      }
       if (state.type === 'develop' && state.lookup.bldg && state.lookup.bldg.ok) {
-        box += '<div class="ds-src-row">대지면적·용적률·건폐율·용도지역은 건축물대장에서 채웠습니다. <b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>';
+        rows.push('<div class="ds-src-row">대지면적·용적률·건폐율·용도지역은 건축물대장에서 채웠습니다. <b>토지비·공사비·분양가는 직접 넣어 주세요.</b></div>');
       }
       var from = L.sources && L.sources.length ? '출처 · ' + L.sources.join(' / ') : '';
-      box += '<div class="ds-src-row from">' +
-        esc(String(state.lookup.fetchedAt || '').replace('T', ' ').slice(0, 16)) + ' 조회' + (from ? ' · ' + esc(from) : '') + '</div>';
+      rows.push('<div class="ds-src-row from">' +
+        esc(String(state.lookup.fetchedAt || '').replace('T', ' ').slice(0, 16)) + ' 조회' + (from ? ' · ' + esc(from) : '') + '</div>');
     } else {
-      box = '<div class="ds-src-row">주소를 넣고 <b>실제 시세·건축정보 불러오기</b>를 누르면 국토부 실거래가·건축물대장·온비드 공매를 자동으로 채웁니다. 채워진 숫자도 직접 고칠 수 있습니다.</div>';
+      rows.push('<div class="ds-src-row">주소나 사건번호를 넣으면 국토부 실거래가·건축물대장·온비드 공매를 자동으로 채웁니다. 채워진 숫자도 직접 고칠 수 있습니다.</div>');
     }
-    return '<div class="ds-src" id="ds-src"><span class="ds-src-tag">공공데이터 자동 조회</span>' + box + '</div>';
+    return '<div class="ds-src" id="ds-src"><span class="ds-src-tag">공공데이터 자동 조회</span>' +
+      '<button type="button" class="ds-lk re" data-ds="lookup" title="지금 입력값으로 다시 조회">🔄 다시 조회</button>' +
+      rows.join('') + '</div>';
   }
 
   function paintSrc() {
@@ -339,15 +472,17 @@
     return first;
   }
 
-  function applyLookup(j) {
+  function applyLookup(j, opts) {
+    opts = opts || {};
     var v = state.vals;
     if (!v || !j) return;
+    var hit = state.caseHit || null;
     var b = j.bldg && j.bldg.ok ? j.bldg : null;
     var t = bestTrade(j);
     var market = t && t.median ? t.median : 0;
-    if (j.addr && ('addr' in v)) v.addr = j.addr;
-    if ('caseNo' in v && String(v.caseNo || '') === String((defaults(state.type) || {}).caseNo || '\u0000')) v.caseNo = '';
-    if ('use' in v) {
+    if (j.addr && ('addr' in v) && !opts.keepAddr && !hit) v.addr = j.addr;
+    if ('caseNo' in v && !hit && String(v.caseNo || '') === String((defaults(state.type) || {}).caseNo || '\u0000')) v.caseNo = '';
+    if ('use' in v && !hit) {
       var use = b && b.mainPurps ? b.mainPurps : '';
       if (t && t.avgArea) use += (use ? ' ' : '') + Math.round(t.avgArea) + '㎡';
       if (use) v.use = use;
@@ -360,48 +495,152 @@
         if (b.zones && b.zones.length) v.zone = b.zones.join(' / ');
         if (b.mainPurps) v.use = b.mainPurps + (b.hhldCnt ? ' ' + Number(b.hhldCnt).toLocaleString('ko-KR') + '세대' : '');
       }
-    } else if (t && t.median) {
+    } else if (t && t.median && !(hit && hit.market)) {
       v.market = t.median;
     }
     var ob = j.onbid && j.onbid.ok ? (j.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
     var def = defaults(state.type) || {};
     if (state.type === 'auction') {
       if (ob) {
-        if (ob.appraisal) v.appraisal = ob.appraisal;
+        if (ob.appraisal) { v.appraisal = ob.appraisal; state.appraisalAuto = false; }
         if (typeof ob.fails === 'number') v.fails = ob.fails;
-      } else if (market && String(v.appraisal) === String(def.appraisal)) {
-        // 대법원 감정가는 공개 API가 없습니다. 예시값이 남아 있으면 주변 시세(중위)로 임시 적용합니다.
+      } else if (market && !(hit && hit.appraisal) && (state.appraisalAuto || String(v.appraisal) === String(def.appraisal))) {
+        // 대법원 감정가는 공개 API가 없습니다. 예시값(또는 앞서 시세로 채운 값)이면 주변 시세(중위)로 임시 적용합니다.
         v.appraisal = market;
+        state.appraisalAuto = true;
       }
     }
     if (state.type === 'buy' && market && String(v.price) === String(def.price)) v.price = market;
     if (state.type === 'sell' && market && String(v.ask) === String(def.ask)) v.ask = market;
   }
 
-  function runLookup(addr, quiet) {
+  // ── 주소·사건번호 한 번에 조회하기
+  //   · 사건번호는 먼저 사이트에 등록된 분석 물건(CASEBOOK)에서 찾습니다.
+  //   · 찾으면 감정가·최저가·시세를 채우고, 그 지번으로 공공데이터를 한 번 더 보강합니다.
+  //   · 주소는 Cloudflare Worker 로 실거래가·건축물대장·온비드를 바로 조회합니다.
+  function applyCase(item) {
+    var v = state.vals;
+    if (!v || !item) return;
+    var d = defaults(state.type) || {};
+    if ('addr' in v) v.addr = item.addr || v.addr;
+    if ('use' in v && item.size) {
+      var m = /(아파트|오피스텔|다세대|연립|단독|상가|근린생활|토지|건물)?[^0-9]*([\d.]+)\s*㎡/.exec(String(item.size));
+      var u = (m && m[1] ? m[1] + ' ' : '') + (m && m[2] ? Math.round(parseFloat(m[2])) + '㎡' : '');
+      if (u) v.use = u;
+    }
+    if (state.type === 'auction') {
+      if (item.appraisal) { v.appraisal = item.appraisal; state.appraisalAuto = false; }
+      if (typeof item.fails === 'number') v.fails = item.fails;
+      if (item.failRate) v.cutRate = Math.round(item.failRate * 100);
+      if (item.evict) v.evict = item.evict;
+      if (item.other) v.dd = item.other;
+      if (item.market) v.market = item.market;
+    } else if (state.type === 'buy') {
+      if (item.low) v.price = item.low;
+      if (item.market) v.market = item.market;
+    } else if (state.type === 'sell') {
+      if (item.market) {
+        v.market = item.market;
+        if (String(v.ask) === String(d.ask)) v.ask = item.market;
+      }
+    }
+  }
+
+  function showLookupError(msg) {
+    state.lookup = null;
+    state.lookupState = 'error';
+    state.lookupError = msg;
+    paintSrc();
+  }
+
+  function runLookup(raw, opts) {
+    opts = opts || {};
+    var v = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!v && state.vals) v = String(state.vals.caseNo || state.vals.addr || '').trim();
+    var p = parseTarget(v);
+    if (p.caseNo) { runCaseLookup(p.caseNo, opts); return; }
+    runAddrLookup(p.addr, opts);
+  }
+
+  function runCaseLookup(caseNo, opts) {
+    opts = opts || {};
+    var raw = String(caseNo || '').trim();
+    state.lastReq = raw;
+    var item = findCase(raw);
+    if (!item) {
+      state.caseHit = null;
+      var known = casebook().slice(0, 6).map(function (x) { return x.caseNo; });
+      if (state.vals && 'caseNo' in state.vals) state.vals.caseNo = raw;
+      showLookupError('사건번호 ' + raw + ' 는 등록된 분석 물건에서 찾지 못했습니다.' +
+        (known.length ? ' (등록된 사건번호: ' + known.join(' · ') + ')' : '') +
+        ' 대법원 경매정보는 공개 API가 없어 모든 사건번호를 자동으로 불러올 수 없습니다. 아래 소재지에 지번 주소(예: 인천 부평구 부평동 442-17)를 넣어 주시면 실거래가·건축물대장을 바로 채워 드립니다.');
+      return;
+    }
+    state.caseHit = item;
+    state.caseNo = item.caseNo;
+    state.addr = item.addr || '';
+    if (state.vals) {
+      if ('caseNo' in state.vals) state.vals.caseNo = item.caseNo;
+      applyCase(item);
+    }
+    state.lookup = null;
+    state.lookupError = '';
+    state.lookupAddr = '';
+    state.lookupState = item.jibun ? 'loading' : '';
+    render();
+    if (item.jibun) runAddrLookup(item.jibun, { quiet: true, keepAddr: true, caseItem: item });
+  }
+
+  // 사건번호가 채워 놓은 값만 골라 예시값으로 되돌립니다(직접 고친 숫자는 그대로 둡니다).
+  function revertCase(item) {
+    var v = state.vals, d = defaults(state.type) || {};
+    if (!v || !item) return;
+    function undo(key, from) {
+      if (key in v && from !== undefined && from !== null && String(v[key]) === String(from) && key in d) v[key] = d[key];
+    }
+    if (item.appraisal && String(v.appraisal) === String(item.appraisal)) state.appraisalAuto = false;
+    undo('appraisal', item.appraisal);
+    undo('market', item.market);
+    undo('price', item.low);
+    undo('fails', item.fails);
+    undo('cutRate', item.failRate ? Math.round(item.failRate * 100) : undefined);
+    undo('evict', item.evict);
+    undo('dd', item.other);
+    if (item.size && 'use' in v && 'use' in d && v.use !== d.use && /^\S+ \d+㎡$/.test(String(v.use))) v.use = d.use;
+  }
+
+  function runAddrLookup(addr, opts) {
+    opts = opts || {};
     addr = String(addr === undefined || addr === null ? '' : addr).trim();
-    if (!addr && state.vals) addr = String(state.vals.addr || '').trim();
     if (!addr) {
-      state.lookupState = 'error';
-      state.lookupError = '주소를 먼저 넣어 주세요. (예: 인천 부평구 부평동 123-4)';
-      paintSrc();
+      showLookupError('주소나 사건번호를 먼저 넣어 주세요. (예: 인천 부평구 부평동 123-4 / 2026타경344)');
       return;
     }
-    if (/(타경|타채|타합|타기)/.test(addr)) {
-      state.lookupState = 'error';
-      state.lookupError = '사건번호로는 자동 조회가 안 됩니다. 지번 주소(예: 인천 부평구 부평동 123-4)를 넣어 주세요.';
-      paintSrc();
-      return;
+    if (state.lookupState === 'loading' && state.lookupAddr === addr) return;
+    if (!opts.force && state.lookupState === 'ok' && state.lookupAddr === addr) return;
+    if (!opts.caseItem && state.caseHit) {
+      // 주소를 새로 넣었으므로 앞서 사건번호로 찾은 물건은 이 표의 대상이 아닙니다.
+      // 사건번호가 채워 놓은 숫자만 골라 예시값으로 되돌려, 새 주소 결과로 다시 계산되게 합니다.
+      revertCase(state.caseHit);
+      state.caseHit = null;
+      state.caseNo = '';
+      if (state.vals && 'caseNo' in state.vals) state.vals.caseNo = '';
+      try {
+        var cnEl = root && root.querySelector('[data-k="caseNo"]');
+        if (cnEl) cnEl.value = '';
+      } catch (e) { /* 무시 */ }
     }
-    if (state.lookupState === 'loading' && state.lookupAddr === addr && !quiet) return;
     state.lookupAddr = addr;
+    state.lastReq = state.caseHit ? String(state.caseHit.caseNo || '') : addr;
     state.lookupState = 'loading';
     state.lookupError = '';
     paintSrc();
     var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr) + '&months=6';
+    var mine = addr;
     fetch(url, { method: 'GET', headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (j) {
+        if (state.lookupAddr !== mine) return;   // 그 사이 다른 주소를 조회했습니다.
         if (!j || j.ok !== true) {
           state.lookupState = 'error';
           state.lookupError = (j && (j.reason || (j.geo && j.geo.reason) || j.error)) || '주소를 알아보지 못했습니다.';
@@ -410,10 +649,11 @@
         }
         state.lookup = j;
         state.lookupState = 'ok';
-        applyLookup(j);
+        applyLookup(j, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
         render();
       })
       .catch(function (e) {
+        if (state.lookupAddr !== mine) return;
         state.lookupState = 'error';
         state.lookupError = '조회 결과를 받지 못했습니다. (' + ((e && e.message) || 'network') + ') 잠시 뒤 다시 눌러 주세요.';
         paintSrc();
@@ -434,15 +674,37 @@
     state.type = opts.type || state.type || 'auction';
     if (!el) return;
     state.vals = defaults(state.type);
-    state.addr = opts.addr || '';
-    state.caseNo = opts.caseNo || '';
+    state.addr = String(opts.addr || '').trim();
+    state.caseNo = String(opts.caseNo || '').trim();
+    state.caseHit = null;
+    state.appraisalAuto = false;
     if (opts.type !== 'npl') state.images = {};
     applyInputs();
     if (!el.__dsBound) { bind(); el.__dsBound = true; }
-    var given = String(opts.addr || '').trim();
-    if (state.lookup && given && given === state.lookupAddr) applyLookup(state.lookup);
+    ensureCss();
+    if (state.caseNo) {
+      render();
+      runCaseLookup(state.caseNo, { force: true });
+      return;
+    }
+    if (!state.addr) {
+      // 대상이 없으면 예시값으로 돌아가므로, 다른 주소의 조회 결과를 남겨 두지 않습니다.
+      state.lookup = null;
+      state.lookupState = '';
+      state.lookupError = '';
+      state.lookupAddr = '';
+      state.lastReq = '';
+      render();
+      return;
+    }
+    var given = state.addr;
+    if (state.lookup && state.lookupState === 'ok' && given === state.lookupAddr) {
+      applyLookup(state.lookup);
+      render();
+      return;
+    }
     render();
-    if (given && given !== state.lookupAddr && !/(타경|타채|타합|타기)/.test(given)) runLookup(given);
+    runLookup(given, { force: true });
   }
 
   function applyInputs() {
@@ -466,6 +728,15 @@
 
   function render() {
     if (!root) return;
+    ensureCss();
+    var keep = null, caret = null;
+    try {
+      var act0 = doc.activeElement;
+      if (act0 && act0.dataset && act0.dataset.k && root.contains(act0)) {
+        keep = act0.dataset.k;
+        caret = act0.selectionStart;
+      }
+    } catch (e) { keep = null; }
     if (state.type === 'npl') {
       root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + srcHtml() + '<div id="ds-npl-mount"></div>';
       mountNpl(root.querySelector('#ds-npl-mount'));
@@ -494,6 +765,18 @@
       '<span class="ds-hint">입력칸을 고치면 1원 단위로 바로 다시 계산합니다</span>' +
       '</div>' + portalHtml();
     paint();
+    restoreFocus(keep, caret);
+  }
+
+  // 조회 뒤에도 방금 치던 칸에 커서를 그대로 둡니다.
+  function restoreFocus(key, caret) {
+    if (!key || !root) return;
+    var el = root.querySelector('[data-k="' + key + '"]');
+    if (!el || !el.focus) return;
+    try {
+      el.focus();
+      if (caret !== null && caret !== undefined && el.setSelectionRange) el.setSelectionRange(caret, caret);
+    } catch (e) { /* 무시 */ }
   }
 
   function groupHtml(g) {
@@ -506,12 +789,18 @@
             return '<option value="' + o[0] + '"' + (String(val) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
           }).join('') + '</select>';
         } else if (r.kind === 'text') {
-          inner = '<input class="ds-in txt" data-k="' + r.k + '" value="' + esc(val) + '">';
+          var ph = r.ph ? ' placeholder="' + esc(r.ph) + '"' : '';
+          if (r.k === 'addr' || r.k === 'caseNo') {
+            inner = '<span class="ds-addrwrap"><input class="ds-in txt" data-k="' + r.k + '" value="' + esc(val) + '"' + ph + '>' +
+              '<button type="button" class="ds-lk" data-ds="lookup" data-lk="' + r.k + '" title="이 ' + (r.k === 'addr' ? '주소' : '사건번호') + '로 바로 조회">조회</button></span>';
+          } else {
+            inner = '<input class="ds-in txt" data-k="' + r.k + '" value="' + esc(val) + '"' + ph + '>';
+          }
         } else {
           inner = '<span class="ds-unit"><input class="ds-in" data-k="' + r.k + '" inputmode="decimal" value="' +
             esc(r.kind === 'money' ? fmt(val) : String(val)) + '">' + (r.unit ? '<em>' + r.unit + '</em>' : '') + '</span>';
         }
-        return '<div class="ds-row"><span class="ds-lb">' + esc(r.label) + '</span>' + inner + '</div>';
+        return '<div class="ds-row' + (r.k === 'addr' || r.k === 'caseNo' ? ' ds-row-addr' : '') + '"><span class="ds-lb">' + esc(r.label) + '</span>' + inner + '</div>';
       }).join('') + '</div>';
   }
 
@@ -529,10 +818,29 @@
   function bind() {
     root.addEventListener('input', function (e) {
       var t = e.target;
-      if (t.dataset && t.dataset.k) { state.vals[t.dataset.k] = t.value; paint(); }
+      if (!t || !t.dataset) return;
+      if (t.dataset.k) {
+        state.vals[t.dataset.k] = t.value;
+        if (t.dataset.k === 'appraisal') state.appraisalAuto = false;
+        paint();
+      }
+      if (t.dataset.k === 'addr' || t.dataset.k === 'caseNo') autoLookup(t.dataset.k, t.value);
+    });
+    root.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (!t || !t.dataset || (t.dataset.k !== 'addr' && t.dataset.k !== 'caseNo')) return;
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      state.vals[t.dataset.k] = t.value;
+      lookupField(t.dataset.k, t.value);
     });
     root.addEventListener('change', function (e) {
       var t = e.target;
+      if (t && t.dataset && (t.dataset.k === 'addr' || t.dataset.k === 'caseNo')) {
+        var fv = String(t.value || '').trim();
+        if (fv && fv !== state.lastCommit) { state.lastCommit = fv; state.vals[t.dataset.k] = fv; lookupField(t.dataset.k, fv); }
+        return;
+      }
       if (t.type === 'file' && t.dataset.img) {
         var f = t.files && t.files[0]; if (!f) return;
         if (f.size > 6 * 1024 * 1024) { alert('이미지는 6MB 이하로 넣어 주세요.'); return; }
@@ -555,7 +863,7 @@
     });
     root.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-ds]') : null;
-      if (b) { act(b.dataset.ds); return; }
+      if (b) { act(b.dataset.ds, b.dataset.lk); return; }
       var ph = e.target.closest ? e.target.closest('.ds-ph') : null;
       if (ph) { var f = ph.querySelector('input[type=file]'); if (f && e.target.tagName !== 'INPUT') f.click(); }
     });
@@ -589,10 +897,56 @@
       (r.notes && r.notes.length ? '<div class="ds-note-box">※ ' + r.notes.map(esc).join('<br>※ ') + '</div>' : '');
   }
 
-  function act(kind) {
-    if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; state.lookup = null; state.lookupState = ''; state.lookupAddr = ''; render(); return; }
+  // ── 입력칸 → 바로 조회 (Enter · 포커스 이동 · [조회] 버튼 · 잠시 멈추면 자동)
+  function syncTop(v) {
+    try {
+      ['dSheetAddr', 'c5Addr'].forEach(function (id) {
+        var el = doc.getElementById(id);
+        if (el && String(el.value || '').trim() !== v) el.value = v;
+      });
+    } catch (e) { /* 무시 */ }
+  }
+
+  function lookupField(key, val) {
+    var v = String(val === undefined || val === null ? '' : val).trim();
+    if (!v) { runLookup('', { force: true }); return; }
+    state.lastCommit = v;
+    syncTop(v);
+    if (key === 'caseNo' || parseTarget(v).caseNo) runCaseLookup(v, { force: true });
+    else runAddrLookup(v, { force: true });
+  }
+
+  var autoTimer = null;
+  function autoLookup(key, val) {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    var v = String(val === undefined || val === null ? '' : val).trim();
+    if (!v) return;
+    var p = parseTarget(v);
+    var probe = key === 'caseNo' ? v : p.addr;
+    if (!looksComplete(probe)) return;
+    if (probe === state.lastReq) return;
+    if (key === 'caseNo' && findCase(v)) {   // 등록된 사건번호면 기다리지 않고 바로
+      lookupField('caseNo', v);
+      return;
+    }
+    autoTimer = setTimeout(function () {
+      autoTimer = null;
+      var now = state.vals ? String(state.vals[key] || '').trim() : '';
+      if (!now || now !== v) return;          // 그 사이 더 입력했으면 다음에
+      if (now === state.lastReq) return;
+      lookupField(key, now);
+    }, 1200);
+  }
+
+  function act(kind, field) {
+    if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; state.caseHit = null; state.appraisalAuto = false; state.lookup = null; state.lookupState = ''; state.lookupAddr = ''; state.lastReq = ''; state.lastCommit = ''; render(); return; }
     if (kind === 'recalc') { paint(); return; }
-    if (kind === 'lookup') { runLookup(''); return; }
+    if (kind === 'lookup') {
+      var v = field ? String((state.vals || {})[field] || '').trim() : '';
+      if (v) lookupField(field, v);
+      else runLookup('', { force: true });
+      return;
+    }
     if (kind === 'print' || kind === 'save') {
       var html = staticHtml();
       if (kind === 'save') {
@@ -628,6 +982,7 @@
       inp.parentNode.replaceChild(span, inp);
     });
     Array.prototype.forEach.call(clone.querySelectorAll('.ds-pick'), function (x) { x.remove(); });
+    Array.prototype.forEach.call(clone.querySelectorAll('.ds-lk'), function (x) { x.remove(); });
     var css = document.getElementById('ds-style');
     var npsCss = document.getElementById('nps-style');
     return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' +
@@ -640,12 +995,6 @@
 
   // ───────────────────────── 좌측 메뉴 「🧮 5종 1장 자동계산기」 화면(#view-calc5) 연결
   //   #c5Addr(주소·사건번호) + #c5Types(5종 버튼) + #c5Out(1장 표) 를 그대로 씁니다.
-  function parseTarget(v) {
-    v = String(v || '').trim();
-    var isCase = /(타경|타채|타합|타기)/.test(v) || /^\d{4}\s*[.\-]\s*\d{4,}$/.test(v);
-    return { addr: isCase ? '' : v, caseNo: isCase ? v : '' };
-  }
-
   function mountView(host) {
     if (!host) return;
     var out = host.querySelector('#c5Out');
@@ -659,24 +1008,27 @@
       });
     }
 
-    function run(type) {
+    function run(type, opts) {
       type = type || host.__c5Type || 'auction';
-      host.__c5Type = type;
-      var p = parseTarget(input ? input.value : '');
+      opts = opts || {};
+      var raw = opts.raw === undefined ? (input ? input.value : '') : opts.raw;
+      var p = parseTarget(raw);
+      var target = String(p.addr || p.caseNo || '').trim();
       var mounted = out.querySelector('.ds-paper') || out.querySelector('.ds-nplhead');
-      if (state.type === type && mounted) {
-        // 같은 유형을 다시 열면 고쳐 쓴 숫자를 그대로 두고 주소만 갱신합니다.
+      host.__c5Type = type;
+      markButtons(type);
+      if (mounted && state.type === type && target === String(host.__c5Target || '')) {
+        // 같은 대상·같은 유형이면 고쳐 쓴 숫자를 그대로 두고 다시 그립니다.
         if (p.addr) state.vals.addr = p.addr;
         if (p.caseNo) state.vals.caseNo = p.caseNo;
         state.addr = p.addr;
         state.caseNo = p.caseNo;
         render();
+        if (opts.force) runLookup(target, { force: true });
       } else {
+        host.__c5Target = target;
         mount(out, { type: type, addr: p.addr, caseNo: p.caseNo });
       }
-      markButtons(type);
-      var q = p.addr;
-      if (q && q !== state.lookupAddr && !/(타경|타채|타합|타기)/.test(q)) runLookup(q);
     }
 
     if (!host.__c5Bound) {
@@ -685,13 +1037,48 @@
         if (!b) return;
         run(b.getAttribute('data-type'));
       });
-      if (input) input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); run(host.__c5Type); }
-      });
+      if (input) {
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); run(host.__c5Type, { force: true }); }
+        });
+        input.addEventListener('change', function () {
+          var v = String(input.value || '').trim();
+          if (v && v !== host.__c5Target) run(host.__c5Type, { force: true });
+        });
+        var timer = null;
+        input.addEventListener('input', function () {
+          if (timer) { clearTimeout(timer); timer = null; }
+          var v = String(input.value || '').trim();
+          if (!v || !looksComplete(v) || v === state.lastReq) return;
+          var p = parseTarget(v);
+          if (p.caseNo && findCase(p.caseNo)) {   // 등록된 사건번호면 바로
+            run(host.__c5Type, { raw: v, force: true });
+            return;
+          }
+          timer = setTimeout(function () {
+            timer = null;
+            var now = String(input.value || '').trim();
+            if (now !== v || now === state.lastReq) return;
+            run(host.__c5Type, { raw: now, force: true });
+          }, 1200);
+        });
+      }
       host.__c5Bound = true;
     }
     run(host.__c5Type || 'auction');
   }
 
-  global.DIAG5 = { TYPES: TYPES, mount: mount, mountView: mountView, render: render, staticHtml: staticHtml, get state() { return state; } };
+  global.DIAG5 = {
+    TYPES: TYPES,
+    mount: mount,
+    mountView: mountView,
+    render: render,
+    staticHtml: staticHtml,
+    lookup: runLookup,
+    findCase: findCase,
+    casebook: casebook,
+    parseTarget: parseTarget,
+    looksComplete: looksComplete,
+    get state() { return state; }
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
