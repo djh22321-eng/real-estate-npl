@@ -98,3 +98,19 @@
   .ds-note-box{font-size:10.5px;padding:6px 8px;line-height:1.5}
   .ds-foot{font-size:9.5px;margin-top:6px}
 }
+
+/* 공공데이터 자동 조회 결과 · 출처 (2026-11-30 Cloudflare Worker 연결) */
+.ds-src{margin-top:10px;border:1.5px solid #15803D;background:#F0FDF4;border-radius:8px;padding:9px 12px 10px;font-size:12.5px;color:#0F172A;line-height:1.6}
+.ds-src-tag{display:inline-block;background:#15803D;color:#fff;font-size:11px;font-weight:900;padding:2px 9px;border-radius:20px;margin-bottom:6px}
+.ds-src-list{margin:0;padding-left:16px}
+.ds-src-list li{margin:2px 0}
+.ds-src-row{margin-top:4px;color:#334155}
+.ds-src-row.loading{font-weight:800;color:#15803D}
+.ds-src-row.err{font-weight:800;color:#B91C1C}
+.ds-src-row.from{font-size:11.5px;color:#475569}
+.ds-src-ob{margin:2px 0 0;padding-left:16px;font-size:12px}
+.ds-src-ob li{margin:2px 0}
+.ds-src-ob b{color:#15803D;font-weight:800}
+.ds-btn.load{background:#F0FDF4;border-color:#15803D;color:#14532D}
+@media print{.ds-src{page-break-inside:avoid}}
+.ds-same{display:inline-block;background:#15803D;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:12px;margin-left:4px;vertical-align:2px}

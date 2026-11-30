@@ -2,8 +2,9 @@
    경매 · NPL · 부동산 개발 · 매수 · 매도
    ─────────────────────────────────────────────────────────────
    · 유형 버튼을 누르면 그 유형의 1장 분석표가 표준 예시값으로 바로 만들어집니다.
-   · 아직 대법원 경매·국토부 실거래가 API 키가 없으므로 예시값을 채워 두고,
-     대법원 경매 / 국토부 실거래가 / 토지이음에서 확인한 숫자로 고치면 1원 단위로 다시 계산합니다.
+   · 주소를 넣으면 Cloudflare Worker(llano-api)를 통해 국토부 실거래가·건축물대장·
+     온비드 공매를 실제로 조회해 대지면적·연면적·용적률/건폐율·용도·주변 시세를 자동으로 채웁니다.
+   · 자동 조회가 안 되는 항목(대법원 경매 감정가 등)은 직접 고치면 1원 단위로 다시 계산합니다.
    · NPL 유형은 nplsheet.js 의 법원 매각표 PDF 양식 계산기를 그대로 씁니다. */
 (function (global) {
   'use strict';
@@ -255,8 +256,151 @@
     }
   };
 
-  var state = { type: 'auction', vals: {}, images: {}, addr: '', caseNo: '' };
+  var state = { type: 'auction', vals: {}, images: {}, addr: '', caseNo: '', lookup: null, lookupState: '', lookupError: '', lookupAddr: '' };
   var root = null;
+
+  // ───────────────────────── 공공데이터 자동 조회 (Cloudflare Worker 중계 서버)
+  //   Worker: /lookup?addr=주소  → 국토부 실거래가 3종 + 건축물대장 + 온비드 공매를 한 번에.
+  //   주소는 window.LLANO_API_BASE 또는 localStorage.llanoApiBase 로 바꿀 수 있습니다.
+  var API_BASE = (function () {
+    var v = '';
+    try {
+      v = (global.LLANO_API_BASE || (global.localStorage && global.localStorage.getItem('llanoApiBase')) || '').toString().trim();
+    } catch (e) { v = ''; }
+    if (!v) v = 'https://llano-api.djh22321.workers.dev';
+    return v.replace(/\/+$/, '');
+  })();
+
+  function won2(v) {
+    var x = Math.round(Number(v) || 0);
+    if (!x) return '-';
+    var eok = Math.floor(x / 100000000), man = Math.round((x % 100000000) / 10000);
+    if (eok && man) return eok + '억 ' + man.toLocaleString('ko-KR') + '만';
+    return eok ? eok + '억' : man.toLocaleString('ko-KR') + '만';
+  }
+
+  function srcHtml() {
+    var box;
+    if (state.lookupState === 'loading') {
+      box = '<div class="ds-src-row loading">🔎 국토부 실거래가·건축물대장·온비드 공매를 조회하는 중입니다…</div>';
+    } else if (state.lookupState === 'error') {
+      box = '<div class="ds-src-row err">⚠️ ' + esc(state.lookupError || '조회하지 못했습니다.') + '</div>' +
+        '<div class="ds-src-row">숫자는 그대로 두고 직접 고쳐 계산할 수 있습니다. 대법원 경매정보·국토부 실거래가에서 확인한 값을 넣어 주세요.</div>';
+    } else if (state.lookup && state.lookup.summary) {
+      var L = state.lookup.summary;
+      box = '<ul class="ds-src-list">' + (L.lines || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+      var ob = state.lookup.onbid;
+      if (ob && ob.ok && ob.items && ob.items.length) {
+        box += '<div class="ds-src-row from">온비드 공매 후보</div><ul class="ds-src-ob">' +
+          ob.items.slice(0, 3).map(function (x) {
+            var bits = [];
+            if (x.appraisal) bits.push('감정 ' + won2(x.appraisal));
+            if (x.lowBid) bits.push('최저 ' + won2(x.lowBid));
+            else if (x.deposit) bits.push('보증금 ' + won2(x.deposit));
+            if (x.round) bits.push((parseInt(x.round, 10) || x.round) + '회차');
+            if (x.fails) bits.push(x.fails + '회 유찰');
+            if (x.bidEnd) bits.push('마감 ' + String(x.bidEnd).slice(4, 6) + '.' + String(x.bidEnd).slice(6, 8));
+            return '<li>' + esc(x.name) + ' <b>' + bits.join(' · ') + '</b>' + (x.sameJibun ? ' <em class="ds-same">이 지번</em>' : '') + '</li>';
+          }).join('') + '</ul>';
+      }
+      var from = L.sources && L.sources.length ? '출처 · ' + L.sources.join(' / ') : '';
+      box += '<div class="ds-src-row from">' +
+        esc(String(state.lookup.fetchedAt || '').replace('T', ' ').slice(0, 16)) + ' 조회' + (from ? ' · ' + esc(from) : '') + '</div>';
+    } else {
+      box = '<div class="ds-src-row">주소를 넣고 <b>실제 시세·건축정보 불러오기</b>를 누르면 국토부 실거래가·건축물대장·온비드 공매를 자동으로 채웁니다. 채워진 숫자도 직접 고칠 수 있습니다.</div>';
+    }
+    return '<div class="ds-src" id="ds-src"><span class="ds-src-tag">공공데이터 자동 조회</span>' + box + '</div>';
+  }
+
+  function paintSrc() {
+    if (!root) return;
+    var box = root.querySelector('#ds-src');
+    if (box) box.outerHTML = srcHtml();
+  }
+
+  function bestTrade(j) {
+    var t = (j && j.trades) || {};
+    var first = null;
+    ['apt', 'offi', 'rh'].forEach(function (k) {
+      var s = t[k];
+      if (s && s.ok && s.median) {
+        if (!first) first = s;
+        if (k === 'apt' && s.count >= 3) first = s;
+      }
+    });
+    return first;
+  }
+
+  function applyLookup(j) {
+    var v = state.vals;
+    if (!v || !j) return;
+    var b = j.bldg && j.bldg.ok ? j.bldg : null;
+    var t = bestTrade(j);
+    if (j.addr && ('addr' in v)) v.addr = j.addr;
+    if ('use' in v) {
+      var use = b && b.mainPurps ? b.mainPurps : '';
+      if (t && t.avgArea) use += (use ? ' ' : '') + Math.round(t.avgArea) + '㎡';
+      if (use) v.use = use;
+    }
+    if (state.type === 'develop') {
+      if (b) {
+        if (b.platArea) v.land = b.platArea;
+        if (b.vlRat) v.far = b.vlRat;
+        if (b.bcRat) v.buildRatio = b.bcRat;
+        if (b.zones && b.zones.length) v.zone = b.zones.join(' / ');
+        if (b.mainPurps) v.use = b.mainPurps + (b.hhldCnt ? ' ' + Number(b.hhldCnt).toLocaleString('ko-KR') + '세대' : '');
+      }
+    } else if (t && t.median) {
+      v.market = t.median;
+    }
+    var ob = j.onbid && j.onbid.ok ? (j.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
+    if (state.type === 'auction' && ob) {
+      if (ob.appraisal) v.appraisal = ob.appraisal;
+      if (typeof ob.fails === 'number') v.fails = ob.fails;
+    }
+  }
+
+  function runLookup(addr, quiet) {
+    addr = String(addr === undefined || addr === null ? '' : addr).trim();
+    if (!addr && state.vals) addr = String(state.vals.addr || '').trim();
+    if (!addr) {
+      state.lookupState = 'error';
+      state.lookupError = '주소를 먼저 넣어 주세요. (예: 인천 부평구 부평동 123-4)';
+      paintSrc();
+      return;
+    }
+    if (/(타경|타채|타합|타기)/.test(addr)) {
+      state.lookupState = 'error';
+      state.lookupError = '사건번호로는 자동 조회가 안 됩니다. 지번 주소(예: 인천 부평구 부평동 123-4)를 넣어 주세요.';
+      paintSrc();
+      return;
+    }
+    if (state.lookupState === 'loading' && state.lookupAddr === addr && !quiet) return;
+    state.lookupAddr = addr;
+    state.lookupState = 'loading';
+    state.lookupError = '';
+    paintSrc();
+    var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr) + '&months=6';
+    fetch(url, { method: 'GET', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok !== true) {
+          state.lookupState = 'error';
+          state.lookupError = (j && (j.reason || (j.geo && j.geo.reason) || j.error)) || '주소를 알아보지 못했습니다.';
+          paintSrc();
+          return;
+        }
+        state.lookup = j;
+        state.lookupState = 'ok';
+        applyLookup(j);
+        render();
+      })
+      .catch(function (e) {
+        state.lookupState = 'error';
+        state.lookupError = '중계 서버에 연결하지 못했습니다. (' + ((e && e.message) || 'network') + ')';
+        paintSrc();
+      });
+  }
 
   function defaults(type) {
     var out = {};
@@ -270,6 +414,7 @@
     opts = opts || {};
     root = el;
     state.type = opts.type || state.type || 'auction';
+    if (!el) return;
     state.vals = defaults(state.type);
     state.addr = opts.addr || '';
     state.caseNo = opts.caseNo || '';
@@ -277,6 +422,8 @@
     applyInputs();
     if (!el.__dsBound) { bind(); el.__dsBound = true; }
     render();
+    var q = String(state.vals.addr || '').trim();
+    if (q && q !== state.lookupAddr && !/(타경|타채|타합|타기)/.test(q)) runLookup(q);
   }
 
   function applyInputs() {
@@ -301,7 +448,7 @@
   function render() {
     if (!root) return;
     if (state.type === 'npl') {
-      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div><div id="ds-npl-mount"></div>';
+      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + srcHtml() + '<div id="ds-npl-mount"></div>';
       mountNpl(root.querySelector('#ds-npl-mount'));
       return;
     }
@@ -311,6 +458,7 @@
       '<div class="ds-title"><span class="ds-badge">' + def.label + '</span>' +
       '<b>' + esc(state.vals.addr || def.label + ' 분석 대상') + '</b>' +
       '<span class="ds-date">작성일 ' + esc(today()) + ' · (단위 원)</span></div>' +
+      srcHtml() +
       '<div class="ds-cols">' +
       '<div class="ds-left">' + def.fields.map(groupHtml).join('') +
       '<div class="ds-note-box">' + esc(def.desc) + '</div></div>' +
@@ -319,6 +467,7 @@
       '<div class="ds-foot">LLANO DISCOVERY · 유형별 1장 자동계산 — 입력값 기준 추정치입니다. 실제 권리·시세·세금은 대법원 경매정보·국토부 실거래가·홈택스로 확인하세요.</div>' +
       '</div>' +
       '<div class="ds-actions">' +
+      '<button type="button" class="ds-btn load" data-ds="lookup">🔎 실제 시세·건축정보 불러오기</button>' +
       '<button type="button" class="ds-btn pri" data-ds="print">🖨️ A4 1장 인쇄 / PDF 저장</button>' +
       '<button type="button" class="ds-btn" data-ds="save">💾 HTML 저장</button>' +
       '<button type="button" class="ds-btn" data-ds="reset">예시값으로 초기화</button>' +
@@ -422,8 +571,9 @@
   }
 
   function act(kind) {
-    if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; render(); return; }
+    if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; state.lookup = null; state.lookupState = ''; state.lookupAddr = ''; render(); return; }
     if (kind === 'recalc') { paint(); return; }
+    if (kind === 'lookup') { runLookup(''); return; }
     if (kind === 'print' || kind === 'save') {
       var html = staticHtml();
       if (kind === 'save') {
@@ -469,5 +619,60 @@
       clone.outerHTML + '</body></html>';
   }
 
-  global.DIAG5 = { TYPES: TYPES, mount: mount, render: render, staticHtml: staticHtml, get state() { return state; } };
+  // ───────────────────────── 좌측 메뉴 「🧮 5종 1장 자동계산기」 화면(#view-calc5) 연결
+  //   #c5Addr(주소·사건번호) + #c5Types(5종 버튼) + #c5Out(1장 표) 를 그대로 씁니다.
+  function parseTarget(v) {
+    v = String(v || '').trim();
+    var isCase = /(타경|타채|타합|타기)/.test(v) || /^\d{4}\s*[.\-]\s*\d{4,}$/.test(v);
+    return { addr: isCase ? '' : v, caseNo: isCase ? v : '' };
+  }
+
+  function mountView(host) {
+    if (!host) return;
+    var out = host.querySelector('#c5Out');
+    var input = host.querySelector('#c5Addr');
+    var types = host.querySelector('#c5Types');
+    if (!out || !types) return;
+
+    function markButtons(cur) {
+      Array.prototype.forEach.call(types.querySelectorAll('button[data-type]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-type') === cur);
+      });
+    }
+
+    function run(type) {
+      type = type || host.__c5Type || 'auction';
+      host.__c5Type = type;
+      var p = parseTarget(input ? input.value : '');
+      var mounted = out.querySelector('.ds-paper') || out.querySelector('.ds-nplhead');
+      if (state.type === type && mounted) {
+        // 같은 유형을 다시 열면 고쳐 쓴 숫자를 그대로 두고 주소만 갱신합니다.
+        if (p.addr) state.vals.addr = p.addr;
+        if (p.caseNo) state.vals.caseNo = p.caseNo;
+        state.addr = p.addr;
+        state.caseNo = p.caseNo;
+        render();
+      } else {
+        mount(out, { type: type, addr: p.addr, caseNo: p.caseNo });
+      }
+      markButtons(type);
+      var q = p.addr;
+      if (q && q !== state.lookupAddr && !/(타경|타채|타합|타기)/.test(q)) runLookup(q);
+    }
+
+    if (!host.__c5Bound) {
+      types.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button[data-type]') : null;
+        if (!b) return;
+        run(b.getAttribute('data-type'));
+      });
+      if (input) input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); run(host.__c5Type); }
+      });
+      host.__c5Bound = true;
+    }
+    run(host.__c5Type || 'auction');
+  }
+
+  global.DIAG5 = { TYPES: TYPES, mount: mount, mountView: mountView, render: render, staticHtml: staticHtml, get state() { return state; } };
 })(typeof window !== 'undefined' ? window : globalThis);
