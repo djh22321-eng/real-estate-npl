@@ -10662,10 +10662,10 @@ table.tbl tr.base td{background:var(--amber-soft)}
     const floorPart = sizeParts[2] || '';
     const rowsLadder = ladder.map((x, i) => {
       const cur = i === ladder.length - 1;
-      const vs = p.marketPrice ? (1 - x.price / p.marketPrice) * 100 : null;
+      const vs = p.marketPrice ? (1 - x.price / p.marketPrice) : null;
       return `<tr class="${cur ? 'on' : ''}"><td>${esc(x.label)}${cur ? ' <i class="now">이번</i>' : ''}</td>
         <td class="num">${money(x.price)}</td><td class="num">${appraisal ? Math.round(x.price / appraisal * 100) : 0}%</td>
-        <td class="num">${vs === null ? '—' : (vs >= 0 ? '-' + pct(vs, 1) : '+' + pct(-vs, 1))}</td></tr>`;
+        <td class="num">${vs === null ? '—' : (vs >= 0 ? '-' : '+') + pct(Math.abs(vs), 1)}</td></tr>`;
     }).join('');
 
     return `
