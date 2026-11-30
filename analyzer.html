@@ -9359,6 +9359,9 @@ table.tbl tr.base td{background:var(--amber-soft)}
         var who = ((U.unitBldNm || '') + ' ' + (U.dongNm || '') + ' ' + (U.hoNm || '')).replace(/\s+/g, ' ').trim();
         rows.push('<div class="ds-src-row ds-unit">🏢 <b>' + esc(who) + '</b> 전용 <b>' + fmtA(U.unitArea) + '㎡</b>' +
           (U.matched ? ' <em>건축물대장 전유면적</em>' : ' <em>건축물대장(동 단위 면적 동일)</em>') + '</div>');
+      } else if (state.lookup.geo && (state.lookup.geo.dongNm || state.lookup.geo.hoNm)) {
+        var ur = (state.lookup.unit && state.lookup.unit.reason) || '전유면적을 찾지 못했습니다.';
+        rows.push('<div class="ds-src-row warn">ℹ️ ' + esc((state.lookup.geo.dongNm || '') + ' ' + (state.lookup.geo.hoNm || '')).trim() + ' 호별 전용면적: ' + esc(ur) + '</div>');
       }
       // ② 이 지번·이 평형 실거래 (가장 중요 — 동 전체 평균과 섞이지 않게 따로 표시)
       if (bt && bt.kind === 'unit') {
