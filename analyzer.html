@@ -1603,6 +1603,10 @@ table.tbl tr.base td{background:var(--amber-soft)}
 .d5-src span{display:block;font-size:10px;color:#7d8b99;margin-top:2px;line-height:1.45}
 @media(max-width:640px){.d5-sec{padding:12px 12px 14px}.dt th{width:40%;font-size:11.5px}.dt td{font-size:12px}}
 
+/* 2026-11-30 좌측 메뉴 — 🧮 5종 1장 자동계산기 (대시보드 바로 아래) */
+#nav button[data-view="calc5"]{font-weight:800}
+#nav button[data-view="calc5"].active{font-weight:900}
+
 </style>
 <style>
 /* RE:NPL Pro — 브랜드 이미지 (tools/make_assets.py 자동 생성) */
@@ -1621,6 +1625,108 @@ table.tbl tr.base td{background:var(--amber-soft)}
 .pc-e .iv b{font-size:14px}
 .pcard .foot{font-size:12px}
 .pcard .loc{font-size:12.5px}
+</style>
+<style id="ds-style">
+/* 🧮 5종 1장 자동계산기 — 화면·A4 인쇄 공용 (밝은 흰 바탕 · 진한 먹색 · 큰 글씨) */
+#view-calc5 .c5-card{background:#FFFFFF;border:1px solid #CBD5E1;border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.08);padding:18px 18px 16px}
+#view-calc5 .c5-head h2{font-size:21px;font-weight:900;color:#0F172A;letter-spacing:-.03em;line-height:1.3}
+#view-calc5 .c5-head p{font-size:13.5px;color:#334155;line-height:1.75;margin-top:6px}
+#view-calc5 .c5-head p b{color:#0F172A}
+#view-calc5 .c5-bar{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-top:14px;align-items:end}
+#view-calc5 .c5-bar label{display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:6px}
+#view-calc5 #c5Addr{width:100%;height:48px;border:1.5px solid #94A3B8;border-radius:9px;padding:0 13px;font-size:14.5px;font-family:inherit;color:#0F172A;background:#FFFFFF}
+#view-calc5 #c5Addr:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 3px rgba(21,128,61,.18)}
+#view-calc5 .c5-types{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#view-calc5 .c5-types button{height:58px;border:1.5px solid #94A3B8;background:#FFFFFF;border-radius:10px;font-size:14.5px;font-weight:900;color:#0F172A;font-family:inherit;cursor:pointer;transition:.15s;line-height:1.15;padding:0 4px}
+#view-calc5 .c5-types button em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#475569;margin-top:3px}
+#view-calc5 .c5-types button:hover{border-color:#15803D;background:#F0FDF4}
+#view-calc5 .c5-types button.on{background:#0F2A24;border-color:#0F2A24;color:#FFFFFF}
+#view-calc5 .c5-types button.on em{color:#A7E3C4}
+#view-calc5 .c5-types button[data-type="npl"].on{background:#15803D;border-color:#15803D}
+#view-calc5 .c5-out{margin-top:16px}
+#view-calc5 .c5-empty{padding:28px;border:1.5px dashed #94A3B8;border-radius:10px;background:#F8FAFC;text-align:center;font-size:13.5px;color:#334155;font-weight:700}
+#view-calc5 .c5-foot{font-size:12px;color:#475569;line-height:1.6;margin-top:12px}
+
+.ds-paper{background:#FFFFFF;border:1px solid #94A3B8;padding:14px 14px 12px;color:#111827;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:13px}
+.ds-title{display:flex;align-items:center;gap:9px;border:1.5px solid #475569;background:#F1F5F9;padding:9px 12px;flex-wrap:wrap}
+.ds-title b{font-size:16px;font-weight:900;letter-spacing:-.02em;color:#0F172A}
+.ds-title .ds-badge{background:#15803D;color:#fff;font-size:12.5px;font-weight:900;padding:4px 11px;border-radius:20px}
+.ds-title .ds-date{margin-left:auto;font-size:12px;color:#334155;font-weight:800}
+.ds-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:start}
+.ds-left,.ds-right{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ds-box{border:1px solid #475569;background:#FFFFFF}
+.ds-h{background:#F1F5F9;border-bottom:1.5px solid #475569;text-align:center;font-size:13.5px;font-weight:900;color:#0F172A;padding:5px}
+.ds-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-bottom:1px solid #E2E8F0;font-size:13px;min-height:28px}
+.ds-row:last-child{border-bottom:0}
+.ds-lb{font-weight:700;color:#1E293B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-v{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#111827}
+.ds-v.red{color:#B91C1C}
+.ds-row.tot{background:#F1F5F9;border-top:1.5px solid #475569}
+.ds-row.tot .ds-lb,.ds-row.tot .ds-v{font-weight:900;color:#0F172A}
+.ds-row.hl{background:#FFE4E6}
+.ds-row.hl2{background:#DBEAFE}
+.ds-in{width:116px;border:0;border-bottom:1px dotted #64748B;background:#FFFDF5;font:inherit;font-weight:800;text-align:right;color:#111827;outline:none;padding:2px 3px;font-variant-numeric:tabular-nums}
+.ds-in:focus{background:#FEF9C3;border-bottom:2px solid #15803D}
+.ds-in.txt{width:186px;text-align:left;font-weight:700;font-size:13px}
+.ds-unit{display:inline-flex;align-items:center;gap:4px}
+.ds-unit em{font-style:normal;font-size:12px;color:#334155;font-weight:800;white-space:nowrap}
+.ds-kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;border:1px solid #475569;background:#CBD5E1}
+.ds-kpi{background:#FFFFFF;padding:10px 11px}
+.ds-kpi .ds-kl{font-size:12px;font-weight:800;color:#334155}
+.ds-kpi .ds-kv{font-size:19px;font-weight:900;color:#1D4ED8;letter-spacing:-.03em;margin-top:3px;white-space:nowrap}
+.ds-kpi:nth-child(2) .ds-kv{color:#0F172A}
+.ds-kpi:nth-child(3) .ds-kv{color:#0F172A}
+.ds-kpi:nth-child(4) .ds-kv{color:#B91C1C}
+.ds-kpi .ds-ks{font-size:11.5px;color:#475569;margin-top:2px;line-height:1.4;font-weight:700}
+.ds-note-box{font-size:12px;color:#334155;line-height:1.6;background:#F8FAFC;border:1px dashed #94A3B8;padding:9px 11px;border-radius:7px;font-weight:600}
+.ds-media{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ds-ph{position:relative;height:130px;border:1.5px solid #475569;background:#F8FAFC;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.ds-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ds-empty2{font-size:13px;color:#475569;text-align:center;line-height:1.7;font-weight:800}
+.ds-empty2 span{font-size:11.5px;font-weight:700}
+.ds-cap{position:absolute;left:0;bottom:0;background:#0F2A24;color:#fff;font-size:11px;font-weight:800;padding:2px 9px}
+.ds-pick{position:absolute;right:5px;top:5px;background:#FFFFFF;border:1px solid #94A3B8;border-radius:5px;font-size:11px;font-weight:800;padding:2px 7px;color:#0F2A24;cursor:pointer}
+.ds-pick input{display:none}
+.ds-foot{font-size:11px;color:#475569;margin-top:9px;line-height:1.55;font-weight:600}
+.ds-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
+.ds-btn{height:40px;padding:0 15px;border-radius:9px;border:1.5px solid #94A3B8;background:#FFFFFF;font-size:13.5px;font-weight:800;color:#0F2A24;font-family:inherit;cursor:pointer}
+.ds-btn:hover{background:#F0FDF4;border-color:#15803D}
+.ds-btn.pri{background:#15803D;border-color:#15803D;color:#fff}
+.ds-btn.pri:hover{background:#116B32}
+.ds-hint{font-size:12px;color:#475569;font-weight:700}
+.ds-portals{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}
+.ds-portals-lb{font-size:12px;font-weight:800;color:#475569}
+.ds-portals a{font-size:12.5px;font-weight:800;color:#065F46;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:20px;padding:5px 12px;text-decoration:none}
+.ds-portals a:hover{background:#D1FAE5}
+.ds-nplhead{margin-bottom:6px}
+@media(max-width:980px){
+  #view-calc5 .c5-bar{grid-template-columns:1fr}
+  #view-calc5 .c5-types{grid-template-columns:repeat(3,1fr)}
+  .ds-cols{grid-template-columns:1fr}
+  .ds-media{grid-template-columns:1fr;display:block}
+  .ds-ph{height:160px;margin-bottom:8px}
+}
+@media print{
+  @page{size:A4 portrait;margin:6mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ds-actions,.ds-portals,.ds-pick,#view-calc5 .c5-head,#view-calc5 .c5-bar{display:none!important}
+  .ds-paper{border:0;padding:0;font-size:12.5px}
+  .ds-media{grid-template-columns:repeat(3,1fr);display:grid;gap:7px;margin-top:8px}
+  .ds-ph{height:30mm}
+  .ds-cols{grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+  .ds-in{border-bottom:0;background:transparent}
+  .ds-title{padding:6px 9px}
+  .ds-title b{font-size:14.5px}
+  .ds-h{font-size:12.5px;padding:3px}
+  .ds-row{padding:2.5px 8px;min-height:22px;font-size:12.5px}
+  .ds-left,.ds-right{gap:7px}
+  .ds-kpi{padding:7px 9px}
+  .ds-kpi .ds-kl{font-size:11px}
+  .ds-kpi .ds-kv{font-size:16px}
+  .ds-kpi .ds-ks{font-size:10.5px}
+  .ds-note-box{font-size:10.5px;padding:6px 8px;line-height:1.5}
+  .ds-foot{font-size:9.5px;margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -1648,6 +1754,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
       <div class="nav-group">
         <span class="nav-label">찾기</span>
         <button data-view="dashboard" class="active"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>대시보드</button>
+        <button data-view="calc5" class="nav-hot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2.5"/><rect x="7.5" y="6.5" width="9" height="3" rx=".8"/><path d="M8.5 13h1.4M11.3 13h1.4M14.1 13h1.4M8.5 16.6h1.4M11.3 16.6h1.4M14.1 16.6h1.4"/></svg>🧮 5종 1장 자동계산기</button>
         <button data-view="search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>통합 검색</button>
         <button data-view="radar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>특가 레이더<span class="badge-count hidden" id="nav-radar">0</span></button>
       </div>
@@ -1724,6 +1831,36 @@ table.tbl tr.base td{background:var(--amber-soft)}
       </div>
     </header>
     <div class="content">
+
+      <!-- ==================== 🧮 5종 1장 자동계산기 (경매·NPL·개발·매수·매도) ==================== -->
+      <section class="view hidden" id="view-calc5">
+        <div class="c5-card">
+          <div class="c5-head">
+            <h2>🧮 5종 1장 자동계산기 — 주소만 넣으면 1장 표가 바로.</h2>
+            <p>주소나 사건번호를 넣고 <b>경매 · NPL · 부동산 개발 · 매수 · 매도</b> 중 하나를 누르면 그 유형의 1장 분석표가 즉시 만들어집니다. 유형별 표준 예시값이 먼저 채워지고, 대법원 경매·국토부 실거래가·토지이음에서 확인한 숫자로 고치면 <b>1원 단위까지 바로 다시 계산</b>되며 <b>A4 1장 인쇄·HTML 저장</b>이 됩니다.</p>
+          </div>
+          <div class="c5-bar">
+            <div>
+              <label for="c5Addr">주소 또는 사건번호</label>
+              <input id="c5Addr" type="text" placeholder="예: 인천 부평구 부평동 123-4 / 2026타경105432" autocomplete="off">
+            </div>
+            <div>
+              <label>유형을 고르면 바로 계산됩니다</label>
+              <div class="c5-types" id="c5Types" role="group" aria-label="5종 유형 선택">
+                <button type="button" data-type="auction" class="on">경매<em>감정가·낙찰가율</em></button>
+                <button type="button" data-type="npl">NPL<em>채권·질권·배당</em></button>
+                <button type="button" data-type="develop">부동산 개발<em>토지·연면적·분양</em></button>
+                <button type="button" data-type="buy">매수<em>대출·임대·차익</em></button>
+                <button type="button" data-type="sell">매도<em>시세·세금·실수령</em></button>
+              </div>
+            </div>
+          </div>
+          <div class="c5-out" id="c5Out">
+            <div class="c5-empty">유형을 누르면 그 유형의 1장 분석표가 여기에 바로 만들어집니다. (경매 버튼부터 눌러 보세요)</div>
+          </div>
+          <div class="c5-foot">※ 자동으로 지번을 크롤링하지 않습니다. 입력값과 표준 예시값으로 계산한 <b>추정치</b>이며, 실제 권리·시세·세금은 대법원 경매정보·국토부 실거래가·홈택스에서 확인하세요.</div>
+        </div>
+      </section>
 
       <!-- ==================== 대시보드 (옥션원 스타일 물건함) ==================== -->
       <section class="view" id="view-dashboard">
@@ -3977,7 +4114,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     evictionCost: [0, 100000000], otherRate: [0, 20], resaleDiscount: [0, 50], months: [0, 120]
   };
   const NAV_ITEMS = [
-    ['dashboard', '대시보드'], ['search', '통합 검색'], ['radar', '특가 레이더'],
+    ['dashboard', '대시보드'], ['calc5', '5종 1장 자동계산기'], ['search', '통합 검색'], ['radar', '특가 레이더'],
     ['npl', 'NPL 수익'], ['auction', '경매·배당'], ['rights', '권리분석'], ['market', '시세·투자성'],
     ['valuation', '평가·세금'], ['redev', '재개발·입주권'], ['permit', '개발·인허가 로드맵'],
     ['contract', '계약·전자계약'], ['agent', 'AI 에이전트'], ['settings', '설정'],
@@ -8675,6 +8812,536 @@ table.tbl tr.base td{background:var(--amber-soft)}
 
 </script>
 <script>
+/* LLANO — 주소·사건번호 1초 원스톱 진단: 5종 유형별 자동계산 양식
+   경매 · NPL · 부동산 개발 · 매수 · 매도
+   ─────────────────────────────────────────────────────────────
+   · 유형 버튼을 누르면 그 유형의 1장 분석표가 표준 예시값으로 바로 만들어집니다.
+   · 아직 대법원 경매·국토부 실거래가 API 키가 없으므로 예시값을 채워 두고,
+     대법원 경매 / 국토부 실거래가 / 토지이음에서 확인한 숫자로 고치면 1원 단위로 다시 계산합니다.
+   · NPL 유형은 nplsheet.js 의 법원 매각표 PDF 양식 계산기를 그대로 씁니다. */
+(function (global) {
+  'use strict';
+  var doc = global.document;
+
+  function n(v) {
+    if (typeof v === 'number') return v;
+    var x = parseFloat(String(v === undefined || v === null ? '' : v).replace(/[,\s원%㎡평]/g, ''));
+    return isNaN(x) ? 0 : x;
+  }
+  function won(v) { return Math.round(n(v)); }
+  function fmt(v) { return (Math.round(n(v)) || 0).toLocaleString('ko-KR'); }
+  function fmt1(v) { var x = n(v); return (Math.round(x * 10) / 10).toLocaleString('ko-KR'); }
+  function pct(v) { return (Math.round(n(v) * 1000) / 10).toLocaleString('ko-KR') + '%'; }
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function today() {
+    var d = new Date();
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  var PORTALS = [
+    ['대법원 경매정보', 'https://www.courtauction.go.kr/'],
+    ['국토부 실거래가', 'https://rt.molit.go.kr/'],
+    ['토지이음', 'https://www.eum.go.kr/']
+  ];
+  function portalHtml() {
+    return '<div class="ds-portals"><span class="ds-portals-lb">확인할 곳</span>' +
+      PORTALS.map(function (p) {
+        return '<a href="' + p[1] + '" target="_blank" rel="noopener">' + p[0] + ' ↗</a>';
+      }).join('') + '</div>';
+  }
+
+  // ───────────────────────── 공통 필드 정의
+  var TYPES = {
+    auction: {
+      label: '경매', em: '감정가·유찰·낙찰가율',
+      desc: '감정가와 유찰 횟수로 최저가를 잡고, 낙찰가율·취득세·명도비까지 넣어 실투자금과 순수익을 계산합니다.',
+      fields: [
+        { group: '물건·사건', rows: [
+          { k: 'caseNo', label: '사건번호', kind: 'text', def: '2026타경105432' },
+          { k: 'addr', label: '소재지', kind: 'text', def: '인천 부평구 부평동 123-4' },
+          { k: 'use', label: '용도', kind: 'text', def: '다세대주택 84㎡' },
+          { k: 'appraisal', label: '감정가', kind: 'money', def: 480000000 },
+          { k: 'fails', label: '유찰 횟수', kind: 'num', def: 1, unit: '회' },
+          { k: 'cutRate', label: '유찰 저감률', kind: 'num', def: 30, unit: '%' },
+          { k: 'bidRate', label: '예상 낙찰가율', kind: 'num', def: 85, unit: '%' }
+        ] },
+        { group: '권리·비용', rows: [
+          { k: 'maxClaim', label: '채권최고액', kind: 'money', def: 360000000 },
+          { k: 'senior', label: '선순위 채권·보증금', kind: 'money', def: 0 },
+          { k: 'deposit', label: '임차보증금', kind: 'money', def: 0 },
+          { k: 'takeDeposit', label: '보증금 인수', kind: 'select', def: 'no', options: [['no', '인수 없음(소멸)'], ['yes', '인수함']] },
+          { k: 'taxRate', label: '취득세율', kind: 'num', def: 4.6, unit: '%' },
+          { k: 'regRate', label: '등기·이전비율', kind: 'num', def: 1.4, unit: '%' },
+          { k: 'evict', label: '명도비', kind: 'money', def: 3000000 },
+          { k: 'dd', label: '실사·기타', kind: 'money', def: 1000000 }
+        ] },
+        { group: '매도·수익', rows: [
+          { k: 'market', label: '주변 시세', kind: 'money', def: 460000000 },
+          { k: 'saleRatio', label: '매도가(시세 대비)', kind: 'num', def: 95, unit: '%' },
+          { k: 'sellFee', label: '매도 수수료', kind: 'num', def: 0.5, unit: '%' },
+          { k: 'months', label: '보유 기간', kind: 'num', def: 6, unit: '개월' }
+        ] }
+      ],
+      calc: function (s) {
+        var minPrice = won(s.appraisal) * Math.pow(1 - n(s.cutRate) / 100, Math.max(0, n(s.fails)));
+        var bid = minPrice * n(s.bidRate) / 100;
+        var acq = bid * n(s.taxRate) / 100;
+        var reg = bid * n(s.regRate) / 100;
+        var deposit = s.takeDeposit === 'yes' ? won(s.deposit) : 0;
+        var invest = bid + acq + reg + won(s.evict) + won(s.dd) + deposit;
+        var sale = won(s.market) * n(s.saleRatio) / 100;
+        var fee = sale * n(s.sellFee) / 100;
+        var profit = sale - invest - fee;
+        var roi = invest ? profit / invest : 0;
+        var months = Math.max(1, n(s.months));
+        return {
+          kpis: [
+            ['최저입찰가', fmt(minPrice), fmt(s.fails) + '회 유찰 · 저감 ' + fmt(s.cutRate) + '%'],
+            ['예상 낙찰가', fmt(bid), '낙찰가율 ' + fmt(s.bidRate) + '%'],
+            ['실투자금', fmt(invest), deposit ? '보증금 인수 포함' : '보증금 인수 없음'],
+            ['예상 순수익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / months)]
+          ],
+          income: [['예상 매도가', sale], ['임차보증금 승계', 0]],
+          cost: [['낙찰가', bid], ['취득세 ' + fmt(s.taxRate) + '%', acq], ['등기·이전', reg],
+            ['명도비', won(s.evict)], ['실사·기타', won(s.dd)], ['인수 보증금', deposit],
+            ['매도 수수료', fee]],
+          profit: profit, roi: roi, annual: roi * 12 / months,
+          notes: []
+        };
+      }
+    },
+
+    npl: { label: 'NPL', em: '채권·질권·배당', desc: '', fields: [] },
+
+    develop: {
+      label: '부동산 개발', em: '토지·연면적·분양',
+      desc: '대지면적과 용적률로 연면적을 잡고, 토지비·공사비·설계·금융비를 모아 총사업비와 분양수입·사업이익을 계산합니다.',
+      fields: [
+        { group: '대지·규모', rows: [
+          { k: 'addr', label: '소재지', kind: 'text', def: '경기 용인시 처인구 역북동 123' },
+          { k: 'zone', label: '용도지역', kind: 'text', def: '제2종일반주거지역' },
+          { k: 'land', label: '대지면적', kind: 'num', def: 1000, unit: '㎡' },
+          { k: 'far', label: '용적률', kind: 'num', def: 200, unit: '%' },
+          { k: 'buildRatio', label: '건폐율', kind: 'num', def: 60, unit: '%' },
+          { k: 'use', label: '건축 용도', kind: 'text', def: '공동주택 60세대' }
+        ] },
+        { group: '사업비', rows: [
+          { k: 'landPrice', label: '토지비', kind: 'money', def: 3000000000 },
+          { k: 'buildPerPy', label: '공사비(평당)', kind: 'money', def: 4500000 },
+          { k: 'designPct', label: '설계·인허가', kind: 'num', def: 5, unit: '%공사비' },
+          { k: 'financePct', label: '금융비', kind: 'num', def: 5, unit: '%' },
+          { k: 'etcPct', label: '예비비·기타', kind: 'num', def: 3, unit: '%' }
+        ] },
+        { group: '분양·수익', rows: [
+          { k: 'salePerPy', label: '분양가(평당)', kind: 'money', def: 12000000 },
+          { k: 'saleRate', label: '분양률', kind: 'num', def: 95, unit: '%' },
+          { k: 'months', label: '사업 기간', kind: 'num', def: 30, unit: '개월' }
+        ] }
+      ],
+      calc: function (s) {
+        var floorArea = n(s.land) * n(s.far) / 100;
+        var floorPy = floorArea / 3.305785;
+        var build = floorPy * won(s.buildPerPy);
+        var design = build * n(s.designPct) / 100;
+        var finance = (won(s.landPrice) + build) * n(s.financePct) / 100;
+        var etc = (won(s.landPrice) + build) * n(s.etcPct) / 100;
+        var total = won(s.landPrice) + build + design + finance + etc;
+        var revenue = floorPy * won(s.salePerPy) * n(s.saleRate) / 100;
+        var profit = revenue - total;
+        var roi = total ? profit / total : 0;
+        var months = Math.max(1, n(s.months));
+        return {
+          kpis: [
+            ['연면적', fmt1(floorArea) + '㎡', '약 ' + fmt1(floorPy) + '평 · 용적률 ' + fmt(s.far) + '%'],
+            ['분양수입', fmt(revenue), '분양가 평당 ' + fmt(s.salePerPy) + '원 · 분양률 ' + fmt(s.saleRate) + '%'],
+            ['총사업비', fmt(total), '토지비 ' + fmt(s.landPrice) + ' 포함'],
+            ['사업이익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / months)]
+          ],
+          income: [['분양수입', revenue]],
+          cost: [['토지비', won(s.landPrice)], ['공사비(' + fmt1(floorPy) + '평)', build],
+            ['설계·인허가', design], ['금융비', finance], ['예비비·기타', etc]],
+          profit: profit, roi: roi, annual: roi * 12 / months,
+          notes: ['용적률·건폐율은 지자체 도시계획 조례에 따라 달라집니다. 토지이음에서 대지의 실제 용도지역·규제를 확인하세요.']
+        };
+      }
+    },
+
+    buy: {
+      label: '매수', em: '대출·임대·시세차익',
+      desc: '매매가와 LTV로 대출·이자를 잡고, 취득세·등기비를 더해 실투자금을 구한 뒤 월세 수익과 시세차익을 합산합니다.',
+      fields: [
+        { group: '물건·가격', rows: [
+          { k: 'addr', label: '소재지', kind: 'text', def: '서울 강서구 화곡동 456-7' },
+          { k: 'use', label: '용도', kind: 'text', def: '아파트 59㎡' },
+          { k: 'market', label: '주변 시세', kind: 'money', def: 500000000 },
+          { k: 'price', label: '매매가', kind: 'money', def: 460000000 },
+          { k: 'taxRate', label: '취득세율', kind: 'num', def: 4.6, unit: '%' },
+          { k: 'regRate', label: '등기·이전비율', kind: 'num', def: 1.4, unit: '%' },
+          { k: 'other', label: '실사·기타', kind: 'money', def: 2000000 }
+        ] },
+        { group: '대출·보유', rows: [
+          { k: 'ltv', label: 'LTV', kind: 'num', def: 60, unit: '%' },
+          { k: 'rate', label: '대출 금리', kind: 'num', def: 4.5, unit: '%/년' },
+          { k: 'months', label: '보유 기간', kind: 'num', def: 36, unit: '개월' },
+          { k: 'rent', label: '월 임대료', kind: 'money', def: 1500000 },
+          { k: 'vacancy', label: '공실률', kind: 'num', def: 5, unit: '%' }
+        ] },
+        { group: '매도 계획', rows: [
+          { k: 'saleAfter', label: '매도 예상가', kind: 'money', def: 550000000 },
+          { k: 'sellFee', label: '매도 수수료', kind: 'num', def: 0.5, unit: '%' }
+        ] }
+      ],
+      calc: function (s) {
+        var price = won(s.price);
+        var loan = price * n(s.ltv) / 100;
+        var interest = loan * n(s.rate) / 100 * n(s.months) / 12;
+        var acq = price * n(s.taxRate) / 100;
+        var reg = price * n(s.regRate) / 100;
+        var equity = price + acq + reg + won(s.other) + interest - loan;
+        var rentYear = won(s.rent) * 12 * (1 - n(s.vacancy) / 100);
+        var rentTotal = rentYear * n(s.months) / 12;
+        var sale = won(s.saleAfter);
+        var fee = sale * n(s.sellFee) / 100;
+        var gain = sale - price - fee;
+        var profit = gain + rentTotal;
+        var roi = equity ? profit / equity : 0;
+        return {
+          kpis: [
+            ['실투자금(자기자본)', fmt(equity), '대출 ' + fmt(loan) + ' · 이자 ' + fmt(interest)],
+            ['연 임대수익', fmt(rentYear), '월 ' + fmt(s.rent) + ' · 공실 ' + fmt(s.vacancy) + '%'],
+            ['Cap Rate', pct(rentYear / (price + acq + reg + won(s.other))), '매입원가 대비'],
+            ['총수익(차익+임대)', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / Math.max(1, n(s.months)))]
+          ],
+          income: [['매도가', sale], ['보유기간 임대수익', rentTotal]],
+          cost: [['매매가', price], ['취득세', acq], ['등기·이전', reg], ['대출이자', interest],
+            ['실사·기타', won(s.other)], ['매도 수수료', fee]],
+          profit: profit, roi: roi, annual: roi * 12 / Math.max(1, n(s.months)),
+          notes: ['임대수익은 보증금 운용수익을 뺀 월세만 계산했습니다. 실제 수익률은 세금·수선비·공실에 따라 달라집니다.']
+        };
+      }
+    },
+
+    sell: {
+      label: '매도', em: '시세·세금·실수령',
+      desc: '희망 매도가와 시세를 비교하고, 중개수수료와 양도세를 빼서 실제 손에 쥐는 금액과 원가 대비 차익을 계산합니다.',
+      fields: [
+        { group: '물건·가격', rows: [
+          { k: 'addr', label: '소재지', kind: 'text', def: '경기 성남시 분당구 정자동 88' },
+          { k: 'use', label: '용도', kind: 'text', def: '아파트 84㎡' },
+          { k: 'market', label: '주변 시세', kind: 'money', def: 500000000 },
+          { k: 'ask', label: '희망 매도가', kind: 'money', def: 520000000 },
+          { k: 'cost', label: '취득원가(취득세 포함)', kind: 'money', def: 400000000 },
+          { k: 'years', label: '보유 기간', kind: 'num', def: 3, unit: '년' }
+        ] },
+        { group: '비용·세금', rows: [
+          { k: 'feeRate', label: '중개수수료', kind: 'num', def: 0.5, unit: '%' },
+          { k: 'taxRate', label: '양도세율(간이)', kind: 'num', def: 22, unit: '%' },
+          { k: 'other', label: '말소·이사 등', kind: 'money', def: 1000000 }
+        ] }
+      ],
+      calc: function (s) {
+        var ask = won(s.ask), market = won(s.market), cost = won(s.cost);
+        var fee = ask * n(s.feeRate) / 100;
+        var gain = Math.max(0, ask - cost);
+        var tax = gain * n(s.taxRate) / 100;
+        var net = ask - fee - tax - won(s.other);
+        var profit = net - cost;
+        var roi = cost ? profit / cost : 0;
+        var gap = market ? ask / market - 1 : 0;
+        return {
+          kpis: [
+            ['시세 대비', (gap >= 0 ? '+' : '') + pct(gap), '시세 ' + fmt(market) + ' · 희망가 ' + fmt(ask)],
+            ['중개·세금', fmt(fee + tax + won(s.other)), '수수료 ' + fmt(fee) + ' + 양도세 ' + fmt(tax)],
+            ['실수령액', fmt(net), '매도가 − 비용·세금'],
+            ['원가 대비 차익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi / Math.max(1, n(s.years)))]
+          ],
+          income: [['매도가', ask]],
+          cost: [['중개수수료', fee], ['양도세(간이)', tax], ['말소·이사 등', won(s.other)], ['취득원가', cost]],
+          profit: profit, roi: roi, annual: roi / Math.max(1, n(s.years)),
+          notes: ['양도세는 보유·거주 기간, 조정대상지역 여부, 1세대1주택 비과세 등에 따라 크게 달라집니다. 국세청 홈택스 모의계산으로 확인하세요.']
+        };
+      }
+    }
+  };
+
+  var state = { type: 'auction', vals: {}, images: {}, addr: '', caseNo: '' };
+  var root = null;
+
+  function defaults(type) {
+    var out = {};
+    (TYPES[type].fields || []).forEach(function (g) {
+      g.rows.forEach(function (r) { out[r.k] = r.def; });
+    });
+    return out;
+  }
+
+  function mount(el, opts) {
+    opts = opts || {};
+    root = el;
+    state.type = opts.type || state.type || 'auction';
+    if (!el) return;
+    state.vals = defaults(state.type);
+    state.addr = opts.addr || '';
+    state.caseNo = opts.caseNo || '';
+    if (opts.type !== 'npl') state.images = {};
+    applyInputs();
+    if (!el.__dsBound) { bind(); el.__dsBound = true; }
+    render();
+  }
+
+  function applyInputs() {
+    if (state.addr) state.vals.addr = state.addr;
+    if (state.caseNo) state.vals.caseNo = state.caseNo;
+  }
+
+  function mountNpl(box) {
+    if (!global.NPLSheet) {
+      box.innerHTML = '<div class="ds-empty">NPL 계산기를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</div>';
+      return;
+    }
+    global.NPLSheet.mount(box, {});
+    var line = ((state.caseNo || '') + ' ' + (state.addr || '')).trim();
+    if (line && global.NPLSheet.setState) {
+      var st = global.NPLSheet.state || {};
+      var rest = String(st.overview || '').split('\n').slice(1).join('\n');
+      global.NPLSheet.setState({ overview: line + (rest ? '\n' + rest : ''), title: line });
+    }
+  }
+
+  function render() {
+    if (!root) return;
+    if (state.type === 'npl') {
+      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div><div id="ds-npl-mount"></div>';
+      mountNpl(root.querySelector('#ds-npl-mount'));
+      return;
+    }
+    var def = TYPES[state.type];
+    root.innerHTML =
+      '<div class="ds-paper" id="ds-paper">' +
+      '<div class="ds-title"><span class="ds-badge">' + def.label + '</span>' +
+      '<b>' + esc(state.vals.addr || def.label + ' 분석 대상') + '</b>' +
+      '<span class="ds-date">작성일 ' + esc(today()) + ' · (단위 원)</span></div>' +
+      '<div class="ds-cols">' +
+      '<div class="ds-left">' + def.fields.map(groupHtml).join('') +
+      '<div class="ds-note-box">' + esc(def.desc) + '</div></div>' +
+      '<div class="ds-right" id="ds-right"></div>' +
+      '</div>' + mediaHtml() +
+      '<div class="ds-foot">LLANO DISCOVERY · 유형별 1장 자동계산 — 입력값 기준 추정치입니다. 실제 권리·시세·세금은 대법원 경매정보·국토부 실거래가·홈택스로 확인하세요.</div>' +
+      '</div>' +
+      '<div class="ds-actions">' +
+      '<button type="button" class="ds-btn pri" data-ds="print">🖨️ A4 1장 인쇄 / PDF 저장</button>' +
+      '<button type="button" class="ds-btn" data-ds="save">💾 HTML 저장</button>' +
+      '<button type="button" class="ds-btn" data-ds="reset">예시값으로 초기화</button>' +
+      '<button type="button" class="ds-btn" data-ds="recalc">다시 계산</button>' +
+      '<span class="ds-hint">입력칸을 고치면 1원 단위로 바로 다시 계산합니다</span>' +
+      '</div>' + portalHtml();
+    paint();
+  }
+
+  function groupHtml(g) {
+    return '<div class="ds-box"><div class="ds-h">' + esc(g.group) + '</div>' +
+      g.rows.map(function (r) {
+        var val = state.vals[r.k];
+        var inner;
+        if (r.kind === 'select') {
+          inner = '<select class="ds-in" data-k="' + r.k + '">' + r.options.map(function (o) {
+            return '<option value="' + o[0] + '"' + (String(val) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+          }).join('') + '</select>';
+        } else if (r.kind === 'text') {
+          inner = '<input class="ds-in txt" data-k="' + r.k + '" value="' + esc(val) + '">';
+        } else {
+          inner = '<span class="ds-unit"><input class="ds-in" data-k="' + r.k + '" inputmode="decimal" value="' +
+            esc(r.kind === 'money' ? fmt(val) : String(val)) + '">' + (r.unit ? '<em>' + r.unit + '</em>' : '') + '</span>';
+        }
+        return '<div class="ds-row"><span class="ds-lb">' + esc(r.label) + '</span>' + inner + '</div>';
+      }).join('') + '</div>';
+  }
+
+  function mediaHtml() {
+    var ph = function (k, label) {
+      return '<div class="ds-ph" data-ph="' + k + '">' +
+        (state.images[k] ? '<img src="' + state.images[k] + '" alt="' + label + '">' :
+          '<div class="ds-empty2">' + label + '<br><span>클릭해서 이미지 넣기</span></div>') +
+        '<span class="ds-cap">' + label + '</span>' +
+        '<label class="ds-pick">바꾸기<input type="file" accept="image/*" data-img="' + k + '"></label></div>';
+    };
+    return '<div class="ds-media">' + ph('map', '지도 · 지적도') + ph('photo', '건물 사진') + ph('plan', '평면도') + '</div>';
+  }
+
+  function bind() {
+    root.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.k) { state.vals[t.dataset.k] = t.value; paint(); }
+    });
+    root.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.type === 'file' && t.dataset.img) {
+        var f = t.files && t.files[0]; if (!f) return;
+        if (f.size > 6 * 1024 * 1024) { alert('이미지는 6MB 이하로 넣어 주세요.'); return; }
+        var fr = new FileReader(), key = t.dataset.img;
+        fr.onload = function () {
+          state.images[key] = String(fr.result || '');
+          var box = root.querySelector('[data-ph="' + key + '"]');
+          if (box) {
+            var im = box.querySelector('img');
+            if (im) im.src = state.images[key];
+            else {
+              var em = box.querySelector('.ds-empty2'); if (em) em.remove();
+              var ni = document.createElement('img'); ni.src = state.images[key];
+              box.insertBefore(ni, box.firstChild);
+            }
+          }
+        };
+        fr.readAsDataURL(f);
+      }
+    });
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ds]') : null;
+      if (b) { act(b.dataset.ds); return; }
+      var ph = e.target.closest ? e.target.closest('.ds-ph') : null;
+      if (ph) { var f = ph.querySelector('input[type=file]'); if (f && e.target.tagName !== 'INPUT') f.click(); }
+    });
+  }
+
+  function result() {
+    var def = TYPES[state.type];
+    return def.calc(state.vals);
+  }
+
+  function paint() {
+    if (state.type === 'npl') return;
+    var box = root.querySelector('#ds-right');
+    if (!box) return;
+    var r = result();
+    box.innerHTML =
+      '<div class="ds-kpis">' + r.kpis.map(function (k) {
+        return '<div class="ds-kpi"><div class="ds-kl">' + k[0] + '</div><div class="ds-kv">' + k[1] + '</div><div class="ds-ks">' + k[2] + '</div></div>';
+      }).join('') + '</div>' +
+      '<div class="ds-box"><div class="ds-h">수입</div>' +
+      r.income.map(function (x) { return '<div class="ds-row"><span class="ds-lb">' + x[0] + '</span><span class="ds-v">' + fmt(x[1]) + '</span></div>'; }).join('') +
+      '<div class="ds-row tot"><span class="ds-lb">수입 합계</span><span class="ds-v">' + fmt(r.income.reduce(function (a, x) { return a + x[1]; }, 0)) + '</span></div></div>' +
+      '<div class="ds-box"><div class="ds-h">지출</div>' +
+      r.cost.map(function (x) { return '<div class="ds-row"><span class="ds-lb">' + x[0] + '</span><span class="ds-v">' + fmt(x[1]) + '</span></div>'; }).join('') +
+      '<div class="ds-row tot"><span class="ds-lb">지출 합계</span><span class="ds-v">' + fmt(r.cost.reduce(function (a, x) { return a + x[1]; }, 0)) + '</span></div></div>' +
+      '<div class="ds-box"><div class="ds-h">수익 · 수익성</div>' +
+      '<div class="ds-row hl"><span class="ds-lb">순수익 (수입−지출)</span><span class="ds-v red">' + fmt(r.profit) + '</span></div>' +
+      '<div class="ds-row hl2"><span class="ds-lb">수익률 (투입 대비)</span><span class="ds-v">' + pct(r.roi) + '</span></div>' +
+      '<div class="ds-row"><span class="ds-lb">연환산 수익률</span><span class="ds-v red">' + pct(r.annual) + '</span></div>' +
+      '</div>' +
+      (r.notes && r.notes.length ? '<div class="ds-note-box">※ ' + r.notes.map(esc).join('<br>※ ') + '</div>' : '');
+  }
+
+  function act(kind) {
+    if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; render(); return; }
+    if (kind === 'recalc') { paint(); return; }
+    if (kind === 'print' || kind === 'save') {
+      var html = staticHtml();
+      if (kind === 'save') {
+        var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
+        var a = doc.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = TYPES[state.type].label + '_1장분석표_' + today() + '.html';
+        doc.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      } else {
+        var fr = doc.createElement('iframe');
+        fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:198mm;height:290mm;border:0';
+        doc.body.appendChild(fr);
+        var d = fr.contentWindow.document;
+        d.open(); d.write(html); d.close();
+        var go = function () {
+          try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) {}
+          setTimeout(function () { if (fr.parentNode) fr.parentNode.removeChild(fr); }, 60000);
+        };
+        if (d.readyState === 'complete') setTimeout(go, 250); else fr.onload = function () { setTimeout(go, 250); };
+      }
+    }
+  }
+
+  function staticHtml() {
+    var paper = root.querySelector('#ds-paper');
+    var clone = paper.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll('input,select'), function (inp) {
+      var span = doc.createElement('span');
+      span.className = 'ds-v' + (inp.dataset.k === 'addr' ? ' addr' : '');
+      if (inp.tagName === 'SELECT') span.textContent = inp.options[inp.selectedIndex] ? inp.options[inp.selectedIndex].text : '';
+      else span.textContent = inp.value;
+      inp.parentNode.replaceChild(span, inp);
+    });
+    Array.prototype.forEach.call(clone.querySelectorAll('.ds-pick'), function (x) { x.remove(); });
+    var css = document.getElementById('ds-style');
+    var npsCss = document.getElementById('nps-style');
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' +
+      esc(TYPES[state.type].label + ' 1장 분석표') + '</title><style>html,body{margin:0;background:#fff}' +
+      (css ? css.textContent : '') + (npsCss ? npsCss.textContent : '') +
+      '@page{size:A4 portrait;margin:7mm}.ds-actions,.ds-portals,.ds-pick{display:none!important}' +
+      '.ds-paper{max-width:none;border:0;box-shadow:none;padding:0}</style></head><body>' +
+      clone.outerHTML + '</body></html>';
+  }
+
+  // ───────────────────────── 좌측 메뉴 「🧮 5종 1장 자동계산기」 화면(#view-calc5) 연결
+  //   #c5Addr(주소·사건번호) + #c5Types(5종 버튼) + #c5Out(1장 표) 를 그대로 씁니다.
+  function parseTarget(v) {
+    v = String(v || '').trim();
+    var isCase = /(타경|타채|타합|타기)/.test(v) || /^\d{4}\s*[.\-]\s*\d{4,}$/.test(v);
+    return { addr: isCase ? '' : v, caseNo: isCase ? v : '' };
+  }
+
+  function mountView(host) {
+    if (!host) return;
+    var out = host.querySelector('#c5Out');
+    var input = host.querySelector('#c5Addr');
+    var types = host.querySelector('#c5Types');
+    if (!out || !types) return;
+
+    function markButtons(cur) {
+      Array.prototype.forEach.call(types.querySelectorAll('button[data-type]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-type') === cur);
+      });
+    }
+
+    function run(type) {
+      type = type || host.__c5Type || 'auction';
+      host.__c5Type = type;
+      var p = parseTarget(input ? input.value : '');
+      var mounted = out.querySelector('.ds-paper') || out.querySelector('.ds-nplhead');
+      if (state.type === type && mounted) {
+        // 같은 유형을 다시 열면 고쳐 쓴 숫자를 그대로 두고 주소만 갱신합니다.
+        if (p.addr) state.vals.addr = p.addr;
+        if (p.caseNo) state.vals.caseNo = p.caseNo;
+        state.addr = p.addr;
+        state.caseNo = p.caseNo;
+        render();
+      } else {
+        mount(out, { type: type, addr: p.addr, caseNo: p.caseNo });
+      }
+      markButtons(type);
+    }
+
+    if (!host.__c5Bound) {
+      types.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button[data-type]') : null;
+        if (!b) return;
+        run(b.getAttribute('data-type'));
+      });
+      if (input) input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); run(host.__c5Type); }
+      });
+      host.__c5Bound = true;
+    }
+    run(host.__c5Type || 'auction');
+  }
+
+  global.DIAG5 = { TYPES: TYPES, mount: mount, mountView: mountView, render: render, staticHtml: staticHtml, get state() { return state; } };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* RE:NPL Pro — 의뢰인용 NPL 1장 종합 리포트 (engine/npl_report.py 와 같은 규칙)
    12개 항목을 A4 한 장에 계산·표시하고 그대로 인쇄/PDF 저장합니다. */
 (function (global) {
@@ -11822,6 +12489,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
   // ------------------------------------------------------------------ 보기 전환
   const VIEW_META = {
     dashboard: ['대시보드', '등록한 물건의 권리·수익·위험을 한눈에'],
+    calc5: ['🧮 5종 1장 자동계산기', '경매 · NPL · 부동산 개발 · 매수 · 매도 — 주소만 넣으면 1장 표가 바로'],
     radar: ['실시간 특가·NPL 레이더', '시세보다 저렴한 물건과 채권을 할인율 순으로'],
     npl: ['NPL 수익 시뮬레이터', '론세일 매입가 대비 배당·직접낙찰 수익률 비교'],
     auction: ['경매·배당 시뮬레이터', '유찰별 최저가, 실투자금, 배당 순위'],
@@ -11853,6 +12521,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
     $('#page-title').textContent = meta[0];
     $('#page-sub').textContent = meta[1];
     if (name === 'dashboard') renderDashboard();
+    if (name === 'calc5' && window.DIAG5 && DIAG5.mountView) DIAG5.mountView($('#view-calc5'));
     if (name === 'radar') renderRadar();
     if (name === 'agent') { renderAgentStatus(); renderChannels(); }
     if (name === 'settings') renderSettings();
@@ -11951,7 +12620,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
   }
 
   // 주소창 해시로 바로 열기: #permit · #roadmap · #인허가
-  const HASH_ALIAS = { permit: 'permit', roadmap: 'permit', '인허가': 'permit', '개발': 'permit', '개발·인허가': 'permit' };
+  const HASH_ALIAS = { permit: 'permit', roadmap: 'permit', '인허가': 'permit', '개발': 'permit', '개발·인허가': 'permit',
+    calc5: 'calc5', diag5: 'calc5', '계산기': 'calc5', '5종': 'calc5', '자동계산기': 'calc5', '5종계산기': 'calc5' };
   function syncHash(name) {
     try {
       const h = name === 'dashboard' ? '' : '#' + name;
@@ -11959,7 +12629,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
     } catch (e) { /* file:// 등에서 해시 변경이 막혀도 화면은 동작합니다 */ }
   }
   function applyHash() {
-    const raw = String(location.hash || '').replace(/^#/, '').trim();
+    let raw = String(location.hash || '').replace(/^#/, '').trim();
+    try { raw = decodeURIComponent(raw); } catch (e) { /* 이미 풀린 해시면 그대로 */ }
     if (!raw) return false;
     const name = HASH_ALIAS[raw] || raw;
     if (document.querySelector('#view-' + name)) { showView(name); return true; }
