@@ -5229,6 +5229,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
 
 
+
 <!-- SHEET5:START -->
 <style id="ds-style">
 /* LLANO 5종 자동계산 양식 — 화면·A4 인쇄 공용 (밝은 바탕 · 진한 글씨 · 큰 글자) */
@@ -7414,6 +7415,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
     state.lookupAddr = addr;
     state.lastReq = state.caseHit ? String(state.caseHit.caseNo || '') : addr;
+    state.lookup = null;          // 앞 주소의 상세·실거래 카드를 남겨 두지 않습니다
     state.lookupState = 'loading';
     state.lookupError = '';
     state.marketNote = '';
@@ -7433,6 +7435,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
             paintSrc();
             return;
           }
+          state.lookup = null;
           state.lookupState = 'error';
           state.lookupError = (j && (j.reason || (j.geo && j.geo.reason) || j.error)) || '주소를 알아보지 못했습니다.';
           paintSrc();
@@ -7446,6 +7449,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       })
       .catch(function (e) {
         if (state.lookupAddr !== mine) return;
+        state.lookup = null;
         state.lookupState = 'error';
         state.lookupError = '조회 결과를 받지 못했습니다. (' + ((e && e.message) || 'network') + ') 잠시 뒤 다시 눌러 주세요.';
         paintSrc();

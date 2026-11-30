@@ -1340,6 +1340,7 @@
     }
     state.lookupAddr = addr;
     state.lastReq = state.caseHit ? String(state.caseHit.caseNo || '') : addr;
+    state.lookup = null;          // 앞 주소의 상세·실거래 카드를 남겨 두지 않습니다
     state.lookupState = 'loading';
     state.lookupError = '';
     state.marketNote = '';
@@ -1359,6 +1360,7 @@
             paintSrc();
             return;
           }
+          state.lookup = null;
           state.lookupState = 'error';
           state.lookupError = (j && (j.reason || (j.geo && j.geo.reason) || j.error)) || '주소를 알아보지 못했습니다.';
           paintSrc();
@@ -1372,6 +1374,7 @@
       })
       .catch(function (e) {
         if (state.lookupAddr !== mine) return;
+        state.lookup = null;
         state.lookupState = 'error';
         state.lookupError = '조회 결과를 받지 못했습니다. (' + ((e && e.message) || 'network') + ') 잠시 뒤 다시 눌러 주세요.';
         paintSrc();
