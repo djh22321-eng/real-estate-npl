@@ -8848,6 +8848,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
   function won(v) { return Math.round(n(v)); }
   function fmt(v) { return (Math.round(n(v)) || 0).toLocaleString('ko-KR'); }
   function fmt1(v) { var x = n(v); return (Math.round(x * 10) / 10).toLocaleString('ko-KR'); }
+  // 면적은 소수 둘째자리까지 그대로 (64.38㎡ → 64.38㎡)
+  function fmtA(v) { var x = n(v); return (Math.round(x * 100) / 100).toLocaleString('ko-KR'); }
   function pct(v) { return (Math.round(n(v) * 1000) / 10).toLocaleString('ko-KR') + '%'; }
   function esc(s) {
     return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -9355,19 +9357,19 @@ table.tbl tr.base td{background:var(--amber-soft)}
       // ① 이 호의 실제 전용면적 (건축물대장 전유면적)
       if (U) {
         var who = ((U.unitBldNm || '') + ' ' + (U.dongNm || '') + ' ' + (U.hoNm || '')).replace(/\s+/g, ' ').trim();
-        rows.push('<div class="ds-src-row ds-unit">🏢 <b>' + esc(who) + '</b> 전용 <b>' + fmt1(U.unitArea) + '㎡</b>' +
+        rows.push('<div class="ds-src-row ds-unit">🏢 <b>' + esc(who) + '</b> 전용 <b>' + fmtA(U.unitArea) + '㎡</b>' +
           (U.matched ? ' <em>건축물대장 전유면적</em>' : ' <em>건축물대장(동 단위 면적 동일)</em>') + '</div>');
       }
       // ② 이 지번·이 평형 실거래 (가장 중요 — 동 전체 평균과 섞이지 않게 따로 표시)
       if (bt && bt.kind === 'unit') {
         rows.push('<div class="ds-src-row ds-hit">📍 해당 지번(<b>' + esc((bt.name ? bt.name + ' ' : '') + bt.jibun) + '</b>) ' +
-          '<b>' + fmt1(bt.unitArea || bt.avgArea) + '㎡ 같은 평형</b> 최근 실거래 <b>' + fmt(bt.count) + '건</b> · ' +
+          '<b>' + fmtA(bt.unitArea || bt.avgArea) + '㎡ 같은 평형</b> 최근 실거래 <b>' + fmt(bt.count) + '건</b> · ' +
           '중위 <b>' + won2(bt.median) + '</b> · 평균 ' + won2(bt.avg) + '</div>');
       } else if (bt && bt.kind === 'jibun') {
         rows.push('<div class="ds-src-row ds-hit">📍 해당 지번(<b>' + esc((bt.name ? bt.name + ' ' : '') + bt.jibun) + '</b>) 실거래 <b>' + fmt(bt.count) + '건</b> · ' +
-          '중위 <b>' + won2(bt.median) + '</b> · 평균 ' + won2(bt.avg) + (bt.avgArea ? ' · 평균 ' + fmt1(bt.avgArea) + '㎡' : '') + '</div>');
+          '중위 <b>' + won2(bt.median) + '</b> · 평균 ' + won2(bt.avg) + (bt.avgArea ? ' · 평균 ' + fmtA(bt.avgArea) + '㎡' : '') + '</div>');
         if (U) {
-          rows.push('<div class="ds-src-row warn">⚠️ 이 호의 평형(<b>' + fmt1(U.unitArea) + '㎡</b>) 최근 6개월 실거래는 없습니다. 위 중위값은 <b>같은 지번의 다른 평형까지 섭인 값</b>입니다.</div>');
+          rows.push('<div class="ds-src-row warn">⚠️ 이 호의 평형(<b>' + fmtA(U.unitArea) + '㎡</b>) 최근 6개월 실거래는 없습니다. 위 중위값은 <b>같은 지번의 다른 평형까지 섞인 값</b>입니다.</div>');
         }
       } else if (U && bt) {
         rows.push('<div class="ds-src-row warn">⚠️ 이 지번(' + esc((state.lookup.geo || {}).jibun || '') + ')에는 최근 6개월 실거래 신고가 없습니다. 아래 수치는 <b>동 전체(다른 단지·평형 포함)</b> 기준입니다.</div>');
