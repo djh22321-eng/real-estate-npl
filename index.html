@@ -8105,11 +8105,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8133,6 +8135,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -13580,9 +13584,9 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
   font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
 
 /* ─────────── NPL 5대 회사 ─────────── */
-.npl5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));gap:14px}
-.npl5-card{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;border:2px solid var(--ll-line);
-  border-radius:18px;padding:18px 18px 16px;text-decoration:none;color:inherit;transition:.16s;min-width:0}
+.npl5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px}
+.npl5-card{position:relative;display:flex;flex-direction:column;gap:9px;background:#fff;border:2px solid var(--ll-line);
+  border-radius:18px;padding:16px 15px 14px;text-decoration:none;color:inherit;transition:.16s;min-width:0}
 .npl5-card:hover{border-color:var(--ll-blue);box-shadow:0 20px 38px -24px rgba(29,78,216,.85);transform:translateY(-3px)}
 .npl5-mark{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900;
   background:#EFF6FF;color:#1D4ED8;border:2px solid #BFDBFE}
