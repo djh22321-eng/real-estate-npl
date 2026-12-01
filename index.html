@@ -3767,6 +3767,7 @@ small{font-size:13px}
       '</div>');
 
     // ⑦ 미확인 항목 — 절대 확인된 값처럼 섞지 않습니다
+    bits.push('<div class="f1-links" style="margin-top:12px"><button type="button" id="f1Again" class="f1-run" style="height:44px;font-size:15px;padding:0 18px;background:#334155">🔄 다시 조회</button></div>');
     bits.push('<div class="f1-unknown">🔒 <b>공개 API로 확인되지 않는 항목</b> — 등기부 근저당·가압류, 경매 감정가·유찰 횟수, 임차인·보증금, 실제 거래 가능 가격은 이 화면에 표시하지 않습니다. 위 링크(인터넷등기소·대법원)나 현장 확인으로 직접 확인해 주세요.</div>');
 
     if (caseItem) {
@@ -3782,6 +3783,8 @@ small{font-size:13px}
     FACT = j;
     FACT_ADDR = addrText(geo) || rawInput;
     FACT_CASE = caseItem ? caseItem.caseNo : '';
+    var again = document.getElementById('f1Again');
+    if (again) again.onclick = function () { lookup(String(addrEl.value || '').trim(), true).then(function (j2) { if (j2 && j2.ok !== false) renderFacts(j2, String(addrEl.value || '').trim(), caseItem); }).catch(function () { }); };
     var note = document.getElementById('f1GoalNote');
     if (note) note.innerHTML = '①단계에서 확인한 <b>' + esc(FACT_ADDR) + '</b>의 면적·용도·실거래가가 2단계 계산에 그대로 들어갑니다. 원하는 유형을 누르세요.';
   }
@@ -3793,9 +3796,9 @@ small{font-size:13px}
     return (/타경|타채|타합|타기/.test(s) || /^\d{4}-?\d{1,6}$/.test(s)) ? (m[1] + m[2]) : '';
   }
 
-  function lookup(q) {
+  function lookup(q, skipCache) {
     var key = String(q || '').replace(/\s+/g, ' ').trim();
-    if (CACHE[key] && (Date.now() - CACHE[key].at) < 10 * 60 * 1000) return Promise.resolve(CACHE[key].data);
+    if (!skipCache && CACHE[key] && (Date.now() - CACHE[key].at) < 10 * 60 * 1000) return Promise.resolve(CACHE[key].data);
     var url = API + '/lookup?addr=' + encodeURIComponent(key) + '&months=6';
     return fetch(url, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -3807,6 +3810,11 @@ small{font-size:13px}
     var raw = String(addrEl.value || '').replace(/\s+/g, ' ').trim();
     if (!raw) {
       setWarn('주소나 사건번호를 넣어 주세요. 예: <b>서울 강남구 테헤란로 152</b> · <b>인천 연수구 선학동 340 8동 502호</b> · <b>2026타경344</b>');
+      try { addrEl.focus(); } catch (e) { }
+      return;
+    }
+    if (/(대로|로|길)\s*$/.test(raw) && !/\d/.test(raw)) {
+      setWarn('🛣️ <b>도로명만으로는 조회할 수 없습니다.</b> 도로명 뒤에 <b>건물번호</b>까지 넣어 주세요.<br><span style="font-size:13.5px">예: 서울 강남구 <b>테헤란로 152</b> · 인천 연수구 <b>원인재로 88</b></span>');
       try { addrEl.focus(); } catch (e) { }
       return;
     }
@@ -3857,6 +3865,17 @@ small{font-size:13px}
         return;
       }
       if (j.ok === false) { setWarn('⚠️ ' + esc(j.reason || '조회하지 못했습니다.')); return; }
+      // 건축물대장이 일시 장애로 비어 오면 한 번만 다시 조회합니다(같은 화면에서 숫자가 바뀌지 않게 안내 후 갱신).
+      if (j.bldg && j.bldg.ok === false && /못 받|응답을 받지|잠시 뒤/.test(String(j.bldg.reason || ''))) {
+        setLoading('🏢 건축물대장 응답이 잠시 비어 와서 다시 조회하고 있습니다…');
+        setTimeout(function () {
+          lookup(target, true).then(function (j2) {
+            if (j2 && j2.ok !== false) renderFacts(j2, raw, caseItem);
+            else renderFacts(j, raw, caseItem);
+          }).catch(function () { renderFacts(j, raw, caseItem); });
+        }, 1600);
+        return;
+      }
       renderFacts(j, raw, caseItem);
     }).catch(function (e) {
       done();
