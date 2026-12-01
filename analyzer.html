@@ -16151,7 +16151,10 @@ small{font-size:13px}
         }
         // 도로명 주소는 건축물대장이 빈 값으로 오는 경우가 있습니다 — 지번으로 한 번 더 조회합니다.
         const noBldg = !(j.bldg && j.bldg.ok);
-        const jibun = j.resolved && j.resolved.jibunAddr;
+        const g0 = j.geo || {};
+        const jibun = (g0.dong && g0.jibun)
+          ? [g0.sido && g0.sido.name, g0.sigungu && g0.sigungu.name, g0.dong, g0.jibun].filter(Boolean).join(' ')
+          : (j.resolved && j.resolved.jibunAddr);
         if (noBldg && jibun && !holder.dataset.retried) {
           holder.dataset.retried = '1';
           holder.innerHTML = '<div class="note" style="margin-top:12px">🏢 건축물대장을 지번(<b>' + esc(jibun) + '</b>)으로 다시 조회하고 있습니다…</div>';
