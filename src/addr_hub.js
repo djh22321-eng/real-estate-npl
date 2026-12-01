@@ -265,7 +265,14 @@
       .sort(function (a, b2) { return String(b2.ymd || '').localeCompare(String(a.ymd || '')); }).slice(0, 10);
 
     var onbidSame = ((data.onbid && data.onbid.items) || []).filter(function (x) { return x && x.sameJibun; });
-    var onbidTop = onbidSame.length ? onbidSame : (((data.onbid && data.onbid.items) || []).slice(0, 3));
+    var onbidPool = onbidSame.length ? onbidSame : (((data.onbid && data.onbid.items) || []).slice(0, 6));
+    var seenOb = {};
+    var onbidTop = onbidPool.filter(function (x) {
+      var k = String((x && x.name) || '') + '|' + String((x && x.jibun) || '') + '|' + String((x && x.jibunAddr) || '');
+      if (seenOb[k]) return false;
+      seenOb[k] = 1;
+      return true;
+    }).slice(0, 3);
 
     var m = {
       q: q,
@@ -434,7 +441,7 @@
     var onbid = (m.onbid && m.onbid.length)
       ? '<div class="ah-sub-h">🏛️ 온비드 공매 <span>' + (m.onbidSame ? '같은 지번' : '인근 참고') + '</span></div><div class="ah-onbid-list">' +
         m.onbid.slice(0, 3).map(function (x) {
-          return '<div class="ah-onbid"><b>' + esc(x.name || '물건') + '</b><span>감정 ' + money(x.appraisal) + (x.round ? ' · ' + x.round + '회차' : '') + (typeof x.fails === 'number' ? ' · ' + x.fails + '회 유찰' : '') + (x.closeDate ? ' · 마감 ' + esc(x.closeDate) : '') + '</span></div>';
+          return '<div class="ah-onbid"><b>' + esc(x.name || '물건') + '</b><span>감정 ' + money(x.appraisal) + (x.round ? ' · ' + x.round + '회차' : '') + ((typeof x.fails === 'number' && x.fails > 0) ? ' · ' + x.fails + '회 유찰' : '') + (x.closeDate ? ' · 마감 ' + esc(x.closeDate) : '') + '</span></div>';
         }).join('') + '</div>'
       : '<div class="ah-sub-h">🏛️ 온비드 공매</div><div class="ah-note">이 일대에 입찰 중인 온비드 공매 물건이 없습니다.</div>';
 
