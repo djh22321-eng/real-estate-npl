@@ -1424,6 +1424,221 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
 .pl-more.ghost:hover{background:#EEF3F8;color:var(--navy)}
 @media(max-width:640px){.mg-r{border-left:0;border-top:1px dashed #D7E0EA;padding-left:0;padding-top:8px;flex-basis:100%}.rp-secnum{width:17px;height:17px;font-size:10px}.rp-sec .rp-h{padding-left:23px}}
 </style>
+<!-- BOARDS:CSS:START -->
+<style id="boards2026-1201">
+/* ===== 2026-12-01 목적별 보드 : 급매 · 담보 · 공동투자 · 제휴/온비드 ===== */
+html{scroll-padding-top:150px}
+/* 보드 전환 탭 */
+.bdnav{position:sticky;top:68px;z-index:55;background:#fff;border-bottom:1px solid #E2E8F0;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+#publicView .bdnav{background:#fff}
+.bdnav-in{display:flex;gap:6px;overflow-x:auto;padding:8px 22px;scrollbar-width:none;-ms-overflow-style:none}
+.bdnav-in::-webkit-scrollbar{display:none;height:0}
+.bdnav-t{display:flex;align-items:center;gap:8px;border:1.5px solid #E2E8F0;background:#F8FAFC;border-radius:11px;padding:8px 14px;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background .15s,border-color .15s,box-shadow .15s;font-family:inherit}
+.bdnav-t:hover{border-color:#94A3B8;background:#fff}
+.bdnav-t:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+.bdnav-ic{font-size:19px;line-height:1}
+.bdnav-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left}
+.bdnav-tx b{font-size:13.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.bdnav-tx small{font-size:10.5px;font-weight:700;color:#475569;letter-spacing:-.01em;margin-top:1px}
+.bdnav-t.on{background:#0F172A;border-color:#0F172A;box-shadow:0 6px 16px rgba(15,23,42,.24)}
+.bdnav-t.on .bdnav-tx b{color:#fff}
+.bdnav-t.on .bdnav-tx small{color:#CBD5E1}
+
+/* 보드 패널 */
+.bpanel{display:none}
+.bpanel.on{display:block}
+.bdhead{margin:0 0 16px}
+.bdhead-k{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:4px 12px;letter-spacing:-.01em}
+.bdhead h2{font-size:26px;line-height:1.26;font-weight:900;color:#0F172A;letter-spacing:-.045em;margin:10px 0 7px;word-break:keep-all;overflow-wrap:anywhere}
+.bdhead h2 em{font-style:normal;color:#DC2626}
+.bdhead-p{font-size:14.5px;line-height:1.72;color:#334155;font-weight:600;max-width:860px;word-break:keep-all;overflow-wrap:anywhere}
+.bdhead-p b{color:#0F172A;font-weight:900}
+
+/* 공통 카드·버튼·폼 */
+.bdcard{background:#fff;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:18px;min-width:0}
+.bdcard-h{font-size:17px;font-weight:900;color:#0F172A;letter-spacing:-.03em;display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.bdcard-h span{font-size:11px;font-weight:900;color:#166534;background:#DCFCE7;border:1px solid #A7F3D0;border-radius:999px;padding:2px 9px}
+.bdbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid transparent;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:900;cursor:pointer;letter-spacing:-.02em;text-decoration:none;transition:.15s;font-family:inherit;line-height:1.25;text-align:center}
+.bdbtn-solid{background:#1D4ED8;border-color:#1D4ED8;color:#fff;box-shadow:0 6px 16px rgba(29,78,216,.22)}
+.bdbtn-solid:hover{background:#1E40AF;border-color:#1E40AF}
+.bdbtn-green{background:#166534;border-color:#166534;color:#fff;box-shadow:0 6px 16px rgba(22,101,52,.22)}
+.bdbtn-green:hover{background:#14532D}
+.bdbtn-line{background:#fff;border-color:#CBD5E1;color:#0F172A}
+.bdbtn-line:hover{border-color:#0F172A;background:#F8FAFC}
+.bdbtn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.bdform{display:flex;flex-direction:column;gap:11px}
+.bd2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bdfield{display:flex;flex-direction:column;gap:5px;min-width:0}
+.bdfield>label{font-size:12.5px;font-weight:900;color:#0F172A;letter-spacing:-.01em}
+.bdfield>label i{font-style:normal;color:#DC2626}
+.bdfield input,.bdfield select,.bdfield textarea{font-family:inherit;font-size:14.5px;font-weight:700;color:#0F172A;border:1.5px solid #CBD5E1;border-radius:9px;padding:10px 12px;background:#fff;width:100%;min-width:0}
+.bdfield textarea{min-height:66px;resize:vertical;line-height:1.6}
+.bdfield input::placeholder,.bdfield textarea::placeholder{color:#64748B;font-weight:600}
+.bdfield input:focus,.bdfield select:focus,.bdfield textarea:focus{outline:none;border-color:#1D4ED8;box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+.bdhint{font-size:11.5px;font-weight:700;color:#475569;line-height:1.5}
+.bdhint b{color:#166534;font-weight:900}
+.bderr{display:none;font-size:12px;font-weight:900;color:#B91C1C}
+.bdfield.bad input,.bdfield.bad select{border-color:#DC2626;background:#FEF2F2}
+.bdfield.bad .bderr{display:block}
+.bdsmall{font-size:11.5px;font-weight:700;color:#475569;line-height:1.6;margin:8px 0 0}
+.bdsegs{display:flex;gap:6px;flex-wrap:wrap}
+.bdseg{border:1.5px solid #CBD5E1;background:#fff;color:#334155;font-size:13px;font-weight:900;border-radius:999px;padding:7px 15px;cursor:pointer;font-family:inherit;transition:.14s;letter-spacing:-.01em}
+.bdseg:hover{border-color:#0F172A;color:#0F172A}
+.bdseg.on{background:#0F172A;border-color:#0F172A;color:#fff}
+.bdlegal{margin-top:12px;background:#FFF7ED;border:1.5px solid #FDBA74;border-left:5px solid #EA580C;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.75;color:#7C2D12;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.bdlegal b{font-weight:900;color:#9A3412}
+.bdnotice{margin:0 0 12px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.65}
+.bdnotice b{color:#0F172A;font-weight:900}
+
+/* 결과·접수증 */
+.bdrcpt{display:none;margin-top:12px;border:1.5px dashed #94A3B8;border-radius:12px;background:#F8FAFC;padding:13px 14px}
+.bdrcpt.on{display:block}
+.bdrcpt-h{font-size:13.5px;font-weight:900;color:#166534;display:flex;align-items:center;gap:6px}
+.bdrcpt pre{white-space:pre-wrap;word-break:break-all;font-family:inherit;font-size:12px;line-height:1.75;color:#0F172A;margin:8px 0 10px;font-weight:700;max-height:240px;overflow:auto;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:10px}
+.bdrcpt-acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* 보드2 : 급매 */
+.bq-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.bq-count{font-size:13px;font-weight:900;color:#334155;letter-spacing:-.01em}
+.bq-count b{color:#DC2626;font-size:15px}
+.bq-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.bq-list{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bq-item{background:#fff;border:1px solid #E2E8F0;border-left:5px solid #DC2626;border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(15,23,42,.05);min-width:0}
+.bq-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.bq-reg{font-size:11.5px;font-weight:900;color:#fff;border-radius:5px;padding:3px 8px;background:#334155}
+.bq-reg.r-서울{background:#1D4ED8}
+.bq-reg.r-인천{background:#0E7490}
+.bq-reg.r-경기{background:#7C3AED}
+.bq-reg.r-기타{background:#475569}
+.bq-kind{font-size:11.5px;font-weight:900;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:5px;padding:3px 8px}
+.bq-when{font-size:11.5px;font-weight:800;color:#475569;margin-left:auto}
+.bq-name{font-size:16.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em;margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+.bq-price{font-size:20px;font-weight:900;color:#B91C1C;letter-spacing:-.04em;line-height:1.25}
+.bq-price em{display:block;font-style:normal;font-size:12px;font-weight:800;color:#166534;margin-top:3px;letter-spacing:-.01em}
+.bq-memo{font-size:12.5px;font-weight:700;color:#334155;line-height:1.6;margin:7px 0 0;word-break:keep-all}
+.bq-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #E2E8F0}
+.bq-ct{font-size:13px;font-weight:900;color:#0F172A;letter-spacing:.02em}
+.bq-foot .bdbtn{margin-left:auto}
+.bdempty{background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:26px 20px;text-align:center}
+.bdempty-ic{font-size:34px;line-height:1;display:block;margin-bottom:8px}
+.bdempty b{display:block;font-size:17px;font-weight:900;color:#0F172A;letter-spacing:-.03em;margin-bottom:6px;word-break:keep-all}
+.bdempty p{font-size:13px;font-weight:700;color:#334155;line-height:1.7;margin:0;word-break:keep-all}
+.bdempty p+p{margin-top:6px}
+.bq-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* 보드3 : 담보 한도 */
+.bl-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bl-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.bl-card{border-radius:14px;padding:16px;border:1.5px solid #E2E8F0;background:#fff;min-width:0}
+.bl-card.a{background:#EFF6FF;border-color:#BFDBFE}
+.bl-card.b{background:#F0FDF4;border-color:#BBF7D0}
+.bl-card.c{background:#FFF7ED;border-color:#FED7AA}
+.bl-card-t{font-size:13px;font-weight:900;color:#0F172A;letter-spacing:-.02em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bl-card-t span{font-size:10.5px;font-weight:900;color:#475569;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:2px 7px}
+.bl-big{font-size:23px;font-weight:900;color:#0F172A;letter-spacing:-.05em;line-height:1.2;margin:7px 0 2px;word-break:keep-all}
+.bl-big.none{color:#B91C1C;font-size:19px}
+.bl-sub{font-size:12px;font-weight:800;color:#334155;line-height:1.6}
+.bl-sub b{color:#0F172A}
+.bl-int{font-size:11.5px;font-weight:800;color:#475569;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(15,23,42,.14);line-height:1.55}
+.bl-note{margin-top:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-left:5px solid #1D4ED8;border-radius:10px;padding:12px 14px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.75;word-break:keep-all}
+.bl-note b{color:#0F172A;font-weight:900}
+.bl-note.warn{border-left-color:#DC2626;background:#FEF2F2;color:#7F1D1D}
+.bl-note ul{margin:6px 0 0;padding-left:18px}
+.bl-note li{margin:3px 0}
+.bl-how{margin-top:10px;font-size:12px;font-weight:700;color:#475569}
+.bl-how summary{cursor:pointer;font-weight:900;color:#1D4ED8;font-size:12.5px}
+.bl-how div{margin-top:6px;line-height:1.75}
+
+/* 보드4 : 공동투자 */
+.bc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.bc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.bc-chip{border:1.5px solid #CBD5E1;background:#fff;color:#334155;font-size:12.5px;font-weight:900;border-radius:9px;padding:8px 12px;cursor:pointer;font-family:inherit;transition:.14s}
+.bc-chip.on{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+.bc-steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.bc-steps li{display:flex;gap:9px;font-size:13px;font-weight:700;color:#334155;line-height:1.65;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;word-break:keep-all}
+.bc-steps li b{display:block;color:#0F172A;font-weight:900;font-size:13.5px;margin-bottom:1px}
+.bc-num{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:#1D4ED8;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+
+/* 보드5 : 제휴 중개사 + 온비드 */
+.bp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.bp-benefit{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.bp-benefit li{display:flex;gap:8px;font-size:13px;font-weight:700;color:#334155;line-height:1.65;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:10px 12px;word-break:keep-all}
+.bp-benefit b{color:#166534;font-weight:900}
+.bp-list{display:flex;flex-direction:column;gap:7px;margin:10px 0 0}
+.bp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #E2E8F0;border-radius:9px;background:#fff;padding:9px 11px;font-size:12.5px;font-weight:800;color:#0F172A}
+.bp-row .bp-reg{font-size:11px;font-weight:900;color:#fff;background:#1D4ED8;border-radius:4px;padding:2px 7px}
+.bp-row small{font-size:11.5px;font-weight:700;color:#475569}
+.bd-onbid{margin-top:18px}
+.bd-onbid-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.bd-onbid-bar select{font-family:inherit;font-size:14px;font-weight:800;color:#0F172A;border:1.5px solid #CBD5E1;border-radius:9px;padding:9px 11px;background:#fff;max-width:100%}
+.bd-live{font-size:11px;font-weight:900;color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;border-radius:999px;padding:2px 8px;letter-spacing:-.01em}
+.bd-onbid-meta{font-size:12px;font-weight:800;color:#475569;margin:0 0 10px;line-height:1.6}
+.bd-onbid-meta b{color:#0F172A}
+.ob-list{display:flex;flex-direction:column;gap:8px}
+.ob-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:start;border:1px solid #E2E8F0;border-left:4px solid #0E7490;border-radius:10px;background:#fff;padding:11px 13px;min-width:0}
+.ob-r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ob-reg{font-size:11px;font-weight:900;color:#0E7490;background:#ECFEFF;border:1px solid #A5F3FC;border-radius:4px;padding:2px 7px}
+.ob-kind{font-size:11px;font-weight:900;color:#334155;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:4px;padding:2px 7px}
+.ob-state{font-size:11px;font-weight:900;color:#166534;background:#DCFCE7;border:1px solid #A7F3D0;border-radius:4px;padding:2px 7px}
+.ob-name{grid-column:1;font-size:14px;font-weight:900;color:#0F172A;letter-spacing:-.02em;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.ob-nums{grid-column:1;display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#475569;line-height:1.6}
+.ob-nums b{color:#0F172A;font-weight:900}
+.ob-nums .ob-fail{color:#B91C1C;font-weight:900}
+.ob-act{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:5px;align-items:stretch;justify-content:center}
+.ob-loading{padding:22px 14px;text-align:center;font-size:13px;font-weight:800;color:#334155;background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:12px}
+.ob-loading b{display:block;font-size:14.5px;color:#0F172A;margin-bottom:4px}
+.ob-err{background:#FEF2F2;border:1.5px solid #FECACA;border-left:5px solid #DC2626;color:#7F1D1D}
+.ob-err b{color:#991B1B}
+.ob-empty{background:#FFFBEB;border:1.5px solid #FDE68A;border-left:5px solid #F59E0B;color:#78350F;text-align:left;padding:16px 16px}
+.ob-empty b{color:#78350F}
+
+/* 보드1 : 매물 카드 네이버부동산 호가 · 필터 온비드 버튼 */
+.pl-map a.land{background:#F0FDF4;border-color:#86EFAC;color:#166534}
+.pl-map a.land:hover{background:#DCFCE7}
+.pf-onbid{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:11.5px;font-weight:900;color:#fff;background:#0E7490;border:1px solid #0E7490;border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap;letter-spacing:-.01em}
+.pf-onbid:hover{background:#155E75;border-color:#155E75}
+
+/* 토스트 */
+.bdt{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:#0F172A;color:#fff;font-size:13px;font-weight:800;padding:11px 16px;border-radius:10px;box-shadow:0 10px 26px rgba(15,23,42,.3);opacity:0;pointer-events:none;transition:.22s;z-index:200;max-width:calc(100vw - 28px);text-align:center;line-height:1.5}
+.bdt.on{opacity:1;transform:translate(-50%,0)}
+
+/* 반응형 */
+@media(max-width:1080px){
+  .bq-grid,.bc-grid,.bp-grid{grid-template-columns:minmax(0,1fr)}
+  .bl-in{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bl-out{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bl-out .bl-card.c{grid-column:1/-1}
+}
+@media(max-width:760px){
+  html{scroll-padding-top:132px}
+  .bdnav{top:60px}
+  .bdnav-in{padding:7px 12px;gap:5px}
+  .bdnav-t{padding:7px 10px;gap:6px;border-radius:9px}
+  .bdnav-ic{font-size:16px}
+  .bdnav-tx b{font-size:12.5px}
+  .bdnav-tx small{display:none}
+  .bdhead h2{font-size:21px;line-height:1.3}
+  .bdhead-p{font-size:13.5px}
+  .bl-in{grid-template-columns:minmax(0,1fr)}
+  .bl-out{grid-template-columns:minmax(0,1fr)}
+  .bl-out .bl-card.c{grid-column:auto}
+  .bd2{grid-template-columns:minmax(0,1fr)}
+  .ob-row{grid-template-columns:minmax(0,1fr)}
+  .ob-act{grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;margin-top:4px}
+  .ob-act .bdbtn{flex:1 1 auto}
+  .bq-price{font-size:18.5px}
+  .pf-onbid{font-size:10.5px;padding:4px 8px}
+  .bdempty{padding:20px 14px}
+}
+@media(max-width:420px){
+  .bdnav-tx b{font-size:12px}
+  .bdnav-t{padding:6px 9px}
+  .bdnav-ic{font-size:15px}
+  .bq-foot .bdbtn{margin-left:0;width:100%}
+}
+
+</style>
+<!-- BOARDS:CSS:END -->
 </head>
 <body>
 <header class="topbar" id="publicTopbar">
@@ -1452,7 +1667,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
 
 <div id="publicView">
 <!-- ============ 첫 화면 = 옥션원 스타일 포털 대시보드 ============ -->
-<section class="ph" id="top">
+<section class="ph bpanel on" id="top" data-bp="b1" role="tabpanel" aria-label="추천 물건">
   <div class="wrap">
     <div class="ph-head">
       <div class="ph-lead">
@@ -1507,6 +1722,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
           <button type="button" data-sort="roi">수익률 높은 순</button>
           <button type="button" data-sort="date">입찰 임박순</button>
         </div>
+        <button type="button" class="pf-onbid" id="pfOnbidGo" title="온비드에 지금 입찰 중인 공매 물건을 지역별로 실시간 조회합니다">🏛️ 온비드 공매 실시간</button>
         <a class="pf-alert" href="#apply">조건 저장하고 알림 받기 →</a>
       </div>
     </form>
@@ -1549,6 +1765,450 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
   </div>
 </section>
 
+<!-- BOARDS:HTML:START -->
+<!-- ===== 2026-12-01 목적별 보드 : 전환 탭 ===== -->
+<nav class="bdnav" id="bdNav" aria-label="목적별 보드 전환">
+  <div class="wrap bdnav-in" role="tablist" aria-label="보드 선택">
+    <button type="button" class="bdnav-t on" data-bp="b1" role="tab" aria-selected="true" aria-controls="top">
+      <span class="bdnav-ic" aria-hidden="true">🏠</span>
+      <span class="bdnav-tx"><b>추천 물건</b><small>경매·공매 14건</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="b2" role="tab" aria-selected="false" aria-controls="board-quick">
+      <span class="bdnav-ic" aria-hidden="true">🔥</span>
+      <span class="bdnav-tx"><b>급매 매칭</b><small>내놓기·투자자 연결</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="b3" role="tab" aria-selected="false" aria-controls="board-loan">
+      <span class="bdnav-ic" aria-hidden="true">💰</span>
+      <span class="bdnav-tx"><b>담보·자금</b><small>한도 1초 진단</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="b4" role="tab" aria-selected="false" aria-controls="board-coinvest">
+      <span class="bdnav-ic" aria-hidden="true">🤝</span>
+      <span class="bdnav-tx"><b>공동투자</b><small>관심 의향 접수</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="b5" role="tab" aria-selected="false" aria-controls="board-partner">
+      <span class="bdnav-ic" aria-hidden="true">🏢</span>
+      <span class="bdnav-tx"><b>중개사·공매</b><small>제휴 등록·온비드</small></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== 보드 2 : 급매물 등록 · 투자자 매칭 ===== -->
+<section class="sec bpanel" id="board-quick" data-bp="b2" role="tabpanel" aria-label="급매물 등록·투자자 매칭">
+  <div class="wrap">
+    <div class="bdhead">
+      <span class="bdhead-k">🔥 급매물 등록 · 투자자 매칭</span>
+      <h2>급하게 내놓으실 물건, <em>현금 있는 투자자</em>에게 바로 보여 드립니다</h2>
+      <p class="bdhead-p">파시는 분은 <b>희망 가격</b>만 적어 올리시면 되고, 사시는 분은 <b>지역 버튼</b>으로 급매만 골라 보시면 됩니다. 중간에서 값을 올리는 단계 없이 <b>파는 사람과 사는 사람을 그대로 연결</b>합니다.</p>
+    </div>
+
+    <div class="bq-bar">
+      <div class="bdsegs" id="bqRegion" role="group" aria-label="급매 지역">
+        <button type="button" class="bdseg on" data-r="전체">전체</button>
+        <button type="button" class="bdseg" data-r="서울">서울</button>
+        <button type="button" class="bdseg" data-r="인천">인천</button>
+        <button type="button" class="bdseg" data-r="경기">경기</button>
+        <button type="button" class="bdseg" data-r="기타">기타</button>
+      </div>
+      <span class="bq-count" id="bqCount">등록 <b>0</b>건</span>
+      <a class="bdbtn bdbtn-line bdbtn-sm" href="#bqForm" id="bqJump">✍️ 급매물 등록하기</a>
+    </div>
+
+    <div class="bq-grid">
+      <div class="bq-list" id="bqList" aria-live="polite"></div>
+
+      <div class="bq-side">
+        <div class="bdcard" id="bqForm">
+          <h3 class="bdcard-h">급매물 등록 <span>30초</span></h3>
+          <form class="bdform" id="bqFormEl" novalidate autocomplete="off">
+            <div class="bd2">
+              <div class="bdfield">
+                <label for="bqKind">물건 종류 <i>*</i></label>
+                <select id="bqKind" name="kind">
+                  <option value="">고르세요</option>
+                  <option>아파트</option>
+                  <option>빌라·다세대</option>
+                  <option>상가</option>
+                  <option>토지</option>
+                  <option>건물·빌딩</option>
+                  <option>오피스텔</option>
+                  <option>기타</option>
+                </select>
+                <span class="bderr">물건 종류를 골라 주세요.</span>
+              </div>
+              <div class="bdfield">
+                <label for="bqRegionSel">지역 <i>*</i></label>
+                <select id="bqRegionSel" name="region">
+                  <option value="">고르세요</option>
+                  <option>서울</option>
+                  <option>인천</option>
+                  <option>경기</option>
+                  <option>기타</option>
+                </select>
+                <span class="bderr">지역을 골라 주세요.</span>
+              </div>
+            </div>
+            <div class="bdfield">
+              <label for="bqAddr">소재지 <i>*</i></label>
+              <input id="bqAddr" name="addr" type="text" placeholder="예: 인천 부평구 부평동 123-4" autocomplete="off">
+              <span class="bderr">주소를 동·번지까지 적어 주세요.</span>
+            </div>
+            <div class="bd2">
+              <div class="bdfield">
+                <label for="bqPrice">희망 급매가 (원) <i>*</i></label>
+                <input id="bqPrice" name="price" type="text" inputmode="numeric" class="bdmoney" placeholder="280,000,000" autocomplete="off">
+                <span class="bdhint" id="bqPriceHint">숫자만 넣으세요.</span>
+                <span class="bderr">희망 가격을 숫자로 넣어 주세요.</span>
+              </div>
+              <div class="bdfield">
+                <label for="bqMarket">지금 시세 (원)</label>
+                <input id="bqMarket" name="market" type="text" inputmode="numeric" class="bdmoney" placeholder="350,000,000" autocomplete="off">
+                <span class="bdhint" id="bqMarketHint">모르시면 비워 두세요.</span>
+              </div>
+            </div>
+            <div class="bd2">
+              <div class="bdfield">
+                <label for="bqCtype">올리시는 분 <i>*</i></label>
+                <select id="bqCtype" name="ctype">
+                  <option>매도인(소유자)</option>
+                  <option>중개사(공인중개사)</option>
+                  <option>대리인</option>
+                </select>
+              </div>
+              <div class="bdfield">
+                <label for="bqContact">연락처 <i>*</i></label>
+                <input id="bqContact" name="contact" type="text" inputmode="tel" placeholder="010-0000-0000" autocomplete="off">
+                <span class="bderr">연락 받으실 번호를 넣어 주세요.</span>
+              </div>
+            </div>
+            <div class="bdfield">
+              <label for="bqMemo">한 줄 설명 (선택)</label>
+              <textarea id="bqMemo" name="memo" rows="2" placeholder="예: 이사 때문에 급히 내놓습니다. 전세 세입자 없음, 바로 입주 가능."></textarea>
+            </div>
+            <button type="submit" class="bdbtn bdbtn-solid">급매물 등록하고 투자자에게 알리기</button>
+            <p class="bdsmall">등록하면 <b>이 보드에 바로</b> 뜹니다. 아래 접수 내용을 <b>카톡·메일로 보내 주시면</b> 담당자가 확인해 전국 게시판·구독자에게도 알립니다.</p>
+          </form>
+          <div class="bdrcpt" id="bqRcpt">
+            <div class="bdrcpt-h">✅ 접수되었습니다 <span id="bqRcptId"></span></div>
+            <pre id="bqRcptBody"></pre>
+            <div class="bdrcpt-acts">
+              <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bqCopy">📋 접수 내용 복사</button>
+              <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="bqKakao">💬 카톡으로 보내기</button>
+              <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bqMail">✉️ 메일로 보내기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bdlegal">
+          <b>[꼭 읽어 주세요]</b> LLANO는 매도인·제휴 중개사와 투자자를 연결하는 <b>정보 게시판</b>이며, <b>성사 조건부 중개수수료(복비)를 받지 않습니다.</b> 실제 계약은 당사자 직거래 또는 정식 등록된 제휴 공인중개사를 통해 진행됩니다. 표시된 가격·시세는 올리신 분이 적은 내용이며, LLANO가 확인·보증하는 값이 아닙니다. 계약 전 등기부·건축물대장·세금·대출 조건을 반드시 직접 확인하세요.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 보드 3 : 담보 한도 · 자금 연결 ===== -->
+<section class="sec bpanel" id="board-loan" data-bp="b3" role="tabpanel" aria-label="담보 한도·자금 연결">
+  <div class="wrap">
+    <div class="bdhead">
+      <span class="bdhead-k">💰 담보 한도 · 자금 연결</span>
+      <h2>내 부동산으로 <em>얼마까지 빌릴 수 있나</em> — 1초 진단</h2>
+      <p class="bdhead-p">시세와 <b>먼저 갚아야 할 돈(선순위 대출 + 임차보증금)</b>만 넣으면 은행·2금융·단기자금 세 가지 한도가 바로 나옵니다. 어려운 말은 쓰지 않았습니다.</p>
+    </div>
+
+    <div class="bdcard">
+      <h3 class="bdcard-h">① 내 부동산 정보 넣기 <span>계산은 즉시</span></h3>
+      <div class="bd-in">
+        <div class="bdfield">
+          <label>부동산 종류</label>
+          <div class="bdsegs" id="blType" role="group" aria-label="부동산 종류">
+            <button type="button" class="bdseg on" data-t="아파트">아파트·주택</button>
+            <button type="button" class="bdseg" data-t="상가">상가·빌딩</button>
+            <button type="button" class="bdseg" data-t="토지">토지</button>
+          </div>
+        </div>
+        <div class="bdfield">
+          <label for="blPrice">추정 시세 (원)</label>
+          <input id="blPrice" type="text" inputmode="numeric" class="bdmoney" placeholder="500,000,000" autocomplete="off">
+          <span class="bdhint" id="blPriceHint">요즘 시세 또는 감정가</span>
+        </div>
+        <div class="bdfield">
+          <label for="blSenior">기존 선순위 대출 (원)</label>
+          <input id="blSenior" type="text" inputmode="numeric" class="bdmoney" placeholder="0" autocomplete="off">
+          <span class="bdhint" id="blSeniorHint">이미 잡혀 있는 근저당·대출</span>
+        </div>
+        <div class="bdfield">
+          <label for="blDeposit">임차보증금 (원)</label>
+          <input id="blDeposit" type="text" inputmode="numeric" class="bdmoney" placeholder="0" autocomplete="off">
+          <span class="bdhint" id="blDepositHint">세입자 보증금 합계</span>
+        </div>
+      </div>
+      <div class="bl-out" id="blOut" aria-live="polite"></div>
+      <div class="bl-note" id="blNote">시세를 넣으시면 <b>세 가지 한도</b>가 바로 계산됩니다. 숫자는 참고용 예상치입니다.</div>
+    </div>
+
+    <div class="bdcard" style="margin-top:16px">
+      <h3 class="bdcard-h">② 자금 연결 상담 접수 <span>진단 결과 그대로 담김</span></h3>
+      <form class="bdform" id="blFormEl" novalidate autocomplete="off">
+        <div class="bd2">
+          <div class="bdfield">
+            <label for="blName">이름 <i>*</i></label>
+            <input id="blName" type="text" placeholder="예: 김동호" autocomplete="name">
+            <span class="bderr">이름을 넣어 주세요.</span>
+          </div>
+          <div class="bdfield">
+            <label for="blPhone">연락처 <i>*</i></label>
+            <input id="blPhone" type="text" inputmode="tel" placeholder="010-0000-0000" autocomplete="off">
+            <span class="bderr">연락처를 넣어 주세요.</span>
+          </div>
+        </div>
+        <div class="bd2">
+          <div class="bdfield">
+            <label for="blAmount">필요한 금액 (원)</label>
+            <input id="blAmount" type="text" inputmode="numeric" class="bdmoney" placeholder="진단 후 자동으로 채워집니다" autocomplete="off">
+            <span class="bdhint" id="blAmountHint">진단 결과의 최대 한도로 채워집니다.</span>
+          </div>
+          <div class="bdfield">
+            <label for="blWhen">필요한 시기</label>
+            <select id="blWhen">
+              <option>1개월 안</option>
+              <option>3개월 안</option>
+              <option>6개월 안</option>
+              <option>1년 안</option>
+              <option>지금 당장</option>
+              <option>아직 미정</option>
+            </select>
+          </div>
+        </div>
+        <div class="bdfield">
+          <label for="blMemo">상담 메모 (선택)</label>
+          <textarea id="blMemo" rows="2" placeholder="예: 공장 자금으로 3억이 필요합니다. 2금융도 괜찮습니다."></textarea>
+        </div>
+        <button type="submit" class="bdbtn bdbtn-green">자금 연결 상담 접수하기</button>
+        <p class="bdsmall">접수 내용은 <b>진단하신 시세·선순위·보증금·예상 한도</b>까지 함께 담깁니다. 카톡·메일로 보내 주시면 담당자가 제휴 금융기관 조건과 비교해 연락드립니다.</p>
+      </form>
+      <div class="bdrcpt" id="blRcpt">
+        <div class="bdrcpt-h">✅ 상담 접수되었습니다 <span id="blRcptId"></span></div>
+        <pre id="blRcptBody"></pre>
+        <div class="bdrcpt-acts">
+          <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="blCopy">📋 접수 내용 복사</button>
+          <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="blKakao">💬 카톡으로 보내기</button>
+          <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="blMail">✉️ 메일로 보내기</button>
+        </div>
+      </div>
+      <div class="bdlegal">
+        본 시뮬레이션은 참고용 예상치이며, 실제 연결은 정식 제휴 금융기관·여신전문가 상담을 통해 진행됩니다. LLANO는 대출을 직접 실행하지 않고, 금리·한도를 확정하지 않습니다. 실제 한도는 소득·신용·담보 감정·규제지역·주택 수에 따라 달라집니다.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 보드 4 : 공동투자 관심 ===== -->
+<section class="sec bpanel" id="board-coinvest" data-bp="b4" role="tabpanel" aria-label="공동투자 관심">
+  <div class="wrap">
+    <div class="bdhead">
+      <span class="bdhead-k">🤝 공동투자 관심 접수</span>
+      <h2>혼자 사기엔 큰 물건, <em>관심 있는 분들끼리</em> 모아 봅니다</h2>
+      <p class="bdhead-p">지금은 <b>돈을 받지 않고, 관심만 접수</b>합니다. 어떤 지역·어떤 물건에 사람이 몰리는지 확인한 뒤, 조건이 맞는 소수 파트너와 <b>법무 검토를 거친 계약</b>으로만 진행합니다.</p>
+    </div>
+
+    <div class="bc-grid">
+      <div class="bdcard">
+        <h3 class="bdcard-h">사전 의향 접수 <span>1분</span></h3>
+        <form class="bdform" id="bcFormEl" novalidate autocomplete="off">
+          <div class="bdfield">
+            <label>관심 있는 투자 유형 <i>*</i> <span style="font-weight:700;color:#475569;font-size:11.5px">(여러 개 고르셔도 됩니다)</span></label>
+            <div class="bc-chips" id="bcTypes" role="group" aria-label="투자 유형">
+              <button type="button" class="bc-chip" data-v="수도권 아파트 경매">수도권 아파트 경매</button>
+              <button type="button" class="bc-chip" data-v="NPL 채권">NPL 채권</button>
+              <button type="button" class="bc-chip" data-v="꼬마빌딩·상가">꼬마빌딩·상가</button>
+              <button type="button" class="bc-chip" data-v="토지·개발">토지·개발</button>
+              <button type="button" class="bc-chip" data-v="공매 물건">공매 물건</button>
+            </div>
+            <span class="bderr">관심 유형을 하나 이상 골라 주세요.</span>
+          </div>
+          <div class="bd2">
+            <div class="bdfield">
+              <label for="bcRegionSel">관심 지역</label>
+              <select id="bcRegionSel">
+                <option>수도권 전체</option>
+                <option>서울</option>
+                <option>인천</option>
+                <option>경기</option>
+                <option>전국</option>
+                <option>기타</option>
+              </select>
+            </div>
+            <div class="bdfield">
+              <label for="bcAmount">참여 희망 금액대 <i>*</i></label>
+              <select id="bcAmount">
+                <option value="">고르세요</option>
+                <option>1,000만 ~ 3,000만원</option>
+                <option>3,000만 ~ 5,000만원</option>
+                <option>5,000만 ~ 1억원</option>
+                <option>1억 ~ 3억원</option>
+                <option>3억원 이상</option>
+              </select>
+              <span class="bderr">금액대를 골라 주세요.</span>
+            </div>
+          </div>
+          <div class="bd2">
+            <div class="bdfield">
+              <label for="bcName">이름 <i>*</i></label>
+              <input id="bcName" type="text" placeholder="예: 김동호" autocomplete="name">
+              <span class="bderr">이름을 넣어 주세요.</span>
+            </div>
+            <div class="bdfield">
+              <label for="bcPhone">연락처 <i>*</i></label>
+              <input id="bcPhone" type="text" inputmode="tel" placeholder="010-0000-0000" autocomplete="off">
+              <span class="bderr">연락처를 넣어 주세요.</span>
+            </div>
+          </div>
+          <div class="bdfield">
+            <label for="bcMemo">하고 싶은 말 (선택)</label>
+            <textarea id="bcMemo" rows="2" placeholder="예: 경매는 처음입니다. 5,000만원 정도로 소액 참여하고 싶습니다."></textarea>
+          </div>
+          <button type="submit" class="bdbtn bdbtn-solid">관심 의향 접수하기</button>
+          <p class="bdsmall">접수 즉시 <b>이 브라우저에 기록</b>되고, 카톡·메일로 보내 주시면 담당자가 순서대로 연락드립니다.</p>
+        </form>
+        <div class="bdrcpt" id="bcRcpt">
+          <div class="bdrcpt-h">✅ 의향 접수되었습니다 <span id="bcRcptId"></span></div>
+          <pre id="bcRcptBody"></pre>
+          <div class="bdrcpt-acts">
+            <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bcCopy">📋 접수 내용 복사</button>
+            <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="bcKakao">💬 카톡으로 보내기</button>
+            <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bcMail">✉️ 메일로 보내기</button>
+          </div>
+        </div>
+        <div class="bdlegal">
+          본 보드는 <b>불특정 다수에게 직접 입금·청약을 받거나 원금·확정 수익을 보장하지 않습니다.</b> 사전 관심 의향만 접수하며, 실제 공동투자는 소수 파트너 간 별도 법무 검토 계약 또는 인가된 제휴 플랫폼을 통해 진행됩니다. 투자 권유·수익 보장이 아니며, 원금 손실 가능성이 있습니다.
+        </div>
+      </div>
+
+      <div class="bq-side">
+        <div class="bdcard">
+          <h3 class="bdcard-h">이렇게 진행합니다 <span>돈은 마지막에</span></h3>
+          <ol class="bc-steps">
+            <li><span class="bc-num">1</span><span><b>관심만 남깁니다</b>어떤 지역·물건·금액대에 관심이 있는지만 받습니다. 이 단계에서 돈은 한 푼도 오가지 않습니다.</span></li>
+            <li><span class="bc-num">2</span><span><b>사람이 모이면 물건을 공개합니다</b>같은 물건에 관심이 모이면 실제 권리분석·등기부·감정가를 공개합니다.</span></li>
+            <li><span class="bc-num">3</span><span><b>법무 검토 후 계약</b>지분·배당·손실 부담을 문서로 정하고, 변호사·법무사 검토를 거쳐 소수 파트너끼리 계약합니다.</span></li>
+            <li><span class="bc-num">4</span><span><b>입금은 계약 계좌로만</b>LLANO 개인 계좌로 투자금을 받지 않습니다. 계약서에 적힌 계좌가 아니면 입금하지 마세요.</span></li>
+          </ol>
+        </div>
+        <div class="bdnotice">
+          <b>이렇게 하면 왜 안전한가요?</b> 부동산 공동투자를 여러 사람에게서 돈을 받아 모으면 <b>자본시장법상 증권 공모</b>가 될 수 있습니다. 그래서 LLANO는 <b>돈을 받지 않고 관심만 접수</b>하고, 실제 투자는 인가된 플랫폼이나 소수 파트너 계약으로 넘깁니다.
+        </div>
+        <div class="bdcard">
+          <h3 class="bdcard-h">내가 접수한 관심 <span>이 브라우저</span></h3>
+          <div class="bp-list" id="bcList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 보드 5 : 제휴 중개사 등록 + 온비드 실시간 ===== -->
+<section class="sec bpanel" id="board-partner" data-bp="b5" role="tabpanel" aria-label="제휴 중개사 등록·온비드 공매 실시간">
+  <div class="wrap">
+    <div class="bdhead">
+      <span class="bdhead-k">🏢 제휴 공인중개사 · 온비드 공매</span>
+      <h2>중개사무소는 <em>무료 등록</em>, 공매는 <em>실시간</em>으로</h2>
+      <p class="bdhead-p">중개사무소는 등록만 하면 <b>해당 지역 추천 중개소에 먼저 노출</b>되고, 급매 등록·1장 브리핑표를 무료로 쓰실 수 있습니다. 아래에서는 온비드에 <b>지금 입찰 중인 공매 물건</b>을 지역별로 바로 조회합니다.</p>
+    </div>
+
+    <div class="bp-grid">
+      <div class="bdcard">
+        <h3 class="bdcard-h">제휴 공인중개사 무료 등록 <span>무료</span></h3>
+        <form class="bdform" id="bpFormEl" novalidate autocomplete="off">
+          <div class="bdfield">
+            <label for="bpName">중개사무소명 <i>*</i></label>
+            <input id="bpName" type="text" placeholder="예: 부평한빛공인중개사사무소" autocomplete="off">
+            <span class="bderr">사무소명을 넣어 주세요.</span>
+          </div>
+          <div class="bd2">
+            <div class="bdfield">
+              <label for="bpRegionSel">지역 <i>*</i></label>
+              <select id="bpRegionSel">
+                <option value="">고르세요</option>
+                <option>서울</option>
+                <option>인천</option>
+                <option>경기</option>
+                <option>기타</option>
+              </select>
+              <span class="bderr">지역을 골라 주세요.</span>
+            </div>
+            <div class="bdfield">
+              <label for="bpGu">시·군·구 / 동네</label>
+              <input id="bpGu" type="text" placeholder="예: 부평구 부평동" autocomplete="off">
+            </div>
+          </div>
+          <div class="bd2">
+            <div class="bdfield">
+              <label for="bpOwner">대표자명 <i>*</i></label>
+              <input id="bpOwner" type="text" placeholder="예: 홍길동" autocomplete="off">
+              <span class="bderr">대표자명을 넣어 주세요.</span>
+            </div>
+            <div class="bdfield">
+              <label for="bpPhone">연락처 <i>*</i></label>
+              <input id="bpPhone" type="text" inputmode="tel" placeholder="010-0000-0000 또는 사무소 전화" autocomplete="off">
+              <span class="bderr">연락처를 넣어 주세요.</span>
+            </div>
+          </div>
+          <div class="bdfield">
+            <label for="bpRegNo">개설등록번호 (선택)</label>
+            <input id="bpRegNo" type="text" placeholder="예: 2012-0001234" autocomplete="off">
+            <span class="bdhint">있으면 더 빨리 확인됩니다. 없어도 등록할 수 있습니다.</span>
+          </div>
+          <button type="submit" class="bdbtn bdbtn-green">무료로 제휴 등록하기</button>
+        </form>
+        <div class="bdrcpt" id="bpRcpt">
+          <div class="bdrcpt-h">✅ 등록 접수되었습니다 <span id="bpRcptId"></span></div>
+          <pre id="bpRcptBody"></pre>
+          <div class="bdrcpt-acts">
+            <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bpCopy">📋 접수 내용 복사</button>
+            <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="bpKakao">💬 카톡으로 보내기</button>
+            <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bpMail">✉️ 메일로 보내기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bq-side">
+        <div class="bdcard">
+          <h3 class="bdcard-h">등록하면 드리는 것 <span>전부 무료</span></h3>
+          <ul class="bp-benefit">
+            <li>🏢 <span><b>해당 지역 추천 중개소 우선 노출</b> — 손님이 급매 보드에서 지역을 고르면 우리 사무소가 먼저 보입니다.</span></li>
+            <li>🔥 <span><b>급매 등록 무료</b> — 안 팔리는 물건을 전국 현금 투자자에게 노출합니다. 중개보수는 올린 사무소가 그대로 받습니다.</span></li>
+            <li>🧾 <span><b>1장 브리핑표 무료</b> — 주소만 넣으면 실거래가·권리·취득세·수익률이 한 장으로 나옵니다. 손님 설득 자료로 바로 쓰세요.</span></li>
+            <li>📞 <span><b>문의 연결</b> — 손님이 급매 카드에서 [중개사에게 문의]를 누르면 우리 사무소로 연결됩니다.</span></li>
+          </ul>
+        </div>
+        <div class="bdcard">
+          <h3 class="bdcard-h">등록된 제휴 중개사 <span id="bpCount">0곳</span></h3>
+          <div class="bp-list" id="bpList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bdcard bd-onbid" id="onbidPanel">
+      <h3 class="bdcard-h">🏛️ 온비드 공매 실시간 조회 <span class="bd-live">● 실시간</span></h3>
+      <p class="bdhead-p" style="font-size:13.5px;margin:0 0 10px">한국자산관리공사 <b>온비드에 지금 입찰 중인 공매 물건</b>을 지역별로 읽어 옵니다. 법원 경매와 달리 <b>감정가 대비 첫 입찰가가 더 낮게 시작</b>하는 경우가 많습니다.</p>
+      <div class="bd-onbid-bar">
+        <div class="bdsegs" id="obRegion" role="group" aria-label="시·도">
+          <button type="button" class="bdseg on" data-r="서울">서울</button>
+          <button type="button" class="bdseg" data-r="인천">인천</button>
+          <button type="button" class="bdseg" data-r="경기">경기</button>
+        </div>
+        <select id="obSigungu" aria-label="시·군·구 선택"></select>
+        <button type="button" class="bdbtn bdbtn-solid bdbtn-sm" id="obGo">실시간 조회</button>
+        <a class="bdbtn bdbtn-line bdbtn-sm" href="https://www.onbid.co.kr/" target="_blank" rel="noopener">온비드 바로가기 ↗</a>
+      </div>
+      <div class="bd-onbid-meta" id="obMeta">지역을 고르고 <b>실시간 조회</b>를 눌러 주세요.</div>
+      <div class="ob-list" id="obList" aria-live="polite"></div>
+      <p class="bdsmall">※ 온비드 공개 자료를 그대로 읽어 옵니다. 입찰가·보증금·일정은 온비드 공고가 기준이며, LLANO가 입찰을 대신하지 않습니다. 응답이 늦으면 잠시 후 다시 조회해 주세요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BOARDS:HTML:END -->
 <!-- ============ 소개 영상 + 정회원 ============ -->
 <section class="sec promo-sec" id="promo">
   <div class="wrap promo-wrap">
@@ -4278,14 +4938,23 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (d < 1) return Math.round(d * 1000) + 'm';
     return (d < 10 ? d.toFixed(1) : Math.round(d)) + 'km';
   }
+  // 네이버부동산에서 이 지역·단지의 호가(매물 시세)를 바로 검색합니다.
+  function landQuery(p) {
+    var a = String(p.addrJibun || p.addrRoad || '').replace(/\s+/g, ' ').trim();
+    var head = a.split(' ').slice(0, 2).join(' ');
+    var nm = String(p.shortName || p.name || '').replace(/\[.*?\]/g, '').trim();
+    return (head + ' ' + nm).trim();
+  }
   function mapLinks(p) {
     var q = encodeURIComponent(p.addrRoad || p.addrJibun || p.name || '');
     if (!q) return '';
     var addr = p.addrJibun || p.addrRoad || p.name || '';
     var qb = encodeURIComponent(addr + ' 공인중개사');
+    var qn = encodeURIComponent(landQuery(p));
     return '<span class="pl-map">' +
       '<a href="https://map.kakao.com/link/search/' + q + '" target="_blank" rel="noopener" title="카카오맵에서 위치 보기">🗺️ 카카오맵</a>' +
       '<a href="https://map.naver.com/p/search/' + q + '" target="_blank" rel="noopener" title="네이버지도에서 위치 보기">네이버지도</a>' +
+      '<a class="land" href="https://new.land.naver.com/search?query=' + qn + '" target="_blank" rel="noopener" title="네이버부동산에서 이 단지·주변 매물 호가(부르는 값) 보기">🏘️ 네이버부동산 호가</a>' +
       '<a class="brk" href="https://map.kakao.com/link/search/' + qb + '" target="_blank" rel="noopener" title="' + R.esc(addr) + ' 주변 공인중개사 위치·전화번호 보기">🏢 주변 중개소</a>' +
       '</span>';
   }
@@ -5294,7 +5963,732 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '.rp-h{font-size:12.5px;margin:20px 0 7px;padding-bottom:4px;border-bottom:1px solid #081320}.rp-h span{display:none}table.rt{width:100%;border-collapse:collapse;font-size:11.5px}table.rt th,table.rt td{border:1px solid #e9eef3;padding:6px 8px;text-align:left}table.rt th{background:#f5f7fa;font-size:10.5px;width:25%}table.rt td.num{text-align:right}table.rt tr.total td,table.rt tr.total th{background:#F4F8F3;font-weight:700}table.rt thead th{text-align:center}' +
       '.rp-two,.rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ai-box{border:1px solid #dde3ea;background:#f7f8fa;padding:10px;margin-top:7px}.ai-box .val{font-size:17px;font-weight:700}.ai-box .f{font-family:monospace;font-size:9px;color:#5a6d7e;margin-top:4px;background:#fff;padding:5px}.tl{border-left:1px solid #CFE2D5;padding-left:13px}.tl .pt{margin-bottom:8px}.tl .d{font-family:monospace;font-size:8.5px;color:#334155}.tl .t{font-size:11.5px}' +
       '.rp-list li{font-size:11.5px;margin-bottom:4px}.rp-tip{background:#FAFBF6;border:1px solid #D6E7DA;padding:9px;font-size:10.5px;color:#3D5643;margin-top:8px}.rp-foot{margin-top:20px;border-top:1px solid #dde3ea;padding-top:10px;font-size:9px;color:#334155}.rp-cta{display none}@media print{@page{margin:13mm}}';
-    var doc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + R.esc(lastGen.p.name) + ' 리포트</title><style>' + css + '</style></head><body>' + lastGen.html + '</body></html>';
+    var doc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + R.esc(lastGen.p.name) + ' 리포트</title><style>' + css + '</style></head><body>' + lastGen.html + '<!-- BOARDS:JS:START -->
+<script id="boards2026-1201-js">
+/* ===== 2026-12-01 목적별 보드 : 급매 · 담보 · 공동투자 · 제휴/온비드 ===== */
+(function () {
+  'use strict';
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var EMAIL = 'llanodiscovery@naver.com';
+  var KAKAO = 'https://open.kakao.com/o/sJNeXgZi';
+  var KQ = 'llano.quick.v1', KL = 'llano.loan.v1', KC = 'llano.coinvest.v1', KP = 'llano.partner.v1';
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function digits(el) { return el ? String(el.value || '').replace(/[^0-9]/g, '') : ''; }
+  function num(el) { var n = Number(digits(el)); return isNaN(n) ? 0 : n; }
+  function comma(n) { return (Math.round(Number(n) || 0)).toLocaleString('ko-KR'); }
+  function wonShort(v) {
+    var x = Math.round(Number(v) || 0);
+    if (!x) return '0원';
+    var neg = x < 0; x = Math.abs(x);
+    var eok = Math.floor(x / 1e8), man = Math.round((x % 1e8) / 1e4);
+    var s = eok && man ? eok + '억 ' + comma(man) + '만원' : (eok ? eok + '억원' : comma(man) + '만원');
+    return (neg ? '−' : '') + s;
+  }
+  function wonShortB(v) {
+    var x = Math.round(Number(v) || 0);
+    if (!x) return '0';
+    var eok = Math.floor(x / 1e8), man = Math.round((x % 1e8) / 1e4);
+    if (eok && man) return eok + '억 ' + comma(man) + '만';
+    if (eok) return eok + '억';
+    return comma(man) + '만';
+  }
+
+  /* ---------- 토스트 · 복사 · 저장 ---------- */
+  var tEl = null, tTm = null;
+  function toast(msg) {
+    if (!tEl) { tEl = document.createElement('div'); tEl.className = 'bdt'; document.body.appendChild(tEl); }
+    tEl.textContent = msg; tEl.classList.add('on');
+    clearTimeout(tTm); tTm = setTimeout(function () { tEl.classList.remove('on'); }, 2800);
+  }
+  function fallbackCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(t).then(function () { return true; }).catch(function () { return fallbackCopy(t); });
+    }
+    return Promise.resolve(fallbackCopy(t));
+  }
+  var LS = {
+    get: function (k) {
+      try { var s = localStorage.getItem(k); var v = s ? JSON.parse(s) : []; return Array.isArray(v) ? v : []; }
+      catch (e) { return []; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+    }
+  };
+  function newId(p) { return p + '-' + Date.now().toString(36).toUpperCase().slice(-5); }
+  function today() { var d = new Date(); return (d.getMonth() + 1) + '.' + ('0' + d.getDate()).slice(-2); }
+
+  /* ---------- 폼 검증 도우미 ---------- */
+  function field(el) { return el ? el.closest('.bdfield') : null; }
+  function mark(el, bad) { var f = field(el); if (f) f.classList.toggle('bad', !!bad); return !bad; }
+  function clearBad(form) { if (!form) return; $$('.bdfield.bad', form).forEach(function (f) { f.classList.remove('bad'); }); }
+  function need(el, test) { var ok = test; mark(el, !ok); return ok; }
+
+  /* ---------- 금액 입력 : 콤마 + 한글 금액 ---------- */
+  function bindMoney(inp, hintId) {
+    if (!inp) return;
+    var hint = hintId ? $('#' + hintId) : null;
+    var fallback = hint ? hint.textContent : '';
+    inp.addEventListener('input', function () {
+      var raw = String(inp.value || '').replace(/[^0-9]/g, '').slice(0, 14);
+      inp.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+      if (hint) {
+        if (!raw) hint.textContent = fallback;
+        else hint.innerHTML = '= <b>' + wonShort(Number(raw)) + '</b>';
+      }
+      mark(inp, false);
+    });
+  }
+
+  /* ---------- 접수증 ---------- */
+  function showRcpt(prefix, id, txt) {
+    var box = $('#' + prefix + 'Rcpt');
+    if (!box) return;
+    var idEl = $('#' + prefix + 'RcptId'), body = $('#' + prefix + 'RcptBody');
+    if (idEl) idEl.textContent = id || '';
+    if (body) body.textContent = txt;
+    box.classList.add('on');
+    box.setAttribute('data-txt', txt);
+    box.setAttribute('data-id', id || '');
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
+  }
+  function bindRcpt(prefix, subject) {
+    var box = $('#' + prefix + 'Rcpt');
+    if (!box) return;
+    var get = function () { return box.getAttribute('data-txt') || ''; };
+    var b1 = $('#' + prefix + 'Copy'), b2 = $('#' + prefix + 'Kakao'), b3 = $('#' + prefix + 'Mail');
+    if (b1) b1.onclick = function () {
+      copyText(get()).then(function (ok) { toast(ok ? '접수 내용을 복사했습니다. 카톡·메일에 붙여넣으세요.' : '복사가 막혔습니다. 내용을 길게 눌러 직접 복사해 주세요.'); });
+    };
+    if (b2) b2.onclick = function () {
+      copyText(get()).then(function (ok) {
+        try { window.open(KAKAO, '_blank', 'noopener'); } catch (e) { /* 무시 */ }
+        toast(ok ? '복사했습니다. 열린 카톡 오픈채팅에 붙여넣어 보내 주세요.' : '카톡 오픈채팅을 열었습니다. 내용을 붙여넣어 주세요.');
+      });
+    };
+    if (b3) b3.onclick = function () {
+      var id = box.getAttribute('data-id') || '';
+      var url = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject + (id ? ' (' + id + ')' : '')) + '&body=' + encodeURIComponent(get());
+      location.href = url;
+      toast('메일 앱을 열었습니다. 보내기만 눌러 주세요.');
+    };
+  }
+
+  /* ---------- 보드 전환 ---------- */
+  function showBoard(bp, doScroll) {
+    var nav = $('#bdNav'); if (!nav) return;
+    $$('.bpanel').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-bp') === bp); });
+    $$('.bdnav-t').forEach(function (b) {
+      var on = b.getAttribute('data-bp') === bp;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    try { history.replaceState(null, '', '#board-' + bp); } catch (e) { /* 무시 */ }
+    if (bp === 'b5' && !OB.loaded) OB.run();
+    if (doScroll) {
+      var t = $('.bpanel.on');
+      if (t) {
+        var y = t.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 132;
+        try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+      }
+    }
+  }
+  function bindNav() {
+    $$('.bdnav-t').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); showBoard(b.getAttribute('data-bp'), true); };
+    });
+    // 상단 메뉴의 '추천물건'을 누르면 보드1로 돌아옵니다.
+    $$('#topnav a').forEach(function (a) {
+      var h = a.getAttribute('href') || '';
+      if (h === '#research' || h === '#top') {
+        a.addEventListener('click', function () {
+          var cur = $('.bpanel.on');
+          if (!cur || cur.getAttribute('data-bp') !== 'b1') showBoard('b1', false);
+        });
+      }
+    });
+    // 온비드 바로가기 (보드1 필터)
+    var go = $('#pfOnbidGo');
+    if (go) go.addEventListener('click', function (e) {
+      e.preventDefault();
+      var chip = $('#pfRegion .pf-chip.on');
+      var r = chip ? chip.getAttribute('data-region') : 'all';
+      showBoard('b5', true);
+      OB.setRegion(r === '인천' ? '인천' : (r === '경기' ? '경기' : '서울'), null);
+      setTimeout(function () { OB.run(); }, 260);
+      setTimeout(function () { var p = $('#onbidPanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 420);
+    });
+  }
+
+  /* =====================================================================
+     보드 2 : 급매물
+     ===================================================================== */
+  var QK = { list: [], region: '전체', last: null };
+  function qRegionCls(r) { return 'r-' + (r || '기타'); }
+  function maskPhone(v) {
+    var s = String(v || '').replace(/\s+/g, '');
+    if (!s) return '연락처 없음';
+    var d = s.replace(/[^0-9]/g, '');
+    if (d.length >= 10) return d.slice(0, 3) + '-****-' + d.slice(-4);
+    if (d.length >= 7) return d.slice(0, 3) + '-***-' + d.slice(-2);
+    return s.slice(0, 2) + '****';
+  }
+  function qDiscount(e) {
+    if (!e.market || !e.price || e.market <= e.price) return 0;
+    return Math.round((e.market - e.price) / e.market * 1000) / 10;
+  }
+  function renderQuick() {
+    var box = $('#bqList'), cnt = $('#bqCount');
+    if (!box) return;
+    var rows = QK.list.filter(function (e) { return QK.region === '전체' || e.region === QK.region; });
+    if (cnt) cnt.innerHTML = '등록 <b>' + rows.length + '</b>건';
+    var head = '<div class="bdnotice">※ 이 보드에는 <b>실제로 등록해 주신 물건만</b> 뜹니다. 샘플·허위 매물은 넣지 않았습니다. 지금 보이는 목록은 <b>이 브라우저에 저장된 등록</b>이고, [카톡·메일로 접수]를 보내 주시면 담당자가 확인해 <b>전국 게시판·구독자</b>에게도 알립니다.</div>';
+    if (!rows.length) {
+      box.innerHTML = head + '<div class="bdempty"><span class="bdempty-ic">🔥</span><b>' +
+        (QK.region === '전체' ? '아직 등록된 급매물이 없습니다 (샘플 0건)' : QK.region + '에 등록된 급매물이 아직 없습니다') +
+        '</b><p>허위 매물을 채워 넣지 않습니다. 실제로 내놓으실 물건만 올려 주세요.</p><p>오른쪽 <b>급매물 등록</b>에 30초만 쓰시면 바로 이 자리에 뜹니다.</p></div>';
+      return;
+    }
+    box.innerHTML = head + rows.map(function (e) {
+      var d = qDiscount(e);
+      return '<article class="bq-item" data-id="' + e.id + '">' +
+        '<div class="bq-h"><span class="bq-reg ' + qRegionCls(e.region) + '">' + esc(e.region) + '</span>' +
+        '<span class="bq-kind">' + esc(e.kind) + '</span>' +
+        '<span class="bq-when">' + esc(e.atText || today()) + ' 등록</span></div>' +
+        '<h4 class="bq-name">' + esc(e.addr) + '</h4>' +
+        '<div class="bq-price">' + wonShort(e.price) +
+        (d ? '<em>시세 ' + wonShort(e.market) + '보다 ' + d + '% 낮게</em>' : (e.market ? '<em>시세 ' + wonShort(e.market) + '</em>' : '')) +
+        '</div>' +
+        (e.memo ? '<p class="bq-memo">' + esc(e.memo) + '</p>' : '') +
+        '<div class="bq-foot">' +
+        '<span class="bq-ct" data-ct="' + e.id + '">' + esc(maskPhone(e.contact)) + '</span>' +
+        '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" data-reveal="' + e.id + '">연락처 보기</button>' +
+        '<button type="button" class="bdbtn bdbtn-green bdbtn-sm" data-inq="' + e.id + '">문의 문구 복사</button>' +
+        '</div></article>';
+    }).join('');
+  }
+  function bindQuickList() {
+    var box = $('#bqList');
+    if (!box) return;
+    box.addEventListener('click', function (ev) {
+      var rv = ev.target.closest('[data-reveal]');
+      if (rv) {
+        var id = rv.getAttribute('data-reveal');
+        var e = QK.list.filter(function (x) { return x.id === id; })[0];
+        var ct = box.querySelector('[data-ct="' + id + '"]');
+        if (e && ct) {
+          var hidden = ct.getAttribute('data-shown') === '1';
+          ct.textContent = hidden ? maskPhone(e.contact) : String(e.contact);
+          ct.setAttribute('data-shown', hidden ? '0' : '1');
+          rv.textContent = hidden ? '연락처 보기' : '연락처 가리기';
+        }
+        return;
+      }
+      var iq = ev.target.closest('[data-inq]');
+      if (iq) {
+        var iid = iq.getAttribute('data-inq');
+        var it = QK.list.filter(function (x) { return x.id === iid; })[0];
+        if (!it) return;
+        var msg = '안녕하세요. LLANO 급매 보드에서 물건을 보고 연락드립니다.\n\n· 매물: ' + it.addr + ' (' + it.kind + ')\n· 급매가: ' + wonShort(it.price) + '\n· 접수번호: ' + it.id + '\n\n현장 확인과 계약 조건을 상담하고 싶습니다.';
+        copyText(msg).then(function (ok) { toast(ok ? '문의 문구를 복사했습니다. 카톡·문자에 붙여넣어 보내세요.' : '복사가 막혔습니다. 연락처를 직접 눌러 확인해 주세요.'); });
+      }
+    });
+  }
+  function bindQuickForm() {
+    var form = $('#bqFormEl'); if (!form) return;
+    bindMoney($('#bqPrice'), 'bqPriceHint');
+    bindMoney($('#bqMarket'), 'bqMarketHint');
+    $('#bqKind').addEventListener('change', function () { clearBad(form); });
+    $$('#bqRegion .bdseg').forEach(function (b) {
+      b.onclick = function () {
+        QK.region = b.getAttribute('data-r');
+        $$('#bqRegion .bdseg').forEach(function (x) { x.classList.toggle('on', x === b); });
+        renderQuick();
+      };
+    });
+    var jump = $('#bqJump');
+    if (jump) jump.onclick = function () {
+      var f = $('#bqAddr'); if (f) try { f.focus({ preventScroll: false }); } catch (e) { /* 무시 */ }
+    };
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      clearBad(form);
+      var kind = $('#bqKind'), region = $('#bqRegionSel'), addr = $('#bqAddr'),
+        price = $('#bqPrice'), ctype = $('#bqCtype'), contact = $('#bqContact');
+      var ok = true;
+      ok = need(kind, !!kind.value) && ok;
+      ok = need(region, !!region.value) && ok;
+      ok = need(addr, String(addr.value).trim().length >= 4) && ok;
+      ok = need(price, num(price) > 0) && ok;
+      ok = need(contact, String(contact.value).replace(/[^0-9]/g, '').length >= 7) && ok;
+      if (!ok) {
+        var bad = $('.bdfield.bad input, .bdfield.bad select', form);
+        if (bad) try { bad.focus({ preventScroll: false }); } catch (e) { /* 무시 */ }
+        toast('빨간 칸을 확인해 주세요.');
+        return;
+      }
+      var e = {
+        id: newId('Q'), at: new Date().toISOString(), atText: today(),
+        kind: kind.value, region: region.value, addr: String(addr.value).trim(),
+        price: num(price), market: num($('#bqMarket')),
+        ctype: ctype.value, contact: String(contact.value).trim(),
+        memo: String($('#bqMemo').value || '').trim()
+      };
+      QK.list.unshift(e);
+      LS.set(KQ, QK.list);
+      var d = qDiscount(e);
+      var txt = '[LLANO 급매물 등록]\n' +
+        '· 접수번호: ' + e.id + '\n' +
+        '· 종류: ' + e.kind + ' / 지역: ' + e.region + '\n' +
+        '· 소재지: ' + e.addr + '\n' +
+        '· 희망 급매가: ' + wonShort(e.price) + '\n' +
+        (e.market ? '· 기존 시세: ' + wonShort(e.market) + (d ? ' (시세보다 ' + d + '% 낮게)' : '') + '\n' : '') +
+        '· 올린 사람: ' + e.ctype + '\n' +
+        '· 연락처: ' + e.contact + '\n' +
+        (e.memo ? '· 설명: ' + e.memo + '\n' : '') +
+        '\n※ LLANO 정보 게시판 등록 요청입니다. 성사 조건부 중개수수료(복비)는 받지 않습니다.';
+      QK.last = txt;
+      showRcpt('bq', e.id, txt);
+      renderQuick();
+      form.reset();
+      var ph = $('#bqPriceHint'); if (ph) ph.textContent = '숫자만 넣으세요.';
+      var mh = $('#bqMarketHint'); if (mh) mh.textContent = '모르시면 비워 두세요.';
+      toast('급매물이 등록되었습니다. 아래 접수 내용을 카톡·메일로 보내 주세요.');
+    };
+    bindRcpt('bq', '[LLANO 급매물 등록]');
+  }
+
+  /* =====================================================================
+     보드 3 : 담보 한도
+     ===================================================================== */
+  var LTV = {
+    '아파트': { label: '아파트·주택', bank: [50, 70], s2: [65, 75], br: [75, 80], rate: [4.5, 9.0, 12.0] },
+    '상가': { label: '상가·빌딩', bank: [50, 60], s2: [60, 70], br: [70, 75], rate: [5.2, 9.5, 12.5] },
+    '토지': { label: '토지', bank: [50, 60], s2: [60, 70], br: [70, 75], rate: [5.5, 10.0, 13.0] }
+  };
+  var LOAN = { type: '아파트', max: 0 };
+  function calcLoan() {
+    var out = $('#blOut'), note = $('#blNote');
+    if (!out) return;
+    var t = LTV[LOAN.type] || LTV['아파트'];
+    var price = num($('#blPrice')), senior = num($('#blSenior')), dep = num($('#blDeposit'));
+    if (!price) {
+      out.innerHTML = '<div class="bl-card a"><div class="bl-card-t">은행(1금융)</div><div class="bl-big" style="font-size:17px;color:#64748B">시세를 넣으면 계산됩니다</div><div class="bl-sub">추정 시세를 넣어 주세요.</div></div>' +
+        '<div class="bl-card b"><div class="bl-card-t">2금융(저축은행·캐피탈)</div><div class="bl-big" style="font-size:17px;color:#64748B">시세를 넣으면 계산됩니다</div><div class="bl-sub">추정 시세를 넣어 주세요.</div></div>' +
+        '<div class="bl-card c"><div class="bl-card-t">단기 브릿지·대체자금</div><div class="bl-big" style="font-size:17px;color:#64748B">시세를 넣으면 계산됩니다</div><div class="bl-sub">추정 시세를 넣어 주세요.</div></div>';
+      if (note) note.innerHTML = '시세만 넣으시면 <b>세 가지 한도</b>가 바로 계산됩니다. 선순위 대출·임차보증금은 모르시면 0으로 두세요.';
+      return;
+    }
+    var block = senior + dep;
+    var defs = [
+      { cls: 'a', key: 'bank', title: '은행 (1금융)', tag: '가장 금리 낮음', note: '시세의 ' + t.bank[0] + '~' + t.bank[1] + '%' },
+      { cls: 'b', key: 's2', title: '2금융 (저축은행·캐피탈·상호금융)', tag: '한도 더 큼', note: '시세의 ' + t.s2[0] + '~' + t.s2[1] + '%' },
+      { cls: 'c', key: 'br', title: '단기 브릿지·대체자금', tag: '짧게 돌려쓰기', note: '시세의 ' + t.br[0] + '~' + t.br[1] + '%' }
+    ];
+    var maxAll = 0;
+    out.innerHTML = defs.map(function (d, i) {
+      var r = t[d.key];
+      var lo = Math.round(price * r[0] / 100) - block;
+      var hi = Math.round(price * r[1] / 100) - block;
+      if (hi > maxAll) maxAll = hi;
+      var body;
+      if (hi <= 0) {
+        body = '<div class="bl-big none">추가 한도 없음</div><div class="bl-sub">먼저 갚을 돈(' + wonShortB(block) + ')이 한도보다 큽니다.</div>';
+      } else if (lo <= 0) {
+        body = '<div class="bl-big">0원 ~ ' + wonShortB(hi) + '</div><div class="bl-sub">' + d.note + '에서 선순위·보증금 ' + wonShortB(block) + '을 뺀 금액</div>';
+      } else {
+        body = '<div class="bl-big">' + wonShortB(lo) + ' ~ ' + wonShortB(hi) + '</div><div class="bl-sub">' + d.note + '에서 선순위·보증금 ' + wonShortB(block) + '을 뺀 금액</div>';
+      }
+      var intTxt = hi > 0 ? '<div class="bl-int">연 ' + t.rate[i] + '%로 한도 끝까지 빌리면 한 달 이자 약 <b>' + wonShort(Math.round(hi * t.rate[i] / 100 / 12)) + '</b></div>' : '<div class="bl-int">이자 계산 없음(한도 부족)</div>';
+      return '<div class="bl-card ' + d.cls + '"><div class="bl-card-t">' + d.title + ' <span>' + d.tag + '</span></div>' + body + intTxt + '</div>';
+    }).join('');
+    LOAN.max = maxAll > 0 ? maxAll : 0;
+    var amt = $('#blAmount');
+    if (amt && maxAll > 0 && !String(amt.value || '').trim()) {
+      amt.value = Math.round(maxAll / 100000) * 100000 ? Number(Math.round(maxAll / 100000) * 100000).toLocaleString('ko-KR') : Number(maxAll).toLocaleString('ko-KR');
+    }
+    if (!note) return;
+    var lines = [];
+    lines.push('<b>계산 근거</b> — 시세 ' + wonShort(price) + ' · ' + t.label + ' · 먼저 갚을 돈 ' + wonShort(block) + ' (선순위 대출 ' + wonShort(senior) + ' + 임차보증금 ' + wonShort(dep) + ')');
+    if (maxAll <= 0) {
+      note.className = 'bl-note warn';
+      lines.push('<b>지금은 추가 담보대출이 어렵습니다.</b> 시세의 ' + t.bank[0] + '%(은행 기준)보다 먼저 갚을 돈이 큽니다. ① 시세를 다시 확인(감정·최근 실거래) ② 보증금을 줄이거나 반환 ③ 다른 담보(다른 부동산)와 함께 심사 — 이 세 가지를 먼저 해 보세요.');
+    } else {
+      note.className = 'bl-note';
+      if (dep > 0 && dep >= price * 0.5) lines.push('<b>임차보증금이 시세의 절반을 넘습니다.</b> 은행은 보증금을 빚처럼 보고 한도를 줄입니다. 보증금 반환 일정을 함께 알려 주시면 더 정확히 봐 드립니다.');
+      if (senior > 0) lines.push('<b>선순위 대출 ' + wonShort(senior) + '이 잡혀 있습니다.</b> 한도를 늘리려면 기존 대출을 갚고 새로 받는 <b>대환</b>이 유리한 경우가 많습니다.');
+      lines.push('실제 한도는 <b>소득·신용점수·규제지역·주택 수</b>에 따라 달라집니다. 은행은 규제지역·다주택이면 시세의 50%까지만 주기도 합니다.');
+    }
+    note.innerHTML = lines.join('<br>');
+  }
+  function bindLoan() {
+    if (!$('#blOut')) return;
+    $$('#blType .bdseg').forEach(function (b) {
+      b.onclick = function () {
+        LOAN.type = b.getAttribute('data-t');
+        $$('#blType .bdseg').forEach(function (x) { x.classList.toggle('on', x === b); });
+        calcLoan();
+      };
+    });
+    bindMoney($('#blPrice'), 'blPriceHint');
+    bindMoney($('#blSenior'), 'blSeniorHint');
+    bindMoney($('#blDeposit'), 'blDepositHint');
+    bindMoney($('#blAmount'), null);
+    ['blPrice', 'blSenior', 'blDeposit'].forEach(function (id) {
+      var el = $('#' + id); if (el) el.addEventListener('input', calcLoan);
+    });
+    calcLoan();
+
+    var form = $('#blFormEl'); if (!form) return;
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      clearBad(form);
+      var name = $('#blName'), phone = $('#blPhone');
+      var ok = need(name, String(name.value).trim().length >= 1);
+      ok = need(phone, String(phone.value).replace(/[^0-9]/g, '').length >= 7) && ok;
+      if (!ok) { toast('이름과 연락처를 확인해 주세요.'); return; }
+      var t = LTV[LOAN.type] || LTV['아파트'];
+      var price = num($('#blPrice')), senior = num($('#blSenior')), dep = num($('#blDeposit'));
+      var block = senior + dep;
+      var e = {
+        id: newId('L'), at: new Date().toISOString(),
+        name: String(name.value).trim(), phone: String(phone.value).trim(),
+        amount: num($('#blAmount')), when: $('#blWhen').value,
+        memo: String($('#blMemo').value || '').trim(),
+        type: LOAN.type, price: price, senior: senior, dep: dep,
+        bank: [Math.max(0, Math.round(price * t.bank[0] / 100) - block), Math.max(0, Math.round(price * t.bank[1] / 100) - block)],
+        s2: [Math.max(0, Math.round(price * t.s2[0] / 100) - block), Math.max(0, Math.round(price * t.s2[1] / 100) - block)],
+        br: [Math.max(0, Math.round(price * t.br[0] / 100) - block), Math.max(0, Math.round(price * t.br[1] / 100) - block)]
+      };
+      var arr = LS.get(KL); arr.unshift(e); LS.set(KL, arr);
+      var txt = '[LLANO 담보 한도 상담 접수]\n' +
+        '· 접수번호: ' + e.id + '\n' +
+        '· 이름: ' + e.name + ' / 연락처: ' + e.phone + '\n' +
+        '· 부동산: ' + e.type + ' / 추정 시세 ' + wonShort(e.price) + '\n' +
+        '· 선순위 대출: ' + wonShort(e.senior) + ' / 임차보증금: ' + wonShort(e.dep) + '\n' +
+        '· 진단 한도(참고) — 은행 ' + wonShortB(e.bank[0]) + '~' + wonShortB(e.bank[1]) + ' / 2금융 ' + wonShortB(e.s2[0]) + '~' + wonShortB(e.s2[1]) + ' / 브릿지 ' + wonShortB(e.br[0]) + '~' + wonShortB(e.br[1]) + '\n' +
+        '· 필요한 금액: ' + (e.amount ? wonShort(e.amount) : '미정') + ' / 시기: ' + e.when + '\n' +
+        (e.memo ? '· 메모: ' + e.memo + '\n' : '') +
+        '\n※ 참고용 예상치이며, 실제 상담은 제휴 금융기관·여신전문가를 통해 진행됩니다.';
+      showRcpt('bl', e.id, txt);
+      form.reset();
+      calcLoan();
+      toast('상담 접수가 저장되었습니다. 카톡·메일로 보내 주세요.');
+    };
+    bindRcpt('bl', '[LLANO 담보 한도 상담]');
+  }
+
+  /* =====================================================================
+     보드 4 : 공동투자 관심
+     ===================================================================== */
+  var COIN = { types: [] };
+  function renderCoinList() {
+    var box = $('#bcList'); if (!box) return;
+    var arr = LS.get(KC);
+    if (!arr.length) { box.innerHTML = '<div class="bdempty" style="padding:16px 12px"><b style="font-size:14px">아직 접수한 관심이 없습니다</b><p style="font-size:12px">왼쪽에서 유형·금액대를 골라 1분이면 접수됩니다.</p></div>'; return; }
+    box.innerHTML = arr.map(function (e) {
+      return '<div class="bp-row"><span class="bp-reg">' + esc(e.region) + '</span><span>' + esc(e.types.join(' · ')) + '</span><small>' + esc(e.amount) + ' · ' + esc(e.atText || '') + '</small>' +
+        '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" style="margin-left:auto" data-cdel="' + e.id + '">삭제</button></div>';
+    }).join('');
+    $$('[data-cdel]', box).forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-cdel');
+        LS.set(KC, LS.get(KC).filter(function (x) { return x.id !== id; }));
+        renderCoinList(); toast('내 접수 기록을 지웠습니다.');
+      };
+    });
+  }
+  function bindCoinvest() {
+    var form = $('#bcFormEl'); if (!form) return;
+    $$('#bcTypes .bc-chip').forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute('data-v');
+        b.classList.toggle('on');
+        COIN.types = $$('#bcTypes .bc-chip.on').map(function (x) { return x.getAttribute('data-v'); });
+        mark($('#bcTypes'), false);
+      };
+    });
+    renderCoinList();
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      clearBad(form);
+      var amount = $('#bcAmount'), name = $('#bcName'), phone = $('#bcPhone');
+      var ok = true;
+      if (!COIN.types.length) { mark($('#bcTypes'), true); ok = false; } else mark($('#bcTypes'), false);
+      ok = need(amount, !!amount.value) && ok;
+      ok = need(name, String(name.value).trim().length >= 1) && ok;
+      ok = need(phone, String(phone.value).replace(/[^0-9]/g, '').length >= 7) && ok;
+      if (!ok) { toast('빨간 칸을 확인해 주세요.'); return; }
+      var e = {
+        id: newId('C'), at: new Date().toISOString(), atText: today(),
+        types: COIN.types.slice(), region: $('#bcRegionSel').value, amount: amount.value,
+        name: String(name.value).trim(), phone: String(phone.value).trim(),
+        memo: String($('#bcMemo').value || '').trim()
+      };
+      var arr = LS.get(KC); arr.unshift(e); LS.set(KC, arr);
+      var txt = '[LLANO 공동투자 관심 접수]\n' +
+        '· 접수번호: ' + e.id + '\n' +
+        '· 관심 유형: ' + e.types.join(' · ') + '\n' +
+        '· 관심 지역: ' + e.region + '\n' +
+        '· 참여 희망 금액대: ' + e.amount + '\n' +
+        '· 이름: ' + e.name + ' / 연락처: ' + e.phone + '\n' +
+        (e.memo ? '· 메모: ' + e.memo + '\n' : '') +
+        '\n※ 사전 관심 의향 접수입니다. 입금·청약 요청이 아니며, 원금·수익을 보장하지 않습니다.';
+      showRcpt('bc', e.id, txt);
+      form.reset();
+      COIN.types = []; $$('#bcTypes .bc-chip').forEach(function (b) { b.classList.remove('on'); });
+      renderCoinList();
+      toast('관심 의향이 접수되었습니다.');
+    };
+    bindRcpt('bc', '[LLANO 공동투자 관심]');
+  }
+
+  /* =====================================================================
+     보드 5 : 제휴 중개사
+     ===================================================================== */
+  function renderPartnerList() {
+    var box = $('#bpList'), cnt = $('#bpCount'); if (!box) return;
+    var arr = LS.get(KP);
+    if (cnt) cnt.textContent = arr.length + '곳';
+    if (!arr.length) {
+      box.innerHTML = '<div class="bdempty" style="padding:16px 12px"><b style="font-size:14px">아직 등록된 제휴 중개사가 없습니다</b><p style="font-size:12px">첫 등록 사무소가 그 지역 <b>추천 중개소 1번</b>이 됩니다.</p></div>';
+      return;
+    }
+    box.innerHTML = arr.map(function (e) {
+      return '<div class="bp-row"><span class="bp-reg">' + esc(e.region) + '</span><b>' + esc(e.name) + '</b><small>' + esc(e.gu || '') + ' · ' + esc(maskPhone(e.phone)) + '</small>' +
+        '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" style="margin-left:auto" data-pdel="' + e.id + '">삭제</button></div>';
+    }).join('');
+    $$('[data-pdel]', box).forEach(function (b) {
+      b.onclick = function () {
+        LS.set(KP, LS.get(KP).filter(function (x) { return x.id !== b.getAttribute('data-pdel'); }));
+        renderPartnerList(); toast('등록 기록을 지웠습니다.');
+      };
+    });
+  }
+  function bindPartner() {
+    var form = $('#bpFormEl'); if (!form) return;
+    renderPartnerList();
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      clearBad(form);
+      var name = $('#bpName'), region = $('#bpRegionSel'), owner = $('#bpOwner'), phone = $('#bpPhone');
+      var ok = true;
+      ok = need(name, String(name.value).trim().length >= 2) && ok;
+      ok = need(region, !!region.value) && ok;
+      ok = need(owner, String(owner.value).trim().length >= 1) && ok;
+      ok = need(phone, String(phone.value).replace(/[^0-9]/g, '').length >= 7) && ok;
+      if (!ok) { toast('빨간 칸을 확인해 주세요.'); return; }
+      var e = {
+        id: newId('P'), at: new Date().toISOString(), atText: today(),
+        name: String(name.value).trim(), region: region.value,
+        gu: String($('#bpGu').value || '').trim(), owner: String(owner.value).trim(),
+        phone: String(phone.value).trim(), regNo: String($('#bpRegNo').value || '').trim()
+      };
+      var arr = LS.get(KP); arr.unshift(e); LS.set(KP, arr);
+      var txt = '[LLANO 제휴 공인중개사 등록]\n' +
+        '· 접수번호: ' + e.id + '\n' +
+        '· 사무소명: ' + e.name + '\n' +
+        '· 지역: ' + e.region + ' ' + (e.gu || '') + '\n' +
+        '· 대표자: ' + e.owner + ' / 연락처: ' + e.phone + '\n' +
+        (e.regNo ? '· 개설등록번호: ' + e.regNo + '\n' : '') +
+        '\n※ 무료 제휴 등록 요청입니다. 해당 지역 추천 중개소 우선 노출·급매 등록·1장 브리핑표 무료 이용을 신청합니다.';
+      showRcpt('bp', e.id, txt);
+      form.reset(); renderPartnerList();
+      toast('제휴 등록이 접수되었습니다.');
+    };
+    bindRcpt('bp', '[LLANO 제휴 중개사 등록]');
+  }
+
+  /* =====================================================================
+     보드 5 : 온비드 공매 실시간
+     ===================================================================== */
+  var OB = {
+    sido: '서울', sg: '강남구', loaded: false, busy: false, cache: {},
+    regions: {
+      '서울': ['강남구', '강서구', '강북구', '강동구', '광진구', '구로구', '금천구', '노원구', '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구', '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구', '관악구'],
+      '인천': ['연수구', '남동구', '부평구', '서구', '미추홀구', '계양구', '중구', '동구', '강화군', '옹진군'],
+      '경기': ['수원시', '성남시', '고양시', '용인시', '부천시', '안산시', '화성시', '남양주시', '평택시', '안양시', '시흥시', '파주시', '의정부시', '김포시', '광주시', '하남시', '광명시', '군포시', '양주시', '오산시', '이천시', '안성시', '구리시', '포천시', '의왕시', '양평군', '여주시', '동두천시', '과천시', '가평군', '연천군']
+    },
+    major: { '서울': ['강남구', '송파구', '마포구', '영등포구'], '인천': ['연수구', '남동구', '부평구', '서구'], '경기': ['수원시', '성남시', '고양시', '용인시'] }
+  };
+  function fetchJSON(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} reject(new Error('timeout')); }, ms || 20000);
+      fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) { clearTimeout(timer); resolve(d); })
+        .catch(function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+  function obFetch(sido, sg) {
+    var key = sido + '|' + sg;
+    var c = OB.cache[key];
+    if (c && Date.now() - c.at < 180000) return Promise.resolve(c);
+    var url = API + '/onbid?addr=' + encodeURIComponent(sido + ' ' + sg) + '&rows=20';
+    return fetchJSON(url, 25000).then(function (d) {
+      var items = (d && d.ok && Array.isArray(d.items)) ? d.items.map(function (x) { x.sg = sg; return x; }) : [];
+      var out = { ok: items.length > 0, items: items, reason: (d && d.reason) || '', at: Date.now(), sg: sg };
+      if (out.ok) OB.cache[key] = out;
+      return out;
+    }).catch(function () { return { ok: false, items: [], reason: '응답 지연', at: Date.now(), sg: sg }; });
+  }
+  function obPeriod(x) {
+    function p(s) {
+      s = String(s || ''); if (s.length < 12) return '';
+      return s.slice(0, 4) + '.' + s.slice(4, 6) + '.' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
+    }
+    var a = p(x.bidStart), b = p(x.bidEnd);
+    if (!a && !b) return '일정 확인';
+    if (a && b) return a + ' ~ ' + b.slice(11) + (b.slice(5, 10) !== a.slice(5, 10) ? ' (마감 ' + b + ')' : '');
+    return a || b;
+  }
+  function obRow(x) {
+    var link = 'https://www.onbid.co.kr/op/ctm/prdctDtlInq.do?cltrMngNo=' + encodeURIComponent(x.mgmtNo || '');
+    return '<div class="ob-row">' +
+      '<div class="ob-r1"><span class="ob-reg">' + esc(OB.sido + ' ' + (x.sg || '')) + '</span>' +
+      '<span class="ob-kind">' + esc(x.kind || '물건') + '</span>' +
+      (x.state ? '<span class="ob-state">' + esc(x.state) + '</span>' : '') + '</div>' +
+      '<div class="ob-name">' + esc(x.name || '이름 없음') + '</div>' +
+      '<div class="ob-nums">' +
+      '<span>감정 <b>' + wonShortB(x.appraisal) + '</b></span>' +
+      (x.deposit ? '<span>입찰보증금 <b>' + wonShortB(x.deposit) + '</b></span>' : '') +
+      (x.lowBid ? '<span>최저입찰 <b>' + wonShortB(x.lowBid) + '</b></span>' : '') +
+      (x.fails ? '<span class="ob-fail">' + x.fails + '회 유찰</span>' : '<span>신건</span>') +
+      '<span>' + (x.area ? '면적 ' + comma(x.area) + '㎡ · ' : '') + '입찰 ' + esc(obPeriod(x)) + '</span>' +
+      '</div>' +
+      '<div class="ob-act">' +
+      '<a class="bdbtn bdbtn-line bdbtn-sm" href="' + link + '" target="_blank" rel="noopener">온비드에서 보기 ↗</a>' +
+      '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" data-obcopy="' + esc(x.mgmtNo || '') + '">관리번호 복사</button>' +
+      '</div></div>';
+  }
+  function obFillSigungu() {
+    var sel = $('#obSigungu'); if (!sel) return;
+    var arr = OB.regions[OB.sido] || [];
+    var html = '<option value="__major__">주요 ' + (OB.major[OB.sido] || []).length + '개 지역 한눈에</option>';
+    html += arr.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+    sel.innerHTML = html;
+    sel.value = OB.sg === '__major__' ? '__major__' : (arr.indexOf(OB.sg) >= 0 ? OB.sg : arr[0]);
+    OB.sg = sel.value;
+  }
+  function obRun() {
+    if (OB.busy) return;
+    var list = $('#obList'), meta = $('#obMeta');
+    if (!list) return;
+    OB.busy = true;
+    var targets = OB.sg === '__major__' ? (OB.major[OB.sido] || []) : [OB.sg];
+    if (!targets.length) { OB.busy = false; return; }
+    var label = OB.sido + ' ' + (OB.sg === '__major__' ? '주요 ' + targets.length + '개 지역' : OB.sg);
+    list.innerHTML = '<div class="ob-loading"><b>온비드 공매 물건을 읽고 있습니다…</b>' + esc(label) + ' · 보통 2~5초 걸립니다.</div>';
+    if (meta) meta.innerHTML = '조회 중 · <b>' + esc(label) + '</b>';
+    var t0 = Date.now();
+    Promise.all(targets.map(function (s) { return obFetch(OB.sido, s); })).then(function (res) {
+      OB.busy = false; OB.loaded = true;
+      var items = [], emptyRegions = [], failRegions = [];
+      res.forEach(function (r) {
+        if (r.ok) items = items.concat(r.items);
+        else if (r.reason === '응답 지연') failRegions.push(r.sg);
+        else emptyRegions.push(r.sg);
+      });
+      var seen = {};
+      items = items.filter(function (x) {
+        var k = (x.mgmtNo || '') + '|' + (x.round || '');
+        if (seen[k]) return false; seen[k] = 1; return true;
+      });
+      items.sort(function (a, b) {
+        var ea = String(a.bidEnd || '9'), eb = String(b.bidEnd || '9');
+        if (ea !== eb) return ea < eb ? -1 : 1;
+        return (b.appraisal || 0) - (a.appraisal || 0);
+      });
+      var secs = ((Date.now() - t0) / 1000).toFixed(1);
+      var now = new Date();
+      var stamp = ('0' + (now.getMonth() + 1)).slice(-2) + '.' + ('0' + now.getDate()).slice(-2) + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+      if (!items.length) {
+        list.innerHTML = '<div class="ob-loading ob-empty"><b>' + esc(label) + ' — 지금 입찰 중인 공매 물건이 없습니다</b>' +
+          (failRegions.length ? '<div style="margin-top:6px">응답이 늦은 지역: ' + esc(failRegions.join(', ')) + ' — 잠시 후 [실시간 조회]를 다시 눌러 주세요.</div>' : '') +
+          '<div style="margin-top:6px">다른 시·군·구를 골라 보시거나, 온비드에서 직접 검색해 보세요.</div></div>';
+      } else {
+        list.innerHTML = items.slice(0, 30).map(obRow).join('');
+      }
+      if (meta) {
+        meta.innerHTML = '온비드 공개 자료 · <b>' + esc(label) + '</b> · <b>' + items.length + '건</b> 표시 · ' + stamp + ' 조회 (' + secs + '초)' +
+          (emptyRegions.length ? ' · 물건 없는 지역: ' + esc(emptyRegions.join(', ')) : '') +
+          (failRegions.length ? ' · 응답 지연: ' + esc(failRegions.join(', ')) : '');
+      }
+      $$('[data-obcopy]', list).forEach(function (b) {
+        b.onclick = function () {
+          var no = b.getAttribute('data-obcopy');
+          copyText(no).then(function (ok) { toast(ok ? '관리번호 ' + no + ' 를 복사했습니다. 온비드 검색창에 붙여넣으세요.' : '복사가 막혔습니다. 관리번호: ' + no); });
+        };
+      });
+    }).catch(function () {
+      OB.busy = false;
+      if (list) list.innerHTML = '<div class="ob-loading ob-err"><b>온비드 응답을 받지 못했습니다</b>잠시 후 [실시간 조회]를 다시 눌러 주세요. 온비드 사이트 점검 중이거나 조회가 몰릴 때 생깁니다.</div>';
+      if (meta) meta.innerHTML = '<b>' + esc(label) + '</b> · 조회 실패 — 다시 시도해 주세요.';
+    });
+  }
+  function bindOnbid() {
+    if (!$('#obList')) return;
+    obFillSigungu();
+    $$('#obRegion .bdseg').forEach(function (b) {
+      b.onclick = function () {
+        OB.setRegion(b.getAttribute('data-r'), null);
+        obRun();
+      };
+    });
+    var sel = $('#obSigungu');
+    if (sel) sel.onchange = function () { OB.sg = sel.value; };
+    var go = $('#obGo');
+    if (go) go.onclick = function () { OB.sg = sel ? sel.value : OB.sg; obRun(); };
+  }
+  OB.setRegion = function (sido, sg) {
+    OB.sido = sido;
+    $$('#obRegion .bdseg').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-r') === sido); });
+    var arr = OB.regions[sido] || [];
+    OB.sg = sg && arr.indexOf(sg) >= 0 ? sg : (sg === '__major__' ? '__major__' : arr[0]);
+    obFillSigungu();
+  };
+
+  /* ---------- 시작 ---------- */
+  function init() {
+    if (!$('#bdNav')) return;
+    bindNav();
+    bindQuickForm();
+    bindQuickList();
+    renderQuick();
+    bindLoan();
+    bindCoinvest();
+    bindPartner();
+    bindOnbid();
+    var m = /^#board-(b[1-5])$/.exec(location.hash || '');
+    if (m) showBoard(m[1], false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<!-- BOARDS:JS:END -->
+</body></html>';
     var blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = '경매리포트_' + lastGen.p.caseNo.replace(/[^\w가-힣-]/g, '') + '_' + new Date().toISOString().slice(0, 10) + '.html';
