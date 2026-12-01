@@ -2024,7 +2024,7 @@ small{font-size:13px}
     <span class="bdnav-div" aria-hidden="true"></span>
     <button type="button" class="bdnav-t" data-bp="s1" role="tab" aria-selected="false" aria-controls="top">
       <span class="bdnav-ic" aria-hidden="true">🏠</span>
-      <span class="bdnav-tx"><b>추천 물건</b><small>경매·공매 14건</small></span>
+      <span class="bdnav-tx"><b>추천 물건</b><small>경매·공매 16건</small></span>
     </button>
     <button type="button" class="bdnav-t" data-bp="s2" role="tab" aria-selected="false" aria-controls="diag">
       <span class="bdnav-ic" aria-hidden="true">🧮</span>
@@ -2130,9 +2130,9 @@ small{font-size:13px}
 
   <div class="wrap">
     <div class="hub-stats" aria-label="오늘의 요약">
-      <div class="hub-stat"><b id="hubCount">14</b><span>오늘의 추천 물건</span><em>경매·공매·급매</em></div>
-      <div class="hub-stat"><b class="red" id="hubDisc">-32.5%</b><span>평균 시세 할인</span><em>최저입찰가 대비</em></div>
-      <div class="hub-stat"><b class="green" id="hubBest">+151.4%</b><span>최고 예상 수익률</span><em>8개월 보유 가정</em></div>
+      <div class="hub-stat"><b id="hubCount">16</b><span>오늘의 추천 물건</span><em>경매·공매·급매</em></div>
+      <div class="hub-stat"><b class="red" id="hubDisc">-32.9%</b><span>평균 시세 할인</span><em>최저입찰가 대비</em></div>
+      <div class="hub-stat"><b class="green" id="hubBest">+151.3%</b><span>최고 예상 수익률</span><em>8개월 보유 가정</em></div>
       <div class="hub-stat"><b>24/7</b><span>무인 접수·즉시 발급</span><em>새벽에도 접수증</em></div>
     </div>
 
@@ -2230,9 +2230,9 @@ small{font-size:13px}
         <h1>전국 저평가 <em>경매 · 공매 · 급매</em> · 권리분석 <span class="hl">24시 포털</span></h1>
       </div>
       <div class="ph-stats" aria-label="요약">
-        <div><b id="stCount">14</b><span>오늘의 핵심 추천</span></div>
-        <div><b class="red" id="stDisc">-32.5%</b><span>평균 시세 할인</span></div>
-        <div><b class="green" id="stBest">+151.4%</b><span>최고 예상 수익률</span></div>
+        <div><b id="stCount">16</b><span>오늘의 핵심 추천</span></div>
+        <div><b class="red" id="stDisc">-32.9%</b><span>평균 시세 할인</span></div>
+        <div><b class="green" id="stBest">+151.3%</b><span>최고 예상 수익률</span></div>
         <div><b>24/7</b><span>무인 접수·즉시 발급</span></div>
       </div>
     </div>
@@ -2296,7 +2296,7 @@ small{font-size:13px}
     <!-- 물건 리스트 : 첫 화면에서 바로 -->
     <div class="pl" id="research">
       <div class="pl-head">
-        <div class="pl-title"><b>추천 물건</b><span id="plMeta">2026-12-01 조회 · 전국 지원 (17개 시·도 실시간) · 오늘의 핵심 추천 14건</span></div>
+        <div class="pl-title"><b>추천 물건</b><span id="plMeta">2026-12-01 조회 · 전국 지원 (17개 시·도 실시간) · 오늘의 핵심 추천 16건</span></div>
         <div class="pl-near">
           <button type="button" class="pl-near-btn" id="pfNear">📍 내 위치 주변 매물 보기</button>
           <button type="button" class="pl-near-btn brk" id="pfBrokers" title="내 위치 주변 공인중개사 위치·전화번호를 지도로 바로 봅니다">🏢 내 주변 부동산중개소</button>
@@ -4899,7 +4899,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   function calcFor(p, cfg) {
     var c = cfg || CONFIG;
-    return calc({ minBid: p.minBid, market: p.market, tax: c.tax, etc: c.etc, evict: c.evict, ltv: c.ltv, rate: c.rate, months: c.months, saleRatio: saleRatioOf(p, c), sellFee: c.sellFee });
+    return calc({ minBid: p.minBid, market: p.market, tax: c.tax, etc: c.etc, evict: (typeof p.evict === 'number' ? p.evict : c.evict), ltv: c.ltv, rate: c.rate, months: c.months, saleRatio: saleRatioOf(p, c), sellFee: c.sellFee });
   }
 
   /* ---------- 고객층 ---------- */
@@ -4957,11 +4957,98 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     { id: 'broker', no: '④', name: '중개사 AI 비서 웹 세팅', price: 0, unit: '상담', meta: '사무소 1곳 · 브랜딩 포함', desc: '사무소 이름으로 나가는 리포트 생성기와 홍보 글 30종을 세팅합니다.', hot: false }
   ];
 
-  /* ---------- 실물 14건 — 2026-12-01 09:30 조회 검증 (사건번호·기일·시세 근거) ---------- */
+  /* ---------- 실물 16건 — 2026-12-01 18:30 조회 검증 (사건번호·기일·시세 근거) ---------- */
   var PROPERTIES = {
-    /* 2026-12-01 09:30 신규 3건 — fresh 로 첫 화면 1~3번에 노출합니다. */
+    /* 2026-12-01 18:30 저녁 알림 신규 3건 — fresh 로 첫 화면 1~3번에 노출합니다. */
+    gasan: {
+      id: 'gasan', fresh: true, kind: '아파트', seg: 'small', pick: 15, addedOn: '2026-12-01',
+      name: '가산양우내안애애플 11층 1101호', shortName: '가산동 가산양우내안애애플 1101호',
+      caseNo: '2026타경5279', court: '서울남부지방법원', agency: 'court', bidDate: '2026-12-03 (목) 10:00',
+      addrJibun: '서울특별시 금천구 가산동 141-2', geo: { lat: 37.478855, lng: 126.891287 }, addrRoad: '서울특별시 금천구 남부순환로 1266',
+      area: '12.04㎡ (3.6평)', built: '2013년 9월', floor: '11층 / 1101호', households: '200세대 · 1개동 · 최고 18층',
+      landShare: '대지 1,113.5㎡ 중 지분 — 등기부에서 확인',
+      appraisal: 110000000, minBid: 70400000, market: 100500000, marketCount: 3,
+      fails: 2, failRate: 0.2, evict: 200,
+      marketRange: '1억 ~ 1억 1,000만 (전용 12.04㎡, 2025.12~2026.02 3건)', median: 100500000,
+      marketBasis: '최근 1년 같은 면적 3건 중앙 1억 50만 · 최고 1억 1,000만(2025.12.04 15층) · 2026.02.26 10층 1억',
+      tx: [
+        { d: '2026.02.26', f: '10층', a: 100000000 },
+        { d: '2026.01.29', f: '11층', a: 100500000 }
+      ],
+      ai: { floorAdj: 0, ageAdj: -1.0, trendAdj: 0 },
+      rent: { monthly: 50, deposit: 5000000, note: '월세 중간 보증금 500만/월 50만(최근 1년 25건) · 전세 중앙 8,980만(3건)' },
+      jeonse: 89800000,
+      assumeWon: 0,
+      tenantNote: '서울보증보험 임차권등기 말소조건부 — 인수 보증금 없음',
+      rights: '물건비고: 주택임차권자 한국토지주택공사의 승계인인 서울보증보험이 매수인에 대한 미배당 보증금 반환청구권을 포기하고 임차권등기를 말소하는 조건으로 매각합니다(인수 0원). 말소기준권리 등기 일자는 법원 매각공고 원문에서 확인하세요.',
+      rightsShort: '보증보험 임차권등기 말소조건부 · 인수 0원',
+      special: ['임차권등기 말소조건부 — 낙찰 후 말소 등기 직접 확인', '3.6평 소형 — 월세 회전(보증금 500만/월 50만) 확인', '2회 유찰 — 12/03 3차 입찰, 12/10 매각결정'],
+      point: '3.6평 소형이라 임대 회전과 관리비를 확인하고, 낙찰 뒤 임차권등기가 실제로 말소되는지 등기부로 직접 확인하세요.',
+      why: '감정 1억 1,000만 원에서 2회 유찰돼 최저가 7,040만 원(감정가의 64.0%)입니다. 실거래 중앙 1억 50만 원, 보수적 매도가 9,500만 원으로 잡아도 실투자금 3,565만 원 대비 순이익 1,663만 원(예상 수익률 +46.7%)이 남습니다. 서울보증보험이 임차권등기를 말소하는 조건이라 인수 보증금 부담이 없습니다.',
+      saleTarget: 95000000,
+      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-12-01 조회 · 건축물대장'
+    },
+    songnae: {
+      id: 'songnae', fresh: true, kind: '아파트', seg: 'investor', pick: 16, addedOn: '2026-12-01',
+      name: '송내대우아파트 104동 13층 1301호', shortName: '송내동 송내대우 104동 1301호',
+      caseNo: '2026타경31491', court: '인천지방법원 부천지원', agency: 'court', bidDate: '2026-12-08 (화) 10:00',
+      addrJibun: '경기도 부천시 소사구 송내동 457-1', geo: { lat: 37.480466, lng: 126.769239 }, addrRoad: '경기도 부천시 소사구 경인로134번길 72',
+      area: '80.67㎡ (24.4평)', built: '2001년 10월', floor: '13층 / 1301호', households: '408세대 · 7개동 · 최고 15층',
+      landShare: '원문(등기부)에서 확인',
+      appraisal: 450000000, minBid: 315000000, market: 430000000, marketCount: 13,
+      fails: 1, failRate: 0.3,
+      marketRange: '4억 1,000만 ~ 4억 6,500만 (전용 80.67㎡, 2026.01~11)', median: 435000000,
+      marketBasis: '전용 80.67㎡ 최근 1년 13건 · 최근 거래 4억 3,000만(2026.11.16 3층) · 4억 6,500만(2026.11.08 9층) · 4억 1,900만(2026.10.25 1층)',
+      tx: [
+        { d: '2026.11.16', f: '3층', a: 430000000 },
+        { d: '2026.11.08', f: '9층', a: 465000000 },
+        { d: '2026.10.25', f: '1층', a: 419000000 },
+        { d: '2026.07.01', f: '13층', a: 450000000 },
+        { d: '2026.06.04', f: '5층', a: 440000000 }
+      ],
+      ai: { floorAdj: 1.0, ageAdj: -1.0, trendAdj: 0 },
+      rent: { monthly: 0, deposit: 0, note: '전세 3억 2,000만(2026.09.15 8층) · 전세가율 74% (전용 80.67㎡)' },
+      jeonse: 320000000,
+      assumeWon: 0,
+      tenantNote: '조사된 임차인 없음',
+      rights: '매각물건명세서 기준 인수할 권리와 임차인이 없습니다(인수 0원). 말소기준권리 등기 일자는 법원 매각공고 원문에서 확인하세요.',
+      rightsShort: '인수 권리·임차인 없음',
+      special: ['2001년 준공 — 배관·수리비 현장 확인', '13층(최고 15층) — 동·향과 층별 호가 차이 확인', '중동역 도보 15분 · 전세 3억 2,000만 출구 확인'],
+      point: '13층은 단지 안에서 높은 층이라 조망·일조가 좋은 대신 층별 호가 차이를 확인하고, 전세 3억 2,000만으로 돌릴 수 있는지 임대 시장을 보세요.',
+      why: '감정 4억 5,000만 원에서 1회 유찰돼 최저가 3억 1,500만 원(감정가의 70.0%)입니다. 최근 실거래 4억 3,000만 원(2026.11.16 3층)보다 26.7% 낮고, 보수적 매도가 4억 1,500만 원으로 잡아도 실투자금 1억 5,557만 원 대비 순이익 6,836만 원(예상 수익률 +43.9%)이 남습니다.',
+      saleTarget: 415000000,
+      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-12-01 조회 · 건축물대장'
+    },
+    taewon: {
+      id: 'taewon', fresh: true, kind: '아파트', seg: 'small', pick: 17, addedOn: '2026-12-01',
+      name: '태원아파트 4층 402호', shortName: '부평동 태원아파트 402호',
+      caseNo: '2026타경502707', court: '인천지방법원', agency: 'court', bidDate: '2026-12-09 (수) 10:00',
+      addrJibun: '인천광역시 부평구 부평동 451-77', geo: { lat: 37.501768, lng: 126.720913 }, addrRoad: '인천광역시 부평구 원적로488번길 32',
+      area: '59.82㎡ (18.1평)', built: '2002년 5월', floor: '4층 / 402호', households: '8세대 · 1개동 · 지상 6층',
+      landShare: '대지 190.3㎡ 중 18.92㎡ 지분',
+      appraisal: 165000000, minBid: 80850000, market: 145000000, marketCount: 0,
+      fails: 2, failRate: 0.3,
+      marketRange: '이 건물 59.82㎡ 최근 3년 실거래 없음 · 최고가 1억 5,000만 · 인근 매매 호가 1억 4,000만', median: 145000000,
+      marketBasis: '국토부 실거래에 이 건물 59.82㎡ 거래가 최근 3년 없습니다(최고가 1억 5,000만 · 2022.01 4층 거래 시점보정 1억 4,927만). 인근 중개소 매매 호가 1억 4,000만 · 전세 1억 1,000만(2025.05 3층)을 기준으로 시세 1억 4,500만을 보수 적용했습니다',
+      tx: [],
+      ai: { floorAdj: 0, ageAdj: -2.0, trendAdj: 0 },
+      rent: { monthly: 0, deposit: 0, note: '전세 1억 1,000만(2025.05.17 3층) — 전세가율 76%' },
+      jeonse: 110000000,
+      assumeWon: null,
+      marginCap: 98000000,
+      marginNote: '목표 수익률 20% 계산값은 1억 1,358만이지만, 임차인 인수 보증금이 확인되지 않아 9,800만 원으로 낮췄습니다.',
+      tenantNote: '임차인·임차권등기 기재 — 전입일·보증금 원문 확인(인수 0원 가정)',
+      rights: '등기부에 임차권등기명령 기재가 있고 임차인·임차권자가 조사되어 있습니다. 전입일이 말소기준권리보다 앞서면 보증금을 인수할 수 있으므로, 배당요구 종기(2026.06.08) 안에 배당요구했는지와 보증금 액수를 매각물건명세서 원문에서 반드시 확인하세요. 인수 보증금이 있으면 그 금액만큼 실투자금이 늘어납니다.',
+      rightsShort: '임차인·임차권등기 — 배당요구 확인 필수',
+      special: ['임차인 2명·임차권등기 기재 — 전입일·보증금·배당요구 확인', '8세대 소형 건물(2002년) — 배관·수리비 현장 확인', '엘리베이터 없는 6층 건물 — 4층 명도·임대 수요 확인'],
+      point: '대항력 있는 임차인이 있으면 인수 보증금이 실투자금에 더해집니다. 입찰 전 매각물건명세서에서 전입일·보증금·배당요구를 확인하고, 그 금액을 뺀 입찰가로 다시 계산하세요.',
+      why: '감정 1억 6,500만 원에서 2회 유찰돼 최저가 8,085만 원(감정가의 49.0%)입니다. 이 건물 59.82㎡ 실거래가 최근 3년 없어 인근 호가 1억 4,000만·전세 1억 1,000만을 기준으로 시세를 1억 4,500만 원으로 보수 적용했고, 매도가 1억 4,000만 원 가정에서 실투자금 4,365만 원 대비 순이익 4,714만 원(예상 수익률 +108.0%)입니다. 다만 임차인 인수 보증금이 확인되면 그만큼 줄어듭니다.',
+      saleTarget: 140000000,
+      sourceNote: '법원 매각공고 · 국토부 실거래가·인근 호가 2026-12-01 조회 · 건축물대장'
+    },
+    /* 2026-12-01 09:30 신규 3건 — 12/1 저녁 NEW 자리는 위 18:30 3건이 이어받았습니다. */
     cheongcheon: {
-      id: 'cheongcheon', fresh: true, kind: '아파트', seg: 'investor', pick: 12, addedOn: '2026-12-01',
+      id: 'cheongcheon', kind: '아파트', seg: 'investor', pick: 12, addedOn: '2026-12-01',
       name: '청천푸르지오아파트 101동 1층 103호', shortName: '부평 청천푸르지오 101동 103호',
       caseNo: '2025타경838', court: '인천지방법원', agency: 'court', bidDate: '2026-12-14 (월) 10:00',
       addrJibun: '인천광역시 부평구 청천동 176', geo: { lat: 37.513965, lng: 126.709254 }, addrRoad: '인천광역시 부평구 세월천로 16',
@@ -4989,7 +5076,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '법원 매각공고 · 국토부 실거래가 2026-12-01 조회 · 등기부 공적장부'
     },
     hugok: {
-      id: 'hugok', fresh: true, kind: '아파트', seg: 'small', pick: 13, addedOn: '2026-12-01',
+      id: 'hugok', kind: '아파트', seg: 'small', pick: 13, addedOn: '2026-12-01',
       name: '후곡마을6단지 601동 4층 401호', shortName: '일산 후곡마을6단지 601동 401호',
       caseNo: '2026타경60105', court: '의정부지방법원 고양지원', agency: 'court', bidDate: '2026-12-30 (수) 10:00',
       addrJibun: '경기도 고양시 일산서구 일산동 1050', geo: { lat: 37.681346, lng: 126.760286 }, addrRoad: '경기도 고양시 일산서구 일산로 612',
@@ -5020,7 +5107,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '법원 매각공고 · 국토부 실거래가 2026-12-01 조회 · 등기부 공적장부'
     },
     gosen: {
-      id: 'gosen', fresh: true, kind: '도시형생활주택', seg: 'small', pick: 14, addedOn: '2026-12-01',
+      id: 'gosen', kind: '도시형생활주택', seg: 'small', pick: 14, addedOn: '2026-12-01',
       name: '등촌동 643-69 고센아트빌 5층 503호 (온비드 공매)', shortName: '등촌동 고센아트빌 503호',
       caseNo: '2026-16570-005', court: '한국자산관리공사(캠코) 온비드 공매', agency: 'onbid', bidDate: '2026-11-30 ~ 12-02 17:00',
       addrJibun: '서울특별시 강서구 등촌동 643-69', geo: { lat: 37.554563, lng: 126.859652 }, addrRoad: '서울특별시 강서구 공항대로53나길 9',
@@ -5130,34 +5217,6 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       special: ['계단식 6층 건물(엘리베이터 없음) — 5층 명도·임대 수요 확인', '1991년 준공 — 배관·수리비 현장 확인', '2회 유찰로 저감 폭이 큰 만큼 권리관계를 원문으로 재확인'],
       point: '엘리베이터 없는 계단식 5층이라 명도·임대 수요를 현장에서 확인하고, 1991년 준공 배관 상태를 임장에서 보세요.',
       why: '1억 241만 원이면 실투자금 5,395만 원대로, 1억 대 초반 현금으로 인천 아파트를 취득하는 계산입니다. 최근 실거래(2026.11.21 6층 1억 5,900만)와 비교해 35.6% 낮은 가격입니다.',
-      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
-    },
-    illumi: {
-      id: 'illumi', kind: '아파트', seg: 'investor', pick: 4, addedOn: '2026-11-30',
-      name: '일루미스테이트 413동 404호', shortName: '범박동 일루미스테이트 413동 404호',
-      caseNo: '2026타경129', court: '인천지방법원 부천지원', agency: 'court', bidDate: '2026-12-01 (화) 10:00',
-      addrJibun: '경기도 부천시 소사구 범박동 327', geo: { lat: 37.469715, lng: 126.811716 }, addrRoad: '경기도 부천시 소사구 범안로 157-7',
-      area: '84.97㎡ (25.7평)', built: '2024년 1월', floor: '4층 / 404호', households: '3,724세대 · 37개동 · 최고 29층',
-      landShare: '원문(등기부)에서 확인',
-      appraisal: 803000000, minBid: 562100000, market: 790000000, marketCount: 78,
-      fails: 1, failRate: 0.3,
-      marketRange: '7억 6,000만 ~ 8억 7,000만 (전용 84.97㎡)', median: 805000000,
-      tx: [
-        { d: '2026.11.11', f: '4층', a: 830000000 },
-        { d: '2026.11.07', f: '20층', a: 805000000 },
-        { d: '2026.10.31', f: '21층', a: 790000000 },
-        { d: '2026.10.18', f: '1층', a: 760000000 }
-      ],
-      ai: { floorAdj: -2.5, ageAdj: 0, trendAdj: 1.5 },
-      rent: { monthly: 180, deposit: 100000000, note: '전세 5억 2,000만(전용 84.97㎡ 1년 중앙값) · 월세 보증금 1억/월 180만' },
-      jeonse: 520000000,
-      assumeWon: 0,
-      tenantNote: '조사된 임차인 없음',
-      rights: '매각물건명세서·현황조사 기준 인수할 권리와 임차인이 없습니다(인수 0원). 말소기준권리 등기 일자는 법원 매각공고 원문에서 확인하세요.',
-      rightsShort: '인수 권리·임차인 없음',
-      special: ['2024년 준공 — 하자보수 기간·관리비 정산 확인', '4층 저층 — 같은 단지 1층 7억 6,000만(2026.10.18)과 비교', '공유자 우선매수 신고 여부는 공고문 확인'],
-      point: '4층이라 동·향과 저층 감액을 확인하고, 2024년 준공 단지의 하자·관리비 정산 내역을 임장에서 확인하세요.',
-      why: '최저가 5억 6,210만 원이면 3,724세대 신축 단지의 84㎡를 시세 대비 28.8% 낮게 잡는 계산입니다. 같은 4층 실거래가 8억 3,000만(2026.11.11)이라 시세 근거가 이번 물건 중 가장 분명합니다.',
       sourceNote: '법원 매각공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
     },
     yojin: {
@@ -5441,12 +5500,18 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   window.LLANO_MG = mgClick;
 
-  function marginBid(p, c, target) {
+  function marginBidRaw(p, c, target) {
     var t = (target || 20) / 100;
     var k = 1 + CONFIG.tax / 100 + CONFIG.etc / 100 + CONFIG.ltv / 100 * CONFIG.rate / 100 * CONFIG.months / 12;
     var cashK = k - CONFIG.ltv / 100;
     var b = (c.sale * (1 - CONFIG.sellFee / 100) - c.evict * (1 + t)) / (k + t * cashK);
     return Math.max(0, Math.round(b / 10000) * 10000);
+  }
+  /* 물건에 marginCap(원)이 있으면 그 아래로 낮춘 값을 마지노선으로 씁니다 — 임차인 인수 보증금처럼 확인되지 않은 위험의 안전 여유. */
+  function marginBid(p, c, target) {
+    var raw = marginBidRaw(p, c, target);
+    if (p && typeof p.marginCap === 'number' && raw > p.marginCap) return p.marginCap;
+    return raw;
   }
 
   var METHOD = [
@@ -5569,7 +5634,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<div class="rp-tip">경매·NPL 고객은 설명의 속도로 사무소를 고릅니다. 같은 물건을 5분 안에 표로 보내는 것만으로 재방문율이 달라집니다.</div>';
     }
     if (segId === 'investor') {
-      var rows = ['haeoreum', 'howon', 'seohae', 'illumi'].map(function (id) {
+      var rows = ['gasan', 'songnae', 'taewon', 'haeoreum'].map(function (id) {
         var q = PROPERTIES[id], cc = calcFor(q);
         return '<tr><td>' + esc(q.shortName) + '<br><span style="font-size:12px;color:#475569">' + esc(q.caseNo) + '</span></td>' +
           '<td class="num">-' + cc.discount.toFixed(1) + '%</td><td class="num">' + wonShort(cc.cash) + '</td>' +
@@ -5673,7 +5738,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
 
   function profitBlock(p, c) {
+    var mgRaw = marginBidRaw(p, c, 20);
     var mg = marginBid(p, c, 20);
+    var mgCapped = mg < mgRaw;
     var over = mg > c.bid;
     var T = mgTrial();
     var member = T ? T.unlimited() : true;
@@ -5687,7 +5754,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '</div>' +
       '<div class="rp-two"><div>' + costTable(p, c) + '</div><div>' +
         '<div class="mg"><div class="mg-l"><span>보수적 마지노선 입찰가</span><b data-mg-value data-mg-real="' + esc(realMg) + '">' + (canSee ? esc(realMg) : '🔒 정회원 공개') + '</b>' +
-          '<small>목표 수익률 20% 기준 · 이 가격을 넘기면 수익률이 20% 아래로 떨어집니다.' + (canSee && over ? ' (최저가보다 ' + fmtWon(mg - c.bid) + ' 위)' : '') + '</small>' +
+          '<small>' + (mgCapped ? '안전 상한 — ' + esc(p.marginNote || ('목표 수익률 20% 계산값 ' + wonShort(mgRaw) + '보다 낮춘 보수적 상한입니다.')) : '목표 수익률 20% 기준 · 이 가격을 넘기면 수익률이 20% 아래로 떨어집니다.') + (canSee && over ? ' (최저가보다 ' + fmtWon(mg - c.bid) + ' 위)' : '') + '</small>' +
           (canSee ? '' : '<button type="button" class="mg-open" onclick="LLANO_MG()">보수적 마지노선 입찰가 보기</button>' +
             '<small class="mg-free">부가기능 무료 ' + (T ? T.left() : 0) + '/' + (T ? T.limit : 3) + '회 · 첫 달 19,000원으로 무제한</small>') + '</div>' +
           '<div class="mg-r" data-mg-lock' + (canSee ? ' style="display:none"' : '') + '><b>🔒 정회원 전용</b><span>보수·기본·공격 입찰가 3안과 배당표는 정회원 리포트에서 공개됩니다.</span><a href="#apply">정회원 신청 →</a></div></div>' +
@@ -10533,10 +10600,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   //   대법원 경매정보는 공개 API가 없지만, LLANO에 이미 조사·등록된 물건은 사건번호로
   //   바로 찾아 감정가·최저가·시세를 채우고, 그 지번으로 공공데이터를 한 번 더 보강합니다.
   var CASEBOOK_RAW = [
+    {"caseNo": "2026타경5279", "name": "가산양우내안애애플 11층 1101호", "court": "서울남부지법", "bidDate": "2026-12-03", "addr": "서울특별시 금천구 가산동 141-2, 남부순환로 1266 가산양우내안애애플 제11층 제1101호", "jibun": "서울특별시 금천구 가산동 141-2", "market": 100500000, "low": 70400000, "appraisal": 110000000, "fails": 2, "failRate": 0.2, "evict": 2000000, "other": 985600, "size": "아파트 전용 12.04㎡ (3.6평) · 2013년 9월 준공 · 11층/18층", "type": "auction", "saleTarget": 95000000, "depositRate": 10, "riskNote": "임차권등기 말소조건부"},
+    {"caseNo": "2026타경31491", "name": "송내대우아파트 104동 13층 1301호", "court": "인천지법 부천지원", "bidDate": "2026-12-08", "addr": "경기도 부천시 소사구 송내동 457-1, 경인로134번길 72 송내대우아파트 104동 1301호", "jibun": "경기도 부천시 소사구 송내동 457-1", "market": 430000000, "low": 315000000, "appraisal": 450000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 4410000, "size": "아파트 전용 80.67㎡ (24.4평) · 2001년 10월 준공 · 13층/15층", "type": "auction", "saleTarget": 415000000, "depositRate": 10},
+    {"caseNo": "2026타경502707", "name": "태원아파트 4층 402호", "court": "인천지법", "bidDate": "2026-12-09", "addr": "인천광역시 부평구 부평동 451-77, 원적로488번길 32 태원아파트 4층 402호", "jibun": "인천광역시 부평구 부평동 451-77", "market": 145000000, "low": 80850000, "appraisal": 165000000, "fails": 2, "failRate": 0.3, "evict": 5000000, "other": 1131900, "size": "아파트 전용 59.82㎡ (18.1평) · 2002년 5월 준공 · 4층/6층", "type": "auction", "saleTarget": 140000000, "depositRate": 10, "riskNote": "임차인 배당요구 확인"},
     {"caseNo": "2026타경505433", "name": "계양효성해링턴플레이스 116동 901호", "court": "인천지법", "bidDate": "2026-12-10", "addr": "인천광역시 계양구 서운동 230, 서운로 34 계양효성해링턴플레이스 116동 901호", "jibun": "인천광역시 계양구 서운동 230", "market": 247000000, "low": 174300000, "appraisal": 249000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 2091600, "size": "아파트 전용 39.88㎡ (12.1평) · 2021년 준공 · 9층/31층", "type": "auction"},
     {"caseNo": "2026타경23", "name": "마곡우림필유 102동 108호 (1층)", "court": "서울남부지법", "bidDate": "2026-12-09", "addr": "서울특별시 강서구 마곡동 1467, 양천로28길 29 마곡우림필유아파트 102동 108호", "jibun": "서울특별시 강서구 마곡동 1467", "market": 888000000, "low": 659200000, "appraisal": 824000000, "fails": 1, "failRate": 0.2, "evict": 5000000, "other": 7910400, "size": "아파트 전용 74.95㎡ (22.7평) · 2003년 준공 · 1층/15층", "type": "auction"},
     {"caseNo": "2026타경61281", "name": "해오름마을3단지 제일풍경채그랑베뉴2차 302동 603호", "court": "의정부지법 고양지원", "bidDate": "2026-12-08", "addr": "경기도 파주시 다율동 1006, 청암로 161 해오름마을3단지 제일풍경채그랑베뉴2차 302동 603호", "jibun": "경기도 파주시 다율동 1006", "market": 480000000, "low": 300300000, "appraisal": 429000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 3603600, "size": "아파트 전용 84.96㎡ (25.7평) · 2023년 12월 준공 · 6층/23층", "type": "auction"},
-    {"caseNo": "2026타경129", "name": "일루미스테이트 413동 404호", "court": "인천지법 부천지원", "bidDate": "2026-12-01", "addr": "경기도 부천시 소사구 범박동 327, 범안로 157-7 일루미스테이트 413동 404호", "jibun": "경기도 부천시 소사구 범박동 327", "market": 790000000, "low": 562100000, "appraisal": 803000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 6745200, "size": "아파트 전용 84.97㎡ (25.7평) · 2024년 1월 준공 · 4층/28층", "type": "auction"},
     {"caseNo": "2026타경503887", "name": "서해그린아파트(서해3차) 1동 605호", "court": "인천지법", "bidDate": "2026-12-14", "addr": "인천광역시 계양구 계산동 954-30, 주부토로501번길 26 서해그린아파트 1동 605호", "jibun": "인천광역시 계양구 계산동 954-30", "market": 159000000, "low": 102410000, "appraisal": 209000000, "fails": 2, "failRate": 0.3, "evict": 5000000, "other": 1228920, "size": "아파트 전용 59.97㎡ (18.1평) · 1991년 8월 준공 · 5층/6층", "type": "auction"},
     {"caseNo": "2026타경344", "name": "호원가든아파트 101동 1층 101호", "court": "의정부지법", "bidDate": "2026-12-09", "addr": "경기도 의정부시 호원동 360, 호동로 56 호원가든아파트 101동 101호", "jibun": "경기도 의정부시 호원동 360", "market": 374360000, "low": 238000000, "appraisal": 340000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 2856000, "size": "아파트 전용 84.96㎡ (25.7평) · 1997년 3월 준공 · 1층/24층", "type": "auction"},
     {"caseNo": "2026타경61631", "name": "일산요진와이시티 101동 2101호", "court": "의정부지법 고양지원", "bidDate": "2026-12-16", "addr": "경기도 고양시 일산동구 백석동 1237, 강송로 33 일산요진와이시티 101동 2101호", "jibun": "경기도 고양시 일산동구 백석동 1237", "market": 1020000000, "low": 729400000, "appraisal": 1042000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 8752800, "size": "아파트 전용 90.33㎡ (27.3평) · 2016년 6월 준공 · 21층/59층", "type": "auction"},
