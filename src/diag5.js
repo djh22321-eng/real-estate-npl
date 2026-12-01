@@ -521,12 +521,12 @@
     {"caseNo": "2025타경500515", "name": "현대아파트 123동 11층 1106호", "court": "인천지법 부평지원", "bidDate": "2026-12-09", "addr": "인천광역시 부평구 산곡동 307, 경원대로 1269 현대아파트 123동 1106호", "jibun": "인천광역시 부평구 산곡동 307", "market": 372920000, "low": 270900000, "appraisal": 387000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 3250800, "size": "아파트 전용 84.60㎡ (25.6평) · 1985년 준공 · 11층/15층", "type": "auction"},
     {"caseNo": "2025타경13779", "name": "창동금호어울림아파트 106동 2층 202호", "court": "서울북부지법", "bidDate": "2026-12-08", "addr": "서울특별시 도봉구 창동 823, 도봉로136가길 68 창동금호어울림아파트 106동 202호", "jibun": "서울특별시 도봉구 창동 823", "market": 870640000, "low": 656000000, "appraisal": 820000000, "fails": 1, "failRate": 0.2, "evict": 5000000, "other": 7910400, "size": "아파트 전용 84.99㎡ (25.7평) · 2004년 1월 준공 · 2층/15층", "type": "auction"},
     {"caseNo": "2026-09416-001", "name": "간석두진아파트 10층 1009호", "court": "캠코 온비드 공매", "bidDate": "2026-12-21", "addr": "인천광역시 남동구 간석동 917-2, 호구포로899번길 8 간석두진아파트 10층 1009호", "jibun": "인천광역시 남동구 간석동 917-2", "market": 230000000, "low": 173600000, "appraisal": 248000000, "fails": 0, "failRate": 0.3, "evict": 5000000, "other": 2083200, "size": "아파트 전용 84.93㎡ (25.7평) · 1994년 12월 준공 · 10층/23층", "type": "auction", "agency": "onbid"},
-    {"caseNo": "2026타경501976", "name": "송도에듀포레푸르지오 202동 2701호", "court": "인천지법", "bidDate": "2026-12-09", "addr": "인천광역시 연수구 송도동 191-4, 송도문화로84번길 24 송도에듀포레푸르지오 202동 2701호", "jibun": "인천광역시 연수구 송도동 191-4", "market": 788950000, "low": 571200000, "appraisal": 816000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 6854400, "size": "아파트 전용 84.52㎡ (25.6평) · 2016년 8월 준공 · 27층/41층", "type": "auction"},
-    {"caseNo": "2026타경4148", "name": "별장양지쉐르빌 제씨동 202호", "court": "서울남부지법", "bidDate": "2026-12-04", "addr": "서울특별시 구로구 오류동 279, 서해안로 2220 별장양지쉐르빌 제씨동 제2층 제202호", "jibun": "서울특별시 구로구 오류동 279", "market": 273500000, "low": 208800000, "appraisal": 261000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 2505600, "size": "다세대 전용 42.77㎡ (12.9평) · 2015년 12월 준공 · 2층/5층", "type": "auction"},
-    {"caseNo": "2026-17873-014", "name": "신월동 52-13 제5층 505호 오피스텔", "court": "캠코 온비드 공매", "bidDate": "2026-11-30", "addr": "서울특별시 양천구 신월동 52-13, 남부순환로 323 제5층 제505호", "jibun": "서울특별시 양천구 신월동 52-13", "market": 287225000, "low": 225400000, "appraisal": 322000000, "fails": 0, "failRate": 0.3, "evict": 5000000, "other": 2704800, "size": "오피스텔 전용 29.77㎡ (9.0평) · 2022년 8월 준공 · 5층/10층", "type": "auction", "agency": "onbid"},
-    {"caseNo": "2025타경838", "name": "청천푸르지오아파트 101동 1층 103호", "court": "인천지법", "bidDate": "2026-12-14", "addr": "인천광역시 부평구 청천동 176, 세월천로 16 청천푸르지오아파트 101동 103호", "jibun": "인천광역시 부평구 청천동 176", "market": 478000000, "low": 241570000, "appraisal": 493000000, "fails": 2, "failRate": 0.3, "evict": 5000000, "other": 3381980, "size": "아파트 전용 133.71㎡ (40.4평) · 1998년 6월 준공 · 1층/25층", "type": "auction"},
-    {"caseNo": "2026타경60105", "name": "후곡마을6단지 601동 4층 401호", "court": "의정부지법 고양지원", "bidDate": "2026-12-30", "addr": "경기도 고양시 일산서구 일산동 1050, 일산로 612 후곡마을6단지 601동 401호", "jibun": "경기도 고양시 일산서구 일산동 1050", "market": 490000000, "low": 311500000, "appraisal": 445000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 4361000, "size": "아파트 전용 84.93㎡ (25.7평) · 1994년 12월 준공 · 4층/18층", "type": "auction"},
-    {"caseNo": "2026-16570-005", "name": "등촌동 643-69 고센아트빌 5층 503호", "court": "캠코 온비드 공매", "bidDate": "2026-12-02", "addr": "서울특별시 강서구 등촌동 643-69, 공항대로53나길 9 고센아트빌 제5층 제503호", "jibun": "서울특별시 강서구 등촌동 643-69", "market": 230000000, "low": 109625000, "appraisal": 219250000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 1534750, "size": "도시형생활주택 건물 30.16㎡ (9.1평) · 미등기 5㎡ 포함 · 2015년 12월 준공 · 5층/6층", "type": "auction", "agency": "onbid"},
+    {"caseNo": "2026타경501976", "name": "송도에듀포레푸르지오 202동 2701호", "court": "인천지법", "bidDate": "2026-12-09", "addr": "인천광역시 연수구 송도동 191-4, 송도문화로84번길 24 송도에듀포레푸르지오 202동 2701호", "jibun": "인천광역시 연수구 송도동 191-4", "market": 788950000, "low": 571200000, "appraisal": 816000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 6854400, "size": "아파트 전용 84.52㎡ (25.6평) · 2016년 8월 준공 · 27층/41층", "type": "auction", "saleTarget": 740000000, "depositRate": 10},
+    {"caseNo": "2026타경4148", "name": "별장양지쉐르빌 제씨동 202호", "court": "서울남부지법", "bidDate": "2026-12-04", "addr": "서울특별시 구로구 오류동 279, 서해안로 2220 별장양지쉐르빌 제씨동 제2층 제202호", "jibun": "서울특별시 구로구 오류동 279", "market": 273500000, "low": 208800000, "appraisal": 261000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 2505600, "size": "다세대 전용 42.77㎡ (12.9평) · 2015년 12월 준공 · 2층/5층", "type": "auction", "saleTarget": 250000000, "depositRate": 10, "riskNote": "HUG 인수조건변경부"},
+    {"caseNo": "2026-17873-014", "name": "신월동 52-13 제5층 505호 오피스텔", "court": "캠코 온비드 공매", "bidDate": "2026-11-30", "addr": "서울특별시 양천구 신월동 52-13, 남부순환로 323 제5층 제505호", "jibun": "서울특별시 양천구 신월동 52-13", "market": 287225000, "low": 225400000, "appraisal": 322000000, "fails": 0, "failRate": 0.3, "evict": 5000000, "other": 2704800, "size": "오피스텔 전용 29.77㎡ (9.0평) · 2022년 8월 준공 · 5층/10층", "type": "auction", "agency": "onbid", "saleTarget": 272000000, "depositRate": 10, "riskNote": "공매"},
+    {"caseNo": "2025타경838", "name": "청천푸르지오아파트 101동 1층 103호", "court": "인천지법", "bidDate": "2026-12-14", "addr": "인천광역시 부평구 청천동 176, 세월천로 16 청천푸르지오아파트 101동 103호", "jibun": "인천광역시 부평구 청천동 176", "market": 478000000, "low": 241570000, "appraisal": 493000000, "fails": 2, "failRate": 0.3, "evict": 5000000, "other": 3381980, "size": "아파트 전용 133.71㎡ (40.4평) · 1998년 6월 준공 · 1층/25층", "type": "auction", "saleTarget": 450000000, "depositRate": 20, "riskNote": "재매각"},
+    {"caseNo": "2026타경60105", "name": "후곡마을6단지 601동 4층 401호", "court": "의정부지법 고양지원", "bidDate": "2026-12-30", "addr": "경기도 고양시 일산서구 일산동 1050, 일산로 612 후곡마을6단지 601동 401호", "jibun": "경기도 고양시 일산서구 일산동 1050", "market": 490000000, "low": 311500000, "appraisal": 445000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 4361000, "size": "아파트 전용 84.93㎡ (25.7평) · 1994년 12월 준공 · 4층/18층", "type": "auction", "saleTarget": 445000000, "depositRate": 10},
+    {"caseNo": "2026-16570-005", "name": "등촌동 643-69 고센아트빌 5층 503호", "court": "캠코 온비드 공매", "bidDate": "2026-12-02", "addr": "서울특별시 강서구 등촌동 643-69, 공항대로53나길 9 고센아트빌 제5층 제503호", "jibun": "서울특별시 강서구 등촌동 643-69", "market": 230000000, "low": 109625000, "appraisal": 219250000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 1534750, "size": "도시형생활주택 건물 30.16㎡ (9.1평) · 미등기 5㎡ 포함 · 2015년 12월 준공 · 5층/6층", "type": "auction", "agency": "onbid", "saleTarget": 185000000, "depositRate": 10, "riskNote": "공매"},
   ];
 
   function jibunOf(a) {
@@ -555,7 +555,8 @@
             addr: p.address || '', jibun: jibunOf(p.address), market: p.marketPrice, low: p.askPrice,
             appraisal: ap.appraisal, fails: ap.failCount, failRate: ap.failRate,
             evict: ap.evictionCost, other: ap.otherCost, size: p.size || '', type: p.type || '',
-            saleTarget: (p.detail && p.detail.saleTarget) || 0, depositRate: ap.depositRate || 10
+            saleTarget: x.saleTarget || (p.detail && p.detail.saleTarget) || 0, depositRate: ap.depositRate || x.depositRate || 10,
+            riskNote: x.riskNote || ''
           };
         });
       } else if (global.LLANO_CASEBOOK && global.LLANO_CASEBOOK.length) {
@@ -2297,6 +2298,25 @@
           line: '감정가·시세가 비어 있어 권리·수익을 단정할 수 없습니다. 감정가·최저가·시세를 넣으면 다시 판정합니다.',
           chk: '확인 필요: 등기부 권리 · ' + checks.join(' · ') };
       }
+      var item = state.caseHit || null;
+      if (item) {
+        var note = String(item.riskNote || '');
+        if (/재매각/.test(note)) {
+          return { lv: 'amber', label: '주의 · 현장 확인 필요',
+            line: '<b>재매각</b> 사건입니다 — 떠안을 빚·보증금은 확인되지 않았지만 <b>입찰보증금이 최저가의 20%</b>이고 잔금 일정이 촉박합니다.',
+            chk: '확인 필요: 입찰보증금 20%(최저가 기준) · 잔금 일정 · ' + checks.join(' · ') };
+        }
+        if (/조건변경/.test(note)) {
+          return { lv: 'red', label: '위험 · 추가 부담 확인',
+            line: 'HUG <b>인수조건변경부</b> 물건입니다 — 공고문 조건이 어긋나면 보증금을 떠안을 수 있습니다.',
+            chk: '확인 필요: 공고문의 인수 조건 문구 · ' + checks.join(' · ') };
+        }
+        if (/공매/.test(note) || item.agency === 'onbid') {
+          return { lv: 'amber', label: '주의 · 현장 확인 필요',
+            line: '법원 경매가 아닌 <b>온비드 공매</b>입니다 — 인도명령 제도가 없어 점유자가 있으면 별도 명도 소송이 필요합니다.',
+            chk: '확인 필요: 공매공고문 인수조건 · ' + checks.join(' · ') };
+        }
+      }
       return { lv: 'green', label: '리스크 없음 (입력 조건 기준)',
         line: '입력하신 조건에서 <b>떠안을 빚·보증금이 없습니다</b>(인수 0원). 낙찰 뒤 예상되는 권리 문제는 확인되지 않았습니다.',
         chk: '다만 등기부·공매공고문으로 선순위 보증금·미소멸 권리를 마지막으로 대조하고, 현장에서 <b>' + checks.join(' · ') + '</b>을 확인하세요.' };
@@ -2350,9 +2370,10 @@
         : ['떠안을 빚·보증금 <b class="ok">없음(인수 0원)</b> — 등기부로 마지막 확인', '']);
       var ap = won(v.appraisal);
       var minP = ap ? ap * Math.pow(1 - n(v.cutRate) / 100, Math.max(0, n(v.fails))) : 0;
+      var dRate = n(v.depositRate) || state.depositRate || 10;
       items.push([minP
-        ? '입찰보증금 <b>' + won2(Math.round(minP * 0.1)) + '</b> (최저가 ' + won2(Math.round(minP)) + '의 10%) 준비'
-        : '입찰보증금 = 최저입찰가의 <b>10%</b> (재매각은 20%)', '']);
+        ? '입찰보증금 <b>' + won2(Math.round(minP * dRate / 100)) + '</b> (최저가 ' + won2(Math.round(minP)) + '의 ' + dRate + '%' + (dRate === 20 ? ' · 재매각' : '') + ') 준비'
+        : '입찰보증금 = 최저입찰가의 <b>' + dRate + '%</b> (재매각은 20%)', '']);
       items.push(['체납 <b>관리비</b>와 집 비우는 사람(<b>점유자</b>) 확인', '']);
     } else {
       items.push(['등기부상 <b>근저당·가압류·보증금</b>이 매매가에 포함됐는지 확인', '']);
