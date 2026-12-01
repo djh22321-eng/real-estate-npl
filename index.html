@@ -10700,8 +10700,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var r = chip ? chip.getAttribute('data-region') : 'all';
       // 권역 칩(충청·강원 / 영남 / 호남·제주)은 그 권역의 첫 시·도로 열어 줍니다.
       var sido = { '서울': '서울', '인천': '인천', '경기': '경기', '충청·강원': '충북', '영남': '부산', '호남·제주': '광주' }[r] || '서울';
-      showSector('s6', { noScroll: true, push: true });
+      // 지역을 먼저 잡아 두고 섹터를 엽니다 — 순서가 바뀌면 서울 물건이 먼저 조회됩니다.
       OB.setRegion(sido, null);
+      showSector('s6', { noScroll: true, push: true });
       setTimeout(function () { OB.run(); }, 200);
       setTimeout(function () { var p = $('#onbidPanel'); if (p) scrollToY(absTop(p) - barHeight(), true); }, 420);
     });
