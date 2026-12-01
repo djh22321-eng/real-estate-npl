@@ -227,7 +227,14 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       </div>
     </div>
 
-    <p class="hub-foot-note" style="margin-top:10px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>
+    <div class="ao-trust" aria-label="공식 데이터 연계 출처">
+      <span><b>✓</b> 대법원·경매마당 전국 60개 법원</span>
+      <span><b>✓</b> 한국자산관리공사 온비드 공매</span>
+      <span><b>✓</b> 국토교통부 실거래가·건축물대장</span>
+      <span><b>✓</b> 행정안전부 도로명주소 공식 API</span>
+    </div>
+
+    <p class="hub-foot-note" style="margin-top:8px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>
   </div>
 </section>"""
 

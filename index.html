@@ -2238,7 +2238,14 @@ small{font-size:13px}
       </div>
     </div>
 
-    <p class="hub-foot-note" style="margin-top:10px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>
+    <div class="ao-trust" aria-label="공식 데이터 연계 출처">
+      <span><b>✓</b> 대법원·경매마당 전국 60개 법원</span>
+      <span><b>✓</b> 한국자산관리공사 온비드 공매</span>
+      <span><b>✓</b> 국토교통부 실거래가·건축물대장</span>
+      <span><b>✓</b> 행정안전부 도로명주소 공식 API</span>
+    </div>
+
+    <p class="hub-foot-note" style="margin-top:8px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>
   </div>
 </section>
 <!-- SECTORS:HUB:END -->
@@ -8114,11 +8121,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8154,6 +8163,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -13672,6 +13683,19 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
 .ao-near-btn.n1{background:#ECFDF5;border:1.5px solid #15803D;color:#14532D;box-shadow:0 3px 10px -6px rgba(21,128,61,.4)}
 .ao-near-btn.n2{background:#EFF6FF;border:1.5px solid #1D4ED8;color:#1E3A8A;box-shadow:0 3px 10px -6px rgba(29,78,216,.4)}
 @media (max-width:640px){.ao-near-row{grid-template-columns:1fr}}
+
+/* ─────────── 공신력 보강: 공식 데이터 출처 바 + 비회원 띠 차분한 네이비·그린 통일 + 푸터 선명화 ─────────── */
+.la-strip{background:#F1F5F9!important;border-color:#CBD5E1!important;color:#0F172A!important}
+.ao-trust{margin-top:10px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155}
+.ao-trust span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ao-trust b{color:#15803D;font-weight:700}
+
+footer{background:#F1F5F9!important;border-top:2px solid #CBD5E1!important;padding:24px 0 28px!important}
+footer .foot-links{gap:8px!important}
+footer .foot-links a{color:#0F172A!important;font-size:13px!important;font-weight:700!important;padding:6px 11px!important;border-radius:8px!important;background:#fff!important;border:1px solid #CBD5E1!important;text-decoration:none!important}
+footer .foot-links a:hover{border-color:#15803D!important;color:#15803D!important;background:#F0FDF4!important}
+footer .foot-links a#adminLink{background:#0F172A!important;color:#fff!important;border-color:#0F172A!important;letter-spacing:.04em}
+footer .foot-links a#adminLink:hover{background:#1E293B!important}
 
 /* ─────────── 상단 실시간 유틸리티 띠 (시계·날씨·음악·음성인식) ─────────── */
 .ll-top-utils{background:#F8FAFC;border-bottom:1px solid #E2E8F0;padding:5px 0;font-size:12px}

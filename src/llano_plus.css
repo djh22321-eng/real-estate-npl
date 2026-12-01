@@ -149,6 +149,19 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
 .ao-near-btn.n2{background:#EFF6FF;border:1.5px solid #1D4ED8;color:#1E3A8A;box-shadow:0 3px 10px -6px rgba(29,78,216,.4)}
 @media (max-width:640px){.ao-near-row{grid-template-columns:1fr}}
 
+/* ─────────── 공신력 보강: 공식 데이터 출처 바 + 비회원 띠 차분한 네이비·그린 통일 + 푸터 선명화 ─────────── */
+.la-strip{background:#F1F5F9!important;border-color:#CBD5E1!important;color:#0F172A!important}
+.ao-trust{margin-top:10px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155}
+.ao-trust span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ao-trust b{color:#15803D;font-weight:700}
+
+footer{background:#F1F5F9!important;border-top:2px solid #CBD5E1!important;padding:24px 0 28px!important}
+footer .foot-links{gap:8px!important}
+footer .foot-links a{color:#0F172A!important;font-size:13px!important;font-weight:700!important;padding:6px 11px!important;border-radius:8px!important;background:#fff!important;border:1px solid #CBD5E1!important;text-decoration:none!important}
+footer .foot-links a:hover{border-color:#15803D!important;color:#15803D!important;background:#F0FDF4!important}
+footer .foot-links a#adminLink{background:#0F172A!important;color:#fff!important;border-color:#0F172A!important;letter-spacing:.04em}
+footer .foot-links a#adminLink:hover{background:#1E293B!important}
+
 /* ─────────── 상단 실시간 유틸리티 띠 (시계·날씨·음악·음성인식) ─────────── */
 .ll-top-utils{background:#F8FAFC;border-bottom:1px solid #E2E8F0;padding:5px 0;font-size:12px}
 .ll-top-utils .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
