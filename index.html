@@ -5692,7 +5692,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (m) m.textContent = 'NPL(부실채권)은 전국 어디든 조건을 접수해 주시면 다음 스캔에서 채권원금·할인율·회수 시나리오까지 정리해 보내드립니다.';
       } else if (PF.region !== 'all') {
         t.textContent = PF.region + ' 지역은 오늘 추천 목록에 없습니다.';
-        if (m) m.innerHTML = '추천 ' + all.length + '건은 지금 수도권 물건입니다. <b>' + esc(PF.region) + '</b> 물건은 <a href="#board-s6" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🏛️ 온비드 공매 실시간</a>에서 바로 조회되고, <a href="#board-s2" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🧮 1초 진단</a>에 그 지역 지번 주소를 넣으면 시세·권리·수익률이 바로 계산됩니다.';
+        if (m) m.innerHTML = '추천 ' + all.length + '건은 지금 수도권 물건입니다. <b>' + String(PF.region).replace(/[<>&]/g, '') + '</b> 물건은 <a href="#board-s6" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🏛️ 온비드 공매 실시간</a>에서 바로 조회되고, <a href="#board-s2" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🧮 1초 진단</a>에 그 지역 지번 주소를 넣으면 시세·권리·수익률이 바로 계산됩니다.';
       } else if (PF.q) {
         t.textContent = '“' + PF.q + '” 검색 결과가 없습니다.';
         if (m) m.textContent = '사건번호·단지명·주소 일부만 넣어 다시 검색해 보시거나, 원하는 물건을 접수해 주세요.';
@@ -11216,6 +11216,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (!sg || sg === '세종 전역') return (OB.full[sido] || sido) + ' 전역';
     return sg;
   }
+  // 목록 배지·조회 문구에 쓰는 짧은 지역 표기 (세종은 '전역'을 붙이지 않습니다)
+  function obRegionTag(sido, sg) {
+    return (sg && sg !== '세종 전역') ? sido + ' ' + sg : sido;
+  }
   // 응답 물건 이름에 그 시·도(고른 시·군·구까지)가 들어 있는지 확인합니다.
   //  중계 서버가 온비드에 지역 필터를 못 붙이면 전국 물건이 그대로 돌아오기 때문에,
   //  걸러 내지 않으면 '세종'을 골랐는데 경기도 평택 물건이 세종 물건처럼 보입니다.
@@ -11259,7 +11263,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     // 목록은 온비드로 넘기고 관리번호를 복사해 검색하도록 안내합니다.
     var link = 'https://www.onbid.co.kr/';
     return '<div class="ob-row">' +
-      '<div class="ob-r1"><span class="ob-reg">' + esc(OB.sido + ' ' + (x.sg || '')) + '</span>' +
+      '<div class="ob-r1"><span class="ob-reg">' + esc(obRegionTag(OB.sido, x.sg)) + '</span>' +
       '<span class="ob-kind">' + esc(x.kind || '물건') + '</span>' +
       (x.state ? '<span class="ob-state">' + esc(x.state) + '</span>' : '') + '</div>' +
       '<div class="ob-name">' + esc(x.name || '이름 없음') + '</div>' +
@@ -11294,7 +11298,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var targets = OB.sg === '__major__' ? (OB.major[OB.sido] || []) : [OB.sg];
     if (!targets.length) { OB.busy = false; return; }
     var label = OB.sg === '__major__' ? (OB.full[OB.sido] || OB.sido) + ' 주요 ' + targets.length + '개 지역'
-      : (OB.full[OB.sido] || OB.sido) + ' ' + obSgLabel(OB.sido, OB.sg);
+      : OB.sg === '세종 전역' ? (OB.full[OB.sido] || OB.sido) + ' 전역'
+      : (OB.full[OB.sido] || OB.sido) + ' ' + OB.sg;
     list.innerHTML = '<div class="ob-loading"><b>온비드 공매 물건을 읽고 있습니다…</b>' + esc(label) + ' · 보통 2~5초 걸립니다.</div>';
     if (meta) meta.innerHTML = '조회 중 · <b>' + esc(label) + '</b>';
     var t0 = Date.now();
