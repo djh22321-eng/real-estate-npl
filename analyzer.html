@@ -13821,6 +13821,12 @@ table.tbl tr.base td{background:var(--amber-soft)}
     out.signal = out.rights ? out.rights.signal : null;
     out.score = out.rights ? out.rights.score : (market ? market.score : (p.score || 0));
     out.signalLabel = out.signal ? out.signal.label : (market ? market.opinion.label : (p.signal || '안전'));
+    // 카드 위쪽 위험 배지도 카드 안 '매수 후 예상 문제점'과 같은 판정을 쓰게 맞춥니다.
+    //  (같은 카드에서 🟢 안전과 🟡 주의가 동시에 보이던 문제 — 홈 카드·5종 계산기와도 같은 기준)
+    try {
+      const rv = propRisk(p, out);
+      if (rv) out.signalLabel = rv.lv === 'red' ? '위험' : rv.lv === 'amber' ? '주의' : '안전';
+    } catch (e) { /* 판정 실패 시 기존 라벨 유지 */ }
     out.discount = p.marketPrice ? (1 - (p.askPrice || 0) / p.marketPrice) : 0;
     p.__computed = out;
     return out;
