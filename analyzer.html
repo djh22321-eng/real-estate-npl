@@ -16125,7 +16125,7 @@ small{font-size:13px}
       </div>
       ${rows.length ? `<div class="scroll-x" style="margin-top:8px"><table class="tbl"><tbody>
         ${rows.map(([k, v]) => `<tr><th style="width:34%">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}
-      </tbody></table></div>` : '<div class="note" style="margin-top:8px">건축물대장에서 이 지번을 찾지 못했습니다(미등기·산 지번·번지 확인 필요).</div>'}
+      </tbody></table></div>` : '<div class="note" style="margin-top:8px">ℹ️ 건축물대장 응답이 비어 왔습니다. <b>지번</b>(예: 역삼동 737)을 함께 넣고 [주소로 조회]를 한 번 더 누르면 정확히 조회됩니다.</div>'}
       ${tradeHtml}
       ${ob ? `<div style="margin-top:8px;font-size:12.5px">🏛️ <b>온비드 공매</b> — ${esc(ob.name || '')} · 감정 ${moneyShort(ob.appraisal)}${ob.round ? ' · ' + ob.round + '회차' : ''}${typeof ob.fails === 'number' ? ' · ' + ob.fails + '회 유찰' : ''}</div>` : ''}
       <div class="tiny muted" style="margin-top:8px">※ 건축물대장은 국가 공부이므로 정확하지만, 시세·채권·임차인은 등기부·매각물건명세서·현황조사서로 따로 확인해야 합니다.</div>
@@ -16147,6 +16147,21 @@ small{font-size:13px}
         if (!j || j.ok !== true) {
           holder.innerHTML = '<div class="note" style="margin-top:12px">ℹ️ ' + esc((j && (j.reason || (j.geo && j.geo.reason) || j.error)) || '이 주소는 지번으로 확인되지 않았습니다. 아래 원클릭 열람으로 확인해 주세요.') + '</div>';
           if (j && j.roadName) holder.innerHTML = '<div class="note" style="margin-top:12px">ℹ️ 도로명 주소입니다. 같은 곳의 <b>지번</b>(예: ○○동 123-4)을 함께 넣으면 건축물대장을 바로 조회합니다.</div>';
+          return;
+        }
+        // 도로명 주소는 건축물대장이 빈 값으로 오는 경우가 있습니다 — 지번으로 한 번 더 조회합니다.
+        const noBldg = !(j.bldg && j.bldg.ok);
+        const jibun = j.resolved && j.resolved.jibunAddr;
+        if (noBldg && jibun && !holder.dataset.retried) {
+          holder.dataset.retried = '1';
+          holder.innerHTML = '<div class="note" style="margin-top:12px">🏢 건축물대장을 지번(<b>' + esc(jibun) + '</b>)으로 다시 조회하고 있습니다…</div>';
+          fetch(LLANO_API + '/lookup?addr=' + encodeURIComponent(jibun) + '&months=6', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+            .then((r2) => r2.json())
+            .then((j2) => {
+              if (!document.body.contains(holder)) return;
+              holder.innerHTML = publicDataCardHtml((j2 && j2.ok === true) ? j2 : j);
+            })
+            .catch(() => { if (document.body.contains(holder)) holder.innerHTML = publicDataCardHtml(j); });
           return;
         }
         holder.innerHTML = publicDataCardHtml(j);
