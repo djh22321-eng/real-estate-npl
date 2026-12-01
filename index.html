@@ -3081,6 +3081,7 @@ body[data-sec="s7"][data-s7="apply"] [data-s7pane="apply"]{display:block}
       m.dispatchEvent(new Event('change', { bubbles: true }));
     }
     var apply = document.getElementById('apply');
+    if (window.S7GO) window.S7GO('apply');
     if (apply) apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () {
       var n = document.getElementById('f-name');
@@ -5249,7 +5250,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '</div></div>';
     d.classList.add('show');
     $('#sdOpen').onclick = function () { openReport(s.sample, s.id); };
-    $('#sdApply').onclick = function () { chooseProduct(s.product); document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); };
+    $('#sdApply').onclick = function () { chooseProduct(s.product); if (window.S7GO) window.S7GO('apply'); document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); };
     if (openNow) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { openReport(s.sample, s.id); }, 200); }
   }
 
@@ -5677,6 +5678,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (cs && p) cs.value = p.caseNo;
     if (cs && !p && !cs.value) cs.value = (PF.region === 'all' ? '' : PF.region + ' ') + (PF.type === 'all' ? '' : PF.type);
     var apply = document.getElementById('apply');
+    if (window.S7GO) window.S7GO('apply');
     if (apply) apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () {
       var n = document.getElementById('f-name');
@@ -5776,7 +5778,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<span class="pbtn">이 상품으로 주문 →</span></button>';
     }).join('');
     $$('#prodGrid .prod').forEach(function (b) {
-      b.onclick = function () { chooseProduct(b.getAttribute('data-prod')); document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); };
+      b.onclick = function () { chooseProduct(b.getAttribute('data-prod')); if (window.S7GO) window.S7GO('apply'); document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); };
     });
   }
 
@@ -6435,7 +6437,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     route();
   }
 
-  window.RE24.chooseSample = function (segId) { closeReport(); pickSegment(segId, false); setTimeout(function () { document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); }, 80); };
+  window.RE24.chooseSample = function (segId) { closeReport(); pickSegment(segId, false); setTimeout(function () { if (window.S7GO) window.S7GO('apply'); document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); }, 80); };
   window.RE24.toast = toast;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
@@ -6811,6 +6813,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var pp = document.querySelector('#prodPick .pp[data-pp="subscribe"]');
     if (pp) pp.click();
     var apply = document.getElementById('apply');
+    if (window.S7GO) window.S7GO('apply');
     if (apply) apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () {
       var n = document.getElementById('f-name');
@@ -10523,6 +10526,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (bar) scrollToY(absTop(bar) - barHeight(), true);
     }
   }
+  window.S7GO = s7Tab;
   function bindS7() {
     if (!$('.s7tabs')) return;
     if (!document.body.getAttribute('data-s7')) document.body.setAttribute('data-s7', 'video');
