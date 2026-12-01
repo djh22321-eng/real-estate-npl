@@ -1599,8 +1599,8 @@ html{scroll-padding-top:150px}
 .pf-onbid:hover{background:#155E75;border-color:#155E75}
 
 /* 토스트 */
-.bdt{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:#0F172A;color:#fff;font-size:13px;font-weight:800;padding:11px 16px;border-radius:10px;box-shadow:0 10px 26px rgba(15,23,42,.3);opacity:0;pointer-events:none;transition:.22s;z-index:200;max-width:calc(100vw - 28px);text-align:center;line-height:1.5}
-.bdt.on{opacity:1;transform:translate(-50%,0)}
+.bdt{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);visibility:hidden;background:#0F172A;color:#fff;font-size:13px;font-weight:800;padding:11px 16px;border-radius:10px;box-shadow:0 10px 26px rgba(15,23,42,.3);opacity:0;pointer-events:none;transition:.22s;z-index:200;max-width:calc(100vw - 28px);text-align:center;line-height:1.5}
+.bdt.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
 /* 반응형 */
 @media(max-width:1080px){
@@ -2208,7 +2208,7 @@ html{scroll-padding-top:150px}
       </div>
       <div class="bd-onbid-meta" id="obMeta">지역을 고르고 <b>실시간 조회</b>를 눌러 주세요.</div>
       <div class="ob-list" id="obList" aria-live="polite"></div>
-      <p class="bdsmall">※ 온비드 공개 자료를 그대로 읽어 옵니다. 입찰가·보증금·일정은 온비드 공고가 기준이며, LLANO가 입찰을 대신하지 않습니다. 응답이 늦으면 잠시 후 다시 조회해 주세요.</p>
+      <p class="bdsmall">※ 온비드 공개 자료를 그대로 읽어 옵니다. 같은 물건이 회차별로 여러 번 나오면 가장 가까운 입찰만 보여 드립니다. 입찰가·보증금·일정은 온비드 공고가 기준이고, 상세 화면은 [관리번호 복사]로 번호를 복사해 <b>온비드</b>에서 검색하면 바로 열립니다. LLANO는 입찰을 대신하지 않습니다.</p>
     </div>
   </div>
 </section>
@@ -10157,6 +10157,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     $$('.bdnav-t').forEach(function (b) {
       b.onclick = function (e) { e.preventDefault(); showBoard(b.getAttribute('data-bp'), true); };
     });
+    // 로고를 누르면 첫 화면(보드1)로 돌아옵니다.
+    $$('.brand').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var cur = $('.bpanel.on');
+        if (!cur || cur.getAttribute('data-bp') !== 'b1') showBoard('b1', false);
+      });
+    });
     // 상단 메뉴의 '추천물건'을 누르면 보드1로 돌아옵니다.
     $$('#topnav a').forEach(function (a) {
       var h = a.getAttribute('href') || '';
@@ -10364,8 +10371,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }).join('');
     LOAN.max = maxAll > 0 ? maxAll : 0;
     var amt = $('#blAmount');
-    if (amt && maxAll > 0 && !String(amt.value || '').trim()) {
-      amt.value = Math.round(maxAll / 100000) * 100000 ? Number(Math.round(maxAll / 100000) * 100000).toLocaleString('ko-KR') : Number(maxAll).toLocaleString('ko-KR');
+    if (amt && !String(amt.value || '').trim()) {
+      if (maxAll > 0) {
+        var rounded = Math.round(maxAll / 10000) * 10000;
+        amt.value = rounded.toLocaleString('ko-KR');
+      } else {
+        amt.value = '';
+      }
     }
     if (!note) return;
     var lines = [];
@@ -10605,7 +10617,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return a || b;
   }
   function obRow(x) {
-    var link = 'https://www.onbid.co.kr/op/ctm/prdctDtlInq.do?cltrMngNo=' + encodeURIComponent(x.mgmtNo || '');
+    // 온비드 물건 상세 화면은 물건관리번호만으로는 열리지 않고(공매조건번호 필요), 그래서
+    // 목록은 온비드로 넘기고 관리번호를 복사해 검색하도록 안내합니다.
+    var link = 'https://www.onbid.co.kr/';
     return '<div class="ob-row">' +
       '<div class="ob-r1"><span class="ob-reg">' + esc(OB.sido + ' ' + (x.sg || '')) + '</span>' +
       '<span class="ob-kind">' + esc(x.kind || '물건') + '</span>' +
@@ -10615,11 +10629,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<span>감정 <b>' + wonShortB(x.appraisal) + '</b></span>' +
       (x.deposit ? '<span>입찰보증금 <b>' + wonShortB(x.deposit) + '</b></span>' : '') +
       (x.lowBid ? '<span>최저입찰 <b>' + wonShortB(x.lowBid) + '</b></span>' : '') +
-      (x.fails ? '<span class="ob-fail">' + x.fails + '회 유찰</span>' : '<span>신건</span>') +
+      (x.fails ? '<span class="ob-fail">' + x.fails + '회 유찰</span>' : '<span>첫 입찰</span>') +
+      (x.round ? '<span>' + parseInt(x.round, 10) + '회차</span>' : '') +
       '<span>' + (x.area ? '면적 ' + comma(x.area) + '㎡ · ' : '') + '입찰 ' + esc(obPeriod(x)) + '</span>' +
       '</div>' +
       '<div class="ob-act">' +
-      '<a class="bdbtn bdbtn-line bdbtn-sm" href="' + link + '" target="_blank" rel="noopener">온비드에서 보기 ↗</a>' +
+      '<a class="bdbtn bdbtn-line bdbtn-sm" href="' + link + '" target="_blank" rel="noopener" title="온비드 화면에서 [관리번호 복사]로 복사한 번호를 검색하세요">온비드 열기 ↗</a>' +
       '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" data-obcopy="' + esc(x.mgmtNo || '') + '">관리번호 복사</button>' +
       '</div></div>';
   }
@@ -10651,15 +10666,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         else if (r.reason === '응답 지연') failRegions.push(r.sg);
         else emptyRegions.push(r.sg);
       });
-      var seen = {};
-      items = items.filter(function (x) {
-        var k = (x.mgmtNo || '') + '|' + (x.round || '');
-        if (seen[k]) return false; seen[k] = 1; return true;
-      });
       items.sort(function (a, b) {
         var ea = String(a.bidEnd || '9'), eb = String(b.bidEnd || '9');
         if (ea !== eb) return ea < eb ? -1 : 1;
         return (b.appraisal || 0) - (a.appraisal || 0);
+      });
+      // 같은 물건이 회차별로 여러 번 오므로, 가장 가까운 입찰 한 건만 남깁니다.
+      var seen = {};
+      items = items.filter(function (x) {
+        var k = x.mgmtNo || x.name;
+        if (seen[k]) return false; seen[k] = 1; return true;
       });
       var secs = ((Date.now() - t0) / 1000).toFixed(1);
       var now = new Date();
@@ -10688,6 +10704,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (meta) meta.innerHTML = '<b>' + esc(label) + '</b> · 조회 실패 — 다시 시도해 주세요.';
     });
   }
+  OB.run = obRun;
   function bindOnbid() {
     if (!$('#obList')) return;
     obFillSigungu();
@@ -10724,6 +10741,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var m = /^#board-(b[1-5])$/.exec(location.hash || '');
     if (m) showBoard(m[1], false);
   }
+  window.addEventListener('hashchange', function () {
+    var m = /^#board-(b[1-5])$/.exec(location.hash || '');
+    if (m) showBoard(m[1], false);
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
