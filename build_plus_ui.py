@@ -156,6 +156,31 @@ def style_block() -> str:
       var box = document.getElementById('hubNewList');
       if (box && box.children.length) badge.textContent = String(box.children.length);
     }
+    // 모바일·단독 HTML 뷰어에서도 [data-sec] 카드 클릭이 빠짐없이 섹터를 열도록 안전 보강
+    if (!document.body.dataset.llSecFallback) {
+      document.body.dataset.llSecFallback = '1';
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[data-sec],button[data-bp]') : null;
+        if (!a) return;
+        var bp = a.getAttribute('data-sec') || a.getAttribute('data-bp');
+        if (!bp) return;
+        setTimeout(function () {
+          if (document.body.getAttribute('data-sec') !== bp) {
+            document.body.setAttribute('data-sec', bp);
+            Array.prototype.forEach.call(document.querySelectorAll('.bpanel'), function (p) {
+              p.classList.toggle('on', p.getAttribute('data-bp') === bp);
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('.bdnav-t'), function (b) {
+              var on = b.getAttribute('data-bp') === bp;
+              b.classList.toggle('on', on);
+              b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            var onP = document.querySelector('.bpanel.on');
+            if (onP && onP.scrollIntoView) onP.scrollIntoView({ behavior: 'auto', block: 'start' });
+          }
+        }, 40);
+      }, false);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

@@ -45,7 +45,7 @@
       key: 'hana', name: '하나F&I', full: '하나에프엔아이', tone: 'green', mark: '하',
       url: 'http://www.hanafni.com/html/npl/2npl.jsp',
       where: '경매물건 검색(HNIS)',
-      note: '경매 진행·예정 담보부동산을 지역·용도·감정가로 검색합니다.',
+      note: '경매 진행·예정 담보부동산을 지역·용도·감정가로 검색합니다. (HTTP 전용: 차단 시 주소 복사 후 크롬에서 여세요)',
       verified: true
     },
     {
@@ -262,25 +262,60 @@
   /* ─────────────────────────── NPL 5대 회사 패널 ─────────────────────────── */
   function nplMarkup() {
     return '<div class="npl5-grid">' + NPL5.map(function (c) {
-      return '<a class="npl5-card ' + c.tone + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' +
+      var shortUrl = String(c.url || '').replace(/^https?:\/\//, '');
+      return '<div class="npl5-card ' + c.tone + '" data-npl-url="' + esc(c.url) + '">' +
         '<span class="npl5-mark">' + esc(c.mark) + '</span>' +
         '<div class="npl5-body">' +
           '<b>' + esc(c.name) + '</b>' +
           '<span class="npl5-full">' + esc(c.full) + '</span>' +
           '<p>' + esc(c.where) + '</p>' +
           '<span class="npl5-note">' + esc(c.note || '') + '</span>' +
+          '<span class="npl5-url">' + esc(shortUrl) + '</span>' +
         '</div>' +
-        '<span class="npl5-go">물건 조회 →</span>' +
+        '<div class="npl5-acts">' +
+          '<a class="npl5-go" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">물건 조회 →</a>' +
+          '<button type="button" class="npl5-copy" data-copy-url="' + esc(c.url) + '">주소 복사</button>' +
+        '</div>' +
         (c.verified ? '' : '<span class="npl5-badge">접속 제한</span>') +
-      '</a>';
+      '</div>';
     }).join('') + '</div>' +
-    '<p class="npl5-foot">※ 각 회사가 공개한 담보물건 목록으로 바로 이동합니다. 감정가·채권최고액·진행 기일은 회사 목록과 법원 공고를 함께 확인하세요. ' +
-      '공개 목록이 없는 회사는 담당 창구에 문의해야 합니다.</p>';
+    '<p class="npl5-foot">※ 각 회사가 공개한 담보물건 목록으로 바로 이동합니다. 앱 내 미리보기에서 새 창이 막히면 <b>[주소 복사]</b>를 눌러 크롬·사파리에 붙여 넣어 여세요. ' +
+      '감정가·채권최고액·진행 기일은 회사 목록과 법원 공고를 함께 확인하세요.</p>';
   }
 
   function mountNpl5(host) {
     if (!host) return;
     host.innerHTML = nplMarkup();
+    Array.prototype.forEach.call(host.querySelectorAll('a.npl5-go'), function (a) {
+      a.addEventListener('click', function (e) {
+        var u = a.getAttribute('href');
+        if (!u) return;
+        try {
+          var w = global.open(u, '_blank', 'noopener');
+          if (w) { e.preventDefault(); return; }
+        } catch (err) { /* 폴백 */ }
+        // 팝업/새창이 차단된 앱 내 브라우저에서는 현재 창에서 바로 이동
+        e.preventDefault();
+        global.location.href = u;
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('button.npl5-copy'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var u = b.getAttribute('data-copy-url') || '';
+        var done = function () {
+          var old = b.textContent;
+          b.textContent = '복사됨 ✓';
+          setTimeout(function () { b.textContent = old; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).then(done).catch(function () { prompt('아래 주소를 복사하세요', u); });
+        } else {
+          prompt('아래 주소를 복사하세요', u);
+        }
+      });
+    });
   }
 
   global.CourtSearch = { mount: mountCourt, mountNpl5: mountNpl5, NPL5: NPL5, search: search };

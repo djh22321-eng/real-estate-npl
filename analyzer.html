@@ -4510,20 +4510,18 @@ small{font-size:13px}
       check: '담보부 NPL 매각 목록 · 사건번호 · 담당 창구',
       tip: '매각자산정보 → 담보부채권에서 사건번호로 찾으면 담당자와 매각 협상을 할 수 있습니다.',
       status: 'ok' },
-    { id: 'daishin', name: '대신F&I', cat: 'npl', url: 'http://www.daishinfni.co.kr/', paid: false,
-      check: 'NPL 매각 목록 · 담보 물건', tip: '대신금융그룹의 NPL 투자회사입니다. 개인은 채권을 직접 살 수 없고 채무인수·사후정산으로 접근합니다.',
-      status: 'closed', search: '대신에프앤아이 NPL 채권 매각',
-      note: '공식 도메인(daishinfni.co.kr)이 만료되어 도메인 등록업체 안내 페이지만 열립니다(2026-11 확인). 기관명으로 검색해 최신 담당 창구를 찾으세요.' },
-    { id: 'woori', name: '우리금융F&I', cat: 'npl', url: 'https://www.woorifni.co.kr/', paid: false,
-      check: 'NPL 매각 목록 · 담보 물건', tip: 'NPL 사업 안내와 매각 목록을 확인합니다.', status: 'ok' },
-    { id: 'hana', name: '하나F&I', cat: 'npl', url: 'http://www.hanafni.com/', paid: false,
-      check: 'NPL 매각 목록 · 담보 물건', tip: '매각 목록에 사건번호가 없는 경우가 많아 주소로 대조해야 합니다.',
-      status: 'unstable', search: '하나에프앤아이 NPL 매각',
-      note: '서버 응답이 없습니다(2026-11, 두 회선에서 확인). 기관명으로 검색하는 편이 빠릅니다.' },
-    { id: 'kiwoom', name: '키움F&I', cat: 'npl', url: 'http://www.kiwoomfni.com/', paid: false,
-      check: 'NPL 매각 목록 · 담보 물건', tip: '매각 목록과 담당 창구를 확인합니다.',
-      status: 'unstable', search: '키움에프앤아이 NPL',
-      note: '서버 응답이 없습니다(2026-11 확인). 기관명으로 검색하세요.' },
+    { id: 'daishin', name: '대신F&I', cat: 'npl', url: 'https://fg.daishin.com/group/group/child/child_info2.html', paid: false,
+      check: '계열사 안내 · 담당자 문의', tip: '대신금융그룹의 NPL 투자회사입니다. 공개 매각물건 목록은 별도로 제공되지 않습니다.',
+      status: 'unstable', search: '대신에프앤아이 NPL 채권 매각',
+      note: '공개 매각물건 목록이 없습니다. 계열사 안내 페이지로 연결됩니다.' },
+    { id: 'woori', name: '우리금융F&I', cat: 'npl', url: 'https://woorifni.co.kr/sub/thing/list.html', paid: false,
+      check: 'NPL 담보물건 · 추천물건 바로 조회', tip: '물건종류·면적·지역으로 담보물건을 바로 검색합니다.', status: 'ok' },
+    { id: 'hana', name: '하나F&I', cat: 'npl', url: 'http://www.hanafni.com/html/npl/2npl.jsp', paid: false,
+      check: '경매물건 검색(HNIS) 바로 조회', tip: '경매 진행·예정 담보부동산을 지역·용도·감정가로 검색합니다. (HTTP 전용 사이트)',
+      status: 'ok' },
+    { id: 'kiwoom', name: '키움F&I', cat: 'npl', url: 'https://www.kiwoomfni.com/HAI3002/', paid: false,
+      check: '보유자산정보 · 경매물건 바로 조회', tip: '사건번호·법원·감정가·최저가·기일까지 표로 조회합니다.',
+      status: 'ok' },
     { id: 'kamco', name: '캠코 NPL·공매', cat: 'npl', url: 'https://www.kamco.or.kr/', paid: false,
       check: '공적 NPL · 구조조정 자산 · 온비드 공매 연계',
       tip: '캠코는 개인에게 채권을 직접 매각하지 않습니다. 담보 부동산은 온비드 공매로 나옵니다.', status: 'ok' },
@@ -19835,8 +19833,13 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
 .npl5-full{font-size:13px;font-weight:800;color:#475569}
 .npl5-body p{margin:6px 0 0;font-size:14px;font-weight:800;color:#1E3A8A}
 .npl5-note{font-size:13px;font-weight:700;color:#334155;line-height:1.55}
-.npl5-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--ll-blue);color:#fff;
-  border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:900;box-shadow:0 10px 22px -14px var(--ll-blue)}
+.npl5-url{margin-top:4px;font-size:11.5px;font-weight:700;color:#64748B;word-break:break-all}
+.npl5-acts{margin-top:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.npl5-go{display:inline-flex;align-items:center;gap:6px;background:var(--ll-blue);color:#fff;
+  border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:900;box-shadow:0 10px 22px -14px var(--ll-blue);text-decoration:none}
+.npl5-copy{display:inline-flex;align-items:center;background:#F1F5F9;color:#1E293B;border:1.5px solid #CBD5E1;
+  border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.npl5-copy:hover{background:#E2E8F0;border-color:#94A3B8}
 .npl5-badge{position:absolute;top:14px;right:14px;background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;
   border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:900}
 .npl5-foot{margin:14px 0 0;font-size:13px;font-weight:700;color:#475569;line-height:1.7}
@@ -19922,7 +19925,7 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
       key: 'hana', name: '하나F&I', full: '하나에프엔아이', tone: 'green', mark: '하',
       url: 'http://www.hanafni.com/html/npl/2npl.jsp',
       where: '경매물건 검색(HNIS)',
-      note: '경매 진행·예정 담보부동산을 지역·용도·감정가로 검색합니다.',
+      note: '경매 진행·예정 담보부동산을 지역·용도·감정가로 검색합니다. (HTTP 전용: 차단 시 주소 복사 후 크롬에서 여세요)',
       verified: true
     },
     {
@@ -20139,25 +20142,60 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
   /* ─────────────────────────── NPL 5대 회사 패널 ─────────────────────────── */
   function nplMarkup() {
     return '<div class="npl5-grid">' + NPL5.map(function (c) {
-      return '<a class="npl5-card ' + c.tone + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' +
+      var shortUrl = String(c.url || '').replace(/^https?:\/\//, '');
+      return '<div class="npl5-card ' + c.tone + '" data-npl-url="' + esc(c.url) + '">' +
         '<span class="npl5-mark">' + esc(c.mark) + '</span>' +
         '<div class="npl5-body">' +
           '<b>' + esc(c.name) + '</b>' +
           '<span class="npl5-full">' + esc(c.full) + '</span>' +
           '<p>' + esc(c.where) + '</p>' +
           '<span class="npl5-note">' + esc(c.note || '') + '</span>' +
+          '<span class="npl5-url">' + esc(shortUrl) + '</span>' +
         '</div>' +
-        '<span class="npl5-go">물건 조회 →</span>' +
+        '<div class="npl5-acts">' +
+          '<a class="npl5-go" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">물건 조회 →</a>' +
+          '<button type="button" class="npl5-copy" data-copy-url="' + esc(c.url) + '">주소 복사</button>' +
+        '</div>' +
         (c.verified ? '' : '<span class="npl5-badge">접속 제한</span>') +
-      '</a>';
+      '</div>';
     }).join('') + '</div>' +
-    '<p class="npl5-foot">※ 각 회사가 공개한 담보물건 목록으로 바로 이동합니다. 감정가·채권최고액·진행 기일은 회사 목록과 법원 공고를 함께 확인하세요. ' +
-      '공개 목록이 없는 회사는 담당 창구에 문의해야 합니다.</p>';
+    '<p class="npl5-foot">※ 각 회사가 공개한 담보물건 목록으로 바로 이동합니다. 앱 내 미리보기에서 새 창이 막히면 <b>[주소 복사]</b>를 눌러 크롬·사파리에 붙여 넣어 여세요. ' +
+      '감정가·채권최고액·진행 기일은 회사 목록과 법원 공고를 함께 확인하세요.</p>';
   }
 
   function mountNpl5(host) {
     if (!host) return;
     host.innerHTML = nplMarkup();
+    Array.prototype.forEach.call(host.querySelectorAll('a.npl5-go'), function (a) {
+      a.addEventListener('click', function (e) {
+        var u = a.getAttribute('href');
+        if (!u) return;
+        try {
+          var w = global.open(u, '_blank', 'noopener');
+          if (w) { e.preventDefault(); return; }
+        } catch (err) { /* 폴백 */ }
+        // 팝업/새창이 차단된 앱 내 브라우저에서는 현재 창에서 바로 이동
+        e.preventDefault();
+        global.location.href = u;
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('button.npl5-copy'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var u = b.getAttribute('data-copy-url') || '';
+        var done = function () {
+          var old = b.textContent;
+          b.textContent = '복사됨 ✓';
+          setTimeout(function () { b.textContent = old; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).then(done).catch(function () { prompt('아래 주소를 복사하세요', u); });
+        } else {
+          prompt('아래 주소를 복사하세요', u);
+        }
+      });
+    });
   }
 
   global.CourtSearch = { mount: mountCourt, mountNpl5: mountNpl5, NPL5: NPL5, search: search };
@@ -20175,6 +20213,31 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
     if (badge) {
       var box = document.getElementById('hubNewList');
       if (box && box.children.length) badge.textContent = String(box.children.length);
+    }
+    // 모바일·단독 HTML 뷰어에서도 [data-sec] 카드 클릭이 빠짐없이 섹터를 열도록 안전 보강
+    if (!document.body.dataset.llSecFallback) {
+      document.body.dataset.llSecFallback = '1';
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[data-sec],button[data-bp]') : null;
+        if (!a) return;
+        var bp = a.getAttribute('data-sec') || a.getAttribute('data-bp');
+        if (!bp) return;
+        setTimeout(function () {
+          if (document.body.getAttribute('data-sec') !== bp) {
+            document.body.setAttribute('data-sec', bp);
+            Array.prototype.forEach.call(document.querySelectorAll('.bpanel'), function (p) {
+              p.classList.toggle('on', p.getAttribute('data-bp') === bp);
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('.bdnav-t'), function (b) {
+              var on = b.getAttribute('data-bp') === bp;
+              b.classList.toggle('on', on);
+              b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            var onP = document.querySelector('.bpanel.on');
+            if (onP && onP.scrollIntoView) onP.scrollIntoView({ behavior: 'auto', block: 'start' });
+          }
+        }, 40);
+      }, false);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
