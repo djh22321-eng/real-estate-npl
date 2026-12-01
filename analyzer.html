@@ -70,7 +70,7 @@ p{margin:0}
 .app{display:flex;min-height:100vh}
 .sidebar{
   width:248px;flex:0 0 248px;background:
-    var(--sidebar-bg, #0F172A);
+    var(--sidebar-bg, #EFF6FF);
   color:#E2E8F0;padding:26px 18px 20px;position:sticky;top:0;height:100vh;
   display:flex;flex-direction:column;gap:26px;z-index:20;
 }
@@ -607,7 +607,31 @@ table.tbl tr.base td{background:#fdf6e7}
 
 /* ================================================================ 테마 (디자인·기능 맞춤)
    body[data-theme] 의 변수만 바뀌어도 전체 화면이 즉시 바뀝니다. */
-body[data-theme="navy_gold"]{--sidebar-bg:#0F172A}
+body[data-theme="navy_gold"]{--sidebar-bg:linear-gradient(180deg,#F8FBFF 0%,#EFF6FF 100%)}
+
+/* ================================================================ 2026-12-01
+   검정 메뉴 바 제거 — 기본·밝은 테마의 왼쪽 메뉴는 옥션원처럼 밝은 스카이블루/화이트.
+   dark_pro(어두운 테마)는 사용자가 직접 고른 테마라 그대로 둡니다. */
+body:not([data-theme="dark_pro"]) .sidebar{background:linear-gradient(180deg,#F8FBFF 0%,#EFF6FF 100%);color:#1E293B;border-right:1.5px solid #DBEAFE}
+body:not([data-theme="dark_pro"]) .brand-name{color:#1E3A8A}
+body:not([data-theme="dark_pro"]) .brand-name span{color:#1D4ED8}
+body:not([data-theme="dark_pro"]) .brand-sub{color:#64748B}
+body:not([data-theme="dark_pro"]) .nav-label{color:#64748B}
+body:not([data-theme="dark_pro"]) .nav button{color:#334155}
+body:not([data-theme="dark_pro"]) .nav button:hover{background:#DBEAFE;color:#1E40AF}
+body:not([data-theme="dark_pro"]) .nav .ic{color:#1D4ED8}
+body:not([data-theme="dark_pro"]) .side-companion{background:#FFFFFF;border:1.5px solid #DBEAFE}
+body:not([data-theme="dark_pro"]) .sc-thumb{border-color:#BFDBFE}
+body:not([data-theme="dark_pro"]) .sc-text b{color:#1E293B}
+body:not([data-theme="dark_pro"]) .sc-text span{color:#475569}
+body:not([data-theme="dark_pro"]) .side-foot{border-top:1px solid #DBEAFE;color:#64748B}
+body:not([data-theme="dark_pro"]) .agent-mini,
+body:not([data-theme="dark_pro"]) .agent-status{background:linear-gradient(150deg,#EFF6FF,#DBEAFE);color:#1E293B;border:1.5px solid #BFDBFE}
+body:not([data-theme="dark_pro"]) .btn.on,
+body:not([data-theme="dark_pro"]) .pm-unit button.on,
+body:not([data-theme="dark_pro"]) .mp-chip.on{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+body:not([data-theme="dark_pro"]) .toast{background:#1D4ED8}
+body:not([data-theme="dark_pro"]) .cz-noti{background:#1E40AF}
 
 body[data-theme="light_mint"]{
   --ink:#0b2b24; --ink-2:#12463a; --ink-3:#1a5a4b;
@@ -15957,19 +15981,68 @@ small{font-size:13px}
     </div>`;
   }
 
+  // 사건번호(2026타경344)로 넣어도 권리분석이 열리게 — 등록 물건의 주소로 바꿔 같은 흐름을 탑니다.
+  function caseNoOf(v) {
+    const s2 = String(v || '').replace(/\s+/g, '');
+    const m = s2.match(/^(20\d{2})타(경|채|합|기)(\d{1,6})$/);
+    return m ? m[1] + '타' + m[2] + Number(m[3]) : '';
+  }
+  function caseCardHtml(cn, item, prop) {
+    const bits = [];
+    if (item) {
+      if (item.court) bits.push('법원 <b>' + esc(item.court) + '</b>');
+      if (item.bidDate) bits.push('매각기일 <b>' + esc(item.bidDate) + '</b>');
+      if (item.appraisal) bits.push('감정 <b>' + moneyShort(item.appraisal) + '</b>');
+      if (item.low) bits.push('최저 <b>' + moneyShort(item.low) + '</b>');
+      if (typeof item.fails === 'number') bits.push(item.fails + '회 유찰');
+      if (item.addr) bits.push('소재지 <b>' + esc(item.addr) + '</b>');
+    }
+    return `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--blue)">
+      <div class="row"><span class="chip">사건번호</span><b style="font-size:15px">${esc(cn)}</b>
+        ${prop ? '<span class="tag">' + esc(prop.name || '') + '</span>' : ''}</div>
+      <div class="small" style="margin-top:6px;line-height:1.8">${bits.join(' · ') || '이 사건의 공개 정보가 없습니다.'}</div>
+      <div class="tiny muted" style="margin-top:6px">아래는 위 <b>소재지 주소</b>의 건축물대장·실거래·온비드 공매입니다. 인수 권리·배당은 등기부·매각물건명세서로 확인합니다.</div>
+    </div>`;
+  }
+
   function lookupAddress() {
     const input = $('#rights-addr');
     if (!input) return;
-    const q = (input.value || '').trim();
+    let q = (input.value || '').trim();
     if (!q) {
-      toast('gold', '주소를 입력해 주세요', '예: 경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호');
+      toast('ok', '주소나 사건번호를 넣어 주세요', '예: 인천 연수구 선학동 340 8동 502호 · 2026타경344');
       input.focus();
       return;
+    }
+    // 사건번호 → 등록 물건의 주소로 바꿔 조회합니다.
+    let caseCard = '';
+    const cn = caseNoOf(q);
+    if (cn) {
+      const item = (window.DIAG5 && DIAG5.findCase) ? DIAG5.findCase(cn) : null;
+      const prop = (state.properties || []).find((p) => String(p.caseNo || '').replace(/\s+/g, '') === cn);
+      const addr = (item && item.addr) || (prop && prop.address) || '';
+      if (!addr) {
+        const box0 = $('#rights-addr-result');
+        if (box0) box0.innerHTML = `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--blue)">
+          <div class="row"><span class="chip">사건번호</span><b style="font-size:15px">${esc(cn)}</b></div>
+          <p class="small muted" style="margin-top:6px">대법원 경매 사건정보는 공개 API가 없어 자동으로 가져오지 못합니다.
+            <a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener">대법원 경매정보</a>에서 사건을 확인한 뒤
+            <b>물건 주소</b>를 넣어 주시면 건축물대장·실거래·온비드 공매를 바로 보여 드립니다.</p></div>`;
+        renderRightsPlaceholder(cn);
+        return;
+      }
+      caseCard = caseCardHtml(cn, item, prop);
+      q = addr;
+      input.value = addr;
     }
     const res = RE.matchPropertyByAddress(q, state.properties);
     res.links = RE.addressLookupLinks(q);
     state.addressLookup = { query: q, result: res };
     renderAddressResult(res);
+    if (caseCard) {
+      const b0 = $('#rights-addr-result');
+      if (b0) b0.insertAdjacentHTML('afterbegin', caseCard);
+    }
     lookupPublicData(q);          // 물건함에 없는 새 주소도 건축물대장·실거래로 보강
     if (res.ok) {
       const p = res.match.property;
