@@ -2145,8 +2145,12 @@ small{font-size:13px}
             <div class="ao-chips">
               <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
               <button type="button" data-aocsido="" data-aocq="유찰">2회↑ 유찰</button>
-              <button type="button" id="aoNearBtn">📍 내 주변 물건</button>
-              <button type="button" id="aoBrokerBtn">🏢 주변 중개소 찾기</button>
+              <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
+              <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
+            </div>
+            <div class="ao-near-row">
+              <button type="button" class="ao-near-btn n1" id="aoNearBtn">📍 내 주변 물건 바로 찾기</button>
+              <button type="button" class="ao-near-btn n2" id="aoBrokerBtn">🏢 주변 부동산 중개소 찾기</button>
             </div>
           </div>
 
@@ -4523,7 +4527,7 @@ small{font-size:13px}
         <a href="#admin" id="adminLink">ADMIN</a>
       </div>
     </div>
-    <p class="foot-disc">LLANO Discovery · 공개 자료 기반 부동산 경매·NPL 분석 자료 서비스 · 조회 기준 2026-12-01<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
+    <p class="foot-disc" style="color:#334155;font-size:12.5px;line-height:1.65"><b>(주)라노 · LLANO Discovery</b> · 공식 문의: <a href="mailto:llanodiscovery@naver.com" style="color:#15803D;font-weight:700">llanodiscovery@naver.com</a> · 전국 17개 시·도 24시 무인 분석 접수<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
   </div>
 </footer>
 </div><!-- /publicView -->
@@ -8109,11 +8113,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8148,6 +8154,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -13657,6 +13665,13 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
   .cf-form{grid-template-columns:1fr}
   .cf-wrap{padding:16px 14px 14px;border-radius:16px}
 }
+
+.ao-near-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.ao-near-btn{height:38px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,box-shadow .12s}
+.ao-near-btn:hover{transform:translateY(-1px)}
+.ao-near-btn.n1{background:#ECFDF5;border:1.5px solid #15803D;color:#14532D;box-shadow:0 3px 10px -6px rgba(21,128,61,.4)}
+.ao-near-btn.n2{background:#EFF6FF;border:1.5px solid #1D4ED8;color:#1E3A8A;box-shadow:0 3px 10px -6px rgba(29,78,216,.4)}
+@media (max-width:640px){.ao-near-row{grid-template-columns:1fr}}
 
 /* ─────────── 상단 실시간 유틸리티 띠 (시계·날씨·음악·음성인식) ─────────── */
 .ll-top-utils{background:#F8FAFC;border-bottom:1px solid #E2E8F0;padding:5px 0;font-size:12px}

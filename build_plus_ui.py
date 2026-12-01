@@ -134,8 +134,12 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
             <div class="ao-chips">
               <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
               <button type="button" data-aocsido="" data-aocq="유찰">2회↑ 유찰</button>
-              <button type="button" id="aoNearBtn">📍 내 주변 물건</button>
-              <button type="button" id="aoBrokerBtn">🏢 주변 중개소 찾기</button>
+              <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
+              <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
+            </div>
+            <div class="ao-near-row">
+              <button type="button" class="ao-near-btn n1" id="aoNearBtn">📍 내 주변 물건 바로 찾기</button>
+              <button type="button" class="ao-near-btn n2" id="aoBrokerBtn">🏢 주변 부동산 중개소 찾기</button>
             </div>
           </div>
 
