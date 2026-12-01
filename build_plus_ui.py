@@ -99,8 +99,7 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
   <div class="ao-banner">
     <div class="wrap ao-banner-in">
       <div class="ao-banner-l">
-        <small>🌱 푸른 대초원 · LLANO Discovery 24시간 부동산 포털</small>
-        <h1>전국 경매 · 공매 · NPL · <em>담보한도</em> 한눈에</h1>
+        <h1>경매 · 공매 · NPL · <em>담보한도</em>까지 한 화면에</h1>
         <p>추측 없이 공공데이터 사실만 · 도로명 주소 자동 변환 · 실시간 43,000건</p>
       </div>
       <div class="ao-banner-r">
@@ -134,6 +133,7 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
             </div>
             <div class="ao-chips">
               <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
+              <button type="button" data-aocsido="" data-aocq="유찰">2회↑ 유찰</button>
               <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
               <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
             </div>
@@ -166,37 +166,61 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       </div>
 
       <div class="ao-q3" aria-label="핵심 조회">
-        <a class="ao-qitem" href="#board-s8" data-sec="s8">
-          <span class="ao-qic">⚖️</span>
+        <a class="ao-qitem c1" href="#board-s8" data-sec="s8">
+          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M4 15l3-7 3 7H4zm10 0l3-7 3 7h-6zM8 21h8"/></svg></span>
           <b>경매검색</b>
           <span>전국 60개 법원</span>
+          <em>열기 →</em>
         </a>
-        <a class="ao-qitem" href="#board-s6" data-sec="s6">
-          <span class="ao-qic">🏛️</span>
+        <a class="ao-qitem c2" href="#board-s6" data-sec="s6">
+          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>
           <b>공매검색</b>
           <span>온비드 17시도</span>
+          <em>열기 →</em>
         </a>
-        <a class="ao-qitem" href="#board-s9" data-sec="s9">
-          <span class="ao-qic">🏦</span>
+        <a class="ao-qitem c3" href="#board-s9" data-sec="s9">
+          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l9-4 9 4M8 12h8M8 16h5"/></svg></span>
           <b>NPL 5사</b>
           <span>물건조회 직통</span>
+          <em>열기 →</em>
         </a>
       </div>
     </div>
 
-    <div class="ao-strip" aria-label="오늘의 요약">
-      <div>🆕 추천 물건 <b id="hubCount">16</b>건 · 평균 할인 <b class="ao-red" id="hubDisc">-32.9%</b> · 최고 수익률 <b class="ao-grn" id="hubBest">+151.4%</b> · 24/7 무인접수</div>
-      <a href="#board-s1" data-sec="s1">오늘의 NEW <span id="hubNewCount">3</span>건 보기 →</a>
+    <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
+      <a class="ao-icon" style="--ac:#B91C1C" href="#board-s1" data-sec="s1"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">16</span></b><span>저평가 리스트</span></a>
+      <a class="ao-icon" style="--ac:#1E3A8A" href="#board-s2" data-sec="s2"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10l7-6 7 6v8H3z"/><circle cx="17" cy="15" r="3.5"/><path d="M20 18l2 2"/></svg></i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
+      <a class="ao-icon" style="--ac:#C2410C" href="#board-s3" data-sec="s3"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><b>급매 매칭</b><span>직거래 연결</span></a>
+      <a class="ao-icon" style="--ac:#92400E" href="#board-s4" data-sec="s4"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12h6M10 9l2 6 2-6"/></svg></i><b>담보·자금</b><span>4단계 한도</span></a>
+      <a class="ao-icon" style="--ac:#5B21B6" href="#board-s5" data-sec="s5"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M14 19c0-2 1.5-4 4-4s3 2 3 4"/></svg></i><b>공동투자</b><span>관심 접수</span></a>
+      <a class="ao-icon" style="--ac:#0F766E" href="./analyzer.html" target="_blank" rel="noopener"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg></i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
+      <a class="ao-icon" style="--ac:#15803D" href="#board-s7" data-sec="s7"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
     </div>
 
-    <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
-      <a class="ao-icon" href="#board-s1" data-sec="s1"><i>🎯</i><b>추천물건 16</b><span>저평가 리스트</span></a>
-      <a class="ao-icon" href="#board-s2" data-sec="s2"><i>🔍</i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
-      <a class="ao-icon" href="#board-s3" data-sec="s3"><i>🔥</i><b>급매 매칭</b><span>직거래 연결</span></a>
-      <a class="ao-icon" href="#board-s4" data-sec="s4"><i>💰</i><b>담보·자금</b><span>4단계 한도</span></a>
-      <a class="ao-icon" href="#board-s5" data-sec="s5"><i>🤝</i><b>공동투자</b><span>관심 접수</span></a>
-      <a class="ao-icon" href="./analyzer.html" target="_blank" rel="noopener"><i>🧮</i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
-      <a class="ao-icon" href="#board-s7" data-sec="s7"><i>📄</i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
+    <div class="ao-bot2">
+      <div class="ao-panel">
+        <div class="ao-ph">
+          <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-32.9%</span> · <span id="hubBest">+151.4%</span> 보기 →</a>
+        </div>
+        <div class="ao-plist">
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>서울 금천구 가산동 양우내안애애플</b><small>2026타경5279 · 12/03 3차 · 최저 7,040만 (-36%)</small></div><em>예상 +46.7%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 부천시 송내동 송내대우 104동</b><small>2026타경31491 · 12/08 2차 · 최저 3억 1,500만 (-30%)</small></div><em>예상 +43.9%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 부평구 부평동 태원아파트 402호</b><small>2026타경502707 · 12/09 3차 · 최저 8,085만 (-51%)</small></div><em style="color:#B91C1C">예상 +108.0%</em></a>
+        </div>
+      </div>
+
+      <div class="ao-panel">
+        <div class="ao-ph">
+          <h3>📌 24시 분석 의뢰 · 서류 · 정회원</h3>
+          <a href="#board-s7" data-sec="s7">전체 안내 →</a>
+        </div>
+        <div class="ao-plist">
+          <a class="ao-prow" href="#apply" data-sec="s7"><div><b>24시 무인 분석 의뢰</b><small>사건번호·주소만 접수하면 즉시 접수증 발급</small></div><em style="color:#1E3A8A">접수하기 →</em></a>
+          <a class="ao-prow" href="#selfserve" data-sec="s7"><div><b>(경매) 혼자진행 서류 5종</b><small>입찰표·위임장·공유자우선매수 등 바로 출력</small></div><em>서류 열기 →</em></a>
+          <a class="ao-prow" href="#board-s7" data-sec="s7"><div><b>얼리버드 정회원 (월 19,000원)</b><small>전국 실시간 조회 · A4 1장 리포트 무제한</small></div><em style="color:#B45309">가입 안내 →</em></a>
+        </div>
+      </div>
     </div>
 
     <p class="hub-foot-note" style="margin-top:10px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>

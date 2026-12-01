@@ -2110,8 +2110,7 @@ small{font-size:13px}
   <div class="ao-banner">
     <div class="wrap ao-banner-in">
       <div class="ao-banner-l">
-        <small>🌱 푸른 대초원 · LLANO Discovery 24시간 부동산 포털</small>
-        <h1>전국 경매 · 공매 · NPL · <em>담보한도</em> 한눈에</h1>
+        <h1>경매 · 공매 · NPL · <em>담보한도</em>까지 한 화면에</h1>
         <p>추측 없이 공공데이터 사실만 · 도로명 주소 자동 변환 · 실시간 43,000건</p>
       </div>
       <div class="ao-banner-r">
@@ -2145,6 +2144,7 @@ small{font-size:13px}
             </div>
             <div class="ao-chips">
               <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
+              <button type="button" data-aocsido="" data-aocq="유찰">2회↑ 유찰</button>
               <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
               <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
             </div>
@@ -2177,37 +2177,61 @@ small{font-size:13px}
       </div>
 
       <div class="ao-q3" aria-label="핵심 조회">
-        <a class="ao-qitem" href="#board-s8" data-sec="s8">
-          <span class="ao-qic">⚖️</span>
+        <a class="ao-qitem c1" href="#board-s8" data-sec="s8">
+          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M4 15l3-7 3 7H4zm10 0l3-7 3 7h-6zM8 21h8"/></svg></span>
           <b>경매검색</b>
           <span>전국 60개 법원</span>
+          <em>열기 →</em>
         </a>
-        <a class="ao-qitem" href="#board-s6" data-sec="s6">
-          <span class="ao-qic">🏛️</span>
+        <a class="ao-qitem c2" href="#board-s6" data-sec="s6">
+          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>
           <b>공매검색</b>
           <span>온비드 17시도</span>
+          <em>열기 →</em>
         </a>
-        <a class="ao-qitem" href="#board-s9" data-sec="s9">
-          <span class="ao-qic">🏦</span>
+        <a class="ao-qitem c3" href="#board-s9" data-sec="s9">
+          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l9-4 9 4M8 12h8M8 16h5"/></svg></span>
           <b>NPL 5사</b>
           <span>물건조회 직통</span>
+          <em>열기 →</em>
         </a>
       </div>
     </div>
 
-    <div class="ao-strip" aria-label="오늘의 요약">
-      <div>🆕 추천 물건 <b id="hubCount">16</b>건 · 평균 할인 <b class="ao-red" id="hubDisc">-32.9%</b> · 최고 수익률 <b class="ao-grn" id="hubBest">+151.4%</b> · 24/7 무인접수</div>
-      <a href="#board-s1" data-sec="s1">오늘의 NEW <span id="hubNewCount">3</span>건 보기 →</a>
+    <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
+      <a class="ao-icon" style="--ac:#B91C1C" href="#board-s1" data-sec="s1"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">16</span></b><span>저평가 리스트</span></a>
+      <a class="ao-icon" style="--ac:#1E3A8A" href="#board-s2" data-sec="s2"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10l7-6 7 6v8H3z"/><circle cx="17" cy="15" r="3.5"/><path d="M20 18l2 2"/></svg></i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
+      <a class="ao-icon" style="--ac:#C2410C" href="#board-s3" data-sec="s3"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><b>급매 매칭</b><span>직거래 연결</span></a>
+      <a class="ao-icon" style="--ac:#92400E" href="#board-s4" data-sec="s4"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12h6M10 9l2 6 2-6"/></svg></i><b>담보·자금</b><span>4단계 한도</span></a>
+      <a class="ao-icon" style="--ac:#5B21B6" href="#board-s5" data-sec="s5"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M14 19c0-2 1.5-4 4-4s3 2 3 4"/></svg></i><b>공동투자</b><span>관심 접수</span></a>
+      <a class="ao-icon" style="--ac:#0F766E" href="./analyzer.html" target="_blank" rel="noopener"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg></i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
+      <a class="ao-icon" style="--ac:#15803D" href="#board-s7" data-sec="s7"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
     </div>
 
-    <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
-      <a class="ao-icon" href="#board-s1" data-sec="s1"><i>🎯</i><b>추천물건 16</b><span>저평가 리스트</span></a>
-      <a class="ao-icon" href="#board-s2" data-sec="s2"><i>🔍</i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
-      <a class="ao-icon" href="#board-s3" data-sec="s3"><i>🔥</i><b>급매 매칭</b><span>직거래 연결</span></a>
-      <a class="ao-icon" href="#board-s4" data-sec="s4"><i>💰</i><b>담보·자금</b><span>4단계 한도</span></a>
-      <a class="ao-icon" href="#board-s5" data-sec="s5"><i>🤝</i><b>공동투자</b><span>관심 접수</span></a>
-      <a class="ao-icon" href="./analyzer.html" target="_blank" rel="noopener"><i>🧮</i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
-      <a class="ao-icon" href="#board-s7" data-sec="s7"><i>📄</i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
+    <div class="ao-bot2">
+      <div class="ao-panel">
+        <div class="ao-ph">
+          <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-32.9%</span> · <span id="hubBest">+151.4%</span> 보기 →</a>
+        </div>
+        <div class="ao-plist">
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>서울 금천구 가산동 양우내안애애플</b><small>2026타경5279 · 12/03 3차 · 최저 7,040만 (-36%)</small></div><em>예상 +46.7%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 부천시 송내동 송내대우 104동</b><small>2026타경31491 · 12/08 2차 · 최저 3억 1,500만 (-30%)</small></div><em>예상 +43.9%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 부평구 부평동 태원아파트 402호</b><small>2026타경502707 · 12/09 3차 · 최저 8,085만 (-51%)</small></div><em style="color:#B91C1C">예상 +108.0%</em></a>
+        </div>
+      </div>
+
+      <div class="ao-panel">
+        <div class="ao-ph">
+          <h3>📌 24시 분석 의뢰 · 서류 · 정회원</h3>
+          <a href="#board-s7" data-sec="s7">전체 안내 →</a>
+        </div>
+        <div class="ao-plist">
+          <a class="ao-prow" href="#apply" data-sec="s7"><div><b>24시 무인 분석 의뢰</b><small>사건번호·주소만 접수하면 즉시 접수증 발급</small></div><em style="color:#1E3A8A">접수하기 →</em></a>
+          <a class="ao-prow" href="#selfserve" data-sec="s7"><div><b>(경매) 혼자진행 서류 5종</b><small>입찰표·위임장·공유자우선매수 등 바로 출력</small></div><em>서류 열기 →</em></a>
+          <a class="ao-prow" href="#board-s7" data-sec="s7"><div><b>얼리버드 정회원 (월 19,000원)</b><small>전국 실시간 조회 · A4 1장 리포트 무제한</small></div><em style="color:#B45309">가입 안내 →</em></a>
+        </div>
+      </div>
     </div>
 
     <p class="hub-foot-note" style="margin-top:10px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>
@@ -4496,7 +4520,7 @@ small{font-size:13px}
         <a href="#products">이용상품</a>
         <a href="#apply">24시 접수</a>
         <a href="./analyzer.html" title="부동산·NPL·경매 통합분석기">📊 RE:NPL Pro 통합분석기</a>
-        <a href="#admin" id="adminLink">관리자 모드</a>
+        <a href="#admin" id="adminLink">ADMIN</a>
       </div>
     </div>
     <p class="foot-disc">LLANO Discovery · 공개 자료 기반 부동산 경매·NPL 분석 자료 서비스 · 조회 기준 2026-12-01<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
@@ -8077,11 +8101,21 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8108,6 +8142,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -13239,7 +13283,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return '<div class="la-strip" data-la-strip>🔒 <b>직접 주소 조회·정밀 분석·1장 인쇄는 정회원/관리자 전용</b>입니다. ' +
       '추천 물건과 화면은 그대로 보실 수 있습니다.' +
       '<a class="la-strip-b" href="' + joinHref() + '" data-la="join">💎 정회원 가입 (월 ' + JOIN_PRICE + ')</a>' +
-      '<button type="button" class="la-strip-b" style="background:#1D4ED8" data-la="login">🔑 관리자 로그인</button></div>';
+      '<button type="button" class="la-strip-b" style="background:#1D4ED8" data-la="login">ADMIN</button></div>';
   }
 
   // 주소 입력칸이 있는 섹션·블록마다 안내 띠를 붙입니다(비회원일 때만).
@@ -13319,7 +13363,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<div class="la-price">얼리버드 정회원 <b>월 ' + JOIN_PRICE + '</b><br><span style="font-size:12.5px;font-weight:700;color:#475569">정가 월 ' + LIST_PRICE + ' · 선착순 30명 · 언제든 해지</span></div>' +
       '<div class="la-actions">' +
       '<a class="la-btn join" data-la="join" href="' + joinHref() + '">💎 정회원 가입 (월 ' + JOIN_PRICE + ')</a>' +
-      '<button type="button" class="la-btn" data-la="login">🔑 관리자 로그인</button>' +
+      '<button type="button" class="la-btn" data-la="login">ADMIN</button>' +
       '<button type="button" class="la-btn" data-la="close">둘러보기 계속</button>' +
       '</div>' +
       '<div class="la-note">※ 비회원 상태에서는 조회·계산을 실행하지 않으므로 계산표에 예전 예시값이 남지 않습니다.</div>' +
@@ -13331,7 +13375,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function openPin() {
     var mask = openModal(
       '<div class="la-modal" role="dialog" aria-modal="true" aria-label="관리자 로그인">' +
-      '<div class="la-modal-h">🔑 관리자 로그인</div>' +
+      '<div class="la-modal-h">ADMIN</div>' +
       '<div class="la-modal-b">' +
       '<div>관리자 PIN을 넣으면 모든 주소 조회·정밀 분석·1장 인쇄를 제한 없이 쓸 수 있습니다.</div>' +
       '<div class="la-pin"><input type="password" inputmode="numeric" maxlength="8" id="la-pin-input" autocomplete="off" placeholder="PIN"></div>' +
@@ -13619,16 +13663,21 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
   html,body{overflow-x:hidden}
 }
 
-/* ─────────── 옥션원 스타일 1화면 컴팩트 허브 (LLANO 푸른 초원 파스텔+진한 포인트) ─────────── */
-.ao-banner{background:linear-gradient(125deg,#ECFDF5 0%,#E6F9F0 45%,#EFF6FF 100%);color:#0F172A;padding:18px 0;border-bottom:2px solid #86EFAC}
+/* ─────────── 옥션원 스타일 1화면 컴팩트 허브 (Pretendard + 푸른 하늘+빌딩+초원 + 명함 진한 녹색 로고) ─────────── */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-family:'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif!important}
+.ll-logo .w{fill:#14532D!important}
+.ll-logo .s{fill:#1E293B!important}
+.ao-banner{background:linear-gradient(90deg,rgba(248,252,255,.84) 0%,rgba(248,252,255,.45) 54%,rgba(248,252,255,0) 100%),url('hero-meadow.jpg') center/cover no-repeat;color:#0F172A;padding:18px 0;border-bottom:2.5px solid #15803D}
+.ao-banner-l .ll-logo{height:40px;width:130px;margin-bottom:6px}
 .ao-banner-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.ao-banner-l small{display:inline-block;background:#DCFCE7;border:1.5px solid #4ADE80;color:#166534;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;margin-bottom:6px}
-.ao-banner-l h1{margin:0;font-size:clamp(20px,2.5vw,28px);font-weight:900;letter-spacing:-.04em;line-height:1.25;color:#0F172A}
-.ao-banner-l h1 em{font-style:normal;color:#15803D}
-.ao-banner-l p{margin:4px 0 0;font-size:13.5px;font-weight:800;color:#334155}
+.ao-banner-l small{display:inline-block;background:#166534;color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900;margin-bottom:7px;letter-spacing:.01em}
+.ao-banner-l h1{margin:0;font-size:clamp(21px,2.7vw,30px);font-weight:900;letter-spacing:-.045em;line-height:1.22;color:#0F172A;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.ao-banner-l h1 em{font-style:normal;color:#166534}
+.ao-banner-l p{margin:5px 0 0;font-size:14px;font-weight:800;color:#1E293B}
 .ao-banner-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ao-b-btn{display:inline-flex;align-items:center;gap:6px;background:#15803D;color:#fff;border-radius:12px;padding:10px 15px;font-size:13.5px;font-weight:900;text-decoration:none;box-shadow:0 8px 18px -10px rgba(21,128,61,.55)}
-.ao-b-btn.sub{background:#fff;color:#0F172A;border:1.5px solid #94A3B8;box-shadow:none}
+.ao-b-btn{display:inline-flex;align-items:center;gap:6px;background:#166534;color:#fff;border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:900;text-decoration:none;box-shadow:0 10px 20px -10px rgba(22,101,52,.7)}
+.ao-b-btn.sub{background:rgba(255,255,255,.95);color:#0F172A;border:2px solid #166534;box-shadow:0 6px 14px -10px rgba(15,23,42,.35)}
 
 .ao-main{padding:14px 0 18px}
 .ao-row1{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;align-items:stretch}
@@ -13650,25 +13699,36 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
 .ao-spane{display:none}
 .ao-spane.on{display:flex;flex-direction:column;gap:8px}
 
-.ao-q3{background:#fff;border:2px solid #CBD5E1;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}
-.ao-qitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-radius:12px;text-decoration:none;border:1.5px solid #E2E8F0;background:#F8FAFC;transition:transform .14s,border-color .14s}
-.ao-qitem:hover{border-color:#1D4ED8;background:#EFF6FF;transform:translateY(-2px)}
-.ao-qic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff;border:1.5px solid #BFDBFE;box-shadow:0 4px 10px -6px rgba(29,78,216,.4)}
-.ao-qitem b{font-size:13.5px;font-weight:900;color:#0F172A;text-align:center}
-.ao-qitem span{font-size:11.5px;font-weight:700;color:#475569;text-align:center}
+.ao-q3{background:#fff;border:1.5px solid #CBD5E1;border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
+.ao-qitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:14px;text-decoration:none;border:1.5px solid #E2E8F0;background:#fff;box-shadow:0 6px 14px -10px rgba(15,23,42,.22);transition:transform .14s,border-color .14s}
+.ao-qitem:hover{border-color:#15803D;background:#F0FDF4;transform:translateY(-2px)}
+.ao-qic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#15803D;box-shadow:0 4px 10px -4px rgba(21,128,61,.4)}
+.ao-qitem.c1 .ao-qic{background:#1E3A8A}
+.ao-qitem.c2 .ao-qic{background:#0369A1}
+.ao-qitem.c3 .ao-qic{background:#15803D}
+.ao-qitem b{font-size:14px;font-weight:700;color:#0F172A;text-align:center}
+.ao-qitem span{font-size:11.5px;font-weight:500;color:#475569;text-align:center}
+.ao-qitem em{font-style:normal;font-size:11.5px;font-weight:700;color:#15803D}
 
-.ao-strip{margin:10px 0;background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:12px;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:800;color:#1E293B}
-.ao-strip b{color:#15803D}
-.ao-strip .ao-red{color:#DC2626}
-.ao-strip .ao-grn{color:#047857}
-.ao-strip a{color:#15803D;font-weight:900;text-decoration:none;background:#fff;border:1px solid #86EFAC;border-radius:999px;padding:4px 11px;font-size:12.5px}
+.ao-icons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:10px}
+.ao-icon{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;padding:12px 6px 10px;border-radius:14px;background:#fff;border:1.5px solid #CBD5E1;border-top:3px solid var(--ac,#15803D);box-shadow:0 6px 14px -10px rgba(15,23,42,.18);transition:transform .14s}
+.ao-icon:hover{transform:translateY(-2px);border-color:var(--ac,#15803D)}
+.ao-icon i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-style:normal;color:#fff;background:var(--ac,#15803D)}
+.ao-icon b{font-size:13.5px;font-weight:700;color:#0F172A;text-align:center;line-height:1.25}
+.ao-icon span{font-size:11.5px;font-weight:500;color:#64748B;text-align:center}
 
-.ao-icons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;background:#fff;border:1.5px solid #CBD5E1;border-radius:16px;padding:12px 10px}
-.ao-icon{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;padding:6px 4px;border-radius:12px}
-.ao-icon:hover{background:#F1F5F9}
-.ao-icon i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;background:#F1F5F9;border:1.5px solid #CBD5E1}
-.ao-icon b{font-size:12.5px;font-weight:900;color:#0F172A;text-align:center;line-height:1.25}
-.ao-icon span{font-size:11px;font-weight:700;color:#475569;text-align:center}
+.ao-bot2{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:12px}
+.ao-panel{background:#fff;border:1.5px solid #CBD5E1;border-radius:16px;padding:14px 16px}
+.ao-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ao-ph h3{margin:0;font-size:15.5px;font-weight:700;color:#0F172A}
+.ao-ph a{font-size:12px;font-weight:700;color:#15803D;text-decoration:none;background:#F0FDF4;border:1px solid #86EFAC;border-radius:999px;padding:4px 10px}
+.ao-plist{display:flex;flex-direction:column;gap:7px}
+.ao-prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none}
+.ao-prow:hover{border-color:#15803D;background:#F0FDF4}
+.ao-prow b{display:block;font-size:13.5px;font-weight:700;color:#0F172A}
+.ao-prow small{font-size:11.5px;color:#64748B}
+.ao-prow em{font-style:normal;font-size:12.5px;font-weight:700;color:#15803D;white-space:nowrap}
+@media (max-width:900px){.ao-bot2{grid-template-columns:1fr}}
 
 @media (max-width:900px){
   .ao-row1{grid-template-columns:1fr}
