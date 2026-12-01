@@ -16100,9 +16100,15 @@ small{font-size:13px}
       const inp = $('#rights-addr');
       if (inp && addr && !inp.value) inp.value = addr;
       if (addr) {
-        const box = $('#rights-addr-result');
-        if (!(box && box.innerHTML.trim())) {   // 다른 핸드오프가 먼저 했으면 두 번 조회하지 않습니다
-          setTimeout(() => { try { lookupAddress(); } catch (e) { /* 무시 */ } }, 120);
+        // 이미 이 화면에서 조회한 결과가 있으면 두 번 조회하지 않습니다.
+        if (!state.addressLookup) {
+          setTimeout(() => {
+            try {
+              const i2 = $('#rights-addr');
+              if (i2 && !i2.value) i2.value = addr;
+              lookupAddress();
+            } catch (e) { /* 무시 */ }
+          }, 150);
         }
       }
       if (sp.get('paste') === '1') {
