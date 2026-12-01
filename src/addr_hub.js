@@ -238,7 +238,11 @@
     if (b.useAprDay && String(b.useAprDay).length >= 4) builtYear = parseInt(String(b.useAprDay).slice(0, 4), 10) || null;
 
     var addrText = (b.roadAddr || '').trim() || (data.resolved && data.resolved.roadAddr) || (data.resolved && data.resolved.jibunAddr) || (data.geo && data.geo.jibun && data.geo.dong ? [data.geo.sido && data.geo.sido.name, data.geo.sigungu && data.geo.sigungu.name, data.geo.dong, data.geo.jibun].filter(Boolean).join(' ') : q) || q;
-    var jibunText = (data.resolved && data.resolved.jibunAddr) || addrText;
+    var g0 = data.geo || {};
+    var jibunFromGeo = (g0.hasJibun && g0.dong && g0.jibun)
+      ? [g0.sido && g0.sido.name, g0.sigungu && g0.sigungu.name, g0.dong, g0.jibun].filter(Boolean).join(' ')
+      : '';
+    var jibunText = (data.resolved && data.resolved.jibunAddr) || jibunFromGeo || addrText;
 
     var recent = [];
     ['apt', 'rh', 'offi'].forEach(function (k) {
@@ -547,7 +551,7 @@
     var appraisal = roundMan(S);
     var maxClaim = roundMan(appraisal * 0.8);
     var principal = roundMan(maxClaim / 1.2);
-    var purchase = roundMan(S * 0.70);
+    var purchase = roundMan(principal * 0.7);
     var params = {
       principal: principal, maxClaim: maxClaim, overdueRate: 18, overdueMonths: 12,
       collateralValue: appraisal, seniorDebt: 0, purchasePrice: purchase,
@@ -557,7 +561,7 @@
     };
     R.setForm('npl', params);
     R.runNpl();
-    if (box) box.insertAdjacentHTML('afterbegin', estimateBanner('NPL 수익', m, '채권원금 = 시세 × 80%(채권최고액) ÷ 1.2 · 매입가 = 시세 × 70%'));
+    if (box) box.insertAdjacentHTML('afterbegin', estimateBanner('NPL 수익', m, '채권최고액 = 시세 × 80% · 채권원금 = 채권최고액 ÷ 1.2 · 매입가 = 채권원금 × 70%'));
     return nplRows(global.RE.simulateNpl(params), '추정 채권값');
   }
 
@@ -604,6 +608,8 @@
     };
     R.setForm('auction', params);
     if (R.state) R.state.auctionPropId = null;
+    var linked = document.getElementById('auction-linked');
+    if (linked) linked.textContent = '주소 실측(추정)';
     R.runAuction();
     if (box) box.insertAdjacentHTML('afterbegin', estimateBanner('경매·배당', m, '감정가 = 실거래 시세 · 입찰가 = 감정가 70% 가정 · 최저가·유찰은 법원 공고로 확인'));
     return auctionRows(global.RE.simulateAuction(params), '추정 감정가', null);
@@ -679,28 +685,75 @@
       return { rows: [['판정', '실거래 없음 — 호가로 직접 입력']] };
     }
     var params = {
-      price: roundMan(m.price), exclusiveArea: m.area || '', landSharePyeong: '', landPricePerSqm: '',
-      far: m.vlRat || '', builtYear: m.builtYear || '', stationDistance: '', deposit: '', monthlyRent: '', loanAmount: 0
+      price: roundMan(m.price), jeonse: '', exclusiveArea: m.area || '', landSharePyeong: '', landPricePerSqm: '',
+      far: m.vlRat || '', builtYear: m.builtYear || '', stationDistance: '', deposit: m.rentDeposit || '', monthlyRent: m.rentMonthly || '', loanAmount: ''
     };
     if (R.state) R.state.marketKind = 'apartment';
     R.renderMarketForm && R.renderMarketForm();
     setMarketFields('apartment', params);
-    R.runMarket();
-    if (box) box.insertAdjacentHTML('afterbegin', estimateBanner('시세·투자성', m, '매매가 = 실거래 중위 · 전세가·대지지분은 공개자료에 없어 비워 두었습니다'));
-    var res = global.RE.analyzeApartment(params);
-    return marketRows(res, m, '실거래 중위');
+    // 전세가·월세는 공개데이터에 없습니다 — 없는 값을 5단계 점수에 섞으면 '회피' 같은 그릇된 판정이 나옵니다.
+    //   그래서 주소 실측값만으로 '저평가·투자성 판정'을 따로 내고, 5단계 의견은 전세가를 넣었을 때만 계산합니다.
+    if (box) box.innerHTML = marketEstimateCard(m);
+    return marketRows(null, m, '실거래 중위');
+  }
+
+  // 실거래 실측값만으로 내는 저평가·투자성 판정 (전세가 미입력 상태의 기본 화면)
+  function marketEstimateCard(m) {
+    var p = m.price;
+    var max = (m.same && m.same.su && m.same.su.max) || (m.series && m.series.max) || null;
+    var min = (m.same && m.same.su && m.same.su.min) || (m.series && m.series.min) || null;
+    var bid = roundMan(p * 0.7);
+    var disc = p ? (1 - bid / p) : 0;
+    var level = 'warn', label = '확인 필요', why = [];
+    if (m.samples >= 3 && max) {
+      level = 'ok'; label = '시세 확인 · 입찰가 70% 기준 -30%';
+      why.push('같은 평형 실거래 ' + m.samples + '건으로 중위 ' + money(p) + '을 확인했습니다.');
+      why.push('최근 범위 ' + money(min) + ' ~ ' + money(max) + ' — 이 범위 아래로 들어가면 저평가입니다.');
+      why.push('입찰가를 시세의 70%(' + money(bid) + ')로 잡으면 시세 대비 ' + pct(disc * 100, 1) + ' 낮습니다.');
+    } else {
+      why.push('같은 평형 표본이 ' + (m.samples || 0) + '건뿐이라 시세 신뢰도가 낮습니다.');
+      why.push('인근 단지·중개소 호가로 매매가를 대조해 주세요.');
+    }
+    why.push('전세가·월세·대지지분은 공개데이터에 없어 비워 두었습니다 — 넣고 [투자성 분석]을 누르면 전세가율·갭·5단계 의견까지 계산됩니다.');
+    return '<div class="ah-card" style="margin-bottom:12px">' +
+      '<div class="ah-card-h"><b>📐 실거래 기준 저평가·투자성 판정</b>' +
+      '<span class="ah-badge ' + level + '">' + esc(label) + '</span><span class="ah-at">' + esc(m.priceBasis || '') + '</span></div>' +
+      '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml([
+        ['실측 시세(중위)', '<b>' + money(p) + '</b>'],
+        ['최근 범위', (min && max) ? money(min) + ' ~ ' + money(max) : '—'],
+        ['전용 ㎡당', (m.price && m.area) ? num(Math.round(p / m.area)) + '원' : '—'],
+        ['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : '—']
+      ]) + '</tbody></table><table class="ah-t"><tbody>' + rowsHtml([
+        ['입찰가 70% 가정', '<b>' + money(bid) + '</b>'],
+        ['시세 대비', pct(disc * 100, 1) + ' 낮음'],
+        ['감정가 80% 가정', money(roundMan(p * 0.8))],
+        ['낙찰가율 80% 기준', money(roundMan(p * 0.8))]
+      ]) + '</tbody></table></div>' +
+      '<div class="ah-risk ' + level + '">' + why.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '</div>';
   }
 
   function marketRows(res, m, label) {
-    var disc = null;
-    if (m && m.price && m.series && m.series.max) {
-      disc = 1 - (m.price / m.series.max);
+    var maxV = (m && m.same && m.same.su && m.same.su.max) || (m && m.series && m.series.max) || null;
+    if (!res) {
+      return {
+        rows: [
+          ['시세(매매가)', money(m.price) + ' (' + label + ')'],
+          ['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : '—'],
+          ['최근 범위', maxV ? money((m.same && m.same.su && m.same.su.min) || (m.series && m.series.min)) + ' ~ ' + money(maxV) : '—'],
+          ['입찰가 70% 가정', money(roundMan(m.price * 0.7)) + ' · 시세 대비 -30%'],
+          ['전세가율·갭', '전세가 미입력 — 넣으면 바로 계산'],
+          ['5단계 의견', '전세가·월세를 넣고 [투자성 분석]을 누르면 계산됩니다']
+        ],
+        checks: ['같은 단지·같은 평형 실거래로 호가 검증', '전세가·월세 시세를 중개소에서 확인',
+          '대지지분·용적률로 재건축 가치 확인', '층·향·수리 상태에 따른 감액 반영', '보유세·취득세·중개보수 포함 수익률 재계산']
+      };
     }
     return {
       rows: [
         ['시세(매매가)', money(res.price) + ' (' + label + ')'],
         ['평당 단가', res.pricePerPyeong ? num(res.pricePerPyeong) + '원' : '—'],
-        ['전세가율·갭', (res.jeonseRatio ? pct(res.jeonseRatio * 100, 1) : '전세가 미입력') + (res.gap ? ' · ' + money(res.gap) : '')],
+        ['전세가율·갭', (res.jeonseRatio ? pct(res.jeonseRatio * 100, 1) : '전세가 미입력') + (res.jeonse ? ' · ' + money(res.gap) : '')],
         ['월세 수익률', res.rentYield ? pct(res.rentYield * 100, 2) : '—'],
         ['5단계 의견', res.opinion.label + ' (' + res.opinion.score + '점)' + (res.jeonse ? '' : ' · 전세가 미입력 참고치')],
         ['저평가 판정', m && m.price ? (m.priceBasis || '') : '실거래 없음'],
@@ -904,7 +957,7 @@
       '<span class="ah-state">대기</span></div>' +
       '<div class="ah-row">' +
       '<input class="ah-input" id="ah-input-' + v + '" type="text" autocomplete="off" placeholder="예: 인천 연수구 선학동 340 8동 502호 · 서울 강남구 테헤란로 152 · 2026타경344">' +
-      '<button type="button" class="ah-go" data-gate="주소 조회·자동 분석" id="ah-go-' + v + '">🔎 조회 · 자동분석</button>' +
+      '<button type="button" class="ah-go" data-gate="주소 조회·자동 분석" id="ah-go-' + v + '">조회 · 자동분석</button>' +
       '<button type="button" class="ah-clear" id="ah-clear-' + v + '">지우기</button>' +
       '</div>' +
       '<div class="ah-chips" id="ah-chips-' + v + '">' +
