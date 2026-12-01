@@ -10424,9 +10424,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     opts = opts || {};
     if (SEC_ALIAS[bp]) bp = SEC_ALIAS[bp];
     if (!bp || SEC.indexOf(bp) < 0) bp = 'hub';
+    var changed = bp !== curSec;
     paint(bp);
     if (!opts.keepHash) {
-      try { history.replaceState(null, '', opts.hash || SEC_HASH[bp]); } catch (e) { /* 무시 */ }
+      // 섹터를 옮길 때는 기록을 남겨, 휴대폰 뒤로가기로 직전 섹터·첫 화면으로 돌아오게 합니다.
+      try {
+        if (opts.push && changed) history.pushState(null, '', opts.hash || SEC_HASH[bp]);
+        else history.replaceState(null, '', opts.hash || SEC_HASH[bp]);
+      } catch (e) { /* 무시 */ }
     }
     if (bp === 's6' && !OB.loaded && opts.runOnbid !== false) OB.run();
     if (opts.noScroll) return;
@@ -10448,7 +10453,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (!bp || SEC.indexOf(bp) < 0) return false;
     var target = el || null;
     var same = bp === curSec;
-    showSector(bp, { noScroll: true, hash: '#' + id });
+    showSector(bp, { noScroll: true, hash: '#' + id, push: !!opts.push });
     var y;
     if (target) y = absTop(target) - barHeight();
     else if (bp === 'hub') y = 0;
@@ -10468,7 +10473,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   function bindNav() {
     $$('.bdnav-t').forEach(function (b) {
-      b.onclick = function (e) { e.preventDefault(); showSector(b.getAttribute('data-bp'), { smooth: false }); };
+      b.onclick = function (e) { e.preventDefault(); showSector(b.getAttribute('data-bp'), { smooth: false, push: true }); };
     });
     document.addEventListener('click', function (e) {
       var t = e.target;
@@ -10479,7 +10484,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var href = a.getAttribute('href') || '';
       if (href === '#' || href.charAt(0) !== '#' || href.charAt(1) === '!') return;
       if (a.id === 'adminLink') return;
-      if (goAnchor(href)) { closeLayers(a); e.preventDefault(); }
+      if (goAnchor(href, { push: true })) { closeLayers(a); e.preventDefault(); }
     }, false);
     // 첫 화면(추천 물건) 필터의 온비드 바로가기 → 중개사·공매 섹터
     var go = $('#pfOnbidGo');
@@ -10487,7 +10492,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       e.preventDefault();
       var chip = $('#pfRegion .pf-chip.on');
       var r = chip ? chip.getAttribute('data-region') : 'all';
-      showSector('s6', { noScroll: true });
+      showSector('s6', { noScroll: true, push: true });
       OB.setRegion(r === '인천' ? '인천' : (r === '경기' ? '경기' : '서울'), null);
       setTimeout(function () { OB.run(); }, 200);
       setTimeout(function () { var p = $('#onbidPanel'); if (p) scrollToY(absTop(p) - barHeight(), true); }, 420);
@@ -11090,6 +11095,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     showSector('hub', { noScroll: true, keepHash: true });
   }
   window.addEventListener('hashchange', routeHash);
+  window.addEventListener('popstate', function () { routeHash(true); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
