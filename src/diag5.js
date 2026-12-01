@@ -60,11 +60,11 @@
           { k: 'bidRate', label: '예상 낙찰가율', kind: 'num', def: 85, unit: '%' }
         ] },
         { group: '권리·비용', rows: [
-          { k: 'maxClaim', label: '채권최고액', kind: 'money', def: 360000000,
+          { k: 'maxClaim', label: '채권최고액 (등기부상 빚 최대 한도)', kind: 'money', def: 360000000,
             need: '등기부등본의 채권최고액(근저당)을 넣어 주세요 · 근저당이 없으면 0' },
-          { k: 'senior', label: '선순위 채권·보증금', kind: 'money', def: 0 },
+          { k: 'senior', label: '선순위 빚·보증금 (나보다 먼저 받는 돈)', kind: 'money', def: 0 },
           { k: 'deposit', label: '임차보증금', kind: 'money', def: 0 },
-          { k: 'takeDeposit', label: '보증금 인수', kind: 'select', def: 'no', options: [['no', '인수 없음(소멸)'], ['yes', '인수함']] },
+          { k: 'takeDeposit', label: '보증금 인수', kind: 'select', def: 'no', options: [['no', '인수 없음(내가 안 갚음)'], ['yes', '인수함(내가 돌려줘야 함)']] },
           { k: 'taxRate', label: '취득세율', kind: 'num', def: 4.6, unit: '%' },
           { k: 'regRate', label: '등기·이전비율', kind: 'num', def: 1.4, unit: '%' },
           { k: 'evict', label: '명도비', kind: 'money', def: 3000000 },
@@ -112,6 +112,8 @@
             ['명도비', won(s.evict)], ['실사·기타', won(s.dd)], ['인수 보증금', deposit],
             ['매도 수수료', fee]],
           profit: profit, roi: roi, annual: roi * 12 / months,
+          deal: { market: won(s.market), buy: bid, gain: won(s.market) - bid, profit: profit, roi: roi, kind: 'auction',
+            depositRate: 10, deposit: Math.round(minPrice * 0.1), assumeDeposit: deposit },
           notes: []
         };
       }
@@ -242,6 +244,7 @@
           cost: [['매매가', price], ['취득세', acq], ['등기·이전', reg], ['대출이자', interest],
             ['실사·기타', won(s.other)], ['매도 수수료', fee]],
           profit: profit, roi: roi, annual: roi * 12 / Math.max(1, n(s.months)),
+          deal: { market: won(s.market), buy: price, gain: won(s.market) - price, profit: profit, roi: roi, kind: 'buy' },
           notes: ['임대수익은 보증금 운용수익을 뺀 월세만 계산했습니다. 실제 수익률은 세금·수선비·공실에 따라 달라집니다.']
         };
       }
@@ -313,7 +316,7 @@
   var state = {
     type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
-    caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false,
+    caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false, must: {},
     paste: null, roadAddr: '', marketBlocked: false
   };
   var root = null;
@@ -424,15 +427,15 @@
       '.ds-eb p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#334155}',
       '.ds-eb .ds-eb-price{margin-top:12px;padding:12px 14px;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0}',
       '.ds-eb .ds-eb-price b{font-size:24px;font-weight:900;color:#15803D;letter-spacing:-.03em}',
-      '.ds-eb .ds-eb-price s{color:#94A3B8;font-size:13px;margin-left:6px}',
+      '.ds-eb .ds-eb-price s{color:#475569;font-size:13px;margin-left:6px}',
       '.ds-eb .ds-eb-price span{display:block;font-size:11.5px;color:#166534;font-weight:700;margin-top:2px}',
       '.ds-eb ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.75;color:#334155}',
       '.ds-eb .ds-eb-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}',
       '.ds-eb a.ds-eb-btn{display:block;text-align:center;text-decoration:none;padding:11px 12px;border-radius:10px;font-size:13.5px;font-weight:800}',
       '.ds-eb a.pri{background:#15803D;color:#fff}',
       '.ds-eb a.sec{background:#F1F5F9;color:#0F172A;border:1px solid #CBD5E1}',
-      '.ds-eb .ds-eb-x{position:absolute;top:10px;right:12px;border:0;background:transparent;font-size:20px;color:#94A3B8;cursor:pointer}',
-      '.ds-eb .ds-eb-foot{margin-top:10px;font-size:11px;color:#94A3B8;text-align:center}'
+      '.ds-eb .ds-eb-x{position:absolute;top:10px;right:12px;border:0;background:transparent;font-size:20px;color:#475569;cursor:pointer}',
+      '.ds-eb .ds-eb-foot{margin-top:10px;font-size:11px;color:#475569;text-align:center}'
     ].join('\n');
     doc.head.appendChild(st);
   }
@@ -642,7 +645,7 @@
     '.ds-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}',
     '.ds-tbl th{background:#F1F5F9;border-bottom:1.5px solid #94A3B8;padding:5px 4px;font-weight:900;color:#334155;font-size:11.5px;white-space:nowrap}',
     '.ds-tbl td{border-bottom:1px solid #E2E8F0;padding:5px 4px;font-weight:800;color:#0F172A;text-align:center;font-variant-numeric:tabular-nums;word-break:keep-all}',
-    '.ds-tbl td em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#64748B;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ds-tbl td em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#334155;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.ds-tbl td.money{text-align:right;white-space:nowrap}',
     '.ds-tbl tr:last-child td{border-bottom:0}',
     '.ds-tbl .none{text-align:center;font-weight:800;color:#9A3412;background:#FFF7ED}',
@@ -662,7 +665,50 @@
     '.ds-kv.txt{font-size:14px!important;white-space:normal!important;line-height:1.3}',
     '.ds-need-box{margin-top:8px;padding:10px 12px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.6;word-break:keep-all}',
     '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}.ds-search{height:46px;padding:0 13px;font-size:13.5px}.ds-quick-a{padding:6px 8px;font-size:11.5px}.ds-fact-g{grid-template-columns:1fr}.ds-fact-r{padding:6px 9px}.ds-tbl{font-size:12px}.ds-tbl th,.ds-tbl td{padding:5px 3px}}',
-    '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal{display:none!important}}'
+    /* ── 2026-12-01 동호님 피드백 : 한눈 손익 요약 · 의뢰인 필수 체크 · 주변 중개소 ── */
+    '.ds-deal{margin:0 0 9px;border:2px solid #15803D;border-radius:11px;background:linear-gradient(180deg,#F0FDF4,#FFFFFF);padding:9px 11px 10px;word-break:keep-all}',
+    '.ds-deal-h{font-size:12.5px;font-weight:900;color:#14532D;letter-spacing:-.01em}',
+    '.ds-deal-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;margin-top:5px;font-size:12.5px;font-weight:800;color:#334155}',
+    '.ds-deal-k{font-size:11.5px;font-weight:800;color:#475569}',
+    '.ds-deal-mk{font-size:13.5px;font-weight:900;color:#0F172A;text-decoration:line-through;text-decoration-color:#94A3B8}',
+    '.ds-deal-ar{font-weight:900;color:#15803D}',
+    '.ds-deal-by{font-size:15px;font-weight:900;color:#B91C1C}',
+    '.ds-deal-g{margin-top:6px;font-size:14.5px;font-weight:900;color:#0F172A;line-height:1.45}',
+    '.ds-deal-g b{font-size:17px;font-weight:900;color:#B91C1C;letter-spacing:-.03em}',
+    '.ds-deal-g b.neg{color:#B91C1C}',
+    '.ds-deal-p{margin-top:4px;padding-top:6px;border-top:1px dashed #86EFAC;font-size:14.5px;font-weight:900;color:#0F172A;line-height:1.45}',
+    '.ds-deal-p b{font-size:19px;font-weight:900;letter-spacing:-.035em}',
+    '.ds-deal-p b.pos{color:#047857}',
+    '.ds-deal-p b.neg{color:#B91C1C}',
+    '.ds-deal-p em{display:inline-block;margin-left:6px;font-style:normal;font-size:11.5px;font-weight:900;color:#065F46;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}',
+    '.ds-must{margin:0 0 9px;border:2px solid #B45309;border-radius:11px;background:#FFFBEB;padding:8px 10px 9px;word-break:keep-all}',
+    '.ds-must-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:12.5px;font-weight:900;color:#7C2D12;letter-spacing:-.01em}',
+    '.ds-must-h em{font-style:normal;font-size:10.5px;font-weight:900;color:#92400E;background:#FDE68A;border-radius:999px;padding:1px 7px}',
+    '.ds-must.done{border-color:#15803D;background:#F0FDF4}',
+    '.ds-must.done .ds-must-h{color:#14532D}',
+    '.ds-must.done .ds-must-h em{color:#14532D;background:#DCFCE7}',
+    '.ds-must-l{display:flex;align-items:flex-start;gap:6px;margin-top:5px;font-size:12.5px;font-weight:800;color:#1F2937;line-height:1.5;cursor:pointer}',
+    '.ds-must-l input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:#B45309;cursor:pointer}',
+    '.ds-must-l b{color:#7C2D12;font-weight:900}',
+    '.ds-must-l .ok{color:#047857}',
+    '.ds-must-l .warn{color:#B91C1C}',
+    '.ds-must-l a{color:#1D4ED8;font-weight:900;text-decoration:underline}',
+    '.ds-broker{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;background:#FFF7ED;border:1.5px solid #F97316;color:#9A3412!important;font-size:11.5px;font-weight:900;text-decoration:none!important;white-space:nowrap}',
+    '.ds-broker:hover{background:#FFEDD5}',
+    '.ds-risk{margin:0 0 9px;border:2px solid #15803D;border-radius:11px;background:#F0FDF4;padding:9px 11px 10px;word-break:keep-all}',
+    '.ds-risk.amber{background:#FFFBEB;border-color:#D97706}',
+    '.ds-risk.red{background:#FEF2F2;border-color:#DC2626}',
+    '.ds-risk-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:15px;font-weight:900;color:#14532D;letter-spacing:-.02em}',
+    '.ds-risk.amber .ds-risk-h{color:#92400E}',
+    '.ds-risk.red .ds-risk-h{color:#991B1B}',
+    '.ds-risk-h em{font-style:normal;font-size:10.5px;font-weight:900;color:#14532D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}',
+    '.ds-risk.amber .ds-risk-h em{color:#92400E;background:#FDE68A;border-color:#F59E0B}',
+    '.ds-risk.red .ds-risk-h em{color:#991B1B;background:#FEE2E2;border-color:#FCA5A5}',
+    '.ds-risk-l{margin-top:5px;font-size:13.5px;font-weight:800;color:#1F2937;line-height:1.55}',
+    '.ds-risk-l b{color:#B91C1C}',
+    '.ds-risk-chk{margin-top:5px;font-size:11.5px;font-weight:800;color:#475569;line-height:1.55}',
+    '.ds-risk-chk b{color:#92400E}',
+    '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal,.ds-must{display:none!important}}'
   ].join('\n');
 
   function ensureCss() {
@@ -801,6 +847,7 @@
         '지번을 이미 알면 <b>‘신월동 52-13’</b>처럼 동과 번지를 넣어 주세요.</div>' +
         '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="juso">🔎 주소로 지번 찾기(무료)</button>' +
         '<a class="ds-regpaste" href="https://map.kakao.com/?q=' + encodeURIComponent(rd) + '" target="_blank" rel="noopener">🗺️ 지도에서 지번 보기</a>' +
+        '<a class="ds-broker" href="https://map.kakao.com/link/search/' + encodeURIComponent(rd + ' 공인중개사') + '" target="_blank" rel="noopener">🏢 주변 중개소</a>' +
         '<a class="ds-regpaste" href="https://www.juso.go.kr/" target="_blank" rel="noopener">📮 도로명주소 안내</a></div>');
     } else if (state.lookupState === 'loading') {
       rows.push('<div class="ds-src-row loading">🔎 국토부 실거래가·건축물대장·온비드 공매를 조회하는 중입니다…</div>');
@@ -1482,6 +1529,7 @@
         '<div class="ds-reg-btns">' +
         '<a class="ds-regpaste" href="https://map.kakao.com/?q=' + encodeURIComponent(hint || '') + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>' +
         '<a class="ds-regpaste" href="https://map.naver.com/p/search/' + encodeURIComponent(hint || '') + '" target="_blank" rel="noopener">🧭 네이버지도</a>' +
+        '<a class="ds-broker" href="https://map.kakao.com/link/search/' + encodeURIComponent((hint || '') + ' 공인중개사') + '" target="_blank" rel="noopener">🏢 주변 중개소</a>' +
         '<a class="ds-regpaste" href="https://www.juso.go.kr/" target="_blank" rel="noopener">📮 도로명주소 안내</a>' +
         '<button type="button" class="ds-btn" data-ds="juso-close">닫기</button></div></div>';
       doc.body.appendChild(box);
@@ -2109,6 +2157,20 @@
     });
     root.addEventListener('change', function (e) {
       var t = e.target;
+      // 의뢰인 필수 체크 — 직접 체크한 상태를 기억해 다시 그려도 유지합니다.
+      if (t && t.dataset && t.dataset.dsMust !== undefined && t.type === 'checkbox') {
+        state.must[t.dataset.dsMust] = t.checked;
+        var box2 = root.querySelector('.ds-must');
+        var cnt = box2 ? box2.querySelector('.ds-must-n') : null;
+        if (cnt) {
+          var all = box2.querySelectorAll('input[type="checkbox"]');
+          var on = 0;
+          for (var i2 = 0; i2 < all.length; i2++) if (all[i2].checked) on++;
+          cnt.textContent = String(on);
+          box2.classList.toggle('done', on === all.length && all.length > 0);
+        }
+        return;
+      }
       if (t && t.dataset && (t.dataset.k === 'addr' || t.dataset.k === 'caseNo')) {
         var fv = String(t.value || '').trim();
         if (fv && fv !== state.lastCommit) { state.lastCommit = fv; state.vals[t.dataset.k] = fv; lookupField(t.dataset.k, fv); }
@@ -2155,6 +2217,110 @@
     return def.calc(state.vals);
   }
 
+  // ── 2026-12-01 피드백 : 매수 후 예상 문제점 판정 · 한눈 손익 · 의뢰인 필수 체크
+  function brokerLinks(addr) {
+    var q = String(addr || '').replace(/\s+/g, ' ').trim();
+    if (!q) return '';
+    var kq = encodeURIComponent(q + ' 공인중개사');
+    return '<a class="ds-broker" href="https://map.kakao.com/link/search/' + kq + '" target="_blank" rel="noopener" title="이 주소 주변 공인중개사 위치·전화번호 보기">🏢 카카오맵 주변 중개소</a>' +
+      '<a class="ds-broker" href="https://map.naver.com/p/search/' + kq + '" target="_blank" rel="noopener" title="네이버지도에서 주변 부동산 보기">🏢 네이버 주변 중개소</a>';
+  }
+
+  // 매수(또는 낙찰) 뒤 생길 수 있는 문제를 신호등 3단계로 판정합니다.
+  function riskOf() {
+    var v = state.vals, t = state.type;
+    var checks = ['체납 관리비', '집 비우는 사람(점유자)', '미등기·위반건축물'];
+    if (t === 'auction') {
+      var assume = v.takeDeposit === 'yes' ? won(v.deposit) : 0;
+      if (assume) {
+        return { lv: 'red', label: '위험 · 추가 부담 있음',
+          line: '떠안아야 할 <b>임차보증금 ' + won2(assume) + '</b>이 있습니다. 낙찰 뒤 내 돈으로 돌려줘야 하니 실투자금에 넣어 계산했습니다.',
+          chk: '등기부·매각물건명세서로 선순위 보증금·미소멸 권리가 더 있는지 꼭 대조하세요 (인수는 내 부담).' };
+      }
+      if (v.senior && won(v.senior) > 0) {
+        return { lv: 'amber', label: '주의 · 현장 확인 필요',
+          line: '입력하신 <b>선순위 채권·보증금 ' + won2(won(v.senior)) + '</b>이 있습니다. 배당으로 사라지는 권리인지, 내가 떠안는 권리인지 등기부로 구분해야 합니다.',
+          chk: '확인 필요: ' + checks.join(' · ') + ' · 등기부 권리' };
+      }
+      if (!won(v.appraisal) || !won(v.market)) {
+        return { lv: 'amber', label: '주의 · 확인 전 단정 불가',
+          line: '감정가·시세가 비어 있어 권리·수익을 단정할 수 없습니다. 감정가·최저가·시세를 넣으면 다시 판정합니다.',
+          chk: '확인 필요: 등기부 권리 · ' + checks.join(' · ') };
+      }
+      return { lv: 'green', label: '리스크 없음 (입력 조건 기준)',
+        line: '입력하신 조건에서 <b>떠안을 빚·보증금이 없습니다</b>(인수 0원). 낙찰 뒤 예상되는 권리 문제는 확인되지 않았습니다.',
+        chk: '다만 등기부·공매공고문으로 선순위 보증금·미소멸 권리를 마지막으로 대조하고, 현장에서 <b>' + checks.join(' · ') + '</b>을 확인하세요.' };
+    }
+    if (t === 'buy') {
+      return { lv: 'amber', label: '주의 · 등기부·임대차 확인 필요',
+        line: '매수 전 <b>등기부(근저당·가압류·보증금)</b>와 <b>임대차계약(보증금 반환)</b>을 직접 확인해야 합니다. 매매가에 그 빚이 포함돼 있는지가 핵심입니다.',
+        chk: '확인 필요: ' + checks.join(' · ') + ' · 임대차 보증금 반환 의무' };
+    }
+    return null;
+  }
+  function riskHtml() {
+    var r = riskOf();
+    if (!r) return '';
+    var ic = r.lv === 'green' ? '🟢' : (r.lv === 'red' ? '🔴' : '🟡');
+    return '<div class="ds-risk ' + r.lv + '">' +
+      '<div class="ds-risk-h">' + ic + ' 매수 후 예상 문제점 — ' + esc(r.label) + '<em>' + (r.lv === 'green' ? '안전' : (r.lv === 'red' ? '위험' : '주의')) + '</em></div>' +
+      '<div class="ds-risk-l">' + r.line + '</div>' +
+      (r.chk ? '<div class="ds-risk-chk">' + r.chk + '</div>' : '') +
+      '</div>';
+  }
+
+  // 현시세 대비 얼마나 싸게 사는지 · 세금·비용 빼고 얼마 남는지를 한 줄로 보여 줍니다.
+  function renderDeal(d) {
+    if (!d || !(d.market > 0) || !(d.buy > 0)) return '';
+    var gain = Math.round(d.gain);
+    var pf = Math.round(d.profit);
+    var buyWord = d.kind === 'auction' ? '예상 낙찰가' : '매매가';
+    var head = d.kind === 'auction' ? '경매로 사면' : '지금 사면';
+    return '<div class="ds-deal">' +
+      '<div class="ds-deal-h">💰 한눈에 보는 손익 — ' + head + '</div>' +
+      '<div class="ds-deal-r"><span class="ds-deal-k">현시세</span><b class="ds-deal-mk">' + won2(d.market) + '</b>' +
+        '<span class="ds-deal-ar">→</span><span class="ds-deal-k">' + buyWord + '</span><b class="ds-deal-by">' + won2(d.buy) + '</b></div>' +
+      '<div class="ds-deal-g">' + (gain >= 0
+        ? '현시세보다 <b>' + won2(gain) + ' 싸게</b> 삽니다'
+        : '현시세보다 <b>' + won2(-gain) + ' 비싸게</b> 삽니다 — 가격을 다시 확인하세요') + '</div>' +
+      '<div class="ds-deal-p">세금·비용 다 빼고 <b class="' + (pf >= 0 ? 'pos' : 'neg') + '">' + (pf >= 0 ? '+' : '−') + won2(Math.abs(pf)) + '</b> ' + (pf >= 0 ? '남습니다' : '손해입니다') +
+        (d.roi ? '<em>내 돈 대비 ' + (d.roi >= 0 ? '+' : '') + pct(d.roi) + '</em>' : '') + '</div>' +
+      '</div>';
+  }
+
+  // 의뢰인이 입찰 전에 반드시 확인해야 할 항목 — 직접 체크하며 점검합니다.
+  function renderMust() {
+    var v = state.vals, t = state.type;
+    if (t !== 'auction' && t !== 'buy') return '';
+    var items = [];
+    if (t === 'auction') {
+      var assume = v.takeDeposit === 'yes' ? won(v.deposit) : 0;
+      items.push(assume
+        ? ['떠안을 보증금 <b class="warn">' + won2(assume) + ' 인수</b> — 내 돈으로 돌려줘야 함', '']
+        : ['떠안을 빚·보증금 <b class="ok">없음(인수 0원)</b> — 등기부로 마지막 확인', '']);
+      var ap = won(v.appraisal);
+      var minP = ap ? ap * Math.pow(1 - n(v.cutRate) / 100, Math.max(0, n(v.fails))) : 0;
+      items.push([minP
+        ? '입찰보증금 <b>' + won2(Math.round(minP * 0.1)) + '</b> (최저가 ' + won2(Math.round(minP)) + '의 10%) 준비'
+        : '입찰보증금 = 최저입찰가의 <b>10%</b> (재매각은 20%)', '']);
+      items.push(['체납 <b>관리비</b>와 집 비우는 사람(<b>점유자</b>) 확인', '']);
+    } else {
+      items.push(['등기부상 <b>근저당·가압류·보증금</b>이 매매가에 포함됐는지 확인', '']);
+      items.push(['취득세·등기비까지 넣은 <b>내 돈(실투자금)</b> 준비', '']);
+      items.push(['체납 <b>관리비</b>·<b>임대차(세입자)</b> 확인', '']);
+    }
+    items.push(['주변 부동산중개소에서 <b>급매 호가</b> 확인' + brokerLinks(v.addr), 'broker']);
+    var onN = 0;
+    items.forEach(function (it, i) { if (state.must[i]) onN++; });
+    var n0 = '<span class="ds-must-n">' + onN + '</span>/' + items.length;
+    return '<div class="ds-must' + (onN === items.length ? ' done' : '') + '">' +
+      '<div class="ds-must-h">✅ 의뢰인 필수 체크<em>' + n0 + ' 확인</em></div>' +
+      items.map(function (it, i) {
+        return '<label class="ds-must-l"><input type="checkbox" data-ds-must="' + i + '"' + (state.must[i] ? ' checked' : '') + '><span>' + '①②③④⑤⑥'[i] + ' ' + it[0] + '</span></label>';
+      }).join('') +
+      '</div>';
+  }
+
   function paint() {
     if (state.type === 'npl') return;
     var box = root.querySelector('#ds-right');
@@ -2163,13 +2329,16 @@
     var kpiHtml = '<div class="ds-kpis">' + r.kpis.map(function (k) {
       return '<div class="ds-kpi"><div class="ds-kl">' + k[0] + '</div><div class="ds-kv' + (k[3] ? ' ' + k[3] : '') + '">' + k[1] + '</div><div class="ds-ks">' + k[2] + '</div></div>';
     }).join('') + '</div>';
+    var dealHtml = renderDeal(r.deal);
+    var mustHtml = renderMust();
+    var riskHtml0 = riskHtml();
     if (r.nd) {
       // 필수 값이 비어 있으면 숫자를 지어내지 않고 안내만 보여 줍니다.
-      box.innerHTML = kpiHtml + '<div class="ds-need-box">※ ' + esc(r.nd) + '</div>';
+      box.innerHTML = riskHtml0 + dealHtml + mustHtml + kpiHtml + '<div class="ds-need-box">※ ' + esc(r.nd) + '</div>';
       return;
     }
     box.innerHTML =
-      kpiHtml +
+      riskHtml0 + dealHtml + mustHtml + kpiHtml +
       '<div class="ds-box"><div class="ds-h">수입</div>' +
       r.income.map(function (x) { return '<div class="ds-row"><span class="ds-lb">' + x[0] + '</span><span class="ds-v">' + fmt(x[1]) + '</span></div>'; }).join('') +
       '<div class="ds-row tot"><span class="ds-lb">수입 합계</span><span class="ds-v">' + fmt(r.income.reduce(function (a, x) { return a + x[1]; }, 0)) + '</span></div></div>' +
