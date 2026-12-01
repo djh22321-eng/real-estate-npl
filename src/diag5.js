@@ -119,7 +119,7 @@
         return {
           kpis: [
             ['최저입찰가', fmt(minPrice), fmt(s.fails) + '회 유찰 · 저감 ' + fmt(s.cutRate) + '%'],
-            ['예상 낙찰가', fmt(bid), '낙찰가율 ' + fmt(s.bidRate) + '% · 입찰보증금 ' + fmt(bid * dRate / 100) + '(' + dRate + '%)'],
+            ['예상 낙찰가', fmt(bid), '낙찰가율 ' + fmt(s.bidRate) + '%'],
             ['실투자금', fmt(invest), '대출 ' + fmt(loan) + ' 제외 · 이자 ' + fmt(interest) + ' 포함' + (deposit ? ' · 보증금 인수' : '')],
             ['예상 순수익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / months)]
           ],
@@ -129,7 +129,7 @@
             ['보유이자(' + months + '개월)', interest], ['(−) 대출', -loan], ['매도 수수료', fee]],
           profit: profit, roi: roi, annual: roi * 12 / months,
           deal: { market: won(s.market), buy: bid, gain: won(s.market) - bid, profit: profit, roi: roi, kind: 'auction',
-            depositRate: dRate, deposit: Math.round(bid * dRate / 100), assumeDeposit: deposit },
+            depositRate: dRate, deposit: Math.round(minPrice * dRate / 100), assumeDeposit: deposit },
           notes: ['입찰보증금 ' + dRate + '% · 실투자금에 보유이자 ' + fmt(interest) + '원 포함(홈 카드·분석기와 같은 기준)']
         };
       }

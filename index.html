@@ -2858,9 +2858,10 @@ body[data-sec="s7"][data-s7="apply"] [data-s7pane="apply"]{display:block}
       var interest = Math.round(loan * 0.045 * 8 / 12);
       var sell = Math.round(market * 0.95);
       var fee = Math.round(sell * 0.005);
-      var invest = bid + acq + etc + evict + interest;
+      var invest = bid + acq + etc + evict + interest;   // 총투입(대출 포함)
+      var cash = invest - loan;                          // 실투자금(내 돈)
       var profit = sell - fee - invest;
-      var roi = invest ? profit / invest : 0;
+      var roi = cash ? profit / cash : 0;                // 홈 카드·분석기·5종과 같은 기준(자기자본 대비)
       var months = 8;
       var tk = ctx.trade || null;
       var tradeLabel = tk ? (tk.level === 'unit' ? '같은 지번·같은 평형 ' + tk.count + '건'
@@ -2893,17 +2894,17 @@ body[data-sec="s7"][data-s7="apply"] [data-s7pane="apply"]{display:block}
         { t: '임대 또는 매도', s: '1~6개월', d: '불경기에는 매도보다 임대 전환이 유리할 수 있습니다.' }
       ];
       out.metrics = [
-        { lb: '총투입금', vl: won(invest), sb: '대출 빼면 자기자본 ' + won(invest - loan) },
+        { lb: '실투자금(내 돈)', vl: won(cash), sb: '총투입 ' + won(invest) + ' − 대출 ' + won(loan) + ' (이자 포함)' },
         { lb: '예상 순이익', vl: won(profit), sb: '매도 ' + won(sell) + ' − 비용 (8개월)' },
-        { lb: '예상 수익률', vl: (roi * 100).toFixed(1) + '%', sb: '총투입 대비 · 연환산 ' + (roi * 12 / months * 100).toFixed(1) + '%' }
+        { lb: '예상 수익률', vl: (roi * 100).toFixed(1) + '%', sb: '실투자금 대비 · 연환산 ' + (roi * 12 / months * 100).toFixed(1) + '%' }
       ];
-      out.roi = roi; out.months = months; out.invest = invest;
+      out.roi = roi; out.months = months; out.invest = cash;
       out.tradeLabel = tradeLabel; out.realMarket = realMarket; out.srcTxt = srcTxt; out.nonResi = !!ctx.nonResi;
       out.assume = [srcTxt + (realMarket ? ' (평당 ' + num(perPyeong) + '만원)' : ''),
         '전용(대지)면적 ' + num(a) + '㎡' + (ctx.areaFrom === 'bldg' ? ' — 건축물대장 전용면적' : ' — 입력값') + (ctx.unitLabel ? ' (' + ctx.unitLabel + ')' : ''),
         '낙찰가 = 시세의 78%(감정가=시세 가정)', '취득세 4.6% · 등기/기타 1.4% · 명도비 500만원',
         '대출 60% · 연 4.5% · 보유 8개월(보유이자 포함)', '매도가 = 시세의 95% · 매도비 0.5%'];
-      out.memo = '경매·NPL 매입 진단: 시세 ' + won(market) + ', 총투입 ' + won(invest) + '(자기자본 ' + won(invest - loan) + '), 예상 수익률 ' + (roi * 100).toFixed(1) + '%. 권리분석·명도 가능성 검토를 요청합니다.';
+      out.memo = '경매·NPL 매입 진단: 시세 ' + won(market) + ', 실투자금 ' + won(cash) + '(총투입 ' + won(invest) + '), 예상 순이익 ' + won(profit) + ', 예상 수익률 ' + (roi * 100).toFixed(1) + '%. 권리분석·명도 가능성 검토를 요청합니다.';
 
     } else if (sector === 'build') {
       var floorArea = a * 2.0;              // 용적률 200% 가정
@@ -7443,7 +7444,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<span class="hn-top"><b>NEW</b><em>' + R.esc(p.kind) + '</em><span style="margin-left:auto;font-size:10px;font-weight:800;color:#64748B">' + R.esc((p.court || '').replace('지방법원', '지법')) + '</span></span>' +
         '<span class="hn-name">' + R.esc(p.shortName || p.name) + '</span>' +
         '<span class="hn-num">감정 ' + R.wonShort(p.appraisal) + ' → <b>' + R.wonShort(p.minBid) + '</b></span>' +
-        '<span class="hn-kpi"><i>-' + c.discount.toFixed(1) + '%</i> 할인 · 수익률 <b>' + R.pct(c.roi) + '</b></span>' +
+        '<span class="hn-kpi"><i>시세 대비 -' + c.discount.toFixed(1) + '%</i> · 감정가 대비 -' + (p.appraisal ? (100 - c.bid / p.appraisal * 100).toFixed(1) : '0.0') + '% · 수익률 <b>' + R.pct(c.roi) + '</b></span>' +
         '</button>';
     }).join('');
     $$('[data-new]', box).forEach(function (b) {
@@ -8106,6 +8107,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
 </script>
 <!-- BOARDS:JS:END -->
+
 
 
 
@@ -9093,7 +9095,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         return {
           kpis: [
             ['최저입찰가', fmt(minPrice), fmt(s.fails) + '회 유찰 · 저감 ' + fmt(s.cutRate) + '%'],
-            ['예상 낙찰가', fmt(bid), '낙찰가율 ' + fmt(s.bidRate) + '% · 입찰보증금 ' + fmt(bid * dRate / 100) + '(' + dRate + '%)'],
+            ['예상 낙찰가', fmt(bid), '낙찰가율 ' + fmt(s.bidRate) + '%'],
             ['실투자금', fmt(invest), '대출 ' + fmt(loan) + ' 제외 · 이자 ' + fmt(interest) + ' 포함' + (deposit ? ' · 보증금 인수' : '')],
             ['예상 순수익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / months)]
           ],
@@ -9103,7 +9105,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
             ['보유이자(' + months + '개월)', interest], ['(−) 대출', -loan], ['매도 수수료', fee]],
           profit: profit, roi: roi, annual: roi * 12 / months,
           deal: { market: won(s.market), buy: bid, gain: won(s.market) - bid, profit: profit, roi: roi, kind: 'auction',
-            depositRate: dRate, deposit: Math.round(bid * dRate / 100), assumeDeposit: deposit },
+            depositRate: dRate, deposit: Math.round(minPrice * dRate / 100), assumeDeposit: deposit },
           notes: ['입찰보증금 ' + dRate + '% · 실투자금에 보유이자 ' + fmt(interest) + '원 포함(홈 카드·분석기와 같은 기준)']
         };
       }
