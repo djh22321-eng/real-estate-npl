@@ -1386,6 +1386,9 @@
       if (item.evict) v.evict = item.evict;
       if (item.other) v.dd = item.other;
       if (item.market) v.market = item.market;
+      // 채권최고액은 공공데이터에도 사건정보에도 없습니다 — 기본 예시값이 남아 다른 물건의 채권으로 보이지 않게 비웁니다.
+      if (item.maxClaim) v.maxClaim = item.maxClaim;
+      else if ('maxClaim' in v && String(v.maxClaim) === String(d.maxClaim)) v.maxClaim = 0;
     } else if (state.type === 'buy') {
       if (item.low) v.price = item.low;
       if (item.market) v.market = item.market;
