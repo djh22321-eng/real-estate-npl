@@ -8123,11 +8123,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8165,6 +8167,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -12991,6 +12995,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   // 주소를 치고 Enter · 포커스를 옮길 때 · 잠시 멈출 때 · 유형 버튼을 누를 때 바로 조회합니다.
   function run(type, opts) {
+    if (window.LLANO_AUTH && !window.LLANO_AUTH.gate('5종 정밀 계산(경매·NPL·개발·매수·매도)')) return;
     opts = opts || {};
     cur = type || cur;
     var raw = opts.raw === undefined ? (input ? input.value : '') : opts.raw;
