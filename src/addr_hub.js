@@ -783,14 +783,15 @@
     if (!P || !P.state) return null;
     var inp = P.state.input;
     inp.address = m.addrText || m.q;
-    if (m.platArea) { inp.area = String(Math.round(m.platArea * 100) / 100); inp.unit = 'sqm'; }
+    // 대지면적·용도지역은 건축물대장에 있을 때만 채우고, 없으면 비웁니다(예전 값이 새 주소에 붙지 않게).
+    if (m.platArea) { inp.area = String(Math.round(m.platArea * 100) / 100); inp.unit = 'sqm'; } else { inp.area = ''; inp.unit = 'sqm'; }
     var zones = m.zones || [];
     var zoneKey = null;
     zones.forEach(function (z) {
       if (!zoneKey && P.ZONES && P.ZONES[z]) zoneKey = z;
     });
-    if (zoneKey) inp.zone = zoneKey;
-    // 섹터 — 공동주택이면 주거 섹터, 업무·상업이면 근린생활 섹터가 있으면 그대로 둡니다.
+    var zoneKnown = !!zoneKey;
+    if (zoneKnown) inp.zone = zoneKey;
     try {
       var keys = Object.keys(P.SECTORS || {});
       var pick = null;
@@ -798,6 +799,28 @@
       else if (/업무|상업|근린/.test(m.purps || '')) pick = keys.filter(function (k) { return /neigh|office|commerce/.test(k); })[0] || null;
       if (pick) inp.sector = pick;
     } catch (e) { /* 무시 */ }
+    try { if (P.LS && P.LS.set) P.LS.set('permitInput', inp); } catch (e) { /* 무시 */ }
+    if (!zoneKnown || !inp.area) {
+      P.state.result = null;
+      try { global.REP.views.permit(); } catch (e) { /* 무시 */ }
+      var app = document.getElementById('pm-app');
+      var note = '<div class="ah-est" style="margin:12px 0 0"><b>📐 개발·인허가 자동 채움</b>' +
+        '<span>건축물대장에서 <b>' + (inp.area ? '대지면적 ' + num(inp.area) + '㎡' : '대지면적') + '</b>' +
+        (zoneKnown ? ' · <b>' + esc(inp.zone) + '</b>' : '') + ' 을 확인했습니다. ' +
+        (zoneKnown ? '' : '용도지역이 건축물대장에 없어 ') + (!inp.area ? '대지면적이 없어 ' : '') +
+        '자동 계산을 하지 않았습니다 — <b>토지이음</b>에서 대지면적·용도지역을 확인해 넣고 [한눈에 진단]을 누르세요.</span></div>';
+      if (app && !app.querySelector('.ah-est')) app.insertAdjacentHTML('afterbegin', note);
+      return {
+        rows: [
+          ['주소', m.addrText],
+          ['대지면적', inp.area ? num(inp.area) + '㎡' : '건축물대장에 없음 — 토지이음 확인'],
+          ['용도지역', zoneKnown ? inp.zone : '건축물대장에 없음 — 토지이음 확인'],
+          ['자동 계산', '대지면적·용도지역을 넣으면 최대 연면적·절차·필요경비가 바로 계산됩니다']
+        ],
+        checks: ['토지이음에서 용도지역·조례(건폐·용적)·지구단위계획 확인', '지적도로 대지면적·도로 접면 확인',
+          '건축물대장·등기부로 기존 건축물·권리 확인', '설계·감리·공사비 견적 3곳 비교', '인허가 기간을 자금계획에 반영']
+      };
+    }
     try {
       P.state.result = P.compute(inp);
       global.REP.views.permit();
@@ -825,11 +848,17 @@
     var S = roundMan(m.price);
     var area = m.area || 0;
     var age = m.builtYear ? (2026 - m.builtYear) : '';
-    R.setForm('rent', { askPrice: S });
-    R.setForm('three', { askPrice: S, areaPyeong: area ? Math.round(area / PYEONG * 100) / 100 : '', age: age === '' ? '' : age, compPerPyeong: m.perPyeong || '' });
+    // 예전 예시값(월세·보증금·토지가·NOI·공시가)이 새 주소에 붙지 않도록 비웁니다.
+    R.setForm('rent', { askPrice: S, deposit: '', monthlyRent: '', maintenance: '', otherAnnualCost: '' });
+    R.setForm('three', { askPrice: S, areaPyeong: area ? Math.round(area / PYEONG * 100) / 100 : '', age: age === '' ? '' : age, compPerPyeong: m.perPyeong || '', landPrice: '', rebuildCost: '', noi: '' });
     R.setForm('acq', { price: S, area: area ? Math.round(area * 100) / 100 : '', assetType: assetTypeOf(m), houses: 1 });
-    R.setForm('cg', { acquisitionPrice: S, salePrice: S });
-    try { R.runValuation(R.state && R.state.valTab ? R.state.valTab : 'rent'); } catch (e) { /* 무시 */ }
+    R.setForm('cg', { acquisitionPrice: S, salePrice: S, expenses: '' });
+    R.setForm('hold', { officialPrice: '' });
+    // 세금(취득세·양도세·보유세) 탭을 열어 실측 시세·면적으로 바로 계산되게 합니다.
+    var taxBtn = document.querySelector('#val-tabs [data-valtab="tax"]');
+    try { if (taxBtn) taxBtn.click(); else R.runValuation('tax'); } catch (e) { /* 무시 */ }
+    var box = document.getElementById('val-result');
+    if (box && !box.querySelector('.ah-est')) box.insertAdjacentHTML('afterbegin', estimateBanner('평가·세금', m, '취득가액 = 실거래 시세 · 전용면적 = 건축물대장 실측 · 월세·공시가격은 직접 입력'));
     var acq = global.RE.acquisitionTaxDetail({
       price: S, area: area ? Math.round(area * 100) / 100 : 0, assetType: assetTypeOf(m), houses: 1
     });
