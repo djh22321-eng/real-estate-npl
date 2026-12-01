@@ -17534,7 +17534,7 @@ small{font-size:13px}
   function isAdmin() {
     if (lsGet(ADMIN_KEY) === '1') return true;
     if (ssGet(OLD_ADMIN_SESSION) === '1') return true;
-    if (/(^|#|&)admin/.test(hash()) || /[?&]admin=1(&|$)/.test(search())) {
+    if (/(^|#|&)admin\b/.test(hash()) || /[?&]admin=1(&|$)/.test(search())) {
       persistAdmin();
       return true;
     }
@@ -17631,8 +17631,7 @@ small{font-size:13px}
       '.la-chip{white-space:nowrap!important}',
       /* 비회원 안내 띠는 검색창과 같은 줄에 끼지 않게 자기 줄을 씁니다 */
       '[data-la-strip]{flex:0 0 100%!important;width:100%!important;box-sizing:border-box!important;margin:0 0 14px 0!important}'
-    ].join('
-');
+    ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -19896,7 +19895,10 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 .ll-ut-btn:hover,.ll-ut-btn.is-on{background:#ECFDF5;border-color:#15803D;color:#15803D}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:7px 8px!important}
 
-/* ─────────── 상단 툴바 : 시계·날씨·음악·음성인식 4종 항상 표시 + 깔끔한 줄바꿈 ─────────── */
+/* ─────────── 상단 툴바 : 겹침 방지 + 시계·날씨·음악·음성인식 4종 ─────────── */
+#publicTopbar .wrap{height:auto!important;min-height:60px;padding-top:6px!important;padding-bottom:6px!important;flex-wrap:wrap!important;gap:6px 10px!important}
+#publicTopbar .topnav{display:flex;align-items:center;gap:2px!important;flex-wrap:wrap}
+#publicTopbar .topnav a[href="#apply"]{display:none!important}
 #publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:1024px){
   #publicTopbar .wrap{gap:6px!important;flex-wrap:wrap!important}
