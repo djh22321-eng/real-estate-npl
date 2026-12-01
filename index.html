@@ -3913,10 +3913,31 @@ small{font-size:13px}
       if (caseItem && caseItem.caseNo && !j.resolved) { /* 사건번호 안내는 그대로 표시 */ }
       if (!j || j.ok === false) {
         if (j && j.roadName) {
+          // 2026-12-01 : 같은 도로·건물번호에 주소가 여러 개면(예: 인천 연수구 선학로 37)
+          //  서버가 돌려준 후보 지번을 바로 눌러 조회할 수 있게 보여 줍니다.
+          var cands = (j.candidates || []).filter(function (c) { return c && c.jibunAddr; }).slice(0, 6);
+          var chtml = cands.length
+            ? '<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">' + cands.map(function (c, i) {
+                return '<button type="button" class="f1-cand" data-jibun="' + esc(c.jibunAddr || '') + '" ' +
+                  'style="text-align:left;border:1.5px solid #CBD5E1;background:#fff;border-radius:9px;padding:9px 12px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;color:#0F172A;line-height:1.45">' +
+                  '<b style="color:#1D4ED8">' + (i + 1) + '.</b> ' + esc(String(c.roadAddr || c.jibunAddr).replace(/\s*\([^)]*\)\s*$/, '')) +
+                  '<span style="display:block;font-size:13px;font-weight:700;color:#475569;margin-top:2px">지번 ' + esc(c.jibunAddr) + '</span></button>';
+              }).join('') + '</div>'
+            : '';
           setWarn('📮 <b>도로명 주소입니다 — 지번을 자동으로 찾지 못했습니다.</b><br>' +
-            '도로명 주소는 <b>[🔎 주소 찾기]</b>로 지번을 고르거나, 지번 주소로 다시 넣어 주세요.<br>' +
-            '<span style="font-size:13.5px;color:#7C2D12">예: 서울 양천구 신월동 52-13</span><br>' +
+            (cands.length
+              ? '같은 도로·건물번호에 주소가 여러 개입니다. <b>아래에서 맞는 주소를 눌러 주세요.</b>'
+              : '도로명 주소는 <b>[🔎 주소 찾기]</b>로 지번을 고르거나, 지번 주소로 다시 넣어 주세요.<br><span style="font-size:13.5px;color:#7C2D12">예: 서울 양천구 신월동 52-13</span>') +
+            chtml +
             '<button type="button" class="f1-run" style="height:44px;font-size:15px;margin-top:10px;padding:0 18px" id="f1Juso">🔎 주소 찾기(지번 변환)</button>');
+          Array.prototype.forEach.call(outEl.querySelectorAll('.f1-cand'), function (b) {
+            b.onclick = function () {
+              var jb2 = String(b.getAttribute('data-jibun') || '').trim();
+              if (!jb2) return;
+              addrEl.value = jb2;
+              run();
+            };
+          });
           var jb = document.getElementById('f1Juso');
           if (jb) jb.onclick = function () {
             if (window.DIAG5 && DIAG5.openJuso) DIAG5.openJuso();
