@@ -14646,7 +14646,7 @@ table.tbl tr.base td{background:var(--amber-soft)}
           <tr><th>명도비 <span class="mini">집 비우는 비용</span></th><td class="num">${money(plan.eviction)}</td></tr>
           <tr><th>기타비용 (${CZ.cfg.assumptions.otherRate}%)</th><td class="num">${money(plan.other)}</td></tr>
           <tr><th>보유이자</th><td class="num">${money(plan.interest)}</td></tr>
-          <tr><th>예상 매도가 (시세 -${CZ.cfg.assumptions.resaleDiscount}%)</th><td class="num">${money(plan.proceeds)}</td></tr>
+          <tr><th>예상 매도가 (${plan.market && plan.proceeds ? '시세 대비 -' + (Math.round((1 - plan.proceeds / plan.market) * 1000) / 10) + '%' : '시세 -' + CZ.cfg.assumptions.resaleDiscount + '%'})</th><td class="num">${money(plan.proceeds)}</td></tr>
           <tr><th>매도 중개수수료</th><td class="num">- ${money(plan.sellCost)}</td></tr>
           <tr class="on"><th>보수적 마지노선 입찰가</th><td class="num"><b class="gold">${mg ? money(mg) : '—'}</b><br><span class="mini">목표 수익률 ${CZ.cfg.assumptions.targetRoi}% · 이 가격을 넘기면 목표 아래로 떨어집니다${mg && mg > plan.price ? ' (최저가보다 ' + money(mg - plan.price) + ' 위)' : ''}</span></td></tr>
         </table>
