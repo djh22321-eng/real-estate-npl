@@ -14141,7 +14141,12 @@ table.tbl tr.base td{background:var(--amber-soft)}
     (d.special || []).forEach((x) => { if (notes.length < 2) notes.push(x); });
     if (!notes.length) (p.highlights || []).slice(0, 1).forEach((x) => notes.push(x));
     const material = /재매각|미등기|폐문|점유|명도|인도명령|유치권|위반건축|조건부|확약|지분|공매/;
-    if (notes.length && material.test(notes.join(' ') + ' ' + txt)) {
+    if (reauctionOf(p)) {
+      return { lv: 'amber', label: '주의 · 현장 확인 필요',
+        line: '떠안을 빚·보증금은 없지만 <b>재매각</b>이라 <b>입찰보증금 20%</b>가 필요합니다.',
+        items: ['입찰보증금 = 최저가의 20%로 준비', '체납 관리비 · 집 비우는 사람(점유자)'] };
+    }
+    if (notes.length && material.test(notes.join(' '))) {
       return { lv: 'amber', label: '주의 · 현장 확인 필요',
         line: '떠안을 빚·보증금은 없지만 ' + notes.join(' · '),
         items: ['체납 관리비 · 집 비우는 사람(점유자)'] };
