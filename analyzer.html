@@ -18459,8 +18459,17 @@ small{font-size:13px}
       return;
     }
 
-    fetchLookup(q, 6).then(function (j) {
+    // 시·도 없이 도로명만 넣은 경우(예: 테헤란로 152)는 주소정보 API로 지번을 먼저 찾습니다 — 왕복을 줄입니다.
+    var roadOnly = !/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)/.test(q)
+      && /(대로|로|길)\s*\d/.test(q);
+
+    var first = roadOnly
+      ? resolveAndLookup(q).then(function (j3) { return j3 || fetchLookup(q, 6); })
+      : fetchLookup(q, 6);
+
+    first.then(function (j) {
       if (j && j.ok) return j;
+      if (j && j.ambiguous && (j.candidates || []).length) return j;
       // 사건번호 → 등록 물건의 주소로 바꿔 조회
       var cn = caseKey(q);
       if (cn && global.DIAG5 && DIAG5.findCase) {
@@ -18472,8 +18481,9 @@ small{font-size:13px}
           });
         }
       }
-      // 도로명만 넣은 경우 지번으로 다시
-      return resolveAndLookup(q).then(function (j3) { return j3 || j; });
+      if (roadOnly) return j;
+      // 도로명 주소로 보이면 지번으로 다시
+      return resolveAndLookup(q).then(function (j4) { return j4 || j; });
     }).then(function (j) {
       if (!j) { renderError('조회 결과가 비어 있습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
       if (j.ok) { apply(j, q, {}); return; }
@@ -18520,7 +18530,7 @@ small{font-size:13px}
       else if (series) { price = won(series.median); samples = series.count; priceBasis = (series.label || '실거래') + ' 동 전체 ' + series.count + '건 중위(다른 단지·평형 포함)'; }
       if (!area && price) area = (series && series.avgArea) || null;
     }
-    var perPyeong = (price && area) ? Math.round(price / (area / PYEONG)) : ((series && series.perPyeong) || null);
+    var perPyeong = (price && area) ? Math.round(price / (area / PYEONG)) : (nonResi ? null : ((series && series.perPyeong) || null));
     var builtYear = null;
     if (b.useAprDay && String(b.useAprDay).length >= 4) builtYear = parseInt(String(b.useAprDay).slice(0, 4), 10) || null;
 
@@ -18626,6 +18636,8 @@ small{font-size:13px}
     VIEWS.forEach(function (v) {
       var f = document.getElementById('ah-facts-' + v.id);
       if (f) f.innerHTML = '<div class="ah-card ah-loading">🔎 건축물대장 · 국토부 실거래 · 온비드를 조회하는 중입니다…</div>';
+      var r = document.getElementById('ah-report-' + v.id);
+      if (r) r.innerHTML = '';      // 조회 중에 앞 주소의 1장 리포트가 남아 보이지 않게
     });
   }
   function renderError(msg, q) {
