@@ -1269,18 +1269,29 @@
     if (f) f.outerHTML = factsBlock();
   }
 
+  // 시세 고르기 : 1단계(주소 팩트 조회)와 **완전히 같은 규칙**을 씁니다(2026-12-01).
+  //   건물 용도(오피스텔·업무시설 → 오피스텔, 연립·다세대 → 연립, 그 외 → 아파트)에 맞는
+  //   거래 종류를 먼저 보고, 같은 지번·같은 평형 > 같은 지번 > 동 전체 순으로 고릅니다.
+  //   (예전에는 모든 종류를 같은 등급으로 점수만 매겨서, 오피스텔 건물에 아파트 동 전체 중위
+  //    (역삼동 677-12: 아파트 14.2억)가 잡혀 1단계의 오피스텔 시세(2.98억)와 달라졌습니다.)
+  function tradeKind(j) {
+    var b = (j && j.bldg) || {};
+    var txt = String(b.mainPurps || '') + ' ' + String(b.etcPurps || '') + ' ' +
+      String((j && j.unit && j.unit.unitBldNm) || '') + ' ' + String(b.name || '');
+    if (/오피스텔|업무시설/.test(txt)) return 'offi';
+    if (/연립|다세대|빌라/.test(txt)) return 'rh';
+    return 'apt';
+  }
+
   function bestTrade(j) {
     var t = (j && j.trades) || {};
-    var rank = { unit: 3, jibun: 2, dong: 1 };
-    var best = null, bestScore = -1;
-    ['apt', 'offi', 'rh'].forEach(function (k, idx) {
-      var s = tradeStat(t[k]);
-      if (!s || !s.ok || !s.median) return;
-      // 같은 지번·같은 평형 > 같은 지번 > 동 전체. 동률이면 아파트 → 오피스텔 → 연립 순서.
-      var score = (rank[s.kind] || 1) * 1000 + (s.count >= 3 ? 300 : s.count) - idx * 0.5;
-      if (score > bestScore) { bestScore = score; best = s; }
-    });
-    return best;
+    var hint = tradeKind(j);
+    var order = hint === 'offi' ? ['offi', 'rh', 'apt'] : (hint === 'rh' ? ['rh', 'apt', 'offi'] : ['apt', 'rh', 'offi']);
+    for (var i = 0; i < order.length; i++) {
+      var s = tradeStat(t[order[i]]);
+      if (s && s.ok && s.median) return s;
+    }
+    return null;
   }
 
   // 거래 통계에서 "이 물건 기준" 값을 골라냅니다.
