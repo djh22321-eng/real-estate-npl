@@ -10,7 +10,7 @@
 #diag #dSheetAddr:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 3px rgba(21,128,61,.18)}
 #diag .d-types{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 #diag .d-types button{height:58px;border:1.5px solid #94A3B8;background:#FFFFFF;border-radius:10px;font-size:14.5px;font-weight:900;color:#0F172A;transition:.15s;line-height:1.15}
-#diag .d-types button em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#475569;margin-top:3px}
+#diag .d-types button em{display:block;font-style:normal;font-size:13px;font-weight:700;color:#475569;margin-top:3px}
 #diag .d-types button:hover{border-color:#15803D;background:#F0FDF4}
 #diag .d-types button.on{background:#0F2A24;border-color:#0F2A24;color:#FFFFFF}
 #diag .d-types button.on em{color:#A7E3C4}
@@ -48,17 +48,17 @@
 .ds-kpi:nth-child(2) .ds-kv{color:#0F172A}
 .ds-kpi:nth-child(3) .ds-kv{color:#0F172A}
 .ds-kpi:nth-child(4) .ds-kv{color:#B91C1C}
-.ds-kpi .ds-ks{font-size:11.5px;color:#475569;margin-top:2px;line-height:1.4;font-weight:700}
+.ds-kpi .ds-ks{font-size:13.5px;color:#475569;margin-top:2px;line-height:1.4;font-weight:700}
 .ds-note-box{font-size:12px;color:#334155;line-height:1.6;background:#F8FAFC;border:1px dashed #94A3B8;padding:9px 11px;border-radius:7px;font-weight:600}
 .ds-media{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .ds-ph{position:relative;height:130px;border:1.5px solid #475569;background:#F8FAFC;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
 .ds-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ds-empty2{font-size:13px;color:#475569;text-align:center;line-height:1.7;font-weight:800}
-.ds-empty2 span{font-size:11.5px;font-weight:700}
-.ds-cap{position:absolute;left:0;bottom:0;background:#0F2A24;color:#fff;font-size:11px;font-weight:800;padding:2px 9px}
-.ds-pick{position:absolute;right:5px;top:5px;background:#FFFFFF;border:1px solid #94A3B8;border-radius:5px;font-size:11px;font-weight:800;padding:2px 7px;color:#0F2A24;cursor:pointer}
+.ds-empty2 span{font-size:13.5px;font-weight:700}
+.ds-cap{position:absolute;left:0;bottom:0;background:#0F2A24;color:#fff;font-size:13px;font-weight:800;padding:2px 9px}
+.ds-pick{position:absolute;right:5px;top:5px;background:#FFFFFF;border:1px solid #94A3B8;border-radius:5px;font-size:13px;font-weight:800;padding:2px 7px;color:#0F2A24;cursor:pointer}
 .ds-pick input{display:none}
-.ds-foot{font-size:11px;color:#475569;margin-top:9px;line-height:1.55;font-weight:600}
+.ds-foot{font-size:13px;color:#475569;margin-top:9px;line-height:1.55;font-weight:600}
 .ds-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
 .ds-btn{height:40px;padding:0 15px;border-radius:9px;border:1.5px solid #94A3B8;background:#FFFFFF;font-size:13.5px;font-weight:800;color:#0F2A24;cursor:pointer}
 .ds-btn:hover{background:#F0FDF4;border-color:#15803D}
@@ -92,28 +92,28 @@
   .ds-row{padding:2.5px 8px;min-height:22px;font-size:12.5px}
   .ds-left,.ds-right{gap:7px}
   .ds-kpi{padding:7px 9px}
-  .ds-kpi .ds-kl{font-size:11px}
+  .ds-kpi .ds-kl{font-size:13px}
   .ds-kpi .ds-kv{font-size:16px}
-  .ds-kpi .ds-ks{font-size:10.5px}
-  .ds-note-box{font-size:10.5px;padding:6px 8px;line-height:1.5}
-  .ds-foot{font-size:9.5px;margin-top:6px}
+  .ds-kpi .ds-ks{font-size:13px}
+  .ds-note-box{font-size:13px;padding:6px 8px;line-height:1.5}
+  .ds-foot{font-size:12.5px;margin-top:6px}
 }
 
 /* 공공데이터 자동 조회 결과 · 출처 (2026-11-30 Cloudflare Worker 연결) */
 .ds-src{margin-top:10px;border:1.5px solid #15803D;background:#F0FDF4;border-radius:8px;padding:9px 12px 10px;font-size:12.5px;color:#0F172A;line-height:1.6}
-.ds-src-tag{display:inline-block;background:#15803D;color:#fff;font-size:11px;font-weight:900;padding:2px 9px;border-radius:20px;margin-bottom:6px}
+.ds-src-tag{display:inline-block;background:#15803D;color:#fff;font-size:13px;font-weight:900;padding:2px 9px;border-radius:20px;margin-bottom:6px}
 .ds-src-list{margin:0;padding-left:16px}
 .ds-src-list li{margin:2px 0}
 .ds-src-row{margin-top:4px;color:#334155}
 .ds-src-row.loading{font-weight:800;color:#15803D}
 .ds-src-row.err{font-weight:800;color:#B91C1C}
-.ds-src-row.from{font-size:11.5px;color:#475569}
+.ds-src-row.from{font-size:13.5px;color:#475569}
 .ds-src-ob{margin:2px 0 0;padding-left:16px;font-size:12px}
 .ds-src-ob li{margin:2px 0}
 .ds-src-ob b{color:#15803D;font-weight:800}
 .ds-btn.load{background:#F0FDF4;border-color:#15803D;color:#14532D}
 @media print{.ds-src{page-break-inside:avoid}}
-.ds-same{display:inline-block;background:#15803D;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:12px;margin-left:4px;vertical-align:2px}
+.ds-same{display:inline-block;background:#15803D;color:#fff;font-style:normal;font-size:13px;font-weight:900;padding:1px 6px;border-radius:12px;margin-left:4px;vertical-align:2px}
 
 /* 조회 전·실패 안내 — 표 안 숫자가 이 주소의 값이 아님을 밝힘 */
 .ds-paper-note{margin:8px 0 0;padding:9px 12px;border-radius:9px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:12px;font-weight:700;line-height:1.6}

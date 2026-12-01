@@ -434,25 +434,25 @@
     var st = doc.createElement('style');
     st.id = 'ds-trial-style';
     st.textContent = [
-      '.ds-trial{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:999px;background:#ECFDF5;color:#15803D;border:1px solid #A7F3D0;font-size:11.5px;font-weight:800;white-space:nowrap}',
+      '.ds-trial{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:999px;background:#ECFDF5;color:#15803D;border:1px solid #A7F3D0;font-size:13.5px;font-weight:800;white-space:nowrap}',
       '.ds-trial.off{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}',
       '.ds-trial.member{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}',
       '.ds-eb-wrap{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}',
       '.ds-eb{width:100%;max-width:430px;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.35);padding:22px 20px 18px;font-family:inherit;color:#0F172A}',
       '.ds-eb h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.4}',
-      '.ds-eb .ds-eb-badge{display:inline-block;background:#DC2626;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px;margin-bottom:8px}',
+      '.ds-eb .ds-eb-badge{display:inline-block;background:#DC2626;color:#fff;font-size:13px;font-weight:900;border-radius:999px;padding:3px 10px;margin-bottom:8px}',
       '.ds-eb p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#334155}',
       '.ds-eb .ds-eb-price{margin-top:12px;padding:12px 14px;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0}',
       '.ds-eb .ds-eb-price b{font-size:24px;font-weight:900;color:#15803D;letter-spacing:-.03em}',
       '.ds-eb .ds-eb-price s{color:#475569;font-size:13px;margin-left:6px}',
-      '.ds-eb .ds-eb-price span{display:block;font-size:11.5px;color:#166534;font-weight:700;margin-top:2px}',
+      '.ds-eb .ds-eb-price span{display:block;font-size:13.5px;color:#166534;font-weight:700;margin-top:2px}',
       '.ds-eb ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.75;color:#334155}',
       '.ds-eb .ds-eb-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}',
       '.ds-eb a.ds-eb-btn{display:block;text-align:center;text-decoration:none;padding:11px 12px;border-radius:10px;font-size:13.5px;font-weight:800}',
       '.ds-eb a.pri{background:#15803D;color:#fff}',
       '.ds-eb a.sec{background:#F1F5F9;color:#0F172A;border:1px solid #CBD5E1}',
       '.ds-eb .ds-eb-x{position:absolute;top:10px;right:12px;border:0;background:transparent;font-size:20px;color:#475569;cursor:pointer}',
-      '.ds-eb .ds-eb-foot{margin-top:10px;font-size:11px;color:#475569;text-align:center}'
+      '.ds-eb .ds-eb-foot{margin-top:10px;font-size:13px;color:#475569;text-align:center}'
     ].join('\n');
     doc.head.appendChild(st);
   }
@@ -608,15 +608,15 @@
     '.ds-addrwrap{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;justify-content:flex-end}',
     '.ds-addrwrap .ds-in.txt{width:auto;flex:1;min-width:110px}',
     '.ds-row-addr{flex-wrap:wrap}',
-    '.ds-lk{border:1.5px solid #15803D;background:#F0FDF4;color:#14532D;font:inherit;font-size:11.5px;font-weight:900;border-radius:7px;padding:3px 8px;cursor:pointer;line-height:1.2;white-space:nowrap;flex:none}',
+    '.ds-lk{border:1.5px solid #15803D;background:#F0FDF4;color:#14532D;font:inherit;font-size:13.5px;font-weight:900;border-radius:7px;padding:3px 8px;cursor:pointer;line-height:1.2;white-space:nowrap;flex:none}',
     '.ds-lk:hover{background:#DCFCE7}',
     '.ds-lk:active{transform:translateY(1px)}',
     '.ds-src{position:relative}',
-    '.ds-src .ds-lk.re{position:absolute;top:7px;right:9px;font-size:11px;padding:3px 8px}',
+    '.ds-src .ds-lk.re{position:absolute;top:7px;right:9px;font-size:13px;padding:3px 8px}',
     '.ds-src-hit{margin:2px 0 6px;padding:6px 9px;background:#DCFCE7;border:1px solid #15803D;border-radius:7px;font-weight:800;color:#14532D;word-break:keep-all}',
-    '.ds-src-hit span{display:block;font-weight:700;color:#334155;font-size:11.5px;margin-top:2px}',
+    '.ds-src-hit span{display:block;font-weight:700;color:#334155;font-size:13.5px;margin-top:2px}',
     '.ds-src-row.ds-unit{margin:2px 0 4px;padding:6px 9px;background:#EFF6FF;border:1px solid #1D4ED8;border-radius:7px;font-weight:800;color:#1E3A8A;word-break:keep-all}',
-    '.ds-src-row.ds-unit em{font-style:normal;font-size:11px;font-weight:700;color:#475569;margin-left:4px}',
+    '.ds-src-row.ds-unit em{font-style:normal;font-size:13px;font-weight:700;color:#475569;margin-left:4px}',
     '.ds-src-row.ds-hit{margin:2px 0 6px;padding:7px 9px;background:#F0FDF4;border:1.5px solid #15803D;border-radius:7px;font-weight:800;color:#14532D;word-break:keep-all}',
     '.ds-src-row.ds-hit b{color:#0F2A24}',
     '.ds-src-row.warn{margin:2px 0 6px;padding:6px 9px;background:#FFF7ED;border:1px solid #C2410C;border-radius:7px;font-weight:800;color:#9A3412;word-break:keep-all}',
@@ -635,36 +635,36 @@
     '.ds-reg-rep{margin-top:10px;font-size:12.5px;line-height:1.6}',
     '.ds-reg-ok{padding:8px 10px;background:#F0FDF4;border:1px solid #15803D;border-radius:8px;color:#14532D;font-weight:800;word-break:keep-all}',
     '.ds-reg-miss{margin-top:6px;padding:7px 10px;background:#FFF7ED;border:1px solid #C2410C;border-radius:8px;color:#9A3412;font-weight:800;word-break:keep-all}',
-    '.ds-reg-note{margin-top:6px;font-size:11.5px;color:#475569}',
+    '.ds-reg-note{margin-top:6px;font-size:13.5px;color:#475569}',
     '.ds-reg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
     '.ds-searchwrap{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
     '.ds-searchwrap #dSheetAddr,.ds-searchwrap #c5Addr{flex:1 1 auto!important;width:auto!important;min-width:0}',
     /* 그리드 칸(min-width:auto)이 100% 입력칸+버튼 폭을 밀어내 390px에서 30px 넘치던 문제 — 칸을 0부터 줄어들게 */
     '.d-sheet-bar>*,.c5-bar>*{min-width:0}',
     '.ds-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;padding:8px 9px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:9px}',
-    '.ds-quick-lb{font-size:11.5px;font-weight:900;color:#0F2A24;margin-right:2px}',
+    '.ds-quick-lb{font-size:13.5px;font-weight:900;color:#0F2A24;margin-right:2px}',
     '.ds-quick-a{display:inline-block;padding:6px 10px;border:1.5px solid #15803D;border-radius:8px;background:#fff;color:#14532D;font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap}',
     '.ds-quick-a:hover{background:#F0FDF4}',
-    '.ds-quick-cp{border:1.5px solid #94A3B8;background:#fff;color:#334155;border-radius:8px;padding:5px 9px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}',
+    '.ds-quick-cp{border:1.5px solid #94A3B8;background:#fff;color:#334155;border-radius:8px;padding:5px 9px;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap}',
     '.ds-quick-cp:hover{background:#F1F5F9}',
-    '.ds-quick-note{flex:1 1 100%;font-size:11.5px;font-weight:800;color:#15803D;line-height:1.5;word-break:keep-all}',
+    '.ds-quick-note{flex:1 1 100%;font-size:13.5px;font-weight:800;color:#15803D;line-height:1.5;word-break:keep-all}',
     '.ds-quick-note:empty{display:none}',
     '.ds-fact{margin:0 0 9px;border:1.5px solid #15803D;border-radius:10px;background:#fff;overflow:hidden}',
     '.ds-fact-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 8px;padding:7px 11px;background:#F0FDF4;border-bottom:1px solid #BBE5C9;font-size:13px;font-weight:900;color:#14532D;word-break:keep-all}',
-    '.ds-fact-h span{font-size:11px;font-weight:800;color:#15803D;white-space:normal;text-align:right;flex:1 1 160px;min-width:0;word-break:keep-all;line-height:1.5}',
+    '.ds-fact-h span{font-size:13px;font-weight:800;color:#15803D;white-space:normal;text-align:right;flex:1 1 160px;min-width:0;word-break:keep-all;line-height:1.5}',
     '.ds-fact-g{display:grid;grid-template-columns:1fr 1fr;gap:0}',
     '.ds-fact-r{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 11px;border-bottom:1px solid #E2E8F0;font-size:12.5px;min-width:0}',
     '.ds-fact-r .k{color:#475569;font-weight:800;white-space:nowrap;flex:none}',
     '.ds-fact-r .v{color:#0F172A;font-weight:900;text-align:right;word-break:keep-all;min-width:0}',
-    '.ds-fact-r .v em{font-style:normal;font-size:11px;font-weight:800;color:#475569}',
-    '.ds-fact-n{padding:7px 11px;font-size:11.5px;color:#334155;font-weight:700;line-height:1.55;background:#F8FAFC;word-break:keep-all}',
+    '.ds-fact-r .v em{font-style:normal;font-size:13px;font-weight:800;color:#475569}',
+    '.ds-fact-n{padding:7px 11px;font-size:13.5px;color:#334155;font-weight:700;line-height:1.55;background:#F8FAFC;word-break:keep-all}',
     '.ds-fact-n b{color:#0F172A}',
-    '.ds-fact-sub{padding:6px 11px;font-size:11.5px;color:#334155;line-height:1.75;background:#F8FAFC;border-top:1px solid #E2E8F0;word-break:keep-all}',
+    '.ds-fact-sub{padding:6px 11px;font-size:13.5px;color:#334155;line-height:1.75;background:#F8FAFC;border-top:1px solid #E2E8F0;word-break:keep-all}',
     '.ds-fact-sub b{color:#0F172A}',
     '.ds-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}',
-    '.ds-tbl th{background:#F1F5F9;border-bottom:1.5px solid #94A3B8;padding:5px 4px;font-weight:900;color:#334155;font-size:11.5px;white-space:nowrap}',
+    '.ds-tbl th{background:#F1F5F9;border-bottom:1.5px solid #94A3B8;padding:5px 4px;font-weight:900;color:#334155;font-size:13.5px;white-space:nowrap}',
     '.ds-tbl td{border-bottom:1px solid #E2E8F0;padding:5px 4px;font-weight:800;color:#0F172A;text-align:center;font-variant-numeric:tabular-nums;word-break:keep-all}',
-    '.ds-tbl td em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#334155;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ds-tbl td em{display:block;font-style:normal;font-size:13px;font-weight:700;color:#334155;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.ds-tbl td.money{text-align:right;white-space:nowrap}',
     '.ds-tbl tr:last-child td{border-bottom:0}',
     '.ds-tbl .none{text-align:center;font-weight:800;color:#9A3412;background:#FFF7ED}',
@@ -675,21 +675,21 @@
     '.ds-search:active{transform:translateY(1px)}',
     '.ds-needbar{margin:6px 0 8px;padding:8px 10px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.55;word-break:keep-all}',
     '.ds-needbar b{color:#7C2D12}',
-    '.ds-needbar.pre{background:#F1F5F9;border-color:#94A3B8;color:#334155}',
+    '.ds-needbar.pre{background:#F1F5F9;border-color:#475569;color:#334155}',
     '.ds-needbar.pre b{color:#0F172A}',
-    '.ds-need{margin:-2px 0 5px;font-size:11px;font-weight:800;color:#C2410C;line-height:1.4;word-break:keep-all}',
+    '.ds-need{margin:-2px 0 5px;font-size:13px;font-weight:800;color:#C2410C;line-height:1.4;word-break:keep-all}',
     '.ds-in.need{background:#FFF7ED;border-bottom-color:#C2410C}',
-    '.ds-eg{font-style:normal;font-size:10px;font-weight:900;color:#9A3412;background:#FFEDD5;border:1px solid #FDBA74;border-radius:5px;padding:1px 4px;margin-left:4px}',
-    '.ds-gnote{padding:5px 7px;margin:0 0 4px;font-size:10.5px;font-weight:800;color:#9A3412;background:#FFF7ED;border-bottom:1px solid #FDBA74;line-height:1.45;word-break:keep-all}',
+    '.ds-eg{font-style:normal;font-size:12.5px;font-weight:900;color:#9A3412;background:#FFEDD5;border:1px solid #FDBA74;border-radius:5px;padding:1px 4px;margin-left:4px}',
+    '.ds-gnote{padding:5px 7px;margin:0 0 4px;font-size:13px;font-weight:800;color:#9A3412;background:#FFF7ED;border-bottom:1px solid #FDBA74;line-height:1.45;word-break:keep-all}',
     '.ds-kv.txt{font-size:14px!important;white-space:normal!important;line-height:1.3}',
     '.ds-need-box{margin-top:8px;padding:10px 12px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.6;word-break:keep-all}',
-    '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:11px}.ds-search{height:46px;padding:0 13px;font-size:13.5px}.ds-quick-a{padding:6px 8px;font-size:11.5px}.ds-fact-g{grid-template-columns:1fr}.ds-fact-r{padding:6px 9px}.ds-tbl{font-size:12px}.ds-tbl th,.ds-tbl td{padding:5px 3px}}',
+    '@media(max-width:640px){.ds-row-addr .ds-addrwrap{flex:1 1 100%;margin-top:2px}.ds-lk{padding:4px 7px;font-size:13px}.ds-search{height:46px;padding:0 13px;font-size:13.5px}.ds-quick-a{padding:6px 8px;font-size:13.5px}.ds-fact-g{grid-template-columns:1fr}.ds-fact-r{padding:6px 9px}.ds-tbl{font-size:12px}.ds-tbl th,.ds-tbl td{padding:5px 3px}}',
     /* ── 2026-12-01 동호님 피드백 : 한눈 손익 요약 · 의뢰인 필수 체크 · 주변 중개소 ── */
     '.ds-deal{margin:0 0 9px;border:2px solid #15803D;border-radius:11px;background:linear-gradient(180deg,#F0FDF4,#FFFFFF);padding:9px 11px 10px;word-break:keep-all}',
     '.ds-deal-h{font-size:12.5px;font-weight:900;color:#14532D;letter-spacing:-.01em}',
     '.ds-deal-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;margin-top:5px;font-size:12.5px;font-weight:800;color:#334155}',
-    '.ds-deal-k{font-size:11.5px;font-weight:800;color:#475569}',
-    '.ds-deal-mk{font-size:13.5px;font-weight:900;color:#0F172A;text-decoration:line-through;text-decoration-color:#94A3B8}',
+    '.ds-deal-k{font-size:13.5px;font-weight:800;color:#475569}',
+    '.ds-deal-mk{font-size:13.5px;font-weight:900;color:#0F172A;text-decoration:line-through;text-decoration-color:#475569}',
     '.ds-deal-ar{font-weight:900;color:#15803D}',
     '.ds-deal-by{font-size:15px;font-weight:900;color:#B91C1C}',
     '.ds-deal-g{margin-top:6px;font-size:14.5px;font-weight:900;color:#0F172A;line-height:1.45}',
@@ -699,10 +699,10 @@
     '.ds-deal-p b{font-size:19px;font-weight:900;letter-spacing:-.035em}',
     '.ds-deal-p b.pos{color:#047857}',
     '.ds-deal-p b.neg{color:#B91C1C}',
-    '.ds-deal-p em{display:inline-block;margin-left:6px;font-style:normal;font-size:11.5px;font-weight:900;color:#065F46;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}',
+    '.ds-deal-p em{display:inline-block;margin-left:6px;font-style:normal;font-size:13.5px;font-weight:900;color:#065F46;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}',
     '.ds-must{margin:0 0 9px;border:2px solid #B45309;border-radius:11px;background:#FFFBEB;padding:8px 10px 9px;word-break:keep-all}',
     '.ds-must-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:12.5px;font-weight:900;color:#7C2D12;letter-spacing:-.01em}',
-    '.ds-must-h em{font-style:normal;font-size:10.5px;font-weight:900;color:#92400E;background:#FDE68A;border-radius:999px;padding:1px 7px}',
+    '.ds-must-h em{font-style:normal;font-size:13px;font-weight:900;color:#92400E;background:#FDE68A;border-radius:999px;padding:1px 7px}',
     '.ds-must.done{border-color:#15803D;background:#F0FDF4}',
     '.ds-must.done .ds-must-h{color:#14532D}',
     '.ds-must.done .ds-must-h em{color:#14532D;background:#DCFCE7}',
@@ -712,7 +712,7 @@
     '.ds-must-l .ok{color:#047857}',
     '.ds-must-l .warn{color:#B91C1C}',
     '.ds-must-l a{color:#1D4ED8;font-weight:900;text-decoration:underline}',
-    '.ds-broker{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;background:#FFF7ED;border:1.5px solid #F97316;color:#9A3412!important;font-size:11.5px;font-weight:900;text-decoration:none!important;white-space:nowrap}',
+    '.ds-broker{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;background:#FFF7ED;border:1.5px solid #F97316;color:#9A3412!important;font-size:13.5px;font-weight:900;text-decoration:none!important;white-space:nowrap}',
     '.ds-broker:hover{background:#FFEDD5}',
     '.ds-risk{margin:0 0 9px;border:2px solid #15803D;border-radius:11px;background:#F0FDF4;padding:9px 11px 10px;word-break:keep-all}',
     '.ds-risk.amber{background:#FFFBEB;border-color:#D97706}',
@@ -720,12 +720,12 @@
     '.ds-risk-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:15px;font-weight:900;color:#14532D;letter-spacing:-.02em}',
     '.ds-risk.amber .ds-risk-h{color:#92400E}',
     '.ds-risk.red .ds-risk-h{color:#991B1B}',
-    '.ds-risk-h em{font-style:normal;font-size:10.5px;font-weight:900;color:#14532D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}',
+    '.ds-risk-h em{font-style:normal;font-size:13px;font-weight:900;color:#14532D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}',
     '.ds-risk.amber .ds-risk-h em{color:#92400E;background:#FDE68A;border-color:#F59E0B}',
     '.ds-risk.red .ds-risk-h em{color:#991B1B;background:#FEE2E2;border-color:#FCA5A5}',
     '.ds-risk-l{margin-top:5px;font-size:13.5px;font-weight:800;color:#1F2937;line-height:1.55}',
     '.ds-risk-l b{color:#B91C1C}',
-    '.ds-risk-chk{margin-top:5px;font-size:11.5px;font-weight:800;color:#475569;line-height:1.55}',
+    '.ds-risk-chk{margin-top:5px;font-size:13.5px;font-weight:800;color:#475569;line-height:1.55}',
     '.ds-risk-chk b{color:#92400E}',
     '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal,.ds-must{display:none!important}}'
   ].join('\n');
@@ -861,9 +861,8 @@
     if (state.lookupState === 'road') {
       var rd = state.roadAddr || state.lookupAddr || curAddr();
       rows.push('<div class="ds-src-row warn">🛣️ <b>도로명 주소</b>로 보입니다: ' + esc(rd) + '</div>');
-      rows.push('<div class="ds-src-row">국토부 무료 공공데이터에는 <b>도로명→지번 자동 변환</b> API가 없습니다. ' +
-        '<b>[🔎 주소로 지번 찾기]</b>를 누르고 주소를 고르면 지번으로 바꿔 바로 조회합니다. ' +
-        '지번을 이미 알면 <b>‘신월동 52-13’</b>처럼 동과 번지를 넣어 주세요.</div>' +
+      rows.push('<div class="ds-src-row">' + esc(state.lookupError || '도로명 주소를 지번으로 자동 변환하지 못했습니다.') + '</div>' +
+        '<div class="ds-src-row">지번을 알면 <b>‘신월동 52-13’</b>처럼 동과 번지를 넣어 주세요. 모르면 <b>[🔎 주소로 지번 찾기]</b>로 골라 주세요.</div>' +
         '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="juso">🔎 주소로 지번 찾기(무료)</button>' +
         '<a class="ds-regpaste" href="https://map.kakao.com/?q=' + encodeURIComponent(rd) + '" target="_blank" rel="noopener">🗺️ 지도에서 지번 보기</a>' +
         '<a class="ds-broker" href="https://map.kakao.com/link/search/' + encodeURIComponent(rd + ' 공인중개사') + '" target="_blank" rel="noopener">🏢 주변 중개소</a>' +
@@ -1655,17 +1654,8 @@
     }
     if (state.lookupState === 'loading' && state.lookupAddr === addr) return;
     if (!opts.force && state.lookupState === 'ok' && state.lookupAddr === addr) return;
-    // 도로명 주소는 지번으로 바꿔야 공공데이터를 조회할 수 있습니다.
-    if (!state.caseHit && looksRoadLike(addr)) {
-      state.lookup = null;
-      state.lookupState = 'road';
-      state.lookupError = '';
-      state.roadAddr = addr;
-      state.lookupAddr = addr;
-      state.lastReq = addr;
-      paintSrc();
-      return;
-    }
+    // 도로명 주소도 중계 서버(llano-api)가 지번으로 바꿔 조회합니다 (2026-12-01).
+    //  변환은 /lookup 응답의 resolved(도로명→지번)로 돌려받고, 실패하면 서버가 이유를 알려 줍니다.
     if (!opts.caseItem && state.caseHit) {
       // 주소를 새로 넣었으므로 앞서 사건번호로 찾은 물건은 이 표의 대상이 아닙니다.
       // 사건번호가 채워 놓은 숫자만 골라 예시값으로 되돌려, 새 주소 결과로 다시 계산되게 합니다.
@@ -1696,7 +1686,7 @@
             state.lookup = null;
             state.lookupState = 'road';
             state.roadAddr = addr;
-            state.lookupError = '';
+            state.lookupError = (j && (j.reason || (j.geo && j.geo.reason))) || '';
             paintSrc();
             return;
           }
