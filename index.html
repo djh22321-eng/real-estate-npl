@@ -1528,6 +1528,7 @@ html{scroll-padding-top:150px}
 
 /* 보드3 : 담보 한도 */
 .bl-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bl-in .bdseg{padding:6px 11px;font-size:12px;border-radius:8px}
 .bl-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .bl-card{border-radius:14px;padding:16px;border:1.5px solid #E2E8F0;background:#fff;min-width:0}
 .bl-card.a{background:#EFF6FF;border-color:#BFDBFE}
@@ -1922,7 +1923,7 @@ html{scroll-padding-top:150px}
 
     <div class="bdcard">
       <h3 class="bdcard-h">① 내 부동산 정보 넣기 <span>계산은 즉시</span></h3>
-      <div class="bd-in">
+      <div class="bl-in">
         <div class="bdfield">
           <label>부동산 종류</label>
           <div class="bdsegs" id="blType" role="group" aria-label="부동산 종류">
