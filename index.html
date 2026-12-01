@@ -5680,6 +5680,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
 
     var cnt = $('#pfCount'), meta = $('#plMeta');
+    // 화면에 실제로 보이는(숨김 아닌) 물건 수 — 허위 숫자를 쓰지 않습니다.
+    var listedCount = all.filter(function (x) { return !x.p.hidden; }).length;
     var avg = rows.length ? rows.reduce(function (s, x) { return s + x.c.discount; }, 0) / rows.length : 0;
     var regionLabel = PF.region === 'all' ? '전국' : PF.region;
     if (cnt) cnt.innerHTML = regionLabel + ' <b>' + rows.length + '</b>건' + (rows.length ? ' · 평균 할인 <b>' + avg.toFixed(1) + '%</b>' : '');
@@ -5692,7 +5694,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (m) m.textContent = 'NPL(부실채권)은 전국 어디든 조건을 접수해 주시면 다음 스캔에서 채권원금·할인율·회수 시나리오까지 정리해 보내드립니다.';
       } else if (PF.region !== 'all') {
         t.textContent = PF.region + ' 지역은 오늘 추천 목록에 없습니다.';
-        if (m) m.innerHTML = '추천 ' + all.length + '건은 지금 수도권 물건입니다. <b>' + String(PF.region).replace(/[<>&]/g, '') + '</b> 물건은 <a href="#board-s6" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🏛️ 온비드 공매 실시간</a>에서 바로 조회되고, <a href="#board-s2" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🧮 1초 진단</a>에 그 지역 지번 주소를 넣으면 시세·권리·수익률이 바로 계산됩니다.';
+        if (m) m.innerHTML = '추천 ' + listedCount + '건은 지금 수도권 물건입니다. <b>' + String(PF.region).replace(/[<>&]/g, '') + '</b> 물건은 <a href="#board-s6" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🏛️ 온비드 공매 실시간</a>에서 바로 조회되고, <a href="#board-s2" style="color:#1D4ED8;font-weight:800;text-decoration:underline">🧮 1초 진단</a>에 그 지역 지번 주소를 넣으면 시세·권리·수익률이 바로 계산됩니다.';
       } else if (PF.q) {
         t.textContent = '“' + PF.q + '” 검색 결과가 없습니다.';
         if (m) m.textContent = '사건번호·단지명·주소 일부만 넣어 다시 검색해 보시거나, 원하는 물건을 접수해 주세요.';
