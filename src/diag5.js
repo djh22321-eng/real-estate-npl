@@ -827,6 +827,7 @@
     return 'analyzer.html' + (a ? '?addr=' + encodeURIComponent(a) + '&view=rights' : '?view=rights') + '#rights';
   }
   function openRights(addr) {
+    if (window.LLANO_AUTH && !window.LLANO_AUTH.gate('권리분석 정밀 조회')) return;
     var inp = doc.getElementById('rights-addr');
     if (!inp) return false;
     var navBtn = doc.querySelector('#nav button[data-view="rights"]');
@@ -2668,6 +2669,7 @@
     }
 
     function run(type, opts) {
+      if (window.LLANO_AUTH && !window.LLANO_AUTH.gate('5종 정밀 계산(경매·NPL·개발·매수·매도)')) return;
       type = type || host.__c5Type || 'auction';
       opts = opts || {};
       var raw = opts.raw === undefined ? (input ? input.value : '') : opts.raw;

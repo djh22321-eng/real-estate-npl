@@ -192,7 +192,13 @@
 
   function renderSlot() {
     mountSlot();
-    document.querySelectorAll('[data-la="login"]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); openPin(); }; });
+    document.querySelectorAll('[data-la="login"], #adminLink').forEach(function (b) {
+      b.onclick = function (e) {
+        if (b.id === 'adminLink' && isAdmin()) return;
+        e.preventDefault();
+        openPin();
+      };
+    });
     document.querySelectorAll('[data-la="join"]').forEach(function (b) {
       b.onclick = function (e) {
         var href = b.getAttribute('href') || joinHref();

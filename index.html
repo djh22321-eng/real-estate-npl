@@ -8122,11 +8122,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8163,6 +8165,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -11039,6 +11043,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return 'analyzer.html' + (a ? '?addr=' + encodeURIComponent(a) + '&view=rights' : '?view=rights') + '#rights';
   }
   function openRights(addr) {
+    if (window.LLANO_AUTH && !window.LLANO_AUTH.gate('권리분석 정밀 조회')) return;
     var inp = doc.getElementById('rights-addr');
     if (!inp) return false;
     var navBtn = doc.querySelector('#nav button[data-view="rights"]');
@@ -12880,6 +12885,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
 
     function run(type, opts) {
+      if (window.LLANO_AUTH && !window.LLANO_AUTH.gate('5종 정밀 계산(경매·NPL·개발·매수·매도)')) return;
       type = type || host.__c5Type || 'auction';
       opts = opts || {};
       var raw = opts.raw === undefined ? (input ? input.value : '') : opts.raw;
@@ -13092,7 +13098,6 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 <!-- SHEET5:END -->
 <!-- LLANO_AUTH_START -->
 <script>
-/* LLANO — 회원·관리자 전용 잠금 (src/llano-auth.js) */
 /* ============================================================================
    LLANO — 회원 · 관리자 전용 잠금 (2026-12-01)
    ----------------------------------------------------------------------------
@@ -13141,7 +13146,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function isAdmin() {
     if (lsGet(ADMIN_KEY) === '1') return true;
     if (ssGet(OLD_ADMIN_SESSION) === '1') return true;
-    if (/(^|#|&)admin\b/.test(hash()) || /[?&]admin=1(&|$)/.test(search())) {
+    if (/(^|#|&)admin/.test(hash()) || /[?&]admin=1(&|$)/.test(search())) {
       persistAdmin();
       return true;
     }
@@ -13238,7 +13243,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '.la-chip{white-space:nowrap!important}',
       /* 비회원 안내 띠는 검색창과 같은 줄에 끼지 않게 자기 줄을 씁니다 */
       '[data-la-strip]{flex:0 0 100%!important;width:100%!important;box-sizing:border-box!important;margin:0 0 14px 0!important}'
-    ].join('\n');
+    ].join('
+');
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -13287,7 +13293,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
   function renderSlot() {
     mountSlot();
-    document.querySelectorAll('[data-la="login"]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); openPin(); }; });
+    document.querySelectorAll('[data-la="login"], #adminLink').forEach(function (b) {
+      b.onclick = function (e) {
+        if (b.id === 'adminLink' && isAdmin()) return;
+        e.preventDefault();
+        openPin();
+      };
+    });
     document.querySelectorAll('[data-la="join"]').forEach(function (b) {
       b.onclick = function (e) {
         var href = b.getAttribute('href') || joinHref();
@@ -13314,7 +13326,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return '<div class="la-strip" data-la-strip>🔒 <b>직접 주소 조회·정밀 분석·1장 인쇄는 정회원/관리자 전용</b>입니다. ' +
       '추천 물건과 화면은 그대로 보실 수 있습니다.' +
       '<a class="la-strip-b" href="' + joinHref() + '" data-la="join">💎 정회원 가입 (월 ' + JOIN_PRICE + ')</a>' +
-      '<button type="button" class="la-strip-b" style="background:#1D4ED8" data-la="login">ADMIN</button></div>';
+      '<button type="button" class="la-strip-b" style="background:#1D4ED8" data-la="login">🔑 관리자 로그인</button></div>';
   }
 
   // 주소 입력칸이 있는 섹션·블록마다 안내 띠를 붙입니다(비회원일 때만).
@@ -13394,7 +13406,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<div class="la-price">얼리버드 정회원 <b>월 ' + JOIN_PRICE + '</b><br><span style="font-size:12.5px;font-weight:700;color:#475569">정가 월 ' + LIST_PRICE + ' · 선착순 30명 · 언제든 해지</span></div>' +
       '<div class="la-actions">' +
       '<a class="la-btn join" data-la="join" href="' + joinHref() + '">💎 정회원 가입 (월 ' + JOIN_PRICE + ')</a>' +
-      '<button type="button" class="la-btn" data-la="login">ADMIN</button>' +
+      '<button type="button" class="la-btn" data-la="login">🔑 관리자 로그인</button>' +
       '<button type="button" class="la-btn" data-la="close">둘러보기 계속</button>' +
       '</div>' +
       '<div class="la-note">※ 비회원 상태에서는 조회·계산을 실행하지 않으므로 계산표에 예전 예시값이 남지 않습니다.</div>' +
@@ -13406,7 +13418,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function openPin() {
     var mask = openModal(
       '<div class="la-modal" role="dialog" aria-modal="true" aria-label="관리자 로그인">' +
-      '<div class="la-modal-h">ADMIN</div>' +
+      '<div class="la-modal-h">🔑 관리자 로그인</div>' +
       '<div class="la-modal-b">' +
       '<div>관리자 PIN을 넣으면 모든 주소 조회·정밀 분석·1장 인쇄를 제한 없이 쓸 수 있습니다.</div>' +
       '<div class="la-pin"><input type="password" inputmode="numeric" maxlength="8" id="la-pin-input" autocomplete="off" placeholder="PIN"></div>' +
