@@ -253,7 +253,7 @@
           kpis: [
             ['실투자금(자기자본)', fmt(equity), '대출 ' + fmt(loan) + ' · 이자 ' + fmt(interest)],
             ['연 임대수익', fmt(rentYear), n(s.rent) ? '월 ' + fmt(s.rent) + ' · 공실 ' + fmt(s.vacancy) + '%' : '월 임대료를 입력하면 계산됩니다'],
-            ['Cap Rate', pct(rentYear / (price + acq + reg + won(s.other))), '매입원가 대비'],
+            ['Cap Rate', n(s.rent) ? pct(rentYear / (price + acq + reg + won(s.other))) : '—', n(s.rent) ? '매입원가 대비' : '월 임대료 입력 후'],
             ['총수익(차익+임대)', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / Math.max(1, n(s.months)))]
           ],
           income: [['매도가', sale], ['보유기간 임대수익', rentTotal]],
