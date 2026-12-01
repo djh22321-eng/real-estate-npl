@@ -666,17 +666,7 @@
     if (m.nonResi) {
       setMarketFields('apartment', { price: '', jeonse: '', exclusiveArea: m.area || '', landSharePyeong: '', landPricePerSqm: '', far: m.vlRat || '', builtYear: m.builtYear || '', stationDistance: '', deposit: '', monthlyRent: '', loanAmount: '' });
       if (R.state) R.state.marketKind = 'apartment';
-      if (box) box.innerHTML = estimateBanner('시세·투자성', m, '비주거 건물 — 주거 실거래 오매칭 차단') +
-        '<div class="card card-pad"><b>🏢 상업·업무용(비주거) 건물입니다.</b>' +
-        '<p class="small muted" style="margin-top:6px">주거 실거래가와 값 체계가 달라 시세를 자동 대입하지 않았습니다. ' +
-        '임대수익 ÷ 환원이율(수익환원법) 또는 토지·건물 기준으로 평가하세요.</p>' +
-        '<div class="ah-facts-mini">' + rowsHtml([
-          ['연면적', m.totArea ? num(m.totArea) + '㎡' : '—'],
-          ['대지면적', m.platArea ? num(m.platArea) + '㎡' : '—'],
-          ['용적률', m.vlRat ? num(m.vlRat) + '%' : '—'],
-          ['용도지역', (m.zones || []).join(' · ') || '—'],
-          ['사용승인', m.useAprDay]
-        ]) + '</div></div>';
+      if (box) box.innerHTML = nonResiMarketCard(m);
       return { rows: [['판정', '비주거 — 수익환원/토지·건물 기준 필요'], ['연면적', m.totArea ? num(m.totArea) + '㎡' : '—'], ['용도지역', (m.zones || []).join(' · ') || '—']] };
     }
     if (!m.price) {
@@ -695,6 +685,41 @@
     //   그래서 주소 실측값만으로 '저평가·투자성 판정'을 따로 내고, 5단계 의견은 전세가를 넣었을 때만 계산합니다.
     if (box) box.innerHTML = marketEstimateCard(m);
     return marketRows(null, m, '실거래 중위');
+  }
+
+  // 비주거(업무·상업) — 주거 실거래 오매칭을 막고 수익환원·토지/건물 기준을 안내합니다.
+  function nonResiMarketCard(m) {
+    return estimateBanner('시세·투자성', m, '비주거 건물 — 주거 실거래 오매칭 차단') +
+      '<div class="card card-pad"><b>🏢 상업·업무용(비주거) 건물입니다.</b>' +
+      '<p class="small muted" style="margin-top:6px">주거 실거래가와 값 체계가 달라 시세를 자동 대입하지 않았습니다. ' +
+      '임대수익 ÷ 환원이율(수익환원법) 또는 토지·건물 기준으로 평가하세요.</p>' +
+      '<div class="ah-facts-mini">' + rowsHtml([
+        ['연면적', m.totArea ? num(m.totArea) + '㎡' : '—'],
+        ['대지면적', m.platArea ? num(m.platArea) + '㎡' : '—'],
+        ['용적률', m.vlRat ? num(m.vlRat) + '%' : '—'],
+        ['용도지역', (m.zones || []).join(' · ') || '—'],
+        ['사용승인', m.useAprDay]
+      ]) + '</div></div>';
+  }
+
+  // 전세가가 비어 있는지 — 비어 있으면 5단계 점수는 의미가 없습니다.
+  function marketNoJeonse() {
+    var m = state.model;
+    if (!m) return false;
+    if (m.nonResi) return true;
+    var je = document.querySelector('#view-market [data-market-panel="apartment"] [data-field="jeonse"]');
+    if (!je) return false;
+    return !String(je.value || '').replace(/[^\d]/g, '');
+  }
+
+  function marketEstimate(pressed) {
+    var m = state.model;
+    var box = document.getElementById('market-result');
+    if (!m || !box) return;
+    box.innerHTML = m.nonResi ? nonResiMarketCard(m) : marketEstimateCard(m);
+    if (pressed) {
+      try { app().toast('ok', '전세가가 비어 있습니다', '전세가·월세를 넣으면 전세가율·갭·5단계 의견까지 계산합니다.'); } catch (e) { /* 무시 */ }
+    }
   }
 
   // 실거래 실측값만으로 내는 저평가·투자성 판정 (전세가 미입력 상태의 기본 화면)
@@ -1115,6 +1140,8 @@
     lookup: lookup,
     print: printSheet,
     onView: onView,
+    marketNoJeonse: marketNoJeonse,
+    marketEstimate: marketEstimate,
     get model() { return state.model; },
     remount: function () { mount(); }
   };
