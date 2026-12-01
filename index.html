@@ -7740,7 +7740,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     LOAN.max = (bankHi > 0 ? bankHi : (gotMax > 0 ? gotMax : 0));
     var amt = $('#blAmount');
     if (amt && LOAN.amtAuto) {
-      if (maxAll > 0) amt.value = (Math.round(maxAll / 10000) * 10000).toLocaleString('ko-KR');
+      // 필요 금액 칸은 '은행(1금융) 기준 최대'로 채웁니다(가장 현실적으로 받을 수 있는 금액).
+      if (LOAN.max > 0) amt.value = (Math.round(LOAN.max / 10000) * 10000).toLocaleString('ko-KR');
       else amt.value = '';
     }
     if (!note) return;
