@@ -553,6 +553,8 @@
       return nplRows(res0, '물건함 등록 채권값');
     }
     if (!m.price) {
+      // 시세가 없으면 예전 예시값이 이 주소의 결과처럼 보이지 않게 입력칸도 비웁니다.
+      R.setForm('npl', { principal: '', maxClaim: '', collateralValue: '', purchasePrice: '', seniorDebt: '' });
       if (box) box.innerHTML = estimateBanner('NPL 수익', m, '비주거/시세 없음 — 채권 정보를 직접 입력해 주세요.') +
         '<div class="card card-pad"><b>이 주소는 주거 실거래 시세가 없어 자동 계산을 하지 않았습니다.</b>' +
         '<p class="small muted" style="margin-top:6px">채권원금·채권최고액·담보 시세를 실제 론세일 자료로 넣고 [수익률 계산]을 누르면 바로 계산됩니다. ' +
@@ -606,6 +608,9 @@
       return auctionRows(resP, prop.caseNo ? (prop.caseNo + ' 실제 공고값') : '물건함 값', prop);
     }
     if (!m.price) {
+      R.setForm('auction', { appraisal: '', bidPrice: '', marketValue: '' });
+      var linked0 = document.getElementById('auction-linked');
+      if (linked0) linked0.textContent = '주소 실측(시세 없음)';
       if (box) box.innerHTML = estimateBanner('경매·배당', m, '비주거/시세 없음 — 감정가·입찰가를 직접 입력해 주세요.') +
         '<div class="card card-pad"><b>주거 실거래 시세가 없어 자동 계산을 하지 않았습니다.</b>' +
         '<p class="small muted" style="margin-top:6px">법원 감정가·유찰 횟수를 넣고 [낙찰·배당 계산]을 누르면 실투자금·순이익이 바로 계산됩니다.</p></div>';
