@@ -16162,7 +16162,17 @@ small{font-size:13px}
             .then((r2) => r2.json())
             .then((j2) => {
               if (!document.body.contains(holder)) return;
-              holder.innerHTML = publicDataCardHtml((j2 && j2.ok === true) ? j2 : j);
+              if (j2 && j2.ok === true && j2.bldg && j2.bldg.ok) { holder.innerHTML = publicDataCardHtml(j2); return; }
+              // 중계 서버가 잠시 비어 있는 응답을 캐시한 경우를 피해, 실거래를 빼고 건축물대장만 새로 받아 봅니다.
+              return fetch(LLANO_API + '/lookup?addr=' + encodeURIComponent(jibun) + '&months=1&trades=0', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+                .then((r3) => r3.json())
+                .then((j3) => {
+                  if (!document.body.contains(holder)) return;
+                  const merged = (j3 && j3.ok === true && j3.bldg && j3.bldg.ok)
+                    ? Object.assign({}, j, { bldg: j3.bldg, unit: (j3.unit && j3.unit.ok) ? j3.unit : j.unit, onbid: (j3.onbid && j3.onbid.ok) ? j3.onbid : j.onbid })
+                    : ((j2 && j2.ok === true) ? j2 : j);
+                  holder.innerHTML = publicDataCardHtml(merged);
+                });
             })
             .catch(() => { if (document.body.contains(holder)) holder.innerHTML = publicDataCardHtml(j); });
           return;
