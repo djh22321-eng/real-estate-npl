@@ -274,7 +274,8 @@ def style_block() -> str:
     css = read("src/llano_plus.css")
     return (START + "\n<style id=\"llano-plus-style\">\n/* LLANO — 가독성·카드 테마 (src/llano_plus.css) */\n"
             + css.rstrip("\n") + "\n</style>\n<script>\n/* LLANO — 법원경매 실시간 조회 · NPL 5대 회사 (src/court_search.js) */\n"
-            + read("src/court_search.js").rstrip("\n") + "\n</script>\n"
+            + read("src/court_search.js").rstrip("\n") + "\n"
+            + (read("src/llano_top_utils.js").rstrip("\n") if os.path.exists("src/llano_top_utils.js") else "") + "\n</script>\n"
             + """<script>
 (function () {
   function boot() {
