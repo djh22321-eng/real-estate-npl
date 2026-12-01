@@ -156,6 +156,8 @@
     var per = function (v) { return pp > 0 && num(v) > 0 ? Math.round(num(v) / pp) : null; };
 
     return {
+      // 채권원금·매입원가가 아직 없으면 0원짜리 표를 '계산 결과'처럼 보여 주지 않습니다.
+      blank: !(principal > 0 || purchaseCost > 0),
       overdueInterest: overdueInterest, claimRight: claimRight, monthlyClaim: monthlyClaim,
       distBase: distBase, investDays: investDays, loan: loan, purchaseCash: purchaseCash,
       pledgeInterest: pledgeInterest, pledgeMonthly: pledgeMonthly,
@@ -180,6 +182,8 @@
 
   // ────────────────────────────── 스타일
   var CSS = [
+    '.nps-blank{grid-column:1/-1;margin:0 0 8px;padding:8px 10px;border-radius:7px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:10.5px;font-weight:700;line-height:1.55}',
+    '.nps-blank b{font-weight:900}',
     '.nps-wrap{--nps-line:#475569;--nps-ink:#111827;--nps-soft:#475569;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--nps-ink)}',
     '.nps-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}',
     '.nps-bar button{height:38px;padding:0 14px;border-radius:8px;border:1px solid #94A3B8;background:#FFFFFF;font-size:13.5px;font-weight:800;color:#0F2A24;cursor:pointer}',
@@ -321,6 +325,7 @@
       '<div class="nps-sub"><span>' + (mode === 'static' ? '작성일 ' + esc(yy(st.written))
         : '작성일 <input data-k="written" value="' + esc(st.written) + '">') +
       '</span><span>(단위 원)</span></div>' +
+      (mode === 'static' ? '' : '<div class="nps-blank" data-blank="1" style="display:none">채권원금(또는 매입원가)을 입력하면 <b>배당기준가·수익·수익성</b>이 계산됩니다. 입력 전에는 숫자를 <b>—</b>로 비워 둡니다(0원은 계산 결과가 아닙니다).</div>') +
 
       '<div class="nps-cols">' +
 
@@ -639,9 +644,19 @@
     set('pmaxclaim', perTxt(r.per.maxClaim));
     set('pclaimright', perTxt(r.per.claimRight));
     set('psaleprice', perTxt(r.per.salePrice));
+    var noteEl = container.querySelector('[data-blank]');
+    if (noteEl) noteEl.style.display = r.blank ? 'block' : 'none';
+    if (r.blank) {
+      ['claimRight', 'overdueInterest', 'monthlyClaim', 'loan', 'purchaseCash', 'pledgeMonthly', 'pledgeMonthly2',
+        'distBase', 'incomeSub', 'pledgeInterest', 'costSub', 'profit', 'cashInvest',
+        'roiCashTxt', 'roiCostTxt', 'annualCashTxt', 'purchasePct',
+        'pappraisal', 'paiplanet', 'paipiper', 'pmindefense', 'psaleexpect', 'pnearbyask',
+        'pmaxclaim', 'pclaimright', 'psaleprice'].forEach(function (k) { set(k, '—'); });
+    }
     var flags = rootEl.querySelectorAll('[data-flag]');
     for (var j = 0; j < flags.length; j++) {
       var f = flags[j];
+      if (r.blank) { f.textContent = '—'; f.className = 'nps-flag'; continue; }
       f.textContent = r[f.dataset.flag] < 0 ? '손실' : '이익';
       f.className = 'nps-flag ' + (r[f.dataset.flag] < 0 ? 'down' : 'up');
     }

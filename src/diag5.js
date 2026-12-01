@@ -57,7 +57,10 @@
           { k: 'appraisal', label: '감정가', kind: 'money', def: 480000000 },
           { k: 'fails', label: '유찰 횟수', kind: 'num', def: 1, unit: '회' },
           { k: 'cutRate', label: '유찰 저감률', kind: 'num', def: 30, unit: '%' },
-          { k: 'bidRate', label: '예상 낙찰가율', kind: 'num', def: 85, unit: '%' }
+          { k: 'bidRate', label: '예상 낙찰가율', kind: 'num', def: 78, unit: '%',
+            hint: '최저입찰가에 그대로 입찰하면 100%. 사건번호로 조회하면 그 물건의 최저가에 맞춰 자동으로 채웁니다.' },
+          { k: 'bidTarget', label: '입찰가 지정 (0이면 최저가×낙찰가율)', kind: 'money', def: 0,
+            hint: '사건번호로 조회하면 그 물건의 최저입찰가가 그대로 들어갑니다(홈 카드와 같은 값).' }
         ] },
         { group: '권리·비용', rows: [
           { k: 'maxClaim', label: '채권최고액 (등기부상 빚 최대 한도)', kind: 'money', def: 360000000,
@@ -67,15 +70,21 @@
           { k: 'takeDeposit', label: '보증금 인수', kind: 'select', def: 'no', options: [['no', '인수 없음(내가 안 갚음)'], ['yes', '인수함(내가 돌려줘야 함)']] },
           { k: 'taxRate', label: '취득세율', kind: 'num', def: 4.6, unit: '%' },
           { k: 'regRate', label: '등기·이전비율', kind: 'num', def: 1.4, unit: '%' },
-          { k: 'evict', label: '명도비', kind: 'money', def: 3000000 },
-          { k: 'dd', label: '실사·기타', kind: 'money', def: 1000000 }
+          { k: 'depositRate', label: '입찰보증금 비율', kind: 'num', def: 10, unit: '%',
+            hint: '법원 경매 10%, 재매각 사건은 20%입니다.' },
+          { k: 'evict', label: '명도비', kind: 'money', def: 5000000 },
+          { k: 'dd', label: '실사·기타', kind: 'money', def: 0 }
         ] },
         { group: '매도·수익', rows: [
           { k: 'market', label: '주변 시세', kind: 'money', def: 460000000,
             need: '국토부 실거래가로 확인하지 못했습니다 · 확인한 시세를 넣어 주세요' },
+          { k: 'saleTarget', label: '보수적 매도가 (0이면 시세×%)', kind: 'money', def: 0,
+            hint: '물건별로 정한 보수적 매도가가 있으면 그 금액을 그대로 씁니다(홈 카드·분석기와 같은 값).' },
           { k: 'saleRatio', label: '매도가(시세 대비)', kind: 'num', def: 95, unit: '%' },
           { k: 'sellFee', label: '매도 수수료', kind: 'num', def: 0.5, unit: '%' },
-          { k: 'months', label: '보유 기간', kind: 'num', def: 6, unit: '개월' }
+          { k: 'ltv', label: 'LTV(낙찰가 대비 대출)', kind: 'num', def: 60, unit: '%' },
+          { k: 'rate', label: '대출 금리', kind: 'num', def: 4.5, unit: '%/년' },
+          { k: 'months', label: '보유 기간', kind: 'num', def: 8, unit: '개월' }
         ] }
       ],
       calc: function (s) {
@@ -90,31 +99,38 @@
           };
         }
         var minPrice = ap * Math.pow(1 - n(s.cutRate) / 100, Math.max(0, n(s.fails)));
-        var bid = minPrice * n(s.bidRate) / 100;
+        var bid = won(s.bidTarget) || minPrice * n(s.bidRate) / 100;
         var acq = bid * n(s.taxRate) / 100;
         var reg = bid * n(s.regRate) / 100;
         var deposit = s.takeDeposit === 'yes' ? won(s.deposit) : 0;
-        var invest = bid + acq + reg + won(s.evict) + won(s.dd) + deposit;
-        var sale = won(s.market) * n(s.saleRatio) / 100;
-        var fee = sale * n(s.sellFee) / 100;
-        var profit = sale - invest - fee;
-        var roi = invest ? profit / invest : 0;
         var months = Math.max(1, n(s.months));
+        // 2026-12-01 표준 공식 — 홈 카드·분석기와 같은 숫자가 나오도록 맞췄습니다.
+        //  · 실투자금 = 낙찰가 + 취득세 + 등기 + 명도비 + 기타 + 인수보증금 + 보유이자 − 대출
+        //  · 순이익 = 매도가 − 매도수수료 − (낙찰가 + 취득세 + 등기 + 명도비 + 기타 + 인수보증금 + 보유이자)
+        var loan = bid * n(s.ltv) / 100;
+        var interest = loan * n(s.rate) / 100 * months / 12;
+        var spend = bid + acq + reg + won(s.evict) + won(s.dd) + deposit + interest;
+        var invest = spend - loan;
+        var sale = won(s.saleTarget) || won(s.market) * n(s.saleRatio) / 100;
+        var fee = sale * n(s.sellFee) / 100;
+        var profit = sale - fee - spend;
+        var roi = invest ? profit / invest : 0;
+        var dRate = n(s.depositRate) || state.depositRate || 10;
         return {
           kpis: [
             ['최저입찰가', fmt(minPrice), fmt(s.fails) + '회 유찰 · 저감 ' + fmt(s.cutRate) + '%'],
-            ['예상 낙찰가', fmt(bid), '낙찰가율 ' + fmt(s.bidRate) + '%'],
-            ['실투자금', fmt(invest), deposit ? '보증금 인수 포함' : '보증금 인수 없음'],
+            ['예상 낙찰가', fmt(bid), '낙찰가율 ' + fmt(s.bidRate) + '% · 입찰보증금 ' + fmt(bid * dRate / 100) + '(' + dRate + '%)'],
+            ['실투자금', fmt(invest), '대출 ' + fmt(loan) + ' 제외 · 이자 ' + fmt(interest) + ' 포함' + (deposit ? ' · 보증금 인수' : '')],
             ['예상 순수익', fmt(profit), '수익률 ' + pct(roi) + ' · 연 ' + pct(roi * 12 / months)]
           ],
           income: [['예상 매도가', sale], ['임차보증금 승계', 0]],
           cost: [['낙찰가', bid], ['취득세 ' + fmt1(s.taxRate) + '%', acq], ['등기·이전', reg],
             ['명도비', won(s.evict)], ['실사·기타', won(s.dd)], ['인수 보증금', deposit],
-            ['매도 수수료', fee]],
+            ['보유이자(' + months + '개월)', interest], ['(−) 대출', -loan], ['매도 수수료', fee]],
           profit: profit, roi: roi, annual: roi * 12 / months,
           deal: { market: won(s.market), buy: bid, gain: won(s.market) - bid, profit: profit, roi: roi, kind: 'auction',
-            depositRate: 10, deposit: Math.round(minPrice * 0.1), assumeDeposit: deposit },
-          notes: []
+            depositRate: dRate, deposit: Math.round(bid * dRate / 100), assumeDeposit: deposit },
+          notes: ['입찰보증금 ' + dRate + '% · 실투자금에 보유이자 ' + fmt(interest) + '원 포함(홈 카드·분석기와 같은 기준)']
         };
       }
     },
@@ -314,6 +330,7 @@
   };
 
   var state = {
+    depositRate: 10,
     type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
     caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false, must: {},
@@ -459,7 +476,7 @@
       '<div class="ds-eb-price"><b>월 ' + EARLY_BIRD.price + '</b><s>정가 월 ' + EARLY_BIRD.listPrice + '</s>' +
       '<span>얼리버드 정회원 · 선착순 ' + EARLY_BIRD.seats + '명 한정 (첫 달 이후 월 ' + EARLY_BIRD.listPrice + ')</span></div>' +
       '<ul>' +
-      '<li>수도권 저평가 경매·공매 물건 <b>주 2회</b> 발굴 리포트</li>' +
+      '<li>전국 저평가 경매·공매 물건 <b>주 2회</b> 발굴 리포트</li>' +
       '<li>보수·기본·공격 <b>입찰가 3안</b> + 배당표</li>' +
       '<li>5종 1장 계산기 <b>무제한</b> · A4 PDF 저장·인쇄</li>' +
       '<li>권리분석·실거래·건축물대장 자동 조회 무제한</li>' +
@@ -537,7 +554,8 @@
             caseNo: p.caseNo, name: p.name || '', court: p.court || '', bidDate: p.bidDate || '',
             addr: p.address || '', jibun: jibunOf(p.address), market: p.marketPrice, low: p.askPrice,
             appraisal: ap.appraisal, fails: ap.failCount, failRate: ap.failRate,
-            evict: ap.evictionCost, other: ap.otherCost, size: p.size || '', type: p.type || ''
+            evict: ap.evictionCost, other: ap.otherCost, size: p.size || '', type: p.type || '',
+            saleTarget: (p.detail && p.detail.saleTarget) || 0, depositRate: ap.depositRate || 10
           };
         });
       } else if (global.LLANO_CASEBOOK && global.LLANO_CASEBOOK.length) {
@@ -1347,6 +1365,7 @@
     }
     var ob = j.onbid && j.onbid.ok ? (j.onbid.items || []).filter(function (x) { return x.sameJibun; })[0] : null;
     var def = defaults(state.type) || {};
+    if (state.type === 'auction' && !hit) state.depositRate = n(v.depositRate) || 10;
     if (state.type === 'auction') {
       if (ob) {
         if (ob.appraisal) { v.appraisal = ob.appraisal; state.appraisalAuto = false; }
@@ -1355,6 +1374,9 @@
         // 대법원 감정가는 공개 API가 없습니다. 예시값(또는 앞서 시세로 채운 값)이면 주변 시세(중위)로 임시 적용합니다.
         v.appraisal = market;
         state.appraisalAuto = true;
+        // 감정가를 시세로 임시 적용할 때는 유찰 0회 기준으로 두어, 홈 [1초 진단]과 같은
+        //  '낙찰가 = 시세의 78%' 가정이 되게 맞춥니다(두 화면의 수익률이 갈라지지 않도록).
+        if (!ob) v.fails = 0;
       }
     }
     // 이 지번 실거래가 없는데 공매 감정가(같은 지번)가 있으면, 동 전체 중위 대신 그 감정가를 시세로 넣습니다.
@@ -1393,10 +1415,16 @@
         wipeIfExample('price');
         wipeIfExample('rent');
         wipeIfExample('saleAfter');
+        wipeIfExample('other');
+        wipeIfExample('vacancy');
+        if (String(v.months) === String(def.months)) v.months = 8;
+        if (market && !n(v.saleAfter)) v.saleAfter = Math.round(market * 0.95);
       } else if (state.type === 'sell') {
         var sellMarket = market > 0;
         wipeIfExample('market');
         wipeIfExample('cost');
+        wipeIfExample('other');
+        if (String(v.years) === String(def.years)) v.years = 0;
         if (!sellMarket) wipeIfExample('ask');
       } else if (state.type === 'develop') {
         // 건축물대장에서 확인하지 못한 대지면적·용적률·건폐율은 예시값을 남기지 않습니다.
@@ -1431,19 +1459,41 @@
       if (typeof item.fails === 'number') v.fails = item.fails;
       if (item.failRate) v.cutRate = Math.round(item.failRate * 100);
       if (item.evict) v.evict = item.evict;
-      if (item.other) v.dd = item.other;
+      // 등기·기타 1.4%(regRate)에 이미 포함된 비용이라 '실사·기타'에 또 넣지 않습니다(이중 계상 방지).
+      if ('dd' in v) v.dd = 0;
+      if ('saleTarget' in v) v.saleTarget = item.saleTarget || 0;
+      if ('bidTarget' in v) v.bidTarget = item.low || 0;
       if (item.market) v.market = item.market;
       // 채권최고액은 공공데이터에도 사건정보에도 없습니다 — 기본 예시값이 남아 다른 물건의 채권으로 보이지 않게 비웁니다.
       if (item.maxClaim) v.maxClaim = item.maxClaim;
       else if ('maxClaim' in v && String(v.maxClaim) === String(d.maxClaim)) v.maxClaim = 0;
+      // ── 표준 공식 통일(2026-12-01): 홈 카드·분석기와 같은 '최저가 그대로 입찰' 기준으로 맞춥니다.
+      if (item.low && n(v.appraisal)) {
+        var minP = n(v.appraisal) * Math.pow(1 - n(v.cutRate) / 100, Math.max(0, n(v.fails)));
+        if (minP > 0) v.bidRate = Math.round(Math.min(120, Math.max(50, item.low / minP * 100)) * 10) / 10;
+      }
+      if (item.saleTarget && n(v.market)) v.saleRatio = Math.round(item.saleTarget / n(v.market) * 1000) / 10;
+      v.depositRate = item.depositRate || (/재매각/.test(String(item.name || '')) ? 20 : 10);
+      v.months = 8;
+      state.depositRate = v.depositRate;
     } else if (state.type === 'buy') {
       if (item.low) v.price = item.low;
       if (item.market) v.market = item.market;
+      // 사건번호로 찾은 물건에 다른 물건의 예시값(월세 150만·보유 36개월·매도 5.5억)이 섞이지 않게 비웁니다.
+      if (String(v.rent) === String(d.rent)) v.rent = 0;
+      if (String(v.other) === String(d.other)) v.other = 0;
+      if (String(v.vacancy) === String(d.vacancy)) v.vacancy = 0;
+      if (String(v.months) === String(d.months)) v.months = 8;
+      if (v.market && String(v.saleAfter) === String(d.saleAfter)) v.saleAfter = Math.round(won(v.market) * 0.95);
     } else if (state.type === 'sell') {
       if (item.market) {
         v.market = item.market;
         if (String(v.ask) === String(d.ask)) v.ask = item.market;
       }
+      // 취득원가는 공공데이터에 없습니다 — 4억 예시값을 남기지 않습니다.
+      if (String(v.cost) === String(d.cost)) v.cost = 0;
+      if (String(v.other) === String(d.other)) v.other = 0;
+      if (String(v.years) === String(d.years)) v.years = 0;
     }
   }
 
