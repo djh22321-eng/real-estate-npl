@@ -1638,18 +1638,130 @@ html{scroll-padding-top:150px}
   .bq-foot .bdbtn{margin-left:0;width:100%}
 }
 
+/* ==================================================================
+   2026-12-01 섹터 허브 + 섹터별 단독 화면
+   ================================================================== */
+/* 허브에서는 섹터 탭 바를 숨겨 첫 화면을 깔끔하게 유지합니다. */
+body[data-sec="hub"] #publicView .bdnav{display:none}
+.bdnav-t{padding:8px 12px}
+.bdnav-div{flex:0 0 auto;width:1px;align-self:stretch;margin:3px 3px 3px 5px;background:#E2E8F0}
+.bdnav-home{border-color:#0F172A;background:#fff}
+.bdnav-home .bdnav-ic{font-weight:900;color:#0F172A}
+.bdnav-home:hover{background:#0F172A;border-color:#0F172A}
+.bdnav-home:hover .bdnav-ic,.bdnav-home:hover .bdnav-tx b,.bdnav-home:hover .bdnav-tx small{color:#fff}
+
+/* ---------- 섹터 허브 ---------- */
+.hub{background:linear-gradient(180deg,#FFFFFF 0%,#F7FAFF 42%,#FFFFFF 100%);border-bottom:1px solid #E2E8F0;padding:26px 0 34px}
+.hub-hero{max-width:900px}
+.hub-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:.05em;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:4px 11px}
+.hub-eyebrow i{width:6px;height:6px;border-radius:50%;background:#DC2626;animation:pulse 2s infinite}
+.hub h1{font-size:33px;line-height:1.2;font-weight:900;letter-spacing:-.055em;color:#0F172A;margin:10px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+.hub h1 em{font-style:normal;color:#1D4ED8}
+.hub-sub{font-size:14.5px;line-height:1.75;color:#334155;font-weight:600;margin:10px 0 0;max-width:820px;word-break:keep-all;overflow-wrap:anywhere}
+.hub-sub b{color:#0F172A;font-weight:900}
+
+.hub-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 24px}
+.hub-stat{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:13px 15px 12px;box-shadow:0 1px 3px rgba(15,23,42,.05);min-width:0}
+.hub-stat b{display:block;font-size:24px;font-weight:900;letter-spacing:-.05em;line-height:1.15;color:#0F172A;font-variant-numeric:tabular-nums}
+.hub-stat b.red{color:#DC2626}
+.hub-stat b.green{color:#15803D}
+.hub-stat span{display:block;font-size:12px;font-weight:900;color:#0F172A;margin-top:4px;letter-spacing:-.02em}
+.hub-stat em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#64748B;margin-top:2px}
+
+.hub-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.hub-sec-h h2{font-size:20px;font-weight:900;letter-spacing:-.045em;color:#0F172A;margin:0}
+.hub-sec-note{font-size:11.5px;font-weight:800;color:#64748B}
+
+.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hub-card{position:relative;display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px 16px 14px;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(15,23,42,.05);transition:border-color .16s,box-shadow .16s,transform .16s;min-height:186px;min-width:0;overflow:hidden}
+.hub-card:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--ac);opacity:.9}
+.hub-card:hover,.hub-card:focus-visible{border-color:var(--ac);box-shadow:0 16px 32px rgba(15,23,42,.11);transform:translateY(-2px);outline:0}
+.hub-card-top{display:flex;align-items:center;gap:9px}
+.hub-card-ic{width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--ac-bg);border:1px solid var(--ac-bd)}
+.hub-card-k{font-size:9.5px;font-weight:900;letter-spacing:.14em;color:var(--ac);background:var(--ac-bg);border:1px solid var(--ac-bd);border-radius:4px;padding:2px 7px}
+.hub-card h3{font-size:17px;font-weight:900;letter-spacing:-.04em;color:#0F172A;margin:2px 0 0;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.hub-card p{font-size:12.5px;line-height:1.62;color:#334155;font-weight:600;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.hub-card p b{color:#0F172A;font-weight:900}
+.hub-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.hub-chip{font-size:10.5px;font-weight:800;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:999px;padding:2px 8px;line-height:1.5}
+.hub-go{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:900;color:var(--ac);letter-spacing:-.02em;margin-top:2px}
+.hub-go i{font-style:normal;transition:transform .16s}
+.hub-card:hover .hub-go i{transform:translateX(3px)}
+
+.hub-card.c1{--ac:#1D4ED8;--ac-bg:#EFF6FF;--ac-bd:#BFDBFE}
+.hub-card.c2{--ac:#0E7490;--ac-bg:#ECFEFF;--ac-bd:#A5F3FC}
+.hub-card.c3{--ac:#DC2626;--ac-bg:#FEF2F2;--ac-bd:#FECACA}
+.hub-card.c4{--ac:#166534;--ac-bg:#F0FDF4;--ac-bd:#BBF7D0}
+.hub-card.c5{--ac:#6D28D9;--ac-bg:#F5F3FF;--ac-bd:#DDD6FE}
+.hub-card.c6{--ac:#B45309;--ac-bg:#FFFBEB;--ac-bd:#FDE68A}
+.hub-card.c7{--ac:#15803D;--ac-bg:#F0FDF4;--ac-bd:#BBF7D0}
+
+/* 7번째 카드 : 정회원·의뢰 — 넓게 펼쳐 전환 동선을 눈에 띄게 */
+.hub-card-wide{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px;background:linear-gradient(100deg,#F0FDF4 0%,#FFFFFF 62%);border-color:#BBF7D0;padding:16px 18px}
+.hub-card-wide:before{background:linear-gradient(90deg,#15803D,#22C55E)}
+.hub-card-wide .hub-card-top{flex-direction:column;align-items:center;gap:6px}
+.hub-card-wide .hub-wide-tx{min-width:0}
+.hub-card-wide .hub-wide-tx h3{margin-top:0}
+.hub-card-wide .hub-wide-tx p{margin:5px 0 8px}
+.hub-card-wide .hub-chips{margin-top:0}
+.hub-card-wide .hub-go{font-size:13.5px;white-space:nowrap}
+
+/* 오늘의 NEW 3건 */
+.hub-new{margin-top:16px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px 15px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.hub-new-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.hub-new-h b{font-size:14px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.hub-new-h a{font-size:11.5px;font-weight:900;color:#1D4ED8;text-decoration:none}
+.hub-new-h a:hover{text-decoration:underline}
+.hub-new-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.hub-new-item{display:flex;flex-direction:column;gap:3px;text-align:left;font-family:inherit;background:#FCFDFF;border:1px solid #E2E8F0;border-left:3px solid #1D4ED8;border-radius:10px;padding:9px 12px 10px;cursor:pointer;min-width:0;transition:.15s}
+.hub-new-item:hover{border-color:#1D4ED8;background:#F8FAFC;box-shadow:0 8px 18px rgba(15,23,42,.08)}
+.hub-new-item .hn-top{display:flex;align-items:center;gap:5px}
+.hub-new-item .hn-top b{font-size:9.5px;font-weight:900;color:#fff;background:#DC2626;border-radius:3px;padding:1px 5px;letter-spacing:.04em}
+.hub-new-item .hn-top em{font-style:normal;font-size:10px;font-weight:800;color:#475569}
+.hub-new-item .hn-name{font-size:12.5px;font-weight:900;color:#0F172A;letter-spacing:-.02em;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-new-item .hn-num{font-size:11px;font-weight:700;color:#475569}
+.hub-new-item .hn-num b{color:#0F172A;font-weight:900}
+.hub-new-item .hn-kpi{font-size:10.5px;font-weight:800;color:#334155}
+.hub-new-item .hn-kpi i{font-style:normal;color:#DC2626;font-weight:900}
+.hub-new-item .hn-kpi b{color:#15803D;font-weight:900}
+.hub-foot-note{font-size:10.5px;line-height:1.65;color:#64748B;margin:12px 0 0}
+.hub-foot-note b{color:#334155}
+
+@media(max-width:1000px){
+  .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub-card-wide{grid-template-columns:auto minmax(0,1fr);align-items:start}
+  .hub-card-wide .hub-go{grid-column:1/-1}
+  .hub-new-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .hub{padding:18px 0 26px}
+  .hub h1{font-size:25px}
+  .hub-sub{font-size:13.5px}
+  .hub-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 18px}
+  .hub-stat b{font-size:20px}
+  .hub-stat span{font-size:11.5px}
+  .hub-sec-h h2{font-size:18px}
+  .hub-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .hub-card{min-height:0;padding:14px 14px 12px}
+  .hub-card-wide{grid-template-columns:minmax(0,1fr)}
+  .hub-card-wide .hub-card-top{flex-direction:row;align-items:center}
+  .hub-card-wide .hub-go{grid-column:auto}
+  .hub-new{padding:12px 13px}
+  .bdnav-home .bdnav-tx small{display:none}
+}
+
 </style>
 <!-- BOARDS:CSS:END -->
 </head>
-<body>
+<body data-sec="hub">
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="LLANO Discovery — 경매·NPL 리서치">
+    <a class="brand" href="#board-hub" aria-label="LLANO Discovery — 섹터 허브(첫 화면)">
       <svg class="ll-logo" width="143.1" height="44" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" d="M0,10 H49 V121 H106 V160 H0 Z M115,10 H164 V121 H340 V160 H115 Z M279,10 H322 L376,160 H333 Z M250,65 H293 L273,160 H230 Z M384,160 V10 H492 A23,23 0 0 1 515,33 V160 H471 V63 A20,20 0 0 0 451,43 H430 V160 Z M534,79.5 A87.5,79.5 0 1 1 709,79.5 A87.5,79.5 0 1 1 534,79.5 Z M587.5,79 A34,40 0 1 0 655.5,79 A34,40 0 1 0 587.5,79 Z"/><path class="s" d="M341.85 208H360.84V202.76H348.11V176.66H341.85Z M372.57 208.59C374.01 208.59 375.02 208.34 375.74 208.04L374.98 203.43C374.56 203.52 374.39 203.52 374.13 203.52C373.54 203.52 372.91 203.05 372.91 201.61V174.25H366.69V201.36C366.69 205.76 368.21 208.59 372.57 208.59Z M386.71 208.59C389.46 208.59 391.83 207.28 393.86 205.46H394.07L394.49 208H399.57V194.17C399.57 187.32 396.48 183.72 390.47 183.72C386.75 183.72 383.37 185.16 380.62 186.85L382.82 191C385.02 189.69 387.13 188.71 389.33 188.71C392.25 188.71 393.27 190.49 393.35 192.82C383.83 193.83 379.73 196.5 379.73 201.53C379.73 205.59 382.48 208.59 386.71 208.59ZM388.78 203.73C386.96 203.73 385.65 202.92 385.65 201.06C385.65 198.91 387.56 197.34 393.35 196.67V201.4C391.87 202.88 390.56 203.73 388.78 203.73Z M406.81 208H413.03V191.72C414.77 189.98 416.03 189.05 417.94 189.05C420.26 189.05 421.28 190.32 421.28 194V208H427.5V193.24C427.5 187.28 425.3 183.72 420.18 183.72C416.96 183.72 414.55 185.42 412.48 187.45H412.35L411.89 184.32H406.81Z M444.72 208.59C450.65 208.59 456.1 204.02 456.1 196.16C456.1 188.29 450.65 183.72 444.72 183.72C438.76 183.72 433.35 188.29 433.35 196.16C433.35 204.02 438.76 208.59 444.72 208.59ZM444.72 203.52C441.47 203.52 439.69 200.64 439.69 196.16C439.69 191.72 441.47 188.8 444.72 188.8C447.94 188.8 449.76 191.72 449.76 196.16C449.76 200.64 447.94 203.52 444.72 203.52Z M473.22 208H482.14C491.4 208 497.28 202.76 497.28 192.18C497.28 181.65 491.4 176.66 481.8 176.66H473.22ZM479.48 202.92V181.69H481.38C487.26 181.69 490.9 184.57 490.9 192.18C490.9 199.8 487.26 202.92 481.38 202.92Z M503.81 208H510.03V184.32H503.81ZM506.94 180.47C509.06 180.47 510.54 179.16 510.54 177.08C510.54 175.05 509.06 173.7 506.94 173.7C504.74 173.7 503.35 175.05 503.35 177.08C503.35 179.16 504.74 180.47 506.94 180.47Z M524.34 208.59C530.47 208.59 533.77 205.29 533.77 201.11C533.77 196.75 530.3 195.14 527.17 193.96C524.64 193.03 522.48 192.39 522.48 190.66C522.48 189.31 523.49 188.38 525.65 188.38C527.38 188.38 529.03 189.22 530.73 190.41L533.52 186.64C531.57 185.12 528.91 183.72 525.48 183.72C520.07 183.72 516.64 186.73 516.64 190.96C516.64 194.93 519.98 196.75 522.99 197.89C525.48 198.86 527.93 199.67 527.93 201.44C527.93 202.92 526.88 203.94 524.51 203.94C522.27 203.94 520.28 202.97 518.16 201.36L515.33 205.29C517.7 207.24 521.17 208.59 524.34 208.59Z M549.48 208.59C552.1 208.59 554.97 207.7 557.22 205.72L554.76 201.61C553.45 202.71 551.89 203.52 550.15 203.52C546.73 203.52 544.27 200.64 544.27 196.16C544.27 191.72 546.73 188.8 550.36 188.8C551.68 188.8 552.78 189.35 553.96 190.32L556.92 186.39C555.19 184.82 552.94 183.72 550.03 183.72C543.6 183.72 537.93 188.29 537.93 196.16C537.93 204.02 542.96 208.59 549.48 208.59Z M572.5 208.59C578.42 208.59 583.88 204.02 583.88 196.16C583.88 188.29 578.42 183.72 572.5 183.72C566.54 183.72 561.12 188.29 561.12 196.16C561.12 204.02 566.54 208.59 572.5 208.59ZM572.5 203.52C569.24 203.52 567.47 200.64 567.47 196.16C567.47 191.72 569.24 188.8 572.5 188.8C575.71 188.8 577.53 191.72 577.53 196.16C577.53 200.64 575.71 203.52 572.5 203.52Z M595.31 208H602.5L610.41 184.32H604.45L600.98 196.12C600.34 198.44 599.71 200.89 599.07 203.31H598.86C598.19 200.89 597.59 198.44 596.92 196.12L593.49 184.32H587.23Z M625.57 208.59C628.48 208.59 631.49 207.58 633.81 205.97L631.7 202.16C629.96 203.22 628.31 203.77 626.41 203.77C622.86 203.77 620.32 201.78 619.81 197.93H634.4C634.57 197.34 634.7 196.2 634.7 195.06C634.7 188.46 631.32 183.72 624.8 183.72C619.18 183.72 613.77 188.5 613.77 196.16C613.77 203.98 618.93 208.59 625.57 208.59ZM619.69 193.75C620.19 190.32 622.39 188.55 624.89 188.55C627.98 188.55 629.37 190.58 629.37 193.75Z M640.72 208H646.94V193.87C648.29 190.45 650.49 189.22 652.31 189.22C653.33 189.22 654 189.35 654.85 189.6L655.86 184.23C655.19 183.94 654.42 183.72 653.11 183.72C650.66 183.72 648.12 185.42 646.39 188.5H646.26L645.8 184.32H640.72Z M662.14 217.47C667.42 217.47 669.96 214.3 672.03 208.72L680.45 184.32H674.49L671.23 195.31C670.64 197.51 670.05 199.8 669.54 201.99H669.33C668.65 199.71 668.06 197.43 667.34 195.31L663.58 184.32H657.32L666.54 207.53L666.11 208.97C665.44 211.05 664.08 212.57 661.67 212.57C661.12 212.57 660.45 212.4 660.02 212.27L658.88 217.05C659.81 217.3 660.74 217.47 662.14 217.47Z"/></svg>
       <span class="brand-svc"><b>경매·NPL 리서치</b><small>LLANO DISCOVERY</small></span>
     </a>
     <nav class="topnav" id="topnav">
-      <a href="#research">추천물건</a>
+      <a href="#board-s1">추천물건</a>
       <a href="#diag">1초진단</a>
       <a href="#tools">부동산도구</a>
       <a href="#segments">고객맞춤</a>
@@ -1669,36 +1781,144 @@ html{scroll-padding-top:150px}
 <div id="publicView">
 <!-- BOARDS:NAV:START -->
 
-<!-- ===== 2026-12-01 목적별 보드 : 전환 탭 ===== -->
-<nav class="bdnav" id="bdNav" aria-label="목적별 보드 전환">
-  <div class="wrap bdnav-in" role="tablist" aria-label="보드 선택">
-    <button type="button" class="bdnav-t on" data-bp="b1" role="tab" aria-selected="true" aria-controls="top">
+<!-- ===== 2026-12-01 섹터 허브 : 홈 + 7개 섹터 전환 탭 ===== -->
+<nav class="bdnav" id="bdNav" aria-label="섹터 전환">
+  <div class="wrap bdnav-in" role="tablist" aria-label="섹터 선택">
+    <button type="button" class="bdnav-t bdnav-home" data-bp="hub" role="tab" aria-selected="false" aria-controls="hub" title="7개 섹터를 한눈에 보는 첫 화면으로 돌아갑니다">
+      <span class="bdnav-ic" aria-hidden="true">←</span>
+      <span class="bdnav-tx"><b>전체 섹터</b><small>홈으로</small></span>
+    </button>
+    <span class="bdnav-div" aria-hidden="true"></span>
+    <button type="button" class="bdnav-t" data-bp="s1" role="tab" aria-selected="false" aria-controls="top">
       <span class="bdnav-ic" aria-hidden="true">🏠</span>
       <span class="bdnav-tx"><b>추천 물건</b><small>경매·공매 14건</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="b2" role="tab" aria-selected="false" aria-controls="board-quick">
-      <span class="bdnav-ic" aria-hidden="true">🔥</span>
-      <span class="bdnav-tx"><b>급매 매칭</b><small>내놓기·투자자 연결</small></span>
+    <button type="button" class="bdnav-t" data-bp="s2" role="tab" aria-selected="false" aria-controls="diag">
+      <span class="bdnav-ic" aria-hidden="true">🧮</span>
+      <span class="bdnav-tx"><b>1초 진단</b><small>5종 계산기</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="b3" role="tab" aria-selected="false" aria-controls="board-loan">
+    <button type="button" class="bdnav-t" data-bp="s3" role="tab" aria-selected="false" aria-controls="board-quick">
+      <span class="bdnav-ic" aria-hidden="true">🔥</span>
+      <span class="bdnav-tx"><b>급매 매칭</b><small>등록·투자자 연결</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="s4" role="tab" aria-selected="false" aria-controls="board-loan">
       <span class="bdnav-ic" aria-hidden="true">💰</span>
       <span class="bdnav-tx"><b>담보·자금</b><small>한도 1초 진단</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="b4" role="tab" aria-selected="false" aria-controls="board-coinvest">
+    <button type="button" class="bdnav-t" data-bp="s5" role="tab" aria-selected="false" aria-controls="board-coinvest">
       <span class="bdnav-ic" aria-hidden="true">🤝</span>
       <span class="bdnav-tx"><b>공동투자</b><small>관심 의향 접수</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="b5" role="tab" aria-selected="false" aria-controls="board-partner">
+    <button type="button" class="bdnav-t" data-bp="s6" role="tab" aria-selected="false" aria-controls="board-partner">
       <span class="bdnav-ic" aria-hidden="true">🏢</span>
-      <span class="bdnav-tx"><b>중개사·공매</b><small>제휴 등록·온비드</small></span>
+      <span class="bdnav-tx"><b>중개사·공매</b><small>제휴·온비드</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="s7" role="tab" aria-selected="false" aria-controls="promo">
+      <span class="bdnav-ic" aria-hidden="true">🎬</span>
+      <span class="bdnav-tx"><b>소개·서류</b><small>정회원·의뢰</small></span>
     </button>
   </div>
 </nav>
 
 
 <!-- BOARDS:NAV:END -->
+<!-- SECTORS:HUB:START -->
+<!-- ===== 2026-12-01 섹터 허브 : 첫 화면 (7개 섹터 카드) ===== -->
+<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel" aria-label="전체 섹터 허브">
+  <div class="wrap">
+    <div class="hub-hero">
+      <span class="hub-eyebrow"><i></i>24시간 자동영업 포털 · 섹터 7개</span>
+      <h1>필요한 섹터만 골라 보세요 — <em>한 화면에 한 주제</em></h1>
+      <p class="hub-sub">경매·공매 물건, 5종 자동계산, 급매 연결, 담보 한도, 공동투자, 제휴 중개사·온비드, 정회원·서류·의뢰까지. 아래 카드 하나를 누르면 <b>그 섹터의 정보만</b> 단독 화면으로 열립니다.</p>
+    </div>
+
+    <div class="hub-stats" aria-label="오늘의 요약">
+      <div class="hub-stat"><b id="hubCount">14</b><span>수도권 저평가 경매·공매</span><em>법원 매각공고 기준</em></div>
+      <div class="hub-stat"><b class="red" id="hubDisc">-32.5%</b><span>평균 시세 할인</span><em>최저입찰가 대비</em></div>
+      <div class="hub-stat"><b class="green" id="hubBest">+151.4%</b><span>최고 예상 수익률</span><em>8개월 보유 가정</em></div>
+      <div class="hub-stat"><b>24/7</b><span>무인 접수·즉시 발급</span><em>새벽에도 접수증</em></div>
+    </div>
+
+    <div class="hub-sec-h">
+      <h2>어디로 들어가시겠어요?</h2>
+      <span class="hub-sec-note">7개 섹터 · 누르면 그 섹터만 열립니다</span>
+    </div>
+
+    <div class="hub-grid" id="hubGrid">
+      <a class="hub-card c1" href="#board-s1" data-sec="s1">
+        <span class="hub-card-top"><span class="hub-card-ic">🏠</span><span class="hub-card-k">SECTOR 01</span></span>
+        <h3>추천 물건</h3>
+        <p>수도권 경매·공매 14건을 <b>리스크 신호등 · 예상 손익 · 주변 중개소</b>와 함께.</p>
+        <span class="hub-chips"><span class="hub-chip">경매·공매 14건</span><span class="hub-chip">NEW 3건</span><span class="hub-chip">필수 체크리스트</span></span>
+        <span class="hub-go">추천 물건 열기 <i>→</i></span>
+      </a>
+
+      <a class="hub-card c2" href="#board-s2" data-sec="s2">
+        <span class="hub-card-top"><span class="hub-card-ic">🧮</span><span class="hub-card-k">SECTOR 02</span></span>
+        <h3>1초 진단 · 5종 계산기</h3>
+        <p>주소·사건번호만 넣으면 <b>경매·NPL·개발·매수·매도</b> 1장 자동 계산표가 바로.</p>
+        <span class="hub-chips"><span class="hub-chip">경매</span><span class="hub-chip">NPL</span><span class="hub-chip">개발</span><span class="hub-chip">매수</span><span class="hub-chip">매도</span></span>
+        <span class="hub-go">계산기 열기 <i>→</i></span>
+      </a>
+
+      <a class="hub-card c3" href="#board-s3" data-sec="s3">
+        <span class="hub-card-top"><span class="hub-card-ic">🔥</span><span class="hub-card-k">SECTOR 03</span></span>
+        <h3>급매 매칭</h3>
+        <p>급하게 내놓는 물건을 <b>현금 있는 투자자</b>에게 중간 단계 없이 바로 연결.</p>
+        <span class="hub-chips"><span class="hub-chip">지역별 등록</span><span class="hub-chip">투자자 직거래</span></span>
+        <span class="hub-go">급매 보드 열기 <i>→</i></span>
+      </a>
+
+      <a class="hub-card c4" href="#board-s4" data-sec="s4">
+        <span class="hub-card-top"><span class="hub-card-ic">💰</span><span class="hub-card-k">SECTOR 04</span></span>
+        <h3>담보 한도 · 자금 연결</h3>
+        <p>시세·선순위·보증금만 넣으면 <b>1금융·2금융·단기 한도</b>를 1초에 진단하고 상담까지.</p>
+        <span class="hub-chips"><span class="hub-chip">1금융</span><span class="hub-chip">2금융</span><span class="hub-chip">브릿지</span><span class="hub-chip">상담 접수</span></span>
+        <span class="hub-go">한도 진단하기 <i>→</i></span>
+      </a>
+
+      <a class="hub-card c5" href="#board-s5" data-sec="s5">
+        <span class="hub-card-top"><span class="hub-card-ic">🤝</span><span class="hub-card-k">SECTOR 05</span></span>
+        <h3>공동투자 관심</h3>
+        <p>혼자 사기엔 큰 물건, <b>관심만 먼저</b> 접수합니다. 돈은 받지 않고 법적 안전 안내까지.</p>
+        <span class="hub-chips"><span class="hub-chip">사전 의향 접수</span><span class="hub-chip">법적 안전 안내</span></span>
+        <span class="hub-go">관심 접수하기 <i>→</i></span>
+      </a>
+
+      <a class="hub-card c6" href="#board-s6" data-sec="s6">
+        <span class="hub-card-top"><span class="hub-card-ic">🏢</span><span class="hub-card-k">SECTOR 06</span></span>
+        <h3>제휴 중개사 · 온비드 공매</h3>
+        <p>중개사무소는 <b>무료 제휴 등록</b>, 공매는 온비드에서 <b>실시간</b>으로 조회합니다.</p>
+        <span class="hub-chips"><span class="hub-chip">무료 등록</span><span class="hub-chip">온비드 실시간</span></span>
+        <span class="hub-go">중개사·공매 열기 <i>→</i></span>
+      </a>
+
+      <a class="hub-card c7 hub-card-wide" href="#board-s7" data-sec="s7">
+        <span class="hub-card-top"><span class="hub-card-ic">🎬</span><span class="hub-card-k">SECTOR 07</span></span>
+        <div class="hub-wide-tx">
+          <h3>소개영상 · 정회원 · 서류 · 의뢰</h3>
+          <p>36초 소개영상으로 무엇을 대신해 드리는지 확인하고, <b>정회원 안내 · 혼자진행 서류 5종 · 24시 분석 의뢰</b>까지 한 번에.</p>
+          <span class="hub-chips"><span class="hub-chip">36초 소개영상</span><span class="hub-chip">얼리버드 첫 달 1.9만</span><span class="hub-chip">서류 5종</span><span class="hub-chip">24시 접수</span></span>
+        </div>
+        <span class="hub-go">소개·정회원·의뢰 열기 <i>→</i></span>
+      </a>
+    </div>
+
+    <div class="hub-new" id="hubNew">
+      <div class="hub-new-h">
+        <b>🆕 오늘의 NEW 신규 3건</b>
+        <a href="#board-s1">추천 물건 전체 보기 →</a>
+      </div>
+      <div class="hub-new-list" id="hubNewList"><!-- JS 렌더 --></div>
+    </div>
+
+    <p class="hub-foot-note">※ 모든 수치는 법원 매각공고·국토부 실거래가·등기부 공적장부를 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다. 최종 확인은 법원 열람과 현장 임장으로 하세요.</p>
+  </div>
+</section>
+
+<!-- SECTORS:HUB:END -->
 <!-- ============ 첫 화면 = 옥션원 스타일 포털 대시보드 ============ -->
-<section class="ph bpanel on" id="top" data-bp="b1" role="tabpanel" aria-label="추천 물건">
+<section class="ph bpanel" id="top" data-bp="s1" role="tabpanel" aria-label="추천 물건">
   <div class="wrap">
     <div class="ph-head">
       <div class="ph-lead">
@@ -1799,7 +2019,7 @@ html{scroll-padding-top:150px}
 <!-- BOARDS:BODY:START -->
 
 <!-- ===== 보드 2 : 급매물 등록 · 투자자 매칭 ===== -->
-<section class="sec bpanel" id="board-quick" data-bp="b2" role="tabpanel" aria-label="급매물 등록·투자자 매칭">
+<section class="sec bpanel" id="board-quick" data-bp="s3" role="tabpanel" aria-label="급매물 등록·투자자 매칭">
   <div class="wrap">
     <div class="bdhead">
       <span class="bdhead-k">🔥 급매물 등록 · 투자자 매칭</span>
@@ -1913,7 +2133,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ===== 보드 3 : 담보 한도 · 자금 연결 ===== -->
-<section class="sec bpanel" id="board-loan" data-bp="b3" role="tabpanel" aria-label="담보 한도·자금 연결">
+<section class="sec bpanel" id="board-loan" data-bp="s4" role="tabpanel" aria-label="담보 한도·자금 연결">
   <div class="wrap">
     <div class="bdhead">
       <span class="bdhead-k">💰 담보 한도 · 자금 연결</span>
@@ -2009,7 +2229,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ===== 보드 4 : 공동투자 관심 ===== -->
-<section class="sec bpanel" id="board-coinvest" data-bp="b4" role="tabpanel" aria-label="공동투자 관심">
+<section class="sec bpanel" id="board-coinvest" data-bp="s5" role="tabpanel" aria-label="공동투자 관심">
   <div class="wrap">
     <div class="bdhead">
       <span class="bdhead-k">🤝 공동투자 관심 접수</span>
@@ -2113,7 +2333,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ===== 보드 5 : 제휴 중개사 등록 + 온비드 실시간 ===== -->
-<section class="sec bpanel" id="board-partner" data-bp="b5" role="tabpanel" aria-label="제휴 중개사 등록·온비드 공매 실시간">
+<section class="sec bpanel" id="board-partner" data-bp="s6" role="tabpanel" aria-label="제휴 중개사 등록·온비드 공매 실시간">
   <div class="wrap">
     <div class="bdhead">
       <span class="bdhead-k">🏢 제휴 공인중개사 · 온비드 공매</span>
@@ -2216,7 +2436,7 @@ html{scroll-padding-top:150px}
 
 <!-- BOARDS:BODY:END -->
 <!-- ============ 소개 영상 + 정회원 ============ -->
-<section class="sec promo-sec" id="promo">
+<section data-bp="s7" class="sec promo-sec bpanel" id="promo">
   <div class="wrap promo-wrap">
     <div class="promo-media">
       <video class="promo-video" id="promoVideo" src="promo.mp4" poster="promo-poster.jpg" controls playsinline preload="metadata" aria-label="LLANO Discovery 소개 영상"></video>
@@ -2338,7 +2558,7 @@ html{scroll-padding-top:150px}
 }
 </style>
 
-<section class="sec" id="diag">
+<section data-bp="s2" class="sec bpanel" id="diag">
   <div class="wrap">
     <div class="d-head">
       <span class="tag">주소 1초 원스톱 진단 · 무료</span>
@@ -2793,7 +3013,7 @@ html{scroll-padding-top:150px}
 </script>
 
 
-<section class="sec alt tool-sec" id="tools">
+<section data-bp="s2" class="sec alt tool-sec bpanel" id="tools">
   <div class="wrap">
     <div class="sec-head">
       <span class="tag">🧰 부동산 만능 도구 · 정보 센터</span>
@@ -2873,7 +3093,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ============ 고객 상황 6 ============ -->
-<section class="sec" id="segments">
+<section data-bp="s7" class="sec bpanel" id="segments">
   <div class="wrap">
     <div class="sec-head">
       <span class="tag">고객맞춤 · 6가지 상황</span>
@@ -2886,7 +3106,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ============ 산출 기준 ============ -->
-<section class="sec alt" id="method">
+<section data-bp="s1" class="sec alt bpanel" id="method">
   <div class="wrap">
     <div class="sec-head">
       <span class="tag">산출 기준 · 숫자의 근거</span>
@@ -2902,7 +3122,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ============ 이용 상품 ============ -->
-<section class="sec" id="products">
+<section data-bp="s7" class="sec bpanel" id="products">
   <div class="wrap">
     <div class="sec-head">
       <span class="tag">이용상품 · 4종</span>
@@ -2914,7 +3134,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ============ 혼자 진행 + 서류 ============ -->
-<section class="sec alt" id="selfserve">
+<section data-bp="s7" class="sec alt bpanel" id="selfserve">
   <div class="wrap">
     <div class="sec-head">
       <span class="tag">혼자진행 · 필수서류</span>
@@ -3013,7 +3233,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ============ 24시간 접수 ============ -->
-<section class="form-sec" id="apply">
+<section data-bp="s7" class="form-sec bpanel" id="apply">
   <div class="wrap">
     <div class="sec-head">
       <span class="tag">24시 접수 · 24/7 Intake</span>
@@ -3138,7 +3358,7 @@ html{scroll-padding-top:150px}
 </section>
 
 <!-- ============ FAQ ============ -->
-<section class="sec" id="faq">
+<section data-bp="s7" class="sec bpanel" id="faq">
   <div class="wrap" style="max-width:960px">
     <div class="sec-head">
       <span class="tag">FAQ</span>
@@ -3182,7 +3402,7 @@ html{scroll-padding-top:150px}
     <div class="foot-top">
       <div class="foot-brand"><svg class="ll-logo ll-dark" width="84.6" height="26" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" d="M0,10 H49 V121 H106 V160 H0 Z M115,10 H164 V121 H340 V160 H115 Z M279,10 H322 L376,160 H333 Z M250,65 H293 L273,160 H230 Z M384,160 V10 H492 A23,23 0 0 1 515,33 V160 H471 V63 A20,20 0 0 0 451,43 H430 V160 Z M534,79.5 A87.5,79.5 0 1 1 709,79.5 A87.5,79.5 0 1 1 534,79.5 Z M587.5,79 A34,40 0 1 0 655.5,79 A34,40 0 1 0 587.5,79 Z"/><path class="s" d="M341.85 208H360.84V202.76H348.11V176.66H341.85Z M372.57 208.59C374.01 208.59 375.02 208.34 375.74 208.04L374.98 203.43C374.56 203.52 374.39 203.52 374.13 203.52C373.54 203.52 372.91 203.05 372.91 201.61V174.25H366.69V201.36C366.69 205.76 368.21 208.59 372.57 208.59Z M386.71 208.59C389.46 208.59 391.83 207.28 393.86 205.46H394.07L394.49 208H399.57V194.17C399.57 187.32 396.48 183.72 390.47 183.72C386.75 183.72 383.37 185.16 380.62 186.85L382.82 191C385.02 189.69 387.13 188.71 389.33 188.71C392.25 188.71 393.27 190.49 393.35 192.82C383.83 193.83 379.73 196.5 379.73 201.53C379.73 205.59 382.48 208.59 386.71 208.59ZM388.78 203.73C386.96 203.73 385.65 202.92 385.65 201.06C385.65 198.91 387.56 197.34 393.35 196.67V201.4C391.87 202.88 390.56 203.73 388.78 203.73Z M406.81 208H413.03V191.72C414.77 189.98 416.03 189.05 417.94 189.05C420.26 189.05 421.28 190.32 421.28 194V208H427.5V193.24C427.5 187.28 425.3 183.72 420.18 183.72C416.96 183.72 414.55 185.42 412.48 187.45H412.35L411.89 184.32H406.81Z M444.72 208.59C450.65 208.59 456.1 204.02 456.1 196.16C456.1 188.29 450.65 183.72 444.72 183.72C438.76 183.72 433.35 188.29 433.35 196.16C433.35 204.02 438.76 208.59 444.72 208.59ZM444.72 203.52C441.47 203.52 439.69 200.64 439.69 196.16C439.69 191.72 441.47 188.8 444.72 188.8C447.94 188.8 449.76 191.72 449.76 196.16C449.76 200.64 447.94 203.52 444.72 203.52Z M473.22 208H482.14C491.4 208 497.28 202.76 497.28 192.18C497.28 181.65 491.4 176.66 481.8 176.66H473.22ZM479.48 202.92V181.69H481.38C487.26 181.69 490.9 184.57 490.9 192.18C490.9 199.8 487.26 202.92 481.38 202.92Z M503.81 208H510.03V184.32H503.81ZM506.94 180.47C509.06 180.47 510.54 179.16 510.54 177.08C510.54 175.05 509.06 173.7 506.94 173.7C504.74 173.7 503.35 175.05 503.35 177.08C503.35 179.16 504.74 180.47 506.94 180.47Z M524.34 208.59C530.47 208.59 533.77 205.29 533.77 201.11C533.77 196.75 530.3 195.14 527.17 193.96C524.64 193.03 522.48 192.39 522.48 190.66C522.48 189.31 523.49 188.38 525.65 188.38C527.38 188.38 529.03 189.22 530.73 190.41L533.52 186.64C531.57 185.12 528.91 183.72 525.48 183.72C520.07 183.72 516.64 186.73 516.64 190.96C516.64 194.93 519.98 196.75 522.99 197.89C525.48 198.86 527.93 199.67 527.93 201.44C527.93 202.92 526.88 203.94 524.51 203.94C522.27 203.94 520.28 202.97 518.16 201.36L515.33 205.29C517.7 207.24 521.17 208.59 524.34 208.59Z M549.48 208.59C552.1 208.59 554.97 207.7 557.22 205.72L554.76 201.61C553.45 202.71 551.89 203.52 550.15 203.52C546.73 203.52 544.27 200.64 544.27 196.16C544.27 191.72 546.73 188.8 550.36 188.8C551.68 188.8 552.78 189.35 553.96 190.32L556.92 186.39C555.19 184.82 552.94 183.72 550.03 183.72C543.6 183.72 537.93 188.29 537.93 196.16C537.93 204.02 542.96 208.59 549.48 208.59Z M572.5 208.59C578.42 208.59 583.88 204.02 583.88 196.16C583.88 188.29 578.42 183.72 572.5 183.72C566.54 183.72 561.12 188.29 561.12 196.16C561.12 204.02 566.54 208.59 572.5 208.59ZM572.5 203.52C569.24 203.52 567.47 200.64 567.47 196.16C567.47 191.72 569.24 188.8 572.5 188.8C575.71 188.8 577.53 191.72 577.53 196.16C577.53 200.64 575.71 203.52 572.5 203.52Z M595.31 208H602.5L610.41 184.32H604.45L600.98 196.12C600.34 198.44 599.71 200.89 599.07 203.31H598.86C598.19 200.89 597.59 198.44 596.92 196.12L593.49 184.32H587.23Z M625.57 208.59C628.48 208.59 631.49 207.58 633.81 205.97L631.7 202.16C629.96 203.22 628.31 203.77 626.41 203.77C622.86 203.77 620.32 201.78 619.81 197.93H634.4C634.57 197.34 634.7 196.2 634.7 195.06C634.7 188.46 631.32 183.72 624.8 183.72C619.18 183.72 613.77 188.5 613.77 196.16C613.77 203.98 618.93 208.59 625.57 208.59ZM619.69 193.75C620.19 190.32 622.39 188.55 624.89 188.55C627.98 188.55 629.37 190.58 629.37 193.75Z M640.72 208H646.94V193.87C648.29 190.45 650.49 189.22 652.31 189.22C653.33 189.22 654 189.35 654.85 189.6L655.86 184.23C655.19 183.94 654.42 183.72 653.11 183.72C650.66 183.72 648.12 185.42 646.39 188.5H646.26L645.8 184.32H640.72Z M662.14 217.47C667.42 217.47 669.96 214.3 672.03 208.72L680.45 184.32H674.49L671.23 195.31C670.64 197.51 670.05 199.8 669.54 201.99H669.33C668.65 199.71 668.06 197.43 667.34 195.31L663.58 184.32H657.32L666.54 207.53L666.11 208.97C665.44 211.05 664.08 212.57 661.67 212.57C661.12 212.57 660.45 212.4 660.02 212.27L658.88 217.05C659.81 217.3 660.74 217.47 662.14 217.47Z"/></svg><span class="fb-txt"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span></div>
       <div class="foot-links">
-        <a href="#research">추천물건</a>
+        <a href="#board-s1">추천물건</a>
         <a href="#tools">부동산도구</a>
         <a href="#segments">고객맞춤</a>
         <a href="#selfserve">혼자진행·서류</a>
@@ -3248,16 +3468,16 @@ html{scroll-padding-top:150px}
       <div class="ag-err" id="adminPinErr" role="alert" aria-live="polite"></div>
       <button class="ag-btn" id="adminPinGo" type="submit">인증하고 들어가기</button>
       <div class="ag-foot">인증은 이 탭에서만 유지되며, 탭을 닫으면 다시 잠깁니다.<br>비밀번호를 잊었다면 브라우저의 이 사이트 데이터를 지우면 기본 비밀번호로 돌아갑니다.</div>
-      <a class="ag-back" href="#top">← 고객 페이지로 돌아가기</a>
+      <a class="ag-back" href="#board-hub">← 고객 페이지로 돌아가기</a>
     </form>
   </div>
   <div id="adminRoot"></div>
   <template id="adminTpl">
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="#top" aria-label="LLANO Discovery"><svg class="ll-logo ll-dark" width="84.6" height="26" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" d="M0,10 H49 V121 H106 V160 H0 Z M115,10 H164 V121 H340 V160 H115 Z M279,10 H322 L376,160 H333 Z M250,65 H293 L273,160 H230 Z M384,160 V10 H492 A23,23 0 0 1 515,33 V160 H471 V63 A20,20 0 0 0 451,43 H430 V160 Z M534,79.5 A87.5,79.5 0 1 1 709,79.5 A87.5,79.5 0 1 1 534,79.5 Z M587.5,79 A34,40 0 1 0 655.5,79 A34,40 0 1 0 587.5,79 Z"/><path class="s" d="M341.85 208H360.84V202.76H348.11V176.66H341.85Z M372.57 208.59C374.01 208.59 375.02 208.34 375.74 208.04L374.98 203.43C374.56 203.52 374.39 203.52 374.13 203.52C373.54 203.52 372.91 203.05 372.91 201.61V174.25H366.69V201.36C366.69 205.76 368.21 208.59 372.57 208.59Z M386.71 208.59C389.46 208.59 391.83 207.28 393.86 205.46H394.07L394.49 208H399.57V194.17C399.57 187.32 396.48 183.72 390.47 183.72C386.75 183.72 383.37 185.16 380.62 186.85L382.82 191C385.02 189.69 387.13 188.71 389.33 188.71C392.25 188.71 393.27 190.49 393.35 192.82C383.83 193.83 379.73 196.5 379.73 201.53C379.73 205.59 382.48 208.59 386.71 208.59ZM388.78 203.73C386.96 203.73 385.65 202.92 385.65 201.06C385.65 198.91 387.56 197.34 393.35 196.67V201.4C391.87 202.88 390.56 203.73 388.78 203.73Z M406.81 208H413.03V191.72C414.77 189.98 416.03 189.05 417.94 189.05C420.26 189.05 421.28 190.32 421.28 194V208H427.5V193.24C427.5 187.28 425.3 183.72 420.18 183.72C416.96 183.72 414.55 185.42 412.48 187.45H412.35L411.89 184.32H406.81Z M444.72 208.59C450.65 208.59 456.1 204.02 456.1 196.16C456.1 188.29 450.65 183.72 444.72 183.72C438.76 183.72 433.35 188.29 433.35 196.16C433.35 204.02 438.76 208.59 444.72 208.59ZM444.72 203.52C441.47 203.52 439.69 200.64 439.69 196.16C439.69 191.72 441.47 188.8 444.72 188.8C447.94 188.8 449.76 191.72 449.76 196.16C449.76 200.64 447.94 203.52 444.72 203.52Z M473.22 208H482.14C491.4 208 497.28 202.76 497.28 192.18C497.28 181.65 491.4 176.66 481.8 176.66H473.22ZM479.48 202.92V181.69H481.38C487.26 181.69 490.9 184.57 490.9 192.18C490.9 199.8 487.26 202.92 481.38 202.92Z M503.81 208H510.03V184.32H503.81ZM506.94 180.47C509.06 180.47 510.54 179.16 510.54 177.08C510.54 175.05 509.06 173.7 506.94 173.7C504.74 173.7 503.35 175.05 503.35 177.08C503.35 179.16 504.74 180.47 506.94 180.47Z M524.34 208.59C530.47 208.59 533.77 205.29 533.77 201.11C533.77 196.75 530.3 195.14 527.17 193.96C524.64 193.03 522.48 192.39 522.48 190.66C522.48 189.31 523.49 188.38 525.65 188.38C527.38 188.38 529.03 189.22 530.73 190.41L533.52 186.64C531.57 185.12 528.91 183.72 525.48 183.72C520.07 183.72 516.64 186.73 516.64 190.96C516.64 194.93 519.98 196.75 522.99 197.89C525.48 198.86 527.93 199.67 527.93 201.44C527.93 202.92 526.88 203.94 524.51 203.94C522.27 203.94 520.28 202.97 518.16 201.36L515.33 205.29C517.7 207.24 521.17 208.59 524.34 208.59Z M549.48 208.59C552.1 208.59 554.97 207.7 557.22 205.72L554.76 201.61C553.45 202.71 551.89 203.52 550.15 203.52C546.73 203.52 544.27 200.64 544.27 196.16C544.27 191.72 546.73 188.8 550.36 188.8C551.68 188.8 552.78 189.35 553.96 190.32L556.92 186.39C555.19 184.82 552.94 183.72 550.03 183.72C543.6 183.72 537.93 188.29 537.93 196.16C537.93 204.02 542.96 208.59 549.48 208.59Z M572.5 208.59C578.42 208.59 583.88 204.02 583.88 196.16C583.88 188.29 578.42 183.72 572.5 183.72C566.54 183.72 561.12 188.29 561.12 196.16C561.12 204.02 566.54 208.59 572.5 208.59ZM572.5 203.52C569.24 203.52 567.47 200.64 567.47 196.16C567.47 191.72 569.24 188.8 572.5 188.8C575.71 188.8 577.53 191.72 577.53 196.16C577.53 200.64 575.71 203.52 572.5 203.52Z M595.31 208H602.5L610.41 184.32H604.45L600.98 196.12C600.34 198.44 599.71 200.89 599.07 203.31H598.86C598.19 200.89 597.59 198.44 596.92 196.12L593.49 184.32H587.23Z M625.57 208.59C628.48 208.59 631.49 207.58 633.81 205.97L631.7 202.16C629.96 203.22 628.31 203.77 626.41 203.77C622.86 203.77 620.32 201.78 619.81 197.93H634.4C634.57 197.34 634.7 196.2 634.7 195.06C634.7 188.46 631.32 183.72 624.8 183.72C619.18 183.72 613.77 188.5 613.77 196.16C613.77 203.98 618.93 208.59 625.57 208.59ZM619.69 193.75C620.19 190.32 622.39 188.55 624.89 188.55C627.98 188.55 629.37 190.58 629.37 193.75Z M640.72 208H646.94V193.87C648.29 190.45 650.49 189.22 652.31 189.22C653.33 189.22 654 189.35 654.85 189.6L655.86 184.23C655.19 183.94 654.42 183.72 653.11 183.72C650.66 183.72 648.12 185.42 646.39 188.5H646.26L645.8 184.32H640.72Z M662.14 217.47C667.42 217.47 669.96 214.3 672.03 208.72L680.45 184.32H674.49L671.23 195.31C670.64 197.51 670.05 199.8 669.54 201.99H669.33C668.65 199.71 668.06 197.43 667.34 195.31L663.58 184.32H657.32L666.54 207.53L666.11 208.97C665.44 211.05 664.08 212.57 661.67 212.57C661.12 212.57 660.45 212.4 660.02 212.27L658.88 217.05C659.81 217.3 660.74 217.47 662.14 217.47Z"/></svg><span class="brand-svc"><b>관리자 데스크</b><small>Promotion · Report · Orders</small></span></a>
+      <a class="brand" href="#board-hub" aria-label="LLANO Discovery"><svg class="ll-logo ll-dark" width="84.6" height="26" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" d="M0,10 H49 V121 H106 V160 H0 Z M115,10 H164 V121 H340 V160 H115 Z M279,10 H322 L376,160 H333 Z M250,65 H293 L273,160 H230 Z M384,160 V10 H492 A23,23 0 0 1 515,33 V160 H471 V63 A20,20 0 0 0 451,43 H430 V160 Z M534,79.5 A87.5,79.5 0 1 1 709,79.5 A87.5,79.5 0 1 1 534,79.5 Z M587.5,79 A34,40 0 1 0 655.5,79 A34,40 0 1 0 587.5,79 Z"/><path class="s" d="M341.85 208H360.84V202.76H348.11V176.66H341.85Z M372.57 208.59C374.01 208.59 375.02 208.34 375.74 208.04L374.98 203.43C374.56 203.52 374.39 203.52 374.13 203.52C373.54 203.52 372.91 203.05 372.91 201.61V174.25H366.69V201.36C366.69 205.76 368.21 208.59 372.57 208.59Z M386.71 208.59C389.46 208.59 391.83 207.28 393.86 205.46H394.07L394.49 208H399.57V194.17C399.57 187.32 396.48 183.72 390.47 183.72C386.75 183.72 383.37 185.16 380.62 186.85L382.82 191C385.02 189.69 387.13 188.71 389.33 188.71C392.25 188.71 393.27 190.49 393.35 192.82C383.83 193.83 379.73 196.5 379.73 201.53C379.73 205.59 382.48 208.59 386.71 208.59ZM388.78 203.73C386.96 203.73 385.65 202.92 385.65 201.06C385.65 198.91 387.56 197.34 393.35 196.67V201.4C391.87 202.88 390.56 203.73 388.78 203.73Z M406.81 208H413.03V191.72C414.77 189.98 416.03 189.05 417.94 189.05C420.26 189.05 421.28 190.32 421.28 194V208H427.5V193.24C427.5 187.28 425.3 183.72 420.18 183.72C416.96 183.72 414.55 185.42 412.48 187.45H412.35L411.89 184.32H406.81Z M444.72 208.59C450.65 208.59 456.1 204.02 456.1 196.16C456.1 188.29 450.65 183.72 444.72 183.72C438.76 183.72 433.35 188.29 433.35 196.16C433.35 204.02 438.76 208.59 444.72 208.59ZM444.72 203.52C441.47 203.52 439.69 200.64 439.69 196.16C439.69 191.72 441.47 188.8 444.72 188.8C447.94 188.8 449.76 191.72 449.76 196.16C449.76 200.64 447.94 203.52 444.72 203.52Z M473.22 208H482.14C491.4 208 497.28 202.76 497.28 192.18C497.28 181.65 491.4 176.66 481.8 176.66H473.22ZM479.48 202.92V181.69H481.38C487.26 181.69 490.9 184.57 490.9 192.18C490.9 199.8 487.26 202.92 481.38 202.92Z M503.81 208H510.03V184.32H503.81ZM506.94 180.47C509.06 180.47 510.54 179.16 510.54 177.08C510.54 175.05 509.06 173.7 506.94 173.7C504.74 173.7 503.35 175.05 503.35 177.08C503.35 179.16 504.74 180.47 506.94 180.47Z M524.34 208.59C530.47 208.59 533.77 205.29 533.77 201.11C533.77 196.75 530.3 195.14 527.17 193.96C524.64 193.03 522.48 192.39 522.48 190.66C522.48 189.31 523.49 188.38 525.65 188.38C527.38 188.38 529.03 189.22 530.73 190.41L533.52 186.64C531.57 185.12 528.91 183.72 525.48 183.72C520.07 183.72 516.64 186.73 516.64 190.96C516.64 194.93 519.98 196.75 522.99 197.89C525.48 198.86 527.93 199.67 527.93 201.44C527.93 202.92 526.88 203.94 524.51 203.94C522.27 203.94 520.28 202.97 518.16 201.36L515.33 205.29C517.7 207.24 521.17 208.59 524.34 208.59Z M549.48 208.59C552.1 208.59 554.97 207.7 557.22 205.72L554.76 201.61C553.45 202.71 551.89 203.52 550.15 203.52C546.73 203.52 544.27 200.64 544.27 196.16C544.27 191.72 546.73 188.8 550.36 188.8C551.68 188.8 552.78 189.35 553.96 190.32L556.92 186.39C555.19 184.82 552.94 183.72 550.03 183.72C543.6 183.72 537.93 188.29 537.93 196.16C537.93 204.02 542.96 208.59 549.48 208.59Z M572.5 208.59C578.42 208.59 583.88 204.02 583.88 196.16C583.88 188.29 578.42 183.72 572.5 183.72C566.54 183.72 561.12 188.29 561.12 196.16C561.12 204.02 566.54 208.59 572.5 208.59ZM572.5 203.52C569.24 203.52 567.47 200.64 567.47 196.16C567.47 191.72 569.24 188.8 572.5 188.8C575.71 188.8 577.53 191.72 577.53 196.16C577.53 200.64 575.71 203.52 572.5 203.52Z M595.31 208H602.5L610.41 184.32H604.45L600.98 196.12C600.34 198.44 599.71 200.89 599.07 203.31H598.86C598.19 200.89 597.59 198.44 596.92 196.12L593.49 184.32H587.23Z M625.57 208.59C628.48 208.59 631.49 207.58 633.81 205.97L631.7 202.16C629.96 203.22 628.31 203.77 626.41 203.77C622.86 203.77 620.32 201.78 619.81 197.93H634.4C634.57 197.34 634.7 196.2 634.7 195.06C634.7 188.46 631.32 183.72 624.8 183.72C619.18 183.72 613.77 188.5 613.77 196.16C613.77 203.98 618.93 208.59 625.57 208.59ZM619.69 193.75C620.19 190.32 622.39 188.55 624.89 188.55C627.98 188.55 629.37 190.58 629.37 193.75Z M640.72 208H646.94V193.87C648.29 190.45 650.49 189.22 652.31 189.22C653.33 189.22 654 189.35 654.85 189.6L655.86 184.23C655.19 183.94 654.42 183.72 653.11 183.72C650.66 183.72 648.12 185.42 646.39 188.5H646.26L645.8 184.32H640.72Z M662.14 217.47C667.42 217.47 669.96 214.3 672.03 208.72L680.45 184.32H674.49L671.23 195.31C670.64 197.51 670.05 199.8 669.54 201.99H669.33C668.65 199.71 668.06 197.43 667.34 195.31L663.58 184.32H657.32L666.54 207.53L666.11 208.97C665.44 211.05 664.08 212.57 661.67 212.57C661.12 212.57 660.45 212.4 660.02 212.27L658.88 217.05C659.81 217.3 660.74 217.47 662.14 217.47Z"/></svg><span class="brand-svc"><b>관리자 데스크</b><small>Promotion · Report · Orders</small></span></a>
       <nav class="topnav" style="display:flex">
-        <a href="#top" id="backPublic">← 고객 페이지</a>
+        <a href="#board-hub" id="backPublic">← 고객 페이지</a>
         <a href="#admin-report">리포트 생성</a>
         <a href="#admin-inbox">주문 접수함</a>
       </nav>
@@ -3274,7 +3494,7 @@ html{scroll-padding-top:150px}
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-line btn-sm" id="adminHelpBtn">사용법</button>
         <a class="btn btn-line btn-sm" href="./analyzer.html" id="openAnalyzer" title="부동산·NPL·경매 통합 분석 프로그램 (관리자용)">통합 분석기 열기 ↗</a>
-        <a class="btn btn-navy btn-sm" href="#top">고객 화면 보기</a>
+        <a class="btn btn-navy btn-sm" href="#board-hub">고객 화면 보기</a>
       </div>
     </div>
 
@@ -10137,56 +10357,176 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     };
   }
 
-  /* ---------- 보드 전환 ---------- */
-  function showBoard(bp, doScroll) {
-    var nav = $('#bdNav'); if (!nav) return;
+  /* =====================================================================
+     섹터 전환 : 메인 허브(hub) + 7개 섹터(s1~s7)
+     ===================================================================== */
+  var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
+  var SEC_NAME = {
+    hub: '전체 섹터', s1: '추천 물건', s2: '1초 진단·5종 계산기', s3: '급매 매칭',
+    s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '소개영상·정회원·서류·의뢰'
+  };
+  var SEC_HASH = {
+    hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
+    s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7'
+  };
+  /* 주소창 해시 → 섹터. 예전 주소(#board-b1 등)와 본문 앵커(#diag5·#docs 등)도 그대로 살립니다. */
+  var SEC_ALIAS = {
+    'board-hub': 'hub', 'hub': 'hub', 'home': 'hub', 'board-home': 'hub',
+    'board-b1': 's1', 'board-s1': 's1', 'top': 's1', 'research': 's1', 'method': 's1',
+    'board-b2': 's3', 'board-s3': 's3', 'board-quick': 's3',
+    'board-b3': 's4', 'board-s4': 's4', 'board-loan': 's4',
+    'board-b4': 's5', 'board-s5': 's5', 'board-coinvest': 's5',
+    'board-b5': 's6', 'board-s6': 's6', 'board-partner': 's6', 'onbid': 's6',
+    'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
+    'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
+    'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7'
+  };
+  var curSec = 'hub';
+
+  function sectorOf(el) {
+    while (el && el.nodeType === 1) {
+      var bp = el.getAttribute && el.getAttribute('data-bp');
+      if (bp) return bp;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function barHeight() {
+    var bar = $('#bdNav'), tb = document.getElementById('publicTopbar'), h = 0;
+    if (bar && bar.offsetParent !== null) h += bar.offsetHeight;
+    if (tb && !tb.classList.contains('hidden')) h += tb.offsetHeight;
+    return h + 12;
+  }
+  function absTop(el) {
+    var r = el.getBoundingClientRect();
+    return r.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+  }
+  function scrollToY(y, smooth) {
+    y = Math.max(0, Math.round(y || 0));
+    // 이 사이트는 html{scroll-behavior:smooth} 라서, 즉시 이동은 잠깐 auto 로 바꿔야 합니다.
+    var root = document.documentElement, prev = root.style.scrollBehavior;
+    if (!smooth) root.style.scrollBehavior = 'auto';
+    try { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' }); }
+    catch (e) { window.scrollTo(0, y); }
+    if (!smooth) root.style.scrollBehavior = prev;
+  }
+  function paint(bp) {
+    curSec = bp;
     $$('.bpanel').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-bp') === bp); });
     $$('.bdnav-t').forEach(function (b) {
       var on = b.getAttribute('data-bp') === bp;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    try { history.replaceState(null, '', '#board-' + bp); } catch (e) { /* 무시 */ }
-    if (bp === 'b5' && !OB.loaded) OB.run();
-    if (doScroll) {
-      var t = $('.bpanel.on');
-      if (t) {
-        var y = t.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 132;
-        try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
-      }
+    document.body.setAttribute('data-sec', bp);
+  }
+  function showSector(bp, opts) {
+    opts = opts || {};
+    if (SEC_ALIAS[bp]) bp = SEC_ALIAS[bp];
+    if (!bp || SEC.indexOf(bp) < 0) bp = 'hub';
+    paint(bp);
+    if (!opts.keepHash) {
+      try { history.replaceState(null, '', opts.hash || SEC_HASH[bp]); } catch (e) { /* 무시 */ }
     }
+    if (bp === 's6' && !OB.loaded && opts.runOnbid !== false) OB.run();
+    if (opts.noScroll) return;
+    var y = 0;
+    if (opts.target) y = absTop(opts.target) - barHeight();
+    else if (bp !== 'hub') { var p = $('.bpanel.on'); if (p) y = absTop(p) - barHeight(); }
+    scrollToY(y, !!opts.smooth);
+  }
+  /* 메뉴·로고·본문 앵커를 누르면 그 섹터가 열리고 정확히 그 위치로 이동합니다. */
+  function goAnchor(hash, opts) {
+    opts = opts || {};
+    var id = String(hash || '').replace(/^#/, '');
+    if (!id) return false;
+    var low = id.toLowerCase();
+    if (low.indexOf('admin') === 0) return false;
+    var el = null;
+    try { el = document.getElementById(id); } catch (e) { el = null; }
+    var bp = SEC_ALIAS[low] || (el ? sectorOf(el) : null);
+    if (!bp || SEC.indexOf(bp) < 0) return false;
+    var target = el || null;
+    var same = bp === curSec;
+    showSector(bp, { noScroll: true, hash: '#' + id });
+    var y;
+    if (target) y = absTop(target) - barHeight();
+    else if (bp === 'hub') y = 0;
+    else { var p = $('.bpanel.on'); y = p ? absTop(p) - barHeight() : 0; }
+    scrollToY(y, same && opts.smooth !== false);
+    // 사진·영상이 늦게 붙어 위치가 밀리는 경우를 한 번 더 맞춥니다.
+    if (target) setTimeout(function () { if (curSec === bp) scrollToY(absTop(target) - barHeight(), false); }, 220);
+    return true;
+  }
+  function closeLayers(scope) {
+    var lay = scope && scope.closest ? scope.closest('.layer.on') : null;
+    if (!lay) return;
+    var btn = lay.querySelector('#reportClose, #receiptClose, #docClose');
+    if (btn) { try { btn.click(); return; } catch (e) { /* 무시 */ } }
+    lay.classList.remove('on');
+    document.body.classList.remove('no-scroll');
   }
   function bindNav() {
     $$('.bdnav-t').forEach(function (b) {
-      b.onclick = function (e) { e.preventDefault(); showBoard(b.getAttribute('data-bp'), true); };
+      b.onclick = function (e) { e.preventDefault(); showSector(b.getAttribute('data-bp'), { smooth: false }); };
     });
-    // 로고를 누르면 첫 화면(보드1)로 돌아옵니다.
-    $$('.brand').forEach(function (a) {
-      a.addEventListener('click', function () {
-        var cur = $('.bpanel.on');
-        if (!cur || cur.getAttribute('data-bp') !== 'b1') showBoard('b1', false);
-      });
-    });
-    // 상단 메뉴의 '추천물건'을 누르면 보드1로 돌아옵니다.
-    $$('#topnav a').forEach(function (a) {
-      var h = a.getAttribute('href') || '';
-      if (h === '#research' || h === '#top') {
-        a.addEventListener('click', function () {
-          var cur = $('.bpanel.on');
-          if (!cur || cur.getAttribute('data-bp') !== 'b1') showBoard('b1', false);
-        });
-      }
-    });
-    // 온비드 바로가기 (보드1 필터)
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#adminView')) return;
+      var a = t.closest('a[href^="#"]');
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href === '#' || href.charAt(0) !== '#' || href.charAt(1) === '!') return;
+      if (a.id === 'adminLink') return;
+      if (goAnchor(href)) { closeLayers(a); e.preventDefault(); }
+    }, false);
+    // 첫 화면(추천 물건) 필터의 온비드 바로가기 → 중개사·공매 섹터
     var go = $('#pfOnbidGo');
     if (go) go.addEventListener('click', function (e) {
       e.preventDefault();
       var chip = $('#pfRegion .pf-chip.on');
       var r = chip ? chip.getAttribute('data-region') : 'all';
-      showBoard('b5', true);
+      showSector('s6', { noScroll: true });
       OB.setRegion(r === '인천' ? '인천' : (r === '경기' ? '경기' : '서울'), null);
-      setTimeout(function () { OB.run(); }, 260);
-      setTimeout(function () { var p = $('#onbidPanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 420);
+      setTimeout(function () { OB.run(); }, 200);
+      setTimeout(function () { var p = $('#onbidPanel'); if (p) scrollToY(absTop(p) - barHeight(), true); }, 420);
+    });
+  }
+
+  /* ---------- 메인 허브 : 요약 숫자 + 오늘의 NEW 3건 ---------- */
+  function bindHub() {
+    var R = window.RE24;
+    if (!R || !R.listedKeys) return;
+    var keys = R.listedKeys(), all = [];
+    keys.forEach(function (k) {
+      try { all.push(R.calcFor(R.PROPERTIES[k])); } catch (e) { /* 무시 */ }
+    });
+    var avg = all.reduce(function (s, c) { return s + c.discount; }, 0) / (all.length || 1);
+    var best = all.reduce(function (m, c) { return c.roi > m ? c.roi : m; }, -999);
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('hubCount', String(all.length || keys.length));
+    set('hubDisc', '-' + avg.toFixed(1) + '%');
+    set('hubBest', R.pct(best));
+
+    var box = $('#hubNewList'), wrap = $('#hubNew');
+    if (!box) return;
+    var fresh = keys.filter(function (k) { return R.PROPERTIES[k] && R.PROPERTIES[k].fresh; }).slice(0, 3);
+    if (!fresh.length) { if (wrap) wrap.style.display = 'none'; return; }
+    box.innerHTML = fresh.map(function (k) {
+      var p = R.PROPERTIES[k], c = R.calcFor(p);
+      return '<button type="button" class="hub-new-item" data-new="' + R.esc(k) + '" title="' + R.esc(p.name) + ' 리포트 바로 보기">' +
+        '<span class="hn-top"><b>NEW</b><em>' + R.esc(p.kind) + '</em><span style="margin-left:auto;font-size:10px;font-weight:800;color:#64748B">' + R.esc((p.court || '').replace('지방법원', '지법')) + '</span></span>' +
+        '<span class="hn-name">' + R.esc(p.shortName || p.name) + '</span>' +
+        '<span class="hn-num">감정 ' + R.wonShort(p.appraisal) + ' → <b>' + R.wonShort(p.minBid) + '</b></span>' +
+        '<span class="hn-kpi"><i>-' + c.discount.toFixed(1) + '%</i> 할인 · 수익률 <b>' + R.pct(c.roi) + '</b></span>' +
+        '</button>';
+    }).join('');
+    $$('[data-new]', box).forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-new');
+        if (window.RE24.openReport) window.RE24.openReport(k);
+      };
     });
   }
 
@@ -10740,13 +11080,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     bindCoinvest();
     bindPartner();
     bindOnbid();
-    var m = /^#board-(b[1-5])$/.exec(location.hash || '');
-    if (m) showBoard(m[1], false);
+    bindHub();
+    routeHash();
   }
-  window.addEventListener('hashchange', function () {
-    var m = /^#board-(b[1-5])$/.exec(location.hash || '');
-    if (m) showBoard(m[1], false);
-  });
+  function routeHash() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (/^admin/i.test(h)) return;                       // 관리자 화면은 기존 라우터가 맡습니다.
+    if (h && goAnchor('#' + h, { smooth: false })) return;  // #board-s3 · #diag5 · #docs 등 바로 진입
+    showSector('hub', { noScroll: true, keepHash: true });
+  }
+  window.addEventListener('hashchange', routeHash);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
