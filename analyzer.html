@@ -13864,12 +13864,16 @@ table.tbl tr.base td{background:var(--amber-soft)}
     const urgent = state.radar.summary ? state.radar.summary.urgent : 0;
     const soon = computed.filter((x) => { const d = ddayInfo(x.p.bidDate); return d && d.d >= 0 && d.d <= 14; }).length;
     const avgDisc = computed.length ? computed.reduce((s, x) => s + (x.c.discount || 0), 0) / computed.length : 0;
+    const kindOrder = ['apartment', 'officetel', 'rowhouse', 'land', 'building', 'etc'];
+    const kindTally = {};
+    all.forEach((p) => { const k = propKind(p); kindTally[k] = (kindTally[k] || 0) + 1; });
+    const kindLine = kindOrder.filter((k) => kindTally[k]).map((k) => KIND_LABEL[k] + ' ' + kindTally[k]).join(' · ') || '물건 유형 미분류';
 
     $('#kpis').innerHTML = `
       <div class="card kpi kpi-a">
         <div class="label">등록 물건</div>
         <div class="value num">${all.length}<span class="u">건</span></div>
-        <div class="sub">경매 ${all.filter((p) => p.type === 'auction').length} · NPL ${all.filter((p) => p.type === 'npl').length} · 아파트 ${all.filter((p) => p.type === 'apartment').length} · 토지·건물 ${all.filter((p) => ['land', 'building'].includes(p.type)).length}</div>
+        <div class="sub">경매 ${all.filter((p) => p.type === 'auction').length} · NPL ${all.filter((p) => p.type === 'npl').length} · ${esc(kindLine)}</div>
       </div>
       <div class="card kpi kpi-b">
         <div class="label">시세 대비 최대 할인</div>
