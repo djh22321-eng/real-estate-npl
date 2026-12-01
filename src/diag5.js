@@ -335,6 +335,8 @@
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
     caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false, must: {},
     paste: null, roadAddr: '', marketBlocked: false,
+    // 2026-12-01 : 3회를 넘겼을 때 숫자를 가리지 않는 안내 배너 상태
+    nudge: false, nudgeOff: false,
     // 2026-12-01 : 어떤 칸이 '조회로 자동 채움'된 값인지 기억합니다.
     //   true = 자동 채움(새 주소·새 시세로 다시 맞춰야 하는 값) / false = 사용자가 직접 고친 값.
     auto: {}
@@ -353,9 +355,12 @@
     return v.replace(/\/+$/, '');
   })();
 
-  /* ───────────────────────── 3회 무료 체험 → 얼리버드 정회원 전환
-     · 주소 조회·1장 출력(마지노선 입찰가·PDF)을 쓸 때마다 1회씩 셉니다(localStorage).
-     · 3회를 다 쓰면 잠그고 「얼리버드 정회원 첫 달 19,000원」 안내를 띄웁니다.
+  /* ───────────────────────── 무료 = 주소 조회 + 5종 계산 (제한 없음)
+     · 2026-12-01 : **주소 조회와 5종 계산은 횟수 제한이 없습니다.** 언제나 실제 공공데이터로 계산합니다.
+       (예전에는 3회를 넘기면 조회를 막고 표준 예시값을 그대로 남겨 두어, 1단계는 실제 시세인데
+        아래 계산표만 4억 6,000만 같은 예시값으로 보이는 원인이 됐습니다. 그 잠금을 없앴습니다.)
+     · 정회원 전환 안내는 **부가·저장 기능**(A4 인쇄/PDF · HTML 저장 · 경매·등기부 붙여넣기 ·
+       보수적 마지노선 입찰가 3안)에만 겁니다. 3회를 넘기면 숫자를 건드리지 않는 안내 배너만 띄웁니다.
      · 관리자(#admin 로그인)·정회원(member=1)에게는 제한을 걸지 않습니다. */
   var TRIAL_KEY = 'llanoTrialV1';
   var TRIAL_LIMIT = 3;
@@ -366,10 +371,14 @@
         var raw = global.localStorage && global.localStorage.getItem(TRIAL_KEY);
         var o = raw ? JSON.parse(raw) : null;
         if (!o || typeof o !== 'object') o = {};
-        o.used = Number(o.used) > 0 ? Number(o.used) : 0;
+        o.used = Number(o.used) > 0 ? Number(o.used) : 0;      // 인쇄·저장 등 부가 기능 사용 횟수
+        o.views = Number(o.views) > 0 ? Number(o.views) : 0;    // 주소 조회 횟수(세기만 함 — 막지 않음)
         if (!(o.addrs instanceof Array)) o.addrs = [];
+        // 2026-12-01 이전 판은 주소 조회까지 used에 셌습니다. 그 값을 조회 횟수로 옮겨,
+        //  조회만 하다 잠긴 사용자도 인쇄·저장 무료 3회는 그대로 쓰게 합니다.
+        if (!o.v2) { o.views = Math.max(o.views, o.used); o.used = 0; o.v2 = 1; write(o); }
         return o;
-      } catch (e) { return { used: 0, addrs: [] }; }
+      } catch (e) { return { used: 0, views: 0, addrs: [], v2: 1 }; }
     }
     function write(o) { try { global.localStorage && global.localStorage.setItem(TRIAL_KEY, JSON.stringify(o)); } catch (e) { /* 무시 */ } }
     function isAdmin() {
@@ -386,6 +395,7 @@
     function used() { return read().used; }
     function left() { return Math.max(0, TRIAL_LIMIT - used()); }
     function unlimited() { return isAdmin() || isMember(); }
+    // 부가·저장 기능(인쇄·HTML 저장·붙여넣기·마지노선)만 3회까지 무료로 셉니다.
     function use(tag) {
       if (unlimited()) return { ok: true, left: TRIAL_LIMIT, counted: false, unlimited: true };
       var o = read();
@@ -398,17 +408,29 @@
       paintChips();
       return { ok: o.used <= TRIAL_LIMIT, left: Math.max(0, TRIAL_LIMIT - o.used), counted: true };
     }
-    function can() { return unlimited() || left() > 0; }
-    function reset() { write({ used: 0, addrs: [] }); paintChips(); }
-    return { limit: TRIAL_LIMIT, used: used, left: left, use: use, can: can, reset: reset, isAdmin: isAdmin, isMember: isMember, unlimited: unlimited };
+    // 주소 조회 — 횟수를 세기만 하고 **절대 막지 않습니다**. 3회를 넘으면 안내 배너만 띄웁니다.
+    function count(tag) {
+      if (unlimited()) return { ok: true, n: 0, nudge: false };
+      var o = read();
+      var t = String(tag || '').trim();
+      if (!(t && o.addrs.indexOf('v:' + t) >= 0)) {
+        o.views += 1;
+        if (t) o.addrs = o.addrs.concat(['v:' + t]).slice(-30);
+        write(o);
+      }
+      return { ok: true, n: o.views, nudge: o.views > TRIAL_LIMIT };
+    }
+    function views() { return read().views; }
+    function can() { return true; }   // 조회·계산은 언제나 허용 (부가 기능만 use()로 셉니다)
+    function reset() { write({ used: 0, views: 0, addrs: [], v2: 1 }); paintChips(); }
+    return { limit: TRIAL_LIMIT, used: used, left: left, use: use, count: count, views: views, can: can, reset: reset, isAdmin: isAdmin, isMember: isMember, unlimited: unlimited };
   })();
 
   function trialChipHtml() {
     if (TRIAL.unlimited()) {
       return '<span class="ds-trial member" data-ds-trial>' + (TRIAL.isAdmin() ? '관리자 · 제한 없음' : '정회원 · 제한 없음') + '</span>';
     }
-    var l = TRIAL.left();
-    return '<span class="ds-trial' + (l ? '' : ' off') + '" data-ds-trial>무료 체험 ' + l + '/' + TRIAL.limit + '회 남음</span>';
+    return '<span class="ds-trial" data-ds-trial>조회·계산 무제한 · 인쇄/저장 ' + TRIAL.left() + '/' + TRIAL.limit + '</span>';
   }
   function paintChips() {
     try {
@@ -419,11 +441,21 @@
           el.className = 'ds-trial member';
           el.textContent = TRIAL.isAdmin() ? '관리자 · 제한 없음' : '정회원 · 제한 없음';
         } else {
-          el.className = 'ds-trial' + (TRIAL.left() ? '' : ' off');
-          el.textContent = '무료 체험 ' + TRIAL.left() + '/' + TRIAL.limit + '회 남음';
+          el.className = 'ds-trial';
+          el.textContent = '조회·계산 무제한 · 인쇄/저장 ' + TRIAL.left() + '/' + TRIAL.limit;
         }
       }
     } catch (e) { /* 무시 */ }
+  }
+
+  // 3회를 넘겨도 계산은 그대로 — **숫자를 가리지 않는** 안내 배너만 띄웁니다.
+  function nudgeHtml() {
+    if (!state.nudge || state.nudgeOff || TRIAL.unlimited()) return '';
+    return '<div class="ds-nudge">' +
+      '<span>✅ <b>주소 조회·5종 계산은 계속 무제한 무료</b>입니다. <b>A4 인쇄·PDF·HTML 저장</b>과 경매·등기부 붙여넣기 자동채움만 정회원 기능입니다.</span>' +
+      '<button type="button" class="ds-nudge-b" data-ds="nudge-show">정회원 안내</button>' +
+      '<button type="button" class="ds-nudge-x" data-ds="nudge-off" aria-label="닫기">×</button>' +
+      '</div>';
   }
 
   // 얼리버드 정회원 안내 — 무료 3회를 다 쎼거나 정회원 기능을 누를 때.
@@ -440,6 +472,11 @@
       '.ds-trial{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:999px;background:#ECFDF5;color:#15803D;border:1px solid #A7F3D0;font-size:13.5px;font-weight:800;white-space:nowrap}',
       '.ds-trial.off{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}',
       '.ds-trial.member{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}',
+      '.ds-nudge{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#F0FDF4;border:1px solid #BBF7D0;font-size:13.5px;line-height:1.55;color:#14532D}',
+      '.ds-nudge span{flex:1 1 260px;min-width:0}',
+      '.ds-nudge b{font-weight:900}',
+      '.ds-nudge-b{border:1px solid #15803D;background:#fff;color:#15803D;border-radius:8px;padding:6px 11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}',
+      '.ds-nudge-x{border:0;background:transparent;color:#475569;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}',
       '.ds-eb-wrap{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}',
       '.ds-eb{width:100%;max-width:430px;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.35);padding:22px 20px 18px;font-family:inherit;color:#0F172A}',
       '.ds-eb h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.4}',
@@ -466,7 +503,9 @@
       ? 'A4 1장 PDF · 보고서 저장은 정회원 기능입니다.'
       : reason === 'margin'
         ? '보수적 마지노선 입찰가(3안)는 정회원 기능입니다.'
-        : '무료 체험 ' + TRIAL.limit + '회를 모두 사용하셨습니다.';
+        : reason === 'paste'
+          ? '경매·등기부 붙여넣기 자동채움은 정회원 기능입니다.'
+          : '주소 조회·5종 계산은 무료입니다. 인쇄·PDF·저장은 정회원 기능입니다.';
     var wrap = doc.createElement('div');
     wrap.className = 'ds-eb-wrap';
     wrap.setAttribute('role', 'dialog');
@@ -1332,6 +1371,23 @@
     return (bld + ' ' + dong + ' ' + ho).replace(/\s+/g, ' ').trim();
   }
 
+  // 1단계(주소 팩트 조회)가 받아 둔 공공데이터 응답(j)을 그대로 2단계 계산표에 넣습니다.
+  //  · 다시 부르지 않으므로 두 단계의 시세·면적이 언제나 같습니다.
+  //  · 실패한 응답은 넣지 않습니다(예시값으로 되돌리지 않고, 조회 실패를 그대로 알립니다).
+  function useFacts(j, opts) {
+    opts = opts || {};
+    if (!j || j.ok !== true) return false;
+    state.lookup = j;
+    state.lookupState = 'ok';
+    state.lookupAt = Date.now();
+    if (!state.lookupAddr) state.lookupAddr = String(j.addr || '');
+    applyLookup(j, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
+    state.nudge = !!TRIAL.count('addr:' + String(state.lookupAddr || j.addr || '').replace(/\s+/g, '')).nudge;
+    render();
+    paintChips();
+    return true;
+  }
+
   function applyLookup(j, opts) {
     opts = opts || {};
     var v = state.vals;
@@ -1725,6 +1781,12 @@
     state.lookupState = 'loading';
     state.lookupError = '';
     state.marketNote = '';
+    // 2026-12-01 : 1단계(주소 팩트 조회)가 이미 받아 둔 응답을 넘겨받으면 다시 부르지 않습니다.
+    //   같은 응답을 쓰므로 두 단계의 시세·면적이 언제나 같습니다(중복 조회·불일치 제거).
+    if (opts.data && opts.data.ok === true) {
+      useFacts(opts.data, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
+      return;
+    }
     paintSrc();
     var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr) + '&months=6' + '&_t=' + Date.now();
     var mine = addr;
@@ -1750,18 +1812,12 @@
         state.lookup = j;
         state.lookupState = 'ok';
         state.lookupAt = Date.now();
-        // 무료 체험 1회 — 같은 주소는 다시 세지 않습니다. 3회를 다 쓰면 다음 조회는 안내로 막습니다.
-        var trial = TRIAL.use('addr:' + String(addr).replace(/\s+/g, ''));
-        if (!trial.ok) {
-          state.lookup = null;
-          state.lookupState = 'error';
-          state.lookupError = '무료 체험 ' + TRIAL.limit + '회를 모두 사용하셨습니다. 얼리버드 정회원(첫 달 19,000원)으로 계속 쓰실 수 있습니다.';
-          paintSrc();
-          openEarlyBird('trial');
-          return;
-        }
+        // 주소 조회·계산은 제한 없이 항상 허용합니다(2026-12-01).
+        //  횟수는 세기만 하고, 3회를 넘겨도 숫자는 그대로 — 안내 배너만 띄웁니다.
         applyLookup(j, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
+        state.nudge = !!TRIAL.count('addr:' + String(addr).replace(/\s+/g, '')).nudge;
         render();
+        paintChips();
       })
       .catch(function (e) {
         if (state.lookupAddr !== mine) return;
@@ -1928,6 +1984,9 @@
 
   function applyRegistry() {
     var box = doc.getElementById('ds-reg-text');
+    // 경매·등기부 붙여넣기 자동채움은 정회원(부가) 기능 — 3회까지 무료, 숫자 계산과는 무관합니다.
+    var pass = TRIAL.use('paste:' + state.type);
+    if (!pass.ok) { try { var mm = doc.getElementById('ds-reg-modal'); if (mm) mm.remove(); } catch (e) { /* 무시 */ } openEarlyBird('paste'); return; }
     var res = parsePaste(box ? box.value : '');
     var done = [];
     var miss = [];
@@ -2054,6 +2113,13 @@
     ensureCss();
     attachTopSearch();
     setTimeout(attachTopSearch, 400);
+    // 2026-12-01 : 1단계가 받아 둔 응답을 그대로 쓰므로 다시 조회하지 않고, 두 단계 숫자가 같습니다.
+    if (opts.data && opts.data.ok === true) {
+      if (state.caseNo) { try { state.caseHit = findCase(state.caseNo) || null; } catch (e) { state.caseHit = null; } }
+      state.searchForce = false;
+      useFacts(opts.data, { keepAddr: opts.keepAddr, caseItem: opts.caseItem });
+      return;
+    }
     if (state.caseNo) {
       render();
       runCaseLookup(state.caseNo, { force: true });
@@ -2140,7 +2206,7 @@
       }
     } catch (e) { keep = null; }
     if (state.type === 'npl') {
-      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + quickBlock() + srcHtml() + factsBlock() + needHtml() + '<div id="ds-npl-mount"></div>';
+      root.innerHTML = '<div class="ds-nplhead">' + portalHtml() + '</div>' + nudgeHtml() + quickBlock() + srcHtml() + factsBlock() + needHtml() + '<div id="ds-npl-mount"></div>';
       mountNpl(root.querySelector('#ds-npl-mount'));
       return;
     }
@@ -2150,6 +2216,7 @@
       '<div class="ds-title"><span class="ds-badge">' + def.label + '</span>' +
       '<b>' + esc(state.vals.addr || def.label + ' 분석 대상') + '</b>' +
       '<span class="ds-date">작성일 ' + esc(today()) + ' · (단위 원)</span></div>' +
+      nudgeHtml() +
       quickBlock() +
       paperNoticeHtml() +
       srcHtml() +
@@ -2519,6 +2586,8 @@
   function act(kind, field) {
     if (kind === 'reset') { state.vals = defaults(state.type); state.images = {}; state.caseHit = null; state.appraisalAuto = false; state.lookup = null; state.lookupState = ''; state.lookupAddr = ''; state.lastReq = ''; state.lastCommit = ''; state.paste = null; state.roadAddr = ''; render(); return; }
     if (kind === 'recalc') { paint(); return; }
+    if (kind === 'nudge-off') { state.nudgeOff = true; render(); return; }
+    if (kind === 'nudge-show') { openEarlyBird('free'); return; }
     if (kind === 'registry') { openRegistry(); return; }
     if (kind === 'juso') { openJuso(); return; }
     if (kind === 'paste-clear') { state.paste = null; paintPaste(); return; }
@@ -2535,7 +2604,7 @@
       return;
     }
     if (kind === 'print' || kind === 'save') {
-      // 무료 체험 3회를 다 쎼거나 비회원이 1장 출력을 누를 때 → 얼리버드 정회원 안내
+      // 인쇄·PDF·HTML 저장은 정회원(부가) 기능 — 3회까지 무료. 계산 숫자와는 무관합니다.
       if (!TRIAL.can()) { openEarlyBird('print'); return; }
       var pass = TRIAL.use('output:' + state.type + ':' + (state.vals.addr || state.vals.caseNo || ''));
       if (!pass.ok) { openEarlyBird('print'); return; }
@@ -2677,6 +2746,7 @@
     parseTarget: parseTarget,
     parseRegistry: parseRegistry,
     parsePaste: parsePaste,
+    useFacts: useFacts,
     looksRoadLike: looksRoadLike,
     openJuso: openJuso,
     looksComplete: looksComplete,
