@@ -1384,9 +1384,9 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
         <h1>수도권 저평가 <em>경매 · NPL</em> · 권리분석 <span class="hl">24시 포털</span></h1>
       </div>
       <div class="ph-stats" aria-label="요약">
-        <div><b id="stCount">11</b><span>수도권 실물 분석</span></div>
-        <div><b class="red" id="stDisc">-28.7%</b><span>평균 시세 할인</span></div>
-        <div><b class="green" id="stBest">+84.1%</b><span>최고 예상 수익률</span></div>
+        <div><b id="stCount">14</b><span>수도권 실물 분석</span></div>
+        <div><b class="red" id="stDisc">-32.5%</b><span>평균 시세 할인</span></div>
+        <div><b class="green" id="stBest">+151.4%</b><span>최고 예상 수익률</span></div>
         <div><b>24/7</b><span>무인 접수·즉시 발급</span></div>
       </div>
     </div>
@@ -1421,7 +1421,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
         </div>
       </div>
       <div class="pf-foot">
-        <span class="pf-count" id="pfCount">수도권 <b>11</b>건 · 평균 할인 <b>28.7%</b></span>
+        <span class="pf-count" id="pfCount">수도권 <b>14</b>건 · 평균 할인 <b>32.5%</b></span>
         <div class="pf-sort" id="pfSort" role="group" aria-label="정렬">
           <span style="font-size:11px;font-weight:800;color:#94A3B8;padding-right:3px">정렬</span>
           <button type="button" class="on" data-sort="pick">추천순</button>
@@ -1446,7 +1446,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
     <!-- 물건 리스트 : 첫 화면에서 바로 -->
     <div class="pl" id="research">
       <div class="pl-head">
-        <div class="pl-title"><b>추천 물건</b><span id="plMeta">2026-11-30 조회 · 수도권 11건</span></div>
+        <div class="pl-title"><b>추천 물건</b><span id="plMeta">2026-12-01 조회 · 수도권 14건</span></div>
         <div class="pl-near">
           <button type="button" class="pl-near-btn" id="pfNear">📍 내 위치 주변 매물 보기</button>
           <span class="pl-near-hint">가까운 순 정렬 · 지도 바로 열기 · 이 지역 실거래 조회</span>
@@ -2449,7 +2449,7 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
         <a href="#admin" id="adminLink">관리자 모드</a>
       </div>
     </div>
-    <p class="foot-disc">LLANO Discovery · 공개 자료 기반 부동산 경매·NPL 분석 자료 서비스 · 조회 기준 2026-11-30<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
+    <p class="foot-disc">LLANO Discovery · 공개 자료 기반 부동산 경매·NPL 분석 자료 서비스 · 조회 기준 2026-12-01<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
   </div>
 </footer>
 </div><!-- /publicView -->
@@ -2801,7 +2801,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 <script>
 /* =====================================================================
    LLANO Discovery — Data · Model · Report Builder
-   모든 수치는 공개 매각공고·등기부·국토부 실거래가(2026-11-30 조회) 기준.
+   모든 수치는 공개 매각공고·등기부·국토부 실거래가(2026-12-01 조회) 기준.
    ===================================================================== */
 (function () {
   'use strict';
@@ -2819,7 +2819,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     payNote: '입금 시 주문번호 뒤 4자리를 적어 주세요.',
     pageUrl: 'https://djh22321-eng.github.io/real-estate-npl/',
     ltv: 60, rate: 4.5, months: 8, saleRatio: 95, tax: 4.6, etc: 1.4, evict: 500, sellFee: 0.5,
-    asOf: '2026-11-30'
+    asOf: '2026-12-01'
   };
 
   /* ---------- LLANO Discovery 로고 (SVG path, 폰트 의존 없음) ---------- */
@@ -2941,8 +2941,96 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     { id: 'broker', no: '④', name: '중개사 AI 비서 웹 세팅', price: 0, unit: '상담', meta: '사무소 1곳 · 브랜딩 포함', desc: '사무소 이름으로 나가는 리포트 생성기와 홍보 글 30종을 세팅합니다.', hot: false }
   ];
 
-  /* ---------- 실물 11건 — 2026-11-30 18:30 조회 검증 (사건번호·기일·시세 근거) ---------- */
+  /* ---------- 실물 14건 — 2026-12-01 09:30 조회 검증 (사건번호·기일·시세 근거) ---------- */
   var PROPERTIES = {
+    /* 2026-12-01 09:30 신규 3건 — fresh 로 첫 화면 1~3번에 노출합니다. */
+    cheongcheon: {
+      id: 'cheongcheon', fresh: true, kind: '아파트', seg: 'investor', pick: 12, addedOn: '2026-12-01',
+      name: '청천푸르지오아파트 101동 1층 103호', shortName: '부평 청천푸르지오 101동 103호',
+      caseNo: '2025타경838', court: '인천지방법원', agency: 'court', bidDate: '2026-12-14 (월) 10:00',
+      addrJibun: '인천광역시 부평구 청천동 176', geo: { lat: 37.513965, lng: 126.709254 }, addrRoad: '인천광역시 부평구 세월천로 16',
+      area: '133.71㎡ (40.4평)', built: '1998년 6월', floor: '1층 / 103호', households: '1,769세대 · 18개동 · 최고 25층',
+      landShare: '원문(등기부)에서 확인',
+      appraisal: 493000000, minBid: 241570000, market: 478000000, marketCount: 1,
+      fails: 2, failRate: 0.3,
+      marketRange: '전용 133.71㎡ 4억 7,800만(2026.11.18 12층) 1건 · 같은 지번 84㎡대는 3억 7,000만~4억 3,500만',
+      median: 478000000,
+      marketBasis: '같은 지번(176) 청천푸르지오 6개월 32건 중위 3억 7,800만 · 전용 133.71㎡는 4억 7,800만(2026.11.18 12층) 1건뿐 — 40평대 표본이 1건이라 인근 중개소 호가 확인이 필요합니다',
+      tx: [
+        { d: '2026.11.18', f: '12층', a: 478000000 }
+      ],
+      ai: { floorAdj: -3.0, ageAdj: -2.0, trendAdj: 0 },
+      rent: { monthly: 0, deposit: 0, note: '전세 시세는 국토부 실거래가·인근 중개소에서 확인 (전용 133.71㎡)' },
+      jeonse: 0,
+      assumeWon: 0,
+      tenantNote: '임차인 1명 — 대항력 없음(명도 협의 대상)',
+      rights: '재매각 사건입니다. 매각물건명세서 기준 인수할 권리가 없고, 조사된 임차인 1명은 대항력이 없어 인수 보증금이 없습니다. 다만 재매각은 입찰보증금이 최저가의 20%(4,831만 원)이므로 자금 일정을 넉넉히 잡아야 합니다.',
+      rightsShort: '인수 권리 없음 · 재매각 보증금 20%',
+      special: ['재매각 사건 — 입찰보증금 20%(4,831만 원) 준비', '1층 103호 — 일조·방범·누수 현장 확인', '1998년 준공 — 배관·수리비 현장 확인'],
+      point: '재매각은 입찰보증금이 20%라 낙찰 뒤 잔금 일정까지 함께 계산해야 합니다. 1층 40평대는 동·향과 누수·결로 이력을 임장에서 확인하세요.',
+      why: '감정가 4억 9,300만 원에서 2회 유찰돼 최저가가 2억 4,157만 원(감정가의 49.0%)까지 내려왔습니다. 전용 133.71㎡ 실거래 4억 7,800만 원보다 49.5% 낮고, 보수적 매도가 4억 5,000만 원으로 잡아도 실투자금 1억 2,047만 원 대비 순이익 1억 8,234만 원(예상 수익률 +151.4%)이 남습니다. 다만 40평대 거래가 6개월 1건뿐이라 시세 신뢰도는 다른 물건보다 낮습니다.',
+      saleTarget: 450000000,
+      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-12-01 조회 · 등기부 공적장부'
+    },
+    hugok: {
+      id: 'hugok', fresh: true, kind: '아파트', seg: 'small', pick: 13, addedOn: '2026-12-01',
+      name: '후곡마을6단지 601동 4층 401호', shortName: '일산 후곡마을6단지 601동 401호',
+      caseNo: '2026타경60105', court: '의정부지방법원 고양지원', agency: 'court', bidDate: '2026-12-30 (수) 10:00',
+      addrJibun: '경기도 고양시 일산서구 일산동 1050', geo: { lat: 37.681346, lng: 126.760286 }, addrRoad: '경기도 고양시 일산서구 일산로 612',
+      area: '84.93㎡ (25.7평)', built: '1994년 12월', floor: '4층 / 401호', households: '676세대 · 12개동 · 최고 18층',
+      landShare: '원문(등기부)에서 확인',
+      appraisal: 445000000, minBid: 311500000, market: 490000000, marketCount: 4,
+      fails: 1, failRate: 0.3,
+      marketRange: '전용 84.93㎡ 4억 4,500만 ~ 4억 9,000만 (2026.01~11, 4건)',
+      median: 453000000,
+      marketBasis: '같은 지번(1050) 후곡마을 84.93㎡ 6개월 4건 — 4억 9,000만(2026.11.13 14층)·4억 6,000만(10.16 1층)·4억 4,600만(10.05 5층)·4억 4,500만(01.27 7층). 4층 401호의 층 보정 시세는 4억 5,000만 안팎이라 보수적 매도가를 4억 4,500만으로 잡았습니다',
+      tx: [
+        { d: '2026.11.13', f: '14층', a: 490000000 },
+        { d: '2026.10.16', f: '1층', a: 460000000 },
+        { d: '2026.10.05', f: '5층', a: 446000000 },
+        { d: '2026.01.27', f: '7층', a: 445000000 }
+      ],
+      ai: { floorAdj: -7.0, ageAdj: -2.0, trendAdj: 1.0 },
+      rent: { monthly: 0, deposit: 0, note: '전세 시세는 국토부 실거래가·인근 중개소에서 확인 (전용 84.93㎡)' },
+      jeonse: 0,
+      assumeWon: 0,
+      tenantNote: '조사된 임차인 없음',
+      rights: '말소기준권리 2011.6.14 근저당. 매각물건명세서·현황조사 기준 인수할 권리와 임차인이 없습니다(인수 0원). 1994년 준공이라 배관·수리비는 임장에서 확인하세요.',
+      rightsShort: '인수 권리·임차인 없음',
+      special: ['1994년 준공 — 배관·수리비 현장 확인', '4층 401호 — 동·향과 저층 감액 비교', '일산역 도보권 대단지 — 경쟁률·유찰 이력 확인'],
+      point: '4층이라 동·향과 저층 감액을 1층·5층 실거래와 비교해 보시고, 1994년 준공 단지라 배관·수리비를 임장에서 확인하세요.',
+      why: '최저가 3억 1,150만 원은 같은 지번 전용 84.93㎡ 최근 거래(4억 9,000만, 2026.11.13 14층)보다 36.4% 낮습니다. 인수 권리·임차인이 없어 명도 위험이 작고, 보수적 매도가 4억 4,500만 원으로도 실투자금 1억 5,390만 원 대비 순이익 1억 198만 원(예상 수익률 +66.3%)이 남습니다.',
+      saleTarget: 445000000,
+      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-12-01 조회 · 등기부 공적장부'
+    },
+    gosen: {
+      id: 'gosen', fresh: true, kind: '도시형생활주택', seg: 'small', pick: 14, addedOn: '2026-12-01',
+      name: '등촌동 643-69 고센아트빌 5층 503호 (온비드 공매)', shortName: '등촌동 고센아트빌 503호',
+      caseNo: '2026-16570-005', court: '한국자산관리공사(캠코) 온비드 공매', agency: 'onbid', bidDate: '2026-11-30 ~ 12-02 17:00',
+      addrJibun: '서울특별시 강서구 등촌동 643-69', geo: { lat: 37.554563, lng: 126.859652 }, addrRoad: '서울특별시 강서구 공항대로53나길 9',
+      area: '건물 30.16㎡ (9.1평) · 미등기 5㎡ 포함', built: '2015년 12월', floor: '5층 / 503호', households: '14세대 · 1개동 · 지상 6층',
+      landShare: '대지 297.7㎡ 중 지분 — 등기부에서 확인',
+      appraisal: 219250000, minBid: 109625000, market: 230000000, marketCount: 1,
+      fails: 1, failRate: 0.3,
+      marketRange: '같은 지번 연립·다세대 1건 3억 3,000만(43.14㎡, 2026.07.06 3층)',
+      median: 230000000,
+      marketBasis: '같은 지번(643-69) 고센아트빌 43.14㎡ 1건 3억 3,000만(2026.07.06 3층) — 이 호(건물 30.16㎡) 거래는 없어 같은 건물 평당가로 환산한 기준시세 2억 3,000만. 미등기 5㎡가 포함돼 있어 보수적 매도가는 1억 8,500만으로 잡았습니다',
+      tx: [
+        { d: '2026.07.06', f: '3층', a: 330000000 }
+      ],
+      ai: { floorAdj: 0, ageAdj: 0, trendAdj: 0 },
+      rent: { monthly: 0, deposit: 0, note: '전월세 시세는 국토부 실거래가·인근 중개소에서 확인 (건물 30.16㎡)' },
+      jeonse: 0,
+      assumeWon: null,
+      tenantNote: '공매공고문·현황조사서에서 확인',
+      rights: '법원 경매가 아닌 온비드 공매(압류재산)입니다. HUG 위임 물건이라 인수 조건(임차인·보증금)을 공매공고문에서 그대로 확인해야 하고, 공매에는 인도명령 제도가 없어 점유자가 있으면 별도 명도 소송이 필요합니다.',
+      rightsShort: '공매 · HUG 위임 · 원문 확인',
+      special: ['미등기 5㎡ 포함 — 등기 면적과 실제 면적 차이 확인', '체납 관리비·선순위 임차인은 공매공고문 확인', '12/02 17시 마감 — 입찰보증금·자금 일정 즉시 확인', '공매는 인도명령 불가 — 점유자 명도는 별도 소송'],
+      point: '미등기 5㎡와 체납 관리비·임차인 유무를 온비드 공고문에서 먼저 확인하세요. 마감이 12/02 17시라 입찰보증금 준비가 가장 급합니다.',
+      why: '감정가의 50%인 1억 962만 5,000원에서 시작하는 HUG 위임 공매입니다. 같은 건물 평당가로 환산한 시세(2억 3,000만)보다 52.3% 낮고, 미등기 5㎡를 감안해 보수적 매도가를 1억 8,500만 원으로 잡아도 실투자금 5,740만 원 대비 순이익 6,090만 원(예상 수익률 +106.1%)이 남습니다. 다만 표본이 1건이고 공매는 인도명령이 없어 점유자 확인이 필수입니다.',
+      saleTarget: 185000000,
+      sourceNote: '온비드 공매공고 · 국토부 연립다세대 실거래가 2026-12-01 조회 · 등기부 공적장부'
+    },
     haeoreum: {
       id: 'haeoreum', kind: '아파트', seg: 'investor', pick: 1, addedOn: '2026-11-28',
       name: '해오름마을3단지 제일풍경채그랑베뉴2차 302동 603호', shortName: '다율동 해오름마을3단지 302동 603호',
@@ -3171,7 +3259,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '온비드 공매공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
     },
     songdo: {
-      id: 'songdo', fresh: true, kind: '아파트', seg: 'investor', pick: 6, addedOn: '2026-11-30',
+      id: 'songdo', kind: '아파트', seg: 'investor', pick: 6, addedOn: '2026-11-30',
       name: '송도에듀포레푸르지오 202동 2701호', shortName: '송도동 송도에듀포레푸르지오 202동 2701호',
       caseNo: '2026타경501976', court: '인천지방법원', agency: 'court', bidDate: '2026-12-09 (수) 10:00',
       addrJibun: '인천광역시 연수구 송도동 191-4', geo: { lat: 37.385150, lng: 126.645743 }, addrRoad: '인천광역시 연수구 송도문화로84번길 24',
@@ -3203,7 +3291,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '법원 매각공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
     },
     oryu: {
-      id: 'oryu', fresh: true, kind: '다세대', seg: 'small', pick: 10, addedOn: '2026-11-30',
+      id: 'oryu', kind: '다세대', seg: 'small', pick: 10, addedOn: '2026-11-30',
       name: '별장양지쉐르빌 제씨동 202호 (HUG 인수조건변경부)', shortName: '오류동 별장양지쉐르빌 C동 202호',
       caseNo: '2026타경4148', court: '서울남부지방법원', agency: 'court', bidDate: '2026-12-04 (금) 10:00',
       addrJibun: '서울특별시 구로구 오류동 279', geo: { lat: 37.491010, lng: 126.837738 }, addrRoad: '서울특별시 구로구 서해안로 2220',
@@ -3231,7 +3319,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       sourceNote: '법원 매각공고 · 국토부 연립다세대 실거래가 2026-11-30 조회 · 등기부 공적장부'
     },
     sinwol: {
-      id: 'sinwol', fresh: true, kind: '오피스텔', seg: 'investor', pick: 11, addedOn: '2026-11-30',
+      id: 'sinwol', kind: '오피스텔', seg: 'investor', pick: 11, addedOn: '2026-11-30',
       name: '신월동 52-13 제5층 505호 오피스텔 (온비드 공매)', shortName: '신월동 52-13 505호 오피스텔',
       caseNo: '2026-17873-014', court: '한국자산관리공사(캠코) 온비드 공매', agency: 'onbid', bidDate: '2026-11-30 ~ 12-02 (3일 입찰)',
       addrJibun: '서울특별시 양천구 신월동 52-13', geo: { lat: 37.527820, lng: 126.836920 }, addrRoad: '서울특별시 양천구 남부순환로 323',
@@ -3297,7 +3385,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function bidLadder(p) {
     var rows = [], rate = p.failRate || 0.3;
     if (p.agency === 'onbid') {
-      rows.push({ r: '공매 1회차', price: Math.round(p.appraisal * 0.7) });
+      var start = Math.round(p.appraisal * 0.7);
+      rows.push({ r: '공매 1회차', price: start });
+      if ((p.fails || 0) > 0) rows.push({ r: '공매 ' + ((p.fails || 0) + 1) + '회차', price: p.minBid });
       return rows;
     }
     var price = p.appraisal, n = (p.fails || 0) + 1;
@@ -3509,11 +3599,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function caseTable(p, c) {
     return '<table class="rt">' +
       '<tr><th>사건번호</th><td><b>' + esc(p.caseNo) + '</b></td></tr>' +
-      '<tr><th>관할 법원 · 공매기관</th><td>' + esc(p.agency === 'onbid' ? p.court + ' · 온비드 공매' : p.court) + '</td></tr>' +
+      '<tr><th>관할 법원 · 공매기관</th><td>' + esc(p.agency === 'onbid' && !/공매/.test(p.court) ? p.court + ' · 온비드 공매' : p.court) + '</td></tr>' +
       '<tr><th>물건 종류</th><td>' + esc(p.kind) + ' · ' + esc(p.area) + ' · ' + esc(p.floor) + '</td></tr>' +
       '<tr><th>면적 · 대지권</th><td>' + esc(p.area) + '<br><span class="mini">대지권 비율: ' + esc(p.landShare || '원문(등기부)에서 확인') + '</span></td></tr>' +
       '<tr><th>층 · 준공 · 세대수</th><td>' + esc(p.floor) + ' · ' + esc(p.built) + ' · ' + esc(p.households || '－') + '</td></tr>' +
-      '<tr><th>매각기일 · 유찰</th><td>' + esc(p.bidDate) + ' · ' + (p.agency === 'onbid' ? '공매 1회차' : (p.fails || 0) + '회 유찰') + '</td></tr>' +
+      '<tr><th>매각기일 · 유찰</th><td>' + esc(p.bidDate) + ' · ' + (p.agency === 'onbid' ? '공매 ' + ((p.fails || 0) + 1) + '회차' + ((p.fails || 0) ? ' (1회 유찰)' : '') : (p.fails || 0) + '회 유찰') + '</td></tr>' +
       '<tr class="total"><th>입찰보증금 (최저가 10%)</th><td class="num"><em>' + fmtWon(c.deposit) + '</em></td></tr>' +
       '<tr><th>소재지</th><td>' + esc(p.addrRoad) + '<br><span class="mini">지번 ' + esc(p.addrJibun) + '</span></td></tr>' +
       '</table>';
@@ -3533,7 +3623,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }).join('');
     return '<table class="rt"><thead><tr><th>회차</th><th style="text-align:right">최저매각가</th><th style="text-align:right">감정가 대비</th><th style="text-align:right">시세 대비</th></tr></thead><tbody>' + body + '</tbody></table>' +
       '<p class="rp-note">' + (p.agency === 'onbid'
-        ? '온비드 공매는 감정가의 70%에서 1회차가 시작합니다. 유찰되면 회차마다 10%씩 낮아집니다.'
+        ? '온비드 공매는 감정가의 70%에서 1회차가 시작하고, 유찰되면 회차마다 최저입찰가가 다시 낮아집니다. 표의 금액은 공고된 회차별 최저입찰가입니다.'
         : '법원 경매는 1회 유찰마다 감정가의 ' + Math.round((p.failRate || 0.3) * 100) + '%씩 낮아집니다(이 사건 기준). 실제 저감률은 법원·사건별로 다를 수 있습니다.') + '</p>';
   }
 
@@ -4216,7 +4306,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           (p.fresh ? '<span class="pl-tag fresh">NEW 신규</span>' : '') +
           '<span class="pl-tag ' + (/인수 권리 없음|인수 권리·임차인 없음/.test(p.rightsShort || '') ? 'ok' : 'warn') + '">' + R.esc(rFirst) + '</span>' +
           (areaM ? '<span class="pl-tag">' + R.esc(areaM[0].replace(/\s+/g, '')) + '</span>' : '') +
-          (rFirst.indexOf('유찰') >= 0 ? '' : '<span class="pl-tag">' + (p.agency === 'onbid' ? '공매 1회차' : (p.fails || 0) + '회 유찰') + '</span>') +
+          (p.agency === 'onbid' ? '<span class="pl-tag">공매 ' + ((p.fails || 0) + 1) + '회차</span>' : (rFirst.indexOf('유찰') >= 0 ? '' : '<span class="pl-tag">' + (p.fails || 0) + '회 유찰</span>')) +
           (tags.indexOf('급매') >= 0 ? '<span class="pl-tag warn">급매</span>' : '') +
           (tags.indexOf('경매') < 0 ? '<span class="pl-tag">시세 시뮬레이션</span>' : '') +
           (tags.indexOf('공매') >= 0 ? '<span class="pl-tag">온비드 공매</span>' : '') +
@@ -4262,7 +4352,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var cnt = $('#pfCount'), meta = $('#plMeta');
     var avg = rows.length ? rows.reduce(function (s, x) { return s + x.c.discount; }, 0) / rows.length : 0;
     if (cnt) cnt.innerHTML = (PF.region === 'all' ? '수도권' : PF.region) + ' <b>' + rows.length + '</b>건' + (rows.length ? ' · 평균 할인 <b>' + avg.toFixed(1) + '%</b>' : '');
-    if (meta) meta.textContent = '2026-11-30 조회 · ' + (PF.region === 'all' ? '수도권' : PF.region) + ' ' + rows.length + '건' + (fold ? ' (핵심 ' + shown.length + '건 표시)' : '') + (PF.sort === 'near' && NEAR.on ? ' · 가까운 순' : '');
+    if (meta) meta.textContent = R.CONFIG.asOf + ' 조회 · ' + (PF.region === 'all' ? '수도권' : PF.region) + ' ' + rows.length + '건' + (fold ? ' (핵심 ' + shown.length + '건 표시)' : '') + (PF.sort === 'near' && NEAR.on ? ' · 가까운 순' : '');
 
     var t = $('#plEmptyTitle'), m = $('#plEmptyMsg');
     if (!rows.length && t) {
@@ -6832,6 +6922,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     {"caseNo": "2026타경501976", "name": "송도에듀포레푸르지오 202동 2701호", "court": "인천지법", "bidDate": "2026-12-09", "addr": "인천광역시 연수구 송도동 191-4, 송도문화로84번길 24 송도에듀포레푸르지오 202동 2701호", "jibun": "인천광역시 연수구 송도동 191-4", "market": 788950000, "low": 571200000, "appraisal": 816000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 6854400, "size": "아파트 전용 84.52㎡ (25.6평) · 2016년 8월 준공 · 27층/41층", "type": "auction"},
     {"caseNo": "2026타경4148", "name": "별장양지쉐르빌 제씨동 202호", "court": "서울남부지법", "bidDate": "2026-12-04", "addr": "서울특별시 구로구 오류동 279, 서해안로 2220 별장양지쉐르빌 제씨동 제2층 제202호", "jibun": "서울특별시 구로구 오류동 279", "market": 273500000, "low": 208800000, "appraisal": 261000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 2505600, "size": "다세대 전용 42.77㎡ (12.9평) · 2015년 12월 준공 · 2층/5층", "type": "auction"},
     {"caseNo": "2026-17873-014", "name": "신월동 52-13 제5층 505호 오피스텔", "court": "캠코 온비드 공매", "bidDate": "2026-11-30", "addr": "서울특별시 양천구 신월동 52-13, 남부순환로 323 제5층 제505호", "jibun": "서울특별시 양천구 신월동 52-13", "market": 287225000, "low": 225400000, "appraisal": 322000000, "fails": 0, "failRate": 0.3, "evict": 5000000, "other": 2704800, "size": "오피스텔 전용 29.77㎡ (9.0평) · 2022년 8월 준공 · 5층/10층", "type": "auction", "agency": "onbid"},
+    {"caseNo": "2025타경838", "name": "청천푸르지오아파트 101동 1층 103호", "court": "인천지법", "bidDate": "2026-12-14", "addr": "인천광역시 부평구 청천동 176, 세월천로 16 청천푸르지오아파트 101동 103호", "jibun": "인천광역시 부평구 청천동 176", "market": 478000000, "low": 241570000, "appraisal": 493000000, "fails": 2, "failRate": 0.3, "evict": 5000000, "other": 3381980, "size": "아파트 전용 133.71㎡ (40.4평) · 1998년 6월 준공 · 1층/25층", "type": "auction"},
+    {"caseNo": "2026타경60105", "name": "후곡마을6단지 601동 4층 401호", "court": "의정부지법 고양지원", "bidDate": "2026-12-30", "addr": "경기도 고양시 일산서구 일산동 1050, 일산로 612 후곡마을6단지 601동 401호", "jibun": "경기도 고양시 일산서구 일산동 1050", "market": 490000000, "low": 311500000, "appraisal": 445000000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 4361000, "size": "아파트 전용 84.93㎡ (25.7평) · 1994년 12월 준공 · 4층/18층", "type": "auction"},
+    {"caseNo": "2026-16570-005", "name": "등촌동 643-69 고센아트빌 5층 503호", "court": "캠코 온비드 공매", "bidDate": "2026-12-02", "addr": "서울특별시 강서구 등촌동 643-69, 공항대로53나길 9 고센아트빌 제5층 제503호", "jibun": "서울특별시 강서구 등촌동 643-69", "market": 230000000, "low": 109625000, "appraisal": 219250000, "fails": 1, "failRate": 0.3, "evict": 5000000, "other": 1534750, "size": "도시형생활주택 건물 30.16㎡ (9.1평) · 미등기 5㎡ 포함 · 2015년 12월 준공 · 5층/6층", "type": "auction", "agency": "onbid"},
   ];
 
   function jibunOf(a) {
