@@ -3783,10 +3783,21 @@ small{font-size:13px}
     FACT = j;
     FACT_ADDR = addrText(geo) || rawInput;
     FACT_CASE = caseItem ? caseItem.caseNo : '';
+    // ①단계에서 확인한 주소·팩트를 아래 5종 계산기에 그대로 넘깁니다(다시 입력하지 않아도 바로 계산).
+    try {
+      var rawForSheet = caseItem ? (caseItem.caseNo + ' ' + (FACT_ADDR || '')) : (FACT_ADDR || '');
+      var shIn = document.getElementById('dSheetAddr');
+      if (shIn && rawForSheet) shIn.value = rawForSheet;
+      var onType = document.querySelector('#dTypes button.on');
+      var curType = (onType && onType.getAttribute('data-type')) || 'auction';
+      if (window.DIAG5_RUN && rawForSheet) {
+        setTimeout(function () { try { window.DIAG5_RUN(curType, { raw: rawForSheet, force: true }); } catch (e) { } }, 120);
+      }
+    } catch (e) { }
     var again = document.getElementById('f1Again');
     if (again) again.onclick = function () { lookup(String(addrEl.value || '').trim(), true).then(function (j2) { if (j2 && j2.ok !== false) renderFacts(j2, String(addrEl.value || '').trim(), caseItem); }).catch(function () { }); };
     var note = document.getElementById('f1GoalNote');
-    if (note) note.innerHTML = '①단계에서 확인한 <b>' + esc(FACT_ADDR) + '</b>의 면적·용도·실거래가가 2단계 계산에 그대로 들어갑니다. 원하는 유형을 누르세요.';
+    if (note) note.innerHTML = '①단계에서 확인한 <b>' + esc(FACT_ADDR) + '</b>의 면적·용도·실거래가가 <b>아래 5종 계산기에 바로 반영됐습니다</b>. 유형(경매·NPL·개발·매수·매도)을 눌러 바꿔 보세요.';
   }
 
   function caseNoOf(v) {
@@ -6556,15 +6567,19 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         } else if (a === 'report') {
           window.RE24.openReport('howon');
         } else if (a === 'docs') {
-          var d = document.getElementById('docGrid');
-          if (d) {
-            d.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            d.style.transition = 'outline-color .3s';
-            d.style.outline = '3px solid #1D4ED8';
-            d.style.outlineOffset = '6px';
-            d.style.borderRadius = '10px';
-            setTimeout(function () { d.style.outline = '3px solid transparent'; }, 1600);
-          }
+          // 섹터7(소개·서류)의 '혼자진행 서류' 탭으로 이동한 뒤 서류 5종으로 스크롤합니다. (2026-12-01)
+          if (location.hash !== '#selfserve') location.hash = '#selfserve';
+          setTimeout(function () {
+            var d = document.getElementById('docGrid');
+            if (d) {
+              d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              d.style.transition = 'outline-color .3s';
+              d.style.outline = '3px solid #1D4ED8';
+              d.style.outlineOffset = '6px';
+              d.style.borderRadius = '10px';
+              setTimeout(function () { d.style.outline = '3px solid transparent'; }, 1800);
+            }
+          }, 320);
           toast('ok', '필수서류 5종', '서류를 누르면 화면에서 작성해 바로 인쇄·저장할 수 있습니다.');
         }
       };
