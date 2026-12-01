@@ -17439,6 +17439,18 @@ small{font-size:13px}
   var JOIN_PRICE = '19,000원';
   var LIST_PRICE = '49,000원';
 
+  // 화면 오류 기록(검수·장애 확인용) — window.__LLANO_ERRORS 에 쌓입니다.
+  try {
+    global.__LLANO_ERRORS = global.__LLANO_ERRORS || [];
+    global.addEventListener('error', function (e) {
+      global.__LLANO_ERRORS.push({ at: new Date().toISOString(), type: 'error', msg: String(e && e.message || ''), src: String(e && e.filename || ''), line: e && e.lineno });
+    });
+    global.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      global.__LLANO_ERRORS.push({ at: new Date().toISOString(), type: 'rejection', msg: String((r && r.message) || r || '') });
+    });
+  } catch (e) { /* 무시 */ }
+
   function lsGet(k) { try { return global.localStorage ? global.localStorage.getItem(k) : null; } catch (e) { return null; } }
   function lsSet(k, v) { try { global.localStorage && global.localStorage.setItem(k, v); } catch (e) { /* 무시 */ } }
   function lsDel(k) { try { global.localStorage && global.localStorage.removeItem(k); } catch (e) { /* 무시 */ } }
