@@ -7920,6 +7920,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (d.length < 7) return '***';
       return d.slice(0, 3) + '-****-' + d.slice(-4);
     }
+    function blAt(e) {
+      try {
+        return new Date(e.at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch (err) { return String((e.at || '').replace('T', ' ').slice(0, 16)); }
+    }
     function blReqCard(e) {
       var lim = e.limits || {};
       var chip = function (k, label, cls) {
@@ -7927,7 +7932,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         return '<span class="' + (cls || '') + '">' + label + ' 최대 <b>' + (v[1] > 0 ? wonShortB(v[1]) : '불가') + '</b></span>';
       };
       return '<div class="bl-req" data-id="' + e.id + '">' +
-        '<div class="bl-req-h"><b>' + e.id + '</b><em>' + (e.at || '').replace('T', ' ').slice(0, 16) + '</em>' +
+        '<div class="bl-req-h"><b>' + e.id + '</b><em>' + blAt(e) + '</em>' +
           '<span style="font-weight:800;color:#334155">' + e.kind + ' · ' + blMaskAddr(e.addr) + '</span>' +
           '<span class="st">자금 심사 검토 대기</span></div>' +
         '<div class="bl-req-body">' +
@@ -7951,7 +7956,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var lim = e.limits || {};
       var line = function (k, label) { var v = lim[k] || [0, 0]; return '· ' + label + ': ' + (v[1] > 0 ? wonShortB(v[0]) + ' ~ ' + wonShortB(v[1]) : '불가'); };
       return '[LLANO 담보 자금 검토 요청]\n' +
-        '· 접수번호: ' + e.id + ' (' + (e.at || '').replace('T', ' ').slice(0, 16) + ')\n' +
+        '· 접수번호: ' + e.id + ' (' + blAt(e) + ')\n' +
         '· 담보: ' + e.kind + ' / ' + e.addr + '\n' +
         '· 담보 시세: ' + wonShort(e.price) + ' / 선순위 대출: ' + wonShort(e.senior || 0) + ' / 임차보증금: ' + wonShort(e.dep || 0) + '\n' +
         '· 필요 금액·기간: ' + (e.need ? wonShort(e.need) : '미정') + ' · ' + (e.term || '-') + '\n' +
