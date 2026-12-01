@@ -1545,9 +1545,28 @@ html{scroll-padding-top:150px}
 .bq-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 /* 보드3 : 담보 한도 */
+.bl-src{margin:0 0 12px}
+.bl-src-f{display:block}
+.bl-src-row{display:flex;gap:8px;align-items:stretch}
+.bl-src-row input{flex:1 1 auto;min-width:0;height:42px;border:1px solid #CBD5E1;border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:#0F172A;background:#fff}
+.bl-src-row input:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 3px rgba(21,128,61,.12)}
+.bl-src-row button{flex:0 0 auto;height:42px;border:1px solid #15803D;background:#15803D;color:#fff;font-family:inherit;font-weight:900;font-size:13px;border-radius:8px;padding:0 16px;cursor:pointer;white-space:nowrap}
+.bl-src-row button:hover{background:#116B32}
+.bl-src-row button:disabled{background:#94A3B8;border-color:#94A3B8;cursor:progress}
+.bl-srcmsg{margin-top:8px;padding:9px 12px;border-radius:9px;border:1px solid #BFDBFE;background:#EFF6FF;color:#1E3A8A;font-size:12px;font-weight:700;line-height:1.6}
+.bl-srcmsg.warn{border-color:#FED7AA;background:#FFF7ED;color:#9A3412}
+.bl-srcmsg.ok{border-color:#BBE7CC;background:#F1FBF5;color:#14532D}
+.bl-srcmsg.hidden{display:none}
+.bl-srcmsg b{font-weight:900}
+.bl-srcmsg ul{margin:5px 0 0;padding-left:16px}
 .bl-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .bl-in .bdseg{padding:6px 11px;font-size:12px;border-radius:8px}
-.bl-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.bl-out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.bl-card.d{border-color:#FECACA;background:#FFF9F8}
+.bl-card.d .bl-card-t span{background:#FEE2E2;color:#991B1B;border-color:#FECACA}
+.bl-kv{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.bl-kv span{font-size:10.5px;font-weight:800;color:#334155;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:20px;padding:3px 8px;line-height:1.3}
+.bl-kv b{font-weight:900;color:#0F172A}
 .bl-card{border-radius:14px;padding:16px;border:1.5px solid #E2E8F0;background:#fff;min-width:0}
 .bl-card.a{background:#EFF6FF;border-color:#BFDBFE}
 .bl-card.b{background:#F0FDF4;border-color:#BBF7D0}
@@ -1626,7 +1645,7 @@ html{scroll-padding-top:150px}
   .bq-grid,.bc-grid,.bp-grid{grid-template-columns:minmax(0,1fr)}
   .bl-in{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bl-out{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bl-out .bl-card.c{grid-column:1/-1}
+  .bl-out .bl-card.c,.bl-out .bl-card.d{grid-column:auto}
 }
 @media(max-width:760px){
   html{scroll-padding-top:132px}
@@ -1640,7 +1659,9 @@ html{scroll-padding-top:150px}
   .bdhead-p{font-size:13.5px}
   .bl-in{grid-template-columns:minmax(0,1fr)}
   .bl-out{grid-template-columns:minmax(0,1fr)}
-  .bl-out .bl-card.c{grid-column:auto}
+  .bl-out .bl-card.c,.bl-out .bl-card.d{grid-column:auto}
+  .bl-src-row{flex-wrap:wrap}
+  .bl-src-row button{flex:1 1 100%}
   .bd2{grid-template-columns:minmax(0,1fr)}
   .ob-row{grid-template-columns:minmax(0,1fr)}
   .ob-act{grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;margin-top:4px}
@@ -2281,6 +2302,17 @@ body[data-sec="s7"][data-s7="apply"] [data-s7pane="apply"]{display:block}
 
     <div class="bdcard">
       <h3 class="bdcard-h">① 내 부동산 정보 넣기 <span>계산은 즉시</span></h3>
+      <div class="bl-src">
+        <div class="bdfield bl-src-f">
+          <label for="blAddr">주소만 넣으면 시세를 자동으로 채웁니다</label>
+          <div class="bl-src-row">
+            <input id="blAddr" type="text" placeholder="예: 인천 연수구 선학동 340 8동 502호" autocomplete="off">
+            <button type="button" id="blLookup">🔎 시세 불러오기</button>
+          </div>
+          <span class="bdhint">국토부 실거래(같은 지번·같은 평형) 중위 시세를 <b>담보 시세</b> 칸에 넣고, 바로 아래 1금융·2금융·단기 한도와 월 이자까지 다시 계산합니다.</span>
+        </div>
+        <div class="bl-srcmsg hidden" id="blSrcMsg" aria-live="polite"></div>
+      </div>
       <div class="bl-in">
         <div class="bdfield">
           <label>부동산 종류</label>
@@ -7601,10 +7633,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* =====================================================================
      보드 3 : 담보 한도
      ===================================================================== */
+  // 2026-12-01: 1금융 · 2금융 · 단기 브릿지 · 개인 사채 4단계로 나눠
+  //  '기준 LTV · 금리 · 실제 받는 금액 · 월 이자'를 같은 표에서 비교합니다.
   var LTV = {
-    '아파트': { label: '아파트·주택', bank: [50, 70], s2: [65, 75], br: [75, 80], rate: [4.5, 9.0, 12.0] },
-    '상가': { label: '상가·빌딩', bank: [50, 60], s2: [60, 70], br: [70, 75], rate: [5.2, 9.5, 12.5] },
-    '토지': { label: '토지', bank: [50, 60], s2: [60, 70], br: [70, 75], rate: [5.5, 10.0, 13.0] }
+    '아파트': { label: '아파트·주택', bank: [50, 70], s2: [65, 75], br: [75, 80], pv: [50, 60], rate: [4.5, 9.0, 12.0, 20.0] },
+    '상가': { label: '상가·빌딩', bank: [50, 60], s2: [60, 70], br: [70, 75], pv: [45, 55], rate: [5.2, 9.5, 12.5, 20.0] },
+    '토지': { label: '토지', bank: [50, 60], s2: [60, 70], br: [70, 75], pv: [40, 50], rate: [5.5, 10.0, 13.0, 20.0] }
   };
   var LOAN = { type: '아파트', max: 0, amtAuto: true };
   function calcLoan() {
@@ -7621,28 +7655,38 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
     var block = senior + dep;
     var defs = [
-      { cls: 'a', key: 'bank', title: '은행 (1금융)', tag: '가장 금리 낮음', note: '시세의 ' + t.bank[0] + '~' + t.bank[1] + '%' },
-      { cls: 'b', key: 's2', title: '2금융 (저축은행·캐피탈·상호금융)', tag: '한도 더 큼', note: '시세의 ' + t.s2[0] + '~' + t.s2[1] + '%' },
-      { cls: 'c', key: 'br', title: '단기 브릿지·대체자금', tag: '짧게 돌려쓰기', note: '시세의 ' + t.br[0] + '~' + t.br[1] + '%' }
+      { cls: 'a', key: 'bank', title: '은행 (1금융권)', tag: '금리 가장 낮음', note: '시세의 ' + t.bank[0] + '~' + t.bank[1] + '%' },
+      { cls: 'b', key: 's2', title: '2금융권 (저축은행·상호금융)', tag: '한도 더 큼', note: '시세의 ' + t.s2[0] + '~' + t.s2[1] + '%' },
+      { cls: 'c', key: 'br', title: '단기 브릿지 (6~12개월)', tag: '짧게 돌려쓰기', note: '시세의 ' + t.br[0] + '~' + t.br[1] + '%' },
+      { cls: 'd', key: 'pv', title: '개인 사채 (대부업)', tag: '최후 수단 · 법정 상한 20%', note: '시세의 ' + t.pv[0] + '~' + t.pv[1] + '%' }
     ];
-    var maxAll = 0;
+    var maxAll = 0, bankHi = 0, gotMax = 0;
     out.innerHTML = defs.map(function (d, i) {
       var r = t[d.key];
       var lo = Math.round(price * r[0] / 100) - block;
       var hi = Math.round(price * r[1] / 100) - block;
       if (hi > maxAll) maxAll = hi;
+      if (d.key === 'bank') bankHi = hi;
+      if (d.key !== 'pv' && hi > gotMax) gotMax = hi;
       var body;
       if (hi <= 0) {
-        body = '<div class="bl-big none">추가 한도 없음</div><div class="bl-sub">먼저 갚을 돈(' + wonShortB(block) + ')이 한도보다 큽니다.</div>';
+        body = '<div class="bl-big none">추가 한도 없음</div><div class="bl-sub">먼저 갚을 돈(' + wonShortB(block) + ')이 최대 한도보다 큽니다.</div>';
       } else if (lo <= 0) {
-        body = '<div class="bl-big">0원 ~ ' + wonShortB(hi) + '</div><div class="bl-sub">' + d.note + '에서 선순위·보증금 ' + wonShortB(block) + '을 뺀 금액</div>';
+        body = '<div class="bl-big">최대 <b>' + wonShortB(hi) + '</b>까지</div><div class="bl-sub">' + d.note + '에서 선순위·보증금 ' + wonShortB(block) + '을 뺀 <b>실제 받는 금액</b></div>';
       } else {
-        body = '<div class="bl-big">' + wonShortB(lo) + ' ~ ' + wonShortB(hi) + '</div><div class="bl-sub">' + d.note + '에서 선순위·보증금 ' + wonShortB(block) + '을 뺀 금액</div>';
+        body = '<div class="bl-big"><b>' + wonShortB(lo) + ' ~ ' + wonShortB(hi) + '</b></div><div class="bl-sub">' + d.note + '에서 선순위·보증금 ' + wonShortB(block) + '을 뺀 <b>실제 받는 금액</b></div>';
       }
-      var intTxt = hi > 0 ? '<div class="bl-int">연 ' + t.rate[i] + '%로 한도 끝까지 빌리면 한 달 이자 약 <b>' + wonShort(Math.round(hi * t.rate[i] / 100 / 12)) + '</b></div>' : '<div class="bl-int">이자 계산 없음(한도 부족)</div>';
-      return '<div class="bl-card ' + d.cls + '"><div class="bl-card-t">' + d.title + ' <span>' + d.tag + '</span></div>' + body + intTxt + '</div>';
+      var monthly = hi > 0 ? Math.round(hi * t.rate[i] / 100 / 12) : 0;
+      var kv = '<div class="bl-kv">' +
+        '<span>기준 LTV <b>' + r[0] + '~' + r[1] + '%</b></span>' +
+        '<span>금리 <b>연 ' + t.rate[i] + '%</b></span>' +
+        '<span>월 이자 <b>' + (hi > 0 ? '약 ' + wonShort(monthly) : '-') + '</b></span></div>';
+      var intTxt = hi > 0
+        ? '<div class="bl-int">한도 끝까지(' + wonShortB(hi) + ') 빌리면 한 달 이자 약 <b>' + wonShort(monthly) + '</b>' + (d.key === 'pv' ? ' · 원금을 못 갚으면 담보가 넘어갑니다' : '') + '</div>'
+        : '<div class="bl-int">이자 계산 없음(한도 부족)</div>';
+      return '<div class="bl-card ' + d.cls + '"><div class="bl-card-t">' + d.title + ' <span>' + d.tag + '</span></div>' + body + kv + intTxt + '</div>';
     }).join('');
-    LOAN.max = maxAll > 0 ? maxAll : 0;
+    LOAN.max = (bankHi > 0 ? bankHi : (gotMax > 0 ? gotMax : 0));
     var amt = $('#blAmount');
     if (amt && LOAN.amtAuto) {
       if (maxAll > 0) amt.value = (Math.round(maxAll / 10000) * 10000).toLocaleString('ko-KR');
@@ -7650,7 +7694,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
     if (!note) return;
     var lines = [];
-    lines.push('<b>계산 근거</b> — 시세 ' + wonShort(price) + ' · ' + t.label + ' · 먼저 갚을 돈 ' + wonShort(block) + ' (선순위 대출 ' + wonShort(senior) + ' + 임차보증금 ' + wonShort(dep) + ')');
+    // 한 줄 요약 — "내 상황에서 어디까지 얼마"를 바로 가늠할 수 있게.
+    if (maxAll > 0) {
+      var bankInt = Math.round(bankHi * t.rate[0] / 100 / 12);
+      lines.push('<b>한 줄 요약</b> — 이 조건이면 <b>은행(1금융)에서 최대 ' + wonShortB(bankHi) + '까지</b> 가능하고, 그만큼 빌리면 한 달 이자가 약 <b>' + wonShort(bankInt) + '</b>입니다. 은행이 안 되면 <b>2금융 ' + wonShortB(Math.max(0, Math.round(price * t.s2[1] / 100) - block)) + ' · 단기 브릿지 ' + wonShortB(Math.max(0, Math.round(price * t.br[1] / 100) - block)) + '</b>까지 늘릴 수 있지만 금리가 뛰고, <b>개인 사채는 연 20% 상한의 마지막 수단</b>입니다.');
+      lines.push('<b>계산 근거</b> — 시세 ' + wonShort(price) + ' · ' + t.label + ' · 먼저 갚을 돈 ' + wonShort(block) + ' (선순위 대출 ' + wonShort(senior) + ' + 임차보증금 ' + wonShort(dep) + ')');
+    } else {
+      lines.push('<b>계산 근거</b> — 시세 ' + wonShort(price) + ' · ' + t.label + ' · 먼저 갚을 돈 ' + wonShort(block) + ' (선순위 대출 ' + wonShort(senior) + ' + 임차보증금 ' + wonShort(dep) + ')');
+    }
     if (maxAll <= 0) {
       note.className = 'bl-note warn';
       lines.push('<b>지금은 추가 담보대출이 어렵습니다.</b> 시세의 ' + t.bank[0] + '%(은행 기준)보다 먼저 갚을 돈이 큽니다. ① 시세를 다시 확인(감정·최근 실거래) ② 보증금을 줄이거나 반환 ③ 다른 담보(다른 부동산)와 함께 심사 — 이 세 가지를 먼저 해 보세요.');
@@ -7680,6 +7731,104 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     ['blPrice', 'blSenior', 'blDeposit'].forEach(function (id) {
       var el = $('#' + id); if (el) el.addEventListener('input', calcLoan);
     });
+
+    /* ── 주소 → 실거래 시세 자동 채움 → 바로 한도·이자 재계산
+       2026-12-01: 담보·자금 화면에서도 홈 1초 진단과 같은 중계 서버(llano-api)를 씁니다. */
+    var LOAN_API = 'https://llano-api.djh22321.workers.dev';
+    var blAddrEl = $('#blAddr'), blBtn = $('#blLookup'), blMsg = $('#blSrcMsg');
+    var blCache = {};
+    function blMsgSet(level, html, lines) {
+      if (!blMsg) return;
+      blMsg.className = 'bl-srcmsg' + (level ? ' ' + level : '');
+      blMsg.innerHTML = html + (lines && lines.length ? '<ul>' + lines.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '');
+    }
+    function blSetType(type) {
+      if (!LTV[type]) return;
+      LOAN.type = type;
+      $$('#blType .bdseg').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-t') === type); });
+    }
+    function blKindOf(j) {
+      var b = (j && j.bldg && j.bldg.ok) ? j.bldg : null;
+      var u = (j && j.unit) || {};
+      var txt = String((b && b.mainPurps) || '') + ' ' + String((b && b.etcPurps) || '') + ' ' + String(u.unitBldNm || '');
+      if (/오피스텔/.test(txt)) return '아파트';
+      if (/근린생활|상업|업무|판매|숙박|위락|공장|창고/.test(txt)) return '상가';
+      if (/주거|공동주택|아파트|단독|다가구|다세대|연립/.test(txt)) return '아파트';
+      return (b || u.unitArea) ? '아파트' : '토지';
+    }
+    function blPickTrade(j, area, kind) {
+      var t = (j && j.trades) || {};
+      var order = kind === '상가' ? ['rh', 'apt', 'offi'] : ['apt', 'rh', 'offi'];
+      for (var i = 0; i < order.length; i++) {
+        var tr = t[order[i]];
+        if (!tr || !tr.ok) continue;
+        var label = tr.label || order[i];
+        if (tr.sameUnit && tr.sameUnit.count) return { label: label, level: 'unit', count: tr.sameUnit.count, median: tr.sameUnit.median };
+        if (tr.sameJibun && tr.sameJibun.count) {
+          var sj = tr.sameJibun;
+          if (area && sj.avgArea && Math.abs(sj.avgArea - area) / area > 0.12) {
+            return { label: label, level: 'jibun-pp', count: sj.count, median: Math.round(sj.median / sj.avgArea * area), base: sj.median };
+          }
+          return { label: label, level: 'jibun', count: sj.count, median: sj.median };
+        }
+        if (tr.count) return { label: label, level: 'dong', count: tr.count, median: tr.median };
+      }
+      return null;
+    }
+    function blLookupRun() {
+      var addr = String((blAddrEl && blAddrEl.value) || '').replace(/\s+/g, ' ').trim();
+      if (!addr) {
+        blMsgSet('warn', '주소를 넣어 주세요. 예: 인천 연수구 선학동 340 8동 502호');
+        try { blAddrEl.focus(); } catch (e) {}
+        return;
+      }
+      if (blBtn) { blBtn.disabled = true; blBtn.textContent = '조회 중…'; }
+      blMsgSet('', '건축물대장과 국토부 실거래가를 조회하고 있습니다…');
+      var done = function () { if (blBtn) { blBtn.disabled = false; blBtn.textContent = '🔎 시세 불러오기'; } };
+      fetch(LOAN_API + '/lookup?addr=' + encodeURIComponent(addr), blCache[addr] ? {} : {})
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          blCache[addr] = j;
+          var b = (j && j.bldg && j.bldg.ok) ? j.bldg : null;
+          var u = (j && j.unit && j.unit.ok) ? j.unit : null;
+          var nonResi = !!(j && (j.marketAllowed === false || (b && b.nonResidential)));
+          var kind = blKindOf(j);
+          blSetType(kind);
+          var area = (u && u.unitArea) ? Number(u.unitArea) : 0;
+          var lines = ((j && j.summary && j.summary.lines) || []).slice(0, 4);
+          if (nonResi) {
+            blMsgSet('warn', '<b>비주거(상업·업무용) 건물이라 아파트 실거래 시세를 넣지 않았습니다.</b> ' +
+              '건축물대장 기준 <b>' + (b && b.mainPurps ? b.mainPurps : '용도 확인 필요') + '</b>' +
+              (b && b.totArea ? ' · 연면적 ' + Math.round(b.totArea).toLocaleString('ko-KR') + '㎡' : '') +
+              ' — 상가·건물 시세(임대수익·공시지가 기준)를 <b>직접 넣어</b> 주세요. 부동산 종류도 [상가·빌딩]으로 바꿔 두었습니다.', lines);
+            done();
+            calcLoan();
+            return;
+          }
+          var tk = blPickTrade(j, area, kind);
+          if (!tk || !tk.median) {
+            blMsgSet('warn', '<b>이 주소의 실거래가를 찾지 못했습니다.</b> 인근 중개소 호가나 감정가를 직접 넣어 주세요.', lines);
+            done();
+            return;
+          }
+          var price = Math.round(tk.median / 10000) * 10000;
+          var priceEl = $('#blPrice');
+          if (priceEl) { priceEl.value = price.toLocaleString('ko-KR'); }
+          var hintEl = $('#blPriceHint');
+          if (hintEl) hintEl.innerHTML = '국토부 ' + tk.label + ' · ' + (tk.level === 'unit' ? '같은 지번·같은 평형 ' + tk.count + '건' : tk.level === 'jibun-pp' ? '같은 지번 ' + tk.count + '건 평당가 환산' : tk.level === 'jibun' ? '같은 지번 ' + tk.count + '건' : '동 전체 ' + tk.count + '건') + ' 중위';
+          calcLoan();
+          blMsgSet('ok', '<b>시세 ' + wonShort(price) + '을 담보 시세로 넣었습니다.</b> ' + (u && u.unitArea ? '전용 ' + u.unitArea + '㎡ · ' : '') + '아래 1금융·2금융·단기 브릿지·개인 사채 한도와 월 이자를 바로 다시 계산했습니다.', lines);
+          done();
+        })
+        .catch(function (e) {
+          blMsgSet('warn', '<b>공공데이터 조회가 지금 되지 않습니다</b> (' + String((e && e.message) || 'network') + '). 시세를 직접 넣으시면 한도는 그대로 계산됩니다.');
+          done();
+        });
+    }
+    if (blBtn) blBtn.onclick = blLookupRun;
+    if (blAddrEl) {
+      blAddrEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); blLookupRun(); } });
+    }
     calcLoan();
 
     var form = $('#blFormEl'); if (!form) return;
