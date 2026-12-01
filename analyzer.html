@@ -19039,7 +19039,7 @@ small{font-size:13px}
         ['입찰가 70% 가정', '<b>' + money(bid) + '</b>'],
         ['시세 대비', pct(disc * 100, 1) + ' 낮음'],
         ['감정가 80% 가정', money(roundMan(p * 0.8))],
-        ['낙찰가율 80% 기준', money(roundMan(p * 0.8))]
+        ['예상 매도가(95%)', money(roundMan(p * 0.95))]
       ]) + '</tbody></table></div>' +
       '<div class="ah-risk ' + level + '">' + why.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
       '</div>';
@@ -19194,34 +19194,28 @@ small{font-size:13px}
     var P = global.REP;
     if (!P || !P.views || !P.views.loans) return null;
     try { P.views.loans(); } catch (e) { /* 무시 */ }
-    var form = document.getElementById('loan-form');
-    if (!form) return null;
-    var val = form.querySelector('[data-loan="value"]');
-    if (val) {
-      val.value = roundMan(m.price).toLocaleString('ko-KR');
+    function setLoanField(key, value) {
+      var form = document.getElementById('loan-form');
+      if (!form) return;
+      var el = form.querySelector('[data-loan="' + key + '"]');
+      if (!el) return;
+      el.value = value;
       try {
-        val.dispatchEvent(new Event('input', { bubbles: true }));
-        val.dispatchEvent(new Event('change', { bubbles: true }));
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
       } catch (e) { /* 무시 */ }
     }
-    // 희망 금액도 이 물건 기준(LTV 70%)으로 맞춰 '한도 부족'만 보이는 일이 없게 합니다.
-    var req = form.querySelector('[data-loan="request"]');
-    if (req) {
-      req.value = roundMan(m.price * 0.7).toLocaleString('ko-KR');
-      try {
-        req.dispatchEvent(new Event('input', { bubbles: true }));
-        req.dispatchEvent(new Event('change', { bubbles: true }));
-      } catch (e) { /* 무시 */ }
-    }
-    var col = form.querySelector('[data-loan="collateral"]');
+    var form0 = document.getElementById('loan-form');
+    if (!form0) return null;
+    var col = form0.querySelector('[data-loan="collateral"]');
     if (col) {
       var want = m.nonResi ? (/업무|상업/.test(m.purps || '') ? 'commercial' : 'officetel') : 'apartment';
       var has = Array.prototype.some.call(col.options, function (o) { return o.value === want; });
-      if (has && col.value !== want) {
-        col.value = want;
-        try { col.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* 무시 */ }
-      }
+      if (has) setLoanField('collateral', want);
     }
+    setLoanField('value', roundMan(m.price).toLocaleString('ko-KR'));
+    // 희망 금액도 이 물건 기준(LTV 70%)으로 맞춰 '한도 부족'만 보이는 일이 없게 합니다.
+    setLoanField('request', roundMan(m.price * 0.7).toLocaleString('ko-KR'));
     var res = null;
     try { res = P.compareLoans(P.loanState && P.loanState.profile ? P.loanState.profile : {}); } catch (e) { res = null; }
     var rows = [['담보 시세', money(m.price) + ' (실거래 중위)']];
@@ -19275,6 +19269,20 @@ small{font-size:13px}
     state.view = name;
     paintToolhead();
     try { if (global.LLANO_AUTH) LLANO_AUTH.render(); } catch (e) { /* 무시 */ }
+    // 개발·인허가 — 대지면적·용도지역이 없어 자동계산을 하지 않은 이유를 화면에 남깁니다.
+    if (name === 'permit' && state.model && (!state.model.platArea || !(state.model.zones || []).length)) {
+      setTimeout(function () {
+        var app2 = document.getElementById('pm-app');
+        if (!app2 || app2.querySelector('.ah-est')) return;
+        var pp = global.REP && REP.Permit;
+        var area = pp && pp.state && pp.state.input ? pp.state.input.area : '';
+        var note = '<div class="ah-est" style="margin:12px 0 0"><b>📐 개발·인허가 자동 채움</b>' +
+          '<span>건축물대장에서 ' + (area ? '<b>대지면적 ' + num(area) + '㎡</b>' : '대지면적') +
+          '을 확인했습니다. ' + (area ? '용도지역이 건축물대장에 없어 ' : '대지면적·용도지역이 없어 ') +
+          '자동 계산을 하지 않았습니다 — <b>토지이음</b>에서 대지면적·용도지역을 확인해 넣고 [한눈에 진단]을 누르세요.</span></div>';
+        app2.insertAdjacentHTML('afterbegin', note);
+      }, 80);
+    }
   }
 
   /* ---------------------------------------------------------------- 인쇄 */
