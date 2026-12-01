@@ -4947,7 +4947,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function landQuery(p) {
     var a = String(p.addrJibun || p.addrRoad || '').replace(/\s+/g, ' ').trim();
     var head = a.split(' ').slice(0, 2).join(' ');
-    var nm = String(p.shortName || p.name || '').replace(/\[.*?\]/g, '').trim();
+    var nm = String(p.shortName || p.name || '').replace(/\[.*?\]/g, '')
+      .replace(/\s*\d+동(\s*\d+호)?/g, ' ')
+      .replace(/\s*\d+호/g, ' ').replace(/\s+/g, ' ').trim();
     return (head + ' ' + nm).trim();
   }
   function mapLinks(p) {
@@ -10333,7 +10335,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     '상가': { label: '상가·빌딩', bank: [50, 60], s2: [60, 70], br: [70, 75], rate: [5.2, 9.5, 12.5] },
     '토지': { label: '토지', bank: [50, 60], s2: [60, 70], br: [70, 75], rate: [5.5, 10.0, 13.0] }
   };
-  var LOAN = { type: '아파트', max: 0 };
+  var LOAN = { type: '아파트', max: 0, amtAuto: true };
   function calcLoan() {
     var out = $('#blOut'), note = $('#blNote');
     if (!out) return;
@@ -10371,13 +10373,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }).join('');
     LOAN.max = maxAll > 0 ? maxAll : 0;
     var amt = $('#blAmount');
-    if (amt && !String(amt.value || '').trim()) {
-      if (maxAll > 0) {
-        var rounded = Math.round(maxAll / 10000) * 10000;
-        amt.value = rounded.toLocaleString('ko-KR');
-      } else {
-        amt.value = '';
-      }
+    if (amt && LOAN.amtAuto) {
+      if (maxAll > 0) amt.value = (Math.round(maxAll / 10000) * 10000).toLocaleString('ko-KR');
+      else amt.value = '';
     }
     if (!note) return;
     var lines = [];
@@ -10406,6 +10404,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     bindMoney($('#blSenior'), 'blSeniorHint');
     bindMoney($('#blDeposit'), 'blDepositHint');
     bindMoney($('#blAmount'), null);
+    var amtEl = $('#blAmount');
+    if (amtEl) amtEl.addEventListener('input', function () { LOAN.amtAuto = false; });
     ['blPrice', 'blSenior', 'blDeposit'].forEach(function (id) {
       var el = $('#' + id); if (el) el.addEventListener('input', calcLoan);
     });
@@ -10444,6 +10444,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '\n※ 참고용 예상치이며, 실제 상담은 제휴 금융기관·여신전문가를 통해 진행됩니다.';
       showRcpt('bl', e.id, txt);
       form.reset();
+      LOAN.amtAuto = true;
       calcLoan();
       toast('상담 접수가 저장되었습니다. 카톡·메일로 보내 주세요.');
     };
