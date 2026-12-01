@@ -20030,7 +20030,7 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
         '<div><span>감정가</span><b>' + money(it.appraisal) + '</b></div>' +
         '<em>→</em>' +
         '<div><span>최저가</span><b class="low">' + money(it.low) + ratio + '</b></div>' +
-        '<div><span>매각기일</span><b>' + esc(dday(it.bidDate)) + '</b></div>' +
+        '<div><span>매각기일</span><b>' + (it.bidDate ? esc(dday(it.bidDate)) : '기일 미정') + '</b></div>' +
       '</div>' +
       '<div class="cf-acts">' +
         '<a class="cf-a r" href="' + analyzerLink(it, 'rights') + '" data-gate="권리분석">📑 권리분석</a>' +
@@ -20050,10 +20050,11 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
     }
     var items = (j.items || []).slice();
     // 기일이 남은 물건을 먼저, 지난 기일은 뒤로 — 사건번호가 여러 법원에 있을 때 헷갈리지 않게.
-    items.sort(function (a, b) {
-      var pa = isPast(a.bidDate) ? 1 : 0, pb = isPast(b.bidDate) ? 1 : 0;
-      return pa - pb || String(a.bidDate).localeCompare(String(b.bidDate));
-    });
+    function rank(x) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.bidDate || ''))) return 1;   // 기일 미정
+      return isPast(x.bidDate) ? 2 : 0;                                       // 진행 → 미정 → 지난 기일
+    }
+    items.sort(function (a, b) { return rank(a) - rank(b) || String(a.bidDate || '9999').localeCompare(String(b.bidDate || '9999')); });
     var html = items.map(card).join('');
     if (append) list.insertAdjacentHTML('beforeend', html);
     else list.innerHTML = html;
