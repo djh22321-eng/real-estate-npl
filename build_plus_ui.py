@@ -95,6 +95,114 @@ HUB_NEWLINE = """    <div class="hub-newline" id="hubNewline">
       <a href="#board-s1" data-sec="s1">추천 물건에서 보기 →</a>
     </div>"""
 
+AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel" aria-label="전체 섹터 허브">
+  <div class="ao-banner">
+    <div class="wrap ao-banner-in">
+      <div class="ao-banner-l">
+        <small>🌱 푸른 대초원 · LLANO Discovery 24시간 부동산 포털</small>
+        <h1>전국 경매 · 공매 · NPL · <em>담보한도</em> 한눈에</h1>
+        <p>추측 없이 공공데이터 사실만 · 도로명 주소 자동 변환 · 실시간 43,000건</p>
+      </div>
+      <div class="ao-banner-r">
+        <a class="ao-b-btn" href="#board-s7" data-hubplay="1">🎬 36초 소개영상</a>
+        <a class="ao-b-btn sub" href="#board-s7">💎 정회원 첫 달 1.9만</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap ao-main">
+    <div class="ao-row1">
+      <div class="ao-sbox" id="aoSearchBox">
+        <div class="ao-stabs" role="tablist">
+          <button type="button" class="ao-stab on" data-aotab="court">법원별검색</button>
+          <button type="button" class="ao-stab" data-aotab="addr">주소별검색</button>
+          <button type="button" class="ao-stab" data-aotab="case">사건번호검색</button>
+        </div>
+        <div class="ao-sbody">
+          <div class="ao-spane on" data-aopane="court">
+            <div class="ao-sline two">
+              <select id="aoSido" aria-label="시도 선택">
+                <option value="">전국 17개 시·도</option>
+                <option value="11">서울특별시</option><option value="41">경기도</option><option value="28">인천광역시</option>
+                <option value="26">부산광역시</option><option value="27">대구광역시</option><option value="30">대전광역시</option>
+                <option value="31">울산광역시</option><option value="36">세종시</option><option value="51">강원도</option>
+                <option value="43">충청북도</option><option value="44">충청남도</option><option value="52">전라북도</option>
+                <option value="12">광주·전남</option><option value="47">경상북도</option><option value="48">경상남도</option><option value="50">제주도</option>
+              </select>
+              <input id="aoCourtQ" type="text" placeholder="단지명·동 이름 (선택)" aria-label="단지명 또는 동 이름">
+              <button type="button" class="ao-sbtn" id="aoCourtGo">⚖️ 검색</button>
+            </div>
+            <div class="ao-chips">
+              <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
+              <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
+              <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
+            </div>
+          </div>
+
+          <div class="ao-spane" data-aopane="addr">
+            <div class="ao-sline">
+              <input id="hubQ" type="text" placeholder="지번·도로명 주소 (예: 서울 강남구 테헤란로 152)" autocomplete="off" aria-label="주소 또는 사건번호">
+              <button type="button" class="ao-sbtn" id="hubGo">🔎 검색</button>
+            </div>
+            <div class="ao-chips">
+              <button type="button" data-hubq="서울 강남구 테헤란로 152">서울 테헤란로 152</button>
+              <button type="button" data-hubq="인천 연수구 선학동 340 8동 502호">선학동 340 8동 502호</button>
+              <button type="button" data-hubq="부산 해운대구 우동 1408">부산 우동 1408</button>
+            </div>
+          </div>
+
+          <div class="ao-spane" data-aopane="case">
+            <div class="ao-sline">
+              <input id="aoCaseQ" type="text" placeholder="사건번호 입력 (예: 2025타경838, 2026타경344)" autocomplete="off" aria-label="사건번호">
+              <button type="button" class="ao-sbtn" id="aoCaseGo">⚖️ 조회</button>
+            </div>
+            <div class="ao-chips">
+              <button type="button" data-aocase="2025타경838">2025타경838</button>
+              <button type="button" data-aocase="2026타경344">2026타경344</button>
+              <button type="button" data-aocase="2026타경5279">2026타경5279</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ao-q3" aria-label="핵심 조회">
+        <a class="ao-qitem" href="#board-s8" data-sec="s8">
+          <span class="ao-qic">⚖️</span>
+          <b>경매검색</b>
+          <span>전국 60개 법원</span>
+        </a>
+        <a class="ao-qitem" href="#board-s6" data-sec="s6">
+          <span class="ao-qic">🏛️</span>
+          <b>공매검색</b>
+          <span>온비드 17시도</span>
+        </a>
+        <a class="ao-qitem" href="#board-s9" data-sec="s9">
+          <span class="ao-qic">🏦</span>
+          <b>NPL 5사</b>
+          <span>물건조회 직통</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ao-strip" aria-label="오늘의 요약">
+      <div>🆕 추천 물건 <b id="hubCount">16</b>건 · 평균 할인 <b class="ao-red" id="hubDisc">-32.9%</b> · 최고 수익률 <b class="ao-grn" id="hubBest">+151.4%</b> · 24/7 무인접수</div>
+      <a href="#board-s1" data-sec="s1">오늘의 NEW <span id="hubNewCount">3</span>건 보기 →</a>
+    </div>
+
+    <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
+      <a class="ao-icon" href="#board-s1" data-sec="s1"><i>🎯</i><b>추천물건 16</b><span>저평가 리스트</span></a>
+      <a class="ao-icon" href="#board-s2" data-sec="s2"><i>🔍</i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
+      <a class="ao-icon" href="#board-s3" data-sec="s3"><i>🔥</i><b>급매 매칭</b><span>직거래 연결</span></a>
+      <a class="ao-icon" href="#board-s4" data-sec="s4"><i>💰</i><b>담보·자금</b><span>4단계 한도</span></a>
+      <a class="ao-icon" href="#board-s5" data-sec="s5"><i>🤝</i><b>공동투자</b><span>관심 접수</span></a>
+      <a class="ao-icon" href="./analyzer.html" target="_blank" rel="noopener"><i>🧮</i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
+      <a class="ao-icon" href="#board-s7" data-sec="s7"><i>📄</i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
+    </div>
+
+    <p class="hub-foot-note" style="margin-top:10px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>
+  </div>
+</section>"""
+
 SECTION_S8 = """
 <!-- ==================== 섹터 8 : 전국 법원경매 실시간 조회 ==================== -->
 <section class="sec bpanel" id="board-s8" data-bp="s8" role="tabpanel" aria-label="전국 법원경매 실시간 조회">
@@ -156,6 +264,49 @@ def style_block() -> str:
       var box = document.getElementById('hubNewList');
       if (box && box.children.length) badge.textContent = String(box.children.length);
     }
+    // 옥션원 스타일 3탭 검색창 동작 연결
+    var sbox = document.getElementById('aoSearchBox');
+    if (sbox && !sbox.dataset.wired) {
+      sbox.dataset.wired = '1';
+      Array.prototype.forEach.call(sbox.querySelectorAll('.ao-stab'), function (tb) {
+        tb.addEventListener('click', function () {
+          var k = tb.getAttribute('data-aotab');
+          Array.prototype.forEach.call(sbox.querySelectorAll('.ao-stab'), function (x) { x.classList.toggle('on', x === tb); });
+          Array.prototype.forEach.call(sbox.querySelectorAll('.ao-spane'), function (p) { p.classList.toggle('on', p.getAttribute('data-aopane') === k); });
+        });
+      });
+      var runCourt = function (sido, q) {
+        location.hash = '#board-s8';
+        setTimeout(function () {
+          var sEl = document.getElementById('cfSido');
+          var qEl = document.getElementById('cfQ');
+          if (sEl && sido !== undefined) sEl.value = sido;
+          if (qEl && q !== undefined) qEl.value = q;
+          if (window.CourtSearch && window.CourtSearch.search) window.CourtSearch.search();
+        }, 120);
+      };
+      var cg = document.getElementById('aoCourtGo');
+      if (cg) cg.addEventListener('click', function () {
+        var s = document.getElementById('aoSido');
+        var q = document.getElementById('aoCourtQ');
+        runCourt(s ? s.value : '', q ? q.value.trim() : '');
+      });
+      var cq = document.getElementById('aoCourtQ');
+      if (cq) cq.addEventListener('keydown', function (e) { if (e.key === 'Enter' && cg) cg.click(); });
+      Array.prototype.forEach.call(sbox.querySelectorAll('[data-aocsido]'), function (b) {
+        b.addEventListener('click', function () { runCourt(b.getAttribute('data-aocsido') || '', b.getAttribute('data-aocq') || ''); });
+      });
+      var kg = document.getElementById('aoCaseGo');
+      if (kg) kg.addEventListener('click', function () {
+        var kq = document.getElementById('aoCaseQ');
+        runCourt('', kq ? kq.value.trim() : '');
+      });
+      var kqEl = document.getElementById('aoCaseQ');
+      if (kqEl) kqEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && kg) kg.click(); });
+      Array.prototype.forEach.call(sbox.querySelectorAll('[data-aocase]'), function (b) {
+        b.addEventListener('click', function () { runCourt('', b.getAttribute('data-aocase') || ''); });
+      });
+    }
     // 모바일·단독 HTML 뷰어에서도 [data-sec] 카드 클릭이 빠짐없이 섹터를 열도록 안전 보강
     if (!document.body.dataset.llSecFallback) {
       document.body.dataset.llSecFallback = '1';
@@ -201,18 +352,11 @@ def replace_between(html: str, start: str, end: str, block: str) -> str:
 
 
 def patch_index(html: str) -> str:
-    # (1) 허브 진입 카드 9개
-    if "hub-tcard t7" not in html:
-        i = html.index('<div class="hub-tools" id="hubGrid">')
-        j = html.index('<div class="hub-more">')
-        # hub-tools 닫는 </div> 는 hub-more 바로 앞
-        html = html[:i] + HUB_CARDS + "\n\n    " + html[j:]
-
-    # (2) 오늘의 NEW 목록 → 숫자 요약 한 줄
-    if 'id="hubNewline"' not in html:
-        i = html.index('<div class="hub-new" id="hubNew">')
-        j = html.index('<p class="hub-foot-note">')
-        html = html[:i] + HUB_NEWLINE + "\n\n    " + html[j:]
+    # (1) #hub 섹션을 옥션원 스타일 1화면 푸른 초원 허브로 교체
+    hub_s = html.find('<section class="hub bpanel on" id="hub"')
+    hub_e = html.find('<!-- SECTORS:HUB:END -->')
+    if hub_s >= 0 and hub_e > hub_s:
+        html = html[:hub_s] + AO_HUB + "\n" + html[hub_e:]
 
     # (3) 섹터 s8 · s9
     if 'id="board-s8"' not in html:

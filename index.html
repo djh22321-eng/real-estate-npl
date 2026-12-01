@@ -2107,143 +2107,112 @@ small{font-size:13px}
 
 <!-- ===== 2026-12-01 섹터 허브 : 첫 화면 (바로 조회 툴 + 시각적 툴 카드) ===== -->
 <section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel" aria-label="전체 섹터 허브">
-  <div class="hub-hero-wrap">
-    <div class="wrap hub-hero-2">
-      <div class="hub-hero-l">
-        <span class="hub-eyebrow"><i></i>24시간 부동산 분석 포털</span>
-        <h1>주소 하나로<br><em>경매 · 공매 · 담보한도</em>까지</h1>
-        <p class="hub-lead">추측 없이 <b>공공데이터 사실</b>만 · 도로명 주소도 자동 변환</p>
+  <div class="ao-banner">
+    <div class="wrap ao-banner-in">
+      <div class="ao-banner-l">
+        <small>🌱 푸른 대초원 · LLANO Discovery 24시간 부동산 포털</small>
+        <h1>전국 경매 · 공매 · NPL · <em>담보한도</em> 한눈에</h1>
+        <p>추측 없이 공공데이터 사실만 · 도로명 주소 자동 변환 · 실시간 43,000건</p>
+      </div>
+      <div class="ao-banner-r">
+        <a class="ao-b-btn" href="#board-s7" data-hubplay="1">🎬 36초 소개영상</a>
+        <a class="ao-b-btn sub" href="#board-s7">💎 정회원 첫 달 1.9만</a>
+      </div>
+    </div>
+  </div>
 
-        <div class="hub-search">
-          <input id="hubQ" type="text" placeholder="주소 또는 사건번호를 넣으세요 (예: 서울 강남구 테헤란로 152)" autocomplete="off" aria-label="주소 또는 사건번호">
-          <button type="button" id="hubGo">🔎 바로 조회</button>
+  <div class="wrap ao-main">
+    <div class="ao-row1">
+      <div class="ao-sbox" id="aoSearchBox">
+        <div class="ao-stabs" role="tablist">
+          <button type="button" class="ao-stab on" data-aotab="court">법원별검색</button>
+          <button type="button" class="ao-stab" data-aotab="addr">주소별검색</button>
+          <button type="button" class="ao-stab" data-aotab="case">사건번호검색</button>
         </div>
-        <div class="hub-quick" aria-label="예시">
-          <button type="button" data-hubq="서울 강남구 테헤란로 152">서울 테헤란로 152</button>
-          <button type="button" data-hubq="인천 연수구 선학동 340 8동 502호">선학동 340 8동 502호</button>
-          <button type="button" data-hubq="부산 해운대구 우동 1408">부산 우동 1408</button>
-          <button type="button" data-hubq="2026타경344">사건번호 2026타경344</button>
+        <div class="ao-sbody">
+          <div class="ao-spane on" data-aopane="court">
+            <div class="ao-sline two">
+              <select id="aoSido" aria-label="시도 선택">
+                <option value="">전국 17개 시·도</option>
+                <option value="11">서울특별시</option><option value="41">경기도</option><option value="28">인천광역시</option>
+                <option value="26">부산광역시</option><option value="27">대구광역시</option><option value="30">대전광역시</option>
+                <option value="31">울산광역시</option><option value="36">세종시</option><option value="51">강원도</option>
+                <option value="43">충청북도</option><option value="44">충청남도</option><option value="52">전라북도</option>
+                <option value="12">광주·전남</option><option value="47">경상북도</option><option value="48">경상남도</option><option value="50">제주도</option>
+              </select>
+              <input id="aoCourtQ" type="text" placeholder="단지명·동 이름 (선택)" aria-label="단지명 또는 동 이름">
+              <button type="button" class="ao-sbtn" id="aoCourtGo">⚖️ 검색</button>
+            </div>
+            <div class="ao-chips">
+              <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
+              <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
+              <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
+            </div>
+          </div>
+
+          <div class="ao-spane" data-aopane="addr">
+            <div class="ao-sline">
+              <input id="hubQ" type="text" placeholder="지번·도로명 주소 (예: 서울 강남구 테헤란로 152)" autocomplete="off" aria-label="주소 또는 사건번호">
+              <button type="button" class="ao-sbtn" id="hubGo">🔎 검색</button>
+            </div>
+            <div class="ao-chips">
+              <button type="button" data-hubq="서울 강남구 테헤란로 152">서울 테헤란로 152</button>
+              <button type="button" data-hubq="인천 연수구 선학동 340 8동 502호">선학동 340 8동 502호</button>
+              <button type="button" data-hubq="부산 해운대구 우동 1408">부산 우동 1408</button>
+            </div>
+          </div>
+
+          <div class="ao-spane" data-aopane="case">
+            <div class="ao-sline">
+              <input id="aoCaseQ" type="text" placeholder="사건번호 입력 (예: 2025타경838, 2026타경344)" autocomplete="off" aria-label="사건번호">
+              <button type="button" class="ao-sbtn" id="aoCaseGo">⚖️ 조회</button>
+            </div>
+            <div class="ao-chips">
+              <button type="button" data-aocase="2025타경838">2025타경838</button>
+              <button type="button" data-aocase="2026타경344">2026타경344</button>
+              <button type="button" data-aocase="2026타경5279">2026타경5279</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="hub-hero-r">
-        <a class="hub-thumb" id="hubThumb" href="#board-s7" data-hubplay="1" aria-label="LLANO Discovery 소개영상 바로 보기">
-          <img src="promo-poster.jpg" alt="LLANO Discovery 소개영상 썸네일 — 대초원과 현대 빌딩, LLANO 화면" width="1920" height="1080" loading="eager">
-          <span class="hub-thumb-play" aria-hidden="true">▶</span>
-          <span class="hub-thumb-cap"><b>36초 소개영상</b><em>무엇을 대신해 드리는지 바로 확인</em></span>
+      <div class="ao-q3" aria-label="핵심 조회">
+        <a class="ao-qitem" href="#board-s8" data-sec="s8">
+          <span class="ao-qic">⚖️</span>
+          <b>경매검색</b>
+          <span>전국 60개 법원</span>
+        </a>
+        <a class="ao-qitem" href="#board-s6" data-sec="s6">
+          <span class="ao-qic">🏛️</span>
+          <b>공매검색</b>
+          <span>온비드 17시도</span>
+        </a>
+        <a class="ao-qitem" href="#board-s9" data-sec="s9">
+          <span class="ao-qic">🏦</span>
+          <b>NPL 5사</b>
+          <span>물건조회 직통</span>
         </a>
       </div>
     </div>
-  </div>
 
-  <div class="wrap">
-    <div class="hub-stats" aria-label="오늘의 요약">
-      <div class="hub-stat"><b id="hubCount">16</b><span>오늘의 추천 물건</span><em>경매·공매·급매</em></div>
-      <div class="hub-stat"><b class="red" id="hubDisc">-32.9%</b><span>평균 시세 할인</span><em>최저입찰가 대비</em></div>
-      <div class="hub-stat"><b class="green" id="hubBest">+151.4%</b><span>최고 예상 수익률</span><em>8개월 보유 가정</em></div>
-      <div class="hub-stat"><b>24/7</b><span>무인 접수·즉시 발급</span><em>새벽에도 접수증</em></div>
+    <div class="ao-strip" aria-label="오늘의 요약">
+      <div>🆕 추천 물건 <b id="hubCount">16</b>건 · 평균 할인 <b class="ao-red" id="hubDisc">-32.9%</b> · 최고 수익률 <b class="ao-grn" id="hubBest">+151.4%</b> · 24/7 무인접수</div>
+      <a href="#board-s1" data-sec="s1">오늘의 NEW <span id="hubNewCount">3</span>건 보기 →</a>
     </div>
 
-    <div class="hub-sec-h">
-      <h2>원하는 작업을 바로 고르세요</h2>
-      <span class="hub-sec-note">9개 진입 카드 · 누르면 바로 그 조회 화면이 열립니다</span>
+    <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
+      <a class="ao-icon" href="#board-s1" data-sec="s1"><i>🎯</i><b>추천물건 16</b><span>저평가 리스트</span></a>
+      <a class="ao-icon" href="#board-s2" data-sec="s2"><i>🔍</i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
+      <a class="ao-icon" href="#board-s3" data-sec="s3"><i>🔥</i><b>급매 매칭</b><span>직거래 연결</span></a>
+      <a class="ao-icon" href="#board-s4" data-sec="s4"><i>💰</i><b>담보·자금</b><span>4단계 한도</span></a>
+      <a class="ao-icon" href="#board-s5" data-sec="s5"><i>🤝</i><b>공동투자</b><span>관심 접수</span></a>
+      <a class="ao-icon" href="./analyzer.html" target="_blank" rel="noopener"><i>🧮</i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
+      <a class="ao-icon" href="#board-s7" data-sec="s7"><i>📄</i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
     </div>
 
-        <div class="hub-tools" id="hubGrid">
-      <a class="hub-tcard t1" href="#board-s8" data-sec="s8">
-        <span class="hub-tcard-ic">⚖️</span>
-        <b>전국 법원경매 실시간 조회</b>
-        <span class="hub-tcard-tag">법원 · 지역 · 사건번호로 전국 진행 물건</span>
-        <em>바로 조회 →</em>
-      </a>
-      <a class="hub-tcard t2" href="#board-s6" data-sec="s6">
-        <span class="hub-tcard-ic">🏛️</span>
-        <b>온비드 공매 실시간 조회</b>
-        <span class="hub-tcard-tag">전국 17개 시·도 공매 물건</span>
-        <em>바로 조회 →</em>
-      </a>
-      <a class="hub-tcard t3" href="#board-s9" data-sec="s9">
-        <span class="hub-tcard-ic">🏦</span>
-        <b>NPL 5대 회사 물건 조회</b>
-        <span class="hub-tcard-tag">유암코 · 우리금융F&amp;I · 하나F&amp;I · 대신F&amp;I · 키움F&amp;I</span>
-        <em>바로 조회 →</em>
-      </a>
-      <a class="hub-tcard t4" href="#board-s2" data-sec="s2">
-        <span class="hub-tcard-ic">🔍</span>
-        <b>주소·사건번호 팩트 조회</b>
-        <span class="hub-tcard-tag">건축물대장 · 실거래 실측 → 5종 분석</span>
-        <em>5종 분석 →</em>
-      </a>
-      <a class="hub-tcard t5" href="#board-s1" data-sec="s1">
-        <span class="hub-tcard-ic">🎯</span>
-        <b>추천 물건 16건</b>
-        <span class="hub-tcard-tag">시세 대비 저평가 경매·공매·급매</span>
-        <em>목록 열기 →</em>
-      </a>
-      <a class="hub-tcard t6" href="#board-s3" data-sec="s3">
-        <span class="hub-tcard-ic">🔥</span>
-        <b>급매 매칭</b>
-        <span class="hub-tcard-tag">투자자 직거래 연결</span>
-        <em>급매 보드 →</em>
-      </a>
-      <a class="hub-tcard t7" href="#board-s4" data-sec="s4">
-        <span class="hub-tcard-ic">💰</span>
-        <b>담보·자금 한도</b>
-        <span class="hub-tcard-tag">1금융 · 2금융 · 브릿지 한도 진단</span>
-        <em>한도 조회 →</em>
-      </a>
-      <a class="hub-tcard t8" href="#board-s5" data-sec="s5">
-        <span class="hub-tcard-ic">🤝</span>
-        <b>공동투자</b>
-        <span class="hub-tcard-tag">관심만 먼저 접수</span>
-        <em>관심 접수 →</em>
-      </a>
-      <a class="hub-tcard t9" href="./analyzer.html" target="_blank" rel="noopener">
-        <span class="hub-tcard-ic">🧮</span>
-        <b>RE:NPL Pro 계산기</b>
-        <span class="hub-tcard-tag">9개 분석 화면 · A4 1장 리포트</span>
-        <em>계산기 열기 →</em>
-      </a>
-    </div>
-
-    <div class="hub-more">
-      <a href="#board-s7" data-hubplay="1">🎬 36초 소개영상</a>
-      <a href="#board-s7">💳 정회원 안내</a>
-      <a href="#selfserve">🖨️ 서류 5종</a>
-      <a href="#apply">📩 24시 분석 의뢰</a>
-      <a href="./analyzer.html#calc5" target="_blank" rel="noopener">🧮 RE:NPL Pro 계산기</a>
-    </div>
-
-        <div class="hub-newline" id="hubNewline">
-      <b>🆕 오늘의 NEW <span id="hubNewCount">3</span>건</b>
-      <span>새로 올라온 물건은 <b>추천 물건</b> 화면 맨 앞에 붙어 있습니다.</span>
-      <a href="#board-s1" data-sec="s1">추천 물건에서 보기 →</a>
-    </div>
-
-    <p class="hub-foot-note">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다. 최종 확인은 법원 열람과 현장 임장으로 하세요.</p>
+    <p class="hub-foot-note" style="margin-top:10px">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.</p>
   </div>
 </section>
-
-<script id="hub2-script">
-(function(){
-  var q=document.getElementById('hubQ'), go=document.getElementById('hubGo');
-  if(!q||!go) return;
-  function jump(){
-    var v=String(q.value||'').trim();
-    if(!v){ q.focus(); return; }
-    if(location.hash!=='#board-s2') location.hash='#board-s2';
-    setTimeout(function(){
-      var el=document.getElementById('f1Addr');
-      if(el){ el.value=v; var b=document.getElementById('f1Run'); if(b) b.click(); }
-    },180);
-  }
-  go.onclick=jump;
-  q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); jump(); } });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-hubq]'),function(b){
-    b.onclick=function(){ q.value=b.getAttribute('data-hubq'); jump(); };
-  });
-})();
-</script>
 <!-- SECTORS:HUB:END -->
 
 <!-- ==================== 섹터 8 : 전국 법원경매 실시간 조회 ==================== -->
@@ -8107,11 +8076,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8137,6 +8108,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -13645,6 +13618,72 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
   [data-la-strip]{padding:10px 12px!important;font-size:13px!important}
   html,body{overflow-x:hidden}
 }
+
+/* ─────────── 옥션원 스타일 1화면 컴팩트 허브 (LLANO 푸른 초원 파스텔+진한 포인트) ─────────── */
+.ao-banner{background:linear-gradient(125deg,#ECFDF5 0%,#E6F9F0 45%,#EFF6FF 100%);color:#0F172A;padding:18px 0;border-bottom:2px solid #86EFAC}
+.ao-banner-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ao-banner-l small{display:inline-block;background:#DCFCE7;border:1.5px solid #4ADE80;color:#166534;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;margin-bottom:6px}
+.ao-banner-l h1{margin:0;font-size:clamp(20px,2.5vw,28px);font-weight:900;letter-spacing:-.04em;line-height:1.25;color:#0F172A}
+.ao-banner-l h1 em{font-style:normal;color:#15803D}
+.ao-banner-l p{margin:4px 0 0;font-size:13.5px;font-weight:800;color:#334155}
+.ao-banner-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ao-b-btn{display:inline-flex;align-items:center;gap:6px;background:#15803D;color:#fff;border-radius:12px;padding:10px 15px;font-size:13.5px;font-weight:900;text-decoration:none;box-shadow:0 8px 18px -10px rgba(21,128,61,.55)}
+.ao-b-btn.sub{background:#fff;color:#0F172A;border:1.5px solid #94A3B8;box-shadow:none}
+
+.ao-main{padding:14px 0 18px}
+.ao-row1{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;align-items:stretch}
+.ao-sbox{background:#fff;border:2px solid #86EFAC;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 26px -20px rgba(22,163,74,.45)}
+.ao-stabs{display:grid;grid-template-columns:repeat(3,1fr);background:#F0FDF4;border-bottom:1.5px solid #BBF7D0}
+.ao-stab{border:0;background:transparent;padding:10px 8px;font-size:13.5px;font-weight:900;color:#334155;cursor:pointer;font-family:inherit;border-right:1px solid #DCFCE7}
+.ao-stab:last-child{border-right:0}
+.ao-stab.on{background:#fff;color:#15803D;box-shadow:inset 0 -3px 0 #16A34A}
+.ao-sbody{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
+.ao-sline{display:grid;grid-template-columns:1fr auto;gap:8px}
+.ao-sline.two{grid-template-columns:1fr 1fr auto}
+.ao-sline input,.ao-sline select{min-height:42px;border:1.5px solid #CBD5E1;border-radius:10px;padding:0 12px;font-size:14px;font-weight:700;color:#0F172A;background:#fff;font-family:inherit;min-width:0}
+.ao-sline input:focus,.ao-sline select:focus{outline:none;border-color:#1D4ED8;box-shadow:0 0 0 3px rgba(29,78,216,.14)}
+.ao-sbtn{min-height:42px;border:0;border-radius:10px;padding:0 18px;background:#16A34A;color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap}
+.ao-sbtn:hover{background:#15803D}
+.ao-chips{display:flex;gap:6px;flex-wrap:wrap}
+.ao-chips button{border:1px solid #CBD5E1;background:#F8FAFC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;color:#334155;cursor:pointer;font-family:inherit}
+.ao-chips button:hover{border-color:#1D4ED8;color:#1D4ED8;background:#EFF6FF}
+.ao-spane{display:none}
+.ao-spane.on{display:flex;flex-direction:column;gap:8px}
+
+.ao-q3{background:#fff;border:2px solid #CBD5E1;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}
+.ao-qitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-radius:12px;text-decoration:none;border:1.5px solid #E2E8F0;background:#F8FAFC;transition:transform .14s,border-color .14s}
+.ao-qitem:hover{border-color:#1D4ED8;background:#EFF6FF;transform:translateY(-2px)}
+.ao-qic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff;border:1.5px solid #BFDBFE;box-shadow:0 4px 10px -6px rgba(29,78,216,.4)}
+.ao-qitem b{font-size:13.5px;font-weight:900;color:#0F172A;text-align:center}
+.ao-qitem span{font-size:11.5px;font-weight:700;color:#475569;text-align:center}
+
+.ao-strip{margin:10px 0;background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:12px;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:800;color:#1E293B}
+.ao-strip b{color:#15803D}
+.ao-strip .ao-red{color:#DC2626}
+.ao-strip .ao-grn{color:#047857}
+.ao-strip a{color:#15803D;font-weight:900;text-decoration:none;background:#fff;border:1px solid #86EFAC;border-radius:999px;padding:4px 11px;font-size:12.5px}
+
+.ao-icons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;background:#fff;border:1.5px solid #CBD5E1;border-radius:16px;padding:12px 10px}
+.ao-icon{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;padding:6px 4px;border-radius:12px}
+.ao-icon:hover{background:#F1F5F9}
+.ao-icon i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;background:#F1F5F9;border:1.5px solid #CBD5E1}
+.ao-icon b{font-size:12.5px;font-weight:900;color:#0F172A;text-align:center;line-height:1.25}
+.ao-icon span{font-size:11px;font-weight:700;color:#475569;text-align:center}
+
+@media (max-width:900px){
+  .ao-row1{grid-template-columns:1fr}
+  .ao-icons{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .ao-banner{padding:12px 0}
+  .ao-sline.two{grid-template-columns:1fr 1fr}
+  .ao-sline.two .ao-sbtn{grid-column:1/-1}
+  .ao-q3{padding:8px;gap:6px}
+  .ao-qic{width:40px;height:40px;font-size:19px}
+  .ao-icons{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 6px;gap:4px}
+  .ao-icon i{width:38px;height:38px;font-size:18px}
+  .ao-icon b{font-size:11.5px}
+}
 </style>
 <script>
 /* LLANO — 법원경매 실시간 조회 · NPL 5대 회사 (src/court_search.js) */
@@ -13983,6 +14022,49 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
     if (badge) {
       var box = document.getElementById('hubNewList');
       if (box && box.children.length) badge.textContent = String(box.children.length);
+    }
+    // 옥션원 스타일 3탭 검색창 동작 연결
+    var sbox = document.getElementById('aoSearchBox');
+    if (sbox && !sbox.dataset.wired) {
+      sbox.dataset.wired = '1';
+      Array.prototype.forEach.call(sbox.querySelectorAll('.ao-stab'), function (tb) {
+        tb.addEventListener('click', function () {
+          var k = tb.getAttribute('data-aotab');
+          Array.prototype.forEach.call(sbox.querySelectorAll('.ao-stab'), function (x) { x.classList.toggle('on', x === tb); });
+          Array.prototype.forEach.call(sbox.querySelectorAll('.ao-spane'), function (p) { p.classList.toggle('on', p.getAttribute('data-aopane') === k); });
+        });
+      });
+      var runCourt = function (sido, q) {
+        location.hash = '#board-s8';
+        setTimeout(function () {
+          var sEl = document.getElementById('cfSido');
+          var qEl = document.getElementById('cfQ');
+          if (sEl && sido !== undefined) sEl.value = sido;
+          if (qEl && q !== undefined) qEl.value = q;
+          if (window.CourtSearch && window.CourtSearch.search) window.CourtSearch.search();
+        }, 120);
+      };
+      var cg = document.getElementById('aoCourtGo');
+      if (cg) cg.addEventListener('click', function () {
+        var s = document.getElementById('aoSido');
+        var q = document.getElementById('aoCourtQ');
+        runCourt(s ? s.value : '', q ? q.value.trim() : '');
+      });
+      var cq = document.getElementById('aoCourtQ');
+      if (cq) cq.addEventListener('keydown', function (e) { if (e.key === 'Enter' && cg) cg.click(); });
+      Array.prototype.forEach.call(sbox.querySelectorAll('[data-aocsido]'), function (b) {
+        b.addEventListener('click', function () { runCourt(b.getAttribute('data-aocsido') || '', b.getAttribute('data-aocq') || ''); });
+      });
+      var kg = document.getElementById('aoCaseGo');
+      if (kg) kg.addEventListener('click', function () {
+        var kq = document.getElementById('aoCaseQ');
+        runCourt('', kq ? kq.value.trim() : '');
+      });
+      var kqEl = document.getElementById('aoCaseQ');
+      if (kqEl) kqEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && kg) kg.click(); });
+      Array.prototype.forEach.call(sbox.querySelectorAll('[data-aocase]'), function (b) {
+        b.addEventListener('click', function () { runCourt('', b.getAttribute('data-aocase') || ''); });
+      });
     }
     // 모바일·단독 HTML 뷰어에서도 [data-sec] 카드 클릭이 빠짐없이 섹터를 열도록 안전 보강
     if (!document.body.dataset.llSecFallback) {
