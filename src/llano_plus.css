@@ -142,14 +142,14 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
   .cf-wrap{padding:16px 14px 14px;border-radius:16px}
 }
 
-/* ─────────── 상단 툴바 : 좁은 화면에서 배지를 숨겨 한 줄 유지 ─────────── */
+/* ─────────── 상단 툴바 : 시계·날씨·음악·음성인식 4종 항상 표시 + 깔끔한 줄바꿈 ─────────── */
+#publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:1024px){
-  #publicTopbar .la-slot{display:none!important}
-  #publicTopbar .wrap{gap:8px!important}
+  #publicTopbar .wrap{gap:6px!important;flex-wrap:wrap!important}
   #publicTopbar .cta-group .cta-suf{display:none}
 }
 @media (max-width:640px){
-  #publicTopbar .wrap{flex-wrap:nowrap!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+  #publicTopbar .wrap{flex-wrap:wrap!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
   #publicTopbar .brand-svc{display:none!important}
   #publicTopbar .brand .ll-logo{width:96px!important;height:30px!important}
   #publicTopbar .cta-group{gap:4px!important}

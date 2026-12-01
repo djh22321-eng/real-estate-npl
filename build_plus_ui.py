@@ -134,8 +134,8 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
             <div class="ao-chips">
               <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
               <button type="button" data-aocsido="" data-aocq="유찰">2회↑ 유찰</button>
-              <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
-              <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
+              <button type="button" id="aoNearBtn">📍 내 주변 물건</button>
+              <button type="button" id="aoBrokerBtn">🏢 주변 중개소 찾기</button>
             </div>
           </div>
 
@@ -329,6 +329,23 @@ def style_block() -> str:
       if (kqEl) kqEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && kg) kg.click(); });
       Array.prototype.forEach.call(sbox.querySelectorAll('[data-aocase]'), function (b) {
         b.addEventListener('click', function () { runCourt('', b.getAttribute('data-aocase') || ''); });
+      });
+      var nb = document.getElementById('aoNearBtn');
+      if (nb) nb.addEventListener('click', function () {
+        location.hash = '#board-s1';
+        setTimeout(function () {
+          var b = document.getElementById('nearBtn') || document.querySelector('[data-near], .near-btn');
+          if (b && b.click) b.click();
+        }, 180);
+      });
+      var bb = document.getElementById('aoBrokerBtn');
+      if (bb) bb.addEventListener('click', function () {
+        location.hash = '#board-s1';
+        setTimeout(function () {
+          var b = document.getElementById('nearBrokerBtn') || document.querySelector('[data-broker]');
+          if (b && b.click) b.click();
+          else window.open('https://map.naver.com/p/search/' + encodeURIComponent('내 주변 공인중개사'), '_blank', 'noopener');
+        }, 180);
       });
     }
     // 모바일·단독 HTML 뷰어에서도 [data-sec] 카드 클릭이 빠짐없이 섹터를 열도록 안전 보강

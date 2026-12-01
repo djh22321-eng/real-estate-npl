@@ -2145,8 +2145,8 @@ small{font-size:13px}
             <div class="ao-chips">
               <button type="button" data-aocsido="11" data-aocq="아파트">서울 아파트</button>
               <button type="button" data-aocsido="" data-aocq="유찰">2회↑ 유찰</button>
-              <button type="button" data-aocsido="28" data-aocq="부평구">인천 부평구</button>
-              <button type="button" data-aocsido="41" data-aocq="아파트">경기 아파트</button>
+              <button type="button" id="aoNearBtn">📍 내 주변 물건</button>
+              <button type="button" id="aoBrokerBtn">🏢 주변 중개소 찾기</button>
             </div>
           </div>
 
@@ -8106,11 +8106,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8142,6 +8144,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -13646,14 +13650,14 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
   .cf-wrap{padding:16px 14px 14px;border-radius:16px}
 }
 
-/* ─────────── 상단 툴바 : 좁은 화면에서 배지를 숨겨 한 줄 유지 ─────────── */
+/* ─────────── 상단 툴바 : 시계·날씨·음악·음성인식 4종 항상 표시 + 깔끔한 줄바꿈 ─────────── */
+#publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:1024px){
-  #publicTopbar .la-slot{display:none!important}
-  #publicTopbar .wrap{gap:8px!important}
+  #publicTopbar .wrap{gap:6px!important;flex-wrap:wrap!important}
   #publicTopbar .cta-group .cta-suf{display:none}
 }
 @media (max-width:640px){
-  #publicTopbar .wrap{flex-wrap:nowrap!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+  #publicTopbar .wrap{flex-wrap:wrap!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
   #publicTopbar .brand-svc{display:none!important}
   #publicTopbar .brand .ll-logo{width:96px!important;height:30px!important}
   #publicTopbar .cta-group{gap:4px!important}
@@ -14124,6 +14128,23 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
       if (kqEl) kqEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && kg) kg.click(); });
       Array.prototype.forEach.call(sbox.querySelectorAll('[data-aocase]'), function (b) {
         b.addEventListener('click', function () { runCourt('', b.getAttribute('data-aocase') || ''); });
+      });
+      var nb = document.getElementById('aoNearBtn');
+      if (nb) nb.addEventListener('click', function () {
+        location.hash = '#board-s1';
+        setTimeout(function () {
+          var b = document.getElementById('nearBtn') || document.querySelector('[data-near], .near-btn');
+          if (b && b.click) b.click();
+        }, 180);
+      });
+      var bb = document.getElementById('aoBrokerBtn');
+      if (bb) bb.addEventListener('click', function () {
+        location.hash = '#board-s1';
+        setTimeout(function () {
+          var b = document.getElementById('nearBrokerBtn') || document.querySelector('[data-broker]');
+          if (b && b.click) b.click();
+          else window.open('https://map.naver.com/p/search/' + encodeURIComponent('내 주변 공인중개사'), '_blank', 'noopener');
+        }, 180);
       });
     }
     // 모바일·단독 HTML 뷰어에서도 [data-sec] 카드 클릭이 빠짐없이 섹터를 열도록 안전 보강
