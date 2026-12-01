@@ -14121,7 +14121,8 @@ table.tbl tr.base td{background:var(--amber-soft)}
         line: `매수 후 떠안아야 할 빚·보증금이 <b>${money(assume)}</b> 있습니다 — 내 돈으로 돌려줘야 합니다.`,
         items: ['선순위 보증금·미소멸 권리를 등기부로 확인', '명도(집 비우기) 비용·기간을 실투자금에 반영'] };
     }
-    if (/인수조건변경|조건변경부|인수조건 변경/.test(txt)) {
+    const hugWaived = /0원|포기|말소 확약/.test(txt);
+    if (/인수조건변경|조건변경부|인수조건 변경/.test(txt) && !hugWaived) {
       return { lv: 'red', label: '위험 · 추가 부담 확인',
         line: 'HUG 보증 조건 변경 물건입니다 — 추가로 떠안을 금액과 명도 소송 가능성을 꼭 확인하세요.',
         items: ['공고문의 인수 조건 문구 그대로 확인', 'HUG 확약 조건·추가 부담 금액'] };
