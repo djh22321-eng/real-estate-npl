@@ -5550,7 +5550,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function aiBox(p) {
     var a = p.ai || {};
     var v = aiValue(p);
-    var f = '1년 평균 ' + wonShort(p.market) + ' × (1' + (a.floorAdj >= 0 ? '+' : '') + (a.floorAdj || 0).toFixed(1) + '% 층)' +
+    var f = ((p.marketCount || 0) > 0 ? '1년 평균 ' : '적용 시세 ') + wonShort(p.market) + ' × (1' + (a.floorAdj >= 0 ? '+' : '') + (a.floorAdj || 0).toFixed(1) + '% 층)' +
       ' × (1' + (a.ageAdj >= 0 ? '+' : '') + (a.ageAdj || 0).toFixed(1) + '% 연식)' +
       ' × (1' + (a.trendAdj >= 0 ? '+' : '') + (a.trendAdj || 0).toFixed(1) + '% 추세)';
     return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">자체 모델 v1.2</span></div>' +
