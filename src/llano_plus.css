@@ -171,11 +171,17 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 .ll-ut-btn:hover,.ll-ut-btn.is-on{background:#ECFDF5;border-color:#15803D;color:#15803D}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:7px 8px!important}
 
-/* ─────────── 상단 툴바 : 겹침 방지 + 시계·날씨·음악·음성인식 4종 ─────────── */
-#publicTopbar .wrap{height:auto!important;min-height:60px;padding-top:6px!important;padding-bottom:6px!important;flex-wrap:wrap!important;gap:6px 10px!important}
-#publicTopbar .topnav{display:flex;align-items:center;gap:2px!important;flex-wrap:wrap}
+/* ─────────── 상단 툴바 : 한 줄 정돈(겹침·세로 늘어남 방지) + 시계·날씨·음악·음성인식 4종 ─────────── */
+#publicTopbar{position:relative!important;height:auto!important;min-height:0!important}
+#publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
+#publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
+#publicTopbar .topnav a{font-size:12.5px!important;padding:6px 7px!important;white-space:nowrap!important}
 #publicTopbar .topnav a[href="#apply"]{display:none!important}
-#publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap}
+#publicTopbar .cta-group{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;flex-shrink:0!important}
+#publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important}
+@media (max-width:1180px){
+  #publicTopbar .topnav{display:none!important}
+}
 @media (max-width:1024px){
   #publicTopbar .wrap{gap:6px!important;flex-wrap:wrap!important}
   #publicTopbar .cta-group .cta-suf{display:none}

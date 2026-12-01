@@ -19895,11 +19895,17 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 .ll-ut-btn:hover,.ll-ut-btn.is-on{background:#ECFDF5;border-color:#15803D;color:#15803D}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:7px 8px!important}
 
-/* ─────────── 상단 툴바 : 겹침 방지 + 시계·날씨·음악·음성인식 4종 ─────────── */
-#publicTopbar .wrap{height:auto!important;min-height:60px;padding-top:6px!important;padding-bottom:6px!important;flex-wrap:wrap!important;gap:6px 10px!important}
-#publicTopbar .topnav{display:flex;align-items:center;gap:2px!important;flex-wrap:wrap}
+/* ─────────── 상단 툴바 : 한 줄 정돈(겹침·세로 늘어남 방지) + 시계·날씨·음악·음성인식 4종 ─────────── */
+#publicTopbar{position:relative!important;height:auto!important;min-height:0!important}
+#publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
+#publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
+#publicTopbar .topnav a{font-size:12.5px!important;padding:6px 7px!important;white-space:nowrap!important}
 #publicTopbar .topnav a[href="#apply"]{display:none!important}
-#publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap}
+#publicTopbar .cta-group{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;flex-shrink:0!important}
+#publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important}
+@media (max-width:1180px){
+  #publicTopbar .topnav{display:none!important}
+}
 @media (max-width:1024px){
   #publicTopbar .wrap{gap:6px!important;flex-wrap:wrap!important}
   #publicTopbar .cta-group .cta-suf{display:none}
@@ -20339,8 +20345,22 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
         '</div>' +
         '<div class="ll-ut-r">' +
           '<button type="button" class="ll-ut-btn" id="llUtMusic" aria-pressed="false">🎵 음악 듣기</button>' +
+          '<button type="button" class="ll-ut-btn" id="llUtRadio" aria-pressed="false">📻 라디오</button>' +
           '<button type="button" class="ll-ut-btn" id="llUtVoice">🎙️ 음성 검색</button>' +
-          '<a class="ll-ut-btn" href="./analyzer.html#music" target="_blank" rel="noopener">📻 라디오·전체</a>' +
+        '</div>' +
+      '</div>' +
+      '<div id="llRadioPop" style="display:none;background:#fff;border-top:1px solid #CBD5E1;padding:8px 0">' +
+        '<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+            '<b style="font-size:12.5px;color:#0F172A">📻 바로 듣기:</b>' +
+            '<button type="button" class="ll-ut-btn" data-llst="piano">🎹 잔잔한 피아노</button>' +
+            '<button type="button" class="ll-ut-btn" data-llst="cbs">🎵 CBS 음악FM 93.9</button>' +
+            '<button type="button" class="ll-ut-btn" data-llst="kbs">🎻 KBS 클래식FM</button>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+            '<span id="llRadioStatus" style="font-size:12px;color:#475569">채널을 선택하면 바로 재생됩니다</span>' +
+            '<button type="button" class="ll-ut-btn" id="llRadioStop">⏹ 정지</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     topbar.parentNode.insertBefore(bar, topbar);
@@ -20381,48 +20401,106 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
       });
   }
 
-  function initMusic() {
-    var btn = document.getElementById('llUtMusic');
-    if (!btn) return;
-    var ctx = null, timer = null, playing = false;
-    var notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
-    var idx = 0;
+  function initAudio() {
+    var musicBtn = document.getElementById('llUtMusic');
+    var radioBtn = document.getElementById('llUtRadio');
+    var pop = document.getElementById('llRadioPop');
+    var statusEl = document.getElementById('llRadioStatus');
+    var stopBtn = document.getElementById('llRadioStop');
+    if (!musicBtn) return;
 
-    function playStep() {
-      if (!ctx || !playing) return;
-      var osc = ctx.createOscillator();
-      var g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = notes[idx % notes.length];
-      idx++;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.03, ctx.currentTime + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1.15);
+    var ctx = null, timer = null, playingPiano = false;
+    var audioEl = new Audio();
+    audioEl.preload = 'none';
+    var chords = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [196.00, 246.94, 293.66, 392.00]
+    ];
+    var step = 0;
+
+    function playChord() {
+      if (!ctx || !playingPiano) return;
+      var notes = chords[step % chords.length];
+      step++;
+      notes.forEach(function (freq, i) {
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        var t0 = ctx.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.028, t0 + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.1);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 2.2);
+      });
     }
 
-    btn.addEventListener('click', function () {
-      playing = !playing;
-      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-      if (playing) {
-        try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (!ctx && AC) ctx = new AC();
-          if (ctx && ctx.state === 'suspended') ctx.resume();
-          playStep();
-          timer = setInterval(playStep, 1200);
-        } catch (e) {}
-        btn.textContent = '🎵 음악 재생중 (끄기)';
-        btn.classList.add('is-on');
-      } else {
-        if (timer) { clearInterval(timer); timer = null; }
-        btn.textContent = '🎵 음악 듣기';
-        btn.classList.remove('is-on');
-      }
+    function stopAll() {
+      playingPiano = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      try { audioEl.pause(); audioEl.src = ''; } catch (e) {}
+      musicBtn.textContent = '🎵 음악 듣기';
+      musicBtn.classList.remove('is-on');
+      musicBtn.setAttribute('aria-pressed', 'false');
+      if (statusEl) statusEl.textContent = '정지됨 · 채널을 선택하면 바로 재생됩니다';
+    }
+
+    function startPiano() {
+      stopAll();
+      playingPiano = true;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!ctx && AC) ctx = new AC();
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        playChord();
+        timer = setInterval(playChord, 2200);
+      } catch (e) {}
+      musicBtn.textContent = '🎵 음악 재생중 (끄기)';
+      musicBtn.classList.add('is-on');
+      musicBtn.setAttribute('aria-pressed', 'true');
+      if (statusEl) statusEl.textContent = '🎹 잔잔한 피아노 연주 재생 중';
+    }
+
+    function startStream(name, url) {
+      stopAll();
+      if (statusEl) statusEl.textContent = name + ' 연결 중…';
+      audioEl.src = url;
+      audioEl.play().then(function () {
+        if (statusEl) statusEl.textContent = '📻 ' + name + ' 생방송 재생 중';
+        musicBtn.textContent = '🎵 ' + name + ' (끄기)';
+        musicBtn.classList.add('is-on');
+      }).catch(function () {
+        if (statusEl) statusEl.textContent = '⚠️ 브라우저 정책으로 피아노 연주로 전환합니다';
+        setTimeout(startPiano, 600);
+      });
+    }
+
+    musicBtn.addEventListener('click', function () {
+      if (playingPiano || !audioEl.paused) stopAll();
+      else startPiano();
     });
+
+    if (radioBtn && pop) {
+      radioBtn.addEventListener('click', function () {
+        var open = pop.style.display === 'none';
+        pop.style.display = open ? 'block' : 'none';
+        radioBtn.classList.toggle('is-on', open);
+      });
+      Array.prototype.forEach.call(pop.querySelectorAll('[data-llst]'), function (b) {
+        b.addEventListener('click', function () {
+          var k = b.getAttribute('data-llst');
+          if (k === 'piano') startPiano();
+          else if (k === 'cbs') startStream('CBS 음악FM 93.9', 'https://aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8');
+          else if (k === 'kbs') startStream('KBS 클래식FM', 'https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/24');
+        });
+      });
+      if (stopBtn) stopBtn.addEventListener('click', stopAll);
+    }
   }
 
   function initVoice() {
@@ -20478,7 +20556,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   if (ensureBar()) {
     startClock();
     loadWeather();
-    initMusic();
+    initAudio();
     initVoice();
   }
 })();
