@@ -2132,7 +2132,7 @@ small{font-size:13px}
     <div class="hub-stats" aria-label="오늘의 요약">
       <div class="hub-stat"><b id="hubCount">16</b><span>오늘의 추천 물건</span><em>경매·공매·급매</em></div>
       <div class="hub-stat"><b class="red" id="hubDisc">-32.9%</b><span>평균 시세 할인</span><em>최저입찰가 대비</em></div>
-      <div class="hub-stat"><b class="green" id="hubBest">+151.3%</b><span>최고 예상 수익률</span><em>8개월 보유 가정</em></div>
+      <div class="hub-stat"><b class="green" id="hubBest">+151.4%</b><span>최고 예상 수익률</span><em>8개월 보유 가정</em></div>
       <div class="hub-stat"><b>24/7</b><span>무인 접수·즉시 발급</span><em>새벽에도 접수증</em></div>
     </div>
 
@@ -2232,7 +2232,7 @@ small{font-size:13px}
       <div class="ph-stats" aria-label="요약">
         <div><b id="stCount">16</b><span>오늘의 핵심 추천</span></div>
         <div><b class="red" id="stDisc">-32.9%</b><span>평균 시세 할인</span></div>
-        <div><b class="green" id="stBest">+151.3%</b><span>최고 예상 수익률</span></div>
+        <div><b class="green" id="stBest">+151.4%</b><span>최고 예상 수익률</span></div>
         <div><b>24/7</b><span>무인 접수·즉시 발급</span></div>
       </div>
     </div>
@@ -5038,7 +5038,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       marginCap: 98000000,
       marginNote: '목표 수익률 20% 계산값은 1억 1,358만이지만, 임차인 인수 보증금이 확인되지 않아 9,800만 원으로 낮췄습니다.',
       tenantNote: '임차인·임차권등기 기재 — 전입일·보증금 원문 확인(인수 0원 가정)',
-      rights: '등기부에 임차권등기명령 기재가 있고 임차인·임차권자가 조사되어 있습니다. 전입일이 말소기준권리보다 앞서면 보증금을 인수할 수 있으므로, 배당요구 종기(2026.06.08) 안에 배당요구했는지와 보증금 액수를 매각물건명세서 원문에서 반드시 확인하세요. 인수 보증금이 있으면 그 금액만큼 실투자금이 늘어납니다.',
+      rights: '등기부에 임차권등기명령 기재가 있고 임차인·임차권자가 조사되어 있습니다. 전입일이 말소기준권리보다 앞서면 보증금을 인수할 수 있으므로, 배당요구 종기(2026년 6월 8일) 안에 배당요구했는지와 보증금 액수를 매각물건명세서 원문에서 반드시 확인하세요. 인수 보증금이 있으면 그 금액만큼 실투자금이 늘어납니다. 말소기준권리 등기 일자는 법원 매각공고 원문에서 확인하세요.',
       rightsShort: '임차인·임차권등기 — 배당요구 확인 필수',
       special: ['임차인 2명·임차권등기 기재 — 전입일·보증금·배당요구 확인', '8세대 소형 건물(2002년) — 배관·수리비 현장 확인', '엘리베이터 없는 6층 건물 — 4층 명도·임대 수요 확인'],
       point: '대항력 있는 임차인이 있으면 인수 보증금이 실투자금에 더해집니다. 입찰 전 매각물건명세서에서 전입일·보증금·배당요구를 확인하고, 그 금액을 뺀 입찰가로 다시 계산하세요.',
@@ -5726,8 +5726,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function marketBlock(p, c) {
     return '<div class="rp-two"><div>' + aiBox(p) +
       '<table class="rt" style="margin-top:8px">' +
-      '<tr><th>1년 실거래 평균</th><td class="num">' + fmtWon(p.market) + '</td></tr>' +
-      '<tr><th>1년 중앙값</th><td class="num">' + fmtWon(p.median) + '</td></tr>' +
+      '<tr><th>' + ((p.marketCount || 0) > 0 ? '1년 실거래 평균' : '적용 시세 (실거래 없음)') + '</th><td class="num">' + fmtWon(p.market) + '</td></tr>' +
+      '<tr><th>' + ((p.marketCount || 0) > 0 ? '1년 중앙값' : '시세 근거') + '</th><td class="num">' + ((p.marketCount || 0) > 0 ? fmtWon(p.median) : '인근 호가·시점보정') + '</td></tr>' +
       '<tr><th>거래 범위</th><td class="num">' + esc(p.marketRange) + '</td></tr>' +
       '<tr><th>거래 건수</th><td class="num">' + (p.marketCount || 0) + '건</td></tr>' +
       '<tr><th>전세 참고</th><td class="num">' + esc(p.rent ? p.rent.note : '－') + '</td></tr>' +
