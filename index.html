@@ -1919,6 +1919,72 @@ small{font-size:13px}
   .cta .cta-price{font-size:12px}
 }
 </style>
+<style id="d121-naming-numbering">
+/* ========================================================================
+   2026-12-01 동호님 요청 : ① 메뉴 항목명 변경((경매) 혼자진행 서류·절차 서류 / 부동산조회 6가지 상황)
+   ② 추천물건 각 항목 경계 + 맨 앞 순번  ③ 부동산도구 카드 또렷한 테두리
+   ======================================================================== */
+/* ① 상단 메뉴 : 긴 항목명은 두 줄로 깔끔하게 */
+#publicTopbar .topnav a{padding:8px 7px}
+#publicTopbar .topnav a.nav-2l{display:flex;flex-direction:column;justify-content:center;gap:0;white-space:normal;line-height:1.2;text-align:left;font-size:12px;padding:3px 7px;letter-spacing:-.03em}
+#publicTopbar .topnav a.nav-2l span{display:block;white-space:nowrap}
+#publicTopbar .topnav.open a.nav-2l{font-size:13.5px;line-height:1.3;padding:8px 6px}
+
+/* ② 추천 물건 : 물건 사이 또렷한 경계 + 맨 앞 순번 배지 */
+#researchGrid{background:#EEF2F7;padding:10px}
+.pl-cols,.pl-row{grid-template-columns:52px 126px minmax(0,1fr) 246px 156px 130px}
+.pl-cols{margin:0 12px;background:transparent;border-bottom:0}
+.pl-cols>div:first-child{text-align:center;padding-left:0;padding-right:0}
+#researchGrid>.pl-row{border:2px solid #94A3B8;border-radius:12px;margin:0 0 10px;overflow:hidden;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.09)}
+#researchGrid>.pl-row:last-child{margin-bottom:0}
+#researchGrid>.pl-row:hover{border-color:#1D4ED8;box-shadow:0 10px 24px rgba(29,78,216,.16)}
+#researchGrid .pl-row>.pl-no{background:#0F172A;border-right:0;align-items:center;justify-content:center;padding:8px 3px}
+#researchGrid .pl-row>.pl-no>b{display:grid;place-items:center;min-width:34px;height:34px;border-radius:9px;background:#fff;color:#0F172A;font-size:17px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#researchGrid .pl-row>.pl-no>i{display:none;font-style:normal}
+.pl-more-wrap{background:#EEF2F7;padding:0 10px 12px}
+.pl-empty{background:#fff;border:2px solid #CBD5E1;border-radius:12px;margin:10px}
+
+/* ③ 첫 화면 미리보기(오늘의 NEW 3건) : 경계 + 순번 */
+.hub-new-item{border:2px solid #CBD5E1;border-left:5px solid #1D4ED8;box-shadow:0 2px 8px rgba(15,23,42,.07)}
+.hub-new-item:hover{border-color:#1D4ED8;box-shadow:0 10px 22px rgba(29,78,216,.18)}
+.hn-no{display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:7px;background:#0F172A;color:#fff;font-size:12.5px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+
+/* ④ 부동산도구 카드 : 흐릿하지 않은 테두리 */
+.hub-tcard{border:2px solid #94A3B8;box-shadow:0 4px 14px rgba(15,23,42,.10)}
+.hub-tcard:hover,.hub-tcard:focus-visible{border-color:var(--ac);box-shadow:0 18px 34px rgba(15,23,42,.16)}
+.tool-card{border:1.5px solid #94A3B8;box-shadow:0 2px 8px rgba(15,23,42,.07)}
+.tool-sites a{border:1.5px solid #CBD5E1}
+
+/* ⑤ 나머지 섹터·카드·목록·입력 박스도 한 번에 또렷하게 */
+.bdcard,.ob-row,.doc-card,.flow-item,.prod,.sd-box,.panel,.card,.gen-box,.rc-card,.meth-card,.seg-card,.seg-detail,.hub-new,.doc-form{border:1.5px solid #CBD5E1;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+.bdcard.bd-onbid{border-color:#94A3B8}
+.bl-card{border-color:#CBD5E1}
+.legal-box{border:1.5px solid #A7C4B0}
+#diag .d-card{border:1.5px solid #CBD5E1;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+#diag .d-box{border:1.5px solid #CBD5E1}
+#diag .f1-card{border:2px solid #94A3B8}
+.qa-t{border:1.5px solid #94A3B8}
+.pf{border:1.5px solid #94A3B8}
+.s7tabs{border:1.5px solid #CBD5E1}
+.pl{border:1.5px solid #94A3B8}
+.hub-quick button,.prod-pick button,.seg-card .go{border-color:#CBD5E1}
+.seg-card .go{border-top:1px solid #CBD5E1}
+.faq details{border-bottom:1.5px solid #CBD5E1}
+.faq{border-top:1.5px solid #CBD5E1}
+
+@media(max-width:1100px){
+  .pl-cols,.pl-row{grid-template-columns:48px 112px minmax(0,1fr) 214px 142px 120px}
+}
+@media(max-width:980px){
+  #researchGrid{padding:8px}
+  .pl-cols{display:none}
+  #researchGrid>.pl-row{grid-template-columns:1fr;padding:0 0 2px}
+  #researchGrid .pl-row>.pl-no{flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:3px;padding:9px 13px 0!important;background:transparent;border-right:0}
+  #researchGrid .pl-row>.pl-no>b{min-width:30px;height:30px;border-radius:8px;background:#0F172A;color:#fff;font-size:16px}
+  #researchGrid .pl-row>.pl-no>i{display:inline;font-size:13px;font-weight:900;color:#334155;letter-spacing:-.02em}
+  .pl-empty{margin:8px}
+}
+</style>
 </head>
 <body data-sec="hub">
 <header class="topbar" id="publicTopbar">
@@ -1933,7 +1999,7 @@ small{font-size:13px}
       <a href="#tools">부동산도구</a>
       <a href="#segments">고객맞춤</a>
       <a href="#products">이용상품</a>
-      <a href="#selfserve">혼자진행·서류</a>
+      <a href="#selfserve" class="nav-2l"><span>(경매) 혼자진행</span><span>서류·절차 서류</span></a>
       <a href="#apply">24시 접수</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
@@ -1982,7 +2048,7 @@ small{font-size:13px}
     </button>
     <button type="button" class="bdnav-t" data-bp="s7" role="tab" aria-selected="false" aria-controls="promo">
       <span class="bdnav-ic" aria-hidden="true">🎬</span>
-      <span class="bdnav-tx"><b>소개·서류</b><small>정회원·의뢰</small></span>
+      <span class="bdnav-tx"><b>(경매) 혼자진행 서류·절차 서류</b><small>정회원·의뢰</small></span>
     </button>
   </div>
 </nav>
@@ -2240,7 +2306,7 @@ small{font-size:13px}
       </div>
       <div class="pf-near-box" id="pfNearBox"></div>
       <div class="pl-cols" aria-hidden="true">
-        <div>지역 · 사건</div><div>물건 · 주소</div><div>감정가 → 최저가</div><div>실투자금 · 수익률</div><div>바로가기</div>
+        <div>순번</div><div>지역 · 사건</div><div>물건 · 주소</div><div>감정가 → 최저가</div><div>실투자금 · 수익률</div><div>바로가기</div>
       </div>
       <div id="researchGrid"><!-- JS 렌더 --></div>
       <div id="plMore" class="pl-more-wrap"></div>
@@ -2746,11 +2812,11 @@ small{font-size:13px}
 <!-- ============ 소개 영상 + 정회원 ============ -->
 <section data-bp="s7" class="s7barsec bpanel" id="s7bar" aria-label="섹터 7 항목 선택">
   <div class="wrap">
-    <div class="s7tabs" role="tablist" aria-label="소개영상 · 이런 분께 딱 · 이용상품 · 혼자진행 서류 · 24시 의뢰">
+    <div class="s7tabs" role="tablist" aria-label="소개영상 · 부동산조회 6가지 상황 · 이용상품 · (경매) 혼자진행 서류·절차 서류 · 24시 의뢰">
       <button type="button" class="s7tab on" data-s7="video" role="tab" aria-selected="true"><em>🎬</em><b>소개영상</b><small>36초 · 무엇을 해 주나</small></button>
-      <button type="button" class="s7tab" data-s7="who" role="tab" aria-selected="false"><em>👥</em><b>이런 분께 딱</b><small>6가지 상황 · 샘플 무료</small></button>
+      <button type="button" class="s7tab" data-s7="who" role="tab" aria-selected="false"><em>👥</em><b>부동산조회 6가지 상황</b><small>상황별 맞춤 리포트 · 무료</small></button>
       <button type="button" class="s7tab" data-s7="product" role="tab" aria-selected="false"><em>💳</em><b>이용상품</b><small>4종 · 3.9만원부터</small></button>
-      <button type="button" class="s7tab" data-s7="docs" role="tab" aria-selected="false"><em>📄</em><b>혼자진행 서류</b><small>5단계 · 서류 5종</small></button>
+      <button type="button" class="s7tab" data-s7="docs" role="tab" aria-selected="false"><em>📄</em><b>(경매) 혼자진행<br>서류·절차 서류</b><small>5단계 · 서류 5종</small></button>
       <button type="button" class="s7tab" data-s7="apply" role="tab" aria-selected="false"><em>📩</em><b>24시 의뢰</b><small>새벽에도 접수증</small></button>
     </div>
   </div>
@@ -4068,7 +4134,7 @@ small{font-size:13px}
 <section data-bp="s7" class="sec alt bpanel" id="selfserve" data-s7pane="docs">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">혼자진행 · 필수서류</span>
+      <span class="tag">(경매) 혼자진행 서류·절차 서류 · 5단계</span>
       <h2>리포트 받은 뒤 혼자 끝까지 — 5단계 + 서류 5종</h2>
       <p>체크리스트 5단계 · 양식 5종. 화면에서 쓰고 바로 인쇄·PDF</p>
     </div>
@@ -4336,7 +4402,7 @@ small{font-size:13px}
         <a href="#board-s1">추천물건</a>
         <a href="#tools">부동산도구</a>
         <a href="#segments">고객맞춤</a>
-        <a href="#selfserve">혼자진행·서류</a>
+        <a href="#selfserve">(경매) 혼자진행 서류·절차 서류</a>
         <a href="#products">이용상품</a>
         <a href="#apply">24시 접수</a>
         <a href="./analyzer.html" title="부동산·NPL·경매 통합분석기">📊 RE:NPL Pro 통합분석기</a>
@@ -5849,7 +5915,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     } else {
       t = seg.short + ' 맞춤 경매·NPL 권리분석 리포트 (사건 1건)';
       b = '[서비스 소개]\n감정가·최저가·실거래가·등기부를 넣고 계산한 경매·NPL 리포트를 만들어 드립니다.\n\n' +
-        '[이런 분께]\n· ' + seg.pains[0] + '\n· ' + seg.pains[1] + '\n\n' +
+        '[부동산조회 6가지 상황]\n· ' + seg.pains[0] + '\n· ' + seg.pains[1] + '\n\n' +
         '[제공 내역]\n① 정확한 주소·면적·준공 기준 물건 개요\n② AI 감정가·1년 실거래 평균·적정가\n③ 말소기준권리 기준 인수/소멸 정리\n④ 금융비용 상세(취득세·등기·명도·이자)와 실투자금\n⑤ 예상 수익률·순이익, 입찰 전 체크리스트\n⑥ PDF 1부 + 요약 카드\n\n' +
         '[가격]\n· 기본 리포트 39,000원\n· 입찰가 시나리오 3안 + 배당표 99,000원\n· 전국 저평가 물건 주 2회 구독 월 49,000원\n\n' +
         '[진행]\n주문 → 사건번호·예산 전달 → 24시간 내 초안 → 수정 1회\n\n' +
@@ -6381,13 +6447,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return PF.region === 'all' && PF.type === 'all' && PF.budget === 'all' && !PF.q && (PF.sort === 'pick' || PF.sort === 'near');
   }
 
-  function rowHtml(k, p, c) {
+  function rowHtml(k, p, c, n) {
     var ai = R.aiValue(p), region = regionOf(p), tags = tagsOf(p, c);
     var rFirst = (p.rightsShort || '').split(' · ')[0];
     var areaM = /[\d.]+\s*㎡/.exec(p.area || '');
     var dkm = distKm(p);
     var rv = R.riskVerdict(p), must = R.mustItems(p);
     return '<article class="pl-row" data-k="' + k + '">' +
+      '<div class="pl-no"><b>' + (n || '') + '</b><i>번</i></div>' +
       '<div class="pl-c1">' +
         '<div class="pl-bds"><span class="bd bd-region ' + regionCls(region) + '">' + region + '</span>' +
         '<span class="bd bd-kind">' + R.esc(p.kind) + '</span></div>' +
@@ -6446,7 +6513,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (!grid) return;
     var fold = pfDefault() && PF.sort !== 'near' && !PF.open && rows.length > PF_HEAD;
     var shown = fold ? rows.slice(0, PF_HEAD) : rows;
-    grid.innerHTML = shown.map(function (x) { return rowHtml(x.k, x.p, x.c); }).join('');
+    grid.innerHTML = shown.map(function (x, i) { return rowHtml(x.k, x.p, x.c, i + 1); }).join('');
     if (empty) empty.classList.toggle('hidden', rows.length > 0);
     if (more) {
       if (pfDefault() && rows.length > PF_HEAD) {
@@ -6567,7 +6634,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         } else if (a === 'report') {
           window.RE24.openReport('howon');
         } else if (a === 'docs') {
-          // 섹터7(소개·서류)의 '혼자진행 서류' 탭으로 이동한 뒤 서류 5종으로 스크롤합니다. (2026-12-01)
+          // 섹터7((경매) 혼자진행 서류·절차 서류)의 서류 탭으로 이동한 뒤 서류 5종으로 스크롤합니다. (2026-12-01)
           if (location.hash !== '#selfserve') location.hash = '#selfserve';
           setTimeout(function () {
             var d = document.getElementById('docGrid');
@@ -8043,10 +8110,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (!box) return;
     var fresh = keys.filter(function (k) { return R.PROPERTIES[k] && R.PROPERTIES[k].fresh; }).slice(0, 3);
     if (!fresh.length) { if (wrap) wrap.style.display = 'none'; return; }
-    box.innerHTML = fresh.map(function (k) {
+    box.innerHTML = fresh.map(function (k, i) {
       var p = R.PROPERTIES[k], c = R.calcFor(p);
       return '<button type="button" class="hub-new-item" data-new="' + R.esc(k) + '" title="' + R.esc(p.name) + ' 리포트 바로 보기">' +
-        '<span class="hn-top"><b>NEW</b><em>' + R.esc(p.kind) + '</em><span style="margin-left:auto;font-size:12.5px;font-weight:800;color:#334155">' + R.esc((p.court || '').replace('지방법원', '지법')) + '</span></span>' +
+        '<span class="hn-top"><span class="hn-no">' + (i + 1) + '</span><b>NEW</b><em>' + R.esc(p.kind) + '</em><span style="margin-left:auto;font-size:12.5px;font-weight:800;color:#334155">' + R.esc((p.court || '').replace('지방법원', '지법')) + '</span></span>' +
         '<span class="hn-name">' + R.esc(p.shortName || p.name) + '</span>' +
         '<span class="hn-num">감정 ' + R.wonShort(p.appraisal) + ' → <b>' + R.wonShort(p.minBid) + '</b></span>' +
         '<span class="hn-kpi"><i>시세 대비 -' + c.discount.toFixed(1) + '%</i> · 감정가 대비 -' + (p.appraisal ? (100 - c.bid / p.appraisal * 100).toFixed(1) : '0.0') + '% · 수익률 <b>' + R.pct(c.roi) + '</b></span>' +
@@ -10181,7 +10248,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
     caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false, must: {},
-    paste: null, roadAddr: '', marketBlocked: false
+    paste: null, roadAddr: '', marketBlocked: false,
+    // 2026-12-01 : 어떤 칸이 '조회로 자동 채움'된 값인지 기억합니다.
+    //   true = 자동 채움(새 주소·새 시세로 다시 맞춰야 하는 값) / false = 사용자가 직접 고친 값.
+    auto: {}
   };
   var root = null;
 
@@ -11231,13 +11301,43 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       v.market = ob.appraisal;
       state.marketNote = 'appraisal';
     }
-    if (state.type === 'buy' && market && !nonResi && String(v.price) === String(def.price)) v.price = market;
-    // 매도 예상가가 예시값 그대로면, 매입가와 동떨어진 수익률이 나오지 않도록 현재 시세로 맞춰 둡니다.
-    if (state.type === 'buy' && market && !nonResi && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
-    if (state.type === 'sell' && market && !nonResi && String(v.ask) === String(def.ask)) v.ask = market;
-    // 비주거 건물이면 예시값·앞 주소에서 들어온 시세를 지웁니다(직접 입력하게 비워 둠).
+    if (state.type === 'auction' && !hit) {
+      // 시세도 새 주소 기준으로 다시 맞춥니다(앞 주소 시세가 남지 않도록).
+      var aa = state.auto || (state.auto = {});
+      if (aa.market !== false) {
+        if (market > 0 && !nonResi) { v.market = market; aa.market = true; }
+        else if (!(ob && ob.appraisal)) { if ('market' in v) { v.market = 0; aa.market = true; } }
+      }
+    }
+    if (state.type === 'buy' || state.type === 'sell') {
+      // ── 자동 채움 추적(2026-12-01) ───────────────────────────────────────
+      //  예전에는 '칸 값이 예시값과 같을 때만' 새 시세로 덮어써서,
+      //  앞 주소에서 자동으로 채워진 매매가·매도가가 새 주소에서도 그대로 남았습니다.
+      //  이제는 조회로 채운 칸(auto[k] === true)은 항상 새 시세로 다시 맞추고,
+      //  사용자가 직접 고친 칸(false)만 그대로 둡니다.
+      var auto = state.auto || (state.auto = {});
+      var autoSet = function (k, val) { if (!(k in v)) return; v[k] = val; auto[k] = true; };
+      var isAutoVal = function (k) {
+        if (!(k in v)) return false;
+        if (auto[k] === true) return true;     // 조회로 채운 값 → 새 시세로 갱신
+        if (auto[k] === false) return false;   // 사용자가 직접 고친 값 → 그대로
+        return !n(v[k]) || String(v[k]) === String(def[k]);   // 예시값·빈칸도 갱신 대상
+      };
+      auto.market = true;
+      var priceKeys = state.type === 'buy' ? ['price', 'saleAfter'] : ['ask'];
+      priceKeys.forEach(function (k) {
+        if (!(k in v)) return;
+        if (market > 0 && !nonResi) { if (isAutoVal(k)) autoSet(k, market); }
+        else if (isAutoVal(k)) { v[k] = 0; auto[k] = true; }   // 시세를 못 믿는 주소(비주거·시세 미확인)는 비워 둡니다
+      });
+    }
+    // 비주거 건물이면 예시값·앞 주소에서 들어온 시세를 지웁니다(직접 입력한 값은 그대로 둡니다).
     if (nonResi) {
-      ['market', 'price', 'saleAfter', 'ask'].forEach(function (k) { if (k in v) v[k] = 0; });
+      var na = state.auto || (state.auto = {});
+      ['market', 'price', 'saleAfter', 'ask'].forEach(function (k) {
+        if (!(k in v)) return;
+        if (na[k] !== false) { v[k] = 0; na[k] = true; }
+      });
       if (state.type === 'auction' && !(ob && ob.appraisal)) { if ('appraisal' in v) v.appraisal = 0; state.appraisalAuto = false; }
     }
 
@@ -11245,6 +11345,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     //    조회로 채우지 못했는데 칸에 기본 예시값이 그대로 있으면 0으로 비웁니다.
     var wipeIfExample = function (k) {
       if (!(k in v)) return false;
+      var au = state.auto || {};
+      if (au[k] === true && n(v[k])) return false;   // 조회로 채운 값은 예시값이 아닙니다
       if (String(v[k]) !== String(def[k])) return false;
       v[k] = 0;
       return true;
@@ -11265,7 +11367,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         wipeIfExample('other');
         wipeIfExample('vacancy');
         if (String(v.months) === String(def.months)) v.months = 8;
-        if (market && !n(v.saleAfter)) v.saleAfter = Math.round(market * 0.95);
+        // 매도 예상가가 비어 있으면 현재 시세로 맞춰 둡니다(비주거는 시세를 쓰지 않으므로 제외).
+        if (market && !nonResi && !n(v.saleAfter)) { v.saleAfter = market; state.auto.saleAfter = true; }
       } else if (state.type === 'sell') {
         var sellMarket = market > 0;
         wipeIfExample('market');
@@ -11324,18 +11427,22 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       v.months = 8;
       state.depositRate = v.depositRate;
     } else if (state.type === 'buy') {
-      if (item.low) v.price = item.low;
-      if (item.market) v.market = item.market;
+      if (!state.auto) state.auto = {};
+      if (item.low) { v.price = item.low; state.auto.price = true; }
+      if (item.market) { v.market = item.market; state.auto.market = true; }
       // 사건번호로 찾은 물건에 다른 물건의 예시값(월세 150만·보유 36개월·매도 5.5억)이 섞이지 않게 비웁니다.
       if (String(v.rent) === String(d.rent)) v.rent = 0;
       if (String(v.other) === String(d.other)) v.other = 0;
       if (String(v.vacancy) === String(d.vacancy)) v.vacancy = 0;
       if (String(v.months) === String(d.months)) v.months = 8;
-      if (v.market && String(v.saleAfter) === String(d.saleAfter)) v.saleAfter = Math.round(won(v.market) * 0.95);
+      if (v.market && (state.auto.saleAfter === true || String(v.saleAfter) === String(d.saleAfter) || !n(v.saleAfter))) {
+        v.saleAfter = won(v.market); state.auto.saleAfter = true;
+      }
     } else if (state.type === 'sell') {
+      if (!state.auto) state.auto = {};
       if (item.market) {
-        v.market = item.market;
-        if (String(v.ask) === String(d.ask)) v.ask = item.market;
+        v.market = item.market; state.auto.market = true;
+        if (state.auto.ask === true || String(v.ask) === String(d.ask) || !n(v.ask)) { v.ask = item.market; state.auto.ask = true; }
       }
       // 취득원가는 공공데이터에 없습니다 — 4억 예시값을 남기지 않습니다.
       if (String(v.cost) === String(d.cost)) v.cost = 0;
@@ -11843,6 +11950,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     state.caseNo = String(opts.caseNo || '').trim();
     state.caseHit = null;
     state.appraisalAuto = false;
+    state.auto = {};
     if (opts.type !== 'npl') state.images = {};
     applyInputs();
     if (!el.__dsBound) { bind(); el.__dsBound = true; }
@@ -12031,6 +12139,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (t.dataset.k) {
         state.vals[t.dataset.k] = t.value;
         if (t.dataset.k === 'appraisal') state.appraisalAuto = false;
+        // 사용자가 직접 고친 칸은 다음 주소 조회에서 자동으로 덮어쓰지 않습니다.
+        if (t.dataset.k !== 'addr' && t.dataset.k !== 'caseNo') {
+          if (!state.auto) state.auto = {};
+          state.auto[t.dataset.k] = false;
+        }
         paint();
       }
       if (t.dataset.k === 'addr' || t.dataset.k === 'caseNo') autoLookup(t.dataset.k, t.value);
@@ -12187,9 +12300,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<div class="ds-deal-h">💰 한눈에 보는 손익 — ' + head + '</div>' +
       '<div class="ds-deal-r"><span class="ds-deal-k">현시세</span><b class="ds-deal-mk">' + won2(d.market) + '</b>' +
         '<span class="ds-deal-ar">→</span><span class="ds-deal-k">' + buyWord + '</span><b class="ds-deal-by">' + won2(d.buy) + '</b></div>' +
-      '<div class="ds-deal-g">' + (gain >= 0
+      '<div class="ds-deal-g">' + (gain > 0
         ? '현시세보다 <b>' + won2(gain) + ' 싸게</b> 삽니다'
-        : '현시세보다 <b>' + won2(-gain) + ' 비싸게</b> 삽니다 — 가격을 다시 확인하세요') + '</div>' +
+        : (gain < 0
+          ? '현시세보다 <b>' + won2(-gain) + ' 비싸게</b> 삽니다 — 가격을 다시 확인하세요'
+          : (d.kind === 'auction'
+            ? '시세와 <b>같은 금액</b>입니다 — 낙찰가·감정가를 확인하세요'
+            : '시세와 <b>같은 금액</b>입니다 — 주소로 확인한 시세를 그대로 넣었습니다. 매매가·매도가를 고치면 차익이 바로 계산됩니다'))) + '</div>' +
       '<div class="ds-deal-p">세금·비용 다 빼고 <b class="' + (pf >= 0 ? 'pos' : 'neg') + '">' + (pf >= 0 ? '+' : '−') + won2(Math.abs(pf)) + '</b> ' + (pf >= 0 ? '남습니다' : '손해입니다') +
         (d.roi ? '<em>내 돈 대비 ' + (d.roi >= 0 ? '+' : '') + pct(d.roi) + '</em>' : '') + '</div>' +
       '</div>';

@@ -9267,7 +9267,10 @@ small{font-size:13px}
     type: 'auction', vals: {}, images: {}, addr: '', caseNo: '',
     lookup: null, lookupState: '', lookupError: '', lookupAddr: '',
     caseHit: null, lastReq: '', lastCommit: '', appraisalAuto: false, must: {},
-    paste: null, roadAddr: '', marketBlocked: false
+    paste: null, roadAddr: '', marketBlocked: false,
+    // 2026-12-01 : 어떤 칸이 '조회로 자동 채움'된 값인지 기억합니다.
+    //   true = 자동 채움(새 주소·새 시세로 다시 맞춰야 하는 값) / false = 사용자가 직접 고친 값.
+    auto: {}
   };
   var root = null;
 
@@ -10317,13 +10320,43 @@ small{font-size:13px}
       v.market = ob.appraisal;
       state.marketNote = 'appraisal';
     }
-    if (state.type === 'buy' && market && !nonResi && String(v.price) === String(def.price)) v.price = market;
-    // 매도 예상가가 예시값 그대로면, 매입가와 동떨어진 수익률이 나오지 않도록 현재 시세로 맞춰 둡니다.
-    if (state.type === 'buy' && market && !nonResi && String(v.saleAfter) === String(def.saleAfter)) v.saleAfter = market;
-    if (state.type === 'sell' && market && !nonResi && String(v.ask) === String(def.ask)) v.ask = market;
-    // 비주거 건물이면 예시값·앞 주소에서 들어온 시세를 지웁니다(직접 입력하게 비워 둠).
+    if (state.type === 'auction' && !hit) {
+      // 시세도 새 주소 기준으로 다시 맞춥니다(앞 주소 시세가 남지 않도록).
+      var aa = state.auto || (state.auto = {});
+      if (aa.market !== false) {
+        if (market > 0 && !nonResi) { v.market = market; aa.market = true; }
+        else if (!(ob && ob.appraisal)) { if ('market' in v) { v.market = 0; aa.market = true; } }
+      }
+    }
+    if (state.type === 'buy' || state.type === 'sell') {
+      // ── 자동 채움 추적(2026-12-01) ───────────────────────────────────────
+      //  예전에는 '칸 값이 예시값과 같을 때만' 새 시세로 덮어써서,
+      //  앞 주소에서 자동으로 채워진 매매가·매도가가 새 주소에서도 그대로 남았습니다.
+      //  이제는 조회로 채운 칸(auto[k] === true)은 항상 새 시세로 다시 맞추고,
+      //  사용자가 직접 고친 칸(false)만 그대로 둡니다.
+      var auto = state.auto || (state.auto = {});
+      var autoSet = function (k, val) { if (!(k in v)) return; v[k] = val; auto[k] = true; };
+      var isAutoVal = function (k) {
+        if (!(k in v)) return false;
+        if (auto[k] === true) return true;     // 조회로 채운 값 → 새 시세로 갱신
+        if (auto[k] === false) return false;   // 사용자가 직접 고친 값 → 그대로
+        return !n(v[k]) || String(v[k]) === String(def[k]);   // 예시값·빈칸도 갱신 대상
+      };
+      auto.market = true;
+      var priceKeys = state.type === 'buy' ? ['price', 'saleAfter'] : ['ask'];
+      priceKeys.forEach(function (k) {
+        if (!(k in v)) return;
+        if (market > 0 && !nonResi) { if (isAutoVal(k)) autoSet(k, market); }
+        else if (isAutoVal(k)) { v[k] = 0; auto[k] = true; }   // 시세를 못 믿는 주소(비주거·시세 미확인)는 비워 둡니다
+      });
+    }
+    // 비주거 건물이면 예시값·앞 주소에서 들어온 시세를 지웁니다(직접 입력한 값은 그대로 둡니다).
     if (nonResi) {
-      ['market', 'price', 'saleAfter', 'ask'].forEach(function (k) { if (k in v) v[k] = 0; });
+      var na = state.auto || (state.auto = {});
+      ['market', 'price', 'saleAfter', 'ask'].forEach(function (k) {
+        if (!(k in v)) return;
+        if (na[k] !== false) { v[k] = 0; na[k] = true; }
+      });
       if (state.type === 'auction' && !(ob && ob.appraisal)) { if ('appraisal' in v) v.appraisal = 0; state.appraisalAuto = false; }
     }
 
@@ -10331,6 +10364,8 @@ small{font-size:13px}
     //    조회로 채우지 못했는데 칸에 기본 예시값이 그대로 있으면 0으로 비웁니다.
     var wipeIfExample = function (k) {
       if (!(k in v)) return false;
+      var au = state.auto || {};
+      if (au[k] === true && n(v[k])) return false;   // 조회로 채운 값은 예시값이 아닙니다
       if (String(v[k]) !== String(def[k])) return false;
       v[k] = 0;
       return true;
@@ -10351,7 +10386,8 @@ small{font-size:13px}
         wipeIfExample('other');
         wipeIfExample('vacancy');
         if (String(v.months) === String(def.months)) v.months = 8;
-        if (market && !n(v.saleAfter)) v.saleAfter = Math.round(market * 0.95);
+        // 매도 예상가가 비어 있으면 현재 시세로 맞춰 둡니다(비주거는 시세를 쓰지 않으므로 제외).
+        if (market && !nonResi && !n(v.saleAfter)) { v.saleAfter = market; state.auto.saleAfter = true; }
       } else if (state.type === 'sell') {
         var sellMarket = market > 0;
         wipeIfExample('market');
@@ -10410,18 +10446,22 @@ small{font-size:13px}
       v.months = 8;
       state.depositRate = v.depositRate;
     } else if (state.type === 'buy') {
-      if (item.low) v.price = item.low;
-      if (item.market) v.market = item.market;
+      if (!state.auto) state.auto = {};
+      if (item.low) { v.price = item.low; state.auto.price = true; }
+      if (item.market) { v.market = item.market; state.auto.market = true; }
       // 사건번호로 찾은 물건에 다른 물건의 예시값(월세 150만·보유 36개월·매도 5.5억)이 섞이지 않게 비웁니다.
       if (String(v.rent) === String(d.rent)) v.rent = 0;
       if (String(v.other) === String(d.other)) v.other = 0;
       if (String(v.vacancy) === String(d.vacancy)) v.vacancy = 0;
       if (String(v.months) === String(d.months)) v.months = 8;
-      if (v.market && String(v.saleAfter) === String(d.saleAfter)) v.saleAfter = Math.round(won(v.market) * 0.95);
+      if (v.market && (state.auto.saleAfter === true || String(v.saleAfter) === String(d.saleAfter) || !n(v.saleAfter))) {
+        v.saleAfter = won(v.market); state.auto.saleAfter = true;
+      }
     } else if (state.type === 'sell') {
+      if (!state.auto) state.auto = {};
       if (item.market) {
-        v.market = item.market;
-        if (String(v.ask) === String(d.ask)) v.ask = item.market;
+        v.market = item.market; state.auto.market = true;
+        if (state.auto.ask === true || String(v.ask) === String(d.ask) || !n(v.ask)) { v.ask = item.market; state.auto.ask = true; }
       }
       // 취득원가는 공공데이터에 없습니다 — 4억 예시값을 남기지 않습니다.
       if (String(v.cost) === String(d.cost)) v.cost = 0;
@@ -10929,6 +10969,7 @@ small{font-size:13px}
     state.caseNo = String(opts.caseNo || '').trim();
     state.caseHit = null;
     state.appraisalAuto = false;
+    state.auto = {};
     if (opts.type !== 'npl') state.images = {};
     applyInputs();
     if (!el.__dsBound) { bind(); el.__dsBound = true; }
@@ -11117,6 +11158,11 @@ small{font-size:13px}
       if (t.dataset.k) {
         state.vals[t.dataset.k] = t.value;
         if (t.dataset.k === 'appraisal') state.appraisalAuto = false;
+        // 사용자가 직접 고친 칸은 다음 주소 조회에서 자동으로 덮어쓰지 않습니다.
+        if (t.dataset.k !== 'addr' && t.dataset.k !== 'caseNo') {
+          if (!state.auto) state.auto = {};
+          state.auto[t.dataset.k] = false;
+        }
         paint();
       }
       if (t.dataset.k === 'addr' || t.dataset.k === 'caseNo') autoLookup(t.dataset.k, t.value);
@@ -11273,9 +11319,13 @@ small{font-size:13px}
       '<div class="ds-deal-h">💰 한눈에 보는 손익 — ' + head + '</div>' +
       '<div class="ds-deal-r"><span class="ds-deal-k">현시세</span><b class="ds-deal-mk">' + won2(d.market) + '</b>' +
         '<span class="ds-deal-ar">→</span><span class="ds-deal-k">' + buyWord + '</span><b class="ds-deal-by">' + won2(d.buy) + '</b></div>' +
-      '<div class="ds-deal-g">' + (gain >= 0
+      '<div class="ds-deal-g">' + (gain > 0
         ? '현시세보다 <b>' + won2(gain) + ' 싸게</b> 삽니다'
-        : '현시세보다 <b>' + won2(-gain) + ' 비싸게</b> 삽니다 — 가격을 다시 확인하세요') + '</div>' +
+        : (gain < 0
+          ? '현시세보다 <b>' + won2(-gain) + ' 비싸게</b> 삽니다 — 가격을 다시 확인하세요'
+          : (d.kind === 'auction'
+            ? '시세와 <b>같은 금액</b>입니다 — 낙찰가·감정가를 확인하세요'
+            : '시세와 <b>같은 금액</b>입니다 — 주소로 확인한 시세를 그대로 넣었습니다. 매매가·매도가를 고치면 차익이 바로 계산됩니다'))) + '</div>' +
       '<div class="ds-deal-p">세금·비용 다 빼고 <b class="' + (pf >= 0 ? 'pos' : 'neg') + '">' + (pf >= 0 ? '+' : '−') + won2(Math.abs(pf)) + '</b> ' + (pf >= 0 ? '남습니다' : '손해입니다') +
         (d.roi ? '<em>내 돈 대비 ' + (d.roi >= 0 ? '+' : '') + pct(d.roi) + '</em>' : '') + '</div>' +
       '</div>';
