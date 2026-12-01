@@ -662,7 +662,7 @@
     '.ds-src-row.ds-hit{margin:2px 0 6px;padding:7px 9px;background:#F0FDF4;border:1.5px solid #15803D;border-radius:7px;font-weight:800;color:#14532D;word-break:keep-all}',
     '.ds-src-row.ds-hit b{color:#0F2A24}',
     '.ds-src-row.warn{margin:2px 0 6px;padding:6px 9px;background:#FFF7ED;border:1px solid #C2410C;border-radius:7px;font-weight:800;color:#9A3412;word-break:keep-all}',
-    '.ds-rights{display:inline-block;margin:8px 0 4px;padding:8px 14px;border-radius:9px;background:#0F2A24;color:#fff;font-size:12.5px;font-weight:900;text-decoration:none;border:1.5px solid #0F2A24}',
+    '.ds-rights{display:inline-block;margin:8px 0 4px;padding:8px 14px;border-radius:9px;background:#1D4ED8;color:#fff;font-size:12.5px;font-weight:900;text-decoration:none;border:1.5px solid #1D4ED8}',
     '.ds-rights:hover{background:#15803D;border-color:#15803D;color:#fff}',
     '.ds-acts2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}',
     '.ds-regpaste{display:inline-block;padding:8px 14px;border-radius:9px;background:#fff;color:#0F2A24;border:1.5px solid #0F2A24;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}',
@@ -713,7 +713,7 @@
     '.ds-juso-box{width:100%;height:420px;border:1px solid #CBD5E1;border-radius:8px;overflow:auto;background:#F8FAFC}',
     '.ds-juso-box .ds-empty{padding:18px;font-size:12.5px;line-height:1.7}',
     '.ds-search{flex:none;height:48px;padding:0 18px;border-radius:9px;border:1.5px solid #15803D;background:#15803D;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}',
-    '.ds-search:hover{background:#0F2A24;border-color:#0F2A24}',
+    '.ds-search:hover{background:#1E40AF;border-color:#1E40AF}',
     '.ds-search:active{transform:translateY(1px)}',
     '.ds-needbar{margin:6px 0 8px;padding:8px 10px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.55;word-break:keep-all}',
     '.ds-needbar b{color:#7C2D12}',
@@ -822,7 +822,7 @@
   // ── 등기부 권리분석기로 이어가기 (analyzer.html #rights 화면)
   function rightsLink(addr) {
     var a = String(addr || '').trim();
-    return 'analyzer.html?view=rights' + (a ? '&addr=' + encodeURIComponent(a) : '');
+    return 'analyzer.html' + (a ? '?addr=' + encodeURIComponent(a) + '&view=rights' : '?view=rights') + '#rights';
   }
   function openRights(addr) {
     var inp = doc.getElementById('rights-addr');
@@ -841,22 +841,9 @@
     return true;
   }
 
-  // analyzer.html?view=rights&addr=주소 로 열렸을 때 그 주소로 바로 권리분석을 켭니다.
-  function initHandoff() {
-    try {
-      if (!global.location || !global.location.search) return;
-      var sp = new global.URLSearchParams(global.location.search);
-      if (sp.get('view') !== 'rights') return;
-      var addr = sp.get('addr') || '';
-      var tries = 0;
-      var tick = function () {
-        tries += 1;
-        if (doc.getElementById('rights-addr')) { openRights(addr); return; }
-        if (tries < 30) setTimeout(tick, 200);
-      };
-      tick();
-    } catch (e) { /* 무시 */ }
-  }
+  // 분석기(analyzer.html)의 권리분석 핸드오프는 분석기 안의 bindRightsHandoff()가 담당합니다(2026-12-01).
+  //  · 예전에는 여기서도 열어 두 번 조회되는 경우가 있었습니다 — 한 곳에서만 실행합니다.
+  function initHandoff() { /* analyzer.html 이 직접 처리합니다 */ }
 
   function initAll() {
     ensureCss();
@@ -1374,6 +1361,14 @@
   // 1단계(주소 팩트 조회)가 받아 둔 공공데이터 응답(j)을 그대로 2단계 계산표에 넣습니다.
   //  · 다시 부르지 않으므로 두 단계의 시세·면적이 언제나 같습니다.
   //  · 실패한 응답은 넣지 않습니다(예시값으로 되돌리지 않고, 조회 실패를 그대로 알립니다).
+  // 조회한 주소를 페이지·분석기(권리분석)에 넘깁니다 — 어디서 눌러도 같은 주소로 권리분석이 열립니다.
+  function rememberAddr() {
+    try {
+      var a = curAddr();
+      if (a && global.LLANO_SET_ADDR) global.LLANO_SET_ADDR(a);
+    } catch (e) { /* 무시 */ }
+  }
+
   function useFacts(j, opts) {
     opts = opts || {};
     if (!j || j.ok !== true) return false;
@@ -1385,6 +1380,7 @@
     state.nudge = !!TRIAL.count('addr:' + String(state.lookupAddr || j.addr || '').replace(/\s+/g, '')).nudge;
     render();
     paintChips();
+    rememberAddr();
     return true;
   }
 
@@ -1818,6 +1814,7 @@
         state.nudge = !!TRIAL.count('addr:' + String(addr).replace(/\s+/g, '')).nudge;
         render();
         paintChips();
+        rememberAddr();
       })
       .catch(function (e) {
         if (state.lookupAddr !== mine) return;

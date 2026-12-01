@@ -9595,7 +9595,7 @@ small{font-size:13px}
     '.ds-src-row.ds-hit{margin:2px 0 6px;padding:7px 9px;background:#F0FDF4;border:1.5px solid #15803D;border-radius:7px;font-weight:800;color:#14532D;word-break:keep-all}',
     '.ds-src-row.ds-hit b{color:#0F2A24}',
     '.ds-src-row.warn{margin:2px 0 6px;padding:6px 9px;background:#FFF7ED;border:1px solid #C2410C;border-radius:7px;font-weight:800;color:#9A3412;word-break:keep-all}',
-    '.ds-rights{display:inline-block;margin:8px 0 4px;padding:8px 14px;border-radius:9px;background:#0F2A24;color:#fff;font-size:12.5px;font-weight:900;text-decoration:none;border:1.5px solid #0F2A24}',
+    '.ds-rights{display:inline-block;margin:8px 0 4px;padding:8px 14px;border-radius:9px;background:#1D4ED8;color:#fff;font-size:12.5px;font-weight:900;text-decoration:none;border:1.5px solid #1D4ED8}',
     '.ds-rights:hover{background:#15803D;border-color:#15803D;color:#fff}',
     '.ds-acts2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}',
     '.ds-regpaste{display:inline-block;padding:8px 14px;border-radius:9px;background:#fff;color:#0F2A24;border:1.5px solid #0F2A24;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}',
@@ -9646,7 +9646,7 @@ small{font-size:13px}
     '.ds-juso-box{width:100%;height:420px;border:1px solid #CBD5E1;border-radius:8px;overflow:auto;background:#F8FAFC}',
     '.ds-juso-box .ds-empty{padding:18px;font-size:12.5px;line-height:1.7}',
     '.ds-search{flex:none;height:48px;padding:0 18px;border-radius:9px;border:1.5px solid #15803D;background:#15803D;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}',
-    '.ds-search:hover{background:#0F2A24;border-color:#0F2A24}',
+    '.ds-search:hover{background:#1E40AF;border-color:#1E40AF}',
     '.ds-search:active{transform:translateY(1px)}',
     '.ds-needbar{margin:6px 0 8px;padding:8px 10px;background:#FFF7ED;border:1.5px solid #C2410C;border-radius:8px;font-size:12px;font-weight:800;color:#9A3412;line-height:1.55;word-break:keep-all}',
     '.ds-needbar b{color:#7C2D12}',
@@ -9755,7 +9755,7 @@ small{font-size:13px}
   // ── 등기부 권리분석기로 이어가기 (analyzer.html #rights 화면)
   function rightsLink(addr) {
     var a = String(addr || '').trim();
-    return 'analyzer.html?view=rights' + (a ? '&addr=' + encodeURIComponent(a) : '');
+    return 'analyzer.html' + (a ? '?addr=' + encodeURIComponent(a) + '&view=rights' : '?view=rights') + '#rights';
   }
   function openRights(addr) {
     var inp = doc.getElementById('rights-addr');
@@ -9774,22 +9774,9 @@ small{font-size:13px}
     return true;
   }
 
-  // analyzer.html?view=rights&addr=주소 로 열렸을 때 그 주소로 바로 권리분석을 켭니다.
-  function initHandoff() {
-    try {
-      if (!global.location || !global.location.search) return;
-      var sp = new global.URLSearchParams(global.location.search);
-      if (sp.get('view') !== 'rights') return;
-      var addr = sp.get('addr') || '';
-      var tries = 0;
-      var tick = function () {
-        tries += 1;
-        if (doc.getElementById('rights-addr')) { openRights(addr); return; }
-        if (tries < 30) setTimeout(tick, 200);
-      };
-      tick();
-    } catch (e) { /* 무시 */ }
-  }
+  // 분석기(analyzer.html)의 권리분석 핸드오프는 분석기 안의 bindRightsHandoff()가 담당합니다(2026-12-01).
+  //  · 예전에는 여기서도 열어 두 번 조회되는 경우가 있었습니다 — 한 곳에서만 실행합니다.
+  function initHandoff() { /* analyzer.html 이 직접 처리합니다 */ }
 
   function initAll() {
     ensureCss();
@@ -10307,6 +10294,14 @@ small{font-size:13px}
   // 1단계(주소 팩트 조회)가 받아 둔 공공데이터 응답(j)을 그대로 2단계 계산표에 넣습니다.
   //  · 다시 부르지 않으므로 두 단계의 시세·면적이 언제나 같습니다.
   //  · 실패한 응답은 넣지 않습니다(예시값으로 되돌리지 않고, 조회 실패를 그대로 알립니다).
+  // 조회한 주소를 페이지·분석기(권리분석)에 넘깁니다 — 어디서 눌러도 같은 주소로 권리분석이 열립니다.
+  function rememberAddr() {
+    try {
+      var a = curAddr();
+      if (a && global.LLANO_SET_ADDR) global.LLANO_SET_ADDR(a);
+    } catch (e) { /* 무시 */ }
+  }
+
   function useFacts(j, opts) {
     opts = opts || {};
     if (!j || j.ok !== true) return false;
@@ -10318,6 +10313,7 @@ small{font-size:13px}
     state.nudge = !!TRIAL.count('addr:' + String(state.lookupAddr || j.addr || '').replace(/\s+/g, '')).nudge;
     render();
     paintChips();
+    rememberAddr();
     return true;
   }
 
@@ -10751,6 +10747,7 @@ small{font-size:13px}
         state.nudge = !!TRIAL.count('addr:' + String(addr).replace(/\s+/g, '')).nudge;
         render();
         paintChips();
+        rememberAddr();
       })
       .catch(function (e) {
         if (state.lookupAddr !== mine) return;
@@ -15887,13 +15884,13 @@ small{font-size:13px}
     </div>`;
   }
 
+  // 새 주소(물건함에 없는 주소) — 오류가 아니라 정상 흐름입니다. 공공데이터 + 등기부 안내만 보여 줍니다.
   function addressEmptyMatchHtml(res) {
-    const cand = res.candidates || [];
-    return `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--gold)">
-      <div class="row"><span class="chip">새 주소</span><b style="font-size:14px">물건함 ${state.properties.length}건에 없는 주소입니다</b></div>
-      <p class="small muted" style="margin-top:5px">아래 원클릭 열람으로 바로 확인하고, 내려받은 등기부 PDF·텍스트를 넣으면 이 프로그램이 권리를 판독합니다.</p>
-      ${cand.length ? `<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:8px"><span class="tiny muted">비슷한 물건</span>
-        ${cand.map((c) => `<button class="fchip" data-addr-pick="${esc(c.property.name)}">${esc(c.property.name)} · ${Math.round(c.score)}점</button>`).join('')}</div>` : ''}
+    const q = res.query || '';
+    return `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--blue)">
+      <div class="row"><span class="chip">주소로 권리 확인</span><b style="font-size:14px">${esc(q)}</b></div>
+      <p class="small muted" style="margin-top:5px">건축물대장·실거래·온비드 공매를 아래에 그대로 보여 드립니다.
+        <b>등기부(등기사항전부증명서)를 인터넷등기소에서 복사해 아래 칸에 붙여넣으면</b> 말소기준권리·인수금액을 바로 계산합니다.</p>
     </div>`;
   }
 
@@ -15940,6 +15937,26 @@ small{font-size:13px}
     });
   }
 
+  // 등기부가 아직 없을 때 — 이 주소를 기준으로 '무엇을 하면 권리가 계산되는지'만 보여 줍니다(오류 문구 없음).
+  function renderRightsPlaceholder(q) {
+    const box = $('#rights-result');
+    if (!box) return;
+    box.innerHTML = `<div class="riskbox gray">
+      <div class="riskbox-h">📑 ${esc(q)} — 등기부를 넣으면 권리가 계산됩니다<em>등기부 미입력</em></div>
+      <div class="riskbox-l">위의 <b>공공데이터</b>는 지금 조회된 값입니다. <b>인수/소멸 판정</b>은 등기부 원문이 있어야 정확하므로,
+        아래 순서로 넣어 주세요.</div>
+      <ul class="riskbox-items">
+        <li><b>1.</b> <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a>에서 <b>등기사항전부증명서(말소사항 포함)</b>를 열람합니다.</li>
+        <li><b>2.</b> 화면의 <b>을구·갑구</b> 내용을 복사해 왼쪽 <b>등기부 텍스트 붙여넣기</b> 칸에 넣습니다(PDF 업로드도 됩니다).</li>
+        <li><b>3.</b> <b>[권리분석 실행]</b>을 누르면 말소기준권리 기준선·인수금액·배당 순위가 계산됩니다.</li>
+      </ul>
+      <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
+        <a class="btn primary sm" href="https://www.iros.go.kr/" target="_blank" rel="noopener">📑 인터넷등기소 열람</a>
+        <button class="btn sm" onclick="document.getElementById('registry-text').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('registry-text').focus();">📋 등기부 붙여넣기 칸으로</button>
+      </div>
+    </div>`;
+  }
+
   function lookupAddress() {
     const input = $('#rights-addr');
     if (!input) return;
@@ -15961,10 +15978,11 @@ small{font-size:13px}
         pickRightsProperty(p.id);
         toast('ok', '물건함에서 찾음 · 권리분석 완료', p.name + ' — 아래에 타임라인이 표시됩니다.');
       } else {
-        toast('gold', '물건함에서 찾았습니다', p.name + ' · 등기부 원문이 없어 PDF나 텍스트를 넣어 주세요.');
+        renderRightsPlaceholder(q);
+        toast('ok', '공공데이터로 확인했습니다', p.name + ' · 등기부 원문을 넣으면 인수/소멸까지 판정합니다.');
       }
     } else {
-      toast('gold', '새 주소로 봅니다', '물건함에 없어 원클릭 열람으로 연결했습니다.');
+      renderRightsPlaceholder(q);
     }
     const box = $('#rights-addr-result');
     if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -16063,21 +16081,36 @@ small{font-size:13px}
       });
   }
 
-  // analyzer.html?view=rights&addr=주소 로 열렸을 때 그 주소로 바로 권리분석을 시작합니다.
+  // 어디서 눌러도 같은 주소로 권리분석이 '살아 움직이게' — 주소를 받아 자동 조회·판독합니다.
+  //   지원: analyzer.html?addr=주소&view=rights#rights · analyzer.html#rights · (주소 없으면 최근 본 주소)
+  function lastSeenAddr() {
+    try {
+      const o = JSON.parse(localStorage.getItem('llanoLastAddr') || 'null');
+      return o && o.addr ? String(o.addr) : '';
+    } catch (e) { return ''; }
+  }
   function bindRightsHandoff() {
     try {
       const sp = new URLSearchParams(location.search || '');
-      if (sp.get('view') !== 'rights') return;
-      const addr = sp.get('addr') || '';
-      // 5종 계산기의 「등기부 권리분석기 열기」로 들어온 경우 — 먼저 권리분석 화면으로 전환합니다.
-      //   (전환하지 않으면 결과가 숨은 화면에서 계산되어 사용자가 볼 수 없습니다)
-      showView('rights');
-      if (!addr) return;
-      const box = $('#rights-addr-result');
-      if (box && box.innerHTML.trim()) return;   // diag5 핸드오프가 이미 실행됨
+      const hash = String(location.hash || '').replace(/^#/, '');
+      const wantRights = sp.get('view') === 'rights' || hash === 'rights' || !!sp.get('addr');
+      if (!wantRights) return;
+      showView('rights');                     // 먼저 화면을 켜야 결과가 보입니다
+      const addr = (sp.get('addr') || lastSeenAddr() || '').trim();
       const inp = $('#rights-addr');
-      if (inp) inp.value = addr;
-      setTimeout(() => { try { lookupAddress(); } catch (e) { /* 무시 */ } }, 80);
+      if (inp && addr && !inp.value) inp.value = addr;
+      if (addr) {
+        const box = $('#rights-addr-result');
+        if (!(box && box.innerHTML.trim())) {   // 다른 핸드오프가 먼저 했으면 두 번 조회하지 않습니다
+          setTimeout(() => { try { lookupAddress(); } catch (e) { /* 무시 */ } }, 120);
+        }
+      }
+      if (sp.get('paste') === '1') {
+        setTimeout(() => {
+          const t = $('#registry-text');
+          if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus(); }
+        }, 700);
+      }
     } catch (e) { /* 무시 */ }
   }
 
