@@ -429,3 +429,17 @@
   #ah-print .ah-sheet-sec, #ah-print .ah-sheet-ul, #ah-print .ah-sheet-ol, #ah-print .ah-t { page-break-inside: avoid; }
   .sidebar, .topbar, .toast-wrap, .modal-root, .nav-scrim, .menu-btn { display: none !important; }
 }
+
+/* ── 경매마당 실시간 경매 카드 (2026-12-01) ───────────────────────────── */
+.ah-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 4px}
+.ah-photo{display:block;border:1.5px solid #CBD5E1;border-radius:12px;overflow:hidden;background:#F8FAFC;text-decoration:none}
+.ah-photo img{display:block;width:100%;height:120px;object-fit:cover}
+.ah-photo span{display:block;padding:6px 8px;font-size:12.5px;font-weight:800;color:#334155;line-height:1.4}
+.ah-photo:hover{border-color:#1D4ED8}
+.ah-docs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.ah-acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.ah-acts .ah-chip{cursor:pointer;background:#EFF6FF;border:1.5px solid #BFDBFE;color:#1D4ED8;font-weight:900;font-size:13px;padding:8px 12px;border-radius:10px;text-decoration:none}
+.ah-acts .ah-chip:hover{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
+.ah-tiny{font-size:12.5px;font-weight:700;color:#475569}
+.ah-t th{font-size:13px}
+.ah-t td{font-size:13.5px}

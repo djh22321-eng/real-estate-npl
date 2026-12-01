@@ -62,6 +62,8 @@
   };
 
   var state = { model: null, view: 'dashboard', loading: false };
+  // 사건번호를 함께 받았을 때(홈 법원경매 목록 → [경매·배당]) 그 사건으로 경매 물건을 고정합니다.
+  var PIN_CASE = '';
 
   /* ---------------------------------------------------------------- 유틸 */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -110,7 +112,9 @@
   function writeCache(q, data) {
     try {
       var c = readCache();
-      c[q] = { at: Date.now(), data: data };
+      var key = (data && data.caseNo) ? (q + '|' + data.caseNo) : q;
+      c[key] = { at: Date.now(), data: data };
+      if (key !== q) c[q] = { at: Date.now(), data: data };
       var keys = Object.keys(c);
       if (keys.length > 12) keys.sort(function (a, b) { return c[a].at - c[b].at; }).slice(0, keys.length - 12).forEach(function (k) { delete c[k]; });
       localStorage.setItem(CACHE_KEY, JSON.stringify(c));
@@ -131,8 +135,9 @@
     });
   }
 
-  function fetchLookup(q, months) {
-    var url = API_BASE + '/lookup?addr=' + encodeURIComponent(q) + '&months=' + (months || 6);
+  function fetchLookup(q, months, caseNo) {
+    var cn = caseNo === undefined ? PIN_CASE : caseNo;
+    var url = API_BASE + '/lookup?addr=' + encodeURIComponent(q) + '&months=' + (months || 6) + (cn ? '&case=' + encodeURIComponent(cn) : '');
     return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (r) { return r.json(); });
   }
   function fetchRoad(q) {
@@ -159,6 +164,7 @@
 
   function lookup(q0, opts) {
     var q = String(q0 || '').trim().replace(/\s+/g, ' ');
+    PIN_CASE = (opts && opts.caseNo) ? String(opts.caseNo).replace(/\s+/g, '') : '';
     if (!q) { auth().gate('주소 조회'); return; }
     if (!auth().isAuthorized()) { auth().gate('주소 조회·정밀 분석'); return; }
 
@@ -166,9 +172,11 @@
     setStateAll('조회 중…', 'busy');
     renderLoading();
 
-    var cache = readCache()[q];
+    var cacheKey = PIN_CASE ? (q + '|' + PIN_CASE) : q;
+    var cache = readCache()[cacheKey];
     if (cache && Date.now() - cache.at < MAX_AGE && cache.data && cache.data.ok) {
       apply(cache.data, q, { cached: true });
+      try { if (PIN_CASE) state.model.caseNo = state.model.caseNo || PIN_CASE; } catch (e) { /* 무시 */ }
       return;
     }
 
@@ -274,6 +282,10 @@
       return true;
     }).slice(0, 3);
 
+    var au = data.auction || null;
+    var auItems = (au && au.items) || [];
+    var auDetail = (au && au.detail) || (auItems.length && auItems[0] && auItems[0].gicheol ? auItems[0] : null);
+
     var m = {
       q: q,
       at: nowLabel(),
@@ -305,7 +317,10 @@
       onbidSame: onbidSame.length > 0,
       summary: (data.summary && data.summary.lines) || [],
       sources: (data.summary && data.summary.sources) || [],
-      caseNo: data.caseNo || '',
+      caseNo: data.caseNo || (auDetail && auDetail.caseNo) || '',
+      auction: au,
+      auctionItems: auItems,
+      auctionDetail: auDetail,
       inputGiven: data.inputGiven || '',
       out: {}
     };
@@ -335,6 +350,9 @@
     setStateAll('실측 완료 · ' + m.at, 'ok');
     renderAll(m);
     applyToViews(m);
+    $$('[data-auction-fill]').forEach(function (b) {
+      b.onclick = function () { try { applyToViews(state.model); if (app() && app().toast) app().toast('ok', '경매마당 공고값을 계산기에 넣었습니다', (state.model.auctionDetail && state.model.auctionDetail.caseNo) || ''); } catch (e) { /* 무시 */ } };
+    });
     if (!opts || !opts.cached) {
       try { if (app() && app().toast) app().toast('ok', '공공데이터로 실측했습니다', (m.name || q) + ' · ' + (m.price ? '시세 ' + money(m.price) : '비주거/표본없음') + ' · 화면 계산칸을 자동으로 채웠습니다.'); } catch (e) { /* 무시 */ }
     }
@@ -402,6 +420,89 @@
       }).join('');
   }
 
+  function auctionCardHtml(m) {
+    var au = m.auction;
+    if (!au) return '';
+    var files = API_BASE;
+    if (au.ok === false) {
+      return '<div class="ah-sub-h">⚖️ 법원경매 실시간 <span>경매마당</span></div>' +
+        '<div class="ah-note">진행 중인 법원경매 물건을 찾지 못했습니다.' + (au.reason ? ' (' + esc(au.reason) + ')' : '') +
+        ' 기일이 지났거나 다른 관할 법원일 수 있으니 <a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener">대법원 경매정보</a>에서 확인하세요.</div>';
+    }
+    var d = m.auctionDetail;
+    var list = (m.auctionItems || []).filter(function (x) { return x && x.productId; });
+    if (!d) {
+      // 상세는 아직 없고 목록 요약만 있는 경우 — 요약 카드라도 보여 줍니다.
+      return '<div class="ah-sub-h">⚖️ 법원경매 실시간 <span>경매마당 · ' + list.length + '건</span></div><div class="ah-onbid-list">' +
+        list.slice(0, 3).map(function (x) {
+          return '<div class="ah-onbid"><b>' + esc(x.caseNo || '') + ' · ' + esc(x.court || '') + '</b><span>' + esc(x.addr || '') +
+            '<br>감정 ' + money(x.appraisal) + ' → 최저 ' + money(x.low) + (typeof x.fails === 'number' && x.fails > 0 ? ' · ' + x.fails + '회 유찰' : '') +
+            (x.bidDate ? ' · 기일 ' + esc(x.bidDate) : '') + '</span></div>';
+        }).join('') + '</div>';
+    }
+
+    var head = '<div class="ah-card-h" style="margin-top:4px"><b>⚖️ 법원경매 실시간</b>' +
+      '<span class="ah-chip">' + esc(d.court || '') + '</span><span class="ah-chip">' + esc(d.caseNo || '') + '</span>' +
+      (d.kind ? '<span class="ah-chip">' + esc(d.kind) + '</span>' : '') +
+      '<span class="ah-at">경매마당 · 대법원 법원경매정보</span></div>';
+
+    var kpi = [
+      ['사건번호', '<b>' + esc(d.caseNo || '') + '</b> · ' + esc(d.court || '') + (d.dept ? ' ' + esc(d.dept) : '') + (d.tel ? ' (' + esc(d.tel) + ')' : '')],
+      ['감정가 → 최저가', '<b>' + money(d.appraisal) + '</b> → <b style="color:#B91C1C">' + money(d.low) + '</b>' + (d.ratio ? ' (' + d.ratio + '%)' : '')],
+      ['입찰보증금', (d.deposit ? money(d.deposit) : '—') + (d.depositRate ? ' (' + d.depositRate + '%)' : '') + (d.fails > 0 ? ' · ' + d.fails + '회 유찰' : ' · 신건')],
+      ['매각기일', (d.bidDate || '—') + (d.bidTime ? ' ' + esc(d.bidTime) : '')],
+      ['물건·면적', (esc(d.use || '—')) + (d.landArea ? ' · 토지 ' + num(d.landArea) + '㎡' : '') + (d.bldArea ? ' · 건물 ' + num(d.bldArea) + '㎡' : '')],
+      ['청구액·채권합계', (d.claim ? money(d.claim) : '—') + (d.debtTotal ? ' / ' + money(d.debtTotal) : '')],
+      ['접수·개시·배당종기', [d.receivedAt, d.startedAt, d.dividendDue ? '배당종기 ' + d.dividendDue : ''].filter(Boolean).join(' · ') || '—'],
+      ['주소', '<b>' + esc(d.jibunAddr || d.addr || '—') + '</b>' + (d.roadAddr ? ' <span class="ah-tiny">(' + esc(d.roadAddr) + ')</span>' : ''), true]
+    ];
+
+    var gich = (d.gicheol || []).slice(0, 6).map(function (g) {
+      return '<tr><td>' + esc(g.date || '') + '</td><td>' + esc(g.kind || '') + '</td><td>' + esc(g.result || '') + '</td><td class="r">' + (g.low ? money(g.low) : '—') + '</td><td>' + esc(g.place || '') + '</td></tr>';
+    }).join('');
+    var giHtml = gich ? '<div class="ah-sub-h">📅 기일내역 <span>최근 ' + Math.min(6, d.gicheol.length) + '건</span></div>' +
+      '<div class="ah-scroll"><table class="ah-t"><thead><tr><th>기일</th><th>종류</th><th>결과</th><th class="r">최저가</th><th>장소</th></tr></thead><tbody>' + gich + '</tbody></table></div>' : '';
+
+    var ten = (d.tenants || []).map(function (t) {
+      return '<tr><td>' + esc(t.name || '—') + '</td><td class="r">' + (t.deposit !== null && t.deposit !== undefined ? money(t.deposit) : '—') + '</td><td>' + esc(t.moveIn || '—') + '</td><td>' + esc(t.confirm || '—') + '</td><td>' + esc(t.demand || '—') + '</td></tr>';
+    }).join('');
+    var tenHtml = (d.tenants && d.tenants.length)
+      ? '<div class="ah-sub-h">👥 임차인 현황 <span>' + d.tenants.length + '명 · 보증금·전입일·배당요구</span></div>' +
+        '<div class="ah-scroll"><table class="ah-t"><thead><tr><th>임차인</th><th class="r">보증금</th><th>전입일</th><th>확정일자</th><th>배당요구</th></tr></thead><tbody>' + ten + '</tbody></table></div>' +
+        '<div class="ah-note">대항력·인수 여부는 일반형 발급키에서 제공되지 않습니다 — 매각물건명세서 원문으로 확인하세요.</div>'
+      : '<div class="ah-sub-h">👥 임차인 현황</div><div class="ah-note">경매마당에 등록된 임차인이 없습니다. 현황조사서·매각물건명세서로 다시 확인하세요.</div>';
+
+    var reg = (d.registry || []).slice(0, 8).map(function (r) {
+      return '<tr><td>' + esc(r.date || '') + '</td><td>' + esc(r.kind || '') + (r.gb ? ' <span class="ah-tiny">' + esc(r.gb) + '구</span>' : '') + '</td><td class="r">' + (r.amount ? money(r.amount) : '—') + '</td><td>' + esc(r.note || '') + '</td></tr>';
+    }).join('');
+    var regHtml = reg ? '<div class="ah-sub-h">📑 등기 요약 <span>최근 ' + Math.min(8, d.registry.length) + '건 · 열람 ' + esc(d.registrySeenAt || '—') + '</span></div>' +
+      '<div class="ah-scroll"><table class="ah-t"><thead><tr><th>등기일</th><th>권리</th><th class="r">채권액</th><th>비고</th></tr></thead><tbody>' + reg + '</tbody></table></div>' +
+      '<div class="ah-note">권리자 이름·권리 내용은 일반형에서 제공되지 않습니다. 세부 등기사항은 <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a>에서 발급한 등기사항전부증명서를 아래 판독기에 붙여넣으면 인수/소멸까지 판정합니다.</div>'
+      : '';
+
+    var photos = (d.photos || []).filter(function (p) { return p.url; }).slice(0, 3).map(function (p) {
+      return '<a class="ah-photo" href="' + files + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + files + esc(p.url) + '" alt="' + esc(p.caption || '물건 사진') + '" loading="lazy"><span>' + esc(p.caption || '물건 사진') + '</span></a>';
+    }).join('');
+    var photoHtml = photos ? '<div class="ah-sub-h">🖼️ 법원 물건 사진 <span>' + (d.photos || []).length + '장</span></div><div class="ah-photos">' + photos + '</div>' : '';
+
+    var docs = (d.docs || []).slice(0, 4).map(function (x) {
+      return '<a class="ah-chip" href="' + files + '/madangs/file?u=' + encodeURIComponent(x.url) + '" target="_blank" rel="noopener">📄 ' + esc(x.kind) + (x.date ? ' · ' + esc(x.date) : '') + '</a>';
+    }).join('');
+    var docHtml = docs ? '<div class="ah-sub-h">📄 원문 서류</div><div class="ah-docs">' + docs + '</div>' : '';
+
+    var multi = list.length > 1
+      ? '<div class="ah-note">같은 주소에 진행 물건이 ' + list.length + '건 있습니다 — ' + list.map(function (x) { return esc(x.caseNo || '') + ' ' + esc(x.use || ''); }).join(' · ') + '</div>'
+      : '';
+    var acts = '<div class="ah-acts"><button type="button" class="ah-chip" data-auction-fill="1">⚖️ 경매·배당 계산기에 이 값 넣기</button>' +
+      '<a class="ah-chip" href="https://www.courtauction.go.kr/" target="_blank" rel="noopener">대법원 경매정보</a>' +
+      '<a class="ah-chip" href="https://www.iros.go.kr/" target="_blank" rel="noopener">📑 인터넷등기소</a></div>';
+
+    return head +
+      '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(kpi) + '</tbody></table></div>' +
+      giHtml + tenHtml + regHtml + photoHtml + docHtml + multi + acts +
+      '<div class="ah-note">출처: 경매마당 API · 대법원 법원경매정보 (기준 ' + esc(m.at) + '). 기일 전 변경·취하가 있을 수 있으니 입찰 전 법원 공고를 다시 확인하세요.</div>';
+  }
+
   function factsHtml(m) {
     var b = m.bldg || {};
     var basic = [
@@ -452,6 +553,7 @@
       '<div class="ah-card-h"><b>🏢 국가 공부 실측</b><span class="ah-chip">건축물대장</span><span class="ah-chip">국토부 실거래</span><span class="ah-chip">온비드</span><span class="ah-at">' + esc(m.at) + ' 조회</span></div>' +
       '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(basic) + '</tbody></table>' +
       '<table class="ah-t"><tbody>' + rowsHtml(priceRows) + '</tbody></table></div>' +
+      auctionCardHtml(m) +
       trades + onbid + risk +
       '<div class="ah-src">출처: ' + esc((m.sources || []).slice(0, 4).join(' · ') || '국토교통부 건축물대장(건축HUB) · 실거래가 · 온비드') + '</div>' +
       '<div class="ah-note">※ 건축물대장·실거래는 국가 공부입니다. 채권·임차인·인수 권리는 등기부·매각물건명세서로 따로 확인해야 합니다.</div>' +
@@ -605,6 +707,35 @@
   // ---- 경매·배당
   function fillAuction(m, R, prop) {
     var box = document.getElementById('auction-result');
+    var ad = m.auctionDetail;
+    if (ad) {
+      // 경매마당 실시간 공고값(감정가·최저가·유찰)을 그대로 계산기에 넣습니다.
+      var ltvBase = ad.depositRate && ad.depositRate >= 20 ? 'bid' : 'bid';
+      var params = {
+        appraisal: ad.appraisal, failCount: ad.fails, failRate: 0.3,
+        bidPrice: ad.low, ltvRate: 60, ltvBase: ltvBase,
+        assetType: assetTypeOf(m), residential: !m.nonResi, houses: 1,
+        evictionCost: 5000000, otherCost: roundMan(ad.low * 0.014),
+        marketValue: m.price || ad.appraisal, resaleDiscount: 5, months: 8,
+        depositRate: ad.depositRate || 10
+      };
+      if (global.RE && global.RE.simulateAuction) {
+        try {
+          R.setForm('auction', params);
+          if (R.state) R.state.auctionPropId = null;
+          var linked = document.getElementById('auction-linked');
+          if (linked) linked.textContent = '경매마당 실시간 공고값';
+          R.runAuction();
+          if (box) {
+            box.innerHTML = estimateBanner('경매·배당', m,
+              (ad.caseNo || '') + ' · ' + (ad.court || '') + ' · ' + (ad.fails > 0 ? ad.fails + '회 유찰' : '신건') +
+              (ad.depositRate ? ' · 입찰보증금 ' + ad.depositRate + '%' : '')) +
+              (box.innerHTML || '');
+          }
+          return auctionRows(global.RE.simulateAuction(params), (ad.caseNo ? ad.caseNo + ' 공고값' : '경매마당 공고값'), null);
+        } catch (e) { /* 계산기가 없으면 일반 흐름으로 */ }
+      }
+    }
     if (prop && prop.auctionParams) {
       R.setForm('auction', prop.auctionParams);
       if (R.state) R.state.auctionPropId = prop.id;
@@ -670,6 +801,29 @@
       ['등기부 판정', prop && prop.registryText ? '물건함 등기부로 판정 완료' : '등기부 원문 입력 필요(인수/소멸 미판정)'],
       ['인수 위험', '공개자료만으로는 확정 불가 — 말소기준권리·임차인 원문 확인']
     ];
+    var ad = m.auctionDetail;
+    // 경매마당 임차인 현황 → 왼쪽 임차인 칸(보증금·전입일·확정일자)에 넣어 대항력 판정을 이어 갑니다.
+    if (ad && ad.tenants && ad.tenants.length) {
+      var t0 = null;
+      ad.tenants.forEach(function (t) {
+        if (!t0 && (Number(t.deposit) > 0 || t.moveIn)) t0 = t;
+      });
+      if (t0) {
+        try {
+          R.setForm('tenant', {
+            deposit: Number(t0.deposit) > 0 ? t0.deposit : '',
+            moveIn: t0.moveIn || '',
+            confirmDate: t0.confirm || ''
+          });
+        } catch (e) { /* 무시 */ }
+      }
+    }
+    if (ad) {
+      rows.push(['경매 사건', (ad.caseNo || '') + ' · ' + (ad.court || '') + (ad.fails > 0 ? ' · ' + ad.fails + '회 유찰' : ' · 신건')]);
+      rows.push(['감정가 → 최저가', money(ad.appraisal) + ' → ' + money(ad.low) + (ad.ratio ? ' (' + ad.ratio + '%)' : '')]);
+      rows.push(['임차인', (ad.tenants || []).length ? ad.tenants.length + '명 — 보증금·전입일은 왼쪽 카드 참고' : '등록된 임차인 없음(공개분)']);
+      rows.push(['등기 요약', (ad.registry || []).length ? ad.registry.length + '건 — 말소기준·근저당 순위를 원문 확인' : '—']);
+    }
     return {
       rows: rows,
       checks: ['인터넷등기소 등기사항전부증명서(말소사항 포함) 발급', '말소기준권리(가장 빠른 근저당·가압류) 확인',

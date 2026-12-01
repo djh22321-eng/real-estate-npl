@@ -81,7 +81,7 @@
 
   function isAuthorized() { return isAdmin() || isMember(); }
   function stateLabel() {
-    if (isAdmin()) return { cls: 'admin', icon: '👑', text: '관리자 모드' };
+    if (isAdmin()) return { cls: 'admin', icon: '', text: '관리자' };
     if (isMember()) return { cls: 'member', icon: '💎', text: '정회원' };
     return { cls: 'guest', icon: '🔒', text: '비회원 · 보기 전용' };
   }
@@ -97,12 +97,14 @@
       '.la-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;border:1.5px solid transparent}',
       '.la-chip.guest{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}',
       '.la-chip.member{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}',
-      '.la-chip.admin{background:#FEF9C3;color:#92400E;border-color:#FDE68A}',
+      '.la-chip.admin{background:transparent;color:#475569;border-color:transparent;font-weight:700;font-size:12px;padding:2px 2px;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:3px}',
       '.la-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:10px;border:1.5px solid #CBD5E1;background:#fff;color:#1E293B;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;text-decoration:none}',
       '.la-btn:hover{background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8}',
       '.la-btn.join{background:#1D4ED8;border-color:#1D4ED8;color:#fff}',
       '.la-btn.join:hover{background:#1E40AF;color:#fff}',
       '.la-btn b{font-weight:900}',
+      '.la-guestlink{display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#475569;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px;white-space:nowrap}',
+      '.la-guestlink:hover{color:#1D4ED8}',
       /* 비회원 안내 띠 */
       '.la-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFF7ED;border:1.5px solid #FED7AA;border-left:5px solid #EA580C;border-radius:12px;padding:10px 14px;margin:0 0 14px;color:#9A3412;font-size:13px;font-weight:700;line-height:1.6}',
       '.la-strip b{color:#7C2D12;font-weight:900}',
@@ -132,7 +134,15 @@
       '.ph-head{background:linear-gradient(135deg,#EFF6FF 0%,#FFFFFF 72%)!important;border:1.5px solid #BFDBFE!important;border-left:5px solid #1D4ED8!important;border-radius:16px!important;padding:18px 22px!important;box-shadow:0 16px 36px -32px rgba(29,78,216,.9);align-items:center!important}',
       '.ph-head h1{color:#0F172A!important}',
       '.ph-eyebrow{color:#1E3A8A!important;font-weight:900!important}',
-      '@media print{.la-slot,.la-strip,.la-mask,.la-toast{display:none!important}}'
+      '@media print{.la-slot,.la-strip,.la-mask,.la-toast{display:none!important}}',
+      /* 상단 툴바 한 줄 유지 (2026-12-01) */
+      '#publicTopbar .wrap{flex-wrap:nowrap!important;gap:10px!important;align-items:center!important}',
+      '#publicTopbar .topnav{min-width:0;overflow:hidden}',
+      '#publicTopbar .cta-group{display:flex!important;flex:0 0 auto;gap:6px!important;align-items:center!important}',
+      '.la-slot{display:inline-flex!important;flex:0 0 auto;align-items:center;gap:4px!important;margin-right:2px!important}',
+      '.la-chip{white-space:nowrap!important}',
+      /* 비회원 안내 띠는 검색창과 같은 줄에 끼지 않게 자기 줄을 씁니다 */
+      '[data-la-strip]{flex:0 0 100%!important;width:100%!important;box-sizing:border-box!important;margin:0 0 14px 0!important}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
@@ -158,13 +168,12 @@
     var h = '<span class="la-slot" data-la-slot>' +
       '<span class="la-chip ' + s.cls + '">' + s.icon + ' ' + s.text + '</span>';
     if (s.cls === 'guest') {
-      h += '<button type="button" class="la-btn" data-la="login">🔑 관리자 로그인</button>' +
-        '<a class="la-btn join" data-la="join" href="' + joinHref() + '">💎 정회원 가입 <b>월 ' + JOIN_PRICE + '</b></a>';
+      // 상단 툴바가 두 줄로 처지지 않게 — 배지만 작게 두고, 가입·로그인은 아래 안내 띠에서 받습니다.
+      h += '<span class="la-guestlink" data-la="login" role="button" tabindex="0" title="관리자 PIN으로 로그인">로그인</span>';
     } else if (s.cls === 'member') {
       h += '<button type="button" class="la-btn" data-la="logout">로그아웃</button>';
     } else {
-      h += '<a class="la-btn join" data-la="join" href="' + joinHref() + '">💎 정회원 안내</a>' +
-        '<button type="button" class="la-btn" data-la="logout">관리자 해제</button>';
+      h += '<button type="button" class="la-btn" data-la="logout" style="background:transparent;border:0;color:#64748B;font-size:12px;font-weight:700;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;box-shadow:none">로그아웃</button>';
     }
     return h + '</span>';
   }

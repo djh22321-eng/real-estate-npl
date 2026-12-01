@@ -1,0 +1,155 @@
+/* ============================================================================
+   LLANO — 2026-12-01 산뜻한 화이트 + 스카이블루/에메랄드 테마 · 가독성 보정
+   + 법원경매 실시간 조회 · NPL 5대 회사 카드 스타일
+   ----------------------------------------------------------------------------
+   · 작고 흐린 회색 글씨(10~11.5px, #94A3B8/#64748B)를 본문 13~15px·#334155 로 올립니다.
+   · 카드 테두리·제목·부제·[바로 조회 →] 배지를 또렷하게 잡아 1초에 구분되게 합니다.
+   ========================================================================== */
+
+/* ─────────── 공통 가독성 ─────────── */
+:root{--ll-ink:#0F172A;--ll-ink2:#1E293B;--ll-body:#334155;--ll-line:#CBD5E1;--ll-line2:#93C5FD;
+      --ll-blue:#1D4ED8;--ll-blue2:#2563EB;--ll-sky:#0EA5E9;--ll-emerald:#059669;--ll-emerald2:#10B981}
+
+body.ll-plus{color:var(--ll-body)}
+body.ll-plus .muted{color:#475569!important}
+body.ll-plus .tiny{font-size:13px!important;color:#475569!important;line-height:1.55}
+body.ll-plus .small{font-size:13.5px!important;line-height:1.65}
+body.ll-plus .small.muted,body.ll-plus .muted.small{color:#334155!important}
+body.ll-plus .sub,body.ll-plus .hint,body.ll-plus .note{font-size:13.5px!important;color:#334155!important}
+body.ll-plus .chip{font-size:13px!important;font-weight:800!important;color:#1E3A8A!important;background:#EFF6FF!important;border:1px solid #BFDBFE!important}
+body.ll-plus .tag{font-size:13px!important;font-weight:800!important}
+body.ll-plus p,body.ll-plus li{line-height:1.7}
+body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-weight:800!important;color:#1E293B!important}
+
+/* ─────────── 메인 허브 진입 카드 ─────────── */
+.hub-tools{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.hub-tcard{border:2px solid var(--ll-line)!important;border-radius:18px!important;background:#fff!important;
+  box-shadow:0 6px 18px rgba(15,23,42,.08)!important;padding:20px 20px 18px!important;gap:8px!important;min-height:168px!important}
+.hub-tcard:before{height:6px!important}
+.hub-tcard:hover,.hub-tcard:focus-visible{border-color:var(--ll-blue)!important;
+  box-shadow:0 20px 38px -18px rgba(29,78,216,.55)!important;transform:translateY(-3px)}
+.hub-tcard-ic{width:58px!important;height:58px!important;font-size:29px!important;border-radius:15px!important;
+  border:2px solid var(--ac-bd)!important;box-shadow:inset 0 0 0 1px #fff}
+.hub-tcard b{font-size:20.5px!important;font-weight:900!important;color:var(--ll-ink)!important;letter-spacing:-.045em}
+.hub-tcard span.hub-tcard-tag{font-size:14px!important;font-weight:800!important;color:var(--ll-body)!important}
+.hub-tcard em{margin-top:auto!important;align-self:flex-start!important;display:inline-flex!important;align-items:center!important;gap:6px;
+  font-size:13.5px!important;font-weight:900!important;color:#fff!important;background:var(--ac);
+  border-radius:999px;padding:8px 14px;box-shadow:0 8px 18px -10px var(--ac)}
+.hub-tcard.t7{--ac:#0EA5E9;--ac-bg:#F0F9FF;--ac-bd:#7DD3FC}
+.hub-tcard.t8{--ac:#0891B2;--ac-bg:#ECFEFF;--ac-bd:#A5F3FC}
+.hub-tcard.t9{--ac:#059669;--ac-bg:#ECFDF5;--ac-bd:#6EE7B7}
+
+/* 오늘의 NEW 요약(목록 대신 숫자 배지) */
+.hub-newline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#F0F9FF,#FFFFFF);
+  border:1.5px solid #BAE6FD;border-left:5px solid #0EA5E9;border-radius:16px;padding:14px 18px;margin:14px 0 0}
+.hub-newline b{font-size:15px;font-weight:900;color:#0F172A}
+.hub-newline span{font-size:13.5px;font-weight:700;color:#334155}
+.hub-newline a{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:#0EA5E9;color:#fff;border-radius:999px;
+  padding:9px 16px;font-size:13.5px;font-weight:900;text-decoration:none}
+.hub-newline a:hover{background:#0284C7}
+
+/* ─────────── 법원경매 실시간 조회 패널 ─────────── */
+.cf-wrap{background:#fff;border:1.5px solid #BFDBFE;border-radius:20px;padding:22px 22px 18px;box-shadow:0 18px 40px -32px rgba(29,78,216,.75)}
+.cf-form{display:grid;grid-template-columns:150px 210px minmax(0,1fr) auto;gap:10px;align-items:end}
+.cf-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cf-f>span{font-size:13px;font-weight:900;color:#1E3A8A;letter-spacing:-.01em}
+.cf-f select,.cf-f input{height:50px;border:2px solid #93C5FD;border-radius:12px;background:#fff;padding:0 13px;
+  font-family:inherit;font-size:15px;font-weight:800;color:#0F172A;min-width:0;width:100%}
+.cf-f select:focus,.cf-f input:focus{outline:none;border-color:#1D4ED8;box-shadow:0 0 0 4px rgba(29,78,216,.16)}
+.cf-f input::placeholder{color:#64748B;font-weight:700}
+.cf-go{height:50px;border:0;border-radius:12px;background:#1D4ED8;color:#fff;font-family:inherit;font-size:15.5px;font-weight:900;
+  padding:0 22px;cursor:pointer;white-space:nowrap;box-shadow:0 12px 24px -14px rgba(29,78,216,.9)}
+.cf-go:hover{background:#1E40AF}
+.cf-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
+.cf-chips button{border:1.5px solid #CBD5E1;background:#F8FAFC;border-radius:999px;padding:7px 13px;font-family:inherit;
+  font-size:13px;font-weight:800;color:#1E293B;cursor:pointer}
+.cf-chips button:hover{border-color:#1D4ED8;background:#EFF6FF;color:#1D4ED8}
+.cf-status{margin:14px 0 4px;font-size:13.5px;font-weight:800;color:#334155;line-height:1.7}
+.cf-status .cf-src{color:#475569;font-weight:700}
+.cf-busy{color:#1D4ED8}
+.cf-err{color:#B91C1C}
+.cf-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.cf-card{border:2px solid #DBEAFE;border-radius:16px;background:#fff;padding:16px 16px 14px;transition:.16s;min-width:0}
+.cf-card:hover{border-color:#1D4ED8;box-shadow:0 16px 34px -22px rgba(29,78,216,.85);transform:translateY(-2px)}
+.cf-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cf-use{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-case{font-size:16px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.cf-court{font-size:13px;font-weight:800;color:#334155}
+.cf-fails{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-new{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-past{background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-addr{margin-top:8px;font-size:14px;font-weight:700;color:#1E293B;line-height:1.5}
+.cf-money{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #E2E8F0}
+.cf-money>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-money span{font-size:12.5px;font-weight:800;color:#475569}
+.cf-money b{font-size:15.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.cf-money b.low{color:#B91C1C}
+.cf-money b.low i{font-style:normal;font-size:12.5px;color:#DC2626;margin-left:3px}
+.cf-money em{color:#94A3B8;font-style:normal;font-weight:900}
+.cf-acts{display:flex;gap:8px;margin-top:12px}
+.cf-a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:11px 10px;
+  font-size:13.5px;font-weight:900;text-decoration:none;border:1.5px solid transparent}
+.cf-a.r{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.cf-a.r:hover{background:#1D4ED8;color:#fff}
+.cf-a.a{background:#ECFDF5;color:#047857;border-color:#A7F3D0}
+.cf-a.a:hover{background:#059669;color:#fff}
+.cf-empty{grid-column:1/-1;border:2px dashed #CBD5E1;border-radius:16px;padding:26px 20px;text-align:center;
+  font-size:14.5px;font-weight:800;color:#334155;line-height:1.8}
+.cf-empty span{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:#475569}
+.cf-more{margin-top:12px;text-align:center}
+.cf-more button{border:1.5px solid #93C5FD;background:#fff;color:#1D4ED8;border-radius:999px;padding:10px 18px;
+  font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+
+/* ─────────── NPL 5대 회사 ─────────── */
+.npl5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.npl5-card{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;border:2px solid var(--ll-line);
+  border-radius:18px;padding:18px 18px 16px;text-decoration:none;color:inherit;transition:.16s;min-width:0}
+.npl5-card:hover{border-color:var(--ll-blue);box-shadow:0 20px 38px -24px rgba(29,78,216,.85);transform:translateY(-3px)}
+.npl5-mark{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900;
+  background:#EFF6FF;color:#1D4ED8;border:2px solid #BFDBFE}
+.npl5-card.sky .npl5-mark{background:#F0F9FF;color:#0284C7;border-color:#BAE6FD}
+.npl5-card.green .npl5-mark{background:#ECFDF5;color:#047857;border-color:#A7F3D0}
+.npl5-card.violet .npl5-mark{background:#F5F3FF;color:#6D28D9;border-color:#DDD6FE}
+.npl5-card.rose .npl5-mark{background:#FFF1F2;color:#BE123C;border-color:#FECDD3}
+.npl5-body{display:flex;flex-direction:column;gap:3px}
+.npl5-body b{font-size:18.5px;font-weight:900;color:#0F172A;letter-spacing:-.04em}
+.npl5-full{font-size:13px;font-weight:800;color:#475569}
+.npl5-body p{margin:6px 0 0;font-size:14px;font-weight:800;color:#1E3A8A}
+.npl5-note{font-size:13px;font-weight:700;color:#334155;line-height:1.55}
+.npl5-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--ll-blue);color:#fff;
+  border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:900;box-shadow:0 10px 22px -14px var(--ll-blue)}
+.npl5-badge{position:absolute;top:14px;right:14px;background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;
+  border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:900}
+.npl5-foot{margin:14px 0 0;font-size:13px;font-weight:700;color:#475569;line-height:1.7}
+
+/* ─────────── 반응형 ─────────── */
+@media (max-width:1024px){
+  .cf-form{grid-template-columns:1fr 1fr}
+  .cf-form .cf-q{grid-column:1/-1}
+  .cf-go{grid-column:1/-1;width:100%}
+  .hub-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:720px){
+  .cf-list{grid-template-columns:1fr}
+  .hub-tools{grid-template-columns:1fr!important}
+  .hub-tcard{min-height:0!important}
+  .cf-form{grid-template-columns:1fr}
+  .cf-wrap{padding:16px 14px 14px;border-radius:16px}
+}
+
+/* ─────────── 상단 툴바 : 좁은 화면에서 배지를 숨겨 한 줄 유지 ─────────── */
+@media (max-width:1024px){
+  #publicTopbar .la-slot{display:none!important}
+  #publicTopbar .wrap{gap:8px!important}
+  #publicTopbar .cta-group .cta-suf{display:none}
+}
+@media (max-width:640px){
+  #publicTopbar .wrap{flex-wrap:nowrap!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+  #publicTopbar .brand-svc{display:none!important}
+  #publicTopbar .brand .ll-logo{width:96px!important;height:30px!important}
+  #publicTopbar .cta-group{gap:4px!important}
+  #publicTopbar .cta-group .cta{padding:8px 9px!important;font-size:11.5px!important;white-space:nowrap}
+  #publicTopbar .cta-group .cta-pro{display:none!important}
+  [data-la-strip]{padding:10px 12px!important;font-size:13px!important}
+  html,body{overflow-x:hidden}
+}

@@ -2017,7 +2017,7 @@ small{font-size:13px}
 <!-- ===== 2026-12-01 섹터 허브 : 홈 + 7개 섹터 전환 탭 ===== -->
 <nav class="bdnav" id="bdNav" aria-label="섹터 전환">
   <div class="wrap bdnav-in" role="tablist" aria-label="섹터 선택">
-    <button type="button" class="bdnav-t bdnav-home" data-bp="hub" role="tab" aria-selected="false" aria-controls="hub" title="7개 섹터를 한눈에 보는 첫 화면으로 돌아갑니다">
+    <button type="button" class="bdnav-t bdnav-home" data-bp="hub" role="tab" aria-selected="false" aria-controls="hub" title="전체 섹터를 한눈에 보는 첫 화면으로 돌아갑니다">
       <span class="bdnav-ic" aria-hidden="true">←</span>
       <span class="bdnav-tx"><b>전체 섹터</b><small>홈으로</small></span>
     </button>
@@ -2045,6 +2045,14 @@ small{font-size:13px}
     <button type="button" class="bdnav-t" data-bp="s6" role="tab" aria-selected="false" aria-controls="board-partner">
       <span class="bdnav-ic" aria-hidden="true">🏢</span>
       <span class="bdnav-tx"><b>중개사·공매</b><small>제휴·온비드</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="s8" role="tab" aria-selected="false" aria-controls="board-s8">
+      <span class="bdnav-ic" aria-hidden="true">⚖️</span>
+      <span class="bdnav-tx"><b>법원경매 실시간</b><small>전국 60개 법원</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="s9" role="tab" aria-selected="false" aria-controls="board-s9">
+      <span class="bdnav-ic" aria-hidden="true">🏦</span>
+      <span class="bdnav-tx"><b>NPL 5대 회사</b><small>물건 조회 직통</small></span>
     </button>
     <button type="button" class="bdnav-t" data-bp="s7" role="tab" aria-selected="false" aria-controls="promo">
       <span class="bdnav-ic" aria-hidden="true">🎬</span>
@@ -2138,45 +2146,63 @@ small{font-size:13px}
 
     <div class="hub-sec-h">
       <h2>원하는 작업을 바로 고르세요</h2>
-      <span class="hub-sec-note">6개 툴 · 누르면 그 화면만 열립니다</span>
+      <span class="hub-sec-note">9개 진입 카드 · 누르면 바로 그 조회 화면이 열립니다</span>
     </div>
 
-    <div class="hub-tools" id="hubGrid">
-      <a class="hub-tcard t1" href="#board-s1" data-sec="s1">
-        <span class="hub-tcard-ic">🏠</span>
-        <b>싼 물건 찾기</b>
-        <span class="hub-tcard-tag">전국 저평가 경매·공매</span>
-        <em>추천 물건 열기 →</em>
+        <div class="hub-tools" id="hubGrid">
+      <a class="hub-tcard t1" href="#board-s8" data-sec="s8">
+        <span class="hub-tcard-ic">⚖️</span>
+        <b>전국 법원경매 실시간 조회</b>
+        <span class="hub-tcard-tag">법원 · 지역 · 사건번호로 전국 진행 물건</span>
+        <em>바로 조회 →</em>
       </a>
-      <a class="hub-tcard t2" href="#board-s2" data-sec="s2">
-        <span class="hub-tcard-ic">🔎</span>
-        <b>내 주소 분석</b>
-        <span class="hub-tcard-tag">주소·사건번호 → 팩트 → 5종</span>
-        <em>1단계 조회 열기 →</em>
-      </a>
-      <a class="hub-tcard t3" href="#board-s4" data-sec="s4">
-        <span class="hub-tcard-ic">🏦</span>
-        <b>담보 한도 조회</b>
-        <span class="hub-tcard-tag">1금융·2금융·브릿지 한도</span>
-        <em>한도 진단 열기 →</em>
-      </a>
-      <a class="hub-tcard t4" href="#board-s3" data-sec="s3">
-        <span class="hub-tcard-ic">🔥</span>
-        <b>급매 등록·찾기</b>
-        <span class="hub-tcard-tag">투자자 직거래 연결</span>
-        <em>급매 보드 열기 →</em>
-      </a>
-      <a class="hub-tcard t5" href="#board-s6" data-sec="s6">
+      <a class="hub-tcard t2" href="#board-s6" data-sec="s6">
         <span class="hub-tcard-ic">🏛️</span>
-        <b>전국 공매</b>
-        <span class="hub-tcard-tag">온비드 실시간 17개 시·도</span>
-        <em>공매 조회 열기 →</em>
+        <b>온비드 공매 실시간 조회</b>
+        <span class="hub-tcard-tag">전국 17개 시·도 공매 물건</span>
+        <em>바로 조회 →</em>
       </a>
-      <a class="hub-tcard t6" href="#board-s5" data-sec="s5">
+      <a class="hub-tcard t3" href="#board-s9" data-sec="s9">
+        <span class="hub-tcard-ic">🏦</span>
+        <b>NPL 5대 회사 물건 조회</b>
+        <span class="hub-tcard-tag">유암코 · 우리금융F&amp;I · 하나F&amp;I · 대신F&amp;I · 키움F&amp;I</span>
+        <em>바로 조회 →</em>
+      </a>
+      <a class="hub-tcard t4" href="#board-s2" data-sec="s2">
+        <span class="hub-tcard-ic">🔍</span>
+        <b>주소·사건번호 팩트 조회</b>
+        <span class="hub-tcard-tag">건축물대장 · 실거래 실측 → 5종 분석</span>
+        <em>5종 분석 →</em>
+      </a>
+      <a class="hub-tcard t5" href="#board-s1" data-sec="s1">
+        <span class="hub-tcard-ic">🎯</span>
+        <b>추천 물건 16건</b>
+        <span class="hub-tcard-tag">시세 대비 저평가 경매·공매·급매</span>
+        <em>목록 열기 →</em>
+      </a>
+      <a class="hub-tcard t6" href="#board-s3" data-sec="s3">
+        <span class="hub-tcard-ic">🔥</span>
+        <b>급매 매칭</b>
+        <span class="hub-tcard-tag">투자자 직거래 연결</span>
+        <em>급매 보드 →</em>
+      </a>
+      <a class="hub-tcard t7" href="#board-s4" data-sec="s4">
+        <span class="hub-tcard-ic">💰</span>
+        <b>담보·자금 한도</b>
+        <span class="hub-tcard-tag">1금융 · 2금융 · 브릿지 한도 진단</span>
+        <em>한도 조회 →</em>
+      </a>
+      <a class="hub-tcard t8" href="#board-s5" data-sec="s5">
         <span class="hub-tcard-ic">🤝</span>
         <b>공동투자</b>
         <span class="hub-tcard-tag">관심만 먼저 접수</span>
-        <em>관심 접수 열기 →</em>
+        <em>관심 접수 →</em>
+      </a>
+      <a class="hub-tcard t9" href="./analyzer.html" target="_blank" rel="noopener">
+        <span class="hub-tcard-ic">🧮</span>
+        <b>RE:NPL Pro 계산기</b>
+        <span class="hub-tcard-tag">9개 분석 화면 · A4 1장 리포트</span>
+        <em>계산기 열기 →</em>
       </a>
     </div>
 
@@ -2188,12 +2214,10 @@ small{font-size:13px}
       <a href="./analyzer.html#calc5" target="_blank" rel="noopener">🧮 RE:NPL Pro 계산기</a>
     </div>
 
-    <div class="hub-new" id="hubNew">
-      <div class="hub-new-h">
-        <b>🆕 오늘의 NEW 신규 3건</b>
-        <a href="#board-s1">추천 물건 전체 보기 →</a>
-      </div>
-      <div class="hub-new-list" id="hubNewList"><!-- JS 렌더 --></div>
+        <div class="hub-newline" id="hubNewline">
+      <b>🆕 오늘의 NEW <span id="hubNewCount">3</span>건</b>
+      <span>새로 올라온 물건은 <b>추천 물건</b> 화면 맨 앞에 붙어 있습니다.</span>
+      <a href="#board-s1" data-sec="s1">추천 물건에서 보기 →</a>
     </div>
 
     <p class="hub-foot-note">※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다. 최종 확인은 법원 열람과 현장 임장으로 하세요.</p>
@@ -2221,6 +2245,47 @@ small{font-size:13px}
 })();
 </script>
 <!-- SECTORS:HUB:END -->
+
+<!-- ==================== 섹터 8 : 전국 법원경매 실시간 조회 ==================== -->
+<section class="sec bpanel" id="board-s8" data-bp="s8" role="tabpanel" aria-label="전국 법원경매 실시간 조회">
+  <div class="wrap">
+    <div class="ph-head">
+      <div class="ph-lead">
+        <span class="ph-eyebrow"><i></i>대법원 법원경매정보 · 실시간</span>
+        <h1>⚖️ 전국 법원경매 <em>실시간 조회</em> <span class="hl" style="margin-left:8px">17개 시·도 · 60개 법원</span></h1>
+      </div>
+      <div class="ph-stats" aria-label="안내">
+        <div><b>전국</b><span>60개 법원</span></div>
+        <div><b>실시간</b><span>법원경매정보</span></div>
+        <div><b>30분</b><span>캐시 갱신</span></div>
+        <div><b>무료</b><span>목록 조회</span></div>
+      </div>
+    </div>
+    <div class="cf-wrap" id="cfHost"></div>
+    <p class="npl5-foot" style="margin-top:14px">※ 감정가·최저가·유찰 횟수·매각기일은 대법원 법원경매정보를 정리한 <b>경매마당</b> 자료입니다.
+      기일 전 변경·취하가 있으니 입찰 전 법원 공고로 다시 확인하세요. 권리분석·경매배당 계산은 <b>RE:NPL Pro</b>에서 이어집니다.</p>
+  </div>
+</section>
+
+<!-- ==================== 섹터 9 : NPL 5대 회사 물건 조회 ==================== -->
+<section class="sec bpanel" id="board-s9" data-bp="s9" role="tabpanel" aria-label="NPL 5대 회사 물건 조회">
+  <div class="wrap">
+    <div class="ph-head">
+      <div class="ph-lead">
+        <span class="ph-eyebrow"><i></i>NPL 담보물건 직통</span>
+        <h1>🏦 NPL 5대 회사 <em>물건 조회</em></h1>
+      </div>
+      <div class="ph-stats" aria-label="안내">
+        <div><b>5개사</b><span>자산관리회사</span></div>
+        <div><b>직통</b><span>물건 조회 페이지</span></div>
+        <div><b>감정가</b><span>목록 공개</span></div>
+        <div><b>24/7</b><span>언제든 조회</span></div>
+      </div>
+    </div>
+    <div id="npl5Host"></div>
+  </div>
+</section>
+
 <!-- ============ 첫 화면 = 옥션원 스타일 포털 대시보드 ============ -->
 <section class="ph bpanel" id="top" data-bp="s1" role="tabpanel" aria-label="추천 물건">
   <div class="wrap">
@@ -8026,14 +8091,32 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* =====================================================================
      섹터 전환 : 메인 허브(hub) + 7개 섹터(s1~s7)
      ===================================================================== */
-  var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
+  var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];
   var SEC_NAME = {
     hub: '전체 섹터', s1: '추천 물건', s2: '주소 조회·5종 분석', s3: '급매 매칭',
-    s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '소개영상·정회원·서류·의뢰'
+    s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '소개영상·정회원·서류·의뢰',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
-    s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7'
+    s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9',
+    s8: '#board-s8', s9: '#board-s9'
   };
   /* 주소창 해시 → 섹터. 예전 주소(#board-b1 등)와 본문 앵커(#diag5·#docs 등)도 그대로 살립니다. */
   var SEC_ALIAS = {
@@ -8045,7 +8128,25 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-b5': 's6', 'board-s6': 's6', 'board-partner': 's6', 'onbid': 's6',
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
-    'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7'
+    'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9'
   };
   var curSec = 'hub';
 
@@ -13011,7 +13112,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
   function isAuthorized() { return isAdmin() || isMember(); }
   function stateLabel() {
-    if (isAdmin()) return { cls: 'admin', icon: '👑', text: '관리자 모드' };
+    if (isAdmin()) return { cls: 'admin', icon: '', text: '관리자' };
     if (isMember()) return { cls: 'member', icon: '💎', text: '정회원' };
     return { cls: 'guest', icon: '🔒', text: '비회원 · 보기 전용' };
   }
@@ -13027,12 +13128,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '.la-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;border:1.5px solid transparent}',
       '.la-chip.guest{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}',
       '.la-chip.member{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}',
-      '.la-chip.admin{background:#FEF9C3;color:#92400E;border-color:#FDE68A}',
+      '.la-chip.admin{background:transparent;color:#475569;border-color:transparent;font-weight:700;font-size:12px;padding:2px 2px;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:3px}',
       '.la-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:10px;border:1.5px solid #CBD5E1;background:#fff;color:#1E293B;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;text-decoration:none}',
       '.la-btn:hover{background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8}',
       '.la-btn.join{background:#1D4ED8;border-color:#1D4ED8;color:#fff}',
       '.la-btn.join:hover{background:#1E40AF;color:#fff}',
       '.la-btn b{font-weight:900}',
+      '.la-guestlink{display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#475569;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px;white-space:nowrap}',
+      '.la-guestlink:hover{color:#1D4ED8}',
       /* 비회원 안내 띠 */
       '.la-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFF7ED;border:1.5px solid #FED7AA;border-left:5px solid #EA580C;border-radius:12px;padding:10px 14px;margin:0 0 14px;color:#9A3412;font-size:13px;font-weight:700;line-height:1.6}',
       '.la-strip b{color:#7C2D12;font-weight:900}',
@@ -13062,7 +13165,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '.ph-head{background:linear-gradient(135deg,#EFF6FF 0%,#FFFFFF 72%)!important;border:1.5px solid #BFDBFE!important;border-left:5px solid #1D4ED8!important;border-radius:16px!important;padding:18px 22px!important;box-shadow:0 16px 36px -32px rgba(29,78,216,.9);align-items:center!important}',
       '.ph-head h1{color:#0F172A!important}',
       '.ph-eyebrow{color:#1E3A8A!important;font-weight:900!important}',
-      '@media print{.la-slot,.la-strip,.la-mask,.la-toast{display:none!important}}'
+      '@media print{.la-slot,.la-strip,.la-mask,.la-toast{display:none!important}}',
+      /* 상단 툴바 한 줄 유지 (2026-12-01) */
+      '#publicTopbar .wrap{flex-wrap:nowrap!important;gap:10px!important;align-items:center!important}',
+      '#publicTopbar .topnav{min-width:0;overflow:hidden}',
+      '#publicTopbar .cta-group{display:flex!important;flex:0 0 auto;gap:6px!important;align-items:center!important}',
+      '.la-slot{display:inline-flex!important;flex:0 0 auto;align-items:center;gap:4px!important;margin-right:2px!important}',
+      '.la-chip{white-space:nowrap!important}',
+      /* 비회원 안내 띠는 검색창과 같은 줄에 끼지 않게 자기 줄을 씁니다 */
+      '[data-la-strip]{flex:0 0 100%!important;width:100%!important;box-sizing:border-box!important;margin:0 0 14px 0!important}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
@@ -13088,13 +13199,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var h = '<span class="la-slot" data-la-slot>' +
       '<span class="la-chip ' + s.cls + '">' + s.icon + ' ' + s.text + '</span>';
     if (s.cls === 'guest') {
-      h += '<button type="button" class="la-btn" data-la="login">🔑 관리자 로그인</button>' +
-        '<a class="la-btn join" data-la="join" href="' + joinHref() + '">💎 정회원 가입 <b>월 ' + JOIN_PRICE + '</b></a>';
+      // 상단 툴바가 두 줄로 처지지 않게 — 배지만 작게 두고, 가입·로그인은 아래 안내 띠에서 받습니다.
+      h += '<span class="la-guestlink" data-la="login" role="button" tabindex="0" title="관리자 PIN으로 로그인">로그인</span>';
     } else if (s.cls === 'member') {
       h += '<button type="button" class="la-btn" data-la="logout">로그아웃</button>';
     } else {
-      h += '<a class="la-btn join" data-la="join" href="' + joinHref() + '">💎 정회원 안내</a>' +
-        '<button type="button" class="la-btn" data-la="logout">관리자 해제</button>';
+      h += '<button type="button" class="la-btn" data-la="logout" style="background:transparent;border:0;color:#64748B;font-size:12px;font-weight:700;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;box-shadow:none">로그아웃</button>';
     }
     return h + '</span>';
   }
@@ -13356,5 +13466,473 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <!-- LLANO_AUTH_END -->
+<!-- LLANO_PLUS_START -->
+<style id="llano-plus-style">
+/* LLANO — 가독성·카드 테마 (src/llano_plus.css) */
+/* ============================================================================
+   LLANO — 2026-12-01 산뜻한 화이트 + 스카이블루/에메랄드 테마 · 가독성 보정
+   + 법원경매 실시간 조회 · NPL 5대 회사 카드 스타일
+   ----------------------------------------------------------------------------
+   · 작고 흐린 회색 글씨(10~11.5px, #94A3B8/#64748B)를 본문 13~15px·#334155 로 올립니다.
+   · 카드 테두리·제목·부제·[바로 조회 →] 배지를 또렷하게 잡아 1초에 구분되게 합니다.
+   ========================================================================== */
+
+/* ─────────── 공통 가독성 ─────────── */
+:root{--ll-ink:#0F172A;--ll-ink2:#1E293B;--ll-body:#334155;--ll-line:#CBD5E1;--ll-line2:#93C5FD;
+      --ll-blue:#1D4ED8;--ll-blue2:#2563EB;--ll-sky:#0EA5E9;--ll-emerald:#059669;--ll-emerald2:#10B981}
+
+body.ll-plus{color:var(--ll-body)}
+body.ll-plus .muted{color:#475569!important}
+body.ll-plus .tiny{font-size:13px!important;color:#475569!important;line-height:1.55}
+body.ll-plus .small{font-size:13.5px!important;line-height:1.65}
+body.ll-plus .small.muted,body.ll-plus .muted.small{color:#334155!important}
+body.ll-plus .sub,body.ll-plus .hint,body.ll-plus .note{font-size:13.5px!important;color:#334155!important}
+body.ll-plus .chip{font-size:13px!important;font-weight:800!important;color:#1E3A8A!important;background:#EFF6FF!important;border:1px solid #BFDBFE!important}
+body.ll-plus .tag{font-size:13px!important;font-weight:800!important}
+body.ll-plus p,body.ll-plus li{line-height:1.7}
+body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-weight:800!important;color:#1E293B!important}
+
+/* ─────────── 메인 허브 진입 카드 ─────────── */
+.hub-tools{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.hub-tcard{border:2px solid var(--ll-line)!important;border-radius:18px!important;background:#fff!important;
+  box-shadow:0 6px 18px rgba(15,23,42,.08)!important;padding:20px 20px 18px!important;gap:8px!important;min-height:168px!important}
+.hub-tcard:before{height:6px!important}
+.hub-tcard:hover,.hub-tcard:focus-visible{border-color:var(--ll-blue)!important;
+  box-shadow:0 20px 38px -18px rgba(29,78,216,.55)!important;transform:translateY(-3px)}
+.hub-tcard-ic{width:58px!important;height:58px!important;font-size:29px!important;border-radius:15px!important;
+  border:2px solid var(--ac-bd)!important;box-shadow:inset 0 0 0 1px #fff}
+.hub-tcard b{font-size:20.5px!important;font-weight:900!important;color:var(--ll-ink)!important;letter-spacing:-.045em}
+.hub-tcard span.hub-tcard-tag{font-size:14px!important;font-weight:800!important;color:var(--ll-body)!important}
+.hub-tcard em{margin-top:auto!important;align-self:flex-start!important;display:inline-flex!important;align-items:center!important;gap:6px;
+  font-size:13.5px!important;font-weight:900!important;color:#fff!important;background:var(--ac);
+  border-radius:999px;padding:8px 14px;box-shadow:0 8px 18px -10px var(--ac)}
+.hub-tcard.t7{--ac:#0EA5E9;--ac-bg:#F0F9FF;--ac-bd:#7DD3FC}
+.hub-tcard.t8{--ac:#0891B2;--ac-bg:#ECFEFF;--ac-bd:#A5F3FC}
+.hub-tcard.t9{--ac:#059669;--ac-bg:#ECFDF5;--ac-bd:#6EE7B7}
+
+/* 오늘의 NEW 요약(목록 대신 숫자 배지) */
+.hub-newline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#F0F9FF,#FFFFFF);
+  border:1.5px solid #BAE6FD;border-left:5px solid #0EA5E9;border-radius:16px;padding:14px 18px;margin:14px 0 0}
+.hub-newline b{font-size:15px;font-weight:900;color:#0F172A}
+.hub-newline span{font-size:13.5px;font-weight:700;color:#334155}
+.hub-newline a{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:#0EA5E9;color:#fff;border-radius:999px;
+  padding:9px 16px;font-size:13.5px;font-weight:900;text-decoration:none}
+.hub-newline a:hover{background:#0284C7}
+
+/* ─────────── 법원경매 실시간 조회 패널 ─────────── */
+.cf-wrap{background:#fff;border:1.5px solid #BFDBFE;border-radius:20px;padding:22px 22px 18px;box-shadow:0 18px 40px -32px rgba(29,78,216,.75)}
+.cf-form{display:grid;grid-template-columns:150px 210px minmax(0,1fr) auto;gap:10px;align-items:end}
+.cf-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cf-f>span{font-size:13px;font-weight:900;color:#1E3A8A;letter-spacing:-.01em}
+.cf-f select,.cf-f input{height:50px;border:2px solid #93C5FD;border-radius:12px;background:#fff;padding:0 13px;
+  font-family:inherit;font-size:15px;font-weight:800;color:#0F172A;min-width:0;width:100%}
+.cf-f select:focus,.cf-f input:focus{outline:none;border-color:#1D4ED8;box-shadow:0 0 0 4px rgba(29,78,216,.16)}
+.cf-f input::placeholder{color:#64748B;font-weight:700}
+.cf-go{height:50px;border:0;border-radius:12px;background:#1D4ED8;color:#fff;font-family:inherit;font-size:15.5px;font-weight:900;
+  padding:0 22px;cursor:pointer;white-space:nowrap;box-shadow:0 12px 24px -14px rgba(29,78,216,.9)}
+.cf-go:hover{background:#1E40AF}
+.cf-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
+.cf-chips button{border:1.5px solid #CBD5E1;background:#F8FAFC;border-radius:999px;padding:7px 13px;font-family:inherit;
+  font-size:13px;font-weight:800;color:#1E293B;cursor:pointer}
+.cf-chips button:hover{border-color:#1D4ED8;background:#EFF6FF;color:#1D4ED8}
+.cf-status{margin:14px 0 4px;font-size:13.5px;font-weight:800;color:#334155;line-height:1.7}
+.cf-status .cf-src{color:#475569;font-weight:700}
+.cf-busy{color:#1D4ED8}
+.cf-err{color:#B91C1C}
+.cf-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.cf-card{border:2px solid #DBEAFE;border-radius:16px;background:#fff;padding:16px 16px 14px;transition:.16s;min-width:0}
+.cf-card:hover{border-color:#1D4ED8;box-shadow:0 16px 34px -22px rgba(29,78,216,.85);transform:translateY(-2px)}
+.cf-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cf-use{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-case{font-size:16px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.cf-court{font-size:13px;font-weight:800;color:#334155}
+.cf-fails{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-new{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-past{background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900}
+.cf-addr{margin-top:8px;font-size:14px;font-weight:700;color:#1E293B;line-height:1.5}
+.cf-money{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #E2E8F0}
+.cf-money>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-money span{font-size:12.5px;font-weight:800;color:#475569}
+.cf-money b{font-size:15.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.cf-money b.low{color:#B91C1C}
+.cf-money b.low i{font-style:normal;font-size:12.5px;color:#DC2626;margin-left:3px}
+.cf-money em{color:#94A3B8;font-style:normal;font-weight:900}
+.cf-acts{display:flex;gap:8px;margin-top:12px}
+.cf-a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:11px 10px;
+  font-size:13.5px;font-weight:900;text-decoration:none;border:1.5px solid transparent}
+.cf-a.r{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.cf-a.r:hover{background:#1D4ED8;color:#fff}
+.cf-a.a{background:#ECFDF5;color:#047857;border-color:#A7F3D0}
+.cf-a.a:hover{background:#059669;color:#fff}
+.cf-empty{grid-column:1/-1;border:2px dashed #CBD5E1;border-radius:16px;padding:26px 20px;text-align:center;
+  font-size:14.5px;font-weight:800;color:#334155;line-height:1.8}
+.cf-empty span{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:#475569}
+.cf-more{margin-top:12px;text-align:center}
+.cf-more button{border:1.5px solid #93C5FD;background:#fff;color:#1D4ED8;border-radius:999px;padding:10px 18px;
+  font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+
+/* ─────────── NPL 5대 회사 ─────────── */
+.npl5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.npl5-card{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;border:2px solid var(--ll-line);
+  border-radius:18px;padding:18px 18px 16px;text-decoration:none;color:inherit;transition:.16s;min-width:0}
+.npl5-card:hover{border-color:var(--ll-blue);box-shadow:0 20px 38px -24px rgba(29,78,216,.85);transform:translateY(-3px)}
+.npl5-mark{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900;
+  background:#EFF6FF;color:#1D4ED8;border:2px solid #BFDBFE}
+.npl5-card.sky .npl5-mark{background:#F0F9FF;color:#0284C7;border-color:#BAE6FD}
+.npl5-card.green .npl5-mark{background:#ECFDF5;color:#047857;border-color:#A7F3D0}
+.npl5-card.violet .npl5-mark{background:#F5F3FF;color:#6D28D9;border-color:#DDD6FE}
+.npl5-card.rose .npl5-mark{background:#FFF1F2;color:#BE123C;border-color:#FECDD3}
+.npl5-body{display:flex;flex-direction:column;gap:3px}
+.npl5-body b{font-size:18.5px;font-weight:900;color:#0F172A;letter-spacing:-.04em}
+.npl5-full{font-size:13px;font-weight:800;color:#475569}
+.npl5-body p{margin:6px 0 0;font-size:14px;font-weight:800;color:#1E3A8A}
+.npl5-note{font-size:13px;font-weight:700;color:#334155;line-height:1.55}
+.npl5-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--ll-blue);color:#fff;
+  border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:900;box-shadow:0 10px 22px -14px var(--ll-blue)}
+.npl5-badge{position:absolute;top:14px;right:14px;background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;
+  border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:900}
+.npl5-foot{margin:14px 0 0;font-size:13px;font-weight:700;color:#475569;line-height:1.7}
+
+/* ─────────── 반응형 ─────────── */
+@media (max-width:1024px){
+  .cf-form{grid-template-columns:1fr 1fr}
+  .cf-form .cf-q{grid-column:1/-1}
+  .cf-go{grid-column:1/-1;width:100%}
+  .hub-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:720px){
+  .cf-list{grid-template-columns:1fr}
+  .hub-tools{grid-template-columns:1fr!important}
+  .hub-tcard{min-height:0!important}
+  .cf-form{grid-template-columns:1fr}
+  .cf-wrap{padding:16px 14px 14px;border-radius:16px}
+}
+
+/* ─────────── 상단 툴바 : 좁은 화면에서 배지를 숨겨 한 줄 유지 ─────────── */
+@media (max-width:1024px){
+  #publicTopbar .la-slot{display:none!important}
+  #publicTopbar .wrap{gap:8px!important}
+  #publicTopbar .cta-group .cta-suf{display:none}
+}
+@media (max-width:640px){
+  #publicTopbar .wrap{flex-wrap:nowrap!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+  #publicTopbar .brand-svc{display:none!important}
+  #publicTopbar .brand .ll-logo{width:96px!important;height:30px!important}
+  #publicTopbar .cta-group{gap:4px!important}
+  #publicTopbar .cta-group .cta{padding:8px 9px!important;font-size:11.5px!important;white-space:nowrap}
+  #publicTopbar .cta-group .cta-pro{display:none!important}
+  [data-la-strip]{padding:10px 12px!important;font-size:13px!important}
+  html,body{overflow-x:hidden}
+}
+</style>
+<script>
+/* LLANO — 법원경매 실시간 조회 · NPL 5대 회사 (src/court_search.js) */
+/* ============================================================================
+   LLANO — 전국 법원경매 실시간 조회 + NPL 5대 회사 물건 조회 (2026-12-01)
+   ----------------------------------------------------------------------------
+   · 경매마당 API(법원경매정보)를 llano-api Worker(/madangs/list)로 중계해
+     시·도 · 법원 · 사건번호 · 주소 키워드로 전국 진행 물건을 바로 찾습니다.
+   · 결과 카드마다 [📑 권리분석] [📊 경매·배당] 으로 분석기(analyzer.html)에
+     주소·사건번호를 넘겨 그 화면이 바로 열리게 합니다(회원 잠금은 분석기가 판단).
+   · NPL 5대 회사(유암코·우리금융F&I·하나F&I·대신F&I·키움F&I)의 '물건 조회' 직통
+     페이지를 그대로 엽니다. 공개 목록이 없거나 접속이 막힌 곳은 그 사실을 표시합니다.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var API = (function () {
+    try {
+      var v = (global.LLANO_API_BASE || (global.localStorage && localStorage.getItem('llanoApiBase')) || '').toString().trim();
+      return (v || 'https://llano-api.djh22321.workers.dev').replace(/\/+$/, '');
+    } catch (e) { return 'https://llano-api.djh22321.workers.dev'; }
+  })();
+
+  var SIDO = [
+    ['', '전국'], ['11', '서울'], ['26', '부산'], ['27', '대구'], ['28', '인천'], ['30', '대전'],
+    ['31', '울산'], ['36', '세종'], ['41', '경기'], ['51', '강원'], ['43', '충북'], ['44', '충남'],
+    ['52', '전북'], ['12', '광주·전남'], ['47', '경북'], ['48', '경남'], ['50', '제주']
+  ];
+
+  /* 2026-12-01 확인: 대표 5개 회사의 '물건 조회' 페이지.
+     verified=false 는 이 환경에서 사이트가 자동·해외 접속을 막아 화면 확인만 못한 경우입니다. */
+  var NPL5 = [
+    {
+      key: 'uamco', name: '유암코', full: '연합자산관리', tone: 'blue', mark: '유',
+      url: 'https://www.uamco.co.kr/',
+      where: '매각자산정보 → 담보부채권',
+      note: '사이트가 자동·해외 접속을 차단합니다. 휴대폰에서는 정상 조회됩니다.',
+      verified: false
+    },
+    {
+      key: 'woori', name: '우리금융F&I', full: '우리금융에프엔아이', tone: 'sky', mark: '우',
+      url: 'https://woorifni.co.kr/sub/thing/list.html',
+      where: 'NPL 담보물건 · 추천물건',
+      note: '물건종류·면적·지역으로 담보물건을 바로 검색합니다.',
+      verified: true
+    },
+    {
+      key: 'hana', name: '하나F&I', full: '하나에프엔아이', tone: 'green', mark: '하',
+      url: 'http://www.hanafni.com/html/npl/2npl.jsp',
+      where: '경매물건 검색(HNIS)',
+      note: '경매 진행·예정 담보부동산을 지역·용도·감정가로 검색합니다.',
+      verified: true
+    },
+    {
+      key: 'daishin', name: '대신F&I', full: '대신에프엔아이', tone: 'violet', mark: '대',
+      url: 'https://fg.daishin.com/group/group/child/child_info2.html',
+      where: '계열사 안내(공개 물건목록 없음)',
+      note: '공개 매각물건 목록이 없습니다. 담당자 문의 또는 아래 경매마당·온비드에서 담보물건을 확인하세요.',
+      verified: false
+    },
+    {
+      key: 'kiwoom', name: '키움F&I', full: '키움에프엔아이', tone: 'rose', mark: '키',
+      url: 'https://www.kiwoomfni.com/HAI3002/',
+      where: '보유자산정보 · 경매물건',
+      note: '사건번호·법원·감정가·최저가·기일까지 표로 조회합니다.',
+      verified: true
+    }
+  ];
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function money(v) {
+    var x = Math.round(Number(v) || 0);
+    if (!x) return '—';
+    var eok = Math.floor(x / 100000000), man = Math.round((x % 100000000) / 10000);
+    if (eok && man) return eok + '억 ' + man.toLocaleString('ko-KR') + '만';
+    return eok ? eok + '억' : man.toLocaleString('ko-KR') + '만';
+  }
+  function isPast(v) {
+    var s = String(v || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var n = new Date();
+    var today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    return s < today;
+  }
+  function dday(v) {
+    var s = String(v || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s || '—';
+    var t = new Date(s + 'T00:00:00+09:00').getTime();
+    var now = new Date();
+    var today = new Date(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + 'T00:00:00+09:00').getTime();
+    var diff = Math.round((t - today) / 86400000);
+    return s.slice(5).replace('-', '.') + (diff === 0 ? ' (오늘)' : diff > 0 ? ' (D-' + diff + ')' : '');
+  }
+  function analyzerLink(it, view) {
+    var q = 'addr=' + encodeURIComponent(it.addr || '') + '&case=' + encodeURIComponent(it.caseNo || '');
+    if (view === 'rights') return 'analyzer.html?' + q + '&view=rights#rights';
+    return 'analyzer.html?' + q + '&view=auction#auction';
+  }
+
+  /* ─────────────────────────── 법원경매 실시간 패널 ─────────────────────────── */
+  function markup() {
+    return '' +
+      '<form class="cf-form" id="cfForm" autocomplete="off">' +
+        '<label class="cf-f"><span>시·도</span><select id="cfSido">' +
+          SIDO.map(function (s) { return '<option value="' + s[0] + '">' + esc(s[1]) + '</option>'; }).join('') +
+        '</select></label>' +
+        '<label class="cf-f"><span>법원</span><select id="cfCourt"><option value="">전체 법원</option></select></label>' +
+        '<label class="cf-f cf-q"><span>사건번호 · 주소 · 단지/동 이름</span>' +
+          '<input id="cfQ" type="search" placeholder="예: 2025타경838 · 인천 부평구 청천동 176 · 송내대우아파트" /></label>' +
+        '<button class="cf-go" type="submit">⚖️ 전국 경매 조회</button>' +
+      '</form>' +
+      '<div class="cf-chips" id="cfChips">' +
+        '<button type="button" data-cfq="2025타경838">2025타경838</button>' +
+        '<button type="button" data-cfq="2026타경344">2026타경344</button>' +
+        '<button type="button" data-cfq="서울 강남구 아파트">서울 강남구 아파트</button>' +
+        '<button type="button" data-cfq="인천 부평구">인천 부평구</button>' +
+      '</div>' +
+      '<div class="cf-status" id="cfStatus">법원경매정보(경매마당) 실시간 · 매각기일이 오늘 이후인 진행 물건</div>' +
+      '<div class="cf-list" id="cfList"></div>' +
+      '<div class="cf-more" id="cfMore"></div>';
+  }
+
+  function fillCourts(courts) {
+    var sel = $('#cfCourt');
+    if (!sel || sel.dataset.filled) return;
+    sel.dataset.filled = '1';
+    sel.innerHTML = '<option value="">전체 법원</option>' + courts.map(function (c) {
+      return '<option value="' + esc(c.code) + '">' + esc(c.name) + '</option>';
+    }).join('');
+  }
+
+  function loadCodes() {
+    fetch(API + '/madangs/codes', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok && j.courts) fillCourts(j.courts); })
+      .catch(function () { /* 법원 목록이 없어도 검색은 됩니다 */ });
+  }
+
+  function card(it) {
+    var ratio = it.ratio ? ' <i>' + it.ratio + '%</i>' : '';
+    return '<article class="cf-card">' +
+      '<div class="cf-ch">' +
+        '<span class="cf-use">' + esc(it.use || '물건') + '</span>' +
+        '<b class="cf-case">' + esc(it.caseNo || '') + '</b>' +
+        '<span class="cf-court">' + esc(it.court || '') + '</span>' +
+        (it.fails > 0 ? '<span class="cf-fails">' + it.fails + '회 유찰</span>' : '<span class="cf-new">신건</span>') +
+        (isPast(it.bidDate) ? '<span class="cf-past">기일 지남</span>' : '') +
+      '</div>' +
+      '<div class="cf-addr">' + esc(it.addr || '') + '</div>' +
+      '<div class="cf-money">' +
+        '<div><span>감정가</span><b>' + money(it.appraisal) + '</b></div>' +
+        '<em>→</em>' +
+        '<div><span>최저가</span><b class="low">' + money(it.low) + ratio + '</b></div>' +
+        '<div><span>매각기일</span><b>' + esc(dday(it.bidDate)) + '</b></div>' +
+      '</div>' +
+      '<div class="cf-acts">' +
+        '<a class="cf-a r" href="' + analyzerLink(it, 'rights') + '" data-gate="권리분석">📑 권리분석</a>' +
+        '<a class="cf-a a" href="' + analyzerLink(it, 'auction') + '" data-gate="경매·배당">📊 경매·배당</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderList(j, append) {
+    var list = $('#cfList');
+    if (!list) return;
+    if (!j || j.ok !== true) {
+      list.innerHTML = '<div class="cf-empty">' + esc((j && (j.error || j.reason)) || '조회 결과가 없습니다.') +
+        '<span>경매마당은 진행 중(매각기일이 오늘 이후)인 물건만 보여 줍니다. 기일이 지난 사건은 법원경매정보에서 확인하세요.</span></div>';
+      var more0 = $('#cfMore'); if (more0) more0.innerHTML = '';
+      return;
+    }
+    var items = (j.items || []).slice();
+    // 기일이 남은 물건을 먼저, 지난 기일은 뒤로 — 사건번호가 여러 법원에 있을 때 헷갈리지 않게.
+    items.sort(function (a, b) {
+      var pa = isPast(a.bidDate) ? 1 : 0, pb = isPast(b.bidDate) ? 1 : 0;
+      return pa - pb || String(a.bidDate).localeCompare(String(b.bidDate));
+    });
+    var html = items.map(card).join('');
+    if (append) list.insertAdjacentHTML('beforeend', html);
+    else list.innerHTML = html;
+    if (!items.length) {
+      list.innerHTML = '<div class="cf-empty">조건에 맞는 진행 물건이 없습니다.<span>지역을 넓히거나 사건번호·지번으로 다시 찾아보세요.</span></div>';
+    }
+    var more = $('#cfMore');
+    if (more) {
+      var canMore = j.mode !== 'case' && items.length >= (j.items.length) && j.partial && j.total > j.scanned;
+      more.innerHTML = canMore
+        ? '<button type="button" id="cfMoreBtn">법원경매정보에서 더 보기 →</button>'
+        : '';
+      if (canMore) {
+        var b = $('#cfMoreBtn');
+        if (b) b.onclick = function () { global.open('https://www.courtauction.go.kr/', '_blank', 'noopener'); };
+      }
+    }
+  }
+
+  var state = { page: 1, busy: false };
+
+  function search(opts) {
+    opts = opts || {};
+    if (state.busy) return;
+    var q = $('#cfQ') ? $('#cfQ').value.trim() : '';
+    var sido = $('#cfSido') ? $('#cfSido').value : '';
+    var court = $('#cfCourt') ? $('#cfCourt').value : '';
+    var st = $('#cfStatus');
+    state.busy = true;
+    if (st) st.innerHTML = '<b class="cf-busy">⚖️ 전국 법원경매 목록을 불러오는 중입니다…</b>';
+    var url = API + '/madangs/list?' + [
+      'q=' + encodeURIComponent(q),
+      'sido=' + encodeURIComponent(sido),
+      'court=' + encodeURIComponent(court),
+      'rows=20'
+    ].join('&');
+    fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        state.busy = false;
+        renderList(j);
+        if (st) {
+          if (j && j.ok) {
+            var bits = ['⚖️ <b>' + (j.mode === 'case' ? '사건번호 일치 ' + (j.total || 0) + '건' : '검색 ' + (j.total || 0) + '건 중 ' + (j.items || []).length + '건 표시') + '</b>'];
+            if (j.notes && j.notes.length) bits.push(esc(j.notes.join(' · ')));
+            if (j.partial) bits.push('최근 기일순 ' + j.scanned + '건을 살펴 찾은 결과입니다');
+            bits.push('<span class="cf-src">출처: 경매마당 API · 대법원 법원경매정보</span>');
+            st.innerHTML = bits.join(' · ');
+          } else {
+            st.innerHTML = '<b class="cf-err">' + esc((j && (j.error || j.reason)) || '조회에 실패했습니다.') + '</b>';
+          }
+        }
+      })
+      .catch(function (e) {
+        state.busy = false;
+        renderList(null);
+        if (st) st.innerHTML = '<b class="cf-err">조회 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.</b> (' + esc(e && e.message || 'network') + ')';
+      });
+  }
+
+  function mountCourt(host) {
+    if (!host || host.dataset.mounted) return;
+    host.dataset.mounted = '1';
+    host.innerHTML = markup();
+    loadCodes();
+    var form = $('#cfForm');
+    if (form) form.onsubmit = function (e) { e.preventDefault(); search(); };
+    Array.prototype.forEach.call(host.querySelectorAll('[data-cfq]'), function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute('data-cfq');
+        var inp = $('#cfQ');
+        if (inp) inp.value = v;
+        search();
+      };
+    });
+    var sido = $('#cfSido');
+    if (sido) sido.onchange = function () { search(); };
+    var court = $('#cfCourt');
+    if (court) court.onchange = function () { search(); };
+  }
+
+  /* ─────────────────────────── NPL 5대 회사 패널 ─────────────────────────── */
+  function nplMarkup() {
+    return '<div class="npl5-grid">' + NPL5.map(function (c) {
+      return '<a class="npl5-card ' + c.tone + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="npl5-mark">' + esc(c.mark) + '</span>' +
+        '<div class="npl5-body">' +
+          '<b>' + esc(c.name) + '</b>' +
+          '<span class="npl5-full">' + esc(c.full) + '</span>' +
+          '<p>' + esc(c.where) + '</p>' +
+          '<span class="npl5-note">' + esc(c.note || '') + '</span>' +
+        '</div>' +
+        '<span class="npl5-go">물건 조회 →</span>' +
+        (c.verified ? '' : '<span class="npl5-badge">접속 제한</span>') +
+      '</a>';
+    }).join('') + '</div>' +
+    '<p class="npl5-foot">※ 각 회사가 공개한 담보물건 목록으로 바로 이동합니다. 감정가·채권최고액·진행 기일은 회사 목록과 법원 공고를 함께 확인하세요. ' +
+      '공개 목록이 없는 회사는 담당 창구에 문의해야 합니다.</p>';
+  }
+
+  function mountNpl5(host) {
+    if (!host) return;
+    host.innerHTML = nplMarkup();
+  }
+
+  global.CourtSearch = { mount: mountCourt, mountNpl5: mountNpl5, NPL5: NPL5, search: search };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  function boot() {
+    document.body.classList.add('ll-plus');
+    var c = document.getElementById('cfHost');
+    if (c && window.CourtSearch) window.CourtSearch.mount(c);
+    var n = document.getElementById('npl5Host');
+    if (n && window.CourtSearch) window.CourtSearch.mountNpl5(n);
+    var badge = document.getElementById('hubNewCount');
+    if (badge) {
+      var box = document.getElementById('hubNewList');
+      if (box && box.children.length) badge.textContent = String(box.children.length);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('hashchange', function () { setTimeout(boot, 60); });
+})();
+</script>
+<!-- LLANO_PLUS_END -->
 </body>
 </html>
