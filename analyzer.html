@@ -19171,6 +19171,15 @@ small{font-size:13px}
         val.dispatchEvent(new Event('change', { bubbles: true }));
       } catch (e) { /* 무시 */ }
     }
+    // 희망 금액도 이 물건 기준(LTV 70%)으로 맞춰 '한도 부족'만 보이는 일이 없게 합니다.
+    var req = form.querySelector('[data-loan="request"]');
+    if (req) {
+      req.value = roundMan(m.price * 0.7).toLocaleString('ko-KR');
+      try {
+        req.dispatchEvent(new Event('input', { bubbles: true }));
+        req.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) { /* 무시 */ }
+    }
     var col = form.querySelector('[data-loan="collateral"]');
     if (col) {
       var want = m.nonResi ? (/업무|상업/.test(m.purps || '') ? 'commercial' : 'officetel') : 'apartment';
