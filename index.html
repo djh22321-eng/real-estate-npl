@@ -8129,11 +8129,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
+    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
+    s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
     s8: '#board-s8', s9: '#board-s9',
@@ -8177,6 +8179,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s2': 's2', 'diag': 's2', 'diag5': 's2', 'tools': 's2',
     'board-s7': 's7', 'promo': 's7', 'products': 's7', 'selfserve': 's7',
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
+    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
+    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
@@ -13718,7 +13722,15 @@ body.ll-plus label,body.ll-plus .field label{font-size:13.5px!important;font-wei
 .ao-near-btn:hover{transform:translateY(-1px)}
 .ao-near-btn.n1{background:#ECFDF5;border:1.5px solid #15803D;color:#14532D;box-shadow:0 3px 10px -6px rgba(21,128,61,.4)}
 .ao-near-btn.n2{background:#EFF6FF;border:1.5px solid #1D4ED8;color:#1E3A8A;box-shadow:0 3px 10px -6px rgba(29,78,216,.4)}
-@media (max-width:640px){.ao-near-row{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .ao-near-row{grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+  .ao-near-btn{height:32px;font-size:11.5px;padding:0 6px}
+  .ll-top-utils{padding:3px 0;font-size:11px}
+  .ll-top-utils .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}
+  .ll-ut-l,.ll-ut-r{flex-wrap:nowrap;flex-shrink:0;gap:4px}
+  .ll-ut-pill,.ll-ut-btn{padding:2px 7px;font-size:11px}
+  [data-la-strip]{padding:6px 10px!important;font-size:11.5px!important}
+}
 
 /* ─────────── 공신력 보강: 공식 데이터 출처 바 + 비회원 띠 차분한 네이비·그린 통일 + 푸터 선명화 ─────────── */
 .la-strip{background:#F1F5F9!important;border-color:#CBD5E1!important;color:#0F172A!important}
@@ -13758,13 +13770,12 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
   #publicTopbar .cta-group .cta-suf{display:none}
 }
 @media (max-width:640px){
-  #publicTopbar .wrap{flex-wrap:wrap!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+  #publicTopbar .wrap{flex-wrap:nowrap!important;min-height:44px!important;gap:4px!important;padding:4px 10px!important}
   #publicTopbar .brand-svc{display:none!important}
-  #publicTopbar .brand .ll-logo{width:96px!important;height:30px!important}
+  #publicTopbar .brand .ll-logo{width:88px!important;height:28px!important}
   #publicTopbar .cta-group{gap:4px!important}
-  #publicTopbar .cta-group .cta{padding:8px 9px!important;font-size:11.5px!important;white-space:nowrap}
+  #publicTopbar .cta-group .cta{padding:6px 8px!important;font-size:11px!important;white-space:nowrap}
   #publicTopbar .cta-group .cta-pro{display:none!important}
-  [data-la-strip]{padding:10px 12px!important;font-size:13px!important}
   html,body{overflow-x:hidden}
 }
 
@@ -13840,15 +13851,36 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   .ao-row1{grid-template-columns:1fr}
   .ao-icons{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@media (max-width:520px){
-  .ao-banner{padding:12px 0}
-  .ao-sline.two{grid-template-columns:1fr 1fr}
-  .ao-sline.two .ao-sbtn{grid-column:1/-1}
-  .ao-q3{padding:8px;gap:6px}
-  .ao-qic{width:40px;height:40px;font-size:19px}
-  .ao-icons{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 6px;gap:4px}
-  .ao-icon i{width:38px;height:38px;font-size:18px}
-  .ao-icon b{font-size:11.5px}
+@media (max-width:640px){
+  .ao-banner{padding:10px 0;min-height:0}
+  .ao-banner-in{gap:8px}
+  .ao-banner-l h1{font-size:17px;line-height:1.2}
+  .ao-banner-l p{font-size:11.5px;margin-top:2px}
+  .ao-banner-r{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .ao-b-btn{padding:6px 8px;font-size:12px;justify-content:center;border-radius:9px}
+  .ao-main{padding:8px 0 12px}
+  .ao-row1{gap:8px}
+  .ao-stab{padding:7px 4px;font-size:12px}
+  .ao-sbody{padding:8px 10px;gap:6px}
+  .ao-sline.two{grid-template-columns:92px 1fr auto;gap:5px}
+  .ao-sline input,.ao-sline select{min-height:36px;padding:0 8px;font-size:12.5px;border-radius:8px}
+  .ao-sbtn{min-height:36px;padding:0 11px;font-size:12.5px;border-radius:8px}
+  .ao-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}
+  .ao-chips button{padding:3px 8px;font-size:11px;white-space:nowrap;flex-shrink:0}
+  .ao-q3{padding:6px;gap:6px;border-radius:12px}
+  .ao-qitem{padding:6px 4px;gap:2px;border-radius:10px}
+  .ao-qic{width:32px;height:32px}
+  .ao-qic svg{width:17px;height:17px}
+  .ao-qitem b{font-size:12px}
+  .ao-qitem span{display:none}
+  .ao-qitem em{font-size:10.5px}
+  .ao-icons{grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:5px;margin-top:8px}
+  .ao-icon{padding:7px 3px 6px;gap:3px;border-radius:10px}
+  .ao-icon i{width:30px;height:30px;border-radius:8px}
+  .ao-icon i svg{width:17px;height:17px}
+  .ao-icon b{font-size:11px}
+  .ao-icon span{display:none}
+  .ao-trust{margin-top:8px;padding:6px 10px;gap:6px 10px;font-size:11px}
 }
 </style>
 <script>
@@ -14175,238 +14207,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 
   global.CourtSearch = { mount: mountCourt, mountNpl5: mountNpl5, NPL5: NPL5, search: search };
 })(typeof window !== 'undefined' ? window : globalThis);
-(function () {
-  if (document.getElementById('llTopUtils')) return;
 
-  function ensureBar() {
-    var topbar = document.getElementById('publicTopbar');
-    if (!topbar) return null;
-    var bar = document.createElement('div');
-    bar.id = 'llTopUtils';
-    bar.className = 'll-top-utils';
-    bar.innerHTML =
-      '<div class="wrap">' +
-        '<div class="ll-ut-l">' +
-          '<span class="ll-ut-pill" id="llUtClock">🕐 --:--</span>' +
-          '<span class="ll-ut-pill" id="llUtWx">☀️ 서울 날씨 불러오는 중…</span>' +
-        '</div>' +
-        '<div class="ll-ut-r">' +
-          '<button type="button" class="ll-ut-btn" id="llUtMusic" aria-pressed="false">🎵 음악 듣기</button>' +
-          '<button type="button" class="ll-ut-btn" id="llUtRadio" aria-pressed="false">📻 라디오</button>' +
-          '<button type="button" class="ll-ut-btn" id="llUtVoice">🎙️ 음성 검색</button>' +
-        '</div>' +
-      '</div>' +
-      '<div id="llRadioPop" style="display:none;background:#fff;border-top:1px solid #CBD5E1;padding:8px 0">' +
-        '<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-            '<b style="font-size:12.5px;color:#0F172A">📻 바로 듣기:</b>' +
-            '<button type="button" class="ll-ut-btn" data-llst="piano">🎹 잔잔한 피아노</button>' +
-            '<button type="button" class="ll-ut-btn" data-llst="cbs">🎵 CBS 음악FM 93.9</button>' +
-            '<button type="button" class="ll-ut-btn" data-llst="kbs">🎻 KBS 클래식FM</button>' +
-          '</div>' +
-          '<div style="display:flex;align-items:center;gap:8px">' +
-            '<span id="llRadioStatus" style="font-size:12px;color:#475569">채널을 선택하면 바로 재생됩니다</span>' +
-            '<button type="button" class="ll-ut-btn" id="llRadioStop">⏹ 정지</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    topbar.parentNode.insertBefore(bar, topbar);
-    return bar;
-  }
-
-  function startClock() {
-    var el = document.getElementById('llUtClock');
-    if (!el) return;
-    var days = ['일', '월', '화', '수', '목', '금', '토'];
-    function tick() {
-      var d = new Date();
-      var m = String(d.getMonth() + 1).padStart(2, '0');
-      var day = String(d.getDate()).padStart(2, '0');
-      var hh = String(d.getHours()).padStart(2, '0');
-      var mm = String(d.getMinutes()).padStart(2, '0');
-      el.textContent = '🕐 ' + m + '.' + day + '(' + days[d.getDay()] + ') ' + hh + ':' + mm;
-    }
-    tick();
-    setInterval(tick, 15000);
-  }
-
-  function loadWeather() {
-    var el = document.getElementById('llUtWx');
-    if (!el) return;
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&timezone=Asia%2FSeoul')
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var c = j && j.current;
-        if (!c) return;
-        var code = Number(c.weather_code || 0);
-        var ico = code === 0 ? '☀️' : code < 4 ? '⛅' : code < 60 ? '☁️' : code < 80 ? '🌧️' : '❄️';
-        var label = code === 0 ? '맑음' : code < 4 ? '구름조금' : code < 60 ? '흐림' : code < 80 ? '비' : '눈';
-        el.textContent = ico + ' 서울 ' + Math.round(c.temperature_2m) + '°C · ' + label;
-      })
-      .catch(function () {
-        el.textContent = '☀️ 서울 실시간 날씨';
-      });
-  }
-
-  function initAudio() {
-    var musicBtn = document.getElementById('llUtMusic');
-    var radioBtn = document.getElementById('llUtRadio');
-    var pop = document.getElementById('llRadioPop');
-    var statusEl = document.getElementById('llRadioStatus');
-    var stopBtn = document.getElementById('llRadioStop');
-    if (!musicBtn) return;
-
-    var ctx = null, timer = null, playingPiano = false;
-    var audioEl = new Audio();
-    audioEl.preload = 'none';
-    var chords = [
-      [261.63, 329.63, 392.00, 493.88],
-      [220.00, 261.63, 329.63, 392.00],
-      [174.61, 220.00, 261.63, 349.23],
-      [196.00, 246.94, 293.66, 392.00]
-    ];
-    var step = 0;
-
-    function playChord() {
-      if (!ctx || !playingPiano) return;
-      var notes = chords[step % chords.length];
-      step++;
-      notes.forEach(function (freq, i) {
-        var osc = ctx.createOscillator();
-        var g = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = freq;
-        var t0 = ctx.currentTime + i * 0.09;
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(0.028, t0 + 0.08);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.1);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(t0);
-        osc.stop(t0 + 2.2);
-      });
-    }
-
-    function stopAll() {
-      playingPiano = false;
-      if (timer) { clearInterval(timer); timer = null; }
-      try { audioEl.pause(); audioEl.src = ''; } catch (e) {}
-      musicBtn.textContent = '🎵 음악 듣기';
-      musicBtn.classList.remove('is-on');
-      musicBtn.setAttribute('aria-pressed', 'false');
-      if (statusEl) statusEl.textContent = '정지됨 · 채널을 선택하면 바로 재생됩니다';
-    }
-
-    function startPiano() {
-      stopAll();
-      playingPiano = true;
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!ctx && AC) ctx = new AC();
-        if (ctx && ctx.state === 'suspended') ctx.resume();
-        playChord();
-        timer = setInterval(playChord, 2200);
-      } catch (e) {}
-      musicBtn.textContent = '🎵 음악 재생중 (끄기)';
-      musicBtn.classList.add('is-on');
-      musicBtn.setAttribute('aria-pressed', 'true');
-      if (statusEl) statusEl.textContent = '🎹 잔잔한 피아노 연주 재생 중';
-    }
-
-    function startStream(name, url) {
-      stopAll();
-      if (statusEl) statusEl.textContent = name + ' 연결 중…';
-      audioEl.src = url;
-      audioEl.play().then(function () {
-        if (statusEl) statusEl.textContent = '📻 ' + name + ' 생방송 재생 중';
-        musicBtn.textContent = '🎵 ' + name + ' (끄기)';
-        musicBtn.classList.add('is-on');
-      }).catch(function () {
-        if (statusEl) statusEl.textContent = '⚠️ 브라우저 정책으로 피아노 연주로 전환합니다';
-        setTimeout(startPiano, 600);
-      });
-    }
-
-    musicBtn.addEventListener('click', function () {
-      if (playingPiano || !audioEl.paused) stopAll();
-      else startPiano();
-    });
-
-    if (radioBtn && pop) {
-      radioBtn.addEventListener('click', function () {
-        var open = pop.style.display === 'none';
-        pop.style.display = open ? 'block' : 'none';
-        radioBtn.classList.toggle('is-on', open);
-      });
-      Array.prototype.forEach.call(pop.querySelectorAll('[data-llst]'), function (b) {
-        b.addEventListener('click', function () {
-          var k = b.getAttribute('data-llst');
-          if (k === 'piano') startPiano();
-          else if (k === 'cbs') startStream('CBS 음악FM 93.9', 'https://aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8');
-          else if (k === 'kbs') startStream('KBS 클래식FM', 'https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/24');
-        });
-      });
-      if (stopBtn) stopBtn.addEventListener('click', stopAll);
-    }
-  }
-
-  function initVoice() {
-    var btn = document.getElementById('llUtVoice');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        var q = prompt('음성 인식이 지원되지 않는 브라우저입니다. 검색할 주소나 사건번호를 입력해 주세요.');
-        if (q && q.trim()) applyQuery(q.trim());
-        return;
-      }
-      var rec = new SR();
-      rec.lang = 'ko-KR';
-      rec.interimResults = false;
-      btn.textContent = '🎙️ 듣는 중…';
-      btn.classList.add('is-on');
-      rec.onresult = function (ev) {
-        var text = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
-        if (text.trim()) applyQuery(text.trim());
-      };
-      rec.onerror = function () {
-        btn.textContent = '🎙️ 음성 검색';
-        btn.classList.remove('is-on');
-      };
-      rec.onend = function () {
-        btn.textContent = '🎙️ 음성 검색';
-        btn.classList.remove('is-on');
-      };
-      rec.start();
-    });
-
-    function applyQuery(q) {
-      var isCase = /타경|경매/.test(q);
-      if (isCase) {
-        var ct = document.querySelector('[data-aotab="case"]');
-        if (ct) ct.click();
-        var ci = document.getElementById('aoCaseQ');
-        if (ci) { ci.value = q.replace(/\s+/g, ''); }
-        var cg = document.getElementById('aoCaseGo');
-        if (cg) cg.click();
-      } else {
-        var at = document.querySelector('[data-aotab="addr"]');
-        if (at) at.click();
-        var hi = document.getElementById('hubQ');
-        if (hi) hi.value = q;
-        var hg = document.getElementById('hubGo');
-        if (hg) hg.click();
-      }
-    }
-  }
-
-  if (ensureBar()) {
-    startClock();
-    loadWeather();
-    initAudio();
-    initVoice();
-  }
-})();
 </script>
 <script>
 (function () {
