@@ -5078,7 +5078,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       marginCap: 185000000,
       marginNote: '목표 수익률 20% 계산값은 1억 8,988만 원이지만, HUG 말소동의 확약서 이행과 선순위 임차권등기 1억 7,000만 원 확인 전이라 마지노선을 1억 8,500만 원(예상 수익률 26.1%)으로 낮췄습니다.',
       tenantNote: '임차인 보증금 1억 7,000만(전입 2021.9.14·확정일자 2021.8.2·배당요구 2026.8.20) — 을구 1번 주택임차권등기, HUG 말소동의 확약서 제출',
-      rights: '을구 1번 주택임차권등기(1억 7,000만, 2023.11.1)가 말소기준권리(2024.9.30 가압류)보다 선순위라 원래는 인수 대상입니다. 다만 매각조건에 「주택도시보증공사의 말소동의 확약서가 제출됨」이 적혀 있어 확약서대로 말소되면 인수 부담이 없습니다. 임차인은 전입 2021.9.14·확정일자 2021.8.2·배당요구 2026.8.20, 보증금 1억 7,000만입니다. 입찰 전 매각물건명세서 원문과 확약서 내용을 반드시 다시 확인하세요.',
+      rights: '말소기준권리는 2024.9.30 접수 가압류입니다. 다만 을구 1번 주택임차권등기(1억 7,000만, 2023.11.1)가 이보다 선순위라 원래는 인수 대상입니다. 다만 매각조건에 「주택도시보증공사의 말소동의 확약서가 제출됨」이 적혀 있어 확약서대로 말소되면 인수 부담이 없습니다. 임차인은 전입 2021.9.14·확정일자 2021.8.2·배당요구 2026.8.20, 보증금 1억 7,000만입니다. 입찰 전 매각물건명세서 원문과 확약서 내용을 반드시 다시 확인하세요.',
       rightsShort: 'HUG 말소동의 확약서 제출 · 인수 여부 원문 확인',
       special: ['HUG 주택임차권등기 말소동의 확약서 제출 특수물건 — 매각물건명세서 원문 재확인', '선순위 임차권등기 1억 7,000만 — 말소 이행 확인 전 인수 위험', '2회 유찰 — 12/16 3차 입찰, 매각결정 12/23'],
       point: '싸게 보이는 이유가 선순위 주택임차권등기 1억 7,000만 원입니다. HUG 확약서가 실제로 제출·이행되는지, 말소 뒤에도 임차인이 나가는지(명도)를 확인해야 합니다. 2층 저층이라 상위층 실거래에서 층 감액을 다시 계산하세요.',
@@ -5783,10 +5783,19 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '</table>';
   }
 
+  /* 말소기준권리 표기 — '말소기준권리' 뒤의 날짜와 권리 종류(근저당·가압류·압류·경매개시결정 등)를 그대로 읽어 표시합니다. */
+  function baseRightLabel(p) {
+    var t = String(p.rights || '');
+    var m = t.match(/말소기준권리[는은]?[^0-9]{0,8}(\d{4}\.\d{1,2}\.\d{1,2})/) || t.match(/(\d{4}\.\d{1,2}\.\d{1,2})/);
+    if (!m) return '';
+    var date = m[1], after = t.slice(t.indexOf(date) + date.length);
+    var k = after.match(/^[^0-9]{0,10}?(근저당권|근저당|가압류|압류|강제경매개시결정|임의경매개시결정|경매개시결정|임차권등기|저당권)/);
+    var type = k ? k[1] : '';
+    return date + (type ? ' ' + type + (/결정$/.test(type) ? '' : ' 등기') : '');
+  }
   function timelineHtml(p) {
-    var d = (p.rights || '').match(/(\d{4}\.\d{1,2}\.\d{1,2})/);
     return '<div class="tl">' +
-      '<div class="pt"><div class="d">기준선(말소기준권리)</div><div class="t">' + esc(d ? d[1] : '확인 필요') + ' 근저당 등기 — 이 시점이 경매를 시작한 기준</div></div>' +
+      '<div class="pt"><div class="d">기준선(말소기준권리)</div><div class="t">' + esc(baseRightLabel(p) || '확인 필요') + ' — 이 시점이 경매를 시작한 기준</div></div>' +
       '<div class="pt sold"><div class="d">이후 등기</div><div class="t">가압류·저당권·임차권등기는 매각대금에서 배당되고 <b>사라짐</b> — 내가 갚지 않음</div></div>' +
       '<div class="pt risk"><div class="d">내가 떠안는 것</div><div class="t">' + esc(p.rightsShort) + '</div></div>' +
       '</div>';
@@ -5903,7 +5912,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var none = /없|0원/.test(p.rightsShort || '');
     return '<div class="rp-two"><div>' + timelineHtml(p) + '</div><div>' +
       '<table class="rt">' +
-      '<tr><th>낙찰되면 사라지는 기준 빚<small style="display:block;font-weight:700;font-size:12.5px;color:#475569">말소기준권리</small></th><td>' + esc((p.rights || '').match(/\d{4}\.\d{1,2}\.\d{1,2}[^.]*/) ? (p.rights.match(/\d{4}\.\d{1,2}\.\d{1,2}/) || [''])[0] + ' 근저당 등기' : '원문(법원 공고)에서 확인') + '</td></tr>' +
+      '<tr><th>낙찰되면 사라지는 기준 빚<small style="display:block;font-weight:700;font-size:12.5px;color:#475569">말소기준권리</small></th><td>' + esc(baseRightLabel(p) || '원문(법원 공고)에서 확인') + '</td></tr>' +
       '<tr><th>세입자(임차인)<small style="display:block;font-weight:700;font-size:12.5px;color:#475569">내가 보증금을 돌려줘야 하는지</small></th><td>' + esc(p.tenantNote || '매각물건명세서에서 확인') + '</td></tr>' +
       '<tr class="total"><th>내가 떠안을 빚 총액<small style="display:block;font-weight:700;font-size:12.5px;color:#475569">인수 권리 총액</small></th><td class="num">' + (p.assumeWon === 0 || (p.assumeWon === undefined && none) ? '<em>0원 (떠안을 빚 없음)</em>' : '<em>원문 링크에서 확인</em>') + '</td></tr>' +
       '<tr><th>확인 방법</th><td>법원 열람 → 발급용 등기부 + 매각물건명세서 재확인</td></tr>' +
