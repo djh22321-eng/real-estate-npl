@@ -17,6 +17,8 @@ import re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 VER = "20261201b"
+# 2026-12-02 09:26 컴팩트 허브 레이아웃에서 상단 유틸바(src/llano_top_utils.js)를 뺐습니다. 다시 넣으려면 True 로 바꾸세요.
+INCLUDE_TOP_UTILS = False
 
 START = "<!-- LLANO_PLUS_START -->"
 END = "<!-- LLANO_PLUS_END -->"
@@ -59,7 +61,7 @@ HUB_CARDS = """    <div class="hub-tools" id="hubGrid">
       </a>
       <a class="hub-tcard t5" href="#board-s1" data-sec="s1">
         <span class="hub-tcard-ic">🎯</span>
-        <b>추천 물건 16건</b>
+        <b>추천 물건 19건</b>
         <span class="hub-tcard-tag">시세 대비 저평가 경매·공매·급매</span>
         <em>목록 열기 →</em>
       </a>
@@ -192,7 +194,7 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
     </div>
 
     <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
-      <a class="ao-icon" style="--ac:#B91C1C;--bg:#FEF2F2" href="#board-s1" data-sec="s1"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">16</span></b><span>저평가 리스트</span></a>
+      <a class="ao-icon" style="--ac:#B91C1C;--bg:#FEF2F2" href="#board-s1" data-sec="s1"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">19</span></b><span>저평가 리스트</span></a>
       <a class="ao-icon" style="--ac:#1E3A8A;--bg:#EFF6FF" href="#board-s2" data-sec="s2"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 10l7-6 7 6v8H3z"/><circle cx="17" cy="15" r="3.5"/><path d="M20 18l2 2"/></svg></i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
       <a class="ao-icon" style="--ac:#C2410C;--bg:#FFF7ED" href="#board-s3" data-sec="s3"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><b>급매 매칭</b><span>직거래 연결</span></a>
       <a class="ao-icon" style="--ac:#92400E;--bg:#FEFCE8" href="#board-s4" data-sec="s4"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12h6M10 9l2 6 2-6"/></svg></i><b>담보·자금</b><span>4단계 한도</span></a>
@@ -205,12 +207,12 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <div class="ao-panel">
         <div class="ao-ph">
           <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
-          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-32.9%</span> · <span id="hubBest">+151.4%</span> 보기 →</a>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-33.5%</span> · <span id="hubBest">+151.4%</span> 보기 →</a>
         </div>
         <div class="ao-plist">
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>서울 금천구 가산동 양우내안애애플</b><small>2026타경5279 · 12/03 3차 · 최저 7,040만 (-36%)</small></div><em>예상 +46.7%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 부천시 송내동 송내대우 104동</b><small>2026타경31491 · 12/08 2차 · 최저 3억 1,500만 (-30%)</small></div><em>예상 +43.9%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 부평구 부평동 태원아파트 402호</b><small>2026타경502707 · 12/09 3차 · 최저 8,085만 (-51%)</small></div><em style="color:#B91C1C">예상 +108.0%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>서울 강서구 등촌동 강서메트로칸 1122호</b><small>2026타경3800 · 12/15 3차 · 최저 7,040만 (-36%)</small></div><em>예상 +57.2%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 남동구 서창동 태영플러스 B동 501호</b><small>2026타경502037 · 12/10 3차 · 최저 9,604만 (-51%)</small></div><em>예상 +85.5%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 부천시 여월휴먼시아 501동 102호</b><small>2026타경30338 · 12/08 3차 · 최저 5억 3,900만 (-51%)</small></div><em style="color:#B91C1C">예상 +93.7%</em></a>
         </div>
       </div>
 
@@ -286,7 +288,7 @@ def style_block() -> str:
     return (START + "\n<style id=\"llano-plus-style\">\n/* LLANO — 가독성·카드 테마 (src/llano_plus.css) */\n"
             + css.rstrip("\n") + "\n</style>\n<script>\n/* LLANO — 법원경매 실시간 조회 · NPL 5대 회사 (src/court_search.js) */\n"
             + read("src/court_search.js").rstrip("\n") + "\n"
-            + (read("src/llano_top_utils.js").rstrip("\n") if os.path.exists("src/llano_top_utils.js") else "") + "\n</script>\n"
+            + (read("src/llano_top_utils.js").rstrip("\n") if (INCLUDE_TOP_UTILS and os.path.exists("src/llano_top_utils.js")) else "") + "\n</script>\n"
             + """<script>
 (function () {
   function boot() {
@@ -435,19 +437,23 @@ def patch_index(html: str) -> str:
     html = html.replace(
         "var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];",
         "var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];", 1)
-    html = html.replace(
-        "s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '소개영상·정회원·서류·의뢰'",
-        "s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '소개영상·정회원·서류·의뢰',\n"
-        "    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'", 1)
-    html = html.replace(
-        "s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7'",
-        "s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',\n"
-        "    s8: '#board-s8', s9: '#board-s9'", 1)
-    html = html.replace(
-        "'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7'",
-        "'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',\n"
-        "    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',\n"
-        "    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9'", 1)
+    # 아래 세 치환은 한 번만 들어가야 합니다. 이미 있으면 건너뛰어 중복 줄이 쌓이지 않게 합니다.
+    if "s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'" not in html:
+        html = html.replace(
+            "s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '소개영상·정회원·서류·의뢰'",
+            "s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '소개영상·정회원·서류·의뢰',\n"
+            "    s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회'", 1)
+    if "s8: '#board-s8', s9: '#board-s9'" not in html:
+        html = html.replace(
+            "s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7'",
+            "s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',\n"
+            "    s8: '#board-s8', s9: '#board-s9'", 1)
+    if "'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8'" not in html:
+        html = html.replace(
+            "'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7'",
+            "'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',\n"
+            "    'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',\n"
+            "    'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9'", 1)
 
     # (6) 첫 화면 빠른 메뉴에 법원경매·NPL 링크
     html = html.replace(
