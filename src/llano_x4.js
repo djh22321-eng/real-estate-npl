@@ -561,9 +561,9 @@
 
   function tradeRows(list) {
     if (!list || !list.length) return '';
-    return '<div class="x4-tblwrap"><table class="x4-trades"><thead><tr><th>계약일</th><th>단지</th><th>층</th><th>면적</th><th class="num">금액</th></tr></thead><tbody>' +
+    return '<div class="x4-tblwrap"><table class="x4-trades"><thead><tr><th>계약월</th><th>층</th><th>면적</th><th class="num">금액</th></tr></thead><tbody>' +
       list.slice(0, 5).map(function (r) {
-        return '<tr><td>' + esc(ymd(r.ymd)) + '</td><td>' + esc(String(r.name || '').slice(0, 12)) + '</td><td>' + esc(r.floor || '') + '</td><td>' + (r.area ? num(r.area) + '㎡' : '') + '</td><td class="num">' + won(r.amount) + '</td></tr>';
+        return '<tr><td>' + esc(ymd(r.ymd).slice(0, 7)) + '</td><td>' + esc(r.floor || '') + '</td><td>' + (r.area ? num(r.area) + '㎡' : '') + '</td><td class="num">' + won(r.amount) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 

@@ -83,10 +83,10 @@
 .x4-tblwrap{width:100%;margin-top:4px}
 .x4-trades{width:100%;border-collapse:collapse;font-size:12.2px;table-layout:fixed}
 .x4-trades th,.x4-trades td{border-bottom:1px solid #EEF2F6;padding:6px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.x4-trades th:nth-child(1),.x4-trades td:nth-child(1){width:21%}
-.x4-trades th:nth-child(3),.x4-trades td:nth-child(3){width:11%}
-.x4-trades th:nth-child(4),.x4-trades td:nth-child(4){width:24%}
-.x4-trades th:nth-child(5),.x4-trades td:nth-child(5){width:24%}
+.x4-trades th:nth-child(1),.x4-trades td:nth-child(1){width:27%}
+.x4-trades th:nth-child(2),.x4-trades td:nth-child(2){width:11%}
+.x4-trades th:nth-child(3),.x4-trades td:nth-child(3){width:27%}
+.x4-trades th:nth-child(4),.x4-trades td:nth-child(4){width:35%;text-align:right}
 .x4-trades th{color:#64748B;font-weight:800;font-size:11.5px}
 .x4-trades td{color:#0F172A;font-weight:800}
 .x4-trades td.num{text-align:right}

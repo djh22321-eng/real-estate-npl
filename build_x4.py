@@ -16,7 +16,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FILES = ["index.html", "analyzer.html"]
-VER = "20261204e"
+VER = "20261204f"
 
 LINK = '<link rel="stylesheet" href="./src/llano_x4.css?v=%s">' % VER
 SCRIPT = '<script src="./src/llano_x4.js?v=%s" defer></script>' % VER
