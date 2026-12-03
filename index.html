@@ -14699,7 +14699,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   var DEF_SIDO = '11';
   var DEF_SGG = '11680';           // 서울 강남구 (시안과 같은 기본값)
   var LIMIT = 60;
-  var MAX_ROUNDS = 4;              // 요청당 24단지씩 세대수를 이어서 확인합니다.
+  var MAX_ROUNDS = 3;              // 요청당 24단지씩 세대수를 이어서 확인합니다.
 
   var BJD = null, BJD_P = null;
   var uid = 0;
@@ -14901,8 +14901,14 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
     }
     var d = S.data;
     if (!d.ok) {
-      box.innerHTML = '<div class="apr-sum"><div class="apr-sum-l">' + sumLine(S, d) + '</div></div>' +
-        '<div class="apr-empty">' + esc(d.error || d.reason || '조회 결과가 없습니다.') + '</div>';
+      box.innerHTML = '<div class="apr-sum">' +
+        '<div class="apr-sum-l">' + sumLine(S, d) + '</div>' +
+        '<div class="apr-sum-r">출처: 국토교통부 실거래가 · 건축HUB 건축물대장<br>' +
+        '<span style="color:#B45309">조회를 마치지 못했습니다</span></div></div>' +
+        '<div class="apr-empty">' + esc(d.error || d.reason || '조회 결과가 없습니다.') +
+        (S.loading ? '' : '<br><br><button type="button" class="apr-chip apr-again">다시 조회</button>') + '</div>';
+      var ag = box.querySelector('.apr-again');
+      if (ag) ag.addEventListener('click', function () { S.key = ''; search(host, S); });
       return;
     }
     var list = d.complexes || [];
@@ -14945,6 +14951,10 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   /* ───────────────────────── 조회 ───────────────────────── */
   function search(host, S) {
     if (!S.sgg) { S.error = '시·군·구를 먼저 골라 주세요.'; render(host, S); return; }
+    if (S.loading) return;                       // 이미 조회 중이면 같은 요청을 겹쳐 보내지 않습니다.
+    var k = [S.sgg, S.size, S.area, S.sort].join('|');
+    if (S.data && S.data.ok && S.key === k) { render(host, S); return; }   // 같은 조건이면 결과 그대로
+    S.key = k;
     S.token += 1;
     S.round = 0;
     S.data = null;
@@ -14956,7 +14966,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
     var url = API + '/apt-rank?' + qs({
       sgg: S.sgg, months: 3, size: S.size, area: S.area, sort: S.sort, limit: LIMIT
     });
-    fetchJson(url, 60000).then(function (d) {
+    fetchJson(url, 40000).then(function (d) {
       if (token !== S.token) return;
       S.round += 1;
       S.data = d;
