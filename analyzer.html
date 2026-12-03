@@ -222,8 +222,10 @@ textarea.inp{resize:vertical;line-height:1.6;min-height:120px;font-size:12.5px}
   background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .switch input:checked + i{background:var(--teal)}
 .switch input:checked + i::after{left:16px}
-.split{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
-.split.wide{grid-template-columns:440px 1fr}
+.split{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;align-items:start}
+.split.wide{grid-template-columns:440px minmax(0,1fr)}
+/* 오른쪽 결과 패널이 안쪽 최소폭 때문에 트랙을 밀어내 페이지가 가로로 넘치지 않게 (1200폭 NPL 수익 64px 넘침) */
+.split>*,.split.wide>*{min-width:0}
 .sticky-col{position:sticky;top:76px}
 .panel-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .seg{display:inline-flex;background:#EEF2F4;border-radius:10px;padding:3px;gap:2px}
@@ -2112,6 +2114,10 @@ body[data-view="dashboard"] #view-toolhead{display:none}
   .v2-col-right .v2-rcard{height:100%}
 }
 @media (max-width:1399px){
+  /* 상단 1행: 1200·1100폭에서 '진행 가이드 · 서류'가 '비회원·보기 전용'과 겹치던 문제 —
+     사이드바·유틸 띠에 같은 링크가 있는 'LLANO 24시 포털 홈'만 상단에서 접어 자리를 비웁니다. */
+  .tb2-links{flex:0 0 auto}
+  .tb2-links .tb2-link:not(.guide){display:none}
   /* 상단 유틸 띠: 1200 폭에서 +물건 등록까지 잘리지 않게 — 두 줄로 나눠 전부 보이게 */
   .topbar.tb2 .tb2-utils{flex-wrap:wrap;row-gap:6px;overflow:visible;padding:6px 14px}
   .topbar.tb2 .topbar-actions{width:100%;margin-left:0;flex-wrap:wrap;justify-content:flex-end;
@@ -14643,11 +14649,58 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
     }
   }
 
-  function v2ScrollFull() {
-    const el = $('#v2-full');
+  // 실제로 스크롤되는 컨테이너를 찾아 그 안에서 목표 지점으로 이동합니다(창 스크롤·내부 스크롤 모두 대응).
+  function v2FindScroller(el) {
+    let n = el.parentElement;
+    while (n && n !== document.body && n !== document.documentElement) {
+      const s = getComputedStyle(n);
+      if (/(auto|scroll)/.test(s.overflowY) && n.scrollHeight > n.clientHeight + 2) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+
+  function v2ScrollToEl(el, offset) {
     if (!el) return;
-    const y = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 118;
-    try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+    const off = offset == null ? 118 : offset;
+    // 1) 브라우저 기본 동작(스크롤 컨테이너 자동 인식)으로 먼저 이동
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* 구형 브라우저 */ }
+    // 2) 고정 상단 바 높이만큼 보정 — 실제 스크롤 주체가 창이든 내부 박스든 같은 식으로 계산
+    const sc = v2FindScroller(el);
+    if (sc) {
+      const y = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - off;
+      try { sc.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { sc.scrollTop = Math.max(0, y); }
+    } else {
+      const y = el.getBoundingClientRect().top + (window.pageYOffset || 0) - off;
+      try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+    }
+  }
+
+  function v2ScrollFull() {
+    v2ScrollToEl($('#v2-full'), 118);
+  }
+
+  // '무료 조회 시작하기' → 통합 검색 화면(전국 법원·온비드·NPL 5사·실거래 무료 조회)이 바로 열립니다.
+  function v2OpenFreeSearch(prefill) {
+    const qEl = $('#v2-q');
+    const q = String(prefill != null ? prefill : ((qEl && qEl.value) || '')).trim();
+    showView('search');
+    syncHash('search');
+    const apply = () => {
+      const sq = $('#search-q');
+      if (sq) {
+        if (q) { sq.value = q; sq.dispatchEvent(new Event('input', { bubbles: true })); }
+        try { sq.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+        // 검색 입력칸이 첫 화면 아래에 있으므로, 바로 칠 수 있게 그 카드를 화면에 올립니다.
+        const card = sq.closest('.card') || sq;
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
+      } else {
+        try { window.scrollTo({ top: 0 }); } catch (e) { window.scrollTo(0, 0); }
+      }
+    };
+    setTimeout(apply, 60);
+    setTimeout(apply, 320);
+    toast('ok', '무료 통합 검색을 열었습니다', q ? `‘${q}’ — 포털·기관을 한 번에 엽니다.` : '주소·단지명·사건번호를 넣으면 포털·기관이 한 번에 열립니다. 대시보드는 왼쪽 메뉴에서 돌아오세요.');
   }
 
   function v2GoFive(id) {
@@ -14729,7 +14782,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
     });
 
     const guestGo = $('#v2-guest-go');
-    if (guestGo) guestGo.onclick = v2ScrollFull;
+    if (guestGo) guestGo.onclick = () => v2OpenFreeSearch();
     const allLink = $('#v2-all-link');
     if (allLink) allLink.onclick = (e) => { e.preventDefault(); v2ScrollFull(); };
     const more = $('#v2-reco-more');
@@ -16556,7 +16609,8 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
         <div class="bar-row" style="margin-top:10px"><span>자금 규모</span><div class="track"><div class="fill ${key === 'dividend' ? '' : 'amber'}" style="width:${s.investment / maxVal * 100}%"></div></div><b>${money(s.investment)}</b></div>
       </div>`;
     };
-    return `<div class="grid" style="grid-template-columns:1fr 1fr">${card(res.dividend, 'dividend')}${card(res.direct, 'direct')}</div>`;
+    // 1200폭처럼 결과 칸이 좁아지면 두 카드가 한 줄에 눌려 글자가 세로로 찢어지므로, 폭에 따라 자동으로 한 줄/두 줄
+    return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${card(res.dividend, 'dividend')}${card(res.direct, 'direct')}</div>`;
   }
 
   // ================================================================== 경매
