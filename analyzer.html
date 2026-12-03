@@ -2186,6 +2186,22 @@ body[data-theme="dark_pro"] .v2-search input{color:#F1F5F9}
 body[data-theme="dark_pro"] .v2-r-btn{background:#152029;border-color:#2C4A38;color:#B7E4C7}
 body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
 
+/* 좁은 화면(≤640)에서 기존 물건함 카드가 컨테이너보다 넓어져 글자가 세로로 눌리던 문제 보정 */
+@media (max-width:640px){
+  .prop-grid .pcard{grid-template-columns:minmax(0,1fr)!important}
+  .prop-grid .pcard .pc-cell{min-width:0}
+  .prop-grid .pcard .pc-c h3,
+  .prop-grid .pcard .pc-c .loc,
+  .prop-grid .pcard .px-must-l,
+  .prop-grid .pcard .px-res,
+  .prop-grid .pcard .px-gain-1,
+  .prop-grid .pcard .px-gain-2{white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all}
+  .prop-grid .pcard .pc-extra{flex-direction:column}
+  .prop-grid .pcard .pc-extra>.px{flex:1 1 auto!important;min-width:0}
+  .prop-grid .pcard .pc-d .pr{flex-wrap:wrap}
+  .prop-grid .pcard .pc-e .iv{justify-content:flex-start;gap:8px}
+}
+
 </style>
 </head>
 <body>
