@@ -2203,6 +2203,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
 }
 
 </style>
+<link rel="stylesheet" href="./src/llano_x4.css?v=20261204e">
 </head>
 <body>
 <div class="app">
@@ -18552,6 +18553,8 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
   // 회원 전용 기능을 실행하려 할 때 — API 호출 전에 여기서 멈춥니다.
   function gate(feature) {
     if (isAuthorized()) return true;
+    /* LLANO X4 — 비회원에게 30% 맛보기(블러 잠금)를 보여 주려면 계산 실행은 허용하고 결과만 잠급니다. */
+    if (global.LLANO_X4_GATE && global.LLANO_X4_GATE(feature)) return true;
     openModal(
       '<div class="la-modal" role="dialog" aria-modal="true" aria-label="정회원 전용 기능">' +
       '<div class="la-modal-h">🔒 정회원·관리자 전용 기능입니다</div>' +
@@ -18643,6 +18646,8 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
       if (isAuthorized()) return;
       var el = e.target && e.target.closest ? e.target.closest(GATE_SELECTOR) : null;
       if (!el) return;
+      /* LLANO X4 — 5종 계산·담보 한도·주소 조회는 비회원도 실행하고 결과를 블러 잠금합니다. */
+      if (global.LLANO_X4_CLICK && global.LLANO_X4_CLICK(el)) return;
       e.preventDefault();
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -18654,6 +18659,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
       var t = e.target;
       if (!t || !t.matches) return;
       if (t.matches('#dSheetAddr,#c5Addr,#rights-addr,#hubAddr,#blAddr,input[type="text"][id$="Addr"],input[type="text"][id$="addr"]')) {
+        if (global.LLANO_X4_CLICK && global.LLANO_X4_CLICK(t)) return;
         e.preventDefault();
         e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -22026,5 +22032,6 @@ body{background:#F4F6F7;color:#0F1B26}
 })();
 </script>
 <!-- APT_RANK_END -->
+<script src="./src/llano_x4.js?v=20261204e" defer></script>
 </body>
 </html>

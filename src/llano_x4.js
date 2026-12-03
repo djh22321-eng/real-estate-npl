@@ -1,0 +1,969 @@
+/* ==========================================================================
+   LLANO X4 — 2026-12-04
+   ① 30% 맛보기 블러 잠금(비회원)  ② 고객 접수 → 서버 DB(llano-api /lead)
+   ③ 현장 임장 모드(길찾기·건축물대장·실거래·체크리스트)  ④ 음성 질문 · 한국어 TTS
+   ⑤ 관리자 실시간 접수함(index.html#adminView)
+   index.html · analyzer.html 공통. 기존 LLANO_AUTH·DIAG5·토큰 디자인은 건드리지 않습니다.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  if (global.LLANO_X4) return;
+
+  var DOC = global.document;
+  var DEFAULT_API = 'https://llano-api.djh22321.workers.dev';
+  var ADMIN_PIN = '2026';
+
+  function apiBase() {
+    try {
+      return String(global.LLANO_API_BASE || (global.localStorage && localStorage.getItem('llanoApiBase')) || DEFAULT_API).replace(/\/+$/, '');
+    } catch (e) { return DEFAULT_API; }
+  }
+  function $(sel, root) { try { return (root || DOC).querySelector(sel); } catch (e) { return null; } }
+  function $$(sel, root) { try { return Array.prototype.slice.call((root || DOC).querySelectorAll(sel)); } catch (e) { return []; } }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function won(v) {
+    var n = Math.round(Number(v) || 0);
+    if (!n) return '—';
+    var eok = Math.floor(n / 100000000);
+    var man = Math.round((n % 100000000) / 10000);
+    if (eok && man) return eok.toLocaleString('ko-KR') + '억 ' + man.toLocaleString('ko-KR') + '만';
+    if (eok) return eok.toLocaleString('ko-KR') + '억';
+    return man.toLocaleString('ko-KR') + '만';
+  }
+  function wonFull(v) { return (Math.round(Number(v) || 0)).toLocaleString('ko-KR') + '원'; }
+  function num(v) { return (Number(v) || 0).toLocaleString('ko-KR'); }
+  function date8(s) { s = String(s || ''); return s.length === 8 ? s.slice(0, 4) + '.' + s.slice(4, 6) + '.' + s.slice(6) : s; }
+  function ymd(s) { return String(s || '').replace(/-/g, '.').slice(0, 10); }
+
+  function isGuest() {
+    try { return !(global.LLANO_AUTH && global.LLANO_AUTH.isAuthorized && global.LLANO_AUTH.isAuthorized()); }
+    catch (e) { return true; }
+  }
+  function toast(msg, bad) {
+    try {
+      if (global.LLANO_AUTH && global.LLANO_AUTH.toast) { global.LLANO_AUTH.toast(msg, bad); return; }
+    } catch (e) { /* 무시 */ }
+    var t = DOC.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:' + (bad ? '#B91C1C' : '#0F172A') + ';color:#fff;font-size:13px;font-weight:800;padding:11px 16px;border-radius:10px;z-index:9999;max-width:88vw;text-align:center;line-height:1.5';
+    DOC.body.appendChild(t);
+    setTimeout(function () { try { DOC.body.removeChild(t); } catch (e) {} }, 3200);
+  }
+
+  function fetchJSON(path, opt) {
+    opt = opt || {};
+    var url = apiBase() + path;
+    var ctrl = ('AbortController' in global) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, opt.timeout || 25000) : null;
+    var init = { method: opt.method || 'GET', headers: Object.assign({ 'Accept': 'application/json' }, opt.headers || {}) };
+    if (opt.body) { init.headers['Content-Type'] = 'application/json'; init.body = opt.body; }
+    if (ctrl) init.signal = ctrl.signal;
+    return fetch(url, init).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, ok: r.ok, data: j }; });
+    }).then(function (r) { if (timer) clearTimeout(timer); return r; }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     ① 30% 맛보기 블러 잠금
+     ═══════════════════════════════════════════════════════════════════ */
+  // ※ 주소 조회·자동분석(.ah-go)·권리분석·A4 인쇄는 잠금 그대로 둡니다(유료 상품).
+  var TEASER_RE = /5종 정밀 계산|담보 한도/;
+  var TEASER_CLICK = '.ds-search,#blLookup,#dSheetAddr,#c5Addr,#blAddr';
+  var LOCK_TARGETS = [
+    { sel: '#dSheetOut', addr: '#dSheetAddr' },
+    { sel: '#blOut', addr: '#blAddr' },
+    { sel: '#c5Out', addr: '#c5Addr' }
+  ];
+
+  function lockEligible() { return isGuest(); }
+
+  function lockCardHtml() {
+    return '<div class="x4-lock-card">' +
+      '<h4>💎 여기부터는 정회원 리포트입니다</h4>' +
+      '<p>핵심 팩트 30%는 무료로 보셨습니다.<br>아래 <b>예상 수익률 · 실투자금 · 권리분석 상세 · A4 인쇄</b>는 정회원에게 열립니다.</p>' +
+      '<ul class="x4-lock-list">' +
+      '<li class="ok">주소 · 면적 · 최저가 · 시세 요약 (지금 보이는 부분)</li>' +
+      '<li>취득세·법무비 포함 실투자금 1원 단위 계산</li>' +
+      '<li>예상 수익률 · 순이익 · 입찰가 3안</li>' +
+      '<li>권리분석 상세 · A4 1장 인쇄·PDF 저장</li>' +
+      '</ul>' +
+      '<a class="x4-join" href="#apply">💎 정회원 가입 (월 1.9만)으로 전체 보기</a>' +
+      '<div class="x4-row"><button type="button" data-x4="login">🔑 관리자 로그인</button><button type="button" data-x4="close">둘러보기</button></div>' +
+      '<div class="x4-note">정회원·관리자로 로그인하면 이 잠금이 즉시 풀립니다.</div>' +
+      '</div>';
+  }
+
+  var FACT_CACHE = {};
+
+  function shellOf(box) {
+    var p = box && box.parentNode;
+    return (p && p.classList && p.classList.contains('x4-lockshell')) ? p : null;
+  }
+
+  function factChips(addr) {
+    var k = String(addr || '').trim();
+    if (FACT_CACHE[k]) return FACT_CACHE[k];
+    var p = fetchJSON('/lookup?addr=' + encodeURIComponent(k) + '&months=3', { timeout: 25000 }).then(function (r) {
+      var d = r && r.data;
+      if (!d || !d.ok) return null;
+      var b = d.bldg || {}, u = d.unit || {}, t = (d.trades && d.trades.apt) || {};
+      var tr = t.sameUnit || t.sameJibun || t;
+      var out = {
+        addr: (d.resolved && (d.resolved.roadAddr || d.resolved.jibunAddr)) || k,
+        jibun: (d.resolved && d.resolved.jibunAddr) || '',
+        name: (u && u.unitBldNm) || b.name || '',
+        area: (u && u.unitArea) ? u.unitArea + '㎡' : '',
+        built: b.useAprDay ? date8(b.useAprDay).slice(0, 4) : '',
+        price: (t.ok && tr && tr.median) ? won(tr.median) : '',
+        perPy: (t.ok && tr && tr.perPyeong) ? won(tr.perPyeong) : '',
+        count: (t.ok && tr) ? tr.count : 0
+      };
+      FACT_CACHE[k] = out;
+      return out;
+    }).catch(function () { return null; });
+    FACT_CACHE[k] = p;
+    return p;
+  }
+
+  function paintFacts(box, shell, addr) {
+    var holder = shell.querySelector('.x4-facts');
+    if (!holder) {
+      holder = DOC.createElement('div');
+      holder.className = 'x4-facts';
+      holder.innerHTML = '<div class="x4-facts-h">✅ <b>핵심 팩트 30%</b> 무료 공개 <span class="x4-pct">💎 아래는 정회원</span></div>' +
+        '<div class="x4-facts-b" id="x4Facts-' + Math.random().toString(36).slice(2, 7) + '"><span class="x4-facts-load">주소·면적·시세를 조회하고 있습니다…</span></div>';
+      shell.insertBefore(holder, box);
+    }
+    syncVeil(shell);
+    var body = holder.querySelector('.x4-facts-b');
+    if (!body || body.getAttribute('data-filled') === '1') return;
+    var pr = factChips(addr);
+    if (!pr || !pr.then) return;
+    pr.then(function (f) {
+      if (!f) { if (body) body.innerHTML = '<span class="x4-facts-x">' + esc(addr) + ' · 공공데이터 요약은 아래 잠금 해제 후 표시됩니다.</span>'; return; }
+      var chips = [];
+      if (f.name) chips.push(['건물', f.name]);
+      chips.push(['주소', f.jibun || f.addr]);
+      if (f.area) chips.push(['전용면적', f.area]);
+      if (f.built) chips.push(['준공', f.built + '년']);
+      if (f.price) chips.push(['최근 매매 중위', f.price + (f.count ? ' · ' + f.count + '건' : '')]);
+      if (f.perPy) chips.push(['평당', f.perPy]);
+      body.innerHTML = chips.map(function (c) {
+        return '<span class="x4-fact"><i>' + esc(c[0]) + '</i><b>' + esc(c[1]) + '</b></span>';
+      }).join('');
+      body.setAttribute('data-filled', '1');
+      syncVeil(shell);
+    });
+  }
+
+  function syncVeil(shell) {
+    try {
+      var f = shell.querySelector('.x4-facts');
+      var v = shell.querySelector('.x4-lock-veil');
+      if (f && v) v.style.top = (f.offsetHeight + 8) + 'px';
+    } catch (e) { /* 무시 */ }
+  }
+
+  function applyLock(box) {
+    if (!box) return;
+    var shell = shellOf(box);
+    if (shell && shell.querySelector('.x4-lock-veil')) { paintFacts(box, shell, addrOf(box)); return; }
+    var txt = String(box.textContent || '').replace(/\s+/g, '');
+    if (txt.length < 40) return;
+    if (box.querySelector('.ds-empty,.f1-empty,.x4-empty,.c5-empty,.ah-empty,.ds-skeleton')) return;
+    if (!box.parentNode) return;
+
+    if (shell) { // 잠금 UI만 사라진 경우 — 다시 그립니다.
+      shell.parentNode.insertBefore(box, shell);
+      shell.parentNode.removeChild(shell);
+    }
+    shell = DOC.createElement('div');
+    shell.className = 'x4-lockshell';
+    box.parentNode.insertBefore(shell, box);
+    shell.appendChild(box);
+    box.classList.add('x4-lockedbox');
+
+    var veil = DOC.createElement('div');
+    veil.className = 'x4-lock-veil';
+    veil.innerHTML = lockCardHtml();
+    shell.appendChild(veil);
+    $$('[data-x4]', veil).forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-x4');
+        if (k === 'close') {
+          veil.style.display = 'none';
+          box.style.filter = '';
+          box.classList.remove('x4-lockedbox');
+        } else if (k === 'login') {
+          if (global.LLANO_AUTH && global.LLANO_AUTH.openPin) global.LLANO_AUTH.openPin();
+          else if (global.LLANO_AUTH && global.LLANO_AUTH.openJoin) global.LLANO_AUTH.openJoin('정회원 전용');
+        }
+      };
+    });
+    var join = $('.x4-join', veil);
+    if (join) join.onclick = function (ev) {
+      var t = DOC.getElementById('apply');
+      if (t) { ev.preventDefault(); try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+    };
+    paintFacts(box, shell, addrOf(box));
+  }
+
+  function addrOf(box) {
+    for (var i = 0; i < LOCK_TARGETS.length; i++) {
+      if ($(LOCK_TARGETS[i].sel) === box) {
+        var el = $(LOCK_TARGETS[i].addr);
+        return String((el && el.value) || '').trim();
+      }
+    }
+    return '';
+  }
+
+  function removeLock(box) {
+    var shell = shellOf(box);
+    if (!shell) {
+      box.classList.remove('x4-lockedbox');
+      try { box.style.filter = ''; } catch (e) {}
+      return;
+    }
+    try { box.style.filter = ''; } catch (e) {}
+    box.classList.remove('x4-lockedbox');
+    if (box.parentNode === shell) shell.parentNode.insertBefore(box, shell);
+    if (shell.parentNode) shell.parentNode.removeChild(shell);
+  }
+
+  function scanLocks() {
+    LOCK_TARGETS.forEach(function (t) {
+      var box = $(t.sel);
+      if (!box) return;
+      if (lockEligible()) {
+        if (box.getAttribute('data-x4lock') !== '1') {
+          // 렌더가 끝난 뒤(레이아웃 확정) 잠급니다.
+          setTimeout(function () { if (lockEligible()) applyLock(box); }, 60);
+          setTimeout(function () { if (lockEligible()) applyLock(box); }, 420);
+        }
+      } else {
+        removeLock(box);
+      }
+    });
+  }
+
+  function observeLocks() {
+    if (!global.MutationObserver) return;
+    var mo = new MutationObserver(function () {
+      if (global.__x4lockTimer) clearTimeout(global.__x4lockTimer);
+      global.__x4lockTimer = setTimeout(scanLocks, 120);
+    });
+    LOCK_TARGETS.forEach(function (t) {
+      var box = $(t.sel);
+      if (box) mo.observe(box, { childList: true, subtree: true });
+    });
+    // 화면이 늦게 그려지는 경우(뷰 전환·템플릿 복제)를 위해 한 번 더
+    setTimeout(function () {
+      LOCK_TARGETS.forEach(function (t) {
+        var box = $(t.sel);
+        if (box && !box.__x4obs) { box.__x4obs = 1; mo.observe(box, { childList: true, subtree: true }); }
+      });
+      scanLocks();
+    }, 1500);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     ② 고객 접수 → 서버 DB
+     ═══════════════════════════════════════════════════════════════════ */
+  function pushLead(type, data, ctx) {
+    data = data || {};
+    var body = {
+      type: type || 'apply',
+      name: String(data.name || '').slice(0, 40),
+      contact: String(data.contact || '').slice(0, 80),
+      contactType: String(data.contactType || '').slice(0, 20),
+      addr: String(data.addr || '').slice(0, 200),
+      caseNo: String(data.caseNo || '').slice(0, 120),
+      budget: String(data.budget || '').slice(0, 40),
+      amount: String(data.amount || '').slice(0, 40),
+      memo: String(data.memo || '').slice(0, 2000),
+      product: String(data.product || '').slice(0, 60),
+      page: String(global.location && global.location.href || '').slice(0, 300),
+      source: 'site'
+    };
+    if (!body.name || !body.contact) return Promise.resolve(null);
+    return fetchJSON('/lead', { method: 'POST', body: JSON.stringify(body), timeout: 15000 }).then(function (r) {
+      if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '접수 저장 실패');
+      markReceipt(ctx, r.data);
+      return r.data;
+    }).catch(function (e) {
+      // 실패해도 기존 localStorage 접수는 그대로 살아 있습니다.
+      if (ctx && ctx.onFail) try { ctx.onFail(e); } catch (x) {}
+      return null;
+    });
+  }
+
+  function markReceipt(ctx, lead) {
+    if (!ctx) return;
+    try {
+      if (ctx.receipt) {
+        var el = $(ctx.receipt);
+        if (el) {
+          el.textContent = lead.receipt || lead.id;
+          el.setAttribute('title', '서버 접수번호 · 관리자 페이지에서 확인됩니다');
+        }
+      }
+      if (ctx.body) {
+        var bodyEl = $(ctx.body);
+        if (bodyEl) {
+          var line = '[접수 완료 · 전문가 검토 중]\n· 접수번호: ' + (lead.receipt || lead.id) + ' (관리자 페이지 자동 저장)\n';
+          var txt = String(bodyEl.textContent || '');
+          if (txt.indexOf('접수번호: ' + (lead.receipt || '')) < 0) bodyEl.textContent = line + txt;
+        }
+      }
+      if (ctx.sheet) {
+        var rb = DOC.getElementById('receiptBody');
+        if (rb) {
+          var old = rb.querySelector('.x4-server-receipt');
+          if (old && old.parentNode) old.parentNode.removeChild(old);
+          var box = DOC.createElement('div');
+          box.className = 'x4-server-receipt';
+          box.style.cssText = 'margin:0 0 10px;background:#ECFDF5;border:1.5px solid #86EFAC;color:#14532D;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:900;line-height:1.6';
+          box.innerHTML = '✅ 접수 완료 · 전문가 검토 중<br>접수번호 <b style="font-size:15px">' + esc(lead.receipt || lead.id) + '</b> — 담당자 화면(관리자 페이지)에 자동 저장되었습니다.';
+          rb.insertBefore(box, rb.firstChild);
+        }
+      }
+    } catch (e) { /* 무시 */ }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     ③ 현장 임장 모드
+     ═══════════════════════════════════════════════════════════════════ */
+  var CHECK_ITEMS = [
+    ['light', '채광·일조 (창 방향·앞 건물)'],
+    ['leak', '누수·곰팡이 (천장·화장실·베란다)'],
+    ['water', '수압·배관 (주방·욕실 동시 사용)'],
+    ['park', '주차 (세대당 면수·방문 주차)'],
+    ['fee', '관리비 (전년 대비·수선충당금)'],
+    ['rights', '등기 특이사항 (근저당·가압류·전세권)'],
+    ['noise', '소음·층간 (벽·바닥·주변 도로)'],
+    ['heat', '난방·보일러 (개별/지역·배관 상태)']
+  ];
+
+  var FIELD = { addr: '', point: null, data: null, rent: null, ttsOn: true };
+
+  function maskEl() { return DOC.getElementById('x4FieldMask'); }
+
+  function buildField() {
+    if (maskEl()) return maskEl();
+    var mask = DOC.createElement('div');
+    mask.className = 'x4-sheet-mask';
+    mask.id = 'x4FieldMask';
+    mask.style.display = 'none';
+    mask.innerHTML =
+      '<div class="x4-sheet" role="dialog" aria-modal="true" aria-label="현장 임장 모드">' +
+      '<div class="x4-sheet-h"><b>📍 현장 임장 모드</b><span>주소만 넣으면 길찾기 · 건축물대장 · 실거래 · 체크리스트</span>' +
+      '<button type="button" class="x4-x" data-x4close="1">닫기 ✕</button></div>' +
+      '<div class="x4-sheet-b">' +
+      '<div class="x4-search">' +
+      '<input id="x4Addr" type="text" placeholder="예: 서울 강남구 대치동 316 / 대치동 은마아파트" autocomplete="off" aria-label="임장 주소">' +
+      '<button type="button" class="x4-btn go" id="x4Go">🔎 현장 브리핑</button>' +
+      '<button type="button" class="x4-btn voice" id="x4Mic">🎙️ 말로 찾기</button>' +
+      '</div>' +
+      '<div class="x4-nav" id="x4Nav"></div>' +
+      '<div class="x4-hint" id="x4Hint">주소를 넣고 <b>현장 브리핑</b>을 누르면 국토부 건축물대장·실거래·전월세를 조회하고, 네이버지도·카카오맵·티맵 길찾기를 바로 열 수 있습니다.</div>' +
+      '<div id="x4Out"></div>' +
+      '<div class="x4-check" id="x4Check" style="display:none">' +
+      '<h5>✅ 현장 체크리스트 <span id="x4CheckSum">0 / 8</span></h5>' +
+      '<div class="x4-check-grid" id="x4CheckGrid"></div>' +
+      '<textarea id="x4Memo" placeholder="한 줄 메모 (예: 3층 채광 양호, 주차 1대만 가능, 관리비 18만)"></textarea>' +
+      '<div class="x4-check-foot"><span class="x4-chip" id="x4Saved">저장됨 · 이 기기에 보관</span><button type="button" class="x4-btn" id="x4Save" style="height:40px;font-size:12.5px">메모 저장</button><button type="button" class="x4-btn" id="x4Copy" style="height:40px;font-size:12.5px">체크리스트 복사</button></div>' +
+      '</div>' +
+      '</div></div>';
+    DOC.body.appendChild(mask);
+    mask.addEventListener('click', function (e) { if (e.target === mask) closeField(); });
+    $$('[data-x4close]', mask).forEach(function (b) { b.onclick = closeField; });
+    var input = DOC.getElementById('x4Addr');
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runField(input.value, true); }
+    });
+    DOC.getElementById('x4Go').onclick = function () { runField(input.value, true); };
+    DOC.getElementById('x4Mic').onclick = function () { startVoice(input.value); };
+    DOC.getElementById('x4Save').onclick = function () { saveCheck(); toast('임장 메모를 저장했습니다.'); };
+    DOC.getElementById('x4Copy').onclick = function () { copyCheck(); };
+    renderCheckEmpty();
+    return mask;
+  }
+
+  function openField(addr) {
+    var mask = buildField();
+    mask.style.display = 'flex';
+    try { DOC.body.classList.add('no-scroll'); } catch (e) {}
+    if (addr) {
+      var input = DOC.getElementById('x4Addr');
+      if (input) input.value = addr;
+      runField(addr, true);
+    } else {
+      setTimeout(function () { var i = DOC.getElementById('x4Addr'); if (i) try { i.focus(); } catch (e) {} }, 80);
+    }
+  }
+  function closeField() {
+    var mask = maskEl();
+    if (mask) mask.style.display = 'none';
+    try { DOC.body.classList.remove('no-scroll'); } catch (e) {}
+    if (global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  function checkKey(addr) { return 'llano_x4_check_' + String(addr || '').replace(/\s+/g, '_').slice(0, 80); }
+  function loadCheck(addr) {
+    try { return JSON.parse(global.localStorage.getItem(checkKey(addr)) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveCheck() {
+    var st = { items: {}, memo: '' };
+    $$('#x4CheckGrid input').forEach(function (i) { st.items[i.getAttribute('data-k')] = !!i.checked; });
+    var m = DOC.getElementById('x4Memo'); st.memo = m ? m.value : '';
+    st.at = new Date().toISOString();
+    try { global.localStorage.setItem(checkKey(FIELD.addr), JSON.stringify(st)); } catch (e) {}
+    var s = DOC.getElementById('x4Saved');
+    if (s) s.textContent = '저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function renderCheckEmpty() {
+    var grid = DOC.getElementById('x4CheckGrid');
+    if (!grid) return;
+    grid.innerHTML = CHECK_ITEMS.map(function (it) {
+      return '<label><input type="checkbox" data-k="' + it[0] + '">' + esc(it[1]) + '</label>';
+    }).join('');
+    $$('#x4CheckGrid input').forEach(function (i) {
+      i.onchange = function () {
+        var n = $$('#x4CheckGrid input:checked').length;
+        var s = DOC.getElementById('x4CheckSum'); if (s) s.textContent = n + ' / 8';
+        saveCheck();
+      };
+    });
+  }
+  function renderCheck(addr) {
+    var box = DOC.getElementById('x4Check'); if (!box) return;
+    box.style.display = 'block';
+    renderCheckEmpty();
+    var st = loadCheck(addr);
+    $$('#x4CheckGrid input').forEach(function (i) {
+      i.checked = !!(st.items && st.items[i.getAttribute('data-k')]);
+    });
+    var m = DOC.getElementById('x4Memo'); if (m) m.value = st.memo || '';
+    var n = $$('#x4CheckGrid input:checked').length;
+    var s = DOC.getElementById('x4CheckSum'); if (s) s.textContent = n + ' / 8';
+    var sv = DOC.getElementById('x4Saved');
+    if (sv) sv.textContent = st.at ? '저장됨 · ' + String(st.at).slice(5, 10).replace('-', '.') : '아직 저장 전 · 체크하면 자동 저장';
+  }
+  function copyCheck() {
+    var lines = ['[LLANO 현장 임장] ' + FIELD.addr];
+    $$('#x4CheckGrid label').forEach(function (l) {
+      var i = $('input', l);
+      lines.push((i && i.checked ? '✔ ' : '☐ ') + String(l.textContent || '').trim());
+    });
+    var m = DOC.getElementById('x4Memo');
+    if (m && m.value) lines.push('메모: ' + m.value);
+    var txt = lines.join('\n');
+    if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast('체크리스트를 복사했습니다.'); }, function () { fallbackCopy(txt); });
+    } else fallbackCopy(txt);
+  }
+  function fallbackCopy(txt) {
+    try {
+      var ta = DOC.createElement('textarea'); ta.value = txt; DOC.body.appendChild(ta); ta.select();
+      DOC.execCommand('copy'); DOC.body.removeChild(ta); toast('체크리스트를 복사했습니다.');
+    } catch (e) { toast('복사가 막혔습니다. 길게 눌러 직접 복사해 주세요.', true); }
+  }
+
+  function navLinks(addr, pt) {
+    var q = encodeURIComponent(addr);
+    var nm = encodeURIComponent(String(addr).slice(0, 40));
+    var out = [];
+    if (pt && pt.lat && pt.lng) {
+      out.push({ cls: 'nv', label: '🟢 네이버지도 길찾기', href: 'https://map.naver.com/p/directions/-/-/-/' + pt.lng + ',' + pt.lat + ',' + nm + '/-/car' });
+      out.push({ cls: 'kk', label: '🟡 카카오맵 길찾기', href: 'https://map.kakao.com/link/to/' + nm + ',' + pt.lat + ',' + pt.lng });
+      out.push({ cls: 'tm', label: '🔵 티맵 길찾기(앱)', href: 'tmap://route?goalname=' + nm + '&goalx=' + pt.lng + '&goaly=' + pt.lat });
+      out.push({ cls: 'gg', label: '구글 지도 길찾기', href: 'https://www.google.com/maps/dir/?api=1&destination=' + pt.lat + ',' + pt.lng });
+    } else {
+      out.push({ cls: 'nv', label: '🟢 네이버지도에서 찾기', href: 'https://map.naver.com/p/search/' + q });
+      out.push({ cls: 'kk', label: '🟡 카카오맵에서 찾기', href: 'https://map.kakao.com/?q=' + q });
+      out.push({ cls: 'gg', label: '구글 지도에서 찾기', href: 'https://www.google.com/maps/search/?api=1&query=' + q });
+    }
+    out.push({ cls: 'cp', label: '📋 주소 복사', href: '#' });
+    return out;
+  }
+  function renderNav(addr, pt) {
+    var box = DOC.getElementById('x4Nav'); if (!box) return;
+    box.innerHTML = navLinks(addr, pt).map(function (l) {
+      return '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener" data-href="' + esc(l.href) + '">' + esc(l.label) + '</a>';
+    }).join('');
+    $$('#x4Nav [data-href="#"]').forEach(function (a) {
+      a.onclick = function (ev) {
+        ev.preventDefault();
+        if (global.navigator && navigator.clipboard) navigator.clipboard.writeText(addr).then(function () { toast('주소를 복사했습니다.'); }, function () { fallbackCopy(addr); });
+        else fallbackCopy(addr);
+      };
+    });
+  }
+
+  function loading(html) {
+    var out = DOC.getElementById('x4Out');
+    if (out) out.innerHTML = '<div class="x4-loading"><span class="x4-spin"></span>' + esc(html) + '</div>';
+  }
+
+  function runField(addr, speakAfter) {
+    addr = String(addr || '').trim();
+    if (addr.length < 2) { toast('주소나 단지명을 넣어 주세요.', true); return; }
+    FIELD.addr = addr;
+    try { global.localStorage.setItem('llano_x4_lastaddr', addr); } catch (e) {}
+    var input = DOC.getElementById('x4Addr'); if (input) input.value = addr;
+    renderNav(addr, null);
+    loading('「' + addr + '」 건축물대장·실거래·전월세를 조회하고 있습니다…');
+    var h = DOC.getElementById('x4Hint');
+    if (h) h.innerHTML = '국토부 건축물대장·실거래·온비드·경매마당을 실시간으로 조회합니다. 실거래는 최근 6개월, 전월세는 최근 3개월 기준입니다.';
+
+    var tasks = [
+      fetchJSON('/lookup?addr=' + encodeURIComponent(addr) + '&months=6', { timeout: 30000 }).catch(function () { return null; }),
+      fetchJSON('/rents?addr=' + encodeURIComponent(addr) + '&type=apt&months=3', { timeout: 25000 }).catch(function () { return null; }),
+      fetchJSON('/point?addr=' + encodeURIComponent(addr), { timeout: 15000 }).catch(function () { return null; })
+    ];
+    Promise.all(tasks).then(function (res) {
+      var lk = res[0] && res[0].data, rt = res[1] && res[1].data, pt = res[2] && res[2].data;
+      if (!lk || !lk.ok) {
+        var why = (lk && (lk.reason || lk.error)) || '주소를 알아보지 못했습니다.';
+        var out = DOC.getElementById('x4Out');
+        if (out) out.innerHTML = '<div class="x4-card"><h5>⚠ 조회 결과</h5><div class="x4-empty">' + esc(why) + '<br>주소를 <b>「시·군·구 + 동 + 번지」</b> 형태로 넣어 주세요. 예: <b>서울 강남구 대치동 316</b></div></div>' +
+          '<div class="x4-nav">' + navLinks(addr, null).map(function (l) { return '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>';
+        renderCheck(addr);
+        return;
+      }
+      FIELD.data = lk; FIELD.rent = rt; FIELD.point = (pt && pt.ok) ? pt : null;
+      if (FIELD.point) renderNav(addr, FIELD.point);
+      renderBrief(lk, rt, addr);
+      renderCheck(addr);
+      if (speakAfter !== false) speakBrief(lk, rt, addr);
+    }).catch(function () {
+      var out = DOC.getElementById('x4Out');
+      if (out) out.innerHTML = '<div class="x4-card"><h5>⚠ 연결 실패</h5><div class="x4-empty">중계 서버(llano-api)에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div></div>';
+    });
+  }
+
+  function bldgBits(b) {
+    var bits = [];
+    if (b.platArea) bits.push(['대지면적', num(b.platArea) + '㎡']);
+    if (b.totArea) bits.push(['연면적', num(b.totArea) + '㎡']);
+    if (b.bcRat) bits.push(['건폐율', b.bcRat + '%']);
+    if (b.vlRat) bits.push(['용적률', b.vlRat + '%']);
+    if (b.hhldCnt) bits.push(['세대수', num(b.hhldCnt) + '세대']);
+    if (b.mainPurps) bits.push(['주용도', b.mainPurps]);
+    if (b.useAprDay) bits.push(['사용승인', date8(b.useAprDay)]);
+    return bits;
+  }
+
+  function tradeRows(list) {
+    if (!list || !list.length) return '';
+    return '<div class="x4-tblwrap"><table class="x4-trades"><thead><tr><th>계약일</th><th>단지</th><th>층</th><th>면적</th><th class="num">금액</th></tr></thead><tbody>' +
+      list.slice(0, 5).map(function (r) {
+        return '<tr><td>' + esc(ymd(r.ymd)) + '</td><td>' + esc(String(r.name || '').slice(0, 12)) + '</td><td>' + esc(r.floor || '') + '</td><td>' + (r.area ? num(r.area) + '㎡' : '') + '</td><td class="num">' + won(r.amount) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function renderBrief(lk, rt, addr) {
+    var out = DOC.getElementById('x4Out'); if (!out) return;
+    var g = lk.geo || {}, b = lk.bldg || {}, u = lk.unit || {}, t = (lk.trades && lk.trades.apt) || {};
+    var sj = t.sameJibun || null, su = t.sameUnit || null;
+    var res = lk.resolved || {};
+    var addrRoad = res.roadAddr || (g.roadNm ? (g.roadNm + ' ' + (g.roadNmBonbun || '')) : '');
+    var addrJibun = res.jibunAddr || ((g.sigungu && g.sigungu.name ? g.sigungu.name + ' ' : '') + (g.dong || '') + ' ' + (g.bun ? String(parseInt(g.bun, 10)) : '') + (g.ji && g.ji !== '0000' ? '-' + parseInt(g.ji, 10) : ''));
+
+    var html = '<div class="x4-cards">';
+
+    // ① 주소·건물
+    var many = (b.ok && (b.buildingCount > 1 || (b.names && b.names.length > 1)));
+    var un0 = (u && u.ok && u.unitBldNm) ? u.unitBldNm : '';
+    var title = un0 || (many ? (addrJibun || addr) : (b.name || addrJibun || addr));
+    html += '<div class="x4-card"><h5>🏠 주소 · 건물 <span class="x4-live">공공데이터</span></h5>' +
+      '<div class="big">' + esc(title) + '</div>' +
+      '<dl>' +
+      '<dt>도로명</dt><dd>' + esc(addrRoad || '—') + '</dd>' +
+      '<dt>지번</dt><dd>' + esc(addrJibun || addr) + '</dd>' +
+      (u && u.ok && u.unitArea ? '<dt>해당 호</dt><dd>' + esc([u.unitBldNm, u.dongNm, u.hoNm].filter(Boolean).join(' ')) + ' · 전용 ' + num(u.unitArea) + '㎡</dd>' : '') +
+      bldgBits(b).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') +
+      (many ? '<dt>건물</dt><dd style="font-weight:700;color:#475569">' + esc(String((b.names || []).slice(0, 4).join(' · '))) + ((b.names || []).length > 4 ? ' 외 ' + (b.names.length - 4) + '동' : '') + '</dd>' : '') +
+      '</dl>' +
+      (many ? '<div class="sub" style="margin-top:8px">이 지번에 건물 ' + b.buildingCount + '동 — 동·호를 함께 넣으면 그 호의 전용면적을 정확히 조회합니다.</div>' : '') +
+      '</div>';
+
+    // ② 매매 실거래
+    var head = su ? { label: '같은 평형', s: su } : (sj ? { label: '같은 지번', s: sj } : { label: '동 전체', s: t });
+    var s = head.s || {};
+    html += '<div class="x4-card"><h5>💰 매매 실거래 <span class="x4-live">국토부</span></h5>' +
+      (t.ok && (s.median || s.count)
+        ? '<div class="big">' + won(s.median) + '</div>' +
+          '<div class="sub">' + esc(head.label) + ' 중위 실거래 · ' + (s.count || 0) + '건 · 평당 ' + won(s.perPyeong) + (s.avgArea ? ' · 평균 ' + num(s.avgArea) + '㎡' : '') + '</div>'
+        : '<div class="x4-empty">최근 6개월 아파트 매매 실거래가 없습니다.<br>' + esc(t.reason || '연립·오피스텔은 5종 계산기에서 유형을 바꿔 확인하세요.') + '</div>') +
+      tradeRows(t.recent) +
+      '</div>';
+
+    // ③ 전월세
+    var rent = rt || {};
+    var rj = rent.sameJibun || {};
+    var jeon = (rj.jeonse && rj.jeonse.count) ? rj.jeonse : rent.jeonse;
+    var wol = (rj.monthly && rj.monthly.count) ? rj.monthly : rent.monthly;
+    html += '<div class="x4-card"><h5>🔑 전월세 <span class="x4-live">국토부</span></h5>' +
+      (rent.ok
+        ? '<dl>' + (jeon ? '<dt>전세</dt><dd>' + won(jeon.medianDeposit) + ' · ' + jeon.count + '건</dd>' : '') +
+          (wol ? '<dt>월세</dt><dd>보증금 ' + won(wol.medianDeposit) + ' · 월 ' + won(wol.medianRent) + ' · ' + wol.count + '건</dd>' : '') +
+          (rj.avgArea ? '<dt>평균면적</dt><dd>' + num(rj.avgArea) + '㎡</dd>' : '') + '</dl>' +
+          '<div class="sub">같은 지번 우선 · 최근 3개월 · ' + esc(rent.label || '아파트') + '</div>'
+        : '<div class="x4-empty">' + esc(rent.reason || '전월세 실거래를 불러오지 못했습니다.') + '<br><b>전월세 API는 국토부 활용신청이 따로 필요합니다.</b> 매매 실거래·건축물대장은 위에 그대로 나옵니다.</div>') +
+      '</div>';
+
+    // ④ 공매·경매
+    var ob = lk.onbid || {}, au = lk.auction || {};
+    var hasAuction = (ob.ok && ob.items && ob.items.length) || (au && au.ok && au.item);
+    html += '<div class="x4-card"><h5>⚖️ 공매 · 경매</h5>' +
+      (hasAuction
+        ? '<dl>' +
+          (au && au.ok && au.item ? '<dt>경매</dt><dd>' + esc(au.item.caseNo || '') + ' · 최저 ' + won(au.item.low || au.item.minBid) + (au.item.bidDate ? ' · ' + esc(au.item.bidDate) : '') + '</dd>' : '') +
+          (ob.ok && ob.items && ob.items.length ? '<dt>온비드</dt><dd>' + esc(String(ob.items[0].name || '').slice(0, 30)) + ' · 감정 ' + won(ob.items[0].appraisal) + ' · 최저 ' + won(ob.items[0].lowBid) + '</dd>' : '') +
+          '</dl><div class="sub">입찰 전 매각물건명세서·등기부 원문을 다시 확인하세요.</div>'
+        : '<div class="x4-empty">이 주소의 진행 중인 공매·경매 물건이 확인되지 않았습니다.</div>') +
+      '</div>';
+
+    html += '</div>';
+
+    // TTS 바
+    html += '<div class="x4-tts"><span class="x4-tts-txt" id="x4TtsTxt">🔊 핵심 요약을 음성으로 들려드립니다.</span>' +
+      '<button type="button" id="x4Replay" class="on">🔊 다시 듣기</button>' +
+      '<button type="button" id="x4TtsOff">🔇 음성 끄기</button></div>';
+
+    out.innerHTML = html;
+    var replay = DOC.getElementById('x4Replay');
+    if (replay) replay.onclick = function () { speakBrief(FIELD.data, FIELD.rent, FIELD.addr, true); };
+    var off = DOC.getElementById('x4TtsOff');
+    if (off) {
+      off.className = FIELD.ttsOn ? '' : 'on';
+      off.textContent = FIELD.ttsOn ? '🔇 음성 끄기' : '🔊 음성 켜기';
+      off.onclick = function () {
+        FIELD.ttsOn = !FIELD.ttsOn;
+        if (!FIELD.ttsOn && global.speechSynthesis) try { global.speechSynthesis.cancel(); } catch (e) {}
+        off.className = FIELD.ttsOn ? '' : 'on';
+        off.textContent = FIELD.ttsOn ? '🔇 음성 끄기' : '🔊 음성 켜기';
+        toast(FIELD.ttsOn ? '음성 안내를 켰습니다.' : '음성 안내를 껐습니다.');
+      };
+    }
+  }
+
+  function briefText(lk, rt, addr) {
+    if (!lk || !lk.ok) return addr + ' 정보를 찾지 못했습니다.';
+    var b = lk.bldg || {}, t = (lk.trades && lk.trades.apt) || {};
+    var s = t.sameUnit || t.sameJibun || t;
+    var parts = [];
+    parts.push('현장 브리핑입니다.');
+    var un = (lk.unit && lk.unit.ok && lk.unit.unitBldNm) ? lk.unit.unitBldNm + ' ' + (lk.unit.dongNm || '') + ' ' + (lk.unit.hoNm || '') : '';
+    parts.push(String(un || b.name || addr) + '.');
+    if (b.useAprDay) parts.push(date8(b.useAprDay).slice(0, 4) + '년 준공.');
+    if (b.hhldCnt) parts.push(num(b.hhldCnt) + '세대.');
+    if (b.mainPurps) parts.push('용도는 ' + b.mainPurps + '.');
+    if (b.totArea) parts.push('연면적 ' + num(b.totArea) + '제곱미터.');
+    if (t.ok && s && s.median) parts.push('최근 매매 실거래 중위 ' + won(s.median) + ', ' + s.count + '건.');
+    if (s && s.perPyeong) parts.push('평당 ' + won(s.perPyeong) + '.');
+    if (rt && rt.ok) {
+      var rj = rt.sameJibun || {};
+      var jeon = (rj.jeonse && rj.jeonse.count) ? rj.jeonse : rt.jeonse;
+      var wol = (rj.monthly && rj.monthly.count) ? rj.monthly : rt.monthly;
+      if (jeon) parts.push('전세 중위 ' + won(jeon.medianDeposit) + '.');
+      if (wol) parts.push('월세는 보증금 ' + won(wol.medianDeposit) + ', 월 ' + won(wol.medianRent) + '.');
+    }
+    parts.push('현장 체크리스트로 채광·누수·수압을 확인하세요.');
+    return parts.join(' ');
+  }
+
+  function speakBrief(lk, rt, addr, force) {
+    var txt = briefText(lk, rt, addr);
+    var bar = DOC.getElementById('x4TtsTxt');
+    if (bar) bar.textContent = '🔊 ' + txt.slice(0, 90) + (txt.length > 90 ? '…' : '');
+    if (!FIELD.ttsOn && !force) return;
+    if (!global.speechSynthesis || !global.SpeechSynthesisUtterance) return;
+    try {
+      global.speechSynthesis.cancel();
+      var u = new global.SpeechSynthesisUtterance(txt);
+      u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1;
+      global.speechSynthesis.speak(u);
+    } catch (e) { /* 무시 */ }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     ④ 음성 질문
+     ═══════════════════════════════════════════════════════════════════ */
+  var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+  var REC = null;
+
+  function cleanSpeech(txt) {
+    var s = String(txt || '').replace(/[.。]/g, ' ').trim();
+    s = s.replace(/^(알려줘|조회해줘|검색해줘|찾아줘|말해줘|브리핑해줘)\s*/g, '');
+    s = s.replace(/\s*(알려줘|조회해줘|검색해줘|찾아줘|레포트|브리핑|어때|어떻게|좀)$/g, '');
+    s = s.replace(/아파트$/, '아파트').replace(/\s+/g, ' ').trim();
+    return s;
+  }
+
+  function startVoice(seed) {
+    if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않습니다. Chrome·Safari 최신 버전에서 사용해 주세요.', true); return; }
+    var mask = buildField(); mask.style.display = 'flex';
+    var mic = DOC.getElementById('x4Mic');
+    if (REC) { try { REC.abort(); } catch (e) {} REC = null; }
+    try {
+      REC = new SR();
+      REC.lang = 'ko-KR';
+      REC.interimResults = true;
+      REC.maxAlternatives = 1;
+      var got = '';
+      if (mic) { mic.classList.add('rec'); mic.textContent = '🎙️ 듣는 중…'; }
+      var hint = DOC.getElementById('x4Hint');
+      if (hint) hint.innerHTML = '🎙️ 주소나 단지명을 말씀하세요. 예: <b>「대치동 은마아파트」</b>';
+      REC.onresult = function (ev) {
+        var txt = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+        got = txt;
+        var input = DOC.getElementById('x4Addr');
+        if (input && txt) input.value = cleanSpeech(txt);
+        if (ev.results[ev.results.length - 1].isFinal) {
+          if (mic) { mic.classList.remove('rec'); mic.textContent = '🎙️ 말로 찾기'; }
+          var q = cleanSpeech(got);
+          if (q) { toast('🎙️ 「' + q + '」 조회합니다.'); runField(q, true); }
+        }
+      };
+      REC.onerror = function (e) {
+        if (mic) { mic.classList.remove('rec'); mic.textContent = '🎙️ 말로 찾기'; }
+        var msg = (e && e.error === 'not-allowed') ? '마이크 권한을 허용해 주세요.' : ((e && e.error === 'no-speech') ? '소리가 들리지 않았습니다. 다시 말씀해 주세요.' : '음성 인식을 시작하지 못했습니다. 주소를 직접 입력해 주세요.');
+        toast(msg, true);
+      };
+      REC.onend = function () {
+        if (mic) { mic.classList.remove('rec'); mic.textContent = '🎙️ 말로 찾기'; }
+        REC = null;
+      };
+      REC.start();
+    } catch (e) {
+      if (mic) { mic.classList.remove('rec'); mic.textContent = '🎙️ 말로 찾기'; }
+      toast('음성 인식을 시작하지 못했습니다. 주소를 직접 입력해 주세요.', true);
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     ⑤ 관리자 실시간 접수함 (index.html#adminView)
+     ═══════════════════════════════════════════════════════════════════ */
+  var ADMIN = { leads: [], loadedAt: 0, timer: null };
+
+  function leadTypeName(t) {
+    return ({ apply: '24시 의뢰', quick: '급매 등록', loan: '담보 진단', coinvest: '공동투자', member: '정회원 신청' })[t] || t || '접수';
+  }
+  function leadStatusLabel(s) { return ({ wait: '대기', review: '검토중', done: '완료' })[s] || '대기'; }
+
+  function mountAdmin() {
+    var tabs = DOC.getElementById('adminTabs');
+    if (!tabs || tabs.querySelector('[data-tab="leads"]')) return;
+    var b = DOC.createElement('button');
+    b.setAttribute('data-tab', 'leads');
+    b.className = 'x4-admin-tab';
+    b.textContent = '⑤ 실시간 고객 접수함';
+    tabs.appendChild(b);
+    var panel = DOC.createElement('div');
+    panel.className = 'adp';
+    panel.id = 'tab-leads';
+    panel.innerHTML =
+      '<div class="x4-leads">' +
+      '<div class="x4-leads-top"><h3>실시간 고객 접수함 (서버 DB)</h3><span class="x4-live">LIVE</span><span class="x4-sp"></span>' +
+      '<button type="button" class="btn btn-line btn-sm" id="x4LeadReload">새로고침</button></div>' +
+      '<div class="x4-stat4"><div><span>전체 접수</span><b id="x4StTotal">0</b></div><div><span>대기</span><b id="x4StWait">0</b></div><div><span>검토중</span><b id="x4StReview">0</b></div><div><span>완료</span><b id="x4StDone">0</b></div></div>' +
+      '<div id="x4LeadList"><div class="x4-loading"><span class="x4-spin"></span>서버에서 접수 목록을 불러오고 있습니다…</div></div>' +
+      '<div class="x4-admin-note">외부 고객이 다른 기기에서 급매·담보·공동투자·24시 의뢰·정회원 신청을 접수하면 <b>llano-api 서버(KV)</b>에 저장되고 이 화면에 즉시 나타납니다. 상태 버튼을 누르면 서버에 바로 반영됩니다. 30초마다 자동 새로고침합니다.</div>' +
+      '</div>';
+    var wrap = tabs.parentNode;
+    var cfg = wrap.querySelector('#tab-config');
+    if (cfg && cfg.parentNode) cfg.parentNode.insertBefore(panel, cfg.nextSibling);
+    else wrap.appendChild(panel);
+
+    b.onclick = function () {
+      $$('#adminTabs button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      $$('.adp', wrap).forEach(function (p) { p.classList.toggle('on', p.id === 'tab-leads'); });
+      loadLeads(true);
+    };
+    var rb = panel.querySelector('#x4LeadReload');
+    if (rb) rb.onclick = function () { loadLeads(true); };
+    if (ADMIN.timer) clearInterval(ADMIN.timer);
+    ADMIN.timer = setInterval(function () {
+      var p2 = DOC.getElementById('tab-leads');
+      if (p2 && p2.classList.contains('on')) loadLeads(false);
+    }, 30000);
+  }
+
+  function leadRow(l) {
+    var when = String(l.at || '').replace('T', ' ').slice(5, 16);
+    var bits = [];
+    if (l.addr) bits.push('<span class="k">주소</span>' + esc(l.addr));
+    if (l.caseNo) bits.push('<span class="k">사건/지역</span>' + esc(l.caseNo));
+    if (l.budget) bits.push('<span class="k">예산</span>' + esc(l.budget));
+    if (l.amount) bits.push('<span class="k">금액</span>' + esc(l.amount));
+    if (l.product) bits.push('<span class="k">상품</span>' + esc(l.product));
+    if (l.memo) bits.push('<span class="k">내용</span>' + esc(l.memo));
+    var tel = String(l.contact || '').replace(/[^0-9+]/g, '');
+    return '<div class="x4-lead-row ' + esc(l.status || 'wait') + '" data-id="' + esc(l.id) + '">' +
+      '<div class="x4-lead-h"><span class="ty">' + esc(leadTypeName(l.type)) + '</span><b>' + esc(l.name || '이름 없음') + '</b>' +
+      '<span class="rc">' + esc(l.receipt || l.id) + '</span><span class="at">' + esc(when) + '</span></div>' +
+      '<div class="x4-lead-b"><span class="k">연락처</span>' + esc((l.contactType ? l.contactType + ' · ' : '') + (l.contact || '')) +
+      (bits.length ? '<br>' + bits.join(' &nbsp;·&nbsp; ') : '') + '</div>' +
+      '<div class="x4-lead-f">' +
+      ['wait', 'review', 'done'].map(function (s) {
+        return '<button type="button" data-set="' + s + '" class="' + ((l.status || 'wait') === s ? 'on' : '') + '">' + leadStatusLabel(s) + '</button>';
+      }).join('') +
+      (tel.length >= 7 ? '<a href="tel:' + esc(tel) + '">📞 전화</a>' : '') +
+      '<button type="button" class="del" data-del="1">삭제</button>' +
+      '</div></div>';
+  }
+
+  function renderLeads() {
+    var list = DOC.getElementById('x4LeadList');
+    if (!list) return;
+    var st = { total: ADMIN.leads.length, wait: 0, review: 0, done: 0 };
+    ADMIN.leads.forEach(function (l) { var k = l.status || 'wait'; if (st[k] != null) st[k]++; });
+    var set = function (id, v) { var e = DOC.getElementById(id); if (e) e.textContent = v; };
+    set('x4StTotal', st.total); set('x4StWait', st.wait); set('x4StReview', st.review); set('x4StDone', st.done);
+    if (!ADMIN.leads.length) {
+      list.innerHTML = '<div class="x4-leads-empty">아직 서버에 저장된 접수가 없습니다.<br>고객이 급매·담보·공동투자·24시 의뢰·정회원 신청을 넣으면 여기에 바로 쌓입니다.</div>';
+      return;
+    }
+    list.innerHTML = ADMIN.leads.map(leadRow).join('');
+    $$('#x4LeadList [data-set]').forEach(function (b) {
+      b.onclick = function () {
+        var row = b.closest('.x4-lead-row'); if (!row) return;
+        var id = row.getAttribute('data-id');
+        var next = b.getAttribute('data-set');
+        setLeadStatus(id, next);
+      };
+    });
+    $$('#x4LeadList [data-del]').forEach(function (b) {
+      b.onclick = function () {
+        var row = b.closest('.x4-lead-row'); if (!row) return;
+        var id = row.getAttribute('data-id');
+        if (!global.confirm('이 접수를 서버에서 삭제할까요? 되돌릴 수 없습니다.')) return;
+        fetchJSON('/admin/leads?id=' + encodeURIComponent(id), { method: 'DELETE', headers: { 'X-Admin-Pin': adminPin() } })
+          .then(function (r) {
+            if (r.ok && r.data && r.data.ok) { toast('접수를 삭제했습니다.'); loadLeads(true); }
+            else toast((r.data && r.data.message) || '삭제하지 못했습니다.', true);
+          }).catch(function () { toast('서버에 연결하지 못했습니다.', true); });
+      };
+    });
+  }
+
+  function adminPin() {
+    try {
+      var p = global.sessionStorage.getItem('llano_x4_pin');
+      if (p) return p;
+    } catch (e) {}
+    return ADMIN_PIN;
+  }
+
+  function loadLeads(showSpinner) {
+    var list = DOC.getElementById('x4LeadList');
+    if (showSpinner && list) list.innerHTML = '<div class="x4-loading"><span class="x4-spin"></span>서버에서 접수 목록을 불러오고 있습니다…</div>';
+    fetchJSON('/admin/leads', { headers: { 'X-Admin-Pin': adminPin() }, timeout: 15000 }).then(function (r) {
+      if (r.status === 401) {
+        if (list) list.innerHTML = '<div class="x4-leads-empty">관리자 PIN이 서버와 맞지 않습니다.<br>관리자 PIN을 다시 확인해 주세요.</div>';
+        return;
+      }
+      if (!r.data || !r.data.ok) {
+        if (list) list.innerHTML = '<div class="x4-leads-empty">' + esc((r.data && (r.data.message || r.data.error)) || '접수 목록을 불러오지 못했습니다.') + '</div>';
+        return;
+      }
+      ADMIN.leads = r.data.leads || [];
+      ADMIN.loadedAt = Date.now();
+      renderLeads();
+    }).catch(function () {
+      if (list) list.innerHTML = '<div class="x4-leads-empty">중계 서버(llano-api)에 연결하지 못했습니다.<br>잠시 뒤 <b>새로고침</b>을 눌러 주세요.</div>';
+    });
+  }
+
+  function setLeadStatus(id, status) {
+    fetchJSON('/admin/leads', { method: 'PATCH', headers: { 'X-Admin-Pin': adminPin() }, body: JSON.stringify({ id: id, status: status }), timeout: 15000 })
+      .then(function (r) {
+        if (r.ok && r.data && r.data.ok) {
+          var i = ADMIN.leads.findIndex(function (x) { return x.id === id; });
+          if (i >= 0) ADMIN.leads[i] = r.data.lead;
+          renderLeads();
+          toast('상태를 「' + leadStatusLabel(status) + '」로 바꿨습니다.');
+        } else toast((r.data && r.data.message) || '상태를 바꾸지 못했습니다.', true);
+      }).catch(function () { toast('서버에 연결하지 못했습니다.', true); });
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     화면 도구 · 시작
+     ═══════════════════════════════════════════════════════════════════ */
+  function buildToolbar() {
+    if (DOC.getElementById('x4Toolbar')) return;
+    var bar = DOC.createElement('div');
+    bar.className = 'x4-toolbar';
+    bar.id = 'x4Toolbar';
+    bar.innerHTML =
+      '<button type="button" class="x4-tb x4-tb-main" id="x4OpenField">📍 현장 임장 모드</button>' +
+      '<button type="button" class="x4-tb x4-tb-voice" id="x4OpenVoice"><span class="x4-dot"></span>🎙️ 말로 찾기</button>';
+    DOC.body.appendChild(bar);
+    DOC.getElementById('x4OpenField').onclick = function () { openField(''); };
+    DOC.getElementById('x4OpenVoice').onclick = function () { startVoice(''); };
+  }
+
+  // LLANO_AUTH(잠금) 연동 — 비회원 30% 맛보기
+  global.LLANO_X4_GATE = function (feature) {
+    return isGuest() && TEASER_RE.test(String(feature || ''));
+  };
+  global.LLANO_X4_CLICK = function (el) {
+    if (!isGuest() || !el) return false;
+    try { return !!(el.closest && el.closest(TEASER_CLICK)); } catch (e) { return false; }
+  };
+
+  function onAuth() { setTimeout(scanLocks, 80); }
+
+  function init() {
+    buildToolbar();
+    observeLocks();
+    // 화면이 다시 그려져도(뷰 전환·템플릿 복제) 잠금을 계속 유지합니다.
+    setInterval(function () { try { scanLocks(); } catch (e) {} }, 1500);
+    try {
+      DOC.addEventListener('llano:auth', onAuth);
+    } catch (e) {}
+    mountAdmin();
+    setTimeout(mountAdmin, 900);
+    setTimeout(mountAdmin, 2500);
+    if (global.MutationObserver) {
+      try {
+        var mo = new MutationObserver(function () { mountAdmin(); });
+        var root = DOC.getElementById('adminRoot');
+        if (root) mo.observe(root, { childList: true, subtree: true });
+        var body = DOC.body;
+        if (body) mo.observe(body, { childList: true });
+      } catch (e) {}
+    }
+    global.addEventListener('hashchange', function () { setTimeout(mountAdmin, 300); });
+    // 관리자 화면에서 상태 변경 후 목록 갱신 편의
+    try {
+      var last = global.localStorage.getItem('llano_x4_lastaddr');
+      var inp = DOC.getElementById('x4Addr');
+      if (inp && last) inp.placeholder = '예: ' + last;
+    } catch (e) {}
+  }
+
+  global.LLANO_X4 = {
+    pushLead: pushLead,
+    openField: openField,
+    runField: runField,
+    startVoice: startVoice,
+    speak: function (t) { if (t) { try { var u = new global.SpeechSynthesisUtterance(String(t)); u.lang = 'ko-KR'; global.speechSynthesis.cancel(); global.speechSynthesis.speak(u); } catch (e) {} } },
+    loadLeads: loadLeads,
+    scanLocks: scanLocks,
+    isGuest: isGuest,
+    apiBase: apiBase
+  };
+
+  if (DOC.readyState === 'loading') DOC.addEventListener('DOMContentLoaded', init);
+  else init();
+})(typeof window !== 'undefined' ? window : globalThis);
