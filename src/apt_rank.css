@@ -1,0 +1,160 @@
+/* ══════════════════════════════════════════════════════════════════
+   LLANO — 전국 아파트 지역·단지규모별 실거래가 순위 검색 (src/apt_rank.css)
+   바탕: 눈이 편안한 소프트 민트·화이트 / 포인트: 딥그린·딥네이비
+   ══════════════════════════════════════════════════════════════════ */
+/* 첫 화면 아이콘 8개 — 7+1 로 어긋나지 않게 4×2 균형 배열 */
+.ao-icons{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+.apr-wrap{
+  --apr-green:#1B6B2E; --apr-green2:#237F38; --apr-green-l:#EAF7ED; --apr-green-b:#BDE3C6;
+  --apr-navy:#0F172A; --apr-ink:#0F172A; --apr-muted:#64748B; --apr-line:#DCE7E0;
+  --apr-bg:#F8FAFC; --apr-bg2:#F0FDF4; --apr-red:#B91C1C;
+  background:var(--apr-bg); border:1px solid #D8E6DC; border-radius:18px; overflow:hidden;
+  color:var(--apr-ink); font-family:inherit; line-height:1.5;
+  box-shadow:0 10px 30px -22px rgba(15,23,42,.45);
+}
+.apr-wrap *{box-sizing:border-box}
+
+/* ── 머리띠 ── */
+.apr-hero{
+  background:linear-gradient(135deg,#1B6B2E 0%,#237F38 62%,#2B8F44 100%);
+  color:#fff; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.apr-hero-l{display:flex; align-items:center; gap:12px; min-width:0}
+.apr-pill{
+  background:#FDE68A; color:#713F12; font-size:12px; font-weight:800; letter-spacing:.02em;
+  border-radius:999px; padding:5px 11px; white-space:nowrap;
+}
+.apr-hero h2{margin:0; font-size:clamp(17px,2.2vw,21px); font-weight:800; letter-spacing:-.02em; color:#fff}
+.apr-hero p{margin:4px 0 0; font-size:12.8px; color:#E6F5E9; font-weight:600}
+.apr-hero-r{
+  border:1.5px solid rgba(255,255,255,.55); border-radius:10px; padding:7px 13px;
+  font-size:12.5px; font-weight:800; color:#fff; white-space:nowrap; background:rgba(255,255,255,.08);
+}
+
+/* ── 검색 조건 ── */
+.apr-body{padding:16px 18px 6px; background:var(--apr-bg)}
+.apr-bar{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) auto; gap:10px; align-items:end}
+.apr-field{min-width:0}
+.apr-field>label{display:block; font-size:12px; font-weight:800; color:#475569; margin-bottom:5px; letter-spacing:.01em}
+.apr-select{
+  width:100%; height:44px; border:1.5px solid #C7DCCB; border-radius:10px; background:#fff;
+  color:var(--apr-ink); font-size:14.5px; font-weight:700; padding:0 10px; font-family:inherit;
+  appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%231B6B2E' stroke-width='2' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat; background-position:right 11px center; padding-right:30px;
+}
+.apr-select:focus{outline:none; border-color:var(--apr-green2); box-shadow:0 0 0 3px rgba(35,127,56,.16)}
+.apr-go{
+  height:44px; border:0; border-radius:10px; background:var(--apr-green); color:#fff;
+  font-size:15px; font-weight:800; padding:0 24px; cursor:pointer; font-family:inherit; white-space:nowrap;
+  box-shadow:0 8px 18px -12px rgba(27,107,46,.95);
+}
+.apr-go:hover{background:#155726}
+.apr-go:disabled{opacity:.65; cursor:progress}
+
+/* ── 빠른 선택 칩 ── */
+.apr-chips{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:12px 0 4px}
+.apr-chips>span{font-size:12.5px; font-weight:800; color:#475569; margin-right:2px}
+.apr-chip{
+  border:1.5px solid #C7DCCB; background:#fff; color:#334155; border-radius:999px;
+  padding:7px 14px; font-size:12.8px; font-weight:800; cursor:pointer; font-family:inherit;
+}
+.apr-chip:hover{border-color:var(--apr-green2); color:var(--apr-green)}
+.apr-chip.on{background:var(--apr-navy); border-color:var(--apr-navy); color:#fff}
+
+/* ── 결과 요약 띠 ── */
+.apr-sum{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  margin-top:14px; padding:12px 4px; border-top:1px solid var(--apr-line);
+}
+.apr-sum-l{font-size:14.5px; font-weight:800; color:var(--apr-ink); min-width:0}
+.apr-sum-l b{color:var(--apr-green); font-weight:800}
+.apr-sum-l em{color:#94A3B8; font-style:normal; font-weight:700; margin:0 5px}
+.apr-sum-r{font-size:12.3px; color:var(--apr-muted); font-weight:600; text-align:right}
+.apr-state{font-size:12.8px; font-weight:800; color:var(--apr-green2)}
+.apr-state.warn{color:#B45309}
+
+/* ── 순위표 ── */
+.apr-tablewrap{overflow-x:auto; background:var(--apr-bg)}
+.apr-table{width:100%; border-collapse:collapse; min-width:760px}
+.apr-table thead th{
+  background:#F1F5F9; color:#475569; font-size:12.3px; font-weight:800; text-align:left;
+  padding:10px 10px; border-bottom:1px solid var(--apr-line); white-space:nowrap;
+}
+.apr-table tbody td{padding:13px 10px; border-bottom:1px solid #E8EFF0; vertical-align:middle}
+.apr-table tbody tr:hover{background:var(--apr-bg2)}
+.apr-table tbody tr:last-child td{border-bottom:0}
+.apr-rank{
+  width:32px; height:32px; border-radius:9px; background:var(--apr-green); color:#fff;
+  display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;
+}
+.apr-rank.mute{background:#E2E8F0; color:#475569}
+.apr-apt{font-size:15.3px; font-weight:800; color:var(--apr-ink); letter-spacing:-.01em; word-break:keep-all}
+.apr-sub{font-size:12.3px; color:var(--apr-muted); margin-top:3px; font-weight:600}
+.apr-sizebadge{
+  display:inline-block; background:var(--apr-green-l); border:1px solid var(--apr-green-b);
+  color:#166534; border-radius:8px; padding:5px 10px; font-weight:800; font-size:12.5px; white-space:nowrap;
+}
+.apr-sizebadge.unk{background:#F1F5F9; border-color:#E2E8F0; color:#94A3B8}
+.apr-area{font-size:13.6px; font-weight:700; color:#334155; white-space:nowrap}
+.apr-area small{color:var(--apr-muted); font-weight:700}
+.apr-price{font-size:15.3px; font-weight:800; color:var(--apr-red); white-space:nowrap}
+.apr-date{font-size:12.2px; color:var(--apr-muted); font-weight:600; margin-top:2px}
+.apr-go2{
+  border:0; border-radius:9px; background:var(--apr-navy); color:#fff; font-family:inherit;
+  font-size:12.4px; font-weight:800; padding:9px 12px; cursor:pointer; white-space:nowrap;
+}
+.apr-go2:hover{background:#1E293B}
+
+/* ── 빈 상태·진행 ── */
+.apr-empty{padding:30px 8px 36px; text-align:center; color:#64748B; font-size:13.6px; font-weight:600}
+.apr-empty b{color:var(--apr-green)}
+.apr-loading{display:flex; align-items:center; justify-content:center; gap:10px; padding:34px 8px; color:#475569; font-weight:700; font-size:13.6px}
+.apr-spin{
+  width:18px; height:18px; border-radius:50%; border:2.5px solid #C7DCCB; border-top-color:var(--apr-green);
+  animation:aprspin .8s linear infinite; flex:0 0 18px;
+}
+@keyframes aprspin{to{transform:rotate(360deg)}}
+
+.apr-more{display:flex; justify-content:center; padding:14px 0 18px}
+.apr-more button{
+  border:1.5px solid var(--apr-green); background:#fff; color:var(--apr-green); border-radius:999px;
+  padding:9px 18px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer;
+}
+.apr-foot{
+  padding:12px 18px 16px; font-size:12.2px; color:#64748B; background:var(--apr-bg);
+  border-top:1px solid var(--apr-line); line-height:1.7;
+}
+.apr-foot b{color:#334155}
+.apr-brand{float:right; font-weight:800; color:#166534; letter-spacing:.02em}
+
+/* ── 모바일 : 표 → 카드 ── */
+@media (max-width:760px){
+  .apr-body{padding:14px 12px 4px}
+  .apr-bar{grid-template-columns:1fr 1fr; gap:8px}
+  .apr-bar .apr-field:nth-child(5){grid-column:1 / -1}
+  .apr-go{grid-column:1 / -1; width:100%}
+  .apr-hero{padding:15px 14px}
+  .apr-hero-r{display:none}
+  .apr-chips>span{width:100%}
+  .apr-tablewrap{overflow:visible}
+  .apr-table{min-width:0; display:block}
+  .apr-table thead{display:none}
+  .apr-table tbody{display:block}
+  .apr-table tbody tr{
+    display:grid; grid-template-columns:34px 1fr auto; gap:6px 10px;
+    padding:14px 12px; border-bottom:1px solid var(--apr-line); align-items:start;
+  }
+  .apr-table tbody td{border:0; padding:0}
+  .apr-table tbody td:nth-child(1){grid-row:1 / span 2}
+  .apr-table tbody td:nth-child(2){grid-column:2 / 4}
+  .apr-table tbody td:nth-child(3){grid-column:2 / 3; grid-row:2}
+  .apr-table tbody td:nth-child(4){grid-column:3 / 4; grid-row:2; text-align:right}
+  .apr-table tbody td:nth-child(5){grid-column:2 / 4; grid-row:3; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .apr-table tbody td:nth-child(6){grid-column:3 / 4; grid-row:1}
+  .apr-table tbody td:nth-child(6) .apr-go2{width:auto}
+  .apr-sum-r{width:100%; text-align:left}
+  .apr-foot{padding:12px}
+  .apr-brand{float:none; display:block; margin-top:6px}
+}

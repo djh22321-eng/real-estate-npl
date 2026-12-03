@@ -201,6 +201,7 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <a class="ao-icon" style="--ac:#5B21B6;--bg:#F5F3FF" href="#board-s5" data-sec="s5"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M14 19c0-2 1.5-4 4-4s3 2 3 4"/></svg></i><b>공동투자</b><span>관심 접수</span></a>
       <a class="ao-icon" style="--ac:#0F766E;--bg:#F0FDFA" href="./analyzer.html" target="_blank" rel="noopener"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg></i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
       <a class="ao-icon" style="--ac:#15803D;--bg:#F0FDF4" href="#board-s7" data-sec="s7"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
+      <a class="ao-icon" style="--ac:#1B6B2E;--bg:#F0FDF4" href="#board-s10" data-sec="s10"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M15 11h.01M12 7v2"/></svg></i><b>아파트 실거래</b><span>전국·규모별 순위</span></a>
     </div>
 
     <div class="ao-bot2">
