@@ -57,9 +57,9 @@
     },
     {
       key: 'kiwoom', name: '키움F&I', full: '키움에프엔아이', tone: 'rose', mark: '키',
-      url: 'https://www.kiwoomfni.com/HAI3002/',
-      where: '보유자산정보 · 경매물건',
-      note: '사건번호·법원·감정가·최저가·기일까지 표로 조회합니다.',
+      url: 'https://www.kiwoomfni.com/',
+      where: '홈 → 보유자산정보 → 경매물건',
+      note: '홈 첫 화면의 「경매물건」 미리보기에서 들어가면 사건번호·법원·감정가·최저가·기일까지 표로 조회됩니다(경매물건 주소는 직접 열면 404라 홈으로 연결).',
       verified: true
     }
   ];
