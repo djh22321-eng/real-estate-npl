@@ -1854,6 +1854,339 @@ table th{color:#1E293B;font-weight:900}
 small{font-size:13px}
 </style>
 
+<style id="v2-style">
+/* ==========================================================================
+   RE:NPL Pro — v2 시안 전면 적용 (2026-12-04)
+   · 상단 바 : LLANO 최초 로고 + RE:NPL Pro + 포털/가이드 링크 + 권한 슬롯 + 골드 정회원
+   · 유틸 바 : 시계 · 날씨 · 라디오·음악 · 음성 + 기존 도구 버튼 전부 (숨김 없이 노출)
+   · 대시보드: hero-meadow 히어로 + 통합검색 + 무료/정회원 비교 + 3열(추천·8대메뉴·의뢰)
+   · 아래에 기존 물건함(필터·검색·정렬·35건·요약)을 그대로 이어 붙여 기능 100% 유지
+   ========================================================================== */
+.ll-logo{display:block;flex:0 0 auto;overflow:visible}
+.ll-logo .w{fill:#2E7D32}
+.ll-logo .s{fill:#334155}
+
+/* ------------------------------------------------ 상단 바 (1행) */
+.topbar.tb2{display:block;padding:0;background:rgba(255,255,255,.97);border-bottom:1px solid #E3EAE6;
+  box-shadow:0 1px 0 rgba(15,23,42,.04);backdrop-filter:blur(10px)}
+.tb2-in{display:flex;align-items:center;gap:14px;padding:9px 22px;min-height:64px;flex-wrap:nowrap}
+.tb2-brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:0 0 auto;min-width:0}
+.tb2-brand .ll-logo{height:36px;width:auto}
+.tb2-svc{display:flex;flex-direction:column;line-height:1.15;padding-left:12px;border-left:1.5px solid #E2E8F0}
+.tb2-svc b{font-size:17px;font-weight:900;letter-spacing:-.035em;color:#0F1B26;white-space:nowrap}
+.tb2-svc small{font-size:11.5px;font-weight:800;color:#64748B;margin-top:3px;white-space:nowrap}
+.tb2-links{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 1 auto;min-width:0}
+.tb2-link{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;font-size:12.5px;
+  font-weight:800;color:#334155;text-decoration:none;border:1.5px solid #E2E8F0;background:#fff;white-space:nowrap}
+.tb2-link b{color:#15803D;font-weight:900}
+.tb2-link:hover{border-color:#9BCAAB;color:#14532D;background:#F6FBF7}
+.tb2-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:6px}
+.tb2-auth{display:inline-flex;align-items:center;gap:6px}
+.tb2-join{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:11px;font-size:13px;
+  font-weight:900;color:#6B4406;text-decoration:none;white-space:nowrap;
+  background:linear-gradient(180deg,#FCE9A9 0%,#F6D275 100%);border:1.5px solid #E0B44A;
+  box-shadow:0 10px 20px -16px rgba(160,110,0,.95)}
+.tb2-join span{font-size:11.5px;font-weight:900;opacity:.9}
+.tb2-join:hover{background:linear-gradient(180deg,#FDF1BB 0%,#F8DC8C 100%);border-color:#D6A63A}
+
+/* ------------------------------------------------ 상단 바 (2행 : 4종 유틸 + 도구 버튼) */
+.topbar.tb2 .tb2-utils{display:flex;align-items:center;gap:10px;padding:6px 22px;background:linear-gradient(180deg,#F8FBF9,#F2F7F4);
+  border-top:1px solid #EDF2EF;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap}
+.topbar.tb2 .tb2-utils::-webkit-scrollbar{display:none}
+.tb2-page{display:flex;flex-direction:column;line-height:1.2;flex:0 0 auto;padding-right:10px;border-right:1px solid #DFE7E2}
+.topbar.tb2 .page-title{font-size:13.5px;font-weight:900;letter-spacing:-.03em;color:#0F1B26;white-space:nowrap}
+.topbar.tb2 .page-sub{font-size:11px;font-weight:700;color:#64748B;margin-top:2px;white-space:nowrap;max-width:250px;
+  overflow:hidden;text-overflow:ellipsis}
+.topbar.tb2 .tb-live{display:flex;align-items:center;gap:7px;margin-left:0;order:0;flex:0 0 auto}
+.topbar.tb2 .live-clock{display:flex;flex-direction:row;align-items:baseline;gap:5px;padding-right:0}
+.topbar.tb2 .live-clock b{font-size:14.5px;font-weight:900;letter-spacing:.01em}
+.topbar.tb2 .live-clock span{font-size:11px;font-weight:700}
+.topbar.tb2 .live-weather{padding:4px 9px;border-radius:9px;gap:6px}
+.topbar.tb2 .live-weather .wx-ic{font-size:14px}
+.topbar.tb2 .live-weather .wx-main b{font-size:12.5px}
+.topbar.tb2 .live-weather .wx-main small{font-size:10.5px}
+.topbar.tb2 .live-weather .wx-sub{display:none}
+.topbar.tb2 .wx-spot{padding:4px 6px;font-size:11.5px;font-weight:800;border-radius:8px}
+.topbar.tb2 .tb2-utils>*{flex:0 0 auto}
+.topbar.tb2 .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;order:0}
+.topbar.tb2 .topbar-actions .btn{padding:4px 8px;font-size:11px;border-radius:8px;font-weight:800}
+.topbar.tb2 .music-toggle{flex:0 0 auto!important;white-space:nowrap!important;min-width:0!important}
+.topbar.tb2 .music-toggle .mt-label{white-space:nowrap}
+.topbar.tb2 .voice-top-btn{flex:0 0 auto!important;white-space:nowrap!important}
+.topbar.tb2 .tb2-page{display:none}   /* 제목은 히어로·툴헤더가 보여 줍니다(요소는 남겨 JS 호환) */
+.topbar.tb2 .music-mount,.topbar.tb2 .voice-mount{display:flex;align-items:center}
+.topbar.tb2 .music-toggle{padding:4px 9px;font-size:11px;border-radius:8px;border-width:1.5px;line-height:1.2}
+.topbar.tb2 .music-toggle .mt-ic{font-size:13px}
+.topbar.tb2 .voice-top-btn{padding:4px 9px;font-size:11px;border-radius:8px}
+.topbar.tb2 .btn.primary{background:#14532D;border-color:#14532D}
+
+/* 대시보드는 히어로가 제목 역할을 하므로 옛 툴 헤더 박스를 숨깁니다(다른 화면은 그대로) */
+body:not([data-view]) #view-toolhead,
+body[data-view="dashboard"] #view-toolhead{display:none}
+
+/* ------------------------------------------------ 히어로 */
+#view-dashboard .v2-hero{position:relative;overflow:hidden;margin:-18px -30px 14px;padding:16px 26px 12px;
+  background:linear-gradient(180deg,rgba(244,252,247,.88) 0%,rgba(244,252,247,.72) 46%,rgba(244,252,247,.52) 100%),
+    url('hero-meadow.jpg') center 42%/cover no-repeat;border-bottom:3px solid #15803D}
+.v2-hero-in{max-width:1180px;margin:0 auto;text-align:center}
+.v2-hero-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;letter-spacing:.06em;
+  color:#14532D;background:rgba(255,255,255,.82);border:1px solid #CFE3D5;border-radius:999px;padding:4px 11px}
+.v2-hero h1{margin:6px 0 0;font-size:clamp(19px,1.85vw,25px);line-height:1.25;font-weight:900;letter-spacing:-.045em;color:#0B1B12;
+  text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.v2-hero-line{margin:4px 0 0;font-size:12px;font-weight:800;color:#334155}
+.v2-search{display:flex;align-items:center;gap:8px;max-width:900px;margin:10px auto 0;background:#fff;
+  border:1.5px solid #BFD9C8;border-radius:13px;padding:6px 6px 6px 14px;box-shadow:0 18px 34px -28px rgba(12,42,24,.9)}
+.v2-search:focus-within{border-color:#15803D;box-shadow:0 0 0 4px rgba(21,128,61,.12),0 18px 34px -28px rgba(12,42,24,.9)}
+.v2-search-ic{font-size:15px;line-height:1}
+.v2-search input{flex:1;min-width:0;height:36px;border:0;outline:none;background:transparent;font-size:14.5px;
+  font-weight:800;color:#0F1B26;letter-spacing:-.01em}
+.v2-search input::placeholder{color:#94A3B8;font-weight:700}
+.v2-search input::-webkit-search-cancel-button{display:none}
+.v2-search-go{flex:0 0 auto;padding:0 24px;height:38px;border:0;border-radius:9px;cursor:pointer;
+  font-size:14.5px;font-weight:900;color:#fff;background:#1B6B2E;box-shadow:0 10px 20px -14px rgba(27,107,46,.95)}
+.v2-search-go:hover{background:#14532D}
+.v2-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:9px auto 0;max-width:960px}
+.v2-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:999px;font-size:12.5px;
+  font-weight:800;color:#1E293B;background:rgba(255,255,255,.94);border:1.5px solid #CBD8D0;cursor:pointer;
+  text-decoration:none;white-space:nowrap;transition:.15s}
+.v2-chip:hover{border-color:#15803D;color:#14532D;background:#F1FAF3;transform:translateY(-1px)}
+.v2-compare{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:stretch;gap:10px;
+  max-width:1010px;margin:12px auto 0;text-align:left}
+.v2-cmp{background:rgba(255,255,255,.97);border:1.5px solid #D6E3DA;border-radius:13px;padding:11px 14px 12px;
+  box-shadow:0 16px 34px -30px rgba(12,42,24,.9);display:flex;flex-direction:column;gap:8px}
+.v2-cmp.pro{background:linear-gradient(180deg,#FFFDF4,#FFF8E4);border-color:#E6C87A;box-shadow:0 18px 36px -30px rgba(160,110,0,.85)}
+.v2-cmp-h{font-size:14px;font-weight:900;letter-spacing:-.03em;color:#0F1B26}
+.v2-cmp-h span{font-size:12px;font-weight:800;color:#64748B;margin-left:3px}
+.v2-cmp.pro .v2-cmp-h{color:#7A4E07}
+.v2-cmp.pro .v2-cmp-h span{color:#A16207}
+.v2-cmp ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.v2-cmp li{font-size:12px;font-weight:800;color:#334155;line-height:1.45}
+.v2-cmp.pro li{color:#4A3A12}
+.v2-cmp-no{margin:2px 0 0;font-size:12px;font-weight:900;color:#B91C1C}
+.v2-cmp-b{margin-top:2px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;
+  border-radius:10px;border:1.5px solid #0F1B26;background:#0F1B26;color:#fff;font-size:12.5px;font-weight:900;
+  cursor:pointer;text-decoration:none}
+.v2-cmp-b:hover{background:#173a56}
+.v2-cmp-b.pro{background:linear-gradient(180deg,#FBE7A6,#F3CE72);border-color:#D9AB44;color:#6B4406;
+  box-shadow:0 10px 22px -18px rgba(160,110,0,.95)}
+.v2-cmp-b.pro:hover{background:linear-gradient(180deg,#FCEFB4,#F7D98A);color:#5A3805}
+.v2-vs{display:grid;place-items:center;align-self:center;width:34px;height:34px;border-radius:50%;
+  background:#0F1B26;color:#fff;font-size:11px;font-weight:900;letter-spacing:.02em}
+.v2-authline{max-width:1010px;margin:8px auto 0;font-size:12px;font-weight:800;color:#475569;
+  background:rgba(255,255,255,.9);border:1px dashed #C9D6CE;border-radius:10px;padding:6px 12px}
+.v2-authline.on{color:#14532D;background:rgba(241,250,243,.96);border:1px solid #BFE0C9;border-style:solid}
+.v2-authline b{font-weight:900}
+
+/* 히어로 아래 지표 띠 (기존 #kpis 그대로 · 4칸) */
+.v2-kpis .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.v2-kpis .kpi{padding:10px 13px;gap:1px;border-radius:12px;box-shadow:0 12px 26px -28px rgba(15,23,42,.75)}
+.v2-kpis .kpi .label{font-size:10.5px}
+.v2-kpis .kpi .value{font-size:22px}
+.v2-kpis .kpi .sub{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ------------------------------------------------ 3열 본문 */
+.v2-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.2fr) minmax(0,.88fr);gap:16px;align-items:start;margin-bottom:22px}
+.v2-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.v2-card{background:var(--card,#fff);border:1px solid var(--line,#E2E8F0);border-radius:14px;
+  box-shadow:0 16px 34px -32px rgba(15,23,42,.7);padding:14px 15px 15px}
+
+/* 좌열 : KPI 2×2 + 추천 물건 */
+.v2-col-left .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.v2-col-left .kpi{padding:9px 11px;gap:1px;border-radius:11px;box-shadow:none}
+.v2-col-left .kpi .label{font-size:10.5px;letter-spacing:0}
+.v2-col-left .kpi .value{font-size:21px;line-height:1.1}
+.v2-col-left .kpi .sub{font-size:10.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v2-reco-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.v2-reco-head h2{margin:0;font-size:15px;font-weight:900;letter-spacing:-.035em;color:#0F1B26;display:flex;align-items:center;gap:6px}
+.v2-reco-head h2 i{font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#15803D;border-radius:5px;padding:2px 5px;letter-spacing:.04em}
+.v2-reco-head h2 b{font-weight:900;color:#15803D}
+.v2-more{font-size:12px;font-weight:900;color:#15803D;text-decoration:none;white-space:nowrap}
+.v2-more:hover{text-decoration:underline}
+.v2-reco-list{display:flex;flex-direction:column;gap:8px}
+.v2-reco-item{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:9px;align-items:center;
+  padding:8px;border:1px solid #E6ECEF;border-radius:12px;background:#fff;cursor:pointer;transition:.15s}
+.v2-reco-item:hover{border-color:#9BCAAB;background:#FBFEFC;box-shadow:0 12px 24px -22px rgba(15,23,42,.8);transform:translateY(-1px)}
+.v2-thumb{width:68px;height:54px;border-radius:9px;border:1px solid #E1E9E4;display:grid;place-items:center;overflow:hidden}
+.v2-thumb svg{width:100%;height:100%;display:block}
+.v2-ri-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+.v2-ri-top{display:flex;align-items:center;gap:5px;min-width:0}
+.v2-ri-top b{font-size:12.5px;font-weight:900;color:#0F1B26;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-new{flex:0 0 auto;font-size:9px;font-weight:900;color:#fff;background:#15803D;border-radius:4px;padding:1px 4px}
+.v2-ri-sub{font-size:11px;font-weight:700;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-ri-foot{display:flex;align-items:center;gap:6px;margin-top:2px}
+.v2-ri-btn{border:1px solid #BFD9C8;background:#F1FAF3;color:#14532D;font-size:10.5px;font-weight:900;
+  padding:2px 7px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.v2-ri-btn:hover{background:#E2F4E6;border-color:#15803D}
+.v2-dday{font-size:10px;font-weight:900;color:#475569;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:5px;padding:1px 5px}
+.v2-dday.hot{color:#B91C1C;background:#FEF2F2;border-color:#FECACA}
+.v2-dday.soon{color:#B45309;background:#FFFBEB;border-color:#FDE68A}
+.v2-ri-roi{text-align:right;display:flex;flex-direction:column;gap:1px;padding-left:4px}
+.v2-ri-roi small{font-size:9.5px;font-weight:800;color:#94A3B8;white-space:nowrap}
+.v2-ri-roi b{font-size:13.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.v2-ri-roi b.pos{color:#15803D}
+.v2-ri-roi b.neg{color:#B91C1C}
+.v2-reco-more{margin-top:10px;width:100%;padding:8px;border-radius:9px;border:1.5px dashed #C9D6CE;background:#F8FBF9;
+  font-size:12px;font-weight:900;color:#14532D;cursor:pointer}
+.v2-reco-more:hover{background:#F1FAF3;border-color:#15803D}
+.v2-note{margin:9px 0 0;font-size:10.5px;font-weight:700;color:#94A3B8;line-height:1.5}
+
+/* 중열 : 8대 메뉴 + 급매 보드 */
+.v2-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.v2-sec-head h2{margin:0;font-size:15px;font-weight:900;letter-spacing:-.035em;color:#0F1B26}
+.v2-sec-head h2 span{font-size:11.5px;font-weight:800;color:#64748B}
+.v2-sec-head small{font-size:10.5px;font-weight:800;color:#94A3B8}
+.v2-sec-head a,.v2-sec-head button{font-size:11.5px;font-weight:900;color:#15803D;text-decoration:none;background:none;border:0;cursor:pointer}
+.v2-sec-head a:hover{text-decoration:underline}
+.v2-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.v2-mcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 6px 10px;
+  background:#fff;border:1.5px solid #94A3B8;border-radius:12px;cursor:pointer;text-align:center;
+  text-decoration:none;transition:.15s;overflow:hidden}
+.v2-mcard::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--mc,#15803D)}
+.v2-mcard:hover{transform:translateY(-2px);border-color:#15803D;box-shadow:0 16px 26px -24px rgba(15,23,42,.9)}
+.v2-badge{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--mb,#EFF6F1)}
+.v2-badge svg{width:22px;height:22px}
+.v2-mcard b{font-size:12px;font-weight:900;color:#0F1B26;letter-spacing:-.03em;line-height:1.25}
+.v2-mcard small{font-size:10px;font-weight:800;color:#64748B;line-height:1.3}
+.v2-radar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v2-radar-list .v2-radar-item:first-child{grid-column:1 / -1}
+.v2-radar-item{text-align:left;border:1px solid #E6ECEF;border-radius:10px;background:#FBFDFC;padding:9px 10px;cursor:pointer}
+.v2-radar-item:hover{border-color:#9BCAAB;background:#F4FBF6}
+.v2-radar-item b{display:block;font-size:12px;font-weight:900;color:#0F1B26;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-radar-item span{display:block;font-size:10.5px;font-weight:800;color:#64748B;margin-top:2px}
+.v2-radar-item em{font-style:normal;font-weight:900;color:#B91C1C}
+.v2-radar-item i{font-style:normal;font-weight:900;color:#15803D}
+.v2-radar-add{margin-top:9px;width:100%;padding:9px;border-radius:9px;border:1.5px solid #0F1B26;background:#0F1B26;
+  color:#fff;font-size:12.5px;font-weight:900;cursor:pointer}
+.v2-radar-add:hover{background:#173a56}
+
+/* 우열 : 24시 의뢰 · 담보/공동투자 · 서류 5종 */
+.v2-rcard{display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid var(--line,#E2E8F0);border-radius:14px;
+  padding:14px 15px;box-shadow:0 16px 34px -32px rgba(15,23,42,.7);text-decoration:none}
+.v2-rcard-b{font-size:14px;font-weight:900;letter-spacing:-.03em;color:#0F1B26;display:flex;align-items:center;gap:6px}
+.v2-rcard p{margin:0;font-size:11.5px;font-weight:800;color:#475569;line-height:1.5}
+.v2-r-apply{background:linear-gradient(160deg,#14532D 0%,#0B3A1F 100%);border-color:#0B3A1F;
+  box-shadow:0 20px 40px -30px rgba(11,58,31,.95)}
+.v2-r-apply .v2-rcard-b{color:#fff;font-size:16px}
+.v2-r-apply p{color:#DCF3E5;font-size:12px}
+.v2-r-apply em{margin-top:4px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;
+  border-radius:9px;font-style:normal;font-size:12.5px;font-weight:900;color:#6B4406;
+  background:linear-gradient(180deg,#FCE9A9,#F3CE72);border:1px solid #D9AB44}
+.v2-r-apply:hover em{background:linear-gradient(180deg,#FDF1BB,#F8DC8C)}
+.v2-r-btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 11px;
+  border-radius:9px;border:1.5px solid #BFD9C8;background:#F1FAF3;color:#14532D;font-size:12px;font-weight:900;
+  cursor:pointer;text-decoration:none;text-align:center}
+.v2-r-btn:hover{background:#E2F4E6;border-color:#15803D}
+.v2-r-btn.green{background:#1B6B2E;border-color:#1B6B2E;color:#fff}
+.v2-r-btn.green:hover{background:#14532D}
+.v2-bar{height:9px;border-radius:999px;background:#E8EEF1;overflow:hidden}
+.v2-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#1B6B2E,#3FA45E)}
+.v2-bar-t{font-size:10.5px;font-weight:800;color:#64748B;display:flex;justify-content:space-between;gap:6px}
+.v2-bar-t b{color:#14532D}
+
+/* 기존 물건함 (기능 그대로 · 시각만 정돈) */
+.v2-full{margin-top:6px;padding-top:16px;border-top:2px solid #E6ECEF}
+.v2-full-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.v2-full-head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.04em;color:#0F1B26}
+.v2-full-head h2 b{color:#15803D}
+.v2-full-head p{margin:0;font-size:11.5px;font-weight:800;color:#64748B}
+
+/* ------------------------------------------------ 반응형 */
+@media (max-width:1320px){
+  .tb2-svc small{display:none}
+  .topbar.tb2 .page-sub{max-width:170px}
+}
+@media (max-width:1360px){
+  .topbar.tb2 .tb2-utils{gap:6px;padding-left:12px;padding-right:12px}
+  .topbar.tb2 .live-weather{padding:4px 7px}
+  .topbar.tb2 .topbar-actions{gap:4px}
+  .topbar.tb2 .topbar-actions .btn{padding:4px 6px;font-size:10.5px}
+  .topbar.tb2 .music-toggle,.topbar.tb2 .voice-top-btn{padding:4px 7px;font-size:10.5px}
+  .topbar.tb2 .tb-live{gap:5px}
+}
+@media (max-width:1180px){
+  .tb2-links .tb2-link.guide{display:none}
+  .v2-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .v2-col-right{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  .v2-col-right .v2-rcard{height:100%}
+}
+@media (max-width:1000px){
+  .tb2-in{flex-wrap:wrap;row-gap:8px;padding:8px 16px}
+  .tb2-links{margin-left:0;order:3;width:100%}
+  .tb2-right{margin-left:auto}
+  .topbar.tb2 .tb2-utils{padding:6px 16px;flex-wrap:wrap;row-gap:6px;overflow:visible}
+  .topbar.tb2 .topbar-actions{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-top:5px;border-top:1px dashed #E2EAE5}
+  #view-dashboard .v2-hero{margin-left:-16px;margin-right:-16px;padding:22px 16px 14px}
+  .v2-compare{grid-template-columns:minmax(0,1fr);max-width:560px}
+  .v2-vs{display:none}
+}
+@media (max-width:860px){
+  .topbar.tb2{position:static}   /* 좁은 화면은 상단 바가 스크롤과 함께 사라져 본문을 가리지 않게 */
+  .v2-grid{grid-template-columns:minmax(0,1fr)}
+  .v2-col-right{grid-template-columns:minmax(0,1fr)}
+  .v2-menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .v2-col-left .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .tb2-brand .ll-logo{height:28px}
+  .tb2-svc b{font-size:14.5px}
+  .tb2-join{padding:7px 10px;font-size:11.5px}
+  .tb2-join span{display:none}
+  .tb2-link{padding:6px 9px;font-size:11.5px}
+  .topbar.tb2 .tb2-utils{padding:6px 14px;gap:7px}
+  .topbar.tb2 .page-sub{display:none}
+  .topbar.tb2 .live-clock span{display:none}
+  .topbar.tb2 .live-clock b{font-size:13.5px}
+  .topbar.tb2 .wx-spot{max-width:74px}
+  #view-dashboard .v2-hero{margin-left:-14px;margin-right:-14px;padding:18px 14px 12px;border-radius:0}
+  .v2-hero h1{font-size:19px;line-height:1.35}
+  .v2-search{padding:5px 5px 5px 10px;border-radius:11px}
+  .v2-search input{height:36px;font-size:13.5px}
+  .v2-search-go{padding:0 16px;height:38px;font-size:13px}
+  .v2-chip{font-size:11.5px;padding:5px 11px}
+  .v2-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v2-radar-list{grid-template-columns:minmax(0,1fr)}
+  .v2-reco-item{grid-template-columns:56px minmax(0,1fr) auto;gap:7px}
+  .v2-thumb{width:56px;height:46px}
+  .v2-ri-roi b{font-size:12px}
+}
+@media print{
+  .topbar.tb2,.v2-hero,.v2-grid,.v2-full-head{display:none!important}
+}
+
+/* ------------------------------------------------ 다크프로 테마에서도 새 화면이 깨지지 않게 */
+body[data-theme="dark_pro"] .topbar.tb2{background:rgba(13,18,24,.96);border-bottom-color:#1F2A33}
+body[data-theme="dark_pro"] .tb2-utils{background:linear-gradient(180deg,#111A21,#0D151A);border-top-color:#1E2830}
+body[data-theme="dark_pro"] .tb2-svc b{color:#E6EDF3}
+body[data-theme="dark_pro"] .tb2-svc small{color:#94A3B8}
+body[data-theme="dark_pro"] .tb2-link{background:#152029;border-color:#25333D;color:#CBD5E1}
+body[data-theme="dark_pro"] .tb2-link:hover{background:#1B2833;border-color:#3E6B50;color:#C9F0D8}
+body[data-theme="dark_pro"] #view-dashboard .v2-hero{background:linear-gradient(180deg,rgba(9,17,22,.9) 0%,rgba(9,17,22,.82) 46%,rgba(9,17,22,.7) 100%),url('hero-meadow.jpg') center 42%/cover no-repeat}
+body[data-theme="dark_pro"] #view-dashboard .v2-hero h1{color:#F1F5F9;text-shadow:none}
+body[data-theme="dark_pro"] .v2-hero-line{color:#CBD5E1}
+body[data-theme="dark_pro"] .v2-hero-kicker{background:rgba(17,26,33,.86);border-color:#2B3B33;color:#A7E0BC}
+body[data-theme="dark_pro"] .v2-search,
+body[data-theme="dark_pro"] .v2-mcard,
+body[data-theme="dark_pro"] .v2-reco-item,
+body[data-theme="dark_pro"] .v2-cmp,
+body[data-theme="dark_pro"] .v2-radar-item,
+body[data-theme="dark_pro"] .v2-reco-more,
+body[data-theme="dark_pro"] .v2-authline{background:#111A21;border-color:#26343D}
+body[data-theme="dark_pro"] .v2-cmp.pro{background:linear-gradient(180deg,#1C1A12,#15130C);border-color:#5C4A1E}
+body[data-theme="dark_pro"] .v2-cmp-h,body[data-theme="dark_pro"] .v2-mcard b,body[data-theme="dark_pro"] .v2-reco-head h2,
+body[data-theme="dark_pro"] .v2-ri-top b,body[data-theme="dark_pro"] .v2-full-head h2,body[data-theme="dark_pro"] .v2-rcard-b,
+body[data-theme="dark_pro"] .v2-sec-head h2,body[data-theme="dark_pro"] .v2-radar-item b{color:#E6EDF3}
+body[data-theme="dark_pro"] .v2-cmp li,body[data-theme="dark_pro"] .v2-rcard p{color:#B6C2CE}
+body[data-theme="dark_pro"] .v2-cmp.pro li{color:#E8D9B0}
+body[data-theme="dark_pro"] .v2-chip{background:#152029;border-color:#2A3841;color:#CBD5E1}
+body[data-theme="dark_pro"] .v2-mcard small,body[data-theme="dark_pro"] .v2-ri-sub,body[data-theme="dark_pro"] .v2-note,
+body[data-theme="dark_pro"] .v2-full-head p,body[data-theme="dark_pro"] .v2-bar-t{color:#94A3B8}
+body[data-theme="dark_pro"] .v2-thumb{border-color:#26343D}
+body[data-theme="dark_pro"] .v2-search input{color:#F1F5F9}
+body[data-theme="dark_pro"] .v2-r-btn{background:#152029;border-color:#2C4A38;color:#B7E4C7}
+body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -1928,33 +2261,50 @@ small{font-size:13px}
 
   <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
   <div class="main">
-    <header class="topbar">
-      <button class="menu-btn" id="btn-menu" aria-label="메뉴 열기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <div class="tb-title">
-        <div class="page-title" id="page-title">대시보드</div>
-        <div class="page-sub" id="page-sub">등록한 물건의 권리·수익·위험을 한눈에</div>
-      </div>
-      <div class="tb-live" id="tb-live">
-        <div class="live-clock" id="live-clock-wrap">
-          <b class="num" id="live-clock">--:--:--</b>
-          <span class="tiny muted" id="live-date"></span>
+    <header class="topbar tb2" id="tb2">
+      <div class="tb2-in">
+        <button class="menu-btn" id="btn-menu" aria-label="메뉴 열기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a class="tb2-brand" href="./index.html" title="LLANO Discovery — 24시 자동영업 포털 홈">
+          <svg class="ll-logo" width="143.1" height="44" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" d="M0,10 H49 V121 H106 V160 H0 Z M115,10 H164 V121 H340 V160 H115 Z M279,10 H322 L376,160 H333 Z M250,65 H293 L273,160 H230 Z M384,160 V10 H492 A23,23 0 0 1 515,33 V160 H471 V63 A20,20 0 0 0 451,43 H430 V160 Z M534,79.5 A87.5,79.5 0 1 1 709,79.5 A87.5,79.5 0 1 1 534,79.5 Z M587.5,79 A34,40 0 1 0 655.5,79 A34,40 0 1 0 587.5,79 Z"/><path class="s" d="M341.85 208H360.84V202.76H348.11V176.66H341.85Z M372.57 208.59C374.01 208.59 375.02 208.34 375.74 208.04L374.98 203.43C374.56 203.52 374.39 203.52 374.13 203.52C373.54 203.52 372.91 203.05 372.91 201.61V174.25H366.69V201.36C366.69 205.76 368.21 208.59 372.57 208.59Z M386.71 208.59C389.46 208.59 391.83 207.28 393.86 205.46H394.07L394.49 208H399.57V194.17C399.57 187.32 396.48 183.72 390.47 183.72C386.75 183.72 383.37 185.16 380.62 186.85L382.82 191C385.02 189.69 387.13 188.71 389.33 188.71C392.25 188.71 393.27 190.49 393.35 192.82C383.83 193.83 379.73 196.5 379.73 201.53C379.73 205.59 382.48 208.59 386.71 208.59ZM388.78 203.73C386.96 203.73 385.65 202.92 385.65 201.06C385.65 198.91 387.56 197.34 393.35 196.67V201.4C391.87 202.88 390.56 203.73 388.78 203.73Z M406.81 208H413.03V191.72C414.77 189.98 416.03 189.05 417.94 189.05C420.26 189.05 421.28 190.32 421.28 194V208H427.5V193.24C427.5 187.28 425.3 183.72 420.18 183.72C416.96 183.72 414.55 185.42 412.48 187.45H412.35L411.89 184.32H406.81Z M444.72 208.59C450.65 208.59 456.1 204.02 456.1 196.16C456.1 188.29 450.65 183.72 444.72 183.72C438.76 183.72 433.35 188.29 433.35 196.16C433.35 204.02 438.76 208.59 444.72 208.59ZM444.72 203.52C441.47 203.52 439.69 200.64 439.69 196.16C439.69 191.72 441.47 188.8 444.72 188.8C447.94 188.8 449.76 191.72 449.76 196.16C449.76 200.64 447.94 203.52 444.72 203.52Z M473.22 208H482.14C491.4 208 497.28 202.76 497.28 192.18C497.28 181.65 491.4 176.66 481.8 176.66H473.22ZM479.48 202.92V181.69H481.38C487.26 181.69 490.9 184.57 490.9 192.18C490.9 199.8 487.26 202.92 481.38 202.92Z M503.81 208H510.03V184.32H503.81ZM506.94 180.47C509.06 180.47 510.54 179.16 510.54 177.08C510.54 175.05 509.06 173.7 506.94 173.7C504.74 173.7 503.35 175.05 503.35 177.08C503.35 179.16 504.74 180.47 506.94 180.47Z M524.34 208.59C530.47 208.59 533.77 205.29 533.77 201.11C533.77 196.75 530.3 195.14 527.17 193.96C524.64 193.03 522.48 192.39 522.48 190.66C522.48 189.31 523.49 188.38 525.65 188.38C527.38 188.38 529.03 189.22 530.73 190.41L533.52 186.64C531.57 185.12 528.91 183.72 525.48 183.72C520.07 183.72 516.64 186.73 516.64 190.96C516.64 194.93 519.98 196.75 522.99 197.89C525.48 198.86 527.93 199.67 527.93 201.44C527.93 202.92 526.88 203.94 524.51 203.94C522.27 203.94 520.28 202.97 518.16 201.36L515.33 205.29C517.7 207.24 521.17 208.59 524.34 208.59Z M549.48 208.59C552.1 208.59 554.97 207.7 557.22 205.72L554.76 201.61C553.45 202.71 551.89 203.52 550.15 203.52C546.73 203.52 544.27 200.64 544.27 196.16C544.27 191.72 546.73 188.8 550.36 188.8C551.68 188.8 552.78 189.35 553.96 190.32L556.92 186.39C555.19 184.82 552.94 183.72 550.03 183.72C543.6 183.72 537.93 188.29 537.93 196.16C537.93 204.02 542.96 208.59 549.48 208.59Z M572.5 208.59C578.42 208.59 583.88 204.02 583.88 196.16C583.88 188.29 578.42 183.72 572.5 183.72C566.54 183.72 561.12 188.29 561.12 196.16C561.12 204.02 566.54 208.59 572.5 208.59ZM572.5 203.52C569.24 203.52 567.47 200.64 567.47 196.16C567.47 191.72 569.24 188.8 572.5 188.8C575.71 188.8 577.53 191.72 577.53 196.16C577.53 200.64 575.71 203.52 572.5 203.52Z M595.31 208H602.5L610.41 184.32H604.45L600.98 196.12C600.34 198.44 599.71 200.89 599.07 203.31H598.86C598.19 200.89 597.59 198.44 596.92 196.12L593.49 184.32H587.23Z M625.57 208.59C628.48 208.59 631.49 207.58 633.81 205.97L631.7 202.16C629.96 203.22 628.31 203.77 626.41 203.77C622.86 203.77 620.32 201.78 619.81 197.93H634.4C634.57 197.34 634.7 196.2 634.7 195.06C634.7 188.46 631.32 183.72 624.8 183.72C619.18 183.72 613.77 188.5 613.77 196.16C613.77 203.98 618.93 208.59 625.57 208.59ZM619.69 193.75C620.19 190.32 622.39 188.55 624.89 188.55C627.98 188.55 629.37 190.58 629.37 193.75Z M640.72 208H646.94V193.87C648.29 190.45 650.49 189.22 652.31 189.22C653.33 189.22 654 189.35 654.85 189.6L655.86 184.23C655.19 183.94 654.42 183.72 653.11 183.72C650.66 183.72 648.12 185.42 646.39 188.5H646.26L645.8 184.32H640.72Z M662.14 217.47C667.42 217.47 669.96 214.3 672.03 208.72L680.45 184.32H674.49L671.23 195.31C670.64 197.51 670.05 199.8 669.54 201.99H669.33C668.65 199.71 668.06 197.43 667.34 195.31L663.58 184.32H657.32L666.54 207.53L666.11 208.97C665.44 211.05 664.08 212.57 661.67 212.57C661.12 212.57 660.45 212.4 660.02 212.27L658.88 217.05C659.81 217.3 660.74 217.47 662.14 217.47Z"/></svg>
+          <span class="tb2-svc"><b>RE:NPL Pro</b><small>부동산 · NPL · 경매 통합분석</small></span>
+        </a>
+        <div class="tb2-links">
+          <a class="tb2-link" href="./index.html" title="LLANO 24시 자동영업 포털 홈으로 이동">🏠 LLANO 24시 포털 홈 <b>→</b></a>
+          <a class="tb2-link guide" href="./index.html#selfserve" title="입찰 전 확인부터 명도까지 진행 가이드 · 서류 양식">📄 진행 가이드 · 서류</a>
         </div>
-        <button class="live-weather" id="live-weather" type="button" title="Weather"></button>
-        <select class="wx-spot" id="wx-spot" aria-label="날씨 지역"></select>
+        <div class="tb2-right">
+          <span class="tb2-auth" data-auth-slot></span>
+          <a class="tb2-join" href="./index.html#apply" title="정회원 가입 — 얼리버드 첫 달 19,000원">★ 정회원 가입 <span>(첫 달 1.9만)</span></a>
+        </div>
       </div>
-      <div class="topbar-actions">
+      <!-- 시계 · 날씨 · 라디오·음악 · 음성 + 기존 도구 버튼 (한 줄 유틸 바 · 좁은 화면은 옆으로 밀림) -->
+      <div class="tb2-utils ll-top-utils" id="llTopUtils">
+        <div class="tb2-page">
+          <div class="page-title" id="page-title">대시보드</div>
+          <div class="page-sub" id="page-sub">등록한 물건의 권리·수익·위험을 한눈에</div>
+        </div>
+        <div class="tb-live" id="tb-live">
+          <div class="live-clock" id="live-clock-wrap">
+            <b class="num" id="live-clock">--:--:--</b>
+            <span class="tiny muted" id="live-date"></span>
+          </div>
+          <button class="live-weather" id="live-weather" type="button" title="Weather"></button>
+          <select class="wx-spot" id="wx-spot" aria-label="날씨 지역"></select>
+        </div>
         <div class="music-mount" id="music-mount"></div>
         <div class="voice-mount" id="voice-mount"></div>
-        <button class="btn sm" id="btn-voice-cmd" title="말로 명령하기">🎙️ 음성 명령</button>
-        <button class="btn sm" id="btn-tts-top" title="편안한 여성 목소리로 브리핑">🔊 음성으로 듣기</button>
-        <button class="btn sm" id="btn-phone" title="담당자에게 전화 (다이얼 화면)">📞 전화</button>
-        <button class="btn sm" id="btn-help">용어 풀이</button>
-        <button class="btn sm" id="btn-export">내보내기</button>
-        <button class="btn sm" id="btn-import">가져오기</button>
-        <a class="btn sm llano-home" id="btn-llano-home" href="./index.html" title="LLANO 24시 자동영업 포털 홈으로 이동">🏠 LLANO 홈</a>
-        <button class="btn primary sm" id="btn-new">+ 물건 등록</button>
+        <div class="topbar-actions">
+          <button class="btn sm" id="btn-voice-cmd" title="말로 명령하기">🎙️ 음성 명령</button>
+          <button class="btn sm" id="btn-tts-top" title="편안한 여성 목소리로 브리핑">🔊 음성으로 듣기</button>
+          <button class="btn sm" id="btn-phone" title="담당자에게 전화 (다이얼 화면)">📞 전화</button>
+          <button class="btn sm" id="btn-help">용어 풀이</button>
+          <button class="btn sm" id="btn-export">내보내기</button>
+          <button class="btn sm" id="btn-import">가져오기</button>
+          <a class="btn sm llano-home" id="btn-llano-home" href="./index.html" title="LLANO 24시 자동영업 포털 홈으로 이동">🏠 LLANO 홈</a>
+          <button class="btn primary sm" id="btn-new">+ 물건 등록</button>
+        </div>
       </div>
     </header>
     <div class="content">
@@ -1992,41 +2342,171 @@ small{font-size:13px}
       </section>
 
       <!-- ==================== 대시보드 (옥션원 스타일 물건함) ==================== -->
+      <!-- ==================== 대시보드 (2026-12-04 v2 시안 · 기존 기능 100% 유지) ==================== -->
       <section class="view" id="view-dashboard">
-        <div class="wealth-band" id="wealth-band">
-          <div class="wb-text">
-            <div class="loan-kicker">전국 저평가 경매 · NPL 물건함</div>
-            <h2>감정가보다 <b>얼마나 싼지</b>, 한 줄에서 바로</h2>
-            <p class="small" id="wealth-line">권리·수익·대출 한도를 한 화면에서 맞춰 보세요.</p>
-          </div>
-          <div class="wb-actions">
-            <button class="btn primary sm" data-goto="radar">특가 레이더</button>
-            <button class="btn sm" data-goto="search">통합 검색</button>
-            <button class="btn sm" data-goto="loans">대출 한도</button>
-            <button class="btn dark sm" data-goto="contract">계약서</button>
+
+        <!-- 히어로 : hero-meadow 배경 · 통합 검색 · 무료(게스트) VS 정회원 비교 -->
+        <div class="v2-hero" id="v2-hero">
+          <div class="v2-hero-in">
+            <span class="v2-hero-kicker">LLANO Discovery · RE:NPL Pro</span>
+            <h1>경매 · 공매 · NPL · 아파트 실거래까지 한 화면에</h1>
+            <p class="v2-hero-line" id="wealth-line">권리·수익·대출 한도를 한 화면에서 맞춰 보세요.</p>
+            <form class="v2-search" id="v2-search-form" role="search" autocomplete="off">
+              <span class="v2-search-ic" aria-hidden="true">🔎</span>
+              <input id="v2-q" type="search" placeholder="주소, 단지명, 사건번호, 주변 중개소를 입력하세요" aria-label="통합 검색">
+              <button type="submit" class="v2-search-go">검색</button>
+            </form>
+            <div class="v2-chips" id="v2-chips">
+              <button type="button" class="v2-chip" data-v2chip="auction">⚖️ 실시간 경매</button>
+              <a class="v2-chip" href="https://www.onbid.co.kr/" target="_blank" rel="noopener noreferrer">🏛️ 온비드 공매</a>
+              <button type="button" class="v2-chip" data-goto="npl">🏦 NPL 5사 직통</button>
+              <button type="button" class="v2-chip" data-goto="aptrank">🏢 아파트 실거래</button>
+              <button type="button" class="v2-chip" data-goto="radar">📡 특가 레이더</button>
+            </div>
+            <div class="v2-compare" id="v2-compare">
+              <div class="v2-cmp guest">
+                <div class="v2-cmp-h">무료 조회 <span>(게스트)</span></div>
+                <ul>
+                  <li>✓ 전국 법원·온비드·NPL 5사 목록 조회</li>
+                  <li>✓ 전국 아파트 지역·단지규모 실거래 순위</li>
+                </ul>
+                <p class="v2-cmp-no">🔴 정밀 5종 계산 · 권리분석 · 인쇄는 정회원 전용</p>
+                <button type="button" class="v2-cmp-b" id="v2-guest-go">무료 조회 시작하기</button>
+              </div>
+              <div class="v2-vs" aria-hidden="true">VS</div>
+              <div class="v2-cmp pro">
+                <div class="v2-cmp-h">RE:NPL Pro 정회원 <span>(월 19,000원)</span></div>
+                <ul>
+                  <li>✓ 5종 수익성·권리분석 무제한 자동계산</li>
+                  <li>✓ A4 1장 리포트·혼자진행 서류 5종 즉시 인쇄</li>
+                  <li>✓ 담보한도 4단계 조회 + 매일 2회 특가 레이더</li>
+                </ul>
+                <a class="v2-cmp-b pro" href="./index.html#apply">★ 얼리버드 정회원 가입</a>
+              </div>
+            </div>
+            <div class="v2-authline" id="v2-authline">🔒 지금은 <b>비회원 보기 전용</b>입니다 — 추천 물건·목록·실거래 순위는 그대로 보시고, 정밀 계산·인쇄만 정회원으로 열립니다.</div>
           </div>
         </div>
 
-        <div class="kpis" id="kpis"></div>
+        <div class="v2-kpis"><div class="kpis" id="kpis"></div></div>
 
-        <div class="dash-bar">
-          <div class="dash-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-            <input id="dash-q" type="search" autocomplete="off" placeholder="물건명 · 주소 · 사건번호로 바로 찾기">
-            <button id="dash-q-clear" class="dq-clear hidden" aria-label="검색어 지우기">✕</button>
+        <div class="v2-grid">
+
+          <!-- 좌열 : 지표 + NEW 오늘의 추천 물건 -->
+          <div class="v2-col v2-col-left">
+            <div class="v2-card v2-reco">
+              <div class="v2-reco-head">
+                <h2><i>NEW</i> 오늘의 추천 물건 <b id="v2-reco-count">0</b>건</h2>
+                <a href="#v2-full" class="v2-more" id="v2-all-link">전체 보기 →</a>
+              </div>
+              <div class="v2-reco-list" id="v2-reco-list"></div>
+              <button type="button" class="v2-reco-more" id="v2-reco-more">이전·기타 매물 더 보기 →</button>
+              <p class="v2-note">최신 등록순(addedOn)으로 정렬합니다. 카드를 누르면 권리·수익 5단 상세가 열리고, [5종 분석]은 그 물건으로 1장 표를 만듭니다.</p>
+            </div>
           </div>
-          <div class="dash-chips" id="dash-filters"></div>
-          <button class="btn primary sm" id="nearBtn" type="button">📍 내 위치 주변 매물</button>
-        </div>
-        <div class="near-box" id="nearBox"></div>
 
-        <div class="list-head" id="list-head">
-          <span>지역 · 위험</span><span>사건번호 · 입찰일</span><span>물건 · 주소</span>
-          <span>감정가 → 최저가</span><span>실투자금 · 예상 수익률</span><span class="ta-r">상세</span>
+          <!-- 중열 : 핵심 서비스 8대 메뉴 + 특가·급매 레이더 요약 -->
+          <div class="v2-col v2-col-mid">
+            <div class="v2-card v2-menu-wrap">
+              <div class="v2-sec-head">
+                <h2>핵심 서비스 바로가기 <span>(8대 메뉴)</span></h2>
+                <small>누르면 바로 그 화면으로</small>
+              </div>
+              <div class="v2-menu" id="v2-menu">
+                <button type="button" class="v2-mcard" style="--mc:#15803D;--mb:#EAF6EE" data-v2chip="all">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="8" width="8" height="13" rx="1.6" fill="#15803D"/><rect x="13" y="3" width="8" height="18" rx="1.6" fill="#0F1B26"/><g fill="#fff" opacity=".92"><rect x="5" y="11" width="1.8" height="1.8" rx=".4"/><rect x="8.2" y="11" width="1.8" height="1.8" rx=".4"/><rect x="5" y="15" width="1.8" height="1.8" rx=".4"/><rect x="8.2" y="15" width="1.8" height="1.8" rx=".4"/><rect x="15.2" y="6.5" width="1.8" height="1.8" rx=".4"/><rect x="18" y="6.5" width="1.8" height="1.8" rx=".4"/><rect x="15.2" y="10.5" width="1.8" height="1.8" rx=".4"/><rect x="18" y="10.5" width="1.8" height="1.8" rx=".4"/><rect x="15.2" y="14.5" width="1.8" height="1.8" rx=".4"/></g></svg></span>
+                  <b>추천물건</b><small>전체 물건함</small>
+                </button>
+                <button type="button" class="v2-mcard" style="--mc:#2563EB;--mb:#EAF1FE" data-goto="calc5">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2.6" stroke="#0F1B26" stroke-width="1.7"/><rect x="7" y="6" width="10" height="3.2" rx=".9" fill="#2563EB"/><g fill="#0F1B26"><circle cx="8" cy="13" r="1.05"/><circle cx="12" cy="13" r="1.05"/><circle cx="16" cy="13" r="1.05"/><circle cx="8" cy="17" r="1.05"/><circle cx="12" cy="17" r="1.05"/><circle cx="16" cy="17" r="1.05"/></g></svg></span>
+                  <b>주소·5종</b><small>1장 자동계산</small>
+                </button>
+                <button type="button" class="v2-mcard" style="--mc:#0EA5E9;--mb:#E7F5FD" data-goto="search">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.6" stroke="#0F1B26" stroke-width="1.8"/><path d="M15.6 15.6L21 21" stroke="#0F1B26" stroke-width="1.8" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="3" fill="#0EA5E9" opacity=".55"/></svg></span>
+                  <b>통합 검색</b><small>포털·기관 직통</small>
+                </button>
+                <button type="button" class="v2-mcard" style="--mc:#7C3AED;--mb:#F1ECFE" data-goto="aptrank">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M3 20.5h18" stroke="#0F1B26" stroke-width="1.7" stroke-linecap="round"/><rect x="5" y="10" width="2.8" height="8" rx=".8" fill="#7C3AED"/><rect x="10.2" y="6" width="2.8" height="12" rx=".8" fill="#0F1B26"/><rect x="15.4" y="12.5" width="2.8" height="5.5" rx=".8" fill="#A78BFA"/></svg></span>
+                  <b>아파트 실거래</b><small>전국 순위</small>
+                </button>
+                <button type="button" class="v2-mcard" style="--mc:#EF4444;--mb:#FDECEC" data-goto="radar">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#0F1B26" stroke-width="1.7"/><circle cx="12" cy="12" r="5" stroke="#EF4444" stroke-width="1.7"/><circle cx="12" cy="12" r="1.7" fill="#0F1B26"/><path d="M12 12l5.4-4.2" stroke="#0F1B26" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                  <b>특가 레이더</b><small>급매 자동 포착</small>
+                </button>
+                <button type="button" class="v2-mcard" style="--mc:#F59E0B;--mb:#FDF3E3" data-goto="npl">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9.5L12 4l9 5.5" stroke="#F59E0B" stroke-width="1.9" stroke-linecap="round"/><path d="M5 10v9M9.6 10v9M14.4 10v9M19 10v9" stroke="#0F1B26" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 20h17" stroke="#0F1B26" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                  <b>NPL 5사</b><small>물건 조회 직통</small>
+                </button>
+                <button type="button" class="v2-mcard" style="--mc:#0D9488;--mb:#E6F6F4" data-goto="loans">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 2.8v6.1c0 4.2-2.9 7.2-7 9.1-4.1-1.9-7-4.9-7-9.1V5.8z" fill="#0D9488" opacity=".18" stroke="#0F1B26" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.4 12.2h7.2M8.4 12.2l1.3-2.4M8.4 12.2l1.3 2.4M15.6 12.2l-1.3-2.4M15.6 12.2l-1.3 2.4" stroke="#0D9488" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                  <b>담보·자금</b><small>한도 4단계</small>
+                </button>
+                <button type="button" class="v2-mcard" style="--mc:#15803D;--mb:#EAF6EE" data-goto="contract">
+                  <span class="v2-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" fill="#fff" stroke="#0F1B26" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="#0F1B26" stroke-width="1.7"/><path d="M9 12h6M9 15.5h6M9 19h3.5" stroke="#15803D" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                  <b>서류·의뢰</b><small>계약·근저당</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="v2-card v2-radar-wrap">
+              <div class="v2-sec-head">
+                <h2>특가 · 급매 레이더 요약 보드</h2>
+                <button type="button" data-goto="radar">레이더 열기 →</button>
+              </div>
+              <div class="v2-radar-list" id="v2-radar-list"></div>
+              <button type="button" class="v2-radar-add" id="v2-radar-add">+ 내 급매물·경매물 무료 등록</button>
+            </div>
+          </div>
+
+          <!-- 우열 : 24시 무인 의뢰 · 담보/공동투자 · 혼자진행 서류 -->
+          <div class="v2-col v2-col-right">
+            <a class="v2-rcard v2-r-apply" href="./index.html#apply">
+              <b class="v2-rcard-b">🕛 24시 무인 분석 의뢰</b>
+              <p>사건번호·주소만 넣으면 즉시 접수증 발급</p>
+              <p>권리분석 · 담보한도 · 예상 수익 요약</p>
+              <em>의뢰 접수하기 →</em>
+            </a>
+            <div class="v2-rcard">
+              <b class="v2-rcard-b">💰 담보한도 · 공동투자</b>
+              <p>감정가 · 최저가 · 시세 · 실투자금 4단계로 담보 여력과 지분 수익을 계산합니다.</p>
+              <div class="v2-bar"><span id="v2-bar-fill" style="width:0%"></span></div>
+              <div class="v2-bar-t" id="v2-bar-t"><span>시세 대비 최대 할인</span><b>—</b></div>
+              <button type="button" class="v2-r-btn" data-goto="loans">공동투자·담보 한도 계산 →</button>
+            </div>
+            <div class="v2-rcard">
+              <b class="v2-rcard-b">📄 (경매) 혼자진행 서류 5종</b>
+              <p>기일입찰표 · 위임장 · 인도명령 · 권리신고 · 배당요구서를 A4 1장으로 바로 인쇄합니다.</p>
+              <a class="v2-r-btn green" href="./index.html#selfserve">서류 5종 바로 작성·인쇄 →</a>
+            </div>
+          </div>
         </div>
-        <div class="prop-grid" id="prop-grid"></div>
-        <div class="prop-more" id="prop-more"></div>
-        <div class="summary-bar" id="summary-bar"></div>
+
+        <!-- ===== 전체 물건함 : 기존 검색·필터·정렬·35건·요약 그대로 ===== -->
+        <div class="v2-full" id="v2-full">
+          <div class="v2-full-head">
+            <h2>전체 물건함 <b id="v2-full-n">0</b>건</h2>
+            <p>지역 · 거래 · 물건 유형 · 할인 · 위험 필터와 정렬을 그대로 씁니다.</p>
+          </div>
+
+          <div class="dash-bar">
+            <div class="dash-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+              <input id="dash-q" type="search" autocomplete="off" placeholder="물건명 · 주소 · 사건번호로 바로 찾기">
+              <button id="dash-q-clear" class="dq-clear hidden" aria-label="검색어 지우기">✕</button>
+            </div>
+            <div class="dash-chips" id="dash-filters"></div>
+            <button class="btn primary sm" id="nearBtn" type="button">📍 내 위치 주변 매물</button>
+          </div>
+          <div class="near-box" id="nearBox"></div>
+
+          <div class="list-head" id="list-head">
+            <span>지역 · 위험</span><span>사건번호 · 입찰일</span><span>물건 · 주소</span>
+            <span>감정가 → 최저가</span><span>실투자금 · 예상 수익률</span><span class="ta-r">상세</span>
+          </div>
+          <div class="prop-grid" id="prop-grid"></div>
+          <div class="prop-more" id="prop-more"></div>
+          <div class="summary-bar" id="summary-bar"></div>
+        </div>
       </section>
 
       <!-- ==================== 통합 검색 ==================== -->
@@ -14032,6 +14512,253 @@ small{font-size:13px}
   }
 
   function visibleProps() { return state.properties.filter((p) => !p.hidden); }
+  // ==================== v2 대시보드 (2026-12-04 시안 · 기존 기능 위에 얹기만) ====================
+  const V2_BG = { apartment: '#E7F5EC', officetel: '#E8F1FB', rowhouse: '#FBF0E2', land: '#EFF6E4', building: '#F2EEFB', etc: '#EEF3F6' };
+  function v2Win(x, y, cols, rows, fill) {
+    let s = '';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        s += `<rect x="${(x + c * 5.6).toFixed(1)}" y="${(y + r * 5.6).toFixed(1)}" width="3.3" height="3.3" rx=".8" fill="${fill}" opacity=".92"/>`;
+      }
+    }
+    return s;
+  }
+  // 물건 유형별 건물 썸네일(사진 대신 도형) — 없는 사진을 꾸며 내지 않습니다.
+  function v2BuildingSvg(kind) {
+    const head = '<svg viewBox="0 0 68 54" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+    const foot = '<rect x="0" y="51.5" width="68" height="2.5" fill="#CFE0D6" opacity=".8"/></svg>';
+    if (kind === 'officetel') {
+      return head + '<rect x="22" y="6" width="24" height="46" rx="2.4" fill="#25507A"/>' +
+        v2Win(26, 11, 3, 6, '#EAF2FB') + '<rect x="30" y="44" width="8" height="8" rx="1" fill="#0F1B26" opacity=".55"/>' + foot;
+    }
+    if (kind === 'rowhouse') {
+      return head + '<path d="M4 26l11-9 11 9v25H4z" fill="#B4651F"/><path d="M25 26l11-9 11 9v25H25z" fill="#8A4A12"/>' +
+        '<path d="M46 26l10-8 10 8v25H46z" fill="#D08A3E"/>' +
+        '<rect x="9" y="30" width="6" height="6" rx="1" fill="#FFF3E2"/><rect x="30" y="30" width="6" height="6" rx="1" fill="#FFE9CE"/>' +
+        '<rect x="50" y="30" width="6" height="6" rx="1" fill="#FFF7EC"/><rect x="17" y="41" width="7" height="10" rx="1" fill="#3B2412" opacity=".7"/>' + foot;
+    }
+    if (kind === 'land') {
+      return head + '<path d="M0 44c10-12 20-6 30-14s22-10 38-2v26H0z" fill="#6BA84A"/>' +
+        '<circle cx="22" cy="24" r="9" fill="#3E8E41"/><circle cx="26" cy="20" r="6" fill="#57A85A"/>' +
+        '<rect x="21" y="30" width="2.6" height="12" rx="1" fill="#5B3B22"/>' +
+        '<path d="M40 34h18v14H40z" fill="#EFF6E4" opacity=".85"/><path d="M40 34h18M40 41h18M49 34v14" stroke="#8FB37A" stroke-width="1.2"/>' + foot;
+    }
+    if (kind === 'building') {
+      return head + '<rect x="6" y="16" width="56" height="36" rx="2.4" fill="#3B3563"/>' +
+        v2Win(11, 21, 4, 2, '#EFEAFF') + '<rect x="34" y="21" width="22" height="20" rx="1.6" fill="#8A7FC4" opacity=".7"/>' +
+        '<rect x="11" y="42" width="14" height="10" rx="1.2" fill="#0F1B26" opacity=".6"/>' + foot;
+    }
+    if (kind === 'etc') {
+      return head + '<path d="M10 30l14-12 14 12v22H10z" fill="#33556F"/><rect x="22" y="38" width="8" height="14" rx="1" fill="#E9F1F6"/>' +
+        '<rect x="14" y="33" width="6" height="6" rx="1" fill="#DCEAF2"/><rect x="31" y="33" width="6" height="6" rx="1" fill="#DCEAF2"/>' + foot;
+    }
+    // apartment / 기본
+    return head + '<rect x="6" y="18" width="24" height="34" rx="2.2" fill="#2E7D32"/>' +
+      '<rect x="34" y="6" width="28" height="46" rx="2.2" fill="#14532D"/>' +
+      v2Win(9.5, 22, 3, 5, '#EAF7EE') + v2Win(38, 10, 4, 7, '#EAF7EE') + foot;
+  }
+
+  function v2RecoItem(p) {
+    const c = propertyAnalysis(p);
+    const item = Object.assign({}, p, { title: p.name, marketPrice: p.marketPrice, askPrice: p.askPrice, risk: c.signalLabel });
+    let roi = '';
+    try {
+      const b = (RE.summaryBadges(item, CZ.cfg) || []).find((x) => x.key === 'roi');
+      if (b) roi = b.value;
+    } catch (e) { /* 배지 계산 실패 시 '-' */ }
+    const dd = ddayInfo(p.bidDate);
+    const isNew = String((p.detail && p.detail.addedOn) || '') === newestAddedOn();
+    const kind = propKind(p);
+    const priceLine = p.askPrice
+      ? (p.type === 'npl' ? '매입가 ' : '최저가 ') + money(p.askPrice)
+      : String(p.address || p.region || '');
+    return `<article class="v2-reco-item" data-id="${esc(p.id)}" title="${esc(p.name)} · ${esc(p.address || '')}">
+      <span class="v2-thumb" style="background:${V2_BG[kind] || V2_BG.etc}">${v2BuildingSvg(kind)}</span>
+      <div class="v2-ri-main">
+        <div class="v2-ri-top">${isNew ? '<span class="v2-new">NEW</span>' : ''}<b>${esc(p.name)}</b></div>
+        <span class="v2-ri-sub">${esc(p.caseNo || '사건번호 미등록')} · ${esc(priceLine)}</span>
+        <div class="v2-ri-foot">
+          <button type="button" class="v2-ri-btn" data-v2five="${esc(p.id)}">5종 분석 →</button>
+          ${dd ? `<span class="v2-dday ${dd.tone}">${esc(dd.label)}</span>` : ''}
+          <span class="v2-ri-sub">${esc(regionKey(p))}</span>
+        </div>
+      </div>
+      <div class="v2-ri-roi"><small>예상 수익률</small><b class="${String(roi).trim().indexOf('-') === 0 ? 'neg' : 'pos'}">${esc(roi || '-')}</b></div>
+    </article>`;
+  }
+
+  function renderV2Radar(computed) {
+    const host = $('#v2-radar-list');
+    if (!host) return;
+    const top = computed.filter((x) => x.p.marketPrice && x.p.askPrice)
+      .sort((a, b) => b.c.discount - a.c.discount).slice(0, 3);
+    host.innerHTML = top.length ? top.map(({ p, c }) => {
+      const dd = ddayInfo(p.bidDate);
+      return `<button type="button" class="v2-radar-item" data-v2open="${esc(p.id)}">
+        <b>${esc(regionKey(p))} · ${esc(p.name)}</b>
+        <span>최저 <i>${money(p.askPrice)}</i> · 시세 대비 <em>-${pct(c.discount, 0)}</em>${dd ? ' · ' + esc(dd.label) : ''}</span>
+      </button>`;
+    }).join('') : '<div class="v2-radar-item" style="cursor:default"><b>아직 등록된 급매 물건이 없습니다</b><span>아래 버튼으로 등록하면 레이더가 바로 스캔합니다.</span></div>';
+    $$('[data-v2open]', host).forEach((b) => b.onclick = () => openProperty(b.dataset.v2open));
+  }
+
+  function v2AuthLine() {
+    const el = $('#v2-authline');
+    if (!el) return;
+    let admin = false, member = false;
+    try {
+      if (window.LLANO_AUTH) { admin = !!LLANO_AUTH.isAdmin(); member = !!LLANO_AUTH.isMember(); }
+    } catch (e) { /* 무시 */ }
+    if (admin || member) {
+      el.className = 'v2-authline on';
+      el.innerHTML = `✅ <b>${admin ? '관리자' : '정회원'} 활성 중</b> — 5종 계산·정밀 분석·A4 1장 인쇄·서류 저장이 모두 열려 있습니다.`;
+    } else {
+      el.className = 'v2-authline';
+      el.innerHTML = '🔒 지금은 <b>비회원 보기 전용</b>입니다 — 추천 물건·목록·실거래 순위는 그대로 보시고, 정밀 계산·인쇄만 정회원으로 열립니다.';
+    }
+  }
+
+  function v2ScrollFull() {
+    const el = $('#v2-full');
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 118;
+    try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+  }
+
+  function v2GoFive(id) {
+    const p = state.properties.find((x) => x.id === id);
+    if (!p) return;
+    const addr = String(p.address || p.name || '').trim();
+    if (!addr) { showView('calc5'); return; }
+    if (window.AptRank && window.AptRank.goAnalyze) { window.AptRank.goAnalyze(addr); return; }
+    showView('calc5');
+    setTimeout(() => {
+      const el = $('#c5Addr');
+      if (!el) return;
+      el.value = addr;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    }, 300);
+  }
+
+  function bindV2() {
+    const root = $('#view-dashboard');
+    if (!root || root.dataset.v2bound) return;
+    root.dataset.v2bound = '1';
+
+    // 히어로 통합검색 → 정회원은 5종 계산기, 비회원은 무료 통합검색으로
+    const form = $('#v2-search-form');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const qEl = $('#v2-q');
+        const q = String((qEl && qEl.value) || '').trim();
+        if (!q) { if (qEl) qEl.focus(); return; }
+        const c5 = $('#c5Addr');
+        if (c5) c5.value = q;
+        let auth = false;
+        try { auth = !!(window.LLANO_AUTH && LLANO_AUTH.isAuthorized && LLANO_AUTH.isAuthorized()); } catch (err) { auth = false; }
+        const caseLike = /타경|타법|타채|타경매|\d{4}\s*[-–]\s*\d+/.test(q);
+        if (auth && caseLike) {
+          showView('calc5');
+          syncHash('calc5');
+          setTimeout(() => {
+            const el = $('#c5Addr');
+            if (!el) return;
+            el.focus();
+            try { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); } catch (err) { /* 무시 */ }
+          }, 320);
+        } else {
+          showView('search');
+          syncHash('search');
+          setTimeout(() => {
+            const sq = $('#search-q');
+            if (!sq) return;
+            sq.value = q;
+            sq.dispatchEvent(new Event('input', { bubbles: true }));
+            try { sq.focus(); } catch (err) { /* 무시 */ }
+          }, 60);
+        }
+      });
+    }
+
+    // 빠른 칩 · 8대 메뉴의 '추천물건' — 전체 물건함으로 이동(+필터 적용)
+    $$('[data-v2chip]', root).forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.v2chip;
+        if (k === 'all' || k === 'auction') {
+          state.dashFilter = k;
+          state.dashRegion = 'all';
+          state.dashDisc = 0;
+          state.dashSignal = 'all';
+          state.dashQuery = '';
+          const q = $('#dash-q');
+          if (q) { q.value = ''; q.classList.remove('hidden'); }
+          const clr = $('#dash-q-clear');
+          if (clr) clr.classList.add('hidden');
+          renderDashFilters();
+          renderPropList();
+        }
+        v2ScrollFull();
+      };
+    });
+
+    const guestGo = $('#v2-guest-go');
+    if (guestGo) guestGo.onclick = v2ScrollFull;
+    const allLink = $('#v2-all-link');
+    if (allLink) allLink.onclick = (e) => { e.preventDefault(); v2ScrollFull(); };
+    const more = $('#v2-reco-more');
+    if (more) more.onclick = () => { state.dashOpen = true; renderPropList(); v2ScrollFull(); };
+    const add = $('#v2-radar-add');
+    if (add) add.onclick = () => { const b = $('#btn-new'); if (b) b.click(); };
+
+    // 권한(정회원/관리자) 상태가 바뀌면 비교 박스 아래 안내도 즉시 갱신
+    document.addEventListener('llano:auth', v2AuthLine);
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t && t.closest && t.closest('[data-la]')) setTimeout(v2AuthLine, 160);
+    }, true);
+  }
+
+  function renderV2Dash() {
+    const all = visibleProps();
+    const computed = all.map((p) => ({ p, c: propertyAnalysis(p) }));
+    const cnt = $('#v2-reco-count');
+    if (cnt) cnt.textContent = all.length;
+    const nf = $('#v2-full-n');
+    if (nf) nf.textContent = all.length;
+
+    const host = $('#v2-reco-list');
+    if (host) {
+      const list = sortForDash(all).slice(0, 5);
+      host.innerHTML = list.length
+        ? list.map((p) => v2RecoItem(p)).join('')
+        : '<div class="v2-note" style="font-size:12px">등록된 물건이 없습니다 — [+ 물건 등록]으로 첫 물건을 넣어 주세요.</div>';
+      $$('.v2-reco-item', host).forEach((el) => {
+        el.onclick = (e) => {
+          const five = e.target.closest('[data-v2five]');
+          if (five) { e.stopPropagation(); v2GoFive(five.dataset.v2five); return; }
+          openProperty(el.dataset.id);
+        };
+      });
+    }
+
+    renderV2Radar(computed);
+
+    const best = computed.filter((x) => x.p.marketPrice && x.p.askPrice).sort((a, b) => b.c.discount - a.c.discount)[0];
+    const fill = $('#v2-bar-fill'), bt = $('#v2-bar-t');
+    if (fill && bt) {
+      const d = best ? Math.max(0, Math.min(1, best.c.discount)) : 0;
+      fill.style.width = (d * 100).toFixed(0) + '%';
+      bt.innerHTML = best
+        ? `<span>시세 대비 최대 할인 · ${esc(best.p.name)}</span><b>${pct(d, 0)}</b>`
+        : '<span>물건을 등록하면 담보 여력이 표시됩니다</span><b>—</b>';
+    }
+
+    v2AuthLine();
+    bindV2();
+  }
+
   function renderDashboard() {
     const all = visibleProps();
     const computed = all.map((p) => ({ p, c: propertyAnalysis(p) }));
@@ -14080,6 +14807,7 @@ small{font-size:13px}
     renderDashFilters();
     renderPropList();
     bindDashSearch();
+    renderV2Dash();
   }
 
   // 거래 방식(경매·NPL)과 물건 유형(아파트·오피스텔·토지·건물)을 따로 봅니다.
@@ -15202,6 +15930,7 @@ small{font-size:13px}
 
   function showView(name) {
     state.view = name;
+    document.body.dataset.view = name;
     document.body.classList.remove('nav-open');
     const scrim = $('#nav-scrim');
     if (scrim) scrim.classList.remove('on');
