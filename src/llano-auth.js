@@ -97,7 +97,7 @@
       '.la-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;border:1.5px solid transparent}',
       '.la-chip.guest{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}',
       '.la-chip.member{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}',
-      '.la-chip.admin{background:transparent;color:#475569;border-color:transparent;font-weight:700;font-size:12px;padding:2px 2px;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:3px}',
+      '.la-chip.admin{background:transparent;color:#475569;border-color:transparent;font-weight:700;font-size:12px;padding:2px 2px;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:3px;min-height:0;height:auto}',
       '.la-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:10px;border:1.5px solid #CBD5E1;background:#fff;color:#1E293B;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;text-decoration:none}',
       '.la-btn:hover{background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8}',
       '.la-btn.join{background:#1D4ED8;border-color:#1D4ED8;color:#fff}',
