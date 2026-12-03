@@ -1411,7 +1411,7 @@ body[data-theme="dark_pro"] .reg-badge{background:#16283a;color:#8ab6e8}
 .pc-c h3{font-size:calc(14.5px * var(--fs,1));font-weight:800;letter-spacing:-.02em;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc-c .loc{display:block;font-size:calc(11.5px * var(--fs,1));color:var(--muted);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  white-space:normal;word-break:keep-all;overflow-wrap:break-word;line-height:1.5}
 .pc-meta{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .pc-meta .tag{font-size:calc(10px * var(--fs,1));padding:1px 6px;border-radius:5px}
 .pc-km{font-size:calc(10.5px * var(--fs,1));color:var(--muted-2);font-weight:600}
@@ -1503,10 +1503,11 @@ body[data-theme="classic_white"] .summary-bar{background:var(--card);color:var(-
 .btn:hover{background:#F8FAFC;border-color:#D3DBE1}
 .btn.ghost:hover{background:var(--paper);color:var(--ink)}
 
-/* ------------------------------------------------ 좁은 화면 */
-@media (max-width:1180px){
+/* ------------------------- 좁은 화면 (모바일은 viewport width=1200 고정이라 1400px 이하가 실사용 폭) */
+@media (max-width:1399px){
   .list-head{display:none}
   .pcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a a" "c c" "d e" "b f";gap:10px 16px}
+  .pcard .pc-d::before,.pcard .pc-e::before{display:none}
   .pc-a{grid-area:a}.pc-c{grid-area:c}.pc-d{grid-area:d}.pc-e{grid-area:e}.pc-b{grid-area:b}.pc-f{grid-area:f}
   .pc-f{align-items:flex-start}.pc-f .map-bar{justify-content:flex-start}
   .pc-a .pcard-top{width:auto;margin-left:auto}
@@ -2109,6 +2110,13 @@ body[data-view="dashboard"] #view-toolhead{display:none}
   .v2-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .v2-col-right{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
   .v2-col-right .v2-rcard{height:100%}
+}
+@media (max-width:1399px){
+  /* 상단 유틸 띠: 1200 폭에서 +물건 등록까지 잘리지 않게 — 두 줄로 나눠 전부 보이게 */
+  .topbar.tb2 .tb2-utils{flex-wrap:wrap;row-gap:6px;overflow:visible;padding:6px 14px}
+  .topbar.tb2 .topbar-actions{width:100%;margin-left:0;flex-wrap:wrap;justify-content:flex-end;
+    padding-top:5px;border-top:1px dashed #E2EAE5}
+  .topbar.tb2 .topbar-actions .btn{padding:4px 8px;font-size:11px}
 }
 @media (max-width:1000px){
   .tb2-in{flex-wrap:wrap;row-gap:8px;padding:8px 16px}
@@ -21336,13 +21344,35 @@ body{background:#F4F6F7;color:#0F1B26}
 .kpi .label{color:#5B6B78!important}
 
 /* ------------------------------------------------ 4. 매물 목록 — 칸과 칸 사이를 또렷하게 */
-.prop-grid{gap:10px!important}
-.list-head{grid-template-columns:112px 142px minmax(0,1fr) 186px 198px 132px;padding:0 16px 8px!important;
-  border-bottom:1px solid #DCE3E8;margin-bottom:2px;font-size:11.5px!important;letter-spacing:.02em;
+.prop-grid{gap:14px!important}
+.list-head{grid-template-columns:104px 142px minmax(250px,1fr) 176px 188px 124px;padding:0 17px 9px!important;
+  border-bottom:1.5px solid #CBD5E1;margin-bottom:4px;font-size:11.5px!important;letter-spacing:.02em;
   color:#4F626F!important;font-weight:800!important}
-.pcard{padding:13px 16px!important;background:#fff!important;border:1px solid #DCE3E8!important;border-radius:10px!important;
-  box-shadow:0 1px 2px rgba(15,27,38,.045)!important;gap:12px!important;transition:border-color .15s,box-shadow .15s,background .15s}
-.pcard:hover{background:#FCFDFC!important;border-color:#BFD6C7!important;box-shadow:0 10px 22px -18px rgba(15,27,38,.5)!important;transform:none!important}
+.pcard{grid-template-columns:104px 142px minmax(250px,1fr) 176px 188px 124px;
+  padding:13px 16px!important;background:#fff!important;border:2px solid #CBD5E1!important;border-radius:12px!important;
+  box-shadow:0 1px 3px rgba(15,27,38,.07)!important;gap:12px!important;transition:border-color .15s,box-shadow .15s,background .15s}
+.pcard:hover{background:#FCFDFC!important;border-color:#15803D!important;box-shadow:0 10px 22px -18px rgba(15,27,38,.5)!important;transform:none!important}
+/* 물건·주소 칸: 한글 단어가 1글자씩 세로로 꺾이지 않게 */
+.pcard .pc-c{word-break:keep-all;overflow-wrap:break-word}
+.pcard .pc-c .pc-meta .tag,.pcard .pc-c .pc-km{word-break:keep-all;overflow-wrap:break-word}
+.pcard .pc-meta .tag{white-space:nowrap}
+/* 카드 안 3단 요약 박스를 한 경계선으로 또렷하게 */
+.pcard .pc-extra{border-top:1.5px solid #CBD5E1;gap:10px 12px;padding-top:10px;margin-top:4px}
+.pcard .pc-extra>.px{border-color:#CBD5E1}
+/* 1400px 미만(태블릿·폴드·모바일 1200 폭 포함)은 6칸 표 대신 2줄 카드로 — 주소가 카드 전폭을 씁니다 */
+@media (max-width:1399px){
+  .prop-grid .pcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"a b" "c c" "d e" "f f"!important;gap:10px 18px!important}
+  .prop-grid .pcard .pc-a{align-self:start}
+  .prop-grid .pcard .pc-c h3{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .prop-grid .pcard .pc-c .loc{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .prop-grid .pcard .pc-c .pc-meta .tag{white-space:normal!important}
+  /* 상세·지도 버튼을 한 줄로 */
+  .prop-grid .pcard .pc-f{flex-direction:row;align-items:center;justify-content:flex-end;gap:12px;
+    border-top:1px dashed #E2EAE5;padding-top:9px}
+  .prop-grid .pcard .pc-f .map-bar{flex-wrap:nowrap;justify-content:flex-end}
+  .prop-grid .pcard .pc-f .map-bar .map-btn{padding:4px 9px;font-size:11.5px}
+}
 .pcard::after{width:4px!important;opacity:1!important;background:#237F38!important;border-radius:2px 0 0 2px}
 .pcard[data-signal="주의"]::after{background:#B8792A!important}
 .pcard[data-signal="위험"]::after{background:#9B2C1F!important}
