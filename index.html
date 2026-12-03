@@ -1180,7 +1180,18 @@ footer{background:#F1F5F9;color:#334155;border-top:1.5px solid #DBEAFE;padding:2
   #publicTopbar .cta{padding:7px 9px;font-size:13px}
   .menu-btn{padding:5px 8px;font-size:12px}
 }
-@media(max-width:1500px){ #publicTopbar .topnav a{padding:8px 9px} }
+@media(max-width:1500px){ #publicTopbar .topnav a{padding:8px 6px} }
+/* 2026-12-04 상단 메뉴 6개가 잘리지 않고 한 줄에 다 들어가도록 CTA 버튼의 수식어를 접습니다.
+   (컨테이너가 최대 1240px 이라 1920 화면에서도 같으므로 폭 제한 없이 적용합니다.
+    📊 RE:NPL Pro / 정회원 / 분석 의뢰 — 이름은 그대로 두고 '통합분석기 · 첫 달 1.9만 · 하기'만 숨김) */
+#publicTopbar .cta-group .cta .cta-suf{display:none!important}
+#publicTopbar .cta-group .cta .cta-price{display:none!important}
+/* 1401px 이상(섹터 바가 가로 스크롤로 바뀌지 않는 폭)에서는 메뉴가 제 폭을 그대로 지키게 합니다. */
+@media(min-width:1401px){
+  #publicTopbar .topnav{flex:0 0 auto!important;gap:0!important;margin-left:0!important}
+  #publicTopbar .topnav a{padding:8px 5px!important}
+  #publicTopbar .cta-group{gap:4px!important}
+}
 @media(max-width:1400px){
   /* 좌표 간격이 좁을 때는 메뉴를 줄바꿈 대신 가로 스크롤로 두어 헤더가 화면을 넘치지 않게 합니다. */
   #publicTopbar .topnav{min-width:0;flex:1 1 auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none}
@@ -1929,9 +1940,8 @@ small{font-size:13px}
    ======================================================================== */
 /* ① 상단 메뉴 : 긴 항목명은 두 줄로 깔끔하게 */
 #publicTopbar .topnav a{padding:8px 7px}
-#publicTopbar .topnav a.nav-2l{display:flex;flex-direction:column;justify-content:center;gap:0;white-space:normal;line-height:1.2;text-align:left;font-size:12px;padding:3px 7px;letter-spacing:-.03em}
-#publicTopbar .topnav a.nav-2l span{display:block;white-space:nowrap}
-#publicTopbar .topnav.open a.nav-2l{font-size:13.5px;line-height:1.3;padding:8px 6px}
+/* 2026-12-04 상단 메뉴 한 줄 정렬 : '(경매) 혼자진행 서류·절차' 두 줄 항목을 '경매서류·절차' 한 줄로 바꿔 다른 메뉴와 똑같이 맞춥니다. */
+#publicTopbar .topnav a{white-space:nowrap}
 
 /* ② 추천 물건 : 물건 사이 또렷한 경계 + 맨 앞 순번 배지 */
 #researchGrid{background:#EEF2F7;padding:10px}
@@ -2002,7 +2012,7 @@ small{font-size:13px}
       <a href="#tools">부동산도구</a>
       <a href="#segments">고객맞춤</a>
       <a href="#products">이용상품</a>
-      <a href="#selfserve" class="nav-2l"><span>(경매) 혼자진행</span><span>서류·절차</span></a>
+      <a href="#selfserve">경매서류·절차</a>
       <a href="#apply">24시 접수</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
@@ -14019,7 +14029,7 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 #publicTopbar{position:sticky!important;top:0!important;z-index:60!important;height:auto!important;min-height:0!important}
 #publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
 #publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
-#publicTopbar .topnav a{font-size:12.5px!important;padding:6px 7px!important;white-space:nowrap!important}
+#publicTopbar .topnav a{font-size:12.5px!important;padding:6px 5px!important;white-space:nowrap!important}
 #publicTopbar .topnav a[href="#apply"]{display:none!important}
 #publicTopbar .cta-group{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;flex-shrink:0!important}
 #publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important}

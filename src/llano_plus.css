@@ -183,7 +183,7 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 #publicTopbar{position:sticky!important;top:0!important;z-index:60!important;height:auto!important;min-height:0!important}
 #publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
 #publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
-#publicTopbar .topnav a{font-size:12.5px!important;padding:6px 7px!important;white-space:nowrap!important}
+#publicTopbar .topnav a{font-size:12.5px!important;padding:6px 5px!important;white-space:nowrap!important}
 #publicTopbar .topnav a[href="#apply"]{display:none!important}
 #publicTopbar .cta-group{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;flex-shrink:0!important}
 #publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important}
