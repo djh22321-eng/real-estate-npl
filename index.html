@@ -775,7 +775,7 @@ body{color:#334155}
 .ph-stats span{display:block;font-size:12.5px;font-weight:800;color:#334155;letter-spacing:-.01em;margin-top:1px;white-space:nowrap}
 
 /* ---------- 필터 바 ---------- */
-.pf{position:sticky;top:68px;z-index:40;background:#fff;border:1px solid #CBD5E1;border-radius:9px;margin-top:12px;box-shadow:0 6px 18px rgba(15,23,42,.07)}
+.pf{position:sticky;top:calc(var(--ll-bar-h,57px) + var(--ll-nav-h,68px));z-index:40;background:#fff;border:1px solid #CBD5E1;border-radius:9px;margin-top:12px;box-shadow:0 6px 18px rgba(15,23,42,.07)}
 .pf-row{display:flex;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap}
 .pf-seg{display:inline-flex;background:#F1F5F9;border-radius:7px;padding:3px;gap:2px;flex:0 0 auto}
 .pf-chip{border:0;background:none;font-size:12.5px;font-weight:900;color:#475569;padding:6px 11px;border-radius:5px;letter-spacing:-.02em;line-height:1.2;transition:.12s}
@@ -1446,18 +1446,20 @@ section[id],.pl[id],#admin{scroll-margin-top:88px}
 /* ===== 2026-12-01 목적별 보드 : 급매 · 담보 · 공동투자 · 제휴/온비드 ===== */
 html{scroll-padding-top:150px}
 /* 보드 전환 탭 */
-.bdnav{position:sticky;top:68px;z-index:55;background:#fff;border-bottom:1px solid #E2E8F0;box-shadow:0 2px 10px rgba(15,23,42,.06)}
-/* 상단 바(#publicTopbar)는 position:relative 로 스크롤과 함께 사라지므로, 섹터 전환 바는 화면 맨 위(top:0)에 붙습니다. */
-#publicView .bdnav{background:#fff;top:0!important}
-.bdnav-in{display:flex;gap:6px;overflow-x:auto;padding:8px 22px;scrollbar-width:none;-ms-overflow-style:none}
+.bdnav{position:sticky;top:var(--ll-bar-h,57px);z-index:55;background:#fff;border-bottom:1px solid #E2E8F0;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+/* 2026-12-04 상단 바(#publicTopbar)와 섹터 전환 바(#bdNav)를 한 몸으로 묶습니다.
+   상단 바를 sticky(top:0)로 다시 고정하고, 섹터 바는 그 바로 아래(top:상단 바 높이)에 빈틈 0px 로 붙입니다.
+   높이는 화면 크기마다 달라지므로 JS syncStickyTop() 이 --ll-bar-h 를 실제 offsetHeight 로 맞춥니다. */
+#publicView .bdnav{background:#fff;position:sticky!important;top:var(--ll-bar-h,57px)!important;z-index:55!important}
+.bdnav-in{display:flex;gap:5px;overflow-x:auto;padding:8px 22px;scrollbar-width:none;-ms-overflow-style:none}
 .bdnav-in::-webkit-scrollbar{display:none;height:0}
-.bdnav-t{display:flex;align-items:center;gap:8px;border:1.5px solid #E2E8F0;background:#F8FAFC;border-radius:11px;padding:8px 14px;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background .15s,border-color .15s,box-shadow .15s;font-family:inherit}
+.bdnav-t{display:flex;align-items:center;gap:6px;border:1.5px solid #E2E8F0;background:#F8FAFC;border-radius:10px;padding:8px 9px;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background .15s,border-color .15s,box-shadow .15s;font-family:inherit}
 .bdnav-t:hover{border-color:#475569;background:#fff}
 .bdnav-t:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
-.bdnav-ic{font-size:19px;line-height:1}
+.bdnav-ic{font-size:17px;line-height:1}
 .bdnav-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left}
-.bdnav-tx b{font-size:13.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
-.bdnav-tx small{font-size:13px;font-weight:700;color:#475569;letter-spacing:-.01em;margin-top:1px}
+.bdnav-tx b{font-size:12.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.bdnav-tx small{font-size:11px;font-weight:700;color:#475569;letter-spacing:-.01em;margin-top:1px}
 .bdnav-t.on{background:#1D4ED8;border-color:#1D4ED8;box-shadow:0 6px 16px rgba(29,78,216,.24)}
 .bdnav-t.on .bdnav-tx b{color:#fff}
 .bdnav-t.on .bdnav-tx small{color:#DBEAFE}
@@ -1705,8 +1707,8 @@ html{scroll-padding-top:150px}
    ================================================================== */
 /* 허브에서는 섹터 탭 바를 숨겨 첫 화면을 깔끔하게 유지합니다. */
 body[data-sec="hub"] #publicView .bdnav{display:none}
-.bdnav-t{padding:8px 12px}
-.bdnav-div{flex:0 0 auto;width:1px;align-self:stretch;margin:3px 3px 3px 5px;background:#E2E8F0}
+.bdnav-t{padding:8px 9px}
+.bdnav-div{flex:0 0 auto;width:1px;align-self:stretch;margin:3px 3px 3px 4px;background:#E2E8F0}
 .bdnav-home{border-color:#0F172A;background:#fff}
 .bdnav-home .bdnav-ic{font-weight:900;color:#0F172A}
 .bdnav-home:hover{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
@@ -2015,7 +2017,7 @@ small{font-size:13px}
 <div id="publicView">
 <!-- BOARDS:NAV:START -->
 
-<!-- ===== 2026-12-01 섹터 허브 : 홈 + 7개 섹터 전환 탭 ===== -->
+<!-- ===== 2026-12-01 섹터 허브 : 홈 + 10개 섹터 전환 탭 (2026-12-04 s10·11탭 한 줄 고정) ===== -->
 <nav class="bdnav" id="bdNav" aria-label="섹터 전환">
   <div class="wrap bdnav-in" role="tablist" aria-label="섹터 선택">
     <button type="button" class="bdnav-t bdnav-home" data-bp="hub" role="tab" aria-selected="false" aria-controls="hub" title="전체 섹터를 한눈에 보는 첫 화면으로 돌아갑니다">
@@ -2023,45 +2025,48 @@ small{font-size:13px}
       <span class="bdnav-tx"><b>전체 섹터</b><small>홈으로</small></span>
     </button>
     <span class="bdnav-div" aria-hidden="true"></span>
-    <button type="button" class="bdnav-t" data-bp="s1" role="tab" aria-selected="false" aria-controls="top">
+    <button type="button" class="bdnav-t" data-bp="s1" role="tab" aria-selected="false" aria-controls="top" title="추천 물건 — 경매·공매 25건">
       <span class="bdnav-ic" aria-hidden="true">🏠</span>
-      <span class="bdnav-tx"><b>추천 물건</b><small>경매·공매 25건</small></span>
+      <span class="bdnav-tx"><b>추천 물건</b><small>경매·공매</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s2" role="tab" aria-selected="false" aria-controls="diag">
+    <button type="button" class="bdnav-t" data-bp="s2" role="tab" aria-selected="false" aria-controls="diag" title="주소 조회·5종 분석">
       <span class="bdnav-ic" aria-hidden="true">🧮</span>
-      <span class="bdnav-tx"><b>주소 조회·5종</b><small>팩트→분석</small></span>
+      <span class="bdnav-tx"><b>주소·5종</b><small>팩트 분석</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s3" role="tab" aria-selected="false" aria-controls="board-quick">
+    <button type="button" class="bdnav-t" data-bp="s3" role="tab" aria-selected="false" aria-controls="board-quick" title="급매 매칭 — 등록·투자자 연결">
       <span class="bdnav-ic" aria-hidden="true">🔥</span>
-      <span class="bdnav-tx"><b>급매 매칭</b><small>등록·투자자 연결</small></span>
+      <span class="bdnav-tx"><b>급매 매칭</b><small>투자자 연결</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s4" role="tab" aria-selected="false" aria-controls="board-loan">
+    <button type="button" class="bdnav-t" data-bp="s4" role="tab" aria-selected="false" aria-controls="board-loan" title="담보 한도·자금 연결">
       <span class="bdnav-ic" aria-hidden="true">💰</span>
       <span class="bdnav-tx"><b>담보·자금</b><small>한도 조회</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s5" role="tab" aria-selected="false" aria-controls="board-coinvest">
+    <button type="button" class="bdnav-t" data-bp="s5" role="tab" aria-selected="false" aria-controls="board-coinvest" title="공동투자 — 관심 의향 접수">
       <span class="bdnav-ic" aria-hidden="true">🤝</span>
-      <span class="bdnav-tx"><b>공동투자</b><small>관심 의향 접수</small></span>
+      <span class="bdnav-tx"><b>공동투자</b><small>의향 접수</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s6" role="tab" aria-selected="false" aria-controls="board-partner">
+    <button type="button" class="bdnav-t" data-bp="s6" role="tab" aria-selected="false" aria-controls="board-partner" title="제휴 중개사·온비드 공매">
       <span class="bdnav-ic" aria-hidden="true">🏢</span>
-      <span class="bdnav-tx"><b>중개사·공매</b><small>제휴·온비드</small></span>
+      <span class="bdnav-tx"><b>중개·공매</b><small>온비드</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s8" role="tab" aria-selected="false" aria-controls="board-s8">
+    <button type="button" class="bdnav-t" data-bp="s8" role="tab" aria-selected="false" aria-controls="board-s8" title="전국 법원경매 실시간">
       <span class="bdnav-ic" aria-hidden="true">⚖️</span>
-      <span class="bdnav-tx"><b>법원경매 실시간</b><small>전국 60개 법원</small></span>
+      <span class="bdnav-tx"><b>법원경매</b><small>실시간</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s9" role="tab" aria-selected="false" aria-controls="board-s9">
+    <button type="button" class="bdnav-t" data-bp="s9" role="tab" aria-selected="false" aria-controls="board-s9" title="NPL 5대 회사 물건 조회 직통">
       <span class="bdnav-ic" aria-hidden="true">🏦</span>
-      <span class="bdnav-tx"><b>NPL 5대 회사</b><small>물건 조회 직통</small></span>
+      <span class="bdnav-tx"><b>NPL 5대사</b><small>물건 조회</small></span>
     </button>
-    <button type="button" class="bdnav-t" data-bp="s7" role="tab" aria-selected="false" aria-controls="promo">
+    <button type="button" class="bdnav-t" data-bp="s7" role="tab" aria-selected="false" aria-controls="promo" title="소개영상·정회원·혼자진행 서류·절차·의뢰">
       <span class="bdnav-ic" aria-hidden="true">🎬</span>
-      <span class="bdnav-tx"><b>(경매) 혼자진행 서류·절차</b><small>정회원·의뢰</small></span>
+      <span class="bdnav-tx"><b>혼자진행</b><small>서류·가이드</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="s10" role="tab" aria-selected="false" aria-controls="board-s10" title="전국 아파트 실거래가 순위">
+      <span class="bdnav-ic" aria-hidden="true">🏙️</span>
+      <span class="bdnav-tx"><b>아파트 실거래</b><small>규모별 순위</small></span>
     </button>
   </div>
 </nav>
-
 
 <!-- BOARDS:NAV:END -->
 <!-- SECTORS:HUB:START -->
@@ -2183,19 +2188,19 @@ small{font-size:13px}
 
       <div class="ao-q3" aria-label="핵심 조회">
         <a class="ao-qitem c1" href="#board-s8" data-sec="s8">
-          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M4 15l3-7 3 7H4zm10 0l3-7 3 7h-6zM8 21h8"/></svg></span>
+          <span class="ao-qic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><rect x="12.4" y="2.4" width="9.6" height="6" rx="1.6" transform="rotate(45 17.2 5.4)" fill="#1D4ED8" stroke="#0F172A" stroke-width="2"/><path d="M10.2 10.2 3.6 16.8" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/><path d="M2.6 20.9h10.2" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/></svg></span>
           <b>경매검색</b>
           <span>전국 60개 법원</span>
           <em>열기 →</em>
         </a>
         <a class="ao-qitem c2" href="#board-s6" data-sec="s6">
-          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>
+          <span class="ao-qic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><rect x="2.6" y="4.6" width="10.6" height="16.6" rx="1.4" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><path d="M5.6 8.4h1.8M9.2 8.4h1.8M5.6 12.2h1.8M9.2 12.2h1.8M5.6 16h1.8" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round"/><circle cx="16.8" cy="14.4" r="4.1" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/><path d="M19.7 17.4 22.1 19.8" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/></svg></span>
           <b>공매검색</b>
           <span>온비드 17시도</span>
           <em>열기 →</em>
         </a>
         <a class="ao-qitem c3" href="#board-s9" data-sec="s9">
-          <span class="ao-qic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l9-4 9 4M8 12h8M8 16h5"/></svg></span>
+          <span class="ao-qic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M2.4 8.6 12 3.2l9.6 5.4z" fill="#15803D" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M5.4 9.8v7.4M10 9.8v7.4M14 9.8v7.4M18.6 9.8v7.4" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/><path d="M3 20.4h18" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/></svg></span>
           <b>NPL 5사</b>
           <span>물건조회 직통</span>
           <em>열기 →</em>
@@ -2204,14 +2209,14 @@ small{font-size:13px}
     </div>
 
     <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
-      <a class="ao-icon" style="--ac:#B91C1C;--bg:#FEF2F2" href="#board-s1" data-sec="s1"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">25</span></b><span>저평가 리스트</span></a>
-      <a class="ao-icon" style="--ac:#1E3A8A;--bg:#EFF6FF" href="#board-s2" data-sec="s2"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 10l7-6 7 6v8H3z"/><circle cx="17" cy="15" r="3.5"/><path d="M20 18l2 2"/></svg></i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
-      <a class="ao-icon" style="--ac:#C2410C;--bg:#FFF7ED" href="#board-s3" data-sec="s3"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><b>급매 매칭</b><span>직거래 연결</span></a>
-      <a class="ao-icon" style="--ac:#92400E;--bg:#FEFCE8" href="#board-s4" data-sec="s4"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12h6M10 9l2 6 2-6"/></svg></i><b>담보·자금</b><span>4단계 한도</span></a>
-      <a class="ao-icon" style="--ac:#5B21B6;--bg:#F5F3FF" href="#board-s5" data-sec="s5"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M14 19c0-2 1.5-4 4-4s3 2 3 4"/></svg></i><b>공동투자</b><span>관심 접수</span></a>
-      <a class="ao-icon" style="--ac:#0F766E;--bg:#F0FDFA" href="./analyzer.html" target="_blank" rel="noopener"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg></i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
-      <a class="ao-icon" style="--ac:#15803D;--bg:#F0FDF4" href="#board-s7" data-sec="s7"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
-      <a class="ao-icon" style="--ac:#1B6B2E;--bg:#F0FDF4" href="#board-s10" data-sec="s10"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M15 11h.01M12 7v2"/></svg></i><b>아파트 실거래</b><span>전국·규모별 순위</span></a>
+      <a class="ao-icon" style="--ac:#DC2626;--bg:#FEE2E2" href="#board-s1" data-sec="s1"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M2.6 20.4h18.8" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/><rect x="4.2" y="14.6" width="4" height="5.8" rx="1" fill="#15803D" stroke="#0F172A" stroke-width="1.8"/><rect x="10" y="10.8" width="4" height="9.6" rx="1" fill="#1D4ED8" stroke="#0F172A" stroke-width="1.8"/><rect x="15.8" y="6.4" width="4" height="14" rx="1" fill="#F59E0B" stroke="#0F172A" stroke-width="1.8"/></svg></i><b>추천물건 <span id="hubCount">25</span></b><span>저평가 리스트</span></a>
+      <a class="ao-icon" style="--ac:#2563EB;--bg:#DBEAFE" href="#board-s2" data-sec="s2"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M2.8 10.8 10 4l7.2 6.8V19a1.6 1.6 0 0 1-1.6 1.6H4.4A1.6 1.6 0 0 1 2.8 19z" fill="#DBEAFE" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M8.4 20.6v-4.2h3.2v4.2" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/><circle cx="17" cy="15" r="4" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/><path d="M19.9 17.9 22.2 20.2" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/></svg></i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
+      <a class="ao-icon" style="--ac:#F59E0B;--bg:#FEF3C7" href="#board-s3" data-sec="s3"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M13.6 2.4 4.4 13.8h6.2l-.9 7.8 9.1-11.6h-6.3z" fill="#FBBF24" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/></svg></i><b>급매 매칭</b><span>직거래 연결</span></a>
+      <a class="ao-icon" style="--ac:#0EA5E9;--bg:#E0F2FE" href="#board-s4" data-sec="s4"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M12 2.4 20 6v6.6c0 4.9-3.4 8-8 9.4-4.6-1.4-8-4.5-8-9.4V6z" fill="#E0F2FE" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M8 8.8 10 15.2 12 10.8 14 15.2 16 8.8" stroke="#0284C7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 12.4h7.6" stroke="#0284C7" stroke-width="1.7" stroke-linecap="round"/></svg></i><b>담보·자금</b><span>4단계 한도</span></a>
+      <a class="ao-icon" style="--ac:#7C3AED;--bg:#EDE9FE" href="#board-s5" data-sec="s5"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><circle cx="8.8" cy="7.4" r="3.2" fill="#DBEAFE" stroke="#0F172A" stroke-width="2"/><path d="M2.8 19.8c0-3.2 2.7-5.4 6-5.4s6 2.2 6 5.4" fill="#DBEAFE" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><circle cx="17.4" cy="9.2" r="2.6" fill="#DCFCE7" stroke="#0F172A" stroke-width="2"/><path d="M14.6 19.8c0-2.8 1.9-4.5 4.2-4.5 1.9 0 3.4 1.2 3.9 3.1" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg></i><b>공동투자</b><span>관심 접수</span></a>
+      <a class="ao-icon" style="--ac:#0F766E;--bg:#CCFBF1" href="./analyzer.html" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><rect x="4.2" y="2.4" width="15.6" height="19.2" rx="2.2" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/><path d="M7.4 6.4h9.2" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round"/><rect x="7.2" y="12" width="2.8" height="6" rx=".8" fill="#F59E0B" stroke="#0F172A" stroke-width="1.6"/><rect x="11.4" y="14.2" width="2.8" height="3.8" rx=".8" fill="#0F766E" stroke="#0F172A" stroke-width="1.6"/><rect x="15.6" y="10.2" width="2.8" height="7.8" rx=".8" fill="#1D4ED8" stroke="#0F172A" stroke-width="1.6"/></svg></i><b>RE:NPL Pro</b><span>A4 1장 리포트</span></a>
+      <a class="ao-icon" style="--ac:#16A34A;--bg:#DCFCE7" href="#board-s7" data-sec="s7"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M4.6 2.4h9.2l5.6 5.6v13.6H4.6z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M13.8 2.4v5.6h5.6" fill="#DCFCE7" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 11.2h8M7.4 14.4h5" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.4" cy="16.6" r="3.6" fill="#16A34A" stroke="#0F172A" stroke-width="1.8"/><path d="M13.8 16.8 15 18l2.2-2.6" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>서류·의뢰</b><span>혼자진행 5종</span></a>
+      <a class="ao-icon" style="--ac:#1B6B2E;--bg:#DCFCE7" href="#board-s10" data-sec="s10"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M2.2 21.4h19.6" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="8.2" width="7.4" height="12.4" rx="1.2" fill="#DCFCE7" stroke="#0F172A" stroke-width="2"/><rect x="12.6" y="3.4" width="8.4" height="17.2" rx="1.2" fill="#DBEAFE" stroke="#0F172A" stroke-width="2"/><path d="M5.2 11.2h1.6M8.4 11.2h1.6M5.2 14.4h1.6M8.4 14.4h1.6M5.2 17.6h1.6M8.4 17.6h1.6" stroke="#0F172A" stroke-width="1.5" stroke-linecap="round"/><path d="M14.8 6.4h1.8M17.6 6.4h1.8M14.8 9.6h1.8M17.6 9.6h1.8M14.8 12.8h1.8M17.6 12.8h1.8M14.8 16h1.8M17.6 16h1.8" stroke="#0F172A" stroke-width="1.5" stroke-linecap="round"/></svg></i><b>아파트 실거래</b><span>전국·규모별 순위</span></a>
     </div>
 
     <div class="ao-bot2">
@@ -8513,15 +8518,52 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     catch (e) { window.scrollTo(0, y); }
     if (!smooth) root.style.scrollBehavior = prev;
   }
+  /* 상단 바(#publicTopbar)와 섹터 전환 바(#bdNav)를 한 몸으로 묶습니다.
+     섹터 바의 sticky top 을 상단 바의 실제 높이로 맞춰, 어떤 화면 크기에서도 빈틈 0px 로 붙게 합니다. */
+  function syncStickyTop() {
+    var tb = document.getElementById('publicTopbar'), nav = document.getElementById('bdNav');
+    if (!tb || !nav) return;
+    var h = Math.round(tb.getBoundingClientRect().height);
+    var root = document.documentElement;
+    if (h > 0) root.style.setProperty('--ll-bar-h', h + 'px');
+    if (nav.offsetParent !== null) {
+      var nh = Math.round(nav.getBoundingClientRect().height);
+      if (nh > 0) root.style.setProperty('--ll-nav-h', nh + 'px');
+    }
+  }
+  /* 좁은 화면에서 탭이 가로로 넘칠 때, 지금 열린 섹터의 탭이 보이도록 가운데로 맞춥니다.
+     scrollIntoView 대신 scrollLeft 를 직접 계산해 세로 스크롤이 튀지 않게 합니다. */
+  function revealNavTab(btn) {
+    var bar = $('#bdNav');
+    if (!bar || bar.offsetParent === null || !btn) return;
+    var inn = bar.querySelector('.bdnav-in');
+    if (!inn || inn.scrollWidth <= inn.clientWidth + 2) return;
+    var max = inn.scrollWidth - inn.clientWidth;
+    var left = (btn.getBoundingClientRect().left - inn.getBoundingClientRect().left) + inn.scrollLeft
+             - (inn.clientWidth - btn.getBoundingClientRect().width) / 2;
+    var target = Math.max(0, Math.min(max, Math.round(left)));
+    if (Math.abs(inn.scrollLeft - target) < 2) return;
+    try { inn.scrollTo({ left: target, behavior: 'smooth' }); }
+    catch (e) { inn.scrollLeft = target; }
+  }
   function paint(bp) {
     curSec = bp;
+    var onBtn = null;
     $$('.bpanel').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-bp') === bp); });
     $$('.bdnav-t').forEach(function (b) {
       var on = b.getAttribute('data-bp') === bp;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) onBtn = b;
     });
     document.body.setAttribute('data-sec', bp);
+    revealNavTab(onBtn);
+  }
+  /* 화면 크기·글꼴이 바뀌면 상단 바 높이를 다시 재고, 열린 탭도 다시 가운데로 맞춥니다. */
+  function onLayoutChange() {
+    syncStickyTop();
+    var on = $('#bdNav .bdnav-t.on');
+    if (on) revealNavTab(on);
   }
   function showSector(bp, opts) {
     opts = opts || {};
@@ -9553,6 +9595,18 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* ---------- 시작 ---------- */
   function init() {
     if (!$('#bdNav')) return;
+    syncStickyTop();
+    window.addEventListener('resize', onLayoutChange);
+    window.addEventListener('orientationchange', function () { setTimeout(onLayoutChange, 150); });
+    if (window.ResizeObserver) {
+      try {
+        var tbEl = document.getElementById('publicTopbar');
+        if (tbEl) new ResizeObserver(onLayoutChange).observe(tbEl);
+      } catch (e) { /* 무시 */ }
+    }
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { onLayoutChange(); }).catch(function () { /* 무시 */ });
+    }
     bindNav();
     bindQuickForm();
     bindQuickList();
@@ -13962,7 +14016,7 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:7px 8px!important}
 
 /* ─────────── 상단 툴바 : 한 줄 정돈(겹침·세로 늘어남 방지) + 시계·날씨·음악·음성인식 4종 ─────────── */
-#publicTopbar{position:relative!important;height:auto!important;min-height:0!important}
+#publicTopbar{position:sticky!important;top:0!important;z-index:60!important;height:auto!important;min-height:0!important}
 #publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
 #publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:6px 7px!important;white-space:nowrap!important}
@@ -13983,7 +14037,8 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
   #publicTopbar .cta-group{gap:4px!important}
   #publicTopbar .cta-group .cta{padding:6px 8px!important;font-size:11px!important;white-space:nowrap}
   #publicTopbar .cta-group .cta-pro{display:none!important}
-  html,body{overflow-x:hidden}
+  /* overflow-x:hidden 은 스크롤 컨테이너를 만들어 상단 바·섹터 바의 position:sticky 를 깨뜨립니다(모바일). clip 은 스크롤 컨테이너를 만들지 않아 그대로 고정됩니다. */
+  html,body{overflow-x:hidden;overflow-x:clip}
 }
 
 /* ─────────── 옥션원 스타일 1화면 컴팩트 허브 (Pretendard + 푸른 하늘+빌딩+초원 + 명함 진한 녹색 로고) ─────────── */
@@ -14023,28 +14078,27 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 .ao-spane{display:none}
 .ao-spane.on{display:flex;flex-direction:column;gap:8px}
 
-.ao-q3{background:#F1F5F9;border:1.5px solid #B8C4D2;border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
-.ao-qitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:14px;text-decoration:none;border:1.5px solid #CBD5E1;background:linear-gradient(180deg,#FFFFFF 0%,#EAF0F6 100%);box-shadow:0 8px 18px -12px rgba(15,23,42,.35);transition:transform .14s,border-color .14s,box-shadow .14s}
-.ao-qitem.c1{background:linear-gradient(180deg,#F7FAFF 0%,#DDE9FD 100%);border-color:#9FBFF7}
-.ao-qitem.c2{background:linear-gradient(180deg,#F6FCFF 0%,#DCF1FB 100%);border-color:#8FCEEE}
-.ao-qitem.c3{background:linear-gradient(180deg,#F6FCF8 0%,#DBF2E3 100%);border-color:#8FCBA6}
-.ao-qitem:hover{border-color:#15803D;transform:translateY(-2px);box-shadow:0 12px 22px -12px rgba(15,23,42,.45)}
-.ao-qic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#14532D;background:#CDEBD8;border:1.5px solid #6FB98A;box-shadow:0 4px 10px -6px rgba(21,128,61,.35)}
-.ao-qitem.c1 .ao-qic{background:#D3E3FD;color:#173B8F;border-color:#6C9EEF}
-.ao-qitem.c2 .ao-qic{background:#CDEBFA;color:#075985;border-color:#5AAAD5}
-.ao-qitem.c3 .ao-qic{background:#CDEBD8;color:#14532D;border-color:#6FB98A}
-.ao-qic svg{stroke-width:2.4}
-.ao-qitem b{font-size:14px;font-weight:800;color:#0F172A;text-align:center;letter-spacing:-.02em}
-.ao-qitem span{font-size:11.5px;font-weight:700;color:#334155;text-align:center}
+.ao-q3{background:#F1F5F9;border:1.5px solid #E2E8F0;border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
+/* ===== 2026-12-04 시안 1안 : 순백 카드 + 또렷한 테두리 + 파스텔 원형 배지 + 멀티톤 SVG ===== */
+.ao-qitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:14px;text-decoration:none;background:#FFFFFF;border:1.5px solid #94A3B8;border-top:3px solid var(--ac,#1D4ED8);box-shadow:0 10px 22px -16px rgba(15,23,42,.5);transition:transform .14s,border-color .14s,box-shadow .14s}
+.ao-qitem.c1{--ac:#1D4ED8;--bg:#DBEAFE}
+.ao-qitem.c2{--ac:#0891B2;--bg:#E0F2FE}
+.ao-qitem.c3{--ac:#15803D;--bg:#DCFCE7}
+.ao-qitem:hover{border-color:var(--ac,#1D4ED8);transform:translateY(-2px);box-shadow:0 16px 28px -18px rgba(15,23,42,.55)}
+.ao-qic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--bg,#EEF2F6);border:1.5px solid color-mix(in srgb, var(--ac,#94A3B8) 34%, #94A3B8);box-shadow:0 4px 10px -6px rgba(15,23,42,.35)}
+.ao-qic svg{width:29px;height:29px}
+.ao-qitem b{font-size:14px;font-weight:900;color:#0F172A;text-align:center;letter-spacing:-.02em}
+.ao-qitem span{font-size:11.5px;font-weight:700;color:#475569;text-align:center}
 .ao-qitem em{font-style:normal;font-size:11.5px;font-weight:900;color:#15803D}
 
-.ao-icons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:10px}
-.ao-icon{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;padding:12px 6px 10px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb, var(--ac,#15803D) 10%, #FFFFFF) 0%,color-mix(in srgb, var(--ac,#15803D) 19%, #FFFFFF) 100%);border:1.5px solid color-mix(in srgb, var(--ac,#15803D) 25%, #C7D2DE);border-top:3px solid var(--ac,#15803D);box-shadow:0 8px 18px -12px rgba(15,23,42,.35);transition:transform .14s,border-color .14s,box-shadow .14s}
-.ao-icon:hover{transform:translateY(-2px);border-color:var(--ac,#15803D);box-shadow:0 12px 22px -12px rgba(15,23,42,.45)}
-.ao-icon i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-style:normal;color:color-mix(in srgb, var(--ac,#15803D) 88%, #000);background:color-mix(in srgb, var(--ac,#15803D) 21%, #FFFFFF);border:1.5px solid color-mix(in srgb, var(--ac,#15803D) 46%, #FFFFFF);box-shadow:inset 0 -2px 4px rgba(15,23,42,.06)}
-.ao-icon i svg{stroke-width:2.6}
-.ao-icon b{font-size:13.5px;font-weight:800;color:#0F172A;text-align:center;line-height:1.25;letter-spacing:-.02em}
-.ao-icon span{font-size:11.5px;font-weight:700;color:#334155;text-align:center}
+.ao-icons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:10px;background:#F1F5F9;border:1.5px solid #E2E8F0;border-radius:16px;padding:10px}
+.ao-icon{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;padding:12px 8px 11px;border-radius:14px;background:#FFFFFF;border:1.5px solid #94A3B8;border-top:3px solid var(--ac,#15803D);box-shadow:0 10px 22px -16px rgba(15,23,42,.5);transition:transform .14s,border-color .14s,box-shadow .14s}
+.ao-icon:hover{transform:translateY(-2px);border-color:var(--ac,#15803D);box-shadow:0 16px 28px -18px rgba(15,23,42,.55)}
+.ao-icon i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--bg,#EEF2F6);border:1.5px solid color-mix(in srgb, var(--ac,#94A3B8) 34%, #94A3B8);box-shadow:0 4px 10px -6px rgba(15,23,42,.35)}
+.ao-icon i svg{width:29px;height:29px}
+.ao-icon b{font-size:13.5px;font-weight:900;color:#0F172A;text-align:center;line-height:1.25;letter-spacing:-.02em}
+.ao-icon b span{font-size:inherit;font-weight:inherit;color:inherit}
+.ao-icon span{font-size:11.5px;font-weight:700;color:#475569;text-align:center}
 
 .ao-bot2{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:12px}
 .ao-panel{background:#fff;border:1.5px solid #CBD5E1;border-radius:16px;padding:14px 16px}
@@ -14081,15 +14135,15 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   .ao-chips button{padding:3px 8px;font-size:11px;white-space:nowrap;flex-shrink:0}
   .ao-q3{padding:6px;gap:6px;border-radius:12px}
   .ao-qitem{padding:6px 4px;gap:2px;border-radius:10px}
-  .ao-qic{width:32px;height:32px}
-  .ao-qic svg{width:17px;height:17px}
+  .ao-qic{width:38px;height:38px}
+  .ao-qic svg{width:19px;height:19px}
   .ao-qitem b{font-size:12px}
   .ao-qitem span{display:none}
   .ao-qitem em{font-size:10.5px}
-  .ao-icons{grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:5px;margin-top:8px}
-  .ao-icon{padding:7px 3px 6px;gap:3px;border-radius:10px}
-  .ao-icon i{width:30px;height:30px;border-radius:8px}
-  .ao-icon i svg{width:17px;height:17px}
+  .ao-icons{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:5px;margin-top:8px}
+  .ao-icon{padding:9px 4px 8px;gap:4px;border-radius:11px}
+  .ao-icon i{width:38px;height:38px;border-radius:50%}
+  .ao-icon i svg{width:19px;height:19px}
   .ao-icon b{font-size:11px}
   .ao-icon span{display:none}
   .ao-trust{margin-top:8px;padding:6px 10px;gap:6px 10px;font-size:11px}

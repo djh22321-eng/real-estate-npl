@@ -434,6 +434,16 @@ def patch_index(html: str) -> str:
 """
         html = html.replace(anchor, add + anchor, 1)
 
+    # (4-1) 상단 섹터 탭에 s10(아파트 실거래) 추가 — 2026-12-04 라이브 #bdNav 와 어긋나지 않게 맞춰 둡니다.
+    if 'class="bdnav-t" data-bp="s10"' not in html:
+        anchor10 = """    <button type="button" class="bdnav-t" data-bp="s7" role="tab" aria-selected="false" aria-controls="promo">"""
+        add10 = """    <button type="button" class="bdnav-t" data-bp="s10" role="tab" aria-selected="false" aria-controls="board-s10">
+      <span class="bdnav-ic" aria-hidden="true">🏙️</span>
+      <span class="bdnav-tx"><b>아파트 실거래</b><small>규모별 순위</small></span>
+    </button>
+"""
+        html = html.replace(anchor10, add10 + anchor10, 1)
+
     # (5) 섹터 목록·해시 등록
     html = html.replace(
         "var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];",

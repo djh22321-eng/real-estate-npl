@@ -180,7 +180,7 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:7px 8px!important}
 
 /* ─────────── 상단 툴바 : 한 줄 정돈(겹침·세로 늘어남 방지) + 시계·날씨·음악·음성인식 4종 ─────────── */
-#publicTopbar{position:relative!important;height:auto!important;min-height:0!important}
+#publicTopbar{position:sticky!important;top:0!important;z-index:60!important;height:auto!important;min-height:0!important}
 #publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
 #publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:6px 7px!important;white-space:nowrap!important}
@@ -201,7 +201,8 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
   #publicTopbar .cta-group{gap:4px!important}
   #publicTopbar .cta-group .cta{padding:6px 8px!important;font-size:11px!important;white-space:nowrap}
   #publicTopbar .cta-group .cta-pro{display:none!important}
-  html,body{overflow-x:hidden}
+  /* overflow-x:hidden 은 스크롤 컨테이너를 만들어 상단 바·섹터 바의 position:sticky 를 깨뜨립니다(모바일). clip 은 스크롤 컨테이너를 만들지 않아 그대로 고정됩니다. */
+  html,body{overflow-x:hidden;overflow-x:clip}
 }
 
 /* ─────────── 옥션원 스타일 1화면 컴팩트 허브 (Pretendard + 푸른 하늘+빌딩+초원 + 명함 진한 녹색 로고) ─────────── */
@@ -241,28 +242,27 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 .ao-spane{display:none}
 .ao-spane.on{display:flex;flex-direction:column;gap:8px}
 
-.ao-q3{background:#F1F5F9;border:1.5px solid #B8C4D2;border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
-.ao-qitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:14px;text-decoration:none;border:1.5px solid #CBD5E1;background:linear-gradient(180deg,#FFFFFF 0%,#EAF0F6 100%);box-shadow:0 8px 18px -12px rgba(15,23,42,.35);transition:transform .14s,border-color .14s,box-shadow .14s}
-.ao-qitem.c1{background:linear-gradient(180deg,#F7FAFF 0%,#DDE9FD 100%);border-color:#9FBFF7}
-.ao-qitem.c2{background:linear-gradient(180deg,#F6FCFF 0%,#DCF1FB 100%);border-color:#8FCEEE}
-.ao-qitem.c3{background:linear-gradient(180deg,#F6FCF8 0%,#DBF2E3 100%);border-color:#8FCBA6}
-.ao-qitem:hover{border-color:#15803D;transform:translateY(-2px);box-shadow:0 12px 22px -12px rgba(15,23,42,.45)}
-.ao-qic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#14532D;background:#CDEBD8;border:1.5px solid #6FB98A;box-shadow:0 4px 10px -6px rgba(21,128,61,.35)}
-.ao-qitem.c1 .ao-qic{background:#D3E3FD;color:#173B8F;border-color:#6C9EEF}
-.ao-qitem.c2 .ao-qic{background:#CDEBFA;color:#075985;border-color:#5AAAD5}
-.ao-qitem.c3 .ao-qic{background:#CDEBD8;color:#14532D;border-color:#6FB98A}
-.ao-qic svg{stroke-width:2.4}
-.ao-qitem b{font-size:14px;font-weight:800;color:#0F172A;text-align:center;letter-spacing:-.02em}
-.ao-qitem span{font-size:11.5px;font-weight:700;color:#334155;text-align:center}
+.ao-q3{background:#F1F5F9;border:1.5px solid #E2E8F0;border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
+/* ===== 2026-12-04 시안 1안 : 순백 카드 + 또렷한 테두리 + 파스텔 원형 배지 + 멀티톤 SVG ===== */
+.ao-qitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:14px;text-decoration:none;background:#FFFFFF;border:1.5px solid #94A3B8;border-top:3px solid var(--ac,#1D4ED8);box-shadow:0 10px 22px -16px rgba(15,23,42,.5);transition:transform .14s,border-color .14s,box-shadow .14s}
+.ao-qitem.c1{--ac:#1D4ED8;--bg:#DBEAFE}
+.ao-qitem.c2{--ac:#0891B2;--bg:#E0F2FE}
+.ao-qitem.c3{--ac:#15803D;--bg:#DCFCE7}
+.ao-qitem:hover{border-color:var(--ac,#1D4ED8);transform:translateY(-2px);box-shadow:0 16px 28px -18px rgba(15,23,42,.55)}
+.ao-qic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--bg,#EEF2F6);border:1.5px solid color-mix(in srgb, var(--ac,#94A3B8) 34%, #94A3B8);box-shadow:0 4px 10px -6px rgba(15,23,42,.35)}
+.ao-qic svg{width:29px;height:29px}
+.ao-qitem b{font-size:14px;font-weight:900;color:#0F172A;text-align:center;letter-spacing:-.02em}
+.ao-qitem span{font-size:11.5px;font-weight:700;color:#475569;text-align:center}
 .ao-qitem em{font-style:normal;font-size:11.5px;font-weight:900;color:#15803D}
 
-.ao-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.ao-icon{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;padding:12px 6px 10px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb, var(--ac,#15803D) 10%, #FFFFFF) 0%,color-mix(in srgb, var(--ac,#15803D) 19%, #FFFFFF) 100%);border:1.5px solid color-mix(in srgb, var(--ac,#15803D) 25%, #C7D2DE);border-top:3px solid var(--ac,#15803D);box-shadow:0 8px 18px -12px rgba(15,23,42,.35);transition:transform .14s,border-color .14s,box-shadow .14s}
-.ao-icon:hover{transform:translateY(-2px);border-color:var(--ac,#15803D);box-shadow:0 12px 22px -12px rgba(15,23,42,.45)}
-.ao-icon i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-style:normal;color:color-mix(in srgb, var(--ac,#15803D) 88%, #000);background:color-mix(in srgb, var(--ac,#15803D) 21%, #FFFFFF);border:1.5px solid color-mix(in srgb, var(--ac,#15803D) 46%, #FFFFFF);box-shadow:inset 0 -2px 4px rgba(15,23,42,.06)}
-.ao-icon i svg{stroke-width:2.6}
-.ao-icon b{font-size:13.5px;font-weight:800;color:#0F172A;text-align:center;line-height:1.25;letter-spacing:-.02em}
-.ao-icon span{font-size:11.5px;font-weight:700;color:#334155;text-align:center}
+.ao-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;background:#F1F5F9;border:1.5px solid #E2E8F0;border-radius:16px;padding:10px}
+.ao-icon{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;padding:12px 8px 11px;border-radius:14px;background:#FFFFFF;border:1.5px solid #94A3B8;border-top:3px solid var(--ac,#15803D);box-shadow:0 10px 22px -16px rgba(15,23,42,.5);transition:transform .14s,border-color .14s,box-shadow .14s}
+.ao-icon:hover{transform:translateY(-2px);border-color:var(--ac,#15803D);box-shadow:0 16px 28px -18px rgba(15,23,42,.55)}
+.ao-icon i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--bg,#EEF2F6);border:1.5px solid color-mix(in srgb, var(--ac,#94A3B8) 34%, #94A3B8);box-shadow:0 4px 10px -6px rgba(15,23,42,.35)}
+.ao-icon i svg{width:29px;height:29px}
+.ao-icon b{font-size:13.5px;font-weight:900;color:#0F172A;text-align:center;line-height:1.25;letter-spacing:-.02em}
+.ao-icon b span{font-size:inherit;font-weight:inherit;color:inherit}
+.ao-icon span{font-size:11.5px;font-weight:700;color:#475569;text-align:center}
 
 .ao-bot2{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:12px}
 .ao-panel{background:#fff;border:1.5px solid #CBD5E1;border-radius:16px;padding:14px 16px}
