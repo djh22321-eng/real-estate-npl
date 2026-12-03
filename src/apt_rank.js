@@ -263,9 +263,9 @@
   /* ───────────────────────── 조회 ───────────────────────── */
   function search(host, S) {
     if (!S.sgg) { S.error = '시·군·구를 먼저 골라 주세요.'; render(host, S); return; }
-    if (S.loading) return;                       // 이미 조회 중이면 같은 요청을 겹쳐 보내지 않습니다.
     var k = [S.sgg, S.size, S.area, S.sort].join('|');
-    if (S.data && S.data.ok && S.key === k) { render(host, S); return; }   // 같은 조건이면 결과 그대로
+    if (S.loading && S.key === k) return;        // 같은 조건으로 이미 조회 중이면 겹쳐 보내지 않습니다.
+    if (!S.loading && S.data && S.data.ok && S.key === k) { render(host, S); return; }   // 같은 조건이면 결과 그대로
     S.key = k;
     S.token += 1;
     S.round = 0;
@@ -362,11 +362,11 @@
         b.classList.toggle('on', b.getAttribute('data-size') === S.size);
       });
     }
-    if (sido) sido.addEventListener('change', function () { S.sido = sido.value; fillSgg(host, S); });
-    if (sgg) sgg.addEventListener('change', function () { S.sgg = sgg.value; });
-    if (size) size.addEventListener('change', function () { S.size = size.value; syncChips(); });
-    if (area) area.addEventListener('change', function () { S.area = area.value; });
-    if (sort) sort.addEventListener('change', function () { S.sort = sort.value; });
+    if (sido) sido.addEventListener('change', function () { S.touched = true; S.sido = sido.value; fillSgg(host, S); });
+    if (sgg) sgg.addEventListener('change', function () { S.touched = true; S.sgg = sgg.value; });
+    if (size) size.addEventListener('change', function () { S.touched = true; S.size = size.value; syncChips(); });
+    if (area) area.addEventListener('change', function () { S.touched = true; S.area = area.value; });
+    if (sort) sort.addEventListener('change', function () { S.touched = true; S.sort = sort.value; });
     if (go) go.addEventListener('click', function () { search(host, S); });
     if (chips) {
       chips.addEventListener('click', function (e) {
@@ -392,7 +392,7 @@
   function watchVisible(host, S) {
     var fired = false;
     function once() {
-      if (fired || S.data || S.loading) return;
+      if (fired || S.data || S.loading || S.touched) return;
       var r = host.getBoundingClientRect();
       if (r.width < 10 || r.height < 10) return;
       fired = true;
