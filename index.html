@@ -1998,7 +1998,7 @@ small{font-size:13px}
   .pl-empty{margin:8px}
 }
 </style>
-<link rel="stylesheet" href="./src/llano_x4.css?v=20261204f">
+<link rel="stylesheet" href="./src/llano_x4.css?v=20261204g">
 </head>
 <body data-sec="hub">
 <header class="topbar" id="publicTopbar">
@@ -2519,14 +2519,14 @@ small{font-size:13px}
               <textarea id="bqMemo" name="memo" rows="2" placeholder="예: 이사 때문에 급히 내놓습니다. 전세 세입자 없음, 바로 입주 가능."></textarea>
             </div>
             <button type="submit" class="bdbtn bdbtn-solid">급매물 등록하고 투자자에게 알리기</button>
-            <p class="bdsmall">등록하면 <b>이 보드에 바로</b> 뜹니다. 아래 접수 내용을 <b>카톡·메일로 보내 주시면</b> 담당자가 확인해 전국 게시판·구독자에게도 알립니다.</p>
+            <p class="bdsmall">등록하면 <b>이 보드에 바로</b> 뜹니다. 접수하면 <b>공식 접수번호</b>가 바로 발급되고 담당자 접수함에 들어갑니다. 담당자가 확인해 전국 게시판·구독자에게도 알립니다.</p>
           </form>
           <div class="bdrcpt" id="bqRcpt">
             <div class="bdrcpt-h">✅ 접수되었습니다 <span id="bqRcptId"></span></div>
             <pre id="bqRcptBody"></pre>
             <div class="bdrcpt-acts">
               <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bqCopy">📋 접수 내용 복사</button>
-              <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="bqKakao">💬 카톡으로 보내기</button>
+              <button type="button" class="bdbtn bdbtn-solid bdbtn-sm" id="bqOfficial" data-official="1">📋 공식 접수증 보기</button>
               <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bqMail">✉️ 메일로 보내기</button>
             </div>
           </div>
@@ -2654,14 +2654,14 @@ small{font-size:13px}
           <textarea id="blMemo" rows="2" placeholder="예: 공장 자금으로 3억이 필요합니다. 2금융도 괜찮습니다."></textarea>
         </div>
         <button type="submit" class="bdbtn bdbtn-green">자금 연결 상담 접수하기</button>
-        <p class="bdsmall">접수 내용은 <b>진단하신 시세·선순위·보증금·필요 금액·가용 여력·LTV·예상 한도</b>까지 함께 담깁니다. 카톡·메일로 보내 주시면 담당자가 제휴 금융기관 조건과 비교해 연락드립니다. 위 <b>[📋 담보 자금 검토 요청 올리기]</b> 버튼으로도 바로 접수됩니다.</p>
+        <p class="bdsmall">접수 내용은 <b>진단하신 시세·선순위·보증금·필요 금액·가용 여력·LTV·예상 한도</b>까지 함께 담겨 <b>공식 접수번호</b>가 바로 발급됩니다. 담당자가 제휴 금융기관 조건과 비교해 연락드립니다.</p>
       </form>
       <div class="bdrcpt" id="blRcpt">
         <div class="bdrcpt-h">✅ 상담 접수되었습니다 <span id="blRcptId"></span></div>
         <pre id="blRcptBody"></pre>
         <div class="bdrcpt-acts">
           <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="blCopy">📋 접수 내용 복사</button>
-          <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="blKakao">💬 카톡으로 보내기</button>
+          <button type="button" class="bdbtn bdbtn-solid bdbtn-sm" id="blOfficial" data-official="1">📋 공식 접수증 보기</button>
           <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="blMail">✉️ 메일로 보내기</button>
         </div>
       </div>
@@ -2744,14 +2744,14 @@ small{font-size:13px}
             <textarea id="bcMemo" rows="2" placeholder="예: 경매는 처음입니다. 5,000만원 정도로 소액 참여하고 싶습니다."></textarea>
           </div>
           <button type="submit" class="bdbtn bdbtn-solid">관심 의향 접수하기</button>
-          <p class="bdsmall">접수 즉시 <b>이 브라우저에 기록</b>되고, 카톡·메일로 보내 주시면 담당자가 순서대로 연락드립니다.</p>
+          <p class="bdsmall">접수 즉시 <b>공식 접수번호</b>가 발급되고 담당자 접수함에 들어갑니다. 담당자가 순서대로 연락드립니다.</p>
         </form>
         <div class="bdrcpt" id="bcRcpt">
           <div class="bdrcpt-h">✅ 의향 접수되었습니다 <span id="bcRcptId"></span></div>
           <pre id="bcRcptBody"></pre>
           <div class="bdrcpt-acts">
             <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bcCopy">📋 접수 내용 복사</button>
-            <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="bcKakao">💬 카톡으로 보내기</button>
+            <button type="button" class="bdbtn bdbtn-solid bdbtn-sm" id="bcOfficial" data-official="1">📋 공식 접수증 보기</button>
             <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bcMail">✉️ 메일로 보내기</button>
           </div>
         </div>
@@ -2845,7 +2845,7 @@ small{font-size:13px}
           <pre id="bpRcptBody"></pre>
           <div class="bdrcpt-acts">
             <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bpCopy">📋 접수 내용 복사</button>
-            <button type="button" class="bdbtn bdbtn-green bdbtn-sm" id="bpKakao">💬 카톡으로 보내기</button>
+            <button type="button" class="bdbtn bdbtn-solid bdbtn-sm" id="bpOfficial" data-official="1">📋 공식 접수증 보기</button>
             <button type="button" class="bdbtn bdbtn-line bdbtn-sm" id="bpMail">✉️ 메일로 보내기</button>
           </div>
         </div>
@@ -4393,8 +4393,8 @@ small{font-size:13px}
         <b style="display:block;font-size:17px;font-weight:900;color:#0F172A;letter-spacing:-.03em;line-height:1.4">정회원 첫 달 <span style="color:#15803D">19,000원</span> <s style="font-size:12.5px;color:#475569;font-weight:700">정가 월 49,000원</s></b>
         <span style="display:block;font-size:12px;color:#166534;font-weight:700;line-height:1.6;margin-top:3px">전국 저평가 경매·공매 주 2회 · 입찰가 3안·배당표 · A4 PDF 저장. <b>주소 조회·5종 계산은 무제한 무료</b>이고, 인쇄·PDF·저장 무료 <b id="ebTrial">3회</b>가 남아 있습니다.</span>
       </div>
-      <a href="https://open.kakao.com/o/sJNeXgZi" target="_blank" rel="noopener" style="background:#15803D;color:#fff;text-decoration:none;font-size:13px;font-weight:900;border-radius:9px;padding:10px 16px;white-space:nowrap">💬 카카오톡으로 가입</a>
-      <a href="mailto:llanodiscovery@naver.com?subject=%5BLLANO%20%EC%96%BC%EB%A6%AC%EB%B2%84%EB%93%9C%20%EC%A0%95%ED%9A%8C%EC%9B%90%5D%20%EC%B2%AB%20%EB%8B%AC%2019%2C000%EC%9B%90%20%EC%8B%A0%EC%B2%AD" style="background:#fff;color:#15803D;border:1px solid #86EFAC;text-decoration:none;font-size:13px;font-weight:900;border-radius:9px;padding:10px 16px;white-space:nowrap">✉️ 메일로 신청</a>
+      <a href="#apply" data-la="join" style="background:#15803D;color:#fff;text-decoration:none;font-size:14px;font-weight:900;border-radius:9px;padding:12px 18px;white-space:nowrap;box-shadow:0 10px 22px -14px rgba(21,128,61,.9)">💳 정회원 결제 (카드·무통장·전화)</a>
+      <a href="mailto:llano7295@naver.com?subject=%5BLLANO%20%EC%A0%95%ED%9A%8C%EC%9B%90%5D%20%EC%B2%AB%20%EB%8B%AC%2019%2C000%EC%9B%90%20%EB%AC%B8%EC%9D%98" style="background:#fff;color:#15803D;border:1px solid #86EFAC;text-decoration:none;font-size:13px;font-weight:900;border-radius:9px;padding:10px 16px;white-space:nowrap">✉️ 메일로 문의</a>
     </div>
     <script>document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{var T=window.DIAG5&&window.DIAG5.trial;var el=document.getElementById('ebTrial');if(el&&T){el.textContent=T.unlimited()?(T.isAdmin()?'제한 없음':'정회원'):(T.left()>=T.limit?'3회 모두 남아 있음':(T.left()+'회 남음'));}}catch(e){}},900);});</script>
     <div class="form-grid">
@@ -4534,7 +4534,7 @@ small{font-size:13px}
       </details>
       <details>
         <summary>개인정보는 어떻게 처리하나요?</summary>
-        <p>이름과 연락처는 상담 목적으로만 사용합니다. 입력 내용은 기본적으로 브라우저에 저장되고, 신청하신 분이 원클릭 전송(문자·메일·카톡)을 선택할 때만 담당자에게 전달됩니다.</p>
+        <p>이름과 연락처는 상담·접수 목적으로만 사용합니다. 접수하신 내용은 <b>공식 접수번호</b>와 함께 담당자 접수함(서버)에 저장되고, 입금 확인·상담 목적 외에는 쓰지 않습니다.</p>
       </details>
     </div>
     <div class="legal-box">
@@ -4921,11 +4921,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     owner: '',
     phone: '',
     email: 'llanodiscovery@naver.com',
-    kakao: 'https://open.kakao.com/o/sJNeXgZi',
+    kakao: '',
     endpoint: '',
     tgToken: '',
     tgChat: '',
-    bank: '카카오뱅크', account: '3333-28-6555156', holder: '임동호', toss: '', kakaopay: '', market: '',
+    bank: '카카오뱅크', account: '3333-28-6555156', holder: '라노', toss: '', kakaopay: '', market: '',
     payNote: '입금 시 주문번호 뒤 4자리를 적어 주세요.',
     pageUrl: 'https://djh22321-eng.github.io/real-estate-npl/',
     ltv: 60, rate: 4.5, months: 8, saleRatio: 95, tax: 4.6, etc: 1.4, evict: 500, sellFee: 0.5,
@@ -7490,7 +7490,29 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (window.LLANO_X4) window.LLANO_X4.pushLead(s.product === 'subscribe' ? 'member' : 'apply', {
         name: s.name, contact: s.contact, contactType: s.contactType, caseNo: s.caseNo,
         addr: s.caseNo, budget: s.budget, memo: s.memo, product: s.productName, amount: String(s.amount || '')
-      }, { sheet: true });
+      }, {
+        sheet: true,
+        modal: {
+          summary: [
+            ['상품', s.productName + (s.amount ? ' · ' + s.amount.toLocaleString('ko-KR') + '원' : ' · 상담 후 안내')],
+            ['사건번호·지역', s.caseNo || '미입력'],
+            ['신청자', s.name + ' · ' + s.contactType + ' ' + s.contact],
+            ['가용 예산', s.budget || '미정']
+          ]
+        }
+      }).then(function (lead) {
+        if (!lead) return;
+        s.serverReceipt = lead.receipt || lead.id;
+        s.official = {
+          type: s.product === 'subscribe' ? 'member' : 'apply',
+          summary: [
+            ['상품', s.productName + (s.amount ? ' · ' + s.amount.toLocaleString('ko-KR') + '원' : ' · 상담 후 안내')],
+            ['사건번호·지역', s.caseNo || '미입력'],
+            ['신청자', s.name + ' · ' + s.contactType + ' ' + s.contact]
+          ]
+        };
+        updateSub(s);
+      });
     } catch (e) { /* 무시 */ }
     lastSub = s; showReceipt(s, false);
     deliver(s).then(function (how) {
@@ -7537,14 +7559,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       actions = '<div class="rc-actions">' +
         (C.phone ? '<a class="btn btn-gold" href="' + smsHref(txt) + '">문자로 주문서 보내기</a>' : '<button class="btn btn-gold" id="rcCopy">주문서 복사</button>') +
         (C.email ? '<a class="btn btn-line" href="' + mailHref('[LLANO] ' + s.name + ' 주문 ' + s.id, txt) + '">메일로 주문서 보내기</a>' : '') +
-        '<button class="btn btn-line" id="rcKakao">카톡으로 보내기</button>' +
+        '<button class="btn btn-line" id="rcOfficial">📋 공식 접수증 보기</button>' +
         (C.phone ? '<button class="btn btn-line" id="rcCopy2">주문서 복사</button>' : '') +
         '<button class="btn btn-line" id="rcSave">접수증 저장</button>' +
         '<button class="btn btn-navy" id="rcNew">새 주문 작성</button></div>' +
         '<p class="rc-tip">' +
         (C.email ? '메일로 주문서 보내기는 휴대폰 메일 앱이 열립니다. ' : '') +
-        (/^https?:\/\//.test(C.kakao) ? '카톡으로 보내기는 오픈채팅으로 이동하며 주문서가 자동 복사됩니다. ' : '') +
-        ((C.phone || C.email) ? '' : '주문서 복사로 문자·카톡에 붙여넣을 수 있습니다. ') +
+        ((C.phone || C.email) ? '' : '주문서 복사로 문자에 붙여넣을 수 있습니다. ') +
         '전송 후 창을 닫아도 접수증은 저장해 두실 수 있습니다.</p>';
     }
     $('#receiptBody').innerHTML =
@@ -7570,14 +7591,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if ($('#rcCopy2')) $('#rcCopy2').onclick = copy;
     var acctBtn = $('[data-copyacct]');
     if (acctBtn) acctBtn.onclick = function () { copyText(C.bank + ' ' + C.account + (C.holder ? ' 예금주 ' + C.holder : '')).then(function () { toast('계좌번호를 복사했습니다.'); }); };
-    if ($('#rcKakao')) $('#rcKakao').onclick = function () {
-      var isUrl = /^https?:\/\//.test(C.kakao);
-      if (isUrl) { try { window.open(C.kakao, '_blank', 'noopener'); } catch (e) {} }
-      copyText(isUrl ? txt : txt + (C.kakao ? '\n\n카톡 ID: ' + C.kakao : '')).then(function () {
-        toast(isUrl ? '오픈채팅으로 이동했습니다. 복사된 주문서를 붙여넣어 보내 주세요.' : (C.kakao ? '카톡 ID ' + C.kakao + ' 로 보내 주세요. 내용을 복사했습니다.' : '카카오톡에 붙여넣을 내용을 복사했습니다.'));
-      }).catch(function () {
-        toast(isUrl ? '오픈채팅으로 이동했습니다. 다만 주문서 복사는 실패했습니다.' : '주문서 복사에 실패했습니다.', true);
-      });
+    if ($('#rcOfficial')) $('#rcOfficial').onclick = function () {
+      var meta = (s && s.official) ? s.official : { type: s && s.product === 'subscribe' ? 'member' : 'apply', summary: [['상품', s.productName], ['신청자', s.name + ' · ' + s.contact]] };
+      if (window.LLANO_X4 && window.LLANO_X4.showReceipt) window.LLANO_X4.showReceipt({ receipt: (s && (s.serverReceipt || s.id)) || '', at: new Date().toISOString() }, meta);
     };
     if ($('#rcSave')) $('#rcSave').onclick = function () { printLayer('receipt'); };
     if ($('#rcNew')) $('#rcNew').onclick = function () { closeReceipt(); $('#applyForm').reset(); $('#f-agree').checked = false; };
@@ -8410,7 +8426,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   'use strict';
   var API = 'https://llano-api.djh22321.workers.dev';
   var EMAIL = 'llanodiscovery@naver.com';
-  var KAKAO = 'https://open.kakao.com/o/sJNeXgZi';
+  var KAKAO = '';
   var KQ = 'llano.quick.v1', KL = 'llano.loan.v1', KC = 'llano.coinvest.v1', KP = 'llano.partner.v1';
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -8519,16 +8535,25 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       copyText(get()).then(function (ok) { toast(ok ? '접수 내용을 복사했습니다. 카톡·메일에 붙여넣으세요.' : '복사가 막혔습니다. 내용을 길게 눌러 직접 복사해 주세요.'); });
     };
     if (b2) b2.onclick = function () {
-      copyText(get()).then(function (ok) {
-        try { window.open(KAKAO, '_blank', 'noopener'); } catch (e) { /* 무시 */ }
-        toast(ok ? '복사했습니다. 열린 카톡 오픈채팅에 붙여넣어 보내 주세요.' : '카톡 오픈채팅을 열었습니다. 내용을 붙여넣어 주세요.');
-      });
+      copyText(get()).then(function (ok) { toast(ok ? '접수 내용을 복사했습니다.' : '복사가 막혔습니다. 길게 눌러 직접 복사해 주세요.'); });
     };
     if (b3) b3.onclick = function () {
       var id = box.getAttribute('data-id') || '';
       var url = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject + (id ? ' (' + id + ')' : '')) + '&body=' + encodeURIComponent(get());
       location.href = url;
       toast('메일 앱을 열었습니다. 보내기만 눌러 주세요.');
+    };
+    var b4 = $('#' + prefix + 'Official');
+    if (b4) b4.onclick = function () {
+      var lead = null;
+      try { lead = JSON.parse(box.getAttribute('data-lead') || 'null'); } catch (e) { lead = null; }
+      if (!lead || !lead.receipt) { toast('접수 저장이 아직 끝나지 않았습니다. 잠시 뒤 다시 눌러 주세요.', true); return; }
+      if (window.LLANO_X4 && window.LLANO_X4.showReceipt) {
+        window.LLANO_X4.showReceipt({ receipt: lead.receipt, at: lead.at }, {
+          type: lead.type || 'apply',
+          summary: [['접수 내용', String(get()).replace(/\s+/g, ' ').slice(0, 240)]]
+        });
+      }
     };
   }
 
@@ -8817,6 +8842,65 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
      보드 2 : 급매물
      ===================================================================== */
   var QK = { list: [], region: '전체', last: null };
+  /* 2026-12-04 — 빈 화면 방지용 예시 시뮬레이션 3건. 실제 매물이 아니며 [예시 시뮬레이션] 배지를 항상 붙입니다. */
+  var Q_EXAMPLES = [
+    { id: 'EX-1', ex: true, kind: '빌라·다세대', region: '서울', addr: '서울 관악구 신림동 빌라', market: 240000000, price: 175000000, memo: '전세 세입자 없음 · 바로 입주 가능 (예시)' },
+    { id: 'EX-2', ex: true, kind: '아파트', region: '인천', addr: '인천 부평구 아파트 24평', market: 320000000, price: 245000000, memo: '급한 매도 · 대출 승계 (예시)' },
+    { id: 'EX-3', ex: true, kind: '오피스텔', region: '경기', addr: '경기 김포시 오피스텔', market: 190000000, price: 138000000, memo: '월세 임차인 있음 · 수익형 (예시)' }
+  ];
+  function exCardHtml(e) {
+    var d = qDiscount(e);
+    return '<article class="bq-item bq-ex" data-ex="' + e.id + '">' +
+      '<div class="bq-h"><span class="bq-exbadge">예시 시뮬레이션</span>' +
+      '<span class="bq-kind">' + esc(e.kind) + '</span>' +
+      '<span class="bq-when">' + esc(e.region) + '</span></div>' +
+      '<h4 class="bq-name">' + esc(e.addr) + '</h4>' +
+      '<div class="bq-price" style="color:#B45309">시세 ' + wonShort(e.market) + ' → 급매가 <b>' + wonShort(e.price) + '</b>' +
+      (d ? ' <em style="color:#B45309">(' + d + '% 낮게)</em>' : '') + '</div>' +
+      (e.memo ? '<p class="bq-memo">' + esc(e.memo) + '</p>' : '') +
+      '<div class="bq-foot"><button type="button" class="bdbtn bdbtn-solid bdbtn-sm" data-exopen="' + e.id + '">상세 보기 ›</button></div>' +
+      '</article>';
+  }
+  function openExample(id) {
+    var e = Q_EXAMPLES.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    var d = qDiscount(e);
+    var m = document.createElement('div');
+    m.className = 'x4-pay-mask';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.innerHTML =
+      '<div class="x4-pay x4-ex-modal">' +
+      '<div class="x4-pay-h" style="background:linear-gradient(135deg,#B45309,#92400E)"><span class="x4-pay-badge" style="background:#FEF3C7;color:#92400E">예시 시뮬레이션</span><b>급매 카드 예시</b>' +
+        '<button type="button" class="x4-pay-x" data-exclose="1">닫기 ✕</button></div>' +
+      '<div class="x4-pay-b">' +
+        '<div class="x4-pay-why" style="background:#FFF7ED;border-color:#FED7AA;color:#9A3412">🧪 <b>실제 매물이 아닙니다.</b> 화면이 어떻게 보이는지 이해를 돕기 위한 예시 숫자입니다. 실제 매물은 담당자 확인 후에만 게시됩니다.</div>' +
+        '<table class="x4-rc-tbl">' +
+          '<tr><th>물건</th><td>' + esc(e.kind) + ' · ' + esc(e.addr) + '</td></tr>' +
+          '<tr><th>지역</th><td>' + esc(e.region) + '</td></tr>' +
+          '<tr><th>기존 시세</th><td>' + wonShort(e.market) + '</td></tr>' +
+          '<tr><th>급매가</th><td><b>' + wonShort(e.price) + '</b> (시세보다 ' + d + '% 낮게)</td></tr>' +
+          '<tr><th>차액</th><td>' + wonShort(e.market - e.price) + '</td></tr>' +
+          '<tr><th>설명</th><td>' + esc(e.memo || '-') + '</td></tr>' +
+        '</table>' +
+        '<div class="x4-rc-reply">연락처·소유자 정보는 실제 등록된 매물에만 표시됩니다. 예시 카드에는 연락처가 없습니다.</div>' +
+        '<div class="x4-rc-acts">' +
+          '<button type="button" class="pri" data-exgo="1">+ 내 급매물 30초 등록하기</button>' +
+          '<button type="button" data-exclose="1">닫기</button>' +
+        '</div>' +
+      '</div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (ev) {
+      if (ev.target === m || (ev.target.closest && ev.target.closest('[data-exclose]'))) { m.parentNode.removeChild(m); return; }
+      if (ev.target.closest && ev.target.closest('[data-exgo]')) {
+        m.parentNode.removeChild(m);
+        var a = document.getElementById('bqAddr');
+        var f = document.getElementById('bqForm');
+        if (f) try { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+        if (a) setTimeout(function () { try { a.focus(); } catch (err) {} }, 450);
+      }
+    });
+  }
   function qRegionCls(r) {
     if (r === '서울') return 'r-seoul';
     if (r === '인천') return 'r-incheon';
@@ -8839,12 +8923,17 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var box = $('#bqList'), cnt = $('#bqCount');
     if (!box) return;
     var rows = QK.list.filter(function (e) { return QK.region === '전체' || e.region === QK.region; });
-    if (cnt) cnt.innerHTML = '등록 <b>' + rows.length + '</b>건';
-    var head = '<div class="bdnotice">※ 이 보드에는 <b>실제로 등록해 주신 물건만</b> 뜹니다. 샘플·허위 매물은 넣지 않았습니다. 지금 보이는 목록은 <b>이 브라우저에 저장된 등록</b>이고, [카톡·메일로 접수]를 보내 주시면 담당자가 확인해 <b>전국 게시판·구독자</b>에게도 알립니다.</div>';
+    var exRows = Q_EXAMPLES.filter(function (e) { return QK.region === '전체' || e.region === QK.region; });
+    if (!exRows.length) exRows = Q_EXAMPLES;
+    if (cnt) cnt.innerHTML = '등록 <b>' + rows.length + '</b>건' + (rows.length ? '' : ' <span style="font-weight:800;color:#92400E">· 예시 3건</span>');
+    var head = '<div class="bdnotice">※ <b>직접 등록하신 물건</b>과, 화면 이해를 돕는 <b>[예시 시뮬레이션]</b> 카드가 함께 보입니다. 예시는 실제 매물이 아니며, 등록하신 물건은 <b>공식 접수번호</b>와 함께 담당자 접수함에 바로 들어갑니다.</div>';
+    var exHtml = '<div class="bq-sec">🧪 예시 시뮬레이션 — 실제 매물이 아닙니다</div>' + exRows.map(exCardHtml).join('');
     if (!rows.length) {
-      box.innerHTML = head + '<div class="bdempty"><span class="bdempty-ic">🔥</span><b>' +
-        (QK.region === '전체' ? '아직 등록된 급매물이 없습니다 (샘플 0건)' : QK.region + '에 등록된 급매물이 아직 없습니다') +
-        '</b><p>허위 매물을 채워 넣지 않습니다. 실제로 내놓으실 물건만 올려 주세요.</p><p>오른쪽 <b>급매물 등록</b>에 30초만 쓰시면 바로 이 자리에 뜹니다.</p></div>';
+      box.innerHTML = head +
+        '<div class="bq-emptyline">' +
+        (QK.region === '전체' ? '아직 등록된 급매물이 없습니다.' : QK.region + '에 등록된 급매물이 아직 없습니다.') +
+        ' 위 <b>[+ 내 급매물 30초 등록하기]</b>로 올리시면 <b>공식 접수번호</b>와 함께 바로 이 자리에 뜹니다.</div>' +
+        exHtml;
       return;
     }
     box.innerHTML = head + rows.map(function (e) {
@@ -8863,12 +8952,14 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" data-reveal="' + e.id + '">연락처 보기</button>' +
         '<button type="button" class="bdbtn bdbtn-green bdbtn-sm" data-inq="' + e.id + '">문의 문구 복사</button>' +
         '</div></article>';
-    }).join('');
+    }).join('') + exHtml;
   }
   function bindQuickList() {
     var box = $('#bqList');
     if (!box) return;
     box.addEventListener('click', function (ev) {
+      var ex = ev.target.closest ? ev.target.closest('[data-exopen]') : null;
+      if (ex) { openExample(ex.getAttribute('data-exopen')); return; }
       var rv = ev.target.closest('[data-reveal]');
       if (rv) {
         var id = rv.getAttribute('data-reveal');
@@ -8950,14 +9041,22 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (window.LLANO_X4) window.LLANO_X4.pushLead('quick', { /* x4-hook-quick */
           name: '급매 ' + e.kind + ' · ' + (e.ctype || '매도인'), contact: e.contact, contactType: e.ctype,
           addr: e.region + ' ' + e.addr, amount: wonShort(e.price), memo: (e.memo ? e.memo + ' / ' : '') + '희망 급매가 ' + wonShort(e.price) + (e.market ? ' (시세 ' + wonShort(e.market) + ')' : '')
-        }, { receipt: '#bqRcptId', body: '#bqRcptBody' });
+        }, {
+          receipt: '#bqRcptId', body: '#bqRcptBody', modalFail: true,
+          modal: { summary: [
+            ['물건', e.kind + ' · ' + e.addr],
+            ['지역', e.region],
+            ['희망 급매가', wonShort(e.price) + (e.market ? ' (시세 ' + wonShort(e.market) + ' · ' + d + '% 낮게)' : '')],
+            ['올린 사람', e.ctype + ' · ' + e.contact]
+          ] }
+        });
       } catch (err) { /* 무시 */ }
       showRcpt('bq', e.id, txt);
       renderQuick();
       form.reset();
       var ph = $('#bqPriceHint'); if (ph) ph.textContent = '숫자만 넣으세요.';
       var mh = $('#bqMarketHint'); if (mh) mh.textContent = '모르시면 비워 두세요.';
-      toast('급매물이 등록되었습니다. 아래 접수 내용을 카톡·메일로 보내 주세요.');
+      toast('급매물이 접수되었습니다. 공식 접수번호를 확인해 주세요.');
     };
     bindRcpt('bq', '[LLANO 급매물 등록]');
   }
@@ -9229,7 +9328,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '</div>' +
         '<div class="bl-req-acts">' +
           '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" data-rq="copy">📋 요약 복사</button>' +
-          '<button type="button" class="bdbtn bdbtn-green bdbtn-sm" data-rq="kakao">💬 카톡으로 보내기</button>' +
+          '<button type="button" class="bdbtn bdbtn-solid bdbtn-sm" data-rq="official">📋 공식 접수증 보기</button>' +
           '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" data-rq="mail">✉️ 메일로 보내기</button>' +
           '<button type="button" class="bdbtn bdbtn-line bdbtn-sm" data-rq="del">삭제</button>' +
         '</div></div>';
@@ -9267,10 +9366,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           if (kind === 'copy') {
             try { navigator.clipboard.writeText(txt); } catch (err) {}
             toast('담보 요약을 복사했습니다. 카톡·메일에 붙여넣어 보내 주세요.');
-          } else if (kind === 'kakao') {
-            try { navigator.clipboard.writeText(txt); } catch (err) {}
-            window.open('https://open.kakao.com/o/sJNeXgZi', '_blank', 'noopener');
-            toast('요약을 복사했습니다. 열린 카톡방에 붙여넣어 보내 주세요.');
+          } else if (kind === 'official') {
+            if (e.receipt && window.LLANO_X4 && window.LLANO_X4.showReceipt) {
+              window.LLANO_X4.showReceipt({ receipt: e.receipt, at: e.at }, {
+                type: 'loan',
+                summary: [['담보', e.kind + ' · ' + e.addr], ['담보 시세', wonShort(e.price)], ['접수 내용', txt.replace(/\s+/g, ' ').slice(0, 240)]]
+              });
+            } else {
+              toast('이 카드는 계산만 저장된 기록입니다. 아래 상담 접수 폼으로 공식 접수해 주세요.', true);
+            }
           } else if (kind === 'mail') {
             location.href = 'mailto:llanodiscovery@naver.com?subject=' + encodeURIComponent('[LLANO 담보 자금 검토 요청] ' + e.id) + '&body=' + encodeURIComponent(txt);
           }
@@ -9305,7 +9409,31 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var arr = LS.get(BLK); arr.unshift(e); LS.set(BLK, arr);
       blRenderReqs();
       try { $('#blReqs').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
-      toast('담보 자금 검토 요청을 올렸습니다 (' + e.id + '). 아래 요약 카드에서 카톡·메일로 보내 주세요.');
+      try {
+        var rawPhone = String(($('#blPhone') && $('#blPhone').value) || '').replace(/[^0-9]/g, '');
+        if (window.LLANO_X4 && e.name && rawPhone.length >= 7) {
+          window.LLANO_X4.pushLead('loan', {
+            name: e.name, contact: rawPhone, contactType: '휴대폰',
+            amount: e.need ? wonShort(e.need) : '',
+            memo: '담보 검토 요청 · ' + e.kind + ' · ' + e.addr + ' · 시세 ' + wonShort(e.price) + ' · 선순위 ' + wonShort(e.senior || 0) + ' · 보증금 ' + wonShort(e.dep || 0) + ' · 필요 ' + (e.need ? wonShort(e.need) : '미정') + ' · ' + e.term
+          }, {
+            receipt: '#blRcptId', body: '#blRcptBody',
+            modal: { summary: [
+              ['담보', e.kind + ' · ' + e.addr],
+              ['담보 시세', wonShort(e.price) + ' / 선순위 ' + wonShort(e.senior || 0) + ' / 보증금 ' + wonShort(e.dep || 0)],
+              ['필요 금액·기간', (e.need ? wonShort(e.need) : '미정') + ' · ' + e.term],
+              ['신청자', e.name]
+            ] }
+          }).then(function (lead) {
+            if (!lead) return;
+            var list = LS.get(BLK);
+            for (var i = 0; i < list.length; i++) if (list[i].id === e.id) { list[i].receipt = lead.receipt || lead.id; break; }
+            LS.set(BLK, list); blRenderReqs();
+          });
+        } else {
+          toast('담보 자금 검토 요청을 올렸습니다 (' + e.id + '). 상담 접수 폼에 이름·연락처를 넣으면 공식 접수됩니다.');
+        }
+      } catch (err) { /* 무시 */ }
     };
     blRenderReqs();
     calcLoan();
@@ -9345,13 +9473,21 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (window.LLANO_X4) window.LLANO_X4.pushLead('loan', { /* x4-hook-loan */
           name: e.name, contact: e.phone, contactType: '휴대폰',
           amount: e.amount ? wonShort(e.amount) : '', memo: '부동산 ' + e.type + ' · 시세 ' + wonShort(e.price) + ' · 선순위 ' + wonShort(e.senior) + ' · 임차보증금 ' + wonShort(e.dep) + ' · 시기 ' + e.when + (e.memo ? ' / ' + e.memo : '')
-        }, { receipt: '#blRcptId', body: '#blRcptBody' });
+        }, {
+          receipt: '#blRcptId', body: '#blRcptBody', modalFail: true,
+          modal: { summary: [
+            ['담보', e.kind + ' · ' + (e.addr || '주소 미입력')],
+            ['담보 시세', wonShort(e.price) + ' / 선순위 ' + wonShort(e.senior || 0) + ' / 보증금 ' + wonShort(e.dep || 0)],
+            ['필요 금액·시기', (e.amount ? wonShort(e.amount) : '미정') + ' · ' + e.when],
+            ['신청자', e.name + ' · ' + e.phone]
+          ] }
+        });
       } catch (err) { /* 무시 */ }
       showRcpt('bl', e.id, txt);
       form.reset();
       LOAN.amtAuto = true;
       calcLoan();
-      toast('상담 접수가 저장되었습니다. 카톡·메일로 보내 주세요.');
+      toast('상담이 접수되었습니다. 공식 접수번호를 확인해 주세요.');
     };
     bindRcpt('bl', '[LLANO 담보 한도 상담]');
   }
@@ -9416,7 +9552,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (window.LLANO_X4) window.LLANO_X4.pushLead('coinvest', { /* x4-hook-coinvest */
           name: e.name, contact: e.phone, contactType: '휴대폰', addr: e.region,
           amount: e.amount, memo: '관심 유형 ' + e.types.join(' · ') + (e.memo ? ' / ' + e.memo : '')
-        }, { receipt: '#bcRcptId', body: '#bcRcptBody' });
+        }, {
+          receipt: '#bcRcptId', body: '#bcRcptBody', modalFail: true,
+          modal: { summary: [
+            ['관심 유형', e.types.join(' · ')],
+            ['관심 지역', e.region],
+            ['참여 희망 금액', e.amount],
+            ['신청자', e.name + ' · ' + e.phone]
+          ] }
+        });
       } catch (err) { /* 무시 */ }
       showRcpt('bc', e.id, txt);
       form.reset();
@@ -9476,6 +9620,21 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '· 대표자: ' + e.owner + ' / 연락처: ' + e.phone + '\n' +
         (e.regNo ? '· 개설등록번호: ' + e.regNo + '\n' : '') +
         '\n※ 무료 제휴 등록 요청입니다. 해당 지역 추천 중개소 우선 노출·급매 등록·1장 브리핑표 무료 이용을 신청합니다.';
+      try {
+        if (window.LLANO_X4) window.LLANO_X4.pushLead('partner', {
+          name: e.owner, contact: e.phone, contactType: '중개사',
+          addr: e.region + ' ' + (e.gu || ''), product: '제휴 중개사 무료 등록',
+          memo: '사무소 ' + e.name + (e.regNo ? ' · 개설등록번호 ' + e.regNo : '')
+        }, {
+          receipt: '#bpRcptId', body: '#bpRcptBody', modalFail: true,
+          modal: { summary: [
+            ['사무소', e.name],
+            ['지역', e.region + ' ' + (e.gu || '')],
+            ['대표자', e.owner + ' · ' + e.phone],
+            ['개설등록번호', e.regNo || '미입력']
+          ] }
+        });
+      } catch (err) { /* 무시 */ }
       showRcpt('bp', e.id, txt);
       form.reset(); renderPartnerList();
       toast('제휴 등록이 접수되었습니다.');
@@ -11091,8 +11250,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   // 얼리버드 정회원 안내 — 무료 3회를 다 쎼거나 정회원 기능을 누를 때.
   var EARLY_BIRD = {
     price: '19,000원', listPrice: '49,000원', seats: 30,
-    mail: 'llanodiscovery@naver.com',
-    kakao: 'https://open.kakao.com/o/sJNeXgZi'
+    mail: 'llano7295@naver.com',
+    kakao: ''
   };
   function ensureTrialCss() {
     if (doc.getElementById('ds-trial-style')) return;
@@ -11154,9 +11313,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<li>권리분석·실거래·건축물대장 자동 조회 무제한</li>' +
       '</ul>' +
       '<div class="ds-eb-btns">' +
-      '<a class="ds-eb-btn pri" href="' + EARLY_BIRD.kakao + '" target="_blank" rel="noopener">💬 카카오톡으로 바로 가입하기</a>' +
-      '<a class="ds-eb-btn sec" href="mailto:' + EARLY_BIRD.mail + '?subject=' + encodeURIComponent('[LLANO 얼리버드 정회원] 첫 달 19,000원 신청') + '&body=' + encodeURIComponent('성함 / 연락처 / 물건 관심 지역을 적어 보내주세요.\n\n· 얼리버드 첫 달 19,000원 (정가 월 49,000원)\n· 선착순 30명\n') + '">✉️ 메일로 신청 (' + EARLY_BIRD.mail + ')</a>' +
-      '<a class="ds-eb-btn sec" href="#apply" data-eb-apply="1">📝 사이트 신청 폼으로 이동</a>' +
+      '<a class="ds-eb-btn pri" href="#" data-eb-pay="1">💳 첫 달 ' + EARLY_BIRD.price + ' 정회원 결제 (카드·무통장·전화)</a>' +
+      '<a class="ds-eb-btn sec" href="mailto:' + EARLY_BIRD.mail + '?subject=' + encodeURIComponent('[LLANO 정회원] 첫 달 19,000원 문의') + '&body=' + encodeURIComponent('성함 / 연락처 / 물건 관심 지역을 적어 보내주세요.\n\n· 얼리버드 첫 달 19,000원 (정가 월 49,000원)\n· 선착순 30명\n') + '">✉️ 메일로 문의 (' + EARLY_BIRD.mail + ')</a>' +
       '</div>' +
       '<div class="ds-eb-foot">가입·결제 확인 후 정회원 링크를 보내 드립니다 · 언제든 해지할 수 있습니다</div>' +
       '</div>';
@@ -13812,20 +13970,20 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (global.LLANO_X4_GATE && global.LLANO_X4_GATE(feature)) return true;
     openModal(
       '<div class="la-modal" role="dialog" aria-modal="true" aria-label="정회원 전용 기능">' +
-      '<div class="la-modal-h">🔒 정회원·관리자 전용 기능입니다</div>' +
+      '<div class="la-modal-h">🔒 정회원 전용 기능입니다</div>' +
       '<div class="la-modal-b">' +
-      '<div><b>' + (feature ? escText(feature) : '주소 조회·정밀 분석') + '</b>은(는) 정회원과 관리자만 실행할 수 있습니다.</div>' +
+      '<div><b>' + (feature ? escText(feature) : '주소 조회·정밀 분석') + '</b>은(는) 정회원만 실행할 수 있습니다.</div>' +
       '<ul>' +
-      '<li>✅ <b>누구나 무료로 보는 것</b> — 메인 화면, 섹터 소개, 추천 물건 1~16번, 샘플 화면</li>' +
-      '<li>🔒 <b>정회원·관리자</b> — 주소 조회, 4종 정밀 분석(NPL·경매배당·권리·시세), 개발·인허가 로드맵, 평가·세금, 대출 검색, 5종 1장 계산, A4 1장 요약 인쇄·PDF 저장, 등기부 판독</li>' +
+      '<li>✅ <b>비회원 무료</b> — 주소 검색 + 기본 시세(1단계)까지</li>' +
+      '<li>🔒 <b>정회원</b> — 정밀 수익률·권리분석, A4 1장 리포트 인쇄·PDF, 현장 임장 체크리스트, 정밀 5종 계산</li>' +
       '</ul>' +
-      '<div class="la-price">얼리버드 정회원 <b>월 ' + JOIN_PRICE + '</b><br><span style="font-size:12.5px;font-weight:700;color:#475569">정가 월 ' + LIST_PRICE + ' · 선착순 30명 · 언제든 해지</span></div>' +
+      '<div class="la-price">얼리버드 정회원 <b>첫 달 19,000원</b><br><span style="font-size:12.5px;font-weight:700;color:#475569">정가 월 49,000원 · 선착순 30명 · 언제든 해지 · 카드·무통장·전화 결제</span></div>' +
       '<div class="la-actions">' +
-      '<a class="la-btn join" data-la="join" href="' + joinHref() + '">💎 정회원 가입 (월 ' + JOIN_PRICE + ')</a>' +
+      '<a class="la-btn join" data-la="join" href="#apply">💳 10초 정회원 결제 · 바로 열기</a>' +
       '<button type="button" class="la-btn" data-la="login">🔑 관리자 로그인</button>' +
       '<button type="button" class="la-btn" data-la="close">둘러보기 계속</button>' +
       '</div>' +
-      '<div class="la-note">※ 비회원 상태에서는 조회·계산을 실행하지 않으므로 계산표에 예전 예시값이 남지 않습니다.</div>' +
+      '<div class="la-note">※ 결제창에서 <b>신용·체크카드 / 무통장 입금 / 전화 가입</b> 중 하나를 고르시면 됩니다. 결제 확인 후 정회원 기능이 열립니다.</div>' +
       '</div></div>'
     );
     return false;
@@ -15333,6 +15491,6 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_x4.js?v=20261204f" defer></script>
+<script src="./src/llano_x4.js?v=20261204g" defer></script>
 </body>
 </html>

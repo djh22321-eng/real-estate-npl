@@ -275,30 +275,30 @@
      ② 고객 접수 → 서버 DB
      ═══════════════════════════════════════════════════════════════════ */
   function pushLead(type, data, ctx) {
-    data = data || {};
-    var body = {
-      type: type || 'apply',
-      name: String(data.name || '').slice(0, 40),
-      contact: String(data.contact || '').slice(0, 80),
-      contactType: String(data.contactType || '').slice(0, 20),
-      addr: String(data.addr || '').slice(0, 200),
-      caseNo: String(data.caseNo || '').slice(0, 120),
-      budget: String(data.budget || '').slice(0, 40),
-      amount: String(data.amount || '').slice(0, 40),
-      memo: String(data.memo || '').slice(0, 2000),
-      product: String(data.product || '').slice(0, 60),
-      page: String(global.location && global.location.href || '').slice(0, 300),
-      source: 'site'
-    };
+    var body = leadBody(type, data);
     if (!body.name || !body.contact) return Promise.resolve(null);
-    return fetchJSON('/lead', { method: 'POST', body: JSON.stringify(body), timeout: 15000 }).then(function (r) {
-      if (!r.ok || !r.data || !r.data.ok) throw new Error((r.data && r.data.message) || '접수 저장 실패');
-      markReceipt(ctx, r.data);
-      return r.data;
+    return postLead(body).then(function (lead) {
+      markReceipt(ctx, lead);
+      if (ctx && ctx.modal) {
+        try { officialReceipt(lead, Object.assign({ type: body.type, name: body.name, contact: body.contact }, ctx.modal)); } catch (e) { /* 무시 */ }
+      }
+      return lead;
     }).catch(function (e) {
       // 실패해도 기존 localStorage 접수는 그대로 살아 있습니다.
       if (ctx && ctx.onFail) try { ctx.onFail(e); } catch (x) {}
+      if (ctx && ctx.modalFail) try { failModal(body.type, data, e); } catch (x) {}
       return null;
+    });
+  }
+
+  function postLead(body) {
+    return fetchJSON('/lead', { method: 'POST', body: JSON.stringify(body), timeout: 15000 }).then(function (r) {
+      if (!r.ok || !r.data || !r.data.ok) {
+        var err = new Error((r.data && r.data.message) || ('접수 저장 실패 (HTTP ' + r.status + ')'));
+        err.status = r.status; err.data = r.data;
+        throw err;
+      }
+      return r.data;
     });
   }
 
@@ -310,6 +310,10 @@
         if (el) {
           el.textContent = lead.receipt || lead.id;
           el.setAttribute('title', '서버 접수번호 · 관리자 페이지에서 확인됩니다');
+          try {
+            var bx = el.closest ? el.closest('.bdrcpt') : null;
+            if (bx) bx.setAttribute('data-lead', JSON.stringify({ receipt: lead.receipt || lead.id, at: lead.at, type: lead.type || '' }));
+          } catch (e2) { /* 무시 */ }
         }
       }
       if (ctx.body) {
@@ -755,9 +759,9 @@
   var ADMIN = { leads: [], loadedAt: 0, timer: null };
 
   function leadTypeName(t) {
-    return ({ apply: '24시 의뢰', quick: '급매 등록', loan: '담보 진단', coinvest: '공동투자', member: '정회원 신청' })[t] || t || '접수';
+    return TYPE_LABEL[t] || ({ apply: '24시 의뢰', quick: '급매 등록', loan: '담보 진단', coinvest: '공동투자', member: '정회원 신청' })[t] || t || '접수';
   }
-  function leadStatusLabel(s) { return ({ wait: '대기', review: '검토중', done: '완료' })[s] || '대기'; }
+  function leadStatusLabel(s) { return ({ wait: '대기', review: '검토중', done: '완료', approved: '정회원 승인' })[s] || '대기'; }
 
   function mountAdmin() {
     var tabs = DOC.getElementById('adminTabs');
@@ -773,6 +777,7 @@
     panel.innerHTML =
       '<div class="x4-leads">' +
       '<div class="x4-leads-top"><h3>실시간 고객 접수함 (서버 DB)</h3><span class="x4-live">LIVE</span><span class="x4-sp"></span>' +
+      '<span class="x4-newpill" id="x4NewPill">새 접수 없음</span>' +
       '<button type="button" class="btn btn-line btn-sm" id="x4LeadReload">새로고침</button></div>' +
       '<div class="x4-stat4"><div><span>전체 접수</span><b id="x4StTotal">0</b></div><div><span>대기</span><b id="x4StWait">0</b></div><div><span>검토중</span><b id="x4StReview">0</b></div><div><span>완료</span><b id="x4StDone">0</b></div></div>' +
       '<div id="x4LeadList"><div class="x4-loading"><span class="x4-spin"></span>서버에서 접수 목록을 불러오고 있습니다…</div></div>' +
@@ -788,6 +793,7 @@
       b.classList.add('on');
       $$('.adp', wrap).forEach(function (p) { p.classList.toggle('on', p.id === 'tab-leads'); });
       loadLeads(true);
+      markSeen();
     };
     var rb = panel.querySelector('#x4LeadReload');
     if (rb) rb.onclick = function () { loadLeads(true); };
@@ -808,6 +814,11 @@
     if (l.product) bits.push('<span class="k">상품</span>' + esc(l.product));
     if (l.memo) bits.push('<span class="k">내용</span>' + esc(l.memo));
     var tel = String(l.contact || '').replace(/[^0-9+]/g, '');
+    var isMemberLead = !!MEMBER_TYPES[l.type];
+    var approveBtn = !isMemberLead ? '' :
+      (l.status !== 'approved'
+        ? '<button type="button" data-approve="1" style="background:#15803D;color:#fff;border-color:#15803D">✅ 정회원 승인</button>'
+        : '<span class="x4-mcode">정회원 ' + esc(l.memberCode || '') + '</span>');
     return '<div class="x4-lead-row ' + esc(l.status || 'wait') + '" data-id="' + esc(l.id) + '">' +
       '<div class="x4-lead-h"><span class="ty">' + esc(leadTypeName(l.type)) + '</span><b>' + esc(l.name || '이름 없음') + '</b>' +
       '<span class="rc">' + esc(l.receipt || l.id) + '</span><span class="at">' + esc(when) + '</span></div>' +
@@ -817,6 +828,7 @@
       ['wait', 'review', 'done'].map(function (s) {
         return '<button type="button" data-set="' + s + '" class="' + ((l.status || 'wait') === s ? 'on' : '') + '">' + leadStatusLabel(s) + '</button>';
       }).join('') +
+      approveBtn +
       (tel.length >= 7 ? '<a href="tel:' + esc(tel) + '">📞 전화</a>' : '') +
       '<button type="button" class="del" data-del="1">삭제</button>' +
       '</div></div>';
@@ -840,6 +852,21 @@
         var id = row.getAttribute('data-id');
         var next = b.getAttribute('data-set');
         setLeadStatus(id, next);
+      };
+    });
+    $$('#x4LeadList [data-approve]').forEach(function (b) {
+      b.onclick = function () {
+        var row = b.closest('.x4-lead-row'); if (!row) return;
+        var id = row.getAttribute('data-id');
+        if (!global.confirm('이 신청을 정회원으로 승인할까요? 승인하면 회원코드가 발급되고 신청자 화면에서 정회원이 열립니다.')) return;
+        b.disabled = true; b.textContent = '승인 중…';
+        fetchJSON('/admin/leads', { method: 'PATCH', headers: { 'X-Admin-Pin': adminPin() }, body: JSON.stringify({ id: id, status: 'approved' }), timeout: 15000 })
+          .then(function (r) {
+            if (r.ok && r.data && r.data.ok) {
+              toast('✅ 정회원 승인 완료 · 회원코드 ' + ((r.data.memberCode) || ''));
+              loadLeads(true);
+            } else { b.disabled = false; b.textContent = '✅ 정회원 승인'; toast((r.data && r.data.message) || '승인하지 못했습니다.', true); }
+          }).catch(function () { b.disabled = false; b.textContent = '✅ 정회원 승인'; toast('서버에 연결하지 못했습니다.', true); });
       };
     });
     $$('#x4LeadList [data-del]').forEach(function (b) {
@@ -879,6 +906,14 @@
       ADMIN.leads = r.data.leads || [];
       ADMIN.loadedAt = Date.now();
       renderLeads();
+      try {
+        var n = newLeadsCount();
+        paintNewBadge(n);
+        if (!showSpinner && n > ADMIN.lastNotified && ADMIN.lastNotified >= 0) {
+          toast('🔔 새 접수 ' + n + '건이 들어왔습니다.');
+        }
+        ADMIN.lastNotified = n;
+      } catch (e) { /* 무시 */ }
     }).catch(function () {
       if (list) list.innerHTML = '<div class="x4-leads-empty">중계 서버(llano-api)에 연결하지 못했습니다.<br>잠시 뒤 <b>새로고침</b>을 눌러 주세요.</div>';
     });
@@ -894,6 +929,603 @@
           toast('상태를 「' + leadStatusLabel(status) + '」로 바꿨습니다.');
         } else toast((r.data && r.data.message) || '상태를 바꾸지 못했습니다.', true);
       }).catch(function () { toast('서버에 연결하지 못했습니다.', true); });
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     ⑥ 정회원 10초 결제 · 공식 접수증 · 새 접수 알림 (2026-12-04)
+     ═══════════════════════════════════════════════════════════════════ */
+  var PAY = {
+    bank: '카카오뱅크', account: '3333-28-6555156', holder: '라노',
+    price: '19,000원', priceNum: 19000, listPrice: '49,000원', seats: 30,
+    mail: 'llano7295@naver.com',
+    tel: '010-8302-9778'
+  };
+  /* 결제 링크 — 토스페이먼츠 · 카카오페이 · 페이앱/결제선생 등 실제 결제 URL이 생기면
+     아래 세 칸에 넣고 배포하면 결제창 버튼이 그 링크로 바로 열립니다. 비어 있으면
+     「카드 결제 요청 접수 → 담당자가 링크·전화 안내」로 동작합니다(결제 완료처럼 보이게 하지 않습니다). */
+  var PAY_LINKS = { card: '', toss: '', kakao: '' };
+  (function () {
+    var src = null;
+    try { src = global.LLANO_PAY_LINKS || null; } catch (e) {}
+    if (src && typeof src === 'object') {
+      ['card', 'toss', 'kakao'].forEach(function (k) { if (src[k]) PAY_LINKS[k] = String(src[k]); });
+    }
+  })();
+  var TYPE_LABEL = {
+    apply: '24시 분석 의뢰', quick: '급매물 등록', loan: '담보 자금 상담',
+    coinvest: '공동투자 관심 접수', member: '정회원 신청', memberpay: '정회원 입금 확인',
+    cardpay: '정회원 카드결제 요청', callpay: '정회원 전화가입 요청',
+    counsel: '1:1 상담 신청', doc: '서류 작성 의뢰', partner: '제휴 중개사 등록'
+  };
+  var TYPE_REPLY = {
+    memberpay: '입금 확인 후 1시간 이내(밤 10시 이후·휴일은 다음 영업일 오전)에 정회원 이용 링크를 문자로 보내 드립니다.',
+    member: '입금 확인 후 1시간 이내(밤 10시 이후·휴일은 다음 영업일 오전)에 정회원 이용 링크를 문자로 보내 드립니다.',
+    cardpay: '담당자가 바로 연락해 카드 결제 링크를 문자로 보내 드립니다(보통 1시간 이내, 밤 10시 이후·휴일은 다음 영업일 오전). 결제 링크를 받으신 뒤 결제하시면 됩니다.',
+    callpay: '담당자가 바로 전화드려 결제 방법을 하나씩 안내합니다(보통 1시간 이내, 밤 10시 이후·휴일은 다음 영업일 오전).',
+    quick: '담당자가 매물 내용을 확인한 뒤 24시간 이내에 연락드립니다.',
+    loan: '제휴 금융기관 조건과 비교해 영업일 기준 1~2일 이내에 연락드립니다.',
+    coinvest: '조건이 맞는 물건이 확인되는 대로 순서대로 연락드립니다.',
+    partner: '등록 내용을 확인한 뒤 24시간 이내에 안내 문자를 보내 드립니다.',
+    doc: '접수 내용을 확인한 뒤 영업일 기준 24시간 이내에 연락드립니다.',
+    counsel: '영업일 기준 24시간 이내에 담당자가 연락드립니다.',
+    apply: '접수 순서대로 영업일 기준 24시간 이내에 담당자가 연락드립니다.'
+  };
+
+  function copyText2(txt) {
+    txt = String(txt == null ? '' : txt);
+    return new Promise(function (resolve) {
+      try {
+        if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { resolve(true); }, function () { resolve(fallbackCopy2(txt)); });
+          return;
+        }
+      } catch (e) { /* 무시 */ }
+      resolve(fallbackCopy2(txt));
+    });
+  }
+  function fallbackCopy2(txt) {
+    try {
+      var ta = DOC.createElement('textarea');
+      ta.value = txt;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      DOC.body.appendChild(ta); ta.select();
+      var ok = DOC.execCommand('copy');
+      DOC.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function kstText(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    try {
+      return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return String(iso || ''); }
+  }
+
+  function payMask() { return DOC.getElementById('x4PayMask'); }
+  function closePay() {
+    var m = payMask();
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+    var r = DOC.getElementById('x4RcMask');
+    if (r && r.parentNode) r.parentNode.removeChild(r);
+    try { DOC.body.classList.remove('no-scroll'); } catch (e) {}
+  }
+
+  /* ── 정회원 10초 결제 — 카드 · 무통장 · 전화 (어르신도 한눈에) ── */
+  function openPay(reason) {
+    closePay();
+    var m = DOC.createElement('div');
+    m.className = 'x4-pay-mask';
+    m.id = 'x4PayMask';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', '정회원 결제');
+    var mini = '';
+    if (PAY_LINKS.toss) mini += '<a class="x4-pick-mini toss" href="' + esc(PAY_LINKS.toss) + '" target="_blank" rel="noopener">토스로 결제 →</a>';
+    if (PAY_LINKS.kakao) mini += '<a class="x4-pick-mini kakao" href="' + esc(PAY_LINKS.kakao) + '" target="_blank" rel="noopener">카카오페이로 결제 →</a>';
+    m.innerHTML =
+      '<div class="x4-pay">' +
+      '<div class="x4-pay-h"><span class="x4-pay-badge">얼리버드 · 선착순 ' + PAY.seats + '명</span><b>정회원 결제</b>' +
+        '<button type="button" class="x4-pay-x" data-pay="close" aria-label="닫기">닫기 ✕</button></div>' +
+      '<div class="x4-pay-b">' +
+        (reason ? '<div class="x4-pay-why">🔒 <b>' + esc(String(reason)) + '</b>은(는) 정회원 전용 기능입니다. 결제 확인 후 바로 열립니다.</div>' : '') +
+        '<div class="x4-pay-price"><b>' + PAY.price + '</b><s>정가 월 ' + PAY.listPrice + '</s>' +
+          '<span>얼리버드 첫 달 ' + PAY.price + ' · 다음 달부터 월 ' + PAY.listPrice + ' · 언제든 해지</span></div>' +
+
+        /* ① 결제 방법 고르기 */
+        '<div class="x4-step" id="x4StepPick">' +
+          '<div class="x4-pick-h">💡 결제 방법을 하나만 골라 주세요</div>' +
+          '<button type="button" class="x4-pick card" data-pick="card"><span class="x4-pick-ic">💳</span>' +
+            '<span class="x4-pick-tx"><b>신용 · 체크카드</b><em>카드로 결제 — 결제 링크를 문자로 보내 드립니다</em></span><span class="x4-pick-go">›</span></button>' +
+          '<button type="button" class="x4-pick bank" data-pick="bank"><span class="x4-pick-ic">🏦</span>' +
+            '<span class="x4-pick-tx"><b>무통장 입금</b><em>' + esc(PAY.bank) + ' ' + esc(PAY.account) + ' (예금주 ' + esc(PAY.holder) + ')</em></span><span class="x4-pick-go">›</span></button>' +
+          '<button type="button" class="x4-pick call" data-pick="call"><span class="x4-pick-ic">📞</span>' +
+            '<span class="x4-pick-tx"><b>전화로 가입 · 결제</b><em>연락처만 남기면 담당자가 전화로 하나씩 안내합니다</em></span><span class="x4-pick-go">›</span></button>' +
+          (mini ? '<div class="x4-pick-minirow">' + mini + '</div>' : '') +
+          '<div class="x4-pay-note">카드·간편결제는 결제 링크로 안내합니다. 결제가 끝나면 담당자가 확인하고 정회원을 열어 드립니다.</div>' +
+          '<div class="x4-pay-foot" style="margin-top:9px">이미 입금하셨나요? ' +
+            '<button type="button" data-pay="check" style="border:0;background:transparent;color:#1D4ED8;font-family:inherit;font-size:12px;font-weight:900;text-decoration:underline;cursor:pointer;padding:0">접수번호로 정회원 열기 ›</button></div>' +
+        '</div>' +
+
+        /* 이미 입금한 분 — 접수번호로 정회원 열기 */
+        '<div class="x4-step hidden" id="x4StepCheck">' +
+          '<button type="button" class="x4-back" data-pick="back">← 결제 방법 다시 고르기</button>' +
+          '<div class="x4-pick-h">🔄 접수번호로 정회원 열기</div>' +
+          '<div class="x4-acct-pending" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A">입금 후 받으신 <b>공식 접수번호</b>(예: LN-20261204-AB12)를 넣으면 정회원이 열립니다.</div>' +
+          '<div class="x4-pay-form"><label>공식 접수번호<input type="text" id="x4ckRef" placeholder="LN-20261204-AB12" autocomplete="off"></label>' +
+          '<div class="x4-pay-err" id="x4ckErr" aria-live="polite"></div>' +
+          '<button type="button" class="x4-pay-submit" id="x4ckGo">🔄 정회원 열기</button></div>' +
+        '</div>' +
+
+        /* ② 카드 결제 */
+        '<div class="x4-step hidden" id="x4StepCard">' +
+          '<button type="button" class="x4-back" data-pick="back">← 결제 방법 다시 고르기</button>' +
+          '<div class="x4-pick-h">💳 신용 · 체크카드 결제</div>' +
+          (PAY_LINKS.card
+            ? '<div class="x4-acct"><div class="x4-acct-k">카드 결제창</div>' +
+                '<a class="x4-pay-submit" style="display:block;text-align:center;text-decoration:none" href="' + esc(PAY_LINKS.card) + '" target="_blank" rel="noopener">카드 결제창 열기 (19,000원) →</a>' +
+                '<div class="x4-pay-note">결제가 끝나면 성함·연락처를 남겨 주세요. 결제 확인 후 정회원이 열립니다.</div></div>'
+            : '<div class="x4-acct-pending">아직 자동 카드 결제창을 연결하지 않았습니다.<br>아래에 <b>성함·연락처</b>만 남겨 주시면 담당자가 <b>카드 결제 링크</b>를 문자로 보내 드리거나 <b>전화로 안내</b>해 드립니다. <b>지금 결제되는 것이 아닙니다.</b></div>') +
+          '<form class="x4-pay-form" id="x4CardForm" novalidate autocomplete="off">' +
+            '<div class="x4-py2">' +
+              '<label>성함 <i>*</i><input type="text" id="x4cName" placeholder="예: 홍길동" autocomplete="name"></label>' +
+              '<label>연락처 <i>*</i><input type="tel" id="x4cPhone" placeholder="010-0000-0000" inputmode="tel"></label>' +
+            '</div>' +
+            '<label>관심 지역 (선택)<input type="text" id="x4cArea" placeholder="예: 인천·부평 / 서울 전체"></label>' +
+            '<div class="x4-pay-err" id="x4cErr" aria-live="polite"></div>' +
+            '<button type="submit" class="x4-pay-submit" id="x4cSubmit">💳 카드 결제 링크 받기 (문자 · 전화 안내)</button>' +
+            '<div class="x4-pay-note">누르면 <b>공식 접수번호</b>가 발급되고 담당자 접수함에 바로 들어갑니다. 담당자가 결제 링크를 보내 드립니다.</div>' +
+          '</form>' +
+        '</div>' +
+
+        /* ③ 무통장 입금 */
+        '<div class="x4-step hidden" id="x4StepBank">' +
+          '<button type="button" class="x4-back" data-pick="back">← 결제 방법 다시 고르기</button>' +
+          '<div class="x4-pick-h">🏦 무통장 입금 (큰 글씨)</div>' +
+          '<div class="x4-acct">' +
+            '<div class="x4-acct-k">' + esc(PAY.bank) + '</div>' +
+            '<div class="x4-acct-code-big" id="x4AcctBig">' + esc(PAY.account) + '</div>' +
+            '<div class="x4-acct-n">예금주 <b>' + esc(PAY.holder) + '</b> · 보내실 금액 <b>' + PAY.price + '</b></div>' +
+            '<button type="button" class="x4-copybig" data-copy-acct="1">📋 계좌번호 복사하기</button>' +
+            '<div class="x4-acct-tip">입금하실 때 <b>입금자명</b>을 <b>성함 + 연락처 뒤 4자리</b>로 적어 주세요. (예: 홍길동1234)</div>' +
+          '</div>' +
+          '<form class="x4-pay-form" id="x4BankForm" novalidate autocomplete="off">' +
+            '<div class="x4-py2">' +
+              '<label>입금자명(성함) <i>*</i><input type="text" id="x4pName" placeholder="예: 홍길동" autocomplete="name"></label>' +
+              '<label>연락처 <i>*</i><input type="tel" id="x4pPhone" placeholder="010-0000-0000" inputmode="tel"></label>' +
+            '</div>' +
+            '<label>관심 지역 (선택)<input type="text" id="x4pArea" placeholder="예: 인천·부평 / 서울 전체"></label>' +
+            '<label class="x4-pay-agree"><input type="checkbox" id="x4pAgree"> 첫 달 ' + PAY.price + ', 다음 달부터 월 ' + PAY.listPrice + ' 결제 조건과 이용 안내를 확인했습니다.</label>' +
+            '<div class="x4-pay-err" id="x4pErr" aria-live="polite"></div>' +
+            '<button type="submit" class="x4-pay-submit" id="x4pSubmit">💰 입금 완료 확인 · 정회원 신청</button>' +
+            '<div class="x4-pay-note">입금 후 이 버튼을 누르면 <b>공식 접수번호</b>가 즉시 발급되고 담당자 접수함에 바로 들어갑니다. 담당자가 입금을 확인하면 정회원 링크를 문자로 보내 드립니다.</div>' +
+          '</form>' +
+        '</div>' +
+
+        /* ④ 전화 가입 */
+        '<div class="x4-step hidden" id="x4StepCall">' +
+          '<button type="button" class="x4-back" data-pick="back">← 결제 방법 다시 고르기</button>' +
+          '<div class="x4-pick-h">📞 전화로 편하게 가입 · 결제</div>' +
+          '<div class="x4-acct-pending" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A">기계가 어려우시면 <b>전화로 하시면 됩니다.</b><br>연락처만 남겨 주시면 담당자가 <b>직접 전화</b>해 결제 방법을 하나씩 안내하고, 결제 확인 후 정회원을 열어 드립니다.</div>' +
+          '<form class="x4-pay-form" id="x4CallForm" novalidate autocomplete="off">' +
+            '<div class="x4-py2">' +
+              '<label>성함 <i>*</i><input type="text" id="x4lName" placeholder="예: 홍길동" autocomplete="name"></label>' +
+              '<label>전화받으실 번호 <i>*</i><input type="tel" id="x4lPhone" placeholder="010-0000-0000" inputmode="tel"></label>' +
+            '</div>' +
+            '<label>전화 받기 편한 시간<select id="x4lWhen" class="x4-pay-sel">' +
+              '<option>아무 때나 괜찮습니다</option><option>오전 (9시~12시)</option><option>오후 (12시~6시)</option>' +
+              '<option>저녁 (6시~9시)</option><option>내일 오전에</option></select></label>' +
+            '<div class="x4-pay-err" id="x4lErr" aria-live="polite"></div>' +
+            '<button type="submit" class="x4-pay-submit" id="x4lSubmit">📞 전화로 가입 신청하기 (연락처만)</button>' +
+            '<div class="x4-pay-note">누르면 <b>공식 접수번호</b>가 발급되고 담당자 접수함에 바로 들어갑니다. 담당자가 전화드립니다. 결제는 전화로 안내해 드립니다.</div>' +
+          '</form>' +
+        '</div>' +
+
+        '<div class="x4-pay-foot">문의 ' + esc(PAY.mail) + ' · 결제·환불 문의는 같은 번호로 접수됩니다</div>' +
+      '</div></div>';
+    DOC.body.appendChild(m);
+    try { DOC.body.classList.add('no-scroll'); } catch (e) {}
+
+    var showStep = function (key) {
+      ['Pick', 'Card', 'Bank', 'Call', 'Check'].forEach(function (k) {
+        var el = m.querySelector('#x4Step' + k);
+        if (el) el.classList.toggle('hidden', k.toLowerCase() !== key.toLowerCase() && !(k === 'Pick' && key === 'pick'));
+      });
+      try { m.querySelector('.x4-pay-b').scrollTop = 0; } catch (e) {}
+      var focusId = { card: '#x4cName', bank: '#x4pName', call: '#x4lName' }[key];
+      if (focusId) setTimeout(function () { var i = m.querySelector(focusId); if (i) try { i.focus(); } catch (e) {} }, 90);
+    };
+    m.addEventListener('click', function (e) {
+      if (e.target === m) { closePay(); return; }
+      var c = e.target.closest ? e.target.closest('[data-pay="close"]') : null;
+      if (c) { closePay(); return; }
+      var pk = e.target.closest ? e.target.closest('[data-pick]') : null;
+      if (pk) {
+        var k = pk.getAttribute('data-pick');
+        showStep(k === 'back' ? 'pick' : k);
+        return;
+      }
+      var cp = e.target.closest ? e.target.closest('[data-copy-acct]') : null;
+      if (cp) {
+        copyText2(PAY.bank + ' ' + PAY.account + ' (예금주 ' + PAY.holder + ')').then(function (ok) {
+          toast(ok ? '계좌번호를 복사했습니다. ' + PAY.price + '을 입금해 주세요.' : '복사가 막혔습니다. 계좌번호 ' + PAY.account + ' 를 직접 적어 주세요.', !ok);
+        });
+      }
+    });
+
+    var ckGo = m.querySelector('#x4ckGo');
+    if (ckGo) ckGo.onclick = function () {
+      var ref = String((m.querySelector('#x4ckRef') || {}).value || '').trim().toUpperCase();
+      var err = m.querySelector('#x4ckErr');
+      if (err) err.textContent = '';
+      if (ref.replace(/[^0-9A-Z-]/g, '').length < 8) { if (err) err.textContent = '접수번호를 정확히 넣어 주세요. (예: LN-20261204-AB12)'; return; }
+      ckGo.disabled = true; ckGo.textContent = '확인 중…';
+      checkMember(ref).then(function (d) {
+        ckGo.disabled = false; ckGo.textContent = '🔄 정회원 열기';
+        if (d && d.approved) {
+          grantMember(d.code, d.name);
+          toast('🎉 정회원이 열렸습니다. 회원코드 ' + (d.code || ''));
+          closePay();
+        } else if (err) {
+          err.textContent = '아직 입금 확인 전입니다. 담당자 확인 후 1~3분 안에 열립니다.';
+        }
+      });
+    };
+
+    var phoneOk = function (v) { return String(v || '').replace(/[^0-9]/g, '').length >= 7; };
+    var busy = function (btn, on, txt) { if (!btn) return; btn.disabled = !!on; if (txt) btn.textContent = txt; };
+
+    /* 카드 결제 요청 */
+    var cf = m.querySelector('#x4CardForm');
+    if (cf) cf.onsubmit = function (ev) {
+      ev.preventDefault();
+      var name = String((m.querySelector('#x4cName') || {}).value || '').trim();
+      var phone = String((m.querySelector('#x4cPhone') || {}).value || '').trim();
+      var area = String((m.querySelector('#x4cArea') || {}).value || '').trim();
+      var err = m.querySelector('#x4cErr');
+      var btn = m.querySelector('#x4cSubmit');
+      var bad = name.length < 2 ? '성함을 넣어 주세요.' : (!phoneOk(phone) ? '연락처를 정확히 넣어 주세요. (예: 010-0000-0000)' : '');
+      if (err) err.textContent = bad;
+      if (bad) return;
+      busy(btn, true, '접수 중…');
+      submitLead('cardpay', {
+        name: name, contact: phone, contactType: '카드결제', addr: area,
+        product: '얼리버드 정회원 · 첫 달 ' + PAY.price + ' (카드 결제)',
+        amount: String(PAY.priceNum),
+        memo: '카드 결제 링크 요청 · 신용·체크카드 결제 희망' + (PAY_LINKS.card ? '' : ' · 결제 링크 미연결 상태') + ' · 첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice
+      }, {
+        summary: [
+          ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
+          ['결제 방법', '신용 · 체크카드 (담당자가 결제 링크 문자 발송)'],
+          ['신청자', name + ' · ' + phone]
+        ]
+      }).then(function (lead) { busy(btn, false, '💳 카드 결제 링크 받기 (문자 · 전화 안내)'); if (lead) closePay(); });
+    };
+
+    /* 무통장 입금 확인 */
+    var bf = m.querySelector('#x4BankForm');
+    if (bf) bf.onsubmit = function (ev) {
+      ev.preventDefault();
+      var name = String((m.querySelector('#x4pName') || {}).value || '').trim();
+      var phone = String((m.querySelector('#x4pPhone') || {}).value || '').trim();
+      var area = String((m.querySelector('#x4pArea') || {}).value || '').trim();
+      var agree = !!(m.querySelector('#x4pAgree') || {}).checked;
+      var err = m.querySelector('#x4pErr');
+      var btn = m.querySelector('#x4pSubmit');
+      var bad = name.length < 2 ? '입금자명(성함)을 넣어 주세요.' :
+        (!phoneOk(phone) ? '연락처를 정확히 넣어 주세요. (예: 010-0000-0000)' : (!agree ? '결제 조건 확인에 체크해 주세요.' : ''));
+      if (err) err.textContent = bad;
+      if (bad) return;
+      busy(btn, true, '접수 중…');
+      submitLead('memberpay', {
+        name: name, contact: phone, contactType: '입금 확인',
+        product: '얼리버드 정회원 · 첫 달 ' + PAY.price + ' (정가 월 ' + PAY.listPrice + ')',
+        amount: String(PAY.priceNum), addr: area,
+        memo: '입금 완료 확인 요청 · 입금자명 ' + name + ' · 연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) +
+          ' · 입금 계좌 ' + PAY.bank + ' ' + PAY.account + ' · ' + PAY.price
+      }, {
+        summary: [
+          ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
+          ['입금 계좌', PAY.bank + ' ' + PAY.account + ' (예금주 ' + PAY.holder + ')'],
+          ['입금 금액', PAY.price],
+          ['입금자명', name + ' (연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) + ')']
+        ]
+      }).then(function (lead) { busy(btn, false, '💰 입금 완료 확인 · 정회원 신청'); if (lead) closePay(); });
+    };
+
+    /* 전화 가입 요청 */
+    var lf = m.querySelector('#x4CallForm');
+    if (lf) lf.onsubmit = function (ev) {
+      ev.preventDefault();
+      var name = String((m.querySelector('#x4lName') || {}).value || '').trim();
+      var phone = String((m.querySelector('#x4lPhone') || {}).value || '').trim();
+      var when = String((m.querySelector('#x4lWhen') || {}).value || '');
+      var err = m.querySelector('#x4lErr');
+      var btn = m.querySelector('#x4lSubmit');
+      var bad = name.length < 2 ? '성함을 넣어 주세요.' : (!phoneOk(phone) ? '전화받으실 번호를 정확히 넣어 주세요.' : '');
+      if (err) err.textContent = bad;
+      if (bad) return;
+      busy(btn, true, '접수 중…');
+      submitLead('callpay', {
+        name: name, contact: phone, contactType: '전화가입',
+        product: '얼리버드 정회원 · 전화 가입 신청',
+        memo: '전화 가입·결제 안내 요청 · 희망 시간 ' + (when || '아무 때나') + ' · 첫 달 ' + PAY.price
+      }, {
+        summary: [
+          ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
+          ['결제 방법', '전화 안내 (담당자가 직접 전화)'],
+          ['신청자', name + ' · ' + phone],
+          ['희망 시간', when || '아무 때나']
+        ]
+      }).then(function (lead) { busy(btn, false, '📞 전화로 가입 신청하기 (연락처만)'); if (lead) closePay(); });
+    };
+  }
+  /* ── 정회원 승인 확인 · 자동 활성화 ── */
+  var MEMBER_TYPES = { member: 1, memberpay: 1, cardpay: 1, callpay: 1 };
+  function grantMember(code, name) {
+    try {
+      localStorage.setItem('llano_member', '1');
+      localStorage.setItem('llanoMember', '1');
+      if (code) localStorage.setItem('llano_member_code', String(code));
+      if (name) localStorage.setItem('llano_member_name', String(name));
+    } catch (e) { /* 무시 */ }
+    try { DOC.dispatchEvent(new CustomEvent('llano:auth', { detail: { member: true } })); } catch (e) { /* 무시 */ }
+    try { if (global.LLANO_AUTH && global.LLANO_AUTH.render) global.LLANO_AUTH.render(); } catch (e) { /* 무시 */ }
+    LOCK_TARGETS.forEach(function (t) { var b = $(t.sel); if (b) removeLock(b); });
+    try { scanLocks(); } catch (e) { /* 무시 */ }
+  }
+  function savedMemberCode() { try { return localStorage.getItem('llano_member_code') || ''; } catch (e) { return ''; } }
+  function checkMember(ref, contact) {
+    var q = '/member-status?ref=' + encodeURIComponent(String(ref || ''));
+    if (contact) q += '&contact=' + encodeURIComponent(String(contact));
+    return fetchJSON(q, { timeout: 12000 }).then(function (r) {
+      return (r && r.data && r.data.ok) ? r.data : null;
+    }).catch(function () { return null; });
+  }
+  function paintApproved(m, d) {
+    if (!m) return;
+    var b = m.querySelector('.x4-rc-b');
+    if (!b) return;
+    var old = b.querySelector('.x4-rc-done');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = DOC.createElement('div');
+    box.className = 'x4-rc-done';
+    box.style.cssText = 'background:#F0FDF4;border:2px solid #15803D;border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:14px;font-weight:900;color:#14532D;line-height:1.65;text-align:center';
+    box.innerHTML = '🎉 정회원이 열렸습니다!<br><span style="font-size:12px;font-weight:800;color:#166534">회원코드 ' + esc((d && d.code) || savedMemberCode() || '') + ' · 지금부터 정회원 기능이 모두 열립니다.</span>';
+    var acts = b.querySelector('.x4-rc-acts');
+    if (acts && acts.parentNode) acts.parentNode.insertBefore(box, acts);
+    else b.appendChild(box);
+    var pb = b.querySelector('[data-rc="member"]');
+    if (pb) pb.textContent = '✅ 정회원 열림 · 닫기';
+  }
+
+  /* ── 공식 접수 확인증 ── */
+  var LAST_RC = null;
+  function officialReceipt(lead, meta) {
+    lead = lead || {};
+    meta = meta || {};
+    var num = String(lead.receipt || lead.id || '');
+    var type = String(meta.type || lead.type || 'apply');
+    var rows = meta.summary || [];
+    if (!rows.length) {
+      if (meta.name) rows.push(['이름', meta.name]);
+      if (meta.contact) rows.push(['연락처', meta.contact]);
+    }
+    var old = DOC.getElementById('x4RcMask');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var m = DOC.createElement('div');
+    m.className = 'x4-pay-mask';
+    m.id = 'x4RcMask';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', '공식 접수 확인증');
+    m.innerHTML =
+      '<div class="x4-pay x4-rc">' +
+      '<div class="x4-rc-h"><span class="x4-rc-ok">✓</span><b>공식 접수 완료</b>' +
+        '<button type="button" class="x4-pay-x" data-rc="close" aria-label="닫기">닫기 ✕</button></div>' +
+      '<div class="x4-rc-b">' +
+        '<div class="x4-rc-num"><span>공식 접수번호 · OFFICIAL RECEIPT NO.</span><b>' + esc(num) + '</b></div>' +
+        '<table class="x4-rc-tbl">' +
+          '<tr><th>접수 항목</th><td>' + esc(TYPE_LABEL[type] || type) + '</td></tr>' +
+          '<tr><th>접수 일시</th><td>' + esc(kstText(lead.at)) + ' (한국시간)</td></tr>' +
+          rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
+          '<tr><th>처리 상태</th><td>접수 완료 · 담당자 확인 대기<small>이 번호로 문의하시면 바로 확인됩니다.</small></td></tr>' +
+        '</table>' +
+        '<div class="x4-rc-reply"><b>예상 회신 안내</b> — ' + esc(TYPE_REPLY[type] || TYPE_REPLY.apply) + '</div>' +
+        '<div class="x4-rc-acts">' +
+          (MEMBER_TYPES[type] ? '<button type="button" class="pri" data-rc="member">🔄 입금 확인 · 정회원 바로 열기</button>' : '') +
+          '<button type="button" class="pri" data-rc="print">🖨️ 인쇄 · PDF 저장</button>' +
+          '<button type="button" data-rc="copy">📋 접수번호 복사</button>' +
+          '<button type="button" data-rc="close">닫기</button>' +
+        '</div>' +
+        '<div class="x4-rc-foot">접수 내용은 LLANO 담당자 접수함에 저장되었습니다 · (주)라노 · LLANO Discovery<br>법률 대리·수익 보장이 아닌 공개 자료 기반 분석 자료 서비스입니다.</div>' +
+      '</div></div>';
+    DOC.body.appendChild(m);
+    try { DOC.body.classList.add('no-scroll'); } catch (e) {}
+    LAST_RC = { lead: lead, meta: { type: type, summary: rows } };
+    m.addEventListener('click', function (e) {
+      if (e.target === m) { closePay(); return; }
+      var b = e.target.closest ? e.target.closest('[data-rc]') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-rc');
+      if (k === 'close') closePay();
+      else if (k === 'print') printReceipt(LAST_RC);
+      else if (k === 'copy') copyText2(num).then(function (ok) { toast(ok ? '접수번호 ' + num + ' 를 복사했습니다.' : '복사가 막혔습니다. 접수번호 ' + num, !ok); });
+      else if (k === 'member') {
+        b.disabled = true;
+        var oldTxt = b.textContent;
+        b.textContent = '확인 중…';
+        checkMember(num, lead.contact).then(function (d) {
+          b.disabled = false;
+          if (d && d.approved) {
+            grantMember(d.code, d.name);
+            paintApproved(m, d);
+            toast('🎉 정회원이 열렸습니다. 회원코드 ' + (d.code || ''));
+          } else {
+            b.textContent = oldTxt;
+            toast('아직 입금 확인 전입니다. 입금 후 보통 1~3분 안에 자동으로 열립니다.', true);
+          }
+        });
+      }
+    });
+    if (MEMBER_TYPES[type]) {
+      var tries = 0;
+      var timer = setInterval(function () {
+        if (!DOC.getElementById('x4RcMask')) { clearInterval(timer); return; }
+        if (++tries > 24) { clearInterval(timer); return; }
+        checkMember(num, lead.contact).then(function (d) {
+          if (d && d.approved) { clearInterval(timer); grantMember(d.code, d.name); paintApproved(m, d); toast('🎉 입금이 확인되어 정회원이 열렸습니다.'); }
+        });
+      }, 15000);
+    }
+    try { (m.querySelector('[data-rc="member"]') || m.querySelector('[data-rc="print"]')).focus(); } catch (e) {}
+    return m;
+  }
+
+  /* ── 접수증 인쇄 · PDF ── */
+  function printReceipt(rc) {
+    rc = rc || LAST_RC;
+    if (!rc) return;
+    var lead = rc.lead || {}, meta = rc.meta || {};
+    var num = String(lead.receipt || lead.id || '');
+    var type = String(meta.type || lead.type || 'apply');
+    var rows = (meta.summary || []).slice();
+    var doc = DOC.getElementById('x4PrintDoc');
+    if (!doc) { doc = DOC.createElement('div'); doc.id = 'x4PrintDoc'; DOC.body.appendChild(doc); }
+    doc.innerHTML =
+      '<div class="x4p-sheet">' +
+      '<h1>LLANO 공식 접수 확인증</h1>' +
+      '<p class="x4p-sub">(주)라노 · LLANO Discovery · llano.co.kr · 문의 ' + esc(PAY.mail) + '</p>' +
+      '<div class="x4p-num">접수번호 ' + esc(num) + '</div>' +
+      '<table>' +
+      '<tr><th>접수 항목</th><td>' + esc(TYPE_LABEL[type] || type) + '</td></tr>' +
+      '<tr><th>접수 일시</th><td>' + esc(kstText(lead.at)) + ' (한국시간)</td></tr>' +
+      rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
+      '<tr><th>처리 상태</th><td>접수 완료 · 담당자 확인 대기</td></tr>' +
+      '<tr><th>회신 안내</th><td>' + esc(TYPE_REPLY[type] || TYPE_REPLY.apply) + '</td></tr>' +
+      '</table>' +
+      '<div class="x4p-foot">이 확인증은 llano.co.kr 에서 접수한 내용을 그대로 담고 있습니다. 법률 대리·중개·수익 보장 서비스가 아니며, 모든 수치는 추정치입니다.<br>' +
+      '출력일 ' + esc(kstText(new Date().toISOString())) + '</div>' +
+      '</div>';
+    try { DOC.body.classList.add('x4-printing'); } catch (e) {}
+    var done = function () {
+      try { DOC.body.classList.remove('x4-printing'); } catch (e) {}
+      if (global.removeEventListener) global.removeEventListener('afterprint', done);
+    };
+    try { global.addEventListener('afterprint', done); } catch (e) {}
+    setTimeout(function () {
+      try { global.print(); } catch (e) { done(); }
+      setTimeout(done, 1200);
+    }, 60);
+  }
+
+  function failModal(type, data, err) {
+    var old = DOC.getElementById('x4RcMask');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var m = DOC.createElement('div');
+    m.className = 'x4-pay-mask';
+    m.id = 'x4RcMask';
+    m.innerHTML =
+      '<div class="x4-pay x4-rc">' +
+      '<div class="x4-rc-h" style="background:#7F1D1D"><span class="x4-rc-ok" style="background:#FCA5A5;color:#7F1D1D">!</span><b>접수를 저장하지 못했습니다</b>' +
+        '<button type="button" class="x4-pay-x" data-rc="close">닫기 ✕</button></div>' +
+      '<div class="x4-rc-b">' +
+        '<div style="font-size:13px;font-weight:800;color:#334155;line-height:1.7">신청 내용은 화면에 그대로 남아 있습니다. 잠시 뒤 다시 눌러 주세요.<br>' +
+        '계속 안 되면 <b>' + esc(PAY.mail) + '</b> 로 성함·연락처·접수 항목을 보내 주시면 담당자가 직접 접수합니다.</div>' +
+        '<div style="font-size:12px;color:#64748B;font-weight:700;margin-top:8px">(' + esc((err && err.message) || '서버 연결 실패') + ')</div>' +
+        '<div class="x4-rc-acts"><button type="button" class="pri" data-rc="retry">다시 접수하기</button><button type="button" data-rc="close">닫기</button></div>' +
+      '</div></div>';
+    DOC.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-rc]') : null;
+      if (!b) { if (e.target === m) closePay(); return; }
+      var k = b.getAttribute('data-rc');
+      if (k === 'close') closePay();
+      else if (k === 'retry') { closePay(); submitLead(type, data); }
+    });
+  }
+
+  /* ── 접수 저장 + 공식 접수증 (화면 전체가 쓰는 단일 창구) ── */
+  function submitLead(type, data, opts) {
+    data = data || {};
+    opts = opts || {};
+    var body = leadBody(type, data);
+    if (!body.name || !body.contact) {
+      toast('이름과 연락처를 넣어 주세요.', true);
+      return Promise.resolve(null);
+    }
+    return postLead(body).then(function (lead) {
+      var meta = Object.assign({ type: type, name: body.name, contact: body.contact }, opts);
+      delete meta.modal;
+      officialReceipt(lead, meta);
+      return lead;
+    }).catch(function (e) {
+      failModal(type, data, e);
+      return null;
+    });
+  }
+
+  function leadBody(type, data) {
+    return {
+      type: type || 'apply',
+      name: String(data.name || '').slice(0, 40),
+      contact: String(data.contact || '').slice(0, 80),
+      contactType: String(data.contactType || '').slice(0, 20),
+      addr: String(data.addr || '').slice(0, 200),
+      caseNo: String(data.caseNo || '').slice(0, 120),
+      budget: String(data.budget || '').slice(0, 40),
+      amount: String(data.amount || '').slice(0, 40),
+      memo: String(data.memo || '').slice(0, 2000),
+      product: String(data.product || '').slice(0, 60),
+      page: String(global.location && global.location.href || '').slice(0, 300),
+      source: 'site'
+    };
+  }
+
+  /* ── 관리자 새 접수 배지 ── */
+  function seenAt() {
+    try { return Number(global.localStorage.getItem('llano_x4_seen_at') || 0) || 0; } catch (e) { return 0; }
+  }
+  function markSeen() {
+    try { global.localStorage.setItem('llano_x4_seen_at', String(Date.now())); } catch (e) {}
+    paintNewBadge(0);
+  }
+  function newLeadsCount() {
+    var t = seenAt();
+    if (!t) return ADMIN.leads.filter(function (l) { return (l.status || 'wait') === 'wait'; }).length;
+    return ADMIN.leads.filter(function (l) { return new Date(l.at || 0).getTime() > t; }).length;
+  }
+  function paintNewBadge(n) {
+    var tab = DOC.querySelector('#adminTabs [data-tab="leads"]');
+    if (tab) {
+      var old = tab.querySelector('.x4-newbadge');
+      if (n > 0) {
+        if (!old) { old = DOC.createElement('span'); old.className = 'x4-newbadge'; tab.appendChild(old); }
+        old.textContent = '새 ' + n;
+      } else if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+    var pill = DOC.getElementById('x4NewPill');
+    if (pill) {
+      pill.textContent = n > 0 ? '🔔 새 접수 ' + n + '건' : '새 접수 없음';
+      pill.className = 'x4-newpill' + (n > 0 ? ' on' : '');
+    }
+    var bar = DOC.getElementById('x4FlashBar');
+    if (n > 0 && !bar && ADMIN.leads.length) {
+      bar = DOC.createElement('div');
+      bar.id = 'x4FlashBar';
+      bar.className = 'x4-flashbar';
+      bar.textContent = '🔔 새 접수 ' + n + '건 — 눌러서 확인';
+      bar.onclick = function () {
+        var t = DOC.querySelector('#adminTabs [data-tab="leads"]');
+        if (t) t.click();
+        if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      };
+      DOC.body.appendChild(bar);
+    } else if (bar) {
+      if (n > 0) bar.textContent = '🔔 새 접수 ' + n + '건 — 눌러서 확인';
+      else if (bar.parentNode) bar.parentNode.removeChild(bar);
+    }
   }
 
   /* ═══════════════════════════════════════════════════════════════════
@@ -923,8 +1555,27 @@
 
   function onAuth() { setTimeout(scanLocks, 80); }
 
+  /* 정회원 가입으로 이어지는 모든 버튼 → 10초 결제창(카드·무통장·전화)으로 모읍니다. */
+  function bindPayEntry() {
+    try {
+      DOC.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-la="join"],.x4-join,#promoCta,#ctaMember,[data-eb-apply],[data-eb-pay]') : null;
+        if (!t) return;
+        e.preventDefault();
+        e.stopPropagation();
+        try { if (global.LLANO_AUTH && global.LLANO_AUTH.closeModal) global.LLANO_AUTH.closeModal(); } catch (x) {}
+        ['.la-mask', '.ds-eb-wrap'].forEach(function (sel) {
+          var el = DOC.querySelector(sel);
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+        });
+        openPay('');
+      }, true);
+    } catch (e) { /* 무시 */ }
+  }
+
   function init() {
     buildToolbar();
+    bindPayEntry();
     observeLocks();
     // 화면이 다시 그려져도(뷰 전환·템플릿 복제) 잠금을 계속 유지합니다.
     setInterval(function () { try { scanLocks(); } catch (e) {} }, 1500);
@@ -954,6 +1605,17 @@
 
   global.LLANO_X4 = {
     pushLead: pushLead,
+    submitLead: submitLead,
+    postLead: postLead,
+    openPay: openPay,
+    closePay: closePay,
+    showReceipt: officialReceipt,
+    printReceipt: printReceipt,
+    payConfig: PAY,
+    grantMember: grantMember,
+    checkMember: checkMember,
+    payLinks: PAY_LINKS,
+    typeLabel: TYPE_LABEL,
     openField: openField,
     runField: runField,
     startVoice: startVoice,

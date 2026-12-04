@@ -142,5 +142,122 @@
 .x4-pin-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#475569;font-weight:800;margin-bottom:10px}
 .x4-pin-line input{width:120px;height:36px;border:1.5px solid #CBD5E1;border-radius:9px;padding:0 10px;font-size:13px;font-family:inherit}
 
+/* ---------- 2026-12-04 · 정회원 10초 결제 · 공식 접수증 · 예시 급매 ---------- */
+.x4-pay-mask{position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(3px);z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;font-family:inherit}
+.x4-pay{width:min(520px,100%);background:#fff;border-radius:18px;box-shadow:0 26px 70px rgba(15,23,42,.4);overflow:hidden;margin:auto}
+.x4-pay-h{background:linear-gradient(135deg,#15803D,#166534);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.x4-pay-h b{font-size:17.5px;font-weight:900;letter-spacing:-.03em}
+.x4-pay-h .x4-pay-badge{background:#FDE68A;color:#7C2D12;font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 9px}
+.x4-pay-h .x4-pay-x{margin-left:auto;background:transparent;border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:900;cursor:pointer}
+.x4-pay-b{padding:15px 18px 18px;color:#0F172A;font-size:13px;line-height:1.65}
+.x4-pay-why{background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:11px;padding:10px 12px;font-size:13px;font-weight:800;color:#1E3A8A;margin-bottom:11px;line-height:1.55}
+.x4-pay-price{background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.x4-pay-price b{font-size:26px;font-weight:900;color:#15803D;letter-spacing:-.04em}
+.x4-pay-price s{font-size:13px;color:#475569;font-weight:800;margin-left:7px}
+.x4-pay-price span{display:block;font-size:12.5px;font-weight:800;color:#166534;margin-top:3px;line-height:1.55}
+.x4-pay-list{margin:0 0 12px;padding-left:18px;font-size:12.5px;font-weight:700;color:#334155;line-height:1.8}
+.x4-acct{background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.x4-acct-k{font-size:12px;font-weight:900;color:#475569;letter-spacing:.02em;margin-bottom:6px}
+.x4-acct-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.x4-acct-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:900;color:#0F172A;letter-spacing:.01em}
+.x4-acct-row button{border:1.5px solid #15803D;background:#fff;color:#15803D;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
+.x4-acct-row button:hover{background:#F0FDF4}
+.x4-acct-n{font-size:12.5px;font-weight:800;color:#334155;margin-top:5px}
+.x4-acct-tip{font-size:12px;font-weight:700;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:7px 9px;margin-top:8px;line-height:1.55}
+.x4-pay-form label{display:block;font-size:12.5px;font-weight:900;color:#1E293B;margin-bottom:10px}
+.x4-pay-form label i{color:#DC2626;font-style:normal}
+.x4-pay-form input[type=text],.x4-pay-form input[type=tel]{width:100%;height:42px;border:1.5px solid #94A3B8;border-radius:10px;padding:0 11px;font-size:14px;font-family:inherit;color:#0F172A;margin-top:5px;box-sizing:border-box}
+.x4-pay-form input:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 3px rgba(21,128,61,.16)}
+.x4-py2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.x4-pay-agree{display:flex!important;align-items:flex-start;gap:8px;font-size:12.2px!important;font-weight:700!important;color:#334155!important;line-height:1.55;margin:2px 0 8px!important}
+.x4-pay-agree input{width:18px;height:18px;margin-top:2px;accent-color:#15803D;flex:0 0 auto}
+.x4-pay-err{color:#B91C1C;font-size:12.2px;font-weight:900;min-height:16px;line-height:1.5}
+.x4-pay-submit{width:100%;border:0;border-radius:11px;background:#15803D;color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:14px 12px;cursor:pointer;letter-spacing:-.02em;box-shadow:0 12px 24px -14px rgba(21,128,61,.9)}
+.x4-pay-submit:hover{background:#166534}
+.x4-pay-submit:disabled{background:#94A3B8;box-shadow:none;cursor:default}
+.x4-pay-note{font-size:11.5px;font-weight:700;color:#64748B;margin-top:9px;line-height:1.6}
+.x4-pay-foot{font-size:11.5px;color:#64748B;font-weight:700;text-align:center;margin-top:6px}
+.x4-step.hidden{display:none!important}
+.x4-pick-h{font-size:14px;font-weight:900;color:#0F172A;letter-spacing:-.02em;margin:2px 0 10px}
+.x4-pick{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:2px solid #CBD5E1;background:#fff;border-radius:14px;padding:14px 15px;margin-bottom:9px;cursor:pointer;font-family:inherit;transition:.14s}
+.x4-pick:hover{border-color:#15803D;box-shadow:0 10px 22px -16px rgba(21,128,61,.9)}
+.x4-pick .x4-pick-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:0 0 auto;background:#F1F5F9}
+.x4-pick.card .x4-pick-ic{background:#EFF6FF}
+.x4-pick.bank .x4-pick-ic{background:#F0FDF4}
+.x4-pick.call .x4-pick-ic{background:#FFF7ED}
+.x4-pick .x4-pick-tx{min-width:0;flex:1}
+.x4-pick .x4-pick-tx b{display:block;font-size:16.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.x4-pick .x4-pick-tx em{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#475569;margin-top:3px;line-height:1.5;word-break:break-all}
+.x4-pick .x4-pick-go{font-size:22px;font-weight:900;color:#94A3B8;flex:0 0 auto}
+.x4-pick-minirow{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 8px}
+.x4-pick-mini{flex:1 1 auto;text-align:center;text-decoration:none;border:1.5px solid #CBD5E1;background:#F8FAFC;color:#1E293B;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:900}
+.x4-pick-mini.toss{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.x4-pick-mini.kakao{background:#FEF9C3;color:#713F12;border-color:#FDE047}
+.x4-back{border:0;background:transparent;color:#1D4ED8;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;padding:0 0 9px;text-decoration:underline;text-underline-offset:3px}
+.x4-acct-code-big{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:27px;font-weight:900;color:#0F172A;letter-spacing:.01em;line-height:1.25;word-break:break-all;margin:2px 0 4px}
+.x4-copybig{display:block;width:100%;margin:8px 0 4px;border:2px solid #15803D;background:#F0FDF4;color:#14532D;border-radius:11px;padding:13px 12px;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.x4-copybig:hover{background:#DCFCE7}
+.x4-acct-pending{background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:11px;padding:12px 13px;font-size:13px;font-weight:800;color:#9A3412;line-height:1.7;margin-bottom:12px}
+.x4-acct-pending b{color:#7C2D12;font-weight:900}
+.x4-pay-sel{width:100%;height:42px;border:1.5px solid #94A3B8;border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:#0F172A;margin-top:5px;background:#fff;box-sizing:border-box}
+.x4-mcode{display:inline-flex;align-items:center;gap:4px;background:#F0FDF4;border:1.5px solid #86EFAC;color:#14532D;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;font-family:ui-monospace,Menlo,monospace}
+.x4-lead-f button.ok{background:#15803D !important;color:#fff !important;border-color:#15803D !important}
+
+/* 공식 접수증 */
+.x4-rc{width:min(560px,100%)}
+.x4-rc-h{background:#0F172A;color:#fff;padding:17px 20px;display:flex;align-items:center;gap:9px}
+.x4-rc-h .x4-rc-ok{width:26px;height:26px;border-radius:50%;background:#22C55E;color:#052E16;display:grid;place-items:center;font-weight:900;font-size:15px;flex:0 0 auto}
+.x4-rc-h b{font-size:17px;font-weight:900;letter-spacing:-.03em}
+.x4-rc-h .x4-pay-x{margin-left:auto;background:transparent;border:1.5px solid #475569;color:#E2E8F0;border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:900;cursor:pointer}
+.x4-rc-b{padding:16px 18px 18px}
+.x4-rc-num{background:#ECFDF5;border:2px solid #15803D;border-radius:12px;padding:12px 14px;margin-bottom:13px;text-align:center}
+.x4-rc-num span{display:block;font-size:11.5px;font-weight:900;color:#166534;letter-spacing:.06em}
+.x4-rc-num b{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:25px;font-weight:900;color:#14532D;letter-spacing:.02em;margin-top:4px;word-break:break-all}
+.x4-rc-tbl{width:100%;border-collapse:collapse;font-size:12.8px}
+.x4-rc-tbl th,.x4-rc-tbl td{border-bottom:1px solid #E2E8F0;padding:9px 4px;text-align:left;vertical-align:top;line-height:1.6}
+.x4-rc-tbl th{width:82px;color:#475569;font-weight:900;white-space:nowrap}
+.x4-rc-tbl td{color:#0F172A;font-weight:800;word-break:break-all}
+.x4-rc-tbl td small{display:block;font-size:11.5px;color:#64748B;font-weight:700;margin-top:2px}
+.x4-rc-reply{background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:800;color:#9A3412;line-height:1.6;margin:12px 0 0}
+.x4-rc-reply b{color:#7C2D12;font-weight:900}
+.x4-rc-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.x4-rc-acts button{flex:1 1 auto;border:1.5px solid #CBD5E1;background:#fff;color:#334155;border-radius:10px;padding:11px 12px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.x4-rc-acts button.pri{background:#0F172A;color:#fff;border-color:#0F172A}
+.x4-rc-acts button:hover{background:#F1F5F9}
+.x4-rc-acts button.pri:hover{background:#1E293B}
+.x4-rc-foot{font-size:11.5px;color:#64748B;font-weight:700;line-height:1.6;margin-top:10px;text-align:center}
+
+/* 예시 시뮬레이션 카드 */
+.bq-exbadge{display:inline-flex;align-items:center;gap:4px;background:#FEF3C7;color:#92400E;border:1.5px dashed #F59E0B;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900;letter-spacing:-.01em}
+.bq-item.bq-ex{background:#FFFDF5;border:1.5px dashed #F59E0B}
+.bq-item.bq-ex .bq-name{color:#78350F}
+.bq-emptyline{grid-column:1/-1;background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:12px;padding:13px 15px;font-size:12.8px;font-weight:800;color:#475569;line-height:1.6}
+.bq-sec{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:4px 0 -2px;font-size:12.5px;font-weight:900;color:#92400E}
+.bq-sec:after{content:"";flex:1;height:1px;background:#FDE68A}
+.x4-ex-modal{width:min(460px,100%)}
+
+/* 관리자 새 접수 배지 */
+.x4-newbadge{display:inline-flex;align-items:center;gap:4px;background:#DC2626;color:#fff;border-radius:999px;font-size:11px;font-weight:900;padding:2px 7px;margin-left:6px;letter-spacing:-.01em}
+.x4-newpill{display:inline-flex;align-items:center;gap:6px;background:#FEF2F2;border:1.5px solid #FECACA;color:#B91C1C;border-radius:999px;font-size:12px;font-weight:900;padding:5px 11px}
+.x4-newpill.on{background:#DC2626;color:#fff;border-color:#DC2626;animation:x4pulse 1.4s infinite}
+.x4-flashbar{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:9400;background:#DC2626;color:#fff;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:900;box-shadow:0 18px 40px -18px rgba(220,38,38,.9);cursor:pointer;max-width:90vw;text-align:center;line-height:1.5}
+
+/* 접수증 인쇄 */
+#x4PrintDoc{display:none}
+@media print{
+  body.x4-printing>*:not(#x4PrintDoc){display:none !important}
+  body.x4-printing #x4PrintDoc{display:block !important;font-family:'Pretendard','Malgun Gothic',sans-serif;color:#000;padding:0}
+  .x4-toolbar,.x4-sheet-mask,.x4-lock-veil,.x4-facts,.x4-pay-mask,.x4-flashbar{display:none !important}
+  .x4-lockedbox{filter:none !important}
+}
+#x4PrintDoc .x4p-sheet{border:1.5px solid #0F172A;border-radius:6px;padding:22px 24px;max-width:720px;margin:0 auto}
+#x4PrintDoc h1{font-size:20px;margin:0 0 3px;letter-spacing:-.03em}
+#x4PrintDoc .x4p-sub{font-size:11.5px;color:#334155;margin:0 0 14px}
+#x4PrintDoc .x4p-num{border:1.5px solid #0F172A;border-radius:4px;padding:9px 12px;font-family:ui-monospace,Menlo,monospace;font-size:19px;font-weight:900;letter-spacing:.03em;margin-bottom:14px}
+#x4PrintDoc table{width:100%;border-collapse:collapse;font-size:12px}
+#x4PrintDoc th,#x4PrintDoc td{border:1px solid #94A3B8;padding:7px 9px;text-align:left;vertical-align:top;line-height:1.55}
+#x4PrintDoc th{width:96px;background:#F1F5F9;font-weight:900}
+#x4PrintDoc .x4p-foot{margin-top:14px;font-size:10.5px;color:#334155;line-height:1.6}
+
 /* 인쇄 시 화면 도구는 숨깁니다 */
 @media print{.x4-toolbar,.x4-sheet-mask,.x4-lock-veil,.x4-facts{display:none !important}.x4-lockedbox{filter:none !important}}
