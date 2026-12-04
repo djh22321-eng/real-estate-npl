@@ -2218,6 +2218,15 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
 
 </style>
 <link rel="stylesheet" href="./src/llano_x4.css?v=20261204h">
+<!-- ===== 앱 설치(PWA) : 매니페스트·아이콘·설치 버튼 (2026-12-04) ===== -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="라노">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="./src/pwa-install.css?v=20261204">
 </head>
 <body>
 <div class="app">
@@ -2334,6 +2343,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
           <button class="btn sm" id="btn-export">내보내기</button>
           <button class="btn sm" id="btn-import">가져오기</button>
           <a class="btn sm llano-home" id="btn-llano-home" href="./index.html" title="LLANO 24시 자동영업 포털 홈으로 이동">🏠 LLANO 홈</a>
+          <button type="button" class="pwa-mini" data-pwa-install title="라노 앱을 휴대폰 홈 화면에 설치">📲 앱 설치</button>
           <button class="btn primary sm" id="btn-new">+ 물건 등록</button>
         </div>
       </div>
@@ -22116,5 +22126,6 @@ body{background:#F4F6F7;color:#0F1B26}
 </script>
 <!-- APT_RANK_END -->
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
+<script src="./src/pwa-install.js?v=20261204" defer></script>
 </body>
 </html>
