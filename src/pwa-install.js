@@ -74,6 +74,8 @@
           '<div class="pwa-hint">PC에서는 휴대폰처럼 전체 화면 창으로 열려, 다른 창과 섞이지 않고 편하게 쓸 수 있습니다.</div>' +
         '</div>' +
         '<button class="pwa-play" type="button" data-pwa-play aria-disabled="true">▶ 플레이 스토어 정식 출시 준비 중</button>' +
+        '<div class="pwa-law">라노는 접수·정회원 이용 때 이름·연락처·이메일·입금자명만 받고 AES-256으로 암호화합니다. ' +
+          '<a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기 →</a></div>' +
       '</div>';
     document.body.appendChild(box);
 
