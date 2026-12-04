@@ -2440,7 +2440,7 @@ small{font-size:13px}
         <button type="button" class="bdseg" data-r="강원·제주">강원·제주</button>
       </div>
       <span class="bq-count" id="bqCount">등록 <b>0</b>건</span>
-      <a class="bdbtn bdbtn-line bdbtn-sm" href="#bqForm" id="bqJump">✍️ 급매물 등록하기</a>
+      <a class="bdbtn bdbtn-solid bdbtn-sm" href="#bqForm" id="bqJump">+ 내 급매물 30초 등록하기</a>
     </div>
 
     <div class="bq-grid">
@@ -8855,8 +8855,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<span class="bq-kind">' + esc(e.kind) + '</span>' +
       '<span class="bq-when">' + esc(e.region) + '</span></div>' +
       '<h4 class="bq-name">' + esc(e.addr) + '</h4>' +
-      '<div class="bq-price" style="color:#B45309">시세 ' + wonShort(e.market) + ' → 급매가 <b>' + wonShort(e.price) + '</b>' +
-      (d ? ' <em style="color:#B45309">(' + d + '% 낮게)</em>' : '') + '</div>' +
+      '<div class="bq-exline">시세 <s>' + wonShort(e.market) + '</s> → 급매가</div>' +
+      '<div class="bq-price" style="color:#B45309">' + wonShort(e.price) +
+      (d ? '<em style="color:#B45309">시세보다 ' + d + '% 낮게</em>' : '') + '</div>' +
       (e.memo ? '<p class="bq-memo">' + esc(e.memo) + '</p>' : '') +
       '<div class="bq-foot"><button type="button" class="bdbtn bdbtn-solid bdbtn-sm" data-exopen="' + e.id + '">상세 보기 ›</button></div>' +
       '</article>';

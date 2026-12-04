@@ -261,3 +261,6 @@
 
 /* 인쇄 시 화면 도구는 숨깁니다 */
 @media print{.x4-toolbar,.x4-sheet-mask,.x4-lock-veil,.x4-facts{display:none !important}.x4-lockedbox{filter:none !important}}
+.bq-exline{font-size:13px;font-weight:800;color:#92400E;line-height:1.5}
+.bq-exline s{color:#B45309;font-weight:800}
+.bq-item.bq-ex .bq-foot .bdbtn{width:auto}

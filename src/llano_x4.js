@@ -1004,6 +1004,12 @@
   }
 
   function payMask() { return DOC.getElementById('x4PayMask'); }
+  /* 결제창만 닫습니다 — 방금 뜬 공식 접수증(#x4RcMask)은 남겨 둡니다. */
+  function closePayCard() {
+    var m = payMask();
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+    if (!DOC.getElementById('x4RcMask')) { try { DOC.body.classList.remove('no-scroll'); } catch (e) {} }
+  }
   function closePay() {
     var m = payMask();
     if (m && m.parentNode) m.parentNode.removeChild(m);
@@ -1200,7 +1206,7 @@
           ['결제 방법', '신용 · 체크카드 (담당자가 결제 링크 문자 발송)'],
           ['신청자', name + ' · ' + phone]
         ]
-      }).then(function (lead) { busy(btn, false, '💳 카드 결제 링크 받기 (문자 · 전화 안내)'); if (lead) closePay(); });
+      }).then(function (lead) { busy(btn, false, '💳 카드 결제 링크 받기 (문자 · 전화 안내)'); if (lead) closePayCard(); });
     };
 
     /* 무통장 입금 확인 */
@@ -1231,7 +1237,7 @@
           ['입금 금액', PAY.price],
           ['입금자명', name + ' (연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) + ')']
         ]
-      }).then(function (lead) { busy(btn, false, '💰 입금 완료 확인 · 정회원 신청'); if (lead) closePay(); });
+      }).then(function (lead) { busy(btn, false, '💰 입금 완료 확인 · 정회원 신청'); if (lead) closePayCard(); });
     };
 
     /* 전화 가입 요청 */
@@ -1258,7 +1264,7 @@
           ['신청자', name + ' · ' + phone],
           ['희망 시간', when || '아무 때나']
         ]
-      }).then(function (lead) { busy(btn, false, '📞 전화로 가입 신청하기 (연락처만)'); if (lead) closePay(); });
+      }).then(function (lead) { busy(btn, false, '📞 전화로 가입 신청하기 (연락처만)'); if (lead) closePayCard(); });
     };
   }
   /* ── 정회원 승인 확인 · 자동 활성화 ── */
