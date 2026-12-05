@@ -2341,6 +2341,8 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
 <meta name="apple-mobile-web-app-title" content="라노">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="./src/pwa-install.css?v=20261205a">
+<!-- 2026-12-05 : 주소 붙여쓰기 정규화 + 경매·실거래 '다른 동·리' 차단 (회진리56 → 회진리 56) -->
+<script src="./src/llano_addr_guard.js?v=20261205i"></script>
 </head>
 <body>
 <div class="app">
@@ -17138,6 +17140,9 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
       });
       if (parts.length) tradeHtml = `<div style="margin-top:8px;font-size:12.5px;line-height:1.8">📊 <b>실거래</b> — ${parts.join('<br>· ')}</div>`;
       else tradeHtml = `<div class="note" style="margin-top:8px">이 지번의 최근 6개월 실거래 신고가 없습니다.</div>`;
+      /* 2026-12-05 : 다른 동·리(시·군·구 전체) 자료를 이 물건의 시세로 오해하지 않도록 안내를 붙입니다. */
+      const scNote = (window.LLANO_ADDR_GUARD && window.LLANO_ADDR_GUARD.scopeNote) ? window.LLANO_ADDR_GUARD.scopeNote(j) : '';
+      if (scNote) tradeHtml += `<div class="tiny" style="margin-top:6px;color:#8A5A00;font-weight:700">※ ${esc(scNote)}</div>`;
     }
     const ob = j.onbid && j.onbid.ok && (j.onbid.items || []).find((x) => x.sameJibun);
     return `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--blue)">
@@ -19649,7 +19654,7 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
   'use strict';
 
   var PYEONG = 3.305785;
-  var CACHE_KEY = 'llanoLookupCacheV1';
+  var CACHE_KEY = 'llanoLookupCacheV2';   // 2026-12-05 : 주소·경매 오매칭 수정 전 캐시(V1)는 쓰지 않습니다
   var LAST_KEY = 'llanoLastAddr';
   var MAX_AGE = 6 * 60 * 60 * 1000;         // 6시간 안에 조회한 주소는 캐시 재사용
 
@@ -22639,7 +22644,7 @@ body{background:#F4F6F7;color:#0F1B26}
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261205h" defer></script>
+<script src="./src/llano_report.js?v=20261205i" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 </body>

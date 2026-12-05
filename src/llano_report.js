@@ -763,6 +763,11 @@
     var html = secHead(4, '시세 · 실거래 근거', 'Valuation');
     var left = '<div>' + aiBox(c) + '</div>';
     var right = '';
+    var scopeN = '';
+    try {
+      var gd = global.LLANO_ADDR_GUARD;
+      if (gd && gd.scopeNote) scopeN = gd.scopeNote(c.j);
+    } catch (eS) { scopeN = ''; }
     if (st) {
       var s = st.stat;
       var scope = st.level === 'jibun' ? '같은 지번 ' + comma(num(s.count)) + '건' : '같은 동 ' + comma(num(s.count)) + '건';
@@ -776,6 +781,7 @@
       ]);
     } else {
       right = kvTable([[(TYPE_META[c.type] || {}).label + ' 실거래', noData('최근 6개월 신고 없음 · 국토부 실거래가에서 확인')]]);
+      if (scopeN) right += '<p class="rp-note" style="color:#8A5A00;font-weight:800">※ ' + esc(scopeN) + '</p>';
     }
     html += '<div class="rp-two">' + left + '<div>' + right + '</div></div>';
     html += recentTable(c, st);
@@ -1105,6 +1111,11 @@
   function html(j, opt) {
     opt = opt || {};
     if (!j || j.ok !== true) return '';
+    /* 2026-12-05 : 다른 동·리 경매·실거래가 이 물건의 값으로 섮지 않도록 여기서 한 번 더 검증합니다. */
+    try {
+      var gd = global.LLANO_ADDR_GUARD;
+      if (gd && gd.sanitize) j = gd.sanitize(j, j.addr || (j.geo && (j.geo.input || j.geo.caseNo)) || '');
+    } catch (eG) { /* 무시 */ }
     ensureCss(); bind();
     var c = ctxOf(j, opt);
     var key = String(c.addr);
