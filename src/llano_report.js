@@ -178,8 +178,8 @@
         '<div class="lr-head-l">' +
           '<div class="lr-brand">' + logoSvg(30) + '<span>Property Research Report</span></div>' +
           '<h2>LLANO 종합 리포트</h2>' +
-          '<div class="lr-sub">' + esc(addr) + (jibunAddr && jibunAddr !== addr ? ' · <em>' + esc(jibunAddr) + '</em>' : '') + '</div>' +
-          '<div class="lr-sub2">AI 추정 감정가 · 실거래(주거·토지·상업) · 주변 시세 · 건축물대장 · 공시지가 · ' + esc(atTxt(j.fetchedAt)) + ' 조회</div>' +
+          '<div class="lr-addr">' + esc(addr) + (jibunAddr && jibunAddr !== addr ? ' · <em>' + esc(jibunAddr) + '</em>' : '') + '</div>' +
+          '<div class="lr-addr2">AI 추정 감정가 · 실거래(주거·토지·상업) · 주변 시세 · 건축물대장 · 공시지가 · ' + esc(atTxt(j.fetchedAt)) + ' 조회</div>' +
         '</div>' +
         (hasAI
           ? '<div class="lr-stamp"><b>' + esc(perPyeongTxt(ap.perPyeong)) + '</b><span>평당 · AI 추정</span></div>'
@@ -317,9 +317,9 @@
       '.lr-brand .lr-logo{height:30px;width:auto;display:block;flex:0 0 auto}',
       '.lr-brand span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.5px;letter-spacing:.16em;color:var(--lr-faint);font-weight:700;text-transform:uppercase;padding-left:11px;border-left:1px solid var(--lr-line2)}',
       '.lr-head h2{font-size:21px;line-height:1.28;letter-spacing:-.04em;font-weight:800;margin:0 0 3px;color:var(--lr-navy)}',
-      '.lr-sub{font-size:12.5px;color:var(--lr-muted);font-variant-numeric:tabular-nums}',
-      '.lr-sub em{font-style:normal;color:var(--lr-faint)}',
-      '.lr-sub2{font-size:11.5px;color:var(--lr-faint);margin-top:2px}',
+      '.lr-addr{font-size:12.5px;color:var(--lr-muted);font-variant-numeric:tabular-nums;line-height:1.5}',
+      '.lr-addr em{font-style:normal;color:var(--lr-faint)}',
+      '.lr-addr2{font-size:11.5px;color:var(--lr-faint);margin-top:2px}',
       '.lr-stamp{flex:0 0 auto;border:1px solid #CFE2D5;background:#FAFBF6;padding:8px 12px;text-align:center;min-width:104px;align-self:flex-start}',
       '.lr-stamp b{display:block;font-size:15px;color:var(--lr-green);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.lr-stamp span{display:block;font-family:ui-monospace,Menlo,monospace;font-size:8.5px;color:#4C7D5B;letter-spacing:.08em;margin-top:1px}',
@@ -403,7 +403,7 @@
       'html.lr-printmode #llano-rpt-print .lr-head{padding-bottom:9px}',
       'html.lr-printmode #llano-rpt-print .lr-head h2{font-size:18px;margin-bottom:2px}',
       'html.lr-printmode #llano-rpt-print .lr-brand{margin-bottom:5px}',
-      'html.lr-printmode #llano-rpt-print .lr-sub2{font-size:10px}',
+      'html.lr-printmode #llano-rpt-print .lr-addr2{font-size:10px}',
       'html.lr-printmode #llano-rpt-print .lr-sum{padding:8px 11px;margin-top:8px}',
       'html.lr-printmode #llano-rpt-print .lr-sum-v{font-size:18px;margin:2px 0 1px}',
       'html.lr-printmode #llano-rpt-print .lr-warn{padding:9px 11px;margin-top:9px}',
