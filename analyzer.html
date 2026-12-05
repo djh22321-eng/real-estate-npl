@@ -14869,7 +14869,9 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
         let auth = false;
         try { auth = !!(window.LLANO_AUTH && LLANO_AUTH.isAuthorized && LLANO_AUTH.isAuthorized()); } catch (err) { auth = false; }
         const caseLike = /타경|타법|타채|타경매|\d{4}\s*[-–]\s*\d+/.test(q);
-        if (auth && caseLike) {
+        /* 2026-12-05 : 정회원이 주소를 넣으면 사건번호 여부와 관계없이 5종 계산기로 보내
+           같은 5쪽 리서치 리포트(rp-doc)가 바로 나오게 합니다. (통합검색은 왼쪽 메뉴에 그대로) */
+        if (auth) {
           showView('calc5');
           syncHash('calc5');
           setTimeout(() => {
