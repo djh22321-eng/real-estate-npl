@@ -1575,6 +1575,15 @@ html{scroll-padding-top:150px}
 .bl-srcmsg.hidden{display:none}
 .bl-srcmsg b{font-weight:900}
 .bl-srcmsg ul{margin:5px 0 0;padding-left:16px}
+/* 시세를 못 넣었을 때 — 확인 링크 · 직접 입력 버튼 (2026-12-05) */
+.bl-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bl-links a,.bl-links button{
+  display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(15,23,42,.14);background:#fff;color:#1E293B;
+  border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;text-decoration:none;
+}
+.bl-links a:hover,.bl-links button:hover{border-color:#1B6B2E;color:#1B6B2E;background:#F1FBF5}
+.bl-links button{background:#0F172A;border-color:#0F172A;color:#fff}
+.bl-links button:hover{background:#1E293B;color:#fff}
 .bl-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .bl-in .bdseg{padding:6px 11px;font-size:12px;border-radius:8px}
 .bl-out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -2187,25 +2196,15 @@ small{font-size:13px}
 
           <div class="ao-spane" data-aopane="addr">
             <div class="ao-sline">
-              <input id="hubQ" type="text" placeholder="지번·도로명 주소 (예: 서울 강남구 테헤란로 152)" autocomplete="off" aria-label="주소 또는 사건번호">
+              <input id="hubQ" type="text" placeholder="지번·도로명 주소 또는 사건번호" autocomplete="off" aria-label="주소 또는 사건번호">
               <button type="button" class="ao-sbtn" id="hubGo">🔎 검색</button>
-            </div>
-            <div class="ao-chips">
-              <button type="button" data-hubq="서울 강남구 테헤란로 152">서울 테헤란로 152</button>
-              <button type="button" data-hubq="인천 연수구 선학동 340 8동 502호">선학동 340 8동 502호</button>
-              <button type="button" data-hubq="부산 해운대구 우동 1408">부산 우동 1408</button>
             </div>
           </div>
 
           <div class="ao-spane" data-aopane="case">
             <div class="ao-sline">
-              <input id="aoCaseQ" type="text" placeholder="사건번호 입력 (예: 2025타경838, 2026타경344)" autocomplete="off" aria-label="사건번호">
+              <input id="aoCaseQ" type="text" placeholder="사건번호를 입력하세요" autocomplete="off" aria-label="사건번호">
               <button type="button" class="ao-sbtn" id="aoCaseGo">⚖️ 조회</button>
-            </div>
-            <div class="ao-chips">
-              <button type="button" data-aocase="2025타경838">2025타경838</button>
-              <button type="button" data-aocase="2026타경344">2026타경344</button>
-              <button type="button" data-aocase="2026타경5279">2026타경5279</button>
             </div>
           </div>
         </div>
@@ -2587,7 +2586,7 @@ small{font-size:13px}
         <div class="bdfield bl-src-f">
           <label for="blAddr">주소만 넣으면 시세를 자동으로 채웁니다</label>
           <div class="bl-src-row">
-            <input id="blAddr" type="text" placeholder="예: 인천 연수구 선학동 340 8동 502호" autocomplete="off">
+            <input id="blAddr" type="text" placeholder="도로명·지번 주소" autocomplete="off">
             <button type="button" id="blLookup">🔎 시세 불러오기</button>
           </div>
           <span class="bdhint">국토부 실거래(같은 지번·같은 평형) 중위 시세를 <b>담보 시세</b> 칸에 넣고, 바로 아래 1금융·2금융·단기 한도와 월 이자까지 다시 계산합니다.</span>
@@ -3172,14 +3171,8 @@ small{font-size:13px}
     <div class="f1-card" id="f1Card">
       <div class="f1-step"><span class="f1-no">1</span><div><b>주소·사건번호 팩트 조회</b><em>공공데이터 사실만 · 도로명 주소 자동 변환</em></div></div>
       <div class="f1-form">
-        <input class="f1-inp" id="f1Addr" type="text" placeholder="도로명·지번 주소 또는 사건번호 (예: 서울 강남구 테헤란로 152)" autocomplete="off" aria-label="주소 또는 사건번호">
+        <input class="f1-inp" id="f1Addr" type="text" placeholder="도로명·지번 주소 또는 사건번호를 입력하세요" autocomplete="off" aria-label="주소 또는 사건번호">
         <button class="f1-run" id="f1Run" type="button">🔎 조회</button>
-      </div>
-      <div class="f1-quick" aria-label="예시 주소">
-        <button type="button" data-f1ex="서울 강남구 테헤란로 152">서울 테헤란로 152</button>
-        <button type="button" data-f1ex="인천 연수구 선학동 340 8동 502호">선학동 340 8동 502호</button>
-        <button type="button" data-f1ex="부산 해운대구 우동 1408">부산 우동 1408</button>
-        <button type="button" data-f1ex="2026타경344">사건번호 2026타경344</button>
       </div>
       <div class="f1-out" id="f1Out" aria-live="polite">
         <div class="f1-empty">주소를 넣고 <b>[🔎 조회]</b>를 누르면 — 건물명·주용도·면적·사용승인일·실거래 표·공매가 여기에 나옵니다.</div>
@@ -3717,7 +3710,7 @@ small{font-size:13px}
     state.addr = addr;
     if (!addr) {
       render(null);
-      renderSrc({ level: 'warn', msg: '주소를 넣어 주세요. 예: 인천 연수구 선학동 340 8동 502호' });
+      renderSrc({ level: 'warn', msg: '주소를 넣어 주세요. 도로명·지번 주소 또는 사건번호를 입력하면 됩니다.' });
       if (addrEl) try { addrEl.focus(); } catch (e) {}
       return;
     }
@@ -4047,12 +4040,12 @@ small{font-size:13px}
   function run() {
     var raw = String(addrEl.value || '').replace(/\s+/g, ' ').trim();
     if (!raw) {
-      setWarn('주소나 사건번호를 넣어 주세요. 예: <b>서울 강남구 테헤란로 152</b> · <b>인천 연수구 선학동 340 8동 502호</b> · <b>2026타경344</b>');
+      setWarn('주소나 사건번호를 넣어 주세요. <b>도로명 + 건물번호</b> · <b>지번 주소</b> · <b>사건번호(2026타경0000)</b> 중 하나면 됩니다.');
       try { addrEl.focus(); } catch (e) { }
       return;
     }
     if (/(대로|로|길)\s*$/.test(raw) && !/\d/.test(raw)) {
-      setWarn('🛣️ <b>도로명만으로는 조회할 수 없습니다.</b> 도로명 뒤에 <b>건물번호</b>까지 넣어 주세요.<br><span style="font-size:13.5px">예: 서울 강남구 <b>테헤란로 152</b> · 인천 연수구 <b>원인재로 88</b></span>');
+      setWarn('🛣️ <b>도로명만으로는 조회할 수 없습니다.</b> 도로명 뒤에 <b>건물번호</b>까지 넣어 주세요.');
       try { addrEl.focus(); } catch (e) { }
       return;
     }
@@ -9304,6 +9297,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var LOAN_API = 'https://llano-api.djh22321.workers.dev';
     var blAddrEl = $('#blAddr'), blBtn = $('#blLookup'), blMsg = $('#blSrcMsg');
     var blCache = {};
+    var blAutoPrice = null;      // 자동으로 채운 시세(다른 주소 조회 실패 시 지움)
     function blMsgSet(level, html, lines) {
       if (!blMsg) return;
       blMsg.className = 'bl-srcmsg' + (level ? ' ' + level : '');
@@ -9342,10 +9336,32 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       }
       return null;
     }
+    /* 같은 지번에 상가·오피스 동이 섞인 주거 단지인지 봅니다(예: 대치동 316 은마아파트 + 은마상가).
+       2026-12-05 : 건축물대장 표제부가 상가로 잡혀 marketAllowed=false가 내려와도,
+       주거용 동이 있거나 같은 지번 주거 실거래가 있으면 시세를 막지 않습니다. */
+    function blResiDongs(b) {
+      var by = (b && b.byName) || {};
+      var out = [];
+      Object.keys(by).forEach(function (n) {
+        var v = by[n] || {};
+        var txt = String(n) + ' ' + String(v.purps || '') + ' ' + String(v.mainPurps || '');
+        var hh = Number(v.hhld || v.hhldCnt || 0);
+        if (hh > 0 || /아파트|공동주택|오피스텔|다세대|연립|주상복합|도시형생활|기숙사/.test(txt)) out.push(n);
+      });
+      return out;
+    }
+    function blLinks(addr) {
+      var q = encodeURIComponent(addr);
+      return '<div class="bl-links">' +
+        '<a href="https://new.land.naver.com/search?query=' + q + '" target="_blank" rel="noopener">🏠 네이버부동산 시세</a>' +
+        '<a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">📊 국토부 실거래가</a>' +
+        '<a href="https://www.eum.go.kr/" target="_blank" rel="noopener">🗺️ 토지이음(용도·공시지가)</a>' +
+        '<button type="button" class="bl-focus-price">✏️ 시세 직접 입력</button></div>';
+    }
     function blLookupRun() {
       var addr = String((blAddrEl && blAddrEl.value) || '').replace(/\s+/g, ' ').trim();
       if (!addr) {
-        blMsgSet('warn', '주소를 넣어 주세요. 예: 인천 연수구 선학동 340 8동 502호');
+        blMsgSet('warn', '주소를 넣어 주세요. 도로명·지번 주소면 됩니다.');
         try { blAddrEl.focus(); } catch (e) {}
         return;
       }
@@ -9362,28 +9378,79 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           var kind = blKindOf(j);
           blSetType(kind);
           var area = (u && u.unitArea) ? Number(u.unitArea) : 0;
-          var lines = ((j && j.summary && j.summary.lines) || []).slice(0, 4);
+          var linesAll = ((j && j.summary && j.summary.lines) || []).slice(0, 5);
+          var aptTk = blPickTrade(j, area, '아파트');
+          var aptSame = !!(aptTk && aptTk.median && (aptTk.level === 'unit' || aptTk.level === 'jibun' || aptTk.level === 'jibun-pp'));
+          var resiDongs = blResiDongs(b);
+          var clearAutoPrice = function () {
+            var priceEl = $('#blPrice');
+            if (priceEl && blAutoPrice && String(priceEl.value).replace(/[^\d]/g, '') === String(blAutoPrice)) priceEl.value = '';
+            blAutoPrice = null;
+            var hintEl = $('#blPriceHint');
+            if (hintEl) hintEl.textContent = '직접 입력 필요 — 위 링크에서 시세를 확인하세요';
+          };
+          var fillPrice = function (tk, extraNote) {
+            var price = Math.round(tk.median / 10000) * 10000;
+            var priceEl = $('#blPrice');
+            if (priceEl) priceEl.value = price.toLocaleString('ko-KR');
+            blAutoPrice = String(price);
+            var hintEl = $('#blPriceHint');
+            if (hintEl) {
+              hintEl.innerHTML = '국토부 ' + tk.label + ' · ' + (tk.level === 'unit' ? '같은 지번·같은 평형 ' + tk.count + '건' :
+                tk.level === 'jibun-pp' ? '같은 지번 ' + tk.count + '건 평당가 환산' : tk.level === 'jibun' ? '같은 지번 ' + tk.count + '건' : '동 전체 ' + tk.count + '건') + ' 중위';
+            }
+            calcLoan();
+            return price;
+          };
+          /* ① 상가 동이 섞인 주거 단지 — 주거 실거래로 담보 시세를 채웁니다. */
+          if (nonResi && (aptSame || resiDongs.length)) {
+            /* 중계 서버 요약의 '비주거라 자동 대입 안 함' 문구는 이 경우 맞지 않아 뺍니다. */
+            var lines = linesAll.filter(function (x) { return !/비주거|상업·업무용|자동 대입하지 않았습니다/.test(x); }).slice(0, 4);
+            blSetType('아파트');
+            var mix = resiDongs.length
+              ? '이 지번에는 주거용 동(' + resiDongs.slice(0, 3).join(', ') + (resiDongs.length > 3 ? ' 외 ' + (resiDongs.length - 3) + '동' : '') + ')과 상가 동이 함께 있어, '
+              : '';
+            if (aptTk && aptTk.median) {
+              var pr = fillPrice(aptTk);
+              blMsgSet('ok', '<b>' + mix + '같은 지번 주거 실거래로 담보 시세 ' + wonShort(pr) + '을 넣었습니다.</b> ' +
+                (u && u.unitArea ? '전용 ' + u.unitArea + '㎡ · ' : '') +
+                '아래 1금융·2금융·단기 브릿지·개인 사채 한도와 월 이자를 바로 다시 계산했습니다.' +
+                (resiDongs.length ? '<br><span style="font-weight:700">건축물대장 표제부에 상가 동이 포함되어 있어 주용도는 ' + (b && b.mainPurps ? b.mainPurps : '비주거') + '로 표시됩니다 — 동·호를 함께 적으면 그 호 전용면적으로 더 정확해집니다.</span>' : ''), lines);
+            } else {
+              clearAutoPrice();
+              blMsgSet('warn', '<b>' + mix + '같은 지번 주거 실거래가 없어 시세를 자동으로 넣지 못했습니다.</b> 인근 중개소 호가·감정가를 직접 넣어 주세요.' + blLinks(addr), lines);
+              var pe0 = $('#blPrice'); if (pe0) { try { pe0.focus(); } catch (e) {} }
+            }
+            done();
+            return;
+          }
+          var lines = linesAll;
+          /* ② 진짜 순수 비주거(상가·업무·토지) — 참고가 안내 + 확인 링크 + 직접 입력 포커스 */
           if (nonResi) {
+            var dongTk = blPickTrade(j, area, kind);
+            var ref = (dongTk && dongTk.median)
+              ? '참고로 같은 ' + (dongTk.level === 'unit' || dongTk.level === 'jibun' || dongTk.level === 'jibun-pp' ? '지번' : '동') +
+                ' 유사 거래 ' + dongTk.count + '건 중위 <b>' + wonShort(dongTk.median) + '</b>가 조회되었습니다(같은 용도·같은 호가 아니라 참고값). '
+              : '';
+            clearAutoPrice();
             blMsgSet('warn', '<b>비주거(상업·업무용) 건물이라 아파트 실거래 시세를 넣지 않았습니다.</b> ' +
               '건축물대장 기준 <b>' + (b && b.mainPurps ? b.mainPurps : '용도 확인 필요') + '</b>' +
-              (b && b.totArea ? ' · 연면적 ' + Math.round(b.totArea).toLocaleString('ko-KR') + '㎡' : '') +
-              ' — 상가·건물 시세(임대수익·공시지가 기준)를 <b>직접 넣어</b> 주세요. 부동산 종류도 [상가·빌딩]으로 바꿔 두었습니다.', lines);
+              (b && b.totArea ? ' · 연면적 ' + Math.round(b.totArea).toLocaleString('ko-KR') + '㎡' : '') + ' — ' + ref +
+              '상가·건물 시세(임대수익·공시지가 기준)를 직접 넣어 주세요. 부동산 종류도 [' + (kind === '토지' ? '토지' : '상가·빌딩') + ']으로 바꿔 두었습니다.' + blLinks(addr), lines);
+            var pe = $('#blPrice'); if (pe) { try { pe.focus(); } catch (e) {} }
             done();
             calcLoan();
             return;
           }
-          var tk = blPickTrade(j, area, kind);
+          var tk = aptTk || blPickTrade(j, area, kind);
           if (!tk || !tk.median) {
-            blMsgSet('warn', '<b>이 주소의 실거래가를 찾지 못했습니다.</b> 인근 중개소 호가나 감정가를 직접 넣어 주세요.', lines);
+            clearAutoPrice();
+            blMsgSet('warn', '<b>이 주소의 실거래가를 찾지 못했습니다.</b> 인근 중개소 호가나 감정가를 직접 넣어 주세요.' + blLinks(addr), lines);
+            var pe2 = $('#blPrice'); if (pe2) { try { pe2.focus(); } catch (e) {} }
             done();
             return;
           }
-          var price = Math.round(tk.median / 10000) * 10000;
-          var priceEl = $('#blPrice');
-          if (priceEl) { priceEl.value = price.toLocaleString('ko-KR'); }
-          var hintEl = $('#blPriceHint');
-          if (hintEl) hintEl.innerHTML = '국토부 ' + tk.label + ' · ' + (tk.level === 'unit' ? '같은 지번·같은 평형 ' + tk.count + '건' : tk.level === 'jibun-pp' ? '같은 지번 ' + tk.count + '건 평당가 환산' : tk.level === 'jibun' ? '같은 지번 ' + tk.count + '건' : '동 전체 ' + tk.count + '건') + ' 중위';
-          calcLoan();
+          var price = fillPrice(tk);
           blMsgSet('ok', '<b>시세 ' + wonShort(price) + '을 담보 시세로 넣었습니다.</b> ' + (u && u.unitArea ? '전용 ' + u.unitArea + '㎡ · ' : '') + '아래 1금융·2금융·단기 브릿지·개인 사채 한도와 월 이자를 바로 다시 계산했습니다.', lines);
           done();
         })
@@ -9393,6 +9460,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         });
     }
     if (blBtn) blBtn.onclick = blLookupRun;
+    /* 시세를 못 넣었을 때 [✏️ 시세 직접 입력]을 누르면 담보 시세 칸으로 이동합니다. */
+    if (blMsg) blMsg.addEventListener('click', function (e) {
+      var fb = e.target && e.target.closest ? e.target.closest('.bl-focus-price') : null;
+      if (!fb) return;
+      var p = $('#blPrice');
+      if (!p) return;
+      try { p.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) {}
+      try { p.focus(); if (p.select) p.select(); } catch (e2) {}
+    });
     if (blAddrEl) {
       blAddrEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); blLookupRun(); } });
     }
@@ -14994,7 +15070,6 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <!-- LLANO_PLUS_END -->
 <!-- APT_RANK_START -->
 <style id="apt-rank-style">
-/* LLANO — 전국 아파트 실거래 순위 (src/apt_rank.css) */
 /* ══════════════════════════════════════════════════════════════════
    LLANO — 전국 아파트 지역·단지규모별 실거래가 순위 검색 (src/apt_rank.css)
    바탕: 눈이 편안한 소프트 민트·화이트 / 포인트: 딥그린·딥네이비
@@ -15071,6 +15146,14 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 .apr-sum-r{font-size:12.3px; color:var(--apr-muted); font-weight:600; text-align:right}
 .apr-state{font-size:12.8px; font-weight:800; color:var(--apr-green2)}
 .apr-state.warn{color:#B45309}
+/* 세대수 자동 확인 진행률 (2026-12-05) */
+.apr-prog{flex:1 0 100%; height:7px; background:#E8EFF0; border-radius:999px; overflow:hidden; margin-top:4px}
+.apr-prog i{display:block; height:100%; background:linear-gradient(90deg,#237F38,#4ADE80); border-radius:999px; transition:width .35s ease}
+.apr-notice{
+  margin-top:8px; padding:9px 12px; border-radius:10px; background:#FFF7ED; border:1px solid #FED7AA;
+  color:#9A3412; font-size:12.4px; font-weight:700; line-height:1.55;
+}
+.apr-more-why{text-align:center; font-size:12px; color:#B45309; font-weight:700; padding:0 8px 12px}
 
 /* ── 순위표 ── */
 .apr-tablewrap{overflow-x:auto; background:var(--apr-bg)}
@@ -15119,6 +15202,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   border:1.5px solid var(--apr-green); background:#fff; color:var(--apr-green); border-radius:999px;
   padding:9px 18px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer;
 }
+.apr-more button:hover{background:var(--apr-green-l)}
 .apr-foot{
   padding:12px 18px 16px; font-size:12.2px; color:#64748B; background:var(--apr-bg);
   border-top:1px solid var(--apr-line); line-height:1.7;
@@ -15157,7 +15241,6 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 }
 </style>
 <script>
-/* LLANO — 전국 아파트 실거래 순위 (src/apt_rank.js) */
 /* ══════════════════════════════════════════════════════════════════
    LLANO — 전국 아파트 지역·단지규모별 실거래가 순위 검색 (src/apt_rank.js)
    · 중계: llano-api `/apt-rank` (국토부 아파트 매매 실거래 + 건축물대장 세대수)
@@ -15171,7 +15254,13 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   var DEF_SIDO = '11';
   var DEF_SGG = '11680';           // 서울 강남구 (시안과 같은 기본값)
   var LIMIT = 60;
-  var MAX_ROUNDS = 3;              // 요청당 24단지씩 세대수를 이어서 확인합니다.
+  /* 2026-12-05 : 세대수 확인을 3라운드(72단지)에서 멈추지 않고 끝까지 이어 갑니다.
+     · 중계 서버는 한 번에 24단지씩 건축물대장 세대수를 확인하고 `incomplete`로 다음 확인을 요청합니다.
+     · 40라운드 × 24단지 = 960단지까지라 한 시·군·구의 단지를 사실상 다 덮습니다.
+     · 같은 조건을 다시 보내도 확인 단지 수가 늘지 않으면(2회 연속) 무한 재요청을 막기 위해 멈춥니다. */
+  var MAX_ROUNDS = 40;
+  var MAX_STALL = 2;
+  var ROUND_GAP = 300;             // 라운드 간격(ms) — 중계 서버 부하·한도 보호
 
   var BJD = null, BJD_P = null;
   var uid = 0;
@@ -15226,7 +15315,8 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   function fetchJson(url, ms) {
     var ctl = null, timer = null;
     try { ctl = new AbortController(); } catch (e) { ctl = null; }
-    var opt = ctl ? { signal: ctl.signal, headers: { Accept: 'application/json' } } : { headers: { Accept: 'application/json' } };
+    var opt = ctl ? { signal: ctl.signal, headers: { Accept: 'application/json' }, cache: 'no-store' }
+      : { headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (ctl) timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 45000);
     return fetch(url, opt).then(function (r) {
       if (timer) clearTimeout(timer);
@@ -15317,6 +15407,16 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
     }).catch(function () { BJD_P = null; fillSido(host, S); });
   }
 
+  /* 중계 서버 오류 문구를 화면에 그대로 보여 주지 않고 한국어 안내로 바꿉니다. */
+  function errText(d) {
+    var raw = String((d && (d.error || d.reason || d.message)) || '');
+    if (!raw) return '중계 서버 응답이 없습니다.';
+    if (/subrequest|Too many|worker|limit/i.test(raw)) return '중계 서버가 잠시 바쁩니다(건축물대장 조회 한도). 잠시 뒤 다시 시도해 주세요.';
+    var m = raw.match(/HTTP\s*(\d{3})/);
+    if (m) return '중계 서버가 잠시 응답하지 않습니다(HTTP ' + m[1] + '). 잠시 뒤 다시 시도해 주세요.';
+    return raw;
+  }
+
   /* ───────────────────────── 렌더 ───────────────────────── */
   function loadingHtml() {
     return '<div class="apr-loading"><span class="apr-spin"></span>실거래와 단지 세대수를 확인하고 있습니다… (처음 조회는 10~20초)</div>';
@@ -15340,7 +15440,8 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
     return '<b>' + esc(sido) + ' ' + esc(sgg) + '</b><em>·</em>' + esc(SIZE_LABEL[S.size]) +
       '<em>·</em>' + esc(AREA_LABEL[S.area]) + '<em>·</em>' + esc(SORT_LABEL[S.sort]);
   }
-  function rowsHtml(list) {
+  function rowsHtml(list, S) {
+    var active = !!(S && S.loading);
     return list.map(function (c, i) {
       var rank = i + 1;
       var cls = rank <= 3 ? '' : ' mute';
@@ -15348,7 +15449,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
         .filter(Boolean).join(' · ');
       var size = c.hhldCnt
         ? '<span class="apr-sizebadge">' + num(c.hhldCnt) + '세대' + (c.hhldCnt >= 1000 ? ' (대단지)' : '') + '</span>'
-        : '<span class="apr-sizebadge unk">세대수 확인 중</span>';
+        : '<span class="apr-sizebadge unk">' + (active ? '세대수 확인 중' : '세대수 미확인') + '</span>';
       var py = c.pyeong ? '<small> (' + Math.round(c.pyeong) + '평)</small>' : '';
       return '<tr>' +
         '<td><span class="apr-rank' + cls + '">' + rank + '</span></td>' +
@@ -15377,20 +15478,24 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
         '<div class="apr-sum-l">' + sumLine(S, d) + '</div>' +
         '<div class="apr-sum-r">출처: 국토교통부 실거래가 · 건축HUB 건축물대장<br>' +
         '<span style="color:#B45309">조회를 마치지 못했습니다</span></div></div>' +
-        '<div class="apr-empty">' + esc(d.error || d.reason || '조회 결과가 없습니다.') +
+        '<div class="apr-empty">' + esc(errText(d) || '조회 결과가 없습니다.') +
         (S.loading ? '' : '<br><br><button type="button" class="apr-chip apr-again">다시 조회</button>') + '</div>';
       var ag = box.querySelector('.apr-again');
       if (ag) ag.addEventListener('click', function () { S.key = ''; search(host, S); });
       return;
     }
     var list = d.complexes || [];
+    var totalN = Number(d.totalComplexes) || 0, checkedN = Number(d.checkedComplexes) || 0;
+    var prog = '';
     var status = '';
     if (S.loading) {
-      status = '<span class="apr-state">세대수 확인 중… (' + num(d.checkedComplexes) + '/' + num(d.totalComplexes) + ')</span>';
+      status = '<span class="apr-state">세대수 자동 확인 중… ' + num(Math.min(checkedN, totalN || checkedN)) + '/' + num(totalN) + '</span>';
+      prog = '<div class="apr-prog" title="단지 세대수 자동 확인 진행률"><i style="width:' +
+        (totalN ? Math.max(2, Math.min(100, Math.round(checkedN / totalN * 100))) : 8) + '%"></i></div>';
     } else if (d.incomplete) {
-      status = '<span class="apr-state warn">단지 세대수 ' + num(d.pendingComplexes) + '곳 확인 남음</span>';
+      status = '<span class="apr-state warn">세대수 확인 마침 · 단지 ' + num(totalN) + '곳 · 미확인 ' + num(d.pendingComplexes) + '곳</span>';
     } else {
-      status = '<span class="apr-state">확인 완료 · 단지 ' + num(d.totalComplexes) + '곳</span>';
+      status = '<span class="apr-state">확인 완료 · 단지 ' + num(totalN) + '곳</span>';
     }
     var ym = (d.yms || []).slice().sort();
     var period = ym.length
@@ -15400,7 +15505,9 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
       '<div class="apr-sum-l">' + sumLine(S, d) + '</div>' +
       '<div class="apr-sum-r">출처: 국토교통부 실거래가 · 건축HUB 건축물대장<br>' +
       '<span style="color:#475569">' + period + ' · 실거래 ' + num(d.count) + '건 · ' + status + '</span></div>' +
-      '</div>';
+      prog +
+      '</div>' +
+      (S.notice ? '<div class="apr-notice">⚠ ' + esc(S.notice) + '</div>' : '');
     if (!list.length) {
       box.innerHTML = head + '<div class="apr-empty">조건에 맞는 단지가 없습니다. ' +
         (d.incomplete ? '세대수 확인이 남아 있어 <b>[세대수 더 확인]</b>을 누르면 이어서 찾습니다.' : '단지 규모나 전용면적 조건을 바꿔 보세요.') +
@@ -15409,7 +15516,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
       box.innerHTML = head +
         '<div class="apr-tablewrap"><table class="apr-table">' +
         '<thead><tr><th>순위</th><th>단지명 · 법정동 · 준공</th><th>단지 규모</th><th>전용면적 · 층</th><th>실거래가 · 계약일</th><th>바로 분석</th></tr></thead>' +
-        '<tbody>' + rowsHtml(list) + '</tbody></table></div>' +
+        '<tbody>' + rowsHtml(list, S) + '</tbody></table></div>' +
         moreBtn(d, S);
     }
     var more = box.querySelector('.apr-more button');
@@ -15417,7 +15524,10 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   }
   function moreBtn(d, S) {
     if (!d.incomplete || S.loading) return '';
-    return '<div class="apr-more"><button type="button">세대수 ' + num(d.pendingComplexes) + '곳 더 확인 →</button></div>';
+    var why = S.stopped === 'stall'
+      ? '<div class="apr-more-why">같은 조건에서 더 늘지 않아 잠시 멈췄습니다 — 아래 버튼을 누르면 이어서 확인합니다.</div>'
+      : (S.stopped === 'error' ? '<div class="apr-more-why">중계 서버 응답이 끊겨 여기서 멈췄습니다 — 아래 버튼으로 이어서 확인하세요.</div>' : '');
+    return '<div class="apr-more"><button type="button">세대수 ' + num(d.pendingComplexes) + '곳 더 확인 →</button></div>' + why;
   }
 
   /* ───────────────────────── 조회 ───────────────────────── */
@@ -15425,42 +15535,99 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
     if (!S.sgg) { S.error = '시·군·구를 먼저 골라 주세요.'; render(host, S); return; }
     var k = [S.sgg, S.size, S.area, S.sort].join('|');
     if (S.loading && S.key === k) return;        // 같은 조건으로 이미 조회 중이면 겹쳐 보내지 않습니다.
-    if (!S.loading && S.data && S.data.ok && S.key === k) { render(host, S); return; }   // 같은 조건이면 결과 그대로
+    if (!S.loading && S.data && S.data.ok && S.key === k) {
+      /* 같은 조건 — 세대수 확인이 남아 있으면 끊긴 데서 이어서, 아니면 결과 그대로 */
+      if (S.data.incomplete) { continueRounds(host, S); return; }
+      render(host, S);
+      return;
+    }
     S.key = k;
     S.token += 1;
     S.round = 0;
+    S.idle = 0;
+    S.lastChecked = -1;
+    S.retried = 0;
+    S.stopped = '';
+    S.notice = '';
     S.data = null;
     S.loading = true;
     render(host, S);
     step(host, S, S.token);
   }
+  /* 2026-12-05 : 라운드를 끝까지 이어 가며, 늘지 않으면(2회 연속) 멈춥니다. */
   function step(host, S, token) {
+    /* 같은 URL을 다시 불러도 브라우저가 예전 응답을 재사용하면 세대수가 늘지 않으므로 매번 주소를 다르게 보냅니다. */
     var url = API + '/apt-rank?' + qs({
       sgg: S.sgg, months: 3, size: S.size, area: S.area, sort: S.sort, limit: LIMIT
-    });
-    fetchJson(url, 40000).then(function (d) {
+    }) + '&_=' + Date.now();
+    fetchJson(url, 45000).then(function (d) {
       if (token !== S.token) return;
       S.round += 1;
-      S.data = d;
-      S.loading = false;
-      if (d && d.ok && d.incomplete && S.round < MAX_ROUNDS) {
-        S.loading = true;
+      var prev = (S.data && S.data.ok) ? (Number(S.data.checkedComplexes) || 0) : -1;
+      if (!d || !d.ok) {
+        /* 이어 확인 중 실패하면 표는 그대로 두고 잠시 쉬었다 두 번까지 자동 재시도합니다.
+           (중계 서버가 한 번에 너무 많은 건축물대장을 부르면 500을 돌려주는 경우가 있습니다.) */
+        if (S.data && S.data.ok && S.retried < 2) {
+          S.retried += 1;
+          setTimeout(function () { if (token === S.token) step(host, S, token); }, 1500 * S.retried);
+          return;
+        }
+        S.loading = false;
+        S.stopped = 'error';
+        S.notice = errText(d) + ' — 아래 [세대수 더 확인]으로 이어서 확인하세요.';
+        if (!(S.data && S.data.ok)) S.data = { ok: false, reason: S.notice };
         render(host, S);
-        setTimeout(function () { if (token === S.token) step(host, S, token); }, 200);
         return;
       }
+      S.retried = 0;
+      remember(S.known, d);
+      S.data = d;
+      S.loading = false;
+      var checked = Number(d.checkedComplexes) || 0;
+      if (checked > prev) S.idle = 0; else S.idle += 1;
+      S.lastChecked = checked;
+      if (d.incomplete && S.round < MAX_ROUNDS && S.idle < MAX_STALL) {
+        S.loading = true;
+        render(host, S);
+        setTimeout(function () { if (token === S.token) step(host, S, token); }, ROUND_GAP);
+        return;
+      }
+      S.stopped = d.incomplete ? 'stall' : '';
+      S.notice = '';
       render(host, S);
       if (S.opts && S.opts.onResult) { try { S.opts.onResult(d); } catch (e) {} }
     }).catch(function () {
       if (token !== S.token) return;
+      if (S.data && S.data.ok && S.retried < 2) {
+        S.retried += 1;
+        setTimeout(function () { if (token === S.token) step(host, S, token); }, 1500 * S.retried);
+        return;
+      }
       S.loading = false;
-      if (!S.data) S.data = { ok: false, reason: '중계 서버 응답이 없습니다. 잠시 뒤 다시 조회해 주세요.' };
+      S.stopped = 'error';
+      S.notice = '중계 서버 응답이 없습니다 — 아래 [세대수 더 확인]으로 이어서 확인하세요.';
+      if (!(S.data && S.data.ok)) S.data = { ok: false, reason: S.notice };
       render(host, S);
     });
+  }
+  /* 세대수는 한 번 확인한 지번을 기억해, 다음 라운드 응답이 일부 비어 와도 표가 되돌아가지 않게 합니다. */
+  function remember(hh, d) {
+    var list = (d && d.complexes) || [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c || !c.fullAddr) continue;
+      if (c.hhldCnt) hh[c.fullAddr] = c.hhldCnt;
+      else if (hh[c.fullAddr]) c.hhldCnt = hh[c.fullAddr];
+    }
   }
   function continueRounds(host, S) {
     if (!S.data || S.loading) return;
     S.token += 1;
+    S.round = 0;
+    S.idle = 0;
+    S.retried = 0;
+    S.stopped = '';
+    S.notice = '';
     S.loading = true;
     render(host, S);
     step(host, S, S.token);
@@ -15576,7 +15743,8 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
     var id = 'apr' + uid;
     var S = {
       id: id, sido: DEF_SIDO, sgg: DEF_SGG, size: 'all', area: 'all', sort: 'price_desc',
-      data: null, loading: false, round: 0, token: 0, opts: opts || {}
+      data: null, loading: false, round: 0, token: 0, opts: opts || {},
+      idle: 0, lastChecked: -1, retried: 0, stopped: '', notice: '', known: {}
     };
     host.__apr = S;
     host.innerHTML = shell(id);

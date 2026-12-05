@@ -2217,6 +2217,118 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
 }
 
 </style>
+<style id="rights-report-style">
+/* ══════════════════════════════════════════════════════════════════════
+   의뢰인용 「권리분석 1장」 A4 리포트 (2026-12-05)
+   · 화면 = 흰 종이 미리보기 / 인쇄 = body.print-rights (사이드바·입력폼·분석 카드 숨김)
+   ══════════════════════════════════════════════════════════════════════ */
+.rp-wrap{margin:0 0 18px}
+.rp-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0B3B2E;border-radius:14px;padding:11px 14px;margin-bottom:12px;color:#fff}
+.rp-toolbar b{font-size:13.5px;letter-spacing:-.01em}
+.rp-toolbar small{font-size:11.5px;color:#BFE6D3;font-weight:700}
+.rp-toolbar .btn.primary{background:#fff;color:#0B3B2E;border-color:#fff;font-weight:800}
+.rp-toolbar .btn.primary:hover{background:#E9F7EF}
+.rp-paper{
+  background:#fff;border:1px solid #D9E3E8;border-radius:12px;max-width:800px;margin:0 auto;
+  padding:18px 20px 14px;color:#14222B;font-size:11.4px;line-height:1.45;
+  box-shadow:0 12px 30px rgba(11,59,46,.10);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.rp-paper *{box-sizing:border-box}
+.rp-paper .muted{color:#7C9188;font-weight:700}
+.rp-head{display:flex;align-items:flex-start;gap:12px;border-bottom:2.5px solid #0B3B2E;padding-bottom:9px}
+.rp-brand{font-size:12.5px;font-weight:900;color:#0B3B2E;letter-spacing:.02em;line-height:1.3;white-space:nowrap}
+.rp-brand span{color:#5A7A6E;font-weight:800;font-size:10.4px}
+.rp-brand em{display:block;font-style:normal;font-size:9.2px;color:#7C9188;font-weight:800;margin-top:3px;letter-spacing:.04em}
+.rp-hgroup{flex:1;text-align:right;min-width:0}
+.rp-hgroup h1{margin:0;font-size:17px;font-weight:900;color:#0B3B2E;letter-spacing:-.03em;line-height:1.2}
+.rp-hgroup p{margin:2px 0 0;font-size:10.2px;color:#5B7168;font-weight:700}
+.rp-doc{min-width:104px;text-align:right;font-size:9.4px;color:#5B7168;font-weight:800;line-height:1.55}
+.rp-doc b{display:block;color:#14222B;font-size:10.8px}
+.rp-meta{display:flex;flex-wrap:wrap;gap:3px 16px;padding:7px 0 8px;border-bottom:1px dashed #D9E3E8;font-size:10.4px;color:#5B7168;font-weight:700}
+.rp-meta b{color:#14222B;font-weight:800}
+.rp-verdict{display:grid;grid-template-columns:1.08fr .98fr 1fr 1.04fr;gap:7px;margin-top:9px}
+.rp-v{border:1.5px solid #D9E3E8;border-radius:9px;padding:7px 9px;background:#F8FBFA;min-width:0}
+.rp-v small{display:block;font-size:9.2px;color:#7C9188;font-weight:800;letter-spacing:.02em}
+.rp-v b{display:block;font-size:13.6px;font-weight:900;line-height:1.22;margin-top:2px;letter-spacing:-.03em;word-break:keep-all}
+.rp-v em{display:block;font-style:normal;font-size:9.4px;color:#5B7168;font-weight:700;margin-top:1px;word-break:keep-all}
+.rp-v.good{background:#EAF9F0;border-color:#9ED9B4}.rp-v.good b{color:#116B3B}
+.rp-v.warn{background:#FFF7E6;border-color:#F1D08A}.rp-v.warn b{color:#8A5A11}
+.rp-v.bad{background:#FDEDEC;border-color:#F2B3AE}.rp-v.bad b{color:#A32218}
+.rp-v.navy{background:#0B3B2E;border-color:#0B3B2E}.rp-v.navy small{color:#A5CDBB}.rp-v.navy b{color:#fff}.rp-v.navy em{color:#CBE6D9}
+.rp-line{margin-top:7px;border:1px solid #CFE3D8;background:#F2FAF5;border-radius:8px;padding:7px 10px;font-size:10.8px;font-weight:800;color:#14432F;line-height:1.5;word-break:keep-all}
+.rp-line b{color:#0B3B2E;margin-right:4px}
+.rp-risk{margin-top:7px;border-radius:8px;padding:7px 10px;font-size:10.2px;line-height:1.5;border:1px solid #F2B3AE;background:#FDF2F1;color:#6B221C}
+.rp-risk .tt{display:block;font-weight:900;font-size:10.8px;color:#A32218;margin-bottom:2px}
+.rp-risk ul{margin:0;padding-left:14px}
+.rp-risk li{margin:1px 0;word-break:keep-all}
+.rp-risk li b{color:#8E1B12}
+.rp-risk.ok{border-color:#9ED9B4;background:#F0FAF4;color:#2C4A3B}
+.rp-risk.ok .tt{color:#116B3B}
+.rp-sec{margin-top:9px}
+.rp-sec h2{margin:0 0 4px;font-size:11.2px;font-weight:900;color:#0B3B2E;display:flex;align-items:center;gap:5px;letter-spacing:-.02em}
+.rp-sec h2 i{width:14px;height:14px;border-radius:4px;background:#0B3B2E;color:#fff;font-style:normal;font-size:8.8px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 14px}
+.rp-sec h2 span{margin-left:auto;font-size:9.2px;color:#7C9188;font-weight:800}
+.rp-base{border:1px solid #D9E3E8;border-left:3px solid #C8811A;border-radius:6px;padding:5px 8px;font-size:10px;color:#3C4F47;background:#FFFDF6;line-height:1.5;word-break:keep-all}
+.rp-base b{color:#14222B}
+.rp-base .k{font-weight:900;color:#8A5A11;margin-right:5px}
+.rp-base .muted{color:#8A7C5A;font-weight:700}
+table.rp-t{width:100%;border-collapse:collapse;margin-top:4px;font-size:9.7px;table-layout:fixed}
+table.rp-t th{background:#EEF5F1;color:#3C4F47;font-weight:900;font-size:9.1px;padding:3.5px 5px;border:1px solid #DCE7E1;text-align:left;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.rp-t td{padding:3.5px 5px;border:1px solid #E6EEE9;vertical-align:top;color:#14222B;font-weight:700;line-height:1.4;word-break:keep-all}
+table.rp-t td.num{text-align:right;white-space:nowrap}
+table.rp-t td .muted{font-size:8.7px}
+table.rp-t tr.assumed td{background:#FEF2F1;color:#8E1B12}
+table.rp-t tr.assumed td b{color:#8E1B12}
+table.rp-t tr.assumed td.fate{font-weight:900;text-align:center;white-space:nowrap}
+table.rp-t td.fate{text-align:center;white-space:nowrap;font-weight:800}
+table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-align:center}
+.rp-money{display:grid;grid-template-columns:1.12fr 1.12fr 1.12fr .86fr .94fr;gap:6px;margin-top:4px}
+.rp-money div{border:1px solid #DCE7E1;border-radius:7px;padding:5px 7px;background:#F8FBFA;min-width:0}
+.rp-money small{display:block;font-size:8.7px;color:#7C9188;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-money b{display:block;font-size:11.4px;font-weight:900;color:#14222B;margin-top:1px;white-space:nowrap;letter-spacing:-.02em}
+.rp-money .hot b{color:#A32218}.rp-money .good b{color:#116B3B}.rp-money .na b{color:#94A3A0}
+.rp-assume{margin-top:4px;font-size:8.9px;color:#7C9188;font-weight:700;line-height:1.5;word-break:keep-all}
+.rp-assume.warn{color:#8A5A11;background:#FFF9EC;border:1px solid #F1E2BC;border-radius:6px;padding:5px 8px}
+.rp-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.rp-chip{border:1px solid #DCE7E1;border-radius:999px;padding:2.5px 7px;font-size:9.1px;font-weight:800;color:#3C4F47;background:#F8FBFA}
+.rp-chip.high{border-color:#F2B3AE;background:#FEF2F1;color:#A32218}
+.rp-chip.medium{border-color:#F1D08A;background:#FFF7E6;color:#8A5A11}
+.rp-chip.ok{border-color:#9ED9B4;background:#F0FAF4;color:#116B3B}
+.rp-foot{margin-top:10px;border-top:2px solid #0B3B2E;padding-top:6px;display:flex;gap:14px;align-items:flex-end;font-size:8.9px;color:#7C9188;font-weight:700;line-height:1.55}
+.rp-foot .fl{flex:1;min-width:0}
+.rp-foot .fl b{color:#3C4F47}
+.rp-foot .fr{text-align:right;font-weight:900;color:#0B3B2E;font-size:10.4px;white-space:nowrap}
+.rp-foot .fr em{display:block;font-style:normal;font-size:8.8px;color:#5B7168;font-weight:700;margin-top:1px}
+@media (max-width:720px){
+  .rp-verdict{grid-template-columns:1fr 1fr}
+  .rp-money{grid-template-columns:1fr 1fr 1fr}
+  .rp-head{flex-wrap:wrap}
+  .rp-hgroup{text-align:left}
+}
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  html,body.print-rights{background:#fff!important}
+  /* 인쇄 순간 종이를 body 바로 아래(#rp-print-root)로 복제해 두고, 나머지는 모두 숨깁니다. */
+  #rp-print-root{display:none}
+  body.print-rights > *:not(#rp-print-root){display:none!important}
+  body.print-rights #rp-print-root{display:block!important}
+  body.print-rights #rp-print-root .rp-paper{
+    border:0!important;box-shadow:none!important;border-radius:0!important;
+    max-width:none!important;width:auto!important;margin:0!important;padding:0!important;font-size:11.7px;
+  }
+  body.print-rights table.rp-t{font-size:10.4px}
+  body.print-rights table.rp-t th{font-size:9.8px}
+  body.print-rights .rp-v b{font-size:14.2px}
+  body.print-rights .rp-v em{font-size:10px}
+  body.print-rights .rp-money b{font-size:12.4px}
+  body.print-rights .rp-line{font-size:11.4px}
+  body.print-rights .rp-risk{font-size:10.8px}
+  body.print-rights .rp-assume{font-size:9.6px}
+  body.print-rights .rp-foot{font-size:9.6px}
+  body.print-rights .rp-sec,body.print-rights .rp-verdict,body.print-rights .rp-money,body.print-rights .rp-risk,body.print-rights .rp-foot{break-inside:avoid}
+}
+</style>
 <link rel="stylesheet" href="./src/llano_x4.css?v=20261204h">
 <!-- ===== 앱 설치(PWA) : 매니페스트·아이콘·설치 버튼 (2026-12-04) ===== -->
 <link rel="manifest" href="./manifest.webmanifest">
@@ -2763,11 +2875,11 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
           </div>
           <div class="panel-body">
             <div class="search-box">
-              <input class="inp" id="rights-addr" placeholder="예: 경기도 남양주시 와부읍 덕소로116번길 27 제2층 제205호 · 단지명만 넣어도 됩니다">
+              <input class="inp" id="rights-addr" placeholder="도로명·지번 주소 또는 사건번호를 입력하세요">
               <button class="btn primary" id="btn-rights-addr">주소로 조회</button>
               <button class="btn sm" id="btn-rights-addr-clear">지우기</button>
             </div>
-            <div class="row" id="rights-addr-quick" style="margin-top:8px;gap:5px"></div>
+            <div class="row" id="rights-addr-quick" style="margin-top:8px;gap:5px;display:none"></div>
             <div id="rights-addr-result"></div>
           </div>
         </div>
@@ -2802,6 +2914,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
               </div>
               <div class="field"><label>현장 확인 항목</label><div class="row" id="rights-flags" style="gap:5px"></div></div>
               <div class="field"><label>기준 시세</label><div class="inp-group"><input class="inp" id="rights-market" data-money placeholder="0"><span class="unit">원</span></div></div>
+              <div class="field"><label>예상 낙찰가율 <span class="hint">(의뢰인용 1장 리포트)</span></label><div class="inp-group"><input class="inp" id="rights-bidrate" value="75" inputmode="decimal"><span class="unit">%</span></div></div>
             </div>
           </div>
           <div id="rights-result">
@@ -12557,7 +12670,8 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
       <div class="nr-foot">
         <b>가정</b> 낙찰가율 ${Math.round(_f(state.input.bidRate))}% · 질권대출 매입가의 ${Math.round(_f(state.input.pledgeRatio))}% · 연 ${_f(state.input.pledgeRate).toFixed(1)}% · 처리 ${r.finance.months}개월 · 목표수익률 ${_f(state.input.targetRoi)}%<br>
         <b>고지</b> ${r.disclaimers.join(' ')}<br>
-        <b>출처</b> 등기부등본 · 법원 매각공고 · 국토부 실거래가 · 토지이음 (의뢰인 제공 자료 기준)
+        <b>출처</b> 등기부등본 · 법원 매각공고 · 국토부 실거래가 · 토지이음 (의뢰인 제공 자료 기준)<br>
+        <b>안내</b> LLANO Discovery · llano.co.kr · 문의 llanodiscovery@naver.com
       </div>
     </div>`;
   }
@@ -16701,7 +16815,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
   }
 
   // ================================================================== 권리분석 · 주소로 조회
-  const ADDR_QUICK = ['태원아파트 4층 402호', '해오름마을3단지 302동 603호', '마곡우림필유 102동 108호', '서울 강남구 역삼동 123-45'];
+  const ADDR_QUICK = [];
 
   function renderAddressEmpty() {
     const box = $('#rights-addr-result');
@@ -16872,7 +16986,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
     if (!input) return;
     let q = (input.value || '').trim();
     if (!q) {
-      toast('ok', '주소나 사건번호를 넣어 주세요', '예: 인천 연수구 선학동 340 8동 502호 · 2026타경344');
+      toast('ok', '주소나 사건번호를 넣어 주세요', '도로명·지번 주소 또는 사건번호를 입력하면 됩니다.');
       input.focus();
       return;
     }
@@ -17160,13 +17274,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
       input.value = ''; state.addressLookup = null; renderAddressEmpty();
     };
     const quick = $('#rights-addr-quick');
-    if (quick) {
-      quick.innerHTML = '<span class="tiny muted">빠른 입력</span>' + ADDR_QUICK.map((c) =>
-        `<button class="fchip" data-addr-quick="${esc(c)}">${esc(c)}</button>`).join('');
-      $$('#rights-addr-quick [data-addr-quick]').forEach((b) => b.onclick = () => {
-        input.value = b.dataset.addrQuick; lookupAddress();
-      });
-    }
+    if (quick) { quick.innerHTML = ''; quick.style.display = 'none'; }
     renderAddressEmpty();
   }
 
@@ -17241,7 +17349,10 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
   function renderRights(r) {
     const box = $('#rights-result');
     if (!box) return;
-    box.innerHTML = rightsResultHtml(r, true);
+    box.innerHTML = rightsPrintHtml(r) + rightsResultHtml(r, true);
+    const pr = $('#rp-print');
+    if (pr) pr.onclick = printRightsSheet;
+    bindRightsPrintInputs();
     $$('#rights-result [data-save-prop]').forEach((b) => b.onclick = () => saveRightsAsProperty(r));
     $$('#rights-result [data-to-auction]').forEach((b) => b.onclick = () => {
       const q = r.registryText || '';
@@ -17420,6 +17531,302 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
         <button class="btn primary sm" data-save-prop>물건함에 저장</button>
         <button class="btn sm" data-to-auction>경매 계산기로 보내기</button>
         <span class="small muted">${esc((r.address || '').slice(0, 40))}</span></div>` : ''}`;
+  }
+
+  // ══════════════════════════════════════════════════════════════════════
+  // 2026-12-05 · 의뢰인용 「권리분석 1장」 A4 리포트
+  //   의뢰인이 1초 안에 알아야 하는 네 가지를 맨 위에 모읍니다.
+  //     ① 투자 판단 결론(✅/🟡/🔴)  ② 내 물건 등급(A~D) + 안전마진
+  //     ③ 문제가 있는 부분(핵심 리스크)  ④ 예상 수익률·손익
+  //   인쇄: [🖨️ 의뢰인용 권리분석 1장 PDF 인쇄 / 저장] → body.print-rights
+  // ══════════════════════════════════════════════════════════════════════
+  const RP_ASSUME = { ltv: 0.6, rate: 0.045, acq: 0.06, evict: 5000000, months: 8, sale: 0.95, fee: 0.005 };
+
+  function rpWon(v) {
+    const x = Math.round(Number(v) || 0);
+    if (!x) return '0원';
+    return moneyShort(x) + '원';
+  }
+  function rpToday() {
+    const d = new Date(); const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function rpBidRate() {
+    const el = $('#rights-bidrate');
+    const v = el ? Number(String(el.value).replace(/[^\d.]/g, '')) : 0;
+    return Math.min(Math.max(v || 75, 30), 110);
+  }
+  function rpTitle(r) {
+    const prop = (state.properties || []).find((p) => p.registryText && r.registryText && p.registryText === r.registryText);
+    if (prop && prop.name) return prop.name;
+    const addr = String(r.address || '').trim();
+    if (!addr) return '물건명 미입력';
+    const m = addr.match(/[가-힣A-Za-z0-9]+(?:아파트|빌라|맨션|오피스텔|타워|파크|자이|힐스테이트|래미안|단지|빌딩|상가)[0-9A-Za-z()]{0,8}/);
+    if (m) return m[0];
+    return addr.split(/[\s,]+/).filter(Boolean).slice(-2).join(' ');
+  }
+
+  /* 기준 시세·낙찰가율로 예상 입찰가·마지노선·수익률·순이익을 계산합니다(표준 가정). */
+  function rpDeal(r) {
+    const market = parseMoney(($('#rights-market') || {}).value);
+    const A = RP_ASSUME;
+    const rate = rpBidRate() / 100;
+    const assumed = Number(r.assumedTotal) || 0;
+    const out = { market, rate, assumed, hasMarket: market > 0, roi: null, margin: null,
+      bid: 0, acq: 0, loan: 0, interest: 0, sale: 0, fee: 0, equity: 0, profit: 0, breakEven: 0 };
+    if (!market) return out;
+    const bid = Math.round(market * rate);
+    const acq = Math.round(bid * A.acq);
+    const loan = Math.round(bid * A.ltv);
+    const interest = Math.round(loan * A.rate * A.months / 12);
+    const sale = Math.round(market * A.sale);
+    const fee = Math.round(sale * A.fee);
+    const equity = bid - loan + acq + A.evict + assumed;
+    const profit = sale - fee - (bid + acq + A.evict + assumed) - interest;
+    const k = 1 + A.acq + A.ltv * A.rate * A.months / 12;
+    Object.assign(out, {
+      bid, acq, loan, interest, sale, fee, equity, profit,
+      roi: equity > 0 ? profit / equity : 0,
+      margin: (market - bid) / market,
+      breakEven: Math.round((sale - fee - A.evict - assumed) / k)
+    });
+    return out;
+  }
+
+  /* 내 물건 등급 A(우수) ~ D(신중) — 안전마진·인수 부담·등기 위험·수익률을 한 점수로. */
+  function rpGrade(r, deal) {
+    const risk = Math.min(Math.max(Number(r.score) || 0, 0), 100);
+    let pts;
+    if (deal.hasMarket) {
+      pts = Math.min(1, Math.max(0, deal.margin / 0.4)) * 52
+        + (1 - Math.min(deal.assumed / Math.max(deal.market, 1), 1)) * 22
+        + (1 - risk / 100) * 18
+        + Math.max(-8, Math.min(12, (deal.roi || 0) * 100 / 4));
+    } else {
+      pts = 58 + (1 - risk / 100) * 42;
+    }
+    pts = Math.max(0, Math.min(100, pts));
+    const row = pts >= 80 ? ['A', '우수', 'good'] : pts >= 65 ? ['B', '양호', 'good']
+      : pts >= 45 ? ['C', '보통', 'warn'] : ['D', '신중', 'bad'];
+    return { pts: Math.round(pts), grade: row[0], label: row[1], tone: row[2] };
+  }
+
+  function rpVerdict(r, deal, grade) {
+    const flags = r.flags || [];
+    const high = flags.filter((f) => f.level === 'high');
+    const med = flags.filter((f) => f.level === 'medium');
+    const ratio = deal.hasMarket ? deal.assumed / deal.market : 0;
+    const bad = high.length > 0 || grade.grade === 'D' || ratio > 0.15
+      || (deal.hasMarket && (deal.margin < 0.05 || deal.profit < 0));
+    const warn = med.length > 0 || grade.grade === 'C' || ratio > 0.03
+      || (deal.hasMarket && (deal.margin < 0.2 || (deal.roi !== null && deal.roi < 0.15)));
+    const tone = bad ? 'bad' : (warn ? 'warn' : 'good');
+    const head = bad ? '🔴 투자 보류' : (warn ? '🟡 조건부 검토' : '✅ 투자 적합');
+    const sub = bad ? '위험 — 문제 해결 전 입찰 금지' : (warn ? '아래 문제 확인·해결 후 진행' : '진행 추천');
+    const bits = [r.assumedTotal ? `인수 ${rpWon(r.assumedTotal)}` : '인수 0원'];
+    if (deal.hasMarket) {
+      bits.push(`시세 대비 ${Math.round(deal.margin * 100)}% 안전마진`);
+      bits.push(`예상 수익률 ${(deal.roi * 100).toFixed(1)}%`);
+    }
+    if (high.length) bits.push(`고위험 ${high.length}건(${high.map((f) => f.label).join('·')})`);
+    else if (med.length) bits.push(`확인 필요 ${med.length}건(${med.map((f) => f.label).join('·')})`);
+    const tail = bad ? '입찰가·명도·인수 계획 없이는 보류를 권합니다.'
+      : warn ? '위 항목을 확인·해결한 뒤 입찰가를 다시 계산하세요.'
+        : '권리 위험이 낮고 마진이 남아 진행을 추천합니다.';
+    const noMarket = deal.hasMarket ? '' : ' · 기준 시세 미입력(넣으면 안전마진·수익률이 계산됩니다)';
+    return { tone, head, sub, high, med, line: bits.join(' · ') + noMarket + ' — ' + tail };
+  }
+
+  function rpRiskList(r) {
+    const items = [];
+    (r.assumed || []).filter((a) => !a.linkedTenant).forEach((a) => items.push({
+      lvl: 'high',
+      t: `${a.purpose || '인수 권리'}${a.amount ? ' ' + rpWon(a.amount) : ''}`,
+      d: `${a.holder || '권리자'} · 말소기준권리보다 앞선 등기 — 매수인 인수`
+    }));
+    if (r.tenant && r.tenant.fate === 'assumed') items.push({
+      lvl: 'high', t: `대항력 임차인 보증금 ${rpWon(r.tenant.deposit)}`,
+      d: '전입·확정일자가 말소기준권리보다 앞서 매수인이 반환 의무를 인수'
+    });
+    (r.flags || []).filter((f) => f.level === 'high' || f.level === 'medium').forEach((f) => {
+      if (items.some((x) => x.t === f.label)) return;
+      items.push({ lvl: f.level, t: f.label, d: f.detail });
+    });
+    return items;
+  }
+
+  function rightsPrintHtml(r) {
+    if (!r || !r.ok) return '';
+    const deal = rpDeal(r);
+    const grade = rpGrade(r, deal);
+    const verdict = rpVerdict(r, deal, grade);
+    const sig = r.signal || { label: '정보', color: 'amber', score: 0, text: '' };
+    const sigTone = sig.color === 'green' ? 'good' : sig.color === 'red' ? 'bad' : 'warn';
+    const sigIcon = sig.color === 'green' ? '🟢' : sig.color === 'red' ? '🔴' : '🟡';
+    const base = r.baseRight;
+    const t = r.tenant || {};
+    const hasTenant = !!(t.deposit || t.moveIn);
+    const tFate = t.fate === 'assumed' ? '인수 (반환 의무)'
+      : t.fate === 'extinguished' ? '경매로 소멸'
+        : hasTenant ? (t.hasOpposition ? (base ? '대항력 있음 · 인수 대상 아님' : '대항력 있음 · 말소기준권리 없음') : '대항력 없음') : '—';
+    const risks = rpRiskList(r);
+    const docNo = 'RP-' + rpToday().replace(/-/g, '') + '-' + String(Math.round(Number(r.score) || 0)).padStart(2, '0');
+
+    const head = `<div class="rp-head">
+      <div class="rp-brand">LLANO Discovery <span>· RE:NPL Pro</span><em>경매·NPL 권리분석 리포트</em></div>
+      <div class="rp-hgroup"><h1>의뢰인용 권리분석 종합 리포트</h1>
+        <p>등기부 말소기준권리 · 임차인 대항력 · 현장 리스크 · 투자 판단</p></div>
+      <div class="rp-doc">작성일<b>${rpToday()}</b>문서번호 <b>${docNo}</b></div>
+    </div>
+    <div class="rp-meta">
+      <span>물건 <b>${esc(rpTitle(r))}</b></span>
+      <span>소재지 <b>${esc(r.address || '주소 미확인')}</b></span>
+      <span>등기 <b>${esc(r.kind || '등기부')}</b></span>
+      <span>소유자 <b>${esc((r.owner && r.owner.name) || '미확인')}</b></span>
+    </div>`;
+
+    const banner = `<div class="rp-verdict">
+      <div class="rp-v ${verdict.tone}"><small>① 투자 판단</small><b>${verdict.head}</b><em>${esc(verdict.sub)}</em></div>
+      <div class="rp-v ${grade.tone}"><small>② 내 물건 등급</small><b>${grade.grade}등급 (${grade.label})</b><em>${deal.hasMarket
+        ? '기준 시세 대비 안전마진 ' + Math.round(deal.margin * 100) + '% · ' + rpWon(deal.market - deal.bid)
+        : '시세 미입력 — 권리 위험만 반영'}</em></div>
+      <div class="rp-v ${sigTone}"><small>등기 위험 등급</small><b>${sigIcon} ${esc(sig.label)} ${Math.round(Number(r.score) || 0)}점</b><em>인수 ${r.assumed.length}건 · 소멸 ${r.extinguished.length}건 · 말소 ${(r.counts && r.counts.canceled) || 0}건</em></div>
+      <div class="rp-v navy"><small>총 인수 예상금액</small><b>${rpWon(r.assumedTotal)}</b><em>인수 권리 ${rpWon(r.assumedFromRegistry)} · 인수 보증금 ${rpWon(r.assumedFromTenant)}</em></div>
+    </div>
+    <div class="rp-line"><b>한 줄 결론</b> — ${esc(verdict.line)}</div>`;
+
+    const riskBox = risks.length
+      ? `<div class="rp-risk"><span class="tt">⚠ 문제가 있는 부분 — 핵심 리스크 ${risks.length}건</span><ul>${risks.slice(0, 4).map((x) => `<li><b>${esc(x.t)}</b> — ${esc(String(x.d || '').slice(0, 100))}</li>`).join('')}${risks.length > 4 ? `<li>외 ${risks.length - 4}건 — 아래 등기부·현장 항목 참조</li>` : ''}</ul></div>`
+      : `<div class="rp-risk ok"><span class="tt">✅ 인수·현장 특이 문제 없음</span>등기부상 매수인이 떠안을 권리·보증금이 없고, 체크된 현장 위험요소도 없습니다. (체납 관리비·점유자·유치권은 현장 확인)</div>`;
+
+    const aRows = (r.assumed || []).filter((a) => !a.linkedTenant);
+    const eRows = r.extinguished || [];
+    const aShow = aRows.slice(0, 3);
+    const eShow = eRows.slice(0, aShow.length ? 5 : 7);
+    const trs = [];
+    aShow.forEach((a) => trs.push(`<tr class="assumed"><td>인수</td><td><b>${esc(a.purpose || '')}</b> <span class="muted">${esc(a.holder || '권리자 미상')}</span></td><td>${esc(a.date || '')}</td><td class="num">${a.amount ? rpWon(a.amount) : '미상'}</td><td class="fate">매수인 인수</td></tr>`));
+    eShow.forEach((e) => trs.push(`<tr><td>소멸</td><td>${esc(e.purpose || '')} <span class="muted">${esc(e.holder || '권리자 미상')}</span></td><td>${esc(e.date || '')}</td><td class="num">${e.amount ? rpWon(e.amount) : '—'}</td><td class="fate">경매로 소멸</td></tr>`));
+    const restN = (aRows.length - aShow.length) + (eRows.length - eShow.length);
+    if (restN > 0) trs.push(`<tr class="more"><td colspan="5">외 ${restN}건 (전체 인수 ${r.assumed.length}건 · 소멸 ${r.extinguished.length}건 — 시스템 화면 참조)</td></tr>`);
+    if (!trs.length) trs.push(`<tr><td colspan="5" class="fate">등기부에 인수·소멸로 나눌 권리가 없습니다.</td></tr>`);
+    const rightsTable = `<div class="rp-base">${base
+      ? `<span class="k">말소기준권리</span><b>${esc(base.purpose || '권리')}</b> · ${esc(base.date || '')} 접수 · ${esc(base.holder || '권리자 미상')}${base.amount ? ' · 채권최고액 ' + rpWon(base.amount) : ''} <span class="muted">— 이보다 앞선 등기는 매수인 인수, 뒤는 경매로 소멸</span>`
+      : `<span class="k">말소기준권리</span><b>없음</b> — 등기상 인수되는 권리가 없습니다. (유치권·법정지상권·당해세는 별도 확인)`}</div>
+      <table class="rp-t"><colgroup><col style="width:7%"><col><col style="width:13%"><col style="width:15%"><col style="width:12%"></colgroup>
+      <thead><tr><th>구분</th><th>권리 · 권리자</th><th>접수일</th><th>금액</th><th>판정</th></tr></thead>
+      <tbody>${trs.join('')}</tbody></table>`;
+
+    const tenantTable = hasTenant
+      ? `<table class="rp-t"><colgroup><col style="width:13%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col><col style="width:13%"><col style="width:15%"></colgroup>
+        <thead><tr><th>보증금</th><th>전입신고일</th><th>확정일자</th><th>지역</th><th>최우선변제</th><th>대항력</th><th>인수 판정</th></tr></thead>
+        <tbody><tr class="${t.fate === 'assumed' ? 'assumed' : ''}">
+          <td class="num"><b>${rpWon(t.deposit)}</b></td>
+          <td>${esc(t.moveIn || '미입력')}</td>
+          <td>${esc(t.confirmDate || '없음')}</td>
+          <td>${esc((t.smallDeposit && t.smallDeposit.regionLabel) || '—')}</td>
+          <td>${t.smallDeposit && t.smallDeposit.eligible ? '대상 · 최대 ' + rpWon(t.smallDeposit.amount) : '대상 아님'}</td>
+          <td>${t.hasOpposition ? '있음 (' + esc(t.oppositionDate || '') + ')' : '없음'}</td>
+          <td class="fate"><b>${esc(tFate)}</b></td>
+        </tr></tbody></table>`
+      : `<div class="rp-base" style="border-left-color:#94A3B8"><span class="k" style="color:#5B7168">임차인</span><b>정보 미입력</b> — 전입세대 열람으로 대항력·확정일자를 확인해야 합니다. 등기부에 임차권·전세권이 없다면 인수할 보증금은 없습니다.</div>`;
+
+    const money5 = deal.hasMarket
+      ? `<div class="rp-money">
+          <div><small>기준 시세</small><b>${rpWon(deal.market)}</b></div>
+          <div><small>예상 입찰가 (낙찰 ${Math.round(deal.rate * 100)}%)</small><b>${rpWon(deal.bid)}</b></div>
+          <div><small>마지노선 (손익분기)</small><b>${rpWon(deal.breakEven)}</b></div>
+          <div class="${deal.roi >= 0.15 ? 'good' : (deal.roi < 0 ? 'hot' : '')}"><small>예상 수익률</small><b>${(deal.roi * 100).toFixed(1)}%</b></div>
+          <div class="${deal.profit >= 0 ? 'good' : 'hot'}"><small>예상 순이익</small><b>${deal.profit < 0 ? '−' : ''}${rpWon(Math.abs(deal.profit))}</b></div>
+        </div>
+        <div class="rp-assume">실투자금 <b>${rpWon(deal.equity)}</b> = 입찰가 ${rpWon(deal.bid)} − 대출 ${rpWon(deal.loan)} + 취득비 ${rpWon(deal.acq)} + 명도 ${rpWon(RP_ASSUME.evict)} + 인수 ${rpWon(deal.assumed)} · 가정 LTV ${RP_ASSUME.ltv * 100}%·금리 ${RP_ASSUME.rate * 100}%·취득부대비 ${RP_ASSUME.acq * 100}%·보유 ${RP_ASSUME.months}개월·매도 시세 ${RP_ASSUME.sale * 100}%·수수료 ${RP_ASSUME.fee * 100}%</div>`
+      : `<div class="rp-money">
+          <div class="na"><small>기준 시세</small><b>미입력</b></div>
+          <div class="na"><small>예상 입찰가</small><b>—</b></div>
+          <div class="na"><small>마지노선</small><b>—</b></div>
+          <div class="na"><small>예상 수익률</small><b>—</b></div>
+          <div class="na"><small>예상 순이익</small><b>—</b></div>
+        </div>
+        <div class="rp-assume warn">⚠ <b>기준 시세를 입력</b>하고 [권리분석 실행]을 다시 누르면 예상 입찰가·마지노선·수익률·순이익이 채워집니다. 지금 숫자는 권리 판정만 반영한 상태입니다.</div>`;
+
+    const flagChips = (r.flags || []).map((f) => `<span class="rp-chip ${f.level === 'high' ? 'high' : (f.level === 'medium' ? 'medium' : '')}">${f.level === 'high' ? '위험' : (f.level === 'medium' ? '주의' : '참고')} · ${esc(f.label)}</span>`).join('');
+    const chipsBlock = flagChips
+      ? `<div class="rp-chips">${flagChips}</div>`
+      : `<div class="rp-chips"><span class="rp-chip ok">체크된 현장 위험요소 없음</span><span class="rp-chip">기본 확인 · 체납 관리비 · 점유자 명도 · 유치권 · 위반건축물</span></div>`;
+
+    const foot = `<div class="rp-foot">
+      <div class="fl"><b>법적 고지</b> 본 리포트는 등기사항전부증명서와 의뢰인 제공 정보를 바탕으로 한 분석 참고자료입니다. 실제 권리관계는 발급용 등기부·매각물건명세서·현장조사로 최종 확인해야 하며, 시세·수익률은 표시된 가정에 따른 추정치입니다.<br>
+      <b>출처</b> 등기사항전부증명서 · 법원 매각물건명세서 · 국토교통부 실거래가 · 건축물대장 (${rpToday()} 기준)</div>
+      <div class="fr">LLANO Discovery<em>llano.co.kr · 문의 llanodiscovery@naver.com</em></div>
+    </div>`;
+
+    return `<div class="rp-wrap">
+      <div class="rp-toolbar">
+        <b>🖨️ 의뢰인용 권리분석 1장 리포트</b>
+        <small>A4 세로 1장 · 사이드바·입력폼 없이 인쇄됩니다</small>
+        <button class="btn primary sm" id="rp-print" style="margin-left:auto">🖨️ 의뢰인용 권리분석 1장 PDF 인쇄 / 저장</button>
+      </div>
+      <div class="rp-paper" id="rp-paper">
+        ${head}
+        ${banner}
+        ${riskBox}
+        <div class="rp-sec">
+          <h2><i>2</i>등기부 권리분석 · 말소기준권리<span>인수 ${r.assumed.length}건 · 소멸 ${r.extinguished.length}건</span></h2>
+          ${rightsTable}
+        </div>
+        <div class="rp-sec">
+          <h2><i>3</i>임차인(세입자) 대항력 · 인수보증금<span>${hasTenant ? esc(tFate) : '임차인 미입력'}</span></h2>
+          ${tenantTable}
+        </div>
+        <div class="rp-sec">
+          <h2><i>4</i>기준 시세 · 예상 수익률 · 손익<span>${deal.hasMarket ? '낙찰가율 ' + Math.round(deal.rate * 100) + '% 가정' : '시세 미입력'}</span></h2>
+          ${money5}
+        </div>
+        <div class="rp-sec">
+          <h2><i>5</i>현장 체크포인트 · 안전 판단<span>투자 판단 ${verdict.head}</span></h2>
+          ${chipsBlock}
+        </div>
+        ${foot}
+      </div>
+    </div>`;
+  }
+
+  function printRightsSheet() {
+    if (!state.rightsResult) return toast('error', '권리분석을 먼저 실행하세요', '등기부를 넣고 [권리분석 실행]을 누르면 1장 리포트가 만들어집니다.');
+    if (!$('#rp-paper')) renderRights(state.rightsResult);
+    const paper = $('#rp-paper');
+    if (!paper) return toast('error', '리포트를 만들지 못했습니다', '권리분석을 다시 실행해 주세요.');
+    /* 인쇄 순간에만 종이를 body 바로 아래로 복제해, 사이드바·입력폼·다른 화면이 한 장에 섮지 않게 합니다. */
+    const old = document.getElementById('rp-print-root');
+    if (old) old.remove();
+    const holder = document.createElement('div');
+    holder.id = 'rp-print-root';
+    const clone = paper.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.style.cssText = '';
+    holder.appendChild(clone);
+    document.body.appendChild(holder);
+    document.body.classList.add('print-rights');
+    setTimeout(() => {
+      try { window.print(); } catch (e) { /* 무시 */ }
+      setTimeout(() => {
+        document.body.classList.remove('print-rights');
+        const h = document.getElementById('rp-print-root');
+        if (h) h.remove();
+      }, 4000);
+    }, 70);
+  }
+
+  function bindRightsPrintInputs() {
+    const br = $('#rights-bidrate');
+    if (br && br.dataset.rpBound !== '1') {
+      br.dataset.rpBound = '1';
+      br.onchange = () => { if (state.rightsResult) renderRights(state.rightsResult); };
+    }
+    const mk = $('#rights-market');
+    if (mk && mk.dataset.rpBound !== '1') {
+      mk.dataset.rpBound = '1';
+      mk.addEventListener('change', () => { if (state.rightsResult) renderRights(state.rightsResult); });
+    }
   }
 
   async function saveRightsAsProperty(r) {
@@ -17722,7 +18129,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
   }
 
   // ================================================================== 통합 검색
-  const QUICK_QUERIES = ['서울 강남구 역삼동 123-45', '2024타경12345', '간석동 간석두진아파트', '부천 송내동 송내대우아파트'];
+  const QUICK_QUERIES = [];
 
   function srcCardHtml(s) {
     const badge = s.status === 'closed' ? '<span class="badge red">공식 사이트 폐쇄</span>'
@@ -17782,16 +18189,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
       toast('ok', '검색어를 복사했습니다', (s ? s.name : '') + ' 검색창에 붙여넣으세요(Ctrl+V).');
     });
     const chips = $('#search-chips');
-    if (chips) {
-      chips.innerHTML = '<span class="small muted">빠른 입력</span>' + QUICK_QUERIES.map((c) =>
-        `<button class="fchip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
-      $$('#search-chips [data-chip]').forEach((b) => b.onclick = () => {
-        $('#search-q').value = b.dataset.chip;
-        state.searchQuery = b.dataset.chip;
-        renderSearchHub();
-        $('#search-q').focus();
-      });
-    }
+    if (chips) chips.innerHTML = '';
     // 지도 패널 — 검색어가 있으면 주소칸에도 채워 바로 열 수 있게 합니다.
     const mapQ = $('#map-q');
     if (mapQ && !mapQ.value && q) {
@@ -19441,7 +19839,7 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
       if (j.ok) { apply(j, q, {}); return; }
       if (j.ambiguous && (j.candidates || []).length) { renderCandidates(q, j); return; }
       var msg = j.reason || '이 주소는 지번으로 확인되지 않았습니다.';
-      if (j.roadName) msg += ' · 도로명은 시·도와 시·군·구를 함께 적으면 정확합니다(예: 서울 강남구 테헤란로 152).';
+      if (j.roadName) msg += ' · 도로명은 시·도와 시·군·구를 함께 적으면 정확합니다.';
       renderError(msg, q);
     }).catch(function (e) {
       renderError('공공데이터 조회 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요. (' + (e && e.message ? e.message : 'network') + ')', q);
@@ -20436,15 +20834,9 @@ body[data-theme="dark_pro"] .v2-full{border-top-color:#26343D}
       '<span class="ah-sub">도로명 · 지번 · 사건번호 무엇이든 — 건축물대장·국토부 실거래·온비드가 바로 펼쳐지고 이 화면 계산칸까지 자동으로 채워집니다</span>' +
       '<span class="ah-state">대기</span></div>' +
       '<div class="ah-row">' +
-      '<input class="ah-input" id="ah-input-' + v + '" type="text" autocomplete="off" placeholder="예: 인천 연수구 선학동 340 8동 502호 · 서울 강남구 테헤란로 152 · 2026타경344">' +
+      '<input class="ah-input" id="ah-input-' + v + '" type="text" autocomplete="off" placeholder="도로명·지번 주소 또는 사건번호">' +
       '<button type="button" class="ah-go" data-gate="주소 조회·자동 분석" id="ah-go-' + v + '">조회 · 자동분석</button>' +
       '<button type="button" class="ah-clear" id="ah-clear-' + v + '">지우기</button>' +
-      '</div>' +
-      '<div class="ah-chips" id="ah-chips-' + v + '">' +
-      '<span class="ah-chips-lb">빠른 입력</span>' +
-      ['인천 연수구 선학동 340 8동 502호', '서울 강남구 테헤란로 152', '2026타경344', '경기 의정부시 호원동 360 호원가든아파트 101동 101호'].map(function (c) {
-        return '<button type="button" class="ah-chip" data-gate="주소 조회" data-quick="' + esc(c) + '">' + esc(c) + '</button>';
-      }).join('') +
       '</div>' +
       '<div class="ah-guest" id="ah-guest-' + v + '"></div>' +
       '<div class="ah-facts" id="ah-facts-' + v + '"></div>' +
@@ -21504,7 +21896,6 @@ body{background:#F4F6F7;color:#0F1B26}
 </style>
 <!-- APT_RANK_START -->
 <style id="apt-rank-style">
-/* LLANO — 전국 아파트 실거래 순위 (src/apt_rank.css) */
 /* ══════════════════════════════════════════════════════════════════
    LLANO — 전국 아파트 지역·단지규모별 실거래가 순위 검색 (src/apt_rank.css)
    바탕: 눈이 편안한 소프트 민트·화이트 / 포인트: 딥그린·딥네이비
@@ -21581,6 +21972,14 @@ body{background:#F4F6F7;color:#0F1B26}
 .apr-sum-r{font-size:12.3px; color:var(--apr-muted); font-weight:600; text-align:right}
 .apr-state{font-size:12.8px; font-weight:800; color:var(--apr-green2)}
 .apr-state.warn{color:#B45309}
+/* 세대수 자동 확인 진행률 (2026-12-05) */
+.apr-prog{flex:1 0 100%; height:7px; background:#E8EFF0; border-radius:999px; overflow:hidden; margin-top:4px}
+.apr-prog i{display:block; height:100%; background:linear-gradient(90deg,#237F38,#4ADE80); border-radius:999px; transition:width .35s ease}
+.apr-notice{
+  margin-top:8px; padding:9px 12px; border-radius:10px; background:#FFF7ED; border:1px solid #FED7AA;
+  color:#9A3412; font-size:12.4px; font-weight:700; line-height:1.55;
+}
+.apr-more-why{text-align:center; font-size:12px; color:#B45309; font-weight:700; padding:0 8px 12px}
 
 /* ── 순위표 ── */
 .apr-tablewrap{overflow-x:auto; background:var(--apr-bg)}
@@ -21629,6 +22028,7 @@ body{background:#F4F6F7;color:#0F1B26}
   border:1.5px solid var(--apr-green); background:#fff; color:var(--apr-green); border-radius:999px;
   padding:9px 18px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer;
 }
+.apr-more button:hover{background:var(--apr-green-l)}
 .apr-foot{
   padding:12px 18px 16px; font-size:12.2px; color:#64748B; background:var(--apr-bg);
   border-top:1px solid var(--apr-line); line-height:1.7;
@@ -21667,7 +22067,6 @@ body{background:#F4F6F7;color:#0F1B26}
 }
 </style>
 <script>
-/* LLANO — 전국 아파트 실거래 순위 (src/apt_rank.js) */
 /* ══════════════════════════════════════════════════════════════════
    LLANO — 전국 아파트 지역·단지규모별 실거래가 순위 검색 (src/apt_rank.js)
    · 중계: llano-api `/apt-rank` (국토부 아파트 매매 실거래 + 건축물대장 세대수)
@@ -21681,7 +22080,13 @@ body{background:#F4F6F7;color:#0F1B26}
   var DEF_SIDO = '11';
   var DEF_SGG = '11680';           // 서울 강남구 (시안과 같은 기본값)
   var LIMIT = 60;
-  var MAX_ROUNDS = 3;              // 요청당 24단지씩 세대수를 이어서 확인합니다.
+  /* 2026-12-05 : 세대수 확인을 3라운드(72단지)에서 멈추지 않고 끝까지 이어 갑니다.
+     · 중계 서버는 한 번에 24단지씩 건축물대장 세대수를 확인하고 `incomplete`로 다음 확인을 요청합니다.
+     · 40라운드 × 24단지 = 960단지까지라 한 시·군·구의 단지를 사실상 다 덮습니다.
+     · 같은 조건을 다시 보내도 확인 단지 수가 늘지 않으면(2회 연속) 무한 재요청을 막기 위해 멈춥니다. */
+  var MAX_ROUNDS = 40;
+  var MAX_STALL = 2;
+  var ROUND_GAP = 300;             // 라운드 간격(ms) — 중계 서버 부하·한도 보호
 
   var BJD = null, BJD_P = null;
   var uid = 0;
@@ -21736,7 +22141,8 @@ body{background:#F4F6F7;color:#0F1B26}
   function fetchJson(url, ms) {
     var ctl = null, timer = null;
     try { ctl = new AbortController(); } catch (e) { ctl = null; }
-    var opt = ctl ? { signal: ctl.signal, headers: { Accept: 'application/json' } } : { headers: { Accept: 'application/json' } };
+    var opt = ctl ? { signal: ctl.signal, headers: { Accept: 'application/json' }, cache: 'no-store' }
+      : { headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (ctl) timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 45000);
     return fetch(url, opt).then(function (r) {
       if (timer) clearTimeout(timer);
@@ -21827,6 +22233,16 @@ body{background:#F4F6F7;color:#0F1B26}
     }).catch(function () { BJD_P = null; fillSido(host, S); });
   }
 
+  /* 중계 서버 오류 문구를 화면에 그대로 보여 주지 않고 한국어 안내로 바꿉니다. */
+  function errText(d) {
+    var raw = String((d && (d.error || d.reason || d.message)) || '');
+    if (!raw) return '중계 서버 응답이 없습니다.';
+    if (/subrequest|Too many|worker|limit/i.test(raw)) return '중계 서버가 잠시 바쁩니다(건축물대장 조회 한도). 잠시 뒤 다시 시도해 주세요.';
+    var m = raw.match(/HTTP\s*(\d{3})/);
+    if (m) return '중계 서버가 잠시 응답하지 않습니다(HTTP ' + m[1] + '). 잠시 뒤 다시 시도해 주세요.';
+    return raw;
+  }
+
   /* ───────────────────────── 렌더 ───────────────────────── */
   function loadingHtml() {
     return '<div class="apr-loading"><span class="apr-spin"></span>실거래와 단지 세대수를 확인하고 있습니다… (처음 조회는 10~20초)</div>';
@@ -21850,7 +22266,8 @@ body{background:#F4F6F7;color:#0F1B26}
     return '<b>' + esc(sido) + ' ' + esc(sgg) + '</b><em>·</em>' + esc(SIZE_LABEL[S.size]) +
       '<em>·</em>' + esc(AREA_LABEL[S.area]) + '<em>·</em>' + esc(SORT_LABEL[S.sort]);
   }
-  function rowsHtml(list) {
+  function rowsHtml(list, S) {
+    var active = !!(S && S.loading);
     return list.map(function (c, i) {
       var rank = i + 1;
       var cls = rank <= 3 ? '' : ' mute';
@@ -21858,7 +22275,7 @@ body{background:#F4F6F7;color:#0F1B26}
         .filter(Boolean).join(' · ');
       var size = c.hhldCnt
         ? '<span class="apr-sizebadge">' + num(c.hhldCnt) + '세대' + (c.hhldCnt >= 1000 ? ' (대단지)' : '') + '</span>'
-        : '<span class="apr-sizebadge unk">세대수 확인 중</span>';
+        : '<span class="apr-sizebadge unk">' + (active ? '세대수 확인 중' : '세대수 미확인') + '</span>';
       var py = c.pyeong ? '<small> (' + Math.round(c.pyeong) + '평)</small>' : '';
       return '<tr>' +
         '<td><span class="apr-rank' + cls + '">' + rank + '</span></td>' +
@@ -21887,20 +22304,24 @@ body{background:#F4F6F7;color:#0F1B26}
         '<div class="apr-sum-l">' + sumLine(S, d) + '</div>' +
         '<div class="apr-sum-r">출처: 국토교통부 실거래가 · 건축HUB 건축물대장<br>' +
         '<span style="color:#B45309">조회를 마치지 못했습니다</span></div></div>' +
-        '<div class="apr-empty">' + esc(d.error || d.reason || '조회 결과가 없습니다.') +
+        '<div class="apr-empty">' + esc(errText(d) || '조회 결과가 없습니다.') +
         (S.loading ? '' : '<br><br><button type="button" class="apr-chip apr-again">다시 조회</button>') + '</div>';
       var ag = box.querySelector('.apr-again');
       if (ag) ag.addEventListener('click', function () { S.key = ''; search(host, S); });
       return;
     }
     var list = d.complexes || [];
+    var totalN = Number(d.totalComplexes) || 0, checkedN = Number(d.checkedComplexes) || 0;
+    var prog = '';
     var status = '';
     if (S.loading) {
-      status = '<span class="apr-state">세대수 확인 중… (' + num(d.checkedComplexes) + '/' + num(d.totalComplexes) + ')</span>';
+      status = '<span class="apr-state">세대수 자동 확인 중… ' + num(Math.min(checkedN, totalN || checkedN)) + '/' + num(totalN) + '</span>';
+      prog = '<div class="apr-prog" title="단지 세대수 자동 확인 진행률"><i style="width:' +
+        (totalN ? Math.max(2, Math.min(100, Math.round(checkedN / totalN * 100))) : 8) + '%"></i></div>';
     } else if (d.incomplete) {
-      status = '<span class="apr-state warn">단지 세대수 ' + num(d.pendingComplexes) + '곳 확인 남음</span>';
+      status = '<span class="apr-state warn">세대수 확인 마침 · 단지 ' + num(totalN) + '곳 · 미확인 ' + num(d.pendingComplexes) + '곳</span>';
     } else {
-      status = '<span class="apr-state">확인 완료 · 단지 ' + num(d.totalComplexes) + '곳</span>';
+      status = '<span class="apr-state">확인 완료 · 단지 ' + num(totalN) + '곳</span>';
     }
     var ym = (d.yms || []).slice().sort();
     var period = ym.length
@@ -21910,7 +22331,9 @@ body{background:#F4F6F7;color:#0F1B26}
       '<div class="apr-sum-l">' + sumLine(S, d) + '</div>' +
       '<div class="apr-sum-r">출처: 국토교통부 실거래가 · 건축HUB 건축물대장<br>' +
       '<span style="color:#475569">' + period + ' · 실거래 ' + num(d.count) + '건 · ' + status + '</span></div>' +
-      '</div>';
+      prog +
+      '</div>' +
+      (S.notice ? '<div class="apr-notice">⚠ ' + esc(S.notice) + '</div>' : '');
     if (!list.length) {
       box.innerHTML = head + '<div class="apr-empty">조건에 맞는 단지가 없습니다. ' +
         (d.incomplete ? '세대수 확인이 남아 있어 <b>[세대수 더 확인]</b>을 누르면 이어서 찾습니다.' : '단지 규모나 전용면적 조건을 바꿔 보세요.') +
@@ -21919,7 +22342,7 @@ body{background:#F4F6F7;color:#0F1B26}
       box.innerHTML = head +
         '<div class="apr-tablewrap"><table class="apr-table">' +
         '<thead><tr><th>순위</th><th>단지명 · 법정동 · 준공</th><th>단지 규모</th><th>전용면적 · 층</th><th>실거래가 · 계약일</th><th>바로 분석</th></tr></thead>' +
-        '<tbody>' + rowsHtml(list) + '</tbody></table></div>' +
+        '<tbody>' + rowsHtml(list, S) + '</tbody></table></div>' +
         moreBtn(d, S);
     }
     var more = box.querySelector('.apr-more button');
@@ -21927,7 +22350,10 @@ body{background:#F4F6F7;color:#0F1B26}
   }
   function moreBtn(d, S) {
     if (!d.incomplete || S.loading) return '';
-    return '<div class="apr-more"><button type="button">세대수 ' + num(d.pendingComplexes) + '곳 더 확인 →</button></div>';
+    var why = S.stopped === 'stall'
+      ? '<div class="apr-more-why">같은 조건에서 더 늘지 않아 잠시 멈췄습니다 — 아래 버튼을 누르면 이어서 확인합니다.</div>'
+      : (S.stopped === 'error' ? '<div class="apr-more-why">중계 서버 응답이 끊겨 여기서 멈췄습니다 — 아래 버튼으로 이어서 확인하세요.</div>' : '');
+    return '<div class="apr-more"><button type="button">세대수 ' + num(d.pendingComplexes) + '곳 더 확인 →</button></div>' + why;
   }
 
   /* ───────────────────────── 조회 ───────────────────────── */
@@ -21935,42 +22361,99 @@ body{background:#F4F6F7;color:#0F1B26}
     if (!S.sgg) { S.error = '시·군·구를 먼저 골라 주세요.'; render(host, S); return; }
     var k = [S.sgg, S.size, S.area, S.sort].join('|');
     if (S.loading && S.key === k) return;        // 같은 조건으로 이미 조회 중이면 겹쳐 보내지 않습니다.
-    if (!S.loading && S.data && S.data.ok && S.key === k) { render(host, S); return; }   // 같은 조건이면 결과 그대로
+    if (!S.loading && S.data && S.data.ok && S.key === k) {
+      /* 같은 조건 — 세대수 확인이 남아 있으면 끊긴 데서 이어서, 아니면 결과 그대로 */
+      if (S.data.incomplete) { continueRounds(host, S); return; }
+      render(host, S);
+      return;
+    }
     S.key = k;
     S.token += 1;
     S.round = 0;
+    S.idle = 0;
+    S.lastChecked = -1;
+    S.retried = 0;
+    S.stopped = '';
+    S.notice = '';
     S.data = null;
     S.loading = true;
     render(host, S);
     step(host, S, S.token);
   }
+  /* 2026-12-05 : 라운드를 끝까지 이어 가며, 늘지 않으면(2회 연속) 멈춥니다. */
   function step(host, S, token) {
+    /* 같은 URL을 다시 불러도 브라우저가 예전 응답을 재사용하면 세대수가 늘지 않으므로 매번 주소를 다르게 보냅니다. */
     var url = API + '/apt-rank?' + qs({
       sgg: S.sgg, months: 3, size: S.size, area: S.area, sort: S.sort, limit: LIMIT
-    });
-    fetchJson(url, 40000).then(function (d) {
+    }) + '&_=' + Date.now();
+    fetchJson(url, 45000).then(function (d) {
       if (token !== S.token) return;
       S.round += 1;
-      S.data = d;
-      S.loading = false;
-      if (d && d.ok && d.incomplete && S.round < MAX_ROUNDS) {
-        S.loading = true;
+      var prev = (S.data && S.data.ok) ? (Number(S.data.checkedComplexes) || 0) : -1;
+      if (!d || !d.ok) {
+        /* 이어 확인 중 실패하면 표는 그대로 두고 잠시 쉬었다 두 번까지 자동 재시도합니다.
+           (중계 서버가 한 번에 너무 많은 건축물대장을 부르면 500을 돌려주는 경우가 있습니다.) */
+        if (S.data && S.data.ok && S.retried < 2) {
+          S.retried += 1;
+          setTimeout(function () { if (token === S.token) step(host, S, token); }, 1500 * S.retried);
+          return;
+        }
+        S.loading = false;
+        S.stopped = 'error';
+        S.notice = errText(d) + ' — 아래 [세대수 더 확인]으로 이어서 확인하세요.';
+        if (!(S.data && S.data.ok)) S.data = { ok: false, reason: S.notice };
         render(host, S);
-        setTimeout(function () { if (token === S.token) step(host, S, token); }, 200);
         return;
       }
+      S.retried = 0;
+      remember(S.known, d);
+      S.data = d;
+      S.loading = false;
+      var checked = Number(d.checkedComplexes) || 0;
+      if (checked > prev) S.idle = 0; else S.idle += 1;
+      S.lastChecked = checked;
+      if (d.incomplete && S.round < MAX_ROUNDS && S.idle < MAX_STALL) {
+        S.loading = true;
+        render(host, S);
+        setTimeout(function () { if (token === S.token) step(host, S, token); }, ROUND_GAP);
+        return;
+      }
+      S.stopped = d.incomplete ? 'stall' : '';
+      S.notice = '';
       render(host, S);
       if (S.opts && S.opts.onResult) { try { S.opts.onResult(d); } catch (e) {} }
     }).catch(function () {
       if (token !== S.token) return;
+      if (S.data && S.data.ok && S.retried < 2) {
+        S.retried += 1;
+        setTimeout(function () { if (token === S.token) step(host, S, token); }, 1500 * S.retried);
+        return;
+      }
       S.loading = false;
-      if (!S.data) S.data = { ok: false, reason: '중계 서버 응답이 없습니다. 잠시 뒤 다시 조회해 주세요.' };
+      S.stopped = 'error';
+      S.notice = '중계 서버 응답이 없습니다 — 아래 [세대수 더 확인]으로 이어서 확인하세요.';
+      if (!(S.data && S.data.ok)) S.data = { ok: false, reason: S.notice };
       render(host, S);
     });
+  }
+  /* 세대수는 한 번 확인한 지번을 기억해, 다음 라운드 응답이 일부 비어 와도 표가 되돌아가지 않게 합니다. */
+  function remember(hh, d) {
+    var list = (d && d.complexes) || [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c || !c.fullAddr) continue;
+      if (c.hhldCnt) hh[c.fullAddr] = c.hhldCnt;
+      else if (hh[c.fullAddr]) c.hhldCnt = hh[c.fullAddr];
+    }
   }
   function continueRounds(host, S) {
     if (!S.data || S.loading) return;
     S.token += 1;
+    S.round = 0;
+    S.idle = 0;
+    S.retried = 0;
+    S.stopped = '';
+    S.notice = '';
     S.loading = true;
     render(host, S);
     step(host, S, S.token);
@@ -22086,7 +22569,8 @@ body{background:#F4F6F7;color:#0F1B26}
     var id = 'apr' + uid;
     var S = {
       id: id, sido: DEF_SIDO, sgg: DEF_SGG, size: 'all', area: 'all', sort: 'price_desc',
-      data: null, loading: false, round: 0, token: 0, opts: opts || {}
+      data: null, loading: false, round: 0, token: 0, opts: opts || {},
+      idle: 0, lastChecked: -1, retried: 0, stopped: '', notice: '', known: {}
     };
     host.__apr = S;
     host.innerHTML = shell(id);

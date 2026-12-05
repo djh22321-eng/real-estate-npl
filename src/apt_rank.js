@@ -11,7 +11,13 @@
   var DEF_SIDO = '11';
   var DEF_SGG = '11680';           // 서울 강남구 (시안과 같은 기본값)
   var LIMIT = 60;
-  var MAX_ROUNDS = 3;              // 요청당 24단지씩 세대수를 이어서 확인합니다.
+  /* 2026-12-05 : 세대수 확인을 3라운드(72단지)에서 멈추지 않고 끝까지 이어 갑니다.
+     · 중계 서버는 한 번에 24단지씩 건축물대장 세대수를 확인하고 `incomplete`로 다음 확인을 요청합니다.
+     · 40라운드 × 24단지 = 960단지까지라 한 시·군·구의 단지를 사실상 다 덮습니다.
+     · 같은 조건을 다시 보내도 확인 단지 수가 늘지 않으면(2회 연속) 무한 재요청을 막기 위해 멈춥니다. */
+  var MAX_ROUNDS = 40;
+  var MAX_STALL = 2;
+  var ROUND_GAP = 300;             // 라운드 간격(ms) — 중계 서버 부하·한도 보호
 
   var BJD = null, BJD_P = null;
   var uid = 0;
@@ -66,7 +72,8 @@
   function fetchJson(url, ms) {
     var ctl = null, timer = null;
     try { ctl = new AbortController(); } catch (e) { ctl = null; }
-    var opt = ctl ? { signal: ctl.signal, headers: { Accept: 'application/json' } } : { headers: { Accept: 'application/json' } };
+    var opt = ctl ? { signal: ctl.signal, headers: { Accept: 'application/json' }, cache: 'no-store' }
+      : { headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (ctl) timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 45000);
     return fetch(url, opt).then(function (r) {
       if (timer) clearTimeout(timer);
@@ -157,6 +164,16 @@
     }).catch(function () { BJD_P = null; fillSido(host, S); });
   }
 
+  /* 중계 서버 오류 문구를 화면에 그대로 보여 주지 않고 한국어 안내로 바꿉니다. */
+  function errText(d) {
+    var raw = String((d && (d.error || d.reason || d.message)) || '');
+    if (!raw) return '중계 서버 응답이 없습니다.';
+    if (/subrequest|Too many|worker|limit/i.test(raw)) return '중계 서버가 잠시 바쁩니다(건축물대장 조회 한도). 잠시 뒤 다시 시도해 주세요.';
+    var m = raw.match(/HTTP\s*(\d{3})/);
+    if (m) return '중계 서버가 잠시 응답하지 않습니다(HTTP ' + m[1] + '). 잠시 뒤 다시 시도해 주세요.';
+    return raw;
+  }
+
   /* ───────────────────────── 렌더 ───────────────────────── */
   function loadingHtml() {
     return '<div class="apr-loading"><span class="apr-spin"></span>실거래와 단지 세대수를 확인하고 있습니다… (처음 조회는 10~20초)</div>';
@@ -180,7 +197,8 @@
     return '<b>' + esc(sido) + ' ' + esc(sgg) + '</b><em>·</em>' + esc(SIZE_LABEL[S.size]) +
       '<em>·</em>' + esc(AREA_LABEL[S.area]) + '<em>·</em>' + esc(SORT_LABEL[S.sort]);
   }
-  function rowsHtml(list) {
+  function rowsHtml(list, S) {
+    var active = !!(S && S.loading);
     return list.map(function (c, i) {
       var rank = i + 1;
       var cls = rank <= 3 ? '' : ' mute';
@@ -188,7 +206,7 @@
         .filter(Boolean).join(' · ');
       var size = c.hhldCnt
         ? '<span class="apr-sizebadge">' + num(c.hhldCnt) + '세대' + (c.hhldCnt >= 1000 ? ' (대단지)' : '') + '</span>'
-        : '<span class="apr-sizebadge unk">세대수 확인 중</span>';
+        : '<span class="apr-sizebadge unk">' + (active ? '세대수 확인 중' : '세대수 미확인') + '</span>';
       var py = c.pyeong ? '<small> (' + Math.round(c.pyeong) + '평)</small>' : '';
       return '<tr>' +
         '<td><span class="apr-rank' + cls + '">' + rank + '</span></td>' +
@@ -217,20 +235,24 @@
         '<div class="apr-sum-l">' + sumLine(S, d) + '</div>' +
         '<div class="apr-sum-r">출처: 국토교통부 실거래가 · 건축HUB 건축물대장<br>' +
         '<span style="color:#B45309">조회를 마치지 못했습니다</span></div></div>' +
-        '<div class="apr-empty">' + esc(d.error || d.reason || '조회 결과가 없습니다.') +
+        '<div class="apr-empty">' + esc(errText(d) || '조회 결과가 없습니다.') +
         (S.loading ? '' : '<br><br><button type="button" class="apr-chip apr-again">다시 조회</button>') + '</div>';
       var ag = box.querySelector('.apr-again');
       if (ag) ag.addEventListener('click', function () { S.key = ''; search(host, S); });
       return;
     }
     var list = d.complexes || [];
+    var totalN = Number(d.totalComplexes) || 0, checkedN = Number(d.checkedComplexes) || 0;
+    var prog = '';
     var status = '';
     if (S.loading) {
-      status = '<span class="apr-state">세대수 확인 중… (' + num(d.checkedComplexes) + '/' + num(d.totalComplexes) + ')</span>';
+      status = '<span class="apr-state">세대수 자동 확인 중… ' + num(Math.min(checkedN, totalN || checkedN)) + '/' + num(totalN) + '</span>';
+      prog = '<div class="apr-prog" title="단지 세대수 자동 확인 진행률"><i style="width:' +
+        (totalN ? Math.max(2, Math.min(100, Math.round(checkedN / totalN * 100))) : 8) + '%"></i></div>';
     } else if (d.incomplete) {
-      status = '<span class="apr-state warn">단지 세대수 ' + num(d.pendingComplexes) + '곳 확인 남음</span>';
+      status = '<span class="apr-state warn">세대수 확인 마침 · 단지 ' + num(totalN) + '곳 · 미확인 ' + num(d.pendingComplexes) + '곳</span>';
     } else {
-      status = '<span class="apr-state">확인 완료 · 단지 ' + num(d.totalComplexes) + '곳</span>';
+      status = '<span class="apr-state">확인 완료 · 단지 ' + num(totalN) + '곳</span>';
     }
     var ym = (d.yms || []).slice().sort();
     var period = ym.length
@@ -240,7 +262,9 @@
       '<div class="apr-sum-l">' + sumLine(S, d) + '</div>' +
       '<div class="apr-sum-r">출처: 국토교통부 실거래가 · 건축HUB 건축물대장<br>' +
       '<span style="color:#475569">' + period + ' · 실거래 ' + num(d.count) + '건 · ' + status + '</span></div>' +
-      '</div>';
+      prog +
+      '</div>' +
+      (S.notice ? '<div class="apr-notice">⚠ ' + esc(S.notice) + '</div>' : '');
     if (!list.length) {
       box.innerHTML = head + '<div class="apr-empty">조건에 맞는 단지가 없습니다. ' +
         (d.incomplete ? '세대수 확인이 남아 있어 <b>[세대수 더 확인]</b>을 누르면 이어서 찾습니다.' : '단지 규모나 전용면적 조건을 바꿔 보세요.') +
@@ -249,7 +273,7 @@
       box.innerHTML = head +
         '<div class="apr-tablewrap"><table class="apr-table">' +
         '<thead><tr><th>순위</th><th>단지명 · 법정동 · 준공</th><th>단지 규모</th><th>전용면적 · 층</th><th>실거래가 · 계약일</th><th>바로 분석</th></tr></thead>' +
-        '<tbody>' + rowsHtml(list) + '</tbody></table></div>' +
+        '<tbody>' + rowsHtml(list, S) + '</tbody></table></div>' +
         moreBtn(d, S);
     }
     var more = box.querySelector('.apr-more button');
@@ -257,7 +281,10 @@
   }
   function moreBtn(d, S) {
     if (!d.incomplete || S.loading) return '';
-    return '<div class="apr-more"><button type="button">세대수 ' + num(d.pendingComplexes) + '곳 더 확인 →</button></div>';
+    var why = S.stopped === 'stall'
+      ? '<div class="apr-more-why">같은 조건에서 더 늘지 않아 잠시 멈췄습니다 — 아래 버튼을 누르면 이어서 확인합니다.</div>'
+      : (S.stopped === 'error' ? '<div class="apr-more-why">중계 서버 응답이 끊겨 여기서 멈췄습니다 — 아래 버튼으로 이어서 확인하세요.</div>' : '');
+    return '<div class="apr-more"><button type="button">세대수 ' + num(d.pendingComplexes) + '곳 더 확인 →</button></div>' + why;
   }
 
   /* ───────────────────────── 조회 ───────────────────────── */
@@ -265,42 +292,99 @@
     if (!S.sgg) { S.error = '시·군·구를 먼저 골라 주세요.'; render(host, S); return; }
     var k = [S.sgg, S.size, S.area, S.sort].join('|');
     if (S.loading && S.key === k) return;        // 같은 조건으로 이미 조회 중이면 겹쳐 보내지 않습니다.
-    if (!S.loading && S.data && S.data.ok && S.key === k) { render(host, S); return; }   // 같은 조건이면 결과 그대로
+    if (!S.loading && S.data && S.data.ok && S.key === k) {
+      /* 같은 조건 — 세대수 확인이 남아 있으면 끊긴 데서 이어서, 아니면 결과 그대로 */
+      if (S.data.incomplete) { continueRounds(host, S); return; }
+      render(host, S);
+      return;
+    }
     S.key = k;
     S.token += 1;
     S.round = 0;
+    S.idle = 0;
+    S.lastChecked = -1;
+    S.retried = 0;
+    S.stopped = '';
+    S.notice = '';
     S.data = null;
     S.loading = true;
     render(host, S);
     step(host, S, S.token);
   }
+  /* 2026-12-05 : 라운드를 끝까지 이어 가며, 늘지 않으면(2회 연속) 멈춥니다. */
   function step(host, S, token) {
+    /* 같은 URL을 다시 불러도 브라우저가 예전 응답을 재사용하면 세대수가 늘지 않으므로 매번 주소를 다르게 보냅니다. */
     var url = API + '/apt-rank?' + qs({
       sgg: S.sgg, months: 3, size: S.size, area: S.area, sort: S.sort, limit: LIMIT
-    });
-    fetchJson(url, 40000).then(function (d) {
+    }) + '&_=' + Date.now();
+    fetchJson(url, 45000).then(function (d) {
       if (token !== S.token) return;
       S.round += 1;
-      S.data = d;
-      S.loading = false;
-      if (d && d.ok && d.incomplete && S.round < MAX_ROUNDS) {
-        S.loading = true;
+      var prev = (S.data && S.data.ok) ? (Number(S.data.checkedComplexes) || 0) : -1;
+      if (!d || !d.ok) {
+        /* 이어 확인 중 실패하면 표는 그대로 두고 잠시 쉬었다 두 번까지 자동 재시도합니다.
+           (중계 서버가 한 번에 너무 많은 건축물대장을 부르면 500을 돌려주는 경우가 있습니다.) */
+        if (S.data && S.data.ok && S.retried < 2) {
+          S.retried += 1;
+          setTimeout(function () { if (token === S.token) step(host, S, token); }, 1500 * S.retried);
+          return;
+        }
+        S.loading = false;
+        S.stopped = 'error';
+        S.notice = errText(d) + ' — 아래 [세대수 더 확인]으로 이어서 확인하세요.';
+        if (!(S.data && S.data.ok)) S.data = { ok: false, reason: S.notice };
         render(host, S);
-        setTimeout(function () { if (token === S.token) step(host, S, token); }, 200);
         return;
       }
+      S.retried = 0;
+      remember(S.known, d);
+      S.data = d;
+      S.loading = false;
+      var checked = Number(d.checkedComplexes) || 0;
+      if (checked > prev) S.idle = 0; else S.idle += 1;
+      S.lastChecked = checked;
+      if (d.incomplete && S.round < MAX_ROUNDS && S.idle < MAX_STALL) {
+        S.loading = true;
+        render(host, S);
+        setTimeout(function () { if (token === S.token) step(host, S, token); }, ROUND_GAP);
+        return;
+      }
+      S.stopped = d.incomplete ? 'stall' : '';
+      S.notice = '';
       render(host, S);
       if (S.opts && S.opts.onResult) { try { S.opts.onResult(d); } catch (e) {} }
     }).catch(function () {
       if (token !== S.token) return;
+      if (S.data && S.data.ok && S.retried < 2) {
+        S.retried += 1;
+        setTimeout(function () { if (token === S.token) step(host, S, token); }, 1500 * S.retried);
+        return;
+      }
       S.loading = false;
-      if (!S.data) S.data = { ok: false, reason: '중계 서버 응답이 없습니다. 잠시 뒤 다시 조회해 주세요.' };
+      S.stopped = 'error';
+      S.notice = '중계 서버 응답이 없습니다 — 아래 [세대수 더 확인]으로 이어서 확인하세요.';
+      if (!(S.data && S.data.ok)) S.data = { ok: false, reason: S.notice };
       render(host, S);
     });
+  }
+  /* 세대수는 한 번 확인한 지번을 기억해, 다음 라운드 응답이 일부 비어 와도 표가 되돌아가지 않게 합니다. */
+  function remember(hh, d) {
+    var list = (d && d.complexes) || [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c || !c.fullAddr) continue;
+      if (c.hhldCnt) hh[c.fullAddr] = c.hhldCnt;
+      else if (hh[c.fullAddr]) c.hhldCnt = hh[c.fullAddr];
+    }
   }
   function continueRounds(host, S) {
     if (!S.data || S.loading) return;
     S.token += 1;
+    S.round = 0;
+    S.idle = 0;
+    S.retried = 0;
+    S.stopped = '';
+    S.notice = '';
     S.loading = true;
     render(host, S);
     step(host, S, S.token);
@@ -416,7 +500,8 @@
     var id = 'apr' + uid;
     var S = {
       id: id, sido: DEF_SIDO, sgg: DEF_SGG, size: 'all', area: 'all', sort: 'price_desc',
-      data: null, loading: false, round: 0, token: 0, opts: opts || {}
+      data: null, loading: false, round: 0, token: 0, opts: opts || {},
+      idle: 0, lastChecked: -1, retried: 0, stopped: '', notice: '', known: {}
     };
     host.__apr = S;
     host.innerHTML = shell(id);

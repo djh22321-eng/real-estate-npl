@@ -74,6 +74,14 @@
 .apr-sum-r{font-size:12.3px; color:var(--apr-muted); font-weight:600; text-align:right}
 .apr-state{font-size:12.8px; font-weight:800; color:var(--apr-green2)}
 .apr-state.warn{color:#B45309}
+/* 세대수 자동 확인 진행률 (2026-12-05) */
+.apr-prog{flex:1 0 100%; height:7px; background:#E8EFF0; border-radius:999px; overflow:hidden; margin-top:4px}
+.apr-prog i{display:block; height:100%; background:linear-gradient(90deg,#237F38,#4ADE80); border-radius:999px; transition:width .35s ease}
+.apr-notice{
+  margin-top:8px; padding:9px 12px; border-radius:10px; background:#FFF7ED; border:1px solid #FED7AA;
+  color:#9A3412; font-size:12.4px; font-weight:700; line-height:1.55;
+}
+.apr-more-why{text-align:center; font-size:12px; color:#B45309; font-weight:700; padding:0 8px 12px}
 
 /* ── 순위표 ── */
 .apr-tablewrap{overflow-x:auto; background:var(--apr-bg)}
@@ -122,6 +130,7 @@
   border:1.5px solid var(--apr-green); background:#fff; color:var(--apr-green); border-radius:999px;
   padding:9px 18px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer;
 }
+.apr-more button:hover{background:var(--apr-green-l)}
 .apr-foot{
   padding:12px 18px 16px; font-size:12.2px; color:#64748B; background:var(--apr-bg);
   border-top:1px solid var(--apr-line); line-height:1.7;
