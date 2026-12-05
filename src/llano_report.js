@@ -125,6 +125,7 @@
   function html(j, opt) {
     opt = opt || {};
     if (!j || j.ok !== true) return '';
+    ensureCss(); bind();   // html()만 쓰는 화면(1초 진단·5종 2단계)에서도 스타일·인쇄 버튼이 살아 있게
     var t = j.trades || {};
     var b = (j.bldg && j.bldg.ok) ? j.bldg : null;
     var ap = j.aiAppraisal || null;
