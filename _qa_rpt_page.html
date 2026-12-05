@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>LLANO 리포트 QA</title>
+<style>body{margin:0;background:#eef2f6;font-family:system-ui,sans-serif}#wrap{max-width:920px;margin:0 auto;padding:10px}</style>
+</head><body>
+<div id="wrap"></div>
+<script src="./src/llano_report.js"></script>
+<script>
+window.__ready = false;
+window.mountRpt = function (j, opt, wrapId) {
+  var el = document.createElement('div');
+  el.id = wrapId || 'rpt';
+  document.getElementById('wrap').appendChild(el);
+  window.LLANO_RPT.mount(el, j, opt || {});
+  return true;
+};
+window.__ready = true;
+</script>
+</body></html>

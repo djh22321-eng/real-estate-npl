@@ -6587,6 +6587,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<div class="rp-deal">' +
         '<div class="rp-deal-h">💰 사면 얼마나 남을까 — 같은 가정으로 계산</div>' +
         '<div class="rp-deal-1">현시세 ' + wonShort(p.market) + ' 원보다 <b>' + wonShort(gap) + ' 원</b> 싸게 매수</div>' +
+        (function () {
+          var aiv = aiValue(p);
+          if (!aiv) return '';
+          return '<div class="rp-deal-ai" style="margin-top:5px;font-size:13px;font-weight:900;color:#14532D;line-height:1.5">🤖 LLANO AI 추정 감정가 <b style="color:#047857">' + fmtWon(aiv) + '</b>' +
+            '<span style="font-weight:800;font-size:12px;color:#3F6B4F;margin-left:6px">자체 모델 · 최저가 대비 ' + (aiv ? ((1 - p.minBid / aiv) * 100).toFixed(1) : '0.0') + '% 낮음</span></div>';
+        })() +
         '<div class="rp-deal-2">세금·비용 다 빼고 <b class="' + (pf >= 0 ? '' : 'neg') + '">' + (pf >= 0 ? '+' : '−') + wonShort(Math.abs(pf)) + ' 원</b> ' + (pf >= 0 ? '남습니다' : '손해입니다') +
           '<em>내 돈 ' + wonShort(c.cash) + ' 대비 ' + pct(c.roi) + '</em></div>' +
         '<div class="rp-safe-chk" style="margin-top:6px">매도가는 시세의 ' + salePctText(p, c) + '%(' + wonShort(c.sale) + ' 원)로 보수적으로 잡았고, 취득세·등기·명도·이자·매도 수수료를 모두 뺀 금액입니다.</div>' +
@@ -15930,7 +15936,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261205f" defer></script>
+<script src="./src/llano_report.js?v=20261205g" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->

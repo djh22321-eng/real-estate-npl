@@ -20000,7 +20000,10 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
     try {
       if (global.LLANO_RPT && m && m.data && m.data.ok === true) {
         global.__LLANO_LAST_LOOKUP = m.data;
-        rptHtml = global.LLANO_RPT.html(m.data);
+        // 경매·NPL 물건으로 열렸으면 사건번호·최저가·말소기준·수익률까지 같은 양식에 담습니다.
+        var rptOpt = {};
+        if (m.auctionDetail && m.auctionDetail.caseNo) rptOpt.kind = 'auction';
+        rptHtml = global.LLANO_RPT.html(m.data, rptOpt);
       }
     } catch (eRpt) { rptHtml = ''; }
     VIEWS.forEach(function (v) {
@@ -22636,7 +22639,7 @@ body{background:#F4F6F7;color:#0F1B26}
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261205f" defer></script>
+<script src="./src/llano_report.js?v=20261205g" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 </body>
