@@ -1,25 +1,35 @@
 /* ============================================================================
-   LLANO Property Research Report  v2.0  (2026-12-05)
+   LLANO Property Research Report  v3.0  (2026-12-05)
    ----------------------------------------------------------------------------
-   · 어디서 주소를 조회하든(llano-api /lookup 응답 JSON) 같은 양식의 리포트를 냅니다.
-        LLANO 로고 · PROPERTY RESEARCH REPORT · 노란 확인 포인트 · 연초록 AI 추정 요약
-        · 의뢰인 4항 체크리스트 · ① 물건 기본내역(.kvr) ② AI 감정가·실거래·주변 시세
-        · ③ 담보 한도·월 주거비(물건 유형별) ④ 원문 바로가기·임장 체크
-   · 물건 유형을 자동 판별해 표의 항목과 체크리스트를 바꿉니다.
-        아파트·주거(resi) / 상업·업무용(nrg) / 토지(land) / 경매·NPL(auction·npl)
-   · 인쇄는 화면을 복제해 A4 세로 다중 페이지(2~3쪽)로 출력합니다. 1장 요약도 지원.
-   · 금액은 모두 '추정·참고'입니다. 감정평가사 감정가가 아닙니다.
+   · 사용자가 승인한 5쪽 리포트(index.html buildReport)의 뼈대를 그대로 공유합니다.
+        rp-head / rp-meta / rp-safe / rp-deal / rp-must
+        ① 물건 기본내역 + 핵심지표 4카드
+        ② 기일·유찰(경매) 또는 건축물대장 상세(일반)
+        ③ 권리·임차인(경매) 또는 입지·건축물·확인권리(일반)
+        ④ AI 감정가 · 실거래 근거 · 적정가 산정
+        ⑤ 수익·매수(입찰가) 계산 + 마지노선 + 가정·민감도
+        + 투자 관점 · 전세/임대 비교 · 원문 · 임장 체크 · 고지
+   · 값은 /lookup · /rents · 경매 데이터에서 실제로 받은 것만 씁니다.
+        없는 값은 절대 만들어 넣지 않고 "조회 데이터 없음 · 등기부/현장 확인 필요"로 표기합니다.
+        계산에 쓰는 LTV·금리·보유개월·취득세·매도가율은 '가정'임을 표에 함께 적습니다.
+   · 물건 종류는 건축물대장 → AI 산출 방식 → 실거래 순으로 판별합니다.
+        순수 토지/상가·업무용/아파트·주거/오피스텔을 섞지 않습니다.
    ========================================================================== */
 (function (global) {
   'use strict';
+
   var PYEONG = 3.305785;
   var CSS_ID = 'llano-rpt-css';
   var PRINT_ID = 'llano-rpt-print';
-  var API_BASE = 'https://llano-api.djh22321.workers.dev';
-  var RATE = 4.5;           // 보유이자 가정 (연 %)
-  var RATE_JEONSE = 3.5;    // 전세대출 가정 (연 %)
-  var MONTHS = 8;           // 보유 개월 가정
-  var TARGET_ROI = 20;      // 경매 목표 수익률 가정 (%)
+  var API_BASE = 'https://llano-api.workers.dev';
+  try { if (global.LLANO_API_BASE) API_BASE = global.LLANO_API_BASE; } catch (e0) {}
+  API_BASE = 'https://llano-api.djh22321.workers.dev';
+
+  /* 계산 가정 — 실측값이 아닙니다. 화면에도 그대로 표기합니다. */
+  var A = {
+    ltv: 60, rate: 4.5, months: 8, acq: 4.6, fee: 1.4,
+    evict: 5000000, sellRate: 0.5, salePct: 89, roi: 20, jeonseRate: 3.5
+  };
 
   /* ───────────── 기본 서식 ───────────── */
   function esc(s) {
@@ -41,7 +51,6 @@
     var t = eok && man ? comma(eok) + '억 ' + comma(man) + '만' : (eok ? comma(eok) + '억' : comma(man) + '만');
     return (neg ? '-' : '') + t + '원';
   }
-  /* 표 안에서 좁게 쓰는 축약 금액 — 2,728억 / 4억 5,000만 */
   function wonS(v) {
     var n = Math.round(num(v));
     if (!n) return '—';
@@ -70,6 +79,16 @@
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10).replace(/-/g, '.');
     return s;
   }
+  function ymdP(v) {
+    var s = String(v || '');
+    var y, m, d;
+    if (/^\d{8}$/.test(s)) { y = s.slice(0, 4); m = +s.slice(4, 6); d = +s.slice(6, 8); }
+    else if (/^\d{4}-\d{2}-\d{2}/.test(s)) { y = s.slice(0, 4); m = +s.slice(5, 7); d = +s.slice(8, 10); }
+    else return ymd(s);
+    var t = new Date(+y, m - 1, d);
+    var w = ['일', '월', '화', '수', '목', '금', '토'][t.getDay()];
+    return y + '.' + (m < 10 ? '0' : '') + m + '.' + (d < 10 ? '0' : '') + d + ' (' + w + ')';
+  }
   function atTxt(v) {
     var s = String(v || '');
     if (!s) return '';
@@ -78,19 +97,21 @@
     function p(x) { return (x < 10 ? '0' : '') + x; }
     return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
+  function ymdOf(v) { var s = String(v || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : (/^\d{8}$/.test(s) ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6) : ''); }
   function conf(label) { return label === '상' ? '상' : (label === '중' ? '중' : '하'); }
   function ageTxt(d8) {
     var s = String(d8 || '');
     if (!/^\d{8}$/.test(s)) return '';
     var y = Number(s.slice(0, 4));
     if (!y) return '';
-    var now = new Date().getFullYear();
-    return (now - y) + '년차';
+    return (new Date().getFullYear() - y) + '년차';
   }
   function pct1(x) {
     var n = num(x);
     return (n > 0 ? '+' : '') + (Math.round(n * 10) / 10) + '%';
   }
+  function pct(x) { return (Math.round(num(x) * 10) / 10) + '%'; }
+  function noData(txt) { return '<span class="nodata">' + esc(txt || '조회 데이터 없음 · 등기부/현장 확인 필요') + '</span>'; }
 
   /* ───────────── 응답에서 값 뽑기 ───────────── */
   function resiOf(trades) {
@@ -104,22 +125,11 @@
     }
     return best;
   }
-  function rangeOf(t) {
-    if (!t) return null;
-    if (t.perPyeongMin && t.perPyeongMax) return { min: t.perPyeongMin, max: t.perPyeongMax, median: t.perPyeong, n: t.count };
-    var rows = (t.recent || []).filter(function (r) { return r.amount > 0 && r.area > 0; });
-    if (!rows.length) return null;
-    var ps = rows.map(function (r) { return r.amount / (r.area / PYEONG); }).sort(function (a, b) { return a - b; });
-    return { min: Math.round(ps[0]), max: Math.round(ps[ps.length - 1]), median: t.perPyeong || Math.round(ps[Math.floor(ps.length / 2)]), n: rows.length };
-  }
   function jibunKey(s) {
     var m = String(s || '').replace(/\s+/g, ' ').trim().match(/(\d+)(?:-(\d+))?\s*(?:번지)?\s*$/);
     return m ? (Number(m[1]) + (m[2] ? '-' + Number(m[2]) : '')) : '';
   }
-  /* '업무시설,근린생활시설' → '업무시설 · 근린생활시설' */
-  function spPurps(s) {
-    return String(s || '').replace(/\s*,\s*/g, ' · ').trim();
-  }
+  function spPurps(s) { return String(s || '').replace(/\s*,\s*/g, ' · ').trim(); }
   function yearsOf(b) {
     if (!b || !b.useAprDay) return 0;
     var y = Number(String(b.useAprDay).slice(0, 4));
@@ -129,7 +139,6 @@
     var s = String(v || '').trim();
     return /^\d{8}$/.test(s) || /^\d{4}-\d{2}-\d{2}/.test(s) ? s : '';
   }
-  /* 건축물대장 이름이 여러 동을 한 줄로 붙여 준 경우 — 앞 2개만 */
   function shortName(b) {
     if (!b) return '';
     var names = (b.names && b.names.length) ? b.names : String(b.name || '').split(' · ');
@@ -137,23 +146,45 @@
     if (names.length === 1) return names[0];
     return names.slice(0, 2).join(' · ') + ' 외 ' + (names.length - 2) + '동';
   }
-  /* 아파트 단지 — 총괄표제부(recap)가 있으면 단지 전체 값을 우선합니다 */
+  /* 대표 건물명 — 유형에 맞는 이름을 고릅니다 (아파트 지번에 상가 동이 섞인 경우 등) */
+  function titleName(c) {
+    var b = c.b;
+    if (!b) return '';
+    var names = (b.names && b.names.length) ? b.names.slice() : String(b.name || '').split(' · ');
+    if (!names.length) return '';
+    if (c.type === 'resi') {
+      var hit = names.filter(function (n) { return /아파트|주공|자이|래미안|힐스|파크|캐슬|마을|빌라|맨션|하이츠|타운|하임|포레|어울림|푸르지오|더샵|한신|현대|삼성|대우|동아|두산|롯데|SK|GS|주상복합/.test(n); });
+      if (hit.length) return hit[0];
+    }
+    if (c.type === 'nrg') {
+      var hit2 = names.filter(function (n) { return /상가|프라자|빌딩|타워|오피스|센터|몰|스퀘어|플라자|빌/.test(n); });
+      if (hit2.length) return hit2[0];
+    }
+    return names[0] || '';
+  }
+
   function resiProfile(c) {
     var b = c.b, r = c.recap || {};
     var hasRecap = !!(num(r.hhldCnt) || num(r.mainBldCnt) || num(r.totArea));
     var names = (b && b.names) || [];
     var multiName = names.length > 1;
+    var byName = (b && b.byName) || {};
+    var sumHhld = 0, sumTot = 0, sumDong = 0;
+    for (var k in byName) {
+      if (!Object.prototype.hasOwnProperty.call(byName, k)) continue;
+      sumHhld += num(byName[k].hhld); sumTot += num(byName[k].totArea); sumDong += num(byName[k].dongs);
+    }
     return {
       name: (hasRecap && r.name) ? r.name : shortName(b),
       purps: (hasRecap && r.mainPurps) ? r.mainPurps : (b ? b.mainPurps : ''),
       etc: spPurps(hasRecap ? (r.etcPurps || '') : ((b && b.etcPurps) || '')),
       useApr: useTxt(hasRecap && r.useAprDay) || useTxt(b && b.useAprDay),
-      hhld: num(r.hhldCnt) || num(b === null ? 0 : (b && b.hhldCnt)),
-      bld: num(r.mainBldCnt) || num(b && b.buildingCount) || num(b && b.dongCount),
-      tot: num(r.totArea) || num(b && b.totArea),
+      hhld: num(r.hhldCnt) || num(b && b.hhldCnt) || sumHhld,
+      bld: num(r.mainBldCnt) || num(b && b.buildingCount) || num(b && b.dongCount) || sumDong,
+      tot: num(r.totArea) || num(b && b.totArea) || sumTot || num(b && b.totDongTotArea),
       plat: num(r.platArea) || num(b && (b.platAreaAll || b.platArea)),
-      vl: num(r.vlRat) || num(b && b.vlRat),
-      bc: num(r.bcRat) || num(b && b.bcRat),
+      vl: num(r.vlRat) || num(b && b.vlRatAll) || num(b && b.vlRat),
+      bc: num(r.bcRat) || num(b && b.bcRatAll) || num(b && b.bcRat),
       floors: (b && !multiName && (b.grndFlrCnt || b.ugrndFlrCnt))
         ? ('지상 ' + comma(b.grndFlrCnt || 0) + '층' + (b.ugrndFlrCnt ? ' / 지하 ' + b.ugrndFlrCnt + '층' : ''))
         : (multiName ? '동별 상이' : ''),
@@ -161,52 +192,64 @@
     };
   }
 
-  /* ───────────── 유형 판별 ───────────── */
+  /* ───────────── 물건 종류 판별 ───────────── */
   var NONRESI_RE = /근린생활|업무|판매|숙박|공장|창고|위락|교육연구|의료|종교|자동차|운동|노유자|방송통신|발전|묘지/;
   var RESI_RE = /주택|아파트|다세대|연립|오피스텔|주상복합|도시형생활|기숙사|공동주거/;
 
-  function isAuctionMatch(j, geo) {
-    var d = j && j.auction && j.auction.detail;
-    if (!d) return false;
-    var want = jibunKey(geo && geo.jibun);
-    var got = jibunKey(d.jibunAddr) || jibunKey(d.addr);
-    if (!want || !got) return false;
-    return want === got;
-  }
-
   function kindOf(j, opt) {
     opt = opt || {};
-    if (opt.kind === 'auction' || opt.kind === 'npl') return opt.kind;
-    if (opt.kind === 'resi' || opt.kind === 'nrg' || opt.kind === 'land') return opt.kind;
-    var ap = (j && j.aiAppraisal) || {};
+    if (opt.type === 'resi' || opt.type === 'nrg' || opt.type === 'land') return opt.type;
     var b = (j && j.bldg && j.bldg.ok) ? j.bldg : null;
+    var ap = (j && j.aiAppraisal) || {};
+    var t = (j && j.trades) || {};
+    /* ① 건축물대장이 한 동으로 명확하면 그 용도가 우선 */
+    if (b && !b.ambiguous && b.buildings && b.buildings.length <= 2) {
+      if (b.residential === true) return 'resi';
+      var purps = String(b.mainPurps || '') + ' ' + String(b.etcPurps || '');
+      var non = NONRESI_RE.test(purps), resi = RESI_RE.test(purps);
+      if (non && !resi) return 'nrg';
+      if (resi) return 'resi';
+    }
+    /* ② AI 산출 방식 (서버가 실거래 종류로 판단) */
     if (ap.method === 'resi') return 'resi';
     if (ap.method === 'nrg') return 'nrg';
-    if (ap.method === 'land') {
-      if (b && (b.residential === true || (b.recap && b.recap.hhldCnt > 0))) return 'resi';
-      return 'land';
-    }
+    if (ap.method === 'land') return 'land';
+    /* ③ 남은 경우 */
     if (b) {
-      var purps = String(b.mainPurps || '') + ' ' + String(b.etcPurps || '');
-      if (NONRESI_RE.test(purps) && !RESI_RE.test(purps)) return 'nrg';
-      if (b.residential === true || RESI_RE.test(purps)) return 'resi';
+      var p2 = String(b.mainPurps || '') + ' ' + String(b.etcPurps || '');
+      if (NONRESI_RE.test(p2) && !RESI_RE.test(p2)) return 'nrg';
+      if (b.residential === true || RESI_RE.test(p2)) return 'resi';
     }
-    var t = (j && j.trades) || {};
-    if (t.land && t.land.ok) return 'land';
+    if (t.land && t.land.ok && !resiOf(t)) return 'land';
     if (resiOf(t)) return 'resi';
     if (t.nrg && t.nrg.ok) return 'nrg';
+    if (t.land && t.land.ok) return 'land';
     return 'resi';
   }
 
-  var KIND_META = {
-    resi: { label: '아파트·주거', en: 'Residential', icon: '🏠' },
-    nrg: { label: '상업·업무용', en: 'Commercial', icon: '🏢' },
-    land: { label: '토지', en: 'Land', icon: '🌳' },
-    auction: { label: '경매·NPL', en: 'Auction · NPL', icon: '⚖️' },
-    npl: { label: 'NPL 채권', en: 'NPL', icon: '💳' }
+  var TYPE_META = {
+    resi: { label: '아파트·주거', short: '아파트', en: 'Residential', icon: '🏠' },
+    nrg: { label: '상업·업무용', short: '상가·빌딩', en: 'Commercial', icon: '🏢' },
+    land: { label: '토지', short: '토지', en: 'Land', icon: '🌳' }
   };
 
-  /* ───────────── 문맥 만들기 ───────────── */
+  /* 경매·NPL 결합 여부 — 같은 지번에 진행 중인 경매가 있고, 그 호실을 콕 집어 조회했거나
+     필지가 한 동짜리(부번 포함)일 때만 경매 리포트로 결합합니다.
+     (리센츠 22번지처럼 단지 전체 지번을 조회했을 때 특정 세대 경매를 물건 경매로 오인하지 않습니다) */
+  function auctionOf(j, opt, geo, b, jibun) {
+    var d = j && j.auction && j.auction.detail;
+    if (!d) return null;
+    var want = jibunKey(jibun) || jibunKey(geo && geo.jibun);
+    var got = jibunKey(d.jibunAddr) || jibunKey(d.addr);
+    if (!want || !got || want !== got) return null;
+    var unit = !!(geo && (geo.hoNm || geo.dongNm));
+    var dash = /-\d+$/.test(String(jibun || (geo && geo.jibun) || ''));
+    var solo = !b || num(b.buildingCount) <= 1;
+    if (dash || unit) return d;
+    if (solo && /(타경|타경)/.test(String(d.caseNo || ''))) return d;
+    return null;
+  }
+
   function ctxOf(j, opt) {
     opt = opt || {};
     var t = j.trades || {};
@@ -218,493 +261,809 @@
     var resi = resiOf(t);
     var jibunAddr = (j.resolved && j.resolved.jibunAddr) || [geo.sido && geo.sido.name, geo.sigungu && geo.sigungu.name, geo.dong, geo.jibun].filter(Boolean).join(' ');
     var roadAddr = (b && b.roadAddr) || (j.resolved && j.resolved.roadAddr) || '';
-    var kind = kindOf(j, opt);
-    var d = (j.auction && j.auction.detail) || null;
+    var type = kindOf(j, opt);
+    var d = auctionOf(j, opt, geo, b, geo.jibun);
     var total = num(ap.total);
     var areaValue = num(ap.areaValue) || (unit ? num(unit.unitArea) : 0);
     return {
-      j: j, opt: opt, kind: kind, t: t, geo: geo, b: b, recap: recap, unit: unit,
+      j: j, opt: opt, type: type, kind: d ? 'auction' : type, auction: !!d,
+      t: t, geo: geo, b: b, recap: recap, unit: unit,
       ap: ap, resi: resi, land: t.land || null, nrg: t.nrg || null,
       addr: jibunAddr || j.addr || '', jibunAddr: jibunAddr, roadAddr: roadAddr,
       total: total, perPyeong: num(ap.perPyeong), areaValue: areaValue,
       areaLabel: ap.areaLabel || (unit ? '전용면적' : ''),
       hasAI: !!(total && ap.ok !== false), conf: conf(ap.confidence),
-      d: d, npl: j.npl || null, rents: j.rents || null,
-      ol: j.officialLandPrice || {}
+      d: d, npl: j.npl || null, rents: j.rents || rentsCache[jibunAddr] || null,
+      ol: j.officialLandPrice || {},
+      dongNm: geo.dongNm || '', hoNm: geo.hoNm || ''
     };
   }
 
-  /* ───────────── 노란 확인 포인트 ───────────── */
-  function warnItems(c) {
-    var out = [];
+  function mainStat(c) {
+    if (c.type === 'resi') return c.resi ? tradeStat(c, c.resi.key) : null;
+    if (c.type === 'nrg') return tradeStat(c, 'nrg');
+    return tradeStat(c, 'land');
+  }
+  function tradeStat(c, key) {
+    var t = c.t[key];
+    if (!t || !t.ok) return null;
+    if (t.sameJibun && t.sameJibun.count) return { stat: t.sameJibun, level: 'jibun', label: t.label, t: t, key: key };
+    if (t.count) return { stat: t, level: 'dong', label: t.label, t: t, key: key };
+    return null;
+  }
+
+  /* ───────────── 계산 ───────────── */
+  function calcDeal(buy, sale) {
+    var acq = buy * A.acq / 100;
+    var etc = buy * A.fee / 100;
+    var evict = A.evict;
+    var loan = buy * A.ltv / 100;
+    var interest = loan * A.rate / 100 * A.months / 12;
+    var cash = buy + acq + etc + evict + interest - loan;
+    var fee = sale * A.sellRate / 100;
+    var totalCost = buy + acq + etc + evict + interest;
+    var proceeds = sale - loan - fee;
+    var profit = sale - fee - totalCost;
+    var roi = cash ? profit / cash * 100 : 0;
+    return { buy: buy, acq: acq, etc: etc, evict: evict, loan: loan, interest: interest, cash: cash, fee: fee, totalCost: totalCost, proceeds: proceeds, sale: sale, profit: profit, roi: roi };
+  }
+  function roiAt(buy, sale) {
+    var r = calcDeal(buy, sale);
+    return r.roi;
+  }
+  function marginBid(sale, low) {
+    var lo = Math.max(1, low || sale * 0.3), hi = sale * 1.02;
+    if (roiAt(lo, sale) < A.roi) return 0;
+    if (roiAt(hi, sale) >= A.roi) return Math.round(hi / 10000) * 10000;
+    for (var i = 0; i < 40; i++) {
+      var mid = (lo + hi) / 2;
+      if (roiAt(mid, sale) >= A.roi) lo = mid; else hi = mid;
+    }
+    return Math.round(lo / 10000) * 10000;
+  }
+  /* 기준가(살 때 쓰는 값) — 실측: AI 추정 감정가 → 없으면 실거래 중위 */
+  function basePrice(c) {
+    if (c.hasAI) return { v: c.total, label: 'AI 추정 감정가', assumed: false };
+    if (c.type === 'land' && !c.areaValue) return { v: 0, label: '면적 미확인', assumed: false };
+    var st = mainStat(c);
+    if (st && num(st.stat.median)) return { v: num(st.stat.median), label: st.label + ' 실거래 중위', assumed: false };
+    return { v: 0, label: '조회 데이터 없음', assumed: false };
+  }
+  function marketValue(c) {
+    if (c.hasAI) return { v: c.total, label: 'AI 추정 시세' };
+    var st = mainStat(c);
+    if (st && num(st.stat.median)) return { v: num(st.stat.median), label: st.label + ' 실거래 중위' };
+    return { v: 0, label: '조회 데이터 없음' };
+  }
+
+  /* ───────────── 위험·체크 (노란/초록 박스) ───────────── */
+  function verdict(c) {
     var b = c.b, ap = c.ap;
-    var age = yearsOf(b);
-    var tname = KIND_META[c.kind] ? KIND_META[c.kind].label : '물건';
-
-    /* 1) 시세 신뢰도 — 항상 첫 줄 */
-    if (!c.hasAI) {
-      out.push(['🤖 AI 추정 감정가 산출 보류', '실거래·면적이 확인되지 않아 금액을 계산하지 않았습니다. 아래 실거래와 공시지가를 기준으로 중개소 호가를 확인하세요.']);
-    } else if (c.conf === '하') {
-      out.push(['🟡 표본이 적은 추정값입니다', (ap.confidenceNote || '표본이 적습니다.') + ' 계약 전 중개소 호가·감정가를 꼭 대조하세요.']);
-    } else if (c.conf === '중') {
-      out.push(['🟡 같은 동 통계 기준 추정값입니다', (ap.confidenceNote || '') + ' 단지·층·연식 차이를 감안하세요.']);
-    } else {
-      out.push(['🟢 같은 지번 실거래로 계산했습니다', (ap.confidenceNote || '') + ' 그래도 계약 전 호가 확인은 필요합니다.']);
-    }
-
-    /* 2) 유형별 핵심 */
-    if (c.kind === 'resi') {
-      if (age >= 30) out.push(['🏗️ 준공 ' + String(b.useAprDay || '').slice(0, 4) + '년 · ' + age + '년차', '재건축·리모델링 추진 여부, 수선·배관 상태를 확인하세요. 노후 단지는 관리비와 수리비가 올라갑니다.']);
-      if (b && b.ambiguous && b.buildingCount > 1) out.push(['🏢 같은 지번에 건물 ' + b.buildingCount + '동', '동(棟)을 지정하지 않으면 연면적·세대수를 정확히 볼 수 없습니다. 건축물대장에서 해당 동을 확인하세요.']);
-      if (b && NONRESI_RE.test(String(b.mainPurps || '')) && c.resi) out.push(['🏬 표제부 용도가 ' + esc(b.mainPurps) + '', '같은 지번에 상가 동이 섞인 단지입니다. 이 주소의 주거 실거래(' + (c.resi && c.resi.label || '') + ')로 시세를 계산했으니 취득세·주택 수 산정은 세무에서 확인하세요.']);
-      if (c.unit) out.push(['📐 ' + (b && b.name || '건물') + ' ' + (c.geo.dongNm || '') + ' ' + (c.geo.hoNm || '') + ' 호', '해당 호의 전용면적 ' + m2(c.unit.unitArea) + ' 기준입니다. 같은 단지 다른 평형과 섞지 마세요.']);
-    } else if (c.kind === 'nrg') {
-      out.push(['🏢 상업·업무용 건물입니다', '주거 실거래로 시세를 계산하지 않았습니다. 임대수익·공실률·관리비를 함께 봐야 실제 값이 나옵니다.']);
-      if (b && b.mainPurps) out.push(['📋 주용도 ' + esc(b.mainPurps) + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : ''), '용도별로 대출 한도·취득세가 달라집니다. 위반건축물 표시와 용도변경 이력을 건축물대장에서 확인하세요.']);
-      if (age >= 25) out.push(['🏗️ 준공 ' + String(b.useAprDay || '').slice(0, 4) + '년 · ' + age + '년차', '노후 건물은 설비·소방·엘리베이터 교체 비용이 큽니다. 수선 계획과 관리비 체납을 확인하세요.']);
-      if (b && num(b.vlRat) >= 400) out.push(['📊 용적률 ' + comma(b.vlRat) + '%', '토지 대비 건물 비중이 큽니다. 재건축·삭개 시 권리가액이 낮을 수 있습니다.']);
-    } else if (c.kind === 'land') {
-      out.push(['🌳 토지 기준 평가입니다', 'AI 추정은 토지 실거래 평당가 × 대지면적으로 계산했습니다. 건축물·영업권·인허가는 별도 가치입니다.']);
-      if (b && b.zones && b.zones.length) out.push(['📋 용도지역 ' + esc(b.zones.join(' · ')), '지역별 건폐율·용적률 상한과 행위제한을 토지이음에서 확인하세요.']);
-      if (!b) out.push(['📋 건축물대장 미확인', '지번(동·번지)을 정확히 넣으면 대지면적·지목을 더 분명히 봅니다. 토지이음·토지대장으로 지목을 확인하세요.']);
-      if (!c.hasAI) out.push(['🧮 대지면적 확인 필요', '면적을 확인하지 못해 금액을 계산하지 않았습니다. 토지이음에서 면적·지목을 확인하면 바로 추정가를 냅니다.']);
-    } else {
+    if (c.auction) {
       var d = c.d || {};
-      out.push(['⚖️ 경매·NPL 물건입니다', '감정가·최저가는 법원 공고 원문, 인수 권리는 발급용 등기부·매각물건명세서로 최종 확인하세요.']);
-      if (num(d.fails) >= 2) out.push(['🔻 ' + d.fails + '회 유찰 — 최저가가 낮아졌습니다', '유찰이 반복된 물건은 권리·점유 문제 또는 수요 부족일 수 있습니다. 현장과 등기부를 함께 보세요.']);
-      if (d.bidDate) out.push(['📅 매각기일 ' + esc(d.bidDate), '기일 전 변경·취하가 있으니 입찰 전 대법원 경매정보에서 다시 확인하세요.']);
+      var tenants = d.tenants || [];
+      var assumeSum = 0, assumeN = 0;
+      tenants.forEach(function (x) {
+        var dp = num(x.deposit);
+        if (dp > 1e12) return; /* 파싱 오류값은 쓰지 않습니다 */
+        if (x.assume === 'Y' || x.assume === true) { assumeSum += dp; assumeN++; }
+      });
+      var occ = String(d.occupancy || '').replace(/\s+/g, ' ').slice(0, 120);
+      if (assumeN) {
+        return {
+          lv: 'red', badge: '🔴 위험 · 인수 부담 있음',
+          line: '낙찰 뒤 <b>' + wonS(assumeSum) + '</b> 보증금을 인수해야 합니다 — 내 돈으로 돌려줘야 합니다.',
+          chk: '확인: 임차인 보증금·배당요구 · 발급용 등기부 · 등기부는 반드시 발급용으로 다시 떼어 보세요.'
+        };
+      }
+      if (tenants.length) {
+        var nm = tenants[0].name ? String(tenants[0].name).slice(0, 24) : '';
+        return {
+          lv: 'amber', badge: '🟡 주의 · 원문 확인 필요',
+          line: '임차인 현황 <b>' + tenants.length + '명</b>' + (nm ? '(' + esc(nm) + ')' : '') + '이 조회됩니다. 인수 여부는 매각물건명세서 원문에서 확인해야 합니다' + (occ ? ' · 현황조사: “' + esc(occ) + '…”' : '') + '.',
+          chk: '확인: 매각물건명세서 인수 여부 · 배당요구 · 점유자 · 등기부는 반드시 발급용으로 다시 떼어 보세요.'
+        };
+      }
+      return {
+        lv: 'amber', badge: '🟡 주의 · 점유 확인 필요',
+        line: '임차인 현황은 조회되지 않았습니다' + (occ ? ' · 현황조사: “' + esc(occ) + '…”' : '') + '. 점유자·체납 관리비는 현장에서 확인해야 합니다.',
+        chk: '확인: 점유자 · 체납 관리비 · 발급용 등기부 · 등기부는 반드시 발급용으로 다시 떼어 보세요.'
+      };
     }
 
-    /* 3) 상업·토지 공통: 공시지가 미연동 */
-    if (c.ol && c.ol.status === 'pending_vworld' && out.length < 4) {
-      out.push(['🗺️ 공시지가·용도지역 자동조회 준비 중', '지금은 토지이음에서 지번으로 직접 확인하세요. (브이월드 점검 후 자동 연결)']);
+    /* 일반 주소 */
+    if (!c.hasAI) {
+      return {
+        lv: 'amber', badge: '🟡 주의 · AI 감정가 산출 보류',
+        line: (c.ap.basis ? esc(c.ap.basis) : '면적·실거래 자료가 부족해 금액을 계산하지 않았습니다.') + ' 평당 참고값만 유효하니 중개소 호가와 함께 보세요.',
+        chk: '확인: ' + (c.type === 'land' ? '지목·대지면적(토지이음·토지대장)' : '건축물대장 면적·동·호') + ' · 주변 중개소 호가 · 등기부는 반드시 발급용으로 다시 떼어 보세요.'
+      };
     }
-    return out.slice(0, 4);
+    var extra = [];
+    var age = yearsOf(b);
+    if (age >= 30) extra.push('준공 ' + age + '년차 노후 건물');
+    if (b && c.type === 'resi' && NONRESI_RE.test(String(b.mainPurps || ''))) extra.push('같은 지번에 상가 동이 섞인 단지(표제부 주용도 ' + b.mainPurps + ')');
+    if (b && NONRESI_RE.test(String(b.mainPurps || '')) && c.type === 'nrg') extra.push('주용도 ' + b.mainPurps);
+    if (c.type === 'land' && !b) extra.push('건축물대장 없는 필지');
+    var lv = (c.conf === '상' && !extra.length) ? 'green' : 'amber';
+    var badge = lv === 'green' ? '🟢 큰 리스크 없음 · 현장 확인' : '🟡 주의 · 원문 확인 필요';
+    var line = 'AI 추정 감정가는 <b class="ok">' + won(c.total) + '</b> (평당 ' + perPyeongTxt(c.perPyeong) + ', 신뢰도 ' + esc(c.conf) + ')입니다. ' +
+      (c.ap.confidenceNote ? esc(c.ap.confidenceNote) + ' ' : '') +
+      (extra.length ? '다만 ' + esc(extra.join(' · ')) + ' 이므로 계약 전 건축물대장·등기부를 대조하세요.' : '그래도 계약 전 중개소 호가와 등기부는 확인하세요.');
+    return {
+      lv: lv, badge: badge, line: line,
+      chk: '확인: ' + (c.type === 'land' ? '지목·용도지역·도로 접면' : (c.type === 'nrg' ? '주용도·위반건축물·임대차 현황' : '위반건축물·관리비 체납·점유자')) + ' · 등기부는 반드시 발급용으로 다시 떼어 보세요.'
+    };
   }
 
-  /* ───────────── 체크리스트 4항 (유형별) ───────────── */
-  function checklist(c) {
-    if (c.kind === 'resi') return [
-      ['건축물대장·등기부 일치', '동·호, 전용면적, 위반건축물 표시까지 — 소유자와 실제가 같은지'],
-      ['주변 중개소 급매 호가', '아래 [주변 중개소] 버튼으로 지금 팔면 얼마인지 2곳 이상 확인'],
-      ['현장 임장', '점유자·누수·곰팡이·소음·관리비 체납·주차'],
-      ['공시지가·토지이용계획', '토지이음에서 용도지역·지구단위계획 확인']
-    ];
-    if (c.kind === 'nrg') return [
-      ['건축물대장·등기부 일치', '주용도·연면적·위반건축물 표시, 근저당·가압류'],
-      ['임대차 현황·공실률', '호실별 임차인·보증금·월세·관리비, 인수되는 권리'],
-      ['현장 임장', '점유·누수·소방·전기·엘리베이터·주차'],
-      ['용도지역·공시지가', '토지이음에서 건폐율·용적률·행위제한 확인']
-    ];
-    if (c.kind === 'land') return [
-      ['지목·용도지역', '토지이음·토지대장에서 지목(대·전·답·임야)과 용도지역 확인'],
-      ['도로 접면·맹지 여부', '건축법상 도로(4m 이상) 접면인지, 맹지·가구사이 토지인지'],
-      ['건축 가능 여부', '건폐율·용적률·높이제한·개발행위허가 필요 여부'],
-      ['공시지가·실거래 비교', '개별공시지가와 주변 실거래 평당가를 함께 보기']
-    ];
-    if (c.kind === 'npl') return [
-      ['채권 원금·이자·비용', '채권권리가액과 배당 예상액 대조'],
-      ['담보 물건 권리', '선순위 근저당·임차인·유치권 여부'],
-      ['배당 순서·회수액', '경매비용·당해세·최우선변제 차감 후 회수'],
-      ['매입가·목표 수익', '마지노선 매입가와 목표 수익률 대조']
-    ];
+  function checksOf(c) {
+    if (c.auction) {
+      var d = c.d || {};
+      return [
+        '① <b>인수 권리·보증금</b>: 매각물건명세서 원문으로 확인 (' + (d.caseNo || '사건번호') + ')',
+        '② <b>입찰보증금 ' + wonS(num(d.low) * (num(d.depositRate) || 10) / 100) + '원</b> — 최저가 ' + wonS(d.low) + '의 ' + (num(d.depositRate) || 10) + '%, 기일 전날까지 준비',
+        '③ <b>체납 관리비 · 점유자</b> — 관리사무소·현장에서 확인',
+        '④ <b>주변 중개소 급매 호가</b> — 아래 버튼으로 바로 보고 전화로 확인'
+      ];
+    }
+    var b = c.b;
+    var dp = c.hasAI ? Math.round(c.total * 0.1) : 0;
     return [
-      ['발급용 등기부·매각물건명세서', '말소기준권리와 인수 권리를 원문으로 재확인'],
-      ['임차인·점유자', '보증금 인수 여부, 명도 난이도, 체납관리비'],
-      ['입찰보증금·기일', '최저가의 10%(재매각 20%)와 매각기일 확인'],
-      ['주변 중개소 급매 호가', '낙찰 후 팔 수 있는 가격을 2곳 이상 확인']
+      '① <b>건축물대장·등기부 일치</b>: 동·호, ' + (c.type === 'land' ? '지목·면적' : '전용/연면적') + ' , 위반건축물 표시까지',
+      '② <b>계약금 ' + (dp ? wonS(dp) + '원 (기준가의 10%)' : '산출 보류') + '</b> — 기준가는 ' + (dp ? (c.hasAI ? 'AI 추정 감정가' : '실거래 중위') : '면적·실거래 확인 후 계산') + '입니다',
+      '③ <b>' + (c.type === 'nrg' ? '임대차 현황·공실률' : (c.type === 'land' ? '도로 접면·맹지 여부' : '관리비 체납·점유자')) + '</b> — 현장에서 확인',
+      '④ <b>주변 중개소 급매 호가</b> — 아래 버튼으로 바로 보고 전화로 확인'
     ];
   }
 
-  /* ───────────── 표 행 만들기 ───────────── */
-  function kvTable(rows) {
-    var body = rows.filter(Boolean).map(function (r) {
-      return '<tr><th>' + r[0] + '</th><td' + (r[2] ? ' class="' + r[2] + '"' : '') + '>' + r[1] + '</td></tr>';
-    }).join('');
-    return '<table class="lr-t kvr"><tbody>' + body + '</tbody></table>';
-  }
-  function secHead(n, title, en) {
-    return '<div class="lr-sec"><span class="lr-n">' + n + '</span><h3>' + title + '</h3><em>' + en + '</em></div>';
-  }
-
-  /* LLANO 로고 (index.html logoSvg와 같은 패스) */
+  /* ───────────── 공통 조각 ───────────── */
   var LOGO_W = 'M0,10 H49 V121 H106 V160 H0 Z M115,10 H164 V121 H340 V160 H115 Z M279,10 H322 L376,160 H333 Z M250,65 H293 L273,160 H230 Z M384,160 V10 H492 A23,23 0 0 1 515,33 V160 H471 V63 A20,20 0 0 0 451,43 H430 V160 Z M534,79.5 A87.5,79.5 0 1 1 709,79.5 A87.5,79.5 0 1 1 534,79.5 Z M587.5,79 A34,40 0 1 0 655.5,79 A34,40 0 1 0 587.5,79 Z';
   var LOGO_S = 'M341.85 208H360.84V202.76H348.11V176.66H341.85Z M372.57 208.59C374.01 208.59 375.02 208.34 375.74 208.04L374.98 203.43C374.56 203.52 374.39 203.52 374.13 203.52C373.54 203.52 372.91 203.05 372.91 201.61V174.25H366.69V201.36C366.69 205.76 368.21 208.59 372.57 208.59Z M386.71 208.59C389.46 208.59 391.83 207.28 393.86 205.46H394.07L394.49 208H399.57V194.17C399.57 187.32 396.48 183.72 390.47 183.72C386.75 183.72 383.37 185.16 380.62 186.85L382.82 191C385.02 189.69 387.13 188.71 389.33 188.71C392.25 188.71 393.27 190.49 393.35 192.82C383.83 193.83 379.73 196.5 379.73 201.53C379.73 205.59 382.48 208.59 386.71 208.59ZM388.78 203.73C386.96 203.73 385.65 202.92 385.65 201.06C385.65 198.91 387.56 197.34 393.35 196.67V201.4C391.87 202.88 390.56 203.73 388.78 203.73Z M406.81 208H413.03V191.72C414.77 189.98 416.03 189.05 417.94 189.05C420.26 189.05 421.28 190.32 421.28 194V208H427.5V193.24C427.5 187.28 425.3 183.72 420.18 183.72C416.96 183.72 414.55 185.42 412.48 187.45H412.35L411.89 184.32H406.81Z M444.72 208.59C450.65 208.59 456.1 204.02 456.1 196.16C456.1 188.29 450.65 183.72 444.72 183.72C438.76 183.72 433.35 188.29 433.35 196.16C433.35 204.02 438.76 208.59 444.72 208.59ZM444.72 203.52C441.47 203.52 439.69 200.64 439.69 196.16C439.69 191.72 441.47 188.8 444.72 188.8C447.94 188.8 449.76 191.72 449.76 196.16C449.76 200.64 447.94 203.52 444.72 203.52Z M473.22 208H482.14C491.4 208 497.28 202.76 497.28 192.18C497.28 181.65 491.4 176.66 481.8 176.66H473.22ZM479.48 202.92V181.69H481.38C487.26 181.69 490.9 184.57 490.9 192.18C490.9 199.8 487.26 202.92 481.38 202.92Z M503.81 208H510.03V184.32H503.81ZM506.94 180.47C509.06 180.47 510.54 179.16 510.54 177.08C510.54 175.05 509.06 173.7 506.94 173.7C504.74 173.7 503.35 175.05 503.35 177.08C503.35 179.16 504.74 180.47 506.94 180.47Z M524.34 208.59C530.47 208.59 533.77 205.29 533.77 201.11C533.77 196.75 530.3 195.14 527.17 193.96C524.64 193.03 522.48 192.39 522.48 190.66C522.48 189.31 523.49 188.38 525.65 188.38C527.38 188.38 529.03 189.22 530.73 190.41L533.52 186.64C531.57 185.12 528.91 183.72 525.48 183.72C520.07 183.72 516.64 186.73 516.64 190.96C516.64 194.93 519.98 196.75 522.99 197.89C525.48 198.86 527.93 199.67 527.93 201.44C527.93 202.92 526.88 203.94 524.51 203.94C522.27 203.94 520.28 202.97 518.16 201.36L515.33 205.29C517.7 207.24 521.17 208.59 524.34 208.59Z M549.48 208.59C552.1 208.59 554.97 207.7 557.22 205.72L554.76 201.61C553.45 202.71 551.89 203.52 550.15 203.52C546.73 203.52 544.27 200.64 544.27 196.16C544.27 191.72 546.73 188.8 550.36 188.8C551.68 188.8 552.78 189.35 553.96 190.32L556.92 186.39C555.19 184.82 552.94 183.72 550.03 183.72C543.6 183.72 537.93 188.29 537.93 196.16C537.93 204.02 542.96 208.59 549.48 208.59Z M572.5 208.59C578.42 208.59 583.88 204.02 583.88 196.16C583.88 188.29 578.42 183.72 572.5 183.72C566.54 183.72 561.12 188.29 561.12 196.16C561.12 204.02 566.54 208.59 572.5 208.59ZM572.5 203.52C569.24 203.52 567.47 200.64 567.47 196.16C567.47 191.72 569.24 188.8 572.5 188.8C575.71 188.8 577.53 191.72 577.53 196.16C577.53 200.64 575.71 203.52 572.5 203.52Z M595.31 208H602.5L610.41 184.32H604.45L600.98 196.12C600.34 198.44 599.71 200.89 599.07 203.31H598.86C598.19 200.89 597.59 198.44 596.92 196.12L593.49 184.32H587.23Z M625.57 208.59C628.48 208.59 631.49 207.58 633.81 205.97L631.7 202.16C629.96 203.22 628.31 203.77 626.41 203.77C622.86 203.77 620.32 201.78 619.81 197.93H634.4C634.57 197.34 634.7 196.2 634.7 195.06C634.7 188.46 631.32 183.72 624.8 183.72C619.18 183.72 613.77 188.5 613.77 196.16C613.77 203.98 618.93 208.59 625.57 208.59ZM619.69 193.75C620.19 190.32 622.39 188.55 624.89 188.55C627.98 188.55 629.37 190.58 629.37 193.75Z M640.72 208H646.94V193.87C648.29 190.45 650.49 189.22 652.31 189.22C653.33 189.22 654 189.35 654.85 189.6L655.86 184.23C655.19 183.94 654.42 183.72 653.11 183.72C650.66 183.72 648.12 185.42 646.39 188.5H646.26L645.8 184.32H640.72Z M662.14 217.47C667.42 217.47 669.96 214.3 672.03 208.72L680.45 184.32H674.49L671.23 195.31C670.64 197.51 670.05 199.8 669.54 201.99H669.33C668.65 199.71 668.06 197.43 667.34 195.31L663.58 184.32H657.32L666.54 207.53L666.11 208.97C665.44 211.05 664.08 212.57 661.67 212.57C661.12 212.57 660.45 212.4 660.02 212.27L658.88 217.05C659.81 217.3 660.74 217.47 662.14 217.47Z';
   function logoSvg(h) {
     var w = (h * 709 / 218).toFixed(1);
-    return '<svg class="lr-logo" width="' + w + '" height="' + h + '" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet">' +
+    return '<svg class="ll-logo" width="' + w + '" height="' + h + '" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet">' +
       '<path class="w" d="' + LOGO_W + '"/><path class="s" d="' + LOGO_S + '"/></svg>';
   }
-
   function brokerUrl(addr, which) {
     var q = encodeURIComponent(String(addr || '').replace(/\s+/g, ' ').trim() + ' 공인중개사');
     return which === 'naver' ? 'https://map.naver.com/p/search/' + q : 'https://map.kakao.com/link/search/' + q;
   }
-
-  /* ───────────── ① 물건 기본내역 ───────────── */
-  function baseRows(c) {
-    var b = c.b, ap = c.ap, r = c.recap;
-    var rows = [];
-    rows.push(['소재지 (도로명)', c.roadAddr ? esc(c.roadAddr) : '<span class="lr-dim">도로명 주소 미확인 — 지번으로 조회</span>']);
-    rows.push(['지번', '<b>' + esc(c.jibunAddr || c.addr) + '</b>' + (c.geo.hasJibun === false ? ' <span class="lr-dim">(지번 없이 조회)</span>' : '')]);
-    if (c.kind === 'resi') {
-      var rp = resiProfile(c);
-      var nm = rp.name || (c.unit && c.unit.unitBldNm) || '';
-      if (nm) rows.push(['건물명', esc(nm) + (rp.bld > 1 && b && b.names && b.names.length > 1 ? ' <span class="lr-dim">· 같은 지번 ' + rp.bld + '개동</span>' : '')]);
-      rows.push(['주용도', rp.purps ? (esc(rp.purps) + (rp.etc ? ' / ' + esc(rp.etc) : '')) : '<span class="lr-dim">건축물대장 미확인</span>']);
-      if (c.unit) rows.push(['해당 호', esc((c.geo.dongNm || '') + ' ' + (c.geo.hoNm || '')) + ' · 전용 ' + m2(c.unit.unitArea) + ' (' + pyung(c.unit.unitArea) + ')']);
-      else if (c.areaValue) rows.push([(c.areaLabel === '평균 거래면적' ? '적용 면적 (추정)' : (c.areaLabel || '적용 면적')) + (c.areaLabel === '평균 거래면적' ? '' : ' (추정 기준)'), m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')']);
-      rows.push(['연면적 · 대지면적', (rp.tot ? m2(rp.tot) : '—') + ' / ' + (rp.plat ? m2(rp.plat) : '—')]);
-      rows.push(['준공일 · 연식', (rp.useApr ? ymd(rp.useApr) : '—') + (ageTxt(rp.useApr) ? ' <span class="lr-dim">· ' + ageTxt(rp.useApr) + '</span>' : '')]);
-      rows.push(['층수 · 세대수', (rp.floors || '—') + ' · ' + (rp.hhld ? comma(rp.hhld) + '세대' : (rp.ho ? comma(rp.ho) + '호' : (rp.bld ? comma(rp.bld) + '개동' : '—')))]);
-      rows.push(['용적률 · 건폐율', (rp.vl ? comma(rp.vl) + '%' : '—') + ' / ' + (rp.bc ? comma(rp.bc) + '%' : '—')]);
-      if (b && b.zones && b.zones.length) rows.push(['용도지역', esc(b.zones.join(' · '))]);
-    } else if (c.kind === 'nrg') {
-      rows.push(['건물명', (shortName(b) || '<span class="lr-dim">건축물대장 미확인</span>')]);
-      rows.push(['주용도', b ? (esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '')) : '<span class="lr-dim">건축물대장 미확인</span>']);
-      rows.push(['연면적', b && (b.totArea || r.totArea) ? m2(num(b.totArea) || r.totArea) + ' (' + pyung(num(b.totArea) || r.totArea) + ')' : '—']);
-      rows.push(['대지면적', b && (b.platAreaAll || r.platArea) ? m2(num(b.platAreaAll) || r.platArea) : '—']);
-      rows.push(['용적률 · 건폐율', (b && (b.vlRat || r.vlRat) ? comma(num(b.vlRat) || r.vlRat) + '%' : '—') + ' / ' + (b && (b.bcRat || r.bcRat) ? comma(num(b.bcRat) || r.bcRat) + '%' : '—')]);
-      rows.push(['층수 · 호수', b && (b.grndFlrCnt || b.ugrndFlrCnt) ? '지상 ' + comma(b.grndFlrCnt || 0) + '층' + (b.ugrndFlrCnt ? ' / 지하 ' + b.ugrndFlrCnt + '층' : '') + (b.hoCnt ? ' · ' + comma(b.hoCnt) + '호' : '') : '—']);
-      rows.push(['준공일 · 연식', (b && useTxt(b.useAprDay) ? ymd(b.useAprDay) : '—') + (ageTxt(b && b.useAprDay) ? ' <span class="lr-dim">· ' + ageTxt(b.useAprDay) + '</span>' : '')]);
-      rows.push(['구조', b && b.strct ? esc(b.strct) : '—']);
-      if (b && b.zones && b.zones.length) rows.push(['용도지역', esc(b.zones.join(' · '))]);
-    } else if (c.kind === 'land') {
-      rows.push(['지목', b && b.jimok ? esc(b.jimok) : '<span class="lr-dim">토지이음·토지대장에서 확인</span>']);
-      rows.push(['용도지역', b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : '<span class="lr-dim">토지이음에서 확인</span>']);
-      rows.push(['대지면적', c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : (b && b.platAreaAll ? m2(b.platAreaAll) : '—')]);
-      rows.push(['형상 · 도로 접면', '<span class="lr-dim">현장·토지이음에서 확인 (맹지 여부 포함)</span>']);
-      rows.push(['건축 가능성', b && (b.bcRat || b.vlRat) ? '건폐율 ' + comma(b.bcRat || 0) + '% · 용적률 ' + comma(b.vlRat || 0) + '% <span class="lr-dim">(건축물대장 표제부 기준)</span>' : '<span class="lr-dim">용도지역별 상한을 토지이음에서 확인</span>']);
-      rows.push(['개별공시지가', '<span class="lr-dim">토지이음에서 지번으로 조회 (자동 연동 준비 중)</span>']);
-    } else {
-      /* 경매·NPL */
-      var d = c.d || {};
-      if (!d.caseNo && c.npl) {
-        var np = c.npl;
-        rows.push(['사건번호', np.caseNo ? '<b>' + esc(np.caseNo) + '</b>' : '<span class="lr-dim">원문 확인</span>']);
-        rows.push(['채권 원금 · 권리가액', (np.principal ? wonS(np.principal) : '—') + ' / ' + (np.claimRight ? wonS(np.claimRight) : '—')]);
-        rows.push(['담보 감정가 · 예상 매도가', (np.appraisal ? wonS(np.appraisal) : '—') + ' / ' + (np.salePrice ? wonS(np.salePrice) : '—')]);
-        rows.push(['채권 매입가', np.buyPrice ? '<b>' + wonS(np.buyPrice) + '</b>' : '—']);
-      } else {
-        rows.push(['사건번호', d.caseNo ? '<b>' + esc(d.caseNo) + '</b> <span class="lr-dim">· ' + esc(d.kind || '') + '</span>' : '<span class="lr-dim">원문 확인</span>']);
-        rows.push(['법원 · 계', d.court ? esc(d.court) + (d.dept ? ' ' + esc(d.dept) : '') : '—']);
-        rows.push(['물건 종류 · 면적', (d.use ? esc(d.use) : '—') + (d.bldArea ? ' · 건물 ' + m2(d.bldArea) : '') + (d.landArea ? ' · 대지 ' + m2(d.landArea) : '')]);
-        rows.push(['매각기일 · 유찰', (d.bidDate ? esc(d.bidDate) : '—') + (num(d.fails) ? ' · ' + d.fails + '회 유찰' : ' · 유찰 없음') + (d.bidTime ? ' <span class="lr-dim">' + esc(d.bidTime) + '</span>' : '')]);
-        rows.push(['감정가 · 최저가', (d.appraisal ? wonS(d.appraisal) : '—') + ' / <b>' + (d.low ? wonS(d.low) : '—') + '</b>' + (d.appraisal && d.low ? ' <span class="lr-dim">(' + Math.round(d.low / d.appraisal * 100) + '%)</span>' : '')]);
-        rows.push(['입찰보증금', d.deposit ? won(d.deposit) + (d.depositRate ? ' <span class="lr-dim">최저가의 ' + d.depositRate + '%</span>' : '') : '—']);
-        rows.push(['청구금액 · 채권총액', (d.claim ? wonS(d.claim) : '—') + ' / ' + (d.debtTotal ? wonS(d.debtTotal) : '—')]);
-        rows.push(['물건 소재지', esc(d.jibunAddr || d.addr || c.jibunAddr)]);
-      }
-      if (c.b) {
-        rows.push(['건물 주용도', esc(c.b.mainPurps || '—') + (c.b.etcPurps ? ' / ' + esc(spPurps(c.b.etcPurps)) : '')]);
-        rows.push(['연면적 · 대지면적', (num(c.b.totArea) || num(c.recap.totArea) ? m2(num(c.b.totArea) || c.recap.totArea) : '—') + ' / ' + (num(c.b.platAreaAll) || num(c.b.platArea) ? m2(num(c.b.platAreaAll) || c.b.platArea) : '—')]);
-        rows.push(['준공일 · 층수', (useTxt(c.b.useAprDay) ? ymd(c.b.useAprDay) + (ageTxt(c.b.useAprDay) ? ' <span class="lr-dim">· ' + ageTxt(c.b.useAprDay) + '</span>' : '') : '—') + ' · ' + (c.b.grndFlrCnt ? '지상 ' + comma(c.b.grndFlrCnt) + '층' + (c.b.ugrndFlrCnt ? ' / 지하 ' + c.b.ugrndFlrCnt + '층' : '') : '—')]);
-      }
-    }
-    return rows;
+  function secHead(n, title, en, em) {
+    return '<section class="rp-sec"><div class="rp-secnum">' + n + '</div>' +
+      '<h3 class="rp-h">' + title + (em ? ' <em>' + em + '</em>' : '') + '<span>' + en + '</span></h3>';
   }
-
-  /* ───────────── ② 실거래 표 ───────────── */
-  function tradeStat(c, key) {
-    var t = c.t[key];
-    if (!t || !t.ok) return null;
-    if (t.sameJibun && t.sameJibun.count) return { stat: t.sameJibun, level: 'jibun', label: t.label, t: t };
-    if (t.count) return { stat: t, level: 'dong', label: t.label, t: t };
-    return null;
-  }
-  function tradeRowHtml(x, caption) {
-    if (!x) return '<tr><th>' + caption + '</th><td colspan="5" class="lr-none">최근 6개월 신고 없음</td></tr>';
-    var s = x.stat;
-    var pp = num(s.perPyeong) || (s.median && s.avgArea ? Math.round(s.median / (s.avgArea / PYEONG)) : 0);
-    var last = (s.recent && s.recent[0]) || null;
-    var lv = x.level === 'jibun' ? '같은 지번 ' + (s.jibun || x.t && x.t.jibun || '') + ' ' + comma(s.count) + '건' : '같은 동 ' + comma(s.count) + '건';
-    return '<tr><th>' + caption + '</th>' +
-      '<td>' + lv + '</td>' +
-      '<td class="r">' + perPyeongTxt(pp) + '</td>' +
-      '<td class="r">' + (s.median ? wonS(s.median) : '—') + '</td>' +
-      '<td>' + (last ? ymd(last.ymd) + (last.floor ? ' · ' + esc(last.floor) + '층' : '') : '—') + '</td>' +
-      '<td class="r">' + (last && last.area ? m2(last.area) : '—') + '</td></tr>';
-  }
-  function tradesTable(c) {
-    var rows = [];
-    if (c.kind === 'resi') {
-      var order = ['apt', 'rh', 'offi'];
-      var shownMain = false;
-      for (var i = 0; i < order.length; i++) {
-        var x = tradeStat(c, order[i]);
-        if (!x) continue;
-        var isMain = c.resi && c.resi.key === order[i];
-        rows.push(tradeRowHtml(x, x.label + (isMain ? ' (주거)' : ' <span class="lr-dim">참고</span>')));
-        if (isMain) shownMain = true;
-      }
-      if (!rows.length) rows.push(tradeRowHtml(null, '주거'));
-      if (tradeStat(c, 'land')) rows.push(tradeRowHtml(tradeStat(c, 'land'), '토지 <span class="lr-dim">참고</span>'));
-    } else if (c.kind === 'nrg') {
-      rows.push(tradeRowHtml(tradeStat(c, 'nrg'), '상업·업무용'));
-      if (tradeStat(c, 'land')) rows.push(tradeRowHtml(tradeStat(c, 'land'), '토지 <span class="lr-dim">참고</span>'));
-      if (c.resi && c.resi.level === 'jibun') rows.push(tradeRowHtml(tradeStat(c, c.resi.key), c.resi.label + ' <span class="lr-dim">참고</span>'));
-    } else if (c.kind === 'land') {
-      rows.push(tradeRowHtml(tradeStat(c, 'land'), '토지'));
-      if (tradeStat(c, 'nrg')) rows.push(tradeRowHtml(tradeStat(c, 'nrg'), '상업·업무용 <span class="lr-dim">참고</span>'));
-    } else {
-      if (c.resi) rows.push(tradeRowHtml(tradeStat(c, c.resi.key), c.resi.label + ' (주거)'));
-      if (tradeStat(c, 'land')) rows.push(tradeRowHtml(tradeStat(c, 'land'), '토지 <span class="lr-dim">참고</span>'));
-      if (tradeStat(c, 'nrg')) rows.push(tradeRowHtml(tradeStat(c, 'nrg'), '상업·업무용 <span class="lr-dim">참고</span>'));
-    }
-    return '<table class="lr-t lr-tr"><thead><tr><th>구분</th><th>표본</th><th class="r">중위 평당</th><th class="r">중위 거래액</th><th>최근 거래</th><th class="r">면적</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
-  }
-
-  function recentTable(c) {
-    var key = c.kind === 'resi' ? (c.resi && c.resi.key) : (c.kind === 'nrg' ? 'nrg' : (c.kind === 'land' ? 'land' : null));
-    var st = key ? tradeStat(c, key) : null;
-    var rows = st ? ((st.level === 'jibun' && st.stat.recent) ? st.stat.recent : (st.t.recent || [])).slice(0, 5) : [];
-    if (!rows.length) return '';
-    var trs = rows.map(function (r) {
-      return '<tr><td>' + esc(ymd(r.ymd)) + '</td><td>' + esc(r.name || (r.dong || '') + ' ' + (r.jibun || '')) + '</td>' +
-        '<td class="r">' + m2(r.area) + '</td><td>' + esc(r.floor ? r.floor + '층' : '—') + '</td>' +
-        '<td class="r"><b>' + wonS(r.amount) + '</b></td></tr>';
+  function kvTable(rows, cls) {
+    var body = rows.filter(Boolean).map(function (r) {
+      if (!r) return '';
+      return '<tr' + (r[3] ? ' class="' + r[3] + '"' : '') + '><th>' + r[0] + '</th><td' + (r[2] ? ' class="' + r[2] + '"' : '') + '>' + r[1] + '</td></tr>';
     }).join('');
-    return '<div class="lr-sub">최근 거래 ' + rows.length + '건 <span>국토교통부 실거래 · ' + esc((c.ap && c.ap.sample && c.ap.sample.months) || 6) + '개월</span></div>' +
-      '<table class="lr-t lr-rt"><thead><tr><th>거래일</th><th>단지·지번</th><th class="r">면적</th><th>층</th><th class="r">금액</th></tr></thead><tbody>' + trs + '</tbody></table>';
+    return '<table class="rt kvr' + (cls ? ' ' + cls : '') + '">' + body + '</table>';
   }
-
-  var SPECIAL_JIMOK = /도로|구거|하천|공원|유지|잡종|묘지|철도|제방/;
-  function rangeOfLand(t) {
-    if (!t) return null;
-    var rows = (t.recent || []).filter(function (r) { return r.perPyeong > 0 && !SPECIAL_JIMOK.test(String(r.jimok || '')); });
-    if (!rows.length) return rangeOf(t);
-    var ps = rows.map(function (r) { return r.perPyeong; }).sort(function (a, b) { return a - b; });
-    return { min: ps[0], max: ps[ps.length - 1], median: (t.core && t.core.perPyeong) || ps[Math.floor(ps.length / 2)], n: rows.length };
-  }
-  function rangeCards(c) {
-    var key = c.kind === 'resi' ? (c.resi && c.resi.key) : (c.kind === 'nrg' ? 'nrg' : (c.kind === 'land' ? 'land' : null));
-    if (!key) return '';
-    var st = tradeStat(c, key);
-    if (!st) return '';
-    var s = st.stat;
-    var r = key === 'land' ? rangeOfLand(s) : rangeOf(s);
-    if (!r) return '';
-    var label = st.label + (st.level === 'jibun' ? ' · 같은 지번' : ' · 같은 동') + (key === 'land' ? ' · 도로·구거 등 특수 지목 제외' : '');
-    return '<div class="lr-rng3">' +
-      '<div><span>최저</span><b>' + perPyeongTxt(r.min) + '</b><em>평당</em></div>' +
-      '<div class="mid"><span>중위</span><b>' + perPyeongTxt(r.median) + '</b><em>평당</em></div>' +
-      '<div><span>최고</span><b>' + perPyeongTxt(r.max) + '</b><em>평당</em></div>' +
-      '<div class="lr-rng-cap">' + esc(label) + ' 최근 거래 ' + comma(r.n) + '건 기준 평당가 범위</div>' +
-      '</div>';
-  }
-
-  function landBlock(c) {
-    var ol = c.ol || {};
-    var eum = ol.euminUrl || 'https://www.eum.go.kr/';
-    return '<div class="lr-land">' +
-      '<span class="lr-land-k">공시지가 · LAND</span>' +
-      '<span class="lr-land-v"><b>' + esc(c.jibunAddr || c.addr) + '</b> 지번으로 토지이음에서 개별공시지가·용도지역·지목을 확인하세요.' +
-        (ol.status === 'pending_vworld' ? ' 자동 조회는 브이월드 점검(12/7) 후 연결됩니다.' : '') + '</span>' +
-      '<span class="lr-land-b"><a href="' + esc(eum) + '" target="_blank" rel="noopener">🗺️ 토지이음 열기 ↗</a>' +
-      (ol.priceUrl ? '<a href="' + esc(ol.priceUrl) + '" target="_blank" rel="noopener">공시가격 알림이 ↗</a>' : '') +
-      '</span></div>';
-  }
-
-  /* ───────────── ③ 담보 · 월 주거비 ───────────── */
-  function loanRows(c) {
-    if (!c.hasAI) {
-      return '<tr><th>AI 추정 감정가</th><td class="lr-none">산출 보류 — 면적·실거래를 확인한 뒤 다시 계산하세요.</td></tr>' +
-        '<tr><th>담보 한도 계산</th><td class="lr-none">감정가가 나오면 LTV 60/70% 한도와 월 이자를 바로 보여 줍니다.</td></tr>' +
-        '<tr><th>확인할 것</th><td>' + (c.kind === 'land' ? '지목 · 대지면적 · 용도지역(토지이음)' : '건축물대장 면적 · 같은 지번 실거래') + '</td></tr>';
-    }
-    var v = c.total;
-    var l60 = v * 0.6, l70 = v * 0.7;
-    var i60 = l60 * RATE / 100 / 12;
-    var i70 = l70 * RATE / 100 / 12;
-    return '<tr><th>AI 추정 감정가</th><td class="r"><b>' + won(v) + '</b></td></tr>' +
-      '<tr><th>LTV 60% 예상 한도</th><td class="r">' + won(l60) + ' <span class="lr-dim">· 월 이자 ' + won(i60) + '</span></td></tr>' +
-      '<tr><th>LTV 70% 예상 한도</th><td class="r">' + won(l70) + ' <span class="lr-dim">· 월 이자 ' + won(i70) + '</span></td></tr>' +
-      '<tr class="total"><th>내 현금 (LTV 60% 기준)</th><td class="r">' + won(v - l60) + ' <span class="lr-dim">+ 취득세·비용 별도</span></td></tr>';
-  }
-
-  function financeHtml(c) {
-    var head = '<table class="lr-t kvr"><tbody>' + loanRows(c) + '</tbody></table>' +
-      '<div class="lr-assume">가정 — 연 ' + RATE + '% · 원리금이 아닌 <b>이자만</b> · 실제 한도는 은행 심사·물건·지역에 따라 달라집니다' +
-      (c.kind === 'land' ? ' · 토지는 은행별로 40~50%까지 낮아질 수 있습니다' : '') + '.</div>';
-
-    if (c.kind === 'resi') {
-      var rk = rentKey(c);
-      var rents = c.rents || rentCache[rk];
-      var inner = rents ? rentsTableHtml(c, rents)
-        : '<div class="lr-rents" data-lr-rents="1" data-addr="' + esc(c.jibunAddr) + '" data-type="' + esc((c.resi && c.resi.key) || 'apt') + '">' +
-          '<div class="lr-none">전세 실거래를 불러오는 중… <span class="lr-dim">(국토부 전월세 신고 · 최근 6개월)</span></div></div>';
-      return '<div class="lr-two"><div>' + head + '</div><div>' + inner + '</div></div>';
-    }
-    if (c.kind === 'nrg') {
-      var v = c.total;
-      var yieldPct = 5;
-      var annual = v * yieldPct / 100, monthly = annual / 12;
-      var i60 = v * 0.6 * RATE / 100 / 12;
-      var t = '<table class="lr-t kvr"><tbody>' +
-        '<tr><th>연 임대수익률 가정</th><td class="r"><b>' + yieldPct + '%</b> <span class="lr-dim">(상업용 참고 가정)</span></td></tr>' +
-        '<tr><th>연 임대료 (추정)</th><td class="r">' + won(annual) + '</td></tr>' +
-        '<tr><th>월 임대료 (추정)</th><td class="r">' + won(monthly) + '</td></tr>' +
-        '<tr><th>LTV 60% 월 이자</th><td class="r">− ' + won(i60) + '</td></tr>' +
-        '<tr class="total"><th>월 현금흐름 (이자 차감)</th><td class="r">' + (monthly - i60 >= 0 ? '+' : '') + won(monthly - i60) + '</td></tr>' +
-        '</tbody></table>' +
-        '<div class="lr-assume">임대수익률 ' + yieldPct + '%는 <b>가정값</b>입니다. 실제 임대료·공실률·관리비는 호실별 임대차계약서로 확인하세요. 취득세·보유세·수선비는 빼지 않았습니다.</div>';
-      return '<div class="lr-two"><div>' + head + '</div><div>' + t + '</div></div>';
-    }
-    if (c.kind === 'land') {
-      var bb = c.b;
-      var bc = num(bb && bb.bcRat), vl = num(bb && bb.vlRat);
-      var t2;
-      if (!c.areaValue) {
-        t2 = '<table class="lr-t kvr"><tbody>' +
-          '<tr><th>대지면적</th><td class="lr-none">미확인 — 토지이음·토지대장에서 확인</td></tr>' +
-          '<tr><th>건축 가능 면적</th><td>대지면적 × 건폐율(바닥) · × 용적률(연면적)</td></tr>' +
-          '<tr><th>도로 접면</th><td>건축법상 도로(4m 이상) 접면 여부가 건축 가능성을 가릅니다</td></tr>' +
-          '<tr class="total"><th>개발행위허가</th><td>용도지역·지구단위계획에 따라 필요 — 토지이음 확인</td></tr>' +
-          '</tbody></table>' +
-          '<div class="lr-assume">지번을 정확히 넣고 다시 조회하면 대지면적·지목을 반영해 건축 가능 면적까지 계산합니다.</div>';
-      } else {
-        t2 = '<table class="lr-t kvr"><tbody>' +
-          '<tr><th>대지면적</th><td class="r">' + m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')</td></tr>' +
-          '<tr><th>건축 가능 바닥면적 (건폐율 기준)</th><td class="r">' + (bc ? m2(c.areaValue * bc / 100) : '—') + '</td></tr>' +
-          '<tr><th>건축 가능 연면적 (용적률 기준)</th><td class="r">' + (vl ? m2(c.areaValue * vl / 100) : '—') + '</td></tr>' +
-          '<tr><th>개발행위허가</th><td>용도지역·지구단위계획에 따라 필요 — 토지이음 확인</td></tr>' +
-          '<tr class="total"><th>도로 접면</th><td>건축법상 도로(4m 이상) 접면 여부가 건축 가능성을 가릅니다</td></tr>' +
-          '</tbody></table>' +
-          '<div class="lr-assume">건폐율·용적률은 건축물대장 표제부 값입니다. 개발 전 토지이음에서 용도지역 상한과 행위제한을 다시 확인하세요.</div>';
-      }
-      return '<div class="lr-two"><div>' + head + '</div><div>' + t2 + '</div></div>';
-    }
-    return head;
-  }
-
-  function rentsTableHtml(c, r) {
-    if (!r || r.ok === false) return '<div class="lr-none">전세 실거래를 찾지 못했습니다. 국토부 실거래가에서 직접 확인하세요.</div>';
-    var sj = r.sameJibun && r.sameJibun.jeonse;
-    var all = r.jeonse;
-    var dep = sj ? sj.medianDeposit : (all ? all.medianDeposit : 0);
-    var scope = sj ? '같은 지번 ' + comma(sj.count) + '건' : (all ? '같은 동 ' + comma(all.count) + '건' : '');
-    if (!dep || !c.hasAI) {
-      return '<table class="lr-t kvr"><tbody><tr><th>전세 실거래</th><td class="lr-none">최근 6개월 전세 신고 ' + (all && all.count ? comma(all.count) + '건 (같은 동)' : '없음') +
-        (c.kind === 'resi' ? '' : '') + '</td></tr></tbody></table>' +
-        '<div class="lr-assume">전세가는 국토부 실거래가에서 확인하세요.</div>';
-    }
-    var ratio = c.total ? dep / c.total * 100 : 0;
-    var jLoan = dep * 0.8 * RATE_JEONSE / 100 / 12;
-    var ownLoan = c.total * 0.6 * RATE / 100 / 12;
-    var diff = ownLoan - jLoan;
-    var ratioNote = ratio >= 80 ? '전세가가 매매 추정가에 가깝습니다(갭 작음).' : (ratio >= 65 ? '전세가율 보통 구간입니다.' : '전세가율이 낮아 갭이 큰 편입니다.');
-    return '<table class="lr-t kvr"><tbody>' +
-      '<tr><th>전세 실거래 중위</th><td class="r"><b>' + won(dep) + '</b> <span class="lr-dim">' + esc(scope) + '</span></td></tr>' +
-      '<tr><th>전세가율 (AI 추정가 대비)</th><td class="r"><b>' + (Math.round(ratio * 10) / 10) + '%</b> <span class="lr-dim">' + esc(ratioNote) + '</span></td></tr>' +
-      '<tr><th>전세대출 80% 월 이자</th><td class="r">' + won(jLoan) + ' <span class="lr-dim">연 ' + RATE_JEONSE + '%</span></td></tr>' +
-      '<tr><th>취득 후 보유이자</th><td class="r">' + won(ownLoan) + ' <span class="lr-dim">LTV 60% · 연 ' + RATE + '%</span></td></tr>' +
-      '<tr class="total"><th>월 주거비 차이</th><td class="r">' + (diff >= 0 ? '+' : '') + won(diff) + ' <span class="lr-dim">' + (diff >= 0 ? '취득이 더 듦' : '취득이 더 쌈') + '</span></td></tr>' +
-      '</tbody></table>' +
-      '<div class="lr-assume">전세는 돌려받는 보증금, 취득은 내 자산이 되는 차이를 뺀 단순 비교입니다. 원금 상환·취득세·보유세는 넣지 않았습니다.</div>';
-  }
-
-  /* ───────────── 경매·NPL 분석 ───────────── */
-  function auctionHtml(c) {
-    var d = c.d || {};
-    var rows = '';
-    var reg = d.registry || [];
-    var malso = null;
-    for (var i = 0; i < reg.length; i++) if (/말소기준/.test(String(reg[i].note || ''))) { malso = reg[i]; break; }
-    var tenants = d.tenants || [];
-    var assumeTenants = tenants.filter(function (t) { return t.assume === true || t.assume === 'Y'; });
-    var assumeSum = assumeTenants.reduce(function (s, t) { return s + num(t.deposit); }, 0);
-
-    rows += '<tr><th>사건번호 · 법원</th><td><b>' + esc(d.caseNo || '—') + '</b> · ' + esc(d.court || '—') + (d.kind ? ' <span class="lr-dim">' + esc(d.kind) + '</span>' : '') + '</td></tr>';
-    rows += '<tr><th>말소기준권리</th><td>' + (malso ? '<b>' + esc(ymd(malso.date)) + ' ' + esc(malso.kind) + '</b>' + (malso.amount ? ' ' + wonS(malso.amount) : '') + ' <span class="lr-dim">이보다 늦은 권리는 매각으로 소멸</span>' : '<span class="lr-dim">등기부 원문에서 확인</span>') + '</td></tr>';
-    rows += '<tr><th>인수 권리 (임차인)</th><td>' + (assumeTenants.length
-      ? '<b class="lr-warn-t">' + assumeTenants.length + '명 · 보증금 ' + wonS(assumeSum) + ' 인수 추정</b>'
-      : (tenants.length ? '<b>인수 0명</b> <span class="lr-dim">임차인 ' + tenants.length + '명 · 매각물건명세서로 재확인</span>' : '<span class="lr-dim">매각물건명세서로 확인</span>')) + '</td></tr>';
-    rows += '<tr><th>청구금액 · 채권총액</th><td>' + (d.claim ? wonS(d.claim) : '—') + ' / ' + (d.debtTotal ? wonS(d.debtTotal) : '—') + '</td></tr>';
-
-    var low = num(d.low), appr = num(d.appraisal);
-    var saleP = c.hasAI ? c.total : (appr ? appr * 0.9 : 0);
-    var est = '';
-    if (low && saleP) {
-      var acq = low * 0.046 + 5000000;
-      var interest = low * 0.6 * RATE / 100 * MONTHS / 12;
-      var saleCost = saleP * 0.005;
-      var profit = saleP - saleCost - low - acq - interest;
-      var cash = low + acq - low * 0.6;
-      var roi = cash ? profit / cash * 100 : 0;
-      var margin = marginBid(saleP, low);
-      rows += '<tr><th>예상 매도가 (AI 추정)</th><td class="r">' + won(saleP) + ' <span class="lr-dim">추정가 기준 · 실제 낙찰·매도가 아님</span></td></tr>';
-      rows += '<tr><th>예상 순이익 · 수익률</th><td class="r"><b class="' + (profit >= 0 ? 'lr-ok-t' : 'lr-warn-t') + '">' + (profit >= 0 ? '+' : '') + won(profit) + '</b> · ' + (Math.round(roi * 10) / 10) + '% <span class="lr-dim">내 현금 ' + wonS(cash) + '</span></td></tr>';
-      rows += '<tr class="total"><th>마지노선 입찰가</th><td class="r"><b>' + (margin > 0 ? won(margin) : '최저가에서도 목표 미달') + '</b> <span class="lr-dim">목표 수익률 ' + TARGET_ROI + '% 기준</span></td></tr>';
-      est = '<div class="lr-assume">가정 — 매도가 ' + (c.hasAI ? 'AI 추정가' : '감정가 90%') + ' · 취득세 등 4.6% · 명도비 500만원 · 보유 ' + MONTHS + '개월 · 연 ' + RATE + '% · 매도비 0.5%. 실제 비용·기간에 따라 달라집니다.</div>';
-    }
-    if (num(d.claim) || num(d.debtTotal)) {
-      var claim = num(d.claim) || num(d.debtTotal);
-      var recover = Math.min(claim, saleP || claim);
-      var buyMax = recover / (1 + TARGET_ROI / 100);
-      rows += '<tr><th>NPL 채권 매입가 참고</th><td class="r">' + won(buyMax) + ' <span class="lr-dim">회수 예상 ' + wonS(recover) + ' ÷ (1+' + TARGET_ROI + '%)</span></td></tr>';
-    }
-    return '<table class="lr-t kvr"><tbody>' + rows + '</tbody></table>' + est +
-      '<div class="lr-assume">말소기준·인수 권리는 경매마당 공고 요약입니다. <b>발급용 등기부와 매각물건명세서</b>로 최종 확인하세요. NPL 채권 매입가는 선순위 배당·경매비용을 반영하지 않은 단순 참고값입니다.</div>';
-  }
-
-  function roiAt(bid, saleP) {
-    var acq = bid * 0.046 + 5000000;
-    var interest = bid * 0.6 * RATE / 100 * MONTHS / 12;
-    var profit = saleP - saleP * 0.005 - bid - acq - interest;
-    var cash = bid + acq - bid * 0.6;
-    return cash ? profit / cash * 100 : 0;
-  }
-  function marginBid(saleP, low) {
-    var lo = low || saleP * 0.3, hi = saleP * 1.05;
-    if (roiAt(lo, saleP) < TARGET_ROI) return 0;
-    if (roiAt(hi, saleP) >= TARGET_ROI) return hi;
-    for (var i = 0; i < 50; i++) {
-      var mid = (lo + hi) / 2;
-      if (roiAt(mid, saleP) >= TARGET_ROI) lo = mid; else hi = mid;
-    }
-    return Math.round(lo / 10000) * 10000;
-  }
-
-  /* ───────────── ④ 원문 · 임장 체크 ───────────── */
-  var LINKS = [
-    { n: '인터넷등기소', u: 'https://www.iros.go.kr/', d: '등기부·말소기준권리' },
-    { n: '토지이음', u: 'https://www.eum.go.kr/', d: '용도지역·공시지가' },
-    { n: '대법원 경매정보', u: 'https://www.courtauction.go.kr/', d: '사건·기일·공고문' },
-    { n: '국토부 실거래가', u: 'https://rt.molit.go.kr/', d: '매매·전월세 신고가' }
-  ];
-  function linksHtml() {
-    return '<div class="lr-lks">' + LINKS.map(function (l) {
-      return '<a class="lr-lk" href="' + l.u + '" target="_blank" rel="noopener"><b>' + l.n + '</b><span>' + l.d + '</span><em>↗</em></a>';
+  function kpis(items) {
+    return '<div class="rp-kpis">' + items.map(function (x) {
+      return '<div class="rp-kpi"><span>' + x[0] + '</span><b' + (x[2] ? ' class="' + x[2] + '"' : '') + '>' + x[1] + '</b></div>';
     }).join('') + '</div>';
   }
+
+  /* ───────────── 머리글 ───────────── */
+  function headHtml(c) {
+    var b = c.b, d = c.d || {};
+    var meta = TYPE_META[c.type] || TYPE_META.resi;
+    var tn = titleName(c);
+    var title = (tn ? tn + (b && b.names && b.names.length > 1 ? ' 외 ' + (b.names.length - 1) + '동' : '') : '') || (c.unit && c.unit.unitBldNm) || c.jibunAddr;
+    if (c.auction) {
+      var unitTxt = '';
+      if (c.hoNm) unitTxt = (c.dongNm ? c.dongNm + ' ' : '') + c.hoNm + '호';
+      else if (d.addr && b && d.addr.indexOf(String(b.name || '###')) >= 0) {
+        var m = String(d.addr).match(/(\d+층\s*\d+호|\d+호)/);
+        if (m) unitTxt = m[1];
+      }
+      if (unitTxt) title += ' ' + unitTxt;
+    }
+    var sub1, sub2;
+    if (c.auction) {
+      sub1 = esc(d.caseNo || '사건번호 미확인') + ' · ' + esc(d.court || '법원 미확인') +
+        (d.dept ? ' ' + esc(d.dept) : '') + ' · 매각기일 ' + esc(ymdP(d.bidDate)) + (d.bidTime ? ' ' + esc(d.bidTime) : '');
+      sub2 = esc(c.roadAddr || '') + (c.roadAddr ? ' (' + esc(c.jibunAddr) + ')' : esc(c.jibunAddr));
+    } else {
+      sub1 = '지번 조회 · ' + meta.label + ' · ' + (c.hasAI ? 'AI 추정 감정가 산출' : 'AI 추정 감정가 산출 보류') +
+        (c.hoNm ? ' · ' + esc((c.dongNm ? c.dongNm + ' ' : '') + c.hoNm + '호') : '');
+      sub2 = (c.roadAddr ? esc(c.roadAddr) + ' (' + esc(c.jibunAddr) + ')' : esc(c.jibunAddr));
+    }
+    var stampVal, stampSub;
+    if (c.auction && num(d.low) && c.hasAI) {
+      stampVal = '-' + Math.max(0, Math.round((1 - num(d.low) / c.total) * 1000) / 10) + '%';
+      stampSub = 'VS AI 추정';
+    } else if (c.hasAI) {
+      stampVal = perPyeongTxt(c.perPyeong);
+      stampSub = 'AI 추정 평당';
+    } else {
+      stampVal = '산출 보류';
+      stampSub = '면적·실거래 부족';
+    }
+    var id = 'LD-' + String((c.j && c.j.resolved && c.j.resolved.bdMgtSn) || c.jibunAddr).replace(/[^0-9]/g, '').slice(-8) + '-' + String(ymdOf(c.j && c.j.fetchedAt) || '').replace(/-/g, '');
+    var srcs = c.auction ? ['법원 매각공고', '국토부 실거래가', '등기·명세서', '자체 모델'] : ['국토부 실거래가', '건축물대장', '자체 모델', '공시지가'];
+
+    return '<div class="rp-head"><div>' +
+      '<div class="rp-brand">' + logoSvg(36) + '<span>Property Research Report</span></div>' +
+      '<h2>' + esc(title) + '</h2>' +
+      '<div class="sub">' + sub1 + '</div>' +
+      '<div class="sub">' + sub2 + '</div>' +
+      '</div><div class="rp-stamp"><b>' + esc(stampVal) + '</b><span>' + stampSub + '</span></div></div>' +
+      '<div class="rp-meta"><span>REPORT ' + esc(id) + ' · AS OF ' + esc(ymdOf(c.j && c.j.fetchedAt) || ymdOf(c.j && c.j.fetchedAt)) + ' · ' + esc(meta.label) + (c.auction ? ' · 경매 결합' : '') + '</span>' +
+      '<span class="srcs">' + srcs.map(function (s) { return '<span class="src">' + s + '</span>'; }).join('') + '</span></div>';
+  }
+
+  /* ───────────── ① 물건 기본내역 ───────────── */
+  function baseSection(c) {
+    var b = c.b, d = c.d || {}, rp = resiProfile(c);
+    var rows = [], meta = TYPE_META[c.type];
+    if (c.auction) {
+      rows.push(['사건번호', '<b>' + esc(d.caseNo || '—') + '</b> <span class="mini">' + esc(d.kind || '') + '</span>']);
+      rows.push(['관할 법원 · 계', esc(d.court || '—') + (d.dept ? ' ' + esc(d.dept) : '') + (d.tel ? ' <span class="mini">☎ ' + esc(d.tel) + '</span>' : '')]);
+      rows.push(['물건 종류 · 면적', esc(d.use || meta.label) + (d.bldArea ? ' · 건물 ' + m2(d.bldArea) : '') + (d.landArea ? ' · 대지 ' + m2(d.landArea) : '')]);
+      rows.push(['매각기일 · 유찰', esc(ymdP(d.bidDate)) + (d.bidTime ? ' ' + esc(d.bidTime) : '') + ' · ' + (num(d.fails) ? num(d.fails) + '회 유찰 (이번 ' + (num(d.fails) + 1) + '회차)' : '유찰 없음')]);
+      rows.push(['감정가 · 최저가', wonS(d.appraisal) + ' / <b>' + wonS(d.low) + '</b>' + (num(d.appraisal) && num(d.low) ? ' <span class="mini">(감정가의 ' + Math.round(num(d.low) / num(d.appraisal) * 100) + '%)</span>' : '')]);
+      rows.push(['입찰보증금', won(d.deposit) + (num(d.depositRate) ? ' <span class="mini">최저가의 ' + num(d.depositRate) + '%</span>' : '')]);
+      rows.push(['청구금액 · 채권총액', (num(d.claim) ? wonS(d.claim) : '—') + ' / ' + (num(d.debtTotal) ? wonS(d.debtTotal) : '—') + ' <span class="mini">경매마당 공고 요약</span>']);
+      rows.push(['소재지', esc(d.addr || c.jibunAddr) + '<br><span class="mini">지번 ' + esc(d.jibunAddr || c.jibunAddr) + (d.roadAddr ? ' · 도로명 ' + esc(d.roadAddr) : '') + '</span>']);
+      if (b) rows.push(['건축물대장', esc(b.name || '—') + ' · ' + esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '') + ' · 연면적 ' + m2(num(b.totArea) || rp.tot) + ' · 준공 ' + (useTxt(b.useAprDay) ? ymd(b.useAprDay) : '—')]);
+    } else {
+      rows.push(['소재지 (도로명)', c.roadAddr ? esc(c.roadAddr) : noData('도로명 주소 미확인 — 지번으로 조회')]);
+      rows.push(['지번', '<b>' + esc(c.jibunAddr || c.addr) + '</b>']);
+      rows.push(['건물명', b ? esc(shortName(b) || b.name || '건축물대장에 이름 없음') + (num(b.buildingCount) > 1 ? ' <span class="mini">같은 지번 ' + b.buildingCount + '개동</span>' : '') : noData('건축물대장 미확인')]);
+      if (c.type === 'land') {
+        rows.push(['지목', b && b.jimok ? esc(b.jimok) : noData('토지이음·토지대장에서 확인')]);
+        rows.push(['용도지역', b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : noData('토지이음에서 확인')]);
+        rows.push(['대지면적', c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : (num(b && b.platAreaAll) ? m2(b.platAreaAll) : noData('면적 미확인'))]);
+        rows.push(['건축 가능성', b && (num(b.bcRatAll) || num(b.vlRatAll)) ? '건폐율 ' + comma(b.bcRatAll) + '% · 용적률 ' + comma(b.vlRatAll) + '% <span class="mini">표제부 기준</span>' : noData('용도지역 상한을 토지이음에서 확인')]);
+        rows.push(['형상 · 도로 접면', noData('현장·토지이음 확인 (맹지 여부 포함)')]);
+      } else {
+        rows.push(['주용도', b ? esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '') : noData('건축물대장 미확인')]);
+        rows.push([c.type === 'resi' ? '전용면적 (기준)' : '연면적 (기준)',
+          (c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ') <span class="mini">' + esc(c.areaLabel || '') + '</span>' : noData('면적 미확인'))]);
+        rows.push(['연면적 · 대지면적', (rp.tot ? m2(rp.tot) : (num(b && b.totArea) ? m2(b.totArea) : '—')) + ' / ' + (rp.plat ? m2(rp.plat) : '—')]);
+        rows.push(['준공일 · 연식', (rp.useApr ? ymd(rp.useApr) : '—') + (ageTxt(rp.useApr) ? ' <span class="mini">· ' + ageTxt(rp.useApr) + '</span>' : '')]);
+        rows.push([c.type === 'resi' ? '층수 · 세대수' : '층수 · 호수',
+          (rp.floors || (b && b.grndFlrCnt ? '지상 ' + comma(b.grndFlrCnt) + '층' + (b.ugrndFlrCnt ? ' / 지하 ' + b.ugrndFlrCnt + '층' : '') : '—')) + ' · ' +
+          (rp.hhld ? comma(rp.hhld) + '세대' : (rp.ho ? comma(rp.ho) + '호' : (num(b && b.hoCnt) ? comma(b.hoCnt) + '호' : '—')))]);
+        rows.push(['용적률 · 건폐율', (rp.vl ? comma(rp.vl) + '%' : '—') + ' / ' + (rp.bc ? comma(rp.bc) + '%' : '—')]);
+        if (b && b.strct) rows.push(['구조', esc(b.strct)]);
+        if (b && b.zones && b.zones.length) rows.push(['용도지역', esc(b.zones.join(' · '))]);
+      }
+    }
+    var kp = c.auction
+      ? [['감정가', wonS(d.appraisal)], ['이번 최저가', wonS(d.low), 'red'], ['AI 추정 시세', c.hasAI ? wonS(c.total) : '산출 보류'], ['입찰보증금(' + (num(d.depositRate) || 10) + '%)', wonS(num(d.low) * (num(d.depositRate) || 10) / 100)]]
+      : [['AI 추정 감정가', c.hasAI ? wonS(c.total) : '산출 보류', c.hasAI ? '' : 'red'], ['평당 (AI 추정)', c.hasAI ? perPyeongTxt(c.perPyeong) : '—'],
+         [c.type === 'land' ? '대지면적' : (c.type === 'nrg' ? '연면적' : '전용/기준면적'), c.areaValue ? m2(c.areaValue) : '미확인'],
+         ['준공 · 연식', (rp.useApr ? ymd(rp.useApr) : '—') + (ageTxt(rp.useApr) ? ' · ' + ageTxt(rp.useApr) : '')]];
+    return secHead(1, c.auction ? '사건 기본내역' : '물건 기본내역', 'Case') +
+      kvTable(rows) + kpis(kp) + '</section>';
+  }
+
+  /* ───────────── ② 기일·유찰 (경매) / 건축물대장 상세 (일반) ───────────── */
+  function scheduleSection(c) {
+    var d = c.d || {};
+    if (c.auction) {
+      var rows = (d.gicheol || []).slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
+      var body = '', lastIdx = rows.length - 1;
+      var market = c.hasAI ? c.total : num(d.appraisal);
+      if (rows.length) {
+        body = rows.map(function (x, i) {
+          var price = num(x.low);
+          var vsApp = num(d.appraisal) && price ? Math.round(price / num(d.appraisal) * 100) : 0;
+          var vsMkt = market && price ? (1 - price / market) * 100 : null;
+          var cur = i === lastIdx;
+          return '<tr' + (cur ? ' class="total"' : '') + '><td>' + esc(ymdP(x.date)) + (cur ? ' <em class="now">이번</em>' : '') + '</td>' +
+            '<td class="num">' + (price ? wonS(price) : '—') + '</td>' +
+            '<td class="num">' + (vsApp ? vsApp + '%' : '—') + '</td>' +
+            '<td class="num">' + (vsMkt === null ? '—' : (vsMkt >= 0 ? '-' : '+') + Math.abs(vsMkt).toFixed(1) + '%') + '</td>' +
+            '<td>' + esc(x.result || '') + (x.place ? ' <span class="mini">' + esc(x.place) + '</span>' : '') + '</td></tr>';
+        }).join('');
+        var html = '<table class="rt ladder"><thead><tr><th>기일</th><th style="text-align:right">최저매각가</th><th style="text-align:right">감정가 대비</th><th style="text-align:right">AI 시세 대비</th><th>결과 · 장소</th></tr></thead><tbody>' + body + '</tbody></table>' +
+          '<p class="rp-note">회차별 최저매각가는 경매마당 기일내역에 공고된 값입니다. 법원 경매는 1회 유찰마다 감정가의 20~30%씩 낮아지며(사건별 상이), 실제 저감률은 법원·사건별로 다릅니다. 기일 전 변경·취하가 있을 수 있으니 입찰 전 대법원 경매정보에서 다시 확인하세요.</p>';
+        return secHead(2, '기일 및 유찰 내역', 'Schedule') + html + '</section>';
+      }
+      return secHead(2, '기일 및 유찰 내역', 'Schedule') +
+        kvTable([['유찰 횟수', num(d.fails) ? num(d.fails) + '회 (이번 ' + (num(d.fails) + 1) + '회차)' : '유찰 없음'],
+          ['매각기일', esc(ymdP(d.bidDate)) + (d.bidTime ? ' ' + esc(d.bidTime) : '')],
+          ['최저매각가', wonS(d.low) + ' <span class="mini">감정가의 ' + (num(d.appraisal) ? Math.round(num(d.low) / num(d.appraisal) * 100) : '—') + '%</span>'],
+          ['기일내역 원문', noData('경매마당 기일내역이 조회되지 않았습니다 — 사건번호로 대법원 경매정보 확인')]]) + '</section>';
+    }
+
+    /* 일반 주소 — 건축물대장 상세 (①과 겹치지 않게 동별 구성·구조·확인항목) */
+    var b = c.b, rp = resiProfile(c);
+    if (c.type === 'land') {
+      return secHead(2, '토지 상세 (지목·용도지역)', 'Detail') + kvTable([
+        ['지목', b && b.jimok ? esc(b.jimok) : noData('조회 데이터 없음 · 토지이음/토지대장')],
+        ['용도지역', b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : noData('조회 데이터 없음 · 토지이음')],
+        ['대지면적', c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : (num(b && b.platAreaAll) ? m2(b.platAreaAll) : noData('면적 미확인'))],
+        ['건폐율 · 용적률', (num(b && b.bcRatAll) ? comma(b.bcRatAll) + '%' : '—') + ' / ' + (num(b && b.vlRatAll) ? comma(b.vlRatAll) + '%' : '—') + ' <span class="mini">표제부 기준 · 용도지역 상한은 토지이음</span>'],
+        ['건축 가능 면적', (c.areaValue && num(b && b.bcRatAll)) ? '바닥 ' + m2(c.areaValue * num(b.bcRatAll) / 100) + ' · 연면적 ' + m2(c.areaValue * num(b.vlRatAll) / 100) : noData('면적·건폐율 확인 필요')],
+        ['도로 접면 · 형상', noData('조회 데이터 없음 · 현장/토지이음 확인')],
+        ['지적도 · 경계', noData('조회 데이터 없음 · 한국국토정보공사 경계점좌표')],
+        ['개별공시지가', noData((c.ol && c.ol.status === 'pending_vworld') ? '공시지가 자동조회 준비 중 · 토지이음에서 확인' : '조회 데이터 없음 · 토지이음')]
+      ]) + '<p class="rp-note">건축물대장·토지 실거래에서 받은 값입니다. 지목·용도지역·개발행위허가는 <b>토지이음</b>에서 지번으로 다시 확인하세요.</p></section>';
+    }
+
+    var bl = (b && b.buildings) ? b.buildings : [];
+    if (c.type === 'resi' && bl.length > 1) {
+      var anyName = bl.some(function (x) { return x.name && x.name !== (b.name || ''); });
+      var rows = bl.slice(0, 8).map(function (x, i) {
+        return '<tr><td>' + (anyName ? esc(x.name || '—') : '표제부 ' + (i + 1)) + '</td><td class="num">' + (num(x.totArea) ? m2(x.totArea) : '—') + '</td>' +
+          '<td class="num">' + (num(x.hhld) ? comma(x.hhld) + '세대' : (num(x.ho) ? comma(x.ho) + '호' : '—')) + '</td>' +
+          '<td>' + (useTxt(x.useAprDay) ? ymd(x.useAprDay) : '—') + '</td></tr>';
+      }).join('');
+      return secHead(2, '동별 규모 · 세대 구성', 'Complex') +
+        '<table class="rt ladder"><thead><tr><th>동 (표제부)</th><th style="text-align:right">연면적</th><th style="text-align:right">세대수</th><th>사용승인</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p class="rp-note">건축물대장 표제부의 동별 값 중 앞 ' + Math.min(8, bl.length) + '개 동입니다' + (bl.length > 8 ? ' (전체 ' + bl.length + '개 동)' : '') + '. 단지 전체 세대수는 ' + (rp.hhld ? comma(rp.hhld) + '세대' : '조회값 없음') + '입니다. 표제부에 동 이름이 같아 순번으로 표기했습니다.</p>' +
+        kvTable([
+          ['층수 · 구조', (rp.floors || '—') + ' · ' + (b && b.strct ? esc(b.strct) : noData('조회 데이터 없음'))],
+          ['호수', num(b && b.hoCnt) ? comma(b.hoCnt) + '호' : noData('표제부에 호수 없음')],
+          ['위반건축물 표시', noData('조회 데이터 없음 · 건축물대장 발급본')],
+          ['주차 · 난방 · 승강기', noData('조회 데이터 없음 · 건축물대장/관리사무소')]
+        ]) + '</section>';
+    }
+
+    var rows2 = [
+      ['건축면적 (바닥)', num(b && b.archArea) ? m2(b.archArea) : noData('표제부에 없음')],
+      ['건폐율 · 용적률', (rp.bc ? comma(rp.bc) + '%' : '—') + ' / ' + (rp.vl ? comma(rp.vl) + '%' : '—') + ' <span class="mini">표제부 기준</span>'],
+      ['지상 · 지하 층수', (rp.floors || '—')],
+      [c.type === 'resi' ? '총 세대수 · 호수' : '호수 (전유부 단위)', (rp.hhld ? comma(rp.hhld) + '세대' : '—') + (num(b && b.hoCnt) ? ' · ' + comma(b.hoCnt) + '호' : '')],
+      ['구조', b && b.strct ? esc(b.strct) : noData('건축물대장 미확인')],
+      ['위반건축물 표시', noData('조회 데이터 없음 · 건축물대장 표제부/전유부')],
+      ['주차 · 난방 · 승강기', noData('조회 데이터 없음 · 건축물대장/현장')],
+      ['용도지역', b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : noData('토지이음에서 확인')]
+    ];
+    return secHead(2, '건축물대장 상세', 'Detail') + kvTable(rows2) +
+      '<p class="rp-note">건축물대장(건축HUB)에서 받은 값입니다. 위반건축물·불법 증축·용도변경 이력은 이 API에 없어 <b>건축물대장 발급본과 현장</b>에서 확인해야 합니다.</p></section>';
+  }
+
+  /* ───────────── ③ 권리·입차인 (경매) / 입지·확인권리 (일반) ───────────── */
+  function rightsSection(c) {
+    var d = c.d || {};
+    if (c.auction) {
+      var reg = d.registry || [];
+      var base = null;
+      for (var i = 0; i < reg.length; i++) if (/말소기준/.test(String(reg[i].note || ''))) { base = reg[i]; break; }
+      var tenants = d.tenants || [];
+      var assumeSum = 0, assumeN = 0;
+      tenants.forEach(function (x) {
+        var dp = num(x.deposit);
+        if (dp > 1e12) return;
+        if (x.assume === 'Y' || x.assume === true) { assumeSum += dp; assumeN++; }
+      });
+      var tenTxt;
+      if (tenants.length) {
+        tenTxt = '<b>' + tenants.length + '명</b> <span class="mini">' + tenants.map(function (x) {
+          var dp = num(x.deposit);
+          return esc(x.name || '이름 미확인') + (dp > 0 && dp < 1e12 ? ' ' + wonS(dp) : (dp > 1e12 ? ' 보증금 원문 확인' : '')) + (x.moveIn ? ' · 전입 ' + esc(ymd(x.moveIn)) : '');
+        }).join(' / ') + '</span>';
+      } else tenTxt = noData('매각물건명세서로 확인');
+      var assumeTxt = assumeN
+        ? '<em>' + wonS(assumeSum) + ' 인수 추정</em>'
+        : (tenants.length ? noData2('조회 데이터에 인수 여부 없음 · 매각물건명세서 확인') : '0원 <span class="mini">임차인 조회 없음 — 명세서로 최종 확인</span>');
+      var tl = '<div class="tl">' +
+        '<div class="pt"><div class="d">기준선 (말소기준권리)</div><div class="t">' + (base ? esc(ymd(base.date)) + ' ' + esc(String(base.kind).replace(/\n/g, ' ')) + (num(base.amount) ? ' ' + wonS(base.amount) : '') + ' — 이 시점이 경매를 시작한 기준' : '등기부 원문에서 확인 필요') + '</div></div>' +
+        '<div class="pt sold"><div class="d">이후 등기</div><div class="t">' + (reg.length ? '가압류·저당권·임차권등기는 매각대금에서 배당되고 <b>사라짐</b> — 내가 갚지 않음' : '등기부 원문 확인 필요') + '</div></div>' +
+        '<div class="pt risk"><div class="d">내가 떠안는 것</div><div class="t">' + (assumeN ? '<b>' + wonS(assumeSum) + '</b> 보증금 인수' : '인수 부담 <b>조회 데이터 없음</b> — 매각물건명세서 원문 확인') + '</div></div>' +
+        '</div>';
+      var kv = [
+        ['낙찰되면 사라지는 기준 빚', base ? '<b>' + esc(ymd(base.date)) + ' ' + esc(String(base.kind).replace(/\n/g, ' ')) + '</b>' + (num(base.amount) ? ' ' + wonS(base.amount) : '') : noData('법원 공고 원문에서 확인')],
+        ['세입자 (임차인)', tenTxt],
+        ['내가 떠안을 빚 총액', assumeTxt, 'num', assumeN ? 'total' : ''],
+        ['확인 방법', '법원 열람 → <b>발급용 등기부</b> + 매각물건명세서 재확인']
+      ];
+      var occ = String(d.occupancy || '').replace(/\s+/g, ' ').slice(0, 400);
+      var tip = '<div class="rp-tip"><b>매각물건명세 · 현황조사 요약</b><br>' +
+        (occ ? esc(occ) : noData('현황조사 내용이 조회되지 않았습니다 — 매각물건명세서 원문 확인')) +
+        (d.unpaid ? '<br>미납 관리비: ' + wonS(d.unpaid) : '') + '</div>';
+      var special = '';
+      var sp = reg.filter(function (x) { return x !== base && !/소유자|경매기입|경매개시/.test(String(x.kind)) && num(x.amount) > 0; }).slice(0, 4);
+      if (sp.length) {
+        special = '<ul class="rp-list warn">' + sp.map(function (x) {
+          return '<li>' + esc(ymd(x.date)) + ' ' + esc(String(x.kind).replace(/\n/g, ' ')) +
+            (num(x.amount) ? ' ' + wonS(x.amount) : '') + ' <span class="mini">(' + esc(x.gb || '') + esc(x.rank || '') + ') — 배당·말소 여부는 등기부 원문 확인</span></li>';
+        }).join('') + '</ul>';
+      } else if (tenants.length) {
+        special = '<ul class="rp-list warn"><li>임차인 보증금·전입일·확정일자는 매각물건명세서 원문으로 확인해야 인수 여부가 확정됩니다.</li></ul>';
+      }
+      return secHead(3, '권리 · 임차인 분석', 'Rights') +
+        '<div class="rp-two"><div>' + tl + '</div><div>' + kvTable(kv) + '</div></div>' + tip + special + '</section>';
+    }
+
+    /* 일반 주소 — 입지·건축물 해설 + 확인해야 할 권리 */
+    var b = c.b, meta = TYPE_META[c.type];
+    var narrative = [];
+    if (b) {
+      narrative.push('이 지번의 건축물대장은 <b>' + esc(b.name || '이름 없음') + '</b>' + (num(b.buildingCount) > 1 ? ' (같은 지번 ' + b.buildingCount + '개동)' : '') +
+        '이며 주용도는 <b>' + esc(b.mainPurps || '—') + '</b>' + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '') + '입니다.');
+      if (b.zones && b.zones.length) narrative.push('용도지역은 ' + esc(b.zones.join(' · ')) + '입니다.');
+      if (useTxt(b.useAprDay)) narrative.push('사용승인일 ' + ymd(b.useAprDay) + '(' + ageTxt(b.useAprDay) + ')로, ' + (yearsOf(b) >= 30 ? '노후 건물이므로 설비·배관·수선 이력을 확인해야 합니다.' : '준공 연차가 길지 않아 잔여 수명은 상대적으로 양호합니다.'));
+      if (c.type === 'nrg') narrative.push('상업·업무용 건물은 호실별 임대차(보증금·월세·관리비)가 가치를 좌우합니다. 이 리포트의 AI 추정가는 <b>연면적 × 상업·업무용 실거래 평당가</b> 기준이며 실제 임대수익과는 별개입니다.');
+      if (c.type === 'resi' && NONRESI_RE.test(String(b.mainPurps || ''))) narrative.push('표제부 주용도가 ' + esc(b.mainPurps) + '로, 같은 지번에 상가 동이 섞인 단지입니다. 주거 실거래로 시세를 계산했으니 취득세·주택 수 산정은 세무에서 확인하세요.');
+    } else {
+      narrative.push('건축물대장에서 이 지번의 건축물을 확인하지 못했습니다(미등기·산 지번·번지 확인 필요). ' +
+        (c.type === 'land' ? '지목·면적·용도지역을 토지이음과 토지대장에서 먼저 확인해야 AI 감정가와 건축 가능 면적을 계산할 수 있습니다.' : '동·호를 포함한 지번으로 다시 조회해 주세요.'));
+    }
+    if (c.hasAI && c.ap.basis) narrative.push('AI 추정 감정가는 ' + esc(c.ap.basis) + '.');
+    var kv2 = [
+      ['소유자 · 근저당 · 가압류', noData('조회 데이터 없음 · 인터넷등기소 발급용 등기부')],
+      ['임차인 · 보증금 · 월세', noData('조회 데이터 없음 · 임대차계약서/확인설명서' + (c.type === 'resi' ? ' (전세 실거래는 아래 ⑤에서 조회)' : ''))],
+      ['위반건축물 · 불법 증축', noData('조회 데이터 없음 · 건축물대장 발급본')],
+      ['체납 관리비 · 공과금', noData('조회 데이터 없음 · 관리사무소/현장 확인')],
+      ['토지이용계획 · 행위제한', (b && b.zones && b.zones.length) ? esc(b.zones.join(' · ')) + ' <span class="mini">토지이음에서 지구단위계획·행위제한 확인</span>' : noData('조회 데이터 없음 · 토지이음')]
+    ];
+    return secHead(3, '입지 · 건축물 · 확인할 권리', 'Rights & Site') +
+      '<div class="rp-two"><div><div class="rp-tip">' + narrative.join(' ') + '</div></div><div>' + kvTable(kv2) + '</div></div>' +
+      '<p class="rp-note">이 리포트는 공개 실거래·건축물대장만 조회합니다. <b>등기부 권리관계와 임대차는 조회하지 않으므로</b> 계약 전 반드시 발급용 등기부와 현장 확인이 필요합니다.</p></section>';
+  }
+
+  function noData2(txt) { return '<span class="nodata">' + esc(txt) + '</span>'; }
+
+  /* ───────────── ④ 시세 · 실거래 근거 · 적정가 ───────────── */
+  function recentRows(c, st) {
+    if (!st) return [];
+    var s = st.stat;
+    var list = (st.level === 'jibun' && s.recent) ? s.recent : (st.t.recent || []);
+    if (!list.length) return [];
+    return list.slice(0, 8);
+  }
+  function recentTable(c, st) {
+    var rows = recentRows(c, st);
+    if (!rows.length) return '';
+    var isLand = (st && st.key === 'land');
+    var body = rows.map(function (r) {
+      var label = r.name || ((r.dong || '') + ' ' + (r.jibun || '')).trim();
+      return '<tr><td>' + esc(ymd(r.ymd)) + '</td>' +
+        '<td class="numw">' + esc(r.area ? m2(r.area) : '—') + '</td>' +
+        '<td>' + esc(r.floor ? r.floor + '층' : (isLand ? (r.jimok || '—') : '—')) + '</td>' +
+        '<td class="num">' + wonS(r.amount) + '</td>' +
+        '<td class="mini">' + esc(label) + (isLand && r.landUse ? ' · ' + esc(r.landUse) : '') + '</td></tr>';
+    }).join('');
+    return '<table class="rt tx" style="margin-top:8px"><thead><tr><th>계약일</th><th>면적</th><th>' + (isLand ? '지목' : '층') + '</th><th>거래금액</th><th>단지·지번</th></tr></thead><tbody>' + body + '</tbody></table>';
+  }
+  function rangeStrip(c, st) {
+    if (!st) return '';
+    var s = st.stat, rows = recentRows(c, st);
+    var ps = [];
+    if (st.key === 'land') {
+      if (num(s.perPyeongMin) && num(s.perPyeongMax)) ps = [num(s.perPyeongMin), num(s.perPyeong), num(s.perPyeongMax)];
+      else if (num(s.perPyeongP25) && num(s.perPyeongP75)) ps = [num(s.perPyeongP25), num(s.perPyeong), num(s.perPyeongP75)];
+    }
+    if (!ps.length) {
+      var arr = rows.map(function (r) { return num(r.perPyeong) || (num(r.area) ? num(r.amount) / (num(r.area) / PYEONG) : 0); }).filter(function (x) { return x > 0; });
+      if (arr.length) { arr.sort(function (a, b) { return a - b; }); ps = [arr[0], num(s.perPyeong) || arr[Math.floor(arr.length / 2)], arr[arr.length - 1]]; }
+    }
+    if (!ps.length) return '';
+    var scope = st.level === 'jibun' ? '같은 지번 ' + comma(num(s.count)) + '건' : '같은 동 ' + comma(num(s.count)) + '건';
+    return '<div class="rp-range"><div><span>최저</span><b>' + perPyeongTxt(ps[0]) + '</b><em>평당</em></div>' +
+      '<div><span>중위</span><b>' + perPyeongTxt(ps[1]) + '</b><em>평당</em></div>' +
+      '<div><span>최고</span><b>' + perPyeongTxt(ps[2]) + '</b><em>평당</em></div></div>' +
+      '<p class="rp-note">' + esc(st.label) + ' ' + scope + ' 최근 6개월 기준 평당가 범위입니다.' + (st.key === 'land' ? ' 도로·구거 등 특수 지목은 제외했습니다.' : '') + '</p>';
+  }
+  function aiBox(c) {
+    var ap = c.ap;
+    var src = '자체 모델';
+    if (!c.hasAI) {
+      return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">자체 모델</span></div>' +
+        '<div class="val" style="font-size:15px;color:#a83226">산출 보류</div>' +
+        '<div class="f">' + esc(ap.basis || '면적·실거래 자료가 부족해 금액을 계산하지 않았습니다.') + '</div>' +
+        (ap.perPyeong ? '<p class="rp-note">같은 동 참고 평당 <b>' + perPyeongTxt(ap.perPyeong) + '</b> — 면적이 확인되면 바로 계산됩니다.</p>' : '') + '</div>';
+    }
+    return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">' + src + '</span></div>' +
+      '<div class="val">' + won(c.total) + '</div>' +
+      '<div class="f">' + esc(ap.basis || '') + '</div>' +
+      '<p class="rp-note">산출 방식 <b>' + esc(ap.methodLabel || '자체 모델') + '</b> · 신뢰도 <b>' + esc(c.conf) + '</b> · 표본 ' + comma(num(ap.sample && ap.sample.count)) + '건' +
+      (num(ap.sample && ap.sample.sameJibun) ? ' (같은 지번 ' + comma(ap.sample.sameJibun) + '건)' : '') +
+      ' · 감정평가사 감정가가 아닌 <b>추정치</b>입니다.</p></div>';
+  }
+  function marketSection(c) {
+    var st = mainStat(c);
+    var html = secHead(4, '시세 · 실거래 근거', 'Valuation');
+    var left = '<div>' + aiBox(c) + '</div>';
+    var right = '';
+    if (st) {
+      var s = st.stat;
+      var scope = st.level === 'jibun' ? '같은 지번 ' + comma(num(s.count)) + '건' : '같은 동 ' + comma(num(s.count)) + '건';
+      right = kvTable([
+        [(st.level === 'jibun' ? '1년·6개월 실거래 (' + esc(st.label) + ')' : '같은 동 실거래 (' + esc(st.label) + ')'), '<b>' + wonS(s.median) + '</b> 중위 <span class="mini">' + scope + '</span>'],
+        ['평균 거래액', wonS(s.avg) + ' <span class="mini">평균 ' + m2(s.avgArea) + '</span>'],
+        ['거래 범위', (num(s.min) ? wonS(s.min) : '—') + ' ~ ' + (num(s.max) ? wonS(s.max) : '—'), 'val'],
+        ['거래 건수', comma(num(s.count)) + '건 <span class="mini">' + esc(String(s.from || '').slice(0, 4)) + '.' + esc(String(s.from || '').slice(4, 6)) + '~' + esc(String(s.to || '').slice(0, 4)) + '.' + esc(String(s.to || '').slice(4, 6)) + '</span>'],
+        ['중위 평당', perPyeongTxt(s.perPyeong)],
+        ['전세 참고', c.type === 'resi' ? ('<span data-lr-rentsum="1">' + (c.rents ? rentSumTxt(c.rents) : '전세 실거래 조회 중…') + '</span>') : '<span class="mini">' + (c.type === 'land' ? '토지는 전세 개념 없음(임대차는 현장 확인)' : '상업·업무용은 호실 임대차로 확인') + '</span>', 'val']
+      ]);
+    } else {
+      right = kvTable([[(TYPE_META[c.type] || {}).label + ' 실거래', noData('최근 6개월 신고 없음 · 국토부 실거래가에서 확인')]]);
+    }
+    html += '<div class="rp-two">' + left + '<div>' + right + '</div></div>';
+    html += recentTable(c, st);
+    html += rangeStrip(c, st);
+    html += landPriceRow(c);
+    html += '<h4 class="rp-sub">적정가 산정</h4>' + fairTable(c);
+    html += '<div class="rp-tip"><b>기준시세를 이렇게 잡았습니다</b><br>' + whyText(c) + '</div>';
+    return html + '</section>';
+  }
+  function landPriceRow(c) {
+    var ol = c.ol || {};
+    var eum = ol.euminUrl || 'https://www.eum.go.kr/';
+    return '<div class="rp-land"><span class="k">공시지가 · LAND</span>' +
+      '<span class="v"><b>' + esc(c.jibunAddr) + '</b> 지번으로 개별공시지가·용도지역·지목을 확인하세요. ' +
+      (ol.status === 'pending_vworld' ? '자동 조회는 브이월드 점검(12/7) 후 연결됩니다.' : '') + '</span>' +
+      '<span class="b"><a href="' + esc(eum) + '" target="_blank" rel="noopener">🗺️ 토지이음 열기 ↗</a></span></div>';
+  }
+  function fairTable(c) {
+    var mv = marketValue(c), bp = basePrice(c);
+    var rows = [];
+    rows.push(['AI 감정가 (자체 추정)', c.hasAI ? '<b>' + won(c.total) + '</b>' : noData('산출 보류 — 면적·실거래 확인 필요'), 'num']);
+    rows.push(['보수적 매도가 (시세 × ' + A.salePct + '%)', c.hasAI ? won(c.total * A.salePct / 100) + ' <span class="mini">가정</span>' : '—', 'num']);
+    if (c.type === 'nrg') {
+      rows.push(['수익환원 적정가 (연 5% 환원)', noData('임대료 조회 데이터 없음 · 호실 임대차계약서 확인 후 계산'), 'val']);
+    } else if (c.type === 'resi') {
+      rows.push(['수익환원 적정가', '주거용 — 전세·매매 시장 기준 <span class="mini">(전세 참고는 위 표)</span>', 'val']);
+    } else {
+      rows.push(['수익환원 적정가', '토지 — 개발·지목 전환 가치는 미반영 <span class="mini">(공시지가·실거래 기준)</span>', 'val']);
+    }
+    if (num(c.ap.range && c.ap.range.min) && num(c.ap.range.max)) {
+      rows.push(['참고 범위 (평당 25~75%)', wonS(c.ap.range.min) + ' ~ ' + wonS(c.ap.range.max) + ' <span class="mini">' + comma(c.ap.range.count) + '건</span>', 'val']);
+    }
+    if (c.auction) {
+      var d = c.d || {};
+      rows.push(['법원 감정가 / 최저입찰가', wonS(d.appraisal) + ' / <b>' + wonS(d.low) + '</b>', 'num']);
+      rows.push(['감정가 대비 할인율', num(d.appraisal) && num(d.low) ? '-' + (Math.round((1 - num(d.low) / num(d.appraisal)) * 1000) / 10) + '%' : '—', 'num']);
+      rows.push(['실거래 시세 대비 할인율', (c.hasAI && num(d.low)) ? '-' + (Math.round((1 - num(d.low) / c.total) * 1000) / 10) + '%' : '—', 'num total']);
+    } else {
+      if (bp.v && mv.v) {
+        var gap = (bp.v - mv.v) / mv.v * 100;
+        rows.push(['기준가 대비 실거래 중위', (Math.abs(gap) < 0.5 ? '같은 수준' : (gap >= 0 ? '+' : '') + (Math.round(gap * 10) / 10) + '%') + ' <span class="mini">중위 ' + wonS(mv.v) + ' · ' + esc(bp.label) + '</span>', 'num total']);
+      }
+    }
+    return kvTable(rows);
+  }
+  function whyText(c) {
+    var parts = [];
+    if (c.auction) {
+      var d = c.d || {};
+      parts.push('법원 감정가 ' + wonS(d.appraisal) + '에서 ' + (num(d.fails) ? num(d.fails) + '회 유찰 ' : '') + '최저가 ' + wonS(d.low) + '(감정가의 ' + (num(d.appraisal) ? Math.round(num(d.low) / num(d.appraisal) * 100) : '—') + '%)입니다.');
+      if (c.hasAI) parts.push('AI 추정 시세 ' + wonS(c.total) + '(평당 ' + perPyeongTxt(c.perPyeong) + ')와 비교해 ' + (Math.round((1 - num(d.low) / c.total) * 1000) / 10) + '% 낮은 수준입니다.');
+      else parts.push('AI 추정 시세는 산출되지 않아 감정가·최저가만 제시합니다.');
+      parts.push('보수적 매도가는 AI 추정 시세의 ' + A.salePct + '%(' + wonS(c.total * A.salePct / 100) + ')로 잡았습니다. 이 가정이 틀리면 순이익도 달라집니다.');
+    } else if (c.hasAI) {
+      parts.push(esc(c.ap.basis || ''));
+      parts.push('보수적 매도가는 시세의 ' + A.salePct + '%(' + wonS(c.total * A.salePct / 100) + ')로 낮춰 잡았습니다.');
+    } else {
+      var st = mainStat(c);
+      if (st && num(st.stat.median)) parts.push('AI 감정가가 산출되지 않아 ' + esc(st.label) + ' 실거래 중위 ' + wonS(st.stat.median) + '을 기준값으로 씁니다.');
+      else parts.push('면적·실거래가 확인되지 않아 금액을 만들지 않았습니다. 지번(동·호 포함)을 정확히 넣으면 바로 계산합니다.');
+    }
+    return parts.join(' ');
+  }
+
+  /* ───────────── ⑤ 수익 · 매수(입찰) 계산 ───────────── */
+  /* 일반 주소 — 매수 자금·비용 계산 (매도 차익 시나리오는 쓰지 않습니다) */
+  function buyCostSection(c) {
+    var bp = basePrice(c);
+    var buy = bp.v;
+    if (!buy) {
+      return secHead(5, '수익 · 매수 계산', 'Return') +
+        '<div class="rp-tip">기준가가 확인되지 않아 계산하지 않았습니다. ' + noData('AI 감정가 산출 또는 실거래·면적 확인 후 계산') + '</div></section>';
+    }
+    var r = calcDeal(buy, buy);
+    var costSum = r.acq + r.etc + r.evict + r.interest;
+    var needAll = buy + costSum;
+    var monthCost = r.loan * A.rate / 100 / 12;
+    var margin = marginBid(c.hasAI ? c.total : buy, buy * 0.4);
+    var mgTxt = margin > 0 ? won(margin) : '산출 불가';
+    var gapTxt = margin > 0 ? ('기준가보다 ' + won(buy - margin) + ' 낮은 가격 — 협상 여지 ' + (Math.round((1 - margin / buy) * 1000) / 10) + '%') : '목표 수익률을 만족하는 가격이 없습니다.';
+
+    var kp = kpis([
+      ['기준가 (' + esc(bp.label) + ')', wonS(buy)],
+      ['실투자금(내 돈)', wonS(r.cash)],
+      ['취득·보유 비용 합계', wonS(costSum)],
+      ['월 보유비용(이자)', wonS(monthCost)]
+    ]);
+
+    var cost = kvTable([
+      ['매수 기준가 (' + esc(bp.label) + ')', won(buy), 'num'],
+      ['계약금 (가정 10%)', won(buy * 0.1), 'num'],
+      ['취득세 (가정 ' + A.acq + '%)', won(r.acq), 'num'],
+      ['등기·법무비 (가정 ' + A.fee + '%)', won(r.etc), 'num'],
+      ['수리·명도 예비비 (가정)', won(r.evict), 'num'],
+      ['대출금 (LTV ' + A.ltv + '% 가정)', '− ' + won(r.loan), 'num'],
+      ['대출이자 (연 ' + A.rate + '% · ' + A.months + '개월 가정)', won(r.interest), 'num'],
+      ['실투자금 (내가 준비할 현금)', '<em>' + won(r.cash) + '</em>', 'num', 'total']
+    ]) + kvTable([
+      ['취득·보유 비용 합계 (세금+등기+예비비+이자)', won(costSum), 'num'],
+      ['필요 총자금 (기준가 + 비용)', won(needAll), 'num'],
+      ['대출 포함 자기자본 비중', pct(r.cash / needAll * 100) + ' <span class="mini">실투자금 ÷ 총자금</span>', 'num total']
+    ], 'st2');
+
+    var right = '<div class="mg"><div class="mg-l"><span>보수적 마지노선 매수가</span>' +
+      '<b>' + esc(mgTxt) + '</b><small>' + (margin > 0 ? gapTxt + ' (매도가를 AI 추정 시세 ' + wonS(c.hasAI ? c.total : buy) + '로 보고 목표 수익률 ' + A.roi + '%를 맞춘 값)' : gapTxt) + '</small></div></div>' +
+      '<div class="rp-tip"><b>적용 가정 (실측값 아님)</b><br>LTV ' + A.ltv + '% · 금리 연 ' + A.rate + '% · 보유 ' + A.months + '개월 · 취득세 ' + A.acq + '% · 등기·법무비 ' + A.fee + '% · 수리·명도 예비비 ' + wonS(r.evict) + '. 기준가만 실측(' + esc(bp.label) + ')입니다.</div>' +
+      '<div class="rp-tip"><b>민감도</b><br>매수가 +5%(' + won(buy * 0.05) + ')면 실투자금은 약 ' + won(calcDeal(buy * 1.05, buy * 1.05).cash) + ', 월 이자는 약 ' + won(buy * 1.05 * A.ltv / 100 * A.rate / 100 / 12) + '으로 늘어납니다.</div>' +
+      '<div class="rp-tip"><b>이 계산이 말하는 것</b><br>이 값에 사려면 현금 ' + won(r.cash) + '이 필요하고, 대출 ' + wonS(r.loan) + '의 이자로 매달 ' + won(monthCost) + '이 나간다는 뜻입니다. ' +
+      (margin > 0 ? '투자 목적이라면 ' + wonS(margin) + ' 이하로 사야 목표 수익률 ' + A.roi + '%가 나옵니다.' : '') + '</div>';
+
+    return secHead(5, '수익 · 매수 자금 계산', 'Return') +
+      kp + '<div class="rp-two"><div>' + cost + '</div><div>' + right + '</div></div></section>';
+  }
+
+  function profitSection(c) {
+    if (!c.auction) return buyCostSection(c);
+    var d = c.d || {};
+    var bp = basePrice(c);
+    var buy = c.auction ? num(d.low) : bp.v;
+    var saleBase = c.hasAI ? c.total : (num(d.appraisal) ? num(d.appraisal) : bp.v);
+    var sale = Math.round(saleBase * A.salePct / 100);
+    if (!buy || !sale) {
+      return secHead(5, c.auction ? '수익 · 입찰가 계산' : '수익 · 매수 계산', 'Return') +
+        '<div class="rp-tip">기준가와 시세가 확인되지 않아 계산하지 않았습니다. ' +
+        noData('AI 감정가 산출 또는 실거래·면적 확인 후 계산') + '</div></section>';
+    }
+    var r = calcDeal(buy, sale);
+    var margin = marginBid(sale, buy);
+    var mgText = margin > 0 ? won(margin) : '목표 미달';
+    var mgNote;
+    if (margin > buy) mgNote = '이 가격을 넘기면 목표 수익률 ' + A.roi + '% 아래로 떨어집니다 (최저가보다 ' + won(margin - buy) + ' 위).';
+    else if (margin > 0) mgNote = '목표 수익률 ' + A.roi + '% 기준 상한입니다. 이 가격을 넘기면 수익률이 ' + A.roi + '% 아래로 떨어집니다.';
+    else mgNote = '시세 기준으로는 목표 수익률 ' + A.roi + '%가 나오지 않습니다 — 투자 목적이면 보류, 실거주 목적이면 아래 월 비용을 보세요.';
+
+    var kp = c.auction
+      ? kpis([['시세 대비 할인', c.hasAI ? '-' + (Math.round((1 - buy / c.total) * 1000) / 10) + '%' : '—', 'red'],
+        ['실투자금(내 돈)', wonS(r.cash)], ['예상 수익률', pct(r.roi), 'ok'], ['예상 순이익(세금·비용 후)', wonS(r.profit), 'ok']])
+      : kpis([['기준가 (' + esc(bp.label) + ')', wonS(buy)], ['실투자금(내 돈)', wonS(r.cash)],
+        ['예상 수익률 (가정)', pct(r.roi), r.roi >= 0 ? 'ok' : 'red'], ['예상 순이익 (가정)', wonS(r.profit), r.profit >= 0 ? 'ok' : 'red']]);
+
+    var cost = kvTable([
+      [(c.auction ? '입찰가 (최저입찰가)' : '매수 기준가 (' + esc(bp.label) + ')'), won(buy), 'num'],
+      [(c.auction ? '입찰보증금 (' + (num(d.depositRate) || 10) + '%)' : '계약금 (가정 10%)'), won(buy * (c.auction ? (num(d.depositRate) || 10) : 10) / 100), 'num'],
+      ['취득세 (가정 ' + A.acq + '%)', won(r.acq), 'num'],
+      ['등기·법무비 (가정 ' + A.fee + '%)', won(r.etc), 'num'],
+      [(c.auction ? '명도비 (가정)' : '수리·명도 예비비 (가정)'), won(r.evict), 'num'],
+      ['대출금 (LTV ' + A.ltv + '% 가정)', '− ' + won(r.loan), 'num'],
+      ['대출이자 (연 ' + A.rate + '% · ' + A.months + '개월 가정)', won(r.interest), 'num'],
+      ['실투자금 (내가 준비할 현금)', '<em>' + won(r.cash) + '</em>', 'num', 'total']
+    ]) + kvTable([
+      ['예상 매도가 (시세 × ' + A.salePct + '% 가정)', won(sale), 'num'],
+      ['매도 중개수수료 (가정 ' + A.sellRate + '%)', '− ' + won(r.fee), 'num'],
+      ['총투입 (기준가+비용+이자)', '− ' + won(r.totalCost), 'num'],
+      ['대출 상환 후 회수액', won(r.proceeds), 'num'],
+      ['예상 순이익 / 수익률', '<em>' + won(r.profit) + ' · ' + pct(r.roi) + '</em>', 'num', 'total']
+    ], 'st2');
+
+    var right = '<div class="mg"><div class="mg-l"><span>' + (c.auction ? '보수적 마지노선 입찰가' : '보수적 마지노선 매수가') + '</span>' +
+      '<b>' + esc(mgText) + '</b><small>' + mgNote + '</small></div></div>' +
+      '<div class="rp-tip"><b>적용 가정 (실측값 아님)</b><br>LTV ' + A.ltv + '% · 금리 연 ' + A.rate + '% · 보유 ' + A.months + '개월 · 취득세 ' + A.acq + '% · 등기·법무비 ' + A.fee + '% · ' +
+      (c.auction ? '명도비 ' : '수리·명도 예비비 ') + wonS(r.evict) + ' · 매도가 ' + wonS(sale) + ' (' + (c.hasAI ? 'AI 추정 시세' : '감정가') + '의 ' + A.salePct + '%) · 중개수수료 ' + A.sellRate + '%</div>' +
+      '<div class="rp-tip"><b>민감도</b><br>' + (c.auction ? '입찰가' : '매수가') + ' +5%(' + won(buy * 0.05) + ') 시 순이익은 약 ' + won(r.profit - buy * 0.05 * (1 + A.acq / 100)) + '으로 감소합니다.</div>' +
+      '<div class="rp-tip"><b>이 계산이 말하는 것</b><br>' + (c.auction ? '최저가에 받고 ' : '이 값에 사고 ') + A.months + '개월 뒤 ' + wonS(sale) + '에 판다면, 현금 ' + won(r.cash) + '을 넣고 ' + won(r.profit) + '이 남는다는 뜻입니다. ' +
+      (r.profit >= 0 ? '매수·매도 가격이 조금만 움직여도 수익률은 빠르게 줄어듭니다.' : '이 가정에서는 손실이므로 매수 근거를 다시 확인하세요.') + '</div>';
+
+    return secHead(5, c.auction ? '수익 · 입찰가 계산' : '수익 · 매수 계산', 'Return', c.auction ? '+ 원문' : '') +
+      kp + '<div class="rp-two"><div>' + cost + '</div><div>' + right + '</div></div></section>';
+  }
+
+  /* ───────────── ⑥ 관점 · 비교 · 원문 · 체크 ───────────── */
+  function perspectiveText(c) {
+    var b = c.b;
+    if (c.auction) {
+      return '낙찰가가 낮을수록 수익이 커지는 구조입니다. 이 리포트는 <b>최저가 입찰</b>을 가정했으므로, 실제 경쟁이 붙으면 수익률은 빠르게 줄어듭니다. ' +
+        (c.type === 'resi' ? '실거주·전세 탈출 목적이라면 매도 차익보다 <b>매월 주거비</b>와 명도 기간을 먼저 보세요.' :
+          c.type === 'nrg' ? '상업·업무용은 임대수익과 공실률이 핵심입니다. 인수 보증금과 임대차 승계 여부를 명세서로 확인하세요.' :
+            '토지는 개발·지목 전환 가치가 별도입니다. 건폐율·용적률과 도로 접면을 먼저 확인하세요.') +
+        ' 수익률은 모두 <b>가정값</b>이며 보장되지 않습니다.';
+    }
+    if (c.type === 'resi') {
+      return '실거주·전세 탈출 관점의 물건입니다. AI 추정 감정가 ' + (c.hasAI ? wonS(c.total) : '산출 보류') + '와 실거래 중위를 기준으로, ' +
+        '전세 대비 매수 시 <b>매월 주거비</b>가 얼마나 늘고 그만큼 자산이 남는지를 보세요. ' +
+        (yearsOf(b) >= 30 ? '준공 ' + yearsOf(b) + '년차로 재건축·리모델링 이슈를 함께 봐야 합니다.' : '준공 ' + (yearsOf(b) || '—') + '년차입니다.');
+    }
+    if (c.type === 'nrg') {
+      return '상업·업무용은 <b>임대수익과 공실률</b>이 가치를 결정합니다. 이 리포트의 AI 추정가는 연면적 × 상업·업무용 실거래 평당가로 계산한 <b>자산가치</b>이며, ' +
+        '실제 임대수익은 호실별 계약서로 확인해야 합니다. 아래 표의 손익분기 임대료보다 실제 월세가 높아야 보유가 성립합니다.';
+    }
+    return '토지는 <b>개발 가능성</b>과 <b>지목·용도지역</b>이 가치를 좌우합니다. AI 추정가는 토지 실거래 평당가 × 대지면적 기준이며, ' +
+      '건축 가능 면적·도로 접면·행위제한은 토지이음에서 확인해야 합니다. 지목 전환·개발 인허가 가치는 이 추정가에 포함되지 않습니다.';
+  }
+  function compareBlock(c) {
+    if (c.type === 'resi') {
+      var inner = c.rents ? rentCompare(c, c.rents)
+        : '<div data-lr-rents="1" data-addr="' + esc(c.jibunAddr) + '" data-type="' + esc((c.resi && c.resi.key) || 'apt') + '">' +
+        kvTable([['전세 실거래', '조회 중… <span class="mini">국토부 전월세 신고 · 최근 6개월</span>']]) + '</div>';
+      return '<h4 class="rp-sub">전세 vs 매수 — 월 주거비 비교</h4>' + inner;
+    }
+    if (c.type === 'nrg') {
+      var bp = basePrice(c);
+      var buy = bp.v;
+      if (!buy) return '<h4 class="rp-sub">임대수익 vs 대출이자 — 월 현금흐름</h4>' + kvTable([['기준가', noData('산출 보류')]]);
+      var loan = buy * A.ltv / 100, intr = loan * A.rate / 100 / 12;
+      return '<h4 class="rp-sub">임대수익 vs 대출이자 — 월 현금흐름</h4>' + kvTable([
+        ['기준가 (' + esc(bp.label) + ')', wonS(buy), 'num'],
+        ['대출금 (LTV ' + A.ltv + '% 가정)', wonS(loan), 'num'],
+        ['월 이자 (연 ' + A.rate + '% 가정)', wonS(intr), 'num'],
+        ['손익분기 월 임대료', '<b>' + won(intr) + '</b> <span class="mini">이 금액 이상 받아야 이자 이상</span>', 'num total'],
+        ['실제 월 임대료·공실률', noData('조회 데이터 없음 · 호실별 임대차계약서/관리비 내역')]
+      ]) + '<div class="rp-tip">임대료·공실률·관리비는 이 API에 없어 가정하지 않았습니다. 호실별 계약서를 받으면 월 현금흐름과 수익률을 같은 표로 다시 계산해 드립니다.</div>';
+    }
+    var bp2 = basePrice(c), b = c.b;
+    var area = c.areaValue || num(b && b.platAreaAll);
+    var bc = num(b && b.bcRatAll), vl = num(b && b.vlRatAll);
+    var loan2 = bp2.v * A.ltv / 100, intr2 = loan2 * A.rate / 100 / 12;
+    return '<h4 class="rp-sub">토지 — 건폐율·용적률 개발 면적 · 보유이자</h4>' + kvTable([
+      ['대지면적', area ? m2(area) + ' (' + pyung(area) + ')' : noData('면적 미확인 · 토지이음'), 'num'],
+      ['건폐율 · 용적률', (bc ? comma(bc) + '%' : noData('미확인')) + ' / ' + (vl ? comma(vl) + '%' : noData('미확인')), 'num'],
+      ['건축 가능 바닥면적', (area && bc) ? m2(area * bc / 100) : noData('건폐율 확인 필요'), 'num'],
+      ['건축 가능 연면적', (area && vl) ? m2(area * vl / 100) : noData('용적률 확인 필요'), 'num'],
+      ['매수 시 월 보유이자 (LTV ' + A.ltv + '% · 연 ' + A.rate + '% 가정)', bp2.v ? won(intr2) : noData('기준가 산출 보류'), 'num total']
+    ]) + '<div class="rp-tip">건폐율·용적률은 건축물대장 표제부 값입니다. 개발 전 토지이음에서 용도지역 상한·지구단위계획·개발행위허가 필요 여부를 다시 확인하세요.</div>';
+  }
+  function rentSumTxt(r) {
+    if (!r || r.ok === false) return '전세 실거래 없음';
+    var sj = r.sameJibun && r.sameJibun.jeonse;
+    var all = r.jeonse;
+    var s = sj || all;
+    if (!s || !num(s.medianDeposit)) return '전세 실거래 없음';
+    return '<b>' + wonS(s.medianDeposit) + '</b> <span class="mini">' + (sj ? '같은 지번 ' + comma(num(sj.count)) + '건' : '같은 동 ' + comma(num(all.count)) + '건') + ' 중위</span>';
+  }
+  function rentCompare(c, r) {
+    var sum = rentSumTxt(r);
+    var sj = r.sameJibun && r.sameJibun.jeonse;
+    var s = sj || (r.jeonse || null);
+    var dep = s ? num(s.medianDeposit) : 0;
+    var bp = basePrice(c);
+    if (!dep) {
+      return kvTable([['전세 실거래', noData('최근 6개월 전세 신고 없음 · 국토부 실거래가 확인')]]) +
+        '<div class="rp-tip">전세 시세가 조회되지 않아 월 주거비 비교를 만들지 않았습니다.</div>';
+    }
+    var jInt = dep * 0.8 * A.jeonseRate / 100 / 12;
+    var loan = bp.v * A.ltv / 100;
+    var ownInt = loan * A.rate / 100 / 12;
+    var diff = ownInt - jInt;
+    return kvTable([
+      ['전세 중위 (' + (sj ? '같은 지번' : '같은 동') + ')', sum, 'val'],
+      ['전세대출 80% 월 이자 (연 ' + A.jeonseRate + '% 가정)', won(jInt), 'num'],
+      ['매수 시 월 이자 (LTV ' + A.ltv + '% · 연 ' + A.rate + '% 가정)', bp.v ? won(ownInt) + ' <span class="mini">대출 ' + wonS(loan) + '</span>' : noData('기준가 산출 보류'), 'numw'],
+      ['월 주거비 차이', (diff >= 0 ? '+' : '') + won(diff) + ' <span class="mini">' + (diff >= 0 ? '매수가 더 듦' : '매수가 더 쌈') + '</span>', 'num total']
+    ]) + '<div class="rp-tip">전세는 돌려받는 보증금, 매수는 내 명의 자산이 되는 차이를 뺀 단순 비교입니다. 원금 상환·취득세·보유세·수선비는 넣지 않았습니다.</div>';
+  }
+  var LINKS = [
+    { n: '대법원 경매정보', u: 'https://www.courtauction.go.kr/', d: '사건번호로 기일·공고문' },
+    { n: '인터넷등기소', u: 'https://www.iros.go.kr/', d: '발급용 등기부 열람' },
+    { n: '국토부 실거래가', u: 'https://rt.molit.go.kr/', d: '매매·전월세 신고가' },
+    { n: '토지이음', u: 'https://www.eum.go.kr/', d: '용도지역·공시지가' }
+  ];
+  function linksHtml(c) {
+    return '<h4 class="rp-sub">원문 바로가기</h4><div class="src-links">' + LINKS.map(function (l) {
+      return '<a href="' + l.u + '" target="_blank" rel="noopener"><b>' + esc(l.n) + ' ↗</b><span>' + esc(l.d) + '</span></a>';
+    }).join('') + '</div>' +
+      '<p class="rp-note">' + (c.auction ? '사건번호 <b>' + esc((c.d || {}).caseNo || '') + '</b>로 각 사이트에서 기일·공고문·등기부 원문을 확인하세요. ' : '지번 <b>' + esc(c.jibunAddr) + '</b>으로 등기부·실거래·토지이용계획을 확인하세요. ') + 'LLANO는 원문을 보관하지 않습니다.</p>';
+  }
   function fieldChecks(c) {
-    if (c.kind === 'resi') return [
+    if (c.type === 'resi') return [
       '실제 사는 사람(점유자)·전입세대, 보증금을 돌려줘야 하는지',
       '누수·곰팡이·결로·소음·층간 진동, 화장실·주방 상태',
       '관리비 체납·장기수선충당금, 주차 대수와 주차 난이도',
       '같은 단지 다른 매물 호가와 최근 3개월 거래',
-      '학군·교통·생활편의 — 같은 평형의 거래 속도'
+      '학군·교통·생활편의 — 같은 평형의 거래 속도',
+      '재건축·리모델링 추진 여부(안전진단·조합)와 위반건축물 표시'
     ];
-    if (c.kind === 'nrg') return [
+    if (c.type === 'nrg') return [
       '호실별 임차인·보증금·월세·관리비, 인수되는 권리',
       '공실 호실 수와 임대 기간, 주요 임차인의 잔여 계약',
       '소방·전기·가스·엘리베이터·냉난방 설비 상태',
       '위반건축물·용도변경 이력, 주차 대수',
-      '상권 변화·유동인구·주변 공실률'
+      '상권 변화·유동인구·주변 공실률',
+      '건축물대장 주용도와 실제 사용 용도 일치 여부'
     ];
-    if (c.kind === 'land') return [
+    if (c.type === 'land') return [
       '지목과 실제 이용 상태 (대·전·답·임야)',
       '도로 접면 폭(4m 이상), 맹지·가구사이 토지 여부',
       '경사·배수·성토 필요 여부, 지하 매설물',
       '용도지역·지구단위계획·개발행위허가 필요 여부',
-      '주변 토지 실거래와 공시지가 추이'
-    ];
-    if (c.kind === 'npl') return [
-      '채권 원금·이자·비용, 채권최고액과 실제 권리가액',
-      '담보 물건의 선순위 근저당·임차인·유치권',
-      '경매 진행 상황과 예상 배당일',
-      '회수 예상액에서 경매비용·당해세 차감',
-      '매입가·목표 수익률 대조'
+      '주변 토지 실거래와 공시지가 추이',
+      '지적도·경계 복원 여부(측량 성과도)'
     ];
     return [
       '발급용 등기부와 매각물건명세서로 말소기준·인수 권리 재확인',
@@ -714,379 +1073,151 @@
       '주변 중개소 급매 호가 2곳 이상'
     ];
   }
-
-  /* ───────────── 리포트 조립 ───────────── */
-  /* 같은 지번 중위 거래액을 그대로 쓴 경우(면적 곱과 차이) — 산출 근거를 정직하게 보충 */
-  function totalNote(c) {
-    if (!c.hasAI || c.ap.method !== 'resi' || !c.resi || c.resi.level !== 'jibun') return '';
-    var med = num(c.resi.stat && c.resi.stat.median);
-    var calc = (c.perPyeong && c.areaValue) ? Math.round(c.perPyeong * (c.areaValue / PYEONG) / 10000) * 10000 : 0;
-    if (!med || !calc) return '';
-    if (Math.abs(med - calc) / med < 0.05) return '';
-    return '※ 같은 지번 최근 거래의 <b>중위 거래액 ' + won(med) + '</b>을 우선 적용했습니다 (평당가 × 면적 계산값 ' + won(calc) + ').';
+  /* 용어·계산 기준 — 리포트 마지막 해설 (숫자의 뜻을 그대로 설명) */
+  function glossaryHtml(c) {
+    var bp = basePrice(c);
+    var rows = [
+      ['AI 추정 감정가', '국토교통부 실거래(최근 6개월)와 건축물대장 면적을 결합해 <b>평당가 × 적용면적</b>으로 계산한 자체 추정치입니다. 감정평가사 감정가·실제 거래가가 아니며, 같은 주소라도 기준(실거래 종류·면적·준공연차 보정)에 따라 값이 달라집니다.'],
+      ['적용면적 · 평당가', (c.hasAI ? '이 리포트는 <b>' + esc(c.areaLabel || '면적') + ' ' + m2(c.areaValue) + '</b>에 평당 <b>' + perPyeongTxt(c.perPyeong) + '</b>을 곱해 계산했습니다.' : '면적을 확인하지 못해 금액을 계산하지 않았습니다.')],
+      ['실투자금 (내 돈)', '기준가에 취득세·등기·법무·예비비·보유이자를 더하고 대출금을 뺀 <b>실제로 준비해야 하는 현금</b>입니다. 입찰가·매매가와 다릅니다.'],
+      [c.auction ? '보수적 마지노선 입찰가' : '보수적 마지노선 매수가', '목표 수익률 ' + A.roi + '%를 맞추는 가격 상한입니다. 이 가격을 넘기면 같은 매도가 가정에서 수익률이 ' + A.roi + '% 아래로 떨어집니다(가정 계산).'],
+      ['전세가율', '전세 중위보증금 ÷ AI 추정 감정가입니다. 80% 이상이면 갭이 작아 매수 부담이 적고, 65% 미만이면 갭이 큽니다.'],
+      ['계산 가정', 'LTV ' + A.ltv + '% · 금리 연 ' + A.rate + '% · 보유 ' + A.months + '개월 · 취득세 ' + A.acq + '% · 등기·법무비 ' + A.fee + '% · ' + (c.auction ? '명도비 ' : '수리·명도 예비비 ') + wonS(A.evict) + ' · 매도가 ' + (c.hasAI ? 'AI 추정 시세' : '감정가') + '의 ' + A.salePct + '% · 중개수수료 ' + A.sellRate + '% — 모두 <b>실측값이 아닌 가정</b>입니다.'],
+      ['기준가', bp.v ? '이 리포트의 계산 기준가는 <b>' + esc(bp.label) + ' ' + won(bp.v) + '</b>입니다.' : '기준가가 확인되지 않아 금액 계산을 하지 않았습니다.'],
+      ['조회하지 않은 것', '등기부 권리관계(근저당·가압류)·임대차계약·위반건축물·체납 관리비는 이 리포트가 조회하지 않습니다. <b>발급용 등기부·건축물대장 발급본·현장</b>에서 확인해야 합니다.']
+    ];
+    return '<h3 class="rp-h" style="margin-top:16px">용어 · 계산 기준<span>Glossary</span></h3>' +
+      kvTable(rows) +
+      '<p class="rp-note">위 설명은 이 리포트에 실제로 쓰인 값과 가정을 그대로 적은 것입니다. 값이 바뀌면 계산도 함께 바뀝니다.</p>';
   }
 
+  function footHtml(c) {
+    var j = c.j || {};
+    var srcs = (j.summary && j.summary.sources) ? j.summary.sources.slice(0, 5).join(' · ') : '';
+    return '<div class="rp-foot"><b>출처</b> ' + esc(srcs || '국토교통부 실거래가 · 건축물대장(건축HUB) · 온비드/경매마당 · LLANO AI 추정 모델') +
+      ' · 조회 기준 ' + esc(ymdOf(j.fetchedAt) || '') + ' · LLANO Discovery' +
+      '<br>본 리포트는 공개 실거래·건축물대장·매각공고를 정리한 <b>분석 자료</b>이며, 법률 대리·중개·투자자문이 아닙니다. ' +
+      'AI 감정가·적정가·수익률·세금은 <b>추정치</b>로 실제와 다를 수 있고(같은 주소라도 계산 기준에 따라 값이 달라집니다), ' +
+      'LTV·금리·보유기간·취득세·매도가율은 계산을 위한 <b>가정</b>입니다. 수익을 보장하지 않으며 최종 판단과 책임은 이용자에게 있습니다.</div>';
+  }
+
+  /* ───────────── 조립 ───────────── */
   function html(j, opt) {
     opt = opt || {};
     if (!j || j.ok !== true) return '';
     ensureCss(); bind();
     var c = ctxOf(j, opt);
-    var t = c.t, b = c.b, ap = c.ap;
-
     var key = String(c.addr);
-    try { (global.__LLANO_BY_ADDR = global.__LLANO_BY_ADDR || {})[key] = j; } catch (e0) { /* 무시 */ }
+    try { (global.__LLANO_BY_ADDR = global.__LLANO_BY_ADDR || {})[key] = j; } catch (e0) { }
 
-    var repId = 'LR-' + String((j.resolved && j.resolved.bdMgtSn) || String(c.jibunAddr).replace(/\s/g, '')).slice(-8) + '-' + String(j.fetchedAt || '').slice(0, 10).replace(/-/g, '');
-    var meta = KIND_META[c.kind] || KIND_META.resi;
-    var kindLabel = meta.label + (c.kind === 'land' && !c.b ? ' · 대장 미확인' : '');
-    var badgeVal = c.hasAI ? perPyeongTxt(c.perPyeong) : '산출 보류';
-    var badgeSub = c.hasAI ? 'AI 추정 평당가' : '면적·실거래 부족';
-    if (c.kind === 'auction' && c.d && num(c.d.low) && c.hasAI) {
-      badgeVal = '-' + Math.max(0, Math.round((1 - num(c.d.low) / c.total) * 100)) + '%';
-      badgeSub = '최저가 vs AI 추정';
-    }
-
-    /* 머리글 */
-    var head = '<div class="lr-head">' +
-        '<div class="lr-head-l">' +
-          '<div class="lr-brand">' + logoSvg(30) + '<span>Property Research Report</span></div>' +
-          '<h2>LLANO 리서치 리포트 <em class="lr-kind">' + kindLabel + '</em></h2>' +
-          '<div class="lr-addr">' + esc(c.roadAddr || c.jibunAddr) + (c.roadAddr && c.jibunAddr ? ' · <em>' + esc(c.jibunAddr) + '</em>' : '') + '</div>' +
-          '<div class="lr-addr2">AI 추정 감정가 · ' + meta.label + ' 실거래 · 담보 한도 · 임장 체크 · ' + esc(atTxt(j.fetchedAt)) + ' 조회</div>' +
-        '</div>' +
-        '<div class="lr-stamp' + (c.hasAI ? '' : ' lr-stamp-x') + '"><b>' + esc(badgeVal) + '</b><span>' + badgeSub + '</span>' + (c.hasAI ? '<i>신뢰도 ' + esc(c.conf) + '</i>' : '') + '</div>' +
-      '</div>' +
-      '<div class="lr-meta"><span>REPORT ' + esc(repId) + ' · AS OF ' + esc(String(j.fetchedAt || '').slice(0, 10)) + '</span>' +
-        '<span class="lr-srcs"><i>국토부 실거래가</i><i>건축물대장</i><i>경매마당</i><i>자체 모델</i></span></div>';
-
-    /* 인쇄 버튼 */
-    var printBtn = opt.noPrint ? '' : '<div class="lr-actions">' +
-      '<button type="button" class="lr-print" data-lr-print="1">🖨️ 리서치 리포트 PDF 인쇄 / 저장</button>' +
-      '<button type="button" class="lr-print lr-print2" data-lr-print="2">📄 1장 요약</button></div>';
-
-    /* 노란 확인 포인트 */
-    var warns = warnItems(c);
-    var warnBox = '<div class="lr-warn"><div class="lr-warn-h">⚠ 매수·임장 전 확인 포인트 <em>' + meta.en + '</em></div>' +
-      warns.map(function (w) { return '<div class="lr-warn-r"><b>' + w[0] + '</b><span>' + w[1] + '</span></div>'; }).join('') +
-      '<div class="lr-map">' +
-        '<a class="lr-brk" href="' + brokerUrl(c.jibunAddr || c.roadAddr, 'kakao') + '" target="_blank" rel="noopener">🗺️ 주변 중개소 위치·전화(카카오맵)</a>' +
-        '<a class="lr-brk" href="' + brokerUrl(c.jibunAddr || c.roadAddr, 'naver') + '" target="_blank" rel="noopener">🏢 네이버 부동산 중개소</a>' +
+    var meta = TYPE_META[c.type] || TYPE_META.resi;
+    var v = verdict(c);
+    var ic = v.lv === 'green' ? '🟢' : (v.lv === 'red' ? '🔴' : '🟡');
+    var safe = '<div class="rp-safe ' + (v.lv === 'green' ? '' : v.lv) + '">' +
+      '<div class="rp-safe-h">' + ic + ' 매수 후 예상 문제점 — ' + (v.lv === 'green' ? '없음' : '있음') + ' — ' + esc(v.badge.replace(/^[^\s]+\s/, '')) + '</div>' +
+      '<div class="rp-safe-l">' + v.line + '</div>' +
+      '<div class="rp-safe-chk">' + v.chk + '</div>' +
+      '<div class="rp-map">' +
+      '<a class="brk" href="' + brokerUrl(c.jibunAddr || c.roadAddr, 'kakao') + '" target="_blank" rel="noopener">🏢 주변 중개소 위치·전화(카카오맵)</a>' +
+      '<a class="brk" href="' + brokerUrl(c.jibunAddr || c.roadAddr, 'naver') + '" target="_blank" rel="noopener">🏢 네이버 부동산 중개소</a>' +
       '</div></div>';
 
-    /* 연초록 AI 요약 */
-    var sumBox = '';
-    if (c.hasAI) {
-      var rng = (ap.range && ap.range.min && ap.range.max)
-        ? '참고범위 <b>' + wonS(ap.range.min) + ' ~ ' + wonS(ap.range.max) + '</b>' : '';
-      var same = ap.sample && ap.sample.sameJibun ? ap.sample.sameJibun : 0;
-      var cntAll = ap.sample && ap.sample.count ? ap.sample.count : 0;
-      sumBox = '<div class="lr-sum">' +
-          '<div class="lr-sum-h">🤖 LLANO AI 추정 감정가 · 한눈에 보기 <em>자체 모델</em></div>' +
-          '<div class="lr-sum-v">' + won(c.total) + '<em>평당 ' + perPyeongTxt(c.perPyeong) + '</em></div>' +
-          '<div class="lr-sum-r">' + rng + (rng ? ' <span class="lr-dim">(평당 25~75%)</span>' : '') + '</div>' +
-          '<div class="lr-sum-b"><b>산출 근거</b> ' + esc(ap.basis || '') + '</div>' +
-          '<div class="lr-sum-m">표본 <b>' + comma(cntAll) + '건</b>' + (same ? ' (같은 지번 ' + same + '건)' : '') +
-            ' · 신뢰도 <b>' + esc(c.conf) + '</b> · 적용면적 <b>' + m2(c.areaValue) + '</b>' + (c.areaLabel ? ' (' + esc(c.areaLabel) + ')' : '') + '</div>' +
-          (c.conf === '하' ? '<div class="lr-sum-n">' + esc(ap.confidenceNote || '') + '</div>' : '') +
-          (totalNote(c) ? '<div class="lr-sum-n">' + totalNote(c) + '</div>' : '') +
-        '</div>';
+    var d = c.d || {};
+    var bp = basePrice(c), mv = marketValue(c);
+    var deal;
+    if (c.auction && c.hasAI && num(d.low)) {
+      var pf = calcDeal(num(d.low), Math.round(c.total * A.salePct / 100));
+      deal = '<div class="rp-deal"><div class="rp-deal-h">💰 사면 얼마나 남을까 — 같은 가정으로 계산</div>' +
+        '<div class="rp-deal-1">AI 추정 시세 ' + wonS(c.total) + ' 원보다 <b>' + wonS(c.total - num(d.low)) + ' 원</b> 싸게 입찰</div>' +
+        '<div class="rp-deal-ai" style="margin-top:5px;font-size:13px;font-weight:900;color:#14532D;line-height:1.5">🤖 LLANO AI 추정 감정가 <b style="color:#047857">' + won(c.total) + '</b>' +
+        '<span style="font-weight:800;font-size:12px;color:#3F6B4F;margin-left:6px">자체 모델 · 평당 ' + perPyeongTxt(c.perPyeong) + ' · 최저가 대비 ' + (Math.round((1 - num(d.low) / c.total) * 1000) / 10) + '% 낮음</span></div>' +
+        '<div class="rp-deal-2">세금·비용 다 빼고 <b class="' + (pf.profit >= 0 ? '' : 'neg') + '">' + (pf.profit >= 0 ? '+' : '−') + wonS(Math.abs(pf.profit)) + ' 원</b> ' + (pf.profit >= 0 ? '남습니다' : '손해입니다') +
+        '<em>내 돈 ' + wonS(pf.cash) + ' 대비 ' + pct(pf.roi) + '</em></div>' +
+        '<div class="rp-safe-chk" style="margin-top:6px">매도가는 AI 추정 시세의 ' + A.salePct + '%(' + wonS(Math.round(c.total * A.salePct / 100)) + ' 원)로 보수적으로 잡았고, 취득세·등기·명도·이자·매도 수수료를 모두 뺀 <b>가정 계산</b>입니다.</div></div>';
+    } else if (c.hasAI) {
+      var pr = calcDeal(c.total, Math.round(c.total * A.salePct / 100));
+      var gapTxt = (mv.v && bp.v) ? Math.round((bp.v - mv.v) / mv.v * 1000) / 10 : 0;
+      var cmpTxt = Math.abs(gapTxt) < 0.5 ? '실거래 중위 ' + won(mv.v) + '과 같은 수준' : '실거래 중위 ' + won(mv.v) + ' 대비 ' + (gapTxt >= 0 ? '+' : '') + gapTxt + '%';
+      deal = '<div class="rp-deal"><div class="rp-deal-h">💰 AI 추정 감정가 · 적정 가치 한눈에 보기</div>' +
+        '<div class="rp-deal-1">AI 추정 감정가 <b>' + won(c.total) + '</b></div>' +
+        '<div class="rp-deal-ai" style="margin-top:5px;font-size:13px;font-weight:900;color:#14532D;line-height:1.5">' +
+        cmpTxt + ' · 평당 <b style="color:#047857">' + perPyeongTxt(c.perPyeong) + '</b>' +
+        '<span style="font-weight:800;font-size:12px;color:#3F6B4F;margin-left:6px">신뢰도 ' + esc(c.conf) + '</span></div>' +
+        '<div class="rp-deal-2">이 값에 사면 내 돈 <b>' + wonS(pr.cash) + '</b> 필요' +
+        '<em>LTV ' + A.ltv + '% · 취득세 등 포함 가정</em></div>' +
+        '<div class="rp-safe-chk" style="margin-top:6px">기준가 ' + wonS(c.total) + '에 계약금 10%(' + wonS(Math.round(c.total * 0.1)) + ') · 취득세 ' + A.acq + '%(' + wonS(pr.acq) + ') · 등기·법무 ' + A.fee + '% · 예비비 ' + wonS(pr.evict) + ' · 이자 ' + wonS(pr.interest) + '를 넣고 대출 ' + A.ltv + '%(' + wonS(pr.loan) + ')를 뺀 금액입니다. 실제 대출·세금은 심사·지자체에 따라 다릅니다.</div></div>';
     } else {
-      sumBox = '<div class="lr-sum lr-sum-x">' +
-          '<div class="lr-sum-h">🤖 LLANO AI 추정 감정가 · 산출 보류</div>' +
-          '<div class="lr-sum-b">' + esc(ap.basis || '면적·실거래 자료가 부족해 금액을 계산하지 않았습니다.') + '</div>' +
-          (ap.perPyeong ? '<div class="lr-sum-m">같은 동 참고 평당 <b>' + perPyeongTxt(ap.perPyeong) + '</b> · 면적이 확인되면 바로 계산됩니다.</div>' : '') +
-        '</div>';
+      deal = '<div class="rp-deal" style="border-color:#CBD5E1;background:linear-gradient(180deg,#F8FAFC,#FFFFFF)"><div class="rp-deal-h" style="color:#334155">💰 AI 추정 감정가 · 산출 보류</div>' +
+        '<div class="rp-deal-1" style="font-size:13px">' + esc(c.ap.basis || '면적·실거래 자료가 부족해 금액을 계산하지 않았습니다.') + '</div>' +
+        (c.ap.perPyeong ? '<div class="rp-deal-2" style="font-size:13px;border-top-color:#E2E8F0">같은 동 참고 평당 <b style="color:#0F172A;font-size:16px">' + perPyeongTxt(c.ap.peryeong || c.ap.perPyeong) + '</b> — 면적이 확인되면 바로 계산합니다.</div>' : '') + '</div>';
     }
 
-    /* 체크리스트 */
-    var checks = checklist(c);
-    var mustBox = '<div class="lr-must"><div class="lr-must-h">✅ 의뢰인 필수 체크리스트 <em><span class="lr-must-n">0</span>/4 확인</em></div>' +
-      checks.map(function (x, i) {
-        return '<label class="lr-must-l"><input type="checkbox"><span>' + '①②③④'.charAt(i) + ' <b>' + esc(x[0]) + '</b> — ' + esc(x[1]) + '</span></label>';
-      }).join('') + '</div>';
+    var checks = checksOf(c);
+    var must = '<div class="rp-must" id="rpMust"><div class="rp-must-h">✅ 의뢰인 필수 체크리스트<em><span class="rp-must-n">0</span>/4 확인</em></div>' +
+      checks.map(function (t) { return '<label class="rp-must-l"><input type="checkbox"><span>' + t + '</span></label>'; }).join('') + '</div>';
 
-    /* ① 물건 기본내역 */
-    var s1 = secHead(1, '물건 기본내역', 'Property') + kvTable(baseRows(c));
+    var s4 = marketSection(c);
+    var s5 = profitSection(c);
+    var view = '<h3 class="rp-h" style="margin-top:18px">' + esc((TYPE_META[c.type] || {}).label) + (c.auction ? ' 경매' : '') + ' 관점<span>Perspective</span></h3>' +
+      '<p style="font-size:13.5px;color:#33414E;line-height:1.8;margin:0">' + perspectiveText(c) + '</p>' +
+      compareBlock(c);
+    var chkList = '<h3 class="rp-h">' + (c.auction ? '입찰 전' : '임장 전') + ' 체크리스트<span>Checklist</span></h3><ul class="rp-list warn">' +
+      fieldChecks(c).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
+      '<li>주변 부동산중개소 2곳에서 <b>지금 팔면 얼마인지(급매 호가)</b> 확인 — <a href="' + brokerUrl(c.jibunAddr || c.roadAddr, 'kakao') + '" target="_blank" rel="noopener" style="font-weight:900;color:#9A3412;text-decoration:underline">🏢 이 주소 주변 중개소 보기</a></li></ul>';
 
-    /* ② AI 감정가 · 실거래 · 주변 시세 */
-    var s2 = secHead(2, 'AI 추정 감정가 · 실거래가 · 주변 시세 근거', 'Valuation');
-    if (c.hasAI) {
-      s2 += '<div class="lr-ai"><div class="lr-ai-row">' +
-        '<div><span>평당 추정가</span><b>' + perPyeongTxt(c.perPyeong) + '</b></div>' +
-        '<div><span>적용 면적</span><b>' + m2(c.areaValue) + '</b><small>' + esc(c.areaLabel || '면적') + '</small></div>' +
-        '<div><span>표본</span><b>' + comma((ap.sample && ap.sample.count) || 0) + '건' + (ap.sample && ap.sample.sameJibun ? ' <em class="lr-same">같은 지번 ' + ap.sample.sameJibun + '</em>' : '') + '</b></div>' +
-        '<div><span>신뢰도</span><b class="lr-c-' + esc(c.conf) + '">' + esc(c.conf) + '</b></div>' +
-        '</div><div class="lr-ai-b">' + esc(ap.basis || '') + '</div>' +
-        '<div class="lr-ai-n">' + esc(ap.confidenceNote || '') + ' ' + esc(ap.note || '') + '</div></div>';
-    } else {
-      s2 += '<div class="lr-ai lr-ai-x"><div class="lr-ai-b">' + esc(ap.basis || '실거래·면적 자료가 부족해 금액을 계산하지 않았습니다.') + '</div>' +
-        (ap.perPyeong ? '<div class="lr-ai-b">같은 동 참고 평당 <b>' + perPyeongTxt(ap.perPyeong) + '</b></div>' : '') +
-        '<div class="lr-ai-n">' + esc(ap.confidenceNote || '') + '</div></div>';
-    }
-    if (!opt.brief) {
-      s2 += '<div class="lr-cap">국토교통부 실거래(최근 6개월) · 같은 지번 우선, 없으면 같은 동</div>' + tradesTable(c);
-      s2 += recentTable(c);
-      s2 += rangeCards(c);
-      s2 += landBlock(c);
-    }
+    var tools = opt.noPrint ? '' : '<div class="rp-tools">' +
+      '<button type="button" class="rp-btn" data-lr-print="1">🖨️ 리서치 리포트 PDF 인쇄 / 저장</button>' +
+      '<button type="button" class="rp-btn rp-btn2" data-lr-print="2">📄 1장 요약</button></div>';
 
-    /* ③④⑤ … */
-    var sections = [s1, s2];
-    var n = 3;
-    if (c.kind === 'auction' || c.kind === 'npl') {
-      sections.push(secHead(n++, '경매 · NPL 분석', 'Auction · NPL') + auctionHtml(c));
-    }
-    if (!opt.brief) {
-      sections.push(secHead(n++, c.kind === 'resi' ? '담보 한도 · 월 주거비 비교' : (c.kind === 'nrg' ? '담보 한도 · 수익성 참고' : (c.kind === 'land' ? '담보 한도 · 개발 체크' : '담보 한도 · 보유이자')), 'Finance') + financeHtml(c));
-      sections.push(secHead(n++, '원문 바로가기 · 임장 전 체크리스트', 'Sources') + linksHtml() +
-        '<div class="lr-sub">임장에서 볼 것 <span>' + meta.label + '</span></div>' +
-        '<ul class="lr-fl">' + fieldChecks(c).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>');
-    }
+    var brief = !!opt.brief;
+    var body = headHtml(c) + tools + safe + deal + must + baseSection(c);
+    if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + s5 + view + linksHtml(c) + chkList;
+    else body += '<h3 class="rp-h" style="margin-top:14px">시세 요약<span>Valuation</span></h3>' + aiBox(c) + fairTable(c);
+    if (!brief) body += glossaryHtml(c);
+    body += footHtml(c);
 
-    var foot = '<div class="lr-foot">※ AI 추정 감정가는 국토부 실거래·건축물대장 공개자료를 결합한 <b>추정치</b>이며 감정평가사 감정가·실제 거래 가능가가 아닙니다. 같은 주소라도 계산 기준에 따라 값이 달라집니다. ' +
-      'LLANO Discovery · <b>llano.co.kr</b> · 문의 <b>llanodiscovery@naver.com</b>' +
-      (c.kind === 'auction' || c.kind === 'npl' ? ' · 출처: 법원 매각공고(경매마당) · 등기부 · 국토부 실거래가' : ' · 출처: 국토교통부 실거래가 · 건축물대장(건축HUB)') + '</div>';
-
-    if (!opt.noPrint) setTimeout(function () { try { hydrateRents(document); } catch (eR) { /* 무시 */ } }, 0);
-    return '<div class="lr-card" data-lr-card="1" data-lr-key="' + esc(key) + '" data-lr-kind="' + esc(c.kind) + '">' +
-      head + printBtn + warnBox + sumBox + mustBox +
-      sections.map(function (s) { return '<section class="lr-s">' + s + '</section>'; }).join('') +
-      (opt.brief ? '<div class="lr-assume">※ 실거래 전체·담보 한도·원문 링크는 <b>풀 리포트(🖨️ 리서치 리포트 PDF)</b>에 있습니다.</div>' : '') +
-      foot + '</div>';
-  }
-
-  /* ───────────── 실거래 요약(기존 호출부 호환) ───────────── */
-  function tradesHtml(j) {
-    if (!j || j.ok !== true) return '';
-    var t = j.trades || {};
-    var land = t.land, nrg = t.nrg;
-    if ((!land || !land.ok) && (!nrg || !nrg.ok)) return '';
-    var rows = [];
-    if (land && land.ok) {
-      rows.push('<tr><th>토지</th><td>같은 동 ' + comma(land.count) + '건</td><td class="r">' + perPyeongTxt(land.perPyeong) + '</td><td>' +
-        (land.byJong || []).slice(0, 2).map(function (x) { return esc(x.name) + ' ' + esc(perPyeongTxt(x.perPyeong)); }).join(' · ') + '</td></tr>');
-    }
-    if (nrg && nrg.ok) {
-      rows.push('<tr><th>상업·업무용</th><td>같은 동 ' + comma(nrg.count) + '건</td><td class="r">' + perPyeongTxt(nrg.perPyeong) + '</td><td>' +
-        (nrg.byJong || []).slice(0, 2).map(function (x) { return esc(x.name) + ' ' + esc(perPyeongTxt(x.perPyeong)); }).join(' · ') + '</td></tr>');
-    }
-    return '<div class="lr-lite-card"><div class="lr-sec"><b>🧱 토지·상업 실거래</b><span>국토교통부 토지·상업업무용 매매(최근 6개월)</span></div>' +
-      '<table class="lr-t"><thead><tr><th>구분</th><th>표본</th><th class="r">중위 평당</th><th>지목·용도별</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+    if (!opt.noPrint) setTimeout(function () { try { hydrateRents(document); } catch (eR) { } }, 0);
+    return '<div class="rp-doc" data-lr-card="1" data-lr-key="' + esc(key) + '" data-lr-kind="' + esc(c.kind) + '" data-lr-type="' + esc(c.type) + '">' +
+      body + '</div>';
   }
 
   /* ───────────── 스타일 ───────────── */
+  var RP_CSS = ".rp-doc{color:#16202A;font-size:12.5px}\n.rp-doc .rp-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:16px;border-bottom:2px solid var(--navy);margin-bottom:6px}\n.rp-doc .rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}\n.rp-doc .rp-brand .ll-logo{height:36px;width:117px}\n.rp-doc .rp-brand span{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--faint);font-weight:700;text-transform:uppercase;padding-left:12px;border-left:1px solid var(--line)}\n.rp-doc .rp-head h2{font-size:23px;letter-spacing:-.04em;line-height:1.3;margin:7px 0 4px;font-weight:800}\n.rp-doc .rp-head .sub{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}\n.rp-doc .rp-stamp{flex:0 0 auto;border:1px solid var(--gold-line);background:#FAFBF6;padding:9px 12px;text-align:center;min-width:104px;align-self:flex-start}\n.rp-doc .rp-stamp b{display:block;font-size:17px;color:#237F38;letter-spacing:-.04em;font-variant-numeric:tabular-nums}\n.rp-doc .rp-stamp span{font-family:var(--mono);font-size:8.5px;color:#4C7D5B;letter-spacing:.08em}\n.rp-doc .rp-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0 0;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}\n.rp-doc .rp-meta .srcs{display:flex;gap:4px;flex-wrap:wrap}\n.rp-doc .rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 4px}\n.rp-doc .rp-kpi{background:#fff;padding:11px 12px}\n.rp-doc .rp-kpi span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);display:block;text-transform:uppercase}\n.rp-doc .rp-kpi b{font-size:15px;letter-spacing:-.04em;display:block;margin-top:3px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-kpi b.ok{color:var(--ok)}\n.rp-doc .rp-kpi b.red{color:var(--red)}\n.rp-doc .rp-h{font-size:12.5px;font-weight:800;letter-spacing:-.01em;margin:22px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--navy);display:flex;justify-content:space-between;align-items:baseline;gap:10px}\n.rp-doc .rp-h span{font-family:var(--mono);font-size:8.5px;color:var(--faint);letter-spacing:.08em;font-weight:400;text-transform:uppercase}\n.rp-doc table.rt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}\n.rp-doc table.rt th,.rp-doc table.rt td{border:1px solid var(--line2);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.5}\n.rp-doc table.rt th{background:#f5f7fa;font-size:13px;color:#4a5b6b;font-weight:800;width:25%}\n.rp-doc table.rt td.num{text-align:right;white-space:nowrap}\n.rp-doc table.rt tr.total th,.rp-doc table.rt tr.total td{background:#F4F8F3;font-weight:800;border-top:1px solid var(--gold-line)}\n.rp-doc table.rt thead th{width:auto;text-align:center;background:#eef2f6;font-size:12.5px;letter-spacing:.02em}\n.rp-doc table.rt thead th:first-child{text-align:left}\n.rp-doc table.rt td em{font-style:normal;color:var(--ok);font-weight:700}\n.rp-doc table.rt{table-layout:fixed}\n.rp-doc table.rt th,.rp-doc table.rt td{word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt th{white-space:normal}\n.rp-doc table.rt td.val{text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt td.numw{text-align:right;white-space:normal;word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt.kvr th{width:132px}\n.rp-doc table.rt.kvr td{white-space:normal}\n.rp-doc table.rt.ladder thead th:nth-child(1){width:18%}\n.rp-doc table.rt.ladder thead th:nth-child(2){width:32%}\n.rp-doc table.rt.ladder thead th:nth-child(3){width:25%}\n.rp-doc table.rt.ladder thead th:nth-child(4){width:25%}\n.rp-doc table.rt.tx thead th:first-child{width:28%}\n.rp-doc table.rt.tx thead th:nth-child(2){width:40%}\n.rp-doc table.rt.tx thead th:nth-child(3){width:32%}\n.rp-doc .rp-range{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);margin-top:9px}\n.rp-doc .rp-range div{background:#fff;padding:9px 11px}\n.rp-doc .rp-range span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);display:block}\n.rp-doc .rp-range b{display:block;font-size:15px;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-range em{display:block;font-style:normal;font-size:11.5px;color:#5a6d7e;margin-top:2px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-land{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #D6E7DA;background:#FAFBF6;padding:10px 12px;margin-top:9px;font-size:12.5px;color:#3D5643;line-height:1.6}\n.rp-doc .rp-land .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#237F38;font-weight:700}\n.rp-doc .rp-land .v{min-width:0;word-break:keep-all}\n.rp-doc .rp-land .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}\n.rp-doc .rp-land a{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #BBD8C4;border-radius:2px;padding:5px 9px;font-size:12.5px;font-weight:800;color:#2F4636;white-space:nowrap}\n.rp-doc .rp-land a:hover{background:#EFF6F0}\n.rp-doc .rp-note{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:6px}\n.rp-doc .rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}\n.rp-doc .rp-two{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}\n.rp-doc .ai-box{border:1px solid var(--line);background:var(--paper);padding:12px 13px;margin-top:8px}\n.rp-doc .ai-box .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}\n.rp-doc .ai-box .hd b{font-size:12.5px;letter-spacing:.08em;color:var(--muted);font-family:var(--mono);text-transform:uppercase}\n.rp-doc .ai-box .val{font-size:18px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}\n.rp-doc .ai-box .f{font-family:var(--mono);font-size:12.5px;color:#5a6d7e;margin-top:5px;line-height:1.65;background:#fff;border:1px dashed #d5dde6;padding:6px 7px}\n.rp-doc .tl{border-left:1px solid var(--gold-line);padding-left:14px;margin-top:6px}\n.rp-doc .tl .pt{position:relative;margin-bottom:10px}\n.rp-doc .tl .pt:before{content:\"\";position:absolute;left:-18px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #fff}\n.rp-doc .tl .pt .d{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}\n.rp-doc .tl .pt .t{font-size:13.5px;font-weight:700;line-height:1.45}\n.rp-doc .tl .pt.sold:before{background:var(--ok)}\n.rp-doc .tl .pt.risk:before{background:var(--red)}\n.rp-doc .rp-list li{position:relative;padding-left:13px;font-size:13.5px;color:#33414E;line-height:1.65;margin-bottom:5px}\n.rp-doc .rp-list li:before{content:\"\";position:absolute;left:1px;top:7px;width:4px;height:4px;background:var(--gold)}\n.rp-doc .rp-list.warn li:before{background:var(--red)}\n.rp-doc .rp-tip{background:#FAFBF6;border:1px solid #D6E7DA;padding:10px 12px;font-size:13px;color:#3D5643;line-height:1.7;margin-top:9px}\n.rp-doc .rp-foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.7}\n.rp-doc .rp-cta{margin-top:14px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border-radius:2px;padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}\n.rp-doc .rp-cta b{font-size:13px;letter-spacing:-.02em}\n.rp-doc .rp-cta span{font-size:13px;color:#a9bccc;display:block;margin-top:2px}\n.rp-doc .rp-cta .btn{font-size:13.5px;padding:9px 13px}\n.rp-doc .rp-safe{margin:0 0 14px;border:2px solid #15803D;border-radius:10px;background:#F0FDF4;padding:12px 14px}\n.rp-doc .rp-safe.amber{border-color:#D97706;background:#FFFBEB}\n.rp-doc .rp-safe.red{border-color:#DC2626;background:#FEF2F2}\n.rp-doc .rp-safe-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:15.5px;font-weight:900;color:#14532D;letter-spacing:-.02em;line-height:1.35}\n.rp-doc .rp-safe.amber .rp-safe-h{color:#92400E}\n.rp-doc .rp-safe.red .rp-safe-h{color:#991B1B}\n.rp-doc .rp-safe-h em{font-style:normal;font-size:13px;font-weight:900;background:#DCFCE7;border:1px solid #86EFAC;color:#14532D;border-radius:999px;padding:2px 9px;white-space:nowrap}\n.rp-doc .rp-safe.amber .rp-safe-h em{background:#FDE68A;border-color:#F59E0B;color:#92400E}\n.rp-doc .rp-safe.red .rp-safe-h em{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}\n.rp-doc .rp-safe-l{margin-top:6px;font-size:13.5px;font-weight:800;color:#1F2937;line-height:1.6}\n.rp-doc .rp-safe-l b{color:#B91C1C}\n.rp-doc .rp-safe-l b.ok{color:#047857}\n.rp-doc .rp-safe-chk{margin-top:6px;font-size:13.5px;font-weight:700;color:#475569;line-height:1.65}\n.rp-doc .rp-safe-chk b{color:#92400E}\n.rp-doc .rp-deal{margin:0 0 14px;border:2px solid #15803D;border-radius:10px;background:linear-gradient(180deg,#F0FDF4,#FFFFFF);padding:11px 13px}\n.rp-doc .rp-deal-h{font-size:12.5px;font-weight:900;color:#14532D;letter-spacing:-.01em}\n.rp-doc .rp-deal-1{margin-top:5px;font-size:14px;font-weight:900;color:#0F172A;line-height:1.5}\n.rp-doc .rp-deal-1 b{font-size:18px;font-weight:900;color:#B91C1C;letter-spacing:-.03em}\n.rp-doc .rp-deal-2{margin-top:5px;padding-top:7px;border-top:1px dashed #86EFAC;font-size:14px;font-weight:900;color:#0F172A;line-height:1.5}\n.rp-doc .rp-deal-2 b{font-size:20px;font-weight:900;color:#047857;letter-spacing:-.035em}\n.rp-doc .rp-deal-2 b.neg{color:#B91C1C}\n.rp-doc .rp-deal-2 em{display:inline-block;margin-left:6px;font-style:normal;font-size:13.5px;font-weight:900;color:#065F46;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}\n.rp-doc .rp-must{margin:0 0 14px;border:2px solid #B45309;border-radius:10px;background:#FFFBEB;padding:11px 13px}\n.rp-doc .rp-must-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:14px;font-weight:900;color:#7C2D12;letter-spacing:-.01em}\n.rp-doc .rp-must-h em{font-style:normal;font-size:13px;font-weight:900;color:#92400E;background:#FDE68A;border-radius:999px;padding:1px 8px}\n.rp-doc .rp-must-l{display:flex;align-items:flex-start;gap:7px;margin-top:6px;font-size:12.5px;font-weight:800;color:#1F2937;line-height:1.55;cursor:pointer}\n.rp-doc .rp-must-l input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:#B45309;cursor:pointer}\n.rp-doc .rp-must-l b{color:#7C2D12}\n.rp-doc .rp-must-l b.ok{color:#047857}\n.rp-doc .rp-must-l b.warn{color:#B91C1C}\n.rp-doc .rp-must-l a{color:#9A3412;font-weight:900;text-decoration:underline}\n.rp-doc .rp-must.done{border-color:#15803D;background:#F0FDF4}\n.rp-doc .rp-must.done .rp-must-h{color:#14532D}\n.rp-doc .rp-must.done .rp-must-h em{background:#DCFCE7;color:#14532D}\n.rp-doc .rp-sec{position:relative;margin-bottom:6px}\n.rp-doc .rp-secnum{position:absolute;top:20px;left:-2px;width:19px;height:19px;border-radius:5px;background:#1D4ED8;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}\n.rp-doc .rp-sec .rp-h{padding-left:26px}\n.rp-doc .rp-h em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--gold);margin-left:6px}\n.rp-doc .rp-sub{font-size:13.5px;font-weight:800;color:var(--navy);margin:14px 0 6px}\n.rp-doc .rt .mini{font-size:12.5px;color:#334155;line-height:1.5}\n.rp-doc .rt em.now{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--red,#C0392B);border-radius:4px;padding:1px 4px;margin-left:4px}\n.rp-doc .mg{display:flex;gap:10px;border:1px solid #DCE6F0;border-left:4px solid var(--gold);border-radius:10px;background:#FBFCFE;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}\n.rp-doc .mg-l{flex:1 1 190px;min-width:0}\n.rp-doc .mg-l span{display:block;font-size:13px;font-weight:800;color:#54697D;letter-spacing:.01em}\n.rp-doc .mg-l b{display:block;font-size:19px;font-weight:900;color:var(--navy);letter-spacing:-.02em;margin:2px 0 3px}\n.rp-doc .mg-l small{display:block;font-size:12.5px;color:#334155;line-height:1.55}\n.rp-doc .mg-r{flex:0 1 200px;border-left:1px dashed #D7E0EA;padding-left:12px;font-size:12.5px;color:#54697D;line-height:1.6}\n.rp-doc .mg-r b{display:block;font-size:13px;color:#8A6A1F;margin-bottom:2px}\n.rp-doc .mg-r span{display:block;margin-bottom:5px}\n.rp-doc .mg-r a{display:inline-block;font-size:13px;font-weight:800;color:#fff;background:#1D4ED8;border-radius:5px;padding:5px 9px;text-decoration:none}\n.rp-doc .mg-open{margin:4px 0 2px;border:0;background:var(--gold);color:#3B2A00;font-size:13.5px;font-weight:900;border-radius:6px;padding:6px 11px;cursor:pointer;letter-spacing:-.02em}\n.rp-doc .mg-open:hover{filter:brightness(.96)}\n.rp-doc .mg-l small.mg-free{color:#15803D;font-weight:800}\n.rp-doc .src-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:8px 0 4px}\n.rp-doc .src-links a{display:block;border:1px solid #DCE6F0;border-radius:8px;padding:9px 10px;text-decoration:none;background:#fff;transition:.14s}\n.rp-doc .src-links a:hover{border-color:var(--navy);background:#F7FAFD}\n.rp-doc .src-links b{display:block;font-size:13px;font-weight:800;color:var(--navy)}\n.rp-doc .src-links span{display:block;font-size:12.5px;color:#475569;margin-top:2px;line-height:1.45}\n.rp-doc .src{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:#5a6d7e;background:#f2f5f8;border:1px solid #e2e8ee;padding:2px 6px;border-radius:2px;white-space:nowrap}\n.rp-doc .src{font-size:12.5px;font-weight:700;background:#F8FAFC;border:1px solid #E2E8F0;color:#334155;padding:2px 7px;border-radius:3px}\n.rp-doc .rp-map{margin-top:6px;display:flex;gap:5px;flex-wrap:wrap}\n.rp-doc .rp-map a{font-size:13px;font-weight:900;border-radius:5px;padding:3px 9px;border:1px solid #CBD5E1;background:#fff;color:#0F172A}\n.rp-doc .rp-map a.brk{border-color:#F97316;background:#FFF7ED;color:#9A3412}\n\n\n.rp-doc{--navy:#081320;--navy2:#0c1c2c;--gold:#237F38;--gold-line:#CFE2D5;--muted:#334155;--faint:#475569;--line:#dde3ea;--line2:#e9eef3;--paper:#f7f8fa;--ok:#1c7a52;--red:#a83226;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace;position:relative;background:#fff;border:1px solid #E2E8F0;padding:30px 32px 24px;margin:14px 0;color:#16202A;font-size:12.5px;line-height:1.6;font-family:Pretendard,-apple-system,BlinkMacSystemFont,\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"맑은 고딕\",\"Noto Sans KR\",Roboto,sans-serif;-webkit-text-size-adjust:100%}\n.rp-doc *{box-sizing:border-box}\n.rp-doc .ll-logo{display:block;flex:0 0 auto;overflow:visible}\n.rp-doc .ll-logo .w{fill:#2E7D32}\n.rp-doc .ll-logo .s{fill:#334155}\n.rp-doc .nodata{color:#92400E;font-weight:800;background:#FFFBEB;border:1px dashed #FCD34D;border-radius:3px;padding:0 4px}\n.rp-doc .mini{font-size:11.5px;color:#64748B;font-weight:600;line-height:1.5}\n.rp-doc h3.rp-h{margin:22px 0 8px}\n.rp-doc .rp-sec h3.rp-h{margin:20px 0 6px}\n.rp-doc ul.rp-list{margin:0;padding:0;list-style:none}\n.rp-doc .rp-list li{list-style:none}\n.rp-doc .rp-kpis{margin:12px 0 4px}\n.rp-doc .rp-tools{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 2px}\n.rp-doc .rp-btn{border:0;border-radius:3px;background:#081320;color:#fff;font-size:12.5px;font-weight:800;padding:8px 13px;cursor:pointer;font-family:inherit}\n.rp-doc .rp-btn:hover{background:#17324d}\n.rp-doc .rp-btn2{background:#fff;color:#081320;border:1px solid #CBD5E1}\n.rp-doc .rp-btn2:hover{background:#F1F5F9}\n.rp-doc table.rt.kvr.st2{margin-top:8px}\n.rp-doc .rp-head h2{word-break:keep-all;overflow-wrap:break-word}\n.rp-doc .rp-head{flex-wrap:nowrap}\n.rp-doc .ai-box .hd{flex-wrap:nowrap}\n.rp-doc .ai-box .hd b{white-space:nowrap;font-size:11.5px;letter-spacing:.05em}\n.rp-doc table.rt.ladder thead th:nth-child(1){width:19%}\n.rp-doc table.rt.ladder thead th:nth-child(2){width:17%}\n.rp-doc table.rt.ladder thead th:nth-child(3){width:14%}\n.rp-doc table.rt.ladder thead th:nth-child(4){width:14%}\n.rp-doc table.rt.ladder thead th:nth-child(5){width:36%}\n.rp-doc table.rt.tx thead th:nth-child(1){width:16%}\n.rp-doc table.rt.tx thead th:nth-child(2){width:15%}\n.rp-doc table.rt.tx thead th:nth-child(3){width:9%}\n.rp-doc table.rt.tx thead th:nth-child(4){width:22%}\n.rp-doc table.rt.tx thead th:nth-child(5){width:38%}\n.rp-doc table.rt.ladder td,.rp-doc table.rt.tx td{vertical-align:middle}\n.rp-doc table.rt.tx td:nth-child(2){text-align:right}\n.rp-doc table.rt.tx td:nth-child(3){text-align:center}\n.rp-doc .rp-land .k{white-space:nowrap;font-size:9.5px;letter-spacing:.06em}\n.rp-doc .rp-land{grid-template-columns:96px minmax(0,1fr) auto}\n.rp-doc .rp-head h2{font-size:22px}\n.rp-doc table.rt td em.now{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#B91C1C;border-radius:4px;padding:1px 4px;margin-left:4px}\n.rp-doc .rp-note b{color:#334155}\n.rp-doc .rp-tip b{color:#14532D}\n.rp-doc .rp-sec .rp-h em{color:#237F38}\n@media(max-width:640px){\n.rp-doc{padding:18px 14px 14px}\n.rp-doc .rp-head{flex-direction:column;gap:8px}\n.rp-doc .rp-two{grid-template-columns:1fr}\n.rp-doc .rp-kpis{grid-template-columns:1fr 1fr}\n.rp-doc .rp-range{grid-template-columns:1fr}\n.rp-doc .src-links{grid-template-columns:1fr 1fr}\n.rp-doc table.rt.kvr th{width:104px}\n.rp-doc .mg-r{border-left:0;border-top:1px dashed #D7E0EA;padding-left:0;padding-top:8px;flex-basis:100%}\n}\n\n\n#llano-rpt-print{display:none}\n@media print{\n@page{size:A4 portrait;margin:11mm 12mm}\nhtml.rp-printmode body>*{display:none!important}\nhtml.rp-printmode body>#llano-rpt-print{display:block!important}\nhtml.rp-printmode body{background:#fff!important;margin:0!important;padding:0!important}\nhtml.rp-printmode #llano-rpt-print .rp-doc{border:0;box-shadow:none;margin:0;padding:0;font-size:12px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-tools{display:none!important}\nhtml.rp-printmode #llano-rpt-print .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:10px 0 4px;break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px}\nhtml.rp-printmode #llano-rpt-print .rp-two>div{min-width:0;overflow-wrap:break-word}\nhtml.rp-printmode #llano-rpt-print .rp-head{padding-bottom:9px;flex-direction:row!important;flex-wrap:nowrap!important}\nhtml.rp-printmode #llano-rpt-print .rp-head h2{font-size:19px;margin:5px 0 3px}\nhtml.rp-printmode #llano-rpt-print .rp-brand{margin-bottom:5px}\nhtml.rp-printmode #llano-rpt-print .rp-brand .ll-logo{height:28px;width:91px;min-height:0}\nhtml.rp-printmode #llano-rpt-print .rp-brand span{font-size:8px}\nhtml.rp-printmode #llano-rpt-print .rp-head .sub{font-size:12px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-meta{font-size:9.6px;padding:5px 0 0}\nhtml.rp-printmode #llano-rpt-print .rp-stamp{padding:7px 10px;min-width:0}\nhtml.rp-printmode #llano-rpt-print .rp-stamp b{font-size:14px}\nhtml.rp-printmode #llano-rpt-print .rp-safe{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-h{font-size:12.8px;gap:6px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-h em{font-size:10.6px;padding:1px 7px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-l{font-size:11.6px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-safe-chk{font-size:11px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-deal{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-h{font-size:10.4px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-1{font-size:12.2px;margin-top:4px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-1 b{font-size:14px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-2{font-size:12.2px;margin-top:4px;padding-top:5px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-2 b{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .rp-must{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-must-h{font-size:11.4px}\nhtml.rp-printmode #llano-rpt-print .rp-must-l{font-size:11px;margin-top:3px;line-height:1.45}\nhtml.rp-printmode #llano-rpt-print .rp-must-l input{width:11px;height:11px;margin-top:1px}\nhtml.rp-printmode #llano-rpt-print .rp-sec{margin-bottom:6px}\nhtml.rp-printmode #llano-rpt-print .rp-sec h3.rp-h{margin:13px 0 5px;padding-bottom:4px;font-size:12.2px}\nhtml.rp-printmode #llano-rpt-print .rp-secnum{top:13px;width:16px;height:16px;font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print .rp-sec .rp-h{padding-left:22px}\nhtml.rp-printmode #llano-rpt-print .rp-h em{font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print table.rt{font-size:11.2px}\nhtml.rp-printmode #llano-rpt-print table.rt th,html.rp-printmode #llano-rpt-print table.rt td{padding:3.4px 5.5px}\nhtml.rp-printmode #llano-rpt-print table.rt th{font-size:10.8px}\nhtml.rp-printmode #llano-rpt-print table.rt.kvr th{width:126px}\nhtml.rp-printmode #llano-rpt-print .rp-kpi{padding:7px 9px}\nhtml.rp-printmode #llano-rpt-print .rp-kpi span{font-size:9.6px}\nhtml.rp-printmode #llano-rpt-print  .rp-kpi b{font-size:13px;margin-top:1px}\nhtml.rp-printmode #llano-rpt-print .ai-box{padding:8px 10px;margin-top:6px}\nhtml.rp-printmode #llano-rpt-print .ai-box .hd b{font-size:10px}\nhtml.rp-printmode #llano-rpt-print .ai-box .val{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .ai-box .f{font-size:9.4px;padding:5px 6px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-range{grid-template-columns:repeat(3,minmax(0,1fr))!important}\nhtml.rp-printmode #llano-rpt-print .rp-range div{padding:6px 8px}\nhtml.rp-printmode #llano-rpt-print .rp-range b{font-size:12.2px}\nhtml.rp-printmode #llano-rpt-print .rp-range span,html.rp-printmode #llano-rpt-print .rp-range em{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .rp-land{padding:6px 9px;margin-top:6px;font-size:9.6px;grid-template-columns:96px minmax(0,1fr) auto}\nhtml.rp-printmode #llano-rpt-print .rp-land a{font-size:9px;padding:3px 6px}\nhtml.rp-printmode #llano-rpt-print .rp-tip{padding:8px 10px;margin-top:6px;font-size:10.6px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-note{font-size:10.2px;line-height:1.5;margin-top:4px}\nhtml.rp-printmode #llano-rpt-print .rp-sub{font-size:11px;margin:10px 0 5px}\nhtml.rp-printmode #llano-rpt-print .mg{padding:8px 10px;margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .mg-l b{font-size:14.4px}\nhtml.rp-printmode #llano-rpt-print .mg-l span{font-size:10.2px}\nhtml.rp-printmode #llano-rpt-print .mg-l small{font-size:9.8px}\nhtml.rp-printmode #llano-rpt-print .tl .pt{margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .tl .pt .d{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .tl .pt .t{font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print .rp-list li{font-size:11px;margin-bottom:3px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .src-links{gap:6px;margin:6px 0 3px;grid-template-columns:repeat(4,minmax(0,1fr))}\nhtml.rp-printmode #llano-rpt-print .src-links a{padding:6px 7px}\nhtml.rp-printmode #llano-rpt-print .src-links b{font-size:10px}\nhtml.rp-printmode #llano-rpt-print .src-links span{font-size:9px;line-height:1.4}\nhtml.rp-printmode #llano-rpt-print .rp-foot{margin-top:10px;padding-top:7px;font-size:9px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .mini{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .nodata{font-size:9.6px}\nhtml.rp-printmode #llano-rpt-print .rp-map a{font-size:9.6px;padding:2px 6px}\nhtml.rp-printmode #llano-rpt-print .rp-safe,html.rp-printmode #llano-rpt-print .rp-deal,html.rp-printmode #llano-rpt-print .rp-must,html.rp-printmode #llano-rpt-print .ai-box,html.rp-printmode #llano-rpt-print .rp-tip,html.rp-printmode #llano-rpt-print .rp-range,html.rp-printmode #llano-rpt-print .rp-land,html.rp-printmode #llano-rpt-print .mg,html.rp-printmode #llano-rpt-print .tl .pt,html.rp-printmode #llano-rpt-print .rp-kpi,html.rp-printmode #llano-rpt-print .src-links a,html.rp-printmode #llano-rpt-print .rp-stamp{break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-two{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print table.rt{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print table.rt thead{display:table-header-group}\nhtml.rp-printmode #llano-rpt-print table.rt tr{break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-sec{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print .rp-h{break-after:avoid;page-break-after:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-safe,html.rp-printmode #llano-rpt-print .rp-deal,html.rp-printmode #llano-rpt-print .rp-must,html.rp-printmode #llano-rpt-print .rp-kpi,html.rp-printmode #llano-rpt-print table.rt th,html.rp-printmode #llano-rpt-print .rp-tip,html.rp-printmode #llano-rpt-print .ll-logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}\n}\n";
+
   function ensureCss() {
     if (document.getElementById(CSS_ID)) return;
     var css = document.createElement('style');
     css.id = CSS_ID;
-    css.textContent = [
-      '.lr-card{--lr-ink:#16202A;--lr-navy:#081320;--lr-green:#237F38;--lr-line:#E2E8F0;--lr-line2:#DDE3EA;--lr-muted:#475569;--lr-faint:#64748B;--lr-ok:#1C7A52;--lr-red:#A83226;border:1px solid var(--lr-line2);border-radius:0;background:#fff;padding:18px 20px 14px;margin:12px 0;box-shadow:0 1px 2px rgba(8,19,32,.04);font-family:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--lr-ink);font-size:13px;line-height:1.55}',
-      '.lr-card *{box-sizing:border-box}',
-      '.lr-logo .w{fill:#166534}.lr-logo .r{stroke:#166534;fill:none}.lr-logo .s{fill:#1E293B}',
-      '.lr-dim{color:var(--lr-faint);font-weight:600}',
-      '.lr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:2px solid var(--lr-navy);padding-bottom:12px}',
-      '.lr-head-l{min-width:0}',
-      '.lr-brand{display:flex;align-items:center;gap:11px;margin-bottom:8px}',
-      '.lr-brand .lr-logo{height:30px;width:auto;display:block;flex:0 0 auto}',
-      '.lr-brand span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.5px;letter-spacing:.16em;color:var(--lr-faint);font-weight:700;text-transform:uppercase;padding-left:11px;border-left:1px solid var(--lr-line2)}',
-      '.lr-head h2{font-size:21px;line-height:1.28;letter-spacing:-.04em;font-weight:800;margin:0 0 3px;color:var(--lr-navy)}',
-      '.lr-kind{display:inline-block;font-style:normal;font-size:11px;font-weight:800;color:#166534;background:#EAF5EC;border:1px solid #CBE3D1;border-radius:2px;padding:2px 7px;margin-left:6px;vertical-align:middle;letter-spacing:-.02em}',
-      '.lr-addr{font-size:12.5px;color:var(--lr-muted);font-variant-numeric:tabular-nums;line-height:1.5;word-break:keep-all}',
-      '.lr-addr em{font-style:normal;color:var(--lr-faint)}',
-      '.lr-addr2{font-size:11.5px;color:var(--lr-faint);margin-top:2px}',
-      '.lr-stamp{flex:0 0 auto;border:1px solid #CFE2D5;background:#FAFBF6;padding:8px 12px;text-align:center;min-width:112px;align-self:flex-start}',
-      '.lr-stamp b{display:block;font-size:15px;color:var(--lr-green);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}',
-      '.lr-stamp span{display:block;font-family:ui-monospace,Menlo,monospace;font-size:8.5px;color:#4C7D5B;letter-spacing:.06em;margin-top:1px}',
-      '.lr-stamp i{display:block;font-style:normal;font-size:9px;color:#4C7D5B;margin-top:2px;font-weight:700}',
-      '.lr-stamp-x b{font-size:12.5px;color:var(--lr-faint)}',
-      '.lr-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:ui-monospace,Menlo,monospace;font-size:8.5px;letter-spacing:.06em;color:var(--lr-faint);padding:7px 0 0}',
-      '.lr-srcs{display:flex;gap:4px;flex-wrap:wrap}',
-      '.lr-srcs i{font-style:normal;display:inline-block;padding:1px 6px;border:1px solid var(--lr-line2);background:#F5F7FA;border-radius:2px;font-size:8px;color:#5A6D7E;letter-spacing:.02em}',
-      '.lr-actions{margin:10px 0 2px;text-align:right;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}',
-      '.lr-print{background:var(--lr-navy);color:#fff;border:0;border-radius:2px;padding:9px 14px;font-size:12.5px;font-weight:800;cursor:pointer}',
-      '.lr-print:hover{background:#163C66}',
-      '.lr-print2{background:#fff;color:var(--lr-navy);border:1px solid var(--lr-line2)}',
-      '.lr-print2:hover{background:#F1F5F9}',
-      /* 노란 박스 */
-      '.lr-warn{border:1.5px solid #D7A22A;border-radius:6px;background:#FFFCF2;padding:11px 13px;margin-top:12px}',
-      '.lr-warn-h{font-size:12.5px;font-weight:900;color:#7A4A00;margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}',
-      '.lr-warn-h em{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:8.5px;letter-spacing:.1em;color:#A16207;font-weight:700;text-transform:uppercase}',
-      '.lr-warn-r{display:flex;gap:7px;font-size:12px;color:#4A3A18;line-height:1.55;margin-top:4px}',
-      '.lr-warn-r b{flex:0 0 auto;font-weight:800;color:#7A4A00}',
-      '.lr-warn-r span{min-width:0;word-break:keep-all;overflow-wrap:break-word}',
-      '.lr-map{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}',
-      '.lr-brk{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #D7A22A;border-radius:3px;padding:6px 10px;font-size:11.5px;font-weight:800;color:#7A4A00;text-decoration:none;white-space:nowrap}',
-      '.lr-brk:hover{background:#FFF3D6}',
-      /* 연초록 요약 */
-      '.lr-sum{border:1.5px solid #2F8F45;border-radius:6px;background:#F4FAF5;padding:12px 14px;margin-top:12px}',
-      '.lr-sum-h{font-size:12.5px;font-weight:800;color:#1F5B33;display:flex;justify-content:space-between;gap:8px;align-items:baseline}',
-      '.lr-sum-h em{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:8.5px;letter-spacing:.08em;color:#4C7D5B;font-weight:700}',
-      '.lr-sum-v{font-size:24px;font-weight:800;letter-spacing:-.045em;color:#0F2A1C;margin:3px 0 2px;font-variant-numeric:tabular-nums}',
-      '.lr-sum-v em{font-style:normal;font-size:12.5px;font-weight:800;color:#2F6B45;margin-left:8px;letter-spacing:-.02em}',
-      '.lr-sum-r{font-size:12px;color:#33523D;font-variant-numeric:tabular-nums}',
-      '.lr-sum-b{font-size:11.5px;color:#33523D;line-height:1.55;margin-top:3px;word-break:keep-all}',
-      '.lr-sum-m{font-size:11.5px;color:#33523D;line-height:1.6;font-variant-numeric:tabular-nums;margin-top:3px;border-top:1px dashed #CFE2D5;padding-top:5px}',
-      '.lr-sum-m b{color:#0F2A1C}',
-      '.lr-sum-n{font-size:10.5px;color:#4C7D5B;margin-top:3px;line-height:1.5}',
-      '.lr-sum-x{border-color:#CBD5E1;background:#FAFAF9}.lr-sum-x .lr-sum-h{color:#475569}',
-      /* 체크리스트 */
-      '.lr-must{border:1px solid #E2E8F0;border-left:3px solid var(--lr-navy);background:#FBFCFD;padding:10px 12px;margin-top:12px}',
-      '.lr-must-h{font-size:12.5px;font-weight:900;color:var(--lr-navy);margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}',
-      '.lr-must-h em{font-style:normal;font-size:10.5px;color:var(--lr-faint);font-weight:700}',
-      '.lr-must-l{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:#334155;line-height:1.5;margin-top:4px;cursor:pointer}',
-      '.lr-must-l input{flex:0 0 auto;margin:2px 0 0;width:13px;height:13px;accent-color:#237F38}',
-      '.lr-must-l span{min-width:0;word-break:keep-all;overflow-wrap:break-word}',
-      '.lr-must-l b{color:#0F172A}',
-      '.lr-must.done{border-left-color:#237F38;background:#F4FAF5}',
-      /* 섹션 */
-      '.lr-s{margin-top:2px}',
-      '.lr-sec{display:flex;align-items:center;gap:8px;margin:16px 0 7px;padding-bottom:5px;border-bottom:1px solid var(--lr-navy)}',
-      '.lr-sec .lr-n{flex:0 0 auto;width:17px;height:17px;background:var(--lr-navy);color:#fff;font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;display:grid;place-items:center;border-radius:2px;line-height:1}',
-      '.lr-sec h3{font-size:13px;font-weight:800;letter-spacing:-.02em;margin:0;color:var(--lr-navy);min-width:0}',
-      '.lr-sec em{font-style:normal;margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:8.5px;letter-spacing:.1em;color:var(--lr-faint);text-transform:uppercase;white-space:nowrap}',
-      '.lr-cap{font-size:11px;color:var(--lr-faint);margin:8px 0 5px;line-height:1.5}',
-      '.lr-sub{font-size:11.5px;font-weight:800;color:#334155;margin:9px 0 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}',
-      '.lr-sub span{font-family:ui-monospace,Menlo,monospace;font-size:8.5px;font-weight:700;color:var(--lr-faint);letter-spacing:.06em}',
-      /* AI 상세 */
-      '.lr-ai{border:1px solid var(--lr-line2);background:#F7F9FB;padding:10px 12px}',
-      '.lr-ai-x{background:#FAFAF9}',
-      '.lr-ai-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--lr-line2);border:1px solid var(--lr-line2)}',
-      '.lr-ai-row>div{background:#fff;padding:7px 9px;min-width:0}',
-      '.lr-ai-row span{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.06em;color:var(--lr-faint);text-transform:uppercase}',
-      '.lr-ai-row b{display:block;font-size:14px;font-weight:800;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums;word-break:keep-all}',
-      '.lr-ai-row small{display:block;font-size:10px;color:var(--lr-faint);margin-top:1px}',
-      '.lr-same{font-style:normal;font-size:9.5px;font-weight:700;color:#4C7D5B;margin-left:3px}',
-      '.lr-ai-row b.lr-c-상{color:var(--lr-ok)}.lr-ai-row b.lr-c-중{color:#B45309}.lr-ai-row b.lr-c-하{color:var(--lr-red)}',
-      '.lr-ai-b{font-size:11.5px;color:#334155;font-weight:600;margin-top:7px;line-height:1.55;word-break:keep-all}',
-      '.lr-ai-n{font-size:10.5px;color:var(--lr-faint);margin-top:4px;line-height:1.5;word-break:keep-all}',
-      /* 표 */
-      'table.lr-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}',
-      'table.lr-t th,table.lr-t td{border:1px solid var(--lr-line);padding:5px 7px;text-align:left;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word}',
-      'table.lr-t thead th{background:#F1F5F9;color:#334155;font-weight:800;font-size:10.5px}',
-      'table.lr-t tbody th{background:#F8FAFC;color:var(--lr-navy);font-weight:800;font-size:11.5px}',
-      'table.lr-t td.r,table.lr-t th.r{text-align:right}',
-      'table.lr-t tr.total th,table.lr-t tr.total td{background:#F4F8F3;font-weight:800}',
-      'table.lr-t td.lr-none{color:var(--lr-faint);font-weight:600}',
-      'table.lr-t.kvr th{width:132px}',
-      'table.lr-t.kvr td{white-space:normal}',
-      'table.lr-tr th:nth-child(1){width:19%}table.lr-tr th:nth-child(2){width:21%}table.lr-tr th:nth-child(3){width:17%}table.lr-tr th:nth-child(4){width:18%}table.lr-tr th:nth-child(5){width:15%}table.lr-tr th:nth-child(6){width:10%}',
-      'table.lr-rt th:nth-child(1){width:18%}table.lr-rt th:nth-child(2){width:42%}table.lr-rt th:nth-child(3){width:13%}table.lr-rt th:nth-child(4){width:9%}table.lr-rt th:nth-child(5){width:18%}',
-      '.lr-rng3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--lr-line2);border:1px solid var(--lr-line2);margin-top:8px}',
-      '.lr-rng3>div{background:#fff;padding:8px 10px;min-width:0}',
-      '.lr-rng3 span{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9px;letter-spacing:.08em;color:var(--lr-faint);text-transform:uppercase}',
-      '.lr-rng3 b{display:block;font-size:14px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}',
-      '.lr-rng3 em{display:block;font-style:normal;font-size:9px;color:var(--lr-faint)}',
-      '.lr-rng3 .mid{background:#F7FBF7}.lr-rng3 .mid b{color:#166534}',
-      '.lr-rng3 .lr-rng-cap{grid-column:1/-1;background:#F8FAFC;font-size:10.5px;color:var(--lr-faint);padding:5px 10px}',
-      '.lr-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}',
-      '.lr-land{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #D6E7DA;background:#FAFBF6;padding:9px 11px;margin-top:9px;font-size:11.5px;color:#3D5643;line-height:1.55}',
-      '.lr-land-k{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.1em;color:var(--lr-green);font-weight:700}',
-      '.lr-land-v{min-width:0;word-break:keep-all}',
-      '.lr-land-v b{color:#1F3A2A}',
-      '.lr-land-b{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}',
-      '.lr-land-b a{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #BBD8C4;border-radius:2px;padding:5px 8px;font-size:11.5px;font-weight:800;color:#2F4636;white-space:nowrap;text-decoration:none}',
-      '.lr-land-b a:hover{background:#EFF6F0}',
-      '.lr-assume{font-size:10.5px;color:var(--lr-faint);line-height:1.55;margin-top:5px;word-break:keep-all}',
-      '.lr-ok-t{color:var(--lr-ok)}.lr-warn-t{color:var(--lr-red)}',
-      '.lr-lks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}',
-      '.lr-lk{display:block;border:1px solid var(--lr-line2);border-radius:3px;padding:8px 9px;text-decoration:none;background:#fff;min-width:0;position:relative}',
-      '.lr-lk:hover{background:#F8FAFC;border-color:#94A3B8}',
-      '.lr-lk b{display:block;font-size:11.5px;font-weight:800;color:var(--lr-navy);word-break:keep-all}',
-      '.lr-lk span{display:block;font-size:10px;color:var(--lr-faint);margin-top:2px;word-break:keep-all}',
-      '.lr-lk em{position:absolute;right:7px;top:6px;font-style:normal;font-size:11px;color:#94A3B8}',
-      '.lr-fl{margin:4px 0 0;padding-left:17px;font-size:11.5px;color:#334155;line-height:1.65;list-style:disc outside}',
-      '.lr-fl li{margin-top:2px;word-break:keep-all;list-style:disc outside}',
-      '.lr-foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--lr-line);font-size:10.5px;color:var(--lr-faint);line-height:1.6}',
-      '.lr-lite-card{border:1px solid var(--lr-line);background:#fff;padding:10px 12px;margin:10px 0}',
-      '@media(max-width:620px){.lr-card{padding:14px 13px 10px}.lr-head{flex-direction:column;gap:8px}.lr-stamp{align-self:flex-start}.lr-ai-row{grid-template-columns:1fr 1fr}.lr-land{grid-template-columns:1fr;align-items:start}.lr-land-b{justify-content:flex-start}.lr-sum-v{font-size:21px}.lr-head h2{font-size:19px}.lr-two{grid-template-columns:1fr}.lr-lks{grid-template-columns:1fr 1fr}.lr-rng3 b{font-size:12px}}',
-      '@media(max-width:620px){table.lr-t{font-size:10px}table.lr-t th,table.lr-t td{padding:4px 4px}table.lr-tr th:nth-child(5),table.lr-tr td:nth-child(5),table.lr-tr th:nth-child(6),table.lr-tr td:nth-child(6){display:none}table.lr-tr th:nth-child(1){width:24%}table.lr-tr th:nth-child(2){width:30%}table.lr-tr th:nth-child(3){width:22%}table.lr-tr th:nth-child(4){width:24%}table.lr-rt th:nth-child(1){width:22%}table.lr-rt th:nth-child(2){width:40%}table.lr-rt th:nth-child(3){width:14%}table.lr-rt th:nth-child(5){width:24%}table.lr-t.kvr th{width:38%}}',
-      /* ── A4 인쇄 : 2~3쪽, 표·박스 쪼개짐 없이 ── */
-      '#llano-rpt-print{display:none}',
-      '@media print{',
-      '@page{size:A4 portrait;margin:11mm 12mm}',
-      'html.lr-printmode body>*{display:none!important}',
-      'html.lr-printmode body>#llano-rpt-print{display:block!important}',
-      'html.lr-printmode body{background:#fff!important;margin:0!important;padding:0!important}',
-      'html.lr-printmode #llano-rpt-print .lr-card{border:0;box-shadow:none;margin:0;padding:0;font-size:10.5px;line-height:1.45}',
-      'html.lr-printmode #llano-rpt-print .lr-actions,html.lr-printmode #llano-rpt-print .lr-dambo-w{display:none!important}',
-      'html.lr-printmode #llano-rpt-print .lr-must{padding:7px 10px;margin-top:7px}',
-      'html.lr-printmode #llano-rpt-print .lr-must-h{font-size:9.6px;margin-bottom:2px}',
-      'html.lr-printmode #llano-rpt-print .lr-must-l{font-size:9.2px;margin-top:1.5px;line-height:1.4}',
-      'html.lr-printmode #llano-rpt-print .lr-must-l input{width:9px;height:9px;margin-top:1px}',
-      'html.lr-printmode #llano-rpt-print .lr-head{padding-bottom:8px}',
-      'html.lr-printmode #llano-rpt-print .lr-head h2{font-size:17px;margin-bottom:2px}',
-      'html.lr-printmode #llano-rpt-print .lr-brand{margin-bottom:4px}',
-      'html.lr-printmode #llano-rpt-print .lr-brand .lr-logo{height:24px}',
-      'html.lr-printmode #llano-rpt-print .lr-addr{font-size:10.5px}',
-      'html.lr-printmode #llano-rpt-print .lr-addr2{font-size:9px}',
-      'html.lr-printmode #llano-rpt-print .lr-stamp{padding:6px 9px;min-width:0}',
-      'html.lr-printmode #llano-rpt-print .lr-stamp b{font-size:12px}',
-      'html.lr-printmode #llano-rpt-print .lr-warn{padding:8px 10px;margin-top:8px}',
-      'html.lr-printmode #llano-rpt-print .lr-warn-r{font-size:9.4px;margin-top:2px}',
-      'html.lr-printmode #llano-rpt-print .lr-brk{padding:4px 7px;font-size:9px}',
-      'html.lr-printmode #llano-rpt-print .lr-sum{padding:8px 11px;margin-top:8px}',
-      'html.lr-printmode #llano-rpt-print .lr-sum-v{font-size:17px;margin:2px 0 1px}',
-      'html.lr-printmode #llano-rpt-print .lr-sum-v em{font-size:10px}',
-      'html.lr-printmode #llano-rpt-print .lr-sum-b,html.lr-printmode #llano-rpt-print .lr-sum-m,html.lr-printmode #llano-rpt-print .lr-sum-r{font-size:9.2px}',
-      'html.lr-printmode #llano-rpt-print .lr-sec{margin:9px 0 4px;padding-bottom:3px}',
-      'html.lr-printmode #llano-rpt-print .lr-sec h3{font-size:11px}',
-      'html.lr-printmode #llano-rpt-print .lr-ai{padding:7px 9px}',
-      'html.lr-printmode #llano-rpt-print .lr-ai-row>div{padding:4px 7px}',
-      'html.lr-printmode #llano-rpt-print .lr-ai-row b{font-size:11px}',
-      'html.lr-printmode #llano-rpt-print .lr-ai-b,html.lr-printmode #llano-rpt-print .lr-ai-n{font-size:8.8px;margin-top:3px}',
-      'html.lr-printmode #llano-rpt-print table.lr-t{font-size:9.2px}',
-      'html.lr-printmode #llano-rpt-print table.lr-t th,html.lr-printmode #llano-rpt-print table.lr-t td{padding:2.8px 5px}',
-      'html.lr-printmode #llano-rpt-print table.lr-t thead th{font-size:8.6px}',
-      'html.lr-printmode #llano-rpt-print table.lr-t tbody th{font-size:9px}',
-      'html.lr-printmode #llano-rpt-print .lr-rng3 b{font-size:11px}',
-      'html.lr-printmode #llano-rpt-print .lr-land{padding:6px 9px;margin-top:6px;font-size:9px}',
-      'html.lr-printmode #llano-rpt-print .lr-land-b a{font-size:9px;padding:3px 6px}',
-      'html.lr-printmode #llano-rpt-print .lr-cap,html.lr-printmode #llano-rpt-print .lr-assume{font-size:8.6px}',
-      'html.lr-printmode #llano-rpt-print .lr-sub{font-size:9.4px;margin:6px 0 3px}',
-      'html.lr-printmode #llano-rpt-print .lr-lk{padding:6px 7px}',
-      'html.lr-printmode #llano-rpt-print .lr-lk b{font-size:9.4px}',
-      'html.lr-printmode #llano-rpt-print .lr-lk span{font-size:8.4px}',
-      'html.lr-printmode #llano-rpt-print .lr-fl{font-size:9.2px;line-height:1.5}',
-      'html.lr-printmode #llano-rpt-print .lr-foot{margin-top:8px;padding-top:6px;font-size:8.4px;line-height:1.45}',
-      /* 쪼개짐 방지 */
-      'html.lr-printmode #llano-rpt-print .lr-warn,html.lr-printmode #llano-rpt-print .lr-sum,html.lr-printmode #llano-rpt-print .lr-ai,html.lr-printmode #llano-rpt-print .lr-land,html.lr-printmode #llano-rpt-print .lr-rng3,html.lr-printmode #llano-rpt-print .lr-lks{break-inside:avoid;page-break-inside:avoid}',
-      'html.lr-printmode #llano-rpt-print table.lr-t tr,html.lr-printmode #llano-rpt-print .lr-must-l{break-inside:avoid;page-break-inside:avoid}',
-      'html.lr-printmode #llano-rpt-print .lr-sec{break-after:avoid;page-break-after:avoid}',
-      'html.lr-printmode #llano-rpt-print .lr-s{break-inside:auto}',
-      'html.lr-printmode #llano-rpt-print .lr-warn,html.lr-printmode #llano-rpt-print .lr-sum,html.lr-printmode #llano-rpt-print .lr-chip,html.lr-printmode #llano-rpt-print .lr-kind{-webkit-print-color-adjust:exact;print-color-adjust:exact}',
-      '}'
-    ].join('');
+    css.textContent = RP_CSS;
     (document.head || document.documentElement).appendChild(css);
   }
 
   /* ───────────── 인쇄 ───────────── */
   function allowed(label) {
     try {
-      var A = global.LLANO_AUTH;
-      if (A && typeof A.gate === 'function' && typeof A.isAuthorized === 'function' && !A.isAuthorized()) return A.gate(label);
-    } catch (e) { /* 게이트가 없으면 그대로 진행 */ }
+      var A2 = global.LLANO_AUTH;
+      if (A2 && typeof A2.gate === 'function' && typeof A2.isAuthorized === 'function' && !A2.isAuthorized()) return A2.gate(label);
+    } catch (e) { }
     return true;
   }
-
   function rentKey(c) { return String(c.jibunAddr || c.addr || '') + '|' + String((c.resi && c.resi.key) || 'apt'); }
+  var rentsCache = {};
   function fetchRents(c) {
     var rk = rentKey(c);
-    if (rentCache[rk]) return Promise.resolve(rentCache[rk]);
+    if (rentsCache[rk]) return Promise.resolve(rentsCache[rk]);
     var url = API_BASE + '/rents?addr=' + encodeURIComponent(c.jibunAddr || c.addr) + '&type=' + encodeURIComponent((c.resi && c.resi.key) || 'apt') + '&months=6';
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    }).then(function (r) { rentCache[rk] = r; return r; });
+    }).then(function (r) { rentsCache[rk] = r; return r; });
   }
-
   function doPrint(j, mode, kind) {
     if (!j || j.ok !== true) return;
     if (!allowed(mode === '2' ? '리서치 리포트 1장 요약 인쇄' : '리서치 리포트 PDF 인쇄')) return;
-    var opt = kind ? { kind: kind } : {};
+    var opt = kind && (kind === 'resi' || kind === 'nrg' || kind === 'land') ? { type: kind } : {};
     var c = null;
-    try { c = ctxOf(j, opt); } catch (e0) { /* 무시 */ }
-    /* 아파트면 전세 실거래를 먼저 받아 인쇄본에도 넣습니다 (최대 2.2초 기다림) */
-    if (c && c.kind === 'resi' && !rentCache[rentKey(c)]) {
+    try { c = ctxOf(j, opt); } catch (e0) { }
+    if (c && c.type === 'resi' && !rentsCache[rentKey(c)]) {
       var done = false;
       var go = function () { if (done) return; done = true; printNow(j, mode, kind); };
       setTimeout(go, 2200);
@@ -1095,7 +1226,6 @@
     }
     printNow(j, mode, kind);
   }
-
   function printNow(j, mode, kind) {
     ensureCss();
     var root = document.getElementById(PRINT_ID);
@@ -1104,10 +1234,10 @@
       root.id = PRINT_ID;
       document.body.appendChild(root);
     }
-    root.innerHTML = html(j, { noPrint: true, brief: mode === '2', kind: kind || '' });
-    document.documentElement.classList.add('lr-printmode');
+    root.innerHTML = html(j, { noPrint: true, brief: mode === '2', type: kind });
+    document.documentElement.classList.add('rp-printmode');
     var done = function () {
-      document.documentElement.classList.remove('lr-printmode');
+      document.documentElement.classList.remove('rp-printmode');
       root.innerHTML = '';
       global.removeEventListener('afterprint', done);
     };
@@ -1115,7 +1245,7 @@
     setTimeout(function () {
       try { global.print(); } catch (e) { done(); }
       setTimeout(done, 2000);
-    }, 60);
+    }, 80);
   }
 
   /* 담보·자금: 추정가 → 담보 시세 칸 자동 입력 */
@@ -1126,52 +1256,64 @@
     var el = document.querySelector('#blPrice');
     if (!el) return;
     el.value = Math.round(price).toLocaleString('ko-KR');
-    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { /* 무시 */ }
-    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); } catch (e) { /* 무시 */ }
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); } catch (e) { }
     var hint = document.querySelector('#blPriceHint');
     if (hint) hint.innerHTML = 'LLANO AI 추정 감정가(추정) ' + perPyeongTxt(ap.perPyeong) + '/평 기준 — 아래 한도·이자 자동 재계산';
-    if (typeof global.calcLoan === 'function') { try { global.calcLoan(); } catch (e) { /* 무시 */ } }
+    if (typeof global.calcLoan === 'function') { try { global.calcLoan(); } catch (e) { } }
   }
 
   /* 전세 실거래 — /rents 를 불러 표를 채웁니다 (같은 주소는 한 번만) */
-  var rentCache = {};
   function hydrateRents(scope) {
     var boxes = (scope || document).querySelectorAll('[data-lr-rents]');
     for (var bi = 0; bi < boxes.length; bi++) hydrateOneRent(boxes[bi]);
+    var sums = (scope || document).querySelectorAll('[data-lr-rentsum]');
+    for (var si = 0; si < sums.length; si++) hydrateRentSum(sums[si]);
+  }
+  function cardOf(box) {
+    var card = box.closest('[data-lr-card]');
+    var j = (card && card.__llanoJ) || (card && global.__LLANO_BY_ADDR && global.__LLANO_BY_ADDR[card.getAttribute('data-lr-key')]) || global.__LLANO_LAST_LOOKUP || null;
+    return { card: card, j: j };
   }
   function hydrateOneRent(box) {
     if (!box || box.getAttribute('data-lr-done')) return;
     var addr = box.getAttribute('data-addr') || '';
     var type = box.getAttribute('data-type') || 'apt';
-    if (!addr) { box.innerHTML = '<div class="lr-none">전세 실거래를 조회할 주소가 없습니다.</div>'; return; }
+    if (!addr) { box.innerHTML = kvTable([['전세 실거래', noData('조회할 주소가 없습니다')]]); return; }
     box.setAttribute('data-lr-done', '1');
     var key = addr + '|' + type;
-    var card = box.closest('[data-lr-card]');
-    var j = (card && card.__llanoJ) ||
-      (card && global.__LLANO_BY_ADDR && global.__LLANO_BY_ADDR[card.getAttribute('data-lr-key')]) ||
-      global.__LLANO_LAST_LOOKUP || null;
+    var cj = cardOf(box);
     var paint = function (r) {
       var c = null;
-      try { c = j ? ctxOf(j, {}) : null; } catch (e) { c = null; }
-      if (!c) { box.innerHTML = '<div class="lr-none">전세 실거래를 표시할 수 없습니다.</div>'; return; }
+      try { c = cj.j ? ctxOf(cj.j, {}) : null; } catch (e) { }
+      if (!c) { box.innerHTML = kvTable([['전세 실거래', noData('표시할 수 없습니다')]]); return; }
       c.rents = r;
-      box.innerHTML = rentsTableHtml(c, r);
+      box.innerHTML = rentCompare(c, r);
       box.removeAttribute('data-lr-rents');
     };
-    if (rentCache[key]) { paint(rentCache[key]); return; }
+    if (rentsCache[key]) { paint(rentsCache[key]); return; }
     var url = API_BASE + '/rents?addr=' + encodeURIComponent(addr) + '&type=' + encodeURIComponent(type) + '&months=6';
     fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    }).then(function (r) {
-      rentCache[key] = r;
-      paint(r);
-    }).catch(function () {
-      box.innerHTML = '<table class="lr-t kvr"><tbody><tr><th>전세 실거래</th><td class="lr-none">자동 조회에 실패했습니다. 국토부 실거래가에서 직접 확인하세요.</td></tr></tbody></table>';
-    });
+    }).then(function (r) { rentsCache[key] = r; paint(r); })
+      .catch(function () { box.innerHTML = kvTable([['전세 실거래', noData('자동 조회 실패 · 국토부 실거래가 직접 확인')]]); });
+  }
+  function hydrateRentSum(el) {
+    if (!el || el.getAttribute('data-lr-done')) return;
+    var cj = cardOf(el);
+    if (!cj.j) return;
+    var c = null;
+    try { c = ctxOf(cj.j, {}); } catch (e) { return; }
+    if (c.type !== 'resi') return;
+    el.setAttribute('data-lr-done', '1');
+    fetchRents(c).then(function (r) {
+      c.rents = r;
+      if (el.outerHTML) el.innerHTML = rentSumTxt(r);
+    }).catch(function () { el.innerHTML = noData('조회 실패'); });
   }
 
-  /* 화면에 붙인 뒤 인쇄·담보·체크리스트 연결 (위임 등록은 한 번만) */
+  /* 위임 등록은 한 번만 */
   var bound = false;
   function bind() {
     if (bound) return; bound = true;
@@ -1180,14 +1322,8 @@
       if (!t || !t.closest) return;
       var pb = t.closest('[data-lr-print]');
       if (pb) {
-        var card = pb.closest('[data-lr-card]');
-        var j = card && card.__llanoJ;
-        if (!j && card && card.getAttribute) {
-          var k = card.getAttribute('data-lr-key') || '';
-          j = (global.__LLANO_BY_ADDR && global.__LLANO_BY_ADDR[k]) || null;
-        }
-        if (!j && global.__LLANO_LAST_LOOKUP) j = global.__LLANO_LAST_LOOKUP;
-        if (j) { e.preventDefault(); doPrint(j, pb.getAttribute('data-lr-print'), card && card.getAttribute('data-lr-kind')); }
+        var cj = cardOf(pb);
+        if (cj.j) { e.preventDefault(); doPrint(cj.j, pb.getAttribute('data-lr-print'), cj.card && cj.card.getAttribute('data-lr-type')); }
         return;
       }
       var db = t.closest('[data-lr-dambo]');
@@ -1196,18 +1332,17 @@
     document.addEventListener('change', function (e) {
       var t = e.target;
       if (!t || !t.closest || !/^INPUT$/.test(t.tagName)) return;
-      var box = t.closest('.lr-must');
+      var box = t.closest('.rp-must');
       if (!box) return;
       var ins = box.querySelectorAll('input[type="checkbox"]');
       var on = 0;
       for (var i = 0; i < ins.length; i++) if (ins[i].checked) on++;
-      var cnt = box.querySelector('.lr-must-n');
+      var cnt = box.querySelector('.rp-must-n');
       if (cnt) cnt.textContent = String(on);
       box.classList.toggle('done', on === ins.length);
     });
   }
 
-  /* 카드 HTML을 컨테이너에 넣고 조회 JSON을 기억시킵니다. */
   function mount(container, j, opt) {
     if (!container) return false;
     ensureCss(); bind();
@@ -1216,13 +1351,25 @@
     container.innerHTML = h;
     var card = container.querySelector('[data-lr-card]');
     if (card) card.__llanoJ = j;
-    try { global.__LLANO_LAST_LOOKUP = j; } catch (e) { /* 무시 */ }
-    try { hydrateRents(container); } catch (e2) { /* 무시 */ }
+    try { global.__LLANO_LAST_LOOKUP = j; } catch (e) { }
+    try { hydrateRents(container); } catch (e2) { }
     return true;
+  }
+
+  /* 실거래 요약(기존 호출부 호환) */
+  function tradesHtml(j) {
+    if (!j || j.ok !== true) return '';
+    var c = ctxOf(j, {});
+    var st = mainStat(c);
+    if (!st) return '';
+    return '<div class="rp-doc" style="padding:14px 16px">' + kvTable([
+      [esc(st.label) + ' 실거래', '중위 ' + wonS(st.stat.median) + ' · 평균 ' + wonS(st.stat.avg) + ' · ' + comma(num(st.stat.count)) + '건', 'val']
+    ]) + '</div>';
   }
 
   global.LLANO_RPT = {
     html: html, mount: mount, print: doPrint, tradesHtml: tradesHtml,
-    ensureCss: ensureCss, bind: bind, kindOf: kindOf, hydrateRents: hydrateRents
+    ensureCss: ensureCss, bind: bind, kindOf: kindOf, hydrateRents: hydrateRents,
+    version: '3.0'
   };
 })(typeof window !== 'undefined' ? window : globalThis);
