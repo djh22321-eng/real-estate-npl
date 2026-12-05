@@ -2965,6 +2965,16 @@ small{font-size:13px}
         <button class="btn btn-gold" id="promoCta" type="button">얼리버드 정회원 신청 (첫 달 19,000원)</button>
         <a class="btn btn-line" href="#segments">무료 샘플 먼저 보기</a>
       </div>
+      <div class="guide-card">
+        <a class="guide-thumb" href="guide-1min.png?v=20261205a" target="_blank" rel="noopener" title="1분 활용 가이드 크게 보기">
+          <img src="guide-1min.png?v=20261205a" alt="라노 1분 활용 가이드 한 장 요약" loading="lazy">
+        </a>
+        <div class="guide-tx"><b>📖 1분 활용 가이드 (한 장)</b><span>저장해서 카톡·문자·메일로 바로 보내세요</span></div>
+        <div class="guide-btns">
+          <button type="button" data-guide-save>🖼️ 이미지 저장</button>
+          <button type="button" class="primary" data-guide-share>📤 카톡·문자·메일</button>
+        </div>
+      </div>
       <p class="promo-note">정회원은 <b>전국 저평가 경매·공매 주 2회</b>입니다. 지금 가입하면 <b>얼리버드 첫 달 19,000원</b>(정가 월 49,000원 · 선착순 30명)이며 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.</p>
     </div>
   </div>
@@ -15786,7 +15796,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <!-- APT_RANK_END -->
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
-<!-- ===== 2026-12-05 · 30초 사용법 영상(세로 9:16) 전용 모달 ===== -->
+<!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
 <style id="shorts30Style">
 /* 이용상품(#board-s7) 안의 #promoVideo — 세로 9:16 프레임, 가운데 정렬 */
 #promo .promo-wrap{grid-template-columns:minmax(0,360px) minmax(0,600px);gap:56px;justify-content:center;align-items:center}
@@ -15797,58 +15807,269 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
   #promo .promo-media{width:min(310px,100%)}
 }
 
-/* 팝업 모달 — 세로 영상 + 닫기 + 버튼 2개만 */
+/* #board-s7 — 1분 활용 가이드 한 장 (저장·카톡·메일) */
+.guide-card{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px;background:#fff;border:1px solid #DBEAFE;border-radius:16px;box-shadow:0 8px 20px rgba(15,23,42,.05)}
+.guide-thumb{flex:0 0 auto;display:block;width:58px;border-radius:8px;overflow:hidden;border:1px solid #E2E8F0;background:#F8FAFC}
+.guide-thumb img{display:block;width:100%;height:auto}
+.guide-tx{min-width:0;flex:1 1 auto}
+.guide-tx b{display:block;font-size:13.5px;font-weight:900;color:#0F172A;letter-spacing:-.03em}
+.guide-tx span{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#475569;line-height:1.45;word-break:keep-all}
+.guide-btns{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+.guide-btns button{height:32px;padding:0 10px;border-radius:9px;border:1.5px solid #CBD5E1;background:#fff;font-family:inherit;font-size:12px;font-weight:900;color:#0F172A;cursor:pointer;white-space:nowrap}
+.guide-btns button:hover{border-color:#15803D;color:#15803D;background:#F1FBF5}
+.guide-btns button.primary{border-color:#15803D;background:#15803D;color:#fff}
+@media (max-width:640px){
+  .guide-card{flex-wrap:wrap}
+  .guide-btns{flex-direction:row;width:100%}
+  .guide-btns button{flex:1}
+}
+
+/* 앱 설치 모달 안의 가이드 한 줄 */
+.gd-strip{display:flex;align-items:center;gap:10px;margin:12px 0 2px;padding:10px;border:1px solid #DBEAFE;background:#F8FBFF;border-radius:12px}
+.gd-strip-thumb{flex:0 0 auto;display:block;width:44px;border-radius:6px;overflow:hidden;border:1px solid #E2E8F0;background:#fff}
+.gd-strip-thumb img{display:block;width:100%;height:auto}
+.gd-strip-tx{flex:1 1 auto;min-width:0}
+.gd-strip-tx b{display:block;font-size:12.5px;font-weight:900;color:#0F172A;letter-spacing:-.02em}
+.gd-strip-tx span{display:block;font-size:11.5px;font-weight:700;color:#64748B;margin-top:2px;line-height:1.4}
+.gd-strip-btns{flex:0 0 auto;display:flex;gap:5px}
+.gd-strip-btns button{height:30px;padding:0 8px;border-radius:8px;border:1.5px solid #CBD5E1;background:#fff;font-family:inherit;font-size:11.5px;font-weight:900;color:#0F172A;cursor:pointer;white-space:nowrap}
+.gd-strip-btns button:hover{border-color:#15803D;color:#15803D;background:#F1FBF5}
+
+/* 팝업 모달 — 영상 / 1분 가이드 탭 + 닫기 */
 body.s30-lock{overflow:hidden}
 #s30{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,15,30,.78);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #s30.on{display:flex}
 #s30 .s30-card{width:min(360px,100%);display:flex;flex-direction:column;background:#fff;border-radius:24px;padding:10px 10px 12px;box-shadow:0 30px 80px rgba(2,6,23,.5);animation:s30in .18s ease-out}
 @keyframes s30in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
-#s30 .s30-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 9px}
+#s30 .s30-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 8px}
 #s30 .s30-title{font-size:14px;font-weight:900;color:#0F172A;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
 #s30 .s30-title em{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#15803D;letter-spacing:0;margin-top:2px}
 #s30 .s30-x{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:#F1F5F9;color:#0F172A;font-size:15px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center}
 #s30 .s30-x:hover,#s30 .s30-x:focus-visible{background:#E2E8F0;outline:2px solid #94A3B8}
-#s30 .s30-frame{width:min(340px,calc((100vh - 210px) * 0.5625));width:min(340px,calc((100dvh - 210px) * 0.5625));aspect-ratio:9/16;margin:0 auto;border-radius:16px;overflow:hidden;background:#0B1220}
+#s30 .s30-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 2px 8px;padding:4px;background:#F1F5F9;border-radius:12px}
+#s30 .s30-tab{height:32px;border:0;border-radius:9px;background:transparent;font-family:inherit;font-size:12.5px;font-weight:900;color:#475569;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+#s30 .s30-tab.on{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(15,23,42,.14)}
+#s30 .s30-tab:focus-visible{outline:2px solid #94A3B8;outline-offset:1px}
+#s30 .s30-pane{display:none}
+#s30 .s30-pane.on{display:block}
+#s30 .s30-frame{width:min(340px,calc((100vh - 250px) * 0.5625));width:min(340px,calc((100dvh - 250px) * 0.5625));aspect-ratio:9/16;margin:0 auto;border-radius:16px;overflow:hidden;background:#0B1220}
 #s30 .s30-video{display:block;width:100%;height:100%;object-fit:contain;background:#0B1220}
+#s30 .s30-guideimg{display:block;max-height:calc(100vh - 310px);max-height:calc(100dvh - 310px);overflow:auto;border-radius:16px;border:1px solid #E2E8F0;background:#F8FAFC}
+#s30 .s30-guideimg img{display:block;width:100%;height:auto}
+#s30 .s30-guidehint{margin:7px 2px 0;font-size:11.5px;font-weight:700;color:#64748B;text-align:center;line-height:1.5}
 #s30 .s30-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 2px 0}
-#s30 .s30-btn{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;transition:.15s}
+#s30 .s30-actions[hidden]{display:none}
+#s30 .s30-btn{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;transition:.15s}
 #s30 .s30-btn.primary{border:0;background:#15803D;color:#fff;box-shadow:0 6px 14px rgba(21,128,61,.28)}
 #s30 .s30-btn.primary:hover{background:#116B32}
 #s30 .s30-btn.sub{border:1.5px solid #CBD5E1;background:#fff;color:#0F172A}
 #s30 .s30-btn.sub:hover{border-color:#0F172A;background:#F8FAFC}
 #s30 .s30-btn:focus-visible{outline:3px solid rgba(29,78,216,.35);outline-offset:2px}
+#s30Toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,10px);z-index:13000;max-width:min(92vw,420px);background:#0F172A;color:#fff;border-radius:14px;padding:12px 16px;font-size:13px;font-weight:800;line-height:1.55;box-shadow:0 14px 34px rgba(2,6,23,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#s30Toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div id="s30" role="dialog" aria-modal="true" aria-labelledby="s30Title" aria-hidden="true">
   <div class="s30-card" role="document">
     <div class="s30-head">
       <span class="s30-title" id="s30Title">🎬 30초 사용법 영상<em>주말 임장 필수 앱 · 주소만 넣으면 1초</em></span>
-      <button type="button" class="s30-x" id="s30Close" aria-label="영상 닫기">✕</button>
+      <button type="button" class="s30-x" id="s30Close" aria-label="닫기">✕</button>
     </div>
-    <div class="s30-frame">
-      <video class="s30-video" id="s30Video" src="promo-shorts-30s.mp4?v=20261205a" poster="promo-shorts-poster.jpg?v=20261205a" controls playsinline preload="metadata" aria-label="라노 30초 사용법 영상 — 주말 임장 필수 앱"></video>
+    <div class="s30-tabs" role="tablist" aria-label="30초 영상 · 1분 활용 가이드">
+      <button type="button" class="s30-tab on" data-s30tab="video" role="tab" aria-selected="true">🎬 30초 영상</button>
+      <button type="button" class="s30-tab" data-s30tab="guide" role="tab" aria-selected="false">📖 1분 가이드</button>
     </div>
-    <div class="s30-actions">
+    <div class="s30-pane on" data-s30pane="video">
+      <div class="s30-frame">
+        <video class="s30-video" id="s30Video" src="promo-shorts-30s.mp4?v=20261205a" poster="promo-shorts-poster.jpg?v=20261205a" controls playsinline preload="metadata" aria-label="라노 30초 사용법 영상 — 주말 임장 필수 앱"></video>
+      </div>
+    </div>
+    <div class="s30-pane" data-s30pane="guide">
+      <a class="s30-guideimg" href="guide-1min.png?v=20261205a" target="_blank" rel="noopener" title="1분 활용 가이드 크게 보기">
+        <img src="guide-1min.png?v=20261205a" alt="라노 1분 활용 가이드 — 주소·사건번호 조회, 아파트 실거래·현장 임장, 담보 한도·의뢰인용 1장 PDF, 홈 화면 앱 설치 4단계" loading="lazy">
+      </a>
+      <p class="s30-guidehint">한 장으로 저장해 의뢰인에게 바로 보내세요. (누르면 크게 보기)</p>
+    </div>
+    <div class="s30-actions" data-s30act="video">
       <button type="button" class="s30-btn primary" data-pwa-install>📲 앱 설치하기</button>
       <button type="button" class="s30-btn sub" id="s30Addr">🔍 주소 조회하기</button>
+    </div>
+    <div class="s30-actions" data-s30act="guide" hidden>
+      <button type="button" class="s30-btn sub" data-guide-save>🖼️ 이미지 저장</button>
+      <button type="button" class="s30-btn primary" data-guide-share>📤 카톡·문자·메일</button>
     </div>
   </div>
 </div>
 <script>
-/* 2026-12-05 · 30초 사용법 영상 모달 — 스크롤 이동 없이 바로 재생, 닫으면 정지 */
+/* 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드(저장·카톡·문자·메일) 공유 */
 (function () {
   var layer = document.getElementById('s30');
+  var GUIDE_URL = 'guide-1min.png';
+  var GUIDE_NAME = '라노_1분_활용가이드.png';
+  var GUIDE_VER = GUIDE_URL + '?v=20261205a';
+  var SHARE_URL = 'https://llano.co.kr/';
+  var SHARE_TITLE = '라노(LLANO) — 주말 임장 필수 앱';
+  var SHARE_TEXT = [
+    '주말 임장, 이거 없이 나가면 하루 날립니다.',
+    '주소만 넣으면 실거래가·권리관계·감정가 대비 최저가·실투자금 수익률까지 1초.',
+    '무료로 30% 먼저 확인 → ' + SHARE_URL,
+    '1분 활용 가이드: ' + SHARE_URL + GUIDE_URL,
+    '문의 llanodiscovery@naver.com'
+  ].join('\n');
+
+  /* ---------- 토스트 ---------- */
+  var toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.id = 's30Toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 3400);
+  }
+
+  /* ---------- 클립보드 ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+
+  /* ---------- 가이드 이미지 저장·공유 ---------- */
+  var guideFile = null, guideFilePromise = null;
+  function getGuideFile() {
+    if (guideFile) return Promise.resolve(guideFile);
+    if (!guideFilePromise) {
+      guideFilePromise = fetch(GUIDE_VER, { cache: 'force-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('guide'); return r.blob(); })
+        .then(function (b) {
+          guideFile = new File([b], GUIDE_NAME, { type: 'image/png' });
+          return guideFile;
+        });
+    }
+    return guideFilePromise;
+  }
+  function saveGuide() {
+    var a = document.createElement('a');
+    a.href = GUIDE_VER;
+    a.download = GUIDE_NAME;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+  function fallbackShare() {
+    copyText(SHARE_TEXT).then(function () {
+      saveGuide();
+      toast('링크·안내문을 복사하고 가이드 이미지를 저장했어요. 카톡·문자·메일에 붙여넣어 보내세요.');
+    }).catch(function () {
+      saveGuide();
+      window.prompt('아래 문구를 복사해 카카오톡·문자·메일에 보내세요.', SHARE_TEXT);
+    });
+  }
+  function onShareError(err) {
+    if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+    fallbackShare();
+  }
+  function shareGuide() {
+    var canFiles = navigator.canShare ? function (f) { try { return navigator.canShare({ files: [f] }); } catch (e) { return false; } } : null;
+    if (!navigator.share || !canFiles) { fallbackShare(); return; }
+    if (guideFile) {
+      if (canFiles(guideFile)) {
+        navigator.share({ files: [guideFile], title: SHARE_TITLE, text: SHARE_TEXT }).catch(onShareError);
+      } else { fallbackShare(); }
+      return;
+    }
+    getGuideFile().then(function (f) {
+      if (canFiles(f)) {
+        navigator.share({ files: [f], title: SHARE_TITLE, text: SHARE_TEXT }).catch(onShareError);
+      } else { fallbackShare(); }
+    }).catch(fallbackShare);
+  }
+
+  /* ---------- 저장·공유 버튼(모달 · #board-s7 · 앱 설치 모달 공통) ---------- */
+  document.addEventListener('click', function (e) {
+    var saveBtn = e.target.closest ? e.target.closest('[data-guide-save]') : null;
+    if (saveBtn) { e.preventDefault(); saveGuide(); toast('1분 활용 가이드 이미지를 저장했어요.'); return; }
+    var shareBtn = e.target.closest ? e.target.closest('[data-guide-share]') : null;
+    if (shareBtn) { e.preventDefault(); shareGuide(); }
+  });
+
+  /* ---------- 앱 설치 모달 안에 가이드 한 줄 붙이기 ---------- */
+  function injectPwaGuide() {
+    var card = document.querySelector('#pwaModal .pwa-card');
+    if (!card || card.querySelector('[data-guide-strip]')) return;
+    var d = document.createElement('div');
+    d.className = 'gd-strip';
+    d.setAttribute('data-guide-strip', '');
+    d.innerHTML =
+      '<a class="gd-strip-thumb" href="' + GUIDE_VER + '" target="_blank" rel="noopener" title="1분 활용 가이드 크게 보기"><img src="' + GUIDE_VER + '" alt="라노 1분 활용 가이드"></a>' +
+      '<div class="gd-strip-tx"><b>📖 1분 활용 가이드 (한 장)</b><span>저장해서 카톡·문자·메일로 바로 보내세요</span></div>' +
+      '<div class="gd-strip-btns"><button type="button" data-guide-save>🖼️ 저장</button><button type="button" data-guide-share>📤 보내기</button></div>';
+    var anchor = card.querySelector('.pwa-share-row');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(d, anchor.nextSibling);
+    else card.appendChild(d);
+  }
+  try {
+    new MutationObserver(injectPwaGuide).observe(document.body, { childList: true });
+  } catch (e) { /* 무시 */ }
+  injectPwaGuide();
+
+  /* ---------- 영상 모달 열기/닫기 ---------- */
   if (!layer) return;
   var vid = document.getElementById('s30Video');
   var closeBtn = document.getElementById('s30Close');
-  var addrBtn = document.getElementById('s30Addr');
   var installBtn = layer.querySelector('[data-pwa-install]');
+  var addrBtn = document.getElementById('s30Addr');
+  var tabs = layer.querySelectorAll('[data-s30tab]');
+  var panes = layer.querySelectorAll('[data-s30pane]');
+  var acts = layer.querySelectorAll('[data-s30act]');
   var lastFocus = null;
 
+  function showTab(name) {
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-s30tab') === name;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    for (var j = 0; j < panes.length; j++) {
+      panes[j].classList.toggle('on', panes[j].getAttribute('data-s30pane') === name);
+    }
+    for (var k = 0; k < acts.length; k++) {
+      if (acts[k].getAttribute('data-s30act') === name) acts[k].removeAttribute('hidden');
+      else acts[k].setAttribute('hidden', '');
+    }
+    if (name === 'guide') {
+      getGuideFile().catch(function () {});
+      if (vid) { try { vid.pause(); } catch (e) {} }
+    } else if (vid && layer.classList.contains('on')) {
+      try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+  }
   function open() {
     lastFocus = document.activeElement;
     layer.classList.add('on');
     layer.removeAttribute('aria-hidden');
     document.body.classList.add('s30-lock');
+    showTab('video');
     if (vid) {
       try {
         vid.currentTime = 0;
@@ -15856,6 +16077,7 @@ body.s30-lock{overflow:hidden}
         if (p && p.catch) p.catch(function () {});
       } catch (e) { /* 자동재생이 막혀도 컨트롤로 재생 가능 */ }
     }
+    getGuideFile().catch(function () {});   /* 공유 시트가 바로 뜨도록 미리 받아 둡니다 */
     if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) {} }
   }
   function close() {
@@ -15866,11 +16088,14 @@ body.s30-lock{overflow:hidden}
     if (vid) { try { vid.pause(); } catch (e) {} }
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
-  window.__s30 = { open: open, close: close };
+  window.__s30 = { open: open, close: close, showTab: showTab };
 
   var triggers = document.querySelectorAll('[data-shorts30]');
-  for (var i = 0; i < triggers.length; i++) {
-    triggers[i].addEventListener('click', function (e) { e.preventDefault(); open(); });
+  for (var t = 0; t < triggers.length; t++) {
+    triggers[t].addEventListener('click', function (e) { e.preventDefault(); open(); });
+  }
+  for (var u = 0; u < tabs.length; u++) {
+    tabs[u].addEventListener('click', function (e) { showTab(e.currentTarget.getAttribute('data-s30tab')); });
   }
   if (closeBtn) closeBtn.addEventListener('click', close);
   layer.addEventListener('click', function (e) { if (e.target === layer) close(); });
