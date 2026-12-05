@@ -173,16 +173,19 @@
       tradeRow('토지', land, null) +
       tradeRow('상업·업무용', nrg, null) +
       '</tbody></table>' +
+      (opt.compact ? '' :
       '<div class="lr-sec"><b>③ 주변 시세 범위</b><span>같은 동 최근 거래 평당가 최저~최고 (중위)</span></div>' +
       '<table class="lr-t"><thead><tr><th>구분</th><th class="r">최저</th><th class="r">중위</th><th class="r">최고</th></tr></thead><tbody>' +
       rangeRow(resiLabel + ' (주거)', resi ? resi.t : null, resi) +
       rangeRow('토지', land, null) +
       rangeRow('상업·업무용', nrg, null) +
-      '</tbody></table>' +
+      '</tbody></table>') +
+      (opt.compact ? '' :
       '<div class="lr-sec"><b>④ 건축물대장 요약</b><span>' + (b && b.name ? esc(b.name) : '건축물대장') + '</span></div>' +
-      '<div class="lr-chips">' + bldgChips(b) + '</div>' +
-      '<div class="lr-sec"><b>⑤ 공시지가</b><span>브이월드 연동 예정 (12/7 점검 후)</span></div>' +
-      '<div class="lr-ol">📌 ' + esc(ol.note || '토지이음에서 이 지번의 공시지가를 바로 확인할 수 있습니다.') +
+      '<div class="lr-chips">' + bldgChips(b) + '</div>') +
+      (opt.compact ? '' :
+      '<div class="lr-sec"><b>⑤ 공시지가</b><span>브이월드 연동 예정 (12/7 점검 후)</span></div>') +
+      '<div class="lr-ol"' + (opt.compact ? ' style="margin-top:8px"' : '') + '>📌 ' + esc(ol.note || '토지이음에서 이 지번의 공시지가를 바로 확인할 수 있습니다.') +
       ' <a href="' + esc(eum) + '" target="_blank" rel="noopener">🗺️ 토지이음에서 바로 확인 ↗</a>' +
       (ol.priceUrl ? ' · <a href="' + esc(ol.priceUrl) + '" target="_blank" rel="noopener">공시가격 알림이 ↗</a>' : '') + '</div>' +
       '<div class="lr-foot">※ AI 추정 감정가는 국토부 실거래·건축물대장 공개자료를 결합한 <b>추정치</b>이며 감정평가사 감정가·실제 거래 가능가가 아닙니다. ' +

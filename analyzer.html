@@ -10872,7 +10872,7 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
     var rpt = '';
     if (global.LLANO_RPT && state.lookup && state.lookup.ok === true) {
       global.__LLANO_LAST_LOOKUP = state.lookup;
-      rpt = global.LLANO_RPT.html(state.lookup);
+      rpt = global.LLANO_RPT.html(state.lookup, { compact: true });
     }
     return rpt + specCardHtml(state.lookup) + tradeCardHtml(state.lookup) + pasteHtml(state.paste);
   }

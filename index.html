@@ -12282,7 +12282,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var rpt = '';
     if (window.LLANO_RPT && state.lookup && state.lookup.ok === true) {
       window.__LLANO_LAST_LOOKUP = state.lookup;
-      rpt = LLANO_RPT.html(state.lookup);
+      rpt = LLANO_RPT.html(state.lookup, { compact: true });
     }
     return rpt + specCardHtml(state.lookup) + tradeCardHtml(state.lookup) + pasteHtml(state.paste);
   }
