@@ -2280,8 +2280,8 @@ table.rp-t td.num{text-align:right;white-space:nowrap}
 table.rp-t td .muted{font-size:8.7px}
 table.rp-t tr.assumed td{background:#FEF2F1;color:#8E1B12}
 table.rp-t tr.assumed td b{color:#8E1B12}
-table.rp-t tr.assumed td.fate{font-weight:900;text-align:center;white-space:nowrap}
-table.rp-t td.fate{text-align:center;white-space:nowrap;font-weight:800}
+table.rp-t tr.assumed td.fate{font-weight:900;text-align:center}
+table.rp-t td.fate{text-align:center;font-weight:800;word-break:keep-all;white-space:normal!important}
 table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-align:center}
 .rp-money{display:grid;grid-template-columns:1.12fr 1.12fr 1.12fr .86fr .94fr;gap:6px;margin-top:4px}
 .rp-money div{border:1px solid #DCE7E1;border-radius:7px;padding:5px 7px;background:#F8FBFA;min-width:0}
@@ -2300,7 +2300,7 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
 .rp-foot .fl b{color:#3C4F47}
 .rp-foot .fr{text-align:right;font-weight:900;color:#0B3B2E;font-size:10.4px;white-space:nowrap}
 .rp-foot .fr em{display:block;font-style:normal;font-size:8.8px;color:#5B7168;font-weight:700;margin-top:1px}
-@media (max-width:720px){
+@media screen and (max-width:760px){
   .rp-verdict{grid-template-columns:1fr 1fr}
   .rp-money{grid-template-columns:1fr 1fr 1fr}
   .rp-head{flex-wrap:wrap}
@@ -2327,6 +2327,8 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
   body.print-rights .rp-assume{font-size:9.6px}
   body.print-rights .rp-foot{font-size:9.6px}
   body.print-rights .rp-sec,body.print-rights .rp-verdict,body.print-rights .rp-money,body.print-rights .rp-risk,body.print-rights .rp-foot{break-inside:avoid}
+  body.print-rights #rp-print-root .rp-verdict{grid-template-columns:1.08fr .98fr 1fr 1.04fr!important}
+  body.print-rights #rp-print-root .rp-money{grid-template-columns:1.12fr 1.12fr 1.12fr .86fr .94fr!important}
 }
 </style>
 <link rel="stylesheet" href="./src/llano_x4.css?v=20261204h">
@@ -17666,7 +17668,7 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
     const base = r.baseRight;
     const t = r.tenant || {};
     const hasTenant = !!(t.deposit || t.moveIn);
-    const tFate = t.fate === 'assumed' ? '인수 (반환 의무)'
+    const tFate = t.fate === 'assumed' ? '인수 (반환)'
       : t.fate === 'extinguished' ? '경매로 소멸'
         : hasTenant ? (t.hasOpposition ? (base ? '대항력 있음 · 인수 대상 아님' : '대항력 있음 · 말소기준권리 없음') : '대항력 없음') : '—';
     const risks = rpRiskList(r);
@@ -17699,12 +17701,12 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
       ? `<div class="rp-risk"><span class="tt">⚠ 문제가 있는 부분 — 핵심 리스크 ${risks.length}건</span><ul>${risks.slice(0, 4).map((x) => `<li><b>${esc(x.t)}</b> — ${esc(String(x.d || '').slice(0, 100))}</li>`).join('')}${risks.length > 4 ? `<li>외 ${risks.length - 4}건 — 아래 등기부·현장 항목 참조</li>` : ''}</ul></div>`
       : `<div class="rp-risk ok"><span class="tt">✅ 인수·현장 특이 문제 없음</span>등기부상 매수인이 떠안을 권리·보증금이 없고, 체크된 현장 위험요소도 없습니다. (체납 관리비·점유자·유치권은 현장 확인)</div>`;
 
-    const aRows = (r.assumed || []).filter((a) => !a.linkedTenant);
+    const aRows = (r.assumed || []);
     const eRows = r.extinguished || [];
     const aShow = aRows.slice(0, 3);
     const eShow = eRows.slice(0, aShow.length ? 5 : 7);
     const trs = [];
-    aShow.forEach((a) => trs.push(`<tr class="assumed"><td>인수</td><td><b>${esc(a.purpose || '')}</b> <span class="muted">${esc(a.holder || '권리자 미상')}</span></td><td>${esc(a.date || '')}</td><td class="num">${a.amount ? rpWon(a.amount) : '미상'}</td><td class="fate">매수인 인수</td></tr>`));
+    aShow.forEach((a) => trs.push(`<tr class="assumed"><td>인수</td><td><b>${esc(a.linkedTenant ? '임차인 보증금' : (a.purpose || '인수 권리'))}</b> <span class="muted">${esc(a.holder || (a.linkedTenant ? '임차인' : '권리자 미상'))}</span></td><td>${esc(a.date || '')}</td><td class="num">${a.amount ? rpWon(a.amount) : '미상'}</td><td class="fate">매수인 인수</td></tr>`));
     eShow.forEach((e) => trs.push(`<tr><td>소멸</td><td>${esc(e.purpose || '')} <span class="muted">${esc(e.holder || '권리자 미상')}</span></td><td>${esc(e.date || '')}</td><td class="num">${e.amount ? rpWon(e.amount) : '—'}</td><td class="fate">경매로 소멸</td></tr>`));
     const restN = (aRows.length - aShow.length) + (eRows.length - eShow.length);
     if (restN > 0) trs.push(`<tr class="more"><td colspan="5">외 ${restN}건 (전체 인수 ${r.assumed.length}건 · 소멸 ${r.extinguished.length}건 — 시스템 화면 참조)</td></tr>`);
@@ -17717,7 +17719,7 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
       <tbody>${trs.join('')}</tbody></table>`;
 
     const tenantTable = hasTenant
-      ? `<table class="rp-t"><colgroup><col style="width:13%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col><col style="width:13%"><col style="width:15%"></colgroup>
+      ? `<table class="rp-t"><colgroup><col style="width:13%"><col style="width:10%"><col style="width:10%"><col style="width:14%"><col><col style="width:12%"><col style="width:17%"></colgroup>
         <thead><tr><th>보증금</th><th>전입신고일</th><th>확정일자</th><th>지역</th><th>최우선변제</th><th>대항력</th><th>인수 판정</th></tr></thead>
         <tbody><tr class="${t.fate === 'assumed' ? 'assumed' : ''}">
           <td class="num"><b>${rpWon(t.deposit)}</b></td>
