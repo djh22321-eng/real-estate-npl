@@ -1275,6 +1275,10 @@
     '.rp-doc .rp-meta{border-bottom:0}',
     '.rp-doc .rp-foot{display:block;gap:0;align-items:initial;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:22px}',
     '.rp-doc .rp-foot .fl{flex:none}',
+    /* 좌우 잘림 방지 — 어떤 폭에서도 2열·4열이 줄어들 수 있게 */
+    '.rp-doc .rp-two{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}',
+    '.rp-doc .rp-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}',
+    '.rp-doc .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}',
     '@media print{.rp-doc .rp-area{border-style:solid;background:#F7FDF9;break-inside:avoid;page-break-inside:avoid}',
     '.rp-doc .rp-cb{width:12px;height:12px;font-size:10px;border-width:1px}',
     '.rp-doc .rp-area-n{font-size:9.6px}}'
