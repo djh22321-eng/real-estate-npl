@@ -116,6 +116,10 @@
     var m = String(s || '').replace(/\s+/g, ' ').trim().match(/(\d+)(?:-(\d+))?\s*(?:번지)?\s*$/);
     return m ? (Number(m[1]) + (m[2] ? '-' + Number(m[2]) : '')) : '';
   }
+  /* '업무시설,근린생활시설' → '업무시설 · 근린생활시설' */
+  function spPurps(s) {
+    return String(s || '').replace(/\s*,\s*/g, ' · ').trim();
+  }
   function yearsOf(b) {
     if (!b || !b.useAprDay) return 0;
     var y = Number(String(b.useAprDay).slice(0, 4));
@@ -142,7 +146,7 @@
     return {
       name: (hasRecap && r.name) ? r.name : shortName(b),
       purps: (hasRecap && r.mainPurps) ? r.mainPurps : (b ? b.mainPurps : ''),
-      etc: (hasRecap ? (r.etcPurps || '') : ((b && b.etcPurps) || '')).replace(/,/g, ' · '),
+      etc: spPurps(hasRecap ? (r.etcPurps || '') : ((b && b.etcPurps) || '')),
       useApr: useTxt(hasRecap && r.useAprDay) || useTxt(b && b.useAprDay),
       hhld: num(r.hhldCnt) || num(b === null ? 0 : (b && b.hhldCnt)),
       bld: num(r.mainBldCnt) || num(b && b.buildingCount) || num(b && b.dongCount),
@@ -256,7 +260,7 @@
       if (c.unit) out.push(['📐 ' + (b && b.name || '건물') + ' ' + (c.geo.dongNm || '') + ' ' + (c.geo.hoNm || '') + ' 호', '해당 호의 전용면적 ' + m2(c.unit.unitArea) + ' 기준입니다. 같은 단지 다른 평형과 섞지 마세요.']);
     } else if (c.kind === 'nrg') {
       out.push(['🏢 상업·업무용 건물입니다', '주거 실거래로 시세를 계산하지 않았습니다. 임대수익·공실률·관리비를 함께 봐야 실제 값이 나옵니다.']);
-      if (b && b.mainPurps) out.push(['📋 주용도 ' + esc(b.mainPurps) + (b.etcPurps ? ' / ' + esc(b.etcPurps) : ''), '용도별로 대출 한도·취득세가 달라집니다. 위반건축물 표시와 용도변경 이력을 건축물대장에서 확인하세요.']);
+      if (b && b.mainPurps) out.push(['📋 주용도 ' + esc(b.mainPurps) + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : ''), '용도별로 대출 한도·취득세가 달라집니다. 위반건축물 표시와 용도변경 이력을 건축물대장에서 확인하세요.']);
       if (age >= 25) out.push(['🏗️ 준공 ' + String(b.useAprDay || '').slice(0, 4) + '년 · ' + age + '년차', '노후 건물은 설비·소방·엘리베이터 교체 비용이 큽니다. 수선 계획과 관리비 체납을 확인하세요.']);
       if (b && num(b.vlRat) >= 400) out.push(['📊 용적률 ' + comma(b.vlRat) + '%', '토지 대비 건물 비중이 큽니다. 재건축·삭개 시 권리가액이 낮을 수 있습니다.']);
     } else if (c.kind === 'land') {
@@ -357,7 +361,7 @@
       if (b && b.zones && b.zones.length) rows.push(['용도지역', esc(b.zones.join(' · '))]);
     } else if (c.kind === 'nrg') {
       rows.push(['건물명', (shortName(b) || '<span class="lr-dim">건축물대장 미확인</span>')]);
-      rows.push(['주용도', b ? (esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(String(b.etcPurps).replace(/,/g, ' · ')) : '')) : '<span class="lr-dim">건축물대장 미확인</span>']);
+      rows.push(['주용도', b ? (esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '')) : '<span class="lr-dim">건축물대장 미확인</span>']);
       rows.push(['연면적', b && (b.totArea || r.totArea) ? m2(num(b.totArea) || r.totArea) + ' (' + pyung(num(b.totArea) || r.totArea) + ')' : '—']);
       rows.push(['대지면적', b && (b.platAreaAll || r.platArea) ? m2(num(b.platAreaAll) || r.platArea) : '—']);
       rows.push(['용적률 · 건폐율', (b && (b.vlRat || r.vlRat) ? comma(num(b.vlRat) || r.vlRat) + '%' : '—') + ' / ' + (b && (b.bcRat || r.bcRat) ? comma(num(b.bcRat) || r.bcRat) + '%' : '—')]);
@@ -392,7 +396,7 @@
         rows.push(['물건 소재지', esc(d.jibunAddr || d.addr || c.jibunAddr)]);
       }
       if (c.b) {
-        rows.push(['건물 주용도', esc(c.b.mainPurps || '—') + (c.b.etcPurps ? ' / ' + esc(String(c.b.etcPurps).replace(/,/g, ' · ')) : '')]);
+        rows.push(['건물 주용도', esc(c.b.mainPurps || '—') + (c.b.etcPurps ? ' / ' + esc(spPurps(c.b.etcPurps)) : '')]);
         rows.push(['연면적 · 대지면적', (num(c.b.totArea) || num(c.recap.totArea) ? m2(num(c.b.totArea) || c.recap.totArea) : '—') + ' / ' + (num(c.b.platAreaAll) || num(c.b.platArea) ? m2(num(c.b.platAreaAll) || c.b.platArea) : '—')]);
         rows.push(['준공일 · 층수', (useTxt(c.b.useAprDay) ? ymd(c.b.useAprDay) + (ageTxt(c.b.useAprDay) ? ' <span class="lr-dim">· ' + ageTxt(c.b.useAprDay) + '</span>' : '') : '—') + ' · ' + (c.b.grndFlrCnt ? '지상 ' + comma(c.b.grndFlrCnt) + '층' + (c.b.ugrndFlrCnt ? ' / 지하 ' + c.b.ugrndFlrCnt + '층' : '') : '—')]);
       }
@@ -504,7 +508,9 @@
   /* ───────────── ③ 담보 · 월 주거비 ───────────── */
   function loanRows(c) {
     if (!c.hasAI) {
-      return '<tr><th>AI 추정 감정가</th><td class="lr-none">산출 보류 — 면적·실거래를 확인한 뒤 다시 계산하세요.</td></tr>';
+      return '<tr><th>AI 추정 감정가</th><td class="lr-none">산출 보류 — 면적·실거래를 확인한 뒤 다시 계산하세요.</td></tr>' +
+        '<tr><th>담보 한도 계산</th><td class="lr-none">감정가가 나오면 LTV 60/70% 한도와 월 이자를 바로 보여 줍니다.</td></tr>' +
+        '<tr><th>확인할 것</th><td>' + (c.kind === 'land' ? '지목 · 대지면적 · 용도지역(토지이음)' : '건축물대장 면적 · 같은 지번 실거래') + '</td></tr>';
     }
     var v = c.total;
     var l60 = v * 0.6, l70 = v * 0.7;
@@ -547,14 +553,25 @@
     if (c.kind === 'land') {
       var bb = c.b;
       var bc = num(bb && bb.bcRat), vl = num(bb && bb.vlRat);
-      var t2 = '<table class="lr-t kvr"><tbody>' +
-        '<tr><th>대지면적</th><td class="r">' + (c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : '—') + '</td></tr>' +
-        '<tr><th>건축 가능 바닥면적 (건폐율 기준)</th><td class="r">' + (bc && c.areaValue ? m2(c.areaValue * bc / 100) : '—') + '</td></tr>' +
-        '<tr><th>건축 가능 연면적 (용적률 기준)</th><td class="r">' + (vl && c.areaValue ? m2(c.areaValue * vl / 100) : '—') + '</td></tr>' +
-        '<tr><th>개발행위허가</th><td>용도지역·지구단위계획에 따라 필요 — 토지이음 확인</td></tr>' +
-        '<tr class="total"><th>도로 접면</th><td>건축법상 도로(4m 이상) 접면 여부가 건축 가능성을 가릅니다</td></tr>' +
-        '</tbody></table>' +
-        '<div class="lr-assume">건폐율·용적률은 건축물대장 표제부 값입니다. 개발 전 토지이음에서 용도지역 상한과 행위제한을 다시 확인하세요.</div>';
+      var t2;
+      if (!c.areaValue) {
+        t2 = '<table class="lr-t kvr"><tbody>' +
+          '<tr><th>대지면적</th><td class="lr-none">미확인 — 토지이음·토지대장에서 확인</td></tr>' +
+          '<tr><th>건축 가능 면적</th><td>대지면적 × 건폐율(바닥) · × 용적률(연면적)</td></tr>' +
+          '<tr><th>도로 접면</th><td>건축법상 도로(4m 이상) 접면 여부가 건축 가능성을 가릅니다</td></tr>' +
+          '<tr class="total"><th>개발행위허가</th><td>용도지역·지구단위계획에 따라 필요 — 토지이음 확인</td></tr>' +
+          '</tbody></table>' +
+          '<div class="lr-assume">지번을 정확히 넣고 다시 조회하면 대지면적·지목을 반영해 건축 가능 면적까지 계산합니다.</div>';
+      } else {
+        t2 = '<table class="lr-t kvr"><tbody>' +
+          '<tr><th>대지면적</th><td class="r">' + m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')</td></tr>' +
+          '<tr><th>건축 가능 바닥면적 (건폐율 기준)</th><td class="r">' + (bc ? m2(c.areaValue * bc / 100) : '—') + '</td></tr>' +
+          '<tr><th>건축 가능 연면적 (용적률 기준)</th><td class="r">' + (vl ? m2(c.areaValue * vl / 100) : '—') + '</td></tr>' +
+          '<tr><th>개발행위허가</th><td>용도지역·지구단위계획에 따라 필요 — 토지이음 확인</td></tr>' +
+          '<tr class="total"><th>도로 접면</th><td>건축법상 도로(4m 이상) 접면 여부가 건축 가능성을 가릅니다</td></tr>' +
+          '</tbody></table>' +
+          '<div class="lr-assume">건폐율·용적률은 건축물대장 표제부 값입니다. 개발 전 토지이음에서 용도지역 상한과 행위제한을 다시 확인하세요.</div>';
+      }
       return '<div class="lr-two"><div>' + head + '</div><div>' + t2 + '</div></div>';
     }
     return head;
@@ -966,8 +983,8 @@
       '.lr-lk b{display:block;font-size:11.5px;font-weight:800;color:var(--lr-navy);word-break:keep-all}',
       '.lr-lk span{display:block;font-size:10px;color:var(--lr-faint);margin-top:2px;word-break:keep-all}',
       '.lr-lk em{position:absolute;right:7px;top:6px;font-style:normal;font-size:11px;color:#94A3B8}',
-      '.lr-fl{margin:4px 0 0;padding-left:17px;font-size:11.5px;color:#334155;line-height:1.65}',
-      '.lr-fl li{margin-top:2px;word-break:keep-all}',
+      '.lr-fl{margin:4px 0 0;padding-left:17px;font-size:11.5px;color:#334155;line-height:1.65;list-style:disc outside}',
+      '.lr-fl li{margin-top:2px;word-break:keep-all;list-style:disc outside}',
       '.lr-foot{margin-top:14px;padding-top:10px;border-top:1px solid var(--lr-line);font-size:10.5px;color:var(--lr-faint);line-height:1.6}',
       '.lr-lite-card{border:1px solid var(--lr-line);background:#fff;padding:10px 12px;margin:10px 0}',
       '@media(max-width:620px){.lr-card{padding:14px 13px 10px}.lr-head{flex-direction:column;gap:8px}.lr-stamp{align-self:flex-start}.lr-ai-row{grid-template-columns:1fr 1fr}.lr-land{grid-template-columns:1fr;align-items:start}.lr-land-b{justify-content:flex-start}.lr-sum-v{font-size:21px}.lr-head h2{font-size:19px}.lr-two{grid-template-columns:1fr}.lr-lks{grid-template-columns:1fr 1fr}.lr-rng3 b{font-size:12px}}',
