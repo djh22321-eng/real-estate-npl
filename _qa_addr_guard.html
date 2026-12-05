@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLANO 주소·경매 매칭 가드 검수</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:0;padding:18px;background:#F6F8FA;color:#0F1B26}
+  h1{font-size:19px;margin:0 0 4px}
+  p.sub{font-size:13px;color:#5A6B78;margin:0 0 14px}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-radius:10px;overflow:hidden}
+  th,td{border-bottom:1px solid #E5EAF0;padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#EEF3F7;font-size:12px;white-space:nowrap}
+  td.ok{color:#0B6B3A;font-weight:700}
+  td.bad{color:#A32A1E;font-weight:700}
+  .k{font-weight:800;color:#0B4A6F}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+  .badge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800}
+  .b-ok{background:#DCF5E6;color:#0B6B3A}
+  .b-bad{background:#FBE3DE;color:#A32A1E}
+  .b-warn{background:#FCF0D2;color:#8A5A00}
+</style>
+</head>
+<body>
+<h1>LLANO 주소·경매 매칭 가드 — 전수 검수</h1>
+<p class="sub">회진리56(붙여쓰기) 정규화 · 경매는 같은 동·리·번지일 때만 · 다른 동·리 실거래 차단을 실제 API 응답으로 확인합니다. <span id="stamp"></span></p>
+<div id="out">검사 중…</div>
+<script src="./src/llano_addr_guard.js?v=20261205i"></script>
+<script>
+(function () {
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var G = window.LLANO_ADDR_GUARD;
+  var CASES = [
+    { q: '나주시 다시면 회진리56', expect: '경매 0건 (봉황면 만봉리 514-56 차단)', short: '나주 회진리56 (붙여쓰기)' },
+    { q: '전남 나주시 다시면 회진리 56', expect: '경매 0건 (봉황면 만봉리 514-56 차단)', short: '나주 회진리 56' },
+    { q: '서울 강남구 역삼동 825-24', expect: '경매 2025타경103145 정상', short: '역삼동 825-24' },
+    { q: '서울 송파구 잠실동 22', expect: '경매 2026타경50052·50344 정상', short: '잠실동 22' },
+    { q: '서울 강남구 역삼동 825', expect: '825-24 사건은 다른 번지라 제외', short: '역삼동 825' },
+    { q: '경기 남양주시 다산동 1234', expect: '경매 0건 · 실거래 정상', short: '다산동 1234' },
+    { q: '2026타경32285', expect: '사건번호 직접 검색은 경매 유지', short: '사건번호 2026타경32285' }
+  ];
+
+  function xhrRaw(q) {
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest();
+      x.open('GET', API + '/lookup?addr=' + encodeURIComponent(q) + '&months=6');
+      x.onload = function () { try { res(JSON.parse(x.responseText)); } catch (e) { rej(e); } };
+      x.onerror = function () { rej(new Error('xhr')); };
+      x.send();
+    });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function trs(tr) {
+    var out = [];
+    ['apt', 'rh', 'offi', 'land', 'nrg'].forEach(function (k) {
+      var s = tr && tr[k]; if (!s) return;
+      out.push(k + ':' + (s.ok ? 'ok' : '0') + '/scope=' + (s.scope || '-') + '/cnt=' + (s.count || 0) + (s.sameJibun ? '/sj=' + (s.sameJibun.count || 0) : '') + (s.sggRef ? '/sgg=' + s.sggRef.count : ''));
+    });
+    return out.join(' · ');
+  }
+
+  (async function () {
+    var norm = ['나주시 다시면 회진리56', '역삼동825-24', '봉천동123-4', '테헤란로152'].map(function (a) { return a + ' → ' + G.normAddr(a); });
+    var rows = [];
+    var rawNaju = await xhrRaw('나주시 다시면 회진리 56').catch(function () { return null; });
+    rows.push({ head: '서버 원본(가드 없이) — 고치기 전 증상 재현', raw: rawNaju });
+    for (var i = 0; i < CASES.length; i++) {
+      var c = CASES[i];
+      var j = null;
+      try {
+        var r = await fetch(API + '/lookup?addr=' + encodeURIComponent(c.q) + '&months=6', { cache: 'no-store' });
+        j = await r.json();
+      } catch (e) { j = { ok: false, reason: '요청 실패: ' + e.message }; }
+      rows.push({ case: c, j: j });
+    }
+    render(norm, rows);
+    window.__QA_RESULT__ = rows.map(function (x) { return x; });
+  })();
+
+  function render(norm, rows) {
+    document.getElementById('stamp').textContent = ' · ' + new Date().toLocaleString('ko-KR');
+    var h = '<p class="sub"><b>정규화</b> — ' + norm.map(esc).join(' &nbsp;|&nbsp; ') + '</p>';
+    h += '<table><thead><tr><th>검사</th><th>보낸 주소 / 응답</th><th>경매</th><th>실거래</th><th>판정</th></tr></thead><tbody>';
+    rows.forEach(function (row) {
+      if (row.head) {
+        var r0 = row.raw || {};
+        var au0 = r0.auction || {};
+        h += '<tr style="background:#FFF8E8"><td class="k">' + esc(row.head) + '</td>' +
+          '<td class="mono">server geo.jibun=<b>' + esc((r0.geo || {}).jibun || '(없음)') + '</b> · caseNo=' + esc(r0.caseNo || '') + '</td>' +
+          '<td class="mono">matched=' + esc(au0.matched) + '<br>' + esc((au0.detail || {}).addr || '') + '</td>' +
+          '<td class="mono">' + esc(trs(r0.trades)) + '</td>' +
+          '<td><span class="badge b-warn">증상 확인용</span></td></tr>';
+        return;
+      }
+      var c = row.case, j = row.j || {};
+      var au = j.auction || {}, g = j.geo || {};
+      var items = (au.items || []).map(function (x) { return esc(x.caseNo) + ' ' + esc(x.addr); }).join('<br>');
+      var okCls = '';
+      h += '<tr><td class="k">' + esc(c.short) + '<br><span style="font-weight:400;color:#5A6B78;font-size:11.5px">' + esc(c.expect) + '</span></td>' +
+        '<td class="mono">보냄: ' + esc(j.addr || c.q) + '<br>geo: ' + esc(g.dong || '') + ' ' + esc(g.jibun || '') + '<br>caseNo: ' + esc(j.caseNo || '-') + '</td>' +
+        '<td class="mono">' + (au.ok === false ? '<b class="bad">없음</b> — ' + esc(au.reason || '') : ('matched=' + esc(au.matched) + '<br>' + (items || esc((au.detail || {}).addr || '')) + (au.note ? '<br><span style="color:#8A5A00">' + esc(au.note) + '</span>' : ''))) + '</td>' +
+        '<td class="mono">' + esc(trs(j.trades)) + (G.scopeNote(j) ? '<br><span style="color:#8A5A00">' + esc(G.scopeNote(j)) + '</span>' : '') + '</td>' +
+        '<td>' + judge(c, j) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    document.getElementById('out').innerHTML = h;
+  }
+
+  function judge(c, j) {
+    var au = j.auction || {}, texts = [];
+    (au.items || []).concat(au.detail ? [au.detail] : []).forEach(function (x) { texts.push(String(x.addr || x.jibunAddr || '')); });
+    var hasBong = texts.some(function (t) { return t.indexOf('만봉리') >= 0; });
+    if (c.q.indexOf('타경') >= 0) {
+      return hasBong || texts.length ? '<span class="badge b-ok">유지</span> 사건번호 경매 그대로' : '<span class="badge b-bad">확인</span> 경매가 사라짐';
+    }
+    if (c.q.indexOf('회진리') >= 0) {
+      if (hasBong) return '<span class="badge b-bad">실패</span> 만봉리 사건이 붙음';
+      if (au.ok === false || !au.matched) return '<span class="badge b-ok">통과</span> 만봉리 차단';
+      return '<span class="badge b-warn">확인</span> 다른 사건: ' + esc(texts.join(' / '));
+    }
+    if (c.q.indexOf('825-24') >= 0) {
+      return texts.some(function (t) { return t.indexOf('825-24') >= 0; }) ? '<span class="badge b-ok">통과</span> 정상 유지' : '<span class="badge b-bad">실패</span> 경매 사라짐';
+    }
+    if (c.q.indexOf('잠실동 22') >= 0) {
+      var n = (au.items || []).length;
+      return n ? '<span class="badge b-ok">통과</span> ' + n + '건 유지' : '<span class="badge b-bad">실패</span> 경매 사라짐';
+    }
+    if (c.q.indexOf('역삼동 825') >= 0) {
+      return hasBong ? '' : (texts.some(function (t) { return t.indexOf('825-24') >= 0; }) ? '<span class="badge b-warn">확인</span> 825-24 사건이 남음' : '<span class="badge b-ok">통과</span> 다른 번지 제외');
+    }
+    return (au.ok === false || !au.matched) ? '<span class="badge b-ok">통과</span> 경매 없음' : '<span class="badge b-warn">확인</span>';
+  }
+})();
+</script>
+</body>
+</html>
