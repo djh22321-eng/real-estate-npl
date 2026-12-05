@@ -102,8 +102,8 @@
   .appdl-in{flex-wrap:wrap;gap:16px;padding:20px}
   .appdl-ic{width:62px;height:62px;border-radius:15px}
   .appdl-tx h3{font-size:17.5px}
-  .appdl-btns{width:100%;min-width:0;flex-direction:row;gap:8px}
-  .appdl-btn{flex:1;height:44px;font-size:13.5px}
+  .appdl-btns{width:100%;min-width:0;flex-direction:row;flex-wrap:wrap;gap:8px}
+  .appdl-btn{flex:1 1 calc(50% - 4px);height:44px;font-size:13.5px}
   .appdl-foot{width:100%}
 }
 
@@ -116,6 +116,10 @@
 .appdl-btns{min-width:212px}
 .appdl-tag.weekend{background:linear-gradient(135deg,#FFE9A8,#FFD24D);color:#5A3B00;border-color:#FFD24D;font-weight:900}
 .appdl-tx p .hl{color:#FFF6C9;font-weight:900}
+
+/* 배너 아이콘 다운로드 — 공유 버튼과 구분되는 보조 버튼 */
+.appdl-btn.icon-dl{font-size:13.5px}
+.appdl-btn.icon-dl:before{content:"";}
 
 /* 설치 모달 안 공유·아이콘 다운로드 */
 .pwa-share-row{display:flex;gap:8px;margin-top:14px}

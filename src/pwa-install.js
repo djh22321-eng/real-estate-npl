@@ -72,7 +72,9 @@
   }
 
   function shareInvite() {
-    var payload = { title: SHARE_TITLE, text: SHARE_TEXT + '\n' + SHARE_URL, url: SHARE_URL };
+    // 카카오톡(안드로이드)은 text에 들어 있는 주소와 url을 각각 붙여 같은 링크가 두 번 나옵니다.
+    //  → 공유 시트에는 text(주소 없이) + url 한 번만 넘깁니다. (2026-12-05)
+    var payload = { title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL };
     if (isMobile() && navigator.share) {
       navigator.share(payload).catch(function (e) {
         if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) return; // 사용자가 취소한 경우
@@ -195,8 +197,21 @@
   }
 
   /* ---------- 설치 실행 ---------- */
+  /* 이미 설치된 경우 — 설치·공유 모달을 다시 띄우지 않고 '앱 화면'으로만 이동합니다. */
+  function openApp() {
+    if (isStandalone()) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      toast('라노 앱으로 열려 있습니다');
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) { /* 무시 */ }
+      return;
+    }
+    // 브라우저에서 열려 있으면 설치된 앱 아이콘으로 열도록 안내합니다(공유·설치 안내와 분리).
+    toast('앱이 설치돼 있습니다 · 홈 화면의 <b>라노</b> 아이콘을 누르면 앱으로 열립니다');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e3) { window.scrollTo(0, 0); }
+  }
+
   function runInstall() {
-    if (installed || isStandalone()) { openModal(); return; }
+    if (installed || isStandalone()) { openApp(); return; }
     if (deferred) {
       deferred.prompt();
       deferred.userChoice.then(function (c) {

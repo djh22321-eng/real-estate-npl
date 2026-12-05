@@ -10,15 +10,18 @@
 <meta property="og:site_name" content="LLANO Discovery">
 <meta property="og:title" content="라노(LLANO) - 주말 임장 필수 앱">
 <meta property="og:description" content="주소만 넣으면 경매·공매·실거래가 1초 분석! 휴대폰 홈 화면에 바로 설치하세요.">
-<meta property="og:image" content="https://llano.co.kr/icons/icon-512.png">
-<meta property="og:image:alt" content="라노(LLANO) 한글 앱 아이콘">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
+<meta property="og:image" content="https://llano.co.kr/og-banner.png?v=20261205og">
+<meta property="og:image:secure_url" content="https://llano.co.kr/og-banner.png?v=20261205og">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="라노(LLANO) Discovery — 경매·공매·NPL·실거래가 24시 AI 분석">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://llano.co.kr/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="라노(LLANO) - 주말 임장 필수 앱">
 <meta name="twitter:description" content="주소만 넣으면 경매·공매·실거래가 1초 분석! 휴대폰 홈 화면에 바로 설치하세요.">
-<meta name="twitter:image" content="https://llano.co.kr/icons/icon-512.png">
+<meta name="twitter:image" content="https://llano.co.kr/og-banner.png?v=20261205og">
+<meta name="twitter:image:alt" content="라노(LLANO) Discovery — 경매·공매·NPL·실거래가 24시 AI 분석">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
@@ -2282,6 +2285,7 @@ small{font-size:13px}
         <div class="appdl-btns">
           <button type="button" class="appdl-btn primary" data-pwa-install>📲 앱 설치하기</button>
           <button type="button" class="appdl-btn share" data-pwa-share>📤 카톡·링크 보내기</button>
+          <a class="appdl-btn ghost icon-dl" href="./icons/icon-512.png" download="라노_앱아이콘.png" title="라노 앱 아이콘(512px) 저장">🖼️ 라노 아이콘 다운</a>
           <a class="appdl-btn ghost" data-playstore href="#appDownload" role="button">▶ 플레이 스토어 <span class="pwa-sub">(준비 중)</span></a>
         </div>
       </div>
@@ -2592,6 +2596,7 @@ small{font-size:13px}
           <span class="bdhint">국토부 실거래(같은 지번·같은 평형) 중위 시세를 <b>담보 시세</b> 칸에 넣고, 바로 아래 1금융·2금융·단기 한도와 월 이자까지 다시 계산합니다.</span>
         </div>
         <div class="bl-srcmsg hidden" id="blSrcMsg" aria-live="polite"></div>
+        <div class="bl-report" id="blReport"></div>
       </div>
       <div class="bl-in">
         <div class="bdfield">
@@ -3910,6 +3915,9 @@ small{font-size:13px}
     } else if (geo.input && geo.input !== rawInput) {
       bits.push('<div class="f1-src">입력: ' + esc(rawInput) + ' → 조회 지번: ' + esc(addrText(geo)) + '</div>');
     }
+
+    // ②-0 LLANO 종합 리포트 — AI 추정 감정가 · 토지·상업 실거래 · 주변 시세 · A4 1장 인쇄 (2026-12-05)
+    if (window.LLANO_RPT && j && j.ok === true) { window.__LLANO_LAST_LOOKUP = j; bits.push(LLANO_RPT.html(j)); }
 
     // ② 건축물대장 팩트
     var cells = [];
@@ -9383,6 +9391,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) {
           blCache[addr] = j;
+          // 2026-12-05 : 순수 토지·상가·빌딩도 AI 추정 감정가·토지/상업 실거래·주변 시세·A4 리포트를 바로 보여 줍니다.
+          try {
+            var rptEl = $('#blReport');
+            if (rptEl && window.LLANO_RPT && j && j.ok === true) LLANO_RPT.mount(rptEl, j, { dambo: true });
+            else if (rptEl) rptEl.innerHTML = '';
+          } catch (eRpt) { /* 무시 */ }
           var b = (j && j.bldg && j.bldg.ok) ? j.bldg : null;
           var u = (j && j.unit && j.unit.ok) ? j.unit : null;
           var nonResi = !!(j && (j.marketAllowed === false || (b && b.nonResidential)));
@@ -9439,6 +9453,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           /* ② 진짜 순수 비주거(상가·업무·토지) — 참고가 안내 + 확인 링크 + 직접 입력 포커스 */
           if (nonResi) {
             var dongTk = blPickTrade(j, area, kind);
+            var aiT = (j && j.aiAppraisal && j.aiAppraisal.total) ? j.aiAppraisal : null;
+            var aiTxt = aiT ? ('LLANO AI 추정 감정가 <b>' + wonShort(aiT.total) + '</b> (평당 ' + Math.round(aiT.perPyeong / 10000).toLocaleString('ko-KR') + '만원 · 신뢰도 ' + esc(aiT.confidence) + ') — 아래 <b>[이 추정가로 담보 한도 계산하기]</b>를 누르면 담보 시세로 들어갑니다. ') : '';
             var ref = (dongTk && dongTk.median)
               ? '참고로 같은 ' + (dongTk.level === 'unit' || dongTk.level === 'jibun' || dongTk.level === 'jibun-pp' ? '지번' : '동') +
                 ' 유사 거래 ' + dongTk.count + '건 중위 <b>' + wonShort(dongTk.median) + '</b>가 조회되었습니다(같은 용도·같은 호가 아니라 참고값). '
@@ -9446,7 +9462,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
             clearAutoPrice();
             blMsgSet('warn', '<b>비주거(상업·업무용) 건물이라 아파트 실거래 시세를 넣지 않았습니다.</b> ' +
               '건축물대장 기준 <b>' + (b && b.mainPurps ? b.mainPurps : '용도 확인 필요') + '</b>' +
-              (b && b.totArea ? ' · 연면적 ' + Math.round(b.totArea).toLocaleString('ko-KR') + '㎡' : '') + ' — ' + ref +
+              (b && b.totArea ? ' · 연면적 ' + Math.round(b.totArea).toLocaleString('ko-KR') + '㎡' : '') + ' — ' + aiTxt + ref +
               '상가·건물 시세(임대수익·공시지가 기준)를 직접 넣어 주세요. 부동산 종류도 [' + (kind === '토지' ? '토지' : '상가·빌딩') + ']으로 바꿔 두었습니다.' + blLinks(addr), lines);
             var pe = $('#blPrice'); if (pe) { try { pe.focus(); } catch (e) {} }
             done();
@@ -12263,7 +12279,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<button type="button" class="ds-quick-cp" data-ds="paste-clear">이 정보 지우기</button></div></div>';
   }
   function factsHtml() {
-    return specCardHtml(state.lookup) + tradeCardHtml(state.lookup) + pasteHtml(state.paste);
+    var rpt = '';
+    if (window.LLANO_RPT && state.lookup && state.lookup.ok === true) {
+      window.__LLANO_LAST_LOOKUP = state.lookup;
+      rpt = LLANO_RPT.html(state.lookup);
+    }
+    return rpt + specCardHtml(state.lookup) + tradeCardHtml(state.lookup) + pasteHtml(state.paste);
   }
   function factsBlock() { return '<div id="ds-facts">' + factsHtml() + '</div>'; }
   function paintPaste() {
@@ -15794,6 +15815,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
+<script src="./src/llano_report.js?v=20261205a" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
