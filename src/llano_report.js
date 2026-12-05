@@ -517,7 +517,8 @@
       rows.push(['입찰보증금', won(d.deposit) + (num(d.depositRate) ? ' <span class="mini">최저가의 ' + num(d.depositRate) + '%</span>' : '')]);
       rows.push(['청구금액 · 채권총액', (num(d.claim) ? wonS(d.claim) : '—') + ' / ' + (num(d.debtTotal) ? wonS(d.debtTotal) : '—') + ' <span class="mini">경매마당 공고 요약</span>']);
       rows.push(['소재지', esc(d.addr || c.jibunAddr) + '<br><span class="mini">지번 ' + esc(d.jibunAddr || c.jibunAddr) + (d.roadAddr ? ' · 도로명 ' + esc(d.roadAddr) : '') + '</span>']);
-      if (b) rows.push(['건축물대장', esc(b.name || '—') + ' · ' + esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '') + ' · 연면적 ' + m2(num(b.totArea) || rp.tot) + ' · 준공 ' + (useTxt(b.useAprDay) ? ymd(b.useAprDay) : '—')]);
+      if (b) rows.push(['건축물대장', esc(b.name || '—') + ' · ' + esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '') + ' · 연면적 ' + m2(num(b.totArea) || rp.tot) +
+        (rp.hhld ? ' · ' + comma(rp.hhld) + '세대' : (num(b.hoCnt) ? ' · ' + comma(b.hoCnt) + '호' : '')) + ' · 준공 ' + (useTxt(b.useAprDay) ? ymd(b.useAprDay) : '—')]);
     } else {
       rows.push(['소재지 (도로명)', c.roadAddr ? esc(c.roadAddr) : noData('도로명 주소 미확인 — 지번으로 조회')]);
       rows.push(['지번', '<b>' + esc(c.jibunAddr || c.addr) + '</b>']);
