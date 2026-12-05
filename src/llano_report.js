@@ -1241,7 +1241,7 @@
     body += footHtml(c);
 
     if (!opt.noPrint) setTimeout(function () { try { hydrateRents(document); } catch (eR) { } }, 0);
-    return '<div class="rp-doc' + (brief ? ' rp-brief' : '') + '" data-lr-card="1" data-lr-key="' + esc(key) + '" data-lr-kind="' + esc(c.kind) + '" data-lr-type="' + esc(c.type) + '">' +
+    return '<div class="rp-doc' + (brief ? ' rp-brief' : '') + '" data-lr-card="1"' + (brief ? ' data-lr-brief="1"' : '') + ' data-lr-key="' + esc(key) + '" data-lr-kind="' + esc(c.kind) + '" data-lr-type="' + esc(c.type) + '">' +
       body + '</div>';
   }
 
@@ -1266,6 +1266,15 @@
     '.rp-doc .rp-area-go:hover{background:#116232}',
     '.rp-doc .rp-area-n{margin-top:7px;font-size:12px;font-weight:700;color:#3F6B4F;line-height:1.6}',
     '.rp-doc .rp-area-err{color:#B91C1C}',
+    /* 2026-12-05 : analyzer.html 안에 남아 있는 옛 .rp-doc 규칙(작성일 상자용 — text-align:right / b{display:block} /
+       .rp-foot{display:flex})을 이 리포트가 물려받아 줄 맞춤이 깨지던 문제를 되돌립니다. */
+    '.rp-doc{text-align:left;min-width:0;font-weight:400;color:#16202A}',
+    '.rp-doc b{display:inline;color:inherit;font-size:inherit}',
+    '.rp-doc .rp-head{align-items:flex-start}',
+    '.rp-doc .rp-brand{white-space:normal;color:inherit;font-size:inherit;font-weight:inherit;letter-spacing:normal}',
+    '.rp-doc .rp-meta{border-bottom:0}',
+    '.rp-doc .rp-foot{display:block;gap:0;align-items:initial;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:22px}',
+    '.rp-doc .rp-foot .fl{flex:none}',
     '@media print{.rp-doc .rp-area{border-style:solid;background:#F7FDF9;break-inside:avoid;page-break-inside:avoid}',
     '.rp-doc .rp-cb{width:12px;height:12px;font-size:10px;border-width:1px}',
     '.rp-doc .rp-area-n{font-size:9.6px}}'
@@ -1489,6 +1498,21 @@
     if (!nc) return;
     nc.__llanoJ = j;
     card.parentNode.replaceChild(nc, card);
+    /* 같은 주소의 리포트가 화면에 여러 개(5종 계산기 상단·종이 안) 있으면 모두 같은 값으로 다시 그립니다. */
+    try {
+      var key = nc.getAttribute('data-lr-key') || '';
+      var others = document.querySelectorAll('.rp-doc[data-lr-card]');
+      for (var i = 0; i < others.length; i++) {
+        var el = others[i];
+        if (el === nc) continue;
+        if (key && el.getAttribute('data-lr-key') !== key) continue;
+        var h2 = html(j, el.getAttribute('data-lr-brief') === '1' ? { brief: true } : opt);
+        var t2 = document.createElement('div');
+        t2.innerHTML = h2;
+        var n2 = t2.firstChild;
+        if (n2 && el.parentNode) { n2.__llanoJ = j; el.parentNode.replaceChild(n2, el); }
+      }
+    } catch (eOther) { }
     try { hydrateRents(nc.parentNode || document); } catch (e2) { }
     try { nc.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e3) { }
   }
