@@ -80,11 +80,7 @@
       });
       return;
     }
-    if (navigator.share && !isMobile()) {
-      // PC 일부 브라우저(엣지 등)는 공유 시트를 지원 — 지원하면 그대로 사용
-      navigator.share(payload).catch(function () { fallbackCopy(); });
-      return;
-    }
+    // PC·데스크톱은 OS 공유창이 떠도 카카오톡으로 바로 가지 않으므로 복사+토스트로 안내합니다.
     fallbackCopy();
   }
 
