@@ -82,7 +82,11 @@
 
   function queryParts(geo) {
     geo = geo || {};
-    return { dong: dongTokens(geo.emd || geo.dong || ''), jibun: normJibun(geo.jibun || '') };
+    /* geo.dong 은 '다시면 회진리'처럼 리까지 담고, geo.emd 는 '다시면'만 담는 경우가 있습니다.
+       더 좁은 쪽(dong)을 먼저 씁니다. */
+    var d = dongTokens(geo.dong || '');
+    if (!d.length) d = dongTokens(geo.emd || '');
+    return { dong: d, jibun: normJibun(geo.jibun || '') };
   }
 
   function dongOk(qDong, cDong) {
