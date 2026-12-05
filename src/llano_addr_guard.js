@@ -173,7 +173,12 @@
       au.matched = kept.length;
       var nDrop = dropped.length + (detDropped ? 1 : 0);
       if (nDrop) {
-        au.reviewed = num(au.reviewed) + nDrop;
+        /* 같은 사건을 목록과 상세에서 두 번 세지 않습니다. */
+        var seen = {};
+        dropped.forEach(function (x) { if (x && x.caseNo) seen[x.caseNo] = 1; });
+        if (detDropped && det && det.caseNo) seen[det.caseNo] = 1;
+        var uniq = Object.keys(seen).length || nDrop;
+        au.reviewed = Math.max(num(au.reviewed), uniq);
         au.note = '주소(동·리·번지)가 다른 경매 물건 ' + au.reviewed + '건은 이 물건의 경매가 아니어서 표시하지 않았습니다.';
       }
       if (!kept.length && !det) {
@@ -230,8 +235,10 @@
         s.count = 0; s.avg = 0; s.median = 0; s.min = 0; s.max = 0;
         s.perPyeong = 0; s.avgArea = 0;
         s.recent = s.dongRows.slice(0, 8);
-        s.reason = '해당 동·리 최근 6개월 거래 없음 (시·군·구 참고 ' + num(s.sggRef.count) + '건)';
-        notes.push({ label: s.sggRef.label, key: key, count: num(s.sggRef.count) });
+        s.reason = inDong === 0
+          ? '해당 동·리 최근 6개월 거래 없음 (시·군·구 참고 ' + num(s.sggRef.count) + '건)'
+          : '시·군·구 전체 ' + num(s.sggRef.count) + '건 — 다른 동·리 자료가 섞여 있어 이 물건 시세로 쓰지 않았습니다';
+        notes.push({ label: s.sggRef.label, key: key, count: num(s.sggRef.count), inDong: inDong, reason: s.reason });
       });
     }
 
@@ -249,7 +256,7 @@
           return true;
         });
         notes.forEach(function (n) {
-          sm.lines.push(n.label + ' ' + (dongTxt || '이 주소') + ' — 해당 동·리 최근 6개월 개별 거래 없음 (시·군·구 전체 ' + n.count + '건은 참고값)');
+          sm.lines.push(n.label + ' ' + (dongTxt || '이 주소') + ' — ' + n.reason);
         });
       }
       if (sm && Array.isArray(sm.sources)) {
@@ -269,12 +276,19 @@
 
   /* 이 주소에서 '다른 동·리' 자료를 걷어 냈으면 안내 문장을 돌려줍니다. */
   function scopeNote(j) {
-    var t = (j && j.trades) || {}, out = [];
+    var t = (j && j.trades) || {}, none = [], mixed = [];
     Object.keys(t).forEach(function (k) {
       var s = t[k];
-      if (s && s.scope === 'sgg' && s.sggRef) out.push(s.sggRef.label + ' ' + num(s.sggRef.count) + '건');
+      if (!s || s.scope !== 'sgg' || !s.sggRef) return;
+      if (s.sameJibun && num(s.sameJibun.count)) return;   /* 같은 지번 자료가 있으면 그게 먼저 보입니다 */
+      var label = s.sggRef.label || LABELS[k] || k;
+      if (num(s.sggRef.inDong) === 0) none.push(label + ' ' + num(s.sggRef.count) + '건');
+      else mixed.push(label + ' ' + num(s.sggRef.count) + '건');
     });
-    return out.length ? '해당 동·리 최근 6개월 거래 없음 (시·군·구 참고 ' + out.join(' · ') + ')' : '';
+    var out = [];
+    if (none.length) out.push('해당 동·리 최근 6개월 거래 없음 (시·군·구 참고 ' + none.join(' · ') + ')');
+    if (mixed.length) out.push('시·군·구 전체 자료 포함(' + mixed.join(' · ') + ') — 다른 동·리 값이라 이 물건 시세로 쓰지 않았습니다');
+    return out.join(' · ');
   }
 
   /* ───────── ④ 페이지의 /lookup 요청·응답에 자동 적용 ───────── */
