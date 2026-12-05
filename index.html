@@ -15987,24 +15987,23 @@ button.ao-b-btn{border:0;font-family:inherit;line-height:1.2;cursor:pointer}
     });
   }
   function onShareError(err) {
-    if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+    if (err && err.name === 'AbortError') return;   /* 사용자가 공유를 취소한 경우 */
     fallbackShare();
   }
   function shareGuide() {
     var canFiles = navigator.canShare ? function (f) { try { return navigator.canShare({ files: [f] }); } catch (e) { return false; } } : null;
-    if (!navigator.share || !canFiles) { fallbackShare(); return; }
-    if (guideFile) {
-      if (canFiles(guideFile)) {
-        navigator.share({ files: [guideFile], title: SHARE_TITLE, text: SHARE_TEXT }).catch(onShareError);
-      } else { fallbackShare(); }
-      return;
+    /* 이미지가 아직 준비되지 않았으면 공유 시트를 기다리게 하지 않고 바로 복사+저장으로 안내 */
+    if (!navigator.share || !canFiles || !guideFile) { fallbackShare(); return; }
+    if (canFiles(guideFile)) {
+      navigator.share({ files: [guideFile], title: SHARE_TITLE, text: SHARE_TEXT }).catch(onShareError);
+    } else {
+      fallbackShare();
     }
-    getGuideFile().then(function (f) {
-      if (canFiles(f)) {
-        navigator.share({ files: [f], title: SHARE_TITLE, text: SHARE_TEXT }).catch(onShareError);
-      } else { fallbackShare(); }
-    }).catch(fallbackShare);
   }
+  /* 앱을 열어 둔 사이 미리 받아, 공유 버튼 한 번에 바로 공유 시트가 뜨게 합니다. */
+  function preloadGuide() { getGuideFile().catch(function () {}); }
+  if (document.readyState === 'complete') setTimeout(preloadGuide, 900);
+  else window.addEventListener('load', function () { setTimeout(preloadGuide, 900); });
 
   /* ---------- 저장·공유 버튼(모달 · #board-s7 · 앱 설치 모달 공통) ---------- */
   document.addEventListener('click', function (e) {
