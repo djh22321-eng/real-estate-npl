@@ -716,6 +716,16 @@
   }
 
   /* ───────────── 리포트 조립 ───────────── */
+  /* 같은 지번 중위 거래액을 그대로 쓴 경우(면적 곱과 차이) — 산출 근거를 정직하게 보충 */
+  function totalNote(c) {
+    if (!c.hasAI || c.ap.method !== 'resi' || !c.resi || c.resi.level !== 'jibun') return '';
+    var med = num(c.resi.stat && c.resi.stat.median);
+    var calc = (c.perPyeong && c.areaValue) ? Math.round(c.perPyeong * (c.areaValue / PYEONG) / 10000) * 10000 : 0;
+    if (!med || !calc) return '';
+    if (Math.abs(med - calc) / med < 0.05) return '';
+    return '※ 같은 지번 최근 거래의 <b>중위 거래액 ' + won(med) + '</b>을 우선 적용했습니다 (평당가 × 면적 계산값 ' + won(calc) + ').';
+  }
+
   function html(j, opt) {
     opt = opt || {};
     if (!j || j.ok !== true) return '';
@@ -778,6 +788,7 @@
           '<div class="lr-sum-m">표본 <b>' + comma(cntAll) + '건</b>' + (same ? ' (같은 지번 ' + same + '건)' : '') +
             ' · 신뢰도 <b>' + esc(c.conf) + '</b> · 적용면적 <b>' + m2(c.areaValue) + '</b>' + (c.areaLabel ? ' (' + esc(c.areaLabel) + ')' : '') + '</div>' +
           (c.conf === '하' ? '<div class="lr-sum-n">' + esc(ap.confidenceNote || '') + '</div>' : '') +
+          (totalNote(c) ? '<div class="lr-sum-n">' + totalNote(c) + '</div>' : '') +
         '</div>';
     } else {
       sumBox = '<div class="lr-sum lr-sum-x">' +
