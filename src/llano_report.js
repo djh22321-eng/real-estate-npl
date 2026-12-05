@@ -176,7 +176,7 @@
       '</tbody></table>' +
       (opt.compact ? '' :
       '<div class="lr-sec"><b>③ 주변 시세 범위</b><span>같은 동 최근 거래 평당가 최저~최고 (중위)</span></div>' +
-      '<table class="lr-t"><thead><tr><th>구분</th><th class="r">최저</th><th class="r">중위</th><th class="r">최고</th></tr></thead><tbody>' +
+      '<table class="lr-t lr-rng"><thead><tr><th>구분</th><th class="r">최저</th><th class="r">중위</th><th class="r">최고</th></tr></thead><tbody>' +
       rangeRow(resiLabel + ' (주거)', resi ? resi.t : null, resi) +
       rangeRow('토지', land, null) +
       rangeRow('상업·업무용', nrg, null) +
@@ -264,6 +264,8 @@
       '.lr-dambo{background:#237F38;color:#fff;border:0;border-radius:9px;padding:11px 16px;font-size:13.5px;font-weight:900;cursor:pointer}',
       '.lr-dambo:hover{background:#1B6B2E}',
       '.lr-lite-card{border:1px solid #E2E8F0;border-radius:12px;background:#fff;padding:10px 12px;margin:10px 0}',
+      'table.lr-t.lr-rng th:first-child{width:34%}',
+      'table.lr-t.lr-rng td:nth-child(n+2){width:22%}',
       /* ── A4 1장 인쇄 ── */
       '#llano-rpt-print{display:none}',
       '@media print{',
@@ -278,7 +280,7 @@
       'html.lr-printmode #llano-rpt-print .lr-ai-v{font-size:20pt}',
       'html.lr-printmode #llano-rpt-print .lr-sec{margin:5px 0 3px}',
       'html.lr-printmode #llano-rpt-print table.lr-t{margin-bottom:2px}',
-      'html.lr-printmode #llano-rpt-print table.lr-t th,html.lr-printmode #llano-rpt-print table.lr-t td{padding:2.5px 5px;font-size:8.4pt}',
+      'html.lr-printmode #llano-rpt-print table.lr-t th,html.lr-printmode #llano-rpt-print table.lr-t td{padding:3.4px 6px;font-size:9.2pt}',
       'html.lr-printmode #llano-rpt-print .lr-ai{padding:7px 9px;margin-bottom:6px}',
       'html.lr-printmode #llano-rpt-print .lr-ai-b{font-size:8.2pt}',
       'html.lr-printmode #llano-rpt-print .lr-ai-n{font-size:7.4pt}',

@@ -9405,6 +9405,25 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           var kind = blKindOf(j);
           blSetType(kind);
           var area = (u && u.unitArea) ? Number(u.unitArea) : 0;
+          /* 2026-12-05 : 상업·업무용·토지는 아파트 동 전체 시세 대신 LLANO AI 추정 감정가를 담보 시세로 넣습니다.
+             (연면적 2만㎡ 상가에 같은 동 아파트 중위 14.5억이 들어가면 한도가 크게 틀어집니다) */
+          var aiAp = j && j.aiAppraisal;
+          if (aiAp && aiAp.total && (aiAp.method === 'nrg' || aiAp.method === 'land')) {
+            blSetType(aiAp.method === 'land' ? '토지' : '상가');
+            var aiPrice = Math.round(aiAp.total);
+            var aiEl = $('#blPrice');
+            if (aiEl) aiEl.value = aiPrice.toLocaleString('ko-KR');
+            blAutoPrice = String(aiPrice);
+            var aiHint = $('#blPriceHint');
+            if (aiHint) aiHint.innerHTML = 'LLANO AI 추정 감정가 · 평당 ' + Math.round(aiAp.perPyeong / 10000).toLocaleString('ko-KR') + '만원 (' + (aiAp.methodLabel || '실거래') + ' 추정)';
+            blMsgSet('ok', '<b>LLANO AI 추정 감정가 ' + wonShort(aiPrice) + '을 담보 시세로 넣었습니다.</b> ' +
+              esc(aiAp.basis || '') + ' <em style="font-style:normal;color:#475569">(신뢰도 ' + esc(aiAp.confidence || '') + ')</em> — ' +
+              '아파트 실거래 대신 이 건물의 <b>상업·업무용·토지 실거래</b>로 계산한 값입니다. 아래 1금융·2금융·단기·개인 사채 한도와 월 이자를 이 금액으로 다시 계산했습니다. ' +
+              '<span style="font-weight:700">감정평가사 감정가가 아니므로 실제 한도와 다를 수 있습니다 — 시세를 직접 고칠 수 있습니다.</span>' + blLinks(addr));
+            calcLoan();
+            done();
+            return;
+          }
           var linesAll = ((j && j.summary && j.summary.lines) || []).slice(0, 5);
           var aptTk = blPickTrade(j, area, '아파트');
           var aptSame = !!(aptTk && aptTk.median && (aptTk.level === 'unit' || aptTk.level === 'jibun' || aptTk.level === 'jibun-pp'));
@@ -15817,7 +15836,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261205d" defer></script>
+<script src="./src/llano_report.js?v=20261205e" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
