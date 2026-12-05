@@ -226,10 +226,12 @@
 
   function markInstalled(done) {
     installed = !!done;
+    // 이미 설치된 기기에서는 '설치하기' 버튼을 중복으로 바꿔 달지 않고 숨깁니다(2026-12-05).
     $$('[data-pwa-install]').forEach(function (b) {
       var card = b.closest('.appdl');
       if (card) card.classList.add('appdl-done');
-      if (b.classList.contains('appdl-btn')) b.innerHTML = '✅ 설치됨 · 앱으로 열기';
+      b.setAttribute('aria-hidden', 'true');
+      b.style.display = 'none';
     });
   }
 

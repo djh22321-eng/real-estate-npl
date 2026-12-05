@@ -40,7 +40,7 @@
 .appdl-tx h3{font-size:20px;line-height:1.35;margin:9px 0 5px;letter-spacing:-.02em;font-weight:800;color:#fff}
 .appdl-tx p{font-size:14px;line-height:1.65;color:rgba(255,255,255,.95);margin:0}
 .appdl-tx p b{color:#fff;font-weight:800}
-.appdl-btns{flex:0 0 auto;display:flex;flex-direction:column;gap:9px;min-width:196px}
+.appdl-btns{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;min-width:0;max-width:250px}
 .appdl-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;
   border-radius:11px;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.01em;
@@ -102,8 +102,10 @@
   .appdl-in{flex-wrap:wrap;gap:16px;padding:20px}
   .appdl-ic{width:62px;height:62px;border-radius:15px}
   .appdl-tx h3{font-size:17.5px}
-  .appdl-btns{width:100%;min-width:0;flex-direction:row;flex-wrap:wrap;gap:8px}
-  .appdl-btn{flex:1 1 calc(50% - 4px);height:44px;font-size:13.5px}
+  .appdl-btns{width:100%;min-width:0;max-width:none;flex-direction:column;gap:7px}
+  .appdl-btn{width:100%;height:44px;font-size:14px}
+  .appdl-chips{gap:6px}
+  .appdl-chip{flex:1;height:34px;font-size:12px}
   .appdl-foot{width:100%}
 }
 
@@ -113,13 +115,23 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 }
 .appdl-btn.share:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
-.appdl-btns{min-width:212px}
+.appdl-btns{max-width:250px}
 .appdl-tag.weekend{background:linear-gradient(135deg,#FFE9A8,#FFD24D);color:#5A3B00;border-color:#FFD24D;font-weight:900}
 .appdl-tx p .hl{color:#FFF6C9;font-weight:900}
 
-/* 배너 아이콘 다운로드 — 공유 버튼과 구분되는 보조 버튼 */
-.appdl-btn.icon-dl{font-size:13.5px}
-.appdl-btn.icon-dl:before{content:"";}
+/* 배너 보조 칩 — 폭을 넓히지 않는 작은 버튼 (2026-12-05) */
+.appdl-chips{display:flex;gap:6px;flex-wrap:wrap}
+.appdl-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 10px;
+  border-radius:9px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.12);color:#EAF7EF;
+  font-family:inherit;font-size:11.8px;font-weight:800;letter-spacing:-.01em;text-decoration:none;cursor:pointer;white-space:nowrap;
+  transition:background .12s,transform .12s;
+}
+.appdl-chip:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.appdl-play-link{display:block;text-align:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.72);text-decoration:underline;margin-top:1px}
+.appdl-play-link:hover{color:#fff}
+/* 이미 설치된 기기 — 중복 '앱으로 열기' 버튼을 남기지 않고 설치 버튼만 숨깁니다 */
+.appdl.appdl-done [data-pwa-install]{display:none!important}
 
 /* 설치 모달 안 공유·아이콘 다운로드 */
 .pwa-share-row{display:flex;gap:8px;margin-top:14px}
