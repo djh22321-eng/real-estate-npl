@@ -26,6 +26,7 @@
   API_BASE = 'https://llano-api.djh22321.workers.dev';
 
   /* 계산 가정 — 실측값이 아닙니다. 화면에도 그대로 표기합니다. */
+  var PRINTING = false;
   var A = {
     ltv: 60, rate: 4.5, months: 8, acq: 4.6, fee: 1.4,
     evict: 5000000, sellRate: 0.5, salePct: 89, roi: 20, jeonseRate: 3.5
@@ -786,7 +787,7 @@
         ['거래 범위', (num(s.min) ? wonS(s.min) : '—') + ' ~ ' + (num(s.max) ? wonS(s.max) : '—'), 'val'],
         ['거래 건수', comma(num(s.count)) + '건 <span class="mini">' + esc(String(s.from || '').slice(0, 4)) + '.' + esc(String(s.from || '').slice(4, 6)) + '~' + esc(String(s.to || '').slice(0, 4)) + '.' + esc(String(s.to || '').slice(4, 6)) + '</span>'],
         ['중위 평당', perPyeongTxt(s.perPyeong)],
-        ['전세 참고', c.type === 'resi' ? ('<span data-lr-rentsum="1">' + (c.rents ? rentSumTxt(c.rents) : '전세 실거래 조회 중…') + '</span>') : '<span class="mini">' + (c.type === 'land' ? '토지는 전세 개념 없음(임대차는 현장 확인)' : '상업·업무용은 호실 임대차로 확인') + '</span>', 'val']
+        ['전세 참고', c.type === 'resi' ? ('<span data-lr-rentsum="1">' + (c.rents ? rentSumTxt(c.rents) : (PRINTING ? '전세 실거래 미조회 — 국토부 실거래가 확인' : '전세 실거래 조회 중…')) + '</span>') : '<span class="mini">' + (c.type === 'land' ? '토지는 전세 개념 없음(임대차는 현장 확인)' : '상업·업무용은 호실 임대차로 확인') + '</span>', 'val']
       ]);
     } else {
       right = kvTable([[(TYPE_META[c.type] || {}).label + ' 실거래', noData('최근 6개월 신고 없음 · 국토부 실거래가에서 확인')]]);
@@ -1245,7 +1246,7 @@
     if (c && c.type === 'resi' && !rentsCache[rentKey(c)]) {
       var done = false;
       var go = function () { if (done) return; done = true; printNow(j, mode, kind); };
-      setTimeout(go, 2200);
+      setTimeout(go, 4500);
       fetchRents(c).then(go).catch(go);
       return;
     }
@@ -1253,6 +1254,7 @@
   }
   function printNow(j, mode, kind) {
     ensureCss();
+    PRINTING = true;
     var root = document.getElementById(PRINT_ID);
     if (!root) {
       root = document.createElement('div');
@@ -1264,6 +1266,7 @@
     var done = function () {
       document.documentElement.classList.remove('rp-printmode');
       root.innerHTML = '';
+      PRINTING = false;
       global.removeEventListener('afterprint', done);
     };
     global.addEventListener('afterprint', done);
