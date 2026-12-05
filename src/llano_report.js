@@ -27,7 +27,7 @@
     var neg = n < 0; var a = Math.abs(n);
     var eok = Math.floor(a / 100000000);
     var man = Math.round((a % 100000000) / 10000);
-    var t = eok && man ? eok + '억 ' + comma(man) + '만' : (eok ? eok + '억' : comma(man) + '만');
+    var t = eok && man ? comma(eok) + '억 ' + comma(man) + '만' : (eok ? comma(eok) + '억' : comma(man) + '만');
     return (neg ? '-' : '') + t + '원';
   }
   function perPyeongTxt(v) {
