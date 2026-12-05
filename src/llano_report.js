@@ -67,7 +67,12 @@
   }
   function m2(v) {
     var n = num(v);
-    return n ? comma(Math.round(n * 100) / 100) + '㎡' : '—';
+    if (!n) return '—';
+    var r = Math.round(n * 100) / 100;
+    var str = r.toFixed(Math.abs(r - Math.round(r)) < 1e-9 ? 0 : 2).replace(/\.?0+$/, function (x) { return x.indexOf('.') === 0 ? '' : x; });
+    var parts = str.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.') + '㎡';
   }
   function pyung(v) {
     var n = num(v);
@@ -328,6 +333,11 @@
     var st = mainStat(c);
     if (st && num(st.stat.median)) return { v: num(st.stat.median), label: st.label + ' 실거래 중위', assumed: false };
     return { v: 0, label: '조회 데이터 없음', assumed: false };
+  }
+  function tradeMedian(c) {
+    var st = mainStat(c);
+    if (st && num(st.stat.median)) return { v: num(st.stat.median), label: st.label + ' 실거래 중위' };
+    return { v: 0, label: '실거래 없음' };
   }
   function marketValue(c) {
     if (c.hasAI) return { v: c.total, label: 'AI 추정 시세' };
@@ -727,10 +737,8 @@
     if (!st) return '';
     var s = st.stat, rows = recentRows(c, st);
     var ps = [];
-    if (st.key === 'land') {
-      if (num(s.perPyeongMin) && num(s.perPyeongMax)) ps = [num(s.perPyeongMin), num(s.perPyeong), num(s.perPyeongMax)];
-      else if (num(s.perPyeongP25) && num(s.perPyeongP75)) ps = [num(s.perPyeongP25), num(s.perPyeong), num(s.perPyeongP75)];
-    }
+    if (num(s.perPyeongMin) && num(s.perPyeongMax)) ps = [num(s.perPyeongMin), num(s.perPyeong) || num(s.perPyeongP25), num(s.perPyeongMax)];
+    else if (num(s.perPyeongP25) && num(s.perPyeongP75)) ps = [num(s.perPyeongP25), num(s.perPyeong), num(s.perPyeongP75)];
     if (!ps.length) {
       var arr = rows.map(function (r) { return num(r.perPyeong) || (num(r.area) ? num(r.amount) / (num(r.area) / PYEONG) : 0); }).filter(function (x) { return x > 0; });
       if (arr.length) { arr.sort(function (a, b) { return a - b; }); ps = [arr[0], num(s.perPyeong) || arr[Math.floor(arr.length / 2)], arr[arr.length - 1]]; }
@@ -800,7 +808,7 @@
       '<span class="b"><a href="' + esc(eum) + '" target="_blank" rel="noopener">🗺️ 토지이음 열기 ↗</a></span></div>';
   }
   function fairTable(c) {
-    var mv = marketValue(c), bp = basePrice(c);
+    var mv = tradeMedian(c), bp = basePrice(c);
     var rows = [];
     rows.push(['AI 감정가 (자체 추정)', c.hasAI ? '<b>' + won(c.total) + '</b>' : noData('산출 보류 — 면적·실거래 확인 필요'), 'num']);
     rows.push(['보수적 매도가 (시세 × ' + A.salePct + '%)', c.hasAI ? won(c.total * A.salePct / 100) + ' <span class="mini">가정</span>' : '—', 'num']);
@@ -1099,7 +1107,12 @@
 
   function footHtml(c) {
     var j = c.j || {};
-    var srcs = (j.summary && j.summary.sources) ? j.summary.sources.slice(0, 5).join(' · ') : '';
+    var srcAll = (j.summary && j.summary.sources) ? j.summary.sources.slice() : [];
+    var keep = c.type === 'nrg' ? /상업|업무|건축물대장|온비드|AI 추정/
+      : (c.type === 'land' ? /토지|건축물대장|AI 추정|온비드/ : /아파트|연립|오피스텔|전월세|건축물대장|AI 추정/);
+    var srcPick = srcAll.filter(function (x) { return keep.test(String(x)); });
+    if (!srcPick.length) srcPick = srcAll;
+    var srcs = srcPick.slice(0, 4).join(' · ');
     return '<div class="rp-foot"><b>출처</b> ' + esc(srcs || '국토교통부 실거래가 · 건축물대장(건축HUB) · 온비드/경매마당 · LLANO AI 추정 모델') +
       ' · 조회 기준 ' + esc(ymdOf(j.fetchedAt) || '') + ' · LLANO Discovery' +
       '<br>본 리포트는 공개 실거래·건축물대장·매각공고를 정리한 <b>분석 자료</b>이며, 법률 대리·중개·투자자문이 아닙니다. ' +
@@ -1134,7 +1147,7 @@
       '</div></div>';
 
     var d = c.d || {};
-    var bp = basePrice(c), mv = marketValue(c);
+    var bp = basePrice(c), mv = tradeMedian(c);
     var deal;
     if (c.auction && c.hasAI && num(d.low)) {
       var pf = calcDeal(num(d.low), Math.round(c.total * A.salePct / 100));
