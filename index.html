@@ -2069,8 +2069,24 @@ small{font-size:13px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="라노 LLANO">
 <link rel="stylesheet" href="./src/pwa-install.css?v=20261205a">
+<!-- 2026-12-05 : 인쇄 공통 — 체크박스가 'on' 글자로 찍히지 않게 네이티브 위젯을 끄고 상자만 그립니다. -->
+<style id="llano-print-fix-20261205">
+@media print{
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:11px;height:11px;border:1px solid #333;background:#fff;border-radius:2px;vertical-align:middle;box-sizing:border-box}
+  input[type=checkbox]:checked{background:#333}
+  table{page-break-inside:auto}
+  tr{page-break-inside:avoid}
+}
+</style>
 <!-- 2026-12-05 : 주소 붙여쓰기 정규화 + 경매·실거래 '다른 동·리' 차단 (회진리56 → 회진리 56) -->
-<script src="./src/llano_addr_guard.js?v=20261205j"></script>
+<script src="./src/llano_addr_guard.js?v=20261205n"></script>
+<script id="llano-errlog-20261205">
+/* 2026-12-05 : 화면 검수용 — 페이지에서 난 스크립트 오류를 window.__LLANO_ERRORS 에만 남깁니다(서버 전송 없음). */
+(function(){ try{ window.__LLANO_ERRORS = window.__LLANO_ERRORS || [];
+window.addEventListener('error', function(e){ try{ window.__LLANO_ERRORS.push(String((e && e.message) || 'error') + ' @' + String((e && e.filename) || '') + ':' + String((e && e.lineno) || '')); }catch(x){} });
+window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_ERRORS.push('promise: ' + String((e && e.reason && (e.reason.message || e.reason)) || '')); }catch(x){} });
+}catch(e){} })();
+</script>
 </head>
 <body data-sec="hub">
 <header class="topbar" id="publicTopbar">
@@ -15938,7 +15954,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261205k" defer></script>
+<script src="./src/llano_report.js?v=20261205n" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
@@ -16269,5 +16285,94 @@ button.ao-b-btn{border:0;font-family:inherit;line-height:1.2;cursor:pointer}
 })();
 </script>
 
+<!-- 2026-12-05 : 히어로 '주소별검색'(#hubQ → #hubGo) · 법원별검색 주소 입력 연결
+     — 주소를 넣고 검색하면 주소·5종 팩트조회(1단계)로 넘겨 건축물대장·실거래·리서치 리포트를 바로 띄웁니다. -->
+<script id="hub-addr-wire-20261205">
+(function () {
+  'use strict';
+  function looksAddr(q) {
+    if (!q) return false;
+    if (/(타경|타채|타합)/.test(q)) return true;
+    if (/(시|도|군|구|읍|면|동|리)\s*\d/.test(q)) return true;      /* 부평동 123 / 회진리56 */
+    if (/\d+\s*(번지|-\s*\d+)/.test(q)) return true;
+    if (/(로|길)\s*\d/.test(q)) return true;                        /* 테헤란로 152 */
+    return false;
+  }
+  function gotoFact(q) {
+    var v = String(q || '').trim();
+    if (!v) return false;
+    var sec = document.querySelector('[data-bp="s2"]');
+    if (sec) { try { sec.click(); } catch (e) { } }
+    if (!document.getElementById('f1Addr') && location.hash !== '#board-s2') {
+      try { location.hash = '#board-s2'; } catch (e) { }
+    }
+    var tries = 0;
+    var fill = function () {
+      tries++;
+      var inp = document.getElementById('f1Addr');
+      var run = document.getElementById('f1Run');
+      var out = document.getElementById('f1Out');
+      if (inp) {
+        inp.value = v;
+        try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
+      }
+      if (run && out && !out.querySelector('.f1-head,.f1-load,.f1-warn')) {
+        try { run.click(); } catch (e) { }
+      }
+      if (tries < 6) setTimeout(fill, 350);
+      if (tries >= 2 && out) { try { out.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }
+    };
+    setTimeout(fill, 120);
+    return true;
+  }
+  function wire() {
+    var hq = document.getElementById('hubQ');
+    var hg = document.getElementById('hubGo');
+    if (hg && !hg.dataset.wired20261205) {
+      hg.dataset.wired20261205 = '1';
+      hg.addEventListener('click', function (e) {
+        e.preventDefault();
+        var v = hq ? String(hq.value || '').trim() : '';
+        if (!v) { if (hq) hq.focus(); return; }
+        gotoFact(v);
+      });
+    }
+    if (hq && !hq.dataset.wired20261205) {
+      hq.dataset.wired20261205 = '1';
+      hq.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (hg) hg.click();
+      });
+    }
+    /* 법원별검색 탭에 주소를 넣은 경우 — 경매 목록(0건) 대신 팩트조회 리포트로 */
+    var cg = document.getElementById('aoCourtGo');
+    var cq = document.getElementById('aoCourtQ');
+    if (cq && !cq.dataset.wiredAddr20261205) {
+      cq.dataset.wiredAddr20261205 = '1';
+      cq.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var v = String(cq.value || '').trim();
+        if (!looksAddr(v)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        gotoFact(v);
+      }, true);
+    }
+    if (cg && !cg.dataset.wiredAddr20261205) {
+      cg.dataset.wiredAddr20261205 = '1';
+      cg.addEventListener('click', function (e) {
+        var v = cq ? String(cq.value || '').trim() : '';
+        var sido = document.getElementById('aoSido');
+        if (!v || (sido && String(sido.value || '').trim()) || !looksAddr(v)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        gotoFact(v);
+      }, true);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+  window.addEventListener('hashchange', function () { setTimeout(wire, 80); });
+})();
+</script>
 </body>
 </html>

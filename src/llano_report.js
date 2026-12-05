@@ -256,6 +256,10 @@
     return null;
   }
 
+  function areaLabel0(ap, unit, userCalc) {
+    if (userCalc) return '대지면적(직접 입력)';
+    return ap.areaLabel || (unit ? '전용면적' : '');
+  }
   function ctxOf(j, opt) {
     opt = opt || {};
     var t = j.trades || {};
@@ -271,14 +275,24 @@
     var d = auctionOf(j, opt, geo, b, geo.jibun);
     var total = num(ap.total);
     var areaValue = num(ap.areaValue) || (unit ? num(unit.unitArea) : 0);
+    /* 2026-12-05 : 대지면적을 공공데이터에서 못 받은 토지 — 사용자가 직접 넣은 면적(㎡)이 있으면
+       같은 동·시군구 토지 중위 평당가 × 입력 면적으로 AI 추정 감정가를 계산합니다.
+       (입력 전에는 절대 임의 면적을 만들지 않고 '대지면적 확인 후 입력 시 즉시 계산'으로 둡니다) */
+    var userArea = num(j._userAreaSqm);
+    var userCalc = !!(userArea > 0 && num(ap.perPyeong) > 0 && !num(ap.total));
+    if (userCalc) {
+      total = Math.round(num(ap.perPyeong) * (userArea / PYEONG));
+      areaValue = userArea;
+    }
     return {
       j: j, opt: opt, type: type, kind: d ? 'auction' : type, auction: !!d,
       t: t, geo: geo, b: b, recap: recap, unit: unit,
       ap: ap, resi: resi, land: t.land || null, nrg: t.nrg || null,
       addr: jibunAddr || j.addr || '', jibunAddr: jibunAddr, roadAddr: roadAddr,
       total: total, perPyeong: num(ap.perPyeong), areaValue: areaValue,
-      areaLabel: ap.areaLabel || (unit ? '전용면적' : ''),
-      hasAI: !!(total && ap.ok !== false), conf: conf(ap.confidence),
+      areaLabel: areaLabel0(ap, unit, userCalc),
+      areaUser: userArea, userCalc: userCalc, areaSrc: userCalc ? 'user' : '',
+      hasAI: !!(total && (ap.ok !== false || userCalc)), conf: conf(ap.confidence),
       d: d, npl: j.npl || null,
       rents: j.rents || rentsCache[String(jibunAddr) + '|' + String((resi && resi.key) || 'apt')] || null,
       ol: j.officialLandPrice || {},
@@ -760,14 +774,33 @@
       return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">자체 모델</span></div>' +
         '<div class="val" style="font-size:15px;color:#a83226">산출 보류</div>' +
         '<div class="f">' + esc(ap.basis || '면적·실거래 자료가 부족해 금액을 계산하지 않았습니다.') + '</div>' +
-        (ap.perPyeong ? '<p class="rp-note">같은 동 참고 평당 <b>' + perPyeongTxt(ap.perPyeong) + '</b> — 면적이 확인되면 바로 계산됩니다.</p>' : '') + '</div>';
+        (ap.perPyeong ? '<p class="rp-note">같은 동 참고 평당 <b>' + perPyeongTxt(ap.perPyeong) + '</b> — 아래에 대지면적을 넣으면 바로 계산됩니다.</p>' : '') +
+        areaInputBox(c) + '</div>';
     }
-    return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">' + src + '</span></div>' +
+    var basisTxt = ap.basis || '';
+    if (c.userCalc) basisTxt = '대지면적 ' + m2(c.areaValue) + '를 직접 입력해 ' + perPyeongTxt(c.perPyeong) + ' × 면적으로 계산했습니다. ' + basisTxt;
+    return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">' + (c.userCalc ? '면적 직접 입력' : src) + '</span></div>' +
       '<div class="val">' + won(c.total) + '</div>' +
-      '<div class="f">' + esc(ap.basis || '') + '</div>' +
+      '<div class="f">' + esc(basisTxt) + '</div>' +
       '<p class="rp-note">산출 방식 <b>' + esc(ap.methodLabel || '자체 모델') + '</b> · 신뢰도 <b>' + esc(c.conf) + '</b> · 표본 ' + comma(num(ap.sample && ap.sample.count)) + '건' +
       (num(ap.sample && ap.sample.sameJibun) ? ' (같은 지번 ' + comma(ap.sample.sameJibun) + '건)' : '') +
       ' · 감정평가사 감정가가 아닌 <b>추정치</b>입니다.</p></div>';
+  }
+  /* 대지면적 입력칸 — 공공데이터에 면적이 없을 때만. 입력 전에는 금액을 만들지 않습니다. */
+  function areaInputBox(c) {
+    if (c.hasAI) return '';
+    var pp = num(c.ap && c.ap.perPyeong);
+    if (!(pp > 0)) return '';
+    var land = (c.type === 'land');
+    return '<div class="rp-area" data-rp-area="1">' +
+      '<div class="rp-area-h">📐 ' + (land ? '대지면적' : '전용면적') + '을 넣으면 <b>AI 추정가를 바로 계산</b>합니다</div>' +
+      '<div class="rp-area-r">' +
+      '<input type="number" min="1" step="0.1" inputmode="decimal" class="rp-area-in" data-rp-area-in placeholder="' + (land ? '예: 330' : '예: 84.97') + '" aria-label="' + (land ? '대지면적' : '전용면적') + '">' +
+      '<select class="rp-area-u" data-rp-area-u aria-label="면적 단위"><option value="sqm">㎡</option><option value="pyeong">평</option></select>' +
+      '<button type="button" class="rp-area-go" data-rp-area-go>AI 추정가 계산</button>' +
+      '</div>' +
+      '<div class="rp-area-n" data-rp-area-n>평당 <b>' + perPyeongTxt(pp) + '</b> × 입력 면적 · <b>대지면적 확인 후 입력 시 즉시 계산</b> — 입력 전에는 금액을 만들지 않습니다.</div>' +
+      '</div>';
   }
   function marketSection(c) {
     var st = mainStat(c);
@@ -847,6 +880,7 @@
       else parts.push('AI 추정 시세는 산출되지 않아 감정가·최저가만 제시합니다.');
       parts.push('보수적 매도가는 AI 추정 시세의 ' + A.salePct + '%(' + wonS(c.total * A.salePct / 100) + ')로 잡았습니다. 이 가정이 틀리면 순이익도 달라집니다.');
     } else if (c.hasAI) {
+      if (c.userCalc) parts.push('공공데이터에 대지면적이 없어 직접 입력한 ' + m2(c.areaValue) + '에 평당 ' + perPyeongTxt(c.perPyeong) + '을 곱해 추정했습니다.');
       parts.push(esc(c.ap.basis || ''));
       parts.push('보수적 매도가는 시세의 ' + A.salePct + '%(' + wonS(c.total * A.salePct / 100) + ')로 낮춰 잡았습니다.');
     } else {
@@ -1133,6 +1167,7 @@
       if (gd && gd.sanitize) j = gd.sanitize(j, j.addr || (j.geo && (j.geo.input || j.geo.caseNo)) || '');
     } catch (eG) { /* 무시 */ }
     ensureCss(); bind();
+    try { j.__llanoOpt = opt; } catch (eO) { }
     var c = ctxOf(j, opt);
     var key = String(c.addr);
     try { (global.__LLANO_BY_ADDR = global.__LLANO_BY_ADDR || {})[key] = j; } catch (e0) { }
@@ -1176,12 +1211,13 @@
     } else {
       deal = '<div class="rp-deal" style="border-color:#CBD5E1;background:linear-gradient(180deg,#F8FAFC,#FFFFFF)"><div class="rp-deal-h" style="color:#334155">💰 AI 추정 감정가 · 산출 보류</div>' +
         '<div class="rp-deal-1" style="font-size:13px">' + esc(c.ap.basis || '면적·실거래 자료가 부족해 금액을 계산하지 않았습니다.') + '</div>' +
-        (c.ap.perPyeong ? '<div class="rp-deal-2" style="font-size:13px;border-top-color:#E2E8F0">같은 동 참고 평당 <b style="color:#0F172A;font-size:16px">' + perPyeongTxt(c.ap.peryeong || c.ap.perPyeong) + '</b> — 면적이 확인되면 바로 계산합니다.</div>' : '') + '</div>';
+        (c.ap.perPyeong ? '<div class="rp-deal-2" style="font-size:13px;border-top-color:#E2E8F0">같은 동 참고 평당 <b style="color:#0F172A;font-size:16px">' + perPyeongTxt(c.ap.perPyeong) + '</b> — 면적이 확인되면 바로 계산합니다.</div>' : '') +
+        areaInputBox(c) + '</div>';
     }
 
     var checks = checksOf(c);
     var must = '<div class="rp-must" id="rpMust"><div class="rp-must-h">✅ 의뢰인 필수 체크리스트<em><span class="rp-must-n">0</span>/4 확인</em></div>' +
-      checks.map(function (t) { return '<label class="rp-must-l"><input type="checkbox"><span>' + t + '</span></label>'; }).join('') + '</div>';
+      checks.map(function (t) { return '<label class="rp-must-l"><span class="rp-cb" role="checkbox" aria-checked="false" tabindex="0"></span><span>' + t + '</span></label>'; }).join('') + '</div>';
 
     var s4 = marketSection(c);
     var s5 = profitSection(c);
@@ -1214,11 +1250,32 @@
 
   var RP_BRIEF_CSS = "\n.rp-doc.rp-brief .rp-safe-l,.rp-doc.rp-brief .rp-safe-chk{font-size:11px}\n.rp-doc.rp-brief .rp-deal-1{font-size:12.5px}\n.rp-doc.rp-brief table.rt{font-size:10.4px}\n@media print{\nhtml.rp-printmode #llano-rpt-print .rp-brief{font-size:10.2px;line-height:1.42}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-head h2{font-size:16px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-safe-l,html.rp-printmode #llano-rpt-print .rp-brief .rp-safe-chk{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-1{font-size:11px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-2{font-size:11px}\nhtml.rp-printmode #llano-rpt-print .rp-brief table.rt{font-size:9.2px}\nhtml.rp-printmode #llano-rpt-print .rp-brief table.rt th,html.rp-printmode #llano-rpt-print .rp-brief table.rt td{padding:2.4px 5px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-kpi b{font-size:11px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .ai-box .val{font-size:13px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-note{font-size:8.8px}\n}\n";
 
+  /* 2026-12-05 : 체크박스가 인쇄에서 'on' 글자로 찍히지 않게 ☐ span 으로 그리고,
+     대지면적 입력칸·표 정렬을 보강하는 추가 CSS. */
+  var RP_EXTRA_CSS = [
+    '.rp-doc .rp-cb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-top:2px;border:1.5px solid #B45309;border-radius:3px;background:#fff;font-size:12px;font-weight:900;line-height:1;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+    '.rp-doc .rp-cb.on{background:#B45309;color:#fff}',
+    '.rp-doc .rp-cb.on:before{content:"✓"}',
+    '.rp-doc .rp-must-l{cursor:pointer;-webkit-user-select:none;user-select:none}',
+    '.rp-doc .rp-area{margin:10px 0 2px;border:2px dashed #15803D;border-radius:10px;background:#F7FDF9;padding:11px 13px}',
+    '.rp-doc .rp-area-h{font-size:13.5px;font-weight:900;color:#14532D;letter-spacing:-.01em;line-height:1.45}',
+    '.rp-doc .rp-area-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}',
+    '.rp-doc .rp-area-in{width:150px;max-width:46vw;height:40px;border:1.5px solid #86EFAC;border-radius:8px;padding:0 10px;font-size:15px;font-weight:900;color:#0F172A;background:#fff;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit}',
+    '.rp-doc .rp-area-u{height:40px;border:1.5px solid #86EFAC;border-radius:8px;padding:0 6px;font-size:13.5px;font-weight:900;color:#14532D;background:#fff;font-family:inherit}',
+    '.rp-doc .rp-area-go{height:40px;border:0;border-radius:8px;background:#15803D;color:#fff;font-size:13.5px;font-weight:900;padding:0 14px;cursor:pointer;font-family:inherit}',
+    '.rp-doc .rp-area-go:hover{background:#116232}',
+    '.rp-doc .rp-area-n{margin-top:7px;font-size:12px;font-weight:700;color:#3F6B4F;line-height:1.6}',
+    '.rp-doc .rp-area-err{color:#B91C1C}',
+    '@media print{.rp-doc .rp-area{border-style:solid;background:#F7FDF9;break-inside:avoid;page-break-inside:avoid}',
+    '.rp-doc .rp-cb{width:12px;height:12px;font-size:10px;border-width:1px}',
+    '.rp-doc .rp-area-n{font-size:9.6px}}'
+  ].join('\n');
+
   function ensureCss() {
-    if (document.getElementById(CSS_ID)) return;
+    if (document.getElementById(CSS_ID)) { return; }
     var css = document.createElement('style');
     css.id = CSS_ID;
-    css.textContent = RP_CSS + RP_BRIEF_CSS;
+    css.textContent = RP_CSS + RP_BRIEF_CSS + '\n' + RP_EXTRA_CSS;
     (document.head || document.documentElement).appendChild(css);
   }
 
@@ -1359,7 +1416,31 @@
         return;
       }
       var db = t.closest('[data-lr-dambo]');
-      if (db) { e.preventDefault(); fillDambo(db.closest('[data-lr-card]')); }
+      if (db) { e.preventDefault(); fillDambo(db.closest('[data-lr-card]')); return; }
+      var ag = t.closest('[data-rp-area-go]');
+      if (ag) { e.preventDefault(); applyUserArea(ag.closest('[data-lr-card]')); return; }
+      var cb = t.closest('.rp-cb');
+      if (cb) {
+        e.preventDefault();
+        cb.classList.toggle('on');
+        try { cb.setAttribute('aria-checked', cb.classList.contains('on') ? 'true' : 'false'); } catch (eA) { }
+        var mbox = cb.closest('.rp-must');
+        if (mbox) {
+          var on = mbox.querySelectorAll('.rp-cb.on').length;
+          var all = mbox.querySelectorAll('.rp-cb').length;
+          var cnt = mbox.querySelector('.rp-must-n');
+          if (cnt) cnt.textContent = String(on);
+          mbox.classList.toggle('done', !!all && on === all);
+        }
+        return;
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!e || e.key !== 'Enter' || !e.target || !e.target.closest) return;
+      var inp = e.target.closest('[data-rp-area-in]');
+      if (!inp) return;
+      e.preventDefault();
+      applyUserArea(inp.closest('[data-lr-card]'));
     });
     document.addEventListener('change', function (e) {
       var t = e.target;
@@ -1373,6 +1454,43 @@
       if (cnt) cnt.textContent = String(on);
       box.classList.toggle('done', on === ins.length);
     });
+  }
+
+  /* 대지면적 입력값으로 AI 추정가를 다시 계산해 리포트 전체를 다시 그립니다. */
+  function applyUserArea(card) {
+    if (!card) return;
+    var j = card.__llanoJ
+      || (global.__LLANO_BY_ADDR && global.__LLANO_BY_ADDR[card.getAttribute('data-lr-key')])
+      || global.__LLANO_LAST_LOOKUP || null;
+    if (!j) return;
+    var inp = card.querySelector('[data-rp-area-in]');
+    var sel = card.querySelector('[data-rp-area-u]');
+    var hint = card.querySelector('[data-rp-area-n]');
+    var raw = String((inp && inp.value) || '').replace(/[^0-9.]/g, '');
+    var v = Number(raw);
+    if (!(v > 0)) {
+      if (hint) hint.innerHTML = '<span class="rp-area-err">숫자로 넣어 주세요. 예: 330 (㎡) · 100 (평)</span>';
+      try { if (inp) inp.focus(); } catch (e1) { }
+      return;
+    }
+    var sqm = (sel && sel.value === 'pyeong') ? v * PYEONG : v;
+    sqm = Math.round(sqm * 100) / 100;
+    if (sqm > 33000000) {
+      if (hint) hint.innerHTML = '<span class="rp-area-err">면적이 너무 큽니다. ㎡ 로 다시 확인해 주세요.</span>';
+      return;
+    }
+    j._userAreaSqm = sqm;
+    var opt = j.__llanoOpt || {};
+    var h = html(j, opt);
+    if (!h) return;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = h;
+    var nc = tmp.firstChild;
+    if (!nc) return;
+    nc.__llanoJ = j;
+    card.parentNode.replaceChild(nc, card);
+    try { hydrateRents(nc.parentNode || document); } catch (e2) { }
+    try { nc.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e3) { }
   }
 
   function mount(container, j, opt) {

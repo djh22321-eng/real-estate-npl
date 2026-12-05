@@ -2341,8 +2341,26 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
 <meta name="apple-mobile-web-app-title" content="라노">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="./src/pwa-install.css?v=20261205a">
+<!-- 2026-12-05 : 인쇄 공통 — 체크박스가 'on' 글자로 찍히지 않게 네이티브 위젯을 끄고 상자만 그립니다. -->
+<style id="llano-print-fix-20261205">
+@media print{
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:11px;height:11px;border:1px solid #333;background:#fff;border-radius:2px;vertical-align:middle;box-sizing:border-box}
+  input[type=checkbox]:checked{background:#333}
+  input[type=radio]{-webkit-appearance:none;appearance:none}
+  select{border:1px solid #bbb;background:#fff}
+  table{page-break-inside:auto}
+  tr{page-break-inside:avoid}
+}
+</style>
 <!-- 2026-12-05 : 주소 붙여쓰기 정규화 + 경매·실거래 '다른 동·리' 차단 (회진리56 → 회진리 56) -->
-<script src="./src/llano_addr_guard.js?v=20261205j"></script>
+<script src="./src/llano_addr_guard.js?v=20261205n"></script>
+<script id="llano-errlog-20261205">
+/* 2026-12-05 : 화면 검수용 — 페이지에서 난 스크립트 오류를 window.__LLANO_ERRORS 에만 남깁니다(서버 전송 없음). */
+(function(){ try{ window.__LLANO_ERRORS = window.__LLANO_ERRORS || [];
+window.addEventListener('error', function(e){ try{ window.__LLANO_ERRORS.push(String((e && e.message) || 'error') + ' @' + String((e && e.filename) || '') + ':' + String((e && e.lineno) || '')); }catch(x){} });
+window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_ERRORS.push('promise: ' + String((e && e.reason && (e.reason.message || e.reason)) || '')); }catch(x){} });
+}catch(e){} })();
+</script>
 </head>
 <body>
 <div class="app">
@@ -10378,7 +10396,10 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
     '.ds-risk-l b{color:#9B2C1F}',
     '.ds-risk-chk{margin-top:5px;font-size:13.5px;font-weight:800;color:#475569;line-height:1.55}',
     '.ds-risk-chk b{color:#7A4614}',
-    '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal,.ds-must{display:none!important}}'
+    '@media print{.ds-search,.ds-rights,.ds-regpaste,.ds-reg-modal,.ds-must{display:none!important}}',
+    /* 2026-12-05 : 브라우저 인쇄에서 체크박스가 'on' 글자로 찍히는 문제 — 네이티브 위젯을 끄고 상자만 그립니다. */
+    '@media print{input[type=checkbox]{-webkit-appearance:none;appearance:none;width:11px;height:11px;border:1px solid #333;background:#fff;border-radius:2px;vertical-align:middle}',
+    '@media print{input[type=checkbox]:checked{background:#333}}'
   ].join('\n');
 
   function ensureCss() {
@@ -10929,7 +10950,11 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
     var hint = tradeKind(j);
     var order = hint === 'offi' ? ['offi', 'rh', 'apt'] : (hint === 'rh' ? ['rh', 'apt', 'offi'] : ['apt', 'rh', 'offi']);
     for (var i = 0; i < order.length; i++) {
-      var s = tradeStat(t[order[i]]);
+      var raw = t[order[i]];
+      /* 2026-12-05 : 다른 동·리 자료가 섞인 계열(sgg)이나 count 0 은 이 물건 시세가 아닙니다.
+         — 이 값으로 감정가·시세를 자동 채우면 엉뚱한 금액이 들어갑니다. */
+      if (raw && raw.scope === 'sgg') continue;
+      var s = tradeStat(raw);
       if (s && s.ok && s.median) return s;
     }
     return null;
@@ -12220,6 +12245,19 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
       if (!TRIAL.can()) { openEarlyBird('print'); return; }
       var pass = TRIAL.use('output:' + state.type + ':' + (state.vals.addr || state.vals.caseNo || ''));
       if (!pass.ok) { openEarlyBird('print'); return; }
+      /* 2026-12-05 : 리서치 리포트가 이 종이에 그려져 있으면, 옛 5종 표까지 2중으로 찍히지 않도록
+         리포트 전용 인쇄(#llano-rpt-print + rp-printmode)로 넘깁니다. 초록·노란 박스·표 선·배지가 그대로 살아납니다. */
+      if (kind === 'print' && state.lookup && state.lookup.ok === true && global.LLANO_RPT
+        && typeof global.LLANO_RPT.print === 'function') {
+        var rpCard = root && root.querySelector('#ds-facts .rp-doc[data-lr-card]');
+        if (rpCard) {
+          try {
+            global.LLANO_RPT.print(state.lookup, '1', rpCard.getAttribute('data-lr-type') || '');
+            toast('ok', '리서치 리포트를 인쇄합니다', '인쇄 창에서 PDF로 저장하세요.');
+          } catch (eRP) { /* 실패하면 아래 옛 경로로 */ }
+          return;
+        }
+      }
       var html = staticHtml();
       if (kind === 'save') {
         var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
@@ -12255,11 +12293,17 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
     });
     Array.prototype.forEach.call(clone.querySelectorAll('.ds-pick'), function (x) { x.remove(); });
     Array.prototype.forEach.call(clone.querySelectorAll('.ds-lk'), function (x) { x.remove(); });
+    /* 리서치 리포트가 함께 있으면, 리포트와 겹치는 옛 「최근 실거래 내역」 표는 인쇄본에서 뺍니다. */
+    if (clone.querySelector('.rp-doc')) {
+      Array.prototype.forEach.call(clone.querySelectorAll('#ds-trade, #ds-paste'), function (x) { x.remove(); });
+    }
     var css = document.getElementById('ds-style');
     var npsCss = document.getElementById('nps-style');
+    var rptCss = document.getElementById('llano-rpt-css');
     return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' +
       esc(TYPES[state.type].label + ' 1장 분석표') + '</title><style>html,body{margin:0;background:#fff}' +
       (css ? css.textContent : '') + (npsCss ? npsCss.textContent : '') +
+      (rptCss ? rptCss.textContent : '') +
       '@page{size:A4 portrait;margin:7mm}.ds-actions,.ds-portals,.ds-pick{display:none!important}' +
       '.ds-paper{max-width:none;border:0;box-shadow:none;padding:0}</style></head><body>' +
       clone.outerHTML + '</body></html>';
@@ -22646,7 +22690,7 @@ body{background:#F4F6F7;color:#0F1B26}
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261205k" defer></script>
+<script src="./src/llano_report.js?v=20261205n" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 </body>
