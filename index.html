@@ -317,6 +317,35 @@ table.rt tr.total th,table.rt tr.total td{background:#F4F8F3;font-weight:800;bor
 table.rt thead th{width:auto;text-align:center;background:#eef2f6;font-size:12.5px;letter-spacing:.02em}
 table.rt thead th:first-child{text-align:left}
 table.rt td em{font-style:normal;color:var(--ok);font-weight:700}
+/* 2026-12-05 인쇄 표 깨짐 방지 — 라벨 열이 1글자씩 세로로 찌그러지고 긴 값이 종이 밖으로 잘리던 원인(table-layout:auto + td.nowrap)을 고정 폭으로 잡습니다. */
+table.rt{table-layout:fixed}
+table.rt th,table.rt td{word-break:keep-all;overflow-wrap:break-word}
+table.rt th{white-space:normal}
+table.rt td.val{text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+table.rt td.numw{text-align:right;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+/* 두 칸 요약표(라벨·값) — 라벨 폭을 132px로 고정해 어떤 값이 들어와도 라벨이 찌그러지지 않게 */
+table.rt.kvr th{width:132px}
+table.rt.kvr td{white-space:normal}
+/* 계약일 실거래 표 */
+table.rt.ladder thead th:nth-child(1){width:18%}
+table.rt.ladder thead th:nth-child(2){width:32%}
+table.rt.ladder thead th:nth-child(3){width:25%}
+table.rt.ladder thead th:nth-child(4){width:25%}
+table.rt.tx thead th:first-child{width:28%}
+table.rt.tx thead th:nth-child(2){width:40%}
+table.rt.tx thead th:nth-child(3){width:32%}
+/* 주변 시세 범위 · 공시지가 */
+.rp-range{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);margin-top:9px}
+.rp-range div{background:#fff;padding:9px 11px}
+.rp-range span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);display:block}
+.rp-range b{display:block;font-size:15px;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}
+.rp-range em{display:block;font-style:normal;font-size:11.5px;color:#5a6d7e;margin-top:2px;font-variant-numeric:tabular-nums}
+.rp-land{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #D6E7DA;background:#FAFBF6;padding:10px 12px;margin-top:9px;font-size:12.5px;color:#3D5643;line-height:1.6}
+.rp-land .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#237F38;font-weight:700}
+.rp-land .v{min-width:0;word-break:keep-all}
+.rp-land .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rp-land a{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #BBD8C4;border-radius:2px;padding:5px 9px;font-size:12.5px;font-weight:800;color:#2F4636;white-space:nowrap}
+.rp-land a:hover{background:#EFF6F0}
 .rp-note{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:6px}
 .rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .rp-two{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}
@@ -694,6 +723,22 @@ footer{font-size:12.5px;line-height:1.85}
   .toast-wrap{display:none!important}
   .sheet-body{padding:0!important}
   table.rt tr,.rp-kpi,.ai-box,.rp-tip,.tl .pt{page-break-inside:avoid}
+  /* 2026-12-05 : 표·카드가 페이지 경계에서 어색하게 잘리지 않도록 */
+  .rp-two{break-inside:avoid;page-break-inside:avoid}
+  .rp-two>div,.rp-cols>div{min-width:0;overflow-wrap:break-word}
+  .rp-sec{break-inside:auto;page-break-inside:auto}
+  table.rt{break-inside:auto;page-break-inside:auto}
+  table.rt thead{display:table-header-group}
+  table.rt tr{break-inside:avoid;page-break-inside:avoid}
+  .ai-box,.rp-tip,.rp-range,.rp-land,.mg,.tl,.rp-kpi,.src-links a,.rp-stamp,.rp-note,.rp-sub{break-inside:avoid;page-break-inside:avoid}
+  /* 인쇄에서 한 줄이라도 더 들어가게 — 쪽수가 늘지 않도록 여백만 미세 조정 */
+  .report-doc .rp-note{font-size:12px;line-height:1.5;margin-top:5px}
+  .rp-range div{padding:7px 9px}
+  .rp-land{padding:7px 10px}
+  .rp-sub{margin:11px 0 5px}
+  .report-doc>p{break-inside:avoid;page-break-inside:avoid;orphans:3;widows:3}
+  .ai-box{padding:10px 11px}
+  .rp-tip{padding:8px 10px;margin-top:7px}
   .rp-h{page-break-after:avoid}
   .rp-h{break-after:avoid}
 }
@@ -5032,7 +5077,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* 물건마다 보수적 매도가(p.saleTarget)를 직접 지정할 수 있습니다. 없으면 시세의 saleRatio(기본 95%)를 씁니다. */
   function saleRatioOf(p, c) {
     var cc = c || CONFIG;
-    return p.saleTarget && p.market ? (p.saleTarget / p.market * 100) : cc.saleRatio;
+    if (p.saleTarget && p.market) return p.saleTarget / p.market * 100;
+    // c 가 계산 결과(calcFor)일 때는 saleRatio 가 없습니다 — 기본값으로 돌아가 NaN을 막습니다.
+    return (cc && typeof cc.saleRatio === 'number') ? cc.saleRatio : CONFIG.saleRatio;
   }
   function salePctText(p, c) {
     return String(Math.round(saleRatioOf(p, c) * 10) / 10).replace(/\.0$/, '');
@@ -6171,8 +6218,40 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var rows = (p.tx || []).map(function (t) {
       return '<tr><td>' + esc(t.d) + '</td><td style="text-align:center">' + esc(t.f) + '</td><td class="num">' + wonShort(t.a) + '</td></tr>';
     }).join('');
-    return '<table class="rt"><thead><tr><th>계약일</th><th>층</th><th style="text-align:right">거래금액</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p class="rp-note">' + esc(p.marketBasis || ('최근 1년 동일 면적 ' + (p.marketCount || 0) + '건 · 평균 ' + wonShort(p.market) + ' · 중앙값 ' + wonShort(p.median) + ' · 범위 ' + p.marketRange)) + '. 국토교통부 실거래가(계약일 기준, 해제 제외).</p>';
+    if (!rows) rows = '<tr><td colspan="3" style="text-align:center;color:#5a6d7e">최근 실거래 없음 — 같은 단지·인근 호가로 시세를 잡았습니다</td></tr>';
+    return '<table class="rt tx"><thead><tr><th>계약일</th><th style="text-align:center">층 · 면적</th><th style="text-align:right">거래금액</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function txNote(p) {
+    return '<p class="rp-note">' + esc(p.marketBasis || ('최근 1년 동일 면적 ' + (p.marketCount || 0) + '건 · 평균 ' + wonShort(p.market) + ' · 중앙값 ' + wonShort(p.median) + ' · 범위 ' + p.marketRange)) + '. 국토교통부 실거래가(계약일 기준, 해제 제외).</p>';
+  }
+
+  /* 주변 시세 범위 — 같은 건물·동 실거래의 최저·중위·최고를 한 줄로 */
+  function rangeStrip(p) {
+    var tx = (p.tx || []).filter(function (t) { return t && t.a > 0; });
+    if (!tx.length) return '';   // 개별 거래가 없으면 최저/중위/최고를 지어내지 않습니다
+    var sorted = tx.slice().sort(function (a, b) { return a.a - b.a; });
+    var mn = sorted.length ? sorted[0] : null, mx = sorted.length ? sorted[sorted.length - 1] : null;
+    var md = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
+    var jeon = p.jeonse || (p.rent && p.rent.deposit) || 0;
+    var unit = (String(p.area || '').match(/[0-9]+(?:\.[0-9]+)?/) || [])[0];
+    return '<h4 class="rp-sub">주변 시세 범위</h4>' +
+      '<div class="rp-range">' +
+        '<div><span>최저 거래</span><b>' + wonShort(mn ? mn.a : p.market) + '</b><em>' + (mn ? esc(mn.d) + ' ' + esc(mn.f) : '실거래 없음') + '</em></div>' +
+        '<div><span>중위 거래</span><b>' + wonShort(md ? md.a : (p.median || p.market)) + '</b><em>실거래 ' + (p.marketCount || tx.length || 0) + '건 중간값</em></div>' +
+        '<div><span>최고 거래</span><b>' + wonShort(mx ? mx.a : p.market) + '</b><em>' + (mx ? esc(mx.d) + ' ' + esc(mx.f) : '－') + '</em></div>' +
+      '</div>' +
+      '<p class="rp-note">계약일 표시 ' + tx.length + '건 · 적용 시세 ' + wonShort(p.market) + ((p.marketCount || 0) > 0 ? ' (1년 ' + p.marketCount + '건 평균)' : '') + (jeon ? ' · 전세 ' + wonShort(jeon) + ' 참고' : '') + ' · 층·시점·면적 차이로 실제 호가와 다를 수 있습니다.</p>';
+  }
+
+  /* 공시지가 — 자동 조회 전까지는 지번으로 토지이음·공시가격 알림이에서 바로 확인 */
+  function landPriceBlock(p) {
+    var jibun = p.addrJibun || p.addrRoad || '';
+    return '<div class="rp-land">' +
+      '<span class="k">공시지가 · LAND</span>' +
+      '<span class="v"><b>' + esc(jibun) + '</b> 지번으로 토지이음에서 개별공시지가·용도지역을 확인하세요. 자동 조회는 브이월드 점검(12/7) 후 연결됩니다.</span>' +
+      '<span class="b"><a href="https://www.eum.go.kr/web/ar/lu/luLandDetailPage.jsp" target="_blank" rel="noopener">🗺️ 토지이음 열기 ↗</a>' +
+      '<a href="https://www.realtyprice.kr/notice/town/nonsiupPriceSearch.do" target="_blank" rel="noopener">공시가격 알림이 ↗</a></span>' +
+      '</div>';
   }
 
   function aiBox(p) {
@@ -6181,13 +6260,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var f = ((p.marketCount || 0) > 0 ? '1년 평균 ' : '적용 시세 ') + wonShort(p.market) + ' × (1' + (a.floorAdj >= 0 ? '+' : '') + (a.floorAdj || 0).toFixed(1) + '% 층)' +
       ' × (1' + (a.ageAdj >= 0 ? '+' : '') + (a.ageAdj || 0).toFixed(1) + '% 연식)' +
       ' × (1' + (a.trendAdj >= 0 ? '+' : '') + (a.trendAdj || 0).toFixed(1) + '% 추세)';
-    return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">자체 모델 v1.2</span></div>' +
+    return '<div class="ai-box"><div class="hd"><b>LLANO AI 추정 감정가</b><span class="src">자체 모델 v1.2</span></div>' +
       '<div class="val">' + fmtWon(v) + '</div><div class="f">' + esc(f) + '</div></div>';
   }
 
   function fairTable(p, c) {
     var ai = aiValue(p), inc = fairIncome(p);
-    var rows = '<tr><th>AI 감정가 (자체 추정)</th><td class="num">' + fmtWon(ai) + '</td></tr>' +
+    var rows = '<tr><th>LLANO AI 추정 감정가</th><td class="num">' + fmtWon(ai) + '</td></tr>' +
       '<tr><th>보수적 매도가 (시세 × ' + salePctText(p, c) + '%)</th><td class="num">' + fmtWon(c.sale) + '</td></tr>';
     if (inc) {
       rows += '<tr><th>수익환원 적정가 (목표 Cap ' + (p.capTarget || 6).toFixed(1) + '%)</th><td class="num">' + fmtWon(inc) + '</td></tr>' +
@@ -6202,7 +6281,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
 
   function costTable(p, c) {
-    return '<table class="rt">' +
+    return '<table class="rt kvr">' +
       '<tr><th>입찰가 (최저입찰가)</th><td class="num">' + fmtWon(c.bid) + '</td></tr>' +
       '<tr><th>입찰보증금 (최저가의 ' + depositRateOf(p) + '%' + (isReauction(p) ? ' · 재매각' : '') + ')</th><td class="num">' + fmtWon(depositOf(p, c)) + '</td></tr>' +
       '<tr><th>취득세 (' + CONFIG.tax + '%)</th><td class="num">' + fmtWon(c.acqTax) + '</td></tr>' +
@@ -6212,7 +6291,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<tr><th>대출이자 (연 ' + CONFIG.rate + '% · ' + CONFIG.months + '개월)</th><td class="num">' + fmtWon(c.interest) + '</td></tr>' +
       '<tr class="total"><th>실투자금 (내가 준비할 현금)</th><td class="num">' + fmtWon(c.cash) + '</td></tr>' +
       '</table>' +
-      '<table class="rt" style="margin-top:8px">' +
+      '<table class="rt kvr" style="margin-top:8px">' +
       '<tr><th>예상 매도가 (시세 ' + salePctText(p, c) + '%)</th><td class="num">' + fmtWon(c.sale) + '</td></tr>' +
       '<tr><th>매도 중개수수료 (' + CONFIG.sellFee + '%)</th><td class="num">− ' + fmtWon(c.fee) + '</td></tr>' +
       '<tr><th>총투입 (입찰+비용+이자)</th><td class="num">− ' + fmtWon(c.totalCost) + '</td></tr>' +
@@ -6247,8 +6326,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var opp = c.cash * 0.03 / 12;                          // 실투자금 기회비용 연 3% 가정
       var mCost = lInt + opp;
       return '<h3 class="rp-h">전세 vs 경매 취득 — 월 주거비<span>비교</span></h3>' +
-        '<table class="rt"><tr><th>전세 ' + wonShort(jeon) + ' (전세대출 80% · 연 3.5%)</th><td class="num">월 이자 약 ' + fmtWon(jInt) + '</td></tr>' +
-        '<tr><th>취득 후 대출이자 + 기회비용</th><td class="num">월 약 ' + fmtWon(mCost) + '<br><span style="font-size:12.5px;color:#334155">대출 ' + wonShort(c.loan) + ' 이자 ' + wonShort(lInt) + ' + 내 현금 ' + wonShort(c.cash) + ' 기회비용 ' + wonShort(opp) + '</span></td></tr>' +
+        '<table class="rt kvr"><tr><th>전세 ' + wonShort(jeon) + ' (전세대출 80% · 연 3.5%)</th><td class="numw">월 이자 약 ' + fmtWon(jInt) + '</td></tr>' +
+        '<tr><th>취득 후 대출이자 + 기회비용</th><td class="numw">월 약 ' + fmtWon(mCost) + '<br><span style="font-size:12.5px;color:#334155">대출 ' + wonShort(c.loan) + ' 이자 ' + wonShort(lInt) + ' + 내 현금 ' + wonShort(c.cash) + ' 기회비용 ' + wonShort(opp) + '</span></td></tr>' +
         '<tr class="total"><th>월 차이</th><td class="num">' + (mCost > jInt ? '+' : '') + fmtWon(mCost - jInt) + ' (8개월 약 ' + fmtWon((mCost - jInt) * CONFIG.months) + ')</td></tr></table>' +
         '<div class="rp-tip">전세는 돌려받을 돈이지만, 취득은 내 명의 자산이 됩니다. 위 차이를 8개월 감수하고 매도 시 예상 순이익 ' + fmtWon(c.profit) + '(가정)이 남는 구조입니다. 명도·공실이 길어지면 차이는 커지므로 실투자금의 10~15%를 예비비로 두세요.</div>';
     }
@@ -6284,7 +6363,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (segId === 'shop') {
       var rent = p.rent && p.rent.monthly ? p.rent.monthly * 10000 : 800000;
       return '<h3 class="rp-h">임대료 vs 자가 취득 — 5년 손익<span>Lease vs Own</span></h3>' +
-        '<table class="rt"><tr><th>현재 월세 (가정)</th><td class="num">' + fmtWon(rent) + ' / 월</td></tr>' +
+        '<table class="rt kvr"><tr><th>현재 월세 (가정)</th><td class="num">' + fmtWon(rent) + ' / 월</td></tr>' +
         '<tr><th>5년 임대료</th><td class="num">' + fmtWon(rent * 60) + '</td></tr>' +
         '<tr><th>이 물건 실투자금</th><td class="num">' + fmtWon(c.cash) + '</td></tr>' +
         '<tr><th>시세 기준 임대수익률</th><td class="num">' + ((rent * 12) / p.market * 100).toFixed(2) + '%</td></tr>' +
@@ -6340,7 +6419,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<td class="num">' + vsAppr.toFixed(0) + '%</td>' +
         '<td class="num">' + (vsMkt >= 0 ? '-' + vsMkt.toFixed(1) : '+' + (-vsMkt).toFixed(1)) + '%</td></tr>';
     }).join('');
-    return '<table class="rt"><thead><tr><th>회차</th><th style="text-align:right">최저매각가</th><th style="text-align:right">감정가 대비</th><th style="text-align:right">시세 대비</th></tr></thead><tbody>' + body + '</tbody></table>' +
+    return '<table class="rt ladder"><thead><tr><th>회차</th><th style="text-align:right">최저매각가</th><th style="text-align:right">감정가 대비</th><th style="text-align:right">시세 대비</th></tr></thead><tbody>' + body + '</tbody></table>' +
       '<p class="rp-note">' + (p.agency === 'onbid'
         ? (p.onbidType === 'consign'
           ? '수탁재산 공매는 1회차가 감정가에서 시작하고 유찰마다 10%씩 낮아집니다(이 사건은 2회 유찰로 3회차 81%). 표의 금액은 공고된 회차별 최저입찰가입니다.'
@@ -6351,27 +6430,31 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function rightsBlock(p, c) {
     var none = /없|0원/.test(p.rightsShort || '');
     return '<div class="rp-two"><div>' + timelineHtml(p) + '</div><div>' +
-      '<table class="rt">' +
+      '<table class="rt kvr">' +
       '<tr><th>낙찰되면 사라지는 기준 빚<small style="display:block;font-weight:700;font-size:12.5px;color:#475569">말소기준권리</small></th><td>' + esc(baseRightLabel(p) || '원문(법원 공고)에서 확인') + '</td></tr>' +
       '<tr><th>세입자(임차인)<small style="display:block;font-weight:700;font-size:12.5px;color:#475569">내가 보증금을 돌려줘야 하는지</small></th><td>' + esc(p.tenantNote || '매각물건명세서에서 확인') + '</td></tr>' +
       '<tr class="total"><th>내가 떠안을 빚 총액<small style="display:block;font-weight:700;font-size:12.5px;color:#475569">인수 권리 총액</small></th><td class="num">' + (p.assumeWon === 0 || (p.assumeWon === undefined && none) ? '<em>0원 (떠안을 빚 없음)</em>' : '<em>원문 링크에서 확인</em>') + '</td></tr>' +
       '<tr><th>확인 방법</th><td>법원 열람 → 발급용 등기부 + 매각물건명세서 재확인</td></tr>' +
       '</table>' +
-      '<div class="rp-tip" style="margin-top:8px"><b>매각물건명세 요약</b><br>' + esc(p.rights) + '</div>' +
-      ((p.special || []).length ? '<ul class="rp-list warn">' + p.special.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '') +
-      '</div></div>';
+      '</div></div>' +
+      '<div class="rp-tip" style="margin-top:9px"><b>매각물건명세 요약</b><br>' + esc(p.rights) + '</div>' +
+      ((p.special || []).length ? '<ul class="rp-list warn">' + p.special.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '');
   }
 
   function marketBlock(p, c) {
-    return '<div class="rp-two"><div>' + aiBox(p) +
-      '<table class="rt" style="margin-top:8px">' +
+    return aiBox(p) +
+      '<div class="rp-two" style="margin-top:9px"><div>' +
+      '<table class="rt kvr">' +
       '<tr><th>' + ((p.marketCount || 0) > 0 ? '1년 실거래 평균' : '적용 시세 (실거래 없음)') + '</th><td class="num">' + fmtWon(p.market) + '</td></tr>' +
       '<tr><th>' + ((p.marketCount || 0) > 0 ? '1년 중앙값' : '시세 근거') + '</th><td class="num">' + ((p.marketCount || 0) > 0 ? fmtWon(p.median) : '인근 호가·시점보정') + '</td></tr>' +
-      '<tr><th>거래 범위</th><td class="num">' + esc(p.marketRange) + '</td></tr>' +
+      '<tr><th>거래 범위</th><td class="val">' + esc(p.marketRange) + '</td></tr>' +
       '<tr><th>거래 건수</th><td class="num">' + (p.marketCount || 0) + '건</td></tr>' +
-      '<tr><th>전세 참고</th><td class="num">' + esc(p.rent ? p.rent.note : '－') + '</td></tr>' +
+      '<tr><th>전세 참고</th><td class="val">' + esc(p.rent ? p.rent.note : '－') + '</td></tr>' +
       '</table></div>' +
       '<div>' + txTable(p) + '</div></div>' +
+      txNote(p) +
+      rangeStrip(p) +
+      landPriceBlock(p) +
       '<h4 class="rp-sub">적정가 산정</h4>' + fairTable(p, c) +
       '<div class="rp-tip"><b>기준시세를 이렇게 잡았습니다</b><br>' + esc(p.why) + '</div>';
   }
@@ -8001,7 +8084,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '.ll-logo{display:block}.ll-logo .w{fill:#166534}.ll-logo .r{stroke:#166534;fill:none}.ll-logo .s{fill:#1E293B}' +
       '.rp-head h2{font-size:23px;margin:6px 0 4px}.rp-head .sub{font-size:13.5px;color:#334155}.rp-stamp{border:1px solid #CFE2D5;background:#FAFBF6;padding:9px 12px;text-align:center;min-width:100px}.rp-stamp b{font-size:17px;color:#237F38}.rp-stamp span{font-family:monospace;font-size:8px;color:#4C7D5B}' +
       '.rp-meta{display:flex;justify-content:space-between;font-family:monospace;font-size:8.5px;color:#475569;padding:6px 0}.rp-meta .srcs{display:flex;gap:4px;flex-wrap:wrap}.src{display:inline-block;padding:1px 5px;border:1px solid #e2e8ee;background:#f5f7fa;border-radius:2px;font-family:monospace;font-size:8px;color:#5a6d7e}.rp-head .sub{display:block}.rp-stamp b{display:block}.rp-stamp span{display:block}.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#dde3ea;border:1px solid #dde3ea;margin:16px 0}.rp-kpi{background:#fff;padding:10px}.rp-kpi span{font-family:monospace;font-size:8.5px;color:#334155;display:block}.rp-kpi b{font-size:14px}.rp-kpi b.ok{color:#1c7a52}.rp-kpi b.red{color:#a83226}' +
-      '.rp-h{font-size:12.5px;margin:20px 0 7px;padding-bottom:4px;border-bottom:1px solid #081320}.rp-h span{display:none}table.rt{width:100%;border-collapse:collapse;font-size:13.5px}table.rt th,table.rt td{border:1px solid #e9eef3;padding:6px 8px;text-align:left}table.rt th{background:#f5f7fa;font-size:13px;width:25%}table.rt td.num{text-align:right}table.rt tr.total td,table.rt tr.total th{background:#F4F8F3;font-weight:700}table.rt thead th{text-align:center}' +
+      '.rp-h{font-size:12.5px;margin:20px 0 7px;padding-bottom:4px;border-bottom:1px solid #081320}.rp-h span{display:none}table.rt{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}table.rt th,table.rt td{border:1px solid #e9eef3;padding:6px 8px;text-align:left;word-break:keep-all;overflow-wrap:break-word}table.rt th{background:#f5f7fa;font-size:13px;width:25%}table.rt td.num{text-align:right;white-space:nowrap}table.rt td.val{text-align:left;white-space:normal}table.rt td.numw{text-align:right;white-space:normal}table.rt.kvr th{width:132px}table.rt tr.total td,table.rt tr.total th{background:#F4F8F3;font-weight:700}table.rt thead th{text-align:center}.rp-range{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#dde3ea;border:1px solid #dde3ea;margin-top:8px}.rp-range div{background:#fff;padding:8px 10px}.rp-range span{display:block;font-size:9px;color:#64748B}.rp-range b{display:block;font-size:14px}.rp-range em{display:block;font-style:normal;font-size:9px;color:#5a6d7e}.rp-land{border:1px solid #D6E7DA;background:#FAFBF6;padding:8px 10px;margin-top:8px;font-size:12px;color:#3D5643}.rp-land a{font-weight:800;color:#2F4636;margin-right:10px}@media print{table.rt,.rp-range,.rp-land{break-inside:avoid;page-break-inside:avoid}table.rt tr{break-inside:avoid}}' +
       '.rp-two,.rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ai-box{border:1px solid #dde3ea;background:#f7f8fa;padding:10px;margin-top:7px}.ai-box .val{font-size:17px;font-weight:700}.ai-box .f{font-family:monospace;font-size:12px;color:#5a6d7e;margin-top:4px;background:#fff;padding:5px}.tl{border-left:1px solid #CFE2D5;padding-left:13px}.tl .pt{margin-bottom:8px}.tl .d{font-family:monospace;font-size:8.5px;color:#334155}.tl .t{font-size:13.5px}' +
       '.rp-list li{font-size:13.5px;margin-bottom:4px}.rp-tip{background:#FAFBF6;border:1px solid #D6E7DA;padding:9px;font-size:13px;color:#3D5643;margin-top:8px}.rp-foot{margin-top:20px;border-top:1px solid #dde3ea;padding-top:10px;font-size:12px;color:#334155}.rp-cta{display none}@media print{@page{margin:13mm}}';
     var doc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + R.esc(lastGen.p.name) + ' 리포트</title><style>' + css + '</style></head><body>' + lastGen.html + '</body></html>';
@@ -15847,7 +15930,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261205e" defer></script>
+<script src="./src/llano_report.js?v=20261205f" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
