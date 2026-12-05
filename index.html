@@ -12443,11 +12443,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     // 2026-12-05 : 상업·업무용·토지 실거래로 계산한 LLANO AI 추정 감정가가 있으면 그 값을 씁니다.
     //  (연면적 2만㎡ 상가에 오피스텔 동 전체 중위 2.9억이 감정가로 들어가는 것을 막습니다)
     var aiA0 = j.aiAppraisal;
-    if (aiA0 && (aiA0.method === 'nrg' || aiA0.method === 'land')) {
-      nonResi = true;
-      if (aiA0.total) market = aiA0.total;
-      else if (!aiA0.ok) market = 0;   // 면적 미확인 등으로 산출 보류 — 주거 시세를 대신 넣지 않습니다.
-    }
+    var aiMethod = (aiA0 && (aiA0.method === 'nrg' || aiA0.method === 'land')) ? aiA0.method : '';
+    var aiMarket = !!(aiA0 && aiA0.total && aiMethod);       // 상업·업무용·토지 실거래로 계산한 AI 추정가
+    var aiNoArea = !!(aiA0 && aiMethod && !aiA0.total);      // 토지·상가인데 면적을 몰라 산출 보류
+    if (aiMarket) market = aiA0.total;
+    if (aiNoArea) { market = 0; nonResi = true; }
+    var useMarket = (!nonResi || aiMarket);
     state.marketBlocked = nonResi;
     if (nonResi) state.marketNote = 'nonresi';
     if (j.addr && ('addr' in v) && !opts.keepAddr && !hit) v.addr = j.addr;
@@ -12478,6 +12479,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (b.zones && b.zones.length) v.zone = b.zones.join(' / ');
         if (b.mainPurps) v.use = b.mainPurps + (b.hhldCnt ? ' ' + Number(b.hhldCnt).toLocaleString('ko-KR') + '세대' : '');
       }
+    } else if (aiMarket) {
+      if ('market' in v && !(hit && hit.market)) v.market = market;
     } else if (t && t.median && !nonResi && !(hit && hit.market)) {
       v.market = t.median;
     }
@@ -12488,7 +12491,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (ob) {
         if (ob.appraisal) { v.appraisal = ob.appraisal; state.appraisalAuto = false; }
         if (typeof ob.fails === 'number') v.fails = ob.fails;
-      } else if (market && !nonResi && !(hit && hit.appraisal) && (state.appraisalAuto || String(v.appraisal) === String(def.appraisal))) {
+      } else if (market && useMarket && !(hit && hit.appraisal) && (state.appraisalAuto || String(v.appraisal) === String(def.appraisal))) {
         // 대법원 감정가는 공개 API가 없습니다. 예시값(또는 앞서 시세로 채운 값)이면 주변 시세(중위)로 임시 적용합니다.
         v.appraisal = market;
         state.appraisalAuto = true;
@@ -12506,7 +12509,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       // 시세도 새 주소 기준으로 다시 맞춥니다(앞 주소 시세가 남지 않도록).
       var aa = state.auto || (state.auto = {});
       if (aa.market !== false) {
-        if (market > 0 && !nonResi) { v.market = market; aa.market = true; }
+        if (market > 0 && useMarket) { v.market = market; aa.market = true; }
         else if (!(ob && ob.appraisal)) { if ('market' in v) { v.market = 0; aa.market = true; } }
       }
     }
