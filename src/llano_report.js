@@ -1268,8 +1268,8 @@
     '.rp-doc .rp-area-err{color:#B91C1C}',
     /* 2026-12-05 : analyzer.html 안에 남아 있는 옛 .rp-doc 규칙(작성일 상자용 — text-align:right / b{display:block} /
        .rp-foot{display:flex})을 이 리포트가 물려받아 줄 맞춤이 깨지던 문제를 되돌립니다. */
-    '.rp-doc{text-align:left;min-width:0;font-weight:400;color:#16202A}',
-    '.rp-doc b{display:inline;color:inherit;font-size:inherit}',
+    '.rp-doc[data-lr-card]{text-align:left;min-width:0;font-weight:400;color:#16202A}',
+    '.rp-doc[data-lr-card] b{display:inline;color:inherit;font-size:inherit}',
     '.rp-doc .rp-head{align-items:flex-start}',
     '.rp-doc .rp-brand{white-space:normal;color:inherit;font-size:inherit;font-weight:inherit;letter-spacing:normal}',
     '.rp-doc .rp-meta{border-bottom:0}',
