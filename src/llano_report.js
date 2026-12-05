@@ -279,7 +279,8 @@
       total: total, perPyeong: num(ap.perPyeong), areaValue: areaValue,
       areaLabel: ap.areaLabel || (unit ? '전용면적' : ''),
       hasAI: !!(total && ap.ok !== false), conf: conf(ap.confidence),
-      d: d, npl: j.npl || null, rents: j.rents || rentsCache[jibunAddr] || null,
+      d: d, npl: j.npl || null,
+      rents: j.rents || rentsCache[String(jibunAddr) + '|' + String((resi && resi.key) || 'apt')] || null,
       ol: j.officialLandPrice || {},
       dongNm: geo.dongNm || '', hoNm: geo.hoNm || ''
     };
