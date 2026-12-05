@@ -76,10 +76,13 @@
     return { dong: dong, jibun: jibun, ho: ho };
   }
 
+  function dongTokens(s) {
+    return tokens(s).filter(function (t) { return DONG_RE.test(t); });
+  }
+
   function queryParts(geo) {
     geo = geo || {};
-    var d = tokens(geo.emd || geo.dong || '').filter(DONG_RE);
-    return { dong: d, jibun: normJibun(geo.jibun || '') };
+    return { dong: dongTokens(geo.emd || geo.dong || ''), jibun: normJibun(geo.jibun || '') };
   }
 
   function dongOk(qDong, cDong) {
@@ -127,7 +130,7 @@
   function rowDongOk(qp, row) {
     var d = (row && (row.dong || row.emd)) || '';
     if (!qp.dong.length) return true;
-    return dongOk(qp.dong, tokens(d).filter(DONG_RE));
+    return dongOk(qp.dong, dongTokens(d));
   }
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
 
