@@ -937,7 +937,7 @@
   var PAY = {
     bank: '카카오뱅크', account: '3333-28-6555156', holder: '라노',
     price: '19,000원', priceNum: 19000, listPrice: '49,000원', seats: 30,
-    mail: 'llano7295@naver.com',
+    mail: 'llanodiscovery@naver.com',
     tel: '010-8302-9778'
   };
   /* 결제 링크 — 토스페이먼츠 · 카카오페이 · 페이앱/결제선생 등 실제 결제 URL이 생기면

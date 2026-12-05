@@ -1,11 +1,16 @@
 /* ===== 라노 앱 설치(PWA) — 공통 동작 =====
-   2026-12-04 · index.html / analyzer.html 공용
+   2026-12-04 최초 · 2026-12-05 카톡·링크 공유 / 아이콘 다운로드 추가
    · [data-pwa-install] 를 누르면: 안드로이드 크롬이면 설치창을 바로 띄우고,
      그 외(아이폰·PC·설치창 미지원)에는 단계별 설치 안내를 보여 줍니다.
+   · [data-pwa-share] 를 누르면: 휴대폰은 공유 시트(카카오톡·문자 바로 보내기),
+     PC·미지원 환경은 초대 문구+링크를 클립보드에 복사하고 토스트로 안내합니다.
    · 플레이 스토어 정식 링크는 data-playstore 에 주소만 넣으면 연결됩니다.
 */
 (function () {
   var PLAY_STORE_URL = ''; // 예: 'https://play.google.com/store/apps/details?id=kr.co.llano.app'
+  var SHARE_URL = 'https://llano.co.kr/';
+  var SHARE_TITLE = '라노(LLANO) — 주말 임장 필수 앱';
+  var SHARE_TEXT = '주소만 넣으면 경매·공매·실거래가 1초 분석! 휴대폰 홈 화면에 바로 설치하세요.';
   var deferred = null;
   var installed = false;
 
@@ -21,6 +26,76 @@
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
   function isAndroid() { return /Android/i.test(navigator.userAgent); }
+  function isMobile() {
+    return isIOS() || isAndroid() || (navigator.maxTouchPoints > 1 && /Mobile|Tablet/i.test(navigator.userAgent));
+  }
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#pwaToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'pwaToast';
+      t.className = 'pwa-toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.innerHTML = '<b>✅</b><span>' + msg + '</span>';
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 3400);
+  }
+
+  /* ---------- 카톡·링크 공유 ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function shareInvite() {
+    var payload = { title: SHARE_TITLE, text: SHARE_TEXT + '\n' + SHARE_URL, url: SHARE_URL };
+    if (isMobile() && navigator.share) {
+      navigator.share(payload).catch(function (e) {
+        if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) return; // 사용자가 취소한 경우
+        fallbackCopy();
+      });
+      return;
+    }
+    if (navigator.share && !isMobile()) {
+      // PC 일부 브라우저(엣지 등)는 공유 시트를 지원 — 지원하면 그대로 사용
+      navigator.share(payload).catch(function () { fallbackCopy(); });
+      return;
+    }
+    fallbackCopy();
+  }
+
+  function fallbackCopy() {
+    var full = SHARE_TEXT + '\n' + SHARE_URL;
+    copyText(full).then(function () {
+      toast('초대 링크가 복사됐어요! 카카오톡에 붙여넣기 하세요');
+    }).catch(function () {
+      window.prompt('아래 문구를 복사해 카카오톡에 붙여넣으세요.', full);
+    });
+  }
 
   /* ---------- 모달 뼈대 ---------- */
   function buildModal() {
@@ -37,7 +112,7 @@
         '<button class="pwa-close" type="button" data-pwa-close aria-label="닫기">✕</button>' +
         '<div class="pwa-head">' +
           '<img src="./icons/icon-192.png" alt="라노 앱 아이콘">' +
-          '<div><b>라노 앱 설치</b><small>주소만 넣으면 1초 분석 · 홈 화면에서 바로 실행</small></div>' +
+          '<div><b>라노 앱 설치</b><small>주말 임장 필수 앱 · 주소만 넣으면 1초 분석</small></div>' +
         '</div>' +
         '<div class="pwa-tabs" role="tablist">' +
           '<button class="pwa-tab" type="button" data-pwa-tab="android" role="tab">안드로이드</button>' +
@@ -73,7 +148,11 @@
           '</div>' +
           '<div class="pwa-hint">PC에서는 휴대폰처럼 전체 화면 창으로 열려, 다른 창과 섞이지 않고 편하게 쓸 수 있습니다.</div>' +
         '</div>' +
-        '<button class="pwa-play" type="button" data-pwa-play aria-disabled="true">▶ 플레이 스토어 정식 출시 준비 중</button>' +
+        '<div class="pwa-share-row">' +
+          '<button class="pwa-share-btn" type="button" data-pwa-share>📤 카톡·링크 보내기</button>' +
+          '<a class="pwa-icon-btn" href="./icons/icon-512.png" download="라노_앱아이콘.png">🖼️ 라노 아이콘 다운</a>' +
+        '</div>' +
+        '<button class="pwa-play" type="button" data-pwa-play aria-disabled="true">▶ 플레이 스토어 (준비 중)</button>' +
         '<div class="pwa-law">라노는 접수·정회원 이용 때 이름·연락처·이메일·입금자명만 받고 AES-256으로 암호화합니다. ' +
           '<a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기 →</a></div>' +
       '</div>';
@@ -81,6 +160,7 @@
 
     box.addEventListener('click', function (e) {
       if (e.target.closest('[data-pwa-close]')) closeModal();
+      if (e.target.closest('[data-pwa-share]')) shareInvite();
     });
     $$('[data-pwa-tab]', box).forEach(function (t) {
       t.addEventListener('click', function () { showTab(t.getAttribute('data-pwa-tab')); });
@@ -171,6 +251,13 @@
       });
     });
 
+    $$('[data-pwa-share]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        shareInvite();
+      });
+    });
+
     $$('[data-playstore]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         if (!PLAY_STORE_URL) {
@@ -202,5 +289,11 @@
     });
   }
 
-  window.LLANO_PWA = { open: openModal, close: closeModal, hasPrompt: function () { return !!deferred; } };
+  window.LLANO_PWA = {
+    open: openModal,
+    close: closeModal,
+    share: shareInvite,
+    toast: toast,
+    hasPrompt: function () { return !!deferred; }
+  };
 })();

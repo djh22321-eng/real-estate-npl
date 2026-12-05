@@ -461,7 +461,7 @@
   // 얼리버드 정회원 안내 — 무료 3회를 다 쎼거나 정회원 기능을 누를 때.
   var EARLY_BIRD = {
     price: '19,000원', listPrice: '49,000원', seats: 30,
-    mail: 'llano7295@naver.com',
+    mail: 'llanodiscovery@naver.com',
     kakao: 'https://open.kakao.com/o/sJNeXgZi'
   };
   function ensureTrialCss() {
