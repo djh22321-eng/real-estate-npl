@@ -20276,6 +20276,17 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     var landNrg = '';
     try { if (global.LLANO_RPT && m.data) landNrg = global.LLANO_RPT.tradesHtml(m.data); } catch (eLN) { landNrg = ''; }
 
+    /* 지적·공시지가 · 물건 상태 · 가치 판단 (2026-12-10) — 건축물이 없는 순수 토지도 같은 리포트로 */
+    var landBlocks = '';
+    try {
+      if (global.LLANO_RPT && m.data) {
+        var _prop = m.prop || (typeof matchProp === 'function' ? matchProp(m.q) : null);
+        if (global.LLANO_RPT.statusHtml) landBlocks += global.LLANO_RPT.statusHtml(m.data, _prop);
+        if (global.LLANO_RPT.valueHtml) landBlocks += global.LLANO_RPT.valueHtml(m.data);
+        if (global.LLANO_RPT.parcelHtml) landBlocks += global.LLANO_RPT.parcelHtml(m.data);
+      }
+    } catch (eLB) { landBlocks = ''; }
+
     var risk = '<div class="ah-risk ' + m.risk.level + '"><b>' + (m.risk.level === 'ok' ? '✅ 리스크 양호' : m.risk.level === 'warn' ? '⚠️ 확인 필요' : '⛔ 주의') + '</b>' +
       m.risk.ok.concat(m.risk.warn, m.risk.bad).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
 
@@ -20283,6 +20294,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       '<div class="ah-card-h"><b>🏢 국가 공부 실측</b><span class="ah-chip">건축물대장</span><span class="ah-chip">국토부 실거래</span><span class="ah-chip">온비드</span><span class="ah-at">' + esc(m.at) + ' 조회</span></div>' +
       '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(basic) + '</tbody></table>' +
       '<table class="ah-t"><tbody>' + rowsHtml(priceRows) + '</tbody></table></div>' +
+      landBlocks +
       auctionCardHtml(m) +
       trades + landNrg + onbid + risk +
       '<div class="ah-src">출처: ' + esc((m.sources || []).slice(0, 4).join(' · ') || '국토교통부 건축물대장(건축HUB) · 실거래가 · 온비드') + '</div>' +
@@ -20307,7 +20319,24 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       var tn = m.data && m.data.trades && m.data.trades.nrg;
       if (tl && tl.ok) rows.push(['토지 실거래', tl.count + '건 중위 평당 ' + num(Math.round(tl.perPyeong / 10000)) + '만원']);
       if (tn && tn.ok) rows.push(['상업·업무용 실거래', tn.count + '건 중위 평당 ' + num(Math.round(tn.perPyeong / 10000)) + '만원']);
-      rows.push(['공시지가', '토지이음에서 확인 (브이월드 연동 준비 중)']);
+      var _olp = m.data && m.data.officialLandPrice;
+      if (_olp && _olp.status === 'ok') {
+        rows.push(['지목·면적', esc(_olp.jibuk || '—') + ' · ' + (num(_olp.area) ? num(_olp.area) + '㎡ (' + num(Math.round(_olp.area / 3.305785 * 10) / 10) + '평)' : '—') + (_olp.useZone ? ' · ' + esc(_olp.useZone) : '')]);
+        rows.push(['개별공시지가', num(_olp.pricePerM2) ? num(_olp.pricePerM2).toLocaleString('ko-KR') + '원/㎡' + (_olp.priceYear ? ' (' + esc(_olp.priceYear) + '년)' : '') + (num(_olp.value) ? ' → 공시지가액 <b>' + money(num(_olp.value)) + '</b>' : '') : '—', true]);
+      } else {
+        rows.push(['공시지가', '미확인 · 토지이음에서 확인']);
+      }
+      /* 물건 상태 · 가치 판단 (2026-12-10) */
+      try {
+        if (global.LLANO_RPT && global.LLANO_RPT.statusRows) {
+          global.LLANO_RPT.statusRows(m.data, m.prop).forEach(function (r) { rows.push(['[' + r[0] + ']', r[1], true]); });
+        }
+        if (global.LLANO_RPT && global.LLANO_RPT.valueRows) {
+          global.LLANO_RPT.valueRows(m.data).forEach(function (r) { rows.push([r[0], r[1], true]); });
+        }
+      } catch (eSR) { /* 무시 */ }
+      var _tm1 = m.data && m.data.__llanoTiming;
+      if (_tm1) rows.push(['조회·분석', esc(_tm1.at) + ' 조회 · 분석 ' + esc(_tm1.sec) + '초 소요']);
     } catch (eAI) { /* 무시 */ }
     rows.push(['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : '—']);
 
