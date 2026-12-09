@@ -3,8 +3,10 @@
    · 질문 → 음성 답변 → 다시 듣기 를 끊김 없이 반복합니다.
    · 말하는 도중 '말 끊고 질문'을 누르면 즉시 멈추고 바로 듣습니다.
    · 음성 인식이 없는 브라우저(인앱·iOS 등)는 글 입력으로 그대로 대화합니다.
-   · 서버 비용 0원: Web Speech API(SpeechRecognition·SpeechSynthesis)만 사용.
-   2026-12-09 · index.html · analyzer.html 공용
+   · 2026-12-09: OpenAI Realtime(gpt-realtime-mini) WebRTC 실시간 대화로 연결.
+     Worker(llano-api)가 ek_ 임시 토큰만 발급하고 키는 절대 브라우저로 나가지 않습니다.
+     WebRTC/마이크/토큰 실패 시 Web Speech API(SpeechRecognition·SpeechSynthesis)로 자동 폴백.
+   · index.html · analyzer.html 공용
    ===================================================================== */
 (function (global) {
   'use strict';
@@ -31,6 +33,569 @@
     listenTimer: null,
     started: false
   };
+
+  /* ═══════════════ OpenAI Realtime 실시간 음성 (2026-12-09) ═══════════════
+     · Worker(llano-api)에서 ek_ 임시 토큰만 받아 브라우저가 OpenAI 와 직접 붙습니다.
+     · 1순위 WebRTC(가장 자연스럽고 지연이 짧음) → 망이 UDP 를 막으면 WebSocket(PCM) 로 자동 전환.
+     · 말하면 서버 VAD 가 끊어 주고, 답이 끝나기 전에 말을 시작하면 바로 멈춥니다(전화처럼).
+     · 마이크·연결이 모두 안 되는 브라우저에서는 기존 Web Speech 방식으로 내려갑니다.
+     · OpenAI 키는 이 파일에도, 화면에도 없습니다. */
+  const RT = {
+    on: false, connecting: false, ready: false, mode: '', pc: null, dc: null, mic: null, audio: null,
+    ws: null, wsMic: null, wsCtx: null, wsProc: null, outCtx: null, playAt: 0, playing: [],
+    token: '', model: 'gpt-realtime-mini', voice: '', sessionId: '',
+    asstEl: null, asstText: '', turns: 0, startedAt: 0, timer: null,
+    limits: { maxSeconds: 180, maxTurns: 4, trial: true }, trialEnded: false, lastError: '',
+    micOk: true, test: null
+  };
+
+  /* ---------- PCM 도구 ---------- */
+  function rtB64(bytes) {
+    let s = '';
+    const CH = 0x8000;
+    for (let i = 0; i < bytes.length; i += CH) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    }
+    return btoa(s);
+  }
+  function rtBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function rtDown(f32, inRate, outRate) {
+    if (!inRate || inRate === outRate) return f32;
+    const ratio = inRate / outRate;
+    const len = Math.floor(f32.length / ratio);
+    const out = new Float32Array(len);
+    for (let i = 0; i < len; i += 1) {
+      const a = Math.floor(i * ratio);
+      const b = Math.min(f32.length, Math.floor((i + 1) * ratio));
+      let sum = 0;
+      for (let j = a; j < b; j += 1) sum += f32[j];
+      out[i] = sum / Math.max(1, b - a);
+    }
+    return out;
+  }
+  function rtPcm(f32) {
+    const out = new Int16Array(f32.length);
+    for (let i = 0; i < f32.length; i += 1) {
+      const s = Math.max(-1, Math.min(1, f32[i]));
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return new Uint8Array(out.buffer);
+  }
+
+  /* ---------- WebSocket(PCM) 재생 ---------- */
+  function rtPlay(b64) {
+    if (!RT.outCtx) return;
+    try {
+      const bytes = rtBytes(b64);
+      const i16 = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+      const f = new Float32Array(i16.length);
+      for (let i = 0; i < i16.length; i += 1) f[i] = i16[i] / 32768;
+      const buf = RT.outCtx.createBuffer(1, f.length, 24000);
+      buf.copyToChannel(f, 0);
+      const node = RT.outCtx.createBufferSource();
+      node.buffer = buf;
+      node.connect(RT.outCtx.destination);
+      const at = Math.max(RT.outCtx.currentTime + 0.02, RT.playAt || 0);
+      node.start(at);
+      RT.playAt = at + buf.duration;
+      RT.playing.push(node);
+      node.onended = () => {
+        const i = RT.playing.indexOf(node);
+        if (i >= 0) RT.playing.splice(i, 1);
+      };
+    } catch (e) {}
+  }
+  function rtStopPlay() {
+    RT.playing.forEach((n) => { try { n.stop(); } catch (e) {} });
+    RT.playing = [];
+    RT.playAt = 0;
+  }
+
+  function rtSupported() {
+    return !!(global.RTCPeerConnection || global.WebSocket);
+  }
+  function rtWebrtcOk() {
+    return !!(global.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  /* ICE 후보 수집이 끝난 뒤 SDP 를 넘겨야 연결이 됩니다(비-trickle). */
+  function rtWaitIce(pc, ms) {
+    return new Promise((resolve) => {
+      let done = false;
+      const fin = () => {
+        if (done) return;
+        done = true;
+        try { pc.removeEventListener('icegatheringstatechange', chk); } catch (e) {}
+        resolve();
+      };
+      const chk = () => { if (pc.iceGatheringState === 'complete') fin(); };
+      try { pc.addEventListener('icegatheringstatechange', chk); } catch (e) {}
+      setTimeout(fin, ms || 2200);
+    });
+  }
+
+  function rtContext() {
+    const out = [];
+    out.push('페이지: ' + (PAGE === 'pro' ? 'RE:NPL Pro 분석기' : '라노 홈'));
+    const all = allProps();
+    const list = all.slice(0, 6);
+    if (list.length) {
+      out.push('화면 추천 물건 ' + all.length + '건 중 앞의 것:');
+      list.forEach((p, i) => {
+        const bits = [(i + 1) + ') ' + p.name];
+        if (p.address) bits.push(p.address);
+        if (p.caseNo) bits.push(p.caseNo);
+        if (p.appraisal) bits.push('감정가 ' + won(p.appraisal));
+        if (p.minBid) bits.push('최저가 ' + won(p.minBid) + (p.fails ? ' (' + p.fails + '회 유찰)' : ''));
+        if (p.market) bits.push('시세 약 ' + won(p.market) + ' (시세 대비 ' + pct(p.discount) + ' 낮음)');
+        if (p.cash) bits.push('실투자금 ' + won(p.cash));
+        if (p.roi) bits.push('예상 수익률 ' + pct(p.roi));
+        if (p.bidDate) bits.push('기일 ' + p.bidDate);
+        if (p.rightsShort) bits.push('권리 ' + p.rightsShort);
+        out.push(bits.join(' · '));
+      });
+    }
+    if (!all.length) out.push('화면 추천 물건: 없음 (목록이 비어 있음 — 없는 물건을 지어내지 말 것)');
+    if (st.focus) out.push('지금 이야기 중인 물건: ' + st.focus.name + ' / ' + (st.focus.address || ''));
+    out.push('이용자: ' + (isAuthorized() ? '정회원 또는 관리자' : '무료 방문자'));
+    return out.join('\n');
+  }
+
+  function rtSend(obj) {
+    try {
+      if (RT.mode === 'ws' && RT.ws && RT.ws.readyState === 1) { RT.ws.send(JSON.stringify(obj)); return true; }
+      if (RT.dc && RT.dc.readyState === 'open') { RT.dc.send(JSON.stringify(obj)); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  async function rtSession() {
+    const res = await fetch(apiBase() + '/ai/realtime-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({
+        site: 'llano',
+        plan: isAuthorized() ? 'member' : 'guest',
+        contextText: rtContext()
+      })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!j.ok || !j.clientSecret || !j.clientSecret.value) throw new Error(j.error || 'session');
+    RT.token = j.clientSecret.value;
+    RT.model = j.model || RT.model;
+    RT.voice = j.voice || '';
+    RT.sessionId = j.sessionId || '';
+    if (j.limits) RT.limits = j.limits;
+    return j;
+  }
+
+  /* ---------- 1) WebRTC ---------- */
+  async function rtWebrtc() {
+    if (!rtWebrtcOk()) throw new Error('no-webrtc');
+    RT.pc = new global.RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ]
+    });
+    RT.audio = document.createElement('audio');
+    RT.audio.id = 'llvaRtAudio';
+    RT.audio.autoplay = true;
+    RT.audio.setAttribute('playsinline', '');
+    RT.audio.style.display = 'none';
+    document.body.appendChild(RT.audio);
+    RT.pc.ontrack = (ev) => {
+      try {
+        RT.audio.srcObject = ev.streams[0];
+        const p = RT.audio.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    };
+    RT.pc.onconnectionstatechange = () => {
+      const s = RT.pc && RT.pc.connectionState;
+      if (s === 'failed' && RT.mode === 'webrtc' && RT.on) rtFail('음성 연결이 끊어졌어요. 마이크를 다시 눌러 주세요.');
+    };
+    try {
+      RT.mic = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      RT.mic.getAudioTracks().forEach((t) => {
+        try { t.contentHint = 'speech'; } catch (e) {}
+        RT.pc.addTrack(t, RT.mic);
+      });
+    } catch (e) {
+      RT.micOk = false;
+      RT.lastError = 'mic:' + String((e && e.name) || e);
+    }
+    try {
+      if (!RT.pc.getTransceivers().length) RT.pc.addTransceiver('audio', { direction: 'sendrecv' });
+    } catch (e) {}
+    RT.dc = RT.pc.createDataChannel('oai-events');
+    RT.dc.addEventListener('message', (e) => {
+      let ev = JSON.parse(e.data);
+      rtEvent(ev);
+    });
+    RT.dc.addEventListener('open', () => { RT.mode = 'webrtc'; rtOpened(); });
+    RT.dc.addEventListener('close', () => { if (RT.on && RT.mode === 'webrtc') rtFail('음성 세션이 닫혔어요. 마이크를 다시 눌러 주세요.'); });
+    const offer = await RT.pc.createOffer();
+    await RT.pc.setLocalDescription(offer);
+    await rtWaitIce(RT.pc, 2200);
+    const sdp = (RT.pc.localDescription && RT.pc.localDescription.sdp) || offer.sdp;
+    if (!/a=candidate:/.test(sdp)) throw new Error('no-ice');
+    let res = null;
+    try {
+      res = await fetch('https://api.openai.com/v1/realtime/calls', {
+        method: 'POST', body: sdp,
+        headers: { Authorization: 'Bearer ' + RT.token, 'Content-Type': 'application/sdp' }
+      });
+    } catch (e) { res = null; }
+    if (!res || !res.ok) {
+      res = await fetch(apiBase() + '/ai/realtime-sdp', {
+        method: 'POST', body: sdp,
+        headers: { 'Content-Type': 'application/sdp', 'X-RT-Token': RT.token }
+      });
+    }
+    if (!res || !res.ok) throw new Error('sdp-' + (res ? res.status : 'net'));
+    await RT.pc.setRemoteDescription({ type: 'answer', sdp: await res.text() });
+    await new Promise((resolve, reject) => {
+      const t0 = Date.now();
+      const tick = () => {
+        if (RT.dc && RT.dc.readyState === 'open') return resolve();
+        if (Date.now() - t0 > 3500) return reject(new Error('dc-timeout'));
+        setTimeout(tick, 120);
+      };
+      tick();
+    });
+  }
+
+  /* ---------- 2) WebSocket(PCM) ---------- */
+  async function rtWs() {
+    if (!global.WebSocket) throw new Error('no-ws');
+    const url = 'wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(RT.model);
+    const ws = new global.WebSocket(url, ['realtime', 'openai-insecure-api-key.' + RT.token]);
+    RT.ws = ws;
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('ws-timeout')), 8000);
+      ws.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+      ws.addEventListener('error', () => { clearTimeout(timer); reject(new Error('ws-error')); }, { once: true });
+      ws.addEventListener('close', () => { clearTimeout(timer); reject(new Error('ws-close')); }, { once: true });
+    });
+    ws.addEventListener('message', (e) => {
+      let ev = null;
+      try { ev = JSON.parse(e.data); } catch (err) { return; }
+      if (ev.type === 'response.output_audio.delta' || ev.type === 'response.audio.delta') rtPlay(ev.delta);
+      rtEvent(ev);
+    });
+    ws.addEventListener('close', () => {
+      if (RT.on && RT.mode === 'ws') rtFail('음성 연결이 끊어졌어요. 마이크를 다시 눌러 주세요.');
+    });
+    RT.mode = 'ws';
+    try {
+      RT.outCtx = new (global.AudioContext || global.webkitAudioContext)();
+    } catch (e) { RT.outCtx = null; }
+    try {
+      const AC = global.AudioContext || global.webkitAudioContext;
+      RT.wsMic = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      RT.wsCtx = new AC();
+      const src = RT.wsCtx.createMediaStreamSource(RT.wsMic);
+      const proc = RT.wsCtx.createScriptProcessor(2048, 1, 1);
+      const mute = RT.wsCtx.createGain();
+      mute.gain.value = 0;
+      src.connect(proc);
+      proc.connect(mute);
+      mute.connect(RT.wsCtx.destination);
+      proc.onaudioprocess = (ev) => {
+        if (!RT.on || RT.mode !== 'ws') return;
+        try {
+          const f = ev.inputBuffer.getChannelData(0);
+          const down = rtDown(f, RT.wsCtx.sampleRate, 24000);
+          ws.send(JSON.stringify({ type: 'input_audio_buffer.append', audio: rtB64(rtPcm(down)) }));
+        } catch (e) {}
+      };
+      RT.wsProc = proc;
+      RT.micOk = true;
+    } catch (e) {
+      RT.micOk = false;
+      RT.lastError = 'mic:' + String((e && e.name) || e);
+    }
+    rtOpened();
+  }
+
+  async function rtStart() {
+    if (RT.on) return true;
+    if (RT.connecting) return false;
+    if (!rtSupported()) { RT.lastError = 'no-webrtc'; return false; }
+    RT.connecting = true;
+    RT.trialEnded = false;
+    RT.lastError = '';
+    st.convo = true;
+    setStatus('spk', '실시간 음성 연결을 준비하고 있어요…', '잠시만요');
+    try {
+      await rtSession();
+      try { await rtWebrtc(); } catch (e) {
+        RT.lastError = RT.lastError || String((e && e.message) || e);
+        rtTeardown();
+      }
+      if (!RT.on) await rtWs();
+      RT.on = true;
+      return true;
+    } catch (e) {
+      RT.lastError = String((e && e.message) || e);
+      rtTeardown();
+      return false;
+    } finally {
+      RT.connecting = false;
+    }
+  }
+
+  function rtOpened() {
+    RT.on = true;
+    RT.ready = true;
+    if (!RT.micOk) note('마이크가 막혀 있어요. <b>아래 입력창에 글로 물어보시면 같은 목소리로 답해 드립니다.</b>');
+    else note('');
+    setStatus('lis', '실시간 연결됐어요. 편하게 말씀하세요.', RT.voice ? '음성 ' + RT.voice : '');
+    renderMicBtn();
+    rtGreet();
+    clearTimeout(RT.timer);
+    RT.startedAt = Date.now();
+    if (RT.limits && RT.limits.maxSeconds) RT.timer = setTimeout(rtTrialEnd, RT.limits.maxSeconds * 1000);
+  }
+
+  function rtGreet() {
+    rtSend({
+      type: 'response.create',
+      response: {
+        output_modalities: ['audio'],
+        instructions: '통화가 연결되었습니다. 인사말을 자연스럽게 한두 문장으로 건네고, 궁금한 물건이나 주소가 있는지 부드럽게 물어보세요. 같은 말을 반복하지 마세요.'
+      }
+    });
+  }
+
+  function rtNewBubble() {
+    const body = $('#llvaBody');
+    if (!body) return null;
+    const row = document.createElement('div');
+    row.className = 'llva-row ai';
+    row.innerHTML = '<span class="llva-av">🌿</span><div class="llva-b"></div>';
+    body.appendChild(row);
+    body.scrollTop = body.scrollHeight;
+    return row.querySelector('.llva-b');
+  }
+
+  function rtPaint(done) {
+    if (!RT.asstEl) return;
+    RT.asstEl.innerHTML = esc(RT.asstText || '') + (done ? '' : '<span class="llva-caret">▍</span>');
+    const body = $('#llvaBody');
+    if (body) body.scrollTop = body.scrollHeight;
+  }
+
+  function rtEvent(ev) {
+    const t = ev && ev.type;
+    if (!t) return;
+    if (RT.test && RT.test.logEvent) RT.test.logEvent(ev);
+    if (t === 'error') {
+      const err = ev.error || {};
+      RT.lastError = String(err.message || err.code || '');
+      return;
+    }
+    if (t === 'input_audio_buffer.speech_started') {
+      if (RT.mode === 'webrtc' && st.speaking && RT.audio) { try { RT.audio.muted = true; } catch (e) {} }
+      setStatus('lis', '듣고 있어요…', '');
+      renderMicBtn();
+      return;
+    }
+    if (t === 'input_audio_buffer.speech_stopped') {
+      setStatus('spk', '생각하고 있어요…', '');
+      return;
+    }
+    if (t === 'conversation.item.input_audio_transcription.completed') {
+      const txt = String(ev.transcript || '').trim();
+      if (txt) addUser(txt);
+      return;
+    }
+    if (t === 'response.created') {
+      if (RT.mode === 'webrtc' && RT.audio) {
+        try { RT.audio.muted = false; const p = RT.audio.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      }
+      RT.asstText = '';
+      RT.asstEl = rtNewBubble();
+      st.speaking = true;
+      duck(true);
+      setStatus('spk', '말하고 있어요. 끊으시려면 아래 버튼을 누르세요.', '');
+      renderMicBtn();
+      return;
+    }
+    if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta') {
+      RT.asstText += String(ev.delta || '');
+      rtPaint(false);
+      return;
+    }
+    if (t === 'response.output_audio_transcript.done' || t === 'response.audio_transcript.done') {
+      if (ev.transcript) RT.asstText = String(ev.transcript);
+      rtPaint(true);
+      if (RT.asstText) st.lastHTML = esc(RT.asstText);
+      return;
+    }
+    if (t === 'response.done') {
+      rtDone(ev);
+    }
+  }
+
+  function rtDone(ev) {
+    const r = (ev && ev.response) || {};
+    st.speaking = false;
+    duck(false);
+    if (RT.asstEl && !RT.asstText) {
+      try {
+        const row = RT.asstEl.closest ? RT.asstEl.closest('.llva-row') : null;
+        if (row && row.parentNode) row.parentNode.removeChild(row);
+      } catch (e) {}
+    }
+    if (RT.asstText) rtPaint(true);
+    RT.asstEl = null;
+    if ((r.status || '') === 'completed') RT.turns += 1;
+    if (RT.limits && RT.limits.trial && RT.limits.maxTurns && RT.turns >= RT.limits.maxTurns) { rtTrialEnd(); return; }
+    if (RT.on) setStatus('lis', '말씀하세요. 듣고 있어요.', '');
+    renderMicBtn();
+  }
+
+  function rtTrialEnd() {
+    if (RT.trialEnded) return;
+    RT.trialEnded = true;
+    addAI('무료 맛보기는 여기까지예요. 이어서 물어보시려면 <b>정회원</b>으로 열어 드릴게요. '
+      + '첫 달 19,000원이고, 매일 아침저녁 추천 물건과 회원 전용 권리분석이 함께 갑니다. '
+      + '화면의 <b>정회원</b> 메뉴에서 바로 신청하실 수 있어요.');
+    rtStop();
+    st.convo = false;
+    setStatus('idle', '맛보기가 끝났어요. 정회원으로 이어서 상담하실 수 있습니다.');
+    sysLine('실시간 음성 맛보기 종료');
+    renderMicBtn();
+  }
+
+  function rtAskText(q) {
+    const t = String(q || '').trim();
+    if (!t) return false;
+    const okItem = rtSend({
+      type: 'conversation.item.create',
+      item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: t }] }
+    });
+    return okItem && rtSend({ type: 'response.create', response: { output_modalities: ['audio'] } });
+  }
+
+  function rtBarge() {
+    rtSend({ type: 'response.cancel' });
+    if (RT.mode === 'webrtc' && RT.audio) { try { RT.audio.muted = true; } catch (e) {} }
+    if (RT.mode === 'ws') rtStopPlay();
+    st.speaking = false;
+    duck(false);
+    setStatus('lis', '네, 말씀하세요.', '');
+    renderMicBtn();
+  }
+
+  function rtStop() {
+    clearTimeout(RT.timer);
+    RT.timer = null;
+    try { if (RT.on) rtSend({ type: 'response.cancel' }); } catch (e) {}
+    rtTeardown();
+    RT.on = false;
+    RT.ready = false;
+    st.speaking = false;
+    duck(false);
+  }
+
+  function rtTeardown() {
+    try { if (RT.dc) RT.dc.close(); } catch (e) {}
+    try { if (RT.pc) RT.pc.close(); } catch (e) {}
+    try { if (RT.mic) RT.mic.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    try { if (RT.audio) { RT.audio.pause(); RT.audio.srcObject = null; if (RT.audio.parentNode) RT.audio.parentNode.removeChild(RT.audio); } } catch (e) {}
+    try { if (RT.ws) RT.ws.close(); } catch (e) {}
+    try { if (RT.wsProc) { RT.wsProc.onaudioprocess = null; RT.wsProc.disconnect(); } } catch (e) {}
+    try { if (RT.wsMic) RT.wsMic.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    try { if (RT.wsCtx) RT.wsCtx.close(); } catch (e) {}
+    try { if (RT.outCtx) RT.outCtx.close(); } catch (e) {}
+    rtStopPlay();
+    RT.dc = null; RT.pc = null; RT.mic = null; RT.audio = null;
+    RT.ws = null; RT.wsMic = null; RT.wsCtx = null; RT.wsProc = null; RT.outCtx = null;
+    RT.mode = '';
+    RT.ready = false;
+  }
+
+  function rtFail(msg) {
+    const why = RT.lastError || '';
+    rtStop();
+    st.convo = false;
+    setStatus('idle', msg || '음성 연결에 실패했어요. 글로 물어보셔도 됩니다.');
+    if (why) sysLine('음성 연결 오류: ' + why);
+    renderMicBtn();
+  }
+
+  function rtFallbackNote() {
+    if (RT.lastError === 'no-webrtc' || RT.lastError === 'no-ws') {
+      note('이 브라우저는 실시간 음성을 지원하지 않아 <b>기존 음성 인식</b>으로 대화합니다.');
+    } else if (String(RT.lastError).indexOf('mic:') === 0) {
+      note('마이크 권한이 막혀 있어요. 주소창 옆 자물쇠에서 마이크를 허용하시면 전화처럼 대화할 수 있습니다.');
+    } else {
+      note('실시간 음성 연결이 지연돼 <b>기존 방식</b>으로 대화합니다. (오류: ' + esc(rtCut(RT.lastError, 60)) + ')');
+    }
+  }
+
+  function rtCut(s, n) { const x = String(s || ''); return x.length > n ? x.slice(0, n) + '…' : x; }
+
+  /* 연결 자체를 검증하는 자가진단 — WebRTC 후보·WebSocket 왕복을 모두 기록합니다. */
+  function rtSelftest(question) {
+    const t = { started: Date.now(), events: {}, audioBytes: 0, transcript: '', errors: [], done: false, logEvent: function (ev) {
+      t.events[ev.type] = (t.events[ev.type] || 0) + 1;
+      if (ev.type === 'response.output_audio.delta' || ev.type === 'response.audio.delta') t.audioBytes += (ev.delta || '').length;
+      if (ev.type === 'response.output_audio_transcript.delta' || ev.type === 'response.audio_transcript.delta') t.transcript += (ev.delta || '');
+      if (ev.type === 'response.done') { t.done = true; t.status = (ev.response || {}).status; }
+      if (ev.type === 'error') t.errors.push(JSON.stringify(ev.error || {}).slice(0, 200));
+      if (ev.type === 'session.created' || ev.type === 'session.updated') t.sessionInstr = (ev.session && ev.session.instructions || '').length;
+    } };
+    global.__LLANO_RT_TEST = t;
+    (async () => {
+      try {
+        const res = await fetch(apiBase() + '/ai/realtime-session', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+          body: JSON.stringify({ site: 'llano', plan: 'guest', contextText: '자가진단' })
+        });
+        const j = await res.json();
+        t.session = { ok: !!j.ok, model: j.model, voice: j.voice, err: j.error, valueLen: j.clientSecret ? j.clientSecret.value.length : 0 };
+        if (!j.ok) { t.done = true; return; }
+        const ws = new global.WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model),
+          ['realtime', 'openai-insecure-api-key.' + j.clientSecret.value]);
+        t.ws = 'connecting';
+        ws.addEventListener('open', () => {
+          t.ws = 'open';
+          try {
+            ws.send(JSON.stringify({
+              type: 'conversation.item.create',
+              item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: question || '한 문장으로 자기소개 해 주세요.' }] }
+            }));
+            ws.send(JSON.stringify({ type: 'response.create', response: { output_modalities: ['audio'] } }));
+          } catch (e) { t.errors.push('send:' + e.message); }
+        });
+        ws.addEventListener('message', (e) => {
+          let ev; try { ev = JSON.parse(e.data); } catch (err) { return; }
+          t.logEvent(ev);
+        });
+        ws.addEventListener('error', () => { t.ws = 'error'; });
+        setTimeout(() => { t.done = true; try { ws.close(); } catch (e) {} }, 25000);
+      } catch (e) {
+        t.errors.push(String((e && e.message) || e));
+        t.done = true;
+      }
+    })();
+    return 'started';
+  }
 
   /* ---------------------------------------------------------------- 유틸 */
   const $ = (s, r) => (r || document).querySelector(s);
@@ -208,10 +773,16 @@
   function renderMicBtn() {
     const b = $('#llvaMic');
     if (!b) return;
+    if (RT.connecting) { b.textContent = '⏳ 연결 중…'; b.className = 'llva-cbtn'; return; }
+    if (RT.on) {
+      if (st.speaking) { b.textContent = '✋ 말 끊기'; b.className = 'llva-cbtn pri'; }
+      else { b.textContent = '🎧 통화 중 · 끊기'; b.className = 'llva-cbtn on'; }
+      return;
+    }
     if (st.speaking) { b.textContent = '✋ 말 끊고 질문'; b.className = 'llva-cbtn pri'; }
     else if (st.listening) { b.textContent = '⏸ 잠시 멈춤'; b.className = 'llva-cbtn'; }
-    else if (!SR) { b.textContent = '🎤 음성 미지원'; b.className = 'llva-cbtn off'; }
-    else { b.textContent = '🎤 듣기 시작'; b.className = 'llva-cbtn pri'; }
+    else if (rtSupported() || SR) { b.textContent = '🎤 실시간 대화 시작'; b.className = 'llva-cbtn pri'; }
+    else { b.textContent = '🎤 음성 미지원'; b.className = 'llva-cbtn off'; }
   }
 
   /* --------------------------------------------------------------- 말풍선 */
@@ -815,6 +1386,11 @@
     /* 조회 중에 다른 질문을 하면 그 질문을 우선합니다(늦게 온 답은 버립니다). */
     if (st.pending) { st.lookupId += 1; st.pending = false; }
     addUser(t);
+    if (RT.on) {
+      /* 실시간 음성 세션이 열려 있으면 글도 같은 목소리로 답합니다. */
+      if (!rtAskText(t)) sysLine('음성 연결이 잠시 끊겼어요. 마이크를 다시 눌러 주세요.');
+      return;
+    }
     let r;
     try { r = engine(t); } catch (e) { r = { type: 'say', html: '잠시 문제가 생겼어요. 다시 한 번 말씀해 주시겠어요?' }; }
     if (r.type === 'stop') { endConvo(); return; }
@@ -922,17 +1498,25 @@
   function startConvo() {
     st.convo = true;
     note('');
-    setStatus('lis', '대화를 시작합니다');
-    if (!SR) {
-      listen(); // 안내 + 입력창 포커스
+    if (RT.on) { setStatus('lis', '말씀하세요. 듣고 있어요.'); return; }
+    if (rtSupported()) {
+      setStatus('lis', '실시간 음성 연결 중…');
+      rtStart().then((ok) => {
+        if (ok) return;
+        rtFallbackNote();
+        setStatus('lis', '대화를 시작합니다');
+        listen();
+      });
       return;
     }
+    setStatus('lis', '대화를 시작합니다');
     listen();
   }
 
   function endConvo() {
     st.convo = false;
     st.pending = false;
+    if (RT.on || RT.connecting) rtStop();
     stopListening();
     stopSpeaking();
     setStatus('idle', '대화를 마쳤어요. 다시 시작하시려면 마이크를 누르세요.');
@@ -1010,10 +1594,24 @@
     $('#llvaEnd').addEventListener('click', endConvo);
     $('#llvaRepeat').addEventListener('click', repeat);
     $('#llvaMic').addEventListener('click', () => {
+      if (RT.connecting) return;
+      if (RT.on) {
+        if (st.speaking) { rtBarge(); return; }
+        rtStop();
+        st.convo = false;
+        setStatus('idle', '실시간 대화를 멈췄어요. 마이크를 다시 누르면 이어집니다.');
+        sysLine('실시간 음성 대화 일시 정지');
+        renderMicBtn();
+        return;
+      }
       if (st.speaking) { bargeIn(); return; }
       if (st.listening) { stopListening(); st.convo = false; setStatus('idle', '잠시 멈췄어요. 마이크를 다시 누르면 이어집니다.'); renderMicBtn(); return; }
       st.convo = true;
-      listen();
+      if (rtSupported()) {
+        rtStart().then((ok) => { if (!ok) { rtFallbackNote(); listen(); } });
+      } else {
+        listen();
+      }
     });
     $('#llvaForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1045,10 +1643,24 @@
     setTimeout(() => panel.classList.remove('llva-enter'), 260);
     if (!st.started) {
       st.started = true;
-      const hello = '안녕하세요, 라노 AI 음성 비서입니다. 궁금하신 주소나 매물을 편하게 말씀해 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?';
-      addAI(hello);
       st.convo = true;
-      speak(hello, { onDone: () => { st.convo = true; scheduleListen(200); } });
+      const hello = '안녕하세요, 라노 AI 음성 비서입니다. 궁금하신 주소나 매물을 편하게 말씀해 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?';
+      if (rtSupported()) {
+        setStatus('spk', '실시간 음성으로 연결하고 있어요…', '잠시만요');
+        addAI('🎧 실시간 음성으로 연결하고 있어요. 연결되면 제가 먼저 인사드립니다.');
+        rtStart().then((ok) => {
+          if (ok) return;
+          rtFallbackNote();
+          addAI(hello);
+          speak(hello, { onDone: () => { st.convo = true; scheduleListen(200); } });
+        });
+      } else {
+        addAI(hello);
+        speak(hello, { onDone: () => { st.convo = true; scheduleListen(200); } });
+      }
+    } else if (RT.on) {
+      st.convo = true;
+      setStatus('lis', '말씀하세요. 듣고 있어요.');
     } else {
       st.convo = true;
       scheduleListen(120);
@@ -1062,6 +1674,7 @@
     if (panel) { panel.classList.remove('open'); panel.style.display = 'none'; }
     if (fab) fab.style.display = '';
     st.convo = false;
+    if (RT.on || RT.connecting) rtStop();
     stopListening();
     stopSpeaking();
   }
@@ -1108,13 +1721,14 @@
 
   function boot() {
     build();
+    try { renderMicBtn(); } catch (e) {}
     try { refreshVoice(); } catch (e) {}
     layout();
     setTimeout(layout, 700);
     setTimeout(layout, 1800);
     window.addEventListener('resize', layout);
     window.addEventListener('orientationchange', () => setTimeout(layout, 250));
-    if (!SR) note('이 브라우저는 음성 인식을 지원하지 않습니다. <b>아래 입력창에 글로 물어보셔도 똑같이 답해 드립니다.</b>');
+    if (!SR && !rtSupported()) note('이 브라우저는 음성 인식을 지원하지 않습니다. <b>아래 입력창에 글로 물어보셔도 똑같이 답해 드립니다.</b>');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -1124,6 +1738,7 @@
     ask: (q) => { if (!st.open) open(); setTimeout(() => handle(q, 'api'), 120); },
     end: endConvo, bargeIn: bargeIn, state: st,
     get voiceName() { return st.voiceName; },
-    supported: !!SR
+    supported: !!(SR || rtSupported()),
+    rt: { start: rtStart, stop: rtStop, ask: rtAskText, state: RT, supported: rtSupported, selftest: rtSelftest, fallbackNote: rtFallbackNote }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
