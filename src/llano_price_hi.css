@@ -1,0 +1,116 @@
+/* ============================================================================
+   LLANO — 상품별 금액란 강조 (2026-12-10)
+   ----------------------------------------------------------------------------
+   동호님 지시: "상품별 금액란에 글씨가 명확하지 않아서 뚜렷하지 않아서,
+   이것을 명확하게 보기 좋게끔 두드러지게끔 만들어 줘."
+   → 이용상품 카드 · 분석 의뢰 모달(상품 선택 카드) · 잠금 창 · 결제창 · 가입 팝업의
+     모든 금액을 24~30px · 굵기 900 · 고대비(진한 초록 #065F46 / 차콜 #0B2239)로 키웁니다.
+   · 기존 레이아웃·문구·기능은 하나도 바꾸지 않고 '금액'만 또렷하게 만듭니다.
+   · 앞선 규칙(.pp span{font-size:13px} 등 미디어쿼리)보다 항상 이기도록
+     선택자를 좁게 쓰고 마지막에 !important 를 붙입니다.
+   ========================================================================== */
+
+/* ① 분석 의뢰 — 상품 선택 카드(#prodPick .pp) ============================== */
+#prodPick .pp .pp-price,
+.prod-pick .pp .pp-price,
+.pp .pp-price {
+  display: block !important;
+  margin-top: 7px !important;
+  font-size: 26px !important;
+  line-height: 1.08 !important;
+  font-weight: 900 !important;
+  letter-spacing: -.045em !important;
+  color: #065F46 !important;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+#prodPick .pp .pp-price small,
+.pp .pp-price small {
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: #065F46 !important;
+  letter-spacing: 0 !important;
+  margin-left: 2px !important;
+}
+#prodPick .pp .pp-price .pp-per,
+.pp .pp-price .pp-per {
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: #0B2239 !important;
+}
+#prodPick .pp.on .pp-price { color: #065F46 !important; }
+#prodPick .pp .pp-price.pp-free,
+.pp .pp-price.pp-free { font-size: 20px !important; color: #0B2239 !important; }
+
+/* 상품 카드 이름도 금액과 함께 읽히게 */
+#prodPick .pp .pp-name { font-size: 14.5px !important; font-weight: 900 !important; color: #0F172A !important; }
+#prodPick .pp .pp-meta { font-size: 12px !important; font-weight: 800 !important; color: #475569 !important; }
+#prodPick .pp { border-width: 1.5px !important; background: #FFFFFF !important; }
+#prodPick .pp.on { border-color: #065F46 !important; background: linear-gradient(135deg,#ECFDF5,#FFFFFF 72%) !important; box-shadow: 0 10px 24px -20px rgba(6,95,70,.95) !important; }
+
+/* ② 이용상품 카드(#prodGrid .prod) ======================================= */
+.prod-grid .prod .pprice,
+#prodGrid .prod .pprice,
+.prod .pprice {
+  font-size: 29px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.05em !important;
+  color: #0B2239 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05 !important;
+}
+.prod.hot .pprice { color: #065F46 !important; }
+.prod .pprice small { font-size: 15px !important; font-weight: 900 !important; color: #065F46 !important; }
+.prod.hot { border-color: #065F46 !important; }
+
+/* ③ 잠금 창(정회원 · 1건 열기) ========================================== */
+.la-modal .la-pick .pk-price { font-size: 28px !important; font-weight: 900 !important; color: #065F46 !important; }
+.la-modal .la-pick.single .pk-price { font-size: 26px !important; color: #0B2239 !important; }
+.la-modal .la-total b { font-size: 30px !important; font-weight: 900 !important; color: #065F46 !important; }
+.la-modal .la-price b { font-size: 26px !important; font-weight: 900 !important; color: #065F46 !important; }
+
+/* ④ 결제창(.x4-pay) ====================================================== */
+.x4-pay .x4-pay-price > b,
+.x4-pay-price b {
+  font-size: 30px !important;
+  font-weight: 900 !important;
+  color: #065F46 !important;
+  letter-spacing: -.05em !important;
+  font-variant-numeric: tabular-nums;
+}
+.x4-pay-price s { font-size: 14px !important; font-weight: 800 !important; color: #64748B !important; }
+.x4-pay-price span { font-size: 12.5px !important; font-weight: 800 !important; color: #334155 !important; }
+.x4-pay .x4-acct .x4-acct-k,
+.x4-pay .x4-pick-tx em { font-weight: 800; }
+/* 접수증·결제 안내 안의 금액 */
+.x4-rc-b .x4-rc-num b { font-size: 19px !important; }
+.x4-pay-why b { color: #065F46 !important; }
+
+/* ⑤ 가입 유도 팝업 ======================================================= */
+.lp-box .lp-price, .lp-price,
+#lpJoinPopup .lp-price {
+  font-size: 30px !important;
+  font-weight: 900 !important;
+  color: #065F46 !important;
+  letter-spacing: -.05em !important;
+}
+#lpJoinPopup .lp-price small, .lp-price small { font-size: 15px !important; font-weight: 900 !important; color: #065F46 !important; }
+#lpJoinPopup .lp-price s, .lp-price s { font-size: 14px !important; font-weight: 800 !important; color: #64748B !important; }
+
+/* ⑥ 첫 화면 얼리버드 띠(#earlybird)의 금액 ============================== */
+#earlybird b { font-size: 20px !important; font-weight: 900 !important; }
+#earlybird b span { font-size: 24px !important; font-weight: 900 !important; color: #065F46 !important; }
+
+/* ⑦ 상단 헤더 CTA 가격(작은 화면에서도 또렷하게) ======================== */
+#publicTopbar .cta-group .cta .cta-price { font-size: 13px !important; font-weight: 900 !important; }
+
+/* 모바일 — 조금 줄이되 굵기·색은 그대로 ================================= */
+@media (max-width: 560px) {
+  #prodPick .pp .pp-price { font-size: 24px !important; }
+  .prod .pprice { font-size: 26px !important; }
+  .la-modal .la-pick .pk-price { font-size: 26px !important; }
+  .la-modal .la-pick.member .pk-price { font-size: 27px !important; }
+  .x4-pay .x4-pay-price > b, .x4-pay-price b { font-size: 28px !important; }
+  #lpJoinPopup .lp-price, .lp-price { font-size: 27px !important; }
+  #earlybird b span { font-size: 22px !important; }
+}
