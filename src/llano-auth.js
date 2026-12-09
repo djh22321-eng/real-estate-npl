@@ -836,7 +836,15 @@
       var b = e.target && e.target.closest ? e.target.closest('[data-la="single"],[data-la="renew"],[data-la="invite"]') : null;
       if (!b) return;
       var k = b.getAttribute('data-la');
-      if (k === 'single') { e.preventDefault(); openSingle(LA_CTX.feature, LA_CTX.addr); return; }
+      if (k === 'single') {
+        e.preventDefault();
+        if (!LA_CTX.addr) {           // 안내 띠·리포트 잠금 카드에서 열 때도 지금 조회한 주소를 1건에 묶습니다.
+          var ai = document.getElementById('heroAddr') || document.getElementById('ccAddr');
+          if (ai && String(ai.value || '').trim().length > 3) LA_CTX.addr = String(ai.value).trim();
+        }
+        openSingle(LA_CTX.feature, LA_CTX.addr);
+        return;
+      }
       if (k === 'renew') { e.preventDefault(); openPayRenew(); return; }
       if (k === 'invite') {
         e.preventDefault();
