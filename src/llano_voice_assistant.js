@@ -46,7 +46,7 @@
     token: '', model: 'gpt-realtime-mini', voice: '', sessionId: '',
     asstEl: null, asstText: '', turns: 0, startedAt: 0, timer: null,
     limits: { maxSeconds: 180, maxTurns: 4, trial: true }, trialEnded: false, lastError: '',
-    micOk: true, test: null
+    micOk: true, test: null, pendingEl: null
   };
 
   /* ---------- PCM 도구 ---------- */
@@ -423,6 +423,10 @@
       return;
     }
     if (t === 'response.created') {
+      if (RT.pendingEl) {
+        try { if (RT.pendingEl.parentNode) RT.pendingEl.parentNode.removeChild(RT.pendingEl); } catch (e) {}
+        RT.pendingEl = null;
+      }
       if (RT.mode === 'webrtc' && RT.audio) {
         try { RT.audio.muted = false; const p = RT.audio.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
       }
@@ -1648,6 +1652,10 @@
       if (rtSupported()) {
         setStatus('spk', '실시간 음성으로 연결하고 있어요…', '잠시만요');
         addAI('🎧 실시간 음성으로 연결하고 있어요. 연결되면 제가 먼저 인사드립니다.');
+        try {
+          const rows = $('#llvaBody').querySelectorAll('.llva-row.ai');
+          RT.pendingEl = rows[rows.length - 1] || null;
+        } catch (e) {}
         rtStart().then((ok) => {
           if (ok) return;
           rtFallbackNote();

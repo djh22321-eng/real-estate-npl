@@ -2234,31 +2234,54 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 }
 </style>
 
-<!-- ===== 2026-12-01 섹터 허브 : 첫 화면 (바로 조회 툴 + 시각적 툴 카드) ===== -->
-<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel" aria-label="전체 섹터 허브">
-  <div class="ao-banner">
-    <div class="wrap ao-banner-in">
-      <div class="ao-banner-l">
-        <h1>경매 · 공매 · NPL · <em>담보한도</em>까지 한 화면에</h1>
-        <p>추측 없이 공공데이터 사실만 · 도로명 주소 자동 변환 · 실시간 43,000건</p>
+<!-- ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 상세 리포트 ===== -->
+<section class="hero-rights" id="heroRights" aria-label="주소 하나로 권리분석 · AI 감정가">
+  <div class="wrap hr-wrap">
+    <div class="hr-card">
+      <span class="hr-badge">✨ AI 기반 권리분석 · 감정가</span>
+      <h1>주소 하나만 넣으면<br><em>권리분석 · AI 감정가</em></h1>
+      <p class="hr-sub">건축물대장 · 국토부 실거래 · 온비드 공매 · 경매 진행까지 공공데이터로 확인해 <b>권리 · 시세 · 매수 · 매도</b>를 상세 리포트로 바로 정리합니다.</p>
+      <form class="hr-form" id="heroForm" autocomplete="off" action="#heroRpt">
+        <div class="hr-field">
+          <svg class="hr-pin" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <input id="heroAddr" type="text" placeholder="예) 서울특별시 강남구 테헤란로 123, 101동 1001호" aria-label="주소 또는 지번·도로명 입력">
+        </div>
+        <button type="submit" class="hr-go" id="heroGo">권리분석 리포트 보기 <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="hr-chips" id="heroChips">
+        <span class="hr-chips-lb">예시</span>
+        <button type="button" data-haddr="서울 강남구 대치동 316">서울 강남구 대치동 316</button>
+        <button type="button" data-haddr="서울 금천구 금하로 793">서울 금천구 금하로 793</button>
+        <button type="button" data-haddr="인천 연수구 선학동 340">인천 연수구 선학동 340</button>
       </div>
-      <div class="ao-banner-r">
-        <button type="button" class="ao-b-btn" data-shorts30="1" aria-haspopup="dialog" title="30초 사용법 영상을 팝업으로 바로 재생">🎬 30초 사용법 영상</button>
-        <a class="ao-b-btn sub" href="#board-s7">💎 정회원 첫 달 1.9만</a>
+      <div class="hr-foot">
+        <button type="button" class="hr-mini" data-shorts30="1" aria-haspopup="dialog" title="30초 사용법 영상을 팝업으로 바로 재생">🎬 30초 사용법 영상</button>
+        <a class="hr-mini" href="#board-s7">💎 정회원 첫 달 1.9만</a>
+        <span class="hr-honest">공공데이터로 확인된 사실만 · 등기부 권리는 ‘미확인’으로 표시</span>
       </div>
     </div>
+    <!-- 주소를 넣으면 이 자리 바로 아래에 상세 권리분석 리포트가 펼쳐집니다 -->
+    <div class="hero-rpt" id="heroRpt" hidden></div>
   </div>
+</section>
 
+<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel" aria-label="전체 섹터 허브">
   <div class="wrap ao-main">
     <div class="ao-row1">
       <div class="ao-sbox" id="aoSearchBox">
         <div class="ao-stabs" role="tablist">
-          <button type="button" class="ao-stab on" data-aotab="court">법원별검색</button>
-          <button type="button" class="ao-stab" data-aotab="addr">주소별검색</button>
+          <button type="button" class="ao-stab on" data-aotab="addr">주소 검색</button>
+          <button type="button" class="ao-stab" data-aotab="court">법원별검색</button>
           <button type="button" class="ao-stab" data-aotab="case">사건번호검색</button>
         </div>
         <div class="ao-sbody">
-          <div class="ao-spane on" data-aopane="court">
+          <div class="ao-spane on" data-aopane="addr">
+            <div class="ao-sline">
+              <input id="hubQ" type="text" placeholder="주소 또는 지번·도로명 입력" autocomplete="off" aria-label="주소 또는 사건번호">
+              <button type="button" class="ao-sbtn" id="hubGo">🔎 검색</button>
+            </div>
+          </div>
+          <div class="ao-spane" data-aopane="court">
             <div class="ao-sline two">
               <select id="aoSido" aria-label="시도 선택">
                 <option value="">전국 17개 시·도</option>
@@ -2283,11 +2306,6 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
             </div>
           </div>
 
-          <div class="ao-spane" data-aopane="addr">
-            <div class="ao-sline">
-              <input id="hubQ" type="text" placeholder="지번·도로명 주소 또는 사건번호" autocomplete="off" aria-label="주소 또는 사건번호">
-              <button type="button" class="ao-sbtn" id="hubGo">🔎 검색</button>
-            </div>
           </div>
 
           <div class="ao-spane" data-aopane="case">
@@ -3751,7 +3769,8 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     var u = (j && j.unit && j.unit.ok) ? j.unit : null;
     var unitArea = (u && u.unitArea) ? Number(u.unitArea) : 0;
     var useArea = area || unitArea || 0;
-    var nonResi = !!(j && (j.marketAllowed === false || (b && b.nonResidential)));
+    var nonResi = !!(j && !window.LLANO_IS_RESI && (j.marketAllowed === false || (b && b.nonResidential)));
+    if (j && typeof window.LLANO_IS_RESI === 'function') nonResi = !window.LLANO_IS_RESI(j);
     var hint = tradeKindOf(j);
     var tk = nonResi ? null : pickTrade(j, useArea, hint);
     var label = '';
@@ -3989,6 +4008,9 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     var b = (j.bldg && j.bldg.ok) ? j.bldg : null;
     var u = (j.unit && j.unit.ok) ? j.unit : null;
     var nonResi = (j.marketAllowed === false) || !!(b && b.nonResidential);
+    /* 2026-12-09 : 같은 지번에 상가 동이 섞인 주거 단지(대치동 316 은마 등)는 상가 표제부 때문에
+       비주거로 떨어지지 않게 주거 단지 판정을 한 번 더 거칩니다. */
+    if (typeof window.LLANO_IS_RESI === 'function') nonResi = !window.LLANO_IS_RESI(j);
     var unitArea = u ? Number(u.unitArea) || 0 : 0;
     var bits = [];
 
@@ -3998,7 +4020,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     bits.push('<div class="f1-head">' +
       '<div><div class="f1-hname">' + esc(name || (caseItem ? caseItem.name : '건물명 미확인')) + '</div>' +
       '<div class="f1-haddr">' + esc(addrText(geo) || rawInput) + '</div></div>' +
-      '<span class="f1-badge' + (nonResi ? ' warn' : '') + '">' + (nonResi ? '비주거(상업·업무)' : (b ? '공공데이터 확인' : '건축물대장 미확인')) + '</span>' +
+      '<span class="f1-badge' + (nonResi ? ' warn' : '') + '">' + (nonResi ? '비주거(상업·업무)' : (b ? (b.ambiguous && /아파트|공동주택|연립|다세대|주상복합/.test(String((b.names || []).join(' ') + ' ' + (b.mainPurps || ''))) ? '공동주택(상가 동 포함)' : '공공데이터 확인') : '건축물대장 미확인')) + '</span>' +
       '</div>');
 
     if (resolved) {
@@ -10209,6 +10231,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           var b = (j && j.bldg && j.bldg.ok) ? j.bldg : null;
           var u = (j && j.unit && j.unit.ok) ? j.unit : null;
           var nonResi = !!(j && (j.marketAllowed === false || (b && b.nonResidential)));
+          if (j && typeof window.LLANO_IS_RESI === 'function') nonResi = !window.LLANO_IS_RESI(j);
           var kind = blKindOf(j);
           blSetType(kind);
           var area = (u && u.unitArea) ? Number(u.unitArea) : 0;
@@ -12749,9 +12772,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var U = unitInfo(state.lookup);
       var bt = bestTrade(state.lookup);
       var nb = state.lookup.bldg || {};
-      var isNonResi = state.lookup.marketAllowed === false || !!nb.nonResidential;
+      var isNonResi = (typeof window.LLANO_IS_RESI === 'function') ? !window.LLANO_IS_RESI(state.lookup) : (state.lookup.marketAllowed === false || !!nb.nonResidential);
       // ⓪ 비주거(상업·업무·근생) 건물 — 주거 실거래가를 시세로 쓰지 않았다는 것을 먼저 밝힙니다.
-      if (state.lookup.marketAllowed === false || nb.nonResidential) {
+      if (isNonResi) {
         rows.push('<div class="ds-src-row err">🏢 <b>상업·업무용(비주거) 건물</b>' +
           (nb.mainPurps ? ' — 주용도 <b>' + esc(nb.mainPurps) + '</b>' : '') +
           '<br>' + esc(state.lookup.marketBlockedReason || '상업·업무용(비주거) 건물은 주거 실거래가와 달라 시세를 자동 대입하지 않았습니다. 토지·수익가치 기준으로 직접 입력해 주세요.') + '</div>');
@@ -13243,6 +13266,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     // 비주거(상업·업무·근생) 건물 — 같은 동네 주거 실거래가를 시세로 넣지 않습니다.
     //  예: 서초동 1317-14(제1종근린생활시설)에 아파트 중위 14.5억이 들어가는 오류를 막습니다.
     var nonResi = !!((j && j.marketAllowed === false) || (b && b.nonResidential));
+    if (j && typeof window.LLANO_IS_RESI === 'function') nonResi = !window.LLANO_IS_RESI(j);
     // 2026-12-05 : 상업·업무용·토지 실거래로 계산한 LLANO AI 추정 감정가가 있으면 그 값을 씁니다.
     //  (연면적 2만㎡ 상가에 오피스텔 동 전체 중위 2.9억이 감정가로 들어가는 것을 막습니다)
     var aiA0 = j.aiAppraisal;
@@ -16656,7 +16680,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <script src="./src/llano_report.js?v=20261205r" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
-<script src="./src/llano_voice_assistant.js?v=20261209rt" defer></script>
+<script src="./src/llano_voice_assistant.js?v=20261209rt2" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
 <style id="shorts30Style">
 /* 이용상품(#board-s7) 안의 #promoVideo — 세로 9:16 프레임, 가운데 정렬 */
