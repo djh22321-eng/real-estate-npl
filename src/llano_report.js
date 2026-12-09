@@ -472,9 +472,30 @@
   }
 
   /* ───────────── 머리글 ───────────── */
+  /* 물건 유형별 권리분석 이름 (2026-12-10)
+     · 법원경매 물건 → ⚖️ 경매 권리분석 / NPL 채권·등록 물건 → 💼 NPL 권리분석
+     · 순수 토지 → 🏞️ 토지 권리분석 / 그 밖의 주소 → 🏠 일반 부동산 권리분석
+     리포트 상단 배지와 권리 섹션 제목이 같은 이름을 씁니다. */
+  function docKind(c) {
+    if (c.auction) return { icon: '⚖️', label: '경매 권리분석', cls: 'kind-auction' };
+    var npl = c.npl || (c.j && c.j.npl) || null;
+    var nItems = npl ? (npl.items || (npl.ok === false ? [] : [npl])) : [];
+    var regNpl = [];
+    try {
+      if (typeof global.LLANO_FIND_CASES === 'function') {
+        regNpl = (global.LLANO_FIND_CASES(c.jibunAddr, c.roadAddr) || []).filter(function (x) {
+          return !/타경|타채|타합|타기/.test(String((x && x.caseNo) || ''));
+        });
+      }
+    } catch (eN) { regNpl = []; }
+    if (nItems.length || regNpl.length) return { icon: '💼', label: 'NPL 권리분석', cls: 'kind-npl' };
+    if (c.type === 'land') return { icon: '🏞️', label: '토지 권리분석', cls: 'kind-land' };
+    return { icon: '🏠', label: '일반 부동산 권리분석', cls: 'kind-prop' };
+  }
   function headHtml(c) {
     var b = c.b, d = c.d || {};
     var meta = TYPE_META[c.type] || TYPE_META.resi;
+    var kd = docKind(c);
     var tn = titleName(c);
     var title = (tn ? tn + (b && b.names && b.names.length > 1 ? ' 외 ' + (b.names.length - 1) + '동' : '') : '') || (c.unit && c.unit.unitBldNm) || c.jibunAddr;
     if (c.auction) {
@@ -498,7 +519,8 @@
     }
     var stampVal, stampSub;
     if (c.auction && num(d.low) && c.hasAI) {
-      stampVal = '-' + Math.max(0, Math.round((1 - num(d.low) / c.total) * 1000) / 10) + '%';
+      var _sp = Math.max(0, Math.round((1 - num(d.low) / c.total) * 1000) / 10);
+      stampVal = (_sp > 0 ? '-' : '') + _sp + '%';
       stampSub = 'VS AI 추정';
     } else if (c.hasAI) {
       stampVal = perPyeongTxt(c.perPyeong);
@@ -512,11 +534,12 @@
 
     return '<div class="rp-head"><div>' +
       '<div class="rp-brand">' + logoSvg(36) + '<span>Property Research Report</span></div>' +
+      '<div class="rp-kind ' + kd.cls + '">' + kd.icon + ' ' + esc(kd.label) + '</div>' +
       '<h2>' + esc(title) + '</h2>' +
       '<div class="sub">' + sub1 + '</div>' +
       '<div class="sub">' + sub2 + '</div>' +
       '</div><div class="rp-stamp"><b>' + esc(stampVal) + '</b><span>' + stampSub + '</span></div></div>' +
-      '<div class="rp-meta"><span>REPORT ' + esc(id) + ' · AS OF ' + esc(ymdOf(c.j && c.j.fetchedAt) || ymdOf(c.j && c.j.fetchedAt)) + ' · ' + esc(meta.label) + (c.auction ? ' · 경매 결합' : '') + '</span>' +
+      '<div class="rp-meta"><span>REPORT ' + esc(id) + ' · AS OF ' + esc(ymdOf(c.j && c.j.fetchedAt) || ymdOf(c.j && c.j.fetchedAt)) + ' · ' + esc(meta.label) + ' · ' + esc(kd.label) + '</span>' +
       '<span class="srcs">' + srcs.map(function (s) { return '<span class="src">' + s + '</span>'; }).join('') + '</span></div>' +
       (function () {
         var tm = c.j && c.j.__llanoTiming;
@@ -555,7 +578,7 @@
   }
 
   /* ───────────── ① 물건 기본내역 ───────────── */
-  function baseSection(c) {
+  function baseSection(c, brief) {
     var b = c.b, d = c.d || {}, rp = resiProfile(c);
     var rows = [], meta = TYPE_META[c.type];
     if (c.auction) {
@@ -603,6 +626,7 @@
       : [['AI 추정 감정가', c.hasAI ? wonS(c.total) : '산출 보류', c.hasAI ? '' : 'red'], ['평당 (AI 추정)', c.hasAI ? perPyeongTxt(c.perPyeong) : '—'],
          [c.type === 'land' ? '대지면적' : (c.type === 'nrg' ? '연면적' : '전용/기준면적'), c.areaValue ? m2(c.areaValue) : '미확인'],
          ['준공 · 연식', (rp.useApr ? ymd(rp.useApr) : '—') + (ageTxt(rp.useApr) ? ' · ' + ageTxt(rp.useApr) : '')]];
+    if (brief) return secHead(1, c.auction ? '사건 요약' : '물건 요약', 'Case') + kvTable(rows.slice(0, 5)) + '</section>';
     return secHead(1, c.auction ? '사건 기본내역' : '물건 기본내역', 'Case') +
       kvTable(rows) + kpis(kp) + '</section>';
   }
@@ -688,6 +712,7 @@
   /* ───────────── ③ 권리·입차인 (경매) / 입지·확인권리 (일반) ───────────── */
   function rightsSection(c) {
     var d = c.d || {};
+    var kd = docKind(c);
     if (c.auction) {
       var reg = d.registry || [];
       var base = null;
@@ -734,7 +759,7 @@
       } else if (tenants.length) {
         special = '<ul class="rp-list warn"><li>임차인 보증금·전입일·확정일자는 매각물건명세서 원문으로 확인해야 인수 여부가 확정됩니다.</li></ul>';
       }
-      return secHead(3, '권리 · 임차인 분석', 'Rights') +
+      return secHead(3, kd.icon + ' ' + kd.label + ' · 임차인', kd.en || 'Auction Rights') +
         '<div class="rp-two"><div>' + tl + '</div><div>' + kvTable(kv) + '</div></div>' + tip + special + '</section>';
     }
 
@@ -760,7 +785,7 @@
       ['체납 관리비 · 공과금', noData('조회 데이터 없음 · 관리사무소/현장 확인')],
       ['토지이용계획 · 행위제한', (b && b.zones && b.zones.length) ? esc(b.zones.join(' · ')) + ' <span class="mini">토지이음에서 지구단위계획·행위제한 확인</span>' : noData('조회 데이터 없음 · 토지이음')]
     ];
-    return secHead(3, '입지 · 건축물 · 확인할 권리', 'Rights & Site') +
+    return secHead(3, kd.icon + ' ' + kd.label + ' · 입지 · 건축물', 'Rights & Site') +
       '<div class="rp-two"><div><div class="rp-tip">' + narrative.join(' ') + '</div></div><div>' + kvTable(kv2) + '</div></div>' +
       '<p class="rp-note">이 리포트는 공개 실거래·건축물대장만 조회합니다. <b>등기부 권리관계와 임대차는 조회하지 않으므로</b> 계약 전 반드시 발급용 등기부와 현장 확인이 필요합니다.</p></section>';
   }
@@ -909,11 +934,11 @@
       '<h4 class="rp-sub">이 주소가 나온 자료</h4>' +
       kvTable(srcRows) +
       '<div class="src-links" style="margin-top:8px">' +
-      '<a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener"><b>대법원 경매정보 ↗</b><span>사건번호·기일·공고문</span></a>' +
-      '<a href="https://www.onbid.co.kr/" target="_blank" rel="noopener"><b>온비드 공매 ↗</b><span>공고번호·입찰기간</span></a>' +
-      '<a href="https://www.iros.go.kr/" target="_blank" rel="noopener"><b>인터넷등기소 ↗</b><span>등기부 발급·열람</span></a>' +
-      '<a href="https://rt.molit.go.kr/" target="_blank" rel="noopener"><b>국토부 실거래가 ↗</b><span>매매·전월세 신고</span></a>' +
-      '<a href="https://map.kakao.com/?q=' + q + '" target="_blank" rel="noopener"><b>지도에서 보기 ↗</b><span>위치·주변 중개소</span></a>' +
+      '<a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener"><b>대법원 경매정보\u00A0↗</b><span>사건번호·기일·공고문</span></a>' +
+      '<a href="https://www.onbid.co.kr/" target="_blank" rel="noopener"><b>온비드 공매\u00A0↗</b><span>공고번호·입찰기간</span></a>' +
+      '<a href="https://www.iros.go.kr/" target="_blank" rel="noopener"><b>인터넷등기소\u00A0↗</b><span>등기부 발급·열람</span></a>' +
+      '<a href="https://rt.molit.go.kr/" target="_blank" rel="noopener"><b>국토부 실거래가\u00A0↗</b><span>매매·전월세 신고</span></a>' +
+      '<a href="https://map.kakao.com/?q=' + q + '" target="_blank" rel="noopener"><b>지도에서 보기\u00A0↗</b><span>위치·주변 중개소</span></a>' +
       '</div></div></div></section>';
   }
 
@@ -1157,7 +1182,7 @@
     /* ③ AI 추정 감정가 */
     out.push(['AI 추정 감정가', market
       ? '<b>' + won(market) + '</b> <span class="mini">' + esc(ap.basis || '') + ' · 신뢰도 ' + esc(ap.confidence || '') + '</span>' +
-        (num(ap.range && ap.range.min) && num(ap.range.max) ? '<br><span class="mini">참고 범위 ' + won(num(ap.range.min)) + ' ~ ' + won(num(ap.range.max)) + ' (' + comma(num(ap.range.count)) + '건)</span>' : '')
+        (num(ap.range && ap.range.min) && num(ap.range.max) ? '<br><span class="mini" style="display:block;margin-top:2px">· 참고 범위 ' + won(num(ap.range.min)) + ' ~ ' + won(num(ap.range.max)) + ' (' + comma(num(ap.range.count)) + '건)</span>' : '')
       : '계산 보류 — 면적·실거래 표본 부족']);
     /* ④ 배율 */
     if (market && offVal && isLand) out.push(['공시지가 대비', (Math.round(market / offVal * 100) / 100) + '배 <span class="mini">토지 시세는 통상 공시지가의 1.3~2배 수준 — 이 배율로 과소·과대 추정을 가늠합니다</span>']);
@@ -1285,6 +1310,15 @@
       '<table class="ah-t"><tbody>' + rows2 + '</tbody></table></div>' +
       '<div class="ah-note">지목·면적·공시지가는 국가 공부(고시) 값입니다. 공시지가는 시세의 참고 기준으로 실제 거래가와 다릅니다 — 매매가는 실거래·중개소 호가로 확인하세요.</div>';
   }
+  /* 할인율 표기 — 값이 0일 때 '-0%'가 되지 않게 */
+  function pctVs(base, val) {
+    var a = num(base), b = num(val);
+    if (!a || !b) return '—';
+    var v = Math.round((1 - b / a) * 1000) / 10;
+    if (!isFinite(v)) return '—';
+    if (v === 0) return '0%';
+    return (v > 0 ? '-' : '+') + Math.abs(v) + '%';
+  }
   function fairTable(c) {
     var mv = tradeMedian(c), bp = basePrice(c);
     var rows = [];
@@ -1303,8 +1337,8 @@
     if (c.auction) {
       var d = c.d || {};
       rows.push(['법원 감정가 / 최저입찰가', wonS(d.appraisal) + ' / <b>' + wonS(d.low) + '</b>', 'num']);
-      rows.push(['감정가 대비 할인율', num(d.appraisal) && num(d.low) ? '-' + (Math.round((1 - num(d.low) / num(d.appraisal)) * 1000) / 10) + '%' : '—', 'num']);
-      rows.push(['실거래 시세 대비 할인율', (c.hasAI && num(d.low)) ? '-' + (Math.round((1 - num(d.low) / c.total) * 1000) / 10) + '%' : '—', 'num total']);
+      rows.push(['감정가 대비 할인율', pctVs(d.appraisal, d.low), 'num']);
+      rows.push(['실거래 시세 대비 할인율', (c.hasAI && num(d.low)) ? pctVs(c.total, d.low) : '—', 'num total']);
     } else {
       if (bp.v && mv.v) {
         var gap = (bp.v - mv.v) / mv.v * 100;
@@ -1544,7 +1578,7 @@
   ];
   function linksHtml(c) {
     return '<h4 class="rp-sub">원문 바로가기</h4><div class="src-links">' + LINKS.map(function (l) {
-      return '<a href="' + l.u + '" target="_blank" rel="noopener"><b>' + esc(l.n) + ' ↗</b><span>' + esc(l.d) + '</span></a>';
+      return '<a href="' + l.u + '" target="_blank" rel="noopener"><b>' + esc(l.n) + '\u00A0↗</b><span>' + esc(l.d) + '</span></a>';
     }).join('') + '</div>' +
       '<p class="rp-note">' + (c.auction ? '사건번호 <b>' + esc((c.d || {}).caseNo || '') + '</b>로 각 사이트에서 기일·공고문·등기부 원문을 확인하세요. ' : '지번 <b>' + esc(c.jibunAddr) + '</b>으로 등기부·실거래·토지이용계획을 확인하세요. ') + 'LLANO는 원문을 보관하지 않습니다.</p>';
   }
@@ -1597,6 +1631,153 @@
     return '<h3 class="rp-h" style="margin-top:16px">용어 · 계산 기준<span>Glossary</span></h3>' +
       kvTable(rows) +
       '<p class="rp-note">위 설명은 이 리포트에 실제로 쓰인 값과 가정을 그대로 적은 것입니다. 값이 바뀌면 계산도 함께 바뀝니다.</p>';
+  }
+
+  /* ───────────── ⚠️ 주소 미확인 안내 (2026-12-10) ─────────────
+     행안부 주소·지번 매칭, 건축물대장, 브이월드 토지(공시지가), 경매마당, 온비드 어디에서도
+     이 지번을 찾지 못했을 때만 뜹니다. 실제 주소·순수 토지·경매 물건에는 나오지 않습니다. */
+  function addrUnmatched(c) {
+    var j = c.j || {};
+    var pc = j.parcel || {};
+    var ol = c.ol || {};
+    var bldgOk = !!c.b;
+    var landOk = (ol.status === 'ok' && (num(ol.area) || num(ol.pricePerM2) || ol.jibuk)) || pc.ok === true;
+    var auN = (j.auction && j.auction.items ? j.auction.items.length : 0) + (c.auction ? 1 : 0);
+    var obN = (j.onbid && j.onbid.items ? j.onbid.items.length : 0);
+    var aiOk = !!(c.hasAI && num(c.total));
+    return !bldgOk && !landOk && !auN && !obN && !aiOk;
+  }
+  function addrWarnHtml(c) {
+    var addr = c.jibunAddr || c.addr || c.roadAddr || '';
+    return '<div class="rp-warn-addr">' +
+      '<div class="rp-warn-h">⚠️ 입력하신 주소(지번)가 확인되지 않습니다</div>' +
+      '<div class="rp-warn-b"><b>' + esc(addr) + '</b> — 건축물대장 · 토지(공시지가) · 경매마당 · 온비드 어디에서도 이 지번을 찾지 못했습니다. ' +
+      '시·군·구와 동, <b>번지(지번)</b>를 다시 확인하시거나 <b>도로명 + 건물번호</b>로 넣어 주세요. ' +
+      '아래 분석은 지번이 확인되지 않은 상태의 조회 결과이니 금액·권리 판단에 쓰지 마세요.</div></div>';
+  }
+
+  /* ───────────── 🗺️ 위치 및 연속지적도 · 위성사진 (2026-12-10) ─────────────
+     · 브이월드 지도 이미지 API 두 장: ① 배경지도 + 연속지적도(필지 경계) ② 위성·항공사진.
+     · 좌표는 브이월드 지오코더(주소 → 경·위도)로 구합니다. 키는 llano.co.kr 도메인 전용 공개키.
+     · 좌표를 못 구하면 그림을 그리지 않고(가짜 지도 금지) 토지이음·카카오맵 바로가기만 안내합니다. */
+  var VW_KEY = '70E690C8-5C2E-49CD-8ED2-1C2624C156B6';
+  var VW_DOM = 'llano.co.kr';
+  var vwPt = {};        /* 주소 → {x, y} */
+  var vwPend = {};      /* 주소 → [콜백] */
+  var vwSeq = 0;
+
+  function vwGeocode(addr, cb) {
+    if (!addr) { cb(null); return; }
+    if (vwPt[addr]) { cb(vwPt[addr]); return; }
+    if (vwPend[addr]) { vwPend[addr].push(cb); return; }
+    vwPend[addr] = [cb];
+    var fired = false;
+    var fin = function (pt) {
+      if (fired) return; fired = true;
+      if (pt && pt.x && pt.y) vwPt[addr] = pt;
+      var list = vwPend[addr] || [];
+      delete vwPend[addr];
+      for (var i = 0; i < list.length; i++) { try { list[i](pt); } catch (eF) { } }
+    };
+    var url = 'https://api.vworld.kr/req/address?service=address&request=getcoord&version=2.0&crs=epsg:4326' +
+      '&type=parcel&format=json&key=' + VW_KEY + '&domain=' + VW_DOM + '&address=' + encodeURIComponent(addr);
+    var jsonp = function () {
+      var name = '__vwPt' + (++vwSeq);
+      var s = document.createElement('script');
+      var closed = false;
+      var end = function (v) {
+        if (closed) return; closed = true;
+        try { delete global[name]; } catch (eD) { }
+        if (s.parentNode) s.parentNode.removeChild(s);
+        var r = v && v.response;
+        var pt = r && r.status === 'OK' && r.result && r.result.point;
+        fin(pt ? { x: pt.x, y: pt.y } : null);
+      };
+      global[name] = function (d) { end(d); };
+      s.onerror = function () { end(null); };
+      s.src = url + '&callback=' + name;
+      (document.head || document.body).appendChild(s);
+      setTimeout(function () { end(null); }, 7000);
+    };
+    var tried = 0;
+    try {
+      if (global.fetch) {
+        global.fetch(url, { mode: 'cors' }).then(function (r) { return r.json(); }).then(function (d) {
+          if (tried++) return;
+          var r = d && d.response;
+          var pt = r && r.status === 'OK' && r.result && r.result.point;
+          if (pt) fin({ x: pt.x, y: pt.y }); else jsonp();
+        }).catch(function () { if (!tried++) jsonp(); });
+      } else { jsonp(); }
+    } catch (eG) { jsonp(); }
+  }
+
+  function vwMapUrl(kind, pt) {
+    return 'https://api.vworld.kr/req/image?service=image&request=getmap&version=2.0&format=png&errorformat=blank' +
+      '&key=' + VW_KEY + '&domain=' + VW_DOM +
+      '&basemap=' + (kind === 'photo' ? 'PHOTO' : 'GRAPHIC') +
+      '&layers=lp_pa_cbnd_bubun,lp_pa_cbnd_bonbun&styles=' +
+      '&crs=EPSG:4326&center=' + pt.x + ',' + pt.y + '&zoom=18&size=660,440';
+  }
+
+  /* 지도 아래 바로가기 — 좌표가 있으면 지도·로드뷰, 없으면 주소 검색 */
+  function mapLinksHtml(c, pt) {
+    var addr = c.jibunAddr || c.roadAddr || '';
+    var nm = String(c.jibunAddr || addr).replace(/\s+/g, ' ').trim();
+    var out = [];
+    if (pt) out.push(['🗺️ 카카오맵 지도 (지적편집도)', 'https://map.kakao.com/link/map/' + encodeURIComponent(nm) + ',' + pt.y + ',' + pt.x]);
+    else out.push(['🗺️ 카카오맵에서 주소로 보기', 'https://map.kakao.com/link/search/' + encodeURIComponent(addr)]);
+    if (pt) out.push(['🚶 카카오 로드뷰', 'https://map.kakao.com/link/roadview/' + pt.y + ',' + pt.x]);
+    out.push(['🛰️ 네이버 지도', 'https://map.naver.com/p/search/' + encodeURIComponent(addr)]);
+    out.push(['🌿 토지이음 (지적·용도지역)', 'https://www.eum.go.kr/']);
+    return '<div class="rp-maplinks">' + out.map(function (x) {
+      return '<a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + '\u00A0↗</a>';
+    }).join('') + '</div>';
+  }
+  function mapFiguresHtml(pt) {
+    return '<div class="rp-maps">' +
+      '<figure class="rp-mapfig"><div class="rp-mapimg">' +
+      '<img data-lr-wait="1" width="660" height="440" alt="연속지적도 (필지 경계)" src="' + esc(vwMapUrl('graphic', pt)) + '"></div>' +
+      '<figcaption>연속지적도 · 필지 경계 <b>브이월드</b></figcaption></figure>' +
+      '<figure class="rp-mapfig"><div class="rp-mapimg">' +
+      '<img data-lr-wait="1" width="660" height="440" alt="위성·항공사진" src="' + esc(vwMapUrl('photo', pt)) + '">' +
+      '<span class="rp-mapmk" title="이 필지 중심"></span></div>' +
+      '<figcaption>위성 · 항공사진 (빨간 원 = 필지 중심) <b>브이월드</b></figcaption></figure>' +
+      '</div>';
+  }
+  function mapSection(c) {
+    var addr = c.jibunAddr || c.roadAddr || '';
+    var pt = vwPt[addr] || null;
+    var figs = pt ? mapFiguresHtml(pt)
+      : '<div class="rp-map-load" data-lr-map="' + esc(addr) + '">🗺️ 연속지적도 · 위성사진을 불러오는 중…</div>';
+    return '<h3 class="rp-h" style="margin-top:18px">🗺️ 위치 및 연속지적도<span>Location &amp; Cadastre</span></h3>' +
+      '<div data-lr-mapsec="1"><div data-lr-mapfigs="1">' + figs + '</div>' +
+      '<div data-lr-maplinks="1">' + mapLinksHtml(c, pt) + '</div>' +
+      '<p class="rp-map-src">지적도·항공사진은 <b>브이월드(VWorld)</b> 공개 지도 이미지(연속지적도 lp_pa_cbnd) 기준입니다. ' +
+      '지적 경계는 참고용이며, 정확한 경계는 한국국토정보공사 경계점좌표·측량 성과도로 확인하세요.' +
+      (pt ? ' · 좌표 ' + esc(String(pt.x)) + ', ' + esc(String(pt.y)) + ' (WGS84)' : '') + '</p></div>';
+  }
+  function hydrateMaps(root) {
+    if (!root || !root.querySelectorAll) return;
+    var els = root.querySelectorAll('[data-lr-map]');
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        if (el.getAttribute('data-lr-busy')) return;
+        el.setAttribute('data-lr-busy', '1');
+        var addr = el.getAttribute('data-lr-map') || '';
+        vwGeocode(addr, function (pt) {
+          var sec = el.closest ? el.closest('[data-lr-mapsec]') : null;
+          var box = sec ? sec.querySelector('[data-lr-mapfigs]') : null;
+          if (box) {
+            box.innerHTML = pt ? mapFiguresHtml(pt)
+              : '<div class="rp-map-fallback">📍 좌표를 확인하지 못해 지적도·항공사진을 그리지 않았습니다. ' +
+                '아래 <b>토지이음</b>·<b>카카오맵</b>에서 이 지번의 지적과 위치를 직접 확인하세요.</div>';
+          }
+          var lk = sec ? sec.querySelector('[data-lr-maplinks]') : null;
+          if (lk) lk.innerHTML = mapLinksHtml({ jibunAddr: addr }, pt);
+        });
+      })(els[i]);
+    }
   }
 
   function footHtml(c) {
@@ -1691,9 +1872,10 @@
 
     var brief = !!opt.brief;
     var brief0 = !!opt.brief;
-    var body = headHtml(c) + statusStrip(c) + tools + safe + deal + valueBox(c) + (brief0 ? '' : (statusSection(c) + buySellSection(c) + must)) + baseSection(c);
-    if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + s5 + view + linksHtml(c) + chkList;
-    else body += '<h3 class="rp-h" style="margin-top:14px">시세 요약<span>Valuation</span></h3>' + aiBox(c);
+    var warnAddr = addrUnmatched(c) ? addrWarnHtml(c) : '';
+    var body = warnAddr + headHtml(c) + statusStrip(c) + tools + safe + deal + valueBox(c) +
+      (brief0 ? '' : (statusSection(c) + buySellSection(c) + must)) + baseSection(c, brief0);
+    if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + s5 + view + linksHtml(c) + chkList + mapSection(c);
     if (!brief) body += glossaryHtml(c);
     body += footHtml(c);
 
@@ -1703,9 +1885,9 @@
   }
 
   /* ───────────── 스타일 ───────────── */
-  var RP_CSS = ".rp-doc{color:#16202A;font-size:12.5px}\n.rp-doc .rp-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:16px;border-bottom:2px solid var(--navy);margin-bottom:6px}\n.rp-doc .rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}\n.rp-doc .rp-brand .ll-logo{height:36px;width:117px}\n.rp-doc .rp-brand span{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--faint);font-weight:700;text-transform:uppercase;padding-left:12px;border-left:1px solid var(--line)}\n.rp-doc .rp-head h2{font-size:23px;letter-spacing:-.04em;line-height:1.3;margin:7px 0 4px;font-weight:800}\n.rp-doc .rp-head .sub{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}\n.rp-doc .rp-stamp{flex:0 0 auto;border:1px solid var(--gold-line);background:#FAFBF6;padding:9px 12px;text-align:center;min-width:104px;align-self:flex-start}\n.rp-doc .rp-stamp b{display:block;font-size:17px;color:#237F38;letter-spacing:-.04em;font-variant-numeric:tabular-nums}\n.rp-doc .rp-stamp span{font-family:var(--mono);font-size:8.5px;color:#4C7D5B;letter-spacing:.08em}\n.rp-doc .rp-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0 0;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}\n.rp-doc .rp-meta .srcs{display:flex;gap:4px;flex-wrap:wrap}\n.rp-doc .rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 4px}\n.rp-doc .rp-kpi{background:#fff;padding:11px 12px}\n.rp-doc .rp-kpi span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);display:block;text-transform:uppercase}\n.rp-doc .rp-kpi b{font-size:15px;letter-spacing:-.04em;display:block;margin-top:3px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-kpi b.ok{color:var(--ok)}\n.rp-doc .rp-kpi b.red{color:var(--red)}\n.rp-doc .rp-h{font-size:12.5px;font-weight:800;letter-spacing:-.01em;margin:22px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--navy);display:flex;justify-content:space-between;align-items:baseline;gap:10px}\n.rp-doc .rp-h span{font-family:var(--mono);font-size:8.5px;color:var(--faint);letter-spacing:.08em;font-weight:400;text-transform:uppercase}\n.rp-doc table.rt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}\n.rp-doc table.rt th,.rp-doc table.rt td{border:1px solid var(--line2);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.5}\n.rp-doc table.rt th{background:#f5f7fa;font-size:13px;color:#4a5b6b;font-weight:800;width:25%}\n.rp-doc table.rt td.num{text-align:right;white-space:nowrap}\n.rp-doc table.rt tr.total th,.rp-doc table.rt tr.total td{background:#F4F8F3;font-weight:800;border-top:1px solid var(--gold-line)}\n.rp-doc table.rt thead th{width:auto;text-align:center;background:#eef2f6;font-size:12.5px;letter-spacing:.02em}\n.rp-doc table.rt thead th:first-child{text-align:left}\n.rp-doc table.rt td em{font-style:normal;color:var(--ok);font-weight:700}\n.rp-doc table.rt{table-layout:fixed}\n.rp-doc table.rt th,.rp-doc table.rt td{word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt th{white-space:normal}\n.rp-doc table.rt td.val{text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt td.numw{text-align:right;white-space:normal;word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt.kvr th{width:132px}\n.rp-doc table.rt.kvr td{white-space:normal}\n.rp-doc table.rt.ladder thead th:nth-child(1){width:18%}\n.rp-doc table.rt.ladder thead th:nth-child(2){width:32%}\n.rp-doc table.rt.ladder thead th:nth-child(3){width:25%}\n.rp-doc table.rt.ladder thead th:nth-child(4){width:25%}\n.rp-doc table.rt.tx thead th:first-child{width:28%}\n.rp-doc table.rt.tx thead th:nth-child(2){width:40%}\n.rp-doc table.rt.tx thead th:nth-child(3){width:32%}\n.rp-doc .rp-range{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);margin-top:9px}\n.rp-doc .rp-range div{background:#fff;padding:9px 11px}\n.rp-doc .rp-range span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);display:block}\n.rp-doc .rp-range b{display:block;font-size:15px;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-range em{display:block;font-style:normal;font-size:11.5px;color:#5a6d7e;margin-top:2px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-land{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #D6E7DA;background:#FAFBF6;padding:10px 12px;margin-top:9px;font-size:12.5px;color:#3D5643;line-height:1.6}\n.rp-doc .rp-land .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#237F38;font-weight:700}\n.rp-doc .rp-land .v{min-width:0;word-break:keep-all}\n.rp-doc .rp-land .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}\n.rp-doc .rp-land a{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #BBD8C4;border-radius:2px;padding:5px 9px;font-size:12.5px;font-weight:800;color:#2F4636;white-space:nowrap}\n.rp-doc .rp-land a:hover{background:#EFF6F0}\n.rp-doc .rp-note{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:6px}\n.rp-doc .rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}\n.rp-doc .rp-two{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}\n.rp-doc .ai-box{border:1px solid var(--line);background:var(--paper);padding:12px 13px;margin-top:8px}\n.rp-doc .ai-box .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}\n.rp-doc .ai-box .hd b{font-size:12.5px;letter-spacing:.08em;color:var(--muted);font-family:var(--mono);text-transform:uppercase}\n.rp-doc .ai-box .val{font-size:18px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}\n.rp-doc .ai-box .f{font-family:var(--mono);font-size:12.5px;color:#5a6d7e;margin-top:5px;line-height:1.65;background:#fff;border:1px dashed #d5dde6;padding:6px 7px}\n.rp-doc .tl{border-left:1px solid var(--gold-line);padding-left:14px;margin-top:6px}\n.rp-doc .tl .pt{position:relative;margin-bottom:10px}\n.rp-doc .tl .pt:before{content:\"\";position:absolute;left:-18px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #fff}\n.rp-doc .tl .pt .d{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}\n.rp-doc .tl .pt .t{font-size:13.5px;font-weight:700;line-height:1.45}\n.rp-doc .tl .pt.sold:before{background:var(--ok)}\n.rp-doc .tl .pt.risk:before{background:var(--red)}\n.rp-doc .rp-list li{position:relative;padding-left:13px;font-size:13.5px;color:#33414E;line-height:1.65;margin-bottom:5px}\n.rp-doc .rp-list li:before{content:\"\";position:absolute;left:1px;top:7px;width:4px;height:4px;background:var(--gold)}\n.rp-doc .rp-list.warn li:before{background:var(--red)}\n.rp-doc .rp-tip{background:#FAFBF6;border:1px solid #D6E7DA;padding:10px 12px;font-size:13px;color:#3D5643;line-height:1.7;margin-top:9px}\n.rp-doc .rp-foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.7}\n.rp-doc .rp-cta{margin-top:14px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border-radius:2px;padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}\n.rp-doc .rp-cta b{font-size:13px;letter-spacing:-.02em}\n.rp-doc .rp-cta span{font-size:13px;color:#a9bccc;display:block;margin-top:2px}\n.rp-doc .rp-cta .btn{font-size:13.5px;padding:9px 13px}\n.rp-doc .rp-safe{margin:0 0 14px;border:2px solid #15803D;border-radius:10px;background:#F0FDF4;padding:12px 14px}\n.rp-doc .rp-safe.amber{border-color:#D97706;background:#FFFBEB}\n.rp-doc .rp-safe.red{border-color:#DC2626;background:#FEF2F2}\n.rp-doc .rp-safe-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:15.5px;font-weight:900;color:#14532D;letter-spacing:-.02em;line-height:1.35}\n.rp-doc .rp-safe.amber .rp-safe-h{color:#92400E}\n.rp-doc .rp-safe.red .rp-safe-h{color:#991B1B}\n.rp-doc .rp-safe-h em{font-style:normal;font-size:13px;font-weight:900;background:#DCFCE7;border:1px solid #86EFAC;color:#14532D;border-radius:999px;padding:2px 9px;white-space:nowrap}\n.rp-doc .rp-safe.amber .rp-safe-h em{background:#FDE68A;border-color:#F59E0B;color:#92400E}\n.rp-doc .rp-safe.red .rp-safe-h em{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}\n.rp-doc .rp-safe-l{margin-top:6px;font-size:13.5px;font-weight:800;color:#1F2937;line-height:1.6}\n.rp-doc .rp-safe-l b{color:#B91C1C}\n.rp-doc .rp-safe-l b.ok{color:#047857}\n.rp-doc .rp-safe-chk{margin-top:6px;font-size:13.5px;font-weight:700;color:#475569;line-height:1.65}\n.rp-doc .rp-safe-chk b{color:#92400E}\n.rp-doc .rp-deal{margin:0 0 14px;border:2px solid #15803D;border-radius:10px;background:linear-gradient(180deg,#F0FDF4,#FFFFFF);padding:11px 13px}\n.rp-doc .rp-deal-h{font-size:12.5px;font-weight:900;color:#14532D;letter-spacing:-.01em}\n.rp-doc .rp-deal-1{margin-top:5px;font-size:14px;font-weight:900;color:#0F172A;line-height:1.5}\n.rp-doc .rp-deal-1 b{font-size:18px;font-weight:900;color:#B91C1C;letter-spacing:-.03em}\n.rp-doc .rp-deal-2{margin-top:5px;padding-top:7px;border-top:1px dashed #86EFAC;font-size:14px;font-weight:900;color:#0F172A;line-height:1.5}\n.rp-doc .rp-deal-2 b{font-size:20px;font-weight:900;color:#047857;letter-spacing:-.035em}\n.rp-doc .rp-deal-2 b.neg{color:#B91C1C}\n.rp-doc .rp-deal-2 em{display:inline-block;margin-left:6px;font-style:normal;font-size:13.5px;font-weight:900;color:#065F46;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}\n.rp-doc .rp-must{margin:0 0 14px;border:2px solid #B45309;border-radius:10px;background:#FFFBEB;padding:11px 13px}\n.rp-doc .rp-must-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:14px;font-weight:900;color:#7C2D12;letter-spacing:-.01em}\n.rp-doc .rp-must-h em{font-style:normal;font-size:13px;font-weight:900;color:#92400E;background:#FDE68A;border-radius:999px;padding:1px 8px}\n.rp-doc .rp-must-l{display:flex;align-items:flex-start;gap:7px;margin-top:6px;font-size:12.5px;font-weight:800;color:#1F2937;line-height:1.55;cursor:pointer}\n.rp-doc .rp-must-l input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:#B45309;cursor:pointer}\n.rp-doc .rp-must-l b{color:#7C2D12}\n.rp-doc .rp-must-l b.ok{color:#047857}\n.rp-doc .rp-must-l b.warn{color:#B91C1C}\n.rp-doc .rp-must-l a{color:#9A3412;font-weight:900;text-decoration:underline}\n.rp-doc .rp-must.done{border-color:#15803D;background:#F0FDF4}\n.rp-doc .rp-must.done .rp-must-h{color:#14532D}\n.rp-doc .rp-must.done .rp-must-h em{background:#DCFCE7;color:#14532D}\n.rp-doc .rp-sec{position:relative;margin-bottom:6px}\n.rp-doc .rp-secnum{position:absolute;top:20px;left:-2px;width:19px;height:19px;border-radius:5px;background:#1D4ED8;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}\n.rp-doc .rp-sec .rp-h{padding-left:26px}\n.rp-doc .rp-h em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--gold);margin-left:6px}\n.rp-doc .rp-sub{font-size:13.5px;font-weight:800;color:var(--navy);margin:14px 0 6px}\n.rp-doc .rt .mini{font-size:12.5px;color:#334155;line-height:1.5}\n.rp-doc .rt em.now{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--red,#C0392B);border-radius:4px;padding:1px 4px;margin-left:4px}\n.rp-doc .mg{display:flex;gap:10px;border:1px solid #DCE6F0;border-left:4px solid var(--gold);border-radius:10px;background:#FBFCFE;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}\n.rp-doc .mg-l{flex:1 1 190px;min-width:0}\n.rp-doc .mg-l span{display:block;font-size:13px;font-weight:800;color:#54697D;letter-spacing:.01em}\n.rp-doc .mg-l b{display:block;font-size:19px;font-weight:900;color:var(--navy);letter-spacing:-.02em;margin:2px 0 3px}\n.rp-doc .mg-l small{display:block;font-size:12.5px;color:#334155;line-height:1.55}\n.rp-doc .mg-r{flex:0 1 200px;border-left:1px dashed #D7E0EA;padding-left:12px;font-size:12.5px;color:#54697D;line-height:1.6}\n.rp-doc .mg-r b{display:block;font-size:13px;color:#8A6A1F;margin-bottom:2px}\n.rp-doc .mg-r span{display:block;margin-bottom:5px}\n.rp-doc .mg-r a{display:inline-block;font-size:13px;font-weight:800;color:#fff;background:#1D4ED8;border-radius:5px;padding:5px 9px;text-decoration:none}\n.rp-doc .mg-open{margin:4px 0 2px;border:0;background:var(--gold);color:#3B2A00;font-size:13.5px;font-weight:900;border-radius:6px;padding:6px 11px;cursor:pointer;letter-spacing:-.02em}\n.rp-doc .mg-open:hover{filter:brightness(.96)}\n.rp-doc .mg-l small.mg-free{color:#15803D;font-weight:800}\n.rp-doc .src-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:8px 0 4px}\n.rp-doc .src-links a{display:block;border:1px solid #DCE6F0;border-radius:8px;padding:9px 10px;text-decoration:none;background:#fff;transition:.14s}\n.rp-doc .src-links a:hover{border-color:var(--navy);background:#F7FAFD}\n.rp-doc .src-links b{display:block;font-size:13px;font-weight:800;color:var(--navy)}\n.rp-doc .src-links span{display:block;font-size:12.5px;color:#475569;margin-top:2px;line-height:1.45}\n.rp-doc .src{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:#5a6d7e;background:#f2f5f8;border:1px solid #e2e8ee;padding:2px 6px;border-radius:2px;white-space:nowrap}\n.rp-doc .src{font-size:12.5px;font-weight:700;background:#F8FAFC;border:1px solid #E2E8F0;color:#334155;padding:2px 7px;border-radius:3px}\n.rp-doc .rp-map{margin-top:6px;display:flex;gap:5px;flex-wrap:wrap}\n.rp-doc .rp-map a{font-size:13px;font-weight:900;border-radius:5px;padding:3px 9px;border:1px solid #CBD5E1;background:#fff;color:#0F172A}\n.rp-doc .rp-map a.brk{border-color:#F97316;background:#FFF7ED;color:#9A3412}\n\n\n.rp-doc{--navy:#081320;--navy2:#0c1c2c;--gold:#237F38;--gold-line:#CFE2D5;--muted:#334155;--faint:#475569;--line:#dde3ea;--line2:#e9eef3;--paper:#f7f8fa;--ok:#1c7a52;--red:#a83226;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace;position:relative;background:#fff;border:1px solid #E2E8F0;padding:30px 32px 24px;margin:14px 0;color:#16202A;font-size:12.5px;line-height:1.6;font-family:Pretendard,-apple-system,BlinkMacSystemFont,\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"맑은 고딕\",\"Noto Sans KR\",Roboto,sans-serif;-webkit-text-size-adjust:100%}\n.rp-doc *{box-sizing:border-box}\n.rp-doc .ll-logo{display:block;flex:0 0 auto;overflow:visible}\n.rp-doc .ll-logo .w{fill:#2E7D32}\n.rp-doc .ll-logo .s{fill:#334155}\n.rp-doc .nodata{color:#92400E;font-weight:800;background:#FFFBEB;border:1px dashed #FCD34D;border-radius:3px;padding:0 4px}\n.rp-doc .mini{font-size:11.5px;color:#64748B;font-weight:600;line-height:1.5}\n.rp-doc h3.rp-h{margin:22px 0 8px}\n.rp-doc .rp-sec h3.rp-h{margin:20px 0 6px}\n.rp-doc ul.rp-list{margin:0;padding:0;list-style:none}\n.rp-doc .rp-list li{list-style:none}\n.rp-doc .rp-kpis{margin:12px 0 4px}\n.rp-doc .rp-tools{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 2px}\n.rp-doc .rp-btn{border:0;border-radius:3px;background:#081320;color:#fff;font-size:12.5px;font-weight:800;padding:8px 13px;cursor:pointer;font-family:inherit}\n.rp-doc .rp-btn:hover{background:#17324d}\n.rp-doc .rp-btn2{background:#fff;color:#081320;border:1px solid #CBD5E1}\n.rp-doc .rp-btn2:hover{background:#F1F5F9}\n.rp-doc table.rt.kvr.st2{margin-top:8px}\n.rp-doc .rp-head h2{word-break:keep-all;overflow-wrap:break-word}\n.rp-doc .rp-head{flex-wrap:nowrap}\n.rp-doc .ai-box .hd{flex-wrap:nowrap}\n.rp-doc .ai-box .hd b{white-space:nowrap;font-size:11.5px;letter-spacing:.05em}\n.rp-doc table.rt.ladder thead th:nth-child(1){width:19%}\n.rp-doc table.rt.ladder thead th:nth-child(2){width:17%}\n.rp-doc table.rt.ladder thead th:nth-child(3){width:14%}\n.rp-doc table.rt.ladder thead th:nth-child(4){width:14%}\n.rp-doc table.rt.ladder thead th:nth-child(5){width:36%}\n.rp-doc table.rt.tx thead th:nth-child(1){width:16%}\n.rp-doc table.rt.tx thead th:nth-child(2){width:15%}\n.rp-doc table.rt.tx thead th:nth-child(3){width:9%}\n.rp-doc table.rt.tx thead th:nth-child(4){width:22%}\n.rp-doc table.rt.tx thead th:nth-child(5){width:38%}\n.rp-doc table.rt.ladder td,.rp-doc table.rt.tx td{vertical-align:middle}\n.rp-doc table.rt.tx td:nth-child(2){text-align:right}\n.rp-doc table.rt.tx td:nth-child(3){text-align:center}\n.rp-doc .rp-land .k{white-space:nowrap;font-size:9.5px;letter-spacing:.06em}\n.rp-doc .rp-land{grid-template-columns:96px minmax(0,1fr) auto}\n.rp-doc .rp-head h2{font-size:22px}\n.rp-doc table.rt td em.now{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#B91C1C;border-radius:4px;padding:1px 4px;margin-left:4px}\n.rp-doc .rp-note b{color:#334155}\n.rp-doc .rp-tip b{color:#14532D}\n.rp-doc .rp-sec .rp-h em{color:#237F38}\n@media(max-width:640px){\n.rp-doc{padding:18px 14px 14px}\n.rp-doc .rp-head{flex-direction:column;gap:8px}\n.rp-doc .rp-two{grid-template-columns:1fr}\n.rp-doc .rp-kpis{grid-template-columns:1fr 1fr}\n.rp-doc .rp-range{grid-template-columns:1fr}\n.rp-doc .src-links{grid-template-columns:1fr 1fr}\n.rp-doc table.rt.kvr th{width:104px}\n.rp-doc .mg-r{border-left:0;border-top:1px dashed #D7E0EA;padding-left:0;padding-top:8px;flex-basis:100%}\n}\n\n\n#llano-rpt-print{display:none}\n@media print{\n@page{size:A4 portrait;margin:11mm 12mm}\nhtml.rp-printmode body>*{display:none!important}\nhtml.rp-printmode body>#llano-rpt-print{display:block!important}\nhtml.rp-printmode body{background:#fff!important;margin:0!important;padding:0!important}\nhtml.rp-printmode #llano-rpt-print .rp-doc{border:0;box-shadow:none;margin:0;padding:0;font-size:12px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-tools{display:none!important}\nhtml.rp-printmode #llano-rpt-print .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:10px 0 4px;break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px}\nhtml.rp-printmode #llano-rpt-print .rp-two>div{min-width:0;overflow-wrap:break-word}\nhtml.rp-printmode #llano-rpt-print .rp-head{padding-bottom:9px;flex-direction:row!important;flex-wrap:nowrap!important}\nhtml.rp-printmode #llano-rpt-print .rp-head h2{font-size:19px;margin:5px 0 3px}\nhtml.rp-printmode #llano-rpt-print .rp-brand{margin-bottom:5px}\nhtml.rp-printmode #llano-rpt-print .rp-brand .ll-logo{height:28px;width:91px;min-height:0}\nhtml.rp-printmode #llano-rpt-print .rp-brand span{font-size:8px}\nhtml.rp-printmode #llano-rpt-print .rp-head .sub{font-size:12px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-meta{font-size:9.6px;padding:5px 0 0}\nhtml.rp-printmode #llano-rpt-print .rp-stamp{padding:7px 10px;min-width:0}\nhtml.rp-printmode #llano-rpt-print .rp-stamp b{font-size:14px}\nhtml.rp-printmode #llano-rpt-print .rp-safe{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-h{font-size:12.8px;gap:6px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-h em{font-size:10.6px;padding:1px 7px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-l{font-size:11.6px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-safe-chk{font-size:11px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-deal{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-h{font-size:10.4px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-1{font-size:12.2px;margin-top:4px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-1 b{font-size:14px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-2{font-size:12.2px;margin-top:4px;padding-top:5px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-2 b{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .rp-must{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-must-h{font-size:11.4px}\nhtml.rp-printmode #llano-rpt-print .rp-must-l{font-size:11px;margin-top:3px;line-height:1.45}\nhtml.rp-printmode #llano-rpt-print .rp-must-l input{width:11px;height:11px;margin-top:1px}\nhtml.rp-printmode #llano-rpt-print .rp-sec{margin-bottom:6px}\nhtml.rp-printmode #llano-rpt-print .rp-sec h3.rp-h{margin:13px 0 5px;padding-bottom:4px;font-size:12.2px}\nhtml.rp-printmode #llano-rpt-print .rp-secnum{top:13px;width:16px;height:16px;font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print .rp-sec .rp-h{padding-left:22px}\nhtml.rp-printmode #llano-rpt-print .rp-h em{font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print table.rt{font-size:11.2px}\nhtml.rp-printmode #llano-rpt-print table.rt th,html.rp-printmode #llano-rpt-print table.rt td{padding:3.4px 5.5px}\nhtml.rp-printmode #llano-rpt-print table.rt th{font-size:10.8px}\nhtml.rp-printmode #llano-rpt-print table.rt.kvr th{width:126px}\nhtml.rp-printmode #llano-rpt-print .rp-kpi{padding:7px 9px}\nhtml.rp-printmode #llano-rpt-print .rp-kpi span{font-size:9.6px}\nhtml.rp-printmode #llano-rpt-print  .rp-kpi b{font-size:13px;margin-top:1px}\nhtml.rp-printmode #llano-rpt-print .ai-box{padding:8px 10px;margin-top:6px}\nhtml.rp-printmode #llano-rpt-print .ai-box .hd b{font-size:10px}\nhtml.rp-printmode #llano-rpt-print .ai-box .val{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .ai-box .f{font-size:9.4px;padding:5px 6px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-range{grid-template-columns:repeat(3,minmax(0,1fr))!important}\nhtml.rp-printmode #llano-rpt-print .rp-range div{padding:6px 8px}\nhtml.rp-printmode #llano-rpt-print .rp-range b{font-size:12.2px}\nhtml.rp-printmode #llano-rpt-print .rp-range span,html.rp-printmode #llano-rpt-print .rp-range em{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .rp-land{padding:6px 9px;margin-top:6px;font-size:9.6px;grid-template-columns:96px minmax(0,1fr) auto}\nhtml.rp-printmode #llano-rpt-print .rp-land a{font-size:9px;padding:3px 6px}\nhtml.rp-printmode #llano-rpt-print .rp-tip{padding:8px 10px;margin-top:6px;font-size:10.6px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-note{font-size:10.2px;line-height:1.5;margin-top:4px}\nhtml.rp-printmode #llano-rpt-print .rp-sub{font-size:11px;margin:10px 0 5px}\nhtml.rp-printmode #llano-rpt-print .mg{padding:8px 10px;margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .mg-l b{font-size:14.4px}\nhtml.rp-printmode #llano-rpt-print .mg-l span{font-size:10.2px}\nhtml.rp-printmode #llano-rpt-print .mg-l small{font-size:9.8px}\nhtml.rp-printmode #llano-rpt-print .tl .pt{margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .tl .pt .d{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .tl .pt .t{font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print .rp-list li{font-size:11px;margin-bottom:3px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .src-links{gap:6px;margin:6px 0 3px;grid-template-columns:repeat(4,minmax(0,1fr))}\nhtml.rp-printmode #llano-rpt-print .src-links a{padding:6px 7px}\nhtml.rp-printmode #llano-rpt-print .src-links b{font-size:10px}\nhtml.rp-printmode #llano-rpt-print .src-links span{font-size:9px;line-height:1.4}\nhtml.rp-printmode #llano-rpt-print .rp-foot{margin-top:10px;padding-top:7px;font-size:9px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .mini{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .nodata{font-size:9.6px}\nhtml.rp-printmode #llano-rpt-print .rp-map a{font-size:9.6px;padding:2px 6px}\nhtml.rp-printmode #llano-rpt-print .rp-safe,html.rp-printmode #llano-rpt-print .rp-deal,html.rp-printmode #llano-rpt-print .rp-must,html.rp-printmode #llano-rpt-print .ai-box,html.rp-printmode #llano-rpt-print .rp-tip,html.rp-printmode #llano-rpt-print .rp-range,html.rp-printmode #llano-rpt-print .rp-land,html.rp-printmode #llano-rpt-print .mg,html.rp-printmode #llano-rpt-print .tl .pt,html.rp-printmode #llano-rpt-print .rp-kpi,html.rp-printmode #llano-rpt-print .src-links a,html.rp-printmode #llano-rpt-print .rp-stamp{break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-two{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print table.rt{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print table.rt thead{display:table-header-group}\nhtml.rp-printmode #llano-rpt-print table.rt tr{break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-sec{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print .rp-h{break-after:avoid;page-break-after:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-safe,html.rp-printmode #llano-rpt-print .rp-deal,html.rp-printmode #llano-rpt-print .rp-must,html.rp-printmode #llano-rpt-print .rp-kpi,html.rp-printmode #llano-rpt-print table.rt th,html.rp-printmode #llano-rpt-print .rp-tip,html.rp-printmode #llano-rpt-print .ll-logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}\n}\n";
+  var RP_CSS = ".rp-doc{color:#16202A;font-size:12.5px}\n.rp-doc .rp-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:16px;border-bottom:2px solid var(--navy);margin-bottom:6px}\n.rp-doc .rp-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}\n.rp-doc .rp-brand .ll-logo{height:36px;width:117px}\n.rp-doc .rp-brand span{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--faint);font-weight:700;text-transform:uppercase;padding-left:12px;border-left:1px solid var(--line)}\n.rp-doc .rp-head h2{font-size:23px;letter-spacing:-.04em;line-height:1.3;margin:7px 0 4px;font-weight:800}\n.rp-doc .rp-head .sub{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}\n.rp-doc .rp-stamp{flex:0 0 auto;border:1px solid var(--gold-line);background:#FAFBF6;padding:9px 12px;text-align:center;min-width:104px;align-self:flex-start}\n.rp-doc .rp-stamp b{display:block;font-size:17px;color:#237F38;letter-spacing:-.04em;font-variant-numeric:tabular-nums}\n.rp-doc .rp-stamp span{font-family:var(--mono);font-size:8.5px;color:#4C7D5B;letter-spacing:.08em}\n.rp-doc .rp-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0 0;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}\n.rp-doc .rp-meta .srcs{display:flex;gap:4px;flex-wrap:wrap}\n.rp-doc .rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 4px}\n.rp-doc .rp-kpi{background:#fff;padding:11px 12px}\n.rp-doc .rp-kpi span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);display:block;text-transform:uppercase}\n.rp-doc .rp-kpi b{font-size:15px;letter-spacing:-.04em;display:block;margin-top:3px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-kpi b.ok{color:var(--ok)}\n.rp-doc .rp-kpi b.red{color:var(--red)}\n.rp-doc .rp-h{font-size:12.5px;font-weight:800;letter-spacing:-.01em;margin:22px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--navy);display:flex;justify-content:space-between;align-items:baseline;gap:10px}\n.rp-doc .rp-h span{font-family:var(--mono);font-size:8.5px;color:var(--faint);letter-spacing:.08em;font-weight:400;text-transform:uppercase}\n.rp-doc table.rt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}\n.rp-doc table.rt th,.rp-doc table.rt td{border:1px solid var(--line2);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.5}\n.rp-doc table.rt th{background:#f5f7fa;font-size:13px;color:#4a5b6b;font-weight:800;width:25%}\n.rp-doc table.rt td.num{text-align:right;white-space:nowrap}\n.rp-doc table.rt tr.total th,.rp-doc table.rt tr.total td{background:#F4F8F3;font-weight:800;border-top:1px solid var(--gold-line)}\n.rp-doc table.rt thead th{width:auto;text-align:center;background:#eef2f6;font-size:12.5px;letter-spacing:.02em}\n.rp-doc table.rt thead th:first-child{text-align:left}\n.rp-doc table.rt td em{font-style:normal;color:var(--ok);font-weight:700}\n.rp-doc table.rt{table-layout:fixed}\n.rp-doc table.rt th,.rp-doc table.rt td{word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt th{white-space:normal}\n.rp-doc table.rt td.val{text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt td.numw{text-align:right;white-space:normal;word-break:keep-all;overflow-wrap:break-word}\n.rp-doc table.rt.kvr th{width:132px}\n.rp-doc table.rt.kvr td{white-space:normal}\n.rp-doc table.rt.ladder thead th:nth-child(1){width:18%}\n.rp-doc table.rt.ladder thead th:nth-child(2){width:32%}\n.rp-doc table.rt.ladder thead th:nth-child(3){width:25%}\n.rp-doc table.rt.ladder thead th:nth-child(4){width:25%}\n.rp-doc table.rt.tx thead th:first-child{width:28%}\n.rp-doc table.rt.tx thead th:nth-child(2){width:40%}\n.rp-doc table.rt.tx thead th:nth-child(3){width:32%}\n.rp-doc .rp-range{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);margin-top:9px}\n.rp-doc .rp-range div{background:#fff;padding:9px 11px}\n.rp-doc .rp-range span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);display:block}\n.rp-doc .rp-range b{display:block;font-size:15px;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-range em{display:block;font-style:normal;font-size:11.5px;color:#5a6d7e;margin-top:2px;font-variant-numeric:tabular-nums}\n.rp-doc .rp-land{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #D6E7DA;background:#FAFBF6;padding:10px 12px;margin-top:9px;font-size:12.5px;color:#3D5643;line-height:1.6}\n.rp-doc .rp-land .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#237F38;font-weight:700}\n.rp-doc .rp-land .v{min-width:0;word-break:keep-all}\n.rp-doc .rp-land .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}\n.rp-doc .rp-land a{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #BBD8C4;border-radius:2px;padding:5px 9px;font-size:12.5px;font-weight:800;color:#2F4636;white-space:nowrap}\n.rp-doc .rp-land a:hover{background:#EFF6F0}\n.rp-doc .rp-note{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:6px}\n.rp-doc .rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}\n.rp-doc .rp-two{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}\n.rp-doc .ai-box{border:1px solid var(--line);background:var(--paper);padding:12px 13px;margin-top:8px}\n.rp-doc .ai-box .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}\n.rp-doc .ai-box .hd b{font-size:12.5px;letter-spacing:.08em;color:var(--muted);font-family:var(--mono);text-transform:uppercase}\n.rp-doc .ai-box .val{font-size:18px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}\n.rp-doc .ai-box .f{font-family:var(--mono);font-size:12.5px;color:#5a6d7e;margin-top:5px;line-height:1.65;background:#fff;border:1px dashed #d5dde6;padding:6px 7px}\n.rp-doc .tl{border-left:1px solid var(--gold-line);padding-left:14px;margin-top:6px}\n.rp-doc .tl .pt{position:relative;margin-bottom:10px}\n.rp-doc .tl .pt:before{content:\"\";position:absolute;left:-18px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #fff}\n.rp-doc .tl .pt .d{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}\n.rp-doc .tl .pt .t{font-size:13.5px;font-weight:700;line-height:1.45}\n.rp-doc .tl .pt.sold:before{background:var(--ok)}\n.rp-doc .tl .pt.risk:before{background:var(--red)}\n.rp-doc .rp-list li{position:relative;padding-left:13px;font-size:13.5px;color:#33414E;line-height:1.65;margin-bottom:5px}\n.rp-doc .rp-list li:before{content:\"\";position:absolute;left:1px;top:7px;width:4px;height:4px;background:var(--gold)}\n.rp-doc .rp-list.warn li:before{background:var(--red)}\n.rp-doc .rp-tip{background:#FAFBF6;border:1px solid #D6E7DA;padding:10px 12px;font-size:13px;color:#3D5643;line-height:1.7;margin-top:9px}\n.rp-doc .rp-foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.7}\n.rp-doc .rp-cta{margin-top:14px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border-radius:2px;padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}\n.rp-doc .rp-cta b{font-size:13px;letter-spacing:-.02em}\n.rp-doc .rp-cta span{font-size:13px;color:#a9bccc;display:block;margin-top:2px}\n.rp-doc .rp-cta .btn{font-size:13.5px;padding:9px 13px}\n.rp-doc .rp-safe{margin:0 0 14px;border:2px solid #15803D;border-radius:10px;background:#F0FDF4;padding:12px 14px}\n.rp-doc .rp-safe.amber{border-color:#D97706;background:#FFFBEB}\n.rp-doc .rp-safe.red{border-color:#DC2626;background:#FEF2F2}\n.rp-doc .rp-safe-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:15.5px;font-weight:900;color:#14532D;letter-spacing:-.02em;line-height:1.35}\n.rp-doc .rp-safe.amber .rp-safe-h{color:#92400E}\n.rp-doc .rp-safe.red .rp-safe-h{color:#991B1B}\n.rp-doc .rp-safe-h em{font-style:normal;font-size:13px;font-weight:900;background:#DCFCE7;border:1px solid #86EFAC;color:#14532D;border-radius:999px;padding:2px 9px;white-space:nowrap}\n.rp-doc .rp-safe.amber .rp-safe-h em{background:#FDE68A;border-color:#F59E0B;color:#92400E}\n.rp-doc .rp-safe.red .rp-safe-h em{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}\n.rp-doc .rp-safe-l{margin-top:6px;font-size:13.5px;font-weight:800;color:#1F2937;line-height:1.6}\n.rp-doc .rp-safe-l b{color:#B91C1C}\n.rp-doc .rp-safe-l b.ok{color:#047857}\n.rp-doc .rp-safe-chk{margin-top:6px;font-size:13.5px;font-weight:700;color:#475569;line-height:1.65}\n.rp-doc .rp-safe-chk b{color:#92400E}\n.rp-doc .rp-deal{margin:0 0 14px;border:2px solid #15803D;border-radius:10px;background:linear-gradient(180deg,#F0FDF4,#FFFFFF);padding:11px 13px}\n.rp-doc .rp-deal-h{font-size:12.5px;font-weight:900;color:#14532D;letter-spacing:-.01em}\n.rp-doc .rp-deal-1{margin-top:5px;font-size:14px;font-weight:900;color:#0F172A;line-height:1.5}\n.rp-doc .rp-deal-1 b{font-size:18px;font-weight:900;color:#B91C1C;letter-spacing:-.03em}\n.rp-doc .rp-deal-2{margin-top:5px;padding-top:7px;border-top:1px dashed #86EFAC;font-size:14px;font-weight:900;color:#0F172A;line-height:1.5}\n.rp-doc .rp-deal-2 b{font-size:20px;font-weight:900;color:#047857;letter-spacing:-.035em}\n.rp-doc .rp-deal-2 b.neg{color:#B91C1C}\n.rp-doc .rp-deal-2 em{display:inline-block;margin-left:6px;font-style:normal;font-size:13.5px;font-weight:900;color:#065F46;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 8px}\n.rp-doc .rp-must{margin:0 0 14px;border:2px solid #B45309;border-radius:10px;background:#FFFBEB;padding:11px 13px}\n.rp-doc .rp-must-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:14px;font-weight:900;color:#7C2D12;letter-spacing:-.01em}\n.rp-doc .rp-must-h em{font-style:normal;font-size:13px;font-weight:900;color:#92400E;background:#FDE68A;border-radius:999px;padding:1px 8px}\n.rp-doc .rp-must-l{display:flex;align-items:flex-start;gap:7px;margin-top:6px;font-size:12.5px;font-weight:800;color:#1F2937;line-height:1.55;cursor:pointer}\n.rp-doc .rp-must-l input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:#B45309;cursor:pointer}\n.rp-doc .rp-must-l b{color:#7C2D12}\n.rp-doc .rp-must-l b.ok{color:#047857}\n.rp-doc .rp-must-l b.warn{color:#B91C1C}\n.rp-doc .rp-must-l a{color:#9A3412;font-weight:900;text-decoration:underline}\n.rp-doc .rp-must.done{border-color:#15803D;background:#F0FDF4}\n.rp-doc .rp-must.done .rp-must-h{color:#14532D}\n.rp-doc .rp-must.done .rp-must-h em{background:#DCFCE7;color:#14532D}\n.rp-doc .rp-sec{position:relative;margin-bottom:6px}\n.rp-doc .rp-secnum{position:absolute;top:20px;left:-2px;width:19px;height:19px;border-radius:5px;background:#1D4ED8;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}\n.rp-doc .rp-sec .rp-h{padding-left:26px}\n.rp-doc .rp-h em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--gold);margin-left:6px}\n.rp-doc .rp-sub{font-size:13.5px;font-weight:800;color:var(--navy);margin:14px 0 6px}\n.rp-doc .rt .mini{font-size:12.5px;color:#334155;line-height:1.5}\n.rp-doc .rt em.now{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--red,#C0392B);border-radius:4px;padding:1px 4px;margin-left:4px}\n.rp-doc .mg{display:flex;gap:10px;border:1px solid #DCE6F0;border-left:4px solid var(--gold);border-radius:10px;background:#FBFCFE;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}\n.rp-doc .mg-l{flex:1 1 190px;min-width:0}\n.rp-doc .mg-l span{display:block;font-size:13px;font-weight:800;color:#54697D;letter-spacing:.01em}\n.rp-doc .mg-l b{display:block;font-size:19px;font-weight:900;color:var(--navy);letter-spacing:-.02em;margin:2px 0 3px}\n.rp-doc .mg-l small{display:block;font-size:12.5px;color:#334155;line-height:1.55}\n.rp-doc .mg-r{flex:0 1 200px;border-left:1px dashed #D7E0EA;padding-left:12px;font-size:12.5px;color:#54697D;line-height:1.6}\n.rp-doc .mg-r b{display:block;font-size:13px;color:#8A6A1F;margin-bottom:2px}\n.rp-doc .mg-r span{display:block;margin-bottom:5px}\n.rp-doc .mg-r a{display:inline-block;font-size:13px;font-weight:800;color:#fff;background:#1D4ED8;border-radius:5px;padding:5px 9px;text-decoration:none}\n.rp-doc .mg-open{margin:4px 0 2px;border:0;background:var(--gold);color:#3B2A00;font-size:13.5px;font-weight:900;border-radius:6px;padding:6px 11px;cursor:pointer;letter-spacing:-.02em}\n.rp-doc .mg-open:hover{filter:brightness(.96)}\n.rp-doc .mg-l small.mg-free{color:#15803D;font-weight:800}\n.rp-doc .src-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:8px 0 4px}\n.rp-doc .src-links a{display:block;border:1px solid #DCE6F0;border-radius:8px;padding:9px 10px;text-decoration:none;background:#fff;transition:.14s}\n.rp-doc .src-links a:hover{border-color:var(--navy);background:#F7FAFD}\n.rp-doc .src-links b{display:block;font-size:13px;font-weight:800;color:var(--navy)}\n.rp-doc .src-links span{display:block;font-size:12.5px;color:#475569;margin-top:2px;line-height:1.45}\n.rp-doc .src{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:#5a6d7e;background:#f2f5f8;border:1px solid #e2e8ee;padding:2px 6px;border-radius:2px;white-space:nowrap}\n.rp-doc .src{font-size:12.5px;font-weight:700;background:#F8FAFC;border:1px solid #E2E8F0;color:#334155;padding:2px 7px;border-radius:3px}\n.rp-doc .rp-map{margin-top:6px;display:flex;gap:5px;flex-wrap:wrap}\n.rp-doc .rp-map a{font-size:13px;font-weight:900;border-radius:5px;padding:3px 9px;border:1px solid #CBD5E1;background:#fff;color:#0F172A}\n.rp-doc .rp-map a.brk{border-color:#F97316;background:#FFF7ED;color:#9A3412}\n\n\n.rp-doc{--navy:#081320;--navy2:#0c1c2c;--gold:#237F38;--gold-line:#CFE2D5;--muted:#334155;--faint:#475569;--line:#dde3ea;--line2:#e9eef3;--paper:#f7f8fa;--ok:#1c7a52;--red:#a83226;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace;position:relative;background:#fff;border:1px solid #E2E8F0;padding:30px 32px 24px;margin:14px 0;color:#16202A;font-size:12.5px;line-height:1.6;font-family:Pretendard,-apple-system,BlinkMacSystemFont,\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"맑은 고딕\",\"Noto Sans KR\",Roboto,sans-serif;-webkit-text-size-adjust:100%}\n.rp-doc *{box-sizing:border-box}\n.rp-doc .ll-logo{display:block;flex:0 0 auto;overflow:visible}\n.rp-doc .ll-logo .w{fill:#2E7D32}\n.rp-doc .ll-logo .s{fill:#334155}\n.rp-doc .nodata{color:#92400E;font-weight:800;background:#FFFBEB;border:1px dashed #FCD34D;border-radius:3px;padding:0 4px}\n.rp-doc .mini{font-size:11.5px;color:#64748B;font-weight:600;line-height:1.5}\n.rp-doc h3.rp-h{margin:22px 0 8px}\n.rp-doc .rp-sec h3.rp-h{margin:20px 0 6px}\n.rp-doc ul.rp-list{margin:0;padding:0;list-style:none}\n.rp-doc .rp-list li{list-style:none}\n.rp-doc .rp-kpis{margin:12px 0 4px}\n.rp-doc .rp-tools{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 2px}\n.rp-doc .rp-btn{border:0;border-radius:3px;background:#081320;color:#fff;font-size:12.5px;font-weight:800;padding:8px 13px;cursor:pointer;font-family:inherit}\n.rp-doc .rp-btn:hover{background:#17324d}\n.rp-doc .rp-btn2{background:#fff;color:#081320;border:1px solid #CBD5E1}\n.rp-doc .rp-btn2:hover{background:#F1F5F9}\n.rp-doc table.rt.kvr.st2{margin-top:8px}\n.rp-doc .rp-head h2{word-break:keep-all;overflow-wrap:break-word}\n.rp-doc .rp-head{flex-wrap:nowrap}\n.rp-doc .ai-box .hd{flex-wrap:nowrap}\n.rp-doc .ai-box .hd b{white-space:nowrap;font-size:11.5px;letter-spacing:.05em}\n.rp-doc table.rt.ladder thead th:nth-child(1){width:19%}\n.rp-doc table.rt.ladder thead th:nth-child(2){width:17%}\n.rp-doc table.rt.ladder thead th:nth-child(3){width:14%}\n.rp-doc table.rt.ladder thead th:nth-child(4){width:14%}\n.rp-doc table.rt.ladder thead th:nth-child(5){width:36%}\n.rp-doc table.rt.tx thead th:nth-child(1){width:16%}\n.rp-doc table.rt.tx thead th:nth-child(2){width:15%}\n.rp-doc table.rt.tx thead th:nth-child(3){width:9%}\n.rp-doc table.rt.tx thead th:nth-child(4){width:22%}\n.rp-doc table.rt.tx thead th:nth-child(5){width:38%}\n.rp-doc table.rt.ladder td,.rp-doc table.rt.tx td{vertical-align:middle}\n.rp-doc table.rt.tx td:nth-child(2){text-align:right}\n.rp-doc table.rt.tx td:nth-child(3){text-align:center}\n.rp-doc .rp-land .k{white-space:nowrap;font-size:9.5px;letter-spacing:.06em}\n.rp-doc .rp-land{grid-template-columns:96px minmax(0,1fr) auto}\n.rp-doc .rp-head h2{font-size:22px}\n.rp-doc table.rt td em.now{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#B91C1C;border-radius:4px;padding:1px 4px;margin-left:4px}\n.rp-doc .rp-note b{color:#334155}\n.rp-doc .rp-tip b{color:#14532D}\n.rp-doc .rp-sec .rp-h em{color:#237F38}\n@media(max-width:640px){\n.rp-doc{padding:18px 14px 14px}\n.rp-doc .rp-head{flex-direction:column;gap:8px}\n.rp-doc .rp-two{grid-template-columns:1fr}\n.rp-doc .rp-kpis{grid-template-columns:1fr 1fr}\n.rp-doc .rp-range{grid-template-columns:1fr}\n.rp-doc .src-links{grid-template-columns:1fr 1fr}\n.rp-doc table.rt.kvr th{width:104px}\n.rp-doc .mg-r{border-left:0;border-top:1px dashed #D7E0EA;padding-left:0;padding-top:8px;flex-basis:100%}\n}\n\n\n#llano-rpt-print{display:none}\n@media print{\n@page{size:A4 portrait;margin:10mm 11mm}\nhtml.rp-printmode body>*{display:none!important}\nhtml.rp-printmode body>#llano-rpt-print{display:block!important}\nhtml.rp-printmode body{background:#fff!important;margin:0!important;padding:0!important}\nhtml.rp-printmode #llano-rpt-print .rp-doc{border:0;box-shadow:none;margin:0;padding:0;font-size:12px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-tools{display:none!important}\nhtml.rp-printmode #llano-rpt-print .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:10px 0 4px;break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px}\nhtml.rp-printmode #llano-rpt-print .rp-two>div{min-width:0;overflow-wrap:break-word}\nhtml.rp-printmode #llano-rpt-print .rp-head{padding-bottom:9px;flex-direction:row!important;flex-wrap:nowrap!important}\nhtml.rp-printmode #llano-rpt-print .rp-head h2{font-size:20px;margin:5px 0 3px}\nhtml.rp-printmode #llano-rpt-print .rp-brand{margin-bottom:5px}\nhtml.rp-printmode #llano-rpt-print .rp-brand .ll-logo{height:28px;width:91px;min-height:0}\nhtml.rp-printmode #llano-rpt-print .rp-brand span{font-size:8px}\nhtml.rp-printmode #llano-rpt-print .rp-head .sub{font-size:12px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-meta{font-size:10.2px;padding:5px 0 0}\nhtml.rp-printmode #llano-rpt-print .rp-stamp{padding:7px 10px;min-width:0}\nhtml.rp-printmode #llano-rpt-print .rp-stamp b{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .rp-safe{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-h{font-size:13.4px;gap:6px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-h em{font-size:10.6px;padding:1px 7px}\nhtml.rp-printmode #llano-rpt-print .rp-safe-l{font-size:12.4px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-safe-chk{font-size:11.6px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-deal{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-h{font-size:10.4px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-1{font-size:13px;margin-top:4px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-1 b{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-2{font-size:13px;margin-top:4px;padding-top:5px}\nhtml.rp-printmode #llano-rpt-print .rp-deal-2 b{font-size:16px}\nhtml.rp-printmode #llano-rpt-print .rp-must{padding:9px 11px;margin-bottom:10px}\nhtml.rp-printmode #llano-rpt-print .rp-must-h{font-size:12px}\nhtml.rp-printmode #llano-rpt-print .rp-must-l{font-size:11.8px;margin-top:3px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-must-l input{width:11px;height:11px;margin-top:1px}\nhtml.rp-printmode #llano-rpt-print .rp-sec{margin-bottom:6px}\nhtml.rp-printmode #llano-rpt-print .rp-sec h3.rp-h{margin:13px 0 5px;padding-bottom:4px;font-size:13px}\nhtml.rp-printmode #llano-rpt-print .rp-secnum{top:13px;width:17px;height:17px;font-size:11px}\nhtml.rp-printmode #llano-rpt-print .rp-sec .rp-h{padding-left:22px}\nhtml.rp-printmode #llano-rpt-print .rp-h em{font-size:11.2px}\nhtml.rp-printmode #llano-rpt-print table.rt{font-size:12.6px}\nhtml.rp-printmode #llano-rpt-print table.rt th,html.rp-printmode #llano-rpt-print table.rt td{padding:3.9px 6px}\nhtml.rp-printmode #llano-rpt-print table.rt th{font-size:12.2px}\nhtml.rp-printmode #llano-rpt-print table.rt.kvr th{width:126px}\nhtml.rp-printmode #llano-rpt-print .rp-kpi{padding:7px 9px}\nhtml.rp-printmode #llano-rpt-print .rp-kpi span{font-size:10.4px}\nhtml.rp-printmode #llano-rpt-print  .rp-kpi b{font-size:14px;margin-top:1px}\nhtml.rp-printmode #llano-rpt-print .ai-box{padding:8px 10px;margin-top:6px}\nhtml.rp-printmode #llano-rpt-print .ai-box .hd b{font-size:10px}\nhtml.rp-printmode #llano-rpt-print .ai-box .val{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .ai-box .f{font-size:10.4px;padding:5px 6px;margin-top:4px;line-height:1.5}\nhtml.rp-printmode #llano-rpt-print .rp-range{grid-template-columns:repeat(3,minmax(0,1fr))!important}\nhtml.rp-printmode #llano-rpt-print .rp-range div{padding:6px 8px}\nhtml.rp-printmode #llano-rpt-print .rp-range b{font-size:13px}\nhtml.rp-printmode #llano-rpt-print .rp-range span,html.rp-printmode #llano-rpt-print .rp-range em{font-size:10.2px}\nhtml.rp-printmode #llano-rpt-print .rp-land{padding:6px 9px;margin-top:6px;font-size:10.6px;grid-template-columns:96px minmax(0,1fr) auto}\nhtml.rp-printmode #llano-rpt-print .rp-land a{font-size:9.8px;padding:3px 6px}\nhtml.rp-printmode #llano-rpt-print .rp-tip{padding:8px 10px;margin-top:6px;font-size:11.4px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .rp-note{font-size:11px;line-height:1.55;margin-top:5px}\nhtml.rp-printmode #llano-rpt-print .rp-sub{font-size:12px;margin:10px 0 5px}\nhtml.rp-printmode #llano-rpt-print .mg{padding:8px 10px;margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .mg-l b{font-size:15px}\nhtml.rp-printmode #llano-rpt-print .mg-l span{font-size:11px}\nhtml.rp-printmode #llano-rpt-print .mg-l small{font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print .tl .pt{margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .tl .pt .d{font-size:10px}\nhtml.rp-printmode #llano-rpt-print .tl .pt .t{font-size:11.6px}\nhtml.rp-printmode #llano-rpt-print .rp-list li{font-size:12.2px;margin-bottom:4px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .src-links{gap:4px;margin:6px 0 3px;grid-template-columns:repeat(5,minmax(0,1fr))}\nhtml.rp-printmode #llano-rpt-print .src-links a{padding:5px 3px;text-align:center}\nhtml.rp-printmode #llano-rpt-print .src-links b{font-size:9.4px;line-height:1.3;word-break:keep-all}\nhtml.rp-printmode #llano-rpt-print .src-links span{display:none}\nhtml.rp-printmode #llano-rpt-print .rp-foot{margin-top:11px;padding-top:7px;font-size:10px;line-height:1.55}\nhtml.rp-printmode #llano-rpt-print .mini{font-size:10.4px}\nhtml.rp-printmode #llano-rpt-print .nodata{font-size:10.4px}\nhtml.rp-printmode #llano-rpt-print .rp-map a{font-size:10.2px;padding:2px 6px}\nhtml.rp-printmode #llano-rpt-print .rp-safe,html.rp-printmode #llano-rpt-print .rp-deal,html.rp-printmode #llano-rpt-print .rp-must,html.rp-printmode #llano-rpt-print .ai-box,html.rp-printmode #llano-rpt-print .rp-tip,html.rp-printmode #llano-rpt-print .rp-range,html.rp-printmode #llano-rpt-print .rp-land,html.rp-printmode #llano-rpt-print .mg,html.rp-printmode #llano-rpt-print .tl .pt,html.rp-printmode #llano-rpt-print .rp-kpi,html.rp-printmode #llano-rpt-print .src-links a,html.rp-printmode #llano-rpt-print .rp-stamp{break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-two,html.rp-printmode #llano-rpt-print .rp-cols{break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print table.rt{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print table.rt thead{display:table-header-group}\nhtml.rp-printmode #llano-rpt-print table.rt tr{break-inside:avoid;page-break-inside:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-sec{break-inside:auto;page-break-inside:auto}\nhtml.rp-printmode #llano-rpt-print .rp-h{break-after:avoid;page-break-after:avoid}\nhtml.rp-printmode #llano-rpt-print .rp-safe,html.rp-printmode #llano-rpt-print .rp-deal,html.rp-printmode #llano-rpt-print .rp-must,html.rp-printmode #llano-rpt-print .rp-kpi,html.rp-printmode #llano-rpt-print table.rt th,html.rp-printmode #llano-rpt-print .rp-tip,html.rp-printmode #llano-rpt-print .ll-logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}\n}\n";
 
-  var RP_BRIEF_CSS = "\n.rp-doc.rp-brief .rp-safe-l,.rp-doc.rp-brief .rp-safe-chk{font-size:11px}\n.rp-doc.rp-brief .rp-deal-1{font-size:12.5px}\n.rp-doc.rp-brief table.rt{font-size:10.4px}\n@media print{\nhtml.rp-printmode #llano-rpt-print .rp-brief{font-size:10.2px;line-height:1.42}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-head h2{font-size:16px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-safe-l,html.rp-printmode #llano-rpt-print .rp-brief .rp-safe-chk{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-1{font-size:11px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-2{font-size:11px}\nhtml.rp-printmode #llano-rpt-print .rp-brief table.rt{font-size:9.2px}\nhtml.rp-printmode #llano-rpt-print .rp-brief table.rt th,html.rp-printmode #llano-rpt-print .rp-brief table.rt td{padding:2.4px 5px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-kpi b{font-size:11px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .ai-box .val{font-size:13px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-note{font-size:8.8px}\n}\n";
+  var RP_BRIEF_CSS = "\n.rp-doc.rp-brief .rp-safe-l,.rp-doc.rp-brief .rp-safe-chk{font-size:11.5px}\n.rp-doc.rp-brief .rp-deal-1{font-size:12.5px}\n.rp-doc.rp-brief table.rt{font-size:11px}\n@media print{\nhtml.rp-printmode #llano-rpt-print .rp-brief{font-size:11px;line-height:1.42}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-head{padding-bottom:7px;margin-bottom:4px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-head h2{font-size:16.5px;margin:3px 0 2px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-brand{margin-bottom:3px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-brand .ll-logo{height:22px;width:72px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-head .sub{font-size:10.4px;line-height:1.45}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-kind{font-size:10px;padding:1px 8px;margin:1px 0 2px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-meta{font-size:9px;padding:3px 0 0}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-stamp{padding:5px 8px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-stamp b{font-size:13px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-kpis{margin:7px 0 3px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-kpi{padding:5px 8px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-kpi span{font-size:9.4px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-kpi b{font-size:12.4px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-safe{padding:7px 9px;margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-safe-h{font-size:12px;gap:5px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-safe-h em{font-size:10px;padding:1px 6px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-safe-l,html.rp-printmode #llano-rpt-print .rp-brief .rp-safe-chk{font-size:10.6px;margin-top:3px;line-height:1.45}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal{padding:7px 9px;margin-bottom:7px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-h{font-size:10px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-1{font-size:11.4px;margin-top:3px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-1 b{font-size:13px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-2{font-size:11.4px;margin-top:3px;padding-top:4px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-2 b{font-size:13.6px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-deal-2 em{font-size:10.4px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-sec h3.rp-h{margin:9px 0 4px;padding-bottom:3px;font-size:12px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-secnum{top:9px;width:15px;height:15px;font-size:9.6px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-sec .rp-h{padding-left:20px}\nhtml.rp-printmode #llano-rpt-print .rp-brief table.rt{font-size:10.6px}\nhtml.rp-printmode #llano-rpt-print .rp-brief table.rt th{font-size:10.2px}\nhtml.rp-printmode #llano-rpt-print .rp-brief table.rt th,html.rp-printmode #llano-rpt-print .rp-brief table.rt td{padding:2.6px 5px;line-height:1.4}\nhtml.rp-printmode #llano-rpt-print .rp-brief .mini{font-size:9.2px;line-height:1.35}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-note{font-size:9.4px;line-height:1.45;margin-top:3px}\nhtml.rp-printmode #llano-rpt-print .rp-brief .rp-foot{margin-top:7px;padding-top:5px;font-size:8.6px;line-height:1.45}\n}\n";
 
   /* 2026-12-05 : 체크박스가 인쇄에서 'on' 글자로 찍히지 않게 ☐ span 으로 그리고,
      대지면적 입력칸·표 정렬을 보강하는 추가 CSS. */
@@ -1714,7 +1896,7 @@
   var WM_TILE = (function () {
     var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='186'>" +
       "<g transform='rotate(-30 160 93)'>" +
-      "<text x='160' y='101' text-anchor='middle' font-family='Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, Arial, sans-serif' font-size='25' font-weight='800' letter-spacing='0.5' fill='#15803D' fill-opacity='0.072'>LLANO · 라노</text>" +
+      "<text x='160' y='101' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-size='26' font-weight='700' letter-spacing='4' fill='#64748B' fill-opacity='0.025'>LLANO</text>" +
       "</g></svg>";
     return "url(\"data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) + "\")";
   })();
@@ -1751,7 +1933,38 @@
     '.rp-doc .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}',
     '@media print{.rp-doc .rp-area{border-style:solid;background:#F7FDF9;break-inside:avoid;page-break-inside:avoid}',
     '.rp-doc .rp-cb{width:12px;height:12px;font-size:10px;border-width:1px}',
-    '.rp-doc .rp-area-n{font-size:9.6px}}'
+    '.rp-doc .rp-area-n{font-size:9.6px}}',
+    /* 물건 유형별 권리분석 배지 (경매·NPL·토지·일반) */
+    '.rp-doc .rp-kind{display:inline-flex;align-items:center;gap:5px;margin:3px 0 3px;padding:3px 11px;border:1.5px solid #86EFAC;border-radius:999px;background:#F0FDF4;color:#14532D;font-size:12.5px;font-weight:900;letter-spacing:-.01em;line-height:1.4}',
+    '.rp-doc .rp-kind.kind-npl{border-color:#FCD34D;background:#FEFCE8;color:#854D0E}',
+    '.rp-doc .rp-kind.kind-land{border-color:#A7D7B0;background:#F3FAF4;color:#166534}',
+    '.rp-doc .rp-kind.kind-prop{border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8}',
+    /* ⚠️ 주소 미확인 배너 */
+    '.rp-doc .rp-warn-addr{margin:0 0 14px;border:2px solid #DC2626;border-radius:10px;background:#FEF2F2;padding:12px 14px}',
+    '.rp-doc .rp-warn-h{font-size:15px;font-weight:900;color:#991B1B;letter-spacing:-.01em;line-height:1.4}',
+    '.rp-doc .rp-warn-b{margin-top:5px;font-size:13px;font-weight:700;color:#7F1D1D;line-height:1.6;word-break:keep-all}',
+    /* 🗺️ 위치 및 연속지적도 */
+    '.rp-doc .rp-maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0 4px}',
+    '.rp-doc .rp-mapfig{margin:0;min-width:0}',
+    '.rp-doc .rp-mapimg{position:relative;border:1px solid #D6E7DA;background:#F8FAF9;line-height:0;overflow:hidden}',
+    '.rp-doc .rp-mapimg img{display:block;width:100%;height:auto}',
+    '.rp-doc .rp-mapmk{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #DC2626;background:rgba(220,38,38,.22);box-shadow:0 0 0 3px rgba(255,255,255,.82)}',
+    '.rp-doc .rp-mapfig figcaption{margin-top:4px;font-size:12px;font-weight:800;color:#334155;line-height:1.4;word-break:keep-all}',
+    '.rp-doc .rp-mapfig figcaption b{color:#15803D}',
+    '.rp-doc .rp-maplinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}',
+    '.rp-doc .rp-maplinks a{display:inline-flex;align-items:center;gap:4px;border:1px solid #BBD8C4;border-radius:3px;background:#fff;padding:6px 10px;font-size:12.5px;font-weight:800;color:#2F4636;text-decoration:none;white-space:nowrap}',
+    '.rp-doc .rp-maplinks a:hover{background:#EFF6F0}',
+    '.rp-doc .rp-map-load{border:1px dashed #CBD5E1;background:#F8FAFC;padding:16px;font-size:12.5px;font-weight:700;color:#475569;text-align:center}',
+    '.rp-doc .rp-map-fallback{border:1px dashed #FCD34D;background:#FFFBEB;padding:11px 13px;font-size:12.5px;font-weight:700;color:#92400E;line-height:1.6}',
+    '.rp-doc .rp-map-src{margin-top:6px;font-size:12px;color:#475569;line-height:1.6;word-break:keep-all}',
+    '@media print{.rp-doc .rp-kind{font-size:11px;padding:2px 9px;margin:2px 0 2px}',
+    '.rp-doc .rp-warn-addr{padding:9px 11px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}',
+    '.rp-doc .rp-warn-h{font-size:13px}',
+    '.rp-doc .rp-warn-b{font-size:11.4px;line-height:1.5}',
+    '.rp-doc .rp-maps{gap:8px;break-inside:avoid;page-break-inside:avoid}',
+    '.rp-doc .rp-mapfig figcaption{font-size:9.4px;margin-top:3px}',
+    '.rp-doc .rp-maplinks a{font-size:9.6px;padding:3px 7px}',
+    '.rp-doc .rp-map-src{font-size:9.4px}}'
   ].join('\n');
 
   function ensureCss() {
@@ -1806,6 +2019,7 @@
       document.body.appendChild(root);
     }
     root.innerHTML = html(j, { noPrint: true, brief: mode === '2', type: kind });
+    try { hydrateMaps(root); } catch (eHM) { }
     document.documentElement.classList.add('rp-printmode');
     var done = function () {
       document.documentElement.classList.remove('rp-printmode');
@@ -1814,10 +2028,30 @@
       global.removeEventListener('afterprint', done);
     };
     global.addEventListener('afterprint', done);
-    setTimeout(function () {
-      try { global.print(); } catch (e) { done(); }
-      setTimeout(done, 2000);
-    }, 80);
+    /* 지적도·항공사진 이미지가 다 받아진 뒤에 인쇄합니다(최대 4초 기다림). */
+    settleBeforePrint(root, function () {
+      setTimeout(function () {
+        try { global.print(); } catch (e) { done(); }
+        setTimeout(done, 2000);
+      }, 80);
+    });
+  }
+
+  /* 인쇄 직전 — 지도 블록(좌표 대기)과 이미지 로딩이 끝날 때까지 잠깐 기다립니다. */
+  function settleBeforePrint(root, cb) {
+    var t0 = Date.now(), done = false;
+    var finish = function () { if (done) return; done = true; cb(); };
+    (function tick() {
+      var maps = root.querySelectorAll('[data-lr-map]:not([data-lr-busy])').length;
+      var imgs = root.querySelectorAll('img[data-lr-wait]');
+      var loading = 0;
+      for (var i = 0; i < imgs.length; i++) {
+        if (!(imgs[i].complete && imgs[i].naturalWidth)) loading++;
+      }
+      if (!maps && !loading) return finish();
+      if (Date.now() - t0 > 4000) return finish();
+      setTimeout(tick, 120);
+    })();
   }
 
   /* 담보·자금: 추정가 → 담보 시세 칸 자동 입력 */
@@ -2051,6 +2285,7 @@
     if (card) card.__llanoJ = j;
     try { global.__LLANO_LAST_LOOKUP = j; } catch (e) { }
     try { hydrateRents(container); } catch (e2) { }
+    try { hydrateMaps(container); } catch (e4) { }
     return true;
   }
 
