@@ -592,6 +592,13 @@
       rows.push(['소재지', esc(d.addr || c.jibunAddr) + '<br><span class="mini">지번 ' + esc(d.jibunAddr || c.jibunAddr) + (d.roadAddr ? ' · 도로명 ' + esc(d.roadAddr) : '') + '</span>']);
       if (b) rows.push(['건축물대장', esc(b.name || '—') + ' · ' + esc(b.mainPurps || '—') + (b.etcPurps ? ' / ' + esc(spPurps(b.etcPurps)) : '') + ' · 연면적 ' + m2(num(b.totArea) || rp.tot) +
         (rp.hhld ? ' · ' + comma(rp.hhld) + '세대' : (num(b.hoCnt) ? ' · ' + comma(b.hoCnt) + '호' : '')) + ' · 준공 ' + (useTxt(b.useAprDay) ? ymd(b.useAprDay) : '—')]);
+      /* 2026-12-10 : 경매·공매로 잡힌 토지도 용도지역·건축 상한을 같이 (src/llano_buildable.js) */
+      try {
+        if (c.type === 'land') {
+          var _adb = (global.LLANO_BUILDABLE ? global.LLANO_BUILDABLE.rows(c) : []);
+          for (var _ai = 0; _ai < _adb.length; _ai++) rows.push(_adb[_ai]);
+        }
+      } catch (eADB) { }
     } else {
       rows.push(['소재지 (도로명)', c.roadAddr ? esc(c.roadAddr) : noData('도로명 주소 미확인 — 지번으로 조회')]);
       rows.push(['지번', '<b>' + esc(c.jibunAddr || c.addr) + '</b>']);
@@ -669,21 +676,22 @@
     /* 일반 주소 — 건축물대장 상세 (①과 겹치지 않게 동별 구성·구조·확인항목) */
     var b = c.b, rp = resiProfile(c);
     if (c.type === 'land') {
+      /* 2026-12-10 : 용도지역별 법정 건폐율·용적률 상한과 최대 건축 가능 면적 (src/llano_buildable.js) */
+      var _bld = (global.LLANO_BUILDABLE || null);
+      var _bz = null, _bArea = 0;
+      try { _bz = _bld ? _bld.find(_bld.zoneOf(c)) : null; _bArea = _bld ? _bld.areaOf(c) : 0; } catch (eBZ) { _bz = null; }
+      var _bLawTxt = _bz ? '법정 상한 건폐 ' + _bz.bc + '% · 용적 ' + _bz.vlMin + '~' + _bz.vlMax + '%' : '';
+      var _bMaxTxt = (_bz && _bArea > 0) ? ('바닥 ' + m2(_bArea * _bz.bc / 100) + ' · 연면적 ' + m2(_bArea * _bz.vlMax / 100)) : '';
       var landRows = [
         ['지목', (c.ol && c.ol.status === 'ok' && c.ol.jibuk) ? esc(c.ol.jibuk) : (b && b.jimok ? esc(b.jimok) : noData('조회 데이터 없음 · 토지이음/토지대장'))],
         ['용도지역', (c.ol && c.ol.status === 'ok' && c.ol.useZone) ? esc(c.ol.useZone) : (b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : noData('조회 데이터 없음 · 토지이음'))],
         ['대지면적', c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : ((c.ol && num(c.ol.area)) ? m2(c.ol.area) + ' (' + pyung(c.ol.area) + ') <span class="mini">토지특성정보</span>' : (num(b && b.platAreaAll) ? m2(b.platAreaAll) : noData('면적 미확인')))],
-        ['건폐율 · 용적률', (num(b && b.bcRatAll) ? comma(b.bcRatAll) + '%' : '—') + ' / ' + (num(b && b.vlRatAll) ? comma(b.vlRatAll) + '%' : '—') + ' <span class="mini">표제부 기준 · 용도지역 상한은 토지이음</span>'],
-        ['건축 가능 면적', (c.areaValue && num(b && b.bcRatAll)) ? '바닥 ' + m2(c.areaValue * num(b.bcRatAll) / 100) + ' · 연면적 ' + m2(c.areaValue * num(b.vlRatAll) / 100) : noData('면적·건폐율 확인 필요')],
+        ['건폐율 · 용적률', (num(b && b.bcRatAll) ? comma(b.bcRatAll) + '%' : '—') + ' / ' + (num(b && b.vlRatAll) ? comma(b.vlRatAll) + '%' : '—') + (_bLawTxt ? ' <span class="mini">' + _bLawTxt + '</span>' : ' <span class="mini">표제부 기준 · 용도지역 상한은 토지이음</span>')],
+        ['건축 가능 면적', (c.areaValue && num(b && b.bcRatAll)) ? '바닥 ' + m2(c.areaValue * num(b.bcRatAll) / 100) + ' · 연면적 ' + m2(c.areaValue * num(b.vlRatAll) / 100) : (_bMaxTxt ? _bMaxTxt + ' <span class="mini">' + _bz.name + ' 법정 상한</span>' : noData('면적·건폐율 확인 필요'))],
         ['도로 접면 · 형상', (c.ol && c.ol.status === 'ok' && (c.ol.roadSide || c.ol.terrain)) ? esc([c.ol.terrain, c.ol.roadSide ? c.ol.roadSide + ' 접면' : ''].filter(Boolean).join(' · ')) : noData('조회 데이터 없음 · 현장/토지이음 확인')],
         ['지적도 · 경계', noData('조회 데이터 없음 · 한국국토정보공사 경계점좌표')],
         ['개별공시지가', olTxt(c)]
       ];
-      /* 2026-12-10 : 건축 가능 용도 · 법정 건폐율/용적률 · 최대 건축 면적 (src/llano_buildable.js) */
-      try {
-        var _ld = (global.LLANO_BUILDABLE ? global.LLANO_BUILDABLE.rows(c) : []);
-        for (var _li = 0; _li < _ld.length; _li++) landRows.push(_ld[_li]);
-      } catch (eLD) { }
       return secHead(2, '토지 상세 (지목·용도지역)', 'Detail') + kvTable(landRows) +
         '<p class="rp-note">건축물대장·토지 실거래에서 받은 값입니다. 지목·용도지역·개발행위허가는 <b>토지이음</b>에서 지번으로 다시 확인하세요.</p></section>';
     }

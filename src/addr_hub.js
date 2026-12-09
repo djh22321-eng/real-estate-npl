@@ -163,6 +163,16 @@
   }
 
   function lookup(q0, opts) {
+    /* 2026-12-10 : 여러 지번(쉼표·줄바꿈)이면 다중 지번 통합 권리분석으로 (src/llano_multi_land.js) */
+    if (global.LLANO_MULTI && global.LLANO_MULTI.isMulti(q0)) {
+      var _v = state.view || (app() && app().state && app().state.view) || 'rights';
+      var _host = document.getElementById('ah-report-' + _v) ||
+        document.querySelector('.view:not(.hidden) .ah-report') || document.querySelector('.ah-report');
+      if (_host && global.LLANO_MULTI.run(String(q0), { target: _host })) {
+        setStateAll('다중 지번 조회 중…', 'busy');
+        return;
+      }
+    }
     var q = String(q0 || '').trim().replace(/\s+/g, ' ');
     PIN_CASE = (opts && opts.caseNo) ? String(opts.caseNo).replace(/\s+/g, '') : '';
     if (!q) { auth().gate('주소 조회'); return; }

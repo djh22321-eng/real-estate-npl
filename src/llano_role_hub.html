@@ -1,0 +1,78 @@
+<section class="rl-hub" id="roleHub" aria-label="이용자 목적별 맞춤 바로가기">
+  <div class="rl-hub-hd">
+    <b>👤 어디에 쓰실 건가요?</b>
+    <span>내 목적 카드를 누르면 필요한 도구와 바로가기가 바로 펼쳐집니다</span>
+  </div>
+  <div class="rl-cards" role="tablist" aria-label="이용자 목적">
+    <button type="button" class="rl-card r-broker" data-role="broker" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-broker">
+      <span class="rl-ic" aria-hidden="true">🏢</span>
+      <b>공인중개사 전용</b>
+      <small>주소 권리분석 · 계약서·대장 체크 · 손님 전달용 A4 PDF · 중개보수/세금</small>
+      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+    </button>
+    <button type="button" class="rl-card r-buyer" data-role="buyer" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-buyer">
+      <span class="rl-ic" aria-hidden="true">🏠</span>
+      <b>개인 · 일반 매수자</b>
+      <small>내 집·토지 권리분석 · 실거래가 vs 공시지가 · 적정 매수 상한가 · 대출/취득세</small>
+      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+    </button>
+    <button type="button" class="rl-card r-auction" data-role="auction" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-auction">
+      <span class="rl-ic" aria-hidden="true">⚖️</span>
+      <b>경매 · 공매 관심자</b>
+      <small>오늘의 추천 저평가 물건 · 전국 법원경매/온비드 검색 · 입찰가 3안 · 입찰표 서류</small>
+      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+    </button>
+    <button type="button" class="rl-card r-npl" data-role="npl" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-npl">
+      <span class="rl-ic" aria-hidden="true">💼</span>
+      <b>NPL 투자자</b>
+      <small>NPL 5사 물건 조회 · RE:NPL Pro 정밀 분석 · 채권 할인 매입·배당·유입 수익</small>
+      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+    </button>
+  </div>
+
+  <div class="rl-pane" id="rl-pane-broker" role="tabpanel" aria-label="공인중개사 전용 도구">
+    <div class="rl-pane-h"><b>🏢 공인중개사 전용</b><span>접수 → 권리분석 → 계약서 체크 → 손님 전달용 PDF까지 한 번에</span></div>
+    <div class="rl-tools">
+      <button type="button" class="rl-tool" data-rl-hero="1"><span class="ti" aria-hidden="true">🏠</span><span class="tx"><b>주소 하나로 권리분석</b><small>지번·도로명을 넣으면 건축물대장·실거래·공시지가·경매까지 자동 정리</small></span><span class="go">바로 입력 →</span></button>
+      <a class="rl-tool" href="#board-s11" data-sec="s11"><span class="ti" aria-hidden="true">📋</span><span class="tx"><b>계약서 · 건축물대장 체크</b><small>대장·지목·공시지가 자동 채움 · 확인/설명 체크리스트 · 표준 특약</small></span><span class="go">열기 →</span></a>
+      <a class="rl-tool" href="./analyzer.html#rights" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📄</span><span class="tx"><b>손님 전달용 A4 PDF</b><small>권리분석 1장 요약을 A4로 인쇄·PDF 저장해 그대로 전달</small></span><span class="go">만들기 →</span></a>
+      <a class="rl-tool" href="./analyzer.html#practice" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🧾</span><span class="tx"><b>중개보수 · 세금 계산</b><small>법정 중개보수 한도 · 취득세·양도세 · 확인설명서 서식</small></span><span class="go">계산 →</span></a>
+    </div>
+    <p class="rl-foot">중개사무소에서 바로 쓰는 순서: <b>주소 넣기 → 권리분석 확인 → 계약서 체크 → A4 PDF로 손님께 전달</b></p>
+  </div>
+
+  <div class="rl-pane" id="rl-pane-buyer" role="tabpanel" aria-label="개인 일반 매수자 도구">
+    <div class="rl-pane-h"><b>🏠 개인 · 일반 매수자</b><span>사기 전에 이 집·이 땅이 얼마인지, 권리는 안전한지부터</span></div>
+    <div class="rl-tools">
+      <button type="button" class="rl-tool" data-rl-hero="1"><span class="ti" aria-hidden="true">🏡</span><span class="tx"><b>내 집 · 토지 권리분석</b><small>주소만 넣으면 공공데이터로 권리·시세 리포트를 바로 확인</small></span><span class="go">바로 입력 →</span></button>
+      <a class="rl-tool" href="./analyzer.html#market" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📊</span><span class="tx"><b>실거래가 vs 공시지가</b><small>같은 동·같은 지목 실거래와 공시지가 배율을 나란히 비교</small></span><span class="go">비교 →</span></a>
+      <button type="button" class="rl-tool" data-rl-hero="1"><span class="ti" aria-hidden="true">💰</span><span class="tx"><b>적정 매수 상한가</b><small>리포트의 ‘가치 판단 · 적정 금액’에서 직거래·입찰 상한선 확인</small></span><span class="go">확인 →</span></button>
+      <a class="rl-tool" href="./analyzer.html#loans" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🏦</span><span class="tx"><b>대출 한도 · 월 상환액</b><small>실측 시세로 1·2금융 한도와 DSR까지 진단</small></span><span class="go">진단 →</span></a>
+      <a class="rl-tool" href="./analyzer.html#valuation" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🧮</span><span class="tx"><b>취득세 · 보유세 계산</b><small>매수할 때 드는 세금과 매년 나가는 세금을 미리 계산</small></span><span class="go">계산 →</span></a>
+    </div>
+    <p class="rl-foot">매수 전 확인 순서: <b>권리분석 → 실거래·공시지가 비교 → 상한가 결정 → 대출·세금</b> · 등기부 권리는 발급용 등기부로 꼭 다시 확인하세요.</p>
+  </div>
+
+  <div class="rl-pane" id="rl-pane-auction" role="tabpanel" aria-label="경매 공매 관심자 도구">
+    <div class="rl-pane-h"><b>⚖️ 경매 · 공매 관심자</b><span>물건 찾기 → 입찰가 3안 → 입찰표 서류까지</span></div>
+    <div class="rl-tools">
+      <a class="rl-tool" href="#board-s1" data-sec="s1"><span class="ti" aria-hidden="true">🎯</span><span class="tx"><b>오늘의 추천 저평가 물건</b><small>시세 대비 저평가 경매·공매·급매를 할인율 순으로</small></span><span class="go">목록 →</span></a>
+      <a class="rl-tool" href="#board-s8" data-sec="s8"><span class="ti" aria-hidden="true">⚖️</span><span class="tx"><b>전국 법원경매 실시간 조회</b><small>17개 시·도 · 60개 법원 — 지역·단지명·사건번호로 검색</small></span><span class="go">조회 →</span></a>
+      <a class="rl-tool" href="#board-s6" data-sec="s6"><span class="ti" aria-hidden="true">🏛️</span><span class="tx"><b>온비드 공매 실시간 조회</b><small>한국자산관리공사 공매 물건을 전국 시·도로 조회</small></span><span class="go">조회 →</span></a>
+      <a class="rl-tool" href="./analyzer.html#auction" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📐</span><span class="tx"><b>입찰가 3안 · 배당 계산</b><small>보수·기준·공격 3안과 예상 배당·순이익을 실측 시세로</small></span><span class="go">계산 →</span></a>
+      <a class="rl-tool" href="#selfserve"><span class="ti" aria-hidden="true">📝</span><span class="tx"><b>입찰표 · 서류 자동 채움</b><small>입찰표·위임장·공유자우선매수 신고 등 서류 5종</small></span><span class="go">서류 →</span></a>
+    </div>
+    <p class="rl-foot">입찰 전 <b>법원 매각공고 원문</b>으로 기일·최저가·권리관계를 다시 확인하세요. 기일 전 변경·취하가 있습니다.</p>
+  </div>
+
+  <div class="rl-pane" id="rl-pane-npl" role="tabpanel" aria-label="NPL 투자자 도구">
+    <div class="rl-pane-h"><b>💼 NPL 투자자</b><span>물건 찾기 → 채권 조건 → 할인 매입 수익률까지</span></div>
+    <div class="rl-tools">
+      <a class="rl-tool" href="#board-s9" data-sec="s9"><span class="ti" aria-hidden="true">🏦</span><span class="tx"><b>NPL 5대 회사 물건 조회</b><small>유암코 · 우리금융F&amp;I · 하나F&amp;I · 대신F&amp;I · 키움F&amp;I</small></span><span class="go">조회 →</span></a>
+      <a class="rl-tool" href="./analyzer.html" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📈</span><span class="tx"><b>RE:NPL Pro 정밀 분석</b><small>채권·담보·배당·회수까지 A4 1장 리포트로 정리</small></span><span class="go">열기 →</span></a>
+      <a class="rl-tool" href="./analyzer.html#npl" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">💵</span><span class="tx"><b>채권 할인 매입 · 배당 · 유입 수익</b><small>매입가·회수금·유입 시점·ROI를 실측 시세로 계산</small></span><span class="go">계산 →</span></a>
+      <a class="rl-tool" href="./analyzer.html#radar" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🔍</span><span class="tx"><b>실시간 특가 · NPL 레이더</b><small>시세보다 저렴한 물건·채권을 할인율 순으로 훑기</small></span><span class="go">레이더 →</span></a>
+    </div>
+    <p class="rl-foot">NPL은 <b>채권 원문(채권자·채권액·근저당 순위)</b>을 먼저 확인해야 수익이 확정됩니다. 화면 값은 공개자료 기준 추정입니다.</p>
+  </div>
+</section>
