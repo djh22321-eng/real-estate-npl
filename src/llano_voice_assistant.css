@@ -161,7 +161,7 @@
 }
 
 /* analyzer.html: 오른쪽 아래 토스트가 비서 버튼을 가리지 않게 */
-body.llva-pro .toast-wrap{bottom:88px!important}
+body.llva-pro .toast-wrap{bottom:196px!important}
 
 @media print{
   .llva,.llva-fab{display:none!important}
