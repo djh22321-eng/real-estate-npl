@@ -355,7 +355,7 @@
     return v.replace(/\/+$/, '');
   })();
 
-  /* ───────────────────────── 무료 = 주소 조회 + 5종 계산 (제한 없음)
+  /* ───────────────────────── 기본 = 주소 조회 + 5종 계산 (제한 없음)
      · 2026-12-01 : **주소 조회와 5종 계산은 횟수 제한이 없습니다.** 언제나 실제 공공데이터로 계산합니다.
        (예전에는 3회를 넘기면 조회를 막고 표준 예시값을 그대로 남겨 두어, 1단계는 실제 시세인데
         아래 계산표만 4억 6,000만 같은 예시값으로 보이는 원인이 됐습니다. 그 잠금을 없앴습니다.)
@@ -375,7 +375,7 @@
         o.views = Number(o.views) > 0 ? Number(o.views) : 0;    // 주소 조회 횟수(세기만 함 — 막지 않음)
         if (!(o.addrs instanceof Array)) o.addrs = [];
         // 2026-12-01 이전 판은 주소 조회까지 used에 셌습니다. 그 값을 조회 횟수로 옮겨,
-        //  조회만 하다 잠긴 사용자도 인쇄·저장 무료 3회는 그대로 쓰게 합니다.
+        //  조회만 하다 잠긴 사용자도 인쇄·저장 체험 3회는 그대로 쓰게 합니다.
         if (!o.v2) { o.views = Math.max(o.views, o.used); o.used = 0; o.v2 = 1; write(o); }
         return o;
       } catch (e) { return { used: 0, views: 0, addrs: [], v2: 1 }; }
@@ -395,7 +395,7 @@
     function used() { return read().used; }
     function left() { return Math.max(0, TRIAL_LIMIT - used()); }
     function unlimited() { return isAdmin() || isMember(); }
-    // 부가·저장 기능(인쇄·HTML 저장·붙여넣기·마지노선)만 3회까지 무료로 셉니다.
+    // 부가·저장 기능(인쇄·HTML 저장·붙여넣기·마지노선)만 3회까지 셉니다.
     function use(tag) {
       if (unlimited()) return { ok: true, left: TRIAL_LIMIT, counted: false, unlimited: true };
       var o = read();
@@ -452,13 +452,13 @@
   function nudgeHtml() {
     if (!state.nudge || state.nudgeOff || TRIAL.unlimited()) return '';
     return '<div class="ds-nudge">' +
-      '<span>✅ <b>주소 조회·5종 계산은 계속 무제한 무료</b>입니다. <b>A4 인쇄·PDF·HTML 저장</b>과 경매·등기부 붙여넣기 자동채움만 정회원 기능입니다.</span>' +
+      '<span>✅ <b>주소 조회·5종 계산은 계속 무제한</b>입니다. <b>A4 인쇄·PDF·HTML 저장</b>과 경매·등기부 붙여넣기 자동채움만 정회원 기능입니다.</span>' +
       '<button type="button" class="ds-nudge-b" data-ds="nudge-show">정회원 안내</button>' +
       '<button type="button" class="ds-nudge-x" data-ds="nudge-off" aria-label="닫기">×</button>' +
       '</div>';
   }
 
-  // 얼리버드 정회원 안내 — 무료 3회를 다 쎼거나 정회원 기능을 누를 때.
+  // 얼리버드 정회원 안내 — 체험 3회를 다 쎼거나 정회원 기능을 누를 때.
   var EARLY_BIRD = {
     price: '19,000원', listPrice: '49,000원', seats: 30,
     mail: 'llanodiscovery@naver.com',
@@ -505,7 +505,7 @@
         ? '보수적 마지노선 입찰가(3안)는 정회원 기능입니다.'
         : reason === 'paste'
           ? '경매·등기부 붙여넣기 자동채움은 정회원 기능입니다.'
-          : '주소 조회·5종 계산은 무료입니다. 인쇄·PDF·저장은 정회원 기능입니다.';
+          : '주소 조회·5종 계산은 기본 제공입니다. 인쇄·PDF·저장은 정회원 기능입니다.';
     var wrap = doc.createElement('div');
     wrap.className = 'ds-eb-wrap';
     wrap.setAttribute('role', 'dialog');
@@ -895,7 +895,7 @@
       rows.push('<div class="ds-src-row warn">🛣️ <b>도로명 주소</b>로 보입니다: ' + esc(rd) + '</div>');
       rows.push('<div class="ds-src-row">' + esc(state.lookupError || '도로명 주소를 지번으로 자동 변환하지 못했습니다.') + '</div>' +
         '<div class="ds-src-row">지번을 알면 <b>‘신월동 52-13’</b>처럼 동과 번지를 넣어 주세요. 모르면 <b>[🔎 주소로 지번 찾기]</b>로 골라 주세요.</div>' +
-        '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="juso">🔎 주소로 지번 찾기(무료)</button>' +
+        '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="juso">🔎 주소로 지번 찾기</button>' +
         '<a class="ds-regpaste" href="https://map.kakao.com/?q=' + encodeURIComponent(rd) + '" target="_blank" rel="noopener">🗺️ 지도에서 지번 보기</a>' +
         '<a class="ds-broker" href="https://map.kakao.com/link/search/' + encodeURIComponent(rd + ' 공인중개사') + '" target="_blank" rel="noopener">🏢 주변 중개소</a>' +
         '<a class="ds-regpaste" href="https://www.juso.go.kr/" target="_blank" rel="noopener">📮 도로명주소 안내</a></div>');
@@ -1680,7 +1680,7 @@
         '<div class="ds-reg-h">🔎 도로명·지번 주소 찾기' +
         '<button type="button" class="ds-reg-x" data-ds="juso-close" aria-label="닫기">✕</button></div>' +
         '<p class="ds-reg-p">도로명 주소를 검색해 목록에서 주소를 고르면 <b>지번주소</b>로 바꿔 바로 조회합니다. ' +
-        '(무료 주소 검색 · 키 필요 없음)</p>' +
+        '(주소 검색 · 키 필요 없음)</p>' +
         '<div id="ds-juso-box" class="ds-juso-box"><div class="ds-empty">주소 검색을 불러오는 중입니다…</div></div>' +
         '<div class="ds-reg-btns">' +
         '<a class="ds-regpaste" href="https://map.kakao.com/?q=' + encodeURIComponent(hint || '') + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>' +
@@ -1702,7 +1702,7 @@
     } catch (e) { /* 무시 */ }
   }
 
-  // 카카오 우편번호(주소 검색) — 무료·키 없음. 고른 주소의 지번으로 바로 조회합니다.
+  // 카카오 우편번호(주소 검색) — 키 없음. 고른 주소의 지번으로 바로 조회합니다.
   function loadPostcode(cb) {
     function embed() {
       var host = doc.getElementById('ds-juso-box');
@@ -1984,7 +1984,7 @@
 
   function applyRegistry() {
     var box = doc.getElementById('ds-reg-text');
-    // 경매·등기부 붙여넣기 자동채움은 정회원(부가) 기능 — 3회까지 무료, 숫자 계산과는 무관합니다.
+    // 경매·등기부 붙여넣기 자동채움은 정회원(부가) 기능 — 3회까지 체험, 숫자 계산과는 무관합니다.
     var pass = TRIAL.use('paste:' + state.type);
     if (!pass.ok) { try { var mm = doc.getElementById('ds-reg-modal'); if (mm) mm.remove(); } catch (e) { /* 무시 */ } openEarlyBird('paste'); return; }
     var res = parsePaste(box ? box.value : '');
@@ -2604,7 +2604,7 @@
       return;
     }
     if (kind === 'print' || kind === 'save') {
-      // 인쇄·PDF·HTML 저장은 정회원(부가) 기능 — 3회까지 무료. 계산 숫자와는 무관합니다.
+      // 인쇄·PDF·HTML 저장은 정회원(부가) 기능 — 3회까지 체험. 계산 숫자와는 무관합니다.
       if (!TRIAL.can()) { openEarlyBird('print'); return; }
       var pass = TRIAL.use('output:' + state.type + ':' + (state.vals.addr || state.vals.caseNo || ''));
       if (!pass.ok) { openEarlyBird('print'); return; }

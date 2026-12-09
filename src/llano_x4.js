@@ -84,7 +84,7 @@
   function lockCardHtml() {
     return '<div class="x4-lock-card">' +
       '<h4>💎 여기부터는 정회원 리포트입니다</h4>' +
-      '<p>핵심 팩트 30%는 무료로 보셨습니다.<br>아래 <b>예상 수익률 · 실투자금 · 권리분석 상세 · A4 인쇄</b>는 정회원에게 열립니다.</p>' +
+      '<p>핵심 팩트 30%는 여기까지 공개됩니다.<br>아래 <b>예상 수익률 · 실투자금 · 권리분석 상세 · A4 인쇄</b>는 정회원에게 열립니다.</p>' +
       '<ul class="x4-lock-list">' +
       '<li class="ok">주소 · 면적 · 최저가 · 시세 요약 (지금 보이는 부분)</li>' +
       '<li>취득세·법무비 포함 실투자금 1원 단위 계산</li>' +
@@ -134,7 +134,7 @@
     if (!holder) {
       holder = DOC.createElement('div');
       holder.className = 'x4-facts';
-      holder.innerHTML = '<div class="x4-facts-h">✅ <b>핵심 팩트 30%</b> 무료 공개 <span class="x4-pct">💎 아래는 정회원</span></div>' +
+      holder.innerHTML = '<div class="x4-facts-h">✅ <b>핵심 팩트 30%</b> 공개 <span class="x4-pct">💎 아래는 정회원</span></div>' +
         '<div class="x4-facts-b" id="x4Facts-' + Math.random().toString(36).slice(2, 7) + '"><span class="x4-facts-load">주소·면적·시세를 조회하고 있습니다…</span></div>';
       shell.insertBefore(holder, box);
     }

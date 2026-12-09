@@ -254,7 +254,7 @@ SECTION_S8 = """
         <div><b>전국</b><span>60개 법원</span></div>
         <div><b>실시간</b><span>법원경매정보</span></div>
         <div><b>30분</b><span>캐시 갱신</span></div>
-        <div><b>무료</b><span>목록 조회</span></div>
+        <div><b>공개</b><span>목록 조회</span></div>
       </div>
     </div>
     <div class="cf-wrap" id="cfHost"></div>

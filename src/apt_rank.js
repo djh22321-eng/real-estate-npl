@@ -91,7 +91,7 @@
       '<div class="apr-wrap">' +
       '  <div class="apr-hero">' +
       '    <div class="apr-hero-l">' +
-      '      <span class="apr-pill">무료 조회</span>' +
+      '      <span class="apr-pill">기본 조회</span>' +
       '      <div>' +
       '        <h2>전국 아파트 지역·단지규모별 실거래가 순위 검색</h2>' +
       '        <p>국토교통부 실거래가 × 건축물대장 세대수 연결 · 클릭 한 번으로 5종 수익성 분석</p>' +
