@@ -517,6 +517,6 @@
   if (DOC.readyState === 'loading') DOC.addEventListener('DOMContentLoaded', boot);
   else boot();
   global.setTimeout(function () { try { wrapFetch(); mountHeader(); paintFab(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 1400);
-  global.setInterval(function () { try { mountHeader(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 900);
+  global.setInterval(function () { try { mountHeader(); paintFab(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 900);
   global.setTimeout(function () { try { loadMine(); } catch (e) { /* 무시 */ } }, 3000);
 })(typeof window !== 'undefined' ? window : globalThis);
