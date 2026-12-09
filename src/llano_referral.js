@@ -498,6 +498,10 @@
     var code = fromUrl || stored();
     if (code) {
       check(code).then(function (d) {
+        /* 내 초대코드로 내가 들어온 경우에는 할인 띠를 띄우지 않습니다(자기 결제 자기 할인 방지). */
+        var mine = '';
+        try { mine = myCode(); } catch (e) { mine = ''; }
+        if (d && mine && d.code === mine) d = null;
         REF.code = d ? d.code : '';
         REF.valid = !!d;
         REF.test = !!(d && d.test);
