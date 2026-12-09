@@ -351,39 +351,67 @@
 
   /* 브이월드 토지특성조회 — 지목·면적·용도지역·공시지가를 한 번에 받습니다. */
   var parcelCache = {};
+  /* 한 PNU의 토지특성 응답 → 필지 정보. 최신 연도 행을 기본으로 쓰고,
+     최신 행에 지목·용도지역 같은 설명 항목이 비어 있으면 값이 있는 최근 연도를 씁니다. */
+  function parcelOne(pnu, rows) {
+    rows.sort(function (a, b) { return (Number(b.stdrYear) || 0) - (Number(a.stdrYear) || 0); });
+    var r = rows[0];
+    var area = Number(r.lndpclAr) || 0;
+    var perM2 = Number(r.pblntfPclnd) || 0;
+    if (!area && !perM2) return null;
+    var pickF = function (f) { for (var k = 0; k < rows.length; k++) { if (rows[k][f]) return rows[k][f]; } return ''; };
+    return {
+      pnu: r.pnu || pnu, area: area, pricePerM2: perM2,
+      priceYear: String(r.stdrYear || ''),
+      jibuk: r.lndcgrCodeNm || pickF('lndcgrCodeNm'),
+      useZone: r.prposArea1Nm || pickF('prposArea1Nm'),
+      useSittn: r.ladUseSittnNm || pickF('ladUseSittnNm'),
+      terrain: [r.tpgrphHgCodeNm || pickF('tpgrphHgCodeNm'), r.tpgrphFrmCodeNm || pickF('tpgrphFrmCodeNm')].filter(Boolean).join('·'),
+      roadSide: r.roadSideCodeNm || pickF('roadSideCodeNm')
+    };
+  }
+
+  /* 새 법정동코드(12170…) 자료는 지목·면적·공시지가는 주면서 용도지역·이용상황 이름을 비워 두고,
+     옛 코드(46170…) 자료에는 이름이 들어 있습니다. 둘 다 불러 값이 있는 쪽으로 채웁니다. */
+  function mergeParcel(list) {
+    var base = list[0];
+    for (var i = 1; i < list.length; i++) {
+      var p = list[i];
+      if (!p) continue;
+      if (!base.pricePerM2 && p.pricePerM2) { base.pricePerM2 = p.pricePerM2; base.priceYear = p.priceYear; }
+      if (base.area !== p.area && !base.area) { base.area = p.area; }
+      ['jibuk', 'useZone', 'useSittn', 'terrain', 'roadSide'].forEach(function (f) {
+        if (!base[f] && p[f]) base[f] = p[f];
+      });
+    }
+    return base;
+  }
+
   function fetchParcelVworld(pnus) {
+    var out = [];
     var i = 0;
     return new Promise(function (resolve) {
+      function finish() {
+        var got = out.filter(Boolean);
+        if (!got.length) { resolve(null); return; }
+        got.sort(function (a, b) { return (Number(b.priceYear) || 0) - (Number(a.priceYear) || 0); });
+        var merged = mergeParcel(got);
+        parcelCache[pnus[0]] = merged;
+        resolve(merged);
+      }
       function next() {
-        if (i >= pnus.length) { resolve(null); return; }
+        if (i >= pnus.length) { finish(); return; }
         var pnu = pnus[i++];
         var hit = parcelCache[pnu];
-        if (hit) { resolve(hit); return; }
-        function tryNext() { next(); }
+        if (hit) { out.push(hit); next(); return; }
         var u = VWORLD_NED + '/getLandCharacteristics?key=' + encodeURIComponent(VWORLD_KEY) +
           '&domain=llano.co.kr&pnu=' + encodeURIComponent(pnu) + '&format=json&numOfRows=40&pageNo=1&_ts=' + Date.now();
         jsonpGet(u, 6000).then(function (d) {
           var rows = parcelRows(d);
-          if (!rows.length) { tryNext(); return; }
-          rows.sort(function (a, b) { return (Number(b.stdrYear) || 0) - (Number(a.stdrYear) || 0); });
-          var r = rows[0];
-          var area = Number(r.lndpclAr) || 0;
-          var perM2 = Number(r.pblntfPclnd) || 0;
-          if (!area && !perM2) { tryNext(); return; }
-          /* 최신 연도 행에 지목·용도지역이 비어 있으면 가장 최근에 값이 있는 연도를 씁니다. */
-          var pickF = function (f) { for (var k = 0; k < rows.length; k++) { if (rows[k][f]) return rows[k][f]; } return ''; };
-          var out = {
-            pnu: r.pnu || pnu, area: area, pricePerM2: perM2,
-            priceYear: String(r.stdrYear || ''),
-            jibuk: r.lndcgrCodeNm || pickF('lndcgrCodeNm'),
-            useZone: r.prposArea1Nm || pickF('prposArea1Nm'),
-            useSittn: r.ladUseSittnNm || pickF('ladUseSittnNm'),
-            terrain: [r.tpgrphHgCodeNm || pickF('tpgrphHgCodeNm'), r.tpgrphFrmCodeNm || pickF('tpgrphFrmCodeNm')].filter(Boolean).join('·'),
-            roadSide: r.roadSideCodeNm || pickF('roadSideCodeNm')
-          };
-          parcelCache[pnu] = out;
-          resolve(out);
-        });
+          var info = rows.length ? parcelOne(pnu, rows) : null;
+          if (info) { out.push(info); parcelCache[pnu] = info; }
+          next();
+        }).catch(function () { next(); });
       }
       next();
     });
