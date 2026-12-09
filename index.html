@@ -697,7 +697,7 @@ footer{font-size:12.5px;line-height:1.85}
 @media print{
   @page{margin:13mm;size:A4}
   body{background:#fff}
-  body.print-report #publicView,body.print-report .topbar,body.print-report .hero,body.print-report .sec,body.print-report .form-sec,body.print-report footer,body.print-report #reportLayer .sheet-bar,body.print-report #receiptLayer,body.print-report #adminView,body.print-report #helpLayer{display:none!important}
+  body.print-report .portal-bar,body.print-report #publicView,body.print-report .topbar,body.print-report .hero,body.print-report .sec,body.print-report .form-sec,body.print-report footer,body.print-report #reportLayer .sheet-bar,body.print-report #receiptLayer,body.print-report #adminView,body.print-report #helpLayer{display:none!important}
   body.print-report #reportLayer{position:static;display:block!important;background:#fff;padding:0;backdrop-filter:none;overflow:visible}
   body.print-report #reportLayer .sheet{box-shadow:none;border-radius:0;max-width:none;animation:none}
   body.print-report #reportLayer .sheet-body{padding:0}
@@ -2091,19 +2091,32 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 </script>
 </head>
 <body data-sec="hub">
+<!-- 2026-12-09 : 포털 연결 바 — PC·모바일 모두 맨 위에서 라노·명운사주로 바로 이동 -->
+<div class="portal-bar" id="portalBar">
+  <div class="wrap">
+    <a class="pb-llano" href="./index.html" title="LLANO 라노 — 경매·NPL 리서치 홈">
+      <span class="pb-ic" aria-hidden="true">🏛️</span>
+      <b>LLANO 라노</b>
+      <span class="pb-sub">경매·NPL 리서치</span>
+    </a>
+    <span class="pb-div" aria-hidden="true"></span>
+    <a class="pb-saju" href="https://myeongunsaju.com/" target="_blank" rel="noopener"
+       title="명운사주 — 생년월일로 보는 사주·대운·올해 운세 (새 창에서 열기)"
+       aria-label="명운사주 — 생년월일로 보는 사주·대운 (새 창에서 열기)">
+      <img class="pb-mark" src="./assets/myeongun-saju-icon.png?v=20261209d"
+           srcset="./assets/myeongun-saju-icon.png?v=20261209d 1x, ./assets/myeongun-saju-icon@2x.png?v=20261209d 2x"
+           width="26" height="26" alt="" loading="eager" decoding="async">
+      <b>명운사주</b>
+      <span class="pb-tag">무료 사주·운세</span>
+      <span class="pb-arw" aria-hidden="true">→</span>
+    </a>
+  </div>
+</div>
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
     <a class="brand" href="#board-hub" aria-label="LLANO Discovery — 섹터 허브(첫 화면)">
       <svg class="ll-logo" width="143.1" height="44" viewBox="0 0 709 218" role="img" aria-label="LLANO Discovery" preserveAspectRatio="xMinYMid meet"><path class="w" d="M0,10 H49 V121 H106 V160 H0 Z M115,10 H164 V121 H340 V160 H115 Z M279,10 H322 L376,160 H333 Z M250,65 H293 L273,160 H230 Z M384,160 V10 H492 A23,23 0 0 1 515,33 V160 H471 V63 A20,20 0 0 0 451,43 H430 V160 Z M534,79.5 A87.5,79.5 0 1 1 709,79.5 A87.5,79.5 0 1 1 534,79.5 Z M587.5,79 A34,40 0 1 0 655.5,79 A34,40 0 1 0 587.5,79 Z"/><path class="s" d="M341.85 208H360.84V202.76H348.11V176.66H341.85Z M372.57 208.59C374.01 208.59 375.02 208.34 375.74 208.04L374.98 203.43C374.56 203.52 374.39 203.52 374.13 203.52C373.54 203.52 372.91 203.05 372.91 201.61V174.25H366.69V201.36C366.69 205.76 368.21 208.59 372.57 208.59Z M386.71 208.59C389.46 208.59 391.83 207.28 393.86 205.46H394.07L394.49 208H399.57V194.17C399.57 187.32 396.48 183.72 390.47 183.72C386.75 183.72 383.37 185.16 380.62 186.85L382.82 191C385.02 189.69 387.13 188.71 389.33 188.71C392.25 188.71 393.27 190.49 393.35 192.82C383.83 193.83 379.73 196.5 379.73 201.53C379.73 205.59 382.48 208.59 386.71 208.59ZM388.78 203.73C386.96 203.73 385.65 202.92 385.65 201.06C385.65 198.91 387.56 197.34 393.35 196.67V201.4C391.87 202.88 390.56 203.73 388.78 203.73Z M406.81 208H413.03V191.72C414.77 189.98 416.03 189.05 417.94 189.05C420.26 189.05 421.28 190.32 421.28 194V208H427.5V193.24C427.5 187.28 425.3 183.72 420.18 183.72C416.96 183.72 414.55 185.42 412.48 187.45H412.35L411.89 184.32H406.81Z M444.72 208.59C450.65 208.59 456.1 204.02 456.1 196.16C456.1 188.29 450.65 183.72 444.72 183.72C438.76 183.72 433.35 188.29 433.35 196.16C433.35 204.02 438.76 208.59 444.72 208.59ZM444.72 203.52C441.47 203.52 439.69 200.64 439.69 196.16C439.69 191.72 441.47 188.8 444.72 188.8C447.94 188.8 449.76 191.72 449.76 196.16C449.76 200.64 447.94 203.52 444.72 203.52Z M473.22 208H482.14C491.4 208 497.28 202.76 497.28 192.18C497.28 181.65 491.4 176.66 481.8 176.66H473.22ZM479.48 202.92V181.69H481.38C487.26 181.69 490.9 184.57 490.9 192.18C490.9 199.8 487.26 202.92 481.38 202.92Z M503.81 208H510.03V184.32H503.81ZM506.94 180.47C509.06 180.47 510.54 179.16 510.54 177.08C510.54 175.05 509.06 173.7 506.94 173.7C504.74 173.7 503.35 175.05 503.35 177.08C503.35 179.16 504.74 180.47 506.94 180.47Z M524.34 208.59C530.47 208.59 533.77 205.29 533.77 201.11C533.77 196.75 530.3 195.14 527.17 193.96C524.64 193.03 522.48 192.39 522.48 190.66C522.48 189.31 523.49 188.38 525.65 188.38C527.38 188.38 529.03 189.22 530.73 190.41L533.52 186.64C531.57 185.12 528.91 183.72 525.48 183.72C520.07 183.72 516.64 186.73 516.64 190.96C516.64 194.93 519.98 196.75 522.99 197.89C525.48 198.86 527.93 199.67 527.93 201.44C527.93 202.92 526.88 203.94 524.51 203.94C522.27 203.94 520.28 202.97 518.16 201.36L515.33 205.29C517.7 207.24 521.17 208.59 524.34 208.59Z M549.48 208.59C552.1 208.59 554.97 207.7 557.22 205.72L554.76 201.61C553.45 202.71 551.89 203.52 550.15 203.52C546.73 203.52 544.27 200.64 544.27 196.16C544.27 191.72 546.73 188.8 550.36 188.8C551.68 188.8 552.78 189.35 553.96 190.32L556.92 186.39C555.19 184.82 552.94 183.72 550.03 183.72C543.6 183.72 537.93 188.29 537.93 196.16C537.93 204.02 542.96 208.59 549.48 208.59Z M572.5 208.59C578.42 208.59 583.88 204.02 583.88 196.16C583.88 188.29 578.42 183.72 572.5 183.72C566.54 183.72 561.12 188.29 561.12 196.16C561.12 204.02 566.54 208.59 572.5 208.59ZM572.5 203.52C569.24 203.52 567.47 200.64 567.47 196.16C567.47 191.72 569.24 188.8 572.5 188.8C575.71 188.8 577.53 191.72 577.53 196.16C577.53 200.64 575.71 203.52 572.5 203.52Z M595.31 208H602.5L610.41 184.32H604.45L600.98 196.12C600.34 198.44 599.71 200.89 599.07 203.31H598.86C598.19 200.89 597.59 198.44 596.92 196.12L593.49 184.32H587.23Z M625.57 208.59C628.48 208.59 631.49 207.58 633.81 205.97L631.7 202.16C629.96 203.22 628.31 203.77 626.41 203.77C622.86 203.77 620.32 201.78 619.81 197.93H634.4C634.57 197.34 634.7 196.2 634.7 195.06C634.7 188.46 631.32 183.72 624.8 183.72C619.18 183.72 613.77 188.5 613.77 196.16C613.77 203.98 618.93 208.59 625.57 208.59ZM619.69 193.75C620.19 190.32 622.39 188.55 624.89 188.55C627.98 188.55 629.37 190.58 629.37 193.75Z M640.72 208H646.94V193.87C648.29 190.45 650.49 189.22 652.31 189.22C653.33 189.22 654 189.35 654.85 189.6L655.86 184.23C655.19 183.94 654.42 183.72 653.11 183.72C650.66 183.72 648.12 185.42 646.39 188.5H646.26L645.8 184.32H640.72Z M662.14 217.47C667.42 217.47 669.96 214.3 672.03 208.72L680.45 184.32H674.49L671.23 195.31C670.64 197.51 670.05 199.8 669.54 201.99H669.33C668.65 199.71 668.06 197.43 667.34 195.31L663.58 184.32H657.32L666.54 207.53L666.11 208.97C665.44 211.05 664.08 212.57 661.67 212.57C661.12 212.57 660.45 212.4 660.02 212.27L658.88 217.05C659.81 217.3 660.74 217.47 662.14 217.47Z"/></svg>
       <span class="brand-svc"><b>경매·NPL 리서치</b><small>LLANO DISCOVERY</small></span>
-    </a>
-    <!-- 2026-12-09 : 왼쪽 상단 명운사주 바로가기 (브랜드 로고·부제는 그대로, 메뉴 맨 왼쪽에 붙임) -->
-    <a class="nav-saju" href="https://myeongunsaju.com/" target="_blank" rel="noopener"
-       title="명운사주 — 생년월일로 보는 사주·대운·올해 운세 (새 창에서 열기)"
-       aria-label="명운사주 — 생년월일로 보는 사주·대운 (새 창에서 열기)">
-      <img src="./assets/myeongun-saju-icon.png?v=20261209c" srcset="./assets/myeongun-saju-icon.png?v=20261209c 1x, ./assets/myeongun-saju-icon@2x.png?v=20261209c 2x"
-           width="19" height="19" alt="" loading="eager" decoding="async">
-      <b>명운사주</b>
     </a>
     <nav class="topnav" id="topnav">
       <a href="#board-s1">추천물건</a>
@@ -17102,18 +17115,50 @@ footer{background:#ffffff!important;border-top:1.5px solid var(--pw-line)!import
 #publicTopbar .topnav a:hover{color:var(--pw-g1)!important}
 #publicTopbar .brand-svc{border-left:1px solid var(--pw-line)!important}
 
-/* ── 3. 히어로 — 선명한 현대식 빌딩 사진 + 왼쪽만 딥그린 그라데이션 ───── */
+/* ── 3. 히어로 — 선명한 현대식 빌딩 사진(hero-skyline-sharp) + 왼쪽 딥그린 그라데이션 + 은은한 모션 ───── */
 .ao-banner{
-  background:
-    linear-gradient(90deg,rgba(10,25,20,.58) 0%,rgba(10,25,20,.42) 24%,rgba(10,25,20,.16) 46%,rgba(10,25,20,.02) 62%,rgba(10,25,20,0) 74%),
-    url('assets/hero-skyline.png') center 38%/cover no-repeat!important;
+  position:relative!important; overflow:hidden!important;
+  background:#0B3B2A!important;            /* 사진 로딩 전 바탕색 */
   border-bottom:0!important;
   padding:56px 0!important;
   min-height:290px!important;
   display:flex!important;flex-direction:column!important;justify-content:center!important;
   box-shadow:inset 0 -1px 0 rgba(24,24,27,.08);
+  isolation:isolate;
 }
-.ao-banner>.wrap{width:100%!important}
+/* 사진 — 흐림 없이 선명하게, 24초 주기로 아주 천천히 숨 쉬는 켄 번즈 */
+.ao-banner:before{
+  content:""; position:absolute; inset:-3.5%; z-index:0; pointer-events:none;
+  background:url('assets/hero-skyline-sharp.jpg') center 38%/cover no-repeat;
+  transform:translate3d(0,0,0) scale(1.02);
+  animation:llanoHeroKenBurns 24s ease-in-out infinite alternate;
+  will-change:transform;
+}
+/* 왼쪽 가독성 그라데이션 + 대각선 빛결(쉬머) — 글씨 위가 아니라 사진 위에만 얹습니다 */
+.ao-banner:after{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(10,25,20,.62) 0%,rgba(10,25,20,.44) 24%,rgba(10,25,20,.16) 46%,rgba(10,25,20,.02) 62%,rgba(10,25,20,0) 74%),
+    linear-gradient(112deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.10) 47%,rgba(255,255,255,.03) 55%,rgba(255,255,255,0) 62%);
+  background-size:100% 100%, 240% 100%;
+  background-repeat:no-repeat, no-repeat;
+  background-position:0 0, -120% 0;
+  animation:llanoHeroShimmer 22s ease-in-out 1.2s infinite;
+}
+.ao-banner>.wrap{position:relative; z-index:2; width:100%!important}
+@keyframes llanoHeroKenBurns{
+  0%{transform:translate3d(0,0,0) scale(1.02)}
+  100%{transform:translate3d(-1.6%,-1.1%,0) scale(1.11)}
+}
+@keyframes llanoHeroShimmer{
+  0%{background-position:0 0, -120% 0}
+  45%{background-position:0 0, 190% 0}
+  100%{background-position:0 0, 190% 0}
+}
+@media (prefers-reduced-motion: reduce){
+  .ao-banner:before{animation:none!important; transform:none!important}
+  .ao-banner:after{animation:none!important; background-position:0 0, -120% 0!important}
+}
 .ao-banner-l h1{color:#ffffff!important;text-shadow:0 2px 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.45)!important}
 .ao-banner-l h1 em{color:#6ee7b7!important}
 .ao-banner-l p{color:#f0fdf4!important;text-shadow:0 1px 10px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.45)!important;font-weight:800!important}
@@ -17331,8 +17376,10 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   .ao-q3{padding:0!important}
 }
 @media (max-width:760px){
-  .ao-banner{padding:22px 0!important;min-height:160px!important;
-    background:linear-gradient(90deg,rgba(10,25,20,.6) 0%,rgba(10,25,20,.34) 52%,rgba(10,25,20,.05) 88%),url('assets/hero-skyline.png') center 44%/cover no-repeat!important}
+  .ao-banner{padding:22px 0!important;min-height:160px!important}
+  .ao-banner:before{background-position:center 44%!important}
+  .ao-banner:after{background:
+    linear-gradient(90deg,rgba(10,25,20,.62) 0%,rgba(10,25,20,.36) 52%,rgba(10,25,20,.06) 88%)!important}
   .ao-banner-l h1{font-size:17px!important}
   .ao-banner-l p{font-size:12.5px!important}
   .ao-icon{padding:10px 10px!important;gap:8px!important}
@@ -17354,38 +17401,55 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   .ao-qitem em{display:inline-block!important}
 }
 
-/* ── 2026-12-09 : 상단 왼쪽 명운사주 바로가기 (LLANO 명함 로고는 손대지 않습니다) ── */
-#publicTopbar .nav-saju{
-  display:inline-flex; align-items:center; gap:5px; flex:0 0 auto;
-  margin-right:2px; padding:4px 10px 4px 4px!important; border-radius:999px;
-  background:#FBF3DC; border:1px solid #E6CE94; color:#7A5A12!important; text-decoration:none;
-  font-size:11.5px!important; font-weight:900!important; letter-spacing:-.02em; line-height:1.2;
-  box-shadow:0 1px 2px rgba(122,90,18,.10); white-space:nowrap;
+/* ── 2026-12-09 : 포털 연결 바 (LLANO 라노 | 명운사주) — PC·모바일 공통 최상단 ── */
+.portal-bar{
+  position:relative; z-index:61;
+  background:linear-gradient(95deg,#0A3527 0%,#0E4433 52%,#123B2C 100%);
+  border-bottom:1px solid rgba(200,162,74,.35);
 }
-#publicTopbar .nav-saju:hover{background:#F7E7BD; border-color:#D8B661; color:#5A410C!important}
-#publicTopbar .nav-saju img{
-  width:19px; height:19px; border-radius:50%; display:block; flex:none;
-  border:1px solid #C8A24A; background:#101010; object-fit:cover;
+.portal-bar .wrap{display:flex; align-items:center; gap:10px; min-height:40px; padding:4px 22px; flex-wrap:nowrap; overflow:hidden}
+.pb-llano{
+  display:inline-flex; align-items:center; gap:7px; flex:0 0 auto;
+  color:#EAF3EE; text-decoration:none; font-size:13.5px; font-weight:900; letter-spacing:-.02em; white-space:nowrap;
 }
-#publicTopbar .nav-saju b{font-size:11.5px; font-weight:900; letter-spacing:-.02em; white-space:nowrap}
-/* 메뉴가 접히는 폭(≈1180px 이하)에서는 배지를 조금 작게 */
-@media(max-width:1180px){
-  #publicTopbar .nav-saju{margin-right:auto!important; padding:3px 9px 3px 3px!important; font-size:11px!important}
-  #publicTopbar .nav-saju img{width:18px; height:18px}
-  #publicTopbar .nav-saju b{font-size:11px}
+.pb-llano .pb-ic{font-size:16px; line-height:1}
+.pb-llano b{font-weight:900}
+.pb-llano .pb-sub{font-size:11.5px; font-weight:800; color:#A9CDBA; letter-spacing:-.01em}
+.pb-llano:hover b{color:#FFFFFF}
+.pb-llano:hover .pb-sub{color:#CFE6DA}
+.pb-div{width:1px; height:16px; background:rgba(255,255,255,.28); flex:0 0 auto}
+.pb-saju{
+  display:inline-flex; align-items:center; gap:8px; flex:0 0 auto;
+  padding:3px 13px 3px 3px; border-radius:999px;
+  background:linear-gradient(180deg,#FFF8E4 0%,#F4E3B4 100%);
+  border:1.5px solid #C8A24A; color:#553D09; text-decoration:none;
+  font-size:14px; font-weight:900; letter-spacing:-.03em; white-space:nowrap;
+  box-shadow:0 3px 10px -6px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.7);
+  transition:transform .14s ease, box-shadow .14s ease, border-color .14s ease;
 }
-@media(max-width:860px){
-  /* ☰ 메뉴와 CTA 버튼이 한 줄에 남도록 아이콘 원형 배지만 남깁니다. */
-  #publicTopbar .nav-saju{padding:3px!important; gap:0}
-  #publicTopbar .nav-saju b{display:none}
-  #publicTopbar .nav-saju img{width:20px; height:20px; border:0}
+.pb-saju:hover{transform:translateY(-1px); border-color:#D8B661; box-shadow:0 6px 14px -6px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.85)}
+.pb-saju .pb-mark{
+  width:26px; height:26px; border-radius:50%; display:block; flex:none;
+  border:1.5px solid #C8A24A; background:#101010; object-fit:cover;
 }
-/* 휴대폰 폭(≤640)은 상단 버튼(로그인·앱설치·정회원·분석 의뢰)이 이미 가뜩차서 배지를 숨깁니다. */
-@media(max-width:640px){
-  #publicTopbar .nav-saju{display:none!important}
+.pb-saju b{font-size:14px; font-weight:900}
+.pb-saju .pb-tag{
+  font-size:10.5px; font-weight:900; color:#0B5F46; background:#E7F4EC;
+  border:1px solid #BEE0CB; border-radius:999px; padding:1px 7px; letter-spacing:-.01em;
+}
+.pb-saju .pb-arw{font-size:12px; color:#8A6A1F; font-weight:900}
+@media (max-width:760px){
+  .portal-bar .wrap{gap:8px; min-height:36px; padding:3px 12px}
+  .pb-llano{font-size:12.5px; gap:6px}
+  .pb-llano .pb-ic{font-size:15px}
+  .pb-llano .pb-sub{display:none}
+  .pb-saju{font-size:13px; gap:6px; padding:2px 11px 2px 2px}
+  .pb-saju .pb-mark{width:24px; height:24px}
+  .pb-saju b{font-size:13px}
+  .pb-saju .pb-tag{display:none}
 }
 
-
+@media print{.portal-bar{display:none!important}}
 </style>
 </body>
 </html>
