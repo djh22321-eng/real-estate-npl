@@ -431,8 +431,13 @@
         });
         t.sdpStatus = sr.status;
         if (!sr.ok) { t.sdpErr = (await sr.text()).slice(0, 300); t.done = true; return; }
-        await pc.setRemoteDescription({ type: 'answer', sdp: await sr.text() });
+        const answerSdp = await sr.text();
+        t.answerSections = answerSdp.split('\r\n').filter(function (l) { return /^m=|^a=group|^a=sctp|^a=mid/.test(l); }).join(' | ').slice(0, 300);
+        await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
         t.connected = true;
+        setTimeout(function () {
+          t.conn = pc.connectionState; t.ice = pc.iceConnectionState; t.dcState = dc.readyState;
+        }, 5000);
         setTimeout(() => { t.done = true; try { pc.close(); } catch (e) {} }, 20000);
       } catch (e) {
         t.errors.push(String((e && e.message) || e));
