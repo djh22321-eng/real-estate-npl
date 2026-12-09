@@ -166,6 +166,24 @@
     return out.join('\n');
   }
 
+  /* 무료 방문자 맛보기 한도 — 새로고침해도 하루 2회까지만 */
+  function rtTrialLeft() {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const o = JSON.parse(global.localStorage.getItem('llano_rt_trial') || '{}');
+      const used = o.day === today ? (Number(o.used) || 0) : 0;
+      return Math.max(0, 2 - used);
+    } catch (e) { return 2; }
+  }
+  function rtTrialUse() {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const o = JSON.parse(global.localStorage.getItem('llano_rt_trial') || '{}');
+      const used = (o.day === today ? (Number(o.used) || 0) : 0) + 1;
+      global.localStorage.setItem('llano_rt_trial', JSON.stringify({ day: today, used: used }));
+    } catch (e) {}
+  }
+
   function rtSend(obj) {
     try {
       if (RT.mode === 'ws' && RT.ws && RT.ws.readyState === 1) { RT.ws.send(JSON.stringify(obj)); return true; }
@@ -334,6 +352,11 @@
     if (RT.on) return true;
     if (RT.connecting) return false;
     if (!rtSupported()) { RT.lastError = 'no-webrtc'; return false; }
+    if (!isAuthorized() && rtTrialLeft() <= 0) {
+      addAI('오늘 무료 음성 맛보기를 모두 쓰셨어요. 이어서 상담하시려면 <b>정회원</b>(첫 달 19,000원)으로 열어 드릴게요. 화면의 정회원 메뉴에서 신청하실 수 있습니다.');
+      setStatus('ended', '오늘 맛보기를 모두 쓰셨어요. 정회원으로 이어서 상담하실 수 있습니다.');
+      return false;
+    }
     RT.connecting = true;
     RT.trialEnded = false;
     RT.lastError = '';
@@ -369,6 +392,7 @@
   function rtOpened() {
     RT.on = true;
     RT.ready = true;
+    if (!isAuthorized()) rtTrialUse();
     if (!RT.micOk) note('마이크가 막혀 있어요. <b>아래 입력창에 글로 물어보시면 같은 목소리로 답해 드립니다.</b>');
     else note('');
     setStatus('lis', '듣는 중… 말씀하세요', RT.voice ? '음성 ' + RT.voice : '');
