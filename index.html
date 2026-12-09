@@ -2103,9 +2103,8 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     <a class="pb-saju" href="https://myeongunsaju.com/" target="_blank" rel="noopener"
        title="명운사주 — 생년월일로 보는 사주·대운·올해 운세 (새 창에서 열기)"
        aria-label="명운사주 — 생년월일로 보는 사주·대운 (새 창에서 열기)">
-      <img class="pb-mark" src="./assets/myeongun-saju-icon.png?v=20261209d"
-           srcset="./assets/myeongun-saju-icon.png?v=20261209d 1x, ./assets/myeongun-saju-icon@2x.png?v=20261209d 2x"
-           width="26" height="26" alt="" loading="eager" decoding="async">
+      <img class="pb-mark" src="./assets/myeongun_saju_icon_dark.png?v=20261209e"
+           width="34" height="34" alt="명운사주 아이콘" loading="eager" decoding="async">
       <b>명운사주</b>
       <span class="pb-tag">무료 사주·운세</span>
       <span class="pb-arw" aria-hidden="true">→</span>
@@ -2261,6 +2260,8 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 .hr-mini{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;border-radius:9px;padding:8px 12px;font-size:13.5px;font-weight:900;text-decoration:none;cursor:pointer;font-family:inherit}
 .hr-mini:hover{border-color:#15803D;color:#15803D}
 .hr-honest{font-size:12.5px;font-weight:700;color:#64748B}
+.ao-addrn{font-size:12.5px;font-weight:700;color:#475569;line-height:1.5;padding:0 2px}
+.ao-addrn b{color:#15803D;font-weight:900}
 .hero-rpt{max-width:1180px;margin:0 auto}
 .hero-rpt[hidden]{display:none}
 .hero-rpt .rp-doc{max-width:1100px;margin:18px auto 0}
@@ -2346,6 +2347,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
               <input id="hubQ" type="text" placeholder="주소 또는 지번·도로명 입력" autocomplete="off" aria-label="주소 또는 사건번호">
               <button type="button" class="ao-sbtn" id="hubGo">🔎 검색</button>
             </div>
+            <div class="ao-addrn">건축물대장 · 실거래 · 공매 · 경매 진행까지 — <b>위 메인 박스와 같은 상세 리포트</b>가 나옵니다.</div>
           </div>
           <div class="ao-spane" data-aopane="court">
             <div class="ao-sline two">
@@ -16754,7 +16756,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <script src="./src/llano_report.js?v=20261205r" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
-<script src="./src/llano_voice_assistant.js?v=20261209btn" defer></script>
+<script src="./src/llano_voice_assistant.js?v=20261209btn2" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
 <style id="shorts30Style">
 /* 이용상품(#board-s7) 안의 #promoVideo — 세로 9:16 프레임, 가운데 정렬 */
@@ -17517,7 +17519,7 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
 .pb-div{width:1px; height:16px; background:rgba(255,255,255,.28); flex:0 0 auto}
 .pb-saju{
   display:inline-flex; align-items:center; gap:8px; flex:0 0 auto;
-  padding:3px 13px 3px 3px; border-radius:999px;
+  padding:3px 14px 3px 3px; border-radius:999px;
   background:linear-gradient(180deg,#FFF8E4 0%,#F4E3B4 100%);
   border:1.5px solid #C8A24A; color:#553D09; text-decoration:none;
   font-size:14px; font-weight:900; letter-spacing:-.03em; white-space:nowrap;
@@ -17525,9 +17527,12 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   transition:transform .14s ease, box-shadow .14s ease, border-color .14s ease;
 }
 .pb-saju:hover{transform:translateY(-1px); border-color:#D8B661; box-shadow:0 6px 14px -6px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.85)}
+/* 2026-12-09 : 명운사주 다크 골드 아이콘 — 큼직·선명하게 */
 .pb-saju .pb-mark{
-  width:26px; height:26px; border-radius:50%; display:block; flex:none;
-  border:1.5px solid #C8A24A; background:#101010; object-fit:cover;
+  width:34px; height:34px; border-radius:50%; display:block; flex:none;
+  border:2px solid #C8A24A; background:#0B0B0B; object-fit:cover; object-position:center 42%;
+  box-shadow:0 0 0 2px rgba(200,162,74,.28), 0 2px 8px rgba(0,0,0,.45);
+  image-rendering:-webkit-optimize-contrast;
 }
 .pb-saju b{font-size:14px; font-weight:900}
 .pb-saju .pb-tag{
@@ -17541,7 +17546,7 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   .pb-llano .pb-ic{font-size:15px}
   .pb-llano .pb-sub{display:none}
   .pb-saju{font-size:13px; gap:6px; padding:2px 11px 2px 2px}
-  .pb-saju .pb-mark{width:24px; height:24px}
+  .pb-saju .pb-mark{width:30px; height:30px; border-width:1.5px}
   .pb-saju b{font-size:13px}
   .pb-saju .pb-tag{display:none}
 }

@@ -345,7 +345,16 @@
         RT.lastError = RT.lastError || String((e && e.message) || e);
         rtTeardown();
       }
-      if (!RT.on) await rtWs();
+      if (!RT.on) {
+        try { await rtWs(); } catch (e1) {
+          /* 한 번 더: 토큰을 새로 받아 재시도 (망이 잠깐 끊긴 경우) */
+          RT.lastError = String((e1 && e1.message) || e1);
+          rtTeardown();
+          await new Promise((r) => setTimeout(r, 650));
+          await rtSession();
+          await rtWs();
+        }
+      }
       RT.on = true;
       return true;
     } catch (e) {
