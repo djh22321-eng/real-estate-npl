@@ -1,0 +1,1123 @@
+/* =====================================================================
+   LLANO AI 음성 비서 — 실시간 연속 대화
+   · 질문 → 음성 답변 → 다시 듣기 를 끊김 없이 반복합니다.
+   · 말하는 도중 '말 끊고 질문'을 누르면 즉시 멈추고 바로 듣습니다.
+   · 음성 인식이 없는 브라우저(인앱·iOS 등)는 글 입력으로 그대로 대화합니다.
+   · 서버 비용 0원: Web Speech API(SpeechRecognition·SpeechSynthesis)만 사용.
+   2026-12-09 · index.html · analyzer.html 공용
+   ===================================================================== */
+(function (global) {
+  'use strict';
+  if (global.LLANO_VOICE) return;
+
+  const PAGE = /analyzer/i.test(global.location.pathname) ? 'pro' : 'home';
+  const synth = global.speechSynthesis;
+  const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+
+  const st = {
+    open: false,
+    convo: false,        // 연속 대화 모드
+    listening: false,
+    speaking: false,
+    pending: false,      // 주소 조회 등 비동기 대기
+    spkTurn: 0,
+    rec: null,
+    lastHTML: '',
+    lastList: [],
+    focus: null,         // 지금 이야기 중인 물건
+    lookupId: 0,
+    voice: null,
+    voiceName: '',
+    listenTimer: null,
+    started: false
+  };
+
+  /* ---------------------------------------------------------------- 유틸 */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function won(v) {
+    const n = Math.round(Number(v) || 0);
+    if (!n) return '0원';
+    const eok = Math.floor(n / 100000000);
+    const man = Math.round((n % 100000000) / 10000);
+    if (eok && man) return eok + '억 ' + man.toLocaleString('ko-KR') + '만 원';
+    if (eok) return eok + '억 원';
+    return man.toLocaleString('ko-KR') + '만 원';
+  }
+  function pct(v) {
+    const n = Number(v) || 0;
+    return (Math.round(n * 10) / 10).toLocaleString('ko-KR') + '퍼센트';
+  }
+  function wonB(v) { return '<b>' + won(v) + '</b>'; }
+
+  /* ---------------------------------------------------------- 음성 정리 */
+  function toSpeech(s) {
+    return String(s || '')
+      .replace(/<br\s*\/?>/gi, '. ')
+      .replace(/<\/(li|p|div|h\d)>/gi, '. ')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/[→➡⟶]/g, '에서 ')
+      .replace(/[·•∙]/g, ', ')
+      .replace(/%/g, ' 퍼센트')
+      .replace(/㎡/g, '제곱미터')
+      .replace(/㎥/g, '세제곱미터')
+      .replace(/[~～]/g, '에서 ')
+      .replace(/[“”"'`‘’]/g, '')
+      .replace(/[#*_>|^]/g, ' ')
+      .replace(/[\[\]{}<>]/g, ' ')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, ' ')
+      .replace(/\((?:[^)]{0,24})\)/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([,.!?])/g, '$1')
+      .replace(/^[\s.,]+|[\s,]+$/g, '')
+      .trim();
+  }
+
+  function chunkText(text) {
+    const parts = String(text).replace(/([.?!])\s+/g, '$1|').split('|').map((x) => x.trim()).filter(Boolean);
+    const out = [];
+    let cur = '';
+    parts.forEach((p) => {
+      if (cur && (cur.length + p.length) > 150) { out.push(cur); cur = ''; }
+      cur += (cur ? ' ' : '') + p;
+    });
+    if (cur) out.push(cur);
+    return out.length ? out : [String(text)];
+  }
+
+  /* ------------------------------------------------------- 한국어 음성 선택 */
+  const PREF = [
+    { re: /google\s*한국어|google\s*korean/i, s: 40 },
+    { re: /(sunhi|선희|heami|희미|yuna|유나|sora|소라)/i, s: 34 },
+    { re: /(natural|premium|enhanced|neural)/i, s: 22 },
+    { re: /(female|woman|여성)/i, s: 12 },
+    { re: /(hyeryun|jimin|seoyeon|kyuri|nara|jihye|sujin|eunji)/i, s: 10 }
+  ];
+  function pickVoice() {
+    if (!synth) return null;
+    let list = [];
+    try { list = synth.getVoices() || []; } catch (e) { return null; }
+    const ko = list.filter((v) => /^ko([-_]|$)/i.test(String(v.lang || '')));
+    if (!ko.length) return null;
+    let best = null, bestScore = -1;
+    ko.forEach((v) => {
+      let s = 0;
+      const nm = String(v.name || '');
+      PREF.forEach((p) => { if (p.re.test(nm)) s += p.s; });
+      if (v.localService) s += 12;
+      if (/male|남성|인준|injoon/i.test(nm)) s -= 16;
+      if (/^ko-KR$/i.test(String(v.lang || ''))) s += 6;
+      if (s > bestScore) { bestScore = s; best = v; }
+    });
+    return best || ko[0];
+  }
+  function refreshVoice() {
+    const v = pickVoice();
+    if (v) { st.voice = v; st.voiceName = v.name || ''; }
+    return v;
+  }
+  if (synth) {
+    refreshVoice();
+    try { synth.addEventListener('voiceschanged', refreshVoice); } catch (e) { try { synth.onvoiceschanged = refreshVoice; } catch (x) {} }
+  }
+
+  /* --------------------------------------------------------------- 재생 */
+  function duck(on) {
+    try { if (global.REP && global.REP.MusicUI && global.REP.MusicUI.duck) global.REP.MusicUI.duck(on); } catch (e) {}
+  }
+
+  function stopSpeaking() {
+    st.spkTurn += 1;
+    st.speaking = false;
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    duck(false);
+    setStatus(st.convo ? 'idle' : 'idle', st.convo ? '대화를 이어 갈 준비가 됐어요.' : '버튼을 누르면 대화가 시작됩니다.');
+    renderMicBtn();
+  }
+
+  function speak(html, opts) {
+    const o = opts || {};
+    const myTurn = ++st.spkTurn;
+    const text = toSpeech(html);
+    if (!text) { if (o.onDone) o.onDone(); return; }
+    if (!synth) { if (o.onDone) o.onDone(); return; }
+
+    refreshVoice();
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    const list = chunkText(text);
+    let i = 0;
+    st.speaking = true;
+    duck(true);
+    setStatus('spk', '말하고 있어요. 끊고 물으시려면 아래 버튼을 누르세요.');
+    renderMicBtn();
+
+    function finish() {
+      if (st.spkTurn !== myTurn) return;
+      st.speaking = false;
+      duck(false);
+      renderMicBtn();
+      if (o.onDone) { o.onDone(); return; }
+      turnDone();
+    }
+    function next() {
+      if (st.spkTurn !== myTurn) return;
+      if (i >= list.length) { finish(); return; }
+      const piece = list[i++];
+      let u;
+      try { u = new global.SpeechSynthesisUtterance(piece); } catch (e) { finish(); return; }
+      u.lang = 'ko-KR';
+      if (st.voice) u.voice = st.voice;
+      u.rate = 0.95;
+      u.pitch = 1.03;
+      u.volume = 1;
+      let done = false;
+      let wd = null;
+      function fin() {
+        if (done) return;
+        done = true;
+        if (wd) clearTimeout(wd);
+        setTimeout(next, 110);
+      }
+      wd = setTimeout(fin, Math.max(2600, piece.length * 92));
+      u.onend = fin;
+      u.onerror = fin;
+      try { synth.speak(u); } catch (e) { fin(); }
+    }
+    next();
+  }
+
+  function repeat() {
+    if (!st.lastHTML) { say('아직 제가 말씀드린 내용이 없어요. 궁금한 주소나 물건을 말씀해 주세요.', { listen: true }); return; }
+    speak(st.lastHTML, { onDone: turnDone });
+  }
+
+  /* ------------------------------------------------------------- 상태 표시 */
+  function setStatus(kind, msg, tail) {
+    const el = $('#llvaStatus');
+    if (!el) return;
+    el.className = 'llva-st ' + (kind || 'idle');
+    const eq = kind === 'spk' ? '<span class="llva-eq"><i></i><i></i><i></i><i></i></span>' : '<span class="llva-dot"></span>';
+    el.innerHTML = eq + '<span class="llva-mid">' + esc(msg || '') + '</span>'
+      + (tail ? '<em>' + esc(tail) + '</em>' : '');
+  }
+
+  function renderMicBtn() {
+    const b = $('#llvaMic');
+    if (!b) return;
+    if (st.speaking) { b.textContent = '✋ 말 끊고 질문'; b.className = 'llva-cbtn pri'; }
+    else if (st.listening) { b.textContent = '⏸ 잠시 멈춤'; b.className = 'llva-cbtn'; }
+    else if (!SR) { b.textContent = '🎤 음성 미지원'; b.className = 'llva-cbtn off'; }
+    else { b.textContent = '🎤 듣기 시작'; b.className = 'llva-cbtn pri'; }
+  }
+
+  /* --------------------------------------------------------------- 말풍선 */
+  function bubble(html, mine) {
+    const body = $('#llvaBody');
+    if (!body) return;
+    const row = document.createElement('div');
+    row.className = 'llva-row ' + (mine ? 'me' : 'ai');
+    row.innerHTML = (mine ? '' : '<span class="llva-av">🌿</span>')
+      + '<div class="llva-b">' + html + '</div>';
+    body.appendChild(row);
+    body.scrollTop = body.scrollHeight;
+  }
+  function sysLine(text) {
+    const body = $('#llvaBody');
+    if (!body) return;
+    const d = document.createElement('div');
+    d.className = 'llva-sys';
+    d.textContent = text;
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+  }
+  function addUser(text) { bubble(esc(text), true); }
+  function addAI(html) {
+    st.lastHTML = html;
+    bubble(html, false);
+  }
+  function say(html, opts) {
+    const o = opts || {};
+    addAI(html);
+    speak(html, { onDone: o.listen === false ? null : turnDone });
+  }
+
+  /* ------------------------------------------------------------ 데이터 접근 */
+  function homeProps() {
+    const R = global.RE24;
+    if (!R || !R.PROPERTIES) return [];
+    const keys = Object.keys(R.PROPERTIES).filter((k) => !R.PROPERTIES[k].hidden);
+    return keys.map((k) => {
+      const p = R.PROPERTIES[k];
+      let c = { discount: 0, roi: 0, cash: 0 };
+      try { c = R.calcFor(p) || c; } catch (e) {}
+      return {
+        key: k,
+        name: p.name || p.shortName || '이름 없는 물건',
+        short: p.shortName || p.name || '',
+        region: regionOf(p.addrJibun || ''),
+        address: p.addrJibun || p.addrRoad || '',
+        road: p.addrRoad || '',
+        caseNo: p.caseNo || '',
+        court: p.court || '',
+        bidDate: p.bidDate || '',
+        kind: p.kind || (p.agency === 'onbid' ? '공매' : '경매'),
+        size: [p.kind, p.area, p.built, p.floor].filter(Boolean).join(' · '),
+        appraisal: p.appraisal || 0,
+        minBid: p.minBid || 0 /* 최저가 */,
+        market: p.market || 0,
+        marketNote: p.marketRange || '',
+        fails: p.fails || 0,
+        discount: c.discount || 0,
+        roi: c.roi || 0,
+        cash: c.cash || 0,
+        profit: c.profit || 0,
+        rights: p.rights || '',
+        rightsShort: p.rightsShort || '',
+        tenant: p.tenantNote || '',
+        special: p.special || [],
+        point: p.point || '',
+        why: p.why || '',
+        order: (p.detail && p.detail.pick) || p.pick || 99,
+        fresh: !!p.fresh
+      };
+    }).sort((a, b) => (b.fresh - a.fresh) || (a.order - b.order));
+  }
+
+  function proProps() {
+    const S = global.__RE_STATE__;
+    if (!S || !S.properties || !S.properties.length) return [];
+    const RE = global.RE_APP && global.RE_APP.RE;
+    const asm = (S.settings && S.settings.customize && S.settings.customize.assumptions) || {};
+    return S.properties.filter((p) => !p.hidden).map((p) => {
+      let plan = { invest: p.askPrice || 0, roi: p.discount || 0 };
+      try { if (RE && RE.investmentPlan) plan = RE.investmentPlan(p, asm) || plan; } catch (e) {}
+      const ap = p.auctionParams || {};
+      const price = Number(p.askPrice) || 0;
+      const market = Number(p.marketPrice) || 0;
+      let disc = Number(p.discount);
+      if (!isFinite(disc) || disc === 0) disc = market ? (1 - price / market) * 100 : 0;
+      else if (Math.abs(disc) <= 1) disc = disc * 100;
+      let roi = Number(plan.roi) || 0;
+      if (Math.abs(roi) <= 2) roi = roi * 100;
+      return {
+        key: p.id,
+        name: p.name || '이름 없는 물건',
+        short: p.name || '',
+        region: p.region || regionOf(p.address || ''),
+        address: p.address || '',
+        road: '',
+        caseNo: p.caseNo || '',
+        court: p.court || '',
+        bidDate: p.bidDate || '',
+        kind: p.type === 'npl' ? 'NPL' : p.type === 'urgent' ? '급매' : '경매',
+        size: p.size || '',
+        appraisal: ap.appraisal || 0,
+        minBid: p.askPrice || 0,
+        market: p.marketPrice || 0,
+        marketNote: '',
+        fails: ap.failCount || 0,
+        discount: disc,
+        roi: roi,
+        cash: Number(plan.invest) || 0,
+        profit: Number(plan.profit) || ((Number(p.marketPrice) || 0) - (Number(plan.invest) || 0)),
+        rights: p.note || '',
+        rightsShort: (p.tags || []).join(' · '),
+        tenant: p.tenant || '',
+        special: (p.detail && p.detail.special) || p.special || [],
+        point: p.summary || '',
+        why: p.note || '',
+        signal: p.signal || '',
+        order: (p.detail && p.detail.pick) || 99,
+        fresh: false
+      };
+    }).sort((a, b) => a.order - b.order);
+  }
+
+  function allProps() { return PAGE === 'pro' ? proProps() : homeProps(); }
+
+  function regionOf(addr) {
+    const map = { '서울특별시': '서울', '부산광역시': '부산', '대구광역시': '대구', '인천광역시': '인천', '광주광역시': '광주', '대전광역시': '대전', '울산광역시': '울산', '세종특별자치시': '세종', '경기도': '경기', '강원특별자치도': '강원', '충청북도': '충북', '충청남도': '충남', '전북특별자치도': '전북', '전라남도': '전남', '경상북도': '경북', '경상남도': '경남', '제주특별자치도': '제주' };
+    const t = String(addr || '').split(/\s+/);
+    const sido = map[t[0]] || t[0] || '';
+    const gu = (t[1] || '');
+    return (sido + ' ' + gu).trim();
+  }
+
+  /* ------------------------------------------------------- 물건 문장 만들기 */
+  function headline(p) {
+    const bits = [];
+    if (p.address) bits.push(p.address);
+    if (p.caseNo) bits.push(p.caseNo);
+    if (p.bidDate) bits.push(p.bidDate + ' 기일');
+    return bits.join(', ');
+  }
+
+  function propSummary(p, lead) {
+    const out = [];
+    out.push((lead || '네') + ', ' + esc(p.name) + ' 물건이네요.');
+    if (p.address) out.push('주소는 ' + esc(p.address) + '입니다.');
+    if (p.appraisal && p.minBid) {
+      out.push('감정가 ' + wonB(p.appraisal) + '에서 ' + (p.fails ? p.fails + '회 유찰돼 ' : '') + '최저가가 ' + wonB(p.minBid) + '까지 내려왔어요.');
+    } else if (p.minBid) {
+      out.push('제안가가 ' + wonB(p.minBid) + '입니다.');
+    }
+    if (p.market) out.push('시세를 약 ' + wonB(p.market) + ' 수준으로 보고 있어서 시세 대비 ' + esc(pct(p.discount)) + ' 낮습니다.');
+    out.push('실투자금은 약 ' + wonB(p.cash) + ', 예상 수익률은 ' + esc(pct(p.roi)) + '입니다.');
+    if (p.rightsShort) out.push('권리는 ' + esc(p.rightsShort) + ' 쪽이고요.');
+    out.push('권리, 시세, 수익률, 입찰가 중에서 더 들으실 부분을 말씀해 주세요.');
+    return out.join(' ');
+  }
+
+  function firstSentences(text, n) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    const parts = t.replace(/([.?!])\s+/g, '$1|').split('|').map((x) => x.trim()).filter(Boolean);
+    return parts.slice(0, n || 2).join(' ');
+  }
+
+  /* ------------------------------------------------------------- 의도 판별 */
+  const GENERIC = /^(분석|분석해|분석해줘|분석해주세요|시세|시세는|얼마|얼마야|얼마예요|알려|알려줘|알려주세요|물건|경매|추천|해줘|해주세요|어때|어떄|궁금|그거|이거|저거|그|이|저|좀|뭐야|뭐지|뭐예요|대해|관해|정보|주소|동네|지역|좋아|좋은|어떤|있어|있나요|보여줘|보여주세요|말해|말해줘|설명|설명해|정리|정리해|대해서)$/;
+
+  function findProps(text) {
+    const clean = ' ' + String(text).replace(/[^가-힣a-zA-Z0-9\s-]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    const tokens = clean.split(' ').filter((w) => w.length >= 2 && !GENERIC.test(w));
+    if (!tokens.length) return [];
+    /* 다른 동네를 말했는데 걸리는 일(오매칭)을 막습니다.
+       질문에 동·읍·면·리 이름이 있으면 그 이름이 주소에 있는 물건만 후보로 봅니다. */
+    const qDong = tokens.filter((w) => /[동읍면리]$/.test(w) && w.length >= 3);
+    const hits = [];
+    allProps().forEach((p) => {
+      const hay = (p.name + ' ' + p.short + ' ' + p.address + ' ' + p.region + ' ' + p.caseNo).replace(/\s+/g, ' ');
+      if (qDong.length && !qDong.some((w) => hay.indexOf(w) >= 0)) return;
+      let sc = 0, cnt = 0, specific = false;
+      tokens.forEach((w) => {
+        if (hay.indexOf(w) < 0) return;
+        sc += Math.min(w.length, 7);
+        cnt += 1;
+        /* 시·군·구 이름만 걸린 경우는 '그 지역'을 물은 것으로 보고 단일 물건으로 단정하지 않습니다. */
+        if (!(/(시|군|구)$/.test(w) && w.length <= 4)) specific = true;
+      });
+      if (sc >= 4 && cnt >= 1 && specific) hits.push({ p, sc });
+    });
+    return hits.sort((a, b) => b.sc - a.sc).map((h) => h.p);
+  }
+
+  function regionTokens(t) {
+    const out = [];
+    const re = /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)|[가-힣]{2,}(?:시|군|구)/g;
+    let m;
+    while ((m = re.exec(String(t))) !== null) {
+      if (out.indexOf(m[0]) < 0) out.push(m[0]);
+    }
+    return out.filter((v) => v.length >= 2);
+  }
+
+  const STOP_RE = /^(그만|그만해|그만해요|종료|종료해|종료해줘|멈춰|멈춰요|멈춰줘|정지|꺼|꺼줘|끝|끝내|끝내줘|대화종료|종료할게|그만할게)$/;
+  const HELLO_RE = /(안녕|반가|처음 뵙|누구|정체|뭐 하는|무엇을 하|어떻게 사용|사용법|도와줘|도와주|도움)/;
+  const THANKS_RE = /(고마워|고맙|감사|수고|잘했)/;
+
+  const TERMS = [
+    { re: /말소\s*기준/, t: '말소기준권리',
+      s: '말소기준권리란 경매로 매각될 때 기준이 되는 가장 앞선 권리예요. 이보다 늦은 등기 권리는 모두 사라지고, 이보다 앞선 임차인 보증금이나 권리만 새 주인이 떠안습니다. 그래서 인수 금액이 0원인지 볼 때 제일 먼저 확인하는 게 말소기준권리예요.' },
+    { re: /대항력/, t: '대항력',
+      s: '대항력은 집주인이 바뀌어도 세입자가 계속 살 수 있는 힘이에요. 전입신고와 실제 점유를 마치면 그다음 날 0시부터 생기고, 확정일자를 함께 받아야 배당에서도 순서를 인정받습니다.' },
+    { re: /(유찰)/, t: '유찰',
+      s: '유찰은 입찰자가 없어서 매각이 안 된 거예요. 한 번 유찰될 때마다 보통 최저가가 20에서 30퍼센트씩 내려갑니다. 회차가 넘어갈수록 가격은 싸지지만 경쟁이 붙는 경우도 많으니 기일과 최저가를 꼭 다시 확인하세요.' },
+    { re: /(배당)/, t: '배당',
+      s: '배당은 매각대금을 채권자와 임차인에게 순서대로 나눠 주는 절차예요. 경매개시결정 등기보다 앞선 권리, 임금채권, 세금, 선순위 임차인 보증금 순서로 들어갑니다.' },
+    { re: /(낙찰가율)/, t: '낙찰가율',
+      s: '낙찰가율은 감정가 대비 실제 낙찰된 가격의 비율이에요. 수도권 아파트는 90퍼센트 안팎, 지방이나 오피스텔은 60에서 70퍼센트도 나옵니다. 그 지역 중앙값을 보면 입찰가를 잡기 좋아요.' },
+    { re: /(ltv|엘티브이|담보인정비율)/i, t: 'LTV',
+      s: '엘티브이는 집값 대비 대출 비율이에요. 60퍼센트면 5억짜리 집에 3억까지 빌릴 수 있다는 뜻입니다. 다만 15억 넘는 고가주택이나 규제 지역이면 실제 한도가 훨씬 줄 수 있어요.' },
+    { re: /(전세가율)/, t: '전세가율',
+      s: '전세가율은 매매가 대비 전세가의 비율이에요. 80퍼센트를 넘으면 갭은 작지만, 집값이 떨어질 때 보증금 반환 위험이 커집니다. 매도 계획이 있으면 꼭 같이 보셔야 해요.' },
+    { re: /(hug|허그|확약서|말소동의|주택도시보증)/i, t: 'HUG 확약서',
+      s: 'HUG 확약서는 주택도시보증공사가 대항력은 포기하고 잔존 보증금 청구권도 포기하겠다고 써 준 문서예요. 조건이 그대로 이행되면 인수 부담이 0원이 되지만, 조건이 어긋나면 보증금을 떠안을 수 있어서 공고문 원문을 꼭 확인해야 합니다.' },
+    { re: /(매각물건명세서|명세서)/, t: '매각물건명세서',
+      s: '매각물건명세서는 법원이 물건의 권리와 점유 상태를 정리해 공개하는 문서예요. 인수할 권리, 임차인, 배당요구 내역이 여기에 다 나옵니다. 경매에서 제일 먼저 읽는 서류입니다.' },
+    { re: /(등기부)/, t: '등기부',
+      s: '등기부는 갑구에서 소유권 변동을, 을구에서 근저당이나 임차권등기 같은 권리를 봅니다. 경매에서는 말소기준권리보다 앞선 등기가 있는지가 핵심이에요.' },
+    { re: /(유치권)/, t: '유치권',
+      s: '유치권은 공사비를 못 받은 사람이 건물을 붙잡고 있는 권리예요. 경매로 사도 소멸하지 않는 경우가 있어서, 공사 관계와 실제 점유를 현장에서 확인해야 합니다.' },
+    { re: /(명도)/, t: '명도',
+      s: '명도는 집을 비우게 하는 절차예요. 대항력 없는 임차인은 대부분 협의로 나가시고, 안 되면 명도소송으로 두세 달 정도 잡으시면 됩니다.' },
+    { re: /(npl|엔피엘|부실채권)/i, t: 'NPL',
+      s: '엔피엘은 은행이나 저축은행이 가진 부실채권을 사서 회수하는 투자예요. 채권 원금에서 할인된 금액으로 사고, 담보 부동산을 경매로 넘겨서 회수합니다. 권리관계가 복잡해서 채권 원금과 담보 순위를 같이 봐야 해요.' },
+    { re: /(공매)/, t: '공매',
+      s: '공매는 캠코 온비드에서 국가나 공공기관 재산을 처분하는 절차예요. 경매와 달리 회차마다 최저가가 10퍼센트씩 떨어지는 방식이 많고, 입찰보증금과 입찰 기간이 따로 있습니다.' },
+    { re: /(재매각)/, t: '재매각',
+      s: '재매각은 낙찰자가 대금을 내지 않아서 다시 매각하는 거예요. 이때는 입찰보증금이 10퍼센트가 아니라 20퍼센트입니다. 그래서 보증금 준비를 넉넉히 하셔야 해요.' },
+    { re: /(입찰\s*보증금|보증금)/, t: '입찰보증금',
+      s: '입찰보증금은 최저가의 10퍼센트를 미리 내는 돈이에요. 낙찰되면 대금에 포함되고, 떨어지면 바로 돌려받습니다. 재매각 사건은 20퍼센트예요.' },
+    { re: /(감정가|감정평가)/, t: '감정가',
+      s: '감정가는 법원이 평가한 기준 가격이에요. 첫 입찰은 감정가에서 시작하고, 유찰될 때마다 20에서 30퍼센트씩 내려갑니다. 실제 시세와 차이가 크면 감정가만 믿지 마시고 실거래를 같이 보세요.' },
+    { re: /(권리분석|인수\s*권리)/, t: '권리분석',
+      s: '권리분석은 내가 떠안을 빚과 보증금이 있는지 보는 일이에요. 말소기준권리를 기준으로 그보다 앞선 권리만 인수 대상이 됩니다. 등기부와 매각물건명세서, 현황조사까지 세 개를 맞춰 봐야 정확해요.' },
+    { re: /(경매\s*절차|경매는\s*어떻|입찰\s*방법)/, t: '경매 절차',
+      s: '경매는 크게 네 단계예요. 물건을 고르고 권리를 분석한 뒤, 기일 전날까지 입찰보증금을 준비해 법원에 가서 입찰표를 냅니다. 낙찰되면 일주일 안에 대금을 내고, 그다음 명도와 등기 순서로 진행됩니다.' }
+  ];
+
+  function termAnswer(t) {
+    for (let i = 0; i < TERMS.length; i += 1) {
+      if (TERMS[i].re.test(t)) return { title: TERMS[i].t, say: TERMS[i].s };
+    }
+    return null;
+  }
+
+  const CAMP_RE = /(임장|현장|체크\s*포인트|가서\s*뭐|둘러)/;
+  const CAMP = '임장 가시면 다섯 가지만 보시면 됩니다. 첫째, 지금 누가 살고 있고 명도가 될지. 둘째, 누수와 결로, 채광. 셋째, 주차와 진입로. 넷째, 체납 관리비와 수선 이력. 다섯째, 같은 단지 최근 호가와 전세 시세입니다. 이 다섯 개만 적어 오셔도 입찰가를 다시 잡을 수 있어요.';
+
+  /* ------------------------------------------------------------ 주소 판별 */
+  const ADMIN_RE = /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)/;
+  const ADDR_RE = /([가-힣]{2,}(동|읍|면|리|구|시|군)\s*\d)|(\d+\s*-\s*\d+)|((로|길)\s*\d)/;
+  function looksAddress(t) {
+    if (ADDR_RE.test(t)) return true;
+    if (ADMIN_RE.test(t) && /(동|읍|면|리|구|시|군|로|길)/.test(t)) return true;
+    return false;
+  }
+
+  /* -------------------------------------------------------------- 답변 엔진 */
+  function engine(text) {
+    const t = String(text).replace(/\s+/g, ' ').trim();
+    const flat = t.replace(/\s+/g, '');
+
+    if (STOP_RE.test(flat)) return { type: 'stop' };
+    if (THANKS_RE.test(t)) return { type: 'say', html: '천만에요. 더 궁금한 물건이나 주소가 있으면 언제든 말씀만 하세요.' };
+    if (HELLO_RE.test(t) && !looksAddress(t)) {
+      return { type: 'say', html: '네, 라노 AI 음성 비서입니다. 지금 보고 계신 화면의 추천 물건을 바로 브리핑해 드리고, 주소를 말씀하시면 시세와 권리까지 정리해 드려요. “오늘 추천 물건”이라고 하시거나, 궁금한 동네 이름을 말씀해 주세요.' };
+    }
+
+    /* --- 인원/개수 */
+    if (/(몇\s*(개|건)|몇\s*군데|총\s*몇)/.test(t)) {
+      const n = allProps().length;
+      return { type: 'say', html: '지금 공개된 추천 물건은 모두 <b>' + n + '건</b>입니다. 오늘 새로 올라온 물건부터 순서대로 브리핑해 드릴까요?' };
+    }
+
+    /* --- 특정 물건 찾기 */
+    const found = findProps(t);
+    const ordinal = ordinalOf(t);
+
+    /* --- 물건 지정 질문 */
+    if (found.length || ordinal >= 0 || /(그|이|저)\s*물건|방금\s*그|아까\s*그/.test(t)) {
+      let p = found[0];
+      if (!p && ordinal >= 0) {
+        if (!st.lastList.length) st.lastList = allProps().slice(0, 3);
+        p = st.lastList[ordinal] || null;
+      }
+      if (!p && /(그|이|저)\s*물건|방금\s*그|아까\s*그/.test(t)) p = st.focus || modalPropAsProp() || st.lastList[0] || null;
+      if (p) {
+        st.focus = p;
+        return { type: 'say', html: propAnswer(p, t) };
+      }
+      if (found.length === 0) {
+        /* 목록에 없는 주소 → 실제 조회 */
+        if (looksAddress(t)) return lookupIntent(t);
+      }
+    }
+
+    /* --- 주소 조회 (목록에 없음) */
+    if (looksAddress(t) && /(분석|시세|얼마|알려|조회|어때|어떻|궁금|확인|봐줘|보여|해줘|해주세요|정보)/.test(t)) {
+      const nf = findProps(t);
+      if (nf.length) { st.focus = nf[0]; return { type: 'say', html: propAnswer(nf[0], t) }; }
+      return lookupIntent(t);
+    }
+    if (looksAddress(t) && ADMIN_RE.test(t)) {
+      const nf = findProps(t);
+      if (nf.length) { st.focus = nf[0]; return { type: 'say', html: propAnswer(nf[0], t) }; }
+      return lookupIntent(t);
+    }
+
+    /* --- 용어 */
+    const term = termAnswer(t);
+    if (term) return { type: 'say', html: '네, <b>' + esc(term.title) + '</b>부터 짚어 드릴게요. ' + term.say };
+
+    /* --- 임장 */
+    if (CAMP_RE.test(t)) return { type: 'say', html: CAMP };
+
+    /* --- 서비스 안내 */
+    if (/(5종|다섯\s*가지|계산기|자동\s*계산)/.test(t)) {
+      return { type: 'say', html: '라노에는 다섯 가지 계산기가 있어요. 경매, 엔피엘, 부동산 개발, 매수, 매도. 주소나 금액을 넣으면 실투자금과 수익률, 취득세까지 한 장으로 계산해서 그대로 인쇄할 수 있습니다. 홈에서는 주소별 5종 분석, 알엔피엘 프로에서는 왼쪽 메뉴에서 바로 쓰실 수 있어요.' };
+    }
+    if (/(서류|입찰표|위임장|신고서|출력)/.test(t)) {
+      return { type: 'say', html: '경매 혼자 진행하실 때 필요한 서류 다섯 종을 바로 출력하실 수 있어요. 입찰표, 위임장, 공유자 우선매수 신고서 같은 것들이고, 홈의 서류·의뢰 메뉴에서 내려받으시면 됩니다.' };
+    }
+    if (/(회원|가입|요금|가격|얼마예요|얼마인가|결제|정회원|무료|구독)/.test(t)) {
+      return { type: 'say', html: '정회원은 첫 달 <b>19,000원</b>이고, 추천 물건을 매일 아침저녁으로 받으실 수 있어요. 5종 계산기와 A4 리포트, 권리분석은 무료로 세 번까지 맛보실 수 있습니다. 선착순 30명 이후에는 월 49,000원으로 올라가요.' };
+    }
+    if (/(의뢰|접수|상담|문의|연락)/.test(t)) {
+      return { type: 'say', html: '24시간 무인 접수도 됩니다. 주소나 사건번호만 넣으시면 접수증이 바로 발급되고, 그대로 분석이 들어갑니다. 화면 아래 24시 분석 의뢰에서 접수하시거나, 제게 주소를 말씀해 주시면 제가 바로 조회해 드릴게요.' };
+    }
+    if (/(추천|오늘|물건|매물|저평가|리스트|뭐\s*있|좋은\s*거|골라)/.test(t)) {
+      const rt = regionTokens(t);
+      if (rt.length && !/[동읍면리]\s*\d/.test(t)) return regionAnswer(rt);
+      return recommendAnswer();
+    }
+
+    /* --- 마지막 초점에 대한 후속 질문 */
+    if (st.focus && /(권리|임차|시세|수익|입찰|최저|위험|주의|주소|어디|평수|면적|기일|언제)/.test(t)) {
+      return { type: 'say', html: propAnswer(st.focus, t) };
+    }
+
+    return { type: 'say', html: '죄송해요, 그 말씀은 제가 아직 잘 못 알아들었어요. 이렇게 물어보시면 바로 답해 드릴 수 있어요. “오늘 추천 물건”, “강남구 대치동 분석해줘”, “말소기준권리가 뭐야”, “임장 체크포인트”.' };
+  }
+
+  function modalPropAsProp() {
+    try {
+      const mp = global.__RE_STATE__ && global.__RE_STATE__.modalProp;
+      if (!mp) return null;
+      return allProps().filter((p) => p.key === mp.id)[0] || null;
+    } catch (e) { return null; }
+  }
+
+  function ordinalOf(t) {
+    const flat = t.replace(/\s+/g, '');
+    if (/(첫번째|첫째|1번|일번|하나|처음)/.test(flat)) return 0;
+    if (/(두번째|둘째|2번|이번|둘)/.test(flat)) return 1;
+    if (/(세번째|셋째|3번|삼번|셋)/.test(flat)) return 2;
+    return -1;
+  }
+
+  function regionAnswer(tokens) {
+    const list = allProps().filter((p) => tokens.some((w) => (p.region || '').indexOf(w) >= 0 || (p.address || '').indexOf(w) >= 0));
+    if (!list.length) {
+      return { type: 'say', html: '말씀하신 지역은 오늘 추천 목록에 없어요. 서울·인천·경기 물건이 매일 아침저녁으로 올라오니, 다른 동네로 다시 말씀해 주세요.' };
+    }
+    st.lastList = list.slice(0, 3);
+    const lines = list.slice(0, 3).map((p, i) => '<li><b>' + (i + 1) + '번, ' + esc(p.name) + '</b>, ' + esc(p.region || '') + ', 최저 ' + won(p.minBid) + ', 시세 대비 ' + esc(pct(p.discount)) + ', 예상 수익률 ' + esc(pct(p.roi)) + '</li>');
+    return { type: 'say', html: '네, ' + esc(tokens[0]) + ' 쪽 물건은 ' + list.length + '건 있습니다. 그중 세 건만 먼저 말씀드릴게요.<ul>' + lines.join('') + '</ul>더 보실 물건은 “첫 번째”처럼 번호로 말씀해 주세요.' };
+  }
+
+  function recommendAnswer() {
+    const list = allProps().slice(0, 3);
+    st.lastList = list;
+    if (!list.length) {
+      return { type: 'say', html: '지금은 추천 목록을 불러오는 중이에요. 잠시 뒤에 다시 “오늘 추천 물건”이라고 말씀해 주세요.' };
+    }
+    const lines = list.map((p, i) => {
+      const bits = [];
+      bits.push('<b>' + (i + 1) + '번, ' + esc(p.name) + '</b>');
+      if (p.region) bits.push(esc(p.region));
+      if (p.appraisal && p.minBid) bits.push('감정 ' + won(p.appraisal) + '에서 최저 ' + won(p.minBid));
+      else if (p.minBid) bits.push('최저 ' + won(p.minBid));
+      bits.push('시세 대비 ' + pct(p.discount) + ' 낮음');
+      bits.push('실투자금 약 ' + won(p.cash));
+      bits.push('예상 수익률 ' + pct(p.roi));
+      return bits.join(', ');
+    });
+    const html = '네, 오늘 추천 물건부터 브리핑해 드릴게요.'
+      + '<ul>' + lines.map((x) => '<li>' + x + '</li>').join('') + '</ul>'
+      + '더 자세히 보실 물건은 “첫 번째”처럼 번호로 말씀해 주세요.';
+    return { type: 'say', html };
+  }
+
+  function propAnswer(p, t) {
+    const q = String(t || '');
+    if (/(권리|인수|임차|말소|보증금|떠안)/.test(q)) {
+      const out = [];
+      out.push('네, <b>' + esc(p.name) + '</b>의 권리부터 보면요.');
+      if (p.rightsShort) out.push(esc(p.rightsShort) + ' 쪽으로 정리돼 있습니다.');
+      if (isAuthorized()) {
+        if (p.rights) out.push(firstSentences(p.rights, 2));
+        if (p.tenant) {
+          out.push(/없음|없다|없습니다/.test(p.tenant)
+            ? '임차인은 조사된 바 없어서 인수할 보증금이 없습니다.'
+            : '임차인은 ' + firstSentences(p.tenant, 1));
+        }
+        out.push('입찰 전에 매각물건명세서와 등기부 원문에서 한 번 더 확인하세요.');
+      } else {
+        out.push('인수 권리와 임차인까지 세부로 보는 권리분석은 정회원 전용이라, 지금은 요약만 말씀드렸어요. 정회원은 첫 달 19,000원이고, 가입하시면 제가 그 물건의 인수 금액과 임차인까지 바로 짚어 드립니다.');
+      }
+      return out.join(' ');
+    }
+    if (/(시세|실거래|집값|매매가)/.test(q)) {
+      const out = [];
+      out.push('네, 시세부터 말씀드릴게요.');
+        if (p.market) out.push('지금 시세는 약 ' + wonB(p.market) + ' 수준으로 보고 있습니다.');
+        if (p.marketNote) out.push(firstSentences(p.marketNote, 2));
+        if (p.minBid) out.push('최저가가 ' + wonB(p.minBid) + '이니까 시세 대비 ' + esc(pct(p.discount)) + ' 낮은 셈이에요.');
+      return out.join(' ');
+    }
+    if (/(수익|남아|이익|수익률|돈)/.test(q)) {
+      const out = [];
+      out.push('네, 수익 계산부터 말씀드릴게요.');
+      out.push('실투자금은 약 ' + wonB(p.cash) + ', 예상 수익률은 ' + esc(pct(p.roi)) + '입니다.');
+      if (p.profit) out.push('매도까지 마치면 ' + wonB(p.profit) + ' 정도 남는 계산이에요.');
+      out.push('보수적으로 매도가를 잡은 숫자라서, 대출 한도와 매도 기간에 따라 달라질 수 있습니다.');
+      return out.join(' ');
+    }
+    if (/(입찰|최저|감정|기일|언제)/.test(q)) {
+      const out = [];
+      out.push('네, 입찰 조건부터 보면요.');
+      if (p.appraisal) out.push('감정가는 ' + wonB(p.appraisal) + '입니다.');
+      if (p.minBid) out.push((p.fails ? p.fails + '회 유찰돼서 ' : '') + '최저가는 ' + wonB(p.minBid) + '까지 내려왔어요.');
+      if (p.bidDate) out.push('기일은 ' + esc(p.bidDate) + '입니다.');
+      out.push('입찰 전에 법원 공고에서 기일과 최저가 변동을 꼭 다시 확인하세요.');
+      return out.join(' ');
+    }
+    if (/(위험|주의|조심|문제)/.test(q)) {
+      const out = [];
+      out.push('네, 조심하실 부분부터 말씀드릴게요.');
+      const sp = (p.special || []).slice(0, 2);
+      if (p.signal) out.push('라노 기준으로는 ' + esc(p.signal) + ' 신호입니다.');
+      if (sp.length) out.push(sp.map((x) => firstSentences(x, 1)).join(' '));
+      else if (p.rights) out.push(firstSentences(p.rights, 2));
+      out.push('현장에서 점유자와 체납 관리비는 꼭 확인하세요.');
+      return out.join(' ');
+    }
+    if (/(주소|어디|위치)/.test(q)) {
+      return '네, <b>' + esc(p.name) + '</b>은 ' + esc(p.address || '주소 미등록') + '에 있습니다. '
+        + (p.size ? esc(p.size) + '이고요. ' : '') + (p.bidDate ? '기일은 ' + esc(p.bidDate) + '입니다.' : '');
+    }
+    return propSummary(p);
+  }
+
+  /* --------------------------------------------------------- 주소 실시간 조회 */
+  function lookupIntent(t) {
+    const q = cleanAddress(t);
+    if (!isAuthorized()) {
+      return { type: 'say', html: '네, <b>' + esc(q) + '</b> 주소죠. 주소 상세 조회는 정회원과 관리자 전용 기능이라 제가 바로 열어 드리긴 어려워요. 대신 오늘 추천 물건에 있는 주소라면 지금 바로 브리핑해 드릴 수 있어요. 정회원이시면 그 주소 그대로 건축물대장과 실거래까지 조회해 드립니다.' };
+    }
+    const html = '네, <b>' + esc(q) + '</b> 주소로 조회해 볼게요. 잠시만 기다려 주세요.';
+    return { type: 'lookup', q: q, html: html };
+  }
+
+  function cleanAddress(t) {
+    let q = String(t)
+      .replace(/(분석해주세요|분석해줬|분석해줘|분석해|알려주세요|알려줘|조회해줘|조회해|궁금해요|궁금해|확인해줘|확인해|보여주세요|보여줘|정리해줘|정리해|말해줘|대해서|대해|좀|해줘|[?,.!]|줘)/g, ' ')
+      .replace(/(시세|얼마인지|얼마예요|얼마야|얼마|정보|조회|어때|어떄|봐줘|분석)/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return q || String(t).trim();
+  }
+
+  /* 정회원·관리자 여부 — 주소 정밀 조회·세부 권리분석은 라노의 유료 기능이라
+     비회원에게는 공개 범위(목록·요약)까지로 답합니다. */
+  function isAuthorized() {
+    try {
+      const A = global.LLANO_AUTH;
+      if (A && A.isAuthorized) return !!A.isAuthorized();
+      return true;
+    } catch (e) { return true; }
+  }
+
+  function triggerUiSearch(q) {
+    try {
+      if (PAGE === 'pro') {
+        const app = global.RE_APP;
+        if (app && app.showView) app.showView('rights');
+        const inp = $('#rights-addr');
+        if (inp) {
+          inp.value = q;
+          try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+        }
+        if (app && app.lookupAddress) setTimeout(() => { try { app.lookupAddress(); } catch (e) {} }, 120);
+      } else {
+        const hq = $('#hubQ');
+        const hg = $('#hubGo');
+        if (hq && hg) {
+          hq.value = q;
+          try { hq.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+          hg.click();
+        }
+      }
+    } catch (e) {}
+  }
+
+  function apiBase() {
+    try {
+      const v = (global.LLANO_API_BASE || (global.localStorage && localStorage.getItem('llanoApiBase')) || '').toString().trim();
+      return (v || 'https://llano-api.djh22321.workers.dev').replace(/\/+$/, '');
+    } catch (e) { return 'https://llano-api.djh22321.workers.dev'; }
+  }
+
+  function lookupSummry(j, q) {
+    if (!j || j.ok !== true) {
+      return '음, ' + esc(q) + ' 주소는 건축물대장에서 바로 확인되지 않았어요. 도로명 대신 지번 주소, 예를 들어 ○○동 123번지처럼 말씀해 주시면 다시 조회해 드릴게요.';
+    }
+    const b = (j.bldg && j.bldg.ok) ? j.bldg : null;
+    const u = (j.unit && j.unit.ok) ? j.unit : null;
+    const ap = j.aiAppraisal || {};
+    const addr = (j.resolved && j.resolved.jibunAddr)
+      || [j.geo && j.geo.sido && j.geo.sido.name, j.geo && j.geo.sigungu && j.geo.sigungu.name, j.geo && j.geo.dong, j.geo && j.geo.jibun].filter(Boolean).join(' ');
+    const name = (u && u.unitBldNm) || (b && b.name) || '';
+    const out = [];
+    out.push('네, 조회 결과 말씀드릴게요.');
+    out.push((name ? '<b>' + esc(name) + '</b>' : '말씀하신 주소') + (addr ? ', ' + esc(addr) : '') + '입니다.');
+    if (b) {
+      const bits = [];
+      if (b.mainPurps) bits.push('주용도는 ' + esc(b.mainPurps));
+      if (b.useAprDay) bits.push('사용승인은 ' + esc(String(b.useAprDay)) + '');
+      if (bits.length) out.push(bits.join(', ') + '입니다.');
+    }
+    if (u && u.unitArea) out.push('해당 호 전용면적은 ' + esc(String(Math.round(u.unitArea))) + '제곱미터입니다.');
+    let med = 0, medLabel = '';
+    const trades = j.trades || {};
+    Object.keys(trades).forEach((k) => {
+      const g = trades[k];
+      if (!med && g && g.ok && g.stat && Number(g.stat.median)) { med = Number(g.stat.median); medLabel = g.label || ''; }
+    });
+    if (med) out.push('최근 실거래 중위값은 ' + wonB(med) + (medLabel ? ' (' + esc(medLabel) + ')' : '') + '입니다.');
+    if (ap.total) out.push('라노 AI 추정 감정가는 약 ' + wonB(ap.total) + '입니다.');
+    if (j.auction && j.auction.detail && j.auction.detail.caseNo) {
+      const d = j.auction.detail;
+      out.push('진행 중인 경매도 있어요. 사건번호 ' + esc(d.caseNo) + ', 감정가 ' + (d.appraisal ? won(d.appraisal) : '미확인') + ', 최저가 ' + (d.low ? won(d.low) : '미확인') + (d.bidDate ? ', 기일은 ' + esc(d.bidDate) : '') + '입니다.');
+    }
+    if (!med && !ap.total) {
+      out.push('실거래는 최근 구간에 잡히지 않았어요. 인근 중개소에서 한 번 더 시세를 확인하시는 게 안전합니다.');
+    }
+    out.push('권리관계는 등기부와 매각물건명세서로 확인해야 정확해요.');
+    return out.join(' ');
+  }
+
+  function doLookup(q) {
+    const id = ++st.lookupId;
+    triggerUiSearch(q);
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done || st.lookupId !== id) return;
+      done = true;
+      deliver('조회에 시간이 조금 걸리네요. 화면에 결과가 뜨면 다시 물어봐 주세요.');
+    }, 15000);
+    fetch(apiBase() + '/lookup?addr=' + encodeURIComponent(q) + '&months=6', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => {
+        if (done || st.lookupId !== id) return;
+        done = true; clearTimeout(timer);
+        deliver(lookupSummry(j, q));
+      })
+      .catch(() => {
+        if (done || st.lookupId !== id) return;
+        done = true; clearTimeout(timer);
+        deliver('조회 서버에 연결하지 못했어요. 화면에서는 그대로 조회가 진행되니, 결과를 보시고 다시 물어봐 주세요.');
+      });
+  }
+
+  function deliver(html) {
+    addAI(html);
+    st.pending = false;
+    speak(html, { onDone: turnDone });
+  }
+
+  /* ------------------------------------------------------------ 대화 흐름 */
+  function handle(text, source) {
+    const t = String(text || '').trim();
+    if (!t) return;
+    /* 조회 중에 다른 질문을 하면 그 질문을 우선합니다(늦게 온 답은 버립니다). */
+    if (st.pending) { st.lookupId += 1; st.pending = false; }
+    addUser(t);
+    let r;
+    try { r = engine(t); } catch (e) { r = { type: 'say', html: '잠시 문제가 생겼어요. 다시 한 번 말씀해 주시겠어요?' }; }
+    if (r.type === 'stop') { endConvo(); return; }
+    if (r.type === 'lookup') {
+      st.pending = true;
+      addAI(r.html);
+      setStatus('spk', '주소를 조회하고 있어요…', '잠시만요');
+      speak(r.html, { onDone: () => { setStatus('spk', '건축물대장과 실거래를 확인하고 있어요…'); doLookup(r.q); } });
+      return;
+    }
+    addAI(r.html);
+    speak(r.html, { onDone: turnDone });
+  }
+
+  function turnDone() {
+    renderMicBtn();
+    if (st.convo && !st.pending && !st.speaking) {
+      setStatus('idle', '말씀하시면 바로 듣겠습니다.');
+      scheduleListen(320);
+    } else if (!st.convo) {
+      setStatus('idle', '대화가 잠시 멈춰 있어요. 마이크를 누르면 다시 이어집니다.');
+    }
+  }
+
+  function scheduleListen(ms) {
+    clearTimeout(st.listenTimer);
+    st.listenTimer = setTimeout(() => {
+      if (st.convo && !st.speaking && !st.pending && !st.listening) listen();
+    }, ms || 300);
+  }
+
+  function listen() {
+    if (!SR) {
+      setStatus('idle', '이 브라우저는 음성 인식을 지원하지 않아요. 아래에 글로 입력해 주세요.');
+      note('이 브라우저(인앱 브라우저·아이폰 사파리 등)는 음성 인식을 지원하지 않습니다. <b>아래 입력창에 글로 물어보셔도 똑같이 답해 드립니다.</b>');
+      const inp = $('#llvaInput');
+      if (inp) setTimeout(() => inp.focus(), 60);
+      return;
+    }
+    if (st.speaking || st.pending || st.listening) return;
+    let rec;
+    try { rec = new SR(); } catch (e) {
+      setStatus('idle', '마이크를 열지 못했어요. 글로 입력해 주세요.');
+      return;
+    }
+    rec.lang = 'ko-KR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    st.rec = rec;
+    rec.onstart = () => {
+      st.listening = true;
+      setStatus('lis', '듣고 있어요', '말끝에 잠깐 쉬어 주세요');
+      renderMicBtn();
+    };
+    rec.onresult = (ev) => {
+      let interim = '', fin = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+        const r = ev.results[i];
+        const txt = (r[0] && r[0].transcript) || '';
+        if (r.isFinal) fin += txt; else interim += txt;
+      }
+      if (interim) setStatus('lis', '“' + interim.trim() + '”', '듣는 중');
+      if (fin.trim()) {
+        try { rec.stop(); } catch (e) {}
+        st.listening = false;
+        handle(fin.trim(), 'voice');
+      }
+    };
+    rec.onerror = (ev) => {
+      st.listening = false;
+      const err = ev && ev.error;
+      if (err === 'aborted') return;
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        softStop('마이크 권한이 막혀 있어요. 주소창 옆 자물쇠에서 마이크를 허용하시면 음성 대화를 이어 갈 수 있어요.');
+        return;
+      }
+      if (err === 'no-speech') { scheduleListen(900); return; }
+      if (err === 'network') { softStop('음성 인식 서버에 연결하지 못했어요. 아래에 글로 입력하시면 똑같이 답해 드립니다.'); return; }
+      scheduleListen(900);
+    };
+    rec.onend = () => {
+      st.listening = false;
+      renderMicBtn();
+      if (st.convo && !st.speaking && !st.pending) scheduleListen(600);
+    };
+    try { rec.start(); } catch (e) { scheduleListen(900); }
+  }
+
+  function stopListening() {
+    if (st.rec) { try { st.rec.abort(); } catch (e) {} }
+    st.listening = false;
+  }
+
+  function softStop(msg) {
+    st.convo = false;
+    stopListening();
+    setStatus('idle', msg);
+    sysLine(msg);
+    note('음성 대화를 잠시 멈췄습니다. <b>글로 물어보셔도 똑같이 답해 드립니다.</b>');
+    const inp = $('#llvaInput');
+    if (inp) setTimeout(() => inp.focus(), 80);
+  }
+
+  function startConvo() {
+    st.convo = true;
+    note('');
+    setStatus('lis', '대화를 시작합니다');
+    if (!SR) {
+      listen(); // 안내 + 입력창 포커스
+      return;
+    }
+    listen();
+  }
+
+  function endConvo() {
+    st.convo = false;
+    st.pending = false;
+    stopListening();
+    stopSpeaking();
+    setStatus('idle', '대화를 마쳤어요. 다시 시작하시려면 마이크를 누르세요.');
+    sysLine('대화를 종료했습니다.');
+    renderMicBtn();
+  }
+
+  function bargeIn() {
+    stopSpeaking();
+    st.convo = true;
+    setStatus('lis', '네, 말씀하세요');
+    scheduleListen(60);
+  }
+
+  /* ---------------------------------------------------------------- 껍데기 */
+  function note(html) {
+    const el = $('#llvaNote');
+    if (!el) return;
+    el.innerHTML = html || '';
+    el.style.display = html ? 'block' : 'none';
+  }
+
+  function build() {
+    if ($('#llvaRoot')) return;
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'llvaFab';
+    fab.className = 'llva-fab';
+    fab.setAttribute('aria-label', '라노 AI 음성 비서 열기');
+    fab.innerHTML = '<span class="llva-fab-ic">🎙️</span><span>AI 음성 비서</span>';
+
+    const panel = document.createElement('div');
+    panel.id = 'llvaRoot';
+    panel.className = 'llva';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', '라노 AI 음성 비서');
+    panel.setAttribute('aria-modal', 'false');
+    panel.innerHTML =
+      '<div class="llva-hd">' +
+        '<div class="llva-mark">🎙️</div>' +
+        '<div class="llva-tt"><b>라노 AI 음성 비서</b><span>경매 · NPL · 시세를 옆에서 브리핑합니다</span></div>' +
+        '<button type="button" class="llva-x" id="llvaClose" aria-label="닫기">✕</button>' +
+      '</div>' +
+      '<div class="llva-st idle" id="llvaStatus"><span class="llva-dot"></span><span class="llva-mid">버튼을 누르면 대화가 시작됩니다.</span></div>' +
+      '<div class="llva-body" id="llvaBody" aria-live="polite"></div>' +
+      '<div class="llva-ctrl">' +
+        '<button type="button" class="llva-cbtn pri" id="llvaMic">🎤 듣기 시작</button>' +
+        '<button type="button" class="llva-cbtn" id="llvaRepeat">🔊 다시 듣기</button>' +
+        '<button type="button" class="llva-cbtn" id="llvaEnd">⏹ 대화 종료</button>' +
+      '</div>' +
+      '<form class="llva-in" id="llvaForm" autocomplete="off">' +
+        '<input id="llvaInput" type="text" placeholder="글로 물어보셔도 됩니다 (예: 대치동 시세)" aria-label="질문 입력" />' +
+        '<button type="submit" aria-label="질문 보내기">➤</button>' +
+      '</form>' +
+      '<div class="llva-note" id="llvaNote" style="display:none"></div>';
+
+    document.body.appendChild(fab);
+    document.body.appendChild(panel);
+    if (PAGE === 'pro') document.body.classList.add('llva-pro');
+
+    const intro = document.createElement('div');
+    intro.className = 'llva-intro';
+    intro.innerHTML = '<p>안녕하세요, <b>라노 AI 음성 비서</b>입니다. 옆에서 브리핑하듯 말씀드릴게요.</p>'
+      + '<p>“오늘 추천 물건”, “강남구 대치동 분석해줘”, “말소기준권리가 뭐야”, “임장 체크포인트”처럼 말씀하시면 됩니다.</p>'
+      + '<div class="llva-chips">'
+      + '<button type="button" class="llva-chip" data-q="오늘 추천 물건">오늘 추천 물건</button>'
+      + '<button type="button" class="llva-chip" data-q="말소기준권리가 뭐야?">말소기준권리</button>'
+      + '<button type="button" class="llva-chip" data-q="임장 체크포인트 알려줘">임장 체크포인트</button>'
+      + '<button type="button" class="llva-chip" data-q="정회원은 얼마야?">이용 요금</button>'
+      + '</div>';
+    $('#llvaBody').appendChild(intro);
+
+    fab.addEventListener('click', open);
+    $('#llvaClose').addEventListener('click', close);
+    $('#llvaEnd').addEventListener('click', endConvo);
+    $('#llvaRepeat').addEventListener('click', repeat);
+    $('#llvaMic').addEventListener('click', () => {
+      if (st.speaking) { bargeIn(); return; }
+      if (st.listening) { stopListening(); st.convo = false; setStatus('idle', '잠시 멈췄어요. 마이크를 다시 누르면 이어집니다.'); renderMicBtn(); return; }
+      st.convo = true;
+      listen();
+    });
+    $('#llvaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('#llvaInput');
+      const v = inp ? String(inp.value || '').trim() : '';
+      if (!v) return;
+      inp.value = '';
+      st.convo = st.convo || false;
+      stopListening();
+      handle(v, 'text');
+    });
+    document.addEventListener('click', (e) => {
+      const c = e.target.closest && e.target.closest('.llva-chip');
+      if (!c) return;
+      const q = c.getAttribute('data-q');
+      if (q) { stopListening(); handle(q, 'chip'); }
+    });
+  }
+
+  function open() {
+    const panel = $('#llvaRoot');
+    const fab = $('#llvaFab');
+    if (!panel) return;
+    if (st.open) { close(); return; }
+    st.open = true;
+    panel.classList.add('open', 'llva-enter');
+    panel.style.display = 'flex';
+    if (fab) fab.style.display = 'none';
+    setTimeout(() => panel.classList.remove('llva-enter'), 260);
+    if (!st.started) {
+      st.started = true;
+      const hello = '안녕하세요, 라노 AI 음성 비서입니다. 궁금하신 주소나 매물을 편하게 말씀해 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?';
+      addAI(hello);
+      st.convo = true;
+      speak(hello, { onDone: () => { st.convo = true; scheduleListen(200); } });
+    } else {
+      st.convo = true;
+      scheduleListen(120);
+    }
+  }
+
+  function close() {
+    st.open = false;
+    const panel = $('#llvaRoot');
+    const fab = $('#llvaFab');
+    if (panel) { panel.classList.remove('open'); panel.style.display = 'none'; }
+    if (fab) fab.style.display = '';
+    st.convo = false;
+    stopListening();
+    stopSpeaking();
+  }
+
+  /* --------------------------------------------------------------- 시작 */
+  /* 라노 홈·분석기는 viewport width=1200 으로 데스크톱 화면을 통째로 보여 줍니다.
+     휴대폰에서는 1200px 레이아웃이 화면 폭에 맞춰 축소되므로,
+     비서 패널은 그 배율만큼 확대해 실제 화면에서 읽을 수 있는 크기로 맞춥니다. */
+  function viewScale() {
+    try {
+      const iw = window.innerWidth || 1200;
+      const sw = (window.screen && (window.screen.width || window.screen.availWidth)) || iw;
+      const touch = (navigator.maxTouchPoints || 0) > 0;
+      if (touch && sw > 0 && iw > sw * 1.25) return Math.min(3.4, iw / sw);
+    } catch (e) {}
+    return 1;
+  }
+
+  function layout() {
+    const vh = window.innerHeight || 800;
+    const z = viewScale();
+    const narrow = (window.innerWidth || 1200) / z <= 620;
+    let base = narrow ? 14 : 20;
+    const tb = document.querySelector('.x4-toolbar');
+    if (tb) {
+      const r = tb.getBoundingClientRect();
+      if (r && r.height) base = Math.max(base, Math.round(vh - r.top + (narrow ? 10 : 12)));
+    }
+    const fabH = narrow ? 50 : 56;
+    const panelBottom = base + fabH + 12;
+    const s = document.documentElement.style;
+    s.setProperty('--llva-z', String(z));
+    s.setProperty('--llva-r', (narrow ? 14 : 20) * z + 'px');
+    s.setProperty('--llva-fab-b', base + 'px');
+    s.setProperty('--llva-panel-b', panelBottom + 'px');
+    const availW = (window.innerWidth - 2 * (narrow ? 14 : 20) * z) / z;
+    const availH = (vh - panelBottom - 16) / z;
+    const w = Math.min(420, Math.max(300, Math.min(390, availW)));
+    const h = Math.max(300, Math.min(600, availH));
+    s.setProperty('--llva-panel-h', h + 'px');
+    const panel = $('#llvaRoot');
+    if (panel) { panel.style.width = w + 'px'; panel.style.maxWidth = 'none'; }
+  }
+
+  function boot() {
+    build();
+    try { refreshVoice(); } catch (e) {}
+    layout();
+    setTimeout(layout, 700);
+    setTimeout(layout, 1800);
+    window.addEventListener('resize', layout);
+    window.addEventListener('orientationchange', () => setTimeout(layout, 250));
+    if (!SR) note('이 브라우저는 음성 인식을 지원하지 않습니다. <b>아래 입력창에 글로 물어보셔도 똑같이 답해 드립니다.</b>');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  global.LLANO_VOICE = {
+    open: open, close: close, start: () => { if (!st.open) open(); else startConvo(); },
+    ask: (q) => { if (!st.open) open(); setTimeout(() => handle(q, 'api'), 120); },
+    end: endConvo, bargeIn: bargeIn, state: st,
+    get voiceName() { return st.voiceName; },
+    supported: !!SR
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

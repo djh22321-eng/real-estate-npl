@@ -1,0 +1,168 @@
+/* =====================================================================
+   LLANO AI 음성 비서 — 실시간 연속 대화 (index.html · analyzer.html 공용)
+   2026-12-09 · 순백 바탕 · 진녹색(#0B5F46) · 기존 명함 로고 톤 유지
+   ===================================================================== */
+.llva-fab{
+  position:fixed; right:var(--llva-r, 20px); bottom:var(--llva-fab-b, 20px); z-index:8600;
+  display:inline-flex; align-items:center; gap:9px;
+  height:56px; padding:0 20px 0 16px;
+  border:0; border-radius:999px; cursor:pointer;
+  background:linear-gradient(140deg,#0B5F46 0%,#0A4C39 100%);
+  color:#fff; font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.2px;
+  box-shadow:0 14px 34px -12px rgba(6,60,46,.72), 0 2px 8px rgba(6,60,46,.18);
+  transform:scale(var(--llva-z, 1)); transform-origin:bottom right;
+  transition:filter .16s ease, box-shadow .2s ease;
+}
+.llva-fab:hover{filter:brightness(1.06); box-shadow:0 18px 40px -12px rgba(6,60,46,.78)}
+.llva-fab .llva-fab-ic{font-size:21px; line-height:1; position:relative; display:inline-block}
+.llva-fab::after{
+  content:''; position:absolute; inset:-3px; border-radius:999px;
+  border:1.5px solid rgba(11,95,70,.45); animation:llvaPulse 2.6s infinite; pointer-events:none;
+}
+@keyframes llvaPulse{0%{transform:scale(.97);opacity:.75}70%{transform:scale(1.12);opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.llva-fab::after{animation:none}}
+
+/* ---------------- 패널 ---------------- */
+.llva{
+  position:fixed; right:var(--llva-r, 20px); bottom:var(--llva-panel-b, 88px); z-index:8610;
+  width:390px; max-width:calc(100vw - 32px);
+  height:var(--llva-panel-h, 600px);
+  display:none; flex-direction:column;
+  background:#fff; border:1px solid #DDE3EA; border-radius:18px; overflow:hidden;
+  box-shadow:0 30px 70px -28px rgba(8,19,32,.55), 0 4px 14px rgba(8,19,32,.08);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+  color:#0F172A;
+  transform:scale(var(--llva-z, 1)); transform-origin:bottom right;
+}
+.llva.open{display:flex}
+.llva.llva-enter{animation:llvaIn .18s ease both}
+@keyframes llvaIn{from{opacity:0}to{opacity:1}}
+
+.llva-hd{
+  display:flex; align-items:center; gap:10px; padding:13px 14px 12px;
+  background:linear-gradient(140deg,#0B5F46 0%,#0A4C39 100%); color:#fff;
+}
+.llva-hd .llva-mark{
+  width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); font-size:17px; flex:none;
+}
+.llva-hd .llva-tt{flex:1; min-width:0}
+.llva-hd .llva-tt b{display:block; font-size:14.5px; font-weight:900; letter-spacing:-.3px}
+.llva-hd .llva-tt span{display:block; font-size:11.5px; color:#CBE7D9; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.llva-x{
+  width:30px; height:30px; border-radius:9px; border:1px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.08); color:#fff; font-size:15px; line-height:1; cursor:pointer; flex:none;
+}
+.llva-x:hover{background:rgba(255,255,255,.18)}
+
+/* 상태 */
+.llva-st{
+  display:flex; align-items:center; gap:8px; padding:8px 14px;
+  background:#F1F7F3; border-bottom:1px solid #DCE9E1;
+  font-size:12px; font-weight:700; color:#0B5F46; min-height:34px;
+}
+.llva-st .llva-dot{width:8px; height:8px; border-radius:50%; background:#0B5F46; flex:none}
+.llva-st.lis .llva-dot{background:#E11D48; animation:llvaBlink 1s infinite}
+.llva-st.spk .llva-dot{background:#0B5F46; animation:llvaBlink 1.2s infinite}
+.llva-st.idle .llva-dot{background:#94A3B8}
+@keyframes llvaBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.llva-st .llva-mid{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.llva-st em{font-style:normal; font-size:11px; color:#5B7268; font-weight:700}
+
+/* 대화 본문 */
+.llva-body{
+  flex:1; overflow-y:auto; padding:14px 13px 10px; background:#FBFCFB;
+  display:flex; flex-direction:column; gap:9px; scroll-behavior:smooth;
+}
+.llva-row{display:flex; gap:7px; align-items:flex-end; max-width:100%}
+.llva-row.me{justify-content:flex-end}
+.llva-av{
+  width:26px; height:26px; border-radius:9px; flex:none; display:grid; place-items:center;
+  background:#E7F3EC; border:1px solid #CFE2D5; font-size:13px;
+}
+.llva-b{
+  max-width:80%; padding:10px 12px; border-radius:13px; font-size:13.3px; line-height:1.66;
+  letter-spacing:-.1px; word-break:keep-all; overflow-wrap:anywhere;
+}
+.llva-row.ai .llva-b{background:#fff; border:1px solid #E3E9E6; border-bottom-left-radius:5px; color:#16241C; box-shadow:0 1px 2px rgba(8,19,32,.04)}
+.llva-row.me .llva-b{background:#0B5F46; border:1px solid #0B5F46; color:#fff; border-bottom-right-radius:5px}
+.llva-b b{color:#0A4C39; font-weight:900}
+.llva-row.me .llva-b b{color:#fff}
+.llva-b .llva-mono{font-variant-numeric:tabular-nums}
+.llva-b ul{margin:6px 0 0; padding-left:16px}
+.llva-b li{margin:2px 0}
+.llva-sys{
+  align-self:center; font-size:11.5px; color:#64748B; background:#EEF2F0; border:1px solid #E1E8E4;
+  padding:5px 10px; border-radius:999px; max-width:92%; text-align:center; line-height:1.5;
+}
+.llva-typing{display:inline-flex; gap:3px; align-items:center; height:14px}
+.llva-typing i{width:5px; height:5px; border-radius:50%; background:#7EA793; animation:llvaT 1s infinite}
+.llva-typing i:nth-child(2){animation-delay:.15s}
+.llva-typing i:nth-child(3){animation-delay:.3s}
+@keyframes llvaT{0%,100%{opacity:.35; transform:translateY(0)}50%{opacity:1; transform:translateY(-3px)}}
+
+/* 시작 안내 카드 */
+.llva-intro{background:#fff; border:1px solid #E3E9E6; border-radius:13px; padding:12px 13px}
+.llva-intro p{margin:0 0 8px; font-size:12.8px; line-height:1.65; color:#334155}
+.llva-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+.llva-chip{
+  border:1px solid #CFE2D5; background:#F3F9F5; color:#0B5F46; border-radius:999px;
+  padding:6px 10px; font-size:11.8px; font-weight:800; cursor:pointer; font-family:inherit;
+}
+.llva-chip:hover{background:#E7F3EC; border-color:#A7D3B8}
+
+/* 조작부 */
+.llva-ctrl{display:flex; gap:7px; padding:8px 12px 0; background:#fff; border-top:1px solid #EEF2F0}
+.llva-cbtn{
+  flex:1; height:40px; border-radius:11px; border:1px solid #CFE2D5; background:#fff;
+  color:#0B5F46; font-size:12.6px; font-weight:800; cursor:pointer; font-family:inherit;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;
+  transition:background .15s ease, border-color .15s ease;
+}
+.llva-cbtn:hover{background:#F3F9F5}
+.llva-cbtn.pri{background:#0B5F46; border-color:#0B5F46; color:#fff}
+.llva-cbtn.pri:hover{background:#0A4C39}
+.llva-cbtn.off{opacity:.45; pointer-events:none}
+.llva-cbtn.alarm{background:#FEF2F2; border-color:#F5C2C7; color:#B42318}
+.llva-cbtn.alarm:hover{background:#FDE8E8}
+
+/* 입력 */
+.llva-in{display:flex; gap:7px; padding:9px 12px 11px; background:#fff}
+.llva-in input{
+  flex:1; min-width:0; height:42px; border:1px solid #D7DEE4; border-radius:11px; padding:0 12px;
+  font-size:13px; font-family:inherit; color:#0F172A; background:#FBFCFB;
+}
+.llva-in input:focus{outline:2px solid #9CC9AE; outline-offset:-1px; border-color:#7EA793; background:#fff}
+.llva-in button{
+  width:52px; height:42px; border-radius:11px; border:0; background:#0B5F46; color:#fff;
+  font-size:16px; cursor:pointer; flex:none;
+}
+.llva-in button:hover{background:#0A4C39}
+.llva-note{font-size:11px; color:#6B7C74; padding:0 14px 9px; background:#fff; line-height:1.5}
+.llva-note b{color:#B45309}
+
+/* 발표(말하는 중) 표시 */
+.llva-eq{display:inline-flex; gap:2px; align-items:flex-end; height:12px; margin-right:5px}
+.llva-eq i{width:3px; background:#0B5F46; border-radius:2px; height:4px; animation:llvaEq .9s infinite ease-in-out}
+.llva-eq i:nth-child(2){animation-delay:.12s}
+.llva-eq i:nth-child(3){animation-delay:.24s}
+.llva-eq i:nth-child(4){animation-delay:.36s}
+@keyframes llvaEq{0%,100%{height:4px}50%{height:11px}}
+
+/* 좁은 화면 */
+@media (max-width:620px){
+  .llva-fab{height:50px; padding:0 16px 0 13px; font-size:13.5px}
+  .llva-fab .llva-fab-ic{font-size:19px}
+  .llva{border-radius:16px}
+  .llva-b{font-size:13px}
+}
+@media (max-height:520px){
+  .llva{height:calc(100vh - 92px)}
+}
+
+/* analyzer.html: 오른쪽 아래 토스트가 비서 버튼을 가리지 않게 */
+body.llva-pro .toast-wrap{bottom:88px!important}
+
+@media print{
+  .llva,.llva-fab{display:none!important}
+}
