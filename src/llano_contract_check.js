@@ -644,7 +644,7 @@
     if (b.ok) {
       if (trim(b.mainPurps) || num(b.totArea)) st.checks.b1 = true;
       if (b.useAprDay) st.checks.b2 = true;
-      if (b.zones && b.zones.length) st.checks.b4 = true;
+      if ((b.zones && b.zones.length) || trim(st.facts.zone)) st.checks.b4 = true;
     }
     if (p && (p.jibuk || num(p.pricePerM2))) st.checks.b7 = true;
     paintChecks();
@@ -670,6 +670,7 @@
     }
     if (id === 'b4') {
       if (b.ok && b.zones && b.zones.length) return { cls: 'ok', t: b.zones.join('·') };
+      if (trim(st.facts.zone)) return { cls: 'ok', t: trim(st.facts.zone) };
       return null;
     }
     if (id === 'b6') {
