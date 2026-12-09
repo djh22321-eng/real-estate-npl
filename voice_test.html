@@ -22,7 +22,7 @@
   <button id="t3" class="ghost">③ 상태 새로 읽기</button>
 </p>
 <pre id="out">대기 중…</pre>
-<script src="./src/llano_voice_assistant_rt_test.js?v=rt1" defer></script>
+<script src="./src/llano_voice_assistant_rt_test.js?v=rt3" defer></script>
 <script>
 var out = document.getElementById('out');
 function show(){ out.textContent = JSON.stringify({ voice: !!(window.LLANO_VOICE), supported: window.LLANO_VOICE && window.LLANO_VOICE.supported, rt: window.LLANO_VOICE && window.LLANO_VOICE.rt && window.LLANO_VOICE.rt.supported(), test: window.__LLANO_RT_TEST || null, state: window.LLANO_VOICE && window.LLANO_VOICE.rt ? (function(){ var s = window.LLANO_VOICE.rt.state; return { on:s.on, ready:s.ready, connecting:s.connecting, model:s.model, voice:s.voice, sessionId:s.sessionId, lastError:s.lastError, micOk:s.micOk }; })() : null }, null, 2); }
