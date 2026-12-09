@@ -453,6 +453,9 @@
           if (ev.type === 'error') t.errors.push(JSON.stringify(ev.error || {}).slice(0, 200));
         };
         pc.ontrack = (ev) => { t.track = !!ev.streams[0]; };
+        t.iceCands = 0; t.iceErrors = [];
+        pc.addEventListener('icecandidate', (ev) => { if (ev.candidate) t.iceCands += 1; });
+        pc.addEventListener('icecandidateerror', (ev) => { t.iceErrors.push((ev.errorCode || '') + ':' + (ev.url || '')); });
         try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch (e) {}
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
@@ -466,6 +469,9 @@
         if (!sr.ok) { t.sdpErr = (await sr.text()).slice(0, 300); t.done = true; return; }
         const answerSdp = await sr.text();
         t.answerSections = answerSdp.split('\r\n').filter(function (l) { return /^m=|^a=group|^a=sctp|^a=mid/.test(l); }).join(' | ').slice(0, 300);
+        t.answerCands = (answerSdp.match(/a=candidate:/g) || []).length;
+        t.offerMlines = osdp.split('\r\n').filter(function (l) { return /^m=/.test(l); }).join(' | ');
+        t.gather = pc.iceGatheringState;
         await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp });
         t.connected = true;
         setTimeout(function () {
