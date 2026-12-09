@@ -2,7 +2,7 @@
    · 화면 껍데기(HTML·아이콘·매니페스트)만 캐시해 오프라인에서도 열립니다.
    · 세 사업의 실시간 데이터(llano-api)는 캐시하지 않고 항상 네트워크에서 새로 받습니다.
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다. */
-const CACHE = 'llano-ceo-v1';
+const CACHE = 'llano-ceo-v2';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
