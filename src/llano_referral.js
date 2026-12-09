@@ -7,6 +7,9 @@
    · 정회원은 「내 초대 링크 복사 · 카톡 공유하기」로 동료(투자자·중개사)를 부르고,
      동료의 첫 달 결제가 확인되면 내 이용 기간이 +10일 늘어납니다.
    · 초대코드는 회원코드에서 나옵니다(LN-MEM-7K2P → LN-7K2P).
+   · 2026-12-10: 화면 좌측 하단에 떠 있던 플로팅 버튼(🎁 지인 초대 15,000원 / 🎁 내 초대 +10일)을
+     제거했습니다. 초대 입구는 ① 상단 헤더 '🎁 지인 초대' ② 모바일 ☰ 메뉴 항목
+     ③ 로그인·정회원 창 안의 초대 블록 세 곳만 남깁니다. 다시 띄우지 마세요.
    · 서버(llano-api)의 /ref/check · /ref/me 와 짝을 이룹니다.
    ========================================================================== */
 (function (global) {
@@ -152,11 +155,6 @@
       '.lref-inmodal p{margin:0;font-size:12.4px;line-height:1.65;color:#065F46;font-weight:700}',
       '.lref-inmodal .lref-link{margin:8px 0 2px}',
       '@media(max-width:780px){.lref-head{display:none!important}','  #lrefNav{display:block!important;color:#047857!important;font-weight:900}}',
-      '.lref-fab{position:fixed;left:16px;bottom:22px;z-index:8500;display:inline-flex;align-items:center;gap:6px;',
-      '  padding:10px 14px;border-radius:999px;border:2px solid #047857;background:#fff;color:#065F46;',
-      '  font-weight:900;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 12px 28px -14px rgba(4,120,87,.85);',
-      '  -webkit-tap-highlight-color:transparent}',
-      '.lref-fab:hover{background:#ECFDF5}',
       '.lref-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);z-index:9100;',
       '  display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto;font-family:inherit}',
       '.lref-modal{width:min(520px,96vw);background:#fff;border-radius:16px;border:1.5px solid #A7F3D0;',
@@ -185,7 +183,7 @@
       '  padding:11px 16px;border-radius:12px;font-weight:800;font-size:13.5px;opacity:0;pointer-events:none;transition:.24s;',
       '  z-index:9999;max-width:88vw;text-align:center;line-height:1.5}',
       '.lref-toast.on{opacity:1;transform:translate(-50%,0)}',
-      '@media(max-width:560px){.lref-fab{font-size:12.4px;padding:9px 12px;left:12px;bottom:16px}.lref-link .url{flex:1 1 100%}}'
+      '@media(max-width:560px){.lref-link .url{flex:1 1 100%}}'
     ].join('\n');
     DOC.head.appendChild(st);
   }
@@ -298,7 +296,7 @@
 
   function loadMine() {
     STATE.code = myCode();
-    if (!STATE.code) { STATE.loaded = true; paintFab(); return; }
+    if (!STATE.code) { STATE.loaded = true; return; }
     global.fetch(apiBase() + '/ref/me?code=' + encodeURIComponent(STATE.code), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -308,11 +306,10 @@
           STATE.extendDays = Number(d.extendDays) || 10;
           STATE.expireAt = d.expireAt || null;
         } else { STATE.error = 'STATUS'; }
-        paintFab();
         paintHeader();
         if (DOC.getElementById('lrefMask')) paintModal();
       })
-      .catch(function () { STATE.loaded = true; STATE.error = 'OFFLINE'; paintFab(); if (DOC.getElementById('lrefMask')) paintModal(); });
+      .catch(function () { STATE.loaded = true; STATE.error = 'OFFLINE'; if (DOC.getElementById('lrefMask')) paintModal(); });
   }
 
   /* ── 상단 헤더 「💎 정회원」 바로 옆 + 모바일 메뉴 안 초대 버튼 ── */
@@ -373,20 +370,6 @@
       if (!body || body.querySelector('.lref-inmodal')) continue;
       body.insertAdjacentHTML('beforeend', '<div class="lref-inmodal">' + inviteBlockHTML() + '</div>');
     }
-  }
-
-  function paintFab() {
-    var el = DOC.getElementById('lrefFab');
-    if (!el) {
-      el = DOC.createElement('button');
-      el.id = 'lrefFab';
-      el.type = 'button';
-      el.className = 'lref-fab';
-      el.setAttribute('data-lref', 'open');
-      DOC.body.appendChild(el);
-    }
-    el.innerHTML = isMember() ? '🎁 내 초대 <b style="color:#047857">+10일</b>' : '🎁 지인 초대 15,000원';
-    el.setAttribute('aria-label', isMember() ? '내 초대 링크와 적립 현황 열기' : '지인 초대 할인 안내 열기');
   }
 
   function modalHTML() {
@@ -486,7 +469,7 @@
   DOC.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeModal(); });
   /* 정회원이 막 열렸을 때(접수증에서 승인) 초대 버튼과 현황을 바로 새로 그립니다. */
   DOC.addEventListener('llano:auth', function () {
-    try { STATE.loaded = false; loadMine(); paintFab(); } catch (e) { /* 무시 */ }
+    try { STATE.loaded = false; loadMine(); } catch (e) { /* 무시 */ }
   });
 
   /* ────────────────────────────────── 시작 ───────────────────────────────── */
@@ -494,7 +477,6 @@
     css();
     wrapFetch();
     mountHeader();
-    paintFab();
     var fromUrl = refFromUrl();
     if (fromUrl) { remember(fromUrl); ls(LS_HIDE, null); }
     var code = fromUrl || stored();
@@ -518,7 +500,7 @@
   }
   if (DOC.readyState === 'loading') DOC.addEventListener('DOMContentLoaded', boot);
   else boot();
-  global.setTimeout(function () { try { wrapFetch(); mountHeader(); paintFab(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 1400);
-  global.setInterval(function () { try { mountHeader(); paintFab(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 900);
+  global.setTimeout(function () { try { wrapFetch(); mountHeader(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 1400);
+  global.setInterval(function () { try { mountHeader(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 900);
   global.setTimeout(function () { try { loadMine(); } catch (e) { /* 무시 */ } }, 3000);
 })(typeof window !== 'undefined' ? window : globalThis);
