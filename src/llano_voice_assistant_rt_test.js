@@ -148,6 +148,10 @@
         RT.lastError = 'mic:' + String((e && e.name) || e);
       }
       RT.micOk = micOk;
+      /* GA /v1/realtime/calls 는 오디오 섹션이 반드시 있어야 합니다 — 마이크가 막혀도 recvonly 로 넣습니다. */
+      try {
+        if (!RT.pc.getTransceivers().length) RT.pc.addTransceiver('audio', { direction: 'sendrecv' });
+      } catch (e) {}
 
       RT.dc = RT.pc.createDataChannel('oai-events');
       RT.dc.addEventListener('message', (e) => {
@@ -162,7 +166,7 @@
       await RT.pc.setLocalDescription(offer);
       let sdpRes = null;
       try {
-        sdpRes = await fetch('https://api.openai.com/v1/realtime?model=' + encodeURIComponent(RT.model), {
+        sdpRes = await fetch('https://api.openai.com/v1/realtime/calls', {
           method: 'POST',
           body: offer.sdp,
           headers: { Authorization: 'Bearer ' + RT.token, 'Content-Type': 'application/sdp' }
@@ -419,9 +423,10 @@
           if (ev.type === 'error') t.errors.push(JSON.stringify(ev.error || {}).slice(0, 200));
         };
         pc.ontrack = (ev) => { t.track = !!ev.streams[0]; };
+        try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch (e) {}
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        const sr = await fetch('https://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model), {
+        const sr = await fetch('https://api.openai.com/v1/realtime/calls', {
           method: 'POST', body: offer.sdp, headers: { Authorization: 'Bearer ' + j.clientSecret.value, 'Content-Type': 'application/sdp' }
         });
         t.sdpStatus = sr.status;
@@ -1565,6 +1570,7 @@
 
   function boot() {
     build();
+    try { renderMicBtn(); } catch (e) {}
     try { refreshVoice(); } catch (e) {}
     layout();
     setTimeout(layout, 700);
