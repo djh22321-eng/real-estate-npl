@@ -79,6 +79,7 @@
     bldgPick: '', type: 'sale',
     facts: {},          // key → 문자열(사용자가 고친 값)
     factAuto: {},       // key → true(대장에서 채운 값)
+    factSrc: {},        // key → 출처 배지 문구
     checks: {},         // id → true
     memos: {},          // id → 글
     memoOpen: {},
@@ -403,9 +404,26 @@
     });
   }
 
+  function shortName(b, u) {
+    if (b && b.ok) {
+      var nm = trim(b.name);
+      if (b.ambiguous) {
+        var list = (b.names || []).filter(Boolean);
+        if (list.length) {
+          var head = list.slice(0, 2).join(' · ');
+          var rest = (b.buildingCount || list.length) - 2;
+          return head + (rest > 0 ? ' 외 ' + rest + '동' : '');
+        }
+        return '같은 지번 ' + (b.buildingCount || '여러') + '동';
+      }
+      return nm || trim(u && u.unitBldNm) || '대장에 건물명 없음';
+    }
+    return '';
+  }
+
   function fillFromResult() {
     var b = st.bldg || {}, g = st.geo || {}, u = st.unit || {}, p = st.parcel || {};
-    var F = st.facts, A = st.factAuto;
+    var F = st.facts, A = st.factAuto, S = st.factSrc;
 
     /* 소재지 — 대장 표시 지번이 있으면 그것을, 없으면 주소 해석 결과로 만듭니다. */
     var jibun = '';
@@ -419,30 +437,31 @@
     else if (!F.road && doc.getElementById('ccAddr')) { /* keep */ }
 
     if (b.ok) {
-      F.bname = trim(b.name) || trim(u.unitBldNm) || (b.ambiguous ? '같은 지번에 ' + (b.buildingCount || '여러') + '동' : '대장에 건물명 없음');
+      F.bname = shortName(b, u);
       F.purps = trim(b.mainPurps) + (b.etcPurps ? ' / ' + trim(b.etcPurps) : '');
       if (!trim(F.purps)) F.purps = '대장에 용도 미기재';
       F.strct = trim(b.strct);
       F.useApr = ymd8(b.useAprDay);
       var plat = num(b.platAreaAll) || num(b.platArea);
-      F.plat = plat ? m2(plat) + ' (' + pyeong(plat) + ')' : '';
+      if (plat) { F.plat = m2(plat) + ' (' + pyeong(plat) + ')'; S.plat = '대장 자동 확인'; A.plat = true; }
+      else if (p && num(p.area)) { F.plat = m2(p.area) + ' (' + pyeong(p.area) + ')'; S.plat = '브이월드 필지면적'; A.plat = true; }
       F.tot = num(b.totArea) ? m2(b.totArea) + ' (' + pyeong(b.totArea) + ')' : (num(b.totDongTotArea) ? m2(b.totDongTotArea) : '');
       F.floors = (b.grndFlrCnt || b.ugrndFlrCnt) ? ('지상 ' + (b.grndFlrCnt || 0) + '층' + (b.ugrndFlrCnt ? ' · 지하 ' + b.ugrndFlrCnt + '층' : '')) : '';
       F.hh = b.hhldCnt ? fmt(b.hhldCnt) + '세대' : (b.hoCnt ? fmt(b.hoCnt) + '호' : (b.dongCount ? b.dongCount + '동' : ''));
       var bc = num(b.bcRatAll) || num(b.bcRat), vl = num(b.vlRatAll) || num(b.vlRat);
       F.bcvl = (bc ? '건폐율 ' + bc + '%' : '') + (bc && vl ? ' · ' : '') + (vl ? '용적률 ' + vl + '%' : '');
       if (b.zones && b.zones.length) F.zone = b.zones.join(' · ');
-      A.bname = A.purps = A.strct = A.useApr = A.plat = A.tot = A.floors = A.hh = A.bcvl = A.zone = true;
+      A.bname = A.purps = A.strct = A.useApr = A.tot = A.floors = A.hh = A.bcvl = A.zone = true;
+      ['bname', 'purps', 'strct', 'useApr', 'tot', 'floors', 'hh', 'bcvl', 'zone'].forEach(function (k) { S[k] = '대장 자동 확인'; });
     }
     if (u.ok && num(u.unitArea)) {
       F.unitA = m2(u.unitArea) + ' (' + pyeong(u.unitArea) + ')' + (u.unitBldNm ? ' · ' + trim(u.unitBldNm) + ' ' + trim(u.dongNm || '') + ' ' + trim(u.hoNm || '') : '');
-      A.unitA = true;
+      A.unitA = true; S.unitA = '대장 전유부';
     }
-    if (p && p.jibuk) { F.jibuk = trim(p.jibuk) + (num(p.area) ? ' · 필지 ' + m2(p.area) : ''); A.jibuk = true; }
+    if (p && p.jibuk) { F.jibuk = trim(p.jibuk) + (num(p.area) ? ' · 필지 ' + m2(p.area) : ''); A.jibuk = true; S.jibuk = '브이월드 토지특성'; }
     if (p && num(p.pricePerM2)) {
-      var total = num(p.area) ? Math.round(num(p.pricePerM2) * num(p.area)) : 0;
-      F.gongsi = fmt(p.pricePerM2) + '원/㎡' + (p.priceYear ? ' (' + p.priceYear + '년 기준)' : '') + (total ? ' · 필지 ' + won(total, 'eok') : '');
-      A.gongsi = true;
+      F.gongsi = fmt(p.pricePerM2) + '원/㎡' + (p.priceYear ? ' (' + p.priceYear + '년 기준)' : '');
+      A.gongsi = true; S.gongsi = '브이월드 개별공시지가';
     }
     paintFacts();
   }
@@ -460,7 +479,7 @@
       var src = $('[data-src="' + f.k + '"]', host);
       if (src) {
         if (f.manual) { src.className = 'cc-fs manual'; src.textContent = st.facts[f.k] ? '직접 입력한 값' : '자동 조회 항목이 아닙니다 — 직접 확인'; }
-        else if (st.factAuto[f.k] && (st.facts[f.k] || '')) { src.className = 'cc-fs auto'; src.textContent = '대장 자동 확인'; }
+        else if (st.factAuto[f.k] && (st.facts[f.k] || '')) { src.className = 'cc-fs auto'; src.textContent = st.factSrc[f.k] || '대장 자동 확인'; }
         else { src.className = 'cc-fs'; src.textContent = ''; }
       }
     }
@@ -477,7 +496,7 @@
     var bits = [];
     if (result.bldg && result.bldg.ok) {
       if (result.bldg.ambiguous) {
-        var names = (result.bldg.names || []).slice(0, 4);
+        var names = (result.bldg.names || []).slice(0, 3);
         bits.push('같은 지번에 건물 <b>' + (result.bldg.buildingCount || '여러') + '동</b> — ' + esc(names.join(' · ')) + (names.length < (result.bldg.names || []).length ? ' 외' : '') + ' (한 동만 계약하는 경우 대장 원본에서 해당 동을 확인하세요)');
       }
     }
@@ -552,7 +571,7 @@
     var head = '';
     if (b.ok) {
       var kind = b.nonResidential ? '비주거(상업·업무)' : '주거용';
-      head = '✅ <b>대장 확인 완료</b> — ' + esc(trim(b.name) || (u && u.unitBldNm) || '건물명 없음') + ' · ' + esc(b.mainPurps || '용도 미기재') + ' · ' + kind;
+      head = '✅ <b>대장 확인 완료</b> — ' + esc(shortName(b, u) || '건물명 없음') + ' · ' + esc(b.mainPurps || '용도 미기재') + ' · ' + kind;
       if (num(b.totArea)) lines.push('연면적 ' + m2(b.totArea) + (num(b.platAreaAll || b.platArea) ? ' · 대지 ' + m2(b.platAreaAll || b.platArea) : '') + (b.useAprDay ? ' · 사용승인 ' + ymd8(b.useAprDay) : ''));
       if (b.zones && b.zones.length) lines.push('용도지역 ' + b.zones.join(' · '));
       lines = lines.concat(bldgExtra({ bldg: b }));

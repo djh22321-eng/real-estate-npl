@@ -155,11 +155,11 @@
 .ccp-title{font-size:17px;font-weight:900;letter-spacing:-.04em;margin:9px 0 3px}
 .ccp-sub{font-size:10.4px;font-weight:700;color:#475569}
 .ccp table{width:100%;border-collapse:collapse;margin-top:7px;table-layout:fixed}
-.ccp table th,.ccp table td{border:1px solid #CBD5E1;padding:3.4px 6px;text-align:left;vertical-align:top;font-size:10.6px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.ccp table th,.ccp table td{border:1px solid #CBD5E1;padding:2.8px 5.5px;text-align:left;vertical-align:top;font-size:10.6px;line-height:1.48;word-break:keep-all;overflow-wrap:break-word}
 .ccp table th{background:#F1F5F9;font-weight:900;color:#334155;width:96px}
-.ccp h2{font-size:12px;font-weight:900;margin:11px 0 4px;padding-bottom:3px;border-bottom:1px solid #0F172A;display:flex;justify-content:space-between;gap:8px}
+.ccp h2{font-size:12px;font-weight:900;margin:9px 0 3px;padding-bottom:3px;border-bottom:1px solid #0F172A;display:flex;justify-content:space-between;gap:8px;break-after:avoid;page-break-after:avoid}
 .ccp h2 span{font-size:10px;font-weight:800;color:#475569}
-.ccp-chk{display:flex;align-items:flex-start;gap:6px;font-size:10.6px;line-height:1.5;margin:2.4px 0;word-break:keep-all}
+.ccp-chk{display:flex;align-items:flex-start;gap:6px;font-size:10.6px;line-height:1.48;margin:1.8px 0;word-break:keep-all}
 .ccp-chk i{flex:none;width:9px;height:9px;border:1px solid #64748B;margin-top:3px;display:inline-block}
 .ccp-chk i.on{background:#047857;border-color:#047857}
 .ccp-chk b{font-weight:800}
@@ -167,9 +167,9 @@
 .ccp-cols{columns:2;column-gap:14px}
 .ccp-warn{border:1px solid #F59E0B;background:#FFFBEB;padding:6px 8px;margin-top:7px;font-size:10.4px;font-weight:800;color:#92400E;line-height:1.55;break-inside:avoid}
 .ccp-clauses{margin-top:2px}
-.ccp-clauses p{font-size:11px;line-height:1.7;margin:0 0 3px;word-break:keep-all;overflow-wrap:break-word}
-.ccp-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;border:1px solid #0F172A;padding:9px 10px}
+.ccp-clauses p{font-size:10.9px;line-height:1.62;margin:0 0 2.6px;word-break:keep-all;overflow-wrap:break-word}
+.ccp-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;border:1px solid #0F172A;padding:8px 10px;break-inside:avoid;page-break-inside:avoid}
 .ccp-sign div{font-size:10.4px;font-weight:800;color:#334155;line-height:1.9}
 .ccp-sign u{text-decoration:none;border-bottom:1px solid #94A3B8;display:inline-block;min-width:82px}
-.ccp-foot{margin-top:9px;padding-top:6px;border-top:1px solid #CBD5E1;font-size:9.4px;font-weight:700;color:#64748B;line-height:1.6}
+.ccp-foot{margin-top:7px;padding-top:5px;border-top:1px solid #CBD5E1;font-size:9.2px;font-weight:700;color:#64748B;line-height:1.55}
 .ccp-foot b{color:#334155}
