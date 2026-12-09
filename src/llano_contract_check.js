@@ -408,6 +408,8 @@
     if (b && b.ok) {
       var nm = trim(b.name);
       if (b.ambiguous) {
+        /* 동·호를 넣어 조회했으면 그 호가 있는 건물을 먼저 보여 줍니다. */
+        if (u && u.ok && u.unitBldNm) return trim(u.unitBldNm) + ' ' + trim(u.dongNm || '') + ' ' + trim(u.hoNm || '');
         var list = (b.names || []).filter(Boolean);
         if (list.length) {
           var head = list.slice(0, 2).join(' · ');
@@ -472,6 +474,7 @@
       A.unitA = true; S.unitA = '대장 전유부';
     }
     if (p && p.jibuk) { F.jibuk = trim(p.jibuk) + (num(p.area) ? ' · 필지 ' + m2(p.area) : ''); A.jibuk = true; S.jibuk = '브이월드 토지특성'; }
+    if (!trim(F.zone) && p && p.useZone) { F.zone = trim(p.useZone); A.zone = true; S.zone = '브이월드 토지특성'; }
     if (!b.ok && p && num(p.area) && !F.plat) { F.plat = m2(p.area) + ' (' + pyeong(p.area) + ')'; A.plat = true; S.plat = '브이월드 필지면적'; }
     if (p && num(p.pricePerM2)) {
       F.gongsi = fmt(p.pricePerM2) + '원/㎡' + (p.priceYear ? ' (' + p.priceYear + '년 기준)' : '');
