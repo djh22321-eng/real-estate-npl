@@ -41,17 +41,22 @@
     if (eok) return comma(eok) + '억' + (man >= 500 ? ' ' + comma(man) + '만' : '');
     return comma(man) + '만';
   }
+  function commaStr(s) {
+    var parts = String(s).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
   function m2txt(v) {
     var n = num(v);
     if (!n) return '—';
     var r = Math.round(n * 10) / 10;
-    return comma(Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : r.toFixed(1)) + '㎡';
+    return commaStr(Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : r.toFixed(1)) + '㎡';
   }
   function pyeongTxt(v) {
     var n = num(v);
     if (!n) return '';
     var p = Math.round(n / PYEONG * 10) / 10;
-    return comma(Math.abs(p - Math.round(p)) < 1e-9 ? Math.round(p) : p.toFixed(1)) + '평';
+    return commaStr(Math.abs(p - Math.round(p)) < 1e-9 ? String(Math.round(p)) : p.toFixed(1)) + '평';
   }
 
   /* ───────────── 입력 나누기 ───────────── */

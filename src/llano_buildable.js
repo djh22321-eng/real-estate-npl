@@ -52,19 +52,25 @@
     var n = Math.round(num(v));
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
+  /* 소수점을 살린 채로 천단위 쉼표만 넣습니다 (183.4㎡ → 183.4㎡ · 55.5평) */
+  function commaStr(s) {
+    var parts = String(s).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
   function m2txt(v) {
     var n = num(v);
     if (!n) return '';
     var r = Math.round(n * 10) / 10;
     var s = (Math.abs(r - Math.round(r)) < 1e-9) ? String(Math.round(r)) : r.toFixed(1);
-    return comma(s) + '㎡';
+    return commaStr(s) + '㎡';
   }
   function pyeongTxt(v) {
     var n = num(v);
     if (!n) return '';
     var p = Math.round(n / PYEONG * 10) / 10;
     var s = (Math.abs(p - Math.round(p)) < 1e-9) ? String(Math.round(p)) : p.toFixed(1);
-    return comma(s) + '평';
+    return commaStr(s) + '평';
   }
   function noData(txt) { return '<span class="nodata">' + txt + '</span>'; }
 
