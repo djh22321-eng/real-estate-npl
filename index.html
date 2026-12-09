@@ -17604,8 +17604,9 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   /* LLANO 추천물건·NPL 등록 여부 — 주소의 동+번지를 대조해 실제 일치만 돌려줍니다. */
   window.LLANO_FIND_CASES = function (jibun, road) {
     try {
-      if (typeof casebook !== 'function') return [];
-      var cb = casebook() || [];
+      var cb = [];
+      if (window.DIAG5 && typeof DIAG5.casebook === 'function') cb = DIAG5.casebook() || [];
+      else if (typeof casebook === 'function') cb = casebook() || [];
       var jb = String(jibun || '').replace(/\s+/g, ' ').trim();
       var m = jb.match(/([가-힣]+(?:동|읍|면|리|가))\s*(\d+(?:-\d+)?)/);
       var dong = m ? m[1] : '', num = m ? m[2] : '';

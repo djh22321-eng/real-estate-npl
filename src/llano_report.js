@@ -749,6 +749,11 @@
     var near = items.filter(function (x) { return same.indexOf(x) < 0; });
     var scanned = num(au.scanned || au.total);
 
+    /* LLANO에 등록된 사건 — 주소(동+번지) 대조로 실제 일치만 */
+    var reg = [];
+    try { if (typeof global.LLANO_FIND_CASES === 'function') reg = global.LLANO_FIND_CASES(c.jibunAddr, c.roadAddr) || []; } catch (eR) { reg = []; }
+    var regAuc = reg.filter(function (x) { return /타경|타채|타합|타기/.test(String((x && x.caseNo) || '')); });
+
     /* ① 법원경매 */
     var auTxt;
     if (c.auction) {
@@ -763,6 +768,13 @@
           (x.bidDate ? ' · 매각기일 ' + esc(ymdP(x.bidDate)) : '') + (num(x.fails) ? ' · ' + num(x.fails) + '회 유찰' : '') +
           ' · 최저 ' + wonS(x.low) + '</span>';
       }).join('<br>');
+    } else if (regAuc.length) {
+      auTxt = '<b>LLANO 등록 사건 ' + regAuc.length + '건</b> <span class="mini">(경매마당 실시간 일치 0건 · 아래 등록 정보로 확인)</span><br>' +
+        regAuc.slice(0, 3).map(function (x) {
+          return '<b>' + esc(x.caseNo || '') + '</b> <span class="mini">' + esc(x.court || '') +
+            (x.bidDate ? ' · 매각기일 ' + esc(x.bidDate) : '') + (num(x.low) ? ' · 최저 ' + wonS(x.low) : '') + '</span>';
+        }).join('<br>') +
+        '<br><span class="mini">※ 기일·유찰은 바뀔 수 있어 대법원 경매정보에서 사건번호로 재확인하세요.</span>';
     } else if (near.length) {
       auTxt = '<b>이 지번의 사건은 조회되지 않았습니다</b> <span class="mini">(같은 지번 일치 0건 · 경매마당 ' + comma(scanned) + '건 스캔)</span>' +
         '<br><span class="mini">※ 아래는 같은 법원·도로 인근의 다른 주소 사건입니다 — 이 물건의 경매가 아닙니다.<br>' +
@@ -793,20 +805,20 @@
     }
 
     /* ③ NPL·LLANO 등록 */
-    var reg = [];
-    try { if (typeof global.LLANO_FIND_CASES === 'function') reg = global.LLANO_FIND_CASES(c.jibunAddr, c.roadAddr) || []; } catch (eR) { reg = []; }
     var npls = (j.npl && (j.npl.items || (j.npl.ok === false ? [] : [j.npl]))) || [];
+    var regNpl = reg.filter(function (x) { return regAuc.indexOf(x) < 0; });
     var nplTxt;
     if (npls.length) {
       nplTxt = npls.slice(0, 3).map(function (x) {
         return '<b>' + esc(x.name || x.caseNo || 'NPL 물건') + '</b> <span class="mini">' + esc(x.company || x.court || '') + (x.balance ? ' · 채권 ' + wonS(x.balance) : '') + '</span>';
       }).join('<br>');
-    } else if (reg.length) {
-      nplTxt = reg.slice(0, 3).map(function (x) {
+    } else if (regNpl.length) {
+      nplTxt = regNpl.slice(0, 3).map(function (x) {
         return '<b>' + esc(x.caseNo || '') + '</b> <span class="mini">' + esc(x.court || '') + (x.name ? ' · ' + esc(String(x.name).slice(0, 34)) : '') + (x.bidDate ? ' · 기일 ' + esc(x.bidDate) : '') + '</span>';
       }).join('<br>');
     } else {
-      nplTxt = noData('없음 — LLANO 등록 추천물건·NPL에 이 주소 없음 (조회 시점 기준)');
+      nplTxt = noData('없음 — NPL(채권) 등록 없음') +
+        (regAuc.length ? '<br><span class="mini">이 주소의 LLANO 등록 경매 사건 ' + regAuc.length + '건은 위 <b>법원경매</b>에 표시했습니다.</span>' : '<br><span class="mini">LLANO 등록 추천물건·NPL에 이 주소 없음 (조회 시점 기준)</span>');
     }
 
     /* ④ 출처 */
