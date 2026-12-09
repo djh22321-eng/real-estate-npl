@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>라노 음성 비서 실시간 연결 점검</title>
+<style>
+ body{font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;background:#f6f8fb;color:#16233a;margin:0;padding:24px;}
+ h1{font-size:18px;margin:0 0 8px;}
+ p{font-size:14px;line-height:1.6;color:#40506b;}
+ pre{background:#fff;border:1px solid #dbe3ef;border-radius:10px;padding:14px;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all;max-height:70vh;overflow:auto;}
+ button{margin:4px 6px 4px 0;padding:9px 14px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:8px;font-size:13px;cursor:pointer;}
+ button.ghost{background:#fff;color:#1d4ed8;}
+</style>
+</head>
+<body>
+<h1>라노 AI 음성 비서 — OpenAI Realtime 연결 점검</h1>
+<p>이 페이지는 실시간 음성 연결(임시 토큰 발급 → WebRTC SDP → 응답 수신)만 확인하는 시험 페이지입니다. 실제 사이트 동작에는 영향이 없습니다.</p>
+<p>
+  <button id="t1">① 연결 자가진단 (마이크 없이)</button>
+  <button id="t2" class="ghost">② 패널 열고 실시간 시작</button>
+  <button id="t3" class="ghost">③ 상태 새로 읽기</button>
+</p>
+<pre id="out">대기 중…</pre>
+<script src="./src/llano_voice_assistant_rt_test.js?v=rt1" defer></script>
+<script>
+var out = document.getElementById('out');
+function show(){ out.textContent = JSON.stringify({ voice: !!(window.LLANO_VOICE), supported: window.LLANO_VOICE && window.LLANO_VOICE.supported, rt: window.LLANO_VOICE && window.LLANO_VOICE.rt && window.LLANO_VOICE.rt.supported(), test: window.__LLANO_RT_TEST || null, state: window.LLANO_VOICE && window.LLANO_VOICE.rt ? (function(){ var s = window.LLANO_VOICE.rt.state; return { on:s.on, ready:s.ready, connecting:s.connecting, model:s.model, voice:s.voice, sessionId:s.sessionId, lastError:s.lastError, micOk:s.micOk }; })() : null }, null, 2); }
+document.getElementById('t1').onclick = function(){ if (window.LLANO_VOICE && window.LLANO_VOICE.rt) window.LLANO_VOICE.rt.selftest('한 문장으로 자기소개 해 주세요.'); setTimeout(show, 400); };
+document.getElementById('t2').onclick = function(){ if (window.LLANO_VOICE) window.LLANO_VOICE.open(); };
+document.getElementById('t3').onclick = show;
+document.addEventListener('DOMContentLoaded', function(){ setTimeout(show, 600); });
+</script>
+</body>
+</html>
