@@ -151,7 +151,7 @@
       '.lref-inmodal .h{display:flex;align-items:center;gap:6px;font-weight:900;color:#065F46;font-size:13.5px;margin-bottom:6px;flex-wrap:wrap}',
       '.lref-inmodal p{margin:0;font-size:12.4px;line-height:1.65;color:#065F46;font-weight:700}',
       '.lref-inmodal .lref-link{margin:8px 0 2px}',
-      '@media(max-width:780px){.lref-head{display:none!important}#lrefNav{display:block!important;color:#047857!important;font-weight:900}}',
+      '@media(max-width:780px){.lref-head{display:none!important}','  #lrefNav{display:block!important;color:#047857!important;font-weight:900}}',
       '.lref-fab{position:fixed;left:16px;bottom:22px;z-index:8500;display:inline-flex;align-items:center;gap:6px;',
       '  padding:10px 14px;border-radius:999px;border:2px solid #047857;background:#fff;color:#065F46;',
       '  font-weight:900;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 12px 28px -14px rgba(4,120,87,.85);',
@@ -327,7 +327,7 @@
       b.title = '지인 초대 — 내 초대 링크 복사 · 카톡 공유 (지인은 첫 달 15,000원)';
       member.parentNode.insertBefore(b, member.nextSibling);
     }
-    var nav = DOC.getElementById('topnav');
+    var nav = DOC.querySelector('#publicTopbar .topnav') || DOC.getElementById('topnav');
     if (nav && !DOC.getElementById('lrefNav')) {
       var a = DOC.createElement('a');
       a.id = 'lrefNav';
@@ -339,9 +339,11 @@
     paintHeader();
   }
   function paintHeader() {
+    var narrow = 0;
+    try { narrow = (global.innerWidth || 0) <= 780 ? 1 : 0; } catch (e) { narrow = 0; }
     var member = isMember() ? '🎁 내 초대' : '🎁 지인 초대';
     var h = DOC.getElementById('lrefHead');
-    if (h) h.innerHTML = member;
+    if (h) h.innerHTML = narrow ? '<span aria-hidden="true">🎁</span>' : member;
     var n = DOC.getElementById('lrefNav');
     if (n) n.innerHTML = member + ' (내 링크 복사·카톡 공유)';
   }
