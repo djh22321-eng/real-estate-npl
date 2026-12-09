@@ -2319,20 +2319,6 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a class="ao-icon" href="#board-s10" data-sec="s10"><i><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21.4V4.6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16.8"/><path d="M6 10.6H4.2a2 2 0 0 0-2 2v6.8a2 2 0 0 0 2 2H6"/><path d="M18 8.6h1.8a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2H18"/><path d="M9.6 7h3.2M9.6 10.4h3.2M9.6 13.8h3.2M9.6 17.2h3.2"/></svg></i><span class="ai-tx"><b>아파트 실거래</b><small>전국·규모별 순위</small></span><span class="ai-arw" aria-hidden="true">→</span></a>
     </div>
 
-    <!-- 2026-12-09 : 명운사주 바로가기 — 기존 8개 메뉴 카드 배열은 그대로 두고 한 줄 카드로 붙입니다 -->
-    <a class="ao-saju" href="https://myeongunsaju.com/" target="_blank" rel="noopener"
-       aria-label="명운사주 — 생년월일로 보는 사주·대운 (새 창에서 열기)">
-      <span class="ao-saju-mark">
-        <img src="./assets/myeongun-saju-icon.png?v=20261209b" srcset="./assets/myeongun-saju-icon.png?v=20261209b 1x, ./assets/myeongun-saju-icon@2x.png?v=20261209b 2x"
-             width="58" height="58" alt="명운사주 로고" loading="lazy" decoding="async">
-      </span>
-      <span class="ao-saju-tx">
-        <b>명운사주 <em>무료</em></b>
-        <small>생년월일만 넣으면 사주·대운·올해 운세를 바로 풀어 드립니다</small>
-      </span>
-      <span class="ao-saju-go">사주 보러 가기 →</span>
-    </a>
-
     <div class="ao-bot2">
       <div class="ao-panel">
         <div class="ao-ph">
@@ -9364,38 +9350,6 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 })();
 </script>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- BOARDS:JS:START -->
 <script id="boards2026-1201-js">
 /* ===== 2026-12-01 목적별 보드 : 급매 · 담보 · 공동투자 · 제휴/온비드 ===== */
@@ -11006,10 +10960,6 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
 </script>
 <!-- BOARDS:JS:END -->
-
-
-
-
 
 
 <!-- SHEET5:START -->
@@ -17430,42 +17380,11 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   #publicTopbar .nav-saju b{display:none}
   #publicTopbar .nav-saju img{width:20px; height:20px; border:0}
 }
-/* 휴대폰 폭(≤640)은 상단 버튼이 이미 가뜩차서 배지를 숨기고, 본문 명운사주 카드로 안내합니다. */
+/* 휴대폰 폭(≤640)은 상단 버튼(로그인·앱설치·정회원·분석 의뢰)이 이미 가뜩차서 배지를 숨깁니다. */
 @media(max-width:640px){
   #publicTopbar .nav-saju{display:none!important}
 }
 
-/* ── 2026-12-09 : 명운사주 바로가기 카드 ─────────────────────────────── */
-.ao-saju{
-  display:flex; align-items:center; gap:14px; margin-top:10px; padding:12px 16px;
-  border-radius:16px; background:#FFFFFF; border:1.5px solid #E2E8F0; border-left:4px solid #C8A24A;
-  box-shadow:0 10px 22px -18px rgba(15,23,42,.45); text-decoration:none;
-  transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease;
-}
-.ao-saju:hover{transform:translateY(-2px); border-color:#C8A24A; box-shadow:0 16px 28px -18px rgba(15,23,42,.5)}
-.ao-saju-mark{
-  width:58px; height:58px; border-radius:14px; overflow:hidden; flex:none;
-  background:#101010; border:1px solid #C8A24A; box-shadow:0 6px 14px -8px rgba(15,23,42,.55);
-}
-.ao-saju-mark img{width:100%; height:100%; object-fit:cover; display:block}
-.ao-saju-tx{flex:1; min-width:0}
-.ao-saju-tx b{display:block; font-size:15px; font-weight:900; color:#0F172A; letter-spacing:-.02em}
-.ao-saju-tx b em{
-  font-style:normal; font-size:11px; font-weight:900; color:#8A6A1F; background:#FBF3DC;
-  border:1px solid #EAD9A8; border-radius:999px; padding:1px 7px; margin-left:6px; vertical-align:2px;
-}
-.ao-saju-tx small{display:block; font-size:12.5px; color:#475569; margin-top:3px; line-height:1.5}
-.ao-saju-go{
-  flex:none; font-size:13px; font-weight:900; color:#0A4C39; background:#F1F7F3;
-  border:1px solid #CFE2D5; border-radius:999px; padding:9px 14px; white-space:nowrap;
-  transition:background .14s ease, color .14s ease, border-color .14s ease;
-}
-.ao-saju:hover .ao-saju-go{background:#0B5F46; color:#fff; border-color:#0B5F46}
-@media (max-width:640px){
-  .ao-saju{padding:10px 12px; gap:10px}
-  .ao-saju-tx small{display:none}
-  .ao-saju-go{padding:8px 11px; font-size:12px}
-}
 
 </style>
 </body>
