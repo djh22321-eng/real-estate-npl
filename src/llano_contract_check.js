@@ -565,6 +565,11 @@
     Promise.all(jobs).then(function (res) {
       var geo = res[0], bldg = res[1];
       st.geo = geo; st.bldg = bldg;
+      /* 건축물대장이 먼저 오면 바로 채워 보여 주고, 토지정보(지목·공시지가)는 이어서 붙입니다. */
+      if (!(geo && geo.ok === false && (!bldg || bldg.ok !== true))) {
+        fillFromResult(); autoCheckFromData(); paintChecks(); paintOut();
+        finishLookup('partial');
+      }
       /* 동·호가 주소에 있으면 전유면적까지 */
       var unitJob = Promise.resolve(null);
       if (/(\d+)\s*동/.test(addr) && /(\d+)\s*호/.test(addr)) {
@@ -581,6 +586,7 @@
       return Promise.all([unitJob, parcelJob]).then(function (r2) {
         st.unit = r2[0] || null;
         st.parcel = r2[1] || null;
+        fillFromResult(); autoCheckFromData(); paintChecks(); paintOut();
         finishLookup();
       });
     }).catch(function (e) {
@@ -589,11 +595,14 @@
     });
   }
 
-  function finishLookup() {
-    busy(false);
+  function finishLookup(mode) {
+    var partial = mode === 'partial';
+    if (partial) busy(true, '토지정보(지목·공시지가) 확인 중…');
+    else busy(false);
     var b = st.bldg || {}, g = st.geo || {}, u = st.unit || {}, p = st.parcel || {};
 
     if (g && g.ok === false && (!b || b.ok !== true)) {
+      busy(false);
       setStatus('err', '⚠️ <b>입력한 주소(지번)를 찾을 수 없습니다.</b> ' + esc(g.reason || '') + '<br>시·도 · 시·군·구 · 동(읍·면)과 번지를 다시 확인해 주세요.');
       clearAutoFacts(); paintFacts(); paintChecks();
       return;
@@ -615,7 +624,8 @@
     }
     if (p && p.jibuk) lines.push('지목 ' + esc(trim(p.jibuk)) + (num(p.area) ? ' · 필지 ' + m2(p.area) : '') + (num(p.pricePerM2) ? ' · 공시지가 ' + fmt(p.pricePerM2) + '원/㎡' + (p.priceYear ? '(' + esc(p.priceYear) + '년)' : '') : ''));
     if (u && u.ok && num(u.unitArea)) lines.push('해당 호 전유면적 ' + m2(u.unitArea) + (u.unitBldNm ? ' · ' + esc(trim(u.unitBldNm)) + ' ' + esc(trim(u.dongNm || '')) + ' ' + esc(trim(u.hoNm || '')) : ''));
-    if (!p || !p.jibuk) lines.push('지목·공시지가는 브이월드 응답이 없어 비어 있습니다 — 잠시 뒤 다시 조회하거나 필지 정보를 직접 적어 주세요.');
+    if (!partial && (!p || !p.jibuk)) lines.push('지목·공시지가는 브이월드 응답이 없어 비어 있습니다 — 잠시 뒤 다시 조회하거나 필지 정보를 직접 적어 주세요.');
+    if (partial) lines.push('지목 · 공시지가(브이월드 토지특성)를 이어서 확인하고 있습니다…');
 
     var cls = (b.ok ? 'ok' : (p && p.jibuk ? '' : 'warn'));
     if (!b.ok && !/건축물이 없는 토지/.test(head)) cls = 'warn';
@@ -628,7 +638,6 @@
     paintChecks();
     paintOut();
   }
-
   /* 대장에서 확인된 항목은 미리 체크 (값 배지와 함께) */
   function autoCheckFromData() {
     var b = st.bldg || {}, p = st.parcel || {}, u = st.unit || {};
