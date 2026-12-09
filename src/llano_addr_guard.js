@@ -461,10 +461,14 @@
   function tmRender() {
     if (!TM.el) return;
     var ms = Date.now() - TM.t0;
-    var remain = Math.max(0, 4 - TM.step);
+    /* 실제 이벤트(응답·공시지가·2차 조회)로 단계를 올리는 것이 기본이고,
+       첫 응답이 6초·12초를 넘기면 눈금이 멈춰 보이지 않도록 한 칸씩 앞당겨 보여 줍니다. */
+    var paced = ms > 12000 ? 2 : (ms > 6000 ? 1 : 0);
+    var shown = Math.max(TM.step, Math.min(paced, 2));
+    var remain = Math.max(0, 4 - shown);
     if (TM.sec) TM.sec.textContent = (ms / 1000).toFixed(1) + '초';
     for (var i = 0; i < TM.seg.length; i++) {
-      var gone = i < TM.step;          // 왼쪽(먼저 끝난 단계)부터 눈금이 사라집니다.
+      var gone = i < shown;          // 먼저 끝난 단계의 눈금부터 사라집니다.
       var s = TM.seg[i].style;
       s.opacity = gone ? '0' : '1';
       s.transform = gone ? 'scaleY(.15)' : 'scaleY(1)';
@@ -472,7 +476,7 @@
     }
     if (TM.cnt) TM.cnt.textContent = remain > 0 ? ('남은 단계 눈금 ' + remain + '칸') : '남은 단계 눈금 0칸 · 완료!';
     if (TM.lbl) {
-      var idx = Math.min(3, TM.step);
+      var idx = Math.min(3, shown);
       TM.lbl.textContent = remain > 0
         ? (['① ', '② ', '③ ', '④ '][idx] + TM_LABELS[idx] + ' 조회 중…')
         : '✔ 4단계 모두 끝났습니다';
