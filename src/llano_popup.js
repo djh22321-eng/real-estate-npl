@@ -1,20 +1,21 @@
 /* ============================================================================
    LLANO — 정회원 특별할인 가입 팝업 (2026-12-10)
    ----------------------------------------------------------------------------
-   · 첫 방문(비회원)에게 한 번 뜨는 '첫 회원가입 특별할인' 팝업입니다.
+   · 홈페이지를 열 때마다 뜨는 '첫 회원가입 특별할인' 팝업입니다.
+     (2026-12-10 지시: 로그인·정회원·관리자 여부와 상관없이 열 때마다 노출)
    · [첫 회원가입 특별할인 받기] → 사이트의 실제 정회원 결제창(LLANO_X4.openPay)을
      그대로 열어 줍니다. 금액은 결제창과 같은 값(19,000원 / 정가 49,000원)을
      LLANO_X4.payConfig 에서 읽어 쓰므로 화면과 결제 금액이 어긋나지 않습니다.
-   · [오늘 하루 보지 않기] → 오늘 날짜를 localStorage 에 저장하고 하루 동안 띄우지 않습니다.
-   · [닫기 ✕] → 이번 방문에서만 닫습니다(다음 방문에 다시 안내).
-   · 정회원·관리자에게는 뜨지 않습니다.
+   · [오늘 하루 보지 않기] → 오늘 날짜를 localStorage 에 저장하고 그날 하루만 띄우지 않습니다.
+   · [닫기 ✕] → 이번 화면에서만 닫습니다(다음에 열면 다시 뜹니다).
+   · 노출을 막는 조건은 '오늘 하루 보지 않기' 하나뿐입니다.
+     회원·관리자 판정이나 sessionStorage '이미 봄' 기록으로는 막지 않습니다.
    · 값 없이 준다는 뜻의 표현은 쓰지 않습니다. (표현: 무제한 · 제한 없이)
    ========================================================================== */
 (function (global) {
   'use strict';
 
   var OFF_KEY = 'llano_join_popup_off';    // 오늘 하루 보지 않기 (YYYY-MM-DD)
-  var SEEN_KEY = 'llano_join_popup_seen';  // 이번 방문에서 이미 봤는지 (sessionStorage)
   var MOUNT_ID = 'lpJoinPopup';
   var DEFAULT = { price: '19,000원', listPrice: '49,000원', seats: 30 };
 
@@ -25,8 +26,6 @@
   }
   function lsGet(k) { try { return global.localStorage ? global.localStorage.getItem(k) : null; } catch (e) { return null; } }
   function lsSet(k, v) { try { global.localStorage && global.localStorage.setItem(k, v); } catch (e) { /* 무시 */ } }
-  function ssGet(k) { try { return global.sessionStorage ? global.sessionStorage.getItem(k) : null; } catch (e) { return null; } }
-  function ssSet(k, v) { try { global.sessionStorage && global.sessionStorage.setItem(k, v); } catch (e) { /* 무시 */ } }
 
   /* 실제 결제창(LLANO_X4)과 같은 금액·좌석 수를 씁니다. */
   function cfg() {
@@ -40,21 +39,6 @@
       }
     } catch (e) { /* 무시 */ }
     return p;
-  }
-
-  function isAuthorized() {
-    try {
-      if (global.LLANO_AUTH && typeof global.LLANO_AUTH.isAuthorized === 'function') {
-        return !!global.LLANO_AUTH.isAuthorized();
-      }
-    } catch (e) { /* 무시 */ }
-    try {
-      if (lsGet('llano_member') === '1' || lsGet('llanoMember') === '1' || lsGet('llano_admin') === '1') return true;
-      var s = String((global.location && global.location.search) || '');
-      var h = String((global.location && global.location.hash) || '');
-      if (/[?&]member=1(&|$)/.test(s) || /(^|#|&)admin\b/.test(h)) return true;
-    } catch (e) { /* 무시 */ }
-    return false;
   }
 
   function css() {
@@ -204,7 +188,6 @@
     box.innerHTML = html();
     document.body.appendChild(box);
     bind(box);
-    ssSet(SEEN_KEY, '1');
     return box;
   }
 
@@ -261,9 +244,8 @@
 
   function show(force) {
     if (!force) {
-      if (isAuthorized()) return false;
+      // 막는 조건은 '오늘 하루 보지 않기' 뿐입니다(로그인·정회원 여부는 보지 않습니다).
       if (lsGet(OFF_KEY) === today()) return false;
-      if (ssGet(SEEN_KEY) === '1') return false;
     }
     if (document.getElementById(MOUNT_ID)) return true;
     mount();
@@ -271,12 +253,10 @@
     return true;
   }
 
-  // 첫 방문이면 띄웁니다. 다른 안내창이 떠 있으면 그 창이 끝난 뒤(2.5초 뒤) 다시 시도합니다.
+  // 페이지를 열 때마다 띄웁니다. 다른 안내창이 떠 있으면 그 창이 끝난 뒤(2.5초 뒤) 다시 시도합니다.
   function boot(tries) {
     tries = tries || 0;
-    if (isAuthorized()) return;
     if (lsGet(OFF_KEY) === today()) return;
-    if (ssGet(SEEN_KEY) === '1') return;
     if (document.getElementById(MOUNT_ID)) return;
     if (busy()) {
       if (tries < 8) setTimeout(function () { boot(tries + 1); }, 2500);
@@ -301,7 +281,7 @@
     close: close,
     reset: function () {
       try { global.localStorage.removeItem(OFF_KEY); } catch (e) { /* 무시 */ }
-      try { global.sessionStorage.removeItem(SEEN_KEY); } catch (e2) { /* 무시 */ }
+      try { global.sessionStorage.removeItem('llano_join_popup_seen'); } catch (e2) { /* 무시 */ }
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
