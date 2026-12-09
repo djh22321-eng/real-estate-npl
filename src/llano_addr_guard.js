@@ -361,7 +361,7 @@
         if (hit) { resolve(hit); return; }
         function tryNext() { next(); }
         var u = VWORLD_NED + '/getLandCharacteristics?key=' + encodeURIComponent(VWORLD_KEY) +
-          '&domain=llano.co.kr&pnu=' + encodeURIComponent(pnu) + '&format=json&numOfRows=40&pageNo=1';
+          '&domain=llano.co.kr&pnu=' + encodeURIComponent(pnu) + '&format=json&numOfRows=40&pageNo=1&_ts=' + Date.now();
         jsonpGet(u, 6000).then(function (d) {
           var rows = parcelRows(d);
           if (!rows.length) { tryNext(); return; }
