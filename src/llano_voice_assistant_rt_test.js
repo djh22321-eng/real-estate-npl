@@ -47,6 +47,22 @@
     micOk: true, test: null
   };
 
+  /* ICE 후보 수집이 끝난 뒤 SDP 를 넘겨야 연결이 됩니다(비-trickle). */
+  function rtWaitIce(pc, ms) {
+    return new Promise((resolve) => {
+      let done = false;
+      const fin = () => {
+        if (done) return;
+        done = true;
+        try { pc.removeEventListener('icegatheringstatechange', chk); } catch (e) {}
+        resolve();
+      };
+      const chk = () => { if (pc.iceGatheringState === 'complete') fin(); };
+      try { pc.addEventListener('icegatheringstatechange', chk); } catch (e) {}
+      setTimeout(fin, ms || 2500);
+    });
+  }
+
   function rtSupported() {
     return !!(global.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
@@ -120,7 +136,13 @@
       RT.audio.style.display = 'none';
       document.body.appendChild(RT.audio);
 
-      RT.pc = new global.RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      RT.pc = new global.RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
+      });
       RT.pc.ontrack = (ev) => {
         try {
           RT.audio.srcObject = ev.streams[0];
@@ -164,11 +186,13 @@
 
       const offer = await RT.pc.createOffer();
       await RT.pc.setLocalDescription(offer);
+      await rtWaitIce(RT.pc, 2500);
+      const offerSdp = (RT.pc.localDescription && RT.pc.localDescription.sdp) || offer.sdp;
       let sdpRes = null;
       try {
         sdpRes = await fetch('https://api.openai.com/v1/realtime/calls', {
           method: 'POST',
-          body: offer.sdp,
+          body: offerSdp,
           headers: { Authorization: 'Bearer ' + RT.token, 'Content-Type': 'application/sdp' }
         });
       } catch (e) { sdpRes = null; }
@@ -176,7 +200,7 @@
         /* 일부 망은 api.openai.com 직접 연결이 막힙니다 → Worker 중계로 한 번 더 */
         sdpRes = await fetch(apiBase() + '/ai/realtime-sdp', {
           method: 'POST',
-          body: offer.sdp,
+          body: offerSdp,
           headers: { 'Content-Type': 'application/sdp', 'X-RT-Token': RT.token }
         });
       }
@@ -401,7 +425,13 @@
         const j = await res.json();
         t.session = { ok: !!j.ok, model: j.model, voice: j.voice, err: j.error, valueLen: j.clientSecret ? j.clientSecret.value.length : 0 };
         if (!j.ok) { t.done = true; return; }
-        const pc = new global.RTCPeerConnection();
+        const pc = new global.RTCPeerConnection({
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+          ]
+        });
         const dc = pc.createDataChannel('oai-events');
         t.dcOpen = false;
         dc.onopen = () => {
@@ -426,8 +456,11 @@
         try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch (e) {}
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
+        await rtWaitIce(pc, 3000);
+        const osdp = (pc.localDescription && pc.localDescription.sdp) || offer.sdp;
+        t.offerCands = (osdp.match(/a=candidate:[^\r\n]+/g) || []).map(function (x) { return x.split(' ')[7] || ''; }).join(',');
         const sr = await fetch('https://api.openai.com/v1/realtime/calls', {
-          method: 'POST', body: offer.sdp, headers: { Authorization: 'Bearer ' + j.clientSecret.value, 'Content-Type': 'application/sdp' }
+          method: 'POST', body: osdp, headers: { Authorization: 'Bearer ' + j.clientSecret.value, 'Content-Type': 'application/sdp' }
         });
         t.sdpStatus = sr.status;
         if (!sr.ok) { t.sdpErr = (await sr.text()).slice(0, 300); t.done = true; return; }
