@@ -2241,18 +2241,18 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 </style>
 
 <style id="hero-rights-style">
-/* ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 (서울 스카이라인 배경 유지) ===== */
-.hero-rights{position:relative;overflow:hidden;isolation:isolate;background:#0B3B2A;padding:34px 0 32px;min-height:400px;display:flex;align-items:center;border-bottom:1px solid rgba(6,40,28,.5);box-shadow:inset 0 -1px 0 rgba(24,24,27,.08)}
-/* 선명한 서울 스카이라인 — 켄 번즈 느리게 */
-.hero-rights:before{content:"";position:absolute;inset:-3.5%;z-index:0;pointer-events:none;background:url('assets/hero-skyline-sharp.jpg') center 72%/cover no-repeat;transform:translate3d(0,0,0) scale(1.02);animation:llanoHeroKenBurns 24s ease-in-out infinite alternate;will-change:transform}
-/* 위아래 살짝 어둡게 + 대각선 빛결(쉬머) */
+/* ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 (2026-12-10 밝은 낮 아파트 배경으로 교체) ===== */
+.hero-rights{position:relative;overflow:hidden;isolation:isolate;background:#EDF6F1;padding:34px 0 32px;min-height:400px;display:flex;align-items:center;border-bottom:1px solid #DCE8E1;box-shadow:inset 0 -1px 0 rgba(24,24,27,.05)}
+/* 2026-12-10 : 밝은 낮의 신축 아파트 단지 — 켄 번즈 느리게 (v2 밝은 톤) */
+.hero-rights:before{content:"";position:absolute;inset:-3.5%;z-index:0;pointer-events:none;background:url('assets/hero-day-apt.jpg') center 62%/cover no-repeat;transform:translate3d(0,0,0) scale(1.02);animation:llanoHeroKenBurns 24s ease-in-out infinite alternate;will-change:transform}
+/* 흰빛만 살짝 얹어 밝게 유지 — 흰 검색 카드·맞춤 목차·영상 카드와 어울리고 글씨 가독성도 지킵니다 (+ 대각선 빛결) */
 .hero-rights:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
-  linear-gradient(180deg,rgba(8,25,18,.30) 0%,rgba(8,25,18,.08) 42%,rgba(8,25,18,.38) 100%),
-  linear-gradient(112deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.10) 47%,rgba(255,255,255,.03) 55%,rgba(255,255,255,0) 62%);
+  linear-gradient(180deg,rgba(255,255,255,.50) 0%,rgba(255,255,255,.34) 30%,rgba(255,255,255,.52) 100%),
+  linear-gradient(112deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.22) 47%,rgba(255,255,255,.05) 55%,rgba(255,255,255,0) 62%);
   background-size:100% 100%,240% 100%;background-repeat:no-repeat,no-repeat;background-position:0 0,-120% 0;
   animation:llanoHeroShimmer 22s ease-in-out 1.2s infinite}
 .hr-wrap{position:relative;z-index:2;max-width:1180px;width:100%}
-.hr-card{max-width:940px;margin:0 auto;background:#fff;border:2.5px solid #15803D;border-radius:20px;padding:18px 24px 14px;box-shadow:0 26px 54px rgba(0,0,0,.32),0 2px 0 rgba(21,128,61,.08);text-align:center}
+.hr-card{max-width:940px;margin:0 auto;background:#fff;border:2.5px solid #15803D;border-radius:20px;padding:18px 24px 14px;box-shadow:0 20px 44px rgba(15,23,42,.18),0 2px 0 rgba(21,128,61,.08);text-align:center}
 .hr-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:5px 12px;letter-spacing:-.01em}
 .hr-card h1{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-.05em;color:#0F172A;margin:10px 0 0;word-break:keep-all;overflow-wrap:anywhere}
 .hr-card h1 em{font-style:normal;color:#15803D}
@@ -2339,6 +2339,26 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 .hr-multi-go:hover{background:#065F46}
 .hr-multi-act span{font-size:11.8px;font-weight:700;color:#64748B}
 @media (max-width:560px){.hr-multi-go{width:100%;justify-content:center}}
+/* ===== 2026-12-10 : 정면 소개 영상 — 4가지 맞춤 목차 바로 아래 '아담한' 컴팩트 카드 ===== */
+.vidcard{max-width:940px;margin:14px auto 0;background:#fff;border:1.5px solid #E2E8F0;border-radius:18px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 404px;gap:16px;align-items:center;box-shadow:0 16px 36px rgba(15,23,42,.16)}
+.vidcard-l{min-width:0;padding:2px 4px 2px 10px}
+.vidcard-tag{display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;letter-spacing:-.01em;line-height:1.35}
+.vidcard-l b{display:block;font-size:20px;font-weight:900;letter-spacing:-.04em;color:#0F172A;margin:9px 0 0;line-height:1.28;word-break:keep-all}
+.vidcard-l b em{font-style:normal;color:#15803D}
+.vidcard-l p{margin:6px 0 0;font-size:13.5px;font-weight:700;color:#475569;line-height:1.62;word-break:keep-all}
+.vidnote{display:block;margin-top:9px;font-size:12px;font-weight:800;color:#64748B;line-height:1.45}
+.vidcard-r{position:relative;min-width:0}
+.vidcard-r video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#0B3B2A;box-shadow:0 3px 12px rgba(15,23,42,.12)}
+@media (max-width:1000px){.vidcard{grid-template-columns:minmax(0,1fr) 344px;gap:13px}}
+@media (max-width:700px){
+  .vidcard{grid-template-columns:minmax(0,1fr);gap:11px;padding:11px;border-radius:14px;margin-top:11px}
+  .vidcard-r{order:-1}
+  .vidcard-l{padding:0 2px 2px}
+  .vidcard-l b{font-size:16.5px;margin-top:6px}
+  .vidcard-l p{font-size:12.6px;line-height:1.55}
+  .vidnote{font-size:11.5px;margin-top:7px}
+}
+@media print{.vidcard{display:none!important}}
 </style>
 
 <!-- ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 상세 리포트 ===== -->
@@ -2635,6 +2655,21 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 })();
 </script>
 <!-- LLANO_ROLE_HUB_END -->
+    <!-- 2026-12-10 : 라노 소개 영상 — 4가지 맞춤 목차 바로 아래 컴팩트 카드 (홈 정면) -->
+    <section class="vidcard" id="introVideo" aria-label="라노 소개 영상">
+      <div class="vidcard-l">
+        <span class="vidcard-tag">🎬 65초 소개 영상</span>
+        <b>라노는 <em>이렇게</em> 씁니다</b>
+        <p>주소 하나로 권리분석 · AI 감정가 · 경매까지 — 65초로 먼저 보고, 바로 아래 주소창에 넣어 확인해 보세요.</p>
+        <span class="vidnote">화면만 재생 · 소리는 재생 버튼을 눌렀을 때만 나옵니다</span>
+      </div>
+      <div class="vidcard-r">
+        <video id="llanoIntroVideo" poster="assets/llano_og_v2.jpg" controls playsinline preload="metadata" width="1280" height="720" aria-label="라노 65초 소개 영상 — 주소 하나로 끝내는 부동산 권리분석">
+          <source src="assets/llano_story_v2.mp4" type="video/mp4">
+          브라우저가 영상을 재생하지 못합니다. <a href="assets/llano_story_v2.mp4" download>영상 내려받기</a>
+        </video>
+      </div>
+    </section>
     <!-- 주소를 넣으면 이 자리 바로 아래에 상세 권리분석 리포트가 펼쳐집니다 -->
     <div class="hero-rpt" id="heroRpt" hidden></div>
   </div>
