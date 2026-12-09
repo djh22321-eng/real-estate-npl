@@ -376,7 +376,13 @@
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return '';
     const parts = t.replace(/([.?!])\s+/g, '$1|').split('|').map((x) => x.trim()).filter(Boolean);
-    return parts.slice(0, n || 2).join(' ');
+    return endDot(parts.slice(0, n || 2).join(' '));
+  }
+
+  function endDot(s) {
+    const t = String(s || '').trim();
+    if (!t) return '';
+    return /[.?!。]$/.test(t) ? t : t + '.';
   }
 
   /* ------------------------------------------------------------- 의도 판별 */
@@ -637,7 +643,7 @@
       const out = [];
       out.push('네, 시세부터 말씀드릴게요.');
         if (p.market) out.push('지금 시세는 약 ' + wonB(p.market) + ' 수준으로 보고 있습니다.');
-        if (p.marketNote) out.push(firstSentences(p.marketNote, 2));
+        if (p.marketNote) out.push(firstSentences(p.marketNote, 1));
         if (p.minBid) out.push('최저가가 ' + wonB(p.minBid) + '이니까 시세 대비 ' + esc(pct(p.discount)) + ' 낮은 셈이에요.');
       return out.join(' ');
     }
