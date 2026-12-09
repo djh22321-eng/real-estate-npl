@@ -39,7 +39,7 @@
   function num(v) { var x = parseFloat(String(v === undefined || v === null ? '' : v).replace(/,/g, '')); return isNaN(x) ? 0 : x; }
   function fmt(n) { return num(n) ? num(n).toLocaleString('ko-KR') : ''; }
   function m2(v) { return num(v) ? fmt(Math.round(num(v) * 100) / 100) + '㎡' : ''; }
-  function pyeong(v) { return num(v) ? (Math.round(num(v) / 3.305785 * 10) / 10) + '평' : ''; }
+  function pyeong(v) { return num(v) ? ((Math.round(num(v) / 3.305785 * 10) / 10).toLocaleString('ko-KR')) + '평' : ''; }
   function won(v, unit) {
     var n = num(v);
     if (!n) return '';
@@ -421,9 +421,22 @@
     return '';
   }
 
+  function clearAutoFacts() {
+    for (var i = 0; i < FACT_DEFS.length; i++) {
+      var k = FACT_DEFS[i].k;
+      if (st.factAuto[k]) {
+        st.facts[k] = '';
+        st.factAuto[k] = false;
+        try { delete st.factSrc[k]; } catch (e) { st.factSrc[k] = ''; }
+      }
+    }
+  }
+
   function fillFromResult() {
     var b = st.bldg || {}, g = st.geo || {}, u = st.unit || {}, p = st.parcel || {};
     var F = st.facts, A = st.factAuto, S = st.factSrc;
+    /* 앞 주소의 대장 값이 남아 다른 물건과섞이지 않도록, 자동으로 채운 값은 먼저 지웁니다. */
+    clearAutoFacts();
 
     /* 소재지 — 대장 표시 지번이 있으면 그것을, 없으면 주소 해석 결과로 만듭니다. */
     var jibun = '';
@@ -459,6 +472,7 @@
       A.unitA = true; S.unitA = '대장 전유부';
     }
     if (p && p.jibuk) { F.jibuk = trim(p.jibuk) + (num(p.area) ? ' · 필지 ' + m2(p.area) : ''); A.jibuk = true; S.jibuk = '브이월드 토지특성'; }
+    if (!b.ok && p && num(p.area) && !F.plat) { F.plat = m2(p.area) + ' (' + pyeong(p.area) + ')'; A.plat = true; S.plat = '브이월드 필지면적'; }
     if (p && num(p.pricePerM2)) {
       F.gongsi = fmt(p.pricePerM2) + '원/㎡' + (p.priceYear ? ' (' + p.priceYear + '년 기준)' : '');
       A.gongsi = true; S.gongsi = '브이월드 개별공시지가';
@@ -523,6 +537,18 @@
       }
     } catch (e) { /* 무시 */ }
     st.addr = addr;
+    /* 주소가 바뀌면 앞 물건의 확인·메모·직접 입력값은 지웁니다(계약서에 다른 물건 값이 섞이지 않게). */
+    var newProp = st.lastAddr && st.lastAddr !== addr;
+    if (newProp) {
+      st.facts = {}; st.factAuto = {}; st.factSrc = {};
+      st.checks = {}; st.memos = {}; st.memoOpen = {};
+      var vs0 = $('[data-viol]');
+      if (vs0) { vs0.value = ''; vs0.className = 'cc-sel'; }
+    }
+    st.lastAddr = addr;
+    st.geo = null; st.bldg = null; st.unit = null; st.parcel = null;
+    clearAutoFacts();
+    paintFacts();
     busy(true, '건축물대장 조회 중…');
     setStatus('', '🏢 <b>건축물대장 · 토지정보 · 개별공시지가</b>를 조회하고 있습니다… (10~20초 걸릴 수 있습니다)');
 
@@ -563,6 +589,7 @@
 
     if (g && g.ok === false && (!b || b.ok !== true)) {
       setStatus('err', '⚠️ <b>입력한 주소(지번)를 찾을 수 없습니다.</b> ' + esc(g.reason || '') + '<br>시·도 · 시·군·구 · 동(읍·면)과 번지를 다시 확인해 주세요.');
+      clearAutoFacts(); paintFacts(); paintChecks();
       return;
     }
     fillFromResult();
@@ -587,7 +614,9 @@
     var cls = (b.ok ? 'ok' : (p && p.jibuk ? '' : 'warn'));
     if (!b.ok && !/건축물이 없는 토지/.test(head)) cls = 'warn';
     setStatus(cls, head + (lines.length ? '<ul>' + lines.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
-      '<ul><li>주차대수 · 위반건축물은 대장 원본에서 눈으로 확인해 ①번 표에 적어 주세요 — 인쇄물에 함께 들어갑니다.</li></ul>');
+      '<ul><li>' + (b.ok
+        ? '주차대수 · 위반건축물은 대장 원본에서 눈으로 확인해 ①번 표에 적어 주세요 — 인쇄물에 함께 들어갑니다.'
+        : '건축물이 없는 토지이므로 주차대수 · 위반건축물 항목은 해당 없음으로 두셔도 됩니다.') + '</li></ul>');
 
     autoCheckFromData();
     paintChecks();
