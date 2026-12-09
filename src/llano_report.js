@@ -738,7 +738,7 @@
     if (!jb) return false;
     var dong = String((geo && geo.dong) || '');
     if (dong && t.indexOf(dong) < 0) return false;
-    var re = new RegExp('(^|[^0-9])' + jb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^0-9]|$)');
+    var re = new RegExp('(^|[^0-9-])' + jb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^0-9-]|$)');
     return re.test(t);
   }
   function statusSection(c) {

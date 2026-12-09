@@ -17615,7 +17615,7 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
         var j = String((x && x.jibun) || '').replace(/\s+/g, ' ').trim();
         if (jb && j === jb) return true;
         if (!dong || !num) return false;
-        var re = new RegExp('(^|[^0-9])' + num.replace('-', '\\-') + '([^0-9]|$)');
+        var re = new RegExp('(^|[^0-9-])' + num.replace('-', '\\-') + '([^0-9-]|$)');
         return a.indexOf(dong) >= 0 && re.test(a);
       });
     } catch (e) { return []; }
