@@ -728,6 +728,179 @@
 
   function noData2(txt) { return '<span class="nodata">' + esc(txt) + '</span>'; }
 
+  /* ───────────── 진행 현황 · 물건 출처 (2026-12-09) ─────────────
+     · 이 주소가 어디에 나와 있는지(경매마당·온비드·LLANO 등록·건축물대장·실거래)를
+       조회된 사실만 적습니다. 조회되지 않으면 "없음"이라고 분명히 적고, 인근 사건을
+       이 물건의 사건처럼 섞지 않습니다. */
+  function sameJibunItem(it, geo) {
+    var t = String((it && it.addr) || '') + ' ' + String((it && it.jibunAddr) || '');
+    var jb = String((geo && geo.jibun) || '').trim();
+    if (!jb) return false;
+    var dong = String((geo && geo.dong) || '');
+    if (dong && t.indexOf(dong) < 0) return false;
+    var re = new RegExp('(^|[^0-9])' + jb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^0-9]|$)');
+    return re.test(t);
+  }
+  function statusSection(c) {
+    var j = c.j || {}, geo = c.geo || {}, d = c.d || {};
+    var au = j.auction || {}, ob = j.onbid || {};
+    var items = au.items || [];
+    var same = items.filter(function (x) { return sameJibunItem(x, geo); });
+    var near = items.filter(function (x) { return same.indexOf(x) < 0; });
+    var scanned = num(au.scanned || au.total);
+
+    /* ① 법원경매 */
+    var auTxt;
+    if (c.auction) {
+      auTxt = '<b>진행 중 · ' + esc(d.caseNo || '사건번호 미확인') + '</b>' +
+        '<br><span class="mini">' + esc(d.court || '법원 미확인') + (d.dept ? ' ' + esc(d.dept) : '') +
+        ' · 매각기일 ' + esc(ymdP(d.bidDate)) + (d.bidTime ? ' ' + esc(d.bidTime) : '') +
+        ' · ' + (num(d.fails) ? num(d.fails) + '회 유찰(이번 ' + (num(d.fails) + 1) + '회차)' : '유찰 없음') +
+        ' · 감정 ' + wonS(d.appraisal) + ' / 최저 ' + wonS(d.low) + '</span>';
+    } else if (same.length) {
+      auTxt = same.slice(0, 3).map(function (x) {
+        return '<b>' + esc(x.caseNo || '사건번호 미확인') + '</b> <span class="mini">' + esc(x.court || '') +
+          (x.bidDate ? ' · 매각기일 ' + esc(ymdP(x.bidDate)) : '') + (num(x.fails) ? ' · ' + num(x.fails) + '회 유찰' : '') +
+          ' · 최저 ' + wonS(x.low) + '</span>';
+      }).join('<br>');
+    } else if (near.length) {
+      auTxt = '<b>이 지번의 사건은 조회되지 않았습니다</b> <span class="mini">(같은 지번 일치 0건 · 경매마당 ' + comma(scanned) + '건 스캔)</span>' +
+        '<br><span class="mini">※ 아래는 같은 법원·도로 인근의 다른 주소 사건입니다 — 이 물건의 경매가 아닙니다.<br>' +
+        near.slice(0, 2).map(function (x) {
+          return esc(x.caseNo || '') + ' · ' + esc(String(x.addr || '').slice(0, 38)) + ' · 최저 ' + wonS(x.low);
+        }).join('<br>') + '</span>';
+    } else {
+      auTxt = noData('없음 — 현재 조회된 진행 중 법원경매 없음 (일반 매물 기준)') +
+        '<br><span class="mini">경매마당 실시간 ' + comma(scanned) + '건 스캔 · 일치 0건</span>';
+    }
+
+    /* ② 온비드 공매 */
+    var obItems = (ob.ok && ob.items) ? ob.items : [];
+    var obSame = obItems.filter(function (x) { return x && x.sameJibun; });
+    var obTxt;
+    if (obSame.length) {
+      obTxt = obSame.slice(0, 3).map(function (x) {
+        return '<b>' + esc(String(x.name || '').slice(0, 44)) + '</b>' +
+          '<br><span class="mini">' + (x.gonggoNo ? '공고번호 ' + esc(x.gonggoNo) + ' · ' : '') +
+          '감정 ' + wonS(x.appraisal) + ' · 최저 ' + wonS(x.lowBid) + (x.round ? ' · ' + x.round + '회차' : '') +
+          (x.fails ? ' · ' + x.fails + '회 유찰' : '') + (x.bidEnd ? ' · 입찰마감 ' + esc(ymd(x.bidEnd)) : '') + '</span>';
+      }).join('<br>');
+    } else if (ob.ok) {
+      obTxt = noData('없음 — 같은 지번 입찰 중 공매 없음') +
+        '<br><span class="mini">' + esc(String((ob.region || geo.dong || '') + ' ' + (geo.sigungu && geo.sigungu.name ? geo.sigungu.name : '')).trim()) + ' 지역 ' + comma(num(ob.count)) + '건 조회</span>';
+    } else {
+      obTxt = noData('없음 — 이 지역에 입찰 중인 온비드 공매 물건이 조회되지 않았습니다');
+    }
+
+    /* ③ NPL·LLANO 등록 */
+    var reg = [];
+    try { if (typeof global.LLANO_FIND_CASES === 'function') reg = global.LLANO_FIND_CASES(c.jibunAddr, c.roadAddr) || []; } catch (eR) { reg = []; }
+    var npls = (j.npl && (j.npl.items || (j.npl.ok === false ? [] : [j.npl]))) || [];
+    var nplTxt;
+    if (npls.length) {
+      nplTxt = npls.slice(0, 3).map(function (x) {
+        return '<b>' + esc(x.name || x.caseNo || 'NPL 물건') + '</b> <span class="mini">' + esc(x.company || x.court || '') + (x.balance ? ' · 채권 ' + wonS(x.balance) : '') + '</span>';
+      }).join('<br>');
+    } else if (reg.length) {
+      nplTxt = reg.slice(0, 3).map(function (x) {
+        return '<b>' + esc(x.caseNo || '') + '</b> <span class="mini">' + esc(x.court || '') + (x.name ? ' · ' + esc(String(x.name).slice(0, 34)) : '') + (x.bidDate ? ' · 기일 ' + esc(x.bidDate) : '') + '</span>';
+      }).join('<br>');
+    } else {
+      nplTxt = noData('없음 — LLANO 등록 추천물건·NPL에 이 주소 없음 (조회 시점 기준)');
+    }
+
+    /* ④ 출처 */
+    var t = c.t || {};
+    var trLine = function (k, label) {
+      var x = t[k];
+      if (!x || !x.ok) return '';
+      var n = x.sameJibun && x.sameJibun.count ? x.sameJibun.count : x.count;
+      if (!n) return '';
+      return [label, comma(num(n)) + '건 <span class="mini">' + esc(x.label || '') + ' · ' + esc(String(x.from || '').slice(0, 6)) + '~' + esc(String(x.to || '').slice(0, 6)) + (x.sameJibun && x.sameJibun.count ? ' · 같은 지번' : ' · 같은 동 전체') + '</span>'];
+    };
+    var srcRows = [];
+    srcRows.push(['건축물대장 (건축HUB)', c.b ? esc(shortName(c.b) || c.b.name || '확인') + ' <span class="mini">' + esc(c.b.mainPurps || '') + (c.b.useAprDay ? ' · 사용승인 ' + esc(ymd(c.b.useAprDay)) : '') + '</span>' : noData('건축물대장 미확인')]);
+    ['apt', 'rh', 'offi', 'nrg', 'land'].forEach(function (k) {
+      var row = trLine(k, '국토부 ' + (k === 'apt' ? '아파트 매매' : k === 'rh' ? '연립·다세대 매매' : k === 'offi' ? '오피스텔 매매' : k === 'nrg' ? '상업·업무용 매매' : '토지 매매') + ' 실거래');
+      if (row) srcRows.push(row);
+    });
+    if (c.rents && c.rents.ok) {
+      var rj = (c.rents.sameJibun && c.rents.sameJibun.jeonse) || c.rents.jeonse || null;
+      var rm = (c.rents.sameJibun && c.rents.sameJibun.monthly) || c.rents.monthly || null;
+      srcRows.push(['국토부 전월세 실거래', (rj ? '전세 ' + comma(num(rj.count)) + '건' : '전세 0건') + (rm ? ' · 월세 ' + comma(num(rm.count)) + '건' : '') + ' <span class="mini">최근 6개월</span>']);
+    }
+    srcRows.push(['경매마당 실시간', (au.ok || scanned) ? comma(scanned) + '건 스캔 · 이 지번 일치 ' + same.length + '건' + (au.ok ? '' : ' (일부 응답 종료)') : noData('응답 없음 · 대법원 경매정보에서 확인')]);
+    srcRows.push(['온비드 공매', ob.ok ? comma(num(ob.count)) + '건 조회 · 같은 지번 ' + obSame.length + '건' : noData('이 지역 입찰 물건 없음')]);
+    srcRows.push(['개별공시지가', (c.ol && c.ol.status === 'pending_vworld') ? noData('자동조회 준비 중 · 토지이음에서 확인') : noData('미조회 · 토지이음에서 확인')]);
+    srcRows.push(['LLANO AI 추정', c.hasAI ? won(c.total) + ' <span class="mini">평당 ' + perPyeongTxt(c.perPyeong) + ' · 표본 ' + comma(num(c.ap.sample && c.ap.sample.count)) + '건</span>' : noData('산출 보류')]);
+
+    var q = encodeURIComponent(c.jibunAddr || c.roadAddr || '');
+    return '<section class="rp-sec plain">' +
+      '<h3 class="rp-h">진행 현황 · 물건 출처<span>Status &amp; Sources</span></h3>' +
+      '<div class="rp-two"><div>' +
+      '<h4 class="rp-sub">경매 · 공매 · NPL 진행 현황</h4>' +
+      kvTable([
+        ['법원경매', auTxt, 'val'],
+        ['온비드 공매', obTxt, 'val'],
+        ['NPL · LLANO 등록', nplTxt, 'val']
+      ]) +
+      '<div class="rp-tip">조회 시점 기준입니다. 기일 변경·취하·새 사건은 조회 후에도 생길 수 있어 <b>원문(대법원 경매정보·온비드·인터넷등기소)</b>으로 다시 확인해야 합니다.</div>' +
+      '</div><div>' +
+      '<h4 class="rp-sub">이 주소가 나온 자료</h4>' +
+      kvTable(srcRows) +
+      '<div class="src-links" style="margin-top:8px">' +
+      '<a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener"><b>대법원 경매정보 ↗</b><span>사건번호·기일·공고문</span></a>' +
+      '<a href="https://www.onbid.co.kr/" target="_blank" rel="noopener"><b>온비드 공매 ↗</b><span>공고번호·입찰기간</span></a>' +
+      '<a href="https://www.iros.go.kr/" target="_blank" rel="noopener"><b>인터넷등기소 ↗</b><span>등기부 발급·열람</span></a>' +
+      '<a href="https://rt.molit.go.kr/" target="_blank" rel="noopener"><b>국토부 실거래가 ↗</b><span>매매·전월세 신고</span></a>' +
+      '<a href="https://map.kakao.com/?q=' + q + '" target="_blank" rel="noopener"><b>지도에서 보기 ↗</b><span>위치·주변 중개소</span></a>' +
+      '</div></div></div></section>';
+  }
+
+  /* ───────────── 매수 · 매도 관점 요약 (2026-12-09) ─────────────
+     · AI 추정 감정가와 실거래 중위만 근거로, 매수(실투자금·마지노선)와 매도(보수적 매도가·
+       중개보수·양도세 안내)를 한 표에 정리합니다. 값이 없으면 계산하지 않고 그렇게 적습니다. */
+  function buySellSection(c) {
+    var bp = basePrice(c), mv = tradeMedian(c);
+    var base = c.hasAI ? c.total : bp.v;
+    var basis = c.hasAI
+      ? ('AI 추정 감정가 ' + won(c.total) + ' (평당 ' + perPyeongTxt(c.perPyeong) + ' × ' + m2(c.areaValue) + ', 표본 ' + comma(num(c.ap.sample && c.ap.sample.count)) + '건 · 신뢰도 ' + esc(c.conf) + ')')
+      : (bp.v ? (esc(bp.label) + ' ' + won(bp.v)) : '');
+    if (!base) {
+      return '<section class="rp-sec plain"><h3 class="rp-h">매수 · 매도 관점 요약<span>Buy / Sell</span></h3>' +
+        '<div class="rp-tip">기준 시세가 확인되지 않아 매수·매도 금액을 계산하지 않았습니다. ' + noData('면적·실거래 확인 후 자동 계산') + '</div></section>';
+    }
+    var buy = Math.round(base);
+    var sale = Math.round(base * A.salePct / 100);
+    var r = calcDeal(buy, sale);
+    var margin = marginBid(base, buy * 0.45);
+    var mgTxt = margin > 0 ? won(margin) : '산출 불가 (목표 수익률 미달)';
+    var fee = Math.round(sale * A.sellRate / 100);
+    return '<section class="rp-sec plain">' +
+      '<h3 class="rp-h">매수 · 매도 관점 요약<span>Buy / Sell</span></h3>' +
+      '<div class="rp-two"><div>' +
+      '<h4 class="rp-sub">🏠 매수 관점 — 얼마에 사야 하나</h4>' +
+      kvTable([
+        ['기준 (적정 매수가)', '<b>' + won(buy) + '</b> <span class="mini">' + basis + '</span>', 'val'],
+        ['LTV ' + A.ltv + '% 기준 실투자금', '<b>' + won(r.cash) + '</b> <span class="mini">취득세 ' + A.acq + '%·등기 ' + A.fee + '%·예비비 ' + wonS(A.evict) + '·이자 ' + A.months + '개월 포함 − 대출 ' + wonS(r.loan) + '</span>', 'val'],
+        ['보수적 마지노선 매수가', '<b>' + esc(mgTxt) + '</b>' + (margin > 0 ? ' <span class="mini">이 가격을 넘기면 목표 수익률 ' + A.roi + '% 미달 (매도가 ' + wonS(sale) + ' 가정)</span>' : ''), 'val'],
+        ['매수 시 총 필요자금', won(r.totalCost) + ' <span class="mini">매수가 + 취득·보유비용</span>', 'val']
+      ]) +
+      '</div><div>' +
+      '<h4 class="rp-sub">📤 매도 관점 — 얼마에 팔 수 있나</h4>' +
+      kvTable([
+        ['예상 매도가 (시세)', '<b>' + won(buy) + '</b> <span class="mini">AI 추정 시세 기준 · 실제 호가 아님</span>', 'val'],
+        ['보수적 매도가 (시세 × ' + A.salePct + '%)', '<b>' + won(sale) + '</b> <span class="mini">급하게 팔 때 잡는 가정값</span>', 'val'],
+        ['매도 중개보수 (가정 ' + A.sellRate + '%)', won(fee) + ' <span class="mini">법정 요율 아님 · 계약서 확인</span>', 'val'],
+        ['양도세', noData('취득가액·보유기간 미확인 — 계산 보류') + ' <span class="mini">1세대1주택 비과세(2년 보유)·다주택 중과·조정대상지역에 따라 달라집니다. 홈택스/세무사 확인</span>', 'val'],
+        ['매도 후 예상 회수액', won(r.proceeds) + ' <span class="mini">대출 상환·중개보수 차감 후(양도세 제외)</span>', 'val']
+      ]) +
+      '</div></div>' +
+      '<div class="rp-tip"><b>이 표의 숫자는 이렇게 나왔습니다</b><br>기준가는 ' + (c.hasAI ? '국토교통부 실거래(최근 6개월) 평당가 × 적용면적으로 계산한 <b>AI 추정 감정가</b>' : '실거래 중위값') + '입니다. ' +
+      'LTV ' + A.ltv + '% · 금리 연 ' + A.rate + '% · 보유 ' + A.months + '개월 · 취득세 ' + A.acq + '% · 등기·법무비 ' + A.fee + '% · 매도가 시세의 ' + A.salePct + '% · 중개보수 ' + A.sellRate + '%는 <b>계산을 위한 가정</b>이며 실측값이 아닙니다. 양도세는 취득가액을 확인할 수 없어 계산하지 않았습니다.</div>' +
+      '</section>';
+  }
+
   /* ───────────── ④ 시세 · 실거래 근거 · 적정가 ───────────── */
   function recentRows(c, st) {
     if (!st) return [];
@@ -821,7 +994,8 @@
         ['거래 범위', (num(s.min) ? wonS(s.min) : '—') + ' ~ ' + (num(s.max) ? wonS(s.max) : '—'), 'val'],
         ['거래 건수', comma(num(s.count)) + '건 <span class="mini">' + esc(String(s.from || '').slice(0, 4)) + '.' + esc(String(s.from || '').slice(4, 6)) + '~' + esc(String(s.to || '').slice(0, 4)) + '.' + esc(String(s.to || '').slice(4, 6)) + '</span>'],
         ['중위 평당', perPyeongTxt(s.perPyeong)],
-        ['전세 참고', c.type === 'resi' ? ('<span data-lr-rentsum="1">' + (c.rents ? rentSumTxt(c.rents) : (PRINTING ? '전세 실거래 미조회 — 국토부 실거래가 확인' : '전세 실거래 조회 중…')) + '</span>') : '<span class="mini">' + (c.type === 'land' ? '토지는 전세 개념 없음(임대차는 현장 확인)' : '상업·업무용은 호실 임대차로 확인') + '</span>', 'val']
+        ['전세 참고', c.type === 'resi' ? ('<span data-lr-rentsum="1">' + (c.rents ? rentSumTxt(c.rents) : (PRINTING ? '전세 실거래 미조회 — 국토부 실거래가 확인' : '전세 실거래 조회 중…')) + '</span>') : '<span class="mini">' + (c.type === 'land' ? '토지는 전세 개념 없음(임대차는 현장 확인)' : '상업·업무용은 호실 임대차로 확인') + '</span>', 'val'],
+        ['전세가율', c.type === 'resi' ? ('<span data-lr-ratio="1">' + jeonseRatioTxt(c, c.rents) + '</span>') : '<span class="mini">주거용만 계산</span>', 'val']
       ]);
     } else {
       right = kvTable([[(TYPE_META[c.type] || {}).label + ' 실거래', noData('최근 6개월 신고 없음 · 국토부 실거래가에서 확인')]]);
@@ -1051,22 +1225,37 @@
     ]) + '<div class="rp-tip">건폐율·용적률은 건축물대장 표제부 값입니다. 개발 전 토지이음에서 용도지역 상한·지구단위계획·개발행위허가 필요 여부를 다시 확인하세요.</div>';
   }
   function rentSumTxt(r) {
-    if (!r || r.ok === false) return '전세 실거래 없음';
+    if (!r || r.ok === false) return (r && r.reason === 'error') ? noData('전세 자동 조회 실패 · 국토부 실거래가 확인') : '전세 실거래 없음';
     var sj = r.sameJibun && r.sameJibun.jeonse;
     var all = r.jeonse;
     var s = sj || all;
     if (!s || !num(s.medianDeposit)) return '전세 실거래 없음';
     return '<b>' + wonS(s.medianDeposit) + '</b> <span class="mini">' + (sj ? '같은 지번 ' + comma(num(sj.count)) + '건' : '같은 동 ' + comma(num(all.count)) + '건') + ' 중위</span>';
   }
+  function jeonseDepOf(r) {
+    if (!r || r.ok === false) return 0;
+    var sj = r.sameJibun && r.sameJibun.jeonse;
+    var s = sj || r.jeonse;
+    return s ? num(s.medianDeposit) : 0;
+  }
+  /* 전세가율 — 전세 중위보증금 ÷ AI 추정 감정가 (자체 계산 · 근거 함께 표기) */
+  function jeonseRatioTxt(c, r) {
+    var dep = jeonseDepOf(r);
+    if (!dep) return (r && r.reason === 'error') ? noData('전세 자동 조회 실패 — 비율 계산 보류') : noData('전세 실거래 없음 — 비율 계산 불가');
+    if (!c.hasAI || !c.total) return '전세 중위 ' + wonS(dep) + ' <span class="mini">AI 추정가 산출 보류로 비율 계산 불가</span>';
+    var v = Math.round(dep / c.total * 1000) / 10;
+    return '<b>' + v + '%</b> <span class="mini">전세 중위 ' + wonS(dep) + ' ÷ AI 추정가 ' + wonS(c.total) + (v >= 80 ? ' · 갭 작음' : (v < 65 ? ' · 갭 큼' : '')) + '</span>';
+  }
   function rentCompare(c, r) {
     var sum = rentSumTxt(r);
-    var sj = r.sameJibun && r.sameJibun.jeonse;
-    var s = sj || (r.jeonse || null);
+    var sj = r && r.sameJibun && r.sameJibun.jeonse;
+    var s = r ? (sj || (r.jeonse || null)) : null;
     var dep = s ? num(s.medianDeposit) : 0;
     var bp = basePrice(c);
     if (!dep) {
-      return kvTable([['전세 실거래', noData('최근 6개월 전세 신고 없음 · 국토부 실거래가 확인')]]) +
-        '<div class="rp-tip">전세 시세가 조회되지 않아 월 주거비 비교를 만들지 않았습니다.</div>';
+      var why = (r && r.reason === 'error') ? '전세 실거래 자동 조회에 실패했습니다 · 국토부 실거래가에서 직접 확인' : '최근 6개월 전세 신고 없음 · 국토부 실거래가 확인';
+      return kvTable([['전세 실거래', noData(why)]]) +
+        '<div class="rp-tip">전세 시세가 ' + ((r && r.reason === 'error') ? '조회되지 않아' : '신고되지 않아') + ' 월 주거비 비교를 만들지 않았습니다.</div>';
     }
     var jInt = dep * 0.8 * A.jeonseRate / 100 / 12;
     var loan = bp.v * A.ltv / 100;
@@ -1234,13 +1423,13 @@
 
     var brief = !!opt.brief;
     var brief0 = !!opt.brief;
-    var body = headHtml(c) + tools + safe + deal + (brief0 ? '' : must) + baseSection(c);
+    var body = headHtml(c) + tools + safe + deal + (brief0 ? '' : (statusSection(c) + buySellSection(c) + must)) + baseSection(c);
     if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + s5 + view + linksHtml(c) + chkList;
     else body += '<h3 class="rp-h" style="margin-top:14px">시세 요약<span>Valuation</span></h3>' + aiBox(c);
     if (!brief) body += glossaryHtml(c);
     body += footHtml(c);
 
-    if (!opt.noPrint) setTimeout(function () { try { hydrateRents(document); } catch (eR) { } }, 0);
+    if (!opt.noPrint) scheduleHydrate();
     return '<div class="rp-doc' + (brief ? ' rp-brief' : '') + '" data-lr-card="1"' + (brief ? ' data-lr-brief="1"' : '') + ' data-lr-key="' + esc(key) + '" data-lr-kind="' + esc(c.kind) + '" data-lr-type="' + esc(c.type) + '">' +
       body + '</div>';
   }
@@ -1252,7 +1441,20 @@
 
   /* 2026-12-05 : 체크박스가 인쇄에서 'on' 글자로 찍히지 않게 ☐ span 으로 그리고,
      대지면적 입력칸·표 정렬을 보강하는 추가 CSS. */
+  /* 2026-12-09 : 옅은 대각선 라노(LLANO · 라노) 워터마크 — 화면·A4 인쇄 공통.
+     본문 뒤(화면)에 반복 배치하고, 인쇄에서는 position:fixed 로 모든 페이지에 반복됩니다. */
+  var WM_TILE = (function () {
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='186'>" +
+      "<g transform='rotate(-30 160 93)'>" +
+      "<text x='160' y='101' text-anchor='middle' font-family='Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, Arial, sans-serif' font-size='25' font-weight='800' letter-spacing='0.5' fill='#15803D' fill-opacity='0.072'>LLANO · 라노</text>" +
+      "</g></svg>";
+    return "url(\"data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) + "\")";
+  })();
   var RP_EXTRA_CSS = [
+    '.rp-doc[data-lr-card]:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background-image:' + WM_TILE + ';background-repeat:repeat;background-size:320px 186px;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+    '.rp-doc .rp-sec.plain .rp-h{padding-left:0}',
+    '@media print{html.rp-printmode #llano-rpt-print .rp-doc[data-lr-card]:after{display:none}}',
+    '@media print{html.rp-printmode #llano-rpt-print:before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;background-image:' + WM_TILE + ';background-repeat:repeat;background-size:320px 186px;z-index:9999;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}',
     '.rp-doc .rp-cb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-top:2px;border:1.5px solid #B45309;border-radius:3px;background:#fff;font-size:12px;font-weight:900;line-height:1;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
     '.rp-doc .rp-cb.on{background:#B45309;color:#fff}',
     '.rp-doc .rp-cb.on:before{content:"✓"}',
@@ -1366,11 +1568,24 @@
   }
 
   /* 전세 실거래 — /rents 를 불러 표를 채웁니다 (같은 주소는 한 번만) */
+  /* 2026-12-09 : 리포트 DOM이 붙기 전에 hydrate가 돌면 '조회 중…'이 영원히 남는 문제를 막기 위해
+     삽입 직후 여러 번 다시 확인하고, 응답이 없으면 12초 뒤 확실한 문구로 바꿉니다. */
+  var hydrateTimers = [];
+  function scheduleHydrate() {
+    [0, 400, 1200, 3000, 6000].forEach(function (ms) {
+      var t = setTimeout(function () {
+        try { hydrateRents(document); } catch (eR) { }
+      }, ms);
+      hydrateTimers.push(t);
+    });
+  }
   function hydrateRents(scope) {
     var boxes = (scope || document).querySelectorAll('[data-lr-rents]');
     for (var bi = 0; bi < boxes.length; bi++) hydrateOneRent(boxes[bi]);
     var sums = (scope || document).querySelectorAll('[data-lr-rentsum]');
     for (var si = 0; si < sums.length; si++) hydrateRentSum(sums[si]);
+    var ratios = (scope || document).querySelectorAll('[data-lr-ratio]');
+    for (var ri = 0; ri < ratios.length; ri++) hydrateRatio(ratios[ri]);
   }
   function cardOf(box) {
     var card = box.closest('[data-lr-card]');
@@ -1381,25 +1596,43 @@
     if (!box || box.getAttribute('data-lr-done')) return;
     var addr = box.getAttribute('data-addr') || '';
     var type = box.getAttribute('data-type') || 'apt';
-    if (!addr) { box.innerHTML = kvTable([['전세 실거래', noData('조회할 주소가 없습니다')]]); return; }
+    if (!addr) { box.innerHTML = kvTable([['전세 실거래', noData('조회할 주소가 없습니다')]]); box.removeAttribute('data-lr-rents'); return; }
     box.setAttribute('data-lr-done', '1');
     var key = addr + '|' + type;
     var cj = cardOf(box);
+    var finished = false;
     var paint = function (r) {
+      if (finished) return; finished = true;
       var c = null;
       try { c = cj.j ? ctxOf(cj.j, {}) : null; } catch (e) { }
-      if (!c) { box.innerHTML = kvTable([['전세 실거래', noData('표시할 수 없습니다')]]); return; }
+      if (!c) { box.innerHTML = kvTable([['전세 실거래', noData('표시할 수 없습니다')]]); box.removeAttribute('data-lr-rents'); return; }
       c.rents = r;
       box.innerHTML = rentCompare(c, r);
       box.removeAttribute('data-lr-rents');
+      try { hydrateRatio((cj.card || document).querySelector('[data-lr-ratio]')); } catch (e) { }
     };
     if (rentsCache[key]) { paint(rentsCache[key]); return; }
+    /* 응답이 12초 안에 없으면 '조회 중…'을 남기지 않고 확실한 안내로 바꿉니다. */
+    setTimeout(function () {
+      if (finished) return;
+      finished = true;
+      box.innerHTML = kvTable([['전세 실거래', noData('전세 실거래 응답 지연 · 국토부 실거래가(rt.molit.go.kr)에서 직접 확인')]]);
+      box.removeAttribute('data-lr-rents');
+    }, 12000);
     var url = API_BASE + '/rents?addr=' + encodeURIComponent(addr) + '&type=' + encodeURIComponent(type) + '&months=6';
     fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    }).then(function (r) { rentsCache[key] = r; paint(r); })
-      .catch(function () { box.innerHTML = kvTable([['전세 실거래', noData('자동 조회 실패 · 국토부 실거래가 직접 확인')]]); });
+    }).then(function (r) {
+      if (!r || r.ok === false) { rentsCache[key] = { ok: false }; paint({ ok: false }); return; }
+      rentsCache[key] = r; paint(r);
+    }).catch(function (e) {
+      if (finished) return;
+      finished = true;
+      var why = (e && e.message) ? ' (' + e.message + ')' : '';
+      box.innerHTML = kvTable([['전세 실거래', noData('자동 조회 실패' + why + ' · 국토부 실거래가에서 직접 확인')]]);
+      box.removeAttribute('data-lr-rents');
+    });
   }
   function hydrateRentSum(el) {
     if (!el || el.getAttribute('data-lr-done')) return;
@@ -1409,10 +1642,29 @@
     try { c = ctxOf(cj.j, {}); } catch (e) { return; }
     if (c.type !== 'resi') return;
     el.setAttribute('data-lr-done', '1');
-    fetchRents(c).then(function (r) {
+    var done = false;
+    var put = function (r) {
+      if (done) return; done = true;
       c.rents = r;
-      if (el.outerHTML) el.innerHTML = rentSumTxt(r);
-    }).catch(function () { el.innerHTML = noData('조회 실패'); });
+      el.innerHTML = r && r.ok !== false ? rentSumTxt(r) : ((r && r.reason === 'error') ? noData('전세 자동 조회 실패 · 국토부 실거래가 확인') : noData('최근 6개월 전세 신고 없음'));
+      try { hydrateRatio((cj.card || document).querySelector('[data-lr-ratio]'), r); } catch (e) { }
+    };
+    setTimeout(function () { if (!done) { done = true; el.innerHTML = noData('전세 실거래 응답 지연 · 국토부 실거래가 확인'); } }, 12000);
+    fetchRents(c).then(put).catch(function () { put({ ok: false, reason: 'error' }); });
+  }
+  function hydrateRatio(el, r) {
+    if (!el) return;
+    if (el.getAttribute('data-lr-done') && !r) return;
+    var cj = cardOf(el);
+    if (!cj.j) return;
+    var c = null;
+    try { c = ctxOf(cj.j, {}); } catch (e) { return; }
+    if (c.type !== 'resi') return;
+    el.setAttribute('data-lr-done', '1');
+    var put = function (rr) { c.rents = rr; el.innerHTML = jeonseRatioTxt(c, rr); };
+    if (r) { put(r); return; }
+    if (c.rents) { put(c.rents); return; }
+    fetchRents(c).then(put).catch(function () { put({ ok: false, reason: 'error' }); });
   }
 
   /* 위임 등록은 한 번만 */
@@ -1548,6 +1800,7 @@
   global.LLANO_RPT = {
     html: html, mount: mount, print: doPrint, tradesHtml: tradesHtml,
     ensureCss: ensureCss, bind: bind, kindOf: kindOf, hydrateRents: hydrateRents,
-    version: '3.0'
+    hydrate: function (root) { try { hydrateRents(root || document); } catch (e) { } },
+    version: '3.1'
   };
 })(typeof window !== 'undefined' ? window : globalThis);
