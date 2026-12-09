@@ -490,7 +490,10 @@
       var f = FACT_DEFS[i];
       if (f.viol) continue;
       var inp = $('[data-fact="' + f.k + '"]', host);
-      if (inp && doc.activeElement !== inp) inp.value = st.facts[f.k] || '';
+      if (inp) {
+        if (doc.activeElement !== inp) inp.value = st.facts[f.k] || '';
+        if (st.lastAddr && !st.facts[f.k] && !f.manual) inp.placeholder = '대장에 값 없음 — 직접 적어도 됩니다';
+      }
       var row = $('[data-row="' + f.k + '"]', host);
       if (row) row.className = 'cc-frow' + (f.wide ? ' wide' : '') + (st.factAuto[f.k] && (st.facts[f.k] || '') ? ' on' : '');
       var src = $('[data-src="' + f.k + '"]', host);
@@ -765,7 +768,7 @@
     add('용도지역', st.facts.zone);
     add('지목', st.facts.jibuk);
     add('개별공시지가', st.facts.gongsi);
-    add('주차대수', st.facts.park);
+    add('주차대수', st.facts.park || '대장 원본·현장 확인');
     add('위반건축물', st.facts.viol || '확인 필요 (대장 원본 확인)');
     if (trim(st.facts.memo)) add('기타 특이사항', st.facts.memo, true);
     return rows;
