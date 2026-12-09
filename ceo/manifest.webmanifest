@@ -1,0 +1,28 @@
+{
+  "name": "라노 CEO 관제실",
+  "short_name": "라노 CEO",
+  "description": "라노 부동산 · 명운사주 · 라노마켓 세 사업을 한 화면에서 관리하는 대표 전용 관제실",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/ceo/",
+  "start_url": "/ceo/",
+  "scope": "/ceo/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "theme_color": "#065F46",
+  "background_color": "#FFFFFF",
+  "categories": ["business", "productivity", "finance"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/ceo/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ceo/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ceo/icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/ceo/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "주문·접수", "short_name": "접수", "url": "/ceo/#orders", "icons": [{ "src": "/ceo/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "상품 관리", "short_name": "상품", "url": "/ceo/#shop", "icons": [{ "src": "/ceo/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "바로가기", "short_name": "링크", "url": "/ceo/#links", "icons": [{ "src": "/ceo/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
