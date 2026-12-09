@@ -2234,32 +2234,44 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 </style>
 
 <style id="hero-rights-style">
-/* ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 ===== */
-.hero-rights{position:relative;background:radial-gradient(1100px 340px at 50% -80px,#DCFCE7 0%,rgba(220,252,231,0) 72%),linear-gradient(180deg,#F7FEF9 0%,#FFFFFF 78%);padding:24px 0 16px;border-bottom:1px solid #E2E8F0}
-.hr-wrap{max-width:1180px}
-.hr-card{max-width:1060px;margin:0 auto;background:#fff;border:2.5px solid #15803D;border-radius:22px;padding:28px 30px 20px;box-shadow:0 22px 48px rgba(21,128,61,.13),0 1px 0 rgba(21,128,61,.06);text-align:center}
-.hr-badge{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:6px 14px;letter-spacing:-.01em}
-.hr-card h1{font-size:46px;line-height:1.16;font-weight:900;letter-spacing:-.055em;color:#0F172A;margin:15px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+/* ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 (서울 스카이라인 배경 유지) ===== */
+.hero-rights{position:relative;overflow:hidden;isolation:isolate;background:#0B3B2A;padding:34px 0 32px;min-height:400px;display:flex;align-items:center;border-bottom:1px solid rgba(6,40,28,.5);box-shadow:inset 0 -1px 0 rgba(24,24,27,.08)}
+/* 선명한 서울 스카이라인 — 켄 번즈 느리게 */
+.hero-rights:before{content:"";position:absolute;inset:-3.5%;z-index:0;pointer-events:none;background:url('assets/hero-skyline-sharp.jpg') center 72%/cover no-repeat;transform:translate3d(0,0,0) scale(1.02);animation:llanoHeroKenBurns 24s ease-in-out infinite alternate;will-change:transform}
+/* 위아래 살짝 어둡게 + 대각선 빛결(쉬머) */
+.hero-rights:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
+  linear-gradient(180deg,rgba(8,25,18,.30) 0%,rgba(8,25,18,.08) 42%,rgba(8,25,18,.38) 100%),
+  linear-gradient(112deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.10) 47%,rgba(255,255,255,.03) 55%,rgba(255,255,255,0) 62%);
+  background-size:100% 100%,240% 100%;background-repeat:no-repeat,no-repeat;background-position:0 0,-120% 0;
+  animation:llanoHeroShimmer 22s ease-in-out 1.2s infinite}
+.hr-wrap{position:relative;z-index:2;max-width:1180px;width:100%}
+.hr-card{max-width:940px;margin:0 auto;background:#fff;border:2.5px solid #15803D;border-radius:20px;padding:18px 24px 14px;box-shadow:0 26px 54px rgba(0,0,0,.32),0 2px 0 rgba(21,128,61,.08);text-align:center}
+.hr-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:5px 12px;letter-spacing:-.01em}
+.hr-card h1{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-.05em;color:#0F172A;margin:10px 0 0;word-break:keep-all;overflow-wrap:anywhere}
 .hr-card h1 em{font-style:normal;color:#15803D}
-.hr-sub{font-size:16.5px;line-height:1.65;color:#334155;font-weight:700;margin:12px auto 0;max-width:740px;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.hr-sub{font-size:14.5px;line-height:1.6;color:#334155;font-weight:700;margin:8px auto 0;max-width:720px;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
 .hr-sub b{color:#0F172A;font-weight:900}
-.hr-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:820px;margin:20px auto 0}
+.hr-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;max-width:760px;margin:13px auto 0}
 .hr-field{position:relative;display:flex;align-items:center;min-width:0}
-.hr-pin{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
-.hr-field input{width:100%;height:62px;border:2px solid #CBD5E1;border-radius:13px;padding:0 16px 0 46px;font-size:17px;font-weight:800;font-family:inherit;color:#0F172A;background:#fff;box-shadow:0 8px 20px rgba(15,23,42,.06)}
+.hr-pin{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;width:20px;height:20px}
+.hr-field input{width:100%;height:54px;border:2px solid #CBD5E1;border-radius:12px;padding:0 14px 0 42px;font-size:16px;font-weight:800;font-family:inherit;color:#0F172A;background:#fff;box-shadow:0 6px 16px rgba(15,23,42,.06)}
 .hr-field input::placeholder{color:#94A3B8;font-weight:700}
 .hr-field input:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 5px rgba(21,128,61,.14)}
-.hr-go{height:62px;border:0;border-radius:13px;background:#15803D;color:#fff;font-size:17px;font-weight:900;padding:0 26px;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 12px 26px rgba(21,128,61,.3);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:7px}
+.hr-go{height:54px;border:0;border-radius:12px;background:#15803D;color:#fff;font-size:16px;font-weight:900;padding:0 22px;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 12px 26px rgba(21,128,61,.32);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:7px}
 .hr-go:hover{background:#166534}
 .hr-go[disabled]{opacity:.66;cursor:progress}
-.hr-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-top:12px;font-size:13.5px}
+.hr-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:9px;font-size:13px}
 .hr-chips-lb{color:#64748B;font-weight:900;padding:0 2px}
-.hr-chips button{border:1.5px solid #CBD5E1;background:#F8FAFC;color:#1E293B;font-weight:800;font-size:13.5px;border-radius:999px;padding:7px 13px;cursor:pointer;font-family:inherit}
+.hr-chips button{border:1.5px solid #CBD5E1;background:#F8FAFC;color:#1E293B;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 11px;cursor:pointer;font-family:inherit}
 .hr-chips button:hover{border-color:#15803D;color:#15803D;background:#F0FDF4}
-.hr-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding-top:13px;border-top:1px dashed #D1FAE5}
-.hr-mini{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;border-radius:9px;padding:8px 12px;font-size:13.5px;font-weight:900;text-decoration:none;cursor:pointer;font-family:inherit}
+.hr-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px dashed #D1FAE5}
+.hr-mini{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:900;text-decoration:none;cursor:pointer;font-family:inherit}
 .hr-mini:hover{border-color:#15803D;color:#15803D}
-.hr-honest{font-size:12.5px;font-weight:700;color:#64748B}
+.hr-honest{font-size:12px;font-weight:700;color:#64748B}
+@media (prefers-reduced-motion: reduce){
+  .hero-rights:before{animation:none!important;transform:none!important}
+  .hero-rights:after{animation:none!important;background-position:0 0,-120% 0!important}
+}
 .ao-addrn{font-size:12.5px;font-weight:700;color:#475569;line-height:1.5;padding:0 2px}
 .ao-addrn b{color:#15803D;font-weight:900}
 .hero-rpt{max-width:1180px;margin:0 auto}
@@ -2278,24 +2290,25 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 .hr-err .hr-cand:hover{border-color:#15803D;background:#F0FDF4}
 .hr-err .hr-cand small{display:block;font-size:12.5px;color:#475569;font-weight:700;margin-top:2px}
 @media (max-width:900px){
-  .hr-card{padding:22px 18px 16px;border-radius:18px}
-  .hr-card h1{font-size:34px}
-  .hr-sub{font-size:15px}
+  .hero-rights{padding:22px 0 20px;min-height:0}
+  .hr-card{padding:16px 16px 12px;border-radius:16px}
+  .hr-card h1{font-size:28px}
+  .hr-sub{font-size:14px}
   .hr-form{grid-template-columns:1fr}
-  .hr-field input{height:56px;font-size:16px}
-  .hr-go{height:56px;font-size:16px;justify-content:center}
+  .hr-field input{height:52px;font-size:15.5px}
+  .hr-go{height:52px;font-size:15.5px;justify-content:center}
 }
 @media (max-width:560px){
-  .hero-rights{padding:14px 0 10px}
-  .hr-card{padding:18px 13px 13px;border-radius:14px;border-width:2px}
-  .hr-card h1{font-size:25px;line-height:1.24}
-  .hr-badge{font-size:12px;padding:5px 11px}
-  .hr-sub{font-size:13.5px;line-height:1.6;margin-top:9px}
-  .hr-form{margin-top:14px;gap:8px}
-  .hr-field input{height:52px;font-size:15px;padding-left:42px}
-  .hr-pin{left:13px;width:19px;height:19px}
-  .hr-go{height:52px;font-size:15.5px}
-  .hr-chips button{font-size:12.5px;padding:6px 10px}
+  .hero-rights{padding:14px 0 12px}
+  .hr-card{padding:14px 12px 11px;border-radius:13px;border-width:2px}
+  .hr-card h1{font-size:23px;line-height:1.24}
+  .hr-badge{font-size:11.5px;padding:4px 10px}
+  .hr-sub{font-size:12.8px;line-height:1.55;margin-top:7px}
+  .hr-form{margin-top:10px;gap:7px}
+  .hr-field input{height:48px;font-size:14.5px;padding-left:38px}
+  .hr-pin{left:12px;width:18px;height:18px}
+  .hr-go{height:48px;font-size:15px}
+  .hr-chips button{font-size:12px;padding:5px 9px}
   .hr-honest{width:100%;text-align:center}
   .hero-rpt .rp-doc{margin-top:12px}
 }
