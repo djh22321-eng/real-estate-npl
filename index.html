@@ -2261,9 +2261,15 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 .hr-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;max-width:760px;margin:13px auto 0}
 .hr-field{position:relative;display:flex;align-items:center;min-width:0}
 .hr-pin{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;width:20px;height:20px}
-.hr-field input{width:100%;height:54px;border:2px solid #CBD5E1;border-radius:12px;padding:0 14px 0 42px;font-size:16px;font-weight:800;font-family:inherit;color:#0F172A;background:#fff;box-shadow:0 6px 16px rgba(15,23,42,.06)}
-.hr-field input::placeholder{color:#94A3B8;font-weight:700}
-.hr-field input:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 5px rgba(21,128,61,.14)}
+.hr-field input{width:100%;height:54px;border:2px solid #059669;border-radius:12px;padding:0 44px;text-align:left;font-size:16px;font-weight:800;font-family:inherit;color:#0F172A;background:linear-gradient(180deg,#F7FEF9,#ECFDF5);box-shadow:0 6px 18px rgba(5,150,105,.16),inset 0 1px 0 #fff;transition:border-color .16s,box-shadow .16s,background .16s}
+.hr-field input::placeholder{color:#5F9C84;font-weight:700}
+.hr-field input:placeholder-shown{text-align:center}
+.hr-field input:focus{outline:none;border-color:#047857;background:linear-gradient(180deg,#FFFFFF,#F0FDF4);box-shadow:0 0 0 5px rgba(16,185,129,.22),0 10px 26px -10px rgba(5,150,105,.55)}
+.hr-field input:hover{border-color:#047857;box-shadow:0 8px 22px -10px rgba(5,150,105,.5)}
+/* 2026-12-10 : 맞춤 목차에서 '주소 바로 입력'을 누르면 검색칸을 화면 가운데로 데려오고 잠시 강조합니다 */
+.hr-field.hr-spot input{border-color:#047857;background:linear-gradient(180deg,#FFFFFF,#ECFDF5);box-shadow:0 0 0 6px rgba(16,185,129,.26),0 16px 34px -14px rgba(5,150,105,.65)}
+.hr-field.hr-spot::after{content:'';position:absolute;inset:-7px;border-radius:16px;border:2px solid rgba(16,185,129,.55);animation:hrSpotPulse 1.5s ease-out 1;pointer-events:none}
+@keyframes hrSpotPulse{0%{opacity:0;transform:scale(.985)}28%{opacity:1}100%{opacity:0;transform:scale(1.02)}}
 .hr-go{height:54px;border:0;border-radius:12px;background:#15803D;color:#fff;font-size:16px;font-weight:900;padding:0 22px;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 12px 26px rgba(21,128,61,.32);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:7px}
 .hr-go:hover{background:#166534}
 .hr-go[disabled]{opacity:.66;cursor:progress}
@@ -2302,7 +2308,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   .hr-card h1{font-size:28px}
   .hr-sub{font-size:14px}
   .hr-form{grid-template-columns:1fr}
-  .hr-field input{height:52px;font-size:15.5px}
+  .hr-field input{height:52px;font-size:15.5px;padding:0 40px}
   .hr-go{height:52px;font-size:15.5px;justify-content:center}
 }
 @media (max-width:560px){
@@ -2312,7 +2318,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   .hr-badge{font-size:11.5px;padding:4px 10px}
   .hr-sub{font-size:12.8px;line-height:1.55;margin-top:7px}
   .hr-form{margin-top:10px;gap:7px}
-  .hr-field input{height:48px;font-size:14.5px;padding-left:38px}
+  .hr-field input{height:48px;font-size:14.5px;padding:0 34px}
   .hr-pin{left:12px;width:18px;height:18px}
   .hr-go{height:48px;font-size:15px}
   .hr-chips button{font-size:12px;padding:5px 9px}
@@ -2555,6 +2561,40 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
           window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         }
       } catch (e) { }
+      /* 목적 카드를 열면 메인 주소창을 화면 가운데로 데려와 잠시 강조합니다 */
+      setTimeout(function () { try { spotlightHero(); } catch (e) { } }, 420);
+    }
+
+    /* 메인 주소창(#heroAddr)을 화면 가운데로 부드럽게 스크롤 + 잠시 강조 + 커서 */
+    function spotlightHero() {
+      var inp = document.getElementById('heroAddr');
+      if (!inp) return;
+      var box = (inp.closest && inp.closest('.hr-field')) || inp.parentNode || inp;
+      function centerIt(mode) {
+        try {
+          var r = inp.getBoundingClientRect();
+          var want = Math.max(80, (window.innerHeight - r.height) / 2);
+          window.scrollTo({ top: Math.max(0, r.top + (window.pageYOffset || 0) - want), behavior: mode });
+        } catch (e) { }
+      }
+      centerIt('smooth');
+      /* 카드 펼침 스크롤이 겹쳐도 가운데로 확실히 오도록 한 번 더 자리를 잡습니다 */
+      clearTimeout(inp._lrhTimer);
+      inp._lrhTimer = setTimeout(function () {
+        try {
+          var r2 = inp.getBoundingClientRect();
+          var want2 = Math.max(80, (window.innerHeight - r2.height) / 2);
+          if (Math.abs(r2.top - want2) > 120) centerIt('auto');
+        } catch (e) { }
+      }, 950);
+      try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) { } }
+      try {
+        box.classList.remove('hr-spot');
+        void box.offsetWidth;
+        box.classList.add('hr-spot');
+        clearTimeout(box._hrSpotTimer);
+        box._hrSpotTimer = setTimeout(function () { box.classList.remove('hr-spot'); }, 2600);
+      } catch (e) { }
     }
 
     each('.rl-card', function (card) {
@@ -2566,16 +2606,11 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       });
     });
 
-    /* 주소 바로 입력 — 메인 검색창(#heroAddr)으로 커서 이동 */
+    /* 주소 바로 입력 — 메인 검색창(#heroAddr)을 화면 가운데로 데려오고 잠시 강조 + 커서 */
     each('.rl-tool[data-rl-hero]', function (b) {
-      b.addEventListener('click', function () {
-        var inp = document.getElementById('heroAddr');
-        if (!inp) return;
-        try {
-          var top = inp.getBoundingClientRect().top + (window.pageYOffset || 0) - 90;
-          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-        } catch (e) { }
-        try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+      b.addEventListener('click', function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        spotlightHero();
       });
     });
 
@@ -2596,7 +2631,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   else bind();
   window.addEventListener('hashchange', function () { setTimeout(bind, 80); });
 
-  window.LLANO_ROLE_HUB = { version: '1.0', bind: bind };
+  window.LLANO_ROLE_HUB = { version: '1.1', bind: bind, spotlightHero: function () { try { spotlightHero(); } catch (e) { } } };
 })();
 </script>
 <!-- LLANO_ROLE_HUB_END -->

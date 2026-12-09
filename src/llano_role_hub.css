@@ -55,3 +55,10 @@
   .rl-pane{padding:12px 11px 8px}
 }
 @media print{.rl-hub{display:none!important}}
+
+/* 2026-12-10 : 맞춤 목차에서 '주소 바로 입력'을 누르면 메인 주소창을 화면 가운데로 데려오고 잠시 강조 */
+.hr-field.hr-spot input{border-color:#047857;background:linear-gradient(180deg,#FFFFFF,#ECFDF5);
+  box-shadow:0 0 0 6px rgba(16,185,129,.26),0 16px 34px -14px rgba(5,150,105,.65)}
+.hr-field.hr-spot::after{content:'';position:absolute;inset:-7px;border-radius:16px;border:2px solid rgba(16,185,129,.55);
+  animation:hrSpotPulse 1.5s ease-out 1;pointer-events:none}
+@keyframes hrSpotPulse{0%{opacity:0;transform:scale(.985)}28%{opacity:1}100%{opacity:0;transform:scale(1.02)}}

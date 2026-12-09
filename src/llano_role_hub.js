@@ -41,6 +41,40 @@
           window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         }
       } catch (e) { }
+      /* 목적 카드를 열면 메인 주소창을 화면 가운데로 데려와 잠시 강조합니다 (2026-12-10) */
+      setTimeout(function () { try { spotlightHero(); } catch (e) { } }, 420);
+    }
+
+    /* 메인 주소창(#heroAddr)을 화면 가운데로 부드럽게 스크롤 + 잠시 강조 + 커서 */
+    function spotlightHero() {
+      var inp = document.getElementById('heroAddr');
+      if (!inp) return;
+      var box = (inp.closest && inp.closest('.hr-field')) || inp.parentNode || inp;
+      function centerIt(mode) {
+        try {
+          var r = inp.getBoundingClientRect();
+          var want = Math.max(80, (window.innerHeight - r.height) / 2);
+          window.scrollTo({ top: Math.max(0, r.top + (window.pageYOffset || 0) - want), behavior: mode });
+        } catch (e) { }
+      }
+      centerIt('smooth');
+      /* 카드 펼침 스크롤이 겹쳐도 가운데로 확실히 오도록 한 번 더 자리를 잡습니다 */
+      clearTimeout(inp._lrhTimer);
+      inp._lrhTimer = setTimeout(function () {
+        try {
+          var r2 = inp.getBoundingClientRect();
+          var want2 = Math.max(80, (window.innerHeight - r2.height) / 2);
+          if (Math.abs(r2.top - want2) > 120) centerIt('auto');
+        } catch (e) { }
+      }, 950);
+      try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) { } }
+      try {
+        box.classList.remove('hr-spot');
+        void box.offsetWidth;
+        box.classList.add('hr-spot');
+        clearTimeout(box._hrSpotTimer);
+        box._hrSpotTimer = setTimeout(function () { box.classList.remove('hr-spot'); }, 2600);
+      } catch (e) { }
     }
 
     each('.rl-card', function (card) {
@@ -52,16 +86,11 @@
       });
     });
 
-    /* 주소 바로 입력 — 메인 검색창(#heroAddr)으로 커서 이동 */
+    /* 주소 바로 입력 — 메인 검색창(#heroAddr)을 화면 가운데로 데려오고 잠시 강조 + 커서 */
     each('.rl-tool[data-rl-hero]', function (b) {
-      b.addEventListener('click', function () {
-        var inp = document.getElementById('heroAddr');
-        if (!inp) return;
-        try {
-          var top = inp.getBoundingClientRect().top + (window.pageYOffset || 0) - 90;
-          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-        } catch (e) { }
-        try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+      b.addEventListener('click', function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        spotlightHero();
       });
     });
 
@@ -82,5 +111,5 @@
   else bind();
   window.addEventListener('hashchange', function () { setTimeout(bind, 80); });
 
-  window.LLANO_ROLE_HUB = { version: '1.0', bind: bind };
+  window.LLANO_ROLE_HUB = { version: '1.1', bind: bind, spotlightHero: function () { try { spotlightHero(); } catch (e) { } } };
 })();

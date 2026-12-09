@@ -142,6 +142,16 @@
       '.lref-note{margin:9px 0 13px;padding:9px 12px;border:1.5px dashed #34D399;border-radius:10px;background:#F0FDF4;',
       '  color:#065F46;font-weight:800;font-size:13px;line-height:1.6}',
       '.lref-note em{font-style:normal;color:#047857;font-weight:900}',
+      '.lref-head{display:inline-flex;align-items:center;gap:5px;padding:9px 11px;border-radius:7px;border:1.5px solid #6EE7B7;',
+      '  background:#ECFDF5;color:#047857;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap;',
+      '  line-height:1.15;box-shadow:0 2px 8px rgba(4,120,87,.12)}',
+      '.lref-head:hover{background:#D1FAE5;border-color:#34D399}',
+      '#lrefNav{display:none!important}',
+      '.lref-inmodal{margin-top:14px;padding:12px 13px;border:1.5px solid #A7F3D0;border-radius:12px;background:#F0FDF4;text-align:left}',
+      '.lref-inmodal .h{display:flex;align-items:center;gap:6px;font-weight:900;color:#065F46;font-size:13.5px;margin-bottom:6px;flex-wrap:wrap}',
+      '.lref-inmodal p{margin:0;font-size:12.4px;line-height:1.65;color:#065F46;font-weight:700}',
+      '.lref-inmodal .lref-link{margin:8px 0 2px}',
+      '@media(max-width:780px){.lref-head{display:none!important}#lrefNav{display:block!important;color:#047857!important;font-weight:900}}',
       '.lref-fab{position:fixed;left:16px;bottom:22px;z-index:8500;display:inline-flex;align-items:center;gap:6px;',
       '  padding:10px 14px;border-radius:999px;border:2px solid #047857;background:#fff;color:#065F46;',
       '  font-weight:900;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 12px 28px -14px rgba(4,120,87,.85);',
@@ -299,9 +309,68 @@
           STATE.expireAt = d.expireAt || null;
         } else { STATE.error = 'STATUS'; }
         paintFab();
+        paintHeader();
         if (DOC.getElementById('lrefMask')) paintModal();
       })
       .catch(function () { STATE.loaded = true; STATE.error = 'OFFLINE'; paintFab(); if (DOC.getElementById('lrefMask')) paintModal(); });
+  }
+
+  /* ── 상단 헤더 「💎 정회원」 바로 옆 + 모바일 메뉴 안 초대 버튼 ── */
+  function mountHeader() {
+    var member = DOC.getElementById('ctaMember');
+    if (member && member.parentNode && !DOC.getElementById('lrefHead')) {
+      var b = DOC.createElement('button');
+      b.id = 'lrefHead';
+      b.type = 'button';
+      b.className = 'lref-head';
+      b.setAttribute('data-lref', 'open');
+      b.title = '지인 초대 — 내 초대 링크 복사 · 카톡 공유 (지인은 첫 달 15,000원)';
+      member.parentNode.insertBefore(b, member.nextSibling);
+    }
+    var nav = DOC.getElementById('topnav');
+    if (nav && !DOC.getElementById('lrefNav')) {
+      var a = DOC.createElement('a');
+      a.id = 'lrefNav';
+      a.href = '#';
+      a.setAttribute('data-lref', 'open');
+      a.title = '지인 초대 — 내 초대 링크 복사 · 카톡 공유';
+      nav.insertBefore(a, nav.firstChild);
+    }
+    paintHeader();
+  }
+  function paintHeader() {
+    var member = isMember() ? '🎁 내 초대' : '🎁 지인 초대';
+    var h = DOC.getElementById('lrefHead');
+    if (h) h.innerHTML = member;
+    var n = DOC.getElementById('lrefNav');
+    if (n) n.innerHTML = member + ' (내 링크 복사·카톡 공유)';
+  }
+
+  /* ── 회원가입·로그인·내 정보 창 안에도 초대 링크 ── */
+  function inviteBlockHTML() {
+    var member = isMember() && STATE.code;
+    if (!member) {
+      return '<div class="h">🎁 지인 초대 — 첫 달 15,000원</div>' +
+        '<p>정회원이 되면 여기에 <b>내 초대 링크</b>가 생깁니다. 지인이 그 링크로 가입하면 <b>첫 달 15,000원</b>(4,000원 할인), ' +
+        '보낸 회원은 <b>이용 기간 +10일</b>을 받습니다.</p>' +
+        '<div class="lref-link"><button type="button" class="lref-btn green" data-lref="pay">정회원 신청 · 결제 안내</button></div>';
+    }
+    return '<div class="h">🎁 내 초대 링크 <span class="lref-code">' + esc(STATE.code) + '</span></div>' +
+      '<p>지인은 첫 달 15,000원으로 시작하고, 입금이 확인되면 내 이용 기간이 <b>+' + STATE.extendDays + '일</b> 늘어납니다.</p>' +
+      '<div class="lref-link">' +
+        '<span class="url">' + esc(inviteLink(STATE.code)) + '</span>' +
+        '<button type="button" class="lref-btn" data-lref="copy">🔗 링크 복사</button>' +
+        '<button type="button" class="lref-btn kakao" data-lref="share">💬 카톡 공유</button>' +
+      '</div>' +
+      '<div class="lref-stat"><span class="lref-chip">초대 적립 <b>' + STATE.invites + '건</b></span></div>';
+  }
+  function paintAuthModals() {
+    var masks = DOC.querySelectorAll('.la-mask');
+    for (var i = 0; i < masks.length; i++) {
+      var body = masks[i].querySelector('.la-modal-b') || masks[i].querySelector('.la-modal');
+      if (!body || body.querySelector('.lref-inmodal')) continue;
+      body.insertAdjacentHTML('beforeend', '<div class="lref-inmodal">' + inviteBlockHTML() + '</div>');
+    }
   }
 
   function paintFab() {
@@ -381,6 +450,7 @@
     }
     if (act === 'close') { closeModal(); return; }
     if (act === 'open') {
+      if (ev && ev.preventDefault) ev.preventDefault();
       /* 회원코드가 새로 생겼으면(방금 승인) 다시 읽고 그립니다. */
       if (myCode() !== STATE.code) { STATE.loaded = false; loadMine(); }
       paintModal();
@@ -421,6 +491,7 @@
   function boot() {
     css();
     wrapFetch();
+    mountHeader();
     paintFab();
     var fromUrl = refFromUrl();
     if (fromUrl) { remember(fromUrl); ls(LS_HIDE, null); }
@@ -441,6 +512,7 @@
   }
   if (DOC.readyState === 'loading') DOC.addEventListener('DOMContentLoaded', boot);
   else boot();
-  global.setTimeout(function () { try { wrapFetch(); paintFab(); } catch (e) { /* 무시 */ } }, 1500);
+  global.setTimeout(function () { try { wrapFetch(); mountHeader(); paintFab(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 1400);
+  global.setInterval(function () { try { mountHeader(); paintAuthModals(); } catch (e) { /* 무시 */ } }, 900);
   global.setTimeout(function () { try { loadMine(); } catch (e) { /* 무시 */ } }, 3000);
 })(typeof window !== 'undefined' ? window : globalThis);
