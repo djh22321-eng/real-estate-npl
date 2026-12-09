@@ -1621,7 +1621,7 @@
       '</form>' +
       '<div class="llva-note" id="llvaNote" style="display:none"></div>';
 
-    document.body.appendChild(fab);
+    mountFab(fab);
     document.body.appendChild(panel);
     if (PAGE === 'pro') document.body.classList.add('llva-pro');
 
@@ -1676,7 +1676,11 @@
     st.open = true;
     panel.classList.add('open', 'llva-enter');
     panel.style.display = 'flex';
-    if (fab) fab.style.display = 'none';
+    if (fab) {
+      if (fab.classList.contains('llva-inbar')) fab.classList.add('on');
+      else fab.style.display = 'none';
+    }
+    try { layout(); } catch (e) {}
     setTimeout(() => panel.classList.remove('llva-enter'), 260);
     if (!st.started) {
       st.started = true;
@@ -1713,7 +1717,7 @@
     const panel = $('#llvaRoot');
     const fab = $('#llvaFab');
     if (panel) { panel.classList.remove('open'); panel.style.display = 'none'; }
-    if (fab) fab.style.display = '';
+    if (fab) { fab.classList.remove('on'); fab.style.display = ''; }
     st.convo = false;
     if (RT.on || RT.connecting) rtStop();
     stopListening();
@@ -1738,26 +1742,34 @@
     const vh = window.innerHeight || 800;
     const z = viewScale();
     const narrow = (window.innerWidth || 1200) / z <= 620;
-    let base = narrow ? 14 : 20;
-    const tb = document.querySelector('.x4-toolbar');
-    if (tb) {
-      const r = tb.getBoundingClientRect();
-      if (r && r.height) base = Math.max(base, Math.round(vh - r.top + (narrow ? 10 : 12)));
-    }
-    const fabH = narrow ? 50 : 56;
-    const panelBottom = base + fabH + 12;
     const s = document.documentElement.style;
     s.setProperty('--llva-z', String(z));
     s.setProperty('--llva-r', (narrow ? 14 : 20) * z + 'px');
-    s.setProperty('--llva-fab-b', base + 'px');
-    s.setProperty('--llva-panel-b', panelBottom + 'px');
+    /* 2026-12-09 : 세 버튼이 페이지 상단 띠로 올라갔으므로 패널도 그 아래(오른쪽 위)에서 열립니다.
+       띠는 헤더와 함께 sticky 라 스크롤해도 위치가 같습니다. */
+    const bar = document.querySelector('#x4Toolbar');
+    let topPx = narrow ? 84 : 104;
+    if (bar) {
+      const r = bar.getBoundingClientRect();
+      if (r && r.bottom) topPx = r.bottom + 10;
+    }
+    s.setProperty('--llva-panel-t', Math.round(topPx) + 'px');
+    s.setProperty('--llva-solo-t', Math.round(topPx) + 'px');
     const availW = (window.innerWidth - 2 * (narrow ? 14 : 20) * z) / z;
-    const availH = (vh - panelBottom - 16) / z;
+    const availH = (vh - topPx - 14) / z;
     const w = Math.min(420, Math.max(300, Math.min(390, availW)));
-    const h = Math.max(300, Math.min(600, availH));
+    const h = Math.max(260, Math.min(620, availH));
     s.setProperty('--llva-panel-h', h + 'px');
     const panel = $('#llvaRoot');
     if (panel) { panel.style.width = w + 'px'; panel.style.maxWidth = 'none'; }
+  }
+
+  /* 상단 띠(현장 임장 모드 · 말로 찾기와 한 줄)의 AI 음성 비서 자리로 버튼을 옮깁니다. */
+  function mountFab(fab) {
+    const slot = document.getElementById('x4VoiceSlot') || document.getElementById('x4Toolbar');
+    if (slot) { fab.classList.add('llva-inbar'); slot.appendChild(fab); return; }
+    fab.classList.add('llva-solo');
+    document.body.appendChild(fab);
   }
 
   function boot() {

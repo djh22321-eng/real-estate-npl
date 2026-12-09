@@ -1537,17 +1537,51 @@
   /* ═══════════════════════════════════════════════════════════════════
      화면 도구 · 시작
      ═══════════════════════════════════════════════════════════════════ */
+  /* 2026-12-09 : 오른쪽 아래 세로 플로팅 → 페이지 상단 한 줄로.
+     AI 음성 비서(별도 스크립트가 #x4VoiceSlot 에 넣습니다) · 현장 임장 모드 · 말로 찾기.
+     헤더(#publicTopbar)가 sticky 라서 띠를 헤더 안에 붙이면 스크롤해도 늘 맨 위에 남습니다. */
   function buildToolbar() {
     if (DOC.getElementById('x4Toolbar')) return;
     var bar = DOC.createElement('div');
     bar.className = 'x4-toolbar';
     bar.id = 'x4Toolbar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', '라노 빠른 실행 — AI 음성 비서 · 현장 임장 모드 · 말로 찾기');
     bar.innerHTML =
+      '<span class="x4-bar-t" aria-hidden="true">⚡ 바로 쓰기</span>' +
+      '<span class="x4-voice-slot" id="x4VoiceSlot"></span>' +
       '<button type="button" class="x4-tb x4-tb-main" id="x4OpenField">📍 현장 임장 모드</button>' +
       '<button type="button" class="x4-tb x4-tb-voice" id="x4OpenVoice"><span class="x4-dot"></span>🎙️ 말로 찾기</button>';
-    DOC.body.appendChild(bar);
+    mountToolbar(bar);
+    if (bar.classList.contains('x4-toolbar-sticky')) { setTimeout(syncBandTop, 400); setTimeout(syncBandTop, 1500); }
     DOC.getElementById('x4OpenField').onclick = function () { openField(''); };
     DOC.getElementById('x4OpenVoice').onclick = function () { startVoice(''); };
+  }
+
+  function mountToolbar(bar) {
+    var head = DOC.getElementById('publicTopbar');
+    if (head) { head.appendChild(bar); return; }
+    var tb = DOC.querySelector('.main > .topbar') || DOC.querySelector('.topbar');
+    if (tb && tb.parentNode) {
+      tb.parentNode.insertBefore(bar, tb.nextSibling);
+      /* 분석기처럼 sticky 헤더가 따로 있는 화면 — 띠도 그 아래에 붙여 늘 보이게 */
+      bar.classList.add('x4-toolbar-sticky');
+      syncBandTop();
+      global.addEventListener('resize', syncBandTop);
+      return;
+    }
+    var main = DOC.querySelector('.main') || DOC.querySelector('#publicView');
+    if (main) { main.insertBefore(bar, main.firstChild); return; }
+    if (DOC.body) DOC.body.insertBefore(bar, DOC.body.firstChild);
+  }
+
+  function syncBandTop() {
+    var bar = DOC.getElementById('x4Toolbar');
+    if (!bar || !bar.classList.contains('x4-toolbar-sticky')) return;
+    var tb = bar.previousElementSibling;
+    if (!tb) return;
+    var h = Math.round(tb.getBoundingClientRect().height) || 0;
+    DOC.documentElement.style.setProperty('--x4-tb-top', h + 'px');
   }
 
   // LLANO_AUTH(잠금) 연동 — 비회원 30% 맛보기

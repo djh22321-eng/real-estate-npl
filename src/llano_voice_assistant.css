@@ -2,29 +2,30 @@
    LLANO AI 음성 비서 — 실시간 연속 대화 (index.html · analyzer.html 공용)
    2026-12-09 · 순백 바탕 · 진녹색(#0B5F46) · 기존 명함 로고 톤 유지
    ===================================================================== */
+/* 2026-12-09 : 세 버튼(AI 음성 비서 · 현장 임장 모드 · 말로 찾기)을 페이지 상단 한 줄로 모음 */
 .llva-fab{
-  position:fixed; right:var(--llva-r, 20px); bottom:var(--llva-fab-b, 20px); z-index:8600;
-  display:inline-flex; align-items:center; gap:9px;
-  height:56px; padding:0 20px 0 16px;
-  border:0; border-radius:999px; cursor:pointer;
-  background:linear-gradient(140deg,#0B5F46 0%,#0A4C39 100%);
-  color:#fff; font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.2px;
-  box-shadow:0 14px 34px -12px rgba(6,60,46,.72), 0 2px 8px rgba(6,60,46,.18);
-  transform:scale(var(--llva-z, 1)); transform-origin:bottom right;
-  transition:filter .16s ease, box-shadow .2s ease;
+  display:inline-flex; align-items:center; gap:6px; flex:none;
+  height:auto; padding:7px 14px;
+  border:1.5px solid #0B5F46; border-radius:999px; cursor:pointer;
+  background:#0B5F46;
+  color:#fff; font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.02em; line-height:1.15;
+  box-shadow:0 2px 8px -4px rgba(6,60,46,.55);
+  transition:filter .16s ease, background .16s ease, box-shadow .16s ease;
+  white-space:nowrap;
 }
-.llva-fab:hover{filter:brightness(1.06); box-shadow:0 18px 40px -12px rgba(6,60,46,.78)}
-.llva-fab .llva-fab-ic{font-size:21px; line-height:1; position:relative; display:inline-block}
-.llva-fab::after{
-  content:''; position:absolute; inset:-3px; border-radius:999px;
-  border:1.5px solid rgba(11,95,70,.45); animation:llvaPulse 2.6s infinite; pointer-events:none;
+.llva-fab:hover{filter:brightness(1.08); box-shadow:0 4px 12px -4px rgba(6,60,46,.7)}
+.llva-fab.on{background:#0A4C39; box-shadow:0 0 0 3px rgba(11,95,70,.18)}
+.llva-fab .llva-fab-ic{font-size:14px; line-height:1; position:relative; display:inline-block}
+.llva-fab::after{content:none}
+/* 상단 띠가 없는 페이지에서만 — 오른쪽 아래 대신 오른쪽 위에 붙입니다 */
+.llva-fab.llva-solo{
+  position:fixed; right:var(--llva-r, 20px); top:var(--llva-solo-t, 96px); z-index:8600;
+  transform:scale(var(--llva-z, 1)); transform-origin:top right;
 }
-@keyframes llvaPulse{0%{transform:scale(.97);opacity:.75}70%{transform:scale(1.12);opacity:0}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.llva-fab::after{animation:none}}
 
 /* ---------------- 패널 ---------------- */
 .llva{
-  position:fixed; right:var(--llva-r, 20px); bottom:var(--llva-panel-b, 88px); z-index:8610;
+  position:fixed; right:var(--llva-r, 20px); top:var(--llva-panel-t, 120px); z-index:8610;
   width:390px; max-width:calc(100vw - 32px);
   height:var(--llva-panel-h, 600px);
   display:none; flex-direction:column;
@@ -32,7 +33,7 @@
   box-shadow:0 30px 70px -28px rgba(8,19,32,.55), 0 4px 14px rgba(8,19,32,.08);
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
   color:#0F172A;
-  transform:scale(var(--llva-z, 1)); transform-origin:bottom right;
+  transform:scale(var(--llva-z, 1)); transform-origin:top right;
 }
 .llva.open{display:flex}
 .llva.llva-enter{animation:llvaIn .18s ease both}
@@ -159,8 +160,8 @@
 
 /* 좁은 화면 */
 @media (max-width:620px){
-  .llva-fab{height:50px; padding:0 16px 0 13px; font-size:13.5px}
-  .llva-fab .llva-fab-ic{font-size:19px}
+  .llva-fab{padding:6px 11px; font-size:12px}
+  .llva-fab .llva-fab-ic{font-size:13px}
   .llva{border-radius:16px}
   .llva-b{font-size:13px}
 }
@@ -168,8 +169,8 @@
   .llva{height:calc(100vh - 92px)}
 }
 
-/* analyzer.html: 오른쪽 아래 토스트가 비서 버튼을 가리지 않게 */
-body.llva-pro .toast-wrap{bottom:196px!important}
+/* analyzer.html: 토스트는 오른쪽 아래 그대로 — 비서 버튼이 상단으로 올라가 가릴 일이 없습니다 */
+body.llva-pro .toast-wrap{bottom:26px!important}
 
 @media print{
   .llva,.llva-fab{display:none!important}
