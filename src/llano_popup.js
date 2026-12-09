@@ -10,6 +10,8 @@
    · [닫기 ✕] → 이번 화면에서만 닫습니다(다음에 열면 다시 뜹니다).
    · 노출을 막는 조건은 '오늘 하루 보지 않기' 하나뿐입니다.
      회원·관리자 판정이나 sessionStorage '이미 봄' 기록으로는 막지 않습니다.
+   · 자동 노출은 첫 화면(/) 에서만입니다. 주소를 칠 때마다 새로 열리는 분석기
+     (analyzer.html)에서는 조회 결과를 가리지 않도록 자동으로 띄우지 않습니다.
    · 값 없이 준다는 뜻의 표현은 쓰지 않습니다. (표현: 무제한 · 제한 없이)
    ========================================================================== */
 (function (global) {
@@ -266,10 +268,22 @@
     document.addEventListener('keydown', onKey);
   }
 
+  /* 이 팝업은 "홈페이지를 열 때마다" 띄우는 것이므로 첫 화면(index)에서만 자동으로 띄웁니다.
+     분석기(analyzer.html)는 주소를 조회할 때마다 새로 열리므로 거기서도 자동으로 띄우면
+     조회 결과 위를 팝업이 가립니다. 필요하면 LLANO_POPUP.open()으로 띄울 수 있습니다. */
+  function isHomePage() {
+    try {
+      var p = String((global.location && global.location.pathname) || '/');
+      if (p === '' || p === '/') return true;
+      return /\/index\.html?$/i.test(p);
+    } catch (e) { return true; }
+  }
+
   function initAll() {
     css();
     // 휴대폰이면 결제창도 함께 읽기 좋은 크기로(팝업을 닫아 두어도 유지)
     try { if (phoneMode()) document.body.classList.add('lp-phone'); } catch (e) { /* 무시 */ }
+    if (!isHomePage()) return;
     setTimeout(function () { boot(0); }, 1100);
   }
 
