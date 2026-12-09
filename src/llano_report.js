@@ -2077,6 +2077,7 @@
     [0, 400, 1200, 3000, 6000].forEach(function (ms) {
       var t = setTimeout(function () {
         try { hydrateRents(document); } catch (eR) { }
+        try { hydrateMaps(document); } catch (eM2) { }
       }, ms);
       hydrateTimers.push(t);
     });
@@ -2304,7 +2305,10 @@
     html: html, mount: mount, print: doPrint, tradesHtml: tradesHtml, parcelHtml: parcelHtml,
     statusHtml: statusHtml, statusRows: statusRows, valueHtml: valueHtml, valueRows: valueRows, valueBox: valueBox,
     ensureCss: ensureCss, bind: bind, kindOf: kindOf, hydrateRents: hydrateRents,
-    hydrate: function (root) { try { hydrateRents(root || document); } catch (e) { } },
+    hydrate: function (root) {
+      try { hydrateRents(root || document); } catch (e) { }
+      try { hydrateMaps(root || document); } catch (e2) { }
+    },
     version: '3.4'
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2081,7 +2081,9 @@ small{font-size:13px}
 }
 </style>
 <!-- 2026-12-05 : 주소 붙여쓰기 정규화 + 경매·실거래 '다른 동·리' 차단 (회진리56 → 회진리 56) -->
-<script src="./src/llano_addr_guard.js?v=20261205n"></script>
+<script src="./src/llano_addr_guard.js?v=20261210b"></script>
+<!-- 2026-12-10 : 📋 계약서 · 건축물대장 자동 체크 (섹터 s11) -->
+<link rel="stylesheet" href="./src/llano_contract_check.css?v=20261210a">
 <script id="llano-errlog-20261205">
 /* 2026-12-05 : 화면 검수용 — 페이지에서 난 스크립트 오류를 window.__LLANO_ERRORS 에만 남깁니다(서버 전송 없음). */
 (function(){ try{ window.__LLANO_ERRORS = window.__LLANO_ERRORS || [];
@@ -2121,6 +2123,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a href="#board-s1">추천물건</a>
       <a href="#diag">주소조회·5종</a>
       <a href="#tools">부동산도구</a>
+      <a href="#board-s11">계약서·대장</a>
       <a href="#segments">고객맞춤</a>
       <a href="#products">이용상품</a>
       <a href="#selfserve">경매서류·절차</a>
@@ -2186,6 +2189,10 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     <button type="button" class="bdnav-t" data-bp="s10" role="tab" aria-selected="false" aria-controls="board-s10" title="전국 아파트 실거래가 순위">
       <span class="bdnav-ic" aria-hidden="true">🏙️</span>
       <span class="bdnav-tx"><b>아파트 실거래</b><small>규모별 순위</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="s11" role="tab" aria-selected="false" aria-controls="board-s11" title="계약서·건축물대장 자동 체크 — 확인·설명 체크리스트와 표준 특약">
+      <span class="bdnav-ic" aria-hidden="true">📋</span>
+      <span class="bdnav-tx"><b>계약서·대장 체크</b><small>계약 전 점검</small></span>
     </button>
   </div>
 </nav>
@@ -4464,6 +4471,12 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
         <span class="tool-sub">매매·전세 계약서 · 특약 · 확인설명서</span>
         <em>전자계약 화면 열기 →</em>
       </a>
+      <a class="tool-card" href="#board-s11">
+        <span class="tool-ico">📋</span>
+        <b>계약서·대장 체크</b>
+        <span class="tool-sub">주소 → 건축물대장·공시지가 자동 채움 · 확인설명 체크 · 표준 특약</span>
+        <em>계약 전 점검 열기 ↓</em>
+      </a>
     </div>
     <div class="tool-sites hidden" id="toolSites">
       <a href="https://new.land.naver.com/" target="_blank" rel="noopener">네이버부동산</a>
@@ -4478,6 +4491,13 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">실거래가 공개</a>
     </div>
     <p class="tool-note">※ 각 사이트의 공개 정보를 직접 확인하는 바로가기이며, LLANO는 조회 결과를 보관하지 않습니다. 분석·정리는 <b>분석기</b>에서 이어집니다.</p>
+  </div>
+</section>
+
+<!-- ============ 2026-12-10 신규 : 📋 계약서 · 건축물대장 자동 체크 (섬터 s11) ============ -->
+<section data-bp="s11" class="sec bpanel" id="board-s11" role="tabpanel" aria-label="계약서·건축물대장 자동 체크">
+  <div class="wrap">
+    <div id="ccHost"></div>
   </div>
 </section>
 
@@ -4816,6 +4836,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <div class="foot-links">
         <a href="#board-s1">추천물건</a>
         <a href="#tools">부동산도구</a>
+        <a href="#board-s11">계약서·대장 체크</a>
         <a href="#segments">고객맞춤</a>
         <a href="#selfserve">(경매) 혼자진행 서류·절차</a>
         <a href="#products">이용상품</a>
@@ -9714,7 +9735,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* =====================================================================
      섹터 전환 : 메인 허브(hub) + 7개 섹터(s1~s7)
      ===================================================================== */
-  var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10'];
+  var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'];
   var SEC_NAME = {
     hub: '전체 섹터', s1: '추천 물건', s2: '주소 조회·5종 분석', s3: '급매 매칭',
     s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '사용법영상·정회원·서류·의뢰',
@@ -9725,7 +9746,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
     s8: '#board-s8', s9: '#board-s9',
-    s10: '#board-s10'
+    s10: '#board-s10', s11: '#board-s11'
   };
   /* 주소창 해시 → 섹터. 예전 주소(#board-b1 등)와 본문 앵커(#diag5·#docs 등)도 그대로 살립니다. */
   var SEC_ALIAS = {
@@ -9740,7 +9761,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'apply': 's7', 'faq': 's7', 'segments': 's7', 'docs': 's7', 'earlybird': 's7',
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
-    'board-s10': 's10', 'aptrank': 's10', 'apt-rank': 's10', 'apt': 's10'
+    'board-s10': 's10', 'aptrank': 's10', 'apt-rank': 's10', 'apt': 's10',
+    'board-s11': 's11', 'contract': 's11', 'contract-check': 's11', 'check': 's11'
   };
   var curSec = 'hub';
 
@@ -16873,12 +16895,14 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261210a" defer></script>
+<script src="./src/llano_report.js?v=20261210b" defer></script>
 <script src="./src/llano_x4.js?v=20261209top" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261209top" defer></script>
 <!-- ===== 2026-12-10 · 정회원 특별할인 가입 팝업 (첫 방문 1회 · 오늘 하루 보지 않기) ===== -->
 <script src="./src/llano_popup.js?v=20261210b" defer></script>
+<!-- ===== 2026-12-10 · 📋 계약서 · 건축물대장 자동 체크 ===== -->
+<script src="./src/llano_contract_check.js?v=20261210a" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
 <style id="shorts30Style">
 /* 이용상품(#board-s7) 안의 #promoVideo — 세로 9:16 프레임, 가운데 정렬 */
