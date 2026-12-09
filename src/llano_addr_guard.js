@@ -370,14 +370,16 @@
           var area = Number(r.lndpclAr) || 0;
           var perM2 = Number(r.pblntfPclnd) || 0;
           if (!area && !perM2) { tryNext(); return; }
+          /* 최신 연도 행에 지목·용도지역이 비어 있으면 가장 최근에 값이 있는 연도를 씁니다. */
+          var pickF = function (f) { for (var k = 0; k < rows.length; k++) { if (rows[k][f]) return rows[k][f]; } return ''; };
           var out = {
             pnu: r.pnu || pnu, area: area, pricePerM2: perM2,
             priceYear: String(r.stdrYear || ''),
-            jibuk: r.lndcgrCodeNm || '',
-            useZone: r.prposArea1Nm || '',
-            useSittn: r.ladUseSittnNm || '',
-            terrain: [r.tpgrphHgCodeNm, r.tpgrphFrmCodeNm].filter(Boolean).join('·'),
-            roadSide: r.roadSideCodeNm || ''
+            jibuk: r.lndcgrCodeNm || pickF('lndcgrCodeNm'),
+            useZone: r.prposArea1Nm || pickF('prposArea1Nm'),
+            useSittn: r.ladUseSittnNm || pickF('ladUseSittnNm'),
+            terrain: [r.tpgrphHgCodeNm || pickF('tpgrphHgCodeNm'), r.tpgrphFrmCodeNm || pickF('tpgrphFrmCodeNm')].filter(Boolean).join('·'),
+            roadSide: r.roadSideCodeNm || pickF('roadSideCodeNm')
           };
           parcelCache[pnu] = out;
           resolve(out);

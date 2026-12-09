@@ -641,7 +641,6 @@
     var b = c.b, rp = resiProfile(c);
     if (c.type === 'land') {
       return secHead(2, '토지 상세 (지목·용도지역)', 'Detail') + kvTable([
-        ['지목', b && b.jimok ? esc(b.jimok) : noData('조회 데이터 없음 · 토지이음/토지대장')],
         ['지목', (c.ol && c.ol.status === 'ok' && c.ol.jibuk) ? esc(c.ol.jibuk) : (b && b.jimok ? esc(b.jimok) : noData('조회 데이터 없음 · 토지이음/토지대장'))],
         ['용도지역', (c.ol && c.ol.status === 'ok' && c.ol.useZone) ? esc(c.ol.useZone) : (b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : noData('조회 데이터 없음 · 토지이음'))],
         ['대지면적', c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : ((c.ol && num(c.ol.area)) ? m2(c.ol.area) + ' (' + pyung(c.ol.area) + ') <span class="mini">토지특성정보</span>' : (num(b && b.platAreaAll) ? m2(b.platAreaAll) : noData('면적 미확인')))],
