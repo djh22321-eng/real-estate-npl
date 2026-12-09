@@ -338,7 +338,7 @@
     RT.trialEnded = false;
     RT.lastError = '';
     st.convo = true;
-    setStatus('spk', '실시간 음성 연결을 준비하고 있어요…', '잠시만요');
+    setStatus('conn', '실시간 음성 연결을 준비하고 있어요…', '잠시만요');
     try {
       await rtSession();
       try { await rtWebrtc(); } catch (e) {
@@ -362,7 +362,7 @@
     RT.ready = true;
     if (!RT.micOk) note('마이크가 막혀 있어요. <b>아래 입력창에 글로 물어보시면 같은 목소리로 답해 드립니다.</b>');
     else note('');
-    setStatus('lis', '실시간 연결됐어요. 편하게 말씀하세요.', RT.voice ? '음성 ' + RT.voice : '');
+    setStatus('lis', '듣는 중… 말씀하세요', RT.voice ? '음성 ' + RT.voice : '');
     renderMicBtn();
     rtGreet();
     clearTimeout(RT.timer);
@@ -409,12 +409,11 @@
     }
     if (t === 'input_audio_buffer.speech_started') {
       if (RT.mode === 'webrtc' && st.speaking && RT.audio) { try { RT.audio.muted = true; } catch (e) {} }
-      setStatus('lis', '듣고 있어요…', '');
-      renderMicBtn();
+      setStatus('lis');
       return;
     }
     if (t === 'input_audio_buffer.speech_stopped') {
-      setStatus('spk', '생각하고 있어요…', '');
+      setStatus('spk', '생각하고 있어요…');
       return;
     }
     if (t === 'conversation.item.input_audio_transcription.completed') {
@@ -434,8 +433,7 @@
       RT.asstEl = rtNewBubble();
       st.speaking = true;
       duck(true);
-      setStatus('spk', '말하고 있어요. 끊으시려면 아래 버튼을 누르세요.', '');
-      renderMicBtn();
+      setStatus('spk');
       return;
     }
     if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta') {
@@ -468,8 +466,7 @@
     RT.asstEl = null;
     if ((r.status || '') === 'completed') RT.turns += 1;
     if (RT.limits && RT.limits.trial && RT.limits.maxTurns && RT.turns >= RT.limits.maxTurns) { rtTrialEnd(); return; }
-    if (RT.on) setStatus('lis', '말씀하세요. 듣고 있어요.', '');
-    renderMicBtn();
+    if (RT.on) setStatus('lis');
   }
 
   function rtTrialEnd() {
@@ -480,9 +477,8 @@
       + '화면의 <b>정회원</b> 메뉴에서 바로 신청하실 수 있어요.');
     rtStop();
     st.convo = false;
-    setStatus('idle', '맛보기가 끝났어요. 정회원으로 이어서 상담하실 수 있습니다.');
+    setStatus('ended', '무료 맛보기가 끝났어요. 정회원으로 이어서 상담하실 수 있습니다.');
     sysLine('실시간 음성 맛보기 종료');
-    renderMicBtn();
   }
 
   function rtAskText(q) {
@@ -501,8 +497,7 @@
     if (RT.mode === 'ws') rtStopPlay();
     st.speaking = false;
     duck(false);
-    setStatus('lis', '네, 말씀하세요.', '');
-    renderMicBtn();
+    setStatus('lis');
   }
 
   function rtStop() {
@@ -537,7 +532,7 @@
     const why = RT.lastError || '';
     rtStop();
     st.convo = false;
-    setStatus('idle', msg || '음성 연결에 실패했어요. 글로 물어보셔도 됩니다.');
+    setStatus('ended', msg || '음성 연결에 실패했어요. 글로 물어보셔도 됩니다.');
     if (why) sysLine('음성 연결 오류: ' + why);
     renderMicBtn();
   }
@@ -704,7 +699,7 @@
     st.speaking = false;
     if (synth) { try { synth.cancel(); } catch (e) {} }
     duck(false);
-    setStatus(st.convo ? 'idle' : 'idle', st.convo ? '대화를 이어 갈 준비가 됐어요.' : '버튼을 누르면 대화가 시작됩니다.');
+    if (!st.convo) setStatus('idle'); else setStatus('idle', '잠시 멈춤 — 아래 [🎙️ 상담 시작]을 누르면 이어집니다');
     renderMicBtn();
   }
 
@@ -721,7 +716,7 @@
     let i = 0;
     st.speaking = true;
     duck(true);
-    setStatus('spk', '말하고 있어요. 끊고 물으시려면 아래 버튼을 누르세요.');
+    setStatus('spk');
     renderMicBtn();
 
     function finish() {
@@ -765,28 +760,43 @@
   }
 
   /* ------------------------------------------------------------- 상태 표시 */
+  /* 상태 배지 — 아이콘 + 큰 글씨로 '켜짐/꺼짐'을 분명히 */
+  const ST_LABEL = {
+    idle: ['⏹️', '대기 중(꺼짐)'],
+    conn: ['⏳', '연결 중…'],
+    lis: ['🎧', '듣는 중… 말씀하세요'],
+    spk: ['🗣️', 'AI가 답하는 중…'],
+    ended: ['⏹️', '상담이 종료되었습니다']
+  };
   function setStatus(kind, msg, tail) {
     const el = $('#llvaStatus');
     if (!el) return;
-    el.className = 'llva-st ' + (kind || 'idle');
-    const eq = kind === 'spk' ? '<span class="llva-eq"><i></i><i></i><i></i><i></i></span>' : '<span class="llva-dot"></span>';
-    el.innerHTML = eq + '<span class="llva-mid">' + esc(msg || '') + '</span>'
+    const k = ST_LABEL[kind] ? kind : 'idle';
+    const lab = ST_LABEL[k];
+    el.className = 'llva-st ' + k;
+    el.innerHTML = '<span class="llva-ic">' + lab[0] + '</span>'
+      + '<span class="llva-mid">' + esc(msg || lab[1]) + '</span>'
       + (tail ? '<em>' + esc(tail) + '</em>' : '');
+    renderMicBtn();
   }
 
   function renderMicBtn() {
-    const b = $('#llvaMic');
-    if (!b) return;
-    if (RT.connecting) { b.textContent = '⏳ 연결 중…'; b.className = 'llva-cbtn'; return; }
-    if (RT.on) {
-      if (st.speaking) { b.textContent = '✋ 말 끊기'; b.className = 'llva-cbtn pri'; }
-      else { b.textContent = '🎧 통화 중 · 끊기'; b.className = 'llva-cbtn on'; }
-      return;
+    const start = $('#llvaMic');
+    const stop = $('#llvaEnd');
+    const active = RT.on || RT.connecting || st.listening || st.speaking;
+    if (start) {
+      start.disabled = !!active;
+      start.className = 'llva-cbtn pri';
+      start.textContent = RT.connecting ? '⏳ 연결 중…'
+        : RT.on ? '🎙️ 상담 중'
+        : (rtSupported() || SR) ? '🎙️ 상담 시작'
+        : '🎙️ 음성 미지원';
     }
-    if (st.speaking) { b.textContent = '✋ 말 끊고 질문'; b.className = 'llva-cbtn pri'; }
-    else if (st.listening) { b.textContent = '⏸ 잠시 멈춤'; b.className = 'llva-cbtn'; }
-    else if (rtSupported() || SR) { b.textContent = '🎤 실시간 대화 시작'; b.className = 'llva-cbtn pri'; }
-    else { b.textContent = '🎤 음성 미지원'; b.className = 'llva-cbtn off'; }
+    if (stop) {
+      stop.disabled = !active;
+      stop.className = 'llva-cbtn stop';
+      stop.textContent = '⏹️ 상담 중지';
+    }
   }
 
   /* --------------------------------------------------------------- 말풍선 */
@@ -1447,7 +1457,7 @@
     st.rec = rec;
     rec.onstart = () => {
       st.listening = true;
-      setStatus('lis', '듣고 있어요', '말끝에 잠깐 쉬어 주세요');
+      setStatus('lis');
       renderMicBtn();
     };
     rec.onresult = (ev) => {
@@ -1492,7 +1502,7 @@
   function softStop(msg) {
     st.convo = false;
     stopListening();
-    setStatus('idle', msg);
+    setStatus('ended', msg);
     sysLine(msg);
     note('음성 대화를 잠시 멈췄습니다. <b>글로 물어보셔도 똑같이 답해 드립니다.</b>');
     const inp = $('#llvaInput');
@@ -1502,18 +1512,18 @@
   function startConvo() {
     st.convo = true;
     note('');
-    if (RT.on) { setStatus('lis', '말씀하세요. 듣고 있어요.'); return; }
+    if (RT.on) { setStatus('lis'); return; }
     if (rtSupported()) {
-      setStatus('lis', '실시간 음성 연결 중…');
+      setStatus('conn');
       rtStart().then((ok) => {
         if (ok) return;
         rtFallbackNote();
-        setStatus('lis', '대화를 시작합니다');
+        setStatus('lis');
         listen();
       });
       return;
     }
-    setStatus('lis', '대화를 시작합니다');
+    setStatus('lis');
     listen();
   }
 
@@ -1523,9 +1533,10 @@
     if (RT.on || RT.connecting) rtStop();
     stopListening();
     stopSpeaking();
-    setStatus('idle', '대화를 마쳤어요. 다시 시작하시려면 마이크를 누르세요.');
-    sysLine('대화를 종료했습니다.');
-    renderMicBtn();
+    duck(false);
+    setStatus('ended');
+    sysLine('상담이 종료되었습니다.');
+    note('');
   }
 
   function bargeIn() {
@@ -1564,12 +1575,12 @@
         '<div class="llva-tt"><b>라노 AI 음성 비서</b><span>경매 · NPL · 시세를 옆에서 브리핑합니다</span></div>' +
         '<button type="button" class="llva-x" id="llvaClose" aria-label="닫기">✕</button>' +
       '</div>' +
-      '<div class="llva-st idle" id="llvaStatus"><span class="llva-dot"></span><span class="llva-mid">버튼을 누르면 대화가 시작됩니다.</span></div>' +
+      '<div class="llva-st idle" id="llvaStatus"><span class="llva-ic">⏹️</span><span class="llva-mid">대기 중(꺼짐)</span></div>' +
       '<div class="llva-body" id="llvaBody" aria-live="polite"></div>' +
       '<div class="llva-ctrl">' +
-        '<button type="button" class="llva-cbtn pri" id="llvaMic">🎤 듣기 시작</button>' +
+        '<button type="button" class="llva-cbtn pri" id="llvaMic">🎙️ 상담 시작</button>' +
+        '<button type="button" class="llva-cbtn stop" id="llvaEnd" disabled>⏹️ 상담 중지</button>' +
         '<button type="button" class="llva-cbtn" id="llvaRepeat">🔊 다시 듣기</button>' +
-        '<button type="button" class="llva-cbtn" id="llvaEnd">⏹ 대화 종료</button>' +
       '</div>' +
       '<form class="llva-in" id="llvaForm" autocomplete="off">' +
         '<input id="llvaInput" type="text" placeholder="글로 물어보셔도 됩니다 (예: 대치동 시세)" aria-label="질문 입력" />' +
@@ -1598,18 +1609,7 @@
     $('#llvaEnd').addEventListener('click', endConvo);
     $('#llvaRepeat').addEventListener('click', repeat);
     $('#llvaMic').addEventListener('click', () => {
-      if (RT.connecting) return;
-      if (RT.on) {
-        if (st.speaking) { rtBarge(); return; }
-        rtStop();
-        st.convo = false;
-        setStatus('idle', '실시간 대화를 멈췄어요. 마이크를 다시 누르면 이어집니다.');
-        sysLine('실시간 음성 대화 일시 정지');
-        renderMicBtn();
-        return;
-      }
-      if (st.speaking) { bargeIn(); return; }
-      if (st.listening) { stopListening(); st.convo = false; setStatus('idle', '잠시 멈췄어요. 마이크를 다시 누르면 이어집니다.'); renderMicBtn(); return; }
+      if (RT.connecting || RT.on) return;
       st.convo = true;
       if (rtSupported()) {
         rtStart().then((ok) => { if (!ok) { rtFallbackNote(); listen(); } });
@@ -1650,7 +1650,7 @@
       st.convo = true;
       const hello = '안녕하세요, 라노 AI 음성 비서입니다. 궁금하신 주소나 매물을 편하게 말씀해 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?';
       if (rtSupported()) {
-        setStatus('spk', '실시간 음성으로 연결하고 있어요…', '잠시만요');
+        setStatus('conn', '실시간 음성으로 연결하고 있어요…', '잠시만요');
         addAI('🎧 실시간 음성으로 연결하고 있어요. 연결되면 제가 먼저 인사드립니다.');
         try {
           const rows = $('#llvaBody').querySelectorAll('.llva-row.ai');
@@ -1668,7 +1668,7 @@
       }
     } else if (RT.on) {
       st.convo = true;
-      setStatus('lis', '말씀하세요. 듣고 있어요.');
+      setStatus('lis');
     } else {
       st.convo = true;
       scheduleListen(120);

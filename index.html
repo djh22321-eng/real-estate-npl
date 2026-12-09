@@ -2070,7 +2070,7 @@ small{font-size:13px}
 <meta name="application-name" content="라노 LLANO">
 <link rel="stylesheet" href="./src/pwa-install.css?v=20261205a">
 <!-- ===== 2026-12-09 : 라노 AI 음성 비서(연속 대화) — 우측 하단 플로팅 버튼 ===== -->
-<link rel="stylesheet" href="./src/llano_voice_assistant.css?v=20261209rt">
+<link rel="stylesheet" href="./src/llano_voice_assistant.css?v=20261209btn">
 <!-- 2026-12-05 : 인쇄 공통 — 체크박스가 'on' 글자로 찍히지 않게 네이티브 위젯을 끄고 상자만 그립니다. -->
 <style id="llano-print-fix-20261205">
 @media print{
@@ -2231,6 +2231,72 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   .hub-tcard b{font-size:17.5px}
   .hub-tcard span.hub-tcard-tag{font-size:13.5px}
   .hub-tcard-ic{width:46px;height:46px;font-size:23px}
+}
+</style>
+
+<style id="hero-rights-style">
+/* ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 ===== */
+.hero-rights{position:relative;background:radial-gradient(1100px 340px at 50% -80px,#DCFCE7 0%,rgba(220,252,231,0) 72%),linear-gradient(180deg,#F7FEF9 0%,#FFFFFF 78%);padding:24px 0 16px;border-bottom:1px solid #E2E8F0}
+.hr-wrap{max-width:1180px}
+.hr-card{max-width:1060px;margin:0 auto;background:#fff;border:2.5px solid #15803D;border-radius:22px;padding:28px 30px 20px;box-shadow:0 22px 48px rgba(21,128,61,.13),0 1px 0 rgba(21,128,61,.06);text-align:center}
+.hr-badge{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:6px 14px;letter-spacing:-.01em}
+.hr-card h1{font-size:46px;line-height:1.16;font-weight:900;letter-spacing:-.055em;color:#0F172A;margin:15px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+.hr-card h1 em{font-style:normal;color:#15803D}
+.hr-sub{font-size:16.5px;line-height:1.65;color:#334155;font-weight:700;margin:12px auto 0;max-width:740px;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.hr-sub b{color:#0F172A;font-weight:900}
+.hr-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:820px;margin:20px auto 0}
+.hr-field{position:relative;display:flex;align-items:center;min-width:0}
+.hr-pin{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
+.hr-field input{width:100%;height:62px;border:2px solid #CBD5E1;border-radius:13px;padding:0 16px 0 46px;font-size:17px;font-weight:800;font-family:inherit;color:#0F172A;background:#fff;box-shadow:0 8px 20px rgba(15,23,42,.06)}
+.hr-field input::placeholder{color:#94A3B8;font-weight:700}
+.hr-field input:focus{outline:none;border-color:#15803D;box-shadow:0 0 0 5px rgba(21,128,61,.14)}
+.hr-go{height:62px;border:0;border-radius:13px;background:#15803D;color:#fff;font-size:17px;font-weight:900;padding:0 26px;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 12px 26px rgba(21,128,61,.3);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:7px}
+.hr-go:hover{background:#166534}
+.hr-go[disabled]{opacity:.66;cursor:progress}
+.hr-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-top:12px;font-size:13.5px}
+.hr-chips-lb{color:#64748B;font-weight:900;padding:0 2px}
+.hr-chips button{border:1.5px solid #CBD5E1;background:#F8FAFC;color:#1E293B;font-weight:800;font-size:13.5px;border-radius:999px;padding:7px 13px;cursor:pointer;font-family:inherit}
+.hr-chips button:hover{border-color:#15803D;color:#15803D;background:#F0FDF4}
+.hr-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding-top:13px;border-top:1px dashed #D1FAE5}
+.hr-mini{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;border-radius:9px;padding:8px 12px;font-size:13.5px;font-weight:900;text-decoration:none;cursor:pointer;font-family:inherit}
+.hr-mini:hover{border-color:#15803D;color:#15803D}
+.hr-honest{font-size:12.5px;font-weight:700;color:#64748B}
+.hero-rpt{max-width:1180px;margin:0 auto}
+.hero-rpt[hidden]{display:none}
+.hero-rpt .rp-doc{max-width:1100px;margin:18px auto 0}
+.hr-rptbar{max-width:1100px;margin:16px auto 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#065F46;color:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:900;letter-spacing:-.01em}
+.hr-rptbar b{color:#fff}
+.hr-rptbar a{color:#D1FAE5;text-decoration:underline;font-weight:800;font-size:12.5px}
+.hr-load{max-width:1060px;margin:18px auto 0;border:2px dashed #86EFAC;border-radius:16px;background:#F0FDF4;padding:22px 24px;display:flex;gap:14px;align-items:center}
+.hr-load .sp{width:26px;height:26px;border-radius:50%;border:3px solid #BBF7D0;border-top-color:#15803D;animation:hrspin .8s linear infinite;flex:0 0 auto}
+@keyframes hrspin{to{transform:rotate(360deg)}}
+.hr-load b{display:block;font-size:16px;color:#065F46}
+.hr-load span{display:block;font-size:13.5px;color:#334155;font-weight:700;margin-top:3px;line-height:1.55}
+.hr-err{max-width:1060px;margin:18px auto 0;border:2px solid #FCA5A5;border-radius:16px;background:#FEF2F2;padding:18px 20px;color:#7F1D1D;font-size:14.5px;font-weight:800;line-height:1.7}
+.hr-err .hr-cand{display:block;width:100%;text-align:left;margin-top:6px;border:1.5px solid #CBD5E1;background:#fff;border-radius:9px;padding:9px 12px;font-family:inherit;font-size:14px;font-weight:800;color:#0F172A;cursor:pointer;line-height:1.45}
+.hr-err .hr-cand:hover{border-color:#15803D;background:#F0FDF4}
+.hr-err .hr-cand small{display:block;font-size:12.5px;color:#475569;font-weight:700;margin-top:2px}
+@media (max-width:900px){
+  .hr-card{padding:22px 18px 16px;border-radius:18px}
+  .hr-card h1{font-size:34px}
+  .hr-sub{font-size:15px}
+  .hr-form{grid-template-columns:1fr}
+  .hr-field input{height:56px;font-size:16px}
+  .hr-go{height:56px;font-size:16px;justify-content:center}
+}
+@media (max-width:560px){
+  .hero-rights{padding:14px 0 10px}
+  .hr-card{padding:18px 13px 13px;border-radius:14px;border-width:2px}
+  .hr-card h1{font-size:25px;line-height:1.24}
+  .hr-badge{font-size:12px;padding:5px 11px}
+  .hr-sub{font-size:13.5px;line-height:1.6;margin-top:9px}
+  .hr-form{margin-top:14px;gap:8px}
+  .hr-field input{height:52px;font-size:15px;padding-left:42px}
+  .hr-pin{left:13px;width:19px;height:19px}
+  .hr-go{height:52px;font-size:15.5px}
+  .hr-chips button{font-size:12.5px;padding:6px 10px}
+  .hr-honest{width:100%;text-align:center}
+  .hero-rpt .rp-doc{margin-top:12px}
 }
 </style>
 
@@ -13129,7 +13195,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var rpt = '';
     if (window.LLANO_RPT && state.lookup && state.lookup.ok === true) {
       window.__LLANO_LAST_LOOKUP = state.lookup;
-      rpt = LLANO_RPT.html(state.lookup, { compact: true });
+      /* 2026-12-09 : 같은 리포트가 1단계(위)와 여기에서 두 번 겹쳐 나오던 것을 없앱니다.
+         상세 권리분석 리포트는 1단계 결과 한 곳에만 출력하고, 여기서는 그 위치로 안내만 합니다. */
+      rpt = '<div class="ds-rptlink">📑 <b>상세 권리분석 리포트</b>는 위 <b>1단계 주소 팩트 조회</b> 결과에 한 번만 표시했습니다. ' +
+        '<button type="button" class="ds-regpaste" data-ds="goreport">1단계 리포트로 이동</button></div>';
     }
     return rpt + specCardHtml(state.lookup) + tradeCardHtml(state.lookup) + pasteHtml(state.paste);
   }
@@ -14474,6 +14543,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var cv = curAddr() || curCase();
       if (!cv) { note('복사할 주소가 없습니다. 주소나 사건번호를 먼저 넣어 주세요.'); return; }
       note(copyText(cv) ? ('복사했습니다: ' + cv) : '복사하지 못했습니다. 주소를 직접 선택해 복사해 주세요.');
+      return;
+    }
+    if (kind === 'goreport') {
+      var goEl = doc.getElementById('f1Out');
+      if (goEl) { try { goEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }
       return;
     }
     if (kind === 'lookup') {
@@ -16680,7 +16754,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <script src="./src/llano_report.js?v=20261205r" defer></script>
 <script src="./src/llano_x4.js?v=20261204h" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
-<script src="./src/llano_voice_assistant.js?v=20261209rt2" defer></script>
+<script src="./src/llano_voice_assistant.js?v=20261209btn" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
 <style id="shorts30Style">
 /* 이용상품(#board-s7) 안의 #promoVideo — 세로 9:16 프레임, 가운데 정렬 */
@@ -16997,14 +17071,11 @@ button.ao-b-btn{border:0;font-family:inherit;line-height:1.2;cursor:pointer}
   /* 주소 조회하기 — 닫고 첫 화면 주소 검색으로 이동 */
   if (addrBtn) addrBtn.addEventListener('click', function () {
     close();
-    var tab = document.querySelector('[data-aotab="addr"]');
-    var box = document.getElementById('aoSearchBox');
-    if (tab) tab.click();
-    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(function () {
-      var q = document.getElementById('hubQ');
-      if (q) { try { q.focus({ preventScroll: true }); } catch (e) {} }
-    }, 420);
+    /* 2026-12-09 : 첫 화면 메인 박스(주소 → 권리분석 리포트)로 바로 연결 */
+    var hi = document.getElementById('heroAddr');
+    var card = document.getElementById('heroRights');
+    if (card && card.scrollIntoView) { try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }
+    setTimeout(function () { if (hi) { try { hi.focus({ preventScroll: true }); } catch (e) { } } }, 380);
   });
 })();
 </script>
@@ -17058,6 +17129,8 @@ button.ao-b-btn{border:0;font-family:inherit;line-height:1.2;cursor:pointer}
         e.preventDefault();
         var v = hq ? String(hq.value || '').trim() : '';
         if (!v) { if (hq) hq.focus(); return; }
+        /* 2026-12-09 : 탭·페이지 이동 없이 첫 화면 메인 박스에서 바로 상세 리포트 */
+        if (window.LLANO_HERO_LOOKUP) { window.LLANO_HERO_LOOKUP(v); return; }
         gotoFact(v);
       });
     }
@@ -17475,5 +17548,162 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
 
 @media print{.portal-bar{display:none!important}}
 </style>
+
+<!-- ===== 2026-12-09 : 메인 박스 → 주소 하나로 상세 권리분석 리포트를 그 자리 아래에 ===== -->
+<script id="hero-rights-20261209">
+(function () {
+  'use strict';
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var form = document.getElementById('heroForm');
+  var input = document.getElementById('heroAddr');
+  var btn = document.getElementById('heroGo');
+  var rpt = document.getElementById('heroRpt');
+  if (!form || !input || !btn || !rpt) return;
+  var BTN_HTML = '권리분석 리포트 보기 <span aria-hidden="true">→</span>';
+
+  /* 같은 지번에 상가 동이 섞인 주거 단지(예: 대치동 316 은마)를 비주거로 판정하지 않도록
+     AI 산출 방식·같은 지번 주거 실거래·주거 동 이름을 함께 봅니다. */
+  window.LLANO_IS_RESI = function (j) {
+    if (!j) return false;
+    var b = (j.bldg && j.bldg.ok) ? j.bldg : null;
+    var ap = j.aiAppraisal || {};
+    var t = j.trades || {};
+    if (ap.method === 'resi') return true;
+    if (ap.method === 'nrg' || ap.method === 'land') return false;
+    if (j.residential === true) return true;
+    var sameApt = !!(t.apt && t.apt.ok && ((t.apt.sameJibun && t.apt.sameJibun.count) || 0) > 0);
+    var names = (b && (b.names || String(b.name || '').split(' · '))) || [];
+    var resiDong = names.some(function (n) {
+      return /아파트|주공|자이|래미안|힐스|파크|캐슬|마을|빌라|맨션|하이츠|타운|하임|포레|푸르지오|더샵|주상복합|연립|다세대/.test(String(n));
+    });
+    var byName = (b && b.byName) || {};
+    var hasHhld = Object.keys(byName).some(function (k) { return Number(byName[k] && (byName[k].hhld || byName[k].hhldCnt)) > 0; });
+    if (b && b.ambiguous && (sameApt || resiDong || hasHhld)) return true;
+    if (b && !b.nonResidential) return true;
+    return false;
+  };
+
+  /* LLANO 추천물건·NPL 등록 여부 — 주소의 동+번지를 대조해 실제 일치만 돌려줍니다. */
+  window.LLANO_FIND_CASES = function (jibun, road) {
+    try {
+      if (typeof casebook !== 'function') return [];
+      var cb = casebook() || [];
+      var jb = String(jibun || '').replace(/\s+/g, ' ').trim();
+      var m = jb.match(/([가-힣]+(?:동|읍|면|리|가))\s*(\d+(?:-\d+)?)/);
+      var dong = m ? m[1] : '', num = m ? m[2] : '';
+      return cb.filter(function (x) {
+        var a = String((x && x.addr) || '').replace(/\s+/g, ' ');
+        var j = String((x && x.jibun) || '').replace(/\s+/g, ' ').trim();
+        if (jb && j === jb) return true;
+        if (!dong || !num) return false;
+        var re = new RegExp('(^|[^0-9])' + num.replace('-', '\\-') + '([^0-9]|$)');
+        return a.indexOf(dong) >= 0 && re.test(a);
+      });
+    } catch (e) { return []; }
+  };
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function showLoad(addr) {
+    rpt.hidden = false;
+    rpt.innerHTML = '<div class="hr-load"><span class="sp" aria-hidden="true"></span>' +
+      '<div><b>‘' + esc(addr) + '’ 권리분석 리포트를 만들고 있습니다</b>' +
+      '<span>건축물대장 · 국토부 실거래(매매·전월세) · 온비드 공매 · 경매마당을 조회합니다. 보통 5~15초 걸립니다.</span></div></div>';
+  }
+  function showErr(html) {
+    rpt.hidden = false;
+    rpt.innerHTML = '<div class="hr-err">' + html + '</div>';
+  }
+  function scrollToRpt() {
+    try {
+      var top = rpt.getBoundingClientRect().top + window.pageYOffset - 64;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    } catch (e) { try { rpt.scrollIntoView(); } catch (e2) { } }
+  }
+  function done(html) {
+    rpt.hidden = false;
+    rpt.innerHTML = html;
+    try { if (window.LLANO_RPT && LLANO_RPT.hydrate) LLANO_RPT.hydrate(rpt); } catch (e) { }
+    scrollToRpt();
+  }
+  function run(addr) {
+    var v = String(addr === undefined ? (input.value || '') : addr).replace(/\s+/g, ' ').trim();
+    if (!v) { showErr('주소를 넣어 주세요. <b>지번(동·번지)</b> 또는 <b>도로명 + 건물번호</b>면 됩니다.'); try { input.focus(); } catch (e) { } return; }
+    if (/(대로|로|길)\s*$/.test(v) && !/\d/.test(v)) {
+      showErr('🛣️ <b>도로명만으로는 조회할 수 없습니다.</b> 도로명 뒤에 <b>건물번호</b>까지 넣어 주세요.');
+      try { input.focus(); } catch (e) { }
+      return;
+    }
+    input.value = v;
+    btn.disabled = true;
+    btn.textContent = '조회 중…';
+    showLoad(v);
+    fetch(API + '/lookup?addr=' + encodeURIComponent(v) + '&months=6', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        btn.disabled = false; btn.innerHTML = BTN_HTML;
+        if (!j || j.ok === false) {
+          if (j && j.roadName) {
+            var cands = (j.candidates || []).filter(function (c) { return c && c.jibunAddr; }).slice(0, 6);
+            showErr('📮 <b>도로명 주소의 지번을 자동으로 찾지 못했습니다.</b><br>' +
+              (cands.length ? '같은 도로·건물번호에 주소가 여러 개입니다. <b>맞는 주소를 눌러 주세요.</b>' : '지번 주소(동·번지)로 다시 넣어 주세요.') +
+              cands.map(function (c, i) {
+                return '<button type="button" class="hr-cand" data-jibun="' + esc(c.jibunAddr || '') + '">' +
+                  '<b style="color:#15803D">' + (i + 1) + '.</b> ' + esc(String(c.roadAddr || c.jibunAddr).replace(/\s*\([^)]*\)\s*$/, '')) +
+                  '<small>지번 ' + esc(c.jibunAddr) + '</small></button>';
+              }).join(''));
+            Array.prototype.forEach.call(rpt.querySelectorAll('.hr-cand'), function (b) {
+              b.onclick = function () { run(String(b.getAttribute('data-jibun') || '')); };
+            });
+            scrollToRpt();
+            return;
+          }
+          showErr('⚠️ <b>조회하지 못했습니다.</b> ' + esc((j && j.reason) || '응답 없음') +
+            '<br><span style="font-weight:700">주소를 조금 더 자세히(시·도 + 시·군·구 + 동 + 번지) 적어 주세요.</span>');
+          scrollToRpt();
+          return;
+        }
+        window.__LLANO_LAST_LOOKUP = j;
+        var jibunAddr = (j.resolved && j.resolved.jibunAddr) || j.addr || v;
+        var roadAddr = (j.resolved && j.resolved.roadAddr) || '';
+        var reg = [];
+        try { reg = window.LLANO_FIND_CASES(jibunAddr, roadAddr) || []; } catch (e) { reg = []; }
+        var html = '';
+        try { html = (window.LLANO_RPT && LLANO_RPT.html) ? LLANO_RPT.html(j, { reg: reg }) : ''; } catch (e) { html = ''; }
+        if (!html) {
+          showErr('⚠️ 리포트를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+          return;
+        }
+        done('<div class="hr-rptbar"><span>📑 <b>' + esc(jibunAddr) + '</b> 권리분석 · AI 감정가 리포트 — 조회 시점 기준</span>' +
+          '<a href="#heroRpt" onclick="return false">위로 ↑</a></div>' + html);
+        /* 5종 분석기·다른 조회 도구에도 같은 주소를 넘겨 둡니다(입력값만, 자동 실행 없음). */
+        try {
+          var f1 = document.getElementById('f1Addr');
+          if (f1) f1.value = jibunAddr;
+          var hq = document.getElementById('hubQ');
+          if (hq && !hq.value) hq.value = jibunAddr;
+        } catch (e) { }
+      })
+      .catch(function (e) {
+        btn.disabled = false; btn.innerHTML = BTN_HTML;
+        showErr('⚠️ <b>중계 서버에 연결하지 못했습니다.</b> (' + esc((e && e.message) || 'network') + ')<br><span style="font-weight:700">잠시 뒤 다시 시도해 주세요. 계속 안 되면 지번 주소로 넣어 보세요.</span>');
+        scrollToRpt();
+      });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    run();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#heroChips [data-haddr]'), function (b) {
+    b.addEventListener('click', function () { run(String(b.getAttribute('data-haddr') || '')); });
+  });
+  /* 다른 화면(주소 검색 탭·30초 영상 안내)에서도 같은 메인 박스로 연결 */
+  window.LLANO_HERO_LOOKUP = function (addr) { run(addr); };
+})();
+</script>
 </body>
 </html>

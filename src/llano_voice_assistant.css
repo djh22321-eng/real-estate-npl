@@ -55,19 +55,24 @@
 }
 .llva-x:hover{background:rgba(255,255,255,.18)}
 
-/* 상태 */
+/* 상태 배지 — 켜짐/꺼짐을 한눈에 */
 .llva-st{
-  display:flex; align-items:center; gap:8px; padding:8px 14px;
-  background:#F1F7F3; border-bottom:1px solid #DCE9E1;
-  font-size:12px; font-weight:700; color:#0B5F46; min-height:34px;
+  display:flex; align-items:center; gap:9px; padding:11px 14px; margin:10px 12px 0;
+  border:1px solid #DCE9E1; border-radius:12px; background:#F1F7F3;
+  font-size:13.5px; font-weight:800; color:#0B5F46; min-height:46px; line-height:1.3;
 }
-.llva-st .llva-dot{width:8px; height:8px; border-radius:50%; background:#0B5F46; flex:none}
+.llva-st .llva-ic{font-size:19px; line-height:1; flex:none}
+.llva-st .llva-dot{width:9px; height:9px; border-radius:50%; background:#0B5F46; flex:none}
 .llva-st.lis .llva-dot{background:#E11D48; animation:llvaBlink 1s infinite}
 .llva-st.spk .llva-dot{background:#0B5F46; animation:llvaBlink 1.2s infinite}
 .llva-st.idle .llva-dot{background:#94A3B8}
 @keyframes llvaBlink{0%,100%{opacity:1}50%{opacity:.25}}
 .llva-st .llva-mid{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .llva-st em{font-style:normal; font-size:11px; color:#5B7268; font-weight:700}
+.llva-st.idle{background:#F2F4F5; border-color:#DCE1E4; color:#55606B}
+.llva-st.ended{background:#F2F4F5; border-color:#DCE1E4; color:#55606B}
+.llva-st.lis{background:#E8F6EC; border-color:#B7E0C6; color:#166B3E; box-shadow:0 0 0 3px rgba(34,150,90,.07)}
+.llva-st.spk{background:#FFF1E0; border-color:#F3D2A8; color:#9A4A08}
 
 /* 대화 본문 */
 .llva-body{
@@ -111,17 +116,20 @@
 }
 .llva-chip:hover{background:#E7F3EC; border-color:#A7D3B8}
 
-/* 조작부 */
-.llva-ctrl{display:flex; gap:7px; padding:8px 12px 0; background:#fff; border-top:1px solid #EEF2F0}
+/* 조작부 — 시작 / 중지 / 다시 듣기 */
+.llva-ctrl{display:flex; gap:7px; padding:10px 12px 0; background:#fff; border-top:1px solid #EEF2F0; margin-top:8px}
 .llva-cbtn{
-  flex:1; height:40px; border-radius:11px; border:1px solid #CFE2D5; background:#fff;
-  color:#0B5F46; font-size:12.6px; font-weight:800; cursor:pointer; font-family:inherit;
+  flex:1; height:46px; border-radius:12px; border:1px solid #CFE2D5; background:#fff;
+  color:#0B5F46; font-size:13px; font-weight:900; cursor:pointer; font-family:inherit;
   display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;
-  transition:background .15s ease, border-color .15s ease;
+  transition:background .15s ease, border-color .15s ease, filter .15s ease;
 }
 .llva-cbtn:hover{background:#F3F9F5}
 .llva-cbtn.pri{background:#0B5F46; border-color:#0B5F46; color:#fff}
 .llva-cbtn.pri:hover{background:#0A4C39}
+.llva-cbtn.stop{background:#D93A2B; border-color:#B3261E; color:#fff; box-shadow:0 4px 12px rgba(179,38,30,.22)}
+.llva-cbtn.stop:hover{filter:brightness(1.05)}
+.llva-cbtn:disabled{background:#EDEFF1; border-color:#DFE3E6; color:#9AA4AE; box-shadow:none; cursor:default; filter:none}
 .llva-cbtn.off{opacity:.45; pointer-events:none}
 .llva-cbtn.alarm{background:#FEF2F2; border-color:#F5C2C7; color:#B42318}
 .llva-cbtn.alarm:hover{background:#FDE8E8}
