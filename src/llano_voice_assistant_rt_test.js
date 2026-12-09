@@ -160,6 +160,7 @@
         out.push(bits.join(' · '));
       });
     }
+    if (!all.length) out.push('화면 추천 물건: 없음 (목록이 비어 있음 — 없는 물건을 지어내지 말 것)');
     if (st.focus) out.push('지금 이야기 중인 물건: ' + st.focus.name + ' / ' + (st.focus.address || ''));
     out.push('이용자: ' + (isAuthorized() ? '정회원 또는 관리자' : '무료 방문자'));
     return out.join('\n');
