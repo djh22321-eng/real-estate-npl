@@ -144,22 +144,31 @@
     scan(doc);
     /* JS가 나중에 만드는 주소창(계약서 체크·임장·주소 찾기·리포트)도 처리 */
     if (global.MutationObserver) {
-      var pend = null;
+      /* 페이지를 만드는 동안 여러 묶음이 연달아 들어옵니다 — 묶음마다 바로 돌리면
+         타이머 동안 들어온 새 입력창을 놓치므로, 추가된 노드를 모아 한 번에 훑습니다. */
+      var queue = [], timer = null;
       var mo = new MutationObserver(function (muts) {
-        if (pend) return;
-        pend = setTimeout(function () {
-          pend = null;
-          for (var i = 0; i < muts.length; i++) {
-            var m = muts[i];
-            if (!m.addedNodes) continue;
-            for (var j = 0; j < m.addedNodes.length; j++) {
-              var n = m.addedNodes[j];
-              if (n && n.nodeType === 1) scan(n);
-            }
+        for (var i = 0; i < muts.length; i++) {
+          var an = muts[i].addedNodes || [];
+          for (var j = 0; j < an.length; j++) {
+            var n = an[j];
+            if (n && n.nodeType === 1) queue.push(n);
           }
-        }, 260);
+        }
+        if (timer) return;
+        timer = setTimeout(function () {
+          timer = null;
+          var q = queue; queue = [];
+          for (var k = 0; k < q.length; k++) scan(q[k]);
+        }, 240);
       });
       try { mo.observe(doc.body || doc.documentElement, { childList: true, subtree: true }); } catch (e) { }
+      /* 섹터·모달을 여는 순간에도 한 번 더 확인 (관찰자가 놓친 경우 대비) */
+      doc.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest('.bdnav-t,.rl-tool,.hub-tcard,[data-bp],a[href^="#board-"]')) setTimeout(function () { scan(doc); }, 500);
+      }, true);
     }
   }
 
