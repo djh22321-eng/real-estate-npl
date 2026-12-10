@@ -2890,13 +2890,19 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     var el = new Audio();
     el.preload = 'none'; el.volume = MUS.vol; el.src = c.url;
     MUS.el = el;
-    el.addEventListener('playing', function(){ MUS.on = true; MUS.fb = false; paintMusic(); });
+    el.addEventListener('playing', function(){
+      if (MUS.ch !== key) return;
+      if (MUS.fb) synthStop();           /* 방송이 늦게 붙으면 대체 연주를 멈추고 방송으로 */
+      MUS.on = true; MUS.fb = false; paintMusic();
+    });
     el.addEventListener('error', function(){ if (MUS.ch === key && !MUS.fb) synthStart(key); });
     el.addEventListener('stalled', function(){ setTimeout(function(){ if (MUS.ch === key && !MUS.on && !MUS.fb) synthStart(key); }, 6000); });
     var p = null;
     try { p = el.play(); } catch (e){ p = null; }
     if (p && p.catch) p.catch(function(){ /* 자동재생 차단 — 사용자 버튼을 기다립니다 */ });
-    setTimeout(function(){ if (MUS.ch === key && !MUS.on && !MUS.fb && (Date.now() - MUS.t0) > 6500) synthStart(key); }, 7000);
+    /* 4초 안에 방송이 붙지 않으면 끊긴 채로 두지 않고 바로 대체 연주를 켭니다.
+       (방송이 늦게라도 붙으면 위 playing 핸들러가 대체 연주를 멈춥니다) */
+    setTimeout(function(){ if (MUS.ch === key && !MUS.on && !MUS.fb) synthStart(key); }, 4000);
     paintMusic();
     return true;
   }
