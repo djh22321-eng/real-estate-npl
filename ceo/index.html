@@ -1352,7 +1352,9 @@ nav.tabs button.bptab.on{background:#E1F3FE;border-color:#8CCFEF;color:#0B4A6F}
   background:#ECFDF5;border:1px solid #A7E3C8;border-radius:99px;padding:5px 10px;white-space:nowrap}
 .bplive i{width:7px;height:7px;border-radius:99px;background:#059669;flex:none;animation:bpulse 1.5s infinite;
   box-shadow:0 0 0 3px rgba(5,150,105,.14)}
-.bpstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:7px;margin:0 0 10px}
+.bpstats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:7px;margin:0 0 10px}
+.bstat.err b{color:#B45309}
+.bstat.fix b{color:#047857}
 .bstat{background:#fff;border:1px solid #DCEBF6;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;
   box-shadow:0 8px 20px -20px rgba(3,105,161,.7);min-width:0}
 .bstat em{font-style:normal;font-size:10.5px;font-weight:800;color:#5E7C91;white-space:nowrap}
@@ -1394,6 +1396,8 @@ nav.tabs button.bptab.on{background:#E1F3FE;border-color:#8CCFEF;color:#0B4A6F}
 .bp-node .bp-tx{min-width:0;flex:1 1 auto}
 .bp-node b{display:block;font-size:12.3px;font-weight:900;letter-spacing:-.02em;color:#0A2233;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bp-node i{display:block;margin-top:2px;font-style:normal;font-size:9.8px;font-weight:700;color:#5E7C91;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-node .bp-cnt{display:block;margin-top:2px;font-size:9.2px;font-weight:800;color:#44657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-node .bp-cnt.open{color:#B45309}
 .bp-node .bp-sub2{display:none;font-style:normal;font-size:9.6px;font-weight:800;color:#0369A1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bp-dot{position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:99px;background:#9FB4C6;flex:none}
 .bp-node.ok .bp-dot{background:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.16)}
@@ -1481,6 +1485,22 @@ body.bp-paused .bpcanvas::after{animation-play-state:paused}
 .bpd-cell .sub{display:block;margin-top:6px;font-size:10.5px;color:#5E7C91}
 .bpdetail code{font-family:'SF Mono',ui-monospace,monospace;background:#EAF5FD;border-radius:5px;padding:1px 5px;
   font-size:10.8px;color:#0B4A6F;word-break:break-all;line-height:1.7}
+.bpd-hist{margin-top:11px;border-top:1px dashed #CFE3F1;padding-top:10px}
+.bpd-hist[hidden]{display:none}
+.bpd-hist .hh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bpd-hist .hh b{font-size:12px;font-weight:900;color:#0A2233}
+.bpd-hist .hh em{font-style:normal;font-size:10.5px;font-weight:800;color:#44657A}
+.bpd-hist .hh .n{margin-left:auto;font-size:10px;font-weight:900;color:#0369A1;background:#E6F5FE;border:1px solid #BFE2F4;border-radius:99px;padding:2px 8px}
+.bpd-hist .hi{padding:8px 0;border-top:1px solid #EEF5FA}
+.bpd-hist .hi:first-of-type{border-top:0}
+.bpd-hist .hi .l1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.bpd-hist .hi .dt{font-family:'SF Mono',ui-monospace,monospace;font-size:10px;font-weight:800;color:#44657A}
+.bpd-hist .hi .tt{font-size:12px;font-weight:900;color:#0A2233;letter-spacing:-.01em}
+.bpd-hist .hi .st{font-size:9.5px;font-weight:900;border-radius:99px;padding:2px 7px;border:1px solid #BFE8D4;background:#ECFDF5;color:#047857;margin-left:auto;white-space:nowrap}
+.bpd-hist .hi .st.open{border-color:#F3DCA6;background:#FFFAEB;color:#B45309}
+.bpd-hist .hi p{margin:4px 0 0;font-size:11.3px;line-height:1.62;color:#1E3F55}
+.bpd-hist .hi p b{display:inline-block;min-width:34px;margin-right:6px;font-size:10px;font-weight:900;color:#0369A1}
+.bpd-hist .hi p.prev b{color:#047857}
 .bpd-ft{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:#5E7C91}
 .bpd-ft a{font-weight:900;color:#0369A1;text-decoration:none;border:1px solid #BFE0F2;border-radius:9px;padding:5px 9px;background:#F2FAFF}
 .bpd-ft .when{margin-left:auto;font-family:'SF Mono',ui-monospace,monospace}
@@ -1501,6 +1521,10 @@ body.bp-paused .bpcanvas::after{animation-play-state:paused}
 .bptl .st.done{background:#ECFDF5;border-color:#A7E3C8;color:#047857}
 .bptl .st.live{background:#E6F6FF;border-color:#A9DDF7;color:#0369A1}
 .bptl .st.wait{background:#FFFAEB;border-color:#F3DCA6;color:#B45309}
+.bptl .row.linkable{cursor:pointer}
+.bptl .row.linkable:hover{background:#F6FBFF}
+.bptl .row.sel{background:#EAF6FD;box-shadow:inset 3px 0 0 #0284C7}
+.bptl .more{margin:5px 0 0;font-size:10.5px;font-weight:900;color:#0369A1}
 .bptl .pulse{display:inline-block;width:6px;height:6px;border-radius:99px;background:#059669;margin-right:4px;
   vertical-align:1px;animation:bpulse 1.5s infinite}
 /* 모바일 */
@@ -1510,17 +1534,18 @@ body.bp-paused .bpcanvas::after{animation-play-state:paused}
   .bpacts{width:100%}
   .bplive{font-size:10px;padding:4px 8px}
   .bpstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .bp-node .bp-cnt{font-size:8.8px}
   .bstat{padding:7px 9px}
   .bstat b{font-size:15px}
   .bstat.go{grid-column:1/-1}
-  .bpcanvas{height:560px}
+  .bpcanvas{height:600px}
   .bpd-grid{grid-template-columns:1fr}
   .bptl .dt{width:60px;font-size:9.5px}
   .bptl .row{padding:10px 12px;gap:8px}
   .bptl .st{margin-left:0}
 }
 @media(max-width:400px){
-  .bpcanvas{height:580px}
+  .bpcanvas{height:620px}
   .bp-node{padding:8px 9px;gap:6px}
   .bp-node b{font-size:11.4px}
   .bp-node i{font-size:9.2px}
@@ -2482,6 +2507,8 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
       <div class="bstat ok"><em>정상 구간</em><b id="bpOkN">–</b></div>
       <div class="bstat warn"><em>주의</em><b id="bpWarnN">–</b></div>
       <div class="bstat bad"><em>막힘</em><b id="bpBadN">–</b></div>
+      <div class="bstat err"><em>누적 오류</em><b id="bpErrAll">–</b></div>
+      <div class="bstat fix"><em>복구 완료</em><b id="bpFixAll">–</b></div>
       <div class="bstat time"><em>마지막 점검</em><b id="bpTime">–</b></div>
       <button class="bstat go" type="button" data-bp="check"><em>지금 점검</em><b>↻</b></button>
     </div>
@@ -2512,10 +2539,11 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
         <div class="bpd-cell"><em>현재 상태 (실측)</em><div id="bpdNow">점검 전입니다. <b>⚡ 실시간 점검</b>을 눌러 주세요.</div></div>
         <div class="bpd-cell"><em>최근 원인 · 복구</em><div id="bpdCause">–</div></div>
       </div>
+      <div class="bpd-hist" id="bpdHist"></div>
       <div class="bpd-ft"><a id="bpdLink" href="https://llano-api.djh22321.workers.dev/health" target="_blank" rel="noopener">헬스체크 열기 ↗</a><span class="when" id="bpdWhen"></span></div>
     </div>
 
-    <div class="sechd"><h2>감시 · 수정 · 복구 모션 타임라인</h2><span class="sub">누가 · 무엇을 · 어떻게 고쳤는지</span></div>
+    <div class="sechd"><h2>감시 · 수정 · 복구 모션 타임라인</h2><span class="sub" id="bpTlSub">누가 · 무엇을 · 어떻게 고쳤는지</span></div>
     <div class="bptl card" id="bpTimeline"></div>
   </section>
   <section data-panel="links" hidden>
@@ -6746,21 +6774,76 @@ var BP = (function(){
   ];
 
   var TIMELINE = [
-    { at:'12-10 22:40', who:'자연', cls:'', title:'관제실 시스템 설계도 + 라이트 배색',
+    { at:'12-10 22:40', who:'자연', cls:'', title:'관제실 시스템 설계도 + 라이트 배색', inc:'관제실 자료함 PDF 미리보기 중복',
       body:'순백·바다색으로 관제실 전체를 밝히고, 4사 → llano-api → 외부 데이터가 흐르는 모션 설계도 탭을 추가.', st:'완료', stc:'done' },
-    { at:'12-10 21:38', who:'감시봇', cls:'bot', title:'24시 자동 오류 감시 가동 (15분)',
+    { at:'12-10 21:38', who:'감시봇', cls:'bot', title:'24시 자동 오류 감시 가동 (15분)', inc:'온비드 회차 중복 표시',
       body:'라노·명운사주·라노마켓·llano-api를 15분마다 확인하고, 이상이면 즉시 보고하고 자동 복구를 시작.', st:'가동 중', stc:'live' },
     { at:'12-10 20:41', who:'자연', cls:'', title:'관제실 자료함 18건 암호화',
       body:'PDF·이미지를 AES-256-GCM 암호문(.bin)으로 ceo-vault에 두고 PIN 인증 때만 브라우저에서 복호화.', st:'완료', stc:'done' },
-    { at:'12-10 18:40', who:'자연', cls:'', title:'라노 저녁 추천 3건 · SW v12',
+    { at:'12-10 18:40', who:'자연', cls:'', title:'라노 저녁 추천 3건 · SW v12', inc:'라노 토지 실거래 한도 · 상업용 오판',
       body:'시흥 유승한내들퍼스트파크 · 계양 효성해링턴 · 광진 성원아파트 반영, 캐시 v12로 갱신.', st:'완료', stc:'done' },
-    { at:'12-09 16:03', who:'자연', cls:'', title:'명운사주 v3 엔진 통일',
+    { at:'12-09 16:03', who:'자연', cls:'', title:'명운사주 v3 엔진 통일', inc:'명운사주 풀이 편차(v3 이전)',
       body:'원국 8자·오행 17대·A4 16쪽 리포트를 하나의 엔진으로 통일하고 입금 자동승인까지 연결.', st:'완료', stc:'done' },
-    { at:'12-09 14:32', who:'자연', cls:'', title:'브이월드 키 발급 → 502 지연',
+    { at:'12-09 14:32', who:'자연', cls:'', title:'브이월드 키 발급 → 502 지연', inc:'브이월드 502 — 토지 면적·공시지가 공백',
       body:'개발키는 받았지만 api.vworld.kr가 502. 재확인 예약을 걸었고, 지금도 토지 구간은 막혀 있습니다.', st:'진행 중', stc:'wait' },
-    { at:'12-05 14:13', who:'자연', cls:'', title:'나주 회진리56 오매칭 복구',
+    { at:'12-05 14:13', who:'자연', cls:'', title:'나주 회진리56 오매칭 복구', inc:'나주 회진리56 — 다른 동네 경매 오매칭',
       body:'다른 동네 경매가 섞이던 문제를 주소 가드 배포로 차단하고 라이브에서 확인.', st:'완료', stc:'done' }
   ];
+
+  /* 누적 오류·복구 기록 — 타임라인·설계도가 같은 기록을 씁니다.
+     st:'done' = 복구 완료, 'open' = 아직 진행 중 */
+  var INCIDENTS = [
+    { at:'12-05', nodes:['llano','onbid'], title:'나주 회진리56 — 다른 동네 경매 오매칭',
+      cause:'지번이 비슷한 인근 동네 경매를 같은 물건으로 붙여, 권리분석이 엉뚱한 물건을 가리켰습니다.',
+      fix:'src/llano_addr_guard.js 배포 — 시·군·구·법정동·번지가 모두 맞을 때만 경매를 붙입니다.',
+      prev:'주소 가드 + 조회 결과에 지번·동 이름을 항상 함께 표시, 어긋나면 "확인 필요"로 비움.', st:'done' },
+    { at:'12-10', nodes:['saju'], title:'명운사주 PIN 입력 오류 — 4자리 미만 거부',
+      cause:'관리자 PIN 검증이 4~32자리 규칙과 어긋나 올바른 PIN도 거부했습니다.',
+      fix:'입력 검증을 4~32자리로 통일하고 오류 문구를 "PIN은 4자리 이상"으로 바꿨습니다.',
+      prev:'로그인·PIN 변경·세션 복원이 같은 검증 함수를 쓰도록 통일.', st:'done' },
+    { at:'12-10', nodes:['llano','molit'], title:'라노 토지 실거래 한도 · 상업용 오판',
+      cause:'토지 조회가 520·쿼터에 걸리고 상업·업무용에 주거 시세가 붙어 값이 틀렸습니다.',
+      fix:'토지 전용 리포트·현장 임장 토지 카드로 분리하고 7일 캐시로 호출을 줄였습니다.',
+      prev:'비주거에 주거 실거래를 붙이지 않는 규칙 유지, 실패 시 빈칸 + "확인 필요".', st:'done' },
+    { at:'12-10', nodes:['onbid'], title:'온비드 회차 중복 표시',
+      cause:'같은 공매 물건이 회차만 바뀌어 여러 번 목록에 올라왔습니다.',
+      fix:'물건번호 기준으로 중복을 제거하고 최신 회차만 남겼습니다.',
+      prev:'수집 단계에서 물건번호·회차 키로 중복 제거, KPI·요약도 같은 키로 계산.', st:'done' },
+    { at:'12-10', nodes:['ceo'], title:'관제실 자료함 PDF 미리보기 중복',
+      cause:'같은 리포트가 PDF와 미리보기 이미지로 두 번 생성됐습니다.',
+      fix:'미리보기를 PDF 1건으로 정리하고 자산 파일명을 버전업해 캐시 충돌을 막았습니다.',
+      prev:'자산 이름에 버전 접미사(_v20261210b) 고정, 이전 암호문 정리.', st:'done' },
+    { at:'12-09', nodes:['vworld','llano'], title:'브이월드 502 — 토지 면적·공시지가 공백',
+      cause:'api.vworld.kr가 502·520을 돌려줘 면적·지목·공시지가가 비었습니다.',
+      fix:'개발키를 발급하고 재확인 예약을 걸었습니다. 아직 토지 구간은 막혀 있습니다.',
+      prev:'키 만료(2027-06-09) 전 교체, 실패 시 토지이음 링크로 대체 안내.', st:'open' },
+    { at:'12-05', nodes:['llano'], title:'analyzer 가짜 자동채움 — 타 동네 평균',
+      cause:'조회되지 않은 값을 다른 동네 연립 평균(67㎡·4,800만 원)으로 채워 넣었습니다.',
+      fix:'96ed117로 자동 채움 경로를 차단하고 빈칸·"확인 필요"로 바꿨습니다.',
+      prev:'가상 수치 금지 원칙 — 값이 없으면 비우고 출처를 표시.', st:'done' },
+    { at:'12-04', nodes:['api','cf'], title:'회원·접수 정보 평문 저장',
+      cause:'KV에 이름·연락처가 평문으로 남았습니다.',
+      fix:'PII_ENCRYPTION_KEY로 AES-256-GCM 암호화 저장, 키는 Worker 비밀값으로 두었습니다.',
+      prev:'개인정보 필드는 저장 직전 암호화, 열쇠 사본 백업.', st:'done' },
+    { at:'12-01', nodes:['llano'], title:'무료체험 차단 오류(4억 6,000만)',
+      cause:'금액이 큰 물건에서 무료 체험 게이트가 잘못 열렸습니다.',
+      fix:'게이트 조건을 금액·회원 상태 기준으로 다시 세우고 회귀 테스트했습니다.',
+      prev:'잠금 조건표를 문서로 고정하고 배포 전 자동 점검.', st:'done' },
+    { at:'12-04', nodes:['molit'], title:'건축물대장 빈 응답 30분 캐시',
+      cause:'빈 응답을 캐시해 잠시 0원으로 보였습니다.',
+      fix:'빈 응답은 캐시하지 않도록 수정 중입니다(적용 확인 대기).',
+      prev:'ok=false 응답은 캐시 금지, 재시도 1회.', st:'open' },
+    { at:'12-09', nodes:['saju','openai'], title:'명운사주 풀이 편차(v3 이전)',
+      cause:'원국·오행 해석이 화면마다 달랐습니다.',
+      fix:'원국 8자·오행 17대·A4 16쪽을 하나의 엔진으로 통일했습니다.',
+      prev:'통변 규칙 버전(v1) 고정, 모든 화면이 같은 엔진 호출.', st:'done' }
+  ];
+  function incOf(id){ return INCIDENTS.filter(function(x){ return x.nodes.indexOf(id) >= 0; }); }
+  function incCount(id){
+    var list = incOf(id), done = 0;
+    list.forEach(function(x){ if (x.st === 'done') done++; });
+    return { err:list.length, fix:done, open:list.length - done };
+  }
 
   var C = { at:0, busy:false, health:null, ping:{}, l1:null, l2:null, shop:null, fail:{} };
   var SEL = { kind:'node', id:'api' };
@@ -6830,14 +6913,14 @@ var BP = (function(){
       var egap = (W - pad*2 - ew*5) / 4;
       ['molit','vworld','onbid','openai','cf'].forEach(function(id, j){ R[id] = { x: pad + j*(ew+egap), y: H - eh - 34, w: ew, h: eh }; });
     } else {
-      var mw = (W - pad*2 - 9) / 2, mh = 64;
+      var mw = (W - pad*2 - 9) / 2, mh = 70;
       R.llano = { x: pad, y: 10, w: mw, h: mh };
       R.saju  = { x: pad + mw + 9, y: 10, w: mw, h: mh };
       R.market= { x: pad, y: 10 + mh + 9, w: mw, h: mh };
       R.ceo   = { x: pad + mw + 9, y: 10 + mh + 9, w: mw, h: mh };
-      R.api   = { x: pad, y: 2*mh + 28 + 40, w: W - pad*2, h: 78 };
-      R.watch = { x: pad, y: R.api.y + 86, w: W - pad*2, h: 0 };
-      var ey = R.api.y + 78 + 22, eh2 = 58, ex = (W - pad*2 - 9) / 2;
+      R.api   = { x: pad, y: 2*mh + 28 + 40, w: W - pad*2, h: 88 };
+      R.watch = { x: pad, y: R.api.y + 94, w: W - pad*2, h: 0 };
+      var ey = R.api.y + 88 + 20, eh2 = 64, ex = (W - pad*2 - 9) / 2;
       ['molit','vworld','onbid','openai','cf'].forEach(function(id, k){
         var r = k % 2, c = Math.floor(k / 2);
         R[id] = { x: pad + r*(ex+9), y: ey + c*(eh2+9), w: ex, h: eh2 };
@@ -6917,7 +7000,8 @@ var BP = (function(){
         (n.g === 'hub' ? '<span class="bp-hubring" aria-hidden="true"></span>' : '') +
         '<span class="bp-ic" aria-hidden="true">' + n.icon + '</span>' +
         '<span class="bp-tx"><b>' + n.title + '</b><i>' + n.sub + '</i>' +
-        (n.id === 'api' ? '<span class="bp-sub2">+ 24시간 감시봇 (15분)</span>' : '') + '</span>' +
+        (n.id === 'api' ? '<span class="bp-sub2">+ 24시간 감시봇 (15분)</span>' : '') +
+        '<span class="bp-cnt"></span></span>' +
         '<span class="bp-dot" aria-hidden="true"></span></button>';
     });
     box.innerHTML = h;
@@ -6925,11 +7009,23 @@ var BP = (function(){
     var tl = $('#bpTimeline');
     if (tl){
       tl.innerHTML = TIMELINE.map(function(t){
-        return '<div class="row"><span class="dt">' + t.at + '</span><div class="bd">' +
+        var incId = t.inc || '';
+        return '<div class="row' + (incId ? ' linkable' : '') + '"' + (incId ? ' data-inc="' + incId + '" role="button" tabindex="0"' : '') + '><span class="dt">' + t.at + '</span><div class="bd">' +
           '<div class="l1"><b>' + t.title + '</b><span class="who ' + (t.cls||'') + '">' + t.who + '</span>' +
           '<span class="st ' + t.stc + '">' + (t.stc === 'live' ? '<span class="pulse"></span>' : '') + t.st + '</span></div>' +
-          '<p>' + t.body + '</p></div></div>';
+          '<p>' + t.body + '</p>' + (incId ? '<p class="more">누적 오류·재발 방지 보기 ›</p>' : '') + '</div></div>';
       }).join('');
+      var sub = $('#bpTlSub');
+      if (sub){
+        var fN = INCIDENTS.filter(function(x){ return x.st === 'done'; }).length;
+        sub.textContent = '누적 오류 ' + INCIDENTS.length + '건 · 복구 ' + fN + '건 · 진행 중 ' + (INCIDENTS.length - fN) + '건';
+      }
+      tl.addEventListener('click', function(ev){
+        var r = ev.target.closest('[data-inc]'); if (!r) return;
+        SEL = { kind:'incident', id: r.getAttribute('data-inc') };
+        paintSelection();
+        var d = $('#bpDetail'); if (d) d.scrollIntoView({ behavior:'smooth', block:'start' });
+      });
     }
     box.addEventListener('click', function(ev){
       var t = ev.target.closest('[data-bp-node]');
@@ -6978,11 +7074,16 @@ var BP = (function(){
     EDGES.forEach(function(e){ n[edgeStatus(s,e)] = (n[edgeStatus(s,e)]||0) + 1; });
     var set = function(id, v){ var el = $(id); if (el) el.textContent = v; };
     set('#bpOkN', n.ok || 0); set('#bpWarnN', n.warn || 0); set('#bpBadN', n.bad || 0);
+    var fixAll = INCIDENTS.filter(function(x){ return x.st === 'done'; }).length;
+    set('#bpErrAll', INCIDENTS.length + '건');
+    set('#bpFixAll', fixAll + '건');
     set('#bpTime', C.at ? hhmmss(C.at) : '점검 전');
     document.querySelectorAll('[data-bp-node]').forEach(function(el){
       var id = el.getAttribute('data-bp-node'), v = s[id] || 'idle';
       el.classList.remove('ok','warn','bad','idle'); el.classList.add(v);
-      el.setAttribute('title', stText(v));
+      var ic = incCount(id), cc = el.querySelector('.bp-cnt');
+      if (cc){ cc.textContent = '오류 ' + ic.err + ' · 복구 ' + ic.fix; cc.classList.toggle('open', ic.open > 0); }
+      el.setAttribute('title', stText(v) + ' · 누적 오류 ' + ic.err + '회 · 복구 ' + ic.fix + '회');
     });
     document.querySelectorAll('[data-bp-edge]').forEach(function(el){
       var id = el.getAttribute('data-bp-edge'), e = eById(id); if (!e) return;
@@ -7062,9 +7163,22 @@ var BP = (function(){
   function paintSelection(){
     var s = status();
     var isNode = SEL.kind === 'node';
-    var n = isNode ? nById(SEL.id) : null, e = isNode ? null : eById(SEL.id);
+    var isInc = SEL.kind === 'incident';
+    var n = isNode ? nById(SEL.id) : null;
+    var e = !isNode ? eById(SEL.id) : null;
+    var inc = isInc ? INCIDENTS.filter(function(x){ return x.title === SEL.id; })[0] : null;
+    if (isInc && !inc){ SEL = { kind:'node', id:'api' }; isInc = false; isNode = true; n = nById('api'); }
+    if (isNode && !n){ SEL = { kind:'node', id:'api' }; n = nById('api'); }
     var title, kind, icon, files, eps, link, cause, stv;
-    if (isNode){
+    if (isInc && inc){
+      var nn = nById(inc.nodes[0]) || { files:[], eps:[], link:{ href:'https://llano.co.kr/ceo/', label:'관제실로' }, title:inc.nodes[0] };
+      title = inc.title;
+      kind = '오류 이력 · ' + inc.at + ' · ' + inc.nodes.map(function(id){ var x = nById(id); return x ? x.title : id; }).join(' · ');
+      icon = inc.st === 'done' ? '🛠️' : '⚠️';
+      files = nn.files; eps = nn.eps; link = nn.link;
+      cause = inc.cause;
+      stv = inc.st === 'done' ? 'ok' : 'warn';
+    } else if (isNode){
       title = n.title; kind = n.kind; icon = n.icon; files = n.files; eps = n.eps; link = n.link; cause = n.cause; stv = s[n.id];
     } else {
       var a = nById(e.from), b = nById(e.to);
@@ -7082,17 +7196,47 @@ var BP = (function(){
     set('#bpdKind', kind);
     set('#bpdFiles', files.map(function(f){ return '<code>' + f + '</code>'; }).join(' '));
     set('#bpdEps', eps.map(function(f){ return '<code>' + f + '</code>'; }).join(' '));
-    set('#bpdNow', nowText(isNode ? n.id : (e.to === 'watch' ? 'watch' : e.to)));
+    set('#bpdNow', isInc ? ('이 이력은 ' + (inc.st === 'done' ? '복구 완료' : '진행 중') + ' — ' + inc.at + ' 기록') : nowText(isNode ? n.id : (e.to === 'watch' ? 'watch' : e.to)));
     set('#bpdCause', cause);
     var st = $('#bpdSt');
-    if (st){ st.className = 'bpd-st ' + stv; st.textContent = stText(stv); }
+    if (st){
+      st.className = 'bpd-st ' + stv;
+      st.textContent = isInc ? (inc.st === 'done' ? '복구 완료' : '진행 중') : stText(stv);
+    }
+    /* ── 오류 · 복구 이력 + 재발 방지 ── */
+    var list = isInc ? [inc] : INCIDENTS.filter(function(x){
+      return isNode ? x.nodes.indexOf(n.id) >= 0 : (x.nodes.indexOf(e.from) >= 0 || x.nodes.indexOf(e.to) >= 0);
+    });
+    var hb = $('#bpdHist');
+    if (hb){
+      if (!list.length){
+        hb.hidden = false;
+        hb.innerHTML = '<div class="hh"><b>오류 · 복구 이력</b><em>아직 기록된 오류가 없습니다</em><span class="n">0건</span></div>' +
+          '<div class="hi"><p>이 구간은 지금까지 장애 기록이 없습니다. 24시간 감시봇이 15분마다 같은 항목을 확인합니다.</p></div>';
+      } else {
+        var doneN = list.filter(function(x){ return x.st === 'done'; }).length;
+        hb.hidden = false;
+        hb.innerHTML = '<div class="hh"><b>오류 · 복구 이력</b><em>누적 ' + list.length + '건 · 복구 ' + doneN + '건</em>' +
+          '<span class="n">' + (list.length - doneN ? '진행 중 ' + (list.length - doneN) + '건' : '모두 복구됨') + '</span></div>' +
+          list.map(function(x){
+            return '<div class="hi"><div class="l1"><span class="dt">' + x.at + '</span><span class="tt">' + x.title + '</span>' +
+              '<span class="st' + (x.st === 'open' ? ' open' : '') + '">' + (x.st === 'done' ? '복구 완료' : '진행 중') + '</span></div>' +
+              '<p><b>원인</b>' + x.cause + '</p>' +
+              '<p><b>조치</b>' + x.fix + '</p>' +
+              '<p class="prev"><b>예방</b>' + x.prev + '</p></div>';
+          }).join('');
+      }
+    }
     var lk = $('#bpdLink'); if (lk){ lk.href = link.href; lk.textContent = link.label + ' ↗'; }
     var wh = $('#bpdWhen'); if (wh) wh.textContent = C.at ? '실측 ' + hhmmss(C.at) : '';
     document.querySelectorAll('[data-bp-node]').forEach(function(el){
       el.classList.toggle('sel', isNode && el.getAttribute('data-bp-node') === SEL.id);
     });
     document.querySelectorAll('[data-bp-edge]').forEach(function(el){
-      el.classList.toggle('sel', !isNode && el.getAttribute('data-bp-edge') === SEL.id);
+      el.classList.toggle('sel', !isNode && !isInc && el.getAttribute('data-bp-edge') === SEL.id);
+    });
+    document.querySelectorAll('#bpTimeline .row').forEach(function(el){
+      el.classList.toggle('sel', isInc && el.getAttribute('data-inc') === SEL.id);
     });
   }
 
