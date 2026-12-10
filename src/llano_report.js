@@ -1801,13 +1801,50 @@
       '<figcaption>위성 · 항공사진 (빨간 원 = 이 지번 위치) <b>브이월드</b></figcaption></figure>' +
       '</div>';
   }
+  /* ───────────── 🛰️ 콤팩트 3D 위성 줌인 카드 (2026-12-10) ─────────────
+     · 의뢰인이 위치·주변 현황을 한눈에 보도록 리포트 지도 섹션 맨 위에 넣습니다.
+     · 실제 지도는 src/llano_sat_zoom.js(MapLibre + Esri)가 그리고, 여기서는 틀만 만듭니다.
+     · 좌표가 없으면 정지 위성사진(Esri)만 들어가고, 인쇄에도 그 사진이 함께 인쇄됩니다. */
+  function esriStillUrl(pt) {
+    if (!pt) return '';
+    var span = 360 / Math.pow(2, 16) * 3.2, hw = span / 2, hh = span * 0.30;
+    var bbox = [pt.x - hw, pt.y - hh, pt.x + hw, pt.y + hh].map(function (v) { return v.toFixed(6); }).join(',');
+    return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export' +
+      '?bbox=' + bbox + '&bboxSR=4326&imageSR=4326&size=1000,600&format=jpg&f=image';
+  }
+  function satCardHtml(c) {
+    var addr = c.jibunAddr || c.roadAddr || '';
+    var pt = vwPt[addr] || null;
+    var label = String((c.geo && c.geo.jibun) || '').trim();
+    if (!label) { var mm = String(addr).match(/(\d+(?:-\d+)?)\s*(?:번지)?\s*$/); label = mm ? mm[1] : ''; }
+    var still = esriStillUrl(pt);
+    return '<div class="lsat" data-lr-sat="' + esc(addr) + '" data-lr-satlabel="' + esc(label) + '"' +
+      (pt ? ' data-lat="' + esc(String(pt.y)) + '" data-lng="' + esc(String(pt.x)) + '"' : '') + '>' +
+      '<div class="lsat-hd"><b>🛰️ 3D 위성 줌인</b><span class="lsat-sub">' + esc(addr) + '</span>' +
+      '<div class="lsat-btns">' +
+      '<button type="button" class="lsat-btn" data-lsat="fly">🛰️ 다시 줌인</button>' +
+      '<button type="button" class="lsat-btn" data-lsat="tilt" aria-pressed="false">2D 보기</button>' +
+      '</div></div>' +
+      '<div class="lsat-stage">' +
+      '<div class="lsat-map" data-lsat-map="1"></div>' +
+      '<div class="lsat-load"><span class="sp"></span><span>🛰️ 실사 위성으로 내려오는 중…</span></div>' +
+      '<span class="lsat-badge lsat-zoom">3D 실사 위성</span>' +
+      '<span class="lsat-src">Esri World Imagery</span>' +
+      '</div>' +
+      '<div class="lsat-photo"><img alt="위성사진 — ' + esc(addr) + '"' +
+      (still ? ' src="' + esc(still) + '"' : '') + '></div>' +
+      '<div class="lsat-note">📍 <b>3D 위성 줌인</b> — 이 지번의 위치와 주변 현황을 실사 위성으로 바로 확인하세요. ' +
+      '지도를 두 손가락(PC는 <b>Ctrl</b>+휠)으로 확대하면 골목·건물 모양까지 보입니다. ' +
+      '<span class="lsat-note-x">인쇄본에는 위성사진이 함께 들어갑니다.</span></div>' +
+      '</div>';
+  }
   function mapSection(c) {
     var addr = c.jibunAddr || c.roadAddr || '';
     var pt = vwPt[addr] || null;
     var figs = pt ? mapFiguresHtml(pt)
       : '<div class="rp-map-load" data-lr-map="' + esc(addr) + '">🗺️ 연속지적도 · 위성사진을 불러오는 중…</div>';
     return '<h3 class="rp-h" style="margin-top:18px">🗺️ 위치 및 연속지적도<span>Location &amp; Cadastre</span></h3>' +
-      '<div data-lr-mapsec="1"><div data-lr-mapfigs="1">' + figs + '</div>' +
+      '<div data-lr-mapsec="1">' + satCardHtml(c) + '<div data-lr-mapfigs="1">' + figs + '</div>' +
       '<div data-lr-maplinks="1">' + mapLinksHtml(c, pt) + '</div>' +
       '<p class="rp-map-src">지적도·항공사진은 <b>브이월드(VWorld)</b> 공개 지도 이미지(연속지적도 lp_pa_cbnd) 기준입니다. ' +
       '지적 경계는 참고용이며, 정확한 경계는 한국국토정보공사 경계점좌표·측량 성과도로 확인하세요.' +
@@ -1837,9 +1874,57 @@
           }
           var lk = sec ? sec.querySelector('[data-lr-maplinks]') : null;
           if (lk) lk.innerHTML = mapLinksHtml(cOf || { jibunAddr: addr }, pt);
+          /* 🛰️ 위성 줌인 카드 — 좌표가 오면 바로 그 자리에서 켭니다 */
+          try {
+            var sc = sec ? sec.querySelector('[data-lr-sat]') : null;
+            if (sc && pt) {
+              sc.setAttribute('data-lat', String(pt.y));
+              sc.setAttribute('data-lng', String(pt.x));
+              if (sc.getAttribute('data-lsat-state') === 'none') sc.removeAttribute('data-lsat-state');
+              var simg = sc.querySelector('.lsat-photo img');
+              if (simg && !simg.getAttribute('src')) {
+                simg.setAttribute('src', esriStillUrl(pt));
+                if (sc.closest && sc.closest('#llano-rpt-print')) simg.setAttribute('data-lr-wait', '1');
+              }
+            }
+          } catch (eSC) { }
+          satScan(root);
         });
       })(els[i]);
     }
+    /* 좌표가 이미 있는 지도 섹션(연속지적도 그림이 바로 뜬 경우)도 위성 카드를 켭니다 */
+    satScan(root);
+  }
+
+  /* ───────────── 🛰️ 위성 줌인 모듈 (src/llano_sat_zoom.js) ───────────── */
+  var SAT_LOADING = 0;
+  function satBase() {
+    try {
+      var ss = document.getElementsByTagName('script');
+      for (var i = 0; i < ss.length; i++) {
+        var src = ss[i].src || '';
+        if (/llano_report\.js/.test(src)) return src.replace(/llano_report\.js.*$/, '');
+      }
+    } catch (e) { }
+    return '';
+  }
+  function satScan(root) {
+    if (global.LLANO_SAT) {
+      try { global.LLANO_SAT.scan(root || document); } catch (eS) { }
+      return;
+    }
+    if (SAT_LOADING === 2) return;      /* 이미 실패 — 조용히 넘어갑니다 */
+    if (SAT_LOADING === 1) return;
+    SAT_LOADING = 1;
+    var s = document.createElement('script');
+    s.src = satBase() + 'llano_sat_zoom.js?v=20261210a';
+    s.async = true;
+    s.onload = function () {
+      SAT_LOADING = 0;
+      try { global.LLANO_SAT && global.LLANO_SAT.scan(root || document); } catch (e) { }
+    };
+    s.onerror = function () { SAT_LOADING = 2; };
+    (document.head || document.documentElement).appendChild(s);
   }
 
   function footHtml(c) {
@@ -2083,6 +2168,7 @@
     }
     root.innerHTML = html(j, { noPrint: true, brief: mode === '2', type: kind });
     try { hydrateMaps(root); } catch (eHM) { }
+    try { satScan(root); } catch (eSC2) { }
     document.documentElement.classList.add('rp-printmode');
     var done = function () {
       document.documentElement.classList.remove('rp-printmode');
@@ -2350,6 +2436,7 @@
     try { global.__LLANO_LAST_LOOKUP = j; } catch (e) { }
     try { hydrateRents(container); } catch (e2) { }
     try { hydrateMaps(container); } catch (e4) { }
+    try { satScan(container); } catch (e5) { }
     return true;
   }
 
