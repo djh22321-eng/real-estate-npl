@@ -13,8 +13,8 @@
 <meta name="application-name" content="라노 관제실">
 <title>라노 관제실</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png?v=6" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6">
 <style>
 :root{
   --navy:#071A2F; --navy2:#0A2540; --navy3:#0D2E4E; --deep:#050F1C;
@@ -873,7 +873,9 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
 .sat-btn:active{transform:scale(.97)}
 .sat-btn.sm{font-size:10.5px;padding:5px 8px}
 .sat-btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--ink2)}
-.satbar{display:flex;gap:6px;padding:0 14px 9px}
+/* 2026-12-10 사용자 요청: 지도 위 주소 검색줄은 숨겨 지구본만 시원하게 (음성 '~ 위성으로 봐줘'는 그대로 동작)
+   다시 쓰려면 아래 display:none 을 지우면 됩니다. */
+.satbar{display:none;gap:6px;padding:0 14px 9px}
 .satbar input{flex:1;min-width:0;border:1px solid rgba(52,211,153,.26);background:rgba(4,16,30,.9);color:var(--ink);
   border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;font-family:inherit}
 .satbar input::placeholder{color:#6E8CA3;font-weight:600}
@@ -1054,7 +1056,8 @@ body.satfs{overflow:hidden}
 .satfoot{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;
   padding:9px 10px 11px;pointer-events:none;
   background:linear-gradient(0deg,rgba(3,8,16,.9) 0%,rgba(3,8,16,.62) 55%,rgba(3,8,16,0) 100%)}
-.satchips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;pointer-events:auto;padding:1px}
+/* 2026-12-10 사용자 요청: 추천 주소·접수 칩 줄은 PC·모바일 모두 숨김 (지도 위에는 핵심 버튼만) */
+.satchips{display:none!important;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;pointer-events:auto;padding:1px}
 .satchips::-webkit-scrollbar{display:none}
 .satchips button{flex:none;border:1px solid rgba(52,211,153,.3);background:rgba(6,24,40,.86);color:#CFE9DE;border-radius:99px;
   padding:6px 11px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;
@@ -1262,7 +1265,7 @@ body.satfs{overflow:hidden}
         </span>
       </div>
       <div class="satbar">
-        <input id="satAddr" type="search" inputmode="search" autocomplete="off" placeholder="주소·지번·단지명으로 위성 줌인 (예: 신월동 235-12)">
+        <input id="satAddr" type="search" inputmode="search" autocomplete="off" placeholder="주소·지번·단지명으로 위성 줌인">
         <button id="satGo" type="button">줌인</button>
       </div>
       <div class="satstage" id="satStage">
@@ -4234,13 +4237,16 @@ body.satfs{overflow:hidden}
       satAddGeo();
       satSkin('cyber', true);
       satLoop();
-      satApplyTarget(SAT.target || SAT_PRESETS[0]);
+      /* 첫 화면(세계 관제 지도)에서는 목표 카드를 띄우지 않습니다 — 주소를 찾아 줌인했을 때만 표시 */
+      satApplyTarget(SAT.target || null);
       if (SAT.gps.on && SAT.gps.last) gpsApply(SAT.gps.last, true);
       map.on('moveend', function(){
         if (SAT.gps.on || SAT.mode === 'fly' || !SAT.ready) return;
         var z = map.getZoom();
         if (z <= 1.6 && SAT.skin !== 'cyber') satSkin('cyber', true);
         else if (z >= 3.6 && SAT.skin !== 'sat') satSkin('sat', true);
+        /* 지구본(세계 지도)까지 빠지면 목표 카드는 감춥니다 */
+        if (z <= 1.8) satApplyTarget(null);
       });
     });
     map.on('error', function(e){
@@ -4520,6 +4526,7 @@ body.satfs{overflow:hidden}
   function satHomeView(silent){
     if (SAT.gps.on) gpsStop(true);
     satSkin('cyber', true);
+    satApplyTarget(null);          /* 세계 관제 지도로 돌아오면 목표 카드 숨김 */
     SAT.mode = 'orbit'; SAT.flying = true;
     satPad('orbit');
     var fly = satEl('satFly'); if (fly) fly.hidden = true;
@@ -4847,7 +4854,7 @@ body.satfs{overflow:hidden}
   function satFallback(title, err){
     SAT.fb = true;
     var box = satEl('satFb'); if (!box) return;
-    var t = SAT.target || (SAT_PRESETS && SAT_PRESETS[0]);
+    var t = SAT.target;
     var img = t ? satStaticUrl(t.lat, t.lng, 15) : '';
     box.hidden = false;
     box.innerHTML = '<b>' + esc(title) + '</b>' +
@@ -4875,8 +4882,7 @@ body.satfs{overflow:hidden}
     satSkin('cyber', true);
     satLoadGeo();
     satBuildChips();
-    satApplyTarget({ label:SAT_PRESETS[0].chip, addr:SAT_PRESETS[0].full, meta:SAT_PRESETS[0].note,
-                     deal:SAT_PRESETS[0].deal, lat:SAT_PRESETS[0].lat, lng:SAT_PRESETS[0].lng, tag:'오늘의 1순위' });
+    satApplyTarget(null);   /* 2026-12-10: 첫 화면에 '오늘의 1순위' 물건 카드가 뜨지 않게 */
     var hb = satEl('satHomeBtn'); if (hb) hb.addEventListener('click', function(){ satHomeView(); });
     var gb = satEl('satGpsBtn'); if (gb) gb.addEventListener('click', function(){ gpsToggle(); });
     gpsPaint();

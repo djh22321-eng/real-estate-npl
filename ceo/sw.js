@@ -1,10 +1,10 @@
-/* 라노 CEO 관제실 — 서비스 워커 (v5)
+/* 라노 CEO 관제실 — 서비스 워커 (v6)
    · 화면 껍데기(HTML·아이콘·명함 로고·매니페스트)만 캐시해 오프라인에서도 열립니다.
    · 세 사업의 실시간 데이터(llano-api)는 캐시하지 않고 항상 네트워크에서 새로 받습니다.
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v5';
+const CACHE = 'llano-ceo-v6';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -14,7 +14,13 @@ const SHELL = [
   '/ceo/icons/icon-192-maskable.png',
   '/ceo/icons/icon-512-maskable.png',
   '/ceo/icons/apple-touch-icon.png',
-  '/ceo/icons/card-logo.png'
+  '/ceo/icons/card-logo.png',
+  /* 2026-12-10 관제실 전용 아이콘 — 매니페스트가 ?v=6 으로 받아갑니다 */
+  '/ceo/icons/icon-192.png?v=6',
+  '/ceo/icons/icon-512.png?v=6',
+  '/ceo/icons/icon-192-maskable.png?v=6',
+  '/ceo/icons/icon-512-maskable.png?v=6',
+  '/ceo/icons/apple-touch-icon.png?v=6'
 ];
 
 self.addEventListener('install', (e) => {
