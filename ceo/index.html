@@ -27,7 +27,7 @@
   --glow:0 0 0 1px rgba(52,211,153,.10), 0 18px 44px -30px rgba(0,0,0,.9);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
 body{
   background:
     radial-gradient(1100px 620px at 8% -8%, rgba(6,95,70,.55), transparent 62%),
@@ -180,7 +180,18 @@ body.standalone header.top{padding-top:calc(9px + env(safe-area-inset-top))}
 @media(max-width:560px){ .inst{padding:6px 8px} .inst .lb1{display:none} .inst .lb2{display:inline} .btitle{font-size:14px} .clock{font-size:18px} }
 @media(max-width:1440px){ .ecg{max-width:150px} .vbtn .vl{display:none} .vbtn{padding:8px 10px} .pill{padding:4px 8px 4px 6px} .pill b{font-size:10px} .pill span{font-size:9.5px} .clock{font-size:19px} }
 @media(max-width:1180px){ .ecg{max-width:110px} }
-@media(max-width:760px){ header.top{gap:7px} .srv{order:3;width:100%;justify-content:flex-start} .hleft{order:1} .hbtns{order:2} .ecg{display:none} .btitle em{display:none} }
+@media(max-width:760px){
+  header.top{gap:6px}
+  .srv{order:3;width:100%;justify-content:flex-start}
+  .hleft{order:1;flex:1 1 auto}
+  .hbtns{order:2;margin-left:auto;gap:5px}
+  .hbtns .inst,.hbtns .promo-btn,#btnRefresh{display:none}
+  .ecg{display:none}
+  .btitle em{display:none}
+  .clock{font-size:15px}
+  .iconbtn{width:32px;height:32px}
+  .vbtn{padding:8px 10px;font-size:13px}
+}
 
 /* 홍보 버튼(사이드 대체) */
 .promo-btn{
@@ -603,6 +614,22 @@ footer.ft{margin:22px 2px 0;font-size:10.5px;color:var(--muted);line-height:1.7;
   border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#CFE7DF;font-size:15px;cursor:pointer}
 body.voicing{overflow:hidden}
 
+/* 하단 운전 음성 버튼 */
+.vbottom{display:none}
+@media(max-width:900px){
+  .vbottom{display:flex;align-items:center;gap:9px;position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:61;
+    border:0;border-radius:16px;padding:9px 12px;cursor:pointer;text-align:left;
+    background:linear-gradient(135deg,#34D399,#0E9F6E 58%,#065F46);color:#04120E;
+    box-shadow:0 14px 34px -16px rgba(52,211,153,.95),0 0 0 1px rgba(255,255,255,.16) inset}
+  .vbottom:active{transform:scale(.985)}
+  .vbottom .vb-ic{font-size:22px;line-height:1}
+  .vbottom .vb-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+  .vbottom .vb-tx b{font-size:13.5px;font-weight:900;letter-spacing:-.02em}
+  .vbottom .vb-tx i{font-style:normal;font-size:10.5px;font-weight:700;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vbottom .vb-go{flex:none;font-size:10.5px;font-weight:900;background:rgba(4,18,14,.22);border-radius:99px;padding:6px 9px;white-space:nowrap}
+  .app{padding-bottom:calc(196px + env(safe-area-inset-bottom)) !important}
+}
+
 /* ══════════ 미션 컨트롤 HUD ══════════ */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
   background-image:
@@ -861,6 +888,12 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>
 
+  <button class="vbottom" id="btnVoiceBottom" data-act="voice" type="button">
+    <span class="vb-ic">🎙️</span>
+    <span class="vb-tx"><b>운전 음성 비서</b><i>말로 매출·접수·팝업을 지시하세요</i></span>
+    <span class="vb-go">누르고 말하기</span>
+  </button>
+
   <div class="ticker" id="ticker" aria-hidden="true"><div class="tk" id="tkTrack"><span class="ti"><i></i><b>관제실</b> 실시간 데이터 연결 중…</span></div></div>
 
   <div class="music" id="musicBar">
@@ -877,7 +910,6 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
   </div>
 
   <div class="banner" id="banner" hidden></div>
-
   <main>
   <!-- ══════════ 관제 ══════════ -->
   <section data-panel="home">
