@@ -212,7 +212,7 @@ body.standalone header.top{padding-top:calc(9px + env(safe-area-inset-top))}
 .inst:active{transform:scale(.96)}
 .inst[hidden]{display:none}
 @keyframes instGlow{0%,100%{box-shadow:0 0 0 1px rgba(212,175,55,.12),0 8px 22px -12px rgba(212,175,55,.95)}50%{box-shadow:0 0 0 2px rgba(212,175,55,.42),0 10px 28px -8px rgba(212,175,55,1)}}
-@media(max-width:560px){ .inst{padding:4px 8px 4px 4px;gap:5px} .inst .ib{width:24px;height:24px;border-radius:7px} .inst .lb1{display:none} .inst .lb2{display:block} .btitle{font-size:14px} .clock{font-size:18px} }
+@media(max-width:560px){ .inst{padding:3px;gap:0;border-radius:11px} .inst .ib{width:26px;height:26px;border-radius:8px} .inst .lb1,.inst .lb2{display:none} .inst .dot{left:21px;top:0} .btitle{font-size:14px} .clock{font-size:17px;letter-spacing:0} }
 @media(max-width:1440px){ .ecg{max-width:150px} .vbtn .vl{display:none} .vbtn{padding:8px 10px} .pill{padding:4px 8px 4px 6px} .pill b{font-size:10px} .pill span{font-size:9.5px} .clock{font-size:19px} }
 @media(max-width:1560px) and (min-width:761px){
   header.top{flex-wrap:wrap;row-gap:6px}
@@ -226,7 +226,7 @@ body.standalone header.top{padding-top:calc(9px + env(safe-area-inset-top))}
   .srv{order:3;width:100%;justify-content:flex-start}
   .hleft{order:1;flex:1 1 auto}
   .hbtns{order:2;margin-left:auto;gap:5px}
-  .hbtns .inst,.hbtns .promo-btn,#btnRefresh{display:none}
+  .hbtns .promo-btn,#btnRefresh{display:none}
   .ecg{display:none}
   .btitle em{display:none}
   .clock{font-size:15px}
