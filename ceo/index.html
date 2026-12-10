@@ -2790,7 +2790,11 @@ body[data-theme] .lock{
   color:#EAF6FF;
 }
 body[data-theme] .lock .sub{color:rgba(214,238,255,.88)}
-body[data-theme] .lock .lockfoot,body[data-theme] .lockcard .foot{color:rgba(214,238,255,.72)}
+body[data-theme] .lock .lockfoot{color:rgba(214,238,255,.80)}
+/* 잠금 카드는 흰 카드이므로 안쪽 글씨는 먹색 (예전 어두운 테마 값이 남아 안 보이던 부분) */
+body[data-theme] .lockcard .foot{color:#64748B}
+body[data-theme] .lockcard .hint{color:#5B7789}
+body[data-theme] .lockcard .cap{color:#1D4ED8}
 body[data-theme] .lock .lgmark{background:#FFFFFF;box-shadow:0 0 0 1.5px rgba(125,211,252,.6),0 14px 30px -20px rgba(0,4,22,.95)}
 body[data-theme] .lockcard{
   background:#FFFFFF;border:1.5px solid #5E9BDE;
