@@ -3214,14 +3214,14 @@ body[data-theme] .dash .gcen .gamt{font-size:21px;font-weight:900;color:#020617}
 body[data-theme] .dash .gcen .gamt b{font-size:21px;font-weight:900;color:#020617}
 body[data-theme] .dash .gcen .gsub{font-size:13.5px;font-weight:800;color:#1E293B}
 body[data-theme] .dash .gcen .gsub b{font-weight:900;color:#020617}
-body[data-theme] .dash .gfoot{font-size:12.5px;font-weight:700;color:#1E293B;line-height:1.6}
+body[data-theme] .dash .gfoot{font-size:12.5px;font-weight:700;color:#1E293B;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 body[data-theme] .dash .gfoot b{font-weight:900}
 body[data-theme] .dash .gticks line{stroke:#94A3B8}
 body[data-theme] .dash .gticks line.major{stroke:#64748B}
 body[data-theme] #chart text{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700}
 body[data-theme] .dash .legend{font-size:13px;font-weight:800;color:#0F172A;gap:14px}
 body[data-theme] .dash .legend i{width:18px;height:4px}
-body[data-theme] .dash .cfoot{font-size:12px;font-weight:700;color:#1E293B;line-height:1.6}
+body[data-theme] .dash .cfoot{font-size:12px;font-weight:700;color:#1E293B;line-height:1.6;word-break:keep-all}
 body[data-theme] .dash .dcen span{font-size:13px;font-weight:800;color:#1E293B;letter-spacing:.02em}
 body[data-theme] .dash .dcen b{font-size:27px;font-weight:900;color:#020617}
 body[data-theme] .dash .dlegend{gap:8px}
@@ -5174,11 +5174,8 @@ body[data-theme] .d3hero-hud em{font-size:9.5px}
           s += '<circle class="cpulse" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="6" fill="none" stroke="#0284C7" stroke-width="2"/>';
           s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.6" fill="#0284C7"/>';
         }
-        if (x.rev > 0 && (!mob || last)) s += '<text class="v12fade" x="' + (last ? (p[0] - 6).toFixed(1) : p[0].toFixed(1)) + '" y="' + (p[1] - 12).toFixed(1) + '" fill="#0369A1" font-size="' + FSL + '" font-weight="900" text-anchor="' + (last ? 'end' : 'middle') + '" style="animation-delay:' + d + '">' + num(Math.round(x.rev / 10000)) + '</text>';
-        if (x.cnt > 0 && (!mob || last)){
-          var cy2 = (last && q[1] < p[1] - 16) ? (q[1] - 12) : (q[1] + 21);
-          s += '<text class="v12fade" x="' + (last ? (q[0] - 6).toFixed(1) : q[0].toFixed(1)) + '" y="' + cy2.toFixed(1) + '" fill="#92400E" font-size="' + FSL + '" font-weight="800" text-anchor="' + (last ? 'end' : 'middle') + '" style="animation-delay:' + d + '">' + x.cnt + '</text>';
-        }
+        if (x.rev > 0 && (!mob || last) && (p[1] < bottom - 40)) s += '<text class="v12fade" x="' + (last ? (p[0] - 6).toFixed(1) : p[0].toFixed(1)) + '" y="' + (p[1] - 12).toFixed(1) + '" fill="#0369A1" font-size="' + FSL + '" font-weight="900" text-anchor="' + (last ? 'end' : 'middle') + '" style="animation-delay:' + d + '">' + num(Math.round(x.rev / 10000)) + '</text>';
+        if (x.cnt > 0 && (!last || mob)) s += '<text class="v12fade" x="' + (last ? (q[0] - 11).toFixed(1) : q[0].toFixed(1)) + '" y="' + (last ? (q[1] + 5).toFixed(1) : Math.min(q[1] + 21, bottom - 6).toFixed(1)) + '" fill="#92400E" font-size="' + FSL + '" font-weight="800" text-anchor="' + (last ? 'end' : 'middle') + '" style="animation-delay:' + d + '">' + x.cnt + '</text>';
       });
     } else {
       /* ── 아직 실적이 0인 달: 허전하지 않은 계기판 빈 상태 ── */
