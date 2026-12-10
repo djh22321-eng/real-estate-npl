@@ -1,15 +1,15 @@
 /* ============================================================================
-   LLANO — 정회원 특별할인 가입 팝업 (2026-12-10)
+   LLANO — 정회원 특별할인 가입 팝업 (2026-12-10, 노출 시점 조정)
    ----------------------------------------------------------------------------
-   · 홈페이지를 열 때마다 뜨는 '첫 회원가입 특별할인' 팝업입니다.
-     (2026-12-10 지시: 로그인·정회원·관리자 여부와 상관없이 열 때마다 노출)
+   · 2026-12-10 지인 피드백 반영: 홈페이지를 열자마자 화면을 블러로 덮지 않습니다.
+     이제 팝업은 아래 두 순간에만 뜹니다.
+       ① 주소를 1회 검색해 권리분석 리포트가 화면에 나온 직후 (약 4초 뒤)
+       ② 헤더의 「정회원」 버튼을 눌렀을 때
    · [첫 회원가입 특별할인 받기] → 사이트의 실제 정회원 결제창(LLANO_X4.openPay)을
      그대로 열어 줍니다. 금액은 결제창과 같은 값(19,000원 / 정가 49,000원)을
      LLANO_X4.payConfig 에서 읽어 쓰므로 화면과 결제 금액이 어긋나지 않습니다.
    · [오늘 하루 보지 않기] → 오늘 날짜를 localStorage 에 저장하고 그날 하루만 띄우지 않습니다.
    · [닫기 ✕] → 이번 화면에서만 닫습니다(다음에 열면 다시 뜹니다).
-   · 노출을 막는 조건은 '오늘 하루 보지 않기' 하나뿐입니다.
-     회원·관리자 판정이나 sessionStorage '이미 봄' 기록으로는 막지 않습니다.
    · 자동 노출은 첫 화면(/) 에서만입니다. 주소를 칠 때마다 새로 열리는 분석기
      (analyzer.html)에서는 조회 결과를 가리지 않도록 자동으로 띄우지 않습니다.
    · 값 없이 준다는 뜻의 표현은 쓰지 않습니다. (표현: 무제한 · 제한 없이)
@@ -85,39 +85,11 @@
       '  .lp-mask{padding:0;align-items:flex-end}',
       '  .lp-card{width:100%;max-width:none;max-height:94vh;border-radius:22px 22px 0 0;border-bottom:0;animation:lpUp .3s cubic-bezier(.2,.9,.3,1)}',
       '  .lp-head{padding:20px 20px 18px;border-radius:22px 22px 0 0}',
-      '  .lp-title{font-size:25px}',
-      '  .lp-ben li{font-size:15.5px}',
-      '  .lp-go{font-size:18px;padding:18px 14px}',
+      '  .lp-title{font-size:24px}',
+      '  .lp-price b{font-size:31px}',
+      '  .lp-ben li{font-size:15px}',
+      '  .lp-go{font-size:17px;padding:17px 14px}',
       '}',
-      /* ── 휴대폰 모드 ──
-         라노는 화면 폭을 1200px 로 고정해 두고 휴대폰에서 축소해 보여 줍니다.
-         그래서 휴대폰에서는 팝업을 1200px 기준으로 크게 잡아야 눈에 제대로 들어옵니다. */
-      '.lp-mask.lp-phone{padding:0;align-items:flex-end}',
-      '.lp-mask.lp-phone .lp-card{width:100%;max-width:none;max-height:86vh;border-radius:44px 44px 0 0;border-bottom:0;animation:lpUp .3s cubic-bezier(.2,.9,.3,1)}',
-      '.lp-mask.lp-phone .lp-head{padding:46px 46px 40px;border-radius:44px 44px 0 0}',
-      '.lp-mask.lp-phone .lp-badge{font-size:34px;padding:12px 28px}',
-      '.lp-mask.lp-phone .lp-title{font-size:66px;margin-top:22px}',
-      '.lp-mask.lp-phone .lp-sub{font-size:38px;margin-top:16px}',
-      '.lp-mask.lp-phone .lp-x{width:88px;height:88px;font-size:38px;top:24px;right:24px;border-width:3px}',
-      '.lp-mask.lp-phone .lp-body{padding:36px 42px 0}',
-      '.lp-mask.lp-phone .lp-price{position:relative;padding:28px 32px;border-radius:28px;border-width:4px;gap:18px}',
-      '.lp-mask.lp-phone .lp-off{font-size:32px;padding:10px 24px;top:22px;right:24px}',
-      '.lp-mask.lp-phone .lp-price-l{padding-right:250px;font-size:32px;margin-bottom:4px}',
-      '.lp-mask.lp-phone .lp-price b{font-size:92px}',
-      '.lp-mask.lp-phone .lp-price s{font-size:34px;padding-bottom:12px}',
-      '.lp-mask.lp-phone .lp-price-n{font-size:32px;margin-top:8px}',
-      '.lp-mask.lp-phone .lp-ben{margin-top:34px}',
-      '.lp-mask.lp-phone .lp-ben li{font-size:42px;padding-left:64px;margin-bottom:26px;line-height:1.45}',
-      '.lp-mask.lp-phone .lp-ben li:before{width:46px;height:46px;top:6px}',
-      '.lp-mask.lp-phone .lp-ben li:after{left:16px;top:16px;width:13px;height:22px;border-width:0 5px 5px 0}',
-      '.lp-mask.lp-phone .lp-btns{padding:34px 42px calc(34px + env(safe-area-inset-bottom))}',
-      '.lp-mask.lp-phone .lp-go{font-size:54px;padding:44px 30px;border-radius:30px}',
-      '.lp-mask.lp-phone .lp-note{font-size:30px;margin-top:22px}',
-      '.lp-mask.lp-phone .lp-foot{margin-top:28px;padding-top:28px;border-top-width:3px}',
-      '.lp-mask.lp-phone .lp-foot button{font-size:34px;padding:18px 8px}',
-      /* 결제창(LLANO_X4)도 휴대폰에서는 1200px 기준으로 키워 실제 휴대폰 크기처럼 보이게 합니다. */
-      'body.lp-phone .x4-pay-mask{padding:40px 20px!important;align-items:flex-start!important}',
-      'body.lp-phone .x4-pay{width:394px!important;max-width:394px!important;margin:0 auto!important;zoom:3.03}',
       '@media print{.lp-mask{display:none!important}}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
@@ -134,7 +106,7 @@
   function html() {
     var c = cfg();
     var off = offRate(c);
-    return '<div class="lp-mask' + (phoneMode() ? ' lp-phone' : '') + '" data-lp="mask">' +
+    return '<div class="lp-mask" data-lp="mask">' +
       '<div class="lp-card" role="dialog" aria-modal="true" aria-labelledby="lpTitle">' +
         '<div class="lp-head">' +
           '<button type="button" class="lp-x" data-lp="x" aria-label="닫기">✕</button>' +
@@ -168,21 +140,8 @@
     '</div>';
   }
 
-  /* 라노는 <meta viewport content="width=1200"> 라서 휴대폰에서는 화면이 축소됩니다.
-     휴대폰·태블릿에서는 팝업을 1200px 기준으로 크게 키워(sheet 형태) 눈에 제대로 들어오게 합니다. */
-  function phoneMode() {
-    try {
-      if (global.screen && global.screen.width && global.screen.width <= 620) return true;
-      if (/Android|iPhone|iPod|iPad|Windows Phone/i.test(navigator.userAgent)) return true;
-      var vv = global.visualViewport;
-      if (vv && vv.scale && vv.scale < 0.75) return true;
-    } catch (e) { /* 무시 */ }
-    return false;
-  }
-
   function mount() {
     css();
-    try { if (phoneMode()) document.body.classList.add('lp-phone'); } catch (e) { /* 무시 */ }
     var old = document.getElementById(MOUNT_ID);
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var box = document.createElement('div');
@@ -250,27 +209,12 @@
       if (lsGet(OFF_KEY) === today()) return false;
     }
     if (document.getElementById(MOUNT_ID)) return true;
+    if (busy()) return false;
     mount();
     document.addEventListener('keydown', onKey);
     return true;
   }
 
-  // 페이지를 열 때마다 띄웁니다. 다른 안내창이 떠 있으면 그 창이 끝난 뒤(2.5초 뒤) 다시 시도합니다.
-  function boot(tries) {
-    tries = tries || 0;
-    if (lsGet(OFF_KEY) === today()) return;
-    if (document.getElementById(MOUNT_ID)) return;
-    if (busy()) {
-      if (tries < 8) setTimeout(function () { boot(tries + 1); }, 2500);
-      return;
-    }
-    mount();
-    document.addEventListener('keydown', onKey);
-  }
-
-  /* 이 팝업은 "홈페이지를 열 때마다" 띄우는 것이므로 첫 화면(index)에서만 자동으로 띄웁니다.
-     분석기(analyzer.html)는 주소를 조회할 때마다 새로 열리므로 거기서도 자동으로 띄우면
-     조회 결과 위를 팝업이 가립니다. 필요하면 LLANO_POPUP.open()으로 띄울 수 있습니다. */
   function isHomePage() {
     try {
       var p = String((global.location && global.location.pathname) || '/');
@@ -300,15 +244,39 @@
     } catch (e) { fin(false); }
   }
 
+  /* ① 주소를 1회 검색해 리포트가 화면에 나온 직후 — 결과를 가리지 않도록 4초 뒤에 */
+  function watchResult() {
+    var rpt = document.getElementById('heroRpt');
+    if (!rpt || !global.MutationObserver) return;
+    var fired = false;
+    var mo = new global.MutationObserver(function () {
+      if (fired) return;
+      // 실제 결과(리포트 머리띠)가 그려진 순간만 봅니다. 오류·로딩 화면에서는 뜨지 않습니다.
+      if (!rpt.querySelector('.hr-rptbar')) return;
+      fired = true;
+      try { mo.disconnect(); } catch (e) { /* 무시 */ }
+      ceoPopupOff(function (off) {
+        if (off) return;
+        setTimeout(function () { show(false); }, 4000);
+      });
+    });
+    mo.observe(rpt, { childList: true, subtree: true });
+  }
+
+  /* ② 헤더의 「정회원」을 눌렀을 때 (가입 의사를 보인 순간) */
+  function watchJoinClicks() {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('#ctaMember,.cta-member,[data-join-popup]') : null;
+      if (!t) return;
+      ceoPopupOff(function (off) { if (!off) show(false); });
+    }, true);
+  }
+
   function initAll() {
     css();
-    // 휴대폰이면 결제창도 함께 읽기 좋은 크기로(팝업을 닫아 두어도 유지)
-    try { if (phoneMode()) document.body.classList.add('lp-phone'); } catch (e) { /* 무시 */ }
     if (!isHomePage()) return;
-    ceoPopupOff(function (off) {
-      if (off) return;                       /* 관제실에서 꺼 둔 상태 — 띄우지 않음 */
-      setTimeout(function () { boot(0); }, 1100);
-    });
+    watchJoinClicks();
+    watchResult();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1200, minimum-scale=0.25, maximum-scale=5.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLANO Discovery — 전국 17개 시·도 저평가 경매·공매·급매·권리분석 24시 포털</title>
 <meta name="description" content="전국 17개 시·도 저평가 경매·공매·급매를 감정가→최저가, 실투자금→수익률로 한눈에. 온비드 공매 실시간 조회, 권리분석 리포트와 필수서류 5종, 24시간 무인 접수.">
 <meta name="theme-color" content="#065F46">
@@ -2155,7 +2155,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
     <div class="cta-group">
-      <button type="button" class="pwa-mini" data-pwa-install title="라노 앱을 휴대폰 홈 화면에 설치"><span class="pwa-mini-dot" aria-hidden="true"></span>📲 앱 설치</button>
+      <button type="button" class="pwa-mini" data-pwa-install title="라노 앱을 휴대폰 홈 화면에 설치"><span class="pwa-mini-dot" aria-hidden="true"></span><span class="pwa-tx-full">📲 앱 설치</span><span class="pwa-tx-short">📲 앱</span></button>
       <a class="cta cta-pro" href="./analyzer.html" id="ctaPro" target="_self" title="RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동">📊 RE:NPL Pro<span class="cta-suf"> 통합분석기</span></a>
       <a class="cta cta-member" href="#apply" id="ctaMember" title="정회원 가입 — 얼리버드 첫 달 19,000원">정회원 <span class="cta-price">첫 달 1.9만</span></a>
       <a class="cta cta-request" href="#apply" id="ctaRequest">분석 의뢰<span class="cta-suf">하기</span></a>
@@ -2275,7 +2275,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 
 <style id="hero-rights-style">
 /* ===== 2026-12-09 : 메인 첫 화면 — 주소 하나로 권리분석·AI 감정가 (2026-12-10 첨단도시·자연정원 배경) ===== */
-.hero-rights{position:relative;overflow:hidden;isolation:isolate;background:#E9F4EF;padding:44px 0 34px;min-height:400px;display:flex;align-items:center;border-bottom:1px solid #DCE8E1;box-shadow:inset 0 -1px 0 rgba(24,24,27,.05)}
+.hero-rights{position:relative;overflow:hidden;isolation:isolate;background:#E9F4EF;padding:8px 0 12px;min-height:0;display:flex;align-items:center;border-bottom:1px solid #DCE8E1;box-shadow:inset 0 -1px 0 rgba(24,24,27,.05)}
 /* 2026-12-10 : 선명한 첨단 스마트도시 + 자연정원 — 흐림 없이, 켄 번즈는 천천히 */
 .hero-rights:before{content:"";position:absolute;inset:-3.5%;z-index:0;pointer-events:none;
   background-image:url('assets/llano_smartgarden_bg.jpg');
@@ -2289,7 +2289,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   background-size:100% 100%,240% 100%;background-repeat:no-repeat,no-repeat;background-position:0 0,-120% 0;
   animation:llanoHeroShimmer 22s ease-in-out 1.2s infinite}
 .hr-wrap{position:relative;z-index:2;max-width:1180px;width:100%}
-.hr-card{max-width:940px;margin:0 auto;background:#fff;border:2.5px solid #15803D;border-radius:20px;padding:18px 24px 14px;box-shadow:0 20px 44px rgba(15,23,42,.18),0 2px 0 rgba(21,128,61,.08);text-align:center}
+.hr-card{max-width:940px;margin:0 auto;background:#fff;border:2.5px solid #15803D;border-radius:20px;padding:13px 24px 11px;box-shadow:0 20px 44px rgba(15,23,42,.18),0 2px 0 rgba(21,128,61,.08);text-align:center}
 .hr-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:5px 12px;letter-spacing:-.01em}
 .hr-card h1{font-size:34px;line-height:1.18;font-weight:900;letter-spacing:-.05em;color:#0F172A;margin:10px 0 0;word-break:keep-all;overflow-wrap:anywhere}
 .hr-card h1 em{font-style:normal;color:#15803D}
@@ -2311,6 +2311,30 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 .hr-go:hover{background:#166534}
 .hr-go[disabled]{opacity:.66;cursor:progress}
 .hr-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:9px;font-size:13px}
+/* 2026-12-10 : 정면 카드 안 — 주소를 넣으면 나오는 A4 1장 미리보기 (작고 깔끔하게) */
+.hr-a4{display:flex;align-items:center;justify-content:center;gap:16px;width:-moz-fit-content;width:fit-content;max-width:100%;margin:10px auto 0;padding:10px 18px;background:#FAFDFB;border:1px dashed #C9E3D2;border-radius:14px;text-align:left}
+.hr-a4-pg{position:relative;flex:0 0 auto;width:74px;height:104px;background:#fff;border:1px solid #D7E3DB;border-radius:5px;box-shadow:0 4px 12px rgba(15,23,42,.10);padding:7px 7px 6px;display:flex;flex-direction:column;gap:4px}
+.hr-a4-pg:before{content:"";display:block;height:8px;border-radius:2px;background:linear-gradient(90deg,#15803D 0 40%,#CBD5E1 40% 100%)}
+.hr-a4-bar{display:block;height:4px;border-radius:2px;background:#E2E8F0}
+.hr-a4-bar.w60{width:60%}.hr-a4-bar.w90{width:90%}.hr-a4-bar.w75{width:75%}.hr-a4-bar.w85{width:85%}.hr-a4-bar.w70{width:70%}
+.hr-a4-stamp{position:absolute;right:5px;bottom:5px;font-size:9px;font-weight:900;color:#fff;background:#15803D;border-radius:999px;padding:1px 6px;letter-spacing:-.01em}
+.hr-a4-tx{min-width:0}
+.hr-a4-tx>b{display:block;font-size:14px;font-weight:900;color:#0F172A;letter-spacing:-.02em}
+.hr-a4-tx>b em{font-style:normal;color:#15803D}
+.hr-a4-list{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:7px 0 0;padding:0;list-style:none}
+.hr-a4-list li{position:relative;padding-left:15px;font-size:13px;font-weight:800;color:#334155;line-height:1.35;white-space:nowrap;letter-spacing:-.02em}
+.hr-a4-list li:before{content:"";position:absolute;left:0;top:3px;width:9px;height:9px;border-radius:50%;background:#DCFCE7;border:1.5px solid #34A853}
+@media (max-width:620px){
+  .hr-a4{gap:12px;padding:10px 11px;margin-top:11px}
+  .hr-a4-pg{width:62px;height:88px;padding:6px 6px 5px;gap:3px}
+  .hr-a4-tx>b{font-size:14.5px}
+  .hr-a4-list{grid-template-columns:1fr;gap:3px;margin-top:6px}
+  .hr-a4-list li{font-size:13.5px}
+}
+/* 카드 밖으로 나온 「여러 지번 한 번에」 */
+.hr-multi-out{max-width:760px;margin:10px auto 0;text-align:center;position:relative;z-index:2}
+.hr-multi-out .hr-multi-box{text-align:left}
+@media print{.hr-a4{display:none!important}}
 .hr-chips-lb{color:#64748B;font-weight:900;padding:0 2px}
 .hr-chips button{border:1.5px solid #CBD5E1;background:#F8FAFC;color:#1E293B;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 11px;cursor:pointer;font-family:inherit}
 .hr-chips button:hover{border-color:#15803D;color:#15803D;background:#F0FDF4}
@@ -2453,35 +2477,33 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     <div class="hr-card">
       <span class="hr-badge">✨ AI 기반 권리분석 · 감정가</span>
       <h1>주소 하나만 넣으면<br><em>권리분석 · AI 감정가</em></h1>
-      <p class="hr-sub">건축물대장 · 국토부 실거래 · 온비드 공매 · 경매 진행까지 공공데이터로 확인해 <b>권리 · 시세 · 매수 · 매도</b>를 상세 리포트로 바로 정리합니다.</p>
       <form class="hr-form" id="heroForm" autocomplete="off" action="#heroRpt">
         <div class="hr-field">
           <svg class="hr-pin" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <input id="heroAddr" type="text" placeholder="예) 서울특별시 강남구 테헤란로 123, 101동 1001호" aria-label="주소 또는 지번·도로명 입력">
+          <input id="heroAddr" type="text" placeholder="도로명 주소 또는 동·번지" aria-label="주소 또는 지번·도로명 입력">
         </div>
         <button type="submit" class="hr-go" id="heroGo">권리분석 리포트 보기 <span aria-hidden="true">→</span></button>
       </form>
-      <div class="hr-chips" id="heroChips">
-        <span class="hr-chips-lb">예시</span>
-        <button type="button" data-haddr="서울 강남구 대치동 316">서울 강남구 대치동 316</button>
-        <button type="button" data-haddr="서울 금천구 금하로 793">서울 금천구 금하로 793</button>
-        <button type="button" data-haddr="인천 연수구 선학동 340">인천 연수구 선학동 340</button>
-      </div>
-      <div class="hr-multi">
-        <button type="button" class="hr-multi-tog" id="heroMultiTog" aria-expanded="false" aria-controls="heroMultiBox">🧾 여러 지번 한 번에 (2필지 이상 · 합산표)</button>
-        <div class="hr-multi-box" id="heroMultiBox" hidden>
-          <textarea id="heroMultiAddr" rows="3" aria-label="여러 지번 입력" placeholder="필지마다 한 줄씩 넣거나 쉼표로 붙여 넣으세요.&#10;예) 경기 용인시 처인구 이동읍 천리 975-1&#10;　  경기 용인시 처인구 이동읍 천리 975-2&#10;또는  경기 용인시 처인구 이동읍 천리 975-1, 975-2"></textarea>
-          <div class="hr-multi-act">
-            <button type="button" class="hr-multi-go" id="heroMultiGo">📊 필지별 합산 권리분석</button>
-            <span>필지마다 차례로 조회합니다 — 2필지면 2배 시간이 걸립니다</span>
-          </div>
+      <!-- 2026-12-10 : 정면은 제목·주소창·버튼만. 주소를 넣으면 나오는 A4 1장을 작게 미리 보여 줍니다. -->
+      <div class="hr-a4" role="figure" aria-label="주소를 넣으면 나오는 A4 1장 권리분석 리포트 미리보기">
+        <div class="hr-a4-pg" aria-hidden="true">
+          <span class="hr-a4-bar w60"></span>
+          <span class="hr-a4-bar w90"></span>
+          <span class="hr-a4-bar w75"></span>
+          <span class="hr-a4-bar w85"></span>
+          <span class="hr-a4-bar w70"></span>
+          <span class="hr-a4-stamp">A4 1장</span>
         </div>
-      </div>
-      <div class="hr-foot">
-        <button type="button" class="hr-mini" data-shorts30="1" aria-haspopup="dialog" title="30초 사용법 영상을 팝업으로 바로 재생">🎬 30초 사용법 영상</button>
-        <a class="hr-mini hr-mini-tax" href="#board-s12" title="세금 자동 기장 — 중개수수료·수리비·이자 내역을 장부로 자동 분류하고 세액을 모의 산출">📒 세금기장</a>
-        <a class="hr-mini" href="#board-s7">💎 정회원 첫 달 1.9만</a>
-        <span class="hr-honest">공공데이터로 확인된 사실만 · 등기부 권리는 ‘미확인’으로 표시</span>
+        <div class="hr-a4-tx">
+          <b>주소를 넣으면 <em>A4 1장</em></b>
+          <ul class="hr-a4-list">
+            <li>권리관계</li>
+            <li>건축물대장</li>
+            <li>등기부 원문 미확인</li>
+            <li>실거래</li>
+            <li>AI 감정가</li>
+          </ul>
+        </div>
       </div>
     </div>
 <!-- LLANO_ROLE_HUB_START -->
@@ -2493,7 +2515,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
      필요한 도구와 바로가기가 그 자리에서 펼쳐집니다. (기존 기능은 그대로)
    · 순백 바탕 · 진녹색/차콜 · 선명한 아이콘 (2026-12-08 배색 기준)
    ========================================================================== */
-.rl-hub{max-width:1180px;margin:16px auto 0;padding:14px 14px 12px;background:#fff;border:1.5px solid #E2E8F0;border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,.16)}
+.rl-hub{max-width:1180px;margin:8px auto 0;padding:14px 14px 12px;background:#fff;border:1.5px solid #E2E8F0;border-radius:18px;box-shadow:0 14px 34px rgba(15,23,42,.16)}
 .rl-hub-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
 .rl-hub-hd b{font-size:15.5px;font-weight:900;color:#0F172A;letter-spacing:-.02em}
 .rl-hub-hd span{font-size:12.5px;font-weight:700;color:#64748B}
@@ -2746,6 +2768,17 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 })();
 </script>
 <!-- LLANO_ROLE_HUB_END -->
+    <!-- 2026-12-10 : 여러 지번 합산 입력은 카드 밖으로 (정면 카드 간결 유지 · 기능 그대로) -->
+    <div class="hr-multi hr-multi-out">
+      <button type="button" class="hr-multi-tog" id="heroMultiTog" aria-expanded="false" aria-controls="heroMultiBox">🧾 여러 지번 한 번에 (2필지 이상 · 합산표)</button>
+      <div class="hr-multi-box" id="heroMultiBox" hidden>
+        <textarea id="heroMultiAddr" rows="3" aria-label="여러 지번 입력" placeholder="필지마다 한 줄씩 넣거나 쉼표로 붙여 넣으세요.&#10;예) 경기 용인시 처인구 이동읍 천리 975-1&#10;　  경기 용인시 처인구 이동읍 천리 975-2&#10;또는  경기 용인시 처인구 이동읍 천리 975-1, 975-2"></textarea>
+        <div class="hr-multi-act">
+          <button type="button" class="hr-multi-go" id="heroMultiGo">📊 필지별 합산 권리분석</button>
+          <span>필지마다 차례로 조회합니다 — 2필지면 2배 시간이 걸립니다</span>
+        </div>
+      </div>
+    </div>
     <!-- 2026-12-10 : 라노 소개 영상 — 4가지 맞춤 목차 바로 아래 컴팩트 카드 (홈 정면) -->
     <section class="vidcard" id="introVideo" aria-label="라노 소개 영상">
       <div class="vidcard-l">
@@ -18175,7 +18208,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261209top" defer></script>
 <!-- ===== 2026-12-10 · 정회원 특별할인 가입 팝업 (첫 방문 1회 · 오늘 하루 보지 않기) ===== -->
-<script src="./src/llano_popup.js?v=20261210c" defer></script>
+<script src="./src/llano_popup.js?v=20261210d" defer></script>
 <!-- ===== 2026-12-10 · 📋 계약서 · 건축물대장 자동 체크 ===== -->
 <script src="./src/llano_contract_check.js?v=20261210g" defer></script>
 <script src="./src/llano_tax_book.js?v=20261210tb" defer></script>
@@ -19917,5 +19950,95 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <!-- LLANO_MULTI_END -->
+<!-- ============================================================================
+     2026-12-10 · 휴대폰 화면 정상화 (지인 피드백)
+     · 화면 폭을 1200px 로 고정하지 않고 기기 폭(device-width)으로 그립니다.
+       그래서 아래 규칙은 390px 같은 실제 폭에서 글씨가 읽히고, 첫 화면에
+       주소 검색창 + A4 미리보기 + 4개 맞춤 카드가 이어져 보이도록 정리한 것입니다.
+     · 데스크톱(900px 초과) 화면은 한 줄도 바꾸지 않습니다.
+     · 문서 끝에 두는 이유: 본문 안의 강조 스타일(!important)보다 나중에 적용되도록.
+     ========================================================================== -->
+<style id="llano-mobile-20261210">
+#publicTopbar .pwa-tx-short{display:none}
+@media (max-width:900px){
+  html{-webkit-text-size-adjust:100%}
+  /* 히어로 — 헤더 바로 아래에 바짝 붙이고 위아래 여백 최소 */
+  .hero-rights{padding:6px 0 8px}
+  .hr-card{padding:12px 14px 10px;border-radius:16px}
+  .hr-card h1{font-size:27px}
+  .hr-field input{height:52px;font-size:16px;padding:0 40px}
+  .hr-go{height:52px;font-size:15.5px}
+  /* 헤더 — 오른쪽이 잘리지 않고 한 줄에 다 들어가게 */
+  #publicTopbar .wrap{height:auto;min-height:56px;padding:8px 12px;gap:6px;flex-wrap:nowrap}
+  #publicTopbar .brand .ll-logo{height:31px;width:101px}
+  #publicTopbar .menu-btn{padding:6px 9px;font-size:15px;line-height:1}
+  #publicTopbar .cta-group{gap:4px;min-width:0;flex:0 1 auto;justify-content:flex-end}
+  #publicTopbar .cta-group .cta{padding:7px 9px;font-size:12.5px;border-radius:7px;white-space:nowrap}
+  #publicTopbar .pwa-mini{padding:7px 9px;font-size:12.5px;white-space:nowrap}
+  #publicTopbar .topnav.open{top:56px}
+  /* 4개 맞춤 카드 — 첫 화면에서 바로 읽히는 크기 */
+  .rl-hub{margin-top:6px}
+  .rl-hub-hd b{font-size:16px}
+  .rl-hub-hd span{font-size:13px}
+}
+/* 히어로 → 4개 카드가 끊김 없이 이어지도록 좁은 화면 압축 */
+@media (max-width:620px){
+  .hero-rights{padding:5px 0 6px}
+  .hr-card{padding:11px 12px 9px}
+  .hr-card h1{font-size:23px;line-height:1.2;margin-top:7px}
+  .hr-badge{font-size:11.5px;padding:4px 10px}
+  .hr-form{margin-top:9px;gap:7px}
+  .hr-field input{height:48px;font-size:16px}
+  .hr-go{height:48px;font-size:15.5px}
+  .hr-a4{margin-top:8px;padding:7px 10px;gap:10px;border-radius:12px}
+  .hr-a4-pg{width:48px;height:68px;padding:5px;gap:3px}
+  .hr-a4-pg:before{height:6px}
+  .hr-a4-tx>b{font-size:13.5px}
+  .hr-a4-list{gap:1px 10px;margin-top:4px;grid-template-columns:auto auto}
+  .hr-a4-list li{font-size:12.8px;padding-left:13px;line-height:1.3;white-space:nowrap}
+  .hr-a4-list li:before{width:8px;height:8px;top:3px}
+  .rl-hub{margin-top:6px;padding:9px 9px 8px!important;border-radius:14px!important}
+  .rl-hub-hd{margin:0 2px 7px!important;gap:5px!important}
+  #roleHub .rl-hub-hd b{font-size:15.5px!important}
+  #roleHub .rl-hub-hd span{font-size:12.4px!important}
+  .rl-cards{gap:6px!important}
+  /* 카드 한 줄: [아이콘] [이름 / 요약] [▾] — 4개가 한 화면에 들어오는 높이 */
+  #roleHub .rl-card{display:grid!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    grid-template-columns:30px minmax(0,1fr) 14px;grid-template-areas:"ic b ar" "ic sm ar";
+    align-items:center;column-gap:9px;row-gap:0;padding:7px 10px!important;
+    border-top-width:4px!important;border-radius:11px!important}
+  #roleHub .rl-card .rl-ic{grid-area:ic;width:30px!important;height:30px!important;font-size:16px!important;border-radius:9px!important;margin:0!important}
+  #roleHub .rl-card b{grid-area:b;font-size:14.5px!important;line-height:1.2!important;flex:none!important;letter-spacing:-.03em!important}
+  #roleHub .rl-card small{grid-area:sm;display:block!important;min-width:0!important;min-height:0!important;
+    font-size:12.4px!important;line-height:1.35!important;padding:0!important;margin:1px 0 0!important;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#475569!important}
+  /* 허브의 섹터 바로가기 카드 — 이름·설명을 읽히는 크기로 */
+  .ao-icon .ai-tx b{font-size:13.8px!important}
+  .ao-icon .ai-tx small{font-size:12.4px!important}
+  #roleHub .rl-cards .rl-card em{grid-area:ar;margin:0!important;padding:0!important;background:none!important;
+    box-shadow:none!important;font-size:0!important;justify-content:flex-end!important;min-width:0!important}
+  #roleHub .rl-cards .rl-card em .ar{font-size:15px!important;color:#047857!important;background:none!important}
+  #roleHub .rl-cards .rl-card.r-buyer em{background:none!important}
+  #roleHub .rl-cards .rl-card.r-auction em{background:none!important}
+  #roleHub .rl-cards .rl-card.r-npl em{background:none!important}
+  #roleHub .rl-cards .rl-card.r-buyer em .ar{color:#0F766E!important}
+  #roleHub .rl-cards .rl-card.r-auction em .ar{color:#B45309!important}
+  #roleHub .rl-cards .rl-card.r-npl em .ar{color:#334155!important}
+  .hr-multi-out{margin-top:6px}
+}
+@media (max-width:385px){
+  /* 아주 좁은 화면 — 헤더가 넘치지 않게 '분석 의뢰'를 접습니다(☰ 메뉴·첫 화면에 그대로 있음) */
+  #publicTopbar .cta-group .cta-request{display:none}
+}
+@media (max-width:480px){
+  #publicTopbar .wrap{padding:7px 10px;gap:5px}
+  #publicTopbar .brand .ll-logo{height:28px;width:92px}
+  #publicTopbar .cta-group{gap:3px}
+  #publicTopbar .cta-group .cta{padding:6px 7px;font-size:12px;letter-spacing:-.03em}
+  #publicTopbar .pwa-mini{padding:6px 7px;font-size:12px}
+  #publicTopbar .pwa-tx-short{display:inline}
+  #publicTopbar .pwa-tx-full{display:none}
+}
+</style>
 </body>
 </html>
