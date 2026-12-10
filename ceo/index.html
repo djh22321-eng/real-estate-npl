@@ -123,7 +123,10 @@ button{font:inherit;color:inherit}
 /* ══════════ 셸 ══════════ */
 .app{max-width:1240px;margin:0 auto;padding:0 12px calc(126px + env(safe-area-inset-bottom))}
 @media(min-width:760px){ .app{padding:0 22px 60px} }
-@media(min-width:1180px){ .app{padding-left:96px} }
+@media(min-width:1180px){
+  .app{margin:0 auto 0 0;max-width:1440px;padding-left:112px}
+  header.top{margin-left:-112px;padding-left:112px}
+}
 
 header.top{
   position:sticky;top:0;z-index:40;margin:0 -12px;padding:9px 12px 8px;
@@ -179,6 +182,12 @@ body.standalone header.top{padding-top:calc(9px + env(safe-area-inset-top))}
 .inst .lb2{display:none}
 @media(max-width:560px){ .inst{padding:6px 8px} .inst .lb1{display:none} .inst .lb2{display:inline} .btitle{font-size:14px} .clock{font-size:18px} }
 @media(max-width:1440px){ .ecg{max-width:150px} .vbtn .vl{display:none} .vbtn{padding:8px 10px} .pill{padding:4px 8px 4px 6px} .pill b{font-size:10px} .pill span{font-size:9.5px} .clock{font-size:19px} }
+@media(max-width:1560px) and (min-width:761px){
+  header.top{flex-wrap:wrap;row-gap:6px}
+  .hleft{order:1;flex:1 1 auto}
+  .hbtns{order:2;margin-left:auto;flex:none}
+  .srv{order:3;width:100%;justify-content:flex-end}
+}
 @media(max-width:1180px){ .ecg{max-width:110px} }
 @media(max-width:760px){
   header.top{gap:6px}
@@ -278,7 +287,7 @@ nav.tabs button .b.zero{display:none}
 
 /* 게이지 */
 .gfoot{padding:0 15px 13px;font-size:10.5px;color:var(--muted);line-height:1.55;text-align:center}
-#gauge{display:block;width:100%;height:auto;max-height:320px}
+#gauge{display:block;width:100%;height:auto;max-height:290px}
 .gtrack{fill:none;stroke:rgba(255,255,255,.075);stroke-width:17}
 .garc{fill:none;stroke:url(#gArcGrad);stroke-width:17;stroke-linecap:round;filter:url(#gGlow);
   transform:rotate(-90deg);transform-origin:160px 160px;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
@@ -3036,14 +3045,43 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     });
   }
 
+  function vFetch(url, opts, ms){
+    return new Promise(function(resolve, reject){
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var done = false;
+      var t = setTimeout(function(){ if (done) return; done = true; try { ctl && ctl.abort(); } catch (e){} reject(new Error('응답 시간 초과')); }, ms || 9000);
+      var o = {}; Object.keys(opts || {}).forEach(function(k){ o[k] = opts[k]; });
+      if (ctl) o.signal = ctl.signal;
+      fetch(url, o).then(function(r){ if (done) return; done = true; clearTimeout(t); resolve(r); },
+                         function(e){ if (done) return; done = true; clearTimeout(t); reject(e); });
+    });
+  }
+
   function vStart(){
     if (V.connecting) return;
     if (V.on){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
     V.connecting = true; V.greeted = false; V.ending = false;
+    var wdStart = Date.now();
+    if (V._wd) clearInterval(V._wd);
+    V._wd = setInterval(function(){
+      if (V.on || !V.connecting){ clearInterval(V._wd); V._wd = null; return; }
+      if (Date.now() - wdStart > 22000){
+        clearInterval(V._wd); V._wd = null;
+        if (!V.on){
+          V.connecting = false;
+          try { if (V.dc) V.dc.close(); } catch (e){}
+          try { if (V.pc) V.pc.close(); } catch (e){}
+          try { if (V.mic) V.mic.getTracks().forEach(function(t){ t.stop(); }); } catch (e){}
+          V.dc = null; V.pc = null; V.mic = null;
+          vSetStatus('err', '음성 연결이 지연되고 있어요', '아래 버튼을 눌러 다시 시도해 주세요');
+          vLog('sys', '연결이 22초 안에 끝나지 않아 끊었습니다. 다시 눌러 주세요.');
+        }
+      }
+    }, 1000);
     vClearLog();
     vSetStatus('conn', '연결 중…', '음성 비서를 깨우고 있어요');
     var body = { site:'llano', plan:'admin', name:'임동호', contextText: voiceContext() };
-    fetch(API + '/ai/realtime-session', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), cache:'no-store', credentials:'omit' })
+    vFetch(API + '/ai/realtime-session', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), cache:'no-store', credentials:'omit' }, 12000)
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
         if (!r.ok || !d || d.ok !== true || !d.clientSecret) throw new Error((d && (d.message || d.error)) || '음성 세션을 열지 못했습니다');
         return d;
@@ -3084,12 +3122,12 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
           });
         })
         .then(function(sdp){
-          return fetch('https://api.openai.com/v1/realtime/calls', { method:'POST', headers:{ Authorization:'Bearer ' + V.token, 'Content-Type':'application/sdp' }, body:sdp })
+          return vFetch('https://api.openai.com/v1/realtime/calls', { method:'POST', headers:{ Authorization:'Bearer ' + V.token, 'Content-Type':'application/sdp' }, body:sdp }, 9000)
             .then(function(r){ if (r.ok) return r.text(); return null; })
             .catch(function(){ return null; })
             .then(function(ans){
               if (ans) return ans;
-              return fetch(API + '/ai/realtime-sdp', { method:'POST', headers:{ 'Content-Type':'application/sdp', 'X-RT-Token': V.token }, body:sdp })
+              return vFetch(API + '/ai/realtime-sdp', { method:'POST', headers:{ 'Content-Type':'application/sdp', 'X-RT-Token': V.token }, body:sdp }, 12000)
                 .then(function(r){ if (!r.ok) throw new Error('음성 연결 중계 실패(' + r.status + ')'); return r.text(); });
             });
         })
@@ -3256,6 +3294,11 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     var lay = vEl('vlay');
     lay.hidden = false; document.body.classList.add('voicing');
     if (V.on){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
+    if (V.connecting) return;
+    try { if (V.dc) V.dc.close(); } catch (e){}
+    try { if (V.pc) V.pc.close(); } catch (e){}
+    try { if (V.mic) V.mic.getTracks().forEach(function(t){ t.stop(); }); } catch (e){}
+    V.dc = null; V.pc = null; V.mic = null;
     vStart();
   }
   $('#btnVoiceTop').addEventListener('click', openVoice);
