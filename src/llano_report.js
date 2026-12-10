@@ -1230,7 +1230,7 @@
       if (num(tl.perPyeongMin)) tradeTxt += ' (범위 ' + comma(Math.round(num(tl.perPyeongMin) / 10000)) + '~' + comma(Math.round(num(tl.perPyeongMax) / 10000)) + '만원 · 최근 ' + num(tl.months) + '개월)';
     } else if (num(tl.sigunguPerPyeong)) {
       tradeTxt = '이 동·리 ' + num(tl.months) + '개월 토지 거래 없음 — 시·군·구 전체 ' + comma(num(tl.sigunguCount)) + '건 중위 평당 ' + comma(Math.round(num(tl.sigunguPerPyeong) / 10000)) + '만원';
-    } else if (tl.quota) {
+    } else if (isLand && tl.quota) {
       tradeTxt = '국토부 토지 실거래 <b>일일 조회 한도 초과</b> — 오늘은 더 받을 수 없습니다(내일 자동 복구). 공시지가액 기준으로 보세요.';
     } else if (isLand && tl.reason) {
       tradeTxt = '미확인 — ' + esc(String(tl.reason).slice(0, 80));
@@ -1238,10 +1238,19 @@
     var resi = [ta, th, to].filter(function (x) { return x && x.ok && num(x.count); })[0];
     if (resi) tradeTxt += (tradeTxt ? ' · ' : '') + esc(resi.label || '') + ' ' + comma(num(resi.count)) + '건 · 중위 ' + won(num(resi.median));
     out.push(['실거래가', tradeTxt || '미확인 — 이 지번·동 최근 6개월 실거래 신고 없음']);
-    /* ② 공시지가액 */
-    out.push([isLand ? '공시지가액' : '대지 공시지가(참고)', offVal
-      ? '<b>' + won(offVal) + '</b> <span class="mini">' + (p.jibuk ? esc(p.jibuk) + ' ' : '') + comma(area) + '㎡ × ' + comma(num(p.pricePerM2 || ol.pricePerM2)) + '원/㎡' + ((p.priceYear || ol.priceYear) ? ' · ' + esc(p.priceYear || ol.priceYear) + '년 고시' : '') + '</span>'
-      : '미확인 · 토지이음에서 확인']);
+    /* ② 공시지가액 — 토지는 땅값 전체, 건물이 있는 땅은 ㎡당 단가만(대지 전체 금액은 건물값과
+       비교할 수 없고, 은마처럼 큰 단지에서는 수조원대 숫자가 나와 화면을 망칩니다). */
+    var perM2v = num(p.pricePerM2 || ol.pricePerM2);
+    var yearV = p.priceYear || ol.priceYear || '';
+    if (isLand) {
+      out.push(['공시지가액', offVal
+        ? '<b>' + won(offVal) + '</b> <span class="mini">' + (p.jibuk ? esc(p.jibuk) + ' ' : '') + comma(area) + '㎡ × ' + comma(perM2v) + '원/㎡' + (yearV ? ' · ' + esc(yearV) + '년 고시' : '') + '</span>'
+        : '미확인 · 토지이음에서 확인']);
+    } else {
+      out.push(['대지 공시지가 (㎡당)', perM2v
+        ? '<b>' + comma(perM2v) + '원/㎡</b>' + (area ? ' <span class="mini">대지 ' + comma(area) + '㎡</span>' : '') + (yearV ? ' <span class="mini">· ' + esc(yearV) + '년 고시</span>' : '') + '<br><span class="mini">건물값과 비교하는 값이 아닙니다 — 땅값 참고용</span>'
+        : '미확인 · 토지이음에서 확인']);
+    }
     /* ③ AI 추정 감정가 */
     out.push(['AI 추정 감정가', market
       ? '<b>' + won(market) + '</b> <span class="mini">' + esc(ap.basis || '') + ' · 신뢰도 ' + esc(ap.confidence || '') + '</span>' +
