@@ -1535,6 +1535,18 @@
     var obItems = (ob.items || []).slice(0, 5);
     var auItems = (au.items || []).slice(0, 3);
     if (obItems.length || auItems.length) {
+      /* 이 지번 자체가 경매·공매로 나온 경우 감정가와 AI 추정가가 크게 벌어질 수 있습니다.
+         (맹지·접면·지목 차이) 숫자가 서로 모순처럼 보이지 않도록 이유를 같이 적습니다. */
+      var sameApp = 0, sameCase = '';
+      for (var _ai2 = 0; _ai2 < auItems.length; _ai2++) {
+        if (auItems[_ai2] && auItems[_ai2].sameJibun && num(auItems[_ai2].appraisal)) { sameApp = num(auItems[_ai2].appraisal); sameCase = auItems[_ai2].caseNo || ''; break; }
+      }
+      if (!sameApp && c.auction && c.d && num(c.d.appraisal)) { sameApp = num(c.d.appraisal); sameCase = c.d.caseNo || ''; }
+      var auNote = '';
+      if (sameApp && c.hasAI && num(c.total)) {
+        var _r = Math.round(sameApp / c.total * 1000) / 10;
+        auNote = '<b>이 지번 ' + (sameCase ? '경매(' + esc(sameCase) + ') ' : '') + '감정가 ' + wonS(sameApp) + '는 AI 추정가의 ' + _r + '%</b>입니다 — 맹지·도로 접면·지목·현황 차이로 낮게 평가됐을 수 있으니 두 값을 반드시 함께 보세요. ';
+      }
       out += '<h4 class="rp-sub">이 지역 경매 · 공매 진행</h4>' +
         '<table class="rt"><thead><tr><th>구분</th><th>물건</th><th style="text-align:right">감정가</th><th style="text-align:right">최저가</th><th>기일</th></tr></thead><tbody>' +
         auItems.map(function (x) {
@@ -1543,7 +1555,7 @@
         obItems.map(function (x) {
           return '<tr><td>온비드' + (x.sameJibun ? ' <b>같은 지번</b>' : '') + '</td><td>' + esc(String(x.name || '').slice(0, 46)) + '</td><td style="text-align:right">' + (num(x.appraisal) ? wonS(x.appraisal) : '—') + '</td><td style="text-align:right"><b>' + (num(x.lowBid) ? wonS(x.lowBid) : '—') + '</b></td><td>' + esc(d8(x.bidEnd)) + (x.round ? ' <span class="mini">' + esc(x.round) + '회차</span>' : '') + '</td></tr>';
         }).join('') + '</tbody></table>' +
-        '<p class="rp-note">조회 시점 공개 목록 기준입니다. 기일·취하·새 사건은 입찰 전 대법원 경매정보·온비드 원문으로 다시 확인하세요.</p>';
+        '<p class="rp-note">' + auNote + '조회 시점 공개 목록 기준입니다. 기일·취하·새 사건은 입찰 전 대법원 경매정보·온비드 원문으로 다시 확인하세요.</p>';
     }
     /* ⑤ 토지 체크리스트 */
     var checks = (L.checks || []).slice(0, 10);
