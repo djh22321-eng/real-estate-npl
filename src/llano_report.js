@@ -1917,7 +1917,7 @@
     if (SAT_LOADING === 1) return;
     SAT_LOADING = 1;
     var s = document.createElement('script');
-    s.src = satBase() + 'llano_sat_zoom.js?v=20261210a';
+    s.src = satBase() + 'llano_sat_zoom.js?v=20261210d';
     s.async = true;
     s.onload = function () {
       SAT_LOADING = 0;
