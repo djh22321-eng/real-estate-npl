@@ -4464,7 +4464,12 @@ body.satfs{overflow:hidden}
   function satFxTick(now){
     if (SAT.skin !== 'cyber' || !SAT.ready || !SAT.map) return;
     if (document.hidden) return;
-    if (now - (SAT.fxAt || 0) < 32) return;   /* 약 30fps — 모바일 발열·배터리 배려 */
+    var stage = satEl('satStage');
+    if (stage){
+      var r = stage.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > (window.innerHeight || 900)) return;   /* 화면 밖이면 쉼 — 배터리 배려 */
+    }
+    if (now - (SAT.fxAt || 0) < (satCoarse() ? 42 : 32)) return;   /* 모바일 약 24fps · 데스크톱 약 30fps */
     SAT.fxAt = now;
     satPktUpdate(now);
     var m = SAT.map, t = now / 1000;
