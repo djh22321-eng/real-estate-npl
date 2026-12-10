@@ -1461,6 +1461,12 @@
   }
 
   /* ───────────── 🏞️ 토지 상세 (실거래·감정가 사례·경매·체크리스트·원클릭 링크) ───────────── */
+  /* 20261231 → 2026.12.31 (온비드 입찰마감은 YYYYMMDDHHmm로 옵니다) */
+  function d8(v) {
+    var s = String(v || '').replace(/[^0-9]/g, '');
+    if (s.length < 8) return String(v || '');
+    return s.slice(0, 4) + '.' + s.slice(4, 6) + '.' + s.slice(6, 8);
+  }
   function landDeepHtml(c) {
     var L = c.landRep || {};
     var tr = L.trades || {};
@@ -1511,7 +1517,7 @@
           return '<tr><td>법원경매' + (x.sameJibun ? ' <b>같은 지번</b>' : '') + '</td><td>' + esc(String(x.addr || x.jibunAddr || '').slice(0, 46)) + (x.caseNo ? ' <span class="mini">' + esc(x.caseNo) + '</span>' : '') + '</td><td style="text-align:right">' + (num(x.appraisal) ? wonS(x.appraisal) : '—') + '</td><td style="text-align:right"><b>' + (num(x.low) ? wonS(x.low) : '—') + '</b></td><td>' + esc(x.bidDate || '') + '</td></tr>';
         }).join('') +
         obItems.map(function (x) {
-          return '<tr><td>온비드' + (x.sameJibun ? ' <b>같은 지번</b>' : '') + '</td><td>' + esc(String(x.name || '').slice(0, 46)) + '</td><td style="text-align:right">' + (num(x.appraisal) ? wonS(x.appraisal) : '—') + '</td><td style="text-align:right"><b>' + (num(x.lowBid) ? wonS(x.lowBid) : '—') + '</b></td><td>' + esc(String(x.bidEnd || '').slice(0, 8)) + (x.round ? ' <span class="mini">' + esc(x.round) + '회차</span>' : '') + '</td></tr>';
+          return '<tr><td>온비드' + (x.sameJibun ? ' <b>같은 지번</b>' : '') + '</td><td>' + esc(String(x.name || '').slice(0, 46)) + '</td><td style="text-align:right">' + (num(x.appraisal) ? wonS(x.appraisal) : '—') + '</td><td style="text-align:right"><b>' + (num(x.lowBid) ? wonS(x.lowBid) : '—') + '</b></td><td>' + esc(d8(x.bidEnd)) + (x.round ? ' <span class="mini">' + esc(x.round) + '회차</span>' : '') + '</td></tr>';
         }).join('') + '</tbody></table>' +
         '<p class="rp-note">조회 시점 공개 목록 기준입니다. 기일·취하·새 사건은 입찰 전 대법원 경매정보·온비드 원문으로 다시 확인하세요.</p>';
     }
