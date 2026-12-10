@@ -3854,7 +3854,9 @@ body.satfs{overflow:hidden}
       if (/increase maxzoom|Failed to load|AJAXError|404|403/i.test(m)) return; /* 타일 한 장 실패는 조용히 넘어갑니다 */
       try { window.__ceoErrs.push('sat: ' + m); } catch (x){}
     });
-    ['dragstart','zoomstart','rotatestart','touchstart','mousedown','wheel'].forEach(function(ev){
+    /* 사용자가 지도를 만진 동안에만 회전을 잠시 멈춥니다.
+       (프로그램이 bearing 을 바꿔도 생기는 rotatestart·zoomstart 는 빼야 회전이 계속됩니다) */
+    ['dragstart','touchstart','mousedown','wheel'].forEach(function(ev){
       map.on(ev, function(){ SAT.userAt = Date.now(); });
     });
     map.on('move', function(){ satUpdateHud(); satReticle(); });
@@ -3948,7 +3950,7 @@ body.satfs{overflow:hidden}
     }, p1 + 60);
   }
   function satFlyTick(){
-    if (!SAT.flying) return;
+    if (!SAT.flying || SAT.mode !== 'fly') return;
     var el = satEl('satFly'); if (!el) return;
     var el2 = Date.now() - SAT.flyAt;
     var left = Math.max(0, SAT.flyDur - el2);
@@ -3980,13 +3982,16 @@ body.satfs{overflow:hidden}
     satReticle();
   }
   function satHomeView(silent){
-    SAT.mode = 'orbit'; SAT.flying = false;
+    SAT.mode = 'orbit'; SAT.flying = true;
     satPad('orbit');
     var fly = satEl('satFly'); if (fly) fly.hidden = true;
-    if (!SAT.map || !SAT.ready) return;
+    var dur = 2600;
+    clearTimeout(SAT.homeT);
+    SAT.homeT = setTimeout(function(){ SAT.flying = false; SAT.userAt = Date.now() - 4200; }, dur + 120);
+    if (!SAT.map || !SAT.ready) { SAT.flying = false; return; }
     try {
       SAT.map.flyTo({ center:SAT_HOME.center, zoom:satHomeZoom(), pitch:SAT_HOME.pitch,
-                      bearing:SAT.rot, duration:2600, essential:true });
+                      bearing:SAT.rot, duration:dur, essential:true });
     } catch (e){}
     satReticle();
     if (!silent) toast('우주 시점으로 복귀했습니다');
@@ -4227,7 +4232,11 @@ body.satfs{overflow:hidden}
 
   /* ── 부팅 ── */
   function satBoot(){
-    if (SAT.booted) return;
+    if (SAT.booted){
+      /* 잠갔다 다시 열었을 때: 이미 만든 지구본을 그대로 쓰고 회전·계측만 재시작합니다 */
+      if (SAT.map && SAT.ready){ try { SAT.map.resize(); } catch (e){} satLoop(); }
+      return;
+    }
     var stage = satEl('satStage');
     if (!stage) return;
     SAT.booted = true;
