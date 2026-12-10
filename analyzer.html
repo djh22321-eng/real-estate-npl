@@ -18807,6 +18807,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 })();
 
 </script>
+<script src="src/llano_coupon.js"></script>
 <!-- LLANO_AUTH_START -->
 <script>
 /* LLANO — 회원·관리자 전용 잠금 (src/llano-auth.js) */
@@ -18894,7 +18895,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   function savePass() {
     lsSet(PASS_KEY, JSON.stringify({ code: PASS.code, addr: PASS.addr, used: PASS.used, graceUntil: PASS.graceUntil, paidAt: PASS.paidAt, at: Date.now() }));
   }
-  function passAllows(addr) {
+  function passAllowsRaw(addr) {
     if (!PASS.code) return false;
     if (!PASS.used) {
       if (!PASS.addr) return true;                       // 주소 없이 산 이용권 → 아무 1건
@@ -18902,7 +18903,18 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     }
     return !!(addr && PASS.addr && sameAddr(addr, PASS.addr) && Date.now() < PASS.graceUntil);
   }
+  /* VIP 쿠폰(라노 무료 이용권)도 1건 이용권과 똑같이 이 1건을 엽니다. */
+  function couponAllows(addr) {
+    try { return !!(global.LLANO_COUPON && global.LLANO_COUPON.allows && global.LLANO_COUPON.allows(addr)); }
+    catch (e) { return false; }
+  }
+  function passAllows(addr) { return passAllowsRaw(addr) || couponAllows(addr); }
   function consumePass(addr) {
+    /* 무료 쿠폰이 있으면 쿠폰을 먼저 씁니다 — 유료 1건 이용권은 남겨 둡니다. */
+    if (couponAllows(addr) && !passAllowsRaw(addr)) {
+      try { global.LLANO_COUPON.consume(addr); } catch (e0) { /* 무시 */ }
+      return;
+    }
     if (!PASS.code || PASS.used) return;
     if (!PASS.addr && addr) PASS.addr = String(addr);
     PASS.used = true;
@@ -19147,6 +19159,10 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     if (EXP.on) return { cls: 'expired', icon: '⏳', text: '이용기간 만료' };
     if (isAdmin()) return { cls: 'admin', icon: '', text: '관리자' };
     if (isMember()) return { cls: 'member', icon: '💎', text: '정회원' };
+    try {
+      var cpn = global.LLANO_COUPON && global.LLANO_COUPON.state && global.LLANO_COUPON.state();
+      if (cpn && cpn.code) return { cls: 'coupon', icon: '🎁', text: cpn.used ? '쿠폰 사용' : '쿠폰 적용' };
+    } catch (e0) { /* 무시 */ }
     if (PASS.code && (!PASS.used || passAllows(''))) return { cls: 'single', icon: '🎫', text: '1건 이용권' };
     return { cls: 'guest', icon: '🔒', text: '비회원 · 보기 전용' };
   }
@@ -19217,6 +19233,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       '.la-actions .la-btn{padding:10px 14px;font-size:13px}',
       '.la-note{font-size:12px;color:#64748B;margin-top:10px}',
       '.la-chip.single{background:#ECFDF5;color:#047857;border-color:#A7F3D0}',
+      '.la-chip.coupon{background:#FFFBEB;color:#92400E;border-color:#F3D27A}',
       '.la-chip.expired{background:#FFF7ED;color:#B45309;border-color:#FED7AA}',
       /* 2026-12-10 — 잠금 창 상품 2개: 정회원 / 1건 열기 (금액 크게·진하게) */
       '.la-picks{display:grid;gap:10px;margin:12px 0 4px}',
@@ -19312,6 +19329,10 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     if (s.cls === 'expired') {
       return '<span class="la-slot" data-la-slot><span class="la-chip expired">' + s.icon + ' ' + s.text + '</span>' +
         '<button type="button" class="la-btn" data-la="renew" style="background:#B45309;border-color:#B45309;color:#fff">재결제 · 연장</button></span>';
+    }
+    if (s.cls === 'coupon') {
+      return '<span class="la-slot" data-la-slot><span class="la-chip coupon">' + s.icon + ' ' + s.text + '</span>' +
+        '<a class="la-btn" href="' + joinHref() + '" data-la="join">정회원 가입</a></span>';
     }
     if (s.cls === 'single' || (s.cls === 'guest' && upgradeEligible())) {
       return '<span class="la-slot" data-la-slot><span class="la-chip single">🎫 1건 이용권</span>' +
