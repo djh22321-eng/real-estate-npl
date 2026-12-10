@@ -655,10 +655,19 @@
       var lsj = lt.sameJibun && lt.sameJibun.count ? lt.sameJibun : null;
       var lpp = lsj ? lsj.perPyeong : lt.perPyeong;
       var lcnt = lsj ? lsj.count : lt.count;
+      /* 동·리 거래가 없으면 시·군·구 같은 지목 통계를 현장에서 바로 보이게 씁니다. */
+      var jongL = null;
+      (function () {
+        if (lpp) return;
+        var jk = String(LR.jibuk || '').trim();
+        var arr = (lt.sigunguByJong || []);
+        for (var i = 0; i < arr.length; i++) { if (jk && arr[i] && arr[i].name === jk && num(arr[i].perPyeong)) { jongL = arr[i]; break; } }
+      })();
+      if (!lpp && jongL) { lpp = jongL.perPyeong; lcnt = jongL.count; }
       html += '<div class="x4-card"><h5>🌾 토지 실거래 <span class="x4-live">국토부 토지</span></h5>' +
-        (lt.ok && num(lpp)
-          ? '<div class="big">' + (num(lpp) ? '평당 ' + won(lpp) : '—') + '</div>' +
-            '<div class="sub">' + (lsj ? '같은 지번' : '같은 동·리') + ' 중위 · ' + (lcnt || 0) + '건 · ' + (num(lt.perPyeongMin) ? won(lt.perPyeongMin) + '~' + won(lt.perPyeongMax) : '') + ' · 최근 ' + num(lt.months) + '개월</div>'
+        (num(lpp)
+          ? '<div class="big">평당 ' + won(lpp) + '</div>' +
+            '<div class="sub">' + (lsj ? '같은 지번' : (lt.ok ? '같은 동·리' : '시·군·구 같은 지목(' + esc(LR.jibuk || '') + ')')) + ' 중위 · ' + (lcnt || 0) + '건 · ' + (num(lt.perPyeongMin) ? won(lt.perPyeongMin) + '~' + won(lt.perPyeongMax) : '') + (num(lt.months) ? ' · 최근 ' + num(lt.months) + '개월' : '') + '</div>'
           : '<div class="x4-empty">' + (lt.quota
             ? '국토부 토지 실거래 <b>일일 조회 한도 초과</b> — 오늘은 더 받을 수 없습니다(내일 자동 복구).<br>아래 공시지가·감정가 사례로 판단하세요.'
             : esc(lt.reason || '최근 토지 실거래 신고가 없습니다.')) + '</div>') +
@@ -672,9 +681,9 @@
         '<dl>' +
         (num(LR.pricePerM2) ? '<dt>공시지가</dt><dd>' + num(LR.pricePerM2) + '원/㎡' + (LR.priceYear ? ' (' + esc(LR.priceYear) + ')' : '') + '</dd>' : '') +
         (num(LR.officialValue) ? '<dt>공시지가액</dt><dd><b>' + won(LR.officialValue) + '</b></dd>' : '') +
-        (apL.ok && num(apL.total) ? '<dt>LLANO 추정가</dt><dd><b>' + won(apL.total) + '</b> <span class="mini">' + esc(apL.method || '') + ' · 신뢰도 ' + esc(apL.confidence || '') + '</span></dd>' : '') +
+        (apL.ok && num(apL.total) ? '<dt>LLANO 추정가</dt><dd><b>' + won(apL.total) + '</b> <span class="mini">' + esc(apL.methodLabel || apL.method || '') + ' · 신뢰도 ' + esc(apL.confidence || '') + '</span></dd>' : '') +
         (!apL.ok && num(rng.low) ? '<dt>참고범위</dt><dd>' + won(rng.low) + ' ~ ' + won(rng.high) + ' <span class="mini">공시지가 배율</span></dd>' : '') +
-        (num((LR.comps || []).length) ? '<dt>인근 감정가</dt><dd>' + (LR.comps || []).length + '건 중위 평당 ' + won(medianOf((LR.comps || []).map(function (x) { return x.perPyeong; }))) + '</dd>' : '') +
+        (num((LR.comps || []).length) ? '<dt>인근 감정가</dt><dd>' + (LR.comps || []).length + '건' + ((LR.comps || []).length > 1 ? ' 중위' : '') + ' 평당 ' + won(medianOf((LR.comps || []).map(function (x) { return x.perPyeong; }))) + ' <span class="mini">참고</span></dd>' : '') +
         '</dl><div class="sub">공시지가는 시세의 참고 기준입니다. 실제 매매가는 중개소 호가로 다시 확인하세요.</div>' +
         '</div>';
     } else {
