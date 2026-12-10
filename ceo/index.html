@@ -3864,7 +3864,7 @@ body.satfs{overflow:hidden}
                   'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js'];
   var SAT_CSSS = ['https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css',
                   'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css'];
-  var SAT_HOME = { center:[127.9, 36.4], zoom:1.7, pitch:14, bearing:-8 };
+  var SAT_HOME = { center:[127.9, 20], zoom:1.25, pitch:0, bearing:0 };
   var SAT = { booted:false, map:null, ready:false, mode:'orbit', full:false, fb:false, target:null,
               rot:-8, userAt:0, flying:false, flyAt:0, flyDur:0, lockT:0, chipKey:'', frames:0,
               w:0, h:0, retry:0, autoAt:0, skin:'cyber', fxAt:0,
@@ -3892,7 +3892,13 @@ body.satfs{overflow:hidden}
   function satEl(id){ return document.getElementById(id); }
   function satCoarse(){ try { return window.matchMedia('(pointer: coarse)').matches; } catch (e){ return false; } }
   function satNarrow(){ try { return window.matchMedia('(max-width:760px)').matches; } catch (e){ return false; } }
-  function satHomeZoom(){ return satNarrow() ? 1.15 : SAT_HOME.zoom; }
+  function satWorldZoom(){
+    var m = SAT.map, st = satEl('satStage');
+    var w = (m && m.getContainer().clientWidth) || (st && st.clientWidth) || (satNarrow() ? 380 : 1180);
+    var z = Math.log(Math.max(240, w) / 512) / Math.LN2 - 0.02;
+    return Math.max(-1.0, Math.min(1.7, z));
+  }
+  function satHomeZoom(){ return satWorldZoom(); }
 
   /* ── 라이브러리 로드 (unpkg → jsdelivr) ── */
   function satLoadLib(i){
@@ -3945,8 +3951,42 @@ body.satfs{overflow:hidden}
   function satArcData(){
     var hub = CYBER_CITIES[0], feats = [];
     for (var i = 1; i < CYBER_CITIES.length; i++){
-      feats.push({ type:'Feature', properties:{ en:CYBER_CITIES[i].en, i:i },
-                   geometry:{ type:'LineString', coordinates: satGcArc(hub.c, CYBER_CITIES[i].c, 96) } });
+      satSplitArc(satGcArc(hub.c, CYBER_CITIES[i].c, 96)).forEach(function(seg){
+        feats.push({ type:'Feature', properties:{ en:CYBER_CITIES[i].en, i:i },
+                     geometry:{ type:'LineString', coordinates: seg } });
+      });
+    }
+    return { type:'FeatureCollection', features: feats };
+  }
+  /* 평면(메르카토르)에서는 날짜변경선을 넘는 선이 화면을 가로지르므로 ±180에서 끊습니다 */
+  function satSplitArc(pts){
+    var out = [], cur = [pts[0]];
+    for (var i = 1; i < pts.length; i++){
+      var a = pts[i - 1], b = pts[i];
+      if (Math.abs(b[0] - a[0]) > 180){
+        var side = a[0] > 0 ? 180 : -180;
+        var bAdj = b[0] + (b[0] > 0 ? -360 : 360);
+        var t = (side - a[0]) / (bAdj - a[0]);
+        var latX = a[1] + (b[1] - a[1]) * t;
+        cur.push([side, latX]); out.push(cur);
+        cur = [[-side, latX], b];
+      } else cur.push(b);
+    }
+    if (cur.length > 1) out.push(cur);
+    return out;
+  }
+  /* 위경도 15° 그리드 */
+  function satGridData(){
+    var feats = [], x, y, pts;
+    for (y = -75; y <= 75; y += 15){
+      pts = [];
+      for (x = -180; x <= 180; x += 10) pts.push([x, y]);
+      feats.push({ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates: pts } });
+    }
+    for (x = -180; x < 180; x += 15){
+      pts = [];
+      for (y = -85; y <= 85; y += 5) pts.push([x, y]);
+      feats.push({ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates: pts } });
     }
     return { type:'FeatureCollection', features: feats };
   }
@@ -3961,9 +4001,8 @@ body.satfs{overflow:hidden}
   function satStyle(){
     return {
       version: 8,
-      projection: { type:'globe' },
+      projection: { type:'mercator' },
       glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
-      sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.7, 8, 0] },
       sources: {
         cyber_img: {
           type:'raster', tileSize:256, maxzoom:16, attribution:'Esri · OpenStreetMap',
@@ -3979,17 +4018,29 @@ body.satfs{overflow:hidden}
         },
         cyber_arc: { type:'geojson', data: satArcData() },
         cyber_node: { type:'geojson', data: satNodeData() },
-        cyber_pkt: { type:'geojson', data: { type:'FeatureCollection', features: [] } }
+        cyber_pkt: { type:'geojson', data: { type:'FeatureCollection', features: [] } },
+        cyber_land: { type:'geojson', data: { type:'FeatureCollection', features: [] } },
+        cyber_grid: { type:'geojson', data: satGridData() }
       },
       layers: [
-        { id:'space', type:'background', paint:{ 'background-color':'#03060f', 'background-opacity':0 } },
+        { id:'space', type:'background', paint:{ 'background-color':'#050D1A', 'background-opacity':1 } },
         { id:'cyber-tiles', type:'raster', source:'cyber_img',
-          paint:{ 'raster-fade-duration':0, 'raster-opacity':0.94, 'raster-contrast':0.22,
-                  'raster-saturation':-0.12, 'raster-brightness-min':0, 'raster-brightness-max':0.62 } },
+          paint:{ 'raster-fade-duration':0, 'raster-opacity':0.42, 'raster-contrast':0.24,
+                  'raster-saturation':-0.35, 'raster-brightness-min':0, 'raster-brightness-max':0.32 } },
         { id:'sat-tiles', type:'raster', source:'sat_img', layout:{ visibility:'none' },
           paint:{ 'raster-fade-duration':0, 'raster-brightness-max':0.94, 'raster-contrast':0.06 } },
         { id:'sat-labels', type:'raster', source:'sat_lbl', minzoom:2, maxzoom:13, layout:{ visibility:'none' },
           paint:{ 'raster-opacity':0.82 } },
+        { id:'cyber-land', type:'fill', source:'cyber_land',
+          paint:{ 'fill-color':'#0A2B45', 'fill-opacity':0.66 } },
+        { id:'cyber-land-glow', type:'line', source:'cyber_land',
+          layout:{ 'line-join':'round' },
+          paint:{ 'line-color':'#0EA5E9', 'line-width':3.4, 'line-opacity':0.18, 'line-blur':4 } },
+        { id:'cyber-land-line', type:'line', source:'cyber_land',
+          layout:{ 'line-join':'round' },
+          paint:{ 'line-color':'#67E8F9', 'line-width':0.75, 'line-opacity':0.66 } },
+        { id:'cyber-grid', type:'line', source:'cyber_grid',
+          paint:{ 'line-color':'#22D3EE', 'line-width':0.5, 'line-opacity':0.13 } },
         { id:'cyber-arc-glow', type:'line', source:'cyber_arc',
           layout:{ 'line-cap':'round', 'line-join':'round' },
           paint:{ 'line-color':'#22D3EE', 'line-width':7, 'line-opacity':0.18, 'line-blur':7 } },
@@ -4035,7 +4086,7 @@ body.satfs{overflow:hidden}
       map = new maplibregl.Map({
         container: host, style: satStyle(),
         center: SAT_HOME.center, zoom: satHomeZoom(), pitch: SAT_HOME.pitch, bearing: SAT_HOME.bearing,
-        maxZoom: 18.6, minZoom: 0.6, attributionControl: false,
+        maxZoom: 18.6, minZoom: -1.2, attributionControl: false, renderWorldCopies: false,
         cooperativeGestures: satCoarse(), dragRotate: true, pitchWithRotate: true,
         fadeDuration: 0
       });
@@ -4048,10 +4099,12 @@ body.satfs{overflow:hidden}
     map.on('load', function(){
       SAT.ready = true; clearTimeout(guard);
       SAT.w = host.clientWidth; SAT.h = host.clientHeight;
-      try { map.setProjection({ type:'globe' }); } catch (e){}
+      try { map.setProjection({ type:'mercator' }); } catch (e){}
       satPad('orbit');
       satUpdateHud(true);
       satPktInit();
+      satLoadGeo();
+      satAddGeo();
       satSkin('cyber', true);
       satLoop();
       satApplyTarget(SAT.target || SAT_PRESETS[0]);
@@ -4126,7 +4179,7 @@ body.satfs{overflow:hidden}
       SAT.raf = requestAnimationFrame(step);
       var m = SAT.map;
       if (!m || !SAT.ready) return;
-      if (SAT.mode === 'orbit' && !SAT.flying && Date.now() - SAT.userAt > 6500){
+      if (SAT.mode === 'orbit' && SAT.skin !== 'cyber' && !SAT.flying && Date.now() - SAT.userAt > 6500){
         SAT.rot += 0.018; if (SAT.rot > 360) SAT.rot -= 360;
         try { m.setBearing(SAT.rot); } catch (e){}
       }
@@ -4347,8 +4400,8 @@ body.satfs{overflow:hidden}
     SAT.homeT = setTimeout(function(){ SAT.flying = false; SAT.userAt = Date.now() - 4200; }, dur + 120);
     if (!SAT.map || !SAT.ready) { SAT.flying = false; return; }
     try {
-      SAT.map.flyTo({ center:SAT_HOME.center, zoom:satHomeZoom(), pitch:SAT_HOME.pitch,
-                      bearing:SAT.rot, duration:dur, essential:true });
+      SAT.map.flyTo({ center:SAT_HOME.center, zoom:satHomeZoom(), pitch:0, bearing:0,
+                      duration:dur, essential:true });
     } catch (e){}
     satReticle();
     if (!silent) toast('🌐 세계 관제 지도로 돌아왔습니다');
@@ -4360,7 +4413,7 @@ body.satfs{overflow:hidden}
     var m = SAT.map, st = satEl('satStage');
     if (st) st.classList.toggle('cyber', cyber);
     if (m && SAT.ready){
-      ['cyber-tiles','cyber-arc-glow','cyber-arc','cyber-node-glow','cyber-node','ripple-0','ripple-1','ripple-2','cyber-pkt-glow','cyber-pkt','cyber-city']
+      ['cyber-tiles','cyber-land','cyber-land-glow','cyber-land-line','cyber-grid','cyber-arc-glow','cyber-arc','cyber-node-glow','cyber-node','ripple-0','ripple-1','ripple-2','cyber-pkt-glow','cyber-pkt','cyber-city']
         .forEach(function(id){ try { m.setLayoutProperty(id, 'visibility', cyber ? 'visible' : 'none'); } catch (e){} });
       ['sat-tiles','sat-labels'].forEach(function(id){ try { m.setLayoutProperty(id, 'visibility', cyber ? 'none' : 'visible'); } catch (e){} });
     }
@@ -4373,6 +4426,20 @@ body.satfs{overflow:hidden}
 
   /* ── 🌐 살아 움직이는 상황판: 빛 입자·레이더 파동·스캔 ── */
   var PKT = { list:null };
+  /* 세계 대륙 윤곽(자체 호스팅 GeoJSON) — 한 번만 불러옵니다 */
+  function satAddGeo(){
+    var m = SAT.map;
+    if (!SAT.geo || !m || !m.isStyleLoaded()) return;
+    try { m.getSource('cyber_land').setData(SAT.geo); } catch (e){}
+  }
+  function satLoadGeo(){
+    if (SAT.geo || SAT.geoReq) return;
+    SAT.geoReq = true;
+    fetch('./geo/world-110m.json', { cache:'force-cache' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(g){ if (g && g.features){ SAT.geo = g; satAddGeo(); } })
+      .catch(function(){ SAT.geoReq = false; });
+  }
   function satPktInit(){
     var hub = CYBER_CITIES[0], arcs = [];
     for (var i = 1; i < CYBER_CITIES.length; i++){
@@ -4657,6 +4724,7 @@ body.satfs{overflow:hidden}
     if (!stage) return;
     SAT.booted = true;
     satSkin('cyber', true);
+    satLoadGeo();
     satBuildChips();
     satApplyTarget({ label:SAT_PRESETS[0].chip, addr:SAT_PRESETS[0].full, meta:SAT_PRESETS[0].note,
                      deal:SAT_PRESETS[0].deal, lat:SAT_PRESETS[0].lat, lng:SAT_PRESETS[0].lng, tag:'오늘의 1순위' });
