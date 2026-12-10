@@ -666,7 +666,9 @@
     var area = num(c.areaValue || ol.area || L.area);
     var perM2 = num(ol.pricePerM2 || L.pricePerM2);
     var val = num(ol.value || L.officialValue) || (area && perM2 ? Math.round(area * perM2) : 0);
-    var tradeTxt = (tr.ok && num(tr.count)) ? perPyeongTxt(tr.perPyeong) : (num(tr.sigunguPerPyeong) ? perPyeongTxt(tr.sigunguPerPyeong) : '—');
+    var tradeTxt = (tr.ok && num(tr.count)) ? perPyeongTxt(tr.perPyeong)
+      : (landJongStat(c) ? perPyeongTxt(landJongStat(c).perPyeong)
+        : (num(tr.sigunguPerPyeong) ? perPyeongTxt(tr.sigunguPerPyeong) : '—'));
     return [
       ['공시지가액', val ? wonS(val) : '미확인', val ? '' : 'red'],
       ['지목 · 개별공시지가', (L.jibuk || ol.jibuk || '—') + (perM2 ? ' · ' + comma(perM2) + '/㎡' : '')],
@@ -1228,6 +1230,9 @@
     if (tl.ok && num(tl.count)) {
       tradeTxt = '토지 ' + comma(num(tl.count)) + '건 · 중위 평당 ' + comma(Math.round(num(tl.perPyeong) / 10000)) + '만원';
       if (num(tl.perPyeongMin)) tradeTxt += ' (범위 ' + comma(Math.round(num(tl.perPyeongMin) / 10000)) + '~' + comma(Math.round(num(tl.perPyeongMax) / 10000)) + '만원 · 최근 ' + num(tl.months) + '개월)';
+    } else if (isLand && landJongStat({ landRep: { jibuk: p.jibuk || '', trades: t.land || {} } })) {
+      var _js2 = landJongStat({ landRep: { jibuk: p.jibuk || '', trades: t.land || {} } });
+      tradeTxt = '이 동·리 ' + num(tl.months) + '개월 토지 거래 없음 — 시·군·구 같은 지목(' + esc(_js2.name) + ') ' + comma(num(_js2.count)) + '건 중위 평당 ' + comma(Math.round(num(_js2.perPyeong) / 10000)) + '만원';
     } else if (num(tl.sigunguPerPyeong)) {
       tradeTxt = '이 동·리 ' + num(tl.months) + '개월 토지 거래 없음 — 시·군·구 전체 ' + comma(num(tl.sigunguCount)) + '건 중위 평당 ' + comma(Math.round(num(tl.sigunguPerPyeong) / 10000)) + '만원';
     } else if (isLand && tl.quota) {
@@ -1415,6 +1420,18 @@
   /* ───────────── 🏞️ 순수 토지 요약 (리포트 상단) — 2026-12-10 ─────────────
      건축물이 없는 필지는 건축물대장·주거 실거래가 없어 첫 화면이 비어 보였습니다.
      무료로 보이는 위쪽에 지목·면적·공시지가·토지 시세·경매 여부를 먼저 채웁니다. */
+  /* 이 필지 지목과 같은 지목의 시·군·구 통계 — 답·전·임야가 섞인 중위값보다 정확합니다. */
+  function landJongStat(c) {
+    var L = (c && c.landRep) || {};
+    var tr = L.trades || {};
+    var jk = String(L.jibuk || '').trim();
+    if (!jk) return null;
+    var list = tr.sigunguByJong || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].name === jk && num(list[i].perPyeong)) return list[i];
+    }
+    return null;
+  }
   function landSummaryHtml(c) {
     var L = c.landRep || {};
     var p = (c.j && c.j.parcel) || {};
@@ -1440,6 +1457,9 @@
     if (tr.ok && num(tr.count)) {
       tradeTxt = '같은 동·리 ' + comma(num(tr.count)) + '건 중위 <b>' + perPyeongTxt(tr.perPyeong) + '</b>' +
         (num(tr.perPyeongMin) ? ' <span class="mini">(' + perPyeongTxt(tr.perPyeongMin) + '~' + perPyeongTxt(tr.perPyeongMax) + ' · 최근 ' + num(tr.months) + '개월)</span>' : '');
+    } else if (landJongStat(c)) {
+      var _js = landJongStat(c);
+      tradeTxt = '이 동·리 거래 없음 — 시·군·구 같은 지목(' + esc(_js.name) + ') ' + comma(num(_js.count)) + '건 중위 ' + perPyeongTxt(_js.perPyeong);
     } else if (num(tr.sigunguPerPyeong)) {
       tradeTxt = '이 동·리 거래 없음 — 시·군·구 전체 중위 ' + perPyeongTxt(tr.sigunguPerPyeong);
     } else {
