@@ -1524,6 +1524,14 @@ html{scroll-padding-top:150px}
 .bdnav-t.on{background:#047857;border-color:#047857;box-shadow:0 6px 16px rgba(29,78,216,.24)}
 .bdnav-t.on .bdnav-tx b{color:#fff}
 .bdnav-t.on .bdnav-tx small{color:#ECFDF5}
+/* 2026-12-10 : 상단에서 바로 보이는 「📒 세금기장」 강조 필 (기존 8개 필은 그대로) */
+.bdnav-tax{background:linear-gradient(180deg,#059669,#047857)!important;border-color:#065F46!important;box-shadow:0 6px 16px rgba(4,120,87,.30)!important;position:relative}
+.bdnav-tax .bdnav-tx b{color:#fff!important;font-size:13px!important}
+.bdnav-tax .bdnav-tx small{color:#D1FAE5!important;font-weight:800!important}
+.bdnav-tax .bdnav-ic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.bdnav-tax:hover{background:linear-gradient(180deg,#047857,#065F46)!important;transform:translateY(-1px)}
+.bdnav-tax.on{box-shadow:0 0 0 3px rgba(110,231,183,.55),0 8px 20px rgba(4,120,87,.34)!important}
+@media (max-width:640px){.bdnav-tax .bdnav-tx b{font-size:12.5px!important}}
 
 /* 보드 패널 */
 .bpanel{display:none}
@@ -2152,6 +2160,11 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <span class="bdnav-tx"><b>전체 섹터</b><small>홈으로</small></span>
     </button>
     <span class="bdnav-div" aria-hidden="true"></span>
+    <!-- 2026-12-10 : 세금 자동 기장이 맨 끝에 있어 찾기 어렵다는 요청 → 맨 앞에 눈에 띄는 필로 추가(기존 필 유지) -->
+    <button type="button" class="bdnav-t bdnav-tax" data-bp="s12" role="tab" aria-selected="false" aria-controls="board-s12" title="세금 자동 기장 — 중개수수료·수리비·이자 내역을 장부로 자동 분류하고 종합소득세·부가세·취득세·양도세를 모의 산출합니다">
+      <span class="bdnav-ic" aria-hidden="true">📒</span>
+      <span class="bdnav-tx"><b>세금기장</b><small>장부·세액</small></span>
+    </button>
     <button type="button" class="bdnav-t" data-bp="s1" role="tab" aria-selected="false" aria-controls="top" title="추천 물건 — 경매·공매 39건">
       <span class="bdnav-ic" aria-hidden="true">🏠</span>
       <span class="bdnav-tx"><b>추천 물건</b><small>경매·공매</small></span>
@@ -10381,7 +10394,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var on = b.getAttribute('data-bp') === bp;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
-      if (on) onBtn = b;
+      if (on && !onBtn) onBtn = b;   /* 같은 섹터 필이 둘(맨 앞 강조 필)일 때는 앞의 필을 가운데로 */
     });
     document.body.setAttribute('data-sec', bp);
     revealNavTab(onBtn);

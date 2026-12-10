@@ -40,13 +40,14 @@
     '.lsat-btn:hover{background:#DCFCE7;border-color:#059669}',
     '.lsat-btn:focus-visible{outline:2px solid #059669;outline-offset:2px}',
     '.lsat-stage{position:relative;height:320px;background:linear-gradient(180deg,#0B1B2A,#123A2A)}',
-    '.lsat-map{position:absolute;inset:0}',
+    /* MapLibre가 붙는 .maplibregl-map(position:relative)보다 우선하도록 두 단계 선택자 */
+    '.lsat .lsat-map{position:absolute!important;inset:0!important;width:auto!important;height:auto!important}',
     '.lsat-map canvas{outline:none}',
     '.lsat-map .maplibregl-ctrl-attrib,.lsat-map .maplibregl-ctrl-bottom-right,.lsat-map .maplibregl-ctrl-bottom-left{display:none!important}',
     '.lsat-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;background:rgba(8,25,20,.72);color:#E7FFF4;font-size:12.5px;font-weight:800;letter-spacing:-.01em;text-align:center;padding:12px;transition:opacity .3s;z-index:3}',
     '.lsat-load .sp{width:22px;height:22px;border:2.5px solid rgba(255,255,255,.28);border-top-color:#6EE7B7;border-radius:50%;animation:lsatSpin .9s linear infinite}',
     '@keyframes lsatSpin{to{transform:rotate(360deg)}}',
-    '.lsat-load.off{opacity:0;pointer-events:none}',
+    '.lsat-load.off{opacity:0;visibility:hidden;pointer-events:none}',
     '.lsat-badge{position:absolute;left:9px;bottom:9px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:rgba(6,30,22,.72);color:#D1FAE5;border:1px solid rgba(110,231,183,.45);border-radius:999px;padding:3px 8px;font-size:10.6px;font-weight:900;letter-spacing:.01em;backdrop-filter:blur(2px)}',
     '.lsat-src{position:absolute;right:8px;bottom:8px;z-index:2;font-size:9.6px;font-weight:800;color:#ECFDF5;background:rgba(6,30,22,.55);border-radius:6px;padding:2px 6px}',
     /* 지번 핀 */
