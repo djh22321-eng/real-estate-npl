@@ -2475,84 +2475,6 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
         <span class="hr-honest">공공데이터로 확인된 사실만 · 등기부 권리는 ‘미확인’으로 표시</span>
       </div>
     </div>
-<style id="hero-sat-style">
-/* ===== 2026-12-10 : 첫 화면 · 🛰️ 실시간 위성 줌인 미리보기 미니 카드 =====
-   배경(llano_smartgarden_bg)·흰색 주소 카드·4대 맞춤 카드·65초 영상은 그대로 두고,
-   그 사이에 220~250px(모바일 190~210px) 높이의 단정한 카드만 얹습니다. */
-.hsat{position:relative;max-width:940px;margin:14px auto 0;background:#fff;border:1.5px solid #E2E8F0;border-radius:18px;overflow:hidden;box-shadow:0 16px 36px rgba(15,23,42,.14);height:238px;display:flex;flex-direction:column}
-.hsat-hd{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 13px;background:linear-gradient(180deg,#F0FDF4,#FFFFFF);border-bottom:1px solid #E3F0E7;min-width:0}
-.hsat-ttl{flex:0 0 auto;font-size:13.5px;font-weight:900;color:#14532D;letter-spacing:-.02em;white-space:nowrap}
-.hsat-sub{flex:1 1 auto;min-width:0;font-size:11.8px;font-weight:800;color:#4B7A5F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hsat-live{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:999px;padding:3px 9px;font-size:10.8px;font-weight:900;letter-spacing:-.01em;line-height:1.3}
-.hsat-live i{width:6px;height:6px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.16)}
-.hsat-stage{position:relative;flex:1 1 auto;min-height:0;background:#0B1B2A;overflow:hidden}
-.hsat-map{position:absolute;inset:0}
-.hsat .hsat-map{position:absolute!important;inset:0!important;width:auto!important;height:auto!important}
-.hsat-map canvas{outline:none}
-.hsat-map .maplibregl-ctrl-attrib,.hsat-map .maplibregl-ctrl-bottom-right,.hsat-map .maplibregl-ctrl-bottom-left,.hsat-map .maplibregl-cooperative-gesture-screen{display:none!important}
-.hsat-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#0B1B2A;transition:opacity .55s ease}
-.hsat-stage.is-live .hsat-shot{opacity:0}
-.hsat-alt{position:absolute;left:9px;bottom:8px;z-index:3;display:inline-flex;align-items:center;gap:5px;background:rgba(6,30,22,.68);color:#D1FAE5;border:1px solid rgba(110,231,183,.42);border-radius:999px;padding:2px 8px;font-size:10.2px;font-weight:900;letter-spacing:.01em;pointer-events:none;backdrop-filter:blur(2px)}
-.hsat-src{position:absolute;right:8px;bottom:8px;z-index:3;font-size:9.4px;font-weight:800;color:#ECFDF5;background:rgba(6,30,22,.5);border-radius:6px;padding:2px 6px;pointer-events:none}
-.hsat-pin{position:relative;width:26px;height:26px;pointer-events:none}
-.hsat-pin .dot{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#DC2626;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
-.hsat-pin .ring{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(220,38,38,.85);animation:hsatPulse 1.8s ease-out infinite}
-.hsat-pin .ring.r2{animation-delay:.9s}
-@keyframes hsatPulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.6);opacity:0}}
-.hsat-pin .tag{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#065F46;color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.hsat-ft{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 10px;background:#fff;border-top:1px solid #E6F0E9}
-.hsat-lb{flex:0 0 auto;font-size:11px;font-weight:900;color:#64748B;white-space:nowrap;padding-right:1px}
-.hsat-chips{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px}
-.hsat-chips::-webkit-scrollbar{display:none;height:0}
-.hsat-chip{flex:0 0 auto;border:1.5px solid #D7E7DC;background:#fff;color:#14532D;font-family:inherit;font-size:11.8px;font-weight:900;line-height:1;padding:7px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .14s,border-color .14s}
-.hsat-chip:hover{background:#F0FDF4;border-color:#86EFAC}
-.hsat-chip:focus-visible{outline:2px solid #059669;outline-offset:2px}
-.hsat-chip[aria-pressed="true"]{background:#DCFCE7;border-color:#059669;color:#065F46;box-shadow:0 0 0 2px rgba(16,185,129,.14)}
-.hsat-go{flex:0 0 auto;margin-left:auto;border:0;background:#059669;color:#fff;font-family:inherit;font-size:12.2px;font-weight:900;line-height:1;padding:9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(5,150,105,.28);transition:background .14s}
-.hsat-go:hover{background:#047857}
-.hsat-go:focus-visible{outline:2px solid #065F46;outline-offset:2px}
-@media (max-width:1000px){.hsat{max-width:100%}}
-@media (max-width:760px){
-  .hsat{height:206px;margin-top:11px;border-radius:14px}
-  .hsat-hd{padding:7px 10px;gap:6px}
-  .hsat-ttl{font-size:12.6px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .hsat-sub{display:none}
-  .hsat-live{font-size:10.2px;padding:2px 8px}
-  .hsat-alt{font-size:9.8px;left:7px;bottom:6px}
-  .hsat-src{font-size:9px;right:6px;bottom:6px}
-  .hsat-ft{flex-wrap:wrap;gap:5px;padding:6px 8px}
-  .hsat-lb{display:none}
-  .hsat-go{order:1;flex:1 1 100%;margin-left:0;padding:8px 10px;font-size:12px}
-  .hsat-chips{order:2;flex:1 1 100%}
-  .hsat-chip{font-size:11.2px;padding:6px 9px}
-  .hsat-pin .tag{font-size:9px;padding:1px 6px;bottom:22px}
-}
-@media print{.hsat{display:none!important}}
-</style>
-    <!-- 2026-12-10 : 첫 화면 · 🛰️ 실시간 위성 줌인 미리보기 (흰 배경·민트 포인트 미니 카드) -->
-    <section class="hsat" id="heroSat" aria-label="실시간 위성 줌인 미리보기">
-      <div class="hsat-hd">
-        <span class="hsat-ttl">🛰️ 실시간 위성 줌인 미리보기</span>
-        <span class="hsat-sub" id="heroSatSub">서울 양천구 신월동 235-12 · 12/15 3차 · 최저 1억 9,904만</span>
-        <span class="hsat-live"><i aria-hidden="true"></i>3D 실사 위성</span>
-      </div>
-      <div class="hsat-stage" id="heroSatStage">
-        <div class="hsat-map" id="heroSatMap" aria-hidden="true"></div>
-        <img class="hsat-shot" id="heroSatShot" alt="위성사진 — 서울 양천구 신월동 235-12" loading="lazy" decoding="async" referrerpolicy="no-referrer"
-             src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=126.829741,37.525229,126.847319,37.532611&amp;bboxSR=4326&amp;imageSR=4326&amp;size=1000,420&amp;format=jpg&amp;f=image">
-        <span class="hsat-alt" id="heroSatAlt">지번까지 부드럽게 줌인</span>
-        <span class="hsat-src">Esri · Maxar · Earthstar Geographics</span>
-      </div>
-      <div class="hsat-ft">
-        <span class="hsat-lb">다른 추천</span>
-        <div class="hsat-chips" role="group" aria-label="다른 추천 물건 보기">
-          <button type="button" class="hsat-chip" data-hsat="0" aria-pressed="true">신월동 235-12</button>
-          <button type="button" class="hsat-chip" data-hsat="1" aria-pressed="false">부평 하임힐</button>
-          <button type="button" class="hsat-chip" data-hsat="2" aria-pressed="false">일산 동양아파트</button>
-        </div>
-        <button type="button" class="hsat-go" id="heroSatGo">이 물건 바로 권리분석 →</button>
-      </div>
-    </section>
 <!-- LLANO_ROLE_HUB_START -->
 <style>
 /* LLANO — 이용자 목적별 4가지 맞춤 목차 (src/llano_role_hub.css) */
@@ -18217,7 +18139,6 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 </script>
 <!-- APT_RANK_END -->
 <script src="./src/llano_report.js?v=20261210sat3" defer></script>
-<script src="./src/llano_sat_hero.js?v=20261210a" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
 <script src="./src/llano_x4.js?v=20261210up2" defer></script>
 <script src="./src/llano_referral.js?v=20261210c" defer></script>
