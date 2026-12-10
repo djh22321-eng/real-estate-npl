@@ -149,9 +149,11 @@
     try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
   function staticUrl(lat, lng, z) {
+    lat = Number(lat); lng = Number(lng);
+    if (!isFinite(lat) || !isFinite(lng)) return '';
     var span = 360 / Math.pow(2, z || 16) * 3.2;
     var hw = span / 2, hh = span * 0.30;
-    var bbox = [lng - hw, lat - hh, lng + hw, lat + hh].map(function (v) { return v.toFixed(6); }).join(',');
+    var bbox = [lng - hw, lat - hh, lng + hw, lat + hh].map(function (v) { return Number(v).toFixed(6); }).join(',');
     return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export' +
       '?bbox=' + bbox + '&bboxSR=4326&imageSR=4326&size=1000,600&format=jpg&f=image';
   }

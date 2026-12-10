@@ -1807,8 +1807,10 @@
      · 좌표가 없으면 정지 위성사진(Esri)만 들어가고, 인쇄에도 그 사진이 함께 인쇄됩니다. */
   function esriStillUrl(pt) {
     if (!pt) return '';
+    var x = Number(pt.x), y = Number(pt.y);
+    if (!isFinite(x) || !isFinite(y) || !x || !y) return '';
     var span = 360 / Math.pow(2, 16) * 3.2, hw = span / 2, hh = span * 0.30;
-    var bbox = [pt.x - hw, pt.y - hh, pt.x + hw, pt.y + hh].map(function (v) { return v.toFixed(6); }).join(',');
+    var bbox = [x - hw, y - hh, x + hw, y + hh].map(function (v) { return Number(v).toFixed(6); }).join(',');
     return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export' +
       '?bbox=' + bbox + '&bboxSR=4326&imageSR=4326&size=1000,600&format=jpg&f=image';
   }
@@ -1917,7 +1919,7 @@
     if (SAT_LOADING === 1) return;
     SAT_LOADING = 1;
     var s = document.createElement('script');
-    s.src = satBase() + 'llano_sat_zoom.js?v=20261210d';
+    s.src = satBase() + 'llano_sat_zoom.js?v=20261210e';
     s.async = true;
     s.onload = function () {
       SAT_LOADING = 0;
