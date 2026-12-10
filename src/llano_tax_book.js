@@ -884,6 +884,31 @@
     var v = Math.abs(n(s));
     return v >= 10 ? v : 0;
   }
+  /* 한 줄에서 금액을 고릅니다 — 콤마·'원'·자릿수가 붙은 숫자를 우선, 201호·12월 같은 숫자는 제외. */
+  function pickAmount(text) {
+    var nums = [], re = /[-+]?\d[\d,]*(?:\.\d+)?/g, mm;
+    while ((mm = re.exec(text))) {
+      var token = mm[0], at = mm.index;
+      var after = text.slice(at + token.length, at + token.length + 2);
+      var v = Math.abs(n(token));
+      if (v < 10) continue;
+      var sc = 0;
+      if (token.indexOf(',') >= 0) sc += 3;
+      if (token.replace(/[^\d]/g, '').length >= 5) sc += 2;
+      if (/원/.test(after)) sc += 3;
+      if (/호|층|개|대|㎡|평|년|월|일|%|명|건|개월/.test(after)) sc -= 6;
+      if (v < 1000) sc -= 3;
+      nums.push({ v: v, sc: sc, i: at });
+    }
+    if (!nums.length) return { v: 0, count: 0 };
+    nums.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    return { v: nums[0].v, count: nums.length };
+  }
+  function blankDate(work, di) {
+    if (!di) return work;
+    return work.slice(0, di.i) + new Array(di.len + 1).join(' ') + work.slice(di.i + di.len);
+  }
+
   function parseLine(line, head) {
     var raw = line;
     var work = line.replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, ' ').replace(/\s+/g, ' ').trim();
@@ -914,30 +939,16 @@
       var cnt = cols.filter(function (c) { return cellAmt(c); }).length;
       if (cnt > 1) warn = true;
       memo = cols.filter(function (c) { return c && !cellAmt(c) && !findDate(c); }).join(' ');
+      if (!amt) {                                  // "스타벅스 -5,600" 처럼 한 칸에 금액이 섞인 경우
+        var r2 = pickAmount(blankDate(cols.join(' '), findDateInfo(cols.join(' '))));
+        if (r2.v) { amt = r2.v; warn = true; }
+      }
     } else {
       var di = findDateInfo(work);
       date = di ? di.d : '';
-      var scan = work;
-      if (di) scan = work.slice(0, di.i) + new Array(di.len + 1).join(' ') + work.slice(di.i + di.len);
-      var nums = [], re = /[-+]?\d[\d,]*(?:\.\d+)?/g, mm;
-      while ((mm = re.exec(scan))) {
-        var token = mm[0], at = mm.index;
-        var after = scan.slice(at + token.length, at + token.length + 2);
-        var v2 = Math.abs(n(token));
-        if (v2 < 10) continue;
-        var sc = 0;
-        if (token.indexOf(',') >= 0) sc += 3;
-        if (token.replace(/[^\d]/g, '').length >= 5) sc += 2;
-        if (/원/.test(after)) sc += 3;
-        if (/호|층|개|대|㎡|평|년|월|일|%|명|건|개월/.test(after)) sc -= 6;
-        if (v2 < 1000) sc -= 3;
-        nums.push({ v: v2, sc: sc, i: at, raw: token });
-      }
-      if (nums.length) {
-        nums.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
-        amt = nums[0].v;
-        if (nums.length > 1) warn = true;
-      }
+      var scan = blankDate(work, di);
+      var r1 = pickAmount(scan);
+      if (r1.v) { amt = r1.v; if (r1.count > 1) warn = true; }
       memo = scan.replace(/[-+]?\d[\d,]*(?:\.\d+)?/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
@@ -1033,15 +1044,16 @@
 
   function renderKpi() {
     var b = biz(), mi = methodSet(), ch = mi.chosen, sep = separateTax();
+    var isMem = member();
     var taxSum = ch.sum;
     var vat = vatCalc();
-    var vatPay = (vat.liable && vat.pay > 0) ? vat.pay : 0;
+    var vatPay = (isMem && vat.liable && vat.pay > 0) ? vat.pay : 0;   // 부가세 상세는 정회원 리포트
     var yearLabel = '2026년 귀속(장부 기준)';
     document.getElementById('tbKpi').innerHTML = '' +
       '<div class="tbx-k in"><span>올해 사업수입</span><b>' + fmt(b.rev) + '<small>원</small></b><i>임대 · 중개 · 기타 (매각대금 제외)</i></div>' +
       '<div class="tbx-k out"><span>올해 필요경비</span><b>' + fmt(b.exp) + '<small>원</small></b><i>수리 · 이자 · 관리비 · 기타</i></div>' +
       '<div class="tbx-k"><span>사업소득금액</span><b>' + fmt(b.biz) + '<small>원</small></b><i>' + (member() ? '신고 방식: ' + mi.chosen.label : '장부 기준 수입 − 실제 경비') + '</i></div>' +
-      '<div class="tbx-k tax"><span>예상 총부담(모의)</span><b>' + fmt(taxSum + vatPay) + '<small>원</small></b><i>' + (member() ? '종합소득세+지방 ' + fmt(taxSum) + ' · 부가세 ' + fmt(vatPay) : '종합소득세·지방소득세 기준 · 부가세는 정회원 리포트') + '</i></div>';
+      '<div class="tbx-k tax"><span>예상 총부담(모의)</span><b>' + fmt(taxSum + vatPay) + '<small>원</small></b><i>' + (isMem ? '종합소득세+지방 ' + fmt(taxSum) + ' · 부가세 ' + fmt(vatPay) : '종합소득세·지방소득세 기준 · 부가세는 정회원 리포트') + '</i></div>';
     var yw = document.getElementById('tbYearWrap');
     var years = {}; years[S.year] = 1;
     S.txns.forEach(function (t) { years[String(t.date).slice(0, 4)] = 1; });
@@ -1130,7 +1142,7 @@
 
     var head = '<div class="tbx-r4">' +
       '<div class="tbx-r"><span>사업수입</span><b>' + fmt(t.b.rev) + '원</b></div>' +
-      '<div class="tbx-r"><span>필요경비(' + esc(ch.label) + ')</span><b>' + fmt(ch.exp) + '원</b></div>' +
+      '<div class="tbx-r"><span>필요경비 · ' + esc(ch.label) + '</span><b>' + fmt(ch.exp) + '원</b></div>' +
       '<div class="tbx-r"><span>사업소득금액</span><b>' + fmt(ch.income) + '원</b></div>' +
       '<div class="tbx-r key"><span>예상 종합소득세 + 지방소득세</span><b>' + fmt(ch.sum) + '<small>원</small></b></div>' +
       '</div>';
