@@ -313,9 +313,7 @@
           if (d.revoked) { toast('회수된 쿠폰입니다 · 발급한 곳에 문의해 주세요'); return false; }
           if (d.expired) { toast('사용기간이 지난 쿠폰입니다 · ' + UNTIL + '까지였습니다'); return false; }
           if (d.used) {
-            CP.code = c; CP.label = (d.coupon && d.coupon.label) || labelOf(c); CP.kind = 'free-report';
-            CP.used = true; CP.addr = ''; CP.graceUntil = 0; CP.at = Date.now(); CP.site = 'llano';
-            save(); paint();
+            /* 다른 기기에서 이미 쓴 번호 — 이 기기에는 적용하지 않습니다. */
             toast('이미 사용한 쿠폰입니다 · 1회용 쿠폰입니다');
             return false;
           }
