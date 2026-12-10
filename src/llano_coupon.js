@@ -329,7 +329,7 @@
     for (var i = 0; i < veils.length; i++) {
       var v = veils[i];
       if (v.querySelector('.lc-veil-line')) continue;
-      if (active() && !CP.used) continue;           // 이미 적용된 쿠폰이면 안내만
+      if (active()) continue;                       // 쿠폰을 쓰는 중·다 쓴 뒤에는 이 줄을 넣지 않습니다
       var line = document.createElement('div');
       line.className = 'lc-veil-line';
       line.innerHTML = '🎁 <b>무료 쿠폰</b>이 있으신가요? 코드를 넣으면 이 리포트가 무료로 열립니다.' +
