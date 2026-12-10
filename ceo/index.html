@@ -208,11 +208,15 @@ body.standalone header.top{padding-top:calc(9px + env(safe-area-inset-top))}
 .inst .ib img{width:100%;height:100%;object-fit:contain;display:block}
 .inst .lb1{display:block;line-height:1.15}
 .inst .lb2{display:none}
+/* 좁은 화면용 아주 짧은 라벨 — 로고 배지만으로는 무슨 버튼인지 알기 어려워 '앱설치'를 함께 보여줍니다 */
+.inst .lb3{display:none}
 .inst .dot{position:absolute;top:1px;left:23px;width:8px;height:8px;border-radius:99px;background:#34D399;box-shadow:0 0 8px rgba(52,211,153,.95);border:1px solid rgba(5,15,28,.6)}
 .inst:active{transform:scale(.96)}
 .inst[hidden]{display:none}
 @keyframes instGlow{0%,100%{box-shadow:0 0 0 1px rgba(212,175,55,.12),0 8px 22px -12px rgba(212,175,55,.95)}50%{box-shadow:0 0 0 2px rgba(212,175,55,.42),0 10px 28px -8px rgba(212,175,55,1)}}
-@media(max-width:560px){ .inst{padding:3px;gap:0;border-radius:11px} .inst .ib{width:26px;height:26px;border-radius:8px} .inst .lb1,.inst .lb2{display:none} .inst .dot{left:21px;top:0} .btitle{font-size:14px} .clock{font-size:17px;letter-spacing:0} }
+@media(max-width:560px){ .inst{padding:3px 6px 3px 3px;gap:4px;border-radius:11px} .inst .ib{width:26px;height:26px;border-radius:8px} .inst .lb1,.inst .lb2{display:none}
+  .inst .lb3{display:block;font-size:9.5px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+  .inst .dot{left:21px;top:0} .btitle{font-size:14px} .clock{font-size:17px;letter-spacing:0} }
 @media(max-width:1440px){ .ecg{max-width:150px} .vbtn .vl{display:none} .vbtn{padding:8px 10px} .pill{padding:4px 8px 4px 6px} .pill b{font-size:10px} .pill span{font-size:9.5px} .clock{font-size:19px} }
 @media(max-width:1560px) and (min-width:761px){
   header.top{flex-wrap:wrap;row-gap:6px}
@@ -572,6 +576,10 @@ footer.ft{margin:22px 2px 0;font-size:10.5px;color:var(--muted);line-height:1.7;
 @media(min-width:620px){ .sheet{border-radius:20px;padding:22px} }
 .sheet .sth{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .sheet .sth h3{margin:0;font-size:15.5px;font-weight:900}
+/* 설치 안내 머리의 작은 로고가 원본 크기(256px)로 커져 안내 문구를 가리지 않도록 */
+.sheet .sth .lgmark{flex:none;display:grid;place-items:center;overflow:hidden;background:#0B4F3F;
+  box-shadow:0 0 0 1px rgba(52,211,153,.3)}
+.sheet .sth .lgmark img{width:100%;height:100%;object-fit:contain;display:block}
 .sheet .x{margin-left:auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.05);
   font-size:16px;color:var(--muted);cursor:pointer}
 .sheet .lead{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 14px}
@@ -589,6 +597,16 @@ footer.ft{margin:22px 2px 0;font-size:10.5px;color:var(--muted);line-height:1.7;
 .sheet .instacts .inbtn{flex:1 1 0;min-width:132px;justify-content:center;text-align:center;text-decoration:none;padding:12px 12px;font-size:12.5px;font-weight:900;border-radius:12px;line-height:1.25}
 .sheet .instacts .inbtn.wfull{flex:1 1 100%}
 .sheet .instnote{margin:2px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.12);color:#FCD34D;font-size:11.5px;font-weight:600;line-height:1.6}
+/* 📥 설치 안내가 안 뜨는 PC에서도 한 번에 받는 바탕화면 바로가기 */
+.scbox{margin:10px 0 2px;padding:11px 12px 12px;border-radius:14px;border:1px dashed rgba(212,175,55,.58);
+  background:linear-gradient(160deg,rgba(212,175,55,.15),rgba(16,185,129,.10))}
+.scbox .inbtn.scut{width:100%;justify-content:center;text-align:center;padding:12px 12px;border-radius:12px;
+  font-size:12.5px;font-weight:900;line-height:1.3;color:#231A06;border:0;
+  background:linear-gradient(135deg,#FFE79A,#F2C94C 42%,#D4AF37 78%,#B4892B);
+  box-shadow:0 10px 26px -14px rgba(212,175,55,.95)}
+.scbox .inbtn.scut:active{transform:scale(.985)}
+.scbox p{margin:8px 1px 0;font-size:11px;line-height:1.55;color:#D8C68E;font-weight:700;word-break:keep-all}
+.scbox p b{color:#FFE9A8}
 
 /* ══════════ 홍보 사이드 메뉴 ══════════ */
 .promoSide{
@@ -725,6 +743,17 @@ body::after{content:"";position:fixed;top:-40vh;left:50%;width:140vmax;height:14
 .mvol{width:76px;flex:none;-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--gold),rgba(52,211,153,.7))}
 .music input[type=range].mvol{width:76px;height:4px;margin:0}
 @media(max-width:760px){ .music .mt span{display:none} .music input[type=range].mvol{width:56px} .music{gap:7px;padding:7px 9px} }
+/* 휴대폰: 채널 버튼 4개가 잘리지 않도록 두 줄(2×2)로 보여줍니다 */
+@media(max-width:560px){
+  .music{row-gap:7px;padding:8px 9px}
+  .music .mt{order:1;flex:1 1 auto;min-width:0}
+  .music .meq{order:2}
+  .music .mplay{order:3;margin-left:auto}
+  .music .mvol{order:4;width:62px}
+  .music .mchs{order:5;flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:5px;overflow:visible}
+  .music .mchs button{width:100%;justify-content:center;text-align:center;font-size:10.5px;padding:8px 6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
 .mvol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:99px;background:#FFF3C4;box-shadow:0 0 10px rgba(212,175,55,.9);border:0}
 .music audio{display:none}
 .meq{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none;opacity:.35}
@@ -851,7 +880,28 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
 .satbar button{border:0;border-radius:10px;padding:0 15px;font-size:12px;font-weight:900;color:#04231A;cursor:pointer;
   font-family:inherit;background:linear-gradient(135deg,#6EE7B7,#10B981);box-shadow:0 8px 20px -12px rgba(16,185,129,.95);white-space:nowrap}
 .satbar button[disabled]{opacity:.6}
-.satstage{position:relative;height:430px;overflow:hidden;isolation:isolate;background:#03060f;border-top:1px solid rgba(52,211,153,.14)}
+/* 전체화면 위성 — 언제든 한 번에 돌아오는 닫기 버트 (안전영역 아래 최상단 고정) */
+.sat-exit{display:none}
+.satstage.fs .sat-exit{display:inline-flex;position:absolute;z-index:80;
+  left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));
+  align-items:center;gap:6px;padding:10px 16px;border-radius:12px;cursor:pointer;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.46);color:#F4FFFB;font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.01em;
+  background:linear-gradient(135deg,rgba(16,185,129,.97),rgba(4,84,62,.97));
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 12px 28px -12px rgba(0,0,0,.95);
+  -webkit-tap-highlight-color:transparent}
+.satstage.fs .sat-exit:active{transform:scale(.97)}
+.satstage.fs .sat-exit:focus-visible{outline:2px solid #9BFFDB;outline-offset:2px}
+/* 전체화면에서는 닫기 버튼이 대표석으로 — HUD는 하단으로, 목표 카드는 오른쪽으로 비킵니다 */
+.satstage.fs .sathud{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+.satstage.fs .satcbrd{display:none}
+.satstage.fs .satgpshud{bottom:calc(100px + env(safe-area-inset-bottom))}
+@media(max-width:560px){
+  .satstage.fs .sat-exit{left:8px;right:8px;justify-content:center;font-size:13px;padding:12px 14px}
+  .satstage.fs .sattarget{top:calc(66px + env(safe-area-inset-top));left:8px;right:8px}
+  .satstage.fs .sathud{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+.satstage{
+  position:relative;height:430px;overflow:hidden;isolation:isolate;background:#03060f;border-top:1px solid rgba(52,211,153,.14)}
 .satstage.fs{position:fixed;inset:0;z-index:95;height:100vh!important;border:0}
 body.satfs{overflow:hidden}
 /* 별빛 — 지구 바깥(투명 배경)으로만 보입니다 */
@@ -960,6 +1010,11 @@ body.satfs{overflow:hidden}
   background:linear-gradient(180deg,rgba(34,211,238,0),rgba(34,211,238,.05) 62%,rgba(34,211,238,.12));
   animation:satScan 6.5s linear infinite}
 @keyframes satScan{0%{transform:translateY(-110%)}100%{transform:translateY(480%)}}
+/* 실제 위성 사진 위 우주 관제 연출 — 중앙은 선명하게, 가장자리는 어두운 우주로 녹아들게(네트워크 선명도 유지) */
+.satvig{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(130% 104% at 50% 46%, rgba(3,10,20,0) 42%, rgba(3,10,20,.22) 70%, rgba(2,6,14,.62) 100%),
+    linear-gradient(180deg, rgba(3,9,18,.30) 0%, rgba(3,9,18,0) 15%, rgba(3,9,18,0) 70%, rgba(2,7,15,.46) 100%)}
 .sathudframe{position:absolute;inset:0;pointer-events:none}
 .sathudframe i{position:absolute;width:20px;height:20px;border:1.5px solid rgba(34,211,238,.6);animation:hudBreath 3.6s ease-in-out infinite}
 .sathudframe i:nth-child(1){left:7px;top:7px;border-right:0;border-bottom:0}
@@ -992,8 +1047,8 @@ body.satfs{overflow:hidden}
 .satfly b{display:block;font-family:'SF Mono',ui-monospace,monospace;font-size:19px;font-weight:700;color:#9BFFDB;letter-spacing:.06em;
   text-shadow:0 0 18px rgba(52,211,153,.7)}
 .satfly span{display:block;font-size:10.5px;font-weight:800;color:#BFE7D8;margin-top:2px;letter-spacing:.02em}
-.satfly.lock b{color:#FFF3C4;text-shadow:0 0 18px rgba(212,175,55,.8)}
-.satfly.lock span{color:var(--gold2)}
+.satfly.locked b{color:#FFF3C4;text-shadow:0 0 18px rgba(212,175,55,.8)}
+.satfly.locked span{color:var(--gold2)}
 /* 하단 칩 + 바로가기 */
 .satfoot{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;
   padding:9px 10px 11px;pointer-events:none;
@@ -1034,6 +1089,25 @@ body.satfs{overflow:hidden}
   .satfoot{flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 9px}
   .satactions{justify-content:flex-end}
   .satfly b{font-size:16px}
+}
+/* 휴대폰 세로(360~390) — 후처리 우선: 넓은 폭 카드·3줄 하단·출처 표기까지 서로 가리지 않게 */
+@media(max-width:560px){
+  .sattarget{left:8px;right:8px;top:112px;width:auto;max-width:none;text-align:left}
+  .sattarget b{font-size:12.5px}
+  .sattarget .ad,.sattarget .mt{font-size:10px}
+  .sattarget .dl{font-size:10.5px}
+  .satfoot{flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 16px}
+  .satchips{order:1}
+  .satactions{order:2;justify-content:space-between;gap:4px}
+  .satactions a,.satactions button{flex:1 1 0;min-width:0;justify-content:center;text-align:center;
+    padding:7px 5px;font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sat-credit{left:8px;right:auto;bottom:3px;max-width:calc(100% - 16px);font-size:7.5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .satstage.fs .sattarget{top:calc(66px + env(safe-area-inset-top))}
+  .satchips{flex-wrap:wrap;overflow:visible;row-gap:4px}
+  .satchips button{padding:5px 8px;font-size:9.5px}
+  /* 휴대폰에서는 목표 카드와 겹치지 않도록 장식 패널을 잠시 숨김 */
+  .satstage .satcbrd{display:none}
 }
 </style>
 </head>
@@ -1118,7 +1192,7 @@ body.satfs{overflow:hidden}
       <button class="inst" id="btnInstall" type="button" aria-label="📲 관제실 앱 설치">
         <span class="ib"><img src="./icons/card-logo.png" alt="라노 LLANO 명함 로고"></span>
         <i class="dot" aria-hidden="true"></i>
-        <span class="lb1">📲 관제실 앱 설치</span><span class="lb2">📲 앱 설치</span>
+        <span class="lb1">📲 관제실 앱 설치</span><span class="lb2">📲 앱 설치</span><span class="lb3">앱설치</span>
       </button>
       <button class="iconbtn" id="btnRefresh" aria-label="새로고침" title="새로고침">
         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 4v5h-5"/></svg>
@@ -1190,6 +1264,7 @@ body.satfs{overflow:hidden}
       <div class="satstage" id="satStage">
         <div class="satstars" aria-hidden="true"></div>
         <div class="satmap" id="satMap"></div>
+        <button class="sat-exit" id="satExit" type="button" aria-label="전체화면 닫기 · 관제실로 돌아가기">✕ 돌아가기 (전체화면 닫기)</button>
         <div class="satcyber" id="satCyber" aria-hidden="true">
           <div class="satcbrd">
             <b><i></i><em>GLOBAL NETWORK</em></b>
@@ -1197,6 +1272,7 @@ body.satfs{overflow:hidden}
             <div class="spk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
           <div class="sathudframe"><i></i><i></i><i></i><i></i></div>
+          <div class="satvig"></div>
           <div class="satscan"></div>
         </div>
         <div class="sathud" aria-hidden="true">
@@ -1772,6 +1848,10 @@ body.satfs{overflow:hidden}
       <button class="btn pri inbtn wfull" id="btnInstallNow" type="button" hidden>📲 지금 바로 설치하기</button>
       <a class="btn pri inbtn wfull" id="btnOpenChrome" href="intent://llano.co.kr/ceo/#Intent;scheme=https;package=com.android.chrome;end">🌐 Chrome으로 열어서 설치하기</a>
       <button class="btn inbtn" id="btnCopyUrl" type="button">URL 복사</button>
+    </div>
+    <div class="scbox" id="scBox">
+      <button class="btn pri inbtn scut" id="btnShortcut" type="button">📥 노트북 바탕화면 바로가기 받기 (더블클릭 실행)</button>
+      <p>설치 안내가 뜨지 않는 브라우저에서도 괜찮습니다. 이 버튼을 누르면 바로가기 파일이 내려받아지고, <b>바탕화면에 두고 더블클릭</b>하면 관제실이 바로 열립니다.</p>
     </div>
     <p class="instnote" id="instNote" hidden></p>
     <div class="divl">휴대폰</div>
@@ -3834,6 +3914,43 @@ body.satfs{overflow:hidden}
   $('#btnInstall2').addEventListener('click', installClick);
   $('#btnInstallLock').addEventListener('click', installClick);
   $('#btnInstallNow').addEventListener('click', promptInstall);
+  /* 📥 PC 바탕화면 바로가기 — beforeinstallprompt 가 없어도 누르면 바로 파일이 내려받아집니다.
+     저장된 .html 을 더블클릭하면 관제실이 바로 열립니다(크롬·엣지·웨일/Windows·Mac). */
+  var SHORTCUT_FILE = '라노_CEO_관제실_바로가기.html';
+  function shortcutHtml(){
+    return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="refresh" content="0;url=' + APP_URL + '">\n' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+      '<title>라노 CEO 관제실 · 바로가기</title>\n' +
+      '<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#07182B;' +
+      'color:#E9FFF7;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}' +
+      '.box{text-align:center;padding:28px 24px;border-radius:18px;border:1px solid rgba(52,211,153,.35);' +
+      'background:linear-gradient(160deg,rgba(16,185,129,.16),rgba(7,24,43,.9))}' +
+      '.box b{display:block;font-size:19px;letter-spacing:-.02em}.box span{display:block;margin-top:8px;' +
+      'font-size:12.5px;color:#9FE7CB}.box a{display:inline-block;margin-top:16px;padding:11px 18px;border-radius:12px;' +
+      'background:linear-gradient(135deg,#6EE7B7,#10B981);color:#04231A;font-weight:900;text-decoration:none;font-size:13px}' +
+      '</style>\n</head>\n<body>\n<div class="box">\n<b>🛰️ 라노 CEO 관제실</b>\n' +
+      '<span>잠시 후 관제실이 열립니다. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</span>\n' +
+      '<a href="' + APP_URL + '">관제실 열기</a>\n</div>\n' +
+      '<script>location.replace("' + APP_URL + '");<\/script>\n</body>\n</html>\n';
+  }
+  function downloadShortcut(){
+    try {
+      var blob = new Blob(['\ufeff', shortcutHtml()], { type:'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = SHORTCUT_FILE; a.rel = 'noopener';
+      a.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ try { a.parentNode && a.parentNode.removeChild(a); } catch (e){} try { URL.revokeObjectURL(url); } catch (e){} }, 8000);
+      toast('바로가기 파일을 내려받았습니다 · 바탕화면에 두고 더블클릭하세요');
+    } catch (e){
+      toast('다운로드를 시작하지 못했습니다 · 「URL 복사」로 주소를 복사해 주세요', true);
+    }
+  }
+  var btnScut = $('#btnShortcut');
+  if (btnScut) btnScut.addEventListener('click', downloadShortcut);
   $('#btnCopyUrl').addEventListener('click', copyUrl);
   $('#btnOpenChrome').addEventListener('click', openInBrowser);
   $('#btnCloseInstall').addEventListener('click', closeInstall);
@@ -4004,10 +4121,7 @@ body.satfs{overflow:hidden}
       projection: { type:'mercator' },
       glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
       sources: {
-        cyber_img: {
-          type:'raster', tileSize:256, maxzoom:16, attribution:'Esri · OpenStreetMap',
-          tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}']
-        },
+        /* 세계 관제 지도 바탕도 실제 위성 사진 — 같은 World Imagery 타일을 두 레이어가 함께 씁니다(타일 요청 1회) */
         sat_img: {
           type:'raster', tileSize:256, maxzoom:19, attribution:'Esri, Maxar, Earthstar Geographics',
           tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
@@ -4024,31 +4138,38 @@ body.satfs{overflow:hidden}
       },
       layers: [
         { id:'space', type:'background', paint:{ 'background-color':'#050D1A', 'background-opacity':1 } },
-        { id:'cyber-tiles', type:'raster', source:'cyber_img',
-          paint:{ 'raster-fade-duration':0, 'raster-opacity':0.42, 'raster-contrast':0.24,
-                  'raster-saturation':-0.35, 'raster-brightness-min':0, 'raster-brightness-max':0.32 } },
+        /* 🌐 세계 관제 지도 바탕 — 실제 지구 위성 사진(바다·대륙·지형 색감)을 살리되,
+           어두운 우주 톤으로 눌러 그 위 시안빛 네트워크(경계선·아크·입자·레이더)가 묻히지 않게 합니다 */
+        { id:'cyber-tiles', type:'raster', source:'sat_img',
+          paint:{ 'raster-fade-duration':0, 'raster-opacity':0.97, 'raster-contrast':0.12,
+                  'raster-saturation':0.04, 'raster-brightness-min':0.01, 'raster-brightness-max':0.94 } },
         { id:'sat-tiles', type:'raster', source:'sat_img', layout:{ visibility:'none' },
           paint:{ 'raster-fade-duration':0, 'raster-brightness-max':0.94, 'raster-contrast':0.06 } },
         { id:'sat-labels', type:'raster', source:'sat_lbl', minzoom:2, maxzoom:13, layout:{ visibility:'none' },
           paint:{ 'raster-opacity':0.82 } },
+        /* 대륙 면은 위성 사진을 그대로 보여주고(면 채움 0), 시안빛 윤곽선만 은은하게 얹습니다 */
         { id:'cyber-land', type:'fill', source:'cyber_land',
-          paint:{ 'fill-color':'#0A2B45', 'fill-opacity':0.66 } },
+          paint:{ 'fill-color':'#0A2B45', 'fill-opacity':0 } },
         { id:'cyber-land-glow', type:'line', source:'cyber_land',
           layout:{ 'line-join':'round' },
-          paint:{ 'line-color':'#0EA5E9', 'line-width':3.4, 'line-opacity':0.18, 'line-blur':4 } },
+          paint:{ 'line-color':'#0EA5E9', 'line-width':3.8, 'line-opacity':0.16, 'line-blur':5 } },
         { id:'cyber-land-line', type:'line', source:'cyber_land',
           layout:{ 'line-join':'round' },
-          paint:{ 'line-color':'#67E8F9', 'line-width':0.75, 'line-opacity':0.66 } },
+          paint:{ 'line-color':'#67E8F9', 'line-width':0.8, 'line-opacity':0.5 } },
         { id:'cyber-grid', type:'line', source:'cyber_grid',
-          paint:{ 'line-color':'#22D3EE', 'line-width':0.5, 'line-opacity':0.13 } },
+          paint:{ 'line-color':'#22D3EE', 'line-width':0.5, 'line-opacity':0.1 } },
+        /* 밝은 사막·설원 위에서도 아크가 묻히지 않도록 어두운 쿠션을 깔고 그 위에 빛나는 선을 얹습니다 */
+        { id:'cyber-arc-shadow', type:'line', source:'cyber_arc',
+          layout:{ 'line-cap':'round', 'line-join':'round' },
+          paint:{ 'line-color':'#041018', 'line-width':3.4, 'line-opacity':0.52, 'line-blur':1.4 } },
         { id:'cyber-arc-glow', type:'line', source:'cyber_arc',
           layout:{ 'line-cap':'round', 'line-join':'round' },
-          paint:{ 'line-color':'#22D3EE', 'line-width':7, 'line-opacity':0.18, 'line-blur':7 } },
+          paint:{ 'line-color':'#22D3EE', 'line-width':8, 'line-opacity':0.34, 'line-blur':8 } },
         { id:'cyber-arc', type:'line', source:'cyber_arc',
           layout:{ 'line-cap':'round', 'line-join':'round' },
-          paint:{ 'line-color':'#5EEAD4', 'line-width':1.25, 'line-opacity':0.72 } },
+          paint:{ 'line-color':'#7DF3E8', 'line-width':1.6, 'line-opacity':0.9 } },
         { id:'cyber-node-glow', type:'circle', source:'cyber_node',
-          paint:{ 'circle-color':'#22D3EE', 'circle-radius':10, 'circle-opacity':0.26, 'circle-blur':1 } },
+          paint:{ 'circle-color':'#22D3EE', 'circle-radius':11, 'circle-opacity':0.32, 'circle-blur':1 } },
         { id:'cyber-node', type:'circle', source:'cyber_node',
           paint:{ 'circle-color':['case', ['get','hub'], '#EAFFFB', '#A7F3D0'],
                   'circle-radius':['case', ['get','hub'], 4.2, 2.6],
@@ -4071,8 +4192,10 @@ body.satfs{overflow:hidden}
           layout:{ 'text-field':['get','en'], 'text-font':['Open Sans Regular'],
                    'text-size':['case', ['get','hub'], 12, 10], 'text-letter-spacing':0.14,
                    'text-offset':[0,1.5], 'text-anchor':'top',
-                   'text-allow-overlap':true, 'text-ignore-placement':true },
-          paint:{ 'text-color':'#8BE9D8', 'text-halo-color':'rgba(2,10,20,.92)', 'text-halo-width':1.2 } }
+                   /* 좁은 화면 세계지도에서 서울·도쿄 글자가 겹치지 않도록 겹치는 라벨은 자동으로 숨깁니다 */
+                   'text-allow-overlap':false, 'text-ignore-placement':false,
+                   'symbol-sort-key':['case', ['get','hub'], 0, 1] },
+          paint:{ 'text-color':'#C9FFF3', 'text-halo-color':'rgba(2,10,20,.95)', 'text-halo-width':1.5 } }
       ]
     };
   }
@@ -4342,7 +4465,7 @@ body.satfs{overflow:hidden}
     var dur = opt.dur || 9400, zEnd = opt.zoom || 17.4, pEnd = (opt.pitch == null ? 50 : opt.pitch);
     SAT.mode = 'fly'; SAT.flying = true; SAT.flyAt = Date.now(); SAT.flyDur = dur;
     var fly = satEl('satFly');
-    if (fly){ fly.hidden = false; fly.classList.remove('lock'); }
+    if (fly){ fly.hidden = false; fly.classList.remove('locked'); }
     try { map.stop(); } catch (e){}
     var p1 = Math.round(dur * 0.34), p2 = Math.round(dur * 0.66);
     try {
@@ -4382,7 +4505,7 @@ body.satfs{overflow:hidden}
     SAT.flying = false; SAT.mode = 'ground';
     satPad('ground');
     var el = satEl('satFly'); if (!el) return;
-    el.classList.add('lock');
+    el.classList.add('locked');
     satSetText('satFlyT', 'TARGET LOCKED');
     satSetText('satFlyS', '목표 고정 · 고도 ' + satAltTextNow());
     clearTimeout(SAT.lockT);
@@ -4414,12 +4537,12 @@ body.satfs{overflow:hidden}
     var m = SAT.map, st = satEl('satStage');
     if (st) st.classList.toggle('cyber', cyber);
     if (m && SAT.ready){
-      ['cyber-tiles','cyber-land','cyber-land-glow','cyber-land-line','cyber-grid','cyber-arc-glow','cyber-arc','cyber-node-glow','cyber-node','ripple-0','ripple-1','ripple-2','cyber-pkt-glow','cyber-pkt','cyber-city']
+      ['cyber-tiles','cyber-land','cyber-land-glow','cyber-land-line','cyber-grid','cyber-arc-shadow','cyber-arc-glow','cyber-arc','cyber-node-glow','cyber-node','ripple-0','ripple-1','ripple-2','cyber-pkt-glow','cyber-pkt','cyber-city']
         .forEach(function(id){ try { m.setLayoutProperty(id, 'visibility', cyber ? 'visible' : 'none'); } catch (e){} });
       ['sat-tiles','sat-labels'].forEach(function(id){ try { m.setLayoutProperty(id, 'visibility', cyber ? 'none' : 'visible'); } catch (e){} });
     }
     var cr = satEl('satCredit');
-    if (cr) cr.textContent = cyber ? 'Base © Esri · OSM · Network © 라노 관제실' : 'Imagery © Esri, Maxar, Earthstar Geographics';
+    if (cr) cr.textContent = cyber ? 'Imagery © Esri, Maxar, Earthstar Geographics · Network © 라노 관제실' : 'Imagery © Esri, Maxar, Earthstar Geographics';
     var lv = satEl('satLive');
     if (lv) lv.innerHTML = '<i></i>' + (cyber ? 'GLOBAL LIVE' : '3D SATELLITE');
     if (!silent && cyber) toast('🌐 세계 관제 지도로 돌아왔습니다');
@@ -4481,8 +4604,8 @@ body.satfs{overflow:hidden}
       } catch (e){}
     }
     try {
-      m.setPaintProperty('cyber-arc', 'line-opacity', 0.6 + 0.22 * Math.sin(t * 1.15));
-      m.setPaintProperty('cyber-node-glow', 'circle-opacity', 0.2 + 0.16 * Math.sin(t * 1.7));
+      m.setPaintProperty('cyber-arc', 'line-opacity', 0.82 + 0.14 * Math.sin(t * 1.15));
+      m.setPaintProperty('cyber-node-glow', 'circle-opacity', 0.26 + 0.14 * Math.sin(t * 1.7));
     } catch (e){}
   }
 
@@ -4698,6 +4821,8 @@ body.satfs{overflow:hidden}
       b.textContent = SAT.full ? (small ? '✕ 닫기' : '✕ 전체화면 닫기') : (small ? '🔍 전체화면' : '🔍 전체화면 위성');
     }
     setTimeout(function(){ try { SAT.map && SAT.map.resize(); } catch (e){} }, 140);
+    var ex = satEl('satExit');
+    if (ex && SAT.full) setTimeout(function(){ try { ex.focus({ preventScroll:true }); } catch (e){} }, 200);
     if (SAT.full){ try { if (st.requestFullscreen) st.requestFullscreen().catch(function(){}); } catch (e){} }
     else { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e){} }
   }
@@ -4737,7 +4862,9 @@ body.satfs{overflow:hidden}
     var hb = satEl('satHomeBtn'); if (hb) hb.addEventListener('click', function(){ satHomeView(); });
     var gb = satEl('satGpsBtn'); if (gb) gb.addEventListener('click', function(){ gpsToggle(); });
     gpsPaint();
-    var fb = satEl('satFullBtn'); if (fb) fb.addEventListener('click', function(){ satFullSet(!SAT.full); });
+    $('#satFullBtn').addEventListener('click', function(){ satFullSet(!SAT.full); });
+  var ex = satEl('satExit');
+  if (ex) ex.addEventListener('click', function(){ satFullSet(false); });
     var go = satEl('satGo'); if (go) go.addEventListener('click', satSearch);
     var inp = satEl('satAddr');
     if (inp) inp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); satSearch(); } });
