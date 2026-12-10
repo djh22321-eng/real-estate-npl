@@ -15631,8 +15631,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   function passAllows(addr) { return passAllowsRaw(addr) || couponAllows(addr); }
   function consumePass(addr) {
-    /* 무료 쿠폰이 있으면 쿠폰을 먼저 씁니다 — 유료 1건 이용권은 남겨 둡니다. */
-    if (couponAllows(addr) && !passAllowsRaw(addr)) {
+    /* 무료 쿠폰이 있으면 쿠폰을 먼저 씁니다 — 유료 1건 이용권은 다른 물건에 남겨 둡니다. */
+    if (couponAllows(addr)) {
       try { global.LLANO_COUPON.consume(addr); } catch (e0) { /* 무시 */ }
       return;
     }
