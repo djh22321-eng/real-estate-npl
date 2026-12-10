@@ -1,10 +1,10 @@
-/* 라노 CEO 관제실 — 서비스 워커 (v9 · 2026-12-10 자료함 사업 홈·성격 3분류 + 지금 이 순간 카드)
+/* 라노 CEO 관제실 — 서비스 워커 (v10 · 2026-12-10 3안 맑은 하늘·마린 테마 + 위성 관제센터 무대)
    · 화면 껍데기(HTML·아이콘·명함 로고·매니페스트)만 캐시해 오프라인에서도 열립니다.
    · 세 사업의 실시간 데이터(llano-api)는 캐시하지 않고 항상 네트워크에서 새로 받습니다.
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v9';
+const CACHE = 'llano-ceo-v10';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -20,7 +20,11 @@ const SHELL = [
   '/ceo/icons/icon-512.png?v=6',
   '/ceo/icons/icon-192-maskable.png?v=6',
   '/ceo/icons/icon-512-maskable.png?v=6',
-  '/ceo/icons/apple-touch-icon.png?v=6'
+  '/ceo/icons/apple-touch-icon.png?v=6',
+  /* 2026-12-10 3안 — 위성 관제센터 무대 이미지 (첫 화면 배경·무대·잠금화면) */
+  '/ceo/d3assets/controlroom_hero.jpg?v=10',
+  '/ceo/d3assets/controlroom_bg.jpg?v=10',
+  '/ceo/d3assets/controlroom_stage.jpg?v=10'
 ];
 
 self.addEventListener('install', (e) => {
