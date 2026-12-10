@@ -41,9 +41,23 @@
       try {
         var d = f.contentDocument;
         var e = d.querySelector('.rp-doc .lsat');
-        if (e) { e.scrollIntoView({ block: 'center' }); log('scrolled to card'); }
+        if (e) {
+          var top = e.getBoundingClientRect().top + f.contentWindow.scrollY - 120;
+          f.contentWindow.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+          log('scrolled to card @' + Math.round(Math.max(0, top)));
+        }
       } catch (x) { }
     }, 18000);
+    setTimeout(function () {
+      try {
+        var d = f.contentDocument, w = f.contentWindow;
+        var e = d.querySelector('.rp-doc .lsat');
+        if (e) {
+          var top = e.getBoundingClientRect().top + w.scrollY - 120;
+          w.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+        }
+      } catch (x) { }
+    }, 24000);
   });
 </script>
 </body>
