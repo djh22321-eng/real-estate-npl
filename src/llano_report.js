@@ -213,7 +213,9 @@
        이 처리가 없으면 연면적 0인 주소가 '상업·업무용'으로 잡혀 금액이 비고
        남의 상가 평당가가 토지 시세처럼 보였습니다. */
     if (j && j.landMode === true) return 'land';
-    if (!b && j && j.parcel && j.parcel.ok === true && !(j.unit && j.unit.ok)) return 'land';
+    /* 서버가 landMode:false 로 '건물 주소'라고 판정했으면(건축물대장 지연분을 주거 실거래로 확인한 경우)
+       필지정보만 보고 토지로 뒤집지 않습니다 — 2026-12-11 토지/건물 오분류 방지. */
+    if (j && j.landMode !== false && !b && j.parcel && j.parcel.ok === true && !(j.unit && j.unit.ok)) return 'land';
     /* ① 건축물대장이 한 동으로 명확하면 그 용도가 우선 */
     if (b && !b.ambiguous && b.buildings && b.buildings.length <= 2) {
       if (b.residential === true) return 'resi';
@@ -1481,6 +1483,9 @@
     if (num(ob.count)) aucTxt.push('온비드 ' + comma(num(ob.count)) + '건' + (num(ob.sameJibun) ? ' (같은 지번 ' + num(ob.sameJibun) + '건)' : ''));
     rows.push(['경매 · 공매', aucTxt.length ? aucTxt.join(' · ') : '미확인(공개 DB 기준 이 지번 진행 없음)']);
     return '<h3 class="rp-h">🏞️ 토지 요약<span>Land Summary</span></h3>' + kvTable(rows) +
+      (L.provisional
+        ? '<p class="rp-note warn">⚠ <b>건축물대장·토지특성정보 응답이 지연되어 건물 유무를 확정하지 못했습니다.</b> 토지 기준으로 표시한 참고 자료입니다. 잠시 뒤 다시 조회하거나 건축물대장·토지대장 발급본으로 확인하세요.</p>'
+        : '') +
       '<p class="rp-note">건축물대장에 건물이 없는 <b>순수 토지</b>입니다. 지목·면적·공시지가는 국가 공부 값이고, 토지 시세는 국토교통부 토지 매매 신고 기준입니다. 건물이 있는 땅과 비교하는 실거래가 아니므로 그대로 옮겨 쓰지 마세요.</p>';
   }
 
