@@ -279,12 +279,36 @@
     } catch (e) { return true; }
   }
 
+  /* CEO_POPUP_SWITCH — 관제실(https://llano.co.kr/ceo/) 관리자 모드에서 팝업을 끄면
+     서버 설정(llano-api /ceo/settings)을 읽어 팝업을 띄우지 않습니다.
+     서버가 응답하지 않거나 설정이 없으면 지금까지처럼 팝업을 띄웁니다(안전한 기본값). */
+  var CEO_API = 'https://llano-api.djh22321.workers.dev';
+  function ceoPopupOff(cb) {
+    var done = false;
+    function fin(v) { if (done) return; done = true; cb(!!v); }
+    try {
+      var ctl = (typeof window.AbortController === 'function') ? new window.AbortController() : null;
+      var t = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} fin(false); }, 1600);
+      fetch(CEO_API + '/ceo/settings', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(t);
+          var st = j && j.ok && j.settings;
+          fin(!!(st && st.popup === false));
+        })
+        .catch(function () { clearTimeout(t); fin(false); });
+    } catch (e) { fin(false); }
+  }
+
   function initAll() {
     css();
     // 휴대폰이면 결제창도 함께 읽기 좋은 크기로(팝업을 닫아 두어도 유지)
     try { if (phoneMode()) document.body.classList.add('lp-phone'); } catch (e) { /* 무시 */ }
     if (!isHomePage()) return;
-    setTimeout(function () { boot(0); }, 1100);
+    ceoPopupOff(function (off) {
+      if (off) return;                       /* 관제실에서 꺼 둔 상태 — 띄우지 않음 */
+      setTimeout(function () { boot(0); }, 1100);
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
