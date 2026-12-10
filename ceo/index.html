@@ -31,7 +31,7 @@ html,body{margin:0;padding:0}
 /* 2026-12-10 : 모바일 세로 스크롤 복구
    · 예전 body{overscroll-behavior-y:contain} 이 터치 스크롤 연쇄를 막아 화면이 내려가지 않았습니다.
    · body 를 스크롤 컨테이너로 만들지 않도록 overflow-x:clip (구형 브라우저는 html 쪽 hidden 으로 대신). */
-html{overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
 body{
   background:
     radial-gradient(1100px 620px at 8% -8%, rgba(6,95,70,.55), transparent 62%),
