@@ -157,6 +157,7 @@
       '.lc-act .lc-close{background:#F1F5F9;color:#334155}',
       '.lc-note{font-size:12px;color:#64748B;margin-top:10px;line-height:1.6}',
       '.lc-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#065F46;color:#fff;padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:800;z-index:9700;box-shadow:0 18px 40px -20px rgba(6,95,70,.95);max-width:min(92vw,520px);text-align:center;line-height:1.5}',
+      'body.lc-on [data-la-strip]{display:none!important}',
       '@media print{#lcBar,.lc-veil-line,.lc-mask,.lc-toast{display:none!important}}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
@@ -177,6 +178,7 @@
   }
   function paint() {
     css();
+    try { document.body.classList.toggle('lc-on', active()); } catch (e0) { /* 무시 */ }
     var old = document.getElementById(BAR_ID);
     if (!active()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
     var meta = META[CP.code] || {};
@@ -338,6 +340,25 @@
     }
   }
 
+  /* 리포트가 실제로 그려지면 = 쿠폰으로 1건을 연 것 → 사용 처리 */
+  function watchReport() {
+    var el = document.getElementById('heroRpt');
+    if (!el) { setTimeout(watchReport, 1500); return; }
+    var done = false;
+    function check() {
+      if (done || !active() || CP.used) return;
+      var html = String(el.innerHTML || '');
+      if (el.hidden || html.length < 4000) return;
+      done = true;
+      var a = document.getElementById('heroAddr') || document.getElementById('hubAddr') || document.getElementById('ahAddr');
+      var addr = a ? String(a.value || '').trim() : '';
+      consume(addr);
+      toast('🎁 쿠폰으로 이 리포트를 열었습니다 · 이 물건은 오늘까지 다시 볼 수 있습니다');
+    }
+    try { new MutationObserver(check).observe(el, { childList: true, subtree: false }); } catch (e) { /* 무시 */ }
+    setInterval(check, 2500);
+  }
+
   function fromUrl() {
     var m = /[?&]coupon=([^&#]*)/.exec(search());
     return m ? decodeURIComponent(m[1]) : '';
@@ -352,6 +373,7 @@
     } else if (active()) {
       paint();
     }
+    try { watchReport(); } catch (e) { /* 무시 */ }
     /* 잠금 창은 나중에 그려지므로 주기적으로 확인해 쿠폰 줄을 붙입니다. */
     setInterval(function () { try { decorateVeil(); } catch (e) { /* 무시 */ } }, 1800);
     setTimeout(function () { try { decorateVeil(); } catch (e) { /* 무시 */ } }, 900);
