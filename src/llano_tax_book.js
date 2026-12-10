@@ -1156,7 +1156,8 @@
     var cmp = '<div class="tbx-calclist">';
     ['book', 'simple', 'base'].forEach(function (k) {
       var m = mi.m[k], on = (k === mi.key);
-      cmp += '<div class="cl' + (on ? ' tot' : '') + '"><b>' + (on ? '✓ ' : '') + m.label + ' <i style="font-weight:700;color:#94A3B8">' + m.sub + '</i></b>' +
+      cmp += '<div class="cl' + (on ? ' tot' : '') + '"><b>' + (on ? '✓ ' : '') + m.label +
+        ' <i style="font-weight:700;color:#94A3B8">· ' + m.sub + '</i></b>' +
         '<i>경비 ' + fmt(m.exp) + '</i><span>' + fmt(m.sum) + '원</span></div>';
     });
     cmp += '</div>';

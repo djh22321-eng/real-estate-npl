@@ -235,6 +235,11 @@
   .tbx-r.key b { font-size: 17px; }
   .tbx-mini { grid-template-columns: 1fr; }
   .tbx-stat { margin-left: 0; flex: 1 1 100%; }
+  /* 산출 과정·방식 비교 줄: 좁은 화면에서는 라벨을 한 줄로 올리고 금액을 오른쪽에 */
+  .tbx-calclist .cl { flex-wrap: wrap; gap: 2px 8px; }
+  .tbx-calclist .cl b { flex: 1 1 100%; }
+  .tbx-calclist .cl span { order: 1; margin-left: auto; }
+  .tbx-calclist .cl i { order: 2; flex: 1 1 100%; }
   .tbx-tb { font-size: 12px; }
   .tbx-tb th, .tbx-tb td { padding: 6px 6px; }
   .tbx input[type="text"], .tbx input[type="date"], .tbx input[type="number"], .tbx select, .tbx textarea { font-size: 16px; }
