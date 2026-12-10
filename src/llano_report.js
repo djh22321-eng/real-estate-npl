@@ -418,12 +418,12 @@
     if (age >= 30) extra.push('준공 ' + age + '년차 노후 건물');
     if (b && c.type === 'resi' && NONRESI_RE.test(String(b.mainPurps || ''))) extra.push('같은 지번에 상가 동이 섞인 단지(표제부 주용도 ' + b.mainPurps + ')');
     if (b && NONRESI_RE.test(String(b.mainPurps || '')) && c.type === 'nrg') extra.push('주용도 ' + b.mainPurps);
-    if (c.type === 'land' && !b) extra.push('건축물대장 없는 필지');
+    if (c.type === 'land' && !b) extra.push('건축물대장에 등록된 건물이 없는 필지');
     var lv = (c.conf === '상' && !extra.length) ? 'green' : 'amber';
     var badge = lv === 'green' ? '🟢 큰 리스크 없음 · 현장 확인' : '🟡 주의 · 원문 확인 필요';
     var line = 'AI 추정 감정가는 <b class="ok">' + won(c.total) + '</b> (평당 ' + perPyeongTxt(c.perPyeong) + ', 신뢰도 ' + esc(c.conf) + ')입니다. ' +
       (c.ap.confidenceNote ? esc(c.ap.confidenceNote) + ' ' : '') +
-      (extra.length ? '다만 ' + esc(extra.join(' · ')) + ' 이므로 계약 전 건축물대장·등기부를 대조하세요.' : '그래도 계약 전 중개소 호가와 등기부는 확인하세요.');
+      (extra.length ? ' 다만 ' + esc(extra.join(' · ')) + '여서 계약 전 건축물대장·등기부를 대조해야 합니다.' : ' 그래도 계약 전 중개소 호가와 등기부는 확인하세요.');
     return {
       lv: lv, badge: badge, line: line,
       chk: '확인: ' + (c.type === 'land' ? '지목·용도지역·도로 접면' : (c.type === 'nrg' ? '주용도·위반건축물·임대차 현황' : '위반건축물·관리비 체납·점유자')) + ' · 등기부는 반드시 발급용으로 다시 떼어 보세요.'
@@ -1037,7 +1037,7 @@
         ['매도 후 예상 회수액', won(r.proceeds) + ' <span class="mini">대출 상환·중개보수 차감 후(양도세 제외)</span>', 'val']
       ]) +
       '</div></div>' +
-      '<div class="rp-tip"><b>이 표의 숫자는 이렇게 나왔습니다</b><br>기준가는 ' + (c.hasAI ? '국토교통부 실거래(최근 6개월) 평당가 × 적용면적으로 계산한 <b>AI 추정 감정가</b>' : '실거래 중위값') + '입니다. ' +
+      '<div class="rp-tip"><b>이 표의 숫자는 이렇게 나왔습니다</b><br>기준가는 ' + (c.hasAI ? (c.type === 'land' ? '국토교통부 <b>토지 매매 실거래</b>(같은 동·리 → 시·군·구 같은 지목, 최근 24개월) 중위 평당가 × 필지면적으로 계산한 <b>AI 추정 감정가</b>' : '국토교통부 실거래(최근 6개월) 평당가 × 적용면적으로 계산한 <b>AI 추정 감정가</b>') : '실거래 중위값') + '입니다. ' +
       'LTV ' + A.ltv + '% · 금리 연 ' + A.rate + '% · 보유 ' + A.months + '개월 · 취득세 ' + A.acq + '% · 등기·법무비 ' + A.fee + '% · 매도가 시세의 ' + A.salePct + '% · 중개보수 ' + A.sellRate + '%는 <b>계산을 위한 가정</b>이며 실측값이 아닙니다. 양도세는 취득가액을 확인할 수 없어 계산하지 않았습니다.</div>' +
       '</section>';
   }
@@ -1757,10 +1757,19 @@
     var bp2 = basePrice(c), b = c.b;
     var area = c.areaValue || num(b && b.platAreaAll);
     var bc = num(b && b.bcRatAll), vl = num(b && b.vlRatAll);
+    var bcNote = '';
+    /* 건축물대장이 없는 순수 토지는 용도지역 법정 상한으로 대신 계산합니다(src/llano_buildable.js). */
+    if (!bc || !vl) {
+      try {
+        var BL = global.LLANO_BUILDABLE;
+        var z = BL ? BL.find(BL.zoneOf(c)) : null;
+        if (z) { bc = num(bc || z.bc); vl = num(vl || z.vlMax); bcNote = ' <span class="mini">' + esc(z.name) + ' 법정 상한</span>'; }
+      } catch (eB2) { /* 무시 */ }
+    }
     var loan2 = bp2.v * A.ltv / 100, intr2 = loan2 * A.rate / 100 / 12;
     return '<h4 class="rp-sub">토지 — 건폐율·용적률 개발 면적 · 보유이자</h4>' + kvTable([
       ['대지면적', area ? m2(area) + ' (' + pyung(area) + ')' : noData('면적 미확인 · 토지이음'), 'num'],
-      ['건폐율 · 용적률', (bc ? comma(bc) + '%' : noData('미확인')) + ' / ' + (vl ? comma(vl) + '%' : noData('미확인')), 'num'],
+      ['건폐율 · 용적률', (bc ? comma(bc) + '%' : noData('미확인')) + ' / ' + (vl ? comma(vl) + '%' : noData('미확인')) + bcNote, 'num'],
       ['건축 가능 바닥면적', (area && bc) ? m2(area * bc / 100) : noData('건폐율 확인 필요'), 'num'],
       ['건축 가능 연면적', (area && vl) ? m2(area * vl / 100) : noData('용적률 확인 필요'), 'num'],
       ['매수 시 월 보유이자 (LTV ' + A.ltv + '% · 연 ' + A.rate + '% 가정)', bp2.v ? won(intr2) : noData('기준가 산출 보류'), 'num total']
@@ -2179,7 +2188,9 @@
     } else if (c.hasAI) {
       var pr = calcDeal(c.total, Math.round(c.total * A.salePct / 100));
       var gapTxt = (mv.v && bp.v) ? Math.round((bp.v - mv.v) / mv.v * 1000) / 10 : 0;
-      var cmpTxt = Math.abs(gapTxt) < 0.5 ? '실거래 중위 ' + won(mv.v) + '과 같은 수준' : '실거래 중위 ' + won(mv.v) + ' 대비 ' + (gapTxt >= 0 ? '+' : '') + gapTxt + '%';
+      var cmpTxt = !mv.v
+        ? (c.type === 'land' ? '같은 동·리 실거래 없음 — 시·군·구 같은 지목 기준' : '비교할 실거래 중위 없음')
+        : (Math.abs(gapTxt) < 0.5 ? '실거래 중위 ' + won(mv.v) + '과 같은 수준' : '실거래 중위 ' + won(mv.v) + ' 대비 ' + (gapTxt >= 0 ? '+' : '') + gapTxt + '%');
       deal = '<div class="rp-deal"><div class="rp-deal-h">💰 AI 추정 감정가 · 적정 가치 한눈에 보기</div>' +
         '<div class="rp-deal-1">AI 추정 감정가 <b>' + won(c.total) + '</b></div>' +
         '<div class="rp-deal-ai" style="margin-top:5px;font-size:13px;font-weight:900;color:#14532D;line-height:1.5">' +
