@@ -719,7 +719,7 @@
         ['지목', (c.ol && c.ol.status === 'ok' && c.ol.jibuk) ? esc(c.ol.jibuk) : (b && b.jimok ? esc(b.jimok) : noData('조회 데이터 없음 · 토지이음/토지대장'))],
         ['용도지역', (c.ol && c.ol.status === 'ok' && c.ol.useZone) ? esc(c.ol.useZone) : (b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : noData('조회 데이터 없음 · 토지이음'))],
         ['대지면적', c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : ((c.ol && num(c.ol.area)) ? m2(c.ol.area) + ' (' + pyung(c.ol.area) + ') <span class="mini">토지특성정보</span>' : (num(b && b.platAreaAll) ? m2(b.platAreaAll) : noData('면적 미확인')))],
-        ['건폐율 · 용적률', (num(b && b.bcRatAll) ? comma(b.bcRatAll) + '%' : '—') + ' / ' + (num(b && b.vlRatAll) ? comma(b.vlRatAll) + '%' : '—') + (_bLawTxt ? ' <span class="mini">' + _bLawTxt + '</span>' : ' <span class="mini">표제부 기준 · 용도지역 상한은 토지이음</span>')],
+        ['건폐율 · 용적률', (num(b && b.bcRatAll) ? comma(b.bcRatAll) + '%' : (_bz ? comma(_bz.bc) + '%' : '—')) + ' / ' + (num(b && b.vlRatAll) ? comma(b.vlRatAll) + '%' : (_bz ? comma(_bz.vlMin) + '~' + comma(_bz.vlMax) + '%' : '—')) + (_bLawTxt ? ' <span class="mini">' + _bLawTxt + (b && num(b.bcRatAll) ? '' : ' (법정 상한)') + '</span>' : ' <span class="mini">용도지역 상한은 토지이음</span>')],
         ['건축 가능 면적', (c.areaValue && num(b && b.bcRatAll)) ? '바닥 ' + m2(c.areaValue * num(b.bcRatAll) / 100) + ' · 연면적 ' + m2(c.areaValue * num(b.vlRatAll) / 100) : (_bMaxTxt ? _bMaxTxt + ' <span class="mini">' + _bz.name + ' 법정 상한</span>' : noData('면적·건폐율 확인 필요'))],
         ['도로 접면 · 형상', (c.ol && c.ol.status === 'ok' && (c.ol.roadSide || c.ol.terrain)) ? esc([c.ol.terrain, c.ol.roadSide ? c.ol.roadSide + ' 접면' : ''].filter(Boolean).join(' · ')) : noData('조회 데이터 없음 · 현장/토지이음 확인')],
         ['지적도 · 경계', noData('조회 데이터 없음 · 한국국토정보공사 경계점좌표')],
@@ -828,7 +828,11 @@
       if (c.type === 'resi' && NONRESI_RE.test(String(b.mainPurps || ''))) narrative.push('표제부 주용도가 ' + esc(b.mainPurps) + '로, 같은 지번에 상가 동이 섞인 단지입니다. 주거 실거래로 시세를 계산했으니 취득세·주택 수 산정은 세무에서 확인하세요.');
     } else {
       narrative.push('건축물대장에서 이 지번의 건축물을 확인하지 못했습니다(미등기·산 지번·번지 확인 필요). ' +
-        (c.type === 'land' ? '지목·면적·용도지역을 토지이음과 토지대장에서 먼저 확인해야 AI 감정가와 건축 가능 면적을 계산할 수 있습니다.' : '동·호를 포함한 지번으로 다시 조회해 주세요.'));
+        (c.type === 'land'
+          ? ((c.ol && c.ol.status === 'ok')
+            ? '다만 <b>국토부 토지특성정보로 지목·면적·용도지역은 확인됐습니다</b> — 순수 토지로 보고 공시지가·토지 실거래 기준으로 계산했습니다. 건축 가능 여부는 토지이음·토지대장에서 다시 확인하세요.'
+            : '지목·면적·용도지역을 토지이음과 토지대장에서 확인해야 AI 감정가와 건축 가능 면적을 계산할 수 있습니다.')
+          : '동·호를 포함한 지번으로 다시 조회해 주세요.'));
     }
     if (c.hasAI && c.ap.basis) narrative.push('AI 추정 감정가는 ' + esc(c.ap.basis) + '.');
     var kv2 = [
