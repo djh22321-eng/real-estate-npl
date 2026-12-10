@@ -4260,10 +4260,10 @@ body.satfs{overflow:hidden}
     SAT.mode = 'gps'; SAT.flying = false; SAT.userAt = Date.now();
     var first = !!fly;
     var z = first ? 17.2 : Math.max(m.getZoom(), 16.4);
+    if (first) satPad('ground');   /* 패딩을 먼저 적용해야 flyTo가 취소되지 않습니다 */
     var opt = { center:[f.lng, f.lat], zoom:z, pitch:48, duration:first ? 2400 : 900, essential:true };
     if (f.hdg != null && !isNaN(f.hdg)) opt.bearing = f.hdg;
     try { if (first) m.flyTo(opt); else m.easeTo(opt); } catch (e){}
-    if (first) satPad('ground');
     gpsRender(); gpsHud(); gpsPaint();
   }
   function gpsFix(pos){
@@ -4281,6 +4281,7 @@ body.satfs{overflow:hidden}
       if (spd == null) spd = d / dt;
       if (hdg == null && d > 2.5) hdg = gpsBearing(g.prev, cur);
     }
+    if (spd != null && (spd < 0 || spd > 70)) spd = (g.last && g.last.speed != null) ? g.last.speed : 0; /* 튀는 값은 무시 */
     cur.speed = spd; cur.hdg = hdg;
     g.prev = { lat:cur.lat, lng:cur.lng, t:now };
     g.last = cur;
