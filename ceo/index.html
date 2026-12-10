@@ -9,8 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="라노 CEO">
-<title>라노 CEO 관제실</title>
+<meta name="apple-mobile-web-app-title" content="라노 관제실">
+<meta name="application-name" content="라노 관제실">
+<title>라노 관제실</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -1106,8 +1107,11 @@ body.satfs{overflow:hidden}
   .satstage.fs .sattarget{top:calc(66px + env(safe-area-inset-top))}
   .satchips{flex-wrap:wrap;overflow:visible;row-gap:4px}
   .satchips button{padding:5px 8px;font-size:9.5px}
-  /* 휴대폰에서는 목표 카드와 겹치지 않도록 장식 패널을 잠시 숨김 */
+  /* 휴대폰: 지도 위 물건 표시 카드와 추천 칩 줄은 숨기고 위성 지도·핵심 버튼만 시원하게 */
+  .sattarget{display:none!important}
+  .satchips{display:none!important}
   .satstage .satcbrd{display:none}
+  .satfoot{padding:8px 8px 14px}
 }
 </style>
 </head>
@@ -2194,7 +2198,7 @@ body.satfs{overflow:hidden}
     $('#lock').hidden = true;
     $('#shell').hidden = false;
     document.body.classList.add('authed');
-    document.title = '라노 CEO 관제실';
+    document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
     showTab(['home','orders','bookings','shop','links'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
@@ -3246,7 +3250,7 @@ body.satfs{overflow:hidden}
     var p = document.getElementById('mPlay'); if (p) p.textContent = playing ? '❚❚' : '▶';
     var c = CH[MUS.ch], nw = document.getElementById('mNow');
     if (nw) nw.textContent = c ? (c.nm + (playing ? ' · 재생 중' : ' · 정지')) : '채널을 고르세요';
-    document.title = playing ? ('▶ ' + c.nm + ' · 라노 CEO 관제실') : '라노 CEO 관제실';
+    document.title = playing ? ('▶ ' + c.nm + ' · 라노 관제실') : '라노 관제실';
   }
   function musPlay(key){
     var c = CH[key]; if (!c) return false;
@@ -3916,12 +3920,12 @@ body.satfs{overflow:hidden}
   $('#btnInstallNow').addEventListener('click', promptInstall);
   /* 📥 PC 바탕화면 바로가기 — beforeinstallprompt 가 없어도 누르면 바로 파일이 내려받아집니다.
      저장된 .html 을 더블클릭하면 관제실이 바로 열립니다(크롬·엣지·웨일/Windows·Mac). */
-  var SHORTCUT_FILE = '라노_CEO_관제실_바로가기.html';
+  var SHORTCUT_FILE = '라노_관제실_바로가기.html';
   function shortcutHtml(){
     return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="refresh" content="0;url=' + APP_URL + '">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
-      '<title>라노 CEO 관제실 · 바로가기</title>\n' +
+      '<title>라노 관제실 · 바로가기</title>\n' +
       '<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#07182B;' +
       'color:#E9FFF7;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}' +
       '.box{text-align:center;padding:28px 24px;border-radius:18px;border:1px solid rgba(52,211,153,.35);' +
@@ -3929,7 +3933,7 @@ body.satfs{overflow:hidden}
       '.box b{display:block;font-size:19px;letter-spacing:-.02em}.box span{display:block;margin-top:8px;' +
       'font-size:12.5px;color:#9FE7CB}.box a{display:inline-block;margin-top:16px;padding:11px 18px;border-radius:12px;' +
       'background:linear-gradient(135deg,#6EE7B7,#10B981);color:#04231A;font-weight:900;text-decoration:none;font-size:13px}' +
-      '</style>\n</head>\n<body>\n<div class="box">\n<b>🛰️ 라노 CEO 관제실</b>\n' +
+      '</style>\n</head>\n<body>\n<div class="box">\n<b>🛰️ 라노 관제실</b>\n' +
       '<span>잠시 후 관제실이 열립니다. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</span>\n' +
       '<a href="' + APP_URL + '">관제실 열기</a>\n</div>\n' +
       '<script>location.replace("' + APP_URL + '");<\/script>\n</body>\n</html>\n';
@@ -4821,7 +4825,20 @@ body.satfs{overflow:hidden}
       var small = false; try { small = window.matchMedia('(max-width:760px)').matches; } catch (e){}
       b.textContent = SAT.full ? (small ? '✕ 닫기' : '✕ 전체화면 닫기') : (small ? '🔍 전체화면' : '🔍 전체화면 위성');
     }
-    setTimeout(function(){ try { SAT.map && SAT.map.resize(); } catch (e){} }, 140);
+    setTimeout(function(){
+      var m = SAT.map; if (!m) return;
+      try { m.resize(); } catch (e){}
+      if (!SAT.ready || SAT.gps.on) return;
+      /* 전체화면·복귀로 지도 크기가 크게 바뀌면 시야를 다시 맞춥니다
+         (세로 전체화면에서 지구가 잘리거나 빈 화면처럼 보이지 않게) */
+      try {
+        if (SAT.skin === 'cyber'){
+          m.easeTo({ center: SAT_HOME.center, zoom: satHomeZoom(), pitch: 0, bearing: 0, duration: 340, essential: true });
+        } else if (SAT.target && SAT.target.lat != null){
+          m.easeTo({ center: [SAT.target.lng, SAT.target.lat], zoom: Math.max(m.getZoom(), 16.2), pitch: 48, duration: 340, essential: true });
+        }
+      } catch (e){}
+    }, 180);
     var ex = satEl('satExit');
     if (ex && SAT.full) setTimeout(function(){ try { ex.focus({ preventScroll:true }); } catch (e){} }, 200);
     if (SAT.full){ try { if (st.requestFullscreen) st.requestFullscreen().catch(function(){}); } catch (e){} }
