@@ -967,7 +967,7 @@ body.satfs{overflow:hidden}
 .sathudframe i:nth-child(3){left:7px;bottom:7px;border-right:0;border-top:0;animation-delay:1.8s}
 .sathudframe i:nth-child(4){right:7px;bottom:7px;border-left:0;border-top:0;animation-delay:2.7s}
 @keyframes hudBreath{0%,100%{opacity:.4}50%{opacity:1}}
-.satcbrd{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:3px;
+.satcbrd{position:absolute;left:12px;bottom:86px;display:flex;flex-direction:column;gap:3px;
   padding:8px 11px 7px;border-radius:12px;background:rgba(3,12,24,.66);border:1px solid rgba(34,211,238,.32);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 30px -20px rgba(34,211,238,.9)}
 .satcbrd b{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:900;letter-spacing:.18em;color:#7DF3C8}
@@ -984,7 +984,7 @@ body.satfs{overflow:hidden}
 .spk i:nth-child(7n){animation-delay:.68s}
 .spk i:nth-child(11n){animation-delay:.9s}
 @keyframes spk{0%,100%{transform:scaleY(.22);opacity:.5}50%{transform:scaleY(1);opacity:1}}
-@media(max-width:760px){ .satcbrd{left:8px;top:8px;padding:6px 8px}.satcbrd>span{display:none}.spk{height:12px}.spk i{height:12px} }
+@media(max-width:760px){ .satcbrd{left:8px;bottom:78px;padding:6px 8px}.satcbrd>span{display:none}.spk{height:12px}.spk i{height:12px} }
 /* 비행 상태 */
 .satfly{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:7;text-align:center;pointer-events:none;
   padding:9px 16px;border-radius:12px;border:1px solid rgba(52,211,153,.3);
@@ -3966,8 +3966,8 @@ body.satfs{overflow:hidden}
       sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.7, 8, 0] },
       sources: {
         cyber_img: {
-          type:'raster', tileSize:256, maxzoom:20, attribution:'© CARTO · OpenStreetMap',
-          tiles:['https://basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png']
+          type:'raster', tileSize:256, maxzoom:16, attribution:'Esri · OpenStreetMap',
+          tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}']
         },
         sat_img: {
           type:'raster', tileSize:256, maxzoom:19, attribution:'Esri, Maxar, Earthstar Geographics',
@@ -3984,8 +3984,8 @@ body.satfs{overflow:hidden}
       layers: [
         { id:'space', type:'background', paint:{ 'background-color':'#03060f', 'background-opacity':0 } },
         { id:'cyber-tiles', type:'raster', source:'cyber_img',
-          paint:{ 'raster-fade-duration':0, 'raster-opacity':0.96, 'raster-contrast':0.12,
-                  'raster-saturation':-0.05, 'raster-brightness-min':0.02, 'raster-brightness-max':0.9 } },
+          paint:{ 'raster-fade-duration':0, 'raster-opacity':0.94, 'raster-contrast':0.22,
+                  'raster-saturation':-0.12, 'raster-brightness-min':0, 'raster-brightness-max':0.62 } },
         { id:'sat-tiles', type:'raster', source:'sat_img', layout:{ visibility:'none' },
           paint:{ 'raster-fade-duration':0, 'raster-brightness-max':0.94, 'raster-contrast':0.06 } },
         { id:'sat-labels', type:'raster', source:'sat_lbl', minzoom:2, maxzoom:13, layout:{ visibility:'none' },
@@ -4365,7 +4365,7 @@ body.satfs{overflow:hidden}
       ['sat-tiles','sat-labels'].forEach(function(id){ try { m.setLayoutProperty(id, 'visibility', cyber ? 'none' : 'visible'); } catch (e){} });
     }
     var cr = satEl('satCredit');
-    if (cr) cr.textContent = cyber ? 'Base © CARTO · OpenStreetMap · Network © 라노 관제실' : 'Imagery © Esri, Maxar, Earthstar Geographics';
+    if (cr) cr.textContent = cyber ? 'Base © Esri · OSM · Network © 라노 관제실' : 'Imagery © Esri, Maxar, Earthstar Geographics';
     var lv = satEl('satLive');
     if (lv) lv.innerHTML = '<i></i>' + (cyber ? 'GLOBAL LIVE' : '3D SATELLITE');
     if (!silent && cyber) toast('🌐 세계 관제 지도로 돌아왔습니다');
