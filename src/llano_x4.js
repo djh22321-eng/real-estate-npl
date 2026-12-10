@@ -352,6 +352,21 @@
     ['noise', '소음·층간 (벽·바닥·주변 도로)'],
     ['heat', '난방·보일러 (개별/지역·배관 상태)']
   ];
+  /* 순수 토지 현장 체크 — 건물 항목(채광·수압·보일러)은 의미가 없어 토지용으로 바꿉니다. */
+  var LAND_CHECK_ITEMS = [
+    ['road', '도로 접면 폭 4m 이상 · 맹지 아님'],
+    ['bound', '지적 경계·면적 (측량 성과도, 이웃 필지)'],
+    ['slope', '경사·성토·배수 (물 고이는 자리)'],
+    ['use', '지목과 실제 이용 상태 (전·답·임야·대)'],
+    ['under', '지하 매설물·송전선·분묘 유무'],
+    ['rights', '등기 특이사항 (근저당·가압류·지상권·임차권)'],
+    ['access', '진입로·통행권 · 공유 지분 여부'],
+    ['util', '전기·상수·가스 인입 가능 거리']
+  ];
+  function checkItems() {
+    var d = FIELD.data || {};
+    return (d.landMode || (d.landReport && d.landReport.mode === 'land')) ? LAND_CHECK_ITEMS : CHECK_ITEMS;
+  }
 
   var FIELD = { addr: '', point: null, data: null, rent: null, ttsOn: true };
 
@@ -433,13 +448,14 @@
   function renderCheckEmpty() {
     var grid = DOC.getElementById('x4CheckGrid');
     if (!grid) return;
-    grid.innerHTML = CHECK_ITEMS.map(function (it) {
+    var items = checkItems();
+    grid.innerHTML = items.map(function (it) {
       return '<label><input type="checkbox" data-k="' + it[0] + '">' + esc(it[1]) + '</label>';
     }).join('');
     $$('#x4CheckGrid input').forEach(function (i) {
       i.onchange = function () {
         var n = $$('#x4CheckGrid input:checked').length;
-        var s = DOC.getElementById('x4CheckSum'); if (s) s.textContent = n + ' / 8';
+        var s = DOC.getElementById('x4CheckSum'); if (s) s.textContent = n + ' / ' + items.length;
         saveCheck();
       };
     });
@@ -454,7 +470,7 @@
     });
     var m = DOC.getElementById('x4Memo'); if (m) m.value = st.memo || '';
     var n = $$('#x4CheckGrid input:checked').length;
-    var s = DOC.getElementById('x4CheckSum'); if (s) s.textContent = n + ' / 8';
+    var s = DOC.getElementById('x4CheckSum'); if (s) s.textContent = n + ' / ' + checkItems().length;
     var sv = DOC.getElementById('x4Saved');
     if (sv) sv.textContent = st.at ? '저장됨 · ' + String(st.at).slice(5, 10).replace('-', '.') : '아직 저장 전 · 체크하면 자동 저장';
   }
@@ -523,7 +539,7 @@
     renderNav(addr, null);
     loading('「' + addr + '」 건축물대장·실거래·전월세를 조회하고 있습니다…');
     var h = DOC.getElementById('x4Hint');
-    if (h) h.innerHTML = '국토부 건축물대장·실거래·온비드·경매마당을 실시간으로 조회합니다. 실거래는 최근 6개월, 전월세는 최근 3개월 기준입니다.';
+    if (h) h.innerHTML = '국토부 건축물대장·실거래·온비드·경매마당을 실시간으로 조회합니다. 실거래는 최근 6개월, 전월세는 최근 3개월 기준입니다. <b>건축물이 없는 순수 토지는 토지 실거래·공시지가로 자동 전환됩니다.</b>';
 
     var tasks = [
       fetchJSON('/lookup?addr=' + encodeURIComponent(addr) + '&months=6', { timeout: 30000 }).catch(function () { return null; }),
@@ -579,11 +595,12 @@
     var terr = LR.terrain || '';
     var road = LR.roadSide || '';
     var pm2 = num(LR.pricePerM2 || (pc && pc.pricePerM2));
+    var val = num(LR.officialValue);
     if (j) bits.push(['지목', j]);
     if (area) bits.push(['필지면적', num(area) + '㎡ (' + (Math.round(area / 3.305785 * 10) / 10) + '평)']);
     if (zone) bits.push(['용도지역', zone]);
     if (terr || road) bits.push(['형상·접면', [terr, road ? road + ' 접면' : ''].filter(Boolean).join(' · ')]);
-    if (pm2) bits.push(['개별공시지가', num(pm2) + '원/㎡' + (num(LR.officialValue) ? ' → ' + won(LR.officialValue) : '')]);
+    if (pm2 > 0) bits.push(['개별공시지가', num(pm2) + '원/㎡' + (val > 0 ? ' → ' + won(val) : '')]);
     return bits;
   }
   /* 배열 중위값 — 인근 감정가 사례의 대표 평당 */
@@ -619,18 +636,6 @@
     var many = (b.ok && (b.buildingCount > 1 || (b.names && b.names.length > 1)));
     var un0 = (u && u.ok && u.unitBldNm) ? u.unitBldNm : '';
     var title = un0 || (many ? (addrJibun || addr) : (b.name || addrJibun || addr));
-    html += '<div class="x4-card"><h5>🏠 주소 · 건물 <span class="x4-live">공공데이터</span></h5>' +
-      '<div class="big">' + esc(title) + '</div>' +
-      '<dl>' +
-      '<dt>도로명</dt><dd>' + esc(addrRoad || '—') + '</dd>' +
-      '<dt>지번</dt><dd>' + esc(addrJibun || addr) + '</dd>' +
-      (u && u.ok && u.unitArea ? '<dt>해당 호</dt><dd>' + esc([u.unitBldNm, u.dongNm, u.hoNm].filter(Boolean).join(' ')) + ' · 전용 ' + num(u.unitArea) + '㎡</dd>' : '') +
-      bldgBits(b).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') +
-      (many ? '<dt>건물</dt><dd style="font-weight:700;color:#475569">' + esc(String((b.names || []).slice(0, 4).join(' · '))) + ((b.names || []).length > 4 ? ' 외 ' + (b.names.length - 4) + '동' : '') + '</dd>' : '') +
-      '</dl>' +
-      (many ? '<div class="sub" style="margin-top:8px">이 지번에 건물 ' + b.buildingCount + '동 — 동·호를 함께 넣으면 그 호의 전용면적을 정확히 조회합니다.</div>' : '') +
-      '</div>';
-
     html += '<div class="x4-card"><h5>' + (isLand ? '🏞️ 주소 · 필지' : '🏠 주소 · 건물') + ' <span class="x4-live">공공데이터</span></h5>' +
       '<div class="big">' + esc(title) + '</div>' +
       '<dl>' +
