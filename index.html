@@ -16849,10 +16849,19 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 #publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
 #publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:6px 5px!important;white-space:nowrap!important}
-/* 2026-12-10 : 상단 메뉴에 「📒 세금기장」이 더해진 뒤에도 헤더가 화면을 넘치지 않도록 넓은 화면에서만 간격을 조금 줄입니다. */
+/* 2026-12-10 : 상단 메뉴에 「📒 세금기장」이 더해진 뒤에도 헤더가 화면을 넘치지 않도록 — 넓은 화면에서만 간격을 조금 줄입니다. */
 @media(min-width:1401px){
   #publicTopbar .topnav a{font-size:12.2px!important;padding:6px 3px!important}
   #publicTopbar .topnav a.tn-tax{font-size:12.5px!important;padding:6px 9px!important}
+}
+/* 2026-12-10 : 헤더가 화면 폭을 넘어가 가로 스크롤이 생기던 문제 — 헤더 띠는 화면 폭을 다 쓰고,
+   좁하면 메뉴 줄만 가로로 밀립니다(브랜드·주요 버튼은 그대로). */
+@media(min-width:1181px){
+  #publicTopbar .wrap{max-width:none!important;padding-left:18px!important;padding-right:18px!important;min-width:0!important}
+  #publicTopbar .topnav{flex:0 1 auto!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none}
+  #publicTopbar .topnav::-webkit-scrollbar{display:none}
+  #publicTopbar .topnav a{white-space:nowrap!important;flex:0 0 auto!important}
+  #publicTopbar .cta-group{flex:0 0 auto!important}
 }
 #publicTopbar .topnav a[href="#apply"]{display:none!important}
 #publicTopbar .cta-group{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;flex-shrink:0!important}
