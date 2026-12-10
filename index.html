@@ -2296,8 +2296,11 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 .sgfx-pin b{color:#047857;font-weight:900}
 .sgfx-pin .pip{position:relative;width:9px;height:9px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.22);flex:0 0 auto}
 .sgfx-pin .pip::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(16,185,129,.6);animation:sgPulse 2.8s ease-out infinite}
-.sgfx-tag{position:absolute;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:linear-gradient(135deg,#059669,#065F46);color:#fff;font-size:12px;font-weight:900;letter-spacing:-.02em;box-shadow:0 12px 24px -12px rgba(4,44,30,.9),inset 0 1px 0 rgba(255,255,255,.24);animation:sgFloat 9.5s ease-in-out infinite reverse}
+.sgfx-tag{position:absolute;overflow:hidden;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:linear-gradient(135deg,#059669,#065F46);color:#fff;font-size:12px;font-weight:900;letter-spacing:-.02em;box-shadow:0 12px 24px -12px rgba(4,44,30,.9),inset 0 1px 0 rgba(255,255,255,.24);animation:sgFloat 9.5s ease-in-out infinite reverse}
 .sgfx-tag i{font-style:normal;font-size:11px;color:#A7F3D0}
+.sgfx-tag::after{content:"";position:absolute;top:-2px;bottom:-2px;left:-45%;width:34%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));transform:skewX(-18deg);animation:sgGlint 7.5s ease-in-out infinite;pointer-events:none}
+.sgfx-tag.t2::after{animation-delay:-3.6s}
+@keyframes sgGlint{0%,70%{left:-45%;opacity:0}74%{opacity:.85}90%{left:118%;opacity:.45}100%{left:118%;opacity:0}}
 .sgfx-scan{position:absolute;left:0;right:0;height:170px;top:-170px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(167,243,208,.16),rgba(255,255,255,0));animation:sgScan 12s linear infinite}
 .sgfx-pin.p1{left:2.2%;top:18%}
 .sgfx-pin.p2{right:2%;top:22%;animation-delay:-2.6s}
