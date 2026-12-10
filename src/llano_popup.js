@@ -90,6 +90,35 @@
       '  .lp-ben li{font-size:15px}',
       '  .lp-go{font-size:17px;padding:17px 14px}',
       '}',
+      /* ── 휴대폰 모드 (2026-12-10 복원) ──
+         라노는 화면 폭을 1200px 로 고정해 두고 휴대폰에서 축소해 보여 줍니다.
+         그래서 휴대폰에서는 팝업을 1200px 기준으로 크게 잡아야 눈에 제대로 들어옵니다. */
+      '.lp-mask.lp-phone{padding:0;align-items:flex-end}',
+      '.lp-mask.lp-phone .lp-card{width:100%;max-width:none;max-height:86vh;border-radius:44px 44px 0 0;border-bottom:0;animation:lpUp .3s cubic-bezier(.2,.9,.3,1)}',
+      '.lp-mask.lp-phone .lp-head{padding:46px 46px 40px;border-radius:44px 44px 0 0}',
+      '.lp-mask.lp-phone .lp-badge{font-size:34px;padding:12px 28px}',
+      '.lp-mask.lp-phone .lp-title{font-size:66px;margin-top:22px}',
+      '.lp-mask.lp-phone .lp-sub{font-size:38px;margin-top:16px}',
+      '.lp-mask.lp-phone .lp-x{width:88px;height:88px;font-size:38px;top:24px;right:24px;border-width:3px}',
+      '.lp-mask.lp-phone .lp-body{padding:36px 42px 0}',
+      '.lp-mask.lp-phone .lp-price{position:relative;padding:28px 32px;border-radius:28px;border-width:4px;gap:18px}',
+      '.lp-mask.lp-phone .lp-off{font-size:32px;padding:10px 24px;top:22px;right:24px}',
+      '.lp-mask.lp-phone .lp-price-l{padding-right:250px;font-size:32px;margin-bottom:4px}',
+      '.lp-mask.lp-phone .lp-price b{font-size:92px}',
+      '.lp-mask.lp-phone .lp-price s{font-size:34px;padding-bottom:12px}',
+      '.lp-mask.lp-phone .lp-price-n{font-size:32px;margin-top:8px}',
+      '.lp-mask.lp-phone .lp-ben{margin-top:34px}',
+      '.lp-mask.lp-phone .lp-ben li{font-size:42px;padding-left:64px;margin-bottom:26px;line-height:1.45}',
+      '.lp-mask.lp-phone .lp-ben li:before{width:46px;height:46px;top:6px}',
+      '.lp-mask.lp-phone .lp-ben li:after{left:16px;top:16px;width:13px;height:22px;border-width:0 5px 5px 0}',
+      '.lp-mask.lp-phone .lp-btns{padding:34px 42px calc(34px + env(safe-area-inset-bottom))}',
+      '.lp-mask.lp-phone .lp-go{font-size:54px;padding:44px 30px;border-radius:30px}',
+      '.lp-mask.lp-phone .lp-note{font-size:30px;margin-top:22px}',
+      '.lp-mask.lp-phone .lp-foot{margin-top:28px;padding-top:28px;border-top-width:3px}',
+      '.lp-mask.lp-phone .lp-foot button{font-size:34px;padding:18px 8px}',
+      /* 결제창(LLANO_X4)도 휴대폰에서는 1200px 기준으로 키워 실제 휴대폰 크기처럼 보이게 합니다. */
+      'body.lp-phone .x4-pay-mask{padding:40px 20px!important;align-items:flex-start!important}',
+      'body.lp-phone .x4-pay{width:394px!important;max-width:394px!important;margin:0 auto!important;zoom:3.03}',
       '@media print{.lp-mask{display:none!important}}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
@@ -106,7 +135,7 @@
   function html() {
     var c = cfg();
     var off = offRate(c);
-    return '<div class="lp-mask" data-lp="mask">' +
+    return '<div class="lp-mask' + (phoneMode() ? ' lp-phone' : '') + '" data-lp="mask">' +
       '<div class="lp-card" role="dialog" aria-modal="true" aria-labelledby="lpTitle">' +
         '<div class="lp-head">' +
           '<button type="button" class="lp-x" data-lp="x" aria-label="닫기">✕</button>' +
@@ -140,8 +169,21 @@
     '</div>';
   }
 
+  /* 라노는 <meta viewport content="width=1200"> 라서 휴대폰에서는 화면이 축소됩니다.
+     휴대폰·태블릿에서는 팝업을 1200px 기준으로 크게 키워(sheet 형태) 눈에 제대로 들어오게 합니다. */
+  function phoneMode() {
+    try {
+      if (global.screen && global.screen.width && global.screen.width <= 620) return true;
+      if (/Android|iPhone|iPod|iPad|Windows Phone/i.test(navigator.userAgent)) return true;
+      var vv = global.visualViewport;
+      if (vv && vv.scale && vv.scale < 0.75) return true;
+    } catch (e) { /* 무시 */ }
+    return false;
+  }
+
   function mount() {
     css();
+    try { if (phoneMode()) document.body.classList.add('lp-phone'); } catch (e) { /* 무시 */ }
     var old = document.getElementById(MOUNT_ID);
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var box = document.createElement('div');
