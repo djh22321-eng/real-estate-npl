@@ -642,7 +642,8 @@ body::after{content:"";position:fixed;top:-40vh;left:50%;width:140vmax;height:14
   background:conic-gradient(from 0deg, transparent 0deg, rgba(52,211,153,.42) 14deg, transparent 34deg);
   animation:radar 14s linear infinite}
 @keyframes radar{to{transform:rotate(360deg)}}
-.app,header.top,nav.tabs,.dock{position:relative;z-index:1}
+.app,header.top,nav.tabs{position:relative;z-index:1}
+@media(max-width:760px){ #gauge{max-height:250px} #donut{max-height:190px} .gcen .gpct b{font-size:34px} .gcen .gamt{font-size:14px} .dash{gap:9px} }
 .card::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:2;opacity:.55;
   background:
     linear-gradient(var(--mint),var(--mint)) left 7px top 7px/13px 2px no-repeat,
