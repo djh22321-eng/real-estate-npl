@@ -5643,13 +5643,23 @@ body[data-theme="white"] .vhome{background:linear-gradient(150deg,#FFF8E1,#FFFFF
     (VDATA.docs || []).forEach(function(d){ m[d.cat] = (m[d.cat] || 0) + 1; });
     return m;
   }
+  /* 검색은 제목·요약·태그뿐 아니라 본문·복사 원고까지 훑습니다(처음 한 번만 색인) */
+  function vHay(d){
+    if (d._hay) return d._hay;
+    var t = [d.title, d.summary, d.badge, d.flag, d.date, (d.tags || []).join(' '), d.id];
+    if (d.html) t.push(String(d.html).replace(/<[^>]+>/g, ' '));
+    (d.copy || []).forEach(function(c){ t.push(c.label || '', c.text || ''); });
+    (d.assets || []).forEach(function(a){ t.push(a.name || ''); });
+    d._hay = t.join(' ').replace(/\s+/g, ' ').toLowerCase();
+    return d._hay;
+  }
   function vaultFiltered(){
     var q = VQ.trim().toLowerCase();
     return (VDATA.docs || []).filter(function(d){
       if (VCAT !== 'all' && d.cat !== VCAT) return false;
       if (!q) return true;
-      var hay = [d.title, d.summary, d.badge, d.flag, (d.tags || []).join(' '), d.id].join(' ').toLowerCase();
-      return hay.indexOf(q) >= 0;
+      if (q.split(/\s+/).every(function(w){ return vHay(d).indexOf(w) >= 0; })) return true;
+      return false;
     });
   }
   function vaultCard(d){
