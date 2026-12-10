@@ -2343,6 +2343,7 @@ body.satfs{overflow:hidden}
     refresh(true);
     checkSites();
     loadServerSettings();
+    try { cpnLoad(true); } catch (e) { /* 쿠폰 추적표는 참고값 */ }
     armAutoLock();
     armRefresh();
     try { satBoot(); } catch (e){}
@@ -2414,6 +2415,7 @@ body.satfs{overflow:hidden}
   /* ── 탭 ── */
   function showTab(name){
     $$('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
+    if (name === 'links') { try { setTimeout(function(){ if (authed) cpnLoad(); }, 200); } catch (e) { /* 무시 */ } }
     $$('[data-panel]').forEach(function(p){ p.hidden = p.dataset.panel !== name; });
     try { history.replaceState(null, '', name === 'home' ? './' : '#' + name); } catch (e){}
     window.scrollTo({ top:0, behavior:'smooth' });
@@ -5319,8 +5321,6 @@ body.satfs{overflow:hidden}
     try { saved = sessionStorage.getItem(PINKEY) || ''; } catch (e){}
     if (!saved) return;
     tryLogin(saved).then(function(){ PIN = saved; unlock(); }).catch(function(){ try { sessionStorage.removeItem(PINKEY); } catch (e){} });
-    /* 쿠폰 추적표는 로그인 직후 한 번 불러 둡니다(바로가기 탭에서 바로 보이게). */
-    setTimeout(function(){ try { if (authed) cpnLoad(true); } catch (e){} }, 1500);
   })();
 })();
 </script>
