@@ -100,14 +100,24 @@ button{font:inherit;color:inherit}
 .lockcard .foot{margin:14px 0 0;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.6}
 .lock .lockfoot{margin:22px 0 auto;font-size:10.5px;color:#6E8C86;text-align:center;line-height:1.7}
 .lock .lockinst{
-  margin:16px 0 0;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#EAF7F2;
-  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;line-height:1.2;
-  padding:10px 17px;border-radius:99px;cursor:pointer;
+  width:100%;max-width:352px;margin:14px 0 0;display:flex;align-items:center;gap:11px;text-align:left;
+  border:1px solid rgba(212,175,55,.8);background:linear-gradient(135deg,rgba(212,175,55,.34),rgba(16,185,129,.28));
+  color:#FFF6D8;font-family:inherit;letter-spacing:-.01em;line-height:1.2;
+  padding:9px 12px 9px 9px;border-radius:16px;cursor:pointer;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 14px 34px -20px rgba(212,175,55,1),inset 0 1px 0 rgba(255,255,255,.2);
+  animation:instGlow 3.2s ease-in-out infinite;
 }
-.lock .lockinst:active{transform:scale(.97);background:rgba(255,255,255,.16)}
+.lock .lockinst .li-badge{width:40px;height:40px;border-radius:12px;flex:none;overflow:hidden;display:grid;place-items:center;
+  background:#0B4F3F;box-shadow:0 0 0 1px rgba(212,175,55,.6),0 6px 14px -8px rgba(0,0,0,.95)}
+.lock .lockinst .li-badge img{width:100%;height:100%;object-fit:contain;display:block}
+.lock .lockinst .li-tx{flex:1 1 auto;min-width:0}
+.lock .lockinst .li-tx b{display:block;font-size:13px;font-weight:900;color:#FFF6D8}
+.lock .lockinst .li-tx i{display:block;margin-top:3px;font-size:10px;font-style:normal;font-weight:700;color:#CFEBDD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lock .lockinst .li-go{flex:none;font-size:10.5px;font-weight:900;color:#2B2000;background:linear-gradient(135deg,#F2D675,#D4AF37);
+  border-radius:99px;padding:6px 10px;box-shadow:0 4px 12px -6px rgba(0,0,0,.9)}
+.lock .lockinst:active{transform:scale(.98)}
+.lock .lockinst[hidden]{display:none}
 @media(max-height:700px){
   .lock{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .lock .lgmark{width:38px;height:38px;border-radius:12px}
@@ -122,7 +132,10 @@ button{font:inherit;color:inherit}
   .pad button{height:43px;font-size:19px;border-radius:12px}
   .pad button.ok{height:43px;font-size:14px}
   .lockcard .foot{margin-top:9px;font-size:10px;line-height:1.5}
-  .lock .lockinst{margin-top:12px;padding:9px 15px;font-size:12px}
+  .lock .lockinst{margin-top:11px;padding:7px 10px 7px 8px;border-radius:14px}
+  .lock .lockinst .li-badge{width:34px;height:34px;border-radius:10px}
+  .lock .lockinst .li-tx b{font-size:12px}
+  .lock .lockinst .li-tx i{font-size:9.5px}
   .lock .lockfoot{margin-top:13px}
 }
 
@@ -180,13 +193,26 @@ body.standalone header.top{padding-top:calc(9px + env(safe-area-inset-top))}
 .iconbtn svg{width:15px;height:15px;stroke:var(--ink2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .iconbtn.spin svg{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* 「📲 관제실 앱 설치」 — 명함 로고 배지가 붙은 눈에 띄는 설치 아이콘 */
 .inst{
-  border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.1);color:var(--mint2);
-  border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;
-  display:inline-flex;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  position:relative;border:1px solid rgba(212,175,55,.78);border-radius:12px;
+  padding:4px 11px 4px 4px;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:7px;color:#FFF6D8;font-family:inherit;letter-spacing:-.01em;
+  background:linear-gradient(135deg,rgba(212,175,55,.34),rgba(16,185,129,.26));
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  box-shadow:0 0 0 1px rgba(212,175,55,.12),0 8px 22px -12px rgba(212,175,55,.95);
+  animation:instGlow 3.2s ease-in-out infinite;
 }
+.inst .ib{position:relative;width:26px;height:26px;border-radius:8px;flex:none;overflow:hidden;display:grid;place-items:center;
+  background:#0B4F3F;box-shadow:0 0 0 1px rgba(212,175,55,.55),0 4px 10px -6px rgba(0,0,0,.9)}
+.inst .ib img{width:100%;height:100%;object-fit:contain;display:block}
+.inst .lb1{display:block;line-height:1.15}
 .inst .lb2{display:none}
-@media(max-width:560px){ .inst{padding:6px 8px} .inst .lb1{display:none} .inst .lb2{display:inline} .btitle{font-size:14px} .clock{font-size:18px} }
+.inst .dot{position:absolute;top:1px;left:23px;width:8px;height:8px;border-radius:99px;background:#34D399;box-shadow:0 0 8px rgba(52,211,153,.95);border:1px solid rgba(5,15,28,.6)}
+.inst:active{transform:scale(.96)}
+.inst[hidden]{display:none}
+@keyframes instGlow{0%,100%{box-shadow:0 0 0 1px rgba(212,175,55,.12),0 8px 22px -12px rgba(212,175,55,.95)}50%{box-shadow:0 0 0 2px rgba(212,175,55,.42),0 10px 28px -8px rgba(212,175,55,1)}}
+@media(max-width:560px){ .inst{padding:4px 8px 4px 4px;gap:5px} .inst .ib{width:24px;height:24px;border-radius:7px} .inst .lb1{display:none} .inst .lb2{display:block} .btitle{font-size:14px} .clock{font-size:18px} }
 @media(max-width:1440px){ .ecg{max-width:150px} .vbtn .vl{display:none} .vbtn{padding:8px 10px} .pill{padding:4px 8px 4px 6px} .pill b{font-size:10px} .pill span{font-size:9.5px} .clock{font-size:19px} }
 @media(max-width:1560px) and (min-width:761px){
   header.top{flex-wrap:wrap;row-gap:6px}
@@ -700,6 +726,7 @@ body::after{content:"";position:fixed;top:-40vh;left:50%;width:140vmax;height:14
 .music input[type=range].mvol{width:76px;height:4px;margin:0}
 @media(max-width:760px){ .music .mt span{display:none} .music input[type=range].mvol{width:56px} .music{gap:7px;padding:7px 9px} }
 .mvol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:99px;background:#FFF3C4;box-shadow:0 0 10px rgba(212,175,55,.9);border:0}
+.music audio{display:none}
 .meq{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none;opacity:.35}
 .meq i{width:3px;background:var(--gold2);border-radius:2px;height:5px}
 .music.on .meq{opacity:1}
@@ -979,7 +1006,11 @@ body.satfs{overflow:hidden}
     </div>
     <p class="foot">PIN은 서버에서만 확인하며 이 앱 파일 안에는 저장하지 않습니다.<br>입력한 PIN은 앱을 닫으면 지워집니다.</p>
   </div>
-  <button class="lockinst" id="btnInstallLock" type="button"><span aria-hidden="true">📲</span> 휴대폰·PC 앱으로 설치</button>
+  <button class="lockinst" id="btnInstallLock" type="button" aria-label="📲 관제실 앱 설치">
+    <span class="li-badge"><img src="./icons/card-logo.png" alt="라노 LLANO 명함 로고"></span>
+    <span class="li-tx"><b>📲 관제실 앱 설치</b><i>휴대폰 · 노트북 · PC 바탕화면에 자동 설치</i></span>
+    <span class="li-go">설치</span>
+  </button>
   <p class="lockfoot">라노 부동산 · 명운사주 · 라노마켓</p>
 </div>
 
@@ -1024,7 +1055,11 @@ body.satfs{overflow:hidden}
       <button class="iconbtn" id="btnAdmin" aria-label="관리자 모드" title="관리자 모드">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 14H2.5a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 2.6V2.5a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21.4 10h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
-      <button class="inst" id="btnInstall" type="button"><span aria-hidden="true">📲</span> <span class="lb1">앱 설치</span><span class="lb2">설치</span></button>
+      <button class="inst" id="btnInstall" type="button" aria-label="📲 관제실 앱 설치">
+        <span class="ib"><img src="./icons/card-logo.png" alt="라노 LLANO 명함 로고"></span>
+        <i class="dot" aria-hidden="true"></i>
+        <span class="lb1">📲 관제실 앱 설치</span><span class="lb2">📲 앱 설치</span>
+      </button>
       <button class="iconbtn" id="btnRefresh" aria-label="새로고침" title="새로고침">
         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 4v5h-5"/></svg>
       </button>
@@ -1070,6 +1105,7 @@ body.satfs{overflow:hidden}
     <div class="meq" id="mEq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button class="mplay" id="mPlay" type="button" aria-label="재생·정지">▶</button>
     <input class="mvol" id="mVol" type="range" min="0" max="100" value="60" aria-label="음량">
+    <audio id="mAudio" loop preload="none" playsinline></audio>
   </div>
 
   <div class="banner" id="banner" hidden></div>
@@ -3000,132 +3036,117 @@ body.satfs{overflow:hidden}
 
 /* ══════════ 드라이브 뮤직 ══════════ */
   var CH = {
-    russian:{ nm:'러시아 감성', url:'https://nashe1.hostingradio.ru/nashe-128.mp3' },
-    citypop:{ nm:'일본 시티팝', url:'https://listen.moe/fallback' },
-    trot:{ nm:'한국 트로트·가요', url:'https://s5.radio.co/s0a9796fe3/listen' },
-    drive:{ nm:'드라이브 뮤직', url:'https://stream.radioparadise.com/mellow-128' }
+    russian:{ nm:'🇷🇺 러시아 감성', src:'./audio/ru_drive.mp3' },
+    citypop:{ nm:'🇯🇵 일본 시티팝', src:'./audio/jp_citypop.mp3' },
+    trot:{ nm:'🇰🇷 한국 트로트', src:'./audio/kr_trot.mp3' },
+    drive:{ nm:'🚗 드라이브 뮤직', src:'./audio/drive_chill.mp3' }
   };
-  /* 채널별 대체 연주(방송이 막힐 때도 소리가 나도록) — Web Audio */
-  var SYN = {
-    russian:{ ms:430, wave:'sawtooth', notes:[57,60,63,60,55,58,62,58], bass:[45,45,43,43], beat:4, kick:true },
-    citypop:{ ms:320, wave:'triangle', notes:[60,64,67,71,72,71,67,64], bass:[48,53,50,55], beat:4, kick:true },
-    trot:{ ms:390, wave:'square', notes:[62,64,67,69,67,64,62,59], bass:[43,50,43,50], beat:2, kick:true },
-    drive:{ ms:250, wave:'sawtooth', notes:[57,60,64,67,64,60,57,55,60,64,69,67,64,60,57,52], bass:[45,45,41,43], beat:4, kick:true }
-  };
-  var MUS = { ch:'', on:false, el:null, ctx:null, gain:null, timer:null, vol:0.6, fb:false, t0:0 };
+  var CH_ORDER = ['russian','citypop','trot','drive'];
+  var MUS = { ch:'', on:false, el:null, vol:0.6 };
+  var MS_ART = 'https://llano.co.kr/ceo/icons/card-logo.png';
 
-  function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-  function mTone(m, dur, wave, vol){
-    if (!MUS.ctx) return;
-    var t = MUS.ctx.currentTime;
-    var o = MUS.ctx.createOscillator(), g = MUS.ctx.createGain();
-    o.type = wave || 'sine'; o.frequency.value = midiHz(m);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.02, vol || 0.16), t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t + dur + 0.02);
-  }
-  function mKick(){
-    if (!MUS.ctx) return;
-    var t = MUS.ctx.currentTime;
-    var o = MUS.ctx.createOscillator(), g = MUS.ctx.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
-    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-    o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t + 0.2);
-  }
-  function synthStart(key){
-    synthStop();
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
+  function mAudio(){ if (!MUS.el) MUS.el = document.getElementById('mAudio'); return MUS.el; }
+
+  /* ── 차량 블루투스·잠금화면 (Media Session API) ── */
+  function msState(s){ try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = s; } catch (e){} }
+  function msUpdate(){
+    if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+    var c = CH[MUS.ch]; if (!c) return;
     try {
-      MUS.ctx = new AC();
-      MUS.gain = MUS.ctx.createGain();
-      MUS.gain.gain.value = Math.max(0.02, MUS.vol * 0.42);
-      MUS.gain.connect(MUS.ctx.destination);
-    } catch (e){ return false; }
-    var cfg = SYN[key] || SYN.drive, i = 0;
-    MUS.fb = true; MUS.on = true;
-    function step(){
-      var n = cfg.notes[i % cfg.notes.length];
-      mTone(n, (cfg.ms / 1000) * 0.92, cfg.wave, 0.15);
-      if (i % cfg.beat === 0){
-        var b = cfg.bass[(Math.floor(i / cfg.beat)) % cfg.bass.length];
-        mTone(b, (cfg.ms / 1000) * 1.6, 'sine', 0.19);
-        if (cfg.kick) mKick();
-      }
-      if (i % 8 === 4) mTone(n + 12, (cfg.ms / 1000) * 0.5, 'triangle', 0.07);
-      i++;
-    }
-    step();
-    MUS.timer = setInterval(step, cfg.ms);
-    paintMusic();
-    return true;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: c.nm,
+        artist: '라노 CEO 관제실',
+        album: '드라이브 뮤직 · 라노 부동산',
+        artwork: [
+          { src: MS_ART, sizes: '256x256', type: 'image/png' },
+          { src: MS_ART, sizes: '192x192', type: 'image/png' },
+          { src: MS_ART, sizes: '96x96',   type: 'image/png' }
+        ]
+      });
+    } catch (e){}
   }
-  function synthStop(){
-    if (MUS.timer){ clearInterval(MUS.timer); MUS.timer = null; }
-    try { if (MUS.ctx){ MUS.ctx.close(); } } catch (e){}
-    MUS.ctx = null; MUS.gain = null; MUS.fb = false; MUS.on = false;
+  function msInit(){
+    if (!('mediaSession' in navigator)) return;
+    var h = navigator.mediaSession;
+    function set(a, fn){ try { h.setActionHandler(a, fn); } catch (e){} }
+    set('play',  function(){ if (MUS.ch) musPlay(MUS.ch); else musPlay('drive'); });
+    set('pause', function(){ musPause(); });
+    set('stop',  function(){ musStop(); });
+    set('previoustrack', function(){ musStep(-1); });
+    set('nexttrack',     function(){ musStep(1); });
   }
-  function audioStop(){
-    if (MUS.el){
-      try { MUS.el.pause(); MUS.el.removeAttribute('src'); MUS.el.load(); } catch (e){}
-      MUS.el = null;
-    }
-  }
-  function musStop(){
-    audioStop(); synthStop();
-    MUS.on = false; MUS.ch = '';
-    paintMusic();
+
+  function paintMusic(){
+    var bar = document.getElementById('musicBar'); if (!bar) return;
+    var playing = !!(MUS.on && MUS.ch);
+    bar.classList.toggle('on', playing);
+    $$('#mChs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-ch') === MUS.ch); });
+    var p = document.getElementById('mPlay'); if (p) p.textContent = playing ? '❚❚' : '▶';
+    var c = CH[MUS.ch], nw = document.getElementById('mNow');
+    if (nw) nw.textContent = c ? (c.nm + (playing ? ' · 재생 중' : ' · 정지')) : '채널을 고르세요';
+    document.title = playing ? ('▶ ' + c.nm + ' · 라노 CEO 관제실') : '라노 CEO 관제실';
   }
   function musPlay(key){
     var c = CH[key]; if (!c) return false;
-    if (MUS.ch === key && MUS.on){ paintMusic(); return true; }
-    audioStop(); synthStop();
-    MUS.ch = key; MUS.on = false; MUS.fb = false; MUS.t0 = Date.now();
-    var el = new Audio();
-    el.preload = 'none'; el.volume = MUS.vol; el.src = c.url;
-    MUS.el = el;
-    el.addEventListener('playing', function(){
-      if (MUS.ch !== key) return;
-      if (MUS.fb) synthStop();           /* 방송이 늦게 붙으면 대체 연주를 멈추고 방송으로 */
-      MUS.on = true; MUS.fb = false; paintMusic();
-    });
-    el.addEventListener('error', function(){ if (MUS.ch === key && !MUS.fb) synthStart(key); });
-    el.addEventListener('stalled', function(){ setTimeout(function(){ if (MUS.ch === key && !MUS.on && !MUS.fb) synthStart(key); }, 6000); });
+    var el = mAudio(); if (!el) return false;
+    if (MUS.ch !== key || el.getAttribute('data-ch') !== key){
+      el.setAttribute('data-ch', key);
+      el.src = c.src;
+    }
+    MUS.ch = key;
+    el.loop = true; el.volume = MUS.vol;
+    msUpdate();
     var p = null;
     try { p = el.play(); } catch (e){ p = null; }
-    if (p && p.catch) p.catch(function(){ /* 자동재생 차단 — 사용자 버튼을 기다립니다 */ });
-    /* 4초 안에 방송이 붙지 않으면 끊긴 채로 두지 않고 바로 대체 연주를 켭니다.
-       (방송이 늦게라도 붙으면 위 playing 핸들러가 대체 연주를 멈춥니다) */
-    setTimeout(function(){ if (MUS.ch === key && !MUS.on && !MUS.fb) synthStart(key); }, 4000);
+    if (p && p.catch) p.catch(function(){ MUS.on = false; paintMusic(); msState('paused'); });
     paintMusic();
     return true;
   }
+  function musPause(){
+    var el = mAudio();
+    if (el){ try { el.pause(); } catch (e){} }
+    MUS.on = false; paintMusic(); msState('paused');
+  }
+  function musStop(){
+    var el = mAudio();
+    if (el){ try { el.pause(); el.currentTime = 0; } catch (e){} }
+    MUS.on = false; MUS.ch = ''; paintMusic(); msState('none');
+  }
   function musToggle(){
-    if (!MUS.ch) { musPlay('drive'); return; }
-    if (MUS.on){ audioStop(); synthStop(); MUS.on = false; paintMusic(); }
-    else musPlay(MUS.ch);
+    if (!MUS.ch){ musPlay('drive'); return; }
+    if (MUS.on) musPause(); else musPlay(MUS.ch);
   }
-  function paintMusic(){
-    var bar = $('#musicBar'); if (!bar) return;
-    bar.classList.toggle('on', !!MUS.on);
-    $$('#mChs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-ch') === MUS.ch); });
-    $('#mPlay').textContent = MUS.on ? '❚❚' : '▶';
-    var c = CH[MUS.ch];
-    $('#mNow').textContent = c ? (c.nm + (MUS.on ? (MUS.fb ? ' · 대체 연주' : ' · 재생 중') : ' · 정지')) : '채널을 고르세요';
+  function musStep(dir){
+    if (!MUS.ch){ musPlay('drive'); return; }
+    var i = CH_ORDER.indexOf(MUS.ch); if (i < 0) i = 0;
+    var k = CH_ORDER[(i + dir + CH_ORDER.length) % CH_ORDER.length];
+    musPlay(k);
   }
-  $('#mChs').addEventListener('click', function(ev){
+
+  (function initMusic(){
+    var el = mAudio(); if (!el) return;
+    el.volume = MUS.vol;
+    el.addEventListener('playing', function(){ MUS.on = true; paintMusic(); msState('playing'); });
+    el.addEventListener('pause', function(){ if (!MUS.ch) return; MUS.on = false; paintMusic(); msState('paused'); });
+    el.addEventListener('error', function(){
+      if (!MUS.ch) return;
+      MUS.on = false; paintMusic();
+      toast('🎵 음원을 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요');
+    });
+    msInit();
+    paintMusic();
+  })();
+
+  document.getElementById('mChs').addEventListener('click', function(ev){
     var b = ev.target.closest('[data-ch]'); if (!b) return;
     var k = b.getAttribute('data-ch');
-    if (MUS.ch === k && MUS.on){ audioStop(); synthStop(); MUS.on = false; paintMusic(); }
-    else musPlay(k);
+    if (MUS.ch === k && MUS.on) musPause(); else musPlay(k);
   });
-  $('#mPlay').addEventListener('click', musToggle);
-  $('#mVol').addEventListener('input', function(){
+  document.getElementById('mPlay').addEventListener('click', musToggle);
+  document.getElementById('mVol').addEventListener('input', function(){
     var v = Math.max(0, Math.min(100, Number(this.value) || 0)) / 100;
     MUS.vol = v;
-    if (MUS.el) MUS.el.volume = v;
-    if (MUS.gain) MUS.gain.gain.value = Math.max(0, v * 0.42);
+    var el = mAudio(); if (el) el.volume = v;
   });
 
 /* ══════════ 운전 음성 비서 (OpenAI Realtime + 함수 호출) ══════════ */
@@ -3599,8 +3620,7 @@ body.satfs{overflow:hidden}
     if (name === 'set_music_volume'){
       var lv = Math.max(0, Math.min(100, Math.round(Number(args.level) || 0)));
       MUS.vol = lv / 100;
-      if (MUS.el) MUS.el.volume = MUS.vol;
-      if (MUS.gain) MUS.gain.gain.value = Math.max(0, MUS.vol * 0.42);
+      var mel = mAudio(); if (mel) mel.volume = MUS.vol;
       var sl = $('#mVol'); if (sl) sl.value = String(lv);
       vAction('음량 → ' + lv);
       return '음량을 ' + lv + '로 맞췄습니다.';
