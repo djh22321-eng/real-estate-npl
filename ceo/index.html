@@ -474,6 +474,76 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   background:rgba(251,191,36,.12);color:#FCD34D;border:1px solid rgba(251,191,36,.28)}
 .banner[hidden]{display:none}
 
+/* ══════════ 1회용 쿠폰 발급·추적 (2026-12-10) ══════════ */
+.cpn-issue{padding:14px;display:flex;flex-direction:column;gap:11px}
+.cpn-issue .ih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cpn-issue .ih b{font-size:13.5px;font-weight:900}
+.cpn-issue .ih span{font-size:11.5px;color:var(--muted)}
+.cpn-field{display:flex;flex-direction:column;gap:6px}
+.cpn-field label{font-size:11.5px;font-weight:800;color:var(--ink2)}
+.cpn-field input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--line2);
+  border-radius:10px;padding:11px 12px;color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:700}
+.cpn-field input:focus{outline:none;border-color:rgba(52,211,153,.55);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.cpn-field input::placeholder{color:var(--muted);font-weight:600}
+.cpn-issue .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn.gold{background:linear-gradient(135deg,#F2D675,#C9A24B);border-color:transparent;color:#3A2A05;font-weight:900}
+.btn.gold:active{transform:scale(.97)}
+.cpn-issue .tip{font-size:11px;line-height:1.6;color:var(--muted)}
+.cpn-track{margin-top:10px}
+.cpn-track .thd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid var(--line2)}
+.cpn-track .thd b{font-size:13px;font-weight:900}
+.cpn-track .thd .sp{margin-left:auto}
+.cpn-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:11px 13px;border-bottom:1px solid var(--line2)}
+.cpn-tot .t{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:11px;padding:8px 6px;text-align:center}
+.cpn-tot .t em{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}
+.cpn-tot .t b{display:block;margin-top:3px;font-family:'SF Mono',ui-monospace,monospace;font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.cpn-tot .t.on b{color:var(--amber)}
+.cpn-tot .t.done b{color:var(--mint2)}
+.cpn-tot .t.rev b{color:var(--red)}
+.cpn-list{display:flex;flex-direction:column;max-height:520px;overflow:auto}
+.cpn-it{padding:11px 14px;border-top:1px solid var(--line2)}
+.cpn-it:first-child{border-top:0}
+.cpn-it .l1{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.cpn-it .code{font-family:'SF Mono',ui-monospace,monospace;font-size:13.5px;font-weight:800;letter-spacing:.02em;color:var(--gold2)}
+.cpn-it .st{font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.cpn-it .st.active{background:rgba(251,191,36,.15);color:var(--amber)}
+.cpn-it .st.used{background:rgba(52,211,153,.14);color:var(--mint2)}
+.cpn-it .st.reserved{background:rgba(45,212,191,.14);color:var(--teal)}
+.cpn-it .st.revoked{background:rgba(248,113,113,.14);color:var(--red)}
+.cpn-it .who{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ink2);max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpn-it .l2{margin-top:3px;font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 9px}
+.cpn-it .l2 b{color:var(--ink2);font-weight:700}
+.cpn-it .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cpn-it .acts .btn{padding:5px 9px;font-size:11px;border-radius:9px}
+.cpn-empty{padding:20px 14px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+.cpnModal{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-start;justify-content:center;
+  padding:calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+  background:rgba(3,10,18,.82);overflow:auto;backdrop-filter:blur(4px)}
+.cpnModal[hidden]{display:none}
+.cpnSheet{width:min(430px,100%);background:linear-gradient(180deg,#0B2740,#071A2C);border:1px solid rgba(212,175,55,.35);
+  border-radius:18px;box-shadow:0 30px 70px -30px rgba(0,0,0,.9);overflow:hidden}
+.cpnSheet .hd{display:flex;align-items:center;gap:8px;padding:13px 15px;border-bottom:1px solid var(--line2)}
+.cpnSheet .hd b{font-size:13.5px;font-weight:900}
+.cpnSheet .hd button{margin-left:auto;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink2);
+  width:28px;height:28px;border-radius:9px;font-size:13px;font-weight:900;cursor:pointer}
+.cpnSheet .bd{padding:14px 15px 16px}
+.cpnPrev{background:#04101A;border-radius:12px;padding:8px;display:grid;place-items:center}
+.cpnPrev canvas{width:100%;height:auto;border-radius:8px;display:block;box-shadow:0 12px 30px -18px #000}
+.cpnPrev .wait{font-size:12px;color:var(--muted);padding:40px 0}
+.cpnMeta{margin-top:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cpnMeta .code{font-family:'SF Mono',ui-monospace,monospace;font-size:15px;font-weight:800;color:var(--gold2);letter-spacing:.03em}
+.cpnMeta .tag{font-size:10.5px;font-weight:900;color:#FDE68A;background:rgba(253,230,138,.14);border:1px solid rgba(253,230,138,.35);
+  border-radius:99px;padding:2px 8px}
+.cpnMeta .to{font-size:11.5px;color:var(--ink2);font-weight:700}
+.cpnSheet .btns{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.cpnSheet .btns .btn{flex:1 1 auto;justify-content:center;padding:10px;font-size:12px}
+.cpnSheet .tip{margin-top:10px;font-size:11px;line-height:1.65;color:var(--muted)}
+@media(max-width:420px){
+  .cpn-tot{grid-template-columns:repeat(2,1fr)}
+  .cpn-it .who{max-width:100%;margin-left:0;flex-basis:100%}
+  .cpnSheet .btns .btn{flex:1 1 46%}
+}
+
 /* 시간표·큐·상품 (어두운 테마) */
 .tt{display:flex;flex-direction:column}
 .tt .row{display:flex;align-items:center;gap:11px;padding:11px 14px;border-top:1px solid var(--line2)}
@@ -1170,10 +1240,7 @@ body.satfs{overflow:hidden}
   <a class="ps-it" href="https://youtu.be/XxdGz9k_W3M" target="_blank" rel="noopener"><span class="ic">🎬</span><span>홍보영상</span></a>
   <a class="ps-it" href="https://llano.co.kr/og-banner.png" target="_blank" rel="noopener"><span class="ic">🖼️</span><span>썸네일</span></a>
   <span class="ps-div"></span>
-  <button class="ps-it gold" data-act="coupon" data-cp="llano" type="button"><span class="ic">🎟️</span><span>라노 무료권 문구</span></button>
-  <button class="ps-it gold" data-act="coupon" data-cp="saju" type="button"><span class="ic">🎟️</span><span>사주 50%권 문구</span></button>
-  <a class="ps-it" href="https://llano.co.kr/assets/coupon_llano_vip.png" download="라노_무료권_LLANO-VIP-FREE.png" target="_blank" rel="noopener"><span class="ic">⬇️</span><span>라노 무료권 이미지</span></a>
-  <a class="ps-it" href="https://llano.co.kr/assets/coupon_saju_vip.png" download="명운사주_50프로우대권_SAJU-VIP-50.png" target="_blank" rel="noopener"><span class="ic">⬇️</span><span>사주 50%권 이미지</span></a>
+  <button class="ps-it gold" data-act="cpnGo" type="button"><span class="ic">🎟️</span><span>새 쿠폰 발급 · 추적</span></button>
 </aside>
 
 <!-- ══════════ 앱 ══════════ -->
@@ -1631,20 +1698,43 @@ body.satfs{overflow:hidden}
     </div>
     <p class="note">문구는 지금 쓰고 있는 실제 가격(정회원 첫 달 19,000원 · 1건 5,900원 · 명운사주 9,900원)으로 만들어 두었습니다. 가격이 바뀌면 자연에게 말씀해 주세요.</p>
 
-    <div class="sechd" id="coupons"><h2>🎟️ VIP 쿠폰 · 금장 카드</h2><span class="sub">이미지 저장 + 문구 복사 → 카톡·문자로 바로</span></div>
-    <div class="links" style="margin-top:0">
-      <div class="card lk" style="cursor:default">
-        <span class="ic">🎟️</span><span class="tx"><b>라노 무료권 · LLANO-VIP-FREE</b><span>권리분석 리포트 1건 무료 (5,900원 상당) · 1인 1회</span></span>
-        <a class="btn em" href="https://llano.co.kr/assets/coupon_llano_vip.png" download="라노_무료권_LLANO-VIP-FREE.png" target="_blank" rel="noopener">이미지</a>
-        <button class="btn" data-act="coupon" data-cp="llano" type="button">문구 복사</button>
+    <div class="sechd" id="coupons"><h2>🎟️ 쿠폰 발급 · 추적</h2><span class="sub">1회용 고유 일련번호 — 발급할 때마다 새 번호</span></div>
+    <div class="card cpn-issue">
+      <div class="ih"><b>새 일련번호 발급</b><span>누구에게 주는지 적어 두면 추적표에서 바로 보입니다</span></div>
+      <div class="cpn-field">
+        <label for="cpnNote">받는 사람 · 메모 (선택)</label>
+        <input id="cpnNote" type="text" maxlength="60" autocomplete="off" placeholder="예: 홍길동 중개사 · 강남 셀러 · 12/10 부동산카페">
       </div>
-      <div class="card lk" style="cursor:default">
-        <span class="ic">🎟️</span><span class="tx"><b>명운사주 50% 우대권 · SAJU-VIP-50</b><span>AI 상담 4,950원 · A4 리포트 9,500원 · 1인 1회</span></span>
-        <a class="btn em" href="https://llano.co.kr/assets/coupon_saju_vip.png" download="명운사주_50프로우대권_SAJU-VIP-50.png" target="_blank" rel="noopener">이미지</a>
-        <button class="btn" data-act="coupon" data-cp="saju" type="button">문구 복사</button>
+      <div class="btns">
+        <button class="btn gold" type="button" data-act="cpnIssue" data-cp="LN">🎟️ 라노 새 일련번호 발급</button>
+        <button class="btn gold" type="button" data-act="cpnIssue" data-cp="SJ">🎟️ 사주 새 일련번호 발급</button>
       </div>
+      <p class="tip">버튼을 누르면 서버가 <b>새 번호</b>를 만들고, 그 번호와 QR이 박힌 <b>금장 카드 이미지</b>가 바로 나옵니다. 한 번 쓴 번호는 어느 기기에서도 다시 쓸 수 없습니다.</p>
     </div>
-    <p class="note">금장 카드 이미지를 카톡·문자로 보내면 받은 분이 <b>QR을 찍거나 코드를 넣어</b> 바로 씁니다(1인 1회 · 사용기간 2027.3.31까지). 코드 입력은 각 사이트 첫 화면에서 됩니다.</p>
+
+    <div class="card cpn-track" id="cpnTrack">
+      <div class="thd"><b>쿠폰 추적표</b><span class="sp"></span>
+        <button class="btn xs" type="button" data-act="cpnRefresh">새로고침</button>
+      </div>
+      <div class="cpn-tot" id="cpnTot">
+        <div class="t"><em>총 발행</em><b id="cpnTIssued">–</b></div>
+        <div class="t on"><em>미사용</em><b id="cpnTActive">–</b></div>
+        <div class="t done"><em>사용완료</em><b id="cpnTUsed">–</b></div>
+        <div class="t rev"><em>회수</em><b id="cpnTRevoked">–</b></div>
+      </div>
+      <div class="cpn-list" id="cpnList"><div class="cpn-empty">불러오는 중…</div></div>
+    </div>
+
+    <details class="card" style="margin-top:10px;padding:12px 14px">
+      <summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--ink2)">예전에 뿌린 고정 코드 2종 (1인 1회 · 지금은 쓰지 마세요)</summary>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.65">2026-12-10 이전에 배포한 <b>LLANO-VIP-FREE</b>(라노 1건 무료) · <b>SAJU-VIP-50</b>(사주 50%)는 기기당 1회로 아직 동작합니다. 새로 나눠 줄 때는 위에서 <b>새 일련번호</b>를 발급해 주세요.</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <a class="btn em" href="https://llano.co.kr/assets/coupon_llano_vip.png" download="라노_무료권_LLANO-VIP-FREE.png" target="_blank" rel="noopener">옛 라노 무료권 이미지</a>
+          <a class="btn em" href="https://llano.co.kr/assets/coupon_saju_vip.png" download="명운사주_50프로우대권_SAJU-VIP-50.png" target="_blank" rel="noopener">옛 사주 50%권 이미지</a>
+        </div>
+      </div>
+    </details>
 
     <div class="sechd"><h2>관리자 화면</h2><span class="sub">세 사이트의 원래 관리 화면</span></div>
     <div class="links" style="margin-top:0">
@@ -1694,11 +1784,29 @@ body.satfs{overflow:hidden}
     <a class="ps-it" href="https://youtu.be/XxdGz9k_W3M" target="_blank" rel="noopener"><span class="ic">🎬</span><span>홍보 영상 바로 보기</span></a>
     <a class="ps-it" href="https://llano.co.kr/og-banner.png" target="_blank" rel="noopener"><span class="ic">🖼️</span><span>홍보 썸네일 열기</span></a>
     <span class="ps-div" style="width:100%"></span>
-    <button class="ps-it gold" data-act="coupon" data-cp="llano" type="button"><span class="ic">🎟️</span><span>라노 무료권 문구 복사</span></button>
-    <button class="ps-it gold" data-act="coupon" data-cp="saju" type="button"><span class="ic">🎟️</span><span>사주 50%권 문구 복사</span></button>
-    <a class="ps-it" href="https://llano.co.kr/assets/coupon_llano_vip.png" download="라노_무료권_LLANO-VIP-FREE.png" target="_blank" rel="noopener"><span class="ic">⬇️</span><span>라노 무료권 이미지 저장</span></a>
-    <a class="ps-it" href="https://llano.co.kr/assets/coupon_saju_vip.png" download="명운사주_50프로우대권_SAJU-VIP-50.png" target="_blank" rel="noopener"><span class="ic">⬇️</span><span>사주 50%권 이미지 저장</span></a>
+    <button class="ps-it gold" data-act="cpnGo" type="button"><span class="ic">🎟️</span><span>새 쿠폰 발급 · 추적</span></button>
     <p class="pdnote">복사한 문구는 당근·카페·카톡에 그대로 붙여넣으면 됩니다. 가격은 실제 판매 가격과 같습니다.</p>
+  </div>
+</div>
+
+<!-- 1회용 쿠폰 발급 미리보기 -->
+<div class="cpnModal" id="cpnModal" hidden>
+  <div class="cpnSheet" role="dialog" aria-modal="true" aria-label="새 쿠폰 발급">
+    <div class="hd"><b>🎟️ 새 쿠폰이 발급되었습니다</b><button type="button" data-act="cpnClose" aria-label="닫기">✕</button></div>
+    <div class="bd">
+      <div class="cpnPrev" id="cpnPrev"><div class="wait">금장 카드를 그리는 중…</div></div>
+      <div class="cpnMeta">
+        <span class="code" id="cpnCodeText">–</span>
+        <span class="tag">1회용</span>
+        <span class="to" id="cpnToText"></span>
+      </div>
+      <div class="btns">
+        <button class="btn pri" type="button" data-act="cpnSave">📥 이미지 저장</button>
+        <button class="btn em" type="button" data-act="cpnCopyText">💬 카톡 문구 복사</button>
+        <button class="btn" type="button" data-act="cpnCopyCode">🔢 번호 복사</button>
+      </div>
+      <p class="tip" id="cpnTip">이미지를 저장해 카톡·문자로 보내면 받은 분이 <b>QR을 찍거나 번호를 넣어</b> 바로 씁니다. 이 번호는 <b>한 번만</b> 쓸 수 있습니다.</p>
+    </div>
   </div>
 </div>
 
@@ -1904,6 +2012,8 @@ body.satfs{overflow:hidden}
   </div>
 </div>
 
+<script src="qrcode.js?v=1"></script>
+<script src="coupon_card.js?v=1"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
    라노 CEO 관제실 — 모션 관제 · 운전 음성 비서 · 관리자 모드 (2026-12-10)
@@ -3023,6 +3133,211 @@ body.satfs{overflow:hidden}
     }
     return '라노 부동산 — 경매·공매·NPL 권리분석을 한 장으로\n\n부동산 경매를 보다 보면 법원 문서와 등기부, 임차인 관계까지 따져야 해서 막막할 때가 많습니다. 라노는 주소나 사건번호 하나로 실거래가·건축물대장·온비드 공매·경매 정보와 권리분석, 예상 배당까지 한 번에 정리해 드립니다.\n\n① 정회원 첫 달 ' + llanoPrice + '원 — 매일 아침저녁 추천 물건과 회원 전용 권리분석 리포트\n② 1건 리포트 이용권 ' + pass + '원 — 필요한 물건만 골라서\n③ 1건 이용 후 정회원 전환 시 차액 ' + Number(c.llanoUpgrade || 13100).toLocaleString('ko-KR') + '원\n④ 지인 초대하면 정회원 1개월 연장\n\n24시간 무인 접수: https://llano.co.kr\n\n함께 운영하는 명운사주 — 24시간 AI 사주 상담 월 ' + saju + '원, 1:1 상담은 15분·40분·60분으로 예약할 수 있습니다. https://myeongunsaju.com';
   }
+  /* ══════════ 1회용 고유 일련번호 쿠폰 — 발급 · 추적 ══════════ */
+  var CPN = { items: [], totals: null, last: null, loading: false };
+
+  function cpnTime(v){
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).format(d);
+    } catch (e) { return ''; }
+  }
+  function cpnLabelOf(it){
+    if (!it) return '';
+    if (it.type === 'SJ') return '명운사주 50% 우대권';
+    return '라노 권리분석 1건 무료권';
+  }
+  function cpnStatusHTML(st){
+    var label = st === 'used' ? '사용완료' : st === 'revoked' ? '회수' : st === 'reserved' ? '사용중' : '미사용';
+    return '<span class="st ' + esc(st || 'active') + '">' + label + '</span>';
+  }
+  function cpnLinkOf(it){
+    if (it && it.link) return it.link;
+    var code = (it && it.code) || '';
+    return (it && it.type === 'SJ' ? 'https://myeongunsaju.com/' : 'https://llano.co.kr/') + '?coupon=' + encodeURIComponent(code);
+  }
+
+  function cpnLoad(force){
+    if (!authed) return Promise.resolve();
+    if (CPN.loading && !force) return Promise.resolve();
+    CPN.loading = true;
+    var listBox = $('#cpnList');
+    if (listBox && !CPN.items.length) listBox.innerHTML = '<div class="cpn-empty">불러오는 중…</div>';
+    return apiGet('/coupon/list?limit=80', { 'X-Admin-Pin': PIN }).then(function(d){
+      CPN.items = Array.isArray(d.items) ? d.items : [];
+      CPN.totals = d.totals || {};
+      cpnPaint();
+    }).catch(function(e){
+      if (listBox) listBox.innerHTML = '<div class="cpn-empty">추적표를 불러오지 못했습니다 · ' + esc(shortErr(e)) + '</div>';
+    }).then(function(){ CPN.loading = false; });
+  }
+  function cpnPaint(){
+    var t = CPN.totals || {};
+    if ($('#cpnTIssued')) $('#cpnTIssued').textContent = String(t.issued == null ? CPN.items.length : t.issued);
+    if ($('#cpnTActive')) $('#cpnTActive').textContent = String(t.active == null ? '–' : t.active);
+    if ($('#cpnTUsed')) $('#cpnTUsed').textContent = String(t.used == null ? '–' : t.used);
+    if ($('#cpnTRevoked')) $('#cpnTRevoked').textContent = String(t.revoked == null ? '–' : t.revoked);
+    var box = $('#cpnList');
+    if (!box) return;
+    if (!CPN.items.length) {
+      box.innerHTML = '<div class="cpn-empty">아직 발급한 일련번호가 없습니다.<br>위에서 <b>🎟️ 라노 새 일련번호 발급</b>을 눌러 보세요.</div>';
+      return;
+    }
+    box.innerHTML = CPN.items.map(function(it){
+      var when = cpnTime(it.issuedAt);
+      var used = it.status === 'used' || it.status === 'reserved';
+      var line2 = [];
+      if (used && it.usedAt) line2.push('<span><b>사용</b> ' + esc(cpnTime(it.usedAt)) + '</span>');
+      if (it.usedWhere) line2.push('<span>' + esc(it.usedWhere) + '</span>');
+      if (it.orderId && !it.usedWhere) line2.push('<span>접수 ' + esc(it.orderId) + '</span>');
+      return '<div class="cpn-it">' +
+        '<div class="l1"><span class="code">' + esc(it.code) + '</span>' + cpnStatusHTML(it.status) +
+        '<span class="who">' + esc(it.note || cpnLabelOf(it)) + '</span></div>' +
+        '<div class="l2"><span>발급 ' + esc(when) + '</span>' + (line2.length ? ' · ' + line2.join(' · ') : '<span>' + esc(cpnLabelOf(it)) + '</span>') + '</div>' +
+        '<div class="acts">' +
+          '<button class="btn" type="button" data-act="cpnCard" data-code="' + esc(it.code) + '" data-cp="' + esc(it.type) + '">금장 카드</button>' +
+          '<button class="btn" type="button" data-act="cpnCopyText" data-code="' + esc(it.code) + '" data-cp="' + esc(it.type) + '" data-note="' + esc(it.note || '') + '">문구 복사</button>' +
+          (it.status === 'active' ? '<button class="btn danger" type="button" data-act="cpnRevoke" data-code="' + esc(it.code) + '">회수</button>' : '') +
+        '</div></div>';
+    }).join('');
+  }
+
+  function cpnIssue(btn){
+    var type = btn.getAttribute('data-cp') === 'SJ' ? 'SJ' : 'LN';
+    var noteEl = $('#cpnNote');
+    var note = noteEl ? String(noteEl.value || '').trim() : '';
+    if (btn.getAttribute('data-disabled') === '1') return;
+    btn.setAttribute('data-disabled', '1');
+    var orig = btn.textContent;
+    btn.textContent = '발급 중…';
+    apiSend('/coupon/issue', { type: type, count: 1, note: note }).then(function(d){
+      var it = (d.items && d.items[0]) || null;
+      if (!it) throw new Error('발급 결과가 비었습니다');
+      if (noteEl) noteEl.value = '';
+      toast('새 일련번호 ' + it.code + ' 를 발급했습니다');
+      cpnShow(it);
+      cpnLoad(true);
+    }).catch(function(e){
+      toast('발급하지 못했습니다 · ' + shortErr(e), true);
+      if (e && e.status === 401) lockDown();
+    }).then(function(){
+      btn.removeAttribute('data-disabled');
+      btn.textContent = orig;
+    });
+  }
+
+  function cpnShow(it){
+    CPN.last = it;
+    var modal = $('#cpnModal');
+    if (!modal) return;
+    modal.hidden = false;
+    if ($('#cpnCodeText')) $('#cpnCodeText').textContent = it.code;
+    if ($('#cpnToText')) $('#cpnToText').textContent = it.note ? ('→ ' + it.note) : '';
+    var prev = $('#cpnPrev');
+    if (prev) prev.innerHTML = '<div class="wait">금장 카드를 그리는 중…</div>';
+    var draw = (window.CEO_COUPON_CARD && CEO_COUPON_CARD.make)
+      ? CEO_COUPON_CARD.make({ type: it.type, code: it.code, link: cpnLinkOf(it) })
+      : Promise.resolve(null);
+    draw.then(function(canvas){
+      if (!prev) return;
+      prev.innerHTML = '';
+      if (canvas) { prev.appendChild(canvas); CPN.canvas = canvas; }
+      else prev.innerHTML = '<div class="wait">카드를 그리지 못했습니다</div>';
+    });
+  }
+  function cpnOpenPrev(code, type){
+    var it = null;
+    for (var i = 0; i < CPN.items.length; i++) if (CPN.items[i].code === code) { it = CPN.items[i]; break; }
+    if (!it) { toast('쿠폰을 찾지 못했습니다', true); return; }
+    cpnShow(it);
+  }
+  function cpnSaveImage(btn){
+    var canvas = CPN.canvas;
+    if (!canvas) { toast('카드가 아직 준비되지 않았습니다', true); return; }
+    var it = CPN.last || {};
+    var name = (it.type === 'SJ' ? '명운사주_50프로우대권_' : '라노_무료권_') + (it.code || 'coupon') + '.png';
+    try {
+      canvas.toBlob(function(blob){
+        if (!blob) { toast('이미지를 만들지 못했습니다', true); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+        toast('이미지를 저장했습니다 · ' + name);
+      }, 'image/png');
+    } catch (e) { toast('이미지를 저장하지 못했습니다', true); }
+  }
+  function cpnMsgOf(it){
+    var code = (it && it.code) || '';
+    var link = cpnLinkOf(it);
+    if (it && it.type === 'SJ') {
+      return '[명운사주] 정밀 사주풀이 50% VIP 우대권\n\n' +
+        '· 24시간 AI 사주 상담 9,900원 → 4,950원\n' +
+        '· A4 심층 사주풀이 리포트 19,000원 → 9,500원\n\n' +
+        '아래 링크를 누르면 50% 할인이 자동으로 적용됩니다.\n' + link + '\n' +
+        '(링크가 안 열리면 쿠폰 번호 ' + code + ' 를 넣어 주세요)\n' +
+        '※ 1회용(한 번 쓰면 소멸) · 2027년 3월 31일까지 · 다른 할인과 중복 불가';
+    }
+    return '[라노 부동산] 권리분석 리포트 1건 무료 이용권 (5,900원 상당)\n\n' +
+      '주소 하나만 넣으면 실거래가·건축물대장·공매·경매 진행까지 한 장으로 정리해 드립니다.\n' +
+      '아래 링크를 누르면 무료권이 자동으로 적용됩니다.\n' + link + '\n' +
+      '(링크가 안 열리면 쿠폰 번호 ' + code + ' 를 넣어 주세요)\n' +
+      '※ 1회용(한 번 쓰면 소멸) · 2027년 3월 31일까지 · 다른 할인과 중복 불가';
+  }
+  function cpnCopyText(el){
+    var it = null;
+    if (el && el.getAttribute('data-code')) {
+      it = { code: el.getAttribute('data-code'), type: el.getAttribute('data-cp') };
+    } else {
+      it = CPN.last || null;
+    }
+    if (!it) { toast('쿠폰을 먼저 발급해 주세요', true); return; }
+    var txt = cpnMsgOf(it);
+    var ok = function(){ toast('카톡·문자에 붙여넣을 문구를 복사했습니다'); };
+    var fail = function(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); ok();
+      } catch (e) { toast('복사하지 못했습니다 · 화면에서 길게 눌러 복사해 주세요', true); }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fail);
+      else fail();
+    } catch (e) { fail(); }
+  }
+  function cpnCopyCode(){
+    var code = (CPN.last && CPN.last.code) || '';
+    if (!code) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function(){ toast('번호 ' + code + ' 를 복사했습니다'); }, function(){ toast(code); });
+      else toast(code);
+    } catch (e) { toast(code); }
+  }
+  function cpnRevoke(btn){
+    var code = btn.getAttribute('data-code');
+    if (!code) return;
+    if (btn.getAttribute('data-armed') !== '1') {
+      btn.setAttribute('data-armed', '1');
+      btn.textContent = '한 번 더 누르면 회수';
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function(){ btn.removeAttribute('data-armed'); btn.textContent = '회수'; }, 4000);
+      return;
+    }
+    btn.removeAttribute('data-armed');
+    btn.textContent = '회수 중…';
+    apiSend('/coupon/revoke', { code: code }).then(function(d){
+      toast(d.message || (code + ' 회수 완료'));
+      cpnLoad(true);
+    }).catch(function(e){
+      toast('회수하지 못했습니다 · ' + shortErr(e), true);
+    }).then(function(){ btn.textContent = '회수'; });
+  }
+
   /* ── VIP 쿠폰 문구 (카톡·문자로 바로 보내기) ── */
   function couponText(kind){
     if (kind === 'saju'){
@@ -3156,6 +3471,15 @@ body.satfs{overflow:hidden}
     if (act === 'promoClose'){ closePromo(); return; }
     if (act === 'copy'){ copyText(el.getAttribute('data-kind')); return; }
     if (act === 'coupon'){ copyCoupon(el.getAttribute('data-cp')); return; }
+    if (act === 'cpnGo'){ closePromo(); showTab('links'); setTimeout(function(){ var t = $('#coupons'); if (t) t.scrollIntoView({ behavior:'smooth', block:'start' }); cpnLoad(); }, 120); return; }
+    if (act === 'cpnIssue'){ cpnIssue(el); return; }
+    if (act === 'cpnRefresh'){ cpnLoad(); toast('쿠폰 추적표를 새로 불러옵니다'); return; }
+    if (act === 'cpnClose'){ var cm = $('#cpnModal'); if (cm) cm.hidden = true; return; }
+    if (act === 'cpnSave'){ cpnSaveImage(el); return; }
+    if (act === 'cpnCopyText'){ cpnCopyText(el); return; }
+    if (act === 'cpnCopyCode'){ cpnCopyCode(el); return; }
+    if (act === 'cpnCard'){ cpnOpenPrev(el.getAttribute('data-code'), el.getAttribute('data-cp')); return; }
+    if (act === 'cpnRevoke'){ cpnRevoke(el); return; }
     if (act === 'guide'){ openInstall(); return; }
     if (act === 'voice'){ openVoice(); return; }
     if (act === 'admin'){ openAdmin(); return; }
@@ -4995,6 +5319,8 @@ body.satfs{overflow:hidden}
     try { saved = sessionStorage.getItem(PINKEY) || ''; } catch (e){}
     if (!saved) return;
     tryLogin(saved).then(function(){ PIN = saved; unlock(); }).catch(function(){ try { sessionStorage.removeItem(PINKEY); } catch (e){} });
+    /* 쿠폰 추적표는 로그인 직후 한 번 불러 둡니다(바로가기 탭에서 바로 보이게). */
+    setTimeout(function(){ try { if (authed) cpnLoad(true); } catch (e){} }, 1500);
   })();
 })();
 </script>

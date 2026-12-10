@@ -1,9 +1,11 @@
 /* ============================================================================
    LLANO — VIP 쿠폰 자동 인식 (2026-12-10)
    ----------------------------------------------------------------------------
-   · 주소에 ?coupon=LLANO-VIP-FREE 가 있거나, 화면에서 코드를 넣으면
-     서버(llano-api /coupon/verify)에서 검증한 뒤 「권리분석 리포트 1건 무료」로 열립니다.
-   · 1인 1회 — 이 브라우저(기기)에서 한 번만. 이미 쓴 기기는 서버가 거절합니다.
+   · 주소에 ?coupon=LN-XXXX-XXXX(1회용 일련번호) 또는 옛 고정 코드(LLANO-VIP-FREE)가
+     있거나, 화면에서 코드를 넣으면 서버(llano-api /coupon/verify)에서 검증한 뒤
+     「권리분석 리포트 1건 무료」로 열립니다.
+   · 1회용 일련번호는 서버 기록이 최종 판단입니다 — 한 번 쓰면(used) 어느 기기에서도
+     다시 쓸 수 없습니다. 옛 고정 코드만 예전처럼 기기 1회 제한으로 동작합니다.
    · 잠금 해제는 기존 회원 잠금(LLANO_AUTH)의 1건 이용권과 같은 방식으로 동작합니다:
        LLANO_COUPON.allows(addr)  → 이 쿠폰으로 이 물건을 볼 수 있는지
        LLANO_COUPON.consume(addr) → 쿠폰 사용 처리(24시간 재열람 유예)
@@ -20,6 +22,13 @@
   var META = {
     'LLANO-VIP-FREE': { label: '라노 권리분석 리포트 1건 무료 이용권', listPrice: 5900, site: 'llano' }
   };
+  /* 1회용 고유 일련번호 — 관제실에서 발급할 때마다 새로 나오는 번호 (LN-XXXX-XXXX) */
+  var SERIAL_RE = /^(LN|SJ)-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+  function isSerial(v) { return SERIAL_RE.test(norm(v || '')); }
+  function labelOf(code) {
+    var m = META[code];
+    return (m && m.label) || '라노 권리분석 리포트 1건 무료 이용권';
+  }
 
   var CP = { code: '', label: '', kind: '', used: false, addr: '', graceUntil: 0, at: 0, count: 0, site: 'llano' };
 
@@ -84,7 +93,7 @@
     }));
   }
 
-  function active() { return !!(CP.code && META[CP.code]); }
+  function active() { return !!(CP.code && (META[CP.code] || isSerial(CP.code))); }
 
   /* 이 쿠폰으로 이 물건을 볼 수 있는가 — 1건 이용권과 같은 규칙 */
   function allows(addr) {
@@ -107,7 +116,15 @@
     try { if (global.LLANO_AUTH && global.LLANO_AUTH.clipReports) global.LLANO_AUTH.clipReports(); } catch (e) { /* 무시 */ }
     try {
       api('/coupon/redeem', { method: 'POST', body: { code: CP.code, device: deviceId(), addr: CP.addr, product: 'report1' } })
-        .then(function () { try { paint(); } catch (e) { /* 무시 */ } }, function () { /* 오프라인이어도 로컬 기록 유지 */ });
+        .then(function (d) {
+          /* 1회용 번호를 다른 기기에서 먼저 썼다면 이 화면의 열람도 닫습니다. */
+          if (d && d.serial && d.ok === false && d.already) {
+            CP.used = true; CP.addr = ''; CP.graceUntil = 0; save(); paint();
+            try { if (global.LLANO_AUTH && global.LLANO_AUTH.clipReports) global.LLANO_AUTH.clipReports(); } catch (e2) { /* 무시 */ }
+            toast('이 쿠폰은 방금 다른 곳에서 사용되었습니다 · 1회용 쿠폰입니다');
+          }
+          try { paint(); } catch (e3) { /* 무시 */ }
+        }, function () { /* 오프라인이어도 로컬 기록 유지 */ });
     } catch (e) { /* 무시 */ }
     try { document.dispatchEvent(new CustomEvent('llano:coupon', { detail: { code: CP.code, used: true, addr: CP.addr } })); } catch (e) { /* 무시 */ }
     return true;
@@ -182,13 +199,14 @@
     var old = document.getElementById(BAR_ID);
     if (!active()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
     var meta = META[CP.code] || {};
-    var listPrice = meta.listPrice ? String(meta.listPrice).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원' : '';
+    var serial = isSerial(CP.code);
+    var listPrice = meta.listPrice ? String(meta.listPrice).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원' : (serial ? '5,900원' : '');
     var txt;
     if (CP.used) {
       txt = '<b>쿠폰 사용 완료</b> · ' + (CP.addr ? esc(CP.addr) : '오늘 조회한 물건') + '은(는) 오늘까지 다시 보실 수 있습니다. 다른 물건은 정회원·1건 이용권으로 열립니다.';
     } else {
-      txt = '<b>🎁 VIP 무료권이 적용되었습니다</b> — ' + (CP.label || '권리분석 리포트 1건 무료') + (listPrice ? ' (' + listPrice + ' 상당)' : '') +
-        '<span class="lc-code">' + esc(CP.code) + '</span>';
+      txt = '<b>🎁 VIP 무료권이 적용되었습니다</b> — ' + (CP.label || labelOf(CP.code)) + (listPrice ? ' (' + listPrice + ' 상당)' : '') +
+        '<span class="lc-code">' + esc(CP.code) + '</span>' + (serial ? '<span style="margin-left:6px;font-size:11px;font-weight:900;color:#FDE68A">1회용</span>' : '');
     }
     var btns = CP.used
       ? '<button type="button" class="lc-b" data-lc="join">정회원 가입</button>'
@@ -252,13 +270,13 @@
       '<div class="lc-modal" role="dialog" aria-modal="true" aria-label="쿠폰 코드 입력">' +
       '<div class="lc-h">🎁 쿠폰 코드 입력</div>' +
       '<div class="lc-b2">' +
-      '<div>받으신 쿠폰의 코드를 넣으면 <b>권리분석 리포트 1건이 무료</b>로 열립니다.<br>' +
+      '<div>받으신 쿠폰의 <b>일련번호</b>를 넣으면 <b>권리분석 리포트 1건이 무료</b>로 열립니다.<br>' +
       '카톡·문자로 받은 쿠폰 이미지의 QR을 스캔해도 같은 곳으로 옵니다.</div>' +
-      '<input type="text" id="lc-code" autocomplete="off" spellcheck="false" placeholder="LLANO-VIP-FREE" maxlength="24">' +
+      '<input type="text" id="lc-code" autocomplete="off" spellcheck="false" placeholder="LN-XXXX-XXXX" maxlength="24">' +
       '<div class="lc-err" id="lc-err"></div>' +
       '<div class="lc-act"><button type="button" class="lc-go" id="lc-ok">쿠폰 적용하기</button>' +
       '<button type="button" class="lc-close" id="lc-cancel">닫기</button></div>' +
-      '<div class="lc-note">· 쿠폰은 <b>1인 1회</b>만 쓸 수 있습니다(기기 기준).<br>· 사용기간 ' + UNTIL + '까지.</div>' +
+      '<div class="lc-note">· 쿠폰 1장은 <b>한 번만</b> 쓸 수 있습니다(사용 즉시 소멸).<br>· 사용기간 ' + UNTIL + '까지.</div>' +
       '</div></div>';
     mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
     document.body.appendChild(mask);
@@ -268,8 +286,8 @@
     function close() { if (mask.parentNode) mask.parentNode.removeChild(mask); }
     function submit() {
       var code = norm(input.value);
-      if (!code) { err.textContent = '쿠폰 코드를 넣어 주세요.'; input.focus(); return; }
-      if (!META[code]) { err.textContent = '쿠폰 코드를 확인해 주세요. (예: LLANO-VIP-FREE)'; input.focus(); return; }
+      if (!code) { err.textContent = '쿠폰 일련번호를 넣어 주세요.'; input.focus(); return; }
+      if (!META[code] && !isSerial(code)) { err.textContent = '일련번호를 확인해 주세요. (예: LN-4K7P-9QMX)'; input.focus(); return; }
       go.disabled = true; go.textContent = '확인 중…';
       apply(code, { fromModal: true }).then(function (ok) {
         if (ok) close();
@@ -286,9 +304,31 @@
   function apply(code, opt) {
     css();
     var c = norm(code);
-    if (!META[c]) { toast('쿠폰 코드를 확인해 주세요.'); return Promise.resolve(false); }
+    if (!META[c] && !isSerial(c)) { toast('쿠폰 일련번호를 확인해 주세요.'); return Promise.resolve(false); }
     return api('/coupon/verify?code=' + encodeURIComponent(c) + '&device=' + encodeURIComponent(deviceId()))
       .then(function (d) {
+        /* ── 1회용 고유 일련번호 — 서버 기록(status)이 최종 판단 ── */
+        if (d && d.serial) {
+          if (d.error === 'BAD_CODE') { toast('일련번호를 확인해 주세요.'); return false; }
+          if (d.revoked) { toast('회수된 쿠폰입니다 · 발급한 곳에 문의해 주세요'); return false; }
+          if (d.expired) { toast('사용기간이 지난 쿠폰입니다 · ' + UNTIL + '까지였습니다'); return false; }
+          if (d.used) {
+            CP.code = c; CP.label = (d.coupon && d.coupon.label) || labelOf(c); CP.kind = 'free-report';
+            CP.used = true; CP.addr = ''; CP.graceUntil = 0; CP.at = Date.now(); CP.site = 'llano';
+            save(); paint();
+            toast('이미 사용한 쿠폰입니다 · 1회용 쿠폰입니다');
+            return false;
+          }
+          CP.code = c;
+          CP.label = (d.coupon && d.coupon.label) || labelOf(c);
+          CP.kind = 'free-report'; CP.site = 'llano';
+          CP.used = false; CP.addr = ''; CP.graceUntil = 0; CP.at = Date.now();
+          save(); paint();
+          try { if (global.LLANO_AUTH && global.LLANO_AUTH.render) global.LLANO_AUTH.render(); } catch (e) { /* 무시 */ }
+          try { document.dispatchEvent(new CustomEvent('llano:coupon', { detail: { code: CP.code, used: false } })); } catch (e) { /* 무시 */ }
+          toast('🎁 VIP 무료권이 적용되었습니다 · 주소를 조회하면 권리분석 리포트 1건이 열립니다');
+          return true;
+        }
         if (d && d.valid === false && d.error === 'BAD_CODE') { toast('쿠폰 코드를 확인해 주세요.'); return false; }
         if (d && d.expired) { toast('사용기간이 지난 쿠폰입니다 · ' + UNTIL + '까지였습니다'); return false; }
         /* 서버가 「이 기기는 이미 사용」이라고 하면 열어 주지 않습니다(1인 1회). */
@@ -313,8 +353,10 @@
         return true;
       })
       .catch(function () {
+        /* 1회용 일련번호는 서버 확인 없이 열지 않습니다(재사용 방지). 옛 고정 코드만 예전처럼. */
+        if (isSerial(c)) { toast('쿠폰을 확인하지 못했습니다 · 잠시 뒤 다시 시도해 주세요'); return false; }
         /* 서버에 못 닿아도 코드가 맞으면 이 기기 기록으로 열어 둡니다(입금·결제가 없는 무료권). */
-        CP.code = c; CP.label = META[c].label; CP.kind = 'free-report'; CP.site = 'llano';
+        CP.code = c; CP.label = labelOf(c); CP.kind = 'free-report'; CP.site = 'llano';
         CP.used = false; CP.addr = ''; CP.graceUntil = 0; CP.at = Date.now();
         save(); paint();
         toast('🎁 쿠폰이 적용되었습니다 (서버 확인은 나중에 다시 시도합니다)');
