@@ -925,6 +925,34 @@ body.satfs{overflow:hidden}
 .satret em{position:absolute;left:16px;top:-22px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.14em;
   color:#6EE7B7;text-shadow:0 1px 6px rgba(0,0,0,.9);white-space:nowrap}
 @keyframes satPing{0%{transform:scale(.35);opacity:.95}70%{opacity:.12}100%{transform:scale(2.5);opacity:0}}
+/* 📍 내 위치 추적 (GPS follow) */
+.sat-btn.gps{border-color:rgba(96,165,250,.52);background:linear-gradient(160deg,rgba(59,130,246,.28),rgba(7,26,47,.92));color:#E8F3FF}
+.sat-btn.gps.on{border-color:#6EE7B7;background:linear-gradient(135deg,#34D399,#0EA5E9);color:#04231A;
+  box-shadow:0 0 0 2px rgba(52,211,153,.22),0 8px 22px -10px rgba(52,211,153,.95)}
+.satgps{position:absolute;left:0;top:0;z-index:6;width:0;height:0;pointer-events:none;display:none;opacity:0;transition:opacity .2s;will-change:transform}
+.satgps.on{display:block;opacity:1}
+.satgps .acc{position:absolute;border-radius:99px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.42)}
+.satgps .pulse{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:99px;
+  background:radial-gradient(circle,rgba(110,231,183,.6),rgba(52,211,153,0) 70%);animation:gpsPulse 2s infinite ease-out}
+@keyframes gpsPulse{0%{transform:scale(.7);opacity:.9}70%{opacity:.22}100%{transform:scale(4.4);opacity:0}}
+.satgps .dot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:99px;
+  background:radial-gradient(circle at 34% 30%,#DFFCEF,#34D399 62%,#0B8F63);border:2px solid rgba(255,255,255,.94);
+  box-shadow:0 0 0 3px rgba(52,211,153,.3),0 6px 18px -6px rgba(0,0,0,.9)}
+.satgps .dot .arrow{position:absolute;left:50%;top:50%;width:0;height:0;margin-left:-6px;margin-top:-20px;
+  border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:13px solid #34D399;
+  transform-origin:6px 20px;filter:drop-shadow(0 0 5px rgba(52,211,153,.9))}
+.satgpshud{position:absolute;left:10px;bottom:72px;z-index:7;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:6px 10px;border-radius:11px;background:rgba(4,16,30,.88);border:1px solid rgba(52,211,153,.42);
+  box-shadow:0 12px 26px -18px rgba(0,0,0,.95);font-size:10.5px;font-weight:800;color:#DFFCEF;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.satgpshud b{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:#7DF3C8;letter-spacing:.02em}
+.satgpshud b i{width:6px;height:6px;border-radius:99px;background:#34D399;box-shadow:0 0 8px #34D399;animation:bpulse 1.4s infinite}
+.satgpshud span{font-family:'SF Mono',ui-monospace,monospace;color:#EAFBF4;font-variant-numeric:tabular-nums}
+.satgpshud span+span{color:#9FE7CB}
+@media(max-width:760px){
+  .satgpshud{bottom:64px;font-size:9.5px;gap:6px;padding:5px 8px;max-width:calc(100% - 20px)}
+  .sat-hbtns{flex-wrap:wrap;justify-content:flex-end}
+}
 /* 비행 상태 */
 .satfly{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:7;text-align:center;pointer-events:none;
   padding:9px 16px;border-radius:12px;border:1px solid rgba(52,211,153,.3);
@@ -1118,6 +1146,7 @@ body.satfs{overflow:hidden}
         <h2>🛰️ 우주 위성 관제</h2>
         <span class="sat-live"><i></i>3D GLOBE</span>
         <span class="sat-hbtns">
+          <button class="sat-btn sm gps" id="satGpsBtn" type="button">📍 내 위치 추적</button>
           <button class="sat-btn sm" id="satHomeBtn" type="button">🛰️ 우주 시점으로 복귀</button>
           <button class="sat-btn sm ghost" id="satFullBtn" type="button">🔍 전체화면 위성</button>
         </span>
@@ -1143,6 +1172,18 @@ body.satfs{overflow:hidden}
           <span class="dl" id="satTDeal"></span>
         </div>
         <div class="satret" id="satRet" aria-hidden="true"><i></i><i></i><i></i><b></b><em>목표</em></div>
+        <div class="satgps" id="satGps" aria-hidden="true">
+          <span class="acc" aria-hidden="true"></span>
+          <span class="pulse" aria-hidden="true"></span>
+          <span class="dot"><i class="arrow"></i></span>
+        </div>
+        <div class="satgpshud" id="satGpsHud" hidden>
+          <b><i class="live" aria-hidden="true"></i>📍 내 위치 추적</b>
+          <span id="gpsSpd">0 km/h</span>
+          <span id="gpsDir">–</span>
+          <span id="gpsAcc">±– m</span>
+          <span id="gpsPos" class="mono">–</span>
+        </div>
         <div class="satfly" id="satFly" hidden><b id="satFlyT">T-09</b><span id="satFlyS">지구 저궤도 진입</span></div>
         <div class="satfoot">
           <div class="satchips" id="satChips"></div>
@@ -3218,6 +3259,7 @@ body.satfs{overflow:hidden}
       '지시를 받으면 도구를 실행한다: 팝업 켜기·끄기 toggle_popup, 상담 예약 toggle_consult_booking, 목표 매출 set_target_revenue, 화면 열기 open_section, 신규 접수 list_new_orders, 예약 list_bookings, 가격·할인 조건 set_revenue_option, 관리자 모드 open_admin.',
       '도구를 실행하면 결과를 한 문장으로 분명히 확인해 준다. 예: “네, 팝업 껐습니다.”',
       '주소를 위성으로 보여 달라거나 “○○ 위성으로 봐줘”라고 하면 fly_to_satellite 를 부르고, “우주 시점으로 돌아가”라고 하면 satellite_reset 을 부른다. 위성 화면을 열어 달라면 open_section 의 satellite 를 쓴다.',
+      '“내 위치 추적 켜줘”, “내 위치 따라가”, “지금 내가 어디야”라고 하면 toggle_gps_follow 를 on 참으로, “추적 꺼줘/그만 따라와”라고 하면 on 거짓으로 부른다.',
       '절대 하지 않는다: 환불·삭제·정회원 반려·취소 같은 되돌리기 어려운 일을 말로 실행하지 않는다. 그런 요청은 “그건 화면에서 직접 확인하셔야 해요”라고 하고 open_section으로 접수 화면을 열어 준다.',
       '모르는 것은 모른다고 말한다. [참고자료]에 없는 물건·금액·예약을 만들어 내지 않는다.',
       '목록을 읽을 때는 3개까지만 읽고 “나머지는 화면에 있어요”라고 말한다.',
@@ -3242,6 +3284,7 @@ body.satfs{overflow:hidden}
     { type:'function', name:'open_admin', description:'관리자 모드(3사 통합 통제)를 연다.', parameters:{ type:'object', properties:{ tab:{ type:'string', enum:['switch','manage','price','theme','text','pin'] } } } },
     { type:'function', name:'fly_to_satellite', description:'관제실 3D 우주 지구본을 목표 주소로 날아가 고해상도 위성으로 확대한다. "○○ 위성으로 봐줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{ address:{ type:'string', description:'주소·지번·단지명 (예: 신월동 235-12)' } }, required:['address'] } },
     { type:'function', name:'satellite_reset', description:'3D 위성 화면을 우주 시점(지구본)으로 되돌린다.', parameters:{ type:'object', properties:{}, required:[] } },
+    { type:'function', name:'toggle_gps_follow', description:'위성 지도에서 내 위치(휴대폰 GPS)를 실시간으로 추적하는 모드를 켜거나 끈다. "내 위치 추적 켜줘/꺼줘", "지금 내 위치 보여줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 켜기, false 끄기 (생략하면 반전)' } }, required:[] } },
     { type:'function', name:'play_music', description:'운전용 음악을 켠다. 러시아 감성·일본 시티팝·한국 트로트·드라이브 뮤직 중 하나.', parameters:{ type:'object', properties:{ channel:{ type:'string', enum:['russian','citypop','trot','drive'] } }, required:['channel'] } },
     { type:'function', name:'stop_music', description:'음악을 끈다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'set_music_volume', description:'음량을 0~100으로 맞춘다.', parameters:{ type:'object', properties:{ level:{ type:'number' } }, required:['level'] } }
@@ -3601,6 +3644,19 @@ body.satfs{overflow:hidden}
         return ad + ' 위성 화면으로 이동했습니다. 고도 ' + satAltTextNow() + '에서 목표를 고정합니다.';
       });
     }
+    if (name === 'toggle_gps_follow'){
+      var onG = (args.on === undefined || args.on === null) ? !SAT.gps.on : !!args.on;
+      try { satShowCard(); satBoot(); } catch (e){}
+      if (onG){
+        var started = SAT.gps.on ? true : gpsStart();
+        vAction('내 위치 추적 → ' + (started ? '켜짐' : '실패'));
+        if (!started) return '위치 사용이 막혀 있어 추적을 켜지 못했습니다. 브라우저에서 위치를 허용한 뒤 다시 말씀해 주세요.';
+        return '네, 내 위치 추적을 켰습니다. 위치가 확인되는 대로 위성 지도가 따라갑니다.';
+      }
+      gpsStop(true);
+      vAction('내 위치 추적 → 꺼짐');
+      return '내 위치 추적을 꿐습니다.';
+    }
     if (name === 'satellite_reset'){
       satHomeView(true);
       return '우주 시점으로 돌아왔습니다. 지구본이 다시 회전합니다.';
@@ -3770,7 +3826,8 @@ body.satfs{overflow:hidden}
   var SAT_HOME = { center:[127.9, 36.4], zoom:1.7, pitch:14, bearing:-8 };
   var SAT = { booted:false, map:null, ready:false, mode:'orbit', full:false, fb:false, target:null,
               rot:-8, userAt:0, flying:false, flyAt:0, flyDur:0, lockT:0, chipKey:'', frames:0,
-              w:0, h:0, retry:0, autoAt:0 };
+              w:0, h:0, retry:0, autoAt:0,
+              gps:{ on:false, watch:null, last:null, prev:null, first:true, pending:null, want:false } };
   /* 오늘(12/10) 추천 매물 3건 + 나주 오매칭 재검증 필지 — 좌표는 Esri/행안부 주소정보로 실측(2026-12-10) */
   var SAT_PRESETS = [
     { chip:'신월동 235-12', addr:'서울 양천구 신월동 235-12', full:'서울특별시 양천구 신월동 235-12 제5층 제501호',
@@ -3867,6 +3924,7 @@ body.satfs{overflow:hidden}
       satUpdateHud(true);
       satLoop();
       satApplyTarget(SAT.target || SAT_PRESETS[0]);
+      if (SAT.gps.on && SAT.gps.last) gpsApply(SAT.gps.last, true);
     });
     map.on('error', function(e){
       var m = String((e && e.error && e.error.message) || (e && e.error) || '');
@@ -3879,6 +3937,8 @@ body.satfs{overflow:hidden}
     ['dragstart','touchstart','mousedown','wheel'].forEach(function(ev){
       map.on(ev, function(){ SAT.userAt = Date.now(); });
     });
+    /* 지도를 직접 끌면 내 위치 추적은 깔끔히 종료 (프로그램 이동은 dragstart 가 아닙니다) */
+    map.on('dragstart', function(){ if (SAT.gps.on) gpsStop(); });
     map.on('move', function(){ satUpdateHud(); satReticle(); });
     window.addEventListener('resize', function(){ try { map.resize(); } catch (e){} });
   }
@@ -3933,7 +3993,7 @@ body.satfs{overflow:hidden}
         SAT.rot += 0.018; if (SAT.rot > 360) SAT.rot -= 360;
         try { m.setBearing(SAT.rot); } catch (e){}
       }
-      satUpdateHud(); satReticle(); satFlyTick(); satChipsSync();
+      satUpdateHud(); satReticle(); satFlyTick(); satChipsSync(); gpsRender();
       if ((SAT.frames % 90) === 0){
         var st = satEl('satStage');
         if (st && (st.clientWidth !== SAT.w || st.clientHeight !== SAT.h)){
@@ -3945,9 +4005,145 @@ body.satfs{overflow:hidden}
     step();
   }
 
+  /* ── 📍 실시간 내 위치 추적 (GPS follow) ── */
+  var GPS_KO = ['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
+  function gpsDirText(h){
+    if (h == null || isNaN(h)) return '방향 –';
+    var d = ((h % 360) + 360) % 360;
+    return GPS_KO[Math.round(d / 22.5) % 16] + ' ' + Math.round(d) + '°';
+  }
+  function gpsMeters(a, b){
+    var R = 6371000, t = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function gpsBearing(a, b){
+    var t = Math.PI / 180;
+    var y = Math.sin((b.lng - a.lng) * t) * Math.cos(b.lat * t);
+    var x = Math.cos(a.lat * t) * Math.sin(b.lat * t) - Math.sin(a.lat * t) * Math.cos(b.lat * t) * Math.cos((b.lng - a.lng) * t);
+    return (Math.atan2(y, x) / t + 360) % 360;
+  }
+  function gpsPaint(){
+    var g = SAT.gps, b = satEl('satGpsBtn');
+    if (b){
+      b.classList.toggle('on', !!g.on);
+      b.textContent = g.on ? '📍 추적 중' : '📍 내 위치 추적';
+      b.setAttribute('aria-pressed', g.on ? 'true' : 'false');
+    }
+    var mk = satEl('satGps'); if (mk) mk.classList.toggle('on', !!g.on);
+    var hud = satEl('satGpsHud'); if (hud) hud.hidden = !g.on;
+  }
+  function gpsHud(){
+    var f = SAT.gps.last; if (!f) return;
+    var kmh = (f.speed == null || isNaN(f.speed)) ? 0 : Math.max(0, f.speed * 3.6);
+    satSetText('gpsSpd', (kmh >= 10 ? kmh.toFixed(0) : kmh.toFixed(1)) + ' km/h');
+    satSetText('gpsDir', gpsDirText(f.hdg));
+    satSetText('gpsAcc', '±' + Math.round(f.acc || 0) + ' m');
+    satSetText('gpsPos', f.lat.toFixed(5) + ', ' + f.lng.toFixed(5));
+  }
+  function gpsRender(){
+    var g = SAT.gps, mk = satEl('satGps'), m = SAT.map;
+    if (!g.on || !mk || !m || !g.last) return;
+    var p; try { p = m.project([g.last.lng, g.last.lat]); } catch (e){ return; }
+    var w = m.getContainer().clientWidth, h = m.getContainer().clientHeight;
+    var seen = p.x > -80 && p.y > -80 && p.x < w + 80 && p.y < h + 80;
+    mk.style.opacity = seen ? '1' : '0';
+    mk.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)';
+    var ar = mk.querySelector('.arrow');
+    if (ar && g.last.hdg != null) ar.style.transform = 'rotate(' + g.last.hdg.toFixed(0) + 'deg)';
+    var acc = mk.querySelector('.acc');
+    if (acc){
+      var mpp = 156543.03392 * Math.cos(g.last.lat * Math.PI / 180) / Math.pow(2, m.getZoom());
+      var px = Math.max(16, Math.min(420, (g.last.acc || 8) * 2 / Math.max(0.05, mpp)));
+      acc.style.width = px.toFixed(0) + 'px';
+      acc.style.height = px.toFixed(0) + 'px';
+      acc.style.left = (-px / 2).toFixed(0) + 'px';
+      acc.style.top = (-px / 2).toFixed(0) + 'px';
+    }
+  }
+  function gpsApply(f, fly){
+    var m = SAT.map; if (!m || !SAT.ready || !f) return;
+    var g = SAT.gps;
+    SAT.mode = 'gps'; SAT.flying = false; SAT.userAt = Date.now();
+    var first = !!fly;
+    var z = first ? 17.2 : Math.max(m.getZoom(), 16.4);
+    var opt = { center:[f.lng, f.lat], zoom:z, pitch:48, duration:first ? 2400 : 900, essential:true };
+    if (f.hdg != null && !isNaN(f.hdg)) opt.bearing = f.hdg;
+    try { if (first) m.flyTo(opt); else m.easeTo(opt); } catch (e){}
+    if (first) satPad('ground');
+    gpsRender(); gpsHud(); gpsPaint();
+  }
+  function gpsFix(pos){
+    var g = SAT.gps;
+    if (!g.on || !pos || !pos.coords) return;
+    var c = pos.coords;
+    if (c.latitude == null || c.longitude == null) return;
+    var now = pos.timestamp || Date.now();
+    var cur = { lat:c.latitude, lng:c.longitude, acc:c.accuracy || 0, t:now };
+    var spd = (c.speed != null && !isNaN(c.speed)) ? c.speed : null;
+    var hdg = (c.heading != null && !isNaN(c.heading)) ? c.heading : null;
+    if (g.prev){
+      var dt = Math.max(0.2, (now - g.prev.t) / 1000);
+      var d = gpsMeters(g.prev, cur);
+      if (spd == null) spd = d / dt;
+      if (hdg == null && d > 2.5) hdg = gpsBearing(g.prev, cur);
+    }
+    cur.speed = spd; cur.hdg = hdg;
+    g.prev = { lat:cur.lat, lng:cur.lng, t:now };
+    g.last = cur;
+    if (!SAT.map || !SAT.ready){ g.pending = cur; g.first = true; gpsHud(); gpsPaint(); return; }
+    var first = g.first;
+    g.first = false;
+    gpsApply(cur, first);
+    if (first) toast('📍 지금 있는 곳을 위성 지도로 따라갑니다');
+  }
+  function gpsErr(err){
+    var code = err && err.code;
+    var msg = '위치를 가져오지 못했습니다';
+    if (code === 1) msg = '위치 권한이 꺼져 있습니다 · 주소창 옆 자물쇠에서 위치를 허용해 주세요';
+    else if (code === 2) msg = '위치를 확인할 수 없습니다 · 실내라면 창가나 밖에서 다시 시도해 주세요';
+    else if (code === 3) msg = '위치 확인이 늦어지고 있습니다 · 신호가 잡히면 자동으로 따라갑니다';
+    toast(msg, code !== 3);
+    try { window.__ceoErrs.push('gps: ' + code + ' ' + String((err && err.message) || '')); } catch (e){}
+    if (code === 1) gpsStop(true);
+  }
+  function gpsStart(){
+    var g = SAT.gps;
+    if (g.on) return true;
+    if (!navigator.geolocation){ toast('이 브라우저는 위치 기능을 지원하지 않습니다', true); return false; }
+    g.on = true; g.first = true; g.prev = null; g.last = g.pending || null;
+    gpsPaint(); gpsHud();
+    SAT.mode = 'gps'; SAT.flying = false; SAT.userAt = Date.now();
+    try {
+      g.watch = navigator.geolocation.watchPosition(gpsFix, gpsErr,
+        { enableHighAccuracy:true, maximumAge:1500, timeout:20000 });
+    } catch (e){ gpsErr({ code:0, message:String(e) }); return false; }
+    toast('📍 내 위치를 찾는 중입니다');
+    if (!SAT.map || !SAT.ready) toast('위성 지도가 준비되는 대로 내 위치로 이동합니다');
+    return true;
+  }
+  function gpsStop(silent){
+    var g = SAT.gps;
+    if (g.watch != null){ try { navigator.geolocation.clearWatch(g.watch); } catch (e){} }
+    g.watch = null; g.on = false; g.first = true; g.prev = null; g.pending = null;
+    if (SAT.mode === 'gps') SAT.mode = 'ground';
+    var mk = satEl('satGps'); if (mk){ mk.classList.remove('on'); mk.style.opacity = '0'; }
+    gpsPaint();
+    if (!silent) toast('내 위치 추적을 꿨습니다');
+  }
+  function gpsToggle(on){
+    if (on === true) return gpsStart();
+    if (on === false){ gpsStop(); return false; }
+    if (SAT.gps.on){ gpsStop(); return false; }
+    return gpsStart();
+  }
+
   /* ── Fly-To: 우주 → 대한민국 → 수도권 → 지번 ── */
   function satFlyTo(lat, lng, opt){
     opt = opt || {};
+    if (SAT.gps.on) gpsStop(true);
     if (!SAT.map || !SAT.ready){ SAT.autoAt = 1; return; }
     var map = SAT.map;
     var dur = opt.dur || 9400, zEnd = opt.zoom || 17.4, pEnd = (opt.pitch == null ? 50 : opt.pitch);
@@ -4002,6 +4198,7 @@ body.satfs{overflow:hidden}
     satReticle();
   }
   function satHomeView(silent){
+    if (SAT.gps.on) gpsStop(true);
     SAT.mode = 'orbit'; SAT.flying = true;
     satPad('orbit');
     var fly = satEl('satFly'); if (fly) fly.hidden = true;
@@ -4264,6 +4461,8 @@ body.satfs{overflow:hidden}
     satApplyTarget({ label:SAT_PRESETS[0].chip, addr:SAT_PRESETS[0].full, meta:SAT_PRESETS[0].note,
                      deal:SAT_PRESETS[0].deal, lat:SAT_PRESETS[0].lat, lng:SAT_PRESETS[0].lng, tag:'오늘의 1순위' });
     var hb = satEl('satHomeBtn'); if (hb) hb.addEventListener('click', function(){ satHomeView(); });
+    var gb = satEl('satGpsBtn'); if (gb) gb.addEventListener('click', function(){ gpsToggle(); });
+    gpsPaint();
     var fb = satEl('satFullBtn'); if (fb) fb.addEventListener('click', function(){ satFullSet(!SAT.full); });
     var go = satEl('satGo'); if (go) go.addEventListener('click', satSearch);
     var inp = satEl('satAddr');
@@ -4283,6 +4482,7 @@ body.satfs{overflow:hidden}
     try { window.__SAT = SAT; } catch (e){}
   }
   function satSleep(){
+    if (SAT.gps.on) gpsStop(true);
     if (SAT.map){ try { SAT.map.stop(); } catch (e){} }
     SAT.flying = false;
     cancelAnimationFrame(SAT.raf);
