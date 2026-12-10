@@ -2918,6 +2918,195 @@ body[data-theme] #gArcGrad stop:nth-child(2){stop-color:#0EA5E9}
 body[data-theme] #gArcGrad stop:nth-child(3){stop-color:#1D4ED8}
 
 /* ═══ 3안 v2 테마 끝 ═══ */
+/* ═══ 시안 1안 v2 — 컬러 헤더 띠·선명한 글씨 (자동 주입) ═══ */
+/* ══════════════════════════════════════════════════════════════════════════════
+   🎨 시안 1안 v2 — 밝은 카드 유지 + 항목·3사별 진한 컬러 헤더 띠 & 은은한 바탕 구분
+      + 글씨 선명도 보강 (흰 글씨 대비 5:1 이상 · 본문 #0F172A / #334155)
+   대상: ceo/index.html 관제 탭(홈)
+     ① 🔴 지금 이 순간 3장 (신규 가입 / 구매·입금 / 다음 1:1 예약)
+     ② 매출 달성률 · 추이 · 비중 · 실시간 이벤트 · 제어 패널
+     ③ 하단 💰 수익 최적화 조건 3사 카드
+   원칙: 카드의 밝은 바탕과 기존 요소·기능은 그대로 두고, 헤더 띠와 은은한 틴트만 더한다.
+         글씨는 한 단계 진하게 — 띠 위 흰 글씨는 대비 5:1 이상, 본문은 먹색으로.
+   ────────────────────────────────────────────────────────────────────────────── */
+
+/* ── 공통: 카드 상단 3px 무지개 그라데이션 띠는 헤더 띠로 대체 ── */
+body[data-theme] .dash > .card::after,
+body[data-theme] .revwrap > .card::after{display:none}
+/* 헤더 띠 위로 겹쳐 보이던 모서리 괄호 장식은 띠가 칼같이 살도록 걷어낸다 */
+body[data-theme] .dash > .card::before,
+body[data-theme] .revwrap > .card::before{display:none}
+
+/* ══════════ ① 지금 이 순간 — 역할별 컬러 헤더 띠 + 연한 틴트 ══════════ */
+body[data-theme] .live3 .lvc{
+  padding:0;gap:0;overflow:hidden;border-radius:16px;
+  border:1.5px solid #CFE3F3;border-left-width:1.5px;
+  background:#FFFFFF;
+  box-shadow:0 12px 26px -24px rgba(20,64,140,.45);
+}
+body[data-theme] .live3 .lvc:hover{
+  box-shadow:0 18px 32px -26px rgba(20,64,140,.55);
+}
+body[data-theme] .live3 .lvc:active{transform:scale(.995)}
+
+/* 헤더 띠 — 카드 폭 전체를 채우는 굵고 선명한 바 */
+body[data-theme] .live3 .lvc .lh{
+  display:flex;align-items:center;gap:7px;
+  margin:0;padding:9px 14px 10px;
+  font-size:13px;font-weight:900;letter-spacing:.005em;color:#FFFFFF;
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+}
+body[data-theme] .live3 .lvc .lh .ic{font-size:15px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.22))}
+body[data-theme] .live3 .lvc .lh .n{
+  margin-left:auto;padding:2px 8px;border-radius:99px;
+  font-size:11px;font-weight:900;letter-spacing:.02em;
+  color:#FFFFFF;background:rgba(0,0,0,.20);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.46);
+  text-shadow:none;
+}
+
+/* 본문 — 헤더 띠에 맞춰 여백만 다시 잡는다 (요소는 그대로) */
+body[data-theme] .live3 .lvc > .nm{padding:12px 15px 0;font-size:23px;font-weight:900;color:#0F172A}
+body[data-theme] .live3 .lvc > .pd{padding:4px 15px 0;color:#334155;font-weight:600}
+body[data-theme] .live3 .lvc > .mt{padding:8px 15px 0;margin-top:0}
+body[data-theme] .live3 .lvc > .nilmsg{padding:14px 15px 0;color:#0F172A;font-weight:900}
+body[data-theme] .live3 .lvc > .tm{padding:11px 15px 14px;margin-top:auto;font-size:11.5px;line-height:1.45;color:#334155;font-weight:600}
+body[data-theme] .live3 .lvc .amt{font-size:20px;font-weight:900;color:#0F172A}
+body[data-theme] .live3 .lvc .st{padding:3px 10px;font-weight:900}
+body[data-theme] .live3 .lvc .st.wait{color:#7C2D12;background:#FEF0C7;border-color:#E8C88F}
+body[data-theme] .live3 .lvc .st.ok{color:#065F46;background:#D9F7EA;border-color:#9EDCC2}
+body[data-theme] .live3 .lvc .st.run{color:#0C4A6E;background:#DDEEFB;border-color:#A9D3EE}
+body[data-theme] .live3 .lvc .st.none{color:#334155;background:#EDF3F9;border-color:#D2E0EC}
+
+/* 👤 신규 가입자 — 스카이블루 (헤더 #0369A1 · 흰 글씨 대비 5.9:1) */
+body[data-theme] .live3 .lvc.join{background:#F0F9FF;border-color:#BAE6FD}
+body[data-theme] .live3 .lvc.join .lh{background:#0369A1}
+/* 💳 구매·입금 진행 — 앰버 (헤더 #B45309 · 흰 글씨 대비 5.0:1) */
+body[data-theme] .live3 .lvc.pay{background:#FFFBEB;border-color:#F6DEA6}
+body[data-theme] .live3 .lvc.pay .lh{background:#B45309}
+/* 📅 다음 1:1 예약 — 에메랄드 (헤더 #047857 · 흰 글씨 대비 5.5:1) */
+body[data-theme] .live3 .lvc.book{background:#ECFDF5;border-color:#B0E9D5}
+body[data-theme] .live3 .lvc.book .lh{background:#047857}
+
+/* 비어 있는 카드도 역할 색은 유지하되 바탕만 한 단계 죽인다 */
+body[data-theme] .live3 .lvc.nil{box-shadow:none}
+body[data-theme] .live3 .lvc.nil.join{background:#F5FBFF}
+body[data-theme] .live3 .lvc.nil.pay{background:#FFFDF5}
+body[data-theme] .live3 .lvc.nil.book{background:#F6FEFB}
+
+/* ══════════ ② 계기판 카드 — 진한 오션/코발트 헤더 띠 ══════════ */
+body[data-theme] .dash > .card{border-radius:16px;overflow:hidden}
+body[data-theme] .dash > .card > .chd{
+  margin:0;padding:10px 14px;min-height:42px;
+  background:linear-gradient(90deg,#1A3FC0 0%,#0369A1 100%);
+  border-bottom:1px solid rgba(255,255,255,.14);
+}
+body[data-theme] .dash > .card > .chd h2{
+  color:#FFFFFF;font-size:13px;font-weight:900;letter-spacing:.005em;
+  text-shadow:0 1px 2px rgba(0,0,0,.26);
+}
+body[data-theme] .dash > .card > .chd .right{margin-left:auto}
+body[data-theme] .dash > .card > .chd .livechip{
+  background:rgba(0,0,0,.20);border:1px solid rgba(255,255,255,.52);color:#FFFFFF;
+  letter-spacing:.1em;font-weight:900;text-shadow:0 1px 1px rgba(0,0,0,.28);
+}
+body[data-theme] .dash > .card > .chd .livechip i{
+  background:#7DD3FC;box-shadow:0 0 6px rgba(125,211,252,.95);animation:none;
+}
+body[data-theme] .dash > .card > .chd .seg span{
+  background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.42);color:#FFFFFF;font-weight:800;
+}
+body[data-theme] .dash > .card > .chd .seg span.on{
+  background:#FFFFFF;border-color:#FFFFFF;color:#1D3FBF;font-weight:900;
+}
+
+/* 본문 숫자·라벨은 진한 먹색으로 확실하게 */
+body[data-theme] .dash .estat{padding:14px 12px;background:#FFFFFF}
+body[data-theme] .dash .estat .t span{font-size:18px;font-weight:900;color:#0F172A}
+body[data-theme] .dash .estat .t span.gold{color:#8A4B06}
+body[data-theme] .dash .estat .t b{font-size:11px;font-weight:800;color:#334155}
+body[data-theme] .dash .estats{background:#E7EFFA;border-top:1px solid #E7EFFA;border-bottom:1px solid #E7EFFA}
+body[data-theme] .dash .gcen .gpct b{font-size:44px;color:#0B2A55}
+body[data-theme] .dash .gcen .gamt{font-size:18px;font-weight:900;color:#0F172A}
+body[data-theme] .dash .gcen .gamt b{font-weight:900;color:#0F172A}
+body[data-theme] .dash .gcen .gsub{color:#334155;font-weight:700}
+body[data-theme] .dash .gcen .gsub b{color:#0F172A;font-weight:900}
+body[data-theme] .dash .gfoot{color:#334155;font-weight:600}
+body[data-theme] .dash .gfoot b{color:#0369A1;font-weight:900}
+body[data-theme] .dash .dcen b{font-size:21px;font-weight:900;color:#0F172A}
+body[data-theme] .dash .dcen span{color:#334155;font-weight:700}
+body[data-theme] .dash .slhd b{font-size:17px;font-weight:900;color:#0369A1}
+body[data-theme] .dash .slhd{color:#0F172A;font-weight:800}
+body[data-theme] .dash .legend{padding-top:10px;color:#0F172A;font-weight:700}
+body[data-theme] .dash .swnote{padding-top:10px;color:#334155;font-weight:600}
+body[data-theme] .dash .cfoot{color:#334155;font-weight:600}
+body[data-theme] .dash .swrow .swl{color:#0F172A;font-weight:800}
+body[data-theme] .dash .swrow .swl b{color:#0369A1;font-weight:900}
+body[data-theme] .dash .slscale{color:#334155;font-weight:700}
+body[data-theme] .dash .erow .who{color:#0F172A;font-weight:800}
+body[data-theme] .dash .erow .kind{color:#334155;font-weight:700}
+body[data-theme] .dash .erow .amt{color:#0369A1;font-weight:900}
+body[data-theme] .dash .erow .tm{color:#334155;font-weight:600}
+body[data-theme] .dash .dlegend{color:#0F172A;font-weight:700}
+
+/* ══════════ ③ 수익 최적화 조건 3사 — 사업 고유 진한 헤더 띠 + 은은한 틴트 ══════════ */
+body[data-theme] .revwrap > .card{
+  border-radius:16px;overflow:hidden;padding:0 0 10px;
+}
+body[data-theme] .revwrap > .card > .revhd{
+  margin:0;padding:11px 14px;
+  color:#FFFFFF;border-radius:0;
+}
+body[data-theme] .revwrap .revhd .ic{
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.42);
+  width:28px;height:28px;border-radius:9px;
+}
+body[data-theme] .revwrap .revhd b{
+  color:#FFFFFF;font-size:13px;font-weight:900;
+  text-shadow:0 1px 2px rgba(0,0,0,.26);
+}
+body[data-theme] .revwrap .revhd a{
+  color:#FFFFFF;border:1px solid rgba(255,255,255,.62);
+  background:rgba(0,0,0,.16);font-weight:800;
+  text-shadow:0 1px 1px rgba(0,0,0,.22);
+}
+body[data-theme] .revwrap .revrow .nm{color:#334155;font-weight:800}
+body[data-theme] .revwrap .revrow .vl{font-size:12.5px;font-weight:900;color:#0F172A}
+body[data-theme] .revwrap .revrow .vl.gold{color:#8A4B06}
+body[data-theme] .revwrap .revrow .fix{color:#334155;font-weight:800;background:#EAF1F8}
+body[data-theme] .revwrap .revrow .tg2{color:#0F172A;background:#FFFFFF;border-color:#C9D8E6;font-weight:900}
+body[data-theme] .revwrap .revrow .tg2.on{
+  color:#FFFFFF;background:linear-gradient(135deg,#0369A1,#075985);border-color:transparent;
+}
+body[data-theme] .revwrap .revrow{padding:7px 8px}
+body[data-theme] .revwrap .revfoot{padding-top:8px;font-weight:700;color:#334155}
+body[data-theme] .revwrap .revfoot b{color:#0F172A}
+
+/* 🏠 라노 부동산 — 진녹색 + 세이지 민트 */
+body[data-theme] .revwrap > [data-rev="llano"]{background:#F0FDF4;border-color:#C6EBD6}
+body[data-theme] .revwrap > [data-rev="llano"] > .revhd{background:#065F46}
+body[data-theme] .revwrap > [data-rev="llano"] .revrow:hover{background:#DFF5E8}
+/* 🔮 명운사주 — 딥 퍼플/인디고 + 라벤더 */
+body[data-theme] .revwrap > [data-rev="saju"]{background:#F5F3FF;border-color:#DDD3FB}
+body[data-theme] .revwrap > [data-rev="saju"] > .revhd{background:#5B21B6}
+body[data-theme] .revwrap > [data-rev="saju"] .revrow:hover{background:#EAE3FE}
+/* 🛍️ 라노마켓 — 로얄/오션 블루 + 아이스블루 */
+body[data-theme] .revwrap > [data-rev="shop"]{background:#EFF6FF;border-color:#CBDDFB}
+body[data-theme] .revwrap > [data-rev="shop"] > .revhd{background:#1D4ED8}
+body[data-theme] .revwrap > [data-rev="shop"] .revrow:hover{background:#E1EBFD}
+
+/* ── 좁은 화면에서도 헤더 띠는 그대로 ── */
+@media(max-width:760px){
+  body[data-theme] .live3 .lvc .lh{padding:8px 12px 9px;font-size:12.5px}
+  body[data-theme] .live3 .lvc > .nm{font-size:21px}
+  body[data-theme] .live3 .lvc > .tm{font-size:11px}
+  body[data-theme] .dash > .card > .chd{padding:9px 12px;min-height:40px}
+  body[data-theme] .dash > .card > .chd h2{font-size:12.5px}
+  body[data-theme] .revwrap > .card > .revhd{padding:10px 12px}
+  body[data-theme] .revwrap .revrow .vl{font-size:12px}
+}
+
+/* ═══ 시안 1안 v2 끝 ═══ */
 </style>
 </head>
 <body data-theme="ocean" data-accent="mint">
