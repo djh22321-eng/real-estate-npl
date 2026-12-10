@@ -27,7 +27,11 @@
   --glow:0 0 0 1px rgba(52,211,153,.10), 0 18px 44px -30px rgba(0,0,0,.9);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow-x:hidden}
+html,body{margin:0;padding:0}
+/* 2026-12-10 : 모바일 세로 스크롤 복구
+   · 예전 body{overscroll-behavior-y:contain} 이 터치 스크롤 연쇄를 막아 화면이 내려가지 않았습니다.
+   · body 를 스크롤 컨테이너로 만들지 않도록 overflow-x:clip (구형 브라우저는 html 쪽 hidden 으로 대신). */
+html{overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   background:
     radial-gradient(1100px 620px at 8% -8%, rgba(6,95,70,.55), transparent 62%),
@@ -37,7 +41,9 @@ body{
   color:var(--ink);
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
-  overscroll-behavior-y:contain; min-height:100vh;
+  overflow-x:clip; overflow-y:visible;
+  overscroll-behavior-y:auto; -webkit-overflow-scrolling:touch;
+  min-height:100vh;
 }
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
@@ -795,6 +801,153 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
 .aprev b{display:block;font-size:13px;font-weight:900;color:var(--mint2)}
 .aprev span{display:block;margin-top:4px;font-size:11.5px;color:var(--ink2);line-height:1.5}
 .anote{font-size:10.5px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+
+/* ══════════ 3D 우주 위성 관제 (MapLibre Globe · Esri World Imagery · 2026-12-10) ══════════ */
+.satcard{margin-top:10px}
+.satcard .chd{padding:12px 14px 8px;align-items:center;flex-wrap:wrap;row-gap:6px}
+.satcard .chd h2{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.sat-live{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:900;letter-spacing:.12em;
+  color:#7DF3C8;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);border-radius:99px;padding:3px 8px}
+.sat-live i{width:5px;height:5px;border-radius:99px;background:var(--mint);box-shadow:0 0 8px var(--mint);animation:bpulse 1.6s infinite}
+.sat-hbtns{margin-left:auto;display:flex;align-items:center;gap:5px}
+.sat-btn{border:1px solid rgba(52,211,153,.34);background:linear-gradient(160deg,rgba(16,185,129,.18),rgba(7,26,47,.92));
+  color:#D9FFF2;border-radius:9px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:4px}
+.sat-btn:active{transform:scale(.97)}
+.sat-btn.sm{font-size:10.5px;padding:5px 8px}
+.sat-btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--ink2)}
+.satbar{display:flex;gap:6px;padding:0 14px 9px}
+.satbar input{flex:1;min-width:0;border:1px solid rgba(52,211,153,.26);background:rgba(4,16,30,.9);color:var(--ink);
+  border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;font-family:inherit}
+.satbar input::placeholder{color:#6E8CA3;font-weight:600}
+.satbar input:focus{outline:none;border-color:rgba(52,211,153,.62);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.satbar button{border:0;border-radius:10px;padding:0 15px;font-size:12px;font-weight:900;color:#04231A;cursor:pointer;
+  font-family:inherit;background:linear-gradient(135deg,#6EE7B7,#10B981);box-shadow:0 8px 20px -12px rgba(16,185,129,.95);white-space:nowrap}
+.satbar button[disabled]{opacity:.6}
+.satstage{position:relative;height:430px;overflow:hidden;isolation:isolate;background:#03060f;border-top:1px solid rgba(52,211,153,.14)}
+.satstage.fs{position:fixed;inset:0;z-index:95;height:100vh!important;border:0}
+body.satfs{overflow:hidden}
+/* 별빛 — 지구 바깥(투명 배경)으로만 보입니다 */
+.satstars{position:absolute;inset:-8%;z-index:0;pointer-events:none;opacity:1;animation:satTw 11s ease-in-out infinite alternate;
+  background:
+    radial-gradient(1.3px 1.3px at 8% 14%, rgba(255,255,255,.95), transparent 60%),
+    radial-gradient(2.2px 2.2px at 23% 8%, rgba(255,255,255,.95), transparent 62%),
+    radial-gradient(1.9px 1.9px at 71% 12%, rgba(255,255,255,.9), transparent 62%),
+    radial-gradient(2px 2px at 44% 66%, rgba(255,255,255,.85), transparent 62%),
+    radial-gradient(1.8px 1.8px at 86% 26%, rgba(255,255,255,.9), transparent 62%),
+    radial-gradient(1.9px 1.9px at 36% 90%, rgba(255,255,255,.8), transparent 62%),
+    radial-gradient(1.1px 1.1px at 19% 63%, rgba(214,238,255,.85), transparent 60%),
+    radial-gradient(1.6px 1.6px at 27% 31%, rgba(255,255,255,.92), transparent 60%),
+    radial-gradient(1.1px 1.1px at 34% 78%, rgba(200,230,255,.75), transparent 60%),
+    radial-gradient(1.4px 1.4px at 42% 12%, rgba(255,255,255,.88), transparent 60%),
+    radial-gradient(1.1px 1.1px at 51% 52%, rgba(220,240,255,.8), transparent 60%),
+    radial-gradient(1.7px 1.7px at 58% 86%, rgba(255,255,255,.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 66% 24%, rgba(214,238,255,.85), transparent 60%),
+    radial-gradient(1.1px 1.1px at 73% 68%, rgba(255,255,255,.78), transparent 60%),
+    radial-gradient(1.5px 1.5px at 81% 38%, rgba(255,255,255,.92), transparent 60%),
+    radial-gradient(1.1px 1.1px at 88% 80%, rgba(200,230,255,.75), transparent 60%),
+    radial-gradient(1.3px 1.3px at 94% 18%, rgba(255,255,255,.88), transparent 60%),
+    radial-gradient(1.1px 1.1px at 15% 92%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1.2px 1.2px at 62% 45%, rgba(255,255,255,.72), transparent 60%),
+    radial-gradient(1.1px 1.1px at 45% 88%, rgba(214,238,255,.7), transparent 60%),
+    radial-gradient(1.4px 1.4px at 5% 44%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1.1px 1.1px at 97% 62%, rgba(255,255,255,.72), transparent 60%),
+    radial-gradient(1.2px 1.2px at 77% 6%, rgba(255,255,255,.78), transparent 60%),
+    #03060f}
+.satstars:after{content:"";position:absolute;inset:0;animation:satTw2 7.5s ease-in-out infinite alternate;
+  background:
+    radial-gradient(1px 1px at 22% 48%, rgba(255,255,255,.9), transparent 60%),
+    radial-gradient(1px 1px at 38% 5%, rgba(255,255,255,.85), transparent 60%),
+    radial-gradient(1px 1px at 55% 33%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1px 1px at 69% 91%, rgba(255,255,255,.85), transparent 60%),
+    radial-gradient(1px 1px at 84% 56%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1px 1px at 12% 75%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(1px 1px at 91% 33%, rgba(255,255,255,.8), transparent 60%)}
+@keyframes satTw{0%{opacity:.72}100%{opacity:1}}
+@keyframes satTw2{0%{opacity:.85}100%{opacity:.25}}
+#satMap{position:absolute;inset:0;z-index:1;background:transparent}
+#satMap .maplibregl-canvas{outline:none}
+#satMap .maplibregl-ctrl-attrib,#satMap .maplibregl-ctrl-bottom-right{display:none!important}
+.sat-credit{position:absolute;right:8px;bottom:5px;z-index:6;font-size:8.5px;font-weight:700;color:rgba(180,205,225,.55);
+  pointer-events:none;letter-spacing:.02em}
+/* 텔레메트리 */
+.sathud{position:absolute;left:9px;top:9px;z-index:6;display:grid;grid-template-columns:auto minmax(64px,auto);gap:1px 7px;
+  padding:7px 9px;border:1px solid rgba(52,211,153,.24);border-radius:9px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(4,18,32,.84),rgba(4,12,24,.62));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  font-family:'SF Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.02em}
+.sathud b{color:#6F8FA8;font-weight:700}
+.sathud span{color:#E9FFF7;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.sathud .ok{color:#6EE7B7}
+/* 목표 카드 */
+.sattarget{position:absolute;right:9px;top:9px;z-index:6;max-width:min(280px,58%);padding:8px 10px;border-radius:10px;
+  border:1px solid rgba(52,211,153,.26);background:linear-gradient(160deg,rgba(4,18,32,.86),rgba(4,12,24,.66));
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);text-align:right}
+.sattarget .lb{font-size:8.5px;font-weight:900;letter-spacing:.16em;color:#6EE7B7;display:block}
+.sattarget b{display:block;font-size:12px;font-weight:900;color:#F2FFFA;margin-top:1px;line-height:1.25}
+.sattarget .ad{display:block;font-size:9.5px;color:#9FB6C8;margin-top:2px;line-height:1.35;word-break:keep-all}
+.sattarget .mt{display:block;font-size:9.5px;color:#7E96AE;margin-top:3px}
+.sattarget .dl{display:block;font-size:10px;font-weight:800;color:var(--gold2);margin-top:2px}
+/* 펄스 레이더 타겟 */
+.satret{position:absolute;left:0;top:0;z-index:5;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
+.satret.on{opacity:1}
+.satret i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:1.6px solid rgba(110,231,183,.92);
+  box-shadow:0 0 18px rgba(16,185,129,.55) inset;animation:satPing 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+.satret i:nth-child(2){animation-delay:.8s}
+.satret i:nth-child(3){animation-delay:1.6s}
+.satret b{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:99px;background:#E9FFF7;box-shadow:0 0 12px #6EE7B7,0 0 4px #fff}
+.satret em{position:absolute;left:16px;top:-22px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.14em;
+  color:#6EE7B7;text-shadow:0 1px 6px rgba(0,0,0,.9);white-space:nowrap}
+@keyframes satPing{0%{transform:scale(.35);opacity:.95}70%{opacity:.12}100%{transform:scale(2.5);opacity:0}}
+/* 비행 상태 */
+.satfly{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:7;text-align:center;pointer-events:none;
+  padding:9px 16px;border-radius:12px;border:1px solid rgba(52,211,153,.3);
+  background:linear-gradient(160deg,rgba(4,18,32,.78),rgba(4,12,24,.5));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.satfly b{display:block;font-family:'SF Mono',ui-monospace,monospace;font-size:19px;font-weight:700;color:#9BFFDB;letter-spacing:.06em;
+  text-shadow:0 0 18px rgba(52,211,153,.7)}
+.satfly span{display:block;font-size:10.5px;font-weight:800;color:#BFE7D8;margin-top:2px;letter-spacing:.02em}
+.satfly.lock b{color:#FFF3C4;text-shadow:0 0 18px rgba(212,175,55,.8)}
+.satfly.lock span{color:var(--gold2)}
+/* 하단 칩 + 바로가기 */
+.satfoot{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;
+  padding:9px 10px 11px;pointer-events:none;
+  background:linear-gradient(0deg,rgba(3,8,16,.9) 0%,rgba(3,8,16,.62) 55%,rgba(3,8,16,0) 100%)}
+.satchips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;pointer-events:auto;padding:1px}
+.satchips::-webkit-scrollbar{display:none}
+.satchips button{flex:none;border:1px solid rgba(52,211,153,.3);background:rgba(6,24,40,.86);color:#CFE9DE;border-radius:99px;
+  padding:6px 11px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.satchips button.on{border-color:rgba(110,231,183,.85);background:linear-gradient(135deg,rgba(16,185,129,.42),rgba(6,24,40,.9));color:#EFFFF8}
+.satchips button.q{border-style:dashed;border-color:rgba(212,175,55,.4);color:#F2E2AE}
+.satactions{display:flex;gap:4px;flex:none;pointer-events:auto}
+.satactions a,.satactions button{border:1px solid var(--line2);background:rgba(6,24,40,.88);color:#DDEBF5;border-radius:8px;
+  padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;text-decoration:none;
+  -webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.satactions a:active{transform:scale(.97)}
+.satactions a.nv{border-color:rgba(3,199,90,.45);color:#9DF7C4}
+.satactions a.kk{border-color:rgba(254,229,0,.38);color:#FFF3A8}
+.satactions a.ln{border-color:rgba(52,211,153,.45);color:#9BFFDB}
+/* 대체 화면 (WebGL 실패·CDN 차단) */
+.satfb{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:18px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,rgba(10,37,64,.92),rgba(3,8,16,.97))}
+.satfb b{font-size:13px;font-weight:900;color:#EAF4FF}
+.satfb p{margin:0;font-size:11.5px;color:#9FB6C8;line-height:1.55;max-width:420px}
+.satfb img{width:100%;max-width:460px;border-radius:10px;border:1px solid rgba(52,211,153,.24);display:block}
+.satfb .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+@media(max-width:760px){
+  .satstage{height:330px}
+  .satcard .chd{padding:11px 12px 7px}
+  .satcard .chd h2{font-size:12px}
+  .sat-hbtns{width:100%;margin-left:0;justify-content:flex-end}
+  .satbar{padding:0 12px 8px}
+  .sathud{font-size:9px;padding:6px 7px;grid-template-columns:auto minmax(52px,auto);gap:1px 5px}
+  .sattarget{max-width:60%;padding:6px 8px}
+  .sattarget b{font-size:11px}
+  .sattarget .ad{font-size:8.5px}
+  .sattarget .dl{font-size:9px}
+  .satfoot{flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 9px}
+  .satactions{justify-content:flex-end}
+  .satfly b{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -923,6 +1076,46 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
   <main>
   <!-- ══════════ 관제 ══════════ -->
   <section data-panel="home">
+    <!-- ══════════ 3D 우주 위성 관제 (2026-12-10) ══════════ -->
+    <div class="card satcard" id="satCard">
+      <div class="chd">
+        <h2>🛰️ 우주 위성 관제</h2>
+        <span class="sat-live"><i></i>3D GLOBE</span>
+        <span class="sat-hbtns">
+          <button class="sat-btn sm" id="satHomeBtn" type="button">🛰️ 우주 시점으로 복귀</button>
+          <button class="sat-btn sm ghost" id="satFullBtn" type="button">🔍 전체화면 위성</button>
+        </span>
+      </div>
+      <div class="satbar">
+        <input id="satAddr" type="search" inputmode="search" autocomplete="off" placeholder="주소·지번·단지명으로 위성 줌인 (예: 신월동 235-12)">
+        <button id="satGo" type="button">줌인</button>
+      </div>
+      <div class="satstage" id="satStage">
+        <div class="satstars" aria-hidden="true"></div>
+        <div class="satmap" id="satMap"></div>
+        <div class="sathud" aria-hidden="true">
+          <b>LAT</b><span id="satLat">–</span>
+          <b>LON</b><span id="satLon">–</span>
+          <b>ALT</b><span id="satAlt">–</span>
+          <b>ZOOM</b><span id="satZoom">–</span>
+        </div>
+        <div class="sattarget" id="satTarget" hidden>
+          <span class="lb">TARGET</span>
+          <b id="satTName">–</b>
+          <span class="ad" id="satTAddr"></span>
+          <span class="mt" id="satTMeta"></span>
+          <span class="dl" id="satTDeal"></span>
+        </div>
+        <div class="satret" id="satRet" aria-hidden="true"><i></i><i></i><i></i><b></b><em>목표</em></div>
+        <div class="satfly" id="satFly" hidden><b id="satFlyT">T-09</b><span id="satFlyS">지구 저궤도 진입</span></div>
+        <div class="satfoot">
+          <div class="satchips" id="satChips"></div>
+          <div class="satactions" id="satActions"></div>
+        </div>
+        <span class="sat-credit">Imagery © Esri, Maxar, Earthstar Geographics</span>
+        <div class="satfb" id="satFb" hidden></div>
+      </div>
+    </div>
     <div class="dash">
       <div class="card gcard">
         <div class="chd"><h2>이번 달 매출 달성률</h2><span class="right"><span class="livechip"><i></i>LIVE</span></span></div>
@@ -1812,6 +2005,7 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     loadServerSettings();
     armAutoLock();
     armRefresh();
+    try { satBoot(); } catch (e){}
   }
   function lockDown(){
     authed = false;
@@ -1830,6 +2024,7 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     $('#lock').hidden = false;
     digits = ''; paintDots(); $('#errmsg').textContent = '';
     closeVoice();
+    try { satSleep(); } catch (e){}
   }
   function armAutoLock(){
     clearTimeout(lockTimer);
@@ -3001,6 +3196,7 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
       '숫자를 물으면 반드시 get_realtime_status 도구로 최신 수치를 확인한 뒤 답한다. 절대 지어내지 않는다.',
       '지시를 받으면 도구를 실행한다: 팝업 켜기·끄기 toggle_popup, 상담 예약 toggle_consult_booking, 목표 매출 set_target_revenue, 화면 열기 open_section, 신규 접수 list_new_orders, 예약 list_bookings, 가격·할인 조건 set_revenue_option, 관리자 모드 open_admin.',
       '도구를 실행하면 결과를 한 문장으로 분명히 확인해 준다. 예: “네, 팝업 껐습니다.”',
+      '주소를 위성으로 보여 달라거나 “○○ 위성으로 봐줘”라고 하면 fly_to_satellite 를 부르고, “우주 시점으로 돌아가”라고 하면 satellite_reset 을 부른다. 위성 화면을 열어 달라면 open_section 의 satellite 를 쓴다.',
       '절대 하지 않는다: 환불·삭제·정회원 반려·취소 같은 되돌리기 어려운 일을 말로 실행하지 않는다. 그런 요청은 “그건 화면에서 직접 확인하셔야 해요”라고 하고 open_section으로 접수 화면을 열어 준다.',
       '모르는 것은 모른다고 말한다. [참고자료]에 없는 물건·금액·예약을 만들어 내지 않는다.',
       '목록을 읽을 때는 3개까지만 읽고 “나머지는 화면에 있어요”라고 말한다.',
@@ -3016,13 +3212,15 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     { type:'function', name:'toggle_popup', description:'라노 부동산 홈페이지 가입 팝업을 켜거나 끈다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 켜기, false 끄기' } }, required:['on'] } },
     { type:'function', name:'toggle_consult_booking', description:'명운사주 1:1 상담 예약 접수를 켜거나 끈다.', parameters:{ type:'object', properties:{ on:{ type:'boolean' } }, required:['on'] } },
     { type:'function', name:'set_target_revenue', description:'이번 달 목표 매출을 만원 단위로 바꾼다. 3000~7000 사이.', parameters:{ type:'object', properties:{ manwon:{ type:'number', description:'만 원 단위 목표 (예: 6000)' } }, required:['manwon'] } },
-    { type:'function', name:'open_section', description:'관제실 화면을 바꾼다.', parameters:{ type:'object', properties:{ section:{ type:'string', enum:['home','orders','bookings','shop','links','channels','admin'] } }, required:['section'] } },
+    { type:'function', name:'open_section', description:'관제실 화면을 바꾼다.', parameters:{ type:'object', properties:{ section:{ type:'string', enum:['home','orders','bookings','shop','links','channels','admin','satellite'] } }, required:['section'] } },
     { type:'function', name:'list_new_orders', description:'대기 중인 신규 접수를 읽어 준다.', parameters:{ type:'object', properties:{ limit:{ type:'number', description:'최대 5' } } } },
     { type:'function', name:'list_bookings', description:'오늘과 앞으로의 1:1 상담 예약을 읽어 준다.', parameters:{ type:'object', properties:{} } },
     { type:'function', name:'set_revenue_option', description:'수익 조건을 바꾼다.', parameters:{ type:'object', properties:{
         option:{ type:'string', enum:['shopTime','shopOrder','llanoRefer','sajuFamily','shopFreeShip','noticeOn'] },
         on:{ type:'boolean' } }, required:['option','on'] } },
     { type:'function', name:'open_admin', description:'관리자 모드(3사 통합 통제)를 연다.', parameters:{ type:'object', properties:{ tab:{ type:'string', enum:['switch','manage','price','theme','text','pin'] } } } },
+    { type:'function', name:'fly_to_satellite', description:'관제실 3D 우주 지구본을 목표 주소로 날아가 고해상도 위성으로 확대한다. "○○ 위성으로 봐줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{ address:{ type:'string', description:'주소·지번·단지명 (예: 신월동 235-12)' } }, required:['address'] } },
+    { type:'function', name:'satellite_reset', description:'3D 위성 화면을 우주 시점(지구본)으로 되돌린다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'play_music', description:'운전용 음악을 켠다. 러시아 감성·일본 시티팝·한국 트로트·드라이브 뮤직 중 하나.', parameters:{ type:'object', properties:{ channel:{ type:'string', enum:['russian','citypop','trot','drive'] } }, required:['channel'] } },
     { type:'function', name:'stop_music', description:'음악을 끈다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'set_music_volume', description:'음량을 0~100으로 맞춘다.', parameters:{ type:'object', properties:{ level:{ type:'number' } }, required:['level'] } }
@@ -3321,6 +3519,7 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     if (name === 'open_section'){
       var sec = String(args.section || 'home');
       if (sec === 'admin'){ openAdmin(); vAction('관리자 모드 열기'); return '관리자 모드를 열었습니다.'; }
+      if (sec === 'satellite'){ satShowCard(); vAction('위성 관제 열기'); return '우주 위성 관제 화면을 열었습니다.'; }
       if (sec === 'channels'){ showTab('links'); setTimeout(function(){ var h = $('#hype'); if (h) h.scrollIntoView({ behavior:'smooth', block:'start' }); }, 250); vAction('홍보 채널 열기'); return '홍보 채널 화면을 열었습니다.'; }
       showTab(['home','orders','bookings','shop','links'].indexOf(sec) >= 0 ? sec : 'home');
       vAction('화면 → ' + ({home:'관제',orders:'주문·접수',bookings:'예약표',shop:'상품',links:'바로가기'}[sec] || sec));
@@ -3362,6 +3561,28 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
       if (args.tab) aTab(String(args.tab));
       vAction('관리자 모드 열기');
       return '관리자 모드를 열었습니다.';
+    }
+    if (name === 'fly_to_satellite'){
+      var ad = String(args.address || args.addr || args.query || '').trim();
+      if (!ad) return '어느 주소로 갈까요? 지번이나 단지명을 말씀해 주세요.';
+      var pre = satPick(ad);
+      if (pre){
+        satShowCard(); satFlyPreset(pre);
+        return pre.chip + ' 위성 화면으로 이동했습니다. 고도 ' + satAltTextNow() + '에서 목표를 고정합니다.';
+      }
+      satShowCard();
+      return satResolve(ad).then(function(r){
+        if (!r) return '주소를 찾지 못했습니다. 지번이나 도로명으로 다시 말씀해 주세요.';
+        satApplyTarget({ label:ad, addr:ad, lat:r.lat, lng:r.lng, tag:'TARGET',
+                         meta:'좌표 ' + r.lat.toFixed(5) + ', ' + r.lng.toFixed(5) + ' · ' + r.src,
+                         deal:r.label ? String(r.label).slice(0, 70) : '' });
+        if (SAT.map && SAT.ready) satFlyTo(r.lat, r.lng, {}); else SAT.autoAt = 1;
+        return ad + ' 위성 화면으로 이동했습니다. 고도 ' + satAltTextNow() + '에서 목표를 고정합니다.';
+      });
+    }
+    if (name === 'satellite_reset'){
+      satHomeView(true);
+      return '우주 시점으로 돌아왔습니다. 지구본이 다시 회전합니다.';
     }
     if (name === 'play_music'){
       var chk = String(args.channel || 'drive');
@@ -3517,6 +3738,531 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     var h = (location.hash || '').replace('#','');
     if (['home','orders','bookings','shop','links'].indexOf(h) >= 0) showTab(h);
   });
+
+  /* ══════════ 3D 우주 위성 관제 — MapLibre Globe · Esri World Imagery · Fly-To (2026-12-10) ══════════
+     · 기본: 우주에서 대한민국을 향해 천천히 회전하는 3D 지구본(별빛·대기권 글로우·실시간 위도/경도/고도 HUD)
+     · 주소·추천 매물 클릭: 우주 → 대한민국 → 수도권 → 해당 지번 고해상도 위성(zoom 17.4, pitch 50°)
+     · WebGL·CDN이 막히면 고해상도 위성 정지영상 + 지도·로드뷰·권리분석 버튼으로 안전하게 대체합니다. */
+  var SAT_LIBS = ['https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js',
+                  'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js'];
+  var SAT_CSSS = ['https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css',
+                  'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css'];
+  var SAT_HOME = { center:[127.9, 36.4], zoom:1.7, pitch:14, bearing:-8 };
+  var SAT = { booted:false, map:null, ready:false, mode:'orbit', full:false, fb:false, target:null,
+              rot:-8, userAt:0, flying:false, flyAt:0, flyDur:0, lockT:0, chipKey:'', frames:0,
+              w:0, h:0, retry:0, autoAt:0 };
+  /* 오늘(12/10) 추천 매물 3건 + 나주 오매칭 재검증 필지 — 좌표는 Esri/행안부 주소정보로 실측(2026-12-10) */
+  var SAT_PRESETS = [
+    { chip:'신월동 235-12', addr:'서울 양천구 신월동 235-12', full:'서울특별시 양천구 신월동 235-12 제5층 제501호',
+      lat:37.528906, lng:126.838482,
+      note:'빌라 · 전용 29.96㎡ · 2026타경3713 · 12/15 3차',
+      deal:'감정 3억1,100만 → 최저 1억9,904만 (-36.0%)' },
+    { chip:'부평 하임힐', addr:'인천 부평구 부평동 449-4', full:'인천광역시 부평구 부평동 449-4 하임힐 12층 1203호',
+      lat:37.492820, lng:126.731709,
+      note:'오피스텔 · 전용 58.21㎡ · 2026타경501574 · 12/16 3차',
+      deal:'감정 1억9,400만 → 최저 9,506만 (장제로84번길 27)' },
+    { chip:'일산 동양아파트', addr:'경기 고양시 일산서구 일산동 955-2', full:'경기도 고양시 일산서구 일산동 955-2 동양아파트 106동 602호',
+      lat:37.685830, lng:126.767103,
+      note:'아파트 · 전용 84.97㎡ · 2026타경61444 · 12/16 2차',
+      deal:'감정 3억9,600만 → 최저 2억7,720만 (-30.0%)' },
+    { chip:'나주 회진리 56', addr:'전남 나주시 다시면 회진리 56', full:'전남광주통합특별시 나주시 다시면 회진리 56',
+      lat:34.998670, lng:126.667860,
+      note:'필지 검증 · 주소 자동조회 오매칭 재확인용',
+      deal:'지번 56 · 지도에서 실제 위치 확인' }
+  ];
+
+  function satEl(id){ return document.getElementById(id); }
+  function satCoarse(){ try { return window.matchMedia('(pointer: coarse)').matches; } catch (e){ return false; } }
+  function satNarrow(){ try { return window.matchMedia('(max-width:760px)').matches; } catch (e){ return false; } }
+  function satHomeZoom(){ return satNarrow() ? 1.15 : SAT_HOME.zoom; }
+
+  /* ── 라이브러리 로드 (unpkg → jsdelivr) ── */
+  function satLoadLib(i){
+    i = i || 0;
+    return new Promise(function(res, rej){
+      if (window.maplibregl) return res(window.maplibregl);
+      if (i >= SAT_LIBS.length) return rej(new Error('3D 라이브러리를 불러오지 못했습니다'));
+      try {
+        var css = document.createElement('link');
+        css.rel = 'stylesheet'; css.href = SAT_CSSS[i]; css.crossOrigin = 'anonymous';
+        document.head.appendChild(css);
+      } catch (e){}
+      var s = document.createElement('script');
+      s.src = SAT_LIBS[i]; s.async = true; s.crossOrigin = 'anonymous';
+      s.onload = function(){ window.maplibregl ? res(window.maplibregl) : satLoadLib(i + 1).then(res, rej); };
+      s.onerror = function(){ try { s.remove(); } catch (e){} satLoadLib(i + 1).then(res, rej); };
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ── 스타일: 실제 3D 지구본 + Esri 고해상도 위성 + 지명 ── */
+  function satStyle(){
+    return {
+      version: 8,
+      projection: { type:'globe' },
+      sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.7, 8, 0] },
+      sources: {
+        sat_img: {
+          type:'raster', tileSize:256, maxzoom:19, attribution:'Esri, Maxar, Earthstar Geographics',
+          tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
+        },
+        sat_lbl: {
+          type:'raster', tileSize:256, maxzoom:13,
+          tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}']
+        }
+      },
+      layers: [
+        { id:'space', type:'background', paint:{ 'background-color':'#03060f', 'background-opacity':0 } },
+        { id:'sat-tiles', type:'raster', source:'sat_img',
+          paint:{ 'raster-fade-duration':0, 'raster-brightness-max':0.94, 'raster-contrast':0.06 } },
+        { id:'sat-labels', type:'raster', source:'sat_lbl', minzoom:2, maxzoom:13, paint:{ 'raster-opacity':0.82 } }
+      ]
+    };
+  }
+
+  function satCreate(){
+    if (SAT.map) return;
+    var host = satEl('satMap');
+    if (!host || !window.maplibregl) return;
+    var map;
+    try {
+      map = new maplibregl.Map({
+        container: host, style: satStyle(),
+        center: SAT_HOME.center, zoom: satHomeZoom(), pitch: SAT_HOME.pitch, bearing: SAT_HOME.bearing,
+        maxZoom: 18.6, minZoom: 0.6, attributionControl: false,
+        cooperativeGestures: satCoarse(), dragRotate: true, pitchWithRotate: true,
+        fadeDuration: 0
+      });
+    } catch (e){ satFallback('이 기기에서는 3D 지구본(WebGL)을 열 수 없습니다', e); return; }
+    SAT.map = map;
+    var guard = setTimeout(function(){
+      if (!SAT.ready && !SAT.fb) satFallback('3D 지구본이 시간 안에 뜨지 않았습니다');
+    }, 11000);
+
+    map.on('load', function(){
+      SAT.ready = true; clearTimeout(guard);
+      SAT.w = host.clientWidth; SAT.h = host.clientHeight;
+      try { map.setProjection({ type:'globe' }); } catch (e){}
+      satPad('orbit');
+      satUpdateHud(true);
+      satLoop();
+      satApplyTarget(SAT.target || SAT_PRESETS[0]);
+    });
+    map.on('error', function(e){
+      var m = String((e && e.error && e.error.message) || (e && e.error) || '');
+      if (!m) return;
+      if (/increase maxzoom|Failed to load|AJAXError|404|403/i.test(m)) return; /* 타일 한 장 실패는 조용히 넘어갑니다 */
+      try { window.__ceoErrs.push('sat: ' + m); } catch (x){}
+    });
+    ['dragstart','zoomstart','rotatestart','touchstart','mousedown','wheel'].forEach(function(ev){
+      map.on(ev, function(){ SAT.userAt = Date.now(); });
+    });
+    map.on('move', function(){ satUpdateHud(); satReticle(); });
+    window.addEventListener('resize', function(){ try { map.resize(); } catch (e){} });
+  }
+
+  /* ── 텔레메트리 ── */
+  function satAltM(){
+    var m = SAT.map; if (!m) return 0;
+    var z = m.getZoom(), lat = m.getCenter().lat || 36;
+    var res = 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
+    var h = (satEl('satStage') && satEl('satStage').clientHeight) || 420;
+    return Math.max(0.4, res * h * 1.5); /* 세로 화각 36.9° 기준 근사 고도(m) */
+  }
+  function satAltText(a){
+    a = Number(a) || 0;
+    if (a >= 1000) return num(Math.round(a / 1000)) + ' km';
+    return num(Math.round(a)) + ' m';
+  }
+  function satAltTextNow(){ return satAltText(satAltM()); }
+  function satUpdateHud(force){
+    var m = SAT.map; if (!m) return;
+    SAT.frames++;
+    if (!force && (SAT.frames % 4)) return;
+    var c = m.getCenter();
+    satSet('satLat', Math.abs(c.lat).toFixed(4) + '°' + (c.lat >= 0 ? 'N' : 'S'));
+    satSet('satLon', Math.abs(c.lng).toFixed(4) + '°' + (c.lng >= 0 ? 'E' : 'W'));
+    satSet('satAlt', satAltText(satAltM()));
+    satSet('satZoom', m.getZoom().toFixed(1));
+  }
+  function satSet(id, v){ var e = satEl(id); if (e && e.textContent !== v) e.textContent = v; }
+
+  /* ── 목표 펄스 레이더 ── */
+  function satReticle(){
+    var m = SAT.map, t = SAT.target, box = satEl('satRet');
+    if (!m || !box) return;
+    if (!t || m.getZoom() < 9.2){ box.classList.remove('on'); return; }
+    var p;
+    try { p = m.project([t.lng, t.lat]); } catch (e){ box.classList.remove('on'); return; }
+    var w = m.getContainer().clientWidth, h = m.getContainer().clientHeight;
+    var seen = p.x > -60 && p.y > -60 && p.x < w + 60 && p.y < h + 60;
+    box.classList.toggle('on', !!seen);
+    if (seen) box.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)';
+  }
+
+  /* ── 회전·계측 루프 ── */
+  function satLoop(){
+    cancelAnimationFrame(SAT.raf);
+    var step = function(){
+      SAT.raf = requestAnimationFrame(step);
+      var m = SAT.map;
+      if (!m || !SAT.ready) return;
+      if (SAT.mode === 'orbit' && !SAT.flying && Date.now() - SAT.userAt > 6500){
+        SAT.rot += 0.018; if (SAT.rot > 360) SAT.rot -= 360;
+        try { m.setBearing(SAT.rot); } catch (e){}
+      }
+      satUpdateHud(); satReticle(); satFlyTick(); satChipsSync();
+      if ((SAT.frames % 90) === 0){
+        var st = satEl('satStage');
+        if (st && (st.clientWidth !== SAT.w || st.clientHeight !== SAT.h)){
+          SAT.w = st.clientWidth; SAT.h = st.clientHeight;
+          try { m.resize(); } catch (e){}
+        }
+      }
+    };
+    step();
+  }
+
+  /* ── Fly-To: 우주 → 대한민국 → 수도권 → 지번 ── */
+  function satFlyTo(lat, lng, opt){
+    opt = opt || {};
+    if (!SAT.map || !SAT.ready){ SAT.autoAt = 1; return; }
+    var map = SAT.map;
+    var dur = opt.dur || 9400, zEnd = opt.zoom || 17.4, pEnd = (opt.pitch == null ? 50 : opt.pitch);
+    SAT.mode = 'fly'; SAT.flying = true; SAT.flyAt = Date.now(); SAT.flyDur = dur;
+    var fly = satEl('satFly');
+    if (fly){ fly.hidden = false; fly.classList.remove('lock'); }
+    try { map.stop(); } catch (e){}
+    var p1 = Math.round(dur * 0.34), p2 = Math.round(dur * 0.66);
+    try {
+      map.flyTo({ center:[lng, lat], zoom:5.4, pitch:26, bearing:-6, duration:p1,
+                  curve:1.5, essential:true });
+    } catch (e){}
+    clearTimeout(SAT.t2);
+    SAT.t2 = setTimeout(function(){
+      if (SAT.mode !== 'fly') return;
+      try {
+        map.flyTo({ center:[lng, lat], zoom:zEnd, pitch:pEnd, bearing:-16, duration:p2,
+                    curve:1.62, essential:true });
+      } catch (e){}
+    }, p1 + 60);
+  }
+  function satFlyTick(){
+    if (!SAT.flying) return;
+    var el = satEl('satFly'); if (!el) return;
+    var el2 = Date.now() - SAT.flyAt;
+    var left = Math.max(0, SAT.flyDur - el2);
+    var sec = Math.ceil(left / 1000);
+    satSetText('satFlyT', left <= 0 ? 'T-00' : 'T-' + (sec < 10 ? '0' : '') + sec);
+    satSetText('satFlyS', el2 < SAT.flyDur * 0.34 ? '지구 저궤도 진입 · 대한민국 상공'
+                     : el2 < SAT.flyDur * 0.72 ? '수도권 접근 · 위성 영상 확보'
+                     : '목표 지번 고해상도 · 정밀 조준');
+    if (left <= 0) satLocked();
+  }
+  function satSetText(id, v){ var e = satEl(id); if (e && e.textContent !== v) e.textContent = v; }
+  /* 오버레이(칩·바로가기)에 지구본이 가리지 않도록 화면 중심을 살짝 올립니다 */
+  function satPad(kind){
+    var m = SAT.map; if (!m) return;
+    var mob = false; try { mob = window.matchMedia('(max-width:760px)').matches; } catch (e){}
+    var b = (kind === 'ground') ? (mob ? 62 : 42) : (mob ? 94 : 58);
+    try { m.setPadding({ top:0, left:0, right:0, bottom:b }); } catch (e){}
+  }
+  function satLocked(){
+    SAT.flying = false; SAT.mode = 'ground';
+    satPad('ground');
+    var el = satEl('satFly'); if (!el) return;
+    el.classList.add('lock');
+    satSetText('satFlyT', 'TARGET LOCKED');
+    satSetText('satFlyS', '목표 고정 · 고도 ' + satAltTextNow());
+    clearTimeout(SAT.lockT);
+    SAT.lockT = setTimeout(function(){ if (el) el.hidden = true; }, 1800);
+    try { if (navigator.vibrate) navigator.vibrate(28); } catch (e){}
+    satReticle();
+  }
+  function satHomeView(silent){
+    SAT.mode = 'orbit'; SAT.flying = false;
+    satPad('orbit');
+    var fly = satEl('satFly'); if (fly) fly.hidden = true;
+    if (!SAT.map || !SAT.ready) return;
+    try {
+      SAT.map.flyTo({ center:SAT_HOME.center, zoom:satHomeZoom(), pitch:SAT_HOME.pitch,
+                      bearing:SAT.rot, duration:2600, essential:true });
+    } catch (e){}
+    satReticle();
+    if (!silent) toast('우주 시점으로 복귀했습니다');
+  }
+
+  /* ── 목표 카드 + 바로가기 ── */
+  function satApplyTarget(t){
+    SAT.target = t || null;
+    var box = satEl('satTarget');
+    if (box){
+      if (!t) box.hidden = true;
+      else {
+        box.hidden = false;
+        satSetText('satTName', t.label || t.chip || '');
+        satSetText('satTAddr', t.addr || '');
+        satSetText('satTMeta', t.meta || '');
+        satSetText('satTDeal', t.deal || '');
+        var lb = box.querySelector('.lb'); if (lb) lb.textContent = t.tag || 'TARGET';
+      }
+    }
+    if (t) satLinks(t);
+  }
+  function satLinks(t){
+    var box = satEl('satActions'); if (!box) return;
+    var addr = String(t.addr || t.label || '').replace(/\s+/g, ' ').trim();
+    var q = encodeURIComponent(addr);
+    var lat = Number(t.lat), lng = Number(t.lng);
+    box.innerHTML =
+      '<a class="nv" href="https://map.naver.com/p/search/' + q + '" target="_blank" rel="noopener">🗺️ 네이버지도</a>' +
+      '<a class="kk" href="https://map.kakao.com/link/roadview/' + lat.toFixed(6) + ',' + lng.toFixed(6) + '" target="_blank" rel="noopener">🚶 카카오 로드뷰</a>' +
+      '<a class="ln" href="https://llano.co.kr/analyzer.html?addr=' + q + '&view=rights#rights" target="_blank" rel="noopener">📑 라노 권리분석</a>';
+  }
+
+  /* ── 칩(추천 매물 · 오늘 접수 주소) ── */
+  function satBuildChips(){
+    var box = satEl('satChips'); if (!box) return;
+    var h = '';
+    SAT_PRESETS.forEach(function(p, i){ h += '<button type="button" data-i="' + i + '">' + esc(p.chip) + '</button>'; });
+    box.innerHTML = h;
+    box.addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('button') : null;
+      if (!b) return;
+      if (b.getAttribute('data-i') != null){ satFlyPreset(Number(b.getAttribute('data-i'))); return; }
+      var a = b.getAttribute('data-addr');
+      if (a){ var inp = satEl('satAddr'); if (inp) inp.value = a; satSearch(); }
+    });
+  }
+  function satMarkChip(p){
+    var box = satEl('satChips'); if (!box || !p) return;
+    Array.prototype.slice.call(box.querySelectorAll('button')).forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-i') != null && SAT_PRESETS[Number(b.getAttribute('data-i'))] === p);
+    });
+  }
+  function satChipsSync(){
+    if ((SAT.frames % 45)) return;
+    var box = satEl('satChips'); if (!box) return;
+    var q = (typeof S !== 'undefined' && S && S.llano && S.llano.queue) || [];
+    var pick = q.filter(function(r){ return r && r.addr; }).slice(0, 3);
+    var key = pick.map(function(r){ return r.addr; }).join('|');
+    if (key === SAT.chipKey) return;
+    SAT.chipKey = key;
+    Array.prototype.slice.call(box.querySelectorAll('button.q')).forEach(function(b){ b.remove(); });
+    pick.forEach(function(r){
+      var a = String(r.addr || '').trim();
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'q'; b.setAttribute('data-addr', a);
+      b.textContent = '📥 ' + (a.length > 18 ? a.slice(0, 18) + '…' : a);
+      box.appendChild(b);
+    });
+  }
+
+  /* ── 주소 → 좌표 (행안부 지번 분해 → Esri 정밀 지오코딩 → OSM) ── */
+  function satJson(url){
+    return fetch(url, { cache:'no-store', credentials:'omit' }).then(function(r){
+      return r.ok ? r.json() : null;
+    }).catch(function(){ return null; });
+  }
+  function satEsri(q){
+    var u = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates'
+          + '?f=json&maxLocations=3&SingleLine=' + encodeURIComponent(q);
+    return satJson(u).then(function(d){
+      var c = d && d.candidates && d.candidates[0];
+      if (!c || !c.location) return null;
+      return { lat:Number(c.location.y), lng:Number(c.location.x), score:Number(c.score) || 0, label:c.address || q, src:'Esri' };
+    });
+  }
+  function satPhoton(q){
+    var u = 'https://photon.komoot.io/api/?limit=6&lat=36.5&lon=127.9&q=' + encodeURIComponent(q);
+    return satJson(u).then(function(d){
+      var fs = (d && d.features) || [];
+      for (var i = 0; i < fs.length; i++){
+        var f = fs[i] || {}, p = f.properties || {}, c = (f.geometry && f.geometry.coordinates) || [];
+        if (!c.length) continue;
+        if (p.countrycode && p.countrycode !== 'KR') continue;
+        var lab = [p.name, p.street, p.district, p.city, p.state].filter(Boolean).join(' ');
+        return { lat:Number(c[1]), lng:Number(c[0]), score:72, label:lab || q, src:'OSM' };
+      }
+      return null;
+    });
+  }
+  function satSeries(arr, fn){
+    var i = 0;
+    function step(){
+      if (i >= arr.length) return Promise.resolve();
+      var v = arr[i++];
+      return Promise.resolve(fn(v)).then(function(stop){ return stop ? null : step(); });
+    }
+    return step();
+  }
+  function satGeocode(raw){
+    var q = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (q.length < 2) return Promise.resolve(null);
+    var noFloor = q.replace(/제?\s*\d+\s*층/g, '').replace(/제?\s*\d+\s*호/g, '').replace(/\s+/g, ' ').trim();
+    var noHo = noFloor.replace(/\s\d+동$/, '').trim();
+    var cands = [q];
+    if (noFloor && noFloor !== q) cands.push(noFloor);
+    if (noHo && noHo !== noFloor) cands.push(noHo);
+    return satJson(API + '/geo?addr=' + encodeURIComponent(q)).then(function(g){
+      if (g && g.ok && g.hasJibun){
+        var nm = [ (g.sido && g.sido.name) || '', (g.sigungu && g.sigungu.name) || '', g.dong || '', g.jibun || '' ]
+          .join(' ').replace(/\s+/g, ' ').trim();
+        if (nm) cands.unshift(nm);
+      }
+      var seen = {}, list = [];
+      cands.forEach(function(c){ var k = c.replace(/\s/g, ''); if (c && !seen[k]){ seen[k] = 1; list.push(c); } });
+      var best = null;
+      return satSeries(list, function(c){
+        return satEsri(c).then(function(r){
+          if (!r) return false;
+          if (!best || r.score > best.score){ best = r; best.query = c; }
+          return r.score >= 96;
+        });
+      }).then(function(){
+        if (best && best.score >= 80) return best;
+        return satPhoton(q).then(function(ph){
+          if (best && best.score >= 62) return best;
+          return ph || best;
+        });
+      });
+    });
+  }
+  function satResolve(raw){
+    return satGeocode(raw).then(function(r){
+      if (r && r.lat) return r;
+      return satJson(API + '/point?addr=' + encodeURIComponent(raw)).then(function(p){
+        return (p && p.ok && p.lat) ? { lat:p.lat, lng:p.lng, score:50, label:p.label || raw, src:'OSM' } : null;
+      });
+    });
+  }
+  function satPick(q){
+    var s = String(q || '').replace(/\s+/g, ' ').trim();
+    var flat = s.replace(/\s/g, '');
+    for (var i = 0; i < SAT_PRESETS.length; i++){
+      var p = SAT_PRESETS[i];
+      var k = p.chip.replace(/\s/g, '');
+      if (s === p.chip || s === p.addr || s === p.full || (k && (flat.indexOf(k) >= 0 || k.indexOf(flat) >= 0))) return p;
+    }
+    /* 단지명·동 이름만 말해도 가장 비슷한 추천 매물로 */
+    for (var j = 0; j < SAT_PRESETS.length; j++){
+      var t = SAT_PRESETS[j];
+      var dong = (t.addr.match(/([가-힣]+동)/) || [])[1];
+      if (dong && s.indexOf(dong) >= 0 && s.length >= 2) return t;
+    }
+    return null;
+  }
+  function satFlyPreset(i){
+    var p = (typeof i === 'number') ? SAT_PRESETS[i] : i;
+    if (!p) return;
+    satApplyTarget({ label:p.chip, addr:p.full || p.addr, meta:p.note, deal:p.deal,
+                     lat:p.lat, lng:p.lng, tag:'TARGET' });
+    satMarkChip(p);
+    var inp = satEl('satAddr'); if (inp) inp.value = p.chip;
+    if (!SAT.map || !SAT.ready){ SAT.autoAt = 1; return; }
+    satFlyTo(p.lat, p.lng, {});
+  }
+  function satSearch(){
+    var inp = satEl('satAddr');
+    var q = inp ? String(inp.value || '').trim() : '';
+    if (!q){ toast('주소나 단지명을 입력해 주세요', true); return; }
+    var pre = satPick(q);
+    if (pre){ satFlyPreset(pre); return; }
+    var btn = satEl('satGo');
+    if (btn){ btn.disabled = true; btn.textContent = '찾는 중'; }
+    satResolve(q).then(function(r){
+      if (btn){ btn.disabled = false; btn.textContent = '줌인'; }
+      if (!r){ toast('좌표를 찾지 못했습니다 · 지번이나 도로명으로 다시 시도해 주세요', true); return; }
+      satApplyTarget({ label:q, addr:q, lat:r.lat, lng:r.lng, tag:'TARGET',
+                       meta:'좌표 ' + r.lat.toFixed(5) + ', ' + r.lng.toFixed(5) + ' · ' + r.src,
+                       deal:r.label ? String(r.label).slice(0, 70) : '' });
+      if (SAT.map && SAT.ready) satFlyTo(r.lat, r.lng, {}); else SAT.autoAt = 1;
+      satMarkChip(null);
+    }).catch(function(e){
+      if (btn){ btn.disabled = false; btn.textContent = '줌인'; }
+      toast('주소를 확인하지 못했습니다', true);
+      try { window.__ceoErrs.push('sat geocode: ' + String((e && e.message) || e)); } catch (x){}
+    });
+  }
+
+  /* ── 전체화면 · 대체 화면 ── */
+  function satStaticUrl(lat, lng, z){
+    var span = 360 / Math.pow(2, z || 15) * 3.4;
+    var hw = span / 2, hh = span * 0.33;
+    var bbox = [lng - hw, lat - hh, lng + hw, lat + hh].map(function(v){ return v.toFixed(6); }).join(',');
+    return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export'
+      + '?bbox=' + bbox + '&bboxSR=4326&imageSR=4326&size=900,520&format=jpg&f=image';
+  }
+  function satFullSet(on){
+    var st = satEl('satStage'); if (!st) return;
+    SAT.full = !!on;
+    st.classList.toggle('fs', SAT.full);
+    document.body.classList.toggle('satfs', SAT.full);
+    var b = satEl('satFullBtn');
+    if (b){
+      var small = false; try { small = window.matchMedia('(max-width:760px)').matches; } catch (e){}
+      b.textContent = SAT.full ? (small ? '✕ 닫기' : '✕ 전체화면 닫기') : (small ? '🔍 전체화면' : '🔍 전체화면 위성');
+    }
+    setTimeout(function(){ try { SAT.map && SAT.map.resize(); } catch (e){} }, 140);
+    if (SAT.full){ try { if (st.requestFullscreen) st.requestFullscreen().catch(function(){}); } catch (e){} }
+    else { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e){} }
+  }
+  function satFallback(title, err){
+    SAT.fb = true;
+    var box = satEl('satFb'); if (!box) return;
+    var t = SAT.target || (SAT_PRESETS && SAT_PRESETS[0]);
+    var img = t ? satStaticUrl(t.lat, t.lng, 15) : '';
+    box.hidden = false;
+    box.innerHTML = '<b>' + esc(title) + '</b>' +
+      '<p>이 브라우저에서는 3D 지구본(WebGL)을 표시할 수 없어 고해상도 위성 정지영상으로 대신했습니다. 위성·지도·로드뷰·권리분석 버튼은 그대로 쓸 수 있습니다.</p>' +
+      (img ? '<img alt="위성 영상" src="' + img + '" loading="lazy">' : '') +
+      '<div class="row"><button class="sat-btn" type="button" id="satFbRetry">🔄 3D 다시 시도</button></div>';
+    var btn = satEl('satFbRetry');
+    if (btn) btn.addEventListener('click', function(){
+      box.hidden = true; SAT.fb = false;
+      satLoadLib(0).then(function(){ satCreate(); }).catch(function(){ satFallback(title); });
+    });
+    try { window.__ceoErrs.push('sat-fallback: ' + String(title) + ' ' + String((err && err.message) || err || '')); } catch (e){}
+  }
+
+  /* ── 부팅 ── */
+  function satBoot(){
+    if (SAT.booted) return;
+    var stage = satEl('satStage');
+    if (!stage) return;
+    SAT.booted = true;
+    satBuildChips();
+    satApplyTarget({ label:SAT_PRESETS[0].chip, addr:SAT_PRESETS[0].full, meta:SAT_PRESETS[0].note,
+                     deal:SAT_PRESETS[0].deal, lat:SAT_PRESETS[0].lat, lng:SAT_PRESETS[0].lng, tag:'오늘의 1순위' });
+    var hb = satEl('satHomeBtn'); if (hb) hb.addEventListener('click', function(){ satHomeView(); });
+    var fb = satEl('satFullBtn'); if (fb) fb.addEventListener('click', function(){ satFullSet(!SAT.full); });
+    var go = satEl('satGo'); if (go) go.addEventListener('click', satSearch);
+    var inp = satEl('satAddr');
+    if (inp) inp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); satSearch(); } });
+    document.addEventListener('keydown', function(ev){
+      if (ev.key === 'Escape' && SAT.full) satFullSet(false);
+    });
+    document.addEventListener('fullscreenchange', function(){
+      if (!document.fullscreenElement && SAT.full && !document.body.classList.contains('satfs')) return;
+      if (!document.fullscreenElement && SAT.full){ /* 사용자가 OS 전체화면을 닫음 */ }
+    });
+    satLoadLib(0).then(function(){
+      if (!SAT.map) satCreate();
+    }).catch(function(e){
+      satFallback('3D 위성 라이브러리를 불러오지 못했습니다 · 네트워크를 확인해 주세요', e);
+    });
+    try { window.__SAT = SAT; } catch (e){}
+  }
+  function satSleep(){
+    if (SAT.map){ try { SAT.map.stop(); } catch (e){} }
+    SAT.flying = false;
+    cancelAnimationFrame(SAT.raf);
+  }
+  function satShowCard(){
+    try { if (typeof showTab === 'function') showTab('home'); } catch (e){}
+    var c = satEl('satCard');
+    if (c) setTimeout(function(){ try { c.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){} }, 140);
+  }
 
   /* ══════════ 서비스 워커 ══════════ */
   if ('serviceWorker' in navigator){
