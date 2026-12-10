@@ -3074,16 +3074,18 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     if (V._wd) clearInterval(V._wd);
     V._wd = setInterval(function(){
       if (V.on || !V.connecting){ clearInterval(V._wd); V._wd = null; return; }
-      if (Date.now() - wdStart > 22000){
+      if (Date.now() - wdStart > 35000){
         clearInterval(V._wd); V._wd = null;
         if (!V.on){
           V.connecting = false;
           try { if (V.dc) V.dc.close(); } catch (e){}
           try { if (V.pc) V.pc.close(); } catch (e){}
+          try { if (V.ws) V.ws.close(); } catch (e){}
           try { if (V.mic) V.mic.getTracks().forEach(function(t){ t.stop(); }); } catch (e){}
-          V.dc = null; V.pc = null; V.mic = null;
+          try { if (V.wsMic) V.wsMic.getTracks().forEach(function(t){ t.stop(); }); } catch (e){}
+          V.dc = null; V.pc = null; V.mic = null; V.ws = null; V.wsMic = null;
           vSetStatus('err', '음성 연결이 지연되고 있어요', '아래 버튼을 눌러 다시 시도해 주세요');
-          vLog('sys', '연결이 22초 안에 끝나지 않아 끊었습니다. 다시 눌러 주세요.');
+          vLog('sys', '연결이 35초 안에 끝나지 않아 끊었습니다. 다시 눌러 주세요.');
         }
       }
     }, 1000);
