@@ -1214,6 +1214,27 @@ body.satfs{overflow:hidden}
   padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vchip.on{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.42);color:var(--mint2)}
 .vchip .n{opacity:.8;font-size:10.5px;margin-left:4px;font-variant-numeric:tabular-nums}
+/* 2026-12-10 — 사업 홈(1단 탭) · 자료 성격(2단 탭 + 3구획) */
+.vhomes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0 9px;margin:0 -2px 7px;border-bottom:1px solid var(--line2)}
+.vhomes::-webkit-scrollbar{display:none}
+.vhomet{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(10,37,64,.55);color:var(--ink2);
+  border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.vhomet .ic{font-size:14px;line-height:1}
+.vhomet .n{font-size:10.5px;font-weight:800;color:var(--ink2);opacity:.75;font-variant-numeric:tabular-nums}
+.vhomet.on{background:#0284C7;border-color:#0284C7;color:#FFFFFF;box-shadow:0 6px 16px -10px rgba(2,132,199,.75)}
+.vhomet.on .n{color:#FFFFFF;opacity:.9}
+.vgroups{display:flex;flex-direction:column;gap:15px;margin-top:2px}
+.vgrph{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 11px;margin-bottom:9px;
+  border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.035)}
+.vgrph .ic{font-size:14px;line-height:1}
+.vgrph b{font-size:12.8px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.vgrph .n{font-size:10.5px;font-weight:900;color:var(--mint2);background:rgba(52,211,153,.12);
+  border:1px solid rgba(52,211,153,.3);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.vgrph .sub{width:100%;font-size:11px;color:var(--muted);line-height:1.45}
+@media(min-width:700px){ .vgrph .sub{width:auto;margin-left:auto;text-align:right} }
+.vhomeof{font-size:10px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.05);
+  border:1px solid var(--line2);border-radius:999px;padding:2px 7px;white-space:nowrap}
 .vlist{display:grid;gap:10px;margin-top:2px}
 @media(min-width:900px){ .vlist{grid-template-columns:1fr 1fr} }
 .vdoc{position:relative;border:1px solid var(--line);border-radius:16px;padding:12px 13px 11px;
@@ -1834,6 +1855,41 @@ body[data-theme] .form input,body[data-theme] .form select,body[data-theme] .for
 body[data-theme] .form select option{background:#FFFFFF;color:#0A2233}
 body[data-theme] .hint{color:#5B7789}
 
+/* ══════════ 🔴 지금 이 순간 — 신규 가입 · 구매·입금 · 다음 예약 (2026-12-10) ══════════
+   이름·상품·금액·상태가 한눈에 읽히도록 큼직하고 단순하게. */
+.l3head{display:flex;align-items:center;gap:8px;margin:4px 2px 8px;flex-wrap:wrap}
+.l3head b{font-size:15px;font-weight:900;letter-spacing:-.01em;color:var(--ink)}
+.l3head .sub{font-size:11px;color:var(--muted);margin-left:auto}
+.live3{display:grid;gap:10px;margin:0 0 12px}
+@media(min-width:820px){ .live3{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.lvc{display:flex;flex-direction:column;gap:5px;text-align:left;width:100%;
+  border:1px solid var(--line);border-left-width:4px;border-radius:16px;padding:13px 15px 12px;
+  background:var(--panel);box-shadow:var(--glow);color:var(--ink);cursor:pointer;font:inherit;
+  -webkit-tap-highlight-color:transparent}
+.lvc:active{transform:scale(.995)}
+.lvc.join{border-left-color:#0284C7}
+.lvc.pay{border-left-color:#B45309}
+.lvc.book{border-left-color:#047857}
+.lvc.nil{border-left-color:#B9CDDE;background:var(--panel2);box-shadow:none}
+.lvc .lh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--muted)}
+.lvc .lh .ic{font-size:16px;line-height:1}
+.lvc .lh .n{margin-left:auto;font-size:11px;font-weight:900;color:var(--mint2);font-variant-numeric:tabular-nums}
+.lvc .nm{font-size:23px;font-weight:900;letter-spacing:-.02em;line-height:1.18;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvc .pd{font-size:12.5px;color:var(--ink2);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvc .mt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.lvc .amt{font-size:19px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lvc .st{font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;border:1px solid;white-space:nowrap}
+.lvc .st.wait{color:#92400E;background:#FEF3C7;border-color:#EBD4A6}
+.lvc .st.ok{color:#047857;background:#ECFDF5;border-color:#A7E3C8}
+.lvc .st.run{color:#0369A1;background:#E6F5FE;border-color:#A9DCF5}
+.lvc .st.none{color:#5B7789;background:#F0F6FB;border-color:#DCEBF6}
+.lvc .tm{margin-top:auto;font-size:11px;color:var(--muted);line-height:1.45}
+.lvc .nilmsg{font-size:15.5px;font-weight:900;color:var(--ink2);line-height:1.35;padding:6px 0 2px}
+body[data-theme] .lvc{background:#FFFFFF;border-color:#DCEBF6}
+body[data-theme] .lvc.nil{background:#F7FCFF}
+body[data-theme] .l3head b{color:#0A2233}
+
 /* ── 링크·예약표 ── */
 body[data-theme] .lk .ic{background:#E6F5FE;border-color:#BFE2F4}
 body[data-theme] .lk .tx b{color:#0A2233}
@@ -1971,6 +2027,20 @@ body[data-theme] .vsearch input:focus{border-color:#7FC4E8;box-shadow:0 0 0 3px 
 body[data-theme] .vsearch .clr{color:#5B7789}
 body[data-theme] .vchip{background:#FFFFFF;border-color:#DCEBF6;color:#1E3F55}
 body[data-theme] .vchip.on{background:#E6F5FE;border-color:#A9DCF5;color:#0369A1}
+body[data-theme] .vhomes{border-bottom-color:#DCEBF6}
+body[data-theme] .vhomet{background:#FFFFFF;border-color:#DCEBF6;color:#1E3F55}
+body[data-theme] .vhomet .n{color:#1E3F55;opacity:.8}
+body[data-theme] .vhomet.on{background:#0284C7;border-color:#0284C7;color:#FFFFFF;box-shadow:0 6px 16px -10px rgba(2,132,199,.75)}
+body[data-theme] .vhomet.on .n{color:#FFFFFF}
+body[data-theme] .vgrph{background:#F7FCFF;border-color:#DCEBF6}
+body[data-theme] .vgrph b{color:#0A2233}
+body[data-theme] .vgrph .n{color:#0369A1;background:#E6F5FE;border-color:#A9DCF5}
+body[data-theme] .vgrph .sub{color:#5B7789}
+body[data-theme] .vgrp.info .vgrph{background:#F5FCF8;border-color:#CFEBDD}
+body[data-theme] .vgrp.info .vgrph .n{color:#047857;background:#ECFDF5;border-color:#A7E3C8}
+body[data-theme] .vgrp.promo .vgrph{background:#FFFBF0;border-color:#EBD4A6}
+body[data-theme] .vgrp.promo .vgrph .n{color:#92400E;background:#FEF3C7;border-color:#EBD4A6}
+body[data-theme] .vhomeof{background:#F0F6FB;border-color:#DCEBF6;color:#5B7789}
 body[data-theme] .vdoc{background:#FFFFFF;border-color:#DCEBF6;box-shadow:0 1px 2px rgba(10,34,51,.05),0 14px 30px -26px rgba(3,105,161,.5)}
 body[data-theme] .vbadge.mint{color:#047857;background:#ECFDF5;border-color:#A7E3C8}
 body[data-theme] .vbadge.gold{color:#92400E;background:#FEF3C7;border-color:#EBD4A6}
@@ -2157,6 +2227,12 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
   <main>
   <!-- ══════════ 관제 ══════════ -->
   <section data-panel="home">
+    <!-- ══════════ 🔴 지금 이 순간 (2026-12-10) ══════════ -->
+    <div class="l3head">
+      <span class="livechip"><i></i>LIVE</span><b>지금 이 순간</b>
+      <span class="sub" id="l3sub">세 사업 실시간</span>
+    </div>
+    <div class="live3" id="live3" aria-label="신규 가입자 · 구매·입금 진행 · 다음 1:1 예약"></div>
     <button class="vhome" type="button" data-act="tab" data-tab="vault">
       <span class="ic">📁</span>
       <span class="tx"><b>자료함</b><i>소싱표·원고·PDF·제조사 연락처를 한곳에서</i></span>
@@ -2669,8 +2745,9 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
       <input id="vQ" type="search" autocomplete="off" placeholder="제목·키워드·상품명으로 찾기 (원두, 마진, 답례품…)">
       <button class="clr" id="vQc" type="button" aria-label="검색어 지우기">✕</button>
     </div>
-    <div class="vchips" id="vChips"></div>
-    <div class="vlist" id="vList"></div>
+    <div class="vhomes" id="vHomes" role="tablist" aria-label="사업 홈별 자료"></div>
+    <div class="vchips" id="vChips" role="tablist" aria-label="자료 성격별"></div>
+    <div class="vgroups" id="vList"></div>
     <div class="vload" id="vLoad">자료를 불러오는 중…</div>
     <div class="vfoot">🔒 이 자료는 관제실 PIN 인증을 통과했을 때만 서버(llano-api)에서 내려옵니다. 도매 원가·마진·제조사 연락처·미등록 소싱표는 공개 파일에 두지 않았습니다. 화면을 잠그면 다시 PIN을 넣어야 열립니다.</div>
   </section>
@@ -3973,7 +4050,140 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
     paintSwNote();
   }
 
+  /* ══════════ 🔴 지금 이 순간 — 신규 가입자 · 구매·입금 진행 · 다음 1:1 예약 ══════════
+     동호님 지시(2026-12-10): "누가 가입했고 누가 구매·입금 중인지"가 한눈에 읽히게 —
+     카드마다 이름(크게) · 상품 · 금액 · 상태만 남기고, 없을 때는 큰 글씨로 "없음"을 명확히 씁니다. */
+  function liveCls(st){
+    if (st === 'wait' || st === 'review') return 'wait';
+    if (st === 'paid' || st === 'approved' || st === 'done') return 'ok';
+    if (st === 'ship') return 'run';
+    return 'none';
+  }
+  function liveCard(o){
+    var head = '<span class="lh"><span class="ic">' + o.ic + '</span><b>' + esc(o.title) + '</b>' +
+      (o.count ? '<span class="n">' + esc(o.count) + '</span>' : '') + '</span>';
+    var body;
+    if (o.nil){
+      body = '<span class="nilmsg">' + esc(o.nilmsg) + '</span>' +
+        (o.foot ? '<span class="tm">' + esc(o.foot) + '</span>' : '');
+    } else {
+      body = '<span class="nm">' + esc(o.big) + '</span>' +
+        (o.sub ? '<span class="pd">' + esc(o.sub) + '</span>' : '') +
+        '<span class="mt">' + (o.amt ? '<span class="amt">' + o.amt + '</span>' : '') +
+        (o.stl ? '<span class="st ' + (o.stc || 'none') + '">' + esc(o.stl) + '</span>' : '') + '</span>' +
+        (o.foot ? '<span class="tm">' + esc(o.foot) + '</span>' : '');
+    }
+    return '<button type="button" class="lvc ' + (o.kind || '') + (o.nil ? ' nil' : '') + '" data-act="tab" data-tab="' +
+      (o.tab || 'home') + '">' + head + body + '</button>';
+  }
+  function drawLive3(){
+    var box = $('#live3'); if (!box || !S) return;
+    var L = (S.llano && S.llano.rows) || [], J = (S.saju && S.saju.rows) || [], P = (S.shop && S.shop.rows) || [];
+    var today = todayKST();
+    function ts(x){ var t = Date.parse(x || ''); return isNaN(t) ? 0 : t; }
+    function newest(arr){
+      var b = null;
+      arr.forEach(function(x){ var t = ts(x.atRaw); if (!b || t > b.t) b = { x:x, t:t }; });
+      return b ? b.x : null;
+    }
+    function siteTag(site){
+      return site === 'llano' ? '🏠 라노 부동산 · ' : (site === 'saju' ? '🔮 명운사주 · ' : '🛍️ 라노마켓 · ');
+    }
+    function stamp(x){
+      var d = kstDate(x); if (!d) return '방금';
+      var t = hhmm(x) || '';
+      return (d === today ? '오늘 ' + t : d.slice(5).replace('-', '/') + ' ' + t).trim();
+    }
+
+    /* ① 신규 가입자 — 라노·명운사주 접수 중 가장 최근 한 명 */
+    var joins = [];
+    L.forEach(function(r){ joins.push({ r:r, site:'llano', label:r.typeLabel || '라노 접수', amt:numv(r.payAmount), atRaw:r.atRaw }); });
+    J.forEach(function(r){ joins.push({ r:r, site:'saju', label:r.productLabel || '명운사주 접수', amt:numv(r.price), atRaw:r.atRaw }); });
+    var jToday = joins.filter(function(x){ return kstDate(x.r.atRaw) === today; }).length;
+    var jn = newest(joins);
+    var c1;
+    if (jn){
+      c1 = liveCard({ kind:'join', ic:'👤', title:'신규 가입자', count:'오늘 ' + jToday + '명', tab:'orders',
+        big:jn.r.name || '이름 없음',
+        sub:siteTag(jn.site) + jn.label,
+        amt: jn.amt ? wonE(jn.amt) : '',
+        stl: jn.r.statusLabel || '', stc: liveCls(jn.r.status),
+        foot: stamp(jn.r.atRaw) + ' 접수' });
+    } else {
+      c1 = liveCard({ kind:'join', ic:'👤', title:'신규 가입자', count:'오늘 0명', nil:true, tab:'orders',
+        nilmsg:'오늘은 신규 가입이 없습니다',
+        foot:'새 접수가 들어오면 이름·상품이 여기에 바로 뜨고, 누르면 접수 관리로 갑니다.' });
+    }
+
+    /* ② 지금 구매·입금 진행 — 입금 대기·입금 확인·배송 중 */
+    var pays = [];
+    P.forEach(function(r){ if (['wait','paid','ship'].indexOf(r.status) >= 0) pays.push({ r:r, site:'shop', label:r.label || '주문', amt:numv(r.total), atRaw:r.atRaw }); });
+    J.forEach(function(r){ if (r.status === 'wait') pays.push({ r:r, site:'saju', label:r.productLabel || '명운사주 접수', amt:numv(r.price), atRaw:r.atRaw }); });
+    L.forEach(function(r){ if (r.status === 'wait' || r.status === 'review') pays.push({ r:r, site:'llano', label:r.typeLabel || '라노 접수', amt:numv(r.payAmount), atRaw:r.atRaw }); });
+    var pSum = 0; pays.forEach(function(x){ pSum += x.amt || 0; });
+    var pn = newest(pays);
+    var c2;
+    if (pn){
+      c2 = liveCard({ kind:'pay', ic:'💳', title:'구매·입금 진행', count: pays.length + '건', tab:'orders',
+        big:pn.r.name || '이름 없음',
+        sub:siteTag(pn.site) + pn.label,
+        amt: pn.amt ? wonE(pn.amt) : '',
+        stl: pn.r.statusLabel || '', stc: liveCls(pn.r.status),
+        foot: '진행 ' + pays.length + '건 · 합계 ' + num(pSum) + '원' });
+    } else {
+      c2 = liveCard({ kind:'pay', ic:'💳', title:'구매·입금 진행', count:'0건', nil:true, tab:'orders',
+        nilmsg:'지금 결제·입금 중인 건이 없습니다',
+        foot:'주문이나 입금 대기가 생기면 금액과 상태가 여기에 바로 뜨고, 누르면 접수 관리로 갑니다.' });
+    }
+
+    /* ③ 다음 1:1 예약 — 오늘 남은 예약 → 없으면 가장 가까운 앞으로의 예약 */
+    var bks = (S.saju && S.saju.bookings) || [];
+    var nb = S.nextBooking || null;
+    if (!nb){
+      var nowMin = (function(){
+        try {
+          var s = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', hour12:false }).format(new Date());
+          var q = s.split(':'); return (+q[0]) * 60 + (+q[1]);
+        } catch (e){ return 0; }
+      })();
+      bks.forEach(function(r){
+        if (nb || r.status === 'rejected') return;
+        var d = String(r.consultDate || '');
+        if (!d || d < today) return;
+        if (d === today){
+          var q = String(r.consultTime || '').split(':');
+          var m = q.length >= 2 ? (+q[0]) * 60 + (+q[1]) : 0;
+          if (m < nowMin) return;
+        }
+        nb = r;
+      });
+    }
+    var bToday = (S.saju && S.saju.today) ? S.saju.today.length : 0;
+    var c3;
+    if (nb){
+      var when = (nb.consultDate === today)
+        ? '오늘 ' + (nb.consultTime || '')
+        : (nb.consultDate ? nb.consultDate.slice(5).replace('-', '/') + ' ' + (nb.consultTime || '') : (nb.consultTime || ''));
+      if (nb.consultEnd) when += '~' + nb.consultEnd;
+      c3 = liveCard({ kind:'book', ic:'📅', title:'다음 1:1 예약', count:'오늘 ' + bToday + '건', tab:'bookings',
+        big:nb.name || '이름 없음',
+        sub:'🔮 명운사주 · ' + (nb.productLabel || '1:1 상담'),
+        amt: numv(nb.price) ? wonE(nb.price) : '',
+        stl: when, stc: liveCls(nb.status),
+        foot: (nb.statusLabel || '') + ' · 누르면 예약표' });
+    } else {
+      c3 = liveCard({ kind:'book', ic:'📅', title:'다음 1:1 예약', count:'오늘 0건', nil:true, tab:'bookings',
+        nilmsg:'앞으로 잡힌 1:1 예약이 없습니다',
+        foot:'예약이 들어오면 날짜·시간과 상품이 여기에 바로 뜨고, 누르면 예약표로 갑니다.' });
+    }
+
+    box.innerHTML = c1 + c2 + c3;
+    var sub = $('#l3sub');
+    if (sub) sub.textContent = '세 사업 실시간 · ' + clockKST();
+  }
+
   function drawAll(){
+    drawLive3();
     drawGauge(); drawChart(); drawDonut(); drawEvents(); drawSites(); drawTimetable();
     drawQueues(); drawQueues('admin'); drawProducts(); drawBookings(); drawMission(); drawRevenue(); drawSwitches();
     var b = $('#banner');
@@ -6316,14 +6526,70 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
      · 목록·본문은 llano-api Worker 번들에서 한 번에 받습니다(KV 읽기 0회).
      · PDF·이미지는 저장소 /ceo-vault/ 의 AES-256-GCM 암호문을 받아 브라우저에서 풉니다.
      · 복사·보기·내려받기 모두 이 화면 안에서 끝납니다. */
-  var VDATA = null, VKEY = null, VCAT = 'all', VQ = '', VLOADING = false, VBLOB = {}, VVIEW = null;
-  var VCATS = [
-    { id:'all', ic:'📁', label:'전체' },
-    { id:'llano', ic:'🏢', label:'라노 부동산' },
-    { id:'market', ic:'🛒', label:'라노마켓' },
-    { id:'saju', ic:'🔮', label:'명운사주' },
-    { id:'promo', ic:'📣', label:'홍보·마케팅' }
+  var VDATA = null, VKEY = null, VHOME = 'all', VKIND = 'all', VQ = '', VLOADING = false, VBLOB = {}, VVIEW = null;
+  /* ══════════ 자료 분류 (2026-12-10 동호님 지시) ══════════
+     1단 = 사업 홈(전체·라노 부동산·명운사주·라노마켓·관제실·공통)
+     2단 = 자료 성격(사이트 운영·시스템 / 상품·정보 / 홍보·마케팅)
+     · 자료 id → [홈, 성격] 한 줄 매핑. 새 자료를 넣으면 여기에 한 줄만 더하면 두 탭에 바로 나타납니다.
+     · 표에 없는 자료는 저장된 cat(사업)을 홈으로, '상품·정보'를 성격으로 씁니다. */
+  var VHOMES = [
+    { id:'all',    ic:'📚', label:'전체' },
+    { id:'llano',  ic:'🏠', label:'라노 부동산' },
+    { id:'saju',   ic:'🔮', label:'명운사주' },
+    { id:'market', ic:'🛍️', label:'라노마켓' },
+    { id:'common', ic:'🧭', label:'관제실·공통' }
   ];
+  var VKINDS = [
+    { id:'ops',   ic:'⚙️', label:'사이트 운영·시스템 자료', short:'운영·시스템', sub:'규칙·보안·계정·가격 — 사이트가 돌아가는 기준' },
+    { id:'info',  ic:'📦', label:'상품·정보 자료',        short:'상품·정보',   sub:'소싱표·원가·상품 사양·보고서 PDF' },
+    { id:'promo', ic:'📣', label:'홍보·마케팅 자료',      short:'홍보·마케팅', sub:'발행 원고·카피·카탈로그 — 그대로 붙여넣는 글' }
+  ];
+  var VMAP = {
+    /* 🏠 라노 부동산 */
+    'realestate-pdf':      ['llano',  'info'],
+    'biz-llano':           ['llano',  'ops'],
+    'promo-llano':         ['llano',  'promo'],
+    /* 🛍️ 라노마켓 */
+    'sourcing-b3':         ['market', 'info'],
+    'sourcing-b2':         ['market', 'info'],
+    'maker-5':             ['market', 'info'],
+    'b2b-catalog':         ['market', 'info'],
+    'biz-market':          ['market', 'ops'],
+    'promo-plan':          ['market', 'promo'],
+    'danggeun-lm18':       ['market', 'promo'],
+    'danggeun-lm11':       ['market', 'promo'],
+    'danggeun-lm19':       ['market', 'promo'],
+    'danggeun-lm21':       ['market', 'promo'],
+    'danggeun-lm13':       ['market', 'promo'],
+    /* 🔮 명운사주 */
+    'biz-saju':            ['saju',   'ops'],
+    'saju-rules-v1':       ['saju',   'ops'],
+    'saju-report-19000':   ['saju',   'info'],
+    'promo-myeongsunsaju': ['saju',   'promo']
+  };
+  function vHomeOf(d){
+    var m = VMAP[d.id];
+    if (m) return m[0];
+    return (d.cat && d.cat !== 'promo') ? d.cat : 'common';
+  }
+  function vKindOf(d){
+    var m = VMAP[d.id];
+    return m ? m[1] : 'info';
+  }
+  function vHomeDef(id){
+    var r = null;
+    VHOMES.forEach(function(h){ if (h.id === id) r = h; });
+    return r || VHOMES[0];
+  }
+  function vKindDef(id){
+    var r = null;
+    VKINDS.forEach(function(k){ if (k.id === id) r = k; });
+    return r;
+  }
+  function vKindLabel(id){
+    var k = vKindDef(id);
+    return k ? k.label : '기타 자료';
+  }
   function vEsc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
@@ -6379,13 +6645,14 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
 
   function vaultCounts(){
     var m = { all: (VDATA.docs || []).length };
-    (VDATA.docs || []).forEach(function(d){ m[d.cat] = (m[d.cat] || 0) + 1; });
+    (VDATA.docs || []).forEach(function(d){ var h = vHomeOf(d); m[h] = (m[h] || 0) + 1; });
     return m;
   }
-  /* 검색은 제목·요약·태그뿐 아니라 본문·복사 원고까지 훑습니다(처음 한 번만 색인) */
+  /* 검색은 제목·요약·태그뿐 아니라 본문·복사 원고·사업홈·성격표시까지 훑습니다(처음 한 번만 색인) */
   function vHay(d){
     if (d._hay) return d._hay;
-    var t = [d.title, d.summary, d.badge, d.flag, d.date, (d.tags || []).join(' '), d.id];
+    var t = [d.title, d.summary, d.badge, d.flag, d.date, (d.tags || []).join(' '), d.id,
+             vHomeDef(vHomeOf(d)).label, vKindLabel(vKindOf(d))];
     if (d.html) t.push(String(d.html).replace(/<[^>]+>/g, ' '));
     (d.copy || []).forEach(function(c){ t.push(c.label || '', c.text || ''); });
     (d.assets || []).forEach(function(a){ t.push(a.name || ''); });
@@ -6395,7 +6662,7 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
   function vaultFiltered(){
     var q = VQ.trim().toLowerCase();
     return (VDATA.docs || []).filter(function(d){
-      if (VCAT !== 'all' && d.cat !== VCAT) return false;
+      if (VHOME !== 'all' && vHomeOf(d) !== VHOME) return false;
       if (!q) return true;
       if (q.split(/\s+/).every(function(w){ return vHay(d).indexOf(w) >= 0; })) return true;
       return false;
@@ -6416,8 +6683,13 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
     var lk = (d.links || [])[0];
     if (lk) acts.push('<a class="vb" href="' + vEsc(lk.href) + '" target="_blank" rel="noopener">↗ ' + vEsc(lk.label) + '</a>');
     var tags = (d.tags || []).slice(0, 5).map(function(t){ return '<span>#' + vEsc(t) + '</span>'; }).join('');
-    return '<article class="vdoc">' +
-      '<div class="vmeta"><span class="vbadge ' + vEsc(d.tone || 'mint') + '">' + vEsc(d.badge) + '</span>' +
+    var home = '';
+    if (VHOME === 'all'){
+      var h = vHomeDef(vHomeOf(d));
+      home = '<span class="vhomeof">' + h.ic + ' ' + vEsc(h.label) + '</span>';
+    }
+    return '<article class="vdoc" data-vdocid="' + vEsc(d.id) + '">' +
+      '<div class="vmeta"><span class="vbadge ' + vEsc(d.tone || 'mint') + '">' + vEsc(d.badge) + '</span>' + home +
       (d.flag ? '<span class="vflag">' + vEsc(d.flag) + '</span>' : '') +
       '<span class="vdate">' + vEsc(d.date) + '</span></div>' +
       '<h3 class="vh">' + vEsc(d.title) + '</h3>' +
@@ -6427,23 +6699,74 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
   }
   function vaultPaint(){
     if (!VDATA) return;
-    var m = vaultCounts(), chips = $('#vChips');
-    if (chips){
-      chips.innerHTML = VCATS.map(function(c){
-        return '<button type="button" class="vchip' + (VCAT === c.id ? ' on' : '') + '" data-vcat="' + c.id + '">' +
-          c.ic + ' ' + vEsc(c.label) + '<span class="n">' + (m[c.id] || 0) + '</span></button>';
+    var all = VDATA.docs || [];
+
+    /* 1단 — 사업 홈 탭 */
+    var m = vaultCounts(), hb = $('#vHomes');
+    if (hb){
+      hb.innerHTML = VHOMES.map(function(h){
+        var on = VHOME === h.id;
+        return '<button type="button" class="vhomet' + (on ? ' on' : '') + '" data-vhome="' + h.id + '"' +
+          ' role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' +
+          '<span class="ic">' + h.ic + '</span>' + vEsc(h.label) +
+          '<span class="n">' + (h.id === 'all' ? all.length : (m[h.id] || 0)) + '</span></button>';
       }).join('');
     }
-    var list = vaultFiltered(), box = $('#vList');
-    if (box){
-      box.innerHTML = list.length
-        ? list.map(vaultCard).join('')
-        : '<div class="vempty">찾는 자료가 없습니다.<br>' + (VQ ? '검색어를 줄이거나 [전체]를 눌러 보세요.' : '다른 분류를 눌러 보세요.') + '</div>';
+
+    /* 홈 안에서 검색어까지 적용한 목록 → 성격별 2단 */
+    var q = VQ.trim().toLowerCase();
+    var base = all.filter(function(d){
+      if (VHOME !== 'all' && vHomeOf(d) !== VHOME) return false;
+      if (!q) return true;
+      return q.split(/\s+/).every(function(w){ return vHay(d).indexOf(w) >= 0; });
+    });
+    var km = {};
+    base.forEach(function(d){ var k = vKindOf(d); km[k] = (km[k] || 0) + 1; });
+
+    /* 2단 — 성격 탭(건수) */
+    var chips = $('#vChips');
+    if (chips){
+      chips.innerHTML = '<button type="button" class="vchip' + (VKIND === 'all' ? ' on' : '') + '" data-vkind="all">' +
+          '전체<span class="n">' + base.length + '</span></button>' +
+        VKINDS.map(function(k){
+          return '<button type="button" class="vchip' + (VKIND === k.id ? ' on' : '') + '" data-vkind="' + k.id + '">' +
+            k.ic + ' ' + vEsc(k.short) + '<span class="n">' + (km[k.id] || 0) + '</span></button>';
+        }).join('');
     }
+
+    /* 3구획 — 비어 있는 구획은 그리지 않습니다 */
+    var box = $('#vList');
+    if (box){
+      var secs = [];
+      VKINDS.forEach(function(k){
+        if (VKIND !== 'all' && VKIND !== k.id) return;
+        var g = base.filter(function(d){ return vKindOf(d) === k.id; });
+        if (!g.length) return;
+        secs.push('<section class="vgrp ' + k.id + '" data-vgrp="' + k.id + '">' +
+          '<div class="vgrph"><span class="ic">' + k.ic + '</span><b>' + vEsc(k.label) + '</b>' +
+          '<span class="n">' + g.length + '건</span><span class="sub">' + vEsc(k.sub) + '</span></div>' +
+          '<div class="vlist">' + g.map(vaultCard).join('') + '</div></section>');
+      });
+      if (secs.length){
+        box.innerHTML = secs.join('');
+      } else {
+        var msg;
+        if (VQ) msg = '찾는 자료가 없습니다.<br>검색어를 줄이거나 [전체]를 눌러 보세요.';
+        else if (VKIND !== 'all') msg = vEsc(vKindLabel(VKIND)) + ' 자료가 이 홈에는 없습니다.<br>[전체]를 누르면 다른 성격의 자료도 보입니다.';
+        else if (VHOME === 'common') msg = '🧭 관제실·공통으로 분류된 자료는 아직 없습니다.<br>세 사업 자료 ' + all.length + '건은 [전체]에서 한 번에 볼 수 있습니다.';
+        else msg = '이 홈에 등록된 자료가 없습니다.';
+        box.innerHTML = '<div class="vempty">' + msg + '</div>';
+      }
+    }
+
     var cnt = $('#vCount');
-    if (cnt) cnt.textContent = '자료 ' + (VDATA.docs || []).length + '건 · 지금 ' + list.length + '건';
+    if (cnt){
+      var hl = vHomeDef(VHOME).label;
+      var now = VKIND === 'all' ? base.length : (km[VKIND] || 0);
+      cnt.textContent = '자료 ' + all.length + '건 · ' + (VHOME === 'all' ? '지금 ' + base.length + '건' : hl + ' ' + now + '건');
+    }
     var tb = $('#b-vault');
-    if (tb){ tb.textContent = (VDATA.docs || []).length; tb.classList.remove('zero'); }
+    if (tb){ tb.textContent = all.length; tb.classList.remove('zero'); }
   }
 
   /* ── 복사 ── */
@@ -6628,8 +6951,10 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
     if (!t || !t.closest) return;
     var tabBtn = t.closest('[data-tab="vault"]');
     if (tabBtn){ setTimeout(function(){ vaultLoad(false); }, 30); return; }
-    var chip = t.closest('[data-vcat]');
-    if (chip){ VCAT = chip.getAttribute('data-vcat'); vaultPaint(); return; }
+    var chipH = t.closest('[data-vhome]');
+    if (chipH){ VHOME = chipH.getAttribute('data-vhome'); VKIND = 'all'; vaultPaint(); return; }
+    var chipK = t.closest('[data-vkind]');
+    if (chipK){ VKIND = chipK.getAttribute('data-vkind'); vaultPaint(); return; }
     var docBtn = t.closest('[data-vdoc]');
     if (docBtn){ vaultDoc(docBtn.getAttribute('data-vdoc')); return; }
     var cp = t.closest('[data-vcopy]');
@@ -6669,10 +6994,11 @@ body[data-theme] .vhome .go{color:#3A2400;background:linear-gradient(180deg,#FCD
     });
     var lockBtn = $('#btnLock');
     if (lockBtn) lockBtn.addEventListener('click', function(){
-      VDATA = null; VKEY = null; VLOADING = false; VQ = ''; VCAT = 'all';
+      VDATA = null; VKEY = null; VLOADING = false; VQ = ''; VHOME = 'all'; VKIND = 'all';
       Object.keys(VBLOB).forEach(function(k){ try { URL.revokeObjectURL(VBLOB[k]); } catch (e){} });
       VBLOB = {};
       var box = $('#vList'); if (box) box.innerHTML = '';
+      var homes = $('#vHomes'); if (homes) homes.innerHTML = '';
       var chips = $('#vChips'); if (chips) chips.innerHTML = '';
       var cnt = $('#vCount'); if (cnt) cnt.textContent = 'PIN 인증 후 불러옵니다';
       var ldd = $('#vLoad'); if (ldd) ldd.hidden = false;
