@@ -2934,7 +2934,7 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
   });
 
 /* ══════════ 운전 음성 비서 (OpenAI Realtime + 함수 호출) ══════════ */
-  var V = { on:false, connecting:false, pc:null, dc:null, mic:null, audio:null, token:'', greeted:false, toolBusy:false, startedAt:0, ending:false };
+  var V = { on:false, connecting:false, pc:null, dc:null, mic:null, audio:null, token:'', greeted:false, toolBusy:false, startedAt:0, ending:false, mode:'', ws:null, wsMic:null, wsCtx:null, wsProc:null, outCtx:null, playAt:0, playing:[] };
   function vEl(id){ return document.getElementById(id); }
   function vSetStatus(kind, main, hint){
     var lay = vEl('vlay'); if (!lay) return;
@@ -3029,7 +3029,10 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
   ];
 
   function vSend(obj){
-    try { if (V.dc && V.dc.readyState === 'open'){ V.dc.send(JSON.stringify(obj)); return true; } } catch (e){}
+    try {
+      if (V.mode === 'ws' && V.ws && V.ws.readyState === 1){ V.ws.send(JSON.stringify(obj)); return true; }
+      if (V.dc && V.dc.readyState === 'open'){ V.dc.send(JSON.stringify(obj)); return true; }
+    } catch (e){}
     return false;
   }
   function vConfigure(){
@@ -3092,7 +3095,16 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
         if (!r.ok || !d || d.ok !== true || !d.clientSecret) throw new Error((d && (d.message || d.error)) || '음성 세션을 열지 못했습니다');
         return d;
       }); })
-      .then(function(d){ V.token = d.clientSecret.value; return vWebrtc(); })
+      .then(function(d){
+        V.token = d.clientSecret.value;
+        return vWebrtc().catch(function(e0){
+          try { if (V.dc) V.dc.close(); } catch (x){}
+          try { if (V.pc) V.pc.close(); } catch (x){}
+          try { if (V.mic) V.mic.getTracks().forEach(function(t){ t.stop(); }); } catch (x){}
+          V.dc = null; V.pc = null; V.mic = null;
+          return vWs();
+        });
+      })
       .then(function(){ V.on = true; V.startedAt = Date.now(); V.connecting = false; vSetStatus('lis', '듣는 중…', '대표님, 말씀하세요'); })
       .catch(function(e){
         V.connecting = false;
@@ -3116,7 +3128,7 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
       V.dc = dc;
       var opened = false;
       dc.onmessage = function(e){ var ev; try { ev = JSON.parse(e.data); } catch (err){ return; } vEvent(ev); };
-      dc.onopen = function(){ if (opened) return; opened = true; vConfigure(); resolve(); };
+      dc.onopen = function(){ if (opened) return; opened = true; V.mode = 'webrtc'; vConfigure(); resolve(); };
       dc.onclose = function(){ if (V.on && !V.ending){ vSetStatus('err','음성 연결이 종료됐습니다','다시 누르면 새로 연결합니다'); } };
       navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } })
         .then(function(mic){ V.mic = mic; mic.getTracks().forEach(function(t){ try { t.contentHint = 'speech'; } catch (e){} pc.addTrack(t, mic); }); })
@@ -3141,6 +3153,95 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
         .then(function(){ setTimeout(function(){ if (!opened){ try { dc.close(); } catch (e){} reject(new Error('음성 연결 시간 초과')); } }, 6000); })
         .catch(function(e){ reject(e); });
     });
+  }
+
+  /* ── WebRTC 가 막힌 망을 위한 WebSocket(PCM) 경로 ── */
+  function vB64(bytes){
+    var s = '', CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s);
+  }
+  function vBytes(b64){
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function vPlay(b64){
+    if (!V.outCtx) return;
+    try {
+      var bytes = vBytes(b64);
+      var i16 = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+      var f = new Float32Array(i16.length);
+      for (var i = 0; i < i16.length; i++) f[i] = i16[i] / 32768;
+      var buf = V.outCtx.createBuffer(1, f.length, 24000);
+      buf.copyToChannel(f, 0);
+      var node = V.outCtx.createBufferSource();
+      node.buffer = buf; node.connect(V.outCtx.destination);
+      var at = Math.max(V.outCtx.currentTime + 0.02, V.playAt || 0);
+      node.start(at); V.playAt = at + buf.duration;
+      V.playing.push(node);
+      node.onended = function(){ var k = V.playing.indexOf(node); if (k >= 0) V.playing.splice(k, 1); };
+    } catch (e){}
+  }
+  function vStopPlay(){
+    (V.playing || []).forEach(function(n){ try { n.stop(); } catch (e){} });
+    V.playing = []; V.playAt = 0;
+  }
+  function vWs(){
+    return new Promise(function(resolve, reject){
+      if (!window.WebSocket) { reject(new Error('이 브라우저는 음성 연결을 지원하지 않습니다')); return; }
+      var url = 'wss://api.openai.com/v1/realtime?model=' + encodeURIComponent('gpt-realtime-mini');
+      var ws;
+      try { ws = new WebSocket(url, ['realtime', 'openai-insecure-api-key.' + V.token]); }
+      catch (e){ reject(e); return; }
+      V.ws = ws; V.mode = 'ws';
+      var opened = false;
+      var timer = setTimeout(function(){ if (!opened){ try { ws.close(); } catch (e){} reject(new Error('음성 연결 시간 초과')); } }, 12000);
+      ws.addEventListener('open', function(){
+        clearTimeout(timer); opened = true;
+        try { V.outCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ V.outCtx = null; }
+        startWsMic(ws);
+        vConfigure();
+        resolve();
+      }, { once: true });
+      ws.addEventListener('error', function(){ clearTimeout(timer); if (!opened) reject(new Error('음성 연결 실패')); }, { once: true });
+      ws.addEventListener('close', function(){ clearTimeout(timer); if (!opened) reject(new Error('음성 연결이 닫혔습니다')); });
+      ws.addEventListener('message', function(e){
+        var ev = null; try { ev = JSON.parse(e.data); } catch (err){ return; }
+        if (ev.type === 'response.output_audio.delta' || ev.type === 'response.audio.delta') vPlay(ev.delta);
+        vEvent(ev);
+      });
+    });
+  }
+  function startWsMic(ws){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } })
+      .then(function(mic){
+        V.wsMic = mic;
+        var ctx = new AC(); V.wsCtx = ctx;
+        var src = ctx.createMediaStreamSource(mic);
+        var proc = ctx.createScriptProcessor(2048, 1, 1);
+        var mute = ctx.createGain(); mute.gain.value = 0;
+        src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+        proc.onaudioprocess = function(ev){
+          if (!V.on || V.mode !== 'ws') return;
+          try {
+            var f = ev.inputBuffer.getChannelData(0);
+            var ratio = ctx.sampleRate / 24000;
+            var len = Math.floor(f.length / ratio);
+            var out = new Int16Array(len);
+            for (var i = 0; i < len; i++){
+              var v = f[Math.floor(i * ratio)];
+              v = Math.max(-1, Math.min(1, v));
+              out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+            }
+            ws.send(JSON.stringify({ type:'input_audio_buffer.append', audio: vB64(new Uint8Array(out.buffer)) }));
+          } catch (e){}
+        };
+        V.wsProc = proc;
+      })
+      .catch(function(){ vLog('sys','마이크 권한이 막혀 있어요. 주소창 옆 자물쇠에서 마이크를 허용해 주세요.'); });
   }
 
   function vEvent(ev){
@@ -3291,7 +3392,15 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
     try { if (V.pc) V.pc.close(); } catch (e){}
     try { if (V.mic) V.mic.getTracks().forEach(function(t){ t.stop(); }); } catch (e){}
     try { if (V.audio){ V.audio.pause(); V.audio.srcObject = null; if (V.audio.parentNode) V.audio.parentNode.removeChild(V.audio); } } catch (e){}
-    V.on = false; V.connecting = false; V.greeted = false; V.dc = null; V.pc = null; V.mic = null; V.audio = null; V._bubble = null; V._text = '';
+    try { if (V.ws) V.ws.close(); } catch (e){}
+    try { if (V.wsProc) { V.wsProc.onaudioprocess = null; V.wsProc.disconnect(); } } catch (e){}
+    try { if (V.wsMic) V.wsMic.getTracks().forEach(function(t){ t.stop(); }); } catch (e){}
+    try { if (V.wsCtx) V.wsCtx.close(); } catch (e){}
+    try { if (V.outCtx) V.outCtx.close(); } catch (e){}
+    vStopPlay();
+    V.on = false; V.connecting = false; V.greeted = false; V.mode = '';
+    V.dc = null; V.pc = null; V.mic = null; V.audio = null; V.ws = null; V.wsMic = null; V.wsCtx = null; V.wsProc = null; V.outCtx = null;
+    V._bubble = null; V._text = '';
     var lay = vEl('vlay'); if (lay) lay.hidden = true;
     document.body.classList.remove('voicing');
   }
