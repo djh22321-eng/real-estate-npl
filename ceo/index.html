@@ -276,7 +276,7 @@ nav.tabs button .b{
 nav.tabs button .b.zero{display:none}
 
 /* 퀵 독 */
-.dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:8px 0 4px}
+.dock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:8px 0 4px}
 .dock-it{
   display:flex;align-items:center;gap:6px;justify-content:center;border:1px solid var(--line);border-radius:12px;
   background:linear-gradient(160deg,rgba(12,42,74,.85),rgba(8,28,50,.9));padding:9px 8px;cursor:pointer;
@@ -288,7 +288,7 @@ nav.tabs button .b.zero{display:none}
 .dock-it .ic{font-size:14px;line-height:1}
 @media(max-width:900px){
   .dock{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:0;grid-template-columns:repeat(6,1fr);
+    position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:0;grid-template-columns:repeat(7,1fr);
     background:rgba(5,15,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));
   }
@@ -1204,6 +1204,144 @@ body.satfs{overflow:hidden}
   .satstage .satcbrd{display:none}
   .satfoot{padding:8px 8px 14px}
 }
+/* ══════════ 📁 자료함 (CEO VAULT) ══════════ */
+.vbar{display:flex;align-items:center;gap:8px;margin:8px 2px 8px}
+.vtitle{font-size:15px;font-weight:900;letter-spacing:-.01em;color:var(--ink)}
+.vtitle em{font-style:normal;color:var(--mint2);font-size:10px;font-weight:900;letter-spacing:.14em;margin-left:7px;vertical-align:2px}
+.vcount{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vbar .vb{flex:none}
+.vsearch{position:relative;margin:0 0 8px}
+.vsearch input{width:100%;border:1px solid var(--line);border-radius:13px;background:rgba(8,26,46,.66);color:var(--ink);
+  padding:11px 40px 11px 38px;font-size:13px;outline:none;font-family:inherit}
+.vsearch input::placeholder{color:var(--muted)}
+.vsearch input:focus{border-color:rgba(52,211,153,.5);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.vsearch .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.85;pointer-events:none}
+.vsearch .clr{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);
+  font-size:14px;padding:7px;cursor:pointer;display:none;line-height:1}
+.vchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0 8px;margin:0 -2px}
+.vchips::-webkit-scrollbar{display:none}
+.vchip{flex:none;border:1px solid var(--line2);background:rgba(10,37,64,.55);color:var(--ink2);border-radius:999px;
+  padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vchip.on{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.42);color:var(--mint2)}
+.vchip .n{opacity:.8;font-size:10.5px;margin-left:4px;font-variant-numeric:tabular-nums}
+.vlist{display:grid;gap:10px;margin-top:2px}
+@media(min-width:900px){ .vlist{grid-template-columns:1fr 1fr} }
+.vdoc{position:relative;border:1px solid var(--line);border-radius:16px;padding:12px 13px 11px;
+  background:linear-gradient(160deg,rgba(12,42,74,.86),rgba(7,26,47,.94));box-shadow:var(--glow)}
+.vmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.vbadge{font-size:10.5px;font-weight:900;letter-spacing:.01em;border-radius:999px;padding:3px 8px;border:1px solid;white-space:nowrap}
+.vbadge.mint{color:#8CF0C4;background:rgba(52,211,153,.13);border-color:rgba(52,211,153,.34)}
+.vbadge.gold{color:var(--gold2);background:rgba(212,175,55,.13);border-color:rgba(212,175,55,.36)}
+.vbadge.navy{color:#BBD4EE;background:rgba(99,151,214,.15);border-color:rgba(99,151,214,.36)}
+.vflag{font-size:10px;font-weight:800;color:var(--muted)}
+.vdate{margin-left:auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vh{font-size:13.5px;font-weight:900;line-height:1.42;color:var(--ink);margin:0 0 5px;letter-spacing:-.01em}
+.vsum{font-size:11.8px;color:var(--ink2);line-height:1.62;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden}
+.vtags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px}
+.vtags span{font-size:10px;color:var(--muted);background:rgba(255,255,255,.05);border-radius:6px;padding:2px 6px}
+.vacts{display:flex;gap:6px;flex-wrap:wrap}
+.vb{border:1px solid var(--line2);background:rgba(255,255,255,.045);color:var(--ink2);border-radius:10px;
+  padding:7px 10px;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  -webkit-tap-highlight-color:transparent;text-decoration:none}
+.vb:active{transform:scale(.98)}
+.vb.pri{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.42);color:var(--mint2)}
+.vb.gold{background:rgba(212,175,55,.13);border-color:rgba(212,175,55,.36);color:var(--gold2)}
+.vb[disabled]{opacity:.55}
+.vload{padding:26px 14px;text-align:center;color:var(--muted);font-size:12px}
+.vempty{padding:30px 16px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:16px;line-height:1.7}
+.vfoot{margin:14px 2px 0;font-size:10.5px;color:var(--muted);line-height:1.65}
+
+/* 상세 시트 */
+.vmodal{position:fixed;inset:0;z-index:135;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(3,10,18,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.vsheet{width:100%;max-width:820px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(170deg,#0B2947,#061524);border:1px solid var(--line);border-radius:18px 18px 0 0;
+  box-shadow:0 -20px 60px -30px #000}
+@media(min-width:700px){ .vmodal{align-items:center;padding:18px} .vsheet{border-radius:18px;max-height:88vh} }
+.vhd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line2);flex:none;
+  background:rgba(6,21,36,.6)}
+.vhd b{font-size:13px;line-height:1.35;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vhd .x{margin-left:auto;border:0;background:rgba(255,255,255,.07);color:var(--ink2);width:32px;height:32px;
+  border-radius:10px;font-size:14px;cursor:pointer;flex:none}
+.vbody{overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 15px 30px}
+.vbody h2{font-size:15px;margin:0 0 10px;color:var(--ink);line-height:1.45}
+.vbody h3{font-size:13px;margin:18px 0 8px;color:var(--mint2);line-height:1.45}
+.vbody h4{font-size:12.5px;margin:15px 0 6px;color:var(--ink)}
+.vbody h5{font-size:12px;margin:12px 0 5px;color:var(--ink2)}
+.vbody p{font-size:12.3px;line-height:1.72;color:var(--ink2);margin:0 0 9px}
+.vbody p.lead{font-size:12.5px;color:var(--ink)}
+.vbody p.hint2{font-size:11px;color:var(--muted)}
+.vbody p.tags{font-size:11px;color:var(--mint2);line-height:1.8}
+.vbody ul,.vbody ol{margin:0 0 10px;padding-left:19px}
+.vbody li{font-size:12.3px;line-height:1.7;color:var(--ink2);margin-bottom:3px}
+.vbody blockquote{margin:0 0 10px;padding:9px 12px;border-left:3px solid rgba(52,211,153,.5);
+  background:rgba(52,211,153,.07);border-radius:0 10px 10px 0;font-size:12px;color:var(--ink2);line-height:1.7}
+.vbody a{color:var(--mint2);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.vbody code{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 5px;font-size:11.5px;word-break:break-all}
+.vbody pre.code{background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:10px;padding:10px;
+  overflow:auto;font-size:11px;line-height:1.55;color:#CFE1F2}
+.vbody hr{border:0;border-top:1px solid var(--line2);margin:14px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 14px;border:1px solid var(--line2);border-radius:12px}
+table.vt{width:100%;border-collapse:collapse;font-size:11.5px;min-width:520px}
+table.vt th{background:rgba(52,211,153,.10);color:var(--mint2);font-weight:900;padding:8px 9px;
+  border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+table.vt td{padding:7px 9px;border-bottom:1px solid var(--line2);color:var(--ink2);vertical-align:top;line-height:1.5}
+table.vt tr:last-child td{border-bottom:0}
+.twhint{display:none;font-size:10.5px;color:var(--muted);margin:-8px 2px 12px}
+@media(max-width:640px){ .twhint{display:block} }
+.vcopies{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:10px;border:1px dashed rgba(52,211,153,.3);
+  border-radius:12px;background:rgba(52,211,153,.05)}
+.vcopies .lb{width:100%;font-size:10.5px;color:var(--mint2);font-weight:900;letter-spacing:.02em}
+.vasset{margin:0 0 14px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.22)}
+.vasset img{width:100%;max-height:340px;object-fit:contain;display:block;background:#08192C}
+.vasset .cap{display:flex;gap:6px;align-items:center;padding:8px 10px;font-size:11px;color:var(--muted)}
+.vasset .cap .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vasset .cap .vb{margin-left:auto;flex:none}
+.vlinks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+
+/* 자료 뷰어(PDF·이미지) */
+.vview{position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:rgba(4,12,20,.96)}
+.vvhd{display:flex;align-items:center;gap:6px;padding:10px 12px calc(10px) 12px;border-bottom:1px solid var(--line2);flex:none;
+  padding-top:calc(10px + env(safe-area-inset-top))}
+.vvhd b{margin-right:auto;font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vvhd .vb{flex:none}
+.vvbody{flex:1;overflow:auto;display:block;-webkit-overflow-scrolling:touch;
+  background:#06111E;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.vvwrap{display:block;line-height:0}
+.vvwrap img{display:block;max-width:none;height:auto;margin:0 auto}
+.vvbody iframe{width:100%;height:100%;border:0;background:#fff}
+.vvnote{width:100%;padding:9px 12px;font-size:11px;line-height:1.6;color:#B7CCE0;background:rgba(52,211,153,.09);
+  border-bottom:1px solid rgba(52,211,153,.22);text-align:center}
+.vvload{padding:40px 20px;color:var(--ink2);font-size:12.5px;text-align:center}
+
+body[data-theme="white"] .vdoc{background:#fff;border-color:#E2E9F1;box-shadow:0 1px 2px rgba(10,27,51,.05),0 14px 34px -28px rgba(10,27,51,.4)}
+body[data-theme="white"] .vsearch input{background:#fff;border-color:#E2E9F1}
+body[data-theme="white"] .vchip{background:#fff;border-color:#E2E9F1;color:#33475F}
+body[data-theme="white"] .vchip.on{background:#EAF7F1;border-color:#A7E3C8;color:#0E7C5A}
+body[data-theme="white"] .vb{background:#F7FAFC;border-color:#E2E9F1;color:#33475F}
+body[data-theme="white"] .vb.pri{background:#EAF7F1;border-color:#A7E3C8;color:#0E7C5A}
+body[data-theme="white"] .vtags span{background:#F1F5F9}
+body[data-theme="white"] .vsheet{background:linear-gradient(170deg,#fff,#F4F8FB);border-color:#E2E9F1}
+body[data-theme="white"] .vhd{background:rgba(255,255,255,.86)}
+body[data-theme="white"] table.vt th{background:#EAF7F1;color:#0E7C5A}
+body[data-theme="white"] .vbody pre.code{background:#0F2233;color:#E6F1FA}
+
+/* 탭·첫 화면 바로가기 강조 */
+nav.tabs button.vtab{color:var(--gold2);border-color:rgba(212,175,55,.3);background:rgba(212,175,55,.08)}
+nav.tabs button.vtab.on{background:rgba(212,175,55,.17);border-color:rgba(212,175,55,.46);color:#FFF0B8}
+.vhome{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:2px 0 10px;padding:10px 12px;
+  border:1px solid rgba(212,175,55,.34);border-radius:14px;cursor:pointer;
+  background:linear-gradient(150deg,rgba(212,175,55,.16),rgba(10,37,64,.55));color:var(--ink)}
+.vhome .ic{font-size:19px;line-height:1}
+.vhome .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vhome .tx b{font-size:13px;font-weight:900}
+.vhome .tx i{font-style:normal;font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vhome .go{margin-left:auto;font-size:11px;font-weight:900;color:#0B1E33;background:linear-gradient(180deg,var(--gold2),var(--gold));
+  padding:6px 11px;border-radius:9px;flex:none}
+body[data-theme="white"] .vhome{background:linear-gradient(150deg,#FFF8E1,#FFFFFF)}
+
+
 </style>
 </head>
 <body>
@@ -1305,6 +1443,7 @@ body.satfs{overflow:hidden}
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
     <button data-act="tab" data-tab="shop" role="tab">상품</button>
+    <button class="vtab" data-act="tab" data-tab="vault" role="tab">📁 자료함<span class="b zero" id="b-vault">0</span></button>
     <button data-act="tab" data-tab="links" role="tab">바로가기</button>
   </nav>
 
@@ -1314,6 +1453,7 @@ body.satfs{overflow:hidden}
     <a class="dock-it" href="https://llanomarket.com/" target="_blank" rel="noopener"><span class="ic">🛒</span><b>라노마켓</b></a>
     <button class="dock-it" data-act="tab" data-tab="orders"><span class="ic">📋</span><b>접수·회원</b></button>
     <button class="dock-it" data-act="tab" data-tab="bookings"><span class="ic">📅</span><b>1:1 예약표</b></button>
+    <button class="dock-it" data-act="tab" data-tab="vault"><span class="ic">📁</span><b>자료함</b></button>
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>
 
@@ -1343,6 +1483,11 @@ body.satfs{overflow:hidden}
   <main>
   <!-- ══════════ 관제 ══════════ -->
   <section data-panel="home">
+    <button class="vhome" type="button" data-act="tab" data-tab="vault">
+      <span class="ic">📁</span>
+      <span class="tx"><b>자료함</b><i>소싱표·원고·PDF·제조사 연락처를 한곳에서</i></span>
+      <span class="go">열기</span>
+    </button>
     <!-- ══════════ 3D 우주 위성 관제 (2026-12-10) ══════════ -->
     <div class="card satcard" id="satCard">
       <div class="chd">
@@ -1783,6 +1928,22 @@ body.satfs{overflow:hidden}
       </div>
     </div>
   </section>
+  <section data-panel="vault" hidden>
+    <div class="vbar">
+      <div class="vtitle">📁 자료함 <em>CEO VAULT</em></div>
+      <span class="vcount" id="vCount">불러오는 중…</span>
+      <button class="vb" id="vReload" type="button" aria-label="자료 새로고침">↻</button>
+    </div>
+    <div class="vsearch">
+      <span class="ic">🔍</span>
+      <input id="vQ" type="search" autocomplete="off" placeholder="제목·키워드·상품명으로 찾기 (원두, 마진, 답례품…)">
+      <button class="clr" id="vQc" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="vchips" id="vChips"></div>
+    <div class="vlist" id="vList"></div>
+    <div class="vload" id="vLoad">자료를 불러오는 중…</div>
+    <div class="vfoot">🔒 이 자료는 관제실 PIN 인증을 통과했을 때만 서버(llano-api)에서 내려옵니다. 도매 원가·마진·제조사 연락처·미등록 소싱표는 공개 파일에 두지 않았습니다. 화면을 잠그면 다시 PIN을 넣어야 열립니다.</div>
+  </section>
   </main>
 
   <footer class="ft">
@@ -1790,6 +1951,23 @@ body.satfs{overflow:hidden}
     관리자 PIN은 서버에만 보관되며 이 화면에는 나오지 않습니다.
   </footer>
 </div>
+
+  <!-- 자료 상세 시트 · 자료 뷰어 (📁 자료함) -->
+  <div class="vmodal" id="vModal" hidden>
+    <div class="vsheet" role="dialog" aria-modal="true" aria-label="자료 상세">
+      <div class="vhd"><b id="vMTitle">자료</b><button class="x" id="vMClose" type="button" aria-label="닫기">✕</button></div>
+      <div class="vbody" id="vMBody"></div>
+    </div>
+  </div>
+  <div class="vview" id="vView" hidden>
+    <div class="vvhd">
+      <b id="vVName">자료</b>
+      <button class="vb pri" id="vVDown" type="button">⬇ 내려받기</button>
+      <button class="vb" id="vVTab" type="button">↗ 새 탭</button>
+      <button class="vb" id="vVClose" type="button">✕ 닫기</button>
+    </div>
+    <div class="vvbody" id="vVBody"></div>
+  </div>
 
 <!-- 홍보 드로어 (모바일) -->
 <div class="promoDrawer" id="promoDrawer" hidden>
@@ -5394,6 +5572,363 @@ body.satfs{overflow:hidden}
     var okProto = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
     if (okProto){ window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js', { scope:'./' }).catch(function(){}); }); }
   }
+
+  /* ══════════ 📁 자료함 (CEO VAULT) — PIN 인증 뒤에서만 내려오는 사업 자료 ══════════
+     · 목록·본문은 llano-api Worker 번들에서 한 번에 받습니다(KV 읽기 0회).
+     · PDF·이미지는 저장소 /ceo-vault/ 의 AES-256-GCM 암호문을 받아 브라우저에서 풉니다.
+     · 복사·보기·내려받기 모두 이 화면 안에서 끝납니다. */
+  var VDATA = null, VKEY = null, VCAT = 'all', VQ = '', VLOADING = false, VBLOB = {}, VVIEW = null;
+  var VCATS = [
+    { id:'all', ic:'📁', label:'전체' },
+    { id:'llano', ic:'🏢', label:'라노 부동산' },
+    { id:'market', ic:'🛒', label:'라노마켓' },
+    { id:'saju', ic:'🔮', label:'명운사주' },
+    { id:'promo', ic:'📣', label:'홍보·마케팅' }
+  ];
+  function vEsc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function vB64(s){
+    var bin = atob(s || ''), n = bin.length, u = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function vFind(id){
+    var d = null;
+    if (VDATA) (VDATA.docs || []).forEach(function(x){ if (x.id === id) d = x; });
+    return d;
+  }
+  function vFindAsset(d, key){
+    var a = null;
+    if (d) (d.assets || []).forEach(function(x){ if (x.key === key) a = x; });
+    if (!a && VDATA && VDATA.previews && VDATA.previews[key]) a = VDATA.previews[key];
+    if (!a && VDATA){
+      (VDATA.docs || []).forEach(function(x){
+        (x.assets || []).forEach(function(y){ if (!a && y.key === key) a = y; });
+      });
+    }
+    return a;
+  }
+
+  function vaultLoad(force){
+    if (VLOADING) return;
+    if (VDATA && !force){ vaultPaint(); return; }
+    VLOADING = true;
+    var ld = $('#vLoad'), list = $('#vList'), cnt = $('#vCount');
+    if (list) list.innerHTML = '';
+    if (ld){ ld.hidden = false; ld.textContent = '자료를 불러오는 중…'; }
+    if (cnt) cnt.textContent = '불러오는 중…';
+    apiGet('/ceo/vault', { 'X-Admin-Pin': PIN }).then(function(d){
+      VLOADING = false;
+      var v = (d && d.vault) || null;
+      if (!v || !(v.docs || []).length) throw new Error('자료 목록이 비어 있습니다');
+      VDATA = v; VKEY = vB64(v.key);
+      if (ld) ld.hidden = true;
+      vaultPaint();
+    }).catch(function(e){
+      VLOADING = false;
+      if (ld){
+        ld.hidden = false;
+        ld.innerHTML = '자료함을 열지 못했습니다 · ' + vEsc((e && (e.message || e.code)) || '오류') +
+          '<br><span style="font-size:11px">PIN을 다시 확인하고 [↻]를 눌러 주세요.</span>';
+      }
+      if (cnt) cnt.textContent = '불러오기 실패';
+    });
+  }
+
+  function vaultCounts(){
+    var m = { all: (VDATA.docs || []).length };
+    (VDATA.docs || []).forEach(function(d){ m[d.cat] = (m[d.cat] || 0) + 1; });
+    return m;
+  }
+  function vaultFiltered(){
+    var q = VQ.trim().toLowerCase();
+    return (VDATA.docs || []).filter(function(d){
+      if (VCAT !== 'all' && d.cat !== VCAT) return false;
+      if (!q) return true;
+      var hay = [d.title, d.summary, d.badge, d.flag, (d.tags || []).join(' '), d.id].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  function vaultCard(d){
+    var acts = [];
+    acts.push('<button type="button" class="vb pri" data-vdoc="' + vEsc(d.id) + '">자세히 보기</button>');
+    if ((d.copy || []).length){
+      acts.push('<button type="button" class="vb gold" data-vcopy="' + vEsc(d.id) + ':0">📋 ' +
+        vEsc(String(d.copy[0].label).replace(/\s*복사$/, '')) + '</button>');
+    }
+    var as = (d.assets || [])[0];
+    if (as){
+      acts.push('<button type="button" class="vb" data-vasset="' + vEsc(d.id) + ':' + vEsc(as.key) + '">' +
+        (as.mime === 'application/pdf' ? '📄 PDF 보기' : '🖼 이미지 보기') + '</button>');
+    }
+    var lk = (d.links || [])[0];
+    if (lk) acts.push('<a class="vb" href="' + vEsc(lk.href) + '" target="_blank" rel="noopener">↗ ' + vEsc(lk.label) + '</a>');
+    var tags = (d.tags || []).slice(0, 5).map(function(t){ return '<span>#' + vEsc(t) + '</span>'; }).join('');
+    return '<article class="vdoc">' +
+      '<div class="vmeta"><span class="vbadge ' + vEsc(d.tone || 'mint') + '">' + vEsc(d.badge) + '</span>' +
+      (d.flag ? '<span class="vflag">' + vEsc(d.flag) + '</span>' : '') +
+      '<span class="vdate">' + vEsc(d.date) + '</span></div>' +
+      '<h3 class="vh">' + vEsc(d.title) + '</h3>' +
+      '<p class="vsum">' + vEsc(d.summary) + '</p>' +
+      '<div class="vtags">' + tags + '</div>' +
+      '<div class="vacts">' + acts.join('') + '</div></article>';
+  }
+  function vaultPaint(){
+    if (!VDATA) return;
+    var m = vaultCounts(), chips = $('#vChips');
+    if (chips){
+      chips.innerHTML = VCATS.map(function(c){
+        return '<button type="button" class="vchip' + (VCAT === c.id ? ' on' : '') + '" data-vcat="' + c.id + '">' +
+          c.ic + ' ' + vEsc(c.label) + '<span class="n">' + (m[c.id] || 0) + '</span></button>';
+      }).join('');
+    }
+    var list = vaultFiltered(), box = $('#vList');
+    if (box){
+      box.innerHTML = list.length
+        ? list.map(vaultCard).join('')
+        : '<div class="vempty">찾는 자료가 없습니다.<br>' + (VQ ? '검색어를 줄이거나 [전체]를 눌러 보세요.' : '다른 분류를 눌러 보세요.') + '</div>';
+    }
+    var cnt = $('#vCount');
+    if (cnt) cnt.textContent = '자료 ' + (VDATA.docs || []).length + '건 · 지금 ' + list.length + '건';
+    var tb = $('#b-vault');
+    if (tb){ tb.textContent = (VDATA.docs || []).length; tb.classList.remove('zero'); }
+  }
+
+  /* ── 복사 ── */
+  function vaultCopy(id, idx){
+    var d = vFind(id); if (!d) return;
+    var c = (d.copy || [])[idx]; if (!c) return;
+    var txt = c.text || '';
+    var done = function(){ toast('복사했습니다 · ' + c.label + ' → 붙여넣기 하세요'); };
+    var fail = function(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); done();
+      } catch (e){ toast('복사하지 못했습니다 · 본문을 길게 눌러 복사해 주세요', true); }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fail);
+      else fail();
+    } catch (e){ fail(); }
+  }
+
+  /* ── 상세 시트 ── */
+  function vaultDoc(id){
+    var d = vFind(id); if (!d) return;
+    var h = [];
+    h.push('<div class="vmeta"><span class="vbadge ' + vEsc(d.tone || 'mint') + '">' + vEsc(d.badge) + '</span>' +
+      (d.flag ? '<span class="vflag">' + vEsc(d.flag) + '</span>' : '') +
+      '<span class="vdate">' + vEsc(d.date) + '</span></div>');
+    if ((d.copy || []).length){
+      h.push('<div class="vcopies"><span class="lb">📋 원고·문구 — 누르면 그대로 복사됩니다</span>');
+      d.copy.forEach(function(c, i){
+        h.push('<button type="button" class="vb gold" data-vcopy="' + vEsc(d.id) + ':' + i + '">' + vEsc(c.label) + '</button>');
+      });
+      h.push('</div>');
+    }
+    (d.assets || []).forEach(function(a){
+      var isPdf = a.mime === 'application/pdf';
+      var pvKey = isPdf ? (a.preview || '') : a.key;
+      h.push('<div class="vasset">' +
+        (pvKey ? '<img data-vimg="' + vEsc(d.id) + ':' + vEsc(pvKey) + '" alt="' + vEsc(a.name) + '">' : '') +
+        '<div class="cap"><span class="nm">' + vEsc(a.name) + ' · ' + Math.max(1, Math.round(a.size / 1024)) + 'KB</span>' +
+        '<button type="button" class="vb pri" data-vasset="' + vEsc(d.id) + ':' + vEsc(a.key) + '">' +
+        (isPdf ? '📄 PDF 열기' : '🖼 크게 보기') + '</button>' +
+        '<button type="button" class="vb" data-vdown="' + vEsc(d.id) + ':' + vEsc(a.key) + '">⬇ 내려받기</button>' +
+        '</div></div>');
+    });
+    if ((d.links || []).length){
+      h.push('<div class="vlinks">' + d.links.map(function(l){
+        return '<a class="vb" href="' + vEsc(l.href) + '" target="_blank" rel="noopener">↗ ' + vEsc(l.label) + '</a>';
+      }).join('') + '</div>');
+    }
+    h.push('<div class="twhint">표는 손가락으로 옆으로 밀면 전체가 보입니다.</div>');
+    h.push(d.html || '<p>본문이 없습니다.</p>');
+    $('#vMTitle').textContent = d.title;
+    var body = $('#vMBody');
+    body.innerHTML = h.join('');
+    body.scrollTop = 0;
+    $('#vModal').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $$('[data-vimg]').forEach(function(img){
+      var p = img.getAttribute('data-vimg').split(':');
+      var dd = vFind(p[0]), aa = vFindAsset(dd, p[1]);
+      if (!aa) return;
+      vBlobURL(aa.key, aa).then(function(url){ img.src = url; }).catch(function(){
+        img.replaceWith(document.createTextNode('(미리보기를 열지 못했습니다 · 크게 보기로 여세요)'));
+      });
+    });
+  }
+  function vaultCloseDoc(){
+    $('#vModal').hidden = true;
+    if ($('#vView').hidden) document.body.style.overflow = '';
+  }
+
+  /* ── 암호문 → 화면 (AES-256-GCM) ── */
+  function vBlobURL(key, a){
+    return new Promise(function(res, rej){
+      if (VBLOB[key]) return res(VBLOB[key]);
+      if (!VKEY) return rej(new Error('복호화 키가 없습니다'));
+      fetch(a.url, { cache: 'force-cache', credentials: 'omit' }).then(function(r){
+        if (!r.ok) throw new Error('자료 파일을 받지 못했습니다 (' + r.status + ')');
+        return r.arrayBuffer();
+      }).then(function(buf){
+        return crypto.subtle.importKey('raw', VKEY, { name: 'AES-GCM' }, false, ['decrypt']).then(function(k){
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: vB64(a.iv) }, k, buf);
+        });
+      }).then(function(pt){
+        var url = URL.createObjectURL(new Blob([pt], { type: a.mime }));
+        VBLOB[key] = url;
+        res(url);
+      }).catch(function(e){
+        rej(new Error(e && e.message ? e.message : '자료를 풀지 못했습니다'));
+      });
+    });
+  }
+  function vShowImage(body, a, note){
+    return vBlobURL(a.key, a).then(function(url){
+      body.innerHTML = '';
+      if (note){
+        var n = document.createElement('div');
+        n.className = 'vvnote';
+        n.textContent = note;
+        body.appendChild(n);
+      }
+      var wrap = document.createElement('div');
+      wrap.className = 'vvwrap';
+      var img = document.createElement('img');
+      img.alt = a.name;
+      img.style.width = '100%';
+      img.onload = function(){
+        try {
+          if (img.naturalWidth && img.naturalWidth < body.clientWidth) img.style.width = img.naturalWidth + 'px';
+        } catch (e){}
+      };
+      img.addEventListener('click', function(){
+        try {
+          if (!img.naturalWidth) return;
+          img.style.width = (img.style.width === '100%') ? (img.naturalWidth + 'px') : '100%';
+        } catch (e){}
+      });
+      img.src = url;
+      wrap.appendChild(img);
+      body.appendChild(wrap);
+      return url;
+    });
+  }
+  function vaultOpenAsset(id, key, then){
+    var d = vFind(id), a = vFindAsset(d, key);
+    if (!a) return;
+    var body = $('#vVBody');
+    $('#vVName').textContent = a.name;
+    body.innerHTML = '<div class="vvload">자료를 여는 중…</div>';
+    $('#vView').hidden = false;
+    VVIEW = { doc: d, a: a, url: '' };
+    if (a.mime === 'application/pdf'){
+      // 전체 PDF 는 미리 받아 두어 [새 탭]·[내려받기]가 바로 열리게 하고,
+      // 화면에는 1쪽 미리보기를 띄웁니다(휴대폰은 iframe PDF 를 그리지 못합니다).
+      vBlobURL(key, a).then(function(url){ VVIEW.url = url; }).catch(function(e){});
+      var pv = a.preview ? vFindAsset(d, a.preview) : null;
+      if (pv){
+        vShowImage(body, pv, 'A4 문서의 1쪽 미리보기입니다. 그림을 누르면 원본 크기로 넓게 볼 수 있고, 전체 문서는 [↗ 새 탭] 또는 [⬇ 내려받기]로 열어 주세요.').catch(function(e){
+          body.innerHTML = '<div class="vvload">' + vEsc(e.message || '미리보기를 열지 못했습니다') + '</div>';
+        });
+      } else {
+        vBlobURL(key, a).then(function(url){
+          body.innerHTML = '<iframe src="' + url + '" title="' + vEsc(a.name) + '"></iframe>';
+          if (typeof then === 'function') then(url);
+        }).catch(function(e){
+          body.innerHTML = '<div class="vvload">' + vEsc(e.message || '자료를 열지 못했습니다') + '</div>';
+        });
+      }
+    } else {
+      vShowImage(body, a, '').then(function(url){
+        if (typeof then === 'function') then(url);
+      }).catch(function(e){
+        body.innerHTML = '<div class="vvload">' + vEsc(e.message || '자료를 열지 못했습니다') +
+          '<br><span style="font-size:11px">[⬇ 내려받기]로 저장한 뒤 열어 보세요.</span></div>';
+      });
+    }
+  }
+  function vaultDownload(id, key){
+    var d = vFind(id), a = vFindAsset(d, key);
+    if (!a) return;
+    toast('자료를 준비하는 중…');
+    vBlobURL(key, a).then(function(url){
+      var el = document.createElement('a');
+      el.href = url; el.download = a.name;
+      document.body.appendChild(el); el.click(); document.body.removeChild(el);
+      toast('내려받았습니다 · ' + a.name);
+    }).catch(function(e){ toast(e.message || '내려받지 못했습니다', true); });
+  }
+  function vaultCloseView(){
+    $('#vView').hidden = true;
+    $('#vVBody').innerHTML = '';
+    VVIEW = null;
+    if ($('#vModal').hidden) document.body.style.overflow = '';
+  }
+
+  /* ── 이벤트 ── */
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var tabBtn = t.closest('[data-tab="vault"]');
+    if (tabBtn){ setTimeout(function(){ vaultLoad(false); }, 30); return; }
+    var chip = t.closest('[data-vcat]');
+    if (chip){ VCAT = chip.getAttribute('data-vcat'); vaultPaint(); return; }
+    var docBtn = t.closest('[data-vdoc]');
+    if (docBtn){ vaultDoc(docBtn.getAttribute('data-vdoc')); return; }
+    var cp = t.closest('[data-vcopy]');
+    if (cp){ var q1 = cp.getAttribute('data-vcopy').split(':'); vaultCopy(q1[0], Number(q1[1]) || 0); return; }
+    var dn = t.closest('[data-vdown]');
+    if (dn){ var q3 = dn.getAttribute('data-vdown').split(':'); vaultDownload(q3[0], q3[1]); return; }
+    var as = t.closest('[data-vasset]');
+    if (as){ var q2 = as.getAttribute('data-vasset').split(':'); vaultOpenAsset(q2[0], q2[1]); return; }
+  }, true);
+
+  (function vaultWire(){
+    var q = $('#vQ');
+    if (q){
+      q.addEventListener('input', function(){
+        VQ = q.value || '';
+        var c = $('#vQc'); if (c) c.style.display = VQ ? 'block' : 'none';
+        if (VDATA) vaultPaint();
+      });
+      q.addEventListener('search', function(){ if (!q.value){ VQ = ''; var c = $('#vQc'); if (c) c.style.display = 'none'; if (VDATA) vaultPaint(); } });
+    }
+    var qc = $('#vQc');
+    if (qc) qc.addEventListener('click', function(){ var i = $('#vQ'); if (i){ i.value = ''; i.focus(); } VQ = ''; qc.style.display = 'none'; if (VDATA) vaultPaint(); });
+    var rl = $('#vReload');
+    if (rl) rl.addEventListener('click', function(){ vaultLoad(true); });
+    var mc = $('#vMClose');
+    if (mc) mc.addEventListener('click', vaultCloseDoc);
+    var msk = $('#vModal');
+    if (msk) msk.addEventListener('click', function(ev){ if (ev.target === msk) vaultCloseDoc(); });
+    var vc = $('#vVClose');
+    if (vc) vc.addEventListener('click', vaultCloseView);
+    var vd = $('#vVDown');
+    if (vd) vd.addEventListener('click', function(){ if (VVIEW) vaultDownload(VVIEW.doc.id, VVIEW.a.key); });
+    var vt = $('#vVTab');
+    if (vt) vt.addEventListener('click', function(){
+      if (!VVIEW || !VVIEW.url) return;
+      try { window.open(VVIEW.url, '_blank', 'noopener'); } catch (e){}
+    });
+    var lockBtn = $('#btnLock');
+    if (lockBtn) lockBtn.addEventListener('click', function(){
+      VDATA = null; VKEY = null; VLOADING = false; VQ = ''; VCAT = 'all';
+      Object.keys(VBLOB).forEach(function(k){ try { URL.revokeObjectURL(VBLOB[k]); } catch (e){} });
+      VBLOB = {};
+      var box = $('#vList'); if (box) box.innerHTML = '';
+      var chips = $('#vChips'); if (chips) chips.innerHTML = '';
+      var cnt = $('#vCount'); if (cnt) cnt.textContent = 'PIN 인증 후 불러옵니다';
+      var ldd = $('#vLoad'); if (ldd) ldd.hidden = false;
+    });
+  })();
 
   /* ══════════ 시작 ══════════ */
   paintDots();
