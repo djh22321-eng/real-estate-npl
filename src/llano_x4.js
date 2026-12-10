@@ -667,7 +667,7 @@
       html += '<div class="x4-card"><h5>🌾 토지 실거래 <span class="x4-live">국토부 토지</span></h5>' +
         (num(lpp)
           ? '<div class="big">평당 ' + won(lpp) + '</div>' +
-            '<div class="sub">' + (lsj ? '같은 지번' : (lt.ok ? '같은 동·리' : '시·군·구 같은 지목(' + esc(LR.jibuk || '') + ')')) + ' 중위 · ' + (lcnt || 0) + '건 · ' + (num(lt.perPyeongMin) ? won(lt.perPyeongMin) + '~' + won(lt.perPyeongMax) : '') + (num(lt.months) ? ' · 최근 ' + num(lt.months) + '개월' : '') + '</div>'
+            '<div class="sub">' + (lsj ? '같은 지번' : (lt.ok ? '같은 동·리' : '시·군·구 같은 지목(' + esc(LR.jibuk || '') + ')')) + ' 중위 · ' + (lcnt || 0) + '건' + ((lt.ok && num(lt.perPyeongMin)) ? ' · ' + won(lt.perPyeongMin) + '~' + won(lt.perPyeongMax) : '') + (num(lt.months) ? ' · 최근 ' + num(lt.months) + '개월' : '') + '</div>'
           : '<div class="x4-empty">' + (lt.quota
             ? '국토부 토지 실거래 <b>일일 조회 한도 초과</b> — 오늘은 더 받을 수 없습니다(내일 자동 복구).<br>아래 공시지가·감정가 사례로 판단하세요.'
             : esc(lt.reason || '최근 토지 실거래 신고가 없습니다.')) + '</div>') +
