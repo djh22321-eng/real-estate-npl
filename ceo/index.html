@@ -70,6 +70,9 @@ button{font:inherit;color:inherit}
 .hlogo{width:40px;height:40px;border-radius:12px;flex:none;object-fit:contain;display:block;
   background:#0B4F3F;box-shadow:0 0 0 1px rgba(52,211,153,.34),0 6px 18px -10px rgba(16,185,129,.9)}
 @media(max-width:560px){ .hlogo{width:34px;height:34px;border-radius:10px} }
+/* 2026-12-10 4안(심플·고급 LLANO) 로고 — 헤더 */
+.hlogo.hlogo-v4{width:auto;height:34px;border-radius:0;background:none;box-shadow:none;flex:none}
+@media(max-width:560px){ .hlogo.hlogo-v4{height:26px;width:auto} }
 .ps-logo{width:56px;height:56px;border-radius:16px;object-fit:contain;display:block;margin:2px 0 2px;
   background:#0B4F3F;box-shadow:0 0 0 1px rgba(52,211,153,.34),0 8px 22px -12px rgba(16,185,129,.95)}
 .lock h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em}
@@ -943,9 +946,8 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
 .sat-btn:active{transform:scale(.97)}
 .sat-btn.sm{font-size:10.5px;padding:5px 8px}
 .sat-btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--ink2)}
-/* 2026-12-10 사용자 요청: 지도 위 주소 검색줄은 숨겨 지구본만 시원하게 (음성 '~ 위성으로 봐줘'는 그대로 동작)
-   다시 쓰려면 아래 display:none 을 지우면 됩니다. */
-.satbar{display:none;gap:6px;padding:0 14px 9px}
+/* 2026-12-10 사용자 요청: 지도 위 주소 검색줄은 복구 (지구본만 크게 → 다시 검색줄 노출) */
+.satbar{display:flex;gap:6px;padding:0 14px 9px}
 .satbar input{flex:1;min-width:0;border:1px solid rgba(52,211,153,.26);background:rgba(4,16,30,.9);color:var(--ink);
   border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;font-family:inherit}
 .satbar input::placeholder{color:#6E8CA3;font-weight:600}
@@ -953,6 +955,22 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
 .satbar button{border:0;border-radius:10px;padding:0 15px;font-size:12px;font-weight:900;color:#04231A;cursor:pointer;
   font-family:inherit;background:linear-gradient(135deg,#6EE7B7,#10B981);box-shadow:0 8px 20px -12px rgba(16,185,129,.95);white-space:nowrap}
 .satbar button[disabled]{opacity:.6}
+/* 주소 검색 직후에만 나오는 원터치 내비게이션 (티맵·카카오내비·네이버지도) */
+.satnavs{display:none;gap:6px;padding:0 14px 10px}
+.satnavs.on{display:flex}
+.satnv{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  border:1px solid rgba(52,211,153,.32);background:rgba(4,16,30,.9);color:#D9FFF2;border-radius:10px;
+  padding:8px 6px;font-size:11.5px;font-weight:900;font-family:inherit;text-decoration:none;
+  white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 6px 16px -14px rgba(16,185,129,.95)}
+.satnv:active{transform:scale(.98)}
+.satnv.tmap{border-color:rgba(56,182,255,.45);color:#A8DEFF}
+.satnv.kakao{border-color:rgba(255,214,0,.42);color:#FFE27A}
+.satnv.naver{border-color:rgba(3,199,90,.45);color:#8FF2B7}
+@media(max-width:760px){ .satnavs{padding:0 12px 8px;gap:5px} .satnv{font-size:11px;padding:8px 4px;gap:3px} }
+/* 오늘의 1순위 목표 카드·추천 칩은 계속 숨김 (주소 검색줄만 사용) */
+#satTarget{display:none!important}
+#satChips{display:none!important}
 /* 전체화면 위성 — 언제든 한 번에 돌아오는 닫기 버트 (안전영역 아래 최상단 고정) */
 .sat-exit{display:none}
 .satstage.fs .sat-exit{display:inline-flex;position:absolute;z-index:80;
@@ -1248,7 +1266,7 @@ body.satfs{overflow:hidden}
 
   <header class="top">
     <div class="hleft">
-      <img class="hlogo" src="./icons/card-logo.png" alt="라노 LLANO 명함 로고" width="40" height="40">
+      <img class="hlogo hlogo-v4" src="../assets/llano_logo_v4_h_dark.svg" alt="LLANO 라노" height="34">
       <span class="branddot" aria-hidden="true"></span>
       <h1 class="btitle">라노 CEO 관제실 <em>LIVE</em></h1>
       <svg class="ecg" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true">
@@ -1339,6 +1357,11 @@ body.satfs{overflow:hidden}
       <div class="satbar">
         <input id="satAddr" type="search" inputmode="search" autocomplete="off" placeholder="주소·지번·단지명으로 위성 줌인">
         <button id="satGo" type="button">줌인</button>
+      </div>
+      <div class="satnavs" id="satNavs" aria-label="원터치 길안내">
+        <a class="satnv tmap" id="navTmap" href="#" rel="noopener">🚗 티맵</a>
+        <a class="satnv kakao" id="navKakao" href="#" target="_blank" rel="noopener">🟡 카카오내비</a>
+        <a class="satnv naver" id="navNaver" href="#" target="_blank" rel="noopener">🟢 네이버지도</a>
       </div>
       <div class="satstage" id="satStage">
         <div class="satstars" aria-hidden="true"></div>
@@ -5023,6 +5046,48 @@ body.satfs{overflow:hidden}
       }
     }
     if (t) satLinks(t);
+    satNavSet(t);
+  }
+  /* ── 원터치 내비게이션 (주소 검색 직후에만 노출) ── */
+  var SAT_NAV = null;
+  function satNavSet(t){
+    var box = satEl('satNavs'); if (!box) return;
+    if (!t || t.lat == null || t.lng == null){
+      box.classList.remove('on'); SAT_NAV = null; return;
+    }
+    var lat = Number(t.lat), lng = Number(t.lng);
+    if (isNaN(lat) || isNaN(lng)){ box.classList.remove('on'); SAT_NAV = null; return; }
+    var addr = String(t.addr || t.label || t.chip || '').replace(/\s+/g, ' ').trim();
+    if (!addr) addr = lat.toFixed(5) + ',' + lng.toFixed(5);
+    var q = encodeURIComponent(addr);
+    var la = lat.toFixed(6), ln = lng.toFixed(6);
+    SAT_NAV = { lat: lat, lng: lng, addr: addr };
+    var aK = satEl('navKakao'), aN = satEl('navNaver'), aT = satEl('navTmap');
+    if (aK) aK.href = 'https://map.kakao.com/link/to/' + q + ',' + la + ',' + ln;
+    if (aN) aN.href = 'https://map.naver.com/v5/directions/-/-/-/car?c=' + ln + ',' + la + ',15,0,0,0,dh';
+    if (aT) aT.href = 'tmap://route?goalname=' + q + '&goalx=' + ln + '&goaly=' + la;
+    box.classList.add('on');
+  }
+  function satMobile(){
+    try { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ''); } catch (e){ return false; }
+  }
+  /* 앱 스킴 시도 → 앱이 없으면 안내/웹 폴백 */
+  function satAppTry(scheme, webUrl, tip){
+    if (!satMobile()){
+      if (webUrl){ window.open(webUrl, '_blank', 'noopener'); return; }
+      toast(tip || '휴대폰 앱에서 열립니다'); return;
+    }
+    var opened = false;
+    function onVis(){ if (document.hidden) opened = true; }
+    document.addEventListener('visibilitychange', onVis);
+    try { window.location.href = scheme; } catch (e){}
+    setTimeout(function(){
+      document.removeEventListener('visibilitychange', onVis);
+      if (!opened && !document.hidden){
+        if (webUrl){ try { window.open(webUrl, '_blank', 'noopener'); } catch (e){} }
+        else toast(tip || '앱이 설치되어 있지 않습니다');
+      }
+    }, 1200);
   }
   function satLinks(t){
     var box = satEl('satActions'); if (!box) return;
@@ -5277,6 +5342,24 @@ body.satfs{overflow:hidden}
   var ex = satEl('satExit');
   if (ex) ex.addEventListener('click', function(){ satFullSet(false); });
     var go = satEl('satGo'); if (go) go.addEventListener('click', satSearch);
+    var nvT = satEl('navTmap');
+    if (nvT) nvT.addEventListener('click', function(ev){
+      ev.preventDefault();
+      if (!SAT_NAV){ return; }
+      var la = SAT_NAV.lat.toFixed(6), ln = SAT_NAV.lng.toFixed(6);
+      satAppTry(nvT.getAttribute('href'),
+        satMobile() ? ('https://map.kakao.com/link/to/' + encodeURIComponent(SAT_NAV.addr) + ',' + la + ',' + ln) : null,
+        '티맵은 휴대폰 앱에서 열립니다 · 카카오내비·네이버지도를 이용해 주세요');
+    });
+    var nvN = satEl('navNaver');
+    if (nvN) nvN.addEventListener('click', function(ev){
+      if (!SAT_NAV) return;
+      if (!satMobile()) return;   /* PC는 새 창 웹 지도 */
+      ev.preventDefault();
+      var la = SAT_NAV.lat.toFixed(6), ln = SAT_NAV.lng.toFixed(6);
+      satAppTry('nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + encodeURIComponent(SAT_NAV.addr) + '&appname=llano.co.kr',
+        nvN.getAttribute('href'));
+    });
     var inp = satEl('satAddr');
     if (inp) inp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); satSearch(); } });
     document.addEventListener('keydown', function(ev){
