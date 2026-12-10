@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA · 모바일 390 미리보기</title>
+<style>
+  html,body{margin:0;padding:0;background:#e2e8f0;font-family:-apple-system,"Malgun Gothic",sans-serif}
+  #f{width:390px;height:844px;border:0;display:block;margin:0 auto;background:#fff;box-shadow:0 0 0 1px #cbd5e1}
+  #st{width:390px;margin:0 auto;font-size:11px;color:#334155;padding:2px 4px}
+</style>
+</head>
+<body>
+<div id="st">mobile 390×844 harness</div>
+<iframe id="f" src="./index.html?mobqa=1"></iframe>
+<script>
+  var f = document.getElementById('f'), st = document.getElementById('st');
+  var ADDR = (location.search.match(/[?&]a=([^&]+)/) || [])[1];
+  ADDR = ADDR ? decodeURIComponent(ADDR) : '경기도 용인시 처인구 이동읍 천리 975-1';
+  var phase = 0;
+  function log(t) { st.textContent = 'mobile 390×844 · ' + t; }
+  f.addEventListener('load', function () {
+    log('loaded');
+    setTimeout(function () {
+      try {
+        var d = f.contentDocument, w = f.contentWindow;
+        var i = d.getElementById('heroAddr');
+        if (i) { i.focus(); i.value = ADDR; i.dispatchEvent(new w.Event('input', { bubbles: true })); }
+        var b = d.getElementById('heroGo');
+        if (b) { b.click(); log('search: ' + ADDR); } else log('no button');
+      } catch (e) { log('err ' + e.message); }
+    }, 3000);
+    setTimeout(function () {
+      try {
+        var d = f.contentDocument;
+        var e = d.querySelector('.rp-doc .lsat');
+        log(e ? ('card ο ' + (e.getAttribute('data-lsat-state') || '')) : 'no card');
+      } catch (x) { log('probe err'); }
+    }, 16000);
+    setTimeout(function () {
+      try {
+        var d = f.contentDocument;
+        var e = d.querySelector('.rp-doc .lsat');
+        if (e) { e.scrollIntoView({ block: 'center' }); log('scrolled to card'); }
+      } catch (x) { }
+    }, 18000);
+  });
+</script>
+</body>
+</html>
