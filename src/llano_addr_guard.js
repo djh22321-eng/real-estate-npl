@@ -516,6 +516,9 @@
 
   function tmBegin(addr) {
     try {
+      /* 2026-12-10 : 주소가 비어 있는 내부 호출(페이지 로드 시 워머업 등)까지 타이머를 띄우면
+         첫 화면에 '⚠ 조회를 마치지 못했습니다'가 반짝이고 사이트가 불안해 보입니다 — 건너뜁니다. */
+      if (!addr || String(addr).trim().length < 2) return;
       if (!global.document || !global.document.body) return;
       if (TM.el && TM.addr === addr) return;      // 같은 주소의 2단계 호출은 타이머를 이어갑니다.
       tmClose();

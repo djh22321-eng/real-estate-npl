@@ -644,14 +644,31 @@
     }
     var kp = c.auction
       ? [['감정가', wonS(d.appraisal)], ['이번 최저가', wonS(d.low), 'red'], ['AI 추정 시세', c.hasAI ? wonS(c.total) : '산출 보류'], ['입찰보증금(' + (num(d.depositRate) || 10) + '%)', wonS(num(d.low) * (num(d.depositRate) || 10) / 100)]]
-      : [['AI 추정 감정가', c.hasAI ? wonS(c.total) : '산출 보류', c.hasAI ? '' : 'red'], ['평당 (AI 추정)', c.hasAI ? perPyeongTxt(c.perPyeong) : '—'],
-         [c.type === 'land' ? '대지면적' : (c.type === 'nrg' ? '연면적' : '전용/기준면적'), c.areaValue ? m2(c.areaValue) : '미확인'],
-         ['준공 · 연식', (rp.useApr ? ymd(rp.useApr) : '—') + (ageTxt(rp.useApr) ? ' · ' + ageTxt(rp.useApr) : '')]];
+      : (c.type === 'land'
+        ? landKpis(c)
+        : [['AI 추정 감정가', c.hasAI ? wonS(c.total) : '산출 보류', c.hasAI ? '' : 'red'], ['평당 (AI 추정)', c.hasAI ? perPyeongTxt(c.perPyeong) : '—'],
+          [c.type === 'nrg' ? '연면적' : '전용/기준면적', c.areaValue ? m2(c.areaValue) : '미확인'],
+          ['준공 · 연식', (rp.useApr ? ymd(rp.useApr) : '—') + (ageTxt(rp.useApr) ? ' · ' + ageTxt(rp.useApr) : '')]]);
     if (brief) return secHead(1, c.auction ? '사건 요약' : '물건 요약', 'Case') + kvTable(rows.slice(0, 5)) + '</section>';
     return secHead(1, c.auction ? '사건 기본내역' : '물건 기본내역', 'Case') +
       kvTable(rows) + kpis(kp) + '</section>';
   }
 
+  /* 순수 토지 KPI — '산출 보류' 만 네 칸에 늘어놓으면 데이터가 없는 것처럼 보입니다.
+     국가 공부로 확인된 공시지가액·지목·면적과 토지 시세를 먼저 보여 줍니다. */
+  function landKpis(c) {
+    var ol = c.ol || {}, L = c.landRep || {}, tr = L.trades || {};
+    var area = num(c.areaValue || ol.area || L.area);
+    var perM2 = num(ol.pricePerM2 || L.pricePerM2);
+    var val = num(ol.value || L.officialValue) || (area && perM2 ? Math.round(area * perM2) : 0);
+    var tradeTxt = (tr.ok && num(tr.count)) ? perPyeongTxt(tr.perPyeong) : (num(tr.sigunguPerPyeong) ? perPyeongTxt(tr.sigunguPerPyeong) : '—');
+    return [
+      ['공시지가액', val ? wonS(val) : '미확인', val ? '' : 'red'],
+      ['지목 · 개별공시지가', (L.jibuk || ol.jibuk || '—') + (perM2 ? ' · ' + comma(perM2) + '/㎡' : '')],
+      ['필지면적', area ? m2(area) + ' (' + pyung(area) + ')' : '미확인'],
+      ['토지 시세 (평당)', tradeTxt, tradeTxt === '—' ? 'red' : '']
+    ];
+  }
   /* ───────────── ② 기일·유찰 (경매) / 건축물대장 상세 (일반) ───────────── */
   function scheduleSection(c) {
     var d = c.d || {};
@@ -1396,7 +1413,7 @@
     rows.push(['지목 · 면적', (jibuk ? '<b>' + esc(jibuk) + '</b>' : noData('토지이음에서 확인')) +
       (area ? ' · <b>' + comma(area) + '㎡ (' + pyung(area) + ')</b>' : ' · ' + noData('면적 미확인'))]);
     rows.push(['용도지역', zone ? esc(zone) : noData('토지이음에서 확인')]);
-    rows.push(['도로 접면 · 형상', (L.roadSide || L.terrain)
+    rows.push(['이용상황 · 형상', (L.useSittn || L.terrain || L.roadSide)
       ? esc([L.useSittn, L.terrain, L.roadSide ? L.roadSide + ' 접면' : ''].filter(Boolean).join(' · '))
       : noData('현장·토지이음 (맹지 여부)')]);
     rows.push(['개별공시지가', perM2
@@ -1819,8 +1836,14 @@
   function glossaryHtml(c) {
     var bp = basePrice(c);
     var rows = [
-      ['AI 추정 감정가', '국토교통부 실거래(최근 6개월)와 건축물대장 면적을 결합해 <b>평당가 × 적용면적</b>으로 계산한 자체 추정치입니다. 감정평가사 감정가·실제 거래가가 아니며, 같은 주소라도 기준(실거래 종류·면적·준공연차 보정)에 따라 값이 달라집니다.'],
-      ['적용면적 · 평당가', (c.hasAI ? '이 리포트는 <b>' + esc(c.areaLabel || '면적') + ' ' + m2(c.areaValue) + '</b>에 평당 <b>' + perPyeongTxt(c.perPyeong) + '</b>을 곱해 계산했습니다.' : '면적을 확인하지 못해 금액을 계산하지 않았습니다.')],
+      ['AI 추정 감정가', c.type === 'land'
+        ? '국토교통부 <b>토지 매매 실거래</b>(같은 동·리 → 시·군·구 같은 지목)의 중위 평당가 × <b>필지면적</b>으로 계산한 자체 추정치입니다. 실거래 표본이 없으면 금액을 단정하지 않고 <b>공시지가액·참고범위</b>만 제시합니다. 감정평가사 감정가·실제 거래가가 아닙니다.'
+        : '국토교통부 실거래(최근 6개월)와 건축물대장 면적을 결합해 <b>평당가 × 적용면적</b>으로 계산한 자체 추정치입니다. 감정평가사 감정가·실제 거래가가 아니며, 같은 주소라도 기준(실거래 종류·면적·준공연차 보정)에 따라 값이 달라집니다.'],
+      ['적용면적 · 평당가', (c.hasAI
+        ? '이 리포트는 <b>' + esc(c.areaLabel || '면적') + ' ' + m2(c.areaValue) + '</b>에 평당 <b>' + perPyeongTxt(c.perPyeong) + '</b>을 곱해 계산했습니다.'
+        : ((c.type === 'land' && num(c.areaValue))
+          ? '필지면적 <b>' + m2(c.areaValue) + '</b>은 확인했습니다. 토지 실거래 표본이 없어 금액은 공시지가액·참고범위로만 제시합니다.'
+          : '면적을 확인하지 못해 금액을 계산하지 않았습니다.'))],
       ['실투자금 (내 돈)', '기준가에 취득세·등기·법무·예비비·보유이자를 더하고 대출금을 뺀 <b>실제로 준비해야 하는 현금</b>입니다. 입찰가·매매가와 다릅니다.'],
       [c.auction ? '보수적 마지노선 입찰가' : '보수적 마지노선 매수가', '목표 수익률 ' + A.roi + '%를 맞추는 가격 상한입니다. 이 가격을 넘기면 같은 매도가 가정에서 수익률이 ' + A.roi + '% 아래로 떨어집니다(가정 계산).'],
       ['전세가율', '전세 중위보증금 ÷ AI 추정 감정가입니다. 80% 이상이면 갭이 작아 매수 부담이 적고, 65% 미만이면 갭이 큽니다.'],
