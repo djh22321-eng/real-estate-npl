@@ -1242,11 +1242,9 @@ footer{background:#F1F5F9;color:#334155;border-top:1.5px solid #ECFDF5;padding:2
 #publicTopbar .cta-group .cta .cta-price{display:none!important}
 /* 1401px 이상(섹터 바가 가로 스크롤로 바뀌지 않는 폭)에서는 메뉴가 제 폭을 그대로 지키게 합니다. */
 @media(min-width:1401px){
-  #publicTopbar .topnav{flex:0 1 auto!important;gap:0!important;margin-left:0!important;min-width:0!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none}
-  #publicTopbar .topnav::-webkit-scrollbar{display:none}
-  #publicTopbar .topnav a{padding:8px 3px!important;white-space:nowrap;flex:0 0 auto}
-  #publicTopbar .topnav a.tn-tax{padding:8px 7px!important}
-  #publicTopbar .cta-group{gap:4px!important;flex:0 0 auto!important}
+  #publicTopbar .topnav{flex:0 0 auto!important;gap:0!important;margin-left:0!important}
+  #publicTopbar .topnav a{padding:8px 5px!important}
+  #publicTopbar .cta-group{gap:4px!important}
 }
 @media(max-width:1400px){
   /* 좌표 간격이 좁을 때는 메뉴를 줄바꿈 대신 가로 스크롤로 두어 헤더가 화면을 넘치지 않게 합니다. */
@@ -16851,6 +16849,11 @@ footer .foot-links a#adminLink:hover{background:#1E293B!important}
 #publicTopbar .wrap{height:auto!important;min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
 #publicTopbar .topnav{display:flex!important;align-items:center!important;gap:2px!important;flex-wrap:nowrap!important;overflow:hidden!important;margin-left:8px!important}
 #publicTopbar .topnav a{font-size:12.5px!important;padding:6px 5px!important;white-space:nowrap!important}
+/* 2026-12-10 : 상단 메뉴에 「📒 세금기장」이 더해진 뒤에도 헤더가 화면을 넘치지 않도록 넓은 화면에서만 간격을 조금 줄입니다. */
+@media(min-width:1401px){
+  #publicTopbar .topnav a{font-size:12.2px!important;padding:6px 3px!important}
+  #publicTopbar .topnav a.tn-tax{font-size:12.5px!important;padding:6px 9px!important}
+}
 #publicTopbar .topnav a[href="#apply"]{display:none!important}
 #publicTopbar .cta-group{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;flex-shrink:0!important}
 #publicTopbar .la-slot{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important}
