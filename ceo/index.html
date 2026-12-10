@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4FAFE">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -15,6 +15,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png?v=6" sizes="192x192">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6">
+<script>/* v13 — 지난번에 고른 화면 크기를 첫 그림 전에 먼저 적용(깜빡임 없이) */try{if(localStorage.getItem('ceo.zoom.v1')==='1'){document.documentElement.style.zoom='1.25';}}catch(e){}</script>
 <style>
 :root{
   --navy:#071A2F; --navy2:#0A2540; --navy3:#0D2E4E; --deep:#050F1C;
@@ -33,6 +34,9 @@ html,body{margin:0;padding:0}
    · 예전 body{overscroll-behavior-y:contain} 이 터치 스크롤 연쇄를 막아 화면이 내려가지 않았습니다.
    · body 를 스크롤 컨테이너로 만들지 않도록 overflow-x:clip (구형 브라우저는 html 쪽 hidden 으로 대신). */
 html{overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
+/* 2026-12-11 v13 : 두 손가락 핀치 줌 허용 — 삼성 인터넷·크롬·사파리 모두에서
+   화면을 줄였다 늘렸다 할 수 있도록 스크롤 컨테이너에 pinch-zoom 을 명시합니다. */
+html,body,.app,main,header.top,nav.tabs,.dock,.lock,.lockcard,.sheet,.modal{touch-action:pan-x pan-y pinch-zoom}
 body{
   background:
     radial-gradient(1100px 620px at 8% -8%, rgba(6,95,70,.55), transparent 62%),
@@ -3405,6 +3409,48 @@ body[data-theme] .d3hero-hud em{font-size:9.5px}
   #chart .v12pop,#chart .v12bar,#chart .v12fade,#donut .v12pop,#donut .v12fade,
   #chart .cpulse,#chart .v12scan,#donut .dspin,#donut .dbreathe,#gArc.v12zero,#gDot.v12pulse-dot{animation:none !important}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   2026-12-11 v13 — 🔍 화면 확대·축소 (크게 / 보통)
+   · 헤더에 원터치 토글 하나: 누르면 전체 125% 확대, 다시 누르면 보통.
+   · 방식: html 한 겹만 zoom — 배치·기능·모션은 건드리지 않고 화면 전체를 키움.
+   · 모바일 핀치 줌도 열어 둡니다(viewport maximum-scale=5, user-scalable=yes).
+   · 고른 값은 localStorage 'ceo.zoom.v1' 에 남아 다음에 열 때도 그대로.
+   ══════════════════════════════════════════════════════════════════════════════ */
+body[data-theme] .zoomb{
+  display:inline-flex;align-items:center;gap:5px;flex:none;
+  border:1.5px solid #C99B14;border-radius:11px;padding:6px 10px;
+  background:linear-gradient(135deg,#FFF8DF,#FDE9A8 62%,#F7DE8C);
+  color:#3B2A00;font-family:inherit;font-size:12px;font-weight:900;letter-spacing:-.02em;
+  line-height:1.1;white-space:nowrap;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  box-shadow:0 1px 2px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.78);
+  transition:transform .14s, box-shadow .14s, background .14s;
+}
+body[data-theme] .zoomb .zb-ic{font-size:13px;line-height:1}
+body[data-theme] .zoomb:active{transform:scale(.95)}
+body[data-theme] .zoomb[aria-pressed="true"]{
+  background:linear-gradient(135deg,#D4AF37,#B8860B);border-color:#8A6508;color:#FFFDF3;
+  box-shadow:0 0 0 2px rgba(212,175,55,.26),0 6px 18px -8px rgba(184,134,11,.9);
+}
+body[data-theme] .zoomb:focus-visible{outline:2px solid #0E9F6E;outline-offset:2px}
+@media(max-width:560px){
+  body[data-theme] .zoomb{padding:5px 8px;font-size:11.5px;gap:4px;border-radius:10px}
+  body[data-theme] .zoomb .zb-ic{font-size:12px}
+}
+/* 잠금 화면 — PIN 넣기 전에도 바로 키울 수 있게 오른쪽 위에 작게 */
+.lock .zoomfloat{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:3}
+@media(min-width:620px){ .lock .zoomfloat{top:calc(20px + env(safe-area-inset-top));right:20px} }
+/* 확대 상태에서도 헤더 버튼이 잘리지 않게 — 좁은 폰에서는 시계를 잠시 감추고,
+   어떤 폭에서든 필요하면 제어 버튼이 한 줄 더 내려가게(넘침 없음) 합니다.
+   「🔍 보통」을 누르면 시계·배치 모두 v12 그대로 돌아옵니다. */
+html.zoomed .hbtns{flex:0 1 auto;max-width:100%;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+html.zoomed .hleft{overflow:hidden}
+html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){ html.zoomed .hbtns .clock{display:none}
+  /* 확대 중에는 상태 글씨 대신 점 색(녹=정상·황=느림·회=확인중)으로 한 줄에 세 곳 모두 보이게 */
+  html.zoomed .srv .pill span{display:none}
+  html.zoomed .srv .pill{padding:4px 9px 4px 7px} }
 </style>
 </head>
 <body data-theme="ocean" data-accent="mint">
@@ -3412,6 +3458,9 @@ body[data-theme] .d3hero-hud em{font-size:9.5px}
 
 <!-- ══════════ 잠금 화면 ══════════ -->
 <div class="lock" id="lock">
+  <button class="zoomb zoomfloat" id="btnZoomLock" type="button" aria-pressed="false" aria-label="화면을 125%로 크게 보기" title="🔍 크게 — 누르면 125%로 확대">
+    <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">크게</span>
+  </button>
   <div class="lg">
     <span class="lgmark">
       <img src="./icons/card-logo.png" alt="라노 LLANO 명함 로고">
@@ -3483,6 +3532,9 @@ body[data-theme] .d3hero-hud em{font-size:9.5px}
     </div>
     <div class="hbtns">
       <span class="clock mono" id="clock">--:--:--</span>
+      <button class="zoomb" id="btnZoom" type="button" aria-pressed="false" aria-label="화면을 125%로 크게 보기" title="🔍 크게 — 누르면 125%로 확대">
+        <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">크게</span>
+      </button>
       <button class="vbtn" id="btnVoiceTop" type="button" data-act="voice">🎙️ <span class="vl">운전 음성 비서</span></button>
       <button class="promo-btn" id="btnPromo" type="button" data-act="promo">📣 홍보</button>
       <button class="iconbtn" id="btnAdmin" aria-label="관리자 모드" title="관리자 모드">
@@ -4383,6 +4435,41 @@ body[data-theme] .d3hero-hud em{font-size:9.5px}
   var SETKEY = "ceo.settings.v3";
   var $ = function(s){ return document.querySelector(s); };
   var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ══════════ 🔍 화면 확대·보통 (v13) ══════════
+     · 헤더·잠금 화면의 「🔍 크게」 버튼 하나로 html 에 zoom 한 겹.
+     · 125% ↔ 보통, 고른 값은 localStorage('ceo.zoom.v1') 에 저장해 다음에도 유지. */
+  var ZOOMKEY = 'ceo.zoom.v1';
+  var ZOOMSCALE = 1.25;
+  var zoomOn = false;
+  function paintZoomBtn(){
+    $$('.zoomb').forEach(function(el){
+      el.setAttribute('aria-pressed', zoomOn ? 'true' : 'false');
+      var tx = el.querySelector('.zb-tx');
+      if (tx) tx.textContent = zoomOn ? '보통' : '크게';
+      el.setAttribute('aria-label', zoomOn ? '화면을 보통 크기로 되돌리기 (지금 125% 확대)' : '화면을 125%로 크게 보기');
+      el.setAttribute('title', zoomOn ? '🔍 보통 — 누르면 원래 크기로' : '🔍 크게 — 누르면 125%로 확대');
+    });
+  }
+  function applyZoom(on, save){
+    zoomOn = !!on;
+    var root = document.documentElement;
+    if (zoomOn){ root.style.zoom = String(ZOOMSCALE); root.classList.add('zoomed'); }
+    else { root.style.zoom = ''; root.classList.remove('zoomed'); }
+    paintZoomBtn();
+    if (save !== false){ try { localStorage.setItem(ZOOMKEY, zoomOn ? '1' : '0'); } catch (e){} }
+    try { setTimeout(function(){ try { if (authed) replayCharts(); } catch (e){} try { window.dispatchEvent(new Event('resize')); } catch (e){} }, 80); } catch (e){}
+  }
+  function toggleZoom(){ applyZoom(!zoomOn); }
+  try { applyZoom(localStorage.getItem(ZOOMKEY) === '1', false); } catch (e){ applyZoom(false, false); }
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    var b = (t && t.closest) ? t.closest('#btnZoom,#btnZoomLock') : null;
+    if (!b) return;
+    ev.preventDefault();
+    toggleZoom();
+    try { if (authed) armAutoLock(); } catch (e){}
+  });
 
   /* ── 실행계획서 로드맵 (월 순수익, 만 원) ── */
   var ROADMAP = [
@@ -8524,7 +8611,7 @@ var BP = (function(){
       cause:'상품 목록은 llano-api가 내려주고 사진은 /shop/image/{id}. 입금 웹훅이 주문 상태를 바꿉니다.' },
     { id:'ceo', g:'screen', icon:'🧭', title:'관제실 (ceo)', sub:'llano.co.kr/ceo/ · 이 화면',
       kind:'사용자 화면 · 대표 전용',
-      files:['ceo/index.html','ceo/sw.js (llano-ceo-v12)','ceo-vault/*.bin (AES-256-GCM 18건)','ceo/coupon_card.js · qrcode.js'],
+      files:['ceo/index.html','ceo/sw.js (llano-ceo-v13)','ceo-vault/*.bin (AES-256-GCM 18건)','ceo/coupon_card.js · qrcode.js'],
       eps:['/ceo/settings','/ceo/vault','/coupon/list','/coupon/issue','/admin/leads','/saju/admin/orders'],
       link:{ href:'https://llano.co.kr/ceo/', label:'관제실 새로 열기' },
       cause:'PIN 인증 뒤에만 서버 자료를 복호화합니다. 지금 이 설계도도 같은 경로로 실측합니다.' },
