@@ -771,6 +771,10 @@ body{color:#334155}
 #publicTopbar .topnav{gap:2px;margin-left:auto}
 #publicTopbar .topnav a{font-size:13px;font-weight:800;color:#334155;padding:8px 11px;border-radius:6px;letter-spacing:-.02em;white-space:nowrap}
 #publicTopbar .topnav a:hover{color:#047857;background:#F0FDF4}
+/* 2026-12-10 : 첫 화면 상단에서도 한 번에 「📒 세금기장」 (기존 8개 항목 유지) */
+#publicTopbar .topnav a.tn-tax{background:linear-gradient(180deg,#059669,#047857);color:#fff!important;font-weight:900;margin-left:4px;box-shadow:0 4px 12px rgba(4,120,87,.28)}
+#publicTopbar .topnav a.tn-tax:hover{background:linear-gradient(180deg,#047857,#065F46);color:#fff!important}
+#publicTopbar .topnav a.tn-tax .tn-ic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.16))}
 #publicTopbar .cta{background:#047857;border:1px solid #047857;color:#fff;font-size:13px;font-weight:900;padding:9px 15px;border-radius:6px;box-shadow:0 4px 12px rgba(29,78,216,.22);white-space:nowrap}
 #publicTopbar .cta:hover{background:#065F46;border-color:#065F46;box-shadow:0 6px 16px rgba(29,78,216,.28)}
 /* ---------- 헤더 CTA 3종 : 정회원 가입 · 분석 의뢰 · 샘플 리포트 ---------- */
@@ -2134,6 +2138,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a href="#diag"><i class="tn-ic" aria-hidden="true">🧮</i><span class="tn-tx">주소조회·5종</span></a>
       <a href="#tools"><i class="tn-ic" aria-hidden="true">🧰</i><span class="tn-tx">부동산도구</span></a>
       <a href="#board-s11"><i class="tn-ic" aria-hidden="true">📑</i><span class="tn-tx">계약서·대장</span></a>
+      <a href="#board-s12" class="tn-tax" title="세금 자동 기장 — 장부 자동 분류 · 종소세·부가세·취득세·양도세 모의 산출"><i class="tn-ic" aria-hidden="true">📒</i><span class="tn-tx">세금기장</span></a>
       <a href="#segments"><i class="tn-ic" aria-hidden="true">👥</i><span class="tn-tx">고객맞춤</span></a>
       <a href="#products"><i class="tn-ic" aria-hidden="true">💎</i><span class="tn-tx">이용상품</span></a>
       <a href="#selfserve"><i class="tn-ic" aria-hidden="true">🗂️</i><span class="tn-tx">경매서류·절차</span></a>
@@ -2303,6 +2308,9 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 .hr-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px dashed #D1FAE5}
 .hr-mini{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:900;text-decoration:none;cursor:pointer;font-family:inherit}
 .hr-mini:hover{border-color:#15803D;color:#15803D}
+/* 2026-12-10 : 히어로 안에서도 「📒 세금기장」 바로가기 (모바일·PC 모두 첫 화면) */
+.hr-mini-tax{background:linear-gradient(180deg,#059669,#047857)!important;border-color:#065F46!important;color:#fff!important;box-shadow:0 6px 16px rgba(4,120,87,.26)}
+.hr-mini-tax:hover{background:linear-gradient(180deg,#047857,#065F46)!important;color:#fff!important}
 .hr-honest{font-size:12px;font-weight:700;color:#64748B}
 /* ===== 2026-12-10 : 히어로 위 은은한 첨단 모션 — 떠다니는 데이터 핀 · HUD 선 · 반짝이는 지표 배지 ===== */
 .sgfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -2462,6 +2470,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       </div>
       <div class="hr-foot">
         <button type="button" class="hr-mini" data-shorts30="1" aria-haspopup="dialog" title="30초 사용법 영상을 팝업으로 바로 재생">🎬 30초 사용법 영상</button>
+        <a class="hr-mini hr-mini-tax" href="#board-s12" title="세금 자동 기장 — 중개수수료·수리비·이자 내역을 장부로 자동 분류하고 세액을 모의 산출">📒 세금기장</a>
         <a class="hr-mini" href="#board-s7">💎 정회원 첫 달 1.9만</a>
         <span class="hr-honest">공공데이터로 확인된 사실만 · 등기부 권리는 ‘미확인’으로 표시</span>
       </div>
