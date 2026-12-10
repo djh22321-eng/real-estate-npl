@@ -4661,7 +4661,8 @@ body.satfs{overflow:hidden}
     if ((SAT.frames % 45)) return;
     var box = satEl('satChips'); if (!box) return;
     var q = (typeof S !== 'undefined' && S && S.llano && S.llano.queue) || [];
-    var pick = q.filter(function(r){ return r && r.addr; }).slice(0, 3);
+    /* 휴대폰은 칩이 두 줄을 넘지 않도록 오늘 접수 칩은 1개만 (나머지는 주소 검색으로) */
+    var pick = q.filter(function(r){ return r && r.addr; }).slice(0, satNarrow() ? 1 : 3);
     var key = pick.map(function(r){ return r.addr; }).join('|');
     if (key === SAT.chipKey) return;
     SAT.chipKey = key;
