@@ -206,8 +206,8 @@
   function methodSet() {
     var t = taxInputs();
     var m = {
-      book:   { key: 'book',   label: '간편장부(실제 경비)', exp: t.actual, sub: '실제로 쓴 경비를 증빙과 함께 인정' },
-      simple: { key: 'simple', label: '단순경비율',         exp: t.simple, sub: '수입 × ' + t.sRate + '% (업종 고시)' },
+      book:   { key: 'book',   label: '간편장부(실제 경비)', exp: t.actual, sub: '실제로 쓴 경비 그대로' },
+      simple: { key: 'simple', label: '단순경비율',         exp: t.simple, sub: '수입 × ' + t.sRate + '%' },
       base:   { key: 'base',   label: '기준경비율',         exp: t.base,   sub: '주요경비 + 수입 × ' + t.bRate + '%' }
     };
     ['book', 'simple', 'base'].forEach(function (k) {
