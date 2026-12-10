@@ -114,3 +114,13 @@
   #lpJoinPopup .lp-price, .lp-price { font-size: 27px !important; }
   #earlybird b span { font-size: 22px !important; }
 }
+
+/* ⑧ 2026-12-10 — 1건 이용권 차액 전환(13,100원) 창의 설명 속 강조어 =====
+   위 ④ 규칙이 .x4-pay-price b 를 모두 30px 로 키우므로, 금액이 아닌 강조어는
+   .up-em 클래스로 작게 되돌립니다. */
+.x4-pay-price b.up-em {
+  font-size: 13.5px !important;
+  letter-spacing: -.01em !important;
+  color: #047857 !important;
+  font-weight: 900 !important;
+}

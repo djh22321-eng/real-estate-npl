@@ -232,6 +232,9 @@
     if (!mask || mask.getAttribute('data-lref') === '1') return;
     mask.setAttribute('data-lref', '1');
     if (!REF.valid) return;
+    /* 2026-12-10 — 1건 이용권 차액 전환(13,100원) 창은 금액이 이미 정해져 있어
+       지인 할인(19,000→15,000) 문구를 겹치지 않습니다. */
+    if (mask.querySelector('.x4-pay[data-up="1"]')) return;
     applyPayConfig();
     /* 19,000원으로 적힌 결제 금액만 15,000원으로 바꿉니다(정가 49,000원은 그대로). */
     var walk = DOC.createTreeWalker(mask, NodeFilter.SHOW_TEXT, null, false);

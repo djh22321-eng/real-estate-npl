@@ -2331,7 +2331,7 @@ table.rp-t tr.more td{background:#FAFCFB;color:#7C9188;font-size:8.8px;text-alig
   body.print-rights #rp-print-root .rp-money{grid-template-columns:1.12fr 1.12fr 1.12fr .86fr .94fr!important}
 }
 </style>
-<link rel="stylesheet" href="./src/llano_x4.css?v=20261209top">
+<link rel="stylesheet" href="./src/llano_x4.css?v=20261210up">
 <!-- ===== 앱 설치(PWA) : 매니페스트·아이콘·설치 버튼 (2026-12-04) ===== -->
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
@@ -2364,7 +2364,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 }catch(e){} })();
 </script>
 
-<link rel="stylesheet" href="./src/llano_price_hi.css?v=20261210a">
+<link rel="stylesheet" href="./src/llano_price_hi.css?v=20261210b">
 </head>
 <body>
 <div class="app">
@@ -18835,6 +18835,17 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   var LIST_PRICE = '49,000원';
   var SINGLE_PRICE = '5,900원';
 
+  /* ── 2026-12-10 추가 ② — 1건 이용권 → 정회원 전환 ─────────────────
+     「이 물건 1건만(5,900원)」으로 열어 본 분께, 이미 낸 5,900원을 인정하고
+     차액 13,100원만 더 받고 한 달 무제한 정회원(19,000원)으로 전환해 드리는 안내.
+     · 대상: 이 브라우저에 1건 이용권(LN-ONE-XXXX)이 있고 아직 정회원이 아닌 분
+     · 이용권 결제 후 30일이 지난 이용권은 차액 인정 대상에서 뺍니다. */
+  var SINGLE_PAID_N = 5900;
+  var MEMBER_PRICE_N = 19000;
+  var UPGRADE_DUE = MEMBER_PRICE_N - SINGLE_PAID_N;          // 13,100
+  var UPGRADE_DUE_TEXT = '13,100원';
+  var PASS_HOLD_MS = 30 * 24 * 3600 * 1000;
+
   /* ── 2026-12-10 추가 ─────────────────────────────────────────────
      ① 건별 1건 열기(5,900원) — 결제가 확인되면 그 1건(1회 이용권)만 열립니다.
      ② 이용기간 만료 — 회원코드(LN-MEM-XXXX)의 expireAt 이 지난 경우 잠금을 풀지 않고
@@ -18847,7 +18858,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   var BANK = { bank: '카카오뱅크', account: '3333-28-6555156', holder: '라노' };
 
   var EXP = { on: false, at: '', checked: false, code: '' };
-  var PASS = { code: '', addr: '', used: false, graceUntil: 0 };
+  var PASS = { code: '', addr: '', used: false, graceUntil: 0, paidAt: 0 };
 
   function apiBase() {
     try { if (global.LLANO_X4 && global.LLANO_X4.apiBase) return String(global.LLANO_X4.apiBase()).replace(/\/+$/, ''); } catch (e) { /* 기본값 */ }
@@ -18873,11 +18884,15 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   function loadPass() {
     try {
       var j = JSON.parse(lsGet(PASS_KEY) || 'null');
-      if (j && j.code) { PASS.code = String(j.code); PASS.addr = String(j.addr || ''); PASS.used = !!j.used; PASS.graceUntil = Number(j.graceUntil || 0); }
+      if (j && j.code) {
+        PASS.code = String(j.code); PASS.addr = String(j.addr || ''); PASS.used = !!j.used;
+        PASS.graceUntil = Number(j.graceUntil || 0);
+        PASS.paidAt = Number(j.paidAt || j.at || 0);      // 이용권을 산 시각(차액 인정 기간 계산)
+      }
     } catch (e) { /* 무시 */ }
   }
   function savePass() {
-    lsSet(PASS_KEY, JSON.stringify({ code: PASS.code, addr: PASS.addr, used: PASS.used, graceUntil: PASS.graceUntil, at: Date.now() }));
+    lsSet(PASS_KEY, JSON.stringify({ code: PASS.code, addr: PASS.addr, used: PASS.used, graceUntil: PASS.graceUntil, paidAt: PASS.paidAt, at: Date.now() }));
   }
   function passAllows(addr) {
     if (!PASS.code) return false;
@@ -18899,6 +18914,70 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
         if (d && d.used) { PASS.used = true; savePass(); }
       }, function () { /* 오프라인이어도 로컬 기록 유지 */ });
     } catch (e) { /* 무시 */ }
+    try { mountUpgradeCard(true); } catch (e1) { /* 무시 */ }
+  }
+
+  /* ── 1건 이용권 → 정회원 전환 (차액 13,100원) ────────────────────
+     이용권을 산 지 30일 안이고, 아직 정회원·관리자가 아니며, 이용기간 만료도 아닐 때만
+     차액 전환 안내를 띄웁니다. */
+  function upgradeEligible() {
+    if (!PASS.code) return false;
+    if (isAdmin() || isMember()) return false;
+    if (EXP.on) return false;
+    if (PASS.paidAt && (Date.now() - PASS.paidAt) > PASS_HOLD_MS) return false;
+    return true;
+  }
+  function upgradeCardHtml() {
+    return '<div class="la-upcard-in">' +
+      '<span class="la-upcard-tag">🎫 1건 이용권으로 여신 리포트입니다</span>' +
+      '<h4>오늘 낸 <b>5,900원 빼고 13,100원만</b> 더 내시면<br>한 달 무제한 정회원(<b>19,000원</b>)으로 바로 전환해 드려요!</h4>' +
+      '<p>정회원이 되면 이 물건은 물론 <b>어떤 주소든 한 달 내내</b> 주소 조회 · 정밀 수익률 · 권리분석 · A4 1장 인쇄 · 계약서·건축물대장 체크를 무제한으로 쓰실 수 있습니다.</p>' +
+      '<div class="la-upcard-act">' +
+      '<button type="button" class="la-upcard-b" data-la="upgrade">💎 13,100원만 더 내고 정회원 전환</button>' +
+      '<span class="la-upcard-n">이용권 <b>' + escText(PASS.code) + '</b> · 5,900원은 이미 낸 것으로 인정 · 다음 달부터 월 ' + LIST_PRICE + ' · 언제든 해지</span>' +
+      '</div></div>';
+  }
+  function mountUpgradeCard(force) {
+    var old = document.querySelector('[data-la-upcard]');
+    if (!upgradeEligible()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    var host = document.getElementById('heroRpt');
+    if (!host || host.hidden || host.classList.contains('la-rpt-clip')) {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      return;
+    }
+    if (String(host.innerHTML || '').length < 4000) return;   // 결과가 없을 때는 붙이지 않습니다.
+    if (old && !force) return;
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var card = document.createElement('div');
+    card.className = 'la-upcard';
+    card.setAttribute('data-la-upcard', '1');
+    card.innerHTML = upgradeCardHtml();
+    if (host.parentNode) host.parentNode.insertBefore(card, host.nextSibling);
+  }
+  function removeUpgradeCard() {
+    var old = document.querySelector('[data-la-upcard]');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+  /* 화면 맨 위 띠 — 1건 이용권 보유자가 첫 화면에서 바로 보게 */
+  function mountUpTop() {
+    var old = document.getElementById('laUpTop');
+    if (!upgradeEligible() || ssGet('llano_uptop_off') === '1') {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      return;
+    }
+    if (old) return;
+    var bar = document.createElement('div');
+    bar.id = 'laUpTop';
+    bar.className = 'la-uptop';
+    bar.innerHTML = '<div class="la-uptop-in">' +
+      '<span class="la-uptop-t">🎫 오늘 낸 <b>5,900원 빼고 13,100원만</b> 더 내시면 한 달 무제한 정회원(19,000원)으로 바로 전환해 드려요!</span>' +
+      '<button type="button" class="la-uptop-b" data-la="upgrade">💎 13,100원만 더 내고 정회원 전환</button>' +
+      '<button type="button" class="la-uptop-x" data-la="upx" aria-label="전환 안내 닫기">✕</button></div>';
+    var host = document.getElementById('publicTopbar') || document.getElementById('tb2');
+    if (host && host.parentNode) host.parentNode.insertBefore(bar, host.nextSibling);
+    else if (document.body) document.body.insertBefore(bar, document.body.firstChild);
+    var x = bar.querySelector('[data-la="upx"]');
+    if (x) x.onclick = function () { ssSet('llano_uptop_off', '1'); if (bar.parentNode) bar.parentNode.removeChild(bar); };
   }
 
   /* ── 메인 검색 결과 — 앞부분만 공개, 아래는 정회원 잠금(30% 맛보기) ── */
@@ -18918,13 +18997,19 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     });
   }
   function veilHtml(addr) {
+    var up = upgradeEligible();
     return '<div class="la-rpt-veil" data-la-veil>' +
-      '<h4>🔒 여기부터는 정회원 리포트입니다</h4>' +
-      '<p>앞부분 <b>핵심 팩트</b>까지는 그대로 보실 수 있습니다. 아래 <b>실투자금·수익률·권리분석 상세·A4 1장 인쇄</b>는 정회원이나 1건 이용권으로 열립니다.' +
+      '<h4>' + (up ? '🎫 이 리포트는 1건 이용권으로 열립니다' : '🔒 여기부터는 정회원 리포트입니다') + '</h4>' +
+      '<p>' + (up
+        ? '지금 보시는 이 물건은 정회원으로 전환하시면 <b>한 달 내내 무제한</b>으로 다시 보실 수 있습니다. 오늘 낸 <b>5,900원은 그대로 인정</b>해 드립니다.'
+        : '앞부분 <b>핵심 팩트</b>까지는 그대로 보실 수 있습니다. 아래 <b>실투자금·수익률·권리분석 상세·A4 1장 인쇄</b>는 정회원이나 1건 이용권으로 열립니다.') +
       (addr ? '<br>물건 <b>' + escText(addr) + '</b>' : '') + '</p>' +
       '<div class="la-picks">' +
-        '<button type="button" class="la-pick member" data-la="join"><span class="pk-t"><span class="pk-badge">추천</span>정회원 가입</span>' +
-        '<span class="pk-price">19,000<small>원</small></span><span class="pk-s">전 기능 무제한 · 첫 달</span></button>' +
+        (up
+          ? '<button type="button" class="la-pick member" data-la="upgrade"><span class="pk-t"><span class="pk-badge">추천</span>정회원 전환 <span style="font-size:12px;font-weight:900;color:#047857">· 5,900원 빼고</span></span>' +
+            '<span class="pk-price">13,100<small>원</small></span><span class="pk-s">한 달 무제한 정회원(19,000원) · 이미 낸 5,900원 인정</span></button>'
+          : '<button type="button" class="la-pick member" data-la="join"><span class="pk-t"><span class="pk-badge">추천</span>정회원 가입</span>' +
+            '<span class="pk-price">19,000<small>원</small></span><span class="pk-s">전 기능 무제한 · 첫 달</span></button>') +
         '<button type="button" class="la-pick single" data-la="single"><span class="pk-t">이 물건 1건만</span>' +
         '<span class="pk-price">5,900<small>원</small></span><span class="pk-s">1회 이용권</span></button>' +
       '</div>' +
@@ -18933,7 +19018,9 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       '</div>';
   }
   function clipReports() {
-    if (isAuthorized()) { unclipReports(); return; }
+    if (isAuthorized()) { unclipReports(); removeUpgradeCard(); return; }
+    /* 1건 이용권으로 열어 본 리포트 아래에 차액 전환(13,100원) 안내 카드를 붙입니다. */
+    try { if (upgradeEligible()) mountUpgradeCard(); } catch (e0) { /* 무시 */ }
     rptBoxes().forEach(function (el) {
       if (!el || el.hidden) return;
       var html = String(el.innerHTML || '');
@@ -19087,6 +19174,36 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       '.la-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFF7ED;border:1.5px solid #FED7AA;border-left:5px solid #EA580C;border-radius:12px;padding:10px 14px;margin:0 0 14px;color:#9A3412;font-size:13px;font-weight:700;line-height:1.6}',
       '.la-strip b{color:#7C2D12;font-weight:900}',
       '.la-strip .la-strip-b{margin-left:auto;background:#EA580C;color:#fff;border:none;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap}',
+      /* 2026-12-10 — 1건 이용권 → 정회원 전환(차액 13,100원) 안내 */
+      '.la-strip.la-up{display:block;background:linear-gradient(135deg,#ECFDF5,#FFFFFF 72%);border-color:#6EE7B7;border-left-color:#047857;color:#065F46}',
+      '.la-strip.la-up .la-up-t{display:block;font-size:14px;font-weight:900;line-height:1.55;letter-spacing:-.02em;color:#064E3B}',
+      '.la-strip.la-up .la-up-t b{color:#047857;font-weight:900}',
+      '.la-strip.la-up .la-up-s{display:block;font-size:12px;font-weight:800;color:#0F766E;margin-top:4px;line-height:1.6}',
+      '.la-strip.la-up .la-up-s b{color:#065F46}',
+      '.la-strip.la-up .la-up-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}',
+      '.la-strip.la-up .la-strip-b{margin-left:0;padding:9px 14px;font-size:13px}',
+      '.la-strip.la-up .la-up-b{background:#047857;font-size:13.5px!important}',
+      '.la-upcard{max-width:1180px;margin:14px auto 0;background:linear-gradient(135deg,#065F46,#047857 60%,#0B2239);border-radius:16px;padding:18px 20px;color:#fff;box-shadow:0 20px 44px -30px rgba(6,78,59,.95)}',      '.la-upcard-in{display:block}',
+      '.la-upcard-tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:900;letter-spacing:-.01em}',
+      '.la-upcard h4{margin:9px 0 6px;font-size:19px;font-weight:900;color:#fff;line-height:1.42;letter-spacing:-.03em}',
+      '.la-upcard h4 b{color:#FDE68A;font-weight:900}',
+      '.la-upcard p{margin:0 0 12px;font-size:12.5px;font-weight:700;color:#D1FAE5;line-height:1.65}',
+      '.la-upcard p b{color:#fff}',
+      '.la-upcard-act{display:flex;align-items:center;gap:12px;flex-wrap:wrap}',
+      '.la-upcard-b{border:0;border-radius:12px;background:#FDE68A;color:#7C2D12;padding:13px 20px;font-family:inherit;font-size:14.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;box-shadow:0 12px 26px -18px rgba(0,0,0,.8)}',
+      '.la-upcard-b:hover{background:#FCD34D}',
+      '.la-upcard-n{font-size:11.5px;font-weight:800;color:#BBF7D0;line-height:1.55}',
+      '.la-upcard-n b{color:#fff}',
+      /* 화면 맨 위 전환 띠 */
+      '#laUpTop{background:linear-gradient(90deg,#064E3B,#047857 55%,#0F766E);color:#fff;box-shadow:0 8px 22px -16px rgba(6,78,59,.9);position:relative;z-index:60}',
+      '#laUpTop .la-uptop-in{max-width:1200px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}',
+      '#laUpTop .la-uptop-t{font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.5;color:#ECFDF5}',
+      '#laUpTop .la-uptop-t b{color:#FDE68A;font-weight:900}',
+      '#laUpTop .la-uptop-b{margin-left:auto;border:0;border-radius:10px;background:#FDE68A;color:#7C2D12;padding:9px 15px;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}',
+      '#laUpTop .la-uptop-b:hover{background:#FCD34D}',
+      '#laUpTop .la-uptop-x{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:8px;width:26px;height:26px;font-size:12px;font-weight:900;cursor:pointer;line-height:1;flex:0 0 auto}',
+      '@media(max-width:760px){#laUpTop .la-uptop-in{padding:8px 12px;gap:8px}#laUpTop .la-uptop-t{font-size:12px;flex:1 1 100%}#laUpTop .la-uptop-b{margin-left:0;flex:1 1 auto;text-align:center;padding:9px 10px;font-size:12.5px}}',
+      '@media(max-width:560px){.la-upcard{margin:12px 10px 0;padding:16px 15px}.la-upcard h4{font-size:16.5px}.la-upcard-b{width:100%;padding:14px 12px;font-size:14px}.la-upcard-n{font-size:11px}}',
       /* 모달 */
       '.la-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);z-index:9000;display:grid;place-items:center;padding:18px}',
       '.la-modal{width:min(520px,96vw);background:#fff;border-radius:18px;border:1.5px solid #A7F3D0;box-shadow:0 30px 70px -30px rgba(15,23,42,.75);overflow:hidden}',
@@ -19196,9 +19313,9 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       return '<span class="la-slot" data-la-slot><span class="la-chip expired">' + s.icon + ' ' + s.text + '</span>' +
         '<button type="button" class="la-btn" data-la="renew" style="background:#B45309;border-color:#B45309;color:#fff">재결제 · 연장</button></span>';
     }
-    if (s.cls === 'single') {
-      return '<span class="la-slot" data-la-slot><span class="la-chip single">' + s.icon + ' ' + s.text + '</span>' +
-        '<button type="button" class="la-btn" data-la="single" style="background:#065F46;border-color:#065F46;color:#fff">1건 열기 안내</button></span>';
+    if (s.cls === 'single' || (s.cls === 'guest' && upgradeEligible())) {
+      return '<span class="la-slot" data-la-slot><span class="la-chip single">🎫 1건 이용권</span>' +
+        '<button type="button" class="la-btn" data-la="upgrade" style="background:#065F46;border-color:#065F46;color:#fff" title="1건 이용권 5,900원을 인정하고 13,100원만 더 받고 정회원으로 전환">💎 13,100원 전환</button></span>';
     }
     if (s.cls === 'guest') {
       return '<span class="la-slot" data-la-slot><span class="la-guestlink" data-la="login" role="button" tabindex="0" title="관리자 PIN으로 로그인">로그인</span></span>';
@@ -19258,6 +19375,15 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
   }
 
   /* ---------------------------------------------------------------- 안내 띠 */
+  function upgradeStripHtml() {
+    return '<div class="la-strip la-up" data-la-strip data-la-up="1">' +
+      '<span class="la-up-t">🎫 오늘 낸 <b>5,900원 빼고 13,100원만</b> 더 내시면 한 달 무제한 정회원(19,000원)으로 바로 전환해 드려요!</span>' +
+      '<span class="la-up-s">1건 이용권 <b>' + escText(PASS.code) + '</b> 보유 — 그 5,900원을 그대로 인정해 드립니다.</span>' +
+      '<span class="la-up-act">' +
+      '<button type="button" class="la-strip-b la-up-b" data-la="upgrade">💎 13,100원만 더 내고 정회원 전환</button>' +
+      '<button type="button" class="la-strip-b" style="background:#0B2239" data-la="single">🎫 다른 물건 1건 (' + SINGLE_PRICE + ')</button>' +
+      '</span></div>';
+  }
   function stripHtml() {
     if (EXP.on) {
       return '<div class="la-strip" data-la-strip style="background:#FFF7ED;border-color:#FED7AA;border-left-color:#B45309;color:#7C2D12">' +
@@ -19265,6 +19391,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
         '<a class="la-strip-b" href="' + joinHref() + '" data-la="renew" style="background:#B45309">💳 재결제 (첫 달 ' + JOIN_PRICE + ')</a>' +
         '<button type="button" class="la-strip-b" style="background:#0B2239" data-la="single">🎫 이 물건 1건 (' + SINGLE_PRICE + ')</button></div>';
     }
+    if (upgradeEligible()) return upgradeStripHtml();
     return '<div class="la-strip" data-la-strip>🔒 <b>직접 주소 조회·정밀 분석·1장 인쇄는 정회원/관리자 전용</b>입니다. ' +
       '추천 물건과 화면은 그대로 보실 수 있습니다.' +
       '<a class="la-strip-b" href="' + joinHref() + '" data-la="join">💎 정회원 가입 (월 ' + JOIN_PRICE + ')</a>' +
@@ -19272,10 +19399,14 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       '<button type="button" class="la-strip-b" style="background:#047857" data-la="login">🔑 관리자 로그인</button></div>';
   }
 
+
   // 주소 입력칸이 있는 섹션·블록마다 안내 띠를 붙입니다(비회원일 때만).
   var STRIP_HOSTS = ['#hubGo', '#dSheetAddr', '#pfGo', '#blLookup', '#f1Run', '#obGo', '#c5Addr'];
   function paintStrips() {
     var guest = !isAuthorized();
+    /* 1건 이용권 보유자에게는 섹션마다 띠를 붙이지 않고, 화면 맨 위 전환 띠 하나만 씁니다. */
+    var up = guest && !EXP.on && upgradeEligible();
+    try { mountUpTop(); } catch (e0) { /* 무시 */ }
     STRIP_HOSTS.forEach(function (sel) {
       var el = document.querySelector(sel);
       if (!el) return;
@@ -19283,7 +19414,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       if (!host) return;
       if (host.querySelector('.ah-bar')) return;   // 분석기의 주소 바가 자체 안내를 그립니다.
       var have = host.querySelector('[data-la-strip]');
-      if (!guest) { if (have) have.parentNode.removeChild(have); return; }
+      if (!guest || up) { if (have) have.parentNode.removeChild(have); return; }
       if (have) return;
       var box = document.createElement('div');
       box.innerHTML = stripHtml();
@@ -19291,6 +19422,9 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     });
     // analyzer 의 주소 바(hub)는 자체 안내를 그립니다.
     document.querySelectorAll('[data-la-strip] [data-la="login"]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); openPin(); }; });
+    document.querySelectorAll('[data-la-strip] [data-la="upgrade"]').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); openUpgrade(); };
+    });
     document.querySelectorAll('[data-la-strip] [data-la="join"]').forEach(function (b) {
       b.onclick = function (e) {
         var href = b.getAttribute('href') || joinHref();
@@ -19500,7 +19634,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       }
       if (d.kind !== 'single' || !d.pass) { if (!quiet) toast('접수 정보를 확인하지 못했습니다'); return; }
       PASS.code = String(d.pass); PASS.addr = String(d.addr || singlePending.addr || '');
-      PASS.used = false; PASS.graceUntil = 0;
+      PASS.used = false; PASS.graceUntil = 0; PASS.paidAt = Date.now();
       savePass(); lsDel(SINGLE_LEAD_KEY);
       if (singleTimer) { clearInterval(singleTimer); singleTimer = null; }
       closeModal();
@@ -19645,9 +19779,10 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 
     /* 잠금 창·안내 띠의 [1건 열기] · [재결제] · [지인 초대] */
     document.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('[data-la="single"],[data-la="renew"],[data-la="invite"]') : null;
+      var b = e.target && e.target.closest ? e.target.closest('[data-la="single"],[data-la="renew"],[data-la="invite"],[data-la="upgrade"]') : null;
       if (!b) return;
       var k = b.getAttribute('data-la');
+      if (k === 'upgrade') { e.preventDefault(); openUpgrade(); return; }
       if (k === 'single') {
         e.preventDefault();
         if (!LA_CTX.addr) {           // 안내 띠·리포트 잠금 카드에서 열 때도 지금 조회한 주소를 1건에 묶습니다.
@@ -19677,6 +19812,39 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       var t = document.getElementById('apply');
       if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) { /* 무시 */ }
+  }
+
+  /* ── 1건 이용권(5,900원) → 정회원 전환 (차액 13,100원) ─────────────
+     정회원 신청·결제 모달(LLANO_X4.openPay)을 '전환 모드'로 열어,
+     무통장 입금 안내와 요청 메모가 모두 「1건 이용권(LN-ONE-XXXX) 5,900원 차액 13,100원 전환 신청」으로
+     자동으로 채워지게 합니다. */
+  function openUpgrade() {
+    if (isAdmin() || isMember()) { toast('이미 정회원입니다 · 모든 기능을 그대로 쓰실 수 있습니다'); return; }
+    if (EXP.on) { openRenew('정회원 전환'); return; }
+    if (!upgradeEligible()) { gate('정회원 전환 (1건 이용권 5,900원 차액 13,100원)'); return; }
+    var code = String(PASS.code || '');
+    closeModal();
+    try {
+      if (global.LLANO_X4 && global.LLANO_X4.openUpgrade) {
+        global.LLANO_X4.openUpgrade({ passCode: code, paid: SINGLE_PAID_N, due: UPGRADE_DUE, addr: PASS.addr || '' });
+        return;
+      }
+    } catch (e) { /* 아래 자체 창으로 */ }
+    openModal(
+      '<div class="la-modal" role="dialog" aria-modal="true" aria-label="정회원 전환">' +
+      '<div class="la-modal-h">💎 정회원 전환 — 5,900원 빼고 13,100원</div>' +
+      '<div class="la-modal-b">' +
+      '<div>이미 낸 <b>1건 이용권 ' + escText(code) + '</b>(5,900원)을 그대로 인정해 드립니다. ' +
+      '<b>13,100원만</b> 더 내시면 한 달 무제한 정회원(19,000원)으로 바로 전환됩니다.</div>' +
+      '<div class="la-total"><span>오늘 더 내실 금액</span><b>13,100<small>원</small></b></div>' +
+      '<div class="la-bank">🏦 <b>' + BANK.bank + ' ' + BANK.account + '</b> (예금주 ' + BANK.holder + ')<br>' +
+      '입금자명 <b>성함 + 연락처 뒤 4자리</b> · 금액 <b>13,100원</b><br>' +
+      '<span style="font-weight:800;color:#1E3A8A">요청 메모: 1건 이용권(' + escText(code) + ') 5,900원 차액 13,100원 전환 신청</span></div>' +
+      '<div class="la-actions"><a class="la-btn join" href="' + joinHref() + '" data-la="join">💎 정회원 전환 신청서로 이동</a>' +
+      '<button type="button" class="la-btn" data-la="close">닫기</button></div>' +
+      '<div class="la-note">담당자가 차액 입금을 확인하면 문자로 회원코드를 보내 드리고, 그대로 정회원이 열립니다.</div>' +
+      '</div></div>'
+    );
   }
 
   /* ---------------------------------------------------------------- 시작 */
@@ -19756,6 +19924,9 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     openJoin: function (feature) { gate(feature || '정회원 전용 기능'); },
     openSingle: openSingle,
     openRenew: openRenew,
+    openUpgrade: openUpgrade,
+    upgradeEligible: upgradeEligible,
+    upgradeDue: function () { return UPGRADE_DUE; },
     stripHtml: stripHtml,
     stateLabel: stateLabel,
     render: function () { renderSlot(); paintStrips(); },
@@ -23274,7 +23445,7 @@ body{background:#F4F6F7;color:#0F1B26}
 </script>
 <!-- APT_RANK_END -->
 <script src="./src/llano_report.js?v=20261210g" defer></script>
-<script src="./src/llano_x4.js?v=20261209top" defer></script>
+<script src="./src/llano_x4.js?v=20261210up" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261209top" defer></script>
 <!-- ===== 2026-12-10 · 정회원 특별할인 가입 팝업 (첫 방문 1회 · 오늘 하루 보지 않기) ===== -->

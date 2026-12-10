@@ -1018,9 +1018,39 @@
     try { DOC.body.classList.remove('no-scroll'); } catch (e) {}
   }
 
-  /* ── 정회원 10초 결제 — 카드 · 무통장 · 전화 (어르신도 한눈에) ── */
-  function openPay(reason) {
+  /* ── 정회원 10초 결제 — 카드 · 무통장 · 전화 (어르신도 한눈에) ──
+     2026-12-10 · opts.upgrade = {passCode, paid, due} 이면 「1건 이용권(5,900원) 차액 13,100원 전환」
+     모드로 열립니다 — 금액 안내·무통장 입금 금액·요청 메모가 모두 차액으로 채워집니다. */
+  var UP = null;
+  function openUpgrade(info) {
+    info = info || {};
+    var paid = Number(info.paid) || 5900;
+    var due = Number(info.due) || (PAY.priceNum - paid);
+    return openPay('', { upgrade: { passCode: String(info.passCode || ''), paid: paid, due: due, addr: String(info.addr || '') } });
+  }
+  function upMemoHead(up) {
+    return '1건 이용권(' + (up.code || 'LN-ONE') + ') 5,900원 차액 ' + num(up.due) + '원 전환 신청';
+  }
+
+  function openPay(reason, opts) {
     closePay();
+    UP = null;
+    var opt = opts || {};
+    if (opt.upgrade) {
+      var dueN = Number(opt.upgrade.due) || (PAY.priceNum - (Number(opt.upgrade.paid) || 5900));
+      if (dueN > 0) UP = { code: String(opt.upgrade.passCode || ''), paid: Number(opt.upgrade.paid) || 5900, due: dueN, addr: String(opt.upgrade.addr || '') };
+    }
+    var up = UP;
+    var priceText = up ? num(up.due) + '원' : PAY.price;          // 화면에 보이는 결제 금액
+    var payNum = up ? up.due : PAY.priceNum;
+    var headTitle = up ? ('정회원 전환 · 차액 ' + priceText) : '정회원 결제';
+    var headBadge = up ? '1건 이용권 5,900원 인정' : ('얼리버드 · 선착순 ' + PAY.seats + '명');
+    var priceBox = up
+      ? '<div class="x4-pay-price"><b>' + priceText + '</b><s>정회원 첫 달 ' + PAY.price + '</s>' +
+          '<span>오늘 낸 <b class="up-em">5,900원 빼고 ' + priceText + '만</b> 더 내시면 한 달 무제한 정회원으로 바로 전환됩니다 · 다음 달부터 월 ' + PAY.listPrice + ' · 언제든 해지</span>' +
+          (up.code ? '<span style="color:#065F46">🎫 1건 이용권 <b class="up-em" style="color:#065F46">' + esc(up.code) + '</b> — 그 5,900원을 그대로 인정해 드립니다</span>' : '') + '</div>'
+      : '<div class="x4-pay-price"><b>' + PAY.price + '</b><s>정가 월 ' + PAY.listPrice + '</s>' +
+          '<span>얼리버드 첫 달 ' + PAY.price + ' · 다음 달부터 월 ' + PAY.listPrice + ' · 언제든 해지</span></div>';
     var m = DOC.createElement('div');
     m.className = 'x4-pay-mask';
     m.id = 'x4PayMask';
@@ -1031,13 +1061,12 @@
     if (PAY_LINKS.toss) mini += '<a class="x4-pick-mini toss" href="' + esc(PAY_LINKS.toss) + '" target="_blank" rel="noopener">토스로 결제 →</a>';
     if (PAY_LINKS.kakao) mini += '<a class="x4-pick-mini kakao" href="' + esc(PAY_LINKS.kakao) + '" target="_blank" rel="noopener">카카오페이로 결제 →</a>';
     m.innerHTML =
-      '<div class="x4-pay">' +
-      '<div class="x4-pay-h"><span class="x4-pay-badge">얼리버드 · 선착순 ' + PAY.seats + '명</span><b>정회원 결제</b>' +
+      '<div class="x4-pay"' + (up ? ' data-up="1"' : '') + '>' +
+      '<div class="x4-pay-h"><span class="x4-pay-badge">' + esc(headBadge) + '</span><b>' + esc(headTitle) + '</b>' +
         '<button type="button" class="x4-pay-x" data-pay="close" aria-label="닫기">닫기 ✕</button></div>' +
       '<div class="x4-pay-b">' +
         (reason ? '<div class="x4-pay-why">🔒 <b>' + esc(String(reason)) + '</b>은(는) 정회원 전용 기능입니다. 결제 확인 후 바로 열립니다.</div>' : '') +
-        '<div class="x4-pay-price"><b>' + PAY.price + '</b><s>정가 월 ' + PAY.listPrice + '</s>' +
-          '<span>얼리버드 첫 달 ' + PAY.price + ' · 다음 달부터 월 ' + PAY.listPrice + ' · 언제든 해지</span></div>' +
+        priceBox +
 
         /* ① 결제 방법 고르기 */
         '<div class="x4-step" id="x4StepPick">' +
@@ -1045,7 +1074,7 @@
           '<button type="button" class="x4-pick card" data-pick="card"><span class="x4-pick-ic">💳</span>' +
             '<span class="x4-pick-tx"><b>신용 · 체크카드</b><em>카드로 결제 — 결제 링크를 문자로 보내 드립니다</em></span><span class="x4-pick-go">›</span></button>' +
           '<button type="button" class="x4-pick bank" data-pick="bank"><span class="x4-pick-ic">🏦</span>' +
-            '<span class="x4-pick-tx"><b>무통장 입금</b><em>' + esc(PAY.bank) + ' ' + esc(PAY.account) + ' (예금주 ' + esc(PAY.holder) + ')</em></span><span class="x4-pick-go">›</span></button>' +
+            '<span class="x4-pick-tx"><b>무통장 입금' + (up ? ' — ' + priceText + '만' : '') + '</b><em>' + esc(PAY.bank) + ' ' + esc(PAY.account) + ' (예금주 ' + esc(PAY.holder) + ')' + (up ? ' · 보낼 금액 ' + priceText : '') + '</em></span><span class="x4-pick-go">›</span></button>' +
           '<button type="button" class="x4-pick call" data-pick="call"><span class="x4-pick-ic">📞</span>' +
             '<span class="x4-pick-tx"><b>전화로 가입 · 결제</b><em>연락처만 남기면 담당자가 전화로 하나씩 안내합니다</em></span><span class="x4-pick-go">›</span></button>' +
           (mini ? '<div class="x4-pick-minirow">' + mini + '</div>' : '') +
@@ -1070,7 +1099,7 @@
           '<div class="x4-pick-h">💳 신용 · 체크카드 결제</div>' +
           (PAY_LINKS.card
             ? '<div class="x4-acct"><div class="x4-acct-k">카드 결제창</div>' +
-                '<a class="x4-pay-submit" style="display:block;text-align:center;text-decoration:none" href="' + esc(PAY_LINKS.card) + '" target="_blank" rel="noopener">카드 결제창 열기 (19,000원) →</a>' +
+                '<a class="x4-pay-submit" style="display:block;text-align:center;text-decoration:none" href="' + esc(PAY_LINKS.card) + '" target="_blank" rel="noopener">카드 결제창 열기 (' + priceText + ') →</a>' +
                 '<div class="x4-pay-note">결제가 끝나면 성함·연락처를 남겨 주세요. 결제 확인 후 정회원이 열립니다.</div></div>'
             : '<div class="x4-acct-pending">아직 자동 카드 결제창을 연결하지 않았습니다.<br>아래에 <b>성함·연락처</b>만 남겨 주시면 담당자가 <b>카드 결제 링크</b>를 문자로 보내 드리거나 <b>전화로 안내</b>해 드립니다. <b>지금 결제되는 것이 아닙니다.</b></div>') +
           '<form class="x4-pay-form" id="x4CardForm" novalidate autocomplete="off">' +
@@ -1092,9 +1121,10 @@
           '<div class="x4-acct">' +
             '<div class="x4-acct-k">' + esc(PAY.bank) + '</div>' +
             '<div class="x4-acct-code-big" id="x4AcctBig">' + esc(PAY.account) + '</div>' +
-            '<div class="x4-acct-n">예금주 <b>' + esc(PAY.holder) + '</b> · 보내실 금액 <b>' + PAY.price + '</b></div>' +
+            '<div class="x4-acct-n">예금주 <b>' + esc(PAY.holder) + '</b> · 보내실 금액 <b>' + priceText + '</b></div>' +
             '<button type="button" class="x4-copybig" data-copy-acct="1">📋 계좌번호 복사하기</button>' +
             '<div class="x4-acct-tip">입금하실 때 <b>입금자명</b>을 <b>성함 + 연락처 뒤 4자리</b>로 적어 주세요. (예: 홍길동1234)</div>' +
+            (up ? '<div class="x4-acct-tip" style="background:#F0FDF4;border:1.5px solid #86EFAC;color:#065F46;font-weight:800">🎫 이미 낸 <b>5,900원 + 오늘 ' + priceText + '</b> = 정회원 첫 달 ' + PAY.price + '<br>접수 내용: ' + esc(upMemoHead(up)) + '</div>' : '') +
           '</div>' +
           '<form class="x4-pay-form" id="x4BankForm" novalidate autocomplete="off">' +
             '<div class="x4-py2">' +
@@ -1102,7 +1132,7 @@
               '<label>연락처 <i>*</i><input type="tel" id="x4pPhone" placeholder="010-0000-0000" inputmode="tel"></label>' +
             '</div>' +
             '<label>관심 지역 (선택)<input type="text" id="x4pArea" placeholder="예: 인천·부평 / 서울 전체"></label>' +
-            '<label class="x4-pay-agree"><input type="checkbox" id="x4pAgree"> 첫 달 ' + PAY.price + ', 다음 달부터 월 ' + PAY.listPrice + ' 결제 조건과 이용 안내를 확인했습니다.</label>' +
+            '<label class="x4-pay-agree"><input type="checkbox" id="x4pAgree"> ' + (up ? '이미 낸 5,900원을 인정받아 ' + priceText + '만 결제하며, ' : '첫 달 ' + PAY.price + ', ') + '다음 달부터 월 ' + PAY.listPrice + ' 결제 조건과 이용 안내를 확인했습니다.</label>' +
             '<div class="x4-pay-err" id="x4pErr" aria-live="polite"></div>' +
             '<button type="submit" class="x4-pay-submit" id="x4pSubmit">💰 입금 완료 확인 · 정회원 신청</button>' +
             '<div class="x4-pay-note">입금 후 이 버튼을 누르면 <b>공식 접수번호</b>가 즉시 발급되고 담당자 접수함에 바로 들어갑니다. 담당자가 입금을 확인하면 정회원 링크를 문자로 보내 드립니다.</div>' +
@@ -1196,16 +1226,27 @@
       if (bad) return;
       busy(btn, true, '접수 중…');
       submitLead('cardpay', {
-        name: name, contact: phone, contactType: '카드결제', addr: area,
-        product: '얼리버드 정회원 · 첫 달 ' + PAY.price + ' (카드 결제)',
-        amount: String(PAY.priceNum),
-        memo: '카드 결제 링크 요청 · 신용·체크카드 결제 희망' + (PAY_LINKS.card ? '' : ' · 결제 링크 미연결 상태') + ' · 첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice
+        name: name, contact: phone, contactType: up ? '전환(카드)' : '카드결제', addr: area,
+        product: up ? ('정회원 전환 · 1건 이용권 차액 ' + priceText) : ('얼리버드 정회원 · 첫 달 ' + PAY.price + ' (카드 결제)'),
+        amount: String(payNum),
+        memo: up
+          ? (upMemoHead(up) + ' · 카드 결제 링크 요청 · 신용·체크카드 결제 희망' + (PAY_LINKS.card ? '' : ' · 결제 링크 미연결 상태') + ' · ' + priceText + ' / 첫 달 ' + PAY.price)
+          : ('카드 결제 링크 요청 · 신용·체크카드 결제 희망' + (PAY_LINKS.card ? '' : ' · 결제 링크 미연결 상태') + ' · 첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice)
       }, {
-        summary: [
-          ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
-          ['결제 방법', '신용 · 체크카드 (담당자가 결제 링크 문자 발송)'],
-          ['신청자', name + ' · ' + phone]
-        ]
+        up: !!up,
+        reply: up ? ('차액 ' + priceText + ' 결제 링크를 문자로 보내 드립니다. 결제가 확인되면 정회원(1건 이용권 5,900원 인정)으로 바로 전환해 드립니다.') : '',
+        summary: up
+          ? [
+              ['상품', '정회원 전환 (1건 이용권 5,900원 인정 · 오늘 ' + priceText + ' / 첫 달 ' + PAY.price + ')'],
+              ['결제 방법', '신용 · 체크카드 (담당자가 결제 링크 문자 발송)'],
+              ['신청자', name + ' · ' + phone],
+              ['1건 이용권', up.code || '—']
+            ]
+          : [
+              ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
+              ['결제 방법', '신용 · 체크카드 (담당자가 결제 링크 문자 발송)'],
+              ['신청자', name + ' · ' + phone]
+            ]
       }).then(function (lead) { busy(btn, false, '💳 카드 결제 링크 받기 (문자 · 전화 안내)'); if (lead) closePayCard(); });
     };
 
@@ -1225,18 +1266,31 @@
       if (bad) return;
       busy(btn, true, '접수 중…');
       submitLead('memberpay', {
-        name: name, contact: phone, contactType: '입금 확인',
-        product: '얼리버드 정회원 · 첫 달 ' + PAY.price + ' (정가 월 ' + PAY.listPrice + ')',
-        amount: String(PAY.priceNum), addr: area,
-        memo: '입금 완료 확인 요청 · 입금자명 ' + name + ' · 연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) +
-          ' · 입금 계좌 ' + PAY.bank + ' ' + PAY.account + ' · ' + PAY.price
+        name: name, contact: phone, contactType: up ? '전환(입금)' : '입금 확인',
+        product: up ? ('정회원 전환 · 1건 이용권 차액 ' + priceText) : ('얼리버드 정회원 · 첫 달 ' + PAY.price + ' (정가 월 ' + PAY.listPrice + ')'),
+        amount: String(payNum), addr: area,
+        memo: up
+          ? (upMemoHead(up) + ' · 입금자명 ' + name + ' · 연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) +
+             ' · 입금 계좌 ' + PAY.bank + ' ' + PAY.account + ' · ' + priceText + ' (이미 낸 5,900원 인정 · 정회원 첫 달 ' + PAY.price + ')')
+          : ('입금 완료 확인 요청 · 입금자명 ' + name + ' · 연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) +
+             ' · 입금 계좌 ' + PAY.bank + ' ' + PAY.account + ' · ' + PAY.price)
       }, {
-        summary: [
-          ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
-          ['입금 계좌', PAY.bank + ' ' + PAY.account + ' (예금주 ' + PAY.holder + ')'],
-          ['입금 금액', PAY.price],
-          ['입금자명', name + ' (연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) + ')']
-        ]
+        up: !!up,
+        reply: up ? ('차액 ' + priceText + ' 입금을 확인하면 정회원으로 전환해 드립니다. 회원코드를 문자로 보내 드립니다 — 보통 1시간 이내(밤 10시 이후·휴일은 다음 영업일 오전).') : '',
+        summary: up
+          ? [
+              ['상품', '정회원 전환 (1건 이용권 5,900원 인정 · 오늘 ' + priceText + ' / 첫 달 ' + PAY.price + ')'],
+              ['1건 이용권', up.code || '—'],
+              ['입금 계좌', PAY.bank + ' ' + PAY.account + ' (예금주 ' + PAY.holder + ')'],
+              ['입금 금액', priceText],
+              ['입금자명', name + ' (연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) + ')']
+            ]
+          : [
+              ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
+              ['입금 계좌', PAY.bank + ' ' + PAY.account + ' (예금주 ' + PAY.holder + ')'],
+              ['입금 금액', PAY.price],
+              ['입금자명', name + ' (연락처 뒤 4자리 ' + phone.replace(/[^0-9]/g, '').slice(-4) + ')']
+            ]
       }).then(function (lead) { busy(btn, false, '💰 입금 완료 확인 · 정회원 신청'); if (lead) closePayCard(); });
     };
 
@@ -1254,16 +1308,29 @@
       if (bad) return;
       busy(btn, true, '접수 중…');
       submitLead('callpay', {
-        name: name, contact: phone, contactType: '전화가입',
-        product: '얼리버드 정회원 · 전화 가입 신청',
-        memo: '전화 가입·결제 안내 요청 · 희망 시간 ' + (when || '아무 때나') + ' · 첫 달 ' + PAY.price
+        name: name, contact: phone, contactType: up ? '전환(전화)' : '전화가입',
+        product: up ? ('정회원 전환 · 1건 이용권 차액 ' + priceText + ' (전화)') : '얼리버드 정회원 · 전화 가입 신청',
+        amount: String(payNum),
+        memo: up
+          ? (upMemoHead(up) + ' · 전화 가입·결제 안내 요청 · 희망 시간 ' + (when || '아무 때나') + ' · ' + priceText)
+          : ('전화 가입·결제 안내 요청 · 희망 시간 ' + (when || '아무 때나') + ' · 첫 달 ' + PAY.price)
       }, {
-        summary: [
-          ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
-          ['결제 방법', '전화 안내 (담당자가 직접 전화)'],
-          ['신청자', name + ' · ' + phone],
-          ['희망 시간', when || '아무 때나']
-        ]
+        up: !!up,
+        reply: up ? ('담당자가 바로 전화드려 차액 ' + priceText + ' 결제를 안내합니다(보통 1시간 이내). 확인 즉시 정회원으로 전환해 드립니다.') : '',
+        summary: up
+          ? [
+              ['상품', '정회원 전환 (1건 이용권 5,900원 인정 · 오늘 ' + priceText + ')'],
+              ['1건 이용권', up.code || '—'],
+              ['결제 방법', '전화 안내 (담당자가 직접 전화)'],
+              ['신청자', name + ' · ' + phone],
+              ['희망 시간', when || '아무 때나']
+            ]
+          : [
+              ['상품', '얼리버드 정회원 (첫 달 ' + PAY.price + ' / 정가 월 ' + PAY.listPrice + ')'],
+              ['결제 방법', '전화 안내 (담당자가 직접 전화)'],
+              ['신청자', name + ' · ' + phone],
+              ['희망 시간', when || '아무 때나']
+            ]
       }).then(function (lead) { busy(btn, false, '📞 전화로 가입 신청하기 (연락처만)'); if (lead) closePayCard(); });
     };
   }
@@ -1313,6 +1380,7 @@
     meta = meta || {};
     var num = String(lead.receipt || lead.id || '');
     var type = String(meta.type || lead.type || 'apply');
+    var isUp = !!(meta && meta.up);
     var rows = meta.summary || [];
     if (!rows.length) {
       if (meta.name) rows.push(['이름', meta.name]);
@@ -1338,7 +1406,7 @@
           rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
           '<tr><th>처리 상태</th><td>접수 완료 · 담당자 확인 대기<small>이 번호로 문의하시면 바로 확인됩니다.</small></td></tr>' +
         '</table>' +
-        '<div class="x4-rc-reply"><b>예상 회신 안내</b> — ' + esc(TYPE_REPLY[type] || TYPE_REPLY.apply) + '</div>' +
+        '<div class="x4-rc-reply"><b>예상 회신 안내</b> — ' + esc(meta.reply || TYPE_REPLY[type] || TYPE_REPLY.apply) + '</div>' +
         '<div class="x4-rc-acts">' +
           (MEMBER_TYPES[type] ? '<button type="button" class="pri" data-rc="member">🔄 입금 확인 · 정회원 바로 열기</button>' : '') +
           '<button type="button" class="pri" data-rc="print">🖨️ 인쇄 · PDF 저장</button>' +
@@ -1370,7 +1438,9 @@
             toast('🎉 정회원이 열렸습니다. 회원코드 ' + (d.code || ''));
           } else {
             b.textContent = oldTxt;
-            toast('아직 입금 확인 전입니다. 입금 후 보통 1~3분 안에 자동으로 열립니다.', true);
+            toast(isUp
+              ? '아직 담당자 확인 전입니다 · 차액 입금을 확인하면 정회원으로 전환해 드립니다(보통 1시간 이내).'
+              : '아직 입금 확인 전입니다. 입금 후 보통 1~3분 안에 자동으로 열립니다.', true);
           }
         });
       }
@@ -1409,7 +1479,7 @@
       '<tr><th>접수 일시</th><td>' + esc(kstText(lead.at)) + ' (한국시간)</td></tr>' +
       rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
       '<tr><th>처리 상태</th><td>접수 완료 · 담당자 확인 대기</td></tr>' +
-      '<tr><th>회신 안내</th><td>' + esc(TYPE_REPLY[type] || TYPE_REPLY.apply) + '</td></tr>' +
+      '<tr><th>회신 안내</th><td>' + esc((rc.meta && rc.meta.reply) || TYPE_REPLY[type] || TYPE_REPLY.apply) + '</td></tr>' +
       '</table>' +
       '<div class="x4p-foot">이 확인증은 llano.co.kr 에서 접수한 내용을 그대로 담고 있습니다. 법률 대리·중개·수익 보장 서비스가 아니며, 모든 수치는 추정치입니다.<br>' +
       '출력일 ' + esc(kstText(new Date().toISOString())) + '</div>' +
@@ -1648,6 +1718,7 @@
     submitLead: submitLead,
     postLead: postLead,
     openPay: openPay,
+    openUpgrade: openUpgrade,
     closePay: closePay,
     showReceipt: officialReceipt,
     printReceipt: printReceipt,
