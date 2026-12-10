@@ -184,6 +184,10 @@
 .x4-pay-submit:disabled{background:#94A3B8;box-shadow:none;cursor:default}
 .x4-pay-note{font-size:11.5px;font-weight:700;color:#64748B;margin-top:9px;line-height:1.6}
 .x4-pay-foot{font-size:11.5px;color:#64748B;font-weight:700;text-align:center;margin-top:6px}
+/* 2026-12-10 : 라노마켓 크로스 혜택 — 결제 모달 하단 1줄 */
+.x4-mkt{display:block;margin-top:10px;padding:9px 11px;border:1.5px solid #E6D2A2;border-radius:10px;background:#FFF9EA;color:#4A3405;font-size:11.8px;font-weight:700;line-height:1.6;text-align:left;letter-spacing:-.01em}
+.x4-mkt a{color:#0B5F46;font-weight:900;text-decoration:underline}
+.x4-mkt b{color:#0F172A;font-weight:900}
 .x4-step.hidden{display:none!important}
 .x4-pick-h{font-size:14px;font-weight:900;color:#0F172A;letter-spacing:-.02em;margin:2px 0 10px}
 .x4-pick{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:2px solid #CBD5E1;background:#fff;border-radius:14px;padding:14px 15px;margin-bottom:9px;cursor:pointer;font-family:inherit;transition:.14s}

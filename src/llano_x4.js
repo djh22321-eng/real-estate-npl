@@ -1163,6 +1163,7 @@
           '</form>' +
         '</div>' +
 
+        '<div class="x4-mkt">🎟️ <a href="https://llanomarket.com/?from=llano" target="_blank" rel="noopener">라노마켓</a>에서 <b>1~2만 원대 상품</b>을 구매하면 <b>라노 리포트 1건 무료</b>(5,900원 상당) + <b>명운사주 50%</b> 1회용 금장 쿠폰이 주문 완료 화면에서 바로 발급됩니다.</div>' +
         '<div class="x4-pay-foot">문의 ' + esc(PAY.mail) + ' · 결제·환불 문의는 같은 번호로 접수됩니다</div>' +
       '</div></div>';
     DOC.body.appendChild(m);

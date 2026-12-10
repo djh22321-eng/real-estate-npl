@@ -2069,7 +2069,7 @@ small{font-size:13px}
   .pl-empty{margin:8px}
 }
 </style>
-<link rel="stylesheet" href="./src/llano_x4.css?v=20261210up">
+<link rel="stylesheet" href="./src/llano_x4.css?v=20261210mkt">
 <!-- ===== 앱 설치(PWA) : 매니페스트·아이콘·설치 버튼 스타일 (2026-12-04) ===== -->
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
@@ -2135,6 +2135,17 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <span class="pb-arw" aria-hidden="true">→</span>
     </a>
   </div>
+</div>
+<!-- 2026-12-10 : 라노마켓 3사 크로스 프로모션 — 1줄 띠(닫으면 7일간 숨김) -->
+<div class="mkt-strip" id="mktStrip" role="note" aria-label="라노마켓 구매 혜택 안내">
+  <a class="ms-l" href="https://llanomarket.com/?from=llano" target="_blank" rel="noopener"
+     title="라노마켓 — 1~2만 원대 상품을 사면 라노 리포트 1건 무료 + 명운사주 50% 1회용 쿠폰 즉시 발급 (새 창)">
+    <span class="ms-ic" aria-hidden="true">🎟️</span>
+    <span class="ms-full"><b>라노마켓</b>에서 <b>1~2만 원대 상품</b>을 구매하면 — <b>라노 리포트 1건 무료</b>(5,900원 상당) + <b>명운사주 50%</b> 1회용 금장 쿠폰을 주문 완료 화면에서 <b>즉시 발급</b></span>
+    <span class="ms-short"><b>라노마켓</b> 상품 구매 → <b>라노 1건 무료</b> + <b>사주 50%</b> 쿠폰 즉시 발급</span>
+    <span class="ms-go">마켓 보기 →</span>
+  </a>
+  <button type="button" class="ms-x" id="mktStripX" aria-label="안내 닫기">✕</button>
 </div>
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
@@ -18202,7 +18213,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <!-- APT_RANK_END -->
 <script src="./src/llano_report.js?v=20261210sat3" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
-<script src="./src/llano_x4.js?v=20261210up2" defer></script>
+<script src="./src/llano_x4.js?v=20261210mkt" defer></script>
 <script src="./src/llano_referral.js?v=20261210c" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261209top" defer></script>
@@ -19074,6 +19085,34 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   .fam-btn{width:100%}
 }
 @media print{.famsec{display:none!important}}
+
+/* ── 2026-12-10 : 라노마켓 3사 크로스 프로모션 — 포털 바 아래 1줄 띠 ── */
+.mkt-strip{
+  position:relative; z-index:60; display:flex; align-items:center; justify-content:center; gap:6px;
+  padding:6px 36px; background:linear-gradient(90deg,#FFF7E4 0%,#FBEECE 50%,#FFF7E4 100%);
+  border-bottom:1px solid #E6D2A2; color:#4A3405; font-size:12.5px; font-weight:700;
+  letter-spacing:-.02em; line-height:1.4; text-align:center;
+}
+.mkt-strip .ms-l{display:inline-flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap; min-width:0; color:inherit; text-decoration:none}
+.mkt-strip .ms-l:hover{color:#0B3D2C}
+.mkt-strip .ms-ic{font-size:14px; line-height:1}
+.mkt-strip b{font-weight:900; color:#0B3D2C}
+.mkt-strip .ms-go{display:inline-flex; align-items:center; gap:3px; flex:none; height:22px; padding:0 9px; border-radius:999px;
+  background:linear-gradient(180deg,#0E4433,#0A3527); color:#FFF6DF; font-size:11.5px; font-weight:900; letter-spacing:-.01em}
+.mkt-strip .ms-short{display:none}
+.mkt-strip .ms-x{position:absolute; right:10px; top:50%; transform:translateY(-50%); width:22px; height:22px; border:0; border-radius:50%;
+  background:rgba(74,52,5,.07); color:#7A6234; font-size:11px; font-weight:900; line-height:1; cursor:pointer}
+.mkt-strip .ms-x:hover{background:rgba(74,52,5,.14); color:#4A3405}
+@media (max-width:760px){
+  .mkt-strip{font-size:11.5px; padding:5px 32px 5px 10px; gap:4px}
+  .mkt-strip .ms-go{display:none}
+}
+@media (max-width:560px){
+  .mkt-strip .ms-full{display:none}
+  .mkt-strip .ms-short{display:inline}
+  .mkt-strip{font-size:11.5px}
+}
+@media print{.mkt-strip{display:none!important}}
 
 @media print{.portal-bar{display:none!important}}
 </style>
@@ -20039,5 +20078,22 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   #publicTopbar .pwa-tx-full{display:none}
 }
 </style>
+<!-- 2026-12-10 : 라노마켓 1줄 띠 닫기 기억(7일) -->
+<script id="mkt-strip-20261210">
+(function(){
+  try{
+    var el=document.getElementById('mktStrip'), x=document.getElementById('mktStripX');
+    if(!el||!x) return;
+    var KEY='llano_mkt_strip_v1', hide=0;
+    try{ hide=Number(localStorage.getItem(KEY))||0; }catch(e){}
+    if(hide && Date.now()-hide < 7*24*3600*1000){ el.style.display='none'; return; }
+    x.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      el.style.display='none';
+      try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){}
+    });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
