@@ -2084,6 +2084,7 @@ small{font-size:13px}
 <script src="./src/llano_addr_guard.js?v=20261210b"></script>
 <!-- 2026-12-10 : 📋 계약서 · 건축물대장 자동 체크 (섹터 s11) -->
 <link rel="stylesheet" href="./src/llano_contract_check.css?v=20261210g">
+<link rel="stylesheet" href="./src/llano_tax_book.css?v=20261210tb">
 <link rel="stylesheet" href="./src/llano_price_hi.css?v=20261210b">
 <script id="llano-errlog-20261205">
 /* 2026-12-05 : 화면 검수용 — 페이지에서 난 스크립트 오류를 window.__LLANO_ERRORS 에만 남깁니다(서버 전송 없음). */
@@ -2194,6 +2195,10 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
     <button type="button" class="bdnav-t" data-bp="s11" role="tab" aria-selected="false" aria-controls="board-s11" title="계약서·건축물대장 자동 체크 — 확인·설명 체크리스트와 표준 특약">
       <span class="bdnav-ic" aria-hidden="true">📋</span>
       <span class="bdnav-tx"><b>계약서·대장 체크</b><small>계약 전 점검</small></span>
+    </button>
+    <button type="button" class="bdnav-t" data-bp="s12" role="tab" aria-selected="false" aria-controls="board-s12" title="세금 자동 기장 — 임대·중개 장부 자동 분류와 종합소득세·부가세·취득세·양도세 모의 산출">
+      <span class="bdnav-ic" aria-hidden="true">📒</span>
+      <span class="bdnav-tx"><b>세금 자동 기장</b><small>장부·세액</small></span>
     </button>
   </div>
 </nav>
@@ -2548,6 +2553,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a class="rl-tool" href="#board-s11" data-sec="s11"><span class="ti" aria-hidden="true">📋</span><span class="tx"><b>계약서 · 건축물대장 체크</b><small>대장·지목·공시지가 자동 채움 · 확인/설명 체크리스트 · 표준 특약</small></span><span class="go">열기 →</span></a>
       <a class="rl-tool" href="./analyzer.html#rights" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📄</span><span class="tx"><b>손님 전달용 A4 PDF</b><small>권리분석 1장 요약을 A4로 인쇄·PDF 저장해 그대로 전달</small></span><span class="go">만들기 →</span></a>
       <a class="rl-tool" href="./analyzer.html#practice" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🧾</span><span class="tx"><b>중개보수 · 세금 계산</b><small>법정 중개보수 한도 · 취득세·양도세 · 확인설명서 서식</small></span><span class="go">계산 →</span></a>
+      <a class="rl-tool" href="#board-s12" data-sec="s12"><span class="ti" aria-hidden="true">📒</span><span class="tx"><b>세금 자동 기장</b><small>중개수수료·수리비·이자 내역 붙여넣기 → 장부 자동 분류 · 종소세·부가세 모의 산출 · 세무사 전달용 엑셀/PDF</small></span><span class="go">기장 →</span></a>
     </div>
     <p class="rl-foot">중개사무소에서 바로 쓰는 순서: <b>주소 넣기 → 권리분석 확인 → 계약서 체크 → A4 PDF로 손님께 전달</b></p>
   </div>
@@ -2560,6 +2566,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <button type="button" class="rl-tool" data-rl-hero="1"><span class="ti" aria-hidden="true">💰</span><span class="tx"><b>적정 매수 상한가</b><small>리포트의 ‘가치 판단 · 적정 금액’에서 직거래·입찰 상한선 확인</small></span><span class="go">확인 →</span></button>
       <a class="rl-tool" href="./analyzer.html#loans" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🏦</span><span class="tx"><b>대출 한도 · 월 상환액</b><small>실측 시세로 1·2금융 한도와 DSR까지 진단</small></span><span class="go">진단 →</span></a>
       <a class="rl-tool" href="./analyzer.html#valuation" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🧮</span><span class="tx"><b>취득세 · 보유세 계산</b><small>매수할 때 드는 세금과 매년 나가는 세금을 미리 계산</small></span><span class="go">계산 →</span></a>
+      <a class="rl-tool" href="#board-s12" data-sec="s12"><span class="ti" aria-hidden="true">📒</span><span class="tx"><b>집 사고팔 때 세금 (취득세·양도세)</b><small>취득세율 자동 판정 · 보유기간·1세대1주택 장특공제 · 다주택 중과까지 모의 산출</small></span><span class="go">계산 →</span></a>
     </div>
     <p class="rl-foot">매수 전 확인 순서: <b>권리분석 → 실거래·공시지가 비교 → 상한가 결정 → 대출·세금</b> · 등기부 권리는 발급용 등기부로 꼭 다시 확인하세요.</p>
   </div>
@@ -2572,6 +2579,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a class="rl-tool" href="#board-s6" data-sec="s6"><span class="ti" aria-hidden="true">🏛️</span><span class="tx"><b>온비드 공매 실시간 조회</b><small>한국자산관리공사 공매 물건을 전국 시·도로 조회</small></span><span class="go">조회 →</span></a>
       <a class="rl-tool" href="./analyzer.html#auction" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📐</span><span class="tx"><b>입찰가 3안 · 배당 계산</b><small>보수·기준·공격 3안과 예상 배당·순이익을 실측 시세로</small></span><span class="go">계산 →</span></a>
       <a class="rl-tool" href="#selfserve"><span class="ti" aria-hidden="true">📝</span><span class="tx"><b>입찰표 · 서류 자동 채움</b><small>입찰표·위임장·공유자우선매수 신고 등 서류 5종</small></span><span class="go">서류 →</span></a>
+      <a class="rl-tool" href="#board-s12" data-sec="s12"><span class="ti" aria-hidden="true">📒</span><span class="tx"><b>낙찰 후 세금·장부 정리</b><small>취득세 즉시 계산 · 임대 놓으면 월세 수입 장부 자동 기장 · 종소세·부가세 모의 산출</small></span><span class="go">기장 →</span></a>
     </div>
     <p class="rl-foot">입찰 전 <b>법원 매각공고 원문</b>으로 기일·최저가·권리관계를 다시 확인하세요. 기일 전 변경·취하가 있습니다.</p>
   </div>
@@ -2583,6 +2591,7 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a class="rl-tool" href="./analyzer.html" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📈</span><span class="tx"><b>RE:NPL Pro 정밀 분석</b><small>채권·담보·배당·회수까지 A4 1장 리포트로 정리</small></span><span class="go">열기 →</span></a>
       <a class="rl-tool" href="./analyzer.html#npl" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">💵</span><span class="tx"><b>채권 할인 매입 · 배당 · 유입 수익</b><small>매입가·회수금·유입 시점·ROI를 실측 시세로 계산</small></span><span class="go">계산 →</span></a>
       <a class="rl-tool" href="./analyzer.html#radar" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🔍</span><span class="tx"><b>실시간 특가 · NPL 레이더</b><small>시세보다 저렴한 물건·채권을 할인율 순으로 훑기</small></span><span class="go">레이더 →</span></a>
+      <a class="rl-tool" href="#board-s12" data-sec="s12"><span class="ti" aria-hidden="true">📒</span><span class="tx"><b>투자 수입·비용 장부</b><small>이자·관리비·수리비·임대수입을 자동 분류해 월별 장부와 예상 세액까지</small></span><span class="go">기장 →</span></a>
     </div>
     <p class="rl-foot">NPL은 <b>채권 원문(채권자·채권액·근저당 순위)</b>을 먼저 확인해야 수익이 확정됩니다. 화면 값은 공개자료 기준 추정입니다.</p>
   </div>
@@ -4809,6 +4818,12 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
         <span class="tool-sub">취득세 · 양도세 · 보유세 바로 계산</span>
         <em>세금 계산 화면 열기 →</em>
       </a>
+      <a class="tool-card" href="#board-s12" data-sec="s12" id="toolTaxBook">
+        <span class="tool-ico">📒</span>
+        <b>세금 자동 기장</b>
+        <span class="tool-sub">통장·카드 내역 붙여넣기 → 자동 장부 · 종합소득세·부가세·취득세·양도세 모의 산출 · 엑셀/PDF</span>
+        <em>장부·세액 화면 열기 ↓</em>
+      </a>
       <a class="tool-card" href="./analyzer.html#loans" target="_blank" rel="noopener">
         <span class="tool-ico">🏦</span>
         <b>대출</b>
@@ -4865,6 +4880,13 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener">실거래가 공개</a>
     </div>
     <p class="tool-note">※ 각 사이트의 공개 정보를 직접 확인하는 바로가기이며, LLANO는 조회 결과를 보관하지 않습니다. 분석·정리는 <b>분석기</b>에서 이어집니다.</p>
+  </div>
+</section>
+
+<!-- ============ 2026-12-10 신규 : 📒 세금 자동 기장 (섹터 s12) ============ -->
+<section data-bp="s12" class="sec bpanel" id="board-s12" role="tabpanel" aria-label="세금 자동 기장">
+  <div class="wrap">
+    <div id="taxBookHost"></div>
   </div>
 </section>
 
@@ -10230,18 +10252,19 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   /* =====================================================================
      섹터 전환 : 메인 허브(hub) + 7개 섹터(s1~s7)
      ===================================================================== */
-  var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'];
+  var SEC = ['hub', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12'];
   var SEC_NAME = {
     hub: '전체 섹터', s1: '추천 물건', s2: '주소 조회·5종 분석', s3: '급매 매칭',
     s4: '담보 한도·자금 연결', s5: '공동투자 관심', s6: '제휴 중개사·온비드', s7: '사용법영상·정회원·서류·의뢰',
     s8: '전국 법원경매 실시간', s9: 'NPL 5대 회사 물건 조회',
-    s10: '전국 아파트 실거래 순위'
+    s10: '전국 아파트 실거래 순위', s11: '계약서·건축물대장 자동 체크',
+    s12: '세금 자동 기장 — 임대·중개 장부와 세액'
   };
   var SEC_HASH = {
     hub: '#board-hub', s1: '#board-s1', s2: '#board-s2', s3: '#board-s3',
     s4: '#board-s4', s5: '#board-s5', s6: '#board-s6', s7: '#board-s7',
     s8: '#board-s8', s9: '#board-s9',
-    s10: '#board-s10', s11: '#board-s11'
+    s10: '#board-s10', s11: '#board-s11', s12: '#board-s12'
   };
   /* 주소창 해시 → 섹터. 예전 주소(#board-b1 등)와 본문 앵커(#diag5·#docs 등)도 그대로 살립니다. */
   var SEC_ALIAS = {
@@ -10257,7 +10280,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     'board-s8': 's8', 'court': 's8', 'auction': 's8', 'madangs': 's8',
     'board-s9': 's9', 'npl5': 's9', 'npl-companies': 's9',
     'board-s10': 's10', 'aptrank': 's10', 'apt-rank': 's10', 'apt': 's10',
-    'board-s11': 's11', 'contract': 's11', 'contract-check': 's11', 'check': 's11'
+    'board-s11': 's11', 'contract': 's11', 'contract-check': 's11', 'check': 's11',
+    'board-s12': 's12', 'taxbook': 's12', 'tax-book': 's12', 'tax': 's12', 'bookkeeping': 's12'
   };
   var curSec = 'hub';
 
@@ -18087,6 +18111,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <script src="./src/llano_popup.js?v=20261210c" defer></script>
 <!-- ===== 2026-12-10 · 📋 계약서 · 건축물대장 자동 체크 ===== -->
 <script src="./src/llano_contract_check.js?v=20261210g" defer></script>
+<script src="./src/llano_tax_book.js?v=20261210tb" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
 <style id="shorts30Style">
 /* 이용상품(#board-s7) 안의 #promoVideo — 세로 9:16 프레임, 가운데 정렬 */
