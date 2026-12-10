@@ -522,7 +522,7 @@
         (d.dept ? ' ' + esc(d.dept) : '') + ' · 매각기일 ' + esc(ymdP(d.bidDate)) + (d.bidTime ? ' ' + esc(d.bidTime) : '');
       sub2 = esc(c.roadAddr || '') + (c.roadAddr ? ' (' + esc(c.jibunAddr) + ')' : esc(c.jibunAddr));
     } else {
-      sub1 = '지번 조회 · ' + meta.label + ' · ' + (c.hasAI ? 'AI 추정 감정가 산출' : 'AI 추정 감정가 산출 보류') +
+      sub1 = '지번 조회 · ' + meta.label + ' · ' + (c.hasAI ? 'AI 추정 감정가 산출' : (c.type === 'land' && num(c.areaValue) ? '토지 실거래·공시지가 기준' : 'AI 추정 감정가 산출 보류')) +
         (c.hoNm ? ' · ' + esc((c.dongNm ? c.dongNm + ' ' : '') + c.hoNm + '호') : '');
       sub2 = (c.roadAddr ? esc(c.roadAddr) + ' (' + esc(c.jibunAddr) + ')' : esc(c.jibunAddr));
     }
@@ -534,6 +534,10 @@
     } else if (c.hasAI) {
       stampVal = perPyeongTxt(c.perPyeong);
       stampSub = 'AI 추정 평당';
+    } else if (c.type === 'land' && c.landRep && num(c.landRep.officialValue)) {
+      /* 순수 토지 — 금액을 만들지 못했어도 국가 공부로 확인된 공시지가액을 크게 보여 줍니다. */
+      stampVal = wonS(c.landRep.officialValue);
+      stampSub = '공시지가액 (국가 공부)';
     } else {
       stampVal = '산출 보류';
       stampSub = '면적·실거래 부족';
@@ -569,6 +573,7 @@
     var reg = [];
     try { if (typeof global.LLANO_FIND_CASES === 'function') reg = global.LLANO_FIND_CASES(c.jibunAddr, c.roadAddr) || []; } catch (eR) { reg = []; }
     var obSame = ((ob.ok && ob.items) ? ob.items : []).filter(function (x) { return x && x.sameJibun; });
+    var obAll = (ob.ok && ob.items) ? ob.items : [];
     function chip(label, txt, on) {
       return '<div style="flex:1 1 0;min-width:118px;background:#fff;border:1px solid ' + (on ? '#F0B4AD' : '#E2E8F0') + ';border-left:4px solid ' + (on ? '#B91C1C' : '#94A3B8') + ';padding:7px 10px">' +
         '<span style="display:block;font-size:11px;font-weight:800;color:#64748B;letter-spacing:.02em">' + esc(label) + '</span>' +
@@ -578,7 +583,7 @@
     if (c.auction) { aOn = true; aTxt = '진행 중 · ' + esc(d.caseNo || '사건번호 미확인'); }
     else if (same.length) { aOn = true; aTxt = '진행 중 ' + same.length + '건 · ' + esc(same[0].caseNo || ''); }
     else aTxt = '미확인(공개 DB 없음)';
-    var oTxt = obSame.length ? '입찰 중 ' + obSame.length + '건' : '미확인(공개 DB 없음)';
+    var oTxt = obSame.length ? '입찰 중 ' + obSame.length + '건' : ((c.type === 'land' && num(obAll.length)) ? '같은 지번 없음 · 지역 ' + obAll.length + '건' : '미확인(공개 DB 없음)');
     var nTxt = '미확인(NPL 5사 대조 전)';
     var gTxt = reg.length ? '라노 등록 ' + reg.length + '건' : '미확인(등록 없음)';
     return '<div style="display:flex;gap:1px;flex-wrap:wrap;margin:10px 0 4px">' +
@@ -618,7 +623,7 @@
         rows.push(['지목', _ok && _ol.jibuk ? '<b>' + esc(_ol.jibuk) + '</b>' : (b && b.jimok ? esc(b.jimok) : noData('토지이음·토지대장에서 확인'))]);
         rows.push(['용도지역', _ok && _ol.useZone ? esc(_ol.useZone) : (b && b.zones && b.zones.length ? esc(b.zones.join(' · ')) : noData('토지이음에서 확인'))]);
         rows.push(['필지면적', c.areaValue ? m2(c.areaValue) + ' (' + pyung(c.areaValue) + ')' : (_ok && num(_ol.area) ? m2(_ol.area) + ' (' + pyung(_ol.area) + ') <span class="mini">토지특성정보</span>' : (num(b && b.platAreaAll) ? m2(b.platAreaAll) : noData('면적 미확인')))]);
-        rows.push(['건축 가능성', b && (num(b.bcRatAll) || num(b.vlRatAll)) ? '건폐율 ' + comma(b.bcRatAll) + '% · 용적률 ' + comma(b.vlRatAll) + '% <span class="mini">표제부 기준</span>' : noData('용도지역 상한을 토지이음에서 확인')]);
+        rows.push(['건축 가능성', b && (num(b.bcRatAll) || num(b.vlRatAll)) ? '건폐율 ' + comma(b.bcRatAll) + '% · 용적률 ' + comma(b.vlRatAll) + '% <span class="mini">표제부 기준</span>' : '아래 법정 상한 참고 <span class="mini">실제 가능 여부는 지자체 조례·토지이음</span>']);
         /* 2026-12-10 : 용도지역별 법정 건폐율·용적률 상한과 최대 건축 가능 면적 (src/llano_buildable.js) */
         try {
           var _bd = (global.LLANO_BUILDABLE ? global.LLANO_BUILDABLE.rows(c) : []);
@@ -1134,7 +1139,10 @@
         ['전세가율', c.type === 'resi' ? ('<span data-lr-ratio="1">' + jeonseRatioTxt(c, c.rents) + '</span>') : '<span class="mini">주거용만 계산</span>', 'val']
       ]);
     } else {
-      right = kvTable([[(TYPE_META[c.type] || {}).label + ' 실거래', noData('최근 6개월 신고 없음 · 국토부 실거래가에서 확인')]]);
+      var _lt = (c.t && c.t.land) || {};
+      right = kvTable([[(TYPE_META[c.type] || {}).label + ' 실거래', (c.type === 'land'
+        ? noData(_lt.quota ? '국토부 토지 실거래 일일 한도 초과 — 오늘 조회 불가(내일 복구)' : ((_lt.reason || '최근 토지 실거래 신고 없음') + ' · 국토부 실거래가에서 확인'))
+        : noData('최근 6개월 신고 없음 · 국토부 실거래가에서 확인'))]]);
       if (scopeN) right += '<p class="rp-note" style="color:#8A5A00;font-weight:800">※ ' + esc(scopeN) + '</p>';
     }
     html += '<div class="rp-two">' + left + '<div>' + right + '</div></div>';
@@ -1537,7 +1545,9 @@
   function fairTable(c) {
     var mv = tradeMedian(c), bp = basePrice(c);
     var rows = [];
-    rows.push(['AI 감정가 (자체 추정)', c.hasAI ? '<b>' + won(c.total) + '</b>' : noData('산출 보류 — 면적·실거래 확인 필요'), 'num']);
+    rows.push(['AI 감정가 (자체 추정)', c.hasAI ? '<b>' + won(c.total) + '</b>' : ((c.type === 'land' && c.ap && c.ap.refByOfficial && num(c.ap.refByOfficial.low))
+      ? '산출 보류 — 공시지가액 기준 참고범위 <b>' + won(num(c.ap.refByOfficial.low)) + ' ~ ' + won(num(c.ap.refByOfficial.high)) + '</b> <span class="mini">실거래 표본 없음</span>'
+      : noData('산출 보류 — 면적·실거래 확인 필요')), 'num']);
     rows.push(['보수적 매도가 (시세 × ' + A.salePct + '%)', c.hasAI ? won(c.total * A.salePct / 100) + ' <span class="mini">가정</span>' : '—', 'num']);
     if (c.type === 'nrg') {
       rows.push(['수익환원 적정가 (연 5% 환원)', noData('임대료 조회 데이터 없음 · 호실 임대차계약서 확인 후 계산'), 'val']);
