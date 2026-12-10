@@ -955,6 +955,7 @@
     apply: '24시 분석 의뢰', quick: '급매물 등록', loan: '담보 자금 상담',
     coinvest: '공동투자 관심 접수', member: '정회원 신청', memberpay: '정회원 입금 확인',
     cardpay: '정회원 카드결제 요청', callpay: '정회원 전화가입 요청',
+    upgrade: '정회원 전환 (1건 이용권 차액 13,100원)',
     counsel: '1:1 상담 신청', doc: '서류 작성 의뢰', partner: '제휴 중개사 등록'
   };
   var TYPE_REPLY = {
@@ -968,6 +969,8 @@
     partner: '등록 내용을 확인한 뒤 24시간 이내에 안내 문자를 보내 드립니다.',
     doc: '접수 내용을 확인한 뒤 영업일 기준 24시간 이내에 연락드립니다.',
     counsel: '영업일 기준 24시간 이내에 담당자가 연락드립니다.',
+    single: '5,900원 입금을 확인하면 이 1건이 바로 열립니다 — 보통 1~3분(24시간 자동).',
+    upgrade: '차액 13,100원 입금을 확인하면 정회원(30일)으로 자동 전환됩니다 — 보통 1~3분, 늦어도 10분 안에 이 접수번호로 열립니다(24시간 자동).',
     apply: '접수 순서대로 영업일 기준 24시간 이내에 담당자가 연락드립니다.'
   };
 
@@ -1135,7 +1138,9 @@
             '<label class="x4-pay-agree"><input type="checkbox" id="x4pAgree"> ' + (up ? '이미 낸 5,900원을 인정받아 ' + priceText + '만 결제하며, ' : '첫 달 ' + PAY.price + ', ') + '다음 달부터 월 ' + PAY.listPrice + ' 결제 조건과 이용 안내를 확인했습니다.</label>' +
             '<div class="x4-pay-err" id="x4pErr" aria-live="polite"></div>' +
             '<button type="submit" class="x4-pay-submit" id="x4pSubmit">💰 입금 완료 확인 · 정회원 신청</button>' +
-            '<div class="x4-pay-note">입금 후 이 버튼을 누르면 <b>공식 접수번호</b>가 즉시 발급되고 담당자 접수함에 바로 들어갑니다. 담당자가 입금을 확인하면 정회원 링크를 문자로 보내 드립니다.</div>' +
+            '<div class="x4-pay-note">' + (up
+              ? '입금 후 이 버튼을 누르면 <b>공식 접수번호</b>가 즉시 발급됩니다. <b>13,100원 입금이 확인되면 정회원(30일)으로 자동 전환</b>됩니다 — 보통 1~3분(24시간 자동).'
+              : '입금 후 이 버튼을 누르면 <b>공식 접수번호</b>가 즉시 발급되고 담당자 접수함에 바로 들어갑니다. 담당자가 입금을 확인하면 정회원 링크를 문자로 보내 드립니다.') + '</div>' +
           '</form>' +
         '</div>' +
 
@@ -1225,8 +1230,9 @@
       if (err) err.textContent = bad;
       if (bad) return;
       busy(btn, true, '접수 중…');
-      submitLead('cardpay', {
+      submitLead(up ? 'upgrade' : 'cardpay', {
         name: name, contact: phone, contactType: up ? '전환(카드)' : '카드결제', addr: area,
+        passCode: up ? up.code : '',
         product: up ? ('정회원 전환 · 1건 이용권 차액 ' + priceText) : ('얼리버드 정회원 · 첫 달 ' + PAY.price + ' (카드 결제)'),
         amount: String(payNum),
         memo: up
@@ -1265,8 +1271,9 @@
       if (err) err.textContent = bad;
       if (bad) return;
       busy(btn, true, '접수 중…');
-      submitLead('memberpay', {
+      submitLead(up ? 'upgrade' : 'memberpay', {
         name: name, contact: phone, contactType: up ? '전환(입금)' : '입금 확인',
+        passCode: up ? up.code : '',
         product: up ? ('정회원 전환 · 1건 이용권 차액 ' + priceText) : ('얼리버드 정회원 · 첫 달 ' + PAY.price + ' (정가 월 ' + PAY.listPrice + ')'),
         amount: String(payNum), addr: area,
         memo: up
@@ -1276,7 +1283,7 @@
              ' · 입금 계좌 ' + PAY.bank + ' ' + PAY.account + ' · ' + PAY.price)
       }, {
         up: !!up,
-        reply: up ? ('차액 ' + priceText + ' 입금을 확인하면 정회원으로 전환해 드립니다. 회원코드를 문자로 보내 드립니다 — 보통 1시간 이내(밤 10시 이후·휴일은 다음 영업일 오전).') : '',
+        reply: up ? ('차액 ' + priceText + ' 입금을 확인하면 정회원(30일)으로 자동 전환됩니다 — 보통 1~3분, 늦어도 10분 안에 이 접수번호로 열립니다(24시간 자동).') : '',
         summary: up
           ? [
               ['상품', '정회원 전환 (1건 이용권 5,900원 인정 · 오늘 ' + priceText + ' / 첫 달 ' + PAY.price + ')'],
@@ -1307,8 +1314,9 @@
       if (err) err.textContent = bad;
       if (bad) return;
       busy(btn, true, '접수 중…');
-      submitLead('callpay', {
+      submitLead(up ? 'upgrade' : 'callpay', {
         name: name, contact: phone, contactType: up ? '전환(전화)' : '전화가입',
+        passCode: up ? up.code : '',
         product: up ? ('정회원 전환 · 1건 이용권 차액 ' + priceText + ' (전화)') : '얼리버드 정회원 · 전화 가입 신청',
         amount: String(payNum),
         memo: up
@@ -1335,7 +1343,7 @@
     };
   }
   /* ── 정회원 승인 확인 · 자동 활성화 ── */
-  var MEMBER_TYPES = { member: 1, memberpay: 1, cardpay: 1, callpay: 1 };
+  var MEMBER_TYPES = { member: 1, memberpay: 1, cardpay: 1, callpay: 1, upgrade: 1 };
   function grantMember(code, name) {
     try {
       localStorage.setItem('llano_member', '1');
@@ -1404,7 +1412,7 @@
           '<tr><th>접수 항목</th><td>' + esc(TYPE_LABEL[type] || type) + '</td></tr>' +
           '<tr><th>접수 일시</th><td>' + esc(kstText(lead.at)) + ' (한국시간)</td></tr>' +
           rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
-          '<tr><th>처리 상태</th><td>접수 완료 · 담당자 확인 대기<small>이 번호로 문의하시면 바로 확인됩니다.</small></td></tr>' +
+          '<tr><th>처리 상태</th><td>' + (isUp ? '접수 완료 · 입금 확인 중<small>13,100원 입금이 확인되면 자동으로 정회원(30일) 전환됩니다.</small>' : '접수 완료 · 담당자 확인 대기<small>이 번호로 문의하시면 바로 확인됩니다.</small>') + '</td></tr>' +
         '</table>' +
         '<div class="x4-rc-reply"><b>예상 회신 안내</b> — ' + esc(meta.reply || TYPE_REPLY[type] || TYPE_REPLY.apply) + '</div>' +
         '<div class="x4-rc-acts">' +
@@ -1439,7 +1447,7 @@
           } else {
             b.textContent = oldTxt;
             toast(isUp
-              ? '아직 담당자 확인 전입니다 · 차액 입금을 확인하면 정회원으로 전환해 드립니다(보통 1시간 이내).'
+              ? '아직 입금 확인 전입니다 · 차액 13,100원 입금을 확인하면 정회원으로 자동 전환됩니다(보통 1~3분).'
               : '아직 입금 확인 전입니다. 입금 후 보통 1~3분 안에 자동으로 열립니다.', true);
           }
         });
@@ -1478,7 +1486,7 @@
       '<tr><th>접수 항목</th><td>' + esc(TYPE_LABEL[type] || type) + '</td></tr>' +
       '<tr><th>접수 일시</th><td>' + esc(kstText(lead.at)) + ' (한국시간)</td></tr>' +
       rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
-      '<tr><th>처리 상태</th><td>접수 완료 · 담당자 확인 대기</td></tr>' +
+      '<tr><th>처리 상태</th><td>' + (meta && meta.up ? '접수 완료 · 입금 확인 중 (13,100원 입금 확인 시 자동 전환)' : '접수 완료 · 담당자 확인 대기') + '</td></tr>' +
       '<tr><th>회신 안내</th><td>' + esc((rc.meta && rc.meta.reply) || TYPE_REPLY[type] || TYPE_REPLY.apply) + '</td></tr>' +
       '</table>' +
       '<div class="x4p-foot">이 확인증은 llano.co.kr 에서 접수한 내용을 그대로 담고 있습니다. 법률 대리·중개·수익 보장 서비스가 아니며, 모든 수치는 추정치입니다.<br>' +
@@ -1548,6 +1556,7 @@
       name: String(data.name || '').slice(0, 40),
       contact: String(data.contact || '').slice(0, 80),
       contactType: String(data.contactType || '').slice(0, 20),
+      passCode: String(data.passCode || '').slice(0, 24),
       addr: String(data.addr || '').slice(0, 200),
       caseNo: String(data.caseNo || '').slice(0, 120),
       budget: String(data.budget || '').slice(0, 40),

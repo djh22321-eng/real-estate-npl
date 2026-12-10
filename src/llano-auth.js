@@ -1028,9 +1028,9 @@
       '<div class="la-bank">🏦 <b>' + BANK.bank + ' ' + BANK.account + '</b> (예금주 ' + BANK.holder + ')<br>' +
       '입금자명 <b>성함 + 연락처 뒤 4자리</b> · 금액 <b>13,100원</b><br>' +
       '<span style="font-weight:800;color:#1E3A8A">요청 메모: 1건 이용권(' + escText(code) + ') 5,900원 차액 13,100원 전환 신청</span></div>' +
-      '<div class="la-actions"><a class="la-btn join" href="' + joinHref() + '" data-la="join">💎 정회원 전환 신청서로 이동</a>' +
+      '<div class="la-actions"><a class="la-btn join" href="' + joinHref() + '" data-la="join">💎 정회원 신청서로 이동</a>' +
       '<button type="button" class="la-btn" data-la="close">닫기</button></div>' +
-      '<div class="la-note">담당자가 차액 입금을 확인하면 문자로 회원코드를 보내 드리고, 그대로 정회원이 열립니다.</div>' +
+      '<div class="la-note">13,100원 입금이 확인되면 <b>자동으로 정회원(30일)</b>으로 전환됩니다 — 보통 1~3분(24시간 자동). 신청서에는 상품란에 <b>「1건 이용권 ' + escText(code) + ' 5,900원 차액 13,100원 전환」</b>을 적어 주세요.</div>' +
       '</div></div>'
     );
   }
