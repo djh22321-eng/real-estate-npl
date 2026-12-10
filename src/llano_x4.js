@@ -571,6 +571,36 @@
       }).join('') + '</tbody></table></div>';
   }
 
+  function landBits(LR, pc) {
+    var bits = [];
+    var j = LR.jibuk || (pc && pc.jibuk) || '';
+    var area = num(LR.area || (pc && pc.area));
+    var zone = LR.useZone || (pc && pc.useZone) || '';
+    var terr = LR.terrain || '';
+    var road = LR.roadSide || '';
+    var pm2 = num(LR.pricePerM2 || (pc && pc.pricePerM2));
+    if (j) bits.push(['지목', j]);
+    if (area) bits.push(['필지면적', num(area) + '㎡ (' + (Math.round(area / 3.305785 * 10) / 10) + '평)']);
+    if (zone) bits.push(['용도지역', zone]);
+    if (terr || road) bits.push(['형상·접면', [terr, road ? road + ' 접면' : ''].filter(Boolean).join(' · ')]);
+    if (pm2) bits.push(['개별공시지가', num(pm2) + '원/㎡' + (num(LR.officialValue) ? ' → ' + won(LR.officialValue) : '')]);
+    return bits;
+  }
+  /* 배열 중위값 — 인근 감정가 사례의 대표 평당 */
+  function medianOf(arr) {
+    var a = (arr || []).map(function (v) { return Number(v) || 0; }).filter(function (v) { return v > 0; }).sort(function (x, y) { return x - y; });
+    if (!a.length) return 0;
+    return Math.round(a[Math.floor((a.length - 1) / 2)]);
+  }
+  /* 토지 실거래 표 — 아파트 표와 열이 달라 따로 그립니다(지목·평당). */
+  function landTradeRows(list) {
+    if (!list || !list.length) return '';
+    return '<div class="x4-tblwrap"><table class="x4-trades"><thead><tr><th>계약월</th><th>지목</th><th>면적</th><th class="num">금액</th><th class="num">평당</th></tr></thead><tbody>' +
+      list.slice(0, 5).map(function (r) {
+        return '<tr><td>' + esc(ymd(r.ymd).slice(0, 7)) + '</td><td>' + esc(r.jimok || '—') + '</td><td>' + (num(r.area) ? num(r.area) + '㎡' : '') + '</td><td class="num">' + won(r.amount) + '</td><td class="num">' + won(r.perPyeong) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
   function renderBrief(lk, rt, addr) {
     var out = DOC.getElementById('x4Out'); if (!out) return;
     var g = lk.geo || {}, b = lk.bldg || {}, u = lk.unit || {}, t = (lk.trades && lk.trades.apt) || {};
@@ -580,6 +610,10 @@
     var addrJibun = res.jibunAddr || ((g.sigungu && g.sigungu.name ? g.sigungu.name + ' ' : '') + (g.dong || '') + ' ' + (g.bun ? String(parseInt(g.bun, 10)) : '') + (g.ji && g.ji !== '0000' ? '-' + parseInt(g.ji, 10) : ''));
 
     var html = '<div class="x4-cards">';
+    /* 2026-12-10 : 순수 토지(건축물 없음)는 아파트 실거래·전월세가 비어 '빈 화면'처럼 보였습니다.
+       현장에서 필요한 순서(필지 → 토지 시세 → 공시지가 → 경매·공매)로 다시 그립니다. */
+    var isLand = !!(lk.landMode || (lk.landReport && lk.landReport.mode === 'land'));
+    var LR = lk.landReport || {};
 
     // ① 주소·건물
     var many = (b.ok && (b.buildingCount > 1 || (b.names && b.names.length > 1)));
@@ -597,6 +631,48 @@
       (many ? '<div class="sub" style="margin-top:8px">이 지번에 건물 ' + b.buildingCount + '동 — 동·호를 함께 넣으면 그 호의 전용면적을 정확히 조회합니다.</div>' : '') +
       '</div>';
 
+    html += '<div class="x4-card"><h5>' + (isLand ? '🏞️ 주소 · 필지' : '🏠 주소 · 건물') + ' <span class="x4-live">공공데이터</span></h5>' +
+      '<div class="big">' + esc(title) + '</div>' +
+      '<dl>' +
+      '<dt>도로명</dt><dd>' + esc(addrRoad || '—') + '</dd>' +
+      '<dt>지번</dt><dd>' + esc(addrJibun || addr) + '</dd>' +
+      (u && u.ok && u.unitArea ? '<dt>해당 호</dt><dd>' + esc([u.unitBldNm, u.dongNm, u.hoNm].filter(Boolean).join(' ')) + ' · 전용 ' + num(u.unitArea) + '㎡</dd>' : '') +
+      (isLand ? landBits(LR, lk.parcel) : bldgBits(b)).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') +
+      (many ? '<dt>건물</dt><dd style="font-weight:700;color:#475569">' + esc(String((b.names || []).slice(0, 4).join(' · '))) + ((b.names || []).length > 4 ? ' 외 ' + (b.names.length - 4) + '동' : '') + '</dd>' : '') +
+      '</dl>' +
+      (isLand ? '<div class="sub" style="margin-top:8px">건축물대장에 건물이 없는 <b>순수 토지</b>입니다. 현장에서 도로 접면(맹지)·지적 경계·배수를 확인하세요.</div>' : '') +
+      (many ? '<div class="sub" style="margin-top:8px">이 지번에 건물 ' + b.buildingCount + '동 — 동·호를 함께 넣으면 그 호의 전용면적을 정확히 조회합니다.</div>' : '') +
+      '</div>';
+
+    if (isLand) {
+      /* ② 토지 시세 — 같은 동·리 실거래 (최근 최대 24개월) */
+      var lt = (lk.trades && lk.trades.land) || {};
+      var lsj = lt.sameJibun && lt.sameJibun.count ? lt.sameJibun : null;
+      var lpp = lsj ? lsj.perPyeong : lt.perPyeong;
+      var lcnt = lsj ? lsj.count : lt.count;
+      html += '<div class="x4-card"><h5>🌾 토지 실거래 <span class="x4-live">국토부 토지</span></h5>' +
+        (lt.ok && num(lpp)
+          ? '<div class="big">' + (num(lpp) ? '평당 ' + won(lpp) : '—') + '</div>' +
+            '<div class="sub">' + (lsj ? '같은 지번' : '같은 동·리') + ' 중위 · ' + (lcnt || 0) + '건 · ' + (num(lt.perPyeongMin) ? won(lt.perPyeongMin) + '~' + won(lt.perPyeongMax) : '') + ' · 최근 ' + num(lt.months) + '개월</div>'
+          : '<div class="x4-empty">' + (lt.quota
+            ? '국토부 토지 실거래 <b>일일 조회 한도 초과</b> — 오늘은 더 받을 수 없습니다(내일 자동 복구).<br>아래 공시지가·감정가 사례로 판단하세요.'
+            : esc(lt.reason || '최근 토지 실거래 신고가 없습니다.')) + '</div>') +
+        landTradeRows(lt.recent) +
+        '</div>';
+
+      /* ③ 공시지가 · 추정가 — 전월세 대신 토지에서 실제로 쓰는 값 */
+      var apL = LR.appraisal || {};
+      var rng = apL.refByOfficial || {};
+      html += '<div class="x4-card"><h5>🏛️ 공시지가 · 추정가 <span class="x4-live">국가 공부</span></h5>' +
+        '<dl>' +
+        (num(LR.pricePerM2) ? '<dt>공시지가</dt><dd>' + num(LR.pricePerM2) + '원/㎡' + (LR.priceYear ? ' (' + esc(LR.priceYear) + ')' : '') + '</dd>' : '') +
+        (num(LR.officialValue) ? '<dt>공시지가액</dt><dd><b>' + won(LR.officialValue) + '</b></dd>' : '') +
+        (apL.ok && num(apL.total) ? '<dt>LLANO 추정가</dt><dd><b>' + won(apL.total) + '</b> <span class="mini">' + esc(apL.method || '') + ' · 신뢰도 ' + esc(apL.confidence || '') + '</span></dd>' : '') +
+        (!apL.ok && num(rng.low) ? '<dt>참고범위</dt><dd>' + won(rng.low) + ' ~ ' + won(rng.high) + ' <span class="mini">공시지가 배율</span></dd>' : '') +
+        (num((LR.comps || []).length) ? '<dt>인근 감정가</dt><dd>' + (LR.comps || []).length + '건 중위 평당 ' + won(medianOf((LR.comps || []).map(function (x) { return x.perPyeong; }))) + '</dd>' : '') +
+        '</dl><div class="sub">공시지가는 시세의 참고 기준입니다. 실제 매매가는 중개소 호가로 다시 확인하세요.</div>' +
+        '</div>';
+    } else {
     // ② 매매 실거래
     var head = su ? { label: '같은 평형', s: su } : (sj ? { label: '같은 지번', s: sj } : { label: '동 전체', s: t });
     var s = head.s || {};
@@ -621,6 +697,7 @@
           '<div class="sub">같은 지번 우선 · 최근 3개월 · ' + esc(rent.label || '아파트') + '</div>'
         : '<div class="x4-empty">' + esc(rent.reason || '전월세 실거래를 불러오지 못했습니다.') + '<br><b>전월세 API는 국토부 활용신청이 따로 필요합니다.</b> 매매 실거래·건축물대장은 위에 그대로 나옵니다.</div>') +
       '</div>';
+    }
 
     // ④ 공매·경매
     var ob = lk.onbid || {}, au = lk.auction || {};
@@ -661,6 +738,23 @@
   function briefText(lk, rt, addr) {
     if (!lk || !lk.ok) return addr + ' 정보를 찾지 못했습니다.';
     var b = lk.bldg || {}, t = (lk.trades && lk.trades.apt) || {};
+    /* 2026-12-10 : 순수 토지는 아파트 실거래·전월세가 없어 브리핑도 빈 문장이었습니다. */
+    if (lk.landMode || (lk.landReport && lk.landReport.mode === 'land')) {
+      var LR = lk.landReport || {};
+      var lt = (lk.trades && lk.trades.land) || {};
+      var lp = ['속 토지 현장 브리핑입니다.'];
+      lp.push(String(LR.addr || addr) + '.');
+      if (LR.jibuk) lp.push('지목 ' + LR.jibuk + '.');
+      if (num(LR.area)) lp.push('면적 ' + num(LR.area) + '제곱미터, ' + (Math.round(num(LR.area) / 3.305785 * 10) / 10) + '평.');
+      if (LR.useZone) lp.push('용도지역 ' + LR.useZone + '.');
+      if (num(LR.pricePerM2)) lp.push('개별공시지가 제곱미터당 ' + num(LR.pricePerM2) + '원' + (num(LR.officialValue) ? ', 공시지가액 ' + won(LR.officialValue) : '') + '.');
+      if (lt.ok && num(lt.perPyeong)) lp.push('같은 동리 토지 실거래 중위 평당 ' + won(lt.perPyeong) + ', ' + (lt.count || 0) + '건.');
+      else if (lt.quota) lp.push('토지 실거래는 국토부 일일 조회 한도를 넘어 오늘 받지 못했습니다.');
+      var apL = LR.appraisal || {};
+      if (apL.ok && num(apL.total)) lp.push('LLANO 토지 추정가 ' + won(apL.total) + '.');
+      lp.push('현장에서 도로 접면과 맹지 여부, 지적 경계를 확인하세요.');
+      return lp.join(' ');
+    }
     var s = t.sameUnit || t.sameJibun || t;
     var parts = [];
     parts.push('현장 브리핑입니다.');
