@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261212fem2';
+  var CSS_HREF = 'studio/studio.css?v=20261212sat1';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -25,7 +25,7 @@
 
   var wrapEl = document.createElement('div');
   wrapEl.className = 'vs-scale';
-  wrapEl.innerHTML = "<!-- ══════════ 부르기 버튼 (요술 램프) ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"ico\">🎙️</span>\n  <span class=\"tt\"><b>AI 실장님 부르기</b><small><i></i>서지윤 · 김도현 실장 대기</small></span>\n</button>\n\n<!-- ══════════ 누끼 홀로그램 실장 레이어 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\" data-state=\"idle\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"warp\">\n    <div class=\"puffs\"><i></i><i></i><i></i><i></i></div>\n\n    <!-- 위성 위치 컷 (브리핑할 때만) -->\n    <div class=\"mapcut\" id=\"mapcut\">\n      <canvas id=\"satCv\"></canvas>\n      <div class=\"tint\"></div>\n      <div class=\"scrim\"></div>\n      <div class=\"gridlines\"></div>\n      <div class=\"scanline\"></div>\n      <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n      <div class=\"map-hud\">\n        <span class=\"chip\"><span class=\"dot\"></span><span id=\"mapTitle\">위성 위치 확인</span></span>\n        <div class=\"meta\"><span id=\"mapMeta1\">확대 —</span><span id=\"mapMeta2\">화면 폭 —</span><span>좌표는 주소 기반 추정</span></div>\n      </div>\n      <div class=\"map-attr\">Imagery © Esri, Maxar, Earthstar Geographics</div>\n    </div>\n\n    <!-- 실장님 (누끼 · 배경 없음) -->\n    <div class=\"figure\" id=\"figure\">\n      <span class=\"rim\"></span>\n      <span class=\"beam\"></span>\n      <div class=\"base\"><i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i></div>\n      <div class=\"person\">\n        <video id=\"vm\" src=\"studio/img/cut_male.webm\" poster=\"studio/img/cut_male.png\" muted loop playsinline preload=\"auto\"></video>\n        <video id=\"vf\" class=\"a on\" src=\"studio/img/cut_female.webm\" poster=\"studio/img/cut_female.png\" muted loop playsinline preload=\"auto\"></video>\n      </div>\n    </div>\n\n    <!-- 홀로그램 말풍선 컷 -->\n    <div class=\"bubble\" id=\"bubble\">\n      <div class=\"bb-head\">\n        <img id=\"bbFace\" src=\"studio/img/face_female.jpg\" alt=\"\">\n        <div class=\"nm\"><b id=\"bbName\">서지윤 실장</b><small id=\"bbRole\">아파트·상가 권리분석 17년</small></div>\n        <span class=\"live\"><i></i>LIVE</span>\n        <button class=\"bb-more\" id=\"bbMore\">더 보기 ▾</button>\n      </div>\n      <p class=\"bb-txt\" id=\"bbTxt\"></p>\n      <div class=\"bb-chart\" id=\"bbChart\" hidden></div>\n      <div class=\"bb-chips\" id=\"bbChips\" hidden></div>\n      <div class=\"bb-acts\" id=\"bbActs\" hidden>\n        <button class=\"pdf\" id=\"pdfBtn\">📄 PDF 바로 다운로드</button>\n        <button class=\"ghost\" id=\"detailBtn\">🔍 권리분석 상세</button>\n        <button class=\"ghost\" id=\"printBtn\">🖨️ 인쇄</button>\n      </div>\n      <div class=\"bb-status\"><i></i><span id=\"statusTxt\">말씀을 기다리고 있어요</span></div>\n    </div>\n\n    <!-- 상단 컨트롤 -->\n    <div class=\"topbar\" id=\"topbar\">\n      <span class=\"admin-badge\" id=\"adminBadge\" hidden title=\"관리자 모드 · 자동 수납·횟수 제한 없이 무제한 시연\">👑 관리자 무제한</span>\n      <div class=\"who2\" id=\"whoSwitch\">\n        <button data-who=\"female\" class=\"on\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤<small>여성 · 상가</small></span></button>\n        <button data-who=\"male\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현<small>남성 · 경매</small></span></button>\n      </div>\n      <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">0/2</b></span>\n      <button class=\"pillbtn\" id=\"autoBox\" title=\"20초 동안 입력이 없으면 자동으로 들어갑니다\">\n        <span class=\"cd\"><svg viewBox=\"0 0 22 22\"><circle class=\"bgc\" cx=\"11\" cy=\"11\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"11\" cy=\"11\" r=\"9\"/></svg><b id=\"cdNum\">20</b></span>\n        <span class=\"lbl\">자동 수납</span>\n      </button>\n      <button class=\"pillbtn icon\" id=\"hfToggle\" title=\"실시간 음성 연결\">🎧</button>\n      <button class=\"pillbtn gold\" id=\"pdfTop\" title=\"A4 2쪽 리포트 PDF 저장\">📄<span class=\"lbl\">PDF 저장</span></button>\n      <button class=\"pillbtn icon\" id=\"closeBtn\" aria-label=\"들어가기\">✕</button>\n    </div>\n\n    <!-- 방금 하신 말 -->\n    <div class=\"askecho\" id=\"askEcho\"><b>🎙️</b><span id=\"askEchoTxt\"></span></div>\n\n    <!-- 조회 중 표시 -->\n    <div class=\"thinkbar\" id=\"thinkbar\">\n      <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n      <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n      <span id=\"thinkTxt\">주소·지적 확인</span>\n    </div>\n\n    <!-- 하단 입력 도크 -->\n    <div class=\"dock\" id=\"dock\">\n      <span class=\"hint\" id=\"dockHint\">“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”</span>\n      <input id=\"askInput\" type=\"text\" placeholder=\"주소나 질문을 말하거나 입력하세요\" autocomplete=\"off\">\n      <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg></button>\n      <button class=\"go\" id=\"send\" aria-label=\"보내기\">↑</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"liveSub sr\" id=\"liveSub\"></div>\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
+  wrapEl.innerHTML = "<!-- ══════════ 부르기 버튼 (요술 램프) ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"ico\">🎙️</span>\n  <span class=\"tt\"><b>AI 실장님 부르기</b><small><i></i>서지윤 · 김도현 실장 대기</small></span>\n</button>\n\n<!-- ══════════ 누끼 홀로그램 실장 레이어 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\" data-state=\"idle\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"warp\">\n    <div class=\"puffs\"><i></i><i></i><i></i><i></i></div>\n\n    <!-- 위성 위치 컷 (브리핑할 때만) -->\n    <div class=\"mapcut\" id=\"mapcut\">\n      <canvas id=\"satCv\"></canvas>\n      <div class=\"tint\"></div>\n      <div class=\"scrim\"></div>\n      <div class=\"gridlines\"></div>\n      <div class=\"scanline\"></div>\n      <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n      <div class=\"map-hud\">\n        <span class=\"chip\"><span class=\"dot\"></span><span id=\"mapTitle\">위성 위치 확인</span></span>\n        <div class=\"meta\"><span id=\"mapMeta1\">확대 —</span><span id=\"mapMeta2\">화면 폭 —</span><span>좌표는 주소 기반 추정</span></div>\n      </div>\n      <div class=\"map-attr\">Imagery © Esri, Maxar, Earthstar Geographics</div>\n    </div>\n\n    <!-- 실장님 (누끼 · 배경 없음) -->\n    <div class=\"figure\" id=\"figure\">\n      <span class=\"rim\"></span>\n      <span class=\"beam\"></span>\n      <div class=\"base\"><i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i></div>\n      <div class=\"person\">\n        <video id=\"vm\" src=\"studio/img/cut_male.webm\" poster=\"studio/img/cut_male.png\" muted loop playsinline preload=\"auto\"></video>\n        <video id=\"vf\" class=\"a on\" src=\"studio/img/cut_female.webm\" poster=\"studio/img/cut_female.png\" muted loop playsinline preload=\"auto\"></video>\n      </div>\n    </div>\n\n    <!-- 홀로그램 말풍선 컷 -->\n    <div class=\"bubble\" id=\"bubble\">\n      <div class=\"bb-head\">\n        <img id=\"bbFace\" src=\"studio/img/face_female.jpg\" alt=\"\">\n        <div class=\"nm\"><b id=\"bbName\">서지윤 실장</b><small id=\"bbRole\">아파트·상가 권리분석 17년</small></div>\n        <span class=\"live\"><i></i>LIVE</span>\n        <button class=\"bb-more\" id=\"bbMore\">더 보기 ▾</button>\n      </div>\n      <p class=\"bb-txt\" id=\"bbTxt\"></p>\n      <div class=\"bb-chart\" id=\"bbChart\" hidden></div>\n      <div class=\"bb-foot\"><div class=\"bb-chips\" id=\"bbChips\" hidden></div>\n      <div class=\"bb-acts\" id=\"bbActs\" hidden>\n        <button class=\"pdf\" id=\"pdfBtn\">📄 PDF 바로 다운로드</button>\n        <button class=\"ghost\" id=\"detailBtn\">🔍 권리분석 상세</button>\n        <button class=\"ghost\" id=\"printBtn\">🖨️ 인쇄</button>\n      </div>\n      </div><div class=\"bb-status\"><i></i><span id=\"statusTxt\">말씀을 기다리고 있어요</span></div>\n    </div>\n\n    <!-- 상단 컨트롤 -->\n    <div class=\"topbar\" id=\"topbar\">\n      <span class=\"admin-badge\" id=\"adminBadge\" hidden title=\"관리자 모드 · 자동 수납·횟수 제한 없이 무제한 시연\">👑 관리자 무제한</span>\n      <div class=\"who2\" id=\"whoSwitch\">\n        <button data-who=\"female\" class=\"on\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤<small>여성 · 상가</small></span></button>\n        <button data-who=\"male\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현<small>남성 · 경매</small></span></button>\n      </div>\n      <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">0/2</b></span>\n      <button class=\"pillbtn\" id=\"autoBox\" title=\"20초 동안 입력이 없으면 자동으로 들어갑니다\">\n        <span class=\"cd\"><svg viewBox=\"0 0 22 22\"><circle class=\"bgc\" cx=\"11\" cy=\"11\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"11\" cy=\"11\" r=\"9\"/></svg><b id=\"cdNum\">20</b></span>\n        <span class=\"lbl\">자동 수납</span>\n      </button>\n      <button class=\"pillbtn icon\" id=\"hfToggle\" title=\"실시간 음성 연결\">🎧</button>\n      <button class=\"pillbtn gold\" id=\"pdfTop\" title=\"A4 2쪽 리포트 PDF 저장\">📄<span class=\"lbl\">PDF 저장</span></button>\n      <button class=\"pillbtn hidebtn\" id=\"hideBtn\" aria-label=\"비서 숨기기\" title=\"비서 숨기기 — 바로 사라지고 오른쪽 아래 버튼으로 다시 부를 수 있습니다\"><span class=\"lbl\">비서 숨기기</span><span class=\"hbx\">✕</span></button>\n      <button class=\"pillbtn icon\" id=\"closeBtn\" aria-label=\"들어가기\">✕</button>\n    </div>\n\n    <!-- 방금 하신 말 -->\n    <div class=\"askecho\" id=\"askEcho\"><b>🎙️</b><span id=\"askEchoTxt\"></span></div>\n\n    <!-- 조회 중 표시 -->\n    <div class=\"thinkbar\" id=\"thinkbar\">\n      <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n      <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n      <span id=\"thinkTxt\">주소·지적 확인</span>\n    </div>\n\n    <!-- 하단 입력 도크 -->\n    <div class=\"dock\" id=\"dock\">\n      <span class=\"hint\" id=\"dockHint\">“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”</span>\n      <input id=\"askInput\" type=\"text\" placeholder=\"주소나 질문을 말하거나 입력하세요\" autocomplete=\"off\">\n      <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg></button>\n      <button class=\"go\" id=\"send\" aria-label=\"보내기\">↑</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"liveSub sr\" id=\"liveSub\"></div>\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
   shadow.appendChild(wrapEl);
 
   var ROOT = shadow;
@@ -817,7 +817,13 @@ function chips(item){
   box.innerHTML=k.map(x=>'<span class="'+(x.hi?'hi':(x.gold?'gold':''))+'"'+(x.note?(' title="'+x.note+'"'):'')+'>'+x.l+'<b>'+x.v+'</b></span>').join('');
   box.hidden=false;
 }
-function acts(on){ const el=$('#bbActs'); if(el) el.hidden=!on; }
+function acts(on){
+  const el=$('#bbActs'); if(el) el.hidden=!on;
+  /* 브리핑 카드의 '더 보기' — 요약이 두 줄을 넘으면 펼쳐서 전부 볼 수 있게 */
+  const m=$('#bbMore'), b=$('#bubble');
+  if(m){ m.style.display = on? 'inline-flex' : 'none'; }
+  if(!on && b){ b.classList.remove('exp'); if(m) m.textContent='더 보기 ▾'; }
+}
 function chart(on){
   const el=$('#bbChart'); if(!el) return;
   if(!on){ el.hidden=true; return; }
@@ -1061,6 +1067,8 @@ function openStudio(opts){
     return;
   }
   opened=true;
+  tmark('open');
+  try{ rtPrewarm(); }catch(e){}
   const el=$('#vr'), orb=$('#orb');
   const warp=(function(){ try{ return el.querySelector('.warp'); }catch(e){ return null; } })();
   try{
@@ -1103,7 +1111,7 @@ function openStudio(opts){
   if(openTimer) clearTimeout(openTimer);
   openTimer=setTimeout(()=>{ try{ SAT.resize(); }catch(e){} }, 150);
   if(opts.item){ selectItem(opts.item); updateHolo(opts.item); }
-  if(!opts.noVoice) setTimeout(()=>{ rtStart(); }, 220);
+  if(!opts.noVoice) setTimeout(()=>{ rtStart(); }, 60);
   if(!opts.silentGreet) setTimeout(()=>greet(), 520);
   if(URL_HAS_ADMIN && !ADMIN.on) setTimeout(()=>openAdminPanel(true), 900);
   if(opts.ask) setTimeout(()=>handleAsk(opts.ask), opts.askDelay||1300);
@@ -1127,6 +1135,7 @@ function minimize(reason){
   paintCd(IDLE_MS);
   if(reason==='auto') toast('20초 동안 입력이 없어 들어갔습니다 · 부르시면 다시 나옵니다');
   if(reason==='command') toast('들어가 있습니다 · 부르시면 다시 나옵니다');
+  if(reason==='button') toast('비서를 숨겼습니다 · 오른쪽 아래 AI 실장님 부르기 버튼으로 다시 부를 수 있습니다');
 }
 
 /* ---------- 자동 수납 (20초) ---------- */
@@ -1249,6 +1258,18 @@ function apiBase(){
     return (v || 'https://llano-api.djh22321.workers.dev').replace(/\/+$/,'');
   }catch(e){ return 'https://llano-api.djh22321.workers.dev'; }
 }
+/* ── 첫 목소리 반응 속도 실측용 타임라인(ms) — 배포 후 라이브에서 그대로 읽습니다 ── */
+const T0=performance.now();
+const TIMING={};
+function tmark(k){ try{ TIMING[k]=Math.round(performance.now()-T0); }catch(e){} }
+function markVoice(){
+  try{
+    const now=performance.now();
+    if(RT && RT.awaitVoiceAt){ TIMING.voiceAfterAsk=Math.round(now-RT.awaitVoiceAt); RT.awaitVoiceAt=0; }
+    if(TIMING.firstPlay==null) TIMING.firstPlay=Math.round(now-T0);
+  }catch(e){}
+}
+try{ window.__llanoTiming=TIMING; }catch(e){}
 /* ══════════════════════════════════════════════════════════════════════
    일레븐랩스 성우 목소리 — 서지윤(여성 Miri) · 김도현(남성 OldTree)   2026-12-11
    · 실시간 음성(OpenAI gpt-realtime)은 듣기·대화 문맥·도구(lookup_address·
@@ -1265,7 +1286,7 @@ function apiBase(){
 const EL=(function(){
   const s={ on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false, tok:0,
             actx:null, an:null, cur:null, playRes:null, buf8:null, onFail:null, gender:'female',
-            says:0, plays:0, lastErr:'', ahead:2 };
+            says:0, plays:0, lastErr:'', ahead:2, first:false, primed:new Map(), lastPlay:0 };
   function usable(){ return !!s.on && Date.now()>=s.until; }
   function gender(){ try{ return whoInfo().voice==='male'?'male':'female'; }catch(e){ return 'female'; } }
   function ctx(){
@@ -1306,6 +1327,22 @@ const EL=(function(){
     }
     return -1;
   }
+  /* 첫 청크 전용 — 더 짧게(6~14자) 끊어 첫 목소리가 바로 나오게 합니다.
+     숫자 안의 쉼표(1,234)는 건너뜁니다. */
+  function firstCut(str){
+    for(let i=5;i<str.length && i<=14;i++){
+      const c=str.charAt(i);
+      if('。！？!?…\n'.indexOf(c)>=0) return i+1;
+      if(c==='.' && !/\d/.test(str.charAt(i+1)||'')) return i+1;
+      if(c===','||c==='，'||c==='、'||c==='·'){
+        const a=str.charAt(i-1), b=str.charAt(i+1);
+        if(/[0-9]/.test(a) && /[0-9]/.test(b)) continue;
+        return i+1;
+      }
+      if(c===' ' && i>=6) return i+1;
+    }
+    return -1;
+  }
   function split(text, final){
     const out=[]; let rest=String(text||'');
     while(rest.length){
@@ -1319,6 +1356,11 @@ const EL=(function(){
       if(cut<0 || cut>28){
         const sc=softCut(rest);
         if(sc>0 && (cut<0 || sc<cut)) cut=sc;
+      }
+      /* 첫 소리 0.3초 — 응답의 첫 청크는 6~14자에서 숨 쉴 자리를 찾아 곧바로 보냅니다 */
+      if(s.first && !out.length && (cut<0 || cut>14)){
+        const fc=firstCut(rest);
+        if(fc>0 && (cut<0 || fc<cut)) cut=fc;
       }
       if(cut<0){
         if(final){ if(rest.trim()) out.push(rest); rest=''; break; }
@@ -1390,7 +1432,8 @@ const EL=(function(){
         s.cur=src;
         s.playRes=resolve;
         src.onended=()=>{ if(s.cur===src) s.cur=null; s.playRes=null; resolve('ok'); };
-        src.start(0); s.plays++;
+        src.start(0); s.plays++; s.lastPlay=performance.now();
+        try{ markVoice(); }catch(e){}
       }catch(e){ s.playRes=null; resolve('fail'); }
     });
   }
@@ -1435,7 +1478,7 @@ const EL=(function(){
   function enqueue(list, g){
     let n=0;
     list.map(clean).filter(Boolean).forEach(t=>{ s.queue.push({t:t, g:g, p:null}); n++; });
-    if(n){ prefetch(); pump(); }
+    if(n){ s.first=false; prefetch(); pump(); }
   }
   return {
     usable: usable,
@@ -1444,6 +1487,7 @@ const EL=(function(){
     begin(g){
       halt();
       s.gen=usable();
+      s.first=true;
       s.gender=(g==='male'||g==='female')?g:gender();
     },
     push(delta){ if(!s.gen) return; const d=String(delta||''); if(!d) return; s.buf+=d; const cut=split(s.buf,false); if(cut.length) enqueue(cut, s.gender); },
@@ -1458,6 +1502,26 @@ const EL=(function(){
       const t=clean(text); if(!t) return Promise.resolve(false);
       return fetchSay(t, g||s.gender).then(b=> b? play(b): 'fail').then(st=>st==='ok');
     },
+    /* 미리 받아 두기 — 인사·도구 안내처럼 문장이 정해진 소리는 기다림 없이 0초에 냅니다 */
+    prime: function(text, g){
+      const t=clean(text); if(!t || !usable()) return Promise.resolve(null);
+      const key=(g||s.gender)+':'+t;
+      if(s.primed.has(key)) return s.primed.get(key);
+      const p=fetchSay(t, g||s.gender).then(b=>b||null);
+      s.primed.set(key, p);
+      if(s.primed.size>16){ const it=s.primed.keys(); const k0=it.next().value; if(k0!==key) s.primed.delete(k0); }
+      return p;
+    },
+    playPrimed: function(text, g){
+      const t=clean(text); if(!t) return Promise.resolve(false);
+      const v=s.primed.get((g||s.gender)+':'+t) || s.primed.get(s.gender+':'+t);
+      if(!v) return Promise.resolve(false);
+      return Promise.resolve(v).then(b=>{
+        if(!b) return false;
+        if(s.cur || s.pumping || s.queue.length) return false;   /* 이미 말하는 중이면 겹치지 않게 양보 */
+        return play(b).then(st=>st==='ok');
+      });
+    },
     level(){
       if(!s.cur || !s.an) return 0;
       if(!s.buf8 || s.buf8.length!==s.an.fftSize) s.buf8=new Uint8Array(s.an.fftSize);
@@ -1471,7 +1535,7 @@ const EL=(function(){
     debug(){
       return { on:s.on, usable:usable(), gender:s.gender, voice:gender(), says:s.says, plays:s.plays,
         fails:s.fails, queue:s.queue.length, gen:s.gen, cur:!!s.cur, pumping:s.pumping, lastErr:s.lastErr,
-        ctx:(s.actx? s.actx.state : 'none'), until:s.until };
+        ctx:(s.actx? s.actx.state : 'none'), until:s.until, primed:s.primed.size, first:s.first };
     }
   };
 })();
@@ -1487,7 +1551,8 @@ const RT={
   ws:null, wsCtx:null, wsProc:null, outCtx:null, playAt:0, playing:[],
   token:'', model:'', voice:'', host:'', limits:{maxSeconds:180,maxTurns:4,trial:true},
   turns:0, timer:null, asstEl:null, asstText:'', speaking:false, micMuted:false,
-  lastErr:'', userSpoke:false, greeted:false, pending:0, active:false, trialCharged:false
+  lastErr:'', userSpoke:false, greeted:false, pending:0, active:false, trialCharged:false,
+  awaitVoiceAt:0, ackSaid:false, startedAt:0
 };
 
 /* ---------- 하루 체험 (새로고침해도 2회) ---------- */
@@ -1716,10 +1781,10 @@ async function rtWebrtc(){
     if(st==='failed' && RT.on) rtFail('음성 연결이 끊어졌습니다. 마이크를 한 번 더 눌러 주세요.');
   };
   try{
-    RT.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    RT.mic.getAudioTracks().forEach(t=>{ try{ t.contentHint='speech'; }catch(e){} RT.pc.addTrack(t, RT.mic); });
+    const mic=await rtMic();
+    if(mic) mic.getAudioTracks().forEach(t=>{ try{ t.contentHint='speech'; }catch(e){} RT.pc.addTrack(t, RT.mic); });
   }catch(e){
-    RT.micOk=false; RT.lastErr='mic:'+String((e&&e.name)||e);
+    RT.micOk=false;
   }
   try{ if(!RT.pc.getTransceivers().length) RT.pc.addTransceiver('audio',{direction:'sendrecv'}); }catch(e){}
   RT.dc=RT.pc.createDataChannel('oai-events');
@@ -1828,7 +1893,8 @@ async function rtWs(){
     RT.outCtx=new AC();
   }catch(e){ RT.outCtx=null; }
   try{
-    RT.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    const mic=await rtMic();
+    if(!mic) throw new Error('mic');
     const AC=window.AudioContext||window.webkitAudioContext;
     RT.wsCtx=new AC();
     const src=RT.wsCtx.createMediaStreamSource(RT.mic);
@@ -1847,6 +1913,28 @@ async function rtWs(){
   rtOpened();
 }
 
+/* ---------- 연결 준비(프리웜) — 말하자마자 바로 이어지게 ---------- */
+let micP=null;
+function rtMic(){
+  try{ if(RT.mic && RT.mic.getAudioTracks().some(t=>t.readyState==='live')) return Promise.resolve(RT.mic); }catch(e){}
+  if(micP) return micP;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(null);
+  micP=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
+    .then(m=>{ if(!opened){ try{ m.getTracks().forEach(t=>t.stop()); }catch(e){} micP=null; return null; } RT.mic=m; return m; })
+    .catch(e=>{ micP=null; RT.micOk=false; RT.lastErr='mic:'+String((e&&e.name)||e); return null; });
+  return micP;
+}
+/* 부르기 버튼을 누른 순간부터 세션 토큰·마이크·인사 음성을 미리 준비합니다. */
+function rtPrewarm(){
+  if(RT.on || RT.connecting) return;
+  if(RT.prewarmP && Date.now()-RT.prewarmT<40000) return;
+  RT.prewarmT=Date.now();
+  try{ rtMic(); }catch(e){}
+  try{ EL.prime(greetLine(), whoInfo().voice); EL.prime(ACK_ADDR, whoInfo().voice); }catch(e){}
+  RT.prewarmP=(async function(){ try{ return await rtSession(); }catch(e){ return null; } })();
+}
+RT.prewarm=rtPrewarm;
+
 async function rtStart(opts){
   opts=opts||{};
   if(RT.on || RT.connecting) return RT.on;
@@ -1858,10 +1946,21 @@ async function rtStart(opts){
     return false;
   }
   RT.connecting=true; RT.lastErr=''; RT.turns=0; RT.greeted=false; RT.userSpoke=false; RT.trialCharged=false;
+  RT.token='';                 /* 새 세션 = 새 토큰 (미리 받아 둔 토큰은 바로 아래에서 사용) */
   setState('listen','실시간 음성에 연결하고 있습니다…');
+  tmark('connectStart');
+  /* 마이크는 세션 토큰을 받는 동안 같이 열어 둡니다(연결 대기 단축).
+     인사·도구 안내말은 미리 성우 음성으로 받아 두어 첫 소리가 바로 나오게 합니다. */
+  try{ rtMic(); }catch(e){}
+  try{ EL.prime(greetLine(), whoInfo().voice); EL.prime(ACK_ADDR, whoInfo().voice); }catch(e){}
   const forceWs=((function(){ try{ return /[?&]rtws=1/.test(location.search); }catch(e){ return false; } })());
   try{
-    await rtSession();
+    /* 부르기 버튼을 누를 때 미리 받아 둔 세션 토큰이 있으면 그대로 사용합니다 */
+    if(RT.prewarmP && Date.now()-RT.prewarmT<45000 && !RT.token){
+      try{ await RT.prewarmP; }catch(e){}
+    }
+    if(!RT.token) await rtSession();
+    tmark('session');
     /* 1순위 WebRTC(가장 자연스럽고 지연이 짧음) → UDP 가 막힌 망은 WebSocket(PCM) 으로 */
     if(!forceWs){
       try{ await rtWebrtc(); }catch(e){ RT.lastErr=String((e&&e.message)||e); rtTeardown(); }
@@ -1898,6 +1997,7 @@ function rtNoVoiceNote(why){
 }
 function rtOpened(){
   RT.on=true;
+  tmark('connected');
   micGateStart();
   const hf=$('#hfToggle'); if(hf){ hf.classList.add('on'); hf.textContent='🎧 실시간 음성 켜짐'; }
   const mic=$('#mic'); if(mic) mic.classList.remove('rec');
@@ -1910,9 +2010,24 @@ function rtOpened(){
   addSys('🎙️ 실시간 음성 연결 · '+whoInfo().name+(RT.voice?' · 음성 '+RT.voice:'')+(RT.limits&&RT.limits.trial?'':' · 무제한'));
   rtGreet();
 }
+/* 인사말·도구 안내말 — 문장이 정해져 있어 미리 받아 두고 0초에 냅니다 */
+function greetLine(){ return '안녕하세요, 방문해 주셔서 감사합니다. '+whoInfo().name+'입니다. 뭘 도와드릴까요?'; }
+const ACK_ADDR='네, 주소 바로 확인해 드릴게요.';
+function greetInstr(g){ return '통화가 연결되었습니다. 다음 문장을 그대로, 다정하고 또렷하게 말하세요: "'+g+'" 그 뒤 아무 말도 덧붙이지 말고 기다리세요.'; }
 function rtGreet(){
-  const g='안녕하세요, 방문해 주셔서 감사합니다. '+whoInfo().name+'입니다. 뭘 도와드릴까요?';
-  rtRespond('통화가 연결되었습니다. 다음 문장을 그대로, 다정하고 또렷하게 말하세요: "'+g+'" 그 뒤 아무 말도 덧붙이지 말고 기다리세요.');
+  const g=greetLine();
+  RT.greeted=true;
+  if(EL.usable()){
+    /* 인사만큼은 모델 왕복·TTS 다운로드를 기다리지 않습니다 — 첫 소리가 바로 납니다. */
+    try{ setMode('greet'); cutOn(); typeLine(g,{}); }catch(e){}
+    const t0=performance.now();
+    EL.playPrimed(g, whoInfo().voice).then(ok=>{
+      if(ok){ if(TIMING.greetVoice==null) TIMING.greetVoice=Math.round(performance.now()-t0); return; }
+      return EL.sayOnce(g, whoInfo().voice).then(ok2=>{ if(!ok2) rtRespond(greetInstr(g)); });
+    });
+    return;
+  }
+  rtRespond(greetInstr(g));
 }
 function rtAskText(text){
   const t=String(text||'').trim(); if(!t) return false;
@@ -1920,6 +2035,7 @@ function rtAskText(text){
   RT.userSpoke=true;
   if(!a) return false;
   rtChargeTrial();
+  RT.awaitVoiceAt=performance.now();
   rtRespond('');
   return true;
 }
@@ -1957,7 +2073,7 @@ function rtTeardown(){
   rtStopPlay();
   RT.dc=null; RT.pc=null; RT.mic=null; RT.audio=null;
   RT.ws=null; RT.wsCtx=null; RT.wsProc=null; RT.outCtx=null;
-  RT.mode='';
+  RT.mode=''; micP=null;
 }
 function rtFail(msg){
   const why=RT.lastErr||'';
@@ -2014,7 +2130,17 @@ function rtEvent(ev){
     setState('listen','듣고 있어요…');
     return;
   }
-  if(t==='input_audio_buffer.speech_stopped'){ setState('think','생각하고 있습니다…'); return; }
+  if(t==='input_audio_buffer.speech_stopped'){ setState('think','생각하고 있습니다…'); RT.awaitVoiceAt=performance.now(); return; }
+  if(t==='response.output_item.added'){
+    const it=(ev && ev.item) || {};
+    /* 주소 조회 도구가 불리는 순간 — 조회(2~4초) 동안 무음이 아니었게 짧은 안내를 바로 냅니다 */
+    if(it.type==='function_call' && it.name==='lookup_address' && !RT.ackSaid){
+      RT.ackSaid=true;
+      if(!RT.awaitVoiceAt) RT.awaitVoiceAt=performance.now();
+      EL.playPrimed(ACK_ADDR, whoInfo().voice).then(ok=>{ if(!ok) return EL.sayOnce(ACK_ADDR, whoInfo().voice); }).catch(()=>{});
+    }
+    return;
+  }
   if(t==='conversation.item.input_audio_transcription.completed'){
     const txt=String(ev.transcript||'').trim();
     if(txt){
@@ -2038,6 +2164,7 @@ function rtEvent(ev){
     }
     if(RT.userSpoke) setMode('brief');     /* 손님이 물으면 브리핑 컷으로 */
     RT.active=true;
+    RT.ackSaid=false;
     RT.asstText='';
     RT.asstEl=rtBubble();
     RT.speaking=true; speaking=true; touch();
@@ -2353,6 +2480,9 @@ const SAT=(function(){
      타일이 아직 없거나 확대·이동 중에도 검게 비지 않습니다. */
   const snap=document.createElement('canvas'), sctx=snap.getContext('2d');
   let snapOK=false, draws=0;
+  /* 비행 중에는 새 타일을 요청하지 않고(캐시·상위 타일만으로 그림) 도착 뒤 목표 줌만 한 번에 받습니다.
+     → 줌인 내내 수백 장을 요청해 타일 서버에 막히는 일이 없고, 도착 화면이 선명하게 뜹니다. */
+  let noFetch=false;
   let W=1,H=1, lat=36.4, lng=127.8, zoom=5.6, anim=null, markerOn=false, live=0, last2=0, raf2=0;
   const TILE=(x,y,z)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
 
@@ -2373,7 +2503,7 @@ const SAT=(function(){
     const k=z+'/'+x+'/'+y;
     let img=cache.get(k);
     if(img) return (img.complete && img.naturalWidth)?img:null;
-    if(pending.has(k)) return null;
+    if(noFetch || pending.has(k)) return null;
     const max=Math.pow(2,z);
     if(y<0 || y>=max) return null;
     x=((x%max)+max)%max;
@@ -2409,10 +2539,10 @@ const SAT=(function(){
     });
     ctx.restore();
   }
-  /* 목표 지점을 패널의 어디에 둘지 — 실장님·말풍선에 가리지 않는 자리 */
+  /* 목표 지점을 패널의 어디에 둘지 — 이제 카드가 아래로 내려가 중앙을 가리지 않으므로
+     조준점은 위성 패널 한가운데에 둡니다(줌인 비행이 시야 중앙에서 탁 트임). */
   function focus(){
-    const mob=wrap.classList.contains('vs-mob');
-    return mob? {x:0.50, y:0.50} : {x:0.30, y:0.31};
+    return {x:0.5, y:0.5};
   }
   function draw(){
     if(!W || !H) return;
@@ -2454,6 +2584,7 @@ const SAT=(function(){
   }
   /* 현재 화면에 필요한 타일을 미리 받아 두고, 준비되면 날아갑니다(첫 장면이 검게 뜨지 않도록). */
   function prime(z){
+    noFetch=false;
     const f=focus();
     const z0=Math.max(2,Math.min(18,Math.floor(z)));
     const c=project(lat,lng,z0);
@@ -2500,9 +2631,10 @@ const SAT=(function(){
     const ll=unproject(px,py,5);
     lat=ll.lat; lng=ll.lng;
     zoom=a.z0+(a.z1-a.z0)*e+zOver;
+    noFetch=true;                     /* 비행 중 타일 요청은 삶추 — 도착하면 한 번에 */
     meta(); draw();
     if(t<1) requestAnimationFrame(tick);
-    else { anim=null; zoom=a.z1; lat=a.lat; lng=a.lng; markerOn=true; meta(); draw(); }
+    else { anim=null; noFetch=false; zoom=a.z1; lat=a.lat; lng=a.lng; markerOn=true; meta(); draw(); }
   }
   function flyTo(g,dur){
     const p0=project(lat,lng,5), p1=project(g.lat,g.lng,5);
@@ -2615,8 +2747,10 @@ async function flyToAddress(addr, geo){
 }
 
 /* ---------- 이벤트 ---------- */
-$('#orb').addEventListener('click',()=>{ try{ EL.unlock(); }catch(e){} openStudio(); });
+$('#orb').addEventListener('click',()=>{ try{ EL.unlock(); }catch(e){} try{ RT.prewarm(); }catch(e){} openStudio(); });
 $('#closeBtn').onclick=()=>minimize('button');
+/* 비서 숨기기 — 라벨이 붙은 원클릭. 누르면 요술 램프 줌아웃으로 사라지고 부르기 버튼으로 접힙니다. */
+$('#hideBtn').onclick=(e)=>{ if(e) e.stopPropagation(); touch(); minimize('button'); };
 $('#whoSwitch').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setWho(b.dataset.who); touch(); });
 $('#autoBox').onclick=e=>{ e.stopPropagation(); setAutoHide(!autoHide); touch(); };
 if($('#cdRing')) $('#cdRing').style.strokeDasharray=String(CD);
@@ -2659,7 +2793,13 @@ $('#pdfTop').onclick=()=>{ touch(); if(!lastLookup){ toast('먼저 주소를 말
 $('#pdfBtn').onclick=()=>{ touch(); downloadReport(lastLookup||current); };
 $('#printBtn').onclick=()=>{ touch(); if(!lastLookup){ toast('먼저 주소를 말씀해 주세요'); return; } openPrint(lastLookup); };
 $('#detailBtn').onclick=()=>{ touch(); openDetail(lastLookup||current); };
-$('#bbMore').onclick=()=>touch();
+$('#bbMore').onclick=(e)=>{
+  if(e) e.stopPropagation();
+  touch();
+  const b=$('#bubble'), m=$('#bbMore'); if(!b) return;
+  b.classList.toggle('exp');
+  if(m) m.textContent = b.classList.contains('exp')? '접기 ▴' : '더 보기 ▾';
+};
 $('#bubble').addEventListener('pointerdown',expandBubble);
 
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
@@ -2729,6 +2869,10 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize
     state: function () { return { opened: opened, ui: mode, who: who, map: ($('#vr')||{}).className||'', chips: ($('#bbChips')||{}).innerText||'', txt: ($('#bbTxt')||{}).innerText||'' }; },
     tts: function () { try { return EL.debug(); } catch (e) { return null; } },
     ask: function (q) { try { handleAsk(q); } catch (e) {} },
+    /* 검수용 — 실시간 음성에 글자로 물어 왕복 지연을 잽니다 */
+    rtAsk: function (q) { try { return rtAskText(String(q || '')); } catch (e) { return false; } },
+    timing: function () { try { return JSON.parse(JSON.stringify(TIMING)); } catch (e) { return {}; } },
+    hideBtn: function () { try { return !!$('#hideBtn'); } catch (e) { return false; } },
     layout: layout,
     el: host
   };
