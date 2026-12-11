@@ -2633,6 +2633,8 @@ $('#askInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDef
 $('#mic').onclick=async()=>{
   touch();
   try{ EL.unlock(); }catch(e){}
+  /* 말하는 중에 마이크를 누르면 바로 끊고 듣습니다 — 자유로운 끼어들기 */
+  try{ if(EL.playing && EL.playing()){ EL.stop(); micGate(false); showStatus('끊었습니다 · 말씀하세요'); toast('말을 끊고 듣고 있습니다 · 말씀하세요'); } }catch(e){}
   if(!isOpen()){ openStudio({noVoice:true}); await new Promise(r=>setTimeout(r,260)); }
   if(!RT.on){
     $('#mic').classList.add('rec');
