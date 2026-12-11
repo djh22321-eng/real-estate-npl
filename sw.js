@@ -10,7 +10,7 @@ const CORE = [
   /* 2026-12-12 : 누끼 홀로그램 실장(부르기 버튼·투명 WebM·얼굴) — 첫 화면 인사가 바로 뜨도록 미리 받아 둡니다.
      (영상 .mp4 는 아래 fetch 규칙에서 캐시하지 않고 매번 네트워크에서 받습니다) */
   '/studio/studio.css?v=20261211sec3',
-  '/studio/studio.js?v=20261211sec3',
+  '/studio/studio.js?v=20261211brev1',
   '/studio/img/cut_male.webm',
   '/studio/img/cut_female.webm',
   '/studio/img/cut_male.png',

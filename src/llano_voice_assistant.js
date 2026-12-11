@@ -555,7 +555,7 @@
       type: 'response.create',
       response: {
         output_modalities: ['audio'],
-        instructions: '통화가 연결되었습니다. 인사말을 자연스럽게 한두 문장으로 건네고, 궁금한 물건이나 주소가 있는지 부드럽게 물어보세요. 같은 말을 반복하지 마세요.'
+        instructions: '통화가 연결되었습니다. “네, 라노입니다.” 하고 짧게 한 마디만 한 뒤, 궁금한 주소나 물건이 있는지 한 마디로 물어보세요. 인사·설명을 길게 하지 마세요. 같은 말을 반복하지 마세요.'
       }
     });
   }
@@ -959,7 +959,7 @@
   }
 
   function repeat() {
-    if (!st.lastHTML) { say('아직 제가 말씀드린 내용이 없어요. 궁금한 주소나 물건을 말씀해 주세요.', { listen: true }); return; }
+    if (!st.lastHTML) { say('아직 말씀드린 내용이 없어요. 주소나 물건을 말씀해 주세요.', { listen: true }); return; }
     speak(st.lastHTML, { onDone: turnDone });
   }
 

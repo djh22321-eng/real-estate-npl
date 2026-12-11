@@ -82,11 +82,11 @@ const WHO={
   male:{key:'male',name:'김도현 실장',full:'김도현 실장 · 라노 부동산 상담실',sub:'경매·NPL·토지 현장 22년',tag:'경매 · NPL · 토지',
         face:'studio/img/face_male.jpg',b64:'face_male',video:'studio/img/cut_male.webm',poster:'studio/img/cut_male.png',
         greet:'김도현 실장이 응대합니다',voice:'male',
-        greetVoice:'안녕하세요, 라노 부동산 상담실 김도현 실장입니다. 궁금한 주소나 물건을 편하게 말씀해 주세요.'},
+        greetVoice:'안녕하세요, 라노 상담실 김도현입니다. 주소나 물건을 말씀해 주세요.'},
   female:{key:'female',name:'서지윤 실장',full:'서지윤 실장 · 라노 부동산 상담실',sub:'아파트·상가 권리분석 17년',tag:'아파트 · 상가 · 권리분석',
         face:'studio/img/face_female.jpg',b64:'face_female',video:'studio/img/cut_female.webm',poster:'studio/img/cut_female.png',
         greet:'서지윤 실장이 응대합니다',voice:'female',
-        greetVoice:'안녕하세요, 라노 부동산 상담실 서지윤 실장입니다. 궁금한 주소나 물건을 편하게 말씀해 주세요.'}
+        greetVoice:'안녕하세요, 라노 상담실 서지윤입니다. 주소나 물건을 말씀해 주세요.'}
 };
 let who='female';
 
@@ -1032,7 +1032,7 @@ async function handleAsk(text){
     return;
   }
   if(!ADMIN.on && trialLeft()<=0){
-    await say('오늘 체험은 여기까지입니다. 👑 관리자 PIN을 넣으시면 제한 없이 이어서 조회해 드립니다.', {mute:true});
+    await say('체험이 끝났습니다. 관리자 PIN을 넣으면 제한 없이 이어집니다.', {mute:true});
     addUpsell();
     return;
   }
@@ -2006,7 +2006,7 @@ async function rtStart(opts){
   if(!rtSupported()){ rtNoVoiceNote(); return false; }
   if(!ADMIN.on && trialLeft()<=0){
     addSys('🎙️ 오늘 음성 체험을 모두 쓰셨습니다');
-    await say('오늘 음성 체험은 여기까지입니다. 관리자 PIN을 넣으시면 제한 없이 이어서 상담해 드립니다. 화면 위 👑 관리자 버튼을 눌러 주세요.');
+    await say('오늘 체험이 끝났습니다. 관리자 PIN을 넣으면 이어집니다.');
     setState('listen','체험 종료 · 관리자 PIN으로 무제한');
     return false;
   }
@@ -2149,7 +2149,7 @@ function rtFail(msg){
 function rtEndTrial(reason){
   rtStop();
   addSys('🎙️ 1분 체험 종료');
-  say('여기까지가 1분 체험입니다. 관리자 PIN을 넣으시면 이 질문부터 바로 이어서 드리고, 조회한 리포트도 계속 받으실 수 있습니다.',{mute:true}).then(()=>{ addUpsell(); });
+  say('1분 체험 끝입니다. 관리자 PIN을 넣으면 이어집니다.',{mute:true}).then(()=>{ addUpsell(); });
   setState('listen','체험 종료 · 관리자 PIN으로 무제한');
 }
 
