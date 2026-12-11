@@ -1616,6 +1616,167 @@ const URL_HAS_ADMIN=(function(){
 })();
 const ADMIN={ on:false, pin:'' };
 
+  /* ══════════════════════════════════════════════════════════════════
+     🔊 브라우저 음성(speechSynthesis) 안전 재생 — 2026-12-12
+     휴대폰(안드로이드 크롬)에서 소리가 조용히 사라지던 세 가지 원인을 막습니다.
+       ① 사용자 제스처 없이(응답을 받은 뒤) 늦게 speak 하면 무음
+          → 제스처(버튼·전송·엔터·마이크) 안에서 unlock() 으로 미리 잠금을 풉니다.
+       ② cancel() 직후 같은 틱에 speak 하면 새 발화까지 취소
+          → cancel 뒤 55ms 기다렸다 speak 합니다.
+       ③ 발화 객체가 GC 되면 중간에 끊김
+          → st.utter 로 붙잡아 두고, 한 번에 190자까지만 나눠 읽습니다.
+     · voiceschanged 로 ko-KR 음성이 늦게 로드되어도 되고, 못 찾아도 lang='ko-KR' 만으로 읽습니다.
+     · 한 조각이 멈춰도 watchdog 이 다음 조각으로 넘겨 busy 가 영원히 걸리지 않습니다.
+     · speechSynthesis 자체가 없으면 자막은 그대로 두고 안내 문구를 띄웁니다(조용히 멈추지 않음).
+     ══════════════════════════════════════════════════════════════════ */
+  function makeTTS(pickVoice, onNotice, cleanFn) {
+    var st = { voices: null, unlocked: false, utter: null, unlockU: null, seq: 0, wd: null,
+               list: [], busy: false, done: null, g: 'female', speaks: 0, errors: 0, lastErr: '', notice: '' };
+    function ss() { try { return window.speechSynthesis || null; } catch (e) { return null; } }
+    function supported() { return !!(ss() && typeof window.SpeechSynthesisUtterance === 'function'); }
+    function loadVoices() { try { var v = ss() ? ss().getVoices() : []; if (v && v.length) st.voices = v; } catch (e) {} }
+    try { var s0 = ss(); if (s0 && s0.addEventListener) s0.addEventListener('voiceschanged', loadVoices); } catch (e) {}
+    function tidy(t) { return (typeof cleanFn === 'function') ? cleanFn(t) : String(t == null ? '' : t); }
+    function notice(msg) {
+      st.notice = String(msg || '');
+      if (typeof onNotice === 'function') { try { onNotice(st.notice); } catch (e) {} }
+    }
+
+    /* 버튼·전송·엔터·마이크 같은 '사용자 제스처' 안에서 부르세요 — 그 뒤의 비동기 발화가 허용됩니다. */
+    function unlock() {
+      var s = ss(); if (!s) return false;
+      loadVoices();
+      try { if (s.paused && s.resume) s.resume(); } catch (e) {}
+      if (st.unlocked) return true;
+      try {
+        var u = new SpeechSynthesisUtterance(' ');
+        u.lang = 'ko-KR'; u.volume = 0; u.rate = 10; u.pitch = 1;
+        st.unlockU = u;                                  /* GC 로 사라지지 않게 붙잡습니다 */
+        u.onend = function () { st.unlockU = null; };
+        u.onerror = function () { st.unlockU = null; };
+        s.speak(u);
+        st.unlocked = true;
+      } catch (e) { st.unlocked = false; }
+      return st.unlocked;
+    }
+    /* 안드로이드 크롬은 긴 문장에서 소리가 끊기거나 onend 를 안 줍니다 — 190자 단위로 나눕니다. */
+    function chunk(t) {
+      var N = 190, out = [], s = String(t || '').trim();
+      while (s.length > N) {
+        var cut = 0, m = s.slice(0, N + 20).match(/[\s\S]*[.?!。？！]\s/);
+        if (m && m[0].length >= N * 0.5) cut = m[0].length - 1;
+        if (!cut) { var sp = s.lastIndexOf(' ', N); cut = (sp >= N * 0.4) ? sp : N; }
+        var piece = s.slice(0, cut).trim();
+        if (piece) out.push(piece);
+        s = s.slice(cut).trim();
+      }
+      if (s) out.push(s);
+      return out;
+    }
+    function one(piece, g, cb) {
+      var s = ss(); if (!s) { cb(false); return; }
+      var u;
+      try { u = new SpeechSynthesisUtterance(piece); } catch (e) { st.errors++; st.lastErr = 'ctor:' + e; cb(false); return; }
+      u.lang = 'ko-KR'; u.rate = 1.04; u.pitch = (g === 'male') ? 0.86 : 1.08;
+      var v = null; try { v = pickVoice(g); } catch (e) {}
+      if (v) { try { u.voice = v; } catch (e) {} }
+      var my = st.seq, passed = false;
+      st.utter = u; st.speaks++;
+      function pass(ok) {
+        if (passed) return; passed = true;
+        if (st.wd) { clearTimeout(st.wd); st.wd = null; }
+        if (my === st.seq) st.utter = null;
+        cb(ok);
+      }
+      u.onend = function () { pass(true); };
+      u.onerror = function (ev) {
+        var er = String((ev && (ev.error || ev.type)) || 'error');
+        st.errors++; st.lastErr = er;
+        if (/not[-_ ]?allowed/i.test(er)) {              /* 제스처 만료 — 다음 탭에서 다시 풀립니다 */
+          st.unlocked = false;
+          notice('휴대폰에서 소리를 내려면 화면을 한 번 눌러 주세요');
+          pass(false); return;
+        }
+        pass(true);                                      /* 한 조각이 실패해도 다음 조각은 계속 읽습니다 */
+      };
+      st.wd = setTimeout(function () { pass(true); }, Math.max(6000, piece.length * 320));
+      try { if (s.paused && s.resume) s.resume(); } catch (e) {}
+      try { s.speak(u); } catch (e) { st.errors++; st.lastErr = 'speak:' + e; pass(false); }
+    }
+    function pump() {
+      if (st.busy) return;
+      if (!st.list.length) { var d = st.done; st.done = null; if (d) { try { d(true); } catch (e) {} } return; }
+      var item = st.list.shift(), my = st.seq;
+      st.busy = true;
+      one(item.t, item.g || st.g, function (ok) {
+        st.busy = false;
+        if (my !== st.seq) return;                       /* 취소·새 발화로 교체됨 */
+        if (!ok) { st.list.length = 0; var d2 = st.done; st.done = null; if (d2) { try { d2(false); } catch (e) {} } return; }
+        pump();
+      });
+    }
+    function halt() {
+      st.seq++;
+      st.list.length = 0; st.busy = false;
+      if (st.wd) { clearTimeout(st.wd); st.wd = null; }
+      st.utter = null; st.unlockU = null;
+      var d = st.done; st.done = null;
+      try { var s = ss(); if (s) s.cancel(); } catch (e) {}
+      return d;
+    }
+    function say(text, gender, done) {
+      var t = tidy(text);
+      if (!t) { if (done) { try { done(false); } catch (e) {} } return false; }
+      if (!supported()) {
+        notice('이 브라우저에서는 소리가 나오지 않아 자막으로 안내합니다');
+        if (done) { try { done(false); } catch (e) {} }
+        return false;
+      }
+      var s = ss();
+      halt();
+      st.g = (gender === 'male') ? 'male' : 'female';
+      var list = chunk(t), i;
+      for (i = 0; i < list.length; i++) st.list.push({ t: list[i], g: st.g });
+      st.done = done || null;
+      var my = st.seq;
+      /* cancel 직후 같은 틱에 speak 하면 크롬·안드로이드에서 새 발화까지 취소됩니다 — 55ms 뒤에 */
+      setTimeout(function () {
+        if (my !== st.seq) return;
+        try { if (s && s.paused && s.resume) s.resume(); } catch (e) {}
+        pump();
+      }, 55);
+      return true;
+    }
+    function push(delta) {
+      var d = String(delta || ''); if (!d) return;
+      st.buf = (st.buf || '') + d;
+      var last = 0, str = st.buf, piece;
+      for (var i = 0; i < str.length; i++) {
+        var c = str.charAt(i);
+        if ('.!?。！？\n…'.indexOf(c) < 0) continue;
+        if (c === '.' && /\d/.test(str.charAt(i + 1) || '')) continue;
+        piece = tidy(str.slice(last, i + 1)); last = i + 1;
+        if (piece) st.list.push({ t: piece, g: st.g });
+      }
+      st.buf = str.slice(last);
+      pump();
+    }
+    function end() {
+      var rest = tidy(st.buf || ''); st.buf = '';
+      if (rest) st.list.push({ t: rest, g: st.g });
+      pump();
+    }
+    function stop() { var d = halt(); st.buf = ''; if (d) { try { d(false); } catch (e) {} } }
+    return {
+      unlock: unlock, supported: supported, say: say, push: push, end: end, stop: stop,
+      begin: function (g) { halt(); st.buf = ''; if (g === 'male' || g === 'female') st.g = g; },
+      speaking: function () { return !!(st.busy || st.list.length); },
+      stats: function () { return { speaks: st.speaks, errors: st.errors, lastErr: st.lastErr,
+        unlocked: st.unlocked, voices: (st.voices || []).length, notice: st.notice }; }
+    };
+  }
+
+
 /* ════════════════════════════════════════════════════════════════════
    🧪 4사 무료 테스트 모드 — 0원 음성 (2026-12-11)
    · 관제실 🧪 스위치(freeTest)가 ON이고, **이 화면에 관리자(대표님)로 들어와 있을 때만**
@@ -1643,20 +1804,19 @@ const FT=(function(){
     return String(t==null?'':t).replace(/<[^>]*>/g,' ').replace(/[*#_`>|~^]/g,'')
       .replace(/\[[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();
   }
-  function speak(text, gender, done){
-    const t=clean(text);
-    if(!t || !window.speechSynthesis){ if(done) done(); return false; }
-    try{
-      window.speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(t);
-      u.lang='ko-KR'; u.rate=1.04; u.pitch=(gender==='male')?0.86:1.08;
-      const v=pickVoice(gender); if(v) u.voice=v;
-      u.onend=()=>{ if(done) done(); }; u.onerror=()=>{ if(done) done(); };
-      window.speechSynthesis.speak(u);
-      return true;
-    }catch(e){ if(done) done(); return false; }
-  }
-  function stopSay(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
+  /* 브라우저 음성은 위 makeTTS 가 맡습니다(제스처 unlock · cancel 뒤 55ms · 190자 분할 · watchdog) */
+  const TTS=makeTTS(pickVoice, function(msg){
+    try{ addSys(msg); }catch(e){}
+    try{ setState('listen', msg); }catch(e){}
+  }, clean);
+  try{
+    ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
+      document.addEventListener(ev, function(){ try{ if(on()) TTS.unlock(); }catch(e){} }, { passive:true, capture:true });
+    });
+  }catch(e){}
+  function speak(text, gender, done){ return TTS.say(text, (gender==='male')?'male':'female', done); }
+  function unlock(){ try{ return TTS.unlock(); }catch(e){ return false; } }
+  function stopSay(){ try{ TTS.stop(); }catch(e){} }
   function ask(q, extra){
     q=String(q||'').trim(); if(!q) return Promise.resolve('');
     f.hist.push({role:'user', text:q});
@@ -1734,6 +1894,7 @@ const FT=(function(){
   function start(){
     if(!isOpen()) openStudio({noVoice:true});
     f.want=true; f.busy=false;
+    try{ unlock(); }catch(e){}                    /* 🔊 이 클릭(제스처) 안에서 음성 잠금을 먼저 풉니다 */
     try{ if(RT.on) rtStop(); }catch(e){}
     addSys('🧪 무료 테스트 모드 — 일레븐랩스·실시간음성 0원');
     setState('listen','무료 테스트 모드 · 듣는 중…');
@@ -1750,7 +1911,8 @@ const FT=(function(){
     if(!on()){ try{ stop(); }catch(e){} }
   }
   return { on:on, flagOn:()=>!!f.flag, setFlag:setFlag, start:start, stop:stop, listen:listen,
-           ask:ask, speak:speak, stopSay:stopSay, heard:heard, supported:()=>!!f.SR };
+           ask:ask, speak:speak, stopSay:stopSay, heard:heard, unlock:unlock,
+           ttsStats:()=>TTS.stats(), supported:()=>!!f.SR };
 })();
 try{ window.__studioFT=FT; }catch(e){}
 const RT={
