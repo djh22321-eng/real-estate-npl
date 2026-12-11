@@ -4,7 +4,7 @@
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v24';
+const CACHE = 'llano-ceo-v25';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',

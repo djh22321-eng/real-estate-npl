@@ -3898,7 +3898,10 @@ body.authed .aiorb{display:block}
 .orb-hide.closing{opacity:0!important;transition:opacity .3s ease!important;pointer-events:none}
 /* 비서가 떠 있는 동안 본문 아래 여백 — 맨 아래 글씨·버튼까지 스크롤해 볼 수 있게 */
 body.authed main{padding-bottom:110px}
-@media(max-width:900px){body.authed main{padding-bottom:180px}}
+@media(max-width:900px){body.authed main{padding-bottom:200px}
+  .aiorb{width:62px!important;height:62px!important}
+  .aiorb .orb-figure{height:76px;bottom:-8px}
+  .orb-hide{bottom:calc(132px + env(safe-area-inset-bottom))!important}}
 body.vs-open main{padding-bottom:min(92vh,860px)}
 @media(min-width:901px){body.vs-open main{padding-bottom:240px}}
 .aiorb .orb-lamp{position:absolute;left:50%;bottom:8px;width:118px;height:30px;transform:translateX(-50%);border-radius:50%;
