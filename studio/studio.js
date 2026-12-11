@@ -1999,7 +1999,7 @@ function rtEvent(ev){
   }
   if(t==='input_audio_buffer.speech_started'){
     try{ EL.stop(); }catch(e){}          /* 끼어들면 성우 목소리도 바로 멈춤 */
-    try{ if(RT.speaking) rtSend({type:'response.cancel'}); }catch(e){}   /* 서버 응답도 즉시 취소 — 자유로운 끼어들기 */
+    try{ if(RT.active) rtSend({type:'response.cancel'}); }catch(e){}   /* 서버 응답도 즉시 취소 — 자유로운 끼어들기 */
     if(RT.speaking){
       if(RT.mode==='ws') rtStopPlay();
       else { try{ if(RT.audio) RT.audio.muted=true; }catch(e){} }
@@ -2065,7 +2065,8 @@ function rtDone(ev){
   try{ rtAudioGate(true); }catch(e){}
   RT.active=false;
   RT.speaking=false; speaking=false;
-  try{ rtAudioGate(!EL.usable()); }catch(e){}
+  /* 성우를 쓸 수 없을 때만 OpenAI 음성을 되살립니다(쓸 수 있으면 계속 잠금) */
+  try{ if(!EL.usable()) rtAudioGate(false); }catch(e){}
   const outputs=Array.isArray(r.output)?r.output:[];
   const calls=outputs.filter(o=>o && o.type==='function_call');
   if(calls.length){
