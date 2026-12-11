@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211sec2';
+  var CSS_HREF = 'studio/studio.css?v=20261211sec3';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -2842,6 +2842,11 @@ function clearBackdata(){
 $('#orb').addEventListener('click',()=>{ try{ EL.unlock(); }catch(e){} try{ RT.prewarm(); }catch(e){} openStudio(); });
 $('#closeBtn').onclick=()=>minimize('button');
 /* 비서 숨기기 — 라벨이 붙은 원클릭. 누르면 요술 램프 줌아웃으로 사라지고 부르기 버튼으로 접힙니다. */
+/* 2026-12-11 — [비서 숨기기 ✕] 를 상단 바에서 말풍선 머리(비서 옆)로 옮깁니다 — 한 손으로 바로 누르게 */
+try {
+  var _hb0 = $('#hideBtn'), _bh0 = $('#bubble .bb-head');
+  if (_hb0 && _bh0) { _bh0.appendChild(_hb0); _hb0.classList.add('inhead'); }
+} catch (e) {}
 $('#hideBtn').onclick=(e)=>{ if(e) e.stopPropagation(); touch(); minimize('button'); };
 /* 자료 지우기 — 위성 지도·브리핑 카드만 접습니다(실장님은 그대로). 상단 바와 위성 패널 두 곳에서 부를 수 있습니다. */
 if($('#clearBtn')) $('#clearBtn').onclick=(e)=>{ if(e) e.stopPropagation(); touch(); clearBackdata(); };
