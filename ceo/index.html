@@ -3924,8 +3924,8 @@ body.sheet-open .aiorb,body.sheet-open .orb-hide,body.sheet-open .orb-restore{di
 /* 비서 숨기기 ✕ / 다시 부르기 */
 .orb-hide{display:none;position:fixed;right:calc(26px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));z-index:127;
   border:1px solid #C6E7F7;background:rgba(255,255,255,.94);color:#0E7490;border-radius:99px;padding:4px 9px;font:inherit;
-  font-size:9.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(2,60,110,.12);white-space:nowrap}
-.orb-hide:hover{background:#fff}
+  font-size:9.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(2,60,110,.12);white-space:nowrap;opacity:.86}
+.orb-hide:hover{background:#fff;opacity:1}
 body.authed .orb-hide{display:inline-flex;align-items:center;gap:3px}
 body.orb-hidden .aiorb,body.orb-hidden .orb-hide{display:none !important}
 .orb-restore{display:none;position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:126;
@@ -4020,7 +4020,7 @@ body.authed.orb-hidden .orb-restore{display:inline-flex;align-items:center;gap:5
 .vs-quick button:active{transform:scale(.96);background:rgba(14,165,233,.28)}
 .vs-foot{display:flex;align-items:center;gap:8px;margin-top:auto}
 .vs-sugg{font-size:9.8px;line-height:1.45;color:#8FB6D2;min-width:0;flex:1 1 auto}
-@media(max-width:430px){ .vs-sugg{display:none} }
+@media(max-width:430px){ .vs-sugg{display:none} .vs-who{display:none} }
 .vs-wake{flex:none;border:1px solid rgba(52,211,153,.38);background:rgba(52,211,153,.12);color:#A7F3D0;border-radius:11px;
   padding:8px 9px;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap}
 .vs-wake[aria-pressed="false"]{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#8FB6D2}
