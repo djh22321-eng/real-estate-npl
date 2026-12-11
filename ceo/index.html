@@ -4046,6 +4046,15 @@ body.authed.orb-hidden .orb-restore{display:inline-flex;align-items:center;gap:5
 .vs-end{flex:none;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#EAF6FF;border-radius:11px;
   padding:8px 11px;font-size:11px;font-weight:900;cursor:pointer}
 .vs-end:active{transform:scale(.97)}
+/* 🧪 무료 테스트 모드 — 글로 묻기 (2026-12-11) */
+.vs-ft{display:flex;gap:7px;margin-top:8px}
+.vs-ft input{flex:1 1 auto;min-width:0;border:1px solid rgba(147,197,253,.38);background:rgba(255,255,255,.07);
+  color:#EAF6FF;border-radius:11px;padding:9px 11px;font-size:12px;outline:none}
+.vs-ft input::placeholder{color:#8FB6D2}
+.vs-ft button{flex:none;border:1px solid rgba(147,197,253,.5);background:rgba(59,130,246,.28);color:#EAF6FF;
+  border-radius:11px;padding:9px 13px;font-size:12px;font-weight:900;cursor:pointer}
+.ftline label em{color:#7FD7FF}
+.anote.ft-on{color:#7FD7FF;font-weight:800}
 body[data-theme] .vs-body .vlog{background:transparent}
 @media(max-width:760px){
   .vstudio{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));
@@ -5527,6 +5536,11 @@ body.authed .wakebar.on{display:flex}
 
       <div data-apanel="switch">
         <div class="agrp">
+          <h4>🧪 무료 테스트 모드</h4>
+          <div class="f ftline"><label>4사 무료 테스트 모드<em>일레븐랩스 · 실시간음성 0원</em></label><button class="sw" data-aft="freeTest" type="button" role="switch" aria-checked="false"><i></i></button></div>
+          <p class="anote">ON일 때는 관리자(대표님) 화면과 관제실만 0원 무료 음성으로 테스트되며, 일반·유료 손님에게는 계속 일레븐랩스 성우 목소리가 나갑니다. 성우 목소리 점검이 필요할 때만 OFF로 끄세요.</p>
+        </div>
+        <div class="agrp">
           <h4>3사 운영 스위치</h4>
           <div class="f"><label>라노 부동산 가입 팝업<em>홈페이지를 열 때 뜨는 정회원 안내</em></label><button class="sw" data-asw="popup" type="button" role="switch" aria-checked="true"><i></i></button></div>
           <div class="f"><label>명운사주 1:1 상담 예약<em>끄면 새 예약 접수를 받지 않습니다</em></label><button class="sw" data-asw="booking" type="button" role="switch" aria-checked="true"><i></i></button></div>
@@ -5648,6 +5662,13 @@ body.authed .wakebar.on{display:flex}
       </div>
 
       <div data-apanel="avatar" hidden>
+        <div class="agrp" id="ftBox">
+          <h4>🧪 4사 무료 테스트 모드 (일레븐랩스·실시간음성 0원)</h4>
+          <div class="f"><label class="full" style="grid-column:1/-1">무료 테스트 음성<em>관리자(대표님) 화면만 0원 · 손님은 실제 성우</em></label>
+            <button class="sw" data-aft="freeTest" type="button" role="switch" aria-checked="false"><i></i></button></div>
+          <p class="anote">ON일 때는 관리자(대표님) 화면과 관제실만 0원 무료 음성으로 테스트되며, 일반·유료 손님에게는 계속 일레븐랩스 성우 목소리가 나갑니다. 성우 목소리 점검이 필요할 때만 OFF로 끄세요.</p>
+          <p class="anote" id="ftNote">서버 상태 확인 중…</p>
+        </div>
         <div class="agrp">
           <h4>🌤️ AI 비서 · 얼굴과 목소리</h4>
           <p class="anote">다섯 비서(서지윤 · 하은 · 수아 · 김도현 · 민준) 중에서 사이트마다 얼굴과 성우 목소리를 고릅니다. <b>적용</b>을 누르면 서버에 저장되고, 관제실 비서는 바로 그 모습과 목소리로 바뀝니다.</p>
@@ -5744,6 +5765,10 @@ body.authed .wakebar.on{display:flex}
       <span class="vs-sugg" id="vSugg">“오늘 매출 알려줘” · “인천 1억대 경매” · “용인 천리 975-1 내비” · “들어가 있어”</span>
       <button class="vs-wake" id="vsWake" type="button" aria-pressed="true" title="접힌 상태에서 “자연아”로 부르기">🎙 호출어 ON</button>
       <button class="vs-end" id="vEnd" type="button">연결 종료</button>
+    </div>
+    <div class="vs-ft" id="ftInputRow" hidden>
+      <input id="ftInput" type="text" autocomplete="off" placeholder="글로 물어보기 — 무료 테스트 모드">
+      <button id="ftSend" type="button">보내기</button>
     </div>
   </div>
 </div>
@@ -9091,6 +9116,148 @@ body.authed .wakebar.on{display:flex}
 
 /* ══════════ 운전 음성 비서 (OpenAI Realtime + 함수 호출) ══════════ */
   var V = { on:false, connecting:false, pc:null, dc:null, mic:null, audio:null, token:'', greeted:false, toolBusy:false, startedAt:0, ending:false, mode:'', ws:null, wsMic:null, wsCtx:null, wsProc:null, outCtx:null, playAt:0, playing:[] };
+
+  /* ══════════ 🧪 4사 무료 테스트 모드 — 0원 음성 (2026-12-11) ══════════
+     관제실 🧪 스위치가 ON이면, 이 화면(대표님 전용)은 일레븐랩스(/ai/tts-el)와
+     OpenAI 실시간음성(/ai/realtime-session·/ai/realtime-sdp)을 **한 번도 부르지 않고**
+     브라우저 음성인식 + 브라우저 음성(speechSynthesis) + /ai/test-chat 만으로 대화합니다.
+     · 관제실은 대표님 전용 화면이라 ON이면 무조건 무료 모드입니다.
+     · 라노·명운사주·라노마켓은 그 화면에 **관리자로 들어온 경우에만** 이 모드를 씁니다.
+       일반·유료 손님은 스위치가 켜져 있어도 실제 성우 목소리·실시간음성이 그대로 나갑니다. */
+  var FT = (function () {
+    var f = { flag:false, rec:null, want:false, busy:false, hist:[], starts:0 };
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function isAdmin(){ return true; }                 /* 관제실 = 대표님 전용 */
+    function on(){ return !!f.flag && isAdmin(); }
+    function pickVoice(gender){
+      try {
+        var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+        var ko = vs.filter(function (v) { return /^ko/i.test(v.lang || ''); });
+        if (!ko.length) return null;
+        var male = gender === 'male';
+        var hint = male ? /(male|\uB0A8|Minsu|Gook|InJoon|BongJin)/i : /(female|\uC5EC|Yuna|Sora|Jini|SunHi|Heami)/i;
+        for (var i = 0; i < ko.length; i++) if (hint.test(ko[i].name || '')) return ko[i];
+        return ko[male && ko.length > 1 ? ko.length - 1 : 0];
+      } catch (e) { return null; }
+    }
+    function clean(text){
+      return String(text == null ? '' : text).replace(/<[^>]*>/g, ' ').replace(/[*#_`>|~^]/g, '')
+        .replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function speak(text, gender, done){
+      var t = clean(text);
+      if (!t || !window.speechSynthesis){ if (done) done(); return false; }
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(t);
+        u.lang = 'ko-KR'; u.rate = 1.04; u.pitch = gender === 'male' ? 0.86 : 1.08;
+        var v = pickVoice(gender); if (v) u.voice = v;
+        u.onend = function (){ if (done) done(); };
+        u.onerror = function (){ if (done) done(); };
+        window.speechSynthesis.speak(u);
+        return true;
+      } catch (e) { if (done) done(); return false; }
+    }
+    function stopSay(){ try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+    function ask(q){
+      q = String(q || '').trim(); if (!q) return Promise.resolve('');
+      f.hist.push({ role:'user', text:q });
+      vSetStatus('spk', '생각하고 있어요…', '무료 테스트 모드 · 0원');
+      return fetch(API + '/ai/test-chat', {
+        method:'POST', cache:'no-store', credentials:'omit', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ site:'ceo', plan:'admin', message:q, history:f.hist.slice(-8), contextText: voiceContext() })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) {
+          var rep = (d && d.ok && d.reply) ? String(d.reply) : '';
+          if (!rep) throw new Error((d && (d.message || d.error)) || '무료 대화에 연결하지 못했습니다');
+          f.hist.push({ role:'assistant', text:rep });
+          return rep;
+        });
+    }
+    function afterReply(){
+      if (!on() || !ASS.open) return;
+      f.busy = false;
+      vSetStatus('lis', '듣는 중…', '무료 테스트 모드 · 말씀하세요');
+      setTimeout(function(){ if (on() && !f.busy) listen(); }, 260);
+    }
+    function voiceAsk(q){
+      var t = String(q || '').trim(); if (!t) return;
+      vLog('me', t);
+      f.busy = true;
+      ask(t).then(function (rep) {
+        vLog('ai', rep);
+        speak(rep, (AIAV.cur && AIAV.cur.gender) || 'female', afterReply);
+      }).catch(function (e) {
+        vLog('ai', '무료 테스트 모드에서 답을 만들지 못했습니다 · ' + ((e && e.message) || ''));
+        vSetStatus('err', '무료 테스트 연결 실패', '스위치를 끄면 실제 성우 목소리로 돌아갑니다');
+        f.busy = false;
+      });
+    }
+    function listen(){
+      if (!on() || f.busy || !ASS.open) return;
+      if (!SR){
+        vSetStatus('lis', '글로 물어보세요', '이 브라우저는 말로 듣기가 안 됩니다');
+        return;
+      }
+      try { if (f.rec){ f.want = false; f.rec.stop(); f.rec = null; } } catch (e) {}
+      var rec;
+      try { rec = new SR(); } catch (e) { return; }
+      f.rec = rec; f.want = true;
+      rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+      rec.onresult = function (ev) {
+        var txt = '';
+        try { txt = String(ev.results[ev.resultIndex][0].transcript || '').trim(); } catch (e) {}
+        if (!txt) return;
+        try { rec.stop(); } catch (e) {}
+        f.want = false;
+        voiceAsk(txt);
+      };
+      rec.onerror = function (ev) {
+        var er = ev && ev.error;
+        if (er === 'not-allowed' || er === 'service-not-allowed'){
+          f.want = false;
+          vLog('sys', '마이크 권한이 막혀 있어요 · 주소창 옆 자물쇠에서 허용하시면 말로 대화할 수 있고, 아래 입력칸에 글로 물어보셔도 됩니다');
+          vSetStatus('lis', '글로 물어보세요', '무료 테스트 모드 · 0원');
+        }
+      };
+      rec.onend = function () {
+        if (f.rec === rec) f.rec = null;
+        if (f.want && on() && !f.busy && ASS.open) setTimeout(function(){ if (f.want && !f.busy && on()) listen(); }, 300);
+      };
+      try { rec.start(); vSetStatus('lis', '듣는 중…', '무료 테스트 모드 · 말씀하세요'); }
+      catch (e) { f.want = false; }
+    }
+    function start(){
+      f.starts += 1;
+      f.want = true; f.busy = false;
+      try { if (V.on || V.connecting) closeVoice(); } catch (e) {}
+      vClearLog();
+      vLog('sys', '🧪 무료 테스트 모드 — 일레븐랩스·실시간음성 0원으로 대화합니다');
+      if (!SR){
+        vSetStatus('lis', '글로 물어보세요', '이 브라우저는 말로 듣기가 안 됩니다');
+        return;
+      }
+      listen();
+    }
+    function stop(){
+      f.want = false; f.busy = false;
+      try { if (f.rec){ var r = f.rec; f.rec = null; r.stop(); } } catch (e) {}
+      stopSay();
+      vSetStatus('lis', '무료 테스트 모드', '스위치를 끄면 실제 성우 목소리로 돌아갑니다');
+    }
+    function setFlag(v){
+      f.flag = !!v;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-aft="freeTest"]'), function (b) {
+        b.setAttribute('aria-checked', f.flag ? 'true' : 'false');
+        b.classList.toggle('on', f.flag);
+      });
+      var row = document.getElementById('ftInputRow'); if (row) row.hidden = !on();
+      if (!on()){ try { stop(); } catch (e) {} }
+    }
+    return { on:on, flagOn:function(){ return !!f.flag; }, setFlag:setFlag, start:start, stop:stop,
+             listen:listen, ask:ask, voiceAsk:voiceAsk, speak:speak, stopSay:stopSay, supported:function(){ return !!SR; } };
+  })();
+  window.__ceoFT = FT;
   function vEl(id){ return document.getElementById(id); }
   function vSetStatus(kind, main, hint){
     var lay = vEl('vlay'); if (!lay) return;
@@ -9287,6 +9454,8 @@ body.authed .wakebar.on{display:flex}
 
   function vStart(){
     if (V.connecting) return;
+    /* 🧪 무료 테스트 모드(대표님 화면) — 실시간음성 세션을 열지 않고 브라우저 음성으로 */
+    if (FT.on()){ try { FT.start(); } catch (e){} return; }
     if (V.on){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
     V.connecting = true; V.greeted = false; V.ending = false;
     var wdStart = Date.now();
@@ -9472,7 +9641,7 @@ body.authed .wakebar.on{display:flex}
   var EL = (function () {
     var s = { on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false,
               actx:null, an:null, cur:null, buf8:null, onFail:null, gender:'female', voice:'miri' };
-    function usable(){ return !!s.on && Date.now() >= s.until; }
+    function usable(){ return !!s.on && Date.now() >= s.until && !(window.__ceoFT && window.__ceoFT.on()); }
     function ctx(){
       if (s.actx) return s.actx;
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -9905,6 +10074,7 @@ body.authed .wakebar.on{display:flex}
     V._bubble = null; V._text = '';
     var lay = vEl('vlay'); if (lay) lay.hidden = true;
     document.body.classList.remove('voicing');
+    try { FT.stop(); } catch (e){}
   }
   /* 2026-12-11: 전체 화면 오버레이 → 3D 가상 스튜디오 패널로 줌인 */
   function openVoice(){
@@ -12606,7 +12776,7 @@ var BP = (function(){
       faceUrl:'../studio/img/face_caster_m1.jpg', videoUrl:'../studio/img/cut_caster_m1.webm', posterUrl:'../studio/img/cut_caster_m1.png' }
   ];
   var AIAV_DEF = { llano:'jiyoon', saju:'jiyoon', market:'jiyoon', ceo:'jiyoon' };
-  var AIAV = { personas:[], sites: Object.assign({}, AIAV_DEF), cur:null, loaded:false, sel:'jiyoon', dirty:false };
+  var AIAV = { personas:[], sites: Object.assign({}, AIAV_DEF), cur:null, loaded:false, sel:'jiyoon', dirty:false, freeTest:false };
   var AIAV_LABEL = { llano:'라노', saju:'명운사주', market:'라노마켓', ceo:'관제실' };
 
   function aiavPersona(id){
@@ -12656,7 +12826,9 @@ var BP = (function(){
         if (!d || d.ok !== true) throw new Error('cfg');
         AIAV.personas = (d.personas && d.personas.length) ? d.personas : AIAV_FALLBACK;
         AIAV.sites = Object.assign({}, AIAV_DEF, d.sites || {});
+        AIAV.freeTest = d.freeTest === true;
         AIAV.loaded = true;
+        try { FT.setFlag(AIAV.freeTest); } catch (e) {}
         aiavApplyConsole(AIAV.sites.ceo, true);
         aiavPaint();
         return AIAV;
@@ -12698,6 +12870,7 @@ var BP = (function(){
       if (el){ el.textContent = aiavName(AIAV.sites[k]); el.classList.toggle('on', true); }
     });
     aiavPreview(AIAV.sel);
+    aiavFtNote();
     if (AIAV.loaded && !AIAV.dirty) aiavNote('서버에 저장된 비서입니다 · 바꾼 뒤 「적용」을 누르세요');
   }
   function aiavPick(site, pid){
@@ -12716,6 +12889,8 @@ var BP = (function(){
   }
   function aiavListen(){
     var p = aiavPersona(AIAV.sel); if (!p) return;
+    /* 🧪 무료 테스트 모드에서는 일레븐랩스(/ai/tts-el) 대신 브라우저 음성으로 들려드립니다 */
+    if (FT.on()){ FT.speak('안녕하세요, ' + p.name + '입니다. 오늘 하루는 어떠셨어요? 편하게 말씀해 주세요.', p.gender); return; }
     var b = document.getElementById('avListen');
     var old = b ? b.textContent : '';
     if (b){ b.disabled = true; b.textContent = '🔊 준비 중…'; }
@@ -12762,6 +12937,48 @@ var BP = (function(){
     AIAV.sites = Object.assign({}, AIAV_DEF); AIAV.dirty = true; AIAV.sel = AIAV.sites.ceo;
     aiavPaint();
     aiavNote('기본값(서지윤)으로 되돌렸습니다 · 「적용」을 눌러 저장하세요');
+  }
+
+  /* ══════════ 🧪 4사 무료 테스트 모드 스위치 (2026-12-11) ══════════
+     · 서버 /ai/assistant-config 의 freeTest 한 칸을 켜고 끕니다(관리자 PIN 필요).
+     · ON: 관제실과 관리자(대표님)로 들어온 화면만 0원 무료 음성으로 시험합니다.
+       일반·유료 손님 화면은 스위치와 상관없이 실제 일레븐랩스 성우 목소리로 나갑니다. */
+  function aiavFtNote(){
+    var el = document.getElementById('ftNote'); if (!el) return;
+    el.textContent = AIAV.freeTest
+      ? '지금 ON — 관제실과 관리자 화면은 브라우저 무료 음성(0원)으로 동작합니다. 일반·유료 손님에게는 계속 일레븐랩스 성우 목소리가 나갑니다.'
+      : '지금 OFF — 네 사이트 모두 실제 일레븐랩스 성우 목소리로 동작합니다.';
+    el.className = 'anote' + (AIAV.freeTest ? ' ft-on' : '');
+  }
+  function aiavFreeTest(want){
+    if (!PIN){ toast('PIN으로 들어온 뒤에 바꿀 수 있습니다'); try { FT.setFlag(AIAV.freeTest); } catch (e){} return; }
+    var on = !!want;
+    var btns = document.querySelectorAll('[data-aft="freeTest"]');
+    Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+    try { FT.setFlag(on); } catch (e) {}          /* 화면은 먼저 바뀌고, 저장에 실패하면 되돌립니다 */
+    fetch(API + '/ai/assistant-config', {
+      method:'POST', cache:'no-store', credentials:'omit',
+      headers:{ 'Content-Type':'application/json', 'X-Admin-Pin': PIN },
+      body: JSON.stringify({ freeTest: on })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.ok !== true) throw new Error((d && (d.message || d.error)) || ('저장 실패(' + r.status + ')'));
+        return d;
+      });
+    }).then(function (d) {
+      AIAV.freeTest = d.freeTest === true;
+      try { FT.setFlag(AIAV.freeTest); } catch (e) {}
+      aiavFtNote();
+      toast(AIAV.freeTest
+        ? '🧪 무료 테스트 모드를 켰습니다 · 관제실·관리자 화면만 0원, 손님은 실제 성우'
+        : '실제 성우 목소리로 돌아왔습니다');
+      if (AIAV.freeTest && ASS.open && !V.on){ try { vStart(); } catch (e) {} }
+    }).catch(function (e) {
+      try { FT.setFlag(AIAV.freeTest); } catch (e2) {}
+      toast('바꾸지 못했습니다 · ' + ((e && e.message) || 'PIN·연결을 확인해 주세요'));
+    }).then(function () {
+      Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+    });
   }
 
   /* 비서 숨기기 ✕ / 다시 부르기 */
@@ -13018,6 +13235,23 @@ var BP = (function(){
     if (avA) avA.addEventListener('click', aiavApply);
     var avD = document.getElementById('avDefault');
     if (avD) avD.addEventListener('click', aiavDefault);
+    /* 🧪 4사 무료 테스트 모드 스위치 — 두 곳(통합 스위치·AI 비서 탭)의 스위치가 같이 움직입니다 */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-aft="freeTest"]'), function (b) {
+      b.addEventListener('click', function () { aiavFreeTest(!AIAV.freeTest); });
+    });
+    var ftSend = document.getElementById('ftSend'), ftInput = document.getElementById('ftInput');
+    if (ftSend) ftSend.addEventListener('click', function () {
+      var v = ftInput ? String(ftInput.value || '') : '';
+      if (ftInput) ftInput.value = '';
+      if (!String(v).trim()) return;
+      if (!ASS.open) expandAssistant(true);
+      try { FT.voiceAsk(v); } catch (e) {}
+    });
+    if (ftInput) ftInput.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      if (ftSend) ftSend.click();
+    });
     /* 첫 터치 뒤부터는 비용 없는 호출어 대기(“자연아”)를 켜 둡니다 (마이크 권한을 이미 허용한 경우) */
     document.addEventListener('click', function(){ if (authed) wakeKick(); }, { passive:true });
     var min = document.getElementById('vsMin');

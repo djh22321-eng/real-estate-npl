@@ -124,6 +124,8 @@ let who='female';
       fetch(apiBase() + '/ai/assistant-config', { cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          /* 🧪 무료 테스트 모드 스위치(서버) — 관리자로 들어온 경우에만 아래에서 실제 적용됩니다 */
+          try { FT.setFlag(!!(d && d.freeTest)); } catch (e) {}
           if (!d || !d.ok || !d.updatedAt) return;      /* 관제실에서 저장한 적이 없으면 사이트 기본 그대로 */
           var want = String((d.sites || {}).llano || '');
           var list = d.personas || [], p = null;
@@ -1354,7 +1356,7 @@ const EL=(function(){
   const s={ on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false, tok:0,
             actx:null, an:null, cur:null, playRes:null, buf8:null, onFail:null, gender:'female',
             says:0, plays:0, lastErr:'', ahead:2, first:false, primed:new Map(), lastPlay:0 };
-  function usable(){ return !!s.on && Date.now()>=s.until; }
+  function usable(){ return !!s.on && Date.now()>=s.until && !(window.__studioFT && window.__studioFT.on()); }
   function gender(){ try{ return whoInfo().voice==='male'?'male':'female'; }catch(e){ return 'female'; } }
   function ctx(){
     if(s.actx) return s.actx;
@@ -1613,6 +1615,155 @@ const URL_HAS_ADMIN=(function(){
   try{ return /[?&]admin=1(&|$)/.test(location.search) || /[?&]admin=1$/.test(location.hash); }catch(e){ return false; }
 })();
 const ADMIN={ on:false, pin:'' };
+
+/* ════════════════════════════════════════════════════════════════════
+   🧪 4사 무료 테스트 모드 — 0원 음성 (2026-12-11)
+   · 관제실 🧪 스위치(freeTest)가 ON이고, **이 화면에 관리자(대표님)로 들어와 있을 때만**
+     일레븐랩스(/ai/tts-el)와 OpenAI 실시간음성(/ai/realtime-session·/ai/realtime-sdp)을
+     한 번도 부르지 않고 브라우저 음성인식 + 브라우저 음성 + /ai/test-chat 으로 대화합니다.
+   · 일반·유료 손님은 스위치가 켜져 있어도 그대로 실제 성우 목소리·실시간음성이 나갑니다.
+   ════════════════════════════════════════════════════════════════════ */
+const FT=(function(){
+  const f={ flag:false, rec:null, want:false, busy:false, hist:[],
+            SR: window.SpeechRecognition || window.webkitSpeechRecognition };
+  function isAdmin(){ try{ return !!ADMIN.on; }catch(e){ return false; } }
+  function on(){ return !!f.flag && isAdmin(); }
+  function pickVoice(gender){
+    try{
+      const vs=window.speechSynthesis? window.speechSynthesis.getVoices():[];
+      const ko=vs.filter(v=>/^ko/i.test(v.lang||''));
+      if(!ko.length) return null;
+      const male=gender==='male';
+      const hint=male? /(male|남|Minsu|Gook|InJoon|BongJin)/i : /(female|여|Yuna|Sora|Jini|SunHi|Heami)/i;
+      for(let i=0;i<ko.length;i++) if(hint.test(ko[i].name||'')) return ko[i];
+      return ko[male&&ko.length>1? ko.length-1:0];
+    }catch(e){ return null; }
+  }
+  function clean(t){
+    return String(t==null?'':t).replace(/<[^>]*>/g,' ').replace(/[*#_`>|~^]/g,'')
+      .replace(/\[[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function speak(text, gender, done){
+    const t=clean(text);
+    if(!t || !window.speechSynthesis){ if(done) done(); return false; }
+    try{
+      window.speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(t);
+      u.lang='ko-KR'; u.rate=1.04; u.pitch=(gender==='male')?0.86:1.08;
+      const v=pickVoice(gender); if(v) u.voice=v;
+      u.onend=()=>{ if(done) done(); }; u.onerror=()=>{ if(done) done(); };
+      window.speechSynthesis.speak(u);
+      return true;
+    }catch(e){ if(done) done(); return false; }
+  }
+  function stopSay(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
+  function ask(q, extra){
+    q=String(q||'').trim(); if(!q) return Promise.resolve('');
+    f.hist.push({role:'user', text:q});
+    return fetch(apiBase()+'/ai/test-chat',{
+      method:'POST', cache:'no-store', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify(Object.assign({ site:'llano', plan: isAdmin()?'admin':'guest',
+        message:q, history:f.hist.slice(-8), contextText: rtContextText() }, extra||{}))
+    }).then(r=>r.json().catch(()=>({}))).then(d=>{
+      const rep=(d&&d.ok&&d.reply)? String(d.reply):'';
+      if(!rep) throw new Error((d&&(d.message||d.error))||'무료 대화에 연결하지 못했습니다');
+      f.hist.push({role:'assistant', text:rep});
+      return rep;
+    });
+  }
+  function looksLikeWork(t){
+    if(commandOf(t)) return true;
+    return /(경매|공매|시세|실거래|권리분석|감정가|최저가|입찰|리포트|PDF|프린트|저장|내비|전화|노래|음악|들어가)/.test(t) ||
+           (/(시|도)\s*\S*(구|군)|(동|읍|면|리)\s*\d|\d+-\d+/.test(t));
+  }
+  function reply(t, gender){
+    setState('think','답하고 있습니다…');
+    ask(t).then(rep=>{
+      setMode('greet'); cutOn();
+      return typeLine(rep).then(()=>{ setState('listen','다음 질문을 기다리고 있어요'); });
+    }).then(()=>{ /* speak after type */ })
+    .catch(e=>{
+      setState('listen','무료 테스트 모드 오류 · 다시 말씀해 주시거나 글로 물어보세요');
+      addSys('무료 대화 오류: '+((e&&e.message)||''));
+    });
+  }
+  function heard(txt){
+    const t=String(txt||'').trim(); if(!t) return;
+    addMe(t);
+    if(looksLikeWork(t)){
+      /* 주소·경매·프린트 같은 실제 조회는 기존 무료 조회 흐름을 그대로 씁니다(비용 0) */
+      f.busy=true;
+      Promise.resolve(handleAsk(t)).then(()=>{
+        const b=document.getElementById('bbTxt');
+        const s=b? String(b.textContent||'').trim():'';
+        if(s) speak(s, whoInfo().voice, ()=>{ f.busy=false; listen(); });
+        else { f.busy=false; listen(); }
+      }).catch(()=>{ f.busy=false; listen(); });
+      return;
+    }
+    f.busy=true;
+    setState('think','답하고 있습니다…');
+    ask(t).then(rep=>{
+      setMode('greet'); cutOn();
+      typeLine(rep).then(()=>{ speak(rep, whoInfo().voice, ()=>{ f.busy=false; listen(); }); });
+    }).catch(e=>{
+      setState('listen','무료 테스트 모드 오류 · 다시 말씀해 주시거나 글로 물어보세요');
+      addSys('무료 대화 오류: '+((e&&e.message)||''));
+      f.busy=false;
+    });
+  }
+  function listen(){
+    if(!on() || f.busy || !isOpen()) return;
+    if(!f.SR){ setState('listen','글로 물어보세요 (이 브라우저는 말로 듣기가 안 됩니다)'); return; }
+    try{ if(f.rec){ f.want=false; f.rec.stop(); f.rec=null; } }catch(e){}
+    let rec;
+    try{ rec=new f.SR(); }catch(e){ return; }
+    f.rec=rec; f.want=true;
+    rec.lang='ko-KR'; rec.continuous=true; rec.interimResults=false; rec.maxAlternatives=1;
+    rec.onresult=(ev)=>{
+      let txt='';
+      try{ txt=String(ev.results[ev.resultIndex][0].transcript||'').trim(); }catch(e){}
+      if(!txt) return;
+      try{ rec.stop(); }catch(e){}
+      f.want=false;
+      heard(txt);
+    };
+    rec.onerror=(ev)=>{
+      const er=ev&&ev.error;
+      if(er==='not-allowed' || er==='service-not-allowed'){
+        f.want=false;
+        addSys('마이크 권한이 막혀 있어요 · 주소창 옆 자물쇠에서 허용하거나 아래 입력칸에 글로 물어보세요');
+      }
+    };
+    rec.onend=()=>{
+      if(f.rec===rec) f.rec=null;
+      if(f.want && on() && !f.busy && isOpen()) setTimeout(()=>{ if(f.want && !f.busy && on()) listen(); }, 300);
+    };
+    try{ rec.start(); setState('listen','무료 테스트 모드 · 듣는 중… 말씀하세요'); }
+    catch(e){ f.want=false; }
+  }
+  function start(){
+    if(!isOpen()) openStudio({noVoice:true});
+    f.want=true; f.busy=false;
+    try{ if(RT.on) rtStop(); }catch(e){}
+    addSys('🧪 무료 테스트 모드 — 일레븐랩스·실시간음성 0원');
+    setState('listen','무료 테스트 모드 · 듣는 중…');
+    listen();
+  }
+  function stop(){
+    f.want=false; f.busy=false;
+    try{ if(f.rec){ const r=f.rec; f.rec=null; r.stop(); } }catch(e){}
+    stopSay();
+    setState('listen','무료 테스트 모드');
+  }
+  function setFlag(v){
+    f.flag=!!v;
+    if(!on()){ try{ stop(); }catch(e){} }
+  }
+  return { on:on, flagOn:()=>!!f.flag, setFlag:setFlag, start:start, stop:stop, listen:listen,
+           ask:ask, speak:speak, stopSay:stopSay, heard:heard, supported:()=>!!f.SR };
+})();
+try{ window.__studioFT=FT; }catch(e){}
 const RT={
   on:false, connecting:false, mode:'', pc:null, dc:null, mic:null, audio:null,
   ws:null, wsCtx:null, wsProc:null, outCtx:null, playAt:0, playing:[],
@@ -1995,6 +2146,8 @@ function rtMic(){
 }
 /* 부르기 버튼을 누른 순간부터 세션 토큰·마이크·인사 음성을 미리 준비합니다. */
 function rtPrewarm(){
+  /* 🧪 무료 테스트 모드에서는 세션 토큰 자체를 미리 받지 않습니다 (실시간음성 0회) */
+  if(FT.on()) return;
   if(RT.on || RT.connecting) return;
   if(RT.prewarmP && Date.now()-RT.prewarmT<40000) return;
   RT.prewarmT=Date.now();
@@ -2006,6 +2159,8 @@ RT.prewarm=rtPrewarm;
 
 async function rtStart(opts){
   opts=opts||{};
+  /* 🧪 무료 테스트 모드(관리자 화면) — 실시간음성 세션을 열지 않고 브라우저 음성으로 */
+  if(FT.on()){ try{ FT.start(); return true; }catch(e){ return false; } }
   if(RT.on || RT.connecting) return RT.on;
   if(!rtSupported()){ rtNoVoiceNote(); return false; }
   if(!ADMIN.on && trialLeft()<=0){
@@ -2856,7 +3011,11 @@ if($('#cdRing')) $('#cdRing').style.strokeDasharray=String(CD);
 /* 입력 도크 */
 function submitDock(){
   const v=$('#askInput').value; $('#askInput').value='';
-  if(v && v.trim()) handleAsk(v); else if(!opened) openStudio(); else greet();
+  if(v && v.trim()){
+    /* 🧪 무료 테스트 모드에서는 글로 물어도 말로 한 것과 같이 처리합니다 */
+    if(FT.on()){ try{ FT.heard(v); return; }catch(e){} }
+    handleAsk(v);
+  } else if(!opened) openStudio(); else greet();
 }
 $('#send').onclick=submitDock;
 $('#askInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); submitDock(); } });
