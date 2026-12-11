@@ -3885,6 +3885,22 @@ body[data-theme] .avchip{background:#fff;border-color:#E3EEF7}
   -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 16px 24px rgba(2,60,110,.30));transition:opacity .22s,transform .22s}
 .aiorb:hover{opacity:1}
 body.authed .aiorb{display:block}
+/* 2026-12-11 — 숨기면 화면 구석에 작은 원형 '부르기' 버튼 하나만 (본문을 가리지 않게) */
+.aiorb{width:78px!important;height:78px!important;border-radius:50%!important;overflow:hidden;padding:0!important;
+  background:radial-gradient(circle at 50% 64%,rgba(56,189,248,.30),rgba(4,20,36,.94) 64%)!important;
+  border:1.5px solid rgba(125,211,252,.6)!important;
+  box-shadow:0 12px 28px -14px rgba(2,40,80,.75),0 0 26px -10px rgba(56,189,248,.55)!important}
+.aiorb .orb-name,.aiorb .orb-ring,.aiorb .orb-puff,.aiorb .orb-halo,.aiorb .orb-lamp{display:none!important}
+.aiorb .orb-figure{position:absolute;left:0;right:0;bottom:-8px;height:94px;transform-origin:50% 100%}
+/* 수납 — 부르기 버튼 쪽으로 빨려 들어가는 줌아웃(0.46초) 뒤에 숨깁니다 */
+.aiorb.closing{opacity:0!important;transform:scale(.06)!important;transform-origin:100% 100%!important;
+  transition:transform .46s cubic-bezier(.5,0,.75,0),opacity .34s ease!important;pointer-events:none}
+.orb-hide.closing{opacity:0!important;transition:opacity .3s ease!important;pointer-events:none}
+/* 비서가 떠 있는 동안 본문 아래 여백 — 맨 아래 글씨·버튼까지 스크롤해 볼 수 있게 */
+body.authed main{padding-bottom:110px}
+@media(max-width:900px){body.authed main{padding-bottom:180px}}
+body.vs-open main{padding-bottom:min(92vh,860px)}
+@media(min-width:901px){body.vs-open main{padding-bottom:240px}}
 .aiorb .orb-lamp{position:absolute;left:50%;bottom:8px;width:118px;height:30px;transform:translateX(-50%);border-radius:50%;
   background:radial-gradient(50% 50% at 50% 55%,rgba(56,189,248,.55),rgba(56,189,248,.12) 58%,rgba(56,189,248,0) 74%);
   box-shadow:0 0 30px 12px rgba(56,189,248,.20);animation:orbGlow 3.4s ease-in-out infinite}
@@ -3922,7 +3938,7 @@ body.assistant-open .aiorb{opacity:0;pointer-events:none;transform:scale(.7) tra
 /* 설정 창·모달이 열려 있을 때는 비서를 잠시 숨깁니다 */
 body.sheet-open .aiorb,body.sheet-open .orb-hide,body.sheet-open .orb-restore{display:none !important}
 /* 비서 숨기기 ✕ / 다시 부르기 */
-.orb-hide{display:none;position:fixed;right:calc(26px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));z-index:127;
+.orb-hide{display:none;position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));z-index:127;
   border:1px solid #C6E7F7;background:rgba(255,255,255,.94);color:#0E7490;border-radius:99px;padding:4px 9px;font:inherit;
   font-size:9.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(2,60,110,.12);white-space:nowrap;opacity:.86}
 .orb-hide:hover{background:#fff;opacity:1}
@@ -3936,7 +3952,7 @@ body.authed.orb-hidden .orb-restore{display:inline-flex;align-items:center;gap:5
   .aiorb{bottom:calc(114px + env(safe-area-inset-bottom));right:calc(4px + env(safe-area-inset-right));width:96px;height:132px;opacity:.93}
   .aiorb .orb-figure{height:110px}
   .aiorb .orb-name{font-size:9px;padding:1px 6px;bottom:-3px}
-  .orb-hide{bottom:calc(252px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right));font-size:8.5px;padding:3px 7px}
+  .orb-hide{bottom:calc(150px + env(safe-area-inset-bottom));right:calc(8px + env(safe-area-inset-right));font-size:8.5px;padding:3px 7px}
   .orb-restore{bottom:calc(128px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right))}
 }
 
@@ -12754,8 +12770,21 @@ var BP = (function(){
     upd();
   })();
   function orbHide(){
-    try { localStorage.setItem('ceo.orb.hidden.v1', '1'); } catch (e){}
-    orbPaint();
+    /* 2026-12-11 — 오브가 부르기 버튼 쪽으로 작아지며 빨려 들어간 뒤에 숨깁니다. */
+    var ob = document.getElementById('aiOrb'), hb = document.getElementById('orbHide');
+    try {
+      if (ob) ob.classList.add('closing');
+      if (hb) hb.classList.add('closing');
+      setTimeout(function(){
+        try { localStorage.setItem('ceo.orb.hidden.v1', '1'); } catch (e){}
+        if (ob) ob.classList.remove('closing');
+        if (hb) hb.classList.remove('closing');
+        orbPaint();
+      }, 470);
+    } catch (e) {
+      try { localStorage.setItem('ceo.orb.hidden.v1', '1'); } catch (e2){}
+      orbPaint();
+    }
     toast('비서를 숨겼습니다 · 오른쪽 아래 「🎙 자연」을 누르면 다시 나옵니다');
   }
   function orbRestore(){
@@ -12804,6 +12833,7 @@ var BP = (function(){
     lay.classList.remove('out');
     ASS.open = true;
     document.body.classList.add('assistant-open');
+    document.body.classList.add('vs-open');
     requestAnimationFrame(function(){ lay.classList.add('on'); });
     try { if (localStorage.getItem('ceo.wake.v1') === null) localStorage.setItem('ceo.wake.v1', '1'); } catch (e){}
     wakeStop();
@@ -12820,6 +12850,7 @@ var BP = (function(){
     lay.classList.remove('on'); lay.classList.add('out');
     setTimeout(function(){ if (!ASS.open){ lay.hidden = true; lay.classList.remove('out'); } }, 360);
     document.body.classList.remove('assistant-open');
+    document.body.classList.remove('vs-open');
     var v = vsEl('vsVideo'); if (v){ try { v.pause(); } catch (e){} }
     if (V.on){
       clearTimeout(ASS.timer);
