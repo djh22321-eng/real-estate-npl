@@ -1,10 +1,10 @@
-/* 라노 CEO 관제실 — 서비스 워커 (v14 · 2026-12-11 🔍 화면 확대 + 두 손가락 핀치 줌 직접 구현(55~220%) + v12 메뉴판·글씨·그래프 크게·진하게 + 그래프 모션 그래픽)
+/* 라노 CEO 관제실 — 서비스 워커 (v17 · 2026-12-11 👑 VIP 권한(무제한·기간권·카톡 전송) + 💳 고정비·만기 표 / v16 · 2026-12-11 노래·라디오 미니 플레이어(hls.js 내장) + v15 차량용 이동사무실·비서 자연·메모·브리핑 + v14 화면 확대·핀치 줌)
    · 화면 껍데기(HTML·아이콘·명함 로고·매니페스트)만 캐시해 오프라인에서도 열립니다.
    · 세 사업의 실시간 데이터(llano-api)는 캐시하지 않고 항상 네트워크에서 새로 받습니다.
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v14';
+const CACHE = 'llano-ceo-v17';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -15,6 +15,8 @@ const SHELL = [
   '/ceo/icons/icon-512-maskable.png',
   '/ceo/icons/apple-touch-icon.png',
   '/ceo/icons/card-logo.png',
+  /* 2026-12-11 실시간 라디오(HLS) 재생기 — 국내 라디오 스트림을 브라우저에서 재생 */
+  '/ceo/vendor/hls.light.min.js?v=1',
   /* 2026-12-10 관제실 전용 아이콘 — 매니페스트가 ?v=6 으로 받아갑니다 */
   '/ceo/icons/icon-192.png?v=6',
   '/ceo/icons/icon-512.png?v=6',
@@ -24,7 +26,10 @@ const SHELL = [
   /* 2026-12-10 3안 — 위성 관제센터 무대 이미지 (첫 화면 배경·무대·잠금화면) */
   '/ceo/d3assets/controlroom_hero.jpg?v=10',
   '/ceo/d3assets/controlroom_bg.jpg?v=10',
-  '/ceo/d3assets/controlroom_stage.jpg?v=10'
+  '/ceo/d3assets/controlroom_stage.jpg?v=10',
+  /* 2026-12-11 비서 '자연' 3D 스튜디오 — 4초 AI 영상 루프(음성 없음) + 첫 프레임 */
+  '/ceo/d3assets/assistant_jayeon_studio.mp4',
+  '/ceo/d3assets/assistant_jayeon_poster.jpg'
 ];
 
 self.addEventListener('install', (e) => {
