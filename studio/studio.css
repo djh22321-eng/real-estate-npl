@@ -397,4 +397,22 @@ button{font-family:inherit;cursor:pointer}
 .vs-scale.is-open #orb{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.72)}
 /* 휴대폰: 아래 안내줄(자동 수납 문구·계속 듣기)은 이미 숨김 상태라 자리만 차지합니다 */
 .vs-mob .st-foot{display:none}
+/* 화면이 낮은 휴대폰(가로 회전 등): 무대를 왼쪽에 두고 대화창을 오른쪽에 붙입니다 */
+.vs-mob.vs-short .st-brand{display:none}
+.vs-mob.vs-short .st-top{flex-wrap:nowrap;padding:6px 9px;gap:6px}
+.vs-mob.vs-short .st-mid{order:0;width:auto;flex:1 1 auto;min-width:0}
+.vs-mob.vs-short .switch button span{font-size:10px}
+.vs-mob.vs-short .switch button small{display:none}
+.vs-mob.vs-short .st-body{flex-direction:row;gap:8px;padding:7px 8px 5px}
+.vs-mob.vs-short .stagecol{flex:0 0 43%;min-height:0}
+.vs-mob.vs-short .stage{flex:1 1 auto;min-height:0;height:100%}
+.vs-mob.vs-short .vwrap{aspect-ratio:auto;height:100%}
+.vs-mob.vs-short .stage-lt{left:9px;right:9px;bottom:26px}
+.vs-mob.vs-short .stage-lt b{font-size:12.5px}
+.vs-mob.vs-short .stage-lt span{font-size:8.5px}
+.vs-mob.vs-short .stage-lt em{display:none}
+.vs-mob.vs-short .chatp{flex:1 1 0;min-width:0}
+.vs-mob.vs-short .chat-head{padding:6px 9px}
+.vs-mob.vs-short .thread{padding:8px 8px 2px}
+.vs-mob.vs-short .hint{display:none}
 

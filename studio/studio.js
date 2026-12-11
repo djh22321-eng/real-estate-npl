@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211vr1';
+  var CSS_HREF = 'studio/studio.css?v=20261211vr2';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -52,7 +52,9 @@
     wrap.style.height = vh + 'px';
     wrap.style.transform = 'scale(' + z + ')';
     wrap.style.transformOrigin = '0 0';
+    wrap.style.setProperty('--vs-vh', vh + 'px');
     const c = wrap.classList;
+    c.toggle('vs-short', vh <= 560);
     c.toggle('vs-w1200', vw <= 1200);
     c.toggle('vs-w1024', vw <= 1024);
     c.toggle('vs-mob', vw <= 940);

@@ -9,8 +9,8 @@ const CORE = [
   '/', '/index.html', '/analyzer.html', '/privacy.html', '/manifest.webmanifest',
   /* 2026-12-11 : 3D 버추얼 스튜디오(오브·상담실) — 첫 화면에서 바로 뜨도록 미리 받아 둡니다.
      (영상 .mp4 는 아래 fetch 규칙에서 캐시하지 않고 매번 네트워크에서 받습니다) */
-  '/studio/studio.css?v=20261211vr1',
-  '/studio/studio.js?v=20261211vr1',
+  '/studio/studio.css?v=20261211vr2',
+  '/studio/studio.js?v=20261211vr2',
   '/studio/img/studio_male_poster.jpg',
   '/studio/img/studio_female_poster.jpg',
   '/studio/img/face_male.jpg',
