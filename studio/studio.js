@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211vr5';
+  var CSS_HREF = 'studio/studio.css?v=20261211vr6';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -1067,7 +1067,7 @@ const RT={
   ws:null, wsCtx:null, wsProc:null, outCtx:null, playAt:0, playing:[],
   token:'', model:'', voice:'', host:'', limits:{maxSeconds:180,maxTurns:4,trial:true},
   turns:0, timer:null, asstEl:null, asstText:'', speaking:false, micMuted:false,
-  lastErr:'', userSpoke:false, greeted:false, pending:0, active:false
+  lastErr:'', userSpoke:false, greeted:false, pending:0, active:false, trialCharged:false
 };
 
 /* ---------- 하루 체험 (새로고침해도 2회) ---------- */
@@ -1079,6 +1079,11 @@ function trialUse(){
   try{ localStorage.setItem('llano_studio_trial', JSON.stringify({day:trialDay(), used:trialUsed()+1})); }catch(e){}
 }
 function trialLeft(){ return Math.max(0, 2-trialUsed()); }
+/* 체험 횟수는 '실제로 물어봤을 때' 차감 — 열어 보기만 하고 닫으면 쓰지 않습니다. */
+function rtChargeTrial(){
+  if(ADMIN.on || RT.trialCharged) return;
+  RT.trialCharged=true; trialUse(); updateTrial();
+}
 
 /* ---------- 관리자 (PIN 인증) ---------- */
 function adminLoad(){
@@ -1395,7 +1400,7 @@ async function rtStart(opts){
     setState('listen','체험 종료 · 관리자 PIN으로 무제한');
     return false;
   }
-  RT.connecting=true; RT.lastErr=''; RT.turns=0; RT.greeted=false; RT.userSpoke=false;
+  RT.connecting=true; RT.lastErr=''; RT.turns=0; RT.greeted=false; RT.userSpoke=false; RT.trialCharged=false;
   setState('listen','실시간 음성에 연결하고 있습니다…');
   const forceWs=((function(){ try{ return /[?&]rtws=1/.test(location.search); }catch(e){ return false; } })());
   try{
@@ -1414,7 +1419,6 @@ async function rtStart(opts){
       }
     }
     RT.on=true;
-    if(!ADMIN.on) trialUse();
     updateTrial();
     return true;
   }catch(e){
@@ -1457,6 +1461,7 @@ function rtAskText(text){
   const a=rtSend({ type:'conversation.item.create', item:{ type:'message', role:'user', content:[{ type:'input_text', text:t }] } });
   RT.userSpoke=true;
   if(!a) return false;
+  rtChargeTrial();
   rtRespond('');
   return true;
 }
@@ -1548,7 +1553,7 @@ function rtEvent(ev){
   if(t==='input_audio_buffer.speech_stopped'){ setState('think','생각하고 있습니다…'); return; }
   if(t==='conversation.item.input_audio_transcription.completed'){
     const txt=String(ev.transcript||'').trim();
-    if(txt){ addMe(txt); RT.userSpoke=true; }
+    if(txt){ addMe(txt); RT.userSpoke=true; rtChargeTrial(); }
     return;
   }
   if(t==='response.created'){
