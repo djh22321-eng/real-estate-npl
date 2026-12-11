@@ -32,6 +32,12 @@
   const $ = (s, r) => (r || ROOT).querySelector(s);
   const $$ = (s, r) => Array.from((r || ROOT).querySelectorAll(s));
   const wrap = wrapEl;
+  /* 첫 페인트부터 '닫힌 점' 상태로 고정 — CSS 가 늦게 도착해도 배율이 1에서 시작하는 일이 없습니다.
+     (이라는 이유로 첫 방문에 줌인이 생략되는 문제 방지) */
+  try{
+    const w0 = wrapEl.querySelector('.warp');
+    if(w0){ w0.style.transition='none'; w0.style.transform='scale(.06)'; w0.style.opacity='0'; w0.style.filter='blur(3px)'; }
+  }catch(e){}
 
   /* ── 배율 보정 (휴대폰: 1200px 레이아웃 → 실제 화면 크기) ────────── */
   function viewScale() {
