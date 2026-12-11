@@ -190,7 +190,7 @@ button{font-family:inherit;cursor:pointer}
 .bb-txt{margin:0; font-size:13px; line-height:1.7; font-weight:700; color:#1E293B; letter-spacing:-.015em; word-break:keep-all;
   overflow:auto; scrollbar-width:thin; flex:1 1 auto; min-height:2.6em}
 .bb-txt em{font-style:normal; font-weight:900; color:#0B6E5A; background:linear-gradient(180deg,transparent 62%, #C9F7E4 62%)}
-.bb-txt .cur{display:inline-block; width:6px; height:13px; vertical-align:-2px; background:#12B981; animation:blink 1s steps(1) infinite; border-radius:1px}
+.bb-txt .cur{display:inline-block; width:5px; height:13px; vertical-align:-2px; background:rgba(18,185,129,.75); border-radius:1px}
 @keyframes blink{50%{opacity:0}}
 .bb-chips{display:flex; gap:5px; flex-wrap:wrap; margin-top:10px; flex:0 0 auto}
 .bb-chips span{display:inline-flex; align-items:baseline; gap:4px; font-size:9px; font-weight:800; color:#4B6472;
@@ -332,7 +332,6 @@ button{font-family:inherit;cursor:pointer}
 #vr.greet .bb-txt::before{
   content:""; display:inline-block; width:6px; height:6px; border-radius:50%;
   background:#12B981; box-shadow:0 0 8px #12B981; margin-right:8px; vertical-align:2px;
-  animation:pulse 2s infinite;
 }
 /* 인사 중 상단은 조용히: 실장 전환·자동수납·PDF·체험표시는 숨기고 닫기만 */
 #vr.greet .who2,
