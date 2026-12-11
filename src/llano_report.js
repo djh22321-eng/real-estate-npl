@@ -1375,6 +1375,8 @@
     var ol = c.ol || {};
     var eum = eumUrl(c);
     var has = (ol.status === 'ok' && num(ol.pricePerM2));
+    var L = c.landRep || {};
+    var fb = L.fallback || {};
     var v = has
       ? '<b>' + esc(c.jibunAddr) + '</b>' + (ol.jibuk ? ' · 지목 ' + esc(ol.jibuk) : '') +
         (num(ol.area) ? ' · ' + m2(ol.area) + ' (' + pyung(ol.area) + ')' : '') +
@@ -1383,46 +1385,139 @@
         '<br>개별공시지가 <b>' + comma(num(ol.pricePerM2)) + '원/㎡</b>' +
         (ol.priceYear ? ' (' + esc(ol.priceYear) + '년 고시)' : '') +
         (num(ol.value) ? ' → 공시지가액 <b>' + won(ol.value) + '</b>' : '')
-      : '<b>' + esc(c.jibunAddr) + '</b> 지번으로 개별공시지가·용도지역·지목을 확인하세요.';
+      : '<b>' + esc(c.jibunAddr) + '</b>' +
+        ((L.jibuk || fb.jibuk) ? ' · 지목 <b>' + esc(L.jibuk || fb.jibuk) + '</b>' : '') +
+        (num(L.area || fb.area) ? ' · ' + m2(L.area || fb.area) + ' (' + pyung(L.area || fb.area) + ')' : '') +
+        (L.parcelPending
+          ? ((L.jibuk || L.area) ? ' <span class="mini">' + esc(L.areaSource || fb.source || '경매·공매 명세') + ' 기준</span>' : '') +
+            '<br>⚠ 브이월드 지적 응답 지연 — 개별공시지가·용도지역을 받지 못했습니다. ' + parcelRetryBtn(c.jibunAddr || c.addr, pnuOf(c))
+          : ' 지번으로 개별공시지가·용도지역·지목을 확인하세요.');
     return '<div class="rp-land"><span class="k">공시지가 · LAND</span>' +
       '<span class="v">' + v + '</span>' +
       '<span class="b"><a href="' + esc(eum) + '" target="_blank" rel="noopener">' + mapIcon('land') + ' 토지이음 열기\u00A0↗</a></span></div>';
   }
-  /* 지적·공시지가 카드 — 건축물이 없는 순수 토지에서도 화면이 비지 않도록 (2026-12-10) */
+  /* ───────── 지적 재조회 버튼 (2026-12-11) ─────────
+     브이월드 지적 조회가 지연되면 카드를 통째로 숨기지 않고, 이 버튼으로 다시 받아 옵니다.
+       · 페이지에 LLANO_RETRY_LOOKUP 이 있으면 주소를 다시 조회해 리포트 전체를 새로 그립니다.
+       · 없으면(RE:NPL Pro) 이 카드의 지목·면적·공시지가 칸만 브이월드 값으로 고칩니다. */
+  function parcelRetryBtn(addr, pnu, label) {
+    return '<button type="button" class="rp-retry" data-llano-parcel-retry="' + esc(addr || '') + '"' +
+      ' data-llano-pnu="' + esc(pnu || '') + '"' +
+      ' style="display:inline-flex;align-items:center;gap:5px;border:1.5px solid #B45309;background:#FFFBEB;color:#92400E;' +
+      'border-radius:8px;padding:5px 11px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;vertical-align:middle">' +
+      '🔄 ' + esc(label || '지적 재조회') + '</button>';
+  }
+  function bindParcelRetry() {
+    if (global.__llanoParcelRetryBound) return;
+    if (!global.document || !global.document.addEventListener) return;
+    global.__llanoParcelRetryBound = 1;
+    global.document.addEventListener('click', function (e) {
+      var t = e.target;
+      var b = (t && t.closest) ? t.closest('[data-llano-parcel-retry]') : null;
+      if (!b) return;
+      e.preventDefault();
+      var addr = b.getAttribute('data-llano-parcel-retry') || '';
+      var pnu = b.getAttribute('data-llano-pnu') || '';
+      var old = b.innerHTML;
+      b.disabled = true;
+      b.innerHTML = '🔄 재조회 중…';
+      function restore(txt) { b.disabled = false; b.innerHTML = txt || old; }
+      /* ① 페이지 훅 — 리포트 전체를 다시 조회합니다(가장 정확). */
+      if (typeof global.LLANO_RETRY_LOOKUP === 'function' && addr) {
+        try { if (global.LLANO_RETRY_LOOKUP(addr)) return; } catch (e1) { /* 아래 ②로 */ }
+      }
+      /* ② 브이월드에서 직접 받아 이 카드만 채웁니다. */
+      var g = global.LLANO_ADDR_GUARD;
+      if (!g || typeof g.fetchParcelVworld !== 'function' || !pnu) { restore('🔄 다시 시도'); return; }
+      g.fetchParcelVworld([pnu]).then(function (p) {
+        if (!p || (!p.area && !p.pricePerM2 && !p.jibuk)) { restore('🔄 응답 없음 · 다시 시도'); return; }
+        function set(k, v) {
+          var els = global.document.querySelectorAll('[data-llano-pf="' + k + '"]');
+          for (var i = 0; i < els.length; i++) {
+            if (v) els[i].innerHTML = v;
+            else if (!els[i].innerHTML || els[i].innerHTML === '—') els[i].innerHTML = '—';
+          }
+        }
+        if (p.jibuk) set('jibuk', '<b>' + esc(p.jibuk) + '</b>');
+        if (p.area) set('area', '<b>' + num(p.area) + '㎡ (' + (Math.round(p.area / 3.305785 * 10) / 10) + '평)</b>');
+        if (p.pricePerM2) {
+          set('price', '<b>' + comma(p.pricePerM2) + '원/㎡</b>' + (p.priceYear ? ' <span class="mini">' + esc(p.priceYear) + '년 기준</span>' : ''));
+          if (p.area) set('value', '<b>' + won(Math.round(p.area * p.pricePerM2)) + '</b> <span class="mini">면적 × ㎡당 공시지가</span>');
+        }
+        if (p.useZone) set('zone', esc(p.useZone));
+        if (p.useSittn) set('sittn', esc(p.useSittn));
+        if (p.terrain) set('terrain', esc(p.terrain));
+        if (p.roadSide) set('road', esc(p.roadSide));
+        var notes = global.document.querySelectorAll('[data-llano-parcel-note]');
+        for (var j2 = 0; j2 < notes.length; j2++) {
+          notes[j2].innerHTML = '✅ 브이월드에서 지적을 다시 받았습니다. 공시지가·용도지역은 토지이음에서 최종 확인하세요.';
+        }
+        restore('✅ 지적 재조회 완료');
+      }).catch(function () { restore('🔄 다시 시도'); });
+    });
+  }
+
+  /* 지적·공시지가 카드 — 건축물이 없는 순수 토지에서도 화면이 비지 않도록 (2026-12-10)
+     2026-12-11 : 브이월드 지적이 비었을 때 카드를 숨기지 않고
+     '지적 정보 확인 지연' 배지 + 재조회 버튼을 보여 줍니다(경매·공매 명세 폴백은 출처 표시). */
   function parcelHtml(j) {
     if (!j || j.ok !== true) return '';
+    try { bindParcelRetry(); } catch (e) { }
     var p = j.parcel || {};
     var ol = j.officialLandPrice || {};
-    if (!(p.ok === true) && ol.status !== 'ok') return '';
+    var L = j.landReport || {};
+    var fb = p.fallback || L.fallback || null;
+    var okP = (p.ok === true);
+    var okOl = (ol.status === 'ok');
+    var pending = !okP && !okOl;
+    if (pending && !fb && !L.parcelPending && !L.jibuk && !L.area) return '';
     var ap = j.aiAppraisal || {};
-    var area = num(p.area || ol.area);
+    var area = num(p.area || ol.area || (fb && fb.area) || L.area);
     var perM2 = num(p.pricePerM2 || ol.pricePerM2);
     var val = num(p.value || ol.value) || (area && perM2 ? Math.round(area * perM2) : 0);
     var year = p.priceYear || p.year || ol.priceYear || '';
     var b = j.bldg || {};
+    var jibuk = p.jibuk || ol.jibuk || (fb && fb.jibuk) || L.jibuk || '';
+    var srcTxt = okP ? '' : ((fb && fb.source) || L.areaSource || '');
+    var jibukSrc = (p.jibuk || ol.jibuk) ? '' : ((fb && fb.jibuk && (fb.source || '')) || '');
     var zone = [p.useZone || ol.useZone, p.useZone2].filter(Boolean).join(' · ');
     var shape = [p.terrain || ol.terrain, p.shape].filter(Boolean).join(' · ');
+    var addr = (j.geo && j.geo.dong ? j.geo.dong + ' ' : '') + (j.geo && j.geo.jibun ? j.geo.jibun : '');
+    var pnu = p.pnu || (typeof pnuOf === 'function' ? pnuOf(j) : '') || '';
     var rows1 =
-      '<tr><th>지번</th><td>' + esc((j.geo && j.geo.dong ? j.geo.dong + ' ' : '') + (j.geo && j.geo.jibun ? j.geo.jibun : '')) +
-        (p.pnu ? ' <span class="ah-tiny">PNU ' + esc(p.pnu) + '</span>' : '') + '</td></tr>' +
-      '<tr><th>지목</th><td><b>' + esc(p.jibuk || ol.jibuk || '—') + '</b></td></tr>' +
-      '<tr><th>면적</th><td><b>' + (area ? num(area) + '㎡ (' + (Math.round(area / 3.305785 * 10) / 10) + '평)' : '—') + '</b></td></tr>' +
-      '<tr><th>용도지역</th><td>' + (zone ? esc(zone) : '—') + '</td></tr>' +
-      '<tr><th>이용상황</th><td>' + (p.useSittn || ol.useSittn ? esc(p.useSittn || ol.useSittn) : '—') + '</td></tr>' +
-      '<tr><th>지형·형상</th><td>' + (shape ? esc(shape) : '—') + '</td></tr>' +
-      '<tr><th>도로 접면</th><td>' + (p.roadSide || ol.roadSide ? esc(p.roadSide || ol.roadSide) : '—') + '</td></tr>';
+      '<tr><th>지번</th><td>' + esc(addr) +
+        (pnu ? ' <span class="ah-tiny">PNU ' + esc(pnu) + '</span>' : '') + '</td></tr>' +
+      '<tr><th>지목</th><td data-llano-pf="jibuk"><b>' + esc(jibuk || '—') + '</b>' +
+        (jibuk ? (jibukSrc ? ' <span class="mini">' + esc(jibukSrc) + '</span>' : '') : '') +
+        (!jibuk && pending ? ' <span class="mini">확인 지연</span>' : '') + '</td></tr>' +
+      '<tr><th>면적</th><td data-llano-pf="area"><b>' + (area ? num(area) + '㎡ (' + (Math.round(area / 3.305785 * 10) / 10) + '평)' : '—') + '</b>' +
+        (area && srcTxt ? ' <span class="mini">' + esc(srcTxt) + '</span>' : '') +
+        (!area && pending ? ' <span class="mini">확인 지연</span>' : '') + '</td></tr>' +
+      '<tr><th>용도지역</th><td data-llano-pf="zone">' + (zone ? esc(zone) : (pending ? '<span class="mini">확인 지연</span>' : '—')) + '</td></tr>' +
+      '<tr><th>이용상황</th><td data-llano-pf="sittn">' + (p.useSittn || ol.useSittn ? esc(p.useSittn || ol.useSittn) : '—') + '</td></tr>' +
+      '<tr><th>지형·형상</th><td data-llano-pf="terrain">' + (shape ? esc(shape) : '—') + '</td></tr>' +
+      '<tr><th>도로 접면</th><td data-llano-pf="road">' + (p.roadSide || ol.roadSide ? esc(p.roadSide || ol.roadSide) : '—') + '</td></tr>';
     var aiTxt = (ap.ok && num(ap.total))
       ? '<b>' + won(num(ap.total)) + '</b> <span class="mini">' + esc(ap.areaLabel || '대지면적') + ' ' + comma(area) + '㎡ · ' + esc(ap.basis || '') + ' · 신뢰도 ' + esc(ap.confidence || '') + '</span>'
-      : noData('토지 실거래 표본 없음 — 공시지가액을 기준으로 보세요');
+      : noData(pending ? '지적 확인 지연 — 재조회 후 계산' : '토지 실거래 표본 없음 — 공시지가액을 기준으로 보세요');
     var rows2 =
-      '<tr><th>개별공시지가</th><td>' + (perM2 ? '<b>' + comma(perM2) + '원/㎡</b>' + (year ? ' <span class="mini">' + esc(year) + '년 기준</span>' : '') : '—') + '</td></tr>' +
-      '<tr><th>공시지가액</th><td>' + (val ? '<b>' + won(val) + '</b> <span class="mini">면적 × ㎡당 공시지가</span>' : '—') + '</td></tr>' +
+      '<tr><th>개별공시지가</th><td data-llano-pf="price">' + (perM2 ? '<b>' + comma(perM2) + '원/㎡</b>' + (year ? ' <span class="mini">' + esc(year) + '년 기준</span>' : '') : (pending ? '<span class="mini">확인 지연</span>' : '—')) + '</td></tr>' +
+      '<tr><th>공시지가액</th><td data-llano-pf="value">' + (val ? '<b>' + won(val) + '</b> <span class="mini">면적 × ㎡당 공시지가</span>' : (pending ? '<span class="mini">확인 지연</span>' : '—')) + '</td></tr>' +
       '<tr><th>AI 추정 시세</th><td>' + aiTxt + '</td></tr>' +
       '<tr><th>건축물</th><td>' + (b.ok ? '건축물대장에 건물이 있습니다 — 위 실측 카드를 함께 보세요' : '건축물대장에 등록된 건물 없음(나지·순수 토지)') + '</td></tr>';
-    return '<div class="ah-sub-h">🌳 지적 · 개별공시지가 <span>국토교통부 토지특성·공시지가</span></div>' +
+    var head = '<div class="ah-sub-h">🌳 지적 · 개별공시지가 <span>국토교통부 토지특성·공시지가</span>' +
+      (pending
+        ? '<span style="margin-left:8px;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900">⚠ 지적 정보 확인 지연</span>'
+        : '') + '</div>';
+    var note = pending
+      ? '<div class="ah-note" data-llano-parcel-note>⚠ <b>브이월드 지적 응답이 지연되어</b> ' +
+        (area || jibuk ? '지목·면적은 ' + esc(srcTxt || '공개 자료') + ' 기준으로 표시했습니다. ' : '지목·면적을 받지 못했습니다. ') +
+        '공시지가·용도지역은 확인되지 않았습니다. ' + parcelRetryBtn(addr, pnu) +
+        ' 또는 토지이음에서 지번으로 확인하세요.</div>'
+      : '<div class="ah-note">지목·면적·공시지가는 국가 공부(고시) 값입니다. 공시지가는 시세의 참고 기준으로 실제 거래가와 다릅니다 — 매매가는 실거래·중개소 호가로 확인하세요.</div>';
+    return head +
       '<div class="ah-cols"><table class="ah-t"><tbody>' + rows1 + '</tbody></table>' +
-      '<table class="ah-t"><tbody>' + rows2 + '</tbody></table></div>' +
-      '<div class="ah-note">지목·면적·공시지가는 국가 공부(고시) 값입니다. 공시지가는 시세의 참고 기준으로 실제 거래가와 다릅니다 — 매매가는 실거래·중개소 호가로 확인하세요.</div>';
+      '<table class="ah-t"><tbody>' + rows2 + '</tbody></table></div>' + note;
   }
   /* ───────────── 🏞️ 순수 토지 요약 (리포트 상단) — 2026-12-10 ─────────────
      건축물이 없는 필지는 건축물대장·주거 실거래가 없어 첫 화면이 비어 보였습니다.
@@ -1450,16 +1545,22 @@
     var ap = c.ap || {};
     var jibuk = L.jibuk || p.jibuk || ol.jibuk || '';
     var zone = L.useZone || ol.useZone || '';
+    /* 지적 지연(2026-12-11) — 브이월드가 비어도 카드를 숨기지 않고 배지 + 재조회 버튼 */
+    var pending = !!L.parcelPending;
+    var fb = L.fallback || p.fallback || null;
+    var srcTxt = L.areaSource || (fb && fb.source) || '';
+    var retryBtn = pending ? parcelRetryBtn(c.jibunAddr || c.addr, pnuOf(c)) : '';
     var rows = [];
-    rows.push(['지목 · 면적', (jibuk ? '<b>' + esc(jibuk) + '</b>' : noData('토지이음에서 확인')) +
-      (area ? ' · <b>' + comma(area) + '㎡ (' + pyung(area) + ')</b>' : ' · ' + noData('면적 미확인'))]);
+    rows.push(['지목 · 면적', (jibuk ? '<b>' + esc(jibuk) + '</b>' : noData(pending ? '지적 확인 지연' : '토지이음에서 확인')) +
+      (area ? ' · <b>' + comma(area) + '㎡ (' + pyung(area) + ')</b>' : ' · ' + noData('면적 미확인')) +
+      (pending && (jibuk || area) && srcTxt ? ' <span class="mini">' + esc(srcTxt) + ' 기준</span>' : '')]);
     rows.push(['용도지역', zone ? esc(zone) : noData('토지이음에서 확인')]);
     rows.push(['이용상황 · 형상', (L.useSittn || L.terrain || L.roadSide)
       ? esc([L.useSittn, L.terrain, L.roadSide ? L.roadSide + ' 접면' : ''].filter(Boolean).join(' · '))
       : noData('현장·토지이음 (맹지 여부)')]);
     rows.push(['개별공시지가', perM2
       ? '<b>' + comma(perM2) + '원/㎡</b>' + (L.priceYear ? ' <span class="mini">' + esc(L.priceYear) + '년 고시</span>' : '') + (val ? ' → 공시지가액 <b>' + won(val) + '</b>' : '')
-      : noData('브이월드·공시지가 알리미에서 확인')]);
+      : noData(pending ? '지적 확인 지연 — 브이월드 응답 없음' : '브이월드·공시지가 알리미에서 확인')]);
     var tradeTxt;
     if (tr.ok && num(tr.count)) {
       tradeTxt = '같은 동·리 ' + comma(num(tr.count)) + '건 중위 <b>' + perPyeongTxt(tr.perPyeong) + '</b>' +
@@ -1474,7 +1575,7 @@
     }
     rows.push(['토지 시세 (평당)', tradeTxt]);
     if (ap.ok && num(ap.total)) {
-      rows.push(['LLANO 토지 추정가', '<b>' + won(num(ap.total)) + '</b> <span class="mini">' + esc(ap.methodLabel || '') + ' · 신뢰도 ' + esc(ap.confidence || '') + (ap.range && num(ap.range.min) ? ' · 참고 ' + wonS(ap.range.min) + '~' + wonS(ap.range.max) : '') + '</span>']);
+      rows.push(['LLANO 토지 추정가', '<b>' + won(num(ap.total)) + '</b> <span class="mini">' + esc(ap.methodLabel || '') + ' · 신뢰도 ' + esc(ap.confidence || '') + (ap.areaSource && ap.areaSource !== '건축물대장' && ap.areaSource !== '토지특성정보' ? ' · 면적 ' + esc(ap.areaSource) : '') + (ap.range && num(ap.range.min) ? ' · 참고 ' + wonS(ap.range.min) + '~' + wonS(ap.range.max) : '') + '</span>']);
     } else if (ap.refByOfficial && num(ap.refByOfficial.low)) {
       rows.push(['공시지가 기준 참고범위', won(ap.refByOfficial.low) + ' ~ ' + won(ap.refByOfficial.high) + ' <span class="mini">' + esc(ap.refByOfficial.note || '') + '</span>']);
     }
@@ -1483,7 +1584,14 @@
     if (au.ok) aucTxt.push('법원경매 ' + comma(num(au.count) || 1) + '건');
     if (num(ob.count)) aucTxt.push('온비드 ' + comma(num(ob.count)) + '건' + (num(ob.sameJibun) ? ' (같은 지번 ' + num(ob.sameJibun) + '건)' : ''));
     rows.push(['경매 · 공매', aucTxt.length ? aucTxt.join(' · ') : '미확인(공개 DB 기준 이 지번 진행 없음)']);
-    return '<h3 class="rp-h">🏞️ 토지 요약<span>Land Summary</span></h3>' + kvTable(rows) +
+    return '<h3 class="rp-h">🏞️ 토지 요약<span>Land Summary</span>' +
+      (pending ? '<em style="margin-left:8px;display:inline-block;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;border-radius:999px;padding:2px 9px;font-size:11.5px;font-style:normal;font-weight:900;vertical-align:middle">⚠ 지적 정보 확인 지연</em>' : '') +
+      '</h3>' + kvTable(rows) +
+      (pending
+        ? '<p class="rp-note warn" data-llano-parcel-note>⚠ <b>브이월드 지적 응답이 지연되었습니다.</b> ' +
+          ((jibuk || area) ? '지목·면적은 ' + esc(srcTxt || '경매·공매 물건 명세') + ' 기준으로 표시했고, ' : '지목·면적을 받지 못했고, ') +
+          '공시지가·용도지역은 확인되지 않았습니다. 잠시 뒤 <b>지적 재조회</b>를 누르거나 토지이음(eum.go.kr)에서 지번으로 확인하세요. ' + retryBtn + '</p>'
+        : '') +
       (L.provisional
         ? '<p class="rp-note warn">⚠ <b>건축물대장·토지특성정보 응답이 지연되어 건물 유무를 확정하지 못했습니다.</b> 토지 기준으로 표시한 참고 자료입니다. 잠시 뒤 다시 조회하거나 건축물대장·토지대장 발급본으로 확인하세요.</p>'
         : '') +

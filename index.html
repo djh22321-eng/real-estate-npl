@@ -2103,7 +2103,7 @@ small{font-size:13px}
 }
 </style>
 <!-- 2026-12-05 : 주소 붙여쓰기 정규화 + 경매·실거래 '다른 동·리' 차단 (회진리56 → 회진리 56) -->
-<script src="./src/llano_addr_guard.js?v=20261210land1"></script>
+<script src="./src/llano_addr_guard.js?v=20261211land2"></script>
 <!-- 2026-12-10 : 📋 계약서 · 건축물대장 자동 체크 (섹터 s11) -->
 <link rel="stylesheet" href="./src/llano_contract_check.css?v=20261210g">
 <link rel="stylesheet" href="./src/llano_tax_book.css?v=20261210tb">
@@ -13839,7 +13839,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     } else if (state.lookupState === 'error') {
       rows.push('<div class="ds-src-row err">⚠️ ' + esc(state.lookupError || '조회하지 못했습니다.') + '</div>' +
         '<div class="ds-src-row">숫자는 그대로 두고 직접 고쳐 계산할 수 있습니다. 대법원 경매정보·국토부 실거래가에서 확인한 값을 넣어 주세요.</div>' +
-        '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="juso">🔎 도로명·지번 주소 찾기</button></div>');
+        '<div class="ds-acts2"><button type="button" class="ds-regpaste" data-ds="lookup">🔄 다시 조회</button>' +
+        '<button type="button" class="ds-regpaste" data-ds="juso">🔎 도로명·지번 주소 찾기</button></div>');
     } else if (state.lookup && state.lookup.summary) {
       var L = state.lookup.summary;
       var U = unitInfo(state.lookup);
@@ -14744,8 +14745,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     paintSrc();
     var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr) + '&months=6' + '&_t=' + Date.now();
     var mine = addr;
-    fetch(url, { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store' })
-      .then(function (r) { return r.json(); })
+    /* 2026-12-11 : 중계 서버(/lookup)가 응답하지 않으면 화면이 '조회 중…'에서 멈췄습니다.
+       25초 안에 답이 없으면 끊고 이유와 [다시 조회]를 보여 줍니다. */
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tm = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) { } }, 25000) : null;
+    function clearTm() { if (tm) { clearTimeout(tm); tm = null; } }
+    fetch(url, ctl
+      ? { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store', signal: ctl.signal }
+      : { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { clearTm(); return r.json(); })
       .then(function (j) {
         if (state.lookupAddr !== mine) return;   // 그 사이 다른 주소를 조회했습니다.
         if (!j || j.ok !== true) {
@@ -14775,13 +14783,28 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         rememberAddr();
       })
       .catch(function (e) {
+        clearTm();
+        try { if (window.LLANO_ADDR_GUARD && LLANO_ADDR_GUARD.timing) LLANO_ADDR_GUARD.timing.close(); } catch (e2) { }
         if (state.lookupAddr !== mine) return;
         state.lookup = null;
         state.lookupState = 'error';
-        state.lookupError = '조회 결과를 받지 못했습니다. (' + ((e && e.message) || 'network') + ') 잠시 뒤 다시 눌러 주세요.';
+        var aborted = !!(e && (e.name === 'AbortError' || /abort/i.test(String((e && e.message) || ''))));
+        state.lookupError = aborted
+          ? '조회 서버 응답이 25초 안에 오지 않아 멈췄습니다. 국토부 실거래·지적(브이월드) 서버가 일시 지연 중일 수 있습니다 — [다시 조회]를 누르면 이어서 조회합니다.'
+          : '조회 결과를 받지 못했습니다. (' + ((e && e.message) || 'network') + ') 잠시 뒤 [다시 조회]를 눌러 주세요.';
         paintSrc();
       });
   }
+
+  /* 리포트 안의 '지적 재조회'·'다시 조회' 버튼이 부를 수 있게 열어 둡니다 (2026-12-11). */
+  try {
+    window.LLANO_RETRY_LOOKUP = function (addr) {
+      var v = String(addr || state.lookupAddr || (state.vals && state.vals.addr) || curAddr() || '').trim();
+      if (!v) return false;
+      runAddrLookup(v, { force: true });
+      return true;
+    };
+  } catch (e) { /* 무시 */ }
 
   function defaults(type) {
     var out = {};
@@ -18482,7 +18505,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261211postbid1" defer></script>
+<script src="./src/llano_report.js?v=20261211land3" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
 <script src="./src/llano_x4.js?v=20261210land4" defer></script>
 <script src="./src/llano_referral.js?v=20261210c" defer></script>

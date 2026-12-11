@@ -21,7 +21,7 @@
 (function (global) {
   'use strict';
 
-  var V = 1;
+  var V = 2;                       /* 2026-12-11 : 브이월드 JSONP 1회 재시도 */
   var MARK = '_llanoGuard';
 
   /* ───────── ① 주소 정규화 ───────── */
@@ -316,7 +316,7 @@
   var VWORLD_NED = 'https://api.vworld.kr/ned/data';
   var parcelSeq = 0;
 
-  function jsonpGet(url, timeoutMs) {
+  function jsonpOnce(url, timeoutMs) {
     return new Promise(function (resolve) {
       var name = '__llanoLand' + (++parcelSeq);
       var done = false;
@@ -338,6 +338,17 @@
         script.onload = function () { global.clearTimeout(timer); };
         (global.document.head || global.document.body).appendChild(script);
       } catch (e) { global.clearTimeout(timer); finish(null); }
+    });
+  }
+
+  /* 2026-12-11 : 브이월드가 첫 요청을 끊거나(onerror) 늦게 응답하면 한 번 더 부릅니다.
+     지적 조회가 비면 순수 토지 리포트의 지목·면적·공시지가가 통째로 비어
+     '지적 정보 확인 지연'만 남기 때문입니다. 두 번째는 짧게(4.5초) 기다립니다. */
+  function jsonpGet(url, timeoutMs) {
+    var t = timeoutMs || 6000;
+    return jsonpOnce(url, t).then(function (d) {
+      if (d !== null && d !== undefined) return d;
+      return jsonpOnce(url + '&_rt=' + Date.now(), Math.min(t, 4500));
     });
   }
 
