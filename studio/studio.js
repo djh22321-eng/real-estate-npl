@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261212sat1';
+  var CSS_HREF = 'studio/studio.css?v=20261212sat2';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -25,7 +25,7 @@
 
   var wrapEl = document.createElement('div');
   wrapEl.className = 'vs-scale';
-  wrapEl.innerHTML = "<!-- ══════════ 부르기 버튼 (요술 램프) ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"ico\">🎙️</span>\n  <span class=\"tt\"><b>AI 실장님 부르기</b><small><i></i>서지윤 · 김도현 실장 대기</small></span>\n</button>\n\n<!-- ══════════ 누끼 홀로그램 실장 레이어 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\" data-state=\"idle\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"warp\">\n    <div class=\"puffs\"><i></i><i></i><i></i><i></i></div>\n\n    <!-- 위성 위치 컷 (브리핑할 때만) -->\n    <div class=\"mapcut\" id=\"mapcut\">\n      <canvas id=\"satCv\"></canvas>\n      <div class=\"tint\"></div>\n      <div class=\"scrim\"></div>\n      <div class=\"gridlines\"></div>\n      <div class=\"scanline\"></div>\n      <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n      <div class=\"map-hud\">\n        <span class=\"chip\"><span class=\"dot\"></span><span id=\"mapTitle\">위성 위치 확인</span></span>\n        <div class=\"meta\"><span id=\"mapMeta1\">확대 —</span><span id=\"mapMeta2\">화면 폭 —</span><span>좌표는 주소 기반 추정</span></div>\n      </div>\n      <div class=\"map-attr\">Imagery © Esri, Maxar, Earthstar Geographics</div>\n    </div>\n\n    <!-- 실장님 (누끼 · 배경 없음) -->\n    <div class=\"figure\" id=\"figure\">\n      <span class=\"rim\"></span>\n      <span class=\"beam\"></span>\n      <div class=\"base\"><i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i></div>\n      <div class=\"person\">\n        <video id=\"vm\" src=\"studio/img/cut_male.webm\" poster=\"studio/img/cut_male.png\" muted loop playsinline preload=\"auto\"></video>\n        <video id=\"vf\" class=\"a on\" src=\"studio/img/cut_female.webm\" poster=\"studio/img/cut_female.png\" muted loop playsinline preload=\"auto\"></video>\n      </div>\n    </div>\n\n    <!-- 홀로그램 말풍선 컷 -->\n    <div class=\"bubble\" id=\"bubble\">\n      <div class=\"bb-head\">\n        <img id=\"bbFace\" src=\"studio/img/face_female.jpg\" alt=\"\">\n        <div class=\"nm\"><b id=\"bbName\">서지윤 실장</b><small id=\"bbRole\">아파트·상가 권리분석 17년</small></div>\n        <span class=\"live\"><i></i>LIVE</span>\n        <button class=\"bb-more\" id=\"bbMore\">더 보기 ▾</button>\n      </div>\n      <p class=\"bb-txt\" id=\"bbTxt\"></p>\n      <div class=\"bb-chart\" id=\"bbChart\" hidden></div>\n      <div class=\"bb-foot\"><div class=\"bb-chips\" id=\"bbChips\" hidden></div>\n      <div class=\"bb-acts\" id=\"bbActs\" hidden>\n        <button class=\"pdf\" id=\"pdfBtn\">📄 PDF 바로 다운로드</button>\n        <button class=\"ghost\" id=\"detailBtn\">🔍 권리분석 상세</button>\n        <button class=\"ghost\" id=\"printBtn\">🖨️ 인쇄</button>\n      </div>\n      </div><div class=\"bb-status\"><i></i><span id=\"statusTxt\">말씀을 기다리고 있어요</span></div>\n    </div>\n\n    <!-- 상단 컨트롤 -->\n    <div class=\"topbar\" id=\"topbar\">\n      <span class=\"admin-badge\" id=\"adminBadge\" hidden title=\"관리자 모드 · 자동 수납·횟수 제한 없이 무제한 시연\">👑 관리자 무제한</span>\n      <div class=\"who2\" id=\"whoSwitch\">\n        <button data-who=\"female\" class=\"on\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤<small>여성 · 상가</small></span></button>\n        <button data-who=\"male\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현<small>남성 · 경매</small></span></button>\n      </div>\n      <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">0/2</b></span>\n      <button class=\"pillbtn\" id=\"autoBox\" title=\"20초 동안 입력이 없으면 자동으로 들어갑니다\">\n        <span class=\"cd\"><svg viewBox=\"0 0 22 22\"><circle class=\"bgc\" cx=\"11\" cy=\"11\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"11\" cy=\"11\" r=\"9\"/></svg><b id=\"cdNum\">20</b></span>\n        <span class=\"lbl\">자동 수납</span>\n      </button>\n      <button class=\"pillbtn icon\" id=\"hfToggle\" title=\"실시간 음성 연결\">🎧</button>\n      <button class=\"pillbtn gold\" id=\"pdfTop\" title=\"A4 2쪽 리포트 PDF 저장\">📄<span class=\"lbl\">PDF 저장</span></button>\n      <button class=\"pillbtn hidebtn\" id=\"hideBtn\" aria-label=\"비서 숨기기\" title=\"비서 숨기기 — 바로 사라지고 오른쪽 아래 버튼으로 다시 부를 수 있습니다\"><span class=\"lbl\">비서 숨기기</span><span class=\"hbx\">✕</span></button>\n      <button class=\"pillbtn icon\" id=\"closeBtn\" aria-label=\"들어가기\">✕</button>\n    </div>\n\n    <!-- 방금 하신 말 -->\n    <div class=\"askecho\" id=\"askEcho\"><b>🎙️</b><span id=\"askEchoTxt\"></span></div>\n\n    <!-- 조회 중 표시 -->\n    <div class=\"thinkbar\" id=\"thinkbar\">\n      <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n      <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n      <span id=\"thinkTxt\">주소·지적 확인</span>\n    </div>\n\n    <!-- 하단 입력 도크 -->\n    <div class=\"dock\" id=\"dock\">\n      <span class=\"hint\" id=\"dockHint\">“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”</span>\n      <input id=\"askInput\" type=\"text\" placeholder=\"주소나 질문을 말하거나 입력하세요\" autocomplete=\"off\">\n      <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg></button>\n      <button class=\"go\" id=\"send\" aria-label=\"보내기\">↑</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"liveSub sr\" id=\"liveSub\"></div>\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
+  wrapEl.innerHTML = "<!-- ══════════ 부르기 버튼 (요술 램프) ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"ico\">🎙️</span>\n  <span class=\"tt\"><b>AI 실장님 부르기</b><small><i></i>서지윤 · 김도현 실장 대기</small></span>\n</button>\n\n<!-- ══════════ 누끼 홀로그램 실장 레이어 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\" data-state=\"idle\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"warp\">\n    <div class=\"puffs\"><i></i><i></i><i></i><i></i></div>\n\n    <!-- 위성 위치 컷 (브리핑할 때만) -->\n    <div class=\"mapcut\" id=\"mapcut\">\n      <canvas id=\"satCv\"></canvas>\n      <div class=\"tint\"></div>\n      <div class=\"scrim\"></div>\n      <div class=\"gridlines\"></div>\n      <div class=\"scanline\"></div>\n      <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n      <div class=\"map-hud\">\n        <span class=\"chip\"><span class=\"dot\"></span><span id=\"mapTitle\">위성 위치 확인</span></span>\n        <div class=\"meta\"><span id=\"mapMeta1\">확대 —</span><span id=\"mapMeta2\">화면 폭 —</span><span>좌표는 주소 기반 추정</span></div>\n      </div>\n      <button class=\"mapclear\" id=\"mapClear\" type=\"button\" aria-label=\"배경 지우기\" title=\"배경 지우기 — 위성 지도와 브리핑 카드를 요술 램프처럼 접고 라노 화면을 시원하게 봅니다\">🧹<span class=\"lbl\">배경 지우기</span><span class=\"xb\">✕</span></button>\n      <div class=\"map-attr\">Imagery © Esri, Maxar, Earthstar Geographics</div>\n    </div>\n\n    <!-- 실장님 (누끼 · 배경 없음) -->\n    <div class=\"figure\" id=\"figure\">\n      <span class=\"rim\"></span>\n      <span class=\"beam\"></span>\n      <div class=\"base\"><i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i></div>\n      <div class=\"person\">\n        <video id=\"vm\" src=\"studio/img/cut_male.webm\" poster=\"studio/img/cut_male.png\" muted loop playsinline preload=\"auto\"></video>\n        <video id=\"vf\" class=\"a on\" src=\"studio/img/cut_female.webm\" poster=\"studio/img/cut_female.png\" muted loop playsinline preload=\"auto\"></video>\n      </div>\n    </div>\n\n    <!-- 홀로그램 말풍선 컷 -->\n    <div class=\"bubble\" id=\"bubble\">\n      <div class=\"bb-head\">\n        <img id=\"bbFace\" src=\"studio/img/face_female.jpg\" alt=\"\">\n        <div class=\"nm\"><b id=\"bbName\">서지윤 실장</b><small id=\"bbRole\">아파트·상가 권리분석 17년</small></div>\n        <span class=\"live\"><i></i>LIVE</span>\n        <button class=\"bb-more\" id=\"bbMore\">더 보기 ▾</button>\n      </div>\n      <p class=\"bb-txt\" id=\"bbTxt\"></p>\n      <div class=\"bb-chart\" id=\"bbChart\" hidden></div>\n      <div class=\"bb-foot\"><div class=\"bb-chips\" id=\"bbChips\" hidden></div>\n      <div class=\"bb-acts\" id=\"bbActs\" hidden>\n        <button class=\"pdf\" id=\"pdfBtn\">📄 PDF 바로 다운로드</button>\n        <button class=\"ghost\" id=\"detailBtn\">🔍 권리분석 상세</button>\n        <button class=\"ghost\" id=\"printBtn\">🖨️ 인쇄</button>\n      </div>\n      </div><div class=\"bb-status\"><i></i><span id=\"statusTxt\">말씀을 기다리고 있어요</span></div>\n    </div>\n\n    <!-- 상단 컨트롤 -->\n    <div class=\"topbar\" id=\"topbar\">\n      <span class=\"admin-badge\" id=\"adminBadge\" hidden title=\"관리자 모드 · 자동 수납·횟수 제한 없이 무제한 시연\">👑 관리자 무제한</span>\n      <div class=\"who2\" id=\"whoSwitch\">\n        <button data-who=\"female\" class=\"on\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤<small>여성 · 상가</small></span></button>\n        <button data-who=\"male\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현<small>남성 · 경매</small></span></button>\n      </div>\n      <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">0/2</b></span>\n      <button class=\"pillbtn\" id=\"autoBox\" title=\"20초 동안 입력이 없으면 자동으로 들어갑니다\">\n        <span class=\"cd\"><svg viewBox=\"0 0 22 22\"><circle class=\"bgc\" cx=\"11\" cy=\"11\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"11\" cy=\"11\" r=\"9\"/></svg><b id=\"cdNum\">20</b></span>\n        <span class=\"lbl\">자동 수납</span>\n      </button>\n      <button class=\"pillbtn icon\" id=\"hfToggle\" title=\"실시간 음성 연결\">🎧</button>\n      <button class=\"pillbtn gold\" id=\"pdfTop\" title=\"A4 2쪽 리포트 PDF 저장\">📄<span class=\"lbl\">PDF 저장</span></button>\n      <button class=\"pillbtn clearbtn\" id=\"clearBtn\" type=\"button\" aria-label=\"자료 지우기\" title=\"자료 지우기 — 뒤에 떠 있는 위성 지도·브리핑 자료만 접습니다. 비서는 그대로 남습니다\"><span class=\"ic\">🧹</span><span class=\"lbl\">자료 지우기</span><span class=\"hbx\">✕</span></button>\n      <button class=\"pillbtn hidebtn\" id=\"hideBtn\" aria-label=\"비서 숨기기\" title=\"비서 숨기기 — 바로 사라지고 오른쪽 아래 버튼으로 다시 부를 수 있습니다\"><span class=\"lbl\">비서 숨기기</span><span class=\"hbx\">✕</span></button>\n      <button class=\"pillbtn icon\" id=\"closeBtn\" aria-label=\"들어가기\">✕</button>\n    </div>\n\n    <!-- 방금 하신 말 -->\n    <div class=\"askecho\" id=\"askEcho\"><b>🎙️</b><span id=\"askEchoTxt\"></span></div>\n\n    <!-- 조회 중 표시 -->\n    <div class=\"thinkbar\" id=\"thinkbar\">\n      <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n      <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n      <span id=\"thinkTxt\">주소·지적 확인</span>\n    </div>\n\n    <!-- 하단 입력 도크 -->\n    <div class=\"dock\" id=\"dock\">\n      <span class=\"hint\" id=\"dockHint\">“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”</span>\n      <input id=\"askInput\" type=\"text\" placeholder=\"주소나 질문을 말하거나 입력하세요\" autocomplete=\"off\">\n      <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg></button>\n      <button class=\"go\" id=\"send\" aria-label=\"보내기\">↑</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"liveSub sr\" id=\"liveSub\"></div>\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
   shadow.appendChild(wrapEl);
 
   var ROOT = shadow;
@@ -752,9 +752,13 @@ function speak(text, opts){
 /* ---------- 말풍선 (홀로그램 컷) ---------- */
 const GREET_TEXT='안녕하세요, 방문해 주셔서 감사합니다. 뭘 도와드릴까요?';
 let mode='greet', typeTimer=null, askEchoTimer=null;
+/* 백데이터(위성·브리핑 카드)를 손님이 직접 접었는지 — 접힌 동안에는 글자가 와도 카드를 다시 펼치지 않습니다.
+   새 브리핑(setMode('brief'))·인사·다시 열기에서 풀립니다. */
+let backdataOff=false, backdataTimer=null;
 
 function setMode(m){
   mode=m;
+  if(m==='brief') backdataOn();          /* 새 브리핑 = 접어 둔 자료를 다시 펼칩니다 */
   const el=$('#vr'); if(!el) return;
   el.classList.toggle('greet', m==='greet');
   el.classList.toggle('brief', m==='brief');
@@ -763,7 +767,7 @@ function setMode(m){
     ? '주소만 말씀하시면 위성에 띄워 브리핑해 드립니다'
     : '“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”';
 }
-function cutOn(){ const el=$('#vr'); if(el) el.classList.add('cut-on'); }
+function cutOn(){ const el=$('#vr'); if(el && !backdataOff) el.classList.add('cut-on'); }
 function clearBubble(){ const b=$('#bbTxt'); if(b) b.innerHTML=''; }
 function expandBubble(){ touch(); }
 
@@ -1049,6 +1053,7 @@ function playVideos(){
 }
 function greet(){
   if(!opened) return;
+  backdataOn();
   setMode('greet');
   const el=$('#vr'); if(el) el.classList.remove('map-on');
   try{ SAT.hide(); }catch(e){}
@@ -1076,7 +1081,8 @@ function openStudio(opts){
     el.style.setProperty('--ox', ((r.left+r.width/2)/window.innerWidth*100)+'%');
     el.style.setProperty('--oy', ((r.top+r.height/2)/window.innerHeight*100)+'%');
   }catch(e){}
-  el.classList.remove('map-on','cut-on','greet','brief');
+  el.classList.remove('map-on','cut-on','greet','brief','backdata-off');
+  backdataOn();
   setMode(opts.brief?'brief':'greet');
   /* 요술 램프 줌인 — 첫 방문에도 눈에 보이게
      ① 닫힌 상태(작은 점·투명)를 인라인으로 확정해 한 프레임 그리고
@@ -1122,7 +1128,9 @@ function minimize(reason){
   opened=false;
   rtStop();
   const el=$('#vr');
-  el.classList.remove('on','cut-on','map-on','greet','brief');
+  el.classList.remove('on','cut-on','map-on','greet','brief','backdata-off');
+  backdataOff=false;
+  if(backdataTimer) clearTimeout(backdataTimer);
   el.setAttribute('aria-hidden','true');
   el.dataset.state='idle';
   try{ wrap.classList.remove('is-open'); }catch(e){}
@@ -2746,11 +2754,41 @@ async function flyToAddress(addr, geo){
   SAT.show({lat:pt.lat, lng:pt.lng, z:pt.z, label:(base||pt.label)});
 }
 
+/* ---------- 백데이터(위성 지도·브리핑 카드) 원클릭 지우기 ----------
+   손님이 지금 보고 싶지 않은 것만 접습니다: 지도와 카드는 요술 램프처럼 0.45초 동안
+   쭉 작아져 사라지고, 실장님(누끼)은 그대로 남아 기다립니다. 다시 물으시면 바로 펼쳐집니다.
+   비서까지 함께 닫으려면 옆의 [비서 숨기기 ✕]를 누르면 됩니다. */
+function backdataOn(){
+  backdataOff=false;
+  const el=$('#vr'); if(el) el.classList.remove('backdata-off');
+}
+function clearBackdata(){
+  const el=$('#vr'); if(!el || !opened) return;
+  if(backdataOff){ toast('배경 자료는 이미 접혀 있습니다'); return; }
+  backdataOff=true;
+  flyTok++;                                   /* 진행 중인 위성 비행·좌표 조회를 그자리에서 취소 */
+  try{ SAT.hide(); }catch(e){}
+  el.classList.add('backdata-off');
+  el.classList.remove('map-on','cut-on');
+  setMode('open');                            /* 지도·카드가 빠진 만큼 인물·도크를 원래 배치로 */
+  touch();                                    /* 자동 수납 타이머는 지우기 누른 시점부터 */
+  setState('listen','배경 자료를 접었습니다 · 다시 물으시면 새로 띄워 드립니다');
+  toast('배경 자료를 지웠습니다 · 실장님은 그대로 있습니다');
+  if(backdataTimer) clearTimeout(backdataTimer);
+  backdataTimer=setTimeout(function(){        /* 사라지는 동작이 끝난 뒤에 내용 비우기 */
+    if(!opened || !backdataOff) return;
+    clearBubble(); chips(null); acts(false); chart(false);
+  }, 520);
+}
+
 /* ---------- 이벤트 ---------- */
 $('#orb').addEventListener('click',()=>{ try{ EL.unlock(); }catch(e){} try{ RT.prewarm(); }catch(e){} openStudio(); });
 $('#closeBtn').onclick=()=>minimize('button');
 /* 비서 숨기기 — 라벨이 붙은 원클릭. 누르면 요술 램프 줌아웃으로 사라지고 부르기 버튼으로 접힙니다. */
 $('#hideBtn').onclick=(e)=>{ if(e) e.stopPropagation(); touch(); minimize('button'); };
+/* 자료 지우기 — 위성 지도·브리핑 카드만 접습니다(실장님은 그대로). 상단 바와 위성 패널 두 곳에서 부를 수 있습니다. */
+if($('#clearBtn')) $('#clearBtn').onclick=(e)=>{ if(e) e.stopPropagation(); touch(); clearBackdata(); };
+if($('#mapClear')) $('#mapClear').onclick=(e)=>{ if(e) e.stopPropagation(); touch(); clearBackdata(); };
 $('#whoSwitch').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setWho(b.dataset.who); touch(); });
 $('#autoBox').onclick=e=>{ e.stopPropagation(); setAutoHide(!autoHide); touch(); };
 if($('#cdRing')) $('#cdRing').style.strokeDasharray=String(CD);
@@ -2873,6 +2911,14 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize
     rtAsk: function (q) { try { return rtAskText(String(q || '')); } catch (e) { return false; } },
     timing: function () { try { return JSON.parse(JSON.stringify(TIMING)); } catch (e) { return {}; } },
     hideBtn: function () { try { return !!$('#hideBtn'); } catch (e) { return false; } },
+    /* 검수용 — 자료 지우기 버튼·상태 */
+    clearBack: function () { try { clearBackdata(); return true; } catch (e) { return false; } },
+    backdata: function () {
+      const el=$('#vr');
+      return { off:!!backdataOff, cls:el?el.className:'',
+        mapClear:!!$('#mapClear'), clearBtn:!!$('#clearBtn'),
+        mapShown:!!(el && el.classList.contains('map-on')), cardShown:!!(el && el.classList.contains('cut-on')) };
+    },
     layout: layout,
     el: host
   };
