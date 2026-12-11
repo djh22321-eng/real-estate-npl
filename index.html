@@ -10012,32 +10012,45 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
 
   function init() {
-    loadCfg();
-    renderSegments(); renderMethod(); renderProducts(); renderProdPick(); fillHero();
-    bindPortal(); bindEntry(); renderResearch();
-    bindAskChips(); bindToolSearch();
-    window.RE24.openReport = openReport;
-    window.RE24.chooseProduct = chooseProduct;
-    $('#applyForm').addEventListener('submit', submitForm);
-    $('#reportClose').onclick = closeReport;
-    $('#reportPrint').onclick = function () { printLayer('report'); };
-    $('#receiptClose').onclick = closeReceipt;
-    $('#receiptPrint').onclick = function () { printLayer('receipt'); };
-    $('#menuBtn').onclick = function () { $('#topnav').classList.toggle('open'); };
-    $$('#topnav a').forEach(function (a) { a.onclick = function () { $('#topnav').classList.remove('open'); }; });
-    $$('.layer').forEach(function (l) {
-      l.addEventListener('click', function (e) {
-        if (e.target !== l) return;
-        if (l.id === 'reportLayer') closeReport();
-        else if (l.id === 'receiptLayer') closeReceipt();
-        else { l.classList.remove('on'); document.body.classList.remove('no-scroll'); }
+    /* 2026-12-11 : 어느 한 단계가 오류를 내도 추천 목록·주소 조회는 살아 있도록 단계별로 잠급니다. */
+    function step(name, fn) {
+      try { fn(); } catch (e) { try { console.warn('[llano init] ' + name + ' 실패:', e && e.message); } catch (e2) { /* 무시 */ } }
+    }
+    step('research', renderResearch);   /* 목록을 먼저 — 다른 단계가 실패해도 목록은 보입니다. */
+    step('cfg', loadCfg);
+    step('segments', renderSegments);
+    step('method', renderMethod);
+    step('products', renderProducts);
+    step('prodPick', renderProdPick);
+    step('hero', fillHero);
+    step('portal', bindPortal);
+    step('entry', bindEntry);
+    step('askChips', bindAskChips);
+    step('toolSearch', bindToolSearch);
+    step('report', function () {
+      window.RE24.openReport = openReport;
+      window.RE24.chooseProduct = chooseProduct;
+      $('#applyForm').addEventListener('submit', submitForm);
+      $('#reportClose').onclick = closeReport;
+      $('#reportPrint').onclick = function () { printLayer('report'); };
+      $('#receiptClose').onclick = closeReceipt;
+      $('#receiptPrint').onclick = function () { printLayer('receipt'); };
+      $('#menuBtn').onclick = function () { $('#topnav').classList.toggle('open'); };
+      $$('#topnav a').forEach(function (a) { a.onclick = function () { $('#topnav').classList.remove('open'); }; });
+      $$('.layer').forEach(function (l) {
+        l.addEventListener('click', function (e) {
+          if (e.target !== l) return;
+          if (l.id === 'reportLayer') closeReport();
+          else if (l.id === 'receiptLayer') closeReceipt();
+          else { l.classList.remove('on'); document.body.classList.remove('no-scroll'); }
+        });
       });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeReport(); closeReceipt(); $('#helpLayer').classList.remove('on'); document.body.classList.remove('no-scroll'); } });
+      window.addEventListener('hashchange', route);
+      var pinForm = document.getElementById('adminPinForm');
+      if (pinForm) pinForm.addEventListener('submit', adminSubmit);
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeReport(); closeReceipt(); $('#helpLayer').classList.remove('on'); document.body.classList.remove('no-scroll'); } });
-    window.addEventListener('hashchange', route);
-    var pinForm = document.getElementById('adminPinForm');
-    if (pinForm) pinForm.addEventListener('submit', adminSubmit);
-    route();
+    step('route', route);
   }
 
   window.RE24.chooseSample = function (segId) { closeReport(); pickSegment(segId, false); setTimeout(function () { if (window.S7GO) window.S7GO('apply'); document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); }, 80); };
