@@ -4,7 +4,7 @@
    · 오프라인이거나 끊기면 마지막으로 받아 둔 화면을 보여 줍니다.
    · 안드로이드 크롬 '앱 설치' 조건(오프라인 응답)을 만족시키기 위한 최소 구성입니다.
 */
-const VERSION = 'llano-sw-20261211-24';
+const VERSION = 'llano-sw-20261211-25';
 const CORE = [
   '/', '/index.html', '/analyzer.html', '/privacy.html', '/manifest.webmanifest',
   /* 2026-12-11 : 3D 버추얼 스튜디오(오브·상담실) — 첫 화면에서 바로 뜨도록 미리 받아 둡니다.
