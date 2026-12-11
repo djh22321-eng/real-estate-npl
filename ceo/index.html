@@ -5090,10 +5090,13 @@ body.authed .wakebar.on{display:flex}
 .lmx-radar .rg.r1{width:96px;height:96px}
 .lmx-radar .rg.r2{width:64px;height:64px}
 .lmx-radar .rg.r3{width:32px;height:32px}
-.lmx-radar .sw{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,195,166,.46),rgba(34,195,166,0) 32%);animation:lmxspin 3.4s linear infinite}
+.lmx-radar .sw{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(14,165,160,.34),rgba(14,165,160,.10) 12%,rgba(14,165,160,0) 22%);
+  -webkit-mask:radial-gradient(circle,transparent 0 14%,#000 15%);mask:radial-gradient(circle,transparent 0 14%,#000 15%);
+  animation:lmxspin 3.4s linear infinite}
 .lmx-radar .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#DC2626;box-shadow:0 0 0 0 rgba(220,38,38,.55);animation:lmxping 1.8s ease-out infinite}
-.lmx-radar .mid{position:relative;z-index:2;font-size:19px;font-weight:900;color:#0B2239}
-.lmx-radar.safe .sw{background:conic-gradient(from 0deg,rgba(34,195,166,.22),rgba(34,195,166,0) 32%)}
+.lmx-radar .mid{position:relative;z-index:3;font-size:19px;font-weight:900;color:#0B2239;text-shadow:0 0 8px #fff,0 0 8px #fff}
+.lmx-radar.safe .sw{background:conic-gradient(from 0deg,rgba(14,165,160,.18),rgba(14,165,160,.06) 12%,rgba(14,165,160,0) 22%)}
 .lmx-radar.safe .dot{display:none}
 @keyframes lmxspin{to{transform:rotate(360deg)}}
 @keyframes lmxping{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}70%{box-shadow:0 0 0 12px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
@@ -5216,9 +5219,10 @@ body.authed .wakebar.on{display:flex}
       var ring = $(p.id);
       var valEl = $(p.label);
       if (valEl) valEl.textContent = p.show ? nf(p.v) + '원' : '확인 필요';
-      if (!p.show) { if (ring) ring.style.strokeDasharray = '0 999'; need++; return; }
+      if (!p.show) { if (ring) { ring.style.strokeDasharray = '0 999'; ring.style.opacity = '0'; } need++; return; }
       var len = total ? (p.v / total) * C : 0;
       if (ring) {
+        ring.style.opacity = '1';
         ring.style.strokeDasharray = len.toFixed(1) + ' ' + C.toFixed(1);
         ring.style.strokeDashoffset = (-acc).toFixed(1);
         ring.setAttribute('stroke', p.color);
