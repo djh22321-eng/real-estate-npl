@@ -1471,6 +1471,25 @@ body.satfs{overflow:hidden}
 .vload{padding:26px 14px;text-align:center;color:var(--muted);font-size:12px}
 .vempty{padding:30px 16px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:16px;line-height:1.7}
 .vfoot{margin:14px 2px 0;font-size:10.5px;color:var(--muted);line-height:1.65}
+/* 2026-12-12 — 섹터 정보 카드(도메인·핵심 단가·바로가기) */
+.vsec{margin:0 0 10px;padding:10px 12px;border:1.5px solid #CFE3F8;border-radius:14px;
+  background:linear-gradient(135deg,#F7FBFF,#FFFFFF);box-shadow:0 10px 22px -24px rgba(20,64,140,.5)}
+.vsec-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.vsec-h .ic{font-size:17px;line-height:1}
+.vsec-h b{font-size:14.5px;font-weight:900;color:#0B2A55;letter-spacing:-.01em}
+.vsec-h .dm{font-size:11.5px;font-weight:800;color:#1D4ED8;background:#E7F1FF;border:1px solid #BDD8F5;
+  border-radius:999px;padding:1px 8px}
+.vsec-h .tg{width:100%;font-size:11.5px;color:#2E4C68;line-height:1.5}
+.vsec-kpis{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.vsec-kpi{flex:1 1 0;min-width:92px;background:#FFFFFF;border:1px solid #DCEBF6;border-radius:10px;padding:6px 8px}
+.vsec-kpi i{display:block;font-style:normal;font-size:10px;font-weight:800;color:#5B7789}
+.vsec-kpi b{display:block;font-size:12.5px;font-weight:900;color:#0A2233;margin-top:1px}
+.vsec-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.vsec-links a{font-size:11px;font-weight:800;color:#0369A1;background:#F1F8FF;border:1px solid #CFE3F8;
+  border-radius:8px;padding:4px 8px;text-decoration:none}
+.vvtext{margin:0;padding:14px;background:#FFFFFF;border:1px solid #DCEBF6;border-radius:12px;
+  font-size:12px;line-height:1.72;color:#16211C;white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Noto Sans KR',monospace;max-height:none}
 
 /* 상세 시트 */
 .vmodal{position:fixed;inset:0;z-index:135;display:flex;align-items:flex-end;justify-content:center;
@@ -1514,7 +1533,7 @@ table.vt tr:last-child td{border-bottom:0}
   border-radius:12px;background:rgba(52,211,153,.05)}
 .vcopies .lb{width:100%;font-size:10.5px;color:var(--mint2);font-weight:900;letter-spacing:.02em}
 .vasset{margin:0 0 14px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.22)}
-.vasset img{width:100%;max-height:340px;object-fit:contain;display:block;background:#08192C}
+.vasset img{width:100%;height:auto;max-height:none;object-fit:contain;display:block;background:#08192C}
 .vasset .cap{display:flex;gap:6px;align-items:center;padding:8px 10px;font-size:11px;color:var(--muted)}
 .vasset .cap .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vasset .cap .vb{margin-left:auto;flex:none}
@@ -4438,7 +4457,7 @@ body.authed .wakebar.on{display:flex}
     <div class="live3" id="live3" aria-label="신규 가입자 · 구매·입금 진행 · 다음 1:1 예약"></div>
     <button class="vhome" type="button" data-act="tab" data-tab="vault">
       <span class="ic">📁</span>
-      <span class="tx"><b>자료함</b><i>소싱표·원고·PDF·제조사 연락처를 한곳에서</i></span>
+      <span class="tx"><b>자료함</b><i>3사 섹터별 모든 정보·PDF·원고·비공개 자료</i></span>
       <span class="go">열기</span>
     </button>
     <!-- ══════════ 3D 우주 위성 관제 (2026-12-10) ══════════ -->
@@ -5428,10 +5447,11 @@ body.authed .wakebar.on{display:flex}
       <button class="clr" id="vQc" type="button" aria-label="검색어 지우기">✕</button>
     </div>
     <div class="vhomes" id="vHomes" role="tablist" aria-label="사업 홈별 자료"></div>
+    <div class="vsec" id="vSec" hidden></div>
     <div class="vchips" id="vChips" role="tablist" aria-label="자료 성격별"></div>
     <div class="vgroups" id="vList"></div>
     <div class="vload" id="vLoad">자료를 불러오는 중…</div>
-    <div class="vfoot">🔒 이 자료는 관제실 PIN 인증을 통과했을 때만 서버(llano-api)에서 내려옵니다. 도매 원가·마진·제조사 연락처·미등록 소싱표는 공개 파일에 두지 않았습니다. 화면을 잠그면 다시 PIN을 넣어야 열립니다.</div>
+    <div class="vfoot">🔒 이 자료는 관제실 PIN 인증을 통과했을 때만 서버(llano-api)에서 내려옵니다. ① 라노 ② 명운사주 ③ 라노마켓 ④ 통합·CEO 네 섹터로 나눴고, 섹터마다 도메인·상품·단가·운영·채널·보관 파일이 정리되어 있습니다. 명리 통변 빅데이터·벤치마킹·마진표 같은 비공개 자료는 공개 파일에 두지 않았습니다. 화면을 잠그면 다시 PIN을 넣어야 열립니다.</div>
   </section>
   </main>
 
@@ -11404,10 +11424,10 @@ body.authed .wakebar.on{display:flex}
      · 표에 없는 자료는 저장된 cat(사업)을 홈으로, '상품·정보'를 성격으로 씁니다. */
   var VHOMES = [
     { id:'all',    ic:'📚', label:'전체' },
-    { id:'llano',  ic:'🏠', label:'라노 부동산' },
+    { id:'llano',  ic:'🏢', label:'(주)라노' },
     { id:'saju',   ic:'🔮', label:'명운사주' },
     { id:'market', ic:'🛍️', label:'라노마켓' },
-    { id:'common', ic:'🧭', label:'관제실·공통' }
+    { id:'common', ic:'👑', label:'통합·CEO' }
   ];
   var VKINDS = [
     { id:'ops',   ic:'⚙️', label:'사이트 운영·시스템 자료', short:'운영·시스템', sub:'규칙·보안·계정·가격 — 사이트가 돌아가는 기준' },
@@ -11415,13 +11435,17 @@ body.authed .wakebar.on{display:flex}
     { id:'promo', ic:'📣', label:'홍보·마케팅 자료',      short:'홍보·마케팅', sub:'발행 원고·카피·카탈로그 — 그대로 붙여넣는 글' }
   ];
   var VMAP = {
-    /* 🏠 라노 부동산 */
+    /* 🏢 라노 부동산 */
+    'sector-llano':        ['llano',  'ops'],
     'realestate-pdf':      ['llano',  'info'],
     'biz-llano':           ['llano',  'ops'],
+    'llano-mkt':           ['llano',  'promo'],
     'promo-llano':         ['llano',  'promo'],
     /* 🛍️ 라노마켓 */
+    'sector-market':       ['market', 'ops'],
     'sourcing-b3':         ['market', 'info'],
     'sourcing-b2':         ['market', 'info'],
+    'market-winter-18':    ['market', 'info'],
     'maker-5':             ['market', 'info'],
     'b2b-catalog':         ['market', 'info'],
     'biz-market':          ['market', 'ops'],
@@ -11432,10 +11456,17 @@ body.authed .wakebar.on{display:flex}
     'danggeun-lm21':       ['market', 'promo'],
     'danggeun-lm13':       ['market', 'promo'],
     /* 🔮 명운사주 */
+    'sector-saju':         ['saju',   'ops'],
+    'saju-bigdata-v1':     ['saju',   'info'],
+    'saju-bench':          ['saju',   'info'],
+    'saju-master-guide':   ['saju',   'ops'],
     'biz-saju':            ['saju',   'ops'],
     'saju-rules-v1':       ['saju',   'ops'],
     'saju-report-19000':   ['saju',   'info'],
-    'promo-myeongsunsaju': ['saju',   'promo']
+    'promo-myeongsunsaju': ['saju',   'promo'],
+    /* 👑 통합·CEO 전략 */
+    'sector-hq':           ['common', 'ops'],
+    'hq-plan-50m':         ['common', 'ops']
   };
   function vHomeOf(d){
     var m = VMAP[d.id];
@@ -11485,6 +11516,11 @@ body.authed .wakebar.on{display:flex}
       });
     }
     return a;
+  }
+  function vAssetLabel(mime){
+    if (mime === 'application/pdf') return '📄 PDF 보기';
+    if (mime && String(mime).indexOf('text/') === 0) return '📄 문서 보기';
+    return '🖼 이미지 보기';
   }
 
   function vaultLoad(force){
@@ -11548,7 +11584,7 @@ body.authed .wakebar.on{display:flex}
     var as = (d.assets || [])[0];
     if (as){
       acts.push('<button type="button" class="vb" data-vasset="' + vEsc(d.id) + ':' + vEsc(as.key) + '">' +
-        (as.mime === 'application/pdf' ? '📄 PDF 보기' : '🖼 이미지 보기') + '</button>');
+        vAssetLabel(as.mime) + '</button>');
     }
     var lk = (d.links || [])[0];
     if (lk) acts.push('<a class="vb" href="' + vEsc(lk.href) + '" target="_blank" rel="noopener">↗ ' + vEsc(lk.label) + '</a>');
@@ -11581,6 +11617,24 @@ body.authed .wakebar.on{display:flex}
           '<span class="ic">' + h.ic + '</span>' + vEsc(h.label) +
           '<span class="n">' + (h.id === 'all' ? all.length : (m[h.id] || 0)) + '</span></button>';
       }).join('');
+    }
+
+    /* 섹터 정보 카드 — 사업을 고르면 도메인·핵심 단가·바로가기를 먼저 보여 줍니다 */
+    var sec = $('#vSec'), SD = (VDATA.sectors || {})[VHOME];
+    if (sec){
+      if (!SD || VHOME === 'all'){
+        sec.hidden = true; sec.innerHTML = '';
+      } else {
+        sec.hidden = false;
+        sec.innerHTML = '<div class="vsec-h"><span class="ic">' + vEsc(SD.ic || '') + '</span><b>' + vEsc(SD.label) + '</b>' +
+          '<span class="dm">' + vEsc(SD.domain) + '</span><span class="tg">' + vEsc(SD.tagline) + '</span></div>' +
+          '<div class="vsec-kpis">' + (SD.kpis || []).map(function(k){
+            return '<div class="vsec-kpi"><i>' + vEsc(k[0]) + '</i><b>' + vEsc(k[1]) + '</b></div>';
+          }).join('') + '</div>' +
+          ((SD.links || []).length ? '<div class="vsec-links">' + SD.links.map(function(l){
+            return '<a href="' + vEsc(l[1]) + '" target="_blank" rel="noopener">↗ ' + vEsc(l[0]) + '</a>';
+          }).join('') + '</div>' : '');
+      }
     }
 
     /* 홈 안에서 검색어까지 적용한 목록 → 성격별 2단 */
@@ -11623,7 +11677,7 @@ body.authed .wakebar.on{display:flex}
         var msg;
         if (VQ) msg = '찾는 자료가 없습니다.<br>검색어를 줄이거나 [전체]를 눌러 보세요.';
         else if (VKIND !== 'all') msg = vEsc(vKindLabel(VKIND)) + ' 자료가 이 홈에는 없습니다.<br>[전체]를 누르면 다른 성격의 자료도 보입니다.';
-        else if (VHOME === 'common') msg = '🧭 관제실·공통으로 분류된 자료는 아직 없습니다.<br>세 사업 자료 ' + all.length + '건은 [전체]에서 한 번에 볼 수 있습니다.';
+        else if (VHOME === 'common') msg = '👑 통합·CEO 섹터로 분류된 자료가 아직 없습니다.<br>전체 ' + all.length + '건은 [전체]에서 한 번에 볼 수 있습니다.';
         else msg = '이 홈에 등록된 자료가 없습니다.';
         box.innerHTML = '<div class="vempty">' + msg + '</div>';
       }
@@ -11680,7 +11734,7 @@ body.authed .wakebar.on{display:flex}
         (pvKey ? '<img data-vimg="' + vEsc(d.id) + ':' + vEsc(pvKey) + '" alt="' + vEsc(a.name) + '">' : '') +
         '<div class="cap"><span class="nm">' + vEsc(a.name) + ' · ' + Math.max(1, Math.round(a.size / 1024)) + 'KB</span>' +
         '<button type="button" class="vb pri" data-vasset="' + vEsc(d.id) + ':' + vEsc(a.key) + '">' +
-        (isPdf ? '📄 PDF 열기' : '🖼 크게 보기') + '</button>' +
+        (isPdf ? '📄 PDF 열기' : (a.mime && String(a.mime).indexOf('text/') === 0 ? '📄 문서 열기' : '🖼 크게 보기')) + '</button>' +
         '<button type="button" class="vb" data-vdown="' + vEsc(d.id) + ':' + vEsc(a.key) + '">⬇ 내려받기</button>' +
         '</div></div>');
     });
@@ -11788,6 +11842,20 @@ body.authed .wakebar.on{display:flex}
           body.innerHTML = '<div class="vvload">' + vEsc(e.message || '자료를 열지 못했습니다') + '</div>';
         });
       }
+    } else if (a.mime && String(a.mime).indexOf('text/') === 0){
+      /* MD·TXT 원본 — 암호를 풀어 글자로 보여 줍니다(이미지로 넣지 않음) */
+      vBlobURL(key, a).then(function(url){
+        return fetch(url).then(function(r){ return r.text(); });
+      }).then(function(txt){
+        var pre = document.createElement('pre');
+        pre.className = 'vvtext';
+        pre.textContent = String(txt || '').slice(0, 400000);
+        body.innerHTML = '';
+        body.appendChild(pre);
+      }).catch(function(e){
+        body.innerHTML = '<div class="vvload">' + vEsc(e.message || '문서를 열지 못했습니다') +
+          '<br><span style="font-size:11px">[⬇ 내려받기]로 저장한 뒤 열어 보세요.</span></div>';
+      });
     } else {
       vShowImage(body, a, '').then(function(url){
         if (typeof then === 'function') then(url);
