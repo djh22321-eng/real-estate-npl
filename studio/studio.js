@@ -25,7 +25,7 @@
 
   var wrapEl = document.createElement('div');
   wrapEl.className = 'vs-scale';
-  wrapEl.innerHTML = "<!-- ══════════ 부르기 버튼 (요술 램프) ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"ico\">🎙️</span>\n  <span class=\"tt\"><b>AI 실장님 부르기</b><small><i></i>김도현 · 서지윤 실장 대기</small></span>\n</button>\n\n<!-- ══════════ 누끼 홀로그램 실장 레이어 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\" data-state=\"idle\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"warp\">\n    <div class=\"puffs\"><i></i><i></i><i></i><i></i></div>\n\n    <!-- 위성 위치 컷 (브리핑할 때만) -->\n    <div class=\"mapcut\" id=\"mapcut\">\n      <canvas id=\"satCv\"></canvas>\n      <div class=\"tint\"></div>\n      <div class=\"scrim\"></div>\n      <div class=\"gridlines\"></div>\n      <div class=\"scanline\"></div>\n      <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n      <div class=\"map-hud\">\n        <span class=\"chip\"><span class=\"dot\"></span><span id=\"mapTitle\">위성 위치 확인</span></span>\n        <div class=\"meta\"><span id=\"mapMeta1\">확대 —</span><span id=\"mapMeta2\">화면 폭 —</span><span>좌표는 주소 기반 추정</span></div>\n      </div>\n      <div class=\"map-attr\">Imagery © Esri, Maxar, Earthstar Geographics</div>\n    </div>\n\n    <!-- 실장님 (누끼 · 배경 없음) -->\n    <div class=\"figure\" id=\"figure\">\n      <span class=\"rim\"></span>\n      <span class=\"beam\"></span>\n      <div class=\"base\"><i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i></div>\n      <div class=\"person\">\n        <video id=\"vm\" class=\"a on\" src=\"studio/img/cut_male.webm\" poster=\"studio/img/cut_male.png\" muted loop playsinline preload=\"auto\"></video>\n        <video id=\"vf\" src=\"studio/img/cut_female.webm\" poster=\"studio/img/cut_female.png\" muted loop playsinline preload=\"auto\"></video>\n      </div>\n    </div>\n\n    <!-- 홀로그램 말풍선 컷 -->\n    <div class=\"bubble\" id=\"bubble\">\n      <div class=\"bb-head\">\n        <img id=\"bbFace\" src=\"studio/img/face_male.jpg\" alt=\"\">\n        <div class=\"nm\"><b id=\"bbName\">김도현 실장</b><small id=\"bbRole\">경매·NPL·토지 현장 22년</small></div>\n        <span class=\"live\"><i></i>LIVE</span>\n        <button class=\"bb-more\" id=\"bbMore\">더 보기 ▾</button>\n      </div>\n      <p class=\"bb-txt\" id=\"bbTxt\"></p>\n      <div class=\"bb-chart\" id=\"bbChart\" hidden></div>\n      <div class=\"bb-chips\" id=\"bbChips\" hidden></div>\n      <div class=\"bb-acts\" id=\"bbActs\" hidden>\n        <button class=\"pdf\" id=\"pdfBtn\">📄 PDF 바로 다운로드</button>\n        <button class=\"ghost\" id=\"detailBtn\">🔍 권리분석 상세</button>\n        <button class=\"ghost\" id=\"printBtn\">🖨️ 인쇄</button>\n      </div>\n      <div class=\"bb-status\"><i></i><span id=\"statusTxt\">말씀을 기다리고 있어요</span></div>\n    </div>\n\n    <!-- 상단 컨트롤 -->\n    <div class=\"topbar\" id=\"topbar\">\n      <span class=\"admin-badge\" id=\"adminBadge\" hidden title=\"관리자 모드 · 자동 수납·횟수 제한 없이 무제한 시연\">👑 관리자 무제한</span>\n      <div class=\"who2\" id=\"whoSwitch\">\n        <button data-who=\"male\" class=\"on\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현<small>남성 · 경매</small></span></button>\n        <button data-who=\"female\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤<small>여성 · 상가</small></span></button>\n      </div>\n      <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">0/2</b></span>\n      <button class=\"pillbtn\" id=\"autoBox\" title=\"20초 동안 입력이 없으면 자동으로 들어갑니다\">\n        <span class=\"cd\"><svg viewBox=\"0 0 22 22\"><circle class=\"bgc\" cx=\"11\" cy=\"11\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"11\" cy=\"11\" r=\"9\"/></svg><b id=\"cdNum\">20</b></span>\n        <span class=\"lbl\">자동 수납</span>\n      </button>\n      <button class=\"pillbtn icon\" id=\"hfToggle\" title=\"실시간 음성 연결\">🎧</button>\n      <button class=\"pillbtn gold\" id=\"pdfTop\" title=\"A4 2쪽 리포트 PDF 저장\">📄<span class=\"lbl\">PDF 저장</span></button>\n      <button class=\"pillbtn icon\" id=\"closeBtn\" aria-label=\"들어가기\">✕</button>\n    </div>\n\n    <!-- 방금 하신 말 -->\n    <div class=\"askecho\" id=\"askEcho\"><b>🎙️</b><span id=\"askEchoTxt\"></span></div>\n\n    <!-- 조회 중 표시 -->\n    <div class=\"thinkbar\" id=\"thinkbar\">\n      <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n      <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n      <span id=\"thinkTxt\">주소·지적 확인</span>\n    </div>\n\n    <!-- 하단 입력 도크 -->\n    <div class=\"dock\" id=\"dock\">\n      <span class=\"hint\" id=\"dockHint\">“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”</span>\n      <input id=\"askInput\" type=\"text\" placeholder=\"주소나 질문을 말하거나 입력하세요\" autocomplete=\"off\">\n      <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg></button>\n      <button class=\"go\" id=\"send\" aria-label=\"보내기\">↑</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"liveSub sr\" id=\"liveSub\"></div>\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
+  wrapEl.innerHTML = "<!-- ══════════ 부르기 버튼 (요술 램프) ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"ico\">🎙️</span>\n  <span class=\"tt\"><b>AI 실장님 부르기</b><small><i></i>서지윤 · 김도현 실장 대기</small></span>\n</button>\n\n<!-- ══════════ 누끼 홀로그램 실장 레이어 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\" data-state=\"idle\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"warp\">\n    <div class=\"puffs\"><i></i><i></i><i></i><i></i></div>\n\n    <!-- 위성 위치 컷 (브리핑할 때만) -->\n    <div class=\"mapcut\" id=\"mapcut\">\n      <canvas id=\"satCv\"></canvas>\n      <div class=\"tint\"></div>\n      <div class=\"scrim\"></div>\n      <div class=\"gridlines\"></div>\n      <div class=\"scanline\"></div>\n      <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n      <div class=\"map-hud\">\n        <span class=\"chip\"><span class=\"dot\"></span><span id=\"mapTitle\">위성 위치 확인</span></span>\n        <div class=\"meta\"><span id=\"mapMeta1\">확대 —</span><span id=\"mapMeta2\">화면 폭 —</span><span>좌표는 주소 기반 추정</span></div>\n      </div>\n      <div class=\"map-attr\">Imagery © Esri, Maxar, Earthstar Geographics</div>\n    </div>\n\n    <!-- 실장님 (누끼 · 배경 없음) -->\n    <div class=\"figure\" id=\"figure\">\n      <span class=\"rim\"></span>\n      <span class=\"beam\"></span>\n      <div class=\"base\"><i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i></div>\n      <div class=\"person\">\n        <video id=\"vm\" src=\"studio/img/cut_male.webm\" poster=\"studio/img/cut_male.png\" muted loop playsinline preload=\"auto\"></video>\n        <video id=\"vf\" class=\"a on\" src=\"studio/img/cut_female.webm\" poster=\"studio/img/cut_female.png\" muted loop playsinline preload=\"auto\"></video>\n      </div>\n    </div>\n\n    <!-- 홀로그램 말풍선 컷 -->\n    <div class=\"bubble\" id=\"bubble\">\n      <div class=\"bb-head\">\n        <img id=\"bbFace\" src=\"studio/img/face_female.jpg\" alt=\"\">\n        <div class=\"nm\"><b id=\"bbName\">서지윤 실장</b><small id=\"bbRole\">아파트·상가 권리분석 17년</small></div>\n        <span class=\"live\"><i></i>LIVE</span>\n        <button class=\"bb-more\" id=\"bbMore\">더 보기 ▾</button>\n      </div>\n      <p class=\"bb-txt\" id=\"bbTxt\"></p>\n      <div class=\"bb-chart\" id=\"bbChart\" hidden></div>\n      <div class=\"bb-chips\" id=\"bbChips\" hidden></div>\n      <div class=\"bb-acts\" id=\"bbActs\" hidden>\n        <button class=\"pdf\" id=\"pdfBtn\">📄 PDF 바로 다운로드</button>\n        <button class=\"ghost\" id=\"detailBtn\">🔍 권리분석 상세</button>\n        <button class=\"ghost\" id=\"printBtn\">🖨️ 인쇄</button>\n      </div>\n      <div class=\"bb-status\"><i></i><span id=\"statusTxt\">말씀을 기다리고 있어요</span></div>\n    </div>\n\n    <!-- 상단 컨트롤 -->\n    <div class=\"topbar\" id=\"topbar\">\n      <span class=\"admin-badge\" id=\"adminBadge\" hidden title=\"관리자 모드 · 자동 수납·횟수 제한 없이 무제한 시연\">👑 관리자 무제한</span>\n      <div class=\"who2\" id=\"whoSwitch\">\n        <button data-who=\"female\" class=\"on\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤<small>여성 · 상가</small></span></button>\n        <button data-who=\"male\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현<small>남성 · 경매</small></span></button>\n      </div>\n      <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">0/2</b></span>\n      <button class=\"pillbtn\" id=\"autoBox\" title=\"20초 동안 입력이 없으면 자동으로 들어갑니다\">\n        <span class=\"cd\"><svg viewBox=\"0 0 22 22\"><circle class=\"bgc\" cx=\"11\" cy=\"11\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"11\" cy=\"11\" r=\"9\"/></svg><b id=\"cdNum\">20</b></span>\n        <span class=\"lbl\">자동 수납</span>\n      </button>\n      <button class=\"pillbtn icon\" id=\"hfToggle\" title=\"실시간 음성 연결\">🎧</button>\n      <button class=\"pillbtn gold\" id=\"pdfTop\" title=\"A4 2쪽 리포트 PDF 저장\">📄<span class=\"lbl\">PDF 저장</span></button>\n      <button class=\"pillbtn icon\" id=\"closeBtn\" aria-label=\"들어가기\">✕</button>\n    </div>\n\n    <!-- 방금 하신 말 -->\n    <div class=\"askecho\" id=\"askEcho\"><b>🎙️</b><span id=\"askEchoTxt\"></span></div>\n\n    <!-- 조회 중 표시 -->\n    <div class=\"thinkbar\" id=\"thinkbar\">\n      <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n      <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n      <span id=\"thinkTxt\">주소·지적 확인</span>\n    </div>\n\n    <!-- 하단 입력 도크 -->\n    <div class=\"dock\" id=\"dock\">\n      <span class=\"hint\" id=\"dockHint\">“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”</span>\n      <input id=\"askInput\" type=\"text\" placeholder=\"주소나 질문을 말하거나 입력하세요\" autocomplete=\"off\">\n      <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg></button>\n      <button class=\"go\" id=\"send\" aria-label=\"보내기\">↑</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"liveSub sr\" id=\"liveSub\"></div>\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
   shadow.appendChild(wrapEl);
 
   var ROOT = shadow;
@@ -82,8 +82,8 @@ const WHO={
         greet:'서지윤 실장이 응대합니다',voice:'female',
         greetVoice:'안녕하세요, 라노 부동산 상담실 서지윤 실장입니다. 궁금한 주소나 물건을 편하게 말씀해 주세요.'}
 };
-let who='male';
-function whoInfo(){ return WHO[who]||WHO.male; }
+let who='female';
+function whoInfo(){ return WHO[who]||WHO.female; }
 
 const ITEMS = {
   gyeyang: {
@@ -613,7 +613,7 @@ function makePdf(item){
   return doc;
 }
 
-const LOGO='studio/assets/llano_logo_h.png', FACE='studio/img/face_male.jpg';
+const LOGO='studio/assets/llano_logo_h.png', FACE='studio/img/face_female.jpg';
 
 async function downloadReport(item){
   if(!item){ toast('먼저 주소를 말씀해 주세요'); return; }
@@ -1141,10 +1141,10 @@ function ensureVideoPlaying(){
   /* 새 실장 영상을 먼저 재생하며 겹쳐 띄우고, 이전 영상은 페이드가 끝난 뒤에 멈춥니다. */
   if(on){
     try{ const p=on.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
-    on.classList.add('on');
+    on.classList.add('on','a');
   }
   if(off){
-    off.classList.remove('on');
+    off.classList.remove('on','a');
     clearTimeout(pauseTimer);
     pauseTimer=setTimeout(()=>{ try{ if(!off.classList.contains('on')) off.pause(); }catch(e){} }, 620);
   }
@@ -1217,6 +1217,177 @@ function apiBase(){
     return (v || 'https://llano-api.djh22321.workers.dev').replace(/\/+$/,'');
   }catch(e){ return 'https://llano-api.djh22321.workers.dev'; }
 }
+/* ══════════════════════════════════════════════════════════════════════
+   일레븐랩스 성우 목소리 — 서지윤(여성 Miri) · 김도현(남성 OldTree)   2026-12-11
+   · 실시간 음성(OpenAI gpt-realtime)은 듣기·대화 문맥·도구(lookup_address·
+     PDF·인쇄)를 그대로 맡고, **말하는 소리**만 llano-api `/ai/tts-el` 성우
+     목소리로 재생합니다.
+   · 문장 끝(. ! ? …)마다 잘라 보내 첫 문장이 곧바로 나옵니다.
+   · 월 글자 예산(Starter 4만자) 보호: 같은 문장은 서버가 30분 캐시,
+     실패 2번이면 이 세션은 기존 OpenAI 음성으로 안전하게 폴백합니다.
+   · 말을 끊거나 실장을 바꾸면 재생 중이던 문장을 즉시 멈추고, 다음 응답의
+     첫 문장부터 다시 재생합니다(멈춘 재생이 대기열을 붙잡지 않도록 토큰으로 정리).
+   ══════════════════════════════════════════════════════════════════════ */
+const EL=(function(){
+  const s={ on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false, tok:0,
+            actx:null, an:null, cur:null, playRes:null, buf8:null, onFail:null, gender:'female',
+            says:0, plays:0, lastErr:'' };
+  function usable(){ return !!s.on && Date.now()>=s.until; }
+  function gender(){ try{ return whoInfo().voice==='male'?'male':'female'; }catch(e){ return 'female'; } }
+  function ctx(){
+    if(s.actx) return s.actx;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    try{ s.actx=new AC(); }catch(e){ s.actx=null; }
+    return s.actx;
+  }
+  try{
+    document.addEventListener('pointerdown',()=>{ try{ if(s.actx && s.actx.state==='suspended') s.actx.resume(); }catch(e){} },{passive:true});
+  }catch(e){}
+  /* 소리가 실제로 날 수 있는 상태인지 — 화면을 열 때(사용자가 누른 뒤)만 켭니다.
+     아직 손대지 않은 상태라면 OpenAI 음성을 그대로 들려주고, 누른 뒤부터 성우 목소리로. */
+  function ready(){
+    const c=ctx(); if(!c) return false;
+    try{ if(c.state==='suspended') c.resume(); }catch(e){}
+    return c.state==='running';
+  }
+  function clean(t){
+    return String(t==null?'':t).replace(/<[^>]*>/g,' ').replace(/[*#_`>|~^]/g,'')
+      .replace(/\[[^\]]*\]/g,' ').replace(/\(([^)]*)\)/g,' ').replace(/[·•∙]/g,', ')
+      .replace(/[“”"]/g,'').replace(/\s+/g,' ').trim();
+  }
+  function split(text, final){
+    const out=[]; let last=0; const str=String(text||'');
+    for(let i=0;i<str.length;i++){
+      const c=str.charAt(i);
+      if('.!?。！？\n…'.indexOf(c)<0) continue;
+      if(c==='.' && /\d/.test(str.charAt(i+1)||'')) continue;
+      out.push(str.slice(last,i+1)); last=i+1;
+    }
+    s.buf=str.slice(last);
+    if(final && s.buf.trim()){ out.push(s.buf); s.buf=''; }
+    return out;
+  }
+  /* 재생 중이던 문장·대기열을 즉시 정리 (멈춘 재생이 다음 말을 막지 않게) */
+  function halt(){
+    s.tok++;
+    s.buf=''; s.queue.length=0; s.pumping=false; s.gen=false;
+    try{ if(s.playRes){ const r=s.playRes; s.playRes=null; r('abort'); } }catch(e){}
+    try{ if(s.cur){ const c=s.cur; s.cur=null; c.onended=null; c.stop(); } }catch(e){}
+  }
+  function fetchSay(text, g){
+    s.says++;
+    return fetch(apiBase()+'/ai/tts-el',{
+      method:'POST', cache:'no-store', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ text:text.slice(0,600), gender:g, speed:1.06 })
+    }).then(res=>{
+      if(!res.ok){
+        return res.json().catch(()=>({})).then(j=>{
+          s.lastErr=String((j&&(j.error||j.message))||('HTTP '+res.status));
+          if(j && j.error==='BUDGET_EXCEEDED') s.until=Date.now()+30*60*1000;
+          if(j && j.error==='TTS_KEY_MISSING') s.on=false;
+          return null;
+        });
+      }
+      return res.arrayBuffer().then(ab=>{
+        const c=ctx();
+        if(!c||!c.decodeAudioData) return null;
+        return c.decodeAudioData(ab).catch(()=>null);
+      });
+    }).catch(e=>{ s.lastErr=String((e&&e.message)||e); return null; });
+  }
+  function play(buf){
+    return new Promise(resolve=>{
+      const c=ctx();
+      if(!c){ resolve('fail'); return; }
+      try{ if(c.state==='suspended') c.resume(); }catch(e){}
+      try{
+        if(!s.an){
+          s.an=c.createAnalyser(); s.an.fftSize=512; s.an.smoothingTimeConstant=0.6;
+          s.an.connect(c.destination);
+        }
+        const src=c.createBufferSource();
+        src.buffer=buf; src.connect(s.an);
+        s.cur=src;
+        s.playRes=resolve;
+        src.onended=()=>{ if(s.cur===src) s.cur=null; s.playRes=null; resolve('ok'); };
+        src.start(0); s.plays++;
+      }catch(e){ s.playRes=null; resolve('fail'); }
+    });
+  }
+  function sayOnce(text, g){
+    const t=clean(text);
+    if(!t || !usable()) return Promise.resolve('fail');
+    return fetchSay(t, g||s.gender).then(buf=>{
+      if(buf) return play(buf);
+      return fetchSay(t, g||s.gender).then(b2=>(b2? play(b2): 'fail'));
+    }).then(ok=>{
+      if(ok==='ok'){ s.fails=0; return 'ok'; }
+      if(ok==='abort') return 'abort';
+      if(ok==='fail'){
+        s.fails+=1;
+        if(s.fails>=2) s.until=Date.now()+10*60*1000;
+      }
+      return 'fail';
+    });
+  }
+  function pump(){
+    if(s.pumping || !s.queue.length) return;
+    s.pumping=true;
+    const tok=s.tok;
+    (function loop(){
+      if(tok!==s.tok){ s.pumping=false; return; }
+      if(!s.queue.length){ s.pumping=false; return; }
+      const item=s.queue.shift();
+      sayOnce(item[0], item[1]).then(st=>{
+        if(tok!==s.tok){ s.pumping=false; return; }
+        if(st==='fail'){
+          s.queue.length=0; s.pumping=false;
+          try{ if(s.onFail) s.onFail(); }catch(e){}
+          return;
+        }
+        loop();
+      });
+    })();
+  }
+  function enqueue(list, g){
+    list.map(clean).filter(Boolean).forEach(t=>s.queue.push([t, g]));
+    pump();
+  }
+  return {
+    usable: usable,
+    ready: ready,
+    gender: gender,
+    begin(g){
+      halt();
+      s.gen=usable();
+      s.gender=(g==='male'||g==='female')?g:gender();
+    },
+    push(delta){ if(!s.gen) return; const d=String(delta||''); if(!d) return; s.buf+=d; const cut=split(s.buf,false); if(cut.length) enqueue(cut, s.gender); },
+    end(){ if(!s.gen) return; enqueue(split(s.buf,true), s.gender); },
+    finish(){ s.buf=''; },
+    stop(){ halt(); },
+    owns(){ return usable() && (!!s.gen || !!s.cur || s.queue.length>0); },
+    sayOnce: function(text, g){ return sayOnce(text, g).then(st=>st==='ok'); },
+    level(){
+      if(!s.cur || !s.an) return 0;
+      if(!s.buf8 || s.buf8.length!==s.an.fftSize) s.buf8=new Uint8Array(s.an.fftSize);
+      try{ s.an.getByteTimeDomainData(s.buf8); }catch(e){ return 0; }
+      let sum=0; const n=s.buf8.length;
+      for(let i=0;i<n;i+=2){ const v=(s.buf8[i]-128)/128; sum+=v*v; }
+      const rms=Math.sqrt(sum/Math.max(1,n>>1));
+      return Math.pow(Math.max(0,Math.min(1,(rms-0.006)/0.075)),0.85);
+    },
+    onFail(fn){ s.onFail=fn; },
+    debug(){
+      return { on:s.on, usable:usable(), gender:s.gender, voice:gender(), says:s.says, plays:s.plays,
+        fails:s.fails, queue:s.queue.length, gen:s.gen, cur:!!s.cur, pumping:s.pumping, lastErr:s.lastErr,
+        ctx:(s.actx? s.actx.state : 'none'), until:s.until };
+    }
+  };
+})();
+window.LLANO_TTS = { usable: EL.usable, say: EL.sayOnce, stop: EL.stop, level: EL.level, gender: EL.gender, debug: EL.debug };
+
 const ADM_KEY='llano_studio_admin';
 const URL_HAS_ADMIN=(function(){
   try{ return /[?&]admin=1(&|$)/.test(location.search) || /[?&]admin=1$/.test(location.hash); }catch(e){ return false; }
@@ -1485,6 +1656,7 @@ function rtPcm(f32){
   return new Uint8Array(out.buffer);
 }
 function rtPlayPcm(b64){
+  try{ if(EL.owns()) return; }catch(e){}   /* 성우가 말하는 중에는 OpenAI PCM 을 겹쳐 재생하지 않음 */
   if(!RT.outCtx || !b64) return;
   try{
     const bytes=rtBytes(b64);
@@ -1629,6 +1801,7 @@ function rtMuteMic(mute){
 }
 function rtStop(){
   clearTimeout(RT.timer); RT.timer=null;
+  try{ EL.stop(); }catch(e){}
   try{ if(RT.on) rtSend({type:'response.cancel'}); }catch(e){}
   rtTeardown();
   RT.on=false; RT.speaking=false; speaking=false;
@@ -1640,6 +1813,7 @@ function rtRestart(){
   setTimeout(()=>{ if(opened) rtStart(); }, 300);
 }
 function rtTeardown(){
+  try{ EL.stop(); }catch(e){}
   try{ if(RT.dc) RT.dc.close(); }catch(e){}
   try{ if(RT.pc) RT.pc.close(); }catch(e){}
   try{ if(RT.mic) RT.mic.getTracks().forEach(t=>t.stop()); }catch(e){}
@@ -1698,6 +1872,7 @@ function rtEvent(ev){
     return;
   }
   if(t==='input_audio_buffer.speech_started'){
+    try{ EL.stop(); }catch(e){}          /* 끼어들면 성우 목소리도 바로 멈춤 */
     if(RT.speaking){
       if(RT.mode==='ws') rtStopPlay();
       else { try{ if(RT.audio) RT.audio.muted=true; }catch(e){} }
@@ -1720,7 +1895,14 @@ function rtEvent(ev){
     return;
   }
   if(t==='response.created'){
-    try{ if(RT.audio){ RT.audio.muted=false; const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
+    /* 성우 목소리(/ai/tts-el)가 준비된 상태면 OpenAI 음성은 음소거 — 소리는 성우만 */
+    let elOn=false;
+    try{ elOn=EL.usable() && EL.ready(); }catch(e){ elOn=false; }
+    try{ if(RT.audio){ RT.audio.muted=elOn; const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
+    if(elOn){
+      if(!rtEvent._elHooked){ rtEvent._elHooked=true; EL.onFail(()=>{ try{ if(RT.audio) RT.audio.muted=false; }catch(e){} }); }
+      try{ EL.begin(whoInfo().voice); }catch(e){}
+    }
     if(RT.userSpoke) setMode('brief');     /* 손님이 물으면 브리핑 컷으로 */
     RT.active=true;
     RT.asstText='';
@@ -1732,11 +1914,13 @@ function rtEvent(ev){
   }
   if(t==='response.output_audio_transcript.delta' || t==='response.audio_transcript.delta'){
     RT.asstText+=String(ev.delta||'');
+    try{ EL.push(String(ev.delta||'')); }catch(e){}   /* 자막과 같은 문장을 성우 목소리로 */
     if(RT.asstEl) RT.asstEl.textContent=RT.asstText;
     rtPaintSub(document.createElement('div'), RT.asstText.slice(-220));
     return;
   }
   if(t==='response.output_audio_transcript.done' || t==='response.audio_transcript.done'){
+    try{ EL.end(); }catch(e){}
     if(ev.transcript) RT.asstText=String(ev.transcript);
     if(RT.asstEl) RT.asstEl.textContent=RT.asstText;
     return;
@@ -1749,6 +1933,7 @@ function rtEvent(ev){
 }
 function rtDone(ev){
   const r=(ev&&ev.response)||{};
+  try{ EL.end(); EL.finish(); }catch(e){}
   RT.active=false;
   RT.speaking=false; speaking=false;
   if(RT.audio){ try{ RT.audio.muted=false; }catch(e){} }
@@ -2359,6 +2544,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize
   selectItem(ITEMS.gyeyang);
   setState('listen','말씀을 기다리고 있어요');
   setAutoHide(true);
+  try{ setWho(who,{silent:true}); }catch(e){}   /* 기본 실장(서지윤)로 화면·버튼·목소리를 맞춰 둡니다 */
   ensureVideoPlaying();
   const hf=$('#hfToggle'); if(hf){ hf.textContent='🎧'; hf.classList.toggle('on', RT.on); }
   setTimeout(fitPrev,80);
@@ -2383,6 +2569,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize
     window.__LLANO_STUDIO_RT = function(){
       return { on: RT.on, mode: RT.mode, voice: RT.voice, host: RT.host, model: RT.model,
         limits: RT.limits, admin: ADMIN.on, turns: RT.turns, lastErr: RT.lastErr, micOk: RT.micOk,
+        who: who, tts: (function(){ try{ return EL.debug(); }catch(e){ return null; } })(),
         view: ($('#vr')||{}).className || '', ui: mode, opened: opened,
         item: (lastLookup&&lastLookup.name)||'', addr: (lastLookup&&lastLookup.addr)||'',
         kpi: (lastLookup&&(lastLookup.briefKpi||lastLookup.kpi)||[]).map(function(x){return x.l+'='+x.v;}) };
@@ -2393,7 +2580,8 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize
     close: function () { try { minimize('api'); } catch (e) {} },
     who: function (k) { try { setWho(k); } catch (e) {} },
     sat: function () { try { return SAT.stat ? SAT.stat() : null; } catch (e) { return null; } },
-    state: function () { return { opened: opened, ui: mode, map: ($('#vr')||{}).className||'', chips: ($('#bbChips')||{}).innerText||'', txt: ($('#bbTxt')||{}).innerText||'' }; },
+    state: function () { return { opened: opened, ui: mode, who: who, map: ($('#vr')||{}).className||'', chips: ($('#bbChips')||{}).innerText||'', txt: ($('#bbTxt')||{}).innerText||'' }; },
+    tts: function () { try { return EL.debug(); } catch (e) { return null; } },
     ask: function (q) { try { handleAsk(q); } catch (e) {} },
     layout: layout,
     el: host
