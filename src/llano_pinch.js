@@ -102,7 +102,9 @@
     + 'transition:transform .12s}'
     + '.lz-btn:active{transform:scale(.94)}'
     + '.lz-btn .lz-ic{font-size:12px;line-height:1}'
-    + '@media print{.lz-btn{display:none!important}}';
+    + '@media print{.lz-btn{display:none!important}}'
+    /* 마우스가 있는 PC 화면에서는 브라우저 확대(Ctrl +/-)가 이미 있어 배지를 숨깁니다 */
+    + '@media (hover:hover) and (pointer:fine){.lz-btn{display:none}}';
 
   function mount() {
     if (btn || !document.body) return;
