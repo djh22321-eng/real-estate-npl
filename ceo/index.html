@@ -5216,9 +5216,10 @@ body.authed .wakebar.on{display:flex}
       var ring = $(p.id);
       var valEl = $(p.label);
       if (valEl) valEl.textContent = p.show ? nf(p.v) + '원' : '확인 필요';
-      if (!p.show) { if (ring) { ring.style.strokeDasharray = '0 999'; ring.style.opacity = '0'; ring.style.stroke = 'none'; } need++; return; }
+      if (!p.show) { if (ring) { ring.style.strokeDasharray = '0 999'; ring.style.opacity = '0'; ring.style.stroke = 'none'; ring.style.display = 'none'; } need++; return; }
       var len = total ? (p.v / total) * C : 0;
       if (ring) {
+        ring.style.display = '';
         ring.style.opacity = '1'; ring.style.stroke = p.color;
         ring.style.strokeDasharray = len.toFixed(1) + ' ' + C.toFixed(1);
         ring.style.strokeDashoffset = (-acc).toFixed(1);
