@@ -15,7 +15,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png?v=6" sizes="192x192">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6">
-<script>/* v13 — 지난번에 고른 화면 크기를 첫 그림 전에 먼저 적용(깜빡임 없이) */try{if(localStorage.getItem('ceo.zoom.v1')==='1'){document.documentElement.style.zoom='1.25';}}catch(e){}</script>
+<script>/* v14 — 지난번에 고른 화면 크기를 첫 그림 전에 먼저 적용(깜빡임 없이) */try{var z=Number(localStorage.getItem('ceo.zoom.v2'));if(!(z>0))z=(localStorage.getItem('ceo.zoom.v1')==='1')?1.25:1;if(z!==1){document.documentElement.style.zoom=String(z);if(z>1)document.documentElement.classList.add('zoomed');}}catch(e){}</script>
 <style>
 :root{
   --navy:#071A2F; --navy2:#0A2540; --navy3:#0D2E4E; --deep:#050F1C;
@@ -3458,8 +3458,8 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 <!-- ══════════ 잠금 화면 ══════════ -->
 <div class="lock" id="lock">
-  <button class="zoomb zoomfloat" id="btnZoomLock" type="button" aria-pressed="false" aria-label="화면을 125%로 크게 보기" title="🔍 크게 — 누르면 125%로 확대">
-    <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">크게</span>
+  <button class="zoomb zoomfloat" id="btnZoomLock" type="button" aria-pressed="false" aria-label="화면 100% — 누르면 125%로" title="🔍 화면 100% — 누르면 125%">
+    <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">100%</span>
   </button>
   <div class="lg">
     <span class="lgmark">
@@ -3532,8 +3532,8 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
     </div>
     <div class="hbtns">
       <span class="clock mono" id="clock">--:--:--</span>
-      <button class="zoomb" id="btnZoom" type="button" aria-pressed="false" aria-label="화면을 125%로 크게 보기" title="🔍 크게 — 누르면 125%로 확대">
-        <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">크게</span>
+      <button class="zoomb" id="btnZoom" type="button" aria-pressed="false" aria-label="화면 100% — 누르면 125%로" title="🔍 화면 100% — 누르면 125%">
+        <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">100%</span>
       </button>
       <button class="vbtn" id="btnVoiceTop" type="button" data-act="voice">🎙️ <span class="vl">운전 음성 비서</span></button>
       <button class="promo-btn" id="btnPromo" type="button" data-act="promo">📣 홍보</button>
@@ -4436,32 +4436,56 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
   var $ = function(s){ return document.querySelector(s); };
   var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-  /* ══════════ 🔍 화면 확대·보통 (v13) ══════════
-     · 헤더·잠금 화면의 「🔍 크게」 버튼 하나로 html 에 zoom 한 겹.
-     · 125% ↔ 보통, 고른 값은 localStorage('ceo.zoom.v1') 에 저장해 다음에도 유지. */
-  var ZOOMKEY = 'ceo.zoom.v1';
-  var ZOOMSCALE = 1.25;
-  var zoomOn = false;
+  /* ══════════ 🔍 화면 확대·축소 + 두 손가락 핀치 줌 (v14) ══════════
+     · 헤더·잠금 화면의 「🔍」 버튼: 100% → 125% → 75% → 100% 순서로 바뀝니다.
+     · 두 손가락을 쥐었다 펴면 55%~220% 사이에서 바로 커지고 작아집니다.
+       (인앱 브라우저·홈 화면 앱처럼 브라우저 자체 핀치 줌이 막힌 곳에서도 동작)
+       두 손가락으로만 움직이고, 한 손가락 스크롤·탭은 전혀 건드리지 않습니다.
+     · 위성 지도(#satStage) 안에서는 지도 자체 줌을 쓰도록 예외 처리합니다.
+     · 고른 값은 localStorage('ceo.zoom.v2') 에 남아 다음에 열 때도 그대로. */
+  var ZOOMKEY = 'ceo.zoom.v2';
+  var ZMIN = 0.55, ZMAX = 2.2, ZPRESETS = [1, 1.25, 0.75];
+  var zoomScale = 1;
+  function clampZoom(v){
+    v = Math.round(Number(v) * 100) / 100;
+    if (!(v > 0)) v = 1;
+    return v < ZMIN ? ZMIN : (v > ZMAX ? ZMAX : v);
+  }
+  function nextZoomPreset(){
+    for (var i = 0; i < ZPRESETS.length; i++){
+      if (Math.abs(ZPRESETS[i] - zoomScale) < 0.02) return ZPRESETS[(i + 1) % ZPRESETS.length];
+    }
+    return 1;
+  }
   function paintZoomBtn(){
+    var pct = Math.round(zoomScale * 100);
+    var nxt = Math.round(nextZoomPreset() * 100);
     $$('.zoomb').forEach(function(el){
-      el.setAttribute('aria-pressed', zoomOn ? 'true' : 'false');
+      el.setAttribute('aria-pressed', zoomScale !== 1 ? 'true' : 'false');
       var tx = el.querySelector('.zb-tx');
-      if (tx) tx.textContent = zoomOn ? '보통' : '크게';
-      el.setAttribute('aria-label', zoomOn ? '화면을 보통 크기로 되돌리기 (지금 125% 확대)' : '화면을 125%로 크게 보기');
-      el.setAttribute('title', zoomOn ? '🔍 보통 — 누르면 원래 크기로' : '🔍 크게 — 누르면 125%로 확대');
+      if (tx) tx.textContent = pct + '%';
+      el.setAttribute('aria-label', '화면 ' + pct + '% — 누르면 ' + nxt + '%로');
+      el.setAttribute('title', '🔍 화면 ' + pct + '% — 누르면 ' + nxt + '%');
     });
   }
-  function applyZoom(on, save){
-    zoomOn = !!on;
-    var root = document.documentElement;
-    if (zoomOn){ root.style.zoom = String(ZOOMSCALE); root.classList.add('zoomed'); }
-    else { root.style.zoom = ''; root.classList.remove('zoomed'); }
-    paintZoomBtn();
-    if (save !== false){ try { localStorage.setItem(ZOOMKEY, zoomOn ? '1' : '0'); } catch (e){} }
+  function replayZoomCharts(){
     try { setTimeout(function(){ try { if (authed) replayCharts(); } catch (e){} try { window.dispatchEvent(new Event('resize')); } catch (e){} }, 80); } catch (e){}
   }
-  function toggleZoom(){ applyZoom(!zoomOn); }
-  try { applyZoom(localStorage.getItem(ZOOMKEY) === '1', false); } catch (e){ applyZoom(false, false); }
+  function applyZoom(v, save, replay){
+    zoomScale = clampZoom(v);
+    var root = document.documentElement;
+    if (zoomScale === 1) root.style.zoom = ''; else root.style.zoom = String(zoomScale);
+    if (root.classList) root.classList.toggle('zoomed', zoomScale > 1.001);
+    paintZoomBtn();
+    if (save !== false){ try { localStorage.setItem(ZOOMKEY, String(zoomScale)); } catch (e){} }
+    if (replay) replayZoomCharts();
+  }
+  function toggleZoom(){ applyZoom(nextZoomPreset(), true, true); }
+  try {
+    var z0 = Number(localStorage.getItem(ZOOMKEY));
+    if (!(z0 > 0)) z0 = (localStorage.getItem('ceo.zoom.v1') === '1') ? 1.25 : 1;
+    applyZoom(z0, false, false);
+  } catch (e){ applyZoom(1, false, false); }
   document.addEventListener('click', function(ev){
     var t = ev.target;
     var b = (t && t.closest) ? t.closest('#btnZoom,#btnZoomLock') : null;
@@ -4470,6 +4494,41 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
     toggleZoom();
     try { if (authed) armAutoLock(); } catch (e){}
   });
+
+  /* ── 두 손가락 핀치 줌 (브라우저가 막아도 직접 구현) ──
+     · fingers === 2 일 때만 개입하고, 1손가락은 preventDefault 하지 않습니다.
+     · 위성 지도(#satStage·#satMap, MapLibre) 안은 지도 자체 줌을 쓰므로 예외. */
+  (function pinchZoom(){
+    var px = null;
+    function dist(t){
+      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+      return Math.sqrt(dx*dx + dy*dy) || 0;
+    }
+    function exemptEl(el){
+      return !!(el && el.closest && el.closest('#satStage,#satMap,.maplibregl-canvas'));
+    }
+    window.addEventListener('touchstart', function(e){
+      if (e.touches.length !== 2 || exemptEl(e.target)){ px = null; return; }
+      var d = dist(e.touches);
+      if (!d){ px = null; return; }
+      px = { d0: d, s0: zoomScale };
+    }, { passive: true });
+    window.addEventListener('touchmove', function(e){
+      if (!px || e.touches.length !== 2) return;
+      var d = dist(e.touches);
+      if (!d || !px.d0) return;
+      if (e.cancelable !== false) e.preventDefault();
+      applyZoom(px.s0 * d / px.d0, false, false);
+    }, { passive: false });
+    ['touchend','touchcancel'].forEach(function(n){
+      window.addEventListener(n, function(e){
+        if (!px) return;
+        if (e.touches && e.touches.length >= 2) return;
+        px = null;
+        applyZoom(zoomScale, true, true);
+      }, { passive: true });
+    });
+  })();
 
   /* ── 실행계획서 로드맵 (월 순수익, 만 원) ── */
   var ROADMAP = [
