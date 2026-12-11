@@ -3845,30 +3845,100 @@ body[data-theme] .mb-chip.on{background:linear-gradient(135deg,#FFF3C4,#FFFFFF);
 .phform input{border:1.5px solid #CFE4F5;border-radius:10px;padding:10px 11px;font:inherit;font-size:14px;color:#0A2233;background:#fff}
 .phform .hint{font-size:10.5px;color:#6B8299;margin:0}
 
-/* ── 비서 '자연' 플로팅 오브 ── */
-.aiorb{display:none;position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));
-  z-index:126;width:62px;height:62px;border:0;background:transparent;cursor:pointer;padding:0;opacity:.94;
-  -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 12px 26px rgba(2,132,199,.38));transition:opacity .2s,transform .2s}
+/* ── AI 비서 얼굴·목소리 설정 (2026-12-11) ── */
+.avprev{display:flex;gap:12px;align-items:center;padding:10px 12px;background:#F7FCFF;border-top:1px solid #E7F0F8}
+.avprev-fig{position:relative;width:82px;height:104px;flex:none;border-radius:12px;overflow:hidden;
+  background:linear-gradient(160deg,#E8F6FF,#FBFDFF);border:1px solid #DCEBF6}
+.avprev-fig img,.avprev-fig video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.avprev-fig video{display:none}
+.avprev-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.avprev-tx b{font-size:14px;font-weight:900;color:#0A2233}
+.avprev-tx span{font-size:10.5px;font-weight:800;color:#5B7789}
+.avprev-vc{color:#0E7490 !important}
+.avplay{align-self:flex-start;margin-top:2px;padding:5px 9px !important;font-size:10.5px !important}
+.avrow{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid #EEF5FA}
+.avrow:first-of-type{border-top:0}
+.avrow.all{background:#FBFDFF}
+.avrow-t{flex:none;width:70px;display:flex;flex-direction:column;gap:1px;font-size:11px;font-weight:900;color:#0A2233}
+.avrow-t small{font-size:9px;font-weight:800;color:#7A93A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avrow-t small.on{color:#0E7490}
+.avchips{display:flex;gap:5px;flex-wrap:wrap}
+.avchip{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid #E1EDF6;background:#fff;
+  border-radius:11px;padding:3px 4px;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;position:relative}
+.avchip img{width:32px;height:32px;border-radius:50%;object-fit:cover;display:block;background:#DCEBF6}
+.avchip span{font-size:8.5px;font-weight:900;color:#5B7789;line-height:1.1}
+.avchip.on{border-color:#0B7285;background:#EAF9FF;box-shadow:0 0 0 2px rgba(14,116,144,.18)}
+.avchip.on span{color:#0B6070}
+.avchip.on::after{content:'✓';position:absolute;top:-5px;right:-4px;width:14px;height:14px;border-radius:50%;
+  background:#0B7285;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(2,60,110,.3)}
+.avacts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.avacts #avNote{flex:1 1 130px;font-size:10px;font-weight:800;color:#5B7789;line-height:1.45}
+.avacts #avNote.ok{color:#0E7C5A}
+.avacts #avNote.err{color:#B45309}
+body[data-theme] .avprev{background:#F7FCFF}
+body[data-theme] .avchip{background:#fff;border-color:#E3EEF7}
+
+/* ── 비서 '자연' — 실사 누끼 요술 램프 (2026-12-11) ── */
+.aiorb{display:none;position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+  z-index:126;width:132px;height:186px;border:0;background:transparent;cursor:pointer;padding:0;opacity:.96;
+  -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 16px 24px rgba(2,60,110,.30));transition:opacity .22s,transform .22s}
 .aiorb:hover{opacity:1}
 body.authed .aiorb{display:block}
-.aiorb .orb-face{position:absolute;inset:9px;border-radius:99px;overflow:hidden;border:2px solid rgba(255,255,255,.92);
-  background:linear-gradient(160deg,#0B3C8C,#062033);box-shadow:0 0 0 2px rgba(14,165,233,.45)}
-.aiorb .orb-face img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
-.aiorb .orb-ring{position:absolute;inset:3px;border-radius:99px;border:1.5px solid rgba(56,189,248,.75);animation:orbPulse 2.6s ease-out infinite}
-.aiorb .orb-ring.r2{animation-delay:1.3s;border-color:rgba(52,211,153,.6)}
-.aiorb .orb-halo{position:absolute;inset:-8px;border-radius:99px;background:radial-gradient(circle,rgba(56,189,248,.30),transparent 68%);animation:orbGlow 3.2s ease-in-out infinite}
-.aiorb .orb-badge{position:absolute;right:4px;bottom:6px;width:13px;height:13px;border-radius:99px;background:#22C55E;
-  border:2.5px solid #fff;box-shadow:0 0 8px rgba(34,197,94,.9)}
+.aiorb .orb-lamp{position:absolute;left:50%;bottom:8px;width:118px;height:30px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 55%,rgba(56,189,248,.55),rgba(56,189,248,.12) 58%,rgba(56,189,248,0) 74%);
+  box-shadow:0 0 30px 12px rgba(56,189,248,.20);animation:orbGlow 3.4s ease-in-out infinite}
+.aiorb .orb-halo{position:absolute;left:50%;bottom:20px;width:132px;height:150px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(45% 40% at 50% 62%,rgba(56,189,248,.22),rgba(56,189,248,0) 70%);pointer-events:none}
+.aiorb .orb-ring{position:absolute;left:50%;bottom:10px;width:112px;height:26px;transform:translateX(-50%);border-radius:50%;
+  border:1.5px solid rgba(56,189,248,.7);animation:orbPulse 3s ease-out infinite}
+.aiorb .orb-ring.r2{animation-delay:1.5s;border-color:rgba(52,211,153,.55)}
+.aiorb .orb-figure{position:absolute;left:0;right:0;bottom:16px;height:156px;display:flex;align-items:flex-end;justify-content:center;
+  transform-origin:50% 100%;animation:orbRise .95s cubic-bezier(.16,1,.3,1) both}
+.aiorb .orb-figure img,.aiorb .orb-figure video{height:100%;width:auto;max-width:100%;display:block;object-fit:contain;pointer-events:none}
+.aiorb .orb-figure video{position:relative;z-index:2}
+.aiorb .orb-figure img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:1}
+.aiorb .orb-figure video[data-ok="1"] + img{opacity:0}
+.aiorb .orb-name{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;
+  font-size:10.5px;font-weight:900;color:#0E7490;background:rgba(255,255,255,.94);border:1px solid #C6E7F7;border-radius:99px;
+  padding:2px 9px;white-space:nowrap;box-shadow:0 3px 10px rgba(2,60,110,.10)}
+.aiorb .orb-name b{margin:0;font-size:10.5px}
+.aiorb .orb-name small{font-size:9px;color:#5B7789;font-weight:800}
+.aiorb .orb-badge{width:7px;height:7px;border-radius:99px;background:#22C55E;box-shadow:0 0 6px rgba(34,197,94,.9);flex:none}
 .aiorb .orb-badge.off{background:#94A3B8;box-shadow:none}
-.aiorb .orb-badge.live{background:#F59E0B;box-shadow:0 0 10px rgba(245,158,11,.95);animation:bpulse 1.4s infinite}
-.aiorb .orb-tx{position:absolute;left:50%;transform:translateX(-50%);bottom:-16px;font-size:10.5px;font-weight:900;
-  color:#0E7490;background:rgba(255,255,255,.9);border:1px solid #C6E7F7;border-radius:99px;padding:1px 8px;white-space:nowrap}
-@keyframes orbPulse{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.22);opacity:0}100%{opacity:0}}
-@keyframes orbGlow{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
+.aiorb .orb-badge.live{background:#F59E0B;box-shadow:0 0 8px rgba(245,158,11,.95);animation:bpulse 1.4s infinite}
+.aiorb .orb-puff{position:absolute;left:50%;bottom:14px;width:70px;height:70px;transform:translate(-50%,20px) scale(.4);
+  border-radius:50%;border:2px solid rgba(125,211,252,.85);opacity:0;pointer-events:none}
+.aiorb.zoom .orb-puff{animation:orbPuff .9s ease-out 1}
+.aiorb.zoom .orb-figure{animation:orbZoom .55s cubic-bezier(.16,1,.3,1) 1}
+@keyframes orbRise{0%{opacity:0;transform:scale(.16) translateY(30px);filter:blur(7px)}
+  55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+@keyframes orbZoom{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes orbPuff{0%{opacity:.9;transform:translate(-50%,10px) scale(.35)}100%{opacity:0;transform:translate(-50%,10px) scale(2.4)}}
+@keyframes orbPulse{0%{transform:translateX(-50%) scale(.86);opacity:.85}70%{transform:translateX(-50%) scale(1.16);opacity:0}100%{opacity:0}}
+@keyframes orbGlow{0%,100%{opacity:.55;transform:translateX(-50%) scale(.96)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}
 @keyframes bpulse{0%,100%{opacity:1}50%{opacity:.35}}
-body.assistant-open .aiorb{opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .25s,transform .25s}
-@media(max-width:900px){ .aiorb{bottom:calc(132px + env(safe-area-inset-bottom));right:calc(9px + env(safe-area-inset-right));width:52px;height:52px;opacity:.9} }
-@media(max-width:900px){ .aiorb .orb-face{inset:7px} .aiorb .orb-tx{bottom:-14px;font-size:9.5px;padding:1px 6px} }
+body.assistant-open .aiorb{opacity:0;pointer-events:none;transform:scale(.7) translateY(10px);transition:opacity .25s,transform .25s}
+/* 설정 창·모달이 열려 있을 때는 비서를 잠시 숨깁니다 */
+body.sheet-open .aiorb,body.sheet-open .orb-hide,body.sheet-open .orb-restore{display:none !important}
+/* 비서 숨기기 ✕ / 다시 부르기 */
+.orb-hide{display:none;position:fixed;right:calc(26px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));z-index:127;
+  border:1px solid #C6E7F7;background:rgba(255,255,255,.94);color:#0E7490;border-radius:99px;padding:4px 9px;font:inherit;
+  font-size:9.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(2,60,110,.12);white-space:nowrap}
+.orb-hide:hover{background:#fff}
+body.authed .orb-hide{display:inline-flex;align-items:center;gap:3px}
+body.orb-hidden .aiorb,body.orb-hidden .orb-hide{display:none !important}
+.orb-restore{display:none;position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:126;
+  border:1.5px solid #BFE3F7;background:rgba(255,255,255,.96);color:#0E7490;border-radius:99px;padding:8px 12px;font:inherit;
+  font-size:11.5px;font-weight:900;cursor:pointer;box-shadow:0 8px 22px -8px rgba(2,60,110,.35)}
+body.authed.orb-hidden .orb-restore{display:inline-flex;align-items:center;gap:5px}
+@media(max-width:900px){
+  .aiorb{bottom:calc(114px + env(safe-area-inset-bottom));right:calc(4px + env(safe-area-inset-right));width:96px;height:132px;opacity:.93}
+  .aiorb .orb-figure{height:110px}
+  .aiorb .orb-name{font-size:9px;padding:1px 6px;bottom:-3px}
+  .orb-hide{bottom:calc(252px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right));font-size:8.5px;padding:3px 7px}
+  .orb-restore{bottom:calc(128px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right))}
+}
 
 /* ── 비서 '자연' 3D 가상 스튜디오 패널 ── */
 .vstudio{position:fixed;z-index:130;right:calc(20px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));
@@ -3891,6 +3961,10 @@ body.assistant-open .aiorb{opacity:0;pointer-events:none;transform:scale(.6);tra
 .vs-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%;
   transform-origin:50% 50%;transform:scale(calc(1.0 + var(--amp) * .03));transition:transform .12s linear;
   filter:saturate(1.04) contrast(1.02);z-index:1}
+/* 실사 누끼 비서 — 3D 바닥 위에 그대로 서도록 */
+.vs-video.cut{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 12px 26px rgba(2,20,60,.55)) saturate(1.03)}
+.vs-who{font-size:9.5px;font-weight:900;color:#7DD3FC;background:rgba(3,20,36,.55);border:1px solid rgba(125,211,252,.3);
+  border-radius:99px;padding:2px 7px;white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis}
 .vs-halo{position:absolute;left:50%;top:36%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%) translateZ(-30px);
   background:radial-gradient(circle,rgba(56,189,248,.30),rgba(14,165,233,.10) 45%,transparent 66%);
   filter:blur(6px);opacity:calc(.65 + var(--amp) * .35)}
@@ -5115,6 +5189,7 @@ body.authed .wakebar.on{display:flex}
       <button data-atab="theme" type="button">테마·색상</button>
       <button data-atab="text" type="button">문구·채널</button>
       <button data-atab="pin" type="button">PIN·보안</button>
+      <button data-atab="avatar" type="button">🌤️ AI 비서</button>
     </div>
     <div class="abody" id="aBody">
 
@@ -5240,6 +5315,35 @@ body.authed .wakebar.on{display:flex}
         <p class="anote" id="aPinNote">PIN은 llano-api 서버에만 저장됩니다. 바꾸면 라노·명운사주·라노마켓 관리자 화면도 새 PIN으로 열립니다.</p>
       </div>
 
+      <div data-apanel="avatar" hidden>
+        <div class="agrp">
+          <h4>🌤️ AI 비서 · 얼굴과 목소리</h4>
+          <p class="anote">다섯 비서(서지윤 · 하은 · 수아 · 김도현 · 민준) 중에서 사이트마다 얼굴과 성우 목소리를 고릅니다. <b>적용</b>을 누르면 서버에 저장되고, 관제실 비서는 바로 그 모습과 목소리로 바뀝니다.</p>
+          <div class="avprev">
+            <div class="avprev-fig"><video id="avPrevVid" muted loop playsinline preload="none"></video><img id="avPrevImg" alt=""></div>
+            <div class="avprev-tx">
+              <b id="avPrevName">서지윤</b>
+              <span id="avPrevTag">여성 · 상가·권리분석</span>
+              <span class="avprev-vc" id="avPrevVoice">목소리 · 미리</span>
+              <button class="btn avplay" id="avListen" type="button">🔊 목소리 듣기</button>
+            </div>
+          </div>
+        </div>
+        <div class="agrp">
+          <h4>어느 사이트에 쓸까요</h4>
+          <div class="avrow" data-site="llano"><span class="avrow-t">라노<small id="avNow-llano">–</small></span><div class="avchips" data-chips="llano"></div></div>
+          <div class="avrow" data-site="saju"><span class="avrow-t">명운사주<small id="avNow-saju">–</small></span><div class="avchips" data-chips="saju"></div></div>
+          <div class="avrow" data-site="market"><span class="avrow-t">라노마켓<small id="avNow-market">–</small></span><div class="avchips" data-chips="market"></div></div>
+          <div class="avrow" data-site="ceo"><span class="avrow-t">관제실<small id="avNow-ceo">–</small></span><div class="avchips" data-chips="ceo"></div></div>
+          <div class="avrow all" data-site="all"><span class="avrow-t">전체 한 번에<small>네 곳 모두</small></span><div class="avchips" data-chips="all"></div></div>
+        </div>
+        <div class="avacts">
+          <span id="avNote">불러오는 중…</span>
+          <button class="btn" id="avDefault" type="button">기본값</button>
+          <button class="btn pri" id="avApply" type="button">적용</button>
+        </div>
+      </div>
+
     </div>
     <div class="afoot">
       <span class="st" id="aSaved">저장하면 바로 적용됩니다</span>
@@ -5249,21 +5353,28 @@ body.authed .wakebar.on{display:flex}
   </div>
 </div>
 
-<!-- 비서 '자연' — 3D 가상 스튜디오 HUD (2026-12-11) -->
+<!-- 비서 '자연' — 실사 누끼 요술 램프 + 3D 가상 스튜디오 HUD (2026-12-11) -->
 <button class="aiorb" id="aiOrb" type="button" aria-label="비서 자연 부르기" title="비서 자연 부르기 · “자연아”라고 말해도 열립니다">
   <span class="orb-halo" aria-hidden="true"></span>
+  <span class="orb-lamp" aria-hidden="true"></span>
   <span class="orb-ring" aria-hidden="true"></span>
   <span class="orb-ring r2" aria-hidden="true"></span>
-  <span class="orb-face"><img src="./d3assets/assistant_jayeon_poster.jpg" alt="비서 자연"></span>
-  <span class="orb-badge" id="orbBadge" aria-hidden="true"></span>
-  <span class="orb-tx">자연</span>
+  <span class="orb-puff" aria-hidden="true"></span>
+  <span class="orb-figure" aria-hidden="true">
+    <video id="orbVideo" muted loop playsinline autoplay preload="auto" poster="../studio/img/cut_female.png" src="../studio/img/cut_female.webm"></video>
+    <img id="orbPoster" src="../studio/img/cut_female.png" alt="">
+  </span>
+  <span class="orb-name"><span class="orb-badge" id="orbBadge" aria-hidden="true"></span><b>자연</b><small id="orbWho">서지윤</small></span>
 </button>
+<button class="orb-hide" id="orbHide" type="button" aria-label="비서 숨기기" title="비서를 숨깁니다 (오른쪽 아래 버튼으로 다시 부를 수 있습니다)">비서 숨기기 ✕</button>
+<button class="orb-restore" id="orbRestore" type="button" aria-label="비서 다시 부르기">🎙 자연</button>
 <div class="wakebar" id="wakeBar"><i></i><span>호출어 대기 · “자연아”</span></div>
 
 <div class="vstudio" id="vlay" hidden data-st="conn" role="dialog" aria-modal="false" aria-label="비서 자연과 대화">
   <div class="vs-head">
     <span class="vs-dot" aria-hidden="true"></span>
     <b>자연 <em>JAYEON</em></b>
+    <span class="vs-who" id="vsWho">서지윤 · 미리</span>
     <span class="vs-st" id="vState">연결 중…</span>
     <span class="vs-hb">
       <button id="vsMin" type="button" aria-label="접어 두기" title="접어 두기 (음악·업무는 계속)">—</button>
@@ -5294,6 +5405,7 @@ body.authed .wakebar.on{display:flex}
       <button type="button" data-vq="call">📞 전화</button>
       <button type="button" data-vq="music">⏹ 음악 끄기</button>
       <button type="button" data-vq="retry">🔄 다시 연결</button>
+      <button type="button" data-vq="avatar">🎭 비서 바꾸기</button>
       <button type="button" data-vq="fold">— 들어가 있어</button>
     </div>
     <div class="vs-foot">
@@ -5844,6 +5956,8 @@ body.authed .wakebar.on{display:flex}
     armRefresh();
     try { satBoot(); } catch (e){}
     try { assistantSync(); } catch (e){}
+    try { aiavLoad().then(orbPaint); } catch (e){}
+    orbPaint();
   }
   function lockDown(){
     authed = false;
@@ -7852,6 +7966,9 @@ body.authed .wakebar.on{display:flex}
     $$('#aTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-atab') === name); });
     $$('[data-apanel]').forEach(function(p){ p.hidden = p.getAttribute('data-apanel') !== name; });
     if (name === 'manage') drawQueues('admin');
+    if (name === 'avatar'){ try { aiavLoad(true).then(aiavPaint); } catch (e){ aiavPaint(); } }
+    var ft = document.querySelector('.afoot');
+    if (ft) ft.style.display = (name === 'avatar') ? 'none' : '';
   }
   function adminCollect(){
     $$('[data-cond]').forEach(function(inp){
@@ -9015,7 +9132,7 @@ body.authed .wakebar.on{display:flex}
      · 월 글자 예산 보호: 실패 2번이면 기존 음성으로 폴백 */
   var EL = (function () {
     var s = { on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false,
-              actx:null, an:null, cur:null, buf8:null, onFail:null, gender:'female' };
+              actx:null, an:null, cur:null, buf8:null, onFail:null, gender:'female', voice:'miri' };
     function usable(){ return !!s.on && Date.now() >= s.until; }
     function ctx(){
       if (s.actx) return s.actx;
@@ -9045,7 +9162,7 @@ body.authed .wakebar.on{display:flex}
     function fetchSay(text, gender){
       return fetch(API + '/ai/tts-el', {
         method:'POST', cache:'no-store', headers:{ 'Content-Type':'application/json' },
-        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, speed: 1.06 })
+        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, voiceId: s.voice, speed: 1.06 })
       }).then(function(res){
         if (!res.ok){
           return res.json().catch(function(){ return {}; }).then(function(j){
@@ -9113,6 +9230,7 @@ body.authed .wakebar.on{display:flex}
       stop: function(){ s.gen = false; s.buf = ''; s.queue.length = 0; try { if (s.cur){ var c = s.cur; s.cur = null; c.onended = null; c.stop(); } } catch (e){} },
       owns: function(){ return usable() && (!!s.gen || !!s.cur || s.queue.length > 0); },
       sayOnce: sayOnce,
+      voice: function(v){ if (v) s.voice = String(v); return s.voice; },
       level: function(){
         if (!s.cur || !s.an) return 0;
         if (!s.buf8 || s.buf8.length !== s.an.fftSize) s.buf8 = new Uint8Array(s.an.fftSize);
@@ -9125,7 +9243,7 @@ body.authed .wakebar.on{display:flex}
       onFail: function(fn){ s.onFail = fn; }
     };
   })();
-  window.CEO_TTS = { usable: EL.usable, say: EL.sayOnce, stop: EL.stop, level: EL.level };
+  window.CEO_TTS = { usable: EL.usable, say: EL.sayOnce, stop: EL.stop, level: EL.level, voice: EL.voice };
 
   function vEvent(ev){
     var t = ev && ev.type; if (!t) return;
@@ -9144,7 +9262,7 @@ body.authed .wakebar.on{display:flex}
         var elOn = EL.usable();
         if (V.audio){ V.audio.muted = elOn; }
         if (elOn && !vEvent._elHooked){ vEvent._elHooked = true; EL.onFail(function(){ try { if (V.audio) V.audio.muted = false; } catch (e){} }); }
-        EL.begin('female');
+        EL.begin((AIAV.cur && AIAV.cur.gender) || 'female');
       } catch (e){}
       vSetStatus('spk', '말하는 중…', '대표님, 듣고 계세요'); return;
     }
@@ -12133,6 +12251,209 @@ var BP = (function(){
     go('home', '#hubCard'); return '관제 홈';
   }
 
+  /* ══════════ AI 비서 5인 — 실사 누끼 얼굴·성우 목소리 교체 (2026-12-11) ══════════
+     · 서버 /ai/assistant-config 이 5명(서지윤·하은·수아·김도현·민준)과 사이트별 선택을 보관합니다.
+     · 적용을 누르면 서버에 저장되고, 관제실 비서는 새 인물·목소리로 바로 바뀝니다. */
+  var AIAV_FALLBACK = [
+    { id:'jiyoon', name:'서지윤', tag:'여성 · 상가·권리분석', gender:'female', voice:'miri', voiceName:'미리',
+      faceUrl:'../studio/img/face_female.jpg', videoUrl:'../studio/img/cut_female.webm', posterUrl:'../studio/img/cut_female.png' },
+    { id:'haeun', name:'하은', tag:'여성 · 밝고 상냥한 기상캐스터', gender:'female', voice:'sera', voiceName:'세라',
+      faceUrl:'../studio/img/face_caster_f1.jpg', videoUrl:'../studio/img/cut_caster_f1.webm', posterUrl:'../studio/img/cut_caster_f1.png' },
+    { id:'sua', name:'수아', tag:'여성 · 온화하고 따뜻한 안내', gender:'female', voice:'hee', voiceName:'희',
+      faceUrl:'../studio/img/face_caster_f2.jpg', videoUrl:'../studio/img/cut_caster_f2.webm', posterUrl:'../studio/img/cut_caster_f2.png' },
+    { id:'dohyun', name:'김도현', tag:'남성 · 경매·NPL', gender:'male', voice:'oldtree', voiceName:'올드트리',
+      faceUrl:'../studio/img/face_male.jpg', videoUrl:'../studio/img/cut_male.webm', posterUrl:'../studio/img/cut_male.png' },
+    { id:'minjun', name:'민준', tag:'남성 · 부드러운 기상캐스터', gender:'male', voice:'yul', voiceName:'율',
+      faceUrl:'../studio/img/face_caster_m1.jpg', videoUrl:'../studio/img/cut_caster_m1.webm', posterUrl:'../studio/img/cut_caster_m1.png' }
+  ];
+  var AIAV_DEF = { llano:'jiyoon', saju:'jiyoon', market:'jiyoon', ceo:'jiyoon' };
+  var AIAV = { personas:[], sites: Object.assign({}, AIAV_DEF), cur:null, loaded:false, sel:'jiyoon', dirty:false };
+  var AIAV_LABEL = { llano:'라노', saju:'명운사주', market:'라노마켓', ceo:'관제실' };
+
+  function aiavPersona(id){
+    var list = AIAV.personas.length ? AIAV.personas : AIAV_FALLBACK;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0];
+  }
+  function aiavName(id){ var p = aiavPersona(id); return p ? p.name : '–'; }
+  function aiavImg(p, key){ return p && (p[key + 'Url'] || p[key]) || ''; }
+
+  /* 관제실 비서(오브·패널)에 고른 인물·목소리를 입힙니다. */
+  function aiavApplyConsole(id, quiet){
+    var p = aiavPersona(id); if (!p) return;
+    AIAV.cur = p;
+    var vid = aiavImg(p, 'video'), pos = aiavImg(p, 'poster');
+    var ov = document.getElementById('orbVideo');
+    if (ov){
+      try {
+        ov.setAttribute('poster', pos);
+        if (ov.getAttribute('src') !== vid){ ov.setAttribute('src', vid); ov.load(); }
+        var pr = ov.play(); if (pr && pr.catch) pr.catch(function(){});
+      } catch (e){}
+      ov.addEventListener('playing', function(){ ov.setAttribute('data-ok','1'); }, { once:true });
+    }
+    var op = document.getElementById('orbPoster'); if (op) op.src = pos;
+    var ow = document.getElementById('orbWho'); if (ow) ow.textContent = p.name;
+    var sv = document.getElementById('vsVideo');
+    if (sv){
+      sv.classList.add('cut');
+      try {
+        sv.setAttribute('poster', pos);
+        if (sv.getAttribute('src') !== vid){ sv.setAttribute('src', vid); sv.load(); }
+      } catch (e){}
+    }
+    var sw = document.getElementById('vsWho'); if (sw) sw.textContent = p.name + ' · ' + p.voiceName;
+    var ob = document.getElementById('aiOrb');
+    if (ob) ob.setAttribute('aria-label', '비서 자연 부르기 · ' + p.name);
+    try { if (window.CEO_TTS && window.CEO_TTS.voice) window.CEO_TTS.voice(p.voice); } catch (e){}
+    if (!quiet) toast(p.name + '(' + p.voiceName + ') 비서로 바꿨습니다');
+  }
+
+  function aiavLoad(force){
+    if (AIAV.loaded && !force) return Promise.resolve(AIAV);
+    return fetch(API + '/ai/assistant-config', { cache:'no-store', credentials:'omit' })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(d){
+        if (!d || d.ok !== true) throw new Error('cfg');
+        AIAV.personas = (d.personas && d.personas.length) ? d.personas : AIAV_FALLBACK;
+        AIAV.sites = Object.assign({}, AIAV_DEF, d.sites || {});
+        AIAV.loaded = true;
+        aiavApplyConsole(AIAV.sites.ceo, true);
+        aiavPaint();
+        return AIAV;
+      })
+      .catch(function(){
+        if (!AIAV.personas.length) AIAV.personas = AIAV_FALLBACK;
+        if (!AIAV.loaded){ aiavApplyConsole(AIAV.sites.ceo, true); aiavPaint(); }
+        return AIAV;
+      });
+  }
+
+  function aiavNote(msg, kind){
+    var el = document.getElementById('avNote'); if (!el) return;
+    el.textContent = msg;
+    el.className = kind || '';
+  }
+
+  /* 설정 패널 — 얼굴 칩·현재 이름·큰 미리보기 */
+  function aiavPaint(){
+    var list = AIAV.personas.length ? AIAV.personas : AIAV_FALLBACK;
+    $$('.avchips').forEach(function(box){
+      var site = box.getAttribute('data-chips');
+      box.innerHTML = '';
+      list.forEach(function(p){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'avchip';
+        b.setAttribute('data-p', p.id);
+        b.title = p.name + ' · ' + p.voiceName + ' 목소리';
+        var im = document.createElement('img'); im.src = aiavImg(p, 'face'); im.alt = p.name;
+        var sp = document.createElement('span'); sp.textContent = p.name;
+        b.appendChild(im); b.appendChild(sp);
+        if (site !== 'all' && AIAV.sites[site] === p.id){ b.classList.add('on'); b.setAttribute('aria-pressed','true'); }
+        b.addEventListener('click', function(){ aiavPick(site, p.id); });
+        box.appendChild(b);
+      });
+    });
+    ['llano','saju','market','ceo'].forEach(function(k){
+      var el = document.getElementById('avNow-' + k);
+      if (el){ el.textContent = aiavName(AIAV.sites[k]); el.classList.toggle('on', true); }
+    });
+    aiavPreview(AIAV.sel);
+    if (AIAV.loaded && !AIAV.dirty) aiavNote('서버에 저장된 비서입니다 · 바꾼 뒤 「적용」을 누르세요');
+  }
+  function aiavPick(site, pid){
+    if (site === 'all'){ ['llano','saju','market','ceo'].forEach(function(k){ AIAV.sites[k] = pid; }); }
+    else AIAV.sites[site] = pid;
+    AIAV.sel = pid; AIAV.dirty = true;
+    aiavPaint();
+    aiavNote('「적용」을 누르면 ' + (site === 'all' ? '네 사이트 모두 ' : AIAV_LABEL[site] + '에 ') + aiavName(pid) + ' 비서로 저장됩니다');
+  }
+  function aiavPreview(pid){
+    var p = aiavPersona(pid); if (!p) return;
+    var im = document.getElementById('avPrevImg'); if (im) im.src = aiavImg(p, 'poster');
+    var nm = document.getElementById('avPrevName'); if (nm) nm.textContent = p.name;
+    var tg = document.getElementById('avPrevTag'); if (tg) tg.textContent = p.tag;
+    var vc = document.getElementById('avPrevVoice'); if (vc) vc.textContent = '목소리 · ' + p.voiceName;
+  }
+  function aiavListen(){
+    var p = aiavPersona(AIAV.sel); if (!p) return;
+    var b = document.getElementById('avListen');
+    var old = b ? b.textContent : '';
+    if (b){ b.disabled = true; b.textContent = '🔊 준비 중…'; }
+    var words = '안녕하세요, ' + p.name + '입니다. 오늘 하루는 어떠셨어요? 편하게 말씀해 주세요.';
+    fetch(API + '/ai/tts-el', { method:'POST', cache:'no-store', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ text: words, voiceId: p.voice, gender: p.gender, speed: 1.0 }) })
+      .then(function(r){
+        if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error((j && j.error) || ('TTS ' + r.status)); });
+        return r.blob();
+      })
+      .then(function(blob){
+        var u = URL.createObjectURL(blob);
+        var a = new Audio(u);
+        a.onended = function(){ try { URL.revokeObjectURL(u); } catch (e){} };
+        var pr = a.play(); if (pr && pr.catch) pr.catch(function(){ toast('소리를 재생하려면 한 번 더 눌러 주세요'); });
+      })
+      .catch(function(e){ toast('목소리를 못 들려드렸어요 · ' + ((e && e.message) || '')); })
+      .then(function(){ if (b){ b.disabled = false; b.textContent = old || '🔊 목소리 듣기'; } });
+  }
+  function aiavApply(){
+    if (!PIN){ aiavNote('PIN으로 들어온 뒤에 저장할 수 있습니다', 'err'); return; }
+    var b = document.getElementById('avApply');
+    if (b){ b.disabled = true; b.textContent = '저장 중…'; }
+    fetch(API + '/ai/assistant-config', { method:'POST', cache:'no-store', credentials:'omit',
+      headers:{ 'Content-Type':'application/json', 'X-Admin-Pin': PIN },
+      body: JSON.stringify({ sites: AIAV.sites }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok || !d || d.ok !== true) throw new Error((d && (d.message || d.error)) || ('저장 실패(' + r.status + ')'));
+        return d; }); })
+      .then(function(d){
+        AIAV.sites = Object.assign({}, AIAV_DEF, d.sites || AIAV.sites);
+        AIAV.loaded = true; AIAV.dirty = false;
+        aiavApplyConsole(AIAV.sites.ceo, true);
+        aiavPaint();
+        aiavNote('저장했습니다 · ' + ['llano','saju','market','ceo'].map(function(k){ return AIAV_LABEL[k] + ' ' + aiavName(AIAV.sites[k]); }).join(' · '), 'ok');
+        toast('비서를 바꿨습니다 · 관제실은 바로 ' + aiavName(AIAV.sites.ceo) + '(으)로 바뀌었습니다');
+      })
+      .catch(function(e){
+        aiavNote('저장하지 못했습니다 · ' + ((e && e.message) || '연결을 확인해 주세요'), 'err');
+      })
+      .then(function(){ if (b){ b.disabled = false; b.textContent = '적용'; } });
+  }
+  function aiavDefault(){
+    AIAV.sites = Object.assign({}, AIAV_DEF); AIAV.dirty = true; AIAV.sel = AIAV.sites.ceo;
+    aiavPaint();
+    aiavNote('기본값(서지윤)으로 되돌렸습니다 · 「적용」을 눌러 저장하세요');
+  }
+
+  /* 비서 숨기기 ✕ / 다시 부르기 */
+  function orbHidden(){ try { return localStorage.getItem('ceo.orb.hidden.v1') === '1'; } catch (e){ return false; } }
+  function orbPaint(){ document.body.classList.toggle('orb-hidden', orbHidden() && authed); }
+  /* 어떤 창(관리자·VIP·단축다이얼·설치)이 열려도 비서 그림이 창 위에 뜨지 않게 */
+  (function sheetWatch(){
+    var ids = ['#adminModal','#vipModal','#phoneModal','#installModal','#promoDrawer'];
+    function upd(){
+      var any = false;
+      ids.forEach(function(s){ var e = document.querySelector(s); if (e && !e.hidden) any = true; });
+      document.body.classList.toggle('sheet-open', any);
+    }
+    ids.forEach(function(s){
+      var e = document.querySelector(s);
+      if (e && window.MutationObserver) new MutationObserver(upd).observe(e, { attributes:true, attributeFilter:['hidden'] });
+    });
+    upd();
+  })();
+  function orbHide(){
+    try { localStorage.setItem('ceo.orb.hidden.v1', '1'); } catch (e){}
+    orbPaint();
+    toast('비서를 숨겼습니다 · 오른쪽 아래 「🎙 자연」을 누르면 다시 나옵니다');
+  }
+  function orbRestore(){
+    try { localStorage.removeItem('ceo.orb.hidden.v1'); } catch (e){}
+    orbPaint();
+    var ob = document.getElementById('aiOrb');
+    if (ob){ ob.classList.remove('zoom'); void ob.offsetWidth; ob.classList.add('zoom'); setTimeout(function(){ ob.classList.remove('zoom'); }, 1000); }
+  }
+
   /* ── 비서 '자연' — 3D 가상 스튜디오 · 오브 · 호출어 ── */
   var ASS = { open:false, timer:null, tilt:0 };
   var WAKE = { rec:null, want:false, on:false };
@@ -12325,7 +12646,22 @@ var BP = (function(){
   /* 오브 · 패널 버튼 */
   (function assistantWiring(){
     var orb = document.getElementById('aiOrb');
-    if (orb) orb.addEventListener('click', function(){ if (!authed) return; expandAssistant(true); });
+    if (orb) orb.addEventListener('click', function(){
+      if (!authed) return;
+      orb.classList.remove('zoom'); void orb.offsetWidth; orb.classList.add('zoom');
+      setTimeout(function(){ orb.classList.remove('zoom'); }, 1000);
+      expandAssistant(true);
+    });
+    var oh = document.getElementById('orbHide');
+    if (oh) oh.addEventListener('click', function(ev){ ev.stopPropagation(); orbHide(); });
+    var orr = document.getElementById('orbRestore');
+    if (orr) orr.addEventListener('click', function(ev){ ev.stopPropagation(); orbRestore(); });
+    var avL = document.getElementById('avListen');
+    if (avL) avL.addEventListener('click', aiavListen);
+    var avA = document.getElementById('avApply');
+    if (avA) avA.addEventListener('click', aiavApply);
+    var avD = document.getElementById('avDefault');
+    if (avD) avD.addEventListener('click', aiavDefault);
     /* 첫 터치 뒤부터는 비용 없는 호출어 대기(“자연아”)를 켜 둡니다 (마이크 권한을 이미 허용한 경우) */
     document.addEventListener('click', function(){ if (authed) wakeKick(); }, { passive:true });
     var min = document.getElementById('vsMin');
@@ -12361,6 +12697,7 @@ var BP = (function(){
         return;
       }
       if (q === 'music'){ musStop(); toast('🎵 음악을 꿨습니다'); return; }
+      if (q === 'avatar'){ collapseAssistant(true); setTimeout(function(){ openAdmin(); aTab('avatar'); }, 260); return; }
       if (q === 'nav'){ switchView('phone'); speak('어디로 갈까요? 목적지를 말하거나 내비 칸에 주소를 넣어 주세요.'); return; }
       if (q === 'call'){ switchView('phone'); speak('단축 다이얼입니다. 큰 번호를 한 번 누르면 전화가 걸립니다.'); return; }
       if (q === 'orders'){
