@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211vr4';
+  var CSS_HREF = 'studio/studio.css?v=20261211vr5';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -1665,6 +1665,19 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 /* 조회일 표기 — 리포트의 머리글·파일에 실제 오늘 날짜가 찍히도록 */
 function stamp(){ const d=new Date(); return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(); }
 function stampNo(){ const d=new Date(); return String(d.getFullYear())+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
+/* 서버가 준 UTC 시각을 한국 시간(Asia/Seoul)으로 바꿔 표기 — 9시간 느린 시각이 리포트에 찍히지 않도록 */
+function kstStamp(iso){
+  try{
+    const d=iso? new Date(iso) : new Date();
+    const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+    const p=f.formatToParts(d).reduce((o,x)=>{ o[x.type]=x.value; return o; },{});
+    return p.year+'-'+p.month+'-'+p.day+' '+p.hour+':'+p.minute;
+  }catch(e){
+    const k=new Date((iso? new Date(iso).getTime() : Date.now())+9*3600*1000);
+    const q=n=>String(n).padStart(2,'0');
+    return k.getUTCFullYear()+'-'+q(k.getUTCMonth()+1)+'-'+q(k.getUTCDate())+' '+q(k.getUTCHours())+':'+q(k.getUTCMinutes());
+  }
+}
 function wonK(v){
   const n=Math.round(Number(v)||0); if(!n) return '—';
   const eok=Math.floor(n/1e8), man=Math.round((n%1e8)/1e4);
@@ -1733,7 +1746,7 @@ function itemFromLookup(j, asked){
   else if(on) rows.push(['공매', (on.name||on.title||'공매 물건')+' · '+(on.appraisal?('감정 '+wonK(on.appraisal)):'')]);
   else rows.push(['경매·공매', '조회 시점에 이 지번의 법원 경매·온비드 공매가 잡히지 않았습니다']);
   rows.push(['실거래', tr? (tr.label+' · 중위 '+wonK(tr.v)+' · '+comma(tr.count)+'건'+(tr.perPyeong?(' · 평당 '+wonK(tr.perPyeong)+'원'):'')) : '최근 구간에 잡힌 실거래가 없습니다']);
-  const fetched=(j.fetchedAt? String(j.fetchedAt).slice(0,16).replace('T',' ') : new Date().toISOString().slice(0,16).replace('T',' '));
+  const fetched=kstStamp(j.fetchedAt);
   const memo=[(bname||''), (useLabel||''), areaTxt, (au?('사건 '+(au.caseNo||'')):'')].filter(Boolean).join(' · ');
   const sources=(((j.summary&&j.summary.sources)||[]).slice(0,6));
   sources.push('라노 LLANO /lookup 실제 조회 · '+fetched+' (KST)');
