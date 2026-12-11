@@ -1782,7 +1782,9 @@ async function rtSession(){
     method:'POST', cache:'no-store', headers:headers,
     body:JSON.stringify({
       site:'llano', plan:plan, studio:true, host:whoInfo().name.replace(' 실장',''),
-      greeting: whoInfo().greetVoice,
+      /* 2026-12-11 동호님 — 손님이 먼저 말하기 전에는 인사를 먼저 하지 않습니다.
+         세션 지침에서도 첫 인사 문장을 빼고, 말을 걸어 오면 그때 답합니다. */
+      noGreet: true,
       contextText: rtContextText()
     })
   });
@@ -1995,7 +1997,7 @@ function rtPrewarm(){
   if(RT.prewarmP && Date.now()-RT.prewarmT<40000) return;
   RT.prewarmT=Date.now();
   try{ rtMic(); }catch(e){}
-  try{ EL.prime(greetLine(), whoInfo().voice); EL.prime(ACK_ADDR, whoInfo().voice); }catch(e){}
+  /* 인사말은 미리 받지 않습니다 — 손님이 묻기 전에는 일레븐랩스 글자를 한 자도 쓰지 않습니다. */
   RT.prewarmP=(async function(){ try{ return await rtSession(); }catch(e){ return null; } })();
 }
 RT.prewarm=rtPrewarm;
@@ -2015,9 +2017,8 @@ async function rtStart(opts){
   setState('listen','실시간 음성에 연결하고 있습니다…');
   tmark('connectStart');
   /* 마이크는 세션 토큰을 받는 동안 같이 열어 둡니다(연결 대기 단축).
-     인사·도구 안내말은 미리 성우 음성으로 받아 두어 첫 소리가 바로 나오게 합니다. */
+     인사말은 미리 받지 않습니다 — 손님이 묻기 전에는 소리를 내지 않습니다. */
   try{ rtMic(); }catch(e){}
-  try{ EL.prime(greetLine(), whoInfo().voice); EL.prime(ACK_ADDR, whoInfo().voice); }catch(e){}
   const forceWs=((function(){ try{ return /[?&]rtws=1/.test(location.search); }catch(e){ return false; } })());
   try{
     /* 부르기 버튼을 누를 때 미리 받아 둔 세션 토큰이 있으면 그대로 사용합니다 */
@@ -2075,24 +2076,17 @@ function rtOpened(){
   addSys('🎙️ 실시간 음성 연결 · '+whoInfo().name+(RT.voice?' · 음성 '+RT.voice:'')+(RT.limits&&RT.limits.trial?'':' · 무제한'));
   rtGreet();
 }
-/* 인사말·도구 안내말 — 문장이 정해져 있어 미리 받아 두고 0초에 냅니다 */
+/* 인사말 — 2026-12-11 동호님 지시: 손님이 먼저 묻기 전에는 말하지 않습니다.
+   연결만 조용히 맺어 두고, 손님이 말을 걸면(서버 VAD 가 응답을 만듭니다) 그때 성우 목소리로 답합니다. */
 function greetLine(){ return '안녕하세요, 방문해 주셔서 감사합니다. '+whoInfo().name+'입니다. 뭘 도와드릴까요?'; }
 const ACK_ADDR='네, 주소 바로 확인해 드릴게요.';
 function greetInstr(g){ return '통화가 연결되었습니다. 다음 문장을 그대로, 다정하고 또렷하게 말하세요: "'+g+'" 그 뒤 아무 말도 덧붙이지 말고 기다리세요.'; }
 function rtGreet(){
-  const g=greetLine();
+  /* 2026-12-11 동호님 — “제가 질문하기 전에 답변 안 하면 되잖아.”
+     연결되면 인사도, 어떤 발화도 먼저 하지 않고 조용히 듣기만 합니다.
+     (손님이 말하면 서버 VAD(create_response)가 그때 답을 만듭니다.) */
   RT.greeted=true;
-  if(EL.usable()){
-    /* 인사만큼은 모델 왕복·TTS 다운로드를 기다리지 않습니다 — 첫 소리가 바로 납니다. */
-    try{ setMode('greet'); cutOn(); typeLine(g,{}); }catch(e){}
-    const t0=performance.now();
-    EL.playPrimed(g, whoInfo().voice).then(ok=>{
-      if(ok){ if(TIMING.greetVoice==null) TIMING.greetVoice=Math.round(performance.now()-t0); return; }
-      return EL.sayOnce(g, whoInfo().voice).then(ok2=>{ if(!ok2) rtRespond(greetInstr(g)); });
-    });
-    return;
-  }
-  rtRespond(greetInstr(g));
+  try{ setState('listen','듣는 중… 말씀하세요'); }catch(e){}
 }
 function rtAskText(text){
   const t=String(text||'').trim(); if(!t) return false;
@@ -2187,6 +2181,8 @@ function rtEvent(ev){
   if(t==='input_audio_buffer.speech_started'){
     try{ EL.stop(); }catch(e){}          /* 끼어들면 성우 목소리도 바로 멈춤 */
     try{ if(RT.active) rtSend({type:'response.cancel'}); }catch(e){}   /* 서버 응답도 즉시 취소 — 자유로운 끼어들기 */
+    /* 손님이 실제로 말을 걸었으니, 조회 중 무음 방지용 짧은 안내말을 이때 미리 받아 둡니다 */
+    try{ EL.prime(ACK_ADDR, whoInfo().voice); }catch(e){}
     if(RT.speaking){
       if(RT.mode==='ws') rtStopPlay();
       else { try{ if(RT.audio) RT.audio.muted=true; }catch(e){} }

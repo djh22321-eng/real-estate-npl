@@ -9257,9 +9257,11 @@ body.authed .wakebar.on{display:flex}
     vSend({ type:'session.update', session:{ type:'realtime', audio:{ input:{ transcription:{ model:'gpt-4o-mini-transcribe', language:'ko' } } } } });
   }
   function vGreet(){
-    vSetStatus('spk', '브리핑 준비…', '잠시만요');
-    vSend({ type:'response.create', response:{ output_modalities:['audio'],
-      instructions: '지금 연결됐다. “네, 대표님.” 한 마디로 인사하고, 오늘 매출·순수익 핵심 숫자만 두 문장 안으로 보고하라. 인사말·격려·”무엇을 도와드릴까요” 같은 말은 붙이지 마라. [참고자료]에 숫자가 없으면 “네, 대표님.”까지만 말하라.' } });
+    /* 2026-12-11 동호님 — “제가 질문하기 전에 답변 안 하면 되잖아.”
+       연결되면 인사(BUFFER)·브리핑을 먼저 말하지 않고, 대표님이 말씀하실 때까지 조용히 듣기만 합니다.
+       (말씀하시면 서버 VAD(create_response)가 그때 답을 만듭니다.) */
+    V.greeted = true;
+    vSetStatus('lis', '듣는 중…', '말씀하세요');
   }
 
   function waitIce(pc, ms){
@@ -9308,7 +9310,7 @@ body.authed .wakebar.on{display:flex}
     }, 1000);
     vClearLog();
     vSetStatus('conn', '연결 중…', '음성 비서를 깨우고 있어요');
-    var body = { site:'ceo', plan:'admin', name:'임동호', contextText: voiceContext() };
+    var body = { site:'ceo', plan:'admin', name:'임동호', noGreet:true, contextText: voiceContext() };
     vFetch(API + '/ai/realtime-session', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), cache:'no-store', credentials:'omit' }, 12000)
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
         if (!r.ok || !d || d.ok !== true || !d.clientSecret) throw new Error((d && (d.message || d.error)) || '음성 세션을 열지 못했습니다');
@@ -12911,7 +12913,9 @@ var BP = (function(){
       if (/(자연\s*아|자연이|비서\s*야|나와\s*봐|일어나)/.test(txt)){
         wakeStop();
         expandAssistant(true);
-        speak('네, 대표님. 자연입니다. 무엇을 도와드릴까요?');
+        /* 불러 주셨을 때도 소리로 인사하지 않고, 말풍선·상태줄로만 조용히 응답합니다. */
+        vSetStatus('lis', '듣는 중…', '말씀하세요');
+        try { vLog('ai', '네, 불렀어요?'); } catch (e){}
       }
     };
     rec.onerror = function(ev){
