@@ -1116,7 +1116,9 @@ function openStudio(opts){
   }
   opened=true;
   tmark('open');
-  try{ rtPrewarm(); }catch(e){}
+  /* 2026-12-11 동호님 — 접속만으로 화면이 열릴 때는 세션·마이크도 미리 열지 않습니다.
+     손님이 부르기 버튼·마이크를 눌렀을 때만 준비합니다. */
+  if(!opts.noVoice){ try{ rtPrewarm(); }catch(e){} }
   const el=$('#vr'), orb=$('#orb');
   const warp=(function(){ try{ return el.querySelector('.warp'); }catch(e){ return null; } })();
   try{
