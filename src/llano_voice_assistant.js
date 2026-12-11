@@ -34,6 +34,152 @@
     started: false
   };
 
+  /* ═══════════════ 일레븐랩스 성우 목소리 (2026-12-11) ═══════════════
+     · AI가 말할 때 브라우저 기본 TTS·OpenAI 기계음 대신 llano-api `/ai/tts-el` 로
+       문장을 보내 **미리(여성) · 올드트리(남성)** 성우 목소리로 재생합니다.
+     · 음성 인식·조회 도구·컨텍스트는 그대로입니다.
+     · 월 글자 예산(Starter 4만자) 보호: 같은 문장 서버 캐시, 실패 2번이면 이 세션은
+       기존 음성(OpenAI 실시간 / 브라우저 TTS)으로 안전 폴백합니다.
+     · 다른 화면(관제실·쇼핑몰)도 global.LLANO_TTS.say() 로 같은 목소리를 쓸 수 있습니다.
+     ══════════════════════════════════════════════════════════════════ */
+  const EL = (function () {
+    const s = { on: true, gen: false, fails: 0, until: 0, buf: '', queue: [], pumping: false,
+                actx: null, an: null, cur: null, buf8: null, onFail: null, gender: 'female' };
+    function usable() { return !!s.on && Date.now() >= s.until; }
+    function ctx() {
+      if (s.actx) return s.actx;
+      const AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return null;
+      try { s.actx = new AC(); } catch (e) { s.actx = null; }
+      return s.actx;
+    }
+    try {
+      document.addEventListener('pointerdown', () => {
+        try { if (s.actx && s.actx.state === 'suspended') s.actx.resume(); } catch (e) {}
+      }, { passive: true });
+    } catch (e) {}
+    function clean(t) {
+      return String(t == null ? '' : t).replace(/<[^>]*>/g, ' ').replace(/[*#_`>|~^]/g, '')
+        .replace(/\[[^\]]*\]/g, ' ').replace(/\(([^)]*)\)/g, ' ').replace(/[·•∙]/g, ', ')
+        .replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function split(text, final) {
+      const out = []; let last = 0; const str = String(text || '');
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charAt(i);
+        if ('.!?。！？\n…'.indexOf(c) < 0) continue;
+        if (c === '.' && /\d/.test(str.charAt(i + 1) || '')) continue;
+        out.push(str.slice(last, i + 1)); last = i + 1;
+      }
+      s.buf = str.slice(last);
+      if (final && s.buf.trim()) { out.push(s.buf); s.buf = ''; }
+      return out;
+    }
+    function fetchSay(text, gender) {
+      return fetch(apiBase() + '/ai/tts-el', {
+        method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, speed: 1.05 })
+      }).then((res) => {
+        if (!res.ok) {
+          return res.json().catch(() => ({})).then((j) => {
+            if (j && j.error === 'BUDGET_EXCEEDED') s.until = Date.now() + 30 * 60 * 1000;
+            if (j && j.error === 'TTS_KEY_MISSING') s.on = false;
+            return null;
+          });
+        }
+        return res.arrayBuffer().then((ab) => {
+          const c = ctx();
+          if (!c || !c.decodeAudioData) return null;
+          return c.decodeAudioData(ab).catch(() => null);
+        });
+      }).catch(() => null);
+    }
+    function play(buf) {
+      return new Promise((resolve) => {
+        const c = ctx();
+        if (!c) { resolve(false); return; }
+        try { if (c.state === 'suspended') c.resume(); } catch (e) {}
+        try {
+          if (!s.an) {
+            s.an = c.createAnalyser(); s.an.fftSize = 512; s.an.smoothingTimeConstant = 0.6;
+            s.an.connect(c.destination);
+          }
+          const src = c.createBufferSource();
+          src.buffer = buf; src.connect(s.an);
+          src.onended = () => { if (s.cur === src) s.cur = null; resolve(true); };
+          s.cur = src; src.start(0);
+        } catch (e) { resolve(false); }
+      });
+    }
+    function sayOnce(text, gender) {
+      const t = clean(text);
+      if (!t || !usable()) return Promise.resolve(false);
+      return fetchSay(t, gender).then((buf) => {
+        if (buf) return play(buf);
+        return fetchSay(t, gender).then((b2) => (b2 ? play(b2) : false));
+      }).then((ok) => {
+        if (ok) { s.fails = 0; return true; }
+        s.fails += 1;
+        if (s.fails >= 2) s.until = Date.now() + 10 * 60 * 1000;
+        return false;
+      });
+    }
+    function pump() {
+      if (s.pumping || !s.queue.length) return;
+      s.pumping = true;
+      (function loop() {
+        if (!s.queue.length) { s.pumping = false; return; }
+        const item = s.queue.shift();
+        sayOnce(item[0], item[1]).then((ok) => {
+          if (!ok) {
+            s.queue.length = 0; s.pumping = false;
+            try { if (s.onFail) s.onFail(); } catch (e) {}
+            return;
+          }
+          loop();
+        });
+      })();
+    }
+    function enqueue(list, gender) {
+      list.map(clean).filter(Boolean).forEach((t) => s.queue.push([t, gender]));
+      pump();
+    }
+    return {
+      usable: usable,
+      begin(gender) { s.gen = usable(); s.gender = gender || s.gender; s.buf = ''; s.queue.length = 0; },
+      push(delta) {
+        if (!s.gen) return;
+        const d = String(delta || '');
+        if (!d) return;
+        s.buf += d;
+        const cut = split(s.buf, false);
+        if (cut.length) enqueue(cut, s.gender);
+      },
+      end() { if (!s.gen) return; enqueue(split(s.buf, true), s.gender); },
+      finish() { s.buf = ''; },
+      stop() {
+        s.gen = false; s.buf = ''; s.queue.length = 0;
+        try { if (s.cur) { const c = s.cur; s.cur = null; c.onended = null; c.stop(); } } catch (e) {}
+      },
+      owns() { return usable() && (!!s.gen || !!s.cur || s.queue.length > 0); },
+      sayOnce,
+      level() {
+        if (!s.cur || !s.an) return 0;
+        if (!s.buf8 || s.buf8.length !== s.an.fftSize) s.buf8 = new Uint8Array(s.an.fftSize);
+        try { s.an.getByteTimeDomainData(s.buf8); } catch (e) { return 0; }
+        let sum = 0; const n = s.buf8.length;
+        for (let i = 0; i < n; i += 2) { const v = (s.buf8[i] - 128) / 128; sum += v * v; }
+        const rms = Math.sqrt(sum / Math.max(1, n >> 1));
+        return Math.pow(Math.max(0, Math.min(1, (rms - 0.006) / 0.075)), 0.85);
+      },
+      onFail(fn) { s.onFail = fn; },
+      setGender(g) { if (g === 'male' || g === 'female') s.gender = g; }
+    };
+  })();
+  global.LLANO_TTS = {
+    usable: EL.usable, say: EL.sayOnce, stop: EL.stop, gender: EL.setGender, level: EL.level
+  };
+
   /* ═══════════════ OpenAI Realtime 실시간 음성 (2026-12-09) ═══════════════
      · Worker(llano-api)에서 ek_ 임시 토큰만 받아 브라우저가 OpenAI 와 직접 붙습니다.
      · 1순위 WebRTC(가장 자연스럽고 지연이 짧음) → 망이 UDP 를 막으면 WebSocket(PCM) 로 자동 전환.
@@ -89,6 +235,7 @@
 
   /* ---------- WebSocket(PCM) 재생 ---------- */
   function rtPlay(b64) {
+    try { if (EL.owns()) return; } catch (e) {}   /* 성우가 말하는 중에는 OpenAI PCM 을 재생하지 않음 */
     if (!RT.outCtx) return;
     try {
       const bytes = rtBytes(b64);
@@ -442,6 +589,7 @@
     }
     if (t === 'input_audio_buffer.speech_started') {
       if (RT.mode === 'webrtc' && st.speaking && RT.audio) { try { RT.audio.muted = true; } catch (e) {} }
+      try { EL.stop(); } catch (e) {}   /* 끼어들면 성우 목소리도 바로 멈춤 */
       setStatus('lis');
       return;
     }
@@ -460,8 +608,15 @@
         RT.pendingEl = null;
       }
       if (RT.mode === 'webrtc' && RT.audio) {
-        try { RT.audio.muted = false; const p = RT.audio.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+        /* 일레븐랩스 성우가 말할 때는 OpenAI 음성을 음소거 — 소리는 /ai/tts-el 에서만 */
+        const elOn = EL.usable();
+        try { RT.audio.muted = elOn; const p = RT.audio.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+        if (elOn && !rtEvent._elHooked) {
+          rtEvent._elHooked = true;
+          EL.onFail(() => { try { if (RT.audio) RT.audio.muted = false; } catch (e) {} });
+        }
       }
+      try { EL.begin('female'); } catch (e) {}
       RT.asstText = '';
       RT.asstEl = rtNewBubble();
       st.speaking = true;
@@ -471,11 +626,13 @@
     }
     if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta') {
       RT.asstText += String(ev.delta || '');
+      try { EL.push(String(ev.delta || '')); } catch (e) {}
       rtPaint(false);
       return;
     }
     if (t === 'response.output_audio_transcript.done' || t === 'response.audio_transcript.done') {
       if (ev.transcript) RT.asstText = String(ev.transcript);
+      try { EL.end(); } catch (e) {}
       rtPaint(true);
       if (RT.asstText) st.lastHTML = esc(RT.asstText);
       return;
@@ -487,6 +644,7 @@
 
   function rtDone(ev) {
     const r = (ev && ev.response) || {};
+    try { EL.end(); EL.finish(); } catch (e) {}
     st.speaking = false;
     duck(false);
     if (RT.asstEl && !RT.asstText) {
@@ -536,6 +694,7 @@
   function rtStop() {
     clearTimeout(RT.timer);
     RT.timer = null;
+    try { EL.stop(); } catch (e) {}
     try { if (RT.on) rtSend({ type: 'response.cancel' }); } catch (e) {}
     rtTeardown();
     RT.on = false;
@@ -730,6 +889,7 @@
   function stopSpeaking() {
     st.spkTurn += 1;
     st.speaking = false;
+    try { EL.stop(); } catch (e) {}
     if (synth) { try { synth.cancel(); } catch (e) {} }
     duck(false);
     if (!st.convo) setStatus('idle'); else setStatus('idle', '잠시 멈춤 — 아래 [🎙️ 상담 시작]을 누르면 이어집니다');
@@ -741,7 +901,7 @@
     const myTurn = ++st.spkTurn;
     const text = toSpeech(html);
     if (!text) { if (o.onDone) o.onDone(); return; }
-    if (!synth) { if (o.onDone) o.onDone(); return; }
+    if (!synth && !EL.usable()) { if (o.onDone) o.onDone(); return; }
 
     refreshVoice();
     if (synth) { try { synth.cancel(); } catch (e) {} }
@@ -764,6 +924,17 @@
       if (st.spkTurn !== myTurn) return;
       if (i >= list.length) { finish(); return; }
       const piece = list[i++];
+      const after = () => setTimeout(next, 110);
+      /* ① 일레븐랩스 성우(미리) 목소리로 먼저 읽어 봅니다 */
+      if (EL.usable()) {
+        EL.sayOnce(piece).then((ok) => { if (st.spkTurn !== myTurn) return; if (ok) after(); else synthOne(piece, after); });
+        return;
+      }
+      /* ② 성우가 막혔을 때만 브라우저 TTS */
+      synthOne(piece, after);
+    }
+    function synthOne(piece, after) {
+      if (!synth) { after(); return; }
       let u;
       try { u = new global.SpeechSynthesisUtterance(piece); } catch (e) { finish(); return; }
       u.lang = 'ko-KR';
@@ -777,7 +948,7 @@
         if (done) return;
         done = true;
         if (wd) clearTimeout(wd);
-        setTimeout(next, 110);
+        after();
       }
       wd = setTimeout(fin, Math.max(2600, piece.length * 92));
       u.onend = fin;

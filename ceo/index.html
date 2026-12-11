@@ -6810,27 +6810,155 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
       .catch(function(){ vLog('sys','마이크 권한이 막혀 있어요. 주소창 옆 자물쇠에서 마이크를 허용해 주세요.'); });
   }
 
+  /* ═══════════════ 일레븐랩스 성우 목소리 (2026-12-11) ═══════════════
+     관제실 비서 '자연' 이 말할 때 OpenAI 기계음 대신 **미리(여성) 성우** 목소리로.
+     · llano-api /ai/tts-el · 음성 인식·도구·컨텍스트는 그대로
+     · 월 글자 예산 보호: 실패 2번이면 기존 음성으로 폴백 */
+  var EL = (function () {
+    var s = { on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false,
+              actx:null, an:null, cur:null, buf8:null, onFail:null, gender:'female' };
+    function usable(){ return !!s.on && Date.now() >= s.until; }
+    function ctx(){
+      if (s.actx) return s.actx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { s.actx = new AC(); } catch (e){ s.actx = null; }
+      return s.actx;
+    }
+    try { document.addEventListener('pointerdown', function(){ try { if (s.actx && s.actx.state === 'suspended') s.actx.resume(); } catch (e){} }, { passive:true }); } catch (e){}
+    function clean(t){
+      return String(t == null ? '' : t).replace(/<[^>]*>/g,' ').replace(/[*#_`>|~^]/g,'')
+        .replace(/\[[^\]]*\]/g,' ').replace(/\(([^)]*)\)/g,' ').replace(/[·•∙]/g,', ')
+        .replace(/[“”"]/g,'').replace(/\s+/g,' ').trim();
+    }
+    function split(text, final){
+      var out = [], last = 0, str = String(text || '');
+      for (var i = 0; i < str.length; i++){
+        var c = str.charAt(i);
+        if ('.!?。！？\n…'.indexOf(c) < 0) continue;
+        if (c === '.' && /\d/.test(str.charAt(i+1) || '')) continue;
+        out.push(str.slice(last, i+1)); last = i+1;
+      }
+      s.buf = str.slice(last);
+      if (final && s.buf.trim()){ out.push(s.buf); s.buf = ''; }
+      return out;
+    }
+    function fetchSay(text, gender){
+      return fetch(API + '/ai/tts-el', {
+        method:'POST', cache:'no-store', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, speed: 1.06 })
+      }).then(function(res){
+        if (!res.ok){
+          return res.json().catch(function(){ return {}; }).then(function(j){
+            if (j && j.error === 'BUDGET_EXCEEDED') s.until = Date.now() + 30*60*1000;
+            if (j && j.error === 'TTS_KEY_MISSING') s.on = false;
+            return null;
+          });
+        }
+        return res.arrayBuffer().then(function(ab){
+          var c = ctx();
+          if (!c || !c.decodeAudioData) return null;
+          return c.decodeAudioData(ab).catch(function(){ return null; });
+        });
+      }).catch(function(){ return null; });
+    }
+    function play(buf){
+      return new Promise(function(resolve){
+        var c = ctx();
+        if (!c){ resolve(false); return; }
+        try { if (c.state === 'suspended') c.resume(); } catch (e){}
+        try {
+          if (!s.an){ s.an = c.createAnalyser(); s.an.fftSize = 512; s.an.smoothingTimeConstant = 0.6; s.an.connect(c.destination); }
+          var src = c.createBufferSource();
+          src.buffer = buf; src.connect(s.an);
+          src.onended = function(){ if (s.cur === src) s.cur = null; resolve(true); };
+          s.cur = src; src.start(0);
+        } catch (e){ resolve(false); }
+      });
+    }
+    function sayOnce(text, gender){
+      var t = clean(text);
+      if (!t || !usable()) return Promise.resolve(false);
+      return fetchSay(t, gender).then(function(buf){
+        if (buf) return play(buf);
+        return fetchSay(t, gender).then(function(b2){ return b2 ? play(b2) : false; });
+      }).then(function(ok){
+        if (ok){ s.fails = 0; return true; }
+        s.fails += 1;
+        if (s.fails >= 2) s.until = Date.now() + 10*60*1000;
+        return false;
+      });
+    }
+    function pump(){
+      if (s.pumping || !s.queue.length) return;
+      s.pumping = true;
+      (function loop(){
+        if (!s.queue.length){ s.pumping = false; return; }
+        var item = s.queue.shift();
+        sayOnce(item[0], item[1]).then(function(ok){
+          if (!ok){ s.queue.length = 0; s.pumping = false; try { if (s.onFail) s.onFail(); } catch (e){} return; }
+          loop();
+        });
+      })();
+    }
+    function enqueue(list, gender){
+      list.map(clean).filter(Boolean).forEach(function(t){ s.queue.push([t, gender]); });
+      pump();
+    }
+    return {
+      usable: usable,
+      begin: function(gender){ s.gen = usable(); s.gender = gender || s.gender; s.buf = ''; s.queue.length = 0; },
+      push: function(delta){ if (!s.gen) return; var d = String(delta || ''); if (!d) return; s.buf += d; var cut = split(s.buf, false); if (cut.length) enqueue(cut, s.gender); },
+      end: function(){ if (!s.gen) return; enqueue(split(s.buf, true), s.gender); },
+      finish: function(){ s.buf = ''; },
+      stop: function(){ s.gen = false; s.buf = ''; s.queue.length = 0; try { if (s.cur){ var c = s.cur; s.cur = null; c.onended = null; c.stop(); } } catch (e){} },
+      owns: function(){ return usable() && (!!s.gen || !!s.cur || s.queue.length > 0); },
+      sayOnce: sayOnce,
+      level: function(){
+        if (!s.cur || !s.an) return 0;
+        if (!s.buf8 || s.buf8.length !== s.an.fftSize) s.buf8 = new Uint8Array(s.an.fftSize);
+        try { s.an.getByteTimeDomainData(s.buf8); } catch (e){ return 0; }
+        var sum = 0, n = s.buf8.length;
+        for (var i = 0; i < n; i += 2){ var v = (s.buf8[i] - 128) / 128; sum += v * v; }
+        var rms = Math.sqrt(sum / Math.max(1, n >> 1));
+        return Math.pow(Math.max(0, Math.min(1, (rms - 0.006) / 0.075)), 0.85);
+      },
+      onFail: function(fn){ s.onFail = fn; }
+    };
+  })();
+  window.CEO_TTS = { usable: EL.usable, say: EL.sayOnce, stop: EL.stop, level: EL.level };
   function vEvent(ev){
     var t = ev && ev.type; if (!t) return;
     if (t === 'session.updated'){ if (!V.greeted){ V.greeted = true; vGreet(); } return; }
     if (t === 'error'){ vLog('sys', '오류: ' + String((ev.error && (ev.error.message || ev.error.code)) || '')); return; }
-    if (t === 'input_audio_buffer.speech_started'){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
+    if (t === 'input_audio_buffer.speech_started'){ try { EL.stop(); } catch (e){} vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
     if (t === 'input_audio_buffer.speech_stopped'){ vSetStatus('spk', '생각하고 있어요…', ''); return; }
     if (t === 'conversation.item.input_audio_transcription.completed'){
       var txt = String(ev.transcript || '').trim();
       if (txt) vLog('me', txt);
       return;
     }
-    if (t === 'response.created'){ vSetStatus('spk', '말하는 중…', '대표님, 듣고 계세요'); return; }
+    if (t === 'response.created'){
+      /* 일레븐랩스 성우가 말할 때는 OpenAI 음성을 음소거 — 소리는 /ai/tts-el 에서만 */
+      try {
+        var elOn = EL.usable();
+        if (V.audio){ V.audio.muted = elOn; }
+        if (elOn && !vEvent._elHooked){ vEvent._elHooked = true; EL.onFail(function(){ try { if (V.audio) V.audio.muted = false; } catch (e){} }); }
+        EL.begin('female');
+      } catch (e){}
+      vSetStatus('spk', '말하는 중…', '대표님, 듣고 계세요'); return;
+    }
     if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta'){
       if (!V._bubble) V._bubble = vLog('ai', '');
       V._text = (V._text || '') + String(ev.delta || '');
       if (V._bubble) V._bubble.textContent = V._text;
+      try { EL.push(String(ev.delta || '')); } catch (e){}
       return;
     }
     if (t === 'response.output_audio_transcript.done' || t === 'response.audio_transcript.done'){
       if (ev.transcript && V._bubble) V._bubble.textContent = String(ev.transcript);
       V._bubble = null; V._text = '';
+      try { EL.end(); } catch (e){}
       return;
     }
     if (t === 'response.function_call_arguments.done'){
@@ -6839,6 +6967,7 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
     }
     if (t === 'response.done'){
       if (V._bubble){ V._bubble = null; V._text = ''; }
+      try { EL.end(); EL.finish(); } catch (e){}
       vSetStatus('lis', '듣는 중…', '말씀하세요');
       return;
     }
@@ -7000,6 +7129,7 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
     try { if (V.outCtx) V.outCtx.close(); } catch (e){}
     vStopPlay();
     V.on = false; V.connecting = false; V.greeted = false; V.mode = '';
+    try { EL.stop(); } catch (e){}
     V.dc = null; V.pc = null; V.mic = null; V.audio = null; V.ws = null; V.wsMic = null; V.wsCtx = null; V.wsProc = null; V.outCtx = null;
     V._bubble = null; V._text = '';
     var lay = vEl('vlay'); if (lay) lay.hidden = true;
