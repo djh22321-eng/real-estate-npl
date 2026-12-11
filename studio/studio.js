@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211vr6';
+  var CSS_HREF = 'studio/studio.css?v=20261212cut3';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -25,7 +25,7 @@
 
   var wrapEl = document.createElement('div');
   wrapEl.className = 'vs-scale';
-  wrapEl.innerHTML = "<!-- ══════════ 플로팅 3D 오브 ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"orb-rings\"></span>\n  <span class=\"orb-core\"><img src=\"studio/assets/llano_logo_v4_mark.svg\" alt=\"LLANO\"></span>\n  <span class=\"orb-label\">\n    <span class=\"l\"><i></i>LIVE · 3D STUDIO</span>\n    <b>🎙️ AI 실장님 부르기</b>\n    <small>김도현 · 서지윤 실장 대기</small>\n  </span>\n</button>\n\n<!-- ══════════ 3D 버추얼 스튜디오 팝업 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"ring r1\"></div><div class=\"ring r2\"></div><div class=\"ring r3\"></div>\n\n  <section class=\"studio\" id=\"studio\" role=\"dialog\" aria-modal=\"true\" aria-label=\"라노 3D 버추얼 스튜디오 AI 부동산 상담실\">\n    <div class=\"scan\"></div>\n    <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n\n    <div class=\"st-top\">\n      <div class=\"st-brand\">\n        <img src=\"studio/assets/llano_logo_v4_h.svg\" alt=\"LLANO\">\n        <div class=\"tt\"><b>AI 부동산 상담실</b><small>3D VIRTUAL STUDIO · LIVE</small></div>\n      </div>\n      <div class=\"st-mid\">\n        <div class=\"switch\" id=\"whoSwitch\">\n          <button data-who=\"male\" class=\"on\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현 실장<small>남성 · 경매·NPL</small></span></button>\n          <button data-who=\"female\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤 실장<small>여성 · 아파트·상가</small></span></button>\n        </div>\n      </div>\n      <div class=\"st-tools\">\n        <div class=\"autobox\" id=\"autoBox\" title=\"20초 동안 아무 입력이 없으면 자동으로 들어갑니다\">\n          <span class=\"cd\"><svg viewBox=\"0 0 24 24\"><circle class=\"bgc\" cx=\"12\" cy=\"12\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"12\" cy=\"12\" r=\"9\"/></svg></span>\n          <b id=\"cdNum\">20</b>\n          <span class=\"lbl\">자동 수납</span>\n          <button class=\"toggle on\" id=\"autoToggle\" aria-pressed=\"true\" aria-label=\"자동 수납 켜기/끄기\"><i></i></button>\n        </div>\n        <button class=\"minbtn\" id=\"minBtn\">축소 <b>⌄</b></button>\n      </div>\n    </div>\n\n    <div class=\"st-body\">\n      <!-- 무대 -->\n      <div class=\"stagecol\">\n        <div class=\"stage\" id=\"stage\" data-state=\"idle\">\n          <div class=\"vwrap\">\n            <video id=\"vm\" class=\"on\" src=\"studio/img/studio_male_560.mp4\" poster=\"studio/img/studio_male_poster.jpg\" autoplay muted loop playsinline preload=\"auto\"></video>\n            <video id=\"vf\" src=\"studio/img/studio_female_560.mp4\" poster=\"studio/img/studio_female_poster.jpg\" muted loop playsinline preload=\"auto\"></video>\n          </div>\n          <div class=\"stage-vig\"></div><div class=\"stage-scan\"></div>\n          <div class=\"stage-top\">\n            <span class=\"live\"><i></i>LIVE · 3D STUDIO</span>\n            <img class=\"wm\" src=\"studio/assets/llano_logo_v4_h.svg\" alt=\"LLANO\">\n          </div>\n          <div class=\"holo\" id=\"holo\">\n            <div class=\"holo-h\"><i></i>실시간 분석 <b id=\"holoAddr\">계양 서운동</b></div>\n            <div class=\"holo-r\"><span>실투자금</span><b id=\"hInv\">6,426만</b></div>\n            <div class=\"holo-r\"><span>예상 수익률</span><b class=\"up\" id=\"hRet\">+155.9%</b></div>\n            <div class=\"holo-r\"><span>마지노선</span><b id=\"hMax\">1억 9,350만</b></div>\n          </div>\n          <div class=\"stage-lt\">\n            <b id=\"stName\">김도현 실장</b>\n            <span id=\"stSub\">경매·NPL·토지 현장 22년</span>\n            <em id=\"stTag\">경매 · NPL · 토지</em>\n          </div>\n          <div class=\"thinkbar\" id=\"thinkbar\">\n            <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n            <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n            <span id=\"thinkTxt\">주소·지적 확인</span>\n          </div>\n          <div class=\"stage-status\"><span class=\"sdot\"></span><span id=\"statusTxt\">말씀을 기다리고 있어요</span><div class=\"waves\" id=\"waves\"></div></div>\n        </div>\n\n        <div class=\"wall\">\n          <div class=\"wall-h\">🎧 실장님 음성 브리핑 · 실시간 자막 <span id=\"talkState\">대기</span></div>\n          <div class=\"wall-sub\" id=\"liveSub\"><div class=\"ph\">실장님이 말씀하시면 여기에 자막이 실시간으로 올라옵니다.</div></div>\n          <div class=\"wall-kpi\">\n            <div><span>분석 기준</span><b>2026.12.11</b></div>\n            <div><span>리포트</span><b>A4 2쪽</b></div>\n            <div><span>응답</span><b>평균 2분</b></div>\n          </div>\n          <div class=\"wall-trend\">\n            <div class=\"th\"><b>처인구 토지 중위 평당</b><i>만 원 · 24개월</i></div>\n            <div class=\"bars\" id=\"wallBars\"></div>\n          </div>\n          <div class=\"wall-quick\" id=\"quick\">\n            <button data-q=\"인천 1억대 경매 아파트 찾아줘\"><b>🎙️</b> 인천 1억대 경매 아파트</button>\n            <button data-q=\"경기도 용인시 처인구 이동읍 천리 975-1 분석해줘\"><b>📍</b> 천리 975-1 분석해줘</button>\n            <button data-q=\"용인 처인구 토지 시세 알려줘\"><b>📈</b> 처인구 토지 시세</button>\n          </div>\n        </div>\n      </div>\n\n      <!-- 대화 -->\n      <section class=\"chatp\">\n        <div class=\"chat-head\">\n          <b>상담 대화</b>\n          <span class=\"sub\">음성 + 실시간 자막</span>\n          <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">1/2</b></span>\n        </div>\n        <div class=\"thread\" id=\"thread\"></div>\n        <div class=\"composer\">\n          <div class=\"inbar\">\n            <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\">\n              <svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg>\n            </button>\n            <input id=\"askInput\" type=\"text\" placeholder=\"주소나 조건을 말하세요 — 예: 천리 975-1\" autocomplete=\"off\">\n            <button class=\"send\" id=\"send\" aria-label=\"보내기\">↑</button>\n          </div>\n          <div class=\"hint\"><span class=\"cmd\">들어가 있어</span> 라고 하면 접히고 · <span class=\"cmd\">나와</span> 라고 부르면 다시 나옵니다 · <span id=\"hintTrial\">체험 1회 남음</span></div>\n        </div>\n      </section>\n\n      <!-- 리포트 -->\n      <aside class=\"panelp\">\n        <div class=\"panel-head\"><b>📄 분석 리포트</b><span class=\"sub\">A4 · 2쪽</span></div>\n        <div class=\"prevwrap\"><div class=\"prev\" id=\"prev\"><div class=\"prev-inner\" id=\"prevInner\"></div><span class=\"pgchip\">1쪽 / 2쪽</span></div></div>\n        <div class=\"ptips\">\n          <span>✓ 물건마다 자동 생성 · 명함 로고</span>\n          <span>✓ 상담사 서명 · 출처 · 조회 시각</span>\n        </div>\n        <div class=\"psec\">\n          <b>리포트 2쪽 구성</b>\n          <span>1쪽 — 물건 개요 · 권리분석 요약 · 수익 계산</span>\n          <span>2쪽 — 시세 근거 · 입찰 체크리스트 · 출처</span>\n        </div>\n        <div class=\"pjoin\">\n          <div><b>💎 정회원 첫 달 19,000원</b><span>음성 상담 · 리포트 무제한</span></div>\n          <button id=\"pJoin\">전환</button>\n        </div>\n        <div class=\"panel-foot\">\n          <button class=\"btn btn-primary b\" id=\"dlPanel\">📄 리포트 파일 바로 받기 (PDF)</button>\n          <div class=\"two\">\n            <button class=\"btn btn-ghost b\" id=\"printPanel\">🖨️ 인쇄로 열기</button>\n            <button class=\"btn btn-ghost b\" id=\"openDetail2\">권리분석 상세</button>\n          </div>\n          <span class=\"pnote\"><img src=\"studio/assets/llano_logo_v4_h.svg\" alt=\"\">라노 명함 로고 · 상담사 서명 · 출처 표기</span>\n        </div>\n      </aside>\n    </div>\n\n    <div class=\"st-foot\">\n      <span class=\"auto-note\">⏱ <b id=\"autoNote\">자동 수납 20초</b> · 입력·스크롤·터치가 있으면 다시 20초부터</span>\n      <span class=\"auto-note\">· “들어가 있어” 즉시 수납 · “나와” 즉시 등장</span>\n      <span class=\"hf\">\n        <button id=\"hfToggle\">👂 계속 듣기</button>\n      </span>\n    </div>\n  </section>\n</div>\n\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
+  wrapEl.innerHTML = "<!-- ══════════ 부르기 버튼 (요술 램프) ══════════ -->\n<button id=\"orb\" aria-label=\"AI 실장님 부르기\">\n  <span class=\"ico\">🎙️</span>\n  <span class=\"tt\"><b>AI 실장님 부르기</b><small><i></i>김도현 · 서지윤 실장 대기</small></span>\n</button>\n\n<!-- ══════════ 누끼 홀로그램 실장 레이어 ══════════ -->\n<div id=\"vr\" aria-hidden=\"true\" data-state=\"idle\">\n  <div class=\"veil\" id=\"veil\"></div>\n  <div class=\"warp\">\n    <div class=\"puffs\"><i></i><i></i><i></i><i></i></div>\n\n    <!-- 위성 위치 컷 (브리핑할 때만) -->\n    <div class=\"mapcut\" id=\"mapcut\">\n      <canvas id=\"satCv\"></canvas>\n      <div class=\"tint\"></div>\n      <div class=\"scrim\"></div>\n      <div class=\"gridlines\"></div>\n      <div class=\"scanline\"></div>\n      <i class=\"brk tl\"></i><i class=\"brk tr\"></i><i class=\"brk bl\"></i><i class=\"brk br\"></i>\n      <div class=\"map-hud\">\n        <span class=\"chip\"><span class=\"dot\"></span><span id=\"mapTitle\">위성 위치 확인</span></span>\n        <div class=\"meta\"><span id=\"mapMeta1\">확대 —</span><span id=\"mapMeta2\">화면 폭 —</span><span>좌표는 주소 기반 추정</span></div>\n      </div>\n      <div class=\"map-attr\">Imagery © Esri, Maxar, Earthstar Geographics</div>\n    </div>\n\n    <!-- 실장님 (누끼 · 배경 없음) -->\n    <div class=\"figure\" id=\"figure\">\n      <span class=\"rim\"></span>\n      <span class=\"beam\"></span>\n      <div class=\"base\"><i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i></div>\n      <div class=\"person\">\n        <video id=\"vm\" class=\"a on\" src=\"studio/img/cut_male.webm\" poster=\"studio/img/cut_male.png\" muted loop playsinline preload=\"auto\"></video>\n        <video id=\"vf\" src=\"studio/img/cut_female.webm\" poster=\"studio/img/cut_female.png\" muted loop playsinline preload=\"auto\"></video>\n      </div>\n    </div>\n\n    <!-- 홀로그램 말풍선 컷 -->\n    <div class=\"bubble\" id=\"bubble\">\n      <div class=\"bb-head\">\n        <img id=\"bbFace\" src=\"studio/img/face_male.jpg\" alt=\"\">\n        <div class=\"nm\"><b id=\"bbName\">김도현 실장</b><small id=\"bbRole\">경매·NPL·토지 현장 22년</small></div>\n        <span class=\"live\"><i></i>LIVE</span>\n        <button class=\"bb-more\" id=\"bbMore\">더 보기 ▾</button>\n      </div>\n      <p class=\"bb-txt\" id=\"bbTxt\"></p>\n      <div class=\"bb-chart\" id=\"bbChart\" hidden></div>\n      <div class=\"bb-chips\" id=\"bbChips\" hidden></div>\n      <div class=\"bb-acts\" id=\"bbActs\" hidden>\n        <button class=\"pdf\" id=\"pdfBtn\">📄 PDF 바로 다운로드</button>\n        <button class=\"ghost\" id=\"detailBtn\">🔍 권리분석 상세</button>\n        <button class=\"ghost\" id=\"printBtn\">🖨️ 인쇄</button>\n      </div>\n      <div class=\"bb-status\"><i></i><span id=\"statusTxt\">말씀을 기다리고 있어요</span></div>\n    </div>\n\n    <!-- 상단 컨트롤 -->\n    <div class=\"topbar\" id=\"topbar\">\n      <span class=\"admin-badge\" id=\"adminBadge\" hidden title=\"관리자 모드 · 자동 수납·횟수 제한 없이 무제한 시연\">👑 관리자 무제한</span>\n      <div class=\"who2\" id=\"whoSwitch\">\n        <button data-who=\"male\" class=\"on\"><img src=\"studio/img/face_male.jpg\" alt=\"\"><span>김도현<small>남성 · 경매</small></span></button>\n        <button data-who=\"female\"><img src=\"studio/img/face_female.jpg\" alt=\"\"><span>서지윤<small>여성 · 상가</small></span></button>\n      </div>\n      <span class=\"trial\" id=\"trialChip\">1분 체험 <b id=\"trialNum\">0/2</b></span>\n      <button class=\"pillbtn\" id=\"autoBox\" title=\"20초 동안 입력이 없으면 자동으로 들어갑니다\">\n        <span class=\"cd\"><svg viewBox=\"0 0 22 22\"><circle class=\"bgc\" cx=\"11\" cy=\"11\" r=\"9\"/><circle class=\"fgc\" id=\"cdRing\" cx=\"11\" cy=\"11\" r=\"9\"/></svg><b id=\"cdNum\">20</b></span>\n        <span class=\"lbl\">자동 수납</span>\n      </button>\n      <button class=\"pillbtn icon\" id=\"hfToggle\" title=\"실시간 음성 연결\">🎧</button>\n      <button class=\"pillbtn gold\" id=\"pdfTop\" title=\"A4 2쪽 리포트 PDF 저장\">📄<span class=\"lbl\">PDF 저장</span></button>\n      <button class=\"pillbtn icon\" id=\"closeBtn\" aria-label=\"들어가기\">✕</button>\n    </div>\n\n    <!-- 방금 하신 말 -->\n    <div class=\"askecho\" id=\"askEcho\"><b>🎙️</b><span id=\"askEchoTxt\"></span></div>\n\n    <!-- 조회 중 표시 -->\n    <div class=\"thinkbar\" id=\"thinkbar\">\n      <b>🔎 조건에 맞는 물건을 찾고 있습니다…</b>\n      <div class=\"tsteps\"><i class=\"on\"></i><i></i><i></i><i></i></div>\n      <span id=\"thinkTxt\">주소·지적 확인</span>\n    </div>\n\n    <!-- 하단 입력 도크 -->\n    <div class=\"dock\" id=\"dock\">\n      <span class=\"hint\" id=\"dockHint\">“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”</span>\n      <input id=\"askInput\" type=\"text\" placeholder=\"주소나 질문을 말하거나 입력하세요\" autocomplete=\"off\">\n      <button class=\"mic\" id=\"mic\" aria-label=\"말로 묻기\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z\"/></svg></button>\n      <button class=\"go\" id=\"send\" aria-label=\"보내기\">↑</button>\n    </div>\n  </div>\n</div>\n\n<div class=\"liveSub sr\" id=\"liveSub\"></div>\n<div class=\"toast\" id=\"toast\"></div>\n<div class=\"modal\" id=\"modal\"><div class=\"box\">\n  <div class=\"hd\"><b id=\"mTitle\">권리분석 상세</b><button class=\"x\" id=\"mClose\">✕</button></div>\n  <div class=\"bd\" id=\"mBody\"></div>\n</div></div>";
   shadow.appendChild(wrapEl);
 
   var ROOT = shadow;
@@ -53,6 +53,7 @@
     wrap.style.transform = 'scale(' + z + ')';
     wrap.style.transformOrigin = '0 0';
     wrap.style.setProperty('--vs-vh', vh + 'px');
+    wrap.style.setProperty('--vs-vw', vw + 'px');
     const c = wrap.classList;
     c.toggle('vs-short', vh <= 560);
     c.toggle('vs-w1200', vw <= 1200);
@@ -73,11 +74,11 @@
 /* ── 라노 부동산 상담실 실장 2인 (남성·여성 선택) ───────────────── */
 const WHO={
   male:{key:'male',name:'김도현 실장',full:'김도현 실장 · 라노 부동산 상담실',sub:'경매·NPL·토지 현장 22년',tag:'경매 · NPL · 토지',
-        face:'studio/img/face_male.jpg',b64:'face_male',video:'studio/img/studio_male_560.mp4',poster:'studio/img/studio_male_poster.jpg',
+        face:'studio/img/face_male.jpg',b64:'face_male',video:'studio/img/cut_male.webm',poster:'studio/img/cut_male.png',
         greet:'김도현 실장이 응대합니다',voice:'male',
         greetVoice:'안녕하세요, 라노 부동산 상담실 김도현 실장입니다. 궁금한 주소나 물건을 편하게 말씀해 주세요.'},
   female:{key:'female',name:'서지윤 실장',full:'서지윤 실장 · 라노 부동산 상담실',sub:'아파트·상가 권리분석 17년',tag:'아파트 · 상가 · 권리분석',
-        face:'studio/img/face_female.jpg',b64:'face_female',video:'studio/img/studio_female_560.mp4',poster:'studio/img/studio_female_poster.jpg',
+        face:'studio/img/face_female.jpg',b64:'face_female',video:'studio/img/cut_female.webm',poster:'studio/img/cut_female.png',
         greet:'서지윤 실장이 응대합니다',voice:'female',
         greetVoice:'안녕하세요, 라노 부동산 상담실 서지윤 실장입니다. 궁금한 주소나 물건을 편하게 말씀해 주세요.'}
 };
@@ -615,7 +616,7 @@ function makePdf(item){
 const LOGO='studio/assets/llano_logo_h.png', FACE='studio/img/face_male.jpg';
 
 async function downloadReport(item){
-  const btn=$('#dlPanel');
+  if(!item){ toast('먼저 주소를 말씀해 주세요'); return; }
   try{
     toast('리포트 파일을 만들고 있습니다…');
     await ensureLibs();
@@ -712,20 +713,23 @@ let current = ITEMS.gyeyang;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
 
 /* ---------- 무대 상태 ---------- */
-const stageEl=$('#stage'), statusTxt=$('#statusTxt');
+const statusEl=$('#statusTxt');
 let thinkTimer=null, speaking=false;
+function showStatus(text){ if(statusEl) statusEl.textContent=text; }
 function setState(s,label){
-  stageEl.dataset.state=s;
-  if(label) statusTxt.textContent=label;
+  const el=$('#vr'); if(el) el.dataset.state=s;
+  if(label) showStatus(label);
   const t=$('#talkState'); if(t) t.textContent = s==='speak'?'말하는 중':s==='think'?'분석 중':s==='listen'?'듣는 중':'대기';
 }
 function think(){
   setState('think','조건에 맞는 물건을 찾고 있습니다…');
   const bar=$('#thinkbar'), steps=$$('.tsteps i',bar), txt=$('#thinkTxt');
   const labels=['주소·지적 확인','실거래·공시지가 대조','경매·공매·NPL 검색','가치판단 작성'];
-  let i=0; steps.forEach(s=>s.classList.remove('on')); steps[0].classList.add('on'); txt.textContent=labels[0];
+  let i=0;
+  if(steps.length){ steps.forEach(s=>s.classList.remove('on')); steps[0].classList.add('on'); }
+  if(txt) txt.textContent=labels[0];
   clearInterval(thinkTimer);
-  thinkTimer=setInterval(()=>{ i++; if(i<labels.length){ steps[i].classList.add('on'); txt.textContent=labels[i]; } },420);
+  thinkTimer=setInterval(()=>{ i++; if(i<labels.length){ if(steps[i]) steps[i].classList.add('on'); if(txt) txt.textContent=labels[i]; } },420);
 }
 function thinkEnd(){ clearInterval(thinkTimer); $$('.tsteps i').forEach(s=>s.classList.add('on')); }
 
@@ -739,86 +743,101 @@ function speak(text, opts){
   return Promise.resolve();
 }
 
-/* ---------- 말풍선 ---------- */
-function scrollThread(){const t=$('#thread'); if(t) t.scrollTop=t.scrollHeight+40;}
-function liveSub(text, me){
-  const box=$('#liveSub'); if(!box) return;
-  const ph=$('.ph',box); if(ph) ph.remove();
-  const d=document.createElement('div'); d.className='sl'+(me?' me':'');
-  const b=document.createElement('b'); b.textContent=me?'질문':whoInfo().name.replace(' 실장','');
-  d.appendChild(b); d.appendChild(document.createTextNode(text));
-  box.appendChild(d);
-  while(box.children.length>5) box.removeChild(box.firstChild);
-  box.scrollTop=box.scrollHeight;
+/* ---------- 말풍선 (홀로그램 컷) ---------- */
+const GREET_TEXT='안녕하세요, 방문해 주셔서 감사합니다. 뭘 도와드릴까요?';
+let mode='greet', typeTimer=null, askEchoTimer=null;
+
+function setMode(m){
+  mode=m;
+  const el=$('#vr'); if(!el) return;
+  el.classList.toggle('greet', m==='greet');
+  el.classList.toggle('brief', m==='brief');
+  const h=$('#dockHint');
+  if(h) h.textContent = m==='greet'
+    ? '주소만 말씀하시면 위성에 띄워 브리핑해 드립니다'
+    : '“인천 1억대 경매” · “천리 975-1” · “프린트해 줘” · “저장해 줘”';
 }
-async function say(text, opts){
+function cutOn(){ const el=$('#vr'); if(el) el.classList.add('cut-on'); }
+function clearBubble(){ const b=$('#bbTxt'); if(b) b.innerHTML=''; }
+function expandBubble(){ touch(); }
+
+/* 글자를 한 자씩 — 실시간 음성은 엔진이 말하고, 화면은 여기서 같이 흐릅니다. */
+async function typeLine(text, opts){
   opts=opts||{};
-  const thread=$('#thread');
-  liveSub(text,false);
-  const row=document.createElement('div'); row.className='row';
-  row.innerHTML='<div class="av"><img src="'+whoInfo().face+'" alt=""></div><div class="bub"></div>';
-  thread.appendChild(row); scrollThread(); touch();
-  const bub=$('.bub',row); const span=document.createElement('span'); span.className='tw'; bub.appendChild(span);
-  const speakP = opts.mute? Promise.resolve() : speak(text);
-  const per = text.length>150? 15:19;
+  const box=$('#bbTxt'); if(!box) return;
+  clearInterval(typeTimer);
+  box.innerHTML='';
+  const span=document.createElement('span');
+  const cur=document.createElement('i'); cur.className='cur';
+  box.appendChild(span); box.appendChild(cur);
+  cutOn(); touch();
+  const full=String(text==null?'':text);
+  let i=0;
   await new Promise(res=>{
-    let i=0; const t=setInterval(()=>{ i+=1; span.textContent=text.slice(0,i); if(i%12===0) scrollThread(); if(i>=text.length){ clearInterval(t); res(); } }, per);
+    const step = full.length>240 ? 8 : 14;
+    typeTimer=setInterval(()=>{
+      i+=1; span.textContent=full.slice(0,i);
+      if(i%14===0) box.scrollTop=box.scrollHeight;
+      if(i>=full.length){ clearInterval(typeTimer); cur.remove(); res(); }
+    }, step);
   });
-  await speakP;
+  if(opts.hold) await new Promise(r=>setTimeout(r,opts.hold));
   touch();
 }
+function say(text, opts){ return typeLine(text, opts); }
+function scrollThread(){ const b=$('#bbTxt'); if(b) b.scrollTop=b.scrollHeight; }
+/* 실시간 자막은 말풍선(#bbTxt)이 그대로 맡으므로 따로 쌓지 않습니다. */
+function liveSub(text, me){ /* no-op */ }
 function addMe(text){
-  const t=$('#thread'); const r=document.createElement('div'); r.className='row me';
-  const d=document.createElement('div'); d.className='bub'; d.textContent=text;
-  r.appendChild(d); t.appendChild(r); scrollThread(); touch(); liveSub(text,true);
+  const t=String(text||'').trim(); if(!t) return;
+  const box=$('#askEcho'), tx=$('#askEchoTxt');
+  if(box && tx){
+    tx.textContent=t; box.classList.add('on');
+    clearTimeout(askEchoTimer);
+    askEchoTimer=setTimeout(()=>box.classList.remove('on'), 9000);
+  }
+  touch();
 }
 function addSys(text){
-  const t=$('#thread'); const r=document.createElement('div'); r.className='sysline';
-  r.innerHTML='<span>'+text+'</span>'; t.appendChild(r); scrollThread();
+  const t=String(text||'').trim(); if(!t) return;
+  toast(t.replace(/^[^0-9A-Za-z가-힣]+/,'').slice(0,90));
 }
+
+/* ---------- 컷 상황판: 지표 칩 · 버튼 · 시세 컷 ---------- */
+function chips(item){
+  const box=$('#bbChips'); if(!box) return;
+  const k=(item&&(item.briefKpi||item.kpi))||[];
+  if(!k.length){ box.hidden=true; box.innerHTML=''; return; }
+  box.innerHTML=k.map(x=>'<span class="'+(x.hi?'hi':(x.gold?'gold':''))+'"'+(x.note?(' title="'+x.note+'"'):'')+'>'+x.l+'<b>'+x.v+'</b></span>').join('');
+  box.hidden=false;
+}
+function acts(on){ const el=$('#bbActs'); if(el) el.hidden=!on; }
+function chart(on){
+  const el=$('#bbChart'); if(!el) return;
+  if(!on){ el.hidden=true; return; }
+  const bars=(MARKET&&MARKET.bars)||[];
+  const max=Math.max.apply(null, bars.map(b=>b[1]).concat([1]));
+  el.innerHTML=bars.map(b=>'<div><u style="height:'+Math.round(b[1]/max*74)+'px"></u><b>'+b[1]+'</b><span>'+b[0]+'</span></div>').join('');
+  el.hidden=false;
+}
+let lastLookup=null;      /* 실제로 조회해 화면에 올린 물건 — 프린트·저장 대상 */
+
 function addListing(item, opts){
-  opts=opts||{};
-  const t=$('#thread'); const el=document.createElement('div'); el.className='lcard';
-  const k=item.kpi;
-  el.innerHTML=`
-    <div class="lcard-top">
-      <span class="chip">${item.kind}</span>
-      <span class="chip amber">${item.dday}</span>
-      <span class="nm">${item.court.split(' ')[0]}</span>
-    </div>
-    <h4>${item.name}</h4>
-    <div class="ad">${item.addr}</div>
-    <div class="metrics">
-      ${k.map(x=>`<div><span>${x.l}</span><b class="${x.hi?'hi':(x.gold?'gold':'')}">${x.v}</b></div>`).join('')}
-    </div>
-    <div class="lrows">
-      ${item.rows.slice(0,2).map(r=>`<div class="lrow"><i>${r[0]}</i><b>${r[1]}</b></div>`).join('')}
-    </div>
-    <div class="lacts">
-      <button class="a pdf" data-dl="${item.id}">📄 분석 리포트 파일 바로 다운로드 (PDF) <small>A4 2쪽</small></button>
-      <button class="a" data-detail="${item.id}">🔍 권리분석 상세</button>
-      <button class="a" data-prev="${item.id}">📑 리포트 미리보기</button>
-    </div>
-    <div class="lfoot"><img src="studio/assets/llano_logo_v4_h.svg" alt="">라노 명함 로고 · 상담사 서명 · 출처 표기</div>`;
-  t.appendChild(el); scrollThread(); touch();
-  updateHolo(item);
+  if(!item) return;
+  current=item; lastLookup=item;
+  chips(item); acts(true); chart(false);
+  cutOn(); setMode('brief');
+  thinkEnd(); setState('brief','브리핑을 준비했습니다');
+  selectItem(item);
+  touch();
 }
 function addMarket(){
-  const t=$('#thread'); const el=document.createElement('div'); el.className='mcard';
-  const max=Math.max(...MARKET.bars.map(b=>b[1]));
-  el.innerHTML=`<h4>${MARKET.title}</h4>
-    <div class="bars2">${MARKET.bars.map(([n,v])=>`<div class="bar"><span>${n}</span><u><i style="width:${Math.round(v/max*100)}%"></i></u><b>${v}만</b></div>`).join('')}</div>
-    <div class="mnote">${MARKET.note}</div>`;
-  t.appendChild(el); scrollThread(); touch();
+  setMode('brief'); cutOn(); chips(null); acts(false); chart(true);
 }
 let upsellShown=false;
 function addUpsell(){
   if(upsellShown) return; upsellShown=true;
-  const t=$('#thread'); const el=document.createElement('div'); el.className='upsell';
-  el.innerHTML=`<b>💎 정회원이면 여기서 계속 이어집니다</b>
-    <p>음성 물건 찾기 <b>무제한</b> · 권리분석 리포트 <b>무제한 다운로드</b> · 매일 추천물건. 1건만 필요하시면 5,900원 이용권도 있습니다.</p>
-    <div class="rowb"><button class="btn btn-gold" data-vip="1">정회원 전환 (첫 달 19,000원)</button><button class="btn btn-ghost" data-one="1">1건 5,900원</button></div>`;
-  t.appendChild(el); scrollThread(); touch();
+  typeLine('더 이어서 보시려면 정회원이면 음성 물건찾기·권리분석 리포트가 무제한입니다. 첫 달 19,000원, 1건만 필요하시면 5,900원 이용권도 있습니다.', {mute:true});
 }
 
 /* ---------- 상담 시나리오 ---------- */
@@ -850,35 +869,135 @@ const SCRIPTS = {
 function commandOf(t){
   const s=String(t||'').replace(/\s+/g,'');
   if(/(들어가있어|들어가줘|들어가|접어|접어줘|수납|닫아|닫어|사라져|숨어)/.test(s)) return 'min';
+  if(/(프린트|인쇄)/.test(s)) return 'print';
+  if(/(저장|다운로드|다운받아|pdf|피디에프)/i.test(s)) return 'save';
   if(/(나와줘|나와|나와라|나오너라|나오|불러줘|불러|깨워|등장|열어줘)/.test(s)) return 'open';
   return null;
+}
+
+/* 실제 조회 — 음성 엔진과 글자 상담이 같은 함수를 씁니다. */
+async function lookupRaw(addr){
+  const a=String(addr||'').trim(); if(!a) return null;
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const timer=setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(e){} }, 16000);
+  try{
+    const res=await fetch(apiBase()+'/lookup?addr='+encodeURIComponent(a)+'&months=6',{
+      headers:{Accept:'application/json'}, cache:'no-store', signal: ctl?ctl.signal:undefined
+    });
+    clearTimeout(timer);
+    return await res.json().catch(()=>null);
+  }catch(e){
+    clearTimeout(timer);
+    console.warn('[studio] lookup 실패', e);
+    return null;
+  }
+}
+
+/* 실투자금·예상 수익률·마지노선 — 리포트 4번 '수익 계산(표준 가정)'과 같은 식 */
+function briefKpis(j, item){
+  const au=(j && j.auction && j.auction.detail)||null, tr=tradeBest(j);
+  if(au && tr && Number(au.low)){
+    const use=String(au.use||'');
+    const residential=!/토지|임야|답|전$|대지|공장|창고|상가|근린/.test(use);
+    const rate=residential?0.011:0.046;
+    const tax=Math.round(au.low*rate);
+    const etc=Math.round(au.low*0.004)+(residential?5000000:10000000);
+    const total=au.low+tax+etc;
+    const sell=Math.round(tr.v*0.95);
+    const profit=sell-total;
+    const roi=total? Math.round((profit/total)*1000)/10 : 0;
+    const k=total/au.low;
+    const ceiling=Math.round((sell/1.3)/k);
+    return [
+      {l:'실투자금', v:wonK(total), note:'취득세·등기·명도비를 표준 가정으로 넣은 총투입금'},
+      {l:'예상 수익률', v:(profit>=0?'+':'')+roi+'%', hi:1, note:'중위 시세의 95%로 처분했을 때'},
+      {l:'마지노선', v:wonK(ceiling), gold:1, note:'수익률 30%를 남기는 입찰 상한 (감정평가가 아닙니다)'}
+    ];
+  }
+  return (item&&item.kpi)||[];
+}
+
+/* /lookup 결과 → 화면 브리핑 문장 (숫자는 조회 결과에서만) */
+function lookupSentences(j, item, asked){
+  const au=(j.auction&&j.auction.detail)||null, tr=tradeBest(j), ap=j.aiAppraisal||{}, b=j.bldg||{};
+  const out=[];
+  out.push('말씀하신 '+(item.addr||asked)+' — '+item.name+'입니다. 위성에 띄워 놓았습니다.');
+  const bk=briefKpis(j,item);
+  if(au && tr){
+    out.push('최저가 '+wonK(au.low)+', '+(au.fails? au.fails+'회 유찰':'신건')+', '+(tr.label||'실거래')+' 중위 '+wonK(tr.v)+'입니다. 취득세·등기·명도비를 표준 가정으로 넣으면 '+bk.map(x=>x.l+' '+x.v).join(', ')+'이고, 마지노선은 수익 30%를 남기는 입찰 상한입니다.');
+  }else if(au){
+    out.push('감정가 '+wonK(au.appraisal)+', 최저가 '+wonK(au.low)+', '+(au.fails||0)+'회 유찰입니다. 이 지번에 잡히는 실거래가 없어 수익률은 단정하지 않았습니다.');
+  }else if(tr){
+    out.push((tr.label||'실거래')+' 중위 '+wonK(tr.v)+' · '+comma(tr.count||0)+'건'+(tr.perPyeong?(' · 평당 '+wonK(tr.perPyeong)+'원'):'')+'입니다. 조회 시점에 이 지번의 법원 경매·온비드 공매는 잡히지 않았습니다.');
+  }else{
+    out.push('이 주소에서 잡히는 실거래·경매 자료가 없습니다. 지번을 한 번 더 확인해 주십시오.');
+  }
+  const sum=((j.summary&&j.summary.lines)||[]).slice(0,2).map(s=>String(s).replace(/^[^0-9A-Za-z가-힣]+/,'').trim()).filter(Boolean).join(' ');
+  if(sum) out.push(sum.slice(0,300));
+  out.push('아래 PDF 버튼으로 A4 두 쪽 리포트를 바로 받으시고, “인쇄해 줘” 하시면 인쇄 창도 열어 드립니다.');
+  return out.slice(0,4);
 }
 
 async function handleAsk(text){
   text=String(text||'').trim(); if(!text) return;
   const cmd=commandOf(text);
   if(cmd==='min'){
-    addSys('🎙️ “'+text+'” — 스튜디오를 접습니다');
-    setTimeout(()=>minimize('command'),420);
+    addSys('🎙️ “'+text+'” — 들어갑니다');
+    setTimeout(()=>minimize('command'),380);
     return;
   }
-  if(cmd==='open'){ openStudio(); return; }
+  if(cmd==='open'){ if(!isOpen()) openStudio(); else greet(); return; }
   if(!isOpen()) openStudio({noVoice:true});
-  /* 실시간 음성이 열려 있으면 글자도 같은 목소리로 답합니다. */
+  expandBubble();
+
+  if(cmd==='print' || cmd==='save'){
+    if(!lastLookup){
+      setMode('greet'); cutOn();
+      await typeLine('네. 먼저 궁금한 주소를 말씀해 주시면 그 물건으로 리포트를 만들어 바로 '+(cmd==='print'?'인쇄':'PDF 저장')+'해 드리겠습니다.', {mute:true});
+      return;
+    }
+    setMode('brief'); cutOn(); chips(lastLookup); acts(true);
+    if(cmd==='print'){
+      await typeLine('네, 지금 화면의 권리분석 리포트를 인쇄 창으로 띄워 드렸습니다. A4 두 쪽 그대로 출력하시면 됩니다.', {mute:true});
+      try{ openPrint(lastLookup); }catch(e){ toast('인쇄 창을 열지 못했습니다'); }
+    }else{
+      await typeLine('네, 분석 리포트를 A4 두 쪽 PDF 파일로 저장해 드렸습니다. 다운로드 폴더를 확인해 주십시오.', {mute:true});
+      try{ await downloadReport(lastLookup); }catch(e){ toast('PDF 저장에 실패했습니다'); }
+    }
+    return;
+  }
+
+  addMe(text);
   if(RT.on){
-    addMe(text);
     if(!rtAskText(text)) toast('음성 연결이 잠시 끊겼습니다 · 마이크 버튼으로 다시 연결해 주세요');
     return;
   }
-  /* 실시간 음성이 없을 때의 글자 상담 — 하루 체험 횟수만 그대로 쭕니다. */
   if(!ADMIN.on && trialLeft()<=0){
-    addMe(text);
     await say('오늘 체험은 여기까지입니다. 👑 관리자 PIN을 넣으시면 제한 없이 이어서 조회해 드립니다.', {mute:true});
     addUpsell();
     return;
   }
-  addMe(text);
   trialUse(); updateTrial();
+
+  think();
+  setState('think','“'+text+'” 실제 자료를 조회하고 있습니다…');
+  const j=await lookupRaw(text);
+  thinkEnd();
+  if(j && j.ok===true){
+    const item=itemFromLookup(j, text);
+    item.briefKpi=briefKpis(j,item);
+    ITEMS[item.id]=item;
+    selectItem(item);
+    addListing(item);
+    flyToAddress(item.addr||text, j.geo);
+    const lines=lookupSentences(j,item,text);
+    for(const line of lines){ if(!isOpen()) return; await typeLine(line); }
+    addSys('🔎 실제 조회 완료 · '+(item.addr||text));
+    setState('listen','다음 질문을 기다리고 있어요');
+    return;
+  }
+
+  /* 조회가 안 되면 미리 분석해 둔 예시로 안내합니다. */
   const q=text.replace(/\s+/g,' ');
   let key=null;
   if(/(천리|용인.*처인|975)/.test(q) && !/시세|얼마/.test(q)) key='land';
@@ -886,70 +1005,103 @@ async function handleAsk(text){
   else if(/(인천|경매|아파트|오피스텔|1억|2억)/.test(q)) key='gyeyang';
   else if(/(등촌|강서|서울)/.test(q)) key='deungchon';
 
-  think();
-  await new Promise(r=>setTimeout(r,1700));
-  thinkEnd();
-
   if(key==='market'){
-    for(const line of SCRIPTS.market){ await say(line); await new Promise(r=>setTimeout(r,120)); }
+    setMode('brief'); cutOn();
+    for(const line of SCRIPTS.market){ if(!isOpen()) return; await typeLine(line); }
     addMarket();
-    setState('listen','다음 질문을 기다리고 있어요');
     return;
   }
   if(!key){
-    await say('말씀하신 주소는 지금 바로 조회하지 못했습니다. 아래 세 가지 예시로 먼저 보여드리고, 다음 단계에서 말씀하신 주소를 그대로 조회합니다.');
-    await say('예를 들어 "인천 1억대 경매 아파트 찾아줘", "경기도 용인시 처인구 이동읍 천리 975-1 분석해줘" 이렇게 말씀하시면 됩니다.');
+    setMode('greet'); cutOn();
+    await typeLine('말씀하신 주소는 지금 바로 조회하지 못했습니다. “인천 계양구 서운동 230”처럼 시·군·구와 지번을 함께 말씀해 주시면 위성과 실투자금까지 바로 브리핑해 드립니다.', {mute:true});
     setState('listen','다음 질문을 기다리고 있어요');
     return;
   }
-  const item=ITEMS[key];
-  const lines=SCRIPTS[key];
-  for(let i=0;i<lines.length-1;i++){ await say(lines[i]); await new Promise(r=>setTimeout(r,120)); }
-  selectItem(item);
-  addListing(item);
-  await say(lines[lines.length-1]);
+  const item=ITEMS[key], lines=SCRIPTS[key];
+  setMode('brief'); cutOn();
+  for(let i=0;i<lines.length-1;i++){ if(!isOpen()) return; await typeLine(lines[i]); }
+  selectItem(item); addListing(item);
+  flyToAddress(item.addr, null);
+  await typeLine(lines[lines.length-1]);
   setState('listen','다음 질문을 기다리고 있어요');
-  if(trialLeft()<=0) addUpsell();
 }
 
-/* ---------- 3D 스튜디오 열기 / 접기 ---------- */
-const vr=$('#vr'), orb=$('#orb');
+/* ---------- 홀로그램 열기 / 접기 (요술 램프 줌) ---------- */
 let opened=false, openTimer=null;
 function isOpen(){ return opened; }
+function playVideos(){
+  ['#vm','#vf'].forEach(sel=>{
+    const v=$(sel); if(!v) return;
+    try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+  });
+}
+function greet(){
+  if(!opened) return;
+  setMode('greet');
+  const el=$('#vr'); if(el) el.classList.remove('map-on');
+  try{ SAT.hide(); }catch(e){}
+  cutOn(); chips(null); acts(false); chart(false);
+  showStatus('말씀을 기다리고 있어요');
+  typeLine(GREET_TEXT, {});
+}
+
 function openStudio(opts){
   opts=opts||{};
   if(opts.who) setWho(opts.who,{silent:true});
-  if(opened){ touch(); return; }
+  if(opened){
+    touch();
+    if(opts.item){ selectItem(opts.item); }
+    if(opts.ask) setTimeout(()=>handleAsk(opts.ask), opts.askDelay||200);
+    return;
+  }
   opened=true;
-  vr.classList.add('on'); vr.setAttribute('aria-hidden','false');
-  try { wrap.classList.add('is-open'); } catch (e) {}
-  document.body.style.overflow='hidden';
+  const el=$('#vr'), orb=$('#orb');
+  try{
+    const r=orb?orb.getBoundingClientRect():{left:innerWidth-80,top:innerHeight-60,width:60,height:60};
+    el.style.setProperty('--ox', ((r.left+r.width/2)/window.innerWidth*100)+'%');
+    el.style.setProperty('--oy', ((r.top+r.height/2)/window.innerHeight*100)+'%');
+  }catch(e){}
+  try{ wrap.classList.add('is-open'); }catch(e){}
+  el.classList.remove('map-on','cut-on','greet','brief');
+  setMode(opts.brief?'brief':'greet');
+  void el.offsetWidth;                     /* 요술 램프 줌 트랜지션 초기값 적용 */
+  el.classList.add('on'); el.setAttribute('aria-hidden','false');
+  playVideos();
+  touch(); startIdle();
   if(openTimer) clearTimeout(openTimer);
-  openTimer=setTimeout(()=>{ ensureVideoPlaying(); fitPrev(); }, 60);
-  setState('listen','말씀을 기다리고 있어요');
-  touch();
+  openTimer=setTimeout(()=>{ try{ SAT.resize(); }catch(e){} }, 150);
   if(opts.item){ selectItem(opts.item); updateHolo(opts.item); }
-  /* 실시간 음성 — 오브를 누른 그 클릭이 사용자 제스처라 마이크 권한을 바로 물을 수 있습니다. */
-  if(!opts.noVoice) setTimeout(()=>{ rtStart(); }, 180);
+  if(!opts.noVoice) setTimeout(()=>{ rtStart(); }, 220);
+  if(!opts.silentGreet) setTimeout(()=>greet(), 520);
   if(URL_HAS_ADMIN && !ADMIN.on) setTimeout(()=>openAdminPanel(true), 900);
+  if(opts.ask) setTimeout(()=>handleAsk(opts.ask), opts.askDelay||1300);
 }
+
 function minimize(reason){
   if(!opened) return;
   opened=false;
   rtStop();
-  vr.classList.remove('on'); vr.setAttribute('aria-hidden','true');
-  try { wrap.classList.remove('is-open'); } catch (e) {}
-  document.body.style.overflow='';
+  const el=$('#vr');
+  el.classList.remove('on','cut-on','map-on','greet','brief');
+  el.setAttribute('aria-hidden','true');
+  el.dataset.state='idle';
+  try{ wrap.classList.remove('is-open'); }catch(e){}
   speaking=false;
-  try{ stageEl.dataset.state='idle'; }catch(e){}
-  if(reason==='auto') toast('20초 동안 입력이 없어 자동으로 들어갔습니다 · 부르시면 다시 나옵니다');
-  if(reason==='command') toast('들어가 있습니다 · 플로팅 버튼을 누르거나 “나와”라고 말하세요');
+  setTimeout(()=>{
+    if(opened) return;
+    clearBubble(); chips(null); acts(false); chart(false);
+    try{ SAT.hide(); }catch(e){}
+  }, 520);
+  paintCd(IDLE_MS);
+  if(reason==='auto') toast('20초 동안 입력이 없어 들어갔습니다 · 부르시면 다시 나옵니다');
+  if(reason==='command') toast('들어가 있습니다 · 부르시면 다시 나옵니다');
 }
 
 /* ---------- 자동 수납 (20초) ---------- */
 const IDLE_MS=20000;
-let autoHide=true, lastAct=Date.now(), cdTimer=null;
+let autoHide=true, lastAct=Date.now(), cdTimer=null, idleTimer=null;
 const CD=2*Math.PI*9;
+function startIdle(){ if(!idleTimer) idleTimer=setInterval(tickIdle,200); }
 function touch(){ lastAct=Date.now(); if(cdTimer) paintCd(IDLE_MS); }
 function paintCd(left){
   const n=$('#cdNum'), ring=$('#cdRing');
@@ -972,49 +1124,55 @@ function tickIdle(){
 }
 function setAutoHide(on){
   autoHide=!!on;
-  $('#autoToggle').classList.toggle('on',autoHide);
-  $('#autoToggle').setAttribute('aria-pressed',String(autoHide));
+  const tg=$('#autoToggle');
+  if(tg){ tg.classList.toggle('on',autoHide); tg.setAttribute('aria-pressed',String(autoHide)); }
+  const box=$('#autoBox'); if(box) box.classList.toggle('on',autoHide);
   const note=$('#autoNote');
   if(note) note.textContent = autoHide? '자동 수납 20초' : '자동 수납 꺼짐';
   paintCd(IDLE_MS);
 }
 
 /* ---------- 실장 전환 ---------- */
+let pauseTimer=null;
 function ensureVideoPlaying(){
   const vm=$('#vm'), vf=$('#vf');
   const cur=whoInfo();
   const on=cur.key==='male'?vm:vf, off=cur.key==='male'?vf:vm;
-  if(off){ off.classList.remove('on'); try{ off.pause(); }catch(e){} }
-  if(on){ on.classList.add('on'); try{ const p=on.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+  /* 새 실장 영상을 먼저 재생하며 겹쳐 띄우고, 이전 영상은 페이드가 끝난 뒤에 멈춥니다. */
+  if(on){
+    try{ const p=on.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    on.classList.add('on');
+  }
+  if(off){
+    off.classList.remove('on');
+    clearTimeout(pauseTimer);
+    pauseTimer=setTimeout(()=>{ try{ if(!off.classList.contains('on')) off.pause(); }catch(e){} }, 620);
+  }
 }
+/* 브리핑 상황판(칩·버튼·위성 제목)을 이 물건으로 갱신 */
 function updateHolo(item){
   if(!item) return;
-  const k=item.kpi||[];
-  const h=(id,v)=>{ const el=$(id); if(el) el.textContent=v; };
-  h('#holoAddr',(item.addr||'').split(' ').slice(0,2).join(' ').replace('경기도 ',''));
-  if(k[0]) h('#hInv',k[0].v);
-  if(k[1]) h('#hRet',k[1].v);
-  if(k[2]) h('#hMax',k[2].v);
-  /* 실장이 실제 조회한 물건은 항목 이름도 달라집니다(실투자금 → 최저가 등). */
-  const labs=$$('#holo .holo-r span');
-  k.forEach((x,i)=>{ if(labs[i]) labs[i].textContent=x.l; });
+  chips(item); acts(!!item);
+  const t=$('#mapTitle');
+  if(t){
+    const where=String(item.addr||'').split('·')[0].trim();
+    if(where && !/위성 위치 확인 중/.test(t.textContent)) t.textContent='위성 위치 · '+where.slice(0,26);
+  }
 }
 function setWho(k, opts){
   opts=opts||{};
   if(!WHO[k]) return;
-  const changed = (who!==k);
+  const changed=(who!==k);
   who=k;
   const W=whoInfo();
   $$('#whoSwitch button').forEach(b=>b.classList.toggle('on', b.dataset.who===k));
-  $('#stName').textContent=W.name;
-  $('#stSub').textContent=W.sub;
-  $('#stTag').textContent=W.tag;
-  $$('#thread .row:not(.me) .av img').forEach(im=>{ im.src=W.face; });
-  const sys=$('#thread .sysline span');
-  if(sys && /응대합니다|전환/.test(sys.textContent)) sys.textContent='라노 3D 버추얼 스튜디오 · '+W.greet;
+  const nm=$('#bbName'), role=$('#bbRole'), face=$('#bbFace');
+  if(nm) nm.textContent=W.name;
+  if(role) role.textContent=W.sub;
+  if(face) face.src=W.face;
   ensureVideoPlaying();
   selectItem(current);
-  updateHolo(current);
+  if(current){ chips(current); }
   touch();
   if(changed && RT.on) rtRestart();   /* 목소리는 세션 중에 바꿀 수 없어 새 실장으로 다시 연결합니다 */
   if(!opts.silent) toast(W.name+'으로 바뀌었습니다 · '+(k==='female'?'아파트·상가 권리분석':'경매·NPL·토지'));
@@ -1029,17 +1187,19 @@ function wallBars(){
 
 /* ---------- 초기 화면 ---------- */
 function initThread(){
-  const t=$('#thread'); t.innerHTML='';
-  const sub=$('#liveSub'); if(sub) sub.innerHTML='<div class="ph">실장님이 말씀하시면 여기에 자막이 실시간으로 올라옵니다.</div>';
-  addSys('라노 3D 버추얼 스튜디오 · '+whoInfo().greet);
-  addMe('인천 1억대 경매 아파트 찾아줘');
-  const b1=document.createElement('div'); b1.className='row';
-  b1.innerHTML='<div class="av"><img src="'+whoInfo().face+'" alt=""></div><div class="bub">인천 계양구 서운동에 조건에 맞는 물건이 하나 있습니다. 감정가 <em>2억 5,300만 원</em>이 두 번 유찰돼 3차 최저가가 <em>1억 2,397만 원</em>이고, 실투자금 <em>6,426만 원</em>에 <em>수익률 155.9%</em>로 계산됩니다. 임차인 보증금 1억 8,000만 원에 HUG 말소 확약이 걸려 있어 확약서 원문 확인은 꼭 필요합니다. 정리한 내용은 아래 카드에서 <b>A4 리포트 파일</b>로 바로 받으실 수 있습니다.</div>';
-  t.appendChild(b1);
-  addListing(ITEMS.gyeyang);
-  scrollThread();
-  liveSub('인천 계양구 서운동에 감정가 49%까지 내려온 3차 물건이 있습니다. 실투자금 6,426만 원, 수익률 155.9%로 계산됩니다.',false);
-  liveSub('다만 임차인 보증금 1억 8,000만 원에 HUG 말소 확약이 걸려 있어 확약서 원문 확인이 꼭 필요합니다.',false);
+  clearBubble(); chips(null); acts(false); chart(false);
+  showStatus('말씀을 기다리고 있어요');
+}
+
+/* ---------- 접속하면 실장님이 먼저 인사 (요술 램프 줌인) ---------- */
+const QS=(function(){ try{ return new URLSearchParams(location.search); }catch(e){ return {get:function(){return null;}}; } })();
+let autoGreeted=false;
+function autoGreet(){
+  if(autoGreeted) return;
+  autoGreeted=true;
+  try{ if(QS.get('nogreet')==='1') return; }catch(e){}
+  if(opened) return;
+  openStudio({noVoice:true});     /* 마이크 권한은 사용자가 말을 걸 때 묻습니다 */
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1136,8 +1296,8 @@ function openAdminPanel(open){
   const m=$('#adminMsg'); if(m && open!==false) m.textContent='';
 }
 function injectAdminUI(){
-  const tools=$('.st-tools'), vrBox=$('#vr');
-  if(!tools || !vrBox) return;
+  const tools=$('#topbar'), root=$('#vr');
+  if(!tools || !root) return;
   const box=document.createElement('div');
   box.className='admbox';
   box.innerHTML='<button class="admtog" id="adminBtn" aria-pressed="false" title="관리자 무제한 (동호님 전용)"><span>👑</span> 관리자</button>';
@@ -1148,11 +1308,7 @@ function injectAdminUI(){
     +'<span>관제실과 같은 관리자 PIN을 넣으면 1분 체험 제한·정회원 잠금 없이 음성·조회·PDF를 모두 쓰십니다.</span>'
     +'<div class="row"><input id="adminPin" type="password" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="관리자 PIN"><button id="adminOk">확인</button><button id="adminCancel">취소</button></div>'
     +'<em id="adminMsg"></em>';
-  vrBox.appendChild(panel);
-  const badge=document.createElement('span');
-  badge.className='admchip'; badge.id='adminBadge'; badge.style.display='none';
-  badge.textContent='👑 관리자 무제한';
-  const head=$('.chat-head'); if(head) head.appendChild(badge);
+  root.appendChild(panel);
   const btn=$('#adminBtn');
   if(btn) btn.onclick=async()=>{
     if(ADMIN.on){ setAdmin(false); toast('관리자 모드를 껐습니다 · 1분 체험으로 돌아갑니다'); if(RT.on) rtRestart(); return; }
@@ -1186,7 +1342,7 @@ function rtContextText(){
   const out=[];
   out.push('페이지: 라노 부동산 3D 버추얼 스튜디오 (llano.co.kr)');
   out.push('지금 응대하는 실장: '+whoInfo().name+' ('+whoInfo().sub+')');
-  out.push('화면 오른쪽에 떠 있는 리포트: '+(it.name||'없음')+' / '+(it.addr||''));
+  out.push('화면에 떠 있는 브리핑: '+(it.name||'없음')+' / '+(it.addr||''));
   if(it.kpi && it.kpi.length) out.push('화면 핵심 숫자: '+it.kpi.map(k=>k.l+' '+k.v).join(' · '));
   out.push('이용자: '+(ADMIN.on?'관리자(무제한)':'무료 방문자(1분 체험)'));
   out.push('주소를 말하면 lookup_address 도구로 실제 조회한 뒤 그 값만 말한다.');
@@ -1453,7 +1609,7 @@ function rtOpened(){
   rtGreet();
 }
 function rtGreet(){
-  const g=whoInfo().greetVoice;
+  const g='안녕하세요, 방문해 주셔서 감사합니다. '+whoInfo().name+'입니다. 뭘 도와드릴까요?';
   rtRespond('통화가 연결되었습니다. 다음 문장을 그대로, 다정하고 또렷하게 말하세요: "'+g+'" 그 뒤 아무 말도 덧붙이지 말고 기다리세요.');
 }
 function rtAskText(text){
@@ -1512,11 +1668,11 @@ function rtEndTrial(reason){
 
 /* ---------- 이벤트 (OpenAI Realtime) ---------- */
 function rtBubble(){
-  const t=$('#thread'); if(!t) return null;
-  const row=document.createElement('div'); row.className='row';
-  row.innerHTML='<div class="av"><img src="'+whoInfo().face+'" alt=""></div><div class="bub"><span class="tw"></span></div>';
-  t.appendChild(row); scrollThread(); touch();
-  return $('.tw',row);
+  const box=$('#bbTxt'); if(!box) return null;
+  cutOn(); box.innerHTML='';
+  const span=document.createElement('span');
+  box.appendChild(span); scrollThread(); touch();
+  return span;
 }
 function rtPaintSub(el, text){
   const box=$('#liveSub'); if(!box) return;
@@ -1553,11 +1709,19 @@ function rtEvent(ev){
   if(t==='input_audio_buffer.speech_stopped'){ setState('think','생각하고 있습니다…'); return; }
   if(t==='conversation.item.input_audio_transcription.completed'){
     const txt=String(ev.transcript||'').trim();
-    if(txt){ addMe(txt); RT.userSpoke=true; rtChargeTrial(); }
+    if(txt){
+      addMe(txt); RT.userSpoke=true; rtChargeTrial();
+      /* 음성 명령 — “프린트해 줘” / “저장해 줘” 를 그 자리에서 실행합니다. */
+      const c=commandOf(txt);
+      if(c==='print' && lastLookup){ setMode('brief'); try{ openPrint(lastLookup); }catch(e){} }
+      else if(c==='save' && lastLookup){ setMode('brief'); try{ downloadReport(lastLookup); }catch(e){} }
+      else if(c==='min'){ setTimeout(()=>minimize('command'), 900); }
+    }
     return;
   }
   if(t==='response.created'){
     try{ if(RT.audio){ RT.audio.muted=false; const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
+    if(RT.userSpoke) setMode('brief');     /* 손님이 물으면 브리핑 컷으로 */
     RT.active=true;
     RT.asstText='';
     RT.asstEl=rtBubble();
@@ -1592,17 +1756,11 @@ function rtDone(ev){
   const calls=outputs.filter(o=>o && o.type==='function_call');
   if(calls.length){
     /* 도구를 부를 때 만든 빈 말풍선은 지우고, 조회 카드만 남깁니다. */
-    if(RT.asstEl && !RT.asstText){
-      const row=RT.asstEl.closest?RT.asstEl.closest('.row'):null;
-      if(row&&row.parentNode) row.parentNode.removeChild(row);
-    }
+    if(RT.asstEl && !RT.asstText){ clearBubble(); }
     RT.asstEl=null;
     rtRunCalls(calls); return;
   }
-  if(RT.asstEl && !RT.asstText){
-    const row=RT.asstEl.closest?RT.asstEl.closest('.row'):null;
-    if(row&&row.parentNode) row.parentNode.removeChild(row);
-  }
+  if(RT.asstEl && !RT.asstText){ clearBubble(); }
   RT.asstEl=null;
   if(RT.userSpoke && (r.status||'')==='completed'){
     RT.turns++;
@@ -1627,41 +1785,35 @@ async function rtRunCalls(calls){
   thinkEnd();
   RT.pending=0;
   outs.forEach(o=>rtSend({ type:'conversation.item.create', item:{ type:'function_call_output', call_id:o.call_id, output:o.output } }));
-  rtRespond('방금 도구가 돌려준 실제 조회 결과만 근거로 두세 문장으로 말하세요. 화면 오른쪽에 A4 리포트 카드가 함께 떴다는 것을 한 번만 알려 주고, 없는 숫자는 지어내지 마세요.');
+  rtRespond('방금 도구가 돌려준 실제 조회 결과만 근거로 두세 문장으로 말하세요. 화면에 위성 위치와 실투자금·수익률·마지노선 컷이 함께 떴다는 것을 한 번만 알려 주고, 없는 숫자는 지어내지 마세요.');
 }
 
 /* ---------- 실제 조회 (/lookup) ---------- */
 async function rtLookup(addrIn){
   const addr=String(addrIn||'').trim();
   if(!addr) return { ok:false, message:'주소를 듣지 못했습니다. 다시 한 번 말씀해 달라고 하세요.' };
+  setMode('brief'); cutOn();
   setState('think','“'+addr+'” 실제 자료를 조회하고 있습니다…');
-  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
-  const timer=setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(e){} }, 16000);
-  try{
-    const res=await fetch(apiBase()+'/lookup?addr='+encodeURIComponent(addr)+'&months=6',{
-      headers:{Accept:'application/json'}, cache:'no-store', signal: ctl?ctl.signal:undefined
-    });
-    clearTimeout(timer);
-    const j=await res.json().catch(()=>null);
-    if(!j) return { ok:false, message:'조회 서버가 응답하지 않았습니다. 잠시 뒤 다시 말해 달라고 하세요.' };
-    if(j.ok!==true){
-      addSys('🔎 “'+addr+'” 조회 결과 없음 — '+(j.reason||'주소 확인 실패'));
-      return { ok:false, 주소:addr, 이유:j.reason||'주소를 확인하지 못했습니다', 안내:'시·군·구까지 함께 말해 달라고 정중히 부탁하세요.' };
-    }
-    const item=itemFromLookup(j, addr);
-    ITEMS[item.id]=item;
-    selectItem(item);
-    addListing(item);
-    updateHolo(item);
-    liveSub(item.name+' · '+item.addr, false);
-    addSys('🔎 실제 조회 완료 · '+item.addr+' (라노 /lookup '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+')');
-    return lookupBrief(j, item, addr);
-  }catch(e){
-    clearTimeout(timer);
-    console.warn('[studio] lookup 실패', e);
+  const j=await lookupRaw(addr);
+  if(!j){
     addSys('🔎 조회 지연 — “'+addr+'” 자료를 받지 못했습니다');
     return { ok:false, 주소:addr, 이유:'조회가 지연되었습니다', 안내:'주소를 다시 한 번, 시·군·구까지 함께 말해 달라고 하세요.' };
   }
+  if(j.ok!==true){
+    addSys('🔎 “'+addr+'” 조회 결과 없음 — '+(j.reason||'주소 확인 실패'));
+    return { ok:false, 주소:addr, 이유:j.reason||'주소를 확인하지 못했습니다', 안내:'시·군·구까지 함께 말해 달라고 정중히 부탁하세요.' };
+  }
+  const item=itemFromLookup(j, addr);
+  item.briefKpi=briefKpis(j,item);
+  ITEMS[item.id]=item;
+  selectItem(item);
+  addListing(item);
+  flyToAddress(item.addr||addr, j.geo);
+  addSys('🔎 실제 조회 완료 · '+item.addr+' · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));
+  const out=lookupBrief(j, item, addr);
+  (item.briefKpi||[]).forEach(x=>{ out['화면_'+x.l]=x.v; });
+  out.안내='화면 말풍선의 실투자금·수익률·마지노선 숫자를 그대로 말하고, 취득세·부대비용·매도가 가정을 한 번만 짚으세요. 없는 숫자는 지어내지 마세요.';
+  return out;
 }
 
 /* ---------- 숫자·자료 → 카드·리포트 ---------- */
@@ -1869,23 +2021,296 @@ function lookupBrief(j, item, asked){
   return out;
 }
 
+/* ---------- 위성 (Esri World Imagery · Leaflet 없이 직접) ---------- */
+const SAT=(function(){
+  const cv=$('#satCv');
+  if(!cv || !cv.getContext) return {show:function(){},hide:function(){},go:function(){},resize:function(){}};
+  const ctx=cv.getContext('2d');
+  const cache=new Map(), pending=new Set();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  /* 더블 버퍼링 — 직전에 그린 화면을 바탕에 깔고 새 타일을 위에 덧그립니다.
+     타일이 아직 없거나 확대·이동 중에도 검게 비지 않습니다. */
+  const snap=document.createElement('canvas'), sctx=snap.getContext('2d');
+  let snapOK=false;
+  let W=1,H=1, lat=36.4, lng=127.8, zoom=5.6, anim=null, markerOn=false, live=0, last2=0, raf2=0;
+  const TILE=(x,y,z)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+
+  function project(la,ln,z){
+    const s=256*Math.pow(2,z);
+    const x=(ln+180)/360*s;
+    const sy=Math.sin(la*Math.PI/180);
+    const y=(0.5-Math.log((1+sy)/(1-sy))/(4*Math.PI))*s;
+    return {x:x,y:y};
+  }
+  function unproject(x,y,z){
+    const s=256*Math.pow(2,z);
+    const ln=x/s*360-180;
+    const n=Math.PI-2*Math.PI*y/s;
+    return {lat:180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))), lng:ln};
+  }
+  function get(z,x,y){
+    const k=z+'/'+x+'/'+y;
+    let img=cache.get(k);
+    if(img) return (img.complete && img.naturalWidth)?img:null;
+    if(pending.has(k)) return null;
+    const max=Math.pow(2,z);
+    if(y<0 || y>=max) return null;
+    x=((x%max)+max)%max;
+    img=new Image();
+    img.onload=()=>{ img.ok=true; pending.delete(k); if(!anim) draw(); };
+    img.onerror=()=>{ img.bad=true; cache.delete(k); pending.delete(k); setTimeout(()=>{ if(!anim) draw(); },1400); };
+    img.src=TILE(x,y,z);
+    cache.set(k,img); pending.add(k);
+    return null;
+  }
+  function drawTile(z,x,y,dx,dy,size,depth){
+    const img=get(z,x,y);
+    if(img){ ctx.drawImage(img,dx,dy,size+0.8,size+0.8); return; }
+    if(depth>0 && z>2){
+      const half=size/2;
+      drawTile(z-1,x>>1,y>>1,dx-(x&1)*half,dy-(y&1)*half,size*2,depth-1);
+    }
+  }
+  /* 위치 표시 — 움직이지 않는 고정 조준점 (깜빡이던 물결 링 제거) */
+  function marker(){
+    const f=focus();
+    ctx.save();
+    ctx.translate(W*f.x,H*f.y);
+    ctx.beginPath(); ctx.arc(0,0,34,0,Math.PI*2);
+    ctx.strokeStyle='rgba(120,240,255,.35)'; ctx.lineWidth=1.6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2);
+    ctx.strokeStyle='rgba(120,240,255,.55)'; ctx.lineWidth=1.6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2);
+    ctx.fillStyle='rgba(170,250,255,.95)'; ctx.fill();
+    ctx.strokeStyle='rgba(150,245,255,.7)'; ctx.lineWidth=1.4;
+    [[-46,0,-30,0],[30,0,46,0],[0,-46,0,-30],[0,30,0,46]].forEach(function(a){
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(a[2],a[3]); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  /* 목표 지점을 패널의 어디에 둘지 — 실장님·말풍선에 가리지 않는 자리 */
+  function focus(){
+    const mob=wrap.classList.contains('vs-mob');
+    return mob? {x:0.50, y:0.50} : {x:0.30, y:0.31};
+  }
+  function draw(){
+    if(!W || !H) return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(snapOK){ try{ ctx.drawImage(snap,0,0,W,H); }catch(e){ snapOK=false; } }
+    else { ctx.fillStyle='#0b2230'; ctx.fillRect(0,0,W,H); }
+    const f=focus();
+    const z0=Math.max(2, Math.min(18, Math.floor(zoom)));
+    const tsize=256*Math.pow(2, zoom-z0);
+    const c=project(lat,lng,z0);
+    const ox=W*f.x-c.x, oy=H*f.y-c.y;
+    const x0=Math.floor((c.x-W*f.x)/256), x1=Math.floor((c.x+W*(1-f.x))/256);
+    const y0=Math.floor((c.y-H*f.y)/256), y1=Math.floor((c.y+H*(1-f.y))/256);
+    const missing=[];
+    for(let x=x0;x<=x1;x++){
+      for(let y=y0;y<=y1;y++){
+        const dx=ox+x*256, dy=oy+y*256;
+        const img=get(z0,x,y);
+        if(img) ctx.drawImage(img,dx,dy,tsize+0.6,tsize+0.6);
+        else missing.push([x,y,dx,dy]);
+      }
+    }
+    for(let i=0;i<missing.length;i++){
+      const m=missing[i];
+      ctx.save();
+      ctx.beginPath(); ctx.rect(m[2],m[3],tsize,tsize); ctx.clip();
+      drawTile(z0-1, m[0]>>1, m[1]>>1, m[2]-(m[0]&1)*tsize/2, m[3]-(m[1]&1)*tsize/2, tsize*2, 3);
+      ctx.restore();
+    }
+    if(markerOn) marker();
+    try{
+      if(snap.width!==cv.width || snap.height!==cv.height){ snap.width=cv.width; snap.height=cv.height; }
+      sctx.setTransform(1,0,0,1,0,0);
+      sctx.clearRect(0,0,snap.width,snap.height);
+      sctx.drawImage(cv,0,0);
+      snapOK=true;
+    }catch(e){ snapOK=false; }
+  }
+  /* 현재 화면에 필요한 타일을 미리 받아 두고, 준비되면 날아갑니다(첫 장면이 검게 뜨지 않도록). */
+  function prime(z){
+    const f=focus();
+    const z0=Math.max(2,Math.min(18,Math.floor(z)));
+    const c=project(lat,lng,z0);
+    const x0=Math.floor((c.x-W*f.x)/256), x1=Math.floor((c.x+W*(1-f.x))/256);
+    const y0=Math.floor((c.y-H*f.y)/256), y1=Math.floor((c.y+H*(1-f.y))/256);
+    for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) get(z0,x,y);
+  }
+  function waitTiles(ms){
+    prime(zoom);
+    return new Promise(res=>{
+      const t0=Date.now();
+      (function chk(){
+        if(!pending.size || Date.now()-t0>ms){ draw(); res(); }
+        else setTimeout(chk,70);
+      })();
+    });
+  }
+  function meta(){
+    const mpp=156543.03392*Math.cos(lat*Math.PI/180)/Math.pow(2,zoom);
+    const widthKm=(W*mpp)/1000;
+    const a=$('#mapMeta1'), b=$('#mapMeta2');
+    if(a) a.textContent='확대 '+zoom.toFixed(1);
+    if(b) b.textContent='화면 폭 약 '+(widthKm>=1? widthKm.toFixed(1)+'km' : Math.round(widthKm*1000)+'m');
+  }
+  function resize(){
+    const box=cv.parentElement;
+    if(!box) return;
+    const r=box.getBoundingClientRect();
+    const w=Math.max(1,Math.round(r.width)), h=Math.max(1,Math.round(r.height));
+    if(w===W && h===H && snapOK) return;
+    W=w; H=h;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    snapOK=false;
+    draw();
+  }
+  function tick(ts){
+    const a=anim;
+    if(!a) return;
+    const t=Math.min(1,(ts-a.t0)/a.dur);
+    const e=t<0.5? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+    const zOver=Math.sin(Math.PI*t)*a.boost;
+    const px=a.p0.x+(a.p1.x-a.p0.x)*e;
+    const py=a.p0.y+(a.p1.y-a.p0.y)*e;
+    const ll=unproject(px,py,5);
+    lat=ll.lat; lng=ll.lng;
+    zoom=a.z0+(a.z1-a.z0)*e+zOver;
+    meta(); draw();
+    if(t<1) requestAnimationFrame(tick);
+    else { anim=null; zoom=a.z1; lat=a.lat; lng=a.lng; markerOn=true; meta(); draw(); }
+  }
+  function flyTo(g,dur){
+    const p0=project(lat,lng,5), p1=project(g.lat,g.lng,5);
+    const dist=Math.hypot(p1.x-p0.x,p1.y-p0.y);
+    markerOn=false;
+    anim={ t0:performance.now(), dur:dur||Math.min(3200,1600+dist*4),
+      p0:p0,p1:p1,z0:zoom,z1:g.z, boost:Math.min(.9,Math.max(.3,dist/220)),
+      lat:g.lat,lng:g.lng };
+    requestAnimationFrame(tick);
+  }
+  /* 지도는 움직일 때만 다시 그립니다(쉬는 동안 화면 고정 → 깜빡임 없음). */
+  try{ if(window.ResizeObserver) new ResizeObserver(resize).observe(cv.parentElement); }catch(e){}
+  window.addEventListener('resize', resize);
+  setTimeout(resize, 80);
+  return {
+    show:function(g){
+      const vr=$('#vr'); if(vr) vr.classList.add('map-on');
+      resize();
+      if(g) this.go(g);
+    },
+    hide:function(){ const vr=$('#vr'); if(vr) vr.classList.remove('map-on'); },
+    go:function(g){
+      const t=$('#mapTitle'); if(t) t.textContent='위성 위치 · '+(g.label||'');
+      /* 전국에서부터 쫙 내려오는 줌인 — 시작 화면 타일이 준비된 뒤에 출발합니다. */
+      lat=36.4; lng=127.7; zoom=5.4; markerOn=false;
+      waitTiles(650).then(function(){
+        flyTo({lat:g.lat,lng:g.lng,z:g.z||15.2}, 2600);
+      });
+    },
+    resize:resize,
+    stat:function(){
+      let ok=0,bad=0,pend=0;
+      cache.forEach(function(im){ if(im.naturalWidth) ok++; else if(im.bad) bad++; else pend++; });
+      return {ok:ok,bad:bad,pend:pend,zoom:zoom,lat:lat,lng:lng,marker:markerOn,anim:!!anim};
+    }
+  };
+})();
+
+/* 주소 → 좌표 — Esri 지오코더(지번 정확도) → 라노 /point → 동 단위 순서.
+   실제 주소의 좌표로만 위성을 띄우고, 확신이 낮으면 넓게(동 단위) 보여 줍니다. */
+function jibunClean(a){
+  return String(a||'').replace(/\s*(번지|번길)\s*$/,'').replace(/\s+/g,' ').trim();
+}
+async function esriPt(q){
+  try{
+    const u='https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates'
+      +'?f=json&maxLocations=3&countryCode=KOR&SingleLine='+encodeURIComponent(q);
+    const r=await fetch(u,{cache:'no-store'});
+    const d=await r.json().catch(()=>null);
+    const c=d && d.candidates && d.candidates[0];
+    if(!c || !c.location) return null;
+    return {lat:+c.location.y, lng:+c.location.x, score:+c.score||0, label:c.address||q};
+  }catch(e){ return null; }
+}
+async function pointOf(addr, geo){
+  const seen={}, cands=[];
+  const push=function(q){
+    q=jibunClean(q);
+    if(q && q.length>2 && !seen[q]){ seen[q]=1; cands.push(q); }
+  };
+  push(addr);
+  let base='';
+  if(geo){
+    const sido=geo.sido&&geo.sido.name, sig=geo.sigungu&&geo.sigungu.name, dong=geo.emd||geo.dong;
+    const bun=geo.bun && String(Number(geo.bun)) ? String(Number(geo.bun)) + (geo.ji && Number(geo.ji)? '-'+Number(geo.ji):'') : '';
+    base=[sig,dong].filter(Boolean).join(' ')+(bun?(' '+bun):'');
+    push([sido,sig,dong].filter(Boolean).join(' ')+(bun?(' '+bun):''));
+    push([sig,dong].filter(Boolean).join(' '));
+    push([sido,sig].filter(Boolean).join(' '));
+  }
+  /* 1) Esri — 지번까지 정확히 짚어 주면 건물 단위로 */
+  for(let i=0;i<Math.min(2,cands.length);i++){
+    const p=await esriPt(cands[i]);
+    if(p && p.score>=80){
+      return { lat:p.lat, lng:p.lng, z:(p.score>=95?16.4:15.4), label:(base||p.label) };
+    }
+  }
+  /* 2) 라노 /point (서버 지오코딩) — 동 단위 */
+  for(let i=0;i<cands.length;i++){
+    const q=cands[i];
+    try{
+      const r=await fetch(apiBase()+'/point?addr='+encodeURIComponent(q),{headers:{Accept:'application/json'},cache:'no-store'});
+      const j=await r.json().catch(()=>null);
+      if(j && j.ok && j.lat && j.lng){
+        const leaf=String(j.label||'').split(',')[0].trim();
+        return { lat:+j.lat, lng:+j.lng, z:14.4, label:(base||leaf||q) };
+      }
+    }catch(e){}
+  }
+  return null;
+}
+let flyTok=0;
+async function flyToAddress(addr, geo){
+  const el=$('#vr'); if(!el) return;
+  const tok=++flyTok;
+  setMode('brief');
+  el.classList.add('map-on');
+  try{ SAT.resize(); }catch(e){}
+  let base=String(addr||'').trim();
+  if(geo && geo.dong){
+    const bun=geo.bun && String(Number(geo.bun)) ? String(Number(geo.bun))+(geo.ji&&Number(geo.ji)?'-'+Number(geo.ji):'') : '';
+    base=[geo.sigungu&&geo.sigungu.name, geo.dong].filter(Boolean).join(' ')+(bun?(' '+bun):'');
+  }
+  const t=$('#mapTitle');
+  if(t) t.textContent='위성 위치 확인 중 · '+(base||addr||'');
+  const pt=await pointOf(addr, geo);
+  if(tok!==flyTok) return;
+  if(!pt){ el.classList.remove('map-on'); return; }   /* 좌표를 못 찾으면 엉뚱한 곳을 띄우지 않습니다 */
+  SAT.show({lat:pt.lat, lng:pt.lng, z:pt.z, label:(base||pt.label)});
+}
+
 /* ---------- 이벤트 ---------- */
 $('#orb').addEventListener('click',()=>openStudio());
-$('#minBtn').onclick=()=>minimize('button');
-$('#veil').onclick=()=>minimize('button');
-$('#whoSwitch').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setWho(b.dataset.who); });
-$('#autoToggle').onclick=e=>{ e.stopPropagation(); setAutoHide(!autoHide); touch(); };
-$('#autoBox').onclick=()=>{ if(autoHide){ setAutoHide(false); toast('자동 수납을 껐습니다'); } else { setAutoHide(true); toast('자동 수납 20초를 켰습니다'); } };
-$('#cdRing') && ($('#cdRing').style.strokeDasharray=String(CD));
+$('#closeBtn').onclick=()=>minimize('button');
+$('#whoSwitch').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setWho(b.dataset.who); touch(); });
+$('#autoBox').onclick=e=>{ e.stopPropagation(); setAutoHide(!autoHide); touch(); };
+if($('#cdRing')) $('#cdRing').style.strokeDasharray=String(CD);
 
-/* 대화 */
-$('#quick').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; handleAsk(b.dataset.q); });
-$('#send').onclick=()=>{ const v=$('#askInput').value; $('#askInput').value=''; handleAsk(v); };
-$('#askInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value; e.target.value=''; handleAsk(v);} });
+/* 입력 도크 */
+function submitDock(){
+  const v=$('#askInput').value; $('#askInput').value='';
+  if(v && v.trim()) handleAsk(v); else if(!opened) openStudio(); else greet();
+}
+$('#send').onclick=submitDock;
+$('#askInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); submitDock(); } });
 
 /* 마이크 — 브라우저 음성인식 대신 실시간 음성(WebRTC) 연결/음소거 */
 $('#mic').onclick=async()=>{
   touch();
+  if(!isOpen()){ openStudio({noVoice:true}); await new Promise(r=>setTimeout(r,260)); }
   if(!RT.on){
     $('#mic').classList.add('rec');
     const ok=await rtStart();
@@ -1894,66 +2319,54 @@ $('#mic').onclick=async()=>{
   }
   rtMuteMic(!RT.micMuted);
 };
-
-/* 실시간 음성 켜기/끄기 */
 $('#hfToggle').onclick=async()=>{
   touch();
+  if(!isOpen()) openStudio({noVoice:true});
   if(RT.on){ rtStop(); addSys('🎙️ 실시간 음성 연결을 끄었습니다 · 글자로 계속 상담할 수 있습니다'); setState('listen','글자로 상담할 수 있습니다'); return; }
   $('#hfToggle').classList.add('on');
   const ok=await rtStart();
-  if(!ok) $('#hfToggle').classList.remove('on');
+  if(!ok){ $('#hfToggle').classList.remove('on'); setState('listen','글자로 상담할 수 있습니다'); }
 };
 
-/* 카드 버튼 위임 */
-$('#thread').addEventListener('click',e=>{
-  const d=e.target.closest('[data-detail]'), p=e.target.closest('[data-prev]'), dl=e.target.closest('[data-dl]');
-  if(d) openDetail(ITEMS[d.dataset.detail]);
-  if(p){ selectItem(ITEMS[p.dataset.prev]); toast('오른쪽 리포트 미리보기를 바꿨습니다'); }
-  if(dl) downloadReport(ITEMS[dl.dataset.dl]);
-  if(e.target.closest('[data-vip]')) toast('정회원 전환 — 첫 달 19,000원 ');
-  if(e.target.closest('[data-one]')) toast('1건 이용권 5,900원');
-  touch();
-});
+/* 리포트 버튼 */
+$('#pdfTop').onclick=()=>{ touch(); if(!lastLookup){ toast('먼저 주소를 말씀해 주세요'); return; } downloadReport(lastLookup); };
+$('#pdfBtn').onclick=()=>{ touch(); downloadReport(lastLookup||current); };
+$('#printBtn').onclick=()=>{ touch(); if(!lastLookup){ toast('먼저 주소를 말씀해 주세요'); return; } openPrint(lastLookup); };
+$('#detailBtn').onclick=()=>{ touch(); openDetail(lastLookup||current); };
+$('#bbMore').onclick=()=>touch();
+$('#bubble').addEventListener('pointerdown',expandBubble);
+
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
-$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal')$('#modal').classList.remove('on'); if(e.target.closest('[data-dl]'))downloadReport(ITEMS[e.target.closest('[data-dl]').dataset.dl]); if(e.target.closest('[data-print]'))openPrint(ITEMS[e.target.closest('[data-print]').dataset.print]); });
-$('#dlPanel').onclick=()=>downloadReport(current);
-$('#printPanel').onclick=()=>openPrint(current);
-$('#openDetail2').onclick=()=>openDetail(current);
-$('#pJoin').onclick=()=>toast('정회원 전환 — 첫 달 19,000원 ');
+$('#modal').addEventListener('click',e=>{
+  if(e.target.id==='modal') $('#modal').classList.remove('on');
+  const dl=e.target.closest('[data-dl]'); if(dl) downloadReport(ITEMS[dl.dataset.dl]||current);
+  const pr=e.target.closest('[data-print]'); if(pr) openPrint(ITEMS[pr.dataset.print]||current);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize('esc'); });
 
 /* 스크롤·터치·입력이 있으면 자동 수납 타이머 리셋 */
 ['pointerdown','wheel','touchstart','keydown','input'].forEach(ev=>{
-  vr.addEventListener(ev,()=>touch(),{passive:true});
-});
-vr.addEventListener('scroll',()=>touch(),true);
-vr.addEventListener('pointermove',()=>{ if(Date.now()-lastAct>900) touch(); },{passive:true});
-$('#thread').addEventListener('scroll',()=>touch(),{passive:true});
-
-/* 키보드 */
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && opened) minimize('esc');
+  $('#vr').addEventListener(ev,()=>touch(),{passive:true});
 });
 
 /* ---------- 시작 ---------- */
 (function start(){
-  for(let i=0;i<24;i++){ $('#waves').appendChild(document.createElement('i')); }
-  wallBars();
   try{ injectAdminUI(); }catch(e){}
   try{ adminLoad(); }catch(e){}
   initThread();
   updateTrial();
   selectItem(ITEMS.gyeyang);
-  updateHolo(ITEMS.gyeyang);
   setState('listen','말씀을 기다리고 있어요');
   setAutoHide(true);
   ensureVideoPlaying();
-  const hf=$('#hfToggle'); if(hf) hf.textContent = RT.on?'🎧 실시간 음성 켜짐':'🎧 실시간 음성 켜기';
+  const hf=$('#hfToggle'); if(hf){ hf.textContent='🎧'; hf.classList.toggle('on', RT.on); }
   setTimeout(fitPrev,80);
-  setInterval(tickIdle,200);
-  // 접힌 상태에서 실장님이 살아 움직이도록 영상은 계속 재생 (소리 없음)
+  startIdle();
+  /* 접힌 상태에서도 실장님이 살아 움직이도록 영상은 계속 재생 (소리 없음) */
   setTimeout(()=>{ if(!opened) ensureVideoPlaying(); },600);
+  /* 접속하면 먼저 인사합니다 (요술 램프 줌인 → 사람만 짠 → 인사 한 줄) */
+  setTimeout(autoGreet, 900);
 })();
-
 
   function startWhenReady() {
     if (link.sheet && wrap.offsetWidth) { boot(); return; }
@@ -1968,13 +2381,18 @@ document.addEventListener('keydown',e=>{
   try{
     window.__LLANO_STUDIO_RT = function(){
       return { on: RT.on, mode: RT.mode, voice: RT.voice, host: RT.host, model: RT.model,
-        limits: RT.limits, admin: ADMIN.on, turns: RT.turns, lastErr: RT.lastErr, micOk: RT.micOk };
+        limits: RT.limits, admin: ADMIN.on, turns: RT.turns, lastErr: RT.lastErr, micOk: RT.micOk,
+        view: ($('#vr')||{}).className || '', ui: mode, opened: opened,
+        item: (lastLookup&&lastLookup.name)||'', addr: (lastLookup&&lastLookup.addr)||'',
+        kpi: (lastLookup&&(lastLookup.briefKpi||lastLookup.kpi)||[]).map(function(x){return x.l+'='+x.v;}) };
     };
   }catch(e){}
   window.LLANO_STUDIO = {
     open: function (o) { try { openStudio(o || {}); } catch (e) {} },
     close: function () { try { minimize('api'); } catch (e) {} },
     who: function (k) { try { setWho(k); } catch (e) {} },
+    sat: function () { try { return SAT.stat ? SAT.stat() : null; } catch (e) { return null; } },
+    state: function () { return { opened: opened, ui: mode, map: ($('#vr')||{}).className||'', chips: ($('#bbChips')||{}).innerText||'', txt: ($('#bbTxt')||{}).innerText||'' }; },
     ask: function (q) { try { handleAsk(q); } catch (e) {} },
     layout: layout,
     el: host
