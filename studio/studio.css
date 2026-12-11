@@ -81,7 +81,7 @@ button{font-family:inherit;cursor:pointer}
 }
 #vr.on .warp{
   transform:scale(1); opacity:1; filter:blur(0);
-  transition:transform .88s cubic-bezier(.22,1,.36,1), opacity .46s ease, filter .6s ease;
+  transition:transform .55s cubic-bezier(.22,1,.36,1), opacity .38s ease, filter .5s ease;
 }
 
 /* ── 요술 램프 연기 ── */

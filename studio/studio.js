@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261212cut6';
+  var CSS_HREF = 'studio/studio.css?v=20261212fem2';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -1056,16 +1056,42 @@ function openStudio(opts){
   }
   opened=true;
   const el=$('#vr'), orb=$('#orb');
+  const warp=(function(){ try{ return el.querySelector('.warp'); }catch(e){ return null; } })();
   try{
     const r=orb?orb.getBoundingClientRect():{left:innerWidth-80,top:innerHeight-60,width:60,height:60};
     el.style.setProperty('--ox', ((r.left+r.width/2)/window.innerWidth*100)+'%');
     el.style.setProperty('--oy', ((r.top+r.height/2)/window.innerHeight*100)+'%');
   }catch(e){}
-  try{ wrap.classList.add('is-open'); }catch(e){}
   el.classList.remove('map-on','cut-on','greet','brief');
   setMode(opts.brief?'brief':'greet');
-  void el.offsetWidth;                     /* 요술 램프 줌 트랜지션 초기값 적용 */
-  el.classList.add('on'); el.setAttribute('aria-hidden','false');
+  /* 요술 램프 줌인 — 첫 방문에도 눈에 보이게
+     ① 닫힌 상태(작은 점·투명)를 인라인으로 확정해 한 프레임 그리고
+     ② 두 번째 프레임에 is-open/on 을 붙여 0.55초 줌인으로 화면 앞까지 펼칩니다. */
+  if(warp){
+    try{
+      warp.style.transition='none';
+      warp.style.transform='scale(.06)';
+      warp.style.opacity='0';
+      warp.style.filter='blur(3px)';
+    }catch(e){}
+  }
+  void el.offsetWidth;                     /* 닫힌 상태로 레이아웃 확정 */
+  const unfold=()=>{
+    try{
+      if(warp){
+        warp.style.transition='';
+        warp.style.transform='';
+        warp.style.opacity='';
+        warp.style.filter='';
+      }
+      wrap.classList.add('is-open');
+      el.classList.add('on'); el.setAttribute('aria-hidden','false');
+    }catch(e){}
+  };
+  try{
+    if(window.requestAnimationFrame) requestAnimationFrame(()=>requestAnimationFrame(unfold));
+    else setTimeout(unfold, 32);
+  }catch(e){ unfold(); }
   playVideos();
   touch(); startIdle();
   if(openTimer) clearTimeout(openTimer);
@@ -1222,16 +1248,18 @@ function apiBase(){
    · 실시간 음성(OpenAI gpt-realtime)은 듣기·대화 문맥·도구(lookup_address·
      PDF·인쇄)를 그대로 맡고, **말하는 소리**만 llano-api `/ai/tts-el` 성우
      목소리로 재생합니다.
-   · 문장 끝(. ! ? …)마다 잘라 보내 첫 문장이 곧바로 나옵니다.
+   · 첫 문장을 빨리 떼려고 문장 끝(. ! ? …)뿐 아니라 쉼표·자연스러운 구절
+     (12~26자)에서도 끊어 바로 보내고, 다음 문장들은 재생과 **동시에 미리
+     받아 둡니다(prefetch 2문장)** — 문장 사이 공백을 없앱니다.
    · 월 글자 예산(Starter 4만자) 보호: 같은 문장은 서버가 30분 캐시,
      실패 2번이면 이 세션은 기존 OpenAI 음성으로 안전하게 폴백합니다.
-   · 말을 끊거나 실장을 바꾸면 재생 중이던 문장을 즉시 멈추고, 다음 응답의
-     첫 문장부터 다시 재생합니다(멈춘 재생이 대기열을 붙잡지 않도록 토큰으로 정리).
+   · 말을 끊거나 실장을 바꾸면 재생 중이던 문장을 즉시 멈추고(토큰 정리),
+     다음 응답의 첫 문장부터 다시 재생합니다.
    ══════════════════════════════════════════════════════════════════════ */
 const EL=(function(){
   const s={ on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false, tok:0,
             actx:null, an:null, cur:null, playRes:null, buf8:null, onFail:null, gender:'female',
-            says:0, plays:0, lastErr:'' };
+            says:0, plays:0, lastErr:'', ahead:2 };
   function usable(){ return !!s.on && Date.now()>=s.until; }
   function gender(){ try{ return whoInfo().voice==='male'?'male':'female'; }catch(e){ return 'female'; } }
   function ctx(){
@@ -1241,34 +1269,66 @@ const EL=(function(){
     try{ s.actx=new AC(); }catch(e){ s.actx=null; }
     return s.actx;
   }
-  try{
-    document.addEventListener('pointerdown',()=>{ try{ if(s.actx && s.actx.state==='suspended') s.actx.resume(); }catch(e){} },{passive:true});
-  }catch(e){}
-  /* 소리가 실제로 날 수 있는 상태인지 — 화면을 열 때(사용자가 누른 뒤)만 켭니다.
-     아직 손대지 않은 상태라면 OpenAI 음성을 그대로 들려주고, 누른 뒤부터 성우 목소리로. */
-  function ready(){
+  /* 사용자가 누른 그 순간에 소리 문을 열어 둡니다 — iOS·안드로이드의 자동재생 차단 회피.
+     (포인터 이벤트 안에서 만들고 resume 해야 '재생 중' 상태가 됩니다) */
+  function unlock(){
     const c=ctx(); if(!c) return false;
     try{ if(c.state==='suspended') c.resume(); }catch(e){}
     return c.state==='running';
   }
+  try{
+    ['pointerdown','touchstart','click'].forEach(function(ev){
+      document.addEventListener(ev,function(){ try{ unlock(); }catch(e){} },{passive:true,capture:true});
+    });
+  }catch(e){}
   function clean(t){
     return String(t==null?'':t).replace(/<[^>]*>/g,' ').replace(/[*#_`>|~^]/g,'')
       .replace(/\[[^\]]*\]/g,' ').replace(/\(([^)]*)\)/g,' ').replace(/[·•∙]/g,', ')
       .replace(/[“”"]/g,'').replace(/\s+/g,' ').trim();
   }
-  function split(text, final){
-    const out=[]; let last=0; const str=String(text||'');
-    for(let i=0;i<str.length;i++){
+  /* 쉼표·가운뎃점·공백에서 자연스럽게 끊을 자리 (12~30자)
+     단 '1,234' 처럼 숫자 안의 쉼표는 건너뜁니다. */
+  function softCut(str){
+    for(let i=12;i<str.length && i<=30;i++){
       const c=str.charAt(i);
-      if('.!?。！？\n…'.indexOf(c)<0) continue;
-      if(c==='.' && /\d/.test(str.charAt(i+1)||'')) continue;
-      out.push(str.slice(last,i+1)); last=i+1;
+      if(c===','||c==='，'||c==='、'||c==='·'){
+        const a=str.charAt(i-1), b=str.charAt(i+1);
+        if(/[0-9]/.test(a) && /[0-9]/.test(b)) continue;
+        return i+1;
+      }
+      if(c===' ' && i>=15) return i+1;
     }
-    s.buf=str.slice(last);
-    if(final && s.buf.trim()){ out.push(s.buf); s.buf=''; }
+    return -1;
+  }
+  function split(text, final){
+    const out=[]; let rest=String(text||'');
+    while(rest.length){
+      let cut=-1;
+      for(let i=0;i<rest.length;i++){
+        const c=rest.charAt(i);
+        if('。！？!?…\n'.indexOf(c)>=0){ cut=i+1; break; }
+        if(c==='.' && !/\d/.test(rest.charAt(i+1)||'')){ cut=i+1; break; }
+      }
+      /* 첫 발화를 빨리: 문장이 길어지면(28자↑) 쉼표·구절에서 먼저 끊습니다 */
+      if(cut<0 || cut>28){
+        const sc=softCut(rest);
+        if(sc>0 && (cut<0 || sc<cut)) cut=sc;
+      }
+      if(cut<0){
+        if(final){ if(rest.trim()) out.push(rest); rest=''; break; }
+        if(rest.length>=42){
+          const sp=rest.lastIndexOf(' ',42);
+          cut=(sp>16? sp+1 : 42);
+        }else break;
+      }
+      const piece=rest.slice(0,cut);
+      rest=rest.slice(cut);
+      if(piece.trim()) out.push(piece);
+    }
+    s.buf=rest;
     return out;
   }
-  /* 재생 중이던 문장·대기열을 즉시 정리 (멈춘 재생이 다음 말을 막지 않게) */
+  /* 재생 중이던 문장·대기열을 즉시 정리 */
   function halt(){
     s.tok++;
     s.buf=''; s.queue.length=0; s.pumping=false; s.gen=false;
@@ -1296,11 +1356,24 @@ const EL=(function(){
       });
     }).catch(e=>{ s.lastErr=String((e&&e.message)||e); return null; });
   }
+  /* 문장 하나 = {t, g, p(미리 받는 중인 약속)} — 재생과 동시에 다음 문장을 받아 둡니다 */
+  function ensure(item){
+    if(!item.p){
+      item.p=fetchSay(item.t, item.g).then(b=> b || fetchSay(item.t, item.g));
+    }
+    return item.p;
+  }
+  function prefetch(){
+    for(let i=0;i<s.ahead;i++){
+      const it=s.queue[i];
+      if(it && !it.p) ensure(it);
+    }
+  }
   function play(buf){
     return new Promise(resolve=>{
       const c=ctx();
       if(!c){ resolve('fail'); return; }
-      try{ if(c.state==='suspended') c.resume(); }catch(e){}
+      try{ if(c.state==='suspended'){ const p=c.resume(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
       try{
         if(!s.an){
           s.an=c.createAnalyser(); s.an.fftSize=512; s.an.smoothingTimeConstant=0.6;
@@ -1315,48 +1388,52 @@ const EL=(function(){
       }catch(e){ s.playRes=null; resolve('fail'); }
     });
   }
-  function sayOnce(text, g){
-    const t=clean(text);
-    if(!t || !usable()) return Promise.resolve('fail');
-    return fetchSay(t, g||s.gender).then(buf=>{
-      if(buf) return play(buf);
-      return fetchSay(t, g||s.gender).then(b2=>(b2? play(b2): 'fail'));
-    }).then(ok=>{
-      if(ok==='ok'){ s.fails=0; return 'ok'; }
-      if(ok==='abort') return 'abort';
-      if(ok==='fail'){
-        s.fails+=1;
-        if(s.fails>=2) s.until=Date.now()+10*60*1000;
-      }
-      return 'fail';
-    });
-  }
   function pump(){
     if(s.pumping || !s.queue.length) return;
     s.pumping=true;
     const tok=s.tok;
     (function loop(){
       if(tok!==s.tok){ s.pumping=false; return; }
-      if(!s.queue.length){ s.pumping=false; return; }
-      const item=s.queue.shift();
-      sayOnce(item[0], item[1]).then(st=>{
+      const item=s.queue[0];
+      if(!item){ s.pumping=false; return; }
+      ensure(item).then(buf=>{
         if(tok!==s.tok){ s.pumping=false; return; }
-        if(st==='fail'){
-          s.queue.length=0; s.pumping=false;
-          try{ if(s.onFail) s.onFail(); }catch(e){}
-          return;
+        if(!buf){
+          /* 한 문장 실패 — 그 문장만 건너뛰고 계속. 두 번 실패하면 기존 음성으로 폴백 */
+          s.queue.shift();
+          s.fails+=1;
+          if(s.fails>=2){
+            s.until=Date.now()+10*60*1000; s.queue.length=0; s.pumping=false;
+            try{ if(s.onFail) s.onFail(); }catch(e){}
+            return;
+          }
+          loop(); return;
         }
-        loop();
+        s.queue.shift();
+        prefetch();                    /* 다음 문장은 말하는 동안 미리 받아 둡니다 */
+        play(buf).then(st=>{
+          if(tok!==s.tok){ s.pumping=false; return; }
+          if(st==='ok'){ s.fails=0; loop(); return; }
+          if(st==='abort'){ s.pumping=false; return; }
+          s.fails+=1;
+          if(s.fails>=2){
+            s.until=Date.now()+10*60*1000; s.queue.length=0; s.pumping=false;
+            try{ if(s.onFail) s.onFail(); }catch(e){}
+            return;
+          }
+          loop();
+        });
       });
     })();
   }
   function enqueue(list, g){
-    list.map(clean).filter(Boolean).forEach(t=>s.queue.push([t, g]));
-    pump();
+    let n=0;
+    list.map(clean).filter(Boolean).forEach(t=>{ s.queue.push({t:t, g:g, p:null}); n++; });
+    if(n){ prefetch(); pump(); }
   }
   return {
     usable: usable,
-    ready: ready,
+    unlock: unlock,
     gender: gender,
     begin(g){
       halt();
@@ -1364,11 +1441,17 @@ const EL=(function(){
       s.gender=(g==='male'||g==='female')?g:gender();
     },
     push(delta){ if(!s.gen) return; const d=String(delta||''); if(!d) return; s.buf+=d; const cut=split(s.buf,false); if(cut.length) enqueue(cut, s.gender); },
-    end(){ if(!s.gen) return; enqueue(split(s.buf,true), s.gender); },
+    end(){ if(!s.gen) return; const rest=split(s.buf,true); s.gen=false; if(rest.length) enqueue(rest, s.gender); },
     finish(){ s.buf=''; },
     stop(){ halt(); },
+    speaking(){ return !!s.cur; },
+    playing(){ return !!s.cur || s.queue.length>0 || s.pumping; },
     owns(){ return usable() && (!!s.gen || !!s.cur || s.queue.length>0); },
-    sayOnce: function(text, g){ return sayOnce(text, g).then(st=>st==='ok'); },
+    sayOnce: function(text, g){
+      if(!usable()) return Promise.resolve(false);
+      const t=clean(text); if(!t) return Promise.resolve(false);
+      return fetchSay(t, g||s.gender).then(b=> b? play(b): 'fail').then(st=>st==='ok');
+    },
     level(){
       if(!s.cur || !s.an) return 0;
       if(!s.buf8 || s.buf8.length!==s.an.fftSize) s.buf8=new Uint8Array(s.an.fftSize);
@@ -1507,6 +1590,42 @@ function injectAdminUI(){
   if(input) input.addEventListener('keydown',e=>{ if(e.key==='Enter' && ok) ok.click(); });
 }
 
+/* ---------- OpenAI 음성 음소거 · 말하는 동안 마이크 잠금 ----------
+   소리는 오직 성우(/ai/tts-el) 한 곳에서만 나게 합니다.
+   · WebRTC 로 오는 OpenAI 음성은 muted + volume 0 + 수신 트랙 끔 — 두 목소리가 겹치지(울림) 않습니다.
+   · 성우가 말하는 동안에는 마이크 트랙을 잠깐 끔 — 폰 스피커 소리가 다시 들어와 자기 말을 끊지 않습니다.
+     문장 사이 틈(무음)에서는 곷바로 다시 열어 사용자가 언제든 끼어들 수 있습니다. */
+function rtAudioGate(silent){
+  try{
+    if(RT.audio){
+      try{ RT.audio.muted=!!silent; }catch(e){}
+      try{ RT.audio.volume = silent? 0 : 1; }catch(e){}
+      const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{});
+    }
+  }catch(e){}
+  try{
+    if(RT.pc) RT.pc.getReceivers().forEach(r=>{ try{ if(r.track) r.track.enabled=!silent; }catch(e){} });
+  }catch(e){}
+}
+let micGateT=null, micGateOn=false;
+function micGate(on){
+  on=!!on;
+  if(on===micGateOn) return;
+  micGateOn=on;
+  try{ if(RT.mic) RT.mic.getAudioTracks().forEach(t=>{ try{ t.enabled=!(on||RT.micMuted); }catch(e){} }); }catch(e){}
+  const mic=$('#mic'); if(mic) mic.classList.toggle('muted', on || RT.micMuted);
+}
+function micGateStart(){
+  micGateStop();
+  micGateT=setInterval(()=>{
+    try{
+      const loud = (EL.speaking && EL.speaking()) || (EL.level && EL.level()>0.02);
+      micGate(loud);
+    }catch(e){}
+  }, 120);
+}
+function micGateStop(){ clearInterval(micGateT); micGateT=null; micGate(false); }
+
 /* ---------- 세션 만들기 ---------- */
 function rtContextText(){
   const it=current||{};
@@ -1580,7 +1699,11 @@ async function rtWebrtc(){
   RT.audio.autoplay=true; RT.audio.setAttribute('playsinline',''); RT.audio.style.display='none';
   wrap.appendChild(RT.audio);
   RT.pc.ontrack=(ev)=>{
-    try{ RT.audio.srcObject=ev.streams[0]; const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    try{
+      RT.audio.srcObject=ev.streams[0];
+      rtAudioGate(true);                    /* 성우 목소리와 겹치지 않게 OpenAI 음성은 처음부터 음소거 */
+      const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{});
+    }catch(e){}
   };
   RT.pc.onconnectionstatechange=()=>{
     const st=RT.pc && RT.pc.connectionState;
@@ -1769,6 +1892,7 @@ function rtNoVoiceNote(why){
 }
 function rtOpened(){
   RT.on=true;
+  micGateStart();
   const hf=$('#hfToggle'); if(hf){ hf.classList.add('on'); hf.textContent='🎧 실시간 음성 켜짐'; }
   const mic=$('#mic'); if(mic) mic.classList.remove('rec');
   setState('listen','듣는 중… 말씀하세요');
@@ -1795,12 +1919,13 @@ function rtAskText(text){
 }
 function rtMuteMic(mute){
   RT.micMuted=!!mute;
-  try{ if(RT.mic) RT.mic.getAudioTracks().forEach(t=>{ t.enabled=!RT.micMuted; }); }catch(e){}
+  try{ if(RT.mic) RT.mic.getAudioTracks().forEach(t=>{ t.enabled=!(RT.micMuted||micGateOn); }); }catch(e){}
   const mic=$('#mic'); if(mic) mic.classList.toggle('muted',RT.micMuted);
   setState(RT.micMuted?'listen':'listen', RT.micMuted?'마이크를 잠깐 껐습니다':'듣는 중… 말씀하세요');
 }
 function rtStop(){
   clearTimeout(RT.timer); RT.timer=null;
+  micGateStop();
   try{ EL.stop(); }catch(e){}
   try{ if(RT.on) rtSend({type:'response.cancel'}); }catch(e){}
   rtTeardown();
@@ -1813,6 +1938,7 @@ function rtRestart(){
   setTimeout(()=>{ if(opened) rtStart(); }, 300);
 }
 function rtTeardown(){
+  micGateStop();
   try{ EL.stop(); }catch(e){}
   try{ if(RT.dc) RT.dc.close(); }catch(e){}
   try{ if(RT.pc) RT.pc.close(); }catch(e){}
@@ -1873,6 +1999,7 @@ function rtEvent(ev){
   }
   if(t==='input_audio_buffer.speech_started'){
     try{ EL.stop(); }catch(e){}          /* 끼어들면 성우 목소리도 바로 멈춤 */
+    try{ if(RT.speaking) rtSend({type:'response.cancel'}); }catch(e){}   /* 서버 응답도 즉시 취소 — 자유로운 끼어들기 */
     if(RT.speaking){
       if(RT.mode==='ws') rtStopPlay();
       else { try{ if(RT.audio) RT.audio.muted=true; }catch(e){} }
@@ -1895,12 +2022,12 @@ function rtEvent(ev){
     return;
   }
   if(t==='response.created'){
-    /* 성우 목소리(/ai/tts-el)가 준비된 상태면 OpenAI 음성은 음소거 — 소리는 성우만 */
+    /* 성우 목소리(/ai/tts-el)가 준비된 상태면 OpenAI 음성은 철저히 음소거 — 소리는 성우만 */
     let elOn=false;
-    try{ elOn=EL.usable() && EL.ready(); }catch(e){ elOn=false; }
-    try{ if(RT.audio){ RT.audio.muted=elOn; const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
+    try{ elOn=EL.usable() && EL.unlock(); }catch(e){ elOn=false; }
+    rtAudioGate(elOn);
     if(elOn){
-      if(!rtEvent._elHooked){ rtEvent._elHooked=true; EL.onFail(()=>{ try{ if(RT.audio) RT.audio.muted=false; }catch(e){} }); }
+      if(!rtEvent._elHooked){ rtEvent._elHooked=true; EL.onFail(()=>{ try{ rtAudioGate(false); }catch(e){} }); }
       try{ EL.begin(whoInfo().voice); }catch(e){}
     }
     if(RT.userSpoke) setMode('brief');     /* 손님이 물으면 브리핑 컷으로 */
@@ -1934,9 +2061,11 @@ function rtEvent(ev){
 function rtDone(ev){
   const r=(ev&&ev.response)||{};
   try{ EL.end(); EL.finish(); }catch(e){}
+  /* 응답이 끝나도 성우가 아직 말하는 중이면 OpenAI 음성은 계속 잠금(겹침·울림 방지) */
+  try{ rtAudioGate(true); }catch(e){}
   RT.active=false;
   RT.speaking=false; speaking=false;
-  if(RT.audio){ try{ RT.audio.muted=false; }catch(e){} }
+  try{ rtAudioGate(!EL.usable()); }catch(e){}
   const outputs=Array.isArray(r.output)?r.output:[];
   const calls=outputs.filter(o=>o && o.type==='function_call');
   if(calls.length){
@@ -2479,7 +2608,7 @@ async function flyToAddress(addr, geo){
 }
 
 /* ---------- 이벤트 ---------- */
-$('#orb').addEventListener('click',()=>openStudio());
+$('#orb').addEventListener('click',()=>{ try{ EL.unlock(); }catch(e){} openStudio(); });
 $('#closeBtn').onclick=()=>minimize('button');
 $('#whoSwitch').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setWho(b.dataset.who); touch(); });
 $('#autoBox').onclick=e=>{ e.stopPropagation(); setAutoHide(!autoHide); touch(); };
@@ -2496,6 +2625,7 @@ $('#askInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDef
 /* 마이크 — 브라우저 음성인식 대신 실시간 음성(WebRTC) 연결/음소거 */
 $('#mic').onclick=async()=>{
   touch();
+  try{ EL.unlock(); }catch(e){}
   if(!isOpen()){ openStudio({noVoice:true}); await new Promise(r=>setTimeout(r,260)); }
   if(!RT.on){
     $('#mic').classList.add('rec');
@@ -2507,6 +2637,7 @@ $('#mic').onclick=async()=>{
 };
 $('#hfToggle').onclick=async()=>{
   touch();
+  try{ EL.unlock(); }catch(e){}
   if(!isOpen()) openStudio({noVoice:true});
   if(RT.on){ rtStop(); addSys('🎙️ 실시간 음성 연결을 끄었습니다 · 글자로 계속 상담할 수 있습니다'); setState('listen','글자로 상담할 수 있습니다'); return; }
   $('#hfToggle').classList.add('on');
@@ -2564,12 +2695,18 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize
   else startWhenReady();
 
   window.__LLANO_VR_STUDIO__ = true;
+  /* 검수용 — 실제 데이터채널 이벤트를 그대로 흔들어 볼 수 있는 훅(화면에는 나오지 않음) */
+  try{ window.__LLANO_STUDIO_EVENT = function(ev){ try{ rtEvent(ev); }catch(e){} }; }catch(e){}
   /* 검수용 상태 노출 — 화면에는 나오지 않고, 실시간 음성의 연결 상태·목소리·마지막 오류만 담습니다. */
   try{
     window.__LLANO_STUDIO_RT = function(){
       return { on: RT.on, mode: RT.mode, voice: RT.voice, host: RT.host, model: RT.model,
         limits: RT.limits, admin: ADMIN.on, turns: RT.turns, lastErr: RT.lastErr, micOk: RT.micOk,
         who: who, tts: (function(){ try{ return EL.debug(); }catch(e){ return null; } })(),
+        audioMuted: (function(){ try{ return RT.audio? !!RT.audio.muted : null; }catch(e){ return null; } })(),
+        audioVol: (function(){ try{ return RT.audio? Number(RT.audio.volume) : null; }catch(e){ return null; } })(),
+        rxEnabled: (function(){ try{ if(!RT.pc) return null; const r=RT.pc.getReceivers(); return r.length? !!r[0].track.enabled : null; }catch(e){ return null; } })(),
+        micEnabled: (function(){ try{ if(!RT.mic) return null; const t=RT.mic.getAudioTracks(); return t.length? !!t[0].enabled : null; }catch(e){ return null; } })(),
         view: ($('#vr')||{}).className || '', ui: mode, opened: opened,
         item: (lastLookup&&lastLookup.name)||'', addr: (lastLookup&&lastLookup.addr)||'',
         kpi: (lastLookup&&(lastLookup.briefKpi||lastLookup.kpi)||[]).map(function(x){return x.l+'='+x.v;}) };
