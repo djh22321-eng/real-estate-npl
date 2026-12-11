@@ -1,9 +1,12 @@
-
 /* ============================================================================
-   LLANO — 회원 · 관리자 전용 잠금 (2026-12-01)
+   LLANO — 회원 · 관리자 전용 잠금 (2026-12-01 · 보안 개편 2026-12-11)
    ----------------------------------------------------------------------------
-   · 관리자 : 주소에 #admin 으로 들어오거나, [관리자 로그인]에서 PIN 2026 입력
-              → localStorage.llano_admin = '1'
+   · 관리자 : 소스에 PIN 을 두지 않습니다. PIN 은 서버(llano-api)에서만 대조합니다.
+      ① [관리자 로그인]에 PIN 을 넣으면 서버가 확인하고, 통과했을 때만 이 창이 관리자로 열립니다.
+      ② 관제실(컨트롤 박스)이 넘겨 준 어드민 토큰(#admin_tok=…)은 서버에 확인한 뒤
+         이 창의 sessionStorage 에만 두고, 주소창에서는 즉시 지웁니다.
+      → 창(탭)을 닫으면 sessionStorage 가 비워지므로, 다시 열 때 PIN 을 한 번 더 넣습니다.
+      → ?admin=1 · #admin 같은 주소만으로는 절대 관리자가 되지 않습니다(시도는 서버에 기록).
    · 정회원 : ?member=1 로 들어오거나 localStorage.llano_member = '1'
    · 비회원 : 화면·추천 물건·샘플은 그대로 볼 수 있고,
               직접 주소 조회 · 정밀 분석 · 1장 인쇄 · PDF/HTML 저장 · 등기부 판독은
@@ -14,11 +17,15 @@
 (function (global) {
   'use strict';
 
-  var PIN = '2026';
   var MEMBER_KEY = 'llano_member';
-  var ADMIN_KEY = 'llano_admin';
   var OLD_MEMBER_KEY = 'llanoMember';
-  var OLD_ADMIN_SESSION = 'llano_admin_auth_v1';
+  /* ── 관리자 세션 (2026-12-11 보안 개편) ──────────────────────────────────
+     모두 sessionStorage — 창(탭)을 닫으면 함께 사라집니다(창을 껐다 열면 PIN 다시). */
+  var SS_AUTH = 'llano_admin_auth_v1';      // 이 창의 관리자 세션 표시(관리자 데스크와 공유)
+  var SS_TOK = 'llano_admin_tok';           // 서버가 발급한 어드민 세션 토큰
+  var SS_PIN = 'llano_x4_pin';              // 서버 호출용 PIN(이 창에서만 · 토큰 발급 전 임시)
+  var LEGACY_ADMIN_KEY = 'llano_admin';     // 예전 localStorage 관리자 표시 — 찾으면 지웁니다
+  var SITE = 'llano';
   var JOIN_PRICE = '19,000원';
   var LIST_PRICE = '49,000원';
   var SINGLE_PRICE = '5,900원';
@@ -55,9 +62,16 @@
   }
   function apiJSON(path, opt) {
     var init = { method: (opt && opt.method) || 'GET', cache: 'no-store', headers: { 'Accept': 'application/json' } };
+    if (opt && opt.headers) {
+      Object.keys(opt.headers).forEach(function (k) { if (opt.headers[k]) init.headers[k] = opt.headers[k]; });
+    }
     if (opt && opt.body) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opt.body); }
     return global.fetch(apiBase() + path, init).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return j || {}; });
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        j = (j && typeof j === 'object') ? j : {};
+        j.__status = r.status;             // 401(틀린 PIN)·404(미배포)를 구분하려고 함께 담습니다
+        return j;
+      });
     });
   }
   function memberCodeRaw() { return String(lsGet('llano_member_code') || '').toUpperCase(); }
@@ -82,7 +96,7 @@
   function savePass() {
     lsSet(PASS_KEY, JSON.stringify({ code: PASS.code, addr: PASS.addr, used: PASS.used, graceUntil: PASS.graceUntil, paidAt: PASS.paidAt, at: Date.now() }));
   }
-  function passAllows(addr) {
+  function passAllowsRaw(addr) {
     if (!PASS.code) return false;
     if (!PASS.used) {
       if (!PASS.addr) return true;                       // 주소 없이 산 이용권 → 아무 1건
@@ -90,7 +104,18 @@
     }
     return !!(addr && PASS.addr && sameAddr(addr, PASS.addr) && Date.now() < PASS.graceUntil);
   }
+  /* VIP 쿠폰(라노 무료 이용권)도 1건 이용권과 똑같이 이 1건을 엽니다. */
+  function couponAllows(addr) {
+    try { return !!(global.LLANO_COUPON && global.LLANO_COUPON.allows && global.LLANO_COUPON.allows(addr)); }
+    catch (e) { return false; }
+  }
+  function passAllows(addr) { return passAllowsRaw(addr) || couponAllows(addr); }
   function consumePass(addr) {
+    /* 무료 쿠폰이 있으면 쿠폰을 먼저 씁니다 — 유료 1건 이용권은 다른 물건에 남겨 둡니다. */
+    if (couponAllows(addr)) {
+      try { global.LLANO_COUPON.consume(addr); } catch (e0) { /* 무시 */ }
+      return;
+    }
     if (!PASS.code || PASS.used) return;
     if (!PASS.addr && addr) PASS.addr = String(addr);
     PASS.used = true;
@@ -293,14 +318,125 @@
   function search() { return String((global.location && global.location.search) || ''); }
   function hash() { return String((global.location && global.location.hash) || ''); }
 
+  /* ── 관리자 세션 ──────────────────────────────────────────────────────── */
+  function adminToken() { return String(ssGet(SS_TOK) || ''); }
+  function adminPinInSession() { return String(ssGet(SS_PIN) || ''); }
+
+  /* 서버로 보내는 관리자 인증 헤더 — 토큰이 있으면 토큰, 없으면(토큰 배포 전) 이 창의 PIN. */
+  function adminHeaders(h) {
+    h = h || {};
+    var t = adminToken();
+    if (t) h['X-Admin-Token'] = t;
+    var p = adminPinInSession();
+    if (p) h['X-Admin-Pin'] = p;
+    return h;
+  }
+  function openAdminSession(tok, pin) {
+    if (tok != null) { if (tok) ssSet(SS_TOK, tok); else ssDel(SS_TOK); }
+    if (pin != null) { if (pin) ssSet(SS_PIN, pin); else ssDel(SS_PIN); }
+    ssSet(SS_AUTH, '1');
+  }
+  function clearAdminSession() {
+    ssDel(SS_AUTH); ssDel(SS_TOK); ssDel(SS_PIN);
+  }
+
+  /* 무단 관리자 접속 시도 — 서버(/ceo/security-alerts)에 남깁니다. 화면 동작은 막지 않습니다. */
+  var ALERT_SENT = {};
+  function reportIntrusion(kind, extra) {
+    try {
+      var key = String(kind) + '|' + Math.floor(Date.now() / 60000);
+      if (ALERT_SENT[key]) return;
+      ALERT_SENT[key] = 1;
+      var body = {
+        kind: String(kind || 'unknown'), site: SITE,
+        at: new Date().toISOString(),
+        page: String((global.location && global.location.pathname) || '').slice(0, 120),
+        query: search().slice(0, 160),
+        referrer: String((document && document.referrer) || '').slice(0, 160),
+        ua: String((global.navigator && global.navigator.userAgent) || '').slice(0, 200)
+      };
+      if (extra) { Object.keys(extra).forEach(function (k) { body[k] = extra[k]; }); }
+      apiJSON('/ceo/security-alerts', { method: 'POST', body: body }).catch(function () { /* 기록 실패는 무시 */ });
+    } catch (e) { /* 무시 */ }
+  }
+
+  /* 관리자 판정 — 서버에서 확인한 이 창의 세션(또는 관제실이 넘긴 토큰)만 인정합니다.
+     주소(?admin=1 · #admin)나 localStorage 값만으로는 열리지 않습니다. */
   function isAdmin() {
-    if (lsGet(ADMIN_KEY) === '1') return true;
-    if (ssGet(OLD_ADMIN_SESSION) === '1') return true;
-    if (/(^|#|&)admin\b/.test(hash()) || /[?&]admin=1(&|$)/.test(search())) {
-      persistAdmin();
-      return true;
-    }
-    return false;
+    return ssGet(SS_AUTH) === '1';
+  }
+
+  /* PIN 을 서버에서 확인합니다. → {ok, token, pin, reason}
+     · 새 어드민 세션 API(POST /ceo/session)가 있으면 토큰을 받아 씁니다.
+     · 아직 없으면(404) 지금 쓰는 PIN 확인 경로(/coupon/list · X-Admin-Pin)로 대조합니다. */
+  function verifyPinServer(pin) {
+    var p = String(pin == null ? '' : pin).trim();
+    if (!p) return Promise.resolve({ ok: false, reason: 'empty' });
+    return apiJSON('/ceo/session', { method: 'POST', body: { pin: p, site: SITE } }).then(function (d) {
+      if (d && d.ok && d.token) return { ok: true, token: String(d.token), pin: '' };
+      if (d && (d.__status === 401 || d.__status === 403 || d.error === 'ADMIN_PIN')) return { ok: false, reason: 'pin' };
+      if (d && d.__status && d.__status !== 404 && d.__status !== 405) return { ok: false, reason: 'pin' };
+      /* 아직 세션 API 가 없는 서버 — 기존 PIN 확인 경로 */
+      return apiJSON('/coupon/list?limit=1', { headers: { 'X-Admin-Pin': p } }).then(function (r) {
+        if (r && r.ok) return { ok: true, token: '', pin: p };
+        if (r && (r.__status === 401 || r.__status === 403 || r.error === 'ADMIN_PIN')) return { ok: false, reason: 'pin' };
+        return { ok: false, reason: 'net' };
+      }, function () { return { ok: false, reason: 'net' }; });
+    }, function () { return { ok: false, reason: 'net' }; });
+  }
+
+  /* PIN 로그인 — 화면(관리자 데스크 포함)이 함께 쓰는 한 곳.
+     성공하면 그 창이 닫힐 때까지 관리자로 유지됩니다. */
+  function loginPin(pin) {
+    return verifyPinServer(pin).then(function (r) {
+      if (!r.ok) {
+        if (r.reason === 'pin') reportIntrusion('admin_wrong_pin', { site: SITE });
+        return r;
+      }
+      openAdminSession(r.token, r.pin);
+      try { renderSlot(); paintStrips(); } catch (e) { /* 무시 */ }
+      try { document.dispatchEvent(new CustomEvent('llano:auth', { detail: { admin: true } })); } catch (e2) { /* 무시 */ }
+      return r;
+    });
+  }
+
+  /* 관제실이 넘긴 토큰(#admin_tok=…) — 주소창에서 즉시 지우고 서버에 확인합니다. */
+  function takeTokenFromHash() {
+    var m = /(?:^#|&)admin_tok=([A-Za-z0-9._~\-]{6,300})/.exec(hash());
+    if (!m) return false;
+    var tok = m[1];
+    try {
+      if (global.history && global.history.replaceState) {
+        var rest = hash().replace(/(^#|&)admin_tok=[^&]*/, function (all, lead) { return lead === '#' ? '#' : ''; });
+        if (rest === '#') rest = '';
+        global.history.replaceState(null, '', global.location.pathname + search() + rest);
+      }
+    } catch (e) { /* 무시 */ }
+    /* 확인 전에는 관리자로 열지 않습니다(위조 토큰으로 화면이 열리지 않게). */
+    apiJSON('/ceo/session?token=' + encodeURIComponent(tok), { headers: { 'X-Admin-Token': tok } })
+      .then(function (d) {
+        if (d && d.ok) {
+          openAdminSession(tok, '');
+          try { renderSlot(); paintStrips(); } catch (e) { /* 무시 */ }
+          try { document.dispatchEvent(new CustomEvent('llano:auth', { detail: { admin: true, token: true } })); } catch (e2) { /* 무시 */ }
+          return;
+        }
+        if (d && (d.__status === 401 || d.__status === 403 || d.__status === 404)) {
+          reportIntrusion('admin_bad_token', { site: SITE });
+        }
+      }, function () { /* 연결 실패 → 열지 않음 */ });
+    return true;
+  }
+
+  /* 예전 방식(localStorage.llano_admin='1')으로 계속 열려 있던 브라우저 정리 + 기록 */
+  function purgeLegacyAdmin() {
+    try {
+      if (lsGet(LEGACY_ADMIN_KEY) === '1') {
+        lsDel(LEGACY_ADMIN_KEY);
+        reportIntrusion('admin_legacy_flag', { site: SITE });
+      }
+    } catch (e) { /* 무시 */ }
+    try { lsDel('llano_admin_pin_v1'); } catch (e2) { /* 무시 */ }
   }
 
   function isMember() {
@@ -317,13 +453,8 @@
     lsSet(MEMBER_KEY, '1');
     lsSet(OLD_MEMBER_KEY, '1');
   }
-  function persistAdmin() {
-    lsSet(ADMIN_KEY, '1');
-    ssSet(OLD_ADMIN_SESSION, '1');
-  }
   function logoutAdmin() {
-    lsDel(ADMIN_KEY);
-    ssDel(OLD_ADMIN_SESSION);
+    clearAdminSession();
   }
   function logoutMember() {
     lsDel(MEMBER_KEY);
@@ -335,6 +466,10 @@
     if (EXP.on) return { cls: 'expired', icon: '⏳', text: '이용기간 만료' };
     if (isAdmin()) return { cls: 'admin', icon: '', text: '관리자' };
     if (isMember()) return { cls: 'member', icon: '💎', text: '정회원' };
+    try {
+      var cpn = global.LLANO_COUPON && global.LLANO_COUPON.state && global.LLANO_COUPON.state();
+      if (cpn && cpn.code) return { cls: 'coupon', icon: '🎁', text: cpn.used ? '쿠폰 사용' : '쿠폰 적용' };
+    } catch (e0) { /* 무시 */ }
     if (PASS.code && (!PASS.used || passAllows(''))) return { cls: 'single', icon: '🎫', text: '1건 이용권' };
     return { cls: 'guest', icon: '🔒', text: '비회원 · 보기 전용' };
   }
@@ -405,6 +540,7 @@
       '.la-actions .la-btn{padding:10px 14px;font-size:13px}',
       '.la-note{font-size:12px;color:#64748B;margin-top:10px}',
       '.la-chip.single{background:#ECFDF5;color:#047857;border-color:#A7F3D0}',
+      '.la-chip.coupon{background:#FFFBEB;color:#92400E;border-color:#F3D27A}',
       '.la-chip.expired{background:#FFF7ED;color:#B45309;border-color:#FED7AA}',
       /* 2026-12-10 — 잠금 창 상품 2개: 정회원 / 1건 열기 (금액 크게·진하게) */
       '.la-picks{display:grid;gap:10px;margin:12px 0 4px}',
@@ -500,6 +636,10 @@
     if (s.cls === 'expired') {
       return '<span class="la-slot" data-la-slot><span class="la-chip expired">' + s.icon + ' ' + s.text + '</span>' +
         '<button type="button" class="la-btn" data-la="renew" style="background:#B45309;border-color:#B45309;color:#fff">재결제 · 연장</button></span>';
+    }
+    if (s.cls === 'coupon') {
+      return '<span class="la-slot" data-la-slot><span class="la-chip coupon">' + s.icon + ' ' + s.text + '</span>' +
+        '<a class="la-btn" href="' + joinHref() + '" data-la="join">정회원 가입</a></span>';
     }
     if (s.cls === 'single' || (s.cls === 'guest' && upgradeEligible())) {
       return '<span class="la-slot" data-la-slot><span class="la-chip single">🎫 1건 이용권</span>' +
@@ -848,18 +988,29 @@
     var input = mask.querySelector('#la-pin-input');
     var err = mask.querySelector('#la-pin-err');
     var ok = mask.querySelector('#la-pin-ok');
+    var busy = false;
     function submit() {
-      if (String(input.value || '').trim() === PIN) {
-        persistAdmin();
-        closeModal();
-        renderSlot(); paintStrips();
-        toast('👑 관리자 모드로 전환했습니다 · 모든 기능이 열립니다');
-        try { document.dispatchEvent(new CustomEvent('llano:auth', { detail: { admin: true } })); } catch (e) { /* 무시 */ }
-      } else {
-        err.textContent = 'PIN이 맞지 않습니다. 다시 확인해 주세요.';
+      if (busy) return;
+      var v = String(input.value || '').trim();
+      if (!v) { err.textContent = 'PIN을 넣어 주세요.'; input.focus(); return; }
+      busy = true;
+      ok.disabled = true; ok.textContent = '확인 중…';
+      if (err) err.textContent = '';
+      loginPin(v).then(function (r) {
+        busy = false;
+        ok.disabled = false; ok.textContent = '로그인';
+        if (r && r.ok) {
+          try { closeModal(); } catch (e) { /* 무시 */ }
+          renderSlot(); paintStrips();
+          toast('👑 관리자 모드로 전환했습니다 · 모든 기능이 열립니다');
+          return;
+        }
+        err.textContent = (r && r.reason === 'net')
+          ? '서버에 연결하지 못했습니다 · 잠시 뒤 다시 시도해 주세요.'
+          : 'PIN이 맞지 않습니다. 다시 확인해 주세요.';
         input.value = '';
         input.focus();
-      }
+      });
     }
     ok.onclick = submit;
     input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
@@ -1039,6 +1190,18 @@
   function init() {
     css();
     loadPass();
+    /* 2026-12-11 보안: 예전 localStorage 관리자 표시 정리 → 관제실 토큰 확인 → 우회 시도 기록 */
+    purgeLegacyAdmin();
+    try { takeTokenFromHash(); } catch (e0) { /* 무시 */ }
+    try {
+      if (/[?&]admin=1(&|$)/.test(search())) {
+        reportIntrusion('admin_url_bypass', { site: SITE });
+        if (global.history && global.history.replaceState) {
+          var clean0 = search().replace(/([?&])admin=1&?/, '$1').replace(/[?&]$/, '').replace(/\?&/, '?');
+          global.history.replaceState(null, '', global.location.pathname + clean0 + hash());
+        }
+      }
+    } catch (e1) { /* 무시 */ }
     renderSlot();
     paintStrips();
     bindGate();
@@ -1104,8 +1267,13 @@
   }
 
   global.LLANO_AUTH = {
-    PIN: PIN,
+    /* 2026-12-11 : PIN 상수를 공개하지 않습니다(예전 PIN: PIN 은 소스에서 그대로 읽혔습니다). */
     isAdmin: isAdmin,
+    loginPin: loginPin,
+    adminHeaders: adminHeaders,
+    adminToken: adminToken,
+    reportIntrusion: reportIntrusion,
+    logoutAdmin: logoutAdmin,
     isMember: isMember,
     isAuthorized: isAuthorized,
     gate: gate,

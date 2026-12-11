@@ -6,6 +6,9 @@
      「권리분석 리포트 1건 무료」로 열립니다.
    · 1회용 일련번호는 서버 기록이 최종 판단입니다 — 한 번 쓰면(used) 어느 기기에서도
      다시 쓸 수 없습니다. 옛 고정 코드만 예전처럼 기기 1회 제한으로 동작합니다.
+   · 2026-12-11 — 관제실 'VIP 기간권'(perm:'unlimited')을 지원합니다.
+     기간(until, 그날 23:59:59까지) 안에서는 1건 차감·소멸 없이 어떤 주소든 리포트가 열립니다.
+     기간이 지나면 서버가 expired 로 답해 열리지 않습니다(코드는 그대로 둡니다).
    · 잠금 해제는 기존 회원 잠금(LLANO_AUTH)의 1건 이용권과 같은 방식으로 동작합니다:
        LLANO_COUPON.allows(addr)  → 이 쿠폰으로 이 물건을 볼 수 있는지
        LLANO_COUPON.consume(addr) → 쿠폰 사용 처리(24시간 재열람 유예)
@@ -30,7 +33,27 @@
     return (m && m.label) || '라노 권리분석 리포트 1건 무료 이용권';
   }
 
-  var CP = { code: '', label: '', kind: '', used: false, addr: '', graceUntil: 0, at: 0, count: 0, site: 'llano' };
+  var CP = { code: '', label: '', kind: '', used: false, addr: '', graceUntil: 0, at: 0, count: 0, site: 'llano', perm: 'single', until: '' };
+
+  /* ── VIP 기간권(perm:'unlimited') — until(YYYY-MM-DD) 그날 23:59:59(한국시간)까지 ── */
+  function untilEndMs(u) {
+    var v = String(u || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return 0;
+    var t = Date.parse(v + 'T23:59:59+09:00');
+    return isFinite(t) ? t : 0;
+  }
+  function isUnlimited() {
+    if (String(CP.perm || '') !== 'unlimited') return false;
+    var end = untilEndMs(CP.until);
+    return !!end && Date.now() <= end;
+  }
+  /* 남은 날수(오늘 포함) — 안내 문구용 */
+  function daysLeft() {
+    var end = untilEndMs(CP.until);
+    if (!end) return 0;
+    var left = Math.ceil((end - Date.now()) / 86400000);
+    return left > 0 ? left : 0;
+  }
 
   function lsGet(k) { try { return global.localStorage ? global.localStorage.getItem(k) : null; } catch (e) { return null; } }
   function lsSet(k, v) { try { global.localStorage && global.localStorage.setItem(k, v); } catch (e) { /* 무시 */ } }
@@ -83,21 +106,26 @@
         CP.at = Number(j.at || 0);
         CP.count = Number(j.count || 0);
         CP.site = String(j.site || 'llano');
+        CP.perm = (String(j.perm || 'single') === 'unlimited') ? 'unlimited' : 'single';
+        CP.until = String(j.until || '');
       }
     } catch (e) { /* 무시 */ }
   }
   function save() {
     lsSet(CODE_KEY, JSON.stringify({
       code: CP.code, label: CP.label, kind: CP.kind, used: CP.used, addr: CP.addr,
-      graceUntil: CP.graceUntil, at: CP.at, count: CP.count, site: CP.site
+      graceUntil: CP.graceUntil, at: CP.at, count: CP.count, site: CP.site,
+      perm: CP.perm, until: CP.until
     }));
   }
 
   function active() { return !!(CP.code && (META[CP.code] || isSerial(CP.code))); }
 
-  /* 이 쿠폰으로 이 물건을 볼 수 있는가 — 1건 이용권과 같은 규칙 */
+  /* 이 쿠폰으로 이 물건을 볼 수 있는가 — 1건 이용권과 같은 규칙
+     (VIP 기간권은 기간 안에서 주소·횟수와 상관없이 통과) */
   function allows(addr) {
     if (!active()) return false;
+    if (isUnlimited()) return true;
     if (!CP.used) {
       if (!CP.addr) return true;                       // 아직 안 쓴 쿠폰 → 아무 1건
       return !addr || sameAddr(addr, CP.addr);
@@ -107,6 +135,8 @@
 
   function consume(addr) {
     if (!active() || CP.used) return false;
+    /* VIP 기간권 — 차감·소멸이 없습니다. 서버에도 '사용'으로 쓰지 않습니다(기간 동안 계속). */
+    if (isUnlimited()) { try { paint(); } catch (e0) { /* 무시 */ } return false; }
     if (!CP.addr && addr) CP.addr = String(addr);
     CP.used = true;
     CP.graceUntil = Date.now() + 24 * 3600 * 1000;     // 한 번 연 물건은 하루 더
@@ -131,7 +161,7 @@
   }
 
   function clear() {
-    CP = { code: '', label: '', kind: '', used: false, addr: '', graceUntil: 0, at: 0, count: 0, site: 'llano' };
+    CP = { code: '', label: '', kind: '', used: false, addr: '', graceUntil: 0, at: 0, count: 0, site: 'llano', perm: 'single', until: '' };
     lsDel(CODE_KEY);
     paint();
   }
@@ -202,18 +232,24 @@
     var serial = isSerial(CP.code);
     var listPrice = meta.listPrice ? String(meta.listPrice).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원' : (serial ? '5,900원' : '');
     var txt;
-    if (CP.used) {
+    if (isUnlimited()) {
+      txt = '<b>👑 VIP 기간권이 적용되었습니다</b> — ' + esc(CP.label || labelOf(CP.code)) +
+        '<span class="lc-code">' + esc(CP.code) + '</span>' +
+        '<span style="margin-left:6px;font-size:11px;font-weight:900;color:#FDE68A">기간 내 무제한 · ' +
+        esc(String(CP.until || '').replace(/-/g, '.')) + '까지 (' + daysLeft() + '일 남음)</span>';
+    } else if (CP.used) {
       txt = '<b>쿠폰 사용 완료</b> · ' + (CP.addr ? esc(CP.addr) : '오늘 조회한 물건') + '은(는) 오늘까지 다시 보실 수 있습니다. 다른 물건은 정회원·1건 이용권으로 열립니다.';
     } else {
       txt = '<b>🎁 VIP 무료권이 적용되었습니다</b> — ' + (CP.label || labelOf(CP.code)) + (listPrice ? ' (' + listPrice + ' 상당)' : '') +
         '<span class="lc-code">' + esc(CP.code) + '</span>' + (serial ? '<span style="margin-left:6px;font-size:11px;font-weight:900;color:#FDE68A">1회용</span>' : '');
     }
-    var btns = CP.used
+    var unlim = isUnlimited();
+    var btns = (CP.used && !unlim)
       ? '<button type="button" class="lc-b" data-lc="join">정회원 가입</button>'
       : '<button type="button" class="lc-b" data-lc="go">주소로 바로 열기 ▸</button>' +
         '<button type="button" class="lc-b ghost" data-lc="copy">코드 복사</button>';
     var html = '<div class="lc-in">' +
-      '<span class="lc-ico">' + (CP.used ? '✅' : '🎁') + '</span>' +
+      '<span class="lc-ico">' + (isUnlimited() ? '👑' : (CP.used ? '✅' : '🎁')) + '</span>' +
       '<span class="lc-txt">' + txt + '</span>' + btns +
       '<button type="button" class="lc-x" data-lc="x" aria-label="쿠폰 안내 닫기">✕</button></div>';
     if (old) { old.innerHTML = html; bind(); return; }
@@ -320,11 +356,15 @@
           CP.code = c;
           CP.label = (d.coupon && d.coupon.label) || labelOf(c);
           CP.kind = 'free-report'; CP.site = 'llano';
+          CP.perm = (d.coupon && d.coupon.perm === 'unlimited') ? 'unlimited' : 'single';
+          CP.until = String((d.coupon && d.coupon.until) || '');
           CP.used = false; CP.addr = ''; CP.graceUntil = 0; CP.at = Date.now();
           save(); paint();
           try { if (global.LLANO_AUTH && global.LLANO_AUTH.render) global.LLANO_AUTH.render(); } catch (e) { /* 무시 */ }
           try { document.dispatchEvent(new CustomEvent('llano:coupon', { detail: { code: CP.code, used: false } })); } catch (e) { /* 무시 */ }
-          toast('🎁 VIP 무료권이 적용되었습니다 · 주소를 조회하면 권리분석 리포트 1건이 열립니다');
+          toast(isUnlimited()
+            ? ('👑 VIP 기간권이 적용되었습니다 · ' + String(CP.until).replace(/-/g, '.') + '까지 무제한으로 열립니다')
+            : '🎁 VIP 무료권이 적용되었습니다 · 주소를 조회하면 권리분석 리포트 1건이 열립니다');
           return true;
         }
         if (d && d.valid === false && d.error === 'BAD_CODE') { toast('쿠폰 코드를 확인해 주세요.'); return false; }
@@ -341,6 +381,8 @@
         CP.label = (d && d.coupon && d.coupon.label) || META[c].label;
         CP.kind = (d && d.coupon && d.coupon.kind) || '';
         CP.site = 'llano';
+        CP.perm = (d && d.coupon && d.coupon.perm === 'unlimited') ? 'unlimited' : 'single';
+        CP.until = String((d && d.coupon && d.coupon.until) || '');
         CP.used = false; CP.addr = ''; CP.graceUntil = 0; CP.at = Date.now();
         CP.count = Number(d && d.count) || 0;
         save(); paint();
@@ -392,6 +434,10 @@
       done = true;
       var a = document.getElementById('heroAddr') || document.getElementById('hubAddr') || document.getElementById('ahAddr');
       var addr = a ? String(a.value || '').trim() : '';
+      if (isUnlimited()) {
+        toast('👑 VIP 기간권으로 열었습니다 · ' + String(CP.until).replace(/-/g, '.') + '까지 무제한입니다');
+        return;
+      }
       consume(addr);
       toast('🎁 쿠폰으로 이 리포트를 열었습니다 · 이 물건은 오늘까지 다시 볼 수 있습니다');
     }
@@ -423,7 +469,7 @@
   global.LLANO_COUPON = {
     code: function () { return CP.code; },
     state: function () {
-      return { code: CP.code, label: CP.label, kind: CP.kind, used: CP.used, addr: CP.addr, at: CP.at, count: CP.count, active: active() };
+      return { code: CP.code, label: CP.label, kind: CP.kind, used: CP.used, addr: CP.addr, at: CP.at, count: CP.count, active: active(), perm: CP.perm, until: CP.until, unlimited: isUnlimited(), daysLeft: daysLeft() };
     },
     allows: allows,
     consume: consume,
@@ -431,6 +477,7 @@
     open: openModal,
     clear: clear,
     deviceId: deviceId,
+    isUnlimited: isUnlimited,
     until: UNTIL
   };
 

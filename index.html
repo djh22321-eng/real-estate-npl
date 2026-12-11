@@ -8771,10 +8771,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
   var LS_CFG = 're24_cfg_v2', LS_SUB = 're24_subs_v2';
 
-  /* ================= 관리자 잠금 (PIN · SHA-256) ================= */
-  var LS_PIN = 'llano_admin_pin_v1', SS_AUTH = 'llano_admin_auth_v1';
-  /* 기본 비밀번호 '2026'의 SHA-256 — 소스에 평문을 두지 않습니다. */
-  var PIN_DEFAULT_HASH = '158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab';
+  /* ================= 관리자 잠금 (서버 확인 · 창 닫으면 다시) =================
+     2026-12-11 보안 개편 — 예전에는 이 화면이 브라우저에 든 비밀번호 해시(기본값 '2026'의 해시)와
+     비교해 관리자 데스크를 열었습니다. 이제는 LLANO_AUTH.loginPin() 이 서버(llano-api)에서
+     PIN 을 대조해 통과시킨 경우에만 열립니다. 해시·기본 PIN 은 소스에서 없앴습니다. */
+  var SS_AUTH = 'llano_admin_auth_v1';
   function sha256hex(msg) {
     function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
     var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -8818,9 +8819,18 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
     return H.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
   }
-  function pinHash() { try { return localStorage.getItem(LS_PIN) || PIN_DEFAULT_HASH; } catch (e) { return PIN_DEFAULT_HASH; } }
+  /* 관리자 세션은 이 창(sessionStorage)에서만 — 창을 닫으면 풀립니다. */
   function isAdminUnlocked() { try { return sessionStorage.getItem(SS_AUTH) === '1'; } catch (e) { return false; } }
-  function setAdminSession(on) { try { if (on) sessionStorage.setItem(SS_AUTH, '1'); else sessionStorage.removeItem(SS_AUTH); } catch (e) {} }
+  function setAdminSession(on) {
+    try {
+      if (on) sessionStorage.setItem(SS_AUTH, '1');
+      else {
+        sessionStorage.removeItem(SS_AUTH);
+        sessionStorage.removeItem('llano_admin_tok');
+        sessionStorage.removeItem('llano_x4_pin');
+      }
+    } catch (e) {}
+  }
   var adminReady = false;
   function adminInject() {
     var tpl = document.getElementById('adminTpl'), root = document.getElementById('adminRoot');
@@ -8851,21 +8861,31 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var inp = document.getElementById('adminPin'), err = document.getElementById('adminPinErr');
     var v = (inp && inp.value) || '';
     if (!v) { if (err) err.textContent = '비밀번호를 입력해 주세요.'; if (inp) inp.focus(); return; }
-    if (sha256hex(v) !== pinHash()) {
-      if (err) err.textContent = '비밀번호가 맞지 않습니다. 다시 확인해 주세요.';
-      if (inp) {
-        inp.value = ''; inp.classList.add('ag-shake');
-        setTimeout(function () { inp.classList.remove('ag-shake'); }, 340);
-        inp.focus();
+    /* 2026-12-11 — 브라우저 해시 대신 서버(llano-api)에서 PIN 을 확인합니다. */
+    var AUTH = window.LLANO_AUTH;
+    if (!AUTH || typeof AUTH.loginPin !== 'function') { if (err) err.textContent = '잠금 모듈을 불러오지 못했습니다. 새로고침해 주세요.'; return; }
+    var goBtn = document.getElementById('adminPinGo');
+    if (goBtn) { goBtn.disabled = true; goBtn.textContent = '확인 중…'; }
+    AUTH.loginPin(v).then(function (r) {
+      if (goBtn) { goBtn.disabled = false; goBtn.textContent = '인증하고 들어가기'; }
+      if (!r || !r.ok) {
+        if (err) err.textContent = (r && r.reason === 'net')
+          ? '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+          : '비밀번호가 맞지 않습니다. 다시 확인해 주세요.';
+        if (inp) {
+          inp.value = ''; inp.classList.add('ag-shake');
+          setTimeout(function () { inp.classList.remove('ag-shake'); }, 340);
+          inp.focus();
+        }
+        return;
       }
-      return;
-    }
-    setAdminSession(true);
-    if (err) err.textContent = '';
-    if (inp) inp.value = '';
-    adminInject();
-    route();
-    toast('관리자 데스크에 들어왔습니다.');
+      setAdminSession(true);
+      if (err) err.textContent = '';
+      if (inp) inp.value = '';
+      adminInject();
+      route();
+      toast('관리자 데스크에 들어왔습니다.');
+    });
   }
 
   function loadCfg() {
@@ -9898,12 +9918,24 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     /* ---- 관리자 비밀번호 변경 · 즉시 잠금 ---- */
     if ($('#pinSave')) $('#pinSave').onclick = function () {
       var cur = $('#pin-cur').value, n1 = $('#pin-new').value, n2 = $('#pin-new2').value;
-      if (sha256hex(cur) !== pinHash()) { toast('현재 비밀번호가 맞지 않습니다.', true); $('#pin-cur').focus(); return; }
       if (n1.length < 4) { toast('새 비밀번호는 4자 이상으로 정해 주세요.', true); $('#pin-new').focus(); return; }
       if (n1 !== n2) { toast('새 비밀번호 확인이 서로 다릅니다.', true); $('#pin-new2').focus(); return; }
-      try { localStorage.setItem(LS_PIN, sha256hex(n1)); } catch (e) { toast('이 브라우저에 저장하지 못했습니다.', true); return; }
-      $('#pin-cur').value = ''; $('#pin-new').value = ''; $('#pin-new2').value = '';
-      toast('관리자 비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 들어와 주세요.');
+      /* 2026-12-11 — 비밀번호는 서버(llano-api KV ceo:pin)에만 저장합니다(브라우저에 남기지 않음). */
+      var AUTH = window.LLANO_AUTH;
+      var hdr = (AUTH && typeof AUTH.adminHeaders === 'function') ? AUTH.adminHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json', 'X-Admin-Pin': String(cur || '') };
+      if (!hdr['X-Admin-Pin'] && !hdr['X-Admin-Token'] && cur) hdr['X-Admin-Pin'] = String(cur);
+      fetch('https://llano-api.djh22321.workers.dev/ceo/pin', {
+        method: 'POST', headers: hdr, cache: 'no-store',
+        body: JSON.stringify({ newPin: String(n1) })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+        if (j && j.ok) {
+          $('#pin-cur').value = ''; $('#pin-new').value = ''; $('#pin-new2').value = '';
+          toast('관리자 비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 들어와 주세요.');
+          return;
+        }
+        toast((j && (j.message || j.error === 'ADMIN_PIN')) ? '현재 비밀번호가 맞지 않습니다.' : '비밀번호를 바꾸지 못했습니다.', true);
+        $('#pin-cur').focus();
+      }).catch(function () { toast('서버에 연결하지 못했습니다.', true); });
     };
     if ($('#pinLock')) $('#pinLock').onclick = function () { adminLock(true); };
 
@@ -10192,6 +10224,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       window.addEventListener('hashchange', route);
       var pinForm = document.getElementById('adminPinForm');
       if (pinForm) pinForm.addEventListener('submit', adminSubmit);
+      /* 2026-12-11 — 상단 [로그인]·관제실 토큰으로 관리자가 되었을 때도 데스크가 바로 열리게. */
+      document.addEventListener('llano:auth', function (e) {
+        if (!e || !e.detail || !e.detail.admin) return;
+        try { if (isAdminUnlocked()) { adminInject(); route(); } } catch (e2) { /* 무시 */ }
+      });
     });
     step('route', route);
   }
@@ -16007,16 +16044,19 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 })();
 </script>
 <!-- SHEET5:END -->
-<script src="src/llano_coupon.js?v=20261210b"></script>
+<script src="src/llano_coupon.js?v=20261211sec1"></script>
 <!-- LLANO_AUTH_START -->
 <script>
 /* LLANO — 회원·관리자 전용 잠금 (src/llano-auth.js) */
-
 /* ============================================================================
-   LLANO — 회원 · 관리자 전용 잠금 (2026-12-01)
+   LLANO — 회원 · 관리자 전용 잠금 (2026-12-01 · 보안 개편 2026-12-11)
    ----------------------------------------------------------------------------
-   · 관리자 : 주소에 #admin 으로 들어오거나, [관리자 로그인]에서 PIN 2026 입력
-              → localStorage.llano_admin = '1'
+   · 관리자 : 소스에 PIN 을 두지 않습니다. PIN 은 서버(llano-api)에서만 대조합니다.
+      ① [관리자 로그인]에 PIN 을 넣으면 서버가 확인하고, 통과했을 때만 이 창이 관리자로 열립니다.
+      ② 관제실(컨트롤 박스)이 넘겨 준 어드민 토큰(#admin_tok=…)은 서버에 확인한 뒤
+         이 창의 sessionStorage 에만 두고, 주소창에서는 즉시 지웁니다.
+      → 창(탭)을 닫으면 sessionStorage 가 비워지므로, 다시 열 때 PIN 을 한 번 더 넣습니다.
+      → ?admin=1 · #admin 같은 주소만으로는 절대 관리자가 되지 않습니다(시도는 서버에 기록).
    · 정회원 : ?member=1 로 들어오거나 localStorage.llano_member = '1'
    · 비회원 : 화면·추천 물건·샘플은 그대로 볼 수 있고,
               직접 주소 조회 · 정밀 분석 · 1장 인쇄 · PDF/HTML 저장 · 등기부 판독은
@@ -16027,11 +16067,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 (function (global) {
   'use strict';
 
-  var PIN = '2026';
   var MEMBER_KEY = 'llano_member';
-  var ADMIN_KEY = 'llano_admin';
   var OLD_MEMBER_KEY = 'llanoMember';
-  var OLD_ADMIN_SESSION = 'llano_admin_auth_v1';
+  /* ── 관리자 세션 (2026-12-11 보안 개편) ──────────────────────────────────
+     모두 sessionStorage — 창(탭)을 닫으면 함께 사라집니다(창을 껐다 열면 PIN 다시). */
+  var SS_AUTH = 'llano_admin_auth_v1';      // 이 창의 관리자 세션 표시(관리자 데스크와 공유)
+  var SS_TOK = 'llano_admin_tok';           // 서버가 발급한 어드민 세션 토큰
+  var SS_PIN = 'llano_x4_pin';              // 서버 호출용 PIN(이 창에서만 · 토큰 발급 전 임시)
+  var LEGACY_ADMIN_KEY = 'llano_admin';     // 예전 localStorage 관리자 표시 — 찾으면 지웁니다
+  var SITE = 'llano';
   var JOIN_PRICE = '19,000원';
   var LIST_PRICE = '49,000원';
   var SINGLE_PRICE = '5,900원';
@@ -16068,9 +16112,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   function apiJSON(path, opt) {
     var init = { method: (opt && opt.method) || 'GET', cache: 'no-store', headers: { 'Accept': 'application/json' } };
+    if (opt && opt.headers) {
+      Object.keys(opt.headers).forEach(function (k) { if (opt.headers[k]) init.headers[k] = opt.headers[k]; });
+    }
     if (opt && opt.body) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opt.body); }
     return global.fetch(apiBase() + path, init).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return j || {}; });
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        j = (j && typeof j === 'object') ? j : {};
+        j.__status = r.status;             // 401(틀린 PIN)·404(미배포)를 구분하려고 함께 담습니다
+        return j;
+      });
     });
   }
   function memberCodeRaw() { return String(lsGet('llano_member_code') || '').toUpperCase(); }
@@ -16317,14 +16368,125 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function search() { return String((global.location && global.location.search) || ''); }
   function hash() { return String((global.location && global.location.hash) || ''); }
 
+  /* ── 관리자 세션 ──────────────────────────────────────────────────────── */
+  function adminToken() { return String(ssGet(SS_TOK) || ''); }
+  function adminPinInSession() { return String(ssGet(SS_PIN) || ''); }
+
+  /* 서버로 보내는 관리자 인증 헤더 — 토큰이 있으면 토큰, 없으면(토큰 배포 전) 이 창의 PIN. */
+  function adminHeaders(h) {
+    h = h || {};
+    var t = adminToken();
+    if (t) h['X-Admin-Token'] = t;
+    var p = adminPinInSession();
+    if (p) h['X-Admin-Pin'] = p;
+    return h;
+  }
+  function openAdminSession(tok, pin) {
+    if (tok != null) { if (tok) ssSet(SS_TOK, tok); else ssDel(SS_TOK); }
+    if (pin != null) { if (pin) ssSet(SS_PIN, pin); else ssDel(SS_PIN); }
+    ssSet(SS_AUTH, '1');
+  }
+  function clearAdminSession() {
+    ssDel(SS_AUTH); ssDel(SS_TOK); ssDel(SS_PIN);
+  }
+
+  /* 무단 관리자 접속 시도 — 서버(/ceo/security-alerts)에 남깁니다. 화면 동작은 막지 않습니다. */
+  var ALERT_SENT = {};
+  function reportIntrusion(kind, extra) {
+    try {
+      var key = String(kind) + '|' + Math.floor(Date.now() / 60000);
+      if (ALERT_SENT[key]) return;
+      ALERT_SENT[key] = 1;
+      var body = {
+        kind: String(kind || 'unknown'), site: SITE,
+        at: new Date().toISOString(),
+        page: String((global.location && global.location.pathname) || '').slice(0, 120),
+        query: search().slice(0, 160),
+        referrer: String((document && document.referrer) || '').slice(0, 160),
+        ua: String((global.navigator && global.navigator.userAgent) || '').slice(0, 200)
+      };
+      if (extra) { Object.keys(extra).forEach(function (k) { body[k] = extra[k]; }); }
+      apiJSON('/ceo/security-alerts', { method: 'POST', body: body }).catch(function () { /* 기록 실패는 무시 */ });
+    } catch (e) { /* 무시 */ }
+  }
+
+  /* 관리자 판정 — 서버에서 확인한 이 창의 세션(또는 관제실이 넘긴 토큰)만 인정합니다.
+     주소(?admin=1 · #admin)나 localStorage 값만으로는 열리지 않습니다. */
   function isAdmin() {
-    if (lsGet(ADMIN_KEY) === '1') return true;
-    if (ssGet(OLD_ADMIN_SESSION) === '1') return true;
-    if (/(^|#|&)admin\b/.test(hash()) || /[?&]admin=1(&|$)/.test(search())) {
-      persistAdmin();
-      return true;
-    }
-    return false;
+    return ssGet(SS_AUTH) === '1';
+  }
+
+  /* PIN 을 서버에서 확인합니다. → {ok, token, pin, reason}
+     · 새 어드민 세션 API(POST /ceo/session)가 있으면 토큰을 받아 씁니다.
+     · 아직 없으면(404) 지금 쓰는 PIN 확인 경로(/coupon/list · X-Admin-Pin)로 대조합니다. */
+  function verifyPinServer(pin) {
+    var p = String(pin == null ? '' : pin).trim();
+    if (!p) return Promise.resolve({ ok: false, reason: 'empty' });
+    return apiJSON('/ceo/session', { method: 'POST', body: { pin: p, site: SITE } }).then(function (d) {
+      if (d && d.ok && d.token) return { ok: true, token: String(d.token), pin: '' };
+      if (d && (d.__status === 401 || d.__status === 403 || d.error === 'ADMIN_PIN')) return { ok: false, reason: 'pin' };
+      if (d && d.__status && d.__status !== 404 && d.__status !== 405) return { ok: false, reason: 'pin' };
+      /* 아직 세션 API 가 없는 서버 — 기존 PIN 확인 경로 */
+      return apiJSON('/coupon/list?limit=1', { headers: { 'X-Admin-Pin': p } }).then(function (r) {
+        if (r && r.ok) return { ok: true, token: '', pin: p };
+        if (r && (r.__status === 401 || r.__status === 403 || r.error === 'ADMIN_PIN')) return { ok: false, reason: 'pin' };
+        return { ok: false, reason: 'net' };
+      }, function () { return { ok: false, reason: 'net' }; });
+    }, function () { return { ok: false, reason: 'net' }; });
+  }
+
+  /* PIN 로그인 — 화면(관리자 데스크 포함)이 함께 쓰는 한 곳.
+     성공하면 그 창이 닫힐 때까지 관리자로 유지됩니다. */
+  function loginPin(pin) {
+    return verifyPinServer(pin).then(function (r) {
+      if (!r.ok) {
+        if (r.reason === 'pin') reportIntrusion('admin_wrong_pin', { site: SITE });
+        return r;
+      }
+      openAdminSession(r.token, r.pin);
+      try { renderSlot(); paintStrips(); } catch (e) { /* 무시 */ }
+      try { document.dispatchEvent(new CustomEvent('llano:auth', { detail: { admin: true } })); } catch (e2) { /* 무시 */ }
+      return r;
+    });
+  }
+
+  /* 관제실이 넘긴 토큰(#admin_tok=…) — 주소창에서 즉시 지우고 서버에 확인합니다. */
+  function takeTokenFromHash() {
+    var m = /(?:^#|&)admin_tok=([A-Za-z0-9._~\-]{6,300})/.exec(hash());
+    if (!m) return false;
+    var tok = m[1];
+    try {
+      if (global.history && global.history.replaceState) {
+        var rest = hash().replace(/(^#|&)admin_tok=[^&]*/, function (all, lead) { return lead === '#' ? '#' : ''; });
+        if (rest === '#') rest = '';
+        global.history.replaceState(null, '', global.location.pathname + search() + rest);
+      }
+    } catch (e) { /* 무시 */ }
+    /* 확인 전에는 관리자로 열지 않습니다(위조 토큰으로 화면이 열리지 않게). */
+    apiJSON('/ceo/session?token=' + encodeURIComponent(tok), { headers: { 'X-Admin-Token': tok } })
+      .then(function (d) {
+        if (d && d.ok) {
+          openAdminSession(tok, '');
+          try { renderSlot(); paintStrips(); } catch (e) { /* 무시 */ }
+          try { document.dispatchEvent(new CustomEvent('llano:auth', { detail: { admin: true, token: true } })); } catch (e2) { /* 무시 */ }
+          return;
+        }
+        if (d && (d.__status === 401 || d.__status === 403 || d.__status === 404)) {
+          reportIntrusion('admin_bad_token', { site: SITE });
+        }
+      }, function () { /* 연결 실패 → 열지 않음 */ });
+    return true;
+  }
+
+  /* 예전 방식(localStorage.llano_admin='1')으로 계속 열려 있던 브라우저 정리 + 기록 */
+  function purgeLegacyAdmin() {
+    try {
+      if (lsGet(LEGACY_ADMIN_KEY) === '1') {
+        lsDel(LEGACY_ADMIN_KEY);
+        reportIntrusion('admin_legacy_flag', { site: SITE });
+      }
+    } catch (e) { /* 무시 */ }
+    try { lsDel('llano_admin_pin_v1'); } catch (e2) { /* 무시 */ }
   }
 
   function isMember() {
@@ -16341,13 +16503,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     lsSet(MEMBER_KEY, '1');
     lsSet(OLD_MEMBER_KEY, '1');
   }
-  function persistAdmin() {
-    lsSet(ADMIN_KEY, '1');
-    ssSet(OLD_ADMIN_SESSION, '1');
-  }
   function logoutAdmin() {
-    lsDel(ADMIN_KEY);
-    ssDel(OLD_ADMIN_SESSION);
+    clearAdminSession();
   }
   function logoutMember() {
     lsDel(MEMBER_KEY);
@@ -16881,18 +17038,29 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var input = mask.querySelector('#la-pin-input');
     var err = mask.querySelector('#la-pin-err');
     var ok = mask.querySelector('#la-pin-ok');
+    var busy = false;
     function submit() {
-      if (String(input.value || '').trim() === PIN) {
-        persistAdmin();
-        closeModal();
-        renderSlot(); paintStrips();
-        toast('👑 관리자 모드로 전환했습니다 · 모든 기능이 열립니다');
-        try { document.dispatchEvent(new CustomEvent('llano:auth', { detail: { admin: true } })); } catch (e) { /* 무시 */ }
-      } else {
-        err.textContent = 'PIN이 맞지 않습니다. 다시 확인해 주세요.';
+      if (busy) return;
+      var v = String(input.value || '').trim();
+      if (!v) { err.textContent = 'PIN을 넣어 주세요.'; input.focus(); return; }
+      busy = true;
+      ok.disabled = true; ok.textContent = '확인 중…';
+      if (err) err.textContent = '';
+      loginPin(v).then(function (r) {
+        busy = false;
+        ok.disabled = false; ok.textContent = '로그인';
+        if (r && r.ok) {
+          try { closeModal(); } catch (e) { /* 무시 */ }
+          renderSlot(); paintStrips();
+          toast('👑 관리자 모드로 전환했습니다 · 모든 기능이 열립니다');
+          return;
+        }
+        err.textContent = (r && r.reason === 'net')
+          ? '서버에 연결하지 못했습니다 · 잠시 뒤 다시 시도해 주세요.'
+          : 'PIN이 맞지 않습니다. 다시 확인해 주세요.';
         input.value = '';
         input.focus();
-      }
+      });
     }
     ok.onclick = submit;
     input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
@@ -17072,6 +17240,18 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function init() {
     css();
     loadPass();
+    /* 2026-12-11 보안: 예전 localStorage 관리자 표시 정리 → 관제실 토큰 확인 → 우회 시도 기록 */
+    purgeLegacyAdmin();
+    try { takeTokenFromHash(); } catch (e0) { /* 무시 */ }
+    try {
+      if (/[?&]admin=1(&|$)/.test(search())) {
+        reportIntrusion('admin_url_bypass', { site: SITE });
+        if (global.history && global.history.replaceState) {
+          var clean0 = search().replace(/([?&])admin=1&?/, '$1').replace(/[?&]$/, '').replace(/\?&/, '?');
+          global.history.replaceState(null, '', global.location.pathname + clean0 + hash());
+        }
+      }
+    } catch (e1) { /* 무시 */ }
     renderSlot();
     paintStrips();
     bindGate();
@@ -17137,8 +17317,13 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
 
   global.LLANO_AUTH = {
-    PIN: PIN,
+    /* 2026-12-11 : PIN 상수를 공개하지 않습니다(예전 PIN: PIN 은 소스에서 그대로 읽혔습니다). */
     isAdmin: isAdmin,
+    loginPin: loginPin,
+    adminHeaders: adminHeaders,
+    adminToken: adminToken,
+    reportIntrusion: reportIntrusion,
+    logoutAdmin: logoutAdmin,
     isMember: isMember,
     isAuthorized: isAuthorized,
     gate: gate,
@@ -18650,7 +18835,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 <!-- APT_RANK_END -->
 <script src="./src/llano_report.js?v=20261211land3" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
-<script src="./src/llano_x4.js?v=20261210land4" defer></script>
+<script src="./src/llano_x4.js?v=20261211sec1" defer></script>
 <script src="./src/llano_referral.js?v=20261210c" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261211el" defer></script>

@@ -11,7 +11,8 @@
 
   var DOC = global.document;
   var DEFAULT_API = 'https://llano-api.djh22321.workers.dev';
-  var ADMIN_PIN = '2026';
+  /* 2026-12-11 보안 개편 — 관리자 PIN 을 소스에 두지 않습니다.
+     PIN 은 로그인할 때 서버가 확인하고, 이 창(sessionStorage)에만 남깁니다. */
 
   function apiBase() {
     try {
@@ -992,11 +993,15 @@
   }
 
   function adminPin() {
+    /* 이 창에서 로그인한 PIN 만 씁니다(기본값 없음 → 소스만 보고는 관리자 API 를 부를 수 없습니다). */
     try {
       var p = global.sessionStorage.getItem('llano_x4_pin');
-      if (p) return p;
+      if (p) return String(p);
     } catch (e) {}
-    return ADMIN_PIN;
+    try {
+      if (global.LLANO_AUTH && global.LLANO_AUTH.adminToken && global.LLANO_AUTH.adminToken()) return '';
+    } catch (e2) {}
+    return '';
   }
 
   function loadLeads(showSpinner) {
