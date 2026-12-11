@@ -1676,17 +1676,6 @@ const FT=(function(){
     return /(경매|공매|시세|실거래|권리분석|감정가|최저가|입찰|리포트|PDF|프린트|저장|내비|전화|노래|음악|들어가)/.test(t) ||
            (/(시|도)\s*\S*(구|군)|(동|읍|면|리)\s*\d|\d+-\d+/.test(t));
   }
-  function reply(t, gender){
-    setState('think','답하고 있습니다…');
-    ask(t).then(rep=>{
-      setMode('greet'); cutOn();
-      return typeLine(rep).then(()=>{ setState('listen','다음 질문을 기다리고 있어요'); });
-    }).then(()=>{ /* speak after type */ })
-    .catch(e=>{
-      setState('listen','무료 테스트 모드 오류 · 다시 말씀해 주시거나 글로 물어보세요');
-      addSys('무료 대화 오류: '+((e&&e.message)||''));
-    });
-  }
   function heard(txt){
     const t=String(txt||'').trim(); if(!t) return;
     addMe(t);
