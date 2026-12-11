@@ -1832,6 +1832,13 @@ document.addEventListener('keydown',e=>{
   else startWhenReady();
 
   window.__LLANO_VR_STUDIO__ = true;
+  /* 검수용 상태 노출 — 화면에는 나오지 않고, 실시간 음성의 연결 상태·목소리·마지막 오류만 담습니다. */
+  try{
+    window.__LLANO_STUDIO_RT = function(){
+      return { on: RT.on, mode: RT.mode, voice: RT.voice, host: RT.host, model: RT.model,
+        limits: RT.limits, admin: ADMIN.on, turns: RT.turns, lastErr: RT.lastErr, micOk: RT.micOk };
+    };
+  }catch(e){}
   window.LLANO_STUDIO = {
     open: function (o) { try { openStudio(o || {}); } catch (e) {} },
     close: function () { try { minimize('api'); } catch (e) {} },
