@@ -934,7 +934,8 @@ function lookupSentences(j, item, asked){
   }
   const sum=((j.summary&&j.summary.lines)||[]).slice(0,2).map(s=>String(s).replace(/^[^0-9A-Za-z가-힣]+/,'').trim()).filter(Boolean).join(' ');
   if(sum) out.push(sum.slice(0,300));
-  out.push('아래 PDF 버튼으로 A4 두 쪽 리포트를 바로 받으시고, “인쇄해 줘” 하시면 인쇄 창도 열어 드립니다.');
+  const recap=bk.length? ('리포트에도 실투자금 '+bk[0].v+', 예상 수익률 '+bk[1].v+', 마지노선 '+bk[2].v+'를 같은 숫자로 넣었습니다. ') : '';
+  out.push(recap+'아래 PDF 버튼으로 A4 두 쪽 리포트를 바로 받으시고, “인쇄해 줘” 하시면 인쇄 창도 열어 드립니다.');
   return out.slice(0,4);
 }
 

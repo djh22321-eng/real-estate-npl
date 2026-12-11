@@ -4,13 +4,13 @@
    · 오프라인이거나 끊기면 마지막으로 받아 둔 화면을 보여 줍니다.
    · 안드로이드 크롬 '앱 설치' 조건(오프라인 응답)을 만족시키기 위한 최소 구성입니다.
 */
-const VERSION = 'llano-sw-20261212-28';
+const VERSION = 'llano-sw-20261212-29';
 const CORE = [
   '/', '/index.html', '/analyzer.html', '/privacy.html', '/manifest.webmanifest',
   /* 2026-12-12 : 누끼 홀로그램 실장(부르기 버튼·투명 WebM·얼굴) — 첫 화면 인사가 바로 뜨도록 미리 받아 둡니다.
      (영상 .mp4 는 아래 fetch 규칙에서 캐시하지 않고 매번 네트워크에서 받습니다) */
   '/studio/studio.css?v=20261212cut5',
-  '/studio/studio.js?v=20261212cut2',
+  '/studio/studio.js?v=20261212cut3',
   '/studio/img/cut_male.webm',
   '/studio/img/cut_female.webm',
   '/studio/img/cut_male.png',
