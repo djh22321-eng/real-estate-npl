@@ -4930,9 +4930,9 @@ body.authed .wakebar.on{display:flex}
       <div class="vp-sites" id="vipSites">
         <div class="bl-s">
           <span class="vp-ic">🏠</span>
-          <span><span class="vp-nm">라노 부동산</span><span class="vp-sub">llano.co.kr · ?admin=1 또는 관리자 PIN</span></span>
+          <span><span class="vp-nm">라노 부동산</span><span class="vp-sub">llano.co.kr · 관리자로 열기(창 닫을 때까지 유지)</span></span>
           <span class="vp-badge wait" data-vbadge="llano">확인 중…</span>
-          <a class="vp-more" href="https://llano.co.kr/?admin=1" target="_blank" rel="noopener">열기 ↗</a>
+          <a class="vp-more" href="https://llano.co.kr/#admin" target="_blank" rel="noopener" data-lmx-admin="llano">관리자로 열기 ↗</a>
         </div>
         <div class="bl-s">
           <span class="vp-ic">🔮</span>
@@ -4947,7 +4947,7 @@ body.authed .wakebar.on{display:flex}
           <a class="vp-more" href="https://llanomarket.com/#admin" target="_blank" rel="noopener">열기 ↗</a>
         </div>
       </div>
-      <p class="vp-tip">라노는 <b>?admin=1</b>(또는 관리자 PIN 로그인)이면 1분 체험·조회 횟수 제한이 풀리고, 명운사주는 같은 관리자 PIN으로 관리자 메뉴가 열립니다. 대표님 계정은 여기서 한 번에 확인합니다.</p>
+      <p class="vp-tip">관제실에서 <b>PIN을 한 번</b> 넣으면, <b>관리자로 열기</b>가 그 PIN으로 서버 토큰을 받아 라노·명운사주·라노마켓을 관리자로 열어 줍니다(창을 닫을 때까지 유지). 주소창에는 <b>?admin=1</b> 같은 우회 값이 남지 않습니다.</p>
     </div>
 
     <div class="card vp-form">
@@ -5024,6 +5024,317 @@ body.authed .wakebar.on{display:flex}
   <!-- ══════════ 💳 가입 서비스 · 비용 · 만기 (2026-12-11) ══════════ -->
   <section data-panel="bills" hidden>
     <div class="sechd" id="billTop"><h2>💳 가입 서비스 · 비용 · 만기</h2><span class="sub">구독·무료/유료·만기일·잔액을 한 장으로</span></div>
+
+    <!-- ══════════ 💠 한 달 예상 관리비 · 생동감 모니터 (2026-12-11 보안·비용 작업) ══════════
+     · 관제실 '가입 서비스 · 비용 · 만기' 화면 맨 위에 붙는 카드입니다.
+     · 다른 카드와 겹치지 않게 스타일·ID 를 모두 lmx- 로 시작합니다.
+     · /health(llano-api)에서 일레븐랩스 잔여 글자·무단 침입 경보 건수를 읽어 움직이는 그래프로 보여 줍니다.
+     · 금액은 확인된 값만 합칩니다. 모르는 값(도메인 연간료·OpenAI 사용분)은 '확인 필요'로 남기고 총액에서 빼 둡니다. -->
+<style>
+.lmx-wrap{margin:0 0 18px;border:1.5px solid #DCE7F2;border-radius:18px;background:linear-gradient(160deg,#FFFFFF,#F7FBFF 70%);box-shadow:0 18px 40px -34px rgba(12,36,66,.55);overflow:hidden}
+.lmx-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid #E7EFF8;background:linear-gradient(120deg,#0B2239,#12395C 55%,#0E4B5A)}
+.lmx-head b.t{color:#fff;font-size:15.5px;letter-spacing:-.02em;font-weight:900}
+.lmx-total{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;color:#CFE9FF;font-size:12.5px;font-weight:800}
+.lmx-total b{color:#fff;font-size:21px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.lmx-badges{display:flex;gap:6px;flex-wrap:wrap}
+.lmx-bg{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:900;letter-spacing:-.01em;border:1px solid transparent}
+.lmx-bg.paid{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}
+.lmx-bg.free{background:#F0FDF4;color:#047857;border-color:#A7F3D0}
+.lmx-bg.pre{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.lmx-bg.done{background:#F8FAFC;color:#475569;border-color:#CBD5E1}
+.lmx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 16px}
+@media(max-width:1100px){.lmx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.lmx-grid{grid-template-columns:1fr}.lmx-head{padding:12px 13px}.lmx-total b{font-size:18px}}
+.lmx-card{position:relative;border:1px solid #E6EEF7;border-radius:14px;background:#fff;padding:12px 13px;overflow:hidden}
+.lmx-card h4{margin:0 0 8px;font-size:12.5px;font-weight:900;color:#0B2239;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
+.lmx-card h4 small{margin-left:auto;color:#7C8FA6;font-weight:800;font-size:11px}
+.lmx-donut{display:flex;align-items:center;gap:10px}
+.lmx-donut svg{flex:0 0 auto;transform:rotate(-90deg)}
+.lmx-donut circle{fill:none;stroke-width:11;stroke-linecap:round}
+.lmx-ring{stroke-dasharray:0 999;transition:stroke-dasharray 1.1s cubic-bezier(.22,.9,.2,1)}
+.lmx-lg{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:800;color:#33475B;min-width:0}
+.lmx-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.lmx-lg em{color:#7C8FA6;font-style:normal;font-weight:800}
+.lmx-gauge{position:relative;height:10px;border-radius:999px;background:#EDF3FA;overflow:hidden;margin:6px 0 8px}
+.lmx-gauge i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#0EA5A0,#22C3A6);transition:width 1.2s cubic-bezier(.22,.9,.2,1)}
+.lmx-gauge.warn i{background:linear-gradient(90deg,#F59E0B,#F97316)}
+.lmx-gauge.bad i{background:linear-gradient(90deg,#DC2626,#F43F5E)}
+.lmx-num{font-size:18px;font-weight:900;color:#0B2239;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.lmx-num small{font-size:11px;color:#7C8FA6;font-weight:800;margin-left:3px}
+.lmx-sub{font-size:11px;color:#7C8FA6;font-weight:800;line-height:1.5}
+.lmx-bars{display:flex;flex-direction:column;gap:7px}
+.lmx-bar{font-size:11px;font-weight:800;color:#33475B}
+.lmx-bar .n{display:flex;justify-content:space-between;margin-bottom:3px}
+.lmx-bar .tr{height:7px;border-radius:999px;background:#EDF3FA;overflow:hidden}
+.lmx-bar .tr i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2B6CB0,#4FA3E3);transition:width 1.2s cubic-bezier(.22,.9,.2,1)}
+.lmx-bar.hot .tr i{background:linear-gradient(90deg,#DC2626,#F97316)}
+.lmx-bar.warn .tr i{background:linear-gradient(90deg,#F59E0B,#FBBF24)}
+.lmx-radar{position:relative;height:96px;display:grid;place-items:center}
+.lmx-radar .rg{position:absolute;border:1.5px solid #D6E6F5;border-radius:50%;inset:0;margin:auto}
+.lmx-radar .rg.r1{width:96px;height:96px}
+.lmx-radar .rg.r2{width:64px;height:64px}
+.lmx-radar .rg.r3{width:32px;height:32px}
+.lmx-radar .sw{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,195,166,.46),rgba(34,195,166,0) 32%);animation:lmxspin 3.4s linear infinite}
+.lmx-radar .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#DC2626;box-shadow:0 0 0 0 rgba(220,38,38,.55);animation:lmxping 1.8s ease-out infinite}
+.lmx-radar .mid{position:relative;z-index:2;font-size:19px;font-weight:900;color:#0B2239}
+.lmx-radar.safe .sw{background:conic-gradient(from 0deg,rgba(34,195,166,.22),rgba(34,195,166,0) 32%)}
+.lmx-radar.safe .dot{display:none}
+@keyframes lmxspin{to{transform:rotate(360deg)}}
+@keyframes lmxping{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}70%{box-shadow:0 0 0 12px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+.lmx-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px 14px;font-size:11.5px;color:#5B7089;font-weight:800;line-height:1.6}
+.lmx-foot .k{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#F1F6FC;border:1px solid #E1EBF6;color:#33475B}
+.lmx-foot .k b{color:#0B2239}
+.lmx-foot .warnk{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}
+.lmx-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22C3A6;box-shadow:0 0 0 0 rgba(34,195,166,.6);animation:lmxping2 2s infinite}
+@keyframes lmxping2{0%{box-shadow:0 0 0 0 rgba(34,195,166,.55)}70%{box-shadow:0 0 0 8px rgba(34,195,166,0)}100%{box-shadow:0 0 0 0 rgba(34,195,166,0)}}
+@media(prefers-reduced-motion:reduce){.lmx-radar .sw,.lmx-live{animation:none}}
+</style>
+<div class="lmx-wrap" id="lmxCostWrap">
+  <div class="lmx-head">
+    <b class="t">💠 한 달 예상 관리비 · 생동감 모니터</b>
+    <span class="lmx-total"><em>≈</em><b id="lmxTotal">9,091</b>원 / 월</span>
+    <span class="lmx-badges">
+      <span class="lmx-bg paid" id="lmxBPaid">유료 1</span>
+      <span class="lmx-bg pre" id="lmxBPpre">선불 1</span>
+      <span class="lmx-bg done" id="lmxBdone">완납 3</span>
+      <span class="lmx-bg free" id="lmxBfree">무료 4</span>
+    </span>
+  </div>
+  <div class="lmx-grid">
+    <div class="lmx-card">
+      <h4>월 비용 구성 <small id="lmxDonutSub">확인된 값만</small></h4>
+      <div class="lmx-donut">
+        <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true">
+          <circle cx="43" cy="43" r="34" stroke="#EDF3FA"></circle>
+          <circle class="lmx-ring" id="lmxRing1" cx="43" cy="43" r="34" stroke="#0EA5A0"></circle>
+          <circle class="lmx-ring" id="lmxRing2" cx="43" cy="43" r="34" stroke="#4FA3E3"></circle>
+          <circle class="lmx-ring" id="lmxRing3" cx="43" cy="43" r="34" stroke="#F59E0B"></circle>
+        </svg>
+        <div class="lmx-lg">
+          <span><i style="background:#0EA5A0"></i>일레븐랩스 <em id="lmxV1">9,091원</em></span>
+          <span><i style="background:#4FA3E3"></i>도메인(월 환산) <em id="lmxV2">확인 필요</em></span>
+          <span><i style="background:#F59E0B"></i>OpenAI(예상) <em id="lmxV3">확인 필요</em></span>
+        </div>
+      </div>
+    </div>
+    <div class="lmx-card">
+      <h4>일레븐랩스 잔여 글자 <small id="lmxElSub">이번 달</small></h4>
+      <div class="lmx-num"><span id="lmxElLeft">—</span><small>자 남음</small></div>
+      <div class="lmx-gauge" id="lmxElGauge"><i id="lmxElFill"></i></div>
+      <div class="lmx-sub" id="lmxElNote">사용량을 불러오는 중…</div>
+    </div>
+    <div class="lmx-card">
+      <h4>도메인 만기 <small>D-day</small></h4>
+      <div class="lmx-bars" id="lmxDomBars"></div>
+    </div>
+    <div class="lmx-card">
+      <h4>무단 침입 경보 <small>24시간</small></h4>
+      <div class="lmx-radar safe" id="lmxRadar">
+        <span class="rg r1"></span><span class="rg r2"></span><span class="rg r3"></span>
+        <span class="sw"></span>
+        <span class="dot" style="top:16px;left:58px"></span>
+        <span class="mid" id="lmxAlertN">0</span>
+      </div>
+      <div class="lmx-sub" id="lmxAlertNote">관리자 PIN·토큰·?admin=1 우회 시도</div>
+    </div>
+  </div>
+  <div class="lmx-foot">
+    <span class="k"><span class="lmx-live"></span> <b id="lmxStamp">실시간</b></span>
+    <span class="k" id="lmxToday">오늘 할 일 —</span>
+    <span class="k warnk" id="lmxNeed" hidden>확인 필요 <b>2</b>건</span>
+  </div>
+</div>
+<script>
+/* 한 달 예상 관리비 · 생동감 모니터 — 스스로 그리고 스스로 갱신합니다(관제실 다른 코드와 섞이지 않게 lmx- 만 씁니다). */
+(function () {
+  'use strict';
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var ELEVEN_MONTH = 9091;          /* 일레븐랩스 Starter $5+VAT — 관제실 고정비 표와 같은 값 */
+  var DOMAIN_ANNUAL = { 'llano.co.kr': 0, 'myeongunsaju.com': 0, 'llanomarket.com': 0 };  /* 연간료를 알면 여기에 넣습니다(모르면 0 → 확인 필요) */
+  var DOMAIN_DUE = [
+    { nm: 'llano.co.kr', due: '2027-11-30' },
+    { nm: 'myeongunsaju.com', due: '2027-12-09' },
+    { nm: 'llanomarket.com', due: '2027-12-10' }
+  ];
+  var OPENAI_MONTH = 0;             /* 예상 사용분 — 알게 되면 채웁니다(0 이면 확인 필요) */
+
+  function $(id) { return document.getElementById(id); }
+  function nf(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function todayKST() { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); }
+  function daysTo(day) {
+    var t = Date.parse(day + 'T00:00:00+09:00');
+    if (!isFinite(t)) return null;
+    return Math.round((t - Date.parse(todayKST() + 'T00:00:00+09:00')) / 86400000);
+  }
+
+  /* ── 도메인 막대 ── */
+  function paintDomains() {
+    var host = $('lmxDomBars');
+    if (!host) return;
+    var maxD = 400;
+    host.innerHTML = DOMAIN_DUE.map(function (d) {
+      var left = daysTo(d.due);
+      var pct = left == null ? 0 : Math.max(2, Math.min(100, 100 - (left / maxD) * 100));
+      var cls = left != null && left <= 30 ? 'hot' : (left != null && left <= 90 ? 'warn' : '');
+      var label = left == null ? '—' : (left < 0 ? '만료' : 'D-' + left);
+      return '<div class="lmx-bar ' + cls + '"><div class="n"><span>' + esc(d.nm) + '</span><span>' + label + '</span></div>' +
+        '<div class="tr"><i data-w="' + pct.toFixed(1) + '"></i></div></div>';
+    }).join('');
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call(host.querySelectorAll('.tr i'), function (el) { el.style.width = el.getAttribute('data-w') + '%'; });
+    });
+  }
+
+  /* ── 월 비용 구성(도넛) ── */
+  function paintCost() {
+    var domMonth = Object.keys(DOMAIN_ANNUAL).reduce(function (a, k) { return a + (Number(DOMAIN_ANNUAL[k]) || 0) / 12; }, 0);
+    var parts = [
+      { v: ELEVEN_MONTH, color: '#0EA5A0', id: 'lmxRing1', label: 'lmxV1', show: true },
+      { v: Math.round(domMonth), color: '#4FA3E3', id: 'lmxRing2', label: 'lmxV2', show: domMonth > 0 },
+      { v: Number(OPENAI_MONTH) || 0, color: '#F59E0B', id: 'lmxRing3', label: 'lmxV3', show: (Number(OPENAI_MONTH) || 0) > 0 }
+    ];
+    var total = parts.reduce(function (a, p) { return a + p.v; }, 0);
+    var C = 2 * Math.PI * 34, acc = 0, need = 0;
+    parts.forEach(function (p) {
+      var ring = $(p.id);
+      var valEl = $(p.label);
+      if (valEl) valEl.textContent = p.show ? nf(p.v) + '원' : '확인 필요';
+      if (!p.show) { if (ring) ring.style.strokeDasharray = '0 999'; need++; return; }
+      var len = total ? (p.v / total) * C : 0;
+      if (ring) {
+        ring.style.strokeDasharray = len.toFixed(1) + ' ' + C.toFixed(1);
+        ring.style.strokeDashoffset = (-acc).toFixed(1);
+        ring.setAttribute('stroke', p.color);
+      }
+      acc += len;
+    });
+    if ($('lmxTotal')) $('lmxTotal').textContent = nf(total);
+    if ($('lmxDonutSub')) $('lmxDonutSub').textContent = need ? '확인 필요 ' + need + '건 제외' : '확인된 값 합계';
+    if ($('lmxNeed')) { $('lmxNeed').hidden = !need; if (need) $('lmxNeed').innerHTML = '확인 필요 <b>' + need + '</b>건'; }
+  }
+
+  /* ── 일레븐랩스 잔여 글자 ── */
+  function paintEleven(el) {
+    el = el || {};
+    var budget = Number(el.budget) || 0;
+    var used = Number(el.used);
+    var left = (el.left != null) ? Number(el.left) : (budget ? Math.max(0, budget - (isFinite(used) ? used : 0)) : null);
+    var gauge = $('lmxElGauge'), fill = $('lmxElFill');
+    if (!$('lmxElLeft')) return;
+    if (left == null || !budget) {
+      $('lmxElLeft').textContent = '—';
+      if ($('lmxElNote')) $('lmxElNote').textContent = '사용량을 아직 불러오지 못했습니다(서버 /health)';
+      return;
+    }
+    $('lmxElLeft').textContent = nf(left);
+    var pct = Math.max(0, Math.min(100, (left / budget) * 100));
+    if (gauge) gauge.className = 'lmx-gauge' + (pct < 10 ? ' bad' : (pct < 25 ? ' warn' : ''));
+    requestAnimationFrame(function () { if (fill) fill.style.width = pct.toFixed(1) + '%'; });
+    if ($('lmxElNote')) $('lmxElNote').textContent = '예산 ' + nf(budget) + '자 중 ' + nf(budget - left) + '자 사용' + (left < 5000 ? ' · 충전이 필요합니다' : '');
+  }
+
+  /* ── 보안 경보 레이더 ── */
+  function paintAlerts(n) {
+    var radar = $('lmxRadar');
+    if ($('lmxAlertN')) $('lmxAlertN').textContent = nf(n || 0);
+    if (radar) radar.className = 'lmx-radar' + ((n || 0) > 0 ? '' : ' safe');
+    if ($('lmxAlertNote')) $('lmxAlertNote').textContent = (n || 0) > 0
+      ? '무단 관리자 접속 시도 ' + nf(n) + '건 — 상세는 PIN 인증 뒤 보안 경보에서'
+      : '관리자 PIN·토큰·?admin=1 우회 시도 없음';
+  }
+
+  function stamp() {
+    var d = new Date(Date.now() + 9 * 3600000);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    if ($('lmxStamp')) $('lmxStamp').textContent = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' 기준';
+  }
+
+  function todayTask() {
+    var el = $('lmxToday');
+    if (!el) return;
+    var t = [];
+    var left = Number(String(($('lmxElLeft') || {}).textContent || '').replace(/[^0-9]/g, ''));
+    var alerts = Number(String(($('lmxAlertN') || {}).textContent || '').replace(/[^0-9]/g, ''));
+    if (alerts > 0) t.push('🔐 보안 경보 확인');
+    if (left && left < 5000) t.push('🔊 일레븐랩스 충전');
+    if ($('lmxNeed') && !$('lmxNeed').hidden) t.push('💳 비용 값 채우기');
+    el.textContent = t.length ? ('오늘 할 일 — ' + t.join(' · ')) : '오늘 할 일 — 없음 (모두 정상)';
+    el.className = 'k' + (t.length ? ' warnk' : '');
+  }
+
+  function load() {
+    stamp();
+    try {
+      fetch(API + '/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        paintEleven((d && d.elevenlabs) || {});
+        var sec = d && d.security;
+        paintAlerts(sec && typeof sec.alerts24h === 'number' ? sec.alerts24h : 0);
+        todayTask();
+      }).catch(function () { todayTask(); });
+    } catch (e) { todayTask(); }
+  }
+
+  function boot() {
+    if (!$('lmxCostWrap')) return;
+    paintCost();
+    paintDomains();
+    load();
+    setInterval(function () { try { stamp(); } catch (e) {} }, 60000);
+    setInterval(function () { try { load(); } catch (e) {} }, 180000);
+  }
+  /* ── '관리자로 열기' — 관제실이 한 번 받은 PIN으로 서버 토큰을 받아 그 사이트를 관리자로 엽니다.
+        토큰 발급(/ceo/session)이 아직 없는 서버면 예전처럼 그냥 열고, 사이트가 PIN을 묻습니다. ── */
+  var ADMIN_URLS = {
+    llano: 'https://llano.co.kr/#admin',
+    saju: 'https://myeongunsaju.com/saju/#admin',
+    shop: 'https://llanomarket.com/#admin'
+  };
+  /* 어드민 세션 토큰 — 관제실 PIN으로 한 번 받아 두고, 창을 닫을 때까지(만료 24시간) 다시 씁니다. */
+  var TOKKEY = 'ceo.tok.v1';
+  function tokGet() {
+    try {
+      var j = JSON.parse(sessionStorage.getItem(TOKKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return String(j.t);
+    } catch (e) { /* 무시 */ }
+    return '';
+  }
+  function tokSet(t, until) { try { sessionStorage.setItem(TOKKEY, JSON.stringify({ t: t, until: until || '' })); } catch (e) { /* 무시 */ } }
+  function tokClear() { try { sessionStorage.removeItem(TOKKEY); } catch (e) { /* 무시 */ } }
+  function openAdminSite(btn) {
+    var site = btn.getAttribute('data-lmx-admin') || 'llano';
+    var url = ADMIN_URLS[site] || ADMIN_URLS.llano;
+    var pin = '';
+    try { pin = String(sessionStorage.getItem('ceo.pin.v1') || ''); } catch (e0) { pin = ''; }
+    var win = null;
+    try { win = window.open('', '_blank'); } catch (e1) { win = null; }
+    function go(t) {
+      var u = t ? (url + '&admin_tok=' + encodeURIComponent(t)) : url;
+      try { if (win && !win.closed) win.location.href = u; else window.open(u, '_blank'); } catch (e2) { window.open(u, '_blank'); }
+    }
+    var cached = tokGet();
+    if (cached) { go(cached); return; }
+    if (!pin) { go(''); return; }
+    fetch(API + '/ceo/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pin, site: site }), cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        var t = (d && d.ok && d.token) ? String(d.token) : '';
+        if (t) tokSet(t, d.until || '');
+        else if (d && d.error === 'ADMIN_PIN') tokClear();
+        go(t);
+      })
+      .catch(function () { go(''); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-lmx-admin]') : null;
+    if (!b) return;
+    e.preventDefault();
+    openAdminSite(b);
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
 
     <div class="card bl-hero">
       <div class="bl-bh">
