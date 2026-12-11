@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211vr2';
+  var CSS_HREF = 'studio/studio.css?v=20261211vr3';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -74,10 +74,12 @@
 const WHO={
   male:{key:'male',name:'김도현 실장',full:'김도현 실장 · 라노 부동산 상담실',sub:'경매·NPL·토지 현장 22년',tag:'경매 · NPL · 토지',
         face:'studio/img/face_male.jpg',b64:'face_male',video:'studio/img/studio_male_560.mp4',poster:'studio/img/studio_male_poster.jpg',
-        greet:'김도현 실장이 응대합니다',voice:'male'},
+        greet:'김도현 실장이 응대합니다',voice:'male',
+        greetVoice:'안녕하세요, 라노 부동산 상담실 김도현 실장입니다. 궁금한 주소나 물건을 편하게 말씀해 주세요.'},
   female:{key:'female',name:'서지윤 실장',full:'서지윤 실장 · 라노 부동산 상담실',sub:'아파트·상가 권리분석 17년',tag:'아파트 · 상가 · 권리분석',
         face:'studio/img/face_female.jpg',b64:'face_female',video:'studio/img/studio_female_560.mp4',poster:'studio/img/studio_female_poster.jpg',
-        greet:'서지윤 실장이 응대합니다',voice:'female'}
+        greet:'서지윤 실장이 응대합니다',voice:'female',
+        greetVoice:'안녕하세요, 라노 부동산 상담실 서지윤 실장입니다. 궁금한 주소나 물건을 편하게 말씀해 주세요.'}
 };
 let who='male';
 function whoInfo(){ return WHO[who]||WHO.male; }
@@ -369,7 +371,7 @@ function renderA4(item){
   }).join('');
   return `<div class="a4"><div class="dh">
       <img src="studio/assets/logo_small.png" alt="LLANO">
-      <div class="r"><b>권리분석 리포트</b><span>2026.12.11 조회 · ${item.id.toUpperCase()}-2026-1211</span></div>
+      <div class="r"><b>권리분석 리포트</b><span>${stamp()} 조회 · ${item.id.toUpperCase()}-${stampNo()}</span></div>
     </div>
     <h1>${item.name}</h1>
     <div class="sub">${item.addr} · ${item.court} · ${item.bid}</div>
@@ -465,7 +467,7 @@ function makePdf(item){
     doc.addImage(window.__LLANO_IMG.logo,'PNG',M,11,38,7.85);
     doc.setFontSize(8.6); doc.setTextColor(COL.muted[0],COL.muted[1],COL.muted[2]);
     const t1='권리분석 리포트'; doc.text(t1,PW-M-doc.getTextWidth(t1),13.6);
-    const t2='2026.12.11 조회 · '+item.id.toUpperCase()+'-2026-1211';
+    const t2=stamp()+' 조회 · '+item.id.toUpperCase()+'-'+stampNo();
     doc.setFontSize(7.6); doc.setTextColor(150,163,156);
     doc.text(t2,PW-M-doc.getTextWidth(t2),18.4);
     doc.setDrawColor(COL.ink[0],COL.ink[1],COL.ink[2]); doc.setLineWidth(.7); doc.line(M,24,PW-M,24);
@@ -618,8 +620,8 @@ async function downloadReport(item){
     toast('리포트 파일을 만들고 있습니다…');
     await ensureLibs();
     const doc=makePdf(item);
-    const safe=(item.id==='land'?'용인처인구_천리975-1':(item.id==='gyeyang'?'인천계양_효성해링턴405':'서울강서_동양하우징304'));
-    doc.save(`라노_권리분석리포트_${safe}_20261211.pdf`);
+    const safe=(item.fileBase || (item.id==='land'?'용인처인구_천리975-1':(item.id==='gyeyang'?'인천계양_효성해링턴405':'서울강서_동양하우징304'))).replace(/[\\/:*?"<>|]/g,'_');
+    doc.save(`라노_권리분석리포트_${safe}_${stampNo()}.pdf`);
     toast('✅ A4 리포트(PDF)를 내려받았습니다');
   }catch(e){
     console.error(e);
@@ -662,7 +664,7 @@ function openPrint(item){
   .sig b{display:block;font-size:9.5px}.sig span{font-size:8px;color:#64748B}
   .ft{margin-top:12px;border-top:1px solid #E2E8F0;padding-top:5px;font-size:7.5px;color:#8A9A94}
   </style>
-  <div class="hd"><img src="${location.href.replace(/index\.html.*$/,'')}studio/assets/llano_logo_h.png"><div class="r">권리분석 리포트<br>2026.12.11 조회</div></div>
+  <div class="hd"><img src="${location.href.replace(/index\.html.*$/,'')}studio/assets/llano_logo_h.png"><div class="r">권리분석 리포트<br>${stamp()} 조회</div></div>
   <h1>${item.name}</h1><div class="sub">${item.addr} · ${item.court} · ${item.bid}</div>
   <div class="kpis">${r.kpis.map(k=>`<div class="kpi"><span>${k.l}</span><b>${k.v}</b></div>`).join('')}</div>
   ${body}
@@ -727,36 +729,14 @@ function think(){
 }
 function thinkEnd(){ clearInterval(thinkTimer); $$('.tsteps i').forEach(s=>s.classList.add('on')); }
 
-/* ---------- 음성 (TTS) ---------- */
-const synth = window.speechSynthesis || null;
-let voices=[];
-function loadVoices(){ if(synth) voices=synth.getVoices()||[]; }
-if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; }
-function pickVoice(g){
-  if(!voices.length) loadVoices();
-  const ko=voices.filter(v=>/ko(-|_)KR|Korean/i.test(v.lang||'')||/한국/i.test(v.name||''));
-  if(!ko.length) return null;
-  const female=/female|여성|Yuna|Sora|Heami|Google 한국의|SunHi/i, male=/male|남성|InJoon|Gook|Minho/i;
-  const hit=ko.find(v=> (g==='female'?female:male).test(v.name||''));
-  return hit||ko[0];
-}
+/* ---------- 음성 ----------
+   2026-12-11: 브라우저 기본 TTS(speechSynthesis)를 쓰지 않습니다. 목소리는 아래
+   실시간 음성 엔진(OpenAI Realtime WebRTC)이 맡고, 이 함수는 글자만 흘려보내는 자리입니다.
+   (실시간 연결이 끝내 안 되는 브라우저에서도 상담은 글자로 그대로 이어집니다.) */
 function speak(text, opts){
-  opts=opts||{};
-  if(!synth || opts.mute) return Promise.resolve();
-  try{
-    synth.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    const g=whoInfo().voice;
-    const v=pickVoice(g); if(v) u.voice=v;
-    u.lang='ko-KR'; u.rate = g==='female'?1.02:0.97; u.pitch = g==='female'?1.08:0.94;
-    speaking=true; touch();
-    return new Promise(res=>{
-      let done=false; const fin=()=>{ if(done) return; done=true; speaking=false; res(); };
-      u.onend=fin; u.onerror=fin;
-      setTimeout(fin, 1500+text.length*95);
-      synth.speak(u);
-    });
-  }catch(e){ speaking=false; return Promise.resolve(); }
+  opts = opts || {};
+  if(opts.mute) return Promise.resolve();
+  return Promise.resolve();
 }
 
 /* ---------- 말풍선 ---------- */
@@ -864,11 +844,7 @@ const SCRIPTS = {
   ]
 };
 
-let used=1; const LIMIT=2;
-function updateTrial(){
-  $('#trialNum').textContent = Math.min(used,LIMIT)+'/'+LIMIT;
-  $('#hintTrial').textContent = used>=LIMIT? '체험 종료 · 정회원은 무제한' : ('체험 '+Math.max(0,LIMIT-used)+'회 남음');
-}
+/* 하루 체험 횟수·관리자 표시는 실시간 음성 엔진(trialLeft / updateAdminUI)이 관리합니다. */
 
 /* ---------- 명령어 ---------- */
 function commandOf(t){
@@ -887,15 +863,22 @@ async function handleAsk(text){
     return;
   }
   if(cmd==='open'){ openStudio(); return; }
-  if(!isOpen()) openStudio();
-  if(used>=LIMIT){
+  if(!isOpen()) openStudio({noVoice:true});
+  /* 실시간 음성이 열려 있으면 글자도 같은 목소리로 답합니다. */
+  if(RT.on){
     addMe(text);
-    await say('여기까지가 1분 체험입니다. 정회원이시면 이 질문부터 바로 이어서 찾아 드리고 리포트도 계속 받으실 수 있습니다.', {mute:false});
+    if(!rtAskText(text)) toast('음성 연결이 잠시 끊겼습니다 · 마이크 버튼으로 다시 연결해 주세요');
+    return;
+  }
+  /* 실시간 음성이 없을 때의 글자 상담 — 하루 체험 횟수만 그대로 쭕니다. */
+  if(!ADMIN.on && trialLeft()<=0){
+    addMe(text);
+    await say('오늘 체험은 여기까지입니다. 👑 관리자 PIN을 넣으시면 제한 없이 이어서 조회해 드립니다.', {mute:true});
     addUpsell();
     return;
   }
   addMe(text);
-  used++; updateTrial();
+  trialUse(); updateTrial();
   const q=text.replace(/\s+/g,' ');
   let key=null;
   if(/(천리|용인.*처인|975)/.test(q) && !/시세|얼마/.test(q)) key='land';
@@ -926,7 +909,7 @@ async function handleAsk(text){
   addListing(item);
   await say(lines[lines.length-1]);
   setState('listen','다음 질문을 기다리고 있어요');
-  if(used>=LIMIT) addUpsell();
+  if(trialLeft()<=0) addUpsell();
 }
 
 /* ---------- 3D 스튜디오 열기 / 접기 ---------- */
@@ -946,14 +929,17 @@ function openStudio(opts){
   setState('listen','말씀을 기다리고 있어요');
   touch();
   if(opts.item){ selectItem(opts.item); updateHolo(opts.item); }
+  /* 실시간 음성 — 오브를 누른 그 클릭이 사용자 제스처라 마이크 권한을 바로 물을 수 있습니다. */
+  if(!opts.noVoice) setTimeout(()=>{ rtStart(); }, 180);
+  if(URL_HAS_ADMIN && !ADMIN.on) setTimeout(()=>openAdminPanel(true), 900);
 }
 function minimize(reason){
   if(!opened) return;
   opened=false;
+  rtStop();
   vr.classList.remove('on'); vr.setAttribute('aria-hidden','true');
   try { wrap.classList.remove('is-open'); } catch (e) {}
   document.body.style.overflow='';
-  try{ synth && synth.cancel(); }catch(e){}
   speaking=false;
   try{ stageEl.dataset.state='idle'; }catch(e){}
   if(reason==='auto') toast('20초 동안 입력이 없어 자동으로 들어갔습니다 · 부르시면 다시 나옵니다');
@@ -976,6 +962,8 @@ function paintCd(left){
 function tickIdle(){
   if(!opened) return;
   if(speaking) lastAct=Date.now();
+  /* 실시간 통화 중에는 자동으로 접지 않습니다(듣고 있는데 사라지면 안 되니까요). */
+  if(RT.on) lastAct=Date.now();
   const md=$('#modal');
   if(md && md.classList.contains('on')){ lastAct=Date.now(); return; }
   const left=Math.max(0, IDLE_MS-(Date.now()-lastAct));
@@ -1007,10 +995,14 @@ function updateHolo(item){
   if(k[0]) h('#hInv',k[0].v);
   if(k[1]) h('#hRet',k[1].v);
   if(k[2]) h('#hMax',k[2].v);
+  /* 실장이 실제 조회한 물건은 항목 이름도 달라집니다(실투자금 → 최저가 등). */
+  const labs=$$('#holo .holo-r span');
+  k.forEach((x,i)=>{ if(labs[i]) labs[i].textContent=x.l; });
 }
 function setWho(k, opts){
   opts=opts||{};
   if(!WHO[k]) return;
+  const changed = (who!==k);
   who=k;
   const W=whoInfo();
   $$('#whoSwitch button').forEach(b=>b.classList.toggle('on', b.dataset.who===k));
@@ -1024,6 +1016,7 @@ function setWho(k, opts){
   selectItem(current);
   updateHolo(current);
   touch();
+  if(changed && RT.on) rtRestart();   /* 목소리는 세션 중에 바꿀 수 없어 새 실장으로 다시 연결합니다 */
   if(!opts.silent) toast(W.name+'으로 바뀌었습니다 · '+(k==='female'?'아파트·상가 권리분석':'경매·NPL·토지'));
 }
 
@@ -1049,6 +1042,701 @@ function initThread(){
   liveSub('다만 임차인 보증금 1억 8,000만 원에 HUG 말소 확약이 걸려 있어 확약서 원문 확인이 꼭 필요합니다.',false);
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   실시간 음성 엔진 — OpenAI Realtime (WebRTC) · 2026-12-11
+   · 말하는 즉시 알아듣고 바로 답합니다(브라우저 음성인식의 '인터발' 없음).
+     llano-api /ai/realtime-session 이 짧은 토큰(ek_…)만 발급하고, 음성은
+     브라우저 ↔ OpenAI WebRTC 로 직접 오갑니다. 키는 브라우저로 나가지 않습니다.
+   · 목소리는 서버가 정합니다 — 김도현 cedar(중저음) / 서지윤 coral(나긋함), 속도 1.08.
+   · 주소를 말하면 lookup_address 도구 → 라노 /lookup 실제 조회 → 카드·A4 리포트.
+   · 관리자(?admin=1 + PIN)는 체험 제한·정회원 잠금 없이 무제한.
+   ══════════════════════════════════════════════════════════════════════ */
+function apiBase(){
+  try{
+    const v=(window.LLANO_API_BASE || (window.localStorage && localStorage.getItem('llanoApiBase')) || '').toString().trim();
+    return (v || 'https://llano-api.djh22321.workers.dev').replace(/\/+$/,'');
+  }catch(e){ return 'https://llano-api.djh22321.workers.dev'; }
+}
+const ADM_KEY='llano_studio_admin';
+const URL_HAS_ADMIN=(function(){
+  try{ return /[?&]admin=1(&|$)/.test(location.search) || /[?&]admin=1$/.test(location.hash); }catch(e){ return false; }
+})();
+const ADMIN={ on:false, pin:'' };
+const RT={
+  on:false, connecting:false, mode:'', pc:null, dc:null, mic:null, audio:null,
+  token:'', model:'', voice:'', host:'', limits:{maxSeconds:180,maxTurns:4,trial:true},
+  turns:0, timer:null, asstEl:null, asstText:'', speaking:false, micMuted:false,
+  lastErr:'', userSpoke:false, greeted:false, pending:0, active:false
+};
+
+/* ---------- 하루 체험 (새로고침해도 2회) ---------- */
+function trialDay(){ try{ return new Date().toISOString().slice(0,10); }catch(e){ return 'x'; } }
+function trialUsed(){
+  try{ const o=JSON.parse(localStorage.getItem('llano_studio_trial')||'{}'); return o.day===trialDay()?(Number(o.used)||0):0; }catch(e){ return 0; }
+}
+function trialUse(){
+  try{ localStorage.setItem('llano_studio_trial', JSON.stringify({day:trialDay(), used:trialUsed()+1})); }catch(e){}
+}
+function trialLeft(){ return Math.max(0, 2-trialUsed()); }
+
+/* ---------- 관리자 (PIN 인증) ---------- */
+function adminLoad(){
+  try{
+    const raw=sessionStorage.getItem(ADM_KEY);
+    if(raw){ const o=JSON.parse(raw); if(o && o.pin){ ADMIN.on=true; ADMIN.pin=String(o.pin); } }
+  }catch(e){}
+}
+function adminSave(pin){ try{ sessionStorage.setItem(ADM_KEY, JSON.stringify({pin:String(pin||'')})); }catch(e){} }
+function adminClear(){ try{ sessionStorage.removeItem(ADM_KEY); }catch(e){} }
+/* 관제실(ceo)을 이 탭에서 이미 열어 둔 경우, 그 세션의 PIN으로 바로 인증할 수 있습니다.
+   같은 llano.co.kr 출처의 sessionStorage 키 `ceo.pin.v1` — 값을 화면에 보여 주지 않고 확인에만 씁니다. */
+function consolePin(){ try{ return String(sessionStorage.getItem('ceo.pin.v1')||'').trim(); }catch(e){ return ''; } }
+async function adminVerify(pin){
+  const p=String(pin||'').trim();
+  if(!p) return { ok:false, message:'PIN을 넣어 주세요.' };
+  try{
+    const res=await fetch(apiBase()+'/ai/realtime-session',{
+      method:'POST', cache:'no-store',
+      headers:{ 'Content-Type':'application/json', 'X-Admin-Pin':p },
+      body:JSON.stringify({ site:'llano', plan:'admin', studio:true, host:whoInfo().name.replace(' 실장',''), contextText:'관리자 PIN 확인' })
+    });
+    const j=await res.json().catch(()=>({}));
+    if(j && j.ok) return { ok:true };
+    return { ok:false, message:(j && (j.message || j.error))==='ADMIN_PIN' ? 'PIN이 맞지 않습니다.' : ((j && j.message) || 'PIN을 확인하지 못했습니다.') };
+  }catch(e){ return { ok:false, message:'서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.' }; }
+}
+function setAdmin(on, pin){
+  ADMIN.on=!!on; ADMIN.pin=on?String(pin||''):'';
+  if(on) adminSave(ADMIN.pin); else adminClear();
+  updateAdminUI();
+}
+function updateAdminUI(){
+  const btn=$('#adminBtn'), chip=$('#trialChip'), badge=$('#adminBadge');
+  if(btn){ btn.classList.toggle('on', ADMIN.on); btn.setAttribute('aria-pressed',String(ADMIN.on)); }
+  if(chip) chip.style.display = ADMIN.on ? 'none' : '';
+  if(badge) badge.style.display = ADMIN.on ? '' : 'none';
+  const hint=$('#hintTrial');
+  if(hint && ADMIN.on) hint.textContent='👑 관리자 무제한 · 제한 없이 조회·음성·PDF';
+  else if(hint) hint.textContent = trialLeft()>0 ? ('오늘 체험 '+trialLeft()+'회 남음') : '오늘 체험 종료 · 관리자 PIN으로 무제한';
+}
+function updateTrial(){
+  const n=$('#trialNum'); if(n) n.textContent=Math.min(trialUsed(),2)+'/2';
+  updateAdminUI();
+}
+function openAdminPanel(open){
+  const p=$('#adminPanel'); if(!p) return;
+  p.hidden = open===false;
+  if(open!==false){ const i=$('#adminPin'); if(i){ i.value=''; setTimeout(()=>{ try{ i.focus(); }catch(e){} },60); } }
+  const m=$('#adminMsg'); if(m && open!==false) m.textContent='';
+}
+function injectAdminUI(){
+  const tools=$('.st-tools'), vrBox=$('#vr');
+  if(!tools || !vrBox) return;
+  const box=document.createElement('div');
+  box.className='admbox';
+  box.innerHTML='<button class="admtog" id="adminBtn" aria-pressed="false" title="관리자 무제한 (동호님 전용)"><span>👑</span> 관리자</button>';
+  tools.insertBefore(box, tools.firstChild);
+  const panel=document.createElement('div');
+  panel.className='admpanel'; panel.id='adminPanel'; panel.hidden=true;
+  panel.innerHTML='<b>👑 관리자 무제한</b>'
+    +'<span>관제실과 같은 관리자 PIN을 넣으면 1분 체험 제한·정회원 잠금 없이 음성·조회·PDF를 모두 쓰십니다.</span>'
+    +'<div class="row"><input id="adminPin" type="password" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="관리자 PIN"><button id="adminOk">확인</button><button id="adminCancel">취소</button></div>'
+    +'<em id="adminMsg"></em>';
+  vrBox.appendChild(panel);
+  const badge=document.createElement('span');
+  badge.className='admchip'; badge.id='adminBadge'; badge.style.display='none';
+  badge.textContent='👑 관리자 무제한';
+  const head=$('.chat-head'); if(head) head.appendChild(badge);
+  const btn=$('#adminBtn');
+  if(btn) btn.onclick=async()=>{
+    if(ADMIN.on){ setAdmin(false); toast('관리자 모드를 껐습니다 · 1분 체험으로 돌아갑니다'); if(RT.on) rtRestart(); return; }
+    /* 관제실을 이 탭에서 열어 둔 상태라면 그 PIN으로 바로 인증합니다 — 눌러서 바로 무제한. */
+    const cp=consolePin();
+    if(cp){
+      toast('관제실 PIN으로 확인하고 있습니다…');
+      const r=await adminVerify(cp);
+      if(r.ok){ setAdmin(true, cp); toast('👑 관리자 무제한 — 제한 없이 사용합니다'); if(RT.on) rtRestart(); return; }
+    }
+    openAdminPanel(true);
+  };
+  const ok=$('#adminOk'), cancel=$('#adminCancel'), input=$('#adminPin');
+  if(cancel) cancel.onclick=()=>openAdminPanel(false);
+  if(ok) ok.onclick=async()=>{
+    const m=$('#adminMsg'); if(m) m.textContent='확인 중…';
+    const r=await adminVerify(input?input.value:'');
+    if(r.ok){
+      setAdmin(true, input?input.value:'');
+      openAdminPanel(false);
+      toast('👑 관리자 무제한 — 제한 없이 사용합니다');
+      if(RT.on) rtRestart();
+    } else if(m) m.textContent='❌ '+r.message;
+  };
+  if(input) input.addEventListener('keydown',e=>{ if(e.key==='Enter' && ok) ok.click(); });
+}
+
+/* ---------- 세션 만들기 ---------- */
+function rtContextText(){
+  const it=current||{};
+  const out=[];
+  out.push('페이지: 라노 부동산 3D 버추얼 스튜디오 (llano.co.kr)');
+  out.push('지금 응대하는 실장: '+whoInfo().name+' ('+whoInfo().sub+')');
+  out.push('화면 오른쪽에 떠 있는 리포트: '+(it.name||'없음')+' / '+(it.addr||''));
+  if(it.kpi && it.kpi.length) out.push('화면 핵심 숫자: '+it.kpi.map(k=>k.l+' '+k.v).join(' · '));
+  out.push('이용자: '+(ADMIN.on?'관리자(무제한)':'무료 방문자(1분 체험)'));
+  out.push('주소를 말하면 lookup_address 도구로 실제 조회한 뒤 그 값만 말한다.');
+  return out.join('\n');
+}
+async function rtSession(){
+  const plan=ADMIN.on?'admin':'guest';
+  const headers={'Content-Type':'application/json'};
+  if(ADMIN.on) headers['X-Admin-Pin']=ADMIN.pin;
+  const res=await fetch(apiBase()+'/ai/realtime-session',{
+    method:'POST', cache:'no-store', headers:headers,
+    body:JSON.stringify({
+      site:'llano', plan:plan, studio:true, host:whoInfo().name.replace(' 실장',''),
+      greeting: whoInfo().greetVoice,
+      contextText: rtContextText()
+    })
+  });
+  const j=await res.json().catch(()=>({}));
+  if(!j || !j.ok || !j.clientSecret || !j.clientSecret.value){
+    const err=new Error((j && (j.error||j.message)) || ('HTTP '+res.status));
+    err.status=res.status; err.payload=j;
+    if(res.status===401) ADMIN.on=false, adminClear(), updateAdminUI();
+    throw err;
+  }
+  RT.token=j.clientSecret.value;
+  RT.model=j.model || 'gpt-realtime';
+  RT.voice=j.voice || '';
+  RT.host=j.host || '';
+  RT.limits=j.limits || {maxSeconds:180,maxTurns:4,trial:true};
+  return j;
+}
+
+/* ---------- WebRTC 연결 ---------- */
+function rtSupported(){ return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function rtWaitIce(pc, ms){
+  return new Promise(res=>{
+    let done=false;
+    const fin=()=>{ if(done) return; done=true; try{ pc.removeEventListener('icegatheringstatechange',chk); }catch(e){} res(); };
+    const chk=()=>{ if(pc.iceGatheringState==='complete') fin(); };
+    try{ pc.addEventListener('icegatheringstatechange',chk); }catch(e){}
+    setTimeout(fin, ms||2200);
+  });
+}
+function rtSend(obj){
+  try{ if(RT.dc && RT.dc.readyState==='open'){ RT.dc.send(JSON.stringify(obj)); return true; } }catch(e){}
+  return false;
+}
+/* 답변 요청 — 앞 답변이 아직 말하는 중이면 취소하고 새로 시작합니다(서버가 '이미 응답 중'으로 거절하는 것을 막습니다). */
+function rtRespond(instructions){
+  const body={ output_modalities:['audio'] };
+  if(instructions) body.instructions=instructions;
+  const send=()=>rtSend({ type:'response.create', response:body });
+  if(RT.active){ try{ rtSend({type:'response.cancel'}); }catch(e){} RT.active=false; setTimeout(send, 280); }
+  else send();
+}
+async function rtWebrtc(){
+  RT.pc=new window.RTCPeerConnection({
+    iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]
+  });
+  RT.audio=document.createElement('audio');
+  RT.audio.autoplay=true; RT.audio.setAttribute('playsinline',''); RT.audio.style.display='none';
+  wrap.appendChild(RT.audio);
+  RT.pc.ontrack=(ev)=>{
+    try{ RT.audio.srcObject=ev.streams[0]; const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+  };
+  RT.pc.onconnectionstatechange=()=>{
+    const st=RT.pc && RT.pc.connectionState;
+    if(st==='failed' && RT.on) rtFail('음성 연결이 끊어졌습니다. 마이크를 한 번 더 눌러 주세요.');
+  };
+  try{
+    RT.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    RT.mic.getAudioTracks().forEach(t=>{ try{ t.contentHint='speech'; }catch(e){} RT.pc.addTrack(t, RT.mic); });
+  }catch(e){
+    RT.micOk=false; RT.lastErr='mic:'+String((e&&e.name)||e);
+  }
+  try{ if(!RT.pc.getTransceivers().length) RT.pc.addTransceiver('audio',{direction:'sendrecv'}); }catch(e){}
+  RT.dc=RT.pc.createDataChannel('oai-events');
+  RT.dc.addEventListener('message',e=>{ let ev=null; try{ ev=JSON.parse(e.data); }catch(err){ return; } rtEvent(ev); });
+  RT.dc.addEventListener('open',()=>{ RT.mode='webrtc'; rtOpened(); });
+  RT.dc.addEventListener('close',()=>{ if(RT.on && RT.mode==='webrtc') rtFail('음성 세션이 닫혔습니다. 마이크를 다시 눌러 주세요.'); });
+  const offer=await RT.pc.createOffer();
+  await RT.pc.setLocalDescription(offer);
+  await rtWaitIce(RT.pc,2200);
+  const sdp=(RT.pc.localDescription && RT.pc.localDescription.sdp) || offer.sdp;
+  if(!/a=candidate:/.test(sdp)) throw new Error('no-ice');
+  let res=null;
+  try{
+    res=await fetch('https://api.openai.com/v1/realtime/calls',{
+      method:'POST', body:sdp,
+      headers:{ Authorization:'Bearer '+RT.token, 'Content-Type':'application/sdp' }
+    });
+  }catch(e){ res=null; }
+  if(!res || !res.ok){
+    res=await fetch(apiBase()+'/ai/realtime-sdp',{
+      method:'POST', body:sdp,
+      headers:{ 'Content-Type':'application/sdp', 'X-RT-Token':RT.token }
+    });
+  }
+  if(!res || !res.ok) throw new Error('sdp-'+(res?res.status:'net'));
+  await RT.pc.setRemoteDescription({type:'answer', sdp:await res.text()});
+  await new Promise((resolve,reject)=>{
+    const t0=Date.now();
+    const tick=()=>{
+      if(RT.dc && RT.dc.readyState==='open') return resolve();
+      if(Date.now()-t0>4000) return reject(new Error('dc-timeout'));
+      setTimeout(tick,120);
+    };
+    tick();
+  });
+}
+
+async function rtStart(opts){
+  opts=opts||{};
+  if(RT.on || RT.connecting) return RT.on;
+  if(!rtSupported()){ rtNoVoiceNote(); return false; }
+  if(!ADMIN.on && trialLeft()<=0){
+    addSys('🎙️ 오늘 음성 체험을 모두 쓰셨습니다');
+    await say('오늘 음성 체험은 여기까지입니다. 관리자 PIN을 넣으시면 제한 없이 이어서 상담해 드립니다. 화면 위 👑 관리자 버튼을 눌러 주세요.');
+    setState('listen','체험 종료 · 관리자 PIN으로 무제한');
+    return false;
+  }
+  RT.connecting=true; RT.lastErr=''; RT.turns=0; RT.greeted=false; RT.userSpoke=false;
+  setState('listen','실시간 음성에 연결하고 있습니다…');
+  try{
+    await rtSession();
+    try{ await rtWebrtc(); }catch(e){ RT.lastErr=String((e&&e.message)||e); rtTeardown(); }
+    if(!RT.dc || RT.dc.readyState!=='open'){
+      try{ await new Promise(r=>setTimeout(r,500)); await rtSession(); await rtWebrtc(); }
+      catch(e){ RT.lastErr=String((e&&e.message)||e); rtTeardown(); throw e; }
+    }
+    RT.on=true;
+    if(!ADMIN.on) trialUse();
+    updateTrial();
+    return true;
+  }catch(e){
+    RT.on=false;
+    const why=String((e&&e.message)||e);
+    console.warn('[studio] 실시간 음성 연결 실패:', why, RT.lastErr);
+    rtNoVoiceNote(why);
+    return false;
+  }finally{
+    RT.connecting=false;
+  }
+}
+function rtNoVoiceNote(why){
+  const msg = /mic:/.test(RT.lastErr||'') || /NotAllowed/i.test(why||'') || /Permission/i.test(why||'')
+    ? '마이크 권한이 막혀 있어요. 주소창 옆 자물쇠에서 마이크를 허용하시면 전화처럼 대화할 수 있습니다. 지금은 아래 입력창에 글로 물어보셔도 똑같이 답해 드립니다.'
+    : '실시간 음성을 열지 못했습니다. 아래 입력창에 글로 물어보시면 그대로 상담해 드립니다.';
+  addSys('🎙️ '+msg);
+  setState('listen','글자로 상담할 수 있습니다');
+  const hf=$('#hfToggle'); if(hf){ hf.classList.remove('on'); hf.textContent='🎧 실시간 음성 켜기'; }
+}
+function rtOpened(){
+  RT.on=true;
+  const hf=$('#hfToggle'); if(hf){ hf.classList.add('on'); hf.textContent='🎧 실시간 음성 켜짐'; }
+  const mic=$('#mic'); if(mic) mic.classList.remove('rec');
+  setState('listen','듣는 중… 말씀하세요');
+  RT.startedAt=Date.now();
+  clearTimeout(RT.timer);
+  if(RT.limits && RT.limits.maxSeconds>0){
+    RT.timer=setTimeout(()=>rtEndTrial('time'), RT.limits.maxSeconds*1000);
+  }
+  addSys('🎙️ 실시간 음성 연결 · '+whoInfo().name+(RT.voice?' · 음성 '+RT.voice:'')+(RT.limits&&RT.limits.trial?'':' · 무제한'));
+  rtGreet();
+}
+function rtGreet(){
+  const g=whoInfo().greetVoice;
+  rtRespond('통화가 연결되었습니다. 다음 문장을 그대로, 다정하고 또렷하게 말하세요: "'+g+'" 그 뒤 아무 말도 덧붙이지 말고 기다리세요.');
+}
+function rtAskText(text){
+  const t=String(text||'').trim(); if(!t) return false;
+  const a=rtSend({ type:'conversation.item.create', item:{ type:'message', role:'user', content:[{ type:'input_text', text:t }] } });
+  RT.userSpoke=true;
+  if(!a) return false;
+  rtRespond('');
+  return true;
+}
+function rtMuteMic(mute){
+  RT.micMuted=!!mute;
+  try{ if(RT.mic) RT.mic.getAudioTracks().forEach(t=>{ t.enabled=!RT.micMuted; }); }catch(e){}
+  const mic=$('#mic'); if(mic) mic.classList.toggle('muted',RT.micMuted);
+  setState(RT.micMuted?'listen':'listen', RT.micMuted?'마이크를 잠깐 껐습니다':'듣는 중… 말씀하세요');
+}
+function rtStop(){
+  clearTimeout(RT.timer); RT.timer=null;
+  try{ if(RT.on) rtSend({type:'response.cancel'}); }catch(e){}
+  rtTeardown();
+  RT.on=false; RT.speaking=false; speaking=false;
+  const hf=$('#hfToggle'); if(hf){ hf.classList.remove('on'); hf.textContent='🎧 실시간 음성 켜기'; }
+  const mic=$('#mic'); if(mic) mic.classList.remove('rec','muted');
+}
+function rtRestart(){
+  rtStop();
+  setTimeout(()=>{ if(opened) rtStart(); }, 300);
+}
+function rtTeardown(){
+  try{ if(RT.dc) RT.dc.close(); }catch(e){}
+  try{ if(RT.pc) RT.pc.close(); }catch(e){}
+  try{ if(RT.mic) RT.mic.getTracks().forEach(t=>t.stop()); }catch(e){}
+  try{ if(RT.audio){ RT.audio.pause(); RT.audio.srcObject=null; if(RT.audio.parentNode) RT.audio.parentNode.removeChild(RT.audio); } }catch(e){}
+  RT.dc=null; RT.pc=null; RT.mic=null; RT.audio=null; RT.mode='';
+}
+function rtFail(msg){
+  const why=RT.lastErr||'';
+  rtStop();
+  setState('listen', msg||'음성 연결이 끊어졌습니니다');
+  if(why) addSys('음성 연결 오류: '+why);
+}
+function rtEndTrial(reason){
+  rtStop();
+  addSys('🎙️ 1분 체험 종료');
+  say('여기까지가 1분 체험입니다. 관리자 PIN을 넣으시면 이 질문부터 바로 이어서 드리고, 조회한 리포트도 계속 받으실 수 있습니다.',{mute:true}).then(()=>{ addUpsell(); });
+  setState('listen','체험 종료 · 관리자 PIN으로 무제한');
+}
+
+/* ---------- 이벤트 (OpenAI Realtime) ---------- */
+function rtBubble(){
+  const t=$('#thread'); if(!t) return null;
+  const row=document.createElement('div'); row.className='row';
+  row.innerHTML='<div class="av"><img src="'+whoInfo().face+'" alt=""></div><div class="bub"><span class="tw"></span></div>';
+  t.appendChild(row); scrollThread(); touch();
+  return $('.tw',row);
+}
+function rtPaintSub(el, text){
+  const box=$('#liveSub'); if(!box) return;
+  const ph=$('.ph',box); if(ph) ph.remove();
+  let line=box.querySelector('.sl.rt-live');
+  if(!line){
+    if(el===null) return;
+    line=document.createElement('div'); line.className='sl rt-live';
+    const b=document.createElement('b'); b.textContent=whoInfo().name.replace(' 실장','');
+    line.appendChild(b); line.appendChild(document.createTextNode(''));
+    box.appendChild(line);
+    while(box.children.length>5) box.removeChild(box.firstChild);
+  }
+  if(typeof text==='string') line.lastChild.nodeValue=text;
+  box.scrollTop=box.scrollHeight;
+}
+function rtEvent(ev){
+  const t=ev && ev.type; if(!t) return;
+  if(t==='error'){
+    const er=(ev.error||{}); RT.lastErr=String(er.message||er.code||'');
+    console.warn('[studio rt] error:', RT.lastErr);
+    if(er.code==='invalid_api_key' || er.code==='unauthorized') rtFail('음성 세션이 만료됐습니다. 다시 연결해 드릴게요.');
+    return;
+  }
+  if(t==='input_audio_buffer.speech_started'){
+    if(RT.speaking){
+      try{ if(RT.audio) RT.audio.muted=true; }catch(e){}
+      RT.speaking=false; speaking=false;
+    }
+    setState('listen','듣고 있어요…');
+    return;
+  }
+  if(t==='input_audio_buffer.speech_stopped'){ setState('think','생각하고 있습니다…'); return; }
+  if(t==='conversation.item.input_audio_transcription.completed'){
+    const txt=String(ev.transcript||'').trim();
+    if(txt){ addMe(txt); RT.userSpoke=true; }
+    return;
+  }
+  if(t==='response.created'){
+    try{ if(RT.audio){ RT.audio.muted=false; const p=RT.audio.play(); if(p&&p.catch) p.catch(()=>{}); } }catch(e){}
+    RT.active=true;
+    RT.asstText='';
+    RT.asstEl=rtBubble();
+    RT.speaking=true; speaking=true; touch();
+    setState('speak','말하고 있습니다');
+    rtPaintSub(document.createElement('div'), '');
+    return;
+  }
+  if(t==='response.output_audio_transcript.delta' || t==='response.audio_transcript.delta'){
+    RT.asstText+=String(ev.delta||'');
+    if(RT.asstEl) RT.asstEl.textContent=RT.asstText;
+    rtPaintSub(document.createElement('div'), RT.asstText.slice(-220));
+    return;
+  }
+  if(t==='response.output_audio_transcript.done' || t==='response.audio_transcript.done'){
+    if(ev.transcript) RT.asstText=String(ev.transcript);
+    if(RT.asstEl) RT.asstEl.textContent=RT.asstText;
+    return;
+  }
+  if(t==='response.done'){ rtDone(ev); return; }
+}
+function rtDone(ev){
+  const r=(ev&&ev.response)||{};
+  RT.active=false;
+  RT.speaking=false; speaking=false;
+  if(RT.audio){ try{ RT.audio.muted=false; }catch(e){} }
+  const outputs=Array.isArray(r.output)?r.output:[];
+  const calls=outputs.filter(o=>o && o.type==='function_call');
+  if(calls.length){
+    /* 도구를 부를 때 만든 빈 말풍선은 지우고, 조회 카드만 남깁니다. */
+    if(RT.asstEl && !RT.asstText){
+      const row=RT.asstEl.closest?RT.asstEl.closest('.row'):null;
+      if(row&&row.parentNode) row.parentNode.removeChild(row);
+    }
+    RT.asstEl=null;
+    rtRunCalls(calls); return;
+  }
+  if(RT.asstEl && !RT.asstText){
+    const row=RT.asstEl.closest?RT.asstEl.closest('.row'):null;
+    if(row&&row.parentNode) row.parentNode.removeChild(row);
+  }
+  RT.asstEl=null;
+  if(RT.userSpoke && (r.status||'')==='completed'){
+    RT.turns++;
+    RT.userSpoke=false;
+    if(RT.limits && RT.limits.trial && RT.limits.maxTurns && RT.turns>=RT.limits.maxTurns){ rtEndTrial('turns'); return; }
+  }
+  if(RT.on) setState('listen','듣는 중… 말씀하세요');
+}
+async function rtRunCalls(calls){
+  RT.pending=calls.length;
+  think();
+  setState('think','실제 자료를 조회하고 있습니다…');
+  const outs=[];
+  for(const c of calls){
+    let args={};
+    try{ args=JSON.parse(c.arguments||'{}'); }catch(e){ args={}; }
+    let out;
+    if(c.name==='lookup_address') out=await rtLookup(String(args.address||''));
+    else out={ ok:false, error:'unknown_tool' };
+    outs.push({ call_id:c.call_id, output:JSON.stringify(out) });
+  }
+  thinkEnd();
+  RT.pending=0;
+  outs.forEach(o=>rtSend({ type:'conversation.item.create', item:{ type:'function_call_output', call_id:o.call_id, output:o.output } }));
+  rtRespond('방금 도구가 돌려준 실제 조회 결과만 근거로 두세 문장으로 말하세요. 화면 오른쪽에 A4 리포트 카드가 함께 떴다는 것을 한 번만 알려 주고, 없는 숫자는 지어내지 마세요.');
+}
+
+/* ---------- 실제 조회 (/lookup) ---------- */
+async function rtLookup(addrIn){
+  const addr=String(addrIn||'').trim();
+  if(!addr) return { ok:false, message:'주소를 듣지 못했습니다. 다시 한 번 말씀해 달라고 하세요.' };
+  setState('think','“'+addr+'” 실제 자료를 조회하고 있습니다…');
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const timer=setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(e){} }, 16000);
+  try{
+    const res=await fetch(apiBase()+'/lookup?addr='+encodeURIComponent(addr)+'&months=6',{
+      headers:{Accept:'application/json'}, cache:'no-store', signal: ctl?ctl.signal:undefined
+    });
+    clearTimeout(timer);
+    const j=await res.json().catch(()=>null);
+    if(!j) return { ok:false, message:'조회 서버가 응답하지 않았습니다. 잠시 뒤 다시 말해 달라고 하세요.' };
+    if(j.ok!==true){
+      addSys('🔎 “'+addr+'” 조회 결과 없음 — '+(j.reason||'주소 확인 실패'));
+      return { ok:false, 주소:addr, 이유:j.reason||'주소를 확인하지 못했습니다', 안내:'시·군·구까지 함께 말해 달라고 정중히 부탁하세요.' };
+    }
+    const item=itemFromLookup(j, addr);
+    ITEMS[item.id]=item;
+    selectItem(item);
+    addListing(item);
+    updateHolo(item);
+    liveSub(item.name+' · '+item.addr, false);
+    addSys('🔎 실제 조회 완료 · '+item.addr+' (라노 /lookup '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+')');
+    return lookupBrief(j, item, addr);
+  }catch(e){
+    clearTimeout(timer);
+    console.warn('[studio] lookup 실패', e);
+    addSys('🔎 조회 지연 — “'+addr+'” 자료를 받지 못했습니다');
+    return { ok:false, 주소:addr, 이유:'조회가 지연되었습니다', 안내:'주소를 다시 한 번, 시·군·구까지 함께 말해 달라고 하세요.' };
+  }
+}
+
+/* ---------- 숫자·자료 → 카드·리포트 ---------- */
+let liveSeq=0;
+function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+/* 조회일 표기 — 리포트의 머리글·파일에 실제 오늘 날짜가 찍히도록 */
+function stamp(){ const d=new Date(); return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(); }
+function stampNo(){ const d=new Date(); return String(d.getFullYear())+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
+function wonK(v){
+  const n=Math.round(Number(v)||0); if(!n) return '—';
+  const eok=Math.floor(n/1e8), man=Math.round((n%1e8)/1e4);
+  if(eok && man) return comma(eok)+'억 '+comma(man)+'만';
+  if(eok) return comma(eok)+'억';
+  if(man) return comma(man)+'만';
+  return comma(Math.round(n/1e3))+'천';
+}
+function wonFull(v){ const n=Math.round(Number(v)||0); return n?comma(n)+'원':'—'; }
+function fmtDate(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));
+  return m? (Number(m[1])+'.'+Number(m[2])+'.'+Number(m[3])) : String(s||'');
+}
+function ddayOf(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));
+  if(!m) return '';
+  const d=new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+  const t=new Date(); t.setHours(0,0,0,0);
+  const diff=Math.round((d-t)/86400000);
+  return diff>=0? 'D-'+diff : 'D+'+Math.abs(diff);
+}
+function tradeBest(j){
+  const t=(j&&j.trades)||{};
+  const order=['apt','rh','offi','land','nrg'];
+  for(const k of order){
+    const g=t[k];
+    if(g && g.ok && Number(g.median)) return { key:k, label:g.label||k, v:Number(g.median), count:g.count||0, perPyeong:Number(g.perPyeong)||0, avg:Number(g.avg)||0 };
+  }
+  return null;
+}
+function itemFromLookup(j, asked){
+  const geo=j.geo||{}, b=j.bldg||{};
+  const au=(j.auction && j.auction.detail)||null;
+  const on=(j.onbid && j.onbid.ok && j.onbid.items && j.onbid.items[0])||null;
+  const ap=j.aiAppraisal||{}, tr=tradeBest(j);
+  const addr=(j.resolved && j.resolved.jibunAddr) || b.platPlc
+    || [geo.sido&&geo.sido.name, geo.sigungu&&geo.sigungu.name, geo.dong, geo.jibun].filter(Boolean).join(' ')
+    || asked;
+  const bname=b.ok && b.name ? (b.ambiguous ? String(b.name).split(' · ')[0]+' 외 '+(b.buildingCount||1)+'동' : String(b.name)) : '';
+  const useLabel=(au&&au.use) || b.mainPurps || (tr&&tr.key==='land'?'토지':'') || b.purpsKind || '';
+  const name=bname || ((au&&au.addr) ? String(au.addr).replace(/,.*$/,'') : (addr+' '+(useLabel||'부동산')));
+  const area=Number((au&&(au.landArea||au.bldArea))||b.totArea||0);
+  const areaTxt=area? (comma(Math.round(area))+'㎡'+(au&&au.use==='토지'||/토지|임야|답|전|대지/.test(useLabel)? ' ('+comma(Math.round(area/3.3058))+'평)':'')) : '';
+  const id='LV'+(++liveSeq);
+  const kind=(au? '경매 · '+(au.use||'부동산') : (b.ok? '건축물 · '+(b.mainPurps||b.purpsKind||'건물') : '토지 · '+(useLabel||'필지')));
+  const court=au? ((au.court||'')+' '+(au.caseNo||'')).trim() : (on? ('온비드 공매 '+(on.manageNo||on.noticeNo||'')).trim() : '진행 중인 경매·공매 없음');
+  const bid=au? (fmtDate(au.bidDate)+' '+(au.bidTime||'')+(au.fails?(' · '+au.fails+'회 유찰'):'')) : (on? ('입찰마감 '+fmtDate(on.closeDate||on.bidEnd||'')) : '경매·공매 일정 없음');
+  const dd=au? ddayOf(au.bidDate) : '';
+
+  /* 핵심 숫자 — 있는 것만, 라벨도 그대로 */
+  const kpi=[];
+  if(au){
+    kpi.push({l:'최저가', v:wonK(au.low)});
+    kpi.push({l: tr?'시세 대비':'감정가', v:(tr? comma(Math.round((1-au.low/tr.v)*100))+'% 낮음':wonK(au.appraisal)), hi:1});
+    kpi.push({l:'AI 추정가', v:wonK(ap.total), gold:1});
+  }else{
+    kpi.push({l:'AI 추정가', v:wonK(ap.total), gold:1});
+    kpi.push({l:'중위 실거래', v:(tr? wonK(tr.v):'—'), hi:1});
+    kpi.push({l:'평당', v:(ap.perPyeong? wonK(ap.perPyeong)+'원':(tr&&tr.perPyeong? wonK(tr.perPyeong)+'원':'—'))});
+  }
+  const rows=[];
+  if(b.ok) rows.push(['건축물', (bname||'—')+(b.useAprDay?(' · 사용승인 '+fmtDate(String(b.useAprDay).replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3'))):'')]);
+  else rows.push(['건축물', '건축물대장에 등록된 건물 없음(토지)'+(useLabel?(' · '+useLabel):'')]);
+  if(areaTxt) rows.push(['면적·용도', areaTxt+(useLabel?(' · '+useLabel):'')]);
+  if(au) rows.push(['경매', (au.court||'')+' '+(au.caseNo||'')+' · 감정 '+wonK(au.appraisal)+' · 최저 '+wonK(au.low)+' ('+(au.fails||0)+'회 유찰)']);
+  else if(on) rows.push(['공매', (on.name||on.title||'공매 물건')+' · '+(on.appraisal?('감정 '+wonK(on.appraisal)):'')]);
+  else rows.push(['경매·공매', '조회 시점에 이 지번의 법원 경매·온비드 공매가 잡히지 않았습니다']);
+  rows.push(['실거래', tr? (tr.label+' · 중위 '+wonK(tr.v)+' · '+comma(tr.count)+'건'+(tr.perPyeong?(' · 평당 '+wonK(tr.perPyeong)+'원'):'')) : '최근 구간에 잡힌 실거래가 없습니다']);
+  const fetched=(j.fetchedAt? String(j.fetchedAt).slice(0,16).replace('T',' ') : new Date().toISOString().slice(0,16).replace('T',' '));
+  const memo=[(bname||''), (useLabel||''), areaTxt, (au?('사건 '+(au.caseNo||'')):'')].filter(Boolean).join(' · ');
+  const sources=(((j.summary&&j.summary.sources)||[]).slice(0,6));
+  sources.push('라노 LLANO /lookup 실제 조회 · '+fetched+' (KST)');
+
+  /* 수익 계산 — 경매 최저가와 실거래 중위가 둘 다 있을 때만, 가정을 그대로 적습니다 */
+  const secs=[];
+  const sec1Rows=[['소재지', addr]];
+  if(b.ok){ sec1Rows.push(['물건', (bname||'—')]); sec1Rows.push(['용도·규모', (b.mainPurps||b.purpsKind||'—')+(b.hhldCnt?(' · '+comma(b.hhldCnt)+'세대'):'')+(b.dongCount?(' · '+b.dongCount+'개동'):'')]); if(b.useAprDay) sec1Rows.push(['사용승인', fmtDate(String(b.useAprDay).replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3'))]); }
+  if(areaTxt) sec1Rows.push(['면적', areaTxt]);
+  if(b.roadAddr) sec1Rows.push(['도로명', b.roadAddr]);
+  else if(useLabel && !b.ok) sec1Rows.push(['용도(지목)', useLabel+(tr?(' · '+tr.label+' 실거래 기준'):'')]);
+  sec1Rows.push(['조회 시각', fetched+' (KST)']);
+  secs.push({h:'1. 물건 개요', rows:sec1Rows});
+
+  const sec2Rows=[];
+  if(tr) sec2Rows.push([tr.label+' 중위(6개월)', wonK(tr.v)+' · '+comma(tr.count)+'건'+(tr.perPyeong?(' · 평당 '+wonK(tr.perPyeong)+'원'):'')]);
+  Object.keys(j.trades||{}).forEach(k=>{
+    const g=j.trades[k];
+    if(!g || g===null) return;
+    if(tr && g.label===tr.label) return;
+    if(g && g.ok && Number(g.median)) sec2Rows.push([g.label+' 중위', wonK(g.median)+' · '+comma(g.count||0)+'건']);
+  });
+  if(ap.total) sec2Rows.push(['AI 추정 감정가(참고)', wonK(ap.total)+(ap.perPyeong?(' · 평당 '+wonK(ap.perPyeong)+'원'):'')+' · 신뢰도 '+(ap.confidence||'—')]);
+  if(ap.basis) sec2Rows.push(['추정 근거', String(ap.basis)]);
+  if(!sec2Rows.length) sec2Rows.push(['시세 자료', '이 주소에서 잡힌 실거래·추정가가 없습니다']);
+  secs.push({h:'2. 시세·가치', rows:sec2Rows});
+
+  const sec3=[];
+  if(au){
+    sec3.push({h:'3. 경매 진행 상황', rows:[
+      ['사건·법원', (au.court||'')+' '+(au.caseNo||'')+' ('+(au.kind||au.title||'경매')+')'],
+      ['기일·시간', fmtDate(au.bidDate)+' '+(au.bidTime||'')+(au.dept?(' · '+au.dept):'')],
+      ['감정가', wonFull(au.appraisal)],
+      ['최저가', wonFull(au.low)+' (감정가 대비 '+comma(Math.round((au.low/au.appraisal)*100))+'%)'],
+      ['유찰', (au.fails||0)+'회'],
+      ['입찰보증금', wonFull(au.deposit)+(au.depositRate?(' ('+au.depositRate+'%)'):'')],
+      ['청구금액', au.claim?wonFull(au.claim):'—']
+    ]});
+  }else if(on){
+    sec3.push({h:'3. 공매(온비드) 진행 상황', rows:[
+      ['물건', on.name||on.title||'—'],
+      ['감정가', on.appraisal?wonFull(on.appraisal):'—'],
+      ['최저입찰가', on.low?wonFull(on.low):'—'],
+      ['입찰마감', on.closeDate?fmtDate(on.closeDate):'—']
+    ]});
+  }else{
+    sec3.push({h:'3. 경매·공매', bullets:[
+      '조회 시점에 이 지번으로 잡히는 법원 경매·온비드 공매가 없습니다. 법원 경매는 사건번호로, 공매는 온비드에서 다시 확인하세요.',
+      '같은 동·지번의 다른 물건이 경매로 나올 수 있으니 사건번호를 받아 다시 조회하는 것이 정확합니다.'
+    ]});
+  }
+  secs.push(sec3[0]);
+
+  if(au && tr){
+    const residential=!/토지|임야|답|전$|대지|공장|창고|상가|근린/.test((au.use||'')+'');
+    const taxRate=residential?0.011:0.046;
+    const tax=Math.round(au.low*taxRate);
+    const etc=Math.round(au.low*0.004)+(residential?5000000:10000000);
+    const total=au.low+tax+etc;
+    const sell=Math.round(tr.v*0.95);
+    const profit=sell-total;
+    const roi=total?Math.round((profit/total)*1000)/10:0;
+    secs.push({h:'4. 수익 계산 (표준 가정)', rows:[
+      ['최저가(매입가)', wonFull(au.low)],
+      ['취득세·등록(가정)', wonFull(tax)+' ('+comma(taxRate*100)+'%)'],
+      ['부대비용(가정)', wonFull(etc)+' (등기·법무 + 명도)'],
+      ['총투입금(가정)', wonFull(total)],
+      ['보수적 매도가', wonFull(sell)+' (중위의 95%)'],
+      ['예상 차익', wonFull(profit)+' · 수익률 '+roi+'%']
+    ]});
+  }
+  secs.push({h:(secs.length+1)+'. 권리·서류 확인 체크리스트', checks:[
+    '등기사항전부증명서(말소기준권리·인수 권리) 확인 — 법원 기록 열람 또는 인터넷등기소',
+    '매각물건명세서·현황조사서로 점유자·임차인 보증금·배당요구 확인',
+    '관리사무소에서 체납 관리비·장기수선충당금 승계 여부 확인',
+    '현장 임장으로 점유 상태·수리 필요 부분 확인',
+    '토지·건축물 용도지역·규제(토지이음·국토이용정보) 확인',
+    (au?('입찰보증금 '+wonFull(au.deposit)+' 준비') : '입찰·계약 전 자금 계획(대출 한도·잔금 기한) 확인')
+  ]});
+  secs.push({h:(secs.length+1)+'. 유의사항', bullets:[
+    '본 리포트는 라노가 실제 조회한 공개자료(국토부 실거래·건축물대장·법원경매·온비드·브이월드)를 정리한 추정 자료이며 감정평가가 아닙니다.',
+    fetched+' 조회 기준입니다. 기일변경·취하·배당 변경으로 조건이 달라질 수 있습니다.',
+    '수익 계산은 적힌 가정(취득세율·부대비용·매도가)에 따른 단순 계산이고, 대출이자·명도 협의·수리비는 반영되지 않았습니다.',
+    '투자 판단과 그 결과에 대한 책임은 이용자에게 있습니다.'
+  ]});
+
+  const tags=[au? (au.fails? '경매 '+au.fails+'회 유찰' : '경매 신건') : '실거래 조회'];
+  if(tr) tags.push(tr.label+' 중위 '+wonK(tr.v));
+  if(ap.total) tags.push('AI 추정 '+wonK(ap.total));
+  if(dd) tags.push(dd);
+  return {
+    id:id, fileBase:'라노_실제조회_'+String(addr).replace(/[^0-9A-Za-z가-힣]/g,'_').slice(0,24),
+    kind:kind, name:name, addr:addr, court:court, bid:bid, dday:dd||'조회',
+    chips:tags.slice(0,3), kpi:kpi, rows:rows, memo:memo, sources:sources,
+    next:[
+      '등기부·매각물건명세서 원문 확인 (말소기준권리·인수 권리)',
+      '현장 임장으로 점유자·체납관리비 확인',
+      '리포트를 라노 상담실에 보내면 인수 위험·수익을 다시 계산해 드립니다'
+    ],
+    report:{ tags:tags, kpis:[{l:kpi[0].l,v:kpi[0].v},{l:kpi[1].l,v:kpi[1].v},{l:kpi[2].l,v:kpi[2].v},{l:'조회',v:fetched.slice(5)}], sections:secs }
+  };
+}
+function lookupBrief(j, item, asked){
+  const au=(j.auction && j.auction.detail)||null, ap=j.aiAppraisal||{}, tr=tradeBest(j), b=j.bldg||{};
+  const out={ ok:true, 주소:item.addr, 물건:item.name };
+  if(b.ok) out.건축물={ 이름:b.name||'', 용도:b.mainPurps||b.purpsKind||'', 사용승인:b.useAprDay||'', 연면적:b.totArea||0, 세대수:b.hhldCnt||0, 대지면적:b.platArea||0 };
+  if(tr) out.실거래={ 구분:tr.label, 중위:tr.v, 건수:tr.count, 평당:tr.perPyeong||0 };
+  if(ap.total||ap.perPyeong) out.AI추정감정가={ 총액:ap.total||0, 평당:ap.perPyeong||0, 신뢰도:ap.confidence||'', 근거:ap.basis||'' };
+  if(au) out.경매={ 법원:au.court||'', 사건번호:au.caseNo||'', 기일:(au.bidDate||'')+' '+(au.bidTime||''), 감정가:au.appraisal||0, 최저가:au.low||0, 유찰:au.fails||0, 입찰보증금:au.deposit||0, 청구금액:au.claim||0 };
+  else out.경매='조회 시점에 이 지번의 법원 경매가 잡히지 않았습니다';
+  const on=(j.onbid && j.onbid.ok && j.onbid.items && j.onbid.items[0])||null;
+  if(on) out.공매={ 물건:on.name||on.title||'', 감정가:on.appraisal||0, 입찰마감:on.closeDate||'' };
+  out.요약=(j.summary && j.summary.lines ? j.summary.lines : []).map(x=>String(x).replace(/^[^0-9A-Za-z가-힣]+/,'').slice(0,220));
+  out.리포트='화면 오른쪽에 A4 권리분석 리포트 카드가 생성되었습니다 — 같은 숫자로 말하세요.';
+  return out;
+}
+
 /* ---------- 이벤트 ---------- */
 $('#orb').addEventListener('click',()=>openStudio());
 $('#minBtn').onclick=()=>minimize('button');
@@ -1063,59 +1751,26 @@ $('#quick').addEventListener('click',e=>{ const b=e.target.closest('button'); if
 $('#send').onclick=()=>{ const v=$('#askInput').value; $('#askInput').value=''; handleAsk(v); };
 $('#askInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value; e.target.value=''; handleAsk(v);} });
 
-/* 마이크 */
-let rec=null, demoIdx=0;
-const DEMO_Q=['인천 1억대 경매 아파트 찾아줘','경기도 용인시 처인구 이동읍 천리 975-1 분석해줘','용인 처인구 토지 시세 알려줘','들어가 있어','나와'];
-$('#mic').onclick=()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR || rec){ simulateMic(); return; }
-  try{
-    rec=new SR(); rec.lang='ko-KR'; rec.interimResults=false; rec.maxAlternatives=1;
-    $('#mic').classList.add('rec'); setState('listen','듣고 있어요… 말씀하세요');
-    rec.onresult=ev=>{
-      const txt=ev.results[0][0].transcript;
-      $('#askInput').value=txt;
-      setTimeout(()=>{ $('#askInput').value=''; handleAsk(txt); },300);
-    };
-    rec.onerror=()=>{ simulateMic(); };
-    rec.onend=()=>{ $('#mic').classList.remove('rec'); rec=null; };
-    rec.start();
-  }catch(e){ simulateMic(); }
-};
-function simulateMic(){
-  const q=DEMO_Q[demoIdx++%DEMO_Q.length];
-  $('#mic').classList.add('rec'); setState('listen','듣고 있어요… “'+q+'”');
-  setTimeout(()=>{ $('#mic').classList.remove('rec'); handleAsk(q); },1200);
-}
-
-/* 계속 듣기 */
-let hfOn=false, hfRec=null, hfRestart=false;
-$('#hfToggle').onclick=()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!hfOn){
-    if(!SR){ toast('이 브라우저에서는 계속 듣기를 지원하지 않습니다 · 마이크 버튼을 눌러 주세요'); return; }
-    hfOn=true; hfRestart=true; $('#hfToggle').classList.add('on'); $('#hfToggle').textContent='👂 듣는 중';
-    startHF(); toast('“나와”라고 부르면 스튜디오가 나옵니다');
-  }else{
-    hfOn=false; hfRestart=false; $('#hfToggle').classList.remove('on'); $('#hfToggle').textContent='👂 계속 듣기';
-    try{ hfRec && hfRec.stop(); }catch(e){} hfRec=null;
+/* 마이크 — 브라우저 음성인식 대신 실시간 음성(WebRTC) 연결/음소거 */
+$('#mic').onclick=async()=>{
+  touch();
+  if(!RT.on){
+    $('#mic').classList.add('rec');
+    const ok=await rtStart();
+    if(!ok) $('#mic').classList.remove('rec');
+    return;
   }
+  rtMuteMic(!RT.micMuted);
 };
-function startHF(){
-  if(!hfOn) return;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  try{
-    hfRec=new SR(); hfRec.lang='ko-KR'; hfRec.continuous=false; hfRec.interimResults=false;
-    hfRec.onresult=ev=>{
-      const txt=ev.results[0][0].transcript||'';
-      if(!isOpen() && commandOf(txt)==='open'){ openStudio(); toast('“'+txt+'” — 실장님이 나왔습니다'); }
-      else if(isOpen()){ handleAsk(txt); }
-    };
-    hfRec.onerror=()=>{ if(hfOn) setTimeout(startHF,1200); };
-    hfRec.onend=()=>{ if(hfOn && hfRestart) setTimeout(startHF,500); };
-    hfRec.start();
-  }catch(e){}
-}
+
+/* 실시간 음성 켜기/끄기 */
+$('#hfToggle').onclick=async()=>{
+  touch();
+  if(RT.on){ rtStop(); addSys('🎙️ 실시간 음성 연결을 끄었습니다 · 글자로 계속 상담할 수 있습니다'); setState('listen','글자로 상담할 수 있습니다'); return; }
+  $('#hfToggle').classList.add('on');
+  const ok=await rtStart();
+  if(!ok) $('#hfToggle').classList.remove('on');
+};
 
 /* 카드 버튼 위임 */
 $('#thread').addEventListener('click',e=>{
@@ -1151,6 +1806,8 @@ document.addEventListener('keydown',e=>{
 (function start(){
   for(let i=0;i<24;i++){ $('#waves').appendChild(document.createElement('i')); }
   wallBars();
+  try{ injectAdminUI(); }catch(e){}
+  try{ adminLoad(); }catch(e){}
   initThread();
   updateTrial();
   selectItem(ITEMS.gyeyang);
@@ -1158,6 +1815,7 @@ document.addEventListener('keydown',e=>{
   setState('listen','말씀을 기다리고 있어요');
   setAutoHide(true);
   ensureVideoPlaying();
+  const hf=$('#hfToggle'); if(hf) hf.textContent = RT.on?'🎧 실시간 음성 켜짐':'🎧 실시간 음성 켜기';
   setTimeout(fitPrev,80);
   setInterval(tickIdle,200);
   // 접힌 상태에서 실장님이 살아 움직이도록 영상은 계속 재생 (소리 없음)
