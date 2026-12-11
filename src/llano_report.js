@@ -7,7 +7,8 @@
         ② 기일·유찰(경매) 또는 건축물대장 상세(일반)
         ③ 권리·임차인(경매) 또는 입지·건축물·확인권리(일반)
         ④ AI 감정가 · 실거래 근거 · 적정가 산정
-        ⑤ 수익·매수(입찰가) 계산 + 마지노선 + 가정·민감도
+        ⑤ 낙찰 후 실질 추가 부담금(경매) — 말소기준일 기준 소멸/인수 + 추가 비용 + 입찰가 시뮬레이터
+        ⑥ 수익·매수(입찰가) 계산 + 마지노선 + 가정·민감도
         + 투자 관점 · 전세/임대 비교 · 원문 · 임장 체크 · 고지
    · 값은 /lookup · /rents · 경매 데이터에서 실제로 받은 것만 씁니다.
         없는 값은 절대 만들어 넣지 않고 "조회 데이터 없음 · 등기부/현장 확인 필요"로 표기합니다.
@@ -839,7 +840,7 @@
     if (c.hasAI && c.ap.basis) narrative.push('AI 추정 감정가는 ' + esc(c.ap.basis) + '.');
     var kv2 = [
       ['소유자 · 근저당 · 가압류', noData('조회 데이터 없음 · 인터넷등기소 발급용 등기부')],
-      ['임차인 · 보증금 · 월세', noData('조회 데이터 없음 · 임대차계약서/확인설명서' + (c.type === 'resi' ? ' (전세 실거래는 아래 ⑤에서 조회)' : ''))],
+      ['임차인 · 보증금 · 월세', noData('조회 데이터 없음 · 임대차계약서/확인설명서' + (c.type === 'resi' ? ' (전세 실거래는 아래 시세·전세 비교에서 조회)' : ''))],
       ['위반건축물 · 불법 증축', noData('조회 데이터 없음 · 건축물대장 발급본')],
       ['체납 관리비 · 공과금', noData('조회 데이터 없음 · 관리사무소/현장 확인')],
       ['토지이용계획 · 행위제한', (b && b.zones && b.zones.length) ? esc(b.zones.join(' · ')) + ' <span class="mini">토지이음에서 지구단위계획·행위제한 확인</span>' : noData('조회 데이터 없음 · 토지이음')]
@@ -1648,13 +1649,293 @@
     return parts.join(' ');
   }
 
-  /* ───────────── ⑤ 수익 · 매수(입찰) 계산 ───────────── */
+  /* ───────────── ⑤ 낙찰 후 실질 추가 부담금 (경매 · 2026-12-11) ─────────────
+     동호님 지시: "낙찰받고 난 뒤에도 내가 부담해야 될 돈"을 한 란에서 명확히.
+     · 말소기준권리(기준일)를 축으로 ① 소멸되는 권리(부담 0원)와 ② 소멸되지 않아 인수하는 권리·
+       보증금을 나눠 보여 주고, 인수액이 취득세·등기·명도·미납관리비·수리·보유이자와 합쳐져
+       '실질 총 취득원가'와 '대출 제외 내 현금'으로 이어지게 합니다.
+     · 없는 날짜·권리는 만들지 않고 '미확인 · 등기부/명세서 확인'으로 남깁니다. */
+  function pbDate(s) {
+    var m = String(s || '').match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/);
+    return m ? (m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2)) : '';
+  }
+  function pbWon(v) { var n = Math.round(num(v)); return n ? won(n) : '0원'; }
+  function pbMoney(v, approx) { return (approx && num(v) ? '약 ' : '') + pbWon(v); }
+
+  /* 등기부현황 → 말소기준일 기준 소멸/인수/미확인 분류 */
+  function pbRegRows(reg, base) {
+    var out = { ext: [], sur: [], unknown: [] };
+    var baseDate = base ? pbDate(base.date) : '';
+    (reg || []).forEach(function (x) {
+      if (x === base) return;
+      var kind = String(x.kind || '').replace(/\n/g, ' ').trim();
+      if (!kind) return;
+      if (/소유자|경매개시|경매기입|공매개시|임의경매/.test(kind)) return; /* 소유권·경매개시 등기는 인수 대상 아님 */
+      var dd = pbDate(x.date);
+      if (!dd && !num(x.amount)) return;
+      var item = {
+        kind: kind, date: dd, amount: num(x.amount), gb: x.gb || '', rank: x.rank || '',
+        lease: /임차권/.test(kind)
+      };
+      if (!baseDate || !dd) { out.unknown.push(item); return; }
+      if (dd > baseDate) out.ext.push(item); else out.sur.push(item);
+    });
+    return out;
+  }
+
+  /* 임차인현황 → 말소기준일·배당요구로 인수 여부를 판정.
+     같은 전입일이라도 이름이 다르면(예: 임차인 / HUG 승계) 별도 행으로 두고,
+     합산은 전입일별로 가장 큰 금액만 합니다(같은 임대차를 두 번 더하지 않도록). */
+  function pbLeases(tenants, baseDate) {
+    var groups = [], byKey = {};
+    (tenants || []).forEach(function (t) {
+      var mv = pbDate(t.moveIn);
+      var nm = String(t.name || '').replace(/\s+/g, '');
+      var key = (mv ? 'm:' + mv : 'n:') + '|' + (nm || ('d:' + String(t.deposit || '')));
+      if (!byKey[key]) { byKey[key] = { moveIn: mv, names: [], deposits: [], assumeY: false, assumeN: false, demand: '', n: 0 }; groups.push(byKey[key]); }
+      var g = byKey[key];
+      g.n++;
+      var dp = num(t.deposit);
+      if (dp > 0 && dp < 1e12) g.deposits.push(dp);
+      if (t.name) g.names.push(String(t.name).slice(0, 40));
+      if (t.assume === 'Y' || t.assume === true) g.assumeY = true;
+      if (t.assume === 'N' || t.assume === false) g.assumeN = true;
+      var dm = String(t.demand || '').trim();
+      if (dm && dm !== '-' && dm !== '없음' && dm !== '무') g.demand = dm;
+    });
+    groups.forEach(function (g) {
+      g.deposit = g.deposits.length ? Math.max.apply(null, g.deposits) : 0;
+      if (g.assumeY) g.status = 'assume';
+      else if (g.assumeN) g.status = 'none';
+      else if (!g.moveIn || !baseDate) g.status = 'unknown';
+      else if (g.moveIn >= baseDate) g.status = 'junior';
+      else if (g.demand) g.status = 'dividend';
+      else g.status = 'potential';
+    });
+    return groups;
+  }
+  /* 같은 전입일 임차인이 여러 행이면 가장 큰 보증금만 합산 대상으로 남깁니다. */
+  function pbPick(list) {
+    var best = {};
+    list.forEach(function (g) {
+      if (!g.moveIn) { g._keep = true; return; }
+      if (!best[g.moveIn] || g.deposit > best[g.moveIn].deposit) best[g.moveIn] = g;
+    });
+    list.forEach(function (g) { if (g.moveIn) g._keep = (best[g.moveIn] === g); });
+    return list;
+  }
+
+  function postBidSection(c) {
+    if (!c.auction) return '';
+    var d = c.d || {};
+    var bid = num(d.low);
+    if (!bid) {
+      return secHead(5, '💸 낙찰 후 실질 추가 부담금', 'Post-bid Cost', '낙찰가 외에 내가 떠안는 돈') +
+        '<div class="rp-tip">최저매각가가 조회되지 않아 추가 부담금을 계산하지 않았습니다. ' +
+        noData('최저매각가 · 등기부 · 매각물건명세서 확인 후 계산') + '</div></section>';
+    }
+
+    var reg = d.registry || [], tenants = d.tenants || [];
+    var base = null;
+    for (var i = 0; i < reg.length; i++) if (/말소기준/.test(String(reg[i].note || ''))) { base = reg[i]; break; }
+    var baseDate = base ? pbDate(base.date) : '';
+    var leases = pbLeases(tenants, baseDate);
+    var rw = pbRegRows(reg, base);
+    /* 등기부 임차권설정 금액과 임차인 보증금이 같으면 두 번 더하지 않습니다. */
+    rw.sur.forEach(function (x) {
+      if (x.lease && leases.some(function (g) { return g.deposit && g.deposit === x.amount; })) x.dup = true;
+    });
+    var regSurSum = 0;
+    rw.sur.forEach(function (x) { if (!x.dup) regSurSum += x.amount; });
+    /* 말소기준일을 모를 때 등기 금액(근저당 채권액 등)은 낙찰자 부담액이 아니므로 합산하지 않고,
+       '미확인'으로만 남깁니다. 임차인 보증금만 미확인 금액으로 셉니다. */
+    var assumeC = regSurSum, assumeP = 0, assumeU = 0;
+    var leaseAssume = pbPick(leases.filter(function (g) { return g.status === 'assume'; }));
+    var leasePot = pbPick(leases.filter(function (g) { return g.status === 'potential'; }));
+    var leaseUnk = pbPick(leases.filter(function (g) { return g.status === 'unknown'; }));
+    leaseAssume.forEach(function (g) { if (g._keep) assumeC += g.deposit; });
+    leasePot.forEach(function (g) { if (g._keep) assumeP += g.deposit; });
+    leaseUnk.forEach(function (g) { if (g._keep) assumeU += g.deposit; });
+
+    var tax = Math.round(bid * A.acq / 100);
+    var regFee = Math.round(bid * A.fee / 100);
+    var evict = A.evict;
+    var unpaidM = num(d.unpaid);
+    var isBld = c.type !== 'land';
+    var mgmtRes = isBld ? 300000 : 0;
+    var repair = c.type === 'resi' ? 3000000 : (c.type === 'nrg' ? 5000000 : 0);
+    var loan = Math.round(bid * A.ltv / 100);
+    var interest = Math.round(loan * A.rate / 100 * A.months / 12);
+    var extra = assumeC + assumeP + tax + regFee + evict + unpaidM + mgmtRes + repair + interest;
+    var totalCost = bid + extra;
+    var cash = totalCost - loan;
+    var approx = !!(assumeP > 0 || assumeU > 0 || (!baseDate && (reg.length > 0 || tenants.length > 0)));
+
+    var saleBase = c.hasAI ? c.total : (num(d.appraisal) || bid);
+    var mg = marginBid(saleBase, bid);
+    var mgOk = mg > 0 && mg !== bid;
+
+    var tag = function (k) {
+      if (k === 'meas') return '<span class="pb-tag meas">실측</span>';
+      if (k === 'unk') return '<span class="pb-tag unk">미확정</span>';
+      return '<span class="pb-tag asm">가정</span>';
+    };
+
+    /* ── 핵심 요약 4칸 ── */
+    var kpiHtml = '<div class="rp-kpis rp-pb-kpis">' +
+      '<div class="rp-kpi rp-pb-kpi"><span>낙찰 기준가</span><b>' + wonS(bid) + '</b><i>최저매각가' + (num(d.fails) ? ' · ' + num(d.fails) + '회 유찰' : '') + '</i></div>' +
+      '<div class="rp-kpi rp-pb-kpi"><span>낙찰 후 추가 부담금</span><b class="red" data-pb-out="extra">' + pbMoney(extra, approx) + '</b><i>' +
+      (assumeP > 0
+        ? '인수금 ' + wonS(assumeP) + '은 명세서로 확정 필요 · 나머지는 세금·명도·관리비·수리·이자'
+        : (assumeU > 0 ? '인수 여부 미확인 ' + wonS(assumeU) + ' 별도 · 세금·명도·관리비·수리·이자' : '인수금+세금+등기+명도+관리비+수리+이자')) + '</i></div>' +
+      '<div class="rp-kpi rp-pb-kpi"><span>실질 총 취득원가</span><b data-pb-out="total">' + pbMoney(totalCost, approx) + '</b><i>낙찰가 + 추가 부담금</i></div>' +
+      '<div class="rp-kpi rp-pb-kpi"><span>대출 제외 내 현금</span><b class="ok" data-pb-out="cash">' + pbMoney(cash, approx) + '</b><i>실질 원가 − 대출(LTV ' + A.ltv + '% 가정)</i></div>' +
+      '</div>';
+
+    /* ── 입찰가 시뮬레이터 ── */
+    var sim = '<div class="rp-pb-sim">' +
+      '<div class="h">🔧 입찰 예정가를 바꿔 보세요 — 낙찰가별 추가 부담금 · 실질 취득원가가 바로 바뀝니다</div>' +
+      '<div class="r">' +
+      '<button type="button" data-lr-pb-set="low">최저가 ' + wonS(bid) + '</button>' +
+      '<button type="button" data-lr-pb-set="margin"' + (mgOk ? '' : ' disabled') + '>적정 상한 ' + (mgOk ? wonS(mg) : '산출 불가') + '</button>' +
+      '<input class="rp-pb-in" type="text" inputmode="numeric" value="' + comma(bid) + '" aria-label="입찰 예정가"><span class="pb-unit">원</span>' +
+      '</div>' +
+      '<div class="mini">숫자만 넣어도 됩니다. 인수 보증금·미납관리비·수리 예비는 입찰가와 상관없이 그대로 더합니다.</div>' +
+      '</div>';
+
+    /* ── 말소기준권리 · 소멸 vs 인수 ── */
+    var baseHtml = '<div class="rp-pb-base">' +
+      '<span>말소기준권리 · 기준일</span>' +
+      (base
+        ? '<b>' + esc(ymd(baseDate)) + ' · ' + esc(String(base.kind || '').replace(/\n/g, ' ')) + (num(base.amount) ? ' / ' + wonS(base.amount) : '') + '</b>' +
+          '<em>이 날짜보다 <b>뒤</b>에 등기된 근저당·가압류 등은 낙찰로 소멸해 내가 갚지 않고, <b>앞선</b> 권리와 임차인 보증금은 소멸하지 않아 내가 떠안습니다.</em>'
+        : (reg.length
+          ? '<b>조회 데이터에서 말소기준권리를 찾지 못했습니다</b>' +
+            '<em>인터넷등기소 <b>발급용 등기부</b>로 말소기준일을 직접 확인해야 인수·소멸을 나눌 수 있습니다. 그전까지 인수액은 ' + noData2('미확인') + '으로 둡니다.</em>'
+          : '<b>등기부현황이 조회되지 않았습니다</b>' +
+            '<em>공개 조회값에 등기부 내역이 없어 인수·소멸을 나눌 수 없습니다. <b>발급용 등기부 + 매각물건명세서</b>로 말소기준일과 인수 권리를 확인해야 합니다.</em>')) +
+      '</div>';
+
+    var extList = [], surList = [];
+    rw.ext.forEach(function (x) {
+      var dual = x.lease && leases.some(function (g) { return g.deposit && g.deposit === x.amount && g.status !== 'junior' && g.status !== 'none'; });
+      extList.push(esc(ymd(x.date)) + ' ' + esc(x.kind) + (x.amount ? ' <b>' + wonS(x.amount) + '</b>' : '') +
+        (dual ? ' <span class="mini">등기만 소멸 — 임차인 대항력은 인수란에서 따로 판정</span>' : ''));
+    });
+    rw.sur.forEach(function (x) {
+      surList.push(esc(ymd(x.date)) + ' ' + esc(x.kind) + (x.amount ? ' <b>' + wonS(x.amount) + '</b>' : '') +
+        (x.dup ? ' <span class="mini">임차인 보증금과 같은 금액 — 아래에서 한 번만 계산</span>' : ''));
+    });
+    rw.unknown.forEach(function (x) {
+      surList.push(esc(x.date ? ymd(x.date) : '등기일 미확인') + ' ' + esc(x.kind) + (x.amount ? ' ' + wonS(x.amount) : '') +
+        ' <span class="mini">기준일 대비 선·후순위 미확인 — 발급용 등기부 확인</span>');
+    });
+    var byMove = {};
+    leases.forEach(function (g) { if (g.moveIn) byMove[g.moveIn] = (byMove[g.moveIn] || 0) + 1; });
+    leases.forEach(function (g) {
+      var who = g.names.length ? esc(g.names.join(' / ')) : '임차인';
+      var mv = g.moveIn ? '전입 ' + esc(ymd(g.moveIn)) : '전입일 미확인';
+      /* 인수·미확인 줄은 금액을 굵게 따로 쓰므로 여기서는 보증금을 반복하지 않습니다. */
+      var keepDp = (g.status === 'junior' || g.status === 'dividend' || g.status === 'none');
+      var dp = keepDp ? (g.deposit ? '보증금 ' + wonS(g.deposit) : '보증금 미확인') : '';
+      var same = (g.moveIn && byMove[g.moveIn] > 1) ? ' <span class="mini">같은 전입일 임차인 ' + byMove[g.moveIn] + '건 — 같은 임대차일 수 있어 큰 금액만 인수액으로 잡았습니다</span>' : '';
+      var dup = (g._keep === false) ? ' <span class="mini">중복 계산 제외</span>' : '';
+      var line = who + ' · ' + mv + (g.n > 1 ? ' · ' + g.n + '건' : '') + (dp ? ' · ' + dp : '') + same;
+      if (g.status === 'junior') extList.push(line + ' <span class="mini">기준일 이후 전입 — 대항력 없음, 인수 아님</span>');
+      else if (g.status === 'dividend') extList.push(line + ' <span class="mini">배당요구 ' + esc(g.demand) + ' — 배당 후 소멸(인수 아님)</span>');
+      else if (g.status === 'none') extList.push(line + ' <span class="mini">명세서상 인수 없음</span>');
+      else if (g.status === 'assume') surList.push(line + ' — <b class="warn">인수 확정 ' + wonS(g.deposit) + '</b>' + (dup ? ' <span class="mini">중복 계산 제외</span>' : ''));
+      else if (g.status === 'potential') surList.push(line + ' — <b class="warn">인수 위험 약 ' + wonS(g.deposit) + '</b> <span class="mini">기준일 이전 전입 + 배당요구 없음 · 명세서 원문으로 확정</span>' + dup);
+      else surList.push(line + ' <span class="mini">인수 여부 미확인 — 매각물건명세서 원문 확인</span>' + dup);
+    });
+    if (!extList.length) extList.push('조회된 말소 대상 등기가 없습니다 <span class="mini">등기부 원문으로 최종 확인</span>');
+    surList.push('유치권 · 법정지상권 · 분묘기지권 — 등기부에 표시되지 않아 조회값으로는 알 수 없습니다 <span class="mini">현황조사서 · 매각물건명세서 · 현장 확인 (금액 미정)</span>');
+
+    var extSum = 0;
+    rw.ext.forEach(function (x) { extSum += x.amount; });
+    var rightsHtml = '<div class="rp-pb-r">' + baseHtml +
+      '<div class="rp-pb-2col">' +
+      '<div class="rp-pb-col ok"><div class="hd">✅ 낙찰로 소멸되는 권리 — 낙찰자 부담 0원</div>' +
+      '<ul>' + extList.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<div class="sum">합계 <b>' + (extSum ? wonS(extSum) : '0원') + '</b> 소멸 · 내가 갚지 않음</div>' +
+      '<div class="ft">매각대금에서 배당되고 사라집니다. 배당에서 다 받지 못한 후순위 채권은 채권자 몫으로 남고, 낙찰자가 갚는 돈이 아닙니다.</div></div>' +
+      '<div class="rp-pb-col bad"><div class="hd">🚨 소멸하지 않고 내가 떠안는 권리·금액</div>' +
+      '<ul>' + surList.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<div class="sum">인수 합계 <b>' + pbMoney(assumeC + assumeP, approx) + '</b>' + (assumeU ? ' <span class="mini">+ 인수 여부 미확인 ' + wonS(assumeU) + ' 별도</span>' : '') +
+      (!assumeC && !assumeP && !assumeU ? ' <span class="mini">조회된 인수 권리·보증금 없음 — 명세서로 최종 확인</span>' : '') + '</div>' +
+      '<div class="ft">낙찰대금과 별도로 내 돈에서 나갑니다. 인수 보증금은 임차인에게 돌려줘야 하고, 선순위 근저당은 그 채권자에게 갚아야 말소됩니다.</div></div>' +
+      '</div></div>';
+
+    /* ── 항목별 상세 내역표 ── */
+    var assumeNote = [];
+    if (assumeC > 0) assumeNote.push('조회 데이터로 확인된 인수 ' + wonS(assumeC));
+    if (assumeP > 0) assumeNote.push('인수 미확정 약 ' + wonS(assumeP) + ' — 매각물건명세서 원문으로 확정');
+    if (assumeU > 0) assumeNote.push('인수 여부 미확인 ' + wonS(assumeU) + ' (합계에 넣지 않음)');
+    if (!assumeC && !assumeP && !assumeU) assumeNote.push('조회된 인수 권리·보증금 없음 — 0원이어도 명세서·발급용 등기부로 최종 확인');
+
+    var taxWhy;
+    if (c.type === 'resi') taxWhy = '주택 세율은 6억 이하 1%(1주택)·6~9억 2%·9억 초과 3% + 지방교육세(취득세의 10%) + 85㎡ 초과 농특세 0.2%입니다. 여기서는 보수적으로 ' + A.acq + '%를 적용했습니다 — 다주택 8~12%, 법인 12%면 더 늘어납니다.';
+    else if (c.type === 'nrg') taxWhy = '상가·업무용은 취득세 4% + 지방교육세 0.4% + 농특세 0.2% = 4.6%가 기본입니다. 법인·과밀억제권역 중과 대상이면 더 높습니다.';
+    else taxWhy = '토지는 취득세 4% + 지방교육세 0.4% + 농특세 0.2% = 4.6%가 기본입니다. 농지·감면 대상 여부를 세무에서 확인하세요.';
+
+    var occSnip = String(d.occupancy || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+
+    var rowsHtml = '<table class="rt pb"><thead><tr><th>항목</th><th style="text-align:right">금액</th><th>구분</th><th>근거 · 산출</th></tr></thead><tbody>' +
+      '<tr><th>1) 인수 보증금 · 선순위 권리</th><td class="num"><b data-pb-out="assume">' + pbMoney(assumeC + assumeP, approx) + '</b></td>' +
+      '<td>' + tag(assumeP > 0 || !baseDate ? 'unk' : (assumeC > 0 ? 'meas' : 'asm')) + '</td><td class="val">' + assumeNote.join('<br>') + '</td></tr>' +
+      '<tr><th>2) 취득세 · 지방교육세 · 농특세</th><td class="num"><span data-pb-out="acq">' + pbWon(tax) + '</span></td>' +
+      '<td>' + tag('asm') + '</td><td class="val">' + taxWhy + '</td></tr>' +
+      '<tr><th>3) 소유권이전 등기 · 법무사 · 국민주택채권</th><td class="num"><span data-pb-out="fee">' + pbWon(regFee) + '</span></td>' +
+      '<td>' + tag('asm') + '</td><td class="val">낙찰가의 ' + A.fee + '% 가정(법무사 보수·등기신청 + 국민주택채권 매입·할인). 채권 매입률·할인율은 금리·주택 수에 따라 다릅니다.</td></tr>' +
+      '<tr><th>4) 명도비 · 강제집행 예비</th><td class="num"><span data-pb-out="evict">' + pbWon(evict) + '</span></td>' +
+      '<td>' + tag('asm') + '</td><td class="val">협의 이사비·점유이전 집행 예비 ' + wonS(evict) + ' 가정. ' + (occSnip ? '현황조사: “' + esc(occSnip) + '…”' : '점유자 현황 조회값 없음 — 현장 확인') + '</td></tr>' +
+      '<tr><th>5) 미납 관리비 · 공과금</th><td class="num"><span data-pb-out="unpaid">' + pbWon(unpaidM + mgmtRes) + '</span></td>' +
+      '<td>' + tag(isBld ? 'asm' : 'meas') + '</td><td class="val">' +
+      (isBld
+        ? '조회된 미납 ' + (unpaidM ? wonS(unpaidM) : '0원') + ' + 공용부분 승계·체납 공과금 예비 ' + wonS(mgmtRes) + ' 가정. 관리사무소에서 낙찰 전 확인하세요.'
+        : '토지는 집합건물 관리비가 없어 해당 없음(0원). 체납 공과금만 확인하세요.') + '</td></tr>' +
+      '<tr><th>6) 기본 수리 · 원상복구 예비</th><td class="num"><span data-pb-out="repair">' + pbWon(repair) + '</span></td>' +
+      '<td>' + tag(repair ? 'asm' : 'meas') + '</td><td class="val">' + (repair ? '내부 상태 미확인 기준 예비 ' + wonS(repair) + ' 가정 — 현장 확인 후 조정하세요.' : '토지는 건물 수리 예비 해당 없음(0원).') + '</td></tr>' +
+      '<tr><th>7) 보유 · 처분 기간 금융이자</th><td class="num"><span data-pb-out="interest">' + pbWon(interest) + '</span></td>' +
+      '<td>' + tag('asm') + '</td><td class="val">낙찰가 × LTV ' + A.ltv + '% × 연 ' + A.rate + '% × ' + A.months + '개월 가정. 대출 실행 시점·금리·기간에 따라 달라집니다.</td></tr>' +
+      '<tr class="total"><th>낙찰 후 추가 부담금 합계 (1~7)</th><td class="num"><b data-pb-out="extra">' + pbMoney(extra, approx) + '</b></td><td>—</td><td class="val">인수금 + 세금 + 등기 + 명도 + 관리비 + 수리 + 이자의 합</td></tr>' +
+      '<tr class="total"><th>실질 총 취득원가 (낙찰가 + 추가 부담금)</th><td class="num"><b data-pb-out="total">' + pbMoney(totalCost, approx) + '</b></td><td>—</td><td class="val">이 물건에 실제로 들어가는 원가입니다</td></tr>' +
+      '<tr><th>대출 (LTV ' + A.ltv + '% 가정)</th><td class="num">− <span data-pb-out="loan">' + pbWon(loan) + '</span></td><td>' + tag('asm') + '</td><td class="val">낙찰가 기준 LTV ' + A.ltv + '%. 실제 한도는 감정·심사에 따라 다릅니다.</td></tr>' +
+      '<tr class="total"><th>대출 제외 실제 내 현금</th><td class="num"><b data-pb-out="cash">' + pbMoney(cash, approx) + '</b></td><td>—</td><td class="val">낙찰대금 잔금일에 준비해야 하는 현금(입찰보증금은 대금에 충당되어 제외)</td></tr>' +
+      '</tbody></table>';
+
+    var taxAltNote = '';
+    if (c.type === 'resi' && bid <= 600000000) {
+      var taxAlt = Math.round(bid * 1.1 / 100);
+      taxAltNote = '<div class="rp-tip"><b>세율 민감도</b><br>1주택(6억 이하) 1.1%로 인정되면 취득세가 ' + wonS(tax) + ' → <b>' + wonS(taxAlt) + '</b>으로 줄어, 추가 부담금 합계는 <b>' + wonS(extra - tax + taxAlt) + '</b>이 됩니다. 반대로 다주택 중과(8%)면 ' + wonS(Math.round(bid * 8.4 / 100)) + '까지 늘어납니다.</div>';
+    }
+
+    var notes = '<div class="rp-tip"><b>이 란의 숫자는 이렇게 나왔습니다</b><br>' +
+      '· 인수·소멸 판정은 등기부현황 ' + (d.registrySeenAt ? esc(ymd(d.registrySeenAt)) + ' 열람분' : '조회분') + '과 임차인 현황(전입일·배당요구)을 말소기준일과 대조해 내렸습니다. ' +
+      '· 취득세 ' + A.acq + '% · 등기·법무 ' + A.fee + '% · 명도비 ' + wonS(evict) + ' · 미납관리비 예비 ' + wonS(mgmtRes) + ' · 수리 예비 ' + wonS(repair) + ' · LTV ' + A.ltv + '% · 금리 연 ' + A.rate + '% · 보유 ' + A.months + '개월은 <b>가정</b>입니다. ' +
+      '· 조회된 미납관리비는 ' + (unpaidM ? wonS(unpaidM) : '0원') + '입니다. 입찰보증금은 낙찰대금에 충당되므로 원가에서 뺐습니다.</div>' +
+      '<div class="rp-tip"><b>⑥ 수익 계산과 다른 점</b><br>⑥은 낙찰가·세금·등기·명도·이자만 넣어 수익률을 냅니다. 이 란은 여기에 <b>인수 보증금 · 미납관리비 · 수리 예비</b>를 더해 “내가 실제로 준비해야 하는 돈”을 보여 줍니다. 인수 보증금이 확정되면 ⑥의 실투자금도 그만큼 늘어납니다.</div>' +
+      '<div class="rp-tip"><b>반드시 원문으로 확정하세요</b><br>말소기준권리일 · 임차인 대항력 · 배당요구 · 유치권은 <b>발급용 등기부등본 + 매각물건명세서 + 현황조사서</b>로 최종 확인해야 합니다. 이 리포트는 공개 조회값 기준이라, 인수 여부가 데이터에 없으면 0원으로 단정하지 않고 <b>미확인</b>으로 남겼습니다.</div>';
+
+    var attrs = ' data-lr-pb="1" data-pb-bid="' + bid + '" data-pb-low="' + bid + '" data-pb-margin="' + (mgOk ? mg : 0) + '"' +
+      ' data-pb-assumec="' + assumeC + '" data-pb-assumep="' + assumeP + '" data-pb-poten="' + (assumeP > 0 ? 1 : 0) + '"' +
+      ' data-pb-pounk="' + (assumeU > 0 ? 1 : 0) + '" data-pb-nobase="' + (baseDate ? 0 : 1) + '"' +
+      ' data-pb-evict="' + evict + '" data-pb-unpaid="' + (unpaidM + mgmtRes) + '" data-pb-repair="' + repair + '"' +
+      ' data-pb-acq="' + A.acq + '" data-pb-fee="' + A.fee + '" data-pb-ltv="' + A.ltv + '" data-pb-rate="' + A.rate + '" data-pb-months="' + A.months + '"';
+
+    return '<section class="rp-sec rp-pb"' + attrs + '>' +
+      '<div class="rp-secnum">5</div>' +
+      '<h3 class="rp-h">💸 낙찰 후 실질 추가 부담금 <em>낙찰가 외에 내가 떠안는 돈</em><span>Post-bid Cost</span></h3>' +
+      kpiHtml + sim + rightsHtml + rowsHtml + taxAltNote + notes + '</section>';
+  }
+
+  /* ───────────── ⑥ 수익 · 매수(입찰) 계산 ───────────── */
   /* 일반 주소 — 매수 자금·비용 계산 (매도 차익 시나리오는 쓰지 않습니다) */
   function buyCostSection(c) {
     var bp = basePrice(c);
     var buy = bp.v;
     if (!buy) {
-      return secHead(5, '수익 · 매수 계산', 'Return') +
+      return secHead(6, '수익 · 매수 계산', 'Return') +
         '<div class="rp-tip">기준가가 확인되지 않아 계산하지 않았습니다. ' + noData('AI 감정가 산출 또는 실거래·면적 확인 후 계산') + '</div></section>';
     }
     var r = calcDeal(buy, buy);
@@ -1694,7 +1975,7 @@
       '<div class="rp-tip"><b>이 계산이 말하는 것</b><br>이 값에 사려면 현금 ' + won(r.cash) + '이 필요하고, 대출 ' + wonS(r.loan) + '의 이자로 매달 ' + won(monthCost) + '이 나간다는 뜻입니다. ' +
       (margin > 0 ? '투자 목적이라면 ' + wonS(margin) + ' 이하로 사야 목표 수익률 ' + A.roi + '%가 나옵니다.' : '') + '</div>';
 
-    return secHead(5, '수익 · 매수 자금 계산', 'Return') +
+    return secHead(6, '수익 · 매수 자금 계산', 'Return') +
       kp + '<div class="rp-two"><div>' + cost + '</div><div>' + right + '</div></div></section>';
   }
 
@@ -1706,7 +1987,7 @@
     var saleBase = c.hasAI ? c.total : (num(d.appraisal) ? num(d.appraisal) : bp.v);
     var sale = Math.round(saleBase * A.salePct / 100);
     if (!buy || !sale) {
-      return secHead(5, c.auction ? '수익 · 입찰가 계산' : '수익 · 매수 계산', 'Return') +
+      return secHead(6, c.auction ? '수익 · 입찰가 계산' : '수익 · 매수 계산', 'Return') +
         '<div class="rp-tip">기준가와 시세가 확인되지 않아 계산하지 않았습니다. ' +
         noData('AI 감정가 산출 또는 실거래·면적 확인 후 계산') + '</div></section>';
     }
@@ -1749,11 +2030,11 @@
       '<div class="rp-tip"><b>이 계산이 말하는 것</b><br>' + (c.auction ? '최저가에 받고 ' : '이 값에 사고 ') + A.months + '개월 뒤 ' + wonS(sale) + '에 판다면, 현금 ' + won(r.cash) + '을 넣고 ' + won(r.profit) + '이 남는다는 뜻입니다. ' +
       (r.profit >= 0 ? '매수·매도 가격이 조금만 움직여도 수익률은 빠르게 줄어듭니다.' : '이 가정에서는 손실이므로 매수 근거를 다시 확인하세요.') + '</div>';
 
-    return secHead(5, c.auction ? '수익 · 입찰가 계산' : '수익 · 매수 계산', 'Return', c.auction ? '+ 원문' : '') +
+    return secHead(6, c.auction ? '수익 · 입찰가 계산' : '수익 · 매수 계산', 'Return', c.auction ? '+ 원문' : '') +
       kp + '<div class="rp-two"><div>' + cost + '</div><div>' + right + '</div></div></section>';
   }
 
-  /* ───────────── ⑥ 관점 · 비교 · 원문 · 체크 ───────────── */
+  /* ───────────── ⑦ 관점 · 비교 · 원문 · 체크 ───────────── */
   function perspectiveText(c) {
     var b = c.b;
     if (c.auction) {
@@ -2258,6 +2539,7 @@
       checks.map(function (t) { return '<label class="rp-must-l"><span class="rp-cb" role="checkbox" aria-checked="false" tabindex="0"></span><span>' + t + '</span></label>'; }).join('') + '</div>';
 
     var s4 = marketSection(c);
+    var sPB = postBidSection(c); /* 2026-12-11 : 경매 — 낙찰 후 실질 추가 부담금 */
     var s5 = profitSection(c);
     var view = '<h3 class="rp-h" style="margin-top:18px">' + esc((TYPE_META[c.type] || {}).label) + (c.auction ? ' 경매' : '') + ' 관점<span>Perspective</span></h3>' +
       '<p style="font-size:13.5px;color:#33414E;line-height:1.8;margin:0">' + perspectiveText(c) + '</p>' +
@@ -2279,7 +2561,7 @@
     var warnAddr = addrUnmatched(c) ? addrWarnHtml(c) : '';
     var body = warnAddr + headHtml(c) + statusStrip(c) + tools + safe + deal + valueBox(c) + landTop +
       (brief0 ? '' : (statusSection(c) + buySellSection(c) + must)) + baseSection(c, brief0);
-    if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + (isLandDoc ? landDeepHtml(c) : '') + s5 + view + linksHtml(c) + chkList + mapSection(c);
+    if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + (isLandDoc ? landDeepHtml(c) : '') + sPB + s5 + view + linksHtml(c) + chkList + mapSection(c);
     if (!brief) body += glossaryHtml(c);
     body += footHtml(c);
 
@@ -2369,7 +2651,57 @@
     '.rp-doc .rp-maps{gap:8px;break-inside:avoid;page-break-inside:avoid}',
     '.rp-doc .rp-mapfig figcaption{font-size:9.4px;margin-top:3px}',
     '.rp-doc .rp-maplinks a{font-size:9.6px;padding:3px 8px;gap:4px}',
-    '.rp-doc .rp-map-src{font-size:9.4px}}'
+    '.rp-doc .rp-map-src{font-size:9.4px}}',
+    /* 2026-12-11 : 낙찰 후 실질 추가 부담금 (경매) */
+    '.rp-doc .rp-pb-kpi b{font-size:14.5px;line-height:1.3}',
+    '.rp-doc .rp-pb-kpi i{display:block;font-style:normal;font-family:inherit;font-size:11px;font-weight:700;color:#475569;margin-top:3px;line-height:1.35;letter-spacing:0;text-transform:none}',
+    '.rp-doc .rp-pb-sim{margin:12px 0 2px;border:2px dashed #15803D;border-radius:10px;background:#F7FDF9;padding:10px 12px}',
+    '.rp-doc .rp-pb-sim .h{font-size:13px;font-weight:900;color:#14532D;line-height:1.45;letter-spacing:-.01em}',
+    '.rp-doc .rp-pb-sim .r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}',
+    '.rp-doc .rp-pb-sim button{border:1px solid #86EFAC;background:#fff;color:#14532D;font-weight:900;font-size:12.5px;border-radius:999px;padding:6px 11px;cursor:pointer;font-family:inherit;line-height:1.2}',
+    '.rp-doc .rp-pb-sim button:hover{background:#ECFDF3}',
+    '.rp-doc .rp-pb-sim button[disabled]{opacity:.45;cursor:default}',
+    '.rp-doc .rp-pb-in{width:170px;max-width:52vw;height:40px;border:1.5px solid #86EFAC;border-radius:8px;padding:0 10px;font-size:15px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit;color:#0F172A;background:#fff}',
+    '.rp-doc .rp-pb-in:focus{outline:2px solid #15803D;outline-offset:1px}',
+    '.rp-doc .pb-unit{font-size:13px;font-weight:900;color:#14532D}',
+    '.rp-doc .rp-pb-r{margin-top:12px}',
+    '.rp-doc .rp-pb-base{border:1px solid #CFE2D5;border-left:5px solid #15803D;background:#FAFBF6;border-radius:6px;padding:9px 12px}',
+    '.rp-doc .rp-pb-base span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#3F6B4F;font-weight:800;text-transform:uppercase}',
+    '.rp-doc .rp-pb-base b{display:block;font-size:15.5px;color:#0F172A;letter-spacing:-.02em;margin:2px 0;line-height:1.4}',
+    '.rp-doc .rp-pb-base em{font-style:normal;font-size:12px;color:#475569;line-height:1.55;display:block}',
+    '.rp-doc .rp-pb-base em b{display:inline;font-size:inherit;margin:0}',
+    '.rp-doc .rp-pb-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}',
+    '.rp-doc .rp-pb-col{border:1px solid #E2E8F0;border-radius:8px;padding:9px 11px;background:#fff;min-width:0}',
+    '.rp-doc .rp-pb-col.ok{border-color:#BBF7D0;background:#F7FEF9}',
+    '.rp-doc .rp-pb-col.bad{border-color:#FECACA;background:#FFF7F7}',
+    '.rp-doc .rp-pb-col .hd{font-size:13px;font-weight:900;letter-spacing:-.01em;line-height:1.4}',
+    '.rp-doc .rp-pb-col.ok .hd{color:#15803D}',
+    '.rp-doc .rp-pb-col.bad .hd{color:#B91C1C}',
+    '.rp-doc .rp-pb-col ul{list-style:none;margin:6px 0 0;padding:0}',
+    '.rp-doc .rp-pb-col li{position:relative;padding-left:11px;font-size:12.5px;color:#1F2937;line-height:1.55;margin-bottom:4px;word-break:keep-all;overflow-wrap:break-word}',
+    '.rp-doc .rp-pb-col li:before{content:"";position:absolute;left:1px;top:7px;width:4px;height:4px;border-radius:50%;background:#94A3B8}',
+    '.rp-doc .rp-pb-col.ok li:before{background:#15803D}',
+    '.rp-doc .rp-pb-col.bad li:before{background:#DC2626}',
+    '.rp-doc .rp-pb-col li b{font-variant-numeric:tabular-nums}',
+    '.rp-doc .rp-pb-col li b.warn{color:#B91C1C}',
+    '.rp-doc .rp-pb-col li .mini{display:block;font-size:11px;margin-top:1px}',
+    '.rp-doc .rp-pb-col .sum{margin-top:7px;padding-top:7px;border-top:1px dashed #CBD5E1;font-size:12.5px;font-weight:800;color:#1F2937;line-height:1.5}',
+    '.rp-doc .rp-pb-col.ok .sum{border-top-color:#86EFAC;color:#14532D}',
+    '.rp-doc .rp-pb-col.bad .sum{border-top-color:#FCA5A5;color:#991B1B}',
+    '.rp-doc .rp-pb-col .ft{margin-top:6px;font-size:11.5px;color:#475569;line-height:1.5;word-break:keep-all}',
+    '.rp-doc .pb-tag{display:inline-block;font-size:11px;font-weight:900;border-radius:4px;padding:1px 6px;white-space:nowrap;line-height:1.5}',
+    '.rp-doc .pb-tag.meas{background:#DCFCE7;border:1px solid #86EFAC;color:#14532D}',
+    '.rp-doc .pb-tag.asm{background:#F1F5F9;border:1px solid #CBD5E1;color:#334155}',
+    '.rp-doc .pb-tag.unk{background:#FEF3C7;border:1px solid #FCD34D;color:#92400E}',
+    '.rp-doc table.rt.pb{table-layout:fixed}',
+    '.rp-doc table.rt.pb thead th:nth-child(1){width:27%}',
+    '.rp-doc table.rt.pb thead th:nth-child(2){width:17%}',
+    '.rp-doc table.rt.pb thead th:nth-child(3){width:11%}',
+    '.rp-doc table.rt.pb thead th:nth-child(4){width:45%}',
+    '.rp-doc table.rt.pb th{font-size:12.5px}',
+    '.rp-doc table.rt.pb td.val{font-size:12.5px}',
+    '@media(max-width:640px){.rp-doc .rp-pb-2col{grid-template-columns:1fr}.rp-doc .rp-pb-kpi b{font-size:13.5px}.rp-doc table.rt.pb thead th:nth-child(1){width:34%}.rp-doc table.rt.pb thead th:nth-child(2){width:22%}.rp-doc table.rt.pb thead th:nth-child(3){width:12%}.rp-doc table.rt.pb thead th:nth-child(4){width:32%}}',
+    '@media print{.rp-doc .rp-pb-sim{display:none!important}.rp-doc .rp-pb-base,.rp-doc .rp-pb-col,.rp-doc .rp-pb-2col{break-inside:avoid;page-break-inside:avoid}.rp-doc .rp-pb-col li{font-size:11px;line-height:1.45}.rp-doc .rp-pb-col .hd{font-size:11.4px}.rp-doc .rp-pb-base b{font-size:13px}.rp-doc .rp-pb-base em{font-size:10.4px}.rp-doc table.rt.pb th{font-size:11px}.rp-doc table.rt.pb td.val{font-size:11px}}'
   ].join('\n');
 
   function ensureCss() {
@@ -2576,6 +2908,44 @@
     fetchRents(c).then(put).catch(function () { put({ ok: false, reason: 'error' }); });
   }
 
+  /* ── 낙찰 후 실질 추가 부담금 — 입찰가 시뮬레이터 (2026-12-11) ──
+     상세 계산은 서버(이 모듈)에서 처음 그릴 때와 같은 식을 그대로 씁니다.
+     입찰가만 바뀌면 취득세·등기·이자·대출·총원가가 같이 바뀝니다. */
+  function pbReadBid(el) { return num(String((el && el.value) || '').replace(/[^0-9]/g, '')); }
+  function pbRecalc(root) {
+    if (!root) return;
+    var g = function (k) { return num(root.getAttribute('data-pb-' + k)); };
+    var inp = root.querySelector('.rp-pb-in');
+    var bid = inp ? pbReadBid(inp) : g('bid');
+    if (bid <= 0) { bid = g('low'); if (inp) inp.value = comma(bid); }
+    var acq = Math.round(bid * g('acq') / 100);
+    var fee = Math.round(bid * g('fee') / 100);
+    var loan = Math.round(bid * g('ltv') / 100);
+    var interest = Math.round(loan * g('rate') / 100 * g('months') / 12);
+    var assume = g('assumec') + g('assumep');
+    var extra = assume + acq + fee + g('evict') + g('unpaid') + g('repair') + interest;
+    var total = bid + extra;
+    var cash = total - loan;
+    var approx = !!(g('poten') > 0 || g('pounk') > 0 || g('nobase') > 0);
+    var vals = { bid: bid, acq: acq, fee: fee, loan: loan, interest: interest, assume: assume, extra: extra, total: total, cash: cash };
+    var outs = root.querySelectorAll('[data-pb-out]');
+    for (var i = 0; i < outs.length; i++) {
+      var el = outs[i], k = el.getAttribute('data-pb-out');
+      if (!(k in vals)) continue;
+      var v = vals[k];
+      var ap = approx && (k === 'assume' || k === 'extra' || k === 'total' || k === 'cash');
+      el.innerHTML = (ap ? '약 ' : '') + pbWon(v);
+    }
+  }
+  function pbApply(root, which) {
+    if (!root) return;
+    var inp = root.querySelector('.rp-pb-in');
+    if (!inp) return;
+    var v = num(root.getAttribute('data-pb-' + (which === 'margin' ? 'margin' : 'low')));
+    if (v > 0) inp.value = comma(v);
+    pbRecalc(root);
+  }
+
   /* 위임 등록은 한 번만 */
   var bound = false;
   function bind() {
@@ -2591,6 +2961,8 @@
       }
       var db = t.closest('[data-lr-dambo]');
       if (db) { e.preventDefault(); fillDambo(db.closest('[data-lr-card]')); return; }
+      var pbs = t.closest('[data-lr-pb-set]');
+      if (pbs) { e.preventDefault(); pbApply(pbs.closest('[data-lr-pb]'), pbs.getAttribute('data-lr-pb-set')); return; }
       var ag = t.closest('[data-rp-area-go]');
       if (ag) { e.preventDefault(); applyUserArea(ag.closest('[data-lr-card]')); return; }
       var cb = t.closest('.rp-cb');
@@ -2615,6 +2987,20 @@
       if (!inp) return;
       e.preventDefault();
       applyUserArea(inp.closest('[data-lr-card]'));
+    });
+    /* 2026-12-11 : 낙찰 후 실질 추가 부담금 — 입찰가 입력 */
+    document.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.closest || !t.closest('.rp-pb-in')) return;
+      pbRecalc(t.closest('[data-lr-pb]'));
+    });
+    document.addEventListener('focusout', function (e) {
+      var t = e.target;
+      if (!t || !t.closest || !t.closest('.rp-pb-in')) return;
+      var root = t.closest('[data-lr-pb]');
+      var v = pbReadBid(t);
+      t.value = comma(v > 0 ? v : num(root.getAttribute('data-pb-low')));
+      pbRecalc(root);
     });
     document.addEventListener('change', function (e) {
       var t = e.target;
