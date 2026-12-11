@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261212cut3';
+  var CSS_HREF = 'studio/studio.css?v=20261212cut4';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -2031,7 +2031,7 @@ const SAT=(function(){
   /* 더블 버퍼링 — 직전에 그린 화면을 바탕에 깔고 새 타일을 위에 덧그립니다.
      타일이 아직 없거나 확대·이동 중에도 검게 비지 않습니다. */
   const snap=document.createElement('canvas'), sctx=snap.getContext('2d');
-  let snapOK=false;
+  let snapOK=false, draws=0;
   let W=1,H=1, lat=36.4, lng=127.8, zoom=5.6, anim=null, markerOn=false, live=0, last2=0, raf2=0;
   const TILE=(x,y,z)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
 
@@ -2095,6 +2095,7 @@ const SAT=(function(){
   }
   function draw(){
     if(!W || !H) return;
+    draws++;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     if(snapOK){ try{ ctx.drawImage(snap,0,0,W,H); }catch(e){ snapOK=false; } }
     else { ctx.fillStyle='#0b2230'; ctx.fillRect(0,0,W,H); }
@@ -2214,7 +2215,7 @@ const SAT=(function(){
     stat:function(){
       let ok=0,bad=0,pend=0;
       cache.forEach(function(im){ if(im.naturalWidth) ok++; else if(im.bad) bad++; else pend++; });
-      return {ok:ok,bad:bad,pend:pend,zoom:zoom,lat:lat,lng:lng,marker:markerOn,anim:!!anim};
+      return {ok:ok,bad:bad,pend:pend,zoom:zoom,lat:lat,lng:lng,marker:markerOn,anim:!!anim,draws:draws};
     }
   };
 })();
