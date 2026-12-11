@@ -26,6 +26,8 @@ OUT = "/workspace/downloads/_studio_rt"
 SILENCE = "/workspace/work/tmp/rt/silence.wav"
 ADDR = sys.argv[sys.argv.index('--addr') + 1] if '--addr' in sys.argv else '경기도 용인시 처인구 이동읍 천리 975-1'
 WHO = sys.argv[sys.argv.index('--who') + 1] if '--who' in sys.argv else 'male'
+NO_MIC = '--no-mic' in sys.argv
+FORCE_WS = '--ws' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 
 Handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
@@ -53,16 +55,17 @@ def main():
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=CHROME, env={**os.environ, 'LD_LIBRARY_PATH': LIBPATH}, args=[
             "--no-sandbox", "--disable-dev-shm-usage",
+            "--autoplay-policy=no-user-gesture-required",
+        ] + ([] if NO_MIC else [
             "--use-fake-ui-for-media-stream",
             "--use-fake-device-for-media-stream",
             f"--use-file-for-fake-audio-capture={SILENCE}",
-            "--autoplay-policy=no-user-gesture-required",
-        ])
-        ctx = br.new_context(viewport={"width": 1440, "height": 1000}, permissions=["microphone"])
+        ]))
+        ctx = br.new_context(viewport={"width": 1440, "height": 1000}, permissions=([] if NO_MIC else ["microphone"]))
         pg = ctx.new_page()
         pg.on("console", lambda m: (errors.append(f"[console:{m.type}] {m.text}") if m.type == "error" else logs.append(m.text)))
         pg.on("pageerror", lambda e: errors.append(f"[pageerror] {e}"))
-        pg.goto(base + "_qa_studio_host.html", wait_until="load", timeout=120000)
+        pg.goto(base + "_qa_studio_host.html" + ("?rtws=1" if FORCE_WS else ""), wait_until="load", timeout=120000)
         pg.wait_for_timeout(2500)
 
         host = pg.locator("#llanoStudioHost")
@@ -84,12 +87,13 @@ def main():
         pg.screenshot(path=f"{OUT}/studio_connected.png")
 
         sysmsg = pg.locator("#thread .sysline").all_inner_texts()
+        print("   연결 방식:", pg.evaluate("window.__LLANO_STUDIO_RT ? JSON.stringify(window.__LLANO_STUDIO_RT()) : 'no-hook'"))
         print("   시스템 안내:", " | ".join(sysmsg[-3:]))
         check("연결 안내에 실시간 음성 표시", any("실시간 음성 연결" in s for s in sysmsg), sysmsg[-2:])
 
         # 실장 이름·음성 확인 (서버가 정한 보이스가 시스템 안내에 찍힘)
         joined = " ".join(sysmsg)
-        check("김도현 cedar 표시", ("김도현" in joined and "cedar" in joined), joined[-160:])
+        check("김도현 echo 표시", ("김도현" in joined and "echo" in joined), joined[-160:])
 
         # 여성 실장으로 전환 — 목소리는 세션 중에 못 바꾸므로 다시 연결돼야 합니다
         if WHO == 'female':
@@ -98,11 +102,11 @@ def main():
             okf = False
             for _ in range(40):
                 joined = " ".join(pg.locator("#thread .sysline").all_inner_texts())
-                if "서지윤" in joined and "coral" in joined:
+                if "서지윤" in joined and "marin" in joined:
                     okf = True
                     break
                 pg.wait_for_timeout(500)
-            check("서지윤 coral 표시(전환 후 재연결)", okf, joined[-200:])
+            check("서지윤 marin 표시(전환 후 재연결)", okf, joined[-200:])
 
         # 주소를 넣으면 도구 호출 → 실제 조회 → 카드/리포트
         pg.locator("#askInput").fill(ADDR)

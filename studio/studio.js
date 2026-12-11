@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211vr3';
+  var CSS_HREF = 'studio/studio.css?v=20261211vr4';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -1064,6 +1064,7 @@ const URL_HAS_ADMIN=(function(){
 const ADMIN={ on:false, pin:'' };
 const RT={
   on:false, connecting:false, mode:'', pc:null, dc:null, mic:null, audio:null,
+  ws:null, wsCtx:null, wsProc:null, outCtx:null, playAt:0, playing:[],
   token:'', model:'', voice:'', host:'', limits:{maxSeconds:180,maxTurns:4,trial:true},
   turns:0, timer:null, asstEl:null, asstText:'', speaking:false, micMuted:false,
   lastErr:'', userSpoke:false, greeted:false, pending:0, active:false
@@ -1225,7 +1226,10 @@ function rtWaitIce(pc, ms){
   });
 }
 function rtSend(obj){
-  try{ if(RT.dc && RT.dc.readyState==='open'){ RT.dc.send(JSON.stringify(obj)); return true; } }catch(e){}
+  try{
+    if(RT.mode==='ws' && RT.ws && RT.ws.readyState===1){ RT.ws.send(JSON.stringify(obj)); return true; }
+    if(RT.dc && RT.dc.readyState==='open'){ RT.dc.send(JSON.stringify(obj)); return true; }
+  }catch(e){}
   return false;
 }
 /* 답변 요청 — 앞 답변이 아직 말하는 중이면 취소하고 새로 시작합니다(서버가 '이미 응답 중'으로 거절하는 것을 막습니다). */
@@ -1292,6 +1296,95 @@ async function rtWebrtc(){
   });
 }
 
+/* ── 2순위 연결: WebSocket(PCM) — UDP·ICE 가 막힌 망에서도 대화 ── */
+function rtB64(bytes){
+  let s='';
+  const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+  return btoa(s);
+}
+function rtBytes(b64){
+  const bin=atob(b64); const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function rtDown(f32,inRate,outRate){
+  if(!inRate || inRate===outRate) return f32;
+  const ratio=inRate/outRate, len=Math.floor(f32.length/ratio), out=new Float32Array(len);
+  for(let i=0;i<len;i++){
+    const a=Math.floor(i*ratio), b=Math.min(f32.length, Math.floor((i+1)*ratio));
+    let sum=0; for(let j=a;j<b;j++) sum+=f32[j];
+    out[i]=sum/Math.max(1,b-a);
+  }
+  return out;
+}
+function rtPcm(f32){
+  const out=new Int16Array(f32.length);
+  for(let i=0;i<f32.length;i++){ const s=Math.max(-1,Math.min(1,f32[i])); out[i]= s<0? s*0x8000 : s*0x7fff; }
+  return new Uint8Array(out.buffer);
+}
+function rtPlayPcm(b64){
+  if(!RT.outCtx || !b64) return;
+  try{
+    const bytes=rtBytes(b64);
+    const i16=new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength/2));
+    const f=new Float32Array(i16.length);
+    for(let i=0;i<i16.length;i++) f[i]=i16[i]/32768;
+    const buf=RT.outCtx.createBuffer(1, f.length, 24000);
+    buf.copyToChannel(f,0);
+    const node=RT.outCtx.createBufferSource();
+    node.buffer=buf; node.connect(RT.outCtx.destination);
+    const at=Math.max(RT.outCtx.currentTime+0.02, RT.playAt||0);
+    node.start(at); RT.playAt=at+buf.duration;
+    RT.playing.push(node);
+    node.onended=()=>{ const i=RT.playing.indexOf(node); if(i>=0) RT.playing.splice(i,1); };
+  }catch(e){}
+}
+function rtStopPlay(){
+  RT.playing.forEach(n=>{ try{ n.stop(); }catch(e){} });
+  RT.playing=[]; RT.playAt=0;
+}
+async function rtWs(){
+  if(!window.WebSocket) throw new Error('no-ws');
+  const url='wss://api.openai.com/v1/realtime?model='+encodeURIComponent(RT.model);
+  const ws=new window.WebSocket(url, ['realtime', 'openai-insecure-api-key.'+RT.token]);
+  RT.ws=ws;
+  await new Promise((res,rej)=>{
+    const timer=setTimeout(()=>rej(new Error('ws-timeout')), 8000);
+    ws.addEventListener('open',()=>{ clearTimeout(timer); res(); }, {once:true});
+    ws.addEventListener('error',()=>{ clearTimeout(timer); rej(new Error('ws-error')); }, {once:true});
+    ws.addEventListener('close',()=>{ clearTimeout(timer); rej(new Error('ws-close')); }, {once:true});
+  });
+  ws.addEventListener('message',e=>{
+    let ev=null; try{ ev=JSON.parse(e.data); }catch(err){ return; }
+    rtEvent(ev);
+  });
+  ws.addEventListener('close',()=>{ if(RT.on && RT.mode==='ws') rtFail('음성 세션이 닫혔습니다. 마이크를 다시 눌러 주세요.'); });
+  RT.mode='ws';
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    RT.outCtx=new AC();
+  }catch(e){ RT.outCtx=null; }
+  try{
+    RT.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    const AC=window.AudioContext||window.webkitAudioContext;
+    RT.wsCtx=new AC();
+    const src=RT.wsCtx.createMediaStreamSource(RT.mic);
+    const proc=RT.wsCtx.createScriptProcessor(2048,1,1);
+    const mute=RT.wsCtx.createGain(); mute.gain.value=0;
+    src.connect(proc); proc.connect(mute); mute.connect(RT.wsCtx.destination);
+    proc.onaudioprocess=ev=>{
+      if(!RT.on || RT.mode!=='ws' || RT.micMuted) return;
+      try{
+        const f=ev.inputBuffer.getChannelData(0);
+        ws.send(JSON.stringify({ type:'input_audio_buffer.append', audio: rtB64(rtPcm(rtDown(f, RT.wsCtx.sampleRate, 24000))) }));
+      }catch(e){}
+    };
+    RT.wsProc=proc;
+  }catch(e){ RT.micOk=false; RT.lastErr='mic:'+String((e&&e.name)||e); }
+  rtOpened();
+}
+
 async function rtStart(opts){
   opts=opts||{};
   if(RT.on || RT.connecting) return RT.on;
@@ -1304,12 +1397,21 @@ async function rtStart(opts){
   }
   RT.connecting=true; RT.lastErr=''; RT.turns=0; RT.greeted=false; RT.userSpoke=false;
   setState('listen','실시간 음성에 연결하고 있습니다…');
+  const forceWs=((function(){ try{ return /[?&]rtws=1/.test(location.search); }catch(e){ return false; } })());
   try{
     await rtSession();
-    try{ await rtWebrtc(); }catch(e){ RT.lastErr=String((e&&e.message)||e); rtTeardown(); }
+    /* 1순위 WebRTC(가장 자연스럽고 지연이 짧음) → UDP 가 막힌 망은 WebSocket(PCM) 으로 */
+    if(!forceWs){
+      try{ await rtWebrtc(); }catch(e){ RT.lastErr=String((e&&e.message)||e); rtTeardown(); }
+    }
     if(!RT.dc || RT.dc.readyState!=='open'){
-      try{ await new Promise(r=>setTimeout(r,500)); await rtSession(); await rtWebrtc(); }
-      catch(e){ RT.lastErr=String((e&&e.message)||e); rtTeardown(); throw e; }
+      try{ await rtWs(); }
+      catch(e){
+        RT.lastErr=String((e&&e.message)||e); rtTeardown();
+        await new Promise(r=>setTimeout(r,500));
+        try{ await rtSession(); await rtWs(); }
+        catch(e2){ RT.lastErr=String((e2&&e2.message)||e2); rtTeardown(); throw e2; }
+      }
     }
     RT.on=true;
     if(!ADMIN.on) trialUse();
@@ -1381,7 +1483,14 @@ function rtTeardown(){
   try{ if(RT.pc) RT.pc.close(); }catch(e){}
   try{ if(RT.mic) RT.mic.getTracks().forEach(t=>t.stop()); }catch(e){}
   try{ if(RT.audio){ RT.audio.pause(); RT.audio.srcObject=null; if(RT.audio.parentNode) RT.audio.parentNode.removeChild(RT.audio); } }catch(e){}
-  RT.dc=null; RT.pc=null; RT.mic=null; RT.audio=null; RT.mode='';
+  try{ if(RT.ws) RT.ws.close(); }catch(e){}
+  try{ if(RT.wsProc){ RT.wsProc.onaudioprocess=null; RT.wsProc.disconnect(); } }catch(e){}
+  try{ if(RT.wsCtx) RT.wsCtx.close(); }catch(e){}
+  try{ if(RT.outCtx) RT.outCtx.close(); }catch(e){}
+  rtStopPlay();
+  RT.dc=null; RT.pc=null; RT.mic=null; RT.audio=null;
+  RT.ws=null; RT.wsCtx=null; RT.wsProc=null; RT.outCtx=null;
+  RT.mode='';
 }
 function rtFail(msg){
   const why=RT.lastErr||'';
@@ -1429,7 +1538,8 @@ function rtEvent(ev){
   }
   if(t==='input_audio_buffer.speech_started'){
     if(RT.speaking){
-      try{ if(RT.audio) RT.audio.muted=true; }catch(e){}
+      if(RT.mode==='ws') rtStopPlay();
+      else { try{ if(RT.audio) RT.audio.muted=true; }catch(e){} }
       RT.speaking=false; speaking=false;
     }
     setState('listen','듣고 있어요…');
@@ -1460,6 +1570,10 @@ function rtEvent(ev){
   if(t==='response.output_audio_transcript.done' || t==='response.audio_transcript.done'){
     if(ev.transcript) RT.asstText=String(ev.transcript);
     if(RT.asstEl) RT.asstEl.textContent=RT.asstText;
+    return;
+  }
+  if(t==='response.output_audio.delta' || t==='response.audio.delta'){
+    if(RT.mode==='ws') rtPlayPcm(ev.delta);
     return;
   }
   if(t==='response.done'){ rtDone(ev); return; }
