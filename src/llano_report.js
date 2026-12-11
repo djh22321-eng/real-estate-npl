@@ -1257,7 +1257,9 @@
     if (isLand) {
       out.push(['공시지가액', offVal
         ? '<b>' + won(offVal) + '</b> <span class="mini">' + (p.jibuk ? esc(p.jibuk) + ' ' : '') + comma(area) + '㎡ × ' + comma(perM2v) + '원/㎡' + (yearV ? ' · ' + esc(yearV) + '년 고시' : '') + '</span>'
-        : '미확인 · 토지이음에서 확인']);
+        : ((j.landReport && j.landReport.parcelPending)
+          ? '지적 확인 지연 · 토지이음에서 확인 <span class="mini">브이월드 응답 없음 — 아래 토지 요약에서 지적 재조회</span>'
+          : '미확인 · 토지이음에서 확인')]);
     } else {
       out.push(['대지 공시지가 (㎡당)', perM2v
         ? '<b>' + comma(perM2v) + '원/㎡</b>' + (area ? ' <span class="mini">대지 ' + comma(area) + '㎡</span>' : '') + (yearV ? ' <span class="mini">· ' + esc(yearV) + '년 고시</span>' : '') + '<br><span class="mini">건물값과 비교하는 값이 아닙니다 — 땅값 참고용</span>'
@@ -1294,6 +1296,8 @@
       else judge = '공시지가의 ' + rr + '배 — 시세 상단입니다. 표본에 다른 지목·용도지역 거래가 섞였을 수 있으니 같은 지목·같은 용도지역 실거래로 다시 확인하세요.';
     } else if (offVal) {
       judge = '실거래 표본이 없어 시세 추정이 보류됐습니다 — 공시지가액 ' + won(offVal) + '을 기준으로 중개소 호가를 확인한 뒤 상한을 정하세요.';
+    } else if (market) {
+      judge = '공시지가(국가 고시가)는 확인되지 않았지만, 같은 지목 시·군·구 실거래로 AI 추정 감정가 ' + won(market) + '을 계산했습니다(신뢰도 ' + esc(ap.confidence || '하') + '). 표본이 시·군·구 전체 통계라 참고값으로만 쓰고, 공시지가·중개소 호가로 다시 확인하세요.';
     } else {
       judge = '공시지가·실거래 모두 확인되지 않아 금액 판단을 보류합니다 — 지번(동·번지)을 정확히 넣어 주세요.';
     }
