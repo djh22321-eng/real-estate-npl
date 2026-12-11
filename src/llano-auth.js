@@ -1057,7 +1057,8 @@
     try {
       if (global.history && global.history.replaceState && (/([?&]member=1)/.test(search()) || /#admin/.test(hash()))) {
         var clean = search().replace(/([?&])member=1&?/, '$1').replace(/[?&]$/, '').replace(/\?&/, '?');
-        global.history.replaceState(null, '', global.location.pathname + clean);
+        /* 2026-12-11 : #board-s1 같은 섹터·앵커는 지우지 않고 그대로 남깁니다. */
+        global.history.replaceState(null, '', global.location.pathname + clean + hash());
       }
     } catch (e) { /* 무시 */ }
   }

@@ -2028,6 +2028,15 @@ small{font-size:13px}
 #researchGrid .pl-row>.pl-no>i{display:none;font-style:normal}
 .pl-more-wrap{background:#EEF2F7;padding:0 10px 12px}
 .pl-empty{background:#fff;border:2px solid #CBD5E1;border-radius:12px;margin:10px}
+/* 2026-12-11 : 목록이 만들어지기 전(문서가 다 내려오기 전)에 빈 칸처럼 보이지 않도록 안내를 먼저 보여 줍니다. */
+.pl-load{background:#fff;border:2px dashed #94A3B8;border-radius:12px;margin:0;padding:22px 18px;text-align:center}
+.pl-load b{display:block;font-size:14px;font-weight:900;color:#0F172A}
+.pl-load span{display:block;margin-top:6px;font-size:12.5px;color:#334155;line-height:1.65}
+.pl-load-bar{display:block;height:6px;border-radius:99px;background:#E2E8F0;overflow:hidden;margin:12px auto 0;max-width:280px}
+.pl-load-bar>i{display:block;height:100%;width:42%;border-radius:99px;background:#047857;animation:plLoad 1.1s ease-in-out infinite alternate}
+@keyframes plLoad{from{transform:translateX(-70%)}to{transform:translateX(170%)}}
+.pl-load-retry{margin-top:12px;padding:9px 16px;border-radius:8px;border:1.5px solid #047857;background:#047857;color:#fff;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer}
+.pl-load-retry:hover{background:#065F46}
 
 /* ③ 첫 화면 미리보기(오늘의 NEW 3건) : 경계 + 순번 */
 .hub-new-item{border:2px solid #CBD5E1;border-left:5px solid #047857;box-shadow:0 2px 8px rgba(15,23,42,.07)}
@@ -3090,7 +3099,8 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
       <div class="pl-cols" aria-hidden="true">
         <div>순번</div><div>지역 · 사건</div><div>물건 · 주소</div><div>감정가 → 최저가</div><div>실투자금 · 수익률</div><div>바로가기</div>
       </div>
-      <div id="researchGrid"><!-- JS 렌더 --></div>
+      <div id="researchGrid"><div class="pl-load" role="status" aria-live="polite"><b>추천 물건을 불러오는 중입니다…</b><span>오늘의 핵심 추천 44건을 화면에 올리고 있습니다. 잠시만 기다려 주세요.</span><span class="pl-load-bar"><i></i></span></div></div>
+      <noscript><div class="pl-load"><b>추천 목록은 브라우저의 자바스크립트가 켜져 있어야 보입니다.</b><span>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</span></div></noscript>
       <div id="plMore" class="pl-more-wrap"></div>
       <div class="pl-empty hidden" id="plEmpty">
         <b id="plEmptyTitle">조건에 맞는 물건이 없습니다.</b>
@@ -10033,6 +10043,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   window.RE24.chooseSample = function (segId) { closeReport(); pickSegment(segId, false); setTimeout(function () { if (window.S7GO) window.S7GO('apply'); document.getElementById('apply').scrollIntoView({ behavior: 'smooth' }); }, 80); };
   window.RE24.toast = toast;
 
+  /* 2026-12-11 : 문서의 나머지(약 70만 byte)를 다 읽기 전에 추천 목록부터 먼저 그립니다.
+     느린 회선·모바일에서 목록 자리가 비어 보이던 문제를 줄입니다. (init() 에서 한 번 더 그립니다) */
+  try { if (document.getElementById('researchGrid')) renderResearch(); } catch (eEarly) { /* init() 에서 다시 시도합니다 */ }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
@@ -16897,7 +16911,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     try {
       if (global.history && global.history.replaceState && (/([?&]member=1)/.test(search()) || /#admin/.test(hash()))) {
         var clean = search().replace(/([?&])member=1&?/, '$1').replace(/[?&]$/, '').replace(/\?&/, '?');
-        global.history.replaceState(null, '', global.location.pathname + clean);
+        /* 2026-12-11 : #board-s1 같은 섹터·앵커는 지우지 않고 그대로 남깁니다. */
+        global.history.replaceState(null, '', global.location.pathname + clean + hash());
       }
     } catch (e) { /* 무시 */ }
   }
@@ -20339,5 +20354,24 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
 })();
 </script>
 <script src="./src/llano_pinch.js?v=20261211pz" defer></script>
+<script id="pl-fallback-20261211">
+/* 추천 목록이 어떤 이유로든 화면에 올라오지 않았을 때, 빈 칸 대신 '다시 불러오기' 안내를 보여 줍니다. */
+(function () {
+  'use strict';
+  function drawn() { return document.querySelectorAll('#researchGrid .pl-row').length > 0; }
+  function check() {
+    var g = document.getElementById('researchGrid');
+    if (!g || drawn()) return;
+    if (document.readyState !== 'complete') { setTimeout(check, 1500); return; }
+    if (g.getAttribute('data-pl-fallback') === '1') return;
+    g.setAttribute('data-pl-fallback', '1');
+    g.innerHTML = '<div class="pl-load"><b>추천 목록을 화면에 올리지 못했습니다.</b>' +
+      '<span>인터넷이 느리거나 잠시 오류가 났을 수 있습니다. 아래 버튼을 누르면 다시 불러옵니다.</span>' +
+      '<button type="button" class="pl-load-retry" onclick="location.reload()">다시 불러오기</button></div>';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(check, 1200); });
+  else setTimeout(check, 1200);
+})();
+</script>
 </body>
 </html>
