@@ -2132,7 +2132,8 @@ html.llano-capture body{filter:blur(16px) saturate(.55);transition:filter .12s e
 html.llano-guard #reportBody,
 html.llano-guard #docPaper,
 html.llano-guard #receiptBody,
-html.llano-guard #reportLayer .sheet{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27420%27%20height%3D%27260%27%3E%3Cg%20font-family%3D%27Noto%20Sans%20KR%2CMalgun%20Gothic%2Csans-serif%27%20font-weight%3D%27800%27%20text-anchor%3D%27middle%27%20fill%3D%27%230B2239%27%20fill-opacity%3D%270.055%27%3E%3Ctext%20x%3D%27210%27%20y%3D%27128%27%20font-size%3D%2717%27%20transform%3D%27rotate%28-24%20210%20130%29%27%3ELLANO%20%C2%B7%20%EB%AC%B4%EB%8B%A8%20%EB%B3%B5%EC%82%AC%C2%B7%EB%B0%B0%ED%8F%AC%20%EA%B8%88%EC%A7%80%3C%2Ftext%3E%3Ctext%20x%3D%27210%27%20y%3D%27160%27%20font-size%3D%2711.5%27%20fill-opacity%3D%270.045%27%20transform%3D%27rotate%28-24%20210%20130%29%27%3Ellano.co.kr%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat;background-size:420px 260px;background-position:center top}
+html.llano-guard #reportLayer .sheet,
+html.llano-guard .rp-doc{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27420%27%20height%3D%27260%27%3E%3Cg%20font-family%3D%27Noto%20Sans%20KR%2CMalgun%20Gothic%2Csans-serif%27%20font-weight%3D%27800%27%20text-anchor%3D%27middle%27%20fill%3D%27%230B2239%27%20fill-opacity%3D%270.055%27%3E%3Ctext%20x%3D%27210%27%20y%3D%27128%27%20font-size%3D%2717%27%20transform%3D%27rotate%28-24%20210%20130%29%27%3ELLANO%20%C2%B7%20%EB%AC%B4%EB%8B%A8%20%EB%B3%B5%EC%82%AC%C2%B7%EB%B0%B0%ED%8F%AC%20%EA%B8%88%EC%A7%80%3C%2Ftext%3E%3Ctext%20x%3D%27210%27%20y%3D%27160%27%20font-size%3D%2711.5%27%20fill-opacity%3D%270.045%27%20transform%3D%27rotate%28-24%20210%20130%29%27%3Ellano.co.kr%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat;background-size:420px 260px;background-position:center top}
 /* 인쇄 — 정식 인쇄 영역(리포트·계약서 등) 외에는 백지+경고만 */
 @media print{
   html.llano-guard:not(.llano-print-ok) body > *{display:none !important}
@@ -2140,7 +2141,8 @@ html.llano-guard #reportLayer .sheet{background-image:url("data:image/svg+xml;ch
   html.llano-guard #reportBody,
 html.llano-guard #docPaper,
 html.llano-guard #receiptBody,
-html.llano-guard #reportLayer .sheet{background-image:none !important}
+html.llano-guard #reportLayer .sheet,
+html.llano-guard .rp-doc{background-image:none !important}
 }
 
 </style>
