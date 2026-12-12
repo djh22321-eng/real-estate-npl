@@ -12269,8 +12269,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
            MapLibre line-offset 은 양수가 오른쪽이라 왼쪽은 음수입니다 */
         m.addLayer({ id:'car-route-lane', type:'line', source:'car-route',
           layout:{ 'line-cap':'round', 'line-join':'round' },
-          paint:{ 'line-color':'#FFD447', 'line-width':2.1, 'line-opacity':0.97,
-                  'line-offset':-5.4, 'line-blur':0.2 } }, 'car-route-chev');
+          paint:{ 'line-color':'#FFD447', 'line-width':2.2, 'line-opacity':0.97,
+                  'line-offset':-7.2, 'line-blur':0.2 } }, 'car-route-chev');
         /* ⑦ 도착지 비콘 — 점(펄스 링·중심점) + 다각형(수직 기둥) */
         m.addSource('car-dest', { type:'geojson', data:{ type:'FeatureCollection', features:[] } });
         m.addLayer({ id:'car-dest-beam', type:'fill-extrusion', source:'car-dest',
