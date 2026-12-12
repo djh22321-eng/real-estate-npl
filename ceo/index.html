@@ -8899,14 +8899,15 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var d = {}; try { d = MUS.player.getVideoData() || {}; } catch (e){}
     var c = CH[MUS.ch]; if (!c) return;
     /* 검색으로 튼 곡은 유튜브가 제목을 다 보내기 전에도 곡 이름을 그대로 보여 줍니다 */
-    var srch = (MUS.ch === '__search' && MUS.srch) ? (MUS.srch.videos[MUS.srch.idx] || null) : null;
+    var sList = (MUS.ch === '__search' && MUS.srch) ? MUS.srch : null;
+    var srch = sList ? (sList.videos[sList.idx] || null) : null;
     var t = String(d.title || '');
     if (!t && srch) t = String(srch.title || '');
     if (!t) return;
     if (t.length > 64) t = t.slice(0, 62) + '…';
     var vid = d.video_id || (srch && srch.id);
     var art = vid ? ('https://i.ytimg.com/vi/' + vid + '/mqdefault.jpg') : '';
-    var sub = srch ? ('🔎 ' + srch.q + (srch.channel ? ' · ' + srch.channel : ''))
+    var sub = srch ? ('🔎 ' + (sList.q || '') + (srch.channel ? ' · ' + srch.channel : ''))
                    : ((d.author ? d.author + ' · ' : '') + c.ic + ' ' + c.nm);
     setNow(t, sub, art);
   }
