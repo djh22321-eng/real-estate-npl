@@ -20962,10 +20962,18 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   on('pointerdown', markClick);
   on('mousedown', markClick);
   on('touchstart', markClick);
-  var PRINT_AREAS = '#a4PrintRoot.open,#reportLayer.on,#docLayer.on,#receiptLayer.on,#rp-print-root,#ah-print,#printRoot,.print-root';
+  /* 실제로 화면에 떠 있는 인쇄 영역만 인정한다(숨은 컨테이너 때문에 일반 인쇄가 열리지 않도록) */
+  var PRINT_AREAS = '#a4PrintRoot.open,#reportLayer.on,#docLayer.on,#receiptLayer.on,#rp-print-root,#printRoot,.print-root';
   var PRINT_CLASSES = ['print-receipt', 'print-report', 'print-doc', 'print-permit', 'print-nr', 'print-rights', 'ah-printing', 'print-sheet', 'a4-open'];
   function printAreaOpen() {
-    try { return !!D.querySelector(PRINT_AREAS); } catch (e) { return false; }
+    try {
+      var els = D.querySelectorAll(PRINT_AREAS);
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.offsetWidth || el.offsetHeight || el.getClientRects().length) return true;
+      }
+      return false;
+    } catch (e) { return false; }
   }
   function printIntent() {
     if (W.__llanoAllowPrint === true) return true;
