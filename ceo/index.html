@@ -8919,6 +8919,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         else p.loadPlaylist({ list: it.list, listType: 'playlist', index: 0 });
         p.setVolume(Math.round(MUS.vol * 100));
         p.playVideo();
+        MUS.on = true; paintMusic();       /* 바로 ‘재생 중’으로 바뀌게 */
       } catch (e){ ytFailed(); }
     });
   }
@@ -9175,6 +9176,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         p.loadVideoById({ videoId: v.id });
         p.setVolume(Math.round(MUS.vol * 100));
         p.playVideo();
+        MUS.on = true; paintMusic();     /* 바로 ‘재생 중’으로 바뀌게 */
       } catch (e){ ytFailed(); }
     });
     paintMusic();
@@ -9184,7 +9186,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   function musSearchPlay(query, idx){
     var q = String(query || '').trim();
     if (!q) return Promise.resolve('무슨 노래를 찾을까요?');
-    return fetch(API + '/ai/yt-search?q=' + encodeURIComponent(q) + '&site=ceo', { cache:'no-store', credentials:'omit' })
+    return fetch(API + '/ai/yt-search?q=' + encodeURIComponent(q) + '&site=ceo&v=2', { cache:'no-store', credentials:'omit' })
       .then(function(r){ return r.json().catch(function(){ return {}; }); })
       .then(function(d){
         var list = (d && d.ok && Array.isArray(d.videos))
