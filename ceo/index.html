@@ -8925,7 +8925,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
      대표님이 직접 끄신 게 아니면 350ms 뒤 1~2회 되살립니다 (2026-12-12) */
   function musAudioPauseGuard(){
     var au = MUS.el;
-    if (!au || !MUS_WANT.want || MUS.internalPause || au.ended) return;
+    if (!au || !MUS_WANT.want || MUS.internalPause || au.ended || V.on) return;
     if (MUS.kind !== 'radio' && MUS.kind !== 'local') return;
     clearTimeout(MUS.audioRevT);
     MUS.audioRevN = 0;
@@ -9088,7 +9088,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       MUS.on = false; msState('paused'); paintMusic();
       /* 🎵 대표님이 끄신 게 아니라(재생 의사가 살아 있음) 브라우저·마이크가 멈춘 경우
          — 350ms 뒤 1~2회 스스로 다시 재생해 음악이 끊기지 않게 합니다 (2026-12-12) */
-      if (MUS_WANT.want){
+      if (MUS_WANT.want && !V.on){
         clearTimeout(MUS.reviveT); MUS.reviveN = 0;
         MUS.reviveT = setTimeout(musRevive, 350);
       }
@@ -9108,7 +9108,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   }
   /* 🎵 스스로 멈춘 유튜브·오디오를 되살립니다 (최대 2회, 1.5초 간격) */
   function musRevive(){
-    if (!MUS_WANT.want || MUS.reviveN >= 2) return;
+    if (!MUS_WANT.want || MUS.reviveN >= 2 || V.on) return;   /* 대화(마이크) 중에는 되살리지 않음 */
     MUS.reviveN++;
     try {
       if (MUS.kind === 'yt' && MUS.player && MUS.ytReady){
@@ -10971,6 +10971,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var lay = vEl('vlay'); if (lay) lay.hidden = true;
     document.body.classList.remove('voicing');
     try { FT.stop(); } catch (e){}
+    /* 🎵 대화(마이크) 때문에 멈춰 있던 음악은 대화가 끝나면 이어서 재생합니다 */
+    try { if (MUS_WANT.want) setTimeout(function(){ if (!MUS.on) musResume(); }, 700); } catch (e){}
   }
   /* 2026-12-11: 전체 화면 오버레이 → 3D 가상 스튜디오 패널로 줌인 */
   function openVoice(){
