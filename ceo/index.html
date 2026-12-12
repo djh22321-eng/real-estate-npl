@@ -4650,6 +4650,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
     <button class="viptab" data-act="tab" data-tab="vip" role="tab">👑 VIP 권한</button>
     <button class="billtab" data-act="tab" data-tab="bills" role="tab">💳 고정비·만기</button>
+    <button class="rctab" data-act="tab" data-tab="receipts" role="tab">🧾 영수증</button>
     <button data-act="tab" data-tab="shop" role="tab">상품</button>
     <button class="vtab" data-act="tab" data-tab="vault" role="tab">📁 자료함<span class="b zero" id="b-vault">0</span></button>
     <button class="bptab" data-act="tab" data-tab="blueprint" role="tab">🧭 시스템 설계도</button>
@@ -5474,6 +5475,101 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     </div>
   </section>
 
+
+  <!-- ══════════ 🧾 영수증 보관함 (2026-12-12) ══════════
+     · 대표님이 결제한 사업 지출의 영수증 원본(PDF·메일)을 한 곳에서 봅니다.
+     · 목록·금액은 llano-api /ceo/receipts 에서 PIN 인증 때만 내려오고(KV 0회),
+       파일은 /ceo-receipts/ 의 AES-256-GCM 암호문을 브라우저에서 풉니다.
+     · 영수증 파일·카드 끝자리·사업자번호는 공개 HTML·공개 폴더에 두지 않습니다. -->
+  <section data-panel="receipts" hidden>
+    <div class="sechd" id="rcTop"><h2>🧾 영수증 보관함</h2><span class="sub">날짜 · 금액 · 내용 · 영수증 원본 (PIN 안에서만)</span></div>
+
+<style>
+.rc-wrap{display:flex;flex-direction:column;gap:12px}
+.rc-hero{border:1.5px solid #DCE7F2;border-radius:16px;background:linear-gradient(160deg,#FFFFFF,#F7FBFF 72%);padding:14px 16px;box-shadow:0 16px 36px -34px rgba(12,36,66,.5)}
+.rc-hero h3{margin:0;font-size:14.5px;font-weight:900;color:#0B2239;letter-spacing:-.02em;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rc-hero h3 .sm{margin-left:auto;font-size:11.5px;color:#7C8FA6;font-weight:800}
+.rc-tots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:11px}
+.rc-t{border:1px solid #E6EEF7;border-radius:12px;background:#fff;padding:10px 12px}
+.rc-t em{display:block;font-style:normal;font-size:11.5px;color:#7C8FA6;font-weight:800}
+.rc-t b{display:block;font-size:19px;font-weight:900;color:#0B2239;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}
+.rc-t span{display:block;font-size:11px;color:#7C8FA6;font-weight:800;margin-top:1px}
+.rc-t.usd b{color:#0E4B5A}
+.rc-t.mon b{font-size:16px}
+.rc-note{margin-top:10px;font-size:11.5px;line-height:1.6;color:#5A6E85;font-weight:700}
+.rc-filters{display:flex;flex-direction:column;gap:7px}
+.rc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.rc-chip{border:1px solid #DCE7F2;background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:900;color:#33475B;cursor:pointer;letter-spacing:-.01em}
+.rc-chip.on{background:#0B2239;color:#fff;border-color:#0B2239}
+.rc-chip .n{margin-left:5px;font-weight:900;opacity:.72}
+.rc-list{display:flex;flex-direction:column;gap:9px}
+.rcrow{border:1px solid #E6EEF7;border-radius:14px;background:#fff;overflow:hidden}
+.rcrow.app{background:#FCFDFF;border-style:dashed}
+.rcmain{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 13px;background:none;border:0;cursor:pointer;font:inherit}
+.rcmain:hover{background:#F6FAFF}
+.rcd{font-size:12px;font-weight:900;color:#0B2239;font-variant-numeric:tabular-nums;line-height:1.25}
+.rcd i{display:block;font-style:normal;font-size:11px;color:#7C8FA6;font-weight:800}
+.rct{min-width:0}
+.rct b{display:block;font-size:13.5px;font-weight:900;color:#0B2239;line-height:1.35;letter-spacing:-.02em}
+.rct em{display:block;font-style:normal;font-size:11.5px;color:#7C8FA6;font-weight:800;margin-top:2px;line-height:1.45}
+.rca{font-size:14px;font-weight:900;color:#0E4B5A;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.rcrow.app .rca{color:#7C8FA6}
+.rcfs{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 11px}
+.rcf{display:inline-flex;align-items:center;gap:4px;border:1px solid #DCE7F2;border-radius:9px;background:#F8FBFF;padding:5px 9px;font-size:11.5px;font-weight:900;color:#1D4ED8;cursor:pointer}
+.rcf:hover{background:#EAF2FF}
+.rc-empty{border:1px dashed #D7E3F0;border-radius:14px;background:#FBFDFF;padding:26px 16px;text-align:center;color:#5A6E85;font-size:12.5px;font-weight:800;line-height:1.7}
+.rc-empty.bad{color:#B91C1C;border-color:#FECACA;background:#FEF2F2}
+.rcview{position:fixed;inset:0;z-index:9500;background:#0B1420;display:flex;flex-direction:column}
+.rcview[hidden]{display:none}
+.rcvhd{display:flex;gap:6px;align-items:center;padding:9px 11px;background:#0B2239;color:#fff}
+.rcvhd b{flex:1;min-width:0;font-size:12.5px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcvhd .vb{flex:0 0 auto}
+.rcvmeta{padding:9px 13px;background:#10233A;color:#CFE9FF;font-size:11.5px;line-height:1.65;font-weight:700;border-bottom:1px solid #1B3350}
+.rcvbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#111C28;padding:10px}
+.rcvbody img{width:100%;border-radius:10px;background:#fff;display:block}
+.rcvbody iframe{width:100%;height:100%;min-height:70vh;border:0;border-radius:10px;background:#fff}
+.rcvnote{color:#CFE9FF;font-size:12.5px;font-weight:700;line-height:1.7;padding:14px}
+.rcvload{color:#8FA9C4;font-size:12.5px;font-weight:800;padding:20px;text-align:center}
+@media(max-width:560px){
+  .rc-tots{grid-template-columns:1fr 1fr}
+  .rc-t.mon{grid-column:1 / -1}
+  .rcmain{grid-template-columns:56px 1fr auto;padding:11px}
+  .rca{font-size:13px}
+}
+</style>
+
+    <div class="rc-wrap">
+      <div class="rc-hero">
+        <h3>💠 사업 지출 합계 <span class="sm" id="rcStamp">불러오는 중…</span></h3>
+        <div class="rc-tots">
+          <div class="rc-t"><em>원화 합계</em><b id="rcKrw">–</b><span id="rcKrwN">도메인·구독</span></div>
+          <div class="rc-t usd"><em>달러 합계</em><b id="rcUsd">–</b><span id="rcUsdN">OpenAI 충전</span></div>
+          <div class="rc-t mon"><em>이번 달 (12월)</em><b id="rcMonth">–</b><span id="rcMonthN">&nbsp;</span></div>
+        </div>
+        <div class="rc-note">앱 사용 크레딧(피클 티켓·Google One)은 <b>사업 등록비와 분리</b>해 표시하고 위 합계에서 뺐습니다.
+          영수증 원본은 암호화되어 저장되며 이 화면(PIN 인증)에서만 열립니다.</div>
+      </div>
+
+      <div class="rc-filters">
+        <div class="rc-chips" id="rcCats"></div>
+        <div class="rc-chips" id="rcMonths"></div>
+      </div>
+
+      <div class="rc-list" id="rcList"><div class="rc-empty">영수증 목록을 불러오는 중…</div></div>
+    </div>
+  </section>
+
+  <!-- 🧾 영수증 원본 열람 (화면 위에 겹쳐 띄웁니다) -->
+  <div class="rcview" id="rcView" hidden>
+    <div class="rcvhd">
+      <b id="rcVName">영수증</b>
+      <button class="vb pri" id="rcVDown" type="button">⬇ 저장</button>
+      <button class="vb" id="rcVTab" type="button">↗ 새 탭</button>
+      <button class="vb" id="rcVClose" type="button">✕</button>
+    </div>
+    <div class="rcvmeta" id="rcVMeta"></div>
+    <div class="rcvbody" id="rcVBody"></div>
+  </div>
 
   <!-- ══════════ 💳 가입 서비스 · 비용 · 만기 (2026-12-11) ══════════ -->
   <section data-panel="bills" hidden>
@@ -6949,6 +7045,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     $$('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
     if (name === 'links') { try { setTimeout(function(){ if (authed) cpnLoad(); }, 200); } catch (e) { /* 무시 */ } }
     if (name === 'bills'){ try { billPaint(); } catch (e){ /* 무시 */ } }
+    if (name === 'receipts'){ try { rcLoad(false); } catch (e){ /* 무시 */ } }
     if (name === 'vip') { try { vipFormPaint(); setTimeout(function(){ if (authed){ if (!VIP.checked) vipAdminCheck(); vipLoad(); } }, 160); } catch (e) { /* 무시 */ } }
     $$('[data-panel]').forEach(function(p){ p.hidden = p.dataset.panel !== name; });
     if (name === 'blueprint'){ try { BP.onShow(); } catch (e) { try { console.warn('bp', e); } catch (x){} } }
@@ -14091,6 +14188,237 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if ($('#vModal').hidden) document.body.style.overflow = '';
   }
 
+  /* ══════════ 🧾 영수증 보관함 (2026-12-12) ══════════
+     · /ceo/receipts 는 PIN(또는 세션 토큰) 없이는 401 — 목록·키를 그 전에 받지 않습니다.
+     · 파일은 /ceo-receipts/*.bin (AES-256-GCM) → 브라우저에서 풀어 미리보기·저장. */
+  var RDATA = null, RKEY = null, RCAT = 'all', RMON = 'all', RLOAD = false, RBLOB = {}, RVIEW = null;
+  function rcLoad(force){
+    if (RLOAD) return;
+    if (RDATA && !force){ rcPaint(); return; }
+    RLOAD = true;
+    var box = $('#rcList');
+    if (box) box.innerHTML = '<div class="rc-empty">영수증 목록을 불러오는 중…</div>';
+    apiGet('/ceo/receipts', adminH()).then(function(d){
+      RLOAD = false;
+      var r = (d && d.receipts) || null;
+      if (!r || !(r.items || []).length) throw new Error('영수증 목록이 비어 있습니다');
+      RDATA = r; RKEY = vB64(r.key);
+      rcPaint();
+    }).catch(function(e){
+      RLOAD = false;
+      if (box) box.innerHTML = '<div class="rc-empty bad">영수증 보관함을 열지 못했습니다 · ' +
+        vEsc((e && (e.message || e.code)) || '오류') +
+        '<br><span style="font-size:11.5px">PIN을 다시 확인한 뒤 위 탭을 한 번 더 눌러 주세요.</span></div>';
+    });
+  }
+  function rcWon(n){ return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+  function rcUsdv(n){ return '$' + (Number(n) || 0).toFixed(2); }
+  function rcAsset(k){ return (RDATA && RDATA.assets) ? RDATA.assets[k] : null; }
+  function rcFileLabel(a){
+    var m = a && a.mime || '', nm = (a && a.name) || '';
+    if (m === 'message/rfc822') return '✉️ 메일 원본';
+    if (String(m).indexOf('image/') === 0) return '🖼 이미지';
+    if (/현금영수증_내역|입금내역/.test(nm)) return '📄 입금내역';
+    if (/도메인신청결제확인|신청결제/.test(nm)) return '📄 신청·결제 확인';
+    if (/등록완료/.test(nm)) return '📄 등록완료 메일';
+    if (/청구서|invoice/i.test(nm)) return '📄 청구서';
+    if (/영수증|receipt/i.test(nm)) return '📄 영수증';
+    return m === 'application/pdf' ? '📄 PDF 원본' : '📎 파일';
+  }
+  function rcAmt(it){
+    var a = [];
+    if (it.krw) a.push(rcWon(it.krw));
+    if (it.usd) a.push(rcUsdv(it.usd));
+    if (!a.length && it.usdFace) a.push(rcUsdv(it.usdFace));
+    return a.join(' + ');
+  }
+  function rcItems(){
+    var out = [];
+    (RDATA.items || []).forEach(function(it){
+      if (RCAT === 'biz' && !it.biz) return;
+      if (RCAT !== 'all' && RCAT !== 'biz' && it.cat !== RCAT) return;
+      if (RMON !== 'all' && it.month !== RMON) return;
+      out.push(it);
+    });
+    return out;
+  }
+  function rcPaint(){
+    if (!RDATA) return;
+    var T = RDATA.totals || {};
+    var m12 = (T.monthTotals || {})['2026-12'] || {};
+    if ($('#rcKrw')){
+      $('#rcKrw').textContent = rcWon(T.krw);
+      $('#rcKrwN').textContent = (T.krwItems || 0) + '건 · 도메인·구독';
+      $('#rcUsd').textContent = rcUsdv(T.usd);
+      $('#rcUsdN').textContent = (T.usdItems || 0) + '건 · OpenAI 충전';
+      var mv = [];
+      if (m12.krw) mv.push(rcWon(m12.krw));
+      if (m12.usd) mv.push(rcUsdv(m12.usd));
+      $('#rcMonth').textContent = mv.length ? mv.join(' + ') : '–';
+      $('#rcMonthN').textContent = '도메인·일레븐랩스·OpenAI';
+      $('#rcStamp').textContent = '영수증 ' + RDATA.count + '건 · 파일 ' + RDATA.fileCount + '개';
+    }
+    var cats = [{ id: 'all', ic: '🗂', label: '전체' }, { id: 'biz', ic: '💼', label: '사업 지출' }]
+      .concat(RDATA.cats || []);
+    var cntAll = (RDATA.items || []).length;
+    var cntBiz = (RDATA.items || []).filter(function(i){ return i.biz; }).length;
+    if ($('#rcCats')){
+      $('#rcCats').innerHTML = cats.map(function(c){
+        var n = c.id === 'all' ? cntAll : (c.id === 'biz' ? cntBiz : (RDATA.items || []).filter(function(i){ return i.cat === c.id; }).length);
+        return '<button type="button" class="rc-chip' + (RCAT === c.id ? ' on' : '') + '" data-rccat="' + c.id + '">' +
+          c.ic + ' ' + vEsc(c.label) + '<span class="n">' + n + '</span></button>';
+      }).join('');
+    }
+    if ($('#rcMonths')){
+      var ms = [{ id: 'all', label: '전체 기간' }].concat((RDATA.months || []).map(function(m){
+        return { id: m, label: m.slice(0, 4) + '년 ' + Number(m.slice(5)) + '월' };
+      }));
+      $('#rcMonths').innerHTML = ms.map(function(m){
+        var n = m.id === 'all' ? cntAll : (RDATA.items || []).filter(function(i){ return i.month === m.id; }).length;
+        return '<button type="button" class="rc-chip' + (RMON === m.id ? ' on' : '') + '" data-rcmon="' + m.id + '">' +
+          vEsc(m.label) + '<span class="n">' + n + '</span></button>';
+      }).join('');
+    }
+    var list = rcItems(), box = $('#rcList');
+    if (!box) return;
+    if (!list.length){ box.innerHTML = '<div class="rc-empty">이 조건에 맞는 영수증이 없습니다.<br>[전체]를 눌러 보세요.</div>'; return; }
+    box.innerHTML = list.map(function(it){
+      var kid = vEsc(it.id);
+      var fl = (it.files || []).map(function(f, i){
+        var a = rcAsset(f.key) || {};
+        return '<button type="button" class="rcf" data-rcfile="' + kid + ':' + i + '" title="' + vEsc(a.name || '') + '">' +
+          rcFileLabel(a) + '</button>';
+      }).join('');
+      return '<article class="rcrow' + (it.biz ? '' : ' app') + '">' +
+        '<button type="button" class="rcmain" data-rcrow="' + kid + '">' +
+          '<span class="rcd">' + vEsc(String(it.date || '').slice(5).replace('-', '/')) +
+            (it.time ? '<i>' + vEsc(it.time) + '</i>' : '') + '</span>' +
+          '<span class="rct"><b>' + vEsc(it.title) + '</b><em>' + vEsc(it.vendor) + ' · ' + vEsc(it.pay) +
+            ' · ' + vEsc(it.status) + '</em></span>' +
+          '<span class="rca">' + vEsc(rcAmt(it)) + '</span>' +
+        '</button>' +
+        '<div class="rcfs">' + fl + '</div>' +
+      '</article>';
+    }).join('');
+  }
+  function rcBlobURL(key, a){
+    return new Promise(function(res, rej){
+      if (RBLOB[key]) return res(RBLOB[key]);
+      if (!RKEY) return rej(new Error('복호화 키가 없습니다'));
+      fetch(a.url, { cache: 'force-cache', credentials: 'omit' }).then(function(r){
+        if (!r.ok) throw new Error('영수증 파일을 받지 못했습니다 (' + r.status + ')');
+        return r.arrayBuffer();
+      }).then(function(buf){
+        return crypto.subtle.importKey('raw', RKEY, { name: 'AES-GCM' }, false, ['decrypt']).then(function(k){
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: vB64(a.iv) }, k, buf);
+        });
+      }).then(function(pt){
+        var url = URL.createObjectURL(new Blob([pt], { type: a.mime }));
+        RBLOB[key] = url; res(url);
+      }).catch(function(e){ rej(new Error(e && e.message ? e.message : '영수증을 풀지 못했습니다')); });
+    });
+  }
+  function rcZoom(img){
+    /* 손가락으로 누르면 원본 크기(넓게) ↔ 화면 폭으로 바뀝니다 — 작은 글씨 확인용 */
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', function(){
+      try {
+        if (!img.naturalWidth) return;
+        var wide = img.style.width === (img.naturalWidth + 'px');
+        img.style.width = wide ? '100%' : (img.naturalWidth + 'px');
+        img.style.cursor = wide ? 'zoom-in' : 'zoom-out';
+      } catch (e){}
+    });
+  }
+  function rcOpen(id, idx){
+    if (!RDATA) return;
+    var it = null;
+    (RDATA.items || []).forEach(function(x){ if (x.id === id) it = x; });
+    if (!it) return;
+    var f = (it.files || [])[Number(idx) || 0];
+    if (!f) return;
+    var a = rcAsset(f.key);
+    if (!a) return;
+    var body = $('#rcVBody'), meta = $('#rcVMeta');
+    $('#rcVName').textContent = a.name;
+    meta.innerHTML = '<b>' + vEsc(it.title) + '</b> · ' + vEsc(it.date) + (it.time ? ' ' + vEsc(it.time) : '') +
+      ' · ' + vEsc(rcAmt(it)) + ' · ' + vEsc(it.pay) + '<br>' + (it.note || '');
+    body.innerHTML = '<div class="rcvload">영수증을 여는 중…</div>';
+    $('#rcView').hidden = false;
+    document.body.style.overflow = 'hidden';
+    RVIEW = { it: it, a: a, url: '' };
+    if (a.mime === 'message/rfc822'){
+      body.innerHTML = '<div class="rcvnote">메일 원본(.eml)입니다. [⬇ 저장]으로 내려받은 뒤 메일 앱에서 열면 ' +
+        '보낸사람·보낸시각까지 그대로 확인할 수 있습니다.</div>';
+      return;
+    }
+    if (a.mime && String(a.mime).indexOf('image/') === 0){
+      rcBlobURL(a.key, a).then(function(url){
+        RVIEW.url = url;
+        body.innerHTML = '';
+        var img = document.createElement('img'); img.src = url; img.alt = a.name;
+        rcZoom(img);
+        body.appendChild(img);
+      }).catch(function(e){ body.innerHTML = '<div class="rcvnote">' + vEsc(e.message || '이미지를 열지 못했습니다') + '</div>'; });
+      return;
+    }
+    var pv = a.preview ? rcAsset(a.preview) : null;
+    rcBlobURL(a.key, a).then(function(url){ RVIEW.url = url; }).catch(function(e){});
+    if (pv){
+      rcBlobURL(pv.key, pv).then(function(url){
+        body.innerHTML = '<div class="rcvnote">A4 1쪽 미리보기입니다. 그림을 누르면 원본 크기로 넓게 볼 수 있고, 전체 PDF는 [↗ 새 탭] 또는 [⬇ 저장]으로 여세요.</div>';
+        var img = document.createElement('img'); img.src = url; img.alt = a.name;
+        rcZoom(img);
+        body.appendChild(img);
+      }).catch(function(e){
+        body.innerHTML = '<div class="rcvnote">' + vEsc(e.message || '미리보기를 열지 못했습니다') +
+          '<br>[⬇ 저장]으로 내려받아 열어 주세요.</div>';
+      });
+    } else {
+      rcBlobURL(a.key, a).then(function(url){
+        body.innerHTML = '<iframe src="' + url + '" title="' + vEsc(a.name) + '"></iframe>';
+      }).catch(function(e){ body.innerHTML = '<div class="rcvnote">' + vEsc(e.message || '열지 못했습니다') + '</div>'; });
+    }
+  }
+  function rcDownload(){
+    if (!RVIEW || !RVIEW.a) return;
+    var a = RVIEW.a;
+    rcBlobURL(a.key, a).then(function(url){
+      var el = document.createElement('a');
+      el.href = url; el.download = a.name;
+      document.body.appendChild(el); el.click(); document.body.removeChild(el);
+      toast('저장했습니다 · ' + a.name);
+    }).catch(function(e){ toast(e.message || '저장하지 못했습니다', true); });
+  }
+  function rcClose(){
+    $('#rcView').hidden = true;
+    $('#rcVBody').innerHTML = '';
+    RVIEW = null;
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var c1 = t.closest('[data-rccat]');
+    if (c1){ RCAT = c1.getAttribute('data-rccat'); rcPaint(); return; }
+    var c2 = t.closest('[data-rcmon]');
+    if (c2){ RMON = c2.getAttribute('data-rcmon'); rcPaint(); return; }
+    var rf = t.closest('[data-rcfile]');
+    if (rf){ var p1 = rf.getAttribute('data-rcfile').split(':'); rcOpen(p1[0], Number(p1[1]) || 0); return; }
+    var rr = t.closest('[data-rcrow]');
+    if (rr){ rcOpen(rr.getAttribute('data-rcrow'), 0); return; }
+  }, true);
+  (function rcWire(){
+    var tb = document.querySelector('[data-tab="receipts"]');
+    if (tb) tb.addEventListener('click', function(){ setTimeout(function(){ rcLoad(false); }, 30); });
+    var vc = $('#rcVClose'); if (vc) vc.addEventListener('click', rcClose);
+    var vd = $('#rcVDown'); if (vd) vd.addEventListener('click', rcDownload);
+    var vt = $('#rcVTab'); if (vt) vt.addEventListener('click', function(){
+      if (!RVIEW || !RVIEW.url) return;
+      try { window.open(RVIEW.url, '_blank', 'noopener'); } catch (e){}
+    });
+  })();
+
   /* ── 이벤트 ── */
   document.addEventListener('click', function(ev){
     var t = ev.target;
@@ -15788,6 +16116,7 @@ var BP = (function(){
     if (v === 'bills' || v === '고정비' || v === '비용' || v === '만기' || v === '구독'){ go('bills', '#billTop'); return '고정비·만기 화면'; }
     if (v === 'vip' || v === '권한' || v === 'vip권한' || v === '무제한'){ go('vip', '#vipTop'); return 'VIP 권한 화면'; }
     if (v === 'vault' || v === '자료함'){ go('vault', '#vHomes'); return '자료함'; }
+    if (v === 'receipts' || v === '영수증' || v === '영수증보관함' || v === '지출'){ go('receipts', '#rcTop'); return '영수증 보관함'; }
     if (v === 'blueprint' || v === '설계도'){ go('blueprint', '#bpCanvas'); return '시스템 설계도'; }
     if (v === 'links' || v === '바로가기' || v === '홍보'){ go('links', '#hype'); return '홍보·바로가기'; }
     if (v === 'satellite' || v === '위성' || v === '지도'){
