@@ -4198,6 +4198,37 @@ body[data-theme] .vs-body .vlog{background:transparent}
 body.authed .wakebar.on{display:flex}
 .wakebar i{width:7px;height:7px;border-radius:99px;background:#10B981;box-shadow:0 0 7px #10B981;animation:bpulse 1.6s infinite}
 @media(max-width:900px){ .wakebar{bottom:calc(226px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right))} }
+
+/* ══════════ 2026-12-12 비서 부르는 자리는 하나 · 실행이 끝나면 스스로 접힘 ══════════
+   큰 3D 오브·'비서 숨기기 ✕'·'🎙 자연'·'호출어 대기' 바가 서로 겹쳐 보이던 것을 모두 감춥니다.
+   부르는 곳은 모바일에서 하단 '자연아 부르기' 바 하나, PC 에서는 오른쪽 아래 작은 알약 하나뿐입니다.
+   호출어 ON 상태는 그 버튼 안의 작은 점(●)으로만 보여 줍니다. */
+.aiorb,.orb-hide,.orb-restore,.wakebar{display:none!important}
+/* 상태 점 — 호출어(‘자연아’)를 듣고 있으면 초록으로 깜빡입니다 */
+.vb-dot,.af-dot{width:8px;height:8px;border-radius:99px;background:#94A3B8;flex:none;
+  box-shadow:0 0 0 3px rgba(148,163,184,.18);transition:background .2s}
+.vb-dot.on,.af-dot.on{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.20),0 0 8px rgba(34,197,94,.85);
+  animation:afpulse 1.6s infinite}
+@keyframes afpulse{0%,100%{opacity:1}50%{opacity:.42}}
+/* PC — 오른쪽 아래 작은 알약 하나 (관제실 본문을 가리지 않음) */
+.assist-fab{display:none;position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+  z-index:126;align-items:center;gap:8px;border:1.5px solid rgba(125,211,252,.65);border-radius:99px;padding:7px 13px 7px 7px;
+  background:radial-gradient(120% 140% at 20% 20%,rgba(56,189,248,.30),rgba(4,20,36,.96) 62%);
+  color:#EAF6FF;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 14px 32px -16px rgba(2,40,80,.8),0 0 26px -12px rgba(56,189,248,.6);transition:opacity .22s,transform .18s}
+.assist-fab:active{transform:scale(.97)}
+@media(min-width:901px){ body.authed .assist-fab{display:inline-flex} }
+.assist-fab .af-ava{width:34px;height:34px;border-radius:99px;overflow:hidden;flex:none;background:rgba(56,189,248,.16);
+  display:flex;align-items:flex-end;justify-content:center}
+.assist-fab .af-ava img{width:100%;height:112%;object-fit:contain;object-position:50% 100%}
+.assist-fab .af-tx{display:flex;flex-direction:column;line-height:1.12;text-align:left}
+.assist-fab .af-tx b{font-size:12.5px;font-weight:900;letter-spacing:-.02em}
+.assist-fab .af-tx i{font-style:normal;font-size:9.5px;font-weight:800;color:#9FD8F5}
+body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-events:none;transform:scale(.9)}
+/* 모바일 하단 바 — 문구·점 */
+.vbottom .vb-dot{margin-left:2px}
+/* 비서 창 — 접힐 때 살짝 아래로 내려가며 사라집니다 */
+.vstudio.out{opacity:0;transform:scale(.94) translateY(10px);transition:opacity .26s ease,transform .3s ease}
 </style>
 </head>
 <body data-theme="ocean" data-accent="mint">
@@ -4324,10 +4355,19 @@ body.authed .wakebar.on{display:flex}
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>
 
-  <button class="vbottom" id="btnVoiceBottom" data-act="voice" type="button">
+  <button class="vbottom" id="btnVoiceBottom" data-act="voice" type="button" aria-label="비서 자연아 부르기">
     <span class="vb-ic">🎙️</span>
-    <span class="vb-tx"><b>운전 음성 비서</b><i>말로 매출·접수·팝업을 지시하세요</i></span>
-    <span class="vb-go">누르고 말하기</span>
+    <span class="vb-tx"><b>자연아 부르기</b><i>음악·내비·매출을 말로 시키세요</i></span>
+    <span class="vb-dot" aria-hidden="true"></span>
+    <span class="vb-go">말하기</span>
+  </button>
+
+  <!-- PC — 부르는 곳 하나 (오른쪽 아래 작은 알약). “자연아”라고 말해도 열립니다. -->
+  <button class="assist-fab" id="assistFab" data-act="voice" type="button" aria-label="비서 자연아 부르기"
+          title="비서 자연 부르기 · “자연아”라고 말해도 열립니다">
+    <span class="af-ava" aria-hidden="true"><img id="afAva" src="../studio/img/cut_female.png" alt=""></span>
+    <span class="af-tx"><b>자연아</b><i>부르기</i></span>
+    <span class="af-dot" aria-hidden="true"></span>
   </button>
 
   <div class="ticker" id="ticker" aria-hidden="true"><div class="tk" id="tkTrack"><span class="ti"><i></i><b>관제실</b> 실시간 데이터 연결 중…</span></div></div>
@@ -6059,7 +6099,7 @@ body.authed .wakebar.on{display:flex}
   /* 서버 설정 — llano-api 에 /ceo/settings 가 있으면 함께 저장합니다. */
   function loadServerSettings(){
     if (!PIN) return Promise.resolve(false);
-    return fetch(API + '/ceo/settings', { headers:{ 'X-Admin-Pin': PIN }, cache:'no-store', credentials:'omit' })
+    return fetch(API + '/ceo/settings', { headers: adminH(), cache:'no-store', credentials:'omit' })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
         if (!r.ok || !d || d.ok !== true) throw new Error('no');
         if (d.settings) merge(SET, d.settings);
@@ -6072,7 +6112,7 @@ body.authed .wakebar.on{display:flex}
   function pushSettings(patch){
     if (!PIN) return Promise.resolve(false);
     return fetch(API + '/ceo/settings', {
-      method:'POST', headers:{ 'Content-Type':'application/json', 'X-Admin-Pin': PIN },
+      method:'POST', headers: postH(),
       body:JSON.stringify(patch || SET), cache:'no-store', credentials:'omit'
     }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
       if (!r.ok || !d || d.ok !== true) throw new Error((d && d.message) || 'save');
@@ -6205,7 +6245,9 @@ body.authed .wakebar.on{display:flex}
 
   /* ── 서버 ── */
   function apiGet(path, headers){
-    return fetch(API + path, { headers: headers, cache: 'no-store', credentials: 'omit' })
+    var h = adminH();
+    Object.keys(headers || {}).forEach(function(k){ h[k] = headers[k]; });
+    return fetch(API + path, { headers: h, cache: 'no-store', credentials: 'omit' })
       .then(function(r){
         return r.json().catch(function(){ return {}; }).then(function(d){
           if (!r.ok || !d || d.ok !== true){
@@ -6218,8 +6260,9 @@ body.authed .wakebar.on{display:flex}
       });
   }
   function apiSend(path, body, shop){
-    var h = { 'Content-Type':'application/json' };
-    h[shop ? 'X-Shop-Pin' : 'X-Admin-Pin'] = PIN;
+    var h = adminH();
+    h['Content-Type'] = 'application/json';
+    if (shop) h['X-Shop-Pin'] = PIN || '';
     return fetch(API + path, { method:'POST', headers:h, body:JSON.stringify(body || {}), cache:'no-store', credentials:'omit' })
       .then(function(r){
         return r.json().catch(function(){ return {}; }).then(function(d){
@@ -6235,6 +6278,57 @@ body.authed .wakebar.on{display:flex}
 
   var S = { today:'' };
   var PIN = '';
+  /* ══════════ 다시 들어와도 로그아웃되지 않게 — 토큰만 보관 (2026-12-12) ══════════
+     · localStorage 에는 평문 PIN 을 절대 남기지 않습니다. 서버가 발급한 세션 토큰만 둡니다.
+     · 대표님이 위 🔒 잠금을 직접 누를 때만 토큰을 지우고 서버에서도 폐기합니다. */
+  var AUTH_TOK = '';
+  var SESSKEY = 'ceo.sess.v1';
+  function adminH(){
+    var h = { 'X-Admin-Pin': PIN || '' };
+    if (AUTH_TOK) h['X-Admin-Token'] = AUTH_TOK;
+    return h;
+  }
+  function postH(){
+    var h = adminH();
+    h['Content-Type'] = 'application/json';
+    return h;
+  }
+  function sessRead(){
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e){}
+    return null;
+  }
+  function sessSave(pin){
+    try {
+      fetch(API + '/ceo/session', { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ pin: pin, site:'ceo', days: 30, page:'/ceo/' }), cache:'no-store', credentials:'omit' })
+        .then(function(r){ return r.json().catch(function(){ return {}; }); })
+        .then(function(d){
+          if (d && d.ok && d.token){
+            AUTH_TOK = String(d.token);
+            try { localStorage.setItem(SESSKEY, JSON.stringify({ t: AUTH_TOK, until: d.until || '' })); } catch (e){}
+          }
+        }).catch(function(){});
+    } catch (e){}
+  }
+  function sessClear(){
+    var tk = AUTH_TOK;
+    AUTH_TOK = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e){}
+    if (tk){
+      try { fetch(API + '/ceo/session', { method:'DELETE', headers:{ 'X-Admin-Token': tk }, cache:'no-store', credentials:'omit' }).catch(function(){}); } catch (e){}
+    }
+  }
+  function tryTokenLogin(t){
+    return fetch(API + '/ceo/session?token=' + encodeURIComponent(t), { cache:'no-store', credentials:'omit' })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok || !d || d.ok !== true){ var e = new Error('세션 만료'); e.status = 401; throw e; }
+        AUTH_TOK = t; PIN = '';
+        return true;
+      }); });
+  }
   var busy = false, authed = false, lockTimer = null, refreshTimer = null;
 
   function shortErr(e){
@@ -6292,6 +6386,7 @@ body.authed .wakebar.on{display:flex}
     tryLogin(pin).then(function(){
       PIN = pin;
       try { sessionStorage.setItem(PINKEY, pin); } catch (e){}
+      try { sessSave(pin); } catch (e){}
       digits = ''; if ($('#pinTextInput')) $('#pinTextInput').value = ''; paintDots();
       unlock();
     }).catch(function(e){
@@ -6335,11 +6430,13 @@ body.authed .wakebar.on{display:flex}
     try { assistantSync(); } catch (e){}
     try { aiavLoad().then(orbPaint); } catch (e){}
     orbPaint();
+    try { wakeKick(); } catch (e){}      /* 호출어(“자연아”) 대기를 바로 켭니다 */
   }
   function lockDown(){
     authed = false;
     PIN = '';
     try { sessionStorage.removeItem(PINKEY); } catch (e){}
+    try { sessClear(); } catch (e){}
     S = { today:'' };
     clearTimeout(lockTimer);
     clearInterval(refreshTimer);
@@ -6358,14 +6455,9 @@ body.authed .wakebar.on{display:flex}
     var vlayEl = vEl('vlay'); if (vlayEl){ vlayEl.hidden = true; vlayEl.classList.remove('on'); }
     try { satSleep(); } catch (e){}
   }
-  function armAutoLock(){
-    clearTimeout(lockTimer);
-    if (!authed) return;
-    lockTimer = setTimeout(function(){ if (authed){ lockDown(); toast('10분 동안 조작이 없어 잠갔습니다'); } }, 10 * 60 * 1000);
-  }
-  ['click','touchstart','keydown','scroll'].forEach(function(ev){
-    document.addEventListener(ev, function(){ if (authed) armAutoLock(); }, { passive:true });
-  });
+  /* 2026-12-12 대표님 지시 — “내가 로그아웃하기 전까지는 로그아웃되지 않게.”
+     시간이 지나도, 다른 앱을 보고 돌아와도 스스로 잠그지 않습니다. 잠금은 🔒 버튼으로만. */
+  function armAutoLock(){ clearTimeout(lockTimer); }
   $('#pad').addEventListener('click', function(ev){
     var b = ev.target.closest('button[data-k]');
     if (!b) return;
@@ -6452,7 +6544,7 @@ body.authed .wakebar.on{display:flex}
 
 /* ══════════ 3사 읽기 ══════════ */
   function readLlano(p){
-    return apiGet('/admin/leads', { 'X-Admin-Pin':PIN }).then(function(d){
+    return apiGet('/admin/leads', adminH()).then(function(d){
       var leads = d.leads || [];
       var out = { ok:true, members:0, wait:0, review:0, done:0, total:leads.length,
                   revenue:0, periodRevenue:0, periodMembers:0, queue:[], rows:[],
@@ -6486,7 +6578,7 @@ body.authed .wakebar.on{display:flex}
   }
 
   function readSaju(p){
-    return apiGet('/saju/admin/orders', { 'X-Admin-Pin':PIN }).then(function(d){
+    return apiGet('/saju/admin/orders', adminH()).then(function(d){
       var orders = d.orders || [], st = d.stats || {};
       var out = { ok:true, total:numv(st.total) || orders.length, wait:numv(st.wait), approved:numv(st.approved),
                   rejected:numv(st.rejected), done:numv(st.done), revenue:0, periodRevenue:0,
@@ -7529,7 +7621,7 @@ body.authed .wakebar.on{display:flex}
     CPN.loading = true;
     var listBox = $('#cpnList');
     if (listBox && !CPN.items.length) listBox.innerHTML = '<div class="cpn-empty">불러오는 중…</div>';
-    return apiGet('/coupon/list?limit=80', { 'X-Admin-Pin': PIN }).then(function(d){
+    return apiGet('/coupon/list?limit=80', adminH()).then(function(d){
       CPN.items = Array.isArray(d.items) ? d.items : [];
       CPN.totals = d.totals || {};
       cpnPaint();
@@ -7854,8 +7946,8 @@ body.authed .wakebar.on{display:flex}
     var box = $('#vipList');
     if (box && !VIP.items.length) box.innerHTML = '<div class="cpn-empty">불러오는 중…</div>';
     return Promise.all([
-      apiGet('/ceo/settings', { 'X-Admin-Pin': PIN }).then(function(d){ return (d && d.settings) || {}; }, function(){ return null; }),
-      apiGet('/coupon/list?limit=200', { 'X-Admin-Pin': PIN }).then(function(d){ return d || null; }, function(){ return null; })
+      apiGet('/ceo/settings', adminH()).then(function(d){ return (d && d.settings) || {}; }, function(){ return null; }),
+      apiGet('/coupon/list?limit=200', adminH()).then(function(d){ return d || null; }, function(){ return null; })
     ]).then(function(res){
       var st = res[0], cl = res[1];
       if (st && Array.isArray(st.vip)) VIP.items = st.vip.filter(function(g){ return g && g.id && g.codes; });
@@ -8192,7 +8284,7 @@ body.authed .wakebar.on{display:flex}
     ['llano', 'saju', 'shop'].forEach(function(k){ vipBadge(k, 'wait', '확인 중…'); });
     var stamp = '?_=' + Date.now();
     return Promise.all([
-      apiGet('/ceo/settings', { 'X-Admin-Pin': PIN }).then(function(){ return true; }, function(){ return false; }),
+      apiGet('/ceo/settings', adminH()).then(function(){ return true; }, function(){ return false; }),
       vipPing('https://llano.co.kr/' + stamp),
       vipPing('https://myeongunsaju.com/' + stamp),
       vipPing('https://llanomarket.com/' + stamp)
@@ -8387,12 +8479,13 @@ body.authed .wakebar.on{display:flex}
     if (np !== np2){ note.textContent = '새 PIN 두 개가 서로 다릅니다.'; return; }
     if (oldp !== PIN){ note.textContent = '현재 PIN이 맞지 않습니다.'; return; }
     note.textContent = 'PIN을 바꾸는 중…';
-    fetch(API + '/ceo/pin', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Admin-Pin': PIN },
+    fetch(API + '/ceo/pin', { method:'POST', headers: postH(),
       body:JSON.stringify({ newPin: np }), cache:'no-store', credentials:'omit' })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
         if (!r.ok || !d || d.ok !== true) throw new Error((d && d.message) || '서버에서 PIN을 바꾸지 못했습니다');
         PIN = np;
         try { sessionStorage.setItem(PINKEY, np); } catch (e){}
+        try { sessSave(np); } catch (e){}
         ['#aPinOld','#aPinNew','#aPinNew2'].forEach(function(s){ $(s).value = ''; });
         note.textContent = 'PIN을 바꿨습니다. 다음부터 새 PIN으로 열립니다.';
         toast('관리자 PIN을 바꿨습니다');
@@ -8644,7 +8737,9 @@ body.authed .wakebar.on{display:flex}
   CH_LIB.forEach(function (c){ CH[c.key] = c; CH_ORDER.push(c.key); });
 
   var MUS = { ch:'', idx:0, on:false, vol:0.7, kind:'', el:null, ytReady:false, player:null, apiLoading:false,
-              want:null, hls:null, title:'', sub:'', art:'', fails:0, inList:false, sheet:false, radioTries:0 };
+              want:null, hls:null, title:'', sub:'', art:'', fails:0, inList:false, sheet:false, radioTries:0, srch:null };
+  /* 대표님이 직접 끄기 전에는 화면이 바뀌어도 계속 나오게 — '틀어 달라'는 의사(want)를 기억합니다 */
+  var MUS_WANT = { want:false };
   var MS_ART = 'https://llano.co.kr/ceo/icons/card-logo.png';
   var HLS_SRC = './vendor/hls.light.min.js';
 
@@ -8715,7 +8810,12 @@ body.authed .wakebar.on{display:flex}
   }
 
   /* ── 차량 블루투스·잠금화면 (Media Session) ── */
-  function msState(s){ try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = s; } catch (e){} }
+  function msState(s){
+    try {
+      if (!('mediaSession' in navigator)) return;
+      navigator.mediaSession.playbackState = (s === 'playing') ? 'playing' : (s === 'paused' ? 'paused' : 'none');
+    } catch (e){}
+  }
   function msUpdate(){
     if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
     var c = CH[MUS.ch]; if (!c) return;
@@ -8805,6 +8905,7 @@ body.authed .wakebar.on{display:flex}
     setNow(t || c.nm, sub, art);
   }
   function ytPlay(c, idx){
+    MUS_WANT.want = true;
     var list = c.yt || [];
     var it = list[idx];
     if (!it){ ytFailed(); return; }
@@ -8865,6 +8966,7 @@ body.authed .wakebar.on{display:flex}
     document.head.appendChild(s);
   }
   function radioPlay(c){
+    MUS_WANT.want = true;
     ytHardStop();
     var au = mAudio(); if (!au) return;
     hlsDestroy();
@@ -8936,6 +9038,7 @@ body.authed .wakebar.on{display:flex}
 
   /* ── 인터넷 없이도 나는 내장 소리 ── */
   function localPlay(c){
+    MUS_WANT.want = true;
     ytHardStop(); hlsDestroy();
     var au = mAudio(); if (!au) return;
     MUS.kind = 'local'; MUS.inList = false;
@@ -8949,6 +9052,7 @@ body.authed .wakebar.on{display:flex}
   /* ── 재생·정지·이동 ── */
   function musStart(key, idx){
     var c = CH[key] || CH.top; if (!c) return false;
+    MUS_WANT.want = true;
     MUS.ch = c.key; MUS.idx = idx || 0; MUS.fails = 0; MUS.radioTries = 0;
     saveMusicState();
     if (c.kind === 'radio') radioPlay(c);
@@ -8958,6 +9062,7 @@ body.authed .wakebar.on{display:flex}
     return true;
   }
   function musPause(){
+    MUS_WANT.want = false;
     var c = CH[MUS.ch];
     if (MUS.kind === 'yt'){ try { if (MUS.player && MUS.ytReady) MUS.player.pauseVideo(); } catch (e){} }
     else { var au = mAudio(); if (au){ try { au.pause(); } catch (e){} } }
@@ -8965,6 +9070,7 @@ body.authed .wakebar.on{display:flex}
     if (c) setNow(MUS.title, c.ic + ' ' + c.nm + ' · 멈춤', MUS.art);
   }
   function musResume(){
+    MUS_WANT.want = true;
     var c = CH[MUS.ch];
     if (!c){ musStart('top'); return; }
     if (MUS.kind === 'yt'){
@@ -8979,6 +9085,7 @@ body.authed .wakebar.on{display:flex}
     if (MUS.on) musPause(); else musResume();
   }
   function musStop(){
+    MUS_WANT.want = false;
     ytHardStop(); hlsDestroy();
     var au = mAudio();
     if (au){ try { au.pause(); au.removeAttribute('src'); au.load(); } catch (e){} }
@@ -8991,6 +9098,11 @@ body.authed .wakebar.on{display:flex}
   }
   function musStep(dir){
     dir = (dir === -1) ? -1 : 1;
+    if (MUS.ch === '__search' && MUS.srch && MUS.srch.videos && MUS.srch.videos.length){
+      var n0 = MUS.srch.videos.length;
+      musPlayVideo(MUS.srch.q, MUS.srch.videos, (MUS.srch.idx + dir + n0) % n0);
+      return;
+    }
     var c = CH[MUS.ch];
     if (!c){ musStart('top'); return; }
     if (c.kind === 'yt'){
@@ -9021,7 +9133,70 @@ body.authed .wakebar.on{display:flex}
       var c = CH[hit];
       return { key: hit, say: c.nm + (c.kind === 'radio' ? ' 실시간 라디오를' : c.kind === 'local' ? ' 소리를' : ' 노래를') + ' 틀었습니다. “다음 곡”이라고 하면 바뀝니다.' };
     }
-    return { key: 'top', say: '“' + raw + '” 곡을 찾지 못해 인기 가요로 틀었습니다. “임영웅”, “트로트”, “7080”, “라디오”처럼 말해 보세요.' };
+    /* 채널에 없는 구체적인 곡 제목·가수 — 유튜브에서 찾아 그 곡을 바로 틉니다 */
+    var q = musicWordsQuery(raw);
+    if (!q) return { key: 'top', say: '인기 가요를 틀었습니다. “임영웅”, “트로트”, “라디오”처럼 말해 바꿀 수 있습니다.' };
+    return { key: '', search: true, q: q, say: '“' + q + '” 찾아서 틀어 볼게요.' };
+  }
+  /* “사랑은 늘 도망가 틀어줘” → “사랑은 늘 도망가” */
+  function musicWordsQuery(s){
+    return String(s == null ? '' : s).replace(/["'“”‘’]/g, ' ')
+      .replace(/(틀어\s*주세요|틀어\s*줘|틀어|틀\s*어|들려\s*주세요|들려\s*줘|들려|재생\s*해\s*줘|재생|켜\s*줘|켜|불러\s*줘|불러|춤\s*춰\s*줘|춤\s*춰|해\s*줘|해|주세요|줘|좀|하나|곡|노래|음악|please|play)/gi, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  /* 검색해서 찾은 곡을 재생하는 임시 채널 — 미니 바·미디어세션이 그대로 동작합니다 */
+  var SEARCH_CH = { key: '__search', g: 'song', ic: '🔎', nm: '검색 재생', note: '유튜브 검색', kind: 'yt', alias: [], yt: [] };
+  function searchChannel(){
+    if (!CH.__search) CH.__search = SEARCH_CH;
+    return CH.__search;
+  }
+  function musResolveKnown(q){
+    var s0 = cleanKey(q);
+    var k = chFind(s0);
+    if (k) return { key: k };
+    if (/라디오|방송|주파수/.test(String(q || ''))) return { key: radioFind(s0) };
+    return null;
+  }
+  function musPlayVideo(q, list, idx){
+    searchChannel();
+    if (!list || !list.length) return '찾은 곡이 없습니다.';
+    MUS.srch = { q: q, videos: list, idx: Math.max(0, Math.min(list.length - 1, idx || 0)) };
+    MUS.ch = '__search'; MUS.kind = 'yt'; MUS.inList = false; MUS.on = false; MUS.idx = 0; MUS.fails = 0;
+    MUS_WANT.want = true;
+    var v = list[MUS.srch.idx] || list[0];
+    var title = String(v.title || '').slice(0, 90);
+    var thumb = v.thumb || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg');
+    setNow(title, '🔎 ' + q + (v.channel ? ' · ' + v.channel : ''), thumb);
+    saveMusicState();
+    ytEnsure(function(p){
+      try {
+        p.loadVideoById({ videoId: v.id });
+        p.setVolume(Math.round(MUS.vol * 100));
+        p.playVideo();
+      } catch (e){ ytFailed(); }
+    });
+    paintMusic();
+    return '“' + title + '” 틀었어요.';
+  }
+  /* 곡 제목·가수 이름을 서버에서 유튜브로 찾아 바로 튼다 (0원 · 검색 결과는 30분 캐시) */
+  function musSearchPlay(query, idx){
+    var q = String(query || '').trim();
+    if (!q) return Promise.resolve('무슨 노래를 찾을까요?');
+    return fetch(API + '/ai/yt-search?q=' + encodeURIComponent(q) + '&site=ceo', { cache:'no-store', credentials:'omit' })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(d){
+        var list = (d && d.ok && Array.isArray(d.videos))
+          ? d.videos.filter(function(v){ return v && v.id && /^[\w-]{11}$/.test(String(v.id)); })
+          : [];
+        if (!list.length) throw new Error('nomatch');
+        return musPlayVideo(q, list, idx || 0);
+      })
+      .catch(function(){
+        var k = musResolveKnown(q);
+        if (k && k.key){ musStart(k.key); return '“' + q + '”을 찾지 못해 ' + CH[k.key].nm + '를 틀었어요.'; }
+        musStart('top');
+        return '“' + q + '”을 찾지 못해 인기 가요를 틀었어요.';
+      });
   }
 
   /* ── 채널 목록(☰) ── */
@@ -9086,9 +9261,49 @@ body.authed .wakebar.on{display:flex}
     setInterval(function (){ if (MUS.on && MUS.kind === 'yt') ytSync(); }, 2500);
   })();
 
+  /* ══════════ 휴대폰으로 다른 화면을 봐도 음악이 죽지 않게 (2026-12-12) ══════════
+     · 라디오·자체 음원(<audio>)은 화면이 숨겨져도 계속 나가고, 브라우저가 잠시 멈추면 돌아오는 순간 다시 켭니다.
+     · 상단 알림바·잠금화면 미디어 컨트롤(MediaSession)에 곡 이름·가수·재생/다음/이전을 연결합니다.
+     · 유튜브 음원은 유튜브 정책상 백그라운드에서 멈출 수 있습니다 — 돌아오면 이어서 재생합니다. */
+  (function bgMusicGuard(){
+    function resumeAudio(){
+      if (!MUS_WANT.want) return;
+      if (MUS.kind === 'yt'){
+        try { if (MUS.player && MUS.ytReady && !MUS.on) MUS.player.playVideo(); } catch (e){}
+        return;
+      }
+      var a = mAudio(); if (!a) return;
+      if (!a.src && MUS.kind === 'radio'){ var c0 = CH[MUS.ch]; if (c0) { try { radioPlay(c0); } catch (e){} } return; }
+      if (a.paused){ try { var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch (e){} }
+    }
+    function wake(){ setTimeout(resumeAudio, 320); }
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'visible') wake();
+    });
+    window.addEventListener('focus', wake);
+    window.addEventListener('pageshow', wake);
+    var au = mAudio();
+    if (au){
+      au.addEventListener('pause', function(){
+        if (!MUS_WANT.want || MUS.kind === 'yt') return;
+        if (document.visibilityState === 'hidden') return;   /* 백그라운드 일시정지는 그대로 두고 돌아오면 켭니다 */
+        setTimeout(resumeAudio, 500);
+      });
+    }
+    try {
+      if ('mediaSession' in navigator){
+        navigator.mediaSession.setActionHandler('stop', function(){ musStop(); });
+        navigator.mediaSession.setActionHandler('seekbackward', function(){ try { var a = mAudio(); if (a) a.currentTime = Math.max(0, a.currentTime - 10); } catch (e){} });
+        navigator.mediaSession.setActionHandler('seekforward', function(){ try { var a = mAudio(); if (a) a.currentTime = a.currentTime + 10; } catch (e){} });
+      }
+    } catch (e){}
+  })();
+
   /* 진단·검수용 (화면에는 나오지 않음) — 말로 시킨 문장이 어느 채널로 가는지 확인할 때 씁니다 */
   window.__ceoMusic = {
     resolve: function (q, prefer){ return musResolve(q, prefer); },
+    search: function (q){ return musSearchPlay(q); },
+    want: function (){ return !!MUS_WANT.want; },
     start: function (k){ return musStart(k); },
     stop: musStop, step: musStep, toggle: musToggle,
     state: function (){
@@ -9343,12 +9558,13 @@ body.authed .wakebar.on{display:flex}
       vSetStatus('spk', '생각하고 있어요…', '무료 테스트 모드 · 0원');
       return fetch(API + '/ai/test-chat', {
         method:'POST', cache:'no-store', credentials:'omit', headers:{ 'Content-Type':'application/json' },
-        body: JSON.stringify({ site:'ceo', plan:'admin', message:q, history:f.hist.slice(-8), contextText: voiceContext() })
+        body: JSON.stringify({ site:'ceo', plan:'admin', message:q, history:f.hist.slice(-8), contextText: voiceContext(), actions:true })
       }).then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) {
           var rep = (d && d.ok && d.reply) ? String(d.reply) : '';
           if (!rep) throw new Error((d && (d.message || d.error)) || '무료 대화에 연결하지 못했습니다');
           f.hist.push({ role:'assistant', text:rep });
+          f.acts = (d && Array.isArray(d.actions)) ? d.actions : [];
           return rep;
         });
     }
@@ -9356,13 +9572,46 @@ body.authed .wakebar.on{display:flex}
       if (!on() || !ASS.open) return;
       f.busy = false;
       vSetStatus('lis', '듣는 중…', '무료 테스트 모드 · 말씀하세요');
-      setTimeout(function(){ if (on() && !f.busy) listen(); }, 260);
+      autoIdle(6000);            /* 6초 동안 아무 말 없으면 창이 스스로 접힙니다 */
+      setTimeout(function(){ if (on() && !f.busy && ASS.open) listen(); }, 260);
     }
     function voiceAsk(q){
       var t = String(q || '').trim(); if (!t) return;
       vLog('me', t);
+      autoCancel();
+      /* 말로 시킨 일(음악·내비·화면)은 서버를 부르지 않고 바로 실행 — 0원 */
+      var list = [];
+      try { list = ceoIntent(t) || []; } catch (e){}
+      if (list.length){
+        f.busy = true;
+        vSetStatus('spk', '실행하고 있어요…', '무료 테스트 모드 · 0원');
+        runIntents(list).then(function (say) {
+          say = say || '실행했어요.';
+          vLog('ai', say);
+          speak(say, (AIAV.cur && AIAV.cur.gender) || 'female', function () {
+            f.busy = false;
+            autoFold(1900);        /* 확인 멘트를 마치고 2초 뒤 창이 스스로 접힙니다 */
+          });
+        }).catch(function () {
+          f.busy = false;
+          autoIdle(4200);
+        });
+        return;
+      }
       f.busy = true;
       ask(t).then(function (rep) {
+        var acts = (f.acts || []).slice(); f.acts = [];
+        if (acts.length){
+          /* 서버가 “이 명령을 실행하라”고 알려 준 경우 — 말한 그대로 실제로 움직입니다 */
+          runIntents(acts).then(function (extra) {
+            vLog('ai', rep || extra || '실행했어요.');
+            speak(rep || extra || '실행했어요.', (AIAV.cur && AIAV.cur.gender) || 'female', function () {
+              f.busy = false;
+              autoFold(1900);
+            });
+          });
+          return;
+        }
         vLog('ai', rep);
         speak(rep, (AIAV.cur && AIAV.cur.gender) || 'female', afterReply);
       }).catch(function (e) {
@@ -9937,7 +10186,7 @@ body.authed .wakebar.on{display:flex}
     var t = ev && ev.type; if (!t) return;
     if (t === 'session.updated'){ if (!V.greeted){ V.greeted = true; vGreet(); } return; }
     if (t === 'error'){ vLog('sys', '오류: ' + String((ev.error && (ev.error.message || ev.error.code)) || '')); return; }
-    if (t === 'input_audio_buffer.speech_started'){ try { EL.stop(); } catch (e){} vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
+    if (t === 'input_audio_buffer.speech_started'){ try { EL.stop(); } catch (e){} autoCancel(); vSetStatus('lis', '듣는 중…', '말하세요'); return; }
     if (t === 'input_audio_buffer.speech_stopped'){ vSetStatus('spk', '생각하고 있어요…', ''); return; }
     if (t === 'conversation.item.input_audio_transcription.completed'){
       var txt = String(ev.transcript || '').trim();
@@ -9974,7 +10223,14 @@ body.authed .wakebar.on{display:flex}
     if (t === 'response.done'){
       if (V._bubble){ V._bubble = null; V._text = ''; }
       try { EL.end(); EL.finish(); } catch (e){}
-      vSetStatus('lis', '듣는 중…', '말씀하세요');
+      vSetStatus('lis', '듣는 중…', '말하세요');
+      /* 도구만 부른 응답이면 확인 멘트가 이어지므로 기다립니다 */
+      var outs = (ev.response && ev.response.output) || [];
+      var calledTool = false;
+      for (var oi = 0; oi < outs.length; oi++){ if (outs[oi] && outs[oi].type === 'function_call'){ calledTool = true; break; } }
+      if (calledTool){ autoCancel(); return; }
+      if (AUTO.action){ AUTO.action = false; autoFold(2400); }   /* 시킨 일 완료 → 2.4초 뒤 수납 */
+      else autoIdle(6000);                                        /* 그냥 대화 → 6초 무응답이면 수납 */
       return;
     }
   }
@@ -9992,7 +10248,19 @@ body.authed .wakebar.on{display:flex}
     }).then(function(){ V.toolBusy = false; });
   }
 
+  /* 시키신 일을 끝낸 도구 — 확인 멘트 뒤 창을 자동으로 접습니다 */
+  var AUTO_FOLD_TOOLS = { play_music:1, play_radio:1, stop_music:1, next_music:1, set_music_volume:1,
+    open_navigation:1, fly_to_satellite:1, satellite_reset:1, toggle_gps_follow:1, switch_view:1, show_panel:1,
+    open_section:1, open_admin:1, toggle_popup:1, toggle_consult_booking:1, set_revenue_option:1,
+    set_target_revenue:1, search_property:1, call_phone:1, add_voice_memo:1 };
+  function markAction(name){
+    if (!AUTO_FOLD_TOOLS[name]) return;
+    AUTO.action = true;
+    clearTimeout(AUTO.idle); AUTO.idle = 0;
+  }
+
   function runTool(name, args){
+    try { markAction(name); } catch (e){}
     if (name === 'get_realtime_status'){
       return Promise.all([refresh(true), checkSites()]).then(function(){ return voiceContext(); });
     }
@@ -10102,6 +10370,10 @@ body.authed .wakebar.on{display:flex}
     if (name === 'play_music' || name === 'play_radio'){
       var mq = String(args.query || args.channel || args.station || args.genre || args.q || '').trim();
       var mr = musResolve(mq, name === 'play_radio' ? 'radio' : '');
+      if (mr.search){
+        vAction('음악 → 🔎 ' + mr.q);
+        return musSearchPlay(mr.q);
+      }
       musStart(mr.key);
       vAction('음악 → ' + CH[mr.key].ic + ' ' + CH[mr.key].nm);
       return mr.say;
@@ -10233,6 +10505,150 @@ body.authed .wakebar.on{display:flex}
       return '음량을 ' + lv + '로 맞췄습니다.';
     }
     return '지원하지 않는 명령입니다.';
+  }
+
+  /* ══════════ 말로 시킨 일을 화면에서 바로 실행 (2026-12-12) ══════════
+     무료 테스트 모드에서도, “자연아” 뒤에 붙여 말한 명령도 서버를 부르지 않고 0원으로 실행합니다.
+     한국어 문장 그대로 — “사랑은 늘 도망가 틀어줘”, “매출 보여줘”, “○○ 내비 켜줘”, “이거 메모해줘 ○○”. */
+  function ceoIntent(raw){
+    var t = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    var low = t.toLowerCase();
+    var out = [];
+    function push(it){ if (it && !out.some(function(x){ return x.tool === it.tool; })) out.push(it); }
+    var musicish = /(음악|노래|곡|라디오|방송|소리|볼륨|음량|트랙)/.test(low);
+
+    /* ① 이 창 접기 */
+    if (/(들어가|접어|닫아|사라져|꺼져)/.test(low) && !musicish)
+      push({ tool:'hide_assistant', say:'네, 접어 둘게요.' });
+
+    /* ② 음악 끄기 */
+    if (/(그만|정지|스톱|멈춰)/.test(low) || (musicish && /(꺼|끄|꺼줘|꺼라|off)/.test(low)))
+      push({ tool:'stop_music', say:'네, 음악 껐어요.' });
+
+    /* ③ 다음·이전 곡 */
+    if (/(다음|넘겨|바꿔)/.test(low) && /(곡|노래|채널|방송|음악|트랙)/.test(low))
+      push({ tool:'next_music', args:{ dir:1 }, say:'다음 곡으로 바꿨어요.' });
+    if (/(이전|앞 ?곡|전 ?곡|되돌려)/.test(low) && /(곡|노래|채널|방송|음악|트랙)/.test(low))
+      push({ tool:'next_music', args:{ dir:-1 }, say:'이전 곡으로 돌렸어요.' });
+
+    /* ④ 음량 */
+    var mv = low.match(/(?:볼륨|음량|소리)[^0-9]{0,6}(\d{1,3})/);
+    if (mv){
+      var lv = Math.max(0, Math.min(100, parseInt(mv[1], 10)));
+      push({ tool:'set_music_volume', args:{ level:lv }, say:'음량을 ' + lv + '로 맞췄어요.' });
+    } else if (/(볼륨|음량|소리).*(올려|높여|키워|크게)/.test(low)){
+      push({ tool:'set_music_volume', args:{ level:Math.min(100, Math.round(MUS.vol * 100) + 10) }, say:'음량을 올렸어요.' });
+    } else if (/(볼륨|음량|소리).*(내려|줄여|작게|낮춰)/.test(low)){
+      push({ tool:'set_music_volume', args:{ level:Math.max(0, Math.round(MUS.vol * 100) - 10) }, say:'음량을 내렸어요.' });
+    }
+
+    /* ⑤ 지금 무슨 노래 */
+    if (/(무슨 ?노래|무슨 ?곡|뭐 ?틀|지금 ?노래|음악 ?뭐)/.test(low))
+      push({ tool:'music_status' });
+
+    /* ⑥ 라디오 */
+    if (/(라디오|방송|주파수|cbs|tbs|ytn|ebs|국악|kbs|mbc|sbs)/.test(low) && /(틀어|켜|들려|재생|틀|들어)/.test(low))
+      push({ tool:'play_radio', args:{ station:t } });
+
+    /* ⑦ 노래 — 제목·가수·장르 그대로 (없으면 서버가 유튜브에서 찾습니다) */
+    if (!out.some(function(x){ return x.tool === 'play_radio' || x.tool === 'stop_music' || x.tool === 'music_status'; }) &&
+        (/(틀어|들려|재생|불러|춤 ?춰)/.test(low) || /(노래|음악)/.test(low)))
+      push({ tool:'play_music', args:{ query:t } });
+
+    /* ⑧ 위성 */
+    if (/(위성|지구본|인공위성)/.test(low)){
+      var satAddr = t.replace(/(위성|지구본|인공위성|으로|로|봐 ?줘|보여 ?줘|보여|확대|이동|가 ?줘|띄워 ?줘|띄워|좀|지도)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (satAddr && /(봐|보여|이동|확대|띄워|가)/.test(low))
+        push({ tool:'fly_to_satellite', args:{ address:satAddr } });
+      else
+        push({ tool:'open_section', args:{ section:'satellite' }, say:'위성 관제 화면 열었어요.' });
+    }
+
+    /* ⑨ 내비 */
+    if (/(내비|네비|길 ?안내|티맵|카카오 ?내비|네이버 ?지도)/.test(low)){
+      var app = /카카오|kakao/.test(low) ? 'kakao' : /네이버|naver/.test(low) ? 'naver' : 'tmap';
+      var addr = t.replace(/(내비|네비|길 ?안내|티맵|카카오 ?내비|카카오내비|네이버 ?지도|켜 ?줘|켜|열어 ?줘|열어|안내 ?해 ?줘|안내해|안내|보내 ?줘|보내|해 ?줘|가 ?줘|가자|으로|로|좀)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (addr) push({ tool:'open_navigation', args:{ address:addr, app:app } });
+      else push({ tool:'switch_view', args:{ view:'phone' }, say:'목적지를 말하거나 내비 칸에 주소를 넣어 주세요.' });
+    }
+
+    /* ⑩ 전화 */
+    if (/(전화|콜)/.test(low) && /(걸어|걸|해 ?줘|해줘|연결|해)/.test(low)){
+      var who = t.replace(/(전화|콜|걸어 ?줘|걸어|걸|해 ?줘|해줘|연결|한테|에게|한테는|좀)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (who) push({ tool:'call_phone', args:{ name_or_number:who } });
+    }
+
+    /* ⑪ 메모 */
+    if (/(메모|적어|기록해)/.test(low)){
+      var memo = t.replace(/(메모 ?해 ?줘|메모해 ?줘|메모해|메모|적어 ?둬|적어 ?줘|적어|기록해 ?줘|기록해|해 ?줘|좀)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (memo && memo.length >= 2) push({ tool:'add_voice_memo', args:{ text:memo } });
+    }
+
+    /* ⑫ 화면 전환 */
+    if (/(보여|열어|띄워|화면|가 ?줘|보자|펼쳐)/.test(low)){
+      var views = [
+        [/(명운사주|사주)/, 'orders', '명운사주 주문·접수 화면 열었어요.'],
+        [/(매출|수익|실적)/, 'revenue', '3사 통합 매출 화면 열었어요.'],
+        [/(주문|접수|신규 ?건)/, 'orders', '주문·접수 화면 열었어요.'],
+        [/(예약|상담 ?표)/, 'bookings', '1:1 예약표 열었어요.'],
+        [/(상품|마켓|쇼핑|판매)/, 'shop', '라노마켓 상품 화면 열었어요.'],
+        [/(자료함|서류|자료 ?보)/, 'vault', '자료함 열었어요.'],
+        [/(고정비|만기|비용|청구)/, 'bills', '고정비·만기 화면 열었어요.'],
+        [/(vip|권한|이용권)/i, 'vip', 'VIP 권한 화면 열었어요.'],
+        [/(홍보|바로가기|링크|채널)/, 'links', '홍보·바로가기 화면 열었어요.'],
+        [/(설계도)/, 'blueprint', '시스템 설계도 열었어요.']
+      ];
+      for (var vi = 0; vi < views.length; vi++){
+        if (views[vi][0].test(low)){
+          push({ tool:'switch_view', args:{ view:views[vi][1] }, say:views[vi][2] });
+          break;
+        }
+      }
+    }
+    return out;
+  }
+  /* 해석한 일을 차례대로 실행하고 짧은 확인 멘트를 돌려줍니다 */
+  function runIntents(list){
+    list = list || [];
+    if (!list.length) return Promise.resolve('');
+    var says = [];
+    return list.reduce(function(p, it){
+      return p.then(function(){
+        return Promise.resolve().then(function(){ return runTool(it.tool, it.args || {}); }).then(function(out){
+          var s = it.say || (typeof out === 'string' ? out : '');
+          if (s) says.push(s);
+        }).catch(function(){ if (it.say) says.push(it.say); });
+      });
+    }, Promise.resolve()).then(function(){
+      var uniq = [];
+      says.forEach(function(s){ if (uniq.indexOf(s) < 0) uniq.push(s); });
+      return uniq.join(' ');
+    });
+  }
+  /* 호출어 뒤에 붙은 말·글로 넣은 명령 — 무료 모드/실시간/일반 모두 여기로 들어옵니다 */
+  function assHandle(q){
+    var t = String(q == null ? '' : q).trim(); if (!t) return;
+    try { if (FT.on()){ FT.voiceAsk(t); return; } } catch (e){}
+    if (V.on && V.dc){
+      /* 실시간 음성 — 모델이 도구를 직접 실행합니다 */
+      try {
+        vSend({ type:'conversation.item.create', item:{ type:'message', role:'user', content:[{ type:'input_text', text:t }] } });
+        vSend({ type:'response.create', response:{ output_modalities:['audio'] } });
+        return;
+      } catch (e){}
+    }
+    var list = [];
+    try { list = ceoIntent(t) || []; } catch (e){}
+    if (list.length){
+      runIntents(list).then(function(say){
+        try { vLog('ai', say || '실행했어요.'); } catch (e){}
+        speak(say || '실행했어요.');
+        autoFold(2000);
+      });
+      return;
+    }
+    try { FT.voiceAsk(t); } catch (e){}
   }
 
   function closeVoice(){
@@ -11531,7 +11947,7 @@ body.authed .wakebar.on{display:flex}
     if (list) list.innerHTML = '';
     if (ld){ ld.hidden = false; ld.textContent = '자료를 불러오는 중…'; }
     if (cnt) cnt.textContent = '불러오는 중…';
-    apiGet('/ceo/vault', { 'X-Admin-Pin': PIN }).then(function(d){
+    apiGet('/ceo/vault', adminH()).then(function(d){
       VLOADING = false;
       var v = (d && d.vault) || null;
       if (!v || !(v.docs || []).length) throw new Error('자료 목록이 비어 있습니다');
@@ -11971,7 +12387,7 @@ var BP = (function(){
       cause:'상품 목록은 llano-api가 내려주고 사진은 /shop/image/{id}. 입금 웹훅이 주문 상태를 바꿉니다.' },
     { id:'ceo', g:'screen', icon:'🧭', title:'관제실 (ceo)', sub:'llano.co.kr/ceo/ · 이 화면',
       kind:'사용자 화면 · 대표 전용',
-      files:['ceo/index.html','ceo/sw.js (llano-ceo-v30)','ceo-vault/*.bin (AES-256-GCM 28건)','ceo/coupon_card.js · qrcode.js'],
+      files:['ceo/index.html','ceo/sw.js (llano-ceo-v31)','ceo-vault/*.bin (AES-256-GCM 28건)','ceo/coupon_card.js · qrcode.js'],
       eps:['/ceo/settings','/ceo/vault','/coupon/list','/coupon/issue','/admin/leads','/saju/admin/orders'],
       link:{ href:'https://llano.co.kr/ceo/', label:'관제실 새로 열기' },
       cause:'PIN 인증 뒤에만 서버 자료를 복호화합니다. 지금 이 설계도도 같은 경로로 실측합니다.' },
@@ -13145,7 +13561,7 @@ var BP = (function(){
     var b = document.getElementById('avApply');
     if (b){ b.disabled = true; b.textContent = '저장 중…'; }
     fetch(API + '/ai/assistant-config', { method:'POST', cache:'no-store', credentials:'omit',
-      headers:{ 'Content-Type':'application/json', 'X-Admin-Pin': PIN },
+      headers: postH(),
       body: JSON.stringify({ sites: AIAV.sites }) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
         if (!r.ok || !d || d.ok !== true) throw new Error((d && (d.message || d.error)) || ('저장 실패(' + r.status + ')'));
@@ -13188,7 +13604,7 @@ var BP = (function(){
     try { FT.setFlag(on); } catch (e) {}          /* 화면은 먼저 바뀌고, 저장에 실패하면 되돌립니다 */
     fetch(API + '/ai/assistant-config', {
       method:'POST', cache:'no-store', credentials:'omit',
-      headers:{ 'Content-Type':'application/json', 'X-Admin-Pin': PIN },
+      headers: postH(),
       body: JSON.stringify({ freeTest: on })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
@@ -13285,9 +13701,30 @@ var BP = (function(){
       window.speechSynthesis.speak(u2);
     } catch (e){}
   }
+  /* ══════════ 자동 수납 — 실행이 끝나면 2초, 그냥 대화만 하면 6초 뒤 조용히 접힙니다 (2026-12-12) ══════════
+     · 음악·내비·화면 전환처럼 ‘시키신 일’이 끝나면 확인 멘트 뒤 2초 만에 패널이 사라져 화면을 가리지 않습니다.
+     · 일반 대화는 말이 끝난 뒤 6초 동안 아무 말·터치가 없을 때만 접힙니다(입력 중·조작 중에는 그대로 둡니다). */
+  var AUTO = { fold:0, idle:0, action:false };
+  function autoCancel(){ clearTimeout(AUTO.fold); clearTimeout(AUTO.idle); AUTO.fold = 0; AUTO.idle = 0; }
+  function autoFold(ms){
+    clearTimeout(AUTO.idle); AUTO.idle = 0; clearTimeout(AUTO.fold);
+    AUTO.fold = setTimeout(function(){ AUTO.fold = 0; if (ASS.open) collapseAssistant(true); }, Math.max(600, ms || 2000));
+  }
+  function autoIdle(ms){
+    clearTimeout(AUTO.fold); AUTO.fold = 0; clearTimeout(AUTO.idle);
+    AUTO.idle = setTimeout(function(){
+      AUTO.idle = 0;
+      if (!ASS.open) return;
+      var ae = document.activeElement;
+      if (ae && (ae.id === 'ftInput' || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+      collapseAssistant(true);
+    }, Math.max(2000, ms || 6000));
+  }
+
   function expandAssistant(mic){
     var lay = vsEl('vlay'); if (!lay) return;
     clearTimeout(ASS.timer);
+    autoCancel();
     lay.hidden = false;
     lay.classList.remove('out');
     ASS.open = true;
@@ -13301,10 +13738,11 @@ var BP = (function(){
     if (v){ try { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch (e){} }
     if (mic !== false && !V.on && !V.connecting) vStart();
     try { wakeUi(); } catch (e){}
-    try { armAutoLock(); } catch (e){}
+    autoIdle(5500);          /* 아무 말 없이 5.5초 지나면 스스로 접힙니다 */
   }
   function collapseAssistant(silent){
     var lay = vsEl('vlay'); if (!lay || !ASS.open) return;
+    autoCancel();
     ASS.open = false;
     lay.classList.remove('on'); lay.classList.add('out');
     setTimeout(function(){ if (!ASS.open){ lay.hidden = true; lay.classList.remove('out'); } }, 360);
@@ -13327,9 +13765,44 @@ var BP = (function(){
     wakeKick();
   }
 
+  /* ══════════ 호출어(웨이크워드) — 이름을 부르면 딱 나옵니다 (2026-12-12) ══════════
+     · 대표 호출어는 “자연아”. 음성인식이 “자연화·자여나·자현아·자연야·자연이”로 적어도 같이 알아듣습니다.
+     · 지금 고른 AI 비서 이름(서지윤·지윤·김도현·도현·하은·수아·민준)과 “비서야”도 호출어입니다.
+     · 호출어 뒤에 명령을 붙여 말하면(“자연아, 음악 틀어줘”) 창이 나타나면서 그 명령을 바로 실행합니다. */
+  var WAKE_STRONG = ['자연아','자연화','자여나','자현아','자연야','자연이','비서야','비서아','나와봐','일어나'];
+  function wakeNames(){
+    var out = WAKE_STRONG.slice();
+    try {
+      var ps = (AIAV.personas && AIAV.personas.length) ? AIAV.personas : AIAV_FALLBACK;
+      ps.forEach(function(p){
+        if (!p || !p.name) return;
+        out.push(p.name + '아'); out.push(p.name);
+        if (p.name.length >= 3) out.push(p.name.slice(1) + '아');
+      });
+    } catch (e){}
+    return out;
+  }
+  function wakeMatch(text){
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return { hit:false };
+    var names = wakeNames().sort(function(a, b){ return b.length - a.length; });
+    for (var i = 0; i < names.length; i++){
+      var n = names[i]; if (!n || n.length < 2) continue;
+      var idx = t.indexOf(n);
+      if (idx < 0) continue;
+      /* “자연스럽게”·“자연히” 같은 낱말은 호출어가 아닙니다 */
+      if (n === '자연' && /^(스럽|히|적|환경|보존|재해)/.test(t.slice(idx + 2))) continue;
+      var rest = (t.slice(0, idx) + ' ' + t.slice(idx + n.length)).replace(/^[\s,·.!?~]+|[\s,·.!?~]+$/g, '').replace(/\s+/g, ' ').trim();
+      return { hit:true, name:n, rest:rest };
+    }
+    /* 인식이 “자연” 한 단어로 끝난 경우 */
+    if (/^자연[\s.!?~]*$/.test(t)) return { hit:true, name:'자연', rest:'' };
+    return { hit:false };
+  }
+
   /* 호출어 — 브라우저 내장 음성인식(비용 없는 로컬 감지). 실시간 세션이 켜져 있으면 잠시 꿈니다. */
   function wakeEnabled(){
-    try { return localStorage.getItem('ceo.wake.v1') === '1'; } catch (e){ return false; }
+    try { return localStorage.getItem('ceo.wake.v1') !== '0'; } catch (e){ return true; }
   }
   function paintWakeBtn(){
     var b = document.getElementById('vsWake'); if (!b) return;
@@ -13341,6 +13814,12 @@ var BP = (function(){
     var bar = document.getElementById('wakeBar');
     if (bar) bar.classList.toggle('on', !!WAKE.on);
     paintWakeBtn();
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('.vb-dot,.af-dot'), function(d){
+        d.classList.toggle('on', !!WAKE.on);
+        d.title = WAKE.on ? '“자연아” 부르면 나옵니다 (호출어 대기 중)' : '호출어 대기 꺼짐';
+      });
+    } catch (e){}
     var b = document.getElementById('orbBadge');
     if (b){
       b.classList.toggle('off', !V.on && !WAKE.on);
@@ -13357,19 +13836,27 @@ var BP = (function(){
     rec.onresult = function(ev){
       var txt = '';
       for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
-      if (/(자연\s*아|자연이|비서\s*야|나와\s*봐|일어나)/.test(txt)){
+      var m = wakeMatch(txt);
+      if (m.hit){
         wakeStop();
         expandAssistant(true);
-        /* 불러 주셨을 때도 소리로 인사하지 않고, 말풍선·상태줄로만 조용히 응답합니다. */
         vSetStatus('lis', '듣는 중…', '말씀하세요');
-        try { vLog('ai', '네, 불렀어요?'); } catch (e){}
+        if (m.rest){
+          /* “자연아, 음악 틀어줘” — 창이 딱 나타나면서 뒤에 붙은 명령을 바로 실행합니다 */
+          try { vLog('me', m.rest); } catch (e){}
+          setTimeout(function(){ try { assHandle(m.rest); } catch (e){} }, 420);
+        } else {
+          /* 이름만 불렀을 때 — 조용히 듣기만 하고 5.5초 뒤 스스로 접힙니다 */
+          try { vLog('ai', '네, 부르셨어요?'); } catch (e){}
+          autoIdle(5500);
+        }
       }
     };
     rec.onerror = function(ev){
       var e = ev && ev.error;
       if (e === 'not-allowed' || e === 'service-not-allowed'){
         WAKE.want = false; WAKE.on = false; wakeUi();
-        try { localStorage.removeItem('ceo.wake.v1'); } catch (x){}
+        try { localStorage.setItem('ceo.wake.v1', '0'); } catch (x){}
       }
     };
     rec.onend = function(){
@@ -13388,7 +13875,7 @@ var BP = (function(){
   function wakeKick(){
     if (!authed || V.on || ASS.open || WAKE.on || WAKE.want) return;
     var flag = false;
-    try { flag = localStorage.getItem('ceo.wake.v1') === '1'; } catch (e){}
+    try { flag = localStorage.getItem('ceo.wake.v1') !== '0'; } catch (e){}
     if (!flag) return;
     setTimeout(function(){ if (authed && !V.on && !ASS.open && !WAKE.on) wakeStart(); }, 700);
   }
@@ -13482,6 +13969,17 @@ var BP = (function(){
       ev.preventDefault();
       if (ftSend) ftSend.click();
     });
+    /* 자동 수납 — 창 안을 만지거나 글을 치는 동안에는 접지 않고, 손을 뗀 뒤 6초에 접습니다 */
+    var layEl = document.getElementById('vlay');
+    if (layEl){
+      layEl.addEventListener('pointerdown', function(){ autoCancel(); }, { passive:true });
+      layEl.addEventListener('pointerup', function(){ if (ASS.open) autoIdle(6000); }, { passive:true });
+      layEl.addEventListener('keydown', function(){ autoCancel(); }, true);
+    }
+    if (ftInput){
+      ftInput.addEventListener('focus', function(){ clearTimeout(AUTO.idle); AUTO.idle = 0; });
+      ftInput.addEventListener('input', function(){ autoCancel(); autoIdle(7000); });
+    }
     /* 첫 터치 뒤부터는 비용 없는 호출어 대기(“자연아”)를 켜 둡니다 (마이크 권한을 이미 허용한 경우) */
     document.addEventListener('click', function(){ if (authed) wakeKick(); }, { passive:true });
     var min = document.getElementById('vsMin');
@@ -13670,7 +14168,12 @@ var BP = (function(){
   try {
     if (/[?&]qa=1/.test(location.search)){
       window.__ceoQA = { runTool: runTool, switchView: switchView, expandAssistant: expandAssistant,
-        collapseAssistant: collapseAssistant, state: function(){ return S; } };
+        collapseAssistant: collapseAssistant, state: function(){ return S; },
+        intent: function(q){ return ceoIntent(q); }, runIntents: runIntents, wake: wakeMatch,
+        autoFold: autoFold, autoIdle: autoIdle, autoCancel: autoCancel, assHandle: assHandle,
+        musicSearch: musSearchPlay, isOpen: function(){ return !!ASS.open; },
+        auto: function(){ return { fold: !!AUTO.fold, idle: !!AUTO.idle, action: !!AUTO.action }; },
+        ft: function(){ try { return FT.on(); } catch (e){ return false; } } };
     }
   } catch (e){}
 
@@ -13681,8 +14184,14 @@ var BP = (function(){
   (function resume(){
     var saved = '';
     try { saved = sessionStorage.getItem(PINKEY) || ''; } catch (e){}
-    if (!saved) return;
-    tryLogin(saved).then(function(){ PIN = saved; unlock(); }).catch(function(){ try { sessionStorage.removeItem(PINKEY); } catch (e){} });
+    function byToken(){
+      var s = sessRead();
+      if (!s) return;
+      tryTokenLogin(s.t).then(function(){ unlock(); }).catch(function(){ try { localStorage.removeItem(SESSKEY); } catch (e){} });
+    }
+    if (!saved){ byToken(); return; }
+    tryLogin(saved).then(function(){ PIN = saved; unlock(); })
+      .catch(function(){ try { sessionStorage.removeItem(PINKEY); } catch (e){} byToken(); });
   })();
 })();
 </script>
