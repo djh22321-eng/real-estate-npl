@@ -12419,7 +12419,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
      지명을 치면 장소명·주소·현재 위치에서의 거리를 보여 주는 후보를 최대 5곳 띄우고,
      그중 하나를 탭하면 그 정확한 좌표로 안내를 시작합니다.
      결과가 0건이거나 검색이 실패하면 절대 임의 좌표로 안내하지 않고 다시 검색하게 합니다. */
-  var CARF = { q:'', items:[], t:0, seq:0 };
+  var CARF = { q:'', items:[], picked:null, t:0, seq:0 };
   function carFindEl(){ return carEl('carFindList'); }
   function carFindMeters(c){
     var f = SAT.car && SAT.car.last;
@@ -12566,6 +12566,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var nm = String(c.name || c.addr || '도착지').trim();
     var addr = String(c.addr || nm).trim();
     var inp = carEl('carDest'); if (inp) inp.value = nm;
+    CARF.picked = { name:nm, addr:addr, lat:Number(c.lat), lng:Number(c.lng) };
     carFindClose();
     ROUTE.dest = { label:nm, addr:addr, lat:Number(c.lat), lng:Number(c.lng) };
     toast('🧭 ' + nm + ' 경로를 찾는 중…');
@@ -12619,13 +12620,17 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       return false;
     });
   }
-  /* 도착지 입력·안내 시작 → 항상 후보 목록부터 (바로 안내하지 않습니다) */
+  /* 도착지 입력·안내 시작 → 이미 후보를 골랐으면 바로 안내, 아니면 후보 목록부터 */
   function carRouteStart(q){
     q = String(q == null ? '' : q).trim();
     var inp = carEl('carDest');
     if (!q && inp) q = String(inp.value || '').trim();
     if (!q){ toast('도착지를 입력해 주세요', true); if (inp) try { inp.focus(); } catch (e){}; return; }
     if (!SAT.car.on) carStart();
+    if (CARF.picked && q === CARF.picked.name){
+      carRouteTo(CARF.picked);
+      return;
+    }
     toast('🧭 ' + q + ' 후보를 찾는 중…');
     carFindSearch(q).then(function(items){
       if (!items || !items.length) return;    /* carFindPaint 가 안내 문구를 띄웁니다 */
@@ -12637,12 +12642,17 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (!inp) return;
     inp.addEventListener('input', function(){
       var v = String(inp.value || '');
+      if (CARF.picked && v.trim() !== CARF.picked.name) CARF.picked = null;
       clearTimeout(CARF.t);
       if (v.trim().length < 2){ carFindClose(); return; }
       CARF.t = setTimeout(function(){ carFindSearch(v); }, 380);
     });
     inp.addEventListener('keydown', function(ev){
-      if (ev.key === 'Enter'){ ev.preventDefault(); clearTimeout(CARF.t); carFindSearch(inp.value); }
+      if (ev.key === 'Enter'){
+        ev.preventDefault(); clearTimeout(CARF.t);
+        if (CARF.picked && String(inp.value || '').trim() === CARF.picked.name){ carRouteStart(inp.value); return; }
+        carFindSearch(inp.value);
+      }
       else if (ev.key === 'Escape'){ carFindClose(); }
     });
     inp.addEventListener('focus', function(){ if (CARF.items.length && carFindEl() && carFindEl().hidden) carFindPaint(CARF.q); });
