@@ -24571,21 +24571,38 @@ body[data-auth="member"] .tb2-join,body[data-auth="admin"] .tb2-join{display:non
       try {
         if (!jsPrintAllowed()) { toast('인쇄는 화면의 [PDF 저장 / 인쇄] 버튼을 이용해 주세요.'); return; }
         W.__llanoPrintPulse = Date.now();
+        W.__llanoPrinting = true;              /* 인쇄창이 닫힐 때까지 백지 방지 클래스를 유지 */
         docEl.classList.add('llano-print-ok');
-        setTimeout(function () { if (Date.now() - (W.__llanoPrintPulse || 0) > 1800) docEl.classList.remove('llano-print-ok'); }, 2000);
+        clearTimeout(W.__llanoPrintTimer);
+        W.__llanoPrintTimer = setTimeout(function () {   /* afterprint가 오지 않는 브라우저용 안전장치 */
+          W.__llanoPrinting = false;
+          docEl.classList.remove('llano-print-ok');
+        }, 300000);
       } catch (e) {}
-      return origPrint.apply(W, arguments);
+      try { return origPrint.apply(W, arguments); }
+      finally {
+        /* 인쇄창이 즉시 닫힌 경우(헤드리스·차단 브라우저)에만 짧게 정리 */
+        setTimeout(function () {
+          if (!W.__llanoPrinting) { docEl.classList.remove('llano-print-ok'); clearTimeout(W.__llanoPrintTimer); }
+        }, 1200);
+      }
     };
   } catch (e) {}
   try {
     W.addEventListener('beforeprint', function () {
       try {
-        if (RELAX || printIntent() || (Date.now() - (W.__llanoPrintPulse || 0) < 5000)) docEl.classList.add('llano-print-ok');
-        else docEl.classList.remove('llano-print-ok');
+        if (RELAX || printIntent() || (Date.now() - (W.__llanoPrintPulse || 0) < 600000)) {
+          W.__llanoPrinting = true;
+          docEl.classList.add('llano-print-ok');
+        } else docEl.classList.remove('llano-print-ok');
       } catch (e) {}
     });
     W.addEventListener('afterprint', function () {
-      try { docEl.classList.remove('llano-print-ok'); W.__llanoPrintPulse = 0; } catch (e) {}
+      try {
+        W.__llanoPrinting = false; W.__llanoPrintPulse = 0;
+        clearTimeout(W.__llanoPrintTimer);
+        docEl.classList.remove('llano-print-ok');
+      } catch (e) {}
     });
   } catch (e) {}
 
