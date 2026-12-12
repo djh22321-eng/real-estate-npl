@@ -1473,7 +1473,7 @@ body.satfs{overflow:hidden}
 .crow .nm{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .crow .nm b{font-size:13px;font-weight:900}
 .crow .nm em{font-style:normal;font-size:10.5px;color:var(--mint2);font-weight:800}
-.crow .ln{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--ink2);line-height:1.5}
+.crow .ln{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--ink2);font-weight:800;line-height:1.5}
 .crow .ln span{font-variant-numeric:tabular-nums}
 .crow .acts{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
 .crow .acts button,.crow .acts a{border:1px solid rgba(52,211,153,.34);background:rgba(8,38,60,.72);color:#CFFBFF;
@@ -1520,11 +1520,12 @@ nav.tabs button.pbtab .b{margin-left:4px}
 .cformh .btn{margin-left:auto}
 /* 명함첩 카드 — 썸네일 + 이름 */
 .crow .hd{display:flex;align-items:center;gap:9px}
-.crow .thumb{width:66px;height:38px;flex:none;border-radius:8px;object-fit:cover;background:#04101E;
-  border:1px solid rgba(212,175,55,.36);box-shadow:0 6px 14px -10px rgba(0,0,0,1)}
-.crow .thumb.ph{display:grid;place-items:center;font-size:17px;color:#8FB8C9}
+.crow .thumb{width:66px;height:38px;min-height:38px;max-height:38px;flex:0 0 66px;border-radius:8px;object-fit:cover;
+  background:#04101E;display:block;border:1px solid rgba(212,175,55,.36);box-shadow:0 6px 14px -10px rgba(0,0,0,1)}
+.crow .thumb.ph{display:grid;place-items:center;font-size:15px;color:#8FB8C9;background:rgba(8,38,60,.55)}
 .crow .nm{min-width:0;flex:1 1 auto}
-.crow .ln .memoline{flex:1 1 100%;white-space:normal;line-height:1.5;color:#CDE9DC}
+.crow .ln .memoline{flex:1 1 100%;white-space:normal;line-height:1.5;color:var(--ink);font-weight:800;
+  background:rgba(212,175,55,.1);border-left:2px solid rgba(212,175,55,.55);border-radius:0 6px 6px 0;padding:3px 7px}
 .crow .acts a.call{border-color:rgba(52,211,153,.7);background:linear-gradient(135deg,rgba(16,185,129,.55),rgba(6,24,40,.9));color:#EAFFF8}
 .crow .acts button.edit{border-color:rgba(212,175,55,.5);color:#FFE9A8}
 /* 카메라 촬영 창 */
