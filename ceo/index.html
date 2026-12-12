@@ -12768,7 +12768,9 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   function carLine(){
     var m = SAT.map; if (!m || !SAT.ready) return;
     var c = SAT.car, t = SAT.target, feats = [];
-    if (c.on && c.last && t && t.lat != null && t.lng != null){
+    /* 경로 안내 중에는 직선 방위선을 그리지 않습니다 — 화면이 복잡해지고
+       경로선과 엇갈려 보입니다(2026-12-12 대표님 지시). */
+    if (c.on && c.last && t && t.lat != null && t.lng != null && !(typeof ROUTE !== 'undefined' && ROUTE && ROUTE.on)){
       feats.push({ type:'Feature', properties:{}, geometry:{ type:'LineString',
         coordinates:[[c.last.lng, c.last.lat], [Number(t.lng), Number(t.lat)]] } });
     }
