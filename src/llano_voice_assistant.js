@@ -544,6 +544,7 @@
     else note('');
     setStatus('lis', '듣는 중… 말씀하세요', RT.voice ? '음성 ' + RT.voice : '');
     renderMicBtn();
+    try { voiceMark(); } catch (e) {}
     rtGreet();
     clearTimeout(RT.timer);
     RT.startedAt = Date.now();
@@ -599,6 +600,13 @@
     }
     if (t === 'conversation.item.input_audio_transcription.completed') {
       const txt = String(ev.transcript || '').trim();
+      /* 2026-12-12 — 실시간 음성에서도 “들어가·숨어”는 대답 없이 바로 들어갑니다 */
+      if (txt && isHidePhrase(txt)) {
+        try { rtSend({ type: 'response.cancel' }); } catch (e) {}
+        hideByVoice();
+        return;
+      }
+      if (txt && isWakePhrase(txt) && !stripWake(txt)) return;
       if (txt) addUser(txt);
       return;
     }
@@ -1601,6 +1609,9 @@
   function handle(text, source) {
     const t = String(text || '').trim();
     if (!t) return;
+    /* “들어가·숨어”는 모델을 거치지 않고 바로 수납 / “자연아”는 부르는 말로만 */
+    if (isHidePhrase(t)) { hideByVoice(); return; }
+    if (isWakePhrase(t) && !stripWake(t)) { st.convo = true; setStatus('lis', '네, 말씀하세요'); scheduleListen(120); return; }
     /* 조회 중에 다른 질문을 하면 그 질문을 우선합니다(늦게 온 답은 버립니다). */
     if (st.pending) { st.lookupId += 1; st.pending = false; }
     addUser(t);
@@ -1663,6 +1674,7 @@
       st.listening = true;
       setStatus('lis');
       renderMicBtn();
+      try { voiceMark(); } catch (e) {}
     };
     rec.onresult = (ev) => {
       let interim = '', fin = '';
@@ -1764,7 +1776,8 @@
     fab.type = 'button';
     fab.id = 'llvaFab';
     fab.className = 'llva-fab';
-    fab.setAttribute('aria-label', '라노 AI 음성 비서 열기');
+    fab.setAttribute('aria-label', '라노 AI 음성 비서 열기 — “자연아”라고 불러도 열립니다');
+    fab.setAttribute('title', 'AI 음성 비서 · “자연아”라고 부르면 나옵니다');
     fab.innerHTML = '<span class="llva-fab-ic">🎙️</span><span>AI 음성 비서</span>';
 
     const panel = document.createElement('div');
@@ -1839,11 +1852,110 @@
     });
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     2026-12-12 동호님 지시 — 비서는 “자연아·자연화”라고 부르면 나오고,
+     “들어가·숨어”라고 하거나 ✕ 를 눌러야만 들어갑니다. 스스로 접히지 않습니다.
+     · 호출어는 마이크를 한 번이라도 허용한 손님에게만 듣습니다(권한·배터리 보호).
+     · 패널이 닫혀 있을 때만 호출어를 듣고, 열리면 기존 음성 대화가 그대로 이어집니다.
+     ══════════════════════════════════════════════════════════════════ */
+  function flatText(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function isWakePhrase(v) {
+    const f = flatText(v).replace(/[\s,.!?~·\-\u201c\u201d\u2018\u2019"']/g, '');
+    return !!f && /(자연아|자연화|자연야|자연이|자여나|자현아|비서야|비서아|비서나와|비서불러|비서소환)/.test(f);
+  }
+  function isHidePhrase(v) {
+    const t = flatText(v);
+    if (!t) return false;
+    /* “음악 꺼·주소 들어가·기록 저장”처럼 다른 대상에 쓰인 말은 걸러냅니다. */
+    if (/(음악|노래|곡|라디오|소리|볼륨|음량|주소|매물|물건|리포트|기록|자료|저장|인쇄|결제|가입|조회|로그인)/.test(t)) return false;
+    const f = t.replace(/[\s,.!?~·\-\u201c\u201d\u2018\u2019"']/g, '');
+    if (!f || f.length > 24) return false;
+    return /(들어가|들어가라|들어가줘|들어가주세요|들어가세요|숨어|숨어라|숨어줘|닫아|닫아라|닫아줘|꺼져|사라져|접어|접어라|내려가|비서닫|비서숨|비서꺼|잘있어)/.test(f);
+  }
+  function stripWake(v) {
+    return flatText(v).replace(/^[\s,.!?~]*(자연아|자연화|자연야|자연이|자여나|자현아|비서야|비서아)[\s,.!?~]*/, '').trim();
+  }
+  const WK = { rec: null, timer: null, denied: false };
+  function voiceEnabled() { try { return localStorage.getItem('llano.voice.on') === '1'; } catch (e) { return false; } }
+  function voiceMark() { try { localStorage.setItem('llano.voice.on', '1'); } catch (e) {} }
+  function wakeStop() {
+    clearTimeout(WK.timer); WK.timer = null;
+    if (WK.rec) { const r = WK.rec; WK.rec = null; try { r.abort(); } catch (e) {} }
+  }
+  function wakeStart() {
+    if (!SR || WK.rec || st.open || WK.denied || !voiceEnabled()) return;
+    let rec;
+    try { rec = new SR(); } catch (e) { return; }
+    rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+    WK.rec = rec;
+    rec.onresult = (ev) => {
+      let fin = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+        const r = ev.results[i];
+        if (r.isFinal) fin += (r[0] && r[0].transcript) || '';
+      }
+      const t = flatText(fin);
+      if (!t || !isWakePhrase(t)) return;
+      wakeStop();
+      onHeard(t);
+    };
+    rec.onerror = (ev) => {
+      const er = ev && ev.error;
+      if (WK.rec === rec) WK.rec = null;
+      if (er === 'aborted') return;
+      if (er === 'not-allowed' || er === 'service-not-allowed') { WK.denied = true; return; }
+      WK.timer = setTimeout(() => { if (!st.open) wakeStart(); }, 2600);
+    };
+    rec.onend = () => {
+      if (WK.rec === rec) WK.rec = null;
+      WK.timer = setTimeout(() => { if (!st.open) wakeStart(); }, 1200);
+    };
+    try { rec.start(); } catch (e) { WK.rec = null; }
+  }
+  function bootWake() {
+    if (!SR) return;
+    if (voiceEnabled()) { wakeStart(); return; }
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'microphone' }).then((p) => {
+          if (p && p.state === 'granted') { voiceMark(); wakeStart(); }
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+  /* 손님이 한 말 한 마디 — 호출어·수납·질문을 한 곳에서 가릅니다 */
+  function studioOpen() {
+    try { return !!(global.LLANO_STUDIO && global.LLANO_STUDIO.state && global.LLANO_STUDIO.state().opened); } catch (e) { return false; }
+  }
+  function openPrimary(silent) {
+    /* 라노 첫 화면의 주 비서는 누끼 실장님(스튜디오)입니다 — “자연아”로 부르면 그분이 나옵니다. */
+    try { if (global.LLANO_STUDIO && global.LLANO_STUDIO.open) { global.LLANO_STUDIO.open({ silentGreet: !!silent }); return; } } catch (e) {}
+    open();
+  }
+  function onHeard(raw) {
+    const t = flatText(raw);
+    if (!t) return;
+    if (isHidePhrase(t)) { hideByVoice(); return; }
+    if (isWakePhrase(t)) {
+      const rest = stripWake(t);
+      if (!st.open && !studioOpen()) openPrimary(false);
+      if (st.open && rest && rest.length > 1 && !isWakePhrase(rest)) setTimeout(() => { try { handle(rest, 'voice'); } catch (e) {} }, 450);
+      return;
+    }
+    if (st.open) { try { handle(t, 'voice'); } catch (e) {} }
+  }
+  function hideByVoice() {
+    if (st.open) { try { stopSpeaking(); } catch (e) {} close(); return; }
+    if (studioOpen()) { try { global.LLANO_STUDIO.close(); } catch (e) {} setTimeout(() => { try { wakeStart(); } catch (e) {} }, 500); return; }
+    wakeStart();
+  }
+
   function open() {
     const panel = $('#llvaRoot');
     const fab = $('#llvaFab');
     if (!panel) return;
     if (st.open) { close(); return; }
+    wakeStop();
     st.open = true;
     panel.classList.add('open', 'llva-enter');
     panel.style.display = 'flex';
@@ -1893,6 +2005,8 @@
     if (RT.on || RT.connecting) rtStop();
     stopListening();
     stopSpeaking();
+    /* 2026-12-12 — 들어간 뒤에도 “자연아”로 다시 부를 수 있게 호출어 대기를 다시 켭니다 */
+    setTimeout(() => { try { wakeStart(); } catch (e) {} }, 400);
   }
 
   /* --------------------------------------------------------------- 시작 */
@@ -1947,6 +2061,7 @@
     build();
     try { renderMicBtn(); } catch (e) {}
     try { refreshVoice(); } catch (e) {}
+    try { bootWake(); } catch (e) {}
     layout();
     setTimeout(layout, 700);
     setTimeout(layout, 1800);
@@ -1960,6 +2075,8 @@
   global.LLANO_VOICE = {
     open: open, close: close, start: () => { if (!st.open) open(); else startConvo(); },
     ask: (q) => { if (!st.open) open(); setTimeout(() => handle(q, 'api'), 120); },
+    heard: onHeard, wake: wakeStart, hide: hideByVoice,
+    isOpen: () => !!st.open, isWake: isWakePhrase, isHide: isHidePhrase,
     end: endConvo, bargeIn: bargeIn, state: st,
     get voiceName() { return st.voiceName; },
     supported: !!(SR || rtSupported()),

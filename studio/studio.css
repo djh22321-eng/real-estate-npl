@@ -30,7 +30,10 @@ button{font-family:inherit;cursor:pointer}
   color:var(--body); letter-spacing:-.01em; -webkit-font-smoothing:antialiased;
   text-align:left; line-height:normal;
 }
-.vs-scale #orb,.vs-scale #vr,.vs-scale .toast,.vs-scale .modal{pointer-events:auto}
+.vs-scale #orb,.vs-scale .toast,.vs-scale .modal{pointer-events:auto}
+/* 2026-12-12 — 열린 실장님이 화면 전체를 덮어 페이지 클릭을 막던 문제 수정.
+   레이어(#vr) 자체는 클릭을 통과시키고, 실장님 UI(상단바·말풍선·입력도크·버튼)만 받습니다. */
+.vs-scale #vr{pointer-events:none}
 
 /* ══════════ 부르기 버튼 (요술 램프) ══════════ */
 #orb{

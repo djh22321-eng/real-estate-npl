@@ -10,7 +10,7 @@
   'use strict';
   if (window.__LLANO_VR_STUDIO__) return;
 
-  var CSS_HREF = 'studio/studio.css?v=20261211sec3';
+  var CSS_HREF = 'studio/studio.css?v=20261212quiet';
   var host = document.createElement('div');
   host.id = 'llanoStudioHost';
   host.setAttribute('aria-label', '라노 3D 버추얼 스튜디오');
@@ -1207,9 +1207,11 @@ function minimize(reason){
   if(reason==='button') toast('비서를 숨겼습니다 · 오른쪽 아래 AI 실장님 부르기 버튼으로 다시 부를 수 있습니다');
 }
 
-/* ---------- 자동 수납 (20초) ---------- */
+/* ---------- 자동 수납 (20초) — 2026-12-12 동호님 지시로 기본 OFF ----------
+   · “들어가”라고 하기 전에는 실장님이 저절로 들어가지 않습니다.
+   · 상단 [자동 수납] 버튼으로 손님이 직접 켤 수만 있게 남깁니다. */
 const IDLE_MS=20000;
-let autoHide=true, lastAct=Date.now(), cdTimer=null, idleTimer=null;
+let autoHide=false, lastAct=Date.now(), cdTimer=null, idleTimer=null;
 const CD=2*Math.PI*9;
 function startIdle(){ if(!idleTimer) idleTimer=setInterval(tickIdle,200); }
 function touch(){ lastAct=Date.now(); if(cdTimer) paintCd(IDLE_MS); }
@@ -3240,8 +3242,11 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && opened) minimize
   startIdle();
   /* 접힌 상태에서도 실장님이 살아 움직이도록 영상은 계속 재생 (소리 없음) */
   setTimeout(()=>{ if(!opened) ensureVideoPlaying(); },600);
-  /* 접속하면 먼저 인사합니다 (요술 램프 줌인 → 사람만 짠 → 인사 한 줄) */
-  setTimeout(autoGreet, 900);
+  /* 접속하면 먼저 인사합니다 (요술 램프 줌인 → 사람만 짠 → 인사 한 줄)
+     2026-12-12 동호님 지시 — 처음 온 손님의 화면을 가리지 않게, 기본은 구석 [AI 실장님 부르기]
+     버튼 하나로 조용히 대기합니다. 인사는 손님이 그 버튼을 눌렀을 때 나갑니다.
+     (미리보기·검수는 ?greet=1 로 접속하면 예전처럼 먼저 인사합니다) */
+  setTimeout(function(){ try{ if(QS.get('greet')==='1') autoGreet(); }catch(e){} }, 900);
 })();
 
   function startWhenReady() {
