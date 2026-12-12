@@ -13666,7 +13666,11 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     'promo-myeongsunsaju': ['saju',   'promo'],
     /* 👑 통합·CEO 전략 */
     'sector-hq':           ['common', 'ops'],
-    'hq-plan-50m':         ['common', 'ops']
+    'hq-plan-50m':         ['common', 'ops'],
+    /* 🆕 2026-12-12 신규 자산 — 스마트스토어·사업자통장·달결 */
+    'smartstore-lano':     ['common', 'ops'],
+    'pay-account-lano':    ['common', 'ops'],
+    'dalkyeol-site':       ['saju',   'ops']
   };
   function vHomeOf(d){
     var m = VMAP[d.id];
@@ -14171,7 +14175,7 @@ var BP = (function(){
       cause:'상품 목록은 llano-api가 내려주고 사진은 /shop/image/{id}. 입금 웹훅이 주문 상태를 바꿉니다.' },
     { id:'ceo', g:'screen', icon:'🧭', title:'관제실 (ceo)', sub:'llano.co.kr/ceo/ · 이 화면',
       kind:'사용자 화면 · 대표 전용',
-      files:['ceo/index.html','ceo/sw.js (llano-ceo-v31)','ceo-vault/*.bin (AES-256-GCM 28건)','ceo/coupon_card.js · qrcode.js'],
+      files:['ceo/index.html','ceo/sw.js (llano-ceo-v43)','ceo-vault/*.bin (AES-256-GCM 28건) · 자료 31건','ceo/coupon_card.js · qrcode.js'],
       eps:['/ceo/settings','/ceo/vault','/coupon/list','/coupon/issue','/admin/leads','/saju/admin/orders'],
       link:{ href:'https://llano.co.kr/ceo/', label:'관제실 새로 열기' },
       cause:'PIN 인증 뒤에만 서버 자료를 복호화합니다. 지금 이 설계도도 같은 경로로 실측합니다.' },
@@ -14238,6 +14242,8 @@ var BP = (function(){
   ];
 
   var TIMELINE = [
+    { at:'12-12 16:45', who:'자연', cls:'', title:'신규 자산 3건 자료함 등록 (스마트스토어·사업자통장·달결)',
+      body:'네이버 스마트스토어 가입심사중(라노 370-92-01975 · 증빙 2/2 제출), 정산용 라노 사업자통장(카카오뱅크 3333-28-6555156), 제2 사주 사이트 달결 한국판·일본판(dalkyeol.com·.kr 등록대기)을 자료함에 넣었습니다. 계좌·사업자 정보는 PIN 잠금 자료에만 두고, 달결 링크는 관제실 관리용으로만 둡니다 — 3사 화면에는 걸지 않습니다.', st:'완료', stc:'done' },
     { at:'12-12 08:10', who:'자연', cls:'', title:'자료함 3사 섹터 재구성 (18 → 28건)',
       body:'라노·명운사주·라노마켓·통합 네 섹터로 나누고, 섹터마다 사업 정보 총정리 A4 PDF를 맨 앞에 두었습니다. 명리 빅데이터 v1.0·벤치마킹·마스터가이드는 PIN 잠금으로만 열립니다. 옛 PIN 2026과 주소창 ?pin= 우회를 막았습니다.', st:'완료', stc:'done' },
     { at:'12-10 22:40', who:'자연', cls:'', title:'관제실 시스템 설계도 + 라이트 배색', inc:'관제실 자료함 PDF 미리보기 중복',
