@@ -12117,17 +12117,27 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     }
     try { m.getSource('car_bear').setData({ type:'FeatureCollection', features:feats }); } catch (e){}
   }
+  /* 첩보 영화식 추적 시점 — 카메라를 차보다 살짝 앞(진행 방향)에 두어
+     차가 화면 아래 3분의 1에 앉고, 앞쪽 도로가 시원하게 보이게 합니다. */
+  function carLookAhead(f, hdg, meters){
+    if (hdg == null || isNaN(hdg)) return [f.lng, f.lat];
+    var R = 6378137, rad = Number(hdg) * Math.PI / 180;
+    var dLat = (meters * Math.cos(rad)) / R * 180 / Math.PI;
+    var dLng = (meters * Math.sin(rad)) / (R * Math.cos(Number(f.lat) * Math.PI / 180)) * 180 / Math.PI;
+    return [Number(f.lng) + dLng, Number(f.lat) + dLat];
+  }
   function carCamera(f, first){
     var m = SAT.map; if (!m || !SAT.ready || !f) return;
     if (!SAT.car.follow) return;
     var hdg = (f.hdg == null || isNaN(f.hdg)) ? null : Number(f.hdg);
     var z = satCarZoom(), pt = satCarPitch();
+    var ctr = carLookAhead(f, hdg, first ? 18 : 26);
     if (first){
       satPad('ground');   /* 패딩을 먼저 적용해야 flyTo 가 취소되지 않습니다 */
-      try { m.flyTo({ center:[f.lng, f.lat], zoom:z, pitch:pt,
+      try { m.flyTo({ center:ctr, zoom:z, pitch:pt,
                       bearing:(hdg == null ? m.getBearing() : hdg), duration:2600, essential:true }); } catch (e){}
     } else {
-      var opt = { center:[f.lng, f.lat], zoom:z, pitch:pt, duration:820, essential:true };
+      var opt = { center:ctr, zoom:z, pitch:pt, duration:700, essential:true };
       if (hdg != null) opt.bearing = hdg;
       try { m.easeTo(opt); } catch (e){}
     }
