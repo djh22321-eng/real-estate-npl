@@ -2365,6 +2365,42 @@ window.addEventListener('unhandledrejection', function(e){ try{ window.__LLANO_E
 </script>
 
 <link rel="stylesheet" href="./src/llano_price_hi.css?v=20261210b">
+<!-- llano-guard:css:start (2026-12-12 3사 공통 콘텐츠 보호) -->
+<style id="llanoGuardCss">
+/* ===== 3사 공통 콘텐츠 보호 — 복사·저장·유출 방지 (2026-12-12) ===== */
+html.llano-guard body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.llano-guard img,html.llano-guard video,html.llano-guard svg{-webkit-user-drag:none;-khtml-user-drag:none;-moz-user-drag:none;-o-user-drag:none;user-drag:none;-webkit-touch-callout:none}
+html.llano-guard input,html.llano-guard textarea,html.llano-guard select,html.llano-guard [contenteditable=""],html.llano-guard [contenteditable="true"],html.llano-guard [contenteditable="plaintext-only"],html.llano-guard .allow-copy,html.llano-guard [data-allow-copy]{-webkit-user-select:text !important;-moz-user-select:text !important;-ms-user-select:text !important;user-select:text !important;-webkit-touch-callout:default !important}
+html.llano-guard .allow-copy,html.llano-guard [data-allow-copy]{-webkit-user-drag:auto}
+html.llano-guard.llano-guard-relaxed body,html.llano-guard.llano-guard-relaxed img{-webkit-user-select:auto !important;user-select:auto !important;-webkit-touch-callout:default !important}
+/* 안내 토스트 */
+.llano-guard-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);z-index:2147483000;background:rgba(9,21,34,.93);color:#fff;font:600 13.5px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;padding:11px 18px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100vw - 36px);text-align:center;word-break:keep-all;letter-spacing:-.01em}
+.llano-guard-toast.on{opacity:1;transform:translate(-50%,0)}
+/* 캡처 시도 시 화면 가림(0.8초) */
+html.llano-capture body{filter:blur(16px) saturate(.55);transition:filter .12s ease}
+/* 유료·분석 결과 화면 연한 대각선 워터마크 */
+html.llano-guard .rp-paper,
+html.llano-guard #nr-paper,
+html.llano-guard #cpro-paper,
+html.llano-guard #form-paper,
+html.llano-guard #ds-paper,
+html.llano-guard #nps-paper,
+html.llano-guard #contract-paper{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27420%27%20height%3D%27260%27%3E%3Cg%20font-family%3D%27Noto%20Sans%20KR%2CMalgun%20Gothic%2Csans-serif%27%20font-weight%3D%27800%27%20text-anchor%3D%27middle%27%20fill%3D%27%230B2239%27%20fill-opacity%3D%270.055%27%3E%3Ctext%20x%3D%27210%27%20y%3D%27128%27%20font-size%3D%2717%27%20transform%3D%27rotate%28-24%20210%20130%29%27%3ELLANO%20%C2%B7%20%EB%AC%B4%EB%8B%A8%20%EB%B3%B5%EC%82%AC%C2%B7%EB%B0%B0%ED%8F%AC%20%EA%B8%88%EC%A7%80%3C%2Ftext%3E%3Ctext%20x%3D%27210%27%20y%3D%27160%27%20font-size%3D%2711.5%27%20fill-opacity%3D%270.045%27%20transform%3D%27rotate%28-24%20210%20130%29%27%3Ellano.co.kr%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat;background-size:420px 260px;background-position:center top}
+/* 인쇄 — 정식 인쇄 영역(리포트·계약서 등) 외에는 백지+경고만 */
+@media print{
+  html.llano-guard:not(.llano-print-ok) body > *{display:none !important}
+  html.llano-guard:not(.llano-print-ok) body::before{content:"무단 인쇄가 제한된 페이지입니다.\A 정식 리포트는 화면의 [PDF 저장 / 인쇄] 버튼을 이용해 주세요.\A\A LLANO · MYEONGUNSAJU";display:block !important;white-space:pre-wrap;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:15pt;line-height:2;padding:34mm 18mm;color:#111;background:#fff}
+  html.llano-guard .rp-paper,
+html.llano-guard #nr-paper,
+html.llano-guard #cpro-paper,
+html.llano-guard #form-paper,
+html.llano-guard #ds-paper,
+html.llano-guard #nps-paper,
+html.llano-guard #contract-paper{background-image:none !important}
+}
+
+</style>
+<!-- llano-guard:css:end -->
 </head>
 <body>
 <div class="app">
@@ -24318,5 +24354,246 @@ body[data-auth="member"] .tb2-join,body[data-auth="admin"] .tb2-join{display:non
 </script>
 <!-- LLANO_MULTI_END -->
 <script src="./src/llano_pinch.js?v=20261211pz2" defer></script>
+<!-- llano-guard:js:start (2026-12-12 3사 공통 콘텐츠 보호) -->
+<script id="llanoGuardJs">
+/* ===== 3사 공통 콘텐츠 보호 — 복사·저장·유출 방지 (2026-12-12) =====
+   · 일반 방문자·회원: 드래그·복사·우클릭·이미지 저장·소스/개발자도구·페이지 저장·일반 인쇄 차단
+   · 예외: 입력칸 · .allow-copy(계좌·연락처·쿠폰) · 관리자 세션 · ?admin=1·?test=1
+   · 사이트 자체 인쇄 버튼(정식 리포트 PDF)은 그대로 동작 */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  if (W.__llanoGuardOn) return;
+  W.__llanoGuardOn = true;
+  var SITE = 'llano';
+  var docEl = D.documentElement;
+  docEl.classList.add('llano-guard');
+  docEl.setAttribute('data-llano-guard', SITE);
+
+  /* ---------- 관리자·테스트 예외 ---------- */
+  function isRelaxed() {
+    try {
+      if (W.__llanoAllowCopy === true || W.__llanoAllowPrint === true) return true;
+      if (/[?&](admin|test)=1(&|$)/.test(location.search)) return true;
+      if (W.sessionStorage && sessionStorage.getItem('llano_admin_auth_v1') === '1') return true;
+      var ls = W.localStorage;
+      if (ls) {
+        for (var i = 0, n = Math.min(ls.length, 60); i < n; i++) {
+          var k = ls.key(i) || '';
+          if (!/admin|member|auth|user|mys|llano/i.test(k)) continue;
+          var v = ls.getItem(k) || '';
+          if (v.length < 8000 && /"admin"\s*:\s*true|"role"\s*:\s*"admin"|"plan"\s*:\s*"admin"/.test(v)) return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+  var RELAX = isRelaxed();
+  if (RELAX) docEl.classList.add('llano-guard-relaxed');
+
+  /* ---------- 안내 토스트 ---------- */
+  var tEl = null, tTimer = 0;
+  function toast(msg) {
+    try {
+      if (!tEl) {
+        tEl = D.createElement('div');
+        tEl.className = 'llano-guard-toast';
+        tEl.setAttribute('role', 'status');
+        tEl.setAttribute('aria-live', 'polite');
+        (D.body || docEl).appendChild(tEl);
+      }
+      tEl.textContent = msg;
+      tEl.classList.add('on');
+      clearTimeout(tTimer);
+      tTimer = setTimeout(function () { tEl.classList.remove('on'); }, 2000);
+    } catch (e) {}
+  }
+
+  /* ---------- 예외 영역 판정 ---------- */
+  var ALLOW_SEL = 'input,textarea,select,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],.allow-copy,[data-allow-copy]';
+  function allowed(node) {
+    try {
+      var el = node && (node.nodeType === 1 ? node : node.parentNode);
+      if (!el || !el.closest) return false;
+      return !!el.closest(ALLOW_SEL);
+    } catch (e) { return false; }
+  }
+  function selAllowed() {
+    try {
+      var s = W.getSelection && W.getSelection();
+      if (!s || !s.rangeCount) return false;
+      return allowed(s.getRangeAt(0).commonAncestorContainer);
+    } catch (e) { return false; }
+  }
+
+  /* ---------- 계좌·연락처·쿠폰 번호는 자동으로 복사 허용 ---------- */
+  var RE_BANK = /(계좌|은행|농협|국민|신한|우리|하나|기업은행|카카오뱅크|토스뱅크|케이뱅크|우체국|예금주|입금)/;
+  var RE_ACCT = /\d[\d\-\s]{5,}\d/;
+  var RE_TEL = /(?:^|[^0-9])(?:0\d{1,2})[-. ]?\d{3,4}[-. ]?\d{4}(?:[^0-9]|$)/;
+  var RE_COUPON = /(쿠폰|할인\s*코드|프로모션)/;
+
+  function markNode(el) {
+    if (!el || !el.classList) return;
+    try { el.classList.add('allow-copy'); } catch (e) {}
+  }
+  function markAllowCopy() {
+    if (!D.body) return 0;
+    var hit = 0, seen = 0, n;
+    try {
+      var tw = D.createTreeWalker(D.body, 4, null, false); /* 4 = SHOW_TEXT */
+      while ((n = tw.nextNode()) && seen++ < 90000) {
+        var t = n.nodeValue;
+        if (!t || t.length > 180 || t.indexOf('-') < 0 && t.indexOf('.') < 0 && !/\d{6,}/.test(t)) continue;
+        var p = n.parentElement, ctx = '';
+        try { ctx = (p && p.textContent || '').slice(0, 90); } catch (e) {}
+        var isTel = RE_TEL.test(t);
+        var isAcct = RE_ACCT.test(t) && (RE_BANK.test(t) || RE_BANK.test(ctx) || RE_COUPON.test(ctx));
+        if (isTel || isAcct) { markNode(p); hit++; }
+      }
+    } catch (e) {}
+    return hit;
+  }
+  function allowNear(target) {
+    try {
+      var el = target && target.closest ? target.closest('p,div,span,li,td,dd,address,a,button,strong,b,em,small,label') : null, hop = 0;
+      while (el && hop++ < 3) {
+        var t = (el.textContent || '').slice(0, 200);
+        if (t && (RE_TEL.test(t) || (RE_ACCT.test(t) && (RE_BANK.test(t) || RE_COUPON.test(t))))) { markNode(el); return true; }
+        el = el.parentElement;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------- 이벤트 차단 ---------- */
+  function on(ev, fn) { try { D.addEventListener(ev, fn, true); } catch (e) {} }
+
+  on('contextmenu', function (e) {
+    if (RELAX) return;
+    if (allowed(e.target)) return;
+    if (allowNear(e.target)) return;
+    e.preventDefault();
+    toast('우클릭 저장·복사는 제한되어 있습니다.');
+  });
+
+  on('copy', function (e) {
+    if (RELAX) return;
+    if (allowed(e.target) || selAllowed()) return;
+    if (allowNear(e.target)) return;
+    e.preventDefault();
+    toast('무단 복사가 제한되어 있습니다. 필요한 정보는 복사 버튼을 이용해 주세요.');
+  });
+
+  on('cut', function (e) {
+    if (RELAX) return;
+    if (allowed(e.target)) return;
+    e.preventDefault();
+    toast('잘라내기는 제한되어 있습니다.');
+  });
+
+  on('dragstart', function (e) {
+    if (RELAX) return;
+    if (allowed(e.target)) return;
+    e.preventDefault();
+  });
+
+  on('selectstart', function (e) {
+    if (RELAX) return;
+    if (allowed(e.target)) return;
+    if (allowNear(e.target)) return;
+    e.preventDefault();
+  });
+
+  function captureGuard() {
+    try {
+      docEl.classList.add('llano-capture');
+      toast('무단 캡처·복사가 제한되어 있습니다.');
+      setTimeout(function () { docEl.classList.remove('llano-capture'); }, 800);
+    } catch (e) {}
+  }
+
+  on('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === 'printscreen' || (e.code || '') === 'PrintScreen') { e.preventDefault(); captureGuard(); return; }
+    if (RELAX) return;
+    if (k === 'f12') { e.preventDefault(); toast('개발자 도구는 사용할 수 없습니다.'); return; }
+    if (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k')) { e.preventDefault(); toast('개발자 도구는 사용할 수 없습니다.'); return; }
+    if (mod && !e.shiftKey && k === 'u') { e.preventDefault(); toast('소스 보기가 제한되어 있습니다.'); return; }
+    if (mod && k === 's') { e.preventDefault(); toast('페이지 저장이 제한되어 있습니다.'); return; }
+    if (mod && k === 'c') {
+      if (!(allowed(e.target) || selAllowed())) { e.preventDefault(); toast('무단 복사가 제한되어 있습니다.'); }
+      return;
+    }
+    if (mod && k === 'p') {
+      if (!(printIntent() || printAreaOpen())) { e.preventDefault(); toast('인쇄는 화면의 [PDF 저장 / 인쇄] 버튼을 이용해 주세요.'); }
+      return;
+    }
+  });
+
+  on('keyup', function (e) {
+    var k = (e.key || '').toLowerCase();
+    if (k === 'printscreen' || (e.code || '') === 'PrintScreen') captureGuard();
+  });
+
+  /* ---------- 인쇄 잠금 (정식 리포트 인쇄는 허용) ---------- */
+  /* 사이트 자체 [인쇄] 버튼으로 부르는 window.print() 는 방금 누른 클릭을 근거로 허용한다 */
+  var lastClick = 0;
+  function markClick() { lastClick = Date.now(); }
+  on('pointerdown', markClick);
+  on('mousedown', markClick);
+  on('touchstart', markClick);
+  var PRINT_AREAS = '#a4PrintRoot.open,#reportLayer.on,#docLayer.on,#receiptLayer.on,#rp-print-root,#ah-print,#printRoot,.print-root';
+  var PRINT_CLASSES = ['print-receipt', 'print-report', 'print-doc', 'print-permit', 'print-nr', 'print-rights', 'ah-printing', 'print-sheet', 'a4-open'];
+  function printAreaOpen() {
+    try { return !!D.querySelector(PRINT_AREAS); } catch (e) { return false; }
+  }
+  function printIntent() {
+    if (W.__llanoAllowPrint === true) return true;
+    var b = D.body;
+    if (b && b.classList) { for (var i = 0; i < PRINT_CLASSES.length; i++) if (b.classList.contains(PRINT_CLASSES[i])) return true; }
+    return printAreaOpen();
+  }
+  function jsPrintAllowed() {
+    return RELAX || printIntent() || (Date.now() - lastClick < 2500);
+  }
+  try {
+    var origPrint = W.print;
+    W.print = function () {
+      try {
+        if (!jsPrintAllowed()) { toast('인쇄는 화면의 [PDF 저장 / 인쇄] 버튼을 이용해 주세요.'); return; }
+        W.__llanoPrintPulse = Date.now();
+        docEl.classList.add('llano-print-ok');
+        setTimeout(function () { if (Date.now() - (W.__llanoPrintPulse || 0) > 1800) docEl.classList.remove('llano-print-ok'); }, 2000);
+      } catch (e) {}
+      return origPrint.apply(W, arguments);
+    };
+  } catch (e) {}
+  try {
+    W.addEventListener('beforeprint', function () {
+      try {
+        if (RELAX || printIntent() || (Date.now() - (W.__llanoPrintPulse || 0) < 5000)) docEl.classList.add('llano-print-ok');
+        else docEl.classList.remove('llano-print-ok');
+      } catch (e) {}
+    });
+    W.addEventListener('afterprint', function () {
+      try { docEl.classList.remove('llano-print-ok'); W.__llanoPrintPulse = 0; } catch (e) {}
+    });
+  } catch (e) {}
+
+  /* ---------- 시작 ---------- */
+  function boot() {
+    setTimeout(markAllowCopy, 900);
+    setTimeout(markAllowCopy, 3200);
+    setTimeout(markAllowCopy, 8000);
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  W.__llanoGuard = { site: SITE, relaxed: RELAX, allowed: allowed, markAllowCopy: markAllowCopy, printIntent: printIntent, jsPrintAllowed: jsPrintAllowed };
+})();
+
+</script>
+<!-- llano-guard:js:end -->
 </body>
 </html>
