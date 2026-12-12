@@ -12743,7 +12743,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (!f || !m) return 0;
     if (ROUTE.on && f.snap && ROUTE.coords && ROUTE.coords.length > 1){
       try {
-        var back = routePointAt(f.snap.along - 9), fwd = routePointAt(f.snap.along + 14);
+        /* 차가 올라탄 「그 선분」 안에서만 앞뒤 점을 잡습니다 —
+           교차로 바로 앞뒤 구간을 섞으면 모서리에서 몇 도씩 어깃나기 때문입니다. */
+        var i = f.snap.i, cum = ROUTE.cum || [];
+        var a = cum[i], b = (cum[i + 1] != null) ? cum[i + 1] : a + 1;
+        var lo = Math.max(f.snap.along - 12, a), hi = Math.min(f.snap.along + 12, b);
+        if (!(hi - lo > 4)){ lo = f.snap.along - 7; hi = f.snap.along + 7; }
+        var back = routePointAt(lo), fwd = routePointAt(hi);
         if (back && fwd){
           var p0 = m.project(back), p1 = m.project(fwd);
           var dx = p1.x - p0.x, dy = p1.y - p0.y;
