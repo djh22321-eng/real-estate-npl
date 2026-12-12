@@ -8983,6 +8983,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (act === 'carmini'){
       var ch = carEl('satCarHud');
       if (ch){ ch.classList.toggle('mini'); el.textContent = ch.classList.contains('mini') ? '▴' : '▾'; }
+      setTimeout(function(){ carPad(); try { if (SAT.car.last) carCamera(SAT.car.last, false); } catch (e){} }, 80);
       return;
     }
     if (act === 'carstop'){ carStop(); return; }
@@ -12070,6 +12071,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (Math.abs(d) > 65) d = d > 0 ? 65 : -65;        /* 급회전도 한 번에 꺾지 않고 */
     return (prev + d * (k == null ? 0.22 : k) + 360) % 360;
   }
+  /* 계기판 높이만큼 지도 아래를 비워 차가 바에 가리지 않게 */
+  function carPad(){
+    var m = SAT.map, hud = carEl('satCarHud'); if (!m || !SAT.ready) return;
+    var h = 62;
+    try { if (hud && !hud.hidden){ var r = hud.getBoundingClientRect(); if (r.height > 10) h = Math.round(r.height) + 12; } } catch (e){}
+    try { m.setPadding({ top:0, left:0, right:0, bottom:Math.min(210, Math.max(52, h)) }); } catch (e){}
+  }
   function carPaint(){
     var c = SAT.car, b = carEl('satCarBtn');
     if (b){
@@ -12086,6 +12094,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       var small = false; try { small = window.matchMedia('(max-width:760px)').matches; } catch (e){}
       hud.classList.toggle('mini', !!small);
       var mb = hud.querySelector('.mini'); if (mb) mb.textContent = small ? '▴' : '▾';
+      setTimeout(carPad, 60);
     }
     if (!c.on) c.miniInit = false;
     var db = carEl('carDemoBtn');
@@ -12225,6 +12234,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         carRouteDraw();
         var off = carEl('carRouteOff'); if (off) off.hidden = false;
         var row = carEl('carTurnRow'); if (row) row.hidden = false;
+        setTimeout(carPad, 80);
         satApplyTarget({ label:q, addr:q, lat:Number(r.lat), lng:Number(r.lng), tag:'DEST' });
         toast('🧭 ' + q + ' · ' + carRouteFmt(ROUTE.total) + ' · 약 ' + Math.max(1, Math.round(ROUTE.dur / 60)) + '분');
         if (SAT.car.last) carRouteTrack(SAT.car.last);
