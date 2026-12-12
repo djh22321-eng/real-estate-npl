@@ -6327,7 +6327,18 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         if (!r.ok || !d || d.ok !== true){ var e = new Error('세션 만료'); e.status = 401; throw e; }
         AUTH_TOK = t; PIN = '';
         return true;
-      }); });
+      }); })
+      .then(function(ok){
+        /* 쓰고 있는 동안은 만료를 30일씩 미룹니다 — 대표님이 직접 잠그기 전까지 로그인 유지 */
+        try {
+          fetch(API + '/ceo/session', { method:'POST', headers:{ 'Content-Type':'application/json' },
+            body: JSON.stringify({ token: t, site:'ceo', days: 30 }), cache:'no-store', credentials:'omit' })
+            .then(function(r){ return r.json().catch(function(){ return {}; }); })
+            .then(function(d){ if (d && d.ok && d.until){ try { localStorage.setItem(SESSKEY, JSON.stringify({ t: t, until: d.until })); } catch (e){} } })
+            .catch(function(){});
+        } catch (e){}
+        return ok;
+      });
   }
   var busy = false, authed = false, lockTimer = null, refreshTimer = null;
 
