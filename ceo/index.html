@@ -8926,7 +8926,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         else p.loadPlaylist({ list: it.list, listType: 'playlist', index: 0 });
         p.setVolume(Math.round(MUS.vol * 100));
         p.playVideo();
-        MUS.on = true; paintMusic();       /* 바로 ‘재생 중’으로 바뀌게 */
+        MUS.on = true; msState('playing'); paintMusic();   /* 바로 ‘재생 중’으로 바뀌게 + 잠금화면 컨트롤도 재생으로 */
       } catch (e){ ytFailed(); }
     });
   }
@@ -9183,7 +9183,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         p.loadVideoById({ videoId: v.id });
         p.setVolume(Math.round(MUS.vol * 100));
         p.playVideo();
-        MUS.on = true; paintMusic();     /* 바로 ‘재생 중’으로 바뀌게 */
+        MUS.on = true; msState('playing'); paintMusic();   /* 바로 ‘재생 중’으로 바뀌게 + 잠금화면 컨트롤도 재생으로 */
       } catch (e){ ytFailed(); }
     });
     paintMusic();
