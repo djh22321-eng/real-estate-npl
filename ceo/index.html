@@ -1388,6 +1388,9 @@ body.satfs{overflow:hidden}
   box-shadow:0 8px 20px -14px rgba(212,175,55,.95)}
 .cardbtn:active{transform:scale(.96)}
 @media(max-width:760px){ .cardbtn{padding:8px 9px;font-size:12.5px} .cardbtn .cb-tx{display:none} }
+/* 좁은 휴대폰(≤480px)에서는 머리글의 명함 버튼을 숨깁니다 — 잠금 버튼이 화면 밖으로 밀리지 않게.
+   (홈의 「📷 명함 스캔」 큰 버튼과 “자연아, 명함 스캔” 음성으로 그대로 쓸 수 있습니다) */
+@media(max-width:480px){ .cardbtn{display:none} }
 /* 🌐 세계 관제 지도 (평상시 사이버 상황판) */
 .satstage .satcyber{position:absolute;inset:0;z-index:5;pointer-events:none;display:none;overflow:hidden}
 .satstage.cyber .satcyber{display:block}
