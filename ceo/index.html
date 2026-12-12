@@ -11698,7 +11698,9 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         toast('지도를 직접 움직였습니다 · 「🎯 따라가기」를 누르면 다시 내 차 위로 붙습니다');
       }
     });
-    map.on('move', function(){ satUpdateHud(); satReticle(); });
+    /* 지도 카메라가 움직이는 동안에도 차 마커를 계속 다시 붙입니다 —
+       easing(부드러운 이동) 중 마커가 뒤처져 차가 화면 밖으로 보이는 일을 막습니다. */
+    map.on('move', function(){ satUpdateHud(); satReticle(); if (SAT.car && SAT.car.on) carRender(); });
     window.addEventListener('resize', function(){ try { map.resize(); } catch (e){} });
   }
 
@@ -12125,7 +12127,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       try { m.flyTo({ center:[f.lng, f.lat], zoom:z, pitch:pt,
                       bearing:(hdg == null ? m.getBearing() : hdg), duration:2600, essential:true }); } catch (e){}
     } else {
-      var opt = { center:[f.lng, f.lat], zoom:z, pitch:pt, duration:900, essential:true };
+      var opt = { center:[f.lng, f.lat], zoom:z, pitch:pt, duration:820, essential:true };
       if (hdg != null) opt.bearing = hdg;
       try { m.easeTo(opt); } catch (e){}
     }
