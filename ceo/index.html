@@ -1278,7 +1278,7 @@ body.satfs{overflow:hidden}
 @keyframes gpsPulse{0%{transform:scale(.7);opacity:.9}70%{opacity:.22}100%{transform:scale(4.4);opacity:0}}
 /* 2026-12-12 — 단순 점·화살표 대신 검정 코란도 투리스모 탑뷰(내 위치 추적) */
 .satgps .dot{display:none}
-.satgps .veh{position:absolute;left:-20px;top:-42px;width:40px;height:84px;transform-origin:50% 50%;
+.satgps .veh{position:absolute;left:-11px;top:-23px;width:22px;height:46px;transform-origin:50% 50%;
   transition:transform .12s linear;will-change:transform}
 .satgps .veh img{display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 3px 4px rgba(0,0,0,.8)) drop-shadow(0 0 5px rgba(110,231,183,.55))}
@@ -1301,28 +1301,29 @@ body.satfs{overflow:hidden}
   box-shadow:0 0 0 2px rgba(125,243,232,.24),0 8px 22px -10px rgba(34,211,238,.95)}
 .satcar{position:absolute;left:0;top:0;z-index:6;width:0;height:0;pointer-events:none;display:none;opacity:0;transition:opacity .2s;will-change:transform}
 .satcar.on{display:block;opacity:1}
-.satcar .ring{position:absolute;left:0;top:0;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:99px;
+/* 2026-12-12 — 진짜 위성 추적 비율: 차는 22×46px(실제 1차선 안), 어라운드뷰 링 44px */
+.satcar .ring{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:99px;
   border:1.5px solid rgba(56,189,248,.8);background:radial-gradient(circle,rgba(56,189,248,.06),rgba(56,189,248,0) 68%);
   opacity:0;animation:carRing 2.7s cubic-bezier(.22,.62,.28,1) infinite}
 .satcar .ring.r2{animation-delay:.9s}
 .satcar .ring.r3{animation-delay:1.8s}
-@keyframes carRing{0%{transform:scale(.16);opacity:.92}72%{opacity:.18}100%{transform:scale(1.85);opacity:0}}
-.satcar .glow{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:99px;
+@keyframes carRing{0%{transform:scale(.3);opacity:.92}72%{opacity:.18}100%{transform:scale(1.6);opacity:0}}
+.satcar .glow{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:99px;
   background:radial-gradient(circle,rgba(56,189,248,.55),rgba(56,189,248,0) 72%)}
 /* 검정 투리스모가 위성 사진 위에서도 또렷하게 — 차 밑 그림자 + 화이트·청록 어라운드뷰 링 */
-.satcar .halo{position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:99px;
+.satcar .halo{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:99px;
   border:1.5px solid rgba(255,255,255,.62);
   background:radial-gradient(circle,rgba(125,243,232,.16),rgba(56,189,248,.07) 56%,rgba(56,189,248,0) 74%);
-  box-shadow:0 0 18px rgba(125,243,232,.42),inset 0 0 22px rgba(255,255,255,.16);
+  box-shadow:0 0 12px rgba(125,243,232,.42),inset 0 0 14px rgba(255,255,255,.16);
   animation:carHalo 3.6s ease-in-out infinite}
 @keyframes carHalo{0%,100%{transform:scale(.93);opacity:.5}50%{transform:scale(1.07);opacity:.92}}
-.satcar .shadow{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:99px;
+.satcar .shadow{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:99px;
   background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,0) 68%);filter:blur(1.5px)}
-.satcar .veh{position:absolute;left:-20px;top:-42px;width:40px;height:84px;transform-origin:50% 50%;
+.satcar .veh{position:absolute;left:-11px;top:-23px;width:22px;height:46px;transform-origin:50% 50%;
   transition:transform .12s linear;will-change:transform}
 .satcar .veh img{display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 3px 4px rgba(0,0,0,.8)) drop-shadow(0 0 5px rgba(125,243,232,.5))}
-.satcar .lb{position:absolute;left:24px;top:-46px;white-space:nowrap;font-size:9.5px;font-weight:900;color:#D8FBFF;
+.satcar .lb{position:absolute;left:13px;top:-30px;white-space:nowrap;font-size:8.5px;font-weight:900;color:#D8FBFF;
   background:rgba(3,18,31,.86);border:1px solid rgba(34,211,238,.42);border-radius:7px;padding:2px 6px;
   box-shadow:0 6px 14px -10px rgba(0,0,0,1)}
 .satcar.paused .ring{animation-play-state:paused;opacity:.22}
@@ -1346,11 +1347,61 @@ body.satfs{overflow:hidden}
 .satcarhud button.on{background:#22D3EE;color:#04231A;border-color:#7DF3E8}
 .satcarhud button.off{border-color:rgba(248,113,113,.45);color:#FCA5A5}
 @media(max-width:760px){
-  .satcarhud{bottom:96px;gap:5px;padding:6px 8px;max-width:calc(100% - 16px);left:8px}
+  /* 좌우 8px 로 못 박고 폭을 넘지 않게(box-sizing) — 390px 에서도 왼쪽 모서리가 잘리지 않습니다 */
+  .satcarhud{bottom:96px;gap:5px;padding:6px 8px;left:8px;right:8px;max-width:calc(100% - 16px);box-sizing:border-box}
   .satcarhud .spd{font-size:13.5px}
   .satcarhud button{padding:3px 6px;font-size:8.5px}
+  .satcarhud .cfb{gap:4px}
 }
 @media(max-width:560px){ .satcarhud .acc{display:none} }
+/* 🚗 내 차 추적 계기판 — 속도·주행거리·시간·남은거리·도착시각·방위·고도 (2026-12-12 2차) */
+.satcarhud{display:grid;grid-template-columns:1fr;gap:2px 6px;align-items:center}
+.satcarhud .chl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;line-height:1.15}
+.satcarhud .chl1 .spd{font-size:21px;line-height:1}
+.satcarhud .chl1 .dir{font-size:10px}
+.satcarhud .chl2 .k{font-size:9px;font-weight:900;color:#8FBFD4;letter-spacing:.02em}
+.satcarhud .chl2 .v{font-size:12.5px;font-weight:900;color:#EAFBFF;font-family:'SF Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.satcarhud .chl2 .u{font-size:9px;font-weight:900;color:#9FE7CB}
+.satcarhud .chl2 .sep{width:1px;height:11px;background:rgba(34,211,238,.3);flex:none}
+.satcarhud .chl2 .dst,.satcarhud .chl2 .eta{font-size:9.5px;font-weight:900;color:#F6E08A;font-family:'SF Mono',ui-monospace,monospace;white-space:nowrap}
+.satcarhud .chl2 .eta{color:#BFF7FF}
+.satcarhud .alt{font-size:9.5px;font-weight:900;color:#9FE7CB;font-family:'SF Mono',ui-monospace,monospace;white-space:nowrap}
+/* ⛶ 전체화면 / 🗗 축소 — 위성 화면 오른쪽 위에서 언제나 한 번에 */
+.satfstog{position:absolute;right:8px;top:8px;z-index:12;display:inline-flex;align-items:center;gap:5px;
+  border:1px solid rgba(34,211,238,.55);background:rgba(6,24,40,.88);color:#CFFBFF;border-radius:99px;
+  padding:6px 11px;font-size:10.5px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 8px 20px -14px #000;
+  -webkit-tap-highlight-color:transparent}
+.satfstog.on{background:linear-gradient(135deg,#7DF3E8,#22D3EE);color:#04231A;border-color:#BFF7FF;
+  box-shadow:0 0 0 2px rgba(125,243,232,.22),0 8px 20px -12px rgba(34,211,238,1)}
+.satfstog:active{transform:scale(.96)}
+/* 전체화면 단추 자리 — 목표 카드는 그 아래로 */
+.satstage .sattarget{top:44px}
+@media(max-width:760px){ .satstage .sattarget{top:42px} }
+@media(max-width:420px){ .satfstog{padding:5px 9px;font-size:9.5px} .satcarhud .chl1 .spd{font-size:18px} }
+.satstage.fs .satfstog{top:calc(10px + env(safe-area-inset-top));z-index:90}
+/* 전체화면에서도 「🗗 축소」가 닫기 버튼에 가려지지 않게 — 닫기 버튼은 오른쪽을 비워 둡니다 */
+@media(max-width:560px){
+  .satstage.fs .sat-exit{right:calc(8px + 92px);justify-content:flex-start;font-size:12px;padding:10px 12px;overflow:hidden}
+}
+/* 2026-12-12 — 좁은 폰에서 위성 카드 안 상자들이 한 글자도 잘리지 않게 */
+.sathud{left:8px;right:auto;top:8px;max-width:calc(100% - 16px);box-sizing:border-box;min-width:0}
+.sathud span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.satfoot{box-sizing:border-box}
+.sat-hbtns{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.sat-hbtns .sat-btn{flex:0 1 auto;min-width:0}
+@media(max-width:420px){
+  .sathud{left:6px;top:6px;max-width:calc(100% - 12px);font-size:8.5px;padding:5px 6px;
+    grid-template-columns:auto minmax(42px,auto);gap:1px 4px}
+  .sathud b{font-size:8px}
+  .sathud span{font-size:9px}
+  .satcarhud{left:6px;right:6px;max-width:calc(100% - 12px);padding:5px 6px;gap:4px}
+  .satcarhud .spd{font-size:12.5px}
+  .satcarhud button{padding:3px 5px;font-size:8px}
+  .satfoot{padding:7px 6px 8px}
+  .sat-hbtns{gap:4px}
+  .sat-hbtns .sat-btn{padding:5px 7px;font-size:10px}
+}
 
 /* 📷 명함 스캔 · 명함첩 (2026-12-12) */
 .csheet{max-width:520px}
@@ -1363,8 +1414,8 @@ body.satfs{overflow:hidden}
 .cbtn.gal{background:rgba(255,255,255,.05);color:var(--ink2)}
 .cbtn:active{transform:scale(.98)}
 .cprev{position:relative;margin:0 0 12px;border-radius:13px;overflow:hidden;border:1px solid var(--line2);background:#04101E}
-.cprev img{display:block;width:100%;max-height:190px;object-fit:contain;background:#04101E}
-.cprev span{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;font-size:11px;font-weight:800;color:#EAFFFB;line-height:1.4;
+.cprev img{display:block;width:100%;max-height:240px;object-fit:contain;background:#04101E;margin:0 auto}
+.cprev span{display:block;padding:8px 10px;font-size:11px;font-weight:800;color:#EAFFFB;line-height:1.45;
   background:rgba(2,12,22,.9);border-top:1px solid rgba(52,211,153,.28)}
 .cprev span.ok{color:#A7F3D0}
 .cprev span.bad{color:#FCA5A5}
@@ -1404,6 +1455,84 @@ body.satfs{overflow:hidden}
 /* 좁은 휴대폰(≤480px)에서는 머리글의 명함 버튼을 숨깁니다 — 잠금 버튼이 화면 밖으로 밀리지 않게.
    (홈의 「📷 명함 스캔」 큰 버튼과 “자연아, 명함 스캔” 음성으로 그대로 쓸 수 있습니다) */
 @media(max-width:480px){ .cardbtn{display:none} }
+
+/* ══════════ 📇 전화번호부 · 카메라 명함 가이드 (2026-12-12 업그레이드) ══════════ */
+/* 상단 탭 첫 칸 — 금색으로 눈에 띄게. 누르면 명함첩·전화번호부가 바로 열립니다 */
+nav.tabs button.pbtab{border-color:rgba(212,175,55,.62);color:var(--ink);font-weight:900;
+  background:linear-gradient(135deg,rgba(212,175,55,.3),rgba(14,165,233,.16));
+  box-shadow:0 0 0 1px rgba(212,175,55,.18),0 6px 16px -12px rgba(212,175,55,.9)}
+nav.tabs button.pbtab .b{margin-left:4px}
+/* 검색 */
+.pbsearch{display:flex;gap:6px;margin:0 0 9px}
+.pbsearch input{flex:1 1 auto;min-width:0;border:1px solid rgba(52,211,153,.42);background:rgba(255,255,255,.06);
+  color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;font-family:inherit}
+.pbsearch input::placeholder{color:var(--muted);font-weight:700}
+.pbsearch input:focus{outline:none;border-color:rgba(52,211,153,.78);box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+.pbsearch button{flex:none;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink2);
+  border-radius:11px;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
+/* 스캔 3버튼 */
+.cscan .cbtn{font-size:12px}
+.cscan .cbtn.add{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.55);color:var(--ink)}
+/* 서식 — 관계 메모는 넓게 */
+.cform .memo{grid-column:1/-1}
+.cform textarea{border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink);border-radius:10px;
+  padding:9px 10px;font-size:12.5px;font-weight:700;font-family:inherit;min-width:0;resize:vertical;min-height:52px;line-height:1.5}
+.cform textarea:focus{outline:none;border-color:rgba(52,211,153,.62);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.cformh{display:flex;align-items:center;gap:7px;margin:2px 0 7px}
+.cformh b{font-size:12px;font-weight:900;color:var(--mint2)}
+.cformh .btn{margin-left:auto}
+/* 명함첩 카드 — 썸네일 + 이름 */
+.crow .hd{display:flex;align-items:center;gap:9px}
+.crow .thumb{width:66px;height:38px;flex:none;border-radius:8px;object-fit:cover;background:#04101E;
+  border:1px solid rgba(212,175,55,.36);box-shadow:0 6px 14px -10px rgba(0,0,0,1)}
+.crow .thumb.ph{display:grid;place-items:center;font-size:17px;color:#8FB8C9}
+.crow .nm{min-width:0;flex:1 1 auto}
+.crow .ln .memoline{flex:1 1 100%;white-space:normal;line-height:1.5;color:#CDE9DC}
+.crow .acts a.call{border-color:rgba(52,211,153,.7);background:linear-gradient(135deg,rgba(16,185,129,.55),rgba(6,24,40,.9));color:#EAFFF8}
+.crow .acts button.edit{border-color:rgba(212,175,55,.5);color:#FFE9A8}
+/* 카메라 촬영 창 */
+.cammodal{align-items:stretch}
+.camsheet{width:min(560px,100%);margin:auto;background:linear-gradient(180deg,#061826,#030D18);border:1px solid rgba(52,211,153,.28);
+  border-radius:18px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;
+  max-height:calc(100vh - 24px);box-shadow:0 30px 70px -30px #000}
+.camhd{display:flex;align-items:center;gap:8px;padding:2px 4px}
+.camhd b{font-size:13.5px;font-weight:900;color:#EAFFFB}
+.camhd span{font-size:11px;font-weight:800;color:#8FB8C9}
+.camhd button{margin-left:auto;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:#CFE9DE;
+  width:32px;height:32px;border-radius:10px;font-size:14px;font-weight:900;cursor:pointer}
+.camstage{position:relative;flex:1 1 auto;min-height:0;background:#000;border-radius:14px;overflow:hidden}
+.camstage video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.camguide{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:88%;aspect-ratio:90/50;
+  border-radius:12px;pointer-events:none;box-shadow:0 0 0 2000px rgba(2,8,16,.55),0 0 22px rgba(212,175,55,.35) inset}
+.camguide:before{content:'';position:absolute;inset:0;border:2px dashed rgba(255,214,102,.95);border-radius:12px}
+.camguide:after{content:'명함 90 × 50 mm';position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);
+  font-size:10px;font-weight:900;color:#FFE9A8;white-space:nowrap;text-shadow:0 1px 6px #000}
+.camguide i{position:absolute;width:16px;height:16px;border:2px solid #FFD666;border-radius:3px}
+.camguide i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0}
+.camguide i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0}
+.camguide i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0}
+.camguide i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0}
+.camguide b{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(125,243,232,0),#7DF3E8,rgba(125,243,232,0));
+  animation:camScanY 2.4s ease-in-out infinite}
+@keyframes camScanY{0%{transform:translateY(4%);opacity:.2}50%{opacity:1}100%{transform:translateY(440%);opacity:.2}}
+.camhint{position:absolute;left:8px;right:8px;bottom:8px;margin:0;text-align:center;font-size:11px;font-weight:800;
+  color:#D8FBFF;background:rgba(2,12,22,.72);border-radius:9px;padding:6px 8px;line-height:1.4}
+.camctl{display:flex;align-items:center;justify-content:center;gap:22px;padding:2px 0 1px}
+.camctl .camx{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.06);
+  color:#CFE9DE;font-size:17px;font-weight:900;cursor:pointer;display:grid;place-items:center}
+.camctl .shutter{width:68px;height:68px;border-radius:99px;border:3px solid rgba(255,255,255,.85);background:transparent;
+  cursor:pointer;display:grid;place-items:center;padding:0}
+.camctl .shutter span{width:52px;height:52px;border-radius:99px;display:block;
+  background:radial-gradient(circle at 35% 30%,#FFF,#FFD666 45%,#D4AF37);box-shadow:0 0 18px rgba(212,175,55,.6)}
+.camctl .shutter:active span{transform:scale(.94)}
+.camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.camflash.on{animation:camFlash .32s ease-out}
+@keyframes camFlash{0%{opacity:.85}100%{opacity:0}}
+@media(max-width:560px){
+  .camsheet{width:100%;border-radius:14px;max-height:100vh;padding:8px}
+  .camstage{border-radius:12px}
+  .camguide{width:92%}
+}
 /* 🌐 세계 관제 지도 (평상시 사이버 상황판) */
 .satstage .satcyber{position:absolute;inset:0;z-index:5;pointer-events:none;display:none;overflow:hidden}
 .satstage.cyber .satcyber{display:block}
@@ -4438,7 +4567,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       <button class="iconbtn" id="btnRefresh" aria-label="새로고침" title="새로고침">
         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 4v5h-5"/></svg>
       </button>
-      <button class="cardbtn" id="btnCardScan" type="button" data-act="cardopen" aria-label="명함 스캔" title="📷 명함을 찍으면 바로 명함첩에 등록됩니다">📷<span class="cb-tx"> 명함</span></button>
+      <button class="cardbtn" id="btnCardScan" type="button" data-act="cardopen" aria-label="전화번호부" title="📇 전화번호부 — 명함 스캔·관계 메모·한 번 눌러 전화">📇<span class="cb-tx"> 전화번호부</span></button>
       <button class="iconbtn" id="btnLock" aria-label="잠금" title="잠금">
         <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8.4 10.5V7.8a3.6 3.6 0 0 1 7.2 0v2.7"/></svg>
       </button>
@@ -4446,6 +4575,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   </header>
 
   <nav class="tabs" role="tablist">
+    <button class="pbtab" data-act="cardopen" type="button" aria-label="전화번호부 열기"
+            title="📇 전화번호부 — 명함을 찍어 바로 등록하고, 한 번 눌러 전화">📇 전화번호부<span class="b zero" id="b-cards">0</span></button>
     <button class="on" data-act="tab" data-tab="home" role="tab">관제</button>
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
@@ -4613,9 +4744,9 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       <span class="go">열기</span>
     </button>
     <button class="vhome cardscan" type="button" data-act="cardopen">
-      <span class="ic">📷</span>
-      <span class="tx"><b>명함 스캔</b><i>카메라로 명함을 찍으면 이름·회사·전화를 읽어 바로 등록</i></span>
-      <span class="go">찍기</span>
+      <span class="ic">📇</span>
+      <span class="tx"><b>전화번호부</b><i>명함을 찍으면 명함만 잘라 등록 · 만난 경위·관계 메모 · 한 번 눌러 전화</i></span>
+      <span class="go">열기</span>
     </button>
     <!-- ══════════ 3D 우주 위성 관제 (2026-12-10) ══════════ -->
     <div class="card satcard" id="satCard">
@@ -4666,6 +4797,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
           <span class="mt" id="satTMeta"></span>
           <span class="dl" id="satTDeal"></span>
         </div>
+        <button class="satfstog" id="satFsTog" type="button" data-act="satfs" aria-pressed="false"
+                aria-label="위성 전체화면" title="전체화면으로 꽉 채우기 / 한 번 더 누르면 원래 크기">⛶ 전체화면</button>
         <div class="satret" id="satRet" aria-hidden="true"><i></i><i></i><i></i><b></b><em>목표</em></div>
         <div class="satgps" id="satGps" aria-hidden="true">
           <span class="acc" aria-hidden="true"></span>
@@ -4681,12 +4814,21 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
           <span class="veh"><img id="satCarImg" src="./assets/turismo_top.png?v=1" alt="내 차 검정 투리스모" width="114" height="240" decoding="async"></span>
           <span class="lb" aria-hidden="true">내 차</span>
         </div>
-        <div class="satcarhud" id="satCarHud" hidden aria-label="위성 차량 추적">
-          <b><i aria-hidden="true"></i>🛰️ 위성 추적 중<em>LIVE</em></b>
-          <span class="spd" id="carSpd">0 km/h</span>
-          <span class="dir" id="carDir">방향 –</span>
-          <span class="acc" id="carAcc">±– m</span>
-          <span class="dst" id="carDst" hidden>목적지 –</span>
+        <div class="satcarhud" id="satCarHud" hidden aria-label="위성 차량 추적 계기판">
+          <div class="chl chl1">
+            <b><i aria-hidden="true"></i>🛰️ 위성 추적<em>LIVE</em></b>
+            <span class="spd" id="carSpd">0 km/h</span>
+            <span class="dir" id="carDir">방향 –</span>
+            <span class="acc" id="carAcc">±– m</span>
+            <span class="alt" id="carAlt" hidden>–</span>
+          </div>
+          <div class="chl chl2">
+            <span class="k">주행</span><span class="v" id="carTrip">0.00</span><span class="u">km</span>
+            <span class="sep" aria-hidden="true"></span>
+            <span class="k">시간</span><span class="v" id="carTime">00:00</span>
+            <span class="dst" id="carDst" hidden>남은 <b id="carDstKm">–</b></span>
+            <span class="eta" id="carEta" hidden>도착 <b id="carEtaT">–</b></span>
+          </div>
           <span class="cfb">
             <button type="button" class="rv" data-act="roadview" aria-label="지금 위치 로드뷰 열기" title="지금 추적 중인 내 차 좌표의 카카오 로드뷰를 엽니다">📸 로드뷰</button>
             <button type="button" data-act="carzoom" data-dir="1" aria-label="더 가까이">🔍 더 가까이</button>
@@ -6023,42 +6165,74 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   </div>
 </div>
 
-<!-- 📷 명함 스캔 · 명함첩 (2026-12-12) -->
+<!-- 📇 전화번호부 · 명함 스캔 (2026-12-12 업그레이드) -->
 <div class="modal" id="cardModal" hidden>
   <div class="sheet csheet" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
     <div class="sth">
       <span class="lgmark" style="width:32px;height:32px;border-radius:10px">
         <img src="./icons/card-logo.png" alt="라노 LLANO 명함 로고"></span>
-      <h3 id="cardTitle">📷 명함 스캔</h3>
+      <h3 id="cardTitle">📇 전화번호부</h3>
       <button class="x" type="button" data-act="cardclose" aria-label="닫기">✕</button>
     </div>
-    <p class="lead">명함을 카메라에 비추고 찍으면 이름·회사·전화·이메일을 읽어 명함첩에 담습니다. 담긴 명함은 바로 전화·길안내로 이어집니다.</p>
+    <p class="lead">명함을 찍으면 <b>명함만 딱 잘라</b> 등록합니다. 이름·회사·전화는 물론 <b>만난 경위·관계</b>까지 적어 두고, 한 번 눌러 바로 전화하세요.</p>
+
     <div class="cscan">
-      <label class="cbtn cam" for="cardCamInput">📷 카메라로 찍기</label>
-      <label class="cbtn gal" for="cardGalInput">🖼️ 갤러리에서</label>
+      <button class="cbtn cam" type="button" data-act="camopen">📷 카메라</button>
+      <label class="cbtn gal" for="cardGalInput">🖼️ 앨범</label>
+      <button class="cbtn add" type="button" data-act="pbadd">＋ 직접</button>
       <input type="file" id="cardCamInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="cardGalInput" accept="image/*" hidden>
     </div>
+
     <div class="cprev" id="cardPrevWrap" hidden>
-      <img id="cardPrev" alt="찍은 명함 사진">
+      <img id="cardPrev" alt="잘라 낸 명함 사진">
       <span id="cardPrevNote">명함을 읽는 중…</span>
     </div>
+
     <div class="cform" id="cardForm" hidden>
+      <div class="cformh"><b id="cardFormTitle">✏️ 새 연락처</b>
+        <button class="btn xs" type="button" data-act="cardcancel" id="btnCardCancel">취소</button></div>
       <label>이름<input id="c-name" maxlength="40" placeholder="홍길동" autocomplete="off"></label>
       <label>회사<input id="c-company" maxlength="80" placeholder="(주)라노" autocomplete="off"></label>
       <label>직함<input id="c-title" maxlength="40" placeholder="대표이사" autocomplete="off"></label>
       <label>전화<input id="c-phone" maxlength="40" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"></label>
       <label class="wide">이메일<input id="c-email" maxlength="80" inputmode="email" placeholder="name@company.com" autocomplete="off"></label>
       <label class="wide">주소<input id="c-address" maxlength="120" placeholder="서울 강남구 …" autocomplete="off"></label>
-      <label class="wide">메모<input id="c-memo" maxlength="120" placeholder="만난 곳·용건" autocomplete="off"></label>
+      <label class="wide memo">만난 경위 · 관계 메모
+        <textarea id="c-memo" maxlength="300" rows="2" placeholder="예: 2026.12 강남 임장 중 소개로 만난 중개사, 급매물 연결 담당"></textarea></label>
       <div class="row">
-        <button class="btn" type="button" data-act="cardreset">다시 찍기</button>
+        <button class="btn" type="button" data-act="cardreset">지우기</button>
         <button class="btn pri" type="button" data-act="cardsave" id="btnCardSave">명함첩에 저장</button>
       </div>
     </div>
-    <div class="clisth"><b>📇 명함첩</b><span id="cardCount">0장</span>
+
+    <div class="pbsearch">
+      <input id="pbQuery" type="search" autocomplete="off" inputmode="search"
+             placeholder="이름 · 회사 · 번호 · 관계 메모로 찾기 (예: 강남 중개사, 급매)">
+      <button type="button" data-act="pbclear" aria-label="검색 지우기">✕</button>
+    </div>
+    <div class="clisth"><b>📇 명함첩</b><span id="cardCount">0명</span>
       <button class="btn xs" type="button" data-act="cardload">새로고침</button></div>
     <div class="clist" id="cardList"></div>
+  </div>
+</div>
+
+<!-- 📷 카메라 명함 촬영 — 90×50 점선 가이드 -->
+<div class="modal cammodal" id="camModal" hidden>
+  <div class="camsheet" role="dialog" aria-modal="true" aria-label="명함 찍기">
+    <div class="camhd"><b>📷 명함 찍기</b><span>점선 틀에 명함을 맞춰 주세요</span>
+      <button type="button" data-act="camclose" aria-label="닫기">✕</button></div>
+    <div class="camstage" id="camStage">
+      <video id="camVideo" playsinline autoplay muted></video>
+      <div class="camguide" id="camGuide"><i></i><i></i><i></i><i></i><b></b></div>
+      <p class="camhint" id="camHint">명함을 점선 안에 맞추고 아래 동그라미를 누르세요</p>
+      <span class="camflash" id="camFlash" aria-hidden="true"></span>
+    </div>
+    <div class="camctl">
+      <label class="camx" for="cardGalInput" aria-label="범에서 고르기">🖼️</label>
+      <button class="shutter" type="button" data-act="camshot" aria-label="촬영"><span></span></button>
+      <button class="camx" type="button" data-act="camclose" aria-label="닫기">✕</button>
+    </div>
   </div>
 </div>
 
@@ -8732,6 +8906,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (act === 'cardload'){ cardListLoad(true); return; }
     if (act === 'cardsave'){ cardSave(); return; }
     if (act === 'cardreset'){ cardReset(); return; }
+    if (act === 'cardcancel'){ cardReset(); return; }
+    if (act === 'pbadd'){ cardAddSafe(); return; }
+    if (act === 'pbclear'){ CARD.q = ''; var pq = document.getElementById('pbQuery'); if (pq) pq.value = ''; cardPaint(); return; }
+    if (act === 'camopen'){ camOpen(); return; }
+    if (act === 'camclose'){ camClose(); return; }
+    if (act === 'camshot'){ camShot(); return; }
+    if (act === 'satfs'){ try { satFullSet(!SAT.full); } catch (e){} return; }
     if (act === 'carstop'){ carStop(); return; }
     if (act === 'cardemo'){ if (SAT.car.demo) carStop(); else carDemoStart(false); return; }
     if (act === 'carfollow'){ carFollow(); return; }
@@ -10051,6 +10232,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       '“내 차 추적 켜줘”, “위성으로 내 차 따라가”, “위성이 내 차 위를 보여줘”라고 하면 car_track 을 on 참으로 부르고, “차량 추적 꺼”라고 하면 on 거짓으로 부른다. 실내라 위치가 안 잡히면 demo 참으로 데모 주행을 켠다.',
       '“여기 로드뷰”, “지금 위치 로드뷰 보여줘”, “로드뷰 열어줘”라고 하면 open_roadview 를 불러 지금 추적 중인 내 차(없으면 내 위치·목표 주소) 좌표의 카카오 로드뷰를 새 창으로 연다.',
       '“명함 스캔”, “명함 찍기”, “명함 등록해 줘”라고 하면 card_scan 을 불러 명함 스캐너를 연다.',
+      '“전화번호부 열어줘”, “명함첩 보여줘”, “연락처 보여줘”라고 하면 open_phonebook 을 부른다.',
+      '“○○○한테 전화해 줘”, “전화번호부에서 ○○○”, “○○○ 대표 전화 연결해 줘”라고 하면 call_contact 에 이름을 넣어 부른다. 저장된 명함첩에서 찾아 큰 발신 카드를 띄우고, 여러 명이면 목록을 연다. 이름이 없으면 “누구에게 전화할까요?”라고 한 번만 묻는다.',
       '절대 하지 않는다: 환불·삭제·정회원 반려·취소 같은 되돌리기 어려운 일을 말로 실행하지 않는다. 그런 요청은 “그건 화면에서 직접 확인하셔야 해요”라고 하고 open_section으로 접수 화면을 열어 준다.',
       '음악: “노래 틀어줘” “임영웅 노래 틀어줘” “트로트 틀어줘” “7080 발라드 틀어” → play_music(query). “라디오 틀어줘” “CBS 음악방송 틀어줘” → play_radio(station). “다음 곡/채널 바꿔” → next_music, “노래 꺼/음악 꺼” → stop_music, “지금 무슨 노래야” → music_status. 음악은 화면에 영상을 띄우지 않고 소리만 나오며, 채널은 인기 가요·트로트·발라드·7080·K-POP·드라마 OST·시티팝·인디·R&B·재즈·클래식·카페 음악·가수별·라디오(CBS 음악FM·TBS·CBS 표준FM·국악방송·EBS·YTN)·빗소리·자연 소리다.',
       '내비: “○○ 내비 켜줘” “○○로 길 안내” → open_navigation(address, app). app 은 tmap·kakao·naver 중에서 말한 것을 쓰고, 말하지 않으면 tmap.',
@@ -10090,6 +10273,9 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     { type:'function', name:'toggle_gps_follow', description:'위성 지도에서 내 위치(휴대폰 GPS)를 실시간으로 추적하는 모드를 켜거나 끈다. "내 위치 추적 켜줘/꺼줘", "지금 내 위치 보여줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 켜기, false 끄기 (생략하면 반전)' } }, required:[] } },
     { type:'function', name:'car_track', description:'위성 지도에서 내 차 바로 위를 따라가는 차량 추적 모드를 켜거나 끈다. "내 차 추적 켜줘", "위성 추적", "차량 따라가", "차량 추적 꺼" 같은 지시에 쓴다. demo 를 참으로 주면 실내에서도 보이는 데모 주행(강남역→서초역)으로 켠다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 켜기, false 끄기 (생략하면 반전)' }, demo:{ type:'boolean', description:'실내 확인용 데모 주행' } }, required:[] } },
     { type:'function', name:'card_scan', description:'카메라 명함 스캐너를 연다. "명함 스캔", "명함 찍기", "명함 등록" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
+    { type:'function', name:'open_phonebook', description:'전화번호부(명함첩)를 연다. "전화번호부 열어줘", "명함첩 보여줘", "연락처" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{ query:{ type:'string', description:'찾을 이름·회사·관계 메모 (없으면 비움)' } }, required:[] } },
+    { type:'function', name:'call_contact', description:'저장된 전화번호부(명함첩)에서 이름·회사·관계 메모로 사람을 찾아 전화 발신 카드를 띄운다. "○○○한테 전화해 줘", "전화번호부에서 ○○○" 같은 지시에 쓴다. 한 명이면 바로, 여러 명이면 목록을 연다.', parameters:{ type:'object', properties:{
+        name:{ type:'string', description:'전화할 사람 이름·회사·관계 키워드 (예: 김실장, 강남 중개사)' } }, required:['name'] } },
     { type:'function', name:'open_roadview', description:'지금 추적 중인 내 차(없으면 내 위치·목표 주소·지도 중심) 좌표의 카카오 로드뷰를 새 창으로 연다. "여기 로드뷰", "지금 위치 로드뷰 보여줘", "로드뷰 열어줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'play_music', description:'말로 부른 가수·장르·분위기 또는 구체적인 곡 제목의 실제 노래(유튜브 음원)를 찾아 바로 튼다. 화면에 영상은 나오지 않고 소리만 나온다. 곡을 말하지 않고 “노래 틀어줘”라고만 하면 query에 “인기 가요”를 넣는다. 구체적인 곡 제목은 말한 그대로 넣는다 — 화면이 유튜브에서 그 곡을 직접 찾아 튼다. 예: “인기 가요”, “임영웅”, “사랑은 늘 도망가”, “밤양갱”, “조용필 노래”, “트로트”, “발라드”, “7080”, “K-POP”, “드라마 OST”, “시티팝”, “인디”, “R&B”, “재즈”, “클래식”, “카페 음악”. 한 곡이 끝나면 다음 노래로 계속 넘어간다.', parameters:{ type:'object', properties:{
         query:{ type:'string', description:'곡 제목·가수·장르·분위기 (예: 사랑은 늘 도망가, 임영웅, 트로트, 7080 발라드, 재즈)' } }, required:['query'] } },
@@ -10538,7 +10724,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     open_navigation:1, fly_to_satellite:1, satellite_reset:1, toggle_gps_follow:1, car_track:1, switch_view:1, show_panel:1,
     open_roadview:1,
     open_section:1, open_admin:1, toggle_popup:1, toggle_consult_booking:1, set_revenue_option:1,
-    set_target_revenue:1, search_property:1, call_phone:1, add_voice_memo:1 };
+    set_target_revenue:1, search_property:1, call_phone:1, call_contact:1, open_phonebook:1, add_voice_memo:1 };
   function markAction(name){
     if (!AUTO_FOLD_TOOLS[name]) return;
     AUTO.action = true;
@@ -10751,25 +10937,24 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         return msg;
       });
     }
+    if (name === 'open_phonebook'){
+      cardOpen();
+      var pbq = String(args.query || '').trim();
+      if (pbq){ CARD.q = pbq; var pqi = document.getElementById('pbQuery'); if (pqi) pqi.value = pbq; cardPaint(); }
+      vAction('전화번호부 열기' + (pbq ? ' → ' + pbq : ''));
+      return '전화번호부를 열었습니다.';
+    }
+    if (name === 'call_contact'){
+      return contactCall(args.name || args.query || args.who || '').then(function(msg){
+        vAction('전화번호부 → ' + String(args.name || args.query || ''));
+        return msg;
+      });
+    }
     if (name === 'call_phone'){
-      var want = String(args.name_or_number || '').trim();
-      var found = null;
-      for (var pi = 0; pi < PHONES.length; pi++){
-        var ph = PHONES[pi];
-        if (!ph) continue;
-        if (ph.name.replace(/\s/g, '').indexOf(want.replace(/\s/g, '')) >= 0 || want.replace(/[^0-9]/g, '') === ph.num.replace(/[^0-9]/g, '')){ found = ph; break; }
-      }
-      var isNum = /[0-9]{3,}/.test(want);
-      var nm2 = found ? found.name : (isNum ? '전화' : want);
-      var nu2 = found ? found.num : (isNum ? want : '');
-      if (!nu2){
-        vAction('전화 → 번호 확인 필요');
-        switchView('phone');
-        return want + ' 번호가 단축 다이얼에 없습니다. 화면의 전화 칸에 번호를 넣어 주세요. 번호를 말하면 바로 걸 수 있습니다.';
-      }
-      showCall(nm2, nu2, true);
-      vAction('전화 → ' + nm2 + ' ' + nu2);
-      return nm2 + ' ' + nu2 + ' 발신 카드를 띄웠습니다. 휴대폰은 한 번 더 눌러야 연결됩니다.';
+      return contactCall(String(args.name_or_number || '').trim()).then(function(msg){
+        vAction('전화 → ' + String(args.name_or_number || ''));
+        return msg + ' 휴대폰은 한 번 더 눌러야 연결됩니다.';
+      });
     }
     if (name === 'add_voice_memo'){
       var mt = String(args.text || args.memo || args.content || '').trim();
@@ -10894,7 +11079,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     }
 
     /* ⑦-3 📷 명함 스캔 — 카메라로 찍어 바로 등록 (2026-12-12) */
-    if (/명함/.test(low)) push({ tool:'card_scan', args:{}, say:'명함 스캔을 열었어요. 카메라로 명함을 비춰 주세요.' });
+    if (/명함첩|전화번호부|연락처/.test(low)) push({ tool:'open_phonebook', args:{}, say:'전화번호부를 열었어요.' });
+    else if (/명함/.test(low)) push({ tool:'card_scan', args:{}, say:'명함 스캔을 열었어요. 카메라로 명함을 비춰 주세요.' });
 
     /* ⑧ 위성 */
     if (/(위성|지구본|인공위성)/.test(low) && !out.some(function(x){ return x.tool === 'car_track'; })){
@@ -10913,10 +11099,10 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       else push({ tool:'switch_view', args:{ view:'phone' }, say:'목적지를 말하거나 내비 칸에 주소를 넣어 주세요.' });
     }
 
-    /* ⑩ 전화 */
-    if (/(전화|콜)/.test(low) && /(걸어|걸|해 ?줘|해줘|연결|해)/.test(low)){
-      var who = t.replace(/(전화|콜|걸어 ?줘|걸어|걸|해 ?줘|해줘|연결|한테|에게|한테는|좀)/g, ' ').replace(/\s+/g, ' ').trim();
-      if (who) push({ tool:'call_phone', args:{ name_or_number:who } });
+    /* ⑩ 전화 — 저장된 전화번호부에서 이름·회사·관계로 찾아 바로 연결 (2026-12-12) */
+    if (!/전화번호부|명함첩|연락처/.test(low) && /(전화|통화|콜)/.test(low) && /(걸어|걸|해 ?줘|해줘|연결|해|해라|켜|줘)/.test(low)){
+      var who = t.replace(/(전화|통화|콜|번호|걸어 ?줘|걸어|걸게|걸|해 ?줘|해줘|해라|연결해 ?줘|연결해|연결|한테|에게|한테는|한테로|좀|줘|주세요)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (who) push({ tool:'call_contact', args:{ name:who }, say:who + ' 님께 전화를 걸어 드릴게요.' });
     }
 
     /* ⑪ 메모 */
@@ -11683,11 +11869,101 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
        HUD 에 현재 속도(km/h) · 이동 방향 · 위성 추적 중(LIVE) 을 표시합니다.
      · 목적지가 잡혀 있으면 직선 거리와 방위선을 함께 그립니다.
      · 실내·권한 없음에서도 바로 눈으로 확인할 수 있게 「🧪 데모 주행」(강남역 → 서초역) 을 둡니다. */
+  /* 실제 도로(강남대로) 중심선 — OSRM 도로 경로에서 뽑은 좌표.
+     강남역 → 강남대로 → 교대역 → 서초역, 약 1.89 km. 차가 건물을 가로지르지 않고
+     아스팔트 차선 정중앙만 따라 달립니다(약 8m 간격 220점). */
   var CAR_DEMO_ROAD = [
-    [37.497952, 127.027619], [37.497840, 127.026320], [37.497060, 127.024560], [37.496180, 127.022640],
-    [37.495330, 127.020650], [37.494430, 127.018660], [37.493570, 127.016700], [37.493060, 127.014720],
-    [37.492840, 127.012620], [37.492774, 127.010320], [37.492774, 127.007932]
+    [37.498017, 127.027580], [37.497984, 127.027473], [37.497954, 127.027378], [37.497925, 127.027283],
+    [37.497895, 127.027188], [37.497865, 127.027094], [37.497836, 127.026999], [37.497806, 127.026904],
+    [37.497776, 127.026804], [37.497746, 127.026704], [37.497717, 127.026605], [37.497687, 127.026505],
+    [37.497657, 127.026405], [37.497626, 127.026307], [37.497595, 127.026208], [37.497565, 127.026110],
+    [37.497534, 127.026011], [37.497503, 127.025913], [37.497476, 127.025821], [37.497448, 127.025729],
+    [37.497421, 127.025638], [37.497393, 127.025546], [37.497366, 127.025454], [37.497338, 127.025362],
+    [37.497311, 127.025271], [37.497283, 127.025179], [37.497256, 127.025087], [37.497228, 127.024999],
+    [37.497200, 127.024912], [37.497173, 127.024824], [37.497145, 127.024736], [37.497117, 127.024648],
+    [37.497090, 127.024560], [37.497062, 127.024473], [37.497034, 127.024385], [37.497021, 127.024345],
+    [37.496979, 127.024210], [37.496933, 127.024059], [37.496920, 127.024017], [37.496893, 127.023929],
+    [37.496866, 127.023841], [37.496839, 127.023753], [37.496812, 127.023664], [37.496785, 127.023576],
+    [37.496758, 127.023488], [37.496731, 127.023400], [37.496703, 127.023312], [37.496676, 127.023224],
+    [37.496648, 127.023137], [37.496621, 127.023049], [37.496593, 127.022961], [37.496565, 127.022873],
+    [37.496538, 127.022785], [37.496510, 127.022698], [37.496483, 127.022610], [37.496455, 127.022522],
+    [37.496428, 127.022432], [37.496400, 127.022342], [37.496373, 127.022252], [37.496346, 127.022161],
+    [37.496319, 127.022071], [37.496291, 127.021981], [37.496264, 127.021891], [37.496231, 127.021783],
+    [37.496199, 127.021676], [37.496166, 127.021568], [37.496135, 127.021475], [37.496103, 127.021383],
+    [37.496072, 127.021290], [37.496041, 127.021197], [37.496009, 127.021105], [37.495978, 127.021012],
+    [37.495930, 127.020940], [37.495881, 127.020869], [37.495846, 127.020766], [37.495812, 127.020662],
+    [37.495777, 127.020558], [37.495743, 127.020455], [37.495716, 127.020367], [37.495689, 127.020280],
+    [37.495662, 127.020192], [37.495635, 127.020104], [37.495609, 127.020017], [37.495582, 127.019929],
+    [37.495555, 127.019841], [37.495528, 127.019754], [37.495501, 127.019666], [37.495474, 127.019578],
+    [37.495447, 127.019490], [37.495421, 127.019403], [37.495394, 127.019315], [37.495367, 127.019227],
+    [37.495340, 127.019140], [37.495313, 127.019052], [37.495283, 127.018951], [37.495256, 127.018864],
+    [37.495229, 127.018776], [37.495202, 127.018689], [37.495175, 127.018601], [37.495148, 127.018514],
+    [37.495121, 127.018427], [37.495094, 127.018339], [37.495067, 127.018252], [37.495040, 127.018164],
+    [37.495013, 127.018077], [37.494986, 127.017989], [37.494959, 127.017902], [37.494920, 127.017777],
+    [37.494882, 127.017652], [37.494904, 127.017546], [37.494877, 127.017454], [37.494849, 127.017362],
+    [37.494822, 127.017271], [37.494794, 127.017179], [37.494767, 127.017087], [37.494739, 127.016995],
+    [37.494712, 127.016904], [37.494684, 127.016812], [37.494657, 127.016720], [37.494631, 127.016633],
+    [37.494606, 127.016547], [37.494580, 127.016460], [37.494555, 127.016374], [37.494529, 127.016287],
+    [37.494504, 127.016200], [37.494478, 127.016114], [37.494453, 127.016027], [37.494427, 127.015940],
+    [37.494402, 127.015854], [37.494376, 127.015767], [37.494351, 127.015681], [37.494325, 127.015594],
+    [37.494298, 127.015507], [37.494271, 127.015421], [37.494244, 127.015334], [37.494217, 127.015248],
+    [37.494190, 127.015161], [37.494163, 127.015075], [37.494137, 127.014988], [37.494110, 127.014901],
+    [37.494083, 127.014815], [37.494056, 127.014728], [37.494029, 127.014642], [37.494002, 127.014555],
+    [37.493975, 127.014469], [37.493948, 127.014382], [37.493915, 127.014270], [37.493882, 127.014158],
+    [37.493851, 127.014057], [37.493819, 127.013956], [37.493776, 127.013847], [37.493730, 127.013765],
+    [37.493683, 127.013682], [37.493651, 127.013585], [37.493619, 127.013487], [37.493589, 127.013385],
+    [37.493559, 127.013283], [37.493533, 127.013194], [37.493506, 127.013106], [37.493480, 127.013017],
+    [37.493453, 127.012929], [37.493427, 127.012840], [37.493400, 127.012752], [37.493374, 127.012663],
+    [37.493347, 127.012575], [37.493321, 127.012486], [37.493293, 127.012397], [37.493265, 127.012307],
+    [37.493236, 127.012218], [37.493208, 127.012129], [37.493180, 127.012039], [37.493152, 127.011950],
+    [37.493123, 127.011860], [37.493095, 127.011771], [37.493067, 127.011682], [37.493039, 127.011592],
+    [37.493011, 127.011503], [37.492982, 127.011414], [37.492954, 127.011324], [37.492926, 127.011235],
+    [37.492874, 127.011069], [37.492848, 127.010985], [37.492822, 127.010900], [37.492796, 127.010816],
+    [37.492770, 127.010731], [37.492743, 127.010647], [37.492717, 127.010562], [37.492691, 127.010478],
+    [37.492665, 127.010393], [37.492639, 127.010308], [37.492613, 127.010224], [37.492587, 127.010139],
+    [37.492560, 127.010055], [37.492534, 127.009970], [37.492508, 127.009886], [37.492482, 127.009801],
+    [37.492456, 127.009717], [37.492430, 127.009630], [37.492404, 127.009543], [37.492378, 127.009457],
+    [37.492352, 127.009370], [37.492326, 127.009283], [37.492300, 127.009196], [37.492274, 127.009109],
+    [37.492249, 127.009023], [37.492223, 127.008936], [37.492197, 127.008849], [37.492171, 127.008762],
+    [37.492145, 127.008675], [37.492119, 127.008589], [37.492093, 127.008502], [37.492067, 127.008415],
+    [37.492033, 127.008303], [37.491998, 127.008191], [37.491971, 127.008103], [37.491944, 127.008015],
+    [37.491916, 127.007927], [37.491889, 127.007839], [37.491853, 127.007724], [37.491905, 127.007698]
   ];
+  /* 폴리라인 누적 거리 — 처음 한 번만 계산 */
+  var CAR_DEMO_M = null;
+  function carDemoPrep(){
+    if (CAR_DEMO_M) return CAR_DEMO_M;
+    var seg = [], sum = 0, i;
+    for (i = 0; i < CAR_DEMO_ROAD.length - 1; i++){
+      var d = gpsMeters({ lat:CAR_DEMO_ROAD[i][0], lng:CAR_DEMO_ROAD[i][1] },
+                        { lat:CAR_DEMO_ROAD[i+1][0], lng:CAR_DEMO_ROAD[i+1][1] });
+      seg.push(d); sum += d;
+    }
+    CAR_DEMO_M = { seg:seg, total:sum };
+    return CAR_DEMO_M;
+  }
+  /* 도로 위 거리(미터) → 좌표 + 그 구간의 진행방위 */
+  function carDemoAt(dist){
+    var M = carDemoPrep();
+    var d = Math.max(0, Math.min(M.total, Number(dist) || 0));
+    var acc = 0, i;
+    for (i = 0; i < M.seg.length; i++){
+      if (acc + M.seg[i] >= d || i === M.seg.length - 1){
+        var f = M.seg[i] > 0 ? (d - acc) / M.seg[i] : 0;
+        f = Math.max(0, Math.min(1, f));
+        var a = CAR_DEMO_ROAD[i], b = CAR_DEMO_ROAD[i + 1];
+        return { lat:a[0] + (b[0] - a[0]) * f, lng:a[1] + (b[1] - a[1]) * f, hdg:carBearingBetween(a, b) };
+      }
+      acc += M.seg[i];
+    }
+    var last = CAR_DEMO_ROAD[CAR_DEMO_ROAD.length - 1];
+    return { lat:last[0], lng:last[1], hdg:0 };
+  }
+  function two(n){ n = Math.round(Number(n) || 0); return (n < 10 ? '0' : '') + n; }
+  function hhmm(ms){
+    var d = new Date(ms);
+    return two(d.getHours()) + ':' + two(d.getMinutes());
+  }
   function carEl(id){ return document.getElementById(id); }
   function carBearingBetween(a, b){
     return gpsBearing({ lat:a[0], lng:a[1] }, { lat:b[0], lng:b[1] });
@@ -11721,15 +11997,30 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     satSetText('carSpd', (kmh >= 10 ? kmh.toFixed(0) : kmh.toFixed(1)) + ' km/h');
     satSetText('carDir', gpsDirText(f.hdg));
     satSetText('carAcc', '±' + Math.round(f.acc || 0) + ' m');
-    var dst = carEl('carDst');
-    if (dst){
-      var t = SAT.target;
-      if (t && t.lat != null && t.lng != null){
-        var d = gpsMeters(f, { lat:Number(t.lat), lng:Number(t.lng) });
-        var br = gpsBearing(f, { lat:Number(t.lat), lng:Number(t.lng) });
-        dst.hidden = false;
-        dst.textContent = '목적지 ' + (d >= 1000 ? (d / 1000).toFixed(d >= 10000 ? 0 : 1) + ' km' : Math.round(d) + ' m') + ' · ' + gpsDirText(br);
-      } else dst.hidden = true;
+    /* GPS 고도 — 값이 있을 때만 */
+    var alt = carEl('carAlt');
+    if (alt){
+      if (f.alt != null && isFinite(Number(f.alt)) && Number(f.alt) !== 0){
+        alt.hidden = false; alt.textContent = '⛰ ' + Math.round(Number(f.alt)) + ' m';
+      } else alt.hidden = true;
+    }
+    /* 이번 주행 거리·시간 */
+    var km = (c.trip || 0) / 1000;
+    satSetText('carTrip', km >= 100 ? km.toFixed(0) : km.toFixed(2));
+    var sec = c.t0 ? Math.max(0, Math.round((Date.now() - c.t0) / 1000)) : 0;
+    satSetText('carTime', (sec >= 3600 ? Math.floor(sec / 3600) + ':' : '') + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60));
+    /* 목적지가 있으면 남은 거리 + 예상 도착 시각 */
+    var dst = carEl('carDst'), eta = carEl('carEta');
+    var t = SAT.target;
+    if (t && t.lat != null && t.lng != null){
+      var dd = gpsMeters(f, { lat:Number(t.lat), lng:Number(t.lng) });
+      if (dst){ dst.hidden = false; }
+      satSetText('carDstKm', dd >= 1000 ? (dd / 1000).toFixed(dd >= 10000 ? 0 : 1) + ' km' : Math.round(dd) + ' m');
+      var v = Math.max(Number(f.speed) || 0, 8.3);           /* 30km/h 로 잡고 계산 */
+      if (eta){ eta.hidden = false; satSetText('carEtaT', hhmm(Date.now() + (dd / v) * 1000)); }
+    } else {
+      if (dst) dst.hidden = true;
+      if (eta) eta.hidden = true;
     }
     driveHud();
   }
@@ -11796,12 +12087,14 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var p = pos.coords;
     if (p.latitude == null || p.longitude == null) return;
     var now = pos.timestamp || Date.now();
-    var cur = { lat:p.latitude, lng:p.longitude, acc:p.accuracy || 0, t:now };
+    var cur = { lat:p.latitude, lng:p.longitude, acc:p.accuracy || 0, t:now,
+                alt:(p.altitude != null && isFinite(p.altitude)) ? p.altitude : null };
     var spd = (p.speed != null && !isNaN(p.speed)) ? p.speed : null;
     var hdg = (p.heading != null && !isNaN(p.heading)) ? p.heading : null;
     if (c.prev){
       var dt = Math.max(0.2, (now - c.prev.t) / 1000);
       var d0 = gpsMeters(c.prev, cur);
+      if (d0 > 1.2 && d0 < 400) c.trip = (c.trip || 0) + d0;
       if (spd == null) spd = d0 / dt;
       if (hdg == null && d0 > 2.0) hdg = gpsBearing(c.prev, cur);
     }
@@ -11841,6 +12134,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     carStop(true);
     c.on = true; c.demo = false; c.follow = true; c.first = true;
     c.prev = null; c.path = []; c.smooth = null;
+    c.trip = 0; c.t0 = Date.now(); c.tk = Date.now();
     carPaint(); carHud();
     SAT.mode = 'car'; SAT.flying = false; SAT.userAt = Date.now();
     try {
@@ -11859,7 +12153,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     clearInterval(c.timer); c.timer = null;
     var wasDemo = c.demo, wasOn = c.on;
     c.on = false; c.demo = false; c.follow = true; c.first = true;
-    c.prev = null; c.pending = null; c.last = null; c.path = []; c.smooth = null; c.seg = 0; c.segT = 0;
+    c.prev = null; c.pending = null; c.last = null; c.path = []; c.smooth = null;
+    c.trip = 0; c.t0 = 0; c.tk = 0; c.dist = 0;
     if (SAT.mode === 'car') SAT.mode = 'ground';
     var mk = carEl('satCar'); if (mk){ mk.classList.remove('on'); mk.style.opacity = '0'; }
     carTrail(); carLine();
@@ -11877,38 +12172,39 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     try { satShowCard(); satBoot(); } catch (e){}
     carStop(true);
     c.on = true; c.demo = true; c.follow = true; c.first = true;
-    c.prev = null; c.path = []; c.smooth = null; c.seg = 0; c.segT = 0;
-    var a = CAR_DEMO_ROAD[0], b = CAR_DEMO_ROAD[1];
-    c.last = { lat:a[0], lng:a[1], acc:6, speed:0, hdg:carBearingBetween(a, b), t:Date.now() };
+    c.prev = null; c.path = []; c.smooth = null;
+    c.dist = 0; c.trip = 0; c.t0 = Date.now(); c.tk = Date.now();
+    var M = carDemoPrep();
+    c.speed = Math.max(8, M.total / 112);   /* 전체 약 1분 50초 — 시속 60~65km 안팎 */
+    var p0 = carDemoAt(0);
+    c.last = { lat:p0.lat, lng:p0.lng, acc:5, speed:c.speed, hdg:p0.hdg, alt:34, t:Date.now() };
     c.smooth = c.last.hdg;
     SAT.mode = 'car'; SAT.flying = false; SAT.userAt = Date.now();
     carPaint(); carHud();
     if (SAT.map && SAT.ready) carApply(c.last, true);
     clearInterval(c.timer);
     c.timer = setInterval(carDemoStep, 600);
-    toast(auto ? '🧪 실내에서도 보이도록 데모 주행을 켰습니다 · 강남역 → 서초역'
-               : '🧪 데모 주행 · 강남역 → 서초역');
+    toast(auto ? '🧪 실내에서도 보이도록 데모 주행을 켰습니다 · 강남역 → 교대역 → 서초역'
+               : '🧪 데모 주행 · 강남역 → 교대역 → 서초역 (실제 도로)');
     return true;
   }
   function carDemoStep(){
     var c = SAT.car;
     if (!c.on || !c.demo) return;
-    var STEPS = 16;   /* 길 구간마다 16칸 — 전체 약 96초에 1.7km, 시속 60km 안팎 */
-    c.segT++;
-    if (c.segT >= STEPS){ c.segT = 0; c.seg = (c.seg + 1) % (CAR_DEMO_ROAD.length - 1); }
-    var a = CAR_DEMO_ROAD[c.seg], b = CAR_DEMO_ROAD[c.seg + 1];
-    var f = (c.segT + 1) / STEPS;
-    var lat = a[0] + (b[0] - a[0]) * f, lng = a[1] + (b[1] - a[1]) * f;
-    var prev = c.last || { lat:a[0], lng:a[1], t:Date.now() };
     var now = Date.now();
-    var d = gpsMeters(prev, { lat:lat, lng:lng });
-    var dt = Math.max(0.2, (now - (prev.t || now)) / 1000);
-    var spd = Math.min(96, Math.max(18, (d / dt) * 3.6));
-    var hdg = carBearingBetween(a, b);
-    c.smooth = carSmoothTurn(c.smooth == null ? hdg : c.smooth, hdg);
-    var cur = { lat:lat, lng:lng, acc:6, speed:spd / 3.6, hdg:c.smooth, t:now };
-    c.prev = { lat:lat, lng:lng, t:now };
-    c.path.push([lng, lat]); if (c.path.length > 400) c.path.shift();
+    var dt = Math.max(0.2, Math.min(3, (now - (c.tk || now)) / 1000));
+    c.tk = now;
+    var M = carDemoPrep();
+    c.dist = (c.dist || 0) + (c.speed || 16) * dt;
+    if (c.dist > M.total){ c.dist = 0; }          /* 끝에 닿으면 다시 강남역부터 */
+    var p = carDemoAt(c.dist);
+    var prev = c.last || p;
+    var d = gpsMeters(prev, p);
+    if (d > 0.4) c.trip = (c.trip || 0) + d;
+    c.smooth = carSmoothTurn(c.smooth == null ? p.hdg : c.smooth, p.hdg);
+    var cur = { lat:p.lat, lng:p.lng, acc:5, speed:(c.speed || 16), hdg:c.smooth, alt:34, t:now };
+    c.prev = { lat:p.lat, lng:p.lng, t:now };
+    c.path.push([p.lng, p.lat]); if (c.path.length > 400) c.path.shift();
     carApply(cur, false);
   }
   function carFollow(){
@@ -12404,6 +12700,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (b){
       var small = false; try { small = window.matchMedia('(max-width:760px)').matches; } catch (e){}
       b.textContent = SAT.full ? (small ? '✕ 닫기' : '✕ 전체화면 닫기') : (small ? '🔍 전체화면' : '🔍 전체화면 위성');
+    }
+    var tg = satEl('satFsTog');
+    if (tg){
+      tg.textContent = SAT.full ? '🗗 축소' : '⛶ 전체화면';
+      tg.classList.toggle('on', !!SAT.full);
+      tg.setAttribute('aria-pressed', SAT.full ? 'true' : 'false');
+      tg.setAttribute('aria-label', SAT.full ? '위성 화면 줄이기' : '위성 전체화면');
     }
     setTimeout(function(){
       var m = SAT.map; if (!m) return;
@@ -13957,7 +14260,7 @@ var BP = (function(){
      · 읽은 내용은 화면에서 고쳐 저장(/ceo/cards → KV ceo:cards)하고,
        담긴 명함에서 바로 전화(tel:)·길안내(openNavigation)로 이어집니다.
      · 명함 사진 자체는 서버에 저장하지 않습니다 — 읽어 낸 글자만 남깁니다. */
-  var CARD = { list:[], loaded:false, cur:null, img:'', busy:false };
+  var CARD = { list:[], loaded:false, cur:null, img:'', newImg:false, busy:false, mode:'new', q:'', imgs:{}, cam:{stream:null} };
   function cardApi(path, method, body){
     var h = adminH();
     if (body) h['Content-Type'] = 'application/json';
@@ -13973,6 +14276,54 @@ var BP = (function(){
         });
       });
   }
+  /* ── 공통 ── */
+  function cardFieldIds(){ return ['name','company','title','phone','email','address','memo']; }
+  function cardNorm(c){
+    c = c || {};
+    function pick(){
+      for (var i = 0; i < arguments.length; i++){
+        var v = c[arguments[i]];
+        if (v != null && String(v).trim() !== '') return String(v).trim();
+      }
+      return '';
+    }
+    return { id:String(c.id || ''), name:pick('name','person','성명'), company:pick('company','org','회사'),
+             title:pick('title','position','직함'), phone:pick('phone','tel','mobile','hp'),
+             email:pick('email','mail'), address:pick('address','addr','주소'),
+             memo:pick('memo','note','relation','관계') };
+  }
+  function cardFill(c){
+    cardFieldIds().forEach(function(k){
+      var el = document.getElementById('c-' + k);
+      if (el) el.value = (c && c[k]) || '';
+    });
+  }
+  function cardRead(){
+    var o = {};
+    cardFieldIds().forEach(function(k){
+      var el = document.getElementById('c-' + k);
+      var lim = (k === 'memo') ? 300 : (k === 'address' ? 120 : 80);
+      o[k] = el ? String(el.value || '').replace(/\s+/g, ' ').trim().slice(0, lim) : '';
+    });
+    return o;
+  }
+  function cardShowForm(title, btnText){
+    var f = document.getElementById('cardForm'); if (f) f.hidden = false;
+    var t = document.getElementById('cardFormTitle'); if (t) t.textContent = title || '✏️ 새 연락처';
+    var b = document.getElementById('btnCardSave'); if (b) b.textContent = btnText || '명함첩에 저장';
+    var cc = document.getElementById('btnCardCancel'); if (cc) cc.hidden = !(CARD.mode === 'edit');
+  }
+  function cardHideForm(){
+    var f = document.getElementById('cardForm'); if (f) f.hidden = true;
+    var w = document.getElementById('cardPrevWrap'); if (w) w.hidden = true;
+    var p = document.getElementById('cardPrev'); if (p) p.removeAttribute('src');
+  }
+  function cardReset(){
+    CARD.cur = null; CARD.img = ''; CARD.newImg = false; CARD.mode = 'new';
+    cardHideForm();
+    cardFill({});
+    var note = document.getElementById('cardPrevNote'); if (note){ note.className = ''; note.textContent = ''; }
+  }
   function cardOpen(){
     if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
     var m = document.getElementById('cardModal'); if (!m) return;
@@ -13987,45 +14338,13 @@ var BP = (function(){
   }
   function cardClose(){
     var m = document.getElementById('cardModal'); if (!m) return;
-    m.hidden = true; document.body.style.overflow = '';
+    m.hidden = true;
+    var cam = document.getElementById('camModal');
+    if (!cam || cam.hidden) document.body.style.overflow = '';
   }
-  function cardFieldIds(){ return ['name','company','title','phone','email','address','memo']; }
-  function cardNorm(c){
-    c = c || {};
-    function pick(){
-      for (var i = 0; i < arguments.length; i++){
-        var v = c[arguments[i]];
-        if (v != null && String(v).trim() !== '') return String(v).trim();
-      }
-      return '';
-    }
-    return { id:String(c.id || ''), name:pick('name','person','성명'), company:pick('company','org','회사'),
-             title:pick('title','position','직함'), phone:pick('phone','tel','mobile','hp'),
-             email:pick('email','mail'), address:pick('address','addr','주소'), memo:pick('memo','note') };
-  }
-  function cardFill(c){
-    cardFieldIds().forEach(function(k){
-      var el = document.getElementById('c-' + k);
-      if (el) el.value = (c && c[k]) || '';
-    });
-  }
-  function cardRead(){
-    var o = {};
-    cardFieldIds().forEach(function(k){
-      var el = document.getElementById('c-' + k);
-      o[k] = el ? String(el.value || '').replace(/\s+/g, ' ').trim().slice(0, k === 'address' || k === 'memo' ? 120 : 80) : '';
-    });
-    return o;
-  }
-  function cardReset(){
-    CARD.cur = null; CARD.img = '';
-    var w = document.getElementById('cardPrevWrap'); if (w) w.hidden = true;
-    var p = document.getElementById('cardPrev'); if (p) p.removeAttribute('src');
-    var f = document.getElementById('cardForm'); if (f) f.hidden = true;
-    cardFill({});
-  }
-  /* 사진 → 최대 1600px JPEG (명함 글자가 살아 있는 선에서 가볍게) */
-  function cardPrep(file){
+
+  /* ── 📷 사진 → 잘라 낸 명함 이미지 ── */
+  function cardPrep(file, max){
     return new Promise(function(res, rej){
       if (!file) return rej(new Error('사진이 없습니다'));
       if (!/^image\//.test(String(file.type || ''))) return rej(new Error('이미지 파일만 됩니다'));
@@ -14035,13 +14354,13 @@ var BP = (function(){
         var img = new Image();
         img.onload = function(){
           try {
-            var max = 1600, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            var sc = Math.min(1, max / Math.max(w || 1, h || 1));
+            var mx = max || 1600, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            var sc = Math.min(1, mx / Math.max(w || 1, h || 1));
             var cv = document.createElement('canvas');
             cv.width = Math.max(1, Math.round((w || 800) * sc));
             cv.height = Math.max(1, Math.round((h || 600) * sc));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-            res(cv.toDataURL('image/jpeg', 0.86));
+            res(cv.toDataURL('image/jpeg', 0.88));
           } catch (e){ res(raw); }
         };
         img.onerror = function(){ res(raw); };
@@ -14051,28 +14370,150 @@ var BP = (function(){
       fr.readAsDataURL(file);
     });
   }
-  function cardScanFile(file){
-    if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+  /* Vision 이 준 명함 네모 [x,y,w,h](0~1 비율)가 믿을 만한지 */
+  function cardBoxOk(b){
+    if (!b || b.length !== 4) return false;
+    var x = Number(b[0]), y = Number(b[1]), w = Number(b[2]), h = Number(b[3]);
+    if (!isFinite(x) || !isFinite(y) || !isFinite(w) || !isFinite(h)) return false;
+    if (!(w >= 0.18 && w <= 1.02 && h >= 0.09 && h <= 1.02)) return false;
+    if (x < -0.03 || y < -0.03 || x + w > 1.04 || y + h > 1.04) return false;
+    var r = w / h;
+    return r > 1.15 && r < 3.6;
+  }
+  /* 브라우저에서 직접 명함 경계 찾기 — 사진에서 가장 밝은 종이 덩어리(Otsu + 연결 요소).
+     Vision 이 준 box 보다 정확할 때가 많아 먼저 믿고, 못 찾으면 Vision box 로 넘어갑니다. */
+  function cardAutoBox(dataUrl){
+    return new Promise(function(res){
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var W = 240;
+          var H = Math.max(1, Math.round(W * (img.naturalHeight || 1) / (img.naturalWidth || 1)));
+          if (H > 480){ W = Math.max(80, Math.round(W * 480 / H)); H = 480; }
+          var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+          var cx = cv.getContext('2d');
+          cx.drawImage(img, 0, 0, W, H);
+          var px = cx.getImageData(0, 0, W, H).data;
+          var n = W * H, i, gray = new Uint8Array(n), hist = new Uint32Array(256);
+          for (i = 0; i < n; i++){
+            var g = (px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114) | 0;
+            gray[i] = g; hist[g]++;
+          }
+          /* Otsu 문턱값 */
+          var sum = 0;
+          for (i = 0; i < 256; i++) sum += i * hist[i];
+          var sumB = 0, wB = 0, bestV = -1, thr = 150;
+          for (i = 0; i < 256; i++){
+            wB += hist[i]; if (!wB) continue;
+            var wF = n - wB; if (!wF) break;
+            sumB += i * hist[i];
+            var mB = sumB / wB, mF = (sum - sumB) / wF;
+            var bt = wB * wF * (mB - mF) * (mB - mF);
+            if (bt > bestV){ bestV = bt; thr = i; }
+          }
+          /* 가장자리 평균 = 배경 밝기 */
+          var bs = 0, bn = 0;
+          for (i = 0; i < n; i++){
+            var gx = i % W, gy = (i / W) | 0;
+            if (gx < 4 || gy < 4 || gx >= W - 4 || gy >= H - 4){ bs += gray[i]; bn++; }
+          }
+          var bg = bn ? bs / bn : 0;
+          thr = Math.max(thr, bg + 20);
+          /* 밝은 덩어리 중 가장 큰 것 */
+          var seen = new Uint8Array(n), stack = new Int32Array(n);
+          var bestBox = null, bestArea = 0;
+          for (var s0 = 0; s0 < n; s0++){
+            if (seen[s0] || gray[s0] < thr) continue;
+            var sp = 0; stack[sp++] = s0; seen[s0] = 1;
+            var minx = W, maxx = 0, miny = H, maxy = 0, area = 0;
+            while (sp){
+              var p = stack[--sp];
+              var pxx = p % W, pyy = (p / W) | 0;
+              area++;
+              if (pxx < minx) minx = pxx; if (pxx > maxx) maxx = pxx;
+              if (pyy < miny) miny = pyy; if (pyy > maxy) maxy = pyy;
+              if (pxx > 0){ var q1 = p - 1; if (!seen[q1] && gray[q1] >= thr){ seen[q1] = 1; stack[sp++] = q1; } }
+              if (pxx < W - 1){ var q2 = p + 1; if (!seen[q2] && gray[q2] >= thr){ seen[q2] = 1; stack[sp++] = q2; } }
+              if (pyy > 0){ var q3 = p - W; if (!seen[q3] && gray[q3] >= thr){ seen[q3] = 1; stack[sp++] = q3; } }
+              if (pyy < H - 1){ var q4 = p + W; if (!seen[q4] && gray[q4] >= thr){ seen[q4] = 1; stack[sp++] = q4; } }
+            }
+            if (area > bestArea){ bestArea = area; bestBox = [minx, miny, maxx, maxy]; }
+          }
+          if (!bestBox) return res(null);
+          var bw = bestBox[2] - bestBox[0] + 1, bh = bestBox[3] - bestBox[1] + 1;
+          var ratio = bw / bh, fill = bestArea / (bw * bh);
+          if (bw < W * 0.26 || bh < H * 0.1) return res(null);
+          if (ratio < 1.15 || ratio > 3.2) return res(null);
+          if (fill < 0.5) return res(null);
+          if (bestBox[0] <= 1 || bestBox[1] <= 1 || bestBox[2] >= W - 2 || bestBox[3] >= H - 2) return res(null);
+          res([bestBox[0] / W, bestBox[1] / H, bw / W, bh / H]);
+        } catch (e){ res(null); }
+      };
+      img.onerror = function(){ res(null); };
+      img.src = dataUrl;
+    });
+  }
+  /* 명함 네모만 정밀 크롭(살짝 밝게·또렷하게) → 저장용 JPEG */
+  function cardCrop(dataUrl, box, maxW, padPct){
+    return new Promise(function(res){
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var x = 0, y = 0, w = W, h = H;
+          if (cardBoxOk(box)){
+            var pad = (padPct == null ? 0.018 : Number(padPct));
+            var bx = Math.max(0, Number(box[0]) - pad), by = Math.max(0, Number(box[1]) - pad);
+            var bw = Math.min(1 - bx, Number(box[2]) + pad * 2), bh = Math.min(1 - by, Number(box[3]) + pad * 2);
+            x = Math.round(bx * W); y = Math.round(by * H);
+            w = Math.max(8, Math.round(bw * W)); h = Math.max(8, Math.round(bh * H));
+          }
+          var tgt = maxW || 560;
+          var sc = Math.min(1, tgt / Math.max(w, h));
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(w * sc));
+          cv.height = Math.max(1, Math.round(h * sc));
+          var cx = cv.getContext('2d');
+          try { cx.filter = 'brightness(1.05) contrast(1.09) saturate(1.02)'; } catch (e){}
+          cx.drawImage(img, x, y, w, h, 0, 0, cv.width, cv.height);
+          res(cv.toDataURL('image/jpeg', 0.72));
+        } catch (e){ res(dataUrl); }
+      };
+      img.onerror = function(){ res(dataUrl); };
+      img.src = dataUrl;
+    });
+  }
+  /* 서버에 사진을 보내 글자 + 명함 네모(box)를 받고, 브라우저에서 명함만 잘라 냅니다 */
+  function cardFromImage(dataUrl){
     if (CARD.busy) return;
+    CARD.busy = true;
     var note = document.getElementById('cardPrevNote');
     var wrap = document.getElementById('cardPrevWrap');
     var pv = document.getElementById('cardPrev');
-    var form = document.getElementById('cardForm');
-    CARD.busy = true;
-    cardPrep(file).then(function(dataUrl){
-      CARD.img = dataUrl;
-      if (pv) pv.src = dataUrl;
-      if (wrap) wrap.hidden = false;
-      if (note){ note.className = ''; note.textContent = '명함을 읽는 중… (3~5초)'; }
-      if (form) form.hidden = true;
-      return cardApi('/ceo/card-scan', 'POST', { image: dataUrl }).then(function(d){
-        var c = cardNorm((d && d.card) || {});
-        CARD.cur = c;
+    CARD.img = dataUrl; CARD.newImg = true; CARD.mode = 'new';
+    if (pv) pv.src = dataUrl;
+    if (wrap) wrap.hidden = false;
+    if (note){ note.className = ''; note.textContent = '명함을 읽는 중… (3~5초)'; }
+    var form = document.getElementById('cardForm'); if (form) form.hidden = true;
+    cardApi('/ceo/card-scan', 'POST', { image: dataUrl }).then(function(d){
+      var c = cardNorm((d && d.card) || {});
+      var vbox = (d && d.box) || null;
+      return cardAutoBox(dataUrl).then(function(lbox){
+        var local = cardBoxOk(lbox);
+        var box = local ? lbox : vbox;
+        return cardCrop(dataUrl, box, 560, local ? 0.004 : 0.018);
+      }).then(function(cut){
+        CARD.img = cut; CARD.newImg = true; CARD.cur = c;
+        if (pv) pv.src = cut;
+        if (wrap) wrap.hidden = false;
         cardFill(c);
-        if (form) form.hidden = false;
-        if (note){ note.className = 'ok'; note.textContent = '명함을 읽었습니다 · 내용을 확인하고 「명함첩에 저장」을 눌러 주세요'; }
+        CARD.mode = 'new';
+        cardShowForm('📇 읽은 명함 — 확인하고 저장하세요', '명함첩에 저장');
+        if (note){ note.className = 'ok'; note.textContent = '명함만 잘라 냈습니다 · 만난 경위·관계 메모를 적고 「명함첩에 저장」을 눌러 주세요'; }
         toast('📷 명함을 읽었습니다 · 내용을 확인해 주세요');
         try { if (navigator.vibrate) navigator.vibrate(24); } catch (e){}
+        var f = document.getElementById('cardForm');
+        if (f && f.scrollIntoView){ try { f.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch (e){} }
       });
     }).catch(function(e){
       if (note){ note.className = 'bad'; note.textContent = '명함을 읽지 못했습니다 · ' + shortErr(e) + ' (다시 찍어 주세요)'; }
@@ -14080,69 +14521,177 @@ var BP = (function(){
       if (e && e.status === 401) lockDown();
     }).then(function(){ CARD.busy = false; });
   }
+  function cardScanFile(file){
+    if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+    if (CARD.busy) return;
+    cardPrep(file, 1600).then(function(url){ cardFromImage(url); })
+      .catch(function(e){ toast('사진을 읽지 못했습니다 · ' + shortErr(e), true); });
+  }
+
+  /* ── 📇 명함첩 목록 · 검색 ── */
   function cardListLoad(loud){
     if (!authed) return;
     cardApi('/ceo/cards', 'GET').then(function(d){
       CARD.list = (d && d.cards) || [];
       CARD.loaded = true;
       cardPaint();
-      if (loud) toast('📇 명함첩 ' + CARD.list.length + '장을 불러왔습니다');
+      if (loud) toast('📇 전화번호부 ' + CARD.list.length + '명을 불러왔습니다');
     }).catch(function(e){
       var box = document.getElementById('cardList');
-      if (box) box.innerHTML = '<div class="cempty">명함첩을 불러오지 못했습니다 · ' + esc(shortErr(e)) + '</div>';
+      if (box) box.innerHTML = '<div class="cempty">전화번호부를 불러오지 못했습니다 · ' + esc(shortErr(e)) + '</div>';
     });
+  }
+  function cardEnsure(){
+    if (CARD.loaded) return Promise.resolve(CARD.list);
+    return cardApi('/ceo/cards', 'GET').then(function(d){
+      CARD.list = (d && d.cards) || []; CARD.loaded = true; cardPaint(); return CARD.list;
+    }).catch(function(){ return CARD.list; });
+  }
+  function cardMatch(c, q){
+    if (!q) return true;
+    var s = String(q).toLowerCase().replace(/\s+/g, '');
+    var hay = [c.name, c.company, c.title, c.phone, c.email, c.address, c.memo].join(' ').toLowerCase().replace(/\s+/g, '');
+    if (hay.indexOf(s) >= 0) return true;
+    var dig = String(q).replace(/[^0-9]/g, '');
+    return dig.length >= 3 && String(c.phone || '').replace(/[^0-9]/g, '').indexOf(dig) >= 0;
+  }
+  function cardFind(want){
+    var w = String(want || '').toLowerCase().replace(/\s+/g, '');
+    if (!w) return [];
+    var dig = w.replace(/[^0-9]/g, '');
+    var out = CARD.list.filter(function(c){
+      var nm = String(c.name || '').toLowerCase().replace(/\s+/g, '');
+      var co = String(c.company || '').toLowerCase().replace(/\s+/g, '');
+      var memo = String(c.memo || '').toLowerCase().replace(/\s+/g, '');
+      var ph = String(c.phone || '').replace(/[^0-9]/g, '');
+      if (nm && nm === w) return true;
+      if (nm && nm.indexOf(w) >= 0) return true;
+      if (co && co.indexOf(w) >= 0) return true;
+      if (memo && memo.indexOf(w) >= 0) return true;
+      if (dig.length >= 3 && ph.indexOf(dig) >= 0) return true;
+      return false;
+    });
+    out.sort(function(a, b){
+      var an = String(a.name || '').replace(/\s+/g, '') === w ? 0 : 1;
+      var bn = String(b.name || '').replace(/\s+/g, '') === w ? 0 : 1;
+      return an - bn;
+    });
+    return out;
   }
   function cardPaint(){
     var box = document.getElementById('cardList'); if (!box) return;
+    var q = CARD.q;
+    var arr = CARD.list.filter(function(c){ return cardMatch(c, q); });
     var n = document.getElementById('cardCount');
-    if (n) n.textContent = CARD.list.length + '장';
-    if (!CARD.list.length){
+    if (n) n.textContent = (q ? arr.length + ' / ' + CARD.list.length : CARD.list.length) + '명';
+    var badge = document.getElementById('b-cards');
+    if (badge){ badge.textContent = String(CARD.list.length); badge.classList.toggle('zero', !CARD.list.length); }
+    if (!arr.length){
       box.innerHTML = '<div class="cempty">' + (CARD.loaded
-        ? '아직 담긴 명함이 없습니다. 위 「📷 카메라로 찍기」로 첫 명함을 찍어 보세요.'
-        : '명함첩을 불러오는 중…') + '</div>';
+        ? (q ? '「' + esc(q) + '」와 맞는 연락처가 없습니다.' : '아직 담긴 연락처가 없습니다. 위 「📷 카메라」로 첫 명함을 찍어 보세요.')
+        : '전화번호부를 불러오는 중…') + '</div>';
       return;
     }
-    box.innerHTML = CARD.list.map(function(c){
+    box.innerHTML = arr.map(function(c){
       var id = String(c.id || '');
+      var tel = String(c.phone || '').replace(/[^0-9+]/g, '');
       var sub = [c.company, c.title].filter(Boolean).join(' · ');
       var lines = [];
       if (c.phone) lines.push('<span>📞 ' + esc(c.phone) + '</span>');
       if (c.email) lines.push('<span>✉️ ' + esc(c.email) + '</span>');
       if (c.address) lines.push('<span>📍 ' + esc(c.address) + '</span>');
-      if (c.memo) lines.push('<span>📝 ' + esc(c.memo) + '</span>');
-      var tel = String(c.phone || '').replace(/[^0-9+]/g, '');
+      if (c.memo) lines.push('<span class="memoline">📝 ' + esc(c.memo) + '</span>');
       return '<div class="crow">' +
-        '<div class="nm"><b>' + esc(c.name || '(이름 없음)') + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</div>' +
+        '<div class="hd">' +
+          (c.img ? '<img class="thumb" alt="명함" data-cardimg="' + esc(id) + '" src="' + esc(CARD.imgs[id] || '') + '">'
+                 : '<span class="thumb ph" aria-hidden="true">📇</span>') +
+          '<div class="nm"><b>' + esc(c.name || '(이름 없음)') + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</div>' +
+        '</div>' +
         (lines.length ? '<div class="ln">' + lines.join('') + '</div>' : '') +
         '<div class="acts">' +
-          (tel ? '<a href="tel:' + esc(tel) + '">📞 전화</a>' : '') +
+          (tel ? '<a class="call" href="tel:' + esc(tel) + '">📞 전화 걸기</a>' : '') +
+          (id ? '<button type="button" class="edit" data-cardedit="' + esc(id) + '">✏️ 수정</button>' : '') +
           (c.address ? '<button type="button" data-cardnav="' + esc(c.address) + '">🧭 길안내</button>' : '') +
-          (tel ? '<button type="button" data-cardcopy="' + esc(tel) + '">📋 번호 복사</button>' : '') +
+          (tel ? '<button type="button" data-cardcopy="' + esc(tel) + '">📋 복사</button>' : '') +
           (id ? '<button type="button" class="del" data-carddel="' + esc(id) + '">✕ 삭제</button>' : '') +
         '</div></div>';
     }).join('');
+    cardImgLoad(arr);
   }
+  function cardImgLoad(arr){
+    arr.forEach(function(c){
+      var id = String(c.id || '');
+      if (!c.img || CARD.imgs[id]) return;
+      cardApi('/ceo/card-img?id=' + encodeURIComponent(id), 'GET').then(function(d){
+        if (d && d.img){
+          CARD.imgs[id] = d.img;
+          var el = document.querySelector('[data-cardimg="' + id + '"]');
+          if (el) el.src = d.img;
+        }
+      }).catch(function(){});
+    });
+  }
+
+  /* ── 저장 · 수정 · 삭제 ── */
   function cardSave(){
     if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
     var c = cardRead();
     if (!c.name && !c.phone && !c.company){ toast('이름이나 전화번호를 넣어 주세요', true); return; }
     var btn = document.getElementById('btnCardSave');
+    var editing = CARD.mode === 'edit' && CARD.cur && CARD.cur.id;
     if (btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
     var payload = Object.assign({}, c);
-    if (CARD.cur && CARD.cur.id) payload.id = CARD.cur.id;
-    payload.src = 'scan';
+    if (editing) payload.id = CARD.cur.id;
+    payload.src = editing ? 'manual' : 'scan';
+    if (CARD.img && (CARD.newImg || editing)) payload.img = CARD.img;
     cardApi('/ceo/cards', 'POST', { card: payload }).then(function(d){
       CARD.list = (d && d.cards) || CARD.list;
       CARD.loaded = true;
+      var saved = (d && d.card) || null;
+      if (saved && saved.id && CARD.img) CARD.imgs[String(saved.id)] = CARD.img;
       cardPaint();
-      toast('📇 명함첩에 저장했습니다 · ' + (c.name || c.company || c.phone));
+      toast(editing ? '✏️ ' + (c.name || c.phone) + ' 연락처를 수정했습니다'
+                    : '📇 명함첩에 저장했습니다 · ' + (c.name || c.company || c.phone));
       cardReset();
     }).catch(function(e){
-      toast('명함을 저장하지 못했습니다 · ' + shortErr(e), true);
+      toast('저장하지 못했습니다 · ' + shortErr(e), true);
       if (e && e.status === 401) lockDown();
     }).then(function(){
-      if (btn){ btn.disabled = false; btn.textContent = '명함첩에 저장'; }
+      if (btn){ btn.disabled = false; btn.textContent = (CARD.mode === 'edit' ? '수정 저장' : '명함첩에 저장'); }
     });
+  }
+  function cardEditLoad(id){
+    var c = CARD.list.filter(function(x){ return String(x.id) === String(id); })[0];
+    if (!c){ toast('연락처를 찾지 못했습니다', true); return; }
+    CARD.cur = cardNorm(c); CARD.cur.id = String(c.id || '');
+    CARD.mode = 'edit'; CARD.newImg = false;
+    CARD.img = CARD.imgs[String(c.id)] || '';
+    cardFill(CARD.cur);
+    cardShowForm('✏️ ' + (c.name || '연락처') + ' — 만난 경위·관계까지 고칠 수 있습니다', '수정 저장');
+    var w = document.getElementById('cardPrevWrap'), p = document.getElementById('cardPrev'), note = document.getElementById('cardPrevNote');
+    if (CARD.img && p){ p.src = CARD.img; if (w) w.hidden = false; if (note){ note.className = 'ok'; note.textContent = '저장된 명함 사진 · 사진을 바꾸려면 위 「📷 카메라」로 다시 찍으세요'; } }
+    else {
+      if (w) w.hidden = true;
+      if (c.img && !CARD.img){
+        cardApi('/ceo/card-img?id=' + encodeURIComponent(String(c.id)), 'GET').then(function(d){
+          if (d && d.img && CARD.mode === 'edit' && CARD.cur && CARD.cur.id === String(c.id)){
+            CARD.imgs[String(c.id)] = d.img; CARD.img = d.img;
+            if (p){ p.src = d.img; if (w) w.hidden = false; }
+          }
+        }).catch(function(){});
+      }
+    }
+    var f = document.getElementById('cardForm');
+    if (f && f.scrollIntoView){ try { f.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch (e){} }
+    var nm = document.getElementById('c-memo');
+    if (nm && nm.focus){ try { nm.focus({ preventScroll:true }); } catch (e){} }
+  }
+  function cardAdd(){
+    cardReset();
+    CARD.mode = 'new';
+    cardShowForm('➕ 연락처 직접 추가', '저장');
+    var nm = document.getElementById('c-name');
+    if (nm && nm.focus){ try { nm.focus(); } catch (e){} }
   }
   function cardDelete(id){
     if (!id) return;
@@ -14155,8 +14704,10 @@ var BP = (function(){
     }
     cardApi('/ceo/cards', 'DELETE', { id: id }).then(function(d){
       CARD.list = (d && d.cards) || [];
+      delete CARD.imgs[String(id)];
       cardPaint();
-      toast('명함을 지웠습니다');
+      if (CARD.cur && String(CARD.cur.id) === String(id)) cardReset();
+      toast('연락처를 지웠습니다');
     }).catch(function(e){ toast('지우지 못했습니다 · ' + shortErr(e), true); });
   }
   function cardCopy(text){
@@ -14171,6 +14722,117 @@ var BP = (function(){
     } catch (e){}
     toast('번호 · ' + t);
   }
+
+  function cardAddSafe(){
+    if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+    cardAdd();
+  }
+
+  /* ── 📞 전화 — 이름(회사·관계 메모)으로 찾아 바로 발신 ── */
+  function contactCall(who){
+    var want = String(who || '').trim();
+    if (!want) return Promise.resolve('누구에게 전화할까요? 이름을 말해 주세요.');
+    return cardEnsure().then(function(){
+      var hits = cardFind(want).filter(function(c){ return String(c.phone || '').trim(); });
+      if (hits.length === 1){
+        var c = hits[0];
+        var nm = c.name || want;
+        showCall(nm, c.phone, true);
+        vAction('전화 → ' + nm + ' ' + c.phone + (c.memo ? ' · ' + c.memo.slice(0, 30) : ''));
+        return nm + ' ' + c.phone + ' 발신 카드를 띄웠습니다.' + (c.company ? ' (' + c.company + ')' : '');
+      }
+      if (!hits.length){
+        var num = want.replace(/[^0-9+]/g, '');
+        if (num.length >= 7){ showCall('전화', num, true); return num + ' 발신 카드를 띄웠습니다.'; }
+        for (var i = 0; i < PHONES.length; i++){
+          var p = PHONES[i];
+          if (p && p.num && p.name.replace(/\s/g, '').indexOf(want.replace(/\s/g, '')) >= 0){
+            showCall(p.name, p.num, true);
+            return p.name + ' ' + p.num + ' 발신 카드를 띄웠습니다.';
+          }
+        }
+        cardOpen();
+        CARD.q = want; var qi = document.getElementById('pbQuery'); if (qi) qi.value = want;
+        cardPaint();
+        return '전화번호부에서 「' + want + '」를 찾지 못했습니다. 화면 목록에서 번호를 확인해 주세요.';
+      }
+      cardOpen();
+      CARD.q = want; var q2 = document.getElementById('pbQuery'); if (q2) q2.value = want;
+      cardPaint();
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch (e){}
+      return want + ' 님이 ' + hits.length + '명입니다. 화면 목록에서 전화할 분을 눌러 주세요.';
+    });
+  }
+
+  /* ── 📷 카메라 (90×50 점선 틀 + 촬영 즉시 크롭) ── */
+  function camFallback(msg){
+    toast(msg, true);
+    camClose();
+    var i = document.getElementById('cardCamInput');
+    if (i){ try { i.click(); } catch (e){} }
+  }
+  function camOpen(){
+    if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+    var m = document.getElementById('camModal'); if (!m) return;
+    m.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var hint = document.getElementById('camHint');
+    var v = document.getElementById('camVideo');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      camFallback('이 브라우저는 화면 안 카메라를 지원하지 않습니다 · 기본 카메라로 엽니다');
+      return;
+    }
+    if (hint) hint.textContent = '카메라를 켜는 중…';
+    navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } } })
+      .then(function(st){
+        CARD.cam.stream = st;
+        if (v){ v.srcObject = st; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+        if (hint) hint.textContent = '명함을 점선 안에 맞추고 아래 동그라미를 누르세요';
+      })
+      .catch(function(){ camFallback('카메라를 열지 못했습니다 · 기본 카메라로 찍어 주세요'); });
+  }
+  function camStop(){
+    var st = CARD.cam.stream;
+    if (st && st.getTracks) st.getTracks().forEach(function(t){ try { t.stop(); } catch (e){} });
+    CARD.cam.stream = null;
+    var v = document.getElementById('camVideo');
+    if (v){ try { v.pause(); } catch (e){} try { v.srcObject = null; } catch (e){} }
+  }
+  function camClose(){
+    camStop();
+    var m = document.getElementById('camModal'); if (m) m.hidden = true;
+    var cm = document.getElementById('cardModal');
+    if (!cm || cm.hidden) document.body.style.overflow = '';
+  }
+  function camShot(){
+    var v = document.getElementById('camVideo');
+    var stage = document.getElementById('camStage');
+    var g = document.getElementById('camGuide');
+    if (!v || !v.videoWidth || !stage || !g){ toast('카메라가 아직 준비되지 않았습니다', true); return; }
+    var vw = v.videoWidth, vh = v.videoHeight;
+    var sr = stage.getBoundingClientRect();
+    var gr = g.getBoundingClientRect();
+    var scale = Math.max(sr.width / vw, sr.height / vh);   /* object-fit: cover */
+    var dw = vw * scale, dh = vh * scale;
+    var ox = (sr.width - dw) / 2, oy = (sr.height - dh) / 2;
+    var gx = (gr.left - sr.left - ox) / scale;
+    var gy = (gr.top - sr.top - oy) / scale;
+    var gw = gr.width / scale, gh = gr.height / scale;
+    var pad = 0.055;
+    var cx = Math.max(0, gx - gw * pad), cy = Math.max(0, gy - gh * pad);
+    var cw = Math.min(vw - cx, gw * (1 + pad * 2)), chh = Math.min(vh - cy, gh * (1 + pad * 2));
+    if (cw < 40 || chh < 20){ toast('명함 틀이 화면 밖입니다 · 조금 뒤에 다시 눌러 주세요', true); return; }
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(cw); cv.height = Math.round(chh);
+    try { cv.getContext('2d').drawImage(v, cx, cy, cw, chh, 0, 0, cv.width, cv.height); }
+    catch (e){ toast('사진을 담지 못했습니다 · 다시 찍어 주세요', true); return; }
+    var url = cv.toDataURL('image/jpeg', 0.92);
+    var fl = document.getElementById('camFlash');
+    if (fl){ fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+    try { if (navigator.vibrate) navigator.vibrate(28); } catch (e){}
+    setTimeout(function(){ camClose(); cardFromImage(url); }, 130);
+  }
+
   (function cardWire(){
     ['cardCamInput','cardGalInput'].forEach(function(id){
       var inp = document.getElementById(id);
@@ -14183,6 +14845,10 @@ var BP = (function(){
     });
     var m = document.getElementById('cardModal');
     if (m) m.addEventListener('click', function(ev){ if (ev.target === m) cardClose(); });
+    var cm = document.getElementById('camModal');
+    if (cm) cm.addEventListener('click', function(ev){ if (ev.target === cm) camClose(); });
+    var q = document.getElementById('pbQuery');
+    if (q) q.addEventListener('input', function(){ CARD.q = String(q.value || '').trim(); cardPaint(); });
   })();
 
   /* ── 브리핑 카드 · 비서 음성 ── */
@@ -15084,6 +15750,8 @@ var BP = (function(){
     if (sn){ openNavigation(sn.getAttribute('data-sdnear'), ''); return; }
     var cdel = ev.target.closest('[data-carddel]');
     if (cdel){ cardDelete(cdel.getAttribute('data-carddel')); return; }
+    var ced = ev.target.closest('[data-cardedit]');
+    if (ced){ cardEditLoad(ced.getAttribute('data-cardedit')); return; }
     var cnav = ev.target.closest('[data-cardnav]');
     if (cnav){ cardClose(); openNavigation(cnav.getAttribute('data-cardnav'), ''); return; }
     var ccopy = ev.target.closest('[data-cardcopy]');
@@ -15123,6 +15791,8 @@ var BP = (function(){
         roadview: rvOpen, rvCoords: rvCoords, carZoom: carZoom,
         cardOpen: cardOpen, cardClose: cardClose, cardSave: cardSave, cardListLoad: cardListLoad,
         cardList: function(){ return CARD.list; },
+        cardBox: function(u){ return cardAutoBox(u); },
+        cardCrop: function(u, b, w){ return cardCrop(u, b, w); },
         music: { start: musStart, stop: musStop, pause: musPause, resume: musResume, toggle: musToggle,
                  want: function(){ return !!MUS_WANT.want; }, on: function(){ return !!MUS.on; },
                  kind: function(){ return MUS.kind; }, ytPause: function(){ ytState(2); },
