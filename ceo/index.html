@@ -14409,6 +14409,10 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (rr){ rcOpen(rr.getAttribute('data-rcrow'), 0); return; }
   }, true);
   (function rcWire(){
+    /* 열람 화면은 body 바로 아래로 옮깁니다 — main 안에 두면 부모의 transform/padding 때문에
+       position:fixed 가 화면 전체를 덮지 못하고 좌측 홍보 메뉴에 가립니다. */
+    var rv = $('#rcView');
+    if (rv && rv.parentNode !== document.body) document.body.appendChild(rv);
     var tb = document.querySelector('[data-tab="receipts"]');
     if (tb) tb.addEventListener('click', function(){ setTimeout(function(){ rcLoad(false); }, 30); });
     var vc = $('#rcVClose'); if (vc) vc.addEventListener('click', rcClose);
