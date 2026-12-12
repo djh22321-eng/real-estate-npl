@@ -13460,6 +13460,7 @@ var BP = (function(){
       ov.addEventListener('playing', function(){ ov.setAttribute('data-ok','1'); }, { once:true });
     }
     var op = document.getElementById('orbPoster'); if (op) op.src = pos;
+    var af = document.getElementById('afAva'); if (af && pos) af.src = pos;   /* PC 알약 버튼 얼굴도 같이 */
     var ow = document.getElementById('orbWho'); if (ow) ow.textContent = p.name;
     var sv = document.getElementById('vsVideo');
     if (sv){
