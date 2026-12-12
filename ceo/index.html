@@ -280,7 +280,7 @@ nav.tabs button .b{
 nav.tabs button .b.zero{display:none}
 
 /* 퀵 독 */
-.dock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:8px 0 4px}
+.dock{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:8px 0 4px}
 .dock-it{
   display:flex;align-items:center;gap:6px;justify-content:center;border:1px solid var(--line);border-radius:12px;
   background:linear-gradient(160deg,rgba(12,42,74,.85),rgba(8,28,50,.9));padding:9px 8px;cursor:pointer;
@@ -292,7 +292,7 @@ nav.tabs button .b.zero{display:none}
 .dock-it .ic{font-size:14px;line-height:1}
 @media(max-width:900px){
   .dock{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:0;grid-template-columns:repeat(7,1fr);
+    position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;gap:0;grid-template-columns:repeat(8,1fr);
     background:rgba(5,15,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));
   }
@@ -4577,7 +4577,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     <span class="li-tx"><b>📲 관제실 앱 설치</b><i>휴대폰 · 노트북 · PC 바탕화면에 자동 설치</i></span>
     <span class="li-go">설치</span>
   </button>
-  <p class="lockfoot">라노 부동산 · 명운사주 · 라노마켓</p>
+  <p class="lockfoot">라노 부동산 · 명운사주 · 라노마켓 · 달결사주</p>
 </div>
 
 <!-- ══════════ 홍보 사이드 메뉴 (데스크톱) ══════════ -->
@@ -4661,6 +4661,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     <a class="dock-it" href="https://llano.co.kr" target="_blank" rel="noopener"><span class="ic">🏠</span><b>라노 부동산</b></a>
     <a class="dock-it" href="https://myeongunsaju.com" target="_blank" rel="noopener"><span class="ic">🔮</span><b>명운사주</b></a>
     <a class="dock-it" href="https://llanomarket.com/" target="_blank" rel="noopener"><span class="ic">🛒</span><b>라노마켓</b></a>
+    <a class="dock-it" href="https://dalkyeol.pages.dev/" target="_blank" rel="noopener" title="달결사주 — 24시간 AI 사주 상담"><span class="ic"><img src="./icons/dalkyeol-192.png" alt="" width="17" height="17" style="width:17px;height:17px;border-radius:5px;display:block"></span><b>달결사주</b></a>
     <button class="dock-it" data-act="tab" data-tab="orders"><span class="ic">📋</span><b>접수·회원</b></button>
     <button class="dock-it" data-act="tab" data-tab="bookings"><span class="ic">📅</span><b>1:1 예약표</b></button>
     <button class="dock-it" data-act="tab" data-tab="vault"><span class="ic">📁</span><b>자료함</b></button>
@@ -5270,6 +5271,12 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       </a>
       <a class="card lk" href="https://llanomarket.com/" target="_blank" rel="noopener">
         <span class="ic">🛒</span><span class="tx"><b>라노마켓</b><span>llanomarket.com · 쇼핑몰</span></span><span class="ar">↗</span>
+      </a>
+      <a class="card lk" href="https://dalkyeol.pages.dev/" target="_blank" rel="noopener">
+        <span class="ic"><img src="./icons/dalkyeol-192.png" alt="" width="26" height="26" style="width:26px;height:26px;border-radius:7px;display:block"></span><span class="tx"><b>달결사주</b><span>dalkyeol.pages.dev · 24시 AI 사주 상담</span></span><span class="ar">↗</span>
+      </a>
+      <a class="card lk" href="https://dalkyeol.pages.dev/ja/" target="_blank" rel="noopener">
+        <span class="ic">🌙</span><span class="tx"><b>月縁占い</b><span>dalkyeol.pages.dev/ja · 四柱推命（日本版）</span></span><span class="ar">↗</span>
       </a>
       <a class="card lk" href="https://youtu.be/XxdGz9k_W3M" target="_blank" rel="noopener">
         <span class="ic">🎬</span><span class="tx"><b>1분 스토리 영상</b><span>명운사주 소개 영상 (유튜브)</span></span><span class="ar">↗</span>
