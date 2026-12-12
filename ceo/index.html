@@ -10563,8 +10563,9 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       push({ tool:'play_radio', args:{ station:t } });
 
     /* ⑦ 노래 — 제목·가수·장르 그대로 (없으면 서버가 유튜브에서 찾습니다) */
-    if (!out.some(function(x){ return x.tool === 'play_radio' || x.tool === 'stop_music' || x.tool === 'music_status'; }) &&
-        (/(틀어|들려|재생|불러|춤 ?춰)/.test(low) || /(노래|음악)/.test(low)))
+    if (!out.some(function(x){ return ['play_radio','stop_music','music_status','next_music'].indexOf(x.tool) >= 0; }) &&
+        (/(틀어|들려|재생|불러|춤 ?춰)/.test(low) || /(노래|음악)/.test(low)) &&
+        !/(바꿔|넘겨|다음|이전|꺼|끄|정지|멈춰)/.test(low))
       push({ tool:'play_music', args:{ query:t } });
 
     /* ⑧ 위성 */
