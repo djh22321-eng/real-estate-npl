@@ -1166,6 +1166,7 @@ body[data-theme="white"] .asheet{background:#fff;border-color:#DCE6EF}
 .satnv.tmap{border-color:rgba(56,182,255,.45);color:#A8DEFF}
 .satnv.kakao{border-color:rgba(255,214,0,.42);color:#FFE27A}
 .satnv.naver{border-color:rgba(3,199,90,.45);color:#8FF2B7}
+.satnv.rv{border-color:rgba(253,230,138,.5);color:#FDE68A}
 @media(max-width:760px){ .satnavs{padding:0 12px 8px;gap:5px} .satnv{flex:1 1 0;min-width:0;font-size:11px;padding:8px 4px;gap:3px} }
 /* 오늘의 1순위 목표 카드·추천 칩은 계속 숨김 (주소 검색줄만 사용) */
 #satTarget{display:none!important}
@@ -1275,12 +1276,12 @@ body.satfs{overflow:hidden}
 .satgps .pulse{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:99px;
   background:radial-gradient(circle,rgba(110,231,183,.6),rgba(52,211,153,0) 70%);animation:gpsPulse 2s infinite ease-out}
 @keyframes gpsPulse{0%{transform:scale(.7);opacity:.9}70%{opacity:.22}100%{transform:scale(4.4);opacity:0}}
-.satgps .dot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:99px;
-  background:radial-gradient(circle at 34% 30%,#DFFCEF,#34D399 62%,#0B8F63);border:2px solid rgba(255,255,255,.94);
-  box-shadow:0 0 0 3px rgba(52,211,153,.3),0 6px 18px -6px rgba(0,0,0,.9)}
-.satgps .dot .arrow{position:absolute;left:50%;top:50%;width:0;height:0;margin-left:-6px;margin-top:-20px;
-  border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:13px solid #34D399;
-  transform-origin:6px 20px;filter:drop-shadow(0 0 5px rgba(52,211,153,.9))}
+/* 2026-12-12 — 단순 점·화살표 대신 검정 코란도 투리스모 탑뷰(내 위치 추적) */
+.satgps .dot{display:none}
+.satgps .veh{position:absolute;left:-20px;top:-42px;width:40px;height:84px;transform-origin:50% 50%;
+  transition:transform .12s linear;will-change:transform}
+.satgps .veh img{display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.8)) drop-shadow(0 0 5px rgba(110,231,183,.55))}
 .satgpshud{position:absolute;left:10px;bottom:72px;z-index:7;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   padding:6px 10px;border-radius:11px;background:rgba(4,16,30,.88);border:1px solid rgba(52,211,153,.42);
   box-shadow:0 12px 26px -18px rgba(0,0,0,.95);font-size:10.5px;font-weight:800;color:#DFFCEF;
@@ -1308,11 +1309,20 @@ body.satfs{overflow:hidden}
 @keyframes carRing{0%{transform:scale(.16);opacity:.92}72%{opacity:.18}100%{transform:scale(1.85);opacity:0}}
 .satcar .glow{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:99px;
   background:radial-gradient(circle,rgba(56,189,248,.55),rgba(56,189,248,0) 72%)}
-.satcar .dot{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:99px;display:grid;place-items:center;
-  background:linear-gradient(160deg,#0B4F6C,#04141F);border:1.6px solid #7DF3E8;
-  box-shadow:0 0 0 3px rgba(34,211,238,.2),0 8px 20px -8px rgba(0,0,0,.95)}
-.satcar .dot svg{width:19px;height:19px;fill:#EAFFFB;transition:transform .35s linear}
-.satcar .lb{position:absolute;left:22px;top:-28px;white-space:nowrap;font-size:9.5px;font-weight:900;color:#D8FBFF;
+/* 검정 투리스모가 위성 사진 위에서도 또렷하게 — 차 밑 그림자 + 화이트·청록 어라운드뷰 링 */
+.satcar .halo{position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:99px;
+  border:1.5px solid rgba(255,255,255,.62);
+  background:radial-gradient(circle,rgba(125,243,232,.16),rgba(56,189,248,.07) 56%,rgba(56,189,248,0) 74%);
+  box-shadow:0 0 18px rgba(125,243,232,.42),inset 0 0 22px rgba(255,255,255,.16);
+  animation:carHalo 3.6s ease-in-out infinite}
+@keyframes carHalo{0%,100%{transform:scale(.93);opacity:.5}50%{transform:scale(1.07);opacity:.92}}
+.satcar .shadow{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:99px;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,0) 68%);filter:blur(1.5px)}
+.satcar .veh{position:absolute;left:-20px;top:-42px;width:40px;height:84px;transform-origin:50% 50%;
+  transition:transform .12s linear;will-change:transform}
+.satcar .veh img{display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.8)) drop-shadow(0 0 5px rgba(125,243,232,.5))}
+.satcar .lb{position:absolute;left:24px;top:-46px;white-space:nowrap;font-size:9.5px;font-weight:900;color:#D8FBFF;
   background:rgba(3,18,31,.86);border:1px solid rgba(34,211,238,.42);border-radius:7px;padding:2px 6px;
   box-shadow:0 6px 14px -10px rgba(0,0,0,1)}
 .satcar.paused .ring{animation-play-state:paused;opacity:.22}
@@ -1327,7 +1337,10 @@ body.satfs{overflow:hidden}
 .satcarhud .spd{font-size:15px;font-weight:900;color:#FFFFFF;font-family:'SF Mono',ui-monospace,monospace;letter-spacing:-.02em}
 .satcarhud .dir,.satcarhud .acc,.satcarhud .dst{font-size:9.5px;font-weight:800;color:#9FE7CB;font-family:'SF Mono',ui-monospace,monospace}
 .satcarhud .dst{color:#F6E08A}
-.satcarhud .cfb{display:inline-flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.satcarhud .cfb{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1 1 100%}
+.satcarhud button.rv{background:linear-gradient(135deg,#FDE68A,#F59E0B);color:#3A2500;border-color:#FDE68A;
+  box-shadow:0 0 0 2px rgba(253,230,138,.16),0 6px 16px -10px rgba(245,158,11,1)}
+.satcarhud button.rv:active{transform:scale(.97)}
 .satcarhud button{border:1px solid rgba(34,211,238,.42);background:rgba(8,38,60,.88);color:#CFFBFF;border-radius:8px;
   padding:3px 7px;font-size:9px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .satcarhud button.on{background:#22D3EE;color:#04231A;border-color:#7DF3E8}
@@ -4624,6 +4637,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         <a class="satnv tmap" id="navTmap" href="#" rel="noopener">🚗 티맵</a>
         <a class="satnv kakao" id="navKakao" href="#" target="_blank" rel="noopener">🟡 카카오내비</a>
         <a class="satnv naver" id="navNaver" href="#" target="_blank" rel="noopener">🟢 네이버지도</a>
+        <a class="satnv rv" id="navRoad" href="https://map.kakao.com/link/roadview/37.497952,127.027619" target="_blank" rel="noopener">📸 지금 위치 로드뷰</a>
       </div>
       <div class="satstage" id="satStage">
         <div class="satstars" aria-hidden="true"></div>
@@ -4657,12 +4671,15 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
           <span class="acc" aria-hidden="true"></span>
           <span class="pulse" aria-hidden="true"></span>
           <span class="dot"><i class="arrow"></i></span>
+          <span class="veh"><img src="./assets/turismo_top.png?v=1" alt="" width="114" height="240" decoding="async"></span>
         </div>
         <div class="satcar" id="satCar" aria-hidden="true">
           <span class="ring r1" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span><span class="ring r3" aria-hidden="true"></span>
           <span class="glow" aria-hidden="true"></span>
+          <span class="halo" aria-hidden="true"></span>
+          <span class="shadow" aria-hidden="true"></span>
+          <span class="veh"><img id="satCarImg" src="./assets/turismo_top.png?v=1" alt="내 차 검정 투리스모" width="114" height="240" decoding="async"></span>
           <span class="lb" aria-hidden="true">내 차</span>
-          <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 10.4 6.6 6.9A2.4 2.4 0 0 1 8.9 5.4h6.2a2.4 2.4 0 0 1 2.3 1.5l1.4 3.5a2.6 2.6 0 0 1 1.5 2.4v4.1a1.2 1.2 0 0 1-1.2 1.2h-1.3a1.2 1.2 0 0 1-1.2-1.2v-1H7.4v1A1.2 1.2 0 0 1 6.2 20H4.9a1.2 1.2 0 0 1-1.2-1.2v-4.1a2.6 2.6 0 0 1 1.5-4.3Zm1.9-.4h9.8l-1-2.5a.9.9 0 0 0-.8-.6H8.9a.9.9 0 0 0-.8.6l-1 2.5ZM6.7 13.3a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Zm10.6 0a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z"/></svg></span>
         </div>
         <div class="satcarhud" id="satCarHud" hidden aria-label="위성 차량 추적">
           <b><i aria-hidden="true"></i>🛰️ 위성 추적 중<em>LIVE</em></b>
@@ -4670,7 +4687,14 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
           <span class="dir" id="carDir">방향 –</span>
           <span class="acc" id="carAcc">±– m</span>
           <span class="dst" id="carDst" hidden>목적지 –</span>
-          <span class="cfb"><button type="button" data-act="carfollow">🎯 따라가기</button><button type="button" data-act="cardemo" id="carDemoBtn">🧪 데모</button><button type="button" class="off" data-act="carstop">✕ 끄기</button></span>
+          <span class="cfb">
+            <button type="button" class="rv" data-act="roadview" aria-label="지금 위치 로드뷰 열기" title="지금 추적 중인 내 차 좌표의 카카오 로드뷰를 엽니다">📸 로드뷰</button>
+            <button type="button" data-act="carzoom" data-dir="1" aria-label="더 가까이">🔍 더 가까이</button>
+            <button type="button" data-act="carzoom" data-dir="-1" aria-label="넓게 보기">🗺️ 넓게</button>
+            <button type="button" data-act="carfollow">🎯 따라가기</button>
+            <button type="button" data-act="cardemo" id="carDemoBtn">🧪 데모</button>
+            <button type="button" class="off" data-act="carstop">✕ 끄기</button>
+          </span>
         </div>
         <div class="satgpshud" id="satGpsHud" hidden>
           <b><i class="live" aria-hidden="true"></i>📍 내 위치 추적</b>
@@ -8711,6 +8735,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (act === 'carstop'){ carStop(); return; }
     if (act === 'cardemo'){ if (SAT.car.demo) carStop(); else carDemoStart(false); return; }
     if (act === 'carfollow'){ carFollow(); return; }
+    if (act === 'carzoom'){ carZoom(Number(el.getAttribute('data-dir')) || 1); return; }
+    if (act === 'roadview'){ rvOpen(); return; }
 
     if (!authed) return;
     if (el.getAttribute('data-confirm') === '1' && el.getAttribute('data-armed') !== '1'){
@@ -10023,6 +10049,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       '주소를 위성으로 보여 달라거나 “○○ 위성으로 봐줘”라고 하면 fly_to_satellite 를 불러 실사 위성으로 전환하고, “세계 관제 지도”, “우주 시점으로 돌아가”라고 하면 satellite_reset 으로 상황판으로 돌아간다. 위성 화면을 열어 달라면 open_section 의 satellite 를 쓴다.',
       '“내 위치 추적 켜줘”, “내 위치 따라가”, “지금 내가 어디야”라고 하면 toggle_gps_follow 를 on 참으로, “추적 꺼줘/그만 따라와”라고 하면 on 거짓으로 부른다.',
       '“내 차 추적 켜줘”, “위성으로 내 차 따라가”, “위성이 내 차 위를 보여줘”라고 하면 car_track 을 on 참으로 부르고, “차량 추적 꺼”라고 하면 on 거짓으로 부른다. 실내라 위치가 안 잡히면 demo 참으로 데모 주행을 켠다.',
+      '“여기 로드뷰”, “지금 위치 로드뷰 보여줘”, “로드뷰 열어줘”라고 하면 open_roadview 를 불러 지금 추적 중인 내 차(없으면 내 위치·목표 주소) 좌표의 카카오 로드뷰를 새 창으로 연다.',
       '“명함 스캔”, “명함 찍기”, “명함 등록해 줘”라고 하면 card_scan 을 불러 명함 스캐너를 연다.',
       '절대 하지 않는다: 환불·삭제·정회원 반려·취소 같은 되돌리기 어려운 일을 말로 실행하지 않는다. 그런 요청은 “그건 화면에서 직접 확인하셔야 해요”라고 하고 open_section으로 접수 화면을 열어 준다.',
       '음악: “노래 틀어줘” “임영웅 노래 틀어줘” “트로트 틀어줘” “7080 발라드 틀어” → play_music(query). “라디오 틀어줘” “CBS 음악방송 틀어줘” → play_radio(station). “다음 곡/채널 바꿔” → next_music, “노래 꺼/음악 꺼” → stop_music, “지금 무슨 노래야” → music_status. 음악은 화면에 영상을 띄우지 않고 소리만 나오며, 채널은 인기 가요·트로트·발라드·7080·K-POP·드라마 OST·시티팝·인디·R&B·재즈·클래식·카페 음악·가수별·라디오(CBS 음악FM·TBS·CBS 표준FM·국악방송·EBS·YTN)·빗소리·자연 소리다.',
@@ -10063,6 +10090,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     { type:'function', name:'toggle_gps_follow', description:'위성 지도에서 내 위치(휴대폰 GPS)를 실시간으로 추적하는 모드를 켜거나 끈다. "내 위치 추적 켜줘/꺼줘", "지금 내 위치 보여줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 켜기, false 끄기 (생략하면 반전)' } }, required:[] } },
     { type:'function', name:'car_track', description:'위성 지도에서 내 차 바로 위를 따라가는 차량 추적 모드를 켜거나 끈다. "내 차 추적 켜줘", "위성 추적", "차량 따라가", "차량 추적 꺼" 같은 지시에 쓴다. demo 를 참으로 주면 실내에서도 보이는 데모 주행(강남역→서초역)으로 켠다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 켜기, false 끄기 (생략하면 반전)' }, demo:{ type:'boolean', description:'실내 확인용 데모 주행' } }, required:[] } },
     { type:'function', name:'card_scan', description:'카메라 명함 스캐너를 연다. "명함 스캔", "명함 찍기", "명함 등록" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
+    { type:'function', name:'open_roadview', description:'지금 추적 중인 내 차(없으면 내 위치·목표 주소·지도 중심) 좌표의 카카오 로드뷰를 새 창으로 연다. "여기 로드뷰", "지금 위치 로드뷰 보여줘", "로드뷰 열어줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'play_music', description:'말로 부른 가수·장르·분위기 또는 구체적인 곡 제목의 실제 노래(유튜브 음원)를 찾아 바로 튼다. 화면에 영상은 나오지 않고 소리만 나온다. 곡을 말하지 않고 “노래 틀어줘”라고만 하면 query에 “인기 가요”를 넣는다. 구체적인 곡 제목은 말한 그대로 넣는다 — 화면이 유튜브에서 그 곡을 직접 찾아 튼다. 예: “인기 가요”, “임영웅”, “사랑은 늘 도망가”, “밤양갱”, “조용필 노래”, “트로트”, “발라드”, “7080”, “K-POP”, “드라마 OST”, “시티팝”, “인디”, “R&B”, “재즈”, “클래식”, “카페 음악”. 한 곡이 끝나면 다음 노래로 계속 넘어간다.', parameters:{ type:'object', properties:{
         query:{ type:'string', description:'곡 제목·가수·장르·분위기 (예: 사랑은 늘 도망가, 임영웅, 트로트, 7080 발라드, 재즈)' } }, required:['query'] } },
     { type:'function', name:'play_radio', description:'실시간 라디오 방송을 튼다. 방송국 이름을 받는다: CBS 음악FM(노래 위주)·TBS FM·CBS 표준FM·국악방송·EBS FM·YTN 라디오. 방송국을 말하지 않으면 CBS 음악FM.', parameters:{ type:'object', properties:{
@@ -10508,6 +10536,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   /* 시키신 일을 끝낸 도구 — 확인 멘트 뒤 창을 자동으로 접습니다 */
   var AUTO_FOLD_TOOLS = { play_music:1, play_radio:1, stop_music:1, next_music:1, set_music_volume:1,
     open_navigation:1, fly_to_satellite:1, satellite_reset:1, toggle_gps_follow:1, car_track:1, switch_view:1, show_panel:1,
+    open_roadview:1,
     open_section:1, open_admin:1, toggle_popup:1, toggle_consult_booking:1, set_revenue_option:1,
     set_target_revenue:1, search_property:1, call_phone:1, add_voice_memo:1 };
   function markAction(name){
@@ -10624,6 +10653,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       vAction('차량 추적 → ' + (okCar ? '켜짐' : '데모'));
       return okCar ? '네, 내 차 위성 추적을 켰습니다. 화면에 현재 속도와 진행 방향이 표시됩니다.'
                    : '위치를 잡지 못해 데모 주행으로 보여드립니다.';
+    }
+    if (name === 'open_roadview'){
+      try { satShowCard(); satBoot(); } catch (e){}
+      var rv = rvOpen();
+      vAction('로드뷰 → ' + (rv ? '열기' : '위치 없음'));
+      if (!rv) return '위치를 아직 몰라 로드뷰를 열지 못했습니다. 내 차 추적을 켜거나 주소를 먼저 검색해 주세요.';
+      return rv.opened ? '네, 지금 위치 로드뷰를 열었습니다.' : '네, 지금 위치 로드뷰 주소를 준비했습니다. 화면 아래 「📸 카카오 로드뷰 열기」를 한 번 눌러 주세요.';
     }
     if (name === 'card_scan'){
       if (!authed) return 'PIN으로 먼저 들어와 주세요.';
@@ -10838,8 +10874,12 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         !/(바꿔|넘겨|다음|이전|꺼|끄|정지|멈춰)/.test(low))
       push({ tool:'play_music', args:{ query:t } });
 
+    /* ⑦-1-0 📸 지금 위치 로드뷰 — “여기 로드뷰”, “지금 위치 로드뷰 보여줘”, “로드뷰 열어줘” (2026-12-12) */
+    if (/(로드 ?뷰|거리 ?뷰|street ?view)/i.test(low) && !musicish)
+      push({ tool:'open_roadview', args:{}, say:'지금 위치 로드뷰를 열었어요.' });
+
     /* ⑦-1 📍 내 위치 추적 — “내 위치 추적 켜줘/꺼줘” (2026-12-12 보강) */
-    if (/(내 ?위치|지금 ?내가 ?어디)/.test(low)){
+    if (/(내 ?위치|지금 ?내가 ?어디)/.test(low) && !out.some(function(x){ return x.tool === 'open_roadview'; })){
       var gpsOff = /(꺼|끄|중지|정지|멈춰|종료|해제|그만)/.test(low);
       push({ tool:'toggle_gps_follow', args:{ on: !gpsOff }, say: gpsOff ? '내 위치 추적을 껐어요.' : '내 위치 추적을 켰어요.' });
     }
@@ -11135,7 +11175,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
               gps:{ on:false, watch:null, last:null, prev:null, first:true, pending:null, want:false },
               /* 🛰️ 내 차 추적 (2026-12-12) */
               car:{ on:false, demo:false, watch:null, timer:null, last:null, prev:null, first:true,
-                    follow:true, path:[], smooth:null, pending:null, seg:0, segT:0 } };
+                    follow:true, path:[], smooth:null, pending:null, seg:0, segT:0, zoom:18.0, pitch:55 } };
   /* 오늘(12/10) 추천 매물 3건 + 나주 오매칭 재검증 필지 — 좌표는 Esri/행안부 주소정보로 실측(2026-12-10) */
   var SAT_PRESETS = [
     { chip:'신월동 235-12', addr:'서울 양천구 신월동 235-12', full:'서울특별시 양천구 신월동 235-12 제5층 제501호',
@@ -11480,6 +11520,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         try { m.setBearing(SAT.rot); } catch (e){}
       }
       satUpdateHud(); satReticle(); satFlyTick(); satChipsSync(); gpsRender(); satFxTick(Date.now());
+      if (SAT.car.on) carRender();   /* 지도가 돌아가는 동안에도 투리스모가 같은 방향을 보도록 */
       if ((SAT.frames % 90) === 0){
         var st = satEl('satStage');
         if (st && (st.clientWidth !== SAT.w || st.clientHeight !== SAT.h)){
@@ -11538,8 +11579,11 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var seen = p.x > -80 && p.y > -80 && p.x < w + 80 && p.y < h + 80;
     mk.style.opacity = seen ? '1' : '0';
     mk.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)';
-    var ar = mk.querySelector('.arrow');
-    if (ar && g.last.hdg != null) ar.style.transform = 'rotate(' + g.last.hdg.toFixed(0) + 'deg)';
+    var vh = mk.querySelector('.veh');
+    if (vh){
+      var rel = (g.last.hdg == null) ? 0 : (Number(g.last.hdg) - Number(m.getBearing() || 0));
+      vh.style.transform = 'rotate(' + rel.toFixed(1) + 'deg)';
+    }
     var acc = mk.querySelector('.acc');
     if (acc){
       var mpp = 156543.03392 * Math.cos(g.last.lat * Math.PI / 180) / Math.pow(2, m.getZoom());
@@ -11556,9 +11600,9 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     satSkin('sat', true);
     SAT.mode = 'gps'; SAT.flying = false; SAT.userAt = Date.now();
     var first = !!fly;
-    var z = first ? 17.2 : Math.max(m.getZoom(), 16.4);
+    var z = first ? 17.8 : Math.max(m.getZoom(), 16.6);
     if (first) satPad('ground');   /* 패딩을 먼저 적용해야 flyTo가 취소되지 않습니다 */
-    var opt = { center:[f.lng, f.lat], zoom:z, pitch:48, duration:first ? 2400 : 900, essential:true };
+    var opt = { center:[f.lng, f.lat], zoom:z, pitch:52, duration:first ? 2400 : 900, essential:true };
     if (f.hdg != null && !isNaN(f.hdg)) opt.bearing = f.hdg;
     try { if (first) m.flyTo(opt); else m.easeTo(opt); } catch (e){}
     gpsRender(); gpsHud(); gpsPaint();
@@ -11579,6 +11623,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       if (hdg == null && d > 2.5) hdg = gpsBearing(g.prev, cur);
     }
     if (spd != null && (spd < 0 || spd > 70)) spd = (g.last && g.last.speed != null) ? g.last.speed : 0; /* 튀는 값은 무시 */
+    g.smooth = carSmoothTurn(g.smooth, hdg);
+    if (g.smooth != null) hdg = g.smooth;
     cur.speed = spd; cur.hdg = hdg;
     g.prev = { lat:cur.lat, lng:cur.lng, t:now };
     g.last = cur;
@@ -11603,7 +11649,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var g = SAT.gps;
     if (g.on) return true;
     if (!navigator.geolocation){ toast('이 브라우저는 위치 기능을 지원하지 않습니다', true); return false; }
-    g.on = true; g.first = true; g.prev = null; g.last = g.pending || null;
+    g.on = true; g.first = true; g.prev = null; g.last = g.pending || null; g.smooth = null;
     gpsPaint(); gpsHud();
     SAT.mode = 'gps'; SAT.flying = false; SAT.userAt = Date.now();
     try {
@@ -11617,7 +11663,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   function gpsStop(silent){
     var g = SAT.gps;
     if (g.watch != null){ try { navigator.geolocation.clearWatch(g.watch); } catch (e){} }
-    g.watch = null; g.on = false; g.first = true; g.prev = null; g.pending = null;
+    g.watch = null; g.on = false; g.first = true; g.prev = null; g.pending = null; g.smooth = null;
     if (SAT.mode === 'gps') SAT.mode = 'ground';
     var mk = satEl('satGps'); if (mk){ mk.classList.remove('on'); mk.style.opacity = '0'; }
     gpsPaint();
@@ -11695,12 +11741,12 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var seen = p.x > -120 && p.y > -120 && p.x < w + 120 && p.y < h + 120;
     mk.style.opacity = seen ? '1' : '0';
     mk.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)';
-    var svg = mk.querySelector('.dot svg');
-    if (svg){
-      /* 지도가 진행방향으로 돌아 있으면 아이콘은 늘 위쪽 = 앞입니다.
-         손으로 지도를 돌린 경우에만 실제 방위에 맞춰 아이콘을 돌립니다. */
+    var vh = mk.querySelector('.veh');
+    if (vh){
+      /* 지도가 진행방향으로 돌아 있으면 차 머리는 늘 위쪽 = 앞입니다.
+         손으로 지도를 돌린 경우에만 실제 방위에 맞춰 차를 돌립니다. */
       var rel = (c.last.hdg == null) ? 0 : (Number(c.last.hdg) - Number(m.getBearing() || 0));
-      svg.style.transform = 'rotate(' + rel.toFixed(0) + 'deg)';
+      vh.style.transform = 'rotate(' + rel.toFixed(1) + 'deg)';
     }
     mk.classList.toggle('paused', !c.follow);
   }
@@ -11725,12 +11771,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var m = SAT.map; if (!m || !SAT.ready || !f) return;
     if (!SAT.car.follow) return;
     var hdg = (f.hdg == null || isNaN(f.hdg)) ? null : Number(f.hdg);
+    var z = satCarZoom(), pt = satCarPitch();
     if (first){
       satPad('ground');   /* 패딩을 먼저 적용해야 flyTo 가 취소되지 않습니다 */
-      try { m.flyTo({ center:[f.lng, f.lat], zoom:17.6, pitch:52,
+      try { m.flyTo({ center:[f.lng, f.lat], zoom:z, pitch:pt,
                       bearing:(hdg == null ? m.getBearing() : hdg), duration:2600, essential:true }); } catch (e){}
     } else {
-      var opt = { center:[f.lng, f.lat], zoom:17.6, pitch:52, duration:900, essential:true };
+      var opt = { center:[f.lng, f.lat], zoom:z, pitch:pt, duration:900, essential:true };
       if (hdg != null) opt.bearing = hdg;
       try { m.easeTo(opt); } catch (e){}
     }
@@ -11870,11 +11917,76 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     c.follow = true;
     var m = SAT.map, f = c.last;
     if (m && SAT.ready && f){
-      try { m.easeTo({ center:[f.lng, f.lat], zoom:17.6, pitch:52,
+      try { m.easeTo({ center:[f.lng, f.lat], zoom:satCarZoom(), pitch:satCarPitch(),
                        bearing:(f.hdg == null ? m.getBearing() : Number(f.hdg)), duration:820, essential:true }); } catch (e){}
     }
     carRender(); carPaint();
     toast('🎯 다시 내 차 위로 붙었습니다');
+  }
+
+  /* 추적 시 바닥 지붕·도로가 쨍하게 보이는 기본 시점 — 「🔍 더 가까이 / 🗺️ 넓게」로 조절합니다 */
+  function satCarZoom(){ var z = Number(SAT.car.zoom); return isNaN(z) ? 18.0 : Math.max(16.4, Math.min(18.6, z)); }
+  function satCarPitch(){ var p = Number(SAT.car.pitch); return isNaN(p) ? 55 : Math.max(50, Math.min(58, p)); }
+  function carZoom(dir){
+    var m = SAT.map, c = SAT.car;
+    if (!m || !SAT.ready){ toast('위성 지도가 아직 준비되지 않았습니다 · 잠시 뒤 다시 눌러 주세요'); return; }
+    if (!c.on){ carStart(); return; }
+    c.zoom = Math.round(Math.max(16.4, Math.min(18.6, Number(m.getZoom()) + (dir > 0 ? 0.6 : -0.6))) * 10) / 10;
+    c.follow = true;
+    var f = c.last;
+    try {
+      m.easeTo({ center:(f ? [f.lng, f.lat] : m.getCenter()), zoom:c.zoom, pitch:satCarPitch(),
+                 bearing:(f && f.hdg != null ? Number(f.hdg) : m.getBearing()), duration:520, essential:true });
+    } catch (e){}
+    toast((dir > 0 ? '🔍 더 가까이 · ' : '🗺️ 더 넓게 · ') + '줌 ' + c.zoom.toFixed(1));
+  }
+
+  /* ══════════ 📸 지금 위치 로드뷰 — 한 번에 카카오 로드뷰 (2026-12-12) ══════════
+     · 내 차 추적 중 → 차의 현재 GPS 좌표, 내 위치 추적 중 → 그 좌표,
+       둘 다 아니면 목표 주소, 그것도 없으면 위성 지도 중심을 엽니다.
+     · 음성으로 시킨 경우 브라우저가 새 창을 막을 수 있어, 그때는 화면 아래에
+       한 번 더 눌러 열 수 있는 「📸 카카오 로드뷰 열기」 단추를 띄웁니다. */
+  function rvCoords(){
+    var c = SAT.car, g = SAT.gps, m = SAT.map, t = SAT.target;
+    if (c && c.on && c.last && c.last.lat != null && c.last.lng != null)
+      return { lat:Number(c.last.lat), lng:Number(c.last.lng), src:'car' };
+    if (g && g.on && g.last && g.last.lat != null && g.last.lng != null)
+      return { lat:Number(g.last.lat), lng:Number(g.last.lng), src:'gps' };
+    if (t && t.lat != null && t.lng != null && !isNaN(Number(t.lat)) && !isNaN(Number(t.lng)))
+      return { lat:Number(t.lat), lng:Number(t.lng), src:'target' };
+    if (m && SAT.ready){ var ct = m.getCenter(); return { lat:ct.lat, lng:ct.lng, src:'map' }; }
+    return null;
+  }
+  function rvFloatShow(url){
+    var a = carEl('rvFloat');
+    if (!a){
+      a = document.createElement('a');
+      a.id = 'rvFloat'; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '📸 카카오 로드뷰 열기';
+      a.style.cssText = 'position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);' +
+        'z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:13px 20px;border-radius:14px;' +
+        'font-size:14px;font-weight:900;font-family:inherit;text-decoration:none;color:#3A2500;' +
+        'background:linear-gradient(135deg,#FDE68A,#F59E0B);border:1px solid #FDE68A;' +
+        'box-shadow:0 14px 30px -12px rgba(0,0,0,.85)';
+      document.body.appendChild(a);
+    }
+    a.href = url; a.hidden = false;
+    clearTimeout(a._t);
+    a._t = setTimeout(function(){ a.hidden = true; }, 15000);
+    return a;
+  }
+  function rvOpen(){
+    var p = rvCoords();
+    if (!p){ toast('위치를 아직 모릅니다 · 주소를 검색하거나 내 차 추적을 켜 주세요', true); return null; }
+    var url = 'https://map.kakao.com/link/roadview/' + p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+    var win = null;
+    window.__ceoRoadview = { url:url, lat:p.lat, lng:p.lng, src:p.src, at:Date.now() };
+    try { win = window.open(url, '_blank'); } catch (e){ win = null; }
+    try { if (win) win.opener = null; } catch (e){}
+    if (!win) rvFloatShow(url);
+    var nm = p.src === 'car' ? '내 차' : p.src === 'gps' ? '내 위치' : p.src === 'target' ? '목표 주소' : '지도 중심';
+    toast('📸 ' + nm + ' 로드뷰 · ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5));
+    return { url:url, opened:!!win, src:p.src, lat:p.lat, lng:p.lng };
   }
 
   /* ── Fly-To: 우주 → 대한민국 → 수도권 → 지번 ── */
@@ -12073,6 +12185,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (aK) aK.href = 'https://map.kakao.com/link/to/' + q + ',' + la + ',' + ln;
     if (aN) aN.href = 'https://map.naver.com/v5/directions/-/-/-/car?c=' + ln + ',' + la + ',15,0,0,0,dh';
     if (aT) aT.href = 'tmap://route?goalname=' + q + '&goalx=' + ln + '&goaly=' + la;
+    var aR = satEl('navRoad');
+    if (aR) aR.href = 'https://map.kakao.com/link/roadview/' + la + ',' + ln;
     box.classList.add('on');
   }
   function satMobile(){
@@ -12371,6 +12485,9 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     });
     var inp = satEl('satAddr');
     if (inp) inp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); satSearch(); } });
+    /* 📸 지금 위치 로드뷰 — 주소를 검색했든 안 했든 늘 「지금」 좌표로 엽니다 */
+    var rvA = satEl('navRoad');
+    if (rvA) rvA.addEventListener('click', function(ev){ ev.preventDefault(); rvOpen(); });
     document.addEventListener('keydown', function(ev){
       if (ev.key === 'Escape' && SAT.full) satFullSet(false);
     });
@@ -15003,6 +15120,7 @@ var BP = (function(){
         ft: function(){ try { return FT.on(); } catch (e){ return false; } },
         carStart: carStart, carStop: carStop, carDemo: carDemoStart, carFollow: carFollow,
         carState: function(){ return SAT.car; }, carHud: carHud,
+        roadview: rvOpen, rvCoords: rvCoords, carZoom: carZoom,
         cardOpen: cardOpen, cardClose: cardClose, cardSave: cardSave, cardListLoad: cardListLoad,
         cardList: function(){ return CARD.list; },
         music: { start: musStart, stop: musStop, pause: musPause, resume: musResume, toggle: musToggle,
