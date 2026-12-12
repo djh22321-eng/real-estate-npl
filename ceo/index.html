@@ -13773,7 +13773,10 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     /* 🆕 2026-12-12 신규 자산 — 스마트스토어·사업자통장·달결 */
     'smartstore-lano':     ['common', 'ops'],
     'pay-account-lano':    ['common', 'ops'],
-    'dalkyeol-site':       ['saju',   'ops']
+    'dalkyeol-site':       ['saju',   'ops'],
+    /* 💬 2026-12-12 공식 채널 — 카카오톡 채널(명운사주) · LINE 공식 계정(月縁 DALKYEOL) */
+    'kakao-channel-mys':   ['saju',   'ops'],
+    'line-dalkyeol':       ['saju',   'ops']
   };
   function vHomeOf(d){
     var m = VMAP[d.id];
@@ -14518,7 +14521,7 @@ var BP = (function(){
       cause:'상품 목록은 llano-api가 내려주고 사진은 /shop/image/{id}. 입금 웹훅이 주문 상태를 바꿉니다.' },
     { id:'ceo', g:'screen', icon:'🧭', title:'관제실 (ceo)', sub:'llano.co.kr/ceo/ · 이 화면',
       kind:'사용자 화면 · 대표 전용',
-      files:['ceo/index.html','ceo/sw.js (llano-ceo-v46)','ceo-vault/*.bin (AES-256-GCM 28건) · 자료 32건','ceo-receipts/*.bin (AES-256-GCM 영수증 36개)','ceo/coupon_card.js · qrcode.js'],
+      files:['ceo/index.html','ceo/sw.js (llano-ceo-v47)','ceo-vault/*.bin (AES-256-GCM 28건) · 자료 34건','ceo-receipts/*.bin (AES-256-GCM 영수증 36개)','ceo/coupon_card.js · qrcode.js'],
       eps:['/ceo/settings','/ceo/vault','/coupon/list','/coupon/issue','/admin/leads','/saju/admin/orders'],
       link:{ href:'https://llano.co.kr/ceo/', label:'관제실 새로 열기' },
       cause:'PIN 인증 뒤에만 서버 자료를 복호화합니다. 지금 이 설계도도 같은 경로로 실측합니다.' },
@@ -14585,6 +14588,8 @@ var BP = (function(){
   ];
 
   var TIMELINE = [
+    { at:'12-12 19:56', who:'자연', cls:'', title:'💬 공식 채널 2건 기록 — 카카오톡 「명운사주」 · LINE 「月縁 DALKYEOL」',
+      body:'국내용 카카오톡 채널(명운사주 · 채팅 ON · 비즈니스 채널 심사 신청)과 일본 공략용 LINE 공식 계정(月縁 DALKYEOL · 무료 월 500건)을 자료함 2건과 마스터 현황판에 넣었습니다. 둘 다 무료 개설(0원)이라 지출 합계는 원화 238,515원 + 달러 $22.00 그대로입니다. 관리자 주소·검색 ID·가입 계정은 PIN 잠금 자료에만 두고, 비밀번호는 볼트에만 있습니다.', st:'완료', stc:'done' },
     { at:'12-12 18:56', who:'자연', cls:'', title:'🏛 상표 3건 출원 접수완료 · 출원료 138,000원 납부 반영',
       body:'특허로 온라인제출로 라노마켓(35류)·달결(45류)·명운사주(45류)를 접수하고 출원료 3건 138,000원을 납부했습니다. 출원번호(40-2026-0273760·761·762)·접수번호·납부자번호를 마스터 현황판과 지출 원장에 넣고, 확인된 지출 합계를 원화 238,515원 + 달러 $22.00으로 정정했습니다. 접수증 3장과 수수료 납부내역은 🧾 영수증 보관함(특허·관공서)에 암호화해 넣었습니다.', st:'완료', stc:'done' },
     { at:'12-12 17:35', who:'자연', cls:'', title:'📊 통합 등록·비용·인허가 마스터 현황판 추가 (자료함 맨 앞)',
