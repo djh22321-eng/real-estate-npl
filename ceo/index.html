@@ -9139,7 +9139,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     var hit = chFind(s);
     var q0 = musicWordsQuery(raw);
     /* “노래·음악”만 말한 것은 채널(인기 가요)로, “조용필 노래”처럼 구체적인 이름이 있으면 검색으로 */
-    var generic = !q0 || /^(인기|가요|최신|차트|히트|뮤직|노래|음악|신곡|요즘|아무거나|틀|켜|좋은)/.test(q0);
+    var generic = !q0 || q0.length < 2 || /^(인기|가요|최신|차트|히트|뮤직|노래|음악|신곡|요즘|아무거나|틀|켜|좋)/.test(q0);
     if (hit && (hit !== 'top' || generic)){
       var c = CH[hit];
       return { key: hit, say: c.nm + (c.kind === 'radio' ? ' 실시간 라디오를' : c.kind === 'local' ? ' 소리를' : ' 노래를') + ' 틀었습니다. “다음 곡”이라고 하면 바뀝니다.' };
