@@ -19874,8 +19874,22 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   .portal-bar .pb-saju .pb-arw,
   .portal-bar .pb-market .pb-arw{display:none}
 }
+@media (max-width:520px){
+  /* 2026-12-13 : 4개 사이트(라노·명운사주·라노마켓·달결사주)가 좁은 화면에서도 한 줄에 다 보이게 */
+  .portal-bar .wrap{gap:5px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .portal-bar .wrap::-webkit-scrollbar{display:none}
+  .pb-llano{padding:2px 8px 2px 6px; font-size:0; gap:0}
+  .pb-llano b,.pb-llano .pb-sub{display:none}
+  .pb-llano .pb-ic{font-size:16px}
+  .pb-saju,.pb-market,.pb-dalkyeol{padding:2px 8px 2px 2px; gap:4px; font-size:12px}
+  .pb-saju b,.pb-market b,.pb-dalkyeol b{font-size:12px}
+  .pb-saju .pb-mark,.pb-market .pb-mico,.pb-dalkyeol .pb-mark{width:26px; height:26px; border-width:1.5px}
+  .pb-saju .pb-tag,.pb-market .pb-tag-m,.pb-dalkyeol .pb-tag-d{display:none}
+  .pb-saju .pb-arw,.pb-market .pb-arw,.pb-dalkyeol .pb-arw{display:none}
+  .pb-div{height:14px}
+}
 @media (max-width:380px){
-  .portal-bar .wrap{gap:5px; padding:3px 10px}
+  .portal-bar .wrap{gap:4px; padding:3px 8px}
   .pb-llano{font-size:12px; gap:5px}
   .pb-saju{font-size:12px; padding:2px 9px 2px 2px}
   .pb-saju b{font-size:12px}
