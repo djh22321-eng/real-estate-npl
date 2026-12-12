@@ -1403,6 +1403,20 @@ body.satfs{overflow:hidden}
 .satcarhud.mini .chl2,.satcarhud.mini .cfb{display:none}
 .satcarhud.mini .chl1 .acc{display:none}
 .satcarhud.mini{padding:5px 9px}
+/* 🧭 도착지 안내 줄 — 미니(한 줄) 상태에서는 숨고, 펼치면 나옵니다 */
+.satcarhud .chl3{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0}
+.satcarhud .chl3 input{flex:1 1 auto;min-width:0;border:1px solid rgba(34,211,238,.4);background:rgba(4,18,32,.9);
+  color:#EAFBFF;border-radius:8px;padding:5px 8px;font-size:10.5px;font-weight:800;font-family:inherit}
+.satcarhud .chl3 input::placeholder{color:#7FA6BC;font-weight:700}
+.satcarhud .chl3 button{flex:none;border:1px solid rgba(34,211,238,.5);background:linear-gradient(135deg,#22D3EE,#0E9F6E);
+  color:#03212B;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap}
+.satcarhud .chl3 button.off{background:rgba(8,38,60,.9);color:#FCA5A5;border-color:rgba(248,113,113,.45)}
+.satcarhud .chl4{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-width:0}
+.satcarhud .chl4 .turn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11px;font-weight:900;color:#BFF7FF}
+.satcarhud .chl4 .rem{flex:none;font-size:9.5px;font-weight:900;color:#F6E08A;font-family:'SF Mono',ui-monospace,monospace;white-space:nowrap}
+.satcarhud.mini .chl3,.satcarhud.mini .chl4{display:none}
+@media(max-width:420px){ .satcarhud .chl4 .turn{font-size:10px} .satcarhud .chl3 input{font-size:10px;padding:4px 7px} }
 /* ⛶ 전체화면 / 🗗 축소 — 위성 화면 오른쪽 위에서 언제나 한 번에 */
 .satfstog{position:absolute;right:8px;top:8px;z-index:12;display:inline-flex;align-items:center;gap:5px;
   border:1px solid rgba(34,211,238,.55);background:rgba(6,24,40,.88);color:#CFFBFF;border-radius:99px;
@@ -4870,6 +4884,15 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
             <span class="k">시간</span><span class="v" id="carTime">00:00</span>
             <span class="dst" id="carDst" hidden>남은 <b id="carDstKm">–</b></span>
             <span class="eta" id="carEta" hidden>도착 <b id="carEtaT">–</b></span>
+          </div>
+          <div class="chl chl3">
+            <input id="carDest" type="search" inputmode="search" autocomplete="off" placeholder="도착지 (예: 강남역 · 서초역)">
+            <button type="button" data-act="carroute">🧭 안내 시작</button>
+            <button type="button" class="off" data-act="carrouteoff" id="carRouteOff" hidden>안내 끄기</button>
+          </div>
+          <div class="chl chl4" id="carTurnRow" hidden>
+            <span class="turn" id="carTurn">경로를 찾으면 회전 안내가 나옵니다</span>
+            <span class="rem" id="carRem">– · –분</span>
           </div>
           <span class="cfb">
             <button type="button" class="rv" data-act="roadview" aria-label="지금 위치 로드뷰 열기" title="지금 추적 중인 내 차 좌표의 카카오 로드뷰를 엽니다">📸 로드뷰</button>
@@ -8955,6 +8978,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (act === 'camclose'){ camClose(); return; }
     if (act === 'camshot'){ camShot(); return; }
     if (act === 'satfs'){ try { satFullSet(!SAT.full); } catch (e){} return; }
+    if (act === 'carroute'){ var di = document.getElementById('carDest'); carRouteStart(di ? di.value : ''); return; }
+    if (act === 'carrouteoff'){ carRouteOff(); return; }
     if (act === 'carmini'){
       var ch = carEl('satCarHud');
       if (ch){ ch.classList.toggle('mini'); el.textContent = ch.classList.contains('mini') ? '▴' : '▾'; }
@@ -10284,6 +10309,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       '절대 하지 않는다: 환불·삭제·정회원 반려·취소 같은 되돌리기 어려운 일을 말로 실행하지 않는다. 그런 요청은 “그건 화면에서 직접 확인하셔야 해요”라고 하고 open_section으로 접수 화면을 열어 준다.',
       '음악: “노래 틀어줘” “임영웅 노래 틀어줘” “트로트 틀어줘” “7080 발라드 틀어” → play_music(query). “라디오 틀어줘” “CBS 음악방송 틀어줘” → play_radio(station). “다음 곡/채널 바꿔” → next_music, “노래 꺼/음악 꺼” → stop_music, “지금 무슨 노래야” → music_status. 음악은 화면에 영상을 띄우지 않고 소리만 나오며, 채널은 인기 가요·트로트·발라드·7080·K-POP·드라마 OST·시티팝·인디·R&B·재즈·클래식·카페 음악·가수별·라디오(CBS 음악FM·TBS·CBS 표준FM·국악방송·EBS·YTN)·빗소리·자연 소리다.',
       '내비: “○○ 내비 켜줘” “○○로 길 안내” → open_navigation(address, app). app 은 tmap·kakao·naver 중에서 말한 것을 쓰고, 말하지 않으면 tmap.',
+      '위성 안내: “○○ 안내해줘” “○○까지 경로” “위성으로 길찾기”라고 하면 set_route(address) 로 위성 지도 위에 실제 도로 경로를 그리고 회전 안내를 시작한다. “안내 꺼”라고 하면 set_route 를 address 빈 값으로 부른다.',
       '전화: “○○한테 전화 걸어” “010-0000-0000 전화” → call_phone. 되돌릴 수 없는 일이 아니므로 바로 큰 발신 카드를 띄운다.',
       '물건·시세: “인천 1억대 경매 찾아줘” “대치동 은마 시세” → search_property. 결과의 핵심 숫자(최저가·감정가·시세)만 짧게 읽는다.',
       '매출·주문: “오늘 매출” “최근 주문 내역” → get_revenue_summary 로 3사 통합 매출과 최근 주문을 확인해 읽는다.',
@@ -10321,6 +10347,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     { type:'function', name:'car_track', description:'위성 지도에서 내 차 바로 위를 따라가는 차량 추적 모드를 켜거나 끈다. "내 차 추적 켜줘", "위성 추적", "차량 따라가", "차량 추적 꺼" 같은 지시에 쓴다. demo 를 참으로 주면 실내에서도 보이는 데모 주행(강남역→서초역)으로 켠다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 켜기, false 끄기 (생략하면 반전)' }, demo:{ type:'boolean', description:'실내 확인용 데모 주행' } }, required:[] } },
     { type:'function', name:'card_scan', description:'카메라 명함 스캐너를 연다. "명함 스캔", "명함 찍기", "명함 등록" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'open_phonebook', description:'전화번호부(명함첩)를 연다. "전화번호부 열어줘", "명함첩 보여줘", "연락처" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{ query:{ type:'string', description:'찾을 이름·회사·관계 메모 (없으면 비움)' } }, required:[] } },
+    { type:'function', name:'set_route', description:'위성 지도에서 말한 도착지까지 실제 도로 경로를 그려 안내를 시작한다. \"○○ 안내해줘\", \"○○까지 경로\", \"○○로 길찾기\" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{
+        address:{ type:'string', description:'도착지 (예: 강남역, 서초역, 서울 강남구 테헤란로 123)' } }, required:['address'] } },
     { type:'function', name:'call_contact', description:'저장된 전화번호부(명함첩)에서 이름·회사·관계 메모로 사람을 찾아 전화 발신 카드를 띄운다. "○○○한테 전화해 줘", "전화번호부에서 ○○○" 같은 지시에 쓴다. 한 명이면 바로, 여러 명이면 목록을 연다.', parameters:{ type:'object', properties:{
         name:{ type:'string', description:'전화할 사람 이름·회사·관계 키워드 (예: 김실장, 강남 중개사)' } }, required:['name'] } },
     { type:'function', name:'open_roadview', description:'지금 추적 중인 내 차(없으면 내 위치·목표 주소·지도 중심) 좌표의 카카오 로드뷰를 새 창으로 연다. "여기 로드뷰", "지금 위치 로드뷰 보여줘", "로드뷰 열어줘" 같은 지시에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
@@ -10771,7 +10799,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     open_navigation:1, fly_to_satellite:1, satellite_reset:1, toggle_gps_follow:1, car_track:1, switch_view:1, show_panel:1,
     open_roadview:1,
     open_section:1, open_admin:1, toggle_popup:1, toggle_consult_booking:1, set_revenue_option:1,
-    set_target_revenue:1, search_property:1, call_phone:1, call_contact:1, open_phonebook:1, add_voice_memo:1 };
+    set_target_revenue:1, search_property:1, call_phone:1, call_contact:1, open_phonebook:1, set_route:1, add_voice_memo:1 };
   function markAction(name){
     if (!AUTO_FOLD_TOOLS[name]) return;
     AUTO.action = true;
@@ -10984,6 +11012,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
         return msg;
       });
     }
+    if (name === 'set_route'){
+      var ra = String(args.address || args.query || '').trim();
+      if (!ra){ try { carRouteOff(); } catch (e){} vAction('경로 안내 끄기'); return '경로 안내를 껐습니다.'; }
+      carRouteStart(ra);
+      vAction('경로 안내 → ' + ra);
+      return ra + ' 까지 실제 도로 경로로 안내를 시작합니다.';
+    }
     if (name === 'open_phonebook'){
       cardOpen();
       var pbq = String(args.query || '').trim();
@@ -11144,6 +11179,13 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       var addr = t.replace(/(내비|네비|길 ?안내|티맵|카카오 ?내비|카카오내비|네이버 ?지도|켜 ?줘|켜|열어 ?줘|열어|안내 ?해 ?줘|안내해|안내|보내 ?줘|보내|해 ?줘|가 ?줘|가자|으로|로|좀)/g, ' ').replace(/\s+/g, ' ').trim();
       if (addr) push({ tool:'open_navigation', args:{ address:addr, app:app } });
       else push({ tool:'switch_view', args:{ view:'phone' }, say:'목적지를 말하거나 내비 칸에 주소를 넣어 주세요.' });
+    }
+
+    /* ⑨-1 위성 경로 안내 — “강남역 안내해줘”, “서초역까지 경로” (2026-12-12) */
+    if (!out.some(function(x){ return x.tool === 'open_navigation'; }) &&
+        /(안내|경로|길찾기|길 ?찾)/.test(low) && /(해 ?줘|해줘|시작|켜|찾아|알려|줘)/.test(low)){
+      var rdest = t.replace(/(까지|으로|로|에|안내해 ?줘|안내|경로|길찾기|길 ?찾기|해 ?줘|해줘|시작해|시작|켜 ?줘|켜|찾아 ?줘|찾아|알려 ?줘|알려|좀|위성으로|지도로)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (rdest && rdest.length >= 2) push({ tool:'set_route', args:{ address:rdest }, say:rdest + ' 까지 경로 안내를 시작할게요.' });
     }
 
     /* ⑩ 전화 — 저장된 전화번호부에서 이름·회사·관계로 찾아 바로 연결 (2026-12-12) */
@@ -11664,6 +11706,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       satPktInit();
       satLoadGeo();
       satAddGeo();
+      carRouteAddLayers();
       satSkin('cyber', true);
       satLoop();
       /* 첫 화면(세계 관제 지도)에서는 목표 카드를 띄우지 않습니다 — 주소를 찾아 줌인했을 때만 표시 */
@@ -12017,13 +12060,15 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
   function carBearingBetween(a, b){
     return gpsBearing({ lat:a[0], lng:a[1] }, { lat:b[0], lng:b[1] });
   }
-  /* 교차로에서 GPS 방향이 흔들릴 때 카메라가 홱 돌지 않도록 부드럽게 따라갑니다 */
-  function carSmoothTurn(prev, next){
+  /* 교차로에서 GPS 방향이 흔들릴 때 카메라가 홱 돌지 않도록 부드럽게 따라갑니다.
+     2026-12-12 — 좌우 흔들림 제거: 4° 미만은 무시(데드밴드), 각도는 최단경로로 0.2 계수 저역필터 */
+  function carSmoothTurn(prev, next, k){
     if (prev == null || isNaN(prev)) return next;
     if (next == null || isNaN(next)) return prev;
     var d = ((next - prev + 540) % 360) - 180;
-    if (Math.abs(d) > 80) d = d > 0 ? 80 : -80;
-    return (prev + d * (Math.abs(d) < 5 ? 1 : 0.55) + 360) % 360;
+    if (Math.abs(d) < 4) return prev;                  /* 자이로·GPS 미세 떨림은 버립니다 */
+    if (Math.abs(d) > 65) d = d > 0 ? 65 : -65;        /* 급회전도 한 번에 꺾지 않고 */
+    return (prev + d * (k == null ? 0.22 : k) + 360) % 360;
   }
   function carPaint(){
     var c = SAT.car, b = carEl('satCarBtn');
@@ -12082,6 +12127,159 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       if (eta) eta.hidden = true;
     }
     driveHud();
+    try { if (ROUTE.on) carRouteTrack(f); } catch (e){}
+  }
+  /* ══════════ 🧭 도착지 경로 안내 (OSRM 실제 도로 · 네온 라인 · 회전 안내) ══════════ */
+  var ROUTE = { on:false, coords:[], cum:[], total:0, dur:0, steps:[], marks:[], dest:null,
+                remain:0, remainMin:0, straight:false };
+  function carRouteFmt(m){
+    m = Number(m) || 0;
+    return m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + ' km' : Math.round(m / 10) * 10 + ' m';
+  }
+  function carRouteAddLayers(){
+    var m = SAT.map; if (!m || !SAT.ready) return;
+    try {
+      if (!m.getSource('car-route')){
+        m.addSource('car-route', { type:'geojson', data:{ type:'FeatureCollection', features:[] } });
+        m.addLayer({ id:'car-route-case', type:'line', source:'car-route',
+          layout:{ 'line-cap':'round', 'line-join':'round' },
+          paint:{ 'line-color':'#031018', 'line-width':11, 'line-opacity':0.5 } });
+        m.addLayer({ id:'car-route-glow', type:'line', source:'car-route',
+          layout:{ 'line-cap':'round', 'line-join':'round' },
+          paint:{ 'line-color':'#0EA5E9', 'line-width':14, 'line-opacity':0.35, 'line-blur':8 } });
+        m.addLayer({ id:'car-route', type:'line', source:'car-route',
+          layout:{ 'line-cap':'round', 'line-join':'round' },
+          paint:{ 'line-color':'#7DF3E8', 'line-width':6, 'line-opacity':0.96 } });
+        m.addLayer({ id:'car-route-core', type:'line', source:'car-route',
+          layout:{ 'line-cap':'round', 'line-join':'round' },
+          paint:{ 'line-color':'#FFFFFF', 'line-width':2, 'line-opacity':0.75 } });
+      }
+    } catch (e){}
+  }
+  function carRouteDraw(){
+    var m = SAT.map; if (!m || !SAT.ready) return;
+    carRouteAddLayers();
+    var src = m.getSource('car-route'); if (!src) return;
+    var coords = ROUTE.coords && ROUTE.coords.length > 1 ? ROUTE.coords : [];
+    try {
+      src.setData({ type:'FeatureCollection', features: coords.length ? [{ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates: coords } }] : [] });
+    } catch (e){}
+  }
+  function carRouteOff(){
+    ROUTE.on = false; ROUTE.coords = []; ROUTE.steps = []; ROUTE.marks = []; ROUTE.dest = null;
+    carRouteDraw();
+    var off = carEl('carRouteOff'); if (off) off.hidden = true;
+    var row = carEl('carTurnRow'); if (row) row.hidden = true;
+    var dst = carEl('carDst'); if (dst) dst.hidden = true;
+    var eta = carEl('carEta'); if (eta) eta.hidden = true;
+    toast('🧭 안내를 껐습니다');
+  }
+  function carTurnText(st){
+    if (!st) return '경로를 따라 주행하세요';
+    var mn = st.maneuver || {}, type = String(mn.type || ''), mod = String(mn.modifier || '');
+    var road = st.name ? ' · ' + st.name : '';
+    if (type === 'arrive') return '도착';
+    if (type === 'depart') return '출발' + road;
+    var mv = '';
+    if (/left/.test(mod)) mv = /slight/.test(mod) ? '살짝 좌회전' : /sharp/.test(mod) ? '급좌회전' : '좌회전';
+    else if (/right/.test(mod)) mv = /slight/.test(mod) ? '살짝 우회전' : /sharp/.test(mod) ? '급우회전' : '우회전';
+    else if (type === 'roundabout') mv = '회전교차로';
+    else if (type === 'merge') mv = '합류';
+    else if (type === 'fork') mv = '갈림길';
+    else mv = '직진';
+    return mv + road;
+  }
+  function carRouteStart(q){
+    q = String(q == null ? '' : q).trim();
+    var inp = carEl('carDest');
+    if (!q && inp) q = String(inp.value || '').trim();
+    if (!q){ toast('도착지를 입력해 주세요', true); if (inp) try { inp.focus(); } catch (e){}; return; }
+    if (!SAT.car.on) carStart();
+    if (inp && !inp.value) inp.value = q;
+    toast('🧭 ' + q + ' 경로를 찾는 중…');
+    var f0 = SAT.car.last;
+    satResolve(q).then(function(r){
+      if (!r || r.lat == null){ toast('도착지를 찾지 못했습니다 · 주소를 더 자세히 적어 주세요', true); return; }
+      var f = (SAT.car.last || f0 || { lat:r.lat, lng:r.lng });
+      ROUTE.dest = { label:q, lat:Number(r.lat), lng:Number(r.lng) };
+      var url = 'https://router.project-osrm.org/route/v1/driving/' +
+        Number(f.lng).toFixed(6) + ',' + Number(f.lat).toFixed(6) + ';' +
+        Number(r.lng).toFixed(6) + ',' + Number(r.lat).toFixed(6) +
+        '?overview=full&geometries=geojson&steps=true';
+      return fetch(url, { cache:'no-store' }).then(function(res){ return res.json(); }).then(function(d){
+        if (!d || d.code !== 'Ok' || !d.routes || !d.routes.length) throw new Error('no route');
+        var rt = d.routes[0];
+        ROUTE.coords = (rt.geometry && rt.geometry.coordinates) || [];
+        if (ROUTE.coords.length < 2) throw new Error('no geometry');
+        ROUTE.total = Number(rt.distance) || 0;
+        ROUTE.dur = Number(rt.duration) || 0;
+        ROUTE.steps = (rt.legs && rt.legs[0] && rt.legs[0].steps) || [];
+        var acc = 0;
+        ROUTE.marks = ROUTE.steps.map(function(st){ var o = { begin:acc, end:acc + (Number(st.distance) || 0), st:st }; acc += Number(st.distance) || 0; return o; });
+        ROUTE.cum = [0];
+        for (var i = 1; i < ROUTE.coords.length; i++){
+          ROUTE.cum.push(ROUTE.cum[i - 1] + gpsMeters({ lat:ROUTE.coords[i-1][1], lng:ROUTE.coords[i-1][0] },
+                                                      { lat:ROUTE.coords[i][1], lng:ROUTE.coords[i][0] }));
+        }
+        ROUTE.on = true; ROUTE.straight = false;
+        carRouteDraw();
+        var off = carEl('carRouteOff'); if (off) off.hidden = false;
+        var row = carEl('carTurnRow'); if (row) row.hidden = false;
+        satApplyTarget({ label:q, addr:q, lat:Number(r.lat), lng:Number(r.lng), tag:'DEST' });
+        toast('🧭 ' + q + ' · ' + carRouteFmt(ROUTE.total) + ' · 약 ' + Math.max(1, Math.round(ROUTE.dur / 60)) + '분');
+        if (SAT.car.last) carRouteTrack(SAT.car.last);
+      });
+    }).catch(function(e){
+      /* OSRM 이 막히면 직선 보조 안내 */
+      var f = SAT.car.last;
+      if (f && ROUTE.dest){
+        ROUTE.coords = [[Number(f.lng), Number(f.lat)], [ROUTE.dest.lng, ROUTE.dest.lat]];
+        ROUTE.total = gpsMeters(f, { lat:ROUTE.dest.lat, lng:ROUTE.dest.lng });
+        ROUTE.dur = ROUTE.total / 11.1;
+        ROUTE.steps = []; ROUTE.marks = []; ROUTE.cum = [0, ROUTE.total];
+        ROUTE.on = true; ROUTE.straight = true;
+        carRouteDraw();
+        var off = carEl('carRouteOff'); if (off) off.hidden = false;
+        var row = carEl('carTurnRow'); if (row) row.hidden = false;
+        toast('도로 경로를 받지 못했습니다 · 직선 안내로 표시합니다', true);
+      } else {
+        toast('경로를 찾지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true);
+      }
+      try { window.__ceoErrs.push('route: ' + String((e && e.message) || e)); } catch (x){}
+    });
+  }
+  /* 차 위치 → 경로 위 가장 가까운 점, 남은 거리·시간, 다음 회전 */
+  function carRouteTrack(f){
+    if (!ROUTE.on || !ROUTE.coords || ROUTE.coords.length < 2 || !f) return;
+    var best = 0, bestD = 1e9, i;
+    for (i = 0; i < ROUTE.coords.length; i++){
+      var d = gpsMeters(f, { lat:ROUTE.coords[i][1], lng:ROUTE.coords[i][0] });
+      if (d < bestD){ bestD = d; best = i; }
+    }
+    var traveled = (ROUTE.cum && ROUTE.cum[best]) || 0;
+    var remain = Math.max(0, ROUTE.total - traveled);
+    ROUTE.remain = remain;
+    ROUTE.remainMin = ROUTE.total > 0 ? ROUTE.dur * (remain / ROUTE.total) : 0;
+    var dst = carEl('carDst'), eta = carEl('carEta');
+    if (dst){ dst.hidden = false; }
+    satSetText('carDstKm', carRouteFmt(remain));
+    if (eta){ eta.hidden = false; satSetText('carEtaT', hhmm(Date.now() + ROUTE.remainMin * 1000)); }
+    var rem = carEl('carRem');
+    if (rem) rem.textContent = carRouteFmt(remain) + ' · ' + Math.max(1, Math.round(ROUTE.remainMin / 60)) + '분';
+    var tn = carEl('carTurn');
+    if (tn){
+      if (ROUTE.straight){ tn.textContent = '직선 안내 · ' + (ROUTE.dest ? ROUTE.dest.label : '') + ' 방향'; }
+      else if (ROUTE.marks && ROUTE.marks.length){
+        /* 다음에 할 동작(회전)을 미리 알려 줍니다 — 출발 단계가 아니라 */
+        var nxt = null;
+        for (i = 0; i < ROUTE.marks.length; i++){
+          if (ROUTE.marks[i].begin > traveled + 4){ nxt = ROUTE.marks[i]; break; }
+        }
+        if (!nxt) nxt = ROUTE.marks[ROUTE.marks.length - 1];
+        var ahead = Math.max(0, nxt.begin - traveled);
+        tn.textContent = (ahead > 8 ? carRouteFmt(ahead) + ' 앞 ' : '지금 ') + carTurnText(nxt.st);
+      } else tn.textContent = '경로를 따라 주행하세요';
+    }
   }
   function carRender(){
     var c = SAT.car, mk = carEl('satCar'), m = SAT.map;
@@ -12165,7 +12363,11 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
       var d0 = gpsMeters(c.prev, cur);
       if (d0 > 1.2 && d0 < 400) c.trip = (c.trip || 0) + d0;
       if (spd == null) spd = d0 / dt;
-      if (hdg == null && d0 > 2.0) hdg = gpsBearing(c.prev, cur);
+      /* 정차·저속(5m 미만 이동 또는 1.5m/s 미만)에서는 방향을 새로 잡지 않습니다 —
+         서 있을 때 GPS 방향이 튀어 차와 지도가 좌우로 흔들리는 것을 막습니다. */
+      var still = (d0 < 5) || (spd != null && spd < 1.5);
+      if (still) hdg = null;
+      else if (hdg == null) hdg = gpsBearing(c.prev, cur);
     }
     if (spd != null && (spd < 0 || spd > 73)) spd = (c.last && c.last.speed != null) ? c.last.speed : 0;  /* 튀는 값 무시 */
     c.smooth = carSmoothTurn(c.smooth, hdg);
@@ -14250,6 +14452,8 @@ var BP = (function(){
   /* ── 🛰️ 주행 중 남은 거리 · 방향 · 도착지 주변 추천 ── */
   function driveHud(){
     var box = satEl('satDrive'); if (!box) return;
+    /* 경로 안내 중에는 계기판이 같은 정보를 더 정확히 보여 주므로 큰 카드는 접습니다 */
+    if (typeof ROUTE !== 'undefined' && ROUTE && ROUTE.on){ box.hidden = true; return; }
     var g = SAT.gps, t = SAT.target;
     var pos = (g && g.on && g.last) ? g.last : (SAT.car && SAT.car.on && SAT.car.last ? SAT.car.last : null);
     if (!pos || !t || t.lat == null || t.lng == null){ box.hidden = true; return; }
@@ -15860,6 +16064,7 @@ var BP = (function(){
         carStart: carStart, carStop: carStop, carDemo: carDemoStart, carFollow: carFollow,
         carState: function(){ return SAT.car; }, carHud: carHud,
         roadview: rvOpen, rvCoords: rvCoords, carZoom: carZoom,
+        carRoute: carRouteStart, carRouteOff: carRouteOff, route: function(){ return ROUTE; },
         cardOpen: cardOpen, cardClose: cardClose, cardSave: cardSave, cardListLoad: cardListLoad,
         cardList: function(){ return CARD.list; },
         cardBox: function(u){ return cardAutoBox(u); },
