@@ -18,6 +18,7 @@
     { t: '오늘 할 일 3가지', q: '오늘 대표님이 먼저 할 일 3가지를 순서대로 정해 줘.' },
     { t: '홍보 문구 3개', q: '라노 그룹 4개 사업 홍보 문구를 채널별로 3개 써 줘.' },
     { t: '부동산 사업부 열기', q: '부동산 사업부 사무실 열어 줘' },
+    { t: '📲 어플 다운로드', install: true },
     { t: '🧠 교육함', brain: true },
     { t: '✏️ 가르치기', teach: true }
   ];
@@ -152,6 +153,7 @@
           '<span class="lpk-logo" aria-hidden="true">🌿</span>' +
           '<span class="lpk-t"><b>LLANO AI</b><i>대표님 전용 비서실 · 자연</i></span>' +
           '<span class="lpk-stat" id="lpkStat"><i></i>온라인</span>' +
+          '<button class="lpk-hb" id="lpkInstall" type="button" title="📲 어플 다운로드 — 홈 화면에 앱으로 설치" aria-label="어플 다운로드">📲</button>' +
           '<button class="lpk-hb" id="lpkBrainBtn" type="button" title="🧠 회사 지식 교육함" aria-label="회사 지식 교육함">🧠</button>' +
           '<button class="lpk-hb" id="lpkClose" type="button" title="닫기" aria-label="닫기">✕</button>' +
         '</header>' +
@@ -434,6 +436,18 @@
     S.greeted = true;
   }
 
+  /* 📲 어플 다운로드 — 관제실이 이미 받아 둔 설치 창(beforeinstallprompt·안내 모달)을
+     같은 손짓(사용자 제스처) 안에서 눌러 줍니다. 그래야 브라우저가 설치 창을 띄웁니다. */
+  function installApp() {
+    var hit = false;
+    try {
+      var b = $('btnInstall') || $('btnInstall2') || $('btnInstallLock') || $('btnInstallNow');
+      if (b) { b.click(); hit = true; }
+    } catch (e) { hit = false; }
+    setTimeout(close, 160);
+    if (!hit) toast('브라우저 메뉴 ⋮ → 「앱 설치」 또는 「홈 화면에 추가」를 눌러 주세요');
+  }
+
   function openBrain(force) {
     S.brainOpen = true;
     var p = $('lpkBrain'); if (p) p.hidden = false;
@@ -525,7 +539,8 @@
       if (chip) {
         var c = CHIPS[Number(chip.getAttribute('data-chip'))];
         if (c) {
-          if (c.brain) openBrain(false);
+          if (c.install) installApp();
+          else if (c.brain) openBrain(false);
           else if (c.teach) { var ta = $('lpkText'); if (ta) { ta.value = '앞으로 이렇게 해: '; ta.focus(); autoGrow(ta); } }
           else send(c.q);
         }
@@ -536,6 +551,7 @@
     });
 
     var cl = $('lpkClose'); if (cl) cl.addEventListener('click', close);
+    var inb = $('lpkInstall'); if (inb) inb.addEventListener('click', installApp);
     var bb = $('lpkBrainBtn'); if (bb) bb.addEventListener('click', function () { if (S.brainOpen) closeBrain(); else openBrain(false); });
     var bc = $('lpkBrainClose'); if (bc) bc.addEventListener('click', closeBrain);
     var bs = $('lpkBSave'); if (bs) bs.addEventListener('click', learnAdd);
@@ -564,6 +580,7 @@
     });
 
     var fab = $('lpkFab'); if (fab) fab.addEventListener('click', function (ev) { ev.preventDefault(); open(); });
+    var tb = $('lpkTopBar'); if (tb) tb.addEventListener('click', function (ev) { ev.preventDefault(); open(); });
 
     document.addEventListener('click', function (ev) {
       var t = ev.target;
@@ -576,6 +593,22 @@
   /* ── 진입점 주입 — 헤더 · 하단 메뉴(dock) ─────────────────── */
   function injectEntries() {
     try {
+      /* 2026-12-13 대표님 — "상황실 제일 위에다가 링크를 클릭할 수 있도록"
+         관제실 머리띠 바로 위, 화면 맨 위에 한 줄 링크 막대를 둡니다. */
+      var hd = document.querySelector('header.top');
+      if (hd && hd.parentNode && !$('lpkTopBar')) {
+        var bar = document.createElement('button');
+        bar.type = 'button';
+        bar.id = 'lpkTopBar';
+        bar.className = 'lpk-topbar';
+        bar.setAttribute('data-act', 'lpk');
+        bar.setAttribute('aria-label', '라노 AI 비서실 열기 — 피클형 대화와 영구 교육');
+        bar.title = '라노 AI 비서실 — 누르면 대화·교육·지휘 창이 열립니다';
+        bar.innerHTML = '<span class="tb-ic" aria-hidden="true">💬</span>' +
+          '<span class="tb-tx"><b>라노 AI 비서실</b><i>피클보다 완벽한 우리 회사 전용 비서 — 눌러서 대화 · 가르치기</i></span>' +
+          '<span class="tb-go">열기 ›</span>';
+        hd.parentNode.insertBefore(bar, hd);
+      }
       var hb = document.querySelector('header.top .hbtns');
       if (hb && !$('btnPickleTop')) {
         var b = document.createElement('button');
@@ -611,7 +644,7 @@
   }
 
   window.LLANO_PICKLE = {
-    open: open, close: close, toggle: toggle, openBrain: openBrain,
+    open: open, close: close, toggle: toggle, openBrain: openBrain, install: installApp,
     reload: function () { S.loaded = false; return loadBrain(true); },
     state: function () { return { open: S.open, brain: S.brainOpen, rules: S.count }; }
   };

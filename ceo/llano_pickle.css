@@ -246,3 +246,32 @@ header.top .hbtns .lpkbtn .vl{display:none}
   width:124px;padding:7px 9px;border-radius:9px;border:1px solid #CFDDE8 !important;font:inherit;font-size:12px;
   background:#fff !important;background-image:none !important;color:#0C1B2A !important;-webkit-text-fill-color:#0C1B2A
 }
+
+/* ══ 2026-12-13 대표님 — 화면 맨 위 「라노 AI 비서실」 한 줄 링크 막대 ══ */
+.lpk-topbar{
+  display:flex;align-items:center;gap:9px;width:100%;padding:7px 14px;cursor:pointer;font:inherit;
+  border:0;border-bottom:1px solid rgba(193,148,35,.35);position:relative;z-index:120;
+  background:linear-gradient(90deg,#08301F,#0D5B41 42%,#123F2E 72%,#3B2C08);
+  color:#EAFBF4;text-align:left;-webkit-tap-highlight-color:transparent
+}
+.lpk-topbar:hover{filter:brightness(1.1)}
+.lpk-topbar:active{transform:translateY(1px)}
+.lpk-topbar .tb-ic{
+  width:24px;height:24px;flex:none;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;
+  background:radial-gradient(circle at 30% 25%,#5EE7B2,#0E9F6E 70%);color:#04120E;box-shadow:0 0 12px -4px rgba(52,211,153,.8)
+}
+.lpk-topbar .tb-tx{display:flex;align-items:baseline;gap:9px;min-width:0;flex:1}
+.lpk-topbar .tb-tx b{font-size:12.5px;font-weight:900;letter-spacing:-.01em;color:#F6FFFB;white-space:nowrap}
+.lpk-topbar .tb-tx i{font-style:normal;font-size:11px;color:#A8E7CB;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpk-topbar .tb-go{
+  flex:none;font-size:11px;font-weight:900;color:#0B1F17;padding:3px 10px;border-radius:999px;
+  background:linear-gradient(135deg,#F4D27A,#C19423);box-shadow:0 2px 8px -4px rgba(193,148,35,.9)
+}
+@media(max-width:640px){
+  .lpk-topbar{padding:6px 10px;gap:7px}
+  .lpk-topbar .tb-tx i{display:none}
+  .lpk-topbar .tb-tx b{font-size:12px}
+}
+/* 어플 다운로드 칩 */
+.lpk-chip.install{color:#0B3A2C;background:#E7FBF0;border-color:#A9DFC6;font-weight:900}
+.lpk-chip.install:hover{background:#D5F6E6}
