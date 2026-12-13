@@ -13,6 +13,7 @@
 <meta name="application-name" content="라노 관제실">
 <title>라노 관제실</title>
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="org_3d.css?v=1">
 <link rel="icon" href="./icons/icon-192.png?v=6" sizes="192x192">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6">
 <script>/* v14 — 지난번에 고른 화면 크기를 첫 그림 전에 먼저 적용(깜빡임 없이) */try{var z=Number(localStorage.getItem('ceo.zoom.v2'));if(!(z>0))z=(localStorage.getItem('ceo.zoom.v1')==='1')?1.25:1;if(z!==1){document.documentElement.style.zoom=String(z);if(z>1)document.documentElement.classList.add('zoomed');}}catch(e){}</script>
@@ -5158,6 +5159,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
     <button class="pbtab" data-act="cardopen" type="button" aria-label="전화번호부 열기"
             title="📇 전화번호부 — 명함을 찍어 바로 등록하고, 한 번 눌러 전화">📇 전화번호부<span class="b zero" id="b-cards">0</span></button>
     <button class="on" data-act="tab" data-tab="home" role="tab">관제</button>
+    <button class="ogtab" data-act="tab" data-tab="org" role="tab">🏢 조직도</button>
     <button class="mntab" data-act="tab" data-tab="money" role="tab">💰 수익·제작실</button>
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
@@ -5657,6 +5659,13 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
        결과물이 그 자리에서 촥 만들어지는 원클릭 원스톱 툴.”
      · 1단계 선택 → 버튼 1개 → 결과물 즉시 생성·복사. 개발 용어·설명서 없이.
      · 이 방은 다른 방(관제·자료함·영수증·설계도)과 겹치지 않는 독립 id(mn*)만 씁니다. -->
+  <!-- ══════════ 🏢 라노 그룹 24시간 AI 조직도 · 3D 입체 로고 · 나눔 원장 (2026-12-13) ══════════
+     · 실제 모듈: ceo/org_3d.js · ceo/org_3d.css (독립 파일 — 이 파일은 불러오기만 합니다)
+     · 임동호 대표님 → 자연(총괄 비서실장) → 7개 전담 사업부 + 공익 기부 적립판 -->
+  <section data-panel="org" id="orgPanel" hidden>
+    <div id="orgRoot"></div>
+  </section>
+
   <section data-panel="money" id="moneyPanel" hidden>
     <div class="mnhd">
       <h2>💰 수익 시스템 · 원클릭 제작실<em>MONEY ROOM</em></h2>
@@ -7400,6 +7409,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
 
 <script src="qrcode.js?v=1"></script>
 <script src="coupon_card.js?v=1"></script>
+<script src="org_3d.js?v=1"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
    라노 CEO 관제실 — 모션 관제 · 운전 음성 비서 · 관리자 모드 (2026-12-10)
@@ -7906,7 +7916,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
     document.body.classList.add('authed');
     document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
-    showTab(['home','money','orders','bookings','shop','vault','blueprint','links','vip','bills'].indexOf(h) >= 0 ? h : 'home');
+    showTab(['home','org','money','orders','bookings','shop','vault','blueprint','links','vip','bills'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
     refresh(true);
     checkSites();
@@ -7990,6 +8000,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
     if (name === 'bills'){ try { billPaint(); } catch (e){ /* 무시 */ } }
     if (name === 'receipts'){ try { rcLoad(false); } catch (e){ /* 무시 */ } }
     if (name === 'money'){ try { MN.onShow(); } catch (e){ /* 무시 */ } }
+    if (name === 'org'){ try { if (window.ORG) window.ORG.onShow(); } catch (e) { /* 무시 */ } }
     if (name === 'vip') { try { vipFormPaint(); setTimeout(function(){ if (authed){ if (!VIP.checked) vipAdminCheck(); vipLoad(); } }, 160); } catch (e) { /* 무시 */ } }
     $$('[data-panel]').forEach(function(p){ p.hidden = p.dataset.panel !== name; });
     if (name === 'blueprint'){ try { BP.onShow(); } catch (e) { try { console.warn('bp', e); } catch (x){} } }
@@ -8618,6 +8629,8 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
     $('#p-sol').textContent = num(m.soldout || 0);
     $('#p-hid').textContent = num(m.hidden || 0);
     $('#todaySub').textContent = S.today ? (S.today.replace(/-/g, '.') + ' (' + weekday(S.today) + ') 기준') : '';
+    /* 🏢 조직도·나눔 원장 — 이번 달 3사 실제 승인 매출을 그대로 넘깁니다 */
+    try { if (window.ORG) window.ORG.setRevenue(S); } catch (e) { /* 무시 */ }
   }
 
   function stChip(s){
@@ -12281,6 +12294,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
       var views = [
         [/(명운사주|사주)/, 'orders', '명운사주 주문·접수 화면 열었어요.'],
         [/(수익 ?제작|제작실|쇼츠|만화 ?쇼츠)/, 'money', '수익·제작실 열었어요.'],
+        [/(조직도|부서|기부|나눔|직원)/, 'org', '라노 그룹 24시간 조직도 열었어요.'],
         [/(매출|수익|실적)/, 'revenue', '3사 통합 매출 화면 열었어요.'],
         [/(주문|접수|신규 ?건)/, 'orders', '주문·접수 화면 열었어요.'],
         [/(예약|상담 ?표)/, 'bookings', '1:1 예약표 열었어요.'],
@@ -14693,6 +14707,8 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
       sub:'소싱 · 시세 · 백데이터 · 벤치마킹 · 보고서 PDF — 근거로 읽고 쓰는 자료' }
   ];
   var VMAP = {
+    /* 🔒 비공개 백업 — 프로그램·셋업 파일 섹터 */
+    'backup-private':      ['common', 'ops',   'prog'],
     /* 🏢 라노 부동산 */
     'sector-llano':        ['llano',  'ops',   'prog'],
     'realestate-pdf':      ['llano',  'info',  'data'],
@@ -14741,7 +14757,63 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
     'saju-doctor-v1':      ['saju',   'info',  'data'],
     /* 📘 2026-12-13 전 사업 제작 레시피·기술 자산 백서 — 셋업·복제에 그대로 쓰는 프로그램 섹터 */
     'tech-asset-whitepaper-v1': ['common', 'ops', 'prog']
-  };
+  }
+  /* ══════════ 🔒 비공개 백업 자료 (2026-12-13 대표님 지시) ══════════
+     · 서버가 내려주는 자료 목록 맨 앞에 화면에서만 합칩니다(서버 번들 수정 없음).
+     · 저장소·파일 수·보안 검사 결과는 실제 백업 결과(2026-12-13 12:30 KST) 그대로입니다. */
+  var VLOCAL = [{
+    id: 'backup-private',
+    title: '🔒 전 사업 소스 코드 GitHub 비공개 백업 (306개 파일 · 51.6MB)',
+    summary: '명운사주 · 달결(한/일) · 세이지 · 라노마켓 · llano-api 5개 폴더의 소스 원본을 비공개 저장소에 보관했습니다. 비밀키와 개인정보는 빼고 올렸습니다.',
+    badge: '비공개 백업',
+    tone: 'gold',
+    flag: '대표님 GitHub 로그인 시 열람',
+    date: '2026-12-13',
+    tags: ['GitHub Private', '306개 파일', 'bundle', '복원', '보안 검사 0건'],
+    links: [{ label: '비공개 저장소 열기', href: 'https://github.com/djh22321-eng/llano-group-private-backup' }],
+    copy: [
+      { label: '복원 명령 복사',
+        text: 'git clone https://github.com/djh22321-eng/llano-group-private-backup.git' + '\n' +
+              '# 이 컴퓨터에 있는 bundle 파일로 복원할 때' + '\n' +
+              'git clone work/llano-group-private-backup-20261213.bundle llano-backup' },
+      { label: 'ZIP 내려받기 안내 복사',
+        text: 'GitHub 웹에서 저장소를 연 뒤 <> Code → Download ZIP 을 누르면 전체 소스를 ZIP 한 개로 받을 수 있습니다. (대표님 계정 로그인 필요)' }
+    ],
+    html: '' +
+      '<h4>① 저장소</h4>' +
+      '<table class="vt"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>' +
+      '<tr><td>주소</td><td>github.com/djh22321-eng/llano-group-private-backup</td></tr>' +
+      '<tr><td>공개 범위</td><td><b>비공개(Private)</b> — 대표님 GitHub 계정으로 로그인해야 열립니다</td></tr>' +
+      '<tr><td>파일 수</td><td><b>306개</b> (README · .gitignore 포함)</td></tr>' +
+      '<tr><td>백업 기준</td><td>2026-12-13 12:30 (KST)</td></tr>' +
+      '<tr><td>이 컴퓨터 원본</td><td>work/llano-group-private-backup-20261213.bundle (51.6MB)</td></tr>' +
+      '</tbody></table>' +
+      '<h4>② 담긴 5개 폴더</h4>' +
+      '<table class="vt"><thead><tr><th>폴더</th><th>사업</th><th>내용</th></tr></thead><tbody>' +
+      '<tr><td>saju/</td><td>명운사주</td><td>사이트 본체 index.html · assets(사진·영상) · PWA · 쿠폰 모듈</td></tr>' +
+      '<tr><td>dalkyeol/</td><td>달결 (한국·일본)</td><td>한국판 + ja/ 일본판(약관·특상법 표기) · css · js(사주 엔진·룸·관리자)</td></tr>' +
+      '<tr><td>sage-brain/</td><td>세이지 3D 두뇌</td><td>index.html · app/brain/engine.js · 데이터센터 배경</td></tr>' +
+      '<tr><td>llanomarket/</td><td>라노마켓</td><td>index.html · 로고 · shop(상품·카탈로그·AI 비서) · 아이콘·PWA·sitemap</td></tr>' +
+      '<tr><td>llano-api/</td><td>통합 API Worker</td><td>worker.js(약 790KB) · wrangler.toml · 운영 문서 · 패치 이력 28건 · 배포 스크립트</td></tr>' +
+      '</tbody></table>' +
+      '<h4>③ 보안상 일부러 뺀 것</h4>' +
+      '<p>아래는 <b>비밀 값·개인정보</b>라서 저장소에 넣지 않았습니다. 운영 환경(Cloudflare Secret·KV)에는 그대로 있습니다.</p>' +
+      '<ul>' +
+      '<li>개인정보 암호화 키 · KV ID · 입금 웹훅 시크릿 (.pii_key, .kv_id, .deposit_webhook_secret.txt)</li>' +
+      '<li>관제실 자료함·영수증 데이터 (vault_data.js, receipts_data.js — 고객·거래 정보 포함)</li>' +
+      '<li>worker.js 백업본 약 50개 · QA 산출물 · 테스트 스크립트</li>' +
+      '<li>saju/index.html 대표 계정의 <b>비밀번호 해시만</b> 가림(__REDACTED_ON_BACKUP__) · llano-api 문서의 KV 네임스페이스 ID 가림</li>' +
+      '</ul>' +
+      '<p>시크릿 검사 결과 — API 키 패턴 0건 · 키·인증서 파일 0건 · 주민등록번호 패턴 0건 · 실제 휴대폰번호 0건.</p>' +
+      '<h4>④ 복원 방법</h4>' +
+      '<ul>' +
+      '<li><b>saju · dalkyeol · llanomarket</b> — 정적 사이트이므로 Cloudflare Pages나 GitHub Pages에 그대로 올리면 됩니다.</li>' +
+      '<li><b>llano-api</b> — wrangler.toml 의 kv_namespaces.id 를 실제 KV ID 로 바꾸고, 비밀 값(OPENAI_API_KEY, ADMIN_PIN, SHOP_PIN, PII_ENCRYPTION_KEY, DATA_GO_KR_KEY, ADDR_KEY, VWORLD_KEY, ELEVENLABS_API_KEY, DEPOSIT_WEBHOOK_SECRET, MADANGS_KEY)을 등록한 뒤 npx wrangler deploy.</li>' +
+      '<li><b>대표 계정</b> — saju/index.html 의 pwHash 를 새 비밀번호 해시로 바꿔야 로그인됩니다(사이트 안의 mysHash() 사용).</li>' +
+      '</ul>' +
+      '<p class="vnote">복원 명령과 ZIP 내려받기 안내는 위 <b>복사</b> 버튼으로 그대로 가져갈 수 있습니다.</p>'
+  }];
+;
   function vHomeOf(d){
     var m = VMAP[d.id];
     if (m) return m[0];
@@ -14826,6 +14898,14 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
       var v = (d && d.vault) || null;
       if (!v || !(v.docs || []).length) throw new Error('자료 목록이 비어 있습니다');
       VDATA = v; VKEY = vB64(v.key);
+      /* 🔒 2026-12-13 비공개 백업 — 서버 자료 앞에 화면에서만 합칩니다 */
+      try {
+        var have = {};
+        (VDATA.docs || []).forEach(function(x){ have[x.id] = 1; });
+        for (var li = VLOCAL.length - 1; li >= 0; li--){
+          if (!have[VLOCAL[li].id]) VDATA.docs.unshift(VLOCAL[li]);
+        }
+      } catch (e) { /* 합치기 실패해도 나머지 자료는 그대로 */ }
       if (ld) ld.hidden = true;
       vaultPaint();
     }).catch(function(e){
@@ -17120,6 +17200,7 @@ var BP = (function(){
       setTimeout(function(){ var el = sel ? document.querySelector(sel) : null; if (el){ try { el.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){} } if (after) after(); }, 170);
     }
     if (v === 'revenue' || v === 'sales' || v === '매출' || v === 'summary'){ go('home', '#hubCard'); return '3사 통합 매출·주문 화면'; }
+    if (v === 'org' || v === '조직도' || v === '부서' || v === '기부' || v === '나눔'){ go('org', '#orgRoot'); return '라노 그룹 24시간 조직도'; }
     if (v === 'money' || v === '수익제작' || v === '수익제작실' || v === '제작실' || v === '쇼츠'){ go('money', '#mnCards'); return '수익·제작실'; }
     if (v === 'orders' || v === '주문' || v === '접수'){ go('orders', '#q-llano'); return '주문·접수 화면'; }
     if (v === 'bookings' || v === '예약'){ go('bookings', '#bkList'); return '1:1 예약표'; }

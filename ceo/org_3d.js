@@ -1,0 +1,839 @@
+/* ═══════════════════════════════════════════════════════════════════
+   🏢 라노 그룹 — 3D 입체 명함 로고 · 24시간 AI 조직도 · 공익 기부 나눔 원장
+   독립 모듈 (2026-12-13). ceo/index.html 은 이 파일을 불러오기만 합니다.
+
+   · 3D 로고: 실제 명함 로고(assets/llano_logo_v4_h.svg)를 마스크로 쓰고
+     3D CSS 압출 레이어 + 금속 그라데이션 + 광택 스윕으로 입체 회전.
+     (Canvas/WebGL 없이도 브라우저의 진짜 3D 변환으로 돌아갑니다)
+   · 조직도: 임동호 대표님(CEO) → 자연(총괄 비서실장) → 7개 전담 사업부
+   · 부서 카드를 누르면 ① 임무 규칙(실제 등록된 자동 실행 주기)
+     ② 최근 실제 업무 기록 ③ 공익 기부 적립 내역이 열립니다.
+   · 정직 원칙: 업무 기록은 실제로 끝난 일만, 기부 적립은 실제 승인 매출만
+     기준으로 계산합니다. 매출이 0원이면 적립도 0원으로 그대로 보입니다.
+     실제 기부 집행은 대표님 승인 전에는 절대 일어나지 않습니다.
+   ═══════════════════════════════════════════════════════════════════ */
+(function(){
+  "use strict";
+
+  if (window.ORG) return;
+
+  var LOGO_SVG = "../assets/llano_logo_v4_h.svg";
+  var RATE = 0.01;                       /* 부서 수익의 1%를 나눔 적립 */
+  var MONTH = (function(){
+    try {
+      var s = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit' })
+        .format(new Date());            /* 예: 2026-12 */
+      return s;
+    } catch (e) { return ''; }
+  })();
+
+  /* ── 실제 매출 (index.html drawSites 가 넘겨줍니다) ── */
+  var REV = { ok:false, at:null, llano:0, saju:0, shop:0, monthNet:0, today:0 };
+
+  /* ── 부서 자료 ─────────────────────────────────────────────────────
+     rules : 실제로 등록되어 도는 자동 실행 주기 (scheduled-actions 와 같은 값)
+     logs  : 실제로 끝난 업무만. 지어낸 기록 금지.
+     ──────────────────────────────────────────────────────────────── */
+  var DEPTS = [
+    {
+      id:'re', em:'🏠', name:'부동산·NPL 사업부', en:'REAL ESTATE · NPL',
+      lead:'하은', role:'사업부 팀장', tone:'#0E86C8', rev:'llano', state:'live',
+      mission:'서울·인천·경기 저평가·경매·NPL 탐색 · 권리분석 리포트 · 토지·세금 기장',
+      rules:[
+        { when:'매일 09:30 · 18:30', at:[[9,30],[18,30]], what:'수도권 저평가·경매·공매·NPL 매물 탐색 → 투자금·예상수익률·보수적 마지노선 입찰가 계산', note:'등록된 예약 실행 · 결과는 부서 노트에 기록' },
+        { when:'주소 1건', at:null, what:'주소만 넣으면 권리분석·실거래·위성 줌인 A4 리포트', note:'llano.co.kr 원클릭 조회' }
+      ],
+      logs:[
+        { d:'2026-12-13', t:'09:30 회차 자동 탐색 완료', n:'수도권 물건 조사 실행·기록 (다음 회차 18:30)' },
+        { d:'2026-12-12', t:'오전 수도권 저평가·경매·NPL 물건 조사 → 프로그램 반영', n:'12-10·12-11 오전·저녁 회차도 같은 방식으로 3건씩 조사' },
+        { d:'2026-12-11', t:'리포트 ⑤ 「낙찰 후 실질 추가 부담금」 라이브', n:'입찰가 시뮬레이터 · 말소기준권리 소멸/인수 분리 · 7개 항목 · 세율 1.1·4.6·8%' },
+        { d:'2026-12-10', t:'세금 자동 기장(llano.co.kr/#taxbook) 공개', n:'간편장부 · 엑셀 붙여넣기 · 예상 세액 · PDF/CSV 출력' },
+        { d:'2026-12-05', t:'나주 회진리56 권리분석 오매칭 오류 규명 · 긴급 가드 배포', n:'다른 필지가 섞여 나오던 오류 차단' }
+      ]
+    },
+    {
+      id:'sage', em:'🔮', name:'세이지(SAGE) 사주 사업부', en:'SAJU · SAGE',
+      lead:'도윤', role:'사업부 팀장', tone:'#B45309', rev:'saju', state:'live',
+      mission:'명운사주 · 달결(한/일) 24시간 상담 · 5분 예약 알림 · 고전 명리 엔진 · 10인 AI 상담사',
+      rules:[
+        { when:'5분마다', at:null, intv:5, what:'명운사주 1:1 상담 예약 접수 감지 → 즉시 보고', note:'새 예약이 없으면 조용히 지나갑니다' },
+        { when:'24시간 상시', at:null, what:'AI 음성·문자 상담 (오행·8글자·12운성·대운/세운)', note:'명운사주 · 달결 한/일' },
+        { when:'매일 10:00 · 16:00', at:[[10,0],[16,0]], what:'신규 문의·예약 대기 점검', note:'비서실장 승인 카드로 보고' }
+      ],
+      logs:[
+        { d:'2026-12-13', t:'세이지(SAGE) 3D 두뇌 — 미니앱 등록 + sage-brain.pages.dev 라이브', n:'명운사주 「🧠 세이지」 · 달결 「세이지 / セージ」 연결' },
+        { d:'2026-12-13', t:'상담실 두뇌 HUD 연결', n:'선생님이 말할 때 2~3배 속도로 회전' },
+        { d:'2026-12-13', t:'12:25 예약 알림 5분 점검 회차 실행', n:'새 예약 없음' },
+        { d:'2026-12-11', t:'명리 실전강의 216/216편(102.5시간) · 지식카드 198장 배포', n:'6대 고전 · 12감별 체계 · 진태양시 경도 보정' },
+        { d:'2026-12-11', t:'10인 AI 상담사 + 전용 풀스크린 상담창', n:'시간권 쿠폰 5분 4,600원 · 3장 12,000원 · 5장 19,000원' }
+      ]
+    },
+    {
+      id:'market', em:'🛒', name:'라노마켓 커머스 사업부', en:'LLANO MARKET',
+      lead:'서아', role:'사업부 팀장', tone:'#EA580C', rev:'shop', state:'live',
+      mission:'오너클랜 실상품 소싱 · 주문·송장 · 10·16시 AI CS · 상품 진열',
+      rules:[
+        { when:'24시간 상시', at:null, what:'주문 접수 → 오너클랜 발주·송장 · 24시간 AI 쇼핑 비서 응대', note:'llanomarket.com' },
+        { when:'매일 19:00', at:[[19,0]], what:'퇴근·저녁 쇼핑 타깃 크로스 마케팅 회차', note:'홍보부와 함께 발행' },
+        { when:'매일 10:00 · 16:00', at:[[10,0],[16,0]], what:'신규 주문·문의 점검 (비서실장 보고)', note:'' }
+      ],
+      logs:[
+        { d:'2026-12-11', t:'공개 상품 42종 진열', n:'겨울·연말 20~40대 여성 신상품 18종 추가 · 평균 예상 마진 41.8% · 「무료」 0건' },
+        { d:'2026-12-10', t:'llanomarket.com HTTPS 정식 개통', n:'Cloudflare 존 + Pages + llano-api CORS · 만기 2027-12-10' },
+        { d:'2026-12-10', t:'Google Search Console · 네이버 서치어드바이저 등록', n:'사이트맵 27개 URL 제출' },
+        { d:'2026-12-10', t:'금장 QR 쿠폰 · 1회용 일련번호 추적', n:'주문 완료 시 자동 발급 · 사용 즉시 폐기 · 관제실에서 추적' },
+        { d:'2026-12-10', t:'오너클랜 위탁배송 실상품 10종 첫 진열', n:'배송비 포함 순마진 3,050~7,900원' }
+      ]
+    },
+    {
+      id:'promo', em:'🎬', name:'홍보·유튜브 제작부', en:'MEDIA · PROMOTION',
+      lead:'유진', role:'제작부 팀장', tone:'#7C3AED', rev:null, state:'live',
+      mission:'3사 크로스 마케팅 · 코믹 만화 쇼츠 · 유튜브·인스타·블로그 · 조회수 수익화',
+      rules:[
+        { when:'매일 09:00', at:[[9,0]], what:'라노 회차 — 종사자(공인중개사·경매/NPL) + 성인 일반 대량 노출', note:'' },
+        { when:'매일 13:00', at:[[13,0]], what:'명운사주 회차 — 20~40대 여성 집중 (인스타 릴스·쇼츠)', note:'' },
+        { when:'매일 19:00', at:[[19,0]], what:'라노마켓 회차 — 퇴근·저녁 쇼핑 타깃 + 사주 크로스', note:'모든 문구에 「무료」 금지' },
+        { when:'12-13 17:05 (1회)', at:null, what:'유튜브 남은 3편 교체 업로드', note:'예약된 1회 작업' }
+      ],
+      logs:[
+        { d:'2026-12-13', t:'사주 상담 코믹 AI 만화 쇼츠 시범편(27.5초) 완성', n:'6장면 AI 만화 영상 · 성우 미리·올드트리 · 가야금풍 BGM' },
+        { d:'2026-12-13', t:'09:00 라노 회차 자동 실행', n:'유튜브·쇼츠·인스타·블로그 크로스 (다음 13:00 회차)' },
+        { d:'2026-12-11', t:'3사 통합 홍보 3회차 발행', n:'유튜브 쇼츠 2편 · 인스타 릴스 1편 · 복붙 원고 · 「무료」 0건' },
+        { d:'2026-12-10', t:'3사 통합 홍보 첫 발행', n:'라노·명운사주·라노마켓 전 채널 동시' },
+        { d:'2026-12-09', t:'명운사주 유튜브 65초 스토리 공개', n:'youtu.be/XxdGz9k_W3M · 인스타 @myeongunsaju.kr 첫 릴스' }
+      ]
+    },
+    {
+      id:'sec', em:'🛡️', name:'보안·B2B 기술부', en:'SECURITY · B2B',
+      lead:'강민', role:'기술부 팀장', tone:'#0F766E', rev:null, state:'live',
+      mission:'15분 24시 사이트 감시 · 1인 암호키·자폭 통제 · 비공개 GitHub 백업 · B2B 두뇌 분리',
+      rules:[
+        { when:'15분마다', at:null, intv:15, what:'라노·명운사주·라노마켓·llano-api 응답 점검 → 장애면 보고 없이 즉시 복구', note:'24시 자동 감시' },
+        { when:'30분마다', at:null, intv:30, what:'도메인(DNS·HTTPS·ICANN) 상태 확인', note:'' },
+        { when:'상시', at:null, what:'관리자 PIN 오입력 차단 · 암호키 발급/폐기 · 비공개 저장소 백업', note:'' }
+      ],
+      logs:[
+        { d:'2026-12-13', t:'🔐 B2B 1인 전용 암호키 사령실', n:'발급 순번 · 고유 일련번호(SN-YYYYMMDD-NNN) 부여 · 중복 방지' },
+        { d:'2026-12-13', t:'B2B 두뇌 원천 분리 배포 (sw v54)', n:'설치 스니펫이 본사 /b2b/core/* 만 호출 · 고객사 페이지 계산 코드 0줄' },
+        { d:'2026-12-13', t:'12:22 3사 24시 감시 회차', n:'llano · 명운사주 · 라노마켓 · API 점검' },
+        { d:'2026-12-13', t:'비공개 GitHub 백업 준비 완료', n:'306개 파일 보안 검사 완료 · 빈 Private 저장소 생성만 대표님 대기' },
+        { d:'2026-12-13', t:'관제실 AI 통제 두뇌 HUD 라이브 (v51)', n:'헤더 미니 두뇌 · 3사 상태 점 · 음성/텍스트 명령' }
+      ]
+    },
+    {
+      id:'fin', em:'🧾', name:'재무·행정 관리실', en:'FINANCE · ADMIN',
+      lead:'지안', role:'관리실 팀장', tone:'#B45309', rev:null, state:'live',
+      mission:'지출·영수증 원장 · 상표·특허 · 도메인 감시 · 관제실 자료함',
+      rules:[
+        { when:'평일 10:15 · 15:00', at:[[10,15],[15,0]], what:'홈택스 업종 추가 · 통신판매업 신고 진행 확인', note:'평일만' },
+        { when:'매일 10:30 · 16:30', at:[[10,30],[16,30]], what:'달결 도메인 ICANN 인증 메일 확인', note:'' },
+        { when:'상시', at:null, what:'지출·영수증 원장 · 상표 출원 서류 · 자료함 관리', note:'' }
+      ],
+      logs:[
+        { d:'2026-12-12', t:'상표 3건 출원 · 출원료 138,000원 납부', n:'접수증 → 지출 원장 · 영수증 보관함 반영' },
+        { d:'2026-12-12', t:'🧾 영수증 보관함 개설', n:'사업 지출 영수증 원본 AES-256-GCM 암호화 저장' },
+        { d:'2026-12-11', t:'💳 고정비·만기 표', n:'일레븐랩스 1,515원 → 월 9,091원 · 도메인 D-day · OpenAI 잔액' },
+        { d:'2026-12-13', t:'12:28 도메인 감시 회차', n:'llanomarket.com ICANN 영문 인증 메일 확인 중' }
+      ]
+    },
+    {
+      id:'invest', em:'📈', name:'투자·자산운용부', en:'INVESTMENT · TREASURY',
+      lead:'태오', role:'수석 투자 애널리스트', tone:'#1D4ED8', rev:null, state:'new',
+      mission:'여유 자금의 국내외 주식·ETF·배당·금/채권·부동산·NPL 분석 · 수익률/리스크 비교 · 포트폴리오 제안',
+      rules:[
+        { when:'대표님 지시 시', at:null, what:'국내외 주식·ETF·배당·금/채권·부동산·NPL 시장 데이터 분석 → 예상 수익률·리스크 비교 리포트', note:'자동 실행 없음 · 지시받으면 즉시 착수' },
+        { when:'상시', at:null, what:'그룹 여유 자금 규모·현금 흐름 점검', note:'' },
+        { when:'원칙', at:null, what:'실제 매수·출금 집행은 반드시 대표님 최종 승인 후에만', note:'분석·리서치 전담' }
+      ],
+      logs:[]
+    }
+  ];
+
+  var JAYEON = {
+    rules:[
+      { when:'매일 07:32', at:[[7,32]], what:'아침 브리핑 — 3사 현황·오늘 일정·할 일 정리', note:'' },
+      { when:'매일 10:00 · 16:00', at:[[10,0],[16,0]], what:'신규 CS 접수 확인 → 답변 초안 · 홍보 초안 승인 카드', note:'' },
+      { when:'상시', at:null, what:'대표님 말씀 → 부서별 배차 · 결과 취합 보고', note:'「자연아 부르기」로 호출' }
+    ]
+  };
+
+  var openId = null;
+
+  /* ── 작은 도우미 ─────────────────────────────────────────────── */
+  function $(s, r){ return (r || document).querySelector(s); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
+  function n0(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+  function won(v){ return n0(v).toLocaleString('ko-KR') + '원'; }
+  function kstNow(){
+    try {
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', weekday:'short', hour12:false }).formatToParts(new Date());
+      var o = {}; p.forEach(function(x){ o[x.type] = x.value; });
+      return { hh:Number(o.hour) || 0, mm:Number(o.minute) || 0, wd:o.weekday || '' };
+    } catch (e) { var d = new Date(); return { hh:d.getHours(), mm:d.getMinutes(), wd:'' }; }
+  }
+  function every15(now){                       /* 15분·30분 주기: 다음 정각 배수 */
+    var step = arguments[1] || 15;
+    var m = now.hh * 60 + now.mm;
+    var nextM = Math.ceil((m + 1) / step) * step;
+    return fmtMin(nextM);
+  }
+  function fmtMin(m){
+    m = ((m % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mm = m % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function nextAt(times, now){
+    if (!times || !times.length) return null;
+    var m = now.hh * 60 + now.mm, best = null;
+    times.forEach(function(t){ var q = t[0] * 60 + t[1]; if (q >= m && (best === null || q < best)) best = q; });
+    if (best === null) best = times[0][0] * 60 + times[0][1];   /* 내일 첫 회차 */
+    return fmtMin(best);
+  }
+
+  /* ── 3D 입체 로고 ───────────────────────────────────────────────
+     실제 명함 로고(assets/llano_logo_v4_h.svg)를 글자 모양 그대로 3D 로
+     밀어낸(압출) 금속 판으로 만듭니다. WebGL 이 없으면 CSS 레이어 방식으로
+     대신 그립니다. 두 방식 모두 「앞면은 천천히, 뒷면은 빠르게」 돌아갑니다.
+     ────────────────────────────────────────────────────────────── */
+  var spins = [], loopOn = false;
+
+  /* ① 로고 알파 → 거리장(SDF) : 한 번만 만듭니다 */
+  var TX = 1024, TY = 212, MAXD = 46;
+  var sdfP = null;
+  function buildSdfData(img){
+    var c = document.createElement('canvas'); c.width = TX; c.height = TY;
+    var x = c.getContext('2d');
+    x.clearRect(0, 0, TX, TY);
+    x.drawImage(img, 0, 0, TX, TY);
+    var d = x.getImageData(0, 0, TX, TY).data;
+    var N = TX * TY, ins = new Uint8Array(N), i;
+    for (i = 0; i < N; i++) ins[i] = d[i*4+3] > 110 ? 1 : 0;
+    var dIn = chamfer(ins, 0), dOut = chamfer(ins, 1), px = new Uint8Array(N * 4);
+    for (i = 0; i < N; i++){
+      var sv = ins[i] ? Math.min(dIn[i], MAXD) : -Math.min(dOut[i], MAXD);
+      var v = Math.round(255 * (0.5 + sv / (2 * MAXD)));
+      px[i*4] = v; px[i*4+1] = v; px[i*4+2] = v; px[i*4+3] = 255;
+    }
+    return px;
+  }
+  function chamfer(ins, target){
+    var N = TX * TY, INF = 1e6, g = new Float32Array(N), i, x, y, p;
+    for (i = 0; i < N; i++) g[i] = (ins[i] === target) ? 0 : INF;
+    for (y = 0; y < TY; y++) for (x = 0; x < TX; x++){
+      p = y*TX + x; var v = g[p];
+      if (x > 0) v = Math.min(v, g[p-1] + 1);
+      if (y > 0) v = Math.min(v, g[p-TX] + 1);
+      if (x > 0 && y > 0) v = Math.min(v, g[p-TX-1] + 1.4142);
+      if (x < TX-1 && y > 0) v = Math.min(v, g[p-TX+1] + 1.4142);
+      g[p] = v;
+    }
+    for (y = TY-1; y >= 0; y--) for (x = TX-1; x >= 0; x--){
+      p = y*TX + x; var v2 = g[p];
+      if (x < TX-1) v2 = Math.min(v2, g[p+1] + 1);
+      if (y < TY-1) v2 = Math.min(v2, g[p+TX] + 1);
+      if (x < TX-1 && y < TY-1) v2 = Math.min(v2, g[p+TX+1] + 1.4142);
+      if (x > 0 && y < TY-1) v2 = Math.min(v2, g[p+TX-1] + 1.4142);
+      g[p] = v2;
+    }
+    return g;
+  }
+  function getSdf(){
+    if (sdfP) return sdfP;
+    sdfP = new Promise(function(res, rej){
+      var img = new Image();
+      img.onload = function(){
+        try { res(buildSdfData(img)); } catch (e) { rej(e); }
+      };
+      img.onerror = function(){ rej(new Error('logo')); };
+      img.src = LOGO_SVG;
+    });
+    return sdfP;
+  }
+
+  /* ② WebGL — 로고를 3D 금속 판으로 */
+  var VS = 'attribute vec2 aPos; varying vec2 vUv;' +
+           'void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }';
+  var FS = [
+    'precision highp float;',
+    'varying vec2 vUv;',
+    'uniform sampler2D uSdf;',
+    'uniform mat3 uInv;',
+    'uniform mat3 uRot;',
+    'uniform float uH;',
+    'uniform float uD;',
+    'uniform float uDist;',
+    'uniform float uFocal;',
+    'uniform float uAspect;',
+    'uniform float uPix;',
+    'uniform float uTime;',
+    'float sdf2(vec2 p){',
+    '  vec2 uv = vec2(p.x + 0.5, p.y/uH + 0.5);',
+    '  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return -1.0;',
+    '  float v = texture2D(uSdf, uv).r;',
+    '  return (v*2.0 - 1.0) * ' + MAXD.toFixed(1) + ' * uPix;',
+    '}',
+    'float map(vec3 p){',
+    '  float q = -sdf2(p.xy);',
+    '  float w = abs(p.z) - uD*0.5;',
+    '  return max(q, w);',
+    '}',
+    'void main(){',
+    '  vec2 q = vUv*2.0 - 1.0;',
+    '  vec3 ro = uInv * vec3(0.0, 0.0, uDist);',
+    '  vec3 rd = uInv * normalize(vec3(q.x*uAspect/uFocal, q.y/uFocal, -1.0));',
+    '  vec3 bmin = vec3(-0.5, -uH*0.5, -uD*0.5);',
+    '  vec3 bmax = vec3( 0.5,  uH*0.5,  uD*0.5);',
+    '  vec3 rdd = rd;',
+    '  if (abs(rdd.x) < 1e-6) rdd.x = 1e-6;',
+    '  if (abs(rdd.y) < 1e-6) rdd.y = 1e-6;',
+    '  if (abs(rdd.z) < 1e-6) rdd.z = 1e-6;',
+    '  vec3 it = (bmin - ro) / rdd;',
+    '  vec3 ot = (bmax - ro) / rdd;',
+    '  vec3 t0 = min(it, ot), t1 = max(it, ot);',
+    '  float tn = max(max(t0.x, t0.y), t0.z);',
+    '  float tf = min(min(t1.x, t1.y), t1.z);',
+    '  if (!(tf > tn)) { gl_FragColor = vec4(0.0); return; }',
+    '  float t = max(tn, 0.0) + uPix*0.5;',
+    '  float hit = -1.0;',
+    '  for (int i = 0; i < 128; i++){',
+    '    vec3 p = ro + rd*t;',
+    '    float d = map(p);',
+    '    if (d < uPix*0.30) { hit = t; break; }',
+    '    t += max(d*0.8, uPix*0.25);',
+    '    if (t > tf) break;',
+    '  }',
+    '  if (hit < 0.0) { gl_FragColor = vec4(0.0); return; }',
+    '  vec3 p = ro + rd*hit;',
+    '  float yy = clamp(1.0 - (p.y/uH + 0.5), 0.0, 1.0);',
+    '  float inset = uD*0.5 - abs(p.z);',
+    '  float side = smoothstep(uPix*0.8, uPix*3.0, inset);',
+    '  vec3 gTop = vec3(1.00,0.95,0.72), gMid = vec3(0.96,0.76,0.26), gLow = vec3(0.60,0.40,0.07);',
+    '  vec3 faceCol = mix(gLow, gMid, smoothstep(0.0, 0.62, yy));',
+    '  faceCol = mix(faceCol, gTop, smoothstep(0.64, 1.0, yy)*0.80);',
+    '  float band = exp(-pow((vUv.x - fract(uTime*0.085))*8.0, 2.0))',
+    '             + exp(-pow((vUv.x - fract(uTime*0.085 + 0.5))*8.0, 2.0))*0.55;',
+    '  faceCol += vec3(1.0,0.98,0.88)*band*0.22;',
+    '  vec3 sideCol = mix(vec3(0.42,0.30,0.06), vec3(0.78,0.62,0.26), yy*0.80);',
+    '  float backFace = step(p.z, 0.0) * (1.0 - side);',
+    '  vec3 col = mix(faceCol, sideCol, side) * (1.0 - 0.28*backFace);',
+    '  float rim = 1.0 - smoothstep(0.0, uPix*3.5, abs(sdf2(p.xy)));',
+    '  col += vec3(0.85,0.98,0.80)*rim*(1.0-side)*0.30;',
+    '  col += vec3(0.10,0.55,0.42)*(1.0-side)*0.05;',
+    '  gl_FragColor = vec4(clamp(col, 0.0, 1.5), 1.0);',
+    '}'
+  ].join('\n');
+
+  function LogoGL(canvas, opt){
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true, depth:false });
+      if (!gl) gl = canvas.getContext('experimental-webgl', { alpha:true, antialias:true });
+    } catch (e) { gl = null; }
+    if (!gl) return null;
+
+    function sh(t, src){
+      var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o);
+      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { try { console.warn('org3d', gl.getShaderInfoLog(o)); } catch (e) {} return null; }
+      return o;
+    }
+    var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return null;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    var aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    var U = {};
+    ['uSdf','uInv','uRot','uH','uD','uDist','uFocal','uAspect','uPix','uTime'].forEach(function(k){
+      U[k] = gl.getUniformLocation(prog, k);
+    });
+    var H = 1 / 4.844, D = opt.depth || 0.042, FOCAL = 28.0;
+
+    getSdf().then(function(px){
+      var tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TX, TY, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(U.uSdf, 0);
+      gl.uniform1f(U.uH, H);
+      gl.uniform1f(U.uD, D);
+      gl.uniform1f(U.uFocal, FOCAL);
+      gl.uniform1f(U.uPix, 1 / TX);
+      api.ready = true;
+      canvas.classList.add('on');
+      if (api.draw) api.draw();
+    }).catch(function(){ /* 로고 파일을 못 읽으면 빈 무대 */ });
+
+    var api = { ready:false, draw:null };
+    api.draw = function(deg, tilt, time){
+      if (!api.ready) return;
+      var r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var w = Math.min(1000, Math.round(r.width * dpr)), h = Math.round(r.height * dpr);
+      if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+      var aspect = w / h;
+      var needH = H * 0.62, needW = 0.5 / 0.90 / aspect;
+      var dist = Math.max(needH, needW) * FOCAL * 1.08;
+      var ty = (deg || 0) * Math.PI / 180, tx = (tilt == null ? -10 : tilt) * Math.PI / 180;
+      var cy = Math.cos(ty), sy = Math.sin(ty), cx = Math.cos(tx), sx = Math.sin(tx);
+      var m00 = cy,     m01 = 0,  m02 = sy;
+      var m10 = sx*sy,  m11 = cx, m12 = -sx*cy;
+      var m20 = -cx*sy, m21 = sx, m22 = cx*cy;
+      gl.uniformMatrix3fv(U.uRot, false, new Float32Array([m00,m10,m20, m01,m11,m21, m02,m12,m22]));
+      gl.uniformMatrix3fv(U.uInv, false, new Float32Array([m00,m01,m02, m10,m11,m12, m20,m21,m22]));
+      gl.uniform1f(U.uDist, dist);
+      gl.uniform1f(U.uAspect, aspect);
+      gl.uniform1f(U.uTime, (time || 0) / 1000);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    return api;
+  }
+
+  /* ③ CSS 대체(WebGL 없을 때) — 같은 로고를 레이어로 쌓아 회전 */
+  function buildLogoCSS(box, opt){
+    var depth = opt.depth ? Math.round(opt.depth * 240) : 14;
+    var layers = Math.max(8, Math.min(30, depth));
+    var html = '<div class="ol3-object" role="img" aria-label="LLANO 명함 로고 3D 입체 회전">';
+    for (var i = 0; i < layers; i++){
+      var t = i / Math.max(1, layers - 1);
+      var z = (-depth / 2 + depth * t).toFixed(2);
+      var l = Math.round(8 + 16 * t);
+      html += '<span class="ol3-lyr" style="transform:translateZ(' + z + 'px);background:hsl(157 50% ' + l + '%)"></span>';
+    }
+    html += '<span class="ol3-face" style="transform:translateZ(' + (depth / 2).toFixed(2) + 'px)"></span>' +
+            '<span class="ol3-sheen" style="transform:translateZ(' + (depth / 2 + 0.6).toFixed(2) + 'px)"></span></div>';
+    box.className = 'ol3-obj';
+    box.style.setProperty('--w', opt.width || '74%');
+    box.innerHTML = html;
+    return box;
+  }
+
+  /* ④ 무대 구성 — 고리·빛·궤도 + (WebGL 또는 CSS) 로고 */
+  function buildLogo(host, opt){
+    opt = opt || {};
+    host.className = 'ol3' + (opt.cls ? ' ' + opt.cls : '');
+    host.innerHTML =
+      '<div class="ol3-inner">' +
+        '<div class="ol3-glow" aria-hidden="true"></div>' +
+        '<div class="ol3-ring r1" aria-hidden="true"></div>' +
+        '<div class="ol3-ring r2" aria-hidden="true"></div>' +
+        '<div class="ol3-ring r3" aria-hidden="true"></div>' +
+        '<canvas class="ol3-cv" aria-label="LLANO 명함 로고 3D 입체 회전"></canvas>' +
+        '<div class="ol3-css" aria-hidden="true"></div>' +
+        '<div class="ol3-orbit" aria-hidden="true"></div>' +
+      '</div>';
+
+    var orbit = host.querySelector('.ol3-orbit'), dots = '';
+    for (var k = 0; k < 10; k++){
+      var a = (Math.PI * 2 * k / 10);
+      dots += '<i style="left:' + (50 + 48 * Math.cos(a)).toFixed(2) + '%;top:' + (50 + 48 * Math.sin(a)).toFixed(2) + '%;' +
+              'opacity:' + (0.35 + 0.06 * k).toFixed(2) + '"></i>';
+    }
+    orbit.innerHTML = dots;
+
+    var canvas = host.querySelector('.ol3-cv');
+    var cssBox = host.querySelector('.ol3-css');
+    var gl = LogoGL(canvas, opt);
+    var s2 = {
+      gl: gl, obj: null,
+      deg: opt.start || 0, ph: 0, period: opt.period || 26000, base: opt.start || 0,
+      tilt: opt.tilt == null ? -10 : opt.tilt, hold: 0, bob: opt.bob == null ? 3.2 : opt.bob,
+      t0: performance.now(), drag: null
+    };
+    if (!gl){
+      canvas.remove();
+      s2.obj = buildLogoCSS(cssBox, opt);
+    } else {
+      cssBox.remove();
+    }
+
+    /* 드래그 — 손가락·마우스로 직접 돌려 볼 수 있게 */
+    var stage = host.querySelector('.ol3-inner');
+    if (stage && opt.drag !== false){
+      stage.style.touchAction = 'pan-y';
+      stage.style.cursor = 'grab';
+      stage.addEventListener('pointerdown', function(ev){
+        s2.drag = { x: ev.clientX, deg: s2.deg };
+        s2.hold = 1;
+        stage.style.cursor = 'grabbing';
+        try { stage.setPointerCapture(ev.pointerId); } catch (e) {}
+      });
+      stage.addEventListener('pointermove', function(ev){
+        if (!s2.drag) return;
+        s2.deg = s2.drag.deg + (ev.clientX - s2.drag.x) * 0.6;
+        s2.hold = performance.now() + 3200;
+        if (gl) gl.draw(s2.deg, s2.tilt, performance.now());
+      });
+      var up = function(){
+        if (!s2.drag) return;
+        s2.drag = null;
+        stage.style.cursor = 'grab';
+        s2.base = s2.deg; s2.t0 = performance.now(); s2.ph = 0;
+        s2.hold = performance.now() + 3600;
+      };
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('pointerleave', up);
+    }
+
+    spins.push(s2);
+    if (!loopOn){ loopOn = true; requestAnimationFrame(tick); }
+    return s2;
+  }
+
+  function tick(now){
+    requestAnimationFrame(tick);
+    if (document.visibilityState !== 'visible') return;
+    for (var i = 0; i < spins.length; i++){
+      var s = spins[i];
+      if (!s.drag && (!s.hold || now > s.hold)){
+        /* 앞면에서는 천천히(로고가 또렷하게 보이도록), 뒷면은 빠르게 지나가는 회전 */
+        s.ph = ((now - s.t0) / s.period) % 1;
+        var k = 0.62, p = s.ph;
+        s.deg = 360 * (p - k * Math.sin(2 * Math.PI * p) / (2 * Math.PI)) + s.base;
+      }
+      if (s.gl){
+        if (s.gl.ready && now - (s.last || 0) > 33){      /* 초당 30장이면 충분히 부드럽습니다 */
+          s.last = now;
+          s.gl.draw(s.deg, s.tilt, now);
+        }
+      } else if (s.obj){
+        if (!s.obj.getClientRects().length) continue;     /* 숨은 방은 건너뜀 */
+        var bob = Math.sin((now - s.t0) / 2600) * s.bob;
+        s.obj.style.transform = 'rotateX(' + s.tilt + 'deg) rotateY(' + s.deg.toFixed(2) + 'deg) translateY(' + bob.toFixed(2) + 'px)';
+      }
+    }
+  }
+
+  /* ── 화면 그리기 ─────────────────────────────────────────────── */
+  function tone(d){ return 'border-left-color:' + d.tone; }
+
+  function stateTag(d){
+    if (d.state === 'new') return '<span class="og-tag wait">신설 · 지시 대기</span>';
+    return '<span class="og-tag live">가동 중</span>';
+  }
+
+  function heroHTML(){
+    var liveCnt = DEPTS.filter(function(d){ return d.state !== 'new'; }).length;
+    return '' +
+    '<div class="og-hero">' +
+      '<div class="og-hero-copy">' +
+        '<span class="og-kicker"><i></i>LLANO GROUP · 24H AI ORGANIZATION</span>' +
+        '<h2>라노 그룹 <em>24시간</em> AI 조직도</h2>' +
+        '<p>대표님 한 분의 말씀을 <b>자연(총괄 비서실장)</b>이 받아 7개 전담 사업부에 나눠 내리고,<br>' +
+        '각 부서가 실제로 돌아간 규칙·기록·나눔까지 이 한 화면에 남깁니다.</p>' +
+        '<div class="og-hero-hud">' +
+          '<span><b>1</b>대표님 (CEO)</span>' +
+          '<span><b>7</b>전담 사업부</span>' +
+          '<span class="mint"><b>' + liveCnt + '</b>부서 24시 가동</span>' +
+          '<span class="gold"><b id="ogRevHero">–</b>이번 달 그룹 수익</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="og-hero-stage"><div id="ogLogoBig"></div></div>' +
+    '</div>';
+  }
+
+  function flowHTML(){
+    return '' +
+    '<div class="og-flow">' +
+      '<div class="og-fnode src">' +
+        '<h4><span class="ic">💰</span>① 사업 수익 창출</h4>' +
+        '<p>부동산·NPL / 세이지 사주 / 라노마켓이 <b>실제 승인된 매출</b>을 만듭니다.<br>' +
+        '<span style="color:#8A5A00">이번 달 <b id="ogFlowRev">–</b></span></p>' +
+      '</div>' +
+      '<div class="og-farrow" aria-hidden="true">→</div>' +
+      '<div class="og-fsplit">' +
+        '<div class="og-fnode give">' +
+          '<h4><span class="ic">💛</span>② 공익 기부 · 나눔 원장</h4>' +
+          '<p>매출을 낸 부서의 <b>담당자 이름으로 1%</b>를 적립합니다. 집행은 <b>대표님 승인</b> 후에만.</p>' +
+        '</div>' +
+        '<span class="og-plus" aria-hidden="true">+</span>' +
+        '<div class="og-fnode invest">' +
+          '<h4><span class="ic">📈</span>③ 투자·자산운용부 분석 · 제안</h4>' +
+          '<p>여유 자금의 주식·ETF·배당·금/채권·부동산·NPL을 분석해 <b>수익률·리스크 비교 리포트</b>와 배분안을 올립니다. <b>매수·출금은 승인 후</b>.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="og-farrow back" aria-hidden="true">↺</div>' +
+      '<div class="og-fnode">' +
+        '<h4><span class="ic">🔁</span>④ 다시 사업으로</h4>' +
+        '<p>나눔 뒤 남은 수익과 투자 회수 자금이 다시 사업 자금으로 들어와 <b>수익 → 나눔 → 분석 → 재투자</b> 순환이 이어집니다.</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="og-flow-note">' +
+      '<span class="og-back">수익 순환</span>' +
+      '<span>사업 수익 창출 → <b>공익 기부(나눔 원장)</b> + <b>투자·자산운용부 분석·제안</b> → 다시 사업으로</span>' +
+    '</div>';
+  }
+
+  function chartHTML(){
+    var cards = DEPTS.map(function(d){
+      return '<button type="button" class="og-dcard" data-og="' + d.id + '" style="' + tone(d) + '">' +
+        '<span class="dh"><span class="de">' + d.em + '</span>' +
+          '<span class="dn"><b>' + esc(d.name) + '</b><small>' + esc(d.en) + '</small></span>' +
+        '</span>' +
+        '<span class="dl"><span class="nm">' + esc(d.lead) + '</span><span class="rl">' + esc(d.role) + '</span></span>' +
+        '<span class="dm">' + esc(d.mission) + '</span>' +
+        '<span class="df">' + stateTag(d) +
+          '<span class="og-tag dim">규칙 ' + d.rules.length + '</span>' +
+          '<span class="og-tag dim">기록 ' + d.logs.length + '</span>' +
+          '<span class="go">열기 ›</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+
+    return '' +
+    '<div class="og-chart">' +
+      '<div class="sechd"><h2>🏢 라노 그룹 조직도</h2><span class="sub">부서를 누르면 임무 규칙 · 실제 업무 기록 · 나눔 적립이 열립니다</span></div>' +
+      '<div class="og-ceo">' +
+        '<span class="av">👔</span>' +
+        '<b>임동호 대표님</b>' +
+        '<em>CEO · FOUNDER</em>' +
+        '<p>말씀 한 번으로 7개 부서가 움직입니다 — 최종 결정·승인은 대표님</p>' +
+      '</div>' +
+      '<div class="og-stem dot"></div>' +
+      '<div class="og-jayeon">' +
+        '<span class="jv">🧠</span>' +
+        '<span class="jt"><b>자연 <small>총괄 비서실장</small></b>' +
+          '<p>대표님 지시를 부서별로 나눠 내리고, 부서가 끝낸 일과 기록을 모아 보고합니다.</p></span>' +
+        '<span class="jd"><i></i>상시 대기</span>' +
+      '</div>' +
+      '<div class="og-fan" aria-hidden="true"></div>' +
+      '<div class="og-depts">' + cards + '</div>' +
+    '</div>' +
+    '<div class="og-det" id="ogDet"></div>';
+  }
+
+  function ledgerHTML(){
+    return '' +
+    '<div class="og-ledger">' +
+      '<div class="og-ledger-card">' +
+        '<div class="og-ledger-hd">' +
+          '<span class="lh-ic">💛</span>' +
+          '<span><b>라노 그룹 나눔 원장</b><small>AI 담당자 이름으로 쌓이는 공익 기부 적립판</small></span>' +
+          '<span class="sum"><b id="ogSumAcc">–</b><small>이번 달 적립 · 집행 <span id="ogSumOut">0원</span></small></span>' +
+        '</div>' +
+        '<table class="og-ltable">' +
+          '<thead><tr>' +
+            '<th>부서 · 담당자</th><th>이번 달 실적</th><th>적립률</th><th>적립액</th><th class="hide-s">집행</th><th>상태</th>' +
+          '</tr></thead>' +
+          '<tbody id="ogLbody"><tr><td colspan="6" style="text-align:center;color:#8A9BAD">실적을 불러오는 중…</td></tr></tbody>' +
+        '</table>' +
+        '<p class="og-learn">' +
+          '<b>정직 원칙</b> — 적립은 사이트에 실제로 <b>입금 승인된 매출</b>만 기준으로 계산합니다(마켓은 도매가를 뺀 순마진). ' +
+          '매출이 0원이면 적립도 0원으로 그대로 보입니다. 실제 기부 집행은 <b>대표님 승인</b> 전에는 절대 일어나지 않으며, ' +
+          '집행처(공익 사업)도 대표님이 정하시는 곳으로 합니다.' +
+        '</p>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function detailHTML(d){
+    var now = kstNow();
+    var rules = d.rules.map(function(r){
+      var nx = '';
+      if (r.at){
+        var t = nextAt(r.at, now);
+        if (t) nx = ' <span class="w next">다음 ' + t + '</span>';
+      } else if (r.intv){
+        nx = ' <span class="w next">다음 ' + every15(now, r.intv) + '</span>';
+      }
+      return '<div class="og-rule">' +
+        '<span class="w">' + esc(r.when) + '</span>' +
+        '<span class="t">' + esc(r.what) + (r.note ? '<small>' + esc(r.note) + '</small>' : '') + nx + '</span>' +
+      '</div>';
+    }).join('');
+
+    var logs = d.logs.length ? '<ul class="og-log">' + d.logs.map(function(g){
+      return '<li><b><span class="d">' + esc(g.d) + '</span>' + esc(g.t) + '</b>' +
+        (g.n ? '<i>' + esc(g.n) + '</i>' : '') + '</li>';
+    }).join('') + '</ul>'
+      : '<div class="og-empty">2026-12-13 신설 부서입니다.<br>아직 수행 기록이 없습니다 — 첫 지시가 들어오면 이곳에 실제 기록이 쌓입니다.</div>';
+
+    return '<div class="og-det-card">' +
+      '<div class="og-det-hd">' +
+        '<span class="de">' + d.em + '</span>' +
+        '<span class="dt"><b>' + esc(d.name) + '</b><small>' + esc(d.en) + ' · ' + esc(d.role) + '</small></span>' +
+        '<span class="dx"><span class="who">' + esc(d.lead) + '</span>' +
+          '<button type="button" class="og-det-close" data-ogclose="1" aria-label="닫기">✕</button></span>' +
+      '</div>' +
+      '<div class="og-det-body">' +
+        '<div class="og-col">' +
+          '<h5><span class="n">1</span>임무 규칙<small>실제 가동 주기</small></h5>' + rules +
+        '</div>' +
+        '<div class="og-col">' +
+          '<h5><span class="n">2</span>최근 실제 업무 기록<small>완료된 일만</small></h5>' + logs +
+        '</div>' +
+        '<div class="og-col" id="ogMoney">' +
+          '<h5><span class="n">3</span>공익 기부 적립<small>나눔 원장</small></h5>' +
+          moneyHTML(d) +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function deptRev(d){
+    if (!REV.ok) return null;
+    if (d.rev === 'llano') return n0(REV.llano);
+    if (d.rev === 'saju') return n0(REV.saju);
+    if (d.rev === 'shop') return n0(REV.shop);
+    return null;
+  }
+
+  function moneyHTML(d){
+    var rev = deptRev(d);
+    if (!d.rev){
+      return '<div class="og-empty">이 부서는 <b>직접 매출이 없는 지원 부서</b>입니다.<br>' +
+        '수익을 내는 사업부의 적립에 이름이 함께 올라가는 방식이 아니라, ' +
+        '자기 부서 매출이 생길 때 적립이 시작됩니다.</div>' +
+        '<p class="og-mnote">담당자 <b>' + esc(d.lead) + '</b> 명의 적립 · 현재 0원</p>';
+    }
+    var acc = rev == null ? null : Math.floor(rev * RATE);
+    return '<div class="og-money">' +
+      '<div class="og-mrow"><span>이번 달 실적</span><b>' + (rev == null ? '확인 중' : won(rev)) + '</b></div>' +
+      '<div class="og-mrow"><span>적립률</span><b>1%</b></div>' +
+      '<div class="og-mrow acc"><span>이번 달 적립</span><b>' + (acc == null ? '–' : won(acc)) + '</b></div>' +
+      '<div class="og-mrow"><span>실제 집행</span><b>0원</b></div>' +
+    '</div>' +
+    '<p class="og-mrow" style="border:0;padding-top:8px"><span>집행 상태</span>' +
+      '<span class="og-pill">대표님 승인 대기</span></p>' +
+    '<p class="og-mnote">' + (acc ? '적립 ' + won(acc) + '은(는) 대표님이 승인하시면 공익 사업으로 집행됩니다.'
+      : '이번 달 승인 매출이 0원이라 적립도 0원입니다. 매출이 생기면 그때부터 쌓입니다.') + '</p>';
+  }
+
+  function paintMoney(){
+    var tot = 0, known = REV.ok;
+    DEPTS.forEach(function(d){ var r = deptRev(d); if (r != null) tot += r; });
+
+    var hero = document.getElementById('ogRevHero');
+    if (hero) hero.textContent = known ? won(REV.monthNet || tot) : '–';
+    var flow = document.getElementById('ogFlowRev');
+    if (flow) flow.textContent = known ? won(REV.monthNet || tot) : '확인 중';
+
+    var acc = 0, anyKnown = false;
+    DEPTS.forEach(function(d){ var r = deptRev(d); if (r != null){ acc += Math.floor(r * RATE); anyKnown = true; } });
+    var sum = document.getElementById('ogSumAcc');
+    if (sum) sum.textContent = anyKnown ? won(acc) : '–';
+    var out = document.getElementById('ogSumOut');
+    if (out) out.textContent = '0원';
+
+    var body = document.getElementById('ogLbody');
+    if (body){
+      body.innerHTML = DEPTS.map(function(d){
+        var r = deptRev(d);
+        var a = r == null ? null : Math.floor(r * RATE);
+        return '<tr>' +
+          '<td><b>' + d.em + ' ' + esc(d.name) + '</b><span class="who">' + esc(d.lead) + ' · ' + esc(d.role) + '</span></td>' +
+          '<td>' + (r == null ? '<span style="color:#8A9BAD">' + (d.rev ? '확인 중' : '지원 부서') + '</span>' : won(r)) + '</td>' +
+          '<td>' + (d.rev ? '1%' : '–') + '</td>' +
+          '<td class="' + (a ? 'acc' : 'zero') + '"><b>' + (a == null ? '–' : won(a)) + '</b></td>' +
+          '<td class="hide-s zero">0원</td>' +
+          '<td><span class="og-pill' + (a ? '' : ' ok') + '">' + (a ? '승인 대기' : '적립 없음') + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+    /* 열려 있는 상세의 3번 칸도 같이 갱신 */
+    if (openId){
+      var d2 = DEPTS.filter(function(x){ return x.id === openId; })[0];
+      var box = document.getElementById('ogMoney');
+      if (d2 && box) box.innerHTML = '<h5><span class="n">3</span>공익 기부 적립<small>나눔 원장</small></h5>' + moneyHTML(d2);
+    }
+  }
+
+  function open(id){
+    var d = DEPTS.filter(function(x){ return x.id === id; })[0];
+    var box = document.getElementById('ogDet');
+    if (!d || !box) return;
+    openId = id;
+    Array.prototype.forEach.call(document.querySelectorAll('.og-dcard'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-og') === id);
+    });
+    box.innerHTML = detailHTML(d);
+    try { box.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e) {}
+  }
+
+  function close(){
+    openId = null;
+    var box = document.getElementById('ogDet');
+    if (box) box.innerHTML = '';
+    Array.prototype.forEach.call(document.querySelectorAll('.og-dcard'), function(b){ b.classList.remove('on'); });
+  }
+
+  /* ── 마운트 ─────────────────────────────────────────────────── */
+  var mounted = false;
+  function mount(){
+    var root = document.getElementById('orgRoot');
+    if (!root) return false;
+    if (!mounted){
+      root.innerHTML = heroHTML() + flowHTML() + chartHTML() + ledgerHTML();
+      mounted = true;
+
+      buildLogo(document.getElementById('ogLogoBig'), { width:'70%', depth:0.042, period:26000, tilt:-10 });
+
+      /* 홈 무대(위성 관제센터) 위 — 작은 3D 로고 */
+      var hero = document.getElementById('d3hero');
+      if (hero && !document.getElementById('ogHLogo')){
+        var wrap = document.createElement('div');
+        wrap.className = 'og-hlogo';
+        wrap.id = 'ogHLogo';
+        wrap.innerHTML = '<div id="ogLogoMini"></div>';
+        hero.appendChild(wrap);
+        buildLogo(document.getElementById('ogLogoMini'), { width:'88%', depth:0.045, period:15000, tilt:-9 });
+      }
+
+      root.addEventListener('click', function(ev){
+        var t = ev.target.closest ? ev.target.closest('[data-og]') : null;
+        if (t){ open(t.getAttribute('data-og')); return; }
+        var c = ev.target.closest ? ev.target.closest('[data-ogclose]') : null;
+        if (c){ close(); }
+      });
+    }
+    paintMoney();
+    return true;
+  }
+
+  function onShow(){
+    if (!mount()) return;
+    if (!REV.ok) paintMoney();
+  }
+
+  function setRevenue(S){
+    try {
+      var t = (S && S.totals) || {};
+      var mb = t.monthBy || {};
+      REV.ok = true;
+      REV.llano = n0(mb.llano);
+      REV.saju = n0(mb.saju);
+      REV.shop = n0(mb.shop);
+      REV.monthNet = n0(t.monthNet) || (REV.llano + REV.saju + REV.shop);
+      REV.today = n0(t.todayApproved);
+      REV.at = new Date();
+      if (mounted) paintMoney();
+    } catch (e) { /* 매출을 못 받아도 화면은 그대로 */ }
+  }
+
+  window.ORG = { mount:mount, onShow:onShow, setRevenue:setRevenue, open:open, close:close,
+                 data:DEPTS, jayeon:JAYEON, _spins:spins };
+
+  /* 잠금이 풀리기 전에 미리 만들지 않고, 방이 보일 때 index.html 이 onShow 를 부릅니다.
+     혹시 부르지 않아도 스스로 한 번 시도합니다. */
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ mount(); });
+  } else {
+    mount();
+  }
+})();
