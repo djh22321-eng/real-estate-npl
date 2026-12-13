@@ -55,6 +55,16 @@ html[data-skin="green"] .apow.on .k::after{background:#FFFFFF}
   .apow{font-size:11px;padding:6px 9px 6px 7px}
 }
 
+/* TV 채널줄 안으로 들어갔을 때(폰) — 칩 하나처럼 */
+.apow.inchip{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;margin-left:2px;
+  padding:6px 10px 6px 7px;font-size:10.5px;gap:5px;border-radius:99px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.1) inset;
+}
+.apow.inchip .k{width:24px;height:14px}
+.apow.inchip .k::after{top:2px;left:2px;width:10px;height:10px}
+.apow.inchip.on .k::after{left:12px}
+
 /* ── 꺼진 동안: 비서 아바타·호출어 대기·마이크 창은 완전히 숨김 ── */
 html[data-assist="off"] #cpkAssist,
 html[data-assist="off"] #aiOrb,

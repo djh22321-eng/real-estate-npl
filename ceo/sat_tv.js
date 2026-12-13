@@ -243,6 +243,9 @@
       if (e.key === 'Escape' && open) { e.stopPropagation(); tvClose(); }
     }, true);
 
+    /* 비서 스위치가 켜지거나 꺼지면 TV 안내줄도 바로 맞춥니다 */
+    window.addEventListener('ceo-assist-power', function () { renderMsg(); });
+
     paintMusicBtn();
     return true;
   }
@@ -272,11 +275,22 @@
     if (!open) {
       card.classList.add('tv-on');
       stage.classList.add('tvmode');
+      document.body.classList.add('sattv-on');
       tv.hidden = false;
       open = true;
       /* 배경음악·라디오가 켜져 있으면 한 번 멈춰 소리가 겹치지 않게 합니다 */
       if (musicState() === 'on') { if (musicToggle()) musicPaused = true; }
       paintMusicBtn();
+      /* 폰에서는 화면 아래 고정 바(하단 독)에 영상이 가리지 않게 TV 판을 위로 맞춰 줍니다 */
+      if (window.innerWidth <= 900) {
+        setTimeout(function () {
+          try {
+            var r = stage.getBoundingClientRect();
+            var room = window.innerHeight - 122;
+            if (r.bottom > room) window.scrollBy({ top: r.bottom - room + 8, behavior: 'smooth' });
+          } catch (e) {}
+        }, 120);
+      }
     }
     tvPlay(id || cur || 'ytn');
     renderMsg();
@@ -294,6 +308,7 @@
       open = false;
       card.classList.remove('tv-on');
       stage.classList.remove('tvmode');
+      document.body.classList.remove('sattv-on');
       if (msgEl) { msgEl.hidden = true; msgEl.innerHTML = ''; }
       setSeg('sat');
       try { if (window.__SAT && window.__SAT.map) window.__SAT.map.resize(); } catch (e) {}

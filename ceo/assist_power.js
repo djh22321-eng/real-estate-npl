@@ -131,6 +131,23 @@
     }, 260);
   });
 
+  /* 📺 TV 를 보는 동안(폰)에는 스위치가 TV 채널줄 맨 끝으로 들어가 영상 위에 걸치지 않습니다 */
+  window.addEventListener('ceo-sattv', function (e) {
+    var on = !!(e.detail && e.detail.open);
+    if (!btn) build();
+    if (!btn) return;
+    var hd = document.querySelector('#satTv .sattv-hd');
+    var phone = false;
+    try { phone = window.matchMedia('(max-width:900px)').matches; } catch (x) {}
+    if (on && phone && hd) {
+      hd.insertBefore(btn, hd.firstChild);
+      btn.classList.add('inchip');
+    } else if (btn.classList.contains('inchip') && (!on || !phone)) {
+      document.body.appendChild(btn);
+      btn.classList.remove('inchip');
+    }
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 

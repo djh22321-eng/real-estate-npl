@@ -185,6 +185,12 @@ html[data-skin="green"] .sattvbar,html[data-skin="green"] .sattv{
 /* TV 가 켜져도 위성용 주소·길안내 줄은 그대로 둡니다 —
    TV 판이 위성 화면과 정확히 같은 자리·크기에 놓이도록 화면이 흔들리지 않습니다. */
 
+/* 폰에서 TV 를 볼 때는 영상 위에 큰 부르기 바가 걸치지 않게 잠시 접습니다.
+   비서는 이때 TV 채널줄 맨 끝의 스위치(🎙️ 비서 ON)로 그대로 켜고 끌 수 있습니다. */
+@media(max-width:900px){
+  body.sattv-on #btnVoiceBottom{display:none!important}
+}
+
 /* 위성 지도·HUD 는 TV 판 아래에서 조용히 (복귀하면 그대로) */
 #satStage.tvmode > *:not(.sattv):not(.sattvbar){visibility:hidden}
 #satStage.tvmode{background:#04070C}
