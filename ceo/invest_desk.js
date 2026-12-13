@@ -520,5 +520,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.__llanoInvestDesk = { open: open, close: close, load: load, inject: inject, state: S };
+  window.__llanoInvestDesk = { open: open, close: close, load: load, inject: inject, state: S, _render: render };
 })();
