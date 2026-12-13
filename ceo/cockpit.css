@@ -1086,3 +1086,31 @@ html.cpk .cpk-deck .donut.is-empty{background:conic-gradient(#123542 0 100%) !im
   box-shadow:0 0 0 2px #062028,inset 0 0 12px #000}
 html.cpk .cpk-deck .donut.is-empty::before{background:#04121A}
 html.cpk .kbox .spark path#line{opacity:.9}
+
+/* ══════════ 17. 마감 손질 (헤더 로고 겹침 · 모바일 타일 · 비용 모니터 배지) ══════════ */
+html.cpk .cpk-logo-mini .l3 img:not(.front){opacity:.5;filter:brightness(.55) saturate(1.2) !important}
+html.cpk .cpk-logo-mini .l3{animation-duration:34s}
+html.cpk .lmx-foot{color:#9BD8EA !important}
+html.cpk .lmx-foot .k{background:linear-gradient(180deg,#0D2731,#061520) !important;border:1.2px solid #2F7F95 !important;color:#CFEFFF !important}
+html.cpk .lmx-foot .k b{color:#fff !important}
+html.cpk .lmx-foot .warnk{background:rgba(255,213,107,.12) !important;border-color:rgba(255,213,107,.42) !important;color:#FFE9AE !important}
+html.cpk .lmx-radar .mid{color:#fff !important;text-shadow:0 0 10px #04121A,0 0 8px #04121A !important}
+html.cpk .bl-row.bl-head{background:linear-gradient(180deg,#0E2A35,#071A23) !important}
+html.cpk .bl-row.bl-head span{color:#9FE8FF !important}
+html.cpk .bl-card .bl-hd b,html.cpk .bl-hero .bl-bh b{color:#fff !important}
+
+@media(max-width:900px){ html.cpk .dock-it b{white-space:normal;line-height:1.12;font-size:8.6px;letter-spacing:-.35px;text-align:center} }
+@media(max-width:560px){
+  html.cpk nav.tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  html.cpk nav.tabs button{min-height:46px;border-radius:9px}
+  html.cpk nav.tabs button .ic{font-size:14px}
+  html.cpk nav.tabs button .tx{font-size:9.4px;letter-spacing:-.4px}
+  html.cpk .cpk-glass{height:420px}
+  html.cpk .cpk-core{width:244px;height:296px;top:58px}
+  html.cpk .cpk-logo{width:230px;height:54px}
+  html.cpk .cpk-deck .kstrip{grid-template-columns:1fr 1fr}
+  html.cpk .kbox{padding:7px 8px}
+  html.cpk .kbox .vl{font-size:19px}
+  html.cpk .kbox .sub{font-size:9px}
+  html.cpk .cpk-bizrow{grid-template-columns:1fr}
+}
