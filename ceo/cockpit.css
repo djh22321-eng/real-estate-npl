@@ -31,11 +31,13 @@ html.cpk{
 }
 
 /* ══════════ 1. 선체 ══════════ */
-html.cpk,html.cpk body{background:#04090D}
+/* 2026-12-13 대표님 지시 — 바탕을 15% 정도 밝은 깊은 사파이어 블루로 (덜 답답한 우주 공간감)
+   · 순백·골드 글씨 가독성은 그대로: 바탕만 #0A1836 ~ #132956 사이로 톤업 */
+html.cpk,html.cpk body{background:#0A1836}
 html.cpk body{
   background:
-    radial-gradient(120% 70% at 50% -14%, #2E4450 0%, #16262F 26%, #0A1419 62%, #050A0E 100%) fixed,
-    #04090D;
+    radial-gradient(130% 78% at 50% -16%, #1B3F80 0%, #132956 30%, #0D1F42 62%, #0A1836 100%) fixed,
+    #0A1836;
   color:var(--ck-ink);
   font-weight:600; letter-spacing:-.2px;
 }
@@ -57,7 +59,7 @@ html.cpk .app{position:relative;z-index:1;max-width:1520px}
 
 /* 홍보 레일 — 금속 기둥 */
 html.cpk .promoSide{
-  background:linear-gradient(180deg,#16262F 0%,#0A1419 60%,#050A0E 100%);
+  background:linear-gradient(180deg,#172B4E 0%,#0D1D3A 60%,#0A1836 100%);
   border-right:1.5px solid #050A0E;
   box-shadow:inset -1px 0 0 #2C414D,8px 0 26px -20px #000;
 }
@@ -1126,12 +1128,22 @@ html.cpk .bl-card .bl-hd b,html.cpk .bl-hero .bl-bh b{color:#fff !important}
 }
 
 /* ══════════ 12. 함교 비서 — 배경 없는 실사 누끼 (idle ↔ talk 이중 영상) ══════════
-   2026-12-13 대표님 지시: 함교(세이지 AI 통제실)에 이 사람만 서 있어야 합니다.
-   · 뒤 배경(사진·영상) 없이 인물만 투명(VP9 알파 WebM)으로 유리창 위에 직접 섭니다.
-   · 말할 때는 입이 움직이는 talk 영상, 멈추면 숨 쉬는 idle 영상으로 자동 전환.
-   · 알파를 못 읽는 브라우저(Safari 등)는 누끼 PNG 한 장으로 조용히 대체합니다. */
+   2026-12-13 대표님 지시:
+   · 평소에는 함교에 아무도 없습니다(깨끗한 첫 화면).
+   · 「자연아 부르기」로 부르거나 음성으로 부르면, 오른쪽 공간에 이 사람만
+     scale(.76) → 1 로 0.45초 동안 다가오듯 나타나 말하고,
+   · 접기·숨기기(대화 끝)로 부르면 다시 스르륵 물러나 사라집니다.
+   · 뒤 배경(사진·영상) 없이 인물만 투명(VP9 알파 WebM)으로 유리창 위에 섭니다. */
 html.cpk .cpk-assist{position:absolute;left:calc(50% + 208px);bottom:83px;width:162px;height:370px;z-index:20;
-  pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  opacity:0;visibility:hidden;transform:scale(.76) translateY(24px);transform-origin:50% 100%;
+  transition:opacity .45s ease-out,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s linear .5s;
+  pointer-events:none;-webkit-tap-highlight-color:transparent}
+/* 부르면 짠 — 앞으로 한 걸음 다가옵니다 */
+html.cpk body.assistant-open .cpk-assist,
+html.cpk body.vs-open .cpk-assist,
+html.cpk .cpk-assist.show{opacity:1;visibility:visible;transform:scale(1) translateY(0);
+  transition:opacity .45s ease-out,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s;
+  pointer-events:auto;cursor:pointer}
 html.cpk .cpk-assist .au-fig{position:absolute;inset:0;z-index:1}
 html.cpk .cpk-assist video,html.cpk .cpk-assist img.au-fallback{position:absolute;inset:0;width:100%;height:100%;
   object-fit:contain;object-position:bottom center;opacity:0;transition:opacity .3s ease;pointer-events:none;
@@ -1151,9 +1163,17 @@ html.cpk .cpk-assist[data-state="talk"] .au-base{filter:blur(3px);
   background:radial-gradient(ellipse at 50% 50%,rgba(255,222,140,.85),rgba(255,213,107,.26) 47%,transparent 74%)}
 html.cpk .cpk-assist[data-state="talk"] .au-rim{
   background:radial-gradient(closest-side,rgba(255,222,140,.26),rgba(255,213,107,.06) 56%,transparent 74%)}
-html.cpk .cpk-assist:hover .au-base{transform:translateX(-50%) scale(1.05)}
-/* 1180px 이하 — 함교 콘솔이 접히므로 비서를 오른쪽 벽 쪽으로 크게 */
+/* 부르면 열리는 음성 창(3D 스튜디오)은 비서 자리를 비켜 왼쪽으로 — 오른쪽엔 이 사람만 */
+@media(min-width:901px){
+  html.cpk body.assistant-open .vstudio,html.cpk body.vs-open .vstudio{
+    right:auto;left:calc(16px + env(safe-area-inset-left));
+    transform-origin:calc(0% + 52px) calc(100% - 46px)}
+}
 @media(max-width:1180px){ html.cpk .cpk-assist{left:auto;right:16px;bottom:80px;width:160px;height:366px} }
-@media(max-width:900px){ html.cpk .cpk-assist{right:6px;bottom:72px;width:104px;height:238px} }
+@media(max-width:900px){
+  html.cpk .cpk-assist{right:6px;bottom:72px;width:104px;height:238px}
+  /* 폰에서는 음성 창의 큰 사진 대신 이 사람이 그 자리에 섭니다 (창은 아래로 납작해짐) */
+  html.cpk body.assistant-open #vs3d,html.cpk body.vs-open #vs3d{display:none}
+}
 @media(max-width:640px){ html.cpk .cpk-assist{right:2px;bottom:66px;width:86px;height:197px} }
 @media(max-width:480px){ html.cpk .cpk-assist{right:2px;width:80px;height:183px} }

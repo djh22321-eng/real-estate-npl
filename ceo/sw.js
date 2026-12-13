@@ -4,7 +4,7 @@
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v65';
+const CACHE = 'llano-ceo-v67';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -38,8 +38,8 @@ const SHELL = [
   '/ceo/org_3d.js?v=1',
   '/ceo/org_3d.css?v=1',
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
-  '/ceo/cockpit.css?v9',
-  '/ceo/cockpit.js?v9',
+  '/ceo/cockpit.css?v11',
+  '/ceo/cockpit.js?v11',
   /* 2026-12-13 🤖 함교 비서 — 배경 없는 실사 누끼(투명 VP9 알파 WebM) idle·talk 이중 영상 + 누끼 PNG */
   '/ceo/assets/assistant/ceo_av_idle.webm',
   '/ceo/assets/assistant/ceo_av_talk.webm',

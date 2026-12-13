@@ -643,7 +643,7 @@
     if (!box || box.getAttribute('data-b') === '1') return;
     box.setAttribute('data-b', '1');
     var vi = $('#auIdle'), vt = $('#auTalk'), fb = box.querySelector('.au-fallback');
-    var state = 'idle', noAlpha = false, quietSince = 0;
+    var state = 'idle', noAlpha = false;
 
     function draw(which) {
       if (noAlpha) {
@@ -684,6 +684,8 @@
     if (vt) vt.addEventListener('error', fail);
     setTimeout(function () { try { if (!vi || vi.readyState < 2 || !vi.videoWidth) fail(); } catch (e) { fail(); } }, 4000);
     draw('idle');
+    /* 부르지 않았는데 계속 돌지 않도록 — 2.5초 뒤 한 번 멈춥니다 (부르면 다시 재생) */
+    setTimeout(function () { if (!shown) paused(); }, 2500);
 
     function speaking() {
       try { if (window.CEO_TTS && window.CEO_TTS.owns && window.CEO_TTS.owns()) return true; } catch (e) {}
@@ -692,23 +694,62 @@
       try { if (window.speechSynthesis && window.speechSynthesis.speaking) return true; } catch (e) {}
       return false;
     }
+    /* 비서를 부른 상태인가 — 음성 창이 열려 있거나(assistant-open) 지금 말하고 있으면 */
+    function called() {
+      try {
+        var b = doc.body.classList;
+        if (b.contains('assistant-open') || b.contains('vs-open')) return true;
+        var l = doc.getElementById('vlay');
+        if (l && !l.hidden) return true;
+      } catch (e) {}
+      return false;
+    }
+    function paused() {
+      try { if (vi) vi.pause(); if (vt) vt.pause(); } catch (e) {}
+    }
+    function resume() {
+      try { if (noAlpha) return; var v = state === 'talk' ? vt : vi; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    /* 폰에서는 열린 음성 창 위쪽 빈자리에 서도록 — 창 높이에 맞춰 자리를 잡습니다 */
+    function place() {
+      try {
+        var glass = $('.cpk-glass'), panel = doc.getElementById('vlay');
+        if (!glass) return;
+        var mob = window.matchMedia('(max-width:900px)').matches;
+        var open = panel && !panel.hidden && doc.body.classList.contains('assistant-open');
+        if (mob && open) {
+          var g = glass.getBoundingClientRect(), p = panel.getBoundingClientRect();
+          /* 로고 띠(위 54px)는 가리지 않고, 음성 창 위 빈자리에만 */
+          var avail = Math.round(p.top - g.top - 62);
+          box.style.height = Math.max(96, Math.min(238, avail)) + 'px';
+          box.style.bottom = Math.round(g.bottom - p.top + 6) + 'px';
+        } else { box.style.height = ''; box.style.bottom = ''; }
+      } catch (e) {}
+    }
+    window.addEventListener('resize', place);
+    window.addEventListener('orientationchange', place);
+
+    var shown = false, quietSince = 0, tick = 0;
     setInterval(function () {
       if (doc.visibilityState === 'hidden') return;
-      if (speaking()) { quietSince = 0; set('talk'); return; }
-      /* 문장 사이 숨 고르기에서 깜박이지 않게 0.9초는 talk 를 유지합니다 */
-      if (state === 'talk') {
-        if (!quietSince) quietSince = Date.now();
-        else if (Date.now() - quietSince > 900) { quietSince = 0; set('idle'); }
+      var spk = speaking(), want = spk || called();
+      if (want) {
+        quietSince = 0;
+        if (!shown) { shown = true; place(); box.classList.add('show'); resume(); }
+        set(spk ? 'talk' : 'idle');
         return;
       }
-      quietSince = 0;
+      if (!shown) return;
+      if ((++tick % 6) === 0) place();
+      /* 대화가 끝나면 0.7초 뒤 스르륵 물러나 사라집니다 */
+      if (!quietSince) quietSince = Date.now();
+      else if (Date.now() - quietSince > 700) { shown = false; quietSince = 0; box.classList.remove('show'); set('idle'); paused(); }
     }, 160);
-
     /* 화면이 가려지면 영상을 멈춰 배터리를 아낍니다 */
     doc.addEventListener('visibilitychange', function () {
       try {
-        if (doc.visibilityState === 'hidden') { vi.pause(); vt.pause(); }
-        else draw(state);
+        if (doc.visibilityState === 'hidden') { paused(); }
+        else if (shown) { draw(state); resume(); }
       } catch (e) {}
     });
     /* 누르면 자연을 부릅니다 */
