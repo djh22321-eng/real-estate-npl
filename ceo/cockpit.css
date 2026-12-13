@@ -1172,8 +1172,9 @@ html.cpk .cpk-assist[data-state="talk"] .au-rim{
 @media(max-width:1180px){ html.cpk .cpk-assist{left:auto;right:16px;bottom:80px;width:160px;height:366px} }
 @media(max-width:900px){
   html.cpk .cpk-assist{right:6px;bottom:72px;width:104px;height:238px}
-  /* 폰에서는 음성 창의 큰 사진 대신 이 사람이 그 자리에 섭니다 (창은 아래로 납작해짐) */
+  /* 폰에서는 음성 창의 큰 사진 대신 이 사람이 함교에 섭니다 (창은 아래로 납작·아래로 내려 자리를 비켜 줌) */
   html.cpk body.assistant-open #vs3d,html.cpk body.vs-open #vs3d{display:none}
+  html.cpk body.assistant-open .vstudio,html.cpk body.vs-open .vstudio{bottom:calc(6px + env(safe-area-inset-bottom))}
 }
 @media(max-width:640px){ html.cpk .cpk-assist{right:2px;bottom:66px;width:86px;height:197px} }
 @media(max-width:480px){ html.cpk .cpk-assist{right:2px;width:80px;height:183px} }
