@@ -340,7 +340,8 @@
       row.innerHTML =
         '<div class="rank' + (p.rank === 1 ? ' top' : '') + '">' + p.rank + '</div>' +
         '<div><div class="radar-name">' + esc(p.name) + '</div>' +
-        '<div class="radar-sub">' + num(p.price) + esc(p.unit || '') + ' · 진입 ' + num(p.entryLo) + '~' + num(p.entryHi) + '</div></div>' +
+        '<div class="radar-sub">' + num(p.price) + esc(p.unit || '') + ' · 진입 ' + num(p.entryLo) + '~' + num(p.entryHi) +
+        (p.upShortPct != null ? ' · 목표 ' + pct(p.upShortPct, 1) : '') + '</div></div>' +
         '<div class="radar-right"><div class="conf">상승확률 ' + (p.conf == null ? '—' : p.conf + '%') + '</div>' +
         '<div class="chg' + (p.chgPct > 0 ? ' up' : '') + '">' + pct(p.chgPct, 2) + '</div>' +
         '<div class="conf-bar"><i style="width:' + Math.max(4, Math.min(100, Number(p.conf) || 4)) + '%"></i></div></div>';
