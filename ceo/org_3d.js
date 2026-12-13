@@ -48,6 +48,14 @@
         { n:'민우', r:'권리분석', x:79, y:30 },
         { n:'나경', r:'실거래·시세' }
       ],
+      links:[
+        { ic:'🎬', label:'부동산 시스템 가이드 영상 보기',
+          note:'구축 · 데이터 · 구동방식 · 향후 업그레이드 (2분 9초 · HD)',
+          kind:'video', href:'./assets/video/llano_re_guide_20261214.mp4',
+          poster:'./assets/video/llano_re_guide_20261214_poster.jpg' },
+        { ic:'↗', label:'라노 부동산 바로 열기',
+          note:'주소 한 줄 권리분석 · 5종 계산 · 세금 기장', href:'https://llano.co.kr' }
+      ],
       rules:[
         { when:'매일 09:30 · 18:30', at:[[9,30],[18,30]], what:'수도권 저평가·경매·공매·NPL 매물 탐색 → 투자금·예상수익률·보수적 마지노선 입찰가 계산', note:'등록된 예약 실행 · 결과는 부서 노트에 기록' },
         { when:'주소 1건', at:null, what:'주소만 넣으면 권리분석·실거래·위성 줌인 A4 리포트', note:'llano.co.kr 원클릭 조회' }
@@ -1022,7 +1030,76 @@
           moneyHTML(d) +
         '</div>' +
       '</div>' +
+      linksHTML(d) +
     '</div>';
+  }
+
+  /* ── 🔗 부서 자료 · 바로가기 (2026-12-14 대표님 "조직도 부서별 링크란" 지시) ── */
+  var LK_BOX = 'margin:14px 6px 4px;padding:14px 16px;border-radius:16px;' +
+    'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)';
+  var LK_HD = 'margin:0 0 10px;font-size:13px;letter-spacing:.02em;color:#CBD9E4;font-weight:600';
+  var LK_ROW = 'display:flex;flex-wrap:wrap;gap:10px';
+  var LK_BTN = 'display:flex;flex-direction:column;gap:4px;text-align:left;min-width:230px;' +
+    'padding:12px 16px;border-radius:13px;cursor:pointer;text-decoration:none;color:#F2FAF6;' +
+    'background:rgba(255,214,102,.10);border:1px solid rgba(255,214,102,.45);font:inherit';
+  var LK_B = 'font-size:15px;font-weight:700;letter-spacing:-.01em';
+  var LK_S = 'font-size:12px;color:#9FB6A6';
+
+  function linksHTML(d){
+    if (!d.links || !d.links.length) return '';
+    var rows = d.links.map(function(l){
+      var inner = '<b style="' + LK_B + '">' + (l.ic ? l.ic + ' ' : '') + esc(l.label) + '</b>' +
+                  (l.note ? '<small style="' + LK_S + '">' + esc(l.note) + '</small>' : '');
+      if (l.kind === 'video'){
+        return '<button type="button" style="' + LK_BTN + '" data-ogvideo="' + esc(l.href) + '"' +
+               ' data-ogposter="' + esc(l.poster || '') + '" data-ogvtitle="' + esc(l.label) + '">' +
+               inner + '</button>';
+      }
+      return '<a style="' + LK_BTN + 'background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.20)"' +
+             ' href="' + esc(l.href) + '" target="_blank" rel="noopener">' + inner + '</a>';
+    }).join('');
+    return '<div style="' + LK_BOX + '"><h5 style="' + LK_HD + '">🔗 부서 자료 · 바로가기</h5>' +
+           '<div style="' + LK_ROW + '">' + rows + '</div></div>';
+  }
+
+  /* ── 🎬 부서 자료 영상 — 전체 화면 라이트박스에서 바로 재생 ── */
+  function ogVideo(el){
+    var url = el.getAttribute('data-ogvideo');
+    var ttl = el.getAttribute('data-ogvtitle') || '가이드 영상';
+    var pos = el.getAttribute('data-ogposter') || '';
+    if (!url) return;
+    var old = document.getElementById('ogVideoOv');
+    if (old) old.parentNode.removeChild(old);
+    var o = document.createElement('div');
+    o.id = 'ogVideoOv';
+    o.setAttribute('style', 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;' +
+      'background:rgba(3,16,12,.93);display:flex;align-items:center;justify-content:center;padding:16px');
+    o.innerHTML =
+      '<div style="width:min(1180px,97vw);display:flex;flex-direction:column;gap:10px">' +
+        '<div style="display:flex;align-items:center;gap:12px;color:#F7FDFA;font-size:15px;font-weight:600">' +
+          '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+            '🎬 ' + esc(ttl) + '</span>' +
+          '<button type="button" data-ogvclose="1" style="padding:8px 14px;border-radius:10px;cursor:pointer;' +
+            'background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);color:#F7FDFA;font:inherit">✕ 닫기</button>' +
+        '</div>' +
+        '<video controls playsinline preload="auto" playsinline' +
+          (pos ? ' poster="' + esc(pos) + '"' : '') +
+          ' src="' + esc(url) + '" style="width:100%;max-height:calc(92vh - 56px);border-radius:14px;' +
+          'background:#04180f;border:1px solid rgba(255,214,102,.35);display:block"></video>' +
+      '</div>';
+    document.body.appendChild(o);
+    var v = o.querySelector('video');
+    try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {}
+    function shut(){
+      try { v.pause(); } catch (e) {}
+      if (o.parentNode) o.parentNode.removeChild(o);
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(ev){ if (ev.key === 'Escape') shut(); }
+    o.addEventListener('click', function(ev){
+      if (ev.target === o || (ev.target.closest && ev.target.closest('[data-ogvclose]'))) shut();
+    });
+    document.addEventListener('keydown', onKey);
   }
 
   function deptRev(d){
@@ -1307,6 +1384,8 @@
         if (a){ jyAct(a, ev); return; }
         var j = c0 ? ev.target.closest('[data-jayeon]') : null;
         if (j){ openJayeon(); return; }
+        var vd = c0 ? ev.target.closest('[data-ogvideo]') : null;
+        if (vd){ ogVideo(vd); return; }
         var t = c0 ? ev.target.closest('[data-og]') : null;
         if (t){ open(t.getAttribute('data-og')); return; }
         var c = c0 ? ev.target.closest('[data-ogclose]') : null;
@@ -1337,7 +1416,7 @@
     } catch (e) { /* 매출을 못 받아도 화면은 그대로 */ }
   }
 
-  window.ORG = { mount:mount, onShow:onShow, setRevenue:setRevenue, open:open, close:close,
+  window.ORG = { mount:mount, onShow:onShow, video:ogVideo, setRevenue:setRevenue, open:open, close:close,
                  openJayeon:openJayeon, data:DEPTS, jayeon:JAYEON, _spins:spins, _greet:GREET };
 
   /* 잠금이 풀리기 전에 미리 만들지 않고, 방이 보일 때 index.html 이 onShow 를 부릅니다.
