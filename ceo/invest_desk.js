@@ -537,9 +537,15 @@
     if (d.hot && d.hot.length) {
       h.push('<section class="idk-sec"><h3>🚫 추격 금지 — 이미 많이 오른 종목 <small>30~50% 폭등 뒤 상투 위험</small></h3>' +
         '<div class="idk-hot">' + d.hot.map(function (c) {
-          return '<span>' + esc(c.name) + ' <b class="up">' + pct(c.chg24, 1) + '</b><em>RSI ' + (c.rsi == null ? '–' : c.rsi.toFixed(0)) + '</em></span>';
+          return '<span>' + esc(dispName(c.name, c.sym)) + ' <b class="up">' + pct(c.chg24, 1) + '</b><em>RSI ' + (c.rsi == null ? '–' : c.rsi.toFixed(0)) + '</em></span>';
         }).join('') + '</div>' +
         '<p class="idk-note" style="margin-top:6px">이 종목들은 확률 계산에서 과열 감점을 받아 상위에서 빠졌습니다. 눌림이 온 뒤에 다시 보십시오.</p></section>');
+    }
+    if (d.watch && d.watch.length) {
+      h.push('<section class="idk-sec"><h3>👀 관찰 후보 <small>기준(거래대금 급증 1.8배·확률 58% 이상)에는 못 미침 — 추천 아님</small></h3>' +
+        '<div class="idk-watch">' + d.watch.map(function (c) {
+          return '<span><b>' + esc(dispName(c.name, c.sym)) + '</b> ' + pxf(c.price) + '원 <em class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</em> <i>' + c.prob + '%</i></span>';
+        }).join('') + '</div></section>');
     }
     h.push(surgeTable(d));
     h.push(topsHTML(d));
@@ -572,7 +578,7 @@
     return '<div class="idk-coin' + (big && i === 0 ? ' top1' : '') + '">' +
       '<div class="ic-hd">' +
         '<span class="idk-rank">' + (i + 1) + '</span>' +
-        '<span class="nm"><b>' + esc(c.name) + '</b><small>' + ex + ' · ' + esc(c.sym) + ' · 24h <b class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</b></small></span>' +
+        '<span class="nm"><b>' + esc(dispName(c.name, c.sym)) + '</b><small>' + ex + ' · ' + esc(c.sym) + ' · 24h <b class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</b></small></span>' +
         '<span class="idk-prob ' + pcls + '"><i>상승 확률</i><b>' + c.prob + '%</b></span>' +
       '</div>' +
       '<div class="ic-px"><b>' + pxf(c.price) + '원</b>' +
@@ -595,6 +601,14 @@
   }
 
   function mulText(v) { return (v == null || !isFinite(v)) ? '–' : Number(v).toFixed(1) + '배'; }
+  /* 빗썸에만 있는 코인은 한글 이름이 없어 이름=심볼입니다 — 두 번 찍지 않습니다. */
+  function dispName(name, sym) {
+    var n = String(name || ''), s = String(sym || '');
+    if (!s) return n;
+    if (n === s) return s;
+    if (n.slice(-s.length) === s) return n.slice(0, -s.length).trim() || s;
+    return n;
+  }
 
   function coinList(title, sub, list) {
     if (!list || !list.length) {
@@ -607,11 +621,14 @@
 
   function surgeTable(d) {
     var rows = d.surge_watch || [];
-    if (!rows.length) return '';
+    if (!rows.length) {
+      return '<section class="idk-sec"><h3>📊 당일 거래대금 급증 감시 <small>전 종목 스캔 · 시간 보정 배수</small></h3>' +
+        '<div class="idk-none">오늘은 거래대금이 평소(24시간 평균)의 <b>1.15배</b>를 넘은 종목이 없습니다 — 급등 초기 신호가 약한 날입니다. 억지로 채우지 않습니다.</div></section>';
+    }
     var tr = rows.map(function (r, i) {
       return '<tr>' +
         '<td>' + (i + 1) + '</td>' +
-        '<td class="l nm"><b>' + esc(r.name) + '</b><small>' + esc(r.sym) + ' · ' + (r.src === 'upbit' ? '업비트' : '빗썸') + '</small></td>' +
+        '<td class="l nm"><b>' + esc(dispName(r.name, r.sym)) + '</b><small>· ' + (r.src === 'upbit' ? '업비트' : '빗썸') + '</small></td>' +
         '<td>' + pxf(r.price) + '</td>' +
         '<td class="' + cls(r.chg24) + '">' + pct(r.chg24, 1) + '</td>' +
         '<td><b>' + mulText(r.daySurge) + '</b></td>' +
@@ -630,7 +647,7 @@
       return '<div class="idk-top-tbl"><h4>' + title + '</h4><div class="idk-tablewrap"><table class="idk-table"><thead><tr>' +
         '<th class="l">종목</th><th>현재가</th><th>24시간</th><th>거래대금</th></tr></thead><tbody>' +
         rows.map(function (r) {
-          return '<tr><td class="l nm"><b>' + esc(r.name) + '</b><small>' + esc(r.sym) + '</small></td>' +
+          return '<tr><td class="l nm"><b>' + esc(dispName(r.name, r.sym)) + '</b><small>' + (dispName(r.name, r.sym) === r.sym ? '' : esc(r.sym)) + '</small></td>' +
             '<td>' + pxf(r.price) + '</td>' +
             '<td class="' + cls(r.chg24) + '">' + pct(r.chg24, 1) + '</td>' +
             '<td>' + moneyKRW(r.vol24) + '</td></tr>';

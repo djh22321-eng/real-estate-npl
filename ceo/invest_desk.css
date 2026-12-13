@@ -417,3 +417,14 @@ html[data-skin="green"] .ic-links a { border-color: rgba(133, 246, 191, .4); bac
 @media (max-width: 380px) {
   .ic-kv { grid-template-columns: 1fr 1fr; }
 }
+
+/* 관찰 후보 (기준 미달 — 추천 아님) */
+.idk-watch { display: flex; flex-wrap: wrap; gap: 6px; }
+.idk-watch span {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; color: #DCEBF7;
+  background: rgba(255, 255, 255, .055); border: 1px dashed rgba(255, 255, 255, .22);
+}
+.idk-watch b { color: #FFF; font-weight: 900; }
+.idk-watch em { font-style: normal; font-variant-numeric: tabular-nums; }
+.idk-watch i { font-style: normal; font-size: 10.5px; font-weight: 900; color: #A9C8DA; }
