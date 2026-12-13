@@ -7523,7 +7523,8 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
    라노 CEO 관제실 — 모션 관제 · 운전 음성 비서 · 관리자 모드 (2026-12-10)
    · 기존 /ceo/ 기능 전부 유지: PIN 잠금 · 3사 실시간 조회/제어 · 상품 · 설치(PWA)
    · 관리자 모드: 테마·수익 조건·팝업 문구·채널·음성·PIN 변경
-   · 음성 비서: OpenAI Realtime(gpt-realtime-mini, marin) + 함수 호출로 실제 제어
+   · 음성 비서: OpenAI Realtime(gpt-realtime, WebRTC 직결, 목소리 coral) + 함수 호출로 실제 제어
+     — 2026-12-13 “0.5초 즉답” 교체: 마이크 → OpenAI → 스피커 직결(받아쓰기·의도판단·성우 4단계 없음)
    ═══════════════════════════════════════════════════════════════════════ */
 (function(){
   "use strict";
@@ -11847,7 +11848,15 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     { type:'function', name:'list_vip', description:'발급한 VIP 권한 명단과 상태(사용중·사용완료·기간만료·회수)를 읽어 준다. "VIP 누구 줬어", "무료 이용권 몇 개 남았어"에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'hide_assistant', description:'비서 자연 창을 오른쪽 아래 작은 오브로 접는다. 음악·업무는 계속된다. “들어가 있어/접어/닫아”에 쓴다.', parameters:{ type:'object', properties:{}, required:[] } },
     { type:'function', name:'show_assistant_panel', description:'접힌 비서 자연 창을 다시 펼친다.', parameters:{ type:'object', properties:{}, required:[] } },
-    { type:'function', name:'toggle_assistant_panel', description:'비서 창을 펼치거나 접는다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 펼치기, false 접기 (생략하면 반전)' } }, required:[] } }
+    { type:'function', name:'toggle_assistant_panel', description:'비서 창을 펼치거나 접는다.', parameters:{ type:'object', properties:{ on:{ type:'boolean', description:'true 펼치기, false 접기 (생략하면 반전)' } }, required:[] } },
+    /* 2026-12-13 — 말로 “라노 열어 · 명운사주 들어가 · 부동산부 사무실 · 서랍”까지 되게 */
+    { type:'function', name:'open_site', description:'라노 부동산·명운사주·라노마켓·달결·세이지 사이트를 새 창으로 연다. “라노 열어”, “명운사주 들어가”, “라노마켓 보여줘”, “달결 열어”, “세이지 두뇌 불러” 같은 지시에 쓴다.', parameters:{ type:'object', properties:{
+        site:{ type:'string', enum:['llano','saju','market','dalkyeol','sage'], description:'llano 라노 부동산, saju 명운사주, market 라노마켓, dalkyeol 달결, sage 세이지 두뇌' } }, required:['site'] } },
+    { type:'function', name:'open_dept', description:'조직도에서 부서 사무실을 열어 그 부서 화면으로 이동한다. “부동산부 사무실 열어”, “세이지 사주부 보여줘”, “홍보부 열어” 같은 지시에 쓴다.', parameters:{ type:'object', properties:{
+        dept:{ type:'string', enum:['re','sage','market','promo','sec','fin','invest'], description:'re 부동산·NPL, sage 세이지 사주, market 라노마켓, promo 홍보·유튜브, sec 보안·B2B, fin 재무·행정, invest 투자·자산운용' } }, required:['dept'] } },
+    { type:'function', name:'toggle_drawer', description:'함교 좌·우 콘솔 서랍을 열거나 닫는다. “왼쪽 서랍 열어”, “오른쪽 서랍 닫아” 같은 지시에 쓴다. 방향을 말하지 않으면 비서 창을 펼치거나 접는다.', parameters:{ type:'object', properties:{
+        side:{ type:'string', enum:['L','R'], description:'L 왼쪽, R 오른쪽 (없으면 비서 창)' },
+        open:{ type:'boolean', description:'true 열기, false 닫기 (생략하면 반전)' } }, required:[] } }
   ];
 
   function vSend(obj){
@@ -11858,8 +11867,10 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     return false;
   }
   function vConfigure(){
-    vSend({ type:'session.update', session:{ type:'realtime', instructions: voiceInstructions(), tools: V_TOOLS, tool_choice:'auto' } });
-    vSend({ type:'session.update', session:{ type:'realtime', audio:{ input:{ transcription:{ model:'gpt-4o-mini-transcribe', language:'ko' } } } } });
+    /* ⚡ 2026-12-13 — 사람됨·말 길이·한국어 알아듣기 규칙·VAD·받아쓰기 힌트는
+       서버(/ceo/realtime-session)가 세션에 이미 넣었습니다. 화면이 지침을 다시 보내면
+       그 튜닝을 덮어쓰므로, 여기서는 **도구 목록만** 붙입니다. */
+    vSend({ type:'session.update', session:{ type:'realtime', tools: V_TOOLS, tool_choice:'auto' } });
   }
   function vGreet(){
     /* 2026-12-11 동호님 — “제가 질문하기 전에 답변 안 하면 되잖아.”
@@ -12193,6 +12204,15 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     };
   })();
   window.__ceoACC = ACC;      /* 검수용 — 마이크·무음감지·받아쓰기 상태를 화면 밖에서 확인할 때 */
+  window.__ceoRT = function (){   /* 검수용 — 실시간 직결 상태·즉답 시간을 화면 밖에서 확인할 때 */
+    return {
+      on: !!V.on, connecting: !!V.connecting, mode: V.mode || '',
+      pc: V.pc ? V.pc.connectionState : '', dc: V.dc ? V.dc.readyState : '',
+      tools: (V_TOOLS || []).length, latency: V.lastSound || 0,
+      latencies: (V.lat || []).slice(-10), errors: (V.errors || []).slice(-5),
+      token: V.token ? 'ek_…' : ''
+    };
+  };
 
   /* 소리를 내는 한 곳 — 관제실 비서는 freeTest 스위치와 무관하게 **항상 성우 '미리'**(일레븐랩스 /ai/tts-el).
      성우가 한 마디도 못 낼 때만(예산 소진·망 장애) 브라우저 음성으로 대신 읽습니다.
@@ -12246,15 +12266,67 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
   /* CEO_TTS 는 이 아래에서 만들어지므로, 첫 사용 때 한 번 걸어 둡니다 */
   setTimeout(function (){ ttsStartHook(); }, 0);
 
+  /* 🎵 비서가 말하는 동안 음악만 살짝 낮춰, 스피커 소리를 자기 말로 잘못 듣지 않게 합니다 */
+  function vDuck(on){
+    try {
+      var base = (typeof MUS !== 'undefined' && MUS) ? (MUS.vol || 0.7) : 0.7;
+      var lv = on ? Math.round(base * 28) : Math.round(base * 100);
+      if (typeof MUS !== 'undefined' && MUS && MUS.kind === 'yt' && MUS.player && MUS.player.setVolume) MUS.player.setVolume(lv);
+      var a = (typeof mAudio === 'function') ? mAudio() : null;
+      if (a) a.volume = lv / 100;
+    } catch (e){}
+  }
+  /* ⏱ 말이 끝난 뒤 첫 소리까지 걸린 시간 — 입·물결이 실제로 움직이는 순간을 잽니다 */
+  function rtWatchSound(){
+    if (V._sw) { clearInterval(V._sw); V._sw = null; }
+    var t0 = V.tSpeakEnd || Date.now();
+    var n = 0;
+    V._sw = setInterval(function(){
+      n += 1;
+      var lv = 0;
+      try {
+        if (AMP.an && AMP.data){
+          AMP.an.getByteTimeDomainData(AMP.data);
+          var sum = 0;
+          for (var i = 0; i < AMP.data.length; i += 2){ var x = (AMP.data[i] - 128) / 128; sum += x * x; }
+          lv = Math.sqrt(sum / (AMP.data.length / 2));
+        }
+      } catch (e){}
+      if (lv > 0.02){
+        var ms = Date.now() - t0;
+        V.lastSound = ms;
+        try { V.lat = (V.lat || []).concat(ms).slice(-20); } catch (e2){}
+        try { console.log('[rt] 말끝 → 첫 소리 ' + ms + 'ms'); } catch (e3){}
+        clearInterval(V._sw); V._sw = null;
+        try { vSetStatus('spk', '답하고 있어요…', (ms / 1000).toFixed(2) + '초 만에 답했어요'); } catch (e4){}
+        return;
+      }
+      if (n > 100){ clearInterval(V._sw); V._sw = null; }     /* 3초까지 못 잡으면 포기 */
+    }, 30);
+  }
+  /* ⚡ 2026-12-13 대표님 지시 — “0.5초 즉답 실시간 엔진으로 교체”.
+     기본 엔진은 OpenAI gpt-realtime WebRTC 직결입니다. 녹음→받아쓰기→의도판단→성우 4단계(3~4초)를
+     거치지 않고 마이크 소리가 OpenAI 로 바로 올라가 답이 소리로 돌아옵니다.
+     실시간 연결이 막히는 브라우저·망에서만 아래 받아쓰기(ACC)로 자동 전환합니다. */
+  function vRtOk(){
+    try {
+      if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      if (window.isSecureContext === false) return false;
+      return true;
+    } catch (e){ return false; }
+  }
   function vStart(){
     if (V.connecting) return;
-    /* 🎙 2026-12-13 — 관제실 비서는 고정밀 받아쓰기 루프가 기본입니다.
-       마이크·녹음기를 못 쓰거나 계속 실패할 때만 아래 기존 경로(브라우저 음성·실시간음성)로 내려갑니다. */
+    if (V.on){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
+    if (vRtOk()){ vRealtimeStart(); return; }
     if (ACC.ok() && !ACC.blocked()){
-      try { ACC.start(); return; } catch (e){}
+      try { vLog('sys', '이 브라우저에서는 실시간 직결을 쓸 수 없어 받아쓰기 엔진으로 듣습니다.'); ACC.start(); return; } catch (e){}
     }
-    /* 2026-12-13 — freeTest 스위치는 관제실에 적용되지 않습니다(대체 음성 분기는 아래 받아쓰기 실패에서만) */
     if (FT.on()){ try { FT.start(); } catch (e){} return; }
+    vRealtimeStart();
+  }
+  function vRealtimeStart(){
+    if (V.connecting) return;
     if (V.on){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
     V.connecting = true; V.greeted = false; V.ending = false;
     var wdStart = Date.now();
@@ -12279,7 +12351,9 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     vClearLog();
     vSetStatus('conn', '연결 중…', '음성 비서를 깨우고 있어요');
     var body = { site:'ceo', plan:'admin', name:'임동호', noGreet:true, contextText: voiceContext() };
-    vFetch(API + '/ai/realtime-session', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), cache:'no-store', credentials:'omit' }, 12000)
+    var RH = { 'Content-Type':'application/json' };
+    try { var _ah = adminH(); Object.keys(_ah).forEach(function(k){ if (_ah[k]) RH[k] = _ah[k]; }); } catch (e0){}
+    vFetch(API + '/ceo/realtime-session', { method:'POST', headers: RH, body:JSON.stringify(body), cache:'no-store', credentials:'omit' }, 15000)
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
         if (!r.ok || !d || d.ok !== true || !d.clientSecret) throw new Error((d && (d.message || d.error)) || '음성 세션을 열지 못했습니다');
         return d;
@@ -12297,8 +12371,13 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       .then(function(){ V.on = true; V.startedAt = Date.now(); V.connecting = false; vSetStatus('lis', '듣는 중…', '대표님, 말씀하세요'); })
       .catch(function(e){
         V.connecting = false;
-        vSetStatus('err', '연결하지 못했습니다', '전화·문자 대신 글로도 물어보실 수 있어요');
+        try { V.errors = (V.errors || []).concat(String((e && e.message) || e)).slice(-5); } catch (e0){}
         vLog('sys', '음성 연결 오류: ' + String((e && e.message) || e));
+        /* 실시간 직결이 막혔습니다 — 대표님이 말씀하실 수 있게 예전 받아쓰기 엔진으로 바로 듣습니다. */
+        if (ACC.ok() && !ACC.blocked()){
+          try { vLog('sys', '받아쓰기 엔진으로 자동 전환 — 말씀하시면 그대로 듣습니다.'); ACC.start(); return; } catch (e2){}
+        }
+        vSetStatus('err', '연결하지 못했습니다', '전화·문자 대신 글로도 물어보실 수 있어요');
       });
   }
 
@@ -12324,7 +12403,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
         .catch(function(){ try { pc.addTransceiver('audio', { direction:'sendrecv' }); } catch (e){} vLog('sys','마이크 권한이 막혀 있어요. 주소창 옆 자물쇠에서 마이크를 허용해 주세요.'); })
         .then(function(){ return pc.createOffer(); })
         .then(function(off){
-          return pc.setLocalDescription(off).then(function(){ return waitIce(pc, 2200); }).then(function(){
+          return pc.setLocalDescription(off).then(function(){ return waitIce(pc, 1200); }).then(function(){
             return (pc.localDescription && pc.localDescription.sdp) || off.sdp;
           });
         })
@@ -12334,7 +12413,9 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
             .catch(function(){ return null; })
             .then(function(ans){
               if (ans) return ans;
-              return vFetch(API + '/ai/realtime-sdp', { method:'POST', headers:{ 'Content-Type':'application/sdp', 'X-RT-Token': V.token }, body:sdp }, 12000)
+              var SH = { 'Content-Type':'application/sdp', 'X-RT-Token': V.token };
+              try { var _h2 = adminH(); Object.keys(_h2).forEach(function(k){ if (_h2[k]) SH[k] = _h2[k]; }); } catch (e2){}
+              return vFetch(API + '/ceo/realtime-sdp', { method:'POST', headers: SH, body:sdp }, 12000)
                 .then(function(r){ if (!r.ok) throw new Error('음성 연결 중계 실패(' + r.status + ')'); return r.text(); });
             });
         })
@@ -12586,7 +12667,12 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     if (t === 'session.updated'){ if (!V.greeted){ V.greeted = true; vGreet(); } return; }
     if (t === 'error'){ vLog('sys', '오류: ' + String((ev.error && (ev.error.message || ev.error.code)) || '')); return; }
     if (t === 'input_audio_buffer.speech_started'){ try { EL.stop(); } catch (e){} autoCancel(); vSetStatus('lis', '듣는 중…', '말하세요'); return; }
-    if (t === 'input_audio_buffer.speech_stopped'){ vSetStatus('spk', '생각하고 있어요…', ''); return; }
+    if (t === 'input_audio_buffer.speech_stopped'){
+      V.tSpeakEnd = Date.now();
+      vSetStatus('spk', '생각하고 있어요…', '바로 답합니다');
+      rtWatchSound();                       /* 첫 소리가 들리기까지 잰다 */
+      return;
+    }
     if (t === 'conversation.item.input_audio_transcription.completed'){
       var txt = String(ev.transcript || '').trim();
       if (txt) vLog('me', txt);
@@ -12600,14 +12686,14 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       return;
     }
     if (t === 'response.created'){
-      /* 일레븐랩스 성우가 말할 때는 OpenAI 음성을 음소거 — 소리는 /ai/tts-el 에서만 */
-      try {
-        var elOn = EL.usable();
-        if (V.audio){ V.audio.muted = elOn; }
-        if (elOn && !vEvent._elHooked){ vEvent._elHooked = true; EL.onFail(function(){ try { if (V.audio) V.audio.muted = false; } catch (e){} }); }
-        EL.begin((AIAV.cur && AIAV.cur.gender) || 'female');
-      } catch (e){}
-      vSetStatus('spk', '말하는 중…', '대표님, 듣고 계세요'); return;
+      /* ⚡ 2026-12-13 — 실시간 직결에서는 OpenAI 음성이 곧 답입니다.
+         성우(/ai/tts-el)를 거치지 않으므로 첫 마디가 0.5초 안쪽에 들립니다. */
+      try { if (V.audio){ V.audio.muted = false; var p0 = V.audio.play(); if (p0 && p0.catch) p0.catch(function(){}); } } catch (e){}
+      V.tResp = Date.now();
+      var gap = (V.tSpeakEnd && V.tResp > V.tSpeakEnd) ? (V.tResp - V.tSpeakEnd) : 0;
+      try { vDuck(true); } catch (e1){}
+      vSetStatus('spk', '답하고 있어요…', gap ? ('말씀 끝나고 ' + (gap / 1000).toFixed(2) + '초 만에 답합니다') : '바로 말합니다');
+      return;
     }
     if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta'){
       if (!V._bubble) V._bubble = vLog('ai', '');
@@ -12628,8 +12714,9 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     }
     if (t === 'response.done'){
       if (V._bubble){ V._bubble = null; V._text = ''; }
-      try { EL.end(); EL.finish(); } catch (e){}
-      vSetStatus('lis', '듣는 중…', '말하세요');
+      try { vDuck(false); } catch (e0){}
+      var seen = V.lastSound || 0;
+      vSetStatus('lis', '듣고 있어요…', seen ? ('방금 ' + (seen / 1000).toFixed(1) + '초 만에 답했어요 · 말씀하세요') : '말씀하세요');
       /* 도구만 부른 응답이면 확인 멘트가 이어지므로 기다립니다 */
       var outs = (ev.response && ev.response.output) || [];
       var calledTool = false;
