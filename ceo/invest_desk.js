@@ -30,6 +30,7 @@
     viewKr: '005930',                               /* 국내 차트 종목 */
     viewUs: 'NASDAQ:NVDA',                          /* 해외 차트 종목 */
     st: { data: null, loading: false, err: '', q: '' },   /* 종목 정밀 진단 */
+    cards: {}, card: null, fromTab: '',                    /* 🎬 추천 카드 → 곧바로 4줄 진단·타이밍 */
     radar: { data: null, loading: false, err: '', at: 0 }
   };
   var ROOT = null;
@@ -111,6 +112,227 @@
     return pxf(v);
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     🎬 모션 그래픽 매매 타이밍 시뮬레이터 (2026-12-14 · 대표님 지시)
+     ─ 투자 전망실의 추천 1·2·3·4·5 카드를 누르면, 종목을 다시 치지 않고
+       그 종목의 「🔬 4줄 정밀 진단」과 함께 이 시뮬레이터가 바로 올라옵니다.
+       (화면이 그리는 애니메이션 — 서버 응답을 기다리지 않고 즉시 구동)
+     ─ 화면이 새 숫자를 만들지 않습니다. 쓰는 값은 전부 서버가 계산한 것입니다.
+         진입가 = 추천 카드의 진입 구간(없으면 현재가)
+         목표가 = 추천 카드의 1차 목표(없으면 진단의 target1)
+         손절선 = 추천 카드의 손절(없으면 진단의 stop)
+         날짜   = 180일 백테스트가 낸 중앙 도달 거래일(medUpDays)
+         수익률·손익비 = 위 가격들의 비율 계산(반올림) — 임의 가정 없음
+     ─ 주식은 「하루 1회 장전·일봉 기준」, 코인은 「실시간 3~5분 캐시」 배지로 구분합니다.
+     ══════════════════════════════════════════════════════════════════════ */
+  var SIM_WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function simTwo(n) { return (n < 10 ? '0' : '') + n; }
+  function simNow() {
+    try {
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      var o = {};
+      p.forEach(function (x) { o[x.type] = x.value; });
+      return { y: +o.year, m: +o.month, d: +o.day, hh: +o.hour % 24, mm: +o.minute };
+    } catch (e) {
+      var d0 = new Date();
+      return { y: d0.getFullYear(), m: d0.getMonth() + 1, d: d0.getDate(), hh: d0.getHours(), mm: d0.getMinutes() };
+    }
+  }
+  function simNum(y, m, d) { return Date.UTC(y, m - 1, d); }
+  function simParts(n) { var d = new Date(n); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), wd: d.getUTCDay() }; }
+  function simDay(n) { var p = simParts(n); return simTwo(p.m) + '-' + simTwo(p.d) + '(' + SIM_WD[p.wd] + ')'; }
+  function simAddTrade(n, k) {
+    while (k > 0) { n += 86400000; var w = simParts(n).wd; if (w !== 0 && w !== 6) k--; }
+    return n;
+  }
+  /* 주식 — 다음 장 시작(09:05)까지의 거래일. 장중이면 다음 거래일 아침. */
+  function simNextSession() {
+    var o = simNow(), n = simNum(o.y, o.m, o.d), w = simParts(n).wd;
+    if (w >= 1 && w <= 5 && o.hh < 9) return { n: n, hh: 9, mm: 5 };
+    n += 86400000;
+    while (simParts(n).wd === 0 || simParts(n).wd === 6) n += 86400000;
+    return { n: n, hh: 9, mm: 5 };
+  }
+
+  /* 이 진단이 어느 추천 카드에서 왔는지 — 이름 또는 심볼로 찾습니다 */
+  function simCardFor(p) {
+    if (!S.card) return null;
+    var c = S.card;
+    if (c.name === p.name) return c;
+    if (c.sym && p.symbol && String(p.symbol).indexOf(String(c.sym).split('.')[0]) === 0) return c;
+    return null;
+  }
+
+  function simMoney(v, cur) { return moneyDisp(v, cur); }
+
+  function simPath(x0, y0, x1, y1, up) {
+    var d = [], n = 26;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n;
+      var e = up ? 1 - Math.pow(1 - t, 1.9) : Math.pow(t, 1.4);
+      var w = Math.sin(t * Math.PI * 2.4) * 6 * (1 - t * 0.6);
+      var x = x0 + (x1 - x0) * t;
+      var y = y0 + (y1 - y0) * e + w;
+      d.push((i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1));
+    }
+    return d.join(' ');
+  }
+
+  function simHTML(p) {
+    var card = simCardFor(p);
+    var isCoin = p.market === 'COIN';
+    var cur = p.cur || 'KRW';
+    var eLo = (card && card.entryLo != null) ? card.entryLo : null;
+    var eHi = (card && card.entryHi != null) ? card.entryHi : null;
+    var entry = (eLo != null && eHi != null) ? (eLo + eHi) / 2 : p.price;
+    var tgt = (card && card.t1 != null) ? card.t1 : (p.ind && p.ind.target1 != null ? p.ind.target1 : null);
+    var stp = (card && card.stop != null) ? card.stop : (p.ind && p.ind.stop != null ? p.ind.stop : null);
+    if (!entry) return '';
+    var bt = p.bt || {};
+    var upD = bt.medUpDays != null ? bt.medUpDays : (bt.horizon || 5);
+    var upPct = (tgt != null) ? (tgt / entry - 1) * 100 : null;
+    var stPct = (stp != null) ? (stp / entry - 1) * 100 : null;
+    var rr = (upPct != null && stPct != null && stPct < 0) ? upPct / Math.abs(stPct) : null;
+
+    var o = simNow(), today = simNum(o.y, o.m, o.d);
+    var buyTxt, buySub, sellTxt, sellSub, buyShort, sellShort, badge, badgeCls;
+    if (isCoin) {
+      buyTxt = '지금 즉시 · ' + simTwo(o.hh) + ':' + simTwo(o.mm);
+      buySub = '코인은 24시간 — 지금부터 진입 구간';
+      sellTxt = simDay(today + 86400000 * upD) + ' 무렵';
+      sellSub = '백테스트 중앙 ' + upD + '일 도달';
+      buyShort = 'D-0 즉시'; sellShort = '+' + upD + '일';
+      badge = '⚡ 코인 · 실시간 3~5분 캐시 갱신'; badgeCls = 'coin';
+    } else {
+      var ns = simNextSession();
+      buyTxt = simDay(ns.n) + ' ' + simTwo(ns.hh) + ':' + simTwo(ns.mm);
+      buySub = '장초반 눌림목 · 진입 구간';
+      sellTxt = simDay(simAddTrade(ns.n, upD)) + ' 15:20';
+      sellSub = '백테스트 중앙 ' + upD + '거래일 도달';
+      buyShort = 'D-0 ' + simTwo(ns.hh) + ':' + simTwo(ns.mm); sellShort = '+' + upD + '거래일';
+      badge = '📅 주식 · 하루 1회 장전·일봉 기준 갱신'; badgeCls = 'stock';
+    }
+
+    /* 그래프 좌표 — 진입·목표·손절 사이만 씁니다 */
+    var lo = entry, hi = entry;
+    [tgt, stp, p.ind && p.ind.sup1, p.ind && p.ind.res1].forEach(function (v) {
+      if (v != null && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    });
+    var pad = (hi - lo) * 0.22 || entry * 0.02;
+    lo -= pad; hi += pad;
+    var Y = function (v) { return 182 - (v - lo) / (hi - lo) * 140; };
+    var X0 = 58, X1 = 688;
+    var yE = Y(entry), yT = Y(tgt != null ? tgt : entry * 1.03), yS = stp != null ? Y(stp) : null;
+
+    var svg = [];
+    svg.push('<svg class="sim-svg" viewBox="0 0 820 224" preserveAspectRatio="xMidYMid meet" aria-hidden="true">');
+    svg.push('<defs>' +
+      '<linearGradient id="simFill" x1="0" y1="1" x2="0" y2="0">' +
+        '<stop offset="0" stop-color="#FF7B7B" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="#FF7B7B" stop-opacity=".28"/></linearGradient>' +
+      '<filter id="simGlow" x="-20%" y="-45%" width="140%" height="210%">' +
+        '<feGaussianBlur stdDeviation="3" result="b"/>' +
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '</defs>');
+    for (var gi = 0; gi <= 3; gi++) {
+      var gy = 52 + gi * 46;
+      svg.push('<line x1="' + X0 + '" y1="' + gy + '" x2="' + X1 + '" y2="' + gy + '" stroke="#7CE8FF" stroke-opacity=".10" stroke-width="1"/>');
+    }
+    if (yS != null) {
+      svg.push('<rect x="' + X0 + '" y="' + Math.min(yE, yS).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yS - yE).toFixed(1) + '" fill="#7FC3FF" fill-opacity=".09"/>');
+    }
+    svg.push('<rect x="' + X0 + '" y="' + Math.min(yE, yT).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yT - yE).toFixed(1) + '" fill="url(#simFill)"/>');
+    svg.push('<line x1="' + X0 + '" y1="' + yE.toFixed(1) + '" x2="' + X1 + '" y2="' + yE.toFixed(1) + '" stroke="#FFD56B" stroke-width="1.4" stroke-dasharray="7 5"/>');
+    svg.push('<line x1="' + X0 + '" y1="' + yT.toFixed(1) + '" x2="' + X1 + '" y2="' + yT.toFixed(1) + '" stroke="#FF7B7B" stroke-opacity=".50" stroke-width="1.2" stroke-dasharray="3 4"/>');
+    if (yS != null) svg.push('<line x1="' + X0 + '" y1="' + yS.toFixed(1) + '" x2="' + X1 + '" y2="' + yS.toFixed(1) + '" stroke="#7FC3FF" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 4"/>');
+    svg.push('<path id="simUpPath" class="sim-line" d="' + simPath(X0 + 4, yE, X1 - 4, yT, true) + '" fill="none" stroke="#FF7B7B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#simGlow)"/>');
+    svg.push('<circle class="sim-pulse" cx="' + (X1 - 4) + '" cy="' + yT.toFixed(1) + '" r="9" fill="#FF7B7B" fill-opacity=".16" stroke="#FF9B9B" stroke-opacity=".85" stroke-width="1.4"/>');
+    svg.push('<circle class="sim-dot" r="4.6" fill="#FFF6E4" stroke="#FF7B7B" stroke-width="2.4">' +
+      '<animateMotion dur="2.4s" begin=".15s" repeatCount="indefinite"><mpath href="#simUpPath"/></animateMotion></circle>');
+    svg.push('<text class="sim-t" x="' + (X1 + 10) + '" y="' + (yT - 5).toFixed(1) + '" fill="#FFB3B3">목표 ' + esc(simMoney(tgt != null ? tgt : entry, cur)) + '</text>');
+    svg.push('<text class="sim-t" x="' + (X1 + 10) + '" y="' + (yE + 13).toFixed(1) + '" fill="#FFE9AE">진입 ' + esc(simMoney(entry, cur)) + '</text>');
+    if (yS != null) svg.push('<text class="sim-t" x="' + (X1 + 10) + '" y="' + (yS + 13).toFixed(1) + '" fill="#A9D6FF">손절 ' + esc(simMoney(stp, cur)) + '</text>');
+    svg.push('<text class="sim-x" x="' + X0 + '" y="212">매수 ' + esc(buyShort) + '</text>');
+    svg.push('<text class="sim-x" x="' + X1 + '" y="212" text-anchor="end">매도 ' + esc(sellShort) + '</text>');
+    svg.push('</svg>');
+
+    var h = [];
+    h.push('<section class="sim" aria-label="모션 그래픽 매매 타이밍 시뮬레이터">');
+    h.push('<div class="sim-hd"><b>🎬 매매 타이밍 시뮬레이터</b>' +
+      '<span class="sim-badge ' + badgeCls + '">' + esc(badge) + '</span></div>');
+    if (card) {
+      h.push('<div class="sim-from">🎯 <b>' + esc(card.from || '추천 목록') + ' ' + esc(card.rank) + '번</b> 카드에서 바로 — 종목명을 다시 치지 않았습니다</div>');
+    }
+    h.push('<div class="sim-steps">' +
+      '<div class="sim-step buy"><i>①</i><div><span>매수 추천</span><b>' + esc(buyTxt) + '</b>' +
+        '<em>' + esc(buySub) + (eLo != null ? ' · ' + esc(simMoney(eLo, cur)) + '~' + esc(simMoney(eHi, cur)) : '') + '</em></div></div>' +
+      '<div class="sim-flow" aria-hidden="true">→</div>' +
+      '<div class="sim-step sell"><i>②</i><div><span>매도 목표</span><b>' + esc(sellTxt) + '</b>' +
+        '<em>' + esc(sellSub) + ' · ' + esc(simMoney(tgt != null ? tgt : entry, cur)) + '</em></div></div>' +
+      '</div>');
+    h.push('<div class="sim-chart">' + svg.join('') + '</div>');
+    h.push('<div class="sim-nums">' +
+      '<div class="up"><span>예상 수익률</span><b data-cnt="' + (upPct == null ? '' : upPct.toFixed(2)) + '" data-fmt="pct">0.00%</b></div>' +
+      '<div class="dn"><span>손절 방어선</span><b data-cnt="' + (stPct == null ? '' : stPct.toFixed(2)) + '" data-fmt="pct">0.00%</b></div>' +
+      '<div class="rr"><span>손익비</span><b data-cnt="' + (rr == null ? '' : rr.toFixed(2)) + '" data-fmt="rr">0.0:1</b></div>' +
+      '<div class="pr"><span>상승 확률</span><b data-cnt="' + (p.upProb == null ? '' : p.upProb) + '" data-fmt="int">0%</b></div>' +
+      '</div>');
+    h.push('<p class="sim-disc">※ ' + esc(p.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 전적으로 투자자 본인에게 있습니다.') +
+      ' 수익률·손익비는 서버가 준 진입·목표·손절 가격의 비율 계산입니다. 주문은 대표님이 직접 누릅니다.</p>');
+    h.push('</section>');
+    return h.join('');
+  }
+
+  /* 숫자 카운트업 — 화면이 열리면 0에서 실제 값까지 올라갑니다 */
+  function simAnim() {
+    var els = document.querySelectorAll('#idkBody .sim-nums b[data-cnt]');
+    if (!els.length) return;
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        var raw = el.getAttribute('data-cnt');
+        if (raw === '' || raw == null) { el.textContent = '–'; return; }
+        var to = parseFloat(raw), fmt = el.getAttribute('data-fmt');
+        function draw(v) {
+          if (fmt === 'pct') el.textContent = (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+          else if (fmt === 'rr') el.textContent = v.toFixed(1) + ':1';
+          else el.textContent = Math.round(v) + '%';
+        }
+        if (reduce || !isFinite(to)) { draw(isFinite(to) ? to : 0); return; }
+        var start = null;
+        function step(ts) {
+          if (start == null) start = ts;
+          var t = Math.min(1, (ts - start) / 900);
+          draw(to * (1 - Math.pow(1 - t, 3)));
+          if (t < 1) requestAnimationFrame(step);
+        }
+        draw(0);
+        requestAnimationFrame(step);
+      })(els[i]);
+    }
+  }
+
+  /* 카드의 심볼·지역 → 서버가 이해하는 시장 코드 (사전에 없는 종목도 바로 진단) */
+  function simMkt(sym, region) {
+    var s = String(sym || ''), r = String(region || '').toUpperCase();
+    if (r === 'COIN' || /-USD$/.test(s)) return 'COIN';
+    if (r === 'KR' || /^\d{6}/.test(s)) return 'KR';
+    if (r === 'JP' || /\.T$/.test(s)) return 'JP';
+    if (r === 'CN' || r === 'HK' || /\.(HK|SS|SZ)$/.test(s)) return 'HK';
+    return 'US';
+  }
+
+  /* 추천 카드 → 진단 + 시뮬레이터 (종목명을 다시 치지 않습니다) */
+  function openStock(q, card, fromTab) {
+    if (!q) return;
+    S.fromTab = fromTab || (S.tab === 'stock' ? S.fromTab : S.tab) || 'crypto';
+    S.card = card || null;
+    setTab('stock');
+    loadStock(q, false);
+  }
+
   /* ── 틀 만들기 ───────────────────────────────────────────── */
   function shell() {
     if (ROOT) return ROOT;
@@ -152,6 +374,25 @@
     $('idkBd').addEventListener('click', close);
     $('idkClose').addEventListener('click', close);
     $('idkCopy').addEventListener('click', copyBrief);
+    /* 추천 카드(1·2·3·4·5)를 누르면 그 종목의 4줄 진단 + 타이밍 시뮬레이터로 바로 (2026-12-14) */
+    $('idkBody').addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('a,summary,input,.idk-stk-chip,.ex-b,.ex-s,.idk-b')) return;
+      var c = t.closest('[data-q]');
+      if (!c) return;
+      var q = c.getAttribute('data-q'), key = c.getAttribute('data-ck');
+      if (!q) return;
+      e.preventDefault();
+      openStock(q, (key && S.cards[key]) || null, S.tab === 'stock' ? S.fromTab : S.tab);
+    });
+    $('idkBody').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var c = e.target && e.target.closest ? e.target.closest('.simq') : null;
+      if (!c) return;
+      e.preventDefault();
+      openStock(c.getAttribute('data-q'), S.cards[c.getAttribute('data-ck')] || null, S.tab === 'stock' ? S.fromTab : S.tab);
+    });
     $('idkRefresh').addEventListener('click', function () { refresh(); });
     var tabs = $('idkTabs');
     if (tabs) {
@@ -450,7 +691,10 @@
       var dir = cls(p.chgPct);
       var why = (p.why || []).slice(0, 4).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
       var note = aiPickNote(d, i);
-      return '<div class="idk-pick' + (i === 0 ? ' top1' : '') + '">' +
+      var dpKey = 'd:' + p.sym;
+      S.cards[dpKey] = { name: p.name, sym: String(p.sym || '').replace(/-USD$/, ''), region: /-USD$/.test(String(p.sym || '')) ? 'COIN' : 'US',
+        entryLo: p.entryLo, entryHi: p.entryHi, t1: p.targetShort, stop: p.stop, rank: p.rank || i + 1, from: '오늘의 전망' };
+      return '<div class="idk-pick simq' + (i === 0 ? ' top1' : '') + '" data-q="' + esc(p.name) + '" data-ck="' + esc(dpKey) + '" role="button" tabindex="0">' +
         '<div class="idk-pick-hd">' +
           '<span class="idk-rank">' + (p.rank || i + 1) + '</span>' +
           '<span class="nm"><b>' + esc(p.name) + '</b><small>' + esc(p.sym) + ' · ' + esc(p.gname || '') + ' · ' + esc(p.trendTag || '') + '</small></span>' +
@@ -466,6 +710,7 @@
           '<div class="tr"><div class="fl" style="width:' + Math.max(6, Math.min(100, p.conf || 0)) + '%"></div></div></div>' +
         (why ? '<div class="idk-why">' + why + '</div>' : '') +
         (note ? '<p class="idk-ai-note">' + esc(note) + '</p>' : '') +
+        '<span class="simgo">🔬 4줄 진단 + 🎬 매매 타이밍 ›</span>' +
       '</div>';
     }).join('');
     return '<section class="idk-sec"><h3>오늘의 돈 되는 투자처 TOP ' + picks.length +
@@ -605,7 +850,11 @@
     if (!h) { st.err = 'LOCKED'; renderStock(); return; }
     st.loading = true; st.err = ''; st.q = q;
     renderStock();
-    var url = PRED + '?q=' + encodeURIComponent(q) + (fresh ? '&fresh=1&t=' : '&t=') + Date.now();
+    var hint = '';
+    if (S.card && (S.card.name === q || (S.card.sym && String(S.card.sym).split('.')[0] === String(q).toUpperCase()))) {
+      hint = '&sym=' + encodeURIComponent(S.card.sym || '') + '&mkt=' + encodeURIComponent(simMkt(S.card.sym, S.card.region));
+    }
+    var url = PRED + '?q=' + encodeURIComponent(q) + hint + (fresh ? '&fresh=1&t=' : '&t=') + Date.now();
     var ctl = null, timer = null;
     try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 45000); } catch (e) {}
     fetch(url, { headers: h, cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
@@ -632,7 +881,12 @@
     var chips = STK_CHIPS.map(function (c) {
       return '<button type="button" class="idk-stk-chip' + (st.q === c ? ' on' : '') + '" data-q="' + esc(c) + '">' + esc(c) + '</button>';
     }).join('');
-    var h = '<section class="idk-stk-top">' +
+    var back = '';
+    if (S.fromTab && S.fromTab !== 'stock') {
+      var bnm = { daily: '오늘의 전망', crypto: '코인 급등 레이더', stocks: '장전 상승 유망주', view: '거래소 화면' }[S.fromTab] || '목록';
+      back = '<button type="button" class="idk-back" id="idkBack">‹ ' + bnm + ' 목록으로</button>';
+    }
+    var h = back + '<section class="idk-stk-top">' +
       '<div class="idk-stk-search">' +
         '<input id="idkSTQ" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="종목 이름을 치세요 — 삼성전자 · 엔비디아 · 비트코인 · 리플 · 005930 · NVDA" value="' + esc(st.q || '') + '">' +
         '<button type="button" class="idk-b gold" id="idkSTGO">🔬 진단</button>' +
@@ -680,6 +934,9 @@
     if (cp) cp.addEventListener('click', function () { copyBrief(); });
     var ag = $('idkSTAgain');
     if (ag) ag.addEventListener('click', function () { if (S.st.q) loadStock(S.st.q, true); });
+    var bk = $('idkBack');
+    if (bk) bk.addEventListener('click', function () { setTab(S.fromTab || 'crypto'); });
+    simAnim();
     var chips2 = document.querySelectorAll('#idkBody .idk-stk-chip');
     for (var i = 0; i < chips2.length; i++) {
       chips2[i].addEventListener('click', function () {
@@ -702,6 +959,7 @@
         '<div class="bar"><i class="u" style="width:' + up + '%"></i><i class="d" style="width:' + dn + '%"></i></div>' +
         '<div class="lb"><span class="u">📈 상승 ' + up + '%</span><span class="d">📉 하락 ' + dn + '%</span></div>' +
       '</div>' +
+      simHTML(p) +
       lineRow('📰', '핵심 정보', p.lines.info, 'n') +
       lineRow('📈', '상승 · 언제', p.lines.up, 'u') +
       lineRow('📉', '하락 · 언제', p.lines.down, 'd') +
@@ -851,7 +1109,10 @@
     var basis = (c.basis || []).map(function (b) {
       return '<span class="' + (b.v < 0 ? 'neg' : '') + '">' + esc(b.k) + ' <b>' + (b.v > 0 ? '+' : '') + b.v + '</b></span>';
     }).join('');
-    return '<div class="idk-coin' + (big && i === 0 ? ' top1' : '') + '">' +
+    var cKey = 'c:' + c.sym;
+    S.cards[cKey] = { name: dispName(c.name, c.sym), sym: c.sym, region: 'COIN',
+      entryLo: c.entryLo, entryHi: c.entryHi, t1: c.t1, stop: c.stop, rank: i + 1, from: big ? '선제 매수 타점' : '코인 레이더' };
+    return '<div class="idk-coin simq' + (big && i === 0 ? ' top1' : '') + '" data-q="' + esc(dispName(c.name, c.sym)) + '" data-ck="' + esc(cKey) + '" role="button" tabindex="0">' +
       '<div class="ic-hd">' +
         '<span class="idk-rank">' + (i + 1) + '</span>' +
         '<span class="nm"><b>' + esc(dispName(c.name, c.sym)) + '</b><small>' + ex + ' · ' + esc(c.sym) + ' · 24h <b class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</b></small></span>' +
@@ -873,6 +1134,7 @@
         '<a href="' + esc(c.upbitUrl) + '" target="_blank" rel="noopener">업비트 차트 ↗</a>' +
         '<a href="' + esc(c.bithumbUrl) + '" target="_blank" rel="noopener">빗썸 차트 ↗</a>' +
       '</div>' +
+      '<span class="simgo">🔬 4줄 진단 + 🎬 매매 타이밍 ›</span>' +
     '</div>';
   }
 
@@ -1140,7 +1402,10 @@
       var pcls = probCls(c.prob);
       var why = (c.why || []).slice(0, 4).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
       var toEntry = c.price ? ((c.entryLo + c.entryHi) / 2 / c.price - 1) * 100 : null;
-      return '<div class="idk-coin'  + (i === 0 ? ' top1' : '') + '">' +
+      var skKey = 's:' + c.sym;
+      S.cards[skKey] = { name: c.name, sym: c.sym, region: c.region || '',
+        entryLo: c.entryLo, entryHi: c.entryHi, t1: c.t1, stop: c.stop, rank: i + 1, from: '장전 상승 유망주' };
+      return '<div class="idk-coin simq'  + (i === 0 ? ' top1' : '') + '" data-q="' + esc(c.name) + '" data-ck="' + esc(skKey) + '" role="button" tabindex="0">' +
         '<div class="ic-hd">' +
           '<span class="idk-rank">' + (i + 1) + '</span>' +
           '<span class="nm"><b>' + c.em + ' ' + esc(c.name) + '</b><small>' + esc(c.market) + ' · ' + esc(c.sym) + '</small></span>' +
@@ -1161,6 +1426,7 @@
         '</div></details>' +
         '<div class="ic-links"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">종목 차트 ↗</a>' +
           '<a href="' + esc(c.altUrl) + '" target="_blank" rel="noopener">보조 차트 ↗</a></div>' +
+        '<span class="simgo">🔬 4줄 진단 + 🎬 매매 타이밍 ›</span>' +
       '</div>';
     }).join('') + '</div>';
   }

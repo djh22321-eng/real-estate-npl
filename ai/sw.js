@@ -9,7 +9,7 @@ const CORE = [
   '/ai/',
   '/ai/index.html',
   '/ai/app.css?v=11',
-  '/ai/app.js?v=17',
+  '/ai/app.js?v=19',
   '/ai/manifest.webmanifest',
   '/ai/icon-192.png',
   '/ai/icon-512.png',
