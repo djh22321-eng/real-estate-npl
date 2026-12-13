@@ -12995,9 +12995,41 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         }
       }
     }
+    /* ⑫ 🛰️ 위성 사진이 떠 있는 동안 — 주소·지번·단지명만 말해도 그 상공으로 바로 줌인 (대표님 지시 2026-12-13)
+         “위성”·“보여줘”라는 말을 빼고 “용인 천리 975-1”, “송도 센트럴파크”만 말해도 됩니다. */
+    if (!out.length && satShowing() && looksLikePlace(t)){
+      push({ tool:'fly_to_satellite', args:{ address: t.replace(/[?!.]+$/,'').trim() }, say: t + ' 상공으로 바로 이동합니다.' });
+    }
     return out;
   }
-  /* 해석한 일을 차례대로 실행하고 짧은 확인 멘트를 돌려줍니다 */
+  /* 위성 사진이 지금 화면에 떠 있는가 */
+  function satShowing(){
+    try {
+      if (SAT.full) return true;
+      if (SAT.ready && SAT.mode && SAT.mode !== 'orbit') return true;
+      /* 방금까지 위성을 보다가 살짝 스크롤한 경우도 위성 관제 중으로 봅니다 */
+      if (SAT.userAt && Date.now() - SAT.userAt < 300000) return true;
+      var c = satEl('satCard');
+      if (!c) return false;
+      var r = c.getBoundingClientRect();
+      return r.height > 40 && r.bottom > 60 && r.top < (window.innerHeight - 60);
+    } catch (e){ return false; }
+  }
+  /* 주소·지번·단지·장소 이름처럼 들리는 말인가 (명령어는 제외) */
+  function looksLikePlace(raw){
+    var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (!s || s.length < 3 || s.length > 40) return false;
+    if (/(음악|노래|곡|라디오|매출|주문|예약|영수증|자료함|조직도|수익|상품|설정|도움|들어가|접어|닫아|숨어|켜|꺼|꺼줘|보여 ?줘|열어 ?줘|요약|보고|정리|알려 ?줘|시세|경매|매물|투자|분석|전화|문자|알림|일정|브리핑)/.test(s)) return false;
+    var num = /\d/.test(s);
+    var lot = /\d{1,4}(\s?-\s?\d{1,4})?\s?(번지|호|동|리|가|필지)/.test(s);
+    var place = /(동|읍|면|리|가|로|길|대로|단지|아파트|빌라|타워|빌딩|파크|광장|역|시장|센터|마을|구|시|군|캠퍼스|공원|항|교|터미널)/.test(s);
+    if (lot) return true;
+    if (num && place) return true;
+    /* 숫자 없이 “송도 센트럴파크”처럼 두 단어 이상 지명 */
+    if (!num && place && s.split(' ').length >= 2) return true;
+    return false;
+  }
+  try { window.__ceoSatShowing = satShowing; } catch (e){}
   /* “들어가·숨어·닫아·꺼져·사라져·접어” — 비서를 바로 수납하는 말 (2026-12-12 대표님 지시)
      “음악 꺼”, “내 차 추적 꺼”처럼 다른 대상을 꾸는 말은 여기에 걸리지 않게 걷어냅니다. */
   function ceoHideIntent(raw){
