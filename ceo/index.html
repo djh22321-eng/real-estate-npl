@@ -5077,6 +5077,53 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 <!-- 2026-12-13 함교 비서 — 누끼 첫 장면을 미리 받아 두어 부르는 즉시 나타납니다 -->
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_idle.png">
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_talk.png">
+<style id="ceo-vision-css">
+/* ══ 2026-12-13 대표 비전 연설 — 헤더 맨 앞 버튼 · 함교 비전 콘솔 ══ */
+header.top .vbtn.visionbtn{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid rgba(193,148,35,.75);
+  background:linear-gradient(180deg,rgba(214,183,106,.30),rgba(184,134,45,.22));
+  color:#F7E7C2;font-weight:900;font-size:12.5px;letter-spacing:.01em;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(193,148,35,.16) inset,0 4px 14px rgba(193,148,35,.18);
+  animation:vbPulse 3.4s ease-in-out infinite;white-space:nowrap}
+header.top .vbtn.visionbtn:hover{filter:brightness(1.14);transform:translateY(-1px)}
+@keyframes vbPulse{0%,100%{box-shadow:0 0 0 1px rgba(193,148,35,.16) inset,0 4px 14px rgba(193,148,35,.16)}
+  50%{box-shadow:0 0 0 1px rgba(193,148,35,.34) inset,0 6px 22px rgba(193,148,35,.42)}}
+@media(max-width:1240px){header.top .vbtn.visionbtn .vl{display:none}header.top .vbtn.visionbtn{padding:0 10px}}
+
+html.cvv-lock,html.cvv-lock body{overflow:hidden}
+.cvv{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px}
+.cvv[hidden]{display:none}
+.cvv-mask{position:absolute;inset:0;background:rgba(3,7,14,.86);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.cvv-panel{position:relative;z-index:1;width:min(1080px,100%);max-height:92vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0B1930,#081324);border:1px solid rgba(193,148,35,.55);border-radius:18px;overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 0 1px rgba(120,200,255,.08) inset;color:#DCE8F4}
+.cvv-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(193,148,35,.35);
+  background:linear-gradient(180deg,rgba(20,40,68,.95),rgba(11,25,48,.95))}
+.cvv-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:rgba(193,148,35,.18);border:1px solid rgba(193,148,35,.55);color:#F0D79A;font-size:11.5px;font-weight:800;letter-spacing:.04em}
+.cvv-hd b{font-size:15px;color:#F4FAFF;letter-spacing:-.01em}
+.cvv-x{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);color:#EAF2FA;font-size:15px;cursor:pointer}
+.cvv-x:hover{background:rgba(255,255,255,.18)}
+.cvv-body{overflow:auto}
+.cvv-video{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.cvv-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cvv-meta{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:12px 16px 0;font-size:12px;color:#93A9BE}
+.cvv-meta i{width:3px;height:3px;border-radius:50%;background:#C19423;display:inline-block}
+.cvv-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 16px 2px}
+.cvv-links a{display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;text-decoration:none;
+  background:rgba(255,255,255,.06);border:1px solid rgba(193,148,35,.42);color:#F0DCA8;font-size:12.5px;font-weight:800}
+.cvv-links a:hover{background:rgba(193,148,35,.2)}
+.cvv-speech{padding:18px 26px 28px;font-size:14.5px;line-height:1.85;color:#CFDCEA}
+.cvv-sh{display:inline-block;margin-bottom:10px;padding:3px 10px;border-radius:6px;background:rgba(193,148,35,.16);
+  color:#F0D79A;font-size:11.5px;font-weight:800;letter-spacing:.06em}
+.cvv-speech p{margin:0 0 11px}
+.cvv-speech .lead{color:#F7E7C2;font-size:16px;font-weight:800}
+.cvv-speech .sign{margin-top:16px;color:#F4FAFF;font-weight:800;line-height:1.7}
+@media(max-width:640px){.cvv{padding:0}.cvv-panel{width:100%;height:100%;max-height:100vh;border-radius:0;border:0}
+  .cvv-speech{padding:16px 18px 30px;font-size:14px}}
+</style>
 </head>
 <body data-cpktheme="ocean" data-accent="mint">
 <noscript><p style="padding:24px;font-family:sans-serif">이 관제실을 열려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -5166,6 +5213,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       <span class="pill" data-srv="shop"><i></i><b>라노마켓</b><span>확인 중</span></span>
     </div>
     <div class="hbtns">
+      <button class="vbtn visionbtn" id="btnVisionTop" type="button" data-act="vision" aria-label="대표 비전 연설 — 영상과 연설문 전문 보기" title="라노 그룹 임동호 대표 글로벌 비전 연설 — 누르면 영상과 연설문 전문이 바로 열립니다">🎬 <span class="vl">대표 비전 연설</span></button>
       <span class="clock mono" id="clock">--:--:--</span>
       <button class="zoomb" id="btnZoom" type="button" aria-pressed="false" aria-label="화면 100% — 누르면 125%로" title="🔍 화면 100% — 누르면 125%">
         <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">100%</span>
@@ -15589,6 +15637,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       sub:'소싱 · 시세 · 백데이터 · 벤치마킹 · 보고서 PDF — 근거로 읽고 쓰는 자료' }
   ];
   var VMAP = {
+    /* 🎬 2026-12-13 대표 비전 연설 — 대표님 지시로 자료함 맨 앞(1번) */
+    'vision-2026':         ['common', 'promo', 'promo'],
     /* 🔒 비공개 백업 — 프로그램·셋업 파일 섹터 */
     'backup-private':      ['common', 'ops',   'prog'],
     /* 🏢 라노 부동산 */
@@ -15644,6 +15694,54 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
      · 서버가 내려주는 자료 목록 맨 앞에 화면에서만 합칩니다(서버 번들 수정 없음).
      · 저장소·파일 수·보안 검사 결과는 실제 백업 결과(2026-12-13 12:30 KST) 그대로입니다. */
   var VLOCAL = [{
+    id: 'vision-2026',
+    title: '🎬 대표 비전 연설 — 글로벌 AI 기업 라노 그룹 임동호 대표 (영상 + 연설문 전문)',
+    summary: '전 세계의 젊은이들에게 보내는 대표님 비전 선언. 유튜브 공개본(1분 14초)과 연설문 전문을 한 화면에 담았습니다.',
+    badge: '대표 비전',
+    tone: 'gold',
+    flag: '유튜브 공개 · 고정댓글 링크',
+    date: '2026-12-13',
+    tags: ['대표 비전', '유튜브 공개', '글로벌 AI 기업', '사주=나침반', '연설문 전문', '1분 14초'],
+    links: [
+      { label: '유튜브에서 보기', href: 'https://youtu.be/Ze3-XL5b03o' },
+      { label: '라노 부동산·NPL', href: 'https://llano.co.kr' },
+      { label: '명운사주 24시간 AI', href: 'https://myeongunsaju.com' },
+      { label: '라노마켓', href: 'https://llanomarket.com' }
+    ],
+    copy: [
+      { label: '유튜브 주소 복사', text: 'https://youtu.be/Ze3-XL5b03o' },
+      { label: '연설문 전문 복사',
+        text: '전 세계의 젊은이들이여!\n\n' +
+          '지금 우리는 국경도, 시간의 한계도 사라진 새로운 시대의 문턱에 서 있습니다.\n' +
+          '대한민국은 오늘날 반도체와 조선, 첨단 기계, 그리고 K-컬처로 세계를 선도하는 끊임없는 발전과 개척의 땅입니다.\n\n' +
+          '우리가 어떻게 이 눈부신 발전을 이뤄냈을까요?\n' +
+          '수많은 한국의 젊은이들이 근거 없는 미신이 아니라, 해와 달, 지구의 주기 속에서 인류가 축적해 온 과학적이고 논리적인 데이터를 통해 먼저 자신의 타고난 강점을 정확히 찾아내고, 그 길 위에서 치열하게 노력하고 있기 때문입니다.\n\n' +
+          '불확실한 내일 앞에서 혼자 헤매지 마십시오.\n' +
+          '당신의 오늘을 읽고 강점을 깨우며, 실질적인 도움과 더 나은 미래의 길을 열어 주는 정확한 나침반이 여기 있습니다.\n\n' +
+          '한국에서 시작해 아시아와 유럽, 아메리카, 그리고 전 세계 모든 이의 손끝으로—\n' +
+          '우리는 당신의 도전이 외롭지 않도록, 성공의 기쁨을 함께 나누는 든든한 동반자가 되겠습니다.\n\n' +
+          '감사합니다.\n라노 그룹 대표 임동호.' }
+    ],
+    html: '' +
+      '<h4>① 영상 (유튜브 공개본 · 1분 14초)</h4>' +
+      '<div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden">' +
+        '<iframe src="https://www.youtube.com/embed/Ze3-XL5b03o?rel=0&modestbranding=1" title="라노 그룹 임동호 대표 글로벌 비전 선언" ' +
+        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+        'allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>' +
+      '</div>' +
+      '<p>영상이 보이지 않으면 아래 <b>유튜브에서 보기</b>로 열어 주세요.</p>' +
+      '<h4>② 연설문 전문</h4>' +
+      '<p><b>전 세계의 젊은이들이여!</b></p>' +
+      '<p>지금 우리는 국경도, 시간의 한계도 사라진 새로운 시대의 문턱에 서 있습니다. 대한민국은 오늘날 반도체와 조선, 첨단 기계, 그리고 K-컬처로 세계를 선도하는 끊임없는 발전과 개척의 땅입니다.</p>' +
+      '<p>우리가 어떻게 이 눈부신 발전을 이뤄냈을까요? 수많은 한국의 젊은이들이 근거 없는 미신이 아니라, 해와 달, 지구의 주기 속에서 인류가 축적해 온 과학적이고 논리적인 데이터를 통해 먼저 자신의 타고난 강점을 정확히 찾아내고, 그 길 위에서 치열하게 노력하고 있기 때문입니다.</p>' +
+      '<p>불확실한 내일 앞에서 혼자 헤매지 마십시오. 당신의 오늘을 읽고 강점을 깨우며, 실질적인 도움과 더 나은 미래의 길을 열어 주는 정확한 나침반이 여기 있습니다.</p>' +
+      '<p>한국에서 시작해 아시아와 유럽, 아메리카, 그리고 전 세계 모든 이의 손끝으로— 우리는 당신의 도전이 외롭지 않도록, 성공의 기쁨을 함께 나누는 든든한 동반자가 되겠습니다.</p>' +
+      '<p><b>감사합니다.<br>라노 그룹 대표 임동호.</b></p>' +
+      '<h4>③ 쓰는 곳</h4>' +
+      '<ul><li>명운사주 첫 화면 최상단 <b>🎬 대표 비전 연설</b> 배너 → 클릭하면 영상 + 연설문 팝업</li>' +
+      '<li>유튜브 본편 설명란·고정댓글에 연설문 전문과 3사 링크</li>' +
+      '<li>관제실 함교 비전 콘솔 · 헤더 맨 앞 버튼(지금 이 화면)</li></ul>'
+  }, {
     id: 'backup-private',
     title: '🔒 전 사업 소스 코드 GitHub 비공개 백업 (306개 파일 · 51.6MB)',
     summary: '명운사주 · 달결(한/일) · 세이지 · 라노마켓 · llano-api 5개 폴더의 소스 원본을 비공개 저장소에 보관했습니다. 비밀키와 개인정보는 빼고 올렸습니다.',
@@ -20823,6 +20921,72 @@ var BP = (function(){
     }, true);
   }
   ['cpkMic','btnVoiceBottom','assistFab'].forEach(grab);
+})();
+</script>
+
+<!-- ══════════ 2026-12-13 함교 비전 콘솔 — 대표 비전 연설 영상 + 연설문 전문 ══════════ -->
+<div class="cvv" id="cvVision" hidden role="dialog" aria-modal="true" aria-labelledby="cvvTitle">
+  <div class="cvv-mask" onclick="ceoVisionClose()"></div>
+  <div class="cvv-panel">
+    <div class="cvv-hd">
+      <span class="cvv-badge">🎬 함교 비전 콘솔</span>
+      <b id="cvvTitle">라노 그룹 임동호 대표 — 미래를 향한 나침반</b>
+      <button class="cvv-x" type="button" onclick="ceoVisionClose()" aria-label="닫기">✕</button>
+    </div>
+    <div class="cvv-body">
+      <div class="cvv-video">
+        <iframe id="cvvFrame" src="about:blank" title="라노 그룹 임동호 대표 글로벌 비전 선언 영상"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <div class="cvv-meta"><span>라노 그룹 · 글로벌 AI 기업</span><i></i><span>대표 임동호</span><i></i><span>1분 14초</span><i></i><span>YouTube 공개본</span></div>
+      <div class="cvv-links">
+        <a href="https://llano.co.kr" target="_blank" rel="noopener">라노 부동산·NPL</a>
+        <a href="https://myeongunsaju.com" target="_blank" rel="noopener">명운사주 24시 AI</a>
+        <a href="https://llanomarket.com" target="_blank" rel="noopener">라노마켓</a>
+        <a href="https://youtu.be/Ze3-XL5b03o" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>
+      </div>
+      <div class="cvv-speech">
+        <div class="cvv-sh">연설 전문</div>
+        <p class="lead">전 세계의 젊은이들이여!</p>
+        <p>지금 우리는 국경도, 시간의 한계도 사라진 새로운 시대의 문턱에 서 있습니다. 대한민국은 오늘날 반도체와 조선, 첨단 기기, 그리고 K-컬처로 세계를 선도하는 끊임없는 발전과 개척의 땅입니다.</p>
+        <p>우리가 어떻게 이 눈부신 발전을 이뤄냈을까요? 수많은 한국의 젊은이들이 근거 없는 미신이 아니라, 해와 달, 지구의 주기 속에서 인류가 축적해 온 과학적이고 논리적인 데이터를 통해 먼저 자신의 타고난 강점을 정확히 찾아내고, 그 길 위에서 치열하게 노력하고 있기 때문입니다.</p>
+        <p>불확실한 내일 앞에서 혼자 헤매지 마십시오. 당신의 오늘을 읽고 강점을 깨우며, 실질적인 도움과 더 나은 미래의 길을 열어 주는 정확한 나침반이 여기 있습니다.</p>
+        <p>한국에서 시작해 아시아와 유럽, 아메리카, 그리고 전 세계 모든 이의 손끝으로— 우리는 당신의 도전이 외롭지 않도록, 성공의 기쁨을 함께 나누는 든든한 동반자가 되겠습니다.</p>
+        <p class="sign">감사합니다.<br>라노 그룹 대표 임동호.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* 함교 비전 콘솔 — 헤더 버튼·함교 타일 어디서든 같은 창을 엽니다. 열 때만 유튜브를 불러옵니다. */
+(function(){
+  var ID='Ze3-XL5b03o', box=null, fr=null;
+  function el(){ if(!box){ box=document.getElementById('cvVision'); fr=document.getElementById('cvvFrame'); } return box; }
+  window.ceoVisionOpen=function(ev){
+    if(ev&&ev.preventDefault)ev.preventDefault();
+    if(!el())return false;
+    box.hidden=false;
+    document.documentElement.classList.add('cvv-lock');
+    if(fr)fr.src='https://www.youtube.com/embed/'+ID+'?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    var x=box.querySelector('.cvv-x'); if(x){try{x.focus({preventScroll:true});}catch(e){}}
+    try{document.getElementById('cpkConsL')&&document.getElementById('cpkConsL').setAttribute('data-open','0');}catch(e){}
+    return false;
+  };
+  window.ceoVisionClose=function(){
+    if(!el())return;
+    box.hidden=true;
+    document.documentElement.classList.remove('cvv-lock');
+    if(fr)fr.src='about:blank';
+  };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&box&&!box.hidden)window.ceoVisionClose(); });
+  /* 헤더 버튼 */
+  document.addEventListener('click',function(ev){
+    var t=ev.target.closest?ev.target.closest('#btnVisionTop,[data-act="vision"],[data-cpk-tab="vision"]'):null;
+    if(!t)return;
+    ev.preventDefault();ev.stopPropagation();
+    window.ceoVisionOpen();
+  },true);
 })();
 </script>
 </body>

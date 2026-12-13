@@ -195,6 +195,7 @@
     var L = $('#cpkConsL'), R = $('#cpkConsR');
     if (!L || !R || L.getAttribute('data-b') === '1') return;
     var LEFT = [['cards', '📇', '전화번호부', '명함 스캔 · 바로 전화', '#b-cards'],
+      ['vision', '🎬', '비전 연설', '영상 · 연설문 전문', ''],
       ['home', '🛰', '관제', '3사 통합 · LIVE', ''],
       ['org', '🏢', '조직도', '7개 부서 · 24시간', ''],
       ['money', '💰', '수익·제작실', '돈 버는 시스템', ''],
