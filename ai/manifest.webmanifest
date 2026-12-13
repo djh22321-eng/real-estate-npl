@@ -1,0 +1,27 @@
+{
+  "name": "라노 AI · LLANO AI",
+  "short_name": "라노 AI",
+  "description": "라노 그룹 공식 AI 비서 — 사주·부동산·코인주식 레이더·이미지·음성·홈페이지 제작까지 무엇이든.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/ai/?src=pwa",
+  "scope": "/ai/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f3f7f5",
+  "theme_color": "#0f6b4f",
+  "categories": ["productivity", "business", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/ai/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ai/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ai/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/ai/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "오늘 내 운세", "short_name": "사주", "url": "/ai/?q=saju", "description": "오늘 일진과 원국으로 오늘 운세 보기" },
+    { "name": "부동산 진단", "short_name": "부동산", "url": "/ai/?q=estate", "description": "주소·사건번호로 시세와 권리 진단" },
+    { "name": "코인·주식 레이더", "short_name": "투자", "url": "/ai/?q=invest", "description": "실시간 상승확률 레이더" }
+  ]
+}

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<title>라노 AI · LLANO AI</title>
+<meta name="description" content="라노 그룹의 공식 AI 비서. 사주·부동산·코인주식 레이더·이미지·음성·홈페이지까지 무엇이든 시키면 만들어 드립니다.">
+<meta name="theme-color" content="#0f6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="라노 AI">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="라노 AI · LLANO AI">
+<meta property="og:description" content="사주·부동산·투자 레이더·이미지·음성·홈페이지 제작까지 — 라노 그룹 공식 AI 비서">
+<meta property="og:type" content="website">
+<link rel="manifest" href="/ai/manifest.webmanifest">
+<link rel="icon" href="/ai/favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="/ai/apple-touch-icon.png">
+<link rel="stylesheet" href="/ai/app.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ────────── 왼쪽 레일 (PC) ────────── -->
+  <aside class="rail" id="rail" aria-label="메뉴">
+    <div class="rail-top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-txt"><b>라노 AI</b><i>LLANO AI</i></span>
+      </div>
+      <button class="rail-close" id="railClose" aria-label="메뉴 닫기">✕</button>
+    </div>
+
+    <button class="newchat" id="btnNew">＋ 새 대화</button>
+
+    <div class="tool-list" id="toolList">
+      <button class="tool" data-tool="saju"><span>🔮</span><b>사주·운세</b><i>오늘운·원국·대운</i></button>
+      <button class="tool" data-tool="estate"><span>🏠</span><b>부동산 진단</b><i>시세·권리분석</i></button>
+      <button class="tool" data-tool="invest"><span>📈</span><b>코인·주식</b><i>상승확률 %</i></button>
+      <button class="tool" data-tool="make"><span>✨</span><b>무엇이든 제작</b><i>홈페이지·이미지·음성</i></button>
+    </div>
+
+    <div class="rail-mid">
+      <button class="rail-link" id="btnProfile"><span>👤</span> 내 정보</button>
+      <button class="rail-link" id="btnMemo"><span>🧠</span> 기억한 것 <em id="memoCount">0</em></button>
+      <button class="rail-link" id="btnInstall2"><span>📲</span> 앱 설치</button>
+    </div>
+
+    <div class="rail-foot">
+      <div class="rail-sites">
+        <a href="https://llano.co.kr" target="_blank" rel="noopener">라노</a>
+        <a href="https://myeongunsaju.com" target="_blank" rel="noopener">명운사주</a>
+        <a href="https://llanomarket.com" target="_blank" rel="noopener">라노마켓</a>
+      </div>
+      <p>24시간 · 라노 그룹 공식 AI</p>
+    </div>
+  </aside>
+  <div class="rail-scrim" id="railScrim"></div>
+
+  <!-- ────────── 대화 ────────── -->
+  <main class="chat">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="btnMenu" aria-label="메뉴">☰</button>
+      <div class="top-brand">
+        <span class="dot" aria-hidden="true"></span>
+        <div><b>라노 AI</b><i id="topSub">24시간 비서 · 온라인</i></div>
+      </div>
+      <div class="top-actions">
+        <button class="install-chip" id="btnInstall" hidden>📲 앱 설치</button>
+        <button class="icon-btn" id="btnMore" aria-label="더보기">⋯</button>
+      </div>
+      <div class="more-menu" id="moreMenu" hidden>
+        <button data-act="new">새 대화</button>
+        <button data-act="profile">내 정보</button>
+        <button data-act="memo">기억한 것</button>
+        <button data-act="install">앱 설치</button>
+        <button data-act="clear">대화 기록 지우기</button>
+      </div>
+    </header>
+
+    <div class="thread" id="thread" aria-live="polite"></div>
+
+    <div class="composer-wrap">
+      <div class="quickbar" id="quickbar"></div>
+      <form class="composer" id="form" autocomplete="off">
+        <button type="button" class="plus" id="btnPlus" aria-label="기능 더보기">＋</button>
+        <textarea id="input" rows="1" placeholder="무엇이든 시켜 주세요. (예: 오늘 내 운세 / 강남 아파트 시세 / 홈페이지 만들어 줘)" enterkeyhint="send"></textarea>
+        <button type="button" class="mic" id="btnMic" aria-label="음성으로 말하기">🎙️</button>
+        <button type="submit" class="send" id="btnSend" aria-label="보내기">↑</button>
+      </form>
+      <p class="fine">라노 AI는 실수할 수 있습니다 · 투자 정보는 권유가 아닙니다</p>
+    </div>
+  </main>
+</div>
+
+<!-- ────────── 첫 방문 프로필 ────────── -->
+<div class="sheet" id="sheetProfile" hidden>
+  <div class="sheet-card">
+    <h2 id="profTitle">라노 AI입니다 👋</h2>
+    <p class="sheet-sub" id="profSub">어떻게 불러 드릴까요? 이름만 넣으면 바로 시작합니다.</p>
+    <label class="fld"><span>이름(호칭)</span><input id="profNick" maxlength="12" placeholder="예: 동호" autocomplete="name"></label>
+    <details class="fld-more">
+      <summary>사주·운세까지 바로 보려면 (선택)</summary>
+      <div class="fld-grid">
+        <label class="fld"><span>생년월일</span><input id="profDate" type="date" min="1900-01-01" max="2049-12-31"></label>
+        <label class="fld"><span>태어난 시간</span><input id="profTime" type="time"></label>
+        <label class="fld"><span>양력/음력</span><select id="profCal"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
+        <label class="fld"><span>성별</span><select id="profGender"><option value="남">남</option><option value="여">여</option></select></label>
+      </div>
+    </details>
+    <div class="sheet-btns">
+      <button class="ghost" id="profSkip">나중에</button>
+      <button class="primary" id="profSave">시작하기</button>
+    </div>
+    <p class="fine">입력한 정보는 이 기기(브라우저)에만 저장되고 서버에 쌓이지 않습니다.</p>
+  </div>
+</div>
+
+<!-- ────────── 생년월일(사주) ────────── -->
+<div class="sheet" id="sheetBirth" hidden>
+  <div class="sheet-card">
+    <h2>사주 원국을 세울 정보</h2>
+    <p class="sheet-sub">태어난 시간을 넣으면 시주(時柱)·자녀·말년운까지 정확해집니다.</p>
+    <div class="fld-grid">
+      <label class="fld"><span>생년월일</span><input id="birthDate" type="date" min="1900-01-01" max="2049-12-31"></label>
+      <label class="fld"><span>태어난 시간</span><input id="birthTime" type="time"></label>
+      <label class="fld"><span>양력/음력</span><select id="birthCal"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
+      <label class="fld"><span>성별</span><select id="birthGender"><option value="남">남</option><option value="여">여</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="birthUnknown"> 태어난 시간을 모릅니다</label>
+    <div class="sheet-btns">
+      <button class="ghost" id="birthCancel">취소</button>
+      <button class="primary" id="birthSave">사주 보기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── 기억(메모) ────────── -->
+<div class="sheet" id="sheetMemo" hidden>
+  <div class="sheet-card">
+    <h2>기억한 것</h2>
+    <p class="sheet-sub">"이거 기억해 둬"라고 하면 여기에 저장되고, 다음 대화부터 라노 AI가 기억합니다.</p>
+    <div class="memo-list" id="memoList"></div>
+    <div class="memo-add">
+      <input id="memoInput" placeholder="예: 우리 회사 이름은 라노그룹" maxlength="140">
+      <button class="primary sm" id="memoAdd">추가</button>
+    </div>
+    <div class="sheet-btns"><button class="ghost" id="memoClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- ────────── 이미지 생성 ────────── -->
+<div class="sheet" id="sheetImage" hidden>
+  <div class="sheet-card">
+    <h2>이미지 만들기</h2>
+    <p class="sheet-sub">실사풍으로 만듭니다. 한글 글자는 그림에 정확히 들어가지 않을 수 있습니다.</p>
+    <label class="fld"><span>무엇을 그릴까요?</span><textarea id="imgPrompt" rows="3" placeholder="예: 가을 한옥 마당에 놓인 커피 브랜드 포스터, 따뜻한 조명, 여백 있는 구도"></textarea></label>
+    <div class="seg" id="imgSize">
+      <button data-size="1024x1024" class="on">정사각</button>
+      <button data-size="1024x1792">세로(포스터)</button>
+      <button data-size="1792x1024">가로(배너)</button>
+    </div>
+    <div class="sheet-btns">
+      <button class="ghost" id="imgCancel">취소</button>
+      <button class="primary" id="imgGo">만들기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── 제작물 미리보기 ────────── -->
+<div class="sheet wide" id="sheetPreview" hidden>
+  <div class="sheet-card preview-card">
+    <div class="preview-head">
+      <h2 id="pvTitle">미리보기</h2>
+      <div class="preview-acts">
+        <button class="ghost sm" id="pvDownload">📥 저장</button>
+        <button class="icon-btn" id="pvClose" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <iframe id="pvFrame" title="미리보기" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+  </div>
+</div>
+
+<!-- ────────── 설치 안내 ────────── -->
+<div class="sheet" id="sheetInstall" hidden>
+  <div class="sheet-card">
+    <h2>📲 라노 AI 앱으로 설치</h2>
+    <p class="sheet-sub" id="instSub">휴대폰 홈 화면에 앱 아이콘으로 추가하면 주소창 없이 바로 열립니다.</p>
+    <ul class="inst-steps" id="instSteps">
+      <li><b>크롬(안드로이드)</b> — 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>설치</b></li>
+      <li><b>사파리(아이폰)</b> — 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b></li>
+      <li><b>PC 크롬</b> — 주소창 오른쪽 <b>설치</b> 아이콘</li>
+    </ul>
+    <div class="sheet-btns"><button class="primary" id="instOk">알겠습니다</button></div>
+  </div>
+</div>
+
+<!-- ────────── 기능 시트(+) ────────── -->
+<div class="sheet" id="sheetPlus" hidden>
+  <div class="sheet-card plus-card">
+    <h2>무엇을 해 드릴까요?</h2>
+    <div class="plus-grid" id="plusGrid">
+      <button data-act="saju"><span>🔮</span><b>사주·오늘운</b></button>
+      <button data-act="estate"><span>🏠</span><b>부동산 진단</b></button>
+      <button data-act="invest"><span>📈</span><b>코인·주식</b></button>
+      <button data-act="image"><span>🖼️</span><b>이미지 생성</b></button>
+      <button data-act="tts"><span>🎙️</span><b>음성 제작</b></button>
+      <button data-act="site"><span>🌐</span><b>홈페이지</b></button>
+      <button data-act="doc"><span>📄</span><b>문서·대본</b></button>
+      <button data-act="memo"><span>🧠</span><b>기억시키기</b></button>
+    </div>
+    <div class="sheet-btns"><button class="ghost" id="plusClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/ai/app.js?v=1" defer></script>
+</body>
+</html>
