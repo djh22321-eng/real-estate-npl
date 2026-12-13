@@ -487,6 +487,17 @@ h2 em{font-style:normal;color:var(--gold2)}
 .bcard p{margin:0;font-size:13px;color:var(--muted);line-height:1.7;flex:1}
 .bcard .go{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--mint);margin-top:2px}
 .bcard .dom{font-size:11px;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+/* ── 출시 예정(준비 중) 카드 ── 링크 없음, 클릭 불가 */
+.bcard.soon{cursor:default;border:1px dashed rgba(214,183,91,.30);
+  background:linear-gradient(160deg,rgba(214,183,91,.075),rgba(255,255,255,.015))}
+.bcard.soon:hover{transform:none;border-color:rgba(214,183,91,.30)}
+.bcard.soon:hover:after{opacity:0}
+.bcard .soon-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;
+  letter-spacing:.02em;color:#0a2418;background:linear-gradient(135deg,var(--gold),var(--gold2));padding:4px 11px;border-radius:999px;line-height:1.35}
+.bcard .go.soon-go{color:var(--gold2)}
+.chip.soon-chip{display:inline-flex;align-items:center;gap:7px;padding:10px 17px;font-size:13px;border-radius:999px;
+  border:1px dashed rgba(214,183,91,.32);color:var(--gold2);opacity:.85;cursor:default}
+.fnav span.fsoon{color:var(--faint);cursor:default}
 @media(max-width:900px){.biz{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.biz{grid-template-columns:1fr}}
 
@@ -1387,10 +1398,10 @@ footer .biz-info b{color:var(--muted);font-weight:700}
         <span class="ic">🛍️</span><b>라노마켓</b>
         <p>생활을 편하게 하는 실상품을 골라 담는 종합 쇼핑몰. AI가 문의·주문·배송을 안내합니다.</p>
         <span class="go">바로 열기 ↗</span><span class="dom">llanomarket.com</span></a>
-      <a class="bcard" href="https://llano.co.kr/ai/" target="_blank" rel="noopener">
+      <div class="bcard soon" aria-disabled="true">
         <span class="ic">🤖</span><b>라노 AI 비서</b>
-        <p>사주·부동산·투자·이미지·음성·홈페이지 제작까지 한 화면에서. 홈 화면에 앱으로 설치됩니다.</p>
-        <span class="go">바로 열기 ↗</span><span class="dom">llano.co.kr/ai</span></a>
+        <p>사주·부동산·투자·이미지·음성·홈페이지 제작까지 한 화면에서. 정식 출시를 준비하고 있습니다.</p>
+        <span class="soon-badge">⏳ 출시 예정 · 준비 중</span><span class="dom">COMING SOON</span></div>
       <a class="bcard" href="mailto:llano7295@gmail.com?subject=%5B%EB%9D%BC%EB%85%B8%20%EA%B7%B8%EB%A3%B9%5D%20%EC%A0%9C%ED%9C%B4%C2%B7%ED%88%AC%EC%9E%90%20%EB%AC%B8%EC%9D%98" style="background:linear-gradient(160deg,rgba(214,183,91,.14),rgba(47,163,107,.06));border-color:rgba(214,183,91,.35)">
         <span class="ic">🤝</span><b>제휴 · 투자 문의</b>
         <p>해외 법인 설립·제휴, AI 사업 협업, 사옥 프로젝트 참여를 함께할 파트너를 기다립니다.</p>
@@ -1413,7 +1424,7 @@ footer .biz-info b{color:var(--muted);font-weight:700}
         <a class="btn ghost" href="https://myeongunsaju.com/" target="_blank" rel="noopener" style="padding:10px 17px;font-size:13px">명운사주</a>
         <a class="btn ghost" href="https://dalkyeol.pages.dev/" target="_blank" rel="noopener" style="padding:10px 17px;font-size:13px">달결</a>
         <a class="btn ghost" href="https://llanomarket.com/" target="_blank" rel="noopener" style="padding:10px 17px;font-size:13px">라노마켓</a>
-        <a class="btn ghost" href="https://llano.co.kr/ai/" target="_blank" rel="noopener" style="padding:10px 17px;font-size:13px">라노 AI</a>
+        <span class="chip soon-chip" aria-disabled="true">⏳ 라노 AI · 출시 예정</span>
       </div>
     </div>
   </div>
@@ -1448,7 +1459,7 @@ footer .biz-info b{color:var(--muted);font-weight:700}
         <a href="https://myeongunsaju.com/" target="_blank" rel="noopener">명운사주</a>
         <a href="https://dalkyeol.pages.dev/" target="_blank" rel="noopener">달결</a>
         <a href="https://llanomarket.com/" target="_blank" rel="noopener">라노마켓</a>
-        <a href="/ai/" target="_blank" rel="noopener">라노 AI</a>
+        <span class="fsoon" aria-disabled="true">라노 AI (준비 중)</span>
         <a href="/privacy.html">개인정보처리방침</a>
         <a href="#blueprint">복제 시스템</a>
         <a href="#" id="instFoot">📲 앱 설치</a>
@@ -1489,7 +1500,7 @@ footer .biz-info b{color:var(--muted);font-weight:700}
   "email":"llano7295@gmail.com",
   "founder":{"@type":"Person","name":"임동호"},
   "description":"첨단 AI 데이터센터 위에서 AI가 직원이 되어 24시간 운용하는 글로벌 AI 그룹. 부동산·NPL 분석, 정통 명리 사주, 커머스, 글로벌 투자, AI 비서 사업을 운영합니다.",
-  "sameAs":["https://llano.co.kr/","https://myeongunsaju.com/","https://llanomarket.com/","https://dalkyeol.pages.dev/","https://llano.co.kr/ai/"]
+  "sameAs":["https://llano.co.kr/","https://myeongunsaju.com/","https://llanomarket.com/","https://dalkyeol.pages.dev/"]
 }
 </script>
 
