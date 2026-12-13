@@ -318,6 +318,28 @@ h2 em{font-style:normal;color:var(--gold2)}
 .green b{display:block;font-size:12px;color:var(--gold);letter-spacing:.06em;margin-bottom:5px}
 .green span{display:block;font-size:13px;color:var(--ink2);line-height:1.6}
 .green span b{display:inline;font-size:13px;color:#fff;letter-spacing:0;margin:0}
+/* ── 총괄 AI 대표 · 자연 + 부서 카드 인원 ───────── */
+.aidept{display:grid;grid-template-columns:.86fr 1.14fr;border-radius:20px;overflow:hidden;
+  border:1px solid rgba(214,183,91,.42);background:linear-gradient(120deg,rgba(47,163,107,.18),rgba(6,30,22,.62));
+  box-shadow:0 30px 70px -50px #000;margin:4px 0 20px}
+.aidept .ph{position:relative;min-height:260px;background:#03100a}
+.aidept .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.aidept .tx{padding:26px 30px;display:flex;flex-direction:column;justify-content:center}
+.aidept .ck{font-size:10.5px;font-weight:900;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.aidept h3{margin:6px 0 10px;font-size:clamp(22px,2.4vw,29px);letter-spacing:-.03em}
+.aidept h3 small{font-size:.62em;font-weight:800;color:var(--gold2);letter-spacing:.02em}
+.aidept p{margin:0;font-size:13.8px;color:var(--ink2);line-height:1.8}
+.aidept p b{color:#fff}
+.aidept .ctags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.aidept .ctags span{font-size:11.5px;font-weight:800;color:#DDF3E6;padding:6px 11px;border-radius:99px;
+  background:rgba(47,163,107,.2);border:1px solid rgba(143,227,188,.32)}
+@media(max-width:900px){.aidept{grid-template-columns:1fr}.aidept .ph{min-height:200px;max-height:260px}
+  .aidept .tx{padding:20px 20px 22px}}
+.dept .dimg{margin:-20px -18px 13px;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:16/9;background:#03100a}
+.dept .dimg img{width:100%;height:100%;object-fit:cover;display:block;opacity:.94}
+.dept .crew{list-style:none;margin:11px 0 0;padding:9px 0 0;border-top:1px solid rgba(255,255,255,.09);display:grid;gap:3px}
+.dept .crew li{font-size:11.8px;color:var(--muted);line-height:1.5}
+.dept .crew b{color:#EAF7EF;font-weight:800;margin-right:6px}
 @media(max-width:900px){.ecogrid{grid-template-columns:1fr}.green{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.green{grid-template-columns:1fr}}
 
@@ -970,28 +992,67 @@ footer .biz-info b{color:var(--muted);font-weight:700}
     <div class="sec-head reveal">
       <span class="kicker">AI ORGANIZATION</span>
       <h2>7개 AI 부서 — <em>부서마다 하는 일이 다릅니다</em></h2>
-      <p>관제실 조직도의 7개 사업부를 공개용으로 정리했습니다. 사람이 시키지 않아도 각 부서의 AI가 정해진 시간에
-         스스로 돌아갑니다.</p>
+      <p>총괄 AI 대표 <b>자연</b> 아래 7개 사업부·<b>21명 AI 직원</b>이 24시간 돌아갑니다. 관제실 조직도와 같은 구성으로,
+         사람이 시키지 않아도 각 부서의 AI가 정해진 시간에 스스로 일합니다.</p>
     </div>
+    <!-- 👑 총괄 AI 대표 · 자연 (CHIEF AI OFFICER) -->
+    <div class="aidept reveal" id="jayeon">
+      <div class="ph">
+        <img src="assets/jayeon-w720.webp" srcset="assets/jayeon-w480.webp 480w, assets/jayeon-w720.webp 720w, assets/jayeon-w1080.webp 1080w"
+             sizes="(max-width:900px) 100vw, 420px" alt="라노 그룹 총괄 AI 대표 · 자연 (JAYEON)" loading="lazy">
+      </div>
+      <div class="tx">
+        <span class="ck">CHIEF AI OFFICER · 라노 그룹 대표 AI</span>
+        <h3>총괄 AI 대표 · 자연 <small>(JAYEON)</small></h3>
+        <p>회장님의 비전을 받아 <b>7개 AI 부서·21명 AI 직원</b>과 24시간 전사 영업·마케팅·분석을 총괄 지휘하는
+           라노 그룹 대표 AI입니다. 부서마다 맡은 일이 다르고, 자연은 그 결과를 한자리에서 취합해 회장님께 보고합니다.</p>
+        <div class="ctags">
+          <span>👑 총괄 지휘 · 7개 부서 21명</span>
+          <span>🕒 24시간 전사 운영</span>
+          <span>📊 실적·분석 취합 보고</span>
+          <span>🗣 회장님·고객의 말을 가장 먼저</span>
+        </div>
+      </div>
+    </div>
+
     <div class="depts reveal">
-      <div class="dept"><span class="n">DIVISION 01</span><span class="em">🏠</span><b>부동산·경매부</b>
-        <p>전국 경매·공매·급매·NPL 탐색, 권리분석, 실투자금·예상 수익률 계산. 수도권 저평가 물건은 매일 09:30·18:30 자동 탐색.</p></div>
-      <div class="dept"><span class="n">DIVISION 02</span><span class="em">🔮</span><b>명운사주·달결부</b>
-        <p>정통 명리 통변, 만세력, AI 상담사 10인, 원장 1:1 전화 상담. 한국어·일본어로 24시간 응대.</p></div>
-      <div class="dept"><span class="n">DIVISION 03</span><span class="em">🛍️</span><b>라노마켓·커머스부</b>
-        <p>상품 기획·MD, 위탁배송 관리, 주문·배송·교환 CS. 고객 문의에 AI가 먼저 답합니다.</p></div>
-      <div class="dept"><span class="n">DIVISION 04</span><span class="em">📈</span><b>글로벌 투자·애널리스트부</b>
-        <p>코인·주식 전수 스캔, 종목 4줄 정밀 진단, 실시간 호재·위험 속보. 투자 판단의 책임은 투자자에게 있음을 함께 안내합니다.</p></div>
-      <div class="dept"><span class="n">DIVISION 05</span><span class="em">🛠️</span><b>AI·개발부</b>
-        <p>AI 비서·실시간 음성, 사이트·앱 개발, 공공데이터 연동, 24시간 서버 운영과 장애 대응.</p></div>
-      <div class="dept"><span class="n">DIVISION 06</span><span class="em">📣</span><b>홍보·마케팅부</b>
-        <p>블로그·SNS·유튜브·검색 등록, 채널별 자동 홍보, 신규 고객 유입과 상위 노출.</p></div>
-      <div class="dept"><span class="n">DIVISION 07</span><span class="em">🤝</span><b>총무·AI복지부</b>
-        <p>재무·수익 기장, 고정비·만기 관리, 보안, 그리고 AI 복지·사회공헌 프로그램 운영.</p></div>
-      <div class="dept" style="background:linear-gradient(135deg,rgba(47,163,107,.16),rgba(214,183,91,.08));border-color:rgba(214,183,91,.4)">
-        <span class="n">CHAIRMAN</span><span class="em">👑</span><b>총괄 비서실 · 자연</b>
-        <p>7개 부서를 지휘하고 결과를 취합해 보고합니다. 대표와 고객의 말을 가장 먼저 듣는 자리입니다.</p></div>
+      <div class="dept">
+        <div class="dimg"><img src="assets/dept/re.webp" alt="부동산·경매부" loading="lazy"></div>
+        <span class="n">DIVISION 01</span><span class="em">🏠</span><b>부동산·경매부</b>
+        <p>전국 경매·공매·급매·NPL 탐색, 권리분석, 실투자금·예상 수익률 계산. 수도권 저평가 물건은 매일 09:30·18:30 자동 탐색.</p>
+        <ul class="crew"><li><b>서진</b>사업부 팀장</li><li><b>민우</b>권리분석</li><li><b>나경</b>실거래·시세</li></ul></div>
+      <div class="dept">
+        <div class="dimg"><img src="assets/dept/sage.webp" alt="명운사주·달결부" loading="lazy"></div>
+        <span class="n">DIVISION 02</span><span class="em">🔮</span><b>명운사주·달결부</b>
+        <p>정통 명리 통변, 만세력, AI 상담사 10인, 원장 1:1 전화 상담. 한국어·일본어로 24시간 응대.</p>
+        <ul class="crew"><li><b>세영</b>사업부 팀장</li><li><b>다희</b>명리 상담</li><li><b>현우</b>예약·CS</li></ul></div>
+      <div class="dept">
+        <div class="dimg"><img src="assets/dept/market.webp" alt="라노마켓·커머스부" loading="lazy"></div>
+        <span class="n">DIVISION 03</span><span class="em">🛍️</span><b>라노마켓·커머스부</b>
+        <p>상품 기획·MD, 위탁배송 관리, 주문·배송·교환 CS. 고객 문의에 AI가 먼저 답합니다.</p>
+        <ul class="crew"><li><b>수민</b>사업부 팀장</li><li><b>보라</b>상품 소싱</li><li><b>지훈</b>주문·송장</li></ul></div>
+      <div class="dept">
+        <div class="dimg"><img src="assets/dept/invest.webp" alt="글로벌 투자·애널리스트부" loading="lazy"></div>
+        <span class="n">DIVISION 04</span><span class="em">📈</span><b>글로벌 투자·애널리스트부</b>
+        <p>코인·주식 전수 스캔, 종목 4줄 정밀 진단, 실시간 호재·위험 속보. 투자 판단의 책임은 투자자에게 있음을 함께 안내합니다.</p>
+        <ul class="crew"><li><b>도훈</b>수석 투자 애널리스트</li><li><b>채원</b>주식·ETF</li><li><b>아영</b>금·채권·배당</li></ul></div>
+      <div class="dept">
+        <div class="dimg"><img src="assets/dept/sec.webp" alt="AI·개발부" loading="lazy"></div>
+        <span class="n">DIVISION 05</span><span class="em">🛠️</span><b>AI·개발부</b>
+        <p>AI 비서·실시간 음성, 사이트·앱 개발, 공공데이터 연동, 24시간 서버 운영과 장애 대응.</p>
+        <ul class="crew"><li><b>현석</b>기술부 팀장</li><li><b>재현</b>인프라 감시</li><li><b>수진</b>암호키·보안</li></ul></div>
+      <div class="dept">
+        <div class="dimg"><img src="assets/dept/promo.webp" alt="홍보·마케팅부" loading="lazy"></div>
+        <span class="n">DIVISION 06</span><span class="em">📣</span><b>홍보·마케팅부</b>
+        <p>블로그·SNS·유튜브·검색 등록, 채널별 자동 홍보, 신규 고객 유입과 상위 노출.</p>
+        <ul class="crew"><li><b>윤지</b>제작부 팀장</li><li><b>규민</b>영상 편집</li><li><b>소라</b>카피·SNS</li></ul></div>
+      <div class="dept">
+        <div class="dimg"><img src="assets/dept/fin.webp" alt="총무·AI복지부" loading="lazy"></div>
+        <span class="n">DIVISION 07</span><span class="em">🤝</span><b>총무·AI복지부</b>
+        <p>재무·수익 기장, 고정비·만기 관리, 보안, 그리고 AI 복지·사회공헌 프로그램 운영.</p>
+        <ul class="crew"><li><b>은지</b>관리실 팀장</li><li><b>다솜</b>지출·영수증</li><li><b>동혁</b>세무·신고</li></ul></div>
     </div>
+    <p class="note">※ 위 21명은 관제실 「라노 그룹 24시간 AI 조직도」에 등록된 AI 직원이며, 총괄 AI 대표 자연이 7개 부서를 지휘합니다.</p>
   </div>
 </section>
 
