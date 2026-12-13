@@ -11450,48 +11450,111 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       autoIdle(6000);            /* 6초 동안 아무 말 없으면 창이 스스로 접힙니다 */
       setTimeout(function(){ if (on() && !f.busy && ASS.open) listen(); }, 260);
     }
+    /* 🧠 2026-12-13 — 말의 뜻은 서버(/ceo/intent · gpt-4o-mini)가 문맥으로 판단합니다.
+       받아적은 글자 + 지금 화면 상태를 보내면 { action, reply } 를 받습니다.
+       “라디오”라는 낱말 하나로 무조건 틀던 화면 규칙(ceoIntent)은 서버가 막혔을 때만 씁니다. */
+    function screenNow(){
+      var tab = '', dept = '';
+      try {
+        var b = document.querySelector('nav.tabs button.on[data-tab]') || document.querySelector('[data-act="tab"].on[data-tab]');
+        if (b) tab = b.getAttribute('data-tab') || '';
+      } catch (e){}
+      try {
+        var c = document.querySelector('.og-dcard.on[data-og]');
+        if (c) dept = c.getAttribute('data-og') || '';
+      } catch (e2){}
+      var satText = '', lastAddr = '';
+      try { if (satShowing()) satText = (SAT.target && (SAT.target.label || SAT.target.addr)) || '위성 화면'; } catch (e3){}
+      try { lastAddr = (SAT.target && (SAT.target.addr || SAT.target.label)) || ''; } catch (e4){}
+      var t = S.totals || {}, j = S.saju || {};
+      var mnow = '';
+      try { mnow = MUS.on ? musicNowText() : ''; } catch (e5){}
+      return {
+        tab: tab || 'home', dept: dept, satellite: satText, lastAddress: lastAddr,
+        assistantOpen: !!ASS.open, music: mnow,
+        today: { gross: Number(t.todayGross || 0), orders: Number(t.todayCount || 0) },
+        monthNet: Number(t.monthNet || 0), target: Number(SET.target || 0),
+        bookingsToday: ((j.today || []).length)
+      };
+    }
+    function intentAsk(q){
+      var body = { text: q, screen: screenNow(), history: f.hist.slice(-6) };
+      return fetch(API + '/ceo/intent', {
+        method:'POST', cache:'no-store', credentials:'omit', headers: postH(), body: JSON.stringify(body)
+      }).then(function (r){
+        return r.json().catch(function () { return {}; }).then(function (d){
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('의도 판단 ' + r.status));
+            e.status = r.status; throw e;
+          }
+          return d;
+        });
+      });
+    }
+    /* 결과 글자를 그대로 읽어 주는 도구(예약·주문·매출)·화면만 바꾸는 도구 */
+    var VOICE_DATA_TOOLS = { list_bookings:1, list_new_orders:1, get_revenue_summary:1, report_status:1,
+      music_status:1, search_property:1, list_vip:1, evening_briefing:1, get_realtime_status:1, music_now:1 };
+    function voiceSay(rep, done){
+      try { vLog('ai', rep); } catch (e){}
+      sayVoice(rep, (AIAV.cur && AIAV.cur.gender) || 'female', done);
+    }
     function voiceAsk(q){
       var t = String(q || '').trim(); if (!t) return;
       vLog('me', t);
       autoCancel();
-      /* 말로 시킨 일(음악·내비·화면)은 서버를 부르지 않고 바로 실행 — 0원 */
-      var list = [];
-      try { list = ceoIntent(t) || []; } catch (e){}
-      if (list.length){
-        f.busy = true;
-        vSetStatus('conn', '실행하고 있어요…', '바로 실행합니다');
-        runIntents(list).then(function (say) {
-          say = say || '실행했어요.';
-          vLog('ai', say);
-          sayVoice(say, (AIAV.cur && AIAV.cur.gender) || 'female', function () {
-            f.busy = false;
-            autoFold(1900);        /* 확인 멘트를 마치고 2초 뒤 창이 스스로 접힙니다 */
-          });        }).catch(function () {
-          f.busy = false;
-          autoIdle(4200);
-        });
+      /* 🚪 “들어가 있어”는 서버 왕복을 기다리지 않고 그 자리에서 물러납니다 */
+      if (ceoHideIntent(t)){
+        try { runTool('hide_assistant', {}); } catch (e0){}
+        try { speak('네, 접어 둘게요.'); } catch (e1){}
         return;
       }
       f.busy = true;
-      ask(t).then(function (rep) {
-        var acts = (f.acts || []).slice(); f.acts = [];
-        if (acts.length){
-          /* 서버가 “이 명령을 실행하라”고 알려 준 경우 — 말한 그대로 실제로 움직입니다 */
-          runIntents(acts).then(function (extra) {
-            vLog('ai', rep || extra || '실행했어요.');
-            sayVoice(rep || extra || '실행했어요.', (AIAV.cur && AIAV.cur.gender) || 'female', function () {
-              f.busy = false;
-              autoFold(1900);
-            });
-          });
+      vSetStatus('conn', '생각하고 있어요…', '문맥을 읽고 있어요');
+      intentAsk(t).then(function (d){
+        var rep = String(d.reply || '').trim();
+        f.hist.push({ role:'user', text:t });
+        if (rep) f.hist.push({ role:'assistant', text:rep });
+        var act = (d.action && d.action.tool) ? { tool:String(d.action.tool), args:(d.action.args || {}) } : null;
+        if (!act){
+          /* 질문·잡담·애매한 말 — 아무것도 틀지 않고 대답만 합니다 */
+          vSetStatus('spk', '답하고 있어요…', '질문에 답합니다');
+          voiceSay(rep || '네.', function (){ f.busy = false; autoFold(1900); });
           return;
         }
-        vLog('ai', rep);
-        sayVoice(rep, (AIAV.cur && AIAV.cur.gender) || 'female', afterReply);
-      }).catch(function (e) {
-        vLog('ai', '답을 만들지 못했습니다 · ' + ((e && e.message) || ''));
-        vSetStatus('err', '답을 받지 못했어요', '한 번 더 말씀해 주세요');
-        f.busy = false;
+        vSetStatus('conn', '실행하고 있어요…', '바로 실행합니다');
+        runIntents([act]).then(function (out){
+          var say = VOICE_DATA_TOOLS[act.tool] ? (out || rep) : (rep || out);
+          say = String(say || '실행했어요.');
+          voiceSay(say, function (){ f.busy = false; autoFold(1900); });
+        }).catch(function (){
+          voiceSay(rep || '실행하지 못했어요.', function (){ f.busy = false; autoFold(1600); });
+        });
+      }).catch(function (err){
+        /* 서버가 막혔을 때만 — 화면 규칙(음악은 분명한 말일 때만 틀게 고친 규칙) → 무료 대화 */
+        try { vLog('sys', '문맥 판단이 잠시 안 되어 화면 규칙으로 처리합니다 · ' + ((err && err.message) || '')); } catch (e2){}
+        var list = [];
+        try { list = ceoIntent(t) || []; } catch (e3){}
+        if (list.length){
+          runIntents(list).then(function (say) {
+            voiceSay(say || '실행했어요.', function () { f.busy = false; autoFold(1900); });
+          }).catch(function () { f.busy = false; autoIdle(4200); });
+          return;
+        }
+        ask(t).then(function (reply) {
+          f.hist.push({ role:'user', text:t }); f.hist.push({ role:'assistant', text:reply });
+          var acts = (f.acts || []).slice(); f.acts = [];
+          if (acts.length){
+            runIntents(acts).then(function (extra) {
+              voiceSay(reply || extra || '실행했어요.', function () { f.busy = false; autoFold(1900); });
+            });
+            return;
+          }
+          voiceSay(reply, afterReply);
+        }).catch(function (e4) {
+          vLog('ai', '답을 만들지 못했습니다 · ' + ((e4 && e4.message) || ''));
+          vSetStatus('err', '답을 받지 못했어요', '한 번 더 말씀해 주세요');
+          f.busy = false;
+        });
       });
     }
     function listen(){
@@ -11787,7 +11850,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     var s = { on:false, want:false, stream:null, ctx:null, src:null, an:null, buf:null,
               timer:0, rec:null, mime:'', speaking:false, fails:0, failAt:0, srMode:false,
               noise:0.004, thr:0.009, inSpeech:false, speechMs:0, silentMs:0, tStart:0, calibUntil:0,
-              queue:[], pumping:false, level:0, ducked:false, cycleAt:0, gen:0 };
+              queue:[], pumping:false, level:0, ducked:false, cycleAt:0, gen:0, muted:false };
 
     function ok(){
       try {
@@ -11827,7 +11890,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 
     /* ── 녹음기 — 말이 끝나면 한 파일로 닫고 바로 다음 녹음을 켭니다(끊김 없이 이어 듣기) ── */
     function startRec(){
-      if (!s.on || !s.stream) return;
+      if (!s.on || !s.stream || s.muted) return;   /* 비서가 말하는 동안은 녹음하지 않습니다 */
       var chunks = [];
       var rec;
       try {
@@ -11842,15 +11905,33 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         var blob = null;
         try { blob = new Blob(chunks, { type: String(rec.mimeType || s.mime || 'audio/webm').split(';')[0] }); } catch (e){ blob = null; }
         var flush = !!rec._flush;
-        if (s.on) startRec();                     /* 다음 말을 바로 받을 수 있게 즉시 다시 켭니다 */
-        if (flush && blob && blob.size > 800) push(blob);
+        if (s.on && !s.muted) startRec();         /* 다음 말을 바로 받을 수 있게 즉시 다시 켭니다 */
+        if (flush && !rec._mute && blob && blob.size > 800) push(blob);
       };
       try { rec.start(250); s.cycleAt = Date.now(); } catch (e){ s.rec = null; }
     }
     function stopRec(flush){
       var rec = s.rec; if (!rec) return;
       rec._flush = !!flush;
-      try { if (rec.state !== 'inactive') rec.stop(); else if (s.on) startRec(); } catch (e){}
+      rec._mute = !!s.muted;                      /* 말하는 중에 닫힌 조각은 보내지 않습니다 */
+      try { if (rec.state !== 'inactive') rec.stop(); else if (s.on && !s.muted) startRec(); } catch (e){}
+    }
+
+    /* 🎙 2026-12-13 — 비서(성우)가 말하는 동안 마이크 녹음·전송을 완전히 멈춥니다.
+       성우 소리가 스피커를 거쳐 마이크로 되돌아와, 자기 말을 새 명령으로 알아듣던 문제(에코)를 막습니다.
+       말이 끝나면 곧바로 다시 듣고, 그동안 잠시 멈춰 둔 알아듣기(pumpQueue)도 이어 갑니다. */
+    function micMute(on){
+      on = !!on;
+      if (on === s.muted) return;
+      s.muted = on;
+      if (on){
+        s.inSpeech = false; s.speechMs = 0; s.silentMs = 0;
+        stopRec(false);                 /* 담고 있던 조각은 버립니다 */
+      } else if (s.on){
+        s.calibUntil = Date.now() + 300;  /* 말끝 잔향을 말로 세지 않게 기준선을 잠깐 다시 잽니다 */
+        if (!s.rec) startRec();
+        pumpQueue();
+      }
     }
 
     function ask(blob){
@@ -11874,7 +11955,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 
     function push(blob){ s.queue.push(blob); pumpQueue(); }
     function pumpQueue(){
-      if (s.pumping || !s.queue.length) return;
+      if (s.pumping || s.speaking || !s.queue.length) return;   /* 말하는 중에는 보내지 않습니다 */
       s.pumping = true;
       var blob = s.queue.shift();
       var gen = s.gen;
@@ -11944,6 +12025,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         }
       } catch (e){ rms = 0; }
       s.level = rms;
+      if (s.muted) return;              /* 비서가 말하는 동안은 듣지 않습니다 · 에코 차단 */
       /* 켠 직후 0.6초는 방 소음을 재는 구간 — 이 동안은 말로 세지 않습니다 */
       if (Date.now() < (s.calibUntil || 0)){
         s.noise = Math.max(s.noise, Math.min(rms, 0.2) * 0.9);
@@ -12033,7 +12115,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       try { if (s.stream) s.stream.getTracks().forEach(function (t){ t.stop(); }); } catch (e){}
       try { if (s.ctx && s.ctx.state !== 'closed') s.ctx.close(); } catch (e){}
       s.on = false; s.stream = null; s.ctx = null; s.src = null; s.an = null; s.buf = null;
-      s.inSpeech = false; s.speechMs = 0; s.silentMs = 0;
+      s.inSpeech = false; s.speechMs = 0; s.silentMs = 0; s.muted = false;
       s.queue.length = 0; s.pumping = false;
       if (s.speaking) cutSpeech();
       duck(false);
@@ -12041,7 +12123,12 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     }
     return {
       ok: ok, blocked: blocked, start: start, stop: stop,
-      speaking: function (on){ s.speaking = !!on; if (!on){ s.speechMs = 0; s.silentMs = 0; s.inSpeech = false; } },
+      /* 성우가 말하기 시작하면 녹음을 멈추고, 말이 끝나면 바로 듣기로 돌아갑니다 */
+      speaking: function (on){
+        s.speaking = !!on;
+        s.speechMs = 0; s.silentMs = 0; s.inSpeech = false;
+        micMute(!!on);
+      },
       isSpeaking: function (){ return !!s.speaking; },
       alive: function (){ return !!s.on; },
       level: function (){ return s.level || 0; }
@@ -12523,6 +12610,9 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 
   function runTool(name, args){
     try { markAction(name); } catch (e){}
+    /* 🧠 2026-12-13 — 서버(/ceo/intent)가 쓰는 이름을 화면 기능에 그대로 연결합니다 */
+    if (name === 'show_map') return runTool('fly_to_satellite', args || {});
+    if (name === 'report_status') return runTool('get_revenue_summary', args || {});
     if (name === 'get_realtime_status'){
       return Promise.all([refresh(true), checkSites()]).then(function(){ return voiceContext(); });
     }
@@ -12781,6 +12871,63 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       if (String(view) !== 'assistant' && String(view) !== '자연') yieldScreen();
       return what + '으로 화면을 바꿨습니다.';
     }
+    /* 🏢 7개 부서 사무실 문 열기 — “세이지 사주부 사무실 열어 봐” (2026-12-13) */
+    if (name === 'open_dept' || name === 'open_department'){
+      var dpRaw = String(args.dept || args.id || args.department || args.name || '').toLowerCase().trim();
+      var dpMap = {
+        re:'re', '부동산':'re', '부동산부':'re', '엔엘엘':'re', 'npl':'re',
+        sage:'sage', '사주':'sage', '사주부':'sage', '사주사업부':'sage', '세이지사주':'sage',
+        market:'market', '마켓':'market', '라노마켓':'market', '커머스':'market',
+        promo:'promo', '홍보':'promo', '홍보부':'promo', '제작부':'promo', '유튜브':'promo',
+        sec:'sec', '보안':'sec', '보안부':'sec', '기술부':'sec', 'b2b':'sec',
+        fin:'fin', '재무':'fin', '재무부':'fin', '관리실':'fin', '행정':'fin',
+        invest:'invest', '투자':'invest', '투자부':'invest', '자산':'invest', '자산운용':'invest'
+      };
+      var dpId = dpMap[dpRaw] || dpRaw;
+      var dpNames = { re:'부동산·NPL 사업부', sage:'세이지 사주 사업부', market:'라노마켓 커머스 사업부',
+        promo:'홍보·유튜브 제작부', sec:'보안·B2B 기술부', fin:'재무·행정 관리실', invest:'투자·자산운용부' };
+      if (!dpNames[dpId]) return '어느 부서 사무실을 열까요? 부동산·세이지·라노마켓·홍보·보안·재무·투자 중에서 말씀해 주세요.';
+      showTab('org');
+      setTimeout(function(){
+        try { if (window.ORG && window.ORG.open) window.ORG.open(dpId); } catch (e){}
+        var box = document.getElementById('ogDet');
+        if (box){ try { box.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e2){} }
+      }, 260);
+      vAction('부서 → ' + dpNames[dpId]);
+      yieldScreen();
+      return dpNames[dpId] + ' 사무실을 열었습니다.';
+    }
+    /* 🔗 사이트 열기 — “명운사주 사이트 열어 줘” (2026-12-13) */
+    if (name === 'open_site'){
+      var stRaw = String(args.site || args.name || args.url || '').toLowerCase().trim();
+      var stMap = {
+        llano: { n:'라노 부동산', u:'https://llano.co.kr/' },
+        saju: { n:'명운사주', u:'https://myeongunsaju.com/' },
+        market: { n:'라노마켓', u:'https://llanomarket.com/' },
+        dalkyeol: { n:'달결사주', u:'https://dalkyeol.pages.dev/' },
+        sage: { n:'세이지 두뇌', u:'https://sage-brain.pages.dev/' }
+      };
+      var st = stMap[stRaw];
+      if (!st){
+        if (/라노|llano/.test(stRaw)) st = stMap.llano;
+        else if (/명운|사주|myeong/.test(stRaw)) st = stMap.saju;
+        else if (/마켓|market/.test(stRaw)) st = stMap.market;
+        else if (/달결|dalky/.test(stRaw)) st = stMap.dalkyeol;
+        else if (/세이지|sage/.test(stRaw)) st = stMap.sage;
+      }
+      if (!st) return '어느 사이트를 열까요? 라노·명운사주·라노마켓·달결·세이지 중에서 말씀해 주세요.';
+      var w = null;
+      try { w = window.open(st.u, '_blank', 'noopener'); } catch (e3){ w = null; }
+      vAction('사이트 → ' + st.n);
+      if (!w){ switchView('links'); return st.n + ' 주소는 준비했는데 브라우저가 새 창을 막았습니다. 바로가기 화면에서 눌러 주세요.'; }
+      return st.n + ' 사이트를 열었습니다.';
+    }
+    /* 🗄 비서 서랍(창) 열기·닫기 */
+    if (name === 'toggle_drawer'){
+      var wantOpen = (args.open === undefined || args.open === null) ? !ASS.open : !!args.open;
+      if (wantOpen){ expandAssistant(true); return '비서 창을 펼쳤습니다.'; }
+      collapseAssistant(true); return '네, 접었어요.';
+    }
     if (name === 'hide_assistant'){
       collapseAssistant(true);
       return '네, 접어 두겠습니다. 음악과 업무는 그대로 이어집니다. “자연아”라고 부르면 다시 나옵니다.';
@@ -12880,8 +13027,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     if (/(들어가|접어|닫아|사라져|꺼져)/.test(low) && !musicish)
       push({ tool:'hide_assistant', say:'네, 접어 둘게요.' });
 
-    /* ② 음악 끄기 */
-    if (/(그만|정지|스톱|멈춰)/.test(low) || (musicish && /(꺼|끄|꺼줘|꺼라|off)/.test(low)))
+    /* ② 음악 끄기 — 음악·노래·라디오를 꺼 달라는 말일 때만 */
+    if ((musicish && /(꺼|끄|꺼줘|꺼라|off)/.test(low)) || /(음악|노래|라디오|방송|곡)[^.!?]{0,8}(그만|정지|스톱|멈춰)/.test(low))
       push({ tool:'stop_music', say:'네, 음악 껐어요.' });
 
     /* ③ 다음·이전 곡 */
@@ -12905,14 +13052,15 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     if (/(무슨 ?노래|무슨 ?곡|뭐 ?틀|지금 ?노래|음악 ?뭐)/.test(low))
       push({ tool:'music_status' });
 
-    /* ⑥ 라디오 */
-    if (/(라디오|방송|주파수|cbs|tbs|ytn|ebs|국악|kbs|mbc|sbs)/.test(low) && /(틀어|켜|들려|재생|틀|들어)/.test(low))
+    /* ⑥ 라디오 — “라디오 틀어 줘”처럼 분명히 켜 달라는 말만 */
+    var askPlay2 = /(틀어|틀\s*어|켜\s*줘|켜줘|켜\s*봐|들려|재생|불러|춤 ?춰)/.test(low);
+    var denyPlay = /(꺼|끄|정지|멈춰|그만|말고|하지\s*마|하지마|싫|안\s*틀|안\s*켜|틀지\s*마|켜지\s*마)/.test(low);
+    if (/(라디오|방송|주파수|cbs|tbs|ytn|ebs|국악|kbs|mbc|sbs)/.test(low) && askPlay2 && !denyPlay)
       push({ tool:'play_radio', args:{ station:t } });
 
-    /* ⑦ 노래 — 제목·가수·장르 그대로 (없으면 서버가 유튜브에서 찾습니다) */
+    /* ⑦ 노래 — “틀어 줘”라고 분명히 시켰을 때만 (2026-12-13: “음악”이라는 낱말만으로 틀던 오동작 수정) */
     if (!out.some(function(x){ return ['play_radio','stop_music','music_status','next_music'].indexOf(x.tool) >= 0; }) &&
-        (/(틀어|들려|재생|불러|춤 ?춰)/.test(low) || /(노래|음악)/.test(low)) &&
-        !/(바꿔|넘겨|다음|이전|꺼|끄|정지|멈춰)/.test(low))
+        askPlay2 && !denyPlay && !/(위성|지도|내비|화면|창|탭|영수증|자료함)/.test(low))
       push({ tool:'play_music', args:{ query:t } });
 
     /* ⑦-1-0 📸 지금 위치 로드뷰 — “여기 로드뷰”, “지금 위치 로드뷰 보여줘”, “로드뷰 열어줘” (2026-12-12) */
@@ -13077,15 +13225,17 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     }
     var list = [];
     try { list = ceoIntent(t) || []; } catch (e){}
-    if (list.length){
-      runIntents(list).then(function(say){
-        try { vLog('ai', say || '실행했어요.'); } catch (e){}
-        speak(say || '실행했어요.');
-        autoFold(2000);
-      });
-      return;
-    }
-    try { FT.voiceAsk(t); } catch (e){}
+    /* 🧠 2026-12-13 — 화면·음악 명령은 서버(/ceo/intent)가 문맥으로 판단합니다.
+       내비·위성·전화·메모처럼 운전 중 바로 해야 하는 명령만 화면 규칙으로 즉시 처리합니다. */
+    var LOCAL_KEEP = { open_navigation:1, set_route:1, toggle_gps_follow:1, car_track:1, card_scan:1,
+      open_phonebook:1, call_contact:1, call_phone:1, add_voice_memo:1, open_roadview:1 };
+    list = list.filter(function(x){ return LOCAL_KEEP[x.tool]; });
+    if (!list.length){ try { FT.voiceAsk(t); } catch (e2){} return; }
+    runIntents(list).then(function(say){
+      try { vLog('ai', say || '실행했어요.'); } catch (e){}
+      speak(say || '실행했어요.');
+      autoFold(2000);
+    });
   }
 
   function closeVoice(){
