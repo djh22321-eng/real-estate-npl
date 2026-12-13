@@ -520,3 +520,11 @@ html[data-skin="green"] .ex-wrap { border-color: rgba(133, 246, 191, .3); }
   .idk-scan b { font-size: 13px; }
   .ex-b { height: 31px; padding: 0 9px; font-size: 11px; }
 }
+
+/* 탭 이름 — 좁은 화면에서는 짧게 (네 개가 한 줄에) */
+.idk-tb .tbs { display: none; }
+@media (max-width: 430px) {
+  .idk-tb .tbf { display: none; }
+  .idk-tb .tbs { display: inline; }
+  .idk-tb { padding: 0 10px; font-size: 11.5px; }
+}

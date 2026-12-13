@@ -127,10 +127,10 @@
           '</div>' +
         '</header>' +
         '<div class="idk-tabs" id="idkTabs" role="tablist">' +
-          '<button type="button" class="idk-tb on" data-tab="daily" role="tab">📈 오늘의 전망</button>' +
-          '<button type="button" class="idk-tb" data-tab="crypto" role="tab">🪙 코인 급등 레이더</button>' +
-          '<button type="button" class="idk-tb" data-tab="stocks" role="tab">📊 장전 상승 유망주</button>' +
-          '<button type="button" class="idk-tb" data-tab="view" role="tab">🏦 거래소 화면</button>' +
+          '<button type="button" class="idk-tb on" data-tab="daily" role="tab"><span class="tbf">📈 오늘의 전망</span><span class="tbs">📈 전망</span></button>' +
+          '<button type="button" class="idk-tb" data-tab="crypto" role="tab"><span class="tbf">🪙 코인 급등 레이더</span><span class="tbs">🪙 코인</span></button>' +
+          '<button type="button" class="idk-tb" data-tab="stocks" role="tab"><span class="tbf">📊 장전 상승 유망주</span><span class="tbs">📊 장전</span></button>' +
+          '<button type="button" class="idk-tb" data-tab="view" role="tab"><span class="tbf">🏦 거래소 화면</span><span class="tbs">🏦 거래소</span></button>' +
         '</div>' +
         '<div class="idk-body" id="idkBody"></div>' +
         '<footer class="idk-ft">' +
