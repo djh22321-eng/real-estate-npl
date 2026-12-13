@@ -1355,16 +1355,31 @@ html.cpk .cpk-side .sages .pod .stat.busy{background:#FFD56B}
   html.cpk .cpk-room .holo:nth-child(3){display:none}
 }
 @media(max-width:900px){
-  html.cpk .cpk-room{aspect-ratio:auto;min-height:300px}
+  /* 폰: 사진은 16:9 그대로(잘리지 않게) + 그 아래 한 줄 이름 띠 */
+  html.cpk .cpk-room{aspect-ratio:auto;min-height:0;display:flex;flex-direction:column}
+  html.cpk .cpk-room .stage{position:relative;inset:auto;width:100%;aspect-ratio:16/9;flex:none}
   html.cpk .cpk-room .stage .bg{object-position:50% 38%}
   html.cpk .cpk-room .ptags{display:none!important}
   html.cpk .cpk-room .rhd .tg{display:none}
-  html.cpk .cpk-room .roster{display:flex;flex-wrap:wrap;align-items:center;gap:4px;
-    position:absolute;left:10px;right:10px;bottom:32px;z-index:8}
-  html.cpk .cpk-room .roster .ch{display:inline-flex;align-items:baseline;gap:4px;padding:2px 7px 3px;border-radius:6px;
-    font-size:9.5px;font-weight:900;color:#CFEFFF;background:rgba(5,18,27,.86);
+  html.cpk .cpk-room .rft{display:none}
+  html.cpk .cpk-room .roster{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;overflow-x:auto;
+    position:relative;flex:none;padding:7px 9px;background:linear-gradient(180deg,rgba(6,20,28,.98),rgba(3,11,17,.98));
+    border-top:1px solid rgba(120,190,215,.28);z-index:8}
+  html.cpk .cpk-room .roster .ch{display:inline-flex;align-items:baseline;gap:4px;padding:3px 8px;border-radius:6px;
+    font-size:10px;font-weight:900;color:#CFEFFF;background:rgba(5,18,27,.9);
     box-shadow:0 0 0 1px rgba(120,190,215,.4);white-space:nowrap}
   html.cpk .cpk-room .roster .ch b{color:#fff}
   html.cpk .cpk-room .roster .ch.lead{box-shadow:0 0 0 1.1px rgba(201,169,107,.8);color:#FFE7B4}
   html.cpk .cpk-room .roster .ch.lead b{color:#FFD98A}
+}
+@media(max-width:640px){
+  html.cpk .cpk-dockov .dhd{gap:6px;padding:4px 4px}
+  html.cpk .cpk-dockov .dhd img{height:20px}
+  html.cpk .cpk-dockov .dhd h2{font-size:11.5px;white-space:nowrap;letter-spacing:-.5px}
+  html.cpk .cpk-dockov .dhd .live{display:none}
+  html.cpk .cpk-dockov .dhd .x{height:30px;padding:0 9px;font-size:10.5px;white-space:nowrap}
+  html.cpk .cpk-room .rhd{left:10px;right:10px;top:8px;gap:5px}
+  html.cpk .cpk-room .rhd h3{font-size:11.5px}
+  html.cpk .cpk-room .rhd .site{font-size:9.5px}
+  html.cpk .cpk-room .rhd .st{display:none}
 }
