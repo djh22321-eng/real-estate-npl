@@ -532,6 +532,14 @@ footer .biz-info b{color:var(--muted);font-weight:700}
   color:var(--ink);font-size:13px;line-height:1.75;box-shadow:0 28px 70px -34px #000;display:none}
 #instToast.on{display:block}
 #instToast b{color:var(--gold2)}
+
+/* ── 🔒 복사·캡처·인쇄 방지 ───────────────────── */
+#lockToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400;max-width:min(92vw,430px);
+  padding:12px 18px;border-radius:12px;background:rgba(6,26,19,.97);border:1px solid rgba(214,183,91,.55);
+  color:#F3E3B6;font-size:12.8px;font-weight:800;line-height:1.6;text-align:center;
+  box-shadow:0 24px 60px -30px #000;display:none}
+#lockToast.on{display:block}
+@media print{ html,body{display:none !important;visibility:hidden !important} }
 </style>
 </head>
 <body>
@@ -1458,6 +1466,9 @@ footer .biz-info b{color:var(--muted);font-weight:700}
 <!-- 📲 앱 설치 안내 토스트 -->
 <div id="instToast" role="status" aria-live="polite"></div>
 
+<!-- 🔒 복사·캡처 방지 안내 -->
+<div id="lockToast" role="status" aria-live="polite"></div>
+
 <!-- ══════════ 라이트박스 ══════════ -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
   <button class="x" id="lbX" type="button" aria-label="닫기">✕</button>
@@ -1887,6 +1898,53 @@ footer .biz-info b{color:var(--muted);font-weight:700}
     } else { instHint(); }
   }
   [instBtn, instFoot].forEach(function(b){ if (b) b.addEventListener('click', function(e){ e.preventDefault(); doInstall(); }); });
+
+  /* ── 🔒 복사·우클릭·드래그·캡처·인쇄 방지 가드 ────────────────────
+     · 지사·파트너 신청 폼(input·textarea·select)과 버튼·링크는 정상 동작합니다.
+     · 인쇄는 화면에서 막고, 인쇄 미디어에서도 본문을 숨깁니다(@media print). */
+  var lockT = $('#lockToast'), lockTimer = null;
+  function lockMsg(msg){
+    if (!lockT) return;
+    lockT.textContent = msg; lockT.classList.add('on');
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(function(){ lockT.classList.remove('on'); }, 2200);
+  }
+  var EXEMPT = 'input,textarea,select,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],.allow-copy,[data-allow-copy],button,a,label';
+  function exempt(t){
+    try { var el = t && (t.nodeType === 1 ? t : t.parentNode); return !!(el && el.closest && el.closest(EXEMPT)); }
+    catch(e){ return false; }
+  }
+  document.addEventListener('contextmenu', function(e){
+    if (exempt(e.target)) return;
+    e.preventDefault(); lockMsg('우클릭 저장·복사는 제한되어 있습니다.');
+  }, true);
+  document.addEventListener('copy', function(e){
+    if (exempt(e.target)) return;
+    e.preventDefault(); lockMsg('무단 복사가 제한되어 있습니다.');
+  }, true);
+  document.addEventListener('cut', function(e){
+    if (exempt(e.target)) return;
+    e.preventDefault(); lockMsg('잘라내기는 제한되어 있습니다.');
+  }, true);
+  document.addEventListener('dragstart', function(e){
+    if (exempt(e.target)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('selectstart', function(e){
+    if (exempt(e.target)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (k === 'printscreen' || (e.code || '') === 'PrintScreen') {
+      e.preventDefault(); lockMsg('화면 캡처는 제한되어 있습니다.'); return;
+    }
+    if (mod && e.shiftKey && 'ijck'.indexOf(k) >= 0) { e.preventDefault(); lockMsg('개발자 도구는 사용할 수 없습니다.'); return; }
+    if (mod && !e.shiftKey && k === 'u') { e.preventDefault(); lockMsg('소스 보기가 제한되어 있습니다.'); return; }
+    if (mod && k === 's') { e.preventDefault(); lockMsg('페이지 저장이 제한되어 있습니다.'); return; }
+    if (mod && k === 'p') { e.preventDefault(); lockMsg('인쇄는 제한되어 있습니다.'); return; }
+    if (mod && k === 'c' && !exempt(e.target)) { e.preventDefault(); lockMsg('무단 복사가 제한되어 있습니다.'); }
+  }, true);
 })();
 </script>
 </body>
