@@ -560,6 +560,8 @@
     var th = el('span', 'stv-th');
     var im = document.createElement('img');
     im.src = v.thumb || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg');
+    /* width·height 를 함께 적어 두면 그림이 오기 전에도 16:9 자리를 지킵니다 */
+    im.width = 320; im.height = 180;
     im.alt = '';
     im.loading = 'lazy';
     im.decoding = 'async';
