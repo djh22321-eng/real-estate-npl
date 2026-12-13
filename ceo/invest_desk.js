@@ -450,33 +450,39 @@
     } catch (e) {}
   }
   /* 2026-12-13 — 조직도 카드 클릭은 새 '부서 도킹 우주 사무실'(#cpkDock)로 열립니다.
-     그 방(#cpkRoom)의 머리줄에 「📈 AI 데일리 투자 전망실」 버튼을 붙입니다. */
+     그 방 오른쪽 사이드(#cpkSide) 맨 위에 「📈 AI 데일리 투자 전망실」 버튼을 붙입니다. */
   function dockHook() {
+    var side = document.getElementById('cpkSide');
     var room = document.getElementById('cpkRoom');
-    if (!room || room.__idkObs) return;
-    room.__idkObs = true;
     try {
-      new MutationObserver(function () { dockInject(room); }).observe(room, { childList: true, subtree: false });
+      if (side && !side.__idkObs) {
+        side.__idkObs = true;
+        new MutationObserver(function () { dockInject(); }).observe(side, { childList: true, subtree: false });
+      }
+      if (room && !room.__idkObs) {
+        room.__idkObs = true;
+        new MutationObserver(function () { dockInject(); }).observe(room, { childList: true, subtree: false });
+      }
     } catch (e) {}
-    dockInject(room);
+    dockInject();
   }
-  function dockInject(room) {
+  function dockInject() {
     try {
-      if (!room) return;
-      var rhd = room.querySelector('.rhd');
-      if (!rhd) return;
-      var h3 = rhd.querySelector('h3');
-      if (!h3 || String(h3.textContent).indexOf('투자·자산운용부') < 0) return;
-      if (rhd.querySelector('.idk-dockbtn')) return;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'idk-tab idk-dockbtn';
-      b.style.height = '28px';
-      b.style.marginLeft = '6px';
-      b.setAttribute('aria-label', 'AI 데일리 투자 전망실 열기');
-      b.textContent = '📈 AI 데일리 투자 전망실';
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); });
-      rhd.appendChild(b);
+      var side = document.getElementById('cpkSide');
+      if (!side) return;
+      var rhd = document.querySelector('#cpkRoom .rhd h3');
+      var isInvest = rhd && String(rhd.textContent).indexOf('투자·자산운용부') >= 0;
+      var have = side.querySelector('.idk-sidebtn');
+      if (!isInvest) { if (have) have.parentNode.removeChild(have); return; }
+      if (have) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'idk-sidebtn';
+      wrap.innerHTML = '<button type="button" class="idk-sidego" aria-label="AI 데일리 투자 전망실 열기">' +
+        '<b>📈 AI 데일리 투자 전망실</b><span>오늘의 투자처 TOP · 6대 자산 전망</span></button>';
+      wrap.querySelector('button').addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation(); open();
+      });
+      side.insertBefore(wrap, side.firstChild);
     } catch (e) {}
   }
   function watchOrg() {
@@ -497,7 +503,7 @@
     var c = t.closest('[data-og="invest"]');
     if (c) setTimeout(function () { var box = document.getElementById('ogDet'); if (box) { ogHook(box); ogInject(box); } }, 60);
     var d = t.closest('[data-cpk-dept]');
-    if (d) setTimeout(function () { dockHook(); var room = document.getElementById('cpkRoom'); dockInject(room); }, 120);
+    if (d) setTimeout(function () { dockHook(); dockInject(); }, 120);
   }, true);
 
   function boot() {

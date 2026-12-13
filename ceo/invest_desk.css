@@ -232,3 +232,16 @@ html[data-skin="green"] .idk-ft { border-top-color: rgba(133, 246, 191, .2); bac
   .idk-src { width: 100%; margin-left: 0; text-align: left; }
 }
 @media (max-width: 380px) { .idk-groups { grid-template-columns: 1fr; } }
+
+
+/* ── 부서 도킹 사무실(투자·자산운용부) 오른쪽 사이드 버튼 ── */
+.idk-sidebtn { margin: 0 0 8px; }
+.idk-sidego {
+  display: block; width: 100%; padding: 9px 10px; cursor: pointer; text-align: left;
+  border-radius: 11px; border: 1px solid rgba(255, 213, 107, .62);
+  background: linear-gradient(180deg, rgba(255, 213, 107, .26), rgba(201, 162, 75, .14));
+  color: #FFF8E0;
+}
+.idk-sidego:hover { background: linear-gradient(180deg, rgba(255, 213, 107, .38), rgba(201, 162, 75, .22)); }
+.idk-sidego b { display: block; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px; color: #FFF7DC; }
+.idk-sidego span { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #FFE9AE; }
