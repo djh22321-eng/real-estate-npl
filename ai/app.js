@@ -110,6 +110,35 @@
     var d = new Date();
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
+  /* 카카오톡처럼 — 오후 11:15 */
+  function hmLabel(at) {
+    var m = String(at || '').match(/^(\d{1,2}):(\d{2})$/);
+    var d = new Date();
+    var h = m ? Number(m[1]) : d.getHours();
+    var mi = m ? m[2] : String(d.getMinutes()).padStart(2, '0');
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return (h < 12 ? '오전 ' : '오후 ') + hh + ':' + mi;
+  }
+  function avatarEl() {
+    var a = el('div', 'avatar');
+    a.innerHTML = '<img src="/ai/jayeon_avatar.png" alt="라노 AI 자연" loading="lazy" decoding="async">';
+    return a;
+  }
+  function dayLabel(d) {
+    d = d || new Date();
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return '📅 ' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd + '요일';
+  }
+  /* 대화 시작·날짜가 바뀔 때 가운데 날짜 알약 */
+  function ensureDayPill() {
+    var cur = dayLabel();
+    var pills = threadEl.querySelectorAll('.daypill');
+    var last = pills.length ? pills[pills.length - 1].getAttribute('data-d') : '';
+    if (last === cur) return;
+    var p = el('div', 'daypill', cur);
+    p.setAttribute('data-d', cur);
+    threadEl.appendChild(p);
+  }
   function greetWord() {
     var h = new Date().getHours();
     if (h < 5) return '늦은 시간에도';
@@ -135,6 +164,7 @@
     threadEl.innerHTML = '';
     if (!S.thread.length) { threadEl.classList.add('centered'); renderWelcome(); return; }
     threadEl.classList.remove('centered');
+    ensureDayPill();
     S.thread.forEach(function (m) { threadEl.appendChild(buildMsg(m)); });
     scrollBottom(false);
   }
@@ -178,17 +208,27 @@
   function buildMsg(m) {
     var isMe = m.role === 'me';
     var wrap = el('div', 'msg' + (isMe ? ' me' : ''));
-    if (!isMe) wrap.appendChild(el('div', 'avatar'));
+    if (!isMe) wrap.appendChild(avatarEl());
     var col = el('div', 'col');
+    if (!isMe) col.appendChild(el('div', 'name', '라노 AI · 자연'));
 
     if (m.text) {
+      var body = el('div', 'body');
       var b = el('div', 'bubble');
       b.innerHTML = fmt(m.text);
-      col.appendChild(b);
+      var tm = el('span', 'time', hmLabel(m.at));
+      if (isMe) { body.appendChild(tm); body.appendChild(b); }
+      else { body.appendChild(b); body.appendChild(tm); }
+      col.appendChild(body);
     }
     if (m.card) {
       var cardEl = buildCard(m.card);
       if (cardEl) col.appendChild(cardEl);
+      if (!m.text) {
+        var tr = el('div', 'time-row');
+        tr.appendChild(el('span', 'time', hmLabel(m.at)));
+        col.appendChild(tr);
+      }
     }
     if (!isMe && m.text) {
       var acts = el('div', 'msg-acts');
@@ -495,6 +535,7 @@
     closeSheets();
     if (!S.thread.length || threadEl.querySelector('.welcome')) {
       threadEl.innerHTML = ''; threadEl.classList.remove('centered');
+      ensureDayPill();
     }
 
     var memoHit = text.match(/^(.*?)(?:을|를)?\s*(?:기억해\s*둬|기억해줘|기억해|외워\s*둬|외워줘)[.!]?$/);
@@ -504,7 +545,7 @@
     }
 
     pushMsg({ role: 'me', text: text, at: nowHM() });
-    threadEl.appendChild(buildMsg({ role: 'me', text: text }));
+    threadEl.appendChild(buildMsg({ role: 'me', text: text, at: nowHM() }));
     scrollBottom();
     S.chips = []; renderQuickbar();
 
@@ -569,8 +610,9 @@
     else if (/음성|목소리|이미지|그려/.test(asked)) steps = ['준비하는 중…'];
 
     var wrap = el('div', 'msg');
-    wrap.appendChild(el('div', 'avatar'));
+    wrap.appendChild(avatarEl());
     var col = el('div', 'col');
+    col.appendChild(el('div', 'name', '라노 AI · 자연'));
     var b = el('div', 'bubble typing', '<i></i><i></i><i></i>');
     var step = el('div', 'step', steps[0]);
     col.appendChild(b); col.appendChild(step);
@@ -605,8 +647,9 @@
     if (!text) { toast('읽을 문구가 없습니다.'); return; }
     if (text.length > 860) text = text.slice(0, 860);
     var host = el('div', 'msg');
-    host.appendChild(el('div', 'avatar'));
+    host.appendChild(avatarEl());
     var col = el('div', 'col');
+    col.appendChild(el('div', 'name', '라노 AI · 자연'));
     var ph = el('div', 'card', '<div class="card-h"><b>🎙️ 음성을 만드는 중…</b></div><p class="art-sub">' + esc(text.slice(0, 60)) + (text.length > 60 ? '…' : '') + '</p>');
     col.appendChild(ph); host.appendChild(col);
     threadEl.appendChild(host); scrollBottom();
@@ -652,8 +695,9 @@
     scrollBottom();
 
     var host = el('div', 'msg');
-    host.appendChild(el('div', 'avatar'));
+    host.appendChild(avatarEl());
     var col = el('div', 'col');
+    col.appendChild(el('div', 'name', '라노 AI · 자연'));
     var ph = el('div', 'card', '<div class="card-h"><b>🖼️ 이미지를 만드는 중…</b></div><p class="art-sub">' + esc(prompt.slice(0, 70)) + '<br>10~30초 걸립니다.</p>');
     col.appendChild(ph); host.appendChild(col);
     threadEl.appendChild(host); scrollBottom();
