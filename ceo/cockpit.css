@@ -298,7 +298,8 @@ html.cpk .cpk-logo{position:absolute;left:50%;top:2px;transform:translateX(-50%)
 html.cpk .cpk-logo .glow{position:absolute;left:50%;top:50%;width:120%;height:160%;transform:translate(-50%,-50%);
   border-radius:50%;background:radial-gradient(closest-side,rgba(4,14,20,.88),rgba(4,14,20,.45) 55%,transparent 78%);
   filter:blur(7px);z-index:-1}
-html.cpk .cpk-logo .l3{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(9deg) rotateY(-11deg)}
+/* 2026-12-13 대표님 지시 — 함교 정중앙 로고가 비스듬해 보이지 않게 수평·반듯하게 (기울기 0) */
+html.cpk .cpk-logo .l3{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:none;transform-origin:center center}
 html.cpk .cpk-logo #cpkLogoBig{position:relative;width:100%;height:100%}
 html.cpk .cpk-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 html.cpk .cpk-logo img.front{position:relative;z-index:3;
@@ -1123,3 +1124,36 @@ html.cpk .bl-card .bl-hd b,html.cpk .bl-hero .bl-bh b{color:#fff !important}
   html.cpk .cpk-logo{width:214px;height:50px}
   html.cpk nav.tabs button{min-height:44px}
 }
+
+/* ══════════ 12. 함교 비서 — 배경 없는 실사 누끼 (idle ↔ talk 이중 영상) ══════════
+   2026-12-13 대표님 지시: 함교(세이지 AI 통제실)에 이 사람만 서 있어야 합니다.
+   · 뒤 배경(사진·영상) 없이 인물만 투명(VP9 알파 WebM)으로 유리창 위에 직접 섭니다.
+   · 말할 때는 입이 움직이는 talk 영상, 멈추면 숨 쉬는 idle 영상으로 자동 전환.
+   · 알파를 못 읽는 브라우저(Safari 등)는 누끼 PNG 한 장으로 조용히 대체합니다. */
+html.cpk .cpk-assist{position:absolute;left:calc(50% + 208px);bottom:83px;width:162px;height:370px;z-index:20;
+  pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.cpk .cpk-assist .au-fig{position:absolute;inset:0;z-index:1}
+html.cpk .cpk-assist video,html.cpk .cpk-assist img.au-fallback{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;object-position:bottom center;opacity:0;transition:opacity .3s ease;pointer-events:none;
+  background:transparent}
+html.cpk .cpk-assist video.on,html.cpk .cpk-assist img.au-fallback.on{opacity:1}
+html.cpk .cpk-assist .au-rim{position:absolute;left:-16%;right:-16%;top:8%;bottom:-2%;z-index:-3;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(124,232,255,.20),rgba(124,232,255,.05) 56%,transparent 74%);filter:blur(18px)}
+html.cpk .cpk-assist .au-beam{position:absolute;left:6%;right:6%;bottom:0;height:74%;z-index:-2;pointer-events:none;
+  clip-path:polygon(41% 100%,59% 100%,95% 0,5% 0);opacity:.5;filter:blur(13px);
+  background:linear-gradient(to top,rgba(124,232,255,.17),rgba(124,232,255,.04) 52%,transparent 88%)}
+html.cpk .cpk-assist .au-base{position:absolute;left:50%;bottom:-6px;width:150%;height:30px;transform:translateX(-50%);
+  border-radius:50%;z-index:-1;pointer-events:none;filter:blur(2px);
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,230,158,.85),rgba(124,232,255,.32) 44%,rgba(124,232,255,.06) 66%,transparent 78%)}
+html.cpk .cpk-assist .au-base:after{content:'';position:absolute;inset:20% 13%;border-radius:50%;
+  border:1.3px solid rgba(124,232,255,.32);box-shadow:0 0 16px rgba(124,232,255,.35),inset 0 0 14px rgba(124,232,255,.2)}
+html.cpk .cpk-assist[data-state="talk"] .au-base{filter:blur(3px);
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,222,140,.85),rgba(255,213,107,.26) 47%,transparent 74%)}
+html.cpk .cpk-assist[data-state="talk"] .au-rim{
+  background:radial-gradient(closest-side,rgba(255,222,140,.26),rgba(255,213,107,.06) 56%,transparent 74%)}
+html.cpk .cpk-assist:hover .au-base{transform:translateX(-50%) scale(1.05)}
+/* 1180px 이하 — 함교 콘솔이 접히므로 비서를 오른쪽 벽 쪽으로 크게 */
+@media(max-width:1180px){ html.cpk .cpk-assist{left:auto;right:16px;bottom:80px;width:160px;height:366px} }
+@media(max-width:900px){ html.cpk .cpk-assist{right:6px;bottom:72px;width:104px;height:238px} }
+@media(max-width:640px){ html.cpk .cpk-assist{right:2px;bottom:66px;width:86px;height:197px} }
+@media(max-width:480px){ html.cpk .cpk-assist{right:2px;width:80px;height:183px} }

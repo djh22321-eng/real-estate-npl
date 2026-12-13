@@ -118,6 +118,21 @@
               '<span class="core-tag">SAGE AI CORE · 4사 통제 두뇌</span>' +
             '</div>' +
 
+            /* 2026-12-13 함교 비서 — 뒤 배경 없는 실사 누끼 인물(투명 VP9)이 유리창 위에 직접 섭니다 */
+            '<div class="cpk-assist" id="cpkAssist" data-state="idle" role="img" ' +
+              'aria-label="함교 비서 라노 — 말할 때 입이 움직이고, 누르면 대화가 열립니다" title="누르면 자연을 부릅니다">' +
+              '<span class="au-rim" aria-hidden="true"></span>' +
+              '<span class="au-beam" aria-hidden="true"></span>' +
+              '<div class="au-fig">' +
+                '<video id="auIdle" class="au-v on" src="./assets/assistant/ceo_av_idle.webm" ' +
+                  'poster="./assets/assistant/ceo_av_idle.png" muted loop playsinline preload="auto" aria-hidden="true"></video>' +
+                '<video id="auTalk" class="au-v" src="./assets/assistant/ceo_av_talk.webm" ' +
+                  'poster="./assets/assistant/ceo_av_talk.png" muted loop playsinline preload="auto" aria-hidden="true"></video>' +
+                '<img class="au-fallback" src="./assets/assistant/ceo_av_idle.png" alt="" aria-hidden="true">' +
+              '</div>' +
+              '<span class="au-base" aria-hidden="true"></span>' +
+            '</div>' +
+
             '<div class="cpk-voice" id="cpkVoice">' +
               '<div class="r1">' +
                 '<button class="mic" id="cpkMic" type="button" aria-label="자연에게 말하기 — 음성 비서 열기">' +
@@ -619,6 +634,87 @@
     doc.addEventListener('pointerdown', function once() { go(); doc.removeEventListener('pointerdown', once); }, { passive: true });
   }
 
+  /* ── 8-2. 함교 비서 누끼 영상 (idle ↔ talk) ─────────────────────
+     2026-12-13 대표님 지시 — 함교에 선 사람이 말할 때는 입이 움직이는 talk 영상,
+     말이 끝나면 숨 쉬는 idle 영상으로 스스로 돌아갑니다.
+     음성 경로 3가지(일레븐랩스 성우 '미리' · OpenAI 실시간 음성 · 브라우저 음성) 모두 감지합니다. */
+  function assistAV() {
+    var box = $('#cpkAssist');
+    if (!box || box.getAttribute('data-b') === '1') return;
+    box.setAttribute('data-b', '1');
+    var vi = $('#auIdle'), vt = $('#auTalk'), fb = box.querySelector('.au-fallback');
+    var state = 'idle', noAlpha = false, quietSince = 0;
+
+    function draw(which) {
+      if (noAlpha) {
+        if (fb) fb.classList.add('on');
+        vi.classList.remove('on'); vt.classList.remove('on');
+        try { vi.pause(); vt.pause(); } catch (e) {}
+        return;
+      }
+      var on = which === 'talk';
+      vt.classList.toggle('on', on);
+      vi.classList.toggle('on', !on);
+      try { var v = on ? vt : vi; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      try { var o = on ? vi : vt; o.pause(); } catch (e) {}
+    }
+    function set(s) {
+      if (s === state) return;
+      state = s;
+      box.setAttribute('data-state', s);
+      draw(s);
+    }
+    window.CEO_ASSIST = { set: set, state: function () { return state; } };
+
+    /* 알파(투명)를 못 읽는 브라우저 — Safari 등은 누끼 PNG 로 대신합니다 */
+    function probe() {
+      try {
+        var c = doc.createElement('canvas'); c.width = 8; c.height = 8;
+        var x = c.getContext('2d'); x.drawImage(vi, 0, 0, 8, 8);
+        var d = x.getImageData(0, 0, 1, 1).data;
+        if (d[3] > 8) { noAlpha = true; draw(state); }
+      } catch (e) {}
+    }
+    if (vi && vi.requestVideoFrameCallback) {
+      try { vi.requestVideoFrameCallback(function () { probe(); }); } catch (e) { setTimeout(probe, 1400); }
+    } else { setTimeout(probe, 1400); }
+    draw('idle');
+
+    function speaking() {
+      try { if (window.CEO_TTS && window.CEO_TTS.owns && window.CEO_TTS.owns()) return true; } catch (e) {}
+      try { if (window.CEO_TTS && window.CEO_TTS.level && window.CEO_TTS.level() > 0.03) return true; } catch (e) {}
+      try { var l = doc.getElementById('vlay'); if (l && l.getAttribute('data-st') === 'spk') return true; } catch (e) {}
+      try { if (window.speechSynthesis && window.speechSynthesis.speaking) return true; } catch (e) {}
+      return false;
+    }
+    setInterval(function () {
+      if (doc.visibilityState === 'hidden') return;
+      if (speaking()) { quietSince = 0; set('talk'); return; }
+      /* 문장 사이 숨 고르기에서 깜박이지 않게 0.9초는 talk 를 유지합니다 */
+      if (state === 'talk') {
+        if (!quietSince) quietSince = Date.now();
+        else if (Date.now() - quietSince > 900) { quietSince = 0; set('idle'); }
+        return;
+      }
+      quietSince = 0;
+    }, 160);
+
+    /* 화면이 가려지면 영상을 멈춰 배터리를 아낍니다 */
+    doc.addEventListener('visibilitychange', function () {
+      try {
+        if (doc.visibilityState === 'hidden') { vi.pause(); vt.pause(); }
+        else draw(state);
+      } catch (e) {}
+    });
+    /* 누르면 자연을 부릅니다 */
+    box.addEventListener('click', function () {
+      try {
+        var b = $('#btnVoiceBottom') || $('#btnVoiceTop') || $('#cpkMic');
+        if (b) b.click();
+      } catch (e) {}
+    });
+  }
+
   function go() {
     doc.documentElement.classList.add('cpk');
     buildHeaderLogo();
@@ -626,6 +722,7 @@
     mountHero();
     wireHero();
     startVideo();
+    assistAV();
     wireOrgDock();
     buildDock();
     syncDeck(); syncVoice();
