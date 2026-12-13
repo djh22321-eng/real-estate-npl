@@ -4715,6 +4715,228 @@ nav.tabs button.mntab.on{background:linear-gradient(135deg,#F59E0B,#C2410C);bord
 body[data-theme="white"] nav.tabs button.mntab{background:#FFF8EA;border-color:#F3D9A4;color:#92400E}
 body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135deg,#F59E0B,#C2410C);color:#FFFFFF}
 
+
+/* ══════════════════════════════════════════════════════════════════════
+   🧠 라노 CEO AI 통제 두뇌 (SAGE Brain HUD) — 2026-12-13
+   · 헤더 미니 두뇌(상시 회전) + 우주 데이터센터 통제 HUD
+   · 색: 세이지 민트 + 우주 청람 + 금빛 코어 (관제실 기존 팔레트와 통일)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 상시 가동 미니 두뇌 코어 (헤더) ── */
+.brainmini{
+  position:relative;width:38px;height:38px;flex:none;padding:0;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(110,231,183,.30);
+  background:radial-gradient(circle at 50% 46%,rgba(16,185,129,.22),rgba(6,22,42,.78) 72%);
+  display:grid;place-items:center;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  box-shadow:0 0 0 1px rgba(52,211,153,.06),0 8px 22px -16px rgba(16,185,129,.95);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.brainmini:hover{border-color:rgba(110,231,183,.66);box-shadow:0 0 0 1px rgba(52,211,153,.14),0 10px 24px -14px rgba(16,185,129,.9)}
+.brainmini:active{transform:scale(.93)}
+.brainmini canvas{display:block;width:38px;height:38px}
+.brainmini .bm-dot{
+  position:absolute;right:4px;bottom:4px;width:6px;height:6px;border-radius:99px;background:var(--mint);
+  box-shadow:0 0 8px rgba(52,211,153,.95);transition:background .3s,box-shadow .3s;
+}
+.brainmini.warn .bm-dot{background:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.95)}
+.brainmini.bad .bm-dot{background:var(--red);box-shadow:0 0 8px rgba(248,113,113,.95)}
+@media(max-width:560px){ .brainmini{width:34px;height:34px;border-radius:11px} .brainmini canvas{width:34px;height:34px} }
+
+/* ── 통제 HUD 전체 ── */
+.bhud{
+  position:fixed;inset:0;z-index:2147482000;display:block;color:#EAF6FF;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:contain;
+}
+.bhud[hidden]{display:none !important}
+/* 배경은 움직이지 않습니다 — 큰 그림을 매 프레임 다시 그리면 휴대폰이 뜨거워집니다 */
+.bhud-bg{
+  position:absolute;inset:-2%;background:#03060E center 44%/cover no-repeat url(./assets/sage_cosmic_datacenter.webp);
+  opacity:.92;transform:translateZ(0) scale(1.03);will-change:transform;backface-visibility:hidden;
+}
+.bhud-veil{
+  position:absolute;inset:0;pointer-events:none;
+  will-change:transform;backface-visibility:hidden;
+  background:
+    radial-gradient(118% 76% at 50% -8%, rgba(8,22,46,.24), rgba(3,6,14,.56) 56%, rgba(3,6,14,.80) 100%),
+    radial-gradient(62% 52% at 50% 58%, rgba(30,120,255,.20), transparent 72%),
+    linear-gradient(180deg, rgba(3,8,18,.40) 0%, rgba(3,8,18,.04) 30%, rgba(3,8,18,.58) 100%);
+}
+.bhud-scan{
+  position:absolute;inset:0;pointer-events:none;opacity:.055;will-change:transform;
+  background-image:repeating-linear-gradient(0deg,rgba(160,225,255,.7) 0 1px,transparent 1px 3px);
+}
+.bhud-flash{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 46%,rgba(190,255,240,.85),rgba(90,200,255,.22) 42%,transparent 68%);
+}
+.bhud[data-open="1"] .bhud-flash{animation:bhudFlash .5s ease-out}
+@keyframes bhudFlash{0%{opacity:.9;transform:scale(.4)}60%{opacity:.18}100%{opacity:0;transform:scale(1.25)}}
+
+.bhud-in{
+  position:relative;height:100%;max-width:1280px;margin:0 auto;
+  display:flex;flex-direction:column;min-height:0;
+  padding:12px 12px calc(14px + env(safe-area-inset-bottom));
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+}
+@keyframes bhudIn{0%{opacity:0;transform:scale(.94) translateY(14px);filter:blur(8px)}
+  62%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+.bhud[data-open="1"] .bhud-in{animation:bhudIn .44s cubic-bezier(.2,.86,.24,1.04)}
+
+/* 헤더 */
+.bhud-hd{display:flex;align-items:center;gap:9px;flex:0 0 auto;min-width:0}
+.bhud-hd .lg{width:32px;height:32px;flex:none;border-radius:10px;overflow:hidden;
+  background:rgba(255,255,255,.06);border:1px solid rgba(140,210,255,.22);display:grid;place-items:center}
+.bhud-hd .lg img{width:100%;height:100%;object-fit:cover;display:block}
+.bhud-hd .tt{display:flex;flex-direction:column;min-width:0}
+.bhud-hd .tt b{font-size:14.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+  background:linear-gradient(90deg,#EAFBFF,#9FE7C7 62%,#F2D675);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bhud-hd .tt i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.18em;color:#7FD6FF;opacity:.86;
+  font-family:'SF Mono',ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhud-hd .live{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:900;letter-spacing:.14em;
+  color:#6EE7B7;border:1px solid rgba(110,231,183,.30);border-radius:99px;padding:3px 8px;background:rgba(16,185,129,.10);flex:none}
+.bhud-hd .live i{width:6px;height:6px;border-radius:99px;background:#34D399;box-shadow:0 0 9px rgba(52,211,153,.95);animation:bblink 1.6s infinite}
+@keyframes bblink{0%,100%{opacity:1}50%{opacity:.35}}
+.bhud-x{margin-left:auto;flex:none;width:38px;height:38px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(150,210,255,.24);background:rgba(255,255,255,.06);color:#DCEEFF;font-size:15px;font-weight:900;
+  display:grid;place-items:center;transition:background .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+.bhud-x:hover{background:rgba(255,255,255,.12)}
+.bhud-x:active{transform:scale(.94)}
+
+/* 본문 배치 */
+.bhud-body{display:flex;flex-direction:column;gap:10px;margin-top:10px;min-height:0}
+@media(min-width:960px){
+  .bhud-body{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:16px;
+    flex:1 1 auto;min-height:0;align-items:stretch}
+}
+
+/* 두뇌 무대 */
+.bhud-stage{
+  position:relative;border-radius:20px;overflow:hidden;min-height:250px;min-width:0;
+  border:1px solid rgba(130,205,255,.26);
+  background:
+    radial-gradient(60% 58% at 50% 48%,rgba(18,84,150,.30),rgba(4,10,22,.30) 66%),
+    radial-gradient(92% 92% at 50% 112%,rgba(96,64,190,.18),transparent 70%);
+  box-shadow:inset 0 0 70px -24px rgba(90,180,255,.45),inset 0 0 0 1px rgba(120,220,255,.06),
+    0 26px 60px -46px rgba(0,0,0,.95);
+  display:grid;place-items:center;
+}
+@media(min-width:960px){ .bhud-stage{min-height:0} }
+@media(max-width:560px){ .bhud-stage{min-height:224px} }
+.bhud-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bhud-stage .bs-l{
+  position:absolute;font-family:'SF Mono',ui-monospace,monospace;font-size:9px;font-weight:800;letter-spacing:.16em;
+  color:#7FD6FF;opacity:.82;pointer-events:none;text-transform:uppercase;text-shadow:0 0 12px rgba(20,140,255,.5)
+}
+.bhud-stage .bs-l.tl{left:12px;top:11px}
+.bhud-stage .bs-l.tr{right:12px;top:11px;text-align:right}
+.bhud-stage .bs-l.bl{left:12px;bottom:11px;color:#9FE7C7}
+.bhud-stage .bs-l.br{right:12px;bottom:11px;color:#F2D675;text-align:right}
+.bhud-stage .bs-corner{position:absolute;width:16px;height:16px;border:1px solid rgba(140,220,255,.42);pointer-events:none}
+.bhud-stage .bs-corner.a{left:8px;top:8px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.bhud-stage .bs-corner.b{right:8px;top:8px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.bhud-stage .bs-corner.c{left:8px;bottom:8px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.bhud-stage .bs-corner.d{right:8px;bottom:8px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+
+/* 오른쪽 통제판 */
+.bhud-ctl{display:flex;flex-direction:column;gap:9px;min-width:0}
+
+/* 3사 실시간 */
+.bhud-sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.bhud-site{
+  min-width:0;text-align:left;cursor:pointer;border-radius:13px;padding:8px 9px;
+  border:1px solid rgba(120,200,255,.16);
+  background:linear-gradient(158deg,rgba(12,36,66,.72),rgba(5,13,26,.74));
+  transition:border-color .15s,transform .15s,background .15s;-webkit-tap-highlight-color:transparent;
+}
+.bhud-site:hover{border-color:rgba(140,220,255,.42)}
+.bhud-site:active{transform:scale(.98)}
+.bhud-site b{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:900;color:#9FE7FF;letter-spacing:-.01em;min-width:0}
+.bhud-site b i{width:5px;height:5px;border-radius:99px;background:#34D399;flex:none;box-shadow:0 0 7px rgba(52,211,153,.9)}
+.bhud-site.slow b i{background:#FBBF24;box-shadow:0 0 7px rgba(251,191,36,.9)}
+.bhud-site.bad b i{background:#F87171;box-shadow:0 0 7px rgba(248,113,113,.9)}
+.bhud-site .v{display:block;margin-top:2px;font-size:14px;font-weight:900;color:#F4FBFF;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhud-site .s{display:block;font-size:9.5px;font-weight:700;color:#8AA6C0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 상태 파형 */
+.bhud-wave{position:relative;height:66px;border-radius:13px;overflow:hidden;border:1px solid rgba(120,200,255,.14);
+  background:linear-gradient(160deg,rgba(9,26,48,.66),rgba(4,10,22,.72))}
+.bhud-wave canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bhud-wave .wl{position:absolute;left:9px;top:6px;font-family:'SF Mono',ui-monospace,monospace;font-size:8.5px;font-weight:800;
+  letter-spacing:.16em;color:#7FD6FF;opacity:.8}
+.bhud-wave .wv{position:absolute;right:9px;top:5px;font-family:'SF Mono',ui-monospace,monospace;font-size:9px;font-weight:800;color:#9FE7C7}
+
+/* 원클릭 통제 6 */
+.bhud-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+@media(max-width:520px){ .bhud-q{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.bq{
+  min-width:0;cursor:pointer;border-radius:12px;padding:9px 8px;text-align:left;
+  border:1px solid rgba(120,200,255,.18);
+  background:linear-gradient(158deg,rgba(14,42,76,.74),rgba(6,16,32,.76));
+  display:flex;flex-direction:column;gap:2px;transition:border-color .15s,transform .12s,background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.bq:hover{border-color:rgba(140,220,255,.5);background:linear-gradient(158deg,rgba(20,58,100,.82),rgba(8,20,38,.82))}
+.bq:active{transform:scale(.975)}
+.bq em{font-style:normal;font-size:14px;line-height:1.1}
+.bq b{font-size:11px;font-weight:900;color:#EAF6FF;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq span{font-size:9.5px;font-weight:700;color:#87A3BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq.gold{border-color:rgba(242,214,117,.34);background:linear-gradient(158deg,rgba(64,50,16,.66),rgba(20,14,4,.76))}
+.bq.gold b{color:#F7E3A2}
+.bq.gold:hover{border-color:rgba(242,214,117,.62)}
+.bq.on{border-color:rgba(110,231,183,.62);box-shadow:0 0 0 1px rgba(110,231,183,.22) inset}
+
+/* 명령창 */
+.bhud-cmd{display:flex;gap:6px;align-items:stretch;min-width:0}
+.bhud-cmd input{
+  flex:1 1 auto;min-width:0;height:44px;border-radius:12px;padding:0 12px;
+  border:1px solid rgba(120,200,255,.24);background:rgba(4,12,24,.78);color:#EAF6FF;
+  font:inherit;font-size:12.5px;font-weight:700;outline:none;
+}
+.bhud-cmd input::placeholder{color:#5E7A94;font-weight:600}
+.bhud-cmd input:focus{border-color:rgba(110,231,183,.66);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.bhud-go,.bhud-mic{
+  flex:none;height:44px;border-radius:12px;cursor:pointer;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  -webkit-tap-highlight-color:transparent;transition:transform .12s,filter .15s;
+}
+.bhud-go{padding:0 15px;font-size:12.5px;border:0;color:#04231A;
+  background:linear-gradient(135deg,#6EE7B7,#10B981);box-shadow:0 10px 24px -16px rgba(16,185,129,.95)}
+.bhud-mic{width:52px;font-size:16px;border:1px solid rgba(242,214,117,.42);
+  background:linear-gradient(135deg,rgba(70,54,16,.9),rgba(28,20,4,.9));color:#F7E3A2}
+.bhud-go:active,.bhud-mic:active{transform:scale(.96)}
+.bhud-log{font-size:11.5px;font-weight:700;color:#9FE7C7;min-height:17px;line-height:1.45;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhud-log.run{color:#7FD6FF}
+.bhud-log.err{color:#FCA5A5}
+/* 최근 통제 기록 — PC 에서 오른쪽 아래 빈 곳을 실제 기록으로 채웁니다 */
+.bhud-hist{display:none}
+@media(min-width:960px){
+  .bhud-hist{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;
+    border:1px solid rgba(120,200,255,.14);border-radius:13px;padding:9px 11px;
+    background:linear-gradient(160deg,rgba(9,26,48,.56),rgba(4,10,22,.64));overflow:hidden}
+}
+.bhud-hist .hh-t{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;color:#9FE7FF;letter-spacing:-.01em}
+.bhud-hist .hh-t i{font-style:normal;font-family:'SF Mono',ui-monospace,monospace;font-size:8.5px;letter-spacing:.16em;color:#5E8FB8}
+.bhud-hist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.bhud-hist li{display:flex;align-items:baseline;gap:7px;font-size:11px;font-weight:700;color:#B7D7F0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhud-hist li b{flex:none;font-family:'SF Mono',ui-monospace,monospace;font-size:9px;font-weight:800;color:#5E8FB8}
+.bhud-hist li.empty{color:#5E7A94;font-weight:600;white-space:normal}
+.bhud-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.bhud-chips::-webkit-scrollbar{display:none}
+.bhud-chips button{
+  flex:none;cursor:pointer;border-radius:99px;padding:5px 10px;font-size:10.5px;font-weight:800;
+  border:1px solid rgba(120,200,255,.20);background:rgba(255,255,255,.05);color:#B7D7F0;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.bhud-chips button:hover{border-color:rgba(140,220,255,.46);color:#EAF6FF}
+
+@media(prefers-reduced-motion:reduce){
+  .bhud-bg,.bhud-scan,.bhud-hd .live i{animation:none}
+  .bhud[data-open="1"] .bhud-in,.bhud[data-open="1"] .bhud-flash{animation:none}
+}
+
 </style>
 </head>
 <body data-theme="ocean" data-accent="mint">
@@ -4787,8 +5009,12 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
       <h1 class="btitle">라노 CEO 관제실 <em>LIVE</em></h1>
       <svg class="ecg" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true">
         <path class="base" d="M0 17h300"/>
-        <path class="line" d="M0 17h34l6-11 7 22 8-18 6 7h26l5-6 6 12 7-9 5 3h30l6-13 7 26 8-22 6 9h28l5-5 6 10 7-8 5 3h50"/>
       </svg>
+      <button class="brainmini" id="brainMini" type="button" data-act="brainhud"
+              aria-label="AI 통제 두뇌 열기" title="AI 통제 두뇌 — 누르면 명령 창이 열립니다">
+        <canvas id="brainMiniCv" width="76" height="76" aria-hidden="true"></canvas>
+        <span class="bm-dot" aria-hidden="true"></span>
+      </button>
     </div>
     <div class="srv" id="srv" aria-label="3사 서버 상태">
       <span class="pill" data-srv="llano"><i></i><b>라노</b><span>확인 중</span></span>
@@ -4847,16 +5073,16 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>
 
-  <button class="vbottom" id="btnVoiceBottom" data-act="voice" type="button" aria-label="비서 자연아 부르기">
-    <span class="vb-ic">🎙️</span>
-    <span class="vb-tx"><b>자연아 부르기</b><i>음악·내비·매출을 말로 시키세요</i></span>
+  <button class="vbottom" id="btnVoiceBottom" data-act="brainhud" type="button" aria-label="AI 통제 두뇌 열기 · 자연아 부르기">
+    <span class="vb-ic">🧠</span>
+    <span class="vb-tx"><b>자연아 부르기</b><i>AI 통제 두뇌가 열립니다 · 말로 시키세요</i></span>
     <span class="vb-dot" aria-hidden="true"></span>
     <span class="vb-go">말하기</span>
   </button>
 
   <!-- PC — 부르는 곳 하나 (오른쪽 아래 작은 알약). “자연아”라고 말해도 열립니다. -->
-  <button class="assist-fab" id="assistFab" data-act="voice" type="button" aria-label="비서 자연아 부르기"
-          title="비서 자연 부르기 · “자연아”라고 말해도 열립니다">
+  <button class="assist-fab" id="assistFab" data-act="brainhud" type="button" aria-label="AI 통제 두뇌 열기 · 자연아 부르기"
+          title="AI 통제 두뇌 · “자연아”라고 말해도 열립니다">
     <span class="af-ava" aria-hidden="true"><img id="afAva" src="../studio/img/cut_female.png" alt=""></span>
     <span class="af-tx"><b>자연아</b><i>부르기</i></span>
     <span class="af-dot" aria-hidden="true"></span>
@@ -6912,6 +7138,87 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
         <span>메뉴 막대의 <em>파일</em> → <em>Dock에 추가</em>를 누르세요.</span></div></div>
     </div>
     <button class="btn pri close" id="btnCloseInstall2" type="button">확인했습니다</button>
+  </div>
+</div>
+
+
+<!-- ══════════ 🧠 AI 통제 두뇌 HUD — 우주 데이터센터 (2026-12-13) ══════════
+     하단 「자연아 부르기」·헤더 미니 두뇌를 누르면 이 화면이 탁 하고 열립니다.
+     원클릭 통제 6개 + 음성/텍스트 명령은 관제실의 기존 명령 엔진(switchView·runTool)을 그대로 씁니다. -->
+<div class="bhud" id="brainHud" hidden data-open="0" role="dialog" aria-modal="true" aria-label="라노 CEO AI 통제 두뇌">
+  <div class="bhud-bg" aria-hidden="true"></div>
+  <div class="bhud-veil" aria-hidden="true"></div>
+  <div class="bhud-scan" aria-hidden="true"></div>
+  <div class="bhud-flash" aria-hidden="true"></div>
+  <div class="bhud-in">
+    <div class="bhud-hd">
+      <span class="lg"><img src="./icons/card-logo.png" alt="라노 명함 로고"></span>
+      <span class="tt"><b>SAGE · AI 통제 두뇌</b><i id="bhState">CORTEX ONLINE · 라노 3사 통제</i></span>
+      <span class="live"><i></i>LIVE</span>
+      <button class="bhud-x" id="bhClose" type="button" aria-label="통제 두뇌 닫기" title="닫기 (Esc)">✕</button>
+    </div>
+
+    <div class="bhud-body">
+      <div class="bhud-stage" id="bhStage">
+        <canvas id="bhBrain" aria-label="실시간 회전하는 AI 두뇌 신경망"></canvas>
+        <span class="bs-l tl">CORTEX · SYNAPSE MAP</span>
+        <span class="bs-l tr" id="bhNodes">NODES —</span>
+        <span class="bs-l bl" id="bhLobe">라노 3사 · 통제 코어</span>
+        <span class="bs-l br" id="bhAct">IDLE</span>
+        <span class="bs-corner a" aria-hidden="true"></span><span class="bs-corner b" aria-hidden="true"></span>
+        <span class="bs-corner c" aria-hidden="true"></span><span class="bs-corner d" aria-hidden="true"></span>
+      </div>
+
+      <div class="bhud-ctl">
+        <div class="bhud-sites">
+          <button class="bhud-site" id="bhSiteLlano" data-bh="llano" type="button" title="라노 부동산 접수 열기">
+            <b><i></i>🏠 라노</b><span class="v" id="bhLlanoV">–</span><span class="s" id="bhLlanoS">오늘 접수 –</span>
+          </button>
+          <button class="bhud-site" id="bhSiteSaju" data-bh="saju" type="button" title="명운사주 접수·예약 열기">
+            <b><i></i>🔮 명운사주</b><span class="v" id="bhSajuV">–</span><span class="s" id="bhSajuS">오늘 접수 –</span>
+          </button>
+          <button class="bhud-site" id="bhSiteShop" data-bh="shop" type="button" title="라노마켓 주문 열기">
+            <b><i></i>🛒 라노마켓</b><span class="v" id="bhShopV">–</span><span class="s" id="bhShopS">오늘 주문 –</span>
+          </button>
+        </div>
+
+        <div class="bhud-wave">
+          <canvas id="bhWave" aria-hidden="true"></canvas>
+          <span class="wl">NEURAL WAVE · 실시간 상태</span>
+          <span class="wv" id="bhWaveV">–</span>
+        </div>
+
+        <div class="bhud-q">
+          <button class="bq gold" data-bh="money" type="button"><em>💰</em><b>수익·제작실</b><span>돈 버는 시스템 6</span></button>
+          <button class="bq" data-bh="llano" type="button"><em>🏠</em><b>라노 현황</b><span>접수·매출 바로</span></button>
+          <button class="bq" data-bh="saju" type="button"><em>🔮</em><b>사주 현황</b><span>접수·예약 바로</span></button>
+          <button class="bq" data-bh="shop" type="button"><em>🛒</em><b>마켓 현황</b><span>주문·배송 바로</span></button>
+          <button class="bq" data-bh="vault" type="button"><em>📁</em><b>자료함</b><span>3사 자료 전부</span></button>
+          <button class="bq" id="bhMusicBtn" data-bh="music" type="button"><em>🎵</em><b>음악 재생</b><span id="bhMusicSub">노래·라디오</span></button>
+        </div>
+
+        <div class="bhud-cmd">
+          <input id="bhCmd" type="text" autocomplete="off" enterkeyhint="send"
+                 placeholder="말로 시키세요 — “수익제작실 열어” · “임영웅 틀어줘” · “용인 천리 975-1 내비”">
+          <button class="bhud-go" id="bhSend" data-bh="run" type="button">전송</button>
+          <button class="bhud-mic" id="bhMic" data-bh="voice" type="button" aria-label="말로 시키기" title="자연에게 말로 시키기">🎙</button>
+        </div>
+        <div class="bhud-log" id="bhLog">두뇌가 대표님 명령을 기다립니다.</div>
+        <div class="bhud-hist" id="bhHist">
+          <span class="hh-t">최근 통제 <i>RECENT OPS</i></span>
+          <ul id="bhHistList"><li class="empty">아직 없습니다 — 원클릭 통제나 말로 시키면 여기에 쌓입니다.</li></ul>
+        </div>
+        <div class="bhud-chips" id="bhChips">
+          <button type="button" data-q="수익제작실 열어">수익·제작실</button>
+          <button type="button" data-q="오늘 매출 알려줘">오늘 매출</button>
+          <button type="button" data-q="신규 주문 알려줘">신규 주문</button>
+          <button type="button" data-q="오늘 예약 알려줘">예약</button>
+          <button type="button" data-q="위성 열어줘">위성</button>
+          <button type="button" data-q="자료함 열어">자료함</button>
+          <button type="button" data-q="임영웅 틀어줘">노래</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -9540,6 +9847,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
     if (act === 'vipDelete'){ vipDelete(el); return; }
     if (act === 'guide'){ openInstall(); return; }
     if (act === 'voice'){ openVoice(); return; }
+    if (act === 'brainhud'){ openBrainHud(); return; }   /* 🧠 AI 통제 두뇌 (2026-12-13) */
     if (act === 'admin'){ openAdmin(); return; }
     if (act === 'newform'){ var f = $('#pForm'); f.classList.toggle('on'); if (f.classList.contains('on')) setTimeout(function(){ $('#f-name').focus(); }, 60); return; }
     if (act === 'closeform'){ $('#pForm').classList.remove('on'); return; }
@@ -18127,8 +18435,698 @@ var BP = (function(){
   try { MN.bind(); } catch (e){}
   try { window.__mnQA = MN; } catch (e){}
 
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🧠 라노 CEO AI 통제 두뇌 (SAGE Brain HUD) — 2026-12-13
+     · 헤더 미니 두뇌: 상시 회전 · 3사 서버 상태 점(초록/노랑/빨강)
+     · 하단 「자연아 부르기」·미니 두뇌를 누르면 우주 데이터센터 통제 HUD 가 탁 하고 열립니다
+     · HUD: 3D 두뇌 코어 + 실시간 상태 파형 + 원클릭 통제 6 + 음성/텍스트 명령
+       (명령은 관제실의 기존 명령 엔진 ceoIntent → runIntents → runTool 을 그대로 씁니다)
+     ══════════════════════════════════════════════════════════════════════ */
+  var BH_SPR = {};
+  function bhSprite(c){
+    var k = c[0] + '_' + c[1] + '_' + c[2];
+    if (BH_SPR[k]) return BH_SPR[k];
+    var s = 48, cn = document.createElement('canvas');
+    cn.width = cn.height = s;
+    var g = cn.getContext('2d');
+    var grd = g.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+    grd.addColorStop(0, 'rgba(255,255,255,.98)');
+    grd.addColorStop(0.13, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.94)');
+    grd.addColorStop(0.34, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.30)');
+    grd.addColorStop(0.66, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.07)');
+    grd.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+    g.fillStyle = grd; g.fillRect(0, 0, s, s);
+    BH_SPR[k] = cn;
+    return cn;
+  }
+
+  /* ── 3D 두뇌(시냅스) 렌더러 — 순수 Canvas 2D, 라이브러리 없음 ── */
+  function bhMakeBrain(cv, opt){
+    var o = opt || {};
+    var ctx = cv.getContext('2d');
+    var W = 1, H = 1, cx = 0, cy = 0, R = 100, dpr = 1;
+    var nodes = [], edges = [], sparks = [], P = [], ord = [], arcs = [], PAC = [];
+    var yaw = 0, pitch = -0.15, T = 0, raf = 0, live = false, last = 0, drawn = 0, act = 0;
+    var mini = o.quality === 'mini';
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e){}
+    function rnd(a, b){ return a + Math.random() * (b - a); }
+
+    function lobeC(y, z, ax){
+      if (z > 0.24) return [150, 196, 255];      /* 전두엽 — 파랑 */
+      if (z < -0.26) return [162, 150, 255];     /* 후두엽 — 보라 */
+      if (ax > 0.52) return [110, 200, 255];     /* 측두엽 — 하늘 */
+      if (y > 0.20) return [116, 226, 255];      /* 두정엽 — 청록 */
+      return [96, 170, 255];                     /* 변연계 */
+    }
+
+    /* 반구 하나의 3D 좌표 — 주름(이랑)·정중선 틈·측두엽 볼록까지 세이지 두뇌와 같은 결 */
+    function shape(ux, uy, uz, sign){
+      var phi = Math.asin(Math.max(-1, Math.min(1, uy)));
+      var th = Math.atan2(uz, ux);
+      var fold = 1
+        + 0.075 * Math.sin(5.5 * th + 2.4 * Math.sin(2.2 * phi))
+        + 0.045 * Math.cos(4.2 * phi + 0.7)
+        + 0.022 * Math.sin(9.0 * th + 1.3);
+      var RX = 0.405, RY = 0.475, RZ = 0.680;
+      var x = ux * RX * fold, y = uy * RY * fold, z = uz * RZ * fold;
+      if (z > 0.10) y *= 1 - 0.05 * (z / RZ);
+      if (y < -0.12) y = -0.12 + (y + 0.12) * 0.66;
+      if (y < 0.10 && Math.abs(z) < 0.42) x *= 1.07;
+      if (y > 0.28) x *= 0.95;
+      x += sign * 0.335;
+      y += 0.045;
+      if (Math.abs(x) < 0.085) x = sign * (0.085 + Math.abs(x) * 0.55);
+      return { x: x, y: y, z: z };
+    }
+
+    function build(){
+      nodes = []; edges = []; sparks = []; arcs = []; PAC = [];
+      var HEMI = mini ? 56 : (window.innerWidth < 700 ? 170 : 265);
+      var i, j, k, s, p, tt;
+      /* ① 대뇌 반구 둘 — 피보나치 분포로 고르게 */
+      for (s = -1; s <= 1; s += 2){
+        for (k = 0; k < HEMI; k++){
+          var y0 = 1 - (k + 0.5) / HEMI * 2;
+          var rr = Math.sqrt(Math.max(0, 1 - y0 * y0));
+          var th = k * 2.3999632297 + (s > 0 ? 1.9 : 0);
+          p = shape(Math.cos(th) * rr, y0, Math.sin(th) * rr, s);
+          nodes.push({ x: p.x, y: p.y, z: p.z, c: lobeC(p.y, p.z, Math.abs(p.x)), r: mini ? 1.5 : 1.95 });
+        }
+      }
+      /* ② 소뇌 — 좌우 두 덩이 */
+      var nc2 = mini ? 14 : 40;
+      for (s = -1; s <= 1; s += 2){
+        for (k = 0; k < nc2; k++){
+          var yy = 1 - (k + 0.5) / nc2 * 2;
+          var r2 = Math.sqrt(Math.max(0, 1 - yy * yy));
+          var t2 = k * 2.399963 + 0.7;
+          var fd = 1 + 0.075 * Math.sin(9 * t2 + 4 * yy);
+          nodes.push({
+            x: s * 0.235 + Math.cos(t2) * r2 * 0.215 * fd,
+            y: -0.335 + yy * 0.150 * fd,
+            z: -0.505 + Math.sin(t2) * r2 * 0.180 * fd,
+            c: [78, 226, 200], r: mini ? 1.35 : 1.85
+          });
+        }
+      }
+      /* ③ 뇌간 */
+      var ns = mini ? 6 : 16;
+      for (i = 0; i < ns; i++){
+        tt = i / (ns - 1 || 1);
+        nodes.push({ x: 0.015 * Math.sin(tt * 4), y: -0.30 - tt * 0.34, z: -0.10 + tt * 0.13,
+          c: [86, 158, 240], r: mini ? 1.3 : 1.75 });
+      }
+      /* ④ 오행 코어 — 가운데 빛 */
+      var CORE = [[82, 232, 164], [255, 126, 126], [246, 202, 104], [226, 236, 252], [96, 164, 255]];
+      nodes.push({ x: 0, y: 0.045, z: 0, c: [255, 228, 158], r: mini ? 3.0 : 5.0, core: 1 });
+      for (i = 0; i < 5; i++){
+        var a2 = i / 5 * Math.PI * 2;
+        nodes.push({ x: Math.cos(a2) * 0.185, y: 0.045 + Math.sin(a2) * 0.06, z: Math.sin(a2) * 0.185,
+          c: CORE[i], r: mini ? 2 : 3.1, core: 1 });
+      }
+      /* ⑤ 시냅스 — 가까운 노드끼리 */
+      var lim = mini ? 0.245 : 0.105, lim2 = lim * lim, pool = [];
+      for (i = 0; i < nodes.length; i++){
+        for (j = i + 1; j < nodes.length; j++){
+          var dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, dz = nodes[i].z - nodes[j].z;
+          if (dx * dx + dy * dy + dz * dz < lim2) pool.push([i, j]);
+        }
+      }
+      for (i = pool.length - 1; i > 0; i--){
+        j = (Math.random() * (i + 1)) | 0;
+        var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      edges = pool.slice(0, mini ? 220 : 1100);
+      /* ⑥ 빛 입자 */
+      var NS = mini ? 7 : (window.innerWidth < 700 ? 22 : 38);
+      for (i = 0; i < NS && edges.length; i++){
+        sparks.push({ e: (Math.random() * edges.length) | 0, p: Math.random(), v: rnd(0.010, 0.028) });
+      }
+      /* ⑦ 뇌 주름(이랑) — 표면을 따라 흐르는 호 */
+      for (s = -1; s <= 1; s += 2){
+        var nArc = mini ? 4 : (window.innerWidth < 700 ? 6 : 9);
+        for (i = 0; i < nArc; i++){
+          var ph0 = rnd(-1.05, 1.05), thA = rnd(0, Math.PI * 2), spanA = rnd(0.7, 1.35);
+          var pts = [];
+          for (k = 0; k <= 9; k++){
+            var thB = thA + spanA * k / 9;
+            var phB = ph0 + Math.sin(k * 0.7 + i + s) * 0.10;
+            p = shape(Math.cos(phB) * Math.cos(thB), Math.sin(phB), Math.cos(phB) * Math.sin(thB), s);
+            pts.push({ x: p.x, y: p.y, z: p.z });
+          }
+          arcs.push(pts);
+        }
+      }
+      for (i = 0; i < 10; i++) PAC.push({ x: 0, y: 0, f: 1, z: 0 });
+      P = []; ord = [];
+      for (i = 0; i < nodes.length; i++){ P.push({ x: 0, y: 0, f: 1, z: 0 }); ord.push(i); }
+    }
+
+    function resize(){
+      var r;
+      try { r = cv.getBoundingClientRect(); } catch (e){ r = { width: 0, height: 0 }; }
+      dpr = Math.min(mini ? 2 : 1.25, window.devicePixelRatio || 1);
+      W = Math.max(1, Math.round(r.width || 1));
+      H = Math.max(1, Math.round(r.height || 1));
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = W / 2; cy = H / 2 + H * 0.01;
+      R = Math.min(W, H) * (mini ? 0.42 : 0.36);
+      if (!nodes.length) build();
+    }
+
+    function proj(n, out){
+      var cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      var cpi = Math.cos(pitch), spi = Math.sin(pitch);
+      var x1 = n.x * cyw - n.z * syw;
+      var z1 = n.x * syw + n.z * cyw;
+      var y1 = n.y * cpi - z1 * spi;
+      var z2 = n.y * spi + z1 * cpi;
+      var f = 1 / (1 + z2 * 0.60);
+      out.x = cx + x1 * R * f;
+      out.y = cy - y1 * R * f;
+      out.f = f; out.z = z2;
+      return out;
+    }
+
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      var i, n, p;
+      /* 회전 궤도 3겹 (HUD 전용) */
+      if (!mini){
+        var rings = [[0.92, 0.30, 0.00018, 'rgba(120,210,255,.22)', [2, 10]],
+                     [1.10, -0.42, -0.00013, 'rgba(110,231,183,.18)', [1, 14]],
+                     [1.26, 0.62, 0.00009, 'rgba(190,160,255,.15)', [1, 18]]];
+        for (var k = 0; k < rings.length; k++){
+          var rg = rings[k];
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(T * rg[2] + rg[1]);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, R * rg[0] * (1 + 0.012 * Math.sin(T * 0.0009 + k)), R * rg[0] * 0.32, 0, 0, Math.PI * 2);
+          ctx.setLineDash(rg[4]);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = rg[3];
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.setLineDash([]);
+      }
+      for (i = 0; i < nodes.length; i++) proj(nodes[i], P[i]);
+      /* 시냅스 — 깊이 4단계로 묶어 4번만 그립니다 */
+      var b0 = [], b1 = [], b2 = [], b3 = [], bufs = [b0, b1, b2, b3];
+      for (i = 0; i < edges.length; i++){
+        var a = P[edges[i][0]], b = P[edges[i][1]];
+        var fa = (a.f + b.f) / 2;
+        var bi = fa > 1.28 ? 3 : fa > 1.02 ? 2 : fa > 0.82 ? 1 : 0;
+        var buf = bufs[bi];
+        buf.push(a.x, a.y, b.x, b.y);
+      }
+      var alphas = [0.055, 0.10, 0.16, 0.25];
+      for (var q2 = 0; q2 < 4; q2++){
+        var arr = bufs[q2];
+        if (!arr.length) continue;
+        ctx.beginPath();
+        for (i = 0; i < arr.length; i += 4){ ctx.moveTo(arr[i], arr[i + 1]); ctx.lineTo(arr[i + 2], arr[i + 3]); }
+        ctx.lineWidth = mini ? 0.55 : 0.8;
+        ctx.strokeStyle = 'rgba(120,200,255,' + alphas[q2] + ')';
+        ctx.stroke();
+      }
+      /* 뇌 주름 — 표면을 따라 흐르는 호 */
+      for (var ai = 0; ai < arcs.length; ai++){
+        var arc = arcs[ai], fsum = 0, jj;
+        for (jj = 0; jj < arc.length; jj++){ proj(arc[jj], PAC[jj]); fsum += PAC[jj].f; }
+        var fa2 = fsum / arc.length;
+        ctx.beginPath();
+        for (jj = 0; jj < arc.length; jj++){
+          if (jj) ctx.lineTo(PAC[jj].x, PAC[jj].y); else ctx.moveTo(PAC[jj].x, PAC[jj].y);
+        }
+        ctx.lineWidth = Math.max(0.6, 1.15 * fa2);
+        ctx.strokeStyle = 'rgba(150,215,255,' + (0.20 * Math.min(1.5, fa2)).toFixed(3) + ')';
+        ctx.stroke();
+      }
+      /* 코어 빛 — 맥동 */
+      var pulse = 0.72 + 0.28 * Math.sin(T * 0.0022) + act * 0.4;
+      var cr = R * 0.42 * (1 + 0.06 * Math.sin(T * 0.003));
+      cr = Math.max(2, cr);
+      var grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+      grd.addColorStop(0, 'rgba(255,246,214,' + Math.min(1, 0.82 * pulse) + ')');
+      grd.addColorStop(0.22, 'rgba(150,255,220,' + (0.44 * pulse) + ')');
+      grd.addColorStop(0.52, 'rgba(70,180,255,' + (0.20 * pulse) + ')');
+      grd.addColorStop(1, 'rgba(20,60,140,0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+      /* 노드 — 먼 것부터 */
+      ord.sort(function(x, y){ return P[x].f - P[y].f; });
+      for (var oi = 0; oi < ord.length; oi++){
+        var idx = ord[oi];
+        n = nodes[idx]; p = P[idx];
+        var size = n.r * (mini ? 4.7 : 5.3) * p.f;
+        if (n.core) size *= 1.5;
+        var al = 0.40 + 0.60 * Math.min(1, Math.max(0, (p.f - 0.74) / 0.80));
+        ctx.globalAlpha = n.core ? Math.min(1, al + 0.25) : al;
+        var spr = bhSprite(n.c);
+        ctx.drawImage(spr, p.x - size / 2, p.y - size / 2, size, size);
+      }
+      /* 빛 입자 — 시냅스를 타고 흐름 */
+      for (i = 0; i < sparks.length; i++){
+        var sk = sparks[i], ed = edges[sk.e];
+        if (!ed) continue;
+        var pa = P[ed[0]], pb = P[ed[1]];
+        var x = pa.x + (pb.x - pa.x) * sk.p;
+        var y = pa.y + (pb.y - pa.y) * sk.p;
+        var sz = Math.max(1.3, (mini ? 1.7 : 2.4) * ((pa.f + pb.f) / 2 - 0.45));
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(bhSprite([190, 255, 235]), x - sz, y - sz, sz * 2, sz * 2);
+        sk.p += sk.v * (reduced ? 0.4 : 1);
+        if (sk.p > 1){ sk.p = 0; sk.e = (Math.random() * edges.length) | 0; }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function frame(ts){
+      if (!live) return;
+      raf = requestAnimationFrame(frame);
+      if (document.hidden){ last = ts; return; }
+      var dt = Math.min(64, ts - (last || ts)); last = ts;
+      T += dt;
+      /* 휴대폰 발열·배터리 배려 — 초당 30장까지만 그립니다 (회전은 시간 기준이라 느려지지 않음) */
+      if (drawn && ts - drawn < 31) return;
+      drawn = ts;
+      yaw = T * 0.00023 * (o.spin || 1) * (reduced ? 0.3 : 1);
+      pitch = -0.15 + Math.sin(T * 0.00024) * 0.085;
+      act *= 0.98;
+      draw();
+    }
+
+    return {
+      start: function(){ if (live) return; live = true; last = 0; resize(); raf = requestAnimationFrame(frame); },
+      stop: function(){ live = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      resize: function(){ resize(); if (live) draw(); },
+      pulse: function(v){ act = Math.min(1, act + (v || 0.6)); },
+      count: function(){ return nodes.length; }
+    };
+  }
+
+  /* ── 실시간 상태 파형 ── */
+  function bhMakeWave(cv){
+    var ctx = cv.getContext('2d');
+    var W = 1, H = 1, dpr = 1, raf = 0, live = false, tick = 0;
+    var vals = [], i;
+    /* 처음부터 살아 있는 파형으로 보이게 — 무작위 호흡값으로 채워 둡니다 */
+    for (i = 0; i < 132; i++) vals.push(0.07 + 0.55 * Math.random() * Math.random());
+    function resize(){
+      var r;
+      try { r = cv.getBoundingClientRect(); } catch (e){ r = { width: 0, height: 0 }; }
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      W = Math.max(1, Math.round(r.width || 1));
+      H = Math.max(1, Math.round(r.height || 1));
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function push(v){
+      var base = 0.05 + 0.52 * Math.random() * Math.random();
+      if (Math.random() < 0.07) base = 0.72 + 0.24 * Math.random();
+      if (v) base = Math.min(1, base + v * 0.5);
+      vals.push(base);
+      if (vals.length > 132) vals.shift();
+    }
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      var pad = 8, step = (W - pad * 2) / (vals.length - 1), x, y;
+      /* 바탕 격자 */
+      ctx.strokeStyle = 'rgba(120,200,255,.08)';
+      ctx.lineWidth = 1;
+      for (var g = 1; g <= 3; g++){
+        y = pad + (H - pad * 2) * g / 4;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+      }
+      /* 파형 */
+      ctx.beginPath();
+      for (var i2 = 0; i2 < vals.length; i2++){
+        x = pad + i2 * step;
+        y = H - pad - vals[i2] * (H - pad * 2);
+        if (i2 === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = 'rgba(52,211,153,.16)';
+      ctx.stroke();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(130,240,196,.95)';
+      ctx.stroke();
+      /* 아래 채움 */
+      ctx.lineTo(W - pad, H - pad);
+      ctx.lineTo(pad, H - pad);
+      ctx.closePath();
+      var gd = ctx.createLinearGradient(0, pad, 0, H);
+      gd.addColorStop(0, 'rgba(52,211,153,.26)');
+      gd.addColorStop(1, 'rgba(52,211,153,0)');
+      ctx.fillStyle = gd;
+      ctx.fill();
+    }
+    function frame(){
+      if (!live) return;
+      raf = requestAnimationFrame(frame);
+      if (document.hidden) return;
+      tick++;
+      if (tick % 3 !== 0) return;   /* 20장/초면 충분합니다 */
+      push(0);
+      draw();
+    }
+    return {
+      start: function(){ if (live) return; live = true; resize(); raf = requestAnimationFrame(frame); },
+      stop: function(){ live = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      resize: function(){ resize(); if (live) draw(); },
+      bump: function(){ push(0.9); if (!live) draw(); }
+    };
+  }
+
+  /* ── 통제 HUD 상태·동작 ── */
+  var BHD = { open: false, mini: null, big: null, wave: null, timer: 0, lastLog: '' };
+
+  function bhudEl(id){ return document.getElementById(id); }
+
+  function brainInit(){
+    var cv = bhudEl('brainMiniCv');
+    if (cv && !BHD.mini){
+      try { BHD.mini = bhMakeBrain(cv, { quality: 'mini', spin: 1.3 }); BHD.mini.start(); } catch (e){}
+    }
+    var hud = bhudEl('brainHud');
+    if (hud && !hud._bhBound){
+      hud._bhBound = true;
+      hud.addEventListener('click', brainHudClick, false);
+    }
+    var inp = bhudEl('bhCmd');
+    if (inp && !inp._bhBound){
+      inp._bhBound = true;
+      inp.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); bhudRun(); }
+      }, false);
+    }
+    document.addEventListener('keydown', function(e){
+      if ((e.key === 'Escape' || e.keyCode === 27) && BHD.open) closeBrainHud();
+    }, false);
+    window.addEventListener('resize', function(){
+      if (BHD.open && BHD.big) { try { BHD.big.resize(); } catch (e){} }
+      if (BHD.open && BHD.wave) { try { BHD.wave.resize(); } catch (e){} }
+      brainMiniSync();
+    }, false);
+    try { window.__brainQA = { open: openBrainHud, close: closeBrainHud, run: bhudRun, paint: bhudPaint,
+      state: function(){ return { open: BHD.open, mini: !!BHD.mini, big: !!BHD.big,
+        nodes: BHD.big ? BHD.big.count() : 0, log: BHD.lastLog }; } }; } catch (e){}
+    setInterval(function(){ try { brainMiniStatus(); } catch (e){} }, 3000);
+    brainMiniStatus();
+  }
+
+  function brainMiniSync(){
+    var cv = bhudEl('brainMiniCv');
+    if (!cv || !BHD.mini) return;
+    var w = 0;
+    try { w = cv.getBoundingClientRect().width; } catch (e){}
+    if (w < 4) return;
+    var want = Math.round(w * Math.min(2, window.devicePixelRatio || 1));
+    if (Math.abs(cv.width - want) > 2) BHD.mini.resize();
+  }
+
+  function brainMiniStatus(){
+    brainMiniSync();
+    var el = bhudEl('brainMini');
+    if (!el) return;
+    var r = bhudServers();
+    el.classList.toggle('bad', r.bad > 0);
+    el.classList.toggle('warn', r.bad === 0 && r.slow > 0);
+    var tip = r.bad ? 'AI 통제 두뇌 · 서버 ' + r.bad + '곳 끊김 — 눌러서 확인'
+      : r.slow ? 'AI 통제 두뇌 · 서버 ' + r.slow + '곳 지연 — 눌러서 확인'
+      : 'AI 통제 두뇌 · 3사 정상 — 누르면 명령 창';
+    el.setAttribute('title', tip);
+    el.setAttribute('aria-label', 'AI 통제 두뇌 열기 · ' + tip);
+  }
+
+  function bhudServers(){
+    var r = { ok: 0, slow: 0, bad: 0, unknown: 0 };
+    var pills = document.querySelectorAll('#srv .pill');
+    for (var i = 0; i < pills.length; i++){
+      var c = String(pills[i].className || '');
+      if (c.indexOf('bad') >= 0) r.bad++;
+      else if (c.indexOf('slow') >= 0) r.slow++;
+      else if (c.indexOf('ok') >= 0) r.ok++;
+      else r.unknown++;
+    }
+    return r;
+  }
+  function bhudSyncText(){
+    var r = bhudServers();
+    if (r.bad) return r.bad + '사 끊김 · ' + r.ok + '사 정상';
+    if (r.slow) return r.slow + '사 지연 · ' + r.ok + '사 정상';
+    if (r.ok) return r.ok + '사 정상 · 실시간';
+    return '연결 확인 중';
+  }
+
+  function bhHistAdd(txt){
+    var t = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    try {
+      BHD.hist = BHD.hist || [];
+      BHD.hist.unshift({ at: clockKST().slice(0, 5), t: t.length > 46 ? t.slice(0, 46) + '…' : t });
+      if (BHD.hist.length > 7) BHD.hist.length = 7;
+    } catch (e){}
+    bhHistPaint();
+  }
+  function bhHistPaint(){
+    var ul = bhudEl('bhHistList');
+    if (!ul) return;
+    var h = BHD.hist || [];
+    if (!h.length){ ul.innerHTML = '<li class="empty">아직 없습니다 — 원클릭 통제나 말로 시키면 여기에 쌓입니다.</li>'; return; }
+    var html = '';
+    for (var i = 0; i < h.length; i++){
+      html += '<li><b>' + h[i].at + '</b><span>' + String(h[i].t).replace(/[&<>]/g, function(c){
+        return c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'; }) + '</span></li>';
+    }
+    ul.innerHTML = html;
+  }
+
+  function bhudLog(msg, cls){
+    var el = bhudEl('bhLog');
+    if (!el) return;
+    BHD.lastLog = String(msg || '');
+    el.textContent = BHD.lastLog.replace(/\s+/g, ' ').slice(0, 140);
+    el.className = 'bhud-log' + (cls ? ' ' + cls : '');
+    el.title = BHD.lastLog;
+  }
+  function bhudAct(txt){
+    var el = bhudEl('bhAct');
+    if (el) el.textContent = txt || 'IDLE';
+  }
+
+  function bhudPaint(){
+    var t = (S && S.totals) || {}, by = t.todayBy || {}, cnt = t.todayCountBy || {};
+    function set(id, v){ var el = bhudEl(id); if (el) el.textContent = v; }
+    set('bhLlanoV', wonExact(by.llano || 0));
+    set('bhSajuV', wonExact(by.saju || 0));
+    set('bhShopV', wonExact(by.shop || 0));
+    set('bhLlanoS', '오늘 접수 ' + num(cnt.llano || 0) + '건');
+    set('bhSajuS', '오늘 접수 ' + num(cnt.saju || 0) + '건');
+    set('bhShopS', '오늘 주문 ' + num(cnt.shop || 0) + '건');
+    var map = { llano: 'bhSiteLlano', saju: 'bhSiteSaju', shop: 'bhSiteShop' };
+    ['llano', 'saju', 'shop'].forEach(function(k){
+      var pill = document.querySelector('#srv .pill[data-srv="' + k + '"]');
+      var c = pill ? String(pill.className || '') : '';
+      var el = bhudEl(map[k]);
+      if (!el) return;
+      el.classList.toggle('bad', c.indexOf('bad') >= 0);
+      el.classList.toggle('slow', c.indexOf('slow') >= 0);
+    });
+    set('bhWaveV', bhudSyncText());
+    var nd = bhudEl('bhNodes');
+    if (nd && BHD.big) nd.textContent = 'NODES ' + BHD.big.count();
+    bhudMusicPaint();
+  }
+
+  function openBrainHud(){
+    if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+    var hud = bhudEl('brainHud');
+    if (!hud) return;
+    if (BHD.open) return;
+    BHD.open = true;
+    hud.hidden = false;
+    hud.setAttribute('data-open', '1');
+    try { document.body.style.overflow = 'hidden'; } catch (e){}
+    try { if (BHD.mini) BHD.mini.stop(); } catch (e){}
+    var stage = bhudEl('bhStage');
+    if (!BHD.big && stage){
+      var cv = bhudEl('bhBrain');
+      try { BHD.big = bhMakeBrain(cv, { quality: 'full', spin: 1 }); } catch (e){ BHD.big = null; }
+    }
+    if (!BHD.wave){
+      try { BHD.wave = bhMakeWave(bhudEl('bhWave')); } catch (e){ BHD.wave = null; }
+    }
+    /* 숨겨져 있던 캔버스는 크기가 0 이므로, 화면에 올린 뒤 한 프레임 뒤에 시작합니다 */
+    setTimeout(function(){
+      try { if (BHD.big) BHD.big.start(); } catch (e){}
+      try { if (BHD.wave) BHD.wave.start(); } catch (e){}
+      try { bhudPaint(); } catch (e){}
+    }, 30);
+    var st = bhudEl('bhState');
+    if (st) st.textContent = 'CORTEX ONLINE · ' + clockKST();
+    bhudLog('두뇌 연결됨 — ' + clockKST() + ' · 원클릭 통제나 말로 시키세요');
+    try { bhHistPaint(); } catch (e){}
+    bhudAct('IDLE');
+    if (BHD.timer) clearInterval(BHD.timer);
+    BHD.timer = setInterval(function(){
+      if (!BHD.open) return;
+      try { refresh(true); } catch (e){}
+      try { bhudPaint(); } catch (e){}
+    }, 20000);
+    try { if (window.innerWidth > 900){ setTimeout(function(){ var i = bhudEl('bhCmd'); if (i) i.focus(); }, 320); } } catch (e){}
+  }
+
+  function closeBrainHud(){
+    var hud = bhudEl('brainHud');
+    if (!hud) return;
+    BHD.open = false;
+    hud.setAttribute('data-open', '0');
+    hud.hidden = true;
+    try { document.body.style.overflow = ''; } catch (e){}
+    try { if (BHD.big) BHD.big.stop(); } catch (e){}
+    try { if (BHD.wave) BHD.wave.stop(); } catch (e){}
+    try { if (BHD.mini) BHD.mini.start(); } catch (e){}
+    if (BHD.timer){ clearInterval(BHD.timer); BHD.timer = 0; }
+  }
+
+  function bhudGo(key){
+    var map = {
+      money: { view: 'money', sel: '#mnCards', msg: '수익·제작실 열었습니다' },
+      llano: { view: 'orders', sel: '#q-llano', msg: '라노 부동산 접수 현황 열었습니다' },
+      saju: { view: 'orders', sel: '#q-saju', msg: '명운사주 접수·예약 현황 열었습니다' },
+      shop: { view: 'orders', sel: '#q-shop', msg: '라노마켓 주문 현황 열었습니다' },
+      vault: { view: 'vault', sel: '#vHomes', msg: '자료함 열었습니다' }
+    };
+    var m = map[key];
+    if (!m) return;
+    bhHistAdd(m.msg);
+    if (BHD.wave) { try { BHD.wave.bump(); } catch (e){} }
+    closeBrainHud();
+    setTimeout(function(){
+      try { runTool('switch_view', { view: m.view }); }
+      catch (e){ try { switchView(m.view); } catch (e2){} }
+      setTimeout(function(){
+        var el = document.querySelector(m.sel);
+        if (el){ try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e){} }
+      }, 260);
+    }, 170);
+    try { toast(m.msg); } catch (e){}
+  }
+
+  function bhudNowText(){
+    try { return musicNowText() || '재생 중'; } catch (e){ return '재생 중'; }
+  }
+  function bhudMusicPaint(){
+    var b = bhudEl('bhMusicBtn'), s = bhudEl('bhMusicSub');
+    var on = false;
+    try { on = !!MUS.on; } catch (e){}
+    if (b) b.classList.toggle('on', on);
+    if (s) s.textContent = on ? String(bhudNowText()).replace(/\s+/g, ' ').slice(0, 16) : '노래·라디오';
+  }
+  function bhudMusic(){
+    var on = false;
+    try { on = !!MUS.on; } catch (e){}
+    if (on){
+      try { musStop(); } catch (e){}
+      bhudLog('음악을 껐습니다');
+    } else {
+      try { musResume(); } catch (e){ try { runTool('play_music', { query: '' }); } catch (e2){} }
+      bhudLog('음악을 켰습니다 · ' + bhudNowText());
+    }
+    if (BHD.wave) { try { BHD.wave.bump(); } catch (e){} }
+    setTimeout(function(){ try { bhudMusicPaint(); } catch (e){} }, 1400);
+  }
+
+  /* 두뇌가 알아듣는 몇 가지 조회 — 기존 엔진이 못 잡는 '알려줘' 류를 먼저 받습니다 */
+  function bhudIntent(t){
+    var low = String(t || '').toLowerCase(), out = [];
+    if (!low) return out;
+    var ask = /(알려|얼마|어때|현황|몇|보고|요약|정리|있어|와 ?있|들어왔)/;
+    if (/(매출|수익|실적)/.test(low) && ask.test(low)) out.push({ tool: 'get_revenue_summary', args: {}, say: '' });
+    else if (/(주문|접수|신규)/.test(low) && ask.test(low)) out.push({ tool: 'list_new_orders', args: { limit: 3 }, say: '' });
+    else if (/(예약|상담 ?표)/.test(low) && ask.test(low)) out.push({ tool: 'list_bookings', args: {}, say: '' });
+    return out;
+  }
+
+  function bhudRun(text){
+    var inp = bhudEl('bhCmd');
+    var t = String(text == null ? (inp ? inp.value : '') : text).replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    if (inp && text == null) inp.value = '';
+    bhudLog('▶ ' + t, 'run');
+    bhHistAdd(t);
+    bhudAct('EXECUTING');
+    if (BHD.big) { try { BHD.big.pulse(1); } catch (e){} }
+    if (BHD.wave) { try { BHD.wave.bump(); } catch (e){} }
+    var list = [];
+    try { list = bhudIntent(t) || []; } catch (e){ list = []; }
+    if (!list.length){ try { list = ceoIntent(t) || []; } catch (e){ list = []; } }
+    if (list.length){
+      runIntents(list).then(function(say){
+        bhudLog(say || '실행했습니다', 'ok');
+        bhudAct('DONE');
+        try { bhudPaint(); } catch (e){}
+        /* 화면을 바꾸는 명령이면 통제 두뇌는 비켜 줍니다 — 결과 화면이 바로 보이도록 */
+        var keeps = { list_bookings:1, list_new_orders:1, music_status:1, list_vip:1, set_music_volume:1, get_realtime_status:1 };
+        var moves = false;
+        for (var li = 0; li < list.length; li++){ if (!keeps[list[li].tool]) { moves = true; break; } }
+        if (moves){ setTimeout(function(){ if (BHD.open) closeBrainHud(); }, 900); }
+        setTimeout(function(){ if (BHD.open) bhudAct('IDLE'); }, 2800);
+      }).catch(function(e){
+        bhudLog('실행하지 못했습니다 · ' + String((e && e.message) || e), 'err');
+        bhudAct('IDLE');
+      });
+      return;
+    }
+    /* 두뇌가 모르는 말 — 자연에게 넘깁니다 (무료 테스트·실시간 음성 세션이면 그대로 전달) */
+    var free = false;
+    try { free = !!(FT && FT.on && FT.on()); } catch (e){}
+    var live = false;
+    try { live = !!(V && (V.on || V.connecting)); } catch (e){}
+    if (free || live){
+      bhudLog('자연에게 넘깁니다 — 이어서 창이 열립니다', 'run');
+      closeBrainHud();
+      setTimeout(function(){
+        try { expandAssistant(true); } catch (e){}
+        setTimeout(function(){ try { assHandle(t); } catch (e){} }, 420);
+      }, 180);
+      return;
+    }
+    bhudLog('“수익제작실 열어” · “임영웅 틀어줘” · “용인 천리 975-1 내비”처럼 말해 주세요', 'err');
+    bhudAct('IDLE');
+  }
+
+  function brainHudClick(ev){
+    var tgt = ev.target;
+    if (!tgt || !tgt.closest) return;
+    var chip = tgt.closest('[data-q]');
+    if (chip){ bhudRun(chip.getAttribute('data-q') || chip.textContent); return; }
+    var b = tgt.closest('[data-bh]');
+    if (b){
+      var k = b.getAttribute('data-bh');
+      if (k === 'run'){ bhudRun(); return; }
+      if (k === 'voice'){ closeBrainHud(); setTimeout(function(){ try { openVoice(); } catch (e){} }, 180); return; }
+      if (k === 'music'){ bhudMusic(); return; }
+      bhudGo(k);
+      return;
+    }
+    if (tgt.id === 'brainHud' || tgt.id === 'bhClose' ||
+        (tgt.className && String(tgt.className).indexOf('bhud-bg') >= 0) ||
+        (tgt.className && String(tgt.className).indexOf('bhud-veil') >= 0)){
+      closeBrainHud();
+    }
+  }
+
   /* ══════════ 시작 ══════════ */
   paintDots();
+  try { brainInit(); } catch (e){}   /* 🧠 미니 두뇌 가동 (2026-12-13) */
   applyTheme();
   applySettingsToUI();
   (function resume(){
