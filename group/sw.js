@@ -1,0 +1,75 @@
+/* 라노 그룹 본사 포털 — 서비스 워커 (2026-12-14 · v1)
+   · 화면 껍데기(HTML·앱 아이콘·매니페스트·대표 이미지)만 캐시해, 오프라인에서도 본사 포털이 열립니다.
+   · 3D 투어 영상(.mp4)과 외부 CDN(폰트·유튜브 썸네일)은 가로막지 않고 브라우저가 직접 받습니다.
+   · 지사·파트너 신청(llano-api /lead)은 캐시하지 않고 항상 네트워크로 보냅니다. */
+const CACHE = 'llano-group-v1';
+const SHELL = [
+  '/group/',
+  '/group/index.html',
+  '/group/manifest.webmanifest',
+  '/group/icons/icon-192.png',
+  '/group/icons/icon-512.png',
+  '/group/icons/icon-192-maskable.png',
+  '/group/icons/icon-512-maskable.png',
+  '/group/icons/apple-touch-icon.png',
+  '/group/assets/hq-golden-720.webp',
+  '/group/assets/hq-tour-poster.jpg',
+  '/assets/llano_logo_v4_h_dark.svg'
+];
+
+self.addEventListener('install', function(e){
+  e.waitUntil(
+    caches.open(CACHE).then(function(c){
+      /* 한 장이 없어도 설치가 실패하지 않도록 하나씩 담습니다 */
+      return Promise.all(SHELL.map(function(u){
+        return c.add(new Request(u, {cache:'reload'})).catch(function(){});
+      }));
+    }).then(function(){ return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function(e){
+  e.waitUntil(
+    caches.keys().then(function(keys){
+      return Promise.all(keys.filter(function(k){ return k !== CACHE; }).map(function(k){ return caches.delete(k); }));
+    }).then(function(){ return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function(e){
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  /* 다른 도메인(폰트 CDN·유튜브·llano-api)은 그대로 통과 */
+  if (url.origin !== location.origin) return;
+  /* 범위 밖(다른 사이트 영역)은 건드리지 않습니다 */
+  if (url.pathname.indexOf('/group/') !== 0 && url.pathname !== '/assets/llano_logo_v4_h_dark.svg') return;
+  /* 영상·Range 요청은 브라우저가 직접 (끊김 없는 재생) */
+  if (/\.(mp4|webm|m4a|mp3)$/i.test(url.pathname) || req.headers.get('range')) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(function(r){
+        var cp = r.clone();
+        caches.open(CACHE).then(function(c){ c.put('/group/index.html', cp); });
+        return r;
+      }).catch(function(){
+        return caches.match('/group/index.html').then(function(m){ return m || caches.match('/group/'); });
+      })
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(req).then(function(hit){
+      if (hit) return hit;
+      return fetch(req).then(function(r){
+        if (r && r.status === 200 && r.type === 'basic') {
+          var cp = r.clone();
+          caches.open(CACHE).then(function(c){ c.put(req, cp); });
+        }
+        return r;
+      }).catch(function(){ return hit; });
+    })
+  );
+});

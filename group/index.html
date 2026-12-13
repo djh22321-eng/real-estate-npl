@@ -3,22 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>라노 그룹 본사 (LLANO GROUP) — AI가 직원이 되어 24시간 세계를 상대하는 글로벌 AI 그룹</title>
-<meta name="description" content="라노 그룹(LLANO GROUP) 공식 본사 포털. 임동호 회장 인사말과 글로벌 비전, 45층 본사 사옥 3D 입체 투어·층별 실사·한국어 설계도, 세이지(SAGE) AI 데이터센터, 7개 AI 부서, 5대양 6대주 27개국 글로벌 네트워크, 5대 AI 사업부를 소개합니다.">
+<title>라노 그룹 본사 (LLANO GROUP) — 2026~2032 미래 전략 비전 마스터플랜</title>
+<meta name="description" content="라노 그룹(LLANO GROUP) 공식 본사 포털. 지금 대한민국 본사에서 가동 중인 5대 AI 플랫폼(부동산·사주·달결·커머스·투자)과 라노 AI를 토대로, 2026~2032+ 단계별 마스터플랜에 따라 서울 본사 사옥(지상 40층)과 27개국 AI 법인을 세워 나가는 미래 전략 비전을 소개합니다. 회장 인사말 · 사옥 설계안 3D 투어 · 층별 계획 · 세이지 AI 데이터센터 · 7개 AI 부서 · 추진 로드맵.">
 <meta name="keywords" content="라노 그룹, LLANO GROUP, 라노, 임동호, AI 그룹, 세이지, SAGE, 본사 사옥, AI 데이터센터, 글로벌 AI 법인, 라노 부동산, 명운사주, 라노마켓, 라노 AI">
 <meta name="theme-color" content="#04120c">
 <link rel="canonical" href="https://llano.co.kr/group/">
+<link rel="manifest" href="/group/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/group/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="라노 그룹">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LLANO GROUP">
-<meta property="og:title" content="라노 그룹 본사 — AI가 직원이 되어 24시간 세계를 상대하는 글로벌 AI 그룹">
-<meta property="og:description" content="임동호 회장 인사말 · 45층 본사 사옥 3D 투어 · 세이지 AI 데이터센터 · 7개 AI 부서 · 27개국 글로벌 네트워크 · 5대 AI 사업부.">
+<meta property="og:title" content="라노 그룹 본사 — 2026~2032 미래 전략 비전 마스터플랜">
+<meta property="og:description" content="임동호 회장 인사말 · 미래 본사 사옥 설계안 3D 투어 · 세이지 AI 데이터센터 계획 · 7개 AI 부서 · 27개국 확장 로드맵 · 5대 AI 사업부.">
 <meta property="og:image" content="https://llano.co.kr/group/assets/og-group.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://llano.co.kr/group/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="라노 그룹 본사 — LLANO GROUP">
-<meta name="twitter:description" content="AI가 직원이 되어 24시간 세계를 상대하는 글로벌 AI 그룹. 본사 사옥 3D 투어·세계 전도·5대 AI 사업부.">
+<meta name="twitter:title" content="라노 그룹 본사 — LLANO GROUP 미래 전략 비전">
+<meta name="twitter:description" content="2026~2032+ 마스터플랜으로 세워 나가는 라노 그룹의 미래 전략 비전. 본사 사옥 설계안 3D 투어·27개국 확장 로드맵·5대 AI 사업부.">
 <meta name="twitter:image" content="https://llano.co.kr/group/assets/og-group.jpg">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -470,6 +476,18 @@ footer .biz-info b{color:var(--muted);font-weight:700}
 .lb .x{top:16px;right:16px;transform:none;width:42px;height:42px;font-size:18px}
 .lb .pv{left:12px}.lb .nx{right:12px}
 @media(max-width:640px){.lb .stage{padding:60px 10px 6px}.lb button{width:42px;height:42px}.lb .pv{left:4px}.lb .nx{right:4px}}
+/* ── 📲 본사 포털 앱 설치 (PWA) ───────────────── */
+.instbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;
+  border:1px solid rgba(214,183,91,.55);background:rgba(214,183,91,.10);color:var(--gold2);
+  font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;margin-left:8px;white-space:nowrap;letter-spacing:-.01em}
+.instbtn:hover{background:rgba(214,183,91,.2);border-color:rgba(241,223,174,.8)}
+.instbtn:active{transform:translateY(1px)}
+@media(max-width:860px){.instbtn{margin:12px 0 0;justify-content:center;width:100%}}
+#instToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;max-width:min(92vw,430px);
+  padding:14px 18px;border-radius:14px;background:rgba(5,24,17,.97);border:1px solid rgba(214,183,91,.48);
+  color:var(--ink);font-size:13px;line-height:1.75;box-shadow:0 28px 70px -34px #000;display:none}
+#instToast.on{display:block}
+#instToast b{color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -489,8 +507,9 @@ footer .biz-info b{color:var(--muted);font-weight:700}
       <a href="#data">AI 데이터센터</a>
       <a href="#global">글로벌 네트워크</a>
       <a href="#depts">AI 부서</a>
-      <a href="#future">2026~2030</a>
+      <a href="#future">2026~2032</a>
       <a href="#partner">지사·파트너</a>
+      <button class="instbtn" id="instBtn" type="button">📲 앱 설치</button>
       <a class="cta" href="https://llano.co.kr/" target="_blank" rel="noopener">서비스 열기 ↗</a>
     </nav>
   </div>
@@ -503,23 +522,28 @@ footer .biz-info b{color:var(--muted);font-weight:700}
          sizes="100vw" alt="라노 그룹 본사 사옥 — 에메랄드 커튼월과 샴페인 골드 핀, 골든아워 외관" fetchpriority="high">
   </div>
   <div class="wrap">
-    <span class="eyebrow">LLANO GROUP · HEADQUARTERS</span>
-    <h1>첨단 AI 데이터센터 속에서<br>AI가 직원이 되어,<br><em>24시간 세계를 상대합니다</em></h1>
+    <span class="eyebrow">LLANO GROUP · VISION MASTERPLAN</span>
+    <h1>AI가 직원이 되어 24시간 세계를 상대할<br>라노 그룹의 서울 본사를 세웁니다 —<br><em>2026~2032 마스터플랜으로</em></h1>
     <p class="lead">
-      라노 그룹은 부동산·경매·NPL 분석, 정통 명리 사주, 커머스, 글로벌 투자, AI 비서를 하나의 AI 데이터센터 위에서
-      스스로 판단하고 스스로 팔아 수익을 만드는 <b>글로벌 AI 그룹</b>입니다.
-      서울 본사를 중심으로 5대양 6대주 <b>27개국</b>으로 뻗어 갑니다.
+      지금 대한민국 본사에서는 부동산·경매·NPL, 정통 명리 사주, 달결, 커머스, 글로벌 투자 —
+      <b>5대 AI 플랫폼과 라노 AI가 실제로 돌아가고 있습니다.</b>
+      이 페이지는 그 위에 세울 <b>미래 전략 비전</b>입니다. 2026~2032+ 단계별 마스터플랜에 따라
+      서울 본사 사옥과 27개국 AI 법인을 하나씩 현실로 세워 나갑니다.
     </p>
     <div class="hero-cta">
       <a class="btn gold" href="#hq">🎬 3D 입체 투어 보기</a>
       <a class="btn ghost" href="#global">🌍 글로벌 네트워크 보기</a>
     </div>
     <div class="hero-stats">
-      <div><b>40F + ROOF</b><span>지상 40층·옥상 · 지하 3층</span></div>
-      <div><b>+210m</b><span>본사 타워 높이</span></div>
-      <div><b>27</b><span>개국 글로벌 거점</span></div>
-      <div><b>7</b><span>AI 부서 · 24×365</span></div>
+      <div><b>5</b><span>가동 중인 AI 플랫폼 (현재)</span></div>
+      <div><b>40F + ROOF</b><span>본사 사옥 계획 규모</span></div>
+      <div><b>27</b><span>개국 AI 법인 (확장 로드맵)</span></div>
+      <div><b>2026~2032+</b><span>4단계 추진 마스터플랜</span></div>
     </div>
+    <p class="note" style="max-width:48em">
+      ※ 완공된 사옥과 해외 법인이 이미 있는 것은 아닙니다. 지금 있는 것은 5대 AI 플랫폼과 라노 AI이며,
+      사옥과 27개국 거점은 아래 마스터플랜에 따라 순서대로 세워 갈 <b>미래 계획</b>입니다.
+    </p>
   </div>
   <div class="scrolldown"><span>SCROLL</span><i></i></div>
 </div>
@@ -533,12 +557,15 @@ footer .biz-info b{color:var(--muted);font-weight:700}
         <h2>“기술은 결국<br><em>사람을 일으켜 세우는 데 씁니다</em>”</h2>
         <p>라노 그룹을 찾아주신 여러분, 반갑습니다. 저는 평생 사람의 사주와 집, 물건을 다루며 한 가지를 배웠습니다.
           <b>사람이 혼자서는 잘되지 않는 일도, 정확한 데이터와 좋은 안내가 옆에 있으면 반드시 길이 열린다</b>는 것입니다.</p>
-        <p>그래서 라노 그룹은 AI를 도구가 아니라 <b>직원</b>으로 세웠습니다. 지하 데이터센터에서 24시간 돌아가는
-          라노와 세이지가 부동산·경매·사주·커머스·투자를 스스로 살피고, 고객에게 먼저 말을 겁니다.
+        <p>그래서 라노 그룹은 AI를 도구가 아니라 <b>직원</b>으로 세우고 있습니다. 지금 5대 AI 플랫폼과 라노 AI가
+          부동산·경매·사주·커머스·투자를 스스로 살피고, 고객에게 먼저 말을 겁니다.
           대표의 지시를 기다리지 않고 판단하고, 팔고, 남기는 조직을 만들어 왔습니다.</p>
+        <p>다음 단계는 그 두뇌를 담을 <b>본사 사옥</b>입니다. 2026~2032+ 마스터플랜에 따라 사업자금 축적,
+          부지 확보와 인허가, 착공, 준공·입주, 27개국 확장까지 순서를 정해 두었습니다. 이 페이지의 사옥과 세계 지도는
+          완공된 모습이 아니라, <b>그 순서대로 세워 갈 미래의 설계안</b>입니다.</p>
         <p><b>청년의 자립</b>을 돕고, <b>AI 복지</b>로 어르신과 가족을 돌보며, 그 수익을 다시 사회로 돌려보내는 것 —
           라노 그룹이 본사 사옥에 담으려는 것은 건물이 아니라 이 약속입니다.
-          15층의 AI 메디컬·복지 센터는 그래서 이 건물에서 가장 중요한 층입니다.</p>
+          15층의 AI 메디컬·복지 센터는 그래서 이 건물에서 가장 중요한 층이 될 것입니다.</p>
         <blockquote>
           “전 세계의 젊은이들이여, 불확실한 내일 앞에서 혼자 헤매지 마십시오.
           당신의 오늘을 읽고 강점을 깨우는 정확한 나침반이 되겠습니다.”
@@ -574,24 +601,24 @@ footer .biz-info b{color:var(--muted);font-weight:700}
           그 수익은 다시 더 많은 사람을 돕는 의료·복지·교육으로 흘러갑니다.
         </p>
         <div class="vcards">
-          <div class="vcard"><i>🏢</i><b>AI 데이터센터</b><span>지하 1~2층 서버홀·냉각·전력·보안. 건물 전체가 하나의 AI 두뇌로 움직입니다.</span></div>
-          <div class="vcard"><i>🌍</i><b>전 세계가 고객</b><span>한국어·영어·일본어 고객을 상대하는 AI 직원이 시간대 없이 일합니다.</span></div>
-          <div class="vcard"><i>🩺</i><b>AI 메디컬·복지</b><span>15층에 AI 정밀 검진·로봇 수술·시니어·청년 돌봄. 버는 돈이 사람에게 돌아갑니다.</span></div>
-          <div class="vcard"><i>🤝</i><b>사회 환원</b><span>수익의 일부는 공익 기부와 나눔으로 이어집니다. 그룹의 존재 이유입니다.</span></div>
+          <div class="vcard"><i>🏢</i><b>AI 데이터센터</b><span>지하 1~2층에 서버홀·냉각·전력·보안을 두어, 건물 전체가 하나의 AI 두뇌로 움직이게 설계했습니다.</span></div>
+          <div class="vcard"><i>🌍</i><b>전 세계가 고객</b><span>한국어·영어·일본어 고객을 상대하는 AI 직원이 시간대 없이 일하도록 넓혀 갑니다.</span></div>
+          <div class="vcard"><i>🩺</i><b>AI 메디컬·복지</b><span>15층에 AI 정밀 검진·로봇 수술·시니어·청년 돌봄을 두어, 버는 돈이 사람에게 돌아가게 합니다.</span></div>
+          <div class="vcard"><i>🤝</i><b>사회 환원</b><span>수익의 일부는 공익 기부와 나눔으로 이어 갑니다. 그룹의 존재 이유입니다.</span></div>
         </div>
       </div>
       <div class="reveal">
         <div class="vside">
-          <h3>HEADQUARTERS AT A GLANCE</h3>
+          <h3>HEADQUARTERS VISION AT A GLANCE</h3>
           <dl>
-            <dt>연면적 규모</dt><dd>지상 40층 + 옥상 · 지하 3층</dd>
-            <dt>최고 높이</dt><dd>+210m</dd>
-            <dt>데이터센터</dt><dd>B1 ~ B2 (서버홀·CRAC·UPS)</dd>
-            <dt>AI 복지 센터</dt><dd>15F</dd>
-            <dt>옥상</dt><dd>CEO 관제실 · 헬리패드</dd>
-            <dt>AI 부서</dt><dd>7개 · 24시간</dd>
-            <dt>글로벌 거점</dt><dd>27개국 (확장 로드맵)</dd>
-            <dt>그룹 사업</dt><dd>부동산·사주·커머스·투자·AI</dd>
+            <dt>지금 가동 중</dt><dd>5대 AI 플랫폼 · 라노 AI</dd>
+            <dt>건립 규모 (계획)</dt><dd>지상 40층 + 옥상 · 지하 3층</dd>
+            <dt>설계 높이 (계획)</dt><dd>+210m</dd>
+            <dt>데이터센터 (계획)</dt><dd>B1 ~ B2 (서버홀·CRAC·UPS)</dd>
+            <dt>AI 복지 센터 (계획)</dt><dd>15F</dd>
+            <dt>옥상 (계획)</dt><dd>CEO 관제실 · 헬리패드</dd>
+            <dt>AI 부서 (목표)</dt><dd>7개 · 24시간</dd>
+            <dt>글로벌 거점 (로드맵)</dt><dd>27개국 · 2028~2031</dd>
           </dl>
         </div>
         <div class="vmeta" style="margin-top:14px">
@@ -651,10 +678,11 @@ footer .biz-info b{color:var(--muted);font-weight:700}
 <section id="hq">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="kicker">HEADQUARTERS · 3D TOUR</span>
-      <h2>본사 사옥 <em>3D 입체 투어</em></h2>
+      <span class="kicker">HEADQUARTERS VISION · 3D TOUR</span>
+      <h2>앞으로 세울 본사 사옥 <em>3D 설계 투어</em></h2>
       <p>외관 드론 360° 선회에서 상공 탑다운으로, 1층 그랜드 로비를 지나 15층 AI 메디컬·복지 센터와
-         야간 AI 근무 플로어까지 — 28초로 사옥 한 채를 한 번에 둘러봅니다.</p>
+         야간 AI 근무 플로어까지 — 28초로 사옥 한 채를 한 번에 둘러봅니다.
+         완공된 건물이 아니라, 위 마스터플랜에 따라 세울 <b>설계안을 미리 그린 영상</b>입니다.</p>
     </div>
     <div class="video-shell reveal">
       <video id="tour" controls playsinline preload="none" poster="assets/hq-tour-poster.jpg"
@@ -684,10 +712,10 @@ footer .biz-info b{color:var(--muted);font-weight:700}
 <section id="floors" class="tight">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="kicker">FLOOR GUIDE</span>
+      <span class="kicker">FLOOR PLAN · VISION</span>
       <h2>한 건물 안에 <em>다섯 개 사업과 한 개의 두뇌</em></h2>
-      <p>B3부터 ROOF까지 전 층을 한 표에 정리했고, 층별 실사 이미지와 한국어 설계도도 함께 두었습니다. 표의 층을 누르면 설명이 열리고, 사진을 누르면 크게 볼 수 있습니다.
-         지상 40층 + 옥상(ROOF), 지하 3층, 높이 +210m.</p>
+      <p>완공 후 사용할 계획을 B3부터 ROOF까지 한 표에 정리했고, 층별 이미지와 한국어 설계도도 함께 두었습니다. 표의 층을 누르면 설명이 열리고, 사진을 누르면 크게 볼 수 있습니다.
+         목표 규모는 지상 40층 + 옥상(ROOF), 지하 3층, 높이 +210m입니다.</p>
     </div>
 
     <div class="floors reveal">
@@ -826,9 +854,9 @@ footer .biz-info b{color:var(--muted);font-weight:700}
 <section id="data">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="kicker">SAGE · HYPERSCALE AI DATA CENTER</span>
-      <h2>세이지(SAGE) — <em>건물 지하에서 24시간 생각하는 하이퍼스케일 두뇌</em></h2>
-      <p>지하 1~2층은 엣지급이 아닌 <b>하이퍼스케일급 AI 데이터센터(20~50MW+ 전력 설계)</b>입니다.
+      <span class="kicker">SAGE · HYPERSCALE AI DATA CENTER PLAN</span>
+      <h2>세이지(SAGE) — <em>본사 지하에 둘 하이퍼스케일 두뇌</em></h2>
+      <p>본사 지하 1~2층에 두려는 것은 엣지급이 아닌 <b>하이퍼스케일급 AI 데이터센터(20~50MW+ 전력 설계)</b>입니다.
          전기를 많이 쓰는 만큼 <b>건물이 스스로 발전</b>하도록 친환경 자가발전 3종을 함께 설계했습니다.</p>
     </div>
     <div class="split reveal">
@@ -852,7 +880,7 @@ footer .biz-info b{color:var(--muted);font-weight:700}
     <div class="sec-head reveal" style="margin:44px 0 18px;max-width:46em">
       <span class="kicker">ECO SELF-POWER</span>
       <h2 style="font-size:clamp(20px,2.5vw,28px)">친환경 자가발전 <em>3종</em> — 건물이 스스로 전기를 만듭니다</h2>
-      <p style="font-size:14.5px">AI 데이터센터는 전기를 많이 씁니다. 그래서 라노타워는 외피·지하·고층부에서 각각 전기를 만들고,
+      <p style="font-size:14.5px">AI 데이터센터는 전기를 많이 씁니다. 그래서 라노타워는 외피·지하·고층부에서 각각 전기를 만들도록 설계하고,
          데이터센터의 폐열을 호텔과 메디컬 층의 온수·난방으로 되돌립니다.</p>
     </div>
     <div class="ecogrid reveal">
@@ -885,7 +913,7 @@ footer .biz-info b{color:var(--muted);font-weight:700}
       <div><b>ROOF</b><span><b>입체 녹지 조경</b> · 전망 데크</span></div>
       <div class="g6"><b>공통</b><span>빗물 재활용 <b>자동 관수</b></span></div>
     </div>
-    <p class="note">데이터센터는 라노 그룹의 모든 사이트(라노·명운사주·달결·라노마켓·라노 AI)가 함께 쓰는 심장입니다.
+    <p class="note">데이터센터는 라노 그룹의 모든 사이트(라노·명운사주·달결·라노마켓·라노 AI)가 함께 쓸 심장이 됩니다.
       20~50MW 규모·발전량은 부지의 전력·일조·풍속 조건에 대한 에너지 시뮬레이션으로 확정합니다.</p>
   </div>
 </section>
@@ -929,10 +957,14 @@ footer .biz-info b{color:var(--muted);font-weight:700}
 <section id="global">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="kicker">GLOBAL NETWORK</span>
-      <h2>5대양 6대주, <em>27개국 글로벌 AI 네트워크</em></h2>
+      <span class="kicker">GLOBAL NETWORK · EXPANSION ROADMAP</span>
+      <h2>5대양 6대주, <em>27개국 글로벌 AI 네트워크</em> (확장 로드맵)</h2>
       <p>서울 본사를 중심으로 북미·남미·유럽·중동·아시아·동남아·오세아니아·아프리카까지 —
-         같은 두뇌를 쓰는 AI 법인이 시간대를 이어 24시간을 채웁니다.</p>
+         같은 두뇌를 쓰는 AI 법인이 시간대를 이어 24시간을 채우는 것이 목표입니다.
+         2028~2029년 1차 거점(도쿄·싱가포르·뉴욕 등)을 시작으로, 2030~2031년에 27개국 네트워크를 완성하는 순서로 추진합니다.</p>
+    </div>
+    <div class="vmeta reveal" style="margin:0 0 18px">
+      <a class="chip" href="#blueprint">🌐 한국 본사 노하우 → 27개국 표준 복제 시스템 보기</a>
     </div>
 
     <div class="mapwrap reveal">
@@ -941,8 +973,8 @@ footer .biz-info b{color:var(--muted);font-weight:700}
         <img src="assets/branch-singapore-560.webp" alt=""><img src="assets/branch-dubai-560.webp" alt=""><img src="assets/branch-sydney-560.webp" alt="">
       </div>
       <div class="maptop">
-        <span><i style="background:#F1DFAE"></i>서울 본사 · 대륙 거점</span>
-        <span><i style="background:#8FE3BC"></i>27개국 거점</span>
+        <span><i style="background:#F1DFAE"></i>서울 본사 (현재 운영)</span>
+        <span><i style="background:#8FE3BC"></i>27개국 거점 (확장 계획)</span>
         <span><i style="background:rgba(241,223,174,.45)"></i>본사 연결망</span>
       </div>
       <svg id="world" viewBox="0 0 1000 560" role="img" aria-label="라노 그룹 27개국 글로벌 AI 네트워크 세계 지도">
@@ -974,33 +1006,69 @@ footer .biz-info b{color:var(--muted);font-weight:700}
     </div>
 
     <div class="sec-head reveal" style="margin:44px 0 0;max-width:44em">
-      <span class="kicker">BRANCH VISITS</span>
-      <h2 style="font-size:clamp(20px,2.5vw,27px)">6대륙 거점 — <em>헬기로 도착, 피지컬 AI가 영접합니다</em></h2>
-      <p style="font-size:14.5px">회장이 각 대륙 거점을 직접 방문했을 때의 장면입니다. 전용 헬기(LLANO GROUP)에서 내리면
-         피지컬 AI가 계단 앞에서 맞이하고, 지사 사인과 도시의 랜드마크가 뒤를 받칩니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+      <span class="kicker">BRANCH VISION</span>
+      <h2 style="font-size:clamp(20px,2.5vw,27px)">6대륙 거점 — <em>이렇게 맞이하겠습니다</em></h2>
+      <p style="font-size:14.5px">각 대륙 거점이 문을 열었을 때의 모습을 그린 이미지입니다. 전용 헬기(LLANO GROUP)에서 내리면
+         피지컬 AI가 계단 앞에서 맞이하고, 지사 사인과 도시의 랜드마크가 뒤를 받칩니다. 눌러서 크게 볼 수 있습니다.
+         지금 실제로 운영 중인 사업장은 서울 본사이며, 이 이미지는 <b>확장 계획의 상상도</b>입니다.</p>
     </div>
     <div class="branches reveal">
       <figure class="bfigure" data-cc="US" data-lb="assets/branch-ny.webp" data-t="🇺🇸 미국 뉴욕 지사 — 헬기 도착 · 피지컬 AI 영접" data-c="LLANO NEW YORK. 맨해튼 스카이라인과 엠파이어 스테이트 빌딩을 뒤로, 전용 헬기에서 내린 회장을 피지컬 AI가 맞이합니다.">
         <img src="assets/branch-ny-560.webp" alt="뉴욕 지사 — 헬기 방문과 피지컬 AI 영접" loading="lazy">
-        <figcaption><div class="fl">NORTH AMERICA · US</div><b>미국 · 뉴욕</b><span>LLANO NEW YORK · 헬기 방문</span></figcaption></figure>
+        <figcaption><div class="fl">NORTH AMERICA · US</div><b>미국 · 뉴욕</b><span>LLANO NEW YORK · 거점 비전</span></figcaption></figure>
       <figure class="bfigure" data-cc="JP" data-lb="assets/branch-tokyo.webp" data-t="🇯🇵 일본 도쿄 지사 — 헬기 도착 · 피지컬 AI 영접" data-c="LLANO TOKYO. 도쿄타워가 보이는 옥상 헬기장에 착륙한 회장을 피지컬 AI가 정중히 맞이합니다.">
         <img src="assets/branch-tokyo-560.webp" alt="도쿄 지사 — 헬기 방문과 피지컬 AI 영접" loading="lazy">
-        <figcaption><div class="fl">ASIA · JP</div><b>일본 · 도쿄</b><span>LLANO TOKYO · 헬기 방문</span></figcaption></figure>
+        <figcaption><div class="fl">ASIA · JP</div><b>일본 · 도쿄</b><span>LLANO TOKYO · 거점 비전</span></figcaption></figure>
       <figure class="bfigure" data-cc="GB" data-lb="assets/branch-london.webp" data-t="🇬🇧 영국 런던 지사 — 헬기 도착 · 피지컬 AI 영접" data-c="LLANO LONDON. 템스 강과 도심 스카이라인을 배경으로 한 옥상 헬기장에서의 영접 장면.">
         <img src="assets/branch-london-560.webp" alt="런던 지사 — 헬기 방문과 피지컬 AI 영접" loading="lazy">
-        <figcaption><div class="fl">EUROPE · UK</div><b>영국 · 런던</b><span>LLANO LONDON · 헬기 방문</span></figcaption></figure>
+        <figcaption><div class="fl">EUROPE · UK</div><b>영국 · 런던</b><span>LLANO LONDON · 거점 비전</span></figcaption></figure>
       <figure class="bfigure" data-cc="SG" data-lb="assets/branch-singapore.webp" data-t="🇸🇬 싱가포르 지사 — 헬기 도착 · 피지컬 AI 영접" data-c="LLANO SINGAPORE. 마리나베이의 야경을 배경으로 한 동남아 거점 영접 장면.">
         <img src="assets/branch-singapore-560.webp" alt="싱가포르 지사 — 헬기 방문과 피지컬 AI 영접" loading="lazy">
-        <figcaption><div class="fl">SOUTHEAST ASIA · SG</div><b>싱가포르</b><span>LLANO SINGAPORE · 헬기 방문</span></figcaption></figure>
+        <figcaption><div class="fl">SOUTHEAST ASIA · SG</div><b>싱가포르</b><span>LLANO SINGAPORE · 거점 비전</span></figcaption></figure>
       <figure class="bfigure" data-cc="AE" data-lb="assets/branch-dubai.webp" data-t="🇦🇪 아랍에미리트 두바이 지사 — 헬기 도착 · 피지컬 AI 영접" data-c="LLANO DUBAI. 사막의 스카이라인과 초고층 타워를 배경으로 한 중동 거점 영접 장면.">
         <img src="assets/branch-dubai-560.webp" alt="두바이 지사 — 헬기 방문과 피지컬 AI 영접" loading="lazy">
-        <figcaption><div class="fl">MIDDLE EAST · AE</div><b>아랍에미리트 · 두바이</b><span>LLANO DUBAI · 헬기 방문</span></figcaption></figure>
+        <figcaption><div class="fl">MIDDLE EAST · AE</div><b>아랍에미리트 · 두바이</b><span>LLANO DUBAI · 거점 비전</span></figcaption></figure>
       <figure class="bfigure wide" data-cc="AU" data-lb="assets/branch-sydney.webp" data-t="🇦🇺 호주 시드니 지사 — 헬기 도착 · 피지컬 AI 영접" data-c="LLANO SYDNEY. 하버브리지와 오페라하우스가 보이는 오세아니아 거점 영접 장면.">
         <img src="assets/branch-sydney-560.webp" alt="시드니 지사 — 헬기 방문과 피지컬 AI 영접" loading="lazy">
-        <figcaption><div class="fl">OCEANIA · AU</div><b>호주 · 시드니</b><span>LLANO SYDNEY · 헬기 방문</span></figcaption></figure>
+        <figcaption><div class="fl">OCEANIA · AU</div><b>호주 · 시드니</b><span>LLANO SYDNEY · 거점 비전</span></figcaption></figure>
     </div>
     <p class="note">※ 27개국 거점은 라노 그룹의 글로벌 확장 로드맵으로 표시한 것이며, 현재 실제 운영 중인 사업장은 대한민국 본사(라노 그룹 · llano.co.kr)입니다.
        국가별 설립·제휴 일정은 순차적으로 진행합니다.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══════════ 한국 본사 노하우 → 27개국 복제 시스템 ══════════ -->
+<section id="blueprint" class="tight">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">LLANO REPLICATION BLUEPRINT · 한국 검증 → 27개국 복제</span>
+      <h2>한국 본사 노하우를 <em>27개국 표준 시스템</em>으로 복제합니다</h2>
+      <p>라노 그룹의 확장은 지점을 하나씩 새로 짓는 방식이 아닙니다. 서울 본사에서 사업·자금·인허가·운영을
+         직접 겪으며 만든 <b>AI 시스템·건축 표준·운영 매뉴얼 전체를 하나의 패키지</b>로 묶어 두고,
+         각국에서는 <b>언어와 현지 법규만 맞춰</b> 같은 것을 그대로 세우는 <b>복제(Replication)</b> 방식입니다.</p>
+    </div>
+    <div class="depts reveal" style="grid-template-columns:repeat(auto-fit,minmax(208px,1fr))">
+      <div class="dept"><span class="n">PACKAGE 01</span><span class="em">🤖</span><b>AI 시스템 패키지</b>
+        <p>부동산·경매·NPL 분석, 명운사주·달결, 라노마켓 커머스, 글로벌 투자, 라노 AI 비서 — 검증한 5대 두뇌를 그대로 이식합니다.</p></div>
+      <div class="dept"><span class="n">PACKAGE 02</span><span class="em">🏛️</span><b>건축 표준 (라노타워)</b>
+        <p>부지 조건·외관·40층 용도표·자재·예산·48개월 공정까지 담은 건립 기준서로, 어느 나라에서든 같은 건물을 세웁니다.</p></div>
+      <div class="dept"><span class="n">PACKAGE 03</span><span class="em">📘</span><b>운영 매뉴얼</b>
+        <p>24시간 자동 운영, 주문·입금·상담 처리, 보안·권한, 고객 응대 문구까지 — 사람이 바뀌어도 결과가 같은 표준 절차입니다.</p></div>
+      <div class="dept"><span class="n">PACKAGE 04</span><span class="em">🎨</span><b>브랜드 · 디자인</b>
+        <p>명함 로고 <b>LLANO</b> 서체와 에메랄드·샴페인 골드 색, 사이트·앱 화면과 앱 아이콘 세트를 같은 규격으로 적용합니다.</p></div>
+      <div class="dept"><span class="n">PACKAGE 05</span><span class="em">🌐</span><b>현지 어댑터</b>
+        <p>언어(다국어 상담), 세법·전자상거래·개인정보·의료·부동산 중개 등 현지 법규, 결제·정산 방식만 각국에 맞게 바꿉니다.</p></div>
+    </div>
+    <div class="ecoflow reveal">
+      <span class="ef-i">🇰🇷 한국 본사 검증 (사업·자금·인허가·운영)</span><span class="ef-a">→</span>
+      <span class="ef-i">📦 5개 패키지로 표준화</span><span class="ef-a">→</span>
+      <span class="ef-i">🌐 언어·법규 어댑터</span><span class="ef-a">→</span>
+      <span class="ef-i">🏙️ 27개국 동일 이식 · 동일 운영</span>
+    </div>
+    <p class="note">※ 복제 원칙은 <b>“두뇌는 같게, 언어·법규만 다르게”</b>입니다. 지금 검증이 끝난 것은 대한민국 본사의 5대 AI 플랫폼이며,
+      해외 이식은 위 로드맵(2028~2031)에 따라 순차적으로 진행합니다. 국가별 인허가·의료·금융 규제는 현지 법이 우선합니다.</p>
   </div>
 </section>
 
@@ -1013,14 +1081,15 @@ footer .biz-info b{color:var(--muted);font-weight:700}
       <span class="kicker">GLOBAL BRANCH · PARTNER</span>
       <h2>글로벌 지사 · 파트너를 모집합니다 — <em>시스템은 그대로 이식합니다</em></h2>
       <p>라노가 24시간 돌리는 AI 시스템을, 그 나라의 언어와 시장에 그대로 옮겨 심습니다.
-         건물도 서버도 직원도 새로 만들 필요 없이, 검증된 두뇌와 운영 방식이 함께 갑니다.</p>
+         한국 본사에서 검증한 <b>AI 시스템·건축 표준·운영 매뉴얼</b>을 <a href="#blueprint" style="color:var(--gold2);font-weight:700">하나의 패키지</a>로 묶어 두었기에,
+         건물도 서버도 직원도 새로 만들 필요 없이 같은 두뇌와 운영 방식이 함께 갑니다.</p>
     </div>
     <div class="pgrid">
       <div class="pmsg reveal">
         <p><b>라노의 모든 AI 시스템을 각 나라에 그대로 적용합니다.</b>
           부동산·경매·NPL 분석, 정통 명리 사주, 커머스, 글로벌 투자 애널리스트, AI 비서 —
-          다섯 사업이 이미 한 개의 데이터센터에서 함께 돌아가고 있습니다.
-          지사·파트너는 이 시스템을 자기 시장에 세우고, 본사는 기술·운영·브랜드를 맡습니다.</p>
+          다섯 사업이 지금 한 곳의 AI 두뇌에서 함께 돌아가고 있습니다.
+          본사 사옥이 완성되고 해외 법인이 설립되면, 그 두뇌를 각국의 언어와 시장에 그대로 이식합니다.
         <div class="sysgrid">
           <div class="sys"><i>🤖</i>라노 AI 비서 (음성·채팅)</div>
           <div class="sys"><i>🏠</i>부동산·경매·NPL 분석</div>
@@ -1031,7 +1100,7 @@ footer .biz-info b{color:var(--muted);font-weight:700}
         </div>
         <div class="steps">
           <div class="step"><b>STEP 1</b><span>지사·파트너 신청 (아래 폼 · 1분)</span></div>
-          <div class="step"><b>STEP 2</b><span>본사 검토 후 온라인 상담</span></div>
+          <div class="step"><b>STEP 2</b><span>본사 검토 후 온라인 상담 (복제 패키지·현지 법규 안내)</span></div>
           <div class="step"><b>STEP 3</b><span>시스템 이식 · 현지 운영 시작</span></div>
         </div>
         <p class="note" style="margin-top:16px">※ 실제 설립 형태(현지 법인·총판·제휴점)와 조건은 국가별 법규와 상담 결과에 따라 정해집니다.</p>
@@ -1083,55 +1152,55 @@ footer .biz-info b{color:var(--muted);font-weight:700}
 <section id="future" class="future">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="kicker">VISION ROADMAP 2026 ~ 2030+</span>
+      <span class="kicker">VISION ROADMAP 2026 ~ 2032+</span>
       <h2>라노 그룹 <em>미래 전략 비전 로드맵</em></h2>
-      <p>몇 년도에 무엇을 하고, 언제 해외 법인을 세우는지 — 라노 그룹이 실제로 밟아 갈 순서입니다.
+      <p>몇 년도에 무엇을 하고, 언제 해외 법인을 세우고, 언제 사옥을 올리는지 — 라노 그룹이 실제로 밟아 갈 순서입니다.
          지금은 1구간(2026~2027)을 달리고 있습니다.</p>
     </div>
     <div class="years reveal">
       <div class="year now">
         <span class="badge">NOW</span>
         <div class="yr">2026 ~ 2027</div>
-        <div class="tag">FOUNDATION</div>
-        <div class="tt">기반 구축 &amp; 부지·인허가</div>
+        <div class="tag">FOUNDATION · NOW</div>
+        <div class="tt">AI 플랫폼 기반 구축 &amp; 24시 매출 가동</div>
         <ul>
-          <li>5대 AI 플랫폼(부동산·명운사주·달결·라노마켓·투자)·라노 AI <b>24시 매출 가동</b></li>
-          <li>본사 부지 확보</li>
-          <li>40층 정밀설계 · 인허가 완료</li>
+          <li>5대 AI 플랫폼(부동산·명운사주·달결·라노마켓·투자)·라노 AI <b>실매출 전환</b></li>
+          <li>24시간 자동 판매·상담·분석 체계 안정화</li>
+          <li>사옥·해외 법인을 위한 <b>초기 자금 축적</b></li>
         </ul>
       </div>
       <div class="year">
-        <div class="yr">2028</div>
-        <div class="tag">GROUNDBREAKING</div>
-        <div class="tt">라노타워 착공 &amp; 1차 글로벌 법인</div>
+        <div class="yr">2028 ~ 2029</div>
+        <div class="tag">GLOBAL &amp; SITE</div>
+        <div class="tt">1차 해외 AI 법인 설립 &amp; 본사 부지·인허가</div>
         <ul>
-          <li>B3~40F <b>라노타워 착공</b> (하이퍼스케일 데이터센터·친환경 자가발전)</li>
           <li>1차 핵심 해외 AI 법인 <b>도쿄·싱가포르·뉴욕</b> 등 설립</li>
+          <li><b>본사 부지 확보</b> · 40층 정밀설계 · 인허가 완료</li>
           <li>5대 시스템 <b>전 시스템 이식</b></li>
         </ul>
       </div>
       <div class="year">
-        <div class="yr">2029</div>
-        <div class="tag">EXPANSION</div>
-        <div class="tt">AI 설비·메디컬/호텔 완성 &amp; 27개국 확장</div>
+        <div class="yr">2030 ~ 2031</div>
+        <div class="tag">GROUNDBREAKING</div>
+        <div class="tt">라노타워 착공 &amp; 27개국 네트워크 완성</div>
         <ul>
-          <li>40층 커튼월·피지컬 AI·15F AI 메디컬/복지·38~39F 호텔 설비 구축</li>
-          <li>런던·두바이·시드니 포함 <b>27개국 글로벌 법인 네트워크 완성</b></li>
+          <li>B3~40F <b>라노타워 착공</b> (하이퍼스케일 데이터센터·친환경 자가발전)</li>
+          <li>런던·두바이·시드니 포함 <b>27개국 글로벌 AI 법인 네트워크 완성</b></li>
         </ul>
       </div>
       <div class="year">
-        <div class="yr">2030 +</div>
+        <div class="yr">2032 +</div>
         <div class="tag">HOMECOMING</div>
-        <div class="tt">본사 준공 입주 &amp; 글로벌 AI 복지 실현</div>
+        <div class="tt">본사 준공·입주 &amp; 글로벌 AI 복지</div>
         <ul>
-          <li>서울 라노타워 <b>준공·입주</b> (옥상 헬기장·CEO 관제실 27개국 직결)</li>
+          <li>서울 라노타워 <b>준공·입주</b> (15F AI 메디컬/복지 · 38~39F 호텔 · 옥상 헬기장)</li>
           <li>해외 거점 <b>라노타워 표준 모델</b> 순차 건립</li>
-          <li>AI 의료/복지·청년자립 <b>사회공헌 본격 가동</b></li>
+          <li>글로벌 AI 복지·청년자립 <b>본격 가동</b></li>
         </ul>
       </div>
     </div>
     <div class="yearbar reveal" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="yearlegend reveal"><span>2026</span><span>2028</span><span>2029</span><span>2030+</span></div>
+    <div class="yearlegend reveal"><span>2026~2027</span><span>2028~2029</span><span>2030~2031</span><span>2032+</span></div>
     <p class="note">※ 연도는 목표 계획이며, 자금 조달·인허가·시장 상황에 따라 앞당겨지거나 늦춰질 수 있습니다.
       해외 거점은 설립 추진 로드맵으로, 현재 실제 운영 사업장은 대한민국 본사입니다.</p>
   </div>
@@ -1268,6 +1337,8 @@ footer .biz-info b{color:var(--muted);font-weight:700}
         <a href="https://llanomarket.com/" target="_blank" rel="noopener">라노마켓</a>
         <a href="/ai/" target="_blank" rel="noopener">라노 AI</a>
         <a href="/privacy.html">개인정보처리방침</a>
+        <a href="#blueprint">복제 시스템</a>
+        <a href="#" id="instFoot">📲 앱 설치</a>
       </nav>
     </div>
     <div class="copy">
@@ -1278,6 +1349,9 @@ footer .biz-info b{color:var(--muted);font-weight:700}
     </div>
   </div>
 </footer>
+
+<!-- 📲 앱 설치 안내 토스트 -->
+<div id="instToast" role="status" aria-live="polite"></div>
 
 <!-- ══════════ 라이트박스 ══════════ -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
@@ -1667,6 +1741,36 @@ footer .biz-info b{color:var(--muted);font-weight:700}
     var dx = (e.changedTouches[0].clientX - sx0);
     if (Math.abs(dx) > 45) show(idx + (dx < 0 ? 1 : -1));
   }, {passive:true});
+
+  /* ── 📲 본사 포털 앱 설치 (PWA) ────────────────────────
+     · /group/manifest.webmanifest + /group/sw.js 로 홈 화면에 앱처럼 설치됩니다.
+     · 크롬이 설치 배너를 허용하면 그 창을 바로 띄우고, 아니면(아이폰 등) 설치 경로를 안내합니다. */
+  var instBtn = $('#instBtn'), instFoot = $('#instFoot'), instToast = $('#instToast'), deferredPrompt = null;
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('/group/sw.js', {scope:'/group/'}).catch(function(){});
+    });
+  }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
+  function instHint(){
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(ua);
+    if (instToast) {
+      instToast.innerHTML = ios
+        ? '<b>아이폰(사파리)</b> — 아래 <b>공유</b> 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 라노 그룹 앱이 됩니다.'
+        : '<b>안드로이드·크롬</b> — 오른쪽 위 <b>⋮</b> 메뉴에서 <b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 고르면 됩니다.';
+      instToast.classList.add('on');
+      clearTimeout(instHint.t);
+      instHint.t = setTimeout(function(){ instToast.classList.remove('on'); }, 10000);
+    }
+  }
+  function doInstall(){
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+    } else { instHint(); }
+  }
+  [instBtn, instFoot].forEach(function(b){ if (b) b.addEventListener('click', function(e){ e.preventDefault(); doInstall(); }); });
 })();
 </script>
 </body>

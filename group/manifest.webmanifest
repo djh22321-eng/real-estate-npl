@@ -1,0 +1,30 @@
+{
+  "name": "라노 그룹 — LLANO GROUP 본사 포털",
+  "short_name": "라노 그룹",
+  "description": "지금 가동 중인 5대 AI 플랫폼과 라노 AI를 토대로, 2026~2032+ 마스터플랜에 따라 서울 본사 사옥과 27개국 AI 법인을 세워 나가는 라노 그룹의 미래 전략 비전 포털",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/group/",
+  "start_url": "/group/",
+  "scope": "/group/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "theme_color": "#04120C",
+  "background_color": "#04120C",
+  "categories": ["business", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/group/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/group/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/group/icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/group/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/group/icons/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "미래 전략 로드맵 (2026~2032+)", "short_name": "로드맵", "url": "/group/#future" },
+    { "name": "층별 안내 · 설계안", "short_name": "층별", "url": "/group/#floors" },
+    { "name": "27개국 복제 시스템", "short_name": "복제", "url": "/group/#blueprint" },
+    { "name": "글로벌 지사 · 파트너 신청", "short_name": "파트너", "url": "/group/#partner" }
+  ]
+}
