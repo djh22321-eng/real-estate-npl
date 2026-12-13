@@ -492,7 +492,9 @@
     if (!text || S.busy) return;
     opts = opts || {};
     closeSheets();
-    if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+    if (!S.thread.length || threadEl.querySelector('.welcome')) {
+      threadEl.innerHTML = ''; threadEl.classList.remove('centered');
+    }
 
     var memoHit = text.match(/^(.*?)(?:을|를)?\s*(?:기억해\s*둬|기억해줘|기억해|외워\s*둬|외워줘)[.!]?$/);
     if (memoHit && memoHit[1] && memoHit[1].length > 3) {
@@ -783,7 +785,9 @@
   function toolStart(t) {
     if (t === 'saju') { send('오늘 내 운세 어때?'); return; }
     if (t === 'estate') {
-      if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+      if (!S.thread.length || threadEl.querySelector('.welcome')) {
+      threadEl.innerHTML = ''; threadEl.classList.remove('centered');
+    }
       var m = { role: 'ai', text: '주소나 사건번호를 알려주시면 바로 진단해 드립니다.\n· 시세(추정 감정가·평당가)\n· 권리·경매 여부\n· 확인해야 할 것', at: nowHM(), chips: ['서울 강남구 역삼동 736', '2025타경10433', '부산 해운대구 우동 1400'] };
       pushMsg(m); threadEl.appendChild(buildMsg(m)); S.chips = m.chips; renderQuickbar(); scrollBottom();
       return;
