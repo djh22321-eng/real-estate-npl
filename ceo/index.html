@@ -5359,7 +5359,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
       </button>
       <button class="mnc" type="button" data-mn="market">
         <span class="ic">🛍️</span>
-        <span class="tx"><b>라노마켓 커머스 코어</b><i>llanomarket.com · 위탁 실상품</i><s id="mnMkSub">진열 56종 · 바로 배송</s></span>
+        <span class="tx"><b>라노마켓 커머스 코어</b><i>llanomarket.com · 위탁 실상품</i><s id="mnMkSub">위탁 실상품 · 바로 배송</s></span>
         <span class="go">열기 →</span>
       </button>
       <button class="mnc" type="button" data-mn="conv">
@@ -5438,7 +5438,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
         <button class="up" type="button" data-mn="top">목록 ↑</button>
       </div>
       <div class="mnchips">
-        <span class="mnchip" id="mnMkCnt">진열 –</span>
+        <span class="mnchip" id="mnMkCnt">진열 확인 중…</span>
         <span class="mnchip g" id="mnMkWait">주문 대기 –</span>
         <span class="mnchip b">원두·드립백·리빙·선물세트</span>
       </div>
@@ -17768,41 +17768,52 @@ var BP = (function(){
 
     /* ══════════ 개운템 (사주 × 마켓) ══════════ */
     var OH = {
-      목:{ en:'목(木)', color:'초록·청록', dir:'동쪽', num:'3 · 8', food:'신맛 · 나물·채소', keys:['화분','원두','허브','그린','차'],
+      목:{ en:'목(木)', color:'초록·청록', dir:'동쪽', num:'3 · 8', food:'신맛 · 나물·채소', keys:['화분','원두','허브','그린','원목','드립백'],
            act:'아침에 창문을 열고 동쪽 자리에 화분 하나', item:'화분 · 새순 · 나무 소재 소품', habit:'새로운 걸 시작하는 자리에 두세요' },
-      화:{ en:'화(火)', color:'빨강·주황', dir:'남쪽', num:'2 · 7', food:'쓴맛 · 구운 것·커피', keys:['캔들','조명','무드등','향','워머'],
+      화:{ en:'화(火)', color:'빨강·주황', dir:'남쪽', num:'2 · 7', food:'쓴맛 · 구운 것·커피', keys:['캔들','무드등','스탠드','조명','랜턴','디퓨저','인센스'],
            act:'저녁에 조명을 낮추고 촛불 하나', item:'캔들 · 캔들워머 · 무드등', habit:'사람을 부르는 자리에 두세요' },
-      토:{ en:'토(土)', color:'노랑·황토', dir:'가운데', num:'5 · 10', food:'단맛 · 곡물·고구마', keys:['도자기','그릇','접시','쿠션','매트'],
+      토:{ en:'토(土)', color:'노랑·황토', dir:'가운데', num:'5 · 10', food:'단맛 · 곡물·고구마', keys:['도자기','그릇','접시','쿠션','매트','수납','토퍼','담요'],
            act:'식탁을 정리하고 그릇을 하나 바꾸기', item:'도자기 그릇 · 세라믹 접시 · 패브릭', habit:'가족이 모이는 자리에 두세요' },
-      금:{ en:'금(金)', color:'흰색·은색', dir:'서쪽', num:'4 · 9', food:'매운맛 · 무·배', keys:['시계','텀블러','스틸','유리','컵'],
+      금:{ en:'금(金)', color:'흰색·은색', dir:'서쪽', num:'4 · 9', food:'매운맛 · 무·배', keys:['시계','텀블러','스틸','유리','글라스','명함','보온'],
            act:'책상을 비우고 금속 소품 하나', item:'시계 · 금속 컵 · 유리 소품', habit:'일하는 자리 오른쪽에 두세요' },
-      수:{ en:'수(水)', color:'검정·남색', dir:'북쪽', num:'1 · 6', food:'짠맛 · 해조류·국물', keys:['물병','가습','유리','블루','텀블러'],
+      수:{ en:'수(水)', color:'검정·남색', dir:'북쪽', num:'1 · 6', food:'짠맛 · 해조류·국물', keys:['물병','가습','유리','블루','텀블러','미스트'],
            act:'물병을 눈에 보이는 자리에 두기', item:'유리 물병 · 텀블러 · 가습 소품', habit:'잠자리 머리맡에 두세요' }
     };
+    var PRODS = null;
     function marketProds(keys, cb){
       var items = (typeof S !== 'undefined' && S && S.shop && S.shop.items) ? S.shop.items : null;
       if (items && items.length) return cb(items);
+      if (PRODS) return cb(PRODS);
       fetch(API_MN + '/shop/products', { cache:'no-store' })
         .then(function(r){ return r.json().catch(function(){ return {}; }); })
-        .then(function(d){ cb((d && Array.isArray(d.products)) ? d.products : []); })
+        .then(function(d){
+          var list = (d && Array.isArray(d.products)) ? d.products : [];
+          if (list.length && d.ok !== false) PRODS = list;
+          cb(list);
+        })
         .catch(function(){ cb([]); });
     }
+    /* 진열 상품 수 — 서버 목록을 한 번 받아 카드·칩에 실제 숫자로 */
+    function fillMarketCount(){
+      var chip = q('#mnMkCnt'), sub = q('#mnMkSub');
+      marketProds(null, function(list){
+        var n = (list || []).filter(function(p){ return p && !p.hidden; }).length;
+        if (!n) { if (chip) chip.textContent = '진열 확인 필요'; return; }
+        if (chip) chip.textContent = '진열 ' + fmt(n) + '종';
+        if (sub) sub.textContent = '진열 ' + fmt(n) + '종 · 바로 배송';
+      });
+    }
     function pickProds(list, keys){
-      var out = [];
-      list.forEach(function(p){
+      var scored = [];
+      (list || []).forEach(function(p){
         if (!p || p.hidden) return;
         var nm = String(p.name || '');
-        var hit = keys.some(function(k){ return nm.indexOf(k) >= 0; });
-        if (hit) out.push(p);
+        var score = 0;
+        keys.forEach(function(k){ if (k.length >= 2 && nm.indexOf(k) >= 0) score++; });
+        if (score > 0 && p.price) scored.push({ p:p, s:score });
       });
-      if (out.length < 3){
-        list.forEach(function(p){
-          if (!p || p.hidden) return;
-          if (out.indexOf(p) >= 0) return;
-          if (out.length < 3 && p.price) out.push(p);
-        });
-      }
-      return out.slice(0, 3);
+      scored.sort(function(a, b){ return b.s - a.s; });
+      return scored.slice(0, 3).map(function(x){ return x.p; });
     }
     function runGaewoon(){
       var k = S_MN.oheng || '목', o = OH[k] || OH['목'];
@@ -17810,6 +17821,7 @@ var BP = (function(){
         var picks = pickProds(list && list.length ? list : [], o.keys);
         var prodLines = picks.length
           ? picks.map(function(p, i){ return (i + 1) + ') ' + p.name + ' — ' + fmt(p.price) + '원'; }).join('\n')
+            + (picks.length < 3 ? '\n(마켓에 지금 맞는 상품이 ' + picks.length + '개입니다 — 아래 검색어로 더 찾아보세요)' : '')
           : '· 마켓 상품 목록을 못 불러왔습니다. 라노마켓에서 아래 검색어로 찾아보세요.';
         var searchWord = o.keys[0];
         var card =
@@ -18042,6 +18054,7 @@ var BP = (function(){
       load();
       syncInputs();
       fillLive();
+      try { fillMarketCount(); } catch (e){}
       if (typeof S === 'object' && S && !S.totals && typeof refresh === 'function'){
         try { refresh(true); } catch (e){}
       }
