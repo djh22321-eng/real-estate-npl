@@ -245,3 +245,14 @@ html[data-skin="green"] .idk-ft { border-top-color: rgba(133, 246, 191, .2); bac
 .idk-sidego:hover { background: linear-gradient(180deg, rgba(255, 213, 107, .38), rgba(201, 162, 75, .22)); }
 .idk-sidego b { display: block; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px; color: #FFF7DC; }
 .idk-sidego span { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #FFE9AE; }
+
+/* 폰(사이드 숨김) — 부서 사무실 위에 뜨는 전망실 버튼 */
+.idk-dockfab {
+  position: absolute; right: 12px; bottom: 96px; z-index: 3;
+  padding: 10px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 213, 107, .7);
+  background: linear-gradient(180deg, rgba(255, 213, 107, .92), rgba(214, 170, 60, .92));
+  color: #22190A; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px;
+  box-shadow: 0 12px 26px -12px #000;
+}
+@media (min-width: 901px) { .idk-dockfab { display: none; } }

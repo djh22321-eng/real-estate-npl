@@ -158,6 +158,7 @@
         if (o.status === 200 && j.ok) {
           S.data = j;
           S.err = '';
+          if (fresh && j.throttled) toast('방금 만든 분석입니다 — 25초 뒤에 다시 눌러 주세요');
         } else if (o.status === 401) {
           S.err = 'AUTH';
         } else if (o.status === 429) {
@@ -251,7 +252,7 @@
   }
 
   function bodyHTML(d) {
-    var when = (d.kst || '') + (d.cached ? ' · 캐시 ' + (d.cacheAgeMin || 0) + '분' : ' · 방금 계산');
+    var when = (d.kst || '') + (d.throttled ? ' · 방금 만든 분석' : (d.cached ? ' · 캐시 ' + (d.cacheAgeMin || 0) + '분' : ' · 방금 계산'));
     var at = $('idkAt');
     if (at) at.textContent = when;
     var src = $('idkSrc');
@@ -469,20 +470,43 @@
   function dockInject() {
     try {
       var side = document.getElementById('cpkSide');
-      if (!side) return;
       var rhd = document.querySelector('#cpkRoom .rhd h3');
       var isInvest = rhd && String(rhd.textContent).indexOf('투자·자산운용부') >= 0;
-      var have = side.querySelector('.idk-sidebtn');
-      if (!isInvest) { if (have) have.parentNode.removeChild(have); return; }
-      if (have) return;
-      var wrap = document.createElement('div');
-      wrap.className = 'idk-sidebtn';
-      wrap.innerHTML = '<button type="button" class="idk-sidego" aria-label="AI 데일리 투자 전망실 열기">' +
-        '<b>📈 AI 데일리 투자 전망실</b><span>오늘의 투자처 TOP · 6대 자산 전망</span></button>';
-      wrap.querySelector('button').addEventListener('click', function (e) {
-        e.preventDefault(); e.stopPropagation(); open();
-      });
-      side.insertBefore(wrap, side.firstChild);
+      var dock = document.getElementById('cpkDock');
+      if (!isInvest) {
+        var old = side && side.querySelector('.idk-sidebtn');
+        if (old) old.parentNode.removeChild(old);
+        var fab0 = dock && dock.querySelector('.idk-dockfab');
+        if (fab0) fab0.parentNode.removeChild(fab0);
+        return;
+      }
+      var sideVisible = !!(side && side.offsetParent && side.getBoundingClientRect().width > 40);
+      if (sideVisible) {
+        var fab1 = dock && dock.querySelector('.idk-dockfab');
+        if (fab1) fab1.parentNode.removeChild(fab1);
+        if (!side.querySelector('.idk-sidebtn')) {
+          var wrap = document.createElement('div');
+          wrap.className = 'idk-sidebtn';
+          wrap.innerHTML = '<button type="button" class="idk-sidego" aria-label="AI 데일리 투자 전망실 열기">' +
+            '<b>📈 AI 데일리 투자 전망실</b><span>오늘의 투자처 TOP · 6대 자산 전망</span></button>';
+          wrap.querySelector('button').addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation(); open();
+          });
+          side.insertBefore(wrap, side.firstChild);
+        }
+        return;
+      }
+      /* 폰처럼 오른쪽 사이드가 숨는 화면 — 사무실 위에 떠 있는 버튼으로 */
+      if (side && side.querySelector('.idk-sidebtn')) side.querySelector('.idk-sidebtn').remove();
+      if (dock && !dock.querySelector('.idk-dockfab')) {
+        var fb = document.createElement('button');
+        fb.type = 'button';
+        fb.className = 'idk-dockfab';
+        fb.setAttribute('aria-label', 'AI 데일리 투자 전망실 열기');
+        fb.innerHTML = '📈 AI 데일리 투자 전망실';
+        fb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); });
+        dock.appendChild(fb);
+      }
     } catch (e) {}
   }
   function watchOrg() {
