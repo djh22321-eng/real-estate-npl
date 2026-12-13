@@ -11870,7 +11870,14 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     /* ⚡ 2026-12-13 — 사람됨·말 길이·한국어 알아듣기 규칙·VAD·받아쓰기 힌트는
        서버(/ceo/realtime-session)가 세션에 이미 넣었습니다. 화면이 지침을 다시 보내면
        그 튜닝을 덮어쓰므로, 여기서는 **도구 목록만** 붙입니다. */
-    vSend({ type:'session.update', session:{ type:'realtime', tools: V_TOOLS, tool_choice:'auto' } });
+    var sess = { type:'realtime', tools: V_TOOLS, tool_choice:'auto' };
+    /* 서버가 만든 세션 설정(VAD·목소리·받아쓰기 힌트)을 그대로 함께 보냅니다 —
+       도구만 보내면 서버가 튜닝한 말끝 판정이 기본값(0.5초)으로 되돌아갑니다. */
+    if (V.sessCfg){
+      Object.keys(V.sessCfg).forEach(function(k){ if (k === 'type') return; sess[k] = V.sessCfg[k]; });
+      if (!sess.type) sess.type = 'realtime';
+    }
+    vSend({ type:'session.update', session: sess });
   }
   function vGreet(){
     /* 2026-12-11 동호님 — “제가 질문하기 전에 답변 안 하면 되잖아.”
@@ -12209,7 +12216,8 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       on: !!V.on, connecting: !!V.connecting, mode: V.mode || '',
       pc: V.pc ? V.pc.connectionState : '', dc: V.dc ? V.dc.readyState : '',
       tools: (V_TOOLS || []).length, toolsSeen: V.toolsSeen || 0,
-      voiceSeen: V.sessVoice || '', vadSeen: V.sessVad ? V.sessVad.type : '',
+      voiceSeen: V.sessVoice || '', vadSeen: V.sessVad ? (V.sessVad.type + (V.sessVad.silence_duration_ms ? '/' + V.sessVad.silence_duration_ms : '') + (V.sessVad.eagerness ? '/' + V.sessVad.eagerness : '')) : '',
+      vadWant: V.vadWant || null,
       calls: (V.calls || []).slice(-10),
       latency: V.lastSound || 0, latencies: (V.lat || []).slice(-10), errors: (V.errors || []).slice(-5),
       token: V.token ? 'ek_…' : ''
@@ -12363,6 +12371,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       }); })
       .then(function(d){
         V.token = d.clientSecret.value;
+        try { V.sessCfg = d.sessionConfig || null; V.vadWant = d.vad || null; } catch (e1){}
         return vWebrtc().catch(function(e0){
           try { if (V.dc) V.dc.close(); } catch (x){}
           try { if (V.pc) V.pc.close(); } catch (x){}
