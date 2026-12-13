@@ -202,6 +202,14 @@
       say:'투자 자산운용부', voice:'m',
       mission:'여유 자금의 국내외 주식·ETF·배당·금/채권·부동산·NPL 분석 · 수익률/리스크 비교 · 포트폴리오 제안',
       scene:'./assets/dept/invest.webp', vid:'./assets/dept/invest.mp4',
+      links:[
+        { ic:'🎬', label:'애널리스트 금융 시스템 영상 보기', short:'애널리스트 금융 시스템 영상',
+          note:'투자 전망실 · 4줄 진단 · 매매 타이밍 (1분 56초 · 풀HD)',
+          kind:'video', href:'./assets/video/invest_analyst_guide_20261214.mp4',
+          poster:'./assets/video/invest_analyst_guide_20261214_poster.jpg' },
+        { ic:'↗', label:'투자 전망실 열기',
+          note:'업비트·빗썸 755개 스캔 · 추천 1~5 → 4줄 진단 + 타이밍', href:'https://llano.co.kr/ceo/' }
+      ],
       crew:[
         { n:'도훈', r:'수석 투자 애널리스트', lead:1, x:36, y:24 },
         { n:'채원', r:'주식·ETF', x:59, y:33 },
