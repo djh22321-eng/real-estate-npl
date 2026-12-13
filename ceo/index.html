@@ -12361,7 +12361,11 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     vClearLog();
     vSetStatus('conn', '연결 중…', '음성 비서를 깨우고 있어요');
     var body = { site:'ceo', plan:'admin', name:'임동호', noGreet:true, contextText: voiceContext() };
-    try { var _rt = ((location.search + '&' + location.hash).match(/[?&#]rt=([a-z]+)/) || [])[1]; if (_rt) body.turn = _rt; } catch (e9){}
+    try {
+      var _rt = ((location.search + '&' + location.hash).match(/[?&#]rt=([a-z]+)/) || [])[1] || '';
+      try { if (!_rt) _rt = sessionStorage.getItem('ceo.rtmode') || ''; } catch (e8){}
+      if (_rt) body.turn = _rt;
+    } catch (e9){}
     var RH = { 'Content-Type':'application/json' };
     try { var _ah = adminH(); Object.keys(_ah).forEach(function(k){ if (_ah[k]) RH[k] = _ah[k]; }); } catch (e0){}
     vFetch(API + '/ceo/realtime-session', { method:'POST', headers: RH, body:JSON.stringify(body), cache:'no-store', credentials:'omit' }, 15000)
