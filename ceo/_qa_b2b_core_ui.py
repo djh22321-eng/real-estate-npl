@@ -349,7 +349,7 @@ def main():
         dr.rectangle([pad, y + 4, W - pad, y + 4 + 104], fill=(232, 245, 239))
         dr.text((pad + 16, y + 16), '콘솔 오류 0 · PC/모바일 가로 넘침 0px · 정식 키 + 정식 도메인만 결과 반환 · 그 밖은 401 self_destruct(빈 껍데기)', font=f2, fill=(14, 124, 90))
         dr.text((pad + 16, y + 48), 'POST /b2b/core/saju · POST /b2b/core/llano — X-License-Key + Origin 일치 + active + 일일 호출 한도 · 생년월일·금액은 저장하지 않음', font=f4, fill=(60, 92, 78))
-        dr.text((pad + 16, y + 70), '검증 2026-12-13 · llano.co.kr/ceo/ ⑧ + 허용 도메인 가짜 페이지 실측 · work/llano-api/verify_b2b_core_live.py 37/38(1건은 이 서버 IP PIN 차단) · _qa_b2b_core_ui.py 29/29', font=f4, fill=(90, 112, 100))
+        dr.text((pad + 16, y + 70), '검증 2026-12-13 · llano.co.kr/ceo/ ⑧ + 허용 도메인 가짜 페이지 실측 · work/llano-api/verify_b2b_core_live.py 37/38(1건은 이 서버 IP PIN 차단) · _qa_b2b_core_ui.py 전 항목 통과', font=f4, fill=(90, 112, 100))
         canvas.save(OUT, 'PNG')
         print('   저장:', OUT, canvas.size)
         check('검증 이미지 생성', os.path.exists(OUT) and os.path.getsize(OUT) > 100000)
