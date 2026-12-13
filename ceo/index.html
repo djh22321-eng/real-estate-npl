@@ -12711,6 +12711,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       return;
     }
     if (t === 'response.created'){
+      V._tMark = 0;
       /* ⚡ 2026-12-13 — 실시간 직결에서는 OpenAI 음성이 곧 답입니다.
          성우(/ai/tts-el)를 거치지 않으므로 첫 마디가 0.5초 안쪽에 들립니다. */
       try { if (V.audio){ V.audio.muted = false; var p0 = V.audio.play(); if (p0 && p0.catch) p0.catch(function(){}); } } catch (e){}
@@ -12721,7 +12722,19 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       return;
     }
     if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta'){
-      if (!V._bubble) V._bubble = vLog('ai', '');
+      if (!V._bubble){
+        V._bubble = vLog('ai', '');
+        /* ⏱ 첫 글자(=첫 소리)까지 걸린 시간 — 말끝 시각부터 잽니다 */
+        if (V.tSpeakEnd && !V._tMark){
+          V._tMark = 1;
+          var ms0 = Date.now() - V.tSpeakEnd;
+          if (ms0 > 0 && ms0 < 8000){
+            V.lastSound = ms0;
+            try { V.lat = (V.lat || []).concat(ms0).slice(-20); } catch (e0){}
+            try { console.log('[rt] 말끝 → 첫 소리 ' + ms0 + 'ms'); } catch (e1){}
+          }
+        }
+      }
       V._text = (V._text || '') + String(ev.delta || '');
       if (V._bubble) V._bubble.textContent = V._text;
       try { EL.push(String(ev.delta || '')); } catch (e){}
