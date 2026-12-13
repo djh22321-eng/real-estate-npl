@@ -17121,7 +17121,7 @@ var BP = (function(){
     if (v === 'shop' || v === '상품' || v === '마켓'){ go('shop', '#plist'); return '라노마켓 상품 화면'; }
     if (v === 'bills' || v === '고정비' || v === '비용' || v === '만기' || v === '구독'){ go('bills', '#billTop'); return '고정비·만기 화면'; }
     if (v === 'vip' || v === '권한' || v === 'vip권한' || v === '무제한'){ go('vip', '#vipTop'); return 'VIP 권한 화면'; }
-    if (v === 'vault' || v === '자료함'){ go('vault', '#vHomes'); return '자료함'; }
+    if (v === 'vault' || v === '자료함'){ go('vault', '#vHomes', function(){ try { vaultLoad(false); } catch (e){} }); return '자료함'; }
     if (v === 'receipts' || v === '영수증' || v === '영수증보관함' || v === '지출'){ go('receipts', '#rcTop'); return '영수증 보관함'; }
     if (v === 'blueprint' || v === '설계도'){ go('blueprint', '#bpCanvas'); return '시스템 설계도'; }
     if (v === 'links' || v === '바로가기' || v === '홍보'){ go('links', '#hype'); return '홍보·바로가기'; }
