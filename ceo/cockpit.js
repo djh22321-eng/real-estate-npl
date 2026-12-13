@@ -848,8 +848,13 @@
       var spk = speaking(), want = spk || called();
       if (want) {
         quietSince = 0;
-        if (!shown) { shown = true; place(); box.classList.add('show'); resume(); }
+        if (!shown) {
+          shown = true; place(); box.classList.add('show'); resume();
+          /* 음성 창이 열리며 크기가 바뀌므로 조금 뒤 자리를 다시 잡습니다 */
+          setTimeout(place, 180); setTimeout(place, 520); setTimeout(place, 1000);
+        }
         set(spk ? 'talk' : 'idle');
+        if ((++tick % 5) === 0) place();      /* 창이 커지거나 작아지면 계속 따라갑니다 */
         return;
       }
       if (!shown) return;
