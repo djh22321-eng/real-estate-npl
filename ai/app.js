@@ -261,6 +261,7 @@
     if (c.type === 'saju') return cardSaju(c);
     if (c.type === 'estate') return cardEstate(c);
     if (c.type === 'radar') return cardRadar(c);
+    if (c.type === 'stock') return cardStock(c);
     if (c.type === 'artifact') return cardArtifact(c);
     if (c.type === 'image') return cardImage(c);
     if (c.type === 'audio') return cardAudio(c);
@@ -400,12 +401,79 @@
       box.appendChild(mg);
     }
     if (c.ai && c.ai.summary) box.appendChild(el('p', 'art-sub', esc(c.ai.summary)));
-    box.appendChild(el('p', 'art-sub', '※ 실측 시세·정량 계산이며 투자 권유가 아닙니다.'));
+    box.appendChild(el('p', 'art-sub', '💡 종목 이름을 그대로 치면(예: "삼성전자 언제 오를까?") 4줄 정밀 진단이 나옵니다.'));
+    box.appendChild(el('p', 'art-sub', '※ 실측 시세·정량 계산이며 투자 권유가 아닙니다. 최종 투자 판단과 책임은 투자자 본인에게 있습니다.'));
 
     var foot = el('div', 'card-foot');
     var b = el('button', 'btn primary', '🔄 새로 분석');
     b.addEventListener('click', function () { send('투자 레이더 다시 분석해 줘'); });
     foot.appendChild(b);
+    box.appendChild(foot);
+    return box;
+  }
+
+  /* 🔬 종목 정밀 진단 — 4줄(정보·상승·하락·검증) (2026-12-14) */
+  function cardStock(c) {
+    var box = el('div', 'card');
+    box.appendChild(el('div', 'card-h',
+      '<b>🔬 종목 정밀 진단</b><span class="tag">' + esc(c.name) + ' · ' + esc(c.symbol) + ' · ' + esc(c.at || '') + '</span>'));
+    var chg = c.chgPct;
+    var pRow = el('div', '');
+    pRow.style.cssText = 'display:flex;align-items:baseline;gap:8px;margin:-2px 0 10px';
+    pRow.innerHTML = '<b style="font-size:20px;letter-spacing:-.5px">' + esc(c.priceTxt || num(c.price)) + '</b>' +
+      '<span style="font-size:12.5px;font-weight:800;color:' + (chg > 0 ? '#d33f3f' : (chg < 0 ? '#1f6fd0' : '#6b7c76')) + '">' +
+      (chg == null ? '' : (chg > 0 ? '▲ +' : (chg < 0 ? '▼ ' : '')) + Number(chg).toFixed(2) + '%') + '</span>' +
+      '<span style="font-size:10.5px;color:#8b9a94;margin-left:auto">업비트·야후 실측 · 서버 계산</span>';
+    box.appendChild(pRow);
+
+    /* 상승/하락 확률 막대 */
+    var up = Number(c.upProb) || 0, dn = 100 - up;
+    var bar = el('div', '');
+    bar.style.cssText = 'display:flex;height:8px;border-radius:5px;overflow:hidden;background:#eef3f0;margin-bottom:10px';
+    bar.innerHTML = '<i style="width:' + up + '%;background:linear-gradient(90deg,#ffb3b3,#e04b4b)"></i>' +
+      '<i style="width:' + dn + '%;background:linear-gradient(90deg,#3f7fd6,#9fc6f2)"></i>';
+    box.appendChild(bar);
+    var lb = el('div', '');
+    lb.style.cssText = 'display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin:-6px 0 10px';
+    lb.innerHTML = '<span style="color:#c93b3b">📈 상승 ' + up + '%</span><span style="color:#2a63b5">📉 하락 ' + dn + '%</span>';
+    box.appendChild(lb);
+
+    var lines = [
+      ['📰 핵심 정보', c.lines.info, '#f6faf8', '#e6efe9', '#0b4a38'],
+      ['📈 상승 · 언제', c.lines.up, '#fdf1f1', '#f6d9d9', '#8f2020'],
+      ['📉 하락 · 언제', c.lines.down, '#eef5fd', '#d5e6f8', '#1c4f92'],
+      ['⚖️ 검증 · 고지', c.lines.verify, '#f7f7f3', '#e8e8df', '#4c5148']
+    ];
+    lines.forEach(function (L) {
+      var row = el('div', '');
+      row.style.cssText = 'background:' + L[2] + ';border:1px solid ' + L[3] + ';color:' + L[4] +
+        ';border-radius:11px;padding:9px 11px;margin-bottom:7px;font-size:12.5px;line-height:1.5;font-weight:600;letter-spacing:-.2px';
+      row.textContent = String(L[1] || '').replace(/^(📰|📈|📉|⚖️)\s*/, L[0] + ' · ');
+      box.appendChild(row);
+    });
+
+    if (c.warn && c.warn.length) {
+      c.warn.forEach(function (w) { box.appendChild(el('p', 'art-sub', '⚠ ' + esc(w))); });
+    }
+    if (c.news && c.news.length) {
+      var nl = el('div', '');
+      nl.style.cssText = 'margin-top:8px;border-top:1px dashed #e6ece9;padding-top:8px';
+      nl.innerHTML = c.news.map(function (n) {
+        return '<div style="font-size:11px;color:#54655e;line-height:1.45;margin-bottom:3px">' +
+          (n.side === 'good' ? '🟢 ' : (n.side === 'bad' ? '🔴 ' : '· ')) + esc(n.t) +
+          '<span style="color:#95a49e"> · ' + esc(n.at || '') + '</span></div>';
+      }).join('');
+      box.appendChild(nl);
+    }
+    box.appendChild(el('p', 'art-sub', '※ ' + (c.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 전적으로 투자자 본인에게 있습니다.')));
+
+    var foot = el('div', 'card-foot');
+    var b = el('button', 'btn primary', '🔄 다시 진단');
+    b.addEventListener('click', function () { send(c.name + ' 언제 오를까?'); });
+    foot.appendChild(b);
+    var b2 = el('button', 'btn', '📈 코인·주식 레이더');
+    b2.addEventListener('click', function () { send('지금 오를 코인 추천해 줘'); });
+    foot.appendChild(b2);
     box.appendChild(foot);
     return box;
   }
@@ -1275,6 +1343,12 @@
       return;
     }
     if (t === 'invest') { send('지금 오를 코인 추천해 줘'); return; }
+    if (t === 'stock') {
+      if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+      var sm = { role: 'ai', text: '종목 이름을 그대로 치시면 4줄로 바로 진단해 드립니다.\n· 📰 핵심 정보(호재/위험 + 거시)\n· 📈 상승 확률 % · 언제 오를 조건\n· 📉 하락 위험 % · 언제 빠질 조건\n· ⚖️ 과거 180일 실제 적중률', at: nowHM(), chips: ['삼성전자 언제 오를까?', '엔비디아 빠질까?', '비트코인 진단', '리플 언제 오를까?'] };
+      pushMsg(sm); threadEl.appendChild(buildMsg(sm)); S.chips = sm.chips; renderQuickbar(); scrollBottom();
+      return;
+    }
     if (t === 'video') {
       inputEl.value = '영상 만들어 줘: ';
       inputEl.focus(); autoGrow();
@@ -1416,6 +1490,7 @@
       if (a === 'saju') send('오늘 내 운세 어때?');
       if (a === 'estate') toolStart('estate');
       if (a === 'invest') send('지금 오를 코인 추천해 줘');
+      if (a === 'stock') toolStart('stock');
       if (a === 'web') { inputEl.value = '찾아 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'image') openImageSheet('');
       if (a === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.focus(); autoGrow(); }
@@ -1576,6 +1651,7 @@
     if (q === 'saju') send('오늘 내 운세 어때?');
     else if (q === 'estate') toolStart('estate');
     else if (q === 'invest') send('지금 오를 코인 추천해 줘');
+    else if (q === 'stock') toolStart('stock');
   }
   if (S.profile.nick) setTimeout(runShortcut, 700);
   else runShortcut._pending = true;

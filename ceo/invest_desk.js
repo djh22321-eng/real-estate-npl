@@ -18,6 +18,8 @@
   var API = 'https://llano-api.djh22321.workers.dev';
   var ENDPOINT = API + '/ceo/invest-forecast';
   var SCAN = API + '/ceo/invest-scanner';
+  var PRED = API + '/ceo/stock-predict';   /* 🔬 종목 정밀 진단 (2026-12-14) */
+  var RADAR = API + '/ceo/invest-radar';   /* 🚨 실시간 호재·위험 속보 */
   var S = {
     tab: 'daily',
     data: null, loading: false, err: '', lastTry: 0, timer: null,
@@ -26,7 +28,9 @@
     view: 'upbit',                                  /* 거래소 화면: upbit·bithumb·daishin_kr·daishin_us */
     viewSym: 'BTC',                                 /* 코인 차트 종목 */
     viewKr: '005930',                               /* 국내 차트 종목 */
-    viewUs: 'NASDAQ:NVDA'                           /* 해외 차트 종목 */
+    viewUs: 'NASDAQ:NVDA',                          /* 해외 차트 종목 */
+    st: { data: null, loading: false, err: '', q: '' },   /* 종목 정밀 진단 */
+    radar: { data: null, loading: false, err: '', at: 0 }
   };
   var ROOT = null;
 
@@ -130,8 +134,10 @@
           '<button type="button" class="idk-tb on" data-tab="daily" role="tab"><span class="tbf">📈 오늘의 전망</span><span class="tbs">📈 전망</span></button>' +
           '<button type="button" class="idk-tb" data-tab="crypto" role="tab"><span class="tbf">🪙 코인 급등 레이더</span><span class="tbs">🪙 코인</span></button>' +
           '<button type="button" class="idk-tb" data-tab="stocks" role="tab"><span class="tbf">📊 장전 상승 유망주</span><span class="tbs">📊 장전</span></button>' +
+          '<button type="button" class="idk-tb" data-tab="stock" role="tab"><span class="tbf">🔬 종목 정밀 진단</span><span class="tbs">🔬 진단</span></button>' +
           '<button type="button" class="idk-tb" data-tab="view" role="tab"><span class="tbf">🏦 거래소 화면</span><span class="tbs">🏦 거래소</span></button>' +
         '</div>' +
+        '<div class="idk-radar" id="idkRadar"><span class="rd-wait">🚨 실시간 전 세계 호재·위험 속보를 받는 중…</span></div>' +
         '<div class="idk-body" id="idkBody"></div>' +
         '<footer class="idk-ft">' +
           '<button class="idk-b gold" id="idkCopy" type="button">📋 데일리 브리핑 복사</button>' +
@@ -175,7 +181,7 @@
 
   /* ── 탭 ─────────────────────────────────────────────────── */
   function setTab(tab) {
-    if (tab !== 'daily' && tab !== 'crypto' && tab !== 'stocks' && tab !== 'view') tab = 'daily';
+    if (tab !== 'daily' && tab !== 'crypto' && tab !== 'stocks' && tab !== 'stock' && tab !== 'view') tab = 'daily';
     S.tab = tab;
     var tabs = $('idkTabs');
     if (tabs) {
@@ -185,12 +191,13 @@
       }
     }
     var cb = $('idkCopy');
-    if (cb) cb.textContent = (tab === 'crypto' || tab === 'view') ? '📋 코인 레이더 복사' : (tab === 'stocks' ? '📋 장전 브리핑 복사' : '📋 데일리 브리핑 복사');
+    if (cb) cb.textContent = (tab === 'crypto' || tab === 'view') ? '📋 코인 레이더 복사' : (tab === 'stocks' ? '📋 장전 브리핑 복사' : (tab === 'stock' ? '📋 4줄 진단 복사' : '📋 데일리 브리핑 복사'));
     var body = $('idkBody');
     if (body) body.scrollTop = 0;
     if (tab === 'crypto' && !S.c.data) loadScan('crypto', false);
     else if (tab === 'stocks' && !S.s.data) loadScan('stocks', false);
     else if (tab === 'view' && !S.c.data) loadScan('crypto', false);
+    if (!S.radar.data) loadRadar(false);
     render();
   }
 
@@ -203,6 +210,7 @@
     if (S.tab === 'crypto' && !S.c.data) loadScan('crypto', false);
     if (S.tab === 'stocks' && !S.s.data) loadScan('stocks', false);
     if (S.tab === 'view' && !S.c.data) loadScan('crypto', false);
+    if (!S.radar.data) loadRadar(false);
     var b = $('idkBody');
     if (b) b.scrollTop = 0;
   }
@@ -214,6 +222,10 @@
   function refresh() {
     if (S.tab === 'crypto') loadScan('crypto', true);
     else if (S.tab === 'stocks') loadScan('stocks', true);
+    else if (S.tab === 'stock') {
+      if (S.st.q) loadStock(S.st.q, true); else renderStock();
+      return;
+    }
     else if (S.tab === 'view') {
       /* 거래소 화면은 차트를 새로 그려 새 시세를 받습니다(코인 데이터도 함께 갱신). */
       if (!S.c.data) loadScan('crypto', true); else render();
@@ -306,6 +318,7 @@
     var txt = '', label = '브리핑';
     if (S.tab === 'crypto' || S.tab === 'view') { txt = (S.c.data && S.c.data.brief) || ''; label = '코인 레이더'; }
     else if (S.tab === 'stocks') { txt = (S.s.data && S.s.data.brief) || ''; label = '장전 브리핑'; }
+    else if (S.tab === 'stock') { txt = (S.st.data && S.st.data.brief) || ''; label = '종목 진단'; }
     else { txt = (S.data && S.data.briefing) || ''; label = '데일리 브리핑'; }
     if (!txt) { toast('아직 ' + label + '이 없습니다'); return; }
     var done = function () { toast(label + '을 복사했습니다 — 카톡·메모에 붙여 넣으세요'); };
@@ -336,10 +349,12 @@
     var rf = $('idkRefresh');
     if (S.tab === 'crypto') { if (rf) { rf.disabled = !!S.c.loading; rf.textContent = S.c.loading ? '⏳ 업비트·빗썸 전 종목 스캔 중…' : '🔄 지금 다시 스캔'; } }
     else if (S.tab === 'stocks') { if (rf) { rf.disabled = !!S.s.loading; rf.textContent = S.s.loading ? '⏳ 장전 후보 계산 중…' : '🔄 지금 다시 스캔'; } }
+    else if (S.tab === 'stock') { if (rf) { rf.disabled = !!S.st.loading; rf.textContent = S.st.loading ? '⏳ 종목 계산 중…' : '🔄 다시 진단'; } }
     else if (S.tab === 'view') { if (rf) { rf.disabled = false; rf.textContent = '🔄 차트 새로고침'; } }
     else if (rf) { rf.disabled = !!S.loading; rf.textContent = S.loading ? '⏳ 실측 시세 받는 중…' : '🔄 최신 시세 다시 분석'; }
 
     if (S.tab === 'crypto') return renderCrypto();
+    if (S.tab === 'stock') return renderStock();
     if (S.tab === 'stocks') return renderStocks();
     if (S.tab === 'view') return renderView();
 
@@ -520,6 +535,228 @@
       return '<span>' + esc(m.note) + ' <b class="' + (m.r >= 0 ? 'up' : 'dn') + '">' + (m.r > 0 ? '+' : '') + Number(m.r).toFixed(2) + '</b></span>';
     }).join('');
     return '<section class="idk-sec"><h3>거시 상관 <small>최근 60일 일간 수익률 상관계수 (-1~+1)</small></h3><div class="idk-macro">' + chips + '</div></section>';
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     🚨 실시간 호재🟢·위험🔴 속보 띠 (2026-12-14)
+     ══════════════════════════════════════════════════════════ */
+  function loadRadar(fresh) {
+    var r = S.radar;
+    if (r.loading) return;
+    var h = authH();
+    if (!h) return;
+    r.loading = true;
+    var url = RADAR + (fresh ? '?fresh=1&t=' : '?t=') + Date.now();
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 30000); } catch (e) {}
+    fetch(url, { headers: h, cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r0) { return r0.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        clearTimeout(timer);
+        if (j && j.ok) { r.data = j; r.err = ''; r.at = Date.now(); }
+        else r.err = (j && (j.message || j.error)) || '속보 수신 실패';
+      })
+      .catch(function (e) { clearTimeout(timer); r.err = String((e && e.message) || e).slice(0, 60); })
+      .then(function () { r.loading = false; paintRadar(); });
+  }
+
+  function paintRadar() {
+    var box = $('idkRadar');
+    if (!box) return;
+    var d = S.radar.data;
+    if (!d) {
+      box.innerHTML = '<span class="rd-wait">' + (S.radar.err ? '🚨 속보를 받지 못했습니다 — ' + esc(S.radar.err) : '🚨 실시간 전 세계 호재·위험 속보를 받는 중…') + '</span>';
+      return;
+    }
+    var moodCls = d.mood === 'risk_on' ? 'on' : (d.mood === 'risk_off' ? 'off' : 'mid');
+    var moodTxt = d.mood === 'risk_on' ? '🟢 위험 선호' : (d.mood === 'risk_off' ? '🔴 위험 회피' : '🟡 중립');
+    var items = [];
+    (d.green || []).slice(0, 3).forEach(function (g) {
+      items.push('<span class="rd-it g" title="' + esc(g.t) + '">🟢 ' + esc(g.t) + '<i>' + esc(g.ago || '') + '</i></span>');
+    });
+    (d.red || []).slice(0, 3).forEach(function (g) {
+      items.push('<span class="rd-it r" title="' + esc(g.t) + '">🔴 ' + esc(g.t) + '<i>' + esc(g.ago || '') + '</i></span>');
+    });
+    var mv = d.movers || {};
+    if ((mv.up || []).length) {
+      items.push('<span class="rd-it m">🚀 ' + (mv.up || []).slice(0, 2).map(function (x) { return esc(x.name) + ' +' + Number(x.pct).toFixed(0) + '%'; }).join(' · ') + '</span>');
+    }
+    if ((mv.down || []).length) {
+      items.push('<span class="rd-it d">💧 ' + (mv.down || []).slice(0, 2).map(function (x) { return esc(x.name) + ' ' + Number(x.pct).toFixed(0) + '%'; }).join(' · ') + '</span>');
+    }
+    if (!items.length) items.push('<span class="rd-wait">지금은 걸러 낼 만한 속보가 없습니다 — 잠시 뒤 다시 확인합니다.</span>');
+    box.innerHTML = '<span class="rd-mood ' + moodCls + '">' + moodTxt + '</span>' +
+      '<div class="rd-flow">' + items.join('') + '</div>' +
+      '<span class="rd-at">' + esc((d.kst || '').slice(5)) + '</span>';
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     🔬 종목 정밀 진단 — 4줄(정보·상승·하락·검증)
+     ══════════════════════════════════════════════════════════ */
+  var STK_CHIPS = ['삼성전자', 'SK하이닉스', '엔비디아', '테슬라', '비트코인', '리플', '도지코인', '카카오'];
+
+  function loadStock(q, fresh) {
+    var st = S.st;
+    if (st.loading) return;
+    var h = authH();
+    if (!h) { st.err = 'LOCKED'; renderStock(); return; }
+    st.loading = true; st.err = ''; st.q = q;
+    renderStock();
+    var url = PRED + '?q=' + encodeURIComponent(q) + (fresh ? '&fresh=1&t=' : '&t=') + Date.now();
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 45000); } catch (e) {}
+    fetch(url, { headers: h, cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
+      })
+      .then(function (o) {
+        clearTimeout(timer);
+        var j = o.j || {};
+        if (o.status === 200 && j.ok) { st.data = j; st.err = ''; }
+        else if (o.status === 401) st.err = 'AUTH';
+        else if (o.status === 404) st.err = j.message || '종목을 찾지 못했습니다.';
+        else if (o.status === 429) st.err = 'RATE';
+        else st.err = j.message || ('HTTP ' + o.status);
+      })
+      .catch(function (e) { clearTimeout(timer); st.err = 'NET:' + String((e && e.message) || e).slice(0, 60); })
+      .then(function () { st.loading = false; renderStock(); });
+  }
+
+  function renderStock() {
+    var body = $('idkBody');
+    if (!body) return;
+    var st = S.st;
+    var chips = STK_CHIPS.map(function (c) {
+      return '<button type="button" class="idk-stk-chip' + (st.q === c ? ' on' : '') + '" data-q="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('');
+    var h = '<section class="idk-stk-top">' +
+      '<div class="idk-stk-search">' +
+        '<input id="idkSTQ" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="종목 이름을 치세요 — 삼성전자 · 엔비디아 · 비트코인 · 리플 · 005930 · NVDA" value="' + esc(st.q || '') + '">' +
+        '<button type="button" class="idk-b gold" id="idkSTGO">🔬 진단</button>' +
+      '</div>' +
+      '<div class="idk-stk-chips">' + chips + '</div>' +
+      '<p class="idk-stk-hint">서버가 1년 실제 일봉 · 글로벌 거시 · 실시간 뉴스를 받아 <b>과거 180일 같은 신호의 적중률</b>까지 계산합니다 (5~15초).</p>' +
+    '</section>';
+
+    if (st.err) {
+      var msg = st.err === 'LOCKED' ? '관제실 잠금을 먼저 풀어 주세요.' : (st.err === 'AUTH' ? '관리자 세션이 만료되었습니다 — 다시 잠갔다 풀어 주세요.' : (st.err === 'RATE' ? '다시 진단은 5분에 10번까지입니다. 잠시 뒤 눌러 주세요.' : st.err));
+      h += '<div class="idk-err"><b>진단하지 못했습니다</b><p>' + esc(msg) + '</p>' +
+        (st.err !== 'RATE' ? '<div class="idk-stk-chips" style="margin-top:8px">' + chips + '</div>' : '') + '</div>';
+    }
+    if (st.loading) {
+      h += '<div class="idk-load"><div class="sp"></div><b>' + esc(st.q || '종목') + ' 정밀 계산 중…</b>' +
+        '<p>일봉 250개 → RSI·MACD·볼린저·이동평균·거래량·ATR 계산 → 과거 180일 같은 신호의 5거래일 성과 백테스트 → 거시·뉴스 믹싱</p></div>';
+    }
+    if (st.data && !st.loading) h += stockHTML(st.data);
+    if (!st.data && !st.loading && !st.err) {
+      h += '<div class="idk-stk-intro"><b>🔬 아무 종목이나 넣어 보세요</b>' +
+        '<p>딱 4줄로 답합니다 — <b>📰 핵심 정보 · 📈 상승(언제) · 📉 하락(언제) · ⚖️ 적중률</b></p>' +
+        '<div class="idk-stk-sample"><span>📈 상승 62% · 저항 183,540원 위 마감 + 거래량 1.2배 → 3~5거래일 내 186,885원 도전</span>' +
+        '<span>📉 하락 38% · 종가 169,982원 이탈 → 평균 2~4거래일 내 169,000원까지 조정 위험</span></div>' +
+        '<p class="idk-stk-hint">표본이 적으면 “표본 적음”이라고 그대로 적습니다. 없는 숫자는 만들지 않습니다.</p></div>';
+    }
+    body.innerHTML = h;
+    bindStock();
+  }
+
+  function bindStock() {
+    var go = $('idkSTGO');
+    var inp = $('idkSTQ');
+    function submit() {
+      if (!inp) return;
+      var q = String(inp.value || '').trim();
+      if (!q) { toast('종목 이름을 먼저 넣어 주세요'); return; }
+      loadStock(q, false);
+    }
+    if (go) go.addEventListener('click', submit);
+    if (inp) {
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+      if (!S.st.q) { try { inp.focus(); } catch (e) {} }
+    }
+    var cp = $('idkSTCopy');
+    if (cp) cp.addEventListener('click', function () { copyBrief(); });
+    var ag = $('idkSTAgain');
+    if (ag) ag.addEventListener('click', function () { if (S.st.q) loadStock(S.st.q, true); });
+    var chips2 = document.querySelectorAll('#idkBody .idk-stk-chip');
+    for (var i = 0; i < chips2.length; i++) {
+      chips2[i].addEventListener('click', function () {
+        var q = this.getAttribute('data-q');
+        if (q) loadStock(q, false);
+      });
+    }
+  }
+
+  function stockHTML(p) {
+    var chg = p.chgPct;
+    var kst = (p.kst || '').slice(5);
+    var up = p.upProb == null ? 0 : p.upProb, dn = 100 - up;
+    var h = '<section class="idk-stk-card">' +
+      '<div class="idk-stk-hd">' +
+        '<div class="nm"><b>' + esc(p.name) + '</b><small>' + esc(p.symbol) + (p.exch ? ' · ' + esc(p.exch) : '') + ' · ' + esc(kst) + '</small></div>' +
+        '<div class="px"><b>' + esc(p.priceTxt || num(p.price)) + '</b><span class="' + cls(chg) + '">' + pct(chg, 2) + '</span></div>' +
+      '</div>' +
+      '<div class="idk-stk-prob">' +
+        '<div class="bar"><i class="u" style="width:' + up + '%"></i><i class="d" style="width:' + dn + '%"></i></div>' +
+        '<div class="lb"><span class="u">📈 상승 ' + up + '%</span><span class="d">📉 하락 ' + dn + '%</span></div>' +
+      '</div>' +
+      lineRow('📰', '핵심 정보', p.lines.info, 'n') +
+      lineRow('📈', '상승 · 언제', p.lines.up, 'u') +
+      lineRow('📉', '하락 · 언제', p.lines.down, 'd') +
+      lineRow('⚖️', '검증 · 고지', p.lines.verify, 'v');
+
+    var ind = p.ind || {};
+    var chips = [];
+    if (ind.rsi != null) chips.push('RSI ' + Number(ind.rsi).toFixed(0));
+    if (ind.ma20) chips.push('20일선 ' + num(ind.ma20));
+    if (ind.volRatio != null) chips.push('거래량 ' + Number(ind.volRatio).toFixed(2) + '배');
+    if (ind.atrP != null) chips.push('변동성 ' + Number(ind.atrP).toFixed(1) + '%/일');
+    if (ind.res1) chips.push('저항 ' + num(ind.res1));
+    if (ind.sup1) chips.push('지지 ' + num(ind.sup1));
+    if (chips.length) h += '<div class="idk-stk-ind">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>';
+
+    var bt = p.bt || {};
+    if (bt.n != null) {
+      h += '<div class="idk-stk-bt"><div class="h">⚖️ 180일 실제 백테스트 <small>같은 신호 점수대(±' + bt.band + ') · 기준 ' + bt.horizon + '거래일</small></div>' +
+        '<div class="idk-stk-bt-row">' +
+          '<div><span>유사 신호</span><b>' + bt.n + '회</b></div>' +
+          '<div><span>상승 적중</span><b>' + bt.hits + '회</b></div>' +
+          '<div class="' + ((bt.rate || 0) >= (bt.baseRate || 0) ? 'good' : 'bad') + '"><span>적중률</span><b>' + (bt.rate == null ? '–' : bt.rate.toFixed(1) + '%') + '</b></div>' +
+          '<div><span>전체 평균</span><b>' + (bt.baseRate == null ? '–' : bt.baseRate.toFixed(1) + '%') + '</b></div>' +
+          '<div><span>5일 평균</span><b class="' + cls(bt.avgFwd) + '">' + (bt.avgFwd == null ? '–' : pct(bt.avgFwd, 2)) + '</b></div>' +
+        '</div></div>';
+    }
+    if (p.warn && p.warn.length) {
+      h += '<p class="idk-stk-warn">⚠ ' + p.warn.map(esc).join(' · ') + '</p>';
+    }
+    if (p.news && p.news.length) {
+      h += '<div class="idk-stk-news"><div class="h">📰 이 종목 최근 뉴스 <small>호재 🟢 / 위험 🔴 자동 분류</small></div>' +
+        p.news.map(function (n) {
+          return '<a href="' + esc(n.url || '#') + '" target="_blank" rel="noopener" class="' + (n.side === 'good' ? 'g' : 'r') + '">' +
+            (n.side === 'good' ? '🟢 ' : '🔴 ') + esc(iaShort(n.title, 60)) + '<i>' + esc(iaAgo(n.at)) + '</i></a>';
+        }).join('') + '</div>';
+    }
+    h += '<div class="idk-stk-foot">' +
+      '<button type="button" class="idk-b gold" id="idkSTCopy">📋 4줄 복사</button>' +
+      '<button type="button" class="idk-b" id="idkSTAgain">🔄 다시 진단</button>' +
+      '<span class="src">업비트·야후 실측 시세로 서버가 계산 · 투자 권유 아님</span></div>' +
+      '<p class="idk-stk-disc">' + esc(p.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 전적으로 투자자 본인에게 있습니다.') + '</p>' +
+      '</section>';
+    return h;
+  }
+
+  function lineRow(em, label, txt, kind) {
+    var body = String(txt || '').replace(/^(📰|📈|📉|⚖️)\s*/, '');
+    return '<div class="idk-4l ' + kind + '"><span class="lb"><i>' + em + '</i>' + esc(label) + '</span><span class="tx">' + esc(body) + '</span></div>';
+  }
+
+  function iaShort(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '…' : s; }
+  function iaAgo(iso) {
+    var t = Date.parse(iso || '');
+    if (!isFinite(t)) return '';
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 60) return m <= 0 ? '방금' : m + '분 전';
+    if (m < 1440) return Math.round(m / 60) + '시간 전';
+    return Math.round(m / 1440) + '일 전';
   }
 
   /* ══════════════════════════════════════════════════════════
