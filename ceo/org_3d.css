@@ -401,7 +401,7 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 .og-jayeon .jchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
 .og-jayeon .jchips>span{font-size:9.5px;font-weight:900;color:#1D4ED8;background:#EAF3FE;
   border:1px solid #CFE2F7;border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none}
-.og-jayeon .jchips>span b{font-size:10.5px;margin-right:2px;color:#0B2A55}
+.og-jayeon .jchips>span b{font-size:10.5px;margin-right:2px;color:#0B2A55;display:inline-block}
 .og-jayeon .jchips .jgo{margin-left:auto;background:transparent;border:0;color:#5B7789;padding:0;font-weight:800}
 .og-jayeon:hover .jchips .jgo{color:#1D4ED8}
 
@@ -486,8 +486,8 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
   background:rgba(20,80,130,.42);border:1px solid rgba(120,200,255,.3);border-radius:9px;padding:5px 2px}
 .og-hv .hv-jykpi b{display:block;font-size:15px;color:#EAF7FF;line-height:1.1}
 .og-hv .hv-jychips{gap:4px}
-.og-hv .hv-dc{font-size:9px;font-weight:900;color:#CFE9FA;background:rgba(16,64,104,.55);
-  border:1px solid rgba(110,190,240,.3);border-radius:99px;padding:2.5px 7px}
+.og-hv .hv-dc{font-size:9px;font-weight:900;color:#EAF7FF;background:rgba(24,86,132,.78);
+  border:1px solid rgba(140,215,255,.45);border-radius:99px;padding:2.5px 7px}
 .og-hv .hv-dc.wait{color:#F7DFA6;border-color:rgba(242,193,78,.45);background:rgba(80,60,20,.4)}
 
 /* ───────── 9. 총괄 비서 브리핑 패널 ───────── */

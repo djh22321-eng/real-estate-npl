@@ -690,6 +690,8 @@
   }
   function hvShow(id, anchor){
     if (!HV.layer) return;
+    /* 이미 그 부서·총괄 브리핑 패널이 열려 있으면 미리보기를 덮지 않습니다 */
+    if (openId && openId === id) return;
     var el = HV.cards[id];
     if (!el) return;
     HV.want = id;
@@ -1167,6 +1169,7 @@
   function openJayeon(){
     var box = document.getElementById('ogDet');
     if (!box) return;
+    hvHide(null, true);
     openId = 'jayeon';
     Array.prototype.forEach.call(document.querySelectorAll('.og-dcard'), function(b){ b.classList.remove('on'); });
     box.innerHTML = jayeonHTML();
@@ -1179,6 +1182,7 @@
     var d = DEPTS.filter(function(x){ return x.id === id; })[0];
     var box = document.getElementById('ogDet');
     if (!d || !box) return;
+    hvHide(null, true);
     openId = id;
     Array.prototype.forEach.call(document.querySelectorAll('.og-dcard'), function(b){
       b.classList.toggle('on', b.getAttribute('data-og') === id);
