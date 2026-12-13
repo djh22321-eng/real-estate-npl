@@ -30,6 +30,19 @@
     } catch (e) {}
     return '';
   }
+  /* 관제실은 PIN 만 풀고 세션 토큰을 만들지 않는 경우가 있어(잠금 해제 직후),
+     그때는 이 탭에만 들어 있는 PIN(sessionStorage ceo.pin.v1)을 헤더로 씁니다.
+     — 새로 저장하거나 남기지 않고, 관제실이 이미 쓰는 값을 그대로 읽기만 합니다. */
+  function sessPin() {
+    try { return String(sessionStorage.getItem('ceo.pin.v1') || ''); } catch (e) { return ''; }
+  }
+  function authH() {
+    var t = sessToken();
+    if (t) return { 'X-Admin-Token': t };
+    var p = sessPin();
+    if (p) return { 'X-Admin-Pin': p };
+    return null;
+  }
   function num(v) {
     if (v == null || !isFinite(v)) return '–';
     var a = Math.abs(v), d = 2;
@@ -122,8 +135,8 @@
   /* ── 데이터 ───────────────────────────────────────────── */
   function load(fresh) {
     if (S.loading) return;
-    var tok = sessToken();
-    if (!tok) {
+    var h = authH();
+    if (!h) {
       S.err = 'LOCKED';
       render();
       return;
@@ -135,7 +148,7 @@
     var url = ENDPOINT + (fresh ? '?fresh=1&t=' + Date.now() : '?t=' + Date.now());
     var ctl = null, timer = null;
     try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 45000); } catch (e) {}
-    fetch(url, { headers: { 'X-Admin-Token': tok }, cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+    fetch(url, { headers: h, cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
       })
