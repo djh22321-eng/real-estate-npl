@@ -303,6 +303,7 @@
       don.style.setProperty('--p1', a + '%');
       don.style.setProperty('--p2', b2 + '%');
       don.style.setProperty('--p3', c2 + '%');
+      don.classList.toggle('is-empty', !(c2 > 0));
     }
     sparkFromChart();
   }

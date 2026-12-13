@@ -914,3 +914,175 @@ html.cpk .cpk-dockov .say .st{margin-left:auto;color:var(--ck-mint)}
 /* 시스템 설정에서 고른 테마(오션/골드/화이트)를 함교 색조로 */
 html.cpk body[data-cpktheme="gold"]{--ck-cy:#FFE0A0;--ck-cy2:#FFC96B;--ck-line:#7A5E22}
 html.cpk body[data-cpktheme="white"]{--ck-cy:#DCF4FF;--ck-cy2:#9FE2FF;--ck-line:#3E6C7C}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   16. 뷰별 마감 — 수익·제작실 / 한 달 관리비 / 영수증 / 자료함 섹터 / 설계도 지표 /
+       로드맵 · 주문 접수 배지  (2026-12-13, 실제 화면 검수 뒤 보강)
+   ══════════════════════════════════════════════════════════════════════════ */
+html.cpk #moneyPanel .mnhd h2{color:#fff}
+html.cpk #moneyPanel .mnhd .sub,html.cpk #moneyPanel .mnsec .sub{color:#9BD8EA}
+html.cpk #moneyPanel .mnhero{background:linear-gradient(150deg,rgba(255,213,107,.14),rgba(9,32,40,.96) 46%,rgba(4,14,20,.98)) !important;
+  border:1.4px solid rgba(255,213,107,.42) !important;box-shadow:0 0 0 1px rgba(255,213,107,.2),0 16px 34px -28px #000 !important}
+html.cpk #moneyPanel .mnhero .k{background:linear-gradient(180deg,#FFF0C0,#FFD56B);color:#3A2400}
+html.cpk #moneyPanel .mnhero h3,html.cpk #moneyPanel .mnsec h3{color:#fff !important}
+html.cpk #moneyPanel .mnhero p{color:#CFEFFF !important}
+html.cpk #moneyPanel .mnhero p b{color:#FFD56B !important}
+html.cpk #moneyPanel .mnhero .mnsteps span{background:linear-gradient(180deg,#123542,#071D26) !important;border:0 !important;
+  color:#CFEFFF !important;box-shadow:0 0 0 1px #2F7F95,inset 0 1px 0 rgba(159,232,255,.25)}
+html.cpk #moneyPanel .mnhero .mnsteps span b{color:#FFD56B !important}
+html.cpk #moneyPanel .mnhero .mnlive div{background:linear-gradient(180deg,#0B2530,#04121A) !important;border:1.2px solid #2F7F95 !important}
+html.cpk #moneyPanel .mnhero .mnlive em{color:#9BD8EA !important}
+html.cpk #moneyPanel .mnhero .mnlive b{color:#fff !important}
+html.cpk #moneyPanel .mnsec .n{background:rgba(255,213,107,.14) !important;color:#FFE9AE !important;border-color:rgba(255,213,107,.45) !important}
+html.cpk #moneyPanel .mnc{background:linear-gradient(180deg,#0E2E3B,#04121A) !important;border:1.2px solid rgba(63,175,204,.55) !important;color:#EAFBFF !important}
+html.cpk #moneyPanel .mnc .ic{background:linear-gradient(160deg,#1C4B57,#0B2A34) !important;border:0 !important}
+html.cpk #moneyPanel .mnc .tx b{color:#fff !important}
+html.cpk #moneyPanel .mnc .tx i{color:#9BD8EA !important}
+html.cpk #moneyPanel .mnc .tx s{color:#FFD56B !important}
+html.cpk #moneyPanel .mnc .go{background:rgba(255,213,107,.14) !important;color:#FFE9AE !important;border-color:rgba(255,213,107,.45) !important}
+html.cpk #moneyPanel .mnbox,html.cpk #moneyPanel .mntool,html.cpk #moneyPanel .mnblk,html.cpk #moneyPanel .mnsrc .s,
+html.cpk #moneyPanel .licrow{background:linear-gradient(180deg,#0B2530,#04121A) !important;border:1.2px solid #2A6A7C !important;color:#EAFBFF !important}
+html.cpk #moneyPanel .mnb-hd .ic{background:linear-gradient(160deg,#1C4B57,#0B2A34) !important;border:0 !important}
+html.cpk #moneyPanel .mnb-hd .tx b,html.cpk #moneyPanel .mnt-hd,html.cpk #moneyPanel .licrow .h b{color:#fff !important}
+html.cpk #moneyPanel .mnb-hd .tx i,html.cpk #moneyPanel .mnt-sub,html.cpk #moneyPanel .licrow .m{color:#9BD8EA !important}
+html.cpk #moneyPanel .mnb-hd .up{background:linear-gradient(180deg,#123542,#071D26) !important;color:#9FE8FF !important;border:1.2px solid #2F7F95 !important}
+html.cpk #moneyPanel .mnchip{background:rgba(255,213,107,.12) !important;border-color:rgba(255,213,107,.4) !important;color:#FFE9AE !important}
+html.cpk #moneyPanel .mnchip.g{background:rgba(123,255,196,.12) !important;border-color:rgba(123,255,196,.4) !important;color:#9BFFD8 !important}
+html.cpk #moneyPanel .mnchip.b{background:rgba(124,232,255,.12) !important;border-color:rgba(124,232,255,.4) !important;color:#9FE8FF !important}
+html.cpk #moneyPanel .mnlink{background:linear-gradient(180deg,#123542,#071D26) !important;color:#9FE8FF !important;border:1.2px solid #2F7F95 !important}
+html.cpk #moneyPanel .mnlink:hover{background:#0E2A35 !important}
+html.cpk #moneyPanel .mnlink.warm{background:rgba(255,213,107,.12) !important;color:#FFE9AE !important;border-color:rgba(255,213,107,.4) !important}
+html.cpk #moneyPanel .mndo{background:rgba(124,232,255,.05) !important;border:1px dashed #2C6B7E !important;color:#CFEFFF !important}
+html.cpk #moneyPanel .mndo b{color:#9BFFD8 !important}
+html.cpk #moneyPanel .mnpick button{background:linear-gradient(180deg,#123542,#071D26) !important;border:1.2px solid #2F7F95 !important;color:#CFEFFF !important}
+html.cpk #moneyPanel .mnpick button:hover{background:#0E2A35 !important;border-color:#4FE3FF !important}
+html.cpk #moneyPanel .mnpick button.on{background:linear-gradient(135deg,#FFD56B,#E2A93B) !important;border-color:#FFD56B !important;color:#3A2400 !important}
+html.cpk #moneyPanel .mnfield label{color:#9BD8EA !important}
+html.cpk #moneyPanel .mnfield input,html.cpk #moneyPanel .mnfield select,
+html.cpk #moneyPanel .licfield2 input,html.cpk #moneyPanel .licfield2 select{background:#04121A !important;color:#fff !important;border:1.4px solid #2C6B7E !important}
+html.cpk #moneyPanel .mnrun.ghost{background:linear-gradient(180deg,#123542,#071D26) !important;color:#9FE8FF !important;border:1.2px solid #2F7F95 !important}
+html.cpk #moneyPanel .mnout-hd b{color:#9BFFD8 !important}
+html.cpk #moneyPanel .mnout-hd .stamp{background:rgba(123,255,196,.12) !important;border-color:rgba(123,255,196,.4) !important;color:#9BFFD8 !important}
+html.cpk #moneyPanel .mnblk-hd{background:linear-gradient(180deg,#0E2A35,#071A23) !important;border-bottom:1px solid #2C6B7E !important}
+html.cpk #moneyPanel .mnblk-hd .cp{background:linear-gradient(180deg,#123542,#071D26) !important;color:#9FE8FF !important;border:1px solid #2F7F95 !important}
+html.cpk #moneyPanel .mnblk pre,html.cpk #moneyPanel .mnblk.soft pre{background:#04121A !important;color:#CFEFFF !important}
+html.cpk #moneyPanel .mnnote.warn{background:rgba(255,213,107,.12) !important;color:#FFE9AE !important;border-color:rgba(255,213,107,.4) !important}
+html.cpk #moneyPanel .mnsrc .s.on{border-color:#7BFFC4 !important;background:rgba(123,255,196,.06) !important}
+html.cpk #moneyPanel .mnsrc .s .h b{color:#fff !important}
+html.cpk #moneyPanel .mnsrc .s p{color:#9BD8EA !important}
+html.cpk #moneyPanel .mnsrc .s em{color:#9BFFD8 !important}
+html.cpk #moneyPanel .mnbar .lb b,html.cpk #moneyPanel .mnbar .n b{color:#fff !important}
+html.cpk #moneyPanel .mnbar .tk{background:#082631 !important}
+html.cpk #moneyPanel .licstat span{background:linear-gradient(180deg,#0D2731,#061520) !important;border-color:#2F7F95 !important;color:#CFEFFF !important}
+html.cpk #moneyPanel .licstat span b{color:#fff !important}
+html.cpk #moneyPanel .licstat span.ok{background:rgba(123,255,196,.1) !important;border-color:rgba(123,255,196,.4) !important;color:#9BFFD8 !important}
+html.cpk #moneyPanel .licstat span.lk{background:rgba(255,213,107,.1) !important;border-color:rgba(255,213,107,.4) !important;color:#FFE9AE !important}
+html.cpk #moneyPanel .licstat span.bn{background:rgba(255,138,138,.1) !important;border-color:rgba(255,138,138,.4) !important;color:#FFC9C9 !important}
+html.cpk #moneyPanel .licrow.rev{background:rgba(255,138,138,.06) !important;border-color:rgba(255,138,138,.5) !important}
+html.cpk #moneyPanel .licrow.lk{background:rgba(255,213,107,.06) !important;border-color:rgba(255,213,107,.5) !important}
+html.cpk #moneyPanel .licrow .act button{background:linear-gradient(180deg,#123542,#071D26) !important;color:#CFEFFF !important;
+  border:1.2px solid #2F7F95 !important;border-radius:8px}
+html.cpk #moneyPanel .licrow .act button:hover{background:#0E2A35 !important;border-color:#4FE3FF !important}
+html.cpk #moneyPanel .licrow .act button.danger{background:rgba(255,138,138,.1) !important;color:#FFC9C9 !important;border-color:rgba(255,138,138,.45) !important}
+html.cpk #moneyPanel .licrow .h .badge{background:rgba(123,255,196,.12) !important;border-color:rgba(123,255,196,.4) !important;color:#9BFFD8 !important}
+html.cpk #moneyPanel .licrow .h .badge.lk{background:rgba(255,213,107,.12) !important;border-color:rgba(255,213,107,.4) !important;color:#FFE9AE !important}
+html.cpk #moneyPanel .licrow .h .badge.rev{background:rgba(255,138,138,.12) !important;border-color:rgba(255,138,138,.4) !important;color:#FFC9C9 !important}
+
+/* 한 달 예상 관리비 모니터 */
+html.cpk .lmx-wrap{background:linear-gradient(165deg,#0C2632,#071A23 70%,#04121A) !important;border:1.4px solid rgba(63,175,204,.5) !important;
+  box-shadow:0 0 0 1px rgba(79,227,255,.14),0 18px 36px -30px #000 !important}
+html.cpk .lmx-head{background:linear-gradient(120deg,#0B2A3A,#12395C 55%,#0E4B5A) !important;border-bottom:1px solid #2C6B7E !important}
+html.cpk .lmx-card{background:linear-gradient(180deg,#0B2530,#04121A) !important;border:1.2px solid #2A6A7C !important}
+html.cpk .lmx-card h4{color:#fff !important}
+html.cpk .lmx-card h4 small{color:#8FB9C8 !important}
+html.cpk .lmx-lg{color:#CFEFFF !important}
+html.cpk .lmx-lg em{color:#8FB9C8 !important}
+html.cpk .lmx-gauge{background:#082631 !important}
+html.cpk .lmx-num{color:#fff !important}
+html.cpk .lmx-num small{color:#8FB9C8 !important}
+html.cpk .lmx-sub{color:#9BD8EA !important}
+html.cpk .lmx-bar{color:#CFEFFF !important}
+html.cpk .lmx-bar .tr{background:#082631 !important}
+html.cpk .lmx-radar .rg{border-color:#2C6B7E !important}
+html.cpk .lmx-bg.paid{background:rgba(255,138,138,.14) !important;color:#FFC9C9 !important;border-color:rgba(255,138,138,.4) !important}
+html.cpk .lmx-bg.free{background:rgba(123,255,196,.14) !important;color:#9BFFD8 !important;border-color:rgba(123,255,196,.4) !important}
+html.cpk .lmx-bg.pre{background:rgba(124,232,255,.14) !important;color:#9FE8FF !important;border-color:rgba(124,232,255,.4) !important}
+html.cpk .lmx-bg.done{background:rgba(255,255,255,.08) !important;color:#CFEFFF !important;border-color:#2F7F95 !important}
+
+/* 영수증 보관함 */
+html.cpk .rc-hero{background:linear-gradient(165deg,#0C2632,#071A23 72%,#04121A) !important;border:1.4px solid rgba(63,175,204,.5) !important}
+html.cpk .rc-hero h3{color:#fff !important}
+html.cpk .rc-hero h3 .sm{color:#8FB9C8 !important}
+html.cpk .rc-t{background:linear-gradient(180deg,#0B2530,#04121A) !important;border:1.2px solid #2A6A7C !important}
+html.cpk .rc-t em,html.cpk .rc-t span{color:#8FB9C8 !important}
+html.cpk .rc-t b{color:#fff !important}
+html.cpk .rc-t.usd b{color:#9FE8FF !important}
+html.cpk .rc-note{color:#9BD8EA !important}
+html.cpk .rc-chip{background:linear-gradient(180deg,#123542,#071D26) !important;border:1.2px solid #2F7F95 !important;color:#CFEFFF !important}
+html.cpk .rc-chip.on{background:linear-gradient(180deg,#B6FFDA,#3FE0A6) !important;border-color:#9BFFD4 !important;color:#04211C !important}
+html.cpk .rcrow{background:linear-gradient(180deg,#0B2530,#04121A) !important;border:1.2px solid #2A6A7C !important}
+html.cpk .rcrow.app{background:rgba(124,232,255,.04) !important;border-style:dashed !important}
+html.cpk .rcmain:hover{background:rgba(124,232,255,.07) !important}
+html.cpk .rcd{color:#fff !important}
+html.cpk .rcd i{color:#8FB9C8 !important}
+html.cpk .rct b{color:#fff !important}
+html.cpk .rct em{color:#9BD8EA !important}
+html.cpk .rca{color:#FFE9AE !important}
+html.cpk .rcrow.app .rca{color:#8FB9C8 !important}
+html.cpk .rcfs button,.html.cpk .rcfs a{background:linear-gradient(180deg,#123542,#071D26) !important;color:#9FE8FF !important;
+  border:1.2px solid #2F7F95 !important;border-radius:8px}
+
+/* 자료함 섹터 */
+html.cpk .vsecc{background:linear-gradient(180deg,#0E2E3B,#04121A) !important;border:1.2px solid #2F7F95 !important}
+html.cpk .vsecc b{color:#fff !important}
+html.cpk .vsecc i{color:#9BD8EA !important}
+html.cpk .vsecc .vs-n{background:rgba(124,232,255,.14) !important;border-color:rgba(124,232,255,.4) !important;color:#9FE8FF !important}
+html.cpk .vsecc.on{background:linear-gradient(135deg,#1F5C48,#0C3327) !important;border-color:#7BFFC4 !important}
+html.cpk .vsecc.on b{color:#fff !important}
+html.cpk .vsecc.on i{color:#B6FFD8 !important}
+html.cpk .vsecc.on .vs-n{background:rgba(4,33,28,.7) !important;color:#9BFFD8 !important}
+html.cpk .vsec{background:linear-gradient(180deg,#0C2632,#04121A) !important;border:1.3px solid rgba(63,175,204,.5) !important}
+html.cpk .vsec-h b{color:#fff !important}
+html.cpk .vsec-h .dm{background:rgba(124,232,255,.14) !important;border-color:rgba(124,232,255,.4) !important;color:#9FE8FF !important}
+html.cpk .vsec-h .tg{color:#9BD8EA !important}
+html.cpk .vsec-kpi{background:linear-gradient(180deg,#0B2530,#04121A) !important;border:1.1px solid #2A6A7C !important}
+html.cpk .vsec-kpi i{color:#8FB9C8 !important}
+html.cpk .vsec-kpi b{color:#fff !important}
+html.cpk .vsec-links a{background:linear-gradient(180deg,#123542,#071D26) !important;border-color:#2F7F95 !important;color:#9FE8FF !important}
+html.cpk .vvtext{background:#04121A !important;border:1.2px solid #2A6A7C !important;color:#CFEFFF !important}
+
+/* 설계도 지표 */
+html.cpk .bstat{background:linear-gradient(180deg,#0E2E3B,#04121A) !important;border:1.2px solid #2F7F95 !important}
+html.cpk .bstat .lb{color:#9BD8EA !important}
+html.cpk .bstat b{color:#fff !important}
+html.cpk .bstat.ok{background:linear-gradient(180deg,#123A2C,#04180F) !important;border-color:rgba(123,255,196,.55) !important}
+html.cpk .bstat.ok b{color:#9BFFD8 !important}
+html.cpk .bstat.warn{background:linear-gradient(180deg,#3A3012,#180F04) !important;border-color:rgba(255,213,107,.55) !important}
+html.cpk .bstat.warn b{color:#FFE9AE !important}
+html.cpk .bstat.bad{background:linear-gradient(180deg,#3A1616,#180404) !important;border-color:rgba(255,138,138,.55) !important}
+html.cpk .bstat.bad b{color:#FFC9C9 !important}
+
+/* 주문·접수 상단 배지 (원래 차량 타일 .ct 와 이름이 겹쳐 78px 로 커지던 것) */
+html.cpk .qhd .ct{display:inline-block;min-height:0;line-height:1.5;padding:2px 8px;border-radius:99px;
+  font-size:11px;font-weight:900;background:rgba(124,232,255,.14) !important;color:#9FE8FF !important}
+html.cpk .qhd .ct.z{background:rgba(255,255,255,.07) !important;color:#8FB9C8 !important}
+
+/* 6개월 로드맵 — 인라인 밝은 글씨를 함교 색으로 */
+html.cpk #rm .v{color:#9FE8FF !important}
+html.cpk #rm .m{color:#8FB9C8 !important}
+html.cpk #rm .bar{background:linear-gradient(180deg,#2C6B7E,#123542) !important;box-shadow:0 0 0 1px #2F7F95}
+html.cpk #rm .col.on .v{color:#9BFFD8 !important}
+html.cpk #rm .col.on .m{color:#B6FFD8 !important}
+html.cpk #rm .col.on .bar{background:linear-gradient(180deg,#9BFFD4,#2FC98E) !important;box-shadow:0 0 14px -4px #5CFFB8}
+html.cpk #mRange{color:#9BD8EA !important}
+html.cpk #mTarget,html.cpk #mLeft,html.cpk #mPerDay,html.cpk #mDays{color:#fff !important}
+html.cpk [style*="#F7FCFF"]{background:linear-gradient(180deg,#0B2530,#04121A) !important}
+html.cpk [style*="#E3EEF7"]{background:#0A2A34 !important;border-color:#2C6B7E !important}
+html.cpk [style*="#334155"]{color:#9BD8EA !important}
+html.cpk [style*="#020617"]{color:#fff !important}
+
+/* 데이터가 0건일 때 계기판 — 빈 도넛·평평한 추이 */
+html.cpk .cpk-deck .donut.is-empty{background:conic-gradient(#123542 0 100%) !important;
+  box-shadow:0 0 0 2px #062028,inset 0 0 12px #000}
+html.cpk .cpk-deck .donut.is-empty::before{background:#04121A}
+html.cpk .kbox .spark path#line{opacity:.9}
