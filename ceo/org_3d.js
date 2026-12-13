@@ -39,13 +39,13 @@
   var DEPTS = [
     {
       id:'re', em:'🏠', name:'부동산·NPL 사업부', en:'REAL ESTATE · NPL',
-      lead:'준혁', role:'사업부 팀장', tone:'#0E86C8', rev:'llano', state:'live',
+      lead:'서진', role:'사업부 팀장', tone:'#0E86C8', rev:'llano', state:'live',
       say:'부동산 엔피엘 사업부', voice:'m',
       mission:'서울·인천·경기 저평가·경매·NPL 탐색 · 권리분석 리포트 · 토지·세금 기장',
       scene:'./assets/dept/re.webp', vid:'./assets/dept/re.mp4',
       crew:[
-        { n:'준혁', r:'사업부 팀장', lead:1, x:60, y:40 },
-        { n:'민규', r:'권리분석', x:79, y:30 },
+        { n:'서진', r:'사업부 팀장', lead:1, x:60, y:40 },
+        { n:'민우', r:'권리분석', x:79, y:30 },
         { n:'나경', r:'실거래·시세' }
       ],
       rules:[
@@ -69,7 +69,7 @@
       crew:[
         { n:'세영', r:'사업부 팀장', lead:1, x:49, y:29 },
         { n:'다희', r:'명리 상담', x:24, y:56 },
-        { n:'은채', r:'예약·CS', x:72, y:50 }
+        { n:'현우', r:'예약·CS', x:72, y:50 }
       ],
       rules:[
         { when:'5분마다', at:null, intv:5, what:'명운사주 1:1 상담 예약 접수 감지 → 즉시 보고', note:'새 예약이 없으면 조용히 지나갑니다' },
@@ -188,7 +188,7 @@
       scene:'./assets/dept/invest.webp', vid:'./assets/dept/invest.mp4',
       crew:[
         { n:'도훈', r:'수석 투자 애널리스트', lead:1, x:36, y:24 },
-        { n:'상우', r:'주식·ETF', x:59, y:33 },
+        { n:'채원', r:'주식·ETF', x:59, y:33 },
         { n:'아영', r:'금·채권·배당' }
       ],
       rules:[
