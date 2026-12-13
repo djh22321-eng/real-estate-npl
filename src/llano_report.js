@@ -1674,7 +1674,12 @@
       var auNote = '';
       if (sameApp && c.hasAI && num(c.total)) {
         var _r = Math.round(sameApp / c.total * 1000) / 10;
-        auNote = '<b>이 지번 ' + (sameCase ? '경매(' + esc(sameCase) + ') ' : '') + '감정가 ' + wonS(sameApp) + '는 AI 추정가의 ' + _r + '%</b>입니다 — 맹지·도로 접면·지목·현황 차이로 낮게 평가됐을 수 있으니 두 값을 반드시 함께 보세요. ';
+        /* 2026-12-14 : 감정가가 AI 추정보다 낮을 때만 '낮게 평가됐다'고 단정하지 않습니다.
+           반대(감정가가 훨씬 낮다 = AI 추정이 과대할 수 있다)도 같이 적어 양쪽을 검토하게 합니다. */
+        auNote = '<b>이 지번 ' + (sameCase ? '경매(' + esc(sameCase) + ') ' : '') + '감정가 ' + wonS(sameApp) + '는 AI 추정가의 ' + _r + '%</b>입니다 — ' +
+          (sameApp < c.total * 0.6
+            ? '감정평가액이 현장·도로 접면·현황을 반영해 낮게 나온 경우가 많지만, AI 추정은 시·군·구 같은 지목 통계라 <b>AI 쪽이 과대</b>일 수도 있습니다. 두 값을 함께 보고 중개소 호가로 확인하세요.'
+            : '시세·감정 기준이 서로 달라 차이가 날 수 있습니다. 입찰 전 두 값과 등기·현장을 함께 확인하세요.') + ' ';
       }
       out += '<h4 class="rp-sub">이 지역 경매 · 공매 진행</h4>' +
         '<table class="rt"><thead><tr><th>구분</th><th>물건</th><th style="text-align:right">감정가</th><th style="text-align:right">최저가</th><th>기일</th></tr></thead><tbody>' +
