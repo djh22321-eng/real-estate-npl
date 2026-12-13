@@ -24,7 +24,7 @@ CSS = r"""
 .pkbtn .pk-ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
 .pkbtn .pk-tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;text-align:left;min-width:0}
 .pkbtn .pk-tx b{font-size:14px;font-weight:900;letter-spacing:-.01em}
-.pkbtn .pk-tx i{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:215px}
+.pkbtn .pk-tx i{font-style:normal;margin-top:2px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:215px}
 #btnPk.pkicon svg{width:17px;height:17px;stroke:var(--ink2);fill:none;stroke-width:1.9;stroke-linecap:round}
 body[data-theme] #btnPk.pkicon svg{stroke:#1E3F55}
 body[data-theme] .pkbtn{background:#EAFBF3;border:1.5px solid #9FE3C4;color:#065F46}
