@@ -12131,7 +12131,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       },
       isSpeaking: function (){ return !!s.speaking; },
       alive: function (){ return !!s.on; },
-      level: function (){ return s.level || 0; }
+      level: function (){ return s.level || 0; },
+      muted: function (){ return !!s.muted; }   /* 검수용 — 성우가 말하는 동안 마이크가 잠겼는지 */
     };
   })();
   window.__ceoACC = ACC;      /* 검수용 — 마이크·무음감지·받아쓰기 상태를 화면 밖에서 확인할 때 */
@@ -20795,7 +20796,7 @@ var BP = (function(){
   })();
 })();
 </script>
-<script src="./cockpit.js?v18" defer></script>
+<script src="./cockpit.js?v19" defer></script>
 <script src="./cockpit-space.js?v3" defer></script>
 <script>
 /* 2026-12-13 대표님 제보 — “자연아 부르기”를 누르면 세이지 상황실로 넘어가 버림.

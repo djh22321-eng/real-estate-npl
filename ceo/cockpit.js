@@ -273,7 +273,9 @@
   }
   function toggleCons(side) {
     var on = !consOpen(side);
-    if (on) setCons(side === 'L' ? 'R' : 'L', false, { save: false });
+    /* 2026-12-13 대표님 — PC 와이드 화면에서는 좌·우 서랍을 같이 열어 둘 수 있게 합니다.
+       좁은 화면(폰·태블릿)에서만 겹침을 막으려고 반대쪽을 닫습니다. */
+    if (on && !wideScreen()) setCons(side === 'L' ? 'R' : 'L', false, { save: false });
     setCons(side, on);
   }
   function wireCons() {

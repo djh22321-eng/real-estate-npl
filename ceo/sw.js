@@ -39,7 +39,7 @@ const SHELL = [
   '/ceo/org_3d.css?v=1',
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
   '/ceo/cockpit.css?v21',
-  '/ceo/cockpit.js?v18',
+  '/ceo/cockpit.js?v19',
   /* 2026-12-13 🏢 7개 부서 가상 사무실 실사 + 숏 루프 영상 + 이름표 */
   '/ceo/assets/dept/re.webp','/ceo/assets/dept/sage.webp','/ceo/assets/dept/market.webp',
   '/ceo/assets/dept/promo.webp','/ceo/assets/dept/sec.webp','/ceo/assets/dept/fin.webp',
