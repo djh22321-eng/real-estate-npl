@@ -12218,7 +12218,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       tools: (V_TOOLS || []).length, toolsSeen: V.toolsSeen || 0,
       voiceSeen: V.sessVoice || '', vadSeen: V.sessVad ? (V.sessVad.type + (V.sessVad.silence_duration_ms ? '/' + V.sessVad.silence_duration_ms : '') + (V.sessVad.eagerness ? '/' + V.sessVad.eagerness : '')) : '',
       vadWant: V.vadWant || null,
-      calls: (V.calls || []).slice(-10),
+      calls: (V.calls || []).slice(-10), ev: V.ev || {},
       latency: V.lastSound || 0, latencies: (V.lat || []).slice(-10), errors: (V.errors || []).slice(-5),
       token: V.token ? 'ek_…' : ''
     };
@@ -12361,7 +12361,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     vClearLog();
     vSetStatus('conn', '연결 중…', '음성 비서를 깨우고 있어요');
     var body = { site:'ceo', plan:'admin', name:'임동호', noGreet:true, contextText: voiceContext() };
-    try { var _rt = (location.search.match(/[?&]rt=([a-z]+)/) || [])[1]; if (_rt) body.turn = _rt; } catch (e9){}
+    try { var _rt = ((location.search + '&' + location.hash).match(/[?&#]rt=([a-z]+)/) || [])[1]; if (_rt) body.turn = _rt; } catch (e9){}
     var RH = { 'Content-Type':'application/json' };
     try { var _ah = adminH(); Object.keys(_ah).forEach(function(k){ if (_ah[k]) RH[k] = _ah[k]; }); } catch (e0){}
     vFetch(API + '/ceo/realtime-session', { method:'POST', headers: RH, body:JSON.stringify(body), cache:'no-store', credentials:'omit' }, 15000)
@@ -12676,6 +12676,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
 
   function vEvent(ev){
     var t = ev && ev.type; if (!t) return;
+    try { V.ev = V.ev || {}; V.ev[t] = (V.ev[t] || 0) + 1; } catch (e00){}
     if (t === 'session.updated'){
       try {
         V.toolsSeen = ((ev.session && ev.session.tools) || []).length;
