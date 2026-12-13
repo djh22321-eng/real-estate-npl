@@ -137,6 +137,10 @@ def main():
         pg.select_option('#licTheme', 'sage')
         pg.fill('#licConcept', '사주 상담')
         pg.fill('#licExpire', '2027-06-30')
+        try:
+            pg.fill('#licLimit', '3000')
+        except Exception:
+            pass
         pg.click('[data-licrun="issue"]')
         pg.wait_for_selector('#licIssueOut:not([hidden])', timeout=40000)
         pg.wait_for_timeout(1200)
@@ -151,6 +155,7 @@ def main():
             made.append(key)
         check('④ 두뇌 API 안내 블록', ('④ 두뇌 API' in out) and ('/b2b/core/saju' in out) and ('/b2b/core/llano' in out), out[-400:])
         check('원천 분리 보증 문구', '모든 핵심 AI 두뇌는 사령실 서버에서 암호키로만 호출되므로' in out)
+        check('하루 호출 한도 반영(3000회)', '3000회' in out, out[-160:])
         check('스니펫에 LLANO_CORE·두뇌 주소', 'window.LLANO_CORE' in out and '/b2b/core' in out)
         check('스니펫에 계산 코드 없음', all(x not in out for x in ('VSOP', 'LUNAR_RAW', 'computeSaju', 'BRANCH_HIDDEN')))
         pg.click('#licIssueOut [data-liccopy="snip"]')

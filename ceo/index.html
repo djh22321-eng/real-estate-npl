@@ -5967,6 +5967,9 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
             <label>미리보기 도메인 (선택 · 스테이징이면 자폭 방지)
               <input id="licDev" maxlength="80" placeholder="예: staging.happy-realty.co.kr" inputmode="url" autocomplete="off">
             </label>
+            <label>두뇌 API 하루 호출 한도 (비우면 2,000회)
+              <input id="licLimit" type="number" min="0" max="200000" step="100" placeholder="2000" inputmode="numeric">
+            </label>
           </div>
           <label class="licchk"><input type="checkbox" id="licBadge" checked> 고객사 사이트 오른쪽 아래에 「🔐 LLANO 보호 중」 배지 표시</label>
           <button class="mnrun" type="button" data-licrun="issue">🔑 암호키 발급 + 원클릭 설치 스니펫 생성</button>
@@ -18894,13 +18897,14 @@ var BP = (function(){
       var concept = String((q('#licConcept') || {}).value || '').trim();
       var expire = String((q('#licExpire') || {}).value || '').trim() || plusYears(1);
       var dev = String((q('#licDev') || {}).value || '').trim();
+      var limit = Math.max(0, Math.min(200000, Number((q('#licLimit') || {}).value || 0) || 0));
       var badgeOn = !!(q('#licBadge') || {}).checked;
       if (!client){ say('고객사명을 넣어 주세요', true); try { q('#licClient').focus(); } catch (e){} return; }
       if (!domRaw){ say('허용 도메인을 넣어 주세요 (예: client.com)', true); try { q('#licDomain').focus(); } catch (e){} return; }
       var btn = q('[data-licrun="issue"]');
       BUSY = true;
       if (btn){ btn.disabled = true; btn.textContent = '⏳ 암호키 발급 중…'; }
-      apiPost('/license/issue', { client: client, domain: domRaw, devHosts: dev, theme: theme, concept: concept, expiresAt: expire })
+      apiPost('/license/issue', { client: client, domain: domRaw, devHosts: dev, theme: theme, concept: concept, expiresAt: expire, dailyLimit: limit })
         .then(function(d){
           var rec = d.license || {};
           draw(q('#licIssueOut'), '🔑 No.' + (rec.no || '-') + ' · ' + rec.client + ' · ' + (rec.domains || []).join(', ') + ' 전용 암호키', '발급 완료 · ' + (rec.expiresAt || ''), [
@@ -18958,7 +18962,7 @@ var BP = (function(){
         var meta = '<div class="m">일련번호 <b>' + esc(r.sn || '–') + '</b> · 암호키 <b>' + esc(r.key) + '</b></div>' +
           '<div class="m">허용 도메인 <b>' + esc((r.domains || []).join(' · ') || '–') + '</b>' + (r.themeLabel ? ' · ' + esc(r.themeLabel) : '') + '</div>' +
           '<div class="m">만기 <b>' + esc(r.expiresAt || '–') + '</b> · 최근 접근 <b>' + esc((r.lastSeen && r.lastSeen.host) || '아직 없음') +
-          (r.lastSeen && r.lastSeen.at ? ' (' + esc(whenKst(r.lastSeen.at)) + ')' : '') + '</b> · 인증 ' + esc(String(r.visits || 0)) + '회' + (Number(r.coreCalls || 0) ? ' · 두뇌 ' + esc(String(r.coreCalls)) + '회' : '') + '</div>' +
+          (r.lastSeen && r.lastSeen.at ? ' (' + esc(whenKst(r.lastSeen.at)) + ')' : '') + '</b> · 인증 ' + esc(String(r.visits || 0)) + '회' + (Number(r.coreCalls || 0) ? ' · 두뇌 ' + esc(String(r.coreCalls)) + '회' : '') + ' · 한도 ' + esc(String(r.dailyLimit || 2000)) + '회/일</div>' +
           (r.status === 'revoked_selfdestruct'
             ? '<div class="m" style="color:#991B1B">폐기 사유 <b>' + esc(r.revokedReason === 'domain' ? '허용되지 않은 도메인' : r.revokedReason === 'tamper' ? '코드 변조' : (r.revokedReason || '원격 폐기')) +
               '</b> · 지점 <b>' + esc(r.revokedFrom || '–') + '</b> · ' + esc(whenKst(r.revokedAt)) + '</div>'
