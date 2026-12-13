@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>mobile check</title>
+<style>body{margin:0;background:#222;display:flex;justify-content:center;align-items:flex-start}iframe{width:390px;height:844px;border:0;display:block}</style>
+<iframe id="f" src="/ceo/"></iframe>
+<script>
+var f = document.getElementById('f');
+f.addEventListener('load', function () {
+  setTimeout(function () {
+    try {
+      var w = f.contentWindow;
+      w.__llanoInvestDesk.open();
+      w.__llanoInvestDesk.setTab(new URLSearchParams(location.search).get('tab') || 'crypto');
+      document.title = 'ok';
+    } catch (e) { document.title = 'ERR ' + e.message; }
+  }, 5000);
+});
+</script>

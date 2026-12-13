@@ -638,7 +638,7 @@
       return '<div class="idk-top-tbl"><h4>' + title + '</h4><div class="idk-tablewrap"><table class="idk-table"><thead><tr>' +
         '<th class="l">종목</th><th>현재가</th><th>24시간</th><th>거래대금</th></tr></thead><tbody>' +
         rows.map(function (r) {
-          return '<tr><td class="l nm"><b>' + esc(dispName(r.name, r.sym)) + '</b><small>· ' + (r.src === 'upbit' ? '업비트' : '빗썸') + '</small></td>' +
+          return '<tr><td class="l nm"><b>' + esc(dispName(r.name, r.sym)) + '</b><small>' + (r.src === 'upbit' ? '업비트' : '빗썸') + '</small></td>' +
             '<td>' + pxf(r.price) + '</td>' +
             '<td class="' + (up ? 'up' : 'dn') + '">' + pct(r.chg24, 1) + '</td>' +
             '<td>' + moneyKRW(r.vol24) + '</td></tr>';
