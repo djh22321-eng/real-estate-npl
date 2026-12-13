@@ -400,7 +400,7 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 .og-jayeon .jt{flex:1}
 .og-jayeon .jchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
 .og-jayeon .jchips>span{font-size:9.5px;font-weight:900;color:#1D4ED8;background:#EAF3FE;
-  border:1px solid #CFE2F7;border-radius:99px;padding:2px 8px}
+  border:1px solid #CFE2F7;border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none}
 .og-jayeon .jchips>span b{font-size:10.5px;margin-right:2px;color:#0B2A55}
 .og-jayeon .jchips .jgo{margin-left:auto;background:transparent;border:0;color:#5B7789;padding:0;font-weight:800}
 .og-jayeon:hover .jchips .jgo{color:#1D4ED8}
@@ -649,3 +649,4 @@ html.cpk .og-act-btn.on{border-color:#8FE3FF;background:rgba(30,90,120,.55)}
 html.cpk .og-act-btn.act-pickle{background:linear-gradient(180deg,rgba(90,70,20,.55),rgba(52,40,10,.6));border-color:rgba(242,214,117,.6)}
 html.cpk .og-act-btn.act-pickle b{color:#FCEBAE}
 html.cpk .og-act-btn.act-pickle small{color:#E6D194}
+html.cpk .og-jykpiant{background:rgba(30,140,90,.18);border-color:rgba(92,240,192,.4);color:#8FF3C4}
