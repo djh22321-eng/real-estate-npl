@@ -1,0 +1,583 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   라노 CEO 관제실 · 우주 비행선 함교 엔진 (cockpit.js) — 2026-12-13
+   · 첫 화면: 함교 중앙 유리창(3D LLANO 로고 + 세이지 유리 통 두뇌 + 음성 HUD)
+   · 계기 데크: 실제 서버 데이터(#hubToday·#hubMonth·#hubCount·7일 차트·도넛)를
+     그대로 비춥니다. 시안의 예시 숫자는 한 개도 넣지 않습니다.
+   · 조직도 7개 부서 → 부서 도킹 우주 사무실 줌인 (실제 규칙·기록·실적)
+   · 함교 콘솔 13개 탭을 3D 전기 버튼으로 (기존 클릭 동작 그대로)
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__CPK) return;
+  window.__CPK = true;
+
+  var doc = document;
+  var LOGO = '../assets/llano_logo_v4_h_dark.svg';
+  var $ = function (s, r) { return (r || doc).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
+  var txt = function (s) { var e = $(s); return e ? (e.textContent || '').trim() : ''; };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ── 1. 3D 입체 로고 레이어 ─────────────────────────────────────── */
+  function layerize(host) {
+    if (!host) return;
+    var wrap = doc.createElement('div');
+    wrap.className = 'l3';
+    for (var i = 14; i >= 1; i--) {
+      var im = doc.createElement('img');
+      im.src = LOGO; im.alt = ''; im.setAttribute('aria-hidden', 'true');
+      im.style.transform = 'translateZ(' + (-i * 1.5) + 'px)';
+      im.style.filter = 'brightness(' + (0.3 + i * 0.016).toFixed(3) + ') saturate(1.35)';
+      wrap.appendChild(im);
+    }
+    var front = doc.createElement('img');
+    front.src = LOGO; front.className = 'front'; front.alt = 'LLANO';
+    wrap.appendChild(front);
+    host.appendChild(wrap);
+  }
+
+  function buildHeaderLogo() {
+    var img = $('header.top .hleft img.hlogo');
+    if (!img) return;
+    var box = doc.createElement('div');
+    box.className = 'cpk-logo-mini';
+    box.setAttribute('aria-hidden', 'true');
+    img.parentNode.insertBefore(box, img);
+    img.style.display = 'none';
+    layerize(box);
+  }
+
+  /* ── 2. 13개 탭 — 3D 전기 버튼 ─────────────────────────────────── */
+  var TABMAP = {
+    cards: ['📇', '전화번호부'],
+    home: ['🛰', '관제'],
+    org: ['🏢', '조직도'],
+    money: ['💰', '수익·제작실'],
+    orders: ['📋', '주문·접수'],
+    bookings: ['📅', '예약표'],
+    vip: ['👑', 'VIP 권한'],
+    bills: ['💳', '고정비·만기'],
+    receipts: ['🧾', '영수증'],
+    shop: ['🛒', '상품'],
+    vault: ['📁', '자료함'],
+    blueprint: ['🧭', '설계도'],
+    links: ['🔗', '바로가기']
+  };
+  function buildTabs() {
+    $$('nav.tabs button').forEach(function (btn) {
+      if (btn.getAttribute('data-cpk') === '1') return;
+      var key = btn.getAttribute('data-tab') || (btn.getAttribute('data-act') === 'cardopen' ? 'cards' : '');
+      var m = TABMAP[key];
+      if (!m) return;
+      var badge = btn.querySelector('.b');
+      var ic = doc.createElement('span'); ic.className = 'ic'; ic.textContent = m[0];
+      var tx = doc.createElement('span'); tx.className = 'tx'; tx.textContent = m[1];
+      if (badge) tx.appendChild(badge);
+      while (btn.firstChild) btn.removeChild(btn.firstChild);
+      btn.appendChild(ic); btn.appendChild(tx);
+      btn.setAttribute('data-cpk', '1');
+      btn.setAttribute('title', m[1]);
+    });
+  }
+
+  /* ── 3. 함교 중앙 유리창 + 계기 데크 ───────────────────────────── */
+  function heroHTML() {
+    var wave = '';
+    for (var i = 0; i < 16; i++) wave += '<i style="height:' + [7, 15, 22, 11, 19, 26, 14, 8, 18, 24, 12, 20, 9, 16, 6, 13][i] + 'px"></i>';
+    return '' +
+      '<div class="cpk-hero" id="cpkHero">' +
+        '<div class="cpk-arch">' +
+          '<div class="cpk-glass">' +
+            '<span class="stars" aria-hidden="true"></span>' +
+            '<i class="cpk-streak s1" aria-hidden="true"></i><i class="cpk-streak s2" aria-hidden="true"></i>' +
+            '<i class="cpk-streak s3" aria-hidden="true"></i><i class="cpk-streak s4" aria-hidden="true"></i>' +
+            '<span class="cpk-veil" aria-hidden="true"></span>' +
+            '<span class="cpk-scan" aria-hidden="true"></span>' +
+            '<span class="cpk-refl" aria-hidden="true"></span>' +
+
+            '<div class="cpk-logo"><span class="glow" aria-hidden="true"></span><div id="cpkLogoBig"></div>' +
+              '<span class="pedestal" aria-hidden="true"></span></div>' +
+
+            '<div class="cpk-core" id="stage">' +
+              '<video class="dc" id="cpkDcVid" muted loop playsinline preload="metadata" autoplay ' +
+                'poster="./assets/datacenter-bg.webp" src="./assets/datacenter-bg.mp4" aria-hidden="true"></video>' +
+              '<span class="dcveil" aria-hidden="true"></span>' +
+              '<span class="core-halo" aria-hidden="true"></span>' +
+              '<canvas id="brain" aria-label="세이지 3D 두뇌 신경망"></canvas>' +
+              '<span class="core-leds" aria-hidden="true"></span>' +
+              '<span class="core-scan" aria-hidden="true"></span>' +
+              '<span class="core-base" aria-hidden="true"></span>' +
+              '<span class="core-rim" aria-hidden="true"></span>' +
+              '<span class="core-tag">SAGE AI CORE · 4사 통제 두뇌</span>' +
+            '</div>' +
+
+            '<div class="cpk-voice" id="cpkVoice">' +
+              '<div class="r1">' +
+                '<button class="mic" id="cpkMic" type="button" aria-label="자연에게 말하기 — 음성 비서 열기">' +
+                  '<svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="9" y="2.6" width="6" height="10.4" rx="3"/>' +
+                  '<path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 17.8V21M8.6 21h6.8"/></svg></button>' +
+                '<span class="said" id="cpkSaid">자연아 부르기 · 말로 시키세요</span>' +
+                '<span class="wave" aria-hidden="true">' + wave + '</span>' +
+                '<em class="ok" id="cpkMicState">대기</em>' +
+              '</div>' +
+              '<div class="r2">' +
+                '<span class="heard" id="cpkHeard">“이번 달 마켓 수익 보여줘”</span>' +
+                '<span class="arrow">→ <b id="cpkRoute">말하면 바로 실행합니다</b></span>' +
+                '<span class="kw">' +
+                  '<button type="button" data-cpk-cmd="오늘 매출 보여줘">수익</button>' +
+                  '<button type="button" data-cpk-cmd="라노마켓 상품 보여줘">마켓</button>' +
+                  '<button type="button" data-cpk-cmd="명운사주 주문 보여줘">사주</button>' +
+                  '<button type="button" data-cpk-cmd="자료함 보여줘">자료함</button>' +
+                  '<button type="button" data-cpk-cmd="조직도 보여줘">조직도</button>' +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function deckHTML() {
+    return '' +
+      '<div class="cpk-deck" id="cpkDeck" aria-label="함교 계기판 · 실시간">' +
+        '<div class="kstrip">' +
+          '<div class="kbox"><span class="lb">오늘 3사 매출 합계 <em>LIVE</em></span>' +
+            '<span class="vl gold" id="ckToday">–</span><span class="sub" id="ckTodaySub">–</span></div>' +
+          '<div class="kbox"><span class="lb">이번 달 순수익 · 목표 대비</span>' +
+            '<span class="vl" id="ckMonth">– <span style="font-size:13px;color:#FFD56B" id="ckPct">–</span></span>' +
+            '<div class="bar"><i id="ckBar" style="width:0%"></i></div>' +
+            '<span class="sub" id="ckMonthSub">–</span></div>' +
+          '<div class="kbox"><span class="lb">오늘 주문·접수</span>' +
+            '<span class="vl" id="ckCount">–</span><span class="sub" id="ckCountSub">–</span></div>' +
+          '<div class="kbox"><span class="lb">최근 7일 매출 추이 · 사업별 비중</span>' +
+            '<div class="row"><svg class="spark" id="ckSpark" viewBox="0 0 180 40" preserveAspectRatio="none" aria-hidden="true">' +
+              '<defs><linearGradient id="ckSg" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0" stop-color="#7CE8FF" stop-opacity=".45"/><stop offset="1" stop-color="#7CE8FF" stop-opacity="0"/>' +
+              '</linearGradient></defs><path id="ckSparkFill" d="" fill="url(#ckSg)"/>' +
+              '<path id="ckSparkLine" d="" fill="none" stroke="#8CF2FF" stroke-width="2.2" stroke-linejoin="round"/></svg>' +
+              '<div class="donut" id="ckDonut" aria-hidden="true"></div></div>' +
+            '<span class="sub" id="ckSparkSub">–</span></div>' +
+        '</div>' +
+        '<div class="cpk-bizrow" id="ckBiz"></div>' +
+      '</div>';
+  }
+
+  function mountHero() {
+    var home = $('section[data-panel="home"]');
+    if (!home || $('#cpkHero')) return;
+    var wrap = doc.createElement('div');
+    wrap.innerHTML = heroHTML();
+    home.insertBefore(wrap.firstChild, home.firstChild);
+    var deck = doc.createElement('div');
+    deck.innerHTML = deckHTML();
+    var hero = $('#cpkHero');
+    hero.parentNode.insertBefore(deck.firstChild, hero.nextSibling);
+
+    var big = $('#cpkLogoBig');
+    if (big) layerize(big);
+  }
+
+  /* 7일 차트의 실제 선(path)에서 7개 값을 꺼내 계기판 스파크로 */
+  function sparkFromChart() {
+    var svg = $('#ckSpark');
+    var line = $('#ckSparkLine'), fill = $('#ckSparkFill');
+    if (!svg || !line) return;
+    var src = null;
+    var paths = $$('#chart path[data-draw]');
+    for (var i = 0; i < paths.length; i++) {
+      var st = (paths[i].getAttribute('stroke') || '').toLowerCase();
+      if (st === '#7ce8ff' || st === '#0284c7') { src = paths[i]; break; }
+    }
+    if (!src && paths.length) src = paths[0];
+    var d = src ? (src.getAttribute('d') || '') : '';
+    var nums = d.match(/-?\d+(\.\d+)?/g) || [];
+    var ys = [];
+    for (var j = 1; j < nums.length; j += 2) ys.push(parseFloat(nums[j]));
+    if (ys.length < 2) { line.setAttribute('d', 'M0 34 L180 34'); fill.setAttribute('d', 'M0 34 L180 34 L180 40 L0 40 Z'); return; }
+    /* 보기 좋게 7~14점으로 줄여 그립니다 */
+    var n = Math.min(14, ys.length), step = (ys.length - 1) / (n - 1), pts = [];
+    var mn = Math.min.apply(null, ys), mx = Math.max.apply(null, ys), span = Math.max(1, mx - mn);
+    for (var k = 0; k < n; k++) {
+      var v = ys[Math.round(k * step)];
+      pts.push([(k / (n - 1)) * 180, 4 + 32 * ((v - mn) / span)]);
+    }
+    var dd = pts.map(function (p, idx) { return (idx ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    line.setAttribute('d', dd);
+    fill.setAttribute('d', dd + ' L180 40 L0 40 Z');
+  }
+
+  function syncDeck() {
+    if (!$('#ckToday')) return;
+    var t = txt('#hubToday') || '–', ts = txt('#hubTodaySub');
+    var m = txt('#hubMonth') || '–', ms = txt('#hubMonthSub');
+    var c = txt('#hubCount') || '–', cs = txt('#hubCountSub');
+    var pctv = '';
+    var mm = ms.match(/달성\s*([\d.]+)\s*%/); if (mm) pctv = mm[1];
+    if (!pctv) { var g = txt('.goalcard .gpct b') || txt('#gPct'); if (g) pctv = String(g).replace(/[^\d.]/g, ''); }
+    var pnum = Math.max(0, Math.min(100, parseFloat(pctv) || 0));
+
+    var e;
+    if ((e = $('#ckToday'))) e.textContent = t;
+    if ((e = $('#ckTodaySub'))) e.textContent = ts || '라노 · 명운사주 · 라노마켓';
+    if ((e = $('#ckMonth'))) e.firstChild.nodeValue = m + ' ';
+    if ((e = $('#ckPct'))) e.textContent = pctv ? pctv + '%' : '–';
+    if ((e = $('#ckBar'))) e.style.width = pnum + '%';
+    if ((e = $('#ckMonthSub'))) e.textContent = ms || '–';
+    if ((e = $('#ckCount'))) e.textContent = c;
+    if ((e = $('#ckCountSub'))) e.textContent = cs || '–';
+
+    /* 사업별 4칸 */
+    var biz = $$('#hubBiz .hbz');
+    var box = $('#ckBiz');
+    if (box && biz.length) {
+      var html = '';
+      biz.forEach(function (b) {
+        var nm = (b.querySelector('b') || {}).textContent || '';
+        var day = (b.querySelector('span') || {}).textContent || '';
+        var mon = (b.querySelector('i') || {}).textContent || '';
+        var ic = (b.querySelector('.ic') || {}).textContent || '🏢';
+        var url = nm.indexOf('부동산') >= 0 ? 'llano.co.kr' : nm.indexOf('사주') >= 0 ? 'myeongunsaju.com' : 'llanomarket.com';
+        html += '<div class="cbiz"><div class="hd"><span>' + esc(ic) + '</span><span class="nm">' + esc(nm) + '</span>' +
+          '<span class="url">' + url + '</span><span class="st">정상</span></div>' +
+          '<div class="nums"><div class="nu"><b>오늘 매출</b><span class="g">' + esc(day.replace(/^오늘\s*/, '')) + '</span></div>' +
+          '<div class="nu"><b>이번 달</b><span>' + esc(mon.split('·')[0].replace(/^이번 달\s*/, '').trim()) + '</span></div>' +
+          '<div class="nu"><b>접수</b><span>' + esc((mon.split('·')[1] || '').replace(/접수\s*/, '').trim() || '0건') + '</span></div></div></div>';
+      });
+      if (box.getAttribute('data-h') !== html) { box.innerHTML = html; box.setAttribute('data-h', html); }
+    }
+    if ((e = $('#ckSparkSub'))) {
+      var gd = txt('.chartcard .chd .right') || '';
+      e.textContent = '7일 추이 · 실시간 차트 연동' + (gd ? ' · ' + gd : '');
+    }
+
+    /* 도넛 — 실제 사업별 비중 */
+    var don = $('#ckDonut');
+    if (don) {
+      var ps = $$('#dLegend .dl, #dLegend > div').map(function (x) {
+        var mm2 = (x.textContent || '').match(/([\d.]+)\s*%/); return mm2 ? parseFloat(mm2[1]) : 0;
+      });
+      var a = ps[0] || 0, b2 = a + (ps[1] || 0), c2 = b2 + (ps[2] || 0);
+      don.style.setProperty('--p1', a + '%');
+      don.style.setProperty('--p2', b2 + '%');
+      don.style.setProperty('--p3', c2 + '%');
+    }
+    sparkFromChart();
+  }
+
+  /* ── 4. 음성 HUD — 실제 비서 상태를 비춥니다 ───────────────────── */
+  function syncVoice() {
+    var said = $('#cpkSaid'), state = $('#cpkMicState'), heard = $('#cpkHeard'), route = $('#cpkRoute');
+    if (!said) return;
+    var open = (function () { var l = $('#vlay'); return l && !l.hidden; })();
+    var st = txt('#vState');
+    var wakeBtn = $('#vsWake');
+    var wakeOn = wakeBtn ? wakeBtn.getAttribute('aria-pressed') === 'true' : true;
+    var msgs = $$('#vLog .vmsg .bx');
+    var lastMe = null, lastAi = null;
+    $$('#vLog .vmsg').forEach(function (r) {
+      var bx = r.querySelector('.bx'); if (!bx) return;
+      if (r.classList.contains('me')) lastMe = bx.textContent; else lastAi = bx.textContent;
+    });
+    if (open) {
+      said.innerHTML = esc(st || '듣는 중…');
+      state.textContent = '연결';
+      if (lastMe) heard.textContent = '「' + lastMe + '」';
+      if (lastAi) route.textContent = lastAi.length > 40 ? lastAi.slice(0, 40) + '…' : lastAi;
+    } else {
+      said.innerHTML = '자연아 부르기 · ' + (wakeOn ? '<u>호출 대기 중</u>' : '호출어 꺼짐');
+      state.textContent = wakeOn ? '호출 ON' : 'OFF';
+      if (lastMe) heard.textContent = '「' + lastMe + '」';
+    }
+  }
+
+  /* ── 5. 부서 도킹 우주 사무실 ───────────────────────────────────── */
+  var DOCK = { id: null, ov: null };
+  var SAGE_IMG = {
+    '하린': './assets/w_harin.webp', '도윤': './assets/w_doyun.webp',
+    '서아': './assets/w_seah.webp', '지후': './assets/w_jihoo.webp'
+  };
+  var SAGE_PEOPLE = [
+    { n: '하린', r: '1:1 40분 상담 · 통화', st: '상담 중' },
+    { n: '도윤', r: '원국 8자 · 오행 분석', st: '분석 중' },
+    { n: '서아', r: '예약·입금 확인', st: '확인 중' },
+    { n: '지후', r: '총괄 · 리포트', st: '대기' }
+  ];
+
+  function deptRevMap() {
+    var out = {};
+    var rows = $$('#ogLbody tr');
+    rows.forEach(function (tr) {
+      var td = tr.querySelectorAll('td');
+      if (td.length < 2) return;
+      var nb = td[0].querySelector('b');
+      var name = ((nb ? nb.textContent : td[0].textContent) || '').trim();
+      var rev = (td[1].textContent || '').trim();
+      out[name] = rev;
+    });
+    return out;
+  }
+
+  function dockHTML() {
+    return '' +
+      '<div class="dhd">' +
+        '<img src="../assets/llano_logo_v4_h_dark.svg" alt="LLANO">' +
+        '<h2>부서 도킹 · 우주 사무실</h2>' +
+        '<span class="live"><i></i>LIVE</span>' +
+        '<button class="x" type="button" data-cpk-dockclose="1">✕ 함교로 돌아가기</button>' +
+      '</div>' +
+      '<div class="dbody">' +
+        '<div class="cpk-dep" id="cpkDepList"></div>' +
+        '<div class="cpk-room" id="cpkRoom"></div>' +
+        '<div class="cpk-side" id="cpkSide"></div>' +
+      '</div>' +
+      '<div class="cpk-cmdwrap">' +
+        '<div class="chead2">🎙️ <b>이 부서에 바로 명령 내리기</b><span class="who" id="cpkCmdWho">→ 자연(총괄 비서실장)이 부서별로 나눠 전달합니다</span></div>' +
+        '<div class="cpk-cmdrow">' +
+          '<button class="mic" type="button" data-cpk-dockvoice="1" aria-label="말로 명령">' +
+            '<svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="9" y="2.6" width="6" height="10.4" rx="3"/>' +
+            '<path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 17.8V21M8.6 21h6.8"/></svg></button>' +
+          '<input id="cpkCmdText" type="text" autocomplete="off" placeholder="예: 오늘 40분 상담 리포트 먼저 올려줘">' +
+          '<button class="send" type="button" data-cpk-docksend="1">명령 보내기 ⏎</button>' +
+        '</div>' +
+        '<div class="cmdhint">' +
+          '<span class="lb">빠른 명령</span>' +
+          '<button class="q" type="button" data-cpk-cmd="오늘 매출 알려줘">보고 받기</button>' +
+          '<button class="q g" type="button" data-cpk-cmd="오늘 할 일 정리해줘">업무 지시</button>' +
+          '<button class="q w" type="button" data-cpk-cmd="최근 주문 접수 보여줘">결과 확인</button>' +
+          '<button class="q" type="button" data-cpk-cmd="조직도 보여줘">전체 부서 현황</button>' +
+          '<span class="him">퍼지 매칭으로 “사주부·세이지·명운” 모두 인식 · 소리는 성우 <b>미리</b></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="say" id="cpkDockSay">📡 부서 생중계 · 모든 업무는 함교 관제실에 실시간 보고됩니다<span class="st">대기</span></div>';
+  }
+
+  function buildDock() {
+    if ($('#cpkDock')) return;
+    var ov = doc.createElement('div');
+    ov.id = 'cpkDock';
+    ov.className = 'cpk-dockov';
+    ov.hidden = true;
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', '부서 도킹 우주 사무실');
+    ov.innerHTML = dockHTML();
+    doc.body.appendChild(ov);
+    DOCK.ov = ov;
+
+    ov.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-cpk-dockclose]') : null;
+      if (t || ev.target === ov) { dockClose(); return; }
+      var pick = ev.target.closest ? ev.target.closest('[data-cpk-dept]') : null;
+      if (pick) { dockPaint(pick.getAttribute('data-cpk-dept')); return; }
+      var q = ev.target.closest ? ev.target.closest('[data-cpk-cmd]') : null;
+      if (q) { dockSend(q.getAttribute('data-cpk-cmd')); return; }
+      var s = ev.target.closest ? ev.target.closest('[data-cpk-docksend]') : null;
+      if (s) { var inp = $('#cpkCmdText'); if (inp) dockSend(inp.value); return; }
+      var v = ev.target.closest ? ev.target.closest('[data-cpk-dockvoice]') : null;
+      if (v) { dockVoice(); }
+    });
+    ov.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && ev.target.id === 'cpkCmdText') { ev.preventDefault(); dockSend(ev.target.value); }
+    });
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && DOCK.id && !ov.hidden) dockClose();
+    });
+  }
+
+  function deptList() {
+    var data = (window.ORG && window.ORG.data) ? window.ORG.data : [];
+    var list = $('#cpkDepList');
+    if (!list) return;
+    list.innerHTML = data.map(function (d, i) {
+      return '<button type="button" data-cpk-dept="' + esc(d.id) + '">' +
+        '<span class="ic">' + esc(d.em) + '</span>' +
+        '<span class="tx"><b>' + esc(d.name) + '</b><i>' + esc(d.lead) + ' · ' + esc(d.role) + ' · 규칙 ' + d.rules.length + '</i></span>' +
+        '<span class="n">' + (i + 1) + '</span></button>';
+    }).join('');
+  }
+
+  function dockPaint(id) {
+    var data = (window.ORG && window.ORG.data) ? window.ORG.data : [];
+    var d = data.filter(function (x) { return x.id === id; })[0];
+    if (!d) return;
+    DOCK.id = id;
+    $$('#cpkDepList button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-cpk-dept') === id);
+    });
+    var revs = deptRevMap();
+    var rev = revs[(d.em + ' ' + d.name).trim()] || revs[d.name] || revs[d.em + ' ' + d.name.replace('사업부', '사업부').trim()] || '';
+    var room = $('#cpkRoom');
+    if (room) {
+      var holo = '<div class="rhd"><h3>' + esc(d.em) + ' ' + esc(d.name) + ' · 우주 사무실</h3>' +
+        '<span class="site">' + (d.id === 'sage' ? 'myeongunsaju.com' : d.id === 'market' ? 'llanomarket.com' : d.id === 're' ? 'llano.co.kr' : 'LLANO GROUP') + '</span>' +
+        '<span class="st"><span class="rstat">규칙 <b>' + d.rules.length + '</b></span>' +
+        '<span class="rstat">기록 <b>' + d.logs.length + '</b></span>' +
+        '<span class="rstat mi">이번 달 실적 <b>' + esc(rev || '–') + '</b></span></span></div>' +
+        '<div class="holorow">' +
+          '<div class="holo"><div class="hh">🎯 <b>부서 미션</b></div><div class="hv">' + esc(d.mission).slice(0, 46) + '</div>' +
+            '<div class="hsub">담당 ' + esc(d.lead) + ' · ' + esc(d.role) + '</div></div>' +
+          '<div class="holo"><div class="hh">🧠 <b>세이지 AI 두뇌</b></div><div class="hv">4사 통합 <b>' + (d.state === 'new' ? '대기' : '정상') + '</b></div>' +
+            '<div class="hsub">' + (d.state === 'new' ? '첫 지시를 기다립니다' : '24시간 가동 · 함교 보고') + '</div></div>' +
+          '<div class="holo"><div class="hh">🕒 <b>다음 자동 실행</b></div><div class="hv">' + esc((d.rules[0] || {}).when || '상시') + '</div>' +
+            '<div class="hsub">' + esc(((d.rules[0] || {}).what || '').slice(0, 40)) + '</div></div>' +
+        '</div>' +
+        '<video class="bg" muted loop playsinline preload="none" poster="./assets/datacenter-bg.webp" src="./assets/datacenter-bg.mp4" aria-hidden="true"></video>' +
+        '<span class="veil"></span><span class="floor"></span>';
+      if (d.id === 'sage') {
+        holo += '<div class="stations">' + SAGE_PEOPLE.map(function (p) {
+          return '<div class="pod"><img src="' + (SAGE_IMG[p.n] || '') + '" alt="' + esc(p.n) + ' 선생님">' +
+            '<span class="tint"></span><span class="stat' + (p.st === '상담 중' ? ' busy' : '') + '">' + esc(p.st) + '</span>' +
+            '<div class="nm"><b>' + esc(p.n) + ' 선생님</b><i>' + esc(p.r) + '</i></div></div>';
+        }).join('') + '</div>';
+      }
+      holo += '<div class="rft"><span class="note">📡 부서 생중계 · 모든 업무는 함교 관제실에 실시간 보고됩니다</span>' +
+        '<span class="k">' + (d.state === 'new' ? '신설 · 지시 대기' : '24시간 가동') + '</span></div>';
+      room.innerHTML = holo;
+      var vid = room.querySelector('video.bg');
+      if (vid) { try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    }
+    var side = $('#cpkSide');
+    if (side) {
+      var rules = d.rules.slice(0, 3).map(function (r) {
+        return '<div class="rrow">' + esc(r.when) + '<span class="rt">자동</span></div>';
+      }).join('');
+      var logs = d.logs.slice(0, 4).map(function (g) {
+        return '<div><u>▸</u>' + esc(g.t).slice(0, 34) + ' <s>' + esc(g.d) + '</s></div>';
+      }).join('') || '<div style="color:#8FB9C8">아직 수행 기록이 없습니다 — 첫 지시가 들어오면 쌓입니다.</div>';
+      side.innerHTML =
+        '<div class="cpk-rbox"><h4>📊 <b>' + esc(d.name) + '</b></h4>' +
+          '<div class="rrow">이번 달 실적 <b>' + esc(rev || '확인 중') + '</b><span class="rt g">1% 나눔</span></div>' +
+          '<div class="rrow">규칙 <b>' + d.rules.length + '개</b><span class="rt">가동</span></div>' +
+          '<div class="rrow">기록 <b>' + d.logs.length + '건</b><span class="rt">완료</span></div>' +
+          '<div class="rrow">상태 <b>' + (d.state === 'new' ? '신설' : '가동 중') + '</b></div></div>' +
+        '<div class="cpk-rbox"><h4>🗒️ <b>최근 실제 기록</b></h4><div class="cpk-cmdlog">' + logs + '</div></div>' +
+        '<div class="cpk-rbox"><h4>🎛️ <b>부서 제어</b></h4><div class="cpk-cmdlog">' + rules + '</div></div>';
+    }
+    var who = $('#cpkCmdWho');
+    if (who) who.textContent = '→ ' + d.name + ' · ' + d.lead + ' ' + d.role + '에게 전달';
+  }
+
+  function dockOpen(id, fromEl) {
+    buildDock();
+    if (window.ORG && window.ORG.data) deptList();
+    var ov = DOCK.ov;
+    if (!ov) return;
+    if (fromEl && fromEl.getBoundingClientRect) {
+      var r = fromEl.getBoundingClientRect();
+      ov.style.setProperty('--ox', ((r.left + r.width / 2) / Math.max(1, window.innerWidth) * 100).toFixed(1) + '%');
+      ov.style.setProperty('--oy', ((r.top + r.height / 2) / Math.max(1, window.innerHeight) * 100).toFixed(1) + '%');
+    }
+    ov.hidden = false;
+    try { doc.body.style.overflow = 'hidden'; } catch (e) {}
+    requestAnimationFrame(function () { ov.classList.add('on'); });
+    dockPaint(id || (window.ORG && window.ORG.data && window.ORG.data[0] ? window.ORG.data[0].id : 're'));
+    var inp = $('#cpkCmdText'); if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 380);
+  }
+
+  function dockClose() {
+    var ov = DOCK.ov; if (!ov) return;
+    ov.classList.remove('on');
+    DOCK.id = null;
+    try { doc.body.style.overflow = ''; } catch (e) {}
+    setTimeout(function () { if (!DOCK.id) { ov.hidden = true; var v = ov.querySelector('video.bg'); if (v) { try { v.pause(); } catch (e) {} } } }, 360);
+  }
+
+  function dockSend(text) {
+    var q = String(text || '').trim();
+    if (!q) return;
+    var say = $('#cpkDockSay .st');
+    var inp = $('#cpkCmdText');
+    var d = (window.ORG && window.ORG.data) ? window.ORG.data.filter(function (x) { return x.id === DOCK.id; })[0] : null;
+    try {
+      if (window.CEO_CMD && window.CEO_CMD.handle) {
+        window.CEO_CMD.handle(q);
+        if (say) say.textContent = (d ? d.name : '부서') + ' · 전달';
+        if (inp) inp.value = '';
+      } else if (say) { say.textContent = '비서를 깨우는 중…'; }
+    } catch (e) {
+      if (say) say.textContent = '전달하지 못했습니다';
+    }
+  }
+  function dockVoice() { try { var b = $('#btnVoiceTop'); if (b) b.click(); } catch (e) {} }
+
+  /* 조직도 부서 카드 → 도킹 우주 사무실 */
+  function wireOrgDock() {
+    doc.addEventListener('click', function (ev) {
+      var card = ev.target.closest ? ev.target.closest('.og-dcard[data-og]') : null;
+      if (!card) return;
+      var id = card.getAttribute('data-og');
+      if (!id) return;
+      ev.stopPropagation(); ev.preventDefault();
+      setTimeout(function () { dockOpen(id, card); }, 60);
+    }, true);
+  }
+
+  /* ── 6. 두뇌 엔진 (work/sage-brain 원본 복사본) ───────────────── */
+  function loadBrain() {
+    if (!$('#brain') || window.SAGE_BRAIN) return;
+    var s = doc.createElement('script');
+    s.src = './assets/sage_brain_engine.js?v=1';
+    s.defer = true;
+    s.onerror = function () { var c = $('#stage'); if (c) c.classList.add('brain-off'); };
+    doc.body.appendChild(s);
+  }
+
+  /* ── 7. 배선 ─────────────────────────────────────────────────── */
+  function wireHero() {
+    var mic = $('#cpkMic');
+    if (mic) mic.addEventListener('click', function () { try { var b = $('#btnVoiceTop'); if (b) b.click(); else { var c = $('#btnVoiceBottom'); if (c) c.click(); } } catch (e) {} });
+    doc.addEventListener('click', function (ev) {
+      var q = ev.target.closest ? ev.target.closest('[data-cpk-cmd]') : null;
+      if (!q || DOCK.id) return;
+      var cmd = q.getAttribute('data-cpk-cmd');
+      try {
+        if (window.CEO_CMD && window.CEO_CMD.handle) window.CEO_CMD.handle(cmd);
+        var heard = $('#cpkHeard'); if (heard) heard.textContent = '「' + cmd + '」';
+      } catch (e) {}
+    });
+  }
+
+  function startVideo() {
+    var v = $('#cpkDcVid');
+    if (!v) return;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && conn.saveData) { v.removeAttribute('autoplay'); v.preload = 'none'; return; }
+    var go = function () { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    go();
+    doc.addEventListener('pointerdown', function once() { go(); doc.removeEventListener('pointerdown', once); }, { passive: true });
+  }
+
+  function go() {
+    doc.documentElement.classList.add('cpk');
+    buildHeaderLogo();
+    buildTabs();
+    mountHero();
+    wireHero();
+    startVideo();
+    wireOrgDock();
+    buildDock();
+    syncDeck(); syncVoice();
+    loadBrain();
+    setInterval(function () {
+      try { syncDeck(); syncVoice(); } catch (e) {}
+    }, 2500);
+    /* 테마 이름 — 시스템 설정의 밝은 테마 3개를 함교 색조로 */
+    try {
+      var picks = $$('[data-theme-pick]');
+      var names = { navy: ['심해 네이비', '함교 기본 · 시안 + 골드'], gold: ['금장 골드', '금속 함교 · 금빛 계기'], white: ['아이스 실버', '서리빛 유리 · 은빛 계기'] };
+      picks.forEach(function (el) {
+        var k = el.getAttribute('data-theme-pick'); var n = names[k]; if (!n) return;
+        var b = el.querySelector('b'), s = el.querySelector('span');
+        if (b) b.textContent = n[0];
+        if (s) s.textContent = n[1];
+      });
+    } catch (e) {}
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
