@@ -607,8 +607,8 @@
         bar.setAttribute('aria-label', '라노 AI 비서실 열기 — 피클형 대화와 영구 교육');
         bar.title = '라노 AI 비서실 — 누르면 대화·교육·지휘 창이 열립니다';
         bar.innerHTML = '<span class="tb-ic" aria-hidden="true">💬</span>' +
-          '<span class="tb-tx"><b>라노 AI 비서실</b><i>피클보다 완벽한 우리 회사 전용 비서 — 눌러서 대화 · 가르치기</i></span>' +
-          '<span class="tb-go">열기 ›</span>';
+          '<span class="tb-tx"><b>라노 AI 비서 앱</b><i>카톡 스타일 우리 회사 전용 AI — 대화 · 사주 · 부동산 · 투자 레이더</i></span>' +
+          '<a href="/ai/" target="_blank" rel="noopener" class="tb-go" style="text-decoration:none;margin-left:auto;display:inline-flex;align-items:center;gap:4px">📲 단독 앱 다운로드 ›</a>';
         hd.parentNode.insertBefore(bar, hd);
       }
       var hb = document.querySelector('header.top .hbtns');
