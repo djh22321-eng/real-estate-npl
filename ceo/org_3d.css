@@ -412,7 +412,6 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
   opacity:0;visibility:hidden;pointer-events:none;
   transform:translateY(12px) scale(.95);transform-origin:var(--ax,50%) 100%;
   transition:opacity .18s ease,transform .26s cubic-bezier(.2,.9,.25,1),visibility .18s linear;
-  filter:drop-shadow(0 30px 44px rgba(2,16,38,.55));
 }
 .og-hv:not(.above){transform-origin:var(--ax,50%) 0}
 .og-hv.on{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
@@ -420,12 +419,11 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
   position:relative;overflow:hidden;border-radius:16px;
   background:linear-gradient(165deg,#08243D 0%,#04182C 58%,#020F1E 100%);
   border:1.5px solid rgba(110,210,255,.55);
-  box-shadow:0 0 0 1px rgba(8,40,72,.9),0 0 30px rgba(60,190,255,.26),inset 0 1px 0 rgba(255,255,255,.16);
+  box-shadow:0 0 0 1px rgba(8,40,72,.9),0 0 30px rgba(60,190,255,.26),0 26px 44px -12px rgba(2,16,38,.75),inset 0 1px 0 rgba(255,255,255,.16);
 }
 .og-hv .hv-shell::before{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.55;
   background:repeating-linear-gradient(0deg,rgba(140,225,255,.07) 0 1px,transparent 1px 3px);
-  mix-blend-mode:screen;
 }
 .og-hv .hv-c{position:absolute;width:14px;height:14px;z-index:5;border:2px solid rgba(150,235,255,.9)}
 .og-hv .hv-c.tl{left:6px;top:6px;border-right:0;border-bottom:0;border-radius:5px 0 0 0}
@@ -441,7 +439,7 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
   animation:hvScan 3.4s linear infinite}
 @keyframes hvScan{0%{top:-34%}100%{top:100%}}
 .og-hv .hv-live,.og-hv .hv-badge{position:absolute;z-index:3;top:9px;
-  font-size:9.5px;font-weight:900;letter-spacing:.02em;border-radius:99px;padding:3px 8px;backdrop-filter:blur(4px)}
+  font-size:9.5px;font-weight:900;letter-spacing:.02em;border-radius:99px;padding:3px 8px}
 .og-hv .hv-live{left:9px;display:inline-flex;align-items:center;gap:5px;
   color:#DFF8EA;background:rgba(6,60,40,.62);border:1px solid rgba(90,240,170,.5)}
 .og-hv .hv-live i{width:6px;height:6px;border-radius:99px;background:#37F0A0;box-shadow:0 0 0 3px rgba(55,240,160,.22);animation:ogPulse 1.8s infinite}
