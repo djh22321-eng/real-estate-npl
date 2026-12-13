@@ -12703,7 +12703,12 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       if (!V.greeted){ V.greeted = true; vGreet(); }
       return;
     }
-    if (t === 'error'){ vLog('sys', '오류: ' + String((ev.error && (ev.error.message || ev.error.code)) || '')); return; }
+    if (t === 'error'){
+      var emsg = String((ev.error && (ev.error.message || ev.error.code)) || '');
+      /* 응답이 없을 때의 취소 요청은 정상 흐름(접기)이라 화면에 띄우지 않습니다 */
+      if (/Cancellation failed|no active response/i.test(emsg)) return;
+      vLog('sys', '오류: ' + emsg); return;
+    }
     if (t === 'input_audio_buffer.speech_started'){ try { EL.stop(); } catch (e){} autoCancel(); vSetStatus('lis', '듣는 중…', '말하세요'); return; }
     if (t === 'output_audio_buffer.started'){
       if (V.tSpeakEnd && !V._tMark){
@@ -12730,7 +12735,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       if (txt) vLog('me', txt);
       /* 2026-12-12 대표님 지시 — “들어가”·“숨어”·“닫아”는 AI 대답을 기다리지 않고 즉시 접습니다 */
       if (txt && ceoHideIntent((function(){ try { return voiceNorm(txt); } catch (e){ return txt; } })())){
-        try { vSend({ type:'response.cancel' }); } catch (e){}
+        try { if (V.respActive) vSend({ type:'response.cancel' }); } catch (e){}
         try { EL.stop(); } catch (e){}
         runTool('hide_assistant', {});
         return;
@@ -12738,7 +12743,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       return;
     }
     if (t === 'response.created'){
-      V._tMark = 0;
+      V._tMark = 0; V.respActive = true;
       /* ⚡ 2026-12-13 — 실시간 직결에서는 OpenAI 음성이 곧 답입니다.
          성우(/ai/tts-el)를 거치지 않으므로 첫 마디가 0.5초 안쪽에 들립니다. */
       try { if (V.audio){ V.audio.muted = false; var p0 = V.audio.play(); if (p0 && p0.catch) p0.catch(function(){}); } } catch (e){}
@@ -12779,6 +12784,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       return;
     }
     if (t === 'response.done'){
+      V.respActive = false;
       if (V._bubble){ V._bubble = null; V._text = ''; }
       try { vDuck(false); } catch (e0){}
       var seen = V.lastSound || 0;
