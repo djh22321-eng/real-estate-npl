@@ -13,7 +13,7 @@
 <meta name="application-name" content="라노 관제실">
 <title>라노 관제실</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="org_3d.css?v=10">
+<link rel="stylesheet" href="org_3d.css?v=11">
 <link rel="icon" href="./icons/icon-192.png?v=6" sizes="192x192">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6">
 <script>/* v14 — 지난번에 고른 화면 크기를 첫 그림 전에 먼저 적용(깜빡임 없이) */try{var z=Number(localStorage.getItem('ceo.zoom.v2'));if(!(z>0))z=(localStorage.getItem('ceo.zoom.v1')==='1')?1.25:1;if(z!==1){document.documentElement.style.zoom=String(z);if(z>1)document.documentElement.classList.add('zoomed');}}catch(e){}</script>
@@ -7550,7 +7550,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
 
 <script src="qrcode.js?v=1"></script>
 <script src="coupon_card.js?v=1"></script>
-<script src="org_3d.js?v=10"></script>
+<script src="org_3d.js?v=11"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
    라노 CEO 관제실 — 모션 관제 · 운전 음성 비서 · 관리자 모드 (2026-12-10)
@@ -15916,12 +15916,60 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     /* 🎬 2026-12-14 부동산 시스템 구축·데이터·구동방식 가이드 영상 — 라노 홈 · 프로그램 섹터 */
     're-guide-video':      ['llano', 'ops', 'prog'],
     /* 🎬 2026-12-13 라노 AI 전체 기능·보안·사용법 총정리 가이드 영상 — 자료함 맨 앞 */
-    'ai-guide-video':      ['common', 'ops', 'prog']
+    'ai-guide-video':      ['common', 'ops', 'prog'],
+    /* 🎬 2026-12-14 라노마켓 구축·운영·향후방안 가이드 영상 — 자료함 맨 앞 */
+    'market-guide-video':  ['market', 'ops', 'prog']
   }
   /* ══════════ 🔒 비공개 백업 자료 (2026-12-13 대표님 지시) ══════════
      · 서버가 내려주는 자료 목록 맨 앞에 화면에서만 합칩니다(서버 번들 수정 없음).
      · 저장소·파일 수·보안 검사 결과는 실제 백업 결과(2026-12-13 12:30 KST) 그대로입니다. */
   var VLOCAL = [{
+    /* 🎬 2026-12-14 라노마켓 구축·운영·향후방안 가이드 영상 (대표님 지시 — 자료함 맨 앞에 바로 재생) */
+    id: 'market-guide-video',
+    title: '🎬 라노마켓 구축·운영·향후방안 — 이렇게 세웠고, 이렇게 돌아가고, 다음은 결제입니다 (영상 1분 55초)',
+    summary: '라노마켓을 한 편으로 정리했습니다. ① 하루 만에 문을 연 구축 과정 ② 오너클랜 위탁배송 60종 · 24시간 AI CS · 착불 안내 운영 ③ 결제·파는 구조·상품 확장 순서. 실제 라이브 화면과 한국어 내레이션 · 풀HD 1920x1080.',
+    badge: '운영 가이드 영상',
+    tone: 'gold',
+    flag: 'FULL HD 1920x1080 · 한국어 내레이션 · 1분 55초',
+    date: '2026-12-14',
+    vplay: 1,
+    tags: ['라노마켓', '운영방안', '향후전략', '가이드 영상', '오너클랜', '위탁배송', 'AI 쇼핑 비서', '착불', '스마트스토어', '결제'],
+    links: [
+      { label: '라노마켓 바로 열기', href: 'https://llanomarket.com' }
+    ],
+    copy: [
+      { label: '영상 주소 복사', text: 'https://llano.co.kr/ceo/assets/video/llanomarket_guide_20261214.mp4' }
+    ],
+    html: '' +
+      '<div style="position:relative;width:100%;aspect-ratio:16/9;background:#04180f;border-radius:12px;overflow:hidden;border:1px solid rgba(255,214,102,.35)">' +
+        '<video id="vMarketGuideVideo" src="/ceo/assets/video/llanomarket_guide_20261214.mp4" ' +
+        'poster="/ceo/assets/video/llanomarket_guide_20261214_poster.jpg" controls playsinline preload="metadata" ' +
+        'style="width:100%;height:100%;display:block;background:#04180f"></video>' +
+      '</div>' +
+      '<p style="margin:10px 0 0;font-size:12px;color:#9fc6b3">영상이 보이지 않으면 아래 <b>라노마켓 바로 열기</b>로 쇼핑몰을 열고, 자료함의 <b>▶ 바로 재생</b>을 눌러 주세요.</p>' +
+      '<h4>① 구축 — 하루 만에 문을 열었습니다</h4>' +
+      '<ul>' +
+        '<li>2026-12-10 <b>llanomarket.com</b> 개통 · 도메인 1년 <b>19,800원</b>(만기 2027-12-10) · Cloudflare + Pages + HTTPS</li>' +
+        '<li>물건은 사재기 없이 <b>오너클랜 위탁배송</b> — 도매가와 판매가의 차액이 그대로 마진</li>' +
+        '<li>지금 진열 <b>60종</b> = 서버 실상품 <b>42종</b> + 겨울·연말 큐레이션 <b>18종</b> · 상품별 마진율 <b>10~47%</b></li>' +
+        '<li>구글 서치 콘솔(<b>sitemap 27개 주소</b>) · 네이버 서치어드바이저 등록, 주문하면 1회용 <b>금장 QR 쿠폰</b> 자동 발급</li>' +
+      '</ul>' +
+      '<h4>② 운영 — 24시간 AI가 받습니다</h4>' +
+      '<ul>' +
+        '<li><b>AI 쇼핑 비서</b>(서지윤 · 올드트리)가 상품·배송·주문을 24시간 응대하고 카드를 바로 띄웁니다</li>' +
+        '<li><b>착불 상품</b>은 상품명 · 상세 · 장바구니에 세 번 표시 — 받을 때 택배비를 내야 한다는 사실을 미리 알립니다</li>' +
+        '<li>홍보는 <b>돈을 쓰지 않습니다</b> — 3사 상호 유입 · 주문 완료 쿠폰 · B2B(사무소 개업·이사) 답례품 묶음</li>' +
+        '<li>사람이 보는 일: <b>입금 확인 · 오너클랜 발주</b> 두 가지</li>' +
+      '</ul>' +
+      '<h4>③ 향후방안 — 이 순서로 갑니다</h4>' +
+      '<ol>' +
+        '<li><b>결제</b> — 지금은 무통장 하나. 국내 자사몰은 무통장 1% 안팎, 카드·간편결제가 대부분 → <b>스마트스토어 승인 후 결제 연결</b>, 그전에는 <b>PG로 카드·간편결제</b></li>' +
+        '<li><b>파는 구조</b> — 상세 구매 버튼 고정 · 후기·평점 · 사업자 정보·통신판매업 신고·청약철회 7일 안내 · 개인계좌 → 사업자통장</li>' +
+        '<li><b>상품 확장</b> — 화장품·건강기능식품은 판매업 신고 확인 뒤에, 제조사 직거래(후보 5곳)는 회원 유입 뒤에</li>' +
+        '<li><b>목표</b> — 상품 수보다 <b>객단가와 재구매</b></li>' +
+      '</ol>' +
+      '<p style="font-size:12px;color:#9fc6b3">※ 이 영상은 2026-12-14 실제 라이브 화면(llanomarket.com)을 캡처해 만들었습니다. 숫자·계획은 그날 기준이며, 결제·신고 진행 상황에 따라 달라집니다.</p>'
+  }, {
     /* 🎬 2026-12-13 라노 AI 총정리·사용법 가이드 영상 (대표님 지시 — 자료함 맨 앞에 바로 재생) */
     id: 'ai-guide-video',
     title: '🎬 라노 AI 총정리 — 왜 만들었고, 어떻게 붙였고, 이렇게 쓰시면 됩니다 (영상 2분 15초)',

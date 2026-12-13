@@ -675,3 +675,14 @@ html.cpk .og-act-btn.act-pickle{background:linear-gradient(180deg,rgba(90,70,20,
 html.cpk .og-act-btn.act-pickle b{color:#FCEBAE}
 html.cpk .og-act-btn.act-pickle small{color:#E6D194}
 html.cpk .og-jykpiant{background:rgba(30,140,90,.18);border-color:rgba(92,240,192,.4);color:#8FF3C4}
+
+/* ───────── 🎬 2026-12-14 조직도 — 라노마켓 커머스 사업부 카드의 운영방안 영상 버튼 ───────── */
+.og-vlink{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;
+  padding:6px 10px;border-radius:9px;cursor:pointer;
+  background:linear-gradient(96deg,#FFF4DA,#FFE8B4);border:1px solid #E7C673;
+  color:#6B4900;font-size:10.5px;font-weight:900;letter-spacing:-.01em;
+  transition:background .15s ease,border-color .15s ease;
+}
+.og-vlink:hover{background:linear-gradient(96deg,#FFECBF,#FFDE9B);border-color:#D9AF52}
+.og-vlink:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}

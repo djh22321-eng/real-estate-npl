@@ -98,6 +98,14 @@
       say:'라노마켓 커머스 사업부', voice:'f',
       mission:'오너클랜 실상품 소싱 · 주문·송장 · 10·16시 AI CS · 상품 진열',
       scene:'./assets/dept/market.webp', vid:'./assets/dept/market.mp4',
+      links:[
+        { ic:'🎬', label:'라노마켓 운영방안 가이드 영상 보기',
+          note:'구축 · 운영 · 향후방안 (1분 55초 · 풀HD)', kind:'video',
+          href:'./assets/video/llanomarket_guide_20261214.mp4',
+          poster:'./assets/video/llanomarket_guide_20261214_poster.jpg' },
+        { ic:'↗', label:'라노마켓 바로 열기',
+          note:'24시간 AI 쇼핑몰 · llanomarket.com', href:'https://llanomarket.com' }
+      ],
       crew:[
         { n:'수민', r:'사업부 팀장', lead:1, x:41, y:33 },
         { n:'보라', r:'상품 소싱', x:17, y:60 },
@@ -929,6 +937,12 @@
         '</span>' +
         '<span class="dl"><span class="nm">' + esc(d.lead) + '</span><span class="rl">' + esc(d.role) + '</span></span>' +
         '<span class="dm">' + esc(d.mission) + '</span>' +
+        (d.id === 'market'
+          ? '<span class="og-vlink" data-ogvideo="./assets/video/llanomarket_guide_20261214.mp4"' +
+            ' data-ogvtitle="라노마켓 구축·운영·향후방안 가이드 (1분 55초)"' +
+            ' data-ogposter="./assets/video/llanomarket_guide_20261214_poster.jpg"' +
+            ' role="button" tabindex="0">🎬 라노마켓 운영방안 영상 보기</span>'
+          : '') +
         '<span class="df">' + stateTag(d) +
           '<span class="og-tag dim">규칙 ' + d.rules.length + '</span>' +
           '<span class="og-tag dim">기록 ' + d.logs.length + '</span>' +
