@@ -11426,7 +11426,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     function ask(q){
       q = String(q || '').trim(); if (!q) return Promise.resolve('');
       f.hist.push({ role:'user', text:q });
-      vSetStatus('spk', '생각하고 있어요…', '무료 테스트 모드 · 0원');
+      vSetStatus('conn', '생각하고 있어요…', '잠시만요');
       return fetch(API + '/ai/test-chat', {
         method:'POST', cache:'no-store', credentials:'omit', headers:{ 'Content-Type':'application/json' },
         body: JSON.stringify({ site:'ceo', plan:'admin', message:q, history:f.hist.slice(-8), contextText: voiceContext(), actions:true })
@@ -11459,11 +11459,10 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         runIntents(list).then(function (say) {
           say = say || '실행했어요.';
           vLog('ai', say);
-          speak(say, (AIAV.cur && AIAV.cur.gender) || 'female', function () {
+          sayVoice(say, (AIAV.cur && AIAV.cur.gender) || 'female', function () {
             f.busy = false;
             autoFold(1900);        /* 확인 멘트를 마치고 2초 뒤 창이 스스로 접힙니다 */
-          });
-        }).catch(function () {
+          });        }).catch(function () {
           f.busy = false;
           autoIdle(4200);
         });
@@ -11476,7 +11475,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
           /* 서버가 “이 명령을 실행하라”고 알려 준 경우 — 말한 그대로 실제로 움직입니다 */
           runIntents(acts).then(function (extra) {
             vLog('ai', rep || extra || '실행했어요.');
-            speak(rep || extra || '실행했어요.', (AIAV.cur && AIAV.cur.gender) || 'female', function () {
+            sayVoice(rep || extra || '실행했어요.', (AIAV.cur && AIAV.cur.gender) || 'female', function () {
               f.busy = false;
               autoFold(1900);
             });
@@ -11484,7 +11483,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
           return;
         }
         vLog('ai', rep);
-        speak(rep, (AIAV.cur && AIAV.cur.gender) || 'female', afterReply);
+        sayVoice(rep, (AIAV.cur && AIAV.cur.gender) || 'female', afterReply);
       }).catch(function (e) {
         vLog('ai', '무료 테스트 모드에서 답을 만들지 못했습니다 · ' + ((e && e.message) || ''));
         vSetStatus('err', '무료 테스트 연결 실패', '스위치를 끄면 실제 성우 목소리로 돌아갑니다');
@@ -11558,6 +11557,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
              ttsStats:function(){ return TTS.stats(); }, supported:function(){ return !!SR; } };
   })();
   window.__ceoFT = FT;
+
   function vEl(id){ return document.getElementById(id); }
   function vSetStatus(kind, main, hint){
     var lay = vEl('vlay'); if (!lay) return;
@@ -11766,8 +11766,324 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     });
   }
 
+  /* ══════════ 🎙 고정밀 음성 대화 엔진 — OpenAI 받아쓰기 + 무음 0.7초 자동 전송 (2026-12-13) ══════════
+     대표님 지적: “비서가 말을 잘 못 알아먹어”, “실시간으로 원활하게 소통이 돼야 하는데 인터벌이 늦고 반응이 없네”.
+     · 브라우저 내장 음성인식(webkitSpeechRecognition)은 소음·발음에 약해 엉뚱한 낱말로 적혔습니다.
+       이제 마이크 소리를 그대로 담아(MediaRecorder) **관제실 낱말을 힌트로 넣은 OpenAI 받아쓰기
+       (/ceo/transcribe · gpt-4o-mini-transcribe, 한국어)** 로 보냅니다 — “나노→라노” 같은 오인식이 사라집니다.
+     · 말이 멈추고 **0.7초**면 저절로 전송합니다. 버튼도, “다 말했습니다”도 기다리지 않습니다.
+     · 알아들은 즉시 화면에 글자가 찍히고, 답은 문장 단위로 성우 목소리가 바로 이어집니다.
+     · 성우가 말하는 중에 대표님이 말씀하시면 그 말을 듣고 성우를 즉시 멈춥니다(끼어들기).
+     · 마이크·녹음기를 못 쓰는 구형 브라우저에서만 브라우저 음성인식으로 넘어갑니다. */
+  var ACC = (function () {
+    var STEP = 60;                 /* 음량을 재는 간격(ms) */
+    var END_SILENCE = 700;         /* 말이 멈춘 뒤 이만큼 조용하면 바로 보냅니다 */
+    var MAX_UTT = 20000;           /* 한 번에 20초까지만 */
+    var MIN_VOICE = 280;           /* “어” 정도의 짧은 소리는 보내지 않습니다 */
+    var s = { on:false, want:false, stream:null, ctx:null, src:null, an:null, buf:null,
+              timer:0, rec:null, mime:'', speaking:false, fails:0, failAt:0, srMode:false,
+              noise:0.004, thr:0.009, inSpeech:false, speechMs:0, silentMs:0, tStart:0, calibUntil:0,
+              queue:[], pumping:false, level:0, ducked:false, cycleAt:0, gen:0 };
+
+    function ok(){
+      try {
+        return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder &&
+                  (window.AudioContext || window.webkitAudioContext));
+      } catch (e){ return false; }
+    }
+    /* 계속 실패하면 2분 동안은 브라우저 음성인식으로 — 그 뒤 다시 고정밀 받아쓰기를 시도합니다 */
+    function blocked(){ return !!s.srMode && (Date.now() - s.failAt < 120000); }
+    function pickMime(){
+      var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/mpeg'];
+      for (var i = 0; i < list.length; i++){
+        try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e){}
+      }
+      return '';
+    }
+    function extOf(t){
+      t = String(t || '').toLowerCase();
+      if (t.indexOf('mp4') >= 0 || t.indexOf('aac') >= 0) return 'mp4';
+      if (t.indexOf('mpeg') >= 0) return 'mp3';
+      return 'webm';
+    }
+    /* 🎵 음악이 나오는 중에는 스피커 소리까지 마이크에 들어옵니다 — 비서가 듣는 동안만 잠깐 낮춥니다 */
+    function duck(on){
+      try {
+        if (on === s.ducked) return;
+        s.ducked = !!on;
+        var base = (typeof MUS !== 'undefined' && MUS) ? (MUS.vol || 0.7) : 0.7;
+        var lv = on ? base * 0.22 : base;
+        if (typeof MUS !== 'undefined' && MUS && MUS.kind === 'yt' && MUS.player && MUS.player.setVolume){
+          MUS.player.setVolume(Math.round(lv * 100));
+        }
+        var a = (typeof mAudio === 'function') ? mAudio() : null;
+        if (a) a.volume = lv;
+      } catch (e){}
+    }
+
+    /* ── 녹음기 — 말이 끝나면 한 파일로 닫고 바로 다음 녹음을 켭니다(끊김 없이 이어 듣기) ── */
+    function startRec(){
+      if (!s.on || !s.stream) return;
+      var chunks = [];
+      var rec;
+      try {
+        rec = s.mime ? new MediaRecorder(s.stream, { mimeType: s.mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(s.stream);
+      } catch (e){
+        try { rec = new MediaRecorder(s.stream); } catch (e2){ return; }
+      }
+      s.rec = rec;
+      rec.ondataavailable = function (ev){ try { if (ev.data && ev.data.size) chunks.push(ev.data); } catch (e){} };
+      rec.onerror = function (){ s.fails += 1; };
+      rec.onstop = function (){
+        var blob = null;
+        try { blob = new Blob(chunks, { type: String(rec.mimeType || s.mime || 'audio/webm').split(';')[0] }); } catch (e){ blob = null; }
+        var flush = !!rec._flush;
+        if (s.on) startRec();                     /* 다음 말을 바로 받을 수 있게 즉시 다시 켭니다 */
+        if (flush && blob && blob.size > 800) push(blob);
+      };
+      try { rec.start(250); s.cycleAt = Date.now(); } catch (e){ s.rec = null; }
+    }
+    function stopRec(flush){
+      var rec = s.rec; if (!rec) return;
+      rec._flush = !!flush;
+      try { if (rec.state !== 'inactive') rec.stop(); else if (s.on) startRec(); } catch (e){}
+    }
+
+    function ask(blob){
+      var fd = new FormData();
+      try { fd.append('file', new Blob([blob], { type: blob.type || 'audio/webm' }), 'voice.' + extOf(blob.type)); }
+      catch (e){ try { fd.append('file', blob, 'voice.webm'); } catch (e2){} }
+      var h = {};
+      try { h = adminH(); } catch (e){ h = {}; }
+      try { vSetStatus('conn', '알아듣는 중…', 'OpenAI 고정밀 받아쓰기'); } catch (e){}
+      return fetch(API + '/ceo/transcribe', { method:'POST', cache:'no-store', credentials:'omit', headers:h, body:fd })
+        .then(function (r){
+          return r.json().catch(function () { return {}; }).then(function (d){
+            if (!r.ok || !d || d.ok !== true){
+              var e = new Error((d && (d.message || d.error)) || ('받아쓰기 ' + r.status));
+              e.status = r.status; throw e;
+            }
+            return String(d.text || '').trim();
+          });
+        });
+    }
+
+    function push(blob){ s.queue.push(blob); pumpQueue(); }
+    function pumpQueue(){
+      if (s.pumping || !s.queue.length) return;
+      s.pumping = true;
+      var blob = s.queue.shift();
+      var gen = s.gen;
+      ask(blob).then(function (txt){
+        s.pumping = false; s.fails = 0;
+        if (gen !== s.gen || !s.on) return;      /* 창을 닫았거나 마이크를 껐으면 늦게 온 답은 버립니다 */
+        if (txt){
+          try { vSetStatus('conn', '생각하고 있어요…', '알아들었어요'); } catch (e){}
+          var said = txt;
+          try { said = voiceNorm(txt) || txt; } catch (e){}
+          try { FT.voiceAsk(said); } catch (e){}
+        } else if (s.on){
+          try { vSetStatus('lis', '못 들었어요', '한 번 더 말씀해 주세요'); } catch (e){}
+        }
+        pumpQueue();
+      }, function (err){
+        s.pumping = false;
+        if (gen !== s.gen || !s.on) return;
+        onFail(err);
+        pumpQueue();
+      });
+    }
+    function onFail(err){
+      s.fails += 1; s.failAt = Date.now();
+      var msg = String((err && err.message) || '');
+      if (s.fails >= 2){
+        s.srMode = true;
+        try { vLog('sys', '고정밀 받아쓰기가 잠시 안 되어 브라우저 음성으로 바꿉니다 · ' + msg); } catch (e){}
+        try { stopRec(false); } catch (e){}
+        try { ACC.stop(); } catch (e){}
+        try { FT.start(); } catch (e){}
+        return;
+      }
+      try { vSetStatus('err', '받아쓰기 연결이 잠깐 끊겼어요', '한 번 더 말씀해 주세요'); } catch (e){}
+    }
+
+    function cutSpeech(){
+      try { EL.stop(); } catch (e){}
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e){}
+      try { FT.stopSay(); } catch (e){}
+      s.speaking = false;
+      try { var lay = document.getElementById('vlay'); if (lay) lay.setAttribute('data-st', 'lis'); } catch (e){}
+    }
+
+    /* ── 무음 감지(VAD) — 바닥 소음을 계속 재서 기준선을 맞춥니다 ── */
+    function tick(){
+      if (!s.on) return;
+      var rms = 0;
+      try {
+        if (s.an && s.buf){
+          s.an.getFloatTimeDomainData(s.buf);
+          var sum = 0, n = s.buf.length;
+          for (var i = 0; i < n; i++){ var v = s.buf[i]; sum += v * v; }
+          rms = Math.sqrt(sum / Math.max(1, n));
+        }
+      } catch (e){ rms = 0; }
+      s.level = rms;
+      /* 켠 직후 0.6초는 방 소음을 재는 구간 — 이 동안은 말로 세지 않습니다 */
+      if (Date.now() < (s.calibUntil || 0)){
+        s.noise = Math.max(s.noise, Math.min(rms, 0.2) * 0.9);
+        s.thr = Math.min(0.06, Math.max(0.005, s.noise * 2 + 0.0025));
+        return;
+      }
+      if (!s.inSpeech && !s.speaking) s.noise = s.noise * 0.93 + Math.min(rms, s.noise * 5 + 0.002) * 0.07;
+      s.thr = Math.min(0.06, Math.max(0.005, s.noise * 2 + 0.0025));
+      /* 성우가 말하는 중에는 훨씬 크게 말해야 끼어들기로 칩니다(스피커 소리를 내 말로 오인하지 않게) */
+      var gate = s.speaking ? Math.max(0.035, s.thr * 4) : s.thr * 1.2;
+      var voiced = rms > gate;
+      if (!s.inSpeech){
+        if (voiced){
+          s.speechMs += STEP;
+          if (s.speechMs >= 110){
+            s.inSpeech = true; s.tStart = Date.now(); s.silentMs = 0;
+            if (s.speaking) cutSpeech();          /* 끼어들기 — 성우 목소리를 바로 멈춥니다 */
+            try { vSetStatus('lis', '듣고 있어요…', '말씀 마치면 바로 알아듣습니다'); } catch (e){}
+          }
+        } else {
+          s.speechMs = Math.max(0, s.speechMs - STEP);
+        }
+        /* 오래 조용하면 녹음 파일을 한 번 갈아 메모리를 아낍니다 */
+        if (Date.now() - s.cycleAt > 60000) stopRec(false);
+      } else {
+        if (voiced) s.silentMs = 0;
+        else s.silentMs += STEP;
+        if (s.silentMs >= END_SILENCE || Date.now() - s.tStart > MAX_UTT) finish();
+      }
+    }
+    function finish(){
+      var dur = Date.now() - s.tStart;
+      s.inSpeech = false; s.silentMs = 0; s.speechMs = 0;
+      if (dur < MIN_VOICE){ stopRec(false); return; }
+      if (s.speaking) cutSpeech();
+      try { vSetStatus('conn', '알아듣는 중…', 'OpenAI 고정밀 받아쓰기'); } catch (e){}
+      stopRec(true);
+    }
+
+    function start(){
+      if (s.on) return;
+      if (!ok()){ try { FT.start(); } catch (e){} return; }
+      s.mime = pickMime();
+      s.want = true; s.fails = 0; s.queue.length = 0; s.gen += 1;
+      s.inSpeech = false; s.speechMs = 0; s.silentMs = 0;
+      try { vSetStatus('conn', '마이크를 여는 중…', '고정밀 음성 비서'); } catch (e){}
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1 } })
+        .then(function (stream){
+          if (!s.want){ try { stream.getTracks().forEach(function (t){ t.stop(); }); } catch (e){} return; }
+          s.stream = stream;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          try {
+            s.ctx = new AC();
+            s.src = s.ctx.createMediaStreamSource(stream);
+            s.an = s.ctx.createAnalyser();
+            s.an.fftSize = 1024; s.an.smoothingTimeConstant = 0.2;
+            s.buf = new Float32Array(s.an.fftSize);
+            s.src.connect(s.an);
+          } catch (e){ s.an = null; }
+          s.on = true;
+          s.noise = 0.004; s.thr = 0.009;
+          s.calibUntil = Date.now() + 600;
+          startRec();
+          if (s.timer) clearInterval(s.timer);
+          s.timer = setInterval(tick, STEP);
+          if (typeof MUS !== 'undefined' && MUS && MUS.on) duck(true);
+          try { vLog('sys', '🎙 마이크를 켰습니다 — 말씀을 마치고 0.7초면 바로 알아듣습니다'); } catch (e){}
+          try { vSetStatus('lis', '듣고 있어요…', '말씀하세요 · 다 말하면 바로 알아듣습니다'); } catch (e){}
+          try { document.body.classList.add('voicing'); } catch (e){}
+        })
+        .catch(function (err){
+          s.want = false;
+          var n = (err && err.name) || '';
+          try { vLog('sys', /NotAllowed|Security/i.test(n) ? '마이크 권한이 막혀 있어요 · 주소창 옆 자물쇠에서 마이크를 허용하시면 말로 대화할 수 있습니다' : '마이크를 열지 못했습니다 · ' + String((err && err.message) || n)); } catch (e){}
+          try { vSetStatus('lis', '글로 물어보세요', '마이크를 쓸 수 없습니다'); } catch (e){}
+          try { var row = document.getElementById('ftInputRow'); if (row) row.hidden = false; } catch (e){}
+          try { FT.start(); } catch (e){}
+        });
+    }
+    function stop(){
+      s.want = false;
+      s.gen += 1;                      /* 늦게 도착하는 받아쓰기 답은 버립니다 */
+      if (s.timer){ clearInterval(s.timer); s.timer = 0; }
+      try { if (s.rec && s.rec.state !== 'inactive') s.rec.stop(); } catch (e){}
+      s.rec = null;
+      try { if (s.src) s.src.disconnect(); } catch (e){}
+      try { if (s.stream) s.stream.getTracks().forEach(function (t){ t.stop(); }); } catch (e){}
+      try { if (s.ctx && s.ctx.state !== 'closed') s.ctx.close(); } catch (e){}
+      s.on = false; s.stream = null; s.ctx = null; s.src = null; s.an = null; s.buf = null;
+      s.inSpeech = false; s.speechMs = 0; s.silentMs = 0;
+      s.queue.length = 0; s.pumping = false;
+      if (s.speaking) cutSpeech();
+      duck(false);
+      try { document.body.classList.remove('voicing'); } catch (e){}
+    }
+    return {
+      ok: ok, blocked: blocked, start: start, stop: stop,
+      speaking: function (on){ s.speaking = !!on; if (!on){ s.speechMs = 0; s.silentMs = 0; s.inSpeech = false; } },
+      isSpeaking: function (){ return !!s.speaking; },
+      alive: function (){ return !!s.on; },
+      level: function (){ return s.level || 0; }
+    };
+  })();
+  window.__ceoACC = ACC;      /* 검수용 — 마이크·무음감지·받아쓰기 상태를 화면 밖에서 확인할 때 */
+
+  /* 소리를 내는 한 곳 — 🧪 무료 테스트 모드면 브라우저 음성(0원), 아니면 성우 '미리'(일레븐랩스).
+     첫 문장이 만들어지는 대로 바로 재생해서 “첫 말 나오기까지”를 줄입니다. */
+  function sayVoice(text, done){
+    var t = String(text == null ? '' : text).trim();
+    if (!t){ if (done) done(); return; }
+    var g = 'female';
+    try { g = (AIAV.cur && AIAV.cur.gender) || 'female'; } catch (e){}
+    /* 말이 끝나면 바로 다시 듣기 — 입 모양을 내리고 “듣고 있어요”로 돌려놓습니다 */
+    function afterSay(){
+      try { ACC.speaking(false); } catch (e){}
+      try { if (ACC.alive()) vSetStatus('lis', '듣고 있어요…', '말씀하세요 · 다 말하면 바로 알아듣습니다'); } catch (e){}
+      if (done) done();
+    }
+    var el = window.CEO_TTS;
+    if (FT.on() || !(el && el.usable && el.usable())){
+      try { ACC.speaking(true); } catch (e){}
+      try { FT.speak(t, g, afterSay); }
+      catch (e){ try { ACC.speaking(false); } catch (e2){} if (done) done(); }
+      return;
+    }
+    try {
+      ACC.speaking(true);
+      try { if (!sayVoice._hooked){ sayVoice._hooked = ttsStartHook(); } } catch (e){}
+      el.sayAll(t, g, afterSay);
+    } catch (e){
+      try { ACC.speaking(false); } catch (e2){}
+      try { FT.speak(t, g, afterSay); } catch (e3){ if (done) done(); }
+    }
+  }
+  /* 성우 소리가 실제로 나기 시작할 때 입·물결을 켭니다(요청 시점이 아니라 재생 시점) */
+  function ttsStartUI(){
+    try { var lay = document.getElementById('vlay'); if (lay) lay.setAttribute('data-st', 'spk'); } catch (e){}
+    try { vSetStatus('spk', '말하고 있어요…', '말 끼어들면 바로 멈춥니다'); } catch (e){}
+  }
+  function ttsStartHook(){
+    try {
+      if (!window.CEO_TTS || !window.CEO_TTS.onStart) return false;
+      window.CEO_TTS.onStart(ttsStartUI);
+      return true;
+    } catch (e){ return false; }
+  }
+  /* CEO_TTS 는 이 아래에서 만들어지므로, 첫 사용 때 한 번 걸어 둡니다 */
+  setTimeout(function (){ ttsStartHook(); }, 0);
+
   function vStart(){
     if (V.connecting) return;
+    /* 🎙 2026-12-13 — 관제실 비서는 고정밀 받아쓰기 루프가 기본입니다.
+       마이크·녹음기를 못 쓰거나 계속 실패할 때만 아래 기존 경로(브라우저 음성·실시간음성)로 내려갑니다. */
+    if (ACC.ok() && !ACC.blocked()){
+      try { ACC.start(); return; } catch (e){}
+    }
     /* 🧪 무료 테스트 모드(대표님 화면) — 실시간음성 세션을 열지 않고 브라우저 음성으로 */
     if (FT.on()){ try { FT.start(); } catch (e){} return; }
     if (V.on){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
@@ -11954,7 +12270,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
      · 월 글자 예산 보호: 실패 2번이면 기존 음성으로 폴백 */
   var EL = (function () {
     var s = { on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false,
-              actx:null, an:null, cur:null, buf8:null, onFail:null, gender:'female', voice:'miri' };
+              actx:null, an:null, cur:null, buf8:null, onFail:null, onStart:null, doneCb:null,
+              gender:'female', voice:'miri' };
     function usable(){ return !!s.on && Date.now() >= s.until && !(window.__ceoFT && window.__ceoFT.on()); }
     function ctx(){
       if (s.actx) return s.actx;
@@ -12010,7 +12327,10 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
           var src = c.createBufferSource();
           src.buffer = buf; src.connect(s.an);
           src.onended = function(){ if (s.cur === src) s.cur = null; resolve(true); };
-          s.cur = src; src.start(0);
+          s.cur = src;
+          /* 실제로 소리가 나기 시작하는 순간 — 전신 비서의 입·물결을 이때 맞춰 켭니다 */
+          try { if (s.onStart) s.onStart(); } catch (e){}
+          src.start(0);
         } catch (e){ resolve(false); }
       });
     }
@@ -12031,10 +12351,20 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       if (s.pumping || !s.queue.length) return;
       s.pumping = true;
       (function loop(){
-        if (!s.queue.length){ s.pumping = false; return; }
+        if (!s.queue.length){
+          s.pumping = false;
+          /* 문장을 다 읽었습니다 — 부른 쪽(입 모양·다음 듣기)에 알립니다 */
+          if (s.doneCb){ var d = s.doneCb; s.doneCb = null; try { d(true); } catch (e){} }
+          return;
+        }
         var item = s.queue.shift();
         sayOnce(item[0], item[1]).then(function(ok){
-          if (!ok){ s.queue.length = 0; s.pumping = false; try { if (s.onFail) s.onFail(); } catch (e){} return; }
+          if (!ok){
+            s.queue.length = 0; s.pumping = false;
+            try { if (s.onFail) s.onFail(); } catch (e){}
+            if (s.doneCb){ var d2 = s.doneCb; s.doneCb = null; try { d2(false); } catch (e){} }
+            return;
+          }
           loop();
         });
       })();
@@ -12049,7 +12379,20 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       push: function(delta){ if (!s.gen) return; var d = String(delta || ''); if (!d) return; s.buf += d; var cut = split(s.buf, false); if (cut.length) enqueue(cut, s.gender); },
       end: function(){ if (!s.gen) return; enqueue(split(s.buf, true), s.gender); },
       finish: function(){ s.buf = ''; },
-      stop: function(){ s.gen = false; s.buf = ''; s.queue.length = 0; try { if (s.cur){ var c = s.cur; s.cur = null; c.onended = null; c.stop(); } } catch (e){} },
+      stop: function(){
+        s.gen = false; s.buf = ''; s.queue.length = 0;
+        try { if (s.cur){ var c = s.cur; s.cur = null; c.onended = null; c.stop(); } } catch (e){}
+        if (s.doneCb){ var d = s.doneCb; s.doneCb = null; try { d(false); } catch (e){} }
+      },
+      /* 한 덩어리 글을 문장 단위로 끊어 바로 읽기 — 첫 문장 소리가 먼저 나고 나머지가 이어집니다(2026-12-13) */
+      sayAll: function(text, gender, done){
+        var t = clean(text);
+        if (!t || !usable()){ if (done) setTimeout(function () { try { done(false); } catch (e){} }, 0); return; }
+        var g = gender || s.gender;
+        s.gender = g; s.buf = ''; s.queue.length = 0; s.doneCb = done || null;
+        enqueue(split(t, true), g);
+      },
+      onStart: function(fn){ s.onStart = fn; },
       owns: function(){ return usable() && (!!s.gen || !!s.cur || s.queue.length > 0); },
       sayOnce: sayOnce,
       voice: function(v){ if (v) s.voice = String(v); return s.voice; },
@@ -12065,7 +12408,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       onFail: function(fn){ s.onFail = fn; }
     };
   })();
-  window.CEO_TTS = { usable: EL.usable, say: EL.sayOnce, stop: EL.stop, level: EL.level, voice: EL.voice };
+  window.CEO_TTS = { usable: EL.usable, say: EL.sayOnce, sayAll: EL.sayAll, stop: EL.stop, level: EL.level, voice: EL.voice, onStart: EL.onStart };
 
   function vEvent(ev){
     var t = ev && ev.type; if (!t) return;
@@ -12707,6 +13050,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     var lay = vEl('vlay'); if (lay) lay.hidden = true;
     document.body.classList.remove('voicing');
     try { FT.stop(); } catch (e){}
+    try { ACC.stop(); } catch (e){}      /* 🎙 2026-12-13 — 접으면 마이크도 바로 닫습니다 */
     /* 🎵 대화(마이크) 때문에 멈춰 있던 음악은 대화가 끝나면 이어서 재생합니다 */
     try { if (MUS_WANT.want) setTimeout(function(){ if (!MUS.on) musResume(); }, 700); } catch (e){}
   }
@@ -17868,6 +18212,7 @@ var BP = (function(){
   function collapseAssistant(silent){
     var lay = vsEl('vlay'); if (!lay || !ASS.open) return;
     autoCancel();
+    try { ACC.stop(); } catch (e){}      /* 🎙 접으면 마이크·받아쓰기를 멈춥니다(대표님 말을 계속 듣지 않게) */
     ASS.open = false;
     lay.classList.remove('on'); lay.classList.add('out');
     setTimeout(function(){ if (!ASS.open){ lay.hidden = true; lay.classList.remove('out'); } }, 360);
@@ -17884,6 +18229,7 @@ var BP = (function(){
   function endAssistant(){
     clearTimeout(ASS.timer);
     ASS.open = false;
+    try { ACC.stop(); } catch (e){}
     try { closeVoice(); } catch (e){}
     document.body.classList.remove('assistant-open');
     var lay = vsEl('vlay'); if (lay){ lay.hidden = true; lay.classList.remove('on'); }
