@@ -18160,23 +18160,10 @@ var BP = (function(){
   function vsEl(id){ return document.getElementById(id); }
   function speak(text){
     if (!text || V.on) return;
-    /* 일레븐랩스 성우(미리) 목소리로 먼저 — 막히면 아래 브라우저 TTS */
-    try {
-      var _tts = window.CEO_TTS;
-      if (_tts && _tts.usable()){
-        _tts.say(String(text)).then(function(ok){
-          if (ok) return;
-          try {
-            if (!window.speechSynthesis) return;
-            window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(String(text));
-            u.lang = 'ko-KR'; u.rate = 1.04; u.pitch = 1.02;
-            window.speechSynthesis.speak(u);
-          } catch (e){}
-        });
-        return;
-      }
-    } catch (e){}
+    /* 2026-12-13 — 소리는 한 곳(sayVoice)으로 모읍니다.
+       · 🧪 무료 테스트 모드면 브라우저 음성(0원), 아니면 성우 '미리'(일레븐랩스) 목소리
+       · 소리가 나는 동안 마이크는 “내 목소리”를 끼어들기로 오인하지 않게 기준을 높입니다 */
+    try { sayVoice(String(text)); return; } catch (e){}
     try {
       if (!window.speechSynthesis) return;
       window.speechSynthesis.cancel();
