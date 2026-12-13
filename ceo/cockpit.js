@@ -526,6 +526,8 @@
     ov.addEventListener('click', function (ev) {
       var t = ev.target.closest ? ev.target.closest('[data-cpk-dockclose]') : null;
       if (t || ev.target === ov) { dockClose(); return; }
+      var vv = ev.target.closest ? ev.target.closest('[data-ogvideo]') : null;
+      if (vv && window.ORG && window.ORG.video) { window.ORG.video(vv); return; }
       var tg = ev.target.closest ? ev.target.closest('[data-cpk-tags]') : null;
       if (tg) { toggleTags(); return; }
       var pick = ev.target.closest ? ev.target.closest('[data-cpk-dept]') : null;
@@ -565,6 +567,21 @@
     var b = room.querySelector('.rhd .tg');
     if (b) { b.classList.toggle('off', off); b.setAttribute('aria-pressed', off ? 'false' : 'true'); }
     try { localStorage.setItem('cpkTagsOff', off ? '1' : '0'); } catch (e) {}
+  }
+
+  /* ── 🔗 부서 자료 · 바로가기 (2026-12-14 대표님 "조직도 부서별 링크란" 지시) ── */
+  function linkRows(d) {
+    var L = d.links || [];
+    if (!L.length) return '<div style="color:#8FB9C8">등록된 자료가 없습니다.</div>';
+    return L.map(function (l) {
+      var inner = '<b>' + (l.ic ? esc(l.ic) + ' ' : '') + esc(l.label) + '</b>' +
+                  (l.note ? '<i>' + esc(l.note) + '</i>' : '');
+      if (l.kind === 'video') {
+        return '<button type="button" class="cplk vid" data-ogvideo="' + esc(l.href) + '"' +
+               ' data-ogposter="' + esc(l.poster || '') + '" data-ogvtitle="' + esc(l.label) + '">' + inner + '</button>';
+      }
+      return '<a class="cplk" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + inner + '</a>';
+    }).join('');
   }
 
   function dockPaint(id) {
@@ -655,6 +672,7 @@
             return '<div class="crow' + (p.lead ? ' lead' : '') + '"><b>' + esc(p.n) + '</b><i>' + esc(p.r) + '</i></div>';
           }).join('') + '</div></div>' +
         sageBox +
+        ((d.links && d.links.length) ? '<div class="cpk-rbox"><h4>🔗 <b>부서 자료 · 바로가기</b></h4><div class="cpk-links">' + linkRows(d) + '</div></div>' : '') +
         '<div class="cpk-rbox"><h4>🗒️ <b>최근 실제 기록</b></h4><div class="cpk-cmdlog">' + logs + '</div></div>' +
         '<div class="cpk-rbox"><h4>🎛️ <b>부서 제어</b></h4><div class="cpk-cmdlog">' + rules + '</div></div>';
     }

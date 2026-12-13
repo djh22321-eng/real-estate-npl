@@ -1445,3 +1445,13 @@ html.cpk .skintg.in-hleft{margin-left:auto}
   html.cpk header.top{gap:5px}
   html.cpk .hbtns{gap:2px}
 }
+
+/* 🔗 부서 자료 · 바로가기 (2026-12-14) */
+html.cpk .cpk-links{display:flex;flex-direction:column;gap:7px}
+html.cpk .cpk-links .cplk{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;
+  padding:9px 11px;border-radius:11px;cursor:pointer;font:inherit;text-decoration:none;color:#EAF7F1;
+  background:rgba(255,214,102,.10);border:1px solid rgba(255,214,102,.42);transition:background .15s ease}
+html.cpk .cpk-links .cplk:hover{background:rgba(255,214,102,.20)}
+html.cpk .cpk-links .cplk b{font-size:12.5px;font-weight:800;line-height:1.3;color:#fff}
+html.cpk .cpk-links .cplk i{font-size:11px;font-style:normal;line-height:1.3;color:#9FB6A6}
+html.cpk .cpk-links .cplk.vid{background:rgba(255,214,102,.16);border-color:rgba(255,214,102,.62)}
