@@ -229,7 +229,7 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 .og-fan::before{content:"";position:absolute;left:50%;top:0;width:2px;height:11px;background:#7FB2E8}
 .og-fan::after{content:"";position:absolute;left:6%;right:6%;top:11px;height:2px;background:
   linear-gradient(90deg,rgba(127,178,232,0),rgba(127,178,232,.85) 12%,rgba(127,178,232,.85) 88%,rgba(127,178,232,0))}
-.og-depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:10px}
+.og-depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:10px}
 .og-dcard{
   position:relative;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;
   background:#FFFFFF;border:1.5px solid #D5E6F6;border-left-width:5px;border-radius:14px;padding:12px 13px 11px;
@@ -322,6 +322,7 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 .og-pill{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:900;border-radius:99px;padding:2px 8px;
   background:#FFF7E6;color:#8A5A00;border:1px solid #F2D79A}
 .og-pill.ok{background:#EAFBF1;color:#0E7C4A;border-color:#A9E8C4}
+.og-pill.dim{background:#F4F7FA;color:#6B7F91;border-color:#E2E9F1;font-weight:800}
 
 /* ───────── 7. 나눔 원장 (기부 적립판) ───────── */
 .og-ledger{margin:16px 0 0}

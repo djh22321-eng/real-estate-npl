@@ -742,7 +742,7 @@
           '<td>' + (d.rev ? '1%' : '–') + '</td>' +
           '<td class="' + (a ? 'acc' : 'zero') + '"><b>' + (a == null ? '–' : won(a)) + '</b></td>' +
           '<td class="hide-s zero">0원</td>' +
-          '<td><span class="og-pill' + (a ? '' : ' ok') + '">' + (a ? '승인 대기' : '적립 없음') + '</span></td>' +
+          '<td><span class="og-pill' + (a ? '' : ' dim') + '">' + (a ? '승인 대기' : (r == null ? '–' : '적립 없음')) + '</span></td>' +
         '</tr>';
       }).join('');
     }
