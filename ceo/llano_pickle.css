@@ -1,0 +1,224 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   라노 자체 AI 비서실 — 피클형 대화창 (2026-12-13)
+   · 화면(종이)은 흰 바탕 고정, 머리띠만 함교 색 → 사파이어·눈편한 그린 두 테마 모두
+     같은 대비로 읽힙니다. 관제실 CSS 를 건드리지 않도록 .lpk 안에서만 정의합니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.lpk, .lpk *{box-sizing:border-box}
+.lpk{
+  --paper:#FFFFFF;
+  --paper2:#F4F8FB;
+  --ink:#0C1B2A;
+  --ink2:#28425A;
+  --sub:#5C7386;
+  --line:#DFE9F1;
+  --gold:#C19423;
+  --gold2:#F0D79A;
+  --mint:#0E9F6E;
+  --mint2:#34D399;
+  --hd1:#0A1B2E;
+  --hd2:#12324F;
+  --shadow:0 30px 80px -30px rgba(2,16,32,.7), 0 2px 0 rgba(255,255,255,.06) inset;
+  position:fixed; inset:0; z-index:2147482000; display:flex; align-items:center; justify-content:center;
+  padding:18px; font-family:inherit;
+}
+.lpk[hidden]{display:none}
+.lpk-mask{position:absolute; inset:0; background:rgba(3,10,20,.56); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); animation:lpkFade .18s ease}
+@keyframes lpkFade{from{opacity:0}to{opacity:1}}
+.lpk-win{
+  position:relative; z-index:1; width:min(560px,100%); height:min(780px, calc(100vh - 36px));
+  display:flex; flex-direction:column; overflow:hidden; border-radius:20px;
+  background:var(--paper); color:var(--ink); box-shadow:var(--shadow);
+  border:1px solid rgba(193,148,35,.30);
+  animation:lpkIn .22s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes lpkIn{from{opacity:0; transform:translateY(10px) scale(.985)}to{opacity:1; transform:none}}
+
+/* ── 머리띠 — 함교 색 + 금선 ── */
+.lpk-hd{
+  display:flex; align-items:center; gap:9px; padding:11px 12px 10px 14px; flex:none;
+  background:linear-gradient(135deg,var(--hd1),var(--hd2) 62%,#0B2136);
+  border-bottom:1px solid rgba(193,148,35,.55); color:#EAF4FF;
+}
+.lpk-hd:before{content:""; position:absolute; left:0; right:0; height:2px; top:0;
+  background:linear-gradient(90deg,transparent,rgba(240,215,154,.8),transparent)}
+.lpk-logo{
+  width:32px;height:32px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;background:radial-gradient(120% 120% at 20% 10%,rgba(52,211,153,.45),rgba(14,159,110,.18) 60%,rgba(255,255,255,.04));
+  border:1px solid rgba(52,211,153,.55); box-shadow:0 0 14px -4px rgba(52,211,153,.55)
+}
+.lpk-t{display:flex;flex-direction:column;line-height:1.16;min-width:0}
+.lpk-t b{font-size:13.5px;font-weight:900;letter-spacing:.02em;color:#F4FAFF}
+.lpk-t i{font-style:normal;font-size:10.5px;font-weight:700;color:#9FC3DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpk-stat{
+  margin-left:auto; display:inline-flex;align-items:center;gap:5px; padding:3px 8px;border-radius:999px;
+  font-size:10px;font-weight:800;color:#B9F6D8;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.42);white-space:nowrap
+}
+.lpk-stat i{width:6px;height:6px;border-radius:50%;background:#34D399;display:inline-block;box-shadow:0 0 8px #34D399}
+.lpk-stat.off{color:#F3C9C9;background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.4)}
+.lpk-stat.off i{background:#F87171;box-shadow:0 0 8px #F87171}
+.lpk-hb{
+  width:30px;height:30px;flex:none;border-radius:9px;cursor:pointer;font-size:13px;line-height:1;
+  border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#EAF4FF;
+  display:inline-flex;align-items:center;justify-content:center;transition:background .15s,transform .12s
+}
+.lpk-hb:hover{background:rgba(255,255,255,.18)}
+.lpk-hb:active{transform:scale(.94)}
+.lpk-hb.on{background:rgba(240,215,154,.22);border-color:rgba(240,215,154,.7);color:#FDF3D6}
+
+/* ── 누가 답하는지 · 기억 수 ── */
+.lpk-sub{
+  display:flex;align-items:center;gap:8px;padding:7px 14px;flex:none;
+  background:var(--paper2);border-bottom:1px solid var(--line);font-size:11px;color:var(--sub);font-weight:700
+}
+.lpk-sub img{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#fff}
+.lpk-sub b{color:var(--ink2);font-weight:900}
+.lpk-sub .lpk-cnt{margin-left:auto;display:inline-flex;gap:6px;align-items:center;color:#0B7A55;font-weight:800}
+.lpk-sub .lpk-cnt em{font-style:normal;padding:2px 7px;border-radius:999px;background:rgba(14,159,110,.10);border:1px solid rgba(14,159,110,.25)}
+
+/* ── 빠른 지시 칩 ── */
+.lpk-chips{
+  display:flex;gap:6px;padding:9px 12px;flex:none;overflow-x:auto;background:var(--paper);
+  border-bottom:1px solid var(--line); scrollbar-width:none
+}
+.lpk-chips::-webkit-scrollbar{display:none}
+.lpk-chip{
+  flex:none;cursor:pointer;white-space:nowrap;font:inherit;font-size:11.5px;font-weight:800;
+  padding:6px 11px;border-radius:999px;color:#0B5B41;background:#EAF9F1;border:1px solid #BFE9D6;
+  transition:transform .12s,background .15s
+}
+.lpk-chip:hover{background:#DDF5E8}
+.lpk-chip:active{transform:scale(.96)}
+.lpk-chip.brain{color:#7A560B;background:#FDF6E3;border-color:#EFDFB2}
+
+/* ── 대화 본문 ── */
+.lpk-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:
+  radial-gradient(120% 60% at 50% 0%, #F7FBFE, #FFFFFF 58%); padding:14px 14px 6px}
+.lpk-msgs{display:flex;flex-direction:column;gap:10px}
+.lpk-row{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.lpk-row.me{justify-content:flex-end}
+.lpk-av{width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover;border:1px solid var(--line);background:#fff}
+.lpk-bub{
+  position:relative;max-width:min(84%,430px);padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.62;
+  white-space:pre-wrap;word-break:break-word;letter-spacing:-.005em
+}
+.lpk-row.ai .lpk-bub{background:#FFFFFF;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:6px;
+  box-shadow:0 2px 10px -6px rgba(10,40,70,.28)}
+.lpk-row.me .lpk-bub{background:linear-gradient(135deg,#12A876,#0B8C61);color:#fff;border-bottom-right-radius:6px;
+  box-shadow:0 8px 18px -12px rgba(11,140,97,.9)}
+.lpk-row.sys .lpk-bub{
+  font-size:11.5px;background:#FFF9EA;border:1px solid #F0DFB2;color:#7A560B;border-radius:11px;max-width:100%
+}
+.lpk-meta{margin-top:6px;font-size:10.5px;color:var(--sub);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lpk-meta .tag{padding:2px 7px;border-radius:999px;background:rgba(14,159,110,.10);border:1px solid rgba(14,159,110,.24);color:#0B7A55;font-weight:800}
+.lpk-row.ai .lpk-bub .lpk-learned{margin-top:8px;padding:7px 9px;border-radius:9px;background:#F2FBF6;border:1px dashed #A9DFC6;font-size:11.5px;color:#0B6B4B;font-weight:700}
+
+/* 처음 열었을 때 인사 카드 */
+.lpk-hello{padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 12px -8px rgba(10,40,70,.3)}
+.lpk-hello b{display:block;font-size:14px;color:var(--ink);margin-bottom:4px}
+.lpk-hello p{margin:0;font-size:12px;line-height:1.65;color:var(--sub)}
+
+/* 입력 중 점 */
+.lpk-typing{display:flex;gap:5px;align-items:center;padding:0 16px 6px;flex:none}
+.lpk-typing[hidden]{display:none}
+.lpk-typing span{width:6px;height:6px;border-radius:50%;background:#9DB4C6;animation:lpkDot 1s infinite}
+.lpk-typing span:nth-child(2){animation-delay:.15s}
+.lpk-typing span:nth-child(3){animation-delay:.3s}
+.lpk-typing em{font-style:normal;font-size:11px;color:var(--sub);margin-left:4px}
+@keyframes lpkDot{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+/* ── 입력 ── */
+.lpk-in{display:flex;align-items:flex-end;gap:8px;padding:9px 12px 6px;flex:none;background:var(--paper);border-top:1px solid var(--line)}
+.lpk-in textarea{
+  flex:1;min-height:42px;max-height:132px;resize:none;font:inherit;font-size:13.5px;line-height:1.5;
+  padding:11px 13px;border-radius:13px;border:1px solid #CFDDE8;background:#FBFDFF;color:var(--ink);outline:none
+}
+.lpk-in textarea:focus{border-color:#7FD3B2;box-shadow:0 0 0 3px rgba(52,211,153,.18);background:#fff}
+.lpk-in textarea::placeholder{color:#8CA3B4}
+.lpk-send{
+  flex:none;height:42px;padding:0 16px;border-radius:13px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:900;
+  color:#04120E;background:linear-gradient(135deg,#34D399,#0E9F6E 65%,#0A7E58);
+  box-shadow:0 8px 18px -10px rgba(14,159,110,.85)
+}
+.lpk-send:active{transform:scale(.97)}
+.lpk-send[disabled]{opacity:.55;cursor:default}
+.lpk-foot{padding:0 14px 10px;font-size:10.5px;color:#7E93A4;flex:none;background:var(--paper)}
+
+/* ── 🧠 회사 지식 교육함 ── */
+.lpk-brain{
+  position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; background:#FBFDFF;
+}
+.lpk-brain[hidden]{display:none}
+.lpk-bh{
+  display:flex;align-items:center;gap:9px;padding:12px 14px;flex:none;color:#FDF3D6;
+  background:linear-gradient(135deg,#1B1408,#3A2A0B 60%,#241A06);border-bottom:1px solid rgba(193,148,35,.65)
+}
+.lpk-bh b{font-size:13.5px;font-weight:900;color:#FDF3D6}
+.lpk-bh small{display:block;font-size:10.5px;color:#D9BE84;font-weight:700}
+.lpk-bh .lpk-hb{margin-left:auto}
+.lpk-btop{padding:10px 14px;display:flex;gap:8px;align-items:center;flex:none;background:#FFF9EA;border-bottom:1px solid #F0E2BE;font-size:11.5px;color:#7A560B;font-weight:800}
+.lpk-blist{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 4px;display:flex;flex-direction:column;gap:7px}
+.lpk-grp{font-size:10.5px;font-weight:900;color:#7A8FA0;letter-spacing:.06em;margin:6px 2px 0}
+.lpk-rule{
+  display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border-radius:11px;background:#fff;border:1px solid #E4EDF4
+}
+.lpk-rule .rt{flex:1;min-width:0;font-size:12.5px;line-height:1.55;color:#16374F;word-break:break-word}
+.lpk-rule .rg{font-size:10px;font-weight:800;color:#0B7A55;background:#EAF9F1;border:1px solid #BFE9D6;border-radius:999px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.lpk-rule .rseed{font-size:9.5px;color:#93A9BA;font-weight:700;margin-left:4px}
+.lpk-del{
+  flex:none;width:26px;height:26px;border-radius:8px;border:1px solid #F0D2D2;background:#FFF6F6;color:#C2410C;
+  cursor:pointer;font-size:12px;line-height:1
+}
+.lpk-del:hover{background:#FDE8E8}
+.lpk-badd{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #E4EDF4;background:#fff;display:flex;flex-direction:column;gap:7px}
+.lpk-badd textarea{
+  width:100%;min-height:52px;max-height:110px;resize:vertical;font:inherit;font-size:12.5px;line-height:1.5;
+  padding:9px 11px;border-radius:10px;border:1px solid #CFDDE8;background:#FBFDFF;color:var(--ink);outline:none
+}
+.lpk-badd textarea:focus{border-color:#7FD3B2;box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+.lpk-badd .row{display:flex;gap:7px;align-items:center}
+.lpk-badd select{font:inherit;font-size:12px;padding:8px 9px;border-radius:9px;border:1px solid #CFDDE8;background:#fff;color:var(--ink);font-weight:700}
+.lpk-badd .save{
+  margin-left:auto;height:36px;padding:0 15px;border-radius:10px;border:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:900;
+  color:#04120E;background:linear-gradient(135deg,#F4D27A,#C19423);box-shadow:0 8px 16px -10px rgba(193,148,35,.9)
+}
+.lpk-badd .clr{height:36px;padding:0 11px;border-radius:10px;border:1px solid #E3D7BE;background:#FFFDF6;color:#8A6A22;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.lpk-bempty{padding:26px 16px;text-align:center;font-size:12px;color:#7E93A4;line-height:1.7}
+
+/* ── 부르는 버튼 (플로팅) ── */
+.lpk-fab{
+  position:fixed; z-index:2147481900; right:18px; bottom:76px;
+  display:inline-flex;align-items:center;gap:7px;padding:8px 13px 8px 8px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(52,211,153,.6); color:#EAFBF4; font:inherit;font-size:12px;font-weight:900;
+  background:linear-gradient(135deg,rgba(20,60,48,.97),rgba(6,28,22,.97));
+  box-shadow:0 16px 34px -18px rgba(0,0,0,.85),0 0 22px -10px rgba(52,211,153,.7);
+  -webkit-tap-highlight-color:transparent; transition:transform .15s,box-shadow .15s
+}
+.lpk-fab:hover{transform:translateY(-1px)}
+.lpk-fab:active{transform:scale(.97)}
+.lpk-fab .fi{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;
+  background:radial-gradient(circle at 30% 25%,#5EE7B2,#0E9F6E 70%);color:#04120E}
+.lpk-fab .fn{display:flex;flex-direction:column;line-height:1.1;text-align:left}
+.lpk-fab .fn b{font-size:12px}
+.lpk-fab .fn i{font-style:normal;font-size:9.5px;font-weight:700;color:#9FE9C9}
+.lpk-fab .fdot{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 8px #34D399}
+body.lpk-open .lpk-fab{display:none}
+@media(max-width:900px){
+  .lpk{padding:0}
+  .lpk-win{width:100%;height:100%;max-height:100vh;border-radius:0;border:0}
+  .lpk-fab{right:12px;bottom:calc(146px + env(safe-area-inset-bottom));padding:7px 11px 7px 7px}
+  .lpk-fab .fn{display:none}
+  .lpk-fab .fi{width:28px;height:28px;font-size:15px}
+  .lpk-bub{max-width:88%}
+}
+
+/* 눈편한 그린 스킨 — 머리띠만 짙은 숲색으로 */
+html[data-skin="green"] .lpk-hd{background:linear-gradient(135deg,#08170F,#0F2C1F 62%,#0B2417);border-bottom-color:rgba(52,211,153,.5)}
+html[data-skin="green"] .lpk-logo{border-color:rgba(52,211,153,.7)}
+html[data-skin="green"] .lpk-bh{background:linear-gradient(135deg,#0B1F15,#1C3A26 60%,#12291A);border-bottom-color:rgba(52,211,153,.55)}
+html[data-skin="green"] .lpk-bh b{color:#DFF7EA}
+html[data-skin="green"] .lpk-bh small{color:#9FD9BC}
+html[data-skin="green"] .lpk-row.me .lpk-bub{background:linear-gradient(135deg,#12A876,#0B7A55)}
+
+/* 좁은 PC(1200 이하) — 헤더 버튼 글자 숨김 */
+@media(max-width:1240px){ .lpkbtn .vl{display:none} .lpkbtn{padding:0 10px} }
+@media(prefers-reduced-motion:reduce){ .lpk-win,.lpk-mask{animation:none} .lpk-typing span{animation:none} }

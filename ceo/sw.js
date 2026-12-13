@@ -4,7 +4,7 @@
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v97';
+const CACHE = 'llano-ceo-v98';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -40,6 +40,9 @@ const SHELL = [
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
   '/ceo/cockpit.css?v23',
   '/ceo/cockpit.js?v20',
+  /* 2026-12-13 🤖 라노 자체 AI 비서실 — 피클형 대화·영구 교육·부서 지휘 */
+  '/ceo/llano_pickle.js?v=1',
+  '/ceo/llano_pickle.css?v=1',
   /* 2026-12-13 🌿 화면 색 전환 — 사파이어(기본) ↔ 눈편한 그린 스킨 두 장 */
   '/ceo/skin-green-base.css?v1',
   '/ceo/cockpit-green.css?v2',

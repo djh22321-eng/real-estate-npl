@@ -1166,8 +1166,8 @@
             '<b>🎙️ 비서 호출</b><small>화면 비서 ‘자연’ 등장</small></button>' +
           '<button type="button" class="og-act-btn" data-jyact="brain">' +
             '<b>🧠 세이지 두뇌 연결</b><small>AI 통제 두뇌 센터 즉시 열기</small></button>' +
-          '<a class="og-act-btn act-pickle" href="pickle://" data-jyact="pickle">' +
-            '<b>💬 피클 대화창으로 가기</b><small>피클 앱 대화창으로 전환</small></a>' +
+          '<button type="button" class="og-act-btn act-pickle" data-jyact="pickle">' +
+            '<b>💬 라노 자체 비서실 열기</b><small>피클형 대화 · 영구 교육 · 부서 지휘</small></button>' +
         '</div>' +
         '<div class="og-jycols">' +
           '<div class="og-jycol">' +
@@ -1229,10 +1229,12 @@
       return;
     }
     if (k === 'pickle'){
-      /* 앱이 있으면 그대로 열리고, 없는 PC에서도 화면이 유지된 채 안내가 남습니다.
-         앵커의 href="pickle://" 를 살려 두어 모바일에서 사용자 제스처가 유지됩니다. */
-      toast('피클 앱 대화창으로 연결합니다');
-      try { window.location.href = 'pickle://'; } catch (e3) {}
+      /* 2026-12-13 — 피클 앱 대신, 관제실 안의 「라노 자체 AI 비서실」을 엽니다.
+         (피클형 대화 + 영구 교육 + 부서 지휘 · llano_pickle.js) */
+      try {
+        if (window.LLANO_PICKLE && window.LLANO_PICKLE.open) { window.LLANO_PICKLE.open(); toast('라노 자체 비서실을 엽니다 — 말로 시키거나 가르치세요'); }
+        else { toast('비서실을 아직 불러오는 중입니다 — 잠시 뒤 다시 눌러 주세요'); }
+      } catch (e3) { toast('비서실을 열지 못했습니다'); }
       return;
     }
   }
