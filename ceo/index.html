@@ -12208,8 +12208,10 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     return {
       on: !!V.on, connecting: !!V.connecting, mode: V.mode || '',
       pc: V.pc ? V.pc.connectionState : '', dc: V.dc ? V.dc.readyState : '',
-      tools: (V_TOOLS || []).length, latency: V.lastSound || 0,
-      latencies: (V.lat || []).slice(-10), errors: (V.errors || []).slice(-5),
+      tools: (V_TOOLS || []).length, toolsSeen: V.toolsSeen || 0,
+      voiceSeen: V.sessVoice || '', vadSeen: V.sessVad ? V.sessVad.type : '',
+      calls: (V.calls || []).slice(-10),
+      latency: V.lastSound || 0, latencies: (V.lat || []).slice(-10), errors: (V.errors || []).slice(-5),
       token: V.token ? 'ek_…' : ''
     };
   };
@@ -12351,6 +12353,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     vClearLog();
     vSetStatus('conn', '연결 중…', '음성 비서를 깨우고 있어요');
     var body = { site:'ceo', plan:'admin', name:'임동호', noGreet:true, contextText: voiceContext() };
+    try { var _rt = (location.search.match(/[?&]rt=([a-z]+)/) || [])[1]; if (_rt) body.turn = _rt; } catch (e9){}
     var RH = { 'Content-Type':'application/json' };
     try { var _ah = adminH(); Object.keys(_ah).forEach(function(k){ if (_ah[k]) RH[k] = _ah[k]; }); } catch (e0){}
     vFetch(API + '/ceo/realtime-session', { method:'POST', headers: RH, body:JSON.stringify(body), cache:'no-store', credentials:'omit' }, 15000)
@@ -12664,7 +12667,20 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
 
   function vEvent(ev){
     var t = ev && ev.type; if (!t) return;
-    if (t === 'session.updated'){ if (!V.greeted){ V.greeted = true; vGreet(); } return; }
+    if (t === 'session.updated'){
+      try {
+        V.toolsSeen = ((ev.session && ev.session.tools) || []).length;
+        V.sessVoice = (ev.session && ev.session.audio && ev.session.audio.output && ev.session.audio.output.voice) || '';
+        V.sessVad = (ev.session && ev.session.audio && ev.session.audio.input && ev.session.audio.input.turn_detection) || null;
+      } catch (e){}
+      /* 도구가 세션에 안 붙었으면 한 번 더 — 말로 시키면 화면이 움직여야 합니다 */
+      if (!V.greeted && (!V.toolsSeen || V.toolsSeen < 5)){
+        try { vConfigure(); } catch (e2){}
+        V._reconf = (V._reconf || 0) + 1;
+      }
+      if (!V.greeted){ V.greeted = true; vGreet(); }
+      return;
+    }
     if (t === 'error'){ vLog('sys', '오류: ' + String((ev.error && (ev.error.message || ev.error.code)) || '')); return; }
     if (t === 'input_audio_buffer.speech_started'){ try { EL.stop(); } catch (e){} autoCancel(); vSetStatus('lis', '듣는 중…', '말하세요'); return; }
     if (t === 'input_audio_buffer.speech_stopped'){
@@ -12709,6 +12725,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       return;
     }
     if (t === 'response.function_call_arguments.done'){
+      try { V.calls = (V.calls || []).concat([{ name: ev.name, args: String(ev.arguments || '').slice(0, 120), t: Date.now() }]).slice(-20); } catch (e){}
       vRunTool(ev.name, ev.arguments, ev.call_id);
       return;
     }
