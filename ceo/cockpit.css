@@ -487,6 +487,59 @@ html.cpk .kv span{color:var(--ck-cy)}
 html.cpk .bar,html.cpk .gtrack{background:#062028}
 html.cpk .progress i,html.cpk .pbar i{background:linear-gradient(90deg,#48E0B2,#FFD56B)}
 
+/* ── 3사 통합 매출 카드·차량·메모·이벤트 통계 (원래 흰 바탕 규칙 덮기) ── */
+html.cpk .hubcard,html.cpk .carcard,html.cpk .memocard{
+  background:linear-gradient(165deg,#0C2632 0%,#071A23 46%,#04121A 100%) !important;
+  border:1.4px solid rgba(63,175,204,.5) !important;color:#EAFBFF;}
+html.cpk .hubcard{box-shadow:0 0 0 1.2px rgba(79,227,255,.18),0 18px 34px -26px #000 !important}
+html.cpk .ht{background:linear-gradient(180deg,#0E2E3B,#061520 70%,#04121A) !important;
+  border:1.2px solid rgba(63,175,204,.55) !important;box-shadow:inset 0 1px 0 rgba(168,236,255,.28)}
+html.cpk .ht b{color:#A9EBFF !important}
+html.cpk .ht>span{color:#fff !important;text-shadow:0 0 18px rgba(124,232,255,.4)}
+html.cpk .ht>i{color:#9BD8EA !important}
+html.cpk .ht.a{background:linear-gradient(160deg,#153021,#0B2A22 60%,#071C18) !important;border:1.3px solid rgba(255,213,107,.5) !important}
+html.cpk .ht.a>span{color:var(--ck-gold) !important}
+html.cpk .ht.b>span{color:#9BFFD8 !important}
+html.cpk .ht.c>span{color:#9FE8FF !important}
+html.cpk .hbz{background:linear-gradient(180deg,#0B2530,#04121A) !important;border:1.2px solid rgba(63,175,204,.5) !important}
+html.cpk .hbz .ic{background:linear-gradient(160deg,#1C4B57,#0B2A34) !important}
+html.cpk .hbz b{color:#9BD8EA !important}
+html.cpk .hbz span{color:#fff !important}
+html.cpk .hbz i{color:#8FB9C8 !important}
+html.cpk .hubfh{border-top:1px solid rgba(44,107,126,.5) !important}
+html.cpk .hubfh b{color:#fff !important}
+html.cpk .hubfh span{color:#8FB9C8 !important}
+html.cpk .hubfeed{background:linear-gradient(180deg,#061520,#04121A) !important;border:1.2px solid rgba(44,107,126,.6) !important}
+html.cpk .hfr{border-radius:9px}
+html.cpk .hfr+.hfr{border-top:1px solid rgba(44,107,126,.45) !important}
+html.cpk .hfr:hover{background:rgba(124,232,255,.08) !important}
+html.cpk .hfr .who{color:#fff !important}
+html.cpk .hfr .who em{color:#8FB9C8 !important}
+html.cpk .hfr .amt{color:#FFE9AE !important}
+html.cpk .hfr .tm{color:#7FA9B8 !important}
+html.cpk .hfr .tag.l{background:rgba(124,232,255,.14) !important;color:#9FE8FF !important;border:1px solid rgba(124,232,255,.4) !important}
+html.cpk .hfr .tag.s{background:rgba(255,143,208,.14) !important;color:#FFB8E4 !important;border:1px solid rgba(255,143,208,.4) !important}
+html.cpk .hfr .tag.m{background:rgba(123,255,196,.14) !important;color:#9BFFD8 !important;border:1px solid rgba(123,255,196,.4) !important}
+html.cpk .hfr .st{background:rgba(124,232,255,.12) !important;color:#CFEFFF !important}
+html.cpk .hfr .st.ok{background:rgba(123,255,196,.16) !important;color:#9BFFD8 !important}
+html.cpk .hfr .st.wait{background:rgba(255,213,107,.16) !important;color:#FFE9AE !important}
+html.cpk .hfr .st.no{background:rgba(255,138,138,.16) !important;color:#FFC9C9 !important}
+html.cpk .carst{background:rgba(123,255,196,.12) !important;border:1px solid rgba(123,255,196,.45) !important;color:#CFFFE6 !important}
+html.cpk .carst i{background:#41F5A4;box-shadow:0 0 9px #41F5A4 !important}
+html.cpk .ct.nav,html.cpk .ct.phone,html.cpk .ct.find,html.cpk .ct.music{
+  background:linear-gradient(180deg,#123542,#04121A) !important;border:0 !important}
+html.cpk .ct b{color:#fff !important}
+html.cpk .ct i{color:#9BD8EA !important}
+html.cpk .ph.empty{background:repeating-linear-gradient(135deg,rgba(124,232,255,.05),rgba(124,232,255,.05) 7px,rgba(124,232,255,.02) 7px,rgba(124,232,255,.02) 14px) !important;color:#8FB9C8 !important}
+html.cpk .ph.empty b{color:#8FB9C8 !important}
+html.cpk .phform input{background:#04121A !important;color:#fff !important;border:1.4px solid #2C6B7E !important}
+html.cpk .estats{background:rgba(44,107,126,.5) !important;border-color:rgba(44,107,126,.6) !important}
+html.cpk .estat{background:linear-gradient(180deg,#0A2330,#04121A) !important}
+html.cpk .estat .t b{color:#8FB9C8 !important}
+html.cpk .estat .t span{color:#EAFBFF !important}
+html.cpk .estat .t span.gold{color:var(--ck-gold) !important}
+html.cpk .memoline input{background:#04121A !important}
+
 /* ══════════ 8. 뷰별 — 첫 화면 카드들 ══════════ */
 html.cpk #d3hero{display:none}
 html.cpk .d3hero{display:none}
