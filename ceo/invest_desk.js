@@ -336,6 +336,7 @@
     var rf = $('idkRefresh');
     if (S.tab === 'crypto') { if (rf) { rf.disabled = !!S.c.loading; rf.textContent = S.c.loading ? '⏳ 업비트·빗썸 전 종목 스캔 중…' : '🔄 지금 다시 스캔'; } }
     else if (S.tab === 'stocks') { if (rf) { rf.disabled = !!S.s.loading; rf.textContent = S.s.loading ? '⏳ 장전 후보 계산 중…' : '🔄 지금 다시 스캔'; } }
+    else if (S.tab === 'view') { if (rf) { rf.disabled = false; rf.textContent = '🔄 차트 새로고침'; } }
     else if (rf) { rf.disabled = !!S.loading; rf.textContent = S.loading ? '⏳ 실측 시세 받는 중…' : '🔄 최신 시세 다시 분석'; }
 
     if (S.tab === 'crypto') return renderCrypto();
