@@ -26,7 +26,7 @@
 @media (max-width: 720px) { .idk-top .lbl { display: none; } .idk-tab { height: 28px; padding: 0 10px; font-size: 12px; } }
 
 /* ── 모달 ── */
-.idk-wrap { position: fixed; inset: 0; z-index: 1400; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.idk-wrap { position: fixed; inset: 0; z-index: 2147482500; display: flex; align-items: center; justify-content: center; padding: 18px; }
 .idk-wrap[hidden] { display: none !important; }
 .idk-bd { position: absolute; inset: 0; background: rgba(3, 10, 22, .74); backdrop-filter: blur(3px); }
 .idk-modal {
@@ -210,7 +210,7 @@ html[data-skin="green"] .idk-ft { border-top-color: rgba(133, 246, 191, .2); bac
 
 .idk-toast {
   position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
-  z-index: 1500; padding: 10px 16px; border-radius: 999px;
+  z-index: 2147482600; padding: 10px 16px; border-radius: 999px;
   background: rgba(8, 22, 39, .96); border: 1px solid rgba(255, 213, 107, .6);
   color: #FFF7DC; font-size: 12.5px; font-weight: 900; box-shadow: 0 12px 30px -14px #000;
   opacity: 0; pointer-events: none; transition: opacity .18s;
