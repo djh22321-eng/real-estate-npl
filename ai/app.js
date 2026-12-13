@@ -809,7 +809,6 @@
     box.addEventListener('click', function (e) {
       if (e.target === box || e.target === stage) closeLightbox();
     });
-    stage.addEventListener('dblclick', function (e) { e.preventDefault(); lbToggleZoom(e.clientX, e.clientY); });
     stage.addEventListener('wheel', function (e) {
       e.preventDefault();
       LB.scale = lbClamp(LB.scale * (e.deltaY < 0 ? 1.12 : 0.89), 1, 6);
@@ -844,9 +843,9 @@
       stage.classList.remove('drag');
       if (e.touches.length > 0) return;
     });
-    /* 손가락 두 번 탭 — pointerup 으로 받습니다(터치·펜). 확대 버튼과 같은 동작. */
+    /* 두 번 탭/더블클릭 — pointerup 으로 한 곳에서 받습니다(터치·마우스 공통).
+       dblclick 을 같이 두면 터치에서 두 번 토글되어 제자리로 돌아갔습니다(2026-12-14 확인). */
     stage.addEventListener('pointerup', function (e) {
-      if (e.pointerType === 'mouse') return;
       var now = Date.now();
       if (now - LB.lastTap < 340) {
         lbToggleZoom(e.clientX, e.clientY);
