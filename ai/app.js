@@ -1821,24 +1821,29 @@
       }
     }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
   }
-  function oneKeySave() {
+  function oneKeySave(silent) {
     var phone = $('#qlPhone').value || (AUTH && AUTH.phone) || '';
-    var name = ($('#profNick').value || '').trim();
-    if (!name) { toast('이름을 넣어 주세요.'); return; }
-    if (String(phone).replace(/[^0-9]/g, '').length < 10) { toast('휴대폰 번호를 넣어 주세요.'); return; }
-    qlSay('저장하는 중…');
+    var name = (($('#profNick').value || '').trim()) || (AUTH && AUTH.name) || '';
+    if (!name) { if (!silent) toast('이름을 넣어 주세요.'); return; }
+    if (String(phone).replace(/[^0-9]/g, '').length < 10) { if (!silent) toast('휴대폰 번호를 넣어 주세요.'); return; }
+    if (!silent) qlSay('저장하는 중…');
     apiFetch('/ai/user', { action: 'save', name: name, phone: phone, birth: S.profile.birth, memo: S.memo }, 15000).then(function (d) {
       if (d && d.ok) {
         AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
+        try { localStorage.removeItem('ai.syncPending.v1'); } catch (e) {}
         qlSay('✅ ' + (d.phoneMask || '') + ' · 서버에 저장했습니다', true);
-        toast('☎ 다른 기기에서도 번호만 넣으면 불러옵니다');
+        if (!silent) toast('☎ 다른 기기에서도 번호만 넣으면 불러옵니다');
+      } else if (d && d.error === 'SAVE_FAILED') {
+        AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
+        try { localStorage.setItem('ai.syncPending.v1', JSON.stringify({ name: name, phone: phone })); } catch (e) {}
+        qlSay('⚠ 이 기기에는 저장됐습니다. 서버 동기화는 오늘 저장 한도가 차서 내일 아침(09:00)에 자동으로 다시 시도합니다.', false);
       } else if (d) {
         qlSay('⚠ ' + (d.message || '저장하지 못했습니다.'));
       }
     }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
   }
   var qlGoEl = $('#qlGo'); if (qlGoEl) qlGoEl.addEventListener('click', function () { oneKeyLoad(false); });
-  var qlSaveEl = $('#qlSave'); if (qlSaveEl) qlSaveEl.addEventListener('click', oneKeySave);
+  var qlSaveEl = $('#qlSave'); if (qlSaveEl) qlSaveEl.addEventListener('click', function () { oneKeySave(false); });
   var qlPhoneEl = $('#qlPhone');
   if (qlPhoneEl) {
     qlPhoneEl.addEventListener('input', function () {
@@ -1927,6 +1932,11 @@
   if (AUTH && AUTH.name && AUTH.phone) {
     var qp = $('#qlPhone'); if (qp) qp.value = AUTH.phone;
     setTimeout(function () { oneKeyLoad(true); }, 900);
+    /* 오늘 저장 한도로 밀린 서버 저장이 있으면 조용히 한 번 더 시도합니다 */
+    try {
+      var pend = localStorage.getItem('ai.syncPending.v1');
+      if (pend) setTimeout(function () { oneKeySave(true); }, 2600);
+    } catch (e) {}
   }
   if (!S.profile.nick) setTimeout(function () { openProfile(true); }, 500);
   autoGrow();
