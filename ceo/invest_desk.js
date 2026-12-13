@@ -1,11 +1,14 @@
 /* ══════════════════════════════════════════════════════════════════════════
    📈 라노 CEO 관제실 · AI 데일리 투자 전망실 (2026-12-13)
    ─ 투자·자산운용부(팀장 도훈 · 상우 · 아영)의 데일리 전망 화면입니다.
-   ─ 실측 시세·정량 지표는 서버(llano-api)가 야후 파이낸스에서 직접 받아 계산하고,
+   ─ 실측 시세·정량 지표는 서버(llano-api)가 직접 받아 계산하고,
      이 화면은 그 JSON 을 그리기만 합니다. 화면에서 숫자를 만들지 않습니다.
+   ─ 탭 3개
+       ① 📈 오늘의 전망     — 6대 자산 + 오늘의 투자처 (기존)
+       ② 🪙 코인 급등 레이더 — 업비트·빗썸 원화 마켓 전 종목 스캔 + 선제 매수 타점
+       ③ 📊 장전 상승 유망주 — 국내·미국·일본·중국(홍콩) 장전 후보 + 상승 확률
    ─ 여는 곳: ① 상단 메뉴 「📈 투자 전망실」 ② 헤더 「📈 투자 전망」
              ③ 조직도 → 투자·자산운용부 카드/사무실 안의 「AI 데일리 투자 전망실」 버튼
-             (음성 「투자부 사무실 열어」로 연 경우에도 같은 버튼이 붙습니다)
    ─ 관리자 세션 토큰(localStorage ceo.sess.v1)이 있어야 열립니다 — PIN 은 화면에 남기지 않습니다.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -14,7 +17,13 @@
 
   var API = 'https://llano-api.djh22321.workers.dev';
   var ENDPOINT = API + '/ceo/invest-forecast';
-  var S = { data: null, loading: false, err: '', lastTry: 0, timer: null };
+  var SCAN = API + '/ceo/invest-scanner';
+  var S = {
+    tab: 'daily',
+    data: null, loading: false, err: '', lastTry: 0, timer: null,
+    c: { data: null, loading: false, err: '' },     /* 코인 레이더 */
+    s: { data: null, loading: false, err: '' }      /* 장전 유망주 */
+  };
   var ROOT = null;
 
   function $(id) { return document.getElementById(id); }
@@ -49,11 +58,29 @@
     if (a >= 10000) d = 0; else if (a >= 1000) d = 1; else if (a >= 1) d = 2; else d = 4;
     return Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  /* 코인은 0.00001234 처럼 소수점이 길어 따로 표기합니다. */
+  function pxf(v) {
+    if (v == null || !isFinite(v)) return '–';
+    var a = Math.abs(v), d = 2;
+    if (a >= 1000) d = 0; else if (a >= 100) d = 1; else if (a >= 1) d = 2;
+    else if (a >= 0.1) d = 4; else if (a >= 0.01) d = 5; else if (a >= 0.001) d = 6;
+    else if (a >= 0.0001) d = 7; else d = 8;
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function moneyKRW(v) {
+    if (v == null || !isFinite(v)) return '–';
+    if (v >= 1e12) return (v / 1e12).toFixed(1) + '조';
+    if (v >= 1e8) return Math.round(v / 1e8).toLocaleString('ko-KR') + '억';
+    if (v >= 1e4) return Math.round(v / 1e4).toLocaleString('ko-KR') + '만';
+    return Math.round(v).toLocaleString('ko-KR');
+  }
   function px(v, unit) {
     if (v == null || !isFinite(v)) return '–';
     if (unit === '$') return '$' + num(v);
     if (unit === '%') return num(v) + '%';
     if (unit === '원') return num(v) + '원';
+    if (unit === 'KRW') return num(v) + '원';
+    if (unit === 'USD') return '$' + num(v);
     return num(v) + (unit === 'pt' ? 'pt' : (unit ? unit : ''));
   }
   function pct(v, d) {
@@ -62,6 +89,8 @@
   }
   function cls(v) { return v == null ? 'flat' : (v > 0.0001 ? 'up' : (v < -0.0001 ? 'dn' : 'flat')); }
   function dirOf(d) { return d === 'up' ? { t: '▲ 상승', c: 'up' } : (d === 'down' ? { t: '▼ 하락', c: 'dn' } : (d === 'na' ? { t: '· 자료없음', c: 'na' } : { t: '– 중립', c: 'flat' })); }
+  function probCls(p) { return p >= 78 ? 'p-hi' : (p >= 68 ? 'p-mid' : (p >= 58 ? 'p-low' : 'p-watch')); }
+  function curSym(cur) { return cur === 'USD' ? '$' : (cur === 'JPY' ? '¥' : (cur === 'CNY' ? '¥' : (cur === 'HKD' ? 'HK$' : (cur === 'KRW' ? '원' : '')))); }
 
   /* ── 틀 만들기 ───────────────────────────────────────────── */
   function shell() {
@@ -84,6 +113,11 @@
             '<button class="idk-x" id="idkClose" type="button" aria-label="닫기">✕</button>' +
           '</div>' +
         '</header>' +
+        '<div class="idk-tabs" id="idkTabs" role="tablist">' +
+          '<button type="button" class="idk-tb on" data-tab="daily" role="tab">📈 오늘의 전망</button>' +
+          '<button type="button" class="idk-tb" data-tab="crypto" role="tab">🪙 코인 급등 레이더</button>' +
+          '<button type="button" class="idk-tb" data-tab="stocks" role="tab">📊 장전 상승 유망주</button>' +
+        '</div>' +
         '<div class="idk-body" id="idkBody"></div>' +
         '<footer class="idk-ft">' +
           '<button class="idk-b gold" id="idkCopy" type="button">📋 데일리 브리핑 복사</button>' +
@@ -96,7 +130,15 @@
     $('idkBd').addEventListener('click', close);
     $('idkClose').addEventListener('click', close);
     $('idkCopy').addEventListener('click', copyBrief);
-    $('idkRefresh').addEventListener('click', function () { load(true); });
+    $('idkRefresh').addEventListener('click', function () { refresh(); });
+    var tabs = $('idkTabs');
+    if (tabs) {
+      tabs.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('.idk-tb') : null;
+        if (!b) return;
+        setTab(b.getAttribute('data-tab'));
+      });
+    }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && ROOT && !ROOT.hidden) close();
     });
@@ -117,12 +159,34 @@
     t.__t = setTimeout(function () { t.classList.remove('on'); }, 2400);
   }
 
+  /* ── 탭 ─────────────────────────────────────────────────── */
+  function setTab(tab) {
+    if (tab !== 'daily' && tab !== 'crypto' && tab !== 'stocks') tab = 'daily';
+    S.tab = tab;
+    var tabs = $('idkTabs');
+    if (tabs) {
+      var bs = tabs.querySelectorAll('.idk-tb');
+      for (var i = 0; i < bs.length; i++) {
+        bs[i].classList.toggle('on', bs[i].getAttribute('data-tab') === tab);
+      }
+    }
+    var cb = $('idkCopy');
+    if (cb) cb.textContent = tab === 'crypto' ? '📋 코인 레이더 복사' : (tab === 'stocks' ? '📋 장전 브리핑 복사' : '📋 데일리 브리핑 복사');
+    var body = $('idkBody');
+    if (body) body.scrollTop = 0;
+    if (tab === 'crypto' && !S.c.data) loadScan('crypto', false);
+    else if (tab === 'stocks' && !S.s.data) loadScan('stocks', false);
+    render();
+  }
+
   /* ── 열기/닫기 ─────────────────────────────────────────── */
   function open() {
     shell();
     ROOT.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     if (!S.data) load(false);
+    if (S.tab === 'crypto' && !S.c.data) loadScan('crypto', false);
+    if (S.tab === 'stocks' && !S.s.data) loadScan('stocks', false);
     var b = $('idkBody');
     if (b) b.scrollTop = 0;
   }
@@ -131,16 +195,17 @@
     ROOT.hidden = true;
     document.documentElement.style.overflow = '';
   }
+  function refresh() {
+    if (S.tab === 'crypto') loadScan('crypto', true);
+    else if (S.tab === 'stocks') loadScan('stocks', true);
+    else load(true);
+  }
 
-  /* ── 데이터 ───────────────────────────────────────────── */
+  /* ── 데이터 (오늘의 전망) ───────────────────────────────── */
   function load(fresh) {
     if (S.loading) return;
     var h = authH();
-    if (!h) {
-      S.err = 'LOCKED';
-      render();
-      return;
-    }
+    if (!h) { S.err = 'LOCKED'; render(); return; }
     S.loading = true;
     S.err = '';
     S.lastTry = Date.now();
@@ -177,10 +242,54 @@
       });
   }
 
+  /* ── 데이터 (코인 레이더 · 장전 유망주) ─────────────────── */
+  function loadScan(part, fresh) {
+    var slot = (part === 'crypto') ? S.c : S.s;
+    if (slot.loading) return;
+    var h = authH();
+    if (!h) { slot.err = 'LOCKED'; render(); return; }
+    slot.loading = true;
+    slot.err = '';
+    render();
+    var url = SCAN + '?part=' + part + (fresh ? '&fresh=1&t=' + Date.now() : '&t=' + Date.now());
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000); } catch (e) {}
+    fetch(url, { headers: h, cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
+      })
+      .then(function (o) {
+        clearTimeout(timer);
+        var j = o.j || {};
+        var d = (part === 'crypto') ? j.crypto : j.stocks;
+        if (o.status === 200 && j.ok && d) {
+          slot.data = d;
+          slot.err = '';
+        } else if (o.status === 401) {
+          slot.err = 'AUTH';
+        } else if (o.status === 429) {
+          slot.err = 'RATE';
+        } else {
+          slot.err = (j && j.message) ? String(j.message) : ('HTTP ' + o.status);
+        }
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        slot.err = 'NET:' + String((e && e.message) || e).slice(0, 80);
+      })
+      .then(function () {
+        slot.loading = false;
+        render();
+      });
+  }
+
   function copyBrief() {
-    if (!S.data || !S.data.briefing) { toast('아직 브리핑이 없습니다'); return; }
-    var txt = S.data.briefing;
-    var done = function () { toast('데일리 브리핑을 복사했습니다 — 카톡·메모에 붙여 넣으세요'); };
+    var txt = '', label = '브리핑';
+    if (S.tab === 'crypto') { txt = (S.c.data && S.c.data.brief) || ''; label = '코인 레이더'; }
+    else if (S.tab === 'stocks') { txt = (S.s.data && S.s.data.brief) || ''; label = '장전 브리핑'; }
+    else { txt = (S.data && S.data.briefing) || ''; label = '데일리 브리핑'; }
+    if (!txt) { toast('아직 ' + label + '이 없습니다'); return; }
+    var done = function () { toast(label + '을 복사했습니다 — 카톡·메모에 붙여 넣으세요'); };
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(done, function () { fallback(txt, done); });
@@ -206,7 +315,12 @@
     var body = $('idkBody');
     if (!body) return;
     var rf = $('idkRefresh');
-    if (rf) { rf.disabled = !!S.loading; rf.textContent = S.loading ? '⏳ 실측 시세 받는 중…' : '🔄 최신 시세 다시 분석'; }
+    if (S.tab === 'crypto') { if (rf) { rf.disabled = !!S.c.loading; rf.textContent = S.c.loading ? '⏳ 업비트·빗썸 전 종목 스캔 중…' : '🔄 지금 다시 스캔'; } }
+    else if (S.tab === 'stocks') { if (rf) { rf.disabled = !!S.s.loading; rf.textContent = S.s.loading ? '⏳ 장전 후보 계산 중…' : '🔄 지금 다시 스캔'; } }
+    else if (rf) { rf.disabled = !!S.loading; rf.textContent = S.loading ? '⏳ 실측 시세 받는 중…' : '🔄 최신 시세 다시 분석'; }
+
+    if (S.tab === 'crypto') return renderCrypto();
+    if (S.tab === 'stocks') return renderStocks();
 
     if (S.loading && !S.data) {
       body.innerHTML = '<div class="idk-load"><div class="sp"></div>' +
@@ -217,7 +331,7 @@
       return;
     }
     if (S.err && !S.data) {
-      body.innerHTML = errHTML();
+      body.innerHTML = errHTML(S.err, function () { load(false); });
       bindErr();
       return;
     }
@@ -225,7 +339,7 @@
       /* 새로 분석이 실패해도 지난 분석은 그대로 보여 줍니다. */
       var warn = document.createElement('div');
       warn.className = 'idk-err';
-      warn.innerHTML = '<b>새 분석을 받지 못했습니다 — 아래는 직전 분석입니다</b><p>' + esc(errMsg()) + '</p>';
+      warn.innerHTML = '<b>새 분석을 받지 못했습니다 — 아래는 직전 분석입니다</b><p>' + esc(errMsg(S.err)) + '</p>';
       body.innerHTML = warn.outerHTML + bodyHTML(S.data);
       bindErr();
       return;
@@ -235,22 +349,25 @@
     bindErr();
   }
 
-  function errMsg() {
-    if (S.err === 'LOCKED') return '관제실 잠금을 먼저 풀어 주세요 — 잠금을 풀면 세션 토큰으로 바로 열립니다.';
-    if (S.err === 'AUTH') return '관리자 세션이 만료되었습니다. 관제실을 다시 잠갔다가 새 PIN 으로 풀어 주세요.';
-    if (S.err === 'RATE') return '다시 분석은 10분에 6번까지입니다. 잠시 뒤에 눌러 주세요.';
-    if (S.err.indexOf('NET:') === 0) return '네트워크가 끊겼거나 응답이 늦었습니다(' + esc(S.err.slice(4)) + ').';
-    return esc(S.err || '알 수 없는 오류');
+  function errMsg(e) {
+    if (e === 'LOCKED') return '관제실 잠금을 먼저 풀어 주세요 — 잠금을 풀면 세션 토큰으로 바로 열립니다.';
+    if (e === 'AUTH') return '관리자 세션이 만료되었습니다. 관제실을 다시 잠갔다가 새 PIN 으로 풀어 주세요.';
+    if (e === 'RATE') return '다시 분석·다시 스캔은 횟수 제한이 있습니다. 잠시 뒤에 눌러 주세요.';
+    if (String(e).indexOf('NET:') === 0) return '네트워크가 끊겼거나 응답이 늦었습니다(' + esc(String(e).slice(4)) + ').';
+    return esc(e || '알 수 없는 오류');
   }
-  function errHTML() {
-    return '<div class="idk-err"><b>투자 전망을 열지 못했습니다</b><p>' + errMsg() + '</p>' +
+  function errHTML(e, fn) {
+    return '<div class="idk-err"><b>불러오지 못했습니다</b><p>' + errMsg(e) + '</p>' +
       '<button class="idk-b" id="idkRetry" type="button">다시 시도</button></div>';
   }
   function bindErr() {
     var r = $('idkRetry');
-    if (r) r.addEventListener('click', function () { load(false); });
+    if (r) r.addEventListener('click', function () { refresh(); });
   }
 
+  /* ══════════════════════════════════════════════════════════
+     ① 오늘의 전망 (기존 화면)
+     ══════════════════════════════════════════════════════════ */
   function bodyHTML(d) {
     var when = (d.kst || '') + (d.throttled ? ' · 방금 만든 분석' : (d.cached ? ' · 캐시 ' + (d.cacheAgeMin || 0) + '분' : ' · 방금 계산'));
     var at = $('idkAt');
@@ -286,7 +403,6 @@
       '</div></div>';
   }
 
-  /* 유망 투자처의 근거는 실측 수치 칩(why)만 씁니다 — AI 가 원인을 지어내 붙이지 않게 하기 위해서입니다. */
   function aiPickNote(d, i) { return ''; }
 
   function picksHTML(d) {
@@ -385,6 +501,247 @@
     return '<section class="idk-sec"><h3>거시 상관 <small>최근 60일 일간 수익률 상관계수 (-1~+1)</small></h3><div class="idk-macro">' + chips + '</div></section>';
   }
 
+  /* ══════════════════════════════════════════════════════════
+     ② 🪙 코인 급등 레이더
+     ══════════════════════════════════════════════════════════ */
+  function renderCrypto() {
+    var body = $('idkBody');
+    var st = S.c;
+    if (st.loading && !st.data) {
+      body.innerHTML = '<div class="idk-load"><div class="sp"></div>' +
+        '<b>업비트 · 빗썸 원화 마켓 전 종목을 훑고 있습니다</b>' +
+        '<p>① 전 종목 시세·24시간 거래대금·당일 거래대금 배수 스캔 (2~3초)<br>' +
+        '② 거래대금·급등·급락 상위 종목의 200시간봉 정밀 분석 — 이평선·RSI·볼린저·거래대금 급증 배수<br>' +
+        '가짜 숫자를 만들지 않습니다. 시세가 없으면 그 종목은 빠집니다 (10~25초)</p></div>';
+      $('idkAt').textContent = '–';
+      return;
+    }
+    if (st.err && !st.data) { body.innerHTML = errHTML(st.err); bindErr(); return; }
+    var d = st.data;
+    if (!d) { body.innerHTML = '<div class="idk-load"><b>스캔 결과가 없습니다</b></div>'; return; }
+    var when = (d.kst || '') + (d.cached ? ' · 캐시 ' + (d.cacheAgeMin || 0) + '분' : ' · 방금 스캔');
+    if (st.err) when = '⚠ 새 스캔 실패 — 직전 결과 · ' + when;
+    var at = $('idkAt'); if (at) at.textContent = when;
+    var src = $('idkSrc'); if (src) src.textContent = when + ' · ' + (d.source || '실측 시세') + ' · 투자 권유 아님';
+
+    var h = [];
+    h.push(scanBar(d));
+    if (d.timing && d.timing.length) {
+      h.push('<section class="idk-sec"><h3>🎯 선제 매수 타점 — 지금이 상승 초입 <small>상승 확률 순 · 진입 구간·1차 목표·손절</small></h3>' +
+        '<div class="idk-cards">' + d.timing.map(function (c, i) { return coinCard(c, i, true); }).join('') + '</div></section>');
+    } else {
+      h.push('<section class="idk-sec"><h3>🎯 선제 매수 타점</h3><div class="idk-none">지금은 기준을 넘는 타점이 없습니다 — <b>추격 매수보다 관망</b>이 낫습니다. 아래 1시간·1~2일 후보는 계속 지켜보세요.</div></section>');
+    }
+    h.push(coinList('⚡ 1시간 내 급등 모멘텀 TOP 5', '거래대금 3시간 급증 · 1시간/3시간 양전 · 과열 제외', d.fast_1h));
+    h.push(coinList('📅 1~2일 데일리 스윙 TOP 5', '이평선 눌림 지지 · 골든크로스 임박 · RSI 반등 구간', d.swing_1d));
+    if (d.hot && d.hot.length) {
+      h.push('<section class="idk-sec"><h3>🚫 추격 금지 — 이미 많이 오른 종목 <small>30~50% 폭등 뒤 상투 위험</small></h3>' +
+        '<div class="idk-hot">' + d.hot.map(function (c) {
+          return '<span>' + esc(c.name) + ' <b class="up">' + pct(c.chg24, 1) + '</b><em>RSI ' + (c.rsi == null ? '–' : c.rsi.toFixed(0)) + '</em></span>';
+        }).join('') + '</div>' +
+        '<p class="idk-note" style="margin-top:6px">이 종목들은 확률 계산에서 과열 감점을 받아 상위에서 빠졌습니다. 눌림이 온 뒤에 다시 보십시오.</p></section>');
+    }
+    h.push(surgeTable(d));
+    h.push(topsHTML(d));
+    h.push('<p class="idk-note">' + esc(cryptoNote(d)) + '</p>');
+    body.innerHTML = h.join('');
+  }
+
+  function scanBar(d) {
+    var s = d.stats || {};
+    return '<div class="idk-scan">' +
+      '<div><i>업비트</i><b>' + (s.upbit_markets || 0) + '</b><span>원화 마켓</span></div>' +
+      '<div><i>빗썸</i><b>' + (s.bithumb_markets || 0) + '</b><span>원화 마켓</span></div>' +
+      '<div><i>상승</i><b class="up">' + (s.rise || 0) + '</b><span>24h +</span></div>' +
+      '<div><i>하락</i><b class="dn">' + (s.fall || 0) + '</b><span>24h −</span></div>' +
+      '<div><i>정밀 분석</i><b>' + (s.candle_checked || 0) + '</b><span>200시간봉</span></div>' +
+      '</div>';
+  }
+
+  function coinCard(c, i, big) {
+    var ex = c.src === 'upbit' ? '업비트' : '빗썸';
+    var pcls = probCls(c.prob);
+    var entryMid = (c.entryLo != null && c.entryHi != null) ? (c.entryLo + c.entryHi) / 2 : c.price;
+    var toEntry = entryMid ? (entryMid / c.price - 1) * 100 : null;
+    var toT1 = (c.t1 && c.price) ? (c.t1 / c.price - 1) * 100 : null;
+    var toStop = (c.stop && c.price) ? (c.stop / c.price - 1) * 100 : null;
+    var why = (c.why || []).slice(0, big ? 5 : 3).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
+    var basis = (c.basis || []).map(function (b) {
+      return '<span class="' + (b.v < 0 ? 'neg' : '') + '">' + esc(b.k) + ' <b>' + (b.v > 0 ? '+' : '') + b.v + '</b></span>';
+    }).join('');
+    return '<div class="idk-coin' + (big && i === 0 ? ' top1' : '') + '">' +
+      '<div class="ic-hd">' +
+        '<span class="idk-rank">' + (i + 1) + '</span>' +
+        '<span class="nm"><b>' + esc(c.name) + '</b><small>' + ex + ' · ' + esc(c.sym) + ' · 24h <b class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</b></small></span>' +
+        '<span class="idk-prob ' + pcls + '"><i>상승 확률</i><b>' + c.prob + '%</b></span>' +
+      '</div>' +
+      '<div class="ic-px"><b>' + pxf(c.price) + '원</b>' +
+        '<span class="' + cls(c.chg1) + '">1시간 ' + pct(c.chg1, 1) + '</span>' +
+        '<span class="' + cls(c.chg3) + '">3시간 ' + pct(c.chg3, 1) + '</span>' +
+        '<em class="idk-phase">' + esc(c.phase || '') + '</em></div>' +
+      '<div class="ic-kv">' +
+        '<div><span>진입 구간</span><b>' + pxf(c.entryLo) + '~' + pxf(c.entryHi) + '</b><em>지금 대비 ' + pct(toEntry, 1) + '</em></div>' +
+        '<div class="tgt"><span>1차 목표</span><b>' + pxf(c.t1) + '</b><em>' + pct(toT1, 1) + '</em></div>' +
+        '<div class="stop"><span>손절</span><b>' + pxf(c.stop) + '</b><em>' + pct(toStop, 1) + '</em></div>' +
+      '</div>' +
+      '<div class="ic-meta">거래대금 <b>' + moneyKRW(c.vol24h) + '</b> · 3시간 급증 <b>' + mulText(c.surge3) + '</b> · RSI <b>' + (c.rsi == null ? '–' : c.rsi.toFixed(0)) + '</b> · 손익비 <b>' + (c.rr ? c.rr.toFixed(1) + ':1' : '–') + '</b></div>' +
+      (why ? '<div class="idk-why">' + why + '</div>' : '') +
+      (big ? '<details class="ic-basis"><summary>상승 확률 ' + c.prob + '% 계산 근거 (지표 ' + (c.pts == null ? '–' : c.pts) + '/' + (c.ptsMax || 68) + '점)</summary><div>' + basis + '</div></details>' : '') +
+      '<div class="ic-links">' +
+        '<a href="' + esc(c.upbitUrl) + '" target="_blank" rel="noopener">업비트 차트 ↗</a>' +
+        '<a href="' + esc(c.bithumbUrl) + '" target="_blank" rel="noopener">빗썸 차트 ↗</a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function mulText(v) { return (v == null || !isFinite(v)) ? '–' : Number(v).toFixed(1) + '배'; }
+
+  function coinList(title, sub, list) {
+    if (!list || !list.length) {
+      return '<section class="idk-sec"><h3>' + title + ' <small>' + sub + '</small></h3>' +
+        '<div class="idk-none">이번 회차에는 기준을 넘는 종목이 없습니다.</div></section>';
+    }
+    return '<section class="idk-sec"><h3>' + title + ' <small>' + sub + '</small></h3>' +
+      '<div class="idk-cards">' + list.map(function (c, i) { return coinCard(c, i, false); }).join('') + '</div></section>';
+  }
+
+  function surgeTable(d) {
+    var rows = d.surge_watch || [];
+    if (!rows.length) return '';
+    var tr = rows.map(function (r, i) {
+      return '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td class="l nm"><b>' + esc(r.name) + '</b><small>' + esc(r.sym) + ' · ' + (r.src === 'upbit' ? '업비트' : '빗썸') + '</small></td>' +
+        '<td>' + pxf(r.price) + '</td>' +
+        '<td class="' + cls(r.chg24) + '">' + pct(r.chg24, 1) + '</td>' +
+        '<td><b>' + mulText(r.daySurge) + '</b></td>' +
+        '<td>' + moneyKRW(r.vol24) + '</td>' +
+      '</tr>';
+    }).join('');
+    return '<section class="idk-sec"><h3>📊 당일 거래대금 급증 감시 <small>전 종목 스캔 · 시간 보정 배수 (1.0=평소)</small></h3>' +
+      '<div class="idk-tablewrap"><table class="idk-table"><thead><tr>' +
+      '<th>#</th><th class="l">종목</th><th>현재가</th><th>24시간</th><th>당일 배수</th><th>24h 거래대금</th>' +
+      '</tr></thead><tbody>' + tr + '</tbody></table></div></section>';
+  }
+
+  function topsHTML(d) {
+    var mk = function (title, rows) {
+      if (!rows || !rows.length) return '';
+      return '<div class="idk-top-tbl"><h4>' + title + '</h4><div class="idk-tablewrap"><table class="idk-table"><thead><tr>' +
+        '<th class="l">종목</th><th>현재가</th><th>24시간</th><th>거래대금</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr><td class="l nm"><b>' + esc(r.name) + '</b><small>' + esc(r.sym) + '</small></td>' +
+            '<td>' + pxf(r.price) + '</td>' +
+            '<td class="' + cls(r.chg24) + '">' + pct(r.chg24, 1) + '</td>' +
+            '<td>' + moneyKRW(r.vol24) + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    };
+    var a = mk('업비트 거래대금 TOP 10', d.upbit_top);
+    var b = mk('빗썸 거래대금 TOP 10', d.bithumb_top);
+    if (!a && !b) return '';
+    return '<section class="idk-sec"><h3>🏦 거래소별 거래대금 순위 <small>전 종목 ticker 스캔 결과</small></h3><div class="idk-two">' + a + b + '</div></section>';
+  }
+
+  function cryptoNote(d) {
+    var s = d.stats || {};
+    return '스캔 범위: 업비트 원화 ' + (s.upbit_markets || 0) + '종목 · 빗썸 원화 ' + (s.bithumb_markets || 0) + '종목 전수 → ' +
+      (s.candle_checked || 0) + '종목 200시간봉 정밀 분석. ' +
+      '상승 확률은 난수가 아니라 거래대금 급증(20점)·이평선 정배열(8점)·골든크로스(8점)·지지(7점)·RSI(9점)·볼린저(6점)·모멘텀(6점)·유동성(4점) = 68점 만점의 지표 점수를 40~88% 로 옮긴 값입니다. ' +
+      '이미 30% 이상 오른 종목은 감점되고, 거래대금이 평소와 같으면 확률 상한이 묶입니다. ' +
+      '출처: ' + (d.source || '업비트·빗썸 공개 API') + ' · 투자 판단과 주문은 대표님 최종 승인 후에만.';
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ③ 📊 장전 상승 유망주
+     ══════════════════════════════════════════════════════════ */
+  function renderStocks() {
+    var body = $('idkBody');
+    var st = S.s;
+    if (st.loading && !st.data) {
+      body.innerHTML = '<div class="idk-load"><div class="sp"></div>' +
+        '<b>국내·미국·일본·중국(홍콩) 장전 후보를 계산하고 있습니다</b>' +
+        '<p>야후 파이낸스 일봉 6개월로 5·20·60일선, RSI, 볼린저, 5일/20일 거래량 배수, ATR 을 계산합니다<br>가짜 숫자를 만들지 않습니다 (8~20초)</p></div>';
+      $('idkAt').textContent = '–';
+      return;
+    }
+    if (st.err && !st.data) { body.innerHTML = errHTML(st.err); bindErr(); return; }
+    var d = st.data;
+    if (!d) { body.innerHTML = '<div class="idk-load"><b>스캔 결과가 없습니다</b></div>'; return; }
+    var when = (d.kst || '') + (d.cached ? ' · 캐시 ' + (d.cacheAgeMin || 0) + '분' : ' · 방금 계산');
+    if (st.err) when = '⚠ 새 계산 실패 — 직전 결과 · ' + when;
+    var at = $('idkAt'); if (at) at.textContent = when;
+    var src = $('idkSrc'); if (src) src.textContent = when + ' · ' + (d.source || '') + ' · 투자 권유 아님';
+
+    var h = [];
+    h.push('<div class="idk-scan">' + (d.indices || []).map(function (x) {
+      return '<div><i>' + esc(x.name) + '</i><b class="' + cls(x.chg) + '">' + (x.delay ? '지연' : pct(x.chg, 2)) + '</b><span>밤사이</span></div>';
+    }).join('') +
+      '<div><i>후보</i><b>' + (d.count ? d.count.live : 0) + '</b><span>/' + (d.count ? d.count.total : 0) + '종목</span></div>' +
+      '<div><i>기준</i><b style="font-size:12px">' + esc(d.marketOpenState || '') + '</b></div></div>');
+
+    h.push('<section class="idk-sec"><h3>🇰🇷 국내 장전 상승 유망 TOP 3 <small>코스피·코스닥 · 20일선 눌림 지지 · 거래량 증가</small></h3>' +
+      stockCards(d.morning_picks) + '</section>');
+    h.push('<section class="idk-sec"><h3>🌎 해외 상승 유망 (미국·일본·중국) <small>국내 증권사 앱에서 바로 주문 가능한 종목</small></h3>' +
+      stockCards(d.global_picks) + '</section>');
+    var byReg = [['US', '🇺🇸 미국 (나스닥·S&P)'], ['JP', '🇯🇵 일본 (도쿄)'], ['CN', '🇨🇳 중국·홍콩']];
+    var regHTML = byReg.map(function (r) {
+      var rows = (d.all || []).filter(function (c) { return c.region === r[0]; });
+      if (!rows.length) return '';
+      return '<div class="idk-top-tbl"><h4>' + r[1] + '</h4><div class="idk-tablewrap"><table class="idk-table"><thead><tr>' +
+        '<th class="l">종목</th><th>현재가</th><th>등락</th><th>확률</th><th>진입</th><th>1차 목표</th><th>손절</th></tr></thead><tbody>' +
+        rows.map(function (c) {
+          return '<tr><td class="l nm"><b>' + esc(c.name) + '</b><small>' + esc(c.sym) + '</small></td>' +
+            '<td>' + pxf(c.price) + '</td>' +
+            '<td class="' + cls(c.chg) + '">' + pct(c.chg, 2) + '</td>' +
+            '<td><span class="pc ' + probCls(c.prob) + '">' + c.prob + '%</span></td>' +
+            '<td>' + pxf(c.entryLo) + '~' + pxf(c.entryHi) + '</td>' +
+            '<td>' + pxf(c.t1) + '</td>' +
+            '<td>' + pxf(c.stop) + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }).join('');
+    h.push('<section class="idk-sec"><h3>📋 해외 전 종목 후보 <small>상승 확률 · 진입가 · 1차 목표 · 손절</small></h3>' + regHTML + '</section>');
+    h.push('<p class="idk-note">' + esc(stockNote(d)) + '</p>');
+    body.innerHTML = h.join('');
+  }
+
+  function stockCards(list) {
+    if (!list || !list.length) return '<div class="idk-none">이번 회차에는 기준을 넘는 종목이 없습니다.</div>';
+    return '<div class="idk-cards">' + list.map(function (c, i) {
+      var pcls = probCls(c.prob);
+      var why = (c.why || []).slice(0, 4).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
+      var unit = curSym(c.cur);
+      var toEntry = c.price ? ((c.entryLo + c.entryHi) / 2 / c.price - 1) * 100 : null;
+      return '<div class="idk-coin'  + (i === 0 ? ' top1' : '') + '">' +
+        '<div class="ic-hd">' +
+          '<span class="idk-rank">' + (i + 1) + '</span>' +
+          '<span class="nm"><b>' + c.em + ' ' + esc(c.name) + '</b><small>' + esc(c.market) + ' · ' + esc(c.sym) + '</small></span>' +
+          '<span class="idk-prob ' + pcls + '"><i>상승 확률</i><b>' + c.prob + '%</b></span>' +
+        '</div>' +
+        '<div class="ic-px"><b>' + pxf(c.price) + unit + '</b>' +
+          '<span class="' + cls(c.chg) + '">' + pct(c.chg, 2) + '</span>' +
+          '<em class="idk-phase">' + (c.volRatio ? '거래량 ' + c.volRatio.toFixed(2) + '배' : '') + (c.rsi != null ? ' · RSI ' + c.rsi.toFixed(0) : '') + '</em></div>' +
+        '<div class="ic-kv">' +
+          '<div><span>진입 구간</span><b>' + pxf(c.entryLo) + '~' + pxf(c.entryHi) + '</b><em>' + pct(toEntry, 1) + '</em></div>' +
+          '<div class="tgt"><span>1차 목표</span><b>' + pxf(c.t1) + '</b><em>' + pct(c.price ? (c.t1 / c.price - 1) * 100 : null, 1) + '</em></div>' +
+          '<div class="stop"><span>손절</span><b>' + pxf(c.stop) + '</b><em>' + pct(c.price ? (c.stop / c.price - 1) * 100 : null, 1) + '</em></div>' +
+        '</div>' +
+        '<div class="ic-meta">20일선 <b>' + pct(c.distMa20, 1) + '</b> · 5일 <b class="' + cls(c.ret5) + '">' + pct(c.ret5, 1) + '</b> · 손익비 <b>' + (c.rr ? c.rr.toFixed(1) + ':1' : '–') + '</b></div>' +
+        (why ? '<div class="idk-why">' + why + '</div>' : '') +
+        '<details class="ic-basis"><summary>상승 확률 ' + c.prob + '% 계산 근거 (지표 ' + (c.pts == null ? '–' : c.pts) + '/' + (c.ptsMax || 57) + '점)</summary><div>' +
+          (c.basis || []).map(function (b) { return '<span class="' + (b.v < 0 ? 'neg' : '') + '">' + esc(b.k) + ' <b>' + (b.v > 0 ? '+' : '') + b.v + '</b></span>'; }).join('') +
+        '</div></details>' +
+        '<div class="ic-links"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">종목 차트 ↗</a>' +
+          '<a href="' + esc(c.altUrl) + '" target="_blank" rel="noopener">보조 차트 ↗</a></div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function stockNote(d) {
+    return '상승 확률은 일봉 지표 일치율입니다 — 거래량 5일/20일 배수(12점)·5>20>60일선 정배열(10점)·골든크로스 임박(6점)·20일선 눌림 지지(8점)·RSI(9점)·볼린저(6점)·5일 흐름(4점)·양봉(2점) = 57점 만점을 36~88% 로 옮겼습니다. ' +
+      '20일 30% 이상 급등주·볼린저 상단·60일선 대비 -12% 이탈 종목은 감점·제외합니다. ' +
+      '출처: ' + (d.source || 'Yahoo Finance') + ' · 수치는 전일 종가 기준이며 투자 권유가 아닙니다.';
+  }
+
   /* ── 관제실 안에 버튼 끼우기 ───────────────────────────────── */
   function inject() {
     try {
@@ -395,7 +752,7 @@
         b.type = 'button';
         b.className = 'idk-tab';
         b.setAttribute('aria-label', 'AI 데일리 투자 전망실 열기');
-        b.title = '📈 AI 데일리 투자 전망실 — 오늘의 투자처 TOP·6대 자산 전망';
+        b.title = '📈 AI 데일리 투자 전망실 — 오늘의 투자처 TOP·6대 자산 전망·코인 레이더·장전 유망주';
         b.innerHTML = '📈 투자 전망실<span class="dot"></span>';
         b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
         var org = nav.querySelector('[data-tab="org"]');
@@ -439,7 +796,7 @@
       wrap.style.cssText = 'grid-column:1/-1;margin:0 0 10px;padding:10px;border-radius:12px;border:1px solid rgba(255,213,107,.55);background:linear-gradient(180deg,rgba(255,213,107,.16),rgba(255,213,107,.05));display:flex;align-items:center;gap:10px;flex-wrap:wrap';
       wrap.innerHTML = '<span style="font-size:18px">📈</span>' +
         '<span style="flex:1;min-width:160px;font-size:12.5px;font-weight:900;color:#FFF7DC;line-height:1.45">' +
-        'AI 데일리 투자 전망실 — 오늘의 투자처 TOP · 6대 자산 방향</span>';
+        'AI 데일리 투자 전망실 — 오늘의 투자처 TOP · 코인 급등 레이더 · 장전 유망주</span>';
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'idk-tab';
@@ -450,8 +807,6 @@
       body.insertBefore(wrap, body.firstChild);
     } catch (e) {}
   }
-  /* 2026-12-13 — 조직도 카드 클릭은 새 '부서 도킹 우주 사무실'(#cpkDock)로 열립니다.
-     그 방 오른쪽 사이드(#cpkSide) 맨 위에 「📈 AI 데일리 투자 전망실」 버튼을 붙입니다. */
   function dockHook() {
     var side = document.getElementById('cpkSide');
     var room = document.getElementById('cpkRoom');
@@ -488,7 +843,7 @@
           var wrap = document.createElement('div');
           wrap.className = 'idk-sidebtn';
           wrap.innerHTML = '<button type="button" class="idk-sidego" aria-label="AI 데일리 투자 전망실 열기">' +
-            '<b>📈 AI 데일리 투자 전망실</b><span>오늘의 투자처 TOP · 6대 자산 전망</span></button>';
+            '<b>📈 AI 데일리 투자 전망실</b><span>오늘의 투자처 · 코인 레이더 · 장전 유망주</span></button>';
           wrap.querySelector('button').addEventListener('click', function (e) {
             e.preventDefault(); e.stopPropagation(); open();
           });
@@ -496,7 +851,6 @@
         }
         return;
       }
-      /* 폰처럼 오른쪽 사이드가 숨는 화면 — 사무실 위에 떠 있는 버튼으로 */
       if (side && side.querySelector('.idk-sidebtn')) side.querySelector('.idk-sidebtn').remove();
       if (dock && !dock.querySelector('.idk-dockfab')) {
         var fb = document.createElement('button');
@@ -520,7 +874,6 @@
     }, 500);
   }
 
-  /* 음성 「투자부 사무실 열어」·카드 클릭 모두 같은 #ogDet 로 그려집니다. */
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
@@ -534,7 +887,6 @@
     shell();
     inject();
     watchOrg();
-    /* 관제실이 늦게 그려지는 경우(잠금 해제 뒤)에도 버튼이 붙도록 몇 번 더 시도합니다. */
     var n = 0;
     var t = setInterval(function () { n++; inject(); if (n > 40) clearInterval(t); }, 750);
     try {
@@ -544,5 +896,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.__llanoInvestDesk = { open: open, close: close, load: load, inject: inject, state: S, _render: render };
+  window.__llanoInvestDesk = { open: open, close: close, load: load, loadScan: loadScan, setTab: setTab, inject: inject, state: S, _render: render };
 })();
