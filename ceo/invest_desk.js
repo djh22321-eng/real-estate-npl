@@ -562,6 +562,8 @@
       .then(function () { r.loading = false; paintRadar(); });
   }
 
+  function cut(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '…' : s; }
+
   function paintRadar() {
     var box = $('idkRadar');
     if (!box) return;
@@ -574,10 +576,10 @@
     var moodTxt = d.mood === 'risk_on' ? '🟢 위험 선호' : (d.mood === 'risk_off' ? '🔴 위험 회피' : '🟡 중립');
     var items = [];
     (d.green || []).slice(0, 2).forEach(function (g) {
-      items.push('<span class="rd-it g" title="' + esc(g.t) + '">🟢 ' + esc(g.t) + '<i>' + esc(g.ago || '') + '</i></span>');
+      items.push('<span class="rd-it g" title="' + esc(g.t) + '">🟢 ' + esc(cut(g.t, 32)) + '<i>' + esc(g.ago || '') + '</i></span>');
     });
     (d.red || []).slice(0, 2).forEach(function (g) {
-      items.push('<span class="rd-it r" title="' + esc(g.t) + '">🔴 ' + esc(g.t) + '<i>' + esc(g.ago || '') + '</i></span>');
+      items.push('<span class="rd-it r" title="' + esc(g.t) + '">🔴 ' + esc(cut(g.t, 32)) + '<i>' + esc(g.ago || '') + '</i></span>');
     });
     /* 급등·급락은 한 칸에 — 띠에는 핵심 5건까지만 (나머지는 종목 탭에서) */
     var mv = d.movers || {};
