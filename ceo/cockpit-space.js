@@ -399,12 +399,14 @@
   var lanes = { L: null, R: null };
   var stars = [], bodies = [];
   var t0 = 0, tPrev = 0, raf = 0, visible = true, dimmed = false;
-  var fpsCap = 1000 / 30;
+  var fpsCap = 1000 / 26;
+  var frameNo = 0;
 
   function pickDPR() {
     var d = window.devicePixelRatio || 1;
-    var area = W * H;
-    var maxD = area > 900000 ? 1.45 : area > 500000 ? 1.7 : 2;
+    /* 저사양 배려 — 캔버스 픽셀 예산(약 150만)을 넘지 않게 배율을 낮춥니다 */
+    var budget = 1500000;
+    var maxD = Math.sqrt(budget / Math.max(1, W * H));
     return Math.max(1, Math.min(d, maxD));
   }
 
@@ -442,6 +444,18 @@
         ampX: lane.w * s.dx, ampY: H * s.dy,
         ph: s.ph, sp: s.sp, a: s.a
       });
+    });
+    bodies.forEach(function (b) {
+      if (b.r >= 40 && !b.s.glow) {
+        var gs = 128, gc = cv(gs, gs), gx = gc.getContext('2d');
+        var gg = gx.createRadialGradient(gs / 2, gs / 2, gs * 0.36, gs / 2, gs / 2, gs * 0.5);
+        gg.addColorStop(0, 'rgba(150,205,255,0.16)');
+        gg.addColorStop(0.6, 'rgba(130,190,255,0.07)');
+        gg.addColorStop(1, 'rgba(120,180,255,0)');
+        gx.fillStyle = gg; gx.fillRect(0, 0, gs, gs);
+        b.glow = gc;
+        b.glowMix = true;
+      }
     });
     bodies.forEach(function (b) { try { b.tex = b.s.tex(b.s.k === 'sun' || b.s.k === 'saturn' ? 512 : b.s.k === 'earth' || b.s.k === 'jupiter' ? 512 : 320); } catch (e) {} });
   }
@@ -483,17 +497,28 @@
     mg.addColorStop(1, 'rgba(150,190,255,0)');
     x.fillStyle = mg; x.fillRect(-bw, -bh * 0.4, bw * 2, bh * 0.8);
     x.restore();
+    var vg = x.createRadialGradient(bw * 0.5, bh * 0.47, 0, bw * 0.5, bh * 0.47, Math.min(bw, bh) * 0.42);
+    vg.addColorStop(0, 'rgba(140,200,255,0.10)');
+    vg.addColorStop(0.5, 'rgba(90,150,220,0.035)');
+    vg.addColorStop(1, 'rgba(60,110,190,0)');
+    x.fillStyle = vg; x.fillRect(0, 0, bw, bh);
     for (var i = 0; i < Math.round(bw * bh / 1500); i++) {
       var sx = rand() * bw, sy = rand() * bh, sr = rand() * 0.8 + 0.2;
       x.fillStyle = 'rgba(' + (200 + rand() * 55 | 0) + ',' + (215 + rand() * 40 | 0) + ',255,' + (0.08 + rand() * 0.4).toFixed(2) + ')';
       x.beginPath(); x.arc(sx, sy, sr, 0, TAU); x.fill();
     }
     x.globalCompositeOperation = 'source-over';
+    /* 성운은 화면 배경으로 한 번만 — 매 프레임 다시 합성하지 않습니다 */
+    try {
+      wrapEl.style.backgroundImage = 'url(' + bg.toDataURL('image/jpeg', 0.78) + ')';
+      wrapEl.style.backgroundSize = W + 'px ' + H + 'px';
+      wrapEl.style.backgroundRepeat = 'no-repeat';
+    } catch (e) {}
   }
 
   /* ── 7. 별(성간 입자) ──────────────────────────────────────────── */
   function makeStars() {
-    var n = Math.round(clamp(W * H / 2100, 70, 380));
+    var n = Math.round(clamp(W * H / 2600, 64, 300));
     stars = [];
     var rand = rng(9001);
     for (var i = 0; i < n; i++) {
@@ -539,13 +564,6 @@
         x2.beginPath(); x2.arc(x1, y1, s.w * 1.2, 0, TAU); x2.fill();
       }
     }
-    var g = x2.createRadialGradient(vx, vy, 0, vx, vy, Math.min(W, H) * 0.32);
-    g.addColorStop(0, 'rgba(140,200,255,0.05)');
-    g.addColorStop(0.5, 'rgba(90,150,220,0.018)');
-    g.addColorStop(1, 'rgba(60,110,190,0)');
-    x2.globalCompositeOperation = 'lighter';
-    x2.fillStyle = g; x2.fillRect(0, 0, W, H);
-    x2.globalCompositeOperation = 'source-over';
   }
 
   function drawBodies(now) {
@@ -566,13 +584,11 @@
       } else {
         x2.drawImage(tex.c, x - size / 2, y - size / 2, size, size);
       }
-      if (!s.glow) {
-        var g = x2.createRadialGradient(x, y, b.r * 1.0, x, y, b.r * 1.9);
-        g.addColorStop(0, 'rgba(150,205,255,' + (0.085 * a).toFixed(3) + ')');
-        g.addColorStop(1, 'rgba(120,180,255,0)');
+      if (!s.glow && b.glow) {
         x2.globalCompositeOperation = 'lighter';
-        x2.fillStyle = g;
-        x2.beginPath(); x2.arc(x, y, b.r * 1.9, 0, TAU); x2.fill();
+        x2.globalAlpha = a * 0.9;
+        x2.drawImage(b.glow, x - b.r * 1.45, y - b.r * 1.45, b.r * 2.9, b.r * 2.9);
+        x2.globalAlpha = 1;
         x2.globalCompositeOperation = 'source-over';
       }
       x2.globalAlpha = 1;
@@ -587,7 +603,6 @@
     tPrev = ts;
     var now = (ts - t0) / 1000;
     x2.clearRect(0, 0, W, H);
-    x2.drawImage(bg, 0, 0, W, H);
     drawStars(dt, now);
     drawBodies(now);
     raf = requestAnimationFrame(frame);
@@ -596,7 +611,6 @@
   function renderOnce() {
     if (!x2) return;
     x2.clearRect(0, 0, W, H);
-    x2.drawImage(bg, 0, 0, W, H);
     drawStars(0.016, 3.2);
     drawBodies(3.2);
   }
@@ -633,9 +647,9 @@
     wrapEl.className = 'cockpit-space';
     wrapEl.id = 'cpkSpace';
     wrapEl.setAttribute('aria-hidden', 'true');
-    bg = doc.createElement('canvas'); bg.className = 'cpk-space-bg';
+    bg = doc.createElement('canvas');          /* 화면에 붙이지 않는 그림판 — 성운을 한 번만 그립니다 */
     canvas = doc.createElement('canvas'); canvas.className = 'cpk-space-cv';
-    wrapEl.appendChild(bg); wrapEl.appendChild(canvas);
+    wrapEl.appendChild(canvas);
     glass.insertBefore(wrapEl, glass.firstChild);
     g2 = bg.getContext('2d');
     x2 = canvas.getContext('2d');

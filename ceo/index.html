@@ -12296,6 +12296,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     var s = { on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false,
               actx:null, an:null, cur:null, buf8:null, onFail:null, onStart:null, doneCb:null,
               gender:'female', voice:'yuna' };
+    /* 2026-12-13 대표님 확정 — 성우는 '유나(yuna)'. 서버 설정에 옛 이름(miri)이 남아 있어도 유나로 보냅니다. */
+    function fixVoice(v){ v = String(v == null ? '' : v).trim(); return (v === '' || v === 'miri' || v === '미리') ? 'yuna' : v; }
     function usable(){ return !!s.on && Date.now() >= s.until; }   /* freeTest 와 무관 — 관제실은 항상 성우 '유나' */
     function ctx(){
       if (s.actx) return s.actx;
@@ -12325,7 +12327,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     function fetchSay(text, gender){
       return fetch(API + '/ai/tts-el', {
         method:'POST', cache:'no-store', headers:{ 'Content-Type':'application/json' },
-        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, voiceId: s.voice, speed: 1.0 })
+        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, voiceId: fixVoice(s.voice), speed: 1.0 })
       }).then(function(res){
         if (!res.ok){
           return res.json().catch(function(){ return {}; }).then(function(j){
@@ -12419,7 +12421,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       onStart: function(fn){ s.onStart = fn; },
       owns: function(){ return usable() && (!!s.gen || !!s.cur || s.queue.length > 0); },
       sayOnce: sayOnce,
-      voice: function(v){ if (v) s.voice = String(v); return s.voice; },
+      voice: function(v){ if (v) s.voice = fixVoice(v); return s.voice; },
       level: function(){
         if (!s.cur || !s.an) return 0;
         if (!s.buf8 || s.buf8.length !== s.an.fftSize) s.buf8 = new Uint8Array(s.an.fftSize);
@@ -17993,10 +17995,10 @@ var BP = (function(){
         if (sv.getAttribute('src') !== vid){ sv.setAttribute('src', vid); sv.load(); }
       } catch (e){}
     }
-    var sw = document.getElementById('vsWho'); if (sw) sw.textContent = p.name + ' · ' + p.voiceName;
+    var sw = document.getElementById('vsWho'); if (sw) sw.textContent = p.name + ' · ' + ((/미리|miri/i.test(String(p.voiceName||p.voice||''))) ? '유나' : (p.voiceName || p.name));
     var ob = document.getElementById('aiOrb');
     if (ob) ob.setAttribute('aria-label', '비서 자연 부르기 · ' + p.name);
-    try { if (window.CEO_TTS && window.CEO_TTS.voice) window.CEO_TTS.voice(p.voice); } catch (e){}
+    try { if (window.CEO_TTS && window.CEO_TTS.voice) window.CEO_TTS.voice(/미리|miri/i.test(String(p.voice||'')) ? 'yuna' : p.voice); } catch (e){}
     if (!quiet) toast(p.name + '(' + p.voiceName + ') 비서로 바꿨습니다');
   }
 
