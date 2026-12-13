@@ -558,7 +558,7 @@
           return '<span><b>' + esc(dispName(c.name, c.sym)) + '</b> ' + pxf(c.price) + '원 <em class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</em> <i>' + c.prob + '%</i></span>';
         }).join('') + '</div></section>');
     }
-    h.push(surgeTable(d));
+    h.push(moversHTML(d));
     h.push(topsHTML(d));
     h.push('<p class="idk-note">' + esc(cryptoNote(d)) + '</p>');
     body.innerHTML = h.join('');
@@ -630,26 +630,26 @@
       '<div class="idk-cards">' + list.map(function (c, i) { return coinCard(c, i, false); }).join('') + '</div></section>';
   }
 
-  function surgeTable(d) {
-    var rows = d.surge_watch || [];
-    if (!rows.length) {
-      return '<section class="idk-sec"><h3>📊 당일 거래대금 급증 감시 <small>전 종목 스캔 · 시간 보정 배수</small></h3>' +
-        '<div class="idk-none">오늘은 거래대금이 평소(24시간 평균)의 <b>1.15배</b>를 넘은 종목이 없습니다 — 급등 초기 신호가 약한 날입니다. 억지로 채우지 않습니다.</div></section>';
-    }
-    var tr = rows.map(function (r, i) {
-      return '<tr>' +
-        '<td>' + (i + 1) + '</td>' +
-        '<td class="l nm"><b>' + esc(dispName(r.name, r.sym)) + '</b><small>· ' + (r.src === 'upbit' ? '업비트' : '빗썸') + '</small></td>' +
-        '<td>' + pxf(r.price) + '</td>' +
-        '<td class="' + cls(r.chg24) + '">' + pct(r.chg24, 1) + '</td>' +
-        '<td><b>' + mulText(r.daySurge) + '</b></td>' +
-        '<td>' + moneyKRW(r.vol24) + '</td>' +
-      '</tr>';
-    }).join('');
-    return '<section class="idk-sec"><h3>📊 당일 거래대금 급증 감시 <small>전 종목 스캔 · 시간 보정 배수 (1.0=평소)</small></h3>' +
-      '<div class="idk-tablewrap"><table class="idk-table"><thead><tr>' +
-      '<th>#</th><th class="l">종목</th><th>현재가</th><th>24시간</th><th>당일 배수</th><th>24h 거래대금</th>' +
-      '</tr></thead><tbody>' + tr + '</tbody></table></div></section>';
+  /* 전 종목 스캔에서 오늘 가장 크게 움직인 종목 — 위/아래 각 5 */
+  function moversHTML(d) {
+    var mv = d.movers || {};
+    var mk = function (title, rows, up) {
+      if (!rows || !rows.length) return '';
+      return '<div class="idk-top-tbl"><h4>' + title + '</h4><div class="idk-tablewrap"><table class="idk-table"><thead><tr>' +
+        '<th class="l">종목</th><th>현재가</th><th>24시간</th><th>거래대금</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr><td class="l nm"><b>' + esc(dispName(r.name, r.sym)) + '</b><small>· ' + (r.src === 'upbit' ? '업비트' : '빗썸') + '</small></td>' +
+            '<td>' + pxf(r.price) + '</td>' +
+            '<td class="' + (up ? 'up' : 'dn') + '">' + pct(r.chg24, 1) + '</td>' +
+            '<td>' + moneyKRW(r.vol24) + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    };
+    var a = mk('🔥 오늘 급등 (전 종목)', mv.up, true);
+    var b = mk('💧 오늘 급락 (전 종목)', mv.down, false);
+    if (!a && !b) return '';
+    return '<section class="idk-sec"><h3>📊 오늘 가장 크게 움직인 종목 <small>업비트·빗썸 전 종목 스캔 · 거래대금 2억 이상</small></h3>' +
+      '<div class="idk-two">' + a + b + '</div>' +
+      '<p class="idk-note" style="margin-top:6px">여기 있는 종목은 <b>이미 움직인</b> 종목입니다 — 위 '+"'선제 매수 타점'"+'은 이렇게 오르기 <b>전</b>에 잡으려는 계산입니다.</p></section>';
   }
 
   function topsHTML(d) {
