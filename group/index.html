@@ -88,6 +88,10 @@ button{font-family:inherit}
   .nav a.cta{margin:12px 0 0;text-align:center}
   .burger{display:block}
 }
+/* 좁은 화면에서는 층 표기의 층수 라벨을 아래 줄로 (긴 영문에서도 깔끔하게) */
+@media(max-width:700px){
+  .mtable .row .fl{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}
+}
 /* 1200px 이하: 언어별 문구가 길어 넘치므로 같은 방식으로 네비를 접습니다 */
 @media(max-width:1200px){
   .nav{position:fixed;inset:66px 0 auto 0;display:none;flex-direction:column;align-items:stretch;gap:0;
