@@ -6,7 +6,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 .apow{
-  position:fixed;right:calc(168px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+  position:fixed;left:calc(24px + env(safe-area-inset-left));right:auto;bottom:calc(20px + env(safe-area-inset-bottom));
   z-index:128;display:none;align-items:center;gap:7px;
   padding:7px 12px 7px 9px;border-radius:99px;cursor:pointer;font:inherit;
   border:1.5px solid rgba(167,243,208,.66);
@@ -30,7 +30,7 @@ body.authed .apow{display:inline-flex}
 
 /* 꺼짐 — 누가 봐도 '꺼진' 색 */
 .apow.off{
-  right:calc(204px + env(safe-area-inset-right));
+  left:calc(24px + env(safe-area-inset-left));right:auto;
   border-color:rgba(255,122,140,.7);
   background:linear-gradient(135deg,rgba(90,20,32,.96),rgba(34,10,16,.98));
   color:#FFC7CF;

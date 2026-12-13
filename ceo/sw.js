@@ -42,13 +42,13 @@ const SHELL = [
   '/ceo/cockpit.js?v20',
   /* 2026-12-13 🤖 라노 자체 AI 비서실 — 피클형 대화·영구 교육·부서 지휘 */
   '/ceo/llano_pickle.js?v=12',
-  '/ceo/llano_pickle.css?v=12',
+  '/ceo/llano_pickle.css?v=22',
   /* 2026-12-13 🛰️ 위성 ↔ 📺 유튜브·TV 전환 (독립 모듈) */
   '/ceo/sat_tv.js?v=6',
   '/ceo/sat_tv.css?v=3',
   /* 2026-12-13 🎙️ 비서 ON/OFF 스위치 (독립 모듈) */
   '/ceo/assist_power.js?v=3',
-  '/ceo/assist_power.css?v=4',
+  '/ceo/assist_power.css?v=5',
   /* 2026-12-13 🌿 화면 색 전환 — 사파이어(기본) ↔ 눈편한 그린 스킨 두 장 */
   '/ceo/skin-green-base.css?v1',
   '/ceo/cockpit-green.css?v2',

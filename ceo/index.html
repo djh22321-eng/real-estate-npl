@@ -5079,14 +5079,14 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 <link rel="stylesheet" id="skinGreenCss" href="./cockpit-green.css?v2" media="not all">
 <!-- 2026-12-13 📈 투자·자산운용부 AI 데일리 투자 전망실 (독립 모듈) -->
 <link rel="stylesheet" href="./invest_desk.css?v=18">
-<link rel="stylesheet" href="./llano_pickle.css?v=12">
+<link rel="stylesheet" href="./llano_pickle.css?v=22">
 <script>/* 저장된 화면 색을 첫 그림 전에 적용 — 그린으로 골라 두었으면 처음부터 초록 함교 */
 try{var _skin=localStorage.getItem('ceo.skin.v1');if(_skin==='green'){document.documentElement.setAttribute('data-skin','green');var _sb=document.getElementById('skinGreenBase'),_sg=document.getElementById('skinGreenCss');if(_sb)_sb.media='all';if(_sg)_sg.media='all';}}catch(e){}</script>
 <!-- 2026-12-13 🎙️ 비서 ON/OFF — 첫 그림 전에 꺼짐 상태를 먼저 반영(아바타 깜빡임 없음) -->
 <script>try{if(localStorage.getItem('ceo.assist.v1')==='0')document.documentElement.setAttribute('data-assist','off');}catch(e){}</script>
 <!-- 2026-12-13 🛰️ 위성 ↔ 📺 유튜브·TV 전환 · 🎙️ 비서 ON/OFF (독립 모듈) -->
 <link rel="stylesheet" href="./sat_tv.css?v=3">
-<link rel="stylesheet" href="./assist_power.css?v=4">
+<link rel="stylesheet" href="./assist_power.css?v=5">
 <!-- 2026-12-13 함교 비서 — 누끼 첫 장면을 미리 받아 두어 부르는 즉시 나타납니다 -->
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_idle.png">
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_talk.png">
@@ -5227,6 +5227,8 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     </div>
     <div class="hbtns">
       <button class="vbtn visionbtn" id="btnVisionTop" type="button" data-act="vision" aria-label="대표 비전 연설 — 영상과 연설문 전문 보기" title="라노 그룹 임동호 대표 글로벌 비전 연설 — 누르면 영상과 연설문 전문이 바로 열립니다">🎬 <span class="vl">대표 비전 연설</span></button>
+      <a class="vbtn" id="btnYtTop" style="background:#cc0000;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="유튜브 바로 열기">▶ <span class="vl">유튜브</span></a>
+      <a class="vbtn" id="btnNfTop" style="background:#e50914;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer" title="넷플릭스 바로 열기">🎬 <span class="vl">넷플릭스</span></a>
       <span class="clock mono" id="clock">--:--:--</span>
       <div class="skintg" id="skinTg" role="group" aria-label="화면 색상 — 사파이어 / 눈편한 그린">
         <button class="sk-b on" type="button" data-skin-pick="sapphire" aria-pressed="true" title="💙 사파이어 — 기본 함교 색" aria-label="사파이어 블루 함교 색"><i>💙</i><span>사파이어</span></button>
@@ -5440,6 +5442,8 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
         <h2>🛰️ 우주 위성 관제</h2>
         <span class="sat-live" id="satLive"><i></i>3D GLOBE</span>
         <span class="sat-hbtns">
+          <a class="sat-btn sm" style="background:#cc0000;color:#fff;text-decoration:none;font-weight:900" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>
+          <a class="sat-btn sm" style="background:#e50914;color:#fff;text-decoration:none;font-weight:900" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer">🎬 넷플릭스</a>
           <button class="sat-btn sm gps" id="satGpsBtn" type="button">📍 내 위치 추적</button>
           <button class="sat-btn sm car" id="satCarBtn" type="button">🛰️ 내 차 추적</button>
           <button class="sat-btn sm" id="satHomeBtn" type="button">🌐 세계 관제 지도</button>
