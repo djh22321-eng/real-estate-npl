@@ -49,7 +49,7 @@
         { n:'나경', r:'실거래·시세' }
       ],
       links:[
-        { ic:'🎬', label:'부동산 시스템 가이드 영상 보기',
+        { ic:'🎬', label:'부동산 시스템 가이드 영상 보기', short:'부동산 시스템 영상 보기',
           note:'구축 · 데이터 · 구동방식 · 향후 업그레이드 (2분 9초 · HD)',
           kind:'video', href:'./assets/video/llano_re_guide_20261214.mp4',
           poster:'./assets/video/llano_re_guide_20261214_poster.jpg' },
@@ -929,6 +929,15 @@
     '</div>';
   }
 
+  /* 부서 카드에서 바로 재생 — links 에 kind:'video' 가 있으면 그 카드 위에 버튼을 답니다 */
+  function cardVideoTag(d){
+    var v = (d.links || []).filter(function(l){ return l.kind === 'video'; })[0];
+    if (!v) return '';
+    return '<span class="og-vlink" data-ogvideo="' + esc(v.href) + '"' +
+      ' data-ogvtitle="' + esc(v.label) + '" data-ogposter="' + esc(v.poster || '') + '"' +
+      ' role="button" tabindex="0">🎬 ' + esc(v.short || v.label) + '</span>';
+  }
+
   function chartHTML(){
     var cards = DEPTS.map(function(d){
       return '<button type="button" class="og-dcard" data-og="' + d.id + '" style="' + tone(d) + '">' +
@@ -942,7 +951,7 @@
             ' data-ogvtitle="라노마켓 구축·운영·향후방안 가이드 (1분 55초)"' +
             ' data-ogposter="./assets/video/llanomarket_guide_20261214_poster.jpg"' +
             ' role="button" tabindex="0">🎬 라노마켓 운영방안 영상 보기</span>'
-          : '') +
+          : cardVideoTag(d)) +
         '<span class="df">' + stateTag(d) +
           '<span class="og-tag dim">규칙 ' + d.rules.length + '</span>' +
           '<span class="og-tag dim">기록 ' + d.logs.length + '</span>' +
