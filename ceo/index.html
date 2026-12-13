@@ -18070,7 +18070,7 @@ var BP = (function(){
     var im = document.getElementById('avPrevImg'); if (im) im.src = aiavImg(p, 'poster');
     var nm = document.getElementById('avPrevName'); if (nm) nm.textContent = p.name;
     var tg = document.getElementById('avPrevTag'); if (tg) tg.textContent = p.tag;
-    var vc = document.getElementById('avPrevVoice'); if (vc) vc.textContent = '목소리 · ' + p.voiceName;
+    var vc = document.getElementById('avPrevVoice'); if (vc) vc.textContent = '목소리 · ' + ((/미리|miri/i.test(String(p.voiceName||p.voice||''))) ? '유나' : (p.voiceName || '유나'));
   }
   function aiavListen(){
     var p = aiavPersona(AIAV.sel); if (!p) return;
