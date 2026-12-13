@@ -29,17 +29,26 @@
     { id: 'hk',     ic: '📈', nm: '한국경제TV',    live: true,  vid: 'VlaCnp1fxI8', hd: 'hkwowtv' },
     { id: 'lofi',   ic: '🎵', nm: '드라이브·힐링', live: true,  vid: '4t4AQ15yj1M', hd: 'LofiGirl' }
   ];
+  /* 방송사 이름을 넣으면 그 채널 생방송을 바로 켭니다. 그 밖의 말은 모두 유튜브 검색으로 갑니다.
+     (2026-12-13 대표님 — "화면에서 바로 유튜브 검색해서 보게". '재즈'처럼 곡·주제어는 채널이 아니라 검색 결과로) */
   var KEYWORDS = [
-    { re: /(ytn|와이티엔)/i, id: 'ytn' },
-    { re: /(연합|yonhap)/i, id: 'yonhap' },
-    { re: /(한경|한국경제|wowtv|와우넷)/i, id: 'hk' },
-    { re: /(라노|llano|비전|연설)/i, id: 'lano' },
-    { re: /(로파이|lofi|힐링|드라이브|음악|재즈|jazz|piano|피아노)/i, id: 'lofi' }
+    { re: /^(ytn|와이티엔)$/i, id: 'ytn' },
+    { re: /^(연합뉴스tv|연합|yonhap)$/i, id: 'yonhap' },
+    { re: /^(한국경제tv|한경|wowtv)$/i, id: 'hk' },
+    { re: /^(라노|llano|라노 비전)$/i, id: 'lano' },
+    { re: /^(드라이브·힐링|로파이|lofi|힐링)$/i, id: 'lofi' }
   ];
+
+  /* 자주 보는 검색어 — 검색 판 안에서 한 번에 누를 수 있습니다 */
+  var SUGGEST = ['오늘 뉴스', '트로트', '재즈', '경제 전망'];
+  var API = 'https://llano-api.djh22321.workers.dev';
 
   var stage = null, card = null, bar = null, tv = null, frame = null, hd = null, foot = null;
   var nowEl = null, input = null, msgEl = null, musicBtn = null, openLink = null, liveBadge = null;
+  var schEl = null;
   var cur = '', open = false, musicPaused = false, built = false;
+  var sSeq = 0, sQ = '', sCount = 0;   /* 검색 판 상태 — 늦게 도착한 옛 응답을 버리는 번호 */
+  var holdSrc = '';                    /* 검색 판을 여는 동안 잠시 멈춰 둔 영상 주소 */
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -180,6 +189,12 @@
       b.addEventListener('click', function () { tvPlay(c.id); });
       hd.appendChild(b);
     });
+    /* 🔍 유튜브 검색 — 새 창으로 나가지 않고 이 TV 화면 안에서 검색합니다 */
+    var bFind = el('button', 'sattv-ch sattv-find', '🔍 유튜브 검색');
+    bFind.type = 'button';
+    bFind.setAttribute('aria-label', '유튜브 검색 — 이 화면 안에서 검색 결과를 봅니다');
+    bFind.addEventListener('click', function () { tvSearch(''); });
+    hd.insertBefore(bFind, hd.firstChild);   /* 폰에서도 스크롤 없이 바로 보이도록 맨 앞 */
     [
       { ic: '▶', nm: '유튜브', url: 'https://www.youtube.com/' },
       { ic: '🎬', nm: '넷플릭스', url: 'https://www.netflix.com/' }
@@ -209,6 +224,14 @@
     msgEl.id = 'satTvMsg';
     msgEl.hidden = true;
     scr.appendChild(msgEl);
+
+    /* 🔍 검색 결과 판 — 영상 위에 겹쳐 뜨고, 카드를 누르면 그 자리에서 재생 */
+    schEl = el('div', 'sattv-search');
+    schEl.id = 'satTvSearch';
+    schEl.hidden = true;
+    schEl.setAttribute('role', 'dialog');
+    schEl.setAttribute('aria-label', '유튜브 검색 결과');
+    scr.appendChild(schEl);
     tv.appendChild(scr);
 
     foot = el('div', 'sattv-foot');
@@ -217,7 +240,7 @@
     input.type = 'search';
     input.autocomplete = 'off';
     input.inputMode = 'search';
-    input.placeholder = '유튜브 링크·영상 ID·채널·검색어를 붙여넣으세요';
+    input.placeholder = '유튜브 링크·영상 ID·채널·검색어를 붙여넣으세요 (검색하면 이 화면에 결과가 뜹니다)';
     input.setAttribute('aria-label', '유튜브 링크·영상 ID·검색어');
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tvInput(); } });
     foot.appendChild(input);
@@ -258,9 +281,11 @@
       }).observe(stage, { attributes: true, attributeFilter: ['class'] });
     } catch (e) {}
 
-    /* 4) ESC — TV 를 켜 두었으면 먼저 TV 부터 닫습니다 */
+    /* 4) ESC — 검색 판이 떠 있으면 그것부터, 아니면 TV 를 닫습니다 */
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && open) { e.stopPropagation(); tvClose(); }
+      if (e.key !== 'Escape') return;
+      if (searchOpen()) { e.stopPropagation(); searchClose(); return; }
+      if (open) { e.stopPropagation(); tvClose(); }
     }, true);
 
     /* 비서 스위치가 켜지거나 꺼지면 TV 안내줄도 바로 맞춥니다 */
@@ -321,6 +346,8 @@
 
   function tvClose() {
     if (!build()) return;
+    if (searchOpen()) searchClose(true);
+    holdSrc = '';
     if (open) {
       /* 즉시 정지 — iframe 주소를 비우면 소리·영상이 바로 끊깁니다 */
       try { frame.src = 'about:blank'; } catch (e) {}
@@ -343,6 +370,8 @@
   /* ── 채널/링크 재생 ────────────────────────────────────────── */
   function tvPlay(id) {
     if (!build()) return;
+    if (searchOpen()) searchClose(true);
+    holdSrc = '';
     var c = chById(id);
     cur = c.id;
     store('ceo.sattv.ch', cur);
@@ -372,7 +401,7 @@
   function tvInput() {
     if (!build() || !input) return;
     var v = String(input.value || '').trim();
-    if (!v) { input.focus(); return; }
+    if (!v) { tvSearch(''); return; }   /* 빈 칸에서 ▶ — 추천 검색어와 함께 검색 판을 엽니다 */
     var p = parseYT(v);
     if (p && p.id) {
       tvPlayRaw(YT + p.id + '?' + Q, '내가 고른 영상', 'https://www.youtube.com/watch?v=' + p.id);
@@ -393,13 +422,171 @@
     for (var i = 0; i < KEYWORDS.length; i++) {
       if (KEYWORDS[i].re.test(v)) { tvPlay(KEYWORDS[i].id); input.value = ''; return; }
     }
-    /* 그 밖에는 유튜브 검색 결과를 새 창으로 */
-    window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(v), '_blank', 'noopener');
+    /* 그 밖의 말은 전부 이 화면 안 유튜브 검색 — 새 창을 열지 않습니다 */
+    tvSearch(v);
+  }
+
+  /* ══ 🔍 화면 안 유튜브 검색 (2026-12-13) ══════════════════════════════
+     서버(llano-api /ai/yt-search)가 유튜브에서 찾은 목록을 받아, 영상 위에 카드로 깝니다.
+     카드를 누르면 같은 iframe 에서 즉시 재생하고 판을 닫습니다. */
+  function searchOpen() { return !!(schEl && !schEl.hidden); }
+  /* 검색 판을 여는 동안 소리가 겹치지 않게, 보던 영상을 잠시 세워 둡니다.
+     close(인자 없음) = 보던 영상으로 복귀 · close(true) = 새 영상/채널로 넘어가므로 복귀 안 함 */
+  function searchHold() {
+    if (!frame || holdSrc) return;
+    var s = String(frame.getAttribute('src') || '');
+    if (!s || s === 'about:blank') return;
+    holdSrc = s;
+    try { frame.src = 'about:blank'; } catch (e) {}
+  }
+  function searchClose(noRestore) {
+    sSeq++;
+    if (!schEl) return;
+    schEl.hidden = true;
+    schEl.innerHTML = '';
+    var back = holdSrc;
+    holdSrc = '';
+    if (!noRestore && back) { try { frame.src = back; } catch (e) {} }
+    if (input) input.blur();
+  }
+
+  function chipRow(activeQ) {
+    var row = el('div', 'stv-chips');
+    var lbl = el('span', 'stv-clbl', '자주 보는 검색어');
+    row.appendChild(lbl);
+    SUGGEST.forEach(function (q) {
+      var b = el('button', 'stv-chip' + (q === activeQ ? ' on' : ''), q);
+      b.type = 'button';
+      b.addEventListener('click', function () { if (input) input.value = q; tvSearch(q); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function tvSearch(q) {
+    if (!build() || !schEl) return;
+    q = String(q || '').trim();
+    if (input) input.value = q;
+    if (!open) tvOpen(cur || 'ytn');
+    searchHold();
+    if (!q) {
+      /* 검색어 없이 열면 — 무엇을 찾을지 안내하고 추천 검색어만 */
+      sSeq++; sQ = ''; sCount = 0;
+      schEl.hidden = false;
+      schEl.innerHTML = '';
+      schEl.appendChild(schHead('🔍 유튜브 검색', '검색어를 넣고 ▶ 재생 · 또는 아래 검색어를 누르세요', true));
+      schEl.appendChild(chipRow(''));
+      var hint = el('div', 'stv-empty', '이 화면 안에서 유튜브를 찾아 바로 재생합니다. 새 창이 열리지 않습니다.');
+      schEl.appendChild(hint);
+      if (input) input.focus();
+      return;
+    }
+    var my = ++sSeq;
+    sQ = q; sCount = 0;
+    schEl.hidden = false;
+    schEl.innerHTML = '';
+    var cntEl;
+    var head = schHead('🔍 ' + q, '검색 중…', true);
+    cntEl = head.querySelector('.stv-scnt');
+    schEl.appendChild(head);
+    var list = el('div', 'stv-slist');
+    schEl.appendChild(list);
+    /* 불러오는 동안 자리 표시 */
+    for (var k = 0; k < 4; k++) list.appendChild(el('div', 'stv-card sk'));
+    schEl.appendChild(chipRow(q));
+
+    fetch(API + '/ai/yt-search?q=' + encodeURIComponent(q) + '&site=ceo&v=3', { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (my !== sSeq) return;              /* 그 사이 다른 검색을 했으면 버립니다 */
+        var vs = (d && d.ok && Array.isArray(d.videos)) ? d.videos.filter(function (v) {
+          return v && /^[\w-]{11}$/.test(String(v.id || ''));
+        }) : [];
+        list.innerHTML = '';
+        if (!vs.length) {
+          if (cntEl) cntEl.textContent = '찾은 영상이 없습니다';
+          var em = el('div', 'stv-empty');
+          em.appendChild(document.createTextNode('“' + q + '”로 찾은 영상이 없습니다. 다른 말로 찾아보시겠어요? '));
+          var a = document.createElement('a');
+          a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+          a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.textContent = '유튜브에서 직접 검색 ↗';
+          em.appendChild(a);
+          list.appendChild(em);
+          return;
+        }
+        sCount = vs.length;
+        if (cntEl) cntEl.textContent = vs.length + '개 · 누르면 바로 재생';
+        vs.forEach(function (v) {
+          list.appendChild(videoCard(v));
+        });
+      })
+      .catch(function () {
+        if (my !== sSeq) return;
+        list.innerHTML = '';
+        if (cntEl) cntEl.textContent = '불러오지 못했습니다';
+        var em = el('div', 'stv-empty');
+        em.appendChild(document.createTextNode('유튜브 검색을 불러오지 못했습니다. '));
+        var a = document.createElement('a');
+        a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = '유튜브에서 직접 검색 ↗';
+        em.appendChild(a);
+        list.appendChild(em);
+      });
+  }
+
+  function schHead(title, note, close) {
+    var h = el('div', 'stv-schd');
+    var b = el('b', 'stv-stitle', title);
+    h.appendChild(b);
+    var n = el('span', 'stv-scnt', note);
+    h.appendChild(n);
+    if (close) {
+      var x = el('button', 'stv-sx', '🔍 검색 결과 닫기');
+      x.type = 'button';
+      x.setAttribute('aria-label', '검색 결과를 닫고 지금 보던 화면으로 돌아갑니다');
+      x.addEventListener('click', function () { searchClose(); });
+      h.appendChild(x);
+    }
+    return h;
+  }
+
+  function videoCard(v) {
+    var b = el('button', 'stv-card');
+    b.type = 'button';
+    b.setAttribute('data-vid', v.id);
+    b.title = v.title + ' — 누르면 이 화면에서 바로 재생';
+    var th = el('span', 'stv-th');
+    var im = document.createElement('img');
+    im.src = v.thumb || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg');
+    im.alt = '';
+    im.loading = 'lazy';
+    im.decoding = 'async';
+    im.referrerPolicy = 'no-referrer';
+    th.appendChild(im);
+    var dur = el('em', 'stv-dur' + (v.dur ? '' : ' live'), v.dur || 'LIVE');
+    th.appendChild(dur);
+    b.appendChild(th);
+    var tx = el('span', 'stv-tx');
+    tx.appendChild(el('b', 'stv-tt', v.title));
+    if (v.channel) tx.appendChild(el('i', 'stv-ch', v.channel));
+    var meta = [];
+    if (v.views) meta.push(String(v.views).replace(/^조회수\s*/, '조회 '));
+    if (v.pub) meta.push(v.pub);
+    if (meta.length) tx.appendChild(el('em', 'stv-mt', meta.join(' · ')));
+    b.appendChild(tx);
+    b.addEventListener('click', function () {
+      tvPlayRaw(YT + v.id + '?' + Q, v.title, 'https://www.youtube.com/watch?v=' + v.id);
+    });
+    return b;
   }
 
   function tvPlayRaw(src, label, watch) {
     if (!build()) return;
     if (!open) tvOpen(cur || 'ytn');
+    if (searchOpen()) searchClose(true);
+    holdSrc = '';
     Array.prototype.forEach.call(hd.querySelectorAll('[data-ch]'), function (b) { b.classList.remove('on'); });
     try { frame.src = src; } catch (e) {}
     if (openLink) openLink.href = watch || 'https://www.youtube.com';
@@ -431,11 +618,16 @@
     close: function () { tvClose(); return true; },
     play: function (id) { tvPlay(id); return true; },
     playUrl: function (u) { tvPlayRaw(u, '직접 주소', u); return true; },
+    search: function (q) { tvSearch(q); return true; },
+    searchClose: function () { searchClose(); return true; },
     state: function () {
       return {
         built: built, open: open, ch: cur,
         src: frame ? String(frame.getAttribute('src') || '') : '',
         music: musicState(), musicPaused: musicPaused,
+        search: { open: searchOpen(), q: sQ, count: sCount,
+                  cards: schEl ? schEl.querySelectorAll('.stv-card[data-vid]').length : 0,
+                  visible: schEl ? !schEl.hidden : false },
         channels: CHANNELS.map(function (c) { return c.id; })
       };
     }

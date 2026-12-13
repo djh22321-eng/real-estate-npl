@@ -4,7 +4,7 @@
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v122';
+const CACHE = 'llano-ceo-v123';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -44,8 +44,8 @@ const SHELL = [
   '/ceo/llano_pickle.js?v=12',
   '/ceo/llano_pickle.css?v=22',
   /* 2026-12-13 🛰️ 위성 ↔ 📺 유튜브·TV 전환 (독립 모듈) */
-  '/ceo/sat_tv.js?v=6',
-  '/ceo/sat_tv.css?v=3',
+  '/ceo/sat_tv.js?v=7',
+  '/ceo/sat_tv.css?v=4',
   /* 2026-12-13 🎙️ 비서 ON/OFF 스위치 (독립 모듈) */
   '/ceo/assist_power.js?v=3',
   '/ceo/assist_power.css?v=5',

@@ -208,3 +208,156 @@ body.sattv-on #satStage.fs > .sattvbar{display:none!important}
 /* 위성 지도·HUD 는 TV 판 아래에서 조용히 (복귀하면 그대로) */
 #satStage.tvmode > *:not(.sattv):not(.sattvbar){visibility:hidden}
 #satStage.tvmode{background:#04070C}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   🔍 화면 안 유튜브 검색 (2026-12-13 대표님 — "새 창 말고 그 화면에서")
+   · 검색어를 넣으면 영상 위에 결과 카드(썸네일·제목·채널·재생시간)가 깔립니다.
+   · 카드를 누르면 판이 닫히고 같은 iframe 에서 즉시 재생합니다.
+   · 사파이어·눈편한 그린 두 테마 모두 --stv-* 토큰으로 색을 맞춥니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 채널줄의 「🔍 유튜브 검색」 칩 — 다른 채널 칩과 구분되게 테두리만 밝게 */
+.sattv-ch.sattv-find{
+  border-color:var(--stv-gold);color:var(--stv-gold);background:rgba(255,213,107,.10);
+}
+.sattv-ch.sattv-find:active{background:rgba(255,213,107,.20)}
+
+/* 판 — 영상 위를 덮는 어두운 유리판 (채널줄 아래에서 시작) */
+.sattv-search{
+  position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;
+  padding:46px 10px 10px;
+  background:linear-gradient(180deg,rgba(3,7,13,.94),rgba(3,7,13,.985) 38%,#03070D);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  -webkit-overflow-scrolling:touch;
+}
+.sattv-search[hidden]{display:none!important}
+
+/* 눈편한 그린 — 판 바탕도 초록 기운으로 맞춥니다 */
+html[data-skin="green"] .sattv-search{
+  background:linear-gradient(180deg,rgba(4,18,12,.95),rgba(4,15,10,.985) 38%,#04120B);
+}
+
+/* 머리줄 — 검색어 · 결과 수 · 닫기 */
+.stv-schd{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;
+  padding:0 2px 9px;
+}
+.stv-stitle{
+  font-size:14px;font-weight:900;letter-spacing:-.02em;color:var(--stv-ink);
+  max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.stv-scnt{font-size:11px;font-weight:800;color:var(--stv-dim)}
+.stv-sx{
+  margin-left:auto;appearance:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+  border:1px solid var(--stv-line);background:var(--stv-chip);color:var(--stv-ink);
+  border-radius:99px;padding:7px 12px;font-size:11.5px;font-weight:900;
+}
+.stv-sx:active{transform:scale(.97)}
+.stv-sx:focus-visible{outline:2px solid var(--stv-on1);outline-offset:2px}
+
+/* 추천 검색어 */
+.stv-chips{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;
+  padding:0 2px 10px;
+}
+.stv-clbl{font-size:10.5px;font-weight:800;color:var(--stv-dim);margin-right:2px}
+.stv-chip{
+  appearance:none;cursor:pointer;font-family:inherit;flex:none;
+  border:1px solid var(--stv-line2);background:var(--stv-chip);color:var(--stv-ink);
+  border-radius:99px;padding:6px 11px;font-size:11.5px;font-weight:900;letter-spacing:-.01em;
+  transition:background .16s,border-color .16s,transform .12s;
+}
+.stv-chip.on{background:var(--stv-chip-on);border-color:var(--stv-on1);color:#fff}
+.stv-chip:active{transform:scale(.97)}
+
+/* 결과 목록 — 폰 2열 / 넓은 화면 3열, 판 안에서 스크롤 */
+.stv-slist{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  padding:2px;align-content:start;
+}
+@media(min-width:720px){ .stv-slist{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} }
+
+.stv-card{
+  appearance:none;cursor:pointer;font-family:inherit;text-align:left;min-width:0;
+  display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;
+  border:1px solid var(--stv-line2);border-radius:11px;
+  background:rgba(255,255,255,.055);color:var(--stv-ink);
+  transition:border-color .16s,background .16s,transform .12s;
+}
+.stv-card:hover{border-color:var(--stv-on1);background:rgba(255,255,255,.09)}
+.stv-card:active{transform:scale(.985)}
+.stv-card:focus-visible{outline:2px solid var(--stv-on1);outline-offset:2px}
+
+/* 썸네일 16:9 + 오른쪽 아래 재생시간 */
+.stv-th{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#0B1220;overflow:hidden}
+.stv-th img{width:100%;height:100%;object-fit:cover;display:block}
+.stv-dur{
+  position:absolute;right:5px;bottom:5px;font-style:normal;
+  font-size:10px;font-weight:900;letter-spacing:.01em;color:#fff;
+  background:rgba(2,6,12,.86);border-radius:4px;padding:1px 5px;
+  box-shadow:0 1px 4px rgba(0,0,0,.5);
+}
+.stv-dur.live{color:#FFD2D7;background:rgba(180,20,42,.88)}
+
+/* 제목·채널·조회·시점 */
+.stv-tx{display:flex;flex-direction:column;gap:2px;padding:7px 8px 8px;min-width:0}
+.stv-tt{
+  font-size:12px;font-weight:900;line-height:1.32;letter-spacing:-.01em;
+  color:var(--stv-ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.stv-tx .stv-ch{
+  font-style:normal;font-size:11px;font-weight:800;color:var(--stv-on1);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.stv-mt{font-style:normal;font-size:10px;font-weight:700;color:var(--stv-dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 안내·빈 결과 */
+.stv-empty{
+  grid-column:1/-1;display:block;padding:16px 12px;border-radius:11px;
+  font-size:12px;font-weight:700;line-height:1.55;color:var(--stv-dim);
+  background:rgba(255,255,255,.04);border:1px dashed var(--stv-line2);
+}
+.stv-empty a{color:var(--stv-gold);font-weight:900;text-decoration:none;white-space:nowrap}
+
+/* 불러오는 동안 자리 표시 */
+.stv-card.sk{pointer-events:none;border-color:rgba(255,255,255,.06)}
+.stv-card.sk::before{
+  content:"";display:block;width:100%;aspect-ratio:16/9;
+  background:linear-gradient(100deg,rgba(255,255,255,.05) 20%,rgba(255,255,255,.13) 40%,rgba(255,255,255,.05) 60%);
+  background-size:220% 100%;animation:stvsh 1.15s linear infinite;
+}
+.stv-card.sk::after{
+  content:"";display:block;height:34px;margin:8px;
+  background:linear-gradient(100deg,rgba(255,255,255,.05) 20%,rgba(255,255,255,.11) 40%,rgba(255,255,255,.05) 60%);
+  background-size:220% 100%;animation:stvsh 1.15s linear infinite;border-radius:5px;
+}
+@keyframes stvsh{0%{background-position:120% 0}100%{background-position:-120% 0}}
+
+/* 폰 — 한 줄에 한 영상(썸네일 왼쪽·글 오른쪽)이 제목을 읽기 좋습니다 */
+@media(max-width:560px){
+  .stv-slist{grid-template-columns:1fr;gap:6px}
+  .stv-card{flex-direction:row;align-items:stretch}
+  .stv-th{width:44%;flex:none;aspect-ratio:16/9}
+  .stv-tx{flex:1;min-width:0;justify-content:center;padding:6px 8px}
+  .stv-tt{font-size:11.5px}
+  .stv-card.sk::before{width:44%;flex:none;height:auto;aspect-ratio:16/9}
+  .stv-card.sk::after{flex:1;height:38px;margin:8px}
+}
+
+/* 좁은 폰 — 글씨·여백을 줄여 2열 유지 */
+@media(max-width:760px){
+  .sattv-search{padding:40px 7px 7px}
+  .stv-stitle{font-size:12.5px;max-width:56%}
+  .stv-sx{padding:6px 10px;font-size:10.5px}
+  .stv-slist{gap:7px}
+  .stv-tt{font-size:11px}
+  .stv-tx{padding:6px 7px 7px}
+}
+@media(max-width:420px){
+  .stv-clbl{display:none}
+  .stv-chip{padding:5px 9px;font-size:10.5px}
+  .sattv-ch.sattv-find{order:6}
+}
