@@ -633,6 +633,14 @@ html.cpk .og-dcard.on{box-shadow:0 0 0 2px #7BFFC4,0 0 30px -8px rgba(92,255,184
 html.cpk .og-dcard .dn b{color:#fff}
 html.cpk .og-dcard .dn small{color:#8FD9EA}
 html.cpk .og-dcard .dm{color:#CFEFFF}
+/* 2026-12-13 이름표 가독성 — 암함교(다크) 테마에서 팀장·담당자 이름이 어두운 남색이라 안 보이던 것을 밝게 */
+html.cpk .og-dcard .dl{color:#BFE3F0}
+html.cpk .og-dcard .dl .nm{color:#EAFBFF}
+html.cpk .og-dcard .dl .rl{color:#9AD4E6}
+html.cpk .og-ltable td{color:#CFEFFF}
+html.cpk .og-ltable td b{color:#FFFFFF}
+html.cpk .og-ltable td .who{color:#9AD4E6}
+html.cpk .og-ltable td.zero{color:#8FB9C8}
 html.cpk .og-ceo,html.cpk .og-jayeon,html.cpk .og-det-card,html.cpk .og-ledger-card,html.cpk .og-flow{
   background:linear-gradient(160deg,rgba(12,34,44,.95),rgba(5,16,22,.98)) !important;
   box-shadow:0 0 0 1.3px rgba(63,175,204,.45),inset 0 1px 0 rgba(159,232,255,.22) !important;border:0 !important}

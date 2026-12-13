@@ -586,6 +586,14 @@ html.cpk .og-dcard.on{box-shadow:0 0 0 2px #7BFFC4,0 0 30px -8px rgba(92,255,184
 html.cpk .og-dcard .dn b{color:#fff}
 html.cpk .og-dcard .dn small{color:#95e4be}
 html.cpk .og-dcard .dm{color:#d2fce8}
+/* 2026-12-13 이름표 가독성 — 다크 그린 테마에서 팀장·담당자 이름이 안 보이던 것을 밝게 */
+html.cpk .og-dcard .dl{color:#bdf4d7}
+html.cpk .og-dcard .dl .nm{color:#EAFFF4}
+html.cpk .og-dcard .dl .rl{color:#8fd8b3}
+html.cpk .og-ltable td{color:#d9fce9}
+html.cpk .og-ltable td b{color:#FFFFFF}
+html.cpk .og-ltable td .who{color:#8fd8b3}
+html.cpk .og-ltable td.zero{color:#93c4ad}
 html.cpk .og-ceo,html.cpk .og-jayeon,html.cpk .og-det-card,html.cpk .og-ledger-card,html.cpk .og-flow{
   background:linear-gradient(160deg,rgba(18,38,29,.95),rgba(8,19,14,.98)) !important;
   box-shadow:0 0 0 1.3px rgba(79,188,136,.45),inset 0 1px 0 rgba(166,248,209,.22) !important;border:0 !important}

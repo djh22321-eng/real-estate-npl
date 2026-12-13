@@ -38,11 +38,11 @@ const SHELL = [
   '/ceo/org_3d.js?v=5',
   '/ceo/org_3d.css?v=5',
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
-  '/ceo/cockpit.css?v22',
+  '/ceo/cockpit.css?v23',
   '/ceo/cockpit.js?v20',
   /* 2026-12-13 🌿 화면 색 전환 — 사파이어(기본) ↔ 눈편한 그린 스킨 두 장 */
   '/ceo/skin-green-base.css?v1',
-  '/ceo/cockpit-green.css?v1',
+  '/ceo/cockpit-green.css?v2',
   /* 2026-12-13 🏢 7개 부서 가상 사무실 실사 + 숏 루프 영상 + 이름표 */
   '/ceo/assets/dept/re.webp','/ceo/assets/dept/sage.webp','/ceo/assets/dept/market.webp',
   '/ceo/assets/dept/promo.webp','/ceo/assets/dept/sec.webp','/ceo/assets/dept/fin.webp',
