@@ -49,13 +49,9 @@ a:hover{text-decoration:underline}
 @media (min-width:900px){ .rail{display:flex} }
 .rail-top{display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px}
-.brand-mark{width:34px;height:34px;border-radius:11px;flex:0 0 auto;
-  background:radial-gradient(120% 120% at 20% 15%, #1a8a64 0%, #0b4a38 70%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), 0 6px 14px -8px rgba(11,74,56,.8);
-  position:relative}
-.brand-mark::after{content:"";position:absolute;inset:9px 9px 10px 9px;border-radius:3px;
-  background:linear-gradient(180deg,#fff 0 46%, #e8c469 46% 60%, #58cf9f 60% 100%);
-  clip-path:polygon(0 0,34% 0,34% 72%,100% 72%,100% 100%,0 100%)}
+.brand-mark{width:38px;height:38px;border-radius:11px;flex:0 0 auto;
+  background:url('/ai/icon-192.png') center/cover no-repeat;
+  box-shadow:0 5px 12px -6px rgba(11,74,56,.75)}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15}
 .brand-txt b{font-size:16px;letter-spacing:-.2px}
 .brand-txt i{font-style:normal;font-size:10.5px;color:var(--ink3);letter-spacing:.12em}
