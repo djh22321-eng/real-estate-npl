@@ -4727,6 +4727,8 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
 .licrow.rev{border-color:#FCA5A5;background:#FFF8F8}
 .licrow.lk{border-color:#F3D9A4;background:#FFFDF7}
 .licrow .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.licrow .h .licno{flex:none;font:900 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#FFFFFF;
+  background:linear-gradient(135deg,#0B1220,#1B3A5C);border-radius:7px;padding:4px 7px;letter-spacing:.02em}
 .licrow .h b{font-size:12.5px;font-weight:900;color:#0B1220;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
 .licrow .h .badge{font-size:9.5px;font-weight:900;border-radius:99px;padding:2px 7px;border:1px solid #A7E3C8;background:#ECFDF5;color:#065F46;white-space:nowrap}
 .licrow .h .badge.lk{border-color:#F3D9A4;background:#FFF7E6;color:#92400E}
@@ -18640,7 +18642,8 @@ var BP = (function(){
       var L = [
         '<!-- ═══════════════════════════════════════════════════════════════════',
         '     LLANO LOCK v1 · 원클릭 보호 설치 (라노 본사 발급)',
-        '       발급번호   : ' + rec.key,
+        '       일련번호   : ' + (rec.sn || '-'),
+        '       암호키     : ' + rec.key,
         '       고객사     : ' + rec.client,
         '       허용 도메인 : ' + hosts.join(' , '),
         '       이용 만기   : ' + (rec.expiresAt || '-'),
@@ -18659,7 +18662,7 @@ var BP = (function(){
         '<script>',
         '/* LLANO LOCK v1 — 인증 · 도메인 잠금 · 변조 감지 · 자폭 보호 코드입니다. 고치면 폐기됩니다. */',
         '(function(){',
-        '  var L={key:"' + rec.key + '",hosts:["' + hosts.join('","') + '"],api:"' + VERIFY + '",client:' + JSON.stringify(rec.client || '') + ',',
+        '  var L={sn:"' + (rec.sn || '') + '",key:"' + rec.key + '",hosts:["' + hosts.join('","') + '"],api:"' + VERIFY + '",client:' + JSON.stringify(rec.client || '') + ',',
         '    theme:"' + (rec.theme || 'llano') + '",expires:"' + (rec.expiresAt || '') + '",badge:' + (useBadge !== false ? 'true' : 'false') + ',sig:"' + sig + '",ver:"1.0"};',
         '  function h(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0;}return x.toString(36);}',
         '  function core(){return "llano-lock|v1|"+L.key+"|"+L.hosts.join(",");}',
@@ -18717,6 +18720,7 @@ var BP = (function(){
       var hosts = (rec.domains || []).join(' · ');
       return '[라노 LLANO · B2B 납품 안내]\n' +
         '고객사: ' + rec.client + '\n' +
+        '일련번호: ' + (rec.sn || '-') + '\n' +
         '전용 암호키: ' + rec.key + '\n' +
         '허용 도메인: ' + hosts + '\n' +
         '이용 만기: ' + (rec.expiresAt || '-') + '\n\n' +
@@ -18766,10 +18770,10 @@ var BP = (function(){
       apiPost('/license/issue', { client: client, domain: domRaw, devHosts: dev, theme: theme, concept: concept, expiresAt: expire })
         .then(function(d){
           var rec = d.license || {};
-          draw(q('#licIssueOut'), '🔑 ' + rec.client + ' · ' + (rec.domains || []).join(', ') + ' 전용 암호키', '발급 완료 · ' + (rec.expiresAt || ''), [
+          draw(q('#licIssueOut'), '🔑 No.' + (rec.no || '-') + ' · ' + rec.client + ' · ' + (rec.domains || []).join(', ') + ' 전용 암호키', '발급 완료 · ' + (rec.expiresAt || ''), [
             { id:'snip', label:'① 원클릭 설치 스니펫 (사이트 </body> 앞에 붙여 넣기)', soft:true, text: buildSnippet(rec, badgeOn) },
             { id:'msg', label:'② 고객사에 그대로 보낼 안내 문구', text: buildMessage(rec) },
-            { id:'key', label:'③ 암호키만', text: rec.key }
+            { id:'key', label:'③ 일련번호 · 암호키', text: (rec.sn || '-') + '  ·  ' + rec.key }
           ]);
           try { q('#licIssueOut').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){}
           if ((d.duplicateDomains || []).length){
@@ -18817,7 +18821,7 @@ var BP = (function(){
         act += '<button type="button" data-licact="snippet" data-key="' + esc(r.key) + '">📋 스니펫</button>';
         act += '<button type="button" data-licact="msg" data-key="' + esc(r.key) + '">💬 전달 문구</button>';
         if (r.status === 'revoked_selfdestruct') act += '<button type="button" data-licact="delete" data-key="' + esc(r.key) + '">기록 삭제</button>';
-        var meta = '<div class="m"><b>' + esc(r.key) + '</b></div>' +
+        var meta = '<div class="m">일련번호 <b>' + esc(r.sn || '–') + '</b> · 암호키 <b>' + esc(r.key) + '</b></div>' +
           '<div class="m">허용 도메인 <b>' + esc((r.domains || []).join(' · ') || '–') + '</b>' + (r.themeLabel ? ' · ' + esc(r.themeLabel) : '') + '</div>' +
           '<div class="m">만기 <b>' + esc(r.expiresAt || '–') + '</b> · 최근 접근 <b>' + esc((r.lastSeen && r.lastSeen.host) || '아직 없음') +
           (r.lastSeen && r.lastSeen.at ? ' (' + esc(whenKst(r.lastSeen.at)) + ')' : '') + '</b> · 인증 ' + esc(String(r.visits || 0)) + '회</div>' +
@@ -18827,7 +18831,7 @@ var BP = (function(){
             : '') +
           (r.status === 'locked' ? '<div class="m" style="color:#92400E">원격 잠금 중 · ' + esc(whenKst(r.lockedAt)) + ' — 그 사이트는 지금 잠금 화면이 뜹니다</div>' : '');
         return '<div class="' + cls + '">' +
-          '<div class="h"><b>' + esc(r.client || '–') + '</b>' + statusBadge(r) +
+          '<div class="h"><span class="licno">No.' + esc(String(r.no || '–')) + '</span><b>' + esc(r.client || '–') + '</b>' + statusBadge(r) +
           (r.alerts ? '<span class="cnt">🚨 경보 ' + esc(String(r.alerts)) + '회</span>' : '') + '</div>' +
           meta + '<div class="act">' + act + '</div></div>';
       }).join('');
@@ -18887,7 +18891,7 @@ var BP = (function(){
       var key = btn.getAttribute('data-key') || '';
       var rec = findRow(key);
       if (act === 'snippet' && rec){
-        draw(q('#licIssueOut'), '📋 ' + (rec.client || key) + ' 설치 스니펫', '발급된 키로 다시 만든 스니펫', [
+        draw(q('#licIssueOut'), '📋 No.' + (rec.no || '-') + ' · ' + (rec.client || key) + ' 설치 스니펫', (rec.sn || '') + ' · 발급된 키로 다시 만든 스니펫', [
           { id:'snip2', label:'① 원클릭 설치 스니펫 (사이트 </body> 앞에 붙여 넣기)', soft:true, text: buildSnippet(rec, true) },
           { id:'msg2', label:'② 고객사에 그대로 보낼 안내 문구', text: buildMessage(rec) }
         ]);
