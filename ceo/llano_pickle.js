@@ -169,7 +169,8 @@
           '<textarea id="lpkText" rows="1" placeholder="자연에게 말하거나 가르치세요"></textarea>' +
           '<button class="lpk-send" id="lpkSend" type="submit">전송</button>' +
         '</form>' +
-        '<div class="lpk-foot">Enter 전송 · Shift+Enter 줄바꿈 · 가르친 내용은 🧠에 영구 저장</div>' +
+        '<div class="lpk-foot"><span class="lpk-fhint">Enter 전송 · Shift+Enter 줄바꿈 · 가르친 내용은 🧠에 영구 저장</span>' +
+          '<button class="lpk-instlink" id="lpkInstall2" type="button" title="휴대폰·PC 홈 화면에 앱으로 설치">📲 어플 다운로드</button></div>' +
         '<div class="lpk-brain" id="lpkBrain" hidden>' +
           '<div class="lpk-bh">' +
             '<span style="font-size:15px">🧠</span>' +
@@ -552,6 +553,7 @@
 
     var cl = $('lpkClose'); if (cl) cl.addEventListener('click', close);
     var inb = $('lpkInstall'); if (inb) inb.addEventListener('click', installApp);
+    var inb2 = $('lpkInstall2'); if (inb2) inb2.addEventListener('click', installApp);
     var bb = $('lpkBrainBtn'); if (bb) bb.addEventListener('click', function () { if (S.brainOpen) closeBrain(); else openBrain(false); });
     var bc = $('lpkBrainClose'); if (bc) bc.addEventListener('click', closeBrain);
     var bs = $('lpkBSave'); if (bs) bs.addEventListener('click', learnAdd);
