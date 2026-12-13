@@ -1354,6 +1354,7 @@ html.cpk .cpk-side .sages .pod .stat.busy{background:#FFD56B}
   html.cpk .cpk-room .holorow{grid-template-columns:1fr 1fr}
   html.cpk .cpk-room .holo:nth-child(3){display:none}
   html.cpk .cpk-room .rhd .st{display:none}
+  html.cpk .cpk-room{align-self:center}
 }
 @media(max-width:900px){
   /* 폰: 사진은 16:9 그대로(잘리지 않게) + 그 아래 한 줄 이름 띠 */
