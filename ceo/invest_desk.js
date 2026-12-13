@@ -251,8 +251,11 @@
   }
 
   function bodyHTML(d) {
+    var when = (d.kst || '') + (d.cached ? ' · 캐시 ' + (d.cacheAgeMin || 0) + '분' : ' · 방금 계산');
     var at = $('idkAt');
-    if (at) at.textContent = (d.kst || '') + (d.cached ? ' · 캐시 ' + (d.cacheAgeMin || 0) + '분' : ' · 방금 계산');
+    if (at) at.textContent = when;
+    var src = $('idkSrc');
+    if (src) src.textContent = when + ' · 실측 시세로 계산 · 투자 권유 아님';
     var h = [];
     h.push(verdictHTML(d));
     h.push(picksHTML(d));
