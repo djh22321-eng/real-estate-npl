@@ -99,6 +99,9 @@
             '<span class="cpk-scan" aria-hidden="true"></span>' +
             '<span class="cpk-refl" aria-hidden="true"></span>' +
 
+            '<div class="cpk-cons l" id="cpkConsL"><div class="chead">함교 콘솔 · 메인 툴</div></div>' +
+            '<div class="cpk-cons r" id="cpkConsR"><div class="chead">함교 콘솔 · 권한·자산</div></div>' +
+
             '<div class="cpk-logo"><span class="glow" aria-hidden="true"></span><div id="cpkLogoBig"></div>' +
               '<span class="pedestal" aria-hidden="true"></span></div>' +
 
@@ -166,6 +169,41 @@
       '</div>';
   }
 
+  function buildCons() {
+    var L = $('#cpkConsL'), R = $('#cpkConsR');
+    if (!L || !R || L.getAttribute('data-b') === '1') return;
+    var LEFT = [['cards', '📇', '전화번호부', '명함 스캔 · 바로 전화', '#b-cards'],
+      ['home', '🛰', '관제', '3사 통합 · LIVE', ''],
+      ['org', '🏢', '조직도', '7개 부서 · 24시간', ''],
+      ['money', '💰', '수익·제작실', '돈 버는 시스템', ''],
+      ['orders', '📋', '주문·접수', '확인 대기', '#b-orders'],
+      ['bookings', '📅', '예약표', '오늘 1:1', '#b-bookings']];
+    var RIGHT = [['vip', '👑', 'VIP 권한', '기간권 · 무제한', '', 1],
+      ['bills', '💳', '고정비·만기', 'D-day 알림', ''],
+      ['receipts', '🧾', '영수증', 'PIN 보관', ''],
+      ['shop', '🛒', '상품', '진열 · 품절 관리', ''],
+      ['vault', '📁', '자료함', '3사 모든 자료', '#b-vault'],
+      ['blueprint', '🧭', '설계도', '시스템 지도', ''],
+      ['links', '🔗', '바로가기', '우리 사이트', '']];
+    function tile(a) {
+      return '<button class="cpk-ct' + (a[5] ? ' gold' : '') + '" type="button" data-cpk-tab="' + a[0] + '">' +
+        '<span class="ic">' + a[1] + '</span><span class="tx"><b>' + a[2] + '</b><i>' + a[3] + '</i></span>' +
+        (a[4] ? '<span class="n" data-ck="' + a[4].slice(1) + '" hidden>0</span>' : '') + '</button>';
+    }
+    L.insertAdjacentHTML('beforeend', LEFT.map(tile).join(''));
+    R.insertAdjacentHTML('beforeend', RIGHT.map(tile).join(''));
+    L.setAttribute('data-b', '1'); R.setAttribute('data-b', '1');
+  }
+  function syncCons() {
+    $$('.cpk-ct .n').forEach(function (n) {
+      var src = $('#' + n.getAttribute('data-ck'));
+      var v = src ? (src.textContent || '').trim() : '';
+      var zero = !v || v === '0';
+      n.hidden = zero;
+      if (!zero) n.textContent = v;
+    });
+  }
+
   function mountHero() {
     var home = $('section[data-panel="home"]');
     if (!home || $('#cpkHero')) return;
@@ -179,6 +217,7 @@
 
     var big = $('#cpkLogoBig');
     if (big) layerize(big);
+    buildCons();
   }
 
   /* 7일 차트의 실제 선(path)에서 7개 값을 꺼내 계기판 스파크로 */
@@ -236,10 +275,10 @@
     if (box && biz.length) {
       var html = '';
       biz.forEach(function (b) {
-        var nm = (b.querySelector('b') || {}).textContent || '';
-        var day = (b.querySelector('span') || {}).textContent || '';
-        var mon = (b.querySelector('i') || {}).textContent || '';
-        var ic = (b.querySelector('.ic') || {}).textContent || '🏢';
+        var nm = ((b.querySelector('.tx b') || {}).textContent || '').trim();
+        var day = ((b.querySelector('.tx span') || {}).textContent || '').trim();
+        var mon = ((b.querySelector('.tx i') || {}).textContent || '').trim();
+        var ic = ((b.querySelector('.ic') || {}).textContent || '🏢').trim();
         var url = nm.indexOf('부동산') >= 0 ? 'llano.co.kr' : nm.indexOf('사주') >= 0 ? 'myeongunsaju.com' : 'llanomarket.com';
         html += '<div class="cbiz"><div class="hd"><span>' + esc(ic) + '</span><span class="nm">' + esc(nm) + '</span>' +
           '<span class="url">' + url + '</span><span class="st">정상</span></div>' +
@@ -530,7 +569,15 @@
   function wireHero() {
     var mic = $('#cpkMic');
     if (mic) mic.addEventListener('click', function () { try { var b = $('#btnVoiceTop'); if (b) b.click(); else { var c = $('#btnVoiceBottom'); if (c) c.click(); } } catch (e) {} });
+    /* 함교 콘솔 타일 → 기존 탭 그대로 열기 */
     doc.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-cpk-tab]') : null;
+      if (t) {
+        var key = t.getAttribute('data-cpk-tab');
+        var b = key === 'cards' ? $('nav.tabs button[data-act="cardopen"]') : $('nav.tabs button[data-tab="' + key + '"]');
+        if (b) { b.click(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
+        return;
+      }
       var q = ev.target.closest ? ev.target.closest('[data-cpk-cmd]') : null;
       if (!q || DOCK.id) return;
       var cmd = q.getAttribute('data-cpk-cmd');
@@ -563,7 +610,7 @@
     syncDeck(); syncVoice();
     loadBrain();
     setInterval(function () {
-      try { syncDeck(); syncVoice(); } catch (e) {}
+      try { syncDeck(); syncVoice(); syncCons(); } catch (e) {}
     }, 2500);
     /* 테마 이름 — 시스템 설정의 밝은 테마 3개를 함교 색조로 */
     try {
