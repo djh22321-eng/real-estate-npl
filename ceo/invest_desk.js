@@ -214,7 +214,10 @@
   function refresh() {
     if (S.tab === 'crypto') loadScan('crypto', true);
     else if (S.tab === 'stocks') loadScan('stocks', true);
-    else load(true);
+    else if (S.tab === 'view') {
+      /* 거래소 화면은 차트를 새로 그려 새 시세를 받습니다(코인 데이터도 함께 갱신). */
+      if (!S.c.data) loadScan('crypto', true); else render();
+    } else load(true);
   }
 
   /* ── 데이터 (오늘의 전망) ───────────────────────────────── */
