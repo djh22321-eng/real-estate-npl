@@ -665,3 +665,5 @@ html[data-skin="green"] .idk-stk-card { border-color: rgba(133, 246, 191, .30); 
   .idk-stk-bt-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .idk-stk-search input { height: 38px; font-size: 13px; }
 }
+/* 띠가 넘칠 때 오른쪽을 부드럽게 — 잘린 글자가 어색하지 않게 */
+.idk-radar .rd-flow { -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent 100%); mask-image: linear-gradient(90deg, #000 92%, transparent 100%); }

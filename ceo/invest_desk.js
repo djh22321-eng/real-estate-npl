@@ -571,19 +571,18 @@
     var moodCls = d.mood === 'risk_on' ? 'on' : (d.mood === 'risk_off' ? 'off' : 'mid');
     var moodTxt = d.mood === 'risk_on' ? '🟢 위험 선호' : (d.mood === 'risk_off' ? '🔴 위험 회피' : '🟡 중립');
     var items = [];
-    (d.green || []).slice(0, 3).forEach(function (g) {
+    (d.green || []).slice(0, 2).forEach(function (g) {
       items.push('<span class="rd-it g" title="' + esc(g.t) + '">🟢 ' + esc(g.t) + '<i>' + esc(g.ago || '') + '</i></span>');
     });
-    (d.red || []).slice(0, 3).forEach(function (g) {
+    (d.red || []).slice(0, 2).forEach(function (g) {
       items.push('<span class="rd-it r" title="' + esc(g.t) + '">🔴 ' + esc(g.t) + '<i>' + esc(g.ago || '') + '</i></span>');
     });
+    /* 급등·급락은 한 칸에 — 띠에는 핵심 5건까지만 (나머지는 종목 탭에서) */
     var mv = d.movers || {};
-    if ((mv.up || []).length) {
-      items.push('<span class="rd-it m">🚀 ' + (mv.up || []).slice(0, 2).map(function (x) { return esc(x.name) + ' +' + Number(x.pct).toFixed(0) + '%'; }).join(' · ') + '</span>');
-    }
-    if ((mv.down || []).length) {
-      items.push('<span class="rd-it d">💧 ' + (mv.down || []).slice(0, 2).map(function (x) { return esc(x.name) + ' ' + Number(x.pct).toFixed(0) + '%'; }).join(' · ') + '</span>');
-    }
+    var mvBits = [];
+    if ((mv.up || []).length) mvBits.push('🚀 ' + (mv.up || []).slice(0, 2).map(function (x) { return esc(x.name) + ' +' + Number(x.pct).toFixed(0) + '%'; }).join(' · '));
+    if ((mv.down || []).length) mvBits.push('💧 ' + (mv.down || []).slice(0, 2).map(function (x) { return esc(x.name) + ' ' + Number(x.pct).toFixed(0) + '%'; }).join(' · '));
+    if (mvBits.length) items.push('<span class="rd-it m" title="빗썸 원화 24시간">' + mvBits.join('  ') + '</span>');
     if (!items.length) items.push('<span class="rd-wait">지금은 걸러 낼 만한 속보가 없습니다 — 잠시 뒤 다시 확인합니다.</span>');
     box.innerHTML = '<span class="rd-mood ' + moodCls + '">' + moodTxt + '</span>' +
       '<div class="rd-flow">' + items.join('') + '</div>' +
