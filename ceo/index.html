@@ -6964,9 +6964,9 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 
       <div data-apanel="switch">
         <div class="agrp">
-          <h4>🧪 무료 테스트 모드</h4>
-          <div class="f ftline"><label>4사 무료 테스트 모드<em>일레븐랩스 · 실시간음성 0원</em></label><button class="sw" data-aft="freeTest" type="button" role="switch" aria-checked="false"><i></i></button></div>
-          <p class="anote">ON일 때는 관리자(대표님) 화면과 관제실만 0원 무료 음성으로 테스트되며, 일반·유료 손님에게는 계속 일레븐랩스 성우 목소리가 나갑니다. 성우 목소리 점검이 필요할 때만 OFF로 끄세요.</p>
+          <h4>🧪 다른 3사 테스트 0원</h4>
+          <div class="f ftline"><label>다른 3사 테스트 0원<em>라노·명운사주·라노마켓 관리자 테스트만</em></label><button class="sw" data-aft="freeTest" type="button" role="switch" aria-checked="false"><i></i></button></div>
+          <p class="anote">관제실 비서는 이 스위치와 상관없이 <b>항상 성우 '미리'</b> 목소리로 답합니다. 이 스위치를 켜면 라노·명운사주·라노마켓에 관리자(대표님)로 들어온 테스트 화면만 0원 브라우저 음성으로 시험하고, 일반·유료 손님에게는 그대로 일레븐랩스 성우 목소리가 나갑니다.</p>
         </div>
         <div class="agrp">
           <h4>3사 운영 스위치</h4>
@@ -7105,10 +7105,10 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 
       <div data-apanel="avatar" hidden>
         <div class="agrp" id="ftBox">
-          <h4>🧪 4사 무료 테스트 모드 (일레븐랩스·실시간음성 0원)</h4>
-          <div class="f"><label>무료 테스트 음성<em>관리자(대표님) 화면만 0원 · 손님은 실제 성우</em></label>
+          <h4>🧪 다른 3사 테스트 0원 (라노·명운사주·라노마켓)</h4>
+          <div class="f"><label>관제실 비서는 항상 성우 '미리'<em>다른 3사 테스트만 0원 절약</em></label>
             <button class="sw" data-aft="freeTest" type="button" role="switch" aria-checked="false"><i></i></button></div>
-          <p class="anote">ON일 때는 관리자(대표님) 화면과 관제실만 0원 무료 음성으로 테스트되며, 일반·유료 손님에게는 계속 일레븐랩스 성우 목소리가 나갑니다. 성우 목소리 점검이 필요할 때만 OFF로 끄세요.</p>
+          <p class="anote">이 스위치는 라노·명운사주·라노마켓에 관리자(대표님)로 들어온 테스트 화면에만 적용됩니다. 관제실 비서는 켜져 있어도 항상 일레븐랩스 성우 '미리' 목소리로 답하고, 일반·유료 손님도 그대로 실제 성우 목소리입니다.</p>
           <p class="anote" id="ftNote">서버 상태 확인 중…</p>
         </div>
         <div class="agrp">
@@ -7209,7 +7209,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       <button class="vs-end" id="vEnd" type="button">연결 종료</button>
     </div>
     <div class="vs-ft" id="ftInputRow" hidden>
-      <input id="ftInput" type="text" autocomplete="off" placeholder="글로 물어보기 — 무료 테스트 모드">
+      <input id="ftInput" type="text" autocomplete="off" placeholder="글로 물어보기">
       <button id="ftSend" type="button">보내기</button>
     </div>
   </div>
@@ -11383,18 +11383,19 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     };
   }
 
-  /* ══════════ 🧪 4사 무료 테스트 모드 — 0원 음성 (2026-12-11) ══════════
-     관제실 🧪 스위치가 ON이면, 이 화면(대표님 전용)은 일레븐랩스(/ai/tts-el)와
-     OpenAI 실시간음성(/ai/realtime-session·/ai/realtime-sdp)을 **한 번도 부르지 않고**
-     브라우저 음성인식 + 브라우저 음성(speechSynthesis) + /ai/test-chat 만으로 대화합니다.
-     · 관제실은 대표님 전용 화면이라 ON이면 무조건 무료 모드입니다.
-     · 라노·명운사주·라노마켓은 그 화면에 **관리자로 들어온 경우에만** 이 모드를 씁니다.
-       일반·유료 손님은 스위치가 켜져 있어도 실제 성우 목소리·실시간음성이 그대로 나갑니다. */
+  /* ══════════ 🧪 대체 음성(0원) — 2026-12-13 관제실과 분리 ══════════
+     대표님 지시(2026-12-13): “관제실만 항상 성우 '미리', 다른 3사 테스트는 0원 분리.”
+     · 관제실 비서는 서버 freeTest 스위치가 켜져 있어도 **항상 일레븐랩스 성우 '미리'**(/ai/tts-el)로
+       말합니다. 소리는 sayVoice() 한 곳에서만 나가고, 여기서 freeTest 를 보지 않습니다.
+     · 서버 freeTest 스위치(🧪 다른 3사 테스트 0원)는 라노·명운사주·라노마켓에 **관리자로 들어온
+       테스트 화면에만** 적용됩니다. 일반·유료 손님은 스위치와 상관없이 실제 성우 목소리입니다.
+     · 이 모듈은 이제 OpenAI 받아쓰기(/ceo/transcribe)가 막혔을 때의 **대체 음성**으로만 남습니다 —
+       브라우저 음성인식 + /ai/test-chat + 브라우저 음성(speechSynthesis). */
   var FT = (function () {
     var f = { flag:false, rec:null, want:false, busy:false, hist:[], starts:0 };
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    function isAdmin(){ return true; }                 /* 관제실 = 대표님 전용 */
-    function on(){ return !!f.flag && isAdmin(); }
+    /* 관제실에서는 freeTest 와 무관하게 늘 false — 비서는 언제나 성우 '미리'입니다. */
+    function on(){ return false; }
     function pickVoice(gender){
       try {
         var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
@@ -11440,9 +11441,9 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         });
     }
     function afterReply(){
-      if (!on() || !ASS.open) return;
       f.busy = false;
-      vSetStatus('lis', '듣는 중…', '무료 테스트 모드 · 말씀하세요');
+      if (!ASS.open) return;
+      vSetStatus('lis', '듣는 중…', '말씀하세요');
       autoIdle(6000);            /* 6초 동안 아무 말 없으면 창이 스스로 접힙니다 */
       setTimeout(function(){ if (on() && !f.busy && ASS.open) listen(); }, 260);
     }
@@ -11485,13 +11486,13 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         vLog('ai', rep);
         sayVoice(rep, (AIAV.cur && AIAV.cur.gender) || 'female', afterReply);
       }).catch(function (e) {
-        vLog('ai', '무료 테스트 모드에서 답을 만들지 못했습니다 · ' + ((e && e.message) || ''));
-        vSetStatus('err', '무료 테스트 연결 실패', '스위치를 끄면 실제 성우 목소리로 돌아갑니다');
+        vLog('ai', '답을 만들지 못했습니다 · ' + ((e && e.message) || ''));
+        vSetStatus('err', '답을 받지 못했어요', '한 번 더 말씀해 주세요');
         f.busy = false;
       });
     }
     function listen(){
-      if (!on() || f.busy || !ASS.open) return;
+      if (f.busy || !ASS.open) return;
       if (!SR){
         vSetStatus('lis', '글로 물어보세요', '이 브라우저는 말로 듣기가 안 됩니다');
         return;
@@ -11514,14 +11515,14 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         if (er === 'not-allowed' || er === 'service-not-allowed'){
           f.want = false;
           vLog('sys', '마이크 권한이 막혀 있어요 · 주소창 옆 자물쇠에서 허용하시면 말로 대화할 수 있고, 아래 입력칸에 글로 물어보셔도 됩니다');
-          vSetStatus('lis', '글로 물어보세요', '무료 테스트 모드 · 0원');
+          vSetStatus('lis', '글로 물어보세요', '말로 듣기를 쓸 수 없습니다');
         }
       };
       rec.onend = function () {
         if (f.rec === rec) f.rec = null;
-        if (f.want && on() && !f.busy && ASS.open) setTimeout(function(){ if (f.want && !f.busy && on()) listen(); }, 300);
+        if (f.want && !f.busy && ASS.open) setTimeout(function(){ if (f.want && !f.busy) listen(); }, 300);
       };
-      try { rec.start(); vSetStatus('lis', '듣는 중…', '무료 테스트 모드 · 말씀하세요'); }
+      try { rec.start(); vSetStatus('lis', '듣는 중…', '말씀하세요'); }
       catch (e) { f.want = false; }
     }
     function start(){
@@ -11530,7 +11531,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       try { unlock(); } catch (e) {}                  /* 🔊 이 클릭(제스처) 안에서 음성 잠금을 먼저 풉니다 */
       try { if (V.on || V.connecting) closeVoice(); } catch (e) {}
       vClearLog();
-      vLog('sys', '🧪 무료 테스트 모드 — 일레븐랩스·실시간음성 0원으로 대화합니다');
+      vLog('sys', '🎙 대체 음성으로 듣습니다 — OpenAI 받아쓰기가 막혀 브라우저 음성인식으로 전환');
       if (!SR){
         vSetStatus('lis', '글로 물어보세요', '이 브라우저는 말로 듣기가 안 됩니다');
         return;
@@ -11541,7 +11542,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       f.want = false; f.busy = false;
       try { if (f.rec){ var r = f.rec; f.rec = null; r.stop(); } } catch (e) {}
       stopSay();
-      vSetStatus('lis', '무료 테스트 모드', '스위치를 끄면 실제 성우 목소리로 돌아갑니다');
+      vSetStatus('lis', '듣고 있어요…', '말씀하세요 · 다 말하면 바로 알아듣습니다');
     }
     function setFlag(v){
       f.flag = !!v;
@@ -12033,7 +12034,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
   })();
   window.__ceoACC = ACC;      /* 검수용 — 마이크·무음감지·받아쓰기 상태를 화면 밖에서 확인할 때 */
 
-  /* 소리를 내는 한 곳 — 🧪 무료 테스트 모드면 브라우저 음성(0원), 아니면 성우 '미리'(일레븐랩스).
+  /* 소리를 내는 한 곳 — 관제실 비서는 freeTest 스위치와 무관하게 **항상 성우 '미리'**(일레븐랩스 /ai/tts-el).
+     성우가 한 마디도 못 낼 때만(예산 소진·망 장애) 브라우저 음성으로 대신 읽습니다.
      첫 문장이 만들어지는 대로 바로 재생해서 “첫 말 나오기까지”를 줄입니다. */
   function sayVoice(text, done){
     var t = String(text == null ? '' : text).trim();
@@ -12046,8 +12048,10 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       try { if (ACC.alive()) vSetStatus('lis', '듣고 있어요…', '말씀하세요 · 다 말하면 바로 알아듣습니다'); } catch (e){}
       if (done) done();
     }
+    /* 2026-12-13 — 관제실 비서는 4사 공통 freeTest 스위치와 무관하게 항상 성우 '미리'(/ai/tts-el)입니다.
+       성우가 한 마디도 못 냈을 때만(예산 소진·망 장애) 브라우저 음성으로 대신 읽어 줍니다. */
     var el = window.CEO_TTS;
-    if (FT.on() || !(el && el.usable && el.usable())){
+    if (!(el && el.usable && el.usable())){
       try { ACC.speaking(true); } catch (e){}
       try { FT.speak(t, g, afterSay); }
       catch (e){ try { ACC.speaking(false); } catch (e2){} if (done) done(); }
@@ -12089,7 +12093,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     if (ACC.ok() && !ACC.blocked()){
       try { ACC.start(); return; } catch (e){}
     }
-    /* 🧪 무료 테스트 모드(대표님 화면) — 실시간음성 세션을 열지 않고 브라우저 음성으로 */
+    /* 2026-12-13 — freeTest 스위치는 관제실에 적용되지 않습니다(대체 음성 분기는 아래 받아쓰기 실패에서만) */
     if (FT.on()){ try { FT.start(); } catch (e){} return; }
     if (V.on){ vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
     V.connecting = true; V.greeted = false; V.ending = false;
@@ -12277,7 +12281,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     var s = { on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false,
               actx:null, an:null, cur:null, buf8:null, onFail:null, onStart:null, doneCb:null,
               gender:'female', voice:'miri' };
-    function usable(){ return !!s.on && Date.now() >= s.until && !(window.__ceoFT && window.__ceoFT.on()); }
+    function usable(){ return !!s.on && Date.now() >= s.until; }   /* freeTest 와 무관 — 관제실은 항상 성우 '미리' */
     function ctx(){
       if (s.actx) return s.actx;
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -18019,8 +18023,7 @@ var BP = (function(){
   }
   function aiavListen(){
     var p = aiavPersona(AIAV.sel); if (!p) return;
-    /* 🧪 무료 테스트 모드에서는 일레븐랩스(/ai/tts-el) 대신 브라우저 음성으로 들려드립니다 */
-    if (FT.on()){ FT.speak('안녕하세요, ' + p.name + '입니다. 오늘 하루는 어떠셨어요? 편하게 말씀해 주세요.', p.gender); return; }
+    /* 2026-12-13 — freeTest 스위치와 무관하게 항상 일레븐랩스 성우 목소리로 들려드립니다 */
     var b = document.getElementById('avListen');
     var old = b ? b.textContent : '';
     if (b){ b.disabled = true; b.textContent = '🔊 준비 중…'; }
@@ -18069,15 +18072,16 @@ var BP = (function(){
     aiavNote('기본값(서지윤)으로 되돌렸습니다 · 「적용」을 눌러 저장하세요');
   }
 
-  /* ══════════ 🧪 4사 무료 테스트 모드 스위치 (2026-12-11) ══════════
+  /* ══════════ 🧪 다른 3사 테스트 0원 스위치 (2026-12-11 · 2026-12-13 분리) ══════════
      · 서버 /ai/assistant-config 의 freeTest 한 칸을 켜고 끕니다(관리자 PIN 필요).
-     · ON: 관제실과 관리자(대표님)로 들어온 화면만 0원 무료 음성으로 시험합니다.
-       일반·유료 손님 화면은 스위치와 상관없이 실제 일레븐랩스 성우 목소리로 나갑니다. */
+     · 이 스위치는 라노·명운사주·라노마켓에 관리자(대표님)로 들어온 테스트 화면만
+       0원 브라우저 음성으로 바꿉니다. 일반·유료 손님은 스위치와 상관없이 실제 성우입니다.
+     · 관제실 비서는 이 스위치와 무관하게 항상 일레븐랩스 성우 '미리'로 답합니다. */
   function aiavFtNote(){
     var el = document.getElementById('ftNote'); if (!el) return;
     el.textContent = AIAV.freeTest
-      ? '지금 ON — 관제실과 관리자 화면은 브라우저 무료 음성(0원)으로 동작합니다. 일반·유료 손님에게는 계속 일레븐랩스 성우 목소리가 나갑니다.'
-      : '지금 OFF — 네 사이트 모두 실제 일레븐랩스 성우 목소리로 동작합니다.';
+      ? '지금 ON — 라노·명운사주·라노마켓 관리자 테스트 화면만 브라우저 무료 음성(0원)입니다. 관제실 비서는 켜져 있어도 항상 성우 \'미리\', 일반·유료 손님도 실제 성우 목소리입니다.'
+      : '지금 OFF — 네 사이트 모두 실제 일레븐랩스 성우 목소리로 동작합니다. 관제실 비서는 어느 쪽이든 항상 성우 \'미리\'입니다.';
     el.className = 'anote' + (AIAV.freeTest ? ' ft-on' : '');
   }
   function aiavFreeTest(want){
@@ -18100,9 +18104,8 @@ var BP = (function(){
       try { FT.setFlag(AIAV.freeTest); } catch (e) {}
       aiavFtNote();
       toast(AIAV.freeTest
-        ? '🧪 무료 테스트 모드를 켰습니다 · 관제실·관리자 화면만 0원, 손님은 실제 성우'
-        : '실제 성우 목소리로 돌아왔습니다');
-      if (AIAV.freeTest && ASS.open && !V.on){ try { vStart(); } catch (e) {} }
+        ? '🧪 다른 3사 테스트 0원을 켰습니다 · 관제실 비서는 그대로 성우 \'미리\''
+        : '다른 3사도 실제 성우 목소리로 돌아왔습니다');
     }).catch(function (e) {
       try { FT.setFlag(AIAV.freeTest); } catch (e2) {}
       toast('바꾸지 못했습니다 · ' + ((e && e.message) || 'PIN·연결을 확인해 주세요'));
@@ -18160,8 +18163,7 @@ var BP = (function(){
   function vsEl(id){ return document.getElementById(id); }
   function speak(text){
     if (!text || V.on) return;
-    /* 2026-12-13 — 소리는 한 곳(sayVoice)으로 모읍니다.
-       · 🧪 무료 테스트 모드면 브라우저 음성(0원), 아니면 성우 '미리'(일레븐랩스) 목소리
+    /* 2026-12-13 — 소리는 한 곳(sayVoice)으로 모읍니다. 관제실은 항상 성우 '미리'(일레븐랩스) 목소리입니다.
        · 소리가 나는 동안 마이크는 “내 목소리”를 끼어들기로 오인하지 않게 기준을 높입니다 */
     try { sayVoice(String(text)); return; } catch (e){}
     try {
