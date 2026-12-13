@@ -6,6 +6,8 @@
      3D CSS 압출 레이어 + 금속 그라데이션 + 광택 스윕으로 입체 회전.
      (Canvas/WebGL 없이도 브라우저의 진짜 3D 변환으로 돌아갑니다)
    · 조직도: 임동호 대표님(CEO) → 자연(총괄 비서실장) → 7개 전담 사업부
+   · 이름표: 2026-12-13 부서 팀장 7명 + 직원 14명 전면 교체
+     (명운사주 AI 상담사 10인 · 비서 이름과 한 명도 겹치지 않는 새 이름)
    · 부서 카드를 누르면 ① 임무 규칙(실제 등록된 자동 실행 주기)
      ② 최근 실제 업무 기록 ③ 공익 기부 적립 내역이 열립니다.
    · 정직 원칙: 업무 기록은 실제로 끝난 일만, 기부 적립은 실제 승인 매출만
@@ -37,13 +39,13 @@
   var DEPTS = [
     {
       id:'re', em:'🏠', name:'부동산·NPL 사업부', en:'REAL ESTATE · NPL',
-      lead:'하은', role:'사업부 팀장', tone:'#0E86C8', rev:'llano', state:'live',
+      lead:'준혁', role:'사업부 팀장', tone:'#0E86C8', rev:'llano', state:'live',
       mission:'서울·인천·경기 저평가·경매·NPL 탐색 · 권리분석 리포트 · 토지·세금 기장',
       scene:'./assets/dept/re.webp', vid:'./assets/dept/re.mp4',
       crew:[
-        { n:'하은', r:'사업부 팀장', lead:1, x:60, y:40 },
-        { n:'서준', r:'권리분석', x:79, y:30 },
-        { n:'민서', r:'실거래·시세' }
+        { n:'준혁', r:'사업부 팀장', lead:1, x:60, y:40 },
+        { n:'민규', r:'권리분석', x:79, y:30 },
+        { n:'나경', r:'실거래·시세' }
       ],
       rules:[
         { when:'매일 09:30 · 18:30', at:[[9,30],[18,30]], what:'수도권 저평가·경매·공매·NPL 매물 탐색 → 투자금·예상수익률·보수적 마지노선 입찰가 계산', note:'등록된 예약 실행 · 결과는 부서 노트에 기록' },
@@ -59,13 +61,13 @@
     },
     {
       id:'sage', em:'🔮', name:'세이지(SAGE) 사주 사업부', en:'SAJU · SAGE',
-      lead:'시우', role:'사업부 팀장', tone:'#B45309', rev:'saju', state:'live',
+      lead:'세영', role:'사업부 팀장', tone:'#B45309', rev:'saju', state:'live',
       mission:'명운사주 · 달결(한/일) 24시간 상담 · 5분 예약 알림 · 고전 명리 엔진 · 10인 AI 상담사',
       scene:'./assets/dept/sage.webp', vid:'./assets/dept/sage.mp4',
       crew:[
-        { n:'시우', r:'사업부 팀장', lead:1, x:49, y:29 },
-        { n:'예린', r:'명리 상담', x:24, y:56 },
-        { n:'정우', r:'예약·CS', x:72, y:50 }
+        { n:'세영', r:'사업부 팀장', lead:1, x:49, y:29 },
+        { n:'다희', r:'명리 상담', x:24, y:56 },
+        { n:'은채', r:'예약·CS', x:72, y:50 }
       ],
       rules:[
         { when:'5분마다', at:null, intv:5, what:'명운사주 1:1 상담 예약 접수 감지 → 즉시 보고', note:'새 예약이 없으면 조용히 지나갑니다' },
@@ -82,13 +84,13 @@
     },
     {
       id:'market', em:'🛒', name:'라노마켓 커머스 사업부', en:'LLANO MARKET',
-      lead:'서아', role:'사업부 팀장', tone:'#EA580C', rev:'shop', state:'live',
+      lead:'수민', role:'사업부 팀장', tone:'#EA580C', rev:'shop', state:'live',
       mission:'오너클랜 실상품 소싱 · 주문·송장 · 10·16시 AI CS · 상품 진열',
       scene:'./assets/dept/market.webp', vid:'./assets/dept/market.mp4',
       crew:[
-        { n:'서아', r:'사업부 팀장', lead:1, x:41, y:33 },
-        { n:'다인', r:'상품 소싱', x:17, y:60 },
-        { n:'현우', r:'주문·송장', x:62, y:35 }
+        { n:'수민', r:'사업부 팀장', lead:1, x:41, y:33 },
+        { n:'보라', r:'상품 소싱', x:17, y:60 },
+        { n:'지훈', r:'주문·송장', x:62, y:35 }
       ],
       rules:[
         { when:'24시간 상시', at:null, what:'주문 접수 → 오너클랜 발주·송장 · 24시간 AI 쇼핑 비서 응대', note:'llanomarket.com' },
@@ -105,13 +107,13 @@
     },
     {
       id:'promo', em:'🎬', name:'홍보·유튜브 제작부', en:'MEDIA · PROMOTION',
-      lead:'유진', role:'제작부 팀장', tone:'#7C3AED', rev:null, state:'live',
+      lead:'윤지', role:'제작부 팀장', tone:'#7C3AED', rev:null, state:'live',
       mission:'3사 크로스 마케팅 · 코믹 만화 쇼츠 · 유튜브·인스타·블로그 · 조회수 수익화',
       scene:'./assets/dept/promo.webp', vid:'./assets/dept/promo.mp4',
       crew:[
-        { n:'유진', r:'제작부 팀장', lead:1, x:51, y:22 },
-        { n:'시온', r:'영상 편집', x:30, y:44 },
-        { n:'채원', r:'카피·SNS', x:72, y:46 }
+        { n:'윤지', r:'제작부 팀장', lead:1, x:51, y:22 },
+        { n:'규민', r:'영상 편집', x:30, y:44 },
+        { n:'소라', r:'카피·SNS', x:72, y:46 }
       ],
       rules:[
         { when:'매일 09:00', at:[[9,0]], what:'라노 회차 — 종사자(공인중개사·경매/NPL) + 성인 일반 대량 노출', note:'' },
@@ -129,13 +131,13 @@
     },
     {
       id:'sec', em:'🛡️', name:'보안·B2B 기술부', en:'SECURITY · B2B',
-      lead:'강민', role:'기술부 팀장', tone:'#0F766E', rev:null, state:'live',
+      lead:'현석', role:'기술부 팀장', tone:'#0F766E', rev:null, state:'live',
       mission:'15분 24시 사이트 감시 · 1인 암호키·자폭 통제 · 비공개 GitHub 백업 · B2B 두뇌 분리',
       scene:'./assets/dept/sec.webp', vid:'./assets/dept/sec.mp4',
       crew:[
-        { n:'강민', r:'기술부 팀장', lead:1, x:55, y:30 },
-        { n:'재윤', r:'인프라 감시', x:18, y:58 },
-        { n:'수빈', r:'암호키·보안', x:37, y:57 }
+        { n:'현석', r:'기술부 팀장', lead:1, x:55, y:30 },
+        { n:'재현', r:'인프라 감시', x:18, y:58 },
+        { n:'수진', r:'암호키·보안', x:37, y:57 }
       ],
       rules:[
         { when:'15분마다', at:null, intv:15, what:'라노·명운사주·라노마켓·llano-api 응답 점검 → 장애면 보고 없이 즉시 복구', note:'24시 자동 감시' },
@@ -152,13 +154,13 @@
     },
     {
       id:'fin', em:'🧾', name:'재무·행정 관리실', en:'FINANCE · ADMIN',
-      lead:'지안', role:'관리실 팀장', tone:'#B45309', rev:null, state:'live',
+      lead:'은지', role:'관리실 팀장', tone:'#B45309', rev:null, state:'live',
       mission:'지출·영수증 원장 · 상표·특허 · 도메인 감시 · 관제실 자료함',
       scene:'./assets/dept/fin.webp', vid:'./assets/dept/fin.mp4',
       crew:[
-        { n:'지안', r:'관리실 팀장', lead:1, x:45, y:51 },
-        { n:'혜린', r:'지출·영수증', x:34, y:36 },
-        { n:'승민', r:'세무·신고', x:69, y:27 }
+        { n:'은지', r:'관리실 팀장', lead:1, x:45, y:51 },
+        { n:'다솜', r:'지출·영수증', x:34, y:36 },
+        { n:'동혁', r:'세무·신고', x:69, y:27 }
       ],
       rules:[
         { when:'평일 10:15 · 15:00', at:[[10,15],[15,0]], what:'홈택스 업종 추가 · 통신판매업 신고 진행 확인', note:'평일만' },
@@ -174,13 +176,13 @@
     },
     {
       id:'invest', em:'📈', name:'투자·자산운용부', en:'INVESTMENT · TREASURY',
-      lead:'태오', role:'수석 투자 애널리스트', tone:'#1D4ED8', rev:null, state:'new',
+      lead:'도훈', role:'수석 투자 애널리스트', tone:'#1D4ED8', rev:null, state:'new',
       mission:'여유 자금의 국내외 주식·ETF·배당·금/채권·부동산·NPL 분석 · 수익률/리스크 비교 · 포트폴리오 제안',
       scene:'./assets/dept/invest.webp', vid:'./assets/dept/invest.mp4',
       crew:[
-        { n:'태오', r:'수석 투자 애널리스트', lead:1, x:36, y:24 },
-        { n:'세현', r:'주식·ETF', x:59, y:33 },
-        { n:'가온', r:'금·채권·배당' }
+        { n:'도훈', r:'수석 투자 애널리스트', lead:1, x:36, y:24 },
+        { n:'상우', r:'주식·ETF', x:59, y:33 },
+        { n:'아영', r:'금·채권·배당' }
       ],
       rules:[
         { when:'대표님 지시 시', at:null, what:'국내외 주식·ETF·배당·금/채권·부동산·NPL 시장 데이터 분석 → 예상 수익률·리스크 비교 리포트', note:'자동 실행 없음 · 지시받으면 즉시 착수' },
