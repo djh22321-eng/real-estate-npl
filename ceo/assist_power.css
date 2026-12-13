@@ -1,0 +1,82 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   라노 CEO 관제실 · 🎙️ 비서 ON / 🔇 비서 OFF 스위치  (assist_power.css · 2026-12-13)
+   대표님 지시 — "비서 온오프 좀 해줘. 필요 없을 때 자꾸 불러들이니까."
+   · 부르는 버튼 옆에 붙은 캡슐 스위치 하나로 비서를 완전히 끕니다.
+   · 꺼져 있으면 함교의 비서 아바타·호출어 대기·마이크가 모두 숨습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.apow{
+  position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));
+  z-index:127;display:none;align-items:center;gap:7px;
+  padding:7px 12px 7px 9px;border-radius:99px;cursor:pointer;font:inherit;
+  border:1.5px solid rgba(167,243,208,.66);
+  background:linear-gradient(135deg,rgba(16,185,129,.96),rgba(4,84,62,.98));
+  color:#F2FFFA;font-size:12.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+  box-shadow:0 12px 28px -16px rgba(2,60,40,.9),0 0 22px -12px rgba(52,211,153,.75);
+  -webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .14s;
+}
+body.authed .apow{display:inline-flex}
+.apow:active{transform:scale(.97)}
+.apow:focus-visible{outline:2px solid #9BFFDB;outline-offset:3px}
+.apow .k{
+  position:relative;flex:none;width:30px;height:17px;border-radius:99px;
+  background:rgba(4,18,14,.42);box-shadow:inset 0 1px 3px rgba(0,0,0,.45);
+}
+.apow .k::after{
+  content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:99px;
+  background:#F2FFFA;box-shadow:0 1px 3px rgba(0,0,0,.5);transition:left .2s,background .2s;
+}
+.apow.on .k::after{left:15px;background:#EAFFF8}
+
+/* 꺼짐 — 누가 봐도 '꺼진' 색 */
+.apow.off{
+  border-color:rgba(255,122,140,.7);
+  background:linear-gradient(135deg,rgba(90,20,32,.96),rgba(34,10,16,.98));
+  color:#FFC7CF;
+  box-shadow:0 12px 28px -18px rgba(0,0,0,.95),0 0 20px -14px rgba(255,77,94,.9);
+}
+.apow.off .k{background:rgba(0,0,0,.42)}
+
+/* 눈편한 그린 함교에서도 같은 대비 */
+html[data-skin="green"] .apow.on{
+  border-color:rgba(123,255,196,.7);
+  background:linear-gradient(135deg,rgba(63,224,166,.96),rgba(10,74,56,.98));
+  color:#04231A;
+}
+html[data-skin="green"] .apow.on .k{background:rgba(4,35,26,.35)}
+html[data-skin="green"] .apow.on .k::after{background:#FFFFFF}
+
+@media(max-width:900px){
+  .apow{right:calc(12px + env(safe-area-inset-right));bottom:calc(134px + env(safe-area-inset-bottom));font-size:11.5px;padding:6px 11px 6px 8px}
+}
+@media(max-width:380px){
+  .apow{font-size:11px;padding:6px 9px 6px 7px}
+}
+
+/* ── 꺼진 동안: 비서 아바타·호출어 대기·마이크 창은 완전히 숨김 ── */
+html[data-assist="off"] #cpkAssist,
+html[data-assist="off"] #aiOrb,
+html[data-assist="off"] #orbRestore,
+html[data-assist="off"] #orbHide,
+html[data-assist="off"] #wakeBar,
+html[data-assist="off"] #vlay{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html[data-assist="off"] #cpkAssist{transform:translateY(8px) scale(.97)}
+
+/* 부르는 버튼은 남겨 둡니다 — 눌러서 바로 켤 수 있는 유일한 손잡이 */
+html[data-assist="off"] .vb-dot,
+html[data-assist="off"] .af-dot{display:none!important}
+html[data-assist="off"] #assistFab{
+  border-color:rgba(255,122,140,.6)!important;
+  background:radial-gradient(120% 140% at 20% 20%,rgba(255,90,110,.26),rgba(26,6,10,.96) 62%)!important;
+  color:#FFD5DB!important;box-shadow:0 14px 32px -18px rgba(0,0,0,.9)!important;
+}
+html[data-assist="off"] #assistFab .af-tx i{color:#FFA9B6!important}
+html[data-assist="off"] #btnVoiceBottom{
+  background:linear-gradient(135deg,#7F2233,#3A0E18 58%,#1B0509)!important;color:#FFE3E8!important;
+  box-shadow:0 14px 34px -18px rgba(0,0,0,.95),0 0 0 1px rgba(255,122,140,.28) inset!important;
+}
+html[data-assist="off"] #btnVoiceBottom .vb-go{background:rgba(255,255,255,.14)}
+html[data-assist="off"] .cpk-voice .mic{opacity:.55}
+html[data-assist="off"] .cpk-voice .said{color:#FFA9B6!important}
