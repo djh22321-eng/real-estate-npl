@@ -12923,9 +12923,19 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       if (!w){ switchView('links'); return st.n + ' 주소는 준비했는데 브라우저가 새 창을 막았습니다. 바로가기 화면에서 눌러 주세요.'; }
       return st.n + ' 사이트를 열었습니다.';
     }
-    /* 🗄 비서 서랍(창) 열기·닫기 */
+    /* 🗄 서랍 열기·닫기 — 왼쪽·오른쪽 함교 콘솔 서랍, 방향을 안 말하면 비서 창 (2026-12-13) */
     if (name === 'toggle_drawer'){
-      var wantOpen = (args.open === undefined || args.open === null) ? !ASS.open : !!args.open;
+      var dside = String(args.side || '').toUpperCase();
+      if (/^(L|LEFT|좌|왼쪽|왼)$/.test(dside)) dside = 'L';
+      else if (/^(R|RIGHT|우|오른쪽|오른)$/.test(dside)) dside = 'R';
+      else dside = '';
+      var wantOpen = (args.open === undefined || args.open === null)
+        ? (dside && window.CEO_CONS && window.CEO_CONS.state ? !window.CEO_CONS.state()[dside] : !ASS.open)
+        : !!args.open;
+      if (dside && window.CEO_CONS && window.CEO_CONS.open){
+        window.CEO_CONS.open(dside, wantOpen, { save:true });
+        return (dside === 'L' ? '왼쪽' : '오른쪽') + ' 서랍을 ' + (wantOpen ? '열었습니다.' : '닫았습니다.');
+      }
       if (wantOpen){ expandAssistant(true); return '비서 창을 펼쳤습니다.'; }
       collapseAssistant(true); return '네, 접었어요.';
     }
@@ -13189,6 +13199,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     if (/(음악|노래|곡|라디오|방송|소리|볼륨|음량)/.test(t)) return false;
     if (/(내 ?차|차량|위성|내 ?위치|위치 ?추적|내비|추적)/.test(t)) return false;
     if (/(명함|전화번호부|연락처|로드 ?뷰)/.test(t)) return false;
+    /* 2026-12-13 — “좌측 표 닫아”, “오른쪽 서랍 닫아”는 비서를 접는 말이 아니라 서랍 명령입니다 */
+    if (/(표|서랍|목록|패널|콘솔|메뉴|사이드)/.test(t)) return false;
     return /(들어\s?가|들어\s?가라|들어\s?가\s?(줘|주세요|봐)|숨어|숨\s?어|닫아|닫\s?아|꺼져|꺼\s?져|사라져|접어|접\s?어|비서\s?(닫|숨|꺼)|내려\s?가)/.test(t);
   }
   try { window.__ceoHideIntent = ceoHideIntent; } catch (e){}
