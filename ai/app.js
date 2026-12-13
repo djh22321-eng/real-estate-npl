@@ -426,6 +426,127 @@
     return box;
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🎬 매매 타이밍 시뮬레이터 — 🔬 종목 정밀 진단 카드 안 (2026-12-14)
+     ─ 서버가 준 값만 씁니다: 목표가(target1)·손절(stop)·현재가·백테스트 기준일(horizon).
+       수익률·손익비는 그 가격들의 비율 계산입니다(새 숫자 없음).
+     ─ 코인은 '실시간 3~5분 캐시', 주식은 '하루 1회 장전·일봉 기준' 배지로 구분합니다.
+     ══════════════════════════════════════════════════════════════════ */
+  var SIMD = ['일', '월', '화', '수', '목', '금', '토'];
+  function sim2(n) { return (n < 10 ? '0' : '') + n; }
+  function simKst() {
+    try {
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      var o = {};
+      p.forEach(function (x) { o[x.type] = x.value; });
+      return { y: +o.year, m: +o.month, d: +o.day, hh: +o.hour % 24, mm: +o.minute };
+    } catch (e) {
+      var d0 = new Date();
+      return { y: d0.getFullYear(), m: d0.getMonth() + 1, d: d0.getDate(), hh: d0.getHours(), mm: d0.getMinutes() };
+    }
+  }
+  function simDay(n) { var d = new Date(n); return sim2(d.getUTCMonth() + 1) + '-' + sim2(d.getUTCDate()) + '(' + SIMD[d.getUTCDay()] + ')'; }
+  function simTrade(n, k) { while (k > 0) { n += 86400000; var w = new Date(n).getUTCDay(); if (w !== 0 && w !== 6) k--; } return n; }
+  function simCurText(v, cur) {
+    var s = cur === 'USD' ? '$' + num(v) : (cur === 'JPY' ? '¥' + num(v) : (cur === 'CNY' ? '¥' + num(v) : (cur === 'HKD' ? 'HK$' + num(v) : num(v) + '원')));
+    return s;
+  }
+  function simAiPath(x0, y0, x1, y1) {
+    var d = [], n = 24;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, e = 1 - Math.pow(1 - t, 1.9), w = Math.sin(t * Math.PI * 2.4) * 5 * (1 - t * 0.6);
+      d.push((i ? 'L' : 'M') + (x0 + (x1 - x0) * t).toFixed(1) + ' ' + (y0 + (y1 - y0) * e + w).toFixed(1));
+    }
+    return d.join(' ');
+  }
+  function simAiBox(c) {
+    var price = Number(c.price), tgt = c.ind ? Number(c.ind.target1) : NaN, stp = c.ind ? Number(c.ind.stop) : NaN;
+    var slot = el('div', 'simai');
+    if (!isFinite(price) || price <= 0 || !isFinite(tgt)) { slot.hidden = true; return slot; }
+    var isCoin = String(c.market || '') === 'COIN';
+    var cur = c.cur || 'KRW';
+    var upPct = (tgt / price - 1) * 100;
+    var stPct = isFinite(stp) ? (stp / price - 1) * 100 : null;
+    var rr = (stPct != null && stPct < 0) ? upPct / Math.abs(stPct) : null;
+    var hz = (c.bt && c.bt.horizon) ? c.bt.horizon : 5;
+    var o = simKst(), today = Date.UTC(o.y, o.m - 1, o.d);
+    var buyTxt, sellTxt, badge;
+    if (isCoin) {
+      buyTxt = '지금 즉시 · ' + sim2(o.hh) + ':' + sim2(o.mm);
+      sellTxt = simDay(today + 86400000 * hz) + ' 무렵';
+      badge = '⚡ 코인 · 실시간 3~5분 갱신';
+    } else {
+      var n0 = today, w = new Date(n0).getUTCDay();
+      if (!(w >= 1 && w <= 5 && o.hh < 9)) { n0 += 86400000; while ([0, 6].indexOf(new Date(n0).getUTCDay()) >= 0) n0 += 86400000; }
+      buyTxt = simDay(n0) + ' 09:05';
+      sellTxt = simDay(simTrade(n0, hz)) + ' 15:20';
+      badge = '📅 주식 · 하루 1회 장전 기준';
+    }
+    var lo = Math.min(price, isFinite(stp) ? stp : price * 0.97), hi = Math.max(price, tgt);
+    var pad = (hi - lo) * 0.18 || price * 0.02;
+    lo -= pad; hi += pad;
+    var Y = function (v) { return 150 - (v - lo) / (hi - lo) * 112; };
+    var X0 = 14, X1 = 268;
+    var yE = Y(price), yT = Y(tgt), yS = isFinite(stp) ? Y(stp) : null;
+    var svg = '<svg class="simai-svg" viewBox="0 0 290 176" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      '<rect x="' + X0 + '" y="' + Math.min(yE, yT).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yT - yE).toFixed(1) + '" fill="#fde8e8"/>' +
+      (yS != null ? '<rect x="' + X0 + '" y="' + Math.min(yE, yS).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yS - yE).toFixed(1) + '" fill="#e8f1fd"/>' : '') +
+      '<line x1="' + X0 + '" y1="' + yE.toFixed(1) + '" x2="' + X1 + '" y2="' + yE.toFixed(1) + '" stroke="#b98a12" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+      '<line x1="' + X0 + '" y1="' + yT.toFixed(1) + '" x2="' + X1 + '" y2="' + yT.toFixed(1) + '" stroke="#d33f3f" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>' +
+      (yS != null ? '<line x1="' + X0 + '" y1="' + yS.toFixed(1) + '" x2="' + X1 + '" y2="' + yS.toFixed(1) + '" stroke="#1f6fd0" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>' : '') +
+      '<path id="simAiPath" class="simai-line" d="' + simAiPath(X0 + 2, yE, X1 - 2, yT) + '" fill="none" stroke="#d33f3f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle class="simai-pulse" cx="' + (X1 - 2) + '" cy="' + yT.toFixed(1) + '" r="7" fill="#d33f3f" fill-opacity=".14" stroke="#d33f3f" stroke-opacity=".55"/>' +
+      '<circle class="simai-dot" r="3.6" fill="#fff" stroke="#d33f3f" stroke-width="2">' +
+        '<animateMotion dur="2.4s" begin=".1s" repeatCount="indefinite"><mpath href="#simAiPath"/></animateMotion></circle>' +
+      '<text class="simai-t" x="' + X0 + '" y="' + (yT - 4).toFixed(1) + '" fill="#a32626">목표 ' + esc(simCurText(tgt, cur)) + '</text>' +
+      '<text class="simai-t" x="' + X0 + '" y="' + (yE + 11).toFixed(1) + '" fill="#8a6410">진입 ' + esc(simCurText(price, cur)) + '</text>' +
+      (yS != null ? '<text class="simai-t" x="' + X0 + '" y="' + (yS + 11).toFixed(1) + '" fill="#1c4f92">손절 ' + esc(simCurText(stp, cur)) + '</text>' : '') +
+      '<text class="simai-x" x="' + X0 + '" y="172">매수 D-0</text>' +
+      '<text class="simai-x" x="' + X1 + '" y="172" text-anchor="end">매도 +' + hz + (isCoin ? '일' : '거래일') + '</text>' +
+      '</svg>';
+    slot.innerHTML =
+      '<div class="simai-hd"><b>🎬 매매 타이밍 시뮬레이터</b><span class="simai-badge">' + esc(badge) + '</span></div>' +
+      '<div class="simai-steps">' +
+        '<div class="buy"><i>①</i><span>매수</span><b>' + esc(buyTxt) + '</b></div>' +
+        '<div class="sell"><i>②</i><span>매도</span><b>' + esc(sellTxt) + '</b></div>' +
+      '</div>' +
+      svg +
+      '<div class="simai-nums">' +
+        '<div class="up"><span>예상 수익률</span><b data-c="' + upPct.toFixed(2) + '" data-f="p">0.00%</b></div>' +
+        '<div class="dn"><span>손절 방어선</span><b data-c="' + (stPct == null ? '' : stPct.toFixed(2)) + '" data-f="p">0.00%</b></div>' +
+        '<div class="rr"><span>손익비</span><b data-c="' + (rr == null ? '' : rr.toFixed(2)) + '" data-f="r">0.0:1</b></div>' +
+        '<div class="pr"><span>상승 확률</span><b data-c="' + (c.upProb == null ? '' : c.upProb) + '" data-f="i">0%</b></div>' +
+      '</div>' +
+      '<p class="simai-disc">※ ' + esc(c.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 투자자 본인에게 있습니다.') + '</p>';
+    /* 카운트업 */
+    var bs = slot.querySelectorAll('.simai-nums b');
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    for (var i = 0; i < bs.length; i++) {
+      (function (b) {
+        var raw = b.getAttribute('data-c');
+        if (raw === '') { b.textContent = '–'; return; }
+        var to = parseFloat(raw), f = b.getAttribute('data-f');
+        var draw = function (v) {
+          if (f === 'p') b.textContent = (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+          else if (f === 'r') b.textContent = v.toFixed(1) + ':1';
+          else b.textContent = Math.round(v) + '%';
+        };
+        if (reduce) { draw(to); return; }
+        var st = null;
+        draw(0);
+        var step = function (ts) {
+          if (st == null) st = ts;
+          var t = Math.min(1, (ts - st) / 900);
+          draw(to * (1 - Math.pow(1 - t, 3)));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      })(bs[i]);
+    }
+    return slot;
+  }
+
   /* 🔬 종목 정밀 진단 — 4줄(정보·상승·하락·검증) (2026-12-14) */
   function cardStock(c) {
     var box = el('div', 'card');
@@ -466,6 +587,7 @@
       box.appendChild(row);
     });
 
+    box.appendChild(simAiBox(c));
     if (c.warn && c.warn.length) {
       c.warn.forEach(function (w) { box.appendChild(el('p', 'art-sub', '⚠ ' + esc(w))); });
     }
@@ -1468,6 +1590,8 @@
       if (a === 'new') newChat();
       if (a === 'profile') openProfile(false);
       if (a === 'memo') { renderMemo(); $('#sheetMemo').hidden = false; }
+      /* 🏛️ 2026-12-14 라노 그룹 본사 사옥 — 사옥 3D 투어·층별 안내·27개국 네트워크 */
+      if (a === 'hq') { try { window.open('https://llano.co.kr/group/', '_blank', 'noopener'); } catch (e) { location.href = 'https://llano.co.kr/group/'; } }
       if (a === 'install') doInstall();
       if (a === 'clear') {
         if (confirm('이 기기의 대화 기록을 모두 지울까요? (기억한 것은 남습니다)')) {
