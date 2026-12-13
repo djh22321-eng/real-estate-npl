@@ -961,3 +961,81 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go);
   else go();
 })();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-13 화면 색상 — 💙 사파이어(기본) ↔ 🌿 눈편한 그린
+   · 고른 색은 localStorage('ceo.skin.v1')에 남아 새로고침·앱 재실행 뒤에도 유지됩니다.
+   · 그린은 cockpit-green.css 를 켜는 방식이라 레이아웃·기능은 하나도 건드리지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  var KEY = 'ceo.skin.v1';
+  function read() {
+    try { return localStorage.getItem(KEY) === 'green' ? 'green' : 'sapphire'; } catch (e) { return 'sapphire'; }
+  }
+  function metaColor(k) {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', k === 'green' ? '#0B1F18' : '#05090D');
+  }
+  function paint(k) {
+    var green = k === 'green';
+    try { document.documentElement.setAttribute('data-skin', green ? 'green' : 'sapphire'); } catch (e) {}
+    ['skinGreenBase', 'skinGreenCss'].forEach(function (id) {
+      var l = document.getElementById(id);
+      if (l) l.media = green ? 'all' : 'not all';
+    });
+    metaColor(k);
+    var bs = document.querySelectorAll('[data-skin-pick]');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute('data-skin-pick') === k;
+      bs[i].classList.toggle('on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      /* 폰 폭에서는 고른 색 하나만 보이므로, 그 버튼이 '누르면 다른 색'임을 알려 줍니다 */
+      if (on) bs[i].setAttribute('title', '지금 ' + (green ? '🌿 눈편한 그린' : '💙 사파이어') + ' — 누르면 ' + (green ? '💙 사파이어' : '🌿 눈편한 그린'));
+    }
+    var tg = document.getElementById('skinTg');
+    if (tg) tg.setAttribute('aria-label', '화면 색상 — 지금 ' + (green ? '눈편한 그린' : '사파이어') + ' (사파이어 / 눈편한 그린)');
+    try { window.dispatchEvent(new CustomEvent('ceo-skin', { detail: { skin: k } })); } catch (e) {}
+  }
+  function apply(k) {
+    try { localStorage.setItem(KEY, k); } catch (e) {}
+    paint(k);
+  }
+  function place() {
+    var tg = document.getElementById('skinTg');
+    var hleft = document.querySelector('header.top .hleft');
+    var hb = document.querySelector('header.top .hbtns');
+    if (!tg || !hleft || !hb) return;
+    var narrow = window.matchMedia && window.matchMedia('(max-width:760px)').matches;
+    if (narrow) {
+      if (tg.parentNode !== hleft) { hleft.appendChild(tg); tg.classList.add('in-hleft'); }
+    } else if (tg.parentNode !== hb) {
+      var clk = hb.querySelector('#clock');
+      hb.insertBefore(tg, clk && clk.parentNode === hb ? clk.nextSibling : hb.firstChild);
+      tg.classList.remove('in-hleft');
+    }
+  }
+  function boot() {
+    paint(read());
+    place();
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia('(max-width:760px)');
+        (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place));
+      } catch (e) {}
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-skin-pick]') : null;
+      if (!b) return;
+      e.preventDefault();
+      var pick = b.getAttribute('data-skin-pick');
+      var other = pick === 'green' ? 'sapphire' : 'green';
+      /* 폰 폭(색 하나만 보이는 화면)에서는 지금 색을 한 번 더 누르면 다른 색으로 바뀝니다 */
+      var narrow = window.matchMedia && window.matchMedia('(max-width:760px)').matches;
+      apply(pick === read() && narrow ? other : pick);
+    }, true);
+    /* 시스템 설정에서 테마를 바꿔도 상태줄 색은 고른 화면 색을 따릅니다 */
+    window.addEventListener('ceo-theme', function () { metaColor(read()); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

@@ -1395,3 +1395,45 @@ html.cpk .cpk-side .sages .pod .stat.busy{background:#FFD56B}
   html.cpk .cpk-room .rhd .site{font-size:9.5px}
   html.cpk .cpk-room .rhd .st{display:none}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   17. 화면 색상 전환 — 💙 사파이어(기본) ↔ 🌿 눈편한 그린   (2026-12-13)
+   · 헤더 시계 옆 2칸 금속 스위치. 고른 색은 localStorage(ceo.skin.v1)에 남습니다.
+   · 그린은 cockpit-green.css 가 cockpit.css 색을 초록으로 옮긴 스킨입니다(레이아웃 그대로).
+   ══════════════════════════════════════════════════════════════════════════ */
+html.cpk .skintg{
+  display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;flex:none;
+  background:linear-gradient(180deg,#0E2731,#061520);
+  box-shadow:0 0 0 1.2px #2F7F95,inset 0 1px 0 rgba(159,232,255,.22),0 2px 6px -3px #000;
+}
+html.cpk .skintg .sk-b{
+  display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 8px;border:0;border-radius:8px;
+  font:inherit;font-size:11px;font-weight:900;letter-spacing:-.35px;color:#BFEFFF;background:transparent;
+  cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+html.cpk .skintg .sk-b i{font-style:normal;font-size:12px;line-height:1}
+html.cpk .skintg .sk-b:hover{color:#fff;background:rgba(124,232,255,.12)}
+html.cpk .skintg .sk-b.on{
+  color:#04211C;
+  background:linear-gradient(180deg,#DBFDFF,var(--ck-cy) 52%,var(--ck-cy3));
+  box-shadow:0 2px 0 #0A5D72,inset 0 1px 0 rgba(255,255,255,.8);text-shadow:none;
+}
+html.cpk .skintg .sk-b.on i{filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+@media(max-width:1240px){
+  html.cpk .skintg .sk-b{padding:0 6px}
+  html.cpk .skintg .sk-b span{display:none}
+}
+@media(max-width:760px){
+  /* 폰 폭에서는 지금 고른 색 아이콘 하나만 — 누르면 다른 색으로 (헤더 넘침 방지) */
+  html.cpk .skintg{padding:2px;border-radius:10px}
+  html.cpk .skintg .sk-b{height:27px;width:28px;padding:0;justify-content:center;font-size:13px}
+  html.cpk .skintg .sk-b:not(.on){display:none}
+}
+/* 폰 폭 — 헤더 첫 줄 오른쪽 끝에 붙여 아래 버튼 줄이 넘치지 않게 */
+html.cpk .skintg.in-hleft{margin-left:auto}
+/* 아주 좁은 폰(360dp) — 버튼 사이 간격을 살짝 좁혀 잠금 버튼까지 한 줄에 */
+@media(max-width:380px){
+  html.cpk header.top{gap:5px}
+  html.cpk .hbtns{gap:2px}
+}

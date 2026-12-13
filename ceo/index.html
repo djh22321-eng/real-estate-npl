@@ -5073,7 +5073,12 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 @media(max-width:760px){ .pkbtn .pk-tx b{font-size:13px} .pkbtn .pk-tx i{max-width:170px} }
 @media(max-width:480px){ #btnPk.pkicon{display:none} }
 </style>
-<link rel="stylesheet" href="./cockpit.css?v21">
+<!-- 🌿 눈편한 그린 스킨 — 고른 색이 그린일 때만 켜집니다 (레이아웃은 그대로, 색만 초록으로) -->
+<link rel="stylesheet" id="skinGreenBase" href="./skin-green-base.css?v1" media="not all">
+<link rel="stylesheet" href="./cockpit.css?v22">
+<link rel="stylesheet" id="skinGreenCss" href="./cockpit-green.css?v1" media="not all">
+<script>/* 저장된 화면 색을 첫 그림 전에 적용 — 그린으로 골라 두었으면 처음부터 초록 함교 */
+try{var _skin=localStorage.getItem('ceo.skin.v1');if(_skin==='green'){document.documentElement.setAttribute('data-skin','green');var _sb=document.getElementById('skinGreenBase'),_sg=document.getElementById('skinGreenCss');if(_sb)_sb.media='all';if(_sg)_sg.media='all';}}catch(e){}</script>
 <!-- 2026-12-13 함교 비서 — 누끼 첫 장면을 미리 받아 두어 부르는 즉시 나타납니다 -->
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_idle.png">
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_talk.png">
@@ -5215,6 +5220,10 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     <div class="hbtns">
       <button class="vbtn visionbtn" id="btnVisionTop" type="button" data-act="vision" aria-label="대표 비전 연설 — 영상과 연설문 전문 보기" title="라노 그룹 임동호 대표 글로벌 비전 연설 — 누르면 영상과 연설문 전문이 바로 열립니다">🎬 <span class="vl">대표 비전 연설</span></button>
       <span class="clock mono" id="clock">--:--:--</span>
+      <div class="skintg" id="skinTg" role="group" aria-label="화면 색상 — 사파이어 / 눈편한 그린">
+        <button class="sk-b on" type="button" data-skin-pick="sapphire" aria-pressed="true" title="💙 사파이어 — 기본 함교 색" aria-label="사파이어 블루 함교 색"><i>💙</i><span>사파이어</span></button>
+        <button class="sk-b" type="button" data-skin-pick="green" aria-pressed="false" title="🌿 눈편한 그린 — 눈이 편한 차분한 초록 함교" aria-label="눈편한 그린 함교 색"><i>🌿</i><span>눈편한 그린</span></button>
+      </div>
       <button class="zoomb" id="btnZoom" type="button" aria-pressed="false" aria-label="화면 100% — 누르면 125%로" title="🔍 화면 100% — 누르면 125%">
         <span class="zb-ic" aria-hidden="true">🔍</span><span class="zb-tx">100%</span>
       </button>
@@ -20918,7 +20927,7 @@ var BP = (function(){
   })();
 })();
 </script>
-<script src="./cockpit.js?v19" defer></script>
+<script src="./cockpit.js?v20" defer></script>
 <script src="./cockpit-space.js?v3" defer></script>
 <script>
 /* 2026-12-13 대표님 제보 — “자연아 부르기”를 누르면 세이지 상황실로 넘어가 버림.
