@@ -1289,3 +1289,82 @@ html.cpk body.cons-r-open .cpk-assist{left:auto;right:268px}
   html.cpk body.assistant-open .vstudio .vlog{max-height:80px}
   html.cpk body.assistant-open .vstudio .vs-sugg{display:none}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   17. 부서 도킹 「살아 움직이는 우주 사무실」 — 부서별 실사 영상 + 이름표
+       2026-12-13 · PC: 인물 아래 꼬리표(B안) / 폰: 사진 아래 한 줄 띠(A안) · 이름표 토글
+   ══════════════════════════════════════════════════════════════════════════ */
+html.cpk .cpk-room{aspect-ratio:16/9;min-height:0;align-self:start}
+html.cpk .cpk-room .stage{position:absolute;inset:0;z-index:1;overflow:hidden}
+html.cpk .cpk-room .stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+html.cpk .cpk-room .stage video.bg,html.cpk .cpk-room .stage img.bg{filter:brightness(.82) saturate(1.06) contrast(1.02)}
+html.cpk .cpk-room .stage .veil{background:linear-gradient(180deg,rgba(2,10,14,.6) 0%,rgba(2,10,14,.12) 18%,transparent 40%,transparent 66%,rgba(1,6,10,.84) 100%)}
+html.cpk .cpk-room .rhd{z-index:9}
+html.cpk .cpk-room .holorow{z-index:8}
+html.cpk .cpk-room .rft{z-index:9}
+
+/* ── 이름표 (B안 · 얼굴 아래 꼬리표) ── */
+html.cpk .cpk-room .ptags{position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .18s ease}
+html.cpk .cpk-room.tags-off .ptags{opacity:0}
+html.cpk .cpk-room .ptag{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.72));animation:cpkTagIn .45s ease both}
+@keyframes cpkTagIn{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
+html.cpk .cpk-room .ptag .an{width:7px;height:7px;border-radius:50%;background:#F3DCA4;
+  box-shadow:0 0 0 2px rgba(4,14,20,.85),0 0 12px 2px rgba(255,214,130,.85)}
+html.cpk .cpk-room .ptag .ln{width:1.4px;height:18px;background:linear-gradient(180deg,rgba(243,220,164,.95),rgba(243,220,164,.14))}
+html.cpk .cpk-room .ptag .cd{display:flex;flex-direction:column;align-items:center;white-space:nowrap;
+  padding:4px 9px 5px;border-radius:9px;background:linear-gradient(180deg,rgba(8,25,36,.9),rgba(3,12,19,.95));
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 0 0 1.2px rgba(201,169,107,.62),0 5px 12px -6px #000,inset 0 1px 0 rgba(255,255,255,.15)}
+html.cpk .cpk-room .ptag .cd b{font-size:12px;font-weight:900;color:#fff;line-height:1.16;letter-spacing:-.2px}
+html.cpk .cpk-room .ptag .cd em{font-style:normal;font-size:9px;font-weight:900;color:#FFD98A;letter-spacing:-.1px}
+html.cpk .cpk-room .ptag:not(.lead) .cd{box-shadow:0 0 0 1.1px rgba(150,196,214,.44),0 5px 12px -6px #000,inset 0 1px 0 rgba(255,255,255,.1)}
+html.cpk .cpk-room .ptag:not(.lead) .cd em{color:#B7E6F5}
+html.cpk .cpk-room .ptag:not(.lead) .an{background:#A7DDEC;box-shadow:0 0 0 2px rgba(4,14,20,.85),0 0 10px 2px rgba(140,220,245,.55)}
+html.cpk .cpk-room .ptag:not(.lead) .ln{background:linear-gradient(180deg,rgba(167,221,236,.9),rgba(167,221,236,.14))}
+
+/* ── 이름표 토글 ── */
+html.cpk .cpk-room .rhd .tg{height:23px;padding:0 9px;border:0;border-radius:6px;cursor:pointer;
+  font-family:inherit;font-size:10px;font-weight:900;color:#04212B;letter-spacing:-.2px;
+  background:linear-gradient(180deg,#FFE9AE,#E7B858);box-shadow:0 2px 0 #7A5A15,0 0 14px -6px #FFD56B}
+html.cpk .cpk-room .rhd .tg.off{color:#DCEFF6;background:linear-gradient(180deg,#5E7A88,#2B4450);box-shadow:0 2px 0 #0A1A22}
+
+/* ── 폰·좁은 화면: 사진 아래 한 줄 띠 (A안) ── */
+html.cpk .cpk-room .roster{display:none}
+
+/* ── 옆 패널: 부서 사람들 · 상담사 4인 ── */
+html.cpk .cpk-side .crewlist{display:flex;flex-direction:column;gap:4px}
+html.cpk .cpk-side .crewlist .crow{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:900;color:#CFEFFF;white-space:nowrap}
+html.cpk .cpk-side .crewlist .crow b{color:#fff}
+html.cpk .cpk-side .crewlist .crow i{font-style:normal;font-size:9.5px;color:#9BD8EA}
+html.cpk .cpk-side .crewlist .crow.lead b{color:#FFD98A}
+html.cpk .cpk-side .sages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+html.cpk .cpk-side .sages .pod{position:relative;height:76px;border-radius:9px;overflow:hidden;background:#0A1B25;
+  box-shadow:0 0 0 1px rgba(120,190,215,.42)}
+html.cpk .cpk-side .sages .pod img{width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+html.cpk .cpk-side .sages .pod .tint{position:absolute;inset:0;background:linear-gradient(180deg,transparent 38%,rgba(2,10,16,.94))}
+html.cpk .cpk-side .sages .pod .nm{position:absolute;left:0;right:0;bottom:3px;text-align:center;z-index:3;
+  font-size:8.5px;font-weight:900;color:#fff;white-space:nowrap}
+html.cpk .cpk-side .sages .pod .stat{position:absolute;left:3px;top:3px;z-index:4;font-size:6.5px;font-weight:900;
+  padding:1px 3px;border-radius:4px;color:#04211C;background:#9FE8FF;white-space:nowrap}
+html.cpk .cpk-side .sages .pod .stat.busy{background:#FFD56B}
+
+@media(min-width:901px) and (max-width:1180px){
+  html.cpk .cpk-dockov .dbody{grid-template-columns:196px minmax(0,1fr) 232px}
+  html.cpk .cpk-room .holorow{grid-template-columns:1fr 1fr}
+  html.cpk .cpk-room .holo:nth-child(3){display:none}
+}
+@media(max-width:900px){
+  html.cpk .cpk-room{aspect-ratio:auto;min-height:300px}
+  html.cpk .cpk-room .stage .bg{object-position:50% 38%}
+  html.cpk .cpk-room .ptags{display:none!important}
+  html.cpk .cpk-room .rhd .tg{display:none}
+  html.cpk .cpk-room .roster{display:flex;flex-wrap:wrap;align-items:center;gap:4px;
+    position:absolute;left:10px;right:10px;bottom:32px;z-index:8}
+  html.cpk .cpk-room .roster .ch{display:inline-flex;align-items:baseline;gap:4px;padding:2px 7px 3px;border-radius:6px;
+    font-size:9.5px;font-weight:900;color:#CFEFFF;background:rgba(5,18,27,.86);
+    box-shadow:0 0 0 1px rgba(120,190,215,.4);white-space:nowrap}
+  html.cpk .cpk-room .roster .ch b{color:#fff}
+  html.cpk .cpk-room .roster .ch.lead{box-shadow:0 0 0 1.1px rgba(201,169,107,.8);color:#FFE7B4}
+  html.cpk .cpk-room .roster .ch.lead b{color:#FFD98A}
+}

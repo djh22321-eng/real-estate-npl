@@ -522,6 +522,8 @@
     ov.addEventListener('click', function (ev) {
       var t = ev.target.closest ? ev.target.closest('[data-cpk-dockclose]') : null;
       if (t || ev.target === ov) { dockClose(); return; }
+      var tg = ev.target.closest ? ev.target.closest('[data-cpk-tags]') : null;
+      if (tg) { toggleTags(); return; }
       var pick = ev.target.closest ? ev.target.closest('[data-cpk-dept]') : null;
       if (pick) { dockPaint(pick.getAttribute('data-cpk-dept')); return; }
       var q = ev.target.closest ? ev.target.closest('[data-cpk-cmd]') : null;
@@ -551,6 +553,16 @@
     }).join('');
   }
 
+  function toggleTags() {
+    var room = $('#cpkRoom');
+    if (!room) return;
+    var off = !room.classList.contains('tags-off');
+    room.classList.toggle('tags-off', off);
+    var b = room.querySelector('.rhd .tg');
+    if (b) { b.classList.toggle('off', off); b.setAttribute('aria-pressed', off ? 'false' : 'true'); }
+    try { localStorage.setItem('cpkTagsOff', off ? '1' : '0'); } catch (e) {}
+  }
+
   function dockPaint(id) {
     var data = (window.ORG && window.ORG.data) ? window.ORG.data : [];
     var d = data.filter(function (x) { return x.id === id; })[0];
@@ -563,11 +575,31 @@
     var rev = revs[(d.em + ' ' + d.name).trim()] || revs[d.name] || revs[d.em + ' ' + d.name.replace('사업부', '사업부').trim()] || '';
     var room = $('#cpkRoom');
     if (room) {
+      var crew = d.crew || [];
+      var ptag = '', chips = '';
+      crew.forEach(function (p) {
+        if (p.x != null) {
+          ptag += '<div class="ptag' + (p.lead ? ' lead' : '') + '" style="left:' + n0(p.x) + '%;top:' + n0(p.y) + '%">' +
+            '<i class="an"></i><i class="ln"></i>' +
+            '<span class="cd"><b>' + esc(p.n) + '</b><em>' + esc(p.r) + '</em></span></div>';
+        }
+        chips += '<span class="ch' + (p.lead ? ' lead' : '') + '"><b>' + esc(p.n) + '</b>' + esc(p.r) + '</span>';
+      });
+      var vposter = d.scene || '', vsrc = d.vid || '';
+      var media = vsrc
+        ? '<video class="bg vd" autoplay muted loop playsinline preload="metadata" poster="' + vposter + '" src="' + vsrc + '" aria-hidden="true"></video>'
+        : (vposter ? '<img class="bg ph" src="' + vposter + '" alt="' + esc(d.name) + ' 사무실">' : '');
+      var tagsOff = false;
+      try { tagsOff = localStorage.getItem('cpkTagsOff') === '1'; } catch (e) {}
       var holo = '<div class="rhd"><h3>' + esc(d.em) + ' ' + esc(d.name) + ' · 우주 사무실</h3>' +
         '<span class="site">' + (d.id === 'sage' ? 'myeongunsaju.com' : d.id === 'market' ? 'llanomarket.com' : d.id === 're' ? 'llano.co.kr' : 'LLANO GROUP') + '</span>' +
+        '<button class="tg' + (tagsOff ? ' off' : '') + '" type="button" data-cpk-tags="1" aria-pressed="' + (tagsOff ? 'false' : 'true') + '">🏷 이름표</button>' +
         '<span class="st"><span class="rstat">규칙 <b>' + d.rules.length + '</b></span>' +
         '<span class="rstat">기록 <b>' + d.logs.length + '</b></span>' +
         '<span class="rstat mi">이번 달 실적 <b>' + esc(rev || '–') + '</b></span></span></div>' +
+        '<div class="stage">' + media + '<span class="veil"></span>' +
+          '<div class="ptags">' + ptag + '</div>' +
+        '</div>' +
         '<div class="holorow">' +
           '<div class="holo"><div class="hh">🎯 <b>부서 미션</b></div><div class="hv">' + esc(d.mission).slice(0, 46) + '</div>' +
             '<div class="hsub">담당 ' + esc(d.lead) + ' · ' + esc(d.role) + '</div></div>' +
@@ -576,20 +608,21 @@
           '<div class="holo"><div class="hh">🕒 <b>다음 자동 실행</b></div><div class="hv">' + esc((d.rules[0] || {}).when || '상시') + '</div>' +
             '<div class="hsub">' + esc(((d.rules[0] || {}).what || '').slice(0, 40)) + '</div></div>' +
         '</div>' +
-        '<video class="bg" muted loop playsinline preload="none" poster="./assets/datacenter-bg.webp" src="./assets/datacenter-bg.mp4" aria-hidden="true"></video>' +
-        '<span class="veil"></span><span class="floor"></span>';
-      if (d.id === 'sage') {
-        holo += '<div class="stations">' + SAGE_PEOPLE.map(function (p) {
-          return '<div class="pod"><img src="' + (SAGE_IMG[p.n] || '') + '" alt="' + esc(p.n) + ' 선생님">' +
-            '<span class="tint"></span><span class="stat' + (p.st === '상담 중' ? ' busy' : '') + '">' + esc(p.st) + '</span>' +
-            '<div class="nm"><b>' + esc(p.n) + ' 선생님</b><i>' + esc(p.r) + '</i></div></div>';
-        }).join('') + '</div>';
-      }
-      holo += '<div class="rft"><span class="note">📡 부서 생중계 · 모든 업무는 함교 관제실에 실시간 보고됩니다</span>' +
+        (chips ? '<div class="roster">' + chips + '</div>' : '') +
+        '<div class="rft"><span class="note">📡 부서 생중계 · 모든 업무는 함교 관제실에 실시간 보고됩니다</span>' +
         '<span class="k">' + (d.state === 'new' ? '신설 · 지시 대기' : '24시간 가동') + '</span></div>';
       room.innerHTML = holo;
-      var vid = room.querySelector('video.bg');
-      if (vid) { try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+      room.classList.toggle('tags-off', tagsOff);
+      var vid = room.querySelector('video.vd');
+      if (vid) {
+        try {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            vid.removeAttribute('autoplay'); vid.pause();
+          } else {
+            var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+          }
+        } catch (e) {}
+      }
     }
     var side = $('#cpkSide');
     if (side) {
@@ -599,12 +632,25 @@
       var logs = d.logs.slice(0, 4).map(function (g) {
         return '<div><u>▸</u>' + esc(g.t).slice(0, 34) + ' <s>' + esc(g.d) + '</s></div>';
       }).join('') || '<div style="color:#8FB9C8">아직 수행 기록이 없습니다 — 첫 지시가 들어오면 쌓입니다.</div>';
+      var sageBox = '';
+      if (d.id === 'sage') {
+        sageBox = '<div class="cpk-rbox"><h4>🔮 <b>상담사 4인</b></h4><div class="sages">' + SAGE_PEOPLE.map(function (p) {
+          return '<div class="pod"><img src="' + (SAGE_IMG[p.n] || '') + '" alt="' + esc(p.n) + '">' +
+            '<span class="tint"></span><span class="stat' + (p.st === '상담 중' ? ' busy' : '') + '">' + esc(p.st) + '</span>' +
+            '<span class="nm">' + esc(p.n) + '</span></div>';
+        }).join('') + '</div></div>';
+      }
       side.innerHTML =
         '<div class="cpk-rbox"><h4>📊 <b>' + esc(d.name) + '</b></h4>' +
           '<div class="rrow">이번 달 실적 <b>' + esc(rev || '확인 중') + '</b><span class="rt g">1% 나눔</span></div>' +
           '<div class="rrow">규칙 <b>' + d.rules.length + '개</b><span class="rt">가동</span></div>' +
           '<div class="rrow">기록 <b>' + d.logs.length + '건</b><span class="rt">완료</span></div>' +
           '<div class="rrow">상태 <b>' + (d.state === 'new' ? '신설' : '가동 중') + '</b></div></div>' +
+        '<div class="cpk-rbox"><h4>👥 <b>이 부서 사람들</b></h4><div class="crewlist">' +
+          (d.crew || []).map(function (p) {
+            return '<div class="crow' + (p.lead ? ' lead' : '') + '"><b>' + esc(p.n) + '</b><i>' + esc(p.r) + '</i></div>';
+          }).join('') + '</div></div>' +
+        sageBox +
         '<div class="cpk-rbox"><h4>🗒️ <b>최근 실제 기록</b></h4><div class="cpk-cmdlog">' + logs + '</div></div>' +
         '<div class="cpk-rbox"><h4>🎛️ <b>부서 제어</b></h4><div class="cpk-cmdlog">' + rules + '</div></div>';
     }
