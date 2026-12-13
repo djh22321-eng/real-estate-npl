@@ -91,6 +91,15 @@
   function dirOf(d) { return d === 'up' ? { t: '▲ 상승', c: 'up' } : (d === 'down' ? { t: '▼ 하락', c: 'dn' } : (d === 'na' ? { t: '· 자료없음', c: 'na' } : { t: '– 중립', c: 'flat' })); }
   function probCls(p) { return p >= 78 ? 'p-hi' : (p >= 68 ? 'p-mid' : (p >= 58 ? 'p-low' : 'p-watch')); }
   function curSym(cur) { return cur === 'USD' ? '$' : (cur === 'JPY' ? '¥' : (cur === 'CNY' ? '¥' : (cur === 'HKD' ? 'HK$' : (cur === 'KRW' ? '원' : '')))); }
+  /* 달러·홍콩달러는 기호를 앞에, 엔·위안·원은 뒤에 붙입니다. */
+  function moneyDisp(v, cur) {
+    var u = curSym(cur);
+    if (v == null || !isFinite(v)) return '–';
+    if (u === '$' || u === 'HK$') return u + pxf(v);
+    if (u === '¥') return '¥' + pxf(v);
+    if (u === '원') return pxf(v) + '원';
+    return pxf(v);
+  }
 
   /* ── 틀 만들기 ───────────────────────────────────────────── */
   function shell() {
@@ -532,8 +541,10 @@
     } else {
       h.push('<section class="idk-sec"><h3>🎯 선제 매수 타점</h3><div class="idk-none">지금은 기준을 넘는 타점이 없습니다 — <b>추격 매수보다 관망</b>이 낫습니다. 아래 1시간·1~2일 후보는 계속 지켜보세요.</div></section>');
     }
-    h.push(coinList('⚡ 1시간 내 급등 모멘텀 TOP 5', '거래대금 3시간 급증 · 1시간/3시간 양전 · 과열 제외', d.fast_1h));
-    h.push(coinList('📅 1~2일 데일리 스윙 TOP 5', '이평선 눌림 지지 · 골든크로스 임박 · RSI 반등 구간', d.swing_1d));
+    h.push(coinList('⚡ 1시간 내 급등 모멘텀 TOP 5', '거래대금 3시간 급증 · 1시간/3시간 양전 · 과열 제외', d.fast_1h,
+      '지금은 3시간 거래대금이 평소의 1.8배를 넘고 1시간·3시간 흐름이 양전인 종목이 없습니다. 급등 초기 신호가 약한 시간이라 <b>억지로 채우지 않았습니다</b>.'));
+    h.push(coinList('📅 1~2일 데일리 스윙 TOP 5', '이평선 눌림 지지 · 골든크로스 임박 · RSI 반등 구간', d.swing_1d,
+      '지금은 이평선 지지·골든크로스·RSI 반등이 겹치는 종목이 없습니다.'));
     if (d.hot && d.hot.length) {
       h.push('<section class="idk-sec"><h3>🚫 추격 금지 — 이미 많이 오른 종목 <small>30~50% 폭등 뒤 상투 위험</small></h3>' +
         '<div class="idk-hot">' + d.hot.map(function (c) {
@@ -610,10 +621,10 @@
     return n;
   }
 
-  function coinList(title, sub, list) {
+  function coinList(title, sub, list, emptyMsg) {
     if (!list || !list.length) {
       return '<section class="idk-sec"><h3>' + title + ' <small>' + sub + '</small></h3>' +
-        '<div class="idk-none">이번 회차에는 기준을 넘는 종목이 없습니다.</div></section>';
+        '<div class="idk-none">' + (emptyMsg || '이번 회차에는 기준을 넘는 종목이 없습니다.') + '</div></section>';
     }
     return '<section class="idk-sec"><h3>' + title + ' <small>' + sub + '</small></h3>' +
       '<div class="idk-cards">' + list.map(function (c, i) { return coinCard(c, i, false); }).join('') + '</div></section>';
@@ -708,7 +719,7 @@
         '<th class="l">종목</th><th>현재가</th><th>등락</th><th>확률</th><th>진입</th><th>1차 목표</th><th>손절</th></tr></thead><tbody>' +
         rows.map(function (c) {
           return '<tr><td class="l nm"><b>' + esc(c.name) + '</b><small>' + esc(c.sym) + '</small></td>' +
-            '<td>' + pxf(c.price) + '</td>' +
+            '<td>' + moneyDisp(c.price, c.cur) + '</td>' +
             '<td class="' + cls(c.chg) + '">' + pct(c.chg, 2) + '</td>' +
             '<td><span class="pc ' + probCls(c.prob) + '">' + c.prob + '%</span></td>' +
             '<td>' + pxf(c.entryLo) + '~' + pxf(c.entryHi) + '</td>' +
@@ -726,7 +737,6 @@
     return '<div class="idk-cards">' + list.map(function (c, i) {
       var pcls = probCls(c.prob);
       var why = (c.why || []).slice(0, 4).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
-      var unit = curSym(c.cur);
       var toEntry = c.price ? ((c.entryLo + c.entryHi) / 2 / c.price - 1) * 100 : null;
       return '<div class="idk-coin'  + (i === 0 ? ' top1' : '') + '">' +
         '<div class="ic-hd">' +
@@ -734,7 +744,7 @@
           '<span class="nm"><b>' + c.em + ' ' + esc(c.name) + '</b><small>' + esc(c.market) + ' · ' + esc(c.sym) + '</small></span>' +
           '<span class="idk-prob ' + pcls + '"><i>상승 확률</i><b>' + c.prob + '%</b></span>' +
         '</div>' +
-        '<div class="ic-px"><b>' + pxf(c.price) + unit + '</b>' +
+        '<div class="ic-px"><b>' + moneyDisp(c.price, c.cur) + '</b>' +
           '<span class="' + cls(c.chg) + '">' + pct(c.chg, 2) + '</span>' +
           '<em class="idk-phase">' + (c.volRatio ? '거래량 ' + c.volRatio.toFixed(2) + '배' : '') + (c.rsi != null ? ' · RSI ' + c.rsi.toFixed(0) : '') + '</em></div>' +
         '<div class="ic-kv">' +
