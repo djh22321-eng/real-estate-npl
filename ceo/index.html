@@ -11880,11 +11880,17 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     vSend({ type:'session.update', session: sess });
   }
   function vGreet(){
-    /* 2026-12-11 동호님 — “제가 질문하기 전에 답변 안 하면 되잖아.”
-       연결되면 인사(BUFFER)·브리핑을 먼저 말하지 않고, 대표님이 말씀하실 때까지 조용히 듣기만 합니다.
-       (말씀하시면 서버 VAD(create_response)가 그때 답을 만듭니다.) */
+    /* ⚡ 2026-12-13 대표님 지시 — “비서가 내가 부르면 ‘네, 임 대표님’ 이렇게 멘트를 해줘.”
+       연결이 서면 곧바로 “네, 임 대표님!” 한 마디를 실시간 음성으로 냅니다(성우 왕복 없음).
+       대표님이 바로 말씀하시면 서버가 끼어들기(interrupt)로 이 인사를 끊고 그 말을 듣습니다. */
     V.greeted = true;
-    vSetStatus('lis', '듣는 중…', '말씀하세요');
+    vSetStatus('lis', '듣는 중…', '대표님, 말씀하세요');
+    try {
+      vSend({ type:'response.create', response:{
+        output_modalities:['audio'],
+        instructions:'대표님이 비서를 불렀습니다. 정확히 "네, 임 대표님!"이라고만 말하세요. 다른 말은 붙이지 마세요.'
+      } });
+    } catch (e){}
   }
 
   function waitIce(pc, ms){
