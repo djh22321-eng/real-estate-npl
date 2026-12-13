@@ -96,16 +96,26 @@ def main():
             clip = ''
         check('복사 버튼 → 클립보드에 스니펫', 'LLANO LOCK' in (clip or '') and 'llano-api' in (clip or ''), (clip or '')[:60])
 
+        # 두 번째 발급 — 목록이 순번대로 2줄인지 보기 위해 한 건 더
+        pg.fill('#licClient', '라노 제휴사 (예시)')
+        pg.fill('#licDomain', 'partner-sample.kr')
+        pg.select_option('#licTheme', 'market')
+        pg.fill('#licConcept', '쇼핑몰·커머스')
+        pg.click('[data-licrun="issue"]')
+        pg.wait_for_timeout(3000)
+
         print('4) 사령실 통제판')
         pg.wait_for_timeout(1200)
         html = pg.inner_html('#licList')
         check('통제판에 발급 키 표시', 'licrow' in html and 'sample-client.co.kr' in html)
         check('통제판에 No.·일련번호', ('licno' in html) and ('No.' in html) and ('SN-' in html), html[:180])
         nos = pg.evaluate("() => Array.from(document.querySelectorAll('#licList .licno')).map(e => e.textContent.trim())")
-        check('순번이 1부터 순서대로', nos == ['No.%d' % (i + 1) for i in range(len(nos))] and len(nos) >= 1, nos)
+        check('순번이 1부터 순서대로(2줄)', nos == ['No.1', 'No.2'], nos)
+        sns = pg.evaluate("() => Array.from(document.querySelectorAll('#licList .licrow .m')).map(e => e.textContent)")
+        check('일련번호가 -001 · -002 로 순서대로', any('SN-' in x and '-001' in x for x in sns) and any('-002' in x for x in sns), sns[:2])
         check('상태 배지 사용 중', '사용 중' in html or 'active' in html, html[:120])
         stat = pg.inner_text('#licStat')
-        check('요약 숫자(사령실 1건)', '1' in stat, stat.replace('\n', ' ')[:120])
+        check('요약 숫자(사령실 2건)', '2' in stat, stat.replace('\n', ' ')[:120])
 
         # 스니펫 화면(보조 자료) → 그 뒤 결과 블록을 접고 사령실 통제판 사진을 찍습니다
         try:
@@ -181,16 +191,18 @@ def main():
         print('   모바일 스크린샷:', OUT_MO)
 
         print('7) 자폭 폐기 → 기록 삭제 (테스트 키 정리)')
-        pg.click('[data-licact="burn"]')
-        pg.wait_for_timeout(300)
-        pg.click('[data-licact="burn"]')
-        pg.wait_for_timeout(2500)
+        for _ in range(2):
+            pg.click('[data-licact="burn"]')
+            pg.wait_for_timeout(300)
+            pg.click('[data-licact="burn"]')
+            pg.wait_for_timeout(2500)
         html = pg.inner_html('#licList')
         check('자폭 폐기 배지', '자폭 폐기' in html, html[:200])
-        pg.click('[data-licact="delete"]')
-        pg.wait_for_timeout(300)
-        pg.click('[data-licact="delete"]')
-        pg.wait_for_timeout(2600)
+        for _ in range(2):
+            pg.click('[data-licact="delete"]')
+            pg.wait_for_timeout(300)
+            pg.click('[data-licact="delete"]')
+            pg.wait_for_timeout(2500)
         html = pg.inner_html('#licList')
         check('테스트 키 정리(0건)', 'licrow' not in html, html[:160])
 
@@ -198,13 +210,15 @@ def main():
         real = [e for e in errors if 'favicon' not in e.lower()]
         check('콘솔 오류 0', len(real) == 0, real[:4])
 
-        # 남은 키 서버 확인
-        left = pg.evaluate("""async () => {
-          const r = await fetch('https://llano-api.djh22321.workers.dev/license/list', {
-            headers: Object.assign({'X-Admin-Pin': ''}, window.__licQA ? {} : {}), cache: 'no-store' });
-          return r.status;
-        }""")
-        print('   (참고) 남은 키 확인은 verify_license_live.py 로 별도 수행')
+        # 발급 번호 초기화 — 남은 기록이 0건일 때만 됩니다(다음 실제 고객이 No.1)
+        rs = pg.evaluate("""async (pin) => {
+          try {
+            const r = await fetch('https://llano-api.djh22321.workers.dev/license/seq',
+              { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': pin }, body: '{}', cache: 'no-store' });
+            return await r.json();
+          } catch (e) { return { ok: false, error: String(e) }; }
+        }""", PIN)
+        check('발급 번호 초기화(다음은 No.1)', rs.get('ok') is True and rs.get('seq') == 0, rs)
         ctx.close()
         b.close()
 
