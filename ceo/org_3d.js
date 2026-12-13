@@ -134,8 +134,8 @@
       scene:'./assets/dept/sec.webp', vid:'./assets/dept/sec.mp4',
       crew:[
         { n:'강민', r:'기술부 팀장', lead:1, x:55, y:30 },
-        { n:'재윤', r:'인프라 감시', x:20, y:45 },
-        { n:'수빈', r:'암호키·보안', x:39, y:46 }
+        { n:'재윤', r:'인프라 감시', x:18, y:58 },
+        { n:'수빈', r:'암호키·보안', x:37, y:57 }
       ],
       rules:[
         { when:'15분마다', at:null, intv:15, what:'라노·명운사주·라노마켓·llano-api 응답 점검 → 장애면 보고 없이 즉시 복구', note:'24시 자동 감시' },
