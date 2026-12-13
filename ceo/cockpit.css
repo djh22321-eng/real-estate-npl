@@ -1350,13 +1350,14 @@ html.cpk .cpk-side .sages .pod .stat{position:absolute;left:3px;top:3px;z-index:
 html.cpk .cpk-side .sages .pod .stat.busy{background:#FFD56B}
 
 @media(min-width:901px) and (max-width:1180px){
-  html.cpk .cpk-dockov .dbody{grid-template-columns:196px minmax(0,1fr) 232px}
+  html.cpk .cpk-dockov .dbody{grid-template-columns:196px minmax(0,1fr) 232px;flex:none}
   html.cpk .cpk-room .holorow{grid-template-columns:1fr 1fr}
   html.cpk .cpk-room .holo:nth-child(3){display:none}
+  html.cpk .cpk-room .rhd .st{display:none}
 }
 @media(max-width:900px){
   /* 폰: 사진은 16:9 그대로(잘리지 않게) + 그 아래 한 줄 이름 띠 */
-  html.cpk .cpk-dockov .dbody{align-content:start}
+  html.cpk .cpk-dockov .dbody{align-content:start;flex:none}
   html.cpk .cpk-dep{scrollbar-width:none}
   html.cpk .cpk-dep::-webkit-scrollbar{display:none}
   html.cpk .cpk-room .roster{scrollbar-width:none}
