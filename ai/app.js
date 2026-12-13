@@ -1836,7 +1836,7 @@
       } else if (d && d.error === 'SAVE_FAILED') {
         AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
         try { localStorage.setItem('ai.syncPending.v1', JSON.stringify({ name: name, phone: phone })); } catch (e) {}
-        qlSay('⚠ 이 기기에는 저장됐습니다. 서버 동기화는 오늘 저장 한도가 차서 내일 아침(09:00)에 자동으로 다시 시도합니다.', false);
+        qlSay('⚠ 이 기기에는 저장됐습니다. 서버 저장 한도가 잠깐 찼습니다 — 한도가 돌아오면 앱을 열 때 자동으로 다시 저장합니다.', false);
       } else if (d) {
         qlSay('⚠ ' + (d.message || '저장하지 못했습니다.'));
       }
