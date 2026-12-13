@@ -579,7 +579,7 @@
       var ptag = '', chips = '';
       crew.forEach(function (p) {
         if (p.x != null) {
-          ptag += '<div class="ptag' + (p.lead ? ' lead' : '') + '" style="left:' + n0(p.x) + '%;top:' + n0(p.y) + '%">' +
+          ptag += '<div class="ptag' + (p.lead ? ' lead' : '') + '" style="left:' + (Number(p.x) || 0) + '%;top:' + (Number(p.y) || 0) + '%">' +
             '<i class="an"></i><i class="ln"></i>' +
             '<span class="cd"><b>' + esc(p.n) + '</b><em>' + esc(p.r) + '</em></span></div>';
         }
