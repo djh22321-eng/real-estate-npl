@@ -157,6 +157,13 @@
     tv.hidden = true;
 
     hd = el('div', 'sattv-hd');
+    /* 전체화면 TV 에서도 한 번에 위성으로 돌아오는 버튼 */
+    var xb = el('button', 'sattv-x', '✕ 위성');
+    xb.type = 'button';
+    xb.setAttribute('aria-label', '위성 보기로 돌아가기 (TV 끄기)');
+    xb.title = '유튜브·TV 를 끄고 위성 지도로 돌아갑니다';
+    xb.addEventListener('click', function () { tvClose(); });
+    tv.appendChild(xb);
     CHANNELS.forEach(function (c) {
       var b = el('button', 'sattv-ch');
       b.type = 'button';
