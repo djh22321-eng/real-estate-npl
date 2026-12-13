@@ -230,6 +230,19 @@
         col.appendChild(tr);
       }
     }
+    /* 2026-12-14 ① 3사 매출 원스톱 연결 — 답변 아래 바로 예약·발급 버튼
+       (사주·부동산 카드는 카드 안에 같은 버튼이 있어 한 번만 보입니다) */
+    var cardHasCta = !!(m.card && (m.card.type === 'saju' || m.card.type === 'estate'));
+    if (!isMe && m.cta && m.cta.href && !cardHasCta) {
+      var cta = el('a', 'cta');
+      cta.href = m.cta.href;
+      cta.target = '_blank';
+      cta.rel = 'noopener';
+      cta.innerHTML = '<span class="cta-em">' + esc(m.cta.emoji || '→') + '</span>' +
+        '<span class="cta-tx"><b>' + esc(m.cta.label || '') + '</b><i>' + esc(m.cta.sub || '') + '</i></span>' +
+        '<span class="cta-go">바로가기 ›</span>';
+      col.appendChild(cta);
+    }
     if (!isMe && m.text) {
       var acts = el('div', 'msg-acts');
       var say = el('button', 'mini-btn', '🔊 읽어주기');
@@ -273,8 +286,7 @@
   }
 
   function cardSaju(c) {
-    var box = el('div', 'card');
-    var h = el('div', 'card-h', '<b>🔮 사주 원국</b><span class="tag">' + esc(c.birthText || '') + '</span>');
+    var box = el('div', 'card');    var h = el('div', 'card-h', '<b>🔮 사주 원국</b><span class="tag">' + esc(c.birthText || '') + '</span>');
     box.appendChild(h);
 
     var pil = el('div', 'pillars');
@@ -318,13 +330,14 @@
     box.appendChild(meta);
 
     var foot = el('div', 'card-foot');
-    var a = el('a', 'btn primary', '🔮 정밀 사주 상담');
+    var a = el('a', 'btn primary', '📞 원장님 1:1 비밀 예약 · 심층 9쪽 PDF');
     a.href = c.link || 'https://myeongunsaju.com'; a.target = '_blank'; a.rel = 'noopener';
     foot.appendChild(a);
     var b2 = el('button', 'btn', '📅 이번 달 운세');
     b2.addEventListener('click', function () { send('이번 달 운세 알려줘'); });
     foot.appendChild(b2);
     box.appendChild(foot);
+    box.appendChild(el('p', 'card-cta-note', '☎ 010-8693-8472 · 원장님 비밀 보장 · 24시간 접수'));
     return box;
   }
 
@@ -364,10 +377,11 @@
     if (c.note) box.appendChild(el('p', 'art-sub', '⚠ ' + esc(c.note)));
 
     var foot = el('div', 'card-foot');
-    var a = el('a', 'btn primary', '📄 상세 권리분석 열기');
+    var a = el('a', 'btn primary', '📄 13,100원 정밀 권리분석 PDF 발급');
     a.href = c.link || 'https://llano.co.kr'; a.target = '_blank'; a.rel = 'noopener';
     foot.appendChild(a);
     box.appendChild(foot);
+    box.appendChild(el('p', 'card-cta-note', '권리분석 리포트 · 필수서류 5종 · 발급 즉시 PDF'));
     return box;
   }
 
@@ -1080,6 +1094,7 @@
   function handleReply(d, asked) {
     var m = { role: 'ai', text: d.reply || '', at: nowHM(), chips: d.chips || [] };
     if (d.card) m.card = d.card;
+    if (d.cta) m.cta = d.cta;
     if (d.reply) S.lastReply = d.reply;
 
     if (d.needBirth) {
@@ -1563,10 +1578,10 @@
     if (open.length) { open[open.length - 1].hidden = true; }
   });
 
-  /* ── 음성 입력 ────────────────────────────────────────── */
+  /* ── 음성 입력(받아쓰기) — 실시간 음성이 막힌 브라우저의 예비 경로 ── */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, recOn = false;
-  $('#btnMic').addEventListener('click', function () {
+  function srStart() {
     if (!SR) { toast('이 브라우저는 음성 입력을 지원하지 않습니다. (크롬 권장)'); return; }
     if (recOn) { try { rec.stop(); } catch (e) {} return; }
     rec = new SR();
@@ -1582,7 +1597,255 @@
     rec.onend = function () { recOn = false; $('#btnMic').classList.remove('on'); };
     try { rec.start(); recOn = true; $('#btnMic').classList.add('on'); toast('🎙️ 말씀하세요…'); }
     catch (e) { recOn = false; }
+  }
+  $('#btnMic').addEventListener('click', function () {
+    /* 2026-12-14 ② 0.5초 실시간 음성 비서 — 마이크를 누르면 바로 말로 대화 */
+    if (V.on) { stopVoice(); return; }
+    if (voiceSupported()) { startVoice(); return; }
+    srStart();
   });
+
+  /* ══════════ 🎙 0.5초 실시간 음성 비서 (gpt-realtime · WebRTC) ══════════
+     · 서버(/ai/voice-session)가 짧게 사는 임시 토큰만 주고, 소리는 브라우저↔OpenAI 로 직접 오감니다.
+     · 막히면 워커 중계(/ai/voice-sdp) → 그래도 안 되면 예전 받아쓰기로 내려갑니다. */
+  var V = { on: false, pc: null, dc: null, mic: null, audio: null, token: '', buf: '', maxSec: 180, startedAt: 0, timer: null, muted: false, turns: 0 };
+  function voiceSupported() {
+    return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+  function vcStatus(badge, title, sub) {
+    var b = $('#vcBadge'), t = $('#vcTitle'), s = $('#vcSub');
+    if (b) { b.textContent = badge; b.className = 'vc-badge' + (badge.indexOf('●') === 0 ? ' live' : '') + (badge.indexOf('⚠') === 0 ? ' warn' : ''); }
+    if (t && title != null) t.textContent = title;
+    if (s && sub != null) s.textContent = sub;
+  }
+  function vcLog(who, text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var box = $('#vcLines');
+    if (!box) return;
+    var row = el('div', 'vc-line ' + (who === 'me' ? 'me' : 'ai'));
+    row.innerHTML = '<b>' + (who === 'me' ? '나' : '라노') + '</b><span>' + esc(text) + '</span>';
+    box.appendChild(row);
+    while (box.children.length > 8) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+    /* 음성으로 나눈 말도 대화 기록에 남깁니다 */
+    var m = { role: who === 'me' ? 'me' : 'ai', text: text, at: nowHM() };
+    pushMsg(m);
+    if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); ensureDayPill(); }
+    threadEl.appendChild(buildMsg(m));
+    scrollBottom();
+  }
+  function vcIce(pc, ms) {
+    return new Promise(function (res) {
+      if (pc.iceGatheringState === 'complete') { res(); return; }
+      var done = false;
+      function fin() { if (done) return; done = true; try { pc.removeEventListener('icegatheringstatechange', chk); } catch (e) {} res(); }
+      function chk() { if (pc.iceGatheringState === 'complete') fin(); }
+      try { pc.addEventListener('icegatheringstatechange', chk); } catch (e) {}
+      setTimeout(fin, ms || 1200);
+    });
+  }
+  function startVoice() {
+    if (V.on) return;
+    $('#voicePanel').hidden = false;
+    $('#vcLines').innerHTML = '';
+    V.turns = 0; V.buf = ''; V.muted = false;
+    var mb = $('#vcMute'); if (mb) mb.textContent = '🎙️ 마이크 끄기';
+    vcStatus('● 연결 중', '말로 물어보기', '음성 비서를 깨우고 있어요…');
+    var ctxText = '';
+    try {
+      var last = S.thread.filter(function (m) { return m.role === 'ai' && m.text; }).slice(-1)[0];
+      if (last) ctxText = last.text;
+    } catch (e) {}
+    apiFetch('/ai/voice-session', { profile: S.profile, memo: S.memo, contextText: ctxText }, 25000)
+      .then(function (d) {
+        if (!d || !d.ok || !d.clientSecret) throw new Error((d && (d.message || d.error)) || '음성 세션을 열지 못했습니다.');
+        V.token = d.clientSecret.value;
+        V.maxSec = (d.limits && d.limits.maxSeconds) || 180;
+        return vcConnect(d.greeting || '네, 말씀하세요.');
+      })
+      .then(function () {
+        V.on = true; V.live = true; V.startedAt = Date.now();
+        vcStatus('● 듣는 중', '말씀하세요', '끝나면 바로 답합니다 · 최대 ' + Math.round(V.maxSec / 60) + '분');
+        V.timer = setInterval(function () {
+          var left = V.maxSec - Math.round((Date.now() - V.startedAt) / 1000);
+          if (left <= 0) { toast('음성 대화 시간이 끝났습니다'); stopVoice(); return; }
+          if (left <= 15) vcStatus('● 듣는 중', '말씀하세요', left + '초 남았습니다');
+        }, 1000);
+      })
+      .catch(function (e) {
+        stopVoice(true);
+        var msg = (e && e.message) || '음성 연결에 실패했습니다.';
+        toast('🎙 ' + msg + ' — 받아쓰기로 듣겠습니다');
+        setTimeout(srStart, 300);
+      });
+  }
+  function vcConnect(greet) {
+    return new Promise(function (resolve, reject) {
+      var pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+      V.pc = pc;
+      V.audio = document.createElement('audio');
+      V.audio.autoplay = true; V.audio.setAttribute('playsinline', ''); V.audio.style.display = 'none';
+      document.body.appendChild(V.audio);
+      pc.ontrack = function (ev) {
+        try { V.audio.srcObject = ev.streams[0]; var p = V.audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      };
+      var dc = pc.createDataChannel('oai-events');
+      V.dc = dc;
+      var opened = false;
+      dc.onmessage = function (e) { var ev; try { ev = JSON.parse(e.data); } catch (err) { return; } vcEvent(ev); };
+      dc.onopen = function () {
+        if (opened) return;
+        opened = true;
+        try { dc.send(JSON.stringify({ type: 'response.create', response: { instructions: '짧게 인사만 하세요(그 문장 그대로): "' + String(greet).replace(/"/g, '') + '"' } })); } catch (e) {}
+        resolve();
+      };
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .then(function (mic) {
+          V.mic = mic;
+          mic.getTracks().forEach(function (t) { try { t.contentHint = 'speech'; } catch (e) {} pc.addTrack(t, mic); });
+          mic.getTracks().forEach(function (t) { t.enabled = !V.muted; });
+        })
+        .catch(function () { try { pc.addTransceiver('audio', { direction: 'sendrecv' }); } catch (e) {} vcStatus('⚠ 마이크 권한', '마이크를 허용해 주세요', '주소창 옆 자물쇠 → 마이크 허용'); })
+        .then(function () { return pc.createOffer(); })
+        .then(function (off) {
+          return pc.setLocalDescription(off).then(function () { return vcIce(pc, 1200); }).then(function () {
+            return (pc.localDescription && pc.localDescription.sdp) || off.sdp;
+          });
+        })
+        .then(function (sdp) {
+          return fetch('https://api.openai.com/v1/realtime/calls', { method: 'POST', headers: { Authorization: 'Bearer ' + V.token, 'Content-Type': 'application/sdp' }, body: sdp })
+            .then(function (r) { if (r.ok) return r.text(); return null; })
+            .catch(function () { return null; })
+            .then(function (ans) {
+              if (ans) return ans;
+              return fetch(API + '/ai/voice-sdp', { method: 'POST', headers: { 'Content-Type': 'application/sdp', 'X-RT-Token': V.token }, body: sdp })
+                .then(function (r) { if (!r.ok) throw new Error('음성 연결 중계 실패(' + r.status + ')'); return r.text(); });
+            });
+        })
+        .then(function (answer) { return pc.setRemoteDescription({ type: 'answer', sdp: answer }); })
+        .then(function () { setTimeout(function () { if (!opened) reject(new Error('음성 연결 시간 초과')); }, 8000); })
+        .catch(function (e) { reject(e); });
+    });
+  }
+  function vcEvent(ev) {
+    if (!ev || !ev.type) return;
+    if (ev.type === 'conversation.item.input_audio_transcription.completed') {
+      var t = ev.transcript || '';
+      if (t) { vcLog('me', t); V.turns++; }
+    } else if (ev.type === 'response.audio_transcript.delta') {
+      V.buf += (ev.delta || '');
+      var s = $('#vcSub'); if (s && V.buf) s.textContent = V.buf.slice(-90);
+    } else if (ev.type === 'response.audio_transcript.done') {
+      var full = ev.transcript || V.buf;
+      V.buf = '';
+      if (full) { vcLog('ai', full); V.turns++; }
+      vcStatus('● 듣는 중', '말씀하세요', '끝나면 바로 답합니다');
+    } else if (ev.type === 'input_audio_buffer.speech_started') {
+      vcStatus('● 듣고 있어요', '듣는 중', '');
+    } else if (ev.type === 'response.created') {
+      vcStatus('● 답하는 중', '라노가 답하고 있어요', '');
+    } else if (ev.type === 'response.done') {
+      V.buf = '';
+      vcStatus('● 듣는 중', '말씀하세요', '끝나면 바로 답합니다');
+    } else if (ev.type === 'error') {
+      var em = (ev.error && (ev.error.message || ev.error.code)) || '';
+      if (/quota|billing|insufficient/i.test(em)) { toast('음성 사용량이 부족합니다'); stopVoice(); }
+    }
+  }
+  function stopVoice(silent) {
+    V.on = false;
+    if (V.timer) { clearInterval(V.timer); V.timer = null; }
+    try { if (V.dc) V.dc.close(); } catch (e) {}
+    try { if (V.pc) V.pc.close(); } catch (e) {}
+    try { if (V.mic) V.mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (V.audio) { V.audio.pause(); V.audio.srcObject = null; V.audio.remove(); } } catch (e) {}
+    V.pc = null; V.dc = null; V.mic = null; V.audio = null; V.token = ''; V.buf = '';
+    var p = $('#voicePanel'); if (p) p.hidden = true;
+    if (!silent) {
+      if (V.turns) toast('🎙 음성 대화를 마쳤습니다');
+      else if (V.live) toast('음성 대화를 닫았습니다');
+    }
+    V.live = false;
+  }
+  $('#vcEnd').addEventListener('click', function () { stopVoice(); });
+  $('#vcClose').addEventListener('click', function () { stopVoice(!V.turns); });
+  $('#vcMute').addEventListener('click', function () {
+    V.muted = !V.muted;
+    try { if (V.mic) V.mic.getTracks().forEach(function (t) { t.enabled = !V.muted; }); } catch (e) {}
+    this.textContent = V.muted ? '🔇 마이크 켜기' : '🎙️ 마이크 끄기';
+    vcStatus(V.muted ? '● 마이크 꺼짐' : '● 듣는 중', V.muted ? '잠시 멈췄습니다' : '말씀하세요', V.muted ? '다시 누르면 다시 듣습니다' : '끝나면 바로 답합니다');
+  });
+
+  /* ══════════ ☎ 1초 로그인 · 서버 기억 (2026-12-14 ③) ══════════ */
+  var AUTH_LS = 'ai.auth.v1';
+  var AUTH = load(AUTH_LS, null);
+  function qlSay(msg, ok) {
+    var n = $('#qlState');
+    if (!n) return;
+    n.textContent = msg || '';
+    n.className = 'ql-state' + (ok ? ' ok' : '');
+  }
+  function qlFill() {
+    var p = S.profile || {};
+    if (p.birth) {
+      $('#profDate').value = p.birth.y + '-' + String(p.birth.m).padStart(2, '0') + '-' + String(p.birth.d).padStart(2, '0');
+      if (!p.birth.hourUnknown) $('#profTime').value = String(p.birth.h).padStart(2, '0') + ':' + String(p.birth.mi || 0).padStart(2, '0');
+      $('#profCal').value = p.birth.calendar === 'lunar' ? 'lunar' : 'solar';
+      $('#profGender').value = p.birth.gender || '남';
+    }
+    if (p.nick) $('#profNick').value = p.nick;
+    $('#memoCount').textContent = S.memo.length;
+  }
+  function oneKeyLoad(auto) {
+    var phone = ($('#qlPhone').value || (AUTH && AUTH.phone) || '');
+    var name = ($('#profNick').value || '').trim() || (AUTH && AUTH.name) || '';
+    if (!name) { if (!auto) toast('이름을 먼저 넣어 주세요.'); return; }
+    if (String(phone).replace(/[^0-9]/g, '').length < 10) { if (!auto) toast('휴대폰 번호를 넣어 주세요.'); return; }
+    qlSay('불러오는 중…');
+    apiFetch('/ai/user', { action: 'load', name: name, phone: phone }, 15000).then(function (d) {
+      if (d && d.ok && d.found) {
+        if (d.birth) S.profile.birth = d.birth;
+        if (Array.isArray(d.memo) && d.memo.length) S.memo = d.memo.slice(0, 30);
+        S.profile.nick = S.profile.nick || name;
+        save(LS.profile, S.profile); save(LS.memo, S.memo);
+        AUTH = { name: name, phone: phone };
+        save(AUTH_LS, AUTH);
+        qlFill();
+        qlSay('✅ ' + (d.phoneMask || '') + ' · 저장된 기억을 불러왔습니다', true);
+        toast('☎ ' + name + '님, 서버에 저장된 기억을 불러왔습니다');
+      } else if (d && d.ok && !d.found) {
+        qlSay('처음이시군요. [이 기기 정보를 서버에 저장]을 누르면 다음부터 1초에 불러옵니다.');
+      } else if (d) {
+        qlSay('⚠ ' + (d.message || '불러오지 못했습니다.'));
+      }
+    }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
+  }
+  function oneKeySave() {
+    var phone = $('#qlPhone').value || (AUTH && AUTH.phone) || '';
+    var name = ($('#profNick').value || '').trim();
+    if (!name) { toast('이름을 넣어 주세요.'); return; }
+    if (String(phone).replace(/[^0-9]/g, '').length < 10) { toast('휴대폰 번호를 넣어 주세요.'); return; }
+    qlSay('저장하는 중…');
+    apiFetch('/ai/user', { action: 'save', name: name, phone: phone, birth: S.profile.birth, memo: S.memo }, 15000).then(function (d) {
+      if (d && d.ok) {
+        AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
+        qlSay('✅ ' + (d.phoneMask || '') + ' · 서버에 저장했습니다', true);
+        toast('☎ 다른 기기에서도 번호만 넣으면 불러옵니다');
+      } else if (d) {
+        qlSay('⚠ ' + (d.message || '저장하지 못했습니다.'));
+      }
+    }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
+  }
+  var qlGoEl = $('#qlGo'); if (qlGoEl) qlGoEl.addEventListener('click', function () { oneKeyLoad(false); });
+  var qlSaveEl = $('#qlSave'); if (qlSaveEl) qlSaveEl.addEventListener('click', oneKeySave);
+  var qlPhoneEl = $('#qlPhone');
+  if (qlPhoneEl) {
+    qlPhoneEl.addEventListener('input', function () {
+      var v = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+      this.value = v.length > 7 ? v.slice(0, 3) + '-' + v.slice(3, 7) + '-' + v.slice(7) : (v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v);
+    });
+  }
 
   /* ── PWA 설치 ────────────────────────────────────────── */
   function isStandalone() {
@@ -1597,6 +1860,20 @@
     $('#btnInstall').hidden = true;
     toast('📲 라노 AI 앱이 설치되었습니다');
   });
+  /* 앱 안 브라우저(피클·카톡·인스타·네이버 등) 감지 — 여기서 깔면 크롬 딱지가 붙은 바로가기만 됩니다 */
+  function inAppBrowser(ua) {
+    return /KAKAOTALK|KAKAOSTORY|Instagram|FBAN|FBAV|FB_IAB|NAVER\(|Line\/|Daum|Pickle|; wv\)/i.test(ua || '');
+  }
+  function chromeIntentUrl(href) {
+    var bare = String(href).replace(/^https?:\/\//, '');
+    return 'intent://' + bare + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(href) + ';end';
+  }
+  function showChromeOpen() {
+    var box = $('#instChrome'), btn = $('#instChromeBtn');
+    if (!box || !btn) return;
+    btn.setAttribute('href', chromeIntentUrl(location.href));
+    box.hidden = false;
+  }
   function doInstall() {
     if (S.deferred) {
       S.deferred.prompt();
@@ -1608,14 +1885,21 @@
     }
     var ua = navigator.userAgent;
     var steps = $('#instSteps');
-    if (/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line/i.test(ua)) {
-      $('#instSub').textContent = '지금은 앱 안 브라우저입니다. 오른쪽 위 ⋯ 에서 "다른 브라우저로 열기(크롬/사파리)"를 누른 뒤 설치해 주세요.';
+    var chromeBox = $('#instChrome');
+    if (chromeBox) chromeBox.hidden = true;
+    if (inAppBrowser(ua) && /Android/i.test(ua)) {
+      $('#instSub').textContent = '지금은 앱 안 브라우저입니다. 아래 버튼으로 크롬에서 열어 설치해 주세요.';
+      steps.innerHTML = '<li>아래 <b>🌐 크롬으로 열어 깔끔히 설치하기</b>를 누릅니다</li><li>크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b></li><li>홈 화면에 <b>라노 AI</b> 아이콘(크롬 표시 없음)이 생깁니다</li>';
+      showChromeOpen();
+    } else if (inAppBrowser(ua)) {
+      $('#instSub').textContent = '지금은 앱 안 브라우저입니다. 오른쪽 위 ⋯ 에서 "다른 브라우저로 열기(사파리)"를 누른 뒤 설치해 주세요.';
+      if (/iPhone|iPad|iPod/i.test(ua)) showChromeOpen();
     } else if (/iPhone|iPad|iPod/i.test(ua)) {
       $('#instSub').textContent = '사파리 하단의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.';
       steps.innerHTML = '<li><b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b></li><li><b>추가</b>를 누르면 완료</li>';
     } else if (/Android/i.test(ua)) {
-      $('#instSub').textContent = '크롬 오른쪽 위 ⋮ → "홈 화면에 추가" 또는 "앱 설치"를 누르세요.';
-      steps.innerHTML = '<li>크롬 오른쪽 위 <b>⋮</b></li><li><b>홈 화면에 추가</b> → <b>설치</b></li><li>홈 화면의 <b>라노 AI</b> 아이콘으로 실행</li>';
+      $('#instSub').textContent = '크롬 오른쪽 위 ⋮ → "앱 설치"를 누르세요. ("바로가기 만들기"는 크롬 표시가 붙습니다)';
+      steps.innerHTML = '<li>크롬 오른쪽 위 <b>⋮</b></li><li><b>앱 설치</b>를 선택 (바로가기 만들기 아님)</li><li>홈 화면의 <b>라노 AI</b> 아이콘으로 실행</li>';
     } else {
       $('#instSub').textContent = 'PC 크롬 주소창 오른쪽의 설치 아이콘을 누르면 앱처럼 열립니다.';
     }
@@ -1639,6 +1923,11 @@
   if (window.innerWidth < 560) inputEl.placeholder = '무엇이든 시켜 주세요';
   updateWho();
   renderThread();
+  /* 저장해 둔 번호가 있으면 서버 기억을 조용히 불러옵니다(1초 로그인) */
+  if (AUTH && AUTH.name && AUTH.phone) {
+    var qp = $('#qlPhone'); if (qp) qp.value = AUTH.phone;
+    setTimeout(function () { oneKeyLoad(true); }, 900);
+  }
   if (!S.profile.nick) setTimeout(function () { openProfile(true); }, 500);
   autoGrow();
 

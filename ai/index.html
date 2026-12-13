@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=10">
+<link rel="stylesheet" href="/ai/app.css?v=11">
 </head>
 <body>
 <div class="app" id="app">
@@ -103,6 +103,19 @@
   <div class="sheet-card">
     <h2 id="profTitle">라노 AI입니다 👋</h2>
     <p class="sheet-sub" id="profSub">어떻게 불러 드릴까요? 이름만 넣으면 바로 시작합니다.</p>
+    <!-- 2026-12-14 ③ 초간편 로그인 — 휴대폰 번호 + 이름만으로 서버 기억을 불러옵니다 -->
+    <div class="quicklog" id="quicklog">
+      <b class="ql-h">☎ 휴대폰 번호로 1초 불러오기</b>
+      <p class="ql-sub" id="qlSub">번호와 이름만 넣으면 생년월일·기억한 것을 서버에서 그대로 불러옵니다. 폰을 바꾸거나 기록을 지워도 그대로 남습니다.</p>
+      <div class="ql-row">
+        <input id="qlPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000">
+        <button type="button" class="primary sm" id="qlGo">불러오기</button>
+      </div>
+      <div class="ql-row2">
+        <button type="button" class="ghost sm" id="qlSave">이 기기 정보를 서버에 저장</button>
+        <span class="ql-state" id="qlState"></span>
+      </div>
+    </div>
     <label class="fld"><span>이름(호칭)</span><input id="profNick" maxlength="12" placeholder="예: 동호" autocomplete="name"></label>
     <details class="fld-more">
       <summary>사주·운세까지 바로 보려면 (선택)</summary>
@@ -117,7 +130,7 @@
       <button class="ghost" id="profSkip">나중에</button>
       <button class="primary" id="profSave">시작하기</button>
     </div>
-    <p class="fine">입력한 정보는 이 기기(브라우저)에만 저장되고 서버에 쌓이지 않습니다.</p>
+    <p class="fine">입력한 정보는 이 기기(브라우저)에 먼저 저장되고, 위에서 번호를 넣어 저장하면 서버에도 보관됩니다. 전화번호 원본은 서버에 남기지 않습니다.</p>
   </div>
 </div>
 
@@ -199,6 +212,11 @@
       <li><b>사파리(아이폰)</b> — 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b></li>
       <li><b>PC 크롬</b> — 주소창 오른쪽 <b>설치</b> 아이콘</li>
     </ul>
+    <div class="inst-chrome" id="instChrome" hidden>
+      <a class="inst-chrome-btn" id="instChromeBtn" href="#">🌐 크롬으로 열어 깔끔히 설치하기</a>
+      <p class="fine" id="instChromeNote">지금은 <b>앱 안 브라우저</b>입니다. 여기서 [홈 화면에 추가]를 누르면 크롬 표시가 붙은 바로가기만 만들어집니다. 위 버튼으로 크롬에서 열어 설치해 주세요.</p>
+    </div>
+    <p class="inst-caution">⚠ <b>바로가기 만들기</b>가 아니라 <b>앱 설치</b>를 눌러야 크롬 마크 없는 아이콘으로 깔립니다.</p>
     <div class="sheet-btns"><button class="primary" id="instOk">알겠습니다</button></div>
   </div>
 </div>
@@ -226,6 +244,27 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
+
+<!-- ────────── 🎙 0.5초 실시간 음성 대화 (gpt-realtime WebRTC) ──────────
+     2026-12-14 — 마이크(🎙️)를 누르면 타자 없이 바로 말로 묻고 답을 듣습니다.
+     연결이 막힐 때는 예전 받아쓰기(음성 입력)로 자동 전환합니다. -->
+<div class="voice" id="voicePanel" hidden role="dialog" aria-modal="true" aria-label="음성으로 묻기">
+  <div class="vc-card">
+    <div class="vc-top">
+      <span class="vc-badge" id="vcBadge">● 연결 중</span>
+      <button class="vc-x" id="vcClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="vc-orb" id="vcOrb" aria-hidden="true">🎙️</div>
+    <h3 id="vcTitle">말로 물어보기</h3>
+    <p class="vc-sub" id="vcSub">음성 비서를 깨우고 있어요…</p>
+    <div class="vc-lines" id="vcLines"></div>
+    <div class="vc-foot">
+      <button class="vc-mute" id="vcMute" type="button">🎙️ 마이크 끄기</button>
+      <button class="vc-end" id="vcEnd" type="button">끝내기</button>
+    </div>
+    <p class="vc-fine">0.5초 즉답 · 한 번에 최대 3분 · 통화 내용은 서버에 저장하지 않습니다</p>
+  </div>
+</div>
 
 <!-- ────────── 이미지 확대 뷰어 (카카오톡 스타일 라이트박스) ──────────
      2026-12-13 — 카드·대화 속 이미지를 누르면 검은 화면으로 크게 열립니다.
@@ -268,6 +307,6 @@
   <div class="pl-hint">화면 자막과 나레이션을 장면 순서대로 보여 줍니다 · 실제 영상 파일이 아닌 스토리보드 재생입니다</div>
 </div>
 
-<script src="/ai/app.js?v=14" defer></script>
+<script src="/ai/app.js?v=15" defer></script>
 </body>
 </html>

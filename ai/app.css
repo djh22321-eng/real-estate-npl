@@ -441,3 +441,69 @@ a:hover{text-decoration:underline}
   .plus-grid{grid-template-columns:repeat(4,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12-14 — 라노 AI 3대 무기 UI
+   ① 3사 매출 CTA · ② 실시간 음성 대화 · ③ 휴대폰 1초 로그인 · 설치(크롬으로 열기)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ① 답변 바로 아래 유료 상품으로 가는 버튼 */
+.cta{display:flex;align-items:center;gap:11px;margin-top:8px;padding:12px 14px;border-radius:15px;
+  background:linear-gradient(135deg,#0f6b4f,#17a377);color:#fff;text-decoration:none;
+  box-shadow:0 12px 24px -16px rgba(15,107,79,.9);transition:.15s;-webkit-tap-highlight-color:transparent}
+.cta:hover{filter:brightness(1.05);text-decoration:none;transform:translateY(-1px)}
+.cta .cta-em{font-size:20px;line-height:1}
+.cta .cta-tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cta .cta-tx b{font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:#fff}
+.cta .cta-tx i{font-style:normal;font-size:11px;color:#c9f0de;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cta .cta-go{font-size:11.5px;font-weight:800;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:99px;color:#fff;flex:0 0 auto}
+.card-cta-note{margin:8px 2px 0;font-size:10.5px;color:#5b6f68;text-align:center;letter-spacing:-.1px}
+
+/* ② 실시간 음성 대화 패널 */
+.voice{position:fixed;inset:0;z-index:95;display:grid;place-items:end center;padding:0;background:rgba(10,24,19,.46);backdrop-filter:blur(4px);animation:fade .16s ease both}
+.voice[hidden]{display:none}
+@media (min-width:560px){.voice{place-items:center}}
+.vc-card{width:100%;max-width:440px;background:#fff;border-radius:24px 24px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -20px 60px -30px rgba(0,0,0,.6);animation:pop .2s ease both;max-height:88dvh;overflow:auto}
+@media (min-width:560px){.vc-card{border-radius:24px}}
+.vc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vc-badge{font-size:11.5px;font-weight:800;color:#0f6b4f;background:#e8f6ef;padding:6px 11px;border-radius:99px}
+.vc-badge.live{color:#0b6b4a;background:#d9f5e7}
+.vc-badge.warn{color:#a33a1c;background:#fdece6}
+.vc-x{width:34px;height:34px;border-radius:50%;background:#f1f5f2;color:#33443c;font-size:16px;font-weight:800}
+.vc-orb{width:96px;height:96px;margin:16px auto 8px;border-radius:50%;display:grid;place-items:center;font-size:40px;
+  background:radial-gradient(circle at 32% 28%,#e9fff5,#cdeddf 62%,#b6e2d0);box-shadow:0 0 0 10px rgba(23,163,119,.09),0 14px 30px -18px rgba(15,107,79,.7);
+  animation:vcPulse 2.2s ease-in-out infinite}
+@keyframes vcPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 10px rgba(23,163,119,.09),0 14px 30px -18px rgba(15,107,79,.7)}
+  50%{transform:scale(1.045);box-shadow:0 0 0 16px rgba(23,163,119,.06),0 16px 34px -18px rgba(15,107,79,.8)}}
+.vc-card h3{margin:2px 0 4px;text-align:center;font-size:17px;letter-spacing:-.4px}
+.vc-sub{margin:0 0 10px;text-align:center;font-size:12.5px;color:#4a6478;line-height:1.5;min-height:19px}
+.vc-lines{display:flex;flex-direction:column;gap:6px;max-height:168px;overflow:auto;margin:0 0 12px}
+.vc-line{display:flex;gap:8px;font-size:12.5px;line-height:1.5;padding:8px 11px;border-radius:12px;background:#f4f8f6;color:#1d2e28}
+.vc-line b{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#0f6b4f;background:#e3f4ec;padding:2px 7px;border-radius:99px;height:19px;line-height:15px}
+.vc-line.ai{background:#eaf7f1}
+.vc-line.me{background:#f7f9f8;border:1px solid #e4ece8}
+.vc-foot{display:flex;gap:8px}
+.vc-mute{flex:1;height:44px;border-radius:13px;border:1px solid #cbd8d1;background:#fff;color:#33443c;font-weight:800;font-size:13px}
+.vc-end{flex:0 0 118px;height:44px;border-radius:13px;background:linear-gradient(135deg,#0f6b4f,#17a377);color:#fff;font-weight:900;font-size:13.5px}
+.vc-fine{margin:10px 0 0;text-align:center;font-size:10.5px;color:#6b7c74}
+
+/* ③ 1초 로그인 블록 (내 정보) */
+.quicklog{border:1px solid #d7e6de;background:linear-gradient(180deg,#f7fdfa,#f2faf6);border-radius:15px;padding:13px 13px 11px;margin:0 0 14px}
+.ql-h{display:block;font-size:13px;color:#0f6b4f;letter-spacing:-.2px;margin-bottom:5px}
+.ql-sub{margin:0 0 9px;font-size:11.5px;line-height:1.5;color:#4a6478}
+.ql-row{display:flex;gap:7px}
+.ql-row input{flex:1;padding:11px 12px;border:1px solid #cbd8d1;border-radius:11px;font-size:14px;background:#fff;outline:0;letter-spacing:.4px}
+.ql-row input:focus{border-color:#9fd6bf;box-shadow:0 0 0 3px rgba(23,163,119,.12)}
+.ql-row .primary{height:42px;padding:0 15px;border-radius:11px;font-size:13px}
+.ql-row2{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}
+.ql-row2 .ghost{height:32px;padding:0 12px;border-radius:9px;font-size:12px}
+.ql-state{font-size:11px;color:#6b7c74;line-height:1.45;flex:1;min-width:120px}
+.ql-state.ok{color:#0f6b4f;font-weight:800}
+
+/* 설치 안내 — 크롬으로 열기 + 주의 */
+.inst-chrome{margin:12px 0 0;padding:12px;border-radius:13px;background:#f2fbf7;border:1px solid #cfe9dd}
+.inst-chrome-btn{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,#0f6b4f,#17a377);color:#fff;font-weight:900;font-size:13.5px;text-decoration:none}
+.inst-chrome-btn:hover{filter:brightness(1.05);text-decoration:none}
+.inst-caution{margin:10px 0 0;font-size:11px;line-height:1.5;color:#8a4a24;background:#fdf3ec;border:1px solid #f3ddcb;border-radius:10px;padding:8px 10px}
