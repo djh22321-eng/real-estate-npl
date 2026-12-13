@@ -273,7 +273,12 @@
       .then(function (d) {
         setBusy(false);
         onBrain(d.brain);
-        bubble('ai', d.reply || '네.', { learned: d.learned, at: hhmm(), tag: d.learned && d.learned.length ? '새로 배움' : '' });
+        var dupNote = !!(d.reply && (d.reply.indexOf('저장했') >= 0 || d.reply.indexOf('기억하고') >= 0));
+        bubble('ai', d.reply || '네.', {
+          learned: dupNote ? null : d.learned,
+          at: hhmm(),
+          tag: d.learned && d.learned.length ? '새로 배움' : ''
+        });
         if (d.actions && d.actions.length) runActions(d.actions);
       })
       .catch(function (e) { fail(e, text); });
