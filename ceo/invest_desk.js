@@ -348,7 +348,7 @@
         '<div class="gm">' + mem + '</div>' +
       '</div>';
     }).join('');
-    var ai = d.ai && d.ai.summary ? '<p class="idk-ai-note" style="margin:0 0 9px">' + esc(d.ai.summary) + '</p>' : '';
+    var ai = d.ai && d.ai.summary ? '<p class="idk-ai-note" style="margin:0 0 9px"><b style="color:#FFE9AE">🤖 팀장 도훈 해설</b> — ' + esc(d.ai.summary) + '</p>' : '';
     return '<section class="idk-sec"><h3>6대 자산 데일리 전망 <small>방향 · 예상 변동 밴드 · 신뢰도</small></h3>' +
       ai + '<div class="idk-groups">' + rows + '</div></section>';
   }
@@ -449,13 +449,44 @@
       body.insertBefore(wrap, body.firstChild);
     } catch (e) {}
   }
+  /* 2026-12-13 — 조직도 카드 클릭은 새 '부서 도킹 우주 사무실'(#cpkDock)로 열립니다.
+     그 방(#cpkRoom)의 머리줄에 「📈 AI 데일리 투자 전망실」 버튼을 붙입니다. */
+  function dockHook() {
+    var room = document.getElementById('cpkRoom');
+    if (!room || room.__idkObs) return;
+    room.__idkObs = true;
+    try {
+      new MutationObserver(function () { dockInject(room); }).observe(room, { childList: true, subtree: false });
+    } catch (e) {}
+    dockInject(room);
+  }
+  function dockInject(room) {
+    try {
+      if (!room) return;
+      var rhd = room.querySelector('.rhd');
+      if (!rhd) return;
+      var h3 = rhd.querySelector('h3');
+      if (!h3 || String(h3.textContent).indexOf('투자·자산운용부') < 0) return;
+      if (rhd.querySelector('.idk-dockbtn')) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'idk-tab idk-dockbtn';
+      b.style.height = '28px';
+      b.style.marginLeft = '6px';
+      b.setAttribute('aria-label', 'AI 데일리 투자 전망실 열기');
+      b.textContent = '📈 AI 데일리 투자 전망실';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); });
+      rhd.appendChild(b);
+    } catch (e) {}
+  }
   function watchOrg() {
     var n = 0;
     var t = setInterval(function () {
       n++;
       var box = document.getElementById('ogDet');
-      if (box) { ogHook(box); clearInterval(t); }
-      if (n > 60) clearInterval(t);
+      if (box) ogHook(box);
+      dockHook();
+      if (n > 120) clearInterval(t);
     }, 500);
   }
 
@@ -465,6 +496,8 @@
     if (!t || !t.closest) return;
     var c = t.closest('[data-og="invest"]');
     if (c) setTimeout(function () { var box = document.getElementById('ogDet'); if (box) { ogHook(box); ogInject(box); } }, 60);
+    var d = t.closest('[data-cpk-dept]');
+    if (d) setTimeout(function () { dockHook(); var room = document.getElementById('cpkRoom'); dockInject(room); }, 120);
   }, true);
 
   function boot() {
