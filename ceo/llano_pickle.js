@@ -78,6 +78,15 @@
     var x = Number(n);
     return isFinite(x) ? x.toLocaleString('ko-KR') : String(n == null ? '' : n);
   }
+  /* 말풍선은 평문 — 모델이 마크다운을 섞어도 기호가 그대로 보이지 않게 정리합니다. */
+  function plain(s) {
+    var t = String(s == null ? '' : s);
+    t = t.replace(/\[([^\]\n]{1,60})\]\((https?:\/\/[^)\s]+)\)/g, '$1 ($2)');
+    t = t.replace(/\*\*([^*\n]+)\*\*/g, '$1');
+    t = t.replace(/__(.+?)__/g, '$1');
+    t = t.replace(/^#{1,6}\s*/gm, '');
+    return t;
+  }
   function hhmm(iso) {
     try {
       var d = iso ? new Date(iso) : new Date();
@@ -90,11 +99,22 @@
       return b ? String(b.getAttribute('data-tab') || '') : '';
     } catch (e) { return ''; }
   }
+  function txtOf(id, max) {
+    try {
+      var e = $(id);
+      if (!e) return '';
+      var t = String(e.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!t || t === '–' || t === '-' || t === '—') return '';
+      return t.slice(0, max || 120);
+    } catch (e2) { return ''; }
+  }
   function screenContext() {
     var ctx = { tab: curTab() };
     try {
-      var g = $('gFoot');
-      if (g && g.textContent) ctx.gFoot = String(g.textContent).replace(/\s+/g, ' ').trim().slice(0, 160);
+      var g = txtOf('gFoot', 160);
+      if (g) ctx.gFoot = g;
+      /* 관제 홈에 지금 찍힌 실제 숫자만 — 없으면 빈 문자열로 보내 서버가 지어내지 않게 합니다. */
+      ctx.live = { pay: txtOf('ePay', 40), newCount: txtOf('eNew', 40), next: txtOf('eNext', 60), foot: g };
     } catch (e) { /* 무시 */ }
     return ctx;
   }
@@ -205,7 +225,7 @@
     row.className = 'lpk-row ' + (role === 'user' ? 'me' : role === 'sys' ? 'sys' : 'ai');
     var inner = '';
     if (role === 'ai') inner += '<img class="lpk-av" src="./assets/jayeon_chief_face.webp" alt="">';
-    inner += '<div class="lpk-bub">' + esc(text);
+    inner += '<div class="lpk-bub">' + esc(plain(text));
     if (opt.learned && opt.learned.length) {
       inner += '<div class="lpk-learned">🧠 교육함에 저장 — ' + esc(opt.learned.map(function (l) { return l.text; }).join(' / ')) + '</div>';
     }
