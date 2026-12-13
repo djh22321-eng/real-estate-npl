@@ -32,9 +32,9 @@ DEFS = """<defs>
   <stop offset="1" stop-color="#C2D7CC"/>
 </linearGradient>
 <linearGradient id="gGold" gradientUnits="userSpaceOnUse" x1="378" y1="176" x2="556" y2="498">
-  <stop offset="0" stop-color="#FFF8DA"/><stop offset=".28" stop-color="#F4D485"/>
-  <stop offset=".55" stop-color="#D3A441"/><stop offset=".8" stop-color="#A97A22"/>
-  <stop offset="1" stop-color="#7E5810"/>
+  <stop offset="0" stop-color="#FFFAE2"/><stop offset=".24" stop-color="#F8DC95"/>
+  <stop offset=".52" stop-color="#DEB055"/><stop offset=".78" stop-color="#B0812A"/>
+  <stop offset="1" stop-color="#8A6212"/>
 </linearGradient>
 <linearGradient id="gMint" gradientUnits="userSpaceOnUse" x1="10" y1="590" x2="935" y2="520">
   <stop offset="0" stop-color="#9CFBD5"/><stop offset=".42" stop-color="#57E6B2"/>
@@ -91,8 +91,8 @@ body{background:transparent;width:512px;height:512px;overflow:hidden}
   -webkit-mask-composite:xor; mask-composite:exclude; opacity:.55}
 .stage{position:absolute;inset:0;display:grid;place-items:center}
 .logo{grid-area:1/1;width:__LW__px;height:auto;display:block}
-.logo.dk{transform:translateY(6px);filter:blur(1.1px);opacity:.62}
-.logo.lt{transform:translateY(-2.6px);filter:blur(.3px);opacity:.52}
+.logo.dk{transform:translateY(5px);filter:blur(.8px);opacity:.7}
+.logo.lt{transform:translateY(-3px);filter:blur(.25px);opacity:.7}
 .logo.fc{filter:drop-shadow(0 10px 16px rgba(0,0,0,.38)) drop-shadow(0 2px 1px rgba(0,0,0,.22))}
 /* AI 스파클 */
 .spk{position:absolute;top:__SPY__px;right:__SPX__px;width:__SPW__px;height:__SPW__px;
@@ -152,7 +152,7 @@ def shoot(name, radius, logo_w, gold=True, spark=True, spark_box=(30, 30, 86)):
 
 
 # any: 스쿼클 + 금속 림 / maskable: 풀블리드 + 안전 영역(80%) 안쪽 로고
-shoot('icon-512.png', 118, 372, gold=True, spark=True, spark_box=(40, 38, 66))
+shoot('icon-512.png', 118, 388, gold=True, spark=True, spark_box=(40, 38, 66))
 shoot('icon-512-maskable.png', 0, 292, gold=False, spark=True, spark_box=(66, 66, 52))
 
 im = Image.open(os.path.join(OUT, 'icon-512.png')).convert('RGBA')
