@@ -563,7 +563,27 @@
     s.src = './assets/sage_brain_engine.js?v=1';
     s.defer = true;
     s.onerror = function () { var c = $('#stage'); if (c) c.classList.add('brain-off'); };
+    s.onload = function () { try { window.SAGE_BRAIN && window.SAGE_BRAIN.resize(); } catch (e) {} keepBrainSized(); };
     doc.body.appendChild(s);
+  }
+
+  /* 잠금이 풀려 함교가 보이는 순간 두뇌 화면 크기를 다시 잠습니다.
+     (처음엔 앱 껍데기가 hidden 이라 두뇌가 최소 크기 240×200 으로 시작합니다) */
+  function keepBrainSized() {
+    var fit = function () { try { if (window.SAGE_BRAIN) window.SAGE_BRAIN.resize(); } catch (e) {} };
+    var n = 0;
+    var t = setInterval(function () {
+      var c = $('#brain'), st = $('#stage');
+      if (st && st.clientWidth > 120 && c && Math.abs(c.clientWidth - st.clientWidth) > 4) fit();
+      if (++n > 60) clearInterval(t);
+    }, 500);
+    window.addEventListener('resize', function () { setTimeout(fit, 250); });
+    window.addEventListener('orientationchange', function () { setTimeout(fit, 400); });
+    var shell = $('#shell');
+    if (shell && window.MutationObserver) {
+      new MutationObserver(function () { if (!shell.hidden) setTimeout(fit, 350); })
+        .observe(shell, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
   }
 
   /* ── 7. 배선 ─────────────────────────────────────────────────── */
