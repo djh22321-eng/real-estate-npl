@@ -209,8 +209,7 @@
     if (opt.learned && opt.learned.length) {
       inner += '<div class="lpk-learned">🧠 교육함에 저장 — ' + esc(opt.learned.map(function (l) { return l.text; }).join(' / ')) + '</div>';
     }
-    if (opt.retry) inner += '<div style="margin-top:8px"><input id="lpkPinInline" type="password" inputmode="numeric" placeholder="관리자 PIN" ' +
-      'style="width:120px;padding:7px 9px;border-radius:9px;border:1px solid #CFDDE8;font:inherit;font-size:12px"> ' +
+    if (opt.retry) inner += '<div style="margin-top:8px"><input class="lpk-pin" id="lpkPinInline" type="password" inputmode="numeric" placeholder="관리자 PIN"> ' +
       '<button type="button" class="lpk-chip" id="lpkPinGo" style="font-size:11px">다시 연결</button></div>';
     inner += '</div>';
     if (opt.at || opt.tag) {
