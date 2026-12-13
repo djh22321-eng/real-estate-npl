@@ -64,7 +64,7 @@
       scene:'./assets/dept/sage.webp', vid:'./assets/dept/sage.mp4',
       crew:[
         { n:'시우', r:'사업부 팀장', lead:1, x:49, y:29 },
-        { n:'예린', r:'명리 상담', x:23, y:60 },
+        { n:'예린', r:'명리 상담', x:24, y:56 },
         { n:'정우', r:'예약·CS', x:72, y:50 }
       ],
       rules:[
@@ -87,7 +87,7 @@
       scene:'./assets/dept/market.webp', vid:'./assets/dept/market.mp4',
       crew:[
         { n:'서아', r:'사업부 팀장', lead:1, x:41, y:33 },
-        { n:'다인', r:'상품 소싱', x:15, y:62 },
+        { n:'다인', r:'상품 소싱', x:17, y:60 },
         { n:'현우', r:'주문·송장', x:62, y:35 }
       ],
       rules:[
@@ -134,8 +134,8 @@
       scene:'./assets/dept/sec.webp', vid:'./assets/dept/sec.mp4',
       crew:[
         { n:'강민', r:'기술부 팀장', lead:1, x:55, y:30 },
-        { n:'재윤', r:'인프라 감시', x:22, y:42 },
-        { n:'수빈', r:'암호키·보안', x:35, y:48 }
+        { n:'재윤', r:'인프라 감시', x:20, y:45 },
+        { n:'수빈', r:'암호키·보안', x:39, y:46 }
       ],
       rules:[
         { when:'15분마다', at:null, intv:15, what:'라노·명운사주·라노마켓·llano-api 응답 점검 → 장애면 보고 없이 즉시 복구', note:'24시 자동 감시' },
@@ -157,8 +157,8 @@
       scene:'./assets/dept/fin.webp', vid:'./assets/dept/fin.mp4',
       crew:[
         { n:'지안', r:'관리실 팀장', lead:1, x:45, y:51 },
-        { n:'혜린', r:'지출·영수증', x:31, y:37 },
-        { n:'승민', r:'세무·신고', x:66, y:29 }
+        { n:'혜린', r:'지출·영수증', x:34, y:36 },
+        { n:'승민', r:'세무·신고', x:69, y:27 }
       ],
       rules:[
         { when:'평일 10:15 · 15:00', at:[[10,15],[15,0]], what:'홈택스 업종 추가 · 통신판매업 신고 진행 확인', note:'평일만' },
