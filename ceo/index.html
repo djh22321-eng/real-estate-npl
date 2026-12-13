@@ -13785,6 +13785,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     'kakao-channel-mys':   ['saju',   'ops'],
     'line-dalkyeol':       ['saju',   'ops'],
     /* 📚 2026-12-12 사주명리 백데이터 3건 — 3대 고전·대가 / 감별 툴 12체계 / AI 도사 5단계 */
+    /* 📜 2026-12-13 통합 사주 AI 시스템 「세이지(SAGE)」 명칭 반영 — 사주 엔진·백데이터 문서 */
     'saju-classics-v1':    ['saju',   'info'],
     'saju-tools-v1':       ['saju',   'info'],
     'saju-doctor-v1':      ['saju',   'info']
@@ -14518,12 +14519,12 @@ var BP = (function(){
       eps:['/lookup','/trades · /rents','/bldg','/onbid','/apt-rank','/lead'],
       link:{ href:'https://llano.co.kr', label:'라노 부동산 열기' },
       cause:'12-05 나주 회진리56 오매칭 → 주소 가드로 차단. 지금 주소·실거래는 응답하고, 토지(브이월드) 구간만 막혀 있습니다.' },
-    { id:'saju', g:'screen', icon:'🔮', title:'명운사주', sub:'myeongunsaju.com · 24시 사주 상담',
-      kind:'사용자 화면 · 상담·예약·A4 발행',
-      files:['work/saju-site/ → Coffee 저장소 saju/','wonguk_data.js (원국 8자)','_engine_wonguk.js (VSOP87 만세력)','precision_data.js (5,025항목 통변 사전)'],
+    { id:'saju', g:'screen', icon:'🔮', title:'명운사주', sub:'myeongunsaju.com · 통합 엔진 세이지(SAGE) · 24시 사주 상담',
+      kind:'사용자 화면 · 상담·예약·A4 발행 (엔진 세이지(SAGE))',
+      files:['work/saju-site/ → Coffee 저장소 saju/','wonguk_data.js (원국 8자)','_engine_wonguk.js (VSOP87 만세력)','precision_data.js (5,025항목 통변 사전)','세이지(SAGE) = 명운사주·달결(한국/일본)·고전 백데이터 통합 엔진'],
       eps:['/saju/order','/saju/book','/saju/slots','/saju/webhook/deposit'],
       link:{ href:'https://myeongunsaju.com', label:'명운사주 열기' },
-      cause:'12-09 v3 엔진으로 통일(원국 8자·오행 17대). 입금 웹훅 자동승인 MS-20261209-HLUY 실측 통과.' },
+      cause:'12-09 v3 엔진으로 통일(원국 8자·오행 17대). 입금 웹훅 자동승인 MS-20261209-HLUY 실측 통과. 12-13부터 이 엔진의 공식 내부 호칭은 세이지(SAGE) — 달결 일본판까지 같은 엔진으로 묶습니다.' },
     { id:'market', g:'screen', icon:'🛒', title:'라노마켓', sub:'llanomarket.com · 쇼핑몰',
       kind:'사용자 화면 · 상품·주문·정산',
       files:['work/llano-market/ (상품 38종)','/shop/products 응답으로 진열 확인','ceo/index.html 상품 탭과 같은 원본'],
@@ -14532,7 +14533,7 @@ var BP = (function(){
       cause:'상품 목록은 llano-api가 내려주고 사진은 /shop/image/{id}. 입금 웹훅이 주문 상태를 바꿉니다.' },
     { id:'ceo', g:'screen', icon:'🧭', title:'관제실 (ceo)', sub:'llano.co.kr/ceo/ · 이 화면',
       kind:'사용자 화면 · 대표 전용',
-      files:['ceo/index.html','ceo/sw.js (llano-ceo-v48)','ceo-vault/*.bin (AES-256-GCM 28건) · 자료 37건','ceo-receipts/*.bin (AES-256-GCM 영수증 36개)','ceo/coupon_card.js · qrcode.js'],
+      files:['ceo/index.html','ceo/sw.js (llano-ceo-v49)','ceo-vault/*.bin (AES-256-GCM 28건) · 자료 37건','ceo-receipts/*.bin (AES-256-GCM 영수증 36개)','ceo/coupon_card.js · qrcode.js'],
       eps:['/ceo/settings','/ceo/vault','/coupon/list','/coupon/issue','/admin/leads','/saju/admin/orders'],
       link:{ href:'https://llano.co.kr/ceo/', label:'관제실 새로 열기' },
       cause:'PIN 인증 뒤에만 서버 자료를 복호화합니다. 지금 이 설계도도 같은 경로로 실측합니다.' },
@@ -14599,6 +14600,8 @@ var BP = (function(){
   ];
 
   var TIMELINE = [
+    { at:'12-13 09:55', who:'자연', cls:'', title:'📜 통합 사주 AI 시스템 공식 명칭 「세이지(SAGE)」 — 자료함 사주 문서 9건 반영',
+      body:'명운사주 · 달결(한국/일본) · 고전 명리 백데이터를 총괄하는 통합 사주 AI 시스템의 공식 내부 호칭을 세이지(SAGE)로 확정하고, 자료함 사주 문서 9건(3대 고전·대가 백데이터 / 감별 툴 12체계 / AI 도사 5단계 / 실전통변 빅데이터 / 통변 규칙 / 상담 마스터가이드 / 명운사주 사업 총정리 / 달결 사이트 / 운영 요약)의 제목·설명·표식·태그에 넣었습니다. 사주 섹터 카드 설명과 관제실 설계도에도 표시했습니다. 고객에게 보이는 브랜드명(명운사주·달결)은 그대로 두고 내부 엔진 이름만 붙였습니다. 자료 37건 그대로, 나머지 28건 원본 불변.', st:'완료', stc:'done' },
     { at:'12-12 21:52', who:'자연', cls:'', title:'📚 사주명리 백데이터 3건 — 3대 고전·대가 · 감별 툴 12체계 · AI 도사 5단계',
       body:'적천수·자평진전·궁통보감의 서지·판본·판정 규칙, 원전 5서와 한국 대가 5인·일본 아베 타이잔 체계를 검증 표기(✔△✖)와 함께 1건으로 정리했습니다. 이어 십성·용신 5법·12운성 120칸표·12신살·지장간·합충·공망·주요 신살·오행십간 물상론(적천수 十干體象 원문)을 표로 못 박은 「감별 툴 12체계」, 그것을 5단계로 섞은 「AI 도사 5단계 공식 + 엔진 파이프라인·QA 12항」을 넣었습니다. 자료함 34 → 37건, 모두 PIN 잠금 안쪽에만 있습니다.', st:'완료', stc:'done' },
     { at:'12-12 19:56', who:'자연', cls:'', title:'💬 공식 채널 2건 기록 — 카카오톡 「명운사주」 · LINE 「月縁 DALKYEOL」',
