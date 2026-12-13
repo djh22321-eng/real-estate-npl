@@ -22,7 +22,9 @@
     tab: 'daily',
     data: null, loading: false, err: '', lastTry: 0, timer: null,
     c: { data: null, loading: false, err: '' },     /* 코인 레이더 */
-    s: { data: null, loading: false, err: '' }      /* 장전 유망주 */
+    s: { data: null, loading: false, err: '' },     /* 장전 유망주 */
+    view: 'upbit',                                  /* 거래소 화면: upbit·bithumb·daishin_kr·daishin_us */
+    viewSym: 'BTC'                                  /* 코인 차트 종목 */
   };
   var ROOT = null;
 
@@ -126,6 +128,7 @@
           '<button type="button" class="idk-tb on" data-tab="daily" role="tab">📈 오늘의 전망</button>' +
           '<button type="button" class="idk-tb" data-tab="crypto" role="tab">🪙 코인 급등 레이더</button>' +
           '<button type="button" class="idk-tb" data-tab="stocks" role="tab">📊 장전 상승 유망주</button>' +
+          '<button type="button" class="idk-tb" data-tab="view" role="tab">🏦 거래소 화면</button>' +
         '</div>' +
         '<div class="idk-body" id="idkBody"></div>' +
         '<footer class="idk-ft">' +
@@ -170,7 +173,7 @@
 
   /* ── 탭 ─────────────────────────────────────────────────── */
   function setTab(tab) {
-    if (tab !== 'daily' && tab !== 'crypto' && tab !== 'stocks') tab = 'daily';
+    if (tab !== 'daily' && tab !== 'crypto' && tab !== 'stocks' && tab !== 'view') tab = 'daily';
     S.tab = tab;
     var tabs = $('idkTabs');
     if (tabs) {
@@ -185,6 +188,7 @@
     if (body) body.scrollTop = 0;
     if (tab === 'crypto' && !S.c.data) loadScan('crypto', false);
     else if (tab === 'stocks' && !S.s.data) loadScan('stocks', false);
+    else if (tab === 'view' && !S.c.data) loadScan('crypto', false);
     render();
   }
 
@@ -196,6 +200,7 @@
     if (!S.data) load(false);
     if (S.tab === 'crypto' && !S.c.data) loadScan('crypto', false);
     if (S.tab === 'stocks' && !S.s.data) loadScan('stocks', false);
+    if (S.tab === 'view' && !S.c.data) loadScan('crypto', false);
     var b = $('idkBody');
     if (b) b.scrollTop = 0;
   }
@@ -330,6 +335,7 @@
 
     if (S.tab === 'crypto') return renderCrypto();
     if (S.tab === 'stocks') return renderStocks();
+    if (S.tab === 'view') return renderView();
 
     if (S.loading && !S.data) {
       body.innerHTML = '<div class="idk-load"><div class="sp"></div>' +
@@ -535,6 +541,11 @@
 
     var h = [];
     h.push(scanBar(d));
+    h.push('<div class="ex-bar mini">' +
+      '<button type="button" class="ex-b" data-ex="upbit">🪙 업비트 화면</button>' +
+      '<button type="button" class="ex-b" data-ex="bithumb">🪙 빗썸 화면</button>' +
+      '<button type="button" class="ex-b" data-ex="daishin_kr">📈 대신증권</button>' +
+      '</div>');
     if (d.timing && d.timing.length) {
       h.push('<section class="idk-sec"><h3>🎯 선제 매수 타점 — 지금이 상승 초입 <small>상승 확률 순 · 진입 구간·1차 목표·손절</small></h3>' +
         '<div class="idk-cards">' + d.timing.map(function (c, i) { return coinCard(c, i, true); }).join('') + '</div></section>');
@@ -562,6 +573,13 @@
     h.push(topsHTML(d));
     h.push('<p class="idk-note">' + esc(cryptoNote(d)) + '</p>');
     body.innerHTML = h.join('');
+    var eb = body.querySelector('.ex-bar.mini');
+    if (eb) eb.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.ex-b') : null;
+      if (!b) return;
+      S.view = b.getAttribute('data-ex');
+      setTab('view');
+    });
   }
 
   function scanBar(d) {
@@ -677,6 +695,109 @@
       '상승 확률은 난수가 아니라 거래대금 급증(20점)·이평선 정배열(8점)·골든크로스(8점)·지지(7점)·RSI(9점)·볼린저(6점)·모멘텀(6점)·유동성(4점) = 68점 만점의 지표 점수를 40~88% 로 옮긴 값입니다. ' +
       '이미 30% 이상 오른 종목은 감점되고, 거래대금이 평소와 같으면 확률 상한이 묶입니다. ' +
       '출처: ' + (d.source || '업비트·빗썸 공개 API') + ' · 투자 판단과 주문은 대표님 최종 승인 후에만.';
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ④ 🏦 거래소 화면 — 업비트 · 빗썸 · 대신증권
+     ─ 업비트·빗썸·대신 사이트는 iframe 임베드를 막는 곳이 있어(X-Frame-Options),
+       시세 차트는 트레이딩뷰 실시간 위젯으로 띄우고, 실제 주문창은 버튼 한 번으로 엽니다.
+       대신증권은 자사 화면을 그대로 임베드합니다(막혀 있으면 아래 버튼으로 엽니다).
+     ══════════════════════════════════════════════════════════ */
+  var EX = {
+    upbit:       { label: '🪙 업비트',        ex: 'UPBIT',   order: 'https://upbit.com/exchange?code=CRIX.UPBIT.KRW-', coin: true },
+    bithumb:     { label: '🪙 빗썸',          ex: 'BITHUMB', order: 'https://www.bithumb.com/react/trade/order/KRW-', coin: true },
+    daishin_kr:  { label: '📈 대신증권 국내', site: 'https://www.daishin.com/', order: 'https://www.daishin.com/' },
+    daishin_us:  { label: '🇺🇸 대신증권 해외', tv: 'NASDAQ:NVDA', order: 'https://www.daishin.com/', note: '나스닥·뉴욕 대표주 실시간 차트' }
+  };
+  var EX_COINS = ['BTC', 'ETH', 'XRP', 'SOL', 'DOGE'];
+
+  function tvURL(sym) {
+    return 'https://s.tradingview.com/widgetembed/?symbol=' + encodeURIComponent(sym) +
+      '&interval=60&hidesidetoolbar=1&symboledit=0&saveimage=0&theme=dark&style=1' +
+      '&timezone=' + encodeURIComponent('Asia/Seoul') + '&locale=kr&withdateranges=1&hideideas=1';
+  }
+  function setView(v) {
+    S.view = v;
+    if (!S.c.data) loadScan('crypto', false);
+    render();
+  }
+  function setViewSym(sym) { S.viewSym = sym; render(); }
+
+  function renderView() {
+    var body = $('idkBody');
+    var v = S.view || 'upbit';
+    var cfg = EX[v] || EX.upbit;
+    var when = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    var at = $('idkAt'); if (at) at.textContent = '실시간 차트 · ' + when;
+    var src = $('idkSrc'); if (src) src.textContent = '차트: 트레이딩뷰 실시간 위젯 · 주문은 거래소 앱/사이트에서';
+
+    var h = [];
+    /* 거래소 선택 바 */
+    h.push('<div class="ex-bar">' + Object.keys(EX).map(function (k) {
+      return '<button type="button" class="ex-b' + (k === v ? ' on' : '') + '" data-ex="' + k + '">' + EX[k].label + '</button>';
+    }).join('') + '</div>');
+
+    /* 코인 종목 선택 */
+    if (cfg.coin) {
+      h.push('<div class="ex-syms">' + EX_COINS.map(function (c) {
+        return '<button type="button" class="ex-s' + (c === S.viewSym ? ' on' : '') + '" data-sym="' + c + '">' + c + '</button>';
+      }).join('') + '</div>');
+    }
+
+    /* 차트 */
+    var frame = '';
+    if (cfg.coin) {
+      var sym = cfg.ex + ':' + S.viewSym + 'KRW';
+      frame = '<iframe class="ex-frame" src="' + tvURL(sym) + '" title="' + esc(cfg.label) + ' 실시간 차트" loading="lazy" frameborder="0" allowtransparency="true" scrolling="no"></iframe>';
+    } else if (cfg.site) {
+      frame = '<iframe class="ex-frame" src="' + cfg.site + '" title="대신증권" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+        '<p class="idk-note" style="margin:4px 0 0">대신증권 화면이 보이지 않으면(사이트가 임베드를 막는 경우) 아래 <b>대신증권 열기</b> 버튼으로 새 창에서 엽니다.</p>';
+    } else {
+      frame = '<iframe class="ex-frame" src="' + tvURL(cfg.tv) + '" title="해외주식 실시간 차트" loading="lazy" frameborder="0" allowtransparency="true" scrolling="no"></iframe>';
+    }
+    h.push('<div class="ex-wrap">' + frame + '</div>');
+
+    /* 주문·사이트 바로가기 */
+    var links = [];
+    if (cfg.coin) {
+      links.push('<a class="ex-go gold" href="' + cfg.order + S.viewSym + '" target="_blank" rel="noopener">' + esc(cfg.label) + '에서 ' + S.viewSym + ' 주문창 열기 ↗</a>');
+      links.push('<a class="ex-go" href="https://upbit.com/exchange?code=CRIX.UPBIT.KRW-' + S.viewSym + '" target="_blank" rel="noopener">업비트 ↗</a>');
+      links.push('<a class="ex-go" href="https://www.bithumb.com/react/trade/order/KRW-' + S.viewSym + '" target="_blank" rel="noopener">빗썸 ↗</a>');
+    } else if (cfg.site) {
+      links.push('<a class="ex-go gold" href="' + cfg.order + '" target="_blank" rel="noopener">대신증권 열기 ↗</a>');
+      links.push('<a class="ex-go" href="https://finance.naver.com/" target="_blank" rel="noopener">네이버 증권 ↗</a>');
+    } else {
+      links.push('<a class="ex-go gold" href="' + cfg.order + '" target="_blank" rel="noopener">대신증권 해외주식 주문 ↗</a>');
+      links.push('<a class="ex-go" href="https://finance.yahoo.com/quote/NVDA" target="_blank" rel="noopener">야후 파이낸스 ↗</a>');
+    }
+    h.push('<div class="ex-links">' + links.join('') + '</div>');
+
+    /* 오늘의 타점 → 바로 주문 */
+    var d = S.c.data;
+    if (d && d.timing && d.timing.length) {
+      h.push('<section class="idk-sec" style="margin-top:14px"><h3>⚡ 오늘의 타점 — 바로 주문' +
+        ' <small>차트로 확인하고 거래소 주문창으로 한 번에</small></h3><div class="ex-buys">' +
+        d.timing.map(function (c) {
+          var u = c.src === 'upbit' ? c.upbitUrl : c.bithumbUrl;
+          return '<div class="ex-buy"><b>' + esc(dispName(c.name, c.sym)) + '</b>' +
+            '<span>' + pxf(c.price) + '원 · <em class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</em></span>' +
+            '<i class="' + probCls(c.prob) + '">' + c.prob + '%</i>' +
+            '<a href="' + esc(u) + '" target="_blank" rel="noopener">주문창 열기 ↗</a></div>';
+        }).join('') + '</div>' +
+        '<p class="idk-note" style="margin-top:6px">진입 구간·손절은 「🪙 코인 급등 레이더」 탭에서 확인하세요. 주문은 대표님이 직접 누르십니다.</p></section>');
+    }
+    h.push('<p class="idk-note">차트는 트레이딩뷰 실시간 위젯입니다 — 업비트·빗썸 사이트는 자체 화면을 다른 창에 띄우는 것을 막아 두어(X-Frame-Options: SAMEORIGIN) 차트만 안에 띄웁니다. 주문 버튼은 실제 거래소 주문 화면으로 이동합니다.</p>');
+    body.innerHTML = h.join('');
+    var bar = body.querySelector('.ex-bar');
+    if (bar) bar.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.ex-b') : null;
+      if (b) setView(b.getAttribute('data-ex'));
+    });
+    var syms = body.querySelector('.ex-syms');
+    if (syms) syms.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.ex-s') : null;
+      if (b) setViewSym(b.getAttribute('data-sym'));
+    });
   }
 
   /* ══════════════════════════════════════════════════════════

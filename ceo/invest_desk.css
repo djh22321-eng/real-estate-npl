@@ -431,3 +431,71 @@ html[data-skin="green"] .ic-links a { border-color: rgba(133, 246, 191, .4); bac
 .idk-watch b { color: #FFF; font-weight: 900; }
 .idk-watch em { font-style: normal; font-variant-numeric: tabular-nums; }
 .idk-watch i { font-style: normal; font-size: 10.5px; font-weight: 900; color: #A9C8DA; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ④ 🏦 거래소 화면 — 업비트 · 빗썸 · 대신증권 뷰어
+   ══════════════════════════════════════════════════════════════════════════ */
+.ex-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ex-bar.mini { margin: -4px 0 12px; }
+.ex-b {
+  height: 34px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(124, 232, 255, .42); background: rgba(124, 232, 255, .1);
+  color: #E4F4FF; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  transition: background .15s, box-shadow .15s;
+}
+.ex-b:hover { background: rgba(124, 232, 255, .2); }
+.ex-b.on {
+  border-color: rgba(255, 213, 107, .85); color: #1B1405; font-weight: 900;
+  background: linear-gradient(180deg, #FFD56B, #E0AF3F);
+  box-shadow: 0 0 14px -4px rgba(255, 213, 107, .8);
+}
+.ex-bar.mini .ex-b { height: 30px; padding: 0 11px; font-size: 11.5px; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .2); color: #DCEBF7; }
+.ex-bar.mini .ex-b:hover { background: rgba(255, 213, 107, .18); border-color: rgba(255, 213, 107, .6); color: #FFF7DC; }
+
+.ex-syms { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+.ex-s {
+  height: 26px; padding: 0 11px; border-radius: 8px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05);
+  color: #C8DEEE; font-size: 11.5px; font-weight: 800;
+}
+.ex-s.on { border-color: rgba(63, 224, 166, .8); background: rgba(63, 224, 166, .2); color: #DAFFF0; }
+
+.ex-wrap {
+  border-radius: 12px; overflow: hidden; border: 1px solid rgba(124, 232, 255, .3);
+  background: #0B1C33; box-shadow: 0 16px 34px -26px #000;
+}
+html[data-skin="green"] .ex-wrap { border-color: rgba(133, 246, 191, .3); }
+.ex-frame { display: block; width: 100%; height: 520px; border: 0; }
+@media (max-width: 720px) { .ex-frame { height: 420px; } }
+
+.ex-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.ex-go {
+  flex: 1 1 auto; min-width: 140px; text-align: center; padding: 10px 12px; border-radius: 10px;
+  font-size: 12px; font-weight: 900; text-decoration: none; color: #EAF9FF;
+  border: 1px solid rgba(124, 232, 255, .45); background: rgba(124, 232, 255, .12);
+}
+.ex-go:hover { background: rgba(124, 232, 255, .24); }
+.ex-go.gold { border-color: rgba(255, 213, 107, .75); background: linear-gradient(180deg, #FFD56B, #E0AF3F); color: #1B1405; }
+.ex-go.gold:hover { filter: brightness(1.06); }
+
+.ex-buys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.ex-buy {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 11px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16);
+}
+.ex-buy b { font-size: 12.5px; font-weight: 900; color: #FFF; }
+.ex-buy span { font-size: 11px; font-weight: 700; color: #C6DEEE; font-variant-numeric: tabular-nums; }
+.ex-buy span em { font-style: normal; font-weight: 900; }
+.ex-buy i { font-style: normal; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 6px; margin-left: auto; }
+.ex-buy i.p-hi { background: rgba(255, 213, 107, .22); color: #FFE9AE; border: 1px solid rgba(255, 213, 107, .5); }
+.ex-buy i.p-mid { background: rgba(63, 224, 166, .18); color: #CFFFE9; border: 1px solid rgba(63, 224, 166, .45); }
+.ex-buy i.p-low { background: rgba(124, 232, 255, .16); color: #DDF6FF; border: 1px solid rgba(124, 232, 255, .4); }
+.ex-buy i.p-watch { background: rgba(255, 255, 255, .1); color: #D8E6F2; border: 1px solid rgba(255, 255, 255, .22); }
+.ex-buy a {
+  padding: 6px 9px; border-radius: 8px; text-decoration: none; white-space: nowrap;
+  font-size: 11px; font-weight: 900; color: #1B1405; background: linear-gradient(180deg, #FFD56B, #E0AF3F);
+}
+@media (max-width: 720px) {
+  .ex-b { height: 32px; padding: 0 11px; font-size: 11.5px; }
+  .ex-go { min-width: 120px; padding: 9px 10px; font-size: 11.5px; }
+}
