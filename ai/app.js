@@ -1085,7 +1085,11 @@
     }
     $('#sheetInstall').hidden = false;
   }
-  if (isStandalone()) $('#btnInstall').hidden = true;
+  if (isStandalone()) {
+    var bi = $('#btnInstall'); if (bi) bi.style.display = 'none';
+  } else {
+    var bi = $('#btnInstall'); if (bi) bi.style.display = 'inline-flex';
+  }
 
   /* ── 서비스워커 ──────────────────────────────────────── */
   if ('serviceWorker' in navigator) {
