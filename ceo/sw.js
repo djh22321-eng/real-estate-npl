@@ -4,7 +4,7 @@
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v96';
+const CACHE = 'llano-ceo-v97';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -35,8 +35,8 @@ const SHELL = [
   /* 2026-12-13 🧠 AI 통제 두뇌 HUD — 우주 데이터센터 배경 (원본 1536×1024 → 고화질 WebP q90) */
   '/ceo/assets/sage_cosmic_datacenter_hd.webp',
   /* 2026-12-13 🏢 라노 그룹 24시간 AI 조직도 · 3D 입체 명함 로고 · 공익 기부 나눔 원장 */
-  '/ceo/org_3d.js?v=9',
-  '/ceo/org_3d.css?v=9',
+  '/ceo/org_3d.js?v=10',
+  '/ceo/org_3d.css?v=10',
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
   '/ceo/cockpit.css?v23',
   '/ceo/cockpit.js?v20',
@@ -65,6 +65,14 @@ const SHELL = [
   '/ceo/assets/assistant/ceo_av_idle.png',
   '/ceo/assets/assistant/ceo_av_talk.png',
   '/ceo/assets/sage_brain_engine.js?v=1',
+  /* 2026-12-13 🎙 부서 클릭 인사 — 부서별 전용 MP3 7개(남/여 팀장 톤) */
+  '/ceo/assets/dept/greet_re.mp3',
+  '/ceo/assets/dept/greet_sage.mp3',
+  '/ceo/assets/dept/greet_market.mp3',
+  '/ceo/assets/dept/greet_promo.mp3',
+  '/ceo/assets/dept/greet_sec.mp3',
+  '/ceo/assets/dept/greet_fin.mp3',
+  '/ceo/assets/dept/greet_invest.mp3',
   /* 2026-12-13 ✨ 조직도 호버 미리보기 + 총괄비서 '자연' 3안 얼굴 */
   '/ceo/assets/jayeon_chief.webp',
   '/ceo/assets/jayeon_chief_face.webp',

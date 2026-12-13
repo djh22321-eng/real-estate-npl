@@ -607,6 +607,33 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
   .og-jyhero .jy-hello b{font-size:13.5px}
 }
 
+/* ───────── 13. 부서 클릭 인사 말풍선 ───────── */
+.og-greet{
+  position:fixed;left:50%;top:74px;z-index:400;display:flex;align-items:center;gap:10px;
+  max-width:calc(100vw - 28px);padding:12px 18px 12px 13px;border-radius:18px;
+  background:linear-gradient(160deg,#0A2A4A 0%,#0B3B62 60%,#07203A 100%);
+  border:1.5px solid rgba(140,215,255,.55);
+  box-shadow:0 24px 44px -20px rgba(2,16,38,.9),0 0 26px rgba(60,190,255,.28),inset 0 1px 0 rgba(255,255,255,.14);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(-50%,-16px) scale(.95);
+  transition:opacity .2s ease,transform .28s cubic-bezier(.2,.9,.25,1),visibility .2s;
+}
+.og-greet.on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
+.og-greet::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;
+  background:#0A2A4A;border-right:1.5px solid rgba(140,215,255,.55);border-bottom:1.5px solid rgba(140,215,255,.55);
+  transform:rotate(45deg);border-radius:0 0 3px 0}
+.og-greet .gv{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:19px;border-radius:12px;
+  background:rgba(120,215,255,.16);border:1px solid rgba(120,215,255,.4)}
+.og-greet .gt{min-width:0}
+.og-greet .gt b{display:block;font-size:15px;font-weight:900;color:#FFFFFF;letter-spacing:-.02em}
+.og-greet .gt small{display:block;margin-top:2px;font-size:11px;font-weight:800;color:#BDE8FF}
+@media(max-width:560px){
+  .og-greet{top:64px;padding:10px 14px 10px 10px}
+  .og-greet .gt b{font-size:13.5px}
+  .og-greet .gt small{font-size:10px}
+}
+@media print{ .og-greet{display:none!important} }
+
 /* ───────── 12. 함교 테마(어두운 바탕)에서도 읽히는 총괄 비서 카드 ───────── */
 html.cpk .og-jayeon .jt b{color:#FFFFFF}
 html.cpk .og-jayeon .jt b small{color:#8FE3FF}

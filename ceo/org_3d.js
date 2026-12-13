@@ -40,6 +40,7 @@
     {
       id:'re', em:'🏠', name:'부동산·NPL 사업부', en:'REAL ESTATE · NPL',
       lead:'준혁', role:'사업부 팀장', tone:'#0E86C8', rev:'llano', state:'live',
+      say:'부동산 엔피엘 사업부', voice:'m',
       mission:'서울·인천·경기 저평가·경매·NPL 탐색 · 권리분석 리포트 · 토지·세금 기장',
       scene:'./assets/dept/re.webp', vid:'./assets/dept/re.mp4',
       crew:[
@@ -62,6 +63,7 @@
     {
       id:'sage', em:'🔮', name:'세이지(SAGE) 사주 사업부', en:'SAJU · SAGE',
       lead:'세영', role:'사업부 팀장', tone:'#B45309', rev:'saju', state:'live',
+      say:'세이지 사주 사업부', voice:'f',
       mission:'명운사주 · 달결(한/일) 24시간 상담 · 5분 예약 알림 · 고전 명리 엔진 · 10인 AI 상담사',
       scene:'./assets/dept/sage.webp', vid:'./assets/dept/sage.mp4',
       crew:[
@@ -85,6 +87,7 @@
     {
       id:'market', em:'🛒', name:'라노마켓 커머스 사업부', en:'LLANO MARKET',
       lead:'수민', role:'사업부 팀장', tone:'#EA580C', rev:'shop', state:'live',
+      say:'라노마켓 커머스 사업부', voice:'f',
       mission:'오너클랜 실상품 소싱 · 주문·송장 · 10·16시 AI CS · 상품 진열',
       scene:'./assets/dept/market.webp', vid:'./assets/dept/market.mp4',
       crew:[
@@ -108,6 +111,7 @@
     {
       id:'promo', em:'🎬', name:'홍보·유튜브 제작부', en:'MEDIA · PROMOTION',
       lead:'윤지', role:'제작부 팀장', tone:'#7C3AED', rev:null, state:'live',
+      say:'홍보 유튜브 제작부', voice:'f',
       mission:'3사 크로스 마케팅 · 코믹 만화 쇼츠 · 유튜브·인스타·블로그 · 조회수 수익화',
       scene:'./assets/dept/promo.webp', vid:'./assets/dept/promo.mp4',
       crew:[
@@ -132,6 +136,7 @@
     {
       id:'sec', em:'🛡️', name:'보안·B2B 기술부', en:'SECURITY · B2B',
       lead:'현석', role:'기술부 팀장', tone:'#0F766E', rev:null, state:'live',
+      say:'보안 비투비 기술부', voice:'m',
       mission:'15분 24시 사이트 감시 · 1인 암호키·자폭 통제 · 비공개 GitHub 백업 · B2B 두뇌 분리',
       scene:'./assets/dept/sec.webp', vid:'./assets/dept/sec.mp4',
       crew:[
@@ -155,6 +160,7 @@
     {
       id:'fin', em:'🧾', name:'재무·행정 관리실', en:'FINANCE · ADMIN',
       lead:'은지', role:'관리실 팀장', tone:'#B45309', rev:null, state:'live',
+      say:'재무 행정 관리실', voice:'f',
       mission:'지출·영수증 원장 · 상표·특허 · 도메인 감시 · 관제실 자료함',
       scene:'./assets/dept/fin.webp', vid:'./assets/dept/fin.mp4',
       crew:[
@@ -177,6 +183,7 @@
     {
       id:'invest', em:'📈', name:'투자·자산운용부', en:'INVESTMENT · TREASURY',
       lead:'도훈', role:'수석 투자 애널리스트', tone:'#1D4ED8', rev:null, state:'new',
+      say:'투자 자산운용부', voice:'m',
       mission:'여유 자금의 국내외 주식·ETF·배당·금/채권·부동산·NPL 분석 · 수익률/리스크 비교 · 포트폴리오 제안',
       scene:'./assets/dept/invest.webp', vid:'./assets/dept/invest.mp4',
       crew:[
@@ -782,6 +789,70 @@
     toastT = setTimeout(function(){ el.classList.remove('on'); }, 2600);
   }
 
+  /* ── 부서 클릭 인사 — 「안녕하세요, 임 대표님! ○○ 사업부입니다.」 ──────
+     부서별 MP3 7개는 미리 구워 둔 정적 파일이라 클릭 순간 바로 재생되고
+     요금이 다시 나가지 않습니다. 재생이 막히면 브라우저 음성으로 대신합니다. */
+  var GREET = {}, greetT = 0;
+  function greetAudio(id){
+    if (GREET[id]) return GREET[id];
+    var a = new Audio('./assets/dept/greet_' + id + '.mp3');
+    a.preload = 'auto';
+    GREET[id] = a;
+    return a;
+  }
+  function greetWarm(){
+    setTimeout(function(){
+      DEPTS.forEach(function(d){ try { greetAudio(d.id).load(); } catch (e) {} });
+    }, 1200);
+  }
+  function greetText(d){ return '안녕하세요, 임 대표님! ' + (d.say || d.name) + '입니다.'; }
+  function greetSpeak(d){
+    try {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(greetText(d));
+      u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = d.voice === 'm' ? 0.85 : 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* 소리가 안 나도 화면은 그대로 */ }
+  }
+  function greetSay(d){
+    try {
+      var a = greetAudio(d.id);
+      a.currentTime = 0;
+      var p = a.play();
+      if (p && p.catch) p.catch(function(){ greetSpeak(d); });
+    } catch (e) { greetSpeak(d); }
+  }
+  function greetBubble(d){
+    var el = document.getElementById('ogGreet');
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'ogGreet';
+      el.className = 'og-greet';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.innerHTML = '<span class="gv">' + d.em + '</span>' +
+      '<span class="gt"><b>안녕하세요, 임 대표님!</b><small>' + esc(d.say || d.name) + '입니다.</small></span>';
+    el.classList.remove('on');
+    void el.offsetWidth;                         /* 애니메이션 다시 시작 */
+    el.classList.add('on');
+    clearTimeout(greetT);
+    greetT = setTimeout(function(){ el.classList.remove('on'); }, 3400);
+  }
+  function greetWire(){
+    if (HV.greetWired) return;
+    HV.greetWired = true;
+    document.addEventListener('click', function(ev){
+      var c = ev.target && ev.target.closest ? ev.target.closest('.og-dcard[data-og]') : null;
+      if (!c) return;
+      var d = DEPTS.filter(function(x){ return x.id === c.getAttribute('data-og'); })[0];
+      if (!d) return;
+      greetSay(d);                               /* 클릭 제스처 안에서 바로 재생 */
+      greetBubble(d);
+    }, true);
+  }
+
   /* ── 화면 그리기 ─────────────────────────────────────────────── */
   function tone(d){ return 'border-left-color:' + d.tone; }
 
@@ -1212,6 +1283,8 @@
       mounted = true;
 
       hvInit();                                   /* PC 호버 미리보기 */
+      greetWire();                                /* 부서 클릭 인사 */
+      greetWarm();                                /* 7개 인사 MP3 미리 받기 */
 
       buildLogo(document.getElementById('ogLogoBig'), { width:'70%', depth:0.042, period:26000, tilt:-10 });
 
@@ -1263,7 +1336,7 @@
   }
 
   window.ORG = { mount:mount, onShow:onShow, setRevenue:setRevenue, open:open, close:close,
-                 openJayeon:openJayeon, data:DEPTS, jayeon:JAYEON, _spins:spins };
+                 openJayeon:openJayeon, data:DEPTS, jayeon:JAYEON, _spins:spins, _greet:GREET };
 
   /* 잠금이 풀리기 전에 미리 만들지 않고, 방이 보일 때 index.html 이 onShow 를 부릅니다.
      혹시 부르지 않아도 스스로 한 번 시도합니다. */
