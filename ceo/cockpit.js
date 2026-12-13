@@ -678,6 +678,11 @@
     if (vi && vi.requestVideoFrameCallback) {
       try { vi.requestVideoFrameCallback(function () { probe(); }); } catch (e) { setTimeout(probe, 1400); }
     } else { setTimeout(probe, 1400); }
+    /* Safari 처럼 VP9 알파를 아예 못 여는 경우 — 오류·무프레임이면 누끼 PNG 로 */
+    function fail() { if (!noAlpha) { noAlpha = true; draw(state); } }
+    if (vi) vi.addEventListener('error', fail);
+    if (vt) vt.addEventListener('error', fail);
+    setTimeout(function () { try { if (!vi || vi.readyState < 2 || !vi.videoWidth) fail(); } catch (e) { fail(); } }, 4000);
     draw('idle');
 
     function speaking() {
