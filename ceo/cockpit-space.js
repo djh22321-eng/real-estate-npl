@@ -2,8 +2,12 @@
    라노 CEO 관제실 · 함교 창밖 1인칭 우주 항해 (cockpit-space.js) — 2026-12-13
    · 함교 아치 유리창 안쪽, 세이지 두뇌·LLANO 로고·13개 버튼 '뒤'에서
      정중앙 소실점으로부터 별빛이 사방으로 쏟아져 나가는 1인칭 항해.
-   · 저 멀리 푸른 지구 · 달 · 태양(코로나) · 수금지화목토천해가
-     좌우 유리창 여백에 원근감 있게 떠 있습니다 (모두 캔버스로 그린 고품질 텍스처).
+   · 2026-12-13 (2차) 대표님 지시 — "화면이 조금 더 밝았으면" · "지구본이 매우 선명하거든, 푸르르고"
+     · 창밖 배경: 검정 비네트를 걷고 밝은 은하수·빛나는 성운·푸른 별먼지로
+     · 천체: 생성형 그림 대신 **실사 텍스처를 구(球)로 구운 WebP** (지구는 NASA Blue Marble +
+       흰 구름 + 바다 반사광 + 푸른 대기 후광) → 창밖이 사진처럼 또렷하고 밝습니다.
+     · 배치: 수·금·지·화·목·토·천·해·명 순서의 원근감 — 가까운 지구·달·화성은 크고 선명하게,
+       먼 외행성은 실제 거리 순서대로 작고 아득하게(투명도·빛 번짐·패럴랙스 속도 차등).
    · 중앙 두뇌·로고·버튼·비서를 가리지 않도록 z-index(맨 뒤) + 좌우 레인 배치.
    · 탭이 가려지면 requestAnimationFrame 을 멈춥니다 (저사양 배터리 배려).
    ══════════════════════════════════════════════════════════════════════════ */
@@ -372,24 +376,43 @@
     return { c: c, pad: pad };
   }
 
-  /* ── 2. 천체 — 자리(레인 비율)와 크기(px) ───────────────────────── */
+  /* ── 1-2. 실사 행성 구(球) — 미리 구워 둔 WebP(알파) ─────────────────
+     2026-12-13 대표님 지시 — "지구본이 매우 선명하거든, 푸르르고"
+     생성형 캔버스 그림 대신 실제 NASA Blue Marble(구름·대기 후광·바다 반사광)과
+     태양계 실사 텍스처를 구(球)로 구워 넣어 창밖이 사진처럼 또렷합니다. */
+  var IMG_SRC = {
+    earth: './assets/space/earth.webp?v=1',
+    moon: './assets/space/moon.webp?v=1',
+    mars: './assets/space/mars.webp?v=1',
+    jupiter: './assets/space/jupiter.webp?v=1',
+    saturn: './assets/space/saturn.webp?v=1',
+    venus: './assets/space/venus.webp?v=1',
+    mercury: './assets/space/mercury.webp?v=1',
+    uranus: './assets/space/uranus.webp?v=1',
+    neptune: './assets/space/neptune.webp?v=1',
+    pluto: './assets/space/pluto.webp?v=1'
+  };
+  var IMG_PAD = { earth: 0.70, moon: 0.84, mars: 0.84, jupiter: 0.84, saturn: 0.60, venus: 0.84, mercury: 0.84, uranus: 0.84, neptune: 0.84, pluto: 0.88 };
+  var IMGS = {};
+
+  /* ── 2. 천체 — 태양에서 먼 순서(수·금·지·화·목·토·천·해·명)의 원근감 ─────
+     depth 1 = 창 바로 앞, 0 = 아득한 저편.
+     가까운 지구·달·화성은 크고 또렷하게, 먼 외행성은 실제 거리 순서대로
+     작고 흐릿하게(투명도·빛 번짐·패럴랙스 속도까지 차등). */
   var SPEC = [
-    { k: 'earth', lane: 'L', ax: 0.58, ay: 0.33, r: { w: 80, m: 54, n: 74 }, a: 1.00, dx: 0.026, dy: 0.018, sp: 0.050, ph: 0.0, tex: texEarth },
-    { k: 'saturn', lane: 'L', ax: 0.30, ay: 0.75, r: { w: 46, m: 34, n: 27 }, a: 0.94, dx: 0.024, dy: 0.010, sp: 0.058, ph: 1.7, tex: texSaturn },
-    { k: 'venus', lane: 'L', ax: 0.22, ay: 0.15, r: { w: 27, m: 20, n: 17 }, a: 0.70, dx: 0.032, dy: 0.016, sp: 0.068, ph: 3.1,
-      tex: function (S) { return texBanded(S, { seed: 11, base: '#e9d8ab', bands: 14, bandColors: ['#f8f0d6', '#dcc89c', '#c9b184'], bandAlpha: 0.26, swirl: true, rim: 'rgba(255,244,212,' }); } },
-    { k: 'mercury', lane: 'L', ax: 0.86, ay: 0.47, r: { w: 12, m: 10, n: 9 }, a: 0.62, dx: 0.026, dy: 0.020, sp: 0.080, ph: 5.0,
-      tex: function (S) { return texBanded(S, { seed: 23, base: '#8e8a83', craters: 22, shade: 1.15 }); } },
-    { k: 'moon', lane: 'L', ax: 0.20, ay: 0.56, r: { w: 34, m: 26, n: 21 }, a: 0.66, dx: 0.036, dy: 0.022, sp: 0.077, ph: 3.8,
-      tex: function (S) { return texBanded(S, { seed: 97, base: '#b8b5ae', craters: 30, maria: 15, shade: 1.25 }); } },
-    { k: 'mars', lane: 'R', ax: 0.30, ay: 0.40, r: { w: 25, m: 19, n: 16 }, a: 0.80, dx: 0.028, dy: 0.018, sp: 0.064, ph: 2.2,
-      tex: function (S) { return texBanded(S, { seed: 41, base: '#b2542e', bands: 9, bandColors: ['#8d3f22', '#c96a3a', '#dfa06a'], bandAlpha: 0.24, maria: 10, cap: true, rim: 'rgba(255,196,150,' }); } },
-    { k: 'jupiter', lane: 'R', ax: 0.50, ay: 0.75, r: { w: 56, m: 40, n: 32 }, a: 0.95, dx: 0.020, dy: 0.010, sp: 0.055, ph: 4.1, tex: texJupiter },
-    { k: 'uranus', lane: 'R', ax: 0.20, ay: 0.20, r: { w: 21, m: 17, n: 14 }, a: 0.68, dx: 0.034, dy: 0.018, sp: 0.072, ph: 0.9,
-      tex: function (S) { return texBanded(S, { seed: 61, base: '#93dfe6', bands: 10, bandColors: ['#bceff2', '#7ccfd8', '#a8e8ec'], bandAlpha: 0.14, rim: 'rgba(186,246,252,' }); } },
-    { k: 'neptune', lane: 'R', ax: 0.74, ay: 0.47, r: { w: 23, m: 18, n: 15 }, a: 0.70, dx: 0.026, dy: 0.020, sp: 0.066, ph: 5.7,
-      tex: function (S) { return texBanded(S, { seed: 83, base: '#3358c8', bands: 12, bandColors: ['#4d75e0', '#22399e', '#7094ee'], bandAlpha: 0.24, spot: [0.38, 0.58, 'rgba(18,28,88,0.88)'], rim: 'rgba(130,168,255,' }); } },
-    { k: 'sun', lane: 'R', ax: 0.99, ay: 0.09, r: { w: 52, m: 38, n: 32 }, a: 0.92, dx: 0.006, dy: 0.005, sp: 0.040, ph: 1.2, tex: texSun, glow: true }
+    /* ── 왼쪽 창: 해왕성·천왕성(가장 아득) → 토성 → 금성 → 수성 → 지구·달(가장 가까이) */
+    { k: 'neptune', lane: 'L', depth: 0.18, ax: 0.14, ay: 0.18, r: { w: 15, m: 12, n: 9 }, a: 0.62, dx: 0.006, dy: 0.004, sp: 0.030, ph: 1.1 },
+    { k: 'uranus', lane: 'L', depth: 0.24, ax: 0.40, ay: 0.09, r: { w: 17, m: 13, n: 9 }, a: 0.66, dx: 0.007, dy: 0.005, sp: 0.034, ph: 3.4 },
+    { k: 'saturn', lane: 'L', depth: 0.38, ax: 0.72, ay: 0.28, r: { w: 24, m: 18, n: 13 }, a: 0.88, dx: 0.010, dy: 0.007, sp: 0.042, ph: 1.7 },
+    { k: 'venus', lane: 'L', depth: 0.50, ax: 0.14, ay: 0.47, r: { w: 23, m: 18, n: 13 }, a: 0.92, dx: 0.014, dy: 0.009, sp: 0.050, ph: 3.1 },
+    { k: 'mercury', lane: 'L', depth: 0.44, ax: 0.90, ay: 0.56, r: { w: 13, m: 10, n: 7 }, a: 0.80, dx: 0.012, dy: 0.008, sp: 0.056, ph: 5.0 },
+    { k: 'earth', lane: 'L', depth: 1.00, ax: 0.52, ay: 0.58, r: { w: 108, m: 70, n: 46 }, a: 1.00, dx: 0.030, dy: 0.020, sp: 0.048, ph: 0.0, near: true },
+    { k: 'moon', lane: 'L', depth: 0.92, ax: 0.16, ay: 0.79, r: { w: 30, m: 23, n: 16 }, a: 0.97, dx: 0.028, dy: 0.019, sp: 0.070, ph: 3.8, near: true },
+    /* ── 오른쪽 창: 명왕성(가장 아득) → 목성 → 화성(가까이) · 태양 */
+    { k: 'pluto', lane: 'R', depth: 0.10, ax: 0.28, ay: 0.13, r: { w: 9, m: 7, n: 5 }, a: 0.55, dx: 0.005, dy: 0.004, sp: 0.024, ph: 2.6 },
+    { k: 'jupiter', lane: 'R', depth: 0.42, ax: 0.70, ay: 0.28, r: { w: 46, m: 33, n: 22 }, a: 0.94, dx: 0.011, dy: 0.008, sp: 0.055, ph: 4.1 },
+    { k: 'mars', lane: 'R', depth: 0.88, ax: 0.27, ay: 0.64, r: { w: 35, m: 26, n: 18 }, a: 0.98, dx: 0.026, dy: 0.018, sp: 0.064, ph: 2.2, near: true },
+    { k: 'sun', lane: 'R', depth: 0.72, ax: 1.01, ay: 0.05, r: { w: 46, m: 36, n: 28 }, a: 0.96, dx: 0.004, dy: 0.003, sp: 0.040, ph: 1.2, tex: texSun, glow: true }
   ];
 
   /* ── 3. 상태 ───────────────────────────────────────────────────── */
@@ -425,6 +448,20 @@
     lanes.R.w = lanes.R.b - lanes.R.a;
   }
 
+  /* ── 4-2. 실사 행성 이미지 로드 ───────────────────────────────── */
+  function loadImgs() {
+    Object.keys(IMG_SRC).forEach(function (k) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.onload = function () {
+        IMGS[k] = { c: im, pad: IMG_PAD[k] || 0.86, img: true };
+        bodies.forEach(function (b) { if (b.s.k === k) b.tex = IMGS[k]; });
+        if (!raf) renderOnce();
+      };
+      im.src = IMG_SRC[k];
+    });
+  }
+
   /* ── 5. 천체 자리 계산 ─────────────────────────────────────────── */
   function place() {
     measure();
@@ -446,7 +483,7 @@
       });
     });
     bodies.forEach(function (b) {
-      if (b.r >= 40 && !b.s.glow) {
+      if (b.r >= 40 && !b.s.glow && !b.s.near) {
         var gs = 128, gc = cv(gs, gs), gx = gc.getContext('2d');
         var gg = gx.createRadialGradient(gs / 2, gs / 2, gs * 0.36, gs / 2, gs / 2, gs * 0.5);
         gg.addColorStop(0, 'rgba(150,205,255,0.16)');
@@ -457,68 +494,101 @@
         b.glowMix = true;
       }
     });
-    bodies.forEach(function (b) { try { b.tex = b.s.tex(b.s.k === 'sun' || b.s.k === 'saturn' ? 512 : b.s.k === 'earth' || b.s.k === 'jupiter' ? 512 : 320); } catch (e) {} });
+    bodies.forEach(function (b) {
+      if (IMGS[b.s.k]) { b.tex = IMGS[b.s.k]; return; }
+      if (!b.s.tex) return;                       /* 실사 이미지가 오기 전엔 비워 둡니다 */
+      try { b.tex = b.s.tex(b.s.k === 'sun' ? 512 : 320); } catch (e) {}
+    });
   }
 
-  /* ── 6. 배경(성운) ─────────────────────────────────────────────── */
+  /* ── 6. 배경(성운) — 창밖이 환하게 빛나는 은하수 ──────────────────── */
   function paintBG() {
     var bw = Math.max(2, Math.round(W * 0.5)), bh = Math.max(2, Math.round(H * 0.5));
     bg.width = bw; bg.height = bh;
     var x = bg.getContext('2d');
     x.clearRect(0, 0, bw, bh);
+    /* 바탕 — 깊은 사파이어 블루. 예전 검정에 가깝던 색을 한 단계 밝게 */
     var base = x.createLinearGradient(0, 0, 0, bh);
-    base.addColorStop(0, '#050f20'); base.addColorStop(0.44, '#020913');
-    base.addColorStop(1, '#01050a');
+    base.addColorStop(0, '#0E2851'); base.addColorStop(0.42, '#0A1E40');
+    base.addColorStop(0.78, '#061530'); base.addColorStop(1, '#040d1e');
     x.fillStyle = base; x.fillRect(0, 0, bw, bh);
 
     x.globalCompositeOperation = 'lighter';
     var rand = rng(424242);
+    /* 빛나는 성운 — 보랏빛·청록·로열블루 덩어리 */
     [
-      [0.15, 0.22, 0.40, '84,56,168', 0.17],
-      [0.31, 0.62, 0.33, '22,112,150', 0.14],
-      [0.52, 0.26, 0.38, '44,62,182', 0.12],
-      [0.75, 0.54, 0.34, '118,52,150', 0.14],
-      [0.90, 0.18, 0.28, '30,124,172', 0.11],
-      [0.40, 0.88, 0.32, '52,42,132', 0.10]
+      [0.14, 0.24, 0.46, '122,74,224', 0.26],
+      [0.30, 0.64, 0.38, '32,164,210', 0.21],
+      [0.52, 0.24, 0.44, '70,104,246', 0.20],
+      [0.76, 0.56, 0.40, '172,82,210', 0.21],
+      [0.90, 0.16, 0.34, '52,168,232', 0.18],
+      [0.40, 0.90, 0.36, '84,70,206', 0.17],
+      [0.64, 0.06, 0.30, '150,120,255', 0.15]
     ].forEach(function (c) {
       var g = x.createRadialGradient(bw * c[0], bh * c[1], 0, bw * c[0], bh * c[1], Math.max(bw, bh) * c[2]);
       g.addColorStop(0, 'rgba(' + c[3] + ',' + c[4] + ')');
-      g.addColorStop(0.46, 'rgba(' + c[3] + ',' + (c[4] * 0.40).toFixed(3) + ')');
+      g.addColorStop(0.46, 'rgba(' + c[3] + ',' + (c[4] * 0.42).toFixed(3) + ')');
       g.addColorStop(1, 'rgba(' + c[3] + ',0)');
       x.fillStyle = g; x.fillRect(0, 0, bw, bh);
     });
+    /* 은하수 띠 — 밝고 유려하게 */
     x.save();
     x.translate(bw * 0.5, bh * 0.5); x.rotate(-0.34);
-    var mg = x.createLinearGradient(0, -bh * 0.34, 0, bh * 0.34);
-    mg.addColorStop(0, 'rgba(150,190,255,0)');
-    mg.addColorStop(0.44, 'rgba(150,190,255,0.05)');
-    mg.addColorStop(0.5, 'rgba(205,228,255,0.09)');
-    mg.addColorStop(0.56, 'rgba(150,190,255,0.05)');
-    mg.addColorStop(1, 'rgba(150,190,255,0)');
-    x.fillStyle = mg; x.fillRect(-bw, -bh * 0.4, bw * 2, bh * 0.8);
+    var mg = x.createLinearGradient(0, -bh * 0.40, 0, bh * 0.40);
+    mg.addColorStop(0, 'rgba(170,205,255,0)');
+    mg.addColorStop(0.36, 'rgba(170,205,255,0.10)');
+    mg.addColorStop(0.50, 'rgba(226,240,255,0.26)');
+    mg.addColorStop(0.64, 'rgba(170,205,255,0.10)');
+    mg.addColorStop(1, 'rgba(170,205,255,0)');
+    x.fillStyle = mg; x.fillRect(-bw, -bh * 0.46, bw * 2, bh * 0.92);
+    /* 띠 안쪽 별먼지 */
+    for (var d0 = 0; d0 < 2600; d0++) {
+      var ux = (rand() - 0.5) * bw * 2;
+      var uy = (rand() - 0.5) * bh * 0.72 * (rand() * 0.8 + 0.2);
+      x.fillStyle = 'rgba(' + (198 + rand() * 57 | 0) + ',' + (216 + rand() * 39 | 0) + ',255,' + (0.10 + rand() * 0.55).toFixed(2) + ')';
+      x.beginPath(); x.arc(ux, uy, rand() * 0.9 + 0.2, 0, TAU); x.fill();
+    }
     x.restore();
-    var vg = x.createRadialGradient(bw * 0.5, bh * 0.47, 0, bw * 0.5, bh * 0.47, Math.min(bw, bh) * 0.42);
-    vg.addColorStop(0, 'rgba(140,200,255,0.10)');
-    vg.addColorStop(0.5, 'rgba(90,150,220,0.035)');
+    /* 창 안 가운데 은은한 푸른 빛 */
+    var vg = x.createRadialGradient(bw * 0.5, bh * 0.46, 0, bw * 0.5, bh * 0.46, Math.min(bw, bh) * 0.55);
+    vg.addColorStop(0, 'rgba(150,205,255,0.065)');
+    vg.addColorStop(0.5, 'rgba(90,155,230,0.05)');
     vg.addColorStop(1, 'rgba(60,110,190,0)');
     x.fillStyle = vg; x.fillRect(0, 0, bw, bh);
-    for (var i = 0; i < Math.round(bw * bh / 1500); i++) {
-      var sx = rand() * bw, sy = rand() * bh, sr = rand() * 0.8 + 0.2;
-      x.fillStyle = 'rgba(' + (200 + rand() * 55 | 0) + ',' + (215 + rand() * 40 | 0) + ',255,' + (0.08 + rand() * 0.4).toFixed(2) + ')';
+    /* 오른쪽 위 태양 쪽 빛 */
+    var sg = x.createRadialGradient(bw * 1.02, -bh * 0.06, 0, bw * 1.02, -bh * 0.06, Math.max(bw, bh) * 0.42);
+    sg.addColorStop(0, 'rgba(255,244,214,0.26)');
+    sg.addColorStop(0.42, 'rgba(255,226,170,0.09)');
+    sg.addColorStop(1, 'rgba(255,210,140,0)');
+    x.fillStyle = sg; x.fillRect(0, 0, bw, bh);
+    /* 별 — 밝고 촘촘하게 */
+    for (var i = 0; i < Math.round(bw * bh / 620); i++) {
+      var sx = rand() * bw, sy = rand() * bh, sr = rand() * 0.85 + 0.18;
+      x.fillStyle = 'rgba(' + (206 + rand() * 49 | 0) + ',' + (220 + rand() * 35 | 0) + ',255,' + (0.12 + rand() * 0.62).toFixed(2) + ')';
       x.beginPath(); x.arc(sx, sy, sr, 0, TAU); x.fill();
+    }
+    /* 큰 별 몇 개는 십자 광채까지 */
+    for (var b0 = 0; b0 < 10; b0++) {
+      var gx2 = rand() * bw, gy2 = rand() * bh, gr = 0.7 + rand() * 0.9;
+      var gg = x.createRadialGradient(gx2, gy2, 0, gx2, gy2, gr * 3.2);
+      gg.addColorStop(0, 'rgba(255,255,255,0.85)');
+      gg.addColorStop(0.24, 'rgba(210,232,255,0.30)');
+      gg.addColorStop(1, 'rgba(170,205,255,0)');
+      x.fillStyle = gg; x.beginPath(); x.arc(gx2, gy2, gr * 3.2, 0, TAU); x.fill();
     }
     x.globalCompositeOperation = 'source-over';
     /* 성운은 화면 배경으로 한 번만 — 매 프레임 다시 합성하지 않습니다 */
     try {
-      wrapEl.style.backgroundImage = 'url(' + bg.toDataURL('image/jpeg', 0.78) + ')';
+      wrapEl.style.backgroundImage = 'url(' + bg.toDataURL('image/jpeg', 0.86) + ')';
       wrapEl.style.backgroundSize = W + 'px ' + H + 'px';
       wrapEl.style.backgroundRepeat = 'no-repeat';
+      
     } catch (e) {}
   }
 
   /* ── 7. 별(성간 입자) ──────────────────────────────────────────── */
   function makeStars() {
-    var n = Math.round(clamp(W * H / 2600, 64, 300));
+    var n = Math.round(clamp(W * H / 1500, 120, 520));
     stars = [];
     var rand = rng(9001);
     for (var i = 0; i < n; i++) {
@@ -527,9 +597,9 @@
         dx: Math.cos(a) * rr, dy: Math.sin(a) * rr * 0.94,
         k: 0.22 + rand() * 2.55,
         sp: 0.5 + rand() * 0.9,
-        br: 0.35 + rand() * 0.65,
+        br: 0.45 + rand() * 0.55,
         hue: rand(),
-        w: 0.6 + rand() * 1.0
+        w: 0.7 + rand() * 1.1
       });
     }
   }
@@ -554,7 +624,7 @@
       if ((x1 < -160 && x0 < -160) || (x1 > W + 160 && x0 > W + 160) ||
           (y1 < -160 && y0 < -160) || (y1 > H + 160 && y0 > H + 160)) continue;
       var fade = Math.min(1, (s.k - 0.22) * 2.4) * clamp((3.05 - s.k) * 1.4, 0, 1);
-      var al = s.br * fade * (0.26 + 0.62 * clamp(s.k / 2.2, 0, 1));
+      var al = Math.min(1, s.br * fade * (0.26 + 0.84 * clamp(s.k / 2.2, 0, 1)));
       var col = s.hue < 0.12 ? '255,226,188' : s.hue < 0.30 ? '208,234,255' : '242,249,255';
       x2.strokeStyle = 'rgba(' + col + ',' + al.toFixed(3) + ')';
       x2.lineWidth = s.w * (0.7 + fade * 0.8);
@@ -575,7 +645,20 @@
       var y = b.ay0 + Math.cos(ph * 0.83) * b.ampY;
       var tex = b.tex; if (!tex) continue;
       var size = (b.r * 2) / tex.pad;
-      var a = b.a * dim;
+      var dep = s.depth == null ? 0.6 : s.depth;
+      var a = b.a * dim * (0.86 + 0.14 * dep);
+      /* 먼 행성은 빛 번짐 뒤에 흐릿하게 떠 보이게 */
+      if (!s.glow && !s.near) {
+        var gr = size * 0.55;
+        x2.globalCompositeOperation = 'lighter';
+        x2.globalAlpha = a * (0.20 - 0.15 * dep);
+        var gg = x2.createRadialGradient(x, y, 0, x, y, gr);
+        gg.addColorStop(0, 'rgba(168,205,255,0.34)');
+        gg.addColorStop(1, 'rgba(120,170,255,0)');
+        x2.fillStyle = gg; x2.beginPath(); x2.arc(x, y, gr, 0, TAU); x2.fill();
+        x2.globalCompositeOperation = 'source-over';
+        x2.globalAlpha = 1;
+      }
       x2.globalAlpha = a;
       if (s.glow) {
         x2.globalCompositeOperation = 'lighter';
@@ -654,6 +737,7 @@
     g2 = bg.getContext('2d');
     x2 = canvas.getContext('2d');
     t0 = performance.now();
+    loadImgs();
     resize();
     var re = function () { clearTimeout(rszT); rszT = setTimeout(resize, 200); };
     window.addEventListener('resize', re);
@@ -687,7 +771,8 @@
       stars: function () { return stars.length; },
       bodies: function () { return bodies.length; },
       lanes: function () { return lanes; },
-      mode: function () { return Math.min(lanes.L.w, lanes.R.w) >= 250 ? 'w' : Math.min(lanes.L.w, lanes.R.w) >= 110 ? 'm' : 'n'; }
+      mode: function () { return Math.min(lanes.L.w, lanes.R.w) >= 250 ? 'w' : Math.min(lanes.L.w, lanes.R.w) >= 110 ? 'm' : 'n'; },
+      sizes: function () { return bodies.map(function (b) { return { k: b.s.k, r: b.r, pad: b.tex ? b.tex.pad : 0, img: !!(b.tex && b.tex.img) }; }); }
     };
     return true;
   }

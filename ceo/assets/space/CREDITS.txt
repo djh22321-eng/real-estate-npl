@@ -1,0 +1,5 @@
+함교 창밖 행성 이미지 — 원본 텍스처 출처
+· 지구: NASA Blue Marble(구름 없는 지구 4k) + NASA fair clouds 4k + NASA ocean specular — 퍼블릭 도메인(미국 정부 자료)
+· 수성·금성·화성·목성·토성·천왕성·해왕성·달: Solar System Scope (CC BY 4.0, https://www.solarsystemscope.com/textures/)
+· 명왕성: 표면을 절차적으로 생성(공개 텍스처 없음)
+  → 2026-12-13 사전 렌더(구 투영·태양 조명·대기 후광) 후 WebP(알파)로 저장. 원본 텍스처는 저장소에 넣지 않았습니다.

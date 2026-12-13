@@ -32,24 +32,25 @@ html.cpk{
 
 /* ══════════ 1. 선체 ══════════ */
 /* 2026-12-13 대표님 지시 — 바탕을 15% 정도 밝은 깊은 사파이어 블루로 (덜 답답한 우주 공간감)
-   · 순백·골드 글씨 가독성은 그대로: 바탕만 #0A1836 ~ #132956 사이로 톤업 */
-html.cpk,html.cpk body{background:#0A1836}
+   · 순백·골드 글씨 가독성은 그대로: 바탕만 #0A1836 ~ #132956 사이로 톤업
+   2026-12-13 (2차) — "화면이 조금 더 밝았으면" · 한 단계 더 밝은 로열·사파이어로 */
+html.cpk,html.cpk body{background:#142E61}
 html.cpk body{
   background:
-    radial-gradient(130% 78% at 50% -16%, #1B3F80 0%, #132956 30%, #0D1F42 62%, #0A1836 100%) fixed,
-    #0A1836;
+    radial-gradient(130% 78% at 50% -16%, #2A5CAE 0%, #1E448A 30%, #162F66 62%, #142E61 100%) fixed,
+    #142E61;
   color:var(--ck-ink);
   font-weight:600; letter-spacing:-.2px;
 }
 html.cpk body::before{
-  content:''; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.34;
   background:
-    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 4px);
+    repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 4px);
 }
 html.cpk body::after{
   content:''; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:1;
-  background:radial-gradient(86% 66% at 50% 40%,transparent 40%,rgba(0,0,0,.72) 100%);
+  background:radial-gradient(88% 70% at 50% 40%,transparent 52%,rgba(8,26,62,.34) 100%);
 }
 html.cpk .app{position:relative;z-index:1;max-width:1520px}
 @media(min-width:1180px){
@@ -59,9 +60,9 @@ html.cpk .app{position:relative;z-index:1;max-width:1520px}
 
 /* 홍보 레일 — 금속 기둥 */
 html.cpk .promoSide{
-  background:linear-gradient(180deg,#172B4E 0%,#0D1D3A 60%,#0A1836 100%);
+  background:linear-gradient(180deg,#27447A 0%,#182F5C 60%,#142A55 100%);
   border-right:1.5px solid #050A0E;
-  box-shadow:inset -1px 0 0 #2C414D,8px 0 26px -20px #000;
+  box-shadow:inset -1px 0 0 #4A6188,8px 0 26px -20px #000;
 }
 html.cpk .ps-h{color:var(--ck-gold);letter-spacing:.18em}
 html.cpk .ps-it{
@@ -75,8 +76,8 @@ html.cpk .ps-div{background:linear-gradient(90deg,transparent,#2C6B7E,transparen
 
 /* ══════════ 2. 상단 함교 빔 ══════════ */
 html.cpk header.top{
-  background:linear-gradient(180deg,#425965 0%,#22343E 26%,#101E26 70%,#070F14 100%);
-  border-bottom:2px solid #050A0E;
+  background:linear-gradient(180deg,#5A7688 0%,#2E4657 26%,#17293A 70%,#101E2B 100%);
+  border-bottom:2px solid #0A141C;
   box-shadow:0 2px 0 rgba(0,0,0,.7),0 10px 26px -10px #000,inset 0 1px 0 rgba(167,217,234,.55);
   backdrop-filter:none;-webkit-backdrop-filter:none;
   padding-top:8px;padding-bottom:7px;
@@ -227,13 +228,13 @@ html.cpk .dock-it .ic{filter:drop-shadow(0 0 7px rgba(124,232,255,.6))}
 html.cpk .cpk-hero{position:relative;margin:10px 0 14px}
 html.cpk .cpk-arch{
   position:relative;border-radius:230px 230px 20px 20px;padding:14px;
-  background:linear-gradient(180deg,#6C8794 0%,#2A3D48 10%,#101E26 55%,#0A1419 100%);
-  box-shadow:0 0 0 2px #04090C,0 0 0 5px #1B2B34,0 0 46px -8px rgba(40,198,227,.35),0 26px 60px -20px #000,
-             inset 0 2px 0 rgba(191,231,245,.4),inset 0 -8px 20px rgba(0,0,0,.7);
+  background:linear-gradient(180deg,#93AEBC 0%,#48606E 10%,#1B2F3E 55%,#132433 100%);
+  box-shadow:0 0 0 2px #0A141B,0 0 0 5px #2A3F4C,0 0 60px -6px rgba(70,215,255,.5),0 26px 60px -20px #000,
+             inset 0 2px 0 rgba(220,244,255,.55),inset 0 -8px 20px rgba(0,10,20,.42);
 }
 html.cpk .cpk-glass{
   position:relative;height:566px;overflow:hidden;border-radius:218px 218px 10px 10px;
-  background:#02060B;box-shadow:inset 0 0 0 3px #050C10,inset 0 0 70px #000;
+  background:#0A1B38;box-shadow:inset 0 0 0 3px #0E2440,inset 0 0 60px rgba(4,14,34,.45);
 }
 html.cpk .cpk-glass .stars{position:absolute;inset:0;pointer-events:none;
   background:
@@ -245,10 +246,10 @@ html.cpk .cpk-glass .stars{position:absolute;inset:0;pointer-events:none;
     radial-gradient(1.2px 1.2px at 76% 72%,#fff,transparent 60%),
     radial-gradient(1.5px 1.5px at 48% 8%,#fff,transparent 60%),
     radial-gradient(1.3px 1.3px at 58% 82%,#CFEFFF,transparent 60%),
-    radial-gradient(120% 80% at 50% 0%,#0B2230 0%,#061018 46%,#03080C 100%);
-  opacity:.9;animation:cpkStars 12s ease-in-out infinite alternate;
+    radial-gradient(120% 80% at 50% 0%,#1B3F74 0%,#102C57 46%,#081A38 100%);
+  opacity:.97;animation:cpkStars 12s ease-in-out infinite alternate;
 }
-@keyframes cpkStars{0%{opacity:.65}100%{opacity:1}}
+@keyframes cpkStars{0%{opacity:.82}100%{opacity:1}}
 html.cpk .cpk-streak{position:absolute;height:1.6px;border-radius:2px;pointer-events:none;opacity:.55;
   background:linear-gradient(90deg,rgba(255,255,255,0),#CFF6FF 55%,#fff 90%,transparent);filter:blur(.3px);
   animation:cpkStreak 9s ease-in-out infinite}
@@ -258,10 +259,10 @@ html.cpk .cpk-streak.s3{left:20%;top:32%;width:16%;transform:rotate(8deg);animat
 html.cpk .cpk-streak.s4{left:72%;top:50%;width:20%;transform:rotate(11deg);opacity:.4;animation-delay:4.2s}
 @keyframes cpkStreak{0%,72%{opacity:0;transform:translateX(-20px) rotate(9deg)}78%{opacity:.7}100%{opacity:.1;transform:translateX(40px) rotate(9deg)}}
 html.cpk .cpk-veil{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(120% 80% at 50% 6%,rgba(126,232,255,.10),transparent 55%),
-             radial-gradient(90% 60% at 50% 108%,rgba(0,0,0,.8),transparent 60%),
-             linear-gradient(180deg,rgba(3,10,16,.45) 0%,transparent 16%,transparent 70%,rgba(2,8,12,.9) 100%)}
-html.cpk .cpk-scan{position:absolute;inset:0;pointer-events:none;opacity:.28;
+  background:radial-gradient(120% 80% at 50% 4%,rgba(136,220,255,.10),transparent 58%),
+             radial-gradient(90% 60% at 50% 110%,rgba(6,22,52,.34),transparent 62%),
+             linear-gradient(180deg,rgba(10,34,70,.10) 0%,transparent 14%,transparent 80%,rgba(6,20,46,.38) 100%)}
+html.cpk .cpk-scan{position:absolute;inset:0;pointer-events:none;opacity:.14;
   background:repeating-linear-gradient(0deg,rgba(124,232,255,.07) 0 1px,transparent 1px 4px)}
 html.cpk .cpk-refl{position:absolute;inset:0;pointer-events:none;opacity:.4;mix-blend-mode:screen;
   background:linear-gradient(116deg,rgba(255,255,255,.16) 0 2.2%,rgba(255,255,255,.04) 2.2% 5.4%,transparent 5.4%),
@@ -315,18 +316,22 @@ html.cpk .cpk-ct.gold i{color:#FFD98B}
 }
 
 /* 3D LLANO 로고 */
-html.cpk .cpk-logo{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:404px;height:88px;z-index:26;perspective:900px}
-html.cpk .cpk-logo .glow{position:absolute;left:50%;top:50%;width:120%;height:160%;transform:translate(-50%,-50%);
-  border-radius:50%;background:radial-gradient(closest-side,rgba(4,14,20,.88),rgba(4,14,20,.45) 55%,transparent 78%);
-  filter:blur(7px);z-index:-1}
+/* 2026-12-13 대표님 지시 — 창밖 우주 시야를 가리지 않게 35~40% 아담하게(404→252px),
+   정렬은 그대로 두고 두께·빛 반사만 살려 조각 같은 3D 입체로 */
+html.cpk .cpk-logo{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:252px;height:56px;z-index:26;perspective:900px}
+html.cpk .cpk-logo .glow{position:absolute;left:50%;top:52%;width:132%;height:190%;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(closest-side,rgba(16,46,92,.55),rgba(16,46,92,.22) 56%,transparent 80%);
+  filter:blur(9px);z-index:-1}
 /* 2026-12-13 대표님 지시 — 함교 정중앙 로고가 비스듬해 보이지 않게 수평·반듯하게 (기울기 0) */
 html.cpk .cpk-logo .l3{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:none;transform-origin:center center}
 html.cpk .cpk-logo #cpkLogoBig{position:relative;width:100%;height:100%}
 html.cpk .cpk-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* 앞면 — 위쪽으론 흰 하이라이트, 아래로는 금빛 광명 + 짙은 그림자 = 조각한 금속의 두께 */
 html.cpk .cpk-logo img.front{position:relative;z-index:3;
-  filter:drop-shadow(0 0 14px rgba(255,213,107,.45)) drop-shadow(0 2px 1px rgba(0,0,0,.95))}
-html.cpk .cpk-logo .pedestal{position:absolute;left:50%;bottom:-6px;width:300px;height:20px;transform:translateX(-50%);
-  border-radius:50%;background:radial-gradient(closest-side,rgba(255,213,107,.4),rgba(255,185,59,.12) 55%,transparent 78%);
+  filter:drop-shadow(0 -1px 0 rgba(255,250,232,.85)) drop-shadow(0 2px 0 rgba(120,78,18,.95))
+         drop-shadow(0 0 9px rgba(255,213,107,.55)) drop-shadow(0 4px 3px rgba(0,0,0,.7))}
+html.cpk .cpk-logo .pedestal{position:absolute;left:50%;bottom:-4px;width:196px;height:16px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(closest-side,rgba(255,213,107,.42),rgba(255,185,59,.12) 55%,transparent 78%);
   filter:blur(3px)}
 
 /* 세이지 유리 통 두뇌 (중앙 코어) */
@@ -398,13 +403,13 @@ html.cpk .cpk-voice .kw button:active{transform:translateY(1px)}
 /* ══════════ 6. 하단 계기 데크 (실데이터) ══════════ */
 html.cpk .cpk-deck{
   position:relative;margin:4px 0 12px;padding:10px;border-radius:16px;
-  background:linear-gradient(180deg,#1E323C 0%,#0C1B22 22%,#071319 70%,#040D12 100%);
+  background:linear-gradient(180deg,#27404F 0%,#10222F 22%,#0A1A26 70%,#071320 100%);
   box-shadow:inset 0 2px 0 rgba(134,188,205,.42),inset 0 -2px 0 #000,0 16px 30px -18px #000,0 0 0 2px #05090D;
 }
 html.cpk .cpk-deck .kstrip{display:grid;grid-template-columns:1.02fr 1.1fr .88fr 1.14fr;gap:9px}
 html.cpk .kbox{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;padding:8px 10px;
   display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;
-  background:linear-gradient(180deg,#123542 0%,#071C26 58%,#041319 100%);
+  background:linear-gradient(180deg,#17485C 0%,#0A2532 58%,#061B27 100%);
   box-shadow:0 5px 0 #020B10,0 10px 18px -10px rgba(0,0,0,.9),0 0 0 1.5px #45C6E4,inset 0 1px 0 rgba(168,236,255,.45)}
 html.cpk .kbox>*{position:relative;z-index:3}
 html.cpk .kbox::before{content:'';position:absolute;top:0;left:0;height:2.2px;width:58%;border-radius:2px;pointer-events:none;z-index:2;
@@ -843,7 +848,7 @@ html.cpk .cpk-cmdlog div{font-size:10px;font-weight:900;color:#CFEFFF;white-spac
 html.cpk .cpk-cmdlog u{text-decoration:none;color:var(--ck-mint)}
 html.cpk .cpk-cmdlog s{text-decoration:none;color:var(--ck-gold)}
 html.cpk .cpk-cmdwrap{position:relative;flex:none;border-radius:14px;padding:9px 11px;z-index:6;
-  background:linear-gradient(180deg,#1E323C 0%,#0C1B22 22%,#071319 70%,#040D12 100%);
+  background:linear-gradient(180deg,#27404F 0%,#10222F 22%,#0A1A26 70%,#071320 100%);
   box-shadow:inset 0 2px 0 rgba(134,188,205,.4),0 0 0 2px #05090D}
 html.cpk .cpk-cmdwrap .chead2{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:900;color:#7CE8FF;flex-wrap:wrap}
 html.cpk .cpk-cmdwrap .chead2 b{color:#fff;font-size:12.5px}
@@ -874,7 +879,7 @@ html.cpk .cpk-dockov .say .st{margin-left:auto;color:var(--ck-mint)}
 
 /* ══════════ 15. 반응형 ══════════ */
 @media(max-width:1240px){
-  html.cpk .cpk-logo{width:330px;height:72px}
+  html.cpk .cpk-logo{width:206px;height:46px}
   html.cpk .cpk-core{width:340px;height:392px;top:66px;border-radius:170px 170px 24px 24px}
   html.cpk .cpk-glass{height:486px}
   html.cpk .cpk-deck .kstrip{grid-template-columns:1fr 1fr}
@@ -888,7 +893,7 @@ html.cpk .cpk-dockov .say .st{margin-left:auto;color:var(--ck-mint)}
   html.cpk nav.tabs button{min-height:50px;font-size:10px}
   html.cpk .cpk-glass{height:440px;border-radius:200px 200px 8px 8px}
   html.cpk .cpk-arch{padding:11px;border-radius:210px 210px 16px 16px}
-  html.cpk .cpk-logo{width:270px;height:62px;top:6px}
+  html.cpk .cpk-logo{width:168px;height:38px;top:6px}
   html.cpk .cpk-core{width:280px;height:330px;top:62px;border-radius:140px 140px 20px 20px}
   html.cpk .cpk-voice{width:94%;bottom:8px;padding:6px 9px}
   html.cpk .cpk-voice .said{font-size:12px}
@@ -922,7 +927,7 @@ html.cpk .cpk-dockov .say .st{margin-left:auto;color:var(--ck-mint)}
   html.cpk nav.tabs button{min-height:48px}
   html.cpk .cpk-glass{height:400px}
   html.cpk .cpk-core{width:236px;height:286px}
-  html.cpk .cpk-logo{width:222px;height:52px}
+  html.cpk .cpk-logo{width:140px;height:33px}
   html.cpk .cpk-voice .r2 .arrow{display:none}
   html.cpk .cpk-deck .kstrip{grid-template-columns:1fr 1fr}
   html.cpk .kbox .vl{font-size:20px}
@@ -1129,7 +1134,7 @@ html.cpk .bl-card .bl-hd b,html.cpk .bl-hero .bl-bh b{color:#fff !important}
   html.cpk nav.tabs button .tx{font-size:9.4px;letter-spacing:-.4px}
   html.cpk .cpk-glass{height:420px}
   html.cpk .cpk-core{width:244px;height:296px;top:58px}
-  html.cpk .cpk-logo{width:230px;height:54px}
+  html.cpk .cpk-logo{width:144px;height:34px}
   html.cpk .cpk-deck .kstrip{grid-template-columns:1fr 1fr}
   html.cpk .kbox{padding:7px 8px}
   html.cpk .kbox .vl{font-size:19px}
@@ -1142,7 +1147,7 @@ html.cpk .bl-card .bl-hd b,html.cpk .bl-hero .bl-bh b{color:#fff !important}
   html.cpk .cpk-logo-mini{display:none}
   html.cpk .cpk-glass{height:404px}
   html.cpk .cpk-core{width:228px;height:276px;top:56px}
-  html.cpk .cpk-logo{width:214px;height:50px}
+  html.cpk .cpk-logo{width:136px;height:32px}
   html.cpk nav.tabs button{min-height:44px}
 }
 

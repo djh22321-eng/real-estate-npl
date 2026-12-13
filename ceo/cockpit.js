@@ -23,15 +23,16 @@
   }
 
   /* ── 1. 3D 입체 로고 레이어 ─────────────────────────────────────── */
-  function layerize(host) {
+  function layerize(host, step) {
     if (!host) return;
+    step = step || 1.5;
     var wrap = doc.createElement('div');
     wrap.className = 'l3';
     for (var i = 14; i >= 1; i--) {
       var im = doc.createElement('img');
       im.src = LOGO; im.alt = ''; im.setAttribute('aria-hidden', 'true');
-      im.style.transform = 'translateZ(' + (-i * 1.5) + 'px)';
-      im.style.filter = 'brightness(' + (0.3 + i * 0.016).toFixed(3) + ') saturate(1.35)';
+      im.style.transform = 'translateZ(' + (-i * step) + 'px)';
+      im.style.filter = 'brightness(' + (0.30 + i * 0.020).toFixed(3) + ') saturate(1.45) drop-shadow(0 1px 0 rgba(255,226,150,.38))';
       wrap.appendChild(im);
     }
     var front = doc.createElement('img');
@@ -246,7 +247,7 @@
     hero.parentNode.insertBefore(deck.firstChild, hero.nextSibling);
 
     var big = $('#cpkLogoBig');
-    if (big) layerize(big);
+    if (big) layerize(big, 1.05);
     buildCons();
     wireCons();
   }

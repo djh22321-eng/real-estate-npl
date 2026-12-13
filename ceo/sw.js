@@ -4,7 +4,7 @@
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v84';
+const CACHE = 'llano-ceo-v85';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -38,13 +38,24 @@ const SHELL = [
   '/ceo/org_3d.js?v=1',
   '/ceo/org_3d.css?v=1',
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
-  '/ceo/cockpit.css?v20',
-  '/ceo/cockpit.js?v17',
+  '/ceo/cockpit.css?v21',
+  '/ceo/cockpit.js?v18',
   /* 2026-12-13 🏢 7개 부서 가상 사무실 실사 + 숏 루프 영상 + 이름표 */
   '/ceo/assets/dept/re.webp','/ceo/assets/dept/sage.webp','/ceo/assets/dept/market.webp',
   '/ceo/assets/dept/promo.webp','/ceo/assets/dept/sec.webp','/ceo/assets/dept/fin.webp',
   '/ceo/assets/dept/invest.webp',
-  '/ceo/cockpit-space.js?v2',
+  '/ceo/cockpit-space.js?v3',
+  /* 2026-12-13 ✨ 함교 창밖 — 실사 행성 구(球) 10개 (태양계 순서·원근감) */
+  '/ceo/assets/space/earth.webp?v=1',
+  '/ceo/assets/space/moon.webp?v=1',
+  '/ceo/assets/space/mars.webp?v=1',
+  '/ceo/assets/space/jupiter.webp?v=1',
+  '/ceo/assets/space/saturn.webp?v=1',
+  '/ceo/assets/space/venus.webp?v=1',
+  '/ceo/assets/space/mercury.webp?v=1',
+  '/ceo/assets/space/uranus.webp?v=1',
+  '/ceo/assets/space/neptune.webp?v=1',
+  '/ceo/assets/space/pluto.webp?v=1',
   /* 2026-12-13 🤖 함교 비서 — 배경 없는 실사 누끼(투명 VP9 알파 WebM) idle·talk 이중 영상 + 누끼 PNG */
   '/ceo/assets/assistant/ceo_av_idle.webm',
   '/ceo/assets/assistant/ceo_av_talk.webm',
