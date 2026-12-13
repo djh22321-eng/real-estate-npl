@@ -1094,11 +1094,18 @@
     var ap = c.ap;
     var src = '자체 모델';
     if (!c.hasAI) {
+      /* 2026-12-14 : 집합건물·단지 필지(은마아파트 등)는 필지 전체 땅값을 감정가로 쓰지 않고
+         '필지 전체 기준(참고)'로만 보여 줍니다 — 세대별 시세와 헷갈리지 않게. */
+      var pv = ap.parcelValue || null;
       return '<div class="ai-box"><div class="hd"><b>AI 감정가 (자체 추정)</b><span class="src">자체 모델</span></div>' +
         '<div class="val" style="font-size:15px;color:#a83226">산출 보류</div>' +
+        (pv && num(pv.total)
+          ? '<div class="f" style="margin-top:6px">필지 전체 기준(참고) <b>' + won(num(pv.total)) + '</b>' +
+            (num(pv.area) ? ' · 대지 ' + m2(num(pv.area)) : '') + (num(pv.households) ? ' · ' + comma(num(pv.households)) + '세대' : '') +
+            ' <span class="mini">세대별 시세 아님 — 감정가로 쓰지 않았습니다</span></div>' : '') +
         '<div class="f">' + esc(ap.basis || '면적·실거래 자료가 부족해 금액을 계산하지 않았습니다.') + '</div>' +
-        (ap.perPyeong ? '<p class="rp-note">같은 동 참고 평당 <b>' + perPyeongTxt(ap.perPyeong) + '</b> — 아래에 대지면적을 넣으면 바로 계산됩니다.</p>' : '') +
-        areaInputBox(c) + '</div>';
+        (pv ? '' : (ap.perPyeong ? '<p class="rp-note">같은 동 참고 평당 <b>' + perPyeongTxt(ap.perPyeong) + '</b> — 아래에 대지면적을 넣으면 바로 계산됩니다.</p>' : '')) +
+        (pv ? '' : areaInputBox(c)) + '</div>';
     }
     var basisTxt = ap.basis || '';
     if (c.userCalc) basisTxt = '대지면적 ' + m2(c.areaValue) + '를 직접 입력해 ' + perPyeongTxt(c.perPyeong) + ' × 면적으로 계산했습니다. ' + basisTxt;
@@ -1271,7 +1278,9 @@
         (num(ap.range && ap.range.min) && num(ap.range.max) ? '<br><span class="mini" style="display:block;margin-top:2px">· 참고 범위 ' + won(num(ap.range.min)) + ' ~ ' + won(num(ap.range.max)) + ' (' + comma(num(ap.range.count)) + '건)</span>' : '')
       : (isLand && ap.refByOfficial && num(ap.refByOfficial.low)
         ? '산출 보류 <span class="mini">— 토지 실거래 표본 없음. 공시지가액 기준 참고범위 <b>' + won(num(ap.refByOfficial.low)) + ' ~ ' + won(num(ap.refByOfficial.high)) + '</b> (' + esc(ap.refByOfficial.note || '') + ')</span>'
-        : '계산 보류 — 면적·실거래 표본 부족')]);
+        : (ap.parcelValue && num(ap.parcelValue.total)
+          ? '산출 보류 <span class="mini">— 집합건물·단지 필지(대지 ' + comma(num(ap.parcelValue.area)) + '㎡' + (num(ap.parcelValue.households) ? ' · ' + comma(num(ap.parcelValue.households)) + '세대' : '') + '). 필지 전체 기준(참고) <b>' + won(num(ap.parcelValue.total)) + '</b> — 세대별 시세가 아닙니다</span>'
+          : '계산 보류 — 면적·실거래 표본 부족'))]);
     /* ④ 배율 */
     if (market && offVal && isLand) out.push(['공시지가 대비', (Math.round(market / offVal * 100) / 100) + '배 <span class="mini">토지 시세는 통상 공시지가의 1.3~2배 수준 — 이 배율로 과소·과대 추정을 가늠합니다</span>']);
     /* ⑤ 적정 금액선 */
@@ -1388,7 +1397,9 @@
         (ol.useSittn ? ' · ' + esc(ol.useSittn) : '') +
         '<br>개별공시지가 <b>' + comma(num(ol.pricePerM2)) + '원/㎡</b>' +
         (ol.priceYear ? ' (' + esc(ol.priceYear) + '년 고시)' : '') +
-        (num(ol.value) ? ' → 공시지가액 <b>' + won(ol.value) + '</b>' : '')
+        (num(ol.value) ? ' → 공시지가액 <b>' + won(ol.value) + '</b>' +
+          /* 건물·단지가 있는 땅의 공시지가액은 '필지 전체 땅값'입니다 — 세대·호실 값과 섞이지 않게 표시합니다. */
+          (c && c.b && (num(c.b.hhldCnt) >= 30 || c.b.ambiguous) ? ' <span class="mini">(필지 전체 땅값 · 세대별 값 아님)</span>' : '') : '')
       : '<b>' + esc(c.jibunAddr) + '</b>' +
         ((L.jibuk || fb.jibuk) ? ' · 지목 <b>' + esc(L.jibuk || fb.jibuk) + '</b>' : '') +
         (num(L.area || fb.area) ? ' · ' + m2(L.area || fb.area) + ' (' + pyung(L.area || fb.area) + ')' : '') +

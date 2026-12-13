@@ -97,10 +97,13 @@
   }
 
   function areaOf(c) {
-    var a = num(c && c.areaValue);
-    if (!a) a = num(c && c.ol && c.ol.area);
+    /* 2026-12-14 : 건축 상한은 '대지면적' 기준입니다. 예전에는 전용면적(c.areaValue)을 먼저 써서
+       은마아파트 79㎡ 세대에 '최대 연면적 238㎡'처럼 엉뚱한 값이 나왔습니다. */
+    var a = num(c && c.ol && c.ol.area);
     if (!a && c && c.b) a = num(c.b.platAreaAll) || num(c.b.platArea);
-    if (!a && c && c.j) a = num(c.j.parcel && c.j.parcel.area) || num(c.j.aiAppraisal && c.j.aiAppraisal.areaValue);
+    if (!a && c && c.j) a = num(c.j.parcel && c.j.parcel.area);
+    if (!a && c && c.landRep) a = num(c.landRep.area);
+    if (!a && c && c.type === 'land') a = num(c && c.areaValue);
     return a;
   }
 
