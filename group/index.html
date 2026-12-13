@@ -537,6 +537,69 @@ h2 em{font-style:normal;color:var(--gold2)}
 @media(max-width:900px){.biz{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.biz{grid-template-columns:1fr}}
 
+/* ── 1회 미리보기 → 48시간 전환 패스 ─────────────── */
+.pvsec{background:linear-gradient(180deg,transparent,rgba(47,163,107,.08) 38%,transparent)}
+.pass48{display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;margin-top:20px;padding:13px 16px;border-radius:14px;
+  border:1px solid rgba(214,183,91,.42);background:linear-gradient(120deg,rgba(214,183,91,.16),rgba(47,163,107,.1));min-width:0}
+.p48lbl{font-size:11.5px;font-weight:900;letter-spacing:.08em;color:var(--gold2);flex:none}
+.p48time{font-variant-numeric:tabular-nums;font-size:clamp(18px,2.4vw,24px);font-weight:900;letter-spacing:.02em;
+  color:#FFF6DF;line-height:1.1;flex:none}
+.p48bar{flex:1 1 120px;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;display:block;min-width:70px}
+.p48bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#EBD189,#3FBF83);transition:width .6s linear}
+.p48note{font-size:11.5px;color:var(--ink2);flex:1 1 200px;min-width:0;line-height:1.5}
+.pass48.end{border-color:rgba(255,255,255,.3);background:linear-gradient(120deg,rgba(255,255,255,.08),rgba(47,163,107,.05))}
+.pass48.end .p48time{font-size:clamp(14px,1.8vw,17px);color:var(--ink2)}
+.p48again{font-family:inherit;font-size:12px;font-weight:800;color:#0a2418;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));padding:8px 14px;border-radius:999px;line-height:1.3;flex:none}
+.p48again:hover{filter:brightness(1.06)}
+
+.pvgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.pvcard{display:flex;flex-direction:column;gap:11px;padding:24px 22px 20px;border-radius:18px;min-width:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line2);transition:.26s}
+.pvcard:hover{border-color:rgba(214,183,91,.42)}
+.pvtop{display:flex;align-items:center;gap:9px;min-width:0}
+.pvic{font-size:20px;line-height:1;flex:none}
+.pvt{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--gold2);line-height:1.4}
+.pvcard h3{margin:0;font-size:19px;letter-spacing:-.025em;line-height:1.35}
+.pvdesc{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
+.pvchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.pvlab{font-size:11px;color:var(--faint);letter-spacing:.04em;flex:none}
+.pvchip{font-family:inherit;font-size:12px;font-weight:700;color:var(--ink2);padding:7px 10px;border-radius:999px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);cursor:pointer;transition:.18s;line-height:1.35;
+  white-space:normal;text-align:left;max-width:100%}
+.pvchip:hover{border-color:rgba(214,183,91,.5);color:#fff;background:rgba(255,255,255,.08)}
+.pvform{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.pvform input,.pvform select{flex:1 1 130px;min-width:0;padding:11px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(3,13,9,.55);color:#F3F7F4;font-family:inherit;font-size:14px;outline:none;transition:.18s;height:44px}
+.pvform input:focus,.pvform select:focus{border-color:rgba(214,183,91,.7);background:rgba(3,13,9,.8)}
+.pvform select{flex:0 1 96px;cursor:pointer}
+.pvform .btn{flex:0 0 auto;padding:0 18px;height:44px;font-size:13.5px}
+.pvout{min-height:74px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(214,183,91,.3);
+  background:rgba(3,13,9,.35);font-size:13px;color:var(--ink2);line-height:1.65;min-width:0;
+  display:flex;flex-direction:column;justify-content:center;gap:3px}
+.pvres-main{font-size:14px;font-weight:800;color:#F6F1E2;letter-spacing:-.01em}
+.pvres-line{font-size:13px;color:var(--mint);line-height:1.6}
+.pvres-sub{font-size:11.5px;color:var(--faint);line-height:1.55}
+.pvidle{font-size:12.5px;color:var(--faint);line-height:1.6}
+.pvlock{margin-top:auto;padding:15px 15px 14px;border-radius:13px;border:1px solid rgba(47,163,107,.32);
+  background:linear-gradient(160deg,rgba(47,163,107,.14),rgba(6,30,22,.4))}
+.pvlock b{display:block;font-size:11px;letter-spacing:.06em;color:#BFF3DC;margin-bottom:6px}
+.pvlock p{margin:0 0 11px;font-size:12.5px;color:#DCF0E5;line-height:1.7}
+.pvlock .btn{width:100%;font-size:13.5px;padding:12px 16px}
+.pvfine{margin:0;font-size:11px;color:var(--faint);line-height:1.6}
+.pvlinks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.pvlinklbl{font-size:12px;color:var(--muted);margin-right:2px}
+.pvlinks .chip{transition:.18s}
+.pvlinks a.chip:hover{border-color:rgba(214,183,91,.5);color:#fff}
+@media(max-width:900px){.pvgrid{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .pvcard{padding:20px 16px 17px}
+  .pvform input,.pvform select{flex:1 1 100%}
+  .pvform select{flex:1 1 40%}
+  .pvform .btn{flex:1 1 40%}
+  .p48time{font-size:19px}
+}
+
 /* ── 문의/푸터 ───────────────────────────── */
 .contact{background:linear-gradient(180deg,transparent,rgba(47,163,107,.1))}
 .cbox{padding:42px 38px;border-radius:22px;border:1px solid rgba(214,183,91,.3);
@@ -670,6 +733,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       <div class="hero-cta">
         <a class="btn gold" href="#hq">🎬 3D 입체 투어 보기</a>
         <a class="btn ghost" href="#global">🌍 글로벌 네트워크 보기</a>
+        <a class="btn ghost" href="#preview">🎟️ 1회 미리보기</a>
       </div>
     </div>
     <div class="hero-stats">
@@ -1470,6 +1534,83 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   </div>
 </section>
 
+<!-- ══════════ 1회 미리보기 → 48시간 전환 패스 ══════════
+     · 모든 안내는 ‘1회 미리보기(Preview)’ 표현으로만 씁니다.
+     · 미리보기 결과는 브라우저 안에서만 계산하는 예시이며, 실제 값은 각 사이트에서 정밀 산출합니다. -->
+<section id="preview" class="pvsec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">ONE PREVIEW · 48H MEMBER PASS</span>
+      <h2>1회 미리보기로 먼저 확인하고, <em>첫 48시간 특가 패스</em>로 시작하세요</h2>
+      <p>주소 한 줄, 생년월일 한 줄이면 결과가 바로 나옵니다. 1회 미리보기로 확인하신 뒤, 정회원 첫 48시간 특가 패스로 전체 리포트와 24시간 알림까지 이어서 쓰실 수 있습니다.</p>
+      <div class="pass48" id="pass48">
+        <span class="p48lbl">48시간 한정 전환 패스</span>
+        <b class="p48time" id="pass48Time">47:59:59</b>
+        <span class="p48bar" aria-hidden="true"><i id="pass48Bar"></i></span>
+        <span class="p48note" id="pass48Note">지금 시작하시면 첫 48시간 특가가 적용됩니다.</span>
+        <button class="p48again" id="pass48Again" type="button" hidden>다시 열기</button>
+      </div>
+    </div>
+
+    <div class="pvgrid reveal">
+      <article class="pvcard">
+        <div class="pvtop"><span class="pvic">🏠</span><span class="pvt">라노 부동산 · 권리·시세</span></div>
+        <h3>1분 미리보기</h3>
+        <p class="pvdesc">주소를 고르시면 예상 낙찰가율과 안전등급을 바로 보여 드립니다.</p>
+        <div class="pvchips">
+          <span class="pvlab">대표 주소 예시</span>
+          <button class="pvchip" type="button" data-addr="서울 강남구 대치동">서울 강남구 대치동</button>
+          <button class="pvchip" type="button" data-addr="경기 성남시 분당구 정자동">경기 성남시 분당구 정자동</button>
+          <button class="pvchip" type="button" data-addr="부산 해운대구 우동">부산 해운대구 우동</button>
+        </div>
+        <form class="pvform" id="pvREForm" novalidate>
+          <input id="pvAddr" type="text" maxlength="60" autocomplete="off" placeholder="예: 서울 마포구 아현동">
+          <button class="btn gold" type="submit">미리보기</button>
+        </form>
+        <div class="pvout" id="pvREOut" aria-live="polite"></div>
+        <div class="pvlock">
+          <b>🔒 정회원 전용</b>
+          <p>전체 권리분석 PDF · 24시간 수도권 급매물 알림은 정회원 전용 — 지금 가입 시 첫 48시간 특가 패스 적용</p>
+          <a class="btn gold" href="https://llano.co.kr/" target="_blank" rel="noopener">라노 부동산 바로 열기 ↗</a>
+        </div>
+        <p class="pvfine">미리보기 수치는 예시입니다. 실제 권리·시세는 등기부·실거래·경매 데이터로 정밀 산출합니다.</p>
+      </article>
+
+      <article class="pvcard">
+        <div class="pvtop"><span class="pvic">🔮</span><span class="pvt">명운사주 · 오행 핵심운</span></div>
+        <h3>1줄 핵심운 미리보기</h3>
+        <p class="pvdesc">생년월일을 넣으시면 태어난 해의 간지와 오행 한 줄을 바로 보여 드립니다.</p>
+        <div class="pvchips">
+          <span class="pvlab">대표 샘플</span>
+          <button class="pvchip" type="button" data-bd="1988-03-15" data-sex="f">1988-03-15 · 여성</button>
+          <button class="pvchip" type="button" data-bd="1975-11-02" data-sex="m">1975-11-02 · 남성</button>
+          <button class="pvchip" type="button" data-bd="2001-07-08" data-sex="f">2001-07-08 · 여성</button>
+        </div>
+        <form class="pvform" id="pvSajuForm" novalidate>
+          <input id="pvBd" type="date" min="1900-01-01">
+          <select id="pvSex"><option value="f">여성</option><option value="m">남성</option></select>
+          <button class="btn gold" type="submit">핵심운 보기</button>
+        </form>
+        <div class="pvout" id="pvSajuOut" aria-live="polite"></div>
+        <div class="pvlock">
+          <b>🔒 정회원 전용</b>
+          <p>23쪽 정밀 PDF · AI 상담사 10인 · 원장님 직통 상담은 정회원 전용 — 첫 48시간 특가 혜택</p>
+          <a class="btn gold" href="https://myeongunsaju.com/" target="_blank" rel="noopener">명운사주 바로 열기 ↗</a>
+        </div>
+        <p class="pvfine">미리보기는 년주(年柱) 기준 한 줄입니다. 입춘(2월 4일경) 이전 출생은 전년도 기준이며, 정밀 풀이는 만세력 사주 8자로 봅니다.</p>
+      </article>
+    </div>
+
+    <div class="pvlinks reveal">
+      <span class="pvlinklbl">정회원 가입과 결제는 각 사이트에서 바로 하실 수 있습니다.</span>
+      <a class="chip" href="https://llano.co.kr/" target="_blank" rel="noopener">🏠 라노 부동산 ↗</a>
+      <a class="chip" href="https://myeongunsaju.com/" target="_blank" rel="noopener">🔮 명운사주 ↗</a>
+      <a class="chip" href="https://llanomarket.com/" target="_blank" rel="noopener">🛍️ 라노마켓 ↗</a>
+      <span class="chip soon-chip" aria-disabled="true">⏳ 라노 AI · 출시 예정</span>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════ 문의 ══════════ -->
 <section class="contact tight">
   <div class="wrap">
@@ -1515,6 +1656,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
         <a href="#global">글로벌 네트워크</a>
         <a href="#gallery">건축 갤러리</a>
         <a href="#biz">AI 사업부</a>
+        <a href="#preview">1회 미리보기</a>
         <a href="/">라노 부동산</a>
         <a href="https://myeongunsaju.com/" target="_blank" rel="noopener">명운사주</a>
         <a href="https://dalkyeol.pages.dev/" target="_blank" rel="noopener">달결</a>
@@ -2052,6 +2194,8 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
 })();
 </script>
 
+<script id="i18n-dict-extra" type="application/json">{"d":{"1회 미리보기로 먼저 확인하고, 첫 48시간 특가 패스로 시작하세요":{"en":"Check it once with a preview,<br><em>then start on the first 48-hour member pass<\/em>","ja":"まず1回プレビューで確かめて、<br><em>最初の48時間メンバーパス<\/em>で始めてください","zh":"先用一次预览确认，<br><em>再以首次48小时会员通行证开始<\/em>"},"주소 한 줄, 생년월일 한 줄이면 결과가 바로 나옵니다. 1회 미리보기로 확인하신 뒤, 정회원 첫 48시간 특가 패스로 전체 리포트와 24시간 알림까지 이어서 쓰실 수 있습니다.":{"en":"One line of an address, or one birth date, brings the result up at once. After your single preview, the first 48-hour member pass carries you on to the full reports and 24-hour alerts.","ja":"住所一行、生年月日一行で、結果がすぐに表示されます。1回のプレビューでご確認のうえ、正会員の最初の48時間特価パスで、詳細レポートと24時間アラートまでご利用いただけます。","zh":"只需一行地址、一行出生日期，结果即刻呈现。一次预览确认后，以正式会员首次48小时特惠通行证，继续使用完整报告与24小时提醒。"},"48시간 한정 전환 패스":{"en":"48-hour member pass — limited","ja":"48時間限定 メンバーパス","zh":"48小时限定 会员通行证"},"지금 시작하시면 첫 48시간 특가가 적용됩니다.":{"en":"Start now and the first 48 hours are at the special price.","ja":"今始めると、最初の48時間は特価が適用されます。","zh":"现在开始，首次48小时适用特惠价。"},"다시 열기":{"en":"Open it again","ja":"もう一度開く","zh":"再次开启"},"라노 부동산 · 권리·시세":{"en":"LANO Real Estate · Rights &amp; Price","ja":"LANO不動産・権利・相場","zh":"LANO房地产 · 权利·行情"},"1분 미리보기":{"en":"One-minute preview","ja":"1分プレビュー","zh":"1分钟预览"},"주소를 고르시면 예상 낙찰가율과 안전등급을 바로 보여 드립니다.":{"en":"Choose an address and the expected bid ratio and safety grade appear at once.","ja":"住所を選ぶと、予想落札率と安全等級がすぐに表示されます。","zh":"选择地址，立即显示预估中标率与安全等级。"},"대표 주소 예시":{"en":"Sample addresses","ja":"代表的な住所例","zh":"代表地址示例"},"서울 강남구 대치동":{"en":"Daechi-dong, Gangnam-gu, Seoul","ja":"ソウル 江南区 大峙洞","zh":"首尔 江南区 大峙洞"},"경기 성남시 분당구 정자동":{"en":"Jeongja-dong, Bundang-gu, Seongnam, Gyeonggi","ja":"京畿 城南市 盆唐区 亭子洞","zh":"京畿 城南市 盆唐区 亭子洞"},"부산 해운대구 우동":{"en":"U-dong, Haeundae-gu, Busan","ja":"釜山 海雲台区 佑洞","zh":"釜山 海云台区 佑洞"},"미리보기":{"en":"Preview","ja":"プレビュー","zh":"预览"},"🔒 정회원 전용":{"en":"🔒 Members only","ja":"🔒 正会員限定","zh":"🔒 正式会员专享"},"전체 권리분석 PDF · 24시간 수도권 급매물 알림은 정회원 전용 — 지금 가입 시 첫 48시간 특가 패스 적용":{"en":"The full rights-analysis PDF and 24-hour bargain alerts for the Seoul metro area are for members only — sign up now and the first 48-hour special pass applies.","ja":"詳細な権利分析PDF・首都圏の24時間お買い得物件アラートは正会員限定 — 今ご登録で最初の48時間特価パスが適用されます。","zh":"完整权利分析PDF·首都圈24小时急售房源提醒为正式会员专享——现在加入即适用首次48小时特惠通行证。"},"라노 부동산 바로 열기 ↗":{"en":"Open LANO Real Estate ↗","ja":"LANO不動産を開く ↗","zh":"打开LANO房地产 ↗"},"미리보기 수치는 예시입니다. 실제 권리·시세는 등기부·실거래·경매 데이터로 정밀 산출합니다.":{"en":"Preview figures are examples. Actual rights and prices are worked out precisely from registry, transaction and auction data.","ja":"プレビューの数値は例です。実際の権利・相場は登記簿・実取引・競売データから精密に算出します。","zh":"预览数值为示例。实际权利·行情以登记簿、实际交易、拍卖数据精确计算。"},"명운사주 · 오행 핵심운":{"en":"Myeongun Saju · Element reading","ja":"明運四柱・五行の核心運","zh":"命云四柱 · 五行核心运"},"1줄 핵심운 미리보기":{"en":"One-line core reading preview","ja":"1行の核心運プレビュー","zh":"一行核心运预览"},"생년월일을 넣으시면 태어난 해의 간지와 오행 한 줄을 바로 보여 드립니다.":{"en":"Enter a birth date and the year's pillar and a one-line reading of its element appear at once.","ja":"生年月日を入れると、生まれた年の干支と五行の一行をすぐに表示します。","zh":"输入出生日期，立即显示出生年的干支与一行五行解读。"},"대표 샘플":{"en":"Samples","ja":"代表サンプル","zh":"代表样例"},"1988-03-15 · 여성":{"en":"1988-03-15 · female","ja":"1988-03-15・女性","zh":"1988-03-15 · 女性"},"1975-11-02 · 남성":{"en":"1975-11-02 · male","ja":"1975-11-02・男性","zh":"1975-11-02 · 男性"},"2001-07-08 · 여성":{"en":"2001-07-08 · female","ja":"2001-07-08・女性","zh":"2001-07-08 · 女性"},"핵심운 보기":{"en":"See the reading","ja":"核心運を見る","zh":"查看核心运"},"23쪽 정밀 PDF · AI 상담사 10인 · 원장님 직통 상담은 정회원 전용 — 첫 48시간 특가 혜택":{"en":"The 23-page precision PDF, ten AI counsellors and a direct line to the director are for members only — first 48-hour special offer.","ja":"23ページの精密PDF・AI相談役10名・院長直通相談は正会員限定 — 最初の48時間特価特典。","zh":"23页精准PDF·10位AI咨询师·院长直通咨询为正式会员专享——首次48小时特惠。"},"명운사주 바로 열기 ↗":{"en":"Open Myeongun Saju ↗","ja":"明運四柱を開く ↗","zh":"打开命云四柱 ↗"},"미리보기는 년주(年柱) 기준 한 줄입니다. 입춘(2월 4일경) 이전 출생은 전년도 기준이며, 정밀 풀이는 만세력 사주 8자로 봅니다.":{"en":"The preview is a single line based on the year pillar. Births before Ipchun (around 4 February) count as the previous year; the full reading is made from the eight characters of the manseryeok calendar.","ja":"プレビューは年柱を基準にした一行です。立春（2月4日頃）以前の出生は前年基準となり、精密な鑑定は万年暦の四柱八字で行います。","zh":"预览为以年柱为基准的一行。立春（约2月4日）前出生按上一年计算，精析以万年历八字为准。"},"정회원 가입과 결제는 각 사이트에서 바로 하실 수 있습니다.":{"en":"You can join as a member and pay directly on each site.","ja":"正会員の登録とお支払いは、各サイトでそのまま行えます。","zh":"正式会员注册与付款可在各网站直接完成。"},"🏠 라노 부동산 ↗":{"en":"🏠 LANO Real Estate ↗","ja":"🏠 LANO不動産 ↗","zh":"🏠 LANO房地产 ↗"},"🔮 명운사주 ↗":{"en":"🔮 Myeongun Saju ↗","ja":"🔮 明運四柱 ↗","zh":"🔮 命云四柱 ↗"},"🛍️ 라노마켓 ↗":{"en":"🛍️ LLANO Market ↗","ja":"🛍️ LLANO MARKET ↗","zh":"🛍️ LLANO MARKET ↗"},"⏳ 라노 AI · 출시 예정":{"en":"⏳ LLANO AI · coming soon","ja":"⏳ LLANO AI・公開準備中","zh":"⏳ LLANO AI · 即将推出"},"🎟️ 1회 미리보기":{"en":"🎟️ One preview","ja":"🎟️ 1回プレビュー","zh":"🎟️ 一次预览"},"1회 미리보기":{"en":"One preview","ja":"1回プレビュー","zh":"一次预览"},"여성":{"en":"Female","ja":"女性","zh":"女性"},"남성":{"en":"Male","ja":"男性","zh":"男性"}},"a":{"예: 서울 마포구 아현동":{"en":"e.g. Ahyeon-dong, Mapo-gu, Seoul","ja":"例：ソウル 麻浦区 阿峴洞","zh":"例：首尔 麻浦区 阿岘洞"}}}</script>
+
 <!-- ══════════ 🌐 다국어 (KO · EN · JA · 中文) ══════════
      · 위 사전은 한국어 원문을 그대로 키로 쓴 내장 번역입니다(기계번역 아님).
      · 화면의 글을 문장 단위로 찾아 그 언어의 문장으로 바꿔 끼우고, 한국어를 고르면 원문 그대로 되돌립니다. -->
@@ -2065,6 +2209,13 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   try {
     var cfg = JSON.parse(document.getElementById('i18n-dict').textContent || '{}');
     D = cfg.d || {}; A = cfg.a || {}; UI = cfg.ui || {}; META = cfg.m || {}; GEO = cfg.g || {};
+    /* 미리보기·48시간 패스 구간의 추가 사전을 합칩니다 */
+    var _ex = document.getElementById('i18n-dict-extra');
+    if (_ex) {
+      var c2 = JSON.parse(_ex.textContent || '{}');
+      var _k; if (c2.d) for (_k in c2.d) if (!D[_k]) D[_k] = c2.d[_k];
+      if (c2.a) for (_k in c2.a) if (!A[_k]) A[_k] = c2.a[_k];
+    }
   } catch(e){}
   var lang = 'ko';
 
@@ -2188,6 +2339,275 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   collect(document.body, blocks);
   collectAttrs();
   try { apply(detect()); } catch(e){ try{ document.documentElement.classList.remove('i18n-boot'); }catch(_){} }
+})();
+</script>
+<script id="preview-pass-runtime">
+/* ══════════ 1회 미리보기 · 48시간 전환 패스 — 동작 스크립트 ══════════
+   · 다국어 런타임(i18n-run) 뒤에서 돕니다. 정적 문구는 위 사전이, 결과 문구는 이 안의 표가 맡습니다.
+   · 미리보기 값은 브라우저 안에서만 계산하는 예시입니다(서버로 보내지 않습니다). */
+(function(){
+  'use strict';
+
+  var TX = {
+    ko:{
+      idleRE:'주소를 넣으시거나 위 예시를 눌러 주세요.',
+      idleSJ:'생년월일을 넣으시거나 위 샘플을 눌러 주세요.',
+      reBad:'주소를 조금 더 넣어 주세요.',
+      reHead:'‘{A}’ 기준 미리보기',
+      reRate:'예상 낙찰가율 {R}%',
+      reGrade:'안전등급 {G}',
+      reRisk:'권리 위험 {N}건',
+      sjBad:'생년월일을 다시 확인해 주세요.',
+      sjDirF:'대운은 순행(順行)으로 흐릅니다.',
+      sjDirB:'대운은 역행(逆行)으로 흐릅니다.',
+      cdEnd:'48시간 특가 패스가 마감되었습니다',
+      cdAgain:'다시 열기',
+      noteRun:'지금 시작하시면 첫 48시간 특가가 적용됩니다.',
+      noteEnd:'새 48시간 패스를 열어 다시 시작하실 수 있습니다.',
+      el:['뻗어 나가는 시작의 힘 — 새 일을 여는 기운','밝게 드러내는 힘 — 사람을 끌어오는 기운',
+          '받아 안고 쌓는 힘 — 신뢰를 만드는 기운','베어 정리하는 힘 — 결단과 완성의 기운',
+          '흘러 스며드는 힘 — 지혜와 유연함의 기운']
+    },
+    en:{
+      idleRE:'Type an address, or tap a sample above.',
+      idleSJ:'Enter a birth date, or tap a sample above.',
+      reBad:'Please add a little more of the address.',
+      reHead:'Preview for {A}',
+      reRate:'expected bid ratio {R}%',
+      reGrade:'safety grade {G}',
+      reRisk:'rights risks {N}',
+      sjBad:'Please check the birth date.',
+      sjDirF:'The major luck cycles run forward.',
+      sjDirB:'The major luck cycles run backward.',
+      cdEnd:'The 48-hour special pass has closed',
+      cdAgain:'Open it again',
+      noteRun:'Start now and the first 48 hours are at the special price.',
+      noteEnd:'Open a new 48-hour pass to start again.',
+      el:['The force that reaches out — opening what is new','The force that shines — drawing people to you',
+          'The force that holds and gathers — building trust','The force that cuts and orders — decision and completion',
+          'The force that seeps and flows — wisdom and flexibility']
+    },
+    ja:{
+      idleRE:'住所を入力するか、上の例をタップしてください。',
+      idleSJ:'生年月日を入力するか、上のサンプルをタップしてください。',
+      reBad:'住所をもう少し入れてください。',
+      reHead:'「{A}」のプレビュー',
+      reRate:'予想落札率 {R}%',
+      reGrade:'安全等級 {G}',
+      reRisk:'権利リスク {N}件',
+      sjBad:'生年月日をもう一度ご確認ください。',
+      sjDirF:'大運は順行で巡ります。',
+      sjDirB:'大運は逆行で巡ります。',
+      cdEnd:'48時間特価パスは終了しました',
+      cdAgain:'もう一度開く',
+      noteRun:'今始めると、最初の48時間は特価が適用されます。',
+      noteEnd:'新しい48時間パスを開いて、もう一度始められます。',
+      el:['伸びていく始まりの力 — 新しいことを開く氣','明るく現す力 — 人を引き寄せる氣',
+          '受け止めて積む力 — 信頼をつくる氣','断ち整える力 — 決断と完成の氣',
+          '流れ沁みる力 — 知恵と柔軟さの氣']
+    },
+    zh:{
+      idleRE:'请输入地址，或点击上方示例。',
+      idleSJ:'请输入出生日期，或点击上方样例。',
+      reBad:'请再填写一些地址。',
+      reHead:'“{A}”的预览',
+      reRate:'预估中标率 {R}%',
+      reGrade:'安全等级 {G}',
+      reRisk:'权利风险 {N}项',
+      sjBad:'请再确认出生日期。',
+      sjDirF:'大运按顺行流转。',
+      sjDirB:'大运按逆行流转。',
+      cdEnd:'48小时特惠通行证已结束',
+      cdAgain:'再次开启',
+      noteRun:'现在开始，首次48小时适用特惠价。',
+      noteEnd:'可开启新的48小时通行证再次开始。',
+      el:['向外伸展的起始之力——开启新事的气','明亮显现之力——吸引他人的气',
+          '承接积蓄之力——建立信任的气','斩断整理之力——决断与完成的气',
+          '流动渗入之力——智慧与柔韧的气']
+    }
+  };
+
+  var STEM_HZ = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  var BR_HZ   = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  var STEM_KO = ['갑','을','병','정','무','기','경','신','임','계'];
+  var BR_KO   = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+  var STEM_RO = ['Gap','Eul','Byeong','Jeong','Mu','Gi','Gyeong','Sin','Im','Gye'];
+  var EL_KO = ['목(木)','화(火)','토(土)','금(金)','수(水)'];
+  var EL_EN = ['Wood','Fire','Earth','Metal','Water'];
+  var EL_JA = ['木','火','土','金','水'];
+  var EL_ZH = ['木','火','土','金','水'];
+
+  function $(id){ return document.getElementById(id); }
+  function lang(){
+    var l = String(document.documentElement.lang || 'ko').toLowerCase();
+    if (l.indexOf('zh') === 0) return 'zh';
+    if (l.indexOf('ja') === 0) return 'ja';
+    if (l.indexOf('en') === 0) return 'en';
+    return 'ko';
+  }
+  var LANG = lang();
+  function T(){ return TX[LANG] || TX.ko; }
+  function fill(s, o){
+    for (var k in o) if (o.hasOwnProperty(k)) s = s.split('{' + k + '}').join(o[k]);
+    return s;
+  }
+  function esc(s){
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function hash(s){
+    var x = 2166136261;
+    for (var i = 0; i < s.length; i++){ x ^= s.charCodeAt(i); x = (x * 16777619) >>> 0; }
+    return x >>> 0;
+  }
+
+  /* ─────────── 부동산 권리·시세 1분 미리보기 ─────────── */
+  var reOut = $('pvREOut'), reForm = $('pvREForm'), reAddr = '', reHit = false;
+  var GRADES = ['A', 'B+', 'B', 'C+'];
+
+  function paintRE(){
+    if (!reOut) return;
+    if (!reHit){
+      reOut.innerHTML = '<span class="pvidle">' + esc(T().idleRE) + '</span>';
+      return;
+    }
+    if (reAddr.length < 2){
+      reOut.innerHTML = '<span class="pvidle">' + esc(T().reBad) + '</span>';
+      return;
+    }
+    var h = hash(reAddr);
+    var rate = 78 + (h % 15);
+    var grade = GRADES[(h >> 3) % 4];
+    var risk = 1 + ((h >> 7) % 3);
+    reOut.innerHTML =
+      '<div class="pvres-main">' + esc(fill(T().reHead, {A: reAddr})) + '</div>' +
+      '<div class="pvres-line">' + esc(fill(T().reRate, {R: rate})) + ' · ' +
+        esc(fill(T().reGrade, {G: grade})) + ' · ' + esc(fill(T().reRisk, {N: risk})) + '</div>';
+  }
+
+  if (reForm){
+    reForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v = $('pvAddr') ? String($('pvAddr').value || '').replace(/\s+/g, ' ').trim() : '';
+      reAddr = v; reHit = true; paintRE();
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pvchip[data-addr]'), function(b){
+    b.addEventListener('click', function(){
+      var a = b.getAttribute('data-addr') || '';
+      if ($('pvAddr')) $('pvAddr').value = a;
+      reAddr = a; reHit = true; paintRE();
+    });
+  });
+
+  /* ─────────── 명운사주 1줄 핵심운 미리보기 ─────────── */
+  var sjOut = $('pvSajuOut'), sjForm = $('pvSajuForm'), sj = null;
+
+  function paintSJ(){
+    if (!sjOut) return;
+    if (!sj){
+      sjOut.innerHTML = '<span class="pvidle">' + esc(T().idleSJ) + '</span>';
+      return;
+    }
+    var y = sj.y, si = ((y - 4) % 10 + 10) % 10, bi = ((y - 4) % 12 + 12) % 12;
+    var el = Math.floor(si / 2);
+    var yang = (si % 2 === 0);
+    var forward = (sj.sex === 'm') ? yang : !yang;
+    var head;
+    if (LANG === 'ko') head = y + '년생 · ' + STEM_KO[si] + BR_KO[bi] + '(' + STEM_HZ[si] + BR_HZ[bi] + ') · ' + EL_KO[el];
+    else if (LANG === 'en') head = 'Born ' + y + ' · ' + STEM_RO[si] + ' (' + STEM_HZ[si] + BR_HZ[bi] + ') · ' + EL_EN[el];
+    else if (LANG === 'ja') head = y + '年生まれ・' + STEM_HZ[si] + BR_HZ[bi] + '・' + EL_JA[el];
+    else head = y + '年出生 · ' + STEM_HZ[si] + BR_HZ[bi] + ' · ' + EL_ZH[el];
+    sjOut.innerHTML =
+      '<div class="pvres-main">' + esc(head) + '</div>' +
+      '<div class="pvres-line">' + esc(T().el[el]) + '</div>' +
+      '<div class="pvres-sub">' + esc(forward ? T().sjDirF : T().sjDirB) + '</div>';
+  }
+
+  function readSaju(){
+    var d = $('pvBd') ? String($('pvBd').value || '') : '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    var sex = ($('pvSex') && $('pvSex').value === 'm') ? 'm' : 'f';
+    var nowY = new Date().getFullYear();
+    if (!m){ sj = null; sjOut.innerHTML = '<span class="pvidle">' + esc(T().sjBad) + '</span>'; return; }
+    var y = parseInt(m[1], 10);
+    if (y < 1900 || y > nowY){ sj = null; sjOut.innerHTML = '<span class="pvidle">' + esc(T().sjBad) + '</span>'; return; }
+    sj = { y: y, sex: sex };
+    paintSJ();
+  }
+
+  if (sjForm){
+    sjForm.addEventListener('submit', function(e){ e.preventDefault(); readSaju(); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pvchip[data-bd]'), function(b){
+    b.addEventListener('click', function(){
+      if ($('pvBd')) $('pvBd').value = b.getAttribute('data-bd') || '';
+      if ($('pvSex')) $('pvSex').value = b.getAttribute('data-sex') || 'f';
+      readSaju();
+    });
+  });
+
+  /* ─────────── 48시간 한정 전환 패스 카운트다운 ─────────── */
+  var KEY = 'llano.group.pass48', SPAN = 48 * 3600 * 1000;
+  var box = $('pass48'), tEl = $('pass48Time'), bar = $('pass48Bar'), note = $('pass48Note'), again = $('pass48Again');
+  var start = 0, timer = null, ended = false;
+
+  function readStart(){
+    try { var v = parseInt(localStorage.getItem(KEY) || '0', 10); return (v > 0) ? v : 0; } catch(e){ return 0; }
+  }
+  function writeStart(v){ try { localStorage.setItem(KEY, String(v)); } catch(e){} }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function paintPass(){
+    if (!tEl) return;
+    if (ended){
+      if (box) box.classList.add('end');
+      tEl.textContent = T().cdEnd;
+      if (bar) bar.style.width = '0%';
+      if (again){ again.hidden = false; again.textContent = T().cdAgain; }
+      if (note) note.textContent = T().noteEnd;
+      return;
+    }
+    var left = start + SPAN - Date.now();
+    if (left <= 0){
+      ended = true; paintPass();
+      if (timer){ clearInterval(timer); timer = null; }
+      return;
+    }
+    if (box) box.classList.remove('end');
+    if (again) again.hidden = true;
+    if (note) note.textContent = T().noteRun;
+    tEl.textContent = pad(Math.floor(left / 3600000)) + ':' + pad(Math.floor(left % 3600000 / 60000)) + ':' + pad(Math.floor(left % 60000 / 1000));
+    if (bar) bar.style.width = (left / SPAN * 100).toFixed(2) + '%';
+  }
+
+  function beginPass(){
+    ended = false;
+    start = Date.now();
+    writeStart(start);
+    paintPass();
+    if (timer) clearInterval(timer);
+    timer = setInterval(paintPass, 1000);
+  }
+
+  if (tEl){
+    start = readStart();
+    if (!start){ start = Date.now(); writeStart(start); }
+    if (start + SPAN - Date.now() <= 0){ ended = true; paintPass(); }
+    else { paintPass(); timer = setInterval(paintPass, 1000); }
+  }
+  if (again){
+    again.addEventListener('click', function(){
+      beginPass();
+    });
+  }
+
+  /* ─────────── 언어가 바뀌면 결과 문구도 그 언어로 ─────────── */
+  document.addEventListener('llano:lang', function(e){
+    LANG = (e && e.detail && TX[e.detail.lang]) ? e.detail.lang : lang();
+    paintRE(); paintSJ(); paintPass();
+  });
+
+  paintRE(); paintSJ(); paintPass();
 })();
 </script>
 </body>
