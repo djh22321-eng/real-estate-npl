@@ -11455,7 +11455,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       try { list = ceoIntent(t) || []; } catch (e){}
       if (list.length){
         f.busy = true;
-        vSetStatus('spk', '실행하고 있어요…', '무료 테스트 모드 · 0원');
+        vSetStatus('conn', '실행하고 있어요…', '바로 실행합니다');
         runIntents(list).then(function (say) {
           say = say || '실행했어요.';
           vLog('ai', say);
@@ -12055,8 +12055,13 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     }
     try {
       ACC.speaking(true);
-      try { if (!sayVoice._hooked){ sayVoice._hooked = ttsStartHook(); } } catch (e){}
-      el.sayAll(t, g, afterSay);
+      var began = false;
+      try { el.onStart(function (){ began = true; ttsStartUI(); }); } catch (e){}
+      el.sayAll(t, g, function (ok){
+        /* 성우 목소리를 한 마디도 못 냈으면(예산 소진·망 장애) 브라우저 음성으로 대신 읽어 줍니다 */
+        if (ok === false && !began){ try { FT.speak(t, g, afterSay); return; } catch (e){} }
+        afterSay();
+      });
     } catch (e){
       try { ACC.speaking(false); } catch (e2){}
       try { FT.speak(t, g, afterSay); } catch (e3){ if (done) done(); }
