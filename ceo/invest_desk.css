@@ -512,3 +512,11 @@ html[data-skin="green"] .ex-wrap { border-color: rgba(133, 246, 191, .3); }
 }
 .ex-reload:hover { background: rgba(124, 232, 255, .24); }
 .ex-img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; background: #FFF; }
+
+/* 폰 좁은 화면 — 탭 4개가 한 줄에 들어오게, 스캔 띠는 3+2 로 */
+@media (max-width: 430px) {
+  .idk-tb { padding: 0 8px; font-size: 11px; }
+  .idk-scan > div { flex: 1 1 28%; min-width: 62px; }
+  .idk-scan b { font-size: 13px; }
+  .ex-b { height: 31px; padding: 0 9px; font-size: 11px; }
+}

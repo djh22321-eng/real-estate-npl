@@ -564,7 +564,8 @@
     if (d.hot && d.hot.length) {
       h.push('<section class="idk-sec"><h3>🚫 추격 금지 — 이미 많이 오른 종목 <small>30~50% 폭등 뒤 상투 위험</small></h3>' +
         '<div class="idk-hot">' + d.hot.map(function (c) {
-          return '<span>' + esc(dispName(c.name, c.sym)) + ' <b class="up">' + pct(c.chg24, 1) + '</b><em>RSI ' + (c.rsi == null ? '–' : c.rsi.toFixed(0)) + '</em></span>';
+          var why = (c.chg72 != null && c.chg72 > 45) ? ('3일 ' + pct(c.chg72, 0)) : ('24h ' + pct(c.chg24, 1));
+          return '<span>' + esc(dispName(c.name, c.sym)) + ' <b class="' + cls(c.chg24) + '">' + pct(c.chg24, 1) + '</b><em>' + why + ' · RSI ' + (c.rsi == null ? '–' : c.rsi.toFixed(0)) + '</em></span>';
         }).join('') + '</div>' +
         '<p class="idk-note" style="margin-top:6px">이 종목들은 확률 계산에서 과열 감점을 받아 상위에서 빠졌습니다. 눌림이 온 뒤에 다시 보십시오.</p></section>');
     }
