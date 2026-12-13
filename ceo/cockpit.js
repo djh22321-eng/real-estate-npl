@@ -730,6 +730,8 @@
       if (!card) return;
       var id = card.getAttribute('data-og');
       if (!id) return;
+      /* 🎬 2026-12-14 카드 안의 영상 버튼은 도킹 대신 그 자리에서 영상 재생 (조직도 모듈이 처리) */
+      if (ev.target.closest && ev.target.closest('[data-ogvideo]')) return;
       ev.stopPropagation(); ev.preventDefault();
       setTimeout(function () { dockOpen(id, card); }, 60);
     }, true);
