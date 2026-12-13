@@ -346,8 +346,8 @@ a:hover{text-decoration:underline}
 .plus-grid button span{font-size:19px}
 .plus-grid button:hover{border-color:#bfe3d3;background:#f4fbf7}
 /* ── 이미지 확대 뷰어 (라이트박스 · 카카오톡 스타일) ─────── */
-.lightbox{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:rgba(0,0,0,.95);
-  animation:fade .16s ease both;padding-top:var(--safe-t)}
+.lightbox{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#000;
+  padding-top:var(--safe-t)}
 .lightbox[hidden]{display:none}
 .lb-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff;flex:0 0 auto}
 .lb-title{font-size:12.5px;font-weight:700;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -367,8 +367,8 @@ a:hover{text-decoration:underline}
 .lb-hint{font-size:10.5px;opacity:.5;letter-spacing:-.1px}
 
 /* ── 영상 스토리보드 플레이어 ─────────────────────────── */
-.player{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:rgba(6,10,9,.96);
-  color:#fff;padding-top:var(--safe-t);animation:fade .16s ease both}
+.player{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#060a09;
+  color:#fff;padding-top:var(--safe-t)}
 .player[hidden]{display:none}
 .pl-top{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:12.5px;font-weight:700;opacity:.9}
 .pl-top .lb-close{margin-left:auto}
@@ -396,7 +396,7 @@ a:hover{text-decoration:underline}
 .web-item:hover{border-color:#bfe3d3;background:#f7fdfa;text-decoration:none}
 .web-item b{display:block;font-size:12.3px;font-weight:700;line-height:1.4;color:var(--ink)}
 .web-item span{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px}
-.web-site{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#0b6a49;background:#eaf8f1;
+.web-item span.web-site{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#0b6a49;background:#eaf8f1;
   border-radius:20px;padding:1px 7px;margin-top:4px}
 
 /* ── 영상·노래 카드 ─────────────────────────────────── */

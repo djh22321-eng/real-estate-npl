@@ -694,7 +694,10 @@
   }
   function stopSong() {
     if (SONG.stop) { try { SONG.stop(); } catch (e) {} SONG.stop = null; }
-    if (SONG.ctx) { try { SONG.ctx.close(); } catch (e) {} SONG.ctx = null; }
+    if (SONG.ctx) {
+      try { if (SONG.ctx.state !== 'closed') SONG.ctx.close(); } catch (e) {}
+      SONG.ctx = null;
+    }
     if (SONG.btn) { SONG.btn.textContent = '🎹 가이드 멜로디 듣기'; SONG.btn = null; }
   }
   function playSongGuide(c, btn) {
@@ -742,7 +745,7 @@
       total = Math.max(total, i * beat + beat);
     });
     var endAt = Date.now() + total * 1000 + 300;
-    SONG.stop = function () { try { ctx.close(); } catch (e) {} };
+    SONG.stop = null;
     var tick = setInterval(function () {
       if (!SONG.ctx) { clearInterval(tick); return; }
       if (Date.now() >= endAt) { clearInterval(tick); stopSong(); toast('🎵 가이드 멜로디 끝'); }
