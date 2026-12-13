@@ -19498,7 +19498,7 @@ var BP = (function(){
     var hd = hud.querySelector('.bhud-hd');
     if (hd){
       var hb = hd.getBoundingClientRect().bottom;
-      var need = Math.max(10, Math.round(cy + side / 2 + 10 - hb));
+      var need = Math.max(10, Math.round(cy + side / 2 + 22 - hb));
       hud.style.setProperty('--bhtop', need + 'px');
     }
     try { if (BHD.big) BHD.big.resize(); } catch (e){}
