@@ -12218,7 +12218,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       tools: (V_TOOLS || []).length, toolsSeen: V.toolsSeen || 0,
       voiceSeen: V.sessVoice || '', vadSeen: V.sessVad ? (V.sessVad.type + (V.sessVad.silence_duration_ms ? '/' + V.sessVad.silence_duration_ms : '') + (V.sessVad.eagerness ? '/' + V.sessVad.eagerness : '')) : '',
       vadWant: V.vadWant || null,
-      calls: (V.calls || []).slice(-10), ev: V.ev || {},
+      calls: (V.calls || []).slice(-10), ev: V.ev || {}, trunc: V.trunc || 0,
       latency: V.lastSound || 0, latencies: (V.lat || []).slice(-10), errors: (V.errors || []).slice(-5),
       token: V.token ? 'ek_…' : ''
     };
@@ -12697,6 +12697,20 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     }
     if (t === 'error'){ vLog('sys', '오류: ' + String((ev.error && (ev.error.message || ev.error.code)) || '')); return; }
     if (t === 'input_audio_buffer.speech_started'){ try { EL.stop(); } catch (e){} autoCancel(); vSetStatus('lis', '듣는 중…', '말하세요'); return; }
+    if (t === 'output_audio_buffer.started'){
+      if (V.tSpeakEnd && !V._tMark){
+        V._tMark = 1;
+        var ms1 = Date.now() - V.tSpeakEnd;
+        if (ms1 > 0 && ms1 < 8000){
+          V.lastSound = ms1;
+          try { V.lat = (V.lat || []).concat(ms1).slice(-20); } catch (e0){}
+          try { console.log('[rt] 말끝 → 첫 소리 ' + ms1 + 'ms'); } catch (e1){}
+          try { vSetStatus('spk', '답하고 있어요…', (ms1 / 1000).toFixed(2) + '초 만에 답했어요'); } catch (e2){}
+        }
+      }
+      return;
+    }
+    if (t === 'conversation.item.truncated'){ try { V.trunc = (V.trunc || 0) + 1; } catch (e3){} return; }
     if (t === 'input_audio_buffer.speech_stopped'){
       V.tSpeakEnd = Date.now();
       vSetStatus('spk', '생각하고 있어요…', '바로 답합니다');
