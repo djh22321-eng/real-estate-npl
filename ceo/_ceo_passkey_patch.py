@@ -39,6 +39,7 @@ body[data-theme] .pkbtn .pk-tx i{color:#3E7D66}
 body[data-theme] .pkrow{background:#F7FCFF;border:1px solid #D8E9F4}
 body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 @media(max-width:760px){ .pkbtn .pk-tx b{font-size:13px} .pkbtn .pk-tx i{max-width:170px} }
+@media(max-width:480px){ #btnPk.pkicon{display:none} }
 """
 
 LOCK_BTN = r"""    <button class="pkbtn" id="btnPkLogin" type="button" hidden aria-label="지문·얼굴로 간편 로그인">
