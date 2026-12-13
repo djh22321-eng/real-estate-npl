@@ -1114,3 +1114,12 @@ html.cpk .bl-card .bl-hd b,html.cpk .bl-hero .bl-bh b{color:#fff !important}
   html.cpk .kbox .sub{font-size:9px}
   html.cpk .cpk-bizrow{grid-template-columns:1fr}
 }
+
+/* 아주 좁은 폰(≤480px) — 상단 3D 로고는 숨겨 시계·상태·버튼 자리를 지킵니다 */
+@media(max-width:480px){
+  html.cpk .cpk-logo-mini{display:none}
+  html.cpk .cpk-glass{height:404px}
+  html.cpk .cpk-core{width:228px;height:276px;top:56px}
+  html.cpk .cpk-logo{width:214px;height:50px}
+  html.cpk nav.tabs button{min-height:44px}
+}
