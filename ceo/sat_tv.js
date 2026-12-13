@@ -180,6 +180,19 @@
       b.addEventListener('click', function () { tvPlay(c.id); });
       hd.appendChild(b);
     });
+    [
+      { ic: '▶', nm: '유튜브', url: 'https://www.youtube.com/' },
+      { ic: '🎬', nm: '넷플릭스', url: 'https://www.netflix.com/' }
+    ].forEach(function (ext) {
+      var a = document.createElement('a');
+      a.className = 'sattv-ch';
+      a.href = ext.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.textDecoration = 'none';
+      a.textContent = ext.ic + ' ' + ext.nm + ' ↗';
+      hd.appendChild(a);
+    });
     tv.appendChild(hd);
 
     var scr = el('div', 'sattv-screen');
