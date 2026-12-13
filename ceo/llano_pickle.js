@@ -114,7 +114,11 @@
       var g = txtOf('gFoot', 160);
       if (g) ctx.gFoot = g;
       /* 관제 홈에 지금 찍힌 실제 숫자만 — 없으면 빈 문자열로 보내 서버가 지어내지 않게 합니다. */
+      var warn = txtOf('banner', 170);
       ctx.live = { pay: txtOf('ePay', 40), newCount: txtOf('eNew', 40), next: txtOf('eNext', 60), foot: g };
+      /* 관제실이 "일부 정보를 불러오지 못했습니다"를 띄웠으면 그대로 전합니다 —
+         숫자가 0으로 보여도 실제 0이 아닐 수 있기 때문입니다. */
+      if (warn && warn.indexOf('일부 정보') === 0) ctx.live.warn = warn;
     } catch (e) { /* 무시 */ }
     return ctx;
   }

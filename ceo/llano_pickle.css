@@ -167,7 +167,7 @@
 }
 .lpk-rule .rt{flex:1;min-width:0;font-size:12.5px;line-height:1.55;color:#16374F;word-break:break-word}
 .lpk-rule .rg{font-size:10px;font-weight:800;color:#0B7A55;background:#EAF9F1;border:1px solid #BFE9D6;border-radius:999px;padding:1px 7px;margin-right:6px;white-space:nowrap}
-.lpk-rule .rseed{font-size:9.5px;color:#93A9BA;font-weight:700;margin-left:4px}
+.lpk-rule .rseed{font-size:9.5px;color:#93A9BA;font-weight:700;margin-left:4px;white-space:nowrap}
 .lpk-del{
   flex:none;width:26px;height:26px;border-radius:8px;border:1px solid #F0D2D2;background:#FFF6F6;color:#C2410C;
   cursor:pointer;font-size:12px;line-height:1

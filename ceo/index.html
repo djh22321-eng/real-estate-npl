@@ -5079,9 +5079,14 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 <link rel="stylesheet" id="skinGreenCss" href="./cockpit-green.css?v2" media="not all">
 <!-- 2026-12-13 📈 투자·자산운용부 AI 데일리 투자 전망실 (독립 모듈) -->
 <link rel="stylesheet" href="./invest_desk.css?v=8">
-<link rel="stylesheet" href="./llano_pickle.css?v=5">
+<link rel="stylesheet" href="./llano_pickle.css?v=6">
 <script>/* 저장된 화면 색을 첫 그림 전에 적용 — 그린으로 골라 두었으면 처음부터 초록 함교 */
 try{var _skin=localStorage.getItem('ceo.skin.v1');if(_skin==='green'){document.documentElement.setAttribute('data-skin','green');var _sb=document.getElementById('skinGreenBase'),_sg=document.getElementById('skinGreenCss');if(_sb)_sb.media='all';if(_sg)_sg.media='all';}}catch(e){}</script>
+<!-- 2026-12-13 🎙️ 비서 ON/OFF — 첫 그림 전에 꺼짐 상태를 먼저 반영(아바타 깜빡임 없음) -->
+<script>try{if(localStorage.getItem('ceo.assist.v1')==='0')document.documentElement.setAttribute('data-assist','off');}catch(e){}</script>
+<!-- 2026-12-13 🛰️ 위성 ↔ 📺 유튜브·TV 전환 · 🎙️ 비서 ON/OFF (독립 모듈) -->
+<link rel="stylesheet" href="./sat_tv.css?v=1">
+<link rel="stylesheet" href="./assist_power.css?v=1">
 <!-- 2026-12-13 함교 비서 — 누끼 첫 장면을 미리 받아 두어 부르는 즉시 나타납니다 -->
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_idle.png">
 <link rel="preload" as="image" href="./assets/assistant/ceo_av_talk.png">
@@ -13493,8 +13498,12 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     try { if (MUS_WANT.want) setTimeout(function(){ if (!MUS.on) musResume(); }, 700); } catch (e){}
   }
   /* 2026-12-11: 전체 화면 오버레이 → 3D 가상 스튜디오 패널로 줌인 */
+  /* 🎙️ 비서 ON/OFF (2026-12-13 대표님 지시 — “비서 온오프 좀 해줘”)
+     · 스위치가 꺼져 있으면 부르는 버튼도 조용히 있고, 누르면 '켜고 열기'로 이어 줍니다. */
+  function aPowOn(){ try { return localStorage.getItem('ceo.assist.v1') !== '0'; } catch (e){ return true; } }
   function openVoice(){
     if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+    if (!aPowOn()){ try { window.dispatchEvent(new CustomEvent('ceo-assist-on-request')); } catch (e){} return; }
     if (V.connecting){ expandAssistant(false); return; }
     if (V.on){ expandAssistant(false); vSetStatus('lis', '듣는 중…', '말씀하세요'); return; }
     try { if (V.dc) V.dc.close(); } catch (e){}
@@ -13504,6 +13513,23 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     expandAssistant(true);
   }
   try { window.__ceoOpenVoice = openVoice; } catch (e){}
+  /* 🎙️ 비서 ON/OFF 스위치(assist_power.js)가 쓰는 손잡이 —
+     끄면 WebRTC 실시간 연결·상시 호출어 감지·마이크를 그 자리에서 모두 닫습니다. */
+  try {
+    window.__ceoAssistCore = {
+      stop: function(){
+        try { wakeStop(); } catch (e){}
+        try { if (ASS.open) collapseAssistant(true); } catch (e){}
+        try { closeVoice(); } catch (e){}
+        try { wakeQuiet(); } catch (e){}
+      },
+      startWake: function(){ try { if (authed && !ASS.open) wakeKick(); } catch (e){} },
+      open: function(){ try { openVoice(); } catch (e){} },
+      state: function(){ return { on: aPowOn(), wake: !!WAKE.on, want: !!WAKE.want, rec: !!WAKE.rec,
+                                  voice: !!V.on, connecting: !!V.connecting, open: !!ASS.open }; }
+    };
+    window.__ceoToast = toast;
+  } catch (e){}
   /* 헤더·차량 타일·하단 버튼 모두 data-act="voice" 하나로 열립니다 (중복 호출 방지) */
 
   /* ══════════ 앱 설치 ══════════ */
@@ -18678,6 +18704,7 @@ var BP = (function(){
   function autoIdle(ms){ autoCancel(); }
 
   function expandAssistant(mic){
+    if (!aPowOn()) return;   /* 🎙️ 비서가 꺼져 있으면 절대 튀어나오지 않습니다 */
     var lay = vsEl('vlay'); if (!lay) return;
     clearTimeout(ASS.timer);
     autoCancel();
@@ -18785,6 +18812,7 @@ var BP = (function(){
     }
   }
   function wakeStart(){
+    if (!aPowOn()) return false;   /* 🎙️ 비서 OFF — 호출어 감지를 아예 켜지 않습니다 */
     if (!SR || V.on || ASS.open || WAKE.on) return false;
     if (musicBusy()) return false;   /* 🎵 음악 중 — 마이크 점유 금지 (2026-12-12) */
     var rec;
@@ -18837,6 +18865,7 @@ var BP = (function(){
   function musicBusy(){ try { return !!MUS_WANT.want || !!(MUS && MUS.on); } catch (e){ return false; } }
   function wakeQuiet(){ try { if (WAKE.on || WAKE.want || WAKE.rec) wakeStop(); } catch (e){} }
   function wakeKick(){
+    if (!aPowOn()) return;   /* 🎙️ 비서 OFF — 마이크를 잡지 않습니다 */
     if (!authed || V.on || ASS.open || WAKE.on || WAKE.want) return;
     if (musicBusy()) return;   /* 🎵 음악 중 — 마이크 점유 금지 */
     var flag = false;
@@ -21090,7 +21119,9 @@ var BP = (function(){
 <script src="./cockpit.js?v20" defer></script>
 <script src="./cockpit-space.js?v3" defer></script>
 <script src="./invest_desk.js?v=8" defer></script>
-<script src="./llano_pickle.js?v=5" defer></script>
+<script src="./llano_pickle.js?v=6" defer></script>
+<script src="./sat_tv.js?v=1" defer></script>
+<script src="./assist_power.js?v=1" defer></script>
 <script>
 /* 2026-12-13 대표님 제보 — “자연아 부르기”를 누르면 세이지 상황실로 넘어가 버림.
    부르는 버튼은 오직 비서(자연)만 부릅니다. 상황실(두뇌 HUD)은 헤더의 🧠 버튼 하나로만 엽니다. */
