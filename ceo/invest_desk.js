@@ -54,10 +54,12 @@
     try { return String(sessionStorage.getItem('ceo.pin.v1') || ''); } catch (e) { return ''; }
   }
   function authH() {
-    var t = sessToken();
-    if (t) return { 'X-Admin-Token': t };
+    /* 2026-12-14 — 워커를 새로 올리면 세션 토큰이 무효가 됩니다(서버 메모리).
+       그때 '세션 만료'로 막히지 않게, 이 탭에 들어 있는 PIN 을 먼저 씁니다(PIN 은 만료가 없음). */
     var p = sessPin();
     if (p) return { 'X-Admin-Pin': p };
+    var t = sessToken();
+    if (t) return { 'X-Admin-Token': t };
     return null;
   }
   function num(v) {
