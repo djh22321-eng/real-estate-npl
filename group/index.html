@@ -381,6 +381,33 @@ h2 em{font-style:normal;color:var(--gold2)}
 .pdone b{color:#fff}
 @media(max-width:900px){.pgrid{grid-template-columns:1fr;gap:26px}.sysgrid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
 
+/* ── 연도별 미래 전략 로드맵 ─────────────────────────────── */
+.future{background:linear-gradient(180deg,transparent,rgba(214,183,91,.05) 45%,transparent)}
+.years{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.year{position:relative;padding:22px 18px 18px;border-radius:16px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));transition:.24s;display:flex;flex-direction:column;gap:10px}
+.year:hover{transform:translateY(-4px);border-color:rgba(214,183,91,.5)}
+.year.now{border-color:rgba(143,227,188,.5);background:linear-gradient(180deg,rgba(47,163,107,.18),rgba(6,30,22,.5))}
+.year .yr{font-size:20px;font-weight:900;letter-spacing:-.02em;color:var(--gold2);line-height:1}
+.year.now .yr{color:#BFF3DC}
+.year .tag{font-size:10.5px;letter-spacing:.1em;font-weight:800;color:var(--faint);text-transform:uppercase}
+.year .tt{font-size:14px;font-weight:800;line-height:1.45;letter-spacing:-.02em;margin-top:2px}
+.year ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.year li{position:relative;padding-left:13px;font-size:12.5px;color:var(--muted);line-height:1.65}
+.year li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.85}
+.year.now li{color:#CFE7DA}
+.year .badge{position:absolute;right:14px;top:16px;font-size:9.5px;font-weight:900;letter-spacing:.08em;
+  padding:3px 7px;border-radius:99px;background:linear-gradient(135deg,#3FBF83,#1F8A5B);color:#04120c}
+.yearbar{height:3px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:16px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr 1fr 1fr}
+.yearbar i{display:block;height:100%}
+.yearbar i:nth-child(1){background:linear-gradient(90deg,#3FBF83,#8FE3BC)}
+.yearbar i:nth-child(2){background:linear-gradient(90deg,rgba(63,191,131,.55),rgba(214,183,91,.55))}
+.yearbar i:nth-child(3){background:rgba(214,183,91,.45)}
+.yearbar i:nth-child(4){background:rgba(214,183,91,.2)}
+.yearlegend{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:6px;letter-spacing:.08em}
+@media(max-width:1000px){.years{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.years{grid-template-columns:1fr}}
+
 /* ── 갤러리 ─────────────────────────────── */
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .gal figure{position:relative;margin:0;border-radius:14px;overflow:hidden;cursor:zoom-in;background:#0a1a13;
@@ -462,6 +489,7 @@ footer .biz-info b{color:var(--muted);font-weight:700}
       <a href="#data">AI 데이터센터</a>
       <a href="#global">글로벌 네트워크</a>
       <a href="#depts">AI 부서</a>
+      <a href="#future">2026~2030</a>
       <a href="#partner">지사·파트너</a>
       <a class="cta" href="https://llano.co.kr/" target="_blank" rel="noopener">서비스 열기 ↗</a>
     </nav>
@@ -1046,6 +1074,66 @@ footer .biz-info b{color:var(--muted);font-weight:700}
           · <a href="https://llano.co.kr/privacy.html" target="_blank" rel="noopener" style="color:var(--gold2)">개인정보처리방침</a></p>
       </form>
     </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══════════ 연도별 미래 전략 로드맵 ══════════ -->
+<section id="future" class="future">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">VISION ROADMAP 2026 ~ 2030+</span>
+      <h2>라노 그룹 <em>미래 전략 비전 로드맵</em></h2>
+      <p>몇 년도에 무엇을 하고, 언제 해외 법인을 세우는지 — 라노 그룹이 실제로 밟아 갈 순서입니다.
+         지금은 1구간(2026~2027)을 달리고 있습니다.</p>
+    </div>
+    <div class="years reveal">
+      <div class="year now">
+        <span class="badge">NOW</span>
+        <div class="yr">2026 ~ 2027</div>
+        <div class="tag">FOUNDATION</div>
+        <div class="tt">기반 구축 &amp; 부지·인허가</div>
+        <ul>
+          <li>5대 AI 플랫폼(부동산·명운사주·달결·라노마켓·투자)·라노 AI <b>24시 매출 가동</b></li>
+          <li>본사 부지 확보</li>
+          <li>40층 정밀설계 · 인허가 완료</li>
+        </ul>
+      </div>
+      <div class="year">
+        <div class="yr">2028</div>
+        <div class="tag">GROUNDBREAKING</div>
+        <div class="tt">라노타워 착공 &amp; 1차 글로벌 법인</div>
+        <ul>
+          <li>B3~40F <b>라노타워 착공</b> (하이퍼스케일 데이터센터·친환경 자가발전)</li>
+          <li>1차 핵심 해외 AI 법인 <b>도쿄·싱가포르·뉴욕</b> 등 설립</li>
+          <li>5대 시스템 <b>전 시스템 이식</b></li>
+        </ul>
+      </div>
+      <div class="year">
+        <div class="yr">2029</div>
+        <div class="tag">EXPANSION</div>
+        <div class="tt">AI 설비·메디컬/호텔 완성 &amp; 27개국 확장</div>
+        <ul>
+          <li>40층 커튼월·피지컬 AI·15F AI 메디컬/복지·38~39F 호텔 설비 구축</li>
+          <li>런던·두바이·시드니 포함 <b>27개국 글로벌 법인 네트워크 완성</b></li>
+        </ul>
+      </div>
+      <div class="year">
+        <div class="yr">2030 +</div>
+        <div class="tag">HOMECOMING</div>
+        <div class="tt">본사 준공 입주 &amp; 글로벌 AI 복지 실현</div>
+        <ul>
+          <li>서울 라노타워 <b>준공·입주</b> (옥상 헬기장·CEO 관제실 27개국 직결)</li>
+          <li>해외 거점 <b>라노타워 표준 모델</b> 순차 건립</li>
+          <li>AI 의료/복지·청년자립 <b>사회공헌 본격 가동</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="yearbar reveal" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="yearlegend reveal"><span>2026</span><span>2028</span><span>2029</span><span>2030+</span></div>
+    <p class="note">※ 연도는 목표 계획이며, 자금 조달·인허가·시장 상황에 따라 앞당겨지거나 늦춰질 수 있습니다.
+      해외 거점은 설립 추진 로드맵으로, 현재 실제 운영 사업장은 대한민국 본사입니다.</p>
   </div>
 </section>
 
