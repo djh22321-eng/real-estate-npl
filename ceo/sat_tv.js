@@ -15,15 +15,19 @@
   var YT = 'https://www.youtube.com/embed/';
   var Q = 'autoplay=1&rel=0&modestbranding=1&playsinline=1';
 
-  /* ── 원클릭 채널 ────────────────────────────────────────────────
-     · 라이브는 채널 고정 주소(live_stream?channel=UC…)를 씁니다 — 방송이 바뀌어도 늘 현재 생방송.
-     · 채널 ID 는 2026-12-13 실제 유튜브 채널 페이지에서 확인했습니다. */
+  /* ── 원클릭 채널 ───────────────────────────────────────────────
+     ※ 2026-12-13 확인: 유튜브의 옛 채널 생방송 주소(embed/live_stream?channel=)는
+       더 이상 재생되지 않습니다(“이 동영상은 볼 수 없습니다”).
+       그래서 각 방송사의 **지금 켜져 있는 공식 생방송 영상 ID**를 직접 넣었습니다.
+       (같은 날 실제 화면에서 재생되는 것까지 확인 · oEmbed 임베드 허용 200)
+       · 영상 ID는 방송사가 새 생방송을 열면 바뀝니다. 그때는 칩 옆 「유튜브에서 ↗」를
+         누르면 그 채널의 지금 생방송으로 바로 가고, 그 주소를 아래 입력칸에 붙이면 됩니다. */
   var CHANNELS = [
-    { id: 'lano',   ic: '🏢', nm: '라노 비전',     live: false, vid: 'Fxdzzarw3AQ' },
-    { id: 'ytn',    ic: '🔴', nm: 'YTN',           live: true,  ch: 'UCvIEHHuZIbXt3I3EWJqnYYg' },
-    { id: 'yonhap', ic: '🔴', nm: '연합뉴스TV',    live: true,  ch: 'UCTHCOPwqNfZ0uiKOvFyhGwg' },
-    { id: 'hk',     ic: '📈', nm: '한국경제TV',    live: true,  ch: 'UCF8AeLlUbEpKju6v1H6p8Eg' },
-    { id: 'lofi',   ic: '🎵', nm: '드라이브·힐링', live: true,  ch: 'UCSJ4gkVC6NrvII8umztf0Ow' }
+    { id: 'lano',   ic: '🏢', nm: '라노 비전',     live: false, vid: 'Fxdzzarw3AQ', hd: 'limdongho8' },
+    { id: 'ytn',    ic: '🔴', nm: 'YTN',           live: true,  vid: 'aZyD6EPl6KU', hd: 'ytnnews24' },
+    { id: 'yonhap', ic: '🔴', nm: '연합뉴스TV',    live: true,  vid: '6QZ_qc75ihU', hd: 'yonhapnewstv23' },
+    { id: 'hk',     ic: '📈', nm: '한국경제TV',    live: true,  vid: 'VlaCnp1fxI8', hd: 'hkwowtv' },
+    { id: 'lofi',   ic: '🎵', nm: '드라이브·힐링', live: true,  vid: '4t4AQ15yj1M', hd: 'LofiGirl' }
   ];
   var KEYWORDS = [
     { re: /(ytn|와이티엔)/i, id: 'ytn' },
@@ -53,11 +57,14 @@
   }
   function chSrc(c) {
     if (!c) return 'about:blank';
-    return c.live ? (YT + 'live_stream?channel=' + c.ch + '&' + Q) : (YT + c.vid + '?' + Q);
+    if (c.vid) return YT + c.vid + '?' + Q;
+    if (c.ch) return YT + 'live_stream?channel=' + c.ch + '&' + Q;
+    return 'about:blank';
   }
   function chWatch(c) {
     if (!c) return 'https://www.youtube.com';
-    return c.live ? ('https://www.youtube.com/channel/' + c.ch + '/live') : ('https://www.youtube.com/watch?v=' + c.vid);
+    if (c.hd) return 'https://www.youtube.com/@' + c.hd + '/live';
+    return c.vid ? ('https://www.youtube.com/watch?v=' + c.vid) : ('https://www.youtube.com/channel/' + c.ch + '/live');
   }
 
   /* ── 배경음악/라디오 상태 ───────────────────────────────────── */
@@ -214,6 +221,7 @@
     openLink.href = 'https://www.youtube.com';
     openLink.target = '_blank';
     openLink.rel = 'noopener';
+    openLink.title = '지금 생방송이 나오지 않으면 여기서 새 방송을 열 수 있습니다';
     openLink.appendChild(el('span', 'lbl', '유튜브에서 '));
     openLink.appendChild(document.createTextNode('↗'));
     foot.appendChild(openLink);
@@ -337,7 +345,8 @@
       return;
     }
     if (p && p.ch) {
-      tvPlayRaw(YT + 'live_stream?channel=' + p.ch + '&' + Q, '채널 실시간', 'https://www.youtube.com/channel/' + p.ch + '/live');
+      /* 채널 주소는 임베드가 막혀 있는 경우가 많아, 그 채널의 지금 생방송을 새 창으로 엽니다 */
+      window.open('https://www.youtube.com/channel/' + p.ch + '/live', '_blank', 'noopener');
       input.value = '';
       return;
     }

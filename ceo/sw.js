@@ -44,7 +44,7 @@ const SHELL = [
   '/ceo/llano_pickle.js?v=12',
   '/ceo/llano_pickle.css?v=12',
   /* 2026-12-13 🛰️ 위성 ↔ 📺 유튜브·TV 전환 (독립 모듈) */
-  '/ceo/sat_tv.js?v=1',
+  '/ceo/sat_tv.js?v=2',
   '/ceo/sat_tv.css?v=1',
   /* 2026-12-13 🎙️ 비서 ON/OFF 스위치 (독립 모듈) */
   '/ceo/assist_power.js?v=2',
