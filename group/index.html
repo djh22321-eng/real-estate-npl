@@ -2358,6 +2358,8 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       reGrade:'안전등급 {G}',
       reRisk:'권리 위험 {N}건',
       sjBad:'생년월일을 다시 확인해 주세요.',
+      aBd:'생년월일',
+      aSex:'성별',
       sjDirF:'대운은 순행(順行)으로 흐릅니다.',
       sjDirB:'대운은 역행(逆行)으로 흐릅니다.',
       cdEnd:'48시간 특가 패스가 마감되었습니다',
@@ -2377,6 +2379,8 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       reGrade:'safety grade {G}',
       reRisk:'rights risks {N}',
       sjBad:'Please check the birth date.',
+      aBd:'Birth date',
+      aSex:'Gender',
       sjDirF:'The major luck cycles run forward.',
       sjDirB:'The major luck cycles run backward.',
       cdEnd:'The 48-hour special pass has closed',
@@ -2396,6 +2400,8 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       reGrade:'安全等級 {G}',
       reRisk:'権利リスク {N}件',
       sjBad:'生年月日をもう一度ご確認ください。',
+      aBd:'生年月日',
+      aSex:'性別',
       sjDirF:'大運は順行で巡ります。',
       sjDirB:'大運は逆行で巡ります。',
       cdEnd:'48時間特価パスは終了しました',
@@ -2415,6 +2421,8 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       reGrade:'安全等级 {G}',
       reRisk:'权利风险 {N}项',
       sjBad:'请再确认出生日期。',
+      aBd:'出生日期',
+      aSex:'性别',
       sjDirF:'大运按顺行流转。',
       sjDirB:'大运按逆行流转。',
       cdEnd:'48小时特惠通行证已结束',
@@ -2448,7 +2456,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   var LANG = lang();
   function T(){ return TX[LANG] || TX.ko; }
   function fill(s, o){
-    for (var k in o) if (o.hasOwnProperty(k)) s = s.split('{' + k + '}').join(o[k]);
+    for (var k in o) if (o.hasOwnProperty(k) && o[k] !== null && o[k] !== undefined) s = s.split('{' + k + '}').join(String(o[k]));
     return s;
   }
   function esc(s){
@@ -2461,7 +2469,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   }
 
   /* ─────────── 부동산 권리·시세 1분 미리보기 ─────────── */
-  var reOut = $('pvREOut'), reForm = $('pvREForm'), reAddr = '', reHit = false;
+  var reOut = $('pvREOut'), reForm = $('pvREForm'), reAddr = '', reKey = '', reHit = false;
   var GRADES = ['A', 'B+', 'B', 'C+'];
 
   function paintRE(){
@@ -2474,10 +2482,10 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       reOut.innerHTML = '<span class="pvidle">' + esc(T().reBad) + '</span>';
       return;
     }
-    var h = hash(reAddr);
+    var h = hash(reKey || reAddr);
     var rate = 78 + (h % 15);
-    var grade = GRADES[(h >> 3) % 4];
-    var risk = 1 + ((h >> 7) % 3);
+    var grade = GRADES[(h >>> 3) % 4];
+    var risk = 1 + ((h >>> 9) % 3);
     reOut.innerHTML =
       '<div class="pvres-main">' + esc(fill(T().reHead, {A: reAddr})) + '</div>' +
       '<div class="pvres-line">' + esc(fill(T().reRate, {R: rate})) + ' · ' +
@@ -2488,14 +2496,15 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
     reForm.addEventListener('submit', function(e){
       e.preventDefault();
       var v = $('pvAddr') ? String($('pvAddr').value || '').replace(/\s+/g, ' ').trim() : '';
-      reAddr = v; reHit = true; paintRE();
+      reAddr = v; reKey = v; reHit = true; paintRE();
     });
   }
   Array.prototype.forEach.call(document.querySelectorAll('.pvchip[data-addr]'), function(b){
     b.addEventListener('click', function(){
       var a = b.getAttribute('data-addr') || '';
-      if ($('pvAddr')) $('pvAddr').value = a;
-      reAddr = a; reHit = true; paintRE();
+      var label = String(b.textContent || a).replace(/\s+/g, ' ').trim();
+      if ($('pvAddr')) $('pvAddr').value = label;
+      reAddr = label; reKey = a; reHit = true; paintRE();
     });
   });
 
@@ -2508,8 +2517,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       sjOut.innerHTML = '<span class="pvidle">' + esc(T().idleSJ) + '</span>';
       return;
     }
-    var y = sj.y, si = ((y - 4) % 10 + 10) % 10, bi = ((y - 4) % 12 + 12) % 12;
-    var el = Math.floor(si / 2);
+    var y = sj.y, si = ((y - 4) % 10 + 10) % 10, bi = ((y - 4) % 12 + 12) % 12;    var el = Math.floor(si / 2);
     var yang = (si % 2 === 0);
     var forward = (sj.sex === 'm') ? yang : !yang;
     var head;
@@ -2537,14 +2545,19 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
 
   if (sjForm){
     sjForm.addEventListener('submit', function(e){ e.preventDefault(); readSaju(); });
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.pvchip[data-bd]'), function(b){
+  }  Array.prototype.forEach.call(document.querySelectorAll('.pvchip[data-bd]'), function(b){
     b.addEventListener('click', function(){
       if ($('pvBd')) $('pvBd').value = b.getAttribute('data-bd') || '';
       if ($('pvSex')) $('pvSex').value = b.getAttribute('data-sex') || 'f';
       readSaju();
     });
   });
+
+  function paintAria(){
+    var bd = $('pvBd'), sx = $('pvSex');
+    if (bd) bd.setAttribute('aria-label', T().aBd);
+    if (sx) sx.setAttribute('aria-label', T().aSex);
+  }
 
   /* ─────────── 48시간 한정 전환 패스 카운트다운 ─────────── */
   var KEY = 'llano.group.pass48', SPAN = 48 * 3600 * 1000;
@@ -2604,10 +2617,10 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   /* ─────────── 언어가 바뀌면 결과 문구도 그 언어로 ─────────── */
   document.addEventListener('llano:lang', function(e){
     LANG = (e && e.detail && TX[e.detail.lang]) ? e.detail.lang : lang();
-    paintRE(); paintSJ(); paintPass();
+    paintRE(); paintSJ(); paintPass(); paintAria();
   });
 
-  paintRE(); paintSJ(); paintPass();
+  paintRE(); paintSJ(); paintPass(); paintAria();
 })();
 </script>
 </body>
