@@ -282,10 +282,8 @@
       '</div></div>';
   }
 
-  function aiPickNote(d, i) {
-    if (d.ai && d.ai.picks && d.ai.picks[i]) return d.ai.picks[i];
-    return '';
-  }
+  /* 유망 투자처의 근거는 실측 수치 칩(why)만 씁니다 — AI 가 원인을 지어내 붙이지 않게 하기 위해서입니다. */
+  function aiPickNote(d, i) { return ''; }
 
   function picksHTML(d) {
     var picks = d.picks || [];
