@@ -226,7 +226,18 @@ html[data-skin="green"] .lpk-bh b{color:#DFF7EA}
 html[data-skin="green"] .lpk-bh small{color:#9FD9BC}
 html[data-skin="green"] .lpk-row.me .lpk-bub{background:linear-gradient(135deg,#12A876,#0B7A55)}
 
-/* 좁은 PC(1200 이하) — 헤더 버튼 글자 숨김 */
+/* 헤더 진입 버튼 — 다른 아이콘 버튼과 같은 34px 원형, 글자는 숨기고 툴팁·aria 로 설명 */
+header.top .hbtns .lpkbtn{
+  flex:0 0 auto;min-width:34px;height:34px;padding:0 9px;border-radius:999px;font-size:14px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(52,211,153,.30),rgba(14,159,110,.22));
+  border:1px solid rgba(52,211,153,.65);color:#EAFFF6;font-weight:900;
+  box-shadow:0 0 0 1px rgba(52,211,153,.14) inset,0 4px 12px -6px rgba(14,159,110,.7)
+}
+header.top .hbtns .lpkbtn:hover{filter:brightness(1.12)}
+header.top .hbtns .lpkbtn .vl{display:none}
+/* 폰에서는 하단 「💬」 부르기 버튼과 하단 메뉴가 진입점 — 헤더를 더 붐비게 하지 않습니다 */
+@media(max-width:640px){ header.top .hbtns .lpkbtn{display:none} }
 @media(max-width:1240px){ .lpkbtn .vl{display:none} .lpkbtn{padding:0 10px} }
 @media(prefers-reduced-motion:reduce){ .lpk-win,.lpk-mask{animation:none} .lpk-typing span{animation:none} }
 
