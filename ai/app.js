@@ -264,6 +264,9 @@
     if (c.type === 'artifact') return cardArtifact(c);
     if (c.type === 'image') return cardImage(c);
     if (c.type === 'audio') return cardAudio(c);
+    if (c.type === 'web') return cardWeb(c);
+    if (c.type === 'video') return cardVideo(c);
+    if (c.type === 'song') return cardSong(c);
     if (c.type === 'loading') return el('div', 'card', '<div class="card-h"><b>⏳ ' + esc(c.title || '만드는 중') + '</b></div><p class="art-sub">' + esc(c.sub || '') + '</p>');
     return null;
   }
@@ -455,6 +458,9 @@
     img.src = c.dataUrl || c.url || '';
     img.alt = c.prompt || '생성 이미지';
     w.appendChild(img);
+    w.appendChild(el('span', 'img-zoom-hint', '🔍 눌러서 크게'));
+    /* 2026-12-13 대표님 지적 — 만든 이미지를 누르면 확대되어야 합니다. */
+    w.addEventListener('click', function () { openLightbox(c.dataUrl || c.url, c.prompt); });
     box.appendChild(w);
     if (c.prompt) box.appendChild(el('p', 'art-sub', esc(c.prompt)));
     var btns = el('div', 'art-btns');
@@ -502,6 +508,426 @@
     audio.src = c.url;
     if (audio.readyState >= 1 && audio.duration) tt.textContent = '0:00 / ' + tm(audio.duration);
     return box;
+  }
+
+  /* ── 🔍 실시간 웹 검색 카드 ──────────────────────────── */
+  function cardWeb(c) {
+    var box = el('div', 'card');
+    var eng = c.engine === 'openai' ? '인터넷 실시간' : (c.engine ? String(c.engine) : '검색');
+    box.appendChild(el('div', 'card-h', '<b>🔍 실시간 웹 검색</b><span class="tag">' + esc(eng) + '</span>'));
+    if (c.query) box.appendChild(el('div', 'web-q', '<span>🔎</span><div>검색어 <b>' + esc(c.query) + '</b></div>'));
+    var list = el('div', 'web-list');
+    (c.sources || []).slice(0, 6).forEach(function (s) {
+      if (!s || !s.url) return;
+      var a = el('a', 'web-item');
+      a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = '<b>' + esc(s.title || s.site || s.url) + '</b>' +
+        (s.snippet ? '<span>' + esc(String(s.snippet).slice(0, 120)) + (String(s.snippet).length > 120 ? '…' : '') + '</span>' : '') +
+        '<span class="web-site">' + esc(s.site || '출처') + ' ↗</span>';
+      list.appendChild(a);
+    });
+    if (list.children.length) box.appendChild(list);
+    else if (c.engine === 'openai') box.appendChild(el('p', 'art-sub', '이 답변은 방금 인터넷에서 확인한 내용입니다(출처 링크는 검색 결과에 없었습니다).'));
+    else box.appendChild(el('p', 'art-sub', '출처 링크를 받지 못했습니다. 검색어를 조금 바꿔 다시 시켜 주세요.'));
+    box.appendChild(el('p', 'art-sub', '※ 실시간 검색 결과(' + esc(c.at || '') + ')입니다. 가격·일정은 바뀔 수 있습니다.'));
+    var foot = el('div', 'card-foot');
+    var b = el('button', 'btn', '🔄 다시 검색');
+    b.addEventListener('click', function () { send(c.query ? (c.query + ' 다시 찾아줘') : '다시 찾아줘'); });
+    foot.appendChild(b);
+    box.appendChild(foot);
+    return box;
+  }
+
+  /* ── 🎬 영상 스토리보드 카드 ─────────────────────────── */
+  function cardVideo(c) {
+    var box = el('div', 'card');
+    var fmt = c.format === 'long' ? '가로 16:9' : '쇼츠 9:16';
+    box.appendChild(el('div', 'card-h', '<b>🎬 영상 스토리보드</b><span class="tag">' + esc(fmt) + ' · 약 ' + (c.totalSec || 0) + '초</span>'));
+    box.appendChild(el('div', 'art-title', esc(c.title || '영상')));
+    if (c.hook) box.appendChild(el('p', 'art-sub', '첫 3초: ' + esc(c.hook)));
+
+    var wrap = el('div');
+    (c.scenes || []).forEach(function (s) {
+      var d = el('div', 'scene');
+      d.innerHTML = '<div class="sn">' + s.n + '</div><div>' +
+        '<div class="sc-cap">' + esc(s.caption || '') + '<span class="sc-sec">' + (s.sec || 0) + '초</span></div>' +
+        (s.narr ? '<div class="sc-narr">' + esc(s.narr) + '</div>' : '') +
+        (s.visual ? '<div class="sc-vis">🖼 ' + esc(s.visual) + '</div>' : '') + '</div>';
+      wrap.appendChild(d);
+    });
+    box.appendChild(wrap);
+
+    if (c.hashtags && c.hashtags.length) {
+      var tags = el('div', 'saju-meta');
+      c.hashtags.forEach(function (h) { tags.appendChild(el('span', 'pill-tag', esc(h))); });
+      box.appendChild(tags);
+    }
+    if (c.bgm) box.appendChild(el('p', 'art-sub', '🎼 배경음악: ' + esc(c.bgm)));
+    if (c.cta) box.appendChild(el('p', 'art-sub', '마무리: ' + esc(c.cta)));
+
+    var btns = el('div', 'art-btns');
+    var play = el('button', 'btn primary', '▶ 자막 미리보기');
+    play.addEventListener('click', function () { openPlayer(c); });
+    btns.appendChild(play);
+    if (c.narration) {
+      var na = el('button', 'btn', '🎙️ 나레이션 음성');
+      na.addEventListener('click', function () { makeAudio(c.narration, 'onyx'); });
+      btns.appendChild(na);
+    }
+    if (c.scenes && c.scenes[0] && c.scenes[0].visual) {
+      var im = el('button', 'btn', '🖼️ 첫 장면 이미지');
+      im.addEventListener('click', function () { openImageSheet(c.scenes[0].visual); });
+      btns.appendChild(im);
+    }
+    var sv = el('button', 'btn', '📥 대본 저장');
+    sv.addEventListener('click', function () {
+      var t = ['# ' + (c.title || '영상 대본'), '', '형식: ' + fmt + ' · 약 ' + (c.totalSec || 0) + '초', ''];
+      if (c.hook) t.push('첫 3초: ' + c.hook, '');
+      (c.scenes || []).forEach(function (s) {
+        t.push('## 장면 ' + s.n + ' (' + (s.sec || 0) + '초)');
+        if (s.caption) t.push('- 자막: ' + s.caption);
+        if (s.narr) t.push('- 나레이션: ' + s.narr);
+        if (s.visual) t.push('- 화면: ' + s.visual);
+        t.push('');
+      });
+      if (c.narration) t.push('## 전체 나레이션', c.narration, '');
+      if (c.cta) t.push('## 마무리', c.cta, '');
+      if (c.hashtags && c.hashtags.length) t.push(c.hashtags.join(' '));
+      downloadText('llano-ai-video-' + Date.now() + '.txt', t.join('\n'));
+    });
+    btns.appendChild(sv);
+    box.appendChild(btns);
+    return box;
+  }
+
+  /* ── 🎵 노래 카드 ─────────────────────────────────────── */
+  function cardSong(c) {
+    var box = el('div', 'card');
+    box.appendChild(el('div', 'card-h', '<b>🎵 노래</b><span class="tag">' + esc(c.genre || '') + ' · ' + (c.bpm || 80) + ' BPM</span>'));
+    box.appendChild(el('div', 'art-title', esc(c.title || '노래')));
+    var meta = el('div', 'song-meta');
+    if (c.key) meta.appendChild(el('span', 'pill-tag', esc(c.key + '키')));
+    if (c.mood) meta.appendChild(el('span', 'pill-tag', esc(c.mood)));
+    if (c.durationSec) meta.appendChild(el('span', 'pill-tag', Math.round(c.durationSec / 60) + '분 ' + (c.durationSec % 60) + '초'));
+    if (meta.children.length) box.appendChild(meta);
+
+    (c.structure || []).forEach(function (p) {
+      var d = el('div', 'song-part');
+      d.appendChild(el('b', '', esc(p.part || '')));
+      var pp = el('p', '', esc((p.lines || []).join('\n')));
+      d.appendChild(pp);
+      box.appendChild(d);
+    });
+
+    if (c.chords && c.chords.length) {
+      var ch = el('div', 'chord-row');
+      c.chords.forEach(function (x) {
+        (x.prog || []).forEach(function (n) { ch.appendChild(el('span', 'chord', esc(n))); });
+      });
+      box.appendChild(ch);
+      box.appendChild(el('p', 'art-sub', '※ 위 코드는 ' + esc((c.chords[0] || {}).part || '') + ' 기준입니다 · 코드 진행 순서대로 반복'));
+    }
+    if (c.singTip) box.appendChild(el('p', 'art-sub', '🎤 ' + esc(c.singTip)));
+
+    var btns = el('div', 'art-btns');
+    var gd = el('button', 'btn primary', '🎹 가이드 멜로디 듣기');
+    gd.addEventListener('click', function () { playSongGuide(c, gd); });
+    btns.appendChild(gd);
+    if (c.lyrics) {
+      var rd = el('button', 'btn', '🎙️ 가사 낭독');
+      rd.addEventListener('click', function () { makeAudio(String(c.lyrics).replace(/\[/g, '').replace(/\]/g, ': '), 'coral'); });
+      btns.appendChild(rd);
+    }
+    var sv = el('button', 'btn', '📥 가사 저장');
+    sv.addEventListener('click', function () {
+      var t = ['# ' + (c.title || '노래'),
+        '장르: ' + (c.genre || '') + ' · ' + (c.bpm || 80) + ' BPM · ' + (c.key || 'C') + '키', ''];
+      (c.structure || []).forEach(function (p) {
+        t.push('[' + (p.part || '') + ']');
+        (p.lines || []).forEach(function (l) { t.push(l); });
+        t.push('');
+      });
+      if (c.chords && c.chords.length) {
+        t.push('## 코드');
+        c.chords.forEach(function (x) { t.push((x.part || '') + ': ' + (x.prog || []).join(' - ')); });
+        t.push('');
+      }
+      if (c.stylePrompt) t.push('## 작곡 스타일 프롬프트', c.stylePrompt);
+      downloadText('llano-ai-song-' + Date.now() + '.txt', t.join('\n'));
+    });
+    btns.appendChild(sv);
+    var cp = el('button', 'btn', '📋 스타일 프롬프트 복사');
+    cp.addEventListener('click', function () {
+      var txt = (c.stylePrompt || '') || ((c.genre || '') + ' ' + (c.mood || '') + ' ' + (c.bpm || 80) + 'bpm');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast('📋 복사했습니다 — 작곡 AI에 붙여 넣으세요'); },
+          function () { toast('복사할 수 없습니다. 길게 눌러 복사해 주세요.'); });
+      } else toast('이 브라우저는 복사를 지원하지 않습니다.');
+    });
+    btns.appendChild(cp);
+    box.appendChild(btns);
+    return box;
+  }
+
+  /* ── 🎹 가이드 멜로디 (브라우저에서 직접 소리로) ── */
+  var SONG = { ctx: null, stop: null, btn: null };
+  var NOTE_BASE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+  function noteFreq(n) {
+    var m = String(n || '').match(/^([A-G](?:#|b)?)(\d)$/);
+    if (!m) return 0;
+    var semi = NOTE_BASE[m[1]];
+    if (semi == null) return 0;
+    return 440 * Math.pow(2, ((Number(m[2]) + 1) * 12 + semi - 69) / 12);
+  }
+  function chordNotes(name) {
+    var m = String(name || '').match(/^([A-G](?:#|b)?)(.*)$/);
+    if (!m) return [];
+    var root = noteFreq(m[1] + '3');
+    if (!root) return [];
+    var q = m[2] || '';
+    var third = /m(?!aj)/.test(q) ? 3 : 4;
+    var fifth = /dim/.test(q) ? 6 : (/aug/.test(q) ? 8 : 7);
+    var semi = function (n) { return root * Math.pow(2, n / 12); };
+    var out = [root, semi(third), semi(fifth)];
+    if (/7/.test(q)) out.push(semi(/maj7/.test(q) ? 11 : 10));
+    return out;
+  }
+  function stopSong() {
+    if (SONG.stop) { try { SONG.stop(); } catch (e) {} SONG.stop = null; }
+    if (SONG.ctx) { try { SONG.ctx.close(); } catch (e) {} SONG.ctx = null; }
+    if (SONG.btn) { SONG.btn.textContent = '🎹 가이드 멜로디 듣기'; SONG.btn = null; }
+  }
+  function playSongGuide(c, btn) {
+    if (SONG.ctx) { stopSong(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast('이 브라우저는 소리를 만들 수 없습니다.'); return; }
+    var ctx = new AC();
+    SONG.ctx = ctx; SONG.btn = btn;
+    btn.textContent = '⏹ 멈춤';
+    var bpm = Math.max(40, Math.min(200, Number(c.bpm) || 80));
+    var beat = 60 / bpm;
+    var chords = [];
+    ((c.chords || []).length ? c.chords : [{ prog: ['C', 'G', 'Am', 'F'] }]).forEach(function (x) {
+      (x.prog || []).forEach(function (n) { chords.push(n); });
+    });
+    if (!chords.length) chords = ['C', 'G', 'Am', 'F'];
+    var melody = (c.melody || []).slice(0, 16);
+    var t0 = ctx.currentTime + 0.08;
+    var master = ctx.createGain();
+    master.gain.value = 0.28; master.connect(ctx.destination);
+    var total = 0;
+    chords.slice(0, 8).forEach(function (name, i) {
+      var at = t0 + i * beat * 4;
+      chordNotes(name).forEach(function (f) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.12, at + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + beat * 3.6);
+        o.connect(g); g.connect(master);
+        o.start(at); o.stop(at + beat * 3.9);
+      });
+      total = Math.max(total, i * beat * 4 + beat * 4);
+    });
+    melody.forEach(function (n, i) {
+      var f = noteFreq(n); if (!f) return;
+      var at = t0 + i * beat;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.2, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + beat * 0.92);
+      o.connect(g); g.connect(master);
+      o.start(at); o.stop(at + beat);
+      total = Math.max(total, i * beat + beat);
+    });
+    var endAt = Date.now() + total * 1000 + 300;
+    SONG.stop = function () { try { ctx.close(); } catch (e) {} };
+    var tick = setInterval(function () {
+      if (!SONG.ctx) { clearInterval(tick); return; }
+      if (Date.now() >= endAt) { clearInterval(tick); stopSong(); toast('🎵 가이드 멜로디 끝'); }
+    }, 300);
+    toast('🎵 ' + Math.round(bpm) + ' BPM · ' + chords.slice(0, 8).join(' - '));
+  }
+
+  /* ── 🖼️ 이미지 확대 뷰어 (라이트박스) ────────────────── */
+  var LB = { scale: 1, x: 0, y: 0, src: '', prompt: '', d0: 0, s0: 1, px: 0, py: 0, x0: 0, y0: 0, moved: false, lastTap: 0 };
+  function lbClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lbApply() {
+    var img = $('#lbImg');
+    if (!img) return;
+    img.style.transform = 'translate(' + LB.x.toFixed(1) + 'px,' + LB.y.toFixed(1) + 'px) scale(' + LB.scale.toFixed(3) + ')';
+    var st = $('#lbStage');
+    if (st) { if (LB.scale > 1.02) st.classList.add('zoomed'); else st.classList.remove('zoomed'); }
+  }
+  function lbReset() { LB.scale = 1; LB.x = 0; LB.y = 0; lbApply(); var st = $('#lbStage'); if (st) st.classList.remove('drag'); }
+  function openLightbox(src, prompt) {
+    if (!src) return;
+    LB.src = src; LB.prompt = prompt || '';
+    var img = $('#lbImg');
+    img.src = src;
+    img.alt = prompt || '이미지';
+    $('#lbCap').textContent = prompt || '';
+    $('#lbTitle').textContent = '이미지 크게 보기';
+    $('#imageLightbox').hidden = false;
+    document.body.style.overflow = 'hidden';
+    lbReset();
+  }
+  function closeLightbox() {
+    $('#imageLightbox').hidden = true;
+    document.body.style.overflow = '';
+    lbReset();
+    $('#lbImg').removeAttribute('src');
+  }
+  function lbToggleZoom(cx, cy) {
+    var stage = $('#lbStage');
+    var rect = stage.getBoundingClientRect();
+    if (LB.scale > 1.02) { LB.scale = 1; LB.x = 0; LB.y = 0; }
+    else {
+      var zx = (cx == null ? rect.width / 2 : cx - rect.left) - rect.width / 2;
+      var zy = (cy == null ? rect.height / 2 : cy - rect.top) - rect.height / 2;
+      LB.scale = 2.5;
+      LB.x = -zx * 0.6; LB.y = -zy * 0.6;
+    }
+    lbApply();
+  }
+  (function bindLightbox() {
+    var box = $('#imageLightbox');
+    if (!box) return;
+    var stage = $('#lbStage');
+    $('#lbClose').addEventListener('click', closeLightbox);
+    $('#lbSave').addEventListener('click', function () {
+      if (LB.src) downloadSrc(LB.src);
+    });
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target === stage) closeLightbox();
+    });
+    stage.addEventListener('dblclick', function (e) { e.preventDefault(); lbToggleZoom(e.clientX, e.clientY); });
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      LB.scale = lbClamp(LB.scale * (e.deltaY < 0 ? 1.12 : 0.89), 1, 6);
+      if (LB.scale <= 1.02) { LB.x = 0; LB.y = 0; }
+      lbApply();
+    }, { passive: false });
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        LB.d0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        LB.s0 = LB.scale; LB.moved = true;
+      } else if (e.touches.length === 1) {
+        LB.px = e.touches[0].clientX; LB.py = e.touches[0].clientY;
+        LB.x0 = LB.x; LB.y0 = LB.y; LB.moved = false;
+      }
+    }, { passive: true });
+    stage.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2 && LB.d0 > 0) {
+        var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        LB.scale = lbClamp(LB.s0 * d / LB.d0, 1, 6);
+        lbApply(); e.preventDefault();
+      } else if (e.touches.length === 1 && LB.scale > 1.02) {
+        var t = e.touches[0];
+        LB.x = LB.x0 + (t.clientX - LB.px);
+        LB.y = LB.y0 + (t.clientY - LB.py);
+        if (Math.abs(t.clientX - LB.px) > 5 || Math.abs(t.clientY - LB.py) > 5) {
+          LB.moved = true; stage.classList.add('drag');
+        }
+        lbApply(); e.preventDefault();
+      }
+    }, { passive: false });
+    stage.addEventListener('touchend', function (e) {
+      stage.classList.remove('drag');
+      if (e.touches.length > 0) return;
+      if (!LB.moved && e.changedTouches.length === 1) {
+        var now = Date.now();
+        if (now - LB.lastTap < 320) {
+          lbToggleZoom(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          LB.lastTap = 0;
+        } else LB.lastTap = now;
+      }
+    });
+  })();
+
+  /* ── ▶ 영상 스토리보드 플레이어 ───────────────────────── */
+  var PL = { scenes: [], idx: 0, elapsed: 0, total: 0, timer: null, paused: false };
+  function plFmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function openPlayer(c) {
+    var scenes = (c.scenes || []).filter(function (s) { return s; });
+    if (!scenes.length) { toast('장면이 없습니다.'); return; }
+    PL.scenes = scenes; PL.idx = 0; PL.elapsed = 0; PL.paused = false;
+    PL.total = scenes.reduce(function (a, s) { return a + (Number(s.sec) || 5); }, 0) || 1;
+    $('#plTitle').textContent = c.title || '영상 미리보기';
+    $('#storyPlayer').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#plPlay').textContent = '❚❚';
+    plStep(0);
+    clearInterval(PL.timer);
+    PL.timer = setInterval(function () {
+      if (PL.paused) return;
+      PL.elapsed += 0.1;
+      if (PL.elapsed >= PL.total) { PL.elapsed = PL.total; plStep(PL.scenes.length - 1); closePlayer(); return; }
+      var acc = 0, k = 0;
+      for (var i = 0; i < PL.scenes.length; i++) {
+        acc += (Number(PL.scenes[i].sec) || 5);
+        if (PL.elapsed < acc) { k = i; break; }
+      }
+      if (k !== PL.idx) plStep(k);
+      else {
+        $('#plBar').style.width = (PL.elapsed / PL.total * 100) + '%';
+        $('#plTime').textContent = plFmt(PL.elapsed) + ' / ' + plFmt(PL.total);
+      }
+    }, 100);
+  }
+  function plStep(i) {
+    PL.idx = i;
+    var s = PL.scenes[i] || {};
+    $('#plCaption').textContent = s.caption || '';
+    $('#plNarr').textContent = s.narr || s.visual || '';
+    $('#plBar').style.width = (PL.elapsed / PL.total * 100) + '%';
+    $('#plTime').textContent = plFmt(PL.elapsed) + ' / ' + plFmt(PL.total);
+    var f = $('#plFrame');
+    f.style.animation = 'none';
+    void f.offsetWidth;
+    f.style.animation = 'fade .2s ease both';
+  }
+  function closePlayer() {
+    clearInterval(PL.timer); PL.timer = null;
+    $('#storyPlayer').hidden = true;
+    document.body.style.overflow = '';
+  }
+  (function bindPlayer() {
+    var p = $('#storyPlayer');
+    if (!p) return;
+    $('#plClose').addEventListener('click', closePlayer);
+    $('#plPlay').addEventListener('click', function () {
+      PL.paused = !PL.paused;
+      $('#plPlay').textContent = PL.paused ? '▶' : '❚❚';
+    });
+  })();
+
+  /* ── 텍스트·이미지 저장 도우미 ────────────────────────── */
+  function downloadText(name, text) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast('📥 저장했습니다 — 다운로드 폴더를 확인하세요');
+  }
+  function downloadSrc(src) {
+    var a = document.createElement('a');
+    if (src.slice(0, 5) === 'data:') {
+      a.href = src; a.download = 'llano-ai-image-' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('🖼️ 원본을 저장했습니다');
+      return;
+    }
+    fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+      var u = URL.createObjectURL(b);
+      var a2 = document.createElement('a');
+      a2.href = u; a2.download = 'llano-ai-image-' + Date.now() + '.png';
+      document.body.appendChild(a2); a2.click(); a2.remove();
+      toast('🖼️ 원본을 저장했습니다');
+    }).catch(function () { window.open(src, '_blank', 'noopener'); });
   }
 
   /* ── 서버 통신 ────────────────────────────────────────── */
@@ -606,6 +1032,9 @@
     if (/사주|운세|팔자/.test(asked)) steps = ['만세력으로 원국을 세우는 중…', '절기·진태양시를 계산하는 중…', '오늘 일진과 견주는 중…'];
     else if (/부동산|아파트|시세|경매|토지/.test(asked)) steps = ['주소를 확인하는 중…', '국토부 실거래·건축물대장 조회 중…', '시세와 권리를 정리하는 중…'];
     else if (/코인|주식|투자|종목|급등/.test(asked)) steps = ['시세를 받아오는 중…', '지표(이평·RSI·변동성)를 계산하는 중…', '상승확률을 정리하는 중…'];
+    else if (/영상|쇼츠|숏츠|릴스|비디오|동영상/.test(asked)) steps = ['장면을 나누는 중…', '대본과 자막을 쓰는 중… (20~40초)'];
+    else if (/노래|가사|작곡|곡/.test(asked)) steps = ['가사를 쓰는 중…', '멜로디와 코드를 잡는 중… (20~40초)'];
+    else if (/찾아|검색|날씨|뉴스|맛집|가격|제품|상품|비교/.test(asked)) steps = ['인터넷에서 찾는 중…', '출처와 가격을 확인하는 중…'];
     else if (/홈페이지|랜딩|사이트|문서|보고서|대본/.test(asked)) steps = ['구성을 짜는 중…', '완성본을 작성하는 중… (20~40초)'];
     else if (/음성|목소리|이미지|그려/.test(asked)) steps = ['준비하는 중…'];
 
@@ -838,6 +1267,18 @@
       return;
     }
     if (t === 'invest') { send('지금 오를 코인 추천해 줘'); return; }
+    if (t === 'video') {
+      inputEl.value = '영상 만들어 줘: ';
+      inputEl.focus(); autoGrow();
+      toast('주제를 붙여 주세요 — 예) "오도산 숨은 가게 30초 쇼츠"');
+      return;
+    }
+    if (t === 'music') {
+      inputEl.value = '노래 만들어 줘: ';
+      inputEl.focus(); autoGrow();
+      toast('장르와 주제를 붙여 주세요 — 예) "트로트, 오도산 길"');
+      return;
+    }
     if (t === 'make') { $('#sheetPlus').hidden = false; return; }
   }
 
@@ -967,7 +1408,10 @@
       if (a === 'saju') send('오늘 내 운세 어때?');
       if (a === 'estate') toolStart('estate');
       if (a === 'invest') send('지금 오를 코인 추천해 줘');
+      if (a === 'web') { inputEl.value = '찾아 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'image') openImageSheet('');
+      if (a === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'music') { inputEl.value = '노래 만들어 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'tts') { inputEl.value = '이 문구로 음성 만들어 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'site') { inputEl.value = '홈페이지 만들어 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'doc') { inputEl.value = '문서 작성해 줘: '; inputEl.focus(); autoGrow(); }
@@ -1026,6 +1470,15 @@
     if (c) downloadArtifact(c);
   });
   $('#instOk').addEventListener('click', function () { $('#sheetInstall').hidden = true; });
+
+  /* ESC — 확대 뷰어·플레이어·시트를 위에서부터 닫습니다. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('#imageLightbox').hidden) { closeLightbox(); return; }
+    if (!$('#storyPlayer').hidden) { closePlayer(); return; }
+    var open = $$('.sheet').filter(function (s) { return !s.hidden; });
+    if (open.length) { open[open.length - 1].hidden = true; }
+  });
 
   /* ── 음성 입력 ────────────────────────────────────────── */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
