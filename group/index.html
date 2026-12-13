@@ -2469,7 +2469,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   }
 
   /* ─────────── 부동산 권리·시세 1분 미리보기 ─────────── */
-  var reOut = $('pvREOut'), reForm = $('pvREForm'), reAddr = '', reKey = '', reHit = false;
+  var reOut = $('pvREOut'), reForm = $('pvREForm'), reAddr = '', reKey = '', reHit = false, reChip = null;
   var GRADES = ['A', 'B+', 'B', 'C+'];
 
   function paintRE(){
@@ -2496,7 +2496,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
     reForm.addEventListener('submit', function(e){
       e.preventDefault();
       var v = $('pvAddr') ? String($('pvAddr').value || '').replace(/\s+/g, ' ').trim() : '';
-      reAddr = v; reKey = v; reHit = true; paintRE();
+      reAddr = v; reKey = v; reChip = null; reHit = true; paintRE();
     });
   }
   Array.prototype.forEach.call(document.querySelectorAll('.pvchip[data-addr]'), function(b){
@@ -2504,7 +2504,7 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
       var a = b.getAttribute('data-addr') || '';
       var label = String(b.textContent || a).replace(/\s+/g, ' ').trim();
       if ($('pvAddr')) $('pvAddr').value = label;
-      reAddr = label; reKey = a; reHit = true; paintRE();
+      reAddr = label; reKey = a; reChip = b; reHit = true; paintRE();
     });
   });
 
@@ -2617,6 +2617,14 @@ html:not([lang="ko"]) body blockquote,html:not([lang="ko"]) body figcaption,html
   /* ─────────── 언어가 바뀌면 결과 문구도 그 언어로 ─────────── */
   document.addEventListener('llano:lang', function(e){
     LANG = (e && e.detail && TX[e.detail.lang]) ? e.detail.lang : lang();
+    /* 예시 칩으로 넣은 주소는 그 언어의 표기로 함께 바뀝니다(직접 입력한 값은 그대로 둡니다) */
+    if (reChip && reHit){
+      var lbl = String(reChip.textContent || '').replace(/\s+/g, ' ').trim();
+      if (lbl && reChip.getAttribute('data-addr')){
+        reAddr = lbl;
+        if ($('pvAddr')) $('pvAddr').value = lbl;
+      }
+    }
     paintRE(); paintSJ(); paintPass(); paintAria();
   });
 
