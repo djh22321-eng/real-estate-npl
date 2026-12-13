@@ -3,8 +3,8 @@
    밝고 편안한 바탕 + 라노 그린. PC 1440×900 · 폰 390×844 기준.
    ══════════════════════════════════════════════════════════════ */
 :root{
-  --ink:#0f231c; --ink2:#41564f; --ink3:#6f847c;
-  --line:#e4ebe7; --line2:#d3ded8;
+  --ink:#111827; --ink2:#24332E; --ink3:#42524C;
+  --line:#dfe7e3; --line2:#cbd8d1;
   --bg:#f3f7f5; --card:#ffffff;
   --brand:#0f6b4f; --brand2:#16a97c; --brand3:#e8f6ef;
   --gold:#c19423; --warn:#b4451f; --warnbg:#fdf1ec;
@@ -12,8 +12,8 @@
   --r:18px;
   /* 카카오톡 스타일 */
   --kko-bg:#BACEE0; --kko-bg-hi:#CBDCEA; --kko-bg-lo:#AFC5D9;
-  --kko-yellow:#FEE500; --kko-ink:#191919;
-  --kko-sub:#4a6478; --kko-line:rgba(24,50,72,.10);
+  --kko-yellow:#FEE500; --kko-ink:#111111;
+  --kko-sub:#1F3344; --kko-line:rgba(24,50,72,.14);
   --safe-b:env(safe-area-inset-bottom, 0px);
   --safe-t:env(safe-area-inset-top, 0px);
   --rail:322px;
@@ -23,7 +23,8 @@
 html,body{height:100%}
 body{
   margin:0; color:var(--ink); background:var(--bg);
-  font-family:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+  font-family:'Pretendard Variable','Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  font-weight:500;
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   overscroll-behavior-y:none;
 }
