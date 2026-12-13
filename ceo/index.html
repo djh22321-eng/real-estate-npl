@@ -4699,6 +4699,58 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
 .mnbar.warm .fl{background:linear-gradient(90deg,#FBBF24,#D97706)}
 @media(prefers-reduced-motion:reduce){ .mnbar .fl{transition:none} }
 
+/* ══════════ 🔐 B2B 암호키 사령실 (2026-12-13) — 수익·제작실 ⑧ ══════════ */
+.licbox{scroll-margin-top:14px}
+.licstat{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.licstat span{font-size:10.5px;font-weight:900;border-radius:99px;padding:3px 8px;border:1px solid #DCE8F5;background:#F5F9FE;color:#456B90;
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+.licstat span b{color:#0B1220}
+.licstat span.ok{color:#065F46;background:#ECFDF5;border-color:#A7E3C8}
+.licstat span.lk{color:#92400E;background:#FFF7E6;border-color:#F3D9A4}
+.licstat span.bn{color:#991B1B;background:#FEF2F2;border-color:#FCA5A5}
+.licgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.licstep{font-size:11px;font-weight:900;color:#92400E;letter-spacing:.02em;margin:0 0 6px}
+.licfield2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+@media(max-width:560px){ .licfield2{grid-template-columns:1fr} }
+.licfield2 label{display:block;font-size:10.5px;font-weight:800;color:#456B90;min-width:0}
+.licfield2 input,.licfield2 select{width:100%;margin-top:3px;font:inherit;font-size:12.5px;font-weight:700;color:#0B1220;
+  background:#FFFFFF;border:1.5px solid #DCE8F5;border-radius:9px;padding:8px 9px;outline:0}
+.licfield2 input:focus,.licfield2 select:focus{border-color:#F0B35A;box-shadow:0 0 0 3px rgba(245,158,11,.12)}
+.licchk{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#456B90;margin:0 0 9px}
+.licchk input{width:16px;height:16px;accent-color:#059669}
+.lickey{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border-radius:11px;
+  background:linear-gradient(135deg,#0B1220,#132A44);color:#E8F2FF;font:800 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.04em;max-width:100%;overflow-wrap:anywhere}
+.lickey em{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.10em;color:#93C5FD}
+.licboard{margin:10px 0 0;border-top:1.5px dashed #DCE8F5;padding-top:10px}
+.licrow{border:1.5px solid #DCE8F5;border-radius:12px;background:#FFFFFF;padding:9px 10px;margin:0 0 7px;min-width:0}
+.licrow.rev{border-color:#FCA5A5;background:#FFF8F8}
+.licrow.lk{border-color:#F3D9A4;background:#FFFDF7}
+.licrow .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.licrow .h b{font-size:12.5px;font-weight:900;color:#0B1220;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
+.licrow .h .badge{font-size:9.5px;font-weight:900;border-radius:99px;padding:2px 7px;border:1px solid #A7E3C8;background:#ECFDF5;color:#065F46;white-space:nowrap}
+.licrow .h .badge.lk{border-color:#F3D9A4;background:#FFF7E6;color:#92400E}
+.licrow .h .badge.rev{border-color:#FCA5A5;background:#FEF2F2;color:#991B1B}
+.licrow .h .cnt{margin-left:auto;font-size:10px;font-weight:900;color:#991B1B;white-space:nowrap}
+.licrow .k{display:block;margin-top:3px;font:800 11.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#17335C;overflow-wrap:anywhere}
+.licrow .m{margin-top:3px;font-size:10.5px;font-weight:700;color:#5A7089;line-height:1.55;overflow-wrap:anywhere}
+.licrow .m b{color:#0B1220}
+.licrow .act{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.licrow .act button{cursor:pointer;font-size:10.5px;font-weight:900;border-radius:8px;padding:5px 8px;border:1.5px solid #DCE8F5;
+  background:#FFFFFF;color:#33475F;-webkit-tap-highlight-color:transparent}
+.licrow .act button:hover{border-color:#F0B35A;background:#FFFBF2}
+.licrow .act button.danger{color:#991B1B;border-color:#FCA5A5;background:#FFF5F5}
+.licrow .act button.danger:hover{background:#FEE2E2;border-color:#F87171}
+.licrow .act button.armed{background:#DC2626;border-color:#DC2626;color:#FFFFFF}
+.licrow .act button:disabled{opacity:.55;cursor:default}
+.licalert{border:1.5px solid #FCA5A5;border-left:4px solid #DC2626;border-radius:10px;background:#FFF8F8;padding:8px 10px;margin:0 0 6px;
+  font-size:11px;font-weight:700;color:#7F1D1D;line-height:1.6;overflow-wrap:anywhere}
+.licalert b{color:#991B1B}
+.licalert .t{font:800 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#B91C1C;opacity:.85}
+.licempty{border:1.5px dashed #CFE0F2;border-radius:11px;background:#FBFDFF;padding:11px;font-size:11.5px;font-weight:700;color:#5A7089;line-height:1.6}
+.licnote{margin:8px 0 0;font-size:10.5px;font-weight:700;color:#6B7F94;line-height:1.65}
+.licnote b{color:#92400E}
+
 /* 모바일 */
 @media(max-width:560px){
   #moneyPanel .mnhd h2{font-size:17px}
@@ -5786,6 +5838,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
       <div class="mnb-hd">
         <span class="ic">🏭</span>
         <span class="tx"><b>패키지 설계사 — 제안 초안 즉시</b><i>교육 워크숍 · 24시 AI 영업소 턴키 · 통합 관제</i></span>
+        <button class="up" type="button" data-licjump="mn-license" title="암호키 사령실로 이동">🔐 암호키 ↓</button>
         <button class="up" type="button" data-mn="top">목록 ↑</button>
       </div>
       <div class="mnfield">
@@ -5813,6 +5866,70 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
       <button class="mnrun" type="button" data-mnrun="b2b">⚡ 원클릭 — 제안서 초안 + 견적 3안 뽑기</button>
       <div class="mnout" id="mnB2bOut" hidden></div>
       <p class="mnnote warn">견적은 <b>초안</b>입니다. 실제로 보내기 전에 대표님이 금액·범위를 확정하세요. (부가세 별도 표기)</p>
+    </div>
+
+    <!-- ⑧ 🔐 B2B 암호키 사령실 -->
+    <div class="mnsec"><span class="n">⑧</span><h3>🔐 1인 전용 암호키 · 원클릭 셋업 · 원격 통제 사령실</h3><span class="sub">판매한 그 한 곳만 열립니다 — 복제·변조하면 그 자리에서 자폭 폐기</span></div>
+    <div class="mnbox licbox" id="mn-license">
+      <div class="mnb-hd">
+        <span class="ic">🔐</span>
+        <span class="tx"><b>암호키 사령실 — 발급 · 도메인 잠금 · 원격 킬 스위치</b><i>본사(llano-api)가 인증하고, 잠그고, 폐기합니다</i></span>
+        <button class="up" type="button" data-mn="top">목록 ↑</button>
+      </div>
+      <div class="licstat" id="licStat">
+        <span>사령실 <b id="licStatTotal">–</b>건</span>
+        <span class="ok">사용 중 <b id="licStatActive">–</b></span>
+        <span class="lk">원격 잠금 <b id="licStatLocked">–</b></span>
+        <span class="bn">자폭 폐기 <b id="licStatRevoked">–</b></span>
+        <span class="bn">경보 <b id="licStatAlerts">–</b></span>
+        <span id="licStamp">–</span>
+      </div>
+
+      <div class="licgrid">
+        <div>
+          <div class="licstep">① 원클릭 셋업 — 고객사 정보만 넣고 버튼 1번</div>
+          <div class="licfield2">
+            <label>고객사명 / 회사명
+              <input id="licClient" maxlength="40" placeholder="예: 행복공인중개사" autocomplete="off">
+            </label>
+            <label>허용 도메인 (이 도메인만 열립니다)
+              <input id="licDomain" maxlength="80" placeholder="예: happy-realty.co.kr" inputmode="url" autocomplete="off">
+            </label>
+            <label>디자인 틀
+              <select id="licTheme">
+                <option value="llano">라노 (네이비 · 그린)</option>
+                <option value="sage">세이지 · 사주 (먹빛 · 금빛)</option>
+                <option value="market">라노마켓 (따뜻한 살림톤)</option>
+              </select>
+            </label>
+            <label>업종 콘셉트
+              <input id="licConcept" maxlength="60" placeholder="예: 부동산 중개·경매" autocomplete="off">
+            </label>
+            <label>만기일 (이 날이 지나면 자동 잠금)
+              <input id="licExpire" type="date">
+            </label>
+            <label>미리보기 도메인 (선택 · 스테이징이면 자폭 방지)
+              <input id="licDev" maxlength="80" placeholder="예: staging.happy-realty.co.kr" inputmode="url" autocomplete="off">
+            </label>
+          </div>
+          <label class="licchk"><input type="checkbox" id="licBadge" checked> 고객사 사이트 오른쪽 아래에 「🔐 LLANO 보호 중」 배지 표시</label>
+          <button class="mnrun" type="button" data-licrun="issue">🔑 암호키 발급 + 원클릭 설치 스니펫 생성</button>
+          <div class="mnout" id="licIssueOut" hidden></div>
+        </div>
+
+        <div class="licboard">
+          <div class="licstep" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span>② 본사 사령실 통제판</span>
+            <span style="flex:1"></span>
+            <button class="mnlink" type="button" data-licrun="refresh" style="font-size:10.5px;padding:5px 8px">🔄 새로고침</button>
+          </div>
+          <div id="licList"><div class="licempty">아직 발급한 암호키가 없습니다. 위에 고객사명과 도메인을 넣고 버튼을 누르면 첫 암호키가 발급됩니다.</div></div>
+          <div class="licstep" style="margin-top:11px">🚨 실시간 침입 · 자폭 경보</div>
+          <div id="licAlerts"><div class="licempty">경보가 없습니다. 지금은 모든 암호키가 허용된 도메인에서만 열리고 있습니다.</div></div>
+        </div>
+      </div>
+
+      <p class="licnote">· 브라우저에 내려간 화면 소스는 전문가가 뜯어볼 수 있습니다. 그래서 <b>겉화면이 아니라 ① 허용 도메인 잠금 ② 변조 감지 ③ 로컬 저장소 소거 ④ 암호키 영구 폐기 ⑤ 사령실 경보</b>로 실제로 막습니다. 핵심 엔진·AI 두뇌·데이터는 고객사에 주지 않고 우리 서버에서만 돌리는 것이 원칙입니다.<br>· <b>허용 도메인 밖에서 열거나 코드를 고치면 그 즉시 키가 영구 폐기</b>되어 정식 도메인에서도 다시 열리지 않습니다(재발급 필요). 고객사가 도메인을 옮기면 먼저 알려 달라고 안내하세요.</p>
     </div>
 
   </section>
@@ -18434,6 +18551,415 @@ var BP = (function(){
   })();
   try { MN.bind(); } catch (e){}
   try { window.__mnQA = MN; } catch (e){}
+
+  /* ══════════ 🔐 B2B 1인 전용 암호키 · 도메인 잠금 · 자폭 폐기 · 원격 통제 사령실 (2026-12-13) ══════════
+     · 대표님 지시: “내가 판매한 그 한 사람만 딱 쓸 수 있게 암호키를 넣고, 복제하면 사령실에서 바로 알고,
+       원격으로 잠그고, 뚫으려 들면 그 자리에서 자폭 폐기.”
+     · 발급·목록·잠금·폐기는 서버(llano-api)의 /license/* 가 하고, 이 화면은 그 사령실 통제판입니다.
+     · 실제로 막는 장치: ① 허용 도메인 잠금 ② 코드 변조 감지 ③ 로컬 저장소 소거 ④ 키 영구 폐기 ⑤ 사령실 경보.
+       (브라우저에 내려간 소스 자체의 열람을 100% 막는 것은 불가능합니다 — 화면에도 그렇게 적었습니다) */
+  var LIC = (function(){
+    var API = 'https://llano-api.djh22321.workers.dev';
+    var VERIFY = API + '/license/verify';
+    var CKLIC = {};
+    var ROWS = [];
+    var ALERTS = [];
+    var BUSY = false;
+    var LOADED_AT = 0;
+    var ARMED = {};      /* 두 번 눌러 확인 (자폭·삭제) */
+    var THEME = {
+      llano:  { name:'라노',      brand:'#0E7C5A', brand2:'#B45309', ink:'#0B1220' },
+      sage:   { name:'세이지',    brand:'#7C2D12', brand2:'#B45309', ink:'#1B1206' },
+      market: { name:'라노마켓',  brand:'#B45309', brand2:'#0E7C5A', ink:'#231405' }
+    };
+
+    function q(s){ return document.querySelector(s); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
+    function kstToday(){
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul' }).format(new Date()); } catch (e){ return new Date().toISOString().slice(0, 10); }
+    }
+    function plusYears(n){
+      var d = new Date(Date.now() + n * 365 * 86400000);
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul' }).format(d); } catch (e){ return d.toISOString().slice(0, 10); }
+    }
+    function hasAuth(){ try { return !!(PIN || AUTH_TOK); } catch (e){ return false; } }
+    function authH(){
+      try { if (typeof adminH === 'function') return adminH(); } catch (e){}
+      var h = { 'X-Admin-Pin': '' };
+      try { if (PIN) h['X-Admin-Pin'] = PIN; if (AUTH_TOK) h['X-Admin-Token'] = AUTH_TOK; } catch (e2){}
+      return h;
+    }
+    function say(msg, bad){ try { toast(msg, bad); } catch (e){} }
+
+    function apiGet(path){
+      return fetch(API + path, { headers: authH(), cache: 'no-store', credentials: 'omit' })
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok || !d || d.ok !== true){ var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')')); e.status = r.status; e.code = d && d.error; throw e; }
+          return d;
+        }); });
+    }
+    function apiPost(path, body){
+      var h = authH(); h['Content-Type'] = 'application/json';
+      return fetch(API + path, { method:'POST', headers:h, body:JSON.stringify(body || {}), cache:'no-store', credentials:'omit' })
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok || !d || d.ok !== true){ var e = new Error((d && (d.message || d.error)) || ('처리 실패(' + r.status + ')')); e.status = r.status; e.code = d && d.error; throw e; }
+          return d;
+        }); });
+    }
+
+    function copy(txt, label){
+      var done = function(){ say('복사했습니다 · ' + (label || '붙여넣기 하세요')); };
+      var fb = function(){
+        try {
+          var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand('copy'); document.body.removeChild(ta);
+          if (ok === false) throw new Error('no');
+          done();
+        } catch (e){ say('복사가 막혔습니다 — 글을 길게 눌러 직접 복사해 주세요', true); }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb);
+        else fb();
+      } catch (e){ fb(); }
+    }
+
+    /* ── 설치 스니펫 (실제 동작하는 도메인 잠금 · 변조 감지 · 자폭 · 원격 잠금 코드) ── */
+    function fnv1a(str){
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h.toString(36);
+    }
+    function coreOf(rec){ return 'llano-lock|v1|' + rec.key + '|' + (rec.domains || []).join(','); }
+
+    function buildSnippet(rec, useBadge){
+      var th = THEME[rec.theme] || THEME.llano;
+      var hosts = rec.domains || [];
+      var sig = fnv1a(coreOf(rec));
+      var L = [
+        '<!-- ═══════════════════════════════════════════════════════════════════',
+        '     LLANO LOCK v1 · 원클릭 보호 설치 (라노 본사 발급)',
+        '       발급번호   : ' + rec.key,
+        '       고객사     : ' + rec.client,
+        '       허용 도메인 : ' + hosts.join(' , '),
+        '       이용 만기   : ' + (rec.expiresAt || '-'),
+        '       디자인 틀   : ' + th.name,
+        '     붙이는 곳 : 사이트의 </body> 바로 앞에 한 번만',
+        '     ※ 허용 도메인 밖에서 열리거나 코드가 바뀌면 그 자리에서 잠기고, 암호키는',
+        '       본사 사령실에서 영구 폐기됩니다(정식 도메인에서도 다시 열리지 않습니다).',
+        '     ═══════════════════════════════════════════════════════════════════ -->',
+        '<style>',
+        ':root{--llano-brand:' + th.brand + ';--llano-brand-2:' + th.brand2 + ';--llano-ink:' + th.ink + '}',
+        '.llano-lock-badge{position:fixed;right:12px;bottom:12px;z-index:2147482000;display:inline-flex;align-items:center;gap:6px;',
+        '  font:700 11px/1 -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;color:' + th.ink + ';text-decoration:none;',
+        '  background:rgba(255,255,255,.94);border:1px solid rgba(11,18,32,.12);border-radius:99px;padding:8px 11px;',
+        '  box-shadow:0 8px 18px -12px rgba(11,18,32,.6)}',
+        '</style>',
+        '<script>',
+        '/* LLANO LOCK v1 — 인증 · 도메인 잠금 · 변조 감지 · 자폭 보호 코드입니다. 고치면 폐기됩니다. */',
+        '(function(){',
+        '  var L={key:"' + rec.key + '",hosts:["' + hosts.join('","') + '"],api:"' + VERIFY + '",client:' + JSON.stringify(rec.client || '') + ',',
+        '    theme:"' + (rec.theme || 'llano') + '",expires:"' + (rec.expiresAt || '') + '",badge:' + (useBadge !== false ? 'true' : 'false') + ',sig:"' + sig + '",ver:"1.0"};',
+        '  function h(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0;}return x.toString(36);}',
+        '  function core(){return "llano-lock|v1|"+L.key+"|"+L.hosts.join(",");}',
+        '  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}',
+        '  function wipe(){',
+        '    try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i)||"";if(/^(llano|lic[:.])/i.test(k))localStorage.removeItem(k);}}catch(e){}',
+        '    try{for(var j=sessionStorage.length-1;j>=0;j--){var s=sessionStorage.key(j)||"";if(/^(llano|lic[:.])/i.test(s))sessionStorage.removeItem(s);}}catch(e){}',
+        '    try{if(window.caches&&caches.keys){caches.keys().then(function(ks){for(var n=0;n<ks.length;n++){if(/llano/i.test(ks[n]))caches.delete(ks[n]);}});}}catch(e){}',
+        '  }',
+        '  var BURNED=false;',
+        '  function mask(k){k=String(k||"");return k.length>9?(k.slice(0,9)+"-****-****"):k;}',
+        '  function badge(){if(!L.badge||document.querySelector(".llano-lock-badge"))return;var a=document.createElement("a");',
+        '    a.className="llano-lock-badge";a.href="https://llano.co.kr";a.target="_blank";a.rel="noopener";a.textContent="🔐 LLANO 보호 중";',
+        '    (document.body||document.documentElement).appendChild(a);}',
+        '  function ui(msg,perm){var d=document.getElementById("llanoLockOverlay");',
+        '    if(!d){d=document.createElement("div");d.id="llanoLockOverlay";(document.body||document.documentElement).appendChild(d);}',
+        '    d.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(8,14,24,.95);display:flex;align-items:center;justify-content:center;padding:22px;font-family:-apple-system,BlinkMacSystemFont,\'Malgun Gothic\',sans-serif";',
+        '    d.innerHTML="<div style=\'max-width:420px;width:100%;background:#0F1B2D;border:1px solid rgba(147,197,253,.25);border-radius:18px;padding:22px 20px;text-align:center;color:#E8F2FF\'>"',
+        '      +"<div style=\'font-size:34px;line-height:1\'>"+(perm?"💥":"🔒")+"</div>"',
+        '      +"<div style=\'margin-top:10px;font-size:17px;font-weight:900\'>"+(perm?"프로그램이 영구 폐기되었습니다":"프로그램 사용이 중지되었습니다")+"</div>"',
+        '      +"<div style=\'margin-top:8px;font-size:12.5px;font-weight:700;line-height:1.65;color:#B6C8DC\'>"+(msg||"사용 권한을 확인하지 못했습니다.")+"</div>"',
+        '      +"<div style=\'margin-top:12px;font:800 11px/1 ui-monospace,Menlo,monospace;color:#7FA4C8\'>KEY · "+mask(L.key)+"</div>"',
+        '      +"<div style=\'margin-top:12px;font-size:11px;font-weight:700;color:#8FA3B8\'>본사 사령실에 자동 통보되었습니다 · llano.co.kr</div>"',
+        '      +"</div>";',
+        '  }',
+        '  function hide(){if(BURNED)return;var d=document.getElementById("llanoLockOverlay");if(d&&d.parentNode)d.parentNode.removeChild(d);}',
+        '  function post(tamper){return fetch(L.api,{method:"POST",headers:{"Content-Type":"application/json"},',
+        '    body:JSON.stringify({key:L.key,domain:location.hostname,tamperDetected:!!tamper,page:location.pathname}),',
+        '    cache:"no-store",mode:"cors",credentials:"omit"}).then(function(r){return r.json();});}',
+        '  function burn(m){BURNED=true;wipe();store("llano.lic.burned",L.key);ui(m||"허용되지 않은 곳에서 열렸거나 코드가 변조되었습니다.",true);}',
+        '  function apply(r){',
+        '    if(BURNED)return false;',
+        '    if(r&&r.ok===true&&r.action==="run"){store("llano.lic.ok",String(Date.now()));hide();return true;}',
+        '    if(r&&r.action==="self_destruct"){burn(r.message);return false;}',
+        '    ui((r&&r.message)||"사용 권한을 확인하지 못했습니다.",false);return false;',
+        '  }',
+        '  function check(tamper){return post(tamper).then(apply).catch(function(){',
+        '    var t=Number(store("llano.lic.ok")||0);',
+        '    if(t&&Date.now()-t>259200000){ui("본사 인증 서버에 3일 넘게 연결되지 않았습니다. 네트워크를 확인하거나 llano.co.kr 로 문의하세요.",false);}',
+        '  });}',
+        '  if(h(core())!==L.sig){check(true);burn("프로그램 코드가 수정되었습니다. 변조로 판단되어 영구 폐기했습니다.");return;}',
+        '  if(store("llano.lic.burned")===L.key){burn("이미 폐기된 암호키입니다. 재발급이 필요합니다.");return;}',
+        '  var T=String(location.hostname||"").toLowerCase().replace(/^www\\./,"");',
+        '  if(!T||T==="localhost"||/^127\\./.test(T)||location.protocol==="file:"){badge();return;}',
+        '  badge();check(false);setInterval(function(){check(false);},180000);',
+        '  window.LLANO_LOCK={key:L.key,client:L.client,verify:function(){return check(false);},status:function(){return document.getElementById("llanoLockOverlay")?"locked":"run";}};',
+        '})();',
+        '<\/script>',
+        '<!-- ══════════════════════ /LLANO LOCK ══════════════════════ -->'
+      ];
+      return L.join('\n');
+    }
+
+    function buildMessage(rec){
+      var hosts = (rec.domains || []).join(' · ');
+      return '[라노 LLANO · B2B 납품 안내]\n' +
+        '고객사: ' + rec.client + '\n' +
+        '전용 암호키: ' + rec.key + '\n' +
+        '허용 도메인: ' + hosts + '\n' +
+        '이용 만기: ' + (rec.expiresAt || '-') + '\n\n' +
+        '설치 순서\n' +
+        '1) 보내 드린 설치 스니펫을 사이트의 </body> 바로 앞에 한 번 붙여 넣고 저장합니다.\n' +
+        '2) 사이트를 열면 자동으로 인증됩니다(허용된 도메인에서만).\n' +
+        '3) 도메인을 바꾸실 때는 먼저 저희에게 알려 주세요.\n\n' +
+        '주의\n' +
+        '· 허용 도메인이 아닌 곳에서 열거나 코드를 수정하면 그 즉시 잠기고 암호키가 영구 폐기됩니다. 폐기되면 정식 도메인에서도 다시 열리지 않아 재발급이 필요합니다.\n' +
+        '· 암호키는 이 회사 1곳 전용입니다. 외부에 노출하지 마세요.\n' +
+        '· 만기일이 지나면 자동으로 잠깁니다. 연장은 llano.co.kr 로 문의해 주세요.';
+    }
+
+    /* ── 결과 블록(복사 버튼 포함) ── */
+    function draw(host, title, stamp, blocks){
+      if (!host) return;
+      CKLIC = {};
+      var all = [];
+      var html = '<div class="mnout-hd"><b>' + esc(title) + '</b><span class="stamp">' + esc(stamp || '생성 완료') + '</span>' +
+        '<span class="grow"></span><button class="mncopyall" type="button" data-liccopy="__all">📋 전체 복사</button></div>';
+      blocks.forEach(function(b){
+        CKLIC[b.id] = b.text;
+        all.push(b.label + '\n' + b.text);
+        html += '<div class="mnblk' + (b.soft ? ' soft' : '') + '"><div class="mnblk-hd"><b>' + esc(b.label) + '</b><span class="grow"></span>' +
+          '<button class="cp" type="button" data-liccopy="' + esc(b.id) + '">복사</button></div><pre>' + esc(b.text) + '</pre></div>';
+      });
+      CKLIC.__all = all.join('\n\n');
+      host.innerHTML = html;
+      host.hidden = false;
+    }
+
+    /* ── 발급 ── */
+    function issue(){
+      if (BUSY) return;
+      var client = String((q('#licClient') || {}).value || '').trim();
+      var domRaw = String((q('#licDomain') || {}).value || '').trim();
+      var theme = String((q('#licTheme') || {}).value || 'llano');
+      var concept = String((q('#licConcept') || {}).value || '').trim();
+      var expire = String((q('#licExpire') || {}).value || '').trim() || plusYears(1);
+      var dev = String((q('#licDev') || {}).value || '').trim();
+      var badgeOn = !!(q('#licBadge') || {}).checked;
+      if (!client){ say('고객사명을 넣어 주세요', true); try { q('#licClient').focus(); } catch (e){} return; }
+      if (!domRaw){ say('허용 도메인을 넣어 주세요 (예: client.com)', true); try { q('#licDomain').focus(); } catch (e){} return; }
+      var btn = q('[data-licrun="issue"]');
+      BUSY = true;
+      if (btn){ btn.disabled = true; btn.textContent = '⏳ 암호키 발급 중…'; }
+      apiPost('/license/issue', { client: client, domain: domRaw, devHosts: dev, theme: theme, concept: concept, expiresAt: expire })
+        .then(function(d){
+          var rec = d.license || {};
+          draw(q('#licIssueOut'), '🔑 ' + rec.client + ' · ' + (rec.domains || []).join(', ') + ' 전용 암호키', '발급 완료 · ' + (rec.expiresAt || ''), [
+            { id:'snip', label:'① 원클릭 설치 스니펫 (사이트 </body> 앞에 붙여 넣기)', soft:true, text: buildSnippet(rec, badgeOn) },
+            { id:'msg', label:'② 고객사에 그대로 보낼 안내 문구', text: buildMessage(rec) },
+            { id:'key', label:'③ 암호키만', text: rec.key }
+          ]);
+          try { q('#licIssueOut').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){}
+          if ((d.duplicateDomains || []).length){
+            say('발급했습니다. 다만 같은 도메인에 살아 있는 키가 있습니다: ' + d.duplicateDomains.map(function(x){ return x.key + '(' + x.client + ')'; }).join(', '), true);
+          } else say('암호키를 발급했습니다 · ' + rec.key);
+          return refresh(true);
+        })
+        .catch(function(e){
+          if (e && (e.status === 401 || e.code === 'ADMIN_AUTH_REQUIRED')) say('관제실 잠금을 먼저 풀어 주세요', true);
+          else say('발급 실패: ' + ((e && e.message) || e), true);
+        })
+        .then(function(){ BUSY = false; if (btn){ btn.disabled = false; btn.textContent = '🔑 암호키 발급 + 원클릭 설치 스니펫 생성'; } });
+    }
+
+    /* ── 사령실 통제판 ── */
+    function statusBadge(r){
+      if (r.status === 'revoked_selfdestruct') return '<span class="badge rev">💥 ' + esc(r.statusLabel || '자폭 폐기') + '</span>';
+      if (r.status === 'locked') return '<span class="badge lk">🔒 ' + esc(r.statusLabel || '원격 잠금') + '</span>';
+      if (r.expired) return '<span class="badge lk">⌛ 만기</span>';
+      return '<span class="badge">● ' + esc(r.statusLabel || '사용 중') + '</span>';
+    }
+    function whenKst(iso){
+      if (!iso) return '';
+      try {
+        var d = new Date(iso); if (isNaN(d.getTime())) return String(iso);
+        return new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).format(d);
+      } catch (e){ return String(iso).slice(0, 16).replace('T', ' '); }
+    }
+    function renderRows(){
+      var host = q('#licList'); if (!host) return;
+      if (!hasAuth()){
+        host.innerHTML = '<div class="licempty">🔒 관제실 잠금을 먼저 풀어 주세요. 잠금을 풀면 발급된 암호키와 경보가 여기에 그대로 나타납니다.</div>';
+        return;
+      }
+      if (!ROWS.length){
+        host.innerHTML = '<div class="licempty">아직 발급한 암호키가 없습니다. 위에 고객사명과 도메인을 넣고 <b>🔑 암호키 발급</b> 버튼을 누르면 첫 암호키와 설치 스니펫이 바로 나옵니다.</div>';
+        return;
+      }
+      host.innerHTML = ROWS.map(function(r){
+        var cls = r.status === 'revoked_selfdestruct' ? 'licrow rev' : r.status === 'locked' ? 'licrow lk' : 'licrow';
+        var act = '';
+        if (r.status === 'active') act += '<button type="button" data-licact="lock" data-key="' + esc(r.key) + '">🔒 원격 잠금</button>';
+        if (r.status === 'locked') act += '<button type="button" data-licact="unlock" data-key="' + esc(r.key) + '">▶ 잠금 해제</button>';
+        if (r.status !== 'revoked_selfdestruct') act += '<button type="button" class="danger" data-licact="burn" data-key="' + esc(r.key) + '">💥 자폭 폐기</button>';
+        act += '<button type="button" data-licact="snippet" data-key="' + esc(r.key) + '">📋 스니펫</button>';
+        act += '<button type="button" data-licact="msg" data-key="' + esc(r.key) + '">💬 전달 문구</button>';
+        if (r.status === 'revoked_selfdestruct') act += '<button type="button" data-licact="delete" data-key="' + esc(r.key) + '">기록 삭제</button>';
+        var meta = '<div class="m"><b>' + esc(r.key) + '</b></div>' +
+          '<div class="m">허용 도메인 <b>' + esc((r.domains || []).join(' · ') || '–') + '</b>' + (r.themeLabel ? ' · ' + esc(r.themeLabel) : '') + '</div>' +
+          '<div class="m">만기 <b>' + esc(r.expiresAt || '–') + '</b> · 최근 접근 <b>' + esc((r.lastSeen && r.lastSeen.host) || '아직 없음') +
+          (r.lastSeen && r.lastSeen.at ? ' (' + esc(whenKst(r.lastSeen.at)) + ')' : '') + '</b> · 인증 ' + esc(String(r.visits || 0)) + '회</div>' +
+          (r.status === 'revoked_selfdestruct'
+            ? '<div class="m" style="color:#991B1B">폐기 사유 <b>' + esc(r.revokedReason === 'domain' ? '허용되지 않은 도메인' : r.revokedReason === 'tamper' ? '코드 변조' : (r.revokedReason || '원격 폐기')) +
+              '</b> · 지점 <b>' + esc(r.revokedFrom || '–') + '</b> · ' + esc(whenKst(r.revokedAt)) + '</div>'
+            : '') +
+          (r.status === 'locked' ? '<div class="m" style="color:#92400E">원격 잠금 중 · ' + esc(whenKst(r.lockedAt)) + ' — 그 사이트는 지금 잠금 화면이 뜹니다</div>' : '');
+        return '<div class="' + cls + '">' +
+          '<div class="h"><b>' + esc(r.client || '–') + '</b>' + statusBadge(r) +
+          (r.alerts ? '<span class="cnt">🚨 경보 ' + esc(String(r.alerts)) + '회</span>' : '') + '</div>' +
+          meta + '<div class="act">' + act + '</div></div>';
+      }).join('');
+    }
+    function renderAlerts(){
+      var host = q('#licAlerts'); if (!host) return;
+      if (!hasAuth()){ host.innerHTML = '<div class="licempty">🔒 잠금을 풀면 경보가 표시됩니다.</div>'; return; }
+      if (!ALERTS.length){ host.innerHTML = '<div class="licempty">경보가 없습니다. 지금은 모든 암호키가 허용된 도메인에서만 열리고 있습니다.</div>'; return; }
+      host.innerHTML = ALERTS.map(function(a){
+        var why = a.reason === 'domain' ? '허용되지 않은 도메인에서 열림' : a.reason === 'tamper' ? '프로그램 코드 변조 감지'
+          : a.reason === 'locked_access' ? '원격 잠금 중 접속 시도' : a.reason === 'revoked_reuse' ? '폐기된 키로 재접속 시도' : (a.reasonLabel || a.reason);
+        return '<div class="licalert"><span class="t">' + esc(whenKst(a.at)) + '</span><br>' +
+          '<b>' + esc(a.client || a.key || '–') + '</b> · ' + esc(why) +
+          '<br>지점 <b>' + esc(a.host || '–') + '</b> · 키 ' + esc(a.key || '–') +
+          (a.page ? ' · 페이지 ' + esc(a.page) : '') +
+          (a.action === 'self_destruct' ? '<br>→ <b>그 자리에서 암호키 영구 폐기</b>' : '') + '</div>';
+      }).join('');
+    }
+    function setStat(st, at){
+      var ids = { licStatTotal:'total', licStatActive:'active', licStatLocked:'locked', licStatRevoked:'revoked', licStatAlerts:'alerts' };
+      Object.keys(ids).forEach(function(id){ var el = q('#' + id); if (el) el.textContent = String((st && st[ids[id]]) || 0); });
+      var s = q('#licStamp'); if (s) s.textContent = at ? ('갱신 ' + whenKst(at)) : '–';
+    }
+    function refresh(force){
+      if (!hasAuth()){ ROWS = []; ALERTS = []; renderRows(); renderAlerts(); return Promise.resolve(); }
+      if (!force && Date.now() - LOADED_AT < 15000) return Promise.resolve();
+      return Promise.all([
+        apiGet('/license/list').catch(function(e){ return { __err:e }; }),
+        apiGet('/license/alerts?limit=30').catch(function(e){ return { __err:e }; })
+      ]).then(function(res){
+        var L1 = res[0] || {}, L2 = res[1] || {};
+        if (L1.__err || L2.__err){
+          var e = L1.__err || L2.__err;
+          if (e && (e.status === 401)) { ROWS = []; ALERTS = []; renderRows(); renderAlerts(); return; }
+          var host = q('#licList');
+          if (host) host.innerHTML = '<div class="licempty">사령실에 연결하지 못했습니다: ' + esc((e && e.message) || e) + '<br>잠시 뒤 <b>🔄 새로고침</b>을 눌러 주세요.</div>';
+          return;
+        }
+        ROWS = L1.licenses || [];
+        ALERTS = L2.alerts || [];
+        LOADED_AT = Date.now();
+        setStat(L1.stats || {}, L1.generatedAt);
+        renderRows(); renderAlerts();
+      });
+    }
+
+    function findRow(key){ for (var i = 0; i < ROWS.length; i++) if (ROWS[i].key === key) return ROWS[i]; return null; }
+    function toggle(key, action){
+      if (BUSY) return; BUSY = true;
+      apiPost('/license/toggle', { key: key, action: action })
+        .then(function(d){ say((d && d.message) || '처리했습니다'); return refresh(true); })
+        .catch(function(e){ say('처리 실패: ' + ((e && e.message) || e), true); })
+        .then(function(){ BUSY = false; });
+    }
+    function onAct(btn){
+      var act = btn.getAttribute('data-licact');
+      var key = btn.getAttribute('data-key') || '';
+      var rec = findRow(key);
+      if (act === 'snippet' && rec){
+        draw(q('#licIssueOut'), '📋 ' + (rec.client || key) + ' 설치 스니펫', '발급된 키로 다시 만든 스니펫', [
+          { id:'snip2', label:'① 원클릭 설치 스니펫 (사이트 </body> 앞에 붙여 넣기)', soft:true, text: buildSnippet(rec, true) },
+          { id:'msg2', label:'② 고객사에 그대로 보낼 안내 문구', text: buildMessage(rec) }
+        ]);
+        try { q('#licIssueOut').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){}
+        return;
+      }
+      if (act === 'msg' && rec){
+        copy(buildMessage(rec), '고객사 전달 문구');
+        return;
+      }
+      if (act === 'lock'){ toggle(key, 'lock'); return; }
+      if (act === 'unlock'){ toggle(key, 'unlock'); return; }
+      if (act === 'burn' || act === 'delete'){
+        var id = act + ':' + key;
+        if (!ARMED[id]){
+          ARMED[id] = Date.now();
+          btn.classList.add('armed');
+          btn.textContent = act === 'burn' ? '💥 정말 폐기? 한 번 더' : '🗑 정말 삭제? 한 번 더';
+          setTimeout(function(){ delete ARMED[id]; try { btn.classList.remove('armed'); btn.textContent = act === 'burn' ? '💥 자폭 폐기' : '기록 삭제'; } catch (e){} }, 5000);
+          return;
+        }
+        delete ARMED[id];
+        if (act === 'burn') toggle(key, 'selfdestruct');
+        else {
+          apiPost('/license/toggle', { key: key, action: 'delete' })
+            .then(function(d){ say((d && d.message) || '삭제했습니다'); return refresh(true); })
+            .catch(function(e){ say('삭제 실패: ' + ((e && e.message) || e), true); });
+        }
+      }
+    }
+
+    function onShow(){
+      var ex = q('#licExpire'); if (ex && !ex.value) ex.value = plusYears(1);
+      if (!hasAuth()){ renderRows(); renderAlerts(); return; }
+      refresh(false);
+    }
+
+    function bind(){
+      var host = q('#mn-license'); if (!host) return;
+      host.addEventListener('click', function(ev){
+        var t = ev.target; if (!t || !t.closest) return;
+        var run = t.closest('[data-licrun]');
+        if (run){
+          var k = run.getAttribute('data-licrun');
+          if (k === 'issue') issue();
+          else if (k === 'refresh'){ refresh(true).then(function(){ say('사령실을 새로 읽었습니다'); }); }
+          return;
+        }
+        var cp = t.closest('[data-liccopy]');
+        if (cp){ var ck = cp.getAttribute('data-liccopy'); if (CKLIC[ck]) copy(CKLIC[ck], '복사'); return; }
+        var act = t.closest('[data-licact]');
+        if (act){ onAct(act); return; }
+      }, false);
+      /* 화면 어디서든 「🔐 암호키 ↓」 같은 이동 버튼 */
+      document.addEventListener('click', function(ev){
+        var t = ev.target; if (!t || !t.closest) return;
+        var j = t.closest('[data-licjump]');
+        if (j){ var el = q('#' + j.getAttribute('data-licjump')); if (el){ try { el.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){} el.classList.add('hot'); setTimeout(function(){ el.classList.remove('hot'); }, 1600); } }
+      }, false);
+    }
+
+    return { onShow:onShow, bind:bind, refresh:refresh, issue:issue,
+             snippet:function(rec){ return buildSnippet(rec, true); }, message:buildMessage,
+             rows:function(){ return ROWS; }, alerts:function(){ return ALERTS; } };
+  })();
+  try { LIC.bind(); } catch (e){}
+  try {
+    var __mnShow0 = MN.onShow;
+    MN.onShow = function(){ try { __mnShow0(); } catch (e){} try { LIC.onShow(); } catch (e2){} };
+  } catch (e){}
+  try { window.__licQA = LIC; } catch (e){}
+
 
 
   /* ══════════════════════════════════════════════════════════════════════
