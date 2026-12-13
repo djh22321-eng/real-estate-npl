@@ -17995,7 +17995,8 @@ var BP = (function(){
         if (sv.getAttribute('src') !== vid){ sv.setAttribute('src', vid); sv.load(); }
       } catch (e){}
     }
-    var sw = document.getElementById('vsWho'); if (sw) sw.textContent = p.name + ' · ' + ((/미리|miri/i.test(String(p.voiceName||p.voice||''))) ? '유나' : (p.voiceName || p.name));
+    /* 2026-12-13 대표님 확정 표기 — “자연 · 유나” */
+    var sw = document.getElementById('vsWho'); if (sw) sw.textContent = '자연 · ' + ((/미리|miri/i.test(String(p.voiceName||p.voice||''))) ? '유나' : (p.voiceName || '유나'));
     var ob = document.getElementById('aiOrb');
     if (ob) ob.setAttribute('aria-label', '비서 자연 부르기 · ' + p.name);
     try { if (window.CEO_TTS && window.CEO_TTS.voice) window.CEO_TTS.voice(/미리|miri/i.test(String(p.voice||'')) ? 'yuna' : p.voice); } catch (e){}
