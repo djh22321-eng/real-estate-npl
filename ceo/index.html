@@ -15890,6 +15890,18 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       vaultPaint();
     }).catch(function(e){
       VLOADING = false;
+      /* 2026-12-13 — 서버 조회 한도·장애로 목록을 못 받아도, 화면에만 있는 자료
+         (대표 비전 연설 등)는 그대로 보여 줍니다. */
+      if (!VDATA && VLOCAL.length){
+        try {
+          VDATA = { docs: VLOCAL.slice(), sectors: {}, key: '' };
+          VKEY = new Uint8Array(0);
+          vaultPaint();
+          if (cnt) cnt.textContent = VLOCAL.length + '건 · 서버 자료는 잠시 뒤';
+          if (ld) ld.hidden = true;
+          return;
+        } catch (e2) { /* 아래 오류 안내로 */ }
+      }
       if (ld){
         ld.hidden = false;
         ld.innerHTML = '자료함을 열지 못했습니다 · ' + vEsc((e && (e.message || e.code)) || '오류') +
