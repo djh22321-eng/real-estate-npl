@@ -564,6 +564,222 @@
     }
   }
 
+  /* ── 호버 미리보기 (PC 전용) ────────────────────────────────────
+     7개 부서 카드와 「자연 · 총괄 비서실장」 카드 위에 마우스 커서만
+     올려도(클릭 없이) 그 부서의 가상 사무실 루프 영상과 팀장·직원
+     이름표가 홀로그램 카드로 떠오릅니다. 터치 기기에서는 아무 것도
+     만들지 않아 탭·스크롤을 방해하지 않습니다.
+     ────────────────────────────────────────────────────────────── */
+  var HV = { layer:null, cards:{}, cur:null, want:null, showT:0, hideT:0 };
+  var N_CREW = 0, N_LIVE = 0;
+  DEPTS.forEach(function(d){ N_CREW += d.crew.length; if (d.state !== 'new') N_LIVE++; });
+
+  function hvCan(){
+    try {
+      if (!window.matchMedia) return true;
+      if (window.matchMedia('(hover: none)').matches) return false;   /* 터치 기기 */
+      return window.matchMedia('(pointer: fine)').matches || window.matchMedia('(hover: hover)').matches;
+    } catch (e) { return true; }
+  }
+
+  function hvCorners(){
+    return '<i class="hv-c tl"></i><i class="hv-c tr"></i><i class="hv-c bl"></i><i class="hv-c br"></i>';
+  }
+
+  function hvCrewHTML(d){
+    return d.crew.map(function(c){
+      return '<span class="hv-cb' + (c.lead ? ' lead' : '') + '">' +
+        (c.lead ? '<i>★</i>' : '') + esc(c.n) +
+        (c.r ? '<em>' + esc(c.r) + '</em>' : '') + '</span>';
+    }).join('');
+  }
+
+  function hvDeptEl(d){
+    var el = document.createElement('div');
+    el.className = 'og-hv hv-dept';
+    el.setAttribute('data-hv', d.id);
+    el.style.setProperty('--tone', d.tone);
+    el.innerHTML =
+      '<div class="hv-shell">' + hvCorners() +
+        '<div class="hv-screen">' +
+          '<video class="hv-vid" muted loop playsinline preload="none" poster="' + esc(d.scene) + '"></video>' +
+          '<span class="hv-scan" aria-hidden="true"></span>' +
+          '<span class="hv-live"><i></i>가상 사무실 LIVE</span>' +
+          '<span class="hv-badge">' + d.em + ' ' + (d.state === 'new' ? '신설 · 대기' : '가동 중') + '</span>' +
+        '</div>' +
+        '<div class="hv-info">' +
+          '<div class="hv-hd"><span class="hv-em">' + d.em + '</span>' +
+            '<span class="hv-nm"><b>' + esc(d.name) + '</b><small>' + esc(d.en) + '</small></span>' +
+          '</div>' +
+          '<div class="hv-crew">' + hvCrewHTML(d) + '</div>' +
+          '<div class="hv-foot"><span>' + esc(d.role) + ' ' + esc(d.lead) + '</span>' +
+            '<span class="hv-go">클릭 → 부서 상세 · 명령</span></div>' +
+        '</div>' +
+      '</div>';
+    return el;
+  }
+
+  function hvJayeonEl(){
+    var chips = DEPTS.map(function(d){
+      return '<span class="hv-dc' + (d.state === 'new' ? ' wait' : '') + '">' + d.em + ' ' + esc(d.lead) + '</span>';
+    }).join('');
+    var el = document.createElement('div');
+    el.className = 'og-hv hv-jy';
+    el.setAttribute('data-hv', 'jayeon');
+    el.innerHTML =
+      '<div class="hv-shell">' + hvCorners() +
+        '<div class="hv-screen hv-jys">' +
+          '<img class="hv-face" alt="자연 총괄 비서실장" src="./assets/jayeon_chief.webp">' +
+          '<span class="hv-faceglow" aria-hidden="true"></span>' +
+          '<span class="hv-scan" aria-hidden="true"></span>' +
+          '<span class="hv-live"><i></i>상시 대기 · 24H</span>' +
+          '<span class="hv-badge">🧠 총괄 비서실장</span>' +
+          '<div class="hv-say"><b>무엇을 도와드릴까요?</b>' +
+            '<small>' + DEPTS.length + '개 부서 · ' + N_CREW + '명 총괄 대기 중</small></div>' +
+        '</div>' +
+        '<div class="hv-info">' +
+          '<div class="hv-hd"><span class="hv-em hv-emface"><img src="./assets/jayeon_chief_face.webp" alt=""></span>' +
+            '<span class="hv-nm"><b>자연 · 총괄 비서실장</b><small>JAYEON · CHIEF OF STAFF</small></span></div>' +
+          '<div class="hv-jykpi">' +
+            '<span><b>' + DEPTS.length + '</b>부서</span><span><b>' + N_CREW + '</b>명</span>' +
+            '<span><b>' + N_LIVE + '</b>24시 가동</span>' +
+          '</div>' +
+          '<div class="hv-crew hv-jychips">' + chips + '</div>' +
+          '<div class="hv-foot"><span>대표님 지시 → 부서 배차 → 결과 취합</span>' +
+            '<span class="hv-go">클릭 → 총괄 브리핑</span></div>' +
+        '</div>' +
+      '</div>';
+    return el;
+  }
+
+  function hvPlace(el, anchor){
+    var pad = 10, gap = 12;
+    var vw = window.innerWidth || 1024, vh = window.innerHeight || 768;
+    var w = el.offsetWidth || 340, h = el.offsetHeight || 320;
+    var r = anchor.getBoundingClientRect();
+    var top;
+    if (r.top - h - gap >= pad) top = r.top - h - gap;                          /* 위쪽 */
+    else if (r.bottom + h + gap <= vh - pad) top = r.bottom + gap;              /* 아래쪽 */
+    else top = Math.max(pad, Math.min(vh - h - pad, (vh - h) / 2));             /* 화면 안 가운데 */
+    var left = r.left + r.width / 2 - w / 2;
+    left = Math.max(pad, Math.min(vw - w - pad, left));                          /* 좌우 잘림 방지 */
+    if (h > vh - pad * 2){ top = pad; }
+    el.classList.toggle('above', top + h / 2 < r.top);
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+    el.style.setProperty('--ax', Math.round(Math.max(20, Math.min(w - 20, r.left + r.width / 2 - left))) + 'px');
+  }
+
+  function hvPlay(el){
+    var v = el.querySelector('.hv-vid');
+    if (!v) return;
+    var id = el.getAttribute('data-hv');
+    var d = DEPTS.filter(function(x){ return x.id === id; })[0];
+    if (d && !v.getAttribute('src')) v.setAttribute('src', d.vid);
+    try { var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+  }
+  function hvPause(el){
+    var v = el && el.querySelector('.hv-vid');
+    if (v){ try { v.pause(); } catch (e) {} }
+  }
+  function hvOff(){
+    if (!HV.cur) return;
+    HV.cur.classList.remove('on');
+    hvPause(HV.cur);
+    HV.cur = null;
+  }
+  function hvShow(id, anchor){
+    if (!HV.layer) return;
+    var el = HV.cards[id];
+    if (!el) return;
+    HV.want = id;
+    clearTimeout(HV.hideT);
+    clearTimeout(HV.showT);
+    if (HV.cur === el){ hvPlace(el, anchor); return; }
+    HV.showT = setTimeout(function(){                 /* 약 100ms 디바운스 */
+      if (HV.want !== id) return;
+      if (HV.cur && HV.cur !== el){ HV.cur.classList.remove('on'); hvPause(HV.cur); }
+      HV.cur = el;
+      hvPlace(el, anchor);
+      el.classList.add('on');
+      hvPlay(el);
+    }, 100);
+  }
+  function hvHide(id, now){
+    if (id && HV.want !== id) return;
+    HV.want = null;
+    clearTimeout(HV.showT);
+    clearTimeout(HV.hideT);
+    if (now){ hvOff(); return; }
+    HV.hideT = setTimeout(hvOff, 80);
+  }
+
+  function hvWire(){
+    if (!HV.layer) return;
+    var q = function(t){
+      if (!t || !t.closest) return null;
+      return t.closest('.og-dcard[data-og],.og-jayeon[data-hv-src]');
+    };
+    document.addEventListener('pointerover', function(ev){
+      if (ev.pointerType && ev.pointerType !== 'mouse') return;   /* 터치·펜 제외 */
+      var c = q(ev.target);
+      if (!c) return;
+      var id = c.getAttribute('data-og') || c.getAttribute('data-hv-src');
+      if (id) hvShow(id, c);
+    }, true);
+    document.addEventListener('pointerout', function(ev){
+      var c = q(ev.target);
+      if (!c) return;
+      if (ev.relatedTarget && c.contains(ev.relatedTarget)) return;
+      var id = c.getAttribute('data-og') || c.getAttribute('data-hv-src');
+      hvHide(id);
+    }, true);
+    /* 스크롤·화면 크기 변경·ESC·클릭이면 곧바로 접습니다 */
+    window.addEventListener('scroll', function(){ hvHide(null, true); }, { passive:true });
+    window.addEventListener('resize', function(){ hvHide(null, true); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hvHide(null, true); }, true);
+    document.addEventListener('click', function(){ hvHide(null, true); }, true);
+    try {
+      var mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+      if (mq.addEventListener) mq.addEventListener('change', function(){ if (!mq.matches) hvHide(null, true); });
+    } catch (e) {}
+  }
+
+  function hvInit(){
+    if (HV.layer) return;
+    if (!hvCan()) return;                      /* 터치 기기: 미리보기 없음(기존 탭 동작 그대로) */
+    var layer = document.createElement('div');
+    layer.className = 'og-hv-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    DEPTS.forEach(function(d){
+      var el = hvDeptEl(d);
+      HV.cards[d.id] = el;
+      layer.appendChild(el);
+    });
+    var jy = hvJayeonEl();
+    HV.cards.jayeon = jy;
+    layer.appendChild(jy);
+    document.body.appendChild(layer);
+    HV.layer = layer;
+    hvWire();
+  }
+
+  /* ── 작은 알림(토스트) ────────────────────────────────────────── */
+  var toastT = 0;
+  function toast(msg){
+    var el = document.getElementById('ogToast');
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'ogToast';
+      el.className = 'og-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+  }
+
   /* ── 화면 그리기 ─────────────────────────────────────────────── */
   function tone(d){ return 'border-left-color:' + d.tone; }
 
@@ -642,7 +858,7 @@
 
     return '' +
     '<div class="og-chart">' +
-      '<div class="sechd"><h2>🏢 라노 그룹 조직도</h2><span class="sub">부서를 누르면 임무 규칙 · 실제 업무 기록 · 나눔 적립이 열립니다</span></div>' +
+      '<div class="sechd"><h2>🏢 라노 그룹 조직도</h2><span class="sub">부서 카드에 마우스를 올리면 가상 사무실 미리보기 · 누르면 임무 규칙 · 실제 업무 기록 · 나눔 적립이 열립니다</span></div>' +
       '<div class="og-ceo">' +
         '<span class="av">👔</span>' +
         '<b>임동호 대표님</b>' +
@@ -650,12 +866,18 @@
         '<p>말씀 한 번으로 7개 부서가 움직입니다 — 최종 결정·승인은 대표님</p>' +
       '</div>' +
       '<div class="og-stem dot"></div>' +
-      '<div class="og-jayeon">' +
-        '<span class="jv">🧠</span>' +
+      '<button type="button" class="og-jayeon" data-jayeon="1" data-hv-src="jayeon" ' +
+              'aria-label="자연 총괄 비서실장 — 전 부서 총괄 브리핑 열기"> ' +
+        '<span class="jv"><img class="jv-img" src="./assets/jayeon_chief_face.webp" alt="자연 총괄 비서실장"></span>' +
         '<span class="jt"><b>자연 <small>총괄 비서실장</small></b>' +
-          '<p>대표님 지시를 부서별로 나눠 내리고, 부서가 끝낸 일과 기록을 모아 보고합니다.</p></span>' +
+          '<span class="jp">대표님 지시를 부서별로 나눠 내리고, 부서가 끝낸 일과 기록을 모아 보고합니다.</span>' +
+          '<span class="jchips">' +
+            '<span><b>' + DEPTS.length + '</b>부서</span>' +
+            '<span><b>' + N_CREW + '</b>명</span>' +
+            '<span class="jgo">클릭 → 총괄 브리핑 · 비서 호출 · 세이지 두뇌 ›</span>' +
+          '</span></span>' +
         '<span class="jd"><i></i>상시 대기</span>' +
-      '</div>' +
+      '</button>' +
       '<div class="og-fan" aria-hidden="true"></div>' +
       '<div class="og-depts">' + cards + '</div>' +
     '</div>' +
@@ -798,6 +1020,160 @@
     }
   }
 
+  /* ── 🧠 자연 · 총괄 비서실장 브리핑 ──────────────────────────
+     카드를 누르면 ① 7개 부서·전원 총괄 현황 ② 바로가기 4버튼이 열립니다.
+     ──────────────────────────────────────────────────────────── */
+  function jyNextRule(d){
+    var now = kstNow(), out = '';
+    d.rules.forEach(function(r){
+      if (out || !r.at) return;
+      var t = nextAt(r.at, now);
+      if (t) out = t;
+    });
+    return out;
+  }
+
+  function jayeonRowsHTML(){
+    return DEPTS.map(function(d){
+      var nx = jyNextRule(d);
+      return '<li class="jy-row">' +
+        '<span class="em">' + d.em + '</span>' +
+        '<span class="nm"><b>' + esc(d.name) + '</b>' +
+          '<small>' + esc(d.role) + ' ' + esc(d.lead) + ' · ' + d.crew.length + '명 · 규칙 ' + d.rules.length + '</small></span>' +
+        '<span class="st ' + (d.state === 'new' ? 'wait' : 'live') + '">' +
+          (d.state === 'new' ? '신설 · 대기' : '가동 중') + '</span>' +
+        '<span class="nx">' + (nx ? '다음 ' + esc(nx) : '상시') + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  function jayeonDetailHTML(){
+    return '<div class="og-jydetail" id="ogJyDetail" hidden>' +
+      DEPTS.map(function(d){
+        var crew = d.crew.map(function(c){
+          return '<span class="dcc' + (c.lead ? ' lead' : '') + '">' + esc(c.n) +
+            (c.r ? ' · ' + esc(c.r) : '') + '</span>';
+        }).join('');
+        var rules = d.rules.map(function(r){
+          return '<li><b>' + esc(r.when) + '</b> ' + esc(r.what) + '</li>';
+        }).join('');
+        return '<div class="jy-dbox">' +
+          '<div class="jy-dhd">' + d.em + ' <b>' + esc(d.name) + '</b>' +
+            '<span>' + esc(d.lead) + ' · ' + esc(d.role) + '</span></div>' +
+          '<div class="jy-dcc">' + crew + '</div>' +
+          '<ul class="jy-drules">' + rules + '</ul>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  function jayeonHTML(){
+    var rules = 0;
+    DEPTS.forEach(function(d){ rules += d.rules.length; });
+    return '<div class="og-det-card og-jycard">' +
+      '<div class="og-det-hd">' +
+        '<span class="de">🧠</span>' +
+        '<span class="dt"><b>자연 · 총괄 비서실장 브리핑</b>' +
+          '<small>JAYEON · CHIEF OF STAFF · 대표님 지시 → 부서 배차 → 결과 취합</small></span>' +
+        '<span class="dx"><span class="who">상시 대기</span>' +
+          '<button type="button" class="og-det-close" data-ogclose="1" aria-label="닫기">✕</button></span>' +
+      '</div>' +
+      '<div class="og-jybody">' +
+        '<div class="og-jyhero">' +
+          '<span class="jy-face"><img src="./assets/jayeon_chief_face.webp" alt="자연 총괄 비서실장"></span>' +
+          '<span class="jy-hello"><b>무엇을 도와드릴까요?</b>' +
+            '<small>' + DEPTS.length + '개 부서 · ' + N_CREW + '명 총괄 대기 중 · 상시 대기</small></span>' +
+          '<span class="jy-herostats"><span><b>' + N_LIVE + '</b>24시 가동</span>' +
+            '<span><b>' + N_CREW + '</b>AI 담당자</span></span>' +
+        '</div>' +
+        '<div class="og-jyacts">' +
+          '<button type="button" class="og-act-btn" data-jyact="brief">' +
+            '<b>📋 전 부저 총괄 브리핑</b><small>7개 부서 · ' + N_CREW + '명 현황 · 가동 규칙 펼치기</small></button>' +
+          '<button type="button" class="og-act-btn" data-jyact="voice">' +
+            '<b>🎙️ 비서 호출</b><small>화면 비서 ‘자연’ 등장</small></button>' +
+          '<button type="button" class="og-act-btn" data-jyact="brain">' +
+            '<b>🧠 세이지 두뇌 연결</b><small>AI 통제 두뇌 센터 즉시 열기</small></button>' +
+          '<a class="og-act-btn act-pickle" href="pickle://" data-jyact="pickle">' +
+            '<b>💬 피클 대화창으로 가기</b><small>피클 앱 대화창으로 전환</small></a>' +
+        '</div>' +
+        '<div class="og-jycols">' +
+          '<div class="og-jycol">' +
+            '<h5><span class="n">1</span>' + DEPTS.length + '개 부서 · ' + N_CREW + '명 총괄 현황' +
+              '<small>실시간 가동 규칙</small></h5>' +
+            '<ul class="og-jylist">' + jayeonRowsHTML() + '</ul>' +
+            jayeonDetailHTML() +
+          '</div>' +
+          '<div class="og-jycol">' +
+            '<h5><span class="n">2</span>총괄 요약<small>등록된 실제 값</small></h5>' +
+            '<div class="og-jykpis">' +
+              '<div><b>' + DEPTS.length + '</b><span>전담 사업부</span></div>' +
+              '<div><b>' + N_LIVE + '</b><span>24시 가동</span></div>' +
+              '<div><b>' + N_CREW + '</b><span>AI 담당자</span></div>' +
+              '<div><b>' + rules + '</b><span>등록 규칙</span></div>' +
+            '</div>' +
+            '<p class="og-jynote"><b>총괄 방식</b> — 대표님 말씀 한 번을 제가 받아 7개 부서에 나눠 내리고, ' +
+              '끝난 일과 기록을 모아 이 화면에 남깁니다. 부서가 낸 실제 승인 매출의 1%는 ' +
+              '담당자 이름으로 나눔 원장에 적립되고, 기부 집행은 대표님 승인 후에만 합니다.</p>' +
+            '<div class="og-jykpiant">상시 대기 · 「자연아 부르기」나 🎙️ 비서 호출로 바로 깨울 수 있습니다</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function jyAct(a, ev){
+    var k = a.getAttribute('data-jyact');
+    if (k === 'brief'){
+      var d = document.getElementById('ogJyDetail');
+      if (!d) return;
+      d.hidden = !d.hidden;
+      a.classList.toggle('on', !d.hidden);
+      if (!d.hidden){
+        try { d.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch (e) {}
+        toast('7개 부서 · ' + N_CREW + '명 총괄 브리핑을 폈습니다');
+      } else {
+        toast('총괄 브리핑을 접었습니다');
+      }
+      return;
+    }
+    if (k === 'voice'){
+      try {
+        if (window.__ceoOpenVoice) window.__ceoOpenVoice();
+        else {
+          var b = document.getElementById('btnVoiceTop') || document.querySelector('[data-act="voice"]');
+          if (b) b.click();
+        }
+        toast('비서 ‘자연’을 부릅니다 — 말씀하세요');
+      } catch (e) { toast('비서 호출을 열지 못했습니다'); }
+      return;
+    }
+    if (k === 'brain'){
+      try {
+        var m = document.getElementById('brainMini') || document.querySelector('[data-act="brainhud"]');
+        if (m) m.click();
+        toast('세이지 AI 통제 두뇌 센터를 엽니다');
+      } catch (e2) { toast('두뇌 센터를 열지 못했습니다'); }
+      return;
+    }
+    if (k === 'pickle'){
+      if (ev && ev.preventDefault) ev.preventDefault();
+      toast('피클 앱 대화창으로 연결합니다');
+      setTimeout(function(){ try { window.location.href = 'pickle://'; } catch (e3) {} }, 60);
+      return;
+    }
+  }
+
+  function openJayeon(){
+    var box = document.getElementById('ogDet');
+    if (!box) return;
+    openId = 'jayeon';
+    Array.prototype.forEach.call(document.querySelectorAll('.og-dcard'), function(b){ b.classList.remove('on'); });
+    box.innerHTML = jayeonHTML();
+    var jb = document.querySelector('.og-jayeon');
+    if (jb) jb.classList.add('on');
+    try { box.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e) {}
+  }
+
   function open(id){
     var d = DEPTS.filter(function(x){ return x.id === id; })[0];
     var box = document.getElementById('ogDet');
@@ -806,6 +1182,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('.og-dcard'), function(b){
       b.classList.toggle('on', b.getAttribute('data-og') === id);
     });
+    var jb = document.querySelector('.og-jayeon');
+    if (jb) jb.classList.remove('on');
     box.innerHTML = detailHTML(d);
     try { box.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e) {}
   }
@@ -815,6 +1193,8 @@
     var box = document.getElementById('ogDet');
     if (box) box.innerHTML = '';
     Array.prototype.forEach.call(document.querySelectorAll('.og-dcard'), function(b){ b.classList.remove('on'); });
+    var jb = document.querySelector('.og-jayeon');
+    if (jb) jb.classList.remove('on');
   }
 
   /* ── 마운트 ─────────────────────────────────────────────────── */
@@ -825,6 +1205,8 @@
     if (!mounted){
       root.innerHTML = heroHTML() + flowHTML() + chartHTML() + ledgerHTML();
       mounted = true;
+
+      hvInit();                                   /* PC 호버 미리보기 */
 
       buildLogo(document.getElementById('ogLogoBig'), { width:'70%', depth:0.042, period:26000, tilt:-10 });
 
@@ -840,9 +1222,14 @@
       }
 
       root.addEventListener('click', function(ev){
-        var t = ev.target.closest ? ev.target.closest('[data-og]') : null;
+        var c0 = ev.target.closest;
+        var a = c0 ? ev.target.closest('[data-jyact]') : null;
+        if (a){ jyAct(a, ev); return; }
+        var j = c0 ? ev.target.closest('[data-jayeon]') : null;
+        if (j){ openJayeon(); return; }
+        var t = c0 ? ev.target.closest('[data-og]') : null;
         if (t){ open(t.getAttribute('data-og')); return; }
-        var c = ev.target.closest ? ev.target.closest('[data-ogclose]') : null;
+        var c = c0 ? ev.target.closest('[data-ogclose]') : null;
         if (c){ close(); }
       });
     }
@@ -871,7 +1258,7 @@
   }
 
   window.ORG = { mount:mount, onShow:onShow, setRevenue:setRevenue, open:open, close:close,
-                 data:DEPTS, jayeon:JAYEON, _spins:spins };
+                 openJayeon:openJayeon, data:DEPTS, jayeon:JAYEON, _spins:spins };
 
   /* 잠금이 풀리기 전에 미리 만들지 않고, 방이 보일 때 index.html 이 onShow 를 부릅니다.
      혹시 부르지 않아도 스스로 한 번 시도합니다. */

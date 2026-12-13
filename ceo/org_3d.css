@@ -223,7 +223,7 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 .og-jayeon .jt{min-width:0}
 .og-jayeon .jt b{display:block;font-size:13.5px;font-weight:900;color:#0B2A55}
 .og-jayeon .jt b small{font-weight:800;font-size:10px;color:#1D4ED8;margin-left:6px;letter-spacing:.06em}
-.og-jayeon .jt p{margin:3px 0 0;font-size:11px;color:#33506B;line-height:1.5}
+.og-jayeon .jt p,.og-jayeon .jt .jp{display:block;margin:3px 0 0;font-size:11px;color:#33506B;line-height:1.5}
 .og-jayeon .jd{margin-left:auto;flex:none;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:900;color:#0E7C4A}
 .og-jayeon .jd i{width:7px;height:7px;border-radius:99px;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.18);animation:ogPulse 2.4s infinite}
 .og-fan{position:relative;height:24px;margin:0 auto;max-width:1100px}
@@ -385,4 +385,226 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 }
 @media(prefers-reduced-motion:reduce){
   .ol3-face,.ol3-sheen,.ol3-scan,.ol3-ring,.og-hero::before{animation:none}
+}
+
+/* ───────── 7. 총괄 비서 카드 — 클릭·호버 인터랙션 (2026-12-13) ───────── */
+.og-jayeon{
+  position:relative;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;
+  transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;
+}
+.og-jayeon:hover{transform:translateY(-2px);border-color:#1D4ED8;
+  box-shadow:0 0 0 3px rgba(29,78,216,.10),0 24px 38px -28px rgba(20,64,140,.7)}
+.og-jayeon:focus-visible{outline:3px solid rgba(29,78,216,.45);outline-offset:3px}
+.og-jayeon.on{border-color:#1D4ED8;background:linear-gradient(180deg,#F4FAFF,#FFFFFF);
+  box-shadow:0 0 0 2px rgba(29,78,216,.18),0 22px 34px -26px rgba(20,64,140,.6)}
+.og-jayeon .jt{flex:1}
+.og-jayeon .jchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
+.og-jayeon .jchips>span{font-size:9.5px;font-weight:900;color:#1D4ED8;background:#EAF3FE;
+  border:1px solid #CFE2F7;border-radius:99px;padding:2px 8px}
+.og-jayeon .jchips>span b{font-size:10.5px;margin-right:2px;color:#0B2A55}
+.og-jayeon .jchips .jgo{margin-left:auto;background:transparent;border:0;color:#5B7789;padding:0;font-weight:800}
+.og-jayeon:hover .jchips .jgo{color:#1D4ED8}
+
+/* ───────── 8. 호버 미리보기 — 3D 홀로그램 카드 (PC 전용) ───────── */
+.og-hv-layer{position:fixed;inset:0;z-index:9000;pointer-events:none}
+.og-hv{
+  position:fixed;left:0;top:0;width:340px;max-width:calc(100vw - 20px);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(12px) scale(.95);transform-origin:var(--ax,50%) 100%;
+  transition:opacity .18s ease,transform .26s cubic-bezier(.2,.9,.25,1),visibility .18s linear;
+  filter:drop-shadow(0 30px 44px rgba(2,16,38,.55));
+}
+.og-hv:not(.above){transform-origin:var(--ax,50%) 0}
+.og-hv.on{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.og-hv .hv-shell{
+  position:relative;overflow:hidden;border-radius:16px;
+  background:linear-gradient(165deg,#08243D 0%,#04182C 58%,#020F1E 100%);
+  border:1.5px solid rgba(110,210,255,.55);
+  box-shadow:0 0 0 1px rgba(8,40,72,.9),0 0 30px rgba(60,190,255,.26),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.og-hv .hv-shell::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:repeating-linear-gradient(0deg,rgba(140,225,255,.07) 0 1px,transparent 1px 3px);
+  mix-blend-mode:screen;
+}
+.og-hv .hv-c{position:absolute;width:14px;height:14px;z-index:5;border:2px solid rgba(150,235,255,.9)}
+.og-hv .hv-c.tl{left:6px;top:6px;border-right:0;border-bottom:0;border-radius:5px 0 0 0}
+.og-hv .hv-c.tr{right:6px;top:6px;border-left:0;border-bottom:0;border-radius:0 5px 0 0}
+.og-hv .hv-c.bl{left:6px;bottom:6px;border-right:0;border-top:0;border-radius:0 0 0 5px}
+.og-hv .hv-c.br{right:6px;bottom:6px;border-left:0;border-top:0;border-radius:0 0 5px 0}
+.og-hv .hv-screen{position:relative;aspect-ratio:16/9;overflow:hidden;background:#062034}
+.og-hv .hv-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.og-hv .hv-screen::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(3,20,38,.05) 0%,rgba(3,20,38,0) 45%,rgba(2,14,28,.72) 100%)}
+.og-hv .hv-scan{position:absolute;left:0;right:0;height:34%;z-index:2;
+  background:linear-gradient(180deg,rgba(120,230,255,0),rgba(120,230,255,.22),rgba(120,230,255,0));
+  animation:hvScan 3.4s linear infinite}
+@keyframes hvScan{0%{top:-34%}100%{top:100%}}
+.og-hv .hv-live,.og-hv .hv-badge{position:absolute;z-index:3;top:9px;
+  font-size:9.5px;font-weight:900;letter-spacing:.02em;border-radius:99px;padding:3px 8px;backdrop-filter:blur(4px)}
+.og-hv .hv-live{left:9px;display:inline-flex;align-items:center;gap:5px;
+  color:#DFF8EA;background:rgba(6,60,40,.62);border:1px solid rgba(90,240,170,.5)}
+.og-hv .hv-live i{width:6px;height:6px;border-radius:99px;background:#37F0A0;box-shadow:0 0 0 3px rgba(55,240,160,.22);animation:ogPulse 1.8s infinite}
+.og-hv .hv-badge{right:9px;color:#EAF7FF;background:rgba(10,40,70,.66);border:1px solid rgba(120,210,255,.45)}
+.og-hv .hv-info{padding:11px 13px 12px}
+.og-hv .hv-hd{display:flex;align-items:center;gap:8px}
+.og-hv .hv-em{width:30px;height:30px;flex:none;display:grid;place-items:center;font-size:16px;border-radius:10px;
+  background:rgba(120,215,255,.14);border:1px solid rgba(120,215,255,.35)}
+.og-hv .hv-nm{min-width:0}
+.og-hv .hv-nm b{display:block;font-size:12.5px;font-weight:900;color:#EAF7FF;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og-hv .hv-nm small{display:block;margin-top:2px;font-size:8.5px;font-weight:900;letter-spacing:.12em;color:#7FB6D8}
+.og-hv .hv-crew{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.og-hv .hv-cb{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;color:#DCEEFF;
+  background:rgba(20,80,130,.5);border:1px solid rgba(120,200,255,.34);border-radius:99px;padding:3px 8px}
+.og-hv .hv-cb em{font-style:normal;font-weight:700;font-size:8.5px;color:#9FC9E6}
+.og-hv .hv-cb.lead{background:linear-gradient(120deg,rgba(242,214,117,.24),rgba(242,214,117,.07));
+  border-color:rgba(242,214,117,.62);color:#FCEBAE}
+.og-hv .hv-cb.lead em{color:#E6D194}
+.og-hv .hv-cb.lead i{font-style:normal;font-size:8px;color:#F2D675}
+.og-hv .hv-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;
+  border-top:1px solid rgba(120,200,255,.18);font-size:9.5px;font-weight:800;color:#8FB8D4}
+.og-hv .hv-go{margin-left:auto;color:#8FE3FF;white-space:nowrap}
+
+/* 총괄 비서 — 레이더 */
+.og-hv .hv-jys{background:radial-gradient(circle at 50% 58%,#0C3A5C 0%,#06233A 55%,#03121F 100%)}
+.og-hv .hv-radar{position:absolute;inset:0;display:grid;place-items:center}
+.og-hv .hv-ring{position:absolute;border:1px solid rgba(90,205,255,.26);border-radius:50%}
+.og-hv .hv-ring.r1{width:78%;aspect-ratio:1}
+.og-hv .hv-ring.r2{width:54%;aspect-ratio:1;border-color:rgba(90,205,255,.34)}
+.og-hv .hv-ring.r3{width:30%;aspect-ratio:1;border-color:rgba(90,205,255,.44)}
+.og-hv .hv-sweep{position:absolute;width:78%;aspect-ratio:1;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(110,225,255,.34),rgba(110,225,255,.02) 26%,rgba(110,225,255,0) 55%);
+  animation:hvSweep 3.6s linear infinite}
+@keyframes hvSweep{to{transform:rotate(360deg)}}
+.og-hv .hv-dot{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:99px;
+  background:#5CF0C0;box-shadow:0 0 0 3px rgba(92,240,192,.2),0 0 10px rgba(92,240,192,.8);z-index:2}
+.og-hv .hv-dot.wait{background:#F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,.18),0 0 10px rgba(242,193,78,.7)}
+.og-hv .hv-core{position:relative;z-index:2;font-size:26px;filter:drop-shadow(0 0 12px rgba(120,225,255,.85))}
+.og-hv .hv-jykpi{display:flex;gap:6px;margin-top:9px}
+.og-hv .hv-jykpi>span{flex:1;text-align:center;font-size:9px;font-weight:900;color:#9FC9E6;
+  background:rgba(20,80,130,.42);border:1px solid rgba(120,200,255,.3);border-radius:9px;padding:5px 2px}
+.og-hv .hv-jykpi b{display:block;font-size:15px;color:#EAF7FF;line-height:1.1}
+.og-hv .hv-jychips{gap:4px}
+.og-hv .hv-dc{font-size:9px;font-weight:900;color:#CFE9FA;background:rgba(16,64,104,.55);
+  border:1px solid rgba(110,190,240,.3);border-radius:99px;padding:2.5px 7px}
+.og-hv .hv-dc.wait{color:#F7DFA6;border-color:rgba(242,193,78,.45);background:rgba(80,60,20,.4)}
+
+/* ───────── 9. 총괄 비서 브리핑 패널 ───────── */
+.og-jycard{border:1.5px solid #9FC5EE}
+.og-jybody{padding:13px 14px 15px}
+.og-jyacts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:13px}
+.og-act-btn{display:flex;flex-direction:column;gap:3px;text-align:left;text-decoration:none;
+  font:inherit;cursor:pointer;background:linear-gradient(180deg,#F7FBFF,#EEF6FF);
+  border:1.5px solid #CFE2F7;border-radius:13px;padding:11px 12px;
+  transition:transform .14s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease}
+.og-act-btn b{font-size:13px;font-weight:900;color:#0B2A55;letter-spacing:-.01em}
+.og-act-btn small{font-size:9.5px;font-weight:800;color:#5B7789;line-height:1.35}
+.og-act-btn:hover{transform:translateY(-2px);border-color:#1D4ED8;background:linear-gradient(180deg,#FFFFFF,#EAF3FE);
+  box-shadow:0 18px 26px -22px rgba(20,64,140,.65)}
+.og-act-btn.on{border-color:#1D4ED8;background:linear-gradient(180deg,#EAF3FE,#DCEBFC)}
+.og-act-btn.act-pickle{background:linear-gradient(180deg,#FFF9E9,#FFF3D2);border-color:#F2D79A}
+.og-act-btn.act-pickle b{color:#7A4E00}
+.og-act-btn.act-pickle small{color:#8A6B33}
+.og-act-btn.act-pickle:hover{border-color:#C9921F;background:linear-gradient(180deg,#FFFDF4,#FFEFC2)}
+.og-jycols{display:grid;grid-template-columns:1.25fr 1fr;gap:0;border:1px solid #E6EFF8;border-radius:12px;overflow:hidden}
+.og-jycol{padding:11px 12px 12px;background:#fff}
+.og-jycol+.og-jycol{border-left:1px solid #E6EFF8;background:#FBFCFF}
+.og-jycol h5{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:11.5px;font-weight:900;color:#0B2A55}
+.og-jycol h5 .n{width:17px;height:17px;flex:none;display:grid;place-items:center;border-radius:99px;
+  font-size:9.5px;color:#fff;background:#1D4ED8}
+.og-jycol h5 small{margin-left:auto;font-size:9px;font-weight:800;color:#8A9BAD}
+.og-jylist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.jy-row{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid #EDF3FA;border-radius:9px;background:#FCFDFF}
+.jy-row .em{flex:none;font-size:13px}
+.jy-row .nm{min-width:0;flex:1}
+.jy-row .nm b{display:block;font-size:10.5px;font-weight:900;color:#0B2A55;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jy-row .nm small{display:block;font-size:8.5px;font-weight:800;color:#7B90A3;margin-top:1px}
+.jy-row .st{flex:none;font-size:8.5px;font-weight:900;border-radius:99px;padding:2px 6px}
+.jy-row .st.live{color:#0E7C4A;background:#EAFBF1;border:1px solid #A9E8C4}
+.jy-row .st.wait{color:#8A5A00;background:#FFF7E6;border:1px solid #F2D79A}
+.jy-row .nx{flex:none;width:56px;text-align:right;font-size:8.5px;font-weight:900;color:#1D4ED8}
+.og-jydetail{display:grid;gap:7px;margin-top:9px;padding-top:9px;border-top:1px dashed #CFE2F7}
+.og-jydetail[hidden]{display:none}
+.jy-dbox{border:1px solid #E6EFF8;border-radius:10px;padding:8px 9px;background:#F8FBFF}
+.jy-dhd{display:flex;align-items:center;gap:6px;font-size:10px;color:#0B2A55}
+.jy-dhd b{font-size:10.5px;font-weight:900}
+.jy-dhd span{margin-left:auto;font-size:9px;font-weight:800;color:#7B90A3}
+.jy-dcc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.jy-dcc .dcc{font-size:8.5px;font-weight:900;color:#26405C;background:#fff;border:1px solid #D5E6F6;
+  border-radius:99px;padding:2px 7px}
+.jy-dcc .dcc.lead{color:#8A5A00;background:#FFF8E7;border-color:#F2D79A}
+.jy-drules{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+.jy-drules li{font-size:8.5px;line-height:1.45;color:#33506B}
+.jy-drules li b{color:#1D4ED8;margin-right:4px}
+.og-jykpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.og-jykpis>div{background:linear-gradient(180deg,#F5FAFF,#EAF3FE);border:1px solid #CFE2F7;border-radius:10px;
+  padding:8px 6px;text-align:center}
+.og-jykpis b{display:block;font-size:17px;font-weight:900;color:#0B2A55;line-height:1.1}
+.og-jykpis span{display:block;margin-top:2px;font-size:8.5px;font-weight:900;color:#5B7789}
+.og-jynote{margin:10px 0 0;font-size:9.5px;line-height:1.6;color:#33506B}
+.og-jynote b{color:#0B2A55}
+.og-jykpiant{margin-top:9px;font-size:9px;font-weight:900;color:#0E7C4A;background:#EAFBF1;
+  border:1px dashed #A9E8C4;border-radius:9px;padding:6px 8px}
+
+/* ───────── 10. 작은 알림(토스트) ───────── */
+.og-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:9500;
+  max-width:calc(100vw - 32px);padding:11px 18px;border-radius:99px;
+  background:rgba(6,26,48,.94);color:#EAF7FF;font-size:12.5px;font-weight:900;letter-spacing:-.01em;
+  border:1px solid rgba(120,210,255,.5);box-shadow:0 18px 34px -18px rgba(2,16,38,.9),0 0 22px rgba(60,190,255,.25);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .22s ease,visibility .18s}
+.og-toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@media(max-width:900px){
+  .og-jyacts{grid-template-columns:1fr 1fr}
+  .og-jycols{grid-template-columns:1fr}
+  .og-jycol+.og-jycol{border-left:0;border-top:1px solid #E6EFF8}
+}
+@media(max-width:560px){
+  .og-jyacts{grid-template-columns:1fr}
+  .og-jayeon .jchips .jgo{margin-left:0;flex-basis:100%}
+}
+@media(hover:none){
+  .og-hv-layer{display:none}
+}
+@media print{
+  .og-hv-layer,.og-toast{display:none!important}
+}
+
+/* ───────── 11. 비서 얼굴 — 3안 럭셔리 팬트하우스 총괄비서실장 (2026-12-13) ───────── */
+.og-jayeon .jv{overflow:hidden;padding:0;background:linear-gradient(140deg,#E8F6FF,#BFE0FA)}
+.og-jayeon .jv-img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;
+  transform:scale(1.06);transition:transform .3s ease}
+.og-jayeon:hover .jv-img{transform:scale(1.14)}
+
+.og-hv .hv-jys{background:#06223A}
+.og-hv .hv-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.og-hv .hv-faceglow{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 66% 34%,rgba(120,220,255,.22),rgba(120,220,255,0) 46%),
+             linear-gradient(180deg,rgba(4,26,48,.30) 0%,rgba(4,26,48,.02) 38%,rgba(2,14,28,.78) 100%)}
+.og-hv .hv-say{position:absolute;left:12px;right:12px;bottom:10px;z-index:3}
+.og-hv .hv-say b{display:block;font-size:15px;font-weight:900;color:#FFFFFF;letter-spacing:-.02em;
+  text-shadow:0 2px 12px rgba(2,14,28,.85)}
+.og-hv .hv-say small{display:block;margin-top:2px;font-size:10px;font-weight:900;color:#BDE8FF;
+  text-shadow:0 2px 10px rgba(2,14,28,.9)}
+.og-hv .hv-emface{padding:0;overflow:hidden;background:rgba(120,215,255,.14)}
+.og-hv .hv-emface img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block}
+
+.og-jyhero{display:flex;align-items:center;gap:11px;margin:0 0 12px;padding:10px 12px;border-radius:13px;
+  background:linear-gradient(115deg,#07233C 0%,#0B3557 58%,#124066 100%);
+  border:1px solid rgba(120,210,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.og-jyhero .jy-face{width:58px;height:58px;flex:none;border-radius:50%;overflow:hidden;
+  border:2px solid rgba(150,235,255,.75);box-shadow:0 0 16px rgba(80,200,255,.45)}
+.og-jyhero .jy-face img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block}
+.og-jyhero .jy-hello{min-width:0;flex:1}
+.og-jyhero .jy-hello b{display:block;font-size:15px;font-weight:900;color:#FFFFFF;letter-spacing:-.02em}
+.og-jyhero .jy-hello small{display:block;margin-top:3px;font-size:10px;font-weight:800;color:#BDE8FF}
+.og-jyhero .jy-herostats{display:flex;gap:7px;flex:none}
+.og-jyhero .jy-herostats>span{text-align:center;font-size:8.5px;font-weight:900;color:#9FC9E6;
+  background:rgba(10,44,74,.6);border:1px solid rgba(120,200,255,.3);border-radius:10px;padding:5px 9px}
+.og-jyhero .jy-herostats b{display:block;font-size:15px;color:#EAF7FF;line-height:1.1}
+@media(max-width:560px){
+  .og-jyhero .jy-herostats{display:none}
+  .og-jyhero .jy-hello b{font-size:13.5px}
 }
