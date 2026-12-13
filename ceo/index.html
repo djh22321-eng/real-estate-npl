@@ -5983,7 +5983,7 @@ body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135
         </div>
       </div>
 
-      <p class="licnote">· 브라우저에 내려간 화면 소스는 전문가가 뜯어볼 수 있습니다. 그래서 <b>겉화면이 아니라 ① 허용 도메인 잠금 ② 변조 감지 ③ 로컬 저장소 소거 ④ 암호키 영구 폐기 ⑤ 사령실 경보</b>로 실제로 막습니다. 핵심 엔진·AI 두뇌·데이터는 고객사에 주지 않고 우리 서버에서만 돌리는 것이 원칙입니다.<br>· <b>허용 도메인 밖에서 열거나 코드를 고치면 그 즉시 키가 영구 폐기</b>되어 정식 도메인에서도 다시 열리지 않습니다(재발급 필요). 고객사가 도메인을 옮기면 먼저 알려 달라고 안내하세요.</p>
+      <p class="licnote">· 브라우저에 내려간 화면 소스는 전문가가 뜯어볼 수 있습니다. 그래서 <b>겉화면이 아니라 ① 허용 도메인 잠금 ② 변조 감지 ③ 로컬 저장소 소거 ④ 암호키 영구 폐기 ⑤ 사령실 경보</b>로 실제로 막습니다. 핵심 엔진·AI 두뇌·데이터는 고객사에 주지 않고 우리 서버에서만 돌리는 것이 원칙입니다. <b>설치 스니펫에는 사주·권리분석 계산이 한 줄도 없고, window.LLANO_CORE.saju()/.llano() 가 본사 /b2b/core/* 에서 계산한 결과만 받아옵니다.</b><br>· <b>모든 핵심 AI 두뇌는 사령실 서버에서 암호키로만 호출되므로, 소스 코드가 외부에 유출되어도 무단 복제 및 단독 구동이 원천 불가합니다.</b><br>· <b>허용 도메인 밖에서 열거나 코드를 고치면 그 즉시 키가 영구 폐기</b>되어 정식 도메인에서도 다시 열리지 않습니다(재발급 필요). 고객사가 도메인을 옮기면 먼저 알려 달라고 안내하세요.</p>
     </div>
 
   </section>
@@ -18726,6 +18726,7 @@ var BP = (function(){
       var th = THEME[rec.theme] || THEME.llano;
       var hosts = rec.domains || [];
       var sig = fnv1a(coreOf(rec));
+      var coreBase = API + '/b2b/core';
       var L = [
         '<!-- ═══════════════════════════════════════════════════════════════════',
         '     LLANO LOCK v1 · 원클릭 보호 설치 (라노 본사 발급)',
@@ -18735,9 +18736,14 @@ var BP = (function(){
         '       허용 도메인 : ' + hosts.join(' , '),
         '       이용 만기   : ' + (rec.expiresAt || '-'),
         '       디자인 틀   : ' + th.name,
+        '       두뇌 API   : ' + coreBase + '/saju · /llano (계산은 본사 서버에서만)',
         '     붙이는 곳 : 사이트의 </body> 바로 앞에 한 번만',
+        '     ※ 이 파일에는 사주·권리분석 계산 코드가 한 줄도 없습니다. window.LLANO_CORE 로',
+        '       본사 서버에서 계산한 결과만 받아 그립니다.',
         '     ※ 허용 도메인 밖에서 열리거나 코드가 바뀌면 그 자리에서 잠기고, 암호키는',
         '       본사 사령실에서 영구 폐기됩니다(정식 도메인에서도 다시 열리지 않습니다).',
+        '     ※ 모든 핵심 AI 두뇌는 사령실 서버에서 암호키로만 호출되므로, 소스 코드가 외부에',
+        '       유출되어도 무단 복제 및 단독 구동이 원천 불가합니다.',
         '     ═══════════════════════════════════════════════════════════════════ -->',
         '<style>',
         ':root{--llano-brand:' + th.brand + ';--llano-brand-2:' + th.brand2 + ';--llano-ink:' + th.ink + '}',
@@ -18747,10 +18753,11 @@ var BP = (function(){
         '  box-shadow:0 8px 18px -12px rgba(11,18,32,.6)}',
         '</style>',
         '<script>',
-        '/* LLANO LOCK v1 — 인증 · 도메인 잠금 · 변조 감지 · 자폭 보호 코드입니다. 고치면 폐기됩니다. */',
+        '/* LLANO LOCK v1 — 인증 · 도메인 잠금 · 변조 감지 · 자폭 + 두뇌 껍데기. 고치면 폐기됩니다.',
+        '   사주·권리분석 계산은 이 파일에 없습니다. LLANO_CORE 가 본사 /b2b/core/* 에서 받아옵니다. */',
         '(function(){',
         '  var L={sn:"' + (rec.sn || '') + '",key:"' + rec.key + '",hosts:["' + hosts.join('","') + '"],api:"' + VERIFY + '",client:' + JSON.stringify(rec.client || '') + ',',
-        '    theme:"' + (rec.theme || 'llano') + '",expires:"' + (rec.expiresAt || '') + '",badge:' + (useBadge !== false ? 'true' : 'false') + ',sig:"' + sig + '",ver:"1.0"};',
+        '    theme:"' + (rec.theme || 'llano') + '",expires:"' + (rec.expiresAt || '') + '",badge:' + (useBadge !== false ? 'true' : 'false') + ',sig:"' + sig + '",core:"' + coreBase + '",ver:"1.0"};',
         '  function h(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0;}return x.toString(36);}',
         '  function core(){return "llano-lock|v1|"+L.key+"|"+L.hosts.join(",");}',
         '  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}',
@@ -18790,17 +18797,49 @@ var BP = (function(){
         '    var t=Number(store("llano.lic.ok")||0);',
         '    if(t&&Date.now()-t>259200000){ui("본사 인증 서버에 3일 넘게 연결되지 않았습니다. 네트워크를 확인하거나 llano.co.kr 로 문의하세요.",false);}',
         '  });}',
+        '  function isDev(){var t=String(location.hostname||"").toLowerCase();return !t||t==="localhost"||/^127\\./.test(t)||location.protocol==="file:";}',
+        '  function coreCall(p,input){',
+        '    if(isDev())return Promise.reject(new Error("미리보기(localhost)에서는 두뇌를 호출하지 않습니다. 허용 도메인에서 시험하세요."));',
+        '    return fetch(L.core+p,{method:"POST",headers:{"Content-Type":"application/json","X-License-Key":L.key},',
+        '      body:JSON.stringify(input||{}),cache:"no-store",mode:"cors",credentials:"omit"})',
+        '      .then(function(r){return r.json().catch(function(){return{};}).then(function(d){',
+        '        if(r.status===401&&d&&d.action==="self_destruct"){burn(d.message||"두뇌 호출이 거부되었습니다.");}',
+        '        if(!r.ok||!d||d.ok!==true){var e=new Error((d&&(d.message||d.error))||("두뇌 호출 실패("+r.status+")"));e.status=r.status;e.data=d;throw e;}',
+        '        return d;});});',
+        '  }',
+        '  window.LLANO_CORE={',
+        '    saju:function(input){return coreCall("/saju",input);},',
+        '    llano:function(input){return coreCall("/llano",input);},',
+        '    key:function(){return mask(L.key);},',
+        '    endpoints:{saju:L.core+"/saju",llano:L.core+"/llano"},',
+        '    note:"모든 핵심 AI 두뇌는 사령실 서버에서 암호키로만 호출되므로, 소스 코드가 외부에 유출되어도 무단 복제 및 단독 구동이 원천 불가합니다."',
+        '  };',
         '  if(h(core())!==L.sig){check(true);burn("프로그램 코드가 수정되었습니다. 변조로 판단되어 영구 폐기했습니다.");return;}',
         '  if(store("llano.lic.burned")===L.key){burn("이미 폐기된 암호키입니다. 재발급이 필요합니다.");return;}',
         '  var T=String(location.hostname||"").toLowerCase().replace(/^www\\./,"");',
         '  if(!T||T==="localhost"||/^127\\./.test(T)||location.protocol==="file:"){badge();return;}',
         '  badge();check(false);setInterval(function(){check(false);},180000);',
-        '  window.LLANO_LOCK={key:L.key,client:L.client,verify:function(){return check(false);},status:function(){return document.getElementById("llanoLockOverlay")?"locked":"run";}};',
+        '  window.LLANO_LOCK={key:L.key,client:L.client,core:window.LLANO_CORE,verify:function(){return check(false);},status:function(){return document.getElementById("llanoLockOverlay")?"locked":"run";}};',
         '})();',
         '<\/script>',
         '<!-- ══════════════════════ /LLANO LOCK ══════════════════════ -->'
       ];
       return L.join('\n');
+    }
+
+    function buildApiGuide(rec){
+      return '모든 핵심 AI 두뇌는 사령실 서버에서 암호키로만 호출되므로, 소스 코드가 외부에 유출되어도 무단 복제 및 단독 구동이 원천 불가합니다.\n\n' +
+        '① 사주 — 만세력 · 대운 · 12운성 · 격국 · 용신 · 6대 고전 통변\n' +
+        'POST https://llano-api.djh22321.workers.dev/b2b/core/saju\n' +
+        '   headers: { "Content-Type": "application/json", "X-License-Key": "' + rec.key + '" }\n' +
+        '   body: { "birth": { "y": 1990, "m": 3, "d": 15, "h": 9, "mi": 30 }, "gender": "남" }\n\n' +
+        '② 라노 권리분석 · NPL 마진\n' +
+        'POST https://llano-api.djh22321.workers.dev/b2b/core/llano\n' +
+        '   headers: 위와 같음\n' +
+        '   body: { "mode": "auction", "appraisal": 300000000, "expectedBid": 180000000, "marketValue": 320000000, "seniorClaims": 120000000, "depositAssumed": 10000000, "costs": { "tax": 8000000, "fee": 3000000 } }\n\n' +
+        '· 고객사 페이지에는 UI 껍데기만 둡니다. window.LLANO_CORE.saju({...}) · window.LLANO_CORE.llano({...}) 로 호출하면 본사가 계산한 결과만 돌아옵니다.\n' +
+        '· 허용 도메인 밖에서 호출하거나 키가 폐기·잠금·만기면 401 + { ok:false, action:"self_destruct" } — 사주 풀이도 분석 결과도 나오지 않습니다.\n' +
+        '· 하루 호출 한도: ' + (rec.dailyLimit ? rec.dailyLimit + '회' : '기본 2,000회') + ' (사령실에서 조정) · 입력한 생년월일·금액은 서버에 저장하지 않습니다.';
     }
 
     function buildMessage(rec){
@@ -18815,6 +18854,11 @@ var BP = (function(){
         '1) 보내 드린 설치 스니펫을 사이트의 </body> 바로 앞에 한 번 붙여 넣고 저장합니다.\n' +
         '2) 사이트를 열면 자동으로 인증됩니다(허용된 도메인에서만).\n' +
         '3) 도메인을 바꾸실 때는 먼저 저희에게 알려 주세요.\n\n' +
+        '두뇌 API — 핵심 계산은 본사 서버에서만\n' +
+        '· 사주   POST ' + API + '/b2b/core/saju   (헤더 X-License-Key: 발급 키)\n' +
+        '· 라노   POST ' + API + '/b2b/core/llano\n' +
+        '· 페이지에는 계산 코드가 한 줄도 들어가지 않습니다. window.LLANO_CORE.saju({...}) · .llano({...}) 로 결과만 받아 그립니다.\n' +
+        '모든 핵심 AI 두뇌는 사령실 서버에서 암호키로만 호출되므로, 소스 코드가 외부에 유출되어도 무단 복제 및 단독 구동이 원천 불가합니다.\n\n' +
         '주의\n' +
         '· 허용 도메인이 아닌 곳에서 열거나 코드를 수정하면 그 즉시 잠기고 암호키가 영구 폐기됩니다. 폐기되면 정식 도메인에서도 다시 열리지 않아 재발급이 필요합니다.\n' +
         '· 암호키는 이 회사 1곳 전용입니다. 외부에 노출하지 마세요.\n' +
@@ -18860,7 +18904,8 @@ var BP = (function(){
           draw(q('#licIssueOut'), '🔑 No.' + (rec.no || '-') + ' · ' + rec.client + ' · ' + (rec.domains || []).join(', ') + ' 전용 암호키', '발급 완료 · ' + (rec.expiresAt || ''), [
             { id:'snip', label:'① 원클릭 설치 스니펫 (사이트 </body> 앞에 붙여 넣기)', soft:true, text: buildSnippet(rec, badgeOn) },
             { id:'msg', label:'② 고객사에 그대로 보낼 안내 문구', text: buildMessage(rec) },
-            { id:'key', label:'③ 일련번호 · 암호키', text: (rec.sn || '-') + '  ·  ' + rec.key }
+            { id:'key', label:'③ 일련번호 · 암호키', text: (rec.sn || '-') + '  ·  ' + rec.key },
+            { id:'api', label:'④ 두뇌 API — 핵심 계산은 본사 서버에서만', text: buildApiGuide(rec) }
           ]);
           try { q('#licIssueOut').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){}
           if ((d.duplicateDomains || []).length){
@@ -18911,7 +18956,7 @@ var BP = (function(){
         var meta = '<div class="m">일련번호 <b>' + esc(r.sn || '–') + '</b> · 암호키 <b>' + esc(r.key) + '</b></div>' +
           '<div class="m">허용 도메인 <b>' + esc((r.domains || []).join(' · ') || '–') + '</b>' + (r.themeLabel ? ' · ' + esc(r.themeLabel) : '') + '</div>' +
           '<div class="m">만기 <b>' + esc(r.expiresAt || '–') + '</b> · 최근 접근 <b>' + esc((r.lastSeen && r.lastSeen.host) || '아직 없음') +
-          (r.lastSeen && r.lastSeen.at ? ' (' + esc(whenKst(r.lastSeen.at)) + ')' : '') + '</b> · 인증 ' + esc(String(r.visits || 0)) + '회</div>' +
+          (r.lastSeen && r.lastSeen.at ? ' (' + esc(whenKst(r.lastSeen.at)) + ')' : '') + '</b> · 인증 ' + esc(String(r.visits || 0)) + '회' + (Number(r.coreCalls || 0) ? ' · 두뇌 ' + esc(String(r.coreCalls)) + '회' : '') + '</div>' +
           (r.status === 'revoked_selfdestruct'
             ? '<div class="m" style="color:#991B1B">폐기 사유 <b>' + esc(r.revokedReason === 'domain' ? '허용되지 않은 도메인' : r.revokedReason === 'tamper' ? '코드 변조' : (r.revokedReason || '원격 폐기')) +
               '</b> · 지점 <b>' + esc(r.revokedFrom || '–') + '</b> · ' + esc(whenKst(r.revokedAt)) + '</div>'
@@ -18980,7 +19025,8 @@ var BP = (function(){
       if (act === 'snippet' && rec){
         draw(q('#licIssueOut'), '📋 No.' + (rec.no || '-') + ' · ' + (rec.client || key) + ' 설치 스니펫', (rec.sn || '') + ' · 발급된 키로 다시 만든 스니펫', [
           { id:'snip2', label:'① 원클릭 설치 스니펫 (사이트 </body> 앞에 붙여 넣기)', soft:true, text: buildSnippet(rec, true) },
-          { id:'msg2', label:'② 고객사에 그대로 보낼 안내 문구', text: buildMessage(rec) }
+          { id:'msg2', label:'② 고객사에 그대로 보낼 안내 문구', text: buildMessage(rec) },
+          { id:'api2', label:'④ 두뇌 API — 핵심 계산은 본사 서버에서만', text: buildApiGuide(rec) }
         ]);
         try { q('#licIssueOut').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){}
         return;
