@@ -99,6 +99,12 @@
             '<span class="cpk-scan" aria-hidden="true"></span>' +
             '<span class="cpk-refl" aria-hidden="true"></span>' +
 
+            '<span class="cpk-scrim" id="cpkScrim" aria-hidden="true"></span>' +
+            '<button class="cpk-tab l" id="cpkTabL" type="button" data-side="L" aria-controls="cpkConsL" aria-expanded="false" aria-label="함교 콘솔 열기 · 메인 툴">' +
+              '<span class="gr" aria-hidden="true"></span><i class="dt"></i><i class="dt"></i><i class="dt"></i><span class="ch" aria-hidden="true">›</span></button>' +
+            '<button class="cpk-tab r" id="cpkTabR" type="button" data-side="R" aria-controls="cpkConsR" aria-expanded="false" aria-label="함교 콘솔 열기 · 권한·자산">' +
+              '<span class="gr" aria-hidden="true"></span><i class="dt"></i><i class="dt"></i><i class="dt"></i><span class="ch" aria-hidden="true">‹</span></button>' +
+
             '<div class="cpk-cons l" id="cpkConsL"><div class="chead">함교 콘솔 · 메인 툴</div></div>' +
             '<div class="cpk-cons r" id="cpkConsR"><div class="chead">함교 콘솔 · 권한·자산</div></div>' +
 
@@ -207,6 +213,15 @@
     }
     L.insertAdjacentHTML('beforeend', LEFT.map(tile).join(''));
     R.insertAdjacentHTML('beforeend', RIGHT.map(tile).join(''));
+    /* 서랍 손잡이 머리 — 누르면 스르륵 들어갑니다 */
+    [['L', L], ['R', R]].forEach(function (p) {
+      var h = p[1].querySelector('.chead');
+      if (!h) return;
+      var x = doc.createElement('button');
+      x.type = 'button'; x.className = 'chead-x'; x.setAttribute('data-cons-x', p[0]); x.setAttribute('aria-label', '콘솔 접기');
+      x.textContent = '✕';
+      h.appendChild(x);
+    });
     L.setAttribute('data-b', '1'); R.setAttribute('data-b', '1');
   }
   function syncCons() {
@@ -233,6 +248,87 @@
     var big = $('#cpkLogoBig');
     if (big) layerize(big);
     buildCons();
+    wireCons();
+  }
+
+  /* ── 3-2. 함교 콘솔 서랍 — 평소엔 벽면 홈으로, 누르거나 부르면 스르륵 ── */
+  var CONS = { L: false, R: false, autoL: false };
+  function consEl(side) { return $('#cpkCons' + side); }
+  function consOpen(side) { var e = consEl(side); return !!(e && e.getAttribute('data-open') === '1'); }
+  function wideScreen() { try { return window.matchMedia('(min-width:1181px)').matches; } catch (e) { return true; } }
+  function setCons(side, on, opt) {
+    var e = consEl(side), tab = $('#cpkTab' + side), glass = $('.cpk-glass');
+    if (!e) return;
+    opt = opt || {};
+    e.setAttribute('data-open', on ? '1' : '0');
+    e.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (tab) { tab.setAttribute('aria-expanded', on ? 'true' : 'false'); tab.classList.toggle('on', !!on); }
+    CONS[side] = !!on;
+    if (glass) glass.classList.toggle('cons-open', CONS.L || CONS.R);
+    doc.body.classList.toggle('cons-' + side.toLowerCase() + '-open', !!on);
+    if (opt.save !== false) {
+      try { var st = JSON.parse(localStorage.getItem('ceo.cons.v1') || '{}'); st[side] = on ? '1' : '0'; localStorage.setItem('ceo.cons.v1', JSON.stringify(st)); } catch (e2) {}
+    }
+  }
+  function toggleCons(side) {
+    var on = !consOpen(side);
+    if (on) setCons(side === 'L' ? 'R' : 'L', false, { save: false });
+    setCons(side, on);
+  }
+  function wireCons() {
+    if (!$('#cpkConsL') || $('#cpkConsL').getAttribute('data-w') === '1') return;
+    ['L', 'R'].forEach(function (s) { var e = consEl(s); if (e) e.setAttribute('data-w', '1'); });
+    var tl = $('#cpkTabL'), tr = $('#cpkTabR');
+    if (tl) tl.addEventListener('click', function (ev) { ev.stopPropagation(); toggleCons('L'); });
+    if (tr) tr.addEventListener('click', function (ev) { ev.stopPropagation(); toggleCons('R'); });
+    var sc = $('#cpkScrim');
+    if (sc) sc.addEventListener('click', function () { setCons('L', false, { save: false }); setCons('R', false, { save: false }); });
+    /* 창 안의 ✕ — 서랍을 닫습니다 */
+    doc.addEventListener('click', function (ev) {
+      var x = ev.target.closest ? ev.target.closest('[data-cons-x]') : null;
+      if (!x) return;
+      ev.stopPropagation(); ev.preventDefault();
+      setCons(x.getAttribute('data-cons-x'), false, { save: false });
+    }, true);
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && (CONS.L || CONS.R)) { setCons('L', false, { save: false }); setCons('R', false, { save: false }); }
+    });
+    /* 처음엔 벽면 홈에 쏙 들어가 있습니다 — 저장된 손버릇이 있으면 그대로 */
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem('ceo.cons.v1') || '{}'); } catch (e) {}
+    setCons('L', st.L === '1', { save: false });
+    setCons('R', st.R === '1', { save: false });
+    /* 비서를 부르면 — 넓은 화면에서는 왼쪽 콘솔이 스르륵 나오고 오른쪽은 비켜 줍니다 */
+    var was = doc.body.classList.contains('assistant-open') || doc.body.classList.contains('vs-open');
+    function sync() {
+      var on = doc.body.classList.contains('assistant-open') || doc.body.classList.contains('vs-open');
+      if (on === was) return;
+      was = on;
+      if (!wideScreen()) return;
+      if (on) {
+        if (!consOpen('L')) { setCons('L', true, { save: false }); CONS.autoL = true; }
+        if (consOpen('R')) setCons('R', false, { save: false });
+      } else if (CONS.autoL) {
+        setCons('L', false, { save: false }); CONS.autoL = false;
+      }
+    }
+    if (window.MutationObserver) {
+      try { new MutationObserver(sync).observe(doc.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+    }
+    window.addEventListener('resize', function () { setTimeout(sync, 60); });
+    window.CEO_CONS = { open: setCons, toggle: toggleCons, state: function () { return { L: CONS.L, R: CONS.R }; } };
+  }
+
+  /* 비서 누끼·영상을 미리 받아 두어, 부르는 즉시 그 자리에서 나타납니다 */
+  function preloadAssistant() {
+    try {
+      ['ceo_av_idle.png', 'ceo_av_talk.png'].forEach(function (f) { var im = new Image(); im.decoding = 'async'; im.src = './assets/assistant/' + f; });
+      var conn = navigator.connection || {};
+      if (conn.saveData) return;
+      ['ceo_av_idle.webm', 'ceo_av_talk.webm'].forEach(function (f) {
+        try { fetch('./assets/assistant/' + f, { cache: 'force-cache' }).catch(function () {}); } catch (e) {}
+      });
+    } catch (e) {}
   }
 
   /* 7일 차트의 실제 선(path)에서 7개 값을 꺼내 계기판 스파크로 */
@@ -646,16 +742,26 @@
     var state = 'idle', noAlpha = false;
 
     function draw(which) {
-      if (noAlpha) {
-        if (fb) fb.classList.add('on');
+      /* 누끼 첫 장면(PNG)을 먼저 보여 주고, 영상이 준비되면 그 위로 매끄럽게 넘깁니다 —
+         부르는 즉시 그 자리에 서 있도록 (2026-12-13 대표님 “부르면 매우 늦게 나와”). */
+      var v = which === 'talk' ? vt : vi;
+      var ready = false;
+      try { ready = !!(v && v.readyState >= 2 && v.videoWidth > 0); } catch (e) { ready = false; }
+      if (noAlpha || !ready) {
+        if (fb) {
+          var src = which === 'talk' ? './assets/assistant/ceo_av_talk.png' : './assets/assistant/ceo_av_idle.png';
+          if (fb.getAttribute('src') !== src) fb.setAttribute('src', src);
+          fb.classList.add('on');
+        }
         vi.classList.remove('on'); vt.classList.remove('on');
         try { vi.pause(); vt.pause(); } catch (e) {}
         return;
       }
       var on = which === 'talk';
+      if (fb) fb.classList.remove('on');
       vt.classList.toggle('on', on);
       vi.classList.toggle('on', !on);
-      try { var v = on ? vt : vi; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
       try { var o = on ? vi : vt; o.pause(); } catch (e) {}
     }
     function set(s) {
@@ -682,6 +788,11 @@
     function fail() { if (!noAlpha) { noAlpha = true; draw(state); } }
     if (vi) vi.addEventListener('error', fail);
     if (vt) vt.addEventListener('error', fail);
+    /* 영상이 준비되는 대로 첫 장면 → 실제 영상으로 바꿔 끼웁니다 */
+    function warm() { try { draw(state); } catch (e) {} }
+    if (vi) { vi.addEventListener('loadeddata', warm); vi.addEventListener('canplay', warm); }
+    if (vt) { vt.addEventListener('loadeddata', warm); vt.addEventListener('canplay', warm); }
+    try { if (vi) { vi.load(); } if (vt) { vt.load(); } } catch (e) {}
     setTimeout(function () { try { if (!vi || vi.readyState < 2 || !vi.videoWidth) fail(); } catch (e) { fail(); } }, 4000);
     draw('idle');
     /* 부르지 않았는데 계속 돌지 않도록 — 2.5초 뒤 한 번 멈춥니다 (부르면 다시 재생) */
@@ -720,10 +831,12 @@
         if (mob && open) {
           var g = glass.getBoundingClientRect(), p = panel.getBoundingClientRect();
           /* 로고 띠(위 54px)는 가리지 않고, 음성 창 위 빈자리에만 */
-          var avail = Math.round(p.top - g.top - 62);
-          box.style.height = Math.max(96, Math.min(238, avail)) + 'px';
+          var avail = Math.round(p.top - g.top - 34);
+          var h = Math.max(112, Math.min(252, avail));
+          box.style.height = h + 'px';
+          box.style.width = Math.round(h * 0.4375) + 'px';
           box.style.bottom = Math.round(g.bottom - p.top + 6) + 'px';
-        } else { box.style.height = ''; box.style.bottom = ''; }
+        } else { box.style.height = ''; box.style.bottom = ''; box.style.width = ''; }
       } catch (e) {}
     }
     window.addEventListener('resize', place);
@@ -767,6 +880,7 @@
     buildTabs();
     mountHero();
     wireHero();
+    preloadAssistant();
     startVideo();
     assistAV();
     wireOrgDock();

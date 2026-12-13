@@ -5073,7 +5073,10 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 @media(max-width:760px){ .pkbtn .pk-tx b{font-size:13px} .pkbtn .pk-tx i{max-width:170px} }
 @media(max-width:480px){ #btnPk.pkicon{display:none} }
 </style>
-<link rel="stylesheet" href="./cockpit.css?v13">
+<link rel="stylesheet" href="./cockpit.css?v14">
+<!-- 2026-12-13 함교 비서 — 누끼 첫 장면을 미리 받아 두어 부르는 즉시 나타납니다 -->
+<link rel="preload" as="image" href="./assets/assistant/ceo_av_idle.png">
+<link rel="preload" as="image" href="./assets/assistant/ceo_av_talk.png">
 </head>
 <body data-cpktheme="ocean" data-accent="mint">
 <noscript><p style="padding:24px;font-family:sans-serif">이 관제실을 열려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -5216,16 +5219,16 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>
 
-  <button class="vbottom" id="btnVoiceBottom" data-act="brainhud" type="button" aria-label="AI 통제 두뇌 열기 · 자연아 부르기">
-    <span class="vb-ic">🧠</span>
-    <span class="vb-tx"><b>자연아 부르기</b><i>AI 통제 두뇌가 열립니다 · 말로 시키세요</i></span>
+  <button class="vbottom" id="btnVoiceBottom" data-act="voice" type="button" aria-label="자연아 부르기 · 비서 자연이 나옵니다">
+    <span class="vb-ic">🌿</span>
+    <span class="vb-tx"><b>자연아 부르기</b><i>비서 자연이 나옵니다 · 말로 시키세요</i></span>
     <span class="vb-dot" aria-hidden="true"></span>
     <span class="vb-go">말하기</span>
   </button>
 
   <!-- PC — 부르는 곳 하나 (오른쪽 아래 작은 알약). “자연아”라고 말해도 열립니다. -->
-  <button class="assist-fab" id="assistFab" data-act="brainhud" type="button" aria-label="AI 통제 두뇌 열기 · 자연아 부르기"
-          title="AI 통제 두뇌 · “자연아”라고 말해도 열립니다">
+  <button class="assist-fab" id="assistFab" data-act="voice" type="button" aria-label="자연아 부르기 · 비서 자연이 나옵니다"
+          title="자연 부르기 · “자연아”라고 말해도 나옵니다">
     <span class="af-ava" aria-hidden="true"><img id="afAva" src="../studio/img/cut_female.png" alt=""></span>
     <span class="af-tx"><b>자연아</b><i>부르기</i></span>
     <span class="af-dot" aria-hidden="true"></span>
@@ -6966,7 +6969,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         <div class="agrp">
           <h4>🧪 다른 3사 테스트 0원</h4>
           <div class="f ftline"><label>다른 3사 테스트 0원<em>라노·명운사주·라노마켓 관리자 테스트만</em></label><button class="sw" data-aft="freeTest" type="button" role="switch" aria-checked="false"><i></i></button></div>
-          <p class="anote">관제실 비서는 이 스위치와 상관없이 <b>항상 성우 '미리'</b> 목소리로 답합니다. 이 스위치를 켜면 라노·명운사주·라노마켓에 관리자(대표님)로 들어온 테스트 화면만 0원 브라우저 음성으로 시험하고, 일반·유료 손님에게는 그대로 일레븐랩스 성우 목소리가 나갑니다.</p>
+          <p class="anote">관제실 비서는 이 스위치와 상관없이 <b>항상 성우 '유나'</b> 목소리로 답합니다. 이 스위치를 켜면 라노·명운사주·라노마켓에 관리자(대표님)로 들어온 테스트 화면만 0원 브라우저 음성으로 시험하고, 일반·유료 손님에게는 그대로 일레븐랩스 성우 목소리가 나갑니다.</p>
         </div>
         <div class="agrp">
           <h4>3사 운영 스위치</h4>
@@ -7106,9 +7109,9 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       <div data-apanel="avatar" hidden>
         <div class="agrp" id="ftBox">
           <h4>🧪 다른 3사 테스트 0원 (라노·명운사주·라노마켓)</h4>
-          <div class="f"><label>관제실 비서는 항상 성우 '미리'<em>다른 3사 테스트만 0원 절약</em></label>
+          <div class="f"><label>관제실 비서는 항상 성우 '유나'<em>다른 3사 테스트만 0원 절약</em></label>
             <button class="sw" data-aft="freeTest" type="button" role="switch" aria-checked="false"><i></i></button></div>
-          <p class="anote">이 스위치는 라노·명운사주·라노마켓에 관리자(대표님)로 들어온 테스트 화면에만 적용됩니다. 관제실 비서는 켜져 있어도 항상 일레븐랩스 성우 '미리' 목소리로 답하고, 일반·유료 손님도 그대로 실제 성우 목소리입니다.</p>
+          <p class="anote">이 스위치는 라노·명운사주·라노마켓에 관리자(대표님)로 들어온 테스트 화면에만 적용됩니다. 관제실 비서는 켜져 있어도 항상 일레븐랩스 성우 '유나' 목소리로 답하고, 일반·유료 손님도 그대로 실제 성우 목소리입니다.</p>
           <p class="anote" id="ftNote">서버 상태 확인 중…</p>
         </div>
         <div class="agrp">
@@ -7119,7 +7122,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
             <div class="avprev-tx">
               <b id="avPrevName">서지윤</b>
               <span id="avPrevTag">여성 · 상가·권리분석</span>
-              <span class="avprev-vc" id="avPrevVoice">목소리 · 미리</span>
+              <span class="avprev-vc" id="avPrevVoice">목소리 · 유나</span>
               <button class="btn avplay" id="avListen" type="button">🔊 목소리 듣기</button>
             </div>
           </div>
@@ -7169,7 +7172,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
   <div class="vs-head">
     <span class="vs-dot" aria-hidden="true"></span>
     <b>자연 <em>JAYEON</em></b>
-    <span class="vs-who" id="vsWho">서지윤 · 미리</span>
+    <span class="vs-who" id="vsWho">자연 · 유나</span>
     <span class="vs-st" id="vState">연결 중…</span>
     <span class="vs-hb">
       <button id="vsMin" type="button" aria-label="접어 두기" title="접어 두기 (음악·업무는 계속)">—</button>
@@ -11385,7 +11388,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 
   /* ══════════ 🧪 대체 음성(0원) — 2026-12-13 관제실과 분리 ══════════
      대표님 지시(2026-12-13): “관제실만 항상 성우 '미리', 다른 3사 테스트는 0원 분리.”
-     · 관제실 비서는 서버 freeTest 스위치가 켜져 있어도 **항상 일레븐랩스 성우 '미리'**(/ai/tts-el)로
+     · 관제실 비서는 서버 freeTest 스위치가 켜져 있어도 **항상 일레븐랩스 성우 '유나'**(/ai/tts-el)로
        말합니다. 소리는 sayVoice() 한 곳에서만 나가고, 여기서 freeTest 를 보지 않습니다.
      · 서버 freeTest 스위치(🧪 다른 3사 테스트 0원)는 라노·명운사주·라노마켓에 **관리자로 들어온
        테스트 화면에만** 적용됩니다. 일반·유료 손님은 스위치와 상관없이 실제 성우 목소리입니다.
@@ -11879,9 +11882,21 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
         s.pumping = false; s.fails = 0;
         if (gen !== s.gen || !s.on) return;      /* 창을 닫았거나 마이크를 껐으면 늦게 온 답은 버립니다 */
         if (txt){
-          try { vSetStatus('conn', '생각하고 있어요…', '알아들었어요'); } catch (e){}
           var said = txt;
           try { said = voiceNorm(txt) || txt; } catch (e){}
+          /* 🚪 2026-12-13 대표님 지시 — “들어가 있어”는 서버 왕복을 기다리지 않고 그 자리에서 즉시 물러납니다 */
+          try {
+            if (ceoHideIntent(said)){
+              try { vLog('me', said); } catch (e0){}
+              try { if (window.EL) window.EL.stop(); } catch (e1){}
+              try { EL.stop(); } catch (e2){}
+              try { collapseAssistant(true); } catch (e3){}
+              try { runTool('hide_assistant', {}); } catch (e4){}
+              pumpQueue();
+              return;
+            }
+          } catch (e5){}
+          try { vSetStatus('conn', '생각하고 있어요…', '알아들었어요'); } catch (e){}
           try { FT.voiceAsk(said); } catch (e){}
         } else if (s.on){
           try { vSetStatus('lis', '못 들었어요', '한 번 더 말씀해 주세요'); } catch (e){}
@@ -12048,7 +12063,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
       try { if (ACC.alive()) vSetStatus('lis', '듣고 있어요…', '말씀하세요 · 다 말하면 바로 알아듣습니다'); } catch (e){}
       if (done) done();
     }
-    /* 2026-12-13 — 관제실 비서는 4사 공통 freeTest 스위치와 무관하게 항상 성우 '미리'(/ai/tts-el)입니다.
+    /* 2026-12-13 — 관제실 비서는 4사 공통 freeTest 스위치와 무관하게 항상 성우 '유나'(/ai/tts-el)입니다.
        성우가 한 마디도 못 냈을 때만(예산 소진·망 장애) 브라우저 음성으로 대신 읽어 줍니다. */
     var el = window.CEO_TTS;
     if (!(el && el.usable && el.usable())){
@@ -12274,14 +12289,14 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
   }
 
   /* ═══════════════ 일레븐랩스 성우 목소리 (2026-12-11) ═══════════════
-     관제실 비서 '자연' 이 말할 때 OpenAI 기계음 대신 **미리(여성) 성우** 목소리로.
+     관제실 비서 '자연' 이 말할 때 OpenAI 기계음 대신 **유나(여성) 성우** 목소리로.
      · llano-api /ai/tts-el · 음성 인식·도구·컨텍스트는 그대로
      · 월 글자 예산 보호: 실패 2번이면 기존 음성으로 폴백 */
   var EL = (function () {
     var s = { on:true, gen:false, fails:0, until:0, buf:'', queue:[], pumping:false,
               actx:null, an:null, cur:null, buf8:null, onFail:null, onStart:null, doneCb:null,
-              gender:'female', voice:'miri' };
-    function usable(){ return !!s.on && Date.now() >= s.until; }   /* freeTest 와 무관 — 관제실은 항상 성우 '미리' */
+              gender:'female', voice:'yuna' };
+    function usable(){ return !!s.on && Date.now() >= s.until; }   /* freeTest 와 무관 — 관제실은 항상 성우 '유나' */
     function ctx(){
       if (s.actx) return s.actx;
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -13074,6 +13089,7 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
     V.dc = null; V.pc = null; V.mic = null;
     expandAssistant(true);
   }
+  try { window.__ceoOpenVoice = openVoice; } catch (e){}
   /* 헤더·차량 타일·하단 버튼 모두 data-act="voice" 하나로 열립니다 (중복 호출 방지) */
 
   /* ══════════ 앱 설치 ══════════ */
@@ -17897,7 +17913,7 @@ var BP = (function(){
      · 서버 /ai/assistant-config 이 5명(서지윤·하은·수아·김도현·민준)과 사이트별 선택을 보관합니다.
      · 적용을 누르면 서버에 저장되고, 관제실 비서는 새 인물·목소리로 바로 바뀝니다. */
   var AIAV_FALLBACK = [
-    { id:'jiyoon', name:'서지윤', tag:'여성 · 상가·권리분석', gender:'female', voice:'miri', voiceName:'미리',
+    { id:'jiyoon', name:'서지윤', tag:'여성 · 상가·권리분석', gender:'female', voice:'yuna', voiceName:'유나',
       faceUrl:'../studio/img/face_female.jpg', videoUrl:'../studio/img/cut_female.webm', posterUrl:'../studio/img/cut_female.png' },
     { id:'haeun', name:'하은', tag:'여성 · 밝고 상냥한 기상캐스터', gender:'female', voice:'sera', voiceName:'세라',
       faceUrl:'../studio/img/face_caster_f1.jpg', videoUrl:'../studio/img/cut_caster_f1.webm', posterUrl:'../studio/img/cut_caster_f1.png' },
@@ -18234,7 +18250,7 @@ var BP = (function(){
      · 대표 호출어는 “자연아”. 음성인식이 “자연화·자여나·자현아·자연야·자연이”로 적어도 같이 알아듣습니다.
      · 지금 고른 AI 비서 이름(서지윤·지윤·김도현·도현·하은·수아·민준)과 “비서야”도 호출어입니다.
      · 호출어 뒤에 명령을 붙여 말하면(“자연아, 음악 틀어줘”) 창이 나타나면서 그 명령을 바로 실행합니다. */
-  var WAKE_STRONG = ['자연아','자연화','자여나','자현아','자연야','자연이','비서야','비서아','나와봐','일어나'];
+  var WAKE_STRONG = ['자연아','자연화','자여나','자현아','자연야','자연이','졸리야','졸리','비서야','비서아','나와봐','나와','일어나'];
   function wakeNames(){
     var out = WAKE_STRONG.slice();
     try {
@@ -18349,7 +18365,8 @@ var BP = (function(){
     var flag = false;
     try { flag = localStorage.getItem('ceo.wake.v1') !== '0'; } catch (e){}
     if (!flag) return;
-    setTimeout(function(){ if (authed && !V.on && !ASS.open && !WAKE.on) wakeStart(); }, 700);
+    /* 접은 직후에도 “자연아” 한마디에 바로 다시 나오도록 — 0.12초 만에 호출어 대기 복귀 */
+    setTimeout(function(){ if (authed && !V.on && !ASS.open && !WAKE.on) wakeStart(); }, 120);
   }
 
   /* 말할 때 음량에 맞춰 인물이 살아 움직이게 (Realtime 오디오 분석) */
@@ -20593,6 +20610,22 @@ var BP = (function(){
   })();
 })();
 </script>
-<script src="./cockpit.js?v13" defer></script>
+<script src="./cockpit.js?v14" defer></script>
+<script src="./cockpit-space.js?v1" defer></script>
+<script>
+/* 2026-12-13 대표님 제보 — “자연아 부르기”를 누르면 세이지 상황실로 넘어가 버림.
+   부르는 버튼은 오직 비서(자연)만 부릅니다. 상황실(두뇌 HUD)은 헤더의 🧠 버튼 하나로만 엽니다. */
+(function(){
+  function grab(id){
+    var b = document.getElementById(id); if (!b) return;
+    b.setAttribute('data-act', 'voice');
+    b.addEventListener('click', function(ev){
+      ev.stopPropagation(); ev.preventDefault();
+      try { window.__ceoOpenVoice ? window.__ceoOpenVoice() : document.getElementById('btnVoiceTop').click(); } catch (e){}
+    }, true);
+  }
+  ['cpkMic','btnVoiceBottom','assistFab'].forEach(grab);
+})();
+</script>
 </body>
 </html>

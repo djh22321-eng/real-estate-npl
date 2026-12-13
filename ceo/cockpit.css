@@ -268,14 +268,22 @@ html.cpk .cpk-refl{position:absolute;inset:0;pointer-events:none;opacity:.4;mix-
              linear-gradient(74deg,transparent 62%,rgba(255,255,255,.09) 63% 66%,transparent 66%)}
 
 /* 함교 콘솔 — 창 좌·우 3D 타일 기둥 (24인치 이상 넓은 화면에서만) */
+/* 2026-12-13 대표님 지시 — 평소엔 함교 벽면 홈으로 쏙 들어가 있고, 탭을 누르거나 부르면 스르륵 나오는 3D 서랍 */
 html.cpk .cpk-cons{
   position:absolute;top:14px;bottom:100px;width:240px;z-index:22;display:flex;flex-direction:column;gap:5px;padding:8px;overflow:hidden;
   border-radius:16px;background:linear-gradient(165deg,rgba(32,50,60,.9),rgba(7,19,25,.94) 60%,rgba(4,12,17,.96));
   box-shadow:0 0 0 1.4px #03080B,0 0 0 3px rgba(34,52,62,.85),inset 0 2px 0 rgba(143,198,216,.28),0 18px 40px -24px #000;
-  transform:perspective(1400px) rotateY(9deg);transform-origin:left center;
+  --tx:0px;
+  transform:translateX(var(--tx)) perspective(1400px) rotateY(9deg);transform-origin:left center;
+  transition:transform .58s cubic-bezier(.22,.9,.26,1),opacity .34s ease,visibility 0s;
+  will-change:transform,opacity;
 }
-html.cpk .cpk-cons.r{left:auto;right:12px;transform:perspective(1400px) rotateY(-9deg);transform-origin:right center}
-html.cpk .cpk-cons.l{left:12px}
+html.cpk .cpk-cons.r{left:auto;right:12px;transform:translateX(var(--tx)) perspective(1400px) rotateY(-9deg);transform-origin:right center}
+html.cpk .cpk-cons.l{left:12px;--tx:calc(-100% - 26px)}
+html.cpk .cpk-cons.r{--tx:calc(100% + 26px)}
+html.cpk .cpk-cons[data-open="1"]{--tx:0px}
+html.cpk .cpk-cons:not([data-open="1"]){opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .58s cubic-bezier(.22,.9,.26,1),opacity .34s ease,visibility 0s linear .58s}
 html.cpk .cpk-cons .chead{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:1px;color:#8EE6FF;
   padding:0 2px;white-space:nowrap;text-shadow:0 0 10px rgba(56,215,255,.5)}
 html.cpk .cpk-cons .chead:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#2C7E96,transparent)}
@@ -293,7 +301,18 @@ html.cpk .cpk-ct .n{margin-left:auto;flex:none;font-size:9px;font-weight:900;col
 html.cpk .cpk-ct.gold .ic{background:linear-gradient(160deg,#6B5220,#3B2A0B 55%,#221706);box-shadow:0 3px 0 #1A1204,inset 0 2px 0 rgba(255,233,174,.45)}
 html.cpk .cpk-ct.gold{box-shadow:0 4px 0 #02101A,0 8px 12px -6px #000,0 0 0 1.2px #C9A24B,inset 0 2px 0 rgba(255,240,192,.35)}
 html.cpk .cpk-ct.gold i{color:#FFD98B}
-@media(max-width:1180px){ html.cpk .cpk-cons{display:none} }
+/* 좁은 화면 — 함교 벽에서 스르륵 나오는 오버레이 서랍 (겹침 없이 한 번에 하나) */
+@media(max-width:1180px){
+  html.cpk .cpk-cons{display:flex;top:96px;bottom:8px;width:min(272px,78%);z-index:34;overflow-y:auto;overflow-x:hidden;
+    border-radius:15px;padding:7px;gap:4px}
+  html.cpk .cpk-cons.l{left:7px;--tx:calc(-100% - 18px)}
+  html.cpk .cpk-cons.r{right:7px;--tx:calc(100% + 18px)}
+  html.cpk .cpk-cons[data-open="1"]{--tx:0px}
+  html.cpk .cpk-cons .cpk-ct{min-height:46px}
+  html.cpk .cpk-scrim{position:absolute;inset:0;z-index:33;background:rgba(1,7,12,.5);opacity:0;pointer-events:none;
+    transition:opacity .34s ease;border-radius:inherit}
+  html.cpk .cpk-glass.cons-open .cpk-scrim{opacity:1;pointer-events:auto}
+}
 
 /* 3D LLANO 로고 */
 html.cpk .cpk-logo{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:404px;height:88px;z-index:26;perspective:900px}
@@ -1179,3 +1198,94 @@ html.cpk body.assistant-open #vs3d,html.cpk body.vs-open #vs3d{display:none}
 }
 @media(max-width:640px){ html.cpk .cpk-assist{right:2px;bottom:66px;width:86px;height:197px} }
 @media(max-width:480px){ html.cpk .cpk-assist{right:2px;width:80px;height:183px} }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-13 v14 — 대표님 지시 묶음
+   ① 함교 창밖 1인칭 우주 항해(지구·달·태양·행성·별빛) 레이어
+   ② 좌·우 콘솔 3D 서랍 — 벽면 홈 손잡이만 두고, 누르거나 부르면 스르륵
+   ③ 부르면 그 자리에 서는 전신 비서(모바일 크기·z-index 보강)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 창밖 우주 항해 — 두뇌·로고·버튼·비서보다 항상 뒤 */
+html.cpk .cockpit-space{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;
+  transition:opacity .5s ease}
+html.cpk .cockpit-space canvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%}
+html.cpk .cockpit-space .cpk-space-bg{filter:saturate(1.05)}
+html.cpk .cockpit-space .cpk-space-cv{filter:drop-shadow(0 0 1px rgba(160,220,255,.25))}
+
+/* ② 함교 벽면 홈 + 콘솔 손잡이 */
+html.cpk .cpk-tab{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:176px;z-index:21;
+  border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#9FE8FF;-webkit-tap-highlight-color:transparent;transition:opacity .3s ease}
+html.cpk .cpk-tab.l{left:2px}
+html.cpk .cpk-tab.r{right:2px}
+html.cpk .cpk-tab:before{content:'';position:absolute;top:-104px;bottom:-104px;width:9px;border-radius:6px;
+  background:linear-gradient(180deg,transparent,rgba(8,24,32,.66) 14%,rgba(3,10,15,.88) 50%,rgba(8,24,32,.66) 86%,transparent);
+  box-shadow:inset 0 0 0 1px rgba(124,232,255,.09),inset 0 0 12px rgba(0,0,0,.9)}
+html.cpk .cpk-tab .gr{position:absolute;inset:8px 3px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(18,44,55,.78),rgba(5,16,22,.9) 62%,rgba(3,11,16,.94));
+  box-shadow:0 0 0 1px rgba(124,232,255,.20),inset 0 1px 0 rgba(190,240,255,.22),0 10px 20px -14px #000;
+  transition:box-shadow .3s ease,background .3s ease}
+html.cpk .cpk-tab:hover .gr,html.cpk .cpk-tab:focus-visible .gr{
+  box-shadow:0 0 0 1px rgba(140,238,255,.6),inset 0 1px 0 rgba(210,248,255,.5),0 0 24px -6px rgba(80,220,255,.75)}
+html.cpk .cpk-tab .dt{position:relative;z-index:2;width:4px;height:4px;border-radius:50%;margin:2.5px 0;
+  background:rgba(159,232,255,.8);box-shadow:0 0 6px rgba(124,232,255,.85)}
+html.cpk .cpk-tab .ch{position:absolute;z-index:2;bottom:9px;left:50%;transform:translateX(-50%);
+  font-size:12px;font-weight:900;line-height:1;color:#9FE8FF;text-shadow:0 0 8px rgba(90,220,255,.8)}
+html.cpk .cpk-tab.on{opacity:0;pointer-events:none}
+@media(max-width:1180px){
+  html.cpk .cpk-tab{width:30px;height:132px}
+  html.cpk .cpk-tab .dt{margin:3px 0}
+}
+
+/* 서랍 두께 — 금빛 테두리·베벨·입체 그림자 */
+html.cpk .cpk-cons{
+  background:linear-gradient(165deg,rgba(40,62,72,.97),rgba(8,23,30,.98) 58%,rgba(3,11,16,.99));
+  box-shadow:
+    0 0 0 1.4px #02070A,
+    0 0 0 3.2px rgba(42,64,74,.95),
+    0 0 0 4.4px rgba(201,162,75,.30),
+    inset 0 2px 0 rgba(172,224,240,.34),
+    inset 0 -4px 0 rgba(0,0,0,.62),
+    inset 12px 0 22px -14px rgba(0,0,0,.9),
+    0 24px 48px -22px #000;
+}
+html.cpk .cpk-cons:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,.07),transparent 9%,transparent 91%,rgba(0,0,0,.42));
+  box-shadow:inset 0 0 0 1px rgba(255,226,170,.14),inset 0 0 34px rgba(0,0,0,.42)}
+html.cpk .cpk-cons .chead{position:relative;z-index:3}
+html.cpk .cpk-cons .chead-x{margin-left:4px;order:2;flex:none;width:18px;height:18px;border:0;border-radius:6px;cursor:pointer;
+  font:inherit;font-size:10px;font-weight:900;line-height:1;color:#BFEFFF;
+  background:linear-gradient(180deg,#123744,#071D26);box-shadow:0 0 0 1px rgba(90,190,220,.55)}
+html.cpk .cpk-cons .chead-x:active{transform:translateY(1px)}
+html.cpk .cpk-cons .chead:after{order:1}
+
+/* 비서가 나오면 오른쪽 콘솔은 비켜 — 겹침 없이 */
+html.cpk .cpk-assist{z-index:30}
+html.cpk body.cons-r-open .cpk-assist{left:auto;right:268px}
+@media(max-width:1180px){
+  html.cpk body.cons-r-open .cpk-assist{opacity:0;visibility:hidden}
+}
+
+/* ③ 모바일 비서 — 유리창 오른쪽에 선명하게(120px대) */
+@media(max-width:900px){
+  html.cpk .cpk-assist{right:4px;bottom:74px;width:120px;height:274px;z-index:30}
+}
+@media(max-width:640px){
+  html.cpk .cpk-assist{right:3px;bottom:72px;width:120px;height:274px}
+}
+@media(max-width:480px){
+  html.cpk .cpk-assist{right:2px;width:118px;height:270px}
+}
+
+/* 서랍은 아치 곡선 아래에서 시작 — 손잡이 머리글자가 잘리지 않게 */
+@media(min-width:1181px){
+  html.cpk .cpk-cons{top:118px;bottom:96px}
+  html.cpk .cpk-cons .cpk-ct{min-height:46px}
+}
+/* 폰에서 비서를 부르면 음성 창을 납작하게 — 함교에 설 자리를 비워 줍니다 */
+@media(max-width:900px){
+  html.cpk body.assistant-open .vstudio .vs-quick{display:none}
+  html.cpk body.assistant-open .vstudio .vlog{max-height:80px}
+  html.cpk body.assistant-open .vstudio .vs-sugg{display:none}
+}
