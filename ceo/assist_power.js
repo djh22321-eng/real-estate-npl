@@ -30,7 +30,7 @@
   function paintLabels(on) {
     var vb = document.getElementById('btnVoiceBottom');
     if (vb) {
-      label(vb.querySelector('.vb-tx b'), on ? '자연아 부르기' : '🔇 비서 OFF (꺼짐)');
+      label(vb.querySelector('.vb-tx b'), on ? '자연아 부르기' : '비서 OFF (꺼짐)');
       label(vb.querySelector('.vb-tx i'), on ? '비서 자연이 나옵니다 · 말로 시키세요' : '눌러서 비서 켜기 · 누르면 바로 켜집니다');
       var ic = vb.querySelector('.vb-ic'); if (ic) ic.textContent = on ? '🌿' : '🔇';
       var go = vb.querySelector('.vb-go'); if (go) go.textContent = on ? '말하기' : '켜기';
