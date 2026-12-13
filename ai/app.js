@@ -762,6 +762,8 @@
     img.style.transform = 'translate(' + LB.x.toFixed(1) + 'px,' + LB.y.toFixed(1) + 'px) scale(' + LB.scale.toFixed(3) + ')';
     var st = $('#lbStage');
     if (st) { if (LB.scale > 1.02) st.classList.add('zoomed'); else st.classList.remove('zoomed'); }
+    var zb = $('#lbZoom');
+    if (zb) zb.textContent = LB.scale > 1.02 ? '🔎 원래대로' : '🔍 확대';
   }
   function lbReset() { LB.scale = 1; LB.x = 0; LB.y = 0; lbApply(); var st = $('#lbStage'); if (st) st.classList.remove('drag'); }
   function openLightbox(src, prompt) {
@@ -799,6 +801,8 @@
     if (!box) return;
     var stage = $('#lbStage');
     $('#lbClose').addEventListener('click', closeLightbox);
+    var zb = $('#lbZoom');
+    if (zb) zb.addEventListener('click', function () { lbToggleZoom(null, null); });
     $('#lbSave').addEventListener('click', function () {
       if (LB.src) downloadSrc(LB.src);
     });
@@ -839,13 +843,15 @@
     stage.addEventListener('touchend', function (e) {
       stage.classList.remove('drag');
       if (e.touches.length > 0) return;
-      if (!LB.moved && e.changedTouches.length === 1) {
-        var now = Date.now();
-        if (now - LB.lastTap < 320) {
-          lbToggleZoom(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-          LB.lastTap = 0;
-        } else LB.lastTap = now;
-      }
+    });
+    /* 손가락 두 번 탭 — pointerup 으로 받습니다(터치·펜). 확대 버튼과 같은 동작. */
+    stage.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'mouse') return;
+      var now = Date.now();
+      if (now - LB.lastTap < 340) {
+        lbToggleZoom(e.clientX, e.clientY);
+        LB.lastTap = 0;
+      } else LB.lastTap = now;
     });
   })();
 
