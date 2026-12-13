@@ -24,7 +24,9 @@
     c: { data: null, loading: false, err: '' },     /* 코인 레이더 */
     s: { data: null, loading: false, err: '' },     /* 장전 유망주 */
     view: 'upbit',                                  /* 거래소 화면: upbit·bithumb·daishin_kr·daishin_us */
-    viewSym: 'BTC'                                  /* 코인 차트 종목 */
+    viewSym: 'BTC',                                 /* 코인 차트 종목 */
+    viewKr: '005930',                               /* 국내 차트 종목 */
+    viewUs: 'NASDAQ:NVDA'                           /* 해외 차트 종목 */
   };
   var ROOT = null;
 
@@ -183,7 +185,7 @@
       }
     }
     var cb = $('idkCopy');
-    if (cb) cb.textContent = tab === 'crypto' ? '📋 코인 레이더 복사' : (tab === 'stocks' ? '📋 장전 브리핑 복사' : '📋 데일리 브리핑 복사');
+    if (cb) cb.textContent = (tab === 'crypto' || tab === 'view') ? '📋 코인 레이더 복사' : (tab === 'stocks' ? '📋 장전 브리핑 복사' : '📋 데일리 브리핑 복사');
     var body = $('idkBody');
     if (body) body.scrollTop = 0;
     if (tab === 'crypto' && !S.c.data) loadScan('crypto', false);
@@ -299,7 +301,7 @@
 
   function copyBrief() {
     var txt = '', label = '브리핑';
-    if (S.tab === 'crypto') { txt = (S.c.data && S.c.data.brief) || ''; label = '코인 레이더'; }
+    if (S.tab === 'crypto' || S.tab === 'view') { txt = (S.c.data && S.c.data.brief) || ''; label = '코인 레이더'; }
     else if (S.tab === 'stocks') { txt = (S.s.data && S.s.data.brief) || ''; label = '장전 브리핑'; }
     else { txt = (S.data && S.data.briefing) || ''; label = '데일리 브리핑'; }
     if (!txt) { toast('아직 ' + label + '이 없습니다'); return; }
@@ -706,10 +708,20 @@
   var EX = {
     upbit:       { label: '🪙 업비트',        ex: 'UPBIT',   order: 'https://upbit.com/exchange?code=CRIX.UPBIT.KRW-', coin: true },
     bithumb:     { label: '🪙 빗썸',          ex: 'BITHUMB', order: 'https://www.bithumb.com/react/trade/order/KRW-', coin: true },
-    daishin_kr:  { label: '📈 대신증권 국내', site: 'https://www.daishin.com/', order: 'https://www.daishin.com/' },
-    daishin_us:  { label: '🇺🇸 대신증권 해외', tv: 'NASDAQ:NVDA', order: 'https://www.daishin.com/', note: '나스닥·뉴욕 대표주 실시간 차트' }
+    daishin_kr:  { label: '📈 대신증권 국내', kr: true, order: 'https://www.daishin.com/' },
+    daishin_us:  { label: '🇺🇸 대신증권 해외', us: true, order: 'https://www.daishin.com/' }
   };
   var EX_COINS = ['BTC', 'ETH', 'XRP', 'SOL', 'DOGE'];
+  var EX_KR = [
+    { name: '삼성전자', code: '005930' }, { name: 'SK하이닉스', code: '000660' },
+    { name: '현대차', code: '005380' }, { name: 'NAVER', code: '035420' },
+    { name: '카카오게임즈', code: '293490' }
+  ];
+  var EX_US = [
+    { name: '엔비디아', sym: 'NASDAQ:NVDA' }, { name: '마이크로소프트', sym: 'NASDAQ:MSFT' },
+    { name: '애플', sym: 'NASDAQ:AAPL' }, { name: '테슬라', sym: 'NASDAQ:TSLA' },
+    { name: '브로드컴', sym: 'NASDAQ:AVGO' }
+  ];
 
   function tvURL(sym) {
     return 'https://s.tradingview.com/widgetembed/?symbol=' + encodeURIComponent(sym) +
@@ -722,6 +734,8 @@
     render();
   }
   function setViewSym(sym) { S.viewSym = sym; render(); }
+  function setViewKr(code) { S.viewKr = code; render(); }
+  function setViewUs(sym) { S.viewUs = sym; render(); }
 
   function renderView() {
     var body = $('idkBody');
@@ -737,10 +751,18 @@
       return '<button type="button" class="ex-b' + (k === v ? ' on' : '') + '" data-ex="' + k + '">' + EX[k].label + '</button>';
     }).join('') + '</div>');
 
-    /* 코인 종목 선택 */
+    /* 종목 선택 */
     if (cfg.coin) {
       h.push('<div class="ex-syms">' + EX_COINS.map(function (c) {
         return '<button type="button" class="ex-s' + (c === S.viewSym ? ' on' : '') + '" data-sym="' + c + '">' + c + '</button>';
+      }).join('') + '</div>');
+    } else if (cfg.kr) {
+      h.push('<div class="ex-syms">' + EX_KR.map(function (c) {
+        return '<button type="button" class="ex-s' + (c.code === S.viewKr ? ' on' : '') + '" data-kr="' + c.code + '">' + c.name + '</button>';
+      }).join('') + '</div>');
+    } else if (cfg.us) {
+      h.push('<div class="ex-syms">' + EX_US.map(function (c) {
+        return '<button type="button" class="ex-s' + (c.sym === S.viewUs ? ' on' : '') + '" data-us="' + c.sym + '">' + c.name + '</button>';
       }).join('') + '</div>');
     }
 
@@ -749,11 +771,16 @@
     if (cfg.coin) {
       var sym = cfg.ex + ':' + S.viewSym + 'KRW';
       frame = '<iframe class="ex-frame" src="' + tvURL(sym) + '" title="' + esc(cfg.label) + ' 실시간 차트" loading="lazy" frameborder="0" allowtransparency="true" scrolling="no"></iframe>';
-    } else if (cfg.site) {
-      frame = '<iframe class="ex-frame" src="' + cfg.site + '" title="대신증권" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
-        '<p class="idk-note" style="margin:4px 0 0">대신증권 화면이 보이지 않으면(사이트가 임베드를 막는 경우) 아래 <b>대신증권 열기</b> 버튼으로 새 창에서 엽니다.</p>';
+    } else if (cfg.us) {
+      frame = '<iframe class="ex-frame" src="' + tvURL(S.viewUs) + '" title="해외주식 실시간 차트" loading="lazy" frameborder="0" allowtransparency="true" scrolling="no"></iframe>';
     } else {
-      frame = '<iframe class="ex-frame" src="' + tvURL(cfg.tv) + '" title="해외주식 실시간 차트" loading="lazy" frameborder="0" allowtransparency="true" scrolling="no"></iframe>';
+      /* 국내: 트레이딩뷰가 한국 거래소 심볼을 위젯에 열어 주지 않아, 네이버 금융 차트로 대신 띄웁니다. */
+      var krName = (EX_KR.filter(function (x) { return x.code === S.viewKr; })[0] || {}).name || S.viewKr;
+      frame = '<div class="ex-krbox"><div class="ex-krhd"><b>' + esc(krName) + '</b><span>네이버 금융 일봉·캔들 차트</span>' +
+        '<button type="button" class="ex-reload" id="exKrReload">🔄 차트 새로고침</button></div>' +
+        '<img class="ex-img" alt="' + esc(krName) + ' 차트" src="https://ssl.pstatic.net/imgfinance/chart/item/candle/day/' + S.viewKr + '.png?t=' + Date.now() + '">' +
+        '</div>' +
+        '<p class="idk-note" style="margin:6px 0 0">대신증권 사이트는 다른 화면 안에 띄우는 것을 막고(해외 접속 차단 안내) 있어, 국내 차트는 네이버 금융 차트로 보여 드립니다. 실제 주문·잔고는 아래 <b>대신증권 열기</b>로 새 창에서 하십시오.</p>';
     }
     h.push('<div class="ex-wrap">' + frame + '</div>');
 
@@ -763,12 +790,13 @@
       links.push('<a class="ex-go gold" href="' + cfg.order + S.viewSym + '" target="_blank" rel="noopener">' + esc(cfg.label) + '에서 ' + S.viewSym + ' 주문창 열기 ↗</a>');
       links.push('<a class="ex-go" href="https://upbit.com/exchange?code=CRIX.UPBIT.KRW-' + S.viewSym + '" target="_blank" rel="noopener">업비트 ↗</a>');
       links.push('<a class="ex-go" href="https://www.bithumb.com/react/trade/order/KRW-' + S.viewSym + '" target="_blank" rel="noopener">빗썸 ↗</a>');
-    } else if (cfg.site) {
+    } else if (cfg.kr) {
       links.push('<a class="ex-go gold" href="' + cfg.order + '" target="_blank" rel="noopener">대신증권 열기 ↗</a>');
-      links.push('<a class="ex-go" href="https://finance.naver.com/" target="_blank" rel="noopener">네이버 증권 ↗</a>');
+      links.push('<a class="ex-go" href="https://finance.naver.com/item/main.naver?code=' + S.viewKr + '" target="_blank" rel="noopener">네이버 종목 페이지 ↗</a>');
+      links.push('<a class="ex-go" href="https://www.daishin.com/" target="_blank" rel="noopener">대신증권 해외주식 ↗</a>');
     } else {
       links.push('<a class="ex-go gold" href="' + cfg.order + '" target="_blank" rel="noopener">대신증권 해외주식 주문 ↗</a>');
-      links.push('<a class="ex-go" href="https://finance.yahoo.com/quote/NVDA" target="_blank" rel="noopener">야후 파이낸스 ↗</a>');
+      links.push('<a class="ex-go" href="https://finance.yahoo.com/quote/' + S.viewUs.split(':')[1] + '" target="_blank" rel="noopener">야후 파이낸스 ↗</a>');
     }
     h.push('<div class="ex-links">' + links.join('') + '</div>');
 
@@ -796,7 +824,15 @@
     var syms = body.querySelector('.ex-syms');
     if (syms) syms.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.ex-s') : null;
-      if (b) setViewSym(b.getAttribute('data-sym'));
+      if (!b) return;
+      if (b.getAttribute('data-sym')) return setViewSym(b.getAttribute('data-sym'));
+      if (b.getAttribute('data-kr')) return setViewKr(b.getAttribute('data-kr'));
+      if (b.getAttribute('data-us')) return setViewUs(b.getAttribute('data-us'));
+    });
+    var rl = $('exKrReload');
+    if (rl) rl.addEventListener('click', function () {
+      var img = body.querySelector('.ex-img');
+      if (img) img.src = 'https://ssl.pstatic.net/imgfinance/chart/item/candle/day/' + S.viewKr + '.png?t=' + Date.now();
     });
   }
 
