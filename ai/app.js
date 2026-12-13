@@ -74,6 +74,13 @@
     }
     return won(Math.round(n / 10000)) + '만';
   }
+  function num(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n) >= 1000) return Math.round(n).toLocaleString('ko-KR');
+    if (Math.abs(n) >= 100) return (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+    return (Math.round(n * 100) / 100).toLocaleString('ko-KR');
+  }
   function pct(v, d) { var n = Number(v); if (!isFinite(n)) return '—'; return (n > 0 ? '+' : '') + n.toFixed(d == null ? 2 : d) + '%'; }
   function toast(msg) {
     var t = $('#toast');
@@ -333,7 +340,7 @@
       row.innerHTML =
         '<div class="rank' + (p.rank === 1 ? ' top' : '') + '">' + p.rank + '</div>' +
         '<div><div class="radar-name">' + esc(p.name) + '</div>' +
-        '<div class="radar-sub">' + won(p.price) + esc(p.unit || '') + ' · 진입 ' + won(p.entryLo) + '~' + won(p.entryHi) + '</div></div>' +
+        '<div class="radar-sub">' + num(p.price) + esc(p.unit || '') + ' · 진입 ' + num(p.entryLo) + '~' + num(p.entryHi) + '</div></div>' +
         '<div class="radar-right"><div class="conf">상승확률 ' + (p.conf == null ? '—' : p.conf + '%') + '</div>' +
         '<div class="chg' + (p.chgPct > 0 ? ' up' : '') + '">' + pct(p.chgPct, 2) + '</div>' +
         '<div class="conf-bar"><i style="width:' + Math.max(4, Math.min(100, Number(p.conf) || 4)) + '%"></i></div></div>';
