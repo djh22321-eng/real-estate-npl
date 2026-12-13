@@ -1356,6 +1356,11 @@ html.cpk .cpk-side .sages .pod .stat.busy{background:#FFD56B}
 }
 @media(max-width:900px){
   /* 폰: 사진은 16:9 그대로(잘리지 않게) + 그 아래 한 줄 이름 띠 */
+  html.cpk .cpk-dockov .dbody{align-content:start}
+  html.cpk .cpk-dep{scrollbar-width:none}
+  html.cpk .cpk-dep::-webkit-scrollbar{display:none}
+  html.cpk .cpk-room .roster{scrollbar-width:none}
+  html.cpk .cpk-room .roster::-webkit-scrollbar{display:none}
   html.cpk .cpk-room{aspect-ratio:auto;min-height:0;display:flex;flex-direction:column}
   html.cpk .cpk-room .stage{position:relative;inset:auto;width:100%;aspect-ratio:16/9;flex:none}
   html.cpk .cpk-room .stage .bg{object-position:50% 38%}
