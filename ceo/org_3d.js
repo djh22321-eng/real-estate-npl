@@ -1059,7 +1059,7 @@
         }).join('');
         return '<div class="jy-dbox">' +
           '<div class="jy-dhd">' + d.em + ' <b>' + esc(d.name) + '</b>' +
-            '<span>' + esc(d.lead) + ' · ' + esc(d.role) + '</span></div>' +
+            '<span>' + d.crew.length + '명</span></div>' +
           '<div class="jy-dcc">' + crew + '</div>' +
           '<ul class="jy-drules">' + rules + '</ul>' +
         '</div>';
@@ -1088,7 +1088,7 @@
         '</div>' +
         '<div class="og-jyacts">' +
           '<button type="button" class="og-act-btn" data-jyact="brief">' +
-            '<b>📋 전 부저 총괄 브리핑</b><small>7개 부서 · ' + N_CREW + '명 현황 · 가동 규칙 펼치기</small></button>' +
+            '<b>📋 전 부서 총괄 브리핑</b><small>7개 부서 · ' + N_CREW + '명 현황 · 가동 규칙 펼치기</small></button>' +
           '<button type="button" class="og-act-btn" data-jyact="voice">' +
             '<b>🎙️ 비서 호출</b><small>화면 비서 ‘자연’ 등장</small></button>' +
           '<button type="button" class="og-act-btn" data-jyact="brain">' +
@@ -1156,9 +1156,10 @@
       return;
     }
     if (k === 'pickle'){
-      if (ev && ev.preventDefault) ev.preventDefault();
+      /* 앱이 있으면 그대로 열리고, 없는 PC에서도 화면이 유지된 채 안내가 남습니다.
+         앵커의 href="pickle://" 를 살려 두어 모바일에서 사용자 제스처가 유지됩니다. */
       toast('피클 앱 대화창으로 연결합니다');
-      setTimeout(function(){ try { window.location.href = 'pickle://'; } catch (e3) {} }, 60);
+      try { window.location.href = 'pickle://'; } catch (e3) {}
       return;
     }
   }

@@ -608,3 +608,44 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
   .og-jyhero .jy-herostats{display:none}
   .og-jyhero .jy-hello b{font-size:13.5px}
 }
+
+/* ───────── 12. 함교 테마(어두운 바탕)에서도 읽히는 총괄 비서 카드 ───────── */
+html.cpk .og-jayeon .jt b{color:#FFFFFF}
+html.cpk .og-jayeon .jt b small{color:#8FE3FF}
+html.cpk .og-jayeon .jt .jp{color:#C8E4F3}
+html.cpk .og-jayeon .jchips>span{color:#CFEFFF;background:rgba(20,80,120,.5);border-color:rgba(120,200,255,.35)}
+html.cpk .og-jayeon .jchips>span b{color:#FFFFFF}
+html.cpk .og-jayeon .jchips .jgo{color:#8FB9C8;background:transparent;border:0}
+html.cpk .og-jayeon:hover .jchips .jgo{color:#8FE3FF}
+html.cpk .og-jayeon .jd{color:#5CF0C0}
+html.cpk .og-jayeon.on{outline:2px solid #8FE3FF;outline-offset:3px}
+html.cpk .og-jayeon:hover{background:linear-gradient(180deg,rgba(16,52,72,.97),rgba(6,20,28,.99))}
+html.cpk .og-jycol{background:transparent}
+html.cpk .og-jycol+.og-jycol{background:rgba(124,232,255,.04)}
+html.cpk .og-jylist .jy-row{background:rgba(255,255,255,.04);border-color:rgba(120,200,255,.2)}
+html.cpk .jy-row .nm b{color:#FFFFFF}
+html.cpk .jy-row .nm small{color:#8FB9C8}
+html.cpk .jy-row .nx{color:#8FE3FF}
+html.cpk .jy-dbox{background:rgba(255,255,255,.04);border-color:rgba(120,200,255,.18)}
+html.cpk .jy-dhd{color:#EAF7FF}
+html.cpk .jy-dhd span{color:#8FB9C8}
+html.cpk .jy-dcc .dcc{background:rgba(255,255,255,.07);border-color:rgba(120,200,255,.25);color:#DCEEFF}
+html.cpk .jy-dcc .dcc.lead{background:rgba(242,214,117,.16);border-color:rgba(242,214,117,.5);color:#FCEBAE}
+html.cpk .jy-drules li{color:#B7D7EE}
+html.cpk .jy-drules li b{color:#8FE3FF}
+html.cpk .og-jycols{border-color:rgba(120,200,255,.22)}
+html.cpk .og-jycol h5{color:#FFFFFF}
+html.cpk .og-jycol h5 small{color:#8FB9C8}
+html.cpk .og-jykpis>div{background:rgba(124,232,255,.06);border-color:rgba(120,200,255,.24)}
+html.cpk .og-jykpis b{color:#FFFFFF}
+html.cpk .og-jykpis span{color:#8FB9C8}
+html.cpk .og-jynote{color:#B7D7EE}
+html.cpk .og-jynote b{color:#FFFFFF}
+html.cpk .og-act-btn{background:linear-gradient(180deg,rgba(16,52,72,.9),rgba(8,26,36,.95));border-color:rgba(120,200,255,.3)}
+html.cpk .og-act-btn b{color:#FFFFFF}
+html.cpk .og-act-btn small{color:#8FB9C8}
+html.cpk .og-act-btn:hover{border-color:#8FE3FF;background:linear-gradient(180deg,rgba(22,66,90,.98),rgba(10,32,44,.99))}
+html.cpk .og-act-btn.on{border-color:#8FE3FF;background:rgba(30,90,120,.55)}
+html.cpk .og-act-btn.act-pickle{background:linear-gradient(180deg,rgba(90,70,20,.55),rgba(52,40,10,.6));border-color:rgba(242,214,117,.6)}
+html.cpk .og-act-btn.act-pickle b{color:#FCEBAE}
+html.cpk .og-act-btn.act-pickle small{color:#E6D194}
