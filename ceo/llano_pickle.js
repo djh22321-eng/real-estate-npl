@@ -160,10 +160,10 @@
         '<div class="lpk-body" id="lpkBody"><div class="lpk-msgs" id="lpkMsgs"></div></div>' +
         '<div class="lpk-typing" id="lpkTyping" hidden><span></span><span></span><span></span><em>자연이 생각 중…</em></div>' +
         '<form class="lpk-in" id="lpkForm" autocomplete="off">' +
-          '<textarea id="lpkText" rows="1" placeholder="자연에게 말하거나 가르치세요 — “오늘 3사 브리핑”"></textarea>' +
+          '<textarea id="lpkText" rows="1" placeholder="자연에게 말하거나 가르치세요"></textarea>' +
           '<button class="lpk-send" id="lpkSend" type="submit">전송</button>' +
         '</form>' +
-        '<div class="lpk-foot">Enter 전송 · Shift+Enter 줄바꿈 · 가르친 내용은 🧠 교육함에 영구 저장됩니다</div>' +
+        '<div class="lpk-foot">Enter 전송 · Shift+Enter 줄바꿈 · 가르친 내용은 🧠에 영구 저장</div>' +
         '<div class="lpk-brain" id="lpkBrain" hidden>' +
           '<div class="lpk-bh">' +
             '<span style="font-size:15px">🧠</span>' +
