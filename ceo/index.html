@@ -15901,12 +15901,59 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     /* 📱 2026-12-13 라노 AI 단독 비서 앱(https://llano.co.kr/ai/) — 설치·운영 셋업이므로 프로그램·셋업 섹터 */
     'ai-assistant-app':    ['common', 'ops', 'prog'],
     /* 📊 2026-12-13 피클 vs 라노 AI 어플 비교 보고서 — 근거로 읽는 자료이므로 백데이터·문서 섹터 상단 */
-    'pickle-vs-llano-ai':  ['common', 'info', 'data']
+    'pickle-vs-llano-ai':  ['common', 'info', 'data'],
+    /* 🎬 2026-12-13 라노 AI 전체 기능·보안·사용법 총정리 가이드 영상 — 자료함 맨 앞 */
+    'ai-guide-video':      ['common', 'ops', 'prog']
   }
   /* ══════════ 🔒 비공개 백업 자료 (2026-12-13 대표님 지시) ══════════
      · 서버가 내려주는 자료 목록 맨 앞에 화면에서만 합칩니다(서버 번들 수정 없음).
      · 저장소·파일 수·보안 검사 결과는 실제 백업 결과(2026-12-13 12:30 KST) 그대로입니다. */
   var VLOCAL = [{
+    /* 🎬 2026-12-13 라노 AI 총정리·사용법 가이드 영상 (대표님 지시 — 자료함 맨 앞에 바로 재생) */
+    id: 'ai-guide-video',
+    title: '🎬 라노 AI 총정리 — 왜 만들었고, 어떻게 붙였고, 이렇게 쓰시면 됩니다 (영상 2분 15초)',
+    summary: '네 단계 이야기로 푼 안내 영상입니다. ① 왜 만들었나 ② 무엇을 가져와 붙였나 ③ 어떻게 보완·잠갔나 ④ 이렇게 누르면 됩니다. 실제 화면과 한국어 내레이션 · HD 1920x1080.',
+    badge: '사용법 영상',
+    tone: 'gold',
+    flag: 'HD 1920x1080 · 한국어 내레이션 · 2분 15초',
+    date: '2026-12-13',
+    vplay: 1,
+    tags: ['라노 AI', '사용법', '가이드 영상', '총정리', '24시간 비서', '보안', '앱 설치', '관제실 자료함', 'LLANO AI'],
+    links: [
+      { label: '라노 AI 앱 바로 열기', href: 'https://llano.co.kr/ai/' }
+    ],
+    copy: [
+      { label: '영상 주소 복사', text: 'https://llano.co.kr/ceo/assets/video/llano_ai_guide_20261213.mp4' }
+    ],
+    html: '' +
+      '<div style="position:relative;width:100%;aspect-ratio:16/9;background:#04180f;border-radius:12px;overflow:hidden;border:1px solid rgba(255,214,102,.35)">' +
+        '<video id="vGuideVideo" src="/ceo/assets/video/llano_ai_guide_20261213.mp4" ' +
+        'poster="/ceo/assets/video/llano_ai_guide_20261213_poster.jpg" controls playsinline preload="metadata" ' +
+        'style="width:100%;height:100%;display:block;background:#04180f"></video>' +
+      '</div>' +
+      '<p style="margin:10px 0 0;font-size:12px;color:#9fc6b3">영상이 보이지 않으면 아래 <b>라노 AI 앱 바로 열기</b>로 앱을 열고, 자료함의 <b>▶ 바로 재생</b>을 눌러 주세요.</p>' +
+      '<h4>① 왜 만들었나</h4>' +
+      '<p>부동산 · 명운사주 · 라노마켓 · CEO 관제실 — 네 사업을 혼자 돌리기에는 시간이 늘 모자랐습니다. 그래서 잠들지 않는 비서를 만들었습니다.</p>' +
+      '<h4>② 무엇을 가져와 붙였나 — 여섯 개의 엔진</h4>' +
+      '<ul>' +
+        '<li><b>챗GPT 두뇌</b> — 물어보면 대화로 답합니다</li>' +
+        '<li><b>명운사주 원국 엔진</b> — 생년월일을 넣으면 원국 · 대운 · 오늘 운세</li>' +
+        '<li><b>라노 부동산 시세·권리분석</b> — 주소 한 줄이면 시세와 위험 요소까지 표로</li>' +
+        '<li><b>코인·주식 상승 확률 레이더</b> — 업비트 · 빗썸 · 한국·미국·일본·중국 주식</li>' +
+        '<li><b>제작기</b> — 이미지 한 장 · 성우 음성(MP3) · 완성 홈페이지</li>' +
+        '<li><b>실시간 웹 검색</b> — 좋은 물건 · 좋은 장소 · 오늘의 정보</li>' +
+      '</ul>' +
+      '<h4>③ 어떻게 보완하고 잠갔나</h4>' +
+      '<p>대표님 <b>관제실 금고(관리자 PIN · 자료함)</b>와 <b>고객 정보</b>를 완전히 갈라놓았습니다. AI 비용에는 <b>하루 상한</b>을 걸었고, 낯선 코드는 미리보기 안에서 격리해 화면과 저장소를 건드리지 못하게 막았습니다.</p>' +
+      '<h4>④ 이렇게 쓰시면 됩니다</h4>' +
+      '<ol>' +
+        '<li>관제실 위쪽 <b>📲 라노 AI 앱</b> 버튼 또는 <b>llano.co.kr/ai</b> 로 엽니다.</li>' +
+        '<li>휴대폰에서 노란 <b>[📲 앱 설치]</b> 버튼을 한 번 누르면, 명함 로고 그대로 홈 화면에 아이콘이 생깁니다.</li>' +
+        '<li>아래 칸에 말하듯 적으면 끝입니다 — "오늘 내 운세", "강남 아파트 시세", "홈페이지 만들어 줘".</li>' +
+        '<li>만든 이미지 · 음성 · 홈페이지는 그 자리에서 저장·다운로드됩니다.</li>' +
+      '</ol>' +
+      '<p style="font-size:12px;color:#9fc6b3">※ 이 영상은 실제 라이브 화면을 캡처해 만들었습니다(2026-12-13). 투자·사주 정보는 참고용이며 권유가 아닙니다.</p>'
+  }, {
     id: 'vision-2026',
     title: '🎬 대표 비전 연설 — 글로벌 AI 기업 라노 그룹 임동호 대표 (영상 + 연설문 전문)',
     summary: '전 세계의 젊은이들에게 보내는 대표님 비전 선언. 유튜브 공개본(1분 7초)과 연설문 전문을 한 화면에 담았습니다.',
@@ -16151,6 +16198,9 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
   }
   function vaultCard(d){
     var acts = [];
+    if (d.vplay){
+      acts.push('<button type="button" class="vb gold" data-vplay="' + vEsc(d.id) + '">▶ 바로 재생</button>');
+    }
     acts.push('<button type="button" class="vb pri" data-vdoc="' + vEsc(d.id) + '">자세히 보기</button>');
     if ((d.copy || []).length){
       acts.push('<button type="button" class="vb gold" data-vcopy="' + vEsc(d.id) + ':0">📋 ' +
@@ -16712,6 +16762,18 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     if (chipH){ VHOME = chipH.getAttribute('data-vhome'); vaultPaint(); return; }
     var chipS = t.closest('[data-vsec]');
     if (chipS){ VSEC = chipS.getAttribute('data-vsec'); vaultPaint(); return; }
+    var playBtn = t.closest('[data-vplay]');
+    if (playBtn){
+      var vid = playBtn.getAttribute('data-vplay');
+      vaultDoc(vid);
+      setTimeout(function(){
+        var v = document.getElementById('vGuideVideo');
+        if (!v) return;
+        try { v.scrollIntoView({ block: 'center' }); } catch (e) {}
+        try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {}
+      }, 140);
+      return;
+    }
     var docBtn = t.closest('[data-vdoc]');
     if (docBtn){ vaultDoc(docBtn.getAttribute('data-vdoc')); return; }
     var cp = t.closest('[data-vcopy]');
