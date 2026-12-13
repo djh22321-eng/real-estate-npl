@@ -16706,8 +16706,8 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     }
     /* 본문 — 주제별 묶음 안에서 영상 먼저, 이미지 다음 */
     MVSHOWN = [];
-    var idx = {}, h = [];
-    MV.images.forEach(function(m, i){ idx[i] = MVSHOWN.length; if (mvImgOK(m)) MVSHOWN.push(i); });
+    var h = [];
+    MV.images.forEach(function(m, i){ if (mvImgOK(m)) MVSHOWN.push(i); });
     MVGROUPS.forEach(function(g){
       if (MVG !== 'all' && MVG !== g.id) return;
       var vs = MV.videos.filter(function(v){ return v.g === g.id && mvVidOK(v); });
@@ -16719,7 +16719,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       if (vs.length) h.push('<div class="mvvids">' + vs.map(mvVideoCard).join('') + '</div>');
       if (ms.length){
         h.push('<div class="mvimgs" style="margin-top:' + (vs.length ? '10px' : '0') + '">' +
-          ms.map(function(m){ return mvImgCard(m, idx[MV.images.indexOf(m)]); }).join('') + '</div>');
+          ms.map(function(m){ return mvImgCard(m, MV.images.indexOf(m)); }).join('') + '</div>');
       }
       h.push('</section>');
     });
