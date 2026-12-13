@@ -4537,6 +4537,184 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
 .vbottom .vb-dot{margin-left:2px}
 /* 비서 창 — 접힐 때 살짝 아래로 내려가며 사라집니다 */
 .vstudio.out{opacity:0;transform:scale(.94) translateY(10px);transition:opacity .26s ease,transform .3s ease}
+
+/* ══════════ 💰 수익·제작실 (2026-12-13) — 독립 스타일. 다른 방 규칙을 건드리지 않습니다. ══════════ */
+#moneyPanel{padding-top:2px}
+#moneyPanel .mnhd{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:2px 0 9px}
+#moneyPanel .mnhd h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.03em;color:#0B1220}
+#moneyPanel .mnhd h2 em{font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.10em;color:#B45309;margin-left:7px}
+#moneyPanel .mnhd .sub{font-size:11.5px;color:#5A7089;font-weight:700}
+.mnhero{
+  position:relative;overflow:hidden;border:1.5px solid #F3D9A4;border-radius:18px;
+  background:linear-gradient(135deg,#FFFDF7 0%,#FFF8E9 46%,#FFF3DC 100%);
+  box-shadow:0 18px 34px -30px rgba(120,74,10,.55),0 0 0 1px rgba(245,158,11,.06);
+  padding:15px 16px 14px;margin:0 0 12px;
+}
+.mnhero::after{content:"";position:absolute;right:-38px;top:-46px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle at 32% 32%,rgba(251,191,36,.30),rgba(251,191,36,0) 68%)}
+.mnhero .k{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.13em;color:#92400E;
+  background:#FFF1D6;border:1px solid #F5D79B;border-radius:99px;padding:3px 9px}
+.mnhero h3{margin:8px 0 4px;font-size:20px;font-weight:900;letter-spacing:-.035em;color:#1B1206;line-height:1.28}
+.mnhero p{margin:0;font-size:12.5px;font-weight:700;color:#6B4B21;line-height:1.6;max-width:44em}
+.mnhero p b{color:#B45309}
+.mnhero .mnsteps{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.mnhero .mnsteps span{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#4A3208;background:#FFFFFF;
+  border:1.5px solid #F0D9AE;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.mnhero .mnsteps span b{color:#B45309;margin-right:3px}
+.mnhero .mnlive{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.mnhero .mnlive div{flex:1 1 96px;min-width:0;background:#FFFFFF;border:1.5px solid #F0D9AE;border-radius:12px;padding:8px 10px}
+.mnhero .mnlive em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:#8A6A38}
+.mnhero .mnlive b{display:block;font-size:14.5px;font-weight:900;color:#1B1206;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.mnsec{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+.mnsec h3{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em;color:#0B1220}
+.mnsec .n{font-size:10.5px;font-weight:900;color:#B45309;background:#FFF1D6;border:1px solid #F5D79B;border-radius:99px;padding:1px 7px}
+.mnsec .sub{font-size:11px;font-weight:700;color:#5A7089}
+
+/* ① 목록 카드 */
+.mncards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:820px){ .mncards{grid-template-columns:1fr} }
+.mnc{display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;cursor:pointer;
+  background:#FFFFFF;border:1.5px solid #DBE7F4;border-radius:15px;padding:11px 12px;color:#0B1220;
+  box-shadow:0 12px 22px -24px rgba(16,52,120,.55);-webkit-tap-highlight-color:transparent;
+  transition:border-color .16s,box-shadow .16s,transform .16s}
+.mnc:hover{border-color:#F0B35A;box-shadow:0 16px 26px -24px rgba(146,64,14,.6);transform:translateY(-1px)}
+.mnc:active{transform:translateY(0)}
+.mnc .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(160deg,#FFF7E6,#FFEFCF);border:1.5px solid #F3D9A4}
+.mnc .tx{min-width:0;flex:1}
+.mnc .tx b{display:block;font-size:13px;font-weight:900;letter-spacing:-.03em;color:#0B1220;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnc .tx i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#5A7089;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnc .tx s{display:block;text-decoration:none;font-size:11px;font-weight:800;color:#B45309;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnc .go{flex:none;font-size:10.5px;font-weight:900;color:#92400E;background:#FFF3DC;border:1px solid #F3D9A4;
+  border-radius:99px;padding:4px 8px}
+
+/* ② 실행판 (station) */
+.mnbox{background:#FFFFFF;border:1.5px solid #DBE7F4;border-radius:16px;padding:13px 13px 12px;margin:0 0 10px;
+  box-shadow:0 14px 26px -28px rgba(16,52,120,.55);scroll-margin-top:14px}
+.mnbox.hot{border-color:#F0B35A;box-shadow:0 0 0 3px rgba(245,158,11,.10),0 16px 30px -28px rgba(146,64,14,.6)}
+.mnb-hd{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.mnb-hd .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+  background:#F3F7FC;border:1.5px solid #DCE8F5}
+.mnb-hd .tx{min-width:0;flex:1}
+.mnb-hd .tx b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.03em;color:#0B1220}
+.mnb-hd .tx i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#5A7089;margin-top:1px}
+.mnb-hd .up{flex:none;cursor:pointer;font-size:10.5px;font-weight:900;color:#456B90;background:#F1F7FE;
+  border:1px solid #D5E6F8;border-radius:99px;padding:4px 9px}
+.mnchips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.mnchip{font-size:11px;font-weight:800;color:#7A4A08;background:#FFF7E6;border:1px solid #F3D9A4;
+  border-radius:8px;padding:4px 7px;white-space:nowrap}
+.mnchip.g{color:#065F46;background:#ECFDF5;border-color:#A7E3C8}
+.mnchip.b{color:#1D4ED8;background:#EFF5FF;border-color:#C7DDF7}
+.mnacts{display:flex;flex-wrap:wrap;gap:6px}
+.mnlink{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;color:#17335C;background:#FFFFFF;
+  border:1.5px solid #C7DDF7;border-radius:10px;padding:7px 10px;cursor:pointer;text-decoration:none;
+  -webkit-tap-highlight-color:transparent}
+.mnlink:hover{background:#EAF4FF;border-color:#1D4ED8}
+.mnlink.warm{color:#92400E;background:#FFF7E6;border-color:#F3D9A4}
+.mnlink.warm:hover{background:#FFEFCF;border-color:#E3A34A}
+.mndo{margin:9px 0 0;font-size:11.5px;font-weight:700;color:#3C5670;line-height:1.65;
+  background:#F7FBFF;border:1px dashed #CFE0F2;border-radius:10px;padding:9px 10px}
+.mndo b{color:#0F5C3F}
+
+/* 공구 상자 */
+.mntool{margin:10px 0 0;border:1.5px solid #DCE8F5;border-radius:14px;background:#FBFDFF;padding:11px}
+.mntool + .mntool{margin-top:8px}
+.mnt-hd{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#0B1220;letter-spacing:-.02em}
+.mnt-hd em{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.10em;color:#8A6A38}
+.mnt-hd .badge{margin-left:auto;font-size:10px;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7E3C8;border-radius:99px;padding:2px 7px}
+.mnt-sub{margin:4px 0 8px;font-size:11px;font-weight:700;color:#5A7089;line-height:1.55}
+.mnpick{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+.mnpick button{cursor:pointer;font-size:11.5px;font-weight:900;color:#33475F;background:#FFFFFF;border:1.5px solid #DCE8F5;
+  border-radius:9px;padding:7px 10px;-webkit-tap-highlight-color:transparent}
+.mnpick button:hover{border-color:#F0B35A;background:#FFFBF2}
+.mnpick button.on{background:linear-gradient(135deg,#F59E0B,#D97706);border-color:#D97706;color:#FFFFFF;
+  box-shadow:0 8px 16px -12px rgba(180,83,9,.8)}
+.mnfield{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.mnfield label{flex:1 1 140px;min-width:0;display:block;font-size:10.5px;font-weight:800;color:#456B90}
+.mnfield input,.mnfield select{width:100%;margin-top:3px;font:inherit;font-size:12.5px;font-weight:700;color:#0B1220;
+  background:#FFFFFF;border:1.5px solid #DCE8F5;border-radius:9px;padding:8px 9px;outline:0}
+.mnfield input:focus,.mnfield select:focus{border-color:#F0B35A;box-shadow:0 0 0 3px rgba(245,158,11,.12)}
+.mnrun{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;cursor:pointer;
+  font-size:13px;font-weight:900;letter-spacing:-.01em;color:#FFFFFF;border:0;border-radius:12px;padding:12px 14px;
+  background:linear-gradient(135deg,#F59E0B,#C2410C);box-shadow:0 12px 22px -16px rgba(180,83,9,.9);
+  -webkit-tap-highlight-color:transparent}
+.mnrun:hover{filter:brightness(1.04)}
+.mnrun:active{transform:translateY(1px)}
+.mnrun[disabled]{opacity:.62;cursor:progress}
+.mnrun.alt{background:linear-gradient(135deg,#2563EB,#1D4ED8);box-shadow:0 12px 22px -16px rgba(29,78,216,.9)}
+.mnrun.ghost{background:#FFFFFF;color:#17335C;border:1.5px solid #C7DDF7;box-shadow:none;font-size:12px;padding:10px 12px}
+.mnrow2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+@media(max-width:430px){ .mnrow2{grid-template-columns:1fr} }
+
+/* 결과물 */
+.mnout{margin:10px 0 0;border-top:1.5px dashed #DCE8F5;padding-top:10px}
+.mnout-hd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 8px}
+.mnout-hd b{font-size:12.5px;font-weight:900;color:#065F46;letter-spacing:-.02em}
+.mnout-hd .stamp{font-size:10px;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7E3C8;border-radius:99px;padding:2px 7px}
+.mnout-hd .grow{flex:1}
+.mnblk{background:#FFFFFF;border:1.5px solid #DCE8F5;border-radius:12px;margin:0 0 7px;overflow:hidden}
+.mnblk-hd{display:flex;align-items:center;gap:6px;padding:7px 9px;background:#F5F9FE;border-bottom:1px solid #E4EEF9}
+.mnblk-hd b{font-size:11px;font-weight:900;color:#1D4ED8;letter-spacing:-.01em}
+.mnblk-hd .grow{flex:1}
+.mnblk-hd .cp{cursor:pointer;font-size:10px;font-weight:900;color:#456B90;background:#FFFFFF;border:1px solid #D5E6F8;
+  border-radius:7px;padding:3px 7px}
+.mnblk-hd .cp:hover{border-color:#1D4ED8;color:#1D4ED8}
+.mnblk pre{margin:0;padding:9px 10px;font:inherit;font-size:12px;font-weight:600;color:#17335C;line-height:1.62;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.mnblk.soft pre{background:#FFFDF7;color:#5A3E12}
+.mncopyall{cursor:pointer;font-size:11px;font-weight:900;color:#FFFFFF;background:linear-gradient(135deg,#059669,#047857);
+  border:0;border-radius:9px;padding:6px 10px}
+.mnnote{margin:7px 0 0;font-size:10.5px;font-weight:700;color:#6B7F94;line-height:1.6}
+.mnnote.warn{color:#92400E;background:#FFF7E6;border:1px solid #F3D9A4;border-radius:9px;padding:7px 9px}
+
+/* 수익원 6종 */
+.mnsrc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+@media(max-width:820px){ .mnsrc{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:430px){ .mnsrc{grid-template-columns:1fr} }
+.mnsrc .s{background:#FFFFFF;border:1.5px solid #DCE8F5;border-radius:12px;padding:9px 10px;min-width:0}
+.mnsrc .s.on{border-color:#A7E3C8;background:#F4FEF9}
+.mnsrc .s .h{display:flex;align-items:center;gap:5px}
+.mnsrc .s .h .ic{font-size:14px}
+.mnsrc .s .h b{font-size:11.5px;font-weight:900;color:#0B1220;letter-spacing:-.02em;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mnsrc .s .h input{margin-left:auto;flex:none;width:15px;height:15px;accent-color:#059669}
+.mnsrc .s p{margin:5px 0 0;font-size:10.5px;font-weight:700;color:#5A7089;line-height:1.55}
+.mnsrc .s p b{color:#B45309}
+.mnsrc .s em{display:block;font-style:normal;font-size:9.5px;font-weight:900;color:#065F46;margin-top:4px}
+.mnsrc .s.on em{color:#047857}
+
+/* YPP 트래커 */
+.mnypp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+@media(max-width:430px){ .mnypp{grid-template-columns:1fr} }
+.mnbar{margin:7px 0 0}
+.mnbar .lb{display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;color:#456B90;margin-bottom:3px}
+.mnbar .lb b{color:#0B1220;font-variant-numeric:tabular-nums}
+.mnbar .tk{height:8px;border-radius:99px;background:#E7F0FA;overflow:hidden}
+.mnbar .fl{height:100%;border-radius:99px;background:linear-gradient(90deg,#34D399,#059669);transition:width .5s}
+.mnbar.warm .fl{background:linear-gradient(90deg,#FBBF24,#D97706)}
+@media(prefers-reduced-motion:reduce){ .mnbar .fl{transition:none} }
+
+/* 모바일 */
+@media(max-width:560px){
+  #moneyPanel .mnhd h2{font-size:17px}
+  .mnhero h3{font-size:17.5px}
+  .mnhero{padding:13px 13px 12px}
+  .mnbox{padding:11px 11px 11px}
+  .mnblk pre{font-size:11.5px}
+}
+
+/* 💰 수익·제작실 탭 — 다른 탭과 구분되는 금빛 */
+nav.tabs button.mntab{color:#92400E;border-color:#F3D9A4;background:#FFF7E6;font-weight:900}
+nav.tabs button.mntab.on{background:linear-gradient(135deg,#F59E0B,#C2410C);border-color:transparent;color:#FFFFFF;
+  box-shadow:0 8px 18px -14px rgba(180,83,9,.9)}
+body[data-theme="white"] nav.tabs button.mntab{background:#FFF8EA;border-color:#F3D9A4;color:#92400E}
+body[data-theme="white"] nav.tabs button.mntab.on{background:linear-gradient(135deg,#F59E0B,#C2410C);color:#FFFFFF}
+
 </style>
 </head>
 <body data-theme="ocean" data-accent="mint">
@@ -4646,6 +4824,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     <button class="pbtab" data-act="cardopen" type="button" aria-label="전화번호부 열기"
             title="📇 전화번호부 — 명함을 찍어 바로 등록하고, 한 번 눌러 전화">📇 전화번호부<span class="b zero" id="b-cards">0</span></button>
     <button class="on" data-act="tab" data-tab="home" role="tab">관제</button>
+    <button class="mntab" data-act="tab" data-tab="money" role="tab">💰 수익·제작실</button>
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
     <button class="viptab" data-act="tab" data-tab="vip" role="tab">👑 VIP 권한</button>
@@ -5136,6 +5315,280 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     </div>
 
     <p class="note" id="homeNote">세 사이트의 실시간 데이터를 llano-api에서 직접 불러옵니다. 숫자는 화면을 열 때마다 새로 계산됩니다.</p>
+  </section>
+
+
+  <!-- ══════════ 💰 수익 시스템 · 원클릭 제작실 (2026-12-13) ══════════
+     · 대표님 지시: “돈을 벌 수 있는 시스템 목록을 쫙 보여주고, 클릭만 따라 하면
+       결과물이 그 자리에서 촥 만들어지는 원클릭 원스톱 툴.”
+     · 1단계 선택 → 버튼 1개 → 결과물 즉시 생성·복사. 개발 용어·설명서 없이.
+     · 이 방은 다른 방(관제·자료함·영수증·설계도)과 겹치지 않는 독립 id(mn*)만 씁니다. -->
+  <section data-panel="money" id="moneyPanel" hidden>
+    <div class="mnhd">
+      <h2>💰 수익 시스템 · 원클릭 제작실<em>MONEY ROOM</em></h2>
+      <span class="sub">고르고 → 버튼 하나 → 결과물 바로</span>
+    </div>
+
+    <div class="mnhero">
+      <span class="k">원스톱 · 원클릭</span>
+      <h3>돈 버는 시스템 6개를 한눈에. 고르면 결과물이 그 자리에서 나옵니다.</h3>
+      <p>내 사이트 3사(라노·명운사주·라노마켓)에서 이미 돈이 되는 길과, 그 길로 사람을 끌어오는 <b>쇼츠·제안서</b>까지 — 버튼 하나로.</p>
+      <div class="mnsteps">
+        <span><b>1</b>고른다</span>
+        <span><b>2</b>버튼 1번</span>
+        <span><b>3</b>복사해서 바로 실행</span>
+      </div>
+      <div class="mnlive">
+        <div><em>이번 달 매출</em><b id="mnRev">–</b></div>
+        <div><em>오늘 접수</em><b id="mnToday">–</b></div>
+        <div><em>처리 대기</em><b id="mnWait">–</b></div>
+      </div>
+    </div>
+
+    <div class="mnsec"><span class="n">①</span><h3>돈 버는 시스템 6개</h3><span class="sub">카드를 누르면 그 자리로 내려갑니다</span></div>
+    <div class="mncards" id="mnCards">
+      <button class="mnc" type="button" data-mn="saju">
+        <span class="ic">🔮</span>
+        <span class="tx"><b>세이지(SAGE) 사주 수익 코어</b><i>myeongunsaju.com · dalkyeol.pages.dev</i><s>AI 상담 9,900 · PDF 19,000 · 전화 1.5~5만</s></span>
+        <span class="go">열기 →</span>
+      </button>
+      <button class="mnc" type="button" data-mn="estate">
+        <span class="ic">🏠</span>
+        <span class="tx"><b>라노 부동산·NPL 코어</b><i>llano.co.kr · 권리분석·경매·NPL</i><s>정회원 첫 달 19,000 (정가 49,000)</s></span>
+        <span class="go">열기 →</span>
+      </button>
+      <button class="mnc" type="button" data-mn="market">
+        <span class="ic">🛍️</span>
+        <span class="tx"><b>라노마켓 커머스 코어</b><i>llanomarket.com · 위탁 실상품</i><s id="mnMkSub">진열 56종 · 바로 배송</s></span>
+        <span class="go">열기 →</span>
+      </button>
+      <button class="mnc" type="button" data-mn="conv">
+        <span class="ic">🔗</span>
+        <span class="tx"><b>3사 컨버전스 수익 툴</b><i>사주 × 마켓 · 사주 × 라노</i><s>개운템 매칭 · 이사·재물운 연결</s></span>
+        <span class="go">열기 →</span>
+      </button>
+      <button class="mnc" type="button" data-mn="yt">
+        <span class="ic">🎬</span>
+        <span class="tx"><b>유튜브 조회수 수익 · 만화 쇼츠 공장</b><i>6대 수익원 · 고정댓글 즉시매출</i><s>YPP 500명 / 1,000명 트래커</s></span>
+        <span class="go">열기 →</span>
+      </button>
+      <button class="mnc" type="button" data-mn="b2b">
+        <span class="ic">🏭</span>
+        <span class="tx"><b>B2B 교육·컨설팅·관제 납품</b><i>업종·고객명만 넣고 버튼 하나</i><s>제안 초안 · 견적 3안 즉시</s></span>
+        <span class="go">열기 →</span>
+      </button>
+    </div>
+
+    <!-- ② 사주 코어 -->
+    <div class="mnsec"><span class="n">②</span><h3>세이지(SAGE) 사주 수익 코어</h3><span class="sub">이미 팔리는 곳 — 오늘 한 건 더 올리는 방법</span></div>
+    <div class="mnbox" id="mn-saju">
+      <div class="mnb-hd">
+        <span class="ic">🔮</span>
+        <span class="tx"><b>명운사주 · 달결(한국/일본)</b><i>24시간 AI 상담이 365일 자동으로 받습니다</i></span>
+        <button class="up" type="button" data-mn="top">목록 ↑</button>
+      </div>
+      <div class="mnchips">
+        <span class="mnchip">AI 정회원 9,900원</span>
+        <span class="mnchip">A4 17쪽 리포트 19,000원</span>
+        <span class="mnchip">전화 15분 15,000</span>
+        <span class="mnchip">40분 35,000</span>
+        <span class="mnchip">60분(가족) 50,000</span>
+        <span class="mnchip g" id="mnSajuCt">오늘 접수 –</span>
+      </div>
+      <div class="mnacts">
+        <a class="mnlink warm" href="https://myeongunsaju.com/#products" target="_blank" rel="noopener">명운사주 상품·신청 ↗</a>
+        <a class="mnlink" href="https://dalkyeol.pages.dev/" target="_blank" rel="noopener">달결 한국판 ↗</a>
+        <a class="mnlink" href="https://dalkyeol.pages.dev/ja/" target="_blank" rel="noopener">月縁 일본판 ↗</a>
+        <button class="mnlink" type="button" data-mn-tab="orders">접수 확인 →</button>
+      </div>
+      <p class="mndo"><b>지금 할 일</b> — 새 접수는 3시간 안에 첫 답장. 9,900원 상담을 전화 15분(15,000원)으로 한 단계 올리면 같은 손님에서 매출이 1.5배가 됩니다.</p>
+    </div>
+
+    <!-- ③ 라노 코어 -->
+    <div class="mnsec"><span class="n">③</span><h3>라노 부동산·NPL 코어</h3><span class="sub">조회·분석·리포트가 그대로 상품입니다</span></div>
+    <div class="mnbox" id="mn-estate">
+      <div class="mnb-hd">
+        <span class="ic">🏠</span>
+        <span class="tx"><b>라노 LLANO · 경매·NPL·권리분석</b><i>추천물건 · 주소 5종분석 · 세금기장</i></span>
+        <button class="up" type="button" data-mn="top">목록 ↑</button>
+      </div>
+      <div class="mnchips">
+        <span class="mnchip">정회원 첫 달 19,000원 (정가 월 49,000)</span>
+        <span class="mnchip">1건 이용권 5,900원</span>
+        <span class="mnchip">정회원 차액 전환 13,100원</span>
+        <span class="mnchip">권리·수익률 리포트 39,000원</span>
+        <span class="mnchip">입찰가 시나리오 99,000원</span>
+        <span class="mnchip g" id="mnEstateCt">회원 대기 –</span>
+      </div>
+      <div class="mnacts">
+        <a class="mnlink warm" href="https://llano.co.kr/#apply" target="_blank" rel="noopener">정회원 신청 ↗</a>
+        <a class="mnlink" href="https://llano.co.kr/#board-s1" target="_blank" rel="noopener">오늘 추천물건 ↗</a>
+        <a class="mnlink" href="https://llano.co.kr/#board-s8" target="_blank" rel="noopener">법원경매 조회 ↗</a>
+        <a class="mnlink" href="https://llano.co.kr/#board-s9" target="_blank" rel="noopener">NPL 5사 ↗</a>
+      </div>
+      <p class="mndo"><b>지금 할 일</b> — 오늘 추천물건 3건을 카톡으로 5명에게. 5,900원 1건 이용권으로 들어온 손님은 <b>13,100원만 더 내면 정회원</b>이 되니, 안내 문구를 반드시 함께 보내세요.</p>
+    </div>
+
+    <!-- ④ 라노마켓 -->
+    <div class="mnsec"><span class="n">④</span><h3>라노마켓 커머스 코어</h3><span class="sub">위탁이라 재고·배송 부담 없이 팝니다</span></div>
+    <div class="mnbox" id="mn-market">
+      <div class="mnb-hd">
+        <span class="ic">🛍️</span>
+        <span class="tx"><b>라노마켓 LLANO MARKET</b><i>실상품 위탁배송 · 쿠폰 · 24시간 자동 주문</i></span>
+        <button class="up" type="button" data-mn="top">목록 ↑</button>
+      </div>
+      <div class="mnchips">
+        <span class="mnchip" id="mnMkCnt">진열 –</span>
+        <span class="mnchip g" id="mnMkWait">주문 대기 –</span>
+        <span class="mnchip b">원두·드립백·리빙·선물세트</span>
+      </div>
+      <div class="mnacts">
+        <a class="mnlink warm" href="https://llanomarket.com/" target="_blank" rel="noopener">라노마켓 열기 ↗</a>
+        <button class="mnlink" type="button" data-mn-tab="shop">상품 관리 →</button>
+        <button class="mnlink" type="button" data-mn-tab="orders">주문 처리 →</button>
+      </div>
+      <p class="mndo"><b>지금 할 일</b> — 품절·숨김 상품을 먼저 정리하세요. 손님이 눌렀는데 품절이면 그 손님은 다시 오지 않습니다. 아래 <b>3사 컨버전스</b>로 사주 손님을 마켓 손님으로 넘길 수 있습니다.</p>
+    </div>
+
+    <!-- ⑤ 컨버전스 -->
+    <div class="mnsec"><span class="n">⑤</span><h3>3사 컨버전스(융합) 수익 툴</h3><span class="sub">한 번 온 손님을 세 곳에서 다시 만납니다</span></div>
+    <div class="mnbox" id="mn-conv">
+      <div class="mnb-hd">
+        <span class="ic">🔗</span>
+        <span class="tx"><b>사주 × 마켓 · 사주 × 라노</b><i>진단 → 상품·매물 연결까지 버튼 하나</i></span>
+        <button class="up" type="button" data-mn="top">목록 ↑</button>
+      </div>
+
+      <div class="mntool">
+        <div class="mnt-hd">🍀 개운템 매칭 <em>SAGE × MARKET</em><span class="badge">실상품 연결</span></div>
+        <p class="mnt-sub">부족한 기운 하나만 고르면 — 그 기운에 맞는 색·방향·숫자와 <b>라노마켓 실제 상품</b>까지 바로 나옵니다.</p>
+        <div class="mnpick" id="mnOheng">
+          <button type="button" data-v="목" class="on">🌳 목(木)</button>
+          <button type="button" data-v="화">🔥 화(火)</button>
+          <button type="button" data-v="토">⛰️ 토(土)</button>
+          <button type="button" data-v="금">⚙️ 금(金)</button>
+          <button type="button" data-v="수">💧 수(水)</button>
+        </div>
+        <button class="mnrun" type="button" data-mnrun="gaewoon">⚡ 원클릭 — 개운템 처방 + 상품 3개 뽑기</button>
+        <div class="mnout" id="mnGaewoonOut" hidden></div>
+      </div>
+
+      <div class="mntool">
+        <div class="mnt-hd">🏠 이사운·재물운 → 매물 연결 <em>SAGE × LLANO</em><span class="badge">라노 연결</span></div>
+        <p class="mnt-sub">운의 종류와 지역만 고르면 — 라노에서 <b>확인할 순서</b>와 임장 체크리스트가 그 자리에서 나옵니다.</p>
+        <div class="mnfield">
+          <label>어떤 운으로 움직이나요?
+            <select id="mnConvKind">
+              <option value="이사">이사운 — 집을 옮길 때</option>
+              <option value="재물">재물운 — 돈을 불릴 때</option>
+              <option value="둘다">이사 + 재물 (매매로 갈아타기)</option>
+            </select>
+          </label>
+          <label>지역
+            <select id="mnConvArea">
+              <option>서울</option>
+              <option>경기</option>
+              <option>인천</option>
+              <option>부산</option>
+              <option>대구</option>
+              <option>기타</option>
+            </select>
+          </label>
+        </div>
+        <button class="mnrun" type="button" data-mnrun="converge">⚡ 원클릭 — 이동 순서 + 임장 체크리스트 뽑기</button>
+        <div class="mnout" id="mnConvOut" hidden></div>
+      </div>
+    </div>
+
+    <!-- ⑥ 유튜브 · 쇼츠 -->
+    <div class="mnsec"><span class="n">⑥</span><h3>유튜브 조회수 수익 · 만화 쇼츠 원클릭 공장</h3><span class="sub">조회수가 돈이 되는 6개 통로 + 대본 즉시 생성</span></div>
+    <div class="mnbox" id="mn-yt">
+      <div class="mnb-hd">
+        <span class="ic">🎬</span>
+        <span class="tx"><b>6대 수익원 현황</b><i>체크한 것만 초록으로 — 오늘 할 일이 남은 것부터</i></span>
+        <button class="up" type="button" data-mn="top">목록 ↑</button>
+      </div>
+      <div class="mnsrc" id="mnSrc">
+        <div class="s" data-src="pin"><div class="h"><span class="ic">📌</span><b>고정댓글 즉시매출</b><input type="checkbox"></div><p>영상 보고 바로 링크 누르게 — <b>가입 없이 오늘 시작</b></p><em>가장 빠른 현금</em></div>
+        <div class="s" data-src="ypp"><div class="h"><span class="ic">📺</span><b>애드센스 YPP</b><input type="checkbox"></div><p>500명(팬 펀딩·쇼핑) → 1,000명(광고 수익)</p><em>구독자 싸움</em></div>
+        <div class="s" data-src="shop"><div class="h"><span class="ic">🛒</span><b>유튜브 쇼핑</b><input type="checkbox"></div><p>라노마켓 실상품을 영상에 붙이기 — <b>조회수가 매출로</b></p><em>위탁이라 재고 0</em></div>
+        <div class="s" data-src="mem"><div class="h"><span class="ic">💎</span><b>멤버십</b><input type="checkbox"></div><p>월 구독 — 사주·경매 매일 브리핑을 유료로</p><em>고정 수입</em></div>
+        <div class="s" data-src="spon"><div class="h"><span class="ic">🤝</span><b>협찬·광고</b><input type="checkbox"></div><p>구독 1,000명 넘으면 문의가 옵니다 — 미디어킷 준비</p><em>단가 높음</em></div>
+        <div class="s" data-src="b2b"><div class="h"><span class="ic">🏭</span><b>B2B 문의</b><input type="checkbox"></div><p>영상 보고 “우리도 이거” — 아래 ⑦ 제안서로 바로</p><em>건당 큼</em></div>
+      </div>
+
+      <div class="mntool">
+        <div class="mnt-hd">📈 YPP 트래커 <em>직접 넣고 확인</em><span class="badge" id="mnYppAt">오늘</span></div>
+        <p class="mnt-sub">유튜브 스튜디오 숫자를 넣으면 문턱까지 얼마나 남았는지 막대로 보여 줍니다. (이 기기에만 저장)</p>
+        <div class="mnypp">
+          <div class="mnfield" style="margin:0"><label>구독자 수<input id="mnSubs" inputmode="numeric" placeholder="예: 320"></label></div>
+          <div class="mnfield" style="margin:0"><label>쇼츠 조회수 (최근 90일)<input id="mnViews" inputmode="numeric" placeholder="예: 450000"></label></div>
+          <div class="mnfield" style="margin:0"><label>시청시간 (최근 365일)<input id="mnHours" inputmode="numeric" placeholder="예: 800"></label></div>
+          <div class="mnfield" style="margin:0"><label>공개 업로드 (최근 90일)<input id="mnUps" inputmode="numeric" placeholder="예: 12"></label></div>
+        </div>
+        <button class="mnrun ghost" type="button" data-mnrun="ypp">📊 남은 거리 계산</button>
+        <div id="mnYppOut"></div>
+        <p class="mnnote">문턱(한국 포함): <b>500명</b> + 최근 90일 공개 3개 + (3,000 시청시간/365일 또는 300만 쇼츠 조회/90일) → 멤버십·Super·쇼핑·협찬 / <b>1,000명</b> + (4,000 시청시간 또는 1,000만 쇼츠 조회) → 광고 수익.</p>
+      </div>
+
+      <div class="mntool">
+        <div class="mnt-hd">🎨 만화 쇼츠 원클릭 공장 <em>SHORTS PD</em><span class="badge">0.8초 훅</span></div>
+        <p class="mnt-sub">주제만 고르고 버튼 한 번 — <b>제목 3안 · 0.8초 훅 · 6컷 구성 · 자막 · 그림 프롬프트 · 결제 고정댓글 · 해시태그</b>가 한 번에 나옵니다.</p>
+        <div class="mnpick" id="mnTopic">
+          <button type="button" data-v="saju" class="on">🔮 사주 코믹썰</button>
+          <button type="button" data-v="estate">🏠 부동산 팩트썰</button>
+          <button type="button" data-v="market">🛍️ 마켓 꿀템</button>
+          <button type="button" data-v="mix">🔗 3사 융합</button>
+        </div>
+        <div class="mnfield">
+          <label>내가 말하고 싶은 한 줄 (없으면 비워 두세요)
+            <input id="mnTheme" maxlength="60" placeholder="예: 재물 별이 없다고 가난한 게 아니다">
+          </label>
+        </div>
+        <button class="mnrun" type="button" data-mnrun="shorts" id="mnShortsRun">⚡ 원클릭 — 쇼츠 대본 바로 뽑기</button>
+        <div class="mnrow2">
+          <button class="mnrun ghost" type="button" data-mnrun="shorts-again">🔄 다른 버전 뽑기</button>
+          <button class="mnrun ghost" type="button" data-mnrun="shorts-ai">🤖 문장 AI로 다듬기</button>
+        </div>
+        <div class="mnout" id="mnShortsOut" hidden></div>
+      </div>
+    </div>
+
+    <!-- ⑦ B2B -->
+    <div class="mnsec"><span class="n">⑦</span><h3>B2B 교육 · 컨설팅 · 관제 납품 패키지</h3><span class="sub">업종·고객명만 넣고 버튼 하나 → 제안 초안</span></div>
+    <div class="mnbox" id="mn-b2b">
+      <div class="mnb-hd">
+        <span class="ic">🏭</span>
+        <span class="tx"><b>패키지 설계사 — 제안 초안 즉시</b><i>교육 워크숍 · 24시 AI 영업소 턴키 · 통합 관제</i></span>
+        <button class="up" type="button" data-mn="top">목록 ↑</button>
+      </div>
+      <div class="mnfield">
+        <label>업종
+          <select id="mnBiz">
+            <option>부동산 중개·경매</option>
+            <option>사주·역술·상담</option>
+            <option>쇼핑몰·커머스</option>
+            <option>학원·교육</option>
+            <option>병원·뷰티</option>
+            <option>기타 서비스업</option>
+          </select>
+        </label>
+        <label>고객명 / 회사명
+          <input id="mnClient" maxlength="30" placeholder="예: 행복공인중개사">
+        </label>
+        <label>규모
+          <select id="mnSize">
+            <option>1~3명</option>
+            <option>4~10명</option>
+            <option>11명 이상</option>
+          </select>
+        </label>
+      </div>
+      <button class="mnrun" type="button" data-mnrun="b2b">⚡ 원클릭 — 제안서 초안 + 견적 3안 뽑기</button>
+      <div class="mnout" id="mnB2bOut" hidden></div>
+      <p class="mnnote warn">견적은 <b>초안</b>입니다. 실제로 보내기 전에 대표님이 금액·범위를 확정하세요. (부가세 별도 표기)</p>
+    </div>
+
   </section>
 
   <!-- ══════════ 주문·접수 ══════════ -->
@@ -6970,7 +7423,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     document.body.classList.add('authed');
     document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
-    showTab(['home','orders','bookings','shop','vault','blueprint','links','vip','bills'].indexOf(h) >= 0 ? h : 'home');
+    showTab(['home','money','orders','bookings','shop','vault','blueprint','links','vip','bills'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
     refresh(true);
     checkSites();
@@ -7053,6 +7506,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (name === 'links') { try { setTimeout(function(){ if (authed) cpnLoad(); }, 200); } catch (e) { /* 무시 */ } }
     if (name === 'bills'){ try { billPaint(); } catch (e){ /* 무시 */ } }
     if (name === 'receipts'){ try { rcLoad(false); } catch (e){ /* 무시 */ } }
+    if (name === 'money'){ try { MN.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'vip') { try { vipFormPaint(); setTimeout(function(){ if (authed){ if (!VIP.checked) vipAdminCheck(); vipLoad(); } }, 160); } catch (e) { /* 무시 */ } }
     $$('[data-panel]').forEach(function(p){ p.hidden = p.dataset.panel !== name; });
     if (name === 'blueprint'){ try { BP.onShow(); } catch (e) { try { console.warn('bp', e); } catch (x){} } }
@@ -11342,6 +11796,7 @@ body.assistant-open .assist-fab,body.sheet-open .assist-fab{opacity:0;pointer-ev
     if (/(보여|열어|띄워|화면|가 ?줘|보자|펼쳐)/.test(low)){
       var views = [
         [/(명운사주|사주)/, 'orders', '명운사주 주문·접수 화면 열었어요.'],
+        [/(수익 ?제작|제작실|쇼츠|만화 ?쇼츠)/, 'money', '수익·제작실 열었어요.'],
         [/(매출|수익|실적)/, 'revenue', '3사 통합 매출 화면 열었어요.'],
         [/(주문|접수|신규 ?건)/, 'orders', '주문·접수 화면 열었어요.'],
         [/(예약|상담 ?표)/, 'bookings', '1:1 예약표 열었어요.'],
@@ -14533,7 +14988,7 @@ var BP = (function(){
       cause:'상품 목록은 llano-api가 내려주고 사진은 /shop/image/{id}. 입금 웹훅이 주문 상태를 바꿉니다.' },
     { id:'ceo', g:'screen', icon:'🧭', title:'관제실 (ceo)', sub:'llano.co.kr/ceo/ · 이 화면',
       kind:'사용자 화면 · 대표 전용',
-      files:['ceo/index.html','ceo/sw.js (llano-ceo-v49)','ceo-vault/*.bin (AES-256-GCM 28건) · 자료 37건','ceo-receipts/*.bin (AES-256-GCM 영수증 36개)','ceo/coupon_card.js · qrcode.js'],
+      files:['ceo/index.html','ceo/sw.js (llano-ceo-v50)','ceo-vault/*.bin (AES-256-GCM 28건) · 자료 37건','ceo-receipts/*.bin (AES-256-GCM 영수증 36개)','ceo/coupon_card.js · qrcode.js'],
       eps:['/ceo/settings','/ceo/vault','/coupon/list','/coupon/issue','/admin/leads','/saju/admin/orders'],
       link:{ href:'https://llano.co.kr/ceo/', label:'관제실 새로 열기' },
       cause:'PIN 인증 뒤에만 서버 자료를 복호화합니다. 지금 이 설계도도 같은 경로로 실측합니다.' },
@@ -14600,6 +15055,8 @@ var BP = (function(){
   ];
 
   var TIMELINE = [
+    { at:'12-13 10:40', who:'자연', cls:'', title:'💰 수익·제작실 — 돈 버는 시스템 6개 + 원클릭 생성 3종',
+      body:'대표님 지시대로 「돈 버는 시스템 목록을 한눈에, 클릭만 따라 하면 결과물이 그 자리에서」 나오는 방을 관제실에 새로 만들었습니다. ① 3사 수익 코어(사주·라노·마켓) 현황과 바로가기 ② 3사 컨버전스(부족한 오행 → 라노마켓 실상품 매칭 / 이사·재물운 → 라노 확인 순서·임장 체크리스트) ③ 유튜브 6대 수익원·YPP 트래커 ④ 만화 쇼츠 원클릭 공장(제목 3안·0.8초 훅·6컷 대본·자막·그림 프롬프트·결제 고정댓글·해시태그, 12편 내장 + AI 다듬기) ⑤ B2B 교육·컨설팅·관제 제안서 초안(견적 3안). 문장 다듬기만 llano-api(/ai/test-chat)를 쓰고, 서버가 막히면 내장 원고가 그대로 남습니다. sw v50.', st:'완료', stc:'done' },
     { at:'12-13 09:55', who:'자연', cls:'', title:'📜 통합 사주 AI 시스템 공식 명칭 「세이지(SAGE)」 — 자료함 사주 문서 9건 반영',
       body:'명운사주 · 달결(한국/일본) · 고전 명리 백데이터를 총괄하는 통합 사주 AI 시스템의 공식 내부 호칭을 세이지(SAGE)로 확정하고, 자료함 사주 문서 9건(3대 고전·대가 백데이터 / 감별 툴 12체계 / AI 도사 5단계 / 실전통변 빅데이터 / 통변 규칙 / 상담 마스터가이드 / 명운사주 사업 총정리 / 달결 사이트 / 운영 요약)의 제목·설명·표식·태그에 넣었습니다. 사주 섹터 카드 설명과 관제실 설계도에도 표시했습니다. 고객에게 보이는 브랜드명(명운사주·달결)은 그대로 두고 내부 엔진 이름만 붙였습니다. 자료 37건 그대로, 나머지 28건 원본 불변.', st:'완료', stc:'done' },
     { at:'12-12 21:52', who:'자연', cls:'', title:'📚 사주명리 백데이터 3건 — 3대 고전·대가 · 감별 툴 12체계 · AI 도사 5단계',
@@ -16144,6 +16601,7 @@ var BP = (function(){
       setTimeout(function(){ var el = sel ? document.querySelector(sel) : null; if (el){ try { el.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){} } if (after) after(); }, 170);
     }
     if (v === 'revenue' || v === 'sales' || v === '매출' || v === 'summary'){ go('home', '#hubCard'); return '3사 통합 매출·주문 화면'; }
+    if (v === 'money' || v === '수익제작' || v === '수익제작실' || v === '제작실' || v === '쇼츠'){ go('money', '#mnCards'); return '수익·제작실'; }
     if (v === 'orders' || v === '주문' || v === '접수'){ go('orders', '#q-llano'); return '주문·접수 화면'; }
     if (v === 'bookings' || v === '예약'){ go('bookings', '#bkList'); return '1:1 예약표'; }
     if (v === 'shop' || v === '상품' || v === '마켓'){ go('shop', '#plist'); return '라노마켓 상품 화면'; }
@@ -16957,6 +17415,704 @@ var BP = (function(){
                  wakeRec: function(){ return !!WAKE.rec; }, busy: musicBusy } };
     }
   } catch (e){}
+
+/* ══════════ 💰 수익·제작실 (2026-12-13) — 원클릭 수익 시스템 · 제작실 ══════════
+   · 대표님 지시: “목록은 한눈에, 실행은 버튼 하나.”
+   · 이 블록은 독립 모듈입니다. 다른 방의 변수·함수를 덮어쓰지 않고, 필요한 것만 읽습니다.
+   · 원고는 ‘검증된 틀’에서 바로 만들고, 문장 다듬기만 llano-api(/ai/test-chat)를 씁니다.
+     (서버가 막히거나 키가 없으면 틀 원고가 그대로 남습니다 — 버튼이 실패하지 않습니다) */
+  var MN = (function(){
+    var API_MN = 'https://llano-api.djh22321.workers.dev';
+    var KEY = 'ceo.money.v1';
+    var S_MN = { oheng:'목', convKind:'이사', convArea:'서울', topic:'saju', biz:'부동산 중개·경매', size:'1~3명',
+                 ypp:{ subs:'', views:'', hours:'', ups:'', at:'' }, todo:{}, seed:{ saju:0, estate:0, market:0, mix:0 } };
+    var CK = {};            // 복사 대기 글 (키 → 본문)
+    var LAST = null;        // 마지막 쇼츠 결과
+    var AI_BUSY = false;
+
+    /* ── 작은 도구 ── */
+    function q(s){ return document.querySelector(s); }
+    function qa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+    function nval(v){ var n = Number(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : 0; }
+    function fmt(n){ return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+    function todayKey(){
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul' }).format(new Date()); } catch (e){ return ''; }
+    }
+    function save(){
+      try { localStorage.setItem(KEY, JSON.stringify(S_MN)); } catch (e){}
+    }
+    function load(){
+      try {
+        var raw = localStorage.getItem(KEY); if (!raw) return;
+        var d = JSON.parse(raw); if (!d) return;
+        ['oheng','convKind','convArea','topic','biz','size'].forEach(function(k){ if (d[k]) S_MN[k] = d[k]; });
+        if (d.ypp) S_MN.ypp = d.ypp;
+        if (d.todo) S_MN.todo = d.todo;
+        if (d.seed) S_MN.seed = d.seed;
+      } catch (e){}
+    }
+    function copyTxt(txt, label){
+      var done = function(){ try { toast('복사했습니다 · ' + (label || '붙여넣기 하세요')); } catch (e){} };
+      var fallback = function(){
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = txt; ta.setAttribute('readonly','');
+          ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok === false) throw new Error('no');
+          done();
+        } catch (e){ try { toast('복사가 막혔습니다 — 글을 길게 눌러 직접 복사해 주세요', true); } catch (x){} }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(done, fallback);
+        } else fallback();
+      } catch (e){ fallback(); }
+    }
+
+    /* ══════════ ① 쇼츠 원고 — 검증된 틀 12편 ══════════ */
+    var TP = {
+      saju:   { nm:'사주 코믹썰', who:'세이지(SAGE)', site:'명운사주', cta:'AI 정회원 9,900원', link:'https://myeongunsaju.com/#products', tone:'다정하지만 단호한 사주 선생님 말투' },
+      estate: { nm:'부동산 팩트썰', who:'라노', site:'라노', cta:'정회원 첫 달 19,000원', link:'https://llano.co.kr/#apply', tone:'숫자로 말하는 실무자 말투' },
+      market: { nm:'마켓 꿀템', who:'라노마켓', site:'라노마켓', cta:'라노마켓에서 검색', link:'https://llanomarket.com/', tone:'살림 잘하는 이웃 말투' },
+      mix:    { nm:'3사 융합', who:'세이지 × 라노 × 라노마켓', site:'3사', cta:'사주 9,900원 · 라노 정회원 19,000원', link:'https://myeongunsaju.com/#products', tone:'차분하게 길을 알려 주는 말투' }
+    };
+    var EP = {
+      saju: [
+        { t:['사주에 돈 별이 없다고 가난한 게 아닙니다','재물운이 없는 사주가 돈을 버는 방법','무재 사주, 오히려 돈이 새지 않는 이유'],
+          hook:'재물 별이 없다고 가난한 게 아닙니다. 오히려 돈이 새지 않는 사주입니다.',
+          cuts:[
+            ['0:00–0:03','사주 종이를 들고 한숨 쉬는 40대 남자, 뒤로 어두운 방','재물 별 없음 = 가난?','사주에 재물 별이 없다고, 무조건 가난한 걸까요?'],
+            ['0:03–0:08','적천수·자평진전·궁통보감 세 책이 탁자에 펼쳐진 만화','정재·편재가 없다 = 통로가 다르다','없는 게 나쁨이 아니라, 돈이 들어오는 통로가 다르다는 뜻입니다.'],
+            ['0:08–0:13','월급 통장과 사업 통장이 두 갈래로 갈라지는 그림','쌓는 사람 vs 받는 사람','재물 별이 있으면 쌓는 사람, 없으면 실력으로 받는 사람입니다.'],
+            ['0:13–0:19','회사원과 기술 장인이 나란히, 장인 손에 공구','재물 별이 없으면 기술로 먹습니다','그래서 무재 사주는 자격증·기술·손재주 쪽이 훨씬 잘 풀립니다.'],
+            ['0:19–0:25','3년 뒤 명함을 들고 서 있는 같은 남자, 밝은 배경','통로를 알면 3년이 달라집니다','내 통로가 뭔지 아는 사람과 모르는 사람은 3년 뒤가 완전히 다릅니다.'],
+            ['0:25–0:30','휴대폰 화면에 사주 리포트, 손가락이 누르는 컷','내 사주는 어떤 통로?','내 사주에 돈이 들어오는 통로가 뭔지, 3분이면 확인됩니다.']],
+          pin:'📌 재물 별(정재·편재)이 없는 사주는 실력형입니다. 없는 게 아니라 받는 방식이 다를 뿐.\n👉 내 사주 통로 확인 — https://myeongunsaju.com/#products\nAI 정회원 9,900원 · A4 17쪽 풀이 포함',
+          tags:'#사주 #사주풀이 #재물운 #무재사주 #명리학 #사주상담 #돈버는법 #명운사주 #세이지 #쇼츠' },
+        { t:['이사운 들어온 해, 이사해도 될까요?','사주로 본 이사 시기 — 이때 움직이면 손해 봅니다','이사운이 열린 해에 꼭 확인할 세 가지'],
+          hook:'이사운이 들어왔다고 아무 때나 옮기면, 그 집에서 3년을 갚습니다.',
+          cuts:[
+            ['0:00–0:03','이삿짐 박스 사이에 서 있는 부부, 창밖으로 이사 트럭','이사운 = 지금 옮겨도 되나?','이사운이 들어왔다고 아무 때나 집을 옮기면 안 됩니다.'],
+            ['0:03–0:08','달력에 동그라미가 찍히고 계절이 바뀌는 만화','움직이는 때가 따로 있습니다','같은 이사라도 어느 달에 움직이느냐로 결과가 갈립니다.'],
+            ['0:08–0:13','등기부등본과 임대차계약서가 겹쳐진 컷','운보다 먼저 권리입니다','아무리 좋은 달이라도 근저당·임차인을 안 보면 그게 손실입니다.'],
+            ['0:13–0:19','현관에서 누수를 보는 사람, 벽에 곰팡이 자국','임장 10분이 3년을 바꿉니다','누수·결로·주차·관리비, 이 네 개만 봐도 절반은 걸러집니다.'],
+            ['0:19–0:25','노트북 화면에 권리분석 표, 옆에 계산기와 커피','숫자로 확인하고 움직입니다','운이 좋은 해일수록 숫자로 확인하고 들어가야 오래 갑니다.'],
+            ['0:25–0:30','정리된 새 집 거실, 부부가 웃는 뒷모습','이사운 + 권리분석','이사운은 타이밍, 권리분석은 안전장치. 둘 다 있어야 이사가 재산이 됩니다.']],
+          pin:'📌 이사운이 열린 해일수록 권리분석이 먼저입니다. 순서만 바꿔도 손실이 줄어요.\n👉 추천물건·경매 조회 — https://llano.co.kr/#board-s1\n정회원 첫 달 19,000원 · 1건만 5,900원',
+          tags:'#이사운 #사주 #부동산 #경매 #권리분석 #이사시기 #라노 #재물운 #쇼츠' },
+        { t:['결혼 전에 사주 궁합, 어디까지 봐야 하나','궁합이 나쁘다고 결혼하면 안 될까요?','결혼 전 10분, 이 세 가지만 보세요'],
+          hook:'궁합이 나쁘다고 헤어질 필요는 없습니다. 대신 이 셋은 꼭 보세요.',
+          cuts:[
+            ['0:00–0:03','웨딩드레스 앞에서 휴대폰으로 사주를 보는 여성','궁합 나쁘면 결혼 못 하나?','궁합이 나쁘다고 결혼을 포기하는 사람이 많습니다.'],
+            ['0:03–0:08','두 사람의 여덟 글자가 마주 보는 만화','1) 서로의 부족한 기운','첫째, 한 사람에게 없는 기운을 다른 사람이 채워 주는지 봅니다.'],
+            ['0:08–0:13','한쪽은 불꽃, 한쪽은 물방울, 사이에 김이 나는 컷','2) 부딪히는 자리','둘째, 부딪히는 게 생활 습관인지 돈인지 — 그게 갈등의 진짜 원인입니다.'],
+            ['0:13–0:19','가계부와 달력이 함께 놓인 식탁','3) 같이 버는 흐름','셋째, 두 사람이 같이 있을 때 돈이 모이는지 흩어지는지.'],
+            ['0:19–0:25','부부가 함께 이사 간 집 앞에 서 있는 컷','궁합은 판정이 아니라 설계','궁합은 합격·불합격이 아니라, 같이 살 설계도입니다.'],
+            ['0:25–0:30','차분한 상담 화면, 종이에 적힌 세 줄','세 가지만 확인하세요','결혼 전에 이 세 가지만 확인하면 싸움의 절반은 미리 막습니다.']],
+          pin:'📌 궁합은 점수가 아니라 설계입니다. 부족한 기운·부딪히는 자리·같이 버는 흐름, 셋만 보세요.\n👉 두 사람 사주 함께 보기 — https://myeongunsaju.com/#products\nAI 정회원 9,900원 · 전화 40분 35,000원',
+          tags:'#궁합 #사주궁합 #결혼 #사주 #명리학 #커플 #결혼준비 #명운사주 #쇼츠' }
+      ],
+      estate: [
+        { t:['경매 최저가에 낙찰받고 3천만원 더 쓴 이유','경매는 싸게 사는 게 아닙니다 — 이걸 확인하세요','최저가 -40%, 왜 손해일까'],
+          hook:'경매 최저가에 낙찰받고도 3천만원을 더 쓴 사람이 있습니다.',
+          cuts:[
+            ['0:00–0:03','법원 경매장 의자에 앉은 사람, 앞에 최저가 표시','최저가 -40%면 무조건 이득?','감정가보다 40% 싸게 낙찰받았는데도 손해 보는 경우가 있습니다.'],
+            ['0:03–0:08','권리분석 표에 빨간 표시가 뜨는 만화','1) 인수되는 돈','첫째, 임차인 보증금과 미납 관리비가 내 몫으로 넘어오는지.'],
+            ['0:08–0:13','건물 안에 세입자가 문을 잠그고 있는 컷','2) 명도','둘째, 사람이 나가지 않으면 그 시간만큼 돈이 나갑니다.'],
+            ['0:13–0:19','지도 위 붉은 구역, 재개발 안내판','3) 나중에 팔 수 있는가','셋째, 싸게 샀어도 3년 뒤에 못 팔면 그건 함정입니다.'],
+            ['0:19–0:25','계산기 옆에 리포트 한 장이 놓인 컷','A4 한 장이 3천만원을 지킵니다','그래서 입찰 전에 권리분석 리포트 한 장을 꼭 봐야 합니다.'],
+            ['0:25–0:30','낙찰 후 웃는 사람, 뒤로 새 건물','싸게 사는 게 아니라 안전하게','경매는 싸게 사는 기술이 아니라 안전하게 사는 기술입니다.']],
+          pin:'📌 경매는 최저가가 아니라 인수 금액으로 계산해야 합니다.\n👉 오늘 추천물건 + 권리분석 — https://llano.co.kr/#board-s1\n정회원 첫 달 19,000원 · 리포트 39,000원',
+          tags:'#경매 #부동산경매 #권리분석 #법원경매 #투자 #라노 #부동산투자 #쇼츠' },
+        { t:['전세 계약 전 5분, 이 세 장만 보세요','전세 사기 당하기 전에 — 등기부 보는 법','보증금 지키는 5분 루틴'],
+          hook:'전세 계약 5분 전, 이 세 장을 안 보면 보증금이 사라집니다.',
+          cuts:[
+            ['0:00–0:03','계약서에 도장 찍기 직전, 손이 멈춘 컷','도장 찍기 전 5분','전세 계약, 도장부터 찍으면 안 됩니다.'],
+            ['0:03–0:08','등기부등본 을구에 근저당이 찍히는 만화','1) 등기부 을구 — 근저당','첫째, 근저당이 보증금보다 크면 그 집은 이미 은행 것이 상당 부분입니다.'],
+            ['0:08–0:13','건축물대장에 위반 건축물 표시','2) 건축물대장 — 위반','둘째, 위반 건축물이면 보증보험 가입이 막힙니다.'],
+            ['0:13–0:19','확정일자 도장과 전입신고서','3) 확정일자 + 전입','셋째, 이사 당일 확정일자와 전입신고 — 순서가 바뀌면 효력이 약해집니다.'],
+            ['0:19–0:25','건물주가 가진 여러 채 지도, 몇 개에 빨간 점','4) 집주인 채무까지','넷째, 집주인이 다른 집에도 채무가 있는지 — 한 사람이 여러 집을 담보로 잡는 경우가 많습니다.'],
+            ['0:25–0:30','안전하게 짐을 푼 가족, 창밖에 햇살','5분이 보증금 전부를 지킵니다','이 다섯 가지만 확인하면 전세 사기의 대부분은 막을 수 있습니다.']],
+          pin:'📌 전세는 집이 아니라 권리를 계약하는 일입니다.\n👉 주소만 넣으면 권리·시세 자동 확인 — https://llano.co.kr/#board-s2\n1건 5,900원 · 정회원 첫 달 19,000원',
+          tags:'#전세사기 #전세 #부동산 #등기부등본 #확정일자 #보증금 #라노 #쇼츠' },
+        { t:['3천만원 급매 문자, 계산해 보니 더 비쌌습니다','급매는 싼 게 아닙니다 — 이렇게 계산하세요','급매 매수 전 30초 계산'],
+          hook:'3천만원 급매라는 문자, 계산해 보면 더 비쌉니다.',
+          cuts:[
+            ['0:00–0:03','휴대폰 문자에 급매 3천만원 DOWN 알림','급매 = 싸다?','급매라는 문자를 받고 달려가면, 대개 더 비쌉니다.'],
+            ['0:03–0:08','같은 단지 시세표, 취소선이 그어진 가격','1) 원래 시세가 얼마였나','첫째, 원래 시세가 얼마였는지부터 확인해야 합니다. 올려놓고 내린 경우가 많습니다.'],
+            ['0:08–0:13','수리비 영수증이 쌓인 컷','2) 고칠 돈','둘째, 화장실·보일러·샷시 — 급매엔 이유가 있고, 그 이유가 수리비입니다.'],
+            ['0:13–0:19','관리비 고지서에 놀란 표정','3) 관리비·공실','셋째, 관리비가 높거나 공실이 길면 매달 돈이 나갑니다.'],
+            ['0:19–0:25','계산기 화면에 총액이 나오고 표정이 굳는 만화','총액으로 비교하세요','결국은 매매가가 아니라 총 들어가는 돈으로 비교해야 합니다.'],
+            ['0:25–0:30','깔끔한 인테리어의 집, 서류 정리된 탁자','빠른 결정보다 빠른 계산','급매일수록 30초 계산이 이깁니다.']],
+          pin:'📌 급매는 시세·수리비·관리비를 더한 총액으로 판단하세요.\n👉 주소 넣고 5종 분석 — https://llano.co.kr/#board-s2\n1건 5,900원으로 하루 써 보고 결정하세요',
+          tags:'#급매 #부동산 #아파트 #시세 #매매 #라노 #부동산투자 #쇼츠' }
+      ],
+      market: [
+        { t:['49,900원 캔들워머, 전기료가 얼마 나올까','겨울 감성 캔들워머 — 사기 전 이거 보세요','캔들워머 살까 말까, 3분 정리'],
+          hook:'캔들워머, 감성만 보고 사면 전기료에서 놀랍니다.',
+          cuts:[
+            ['0:00–0:03','겨울 밤 창가, 캔들워머 위에 초가 녹는 장면','감성 100점 · 전기료는?','겨울에 캔들워머 하나 두면 방 분위기가 달라 보입니다.'],
+            ['0:03–0:08','35W 전구가 켜진 캔들워머 단면 만화','35W · 하루 3시간이면 한 달 3kWh','백열 전구형 35W를 하루 3시간 켜면 한 달 3kWh 남짓, 전기료는 몇백 원 수준입니다.'],
+            ['0:08–0:13','찻잔과 초, 작은 테이블 위','초는 향, 빛은 전구','그래서 초는 금방 타도 빛은 계속 — 손님이 오는 집에 딱 맞습니다.'],
+            ['0:13–0:19','택배 상자가 문 앞에 놓인 컷','착불 상품은 수령 시 택배비','이 상품은 개별배송 착불이라 받을 때 택배비를 따로 냅니다. 총액으로 보세요.'],
+            ['0:19–0:25','선물 포장된 상자를 건네는 손','5만원 아래, 선물로 안 부담','집들이·생일 선물로 5만원 아래 — 부담 없이 들고 갈 수 있는 가격입니다.'],
+            ['0:25–0:30','캔들 켜진 거실, 손님이 웃는 컷','라노마켓에서 바로','라노마켓에서 캔들워머로 찾으면 이 상품이 바로 나옵니다.']],
+          pin:'📌 겨울 집들이 선물 1순위 — 캔들워머. 착불이라 수령 시 택배비만 확인하세요.\n👉 라노마켓에서 캔들워머 검색 — https://llanomarket.com/\n라티조명 아그나 캔들워머 49,900원 (정가 60,900원)',
+          tags:'#캔들워머 #인테리어소품 #겨울인테리어 #집들이선물 #라노마켓 #살림템 #쇼츠' },
+        { t:['원두 200g만 사는 분들이 손해인 이유','원두 1kg가 100g당 29% 싼 계산','커피값 아끼는 계산 한 번'],
+          hook:'원두 200g만 사면, 100g당 4,950원을 내는 겁니다.',
+          cuts:[
+            ['0:00–0:03','카페에서 커피를 받는 손, 옆에 집 커피','카페 한 잔 = 원두 100g','카페 한 잔 값이면 원두 100g이 넘습니다.'],
+            ['0:03–0:08','200g 봉투와 1kg 봉투가 저울 위에','200g 9,900원 = 100g당 4,950원','200g 9,900원은 100g당 4,950원입니다.'],
+            ['0:08–0:13','1kg 봉투에 가격표가 붙는 만화','1kg 34,900원 = 100g당 3,490원','1kg 34,900원은 100g당 3,490원 — 같은 원두로 29% 쌉니다.'],
+            ['0:13–0:19','냉동실에 들어가는 원두 봉투','남으면 소분해서 냉동','1kg이 부담되면 100g씩 소분해 냉동 보관하면 향이 오래 갑니다.'],
+            ['0:19–0:25','아침에 내리는 커피, 김이 오르는 컷','하루 두 잔이면 한 달 4만원 절약','하루 두 잔이면 한 달 커피값에서 4만원 가까이 남습니다.'],
+            ['0:25–0:30','라노마켓 화면의 원두 상품','그램당으로 비교하세요','원두는 봉투 가격이 아니라 그램당 가격으로 비교해야 합니다.']],
+          pin:'📌 원두는 봉투 가격 말고 100g당으로 비교하세요. 1kg가 29% 쌉니다.\n👉 볶다 시그니처 블렌드 — https://llanomarket.com/\n200g 9,900원 / 500g 21,900원 / 1kg 34,900원',
+          tags:'#원두 #커피 #홈카페 #볶다 #라노마켓 #커피값절약 #쇼츠' },
+        { t:['3만원대 집들이 선물, 도자기가 답인 이유','선물 고민 끝 — 도자기 접시 세트','받는 사람이 기억하는 선물'],
+          hook:'3만원대 선물, 도자기가 가장 오래 남습니다.',
+          cuts:[
+            ['0:00–0:03','집들이 초인종, 손에 선물 보자기','3만원으로 뭘 들고 가지?','집들이 선물, 3만원으로 뭘 사야 할까요.'],
+            ['0:03–0:08','찬장에 놓인 흰 도자기 접시 세트','매일 쓰는 물건이 오래 남습니다','꽃·와인과 달리, 매일 쓰는 그릇은 기억에 남습니다.'],
+            ['0:08–0:13','상 위에 차려진 음식, 접시가 주인공','사진이 예쁘게 나오는 그릇','요즘은 사진을 찍으니까, 예쁜 그릇은 그 사람 피드에 계속 남습니다.'],
+            ['0:13–0:19','깨진 접시 옆에서 웃는 얼굴','2P 세트가 안전','2개들이 세트면 하나가 깨져도 반쪽씩 남아 쓸 수 있습니다.'],
+            ['0:19–0:25','포장을 푸는 손, 감동한 표정','포장이 반','박스째 들고 가도 되지만, 보자기 한 장이면 두 배로 보입니다.'],
+            ['0:25–0:30','설거지하는 손, 도자기 접시','라노마켓 도자기 접시','라노마켓에서 도자기 접시 2P로 찾으면 됩니다.']],
+          pin:'📌 3만원대 집들이 선물은 매일 쓰는 것이 답입니다.\n👉 라노마켓에서 도자기 접시 검색 — https://llanomarket.com/\n크림 도자기 접시 2P · 선물세트',
+          tags:'#집들이선물 #도자기 #그릇 #3만원선물 #라노마켓 #살림 #쇼츠' }
+      ],
+      mix: [
+        { t:['이사운 + 권리분석, 이 순서로 하면 손해가 줄어듭니다','사주가 말한 이사 시기, 부동산으로 확인하는 법','이사 전 3단계 — 세이지 × 라노'],
+          hook:'이사운은 언제, 권리분석은 어디 — 순서가 바뀌면 손해입니다.',
+          cuts:[
+            ['0:00–0:03','한 손엔 사주 리포트, 한 손엔 등기부등본','언제 옮길까 + 어디로 옮길까','이사는 두 가지 결정입니다. 언제, 그리고 어디.'],
+            ['0:03–0:08','세이지 화면에 이사 시기가 표시되는 만화','1단계 — 세이지로 때','먼저 세이지로 움직일 때를 잡습니다.'],
+            ['0:08–0:13','라노 추천물건 목록, 3건 표시','2단계 — 라노로 후보 3건','그다음 라노 추천물건에서 후보 3건만 남깁니다.'],
+            ['0:13–0:19','주소 5종분석 표가 지나가는 만화','3단계 — 권리·시세 확인','주소만 넣으면 권리·시세·세금까지 한 번에 확인됩니다.'],
+            ['0:19–0:25','임장 가방, 체크리스트 종이','마지막 — 임장 10분','임장에서는 누수·결로·주차·관리비, 네 개만 보면 절반은 걸러집니다.'],
+            ['0:25–0:30','새 집 창가, 이삿짐 정리된 방','때 + 곳 + 권리','때와 곳과 권리를 같이 본 사람만 이사가 재산이 됩니다.']],
+          pin:'📌 이사운은 타이밍, 라노는 안전장치. 셋 다 확인하고 움직이세요.\n👉 사주 9,900원 — https://myeongunsaju.com/#products\n👉 추천물건 — https://llano.co.kr/#board-s1 (정회원 첫 달 19,000원)',
+          tags:'#이사운 #사주 #부동산 #경매 #라노 #세이지 #융합 #쇼츠' },
+        { t:['부족한 기운을 물건으로 채우는 방법','사주에 물이 부족하면 — 이 색, 이 방향, 이 물건','개운템, 아무거나 사면 안 되는 이유'],
+          hook:'부족한 기운은 아무 물건으로 채우면 안 됩니다.',
+          cuts:[
+            ['0:00–0:03','사주 표에 비어 있는 오행 한 칸','비어 있는 기운 = 개운 포인트','사주에서 비어 있는 기운이 바로 개운 포인트입니다.'],
+            ['0:03–0:08','물방울·남색·북쪽 화살표가 도는 만화','수(水)가 부족하면 검정·남색, 북쪽, 1·6','예를 들어 물이 부족하면 검정·남색, 북쪽, 숫자 1과 6이 약이 됩니다.'],
+            ['0:08–0:13','유리 물병과 텀블러가 놓인 책상','색·방향·숫자를 생활로 옮깁니다','좋은 기운은 추상이 아니라 매일 쓰는 물건으로 옮겨야 합니다.'],
+            ['0:13–0:19','라노마켓 상품 3개가 화면에 뜨는 컷','마켓 상품으로 바로 연결','그래서 부족한 기운에 맞는 실상품을 그 자리에서 골라 줍니다.'],
+            ['0:19–0:25','선물처럼 포장된 물병을 받는 사람','선물로도 팔립니다','개운템은 상담 마무리 선물로도 팔립니다. 객단가가 올라갑니다.'],
+            ['0:25–0:30','세이지와 라노마켓 로고가 나란히','세이지 × 라노마켓','사주는 세이지가, 물건은 라노마켓이 맡습니다.']],
+          pin:'📌 부족한 기운은 색·방향·숫자→생활 물건으로 채웁니다.\n👉 내 부족한 기운 확인 — https://myeongunsaju.com/#products (9,900원)\n👉 개운템은 라노마켓 — https://llanomarket.com/',
+          tags:'#개운템 #사주 #오행 #라노마켓 #세이지 #운세 #인테리어소품 #쇼츠' },
+        { t:['재물운이 트인 해에 부동산을 사면 생기는 일','재물운 + 경매, 같이 가야 하는 이유','돈이 도는 해 — 어디에 넣을까'],
+          hook:'재물운이 트인 해에 아무 데나 넣으면, 그 돈은 그냥 지나갑니다.',
+          cuts:[
+            ['0:00–0:03','지갑에서 돈이 흘러나가는 만화','돈이 도는 해 ≠ 돈이 남는 해','재물운이 트인 해에도 돈은 새어 나갑니다.'],
+            ['0:03–0:08','사주 표에 재물 흐름이 표시되는 컷','1) 언제 — 세이지','먼저 세이지로 돈이 도는 때를 잡습니다.'],
+            ['0:08–0:13','라노 경매 목록, 할인율 순 정렬','2) 어디 — 라노','그다음 라노에서 할인율·권리 순으로 후보를 좁힙니다.'],
+            ['0:13–0:19','A4 1장 리포트가 테이블 위에','3) 얼마 — 리포트','리포트 한 장에 인수 금액과 예상 수익률이 다 들어 있습니다.'],
+            ['0:19–0:25','입찰표에 숫자를 적는 손','4) 어떻게 — 시나리오 3안','입찰가는 시나리오 3안으로 나눠서 결정합니다.'],
+            ['0:25–0:30','수익이 찍힌 통장 화면','때·곳·금액','때와 곳과 금액이 맞으면 재물운이 실제 수익이 됩니다.']],
+          pin:'📌 재물운은 때, 부동산은 곳과 금액. 셋이 맞아야 수익입니다.\n👉 사주 9,900원 — https://myeongunsaju.com/#products\n👉 추천물건·리포트 — https://llano.co.kr/#board-s1 (정회원 첫 달 19,000원)',
+          tags:'#재물운 #부동산 #경매 #사주 #라노 #세이지 #돈버는법 #쇼츠' }
+      ]
+    };
+
+    /* ── 쇼츠 원고 조립 ── */
+    function shortsText(ep, T, theme){
+      var L = [];
+      L.push('【' + T.nm + ' · ' + T.site + '】 쇼츠 원고' + (theme ? ' — 주제: ' + theme : ''));
+      L.push('');
+      L.push('■ 제목 3안 (하나 고르세요)');
+      ep.t.forEach(function(x, i){ L.push((i + 1) + ') ' + x); });
+      L.push('');
+      L.push('■ 0.8초 훅 — 0:00~0:03 (첫 문장이 전부입니다)');
+      L.push('대사  : ' + ep.hook);
+      L.push('화면  : 얼굴 클로즈업 + 손에 든 물건, 자막은 화면 중앙 큰 글씨');
+      L.push('소리  : 효과음 1방(뚝) → 0.3초 정적 → 대사');
+      L.push('');
+      L.push('■ ' + ep.cuts.length + '컷 구성');
+      ep.cuts.forEach(function(c, i){
+        L.push((i + 1) + '. ' + c[0]);
+        L.push('   화면 : ' + c[1]);
+        L.push('   자막 : ' + c[2]);
+        L.push('   나레이션 : ' + c[3]);
+      });
+      L.push('');
+      L.push('■ 자막 세트 (크게, 한 줄에 하나)');
+      ep.cuts.forEach(function(c){ L.push('· ' + c[2]); });
+      L.push('');
+      L.push('■ 그림 프롬프트 (컷마다 복사해서 이미지 생성기에)');
+      L.push('공통 스타일: 한국 웹툰풍 만화, 굵은 외곽선, 셀 채색, 세로 9:16, 화면에 글자 없음, 얼굴 표정 크게');
+      ep.cuts.forEach(function(c, i){ L.push('컷' + (i + 1) + ': ' + c[1] + ' — 위 공통 스타일'); });
+      L.push('');
+      L.push('■ 고정댓글 (올리자마자 ‘고정’ — 여기서 매출이 납니다)');
+      L.push(ep.pin);
+      L.push('');
+      L.push('■ 해시태그');
+      L.push(ep.tags);
+      L.push('');
+      L.push('■ 올리기 체크리스트');
+      L.push('[ ] 제목 1안으로 넣기   [ ] 세로 9:16 · 30초 안   [ ] 자막 크기 확인(폰에서)');
+      L.push('[ ] 고정댓글에 결제 링크   [ ] 유튜브 쇼핑에 상품 붙이기   [ ] 라노·명운사주 사이트에 같은 영상 걸기');
+      L.push('[ ] 다음 편 예고 한 줄 넣기 (구독 이유 만들기)');
+      return L.join('\n');
+    }
+
+    /* ── 화면에 결과 블록 그리기 ── */
+    function drawBlocks(host, title, stamp, blocks){
+      if (!host) return;
+      CK = {};
+      var all = [];
+      var html = '<div class="mnout-hd"><b>' + esc(title) + '</b><span class="stamp">' + esc(stamp || '생성 완료') + '</span>' +
+        '<span class="grow"></span><button class="mncopyall" type="button" data-mncopy="all">📋 전체 복사</button></div>';
+      blocks.forEach(function(b){
+        CK[b.id] = b.text;
+        all.push(b.label + '\n' + b.text);
+        html += '<div class="mnblk' + (b.soft ? ' soft' : '') + '"><div class="mnblk-hd"><b>' + esc(b.label) + '</b><span class="grow"></span>' +
+          '<button class="cp" type="button" data-mncopy="' + b.id + '">복사</button></div><pre>' + esc(b.text) + '</pre></div>';
+      });
+      CK.all = all.join('\n\n');
+      host.innerHTML = html;
+      host.hidden = false;
+    }
+
+    /* ══════════ 쇼츠 실행 ══════════ */
+    function runShorts(forceNew){
+      try {
+        var topic = S_MN.topic || 'saju';
+        var arr = EP[topic] || EP.saju;
+        var themeEl = q('#mnTheme');
+        var theme = themeEl ? String(themeEl.value || '').trim() : '';
+        if (forceNew) S_MN.seed[topic] = ((S_MN.seed[topic] || 0) + 1) % arr.length;
+        var idx = (S_MN.seed[topic] || 0) % arr.length;
+        var ep = arr[idx];
+        var T = TP[topic];
+        var text = shortsText(ep, T, theme);
+        LAST = { topic: topic, idx: idx, ep: ep, T: T, theme: theme, text: text };
+
+        var titleBlock = ep.t.map(function(x, i){ return (i + 1) + ') ' + x; }).join('\n');
+        var myLine = theme
+          ? '내가 쓴 한 줄: ' + theme + '\n\n① 그대로 첫 문장으로: ' + theme + '\n② 질문으로 받기: ‘' + theme + '’ — 진짜일까요?\n③ 결론부터: ' + theme + ' 결론부터 말씀드립니다.'
+          : '위 입력칸에 한 줄을 적으면, 그 말을 훅으로 바꿔 드립니다.';
+        var cutBlock = ep.cuts.map(function(c, i){
+          return (i + 1) + '. ' + c[0] + '\n   화면: ' + c[1] + '\n   자막: ' + c[2] + '\n   나레이션: ' + c[3];
+        }).join('\n');
+        var promptBlock = '공통 스타일: 한국 웹툰풍 만화, 굵은 외곽선, 셀 채색, 세로 9:16, 화면에 글자 없음, 얼굴 표정 크게\n' +
+          ep.cuts.map(function(c, i){ return '컷' + (i + 1) + ': ' + c[1]; }).join('\n');
+
+        drawBlocks(q('#mnShortsOut'), '🎬 ' + T.nm + ' — ' + (idx + 1) + '번 원고', new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' }), [
+          { id:'title', label:'제목 3안', text: titleBlock },
+          { id:'my', label:'내 한 줄 살리기', text: myLine },
+          { id:'hook', label:'0.8초 훅 (0:00~0:03)', soft:true,
+            text: '대사: ' + ep.hook + '\n화면: 얼굴 클로즈업 + 손에 든 물건, 자막은 화면 중앙 큰 글씨\n소리: 효과음 1방(뚝) → 0.3초 정적 → 대사' },
+          { id:'cuts', label: ep.cuts.length + '컷 구성 · 자막 · 나레이션', text: cutBlock },
+          { id:'pin', label:'고정댓글 (결제 링크 포함) — 올리자마자 고정', soft:true, text: ep.pin },
+          { id:'img', label:'컷 그림 프롬프트 (만화 생성용)', text: promptBlock },
+          { id:'tags', label:'해시태그', text: ep.tags },
+          { id:'chk', label:'올리기 체크리스트', text: '[ ] 제목 1안 넣기   [ ] 세로 9:16 · 30초 안   [ ] 폰에서 자막 크기 확인\n[ ] 고정댓글에 결제 링크   [ ] 유튜브 쇼핑에 상품 붙이기\n[ ] 라노·명운사주 사이트에 같은 영상 걸기   [ ] 다음 편 예고 한 줄' }
+        ]);
+        save();
+        try { q('#mnShortsOut').scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch (e){}
+      } catch (e){
+        try { toast('원고를 만들지 못했습니다 · ' + ((e && e.message) || e), true); } catch (x){}
+      }
+    }
+
+    /* ══════════ AI 문장 다듬기 (llano-api → OpenAI) ══════════ */
+    function aiPolish(btn){
+      if (!LAST){ try { toast('먼저 원고를 뽑아 주세요'); } catch (e){} return; }
+      if (AI_BUSY) return;
+      AI_BUSY = true;
+      var old = btn ? btn.textContent : '';
+      if (btn){ btn.disabled = true; btn.textContent = '🤖 다듬는 중…'; }
+      var ep = LAST.ep;
+      var msg = '아래 쇼츠 문장을 더 세게 다듬어 주세요. 설명·인사말 없이 정확히 4줄만 출력합니다.\n' +
+        '1줄: 제목\n2줄: 제목\n3줄: 제목\n4줄: 3초 훅 대사(20자 안쪽)\n' +
+        '규칙: 없는 숫자·사실을 만들지 않는다. 과장 금지. 한국어.\n' +
+        '주제: ' + LAST.T.nm + (LAST.theme ? ' / ' + LAST.theme : '') + '\n' +
+        '원문 제목: ' + ep.t.join(' | ') + '\n원문 훅: ' + ep.hook;
+      fetch(API_MN + '/ai/test-chat', {
+        method:'POST', headers:{ 'Content-Type':'application/json' }, cache:'no-store',
+        body: JSON.stringify({ site:'ceo', plan:'admin', message: msg })
+      }).then(function(r){ return r.json().catch(function(){ return {}; }); })
+        .then(function(d){
+          AI_BUSY = false;
+          if (btn){ btn.disabled = false; btn.textContent = old || '🤖 문장 AI로 다듬기'; }
+          if (!d || !d.ok || !d.reply) throw new Error((d && (d.message || d.error)) || 'AI 응답이 비었습니다');
+          var lines = String(d.reply).split('\n').map(function(x){
+            return x.replace(/^\s*(?:\d+[).]|[-•*])\s*/, '').trim();
+          }).filter(function(x){ return x.length > 1; }).slice(0, 4);
+          if (!lines.length) throw new Error('AI 문장이 비었습니다');
+          var host = q('#mnShortsOut'); if (!host) return;
+          var box = document.createElement('div');
+          box.className = 'mnblk soft';
+          box.innerHTML = '<div class="mnblk-hd"><b>🤖 AI가 다듬은 문장 (llano-api · gpt-4o-mini)</b><span class="grow"></span>' +
+            '<button class="cp" type="button" data-mncopy="ai">복사</button></div><pre>' + esc(lines.join('\n')) + '</pre>';
+          var hd = host.querySelector('.mnout-hd');
+          if (hd && hd.nextSibling) host.insertBefore(box, hd.nextSibling); else host.appendChild(box);
+          CK.ai = lines.join('\n');
+          CK.all = (CK.all || '') + '\n\n[AI가 다듬은 문장]\n' + lines.join('\n');
+          try { toast('AI가 문장을 다듬었습니다 · 위 원고와 비교해 고르세요'); } catch (e){}
+        })
+        .catch(function(e){
+          AI_BUSY = false;
+          if (btn){ btn.disabled = false; btn.textContent = old || '🤖 문장 AI로 다듬기'; }
+          try { toast('AI 연결이 안 됩니다 — 원고는 그대로 있으니 그대로 쓰세요', true); } catch (x){}
+        });
+    }
+
+    /* ══════════ 개운템 (사주 × 마켓) ══════════ */
+    var OH = {
+      목:{ en:'목(木)', color:'초록·청록', dir:'동쪽', num:'3 · 8', food:'신맛 · 나물·채소', keys:['화분','원두','허브','그린','차'],
+           act:'아침에 창문을 열고 동쪽 자리에 화분 하나', item:'화분 · 새순 · 나무 소재 소품', habit:'새로운 걸 시작하는 자리에 두세요' },
+      화:{ en:'화(火)', color:'빨강·주황', dir:'남쪽', num:'2 · 7', food:'쓴맛 · 구운 것·커피', keys:['캔들','조명','무드등','향','워머'],
+           act:'저녁에 조명을 낮추고 촛불 하나', item:'캔들 · 캔들워머 · 무드등', habit:'사람을 부르는 자리에 두세요' },
+      토:{ en:'토(土)', color:'노랑·황토', dir:'가운데', num:'5 · 10', food:'단맛 · 곡물·고구마', keys:['도자기','그릇','접시','쿠션','매트'],
+           act:'식탁을 정리하고 그릇을 하나 바꾸기', item:'도자기 그릇 · 세라믹 접시 · 패브릭', habit:'가족이 모이는 자리에 두세요' },
+      금:{ en:'금(金)', color:'흰색·은색', dir:'서쪽', num:'4 · 9', food:'매운맛 · 무·배', keys:['시계','텀블러','스틸','유리','컵'],
+           act:'책상을 비우고 금속 소품 하나', item:'시계 · 금속 컵 · 유리 소품', habit:'일하는 자리 오른쪽에 두세요' },
+      수:{ en:'수(水)', color:'검정·남색', dir:'북쪽', num:'1 · 6', food:'짠맛 · 해조류·국물', keys:['물병','가습','유리','블루','텀블러'],
+           act:'물병을 눈에 보이는 자리에 두기', item:'유리 물병 · 텀블러 · 가습 소품', habit:'잠자리 머리맡에 두세요' }
+    };
+    function marketProds(keys, cb){
+      var items = (typeof S !== 'undefined' && S && S.shop && S.shop.items) ? S.shop.items : null;
+      if (items && items.length) return cb(items);
+      fetch(API_MN + '/shop/products', { cache:'no-store' })
+        .then(function(r){ return r.json().catch(function(){ return {}; }); })
+        .then(function(d){ cb((d && Array.isArray(d.products)) ? d.products : []); })
+        .catch(function(){ cb([]); });
+    }
+    function pickProds(list, keys){
+      var out = [];
+      list.forEach(function(p){
+        if (!p || p.hidden) return;
+        var nm = String(p.name || '');
+        var hit = keys.some(function(k){ return nm.indexOf(k) >= 0; });
+        if (hit) out.push(p);
+      });
+      if (out.length < 3){
+        list.forEach(function(p){
+          if (!p || p.hidden) return;
+          if (out.indexOf(p) >= 0) return;
+          if (out.length < 3 && p.price) out.push(p);
+        });
+      }
+      return out.slice(0, 3);
+    }
+    function runGaewoon(){
+      var k = S_MN.oheng || '목', o = OH[k] || OH['목'];
+      marketProds(o.keys, function(list){
+        var picks = pickProds(list && list.length ? list : [], o.keys);
+        var prodLines = picks.length
+          ? picks.map(function(p, i){ return (i + 1) + ') ' + p.name + ' — ' + fmt(p.price) + '원'; }).join('\n')
+          : '· 마켓 상품 목록을 못 불러왔습니다. 라노마켓에서 아래 검색어로 찾아보세요.';
+        var searchWord = o.keys[0];
+        var card =
+          '부족한 기운 : ' + o.en + '\n' +
+          '보태는 색   : ' + o.color + '\n' +
+          '방향        : ' + o.dir + '\n' +
+          '숫자        : ' + o.num + '\n' +
+          '음식        : ' + o.food + '\n' +
+          '오늘 할 일  : ' + o.act;
+        var goods =
+          '추천 실상품 (라노마켓)\n' + prodLines +
+          '\n\n라노마켓 검색어: ' + o.keys.join(' · ') +
+          '\n👉 https://llanomarket.com/';
+        var script =
+          '○○님 사주에서 부족한 기운은 ' + o.en + '입니다.\n' +
+          '그래서 이번 달은 ' + o.color + ' 계열, ' + o.dir + ' 방향, 숫자 ' + o.num + '을 가까이 두시면 좋습니다.\n' +
+          '집에서 바로 하실 수 있는 건 ' + o.act + '입니다.\n' +
+          '생활용품으로 채우실 수 있게 준비해 뒀습니다 — ' + searchWord + ' 쪽으로 3개 골라 두었어요.\n' +
+          '👉 라노마켓 https://llanomarket.com/\n' +
+          '사주는 세이지가, 물건은 라노마켓이 맡습니다. (상담 9,900원 https://myeongunsaju.com/#products)';
+        drawBlocks(q('#mnGaewoonOut'), '🍀 ' + o.en + ' 개운 처방', '상품 ' + picks.length + '개 연결', [
+          { id:'gw1', label:'오늘의 개운 카드', soft:true, text: card },
+          { id:'gw2', label:'라노마켓 실상품 연결', text: goods },
+          { id:'gw3', label:'상담 마무리 문구 (○○님만 이름 바꿔 붙여넣기)', text: script }
+        ]);
+      });
+    }
+
+    /* ══════════ 이사운·재물운 → 라노 (사주 × 라노) ══════════ */
+    function runConverge(){
+      var kind = S_MN.convKind || '이사', area = S_MN.convArea || '서울';
+      var head = kind === '재물' ? '재물운 — 돈을 불릴 때' : (kind === '둘다' ? '이사 + 재물 — 갈아타기' : '이사운 — 집을 옮길 때');
+      var flow =
+        '【' + head + ' · ' + area + '】 확인 순서\n' +
+        '1) 세이지로 ‘때’ 잡기 — 움직일 달을 먼저 정합니다.\n' +
+        '   👉 https://myeongunsaju.com/#products (9,900원)\n' +
+        (kind === '재물'
+          ? '2) 라노 추천물건에서 할인율·권리 순으로 후보 3건\n   👉 https://llano.co.kr/#board-s1\n3) 주소 5종분석으로 인수 금액 확인\n   👉 https://llano.co.kr/#board-s2\n4) 담보·자금 계산으로 현금 흐름 확인\n   👉 https://llano.co.kr/#board-s4\n5) 입찰 전 리포트 39,000원으로 수익률 확인'
+          : '2) 라노 추천물건에서 후보 3건만 남기기\n   👉 https://llano.co.kr/#board-s1\n3) 주소 5종분석 — 권리·시세·세금 한 번에\n   👉 https://llano.co.kr/#board-s2\n4) 담보·자금으로 대출 한도 확인\n   👉 https://llano.co.kr/#board-s4\n5) 임장 — 아래 체크리스트 10개만') +
+        '\n\n* ' + area + ' 기준으로 지역을 먼저 좁히고, 후보는 3건을 넘기지 마세요.';
+      var chk =
+        '[ ] 1. 천장·화장실 모서리 누수 자국\n' +
+        '[ ] 2. 북향 벽 결로·곰팡이\n' +
+        '[ ] 3. 수압·배수 (10초 틀어 보기)\n' +
+        '[ ] 4. 주차 — 저녁 7시에 다시 오기\n' +
+        '[ ] 5. 관리비 최근 3개월 고지서\n' +
+        '[ ] 6. 층간소음 (윗집 발소리)\n' +
+        '[ ] 7. 일조 — 오후 2시 기준\n' +
+        '[ ] 8. 등기·임차 — 현장에서 다시 확인\n' +
+        '[ ] 9. 공시지가·실거래 3건\n' +
+        '[ ] 10. 재개발·개발 호재 여부';
+      var msg =
+        '○○님, ' + area + ' 쪽 ' + (kind === '재물' ? '재물' : '이사') + ' 건으로 ' + head.split(' —')[0] + ' 보시고 연락드립니다.\n' +
+        '라노에서 ' + area + ' 추천물건 중 조건 맞는 3건만 골라 정리해 두었습니다.\n' +
+        '주소만 넣으면 권리·시세·세금까지 한 번에 확인되니, 마음에 드는 곳 하나만 알려 주세요.\n' +
+        '👉 https://llano.co.kr/#board-s1\n' +
+        '정회원 첫 달 19,000원(정가 49,000원) · 1건만 확인하실 거면 5,900원입니다.';
+      drawBlocks(q('#mnConvOut'), '🏠 ' + head + ' · ' + area, '라노 연결', [
+        { id:'cv1', label:'확인 순서 (이 순서대로)', soft:true, text: flow },
+        { id:'cv2', label:'임장 체크리스트 10', text: chk },
+        { id:'cv3', label:'손님·지인에게 보낼 문구 (○○님만 바꾸기)', text: msg }
+      ]);
+    }
+
+    /* ══════════ YPP 트래커 ══════════ */
+    function yppCalc(){
+      var subs = nval((q('#mnSubs') || {}).value), views = nval((q('#mnViews') || {}).value);
+      var hours = nval((q('#mnHours') || {}).value), ups = nval((q('#mnUps') || {}).value);
+      S_MN.ypp = { subs: String(subs || ''), views: String(views || ''), hours: String(hours || ''), ups: String(ups || ''), at: todayKey() };
+      save();
+      var host = q('#mnYppOut'); if (!host) return;
+      function bar(label, cur, goal, unit, warm){
+        var pc = goal > 0 ? Math.min(100, cur / goal * 100) : 0;
+        var left = Math.max(0, goal - cur);
+        return '<div class="mnbar' + (warm ? ' warm' : '') + '"><div class="lb"><span>' + esc(label) + '</span><b>' +
+          fmt(cur) + ' / ' + fmt(goal) + (unit || '') + ' · ' + (left ? '남은 ' + fmt(left) : '달성') + '</b></div>' +
+          '<div class="tk"><div class="fl" style="width:' + pc.toFixed(1) + '%"></div></div></div>';
+      }
+      var html = '';
+      html += bar('구독자 → 500명 (팬 펀딩·쇼핑)', subs, 500, '명', false);
+      html += bar('구독자 → 1,000명 (광고 수익)', subs, 1000, '명', true);
+      html += bar('쇼츠 조회 → 300만 (500명 문턱)', views, 3000000, '회', false);
+      html += bar('쇼츠 조회 → 1,000만 (광고)', views, 10000000, '회', true);
+      html += bar('시청시간 → 3,000시간', hours, 3000, '시간', false);
+      html += bar('시청시간 → 4,000시간', hours, 4000, '시간', true);
+      html += bar('공개 업로드 → 3개 (90일)', ups, 3, '개', false);
+      var next;
+      if (!subs) next = '구독자 수부터 넣어 주세요. 숫자를 넣으면 남은 거리가 바로 나옵니다.';
+      else if (subs < 500) next = '지금은 ‘500명’ 구간입니다. 쇼츠를 주 3편 올려 90일 업로드 3개를 채우고, 고정댓글로 바로 매출을 만드세요.';
+      else if (subs < 1000) next = '500명은 넘었습니다. 이제 1,000명 — 조회수보다 ‘구독 누르게 하는 한 줄’이 중요합니다.';
+      else next = '1,000명 달성. 광고 수익보다 멤버십·쇼핑·B2B가 단가가 큽니다. 아래 ⑦ 제안서로 넘어가세요.';
+      host.innerHTML = html + '<p class="mnnote">' + esc(next) + '</p>';
+    }
+
+    /* ══════════ B2B 제안서 ══════════ */
+    var BIZM = {
+      '부동산 중개·경매':{
+        diag:['문의가 와도 답장이 늦어 다른 중개사로 넘어갑니다','권리분석에 한 건당 2시간씩, 그 시간이 매출로 안 바뀝니다','단골이 다시 오는 구조가 없어 매달 처음부터 시작합니다'],
+        line:'중개사무소는 문의가 아니라 답장 속도에서 지고, 권리분석 시간에서 새고, 단골 구조가 없어 매달 처음부터 시작합니다.',
+        use:'추천물건 자동 발송 · 주소 5종분석 화면 · 권리분석 리포트 자동 발행'
+      },
+      '사주·역술·상담':{
+        diag:['밤 10시 이후 문의는 다음 날이면 이미 다른 곳에서 봤습니다','같은 질문에 매번 새로 답하느라 상담 시간이 녹습니다','단건 상담으로 끝나고 정기 수익이 없습니다'],
+        line:'사주·상담은 답장이 늦으면 그 손님은 다른 선생님을 찾고, 단건으로 끝나면 매달 다시 모아야 합니다.',
+        use:'24시간 AI 상담 · 원국 자동 풀이 화면 · 정회원 구독 결제'
+      },
+      '쇼핑몰·커머스':{
+        diag:['상품은 많은데 소개 글이 없어 조회가 구매로 안 이어집니다','재고·배송 문의가 사람 손을 계속 잡아먹습니다','광고비를 써도 남는 손님이 없습니다'],
+        line:'상품이 많아도 소개와 답장이 사람 손에 묶여 있으면, 조회는 구매로 안 바뀝니다.',
+        use:'상품 소개 자동 생성 · 24시간 주문 응대 · 위탁 상품 카탈로그'
+      },
+      '학원·교육':{
+        diag:['상담 문의가 몰리는 시간에만 답장이 됩니다','설명회 자료·커리큘럼을 매번 새로 만듭니다','수강 후 이탈 이유를 데이터로 안 봅니다'],
+        line:'학원은 상담이 몰릴 때 답장이 안 되고, 자료를 매번 새로 만들고, 이탈 이유를 숫자로 안 봅니다.',
+        use:'상담 자동 응대 · 커리큘럼·설명회 자료 자동 생성 · 재등록 안내 자동화'
+      },
+      '병원·뷰티':{
+        diag:['예약 변경·노쇼가 하루 매출을 갉아먹습니다','시술 설명을 매번 구두로 반복합니다','재방문 주기를 놓칩니다'],
+        line:'병원·뷰티는 노쇼와 반복 설명, 재방문 관리에서 매출이 새어 나갑니다.',
+        use:'예약·리마인드 자동화 · 시술 설명 표준화 · 재방문 안내'
+      },
+      '기타 서비스업':{
+        diag:['문의가 사람 한 명에게만 몰립니다','견적서를 매번 새로 씁니다','한 번 온 손님이 다시 오는 구조가 없습니다'],
+        line:'문의·견적·재방문이 모두 사람 손에 묶여 있으면, 일이 늘어도 매출이 늘지 않습니다.',
+        use:'문의 자동 분류 · 견적서 자동 생성 · 재방문 안내'
+      }
+    };
+    function runB2B(){
+      var bizEl = q('#mnBiz'), cliEl = q('#mnClient'), sizeEl = q('#mnSize');
+      var biz = (bizEl && bizEl.value) || S_MN.biz;
+      var client = String((cliEl && cliEl.value) || '').trim() || '대표님';
+      var size = (sizeEl && sizeEl.value) || S_MN.size;
+      S_MN.biz = biz; S_MN.size = size; save();
+      var m = BIZM[biz] || BIZM['기타 서비스업'];
+      var head =
+        '「' + client + '」 ' + biz + ' · ' + size + ' 규모에 맞춘 제안입니다.\n' +
+        m.line + '\n' +
+        '그래서 이번 제안은 ‘사람을 늘리지 않고 24시간 일하는 구조’를 붙이는 쪽으로 잡았습니다.';
+      var diag = m.diag.map(function(x, i){ return (i + 1) + '. ' + x; }).join('\n');
+      var pk =
+        'A. 1일 교육 워크숍 — 「AI 영업소 만들기」\n' +
+        '   · 대상: ' + size + ' / 하루 8시간(이론 3 + 실습 5)\n' +
+        '   · 포함: 업종별 자동응답 설계, 상품·매물 소개 글 생성 실습, 고정댓글·문자 문구 실습, 2주 팔로업 1회\n' +
+        '   · 초안 금액: 180만~350만원 (부가세 별도)\n\n' +
+        'B. 24시 AI 영업소 턴키 — ' + m.use + '\n' +
+        '   · 기간: 3~4주 / 포함: 화면·자동응답·결제 연결, 운영 매뉴얼, 담당자 교육 2회\n' +
+        '   · 초안 금액: 600만~1,500만원 + 월 유지 30만~60만원 (부가세 별도)\n\n' +
+        'C. 통합 관제 납품 — 매출·주문·회원을 한 화면에서\n' +
+        '   · 기간: 4~6주 / 포함: 관제 화면, 데이터 연결, 권한 분리, 월 점검 리포트\n' +
+        '   · 초안 금액: 1,500만~3,500만원 + 월 유지 50만~120만원 (부가세 별도)';
+      var why =
+        '1. 세이지(SAGE) — 수천 년 고전과 통계 백데이터를 붙인 사주 엔진을 이미 상용 사이트에서 돌리고 있습니다.\n' +
+        '2. 라노(LLANO) — 주소만 넣으면 권리·시세·세금이 한 번에 나오는 분석 화면을 이미 서비스 중입니다.\n' +
+        '3. CEO 관제실 — 세 사이트의 매출·주문·회원을 한 화면에서 관리하는 화면을 실제로 운영하고 있습니다.\n' +
+        '→ 설명서가 아니라, 지금 돌아가는 화면을 보여 드립니다.';
+      var sched =
+        '1주: 진단 · 데이터 세팅 (지금 쓰는 문의·상품·매물 정리)\n' +
+        '2주: 화면 · 자동응답 연결\n' +
+        '3주: 시험 운영 (실제 손님 10명)\n' +
+        '4주: 인수인계 · 담당자 교육';
+      var close =
+        '먼저 1주 파일럿(범위 축소)으로 확인하시고, 결과 보신 뒤 전체로 넓히시면 됩니다.\n' +
+        '파일럿 비용은 본 계약 시 전액 차감하겠습니다.\n\n' +
+        '다음 단계: 이번 주 안에 30분 통화 한 번이면 범위를 확정할 수 있습니다.';
+      var kakao =
+        client + ' 대표님, ' + biz + ' 쪽으로 제안 하나 보냈습니다.\n' +
+        '사람 안 늘리고 24시간 문의·견적·재방문을 자동으로 돌리는 구조입니다.\n' +
+        '1주 파일럿으로 먼저 확인하시고 결정하시면 됩니다. 30분 통화 가능하실까요?';
+      drawBlocks(q('#mnB2bOut'), '🏭 ' + client + ' · ' + biz + ' 제안 초안', '초안 · 발송 전 확정', [
+        { id:'b1', label:'한 줄 제안 (오프닝)', soft:true, text: head },
+        { id:'b2', label:'지금 새는 돈 3가지 (진단)', text: diag },
+        { id:'b3', label:'패키지 3안 · 견적 초안', text: pk },
+        { id:'b4', label:'우리만 할 수 있는 것 3', text: why },
+        { id:'b5', label:'일정', text: sched },
+        { id:'b6', label:'클로징', text: close },
+        { id:'b7', label:'카톡용 3줄 (짧게 보내기)', text: kakao }
+      ]);
+    }
+
+    /* ══════════ 화면 연결 ══════════ */
+    function stationOf(k){
+      return k === 'saju' ? '#mn-saju' : k === 'estate' ? '#mn-estate' : k === 'market' ? '#mn-market'
+        : k === 'conv' ? '#mn-conv' : k === 'yt' ? '#mn-yt' : k === 'b2b' ? '#mn-b2b' : '#mnCards';
+    }
+    function scrollTo(k, hot){
+      var el = q(stationOf(k)); if (!el) return;
+      try { el.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){ try { el.scrollIntoView(); } catch (x){} }
+      if (hot){ el.classList.add('hot'); setTimeout(function(){ el.classList.remove('hot'); }, 1600); }
+    }
+    function fillLive(){
+      try {
+        var d = (typeof S === 'object' && S) ? S : null;
+        var t = (d && d.totals) ? d.totals : null;
+        var setTxt = function(id, txt){ var el = q('#' + id); if (el) el.textContent = txt; };
+        if (t){
+          setTxt('mnRev', (typeof won === 'function') ? won(t.monthNet || 0) : (fmt(t.monthNet || 0) + '원'));
+          setTxt('mnToday', fmt(t.todayCount || 0) + '건');
+          var wait = ((d.llano && d.llano.wait) || 0) + ((d.saju && d.saju.wait) || 0) + ((d.shop && d.shop.wait) || 0);
+          setTxt('mnWait', fmt(wait) + '건');
+          var sj = q('#mnSajuCt'); if (sj) sj.textContent = '오늘 접수 ' + fmt((d.saju && d.saju.todayCount) || (t.todayCountBy && t.todayCountBy.saju) || 0) + '건';
+          var es = q('#mnEstateCt'); if (es) es.textContent = '회원 대기 ' + fmt((d.llano && d.llano.wait) || 0) + '건';
+          var mk = q('#mnMkCnt'); if (mk) mk.textContent = '진열 ' + fmt((d.shop && d.shop.visible) || (d.shop && d.shop.products) || 0) + '종';
+          var mw = q('#mnMkWait'); if (mw) mw.textContent = '주문 대기 ' + fmt((d.shop && d.shop.wait) || 0) + '건';
+          var msub = q('#mnMkSub'); if (msub) msub.textContent = '진열 ' + fmt((d.shop && d.shop.visible) || (d.shop && d.shop.products) || 0) + '종 · 바로 배송';
+        }
+      } catch (e){}
+    }
+    function syncInputs(){
+      var set = function(sel, v){ var el = q(sel); if (el && v != null) el.value = v; };
+      if (S_MN.ypp){
+        set('#mnSubs', S_MN.ypp.subs); set('#mnViews', S_MN.ypp.views);
+        set('#mnHours', S_MN.ypp.hours); set('#mnUps', S_MN.ypp.ups);
+        var at = q('#mnYppAt'); if (at) at.textContent = S_MN.ypp.at ? (S_MN.ypp.at.slice(5).replace('-', '.')) : '오늘';
+      }
+      /* 선택 상태 */
+      qa('#mnOheng button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === S_MN.oheng); });
+      qa('#mnTopic button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === S_MN.topic); });
+      set('#mnConvKind', S_MN.convKind); set('#mnConvArea', S_MN.convArea);
+      set('#mnBiz', S_MN.biz); set('#mnSize', S_MN.size);
+      /* 수익원 체크 상태 */
+      qa('#mnSrc .s').forEach(function(box){
+        var k = box.getAttribute('data-src');
+        var cb = box.querySelector('input[type=checkbox]');
+        var on = !!S_MN.todo[k];
+        if (cb) cb.checked = on;
+        box.classList.toggle('on', on);
+      });
+    }
+    function onShow(){
+      load();
+      syncInputs();
+      fillLive();
+      if (typeof S === 'object' && S && !S.totals && typeof refresh === 'function'){
+        try { refresh(true); } catch (e){}
+      }
+      setTimeout(fillLive, 900);
+    }
+
+    /* ══════════ 클릭 한 곳에서 처리 ══════════ */
+    function bind(){
+      var host = q('#moneyPanel'); if (!host) return;
+      host.addEventListener('click', function(ev){
+        var t = ev.target;
+        if (!t || !t.closest) return;
+
+        var cp = t.closest('[data-mncopy]');
+        if (cp){
+          var k = cp.getAttribute('data-mncopy');
+          var txt = CK[k];
+          if (txt) copyTxt(txt, cp.parentNode && cp.parentNode.querySelector('b') ? cp.parentNode.querySelector('b').textContent : '');
+          else { try { toast('복사할 글이 없습니다'); } catch (e){} }
+          return;
+        }
+        var goTab = t.closest('[data-mn-tab]');
+        if (goTab){
+          try { showTab(goTab.getAttribute('data-mn-tab')); } catch (e){}
+          return;
+        }
+        var run = t.closest('[data-mnrun]');
+        if (run){
+          var k2 = run.getAttribute('data-mnrun');
+          if (k2 === 'shorts') { runShorts(false); return; }
+          if (k2 === 'shorts-again') { runShorts(true); return; }
+          if (k2 === 'shorts-ai') { aiPolish(run); return; }
+          if (k2 === 'gaewoon') { runGaewoon(); return; }
+          if (k2 === 'converge') { runConverge(); return; }
+          if (k2 === 'ypp') { yppCalc(); return; }
+          if (k2 === 'b2b') { runB2B(); return; }
+          return;
+        }
+        var pick = t.closest('#mnOheng button');
+        if (pick){ S_MN.oheng = pick.getAttribute('data-v') || '목'; save(); syncInputs(); return; }
+        var topic = t.closest('#mnTopic button');
+        if (topic){ S_MN.topic = topic.getAttribute('data-v') || 'saju'; save(); syncInputs(); return; }
+        var card = t.closest('[data-mn]');
+        if (card){
+          var v = card.getAttribute('data-mn');
+          if (v === 'top'){ try { q('#mnCards').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){} return; }
+          scrollTo(v, true); return;
+        }
+      }, false);
+
+      host.addEventListener('change', function(ev){
+        var t = ev.target; if (!t) return;
+        if (t.id === 'mnConvKind'){ S_MN.convKind = t.value; save(); return; }
+        if (t.id === 'mnConvArea'){ S_MN.convArea = t.value; save(); return; }
+        if (t.id === 'mnBiz'){ S_MN.biz = t.value; save(); return; }
+        if (t.id === 'mnSize'){ S_MN.size = t.value; save(); return; }
+        var box = t.closest ? t.closest('#mnSrc .s') : null;
+        if (box && t.type === 'checkbox'){
+          var k = box.getAttribute('data-src');
+          S_MN.todo[k] = !!t.checked; save(); syncInputs();
+          try { toast(t.checked ? '완료로 표시했습니다' : '다시 할 일로 되돌렸습니다'); } catch (e){}
+        }
+      }, false);
+    }
+
+    return { onShow:onShow, bind:bind, fillLive:fillLive, runShorts:runShorts, runGaewoon:runGaewoon,
+             runConverge:runConverge, runB2B:runB2B, yppCalc:yppCalc, aiPolish:aiPolish,
+             state:function(){ return S_MN; }, copyKeys:function(){ return CK; }, last:function(){ return LAST; } };
+  })();
+  try { MN.bind(); } catch (e){}
+  try { window.__mnQA = MN; } catch (e){}
 
   /* ══════════ 시작 ══════════ */
   paintDots();
