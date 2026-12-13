@@ -1163,6 +1163,8 @@ html.cpk .cpk-assist[data-state="talk"] .au-base{filter:blur(3px);
   background:radial-gradient(ellipse at 50% 50%,rgba(255,222,140,.85),rgba(255,213,107,.26) 47%,transparent 74%)}
 html.cpk .cpk-assist[data-state="talk"] .au-rim{
   background:radial-gradient(closest-side,rgba(255,222,140,.26),rgba(255,213,107,.06) 56%,transparent 74%)}
+/* 부른 동안 음성 창 안의 큰 인물 사진은 접습니다 — 함교에 선 이 사람 한 명만 보이도록 */
+html.cpk body.assistant-open #vs3d,html.cpk body.vs-open #vs3d{display:none}
 /* 부르면 열리는 음성 창(3D 스튜디오)은 비서 자리를 비켜 왼쪽으로 — 오른쪽엔 이 사람만 */
 @media(min-width:901px){
   html.cpk body.assistant-open .vstudio,html.cpk body.vs-open .vstudio{
@@ -1172,8 +1174,7 @@ html.cpk .cpk-assist[data-state="talk"] .au-rim{
 @media(max-width:1180px){ html.cpk .cpk-assist{left:auto;right:16px;bottom:80px;width:160px;height:366px} }
 @media(max-width:900px){
   html.cpk .cpk-assist{right:6px;bottom:72px;width:104px;height:238px}
-  /* 폰에서는 음성 창의 큰 사진 대신 이 사람이 함교에 섭니다 (창은 아래로 납작·아래로 내려 자리를 비켜 줌) */
-  html.cpk body.assistant-open #vs3d,html.cpk body.vs-open #vs3d{display:none}
+  /* 폰에서는 음성 창을 아래로 내려 이 사람 자리를 비켜 줍니다 */
   html.cpk body.assistant-open .vstudio,html.cpk body.vs-open .vstudio{bottom:calc(6px + env(safe-area-inset-bottom))}
 }
 @media(max-width:640px){ html.cpk .cpk-assist{right:2px;bottom:66px;width:86px;height:197px} }
