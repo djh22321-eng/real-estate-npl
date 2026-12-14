@@ -373,6 +373,7 @@
           var blob = { alg: 'AES-256-GCM', kdf: 'PBKDF2-SHA256/120000', iv: hex(iv.buffer), ct: hex(ct), at: nowISO(), mode: sealed ? 'pin' : 'device' };
           jwrite(LS.seal, blob);
           SNAP.add({ at: blob.at, bytes: ct.byteLength, ver: verState().ver, n: REC.length, mode: blob.mode, head: INTEG.head });
+          if (window.SAGE_ROOM) window.SAGE_ROOM.sealFx(ct.byteLength, blob.mode);
           return { ok: true, bytes: ct.byteLength, mode: blob.mode };
         });
     }).catch(function () { return { ok: false, why: 'error' }; });
@@ -507,7 +508,14 @@
     + '.sc-chip b{color:#FFE9A8;font-variant-numeric:tabular-nums}'
     + '.sc-chip:active{transform:scale(.97)}'
     + '@media(max-width:560px){.sc-chip{bottom:96px;right:10px;font-size:10.5px;padding:6px 10px}}'
-    + '.sc-sync{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.92}';
+    + '.sc-sync{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.92}'
+    /* 2026-12-14 🧠 두뇌 HUD 상단 '세이지 상황실' 바로가기 칩 */
+    + '.sc-hchip{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(124,242,192,.55);border-radius:999px;'
+    + 'padding:4px 9px;margin-left:6px;cursor:pointer;background:linear-gradient(120deg,rgba(8,52,46,.9),rgba(6,26,45,.9));'
+    + 'color:#B7F7D8;font-size:10px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;-webkit-tap-highlight-color:transparent}'
+    + '.sc-hchip b{color:#FFE9A8;font-variant-numeric:tabular-nums}'
+    + '.sc-hchip:active{transform:scale(.96)}'
+    + '@media(max-width:720px){.sc-hchip{display:none}}';
 
   function injectCSS() {
     if (document.getElementById('sageCoreCss')) return;
@@ -522,8 +530,8 @@
     });
   }
 
-  /* ── 홀로그램 HUD ─────────────────────────────────────────────── */
-  var ROOT = null, OPEN = false, FX = null;
+  /* ── 홀로그램 HUD + 실시간 상황실 ─────────────────────────────── */
+  var ROOT = null, OPEN = false, FX = null, ROOM_HOST = null;
   function build() {
     if (ROOT) return ROOT;
     injectCSS();
@@ -533,8 +541,9 @@
     ROOT.setAttribute('data-on', '0');
     ROOT.setAttribute('role', 'dialog');
     ROOT.setAttribute('aria-modal', 'true');
-    ROOT.setAttribute('aria-label', '세이지 브레인 코어 — 7개 부서 딥러닝 지식 저장소');
-    ROOT.innerHTML = '<div class="sc-veil"></div><div class="sc-wrap"><div class="sc-panel" id="scPanel"></div></div>';
+    ROOT.setAttribute('aria-label', '세이지 실시간 작동 · 보안 상황실 — 미래 본사 데이터센터와 7개 부서 딥러닝 지식 저장소');
+    ROOT.innerHTML = '<div class="sc-veil"></div><div class="sc-wrap"><div class="sc-panel" id="scPanel">' +
+      '<div id="scHead"></div><div id="scRoomHost"></div><div id="scBody"></div></div></div>';
     document.body.appendChild(ROOT);
     ROOT.addEventListener('click', function (e) {
       if (e.target === ROOT || (e.target.className || '').indexOf('sc-veil') >= 0) close();
@@ -545,7 +554,24 @@
       var b = e.target.closest ? e.target.closest('[data-sc]') : null;
       if (b) act(b.getAttribute('data-sc'));
     }, false);
+    ROOM_HOST = ROOT.querySelector('#scRoomHost');
+    if (window.SAGE_ROOM && ROOM_HOST) window.SAGE_ROOM.mount(ROOM_HOST, { feed: feed, poke: pokeDept });
     return ROOT;
+  }
+
+  /* 상황실이 쓰는 실제 데이터 (지어낸 값 없음) */
+  function feed() {
+    return {
+      depts: DEPTS, stats: stats(), ver: verState(), integ: INTEG,
+      srv: SRV, seal: sealState(), snaps: SNAP.list(), records: REC
+    };
+  }
+  function pokeDept(id) {
+    var d = null, i;
+    for (i = 0; i < DEPTS.length; i++) if (DEPTS[i].id === id) d = DEPTS[i];
+    if (!d) return;
+    var s = stats().dept[id];
+    toast(d.em + ' ' + d.name + ' → 코어 · 누적 ' + s.n + '건 ' + s.kb + ' · 시냅스 ' + s.syn, false);
   }
 
   function toggleDept(el) {
@@ -571,10 +597,17 @@
 
   function act(key) {
     if (key === 'evolve') { evolve(); return; }
-    if (key === 'verify') { verify().then(paint); return; }
+    if (key === 'verify') { verify().then(function () { if (window.SAGE_ROOM) window.SAGE_ROOM.integrityFx(); paint(); }); return; }
     if (key === 'seal') { sealNow('manual').then(function (r) { if (r.ok) toast('봉인 완료 — AES-256-GCM · ' + kb(r.bytes), false); else toast('봉인 실패: ' + r.why, true); paint(); }); return; }
     if (key === 'export') { exportSnap(); return; }
     if (key === 'learn') { evolve(true); return; }
+    if (key === 'attack') { if (window.SAGE_ROOM) window.SAGE_ROOM.attack(); return; }
+    if (key === 'full') {
+      if (!ROOT) return;
+      ROOT.classList.toggle('sc-roomfull');
+      if (window.SAGE_ROOM) { window.SAGE_ROOM.updateFullLabel(); window.SAGE_ROOM.resize(); }
+      return;
+    }
   }
 
   function toast(msg, bad) {
@@ -610,6 +643,7 @@
     var moved = checkUp();
     sealNow(moved ? 'version-up' : 'daily-learn');
     syncBurst(added ? 26 : 12);
+    if (window.SAGE_ROOM) window.SAGE_ROOM.rush(added);
     paint();
     if (moved) {
       versionFx(moved.ver);
@@ -626,11 +660,13 @@
     if (vb) { vb.classList.remove('up'); void vb.offsetWidth; vb.classList.add('up'); }
     var rg = ROOT.querySelector('.sc-ring');
     if (rg) { rg.classList.remove('up'); void rg.offsetWidth; }
+    if (window.SAGE_ROOM) window.SAGE_ROOM.versionFx(ver);
     burst(90);
   }
 
   /* ── 파티클 (골든·시안) ─────────────────────────────────────── */
   function burst(n) {
+    if (window.SAGE_ROOM) { window.SAGE_ROOM.burst(n); return; }
     if (!FX) return;
     for (var i = 0; i < (n || 60); i++) FX.spawn();
   }
@@ -639,17 +675,17 @@
   function paint() {
     if (!ROOT || !OPEN) return;
     var st = stats(), vs = verState(), se = sealState(), sn = SNAP.list();
-    var panel = ROOT.querySelector('#scPanel');
+    var head = ROOT.querySelector('#scHead'), body = ROOT.querySelector('#scBody');
+    if (!head || !body) return;
     var secOn = INTEG.ok;
-    var h = '';
+    var hh = '', h = '';
 
-    /* 머리 */
-    h += '<div class="sc-hd"><span class="ic">🧠</span>' +
-      '<span><b>SAGE 브레인 코어 · 라노 AI 센터</b><i>7개 부서 자율 딥러닝 지식 저장소 — ' + esc(todayKST()) + ' 기준</i></span>' +
+    /* 머리 — 제목 · 버전 · 진화 게이지 */
+    hh += '<div class="sc-hd"><span class="ic">🧠</span>' +
+      '<span><b>세이지 실시간 작동 · 보안 상황실</b><i>미래 라노타워 데이터센터 · 7개 부서 딥러닝 지식 저장소 — ' + esc(todayKST()) + ' 기준</i></span>' +
       '<span class="sc-live">LIVE</span><button class="sc-x" type="button" aria-label="닫기">✕</button></div>';
 
-    /* 버전 · 진화 게이지 */
-    h += '<div class="sc-ver"><div class="sc-verbox">' +
+    hh += '<div class="sc-ver"><div class="sc-verbox">' +
       '<div><span class="sc-badge">SAGE CORE ' + esc(vs.ver) + '<small>딥러닝 진화 게이지 · ' + esc(vs.note) + '</small></span></div>' +
       '<div class="sc-xp"><div class="bar"><i style="width:' + vs.pct + '%"></i></div>' +
         '<div class="lb"><span>경험치 ' + vs.xp.toLocaleString() + ' XP</span><span>' +
@@ -658,7 +694,6 @@
       '<button class="sc-btn gold" type="button" data-sc="evolve">⚡ 버전업 진화 모션 실행</button>' +
       '</div>' +
       '<div class="sc-ring"><i></i><i></i><i></i></div>' +
-      '<canvas class="sc-fx" id="scFx"></canvas>' +
       '</div>';
 
     /* 보안 · 불멸 백업 */
@@ -727,8 +762,10 @@
       '<div>※ 서버 저장소(llano-api)는 라노 소유 Cloudflare 계정의 KV이며, 외부 AI 플랫폼에는 어떤 데이터도 보내지 않습니다.</div>' +
       '</div>';
 
-    panel.innerHTML = h;
-    FX = fxInit(panel.querySelector('#scFx'));
+    head.innerHTML = hh;
+    body.innerHTML = h;
+    FX = null;
+    if (window.SAGE_ROOM) window.SAGE_ROOM.sync();
   }
 
   /* ── 파티클 엔진 (골든·시안) ───────────────────────────────── */
@@ -868,6 +905,10 @@
     OPEN = true;
     ROOT.setAttribute('data-on', '1');
     document.body.style.overflow = 'hidden';
+    if (window.SAGE_ROOM && ROOM_HOST) { window.SAGE_ROOM.mount(ROOM_HOST, { feed: feed, poke: pokeDept }); window.SAGE_ROOM.resume(); }
+    else setTimeout(function () {
+      if (OPEN && ROOM_HOST && window.SAGE_ROOM) { window.SAGE_ROOM.mount(ROOM_HOST, { feed: feed, poke: pokeDept }); window.SAGE_ROOM.resume(); }
+    }, 400);
     paint();
     verify().then(function () { if (OPEN) paint(); });
     probe().then(function () { if (OPEN) paint(); });
@@ -879,6 +920,8 @@
   function close() {
     OPEN = false;
     if (ROOT) ROOT.setAttribute('data-on', '0');
+    if (ROOT) ROOT.classList.remove('sc-roomfull');
+    if (window.SAGE_ROOM) window.SAGE_ROOM.pause();
     document.body.style.overflow = '';
   }
 
@@ -909,9 +952,15 @@
       chip.id = 'scChip';
       chip.className = 'sc-chip';
       chip.type = 'button';
-      chip.innerHTML = '🧠 세이지 코어 <b id="scChipV">v2.4</b>';
+      chip.innerHTML = '🧠 세이지 상황실 <b id="scChipV">v2.4</b>';
       chip.addEventListener('click', open, false);
       document.body.appendChild(chip);
+    }
+    /* ③-2 두뇌 HUD 상단 칩 */
+    var tc = document.getElementById('scTopChip');
+    if (tc && !tc._scBound) {
+      tc._scBound = true;
+      tc.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); }, false);
     }
     /* ④ 두뇌 HUD 안의 저장량 줄 */
     var row = document.getElementById('bhCoreRow');
@@ -922,7 +971,13 @@
     chipPaint();
     setInterval(chipPaint, 15000);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && OPEN) close();
+      if (e.key !== 'Escape') return;
+      if (ROOT && ROOT.classList.contains('sc-roomfull')) {
+        ROOT.classList.remove('sc-roomfull');
+        if (window.SAGE_ROOM) { window.SAGE_ROOM.updateFullLabel(); window.SAGE_ROOM.resize(); }
+        return;
+      }
+      if (OPEN) close();
     }, false);
   }
   function chipPaint() {
@@ -930,6 +985,8 @@
     var v = 'v2.4';
     try { v = verState().ver; } catch (e) {}
     if (el) el.textContent = v;
+    var tv = document.getElementById('scTopChipV');
+    if (tv) tv.textContent = v;
     /* 두뇌 HUD 저장량 줄 — 7개 부서 누적을 한 줄로 */
     var t = document.getElementById('bhCoreVer'), s2 = document.getElementById('bhCoreSum');
     if (t) t.textContent = v;
@@ -994,7 +1051,9 @@
     integrity: function () { return verify(); },
     seal: function () { return sealNow('api'); },
     probe: probe,
-    snapshots: function () { return SNAP.list(); }
+    snapshots: function () { return SNAP.list(); },
+    feed: feed,
+    room_info: function () { return (window.SAGE_ROOM && window.SAGE_ROOM.info) ? window.SAGE_ROOM.info() : null; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
