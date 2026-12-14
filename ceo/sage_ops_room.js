@@ -90,7 +90,7 @@
     'border-radius:999px;padding:4px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}',
     '.sr-chip.ok{color:#9BF7C6;border-color:rgba(52,211,153,.5);background:rgba(8,52,38,.8)}',
     '.sr-chip.bad{color:#FCA5A5;border-color:rgba(248,113,113,.55);background:rgba(60,12,12,.8)}',
-    '.sr-core-tag{position:absolute;left:50%;top:58.5%;transform:translate(-50%,0);text-align:center;pointer-events:none;z-index:3;',
+    '.sr-core-tag{position:absolute;left:50%;top:58.5%;top:min(58.5%,calc(73% - 99px));transform:translate(-50%,0);text-align:center;pointer-events:none;z-index:3;',
     'padding:5px 11px 6px;border-radius:11px;background:linear-gradient(180deg,rgba(2,14,26,.34),rgba(2,10,20,.2));',
     'border:1px solid rgba(120,224,255,.22);backdrop-filter:blur(2px)}',
     '.sr-core-tag b{display:block;font:900 14px/1.08 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#F6FDFF;letter-spacing:.015em;',
