@@ -403,15 +403,15 @@
     var st = document.createElement('style');
     st.id = 'llanoI18nBarCss';
     st.textContent = [
-      '.lang-slot{display:flex;align-items:center;margin:0 4px 0 2px}',
+      '.lang-slot{display:flex;align-items:center;margin:0 2px;flex:0 0 auto}',
       '#llanoI18nBar{position:static;z-index:2147483000;display:flex;align-items:center;gap:2px;',
       'background:rgba(255,255,255,.97);border:1px solid #CFE2D5;border-radius:999px;padding:4px 5px;',
-      'box-shadow:0 8px 24px rgba(8,19,32,.16);font:800 12px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif}',
-      '#llanoI18nBar button{all:unset;cursor:pointer;padding:7px 9px;border-radius:999px;color:#166534;letter-spacing:.02em;min-width:26px;text-align:center}',
+      'box-shadow:0 8px 24px rgba(8,19,32,.16);font:800 11px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:nowrap}',
+      '#llanoI18nBar button{all:unset;cursor:pointer;padding:5px 6px;border-radius:999px;color:#166534;letter-spacing:.02em;min-width:22px;text-align:center}',
       '#llanoI18nBar button:hover{background:#EFF7F1}',
       '#llanoI18nBar button[aria-pressed="true"]{background:#166534;color:#fff}',
-      '#llanoI18nBar .i18n-globe{font-size:14px;padding:0 4px 0 6px;color:#166534}',
-      '#llanoI18nBar .i18n-loc{border-left:1px solid #DDE7DF;margin-left:2px;padding-left:4px;color:#0f172a;font-weight:800}',
+      '#llanoI18nBar .i18n-globe{font-size:12px;padding:0 2px 0 4px;color:#166534}',
+      '#llanoI18nBar .i18n-loc{border-left:1px solid #DDE7DF;margin-left:1px;padding-left:5px;color:#0f172a;font-weight:800}',
       '#llanoI18nBar .i18n-loc b{color:#166534}',
       '#llanoLocPanel{position:fixed;right:14px;bottom:126px;z-index:2147483001;width:294px;background:#fff;border:1px solid #CFE2D5;',
       'border-radius:14px;box-shadow:0 18px 44px rgba(8,19,32,.22);padding:14px 15px;font:500 12.5px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;color:#243b2e;display:none}',
@@ -443,8 +443,7 @@
     var lbl = bar.querySelector('.i18n-loc b');
     if (lbl) {
       var cur = LOCALE[l].cur;
-      var ref = { ko: ' 참고', en: ' ref.', ja: ' 参考', zh: ' 参考' }[l] || '';
-      lbl.textContent = cur === 'KRW' ? 'KRW' : cur + ref;
+      lbl.textContent = cur;
     }
   }
 
