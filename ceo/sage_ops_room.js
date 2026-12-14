@@ -195,7 +195,7 @@
     '.sr-bar button{font-size:11px;padding:7px 9px}.sr-bar .sp{width:100%;margin:2px 0 0}',
     '.sr-now-txt{font-size:11.5px}.sr-radar canvas{width:112px;height:112px}}',
     /* 전체화면 상황실 */
-    '.sc.sc-roomfull .sc-wrap{padding:0;overflow:hidden}',
+    '.sc.sc-roomfull .sc-wrap{padding:0;overflow:auto}',
     '.sc.sc-roomfull .sc-panel{max-width:none;width:100%;height:100vh;height:100dvh;border-radius:0;border:0;display:flex;flex-direction:column}',
     '.sc.sc-roomfull #scHead{display:none}',
     '.sc.sc-roomfull #scBody{display:none}',
@@ -203,7 +203,7 @@
     '.sc.sc-roomfull .sr{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;margin:0}',
     '.sc.sc-roomfull .sr-grid{flex:1 1 auto;min-height:0}',
     '.sc.sc-roomfull .sr-left{display:flex;flex-direction:column;min-height:0}',
-    '.sc.sc-roomfull .sr-stage{flex:1 1 auto;height:auto;min-height:0}',
+    '.sc.sc-roomfull .sr-stage{flex:1 1 auto;height:auto;min-height:46vh}',
     '.sc.sc-roomfull .sr-right{max-height:none;height:100%}',
     '.sc.sc-roomfull .sr-bar{margin:6px 0 0;border-radius:0}'
   ].join('');
