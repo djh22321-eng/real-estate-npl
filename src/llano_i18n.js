@@ -219,9 +219,10 @@
     }
     for (var i2 = 0; i2 < blocks.length; i2++) {
       var bl = blocks[i2], rec = D[bl.key];
-      var html = (rec && rec[lang]) || bl.html;
-      if (!rec) missCount++;
-      setBlockHTML(bl.el, html);
+      /* 사전에 없는 구역은 한국어 원문으로 되돌리지 않습니다 —
+         그 안은 translateTree 가 문장 단위로 번역해 두었고, 되돌리면 번역이 풀립니다. */
+      if (!rec) { missCount++; continue; }
+      setBlockHTML(bl.el, rec[lang] || bl.html);
     }
     for (var j2 = 0; j2 < attrs.length; j2++) {
       var at = attrs[j2];
