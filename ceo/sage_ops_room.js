@@ -67,7 +67,8 @@
     /* ── 좌 : 무대 ── */
     '.sr-left{position:relative;display:flex;border-radius:15px;overflow:hidden;border:1px solid rgba(120,224,255,.3);',
     'background:#04101d;box-shadow:inset 0 0 70px rgba(24,120,180,.14),0 18px 50px -30px rgba(0,0,0,.9)}',
-    '.sr-stage{position:relative;flex:1 1 auto;min-height:clamp(420px,54vh,560px);background:#03111f;overflow:hidden}',
+    '.sr-stage{position:relative;flex:1 1 auto;min-height:clamp(420px,54vh,560px);overflow:hidden;',
+    'background:#03111f url("./assets/media/hq_datacenter-full.webp") center/cover no-repeat}',
     '.sr-media{position:absolute;inset:0;overflow:hidden}',
     '.sr-media video,.sr-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}',
     '.sr-media video.on,.sr-media img.on{display:block}',
@@ -425,6 +426,16 @@
     window.addEventListener('resize', resize, { passive: true });
     var full = q('#srFull');
     if (full) full.addEventListener('click', function () { setTimeout(updateFullLabel, 40); }, false);
+    /* 자동재생·코덱 문제로 영상이 못 뜨면 포스터 이미지로 그대로 보여 줍니다 */
+    if (VID) {
+      VID.addEventListener('error', function () {
+        VID.classList.remove('on');
+        if (IMG) { IMG.setAttribute('src', TAB.p); IMG.classList.add('on'); }
+      }, false);
+      VID.addEventListener('stalled', function () {
+        if (!VID.currentTime && IMG) { IMG.setAttribute('src', TAB.p); IMG.classList.add('on'); }
+      }, false);
+    }
   }
 
   /* 배경 탭 — 영상이 막히면 포스터가 그대로 보입니다 */
@@ -444,8 +455,8 @@
       }
     }
     if (IMG) {
-      if (!t.v) { IMG.setAttribute('src', t.p); IMG.classList.add('on'); }
-      else IMG.classList.remove('on');
+      IMG.setAttribute('src', t.p);
+      if (!t.v) IMG.classList.add('on'); else IMG.classList.remove('on');
     }
     if (SCRIM) SCRIM.style.background =
       'linear-gradient(180deg,' + t.scrim.replace(/[\d.]+\)$/, '0.86)') + ' 0%,' +
