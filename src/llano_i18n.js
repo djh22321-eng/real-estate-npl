@@ -408,7 +408,7 @@
       '#llanoI18nBar{position:static;z-index:2147483000;display:flex;align-items:center;gap:2px;',
       'background:rgba(255,255,255,.97);border:1px solid #CFE2D5;border-radius:999px;padding:4px 5px;',
       'box-shadow:0 8px 24px rgba(8,19,32,.16);font:800 11px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:nowrap}',
-      '#llanoI18nBar button{all:unset;cursor:pointer;padding:5px 6px;border-radius:999px;color:#166534;letter-spacing:.02em;min-width:22px;text-align:center}',
+      '#llanoI18nBar button{all:unset;cursor:pointer;padding:6px 9px 6px 7px;border-radius:999px;color:#166534;letter-spacing:.02em;display:flex;align-items:center;gap:3px;font-weight:900}',
       '#llanoI18nBar button:hover{background:#EFF7F1}',
       '#llanoI18nBar button[aria-pressed="true"]{background:#166534;color:#fff}',
       '#llanoI18nBar .i18n-globe{font-size:12px;padding:0 2px 0 4px;color:#166534}',
@@ -423,6 +423,9 @@
       '#llanoLocPanel .lp-k{color:#5b7264;font-weight:700;white-space:nowrap}',
       '#llanoLocPanel .lp-v{text-align:right;color:#0f172a;font-weight:800}',
       '#llanoLocPanel .lp-note{margin:9px 0 0;font-size:11px;line-height:1.55;color:#5b7264}',
+      '#llanoLocPanel .lp-langs{display:flex;gap:5px;margin:0 0 10px}',
+      '#llanoLocPanel .lp-lang{all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 0;border:1px solid #CFE2D5;border-radius:8px;font-weight:800;font-size:12px;color:#166534;background:#fff}',
+      '#llanoLocPanel .lp-lang.on{background:#166534;color:#fff;border-color:#166534}',
       '#llanoLocPanel .lp-x{position:absolute;right:8px;top:6px;all:unset;cursor:pointer;color:#5b7264;font-weight:900;padding:4px 6px}',
       '#llanoPosStrip{position:fixed;left:0;right:0;bottom:0;z-index:2147482990;background:#0f2f1f;color:#e9f6ec;font:600 11.5px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;',
       'padding:6px 14px;display:none;align-items:center;justify-content:center;gap:8px;text-align:center}',
@@ -439,35 +442,30 @@
 
   function paintBar(l) {
     if (!bar) return;
-    var btns = bar.querySelectorAll('button[data-lang]');
-    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang') === l ? 'true' : 'false');
-    var lbl = bar.querySelector('.i18n-loc b');
-    if (lbl) {
-      var cur = LOCALE[l].cur;
-      lbl.textContent = cur;
-    }
+    var b = bar.querySelector('b');
+    if (b) b.textContent = ({ ko: 'KO', en: 'EN', ja: 'JA', zh: '中文' })[l] || 'KO';
+    var btn = bar.querySelector('#llanoLangBtn');
+    if (btn) btn.setAttribute('aria-label', ({ ko: '언어·현지 기준', en: 'Language · local basis', ja: '言語・現地基準', zh: '语言·当地标准' })[l] || 'Language');
   }
 
   function buildBar() {
     injectCss();
     bar = el('div');
     bar.id = 'llanoI18nBar';
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Language / 언어');
-    bar.innerHTML = '<span class="i18n-globe" aria-hidden="true">🌐</span>' +
-      '<button type="button" data-lang="ko" aria-pressed="false" title="한국어">KO</button>' +
-      '<button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>' +
-      '<button type="button" data-lang="ja" aria-pressed="false" title="日本語">JA</button>' +
-      '<button type="button" data-lang="zh" aria-pressed="false" title="中文">中文</button>' +
-      '<button type="button" class="i18n-loc" id="llanoLocBtn" title="현지 기준 — 시간대·통화·면적"><b>KRW</b></button>';
+    bar.innerHTML = '<button type="button" id="llanoLangBtn" aria-haspopup="true" aria-label="Language · 현지 기준"><span class="i18n-globe" aria-hidden="true">🌐</span><b>KO</b></button>';
     var slot = document.getElementById('langSlot');
     if (slot) { slot.appendChild(bar); } else { document.body.appendChild(bar); bar.style.position = 'fixed'; bar.style.left = '10px'; bar.style.bottom = '14px'; }
-    Array.prototype.forEach.call(bar.querySelectorAll('button[data-lang]'), function (b) {
-      b.addEventListener('click', function () { LLANO_LANG(b.getAttribute('data-lang')); });
+    bar.querySelector('#llanoLangBtn').addEventListener('click', function (e) { e.preventDefault(); togglePanel(); });
+  }
+
+  function langChooser() {
+    var L = { ko: '한국어', en: 'English', ja: '日本語', zh: '中文' };
+    var h = '<div class="lp-langs">';
+    ['ko', 'en', 'ja', 'zh'].forEach(function (code) {
+      h += '<button type="button" class="lp-lang' + (code === lang ? ' on' : '') + '" data-lang="' + code + '">' + L[code] + '</button>';
     });
-    bar.querySelector('#llanoLocBtn').addEventListener('click', function (e) {
-      e.preventDefault(); togglePanel();
-    });
+    h += '</div>';
+    return h;
   }
 
   function locRows() {
@@ -486,16 +484,17 @@
       [lang === 'ja' ? '通貨' : lang === 'zh' ? '货币' : lang === 'en' ? 'Currency' : '통화', curName],
       [lang === 'ja' ? '面積' : lang === 'zh' ? '面积' : lang === 'en' ? 'Area unit' : '면적 단위', L.area === 'pyeong' ? '㎡ · 평' : L.area === 'tsubo' ? '㎡ · 坪' : '㎡ · sq ft']
     ];
-    var h = '<h4>' + (lang === 'ja' ? '現地基準' : lang === 'zh' ? '当地标准' : lang === 'en' ? 'Your local basis' : '현지 기준') + '</h4>';
+    var h = langChooser();
+    h += '<h4>' + (lang === 'ja' ? '現地基準' : lang === 'zh' ? '当地标准' : lang === 'en' ? 'Your local basis' : '현지 기준') + '</h4>';
     for (var i = 0; i < rows.length; i++) h += '<div class="lp-row"><span class="lp-k">' + rows[i][0] + '</span><span class="lp-v">' + rows[i][1] + '</span></div>';
     h += rateRow;
     h += '<p class="lp-note">' + (lang === 'ja'
-      ? 'LLANOは韓国の不動産（競売・公売・実取引・登記）を分析するサービスです。金額は韓国ウォン（KRW）が基準で、外貨はご参考の換算値です。面積は㎡を基準に坪・平方フィートを併記します。'
+      ? 'LLANOは<strong>韓国の不動産（競売・公売・実取引・登記）</strong>を分析するサービスです。金額は韓国ウォン（KRW）が基準で、外貨はご参考の換算値です。面積は㎡を基準に坪・平方フィートを併記します。'
       : lang === 'zh'
-        ? 'LLANO 是分析韩国不动产（拍卖、公卖、实际交易、登记）的服务。金额以韩元（KRW）为准，外币仅为参考换算值。面积以㎡为准，同时标注坪与平方英尺。'
+        ? 'LLANO 是分析<strong>韩国不动产（拍卖、公卖、实际交易、登记）</strong>的服务。金额以韩元（KRW）为准，外币仅为参考换算值。面积以㎡为准，同时标注坪与平方英尺。'
         : lang === 'en'
-          ? 'LLANO analyses Korean real estate — court auctions, public sales, actual transactions and registry. Amounts are based on Korean won (KRW); foreign-currency figures are reference conversions only. Areas are shown in ㎡ with pyeong and square feet.'
-          : '라노는 대한민국 부동산(경매·공매·실거래·등기)을 분석하는 서비스입니다. 금액은 원화(KRW) 기준이며 외화는 참고 환산값입니다. 면적은 ㎡ 기준으로 평·제곱피트를 함께 표시합니다.') + '</p>';
+          ? 'LLANO analyses <strong>Korean real estate</strong> — court auctions, public sales, actual transactions and registry. Amounts are based on Korean won (KRW); foreign-currency figures are reference conversions only. Areas are shown in ㎡ with pyeong and square feet.'
+          : '라노는 <strong>대한민국 부동산</strong>(경매·공매·실거래·등기)을 분석하는 서비스입니다. 금액은 원화(KRW) 기준이며 외화는 참고 환산값입니다. 면적은 ㎡ 기준으로 평·제곱피트를 함께 표시합니다.') + '</p>';
     h += '<p class="lp-note" style="margin-top:5px">' + (lang === 'ja'
       ? '四柱相談（明運四柱）は出生地の真太陽時で補正します（韓国標準時135°Eとの差、ソウル -32分）。'
       : lang === 'zh'
@@ -513,7 +512,11 @@
       injectCss();
       panel = el('div'); panel.id = 'llanoLocPanel';
       document.body.appendChild(panel);
-      panel.addEventListener('click', function (e) { if (e.target.classList.contains('lp-x')) panel.classList.remove('on'); });
+      panel.addEventListener('click', function (e) {
+        if (e.target.classList.contains('lp-x')) { panel.classList.remove('on'); return; }
+        var lb = e.target.closest && e.target.closest('.lp-lang');
+        if (lb) { LLANO_LANG(lb.getAttribute('data-lang')); }
+      });
     }
     var on = panel.classList.toggle('on');
     if (on) { panel.innerHTML = '<button class="lp-x" type="button" aria-label="close">✕</button>' + locRows(); }
