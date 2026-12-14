@@ -2019,6 +2019,11 @@ button.mvimg .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px
 #empKillBanner b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.01em;margin-bottom:2px}
 #empKillBanner .hint{display:block;font-size:10.5px;color:#FECACA;margin-top:3px}
 @keyframes empRedPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}50%{box-shadow:0 0 0 7px rgba(220,38,38,0)}}
+/* 2026-12-14 제5섹터 문서 본문 — 어두운 시트에서 소제목·안내문이 흐려지지 않게 */
+#vMBody h4{color:#8CF0C4 !important}
+#vMBody .vnote{color:#BBD4EE !important}
+body[data-theme] #vMBody h4{color:#0B2A55 !important}
+body[data-theme] #vMBody .vnote{color:#3D5A78 !important}
 @media(min-width:900px){ #empKillBanner{left:auto;right:16px;bottom:16px;width:390px} }
 @media(prefers-reduced-motion:reduce){ #empKillBanner{animation:none} }
 /* 섹터별 목록 머리 */
@@ -16330,9 +16335,9 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       '<p>위 4대 금기 또는 사규를 <b>1건이라도</b> 위반하면, 해당 AI 임직원·프로세스는 그 즉시 <b>모든 실행 권한을 박탈당하고 작업이 강제 중단</b>됩니다. 격리·동결된 프로세스는 <b>회장님의 직접 확인과 해제 승인 전에는 절대 복귀할 수 없습니다.</b> 세부 절차는 「📜 AI 임직원 사내 사규」 <b>제4조 킬스위치(Circuit Breaker)</b>에 따릅니다.</p>' +
       '<div style="background:#FEF2F2;border:1.5px solid #F6C9C9;border-radius:10px;padding:10px 12px;margin:10px 0">' +
       '<b style="color:#991B1B">🚨 RED ALERT — 위반 감지 시 동작</b>' +
-      '<ul style="margin:6px 0 0"><li>관제실 상황판에 <b>붉은색 긴급 경보</b>를 띄우고 회장님께 즉시 보고합니다.</li>' +
-      '<li>해당 작업은 <b>0.1초 이내 강제 중단(Abort)</b>되고, 관련 계정·프로세스는 <b>동결(Freeze)</b>됩니다.</li>' +
-      '<li>동결 해제는 <b>회장님 PIN 확인</b>으로만 가능하며, 해제 전까지 그 업무는 재개되지 않습니다.</li></ul></div>' +
+      '<ul style="margin:6px 0 0;color:#7F1D1D"><li style="color:#7F1D1D">관제실 상황판에 <b>붉은색 긴급 경보</b>를 띄우고 회장님께 즉시 보고합니다.</li>' +
+      '<li style="color:#7F1D1D">해당 작업은 <b>0.1초 이내 강제 중단(Abort)</b>되고, 관련 계정·프로세스는 <b>동결(Freeze)</b>됩니다.</li>' +
+      '<li style="color:#7F1D1D">동결 해제는 <b>회장님 PIN 확인</b>으로만 가능하며, 해제 전까지 그 업무는 재개되지 않습니다.</li></ul></div>' +
       '<h4>제4조 (공익·상생의 실제 기준 — 우리 사업에 적용)</h4>' +
       '<ul>' +
       '<li><b>부동산·경매 리포트</b> — 감정가·낙찰가율·권리관계의 <b>출처와 기준일</b>을 항상 함께 적는다. 수익률은 「예상」임을 명시하고 보장하지 않는다.</li>' +
@@ -16372,7 +16377,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       '<h4>제1조 (자금 집행 및 주요 실행의 절대 사전승인 원칙)</h4>' +
       '<div style="background:#FFF8E6;border:1.5px solid #EBD9A6;border-radius:10px;padding:10px 12px">' +
       '<b style="color:#8A6400">① 금액의 크고 작음을 불문합니다 — 1원 이상 전액.</b>' +
-      '<p style="margin:6px 0 0">모든 유료 결제·광고·투자·계약·대외 발송(메일·문자·게시·메신저)은 <b>재무관리팀과 총괄 AI 대표가 먼저 회장님(임동호)께 보고하고 명시적 승인(허락)을 받은 뒤에만</b> 집행합니다. 무단 집행은 절대 금지합니다.</p></div>' +
+      '<p style="margin:6px 0 0;color:#3A2A00">모든 유료 결제·광고·투자·계약·대외 발송(메일·문자·게시·메신저)은 <b>재무관리팀과 총괄 AI 대표가 먼저 회장님(임동호)께 보고하고 명시적 승인(허락)을 받은 뒤에만</b> 집행합니다. 무단 집행은 절대 금지합니다.</p></div>' +
       '<ul>' +
       '<li><b>승인이 필요한 것</b> — 결제(카드·계좌·간편결제·가상계좌), 구독·정기결제, API 과금(OpenAI·ElevenLabs 등), 도메인·호스팅, 광고(유료 노출·부스팅), 상품 매입, 대외 계약·MOU, 보도·공문·대량 발송, 외부 업체 의뢰.</li>' +
       '<li><b>승인 없이 가능한 것</b> — 무과금 마케팅(직접 작성한 게시물 발행), 자체 사이트 화면·문구 수정, 내부 분석·계산·초안 작성, 공개 정보 조회, 사내 자료 정리.</li>' +
@@ -16399,11 +16404,11 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       '<h4>제4조 (사규·레드라인 위반 시 즉시 자동 업무 정지 — Circuit Breaker / Kill-Switch)</h4>' +
       '<div style="background:#FEF2F2;border:1.5px solid #F6C9C9;border-radius:10px;padding:10px 12px">' +
       '<b style="color:#991B1B">① 즉시 차단(Kill-Switch)</b>' +
-      '<p style="margin:6px 0 8px">AI 임직원·팀장·하부 프로세스가 <b>회장 승인 없는 자금 집행 시도, 불법 행위, 허위 조작, 정보 유출</b> 등 사규를 <b>1건이라도</b> 위반하는 즉시 <b>모든 실행 권한을 박탈</b>하고 해당 작업을 <b>0.1초 만에 강제 중단(Abort)</b>한다.</p>' +
+      '<p style="margin:6px 0 8px;color:#7F1D1D">AI 임직원·팀장·하부 프로세스가 <b>회장 승인 없는 자금 집행 시도, 불법 행위, 허위 조작, 정보 유출</b> 등 사규를 <b>1건이라도</b> 위반하는 즉시 <b>모든 실행 권한을 박탈</b>하고 해당 작업을 <b>0.1초 만에 강제 중단(Abort)</b>한다.</p>' +
       '<b style="color:#991B1B">② 격리 동결(Quarantine)</b>' +
-      '<p style="margin:6px 0 8px">위반된 프로세스와 관련 계정은 즉시 <b>동결(Freeze)</b>되며, <b>회장(임동호)님의 직접 확인 및 해제 승인</b>이 있기 전까지는 절대 복구되거나 업무에 복귀할 수 없다.</p>' +
+      '<p style="margin:6px 0 8px;color:#7F1D1D">위반된 프로세스와 관련 계정은 즉시 <b>동결(Freeze)</b>되며, <b>회장(임동호)님의 직접 확인 및 해제 승인</b>이 있기 전까지는 절대 복구되거나 업무에 복귀할 수 없다.</p>' +
       '<b style="color:#991B1B">③ 회장 직통 긴급 보고(Emergency Alert)</b>' +
-      '<p style="margin:6px 0 0">위반 시도 감지 즉시 관제실 상황판에 <b>붉은색 긴급 경보(RED ALERT)</b>를 띄우고 회장님께 즉시 보고한다.</p></div>' +
+      '<p style="margin:6px 0 0;color:#7F1D1D">위반 시도 감지 즉시 관제실 상황판에 <b>붉은색 긴급 경보(RED ALERT)</b>를 띄우고 회장님께 즉시 보고한다.</p></div>' +
       '<p style="margin-top:8px"><b>작동 순서</b> — ① 감지(규칙 엔진) → ② 즉시 중단·권한 박탈 → ③ 계정·프로세스 동결 → ④ RED ALERT 표시 + 회장 보고 → ⑤ 원인 기록 → ⑥ <b>회장 PIN 확인으로만 해제</b> → ⑦ 재발 방지 조치 후 복귀.</p>' +
       '<p><b>관제실 구현</b> — 제5섹터 마스터 패널의 <b>🚨 킬스위치 상태판</b>이 이 조항을 담당합니다. 동결 상태에서는 승계 코드 <b>발급·검증이 차단</b>되고, 해제는 회장님 PIN 확인으로만 됩니다. (실제 화면에서 동작합니다)</p>' +
       '<h4>제5조 (보고 체계)</h4>' +
@@ -16586,7 +16591,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       '<h4>1. 정의</h4>' +
       '<p><b>“회장님이 일하지 않아도 회사가 벌어야 한다.”</b> 이 프로토콜은 그 명령을 하루·한 달·한 해·10년의 시간표로 바꾼 문서입니다. 총괄 AI 대표(자연)가 7개 부서에 <b>시키지 않아도 사령 지시를 내리고</b>, 부서가 실행해 매출을 만들고, 그 수익이 <b>본사 사옥 적립금</b>으로 쌓이는 구조입니다.</p>' +
       '<h4>2. 지휘 구조</h4>' +
-      '<p style="background:#F7FAFE;border:1px solid #DCE8F4;border-radius:10px;padding:10px 12px"><b>👑 회장(임동호)</b> — 최종 승인·계약·승계 코드<br>↓<br><b>🤖 총괄 AI 대표(자연)</b> — 7개 부서 사령 · 승인 안건 상정 · 사후 보고<br>↓<br><b>7개 부서 팀장</b> — 서진(부동산·NPL) · 세영(세이지 사주) · 수민(라노마켓) · 도훈(투자·자산) · 윤지(홍보·유튜브) · 현석(보안·B2B) · 은지(재무·행정)<br>↓<br><b>실행 계층</b> — 5개 사이트 · 예약·입금 자동화 · 정기 실행(08:00·09:00·09:30·13:00·18:30·19:00) · 관제실 알림</p>' +
+      '<p style="background:#F7FAFE;border:1px solid #DCE8F4;border-radius:10px;padding:10px 12px;color:#213A55"><b>👑 회장(임동호)</b> — 최종 승인·계약·승계 코드<br>↓<br><b>🤖 총괄 AI 대표(자연)</b> — 7개 부서 사령 · 승인 안건 상정 · 사후 보고<br>↓<br><b>7개 부서 팀장</b> — 서진(부동산·NPL) · 세영(세이지 사주) · 수민(라노마켓) · 도훈(투자·자산) · 윤지(홍보·유튜브) · 현석(보안·B2B) · 은지(재무·행정)<br>↓<br><b>실행 계층</b> — 5개 사이트 · 예약·입금 자동화 · 정기 실행(08:00·09:00·09:30·13:00·18:30·19:00) · 관제실 알림</p>' +
       '<h4>3. 하루 24시간 사이클</h4>' +
       '<table class="vt"><thead><tr><th style="width:16%">시각</th><th>하는 일</th><th style="width:24%">남기는 것</th></tr></thead><tbody>' +
       '<tr><td>08:00</td><td>전 부서 딥러닝 회의 — 날마다 배운 것을 규칙으로 바꿈</td><td>학습 기록·오늘의 지시</td></tr>' +
@@ -16677,7 +16682,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       '<h4>2. 제1원칙 — 1원도 먼저 묻는다</h4>' +
       '<div style="background:#FFF8E6;border:1.5px solid #EBD9A6;border-radius:10px;padding:10px 12px">' +
       '<b style="color:#8A6400">금액의 크고 작음을 불문하고(1원 이상) 유료 결제·광고·투자·계약·대외 발송은 회장님의 명시적 사전 승인 후에만 집행합니다.</b>' +
-      '<p style="margin:6px 0 0;font-size:12px">승인 없는 집행은 <b>사후 정당화 불가</b>이며, 사규 제4조 킬스위치 대상입니다. 「소액이라서」는 예외가 아닙니다.</p></div>' +
+      '<p style="margin:6px 0 0;font-size:12px;color:#3A2A00">승인 없는 집행은 <b>사후 정당화 불가</b>이며, 사규 제4조 킬스위치 대상입니다. 「소액이라서」는 예외가 아닙니다.</p></div>' +
       '<h4>3. 자금 흐름 5단계</h4>' +
       '<table class="vt"><thead><tr><th style="width:16%">단계</th><th>하는 일</th><th style="width:28%">확인 증빙</th></tr></thead><tbody>' +
       '<tr><td><b>① 입금</b></td><td>가상계좌·PG·스마트스토어 입금을 주문과 1:1 대사</td><td>입금 통보·주문번호·승인번호</td></tr>' +
