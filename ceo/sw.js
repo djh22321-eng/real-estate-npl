@@ -4,7 +4,7 @@
      잠금 전·후 개인정보가 캐시에 남지 않게 하기 위해서입니다.
    · 드라이브 뮤직(/ceo/audio/*.mp3)은 서비스 워커가 가로막지 않고 브라우저가 직접 받습니다.
      (음원은 Range 요청으로 조금씩 받아야 차량 블루투스에서도 끊김 없이 재생됩니다) */
-const CACHE = 'llano-ceo-v142';
+const CACHE = 'llano-ceo-v143';
 const SHELL = [
   '/ceo/',
   '/ceo/index.html',
@@ -38,7 +38,7 @@ const SHELL = [
   '/ceo/org_3d.js?v=13',
   '/ceo/org_3d.css?v=12',
   /* 2026-12-14 🧠 세이지 브레인 코어 — 7개 부서 딥러닝 지식 저장소 */
-  '/ceo/brain_knowledge_vault.js?v=1',
+  '/ceo/brain_knowledge_vault.js?v=2',
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
   '/ceo/cockpit.css?v23',
   '/ceo/cockpit.js?v=21',
