@@ -419,8 +419,8 @@
      ⑨ 화면 — 스타일
      ────────────────────────────────────────────────────────────── */
   var CSS = ''
-    + '.sc{position:fixed;inset:0;z-index:2147482000;display:none;font-family:inherit}'
-    + '.sc[data-on="1"]{display:block}'
+    + '#sageCore{position:fixed;inset:0;z-index:2147482000;display:none;font-family:inherit}'
+    + '#sageCore[data-on="1"]{display:block}'
     + '.sc-veil{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,rgba(4,20,36,.86),rgba(2,8,18,.96));backdrop-filter:blur(7px)}'
     + '.sc-wrap{position:absolute;inset:0;overflow:auto;padding:14px 12px 26px}'
     + '@media(min-width:900px){.sc-wrap{padding:26px 24px 34px}}'
