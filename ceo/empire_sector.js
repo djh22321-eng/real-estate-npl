@@ -95,7 +95,23 @@
       for (var i = 0; i < 12; i++) { acc += p.m * ratio / 100; yearAcc += p.m * ratio / 100; if (!hit && acc >= EQ) hit = p.y; }
       rows.push({ y: p.y, m: p.m, year: Math.round(yearAcc), acc: Math.round(acc) });
     });
-    return { rows: rows, total: Math.round(acc), hit: hit };
+    var extra = null; /* 2036년 안에 못 미치면 2036년 월 속도로 몇 달 더 걸리는지 계산 */
+    if (!hit) {
+      var last = PLAN[PLAN.length - 1];
+      var perMonth = last.m * ratio / 100;
+      var need = EQ - acc;
+      var months = perMonth > 0 ? Math.ceil(need / perMonth) : 0;
+      if (months > 0 && months <= 240) {
+        extra = { y: last.y + Math.floor(months / 12), m: (months % 12) || 12 };
+        if (months % 12 === 0) extra.y = last.y + months / 12 - 1;
+      }
+    }
+    return { rows: rows, total: Math.round(acc), hit: hit, extra: extra };
+  }
+  function hitLabel(ps) {
+    if (ps.hit) return ps.hit + '년';
+    if (ps.extra) return ps.extra.y + '년 ' + ps.extra.m + '월';
+    return '계획 기간 이후';
   }
   function manwon(v) { /* 만원 단위 → 읽기 좋은 표기 */
     v = Number(v) || 0;
@@ -326,7 +342,7 @@
       '</div>' +
       '<div class="emp-bar"><i style="width:' + pct.toFixed(1) + '%"></i><span>계획 ' + pct.toFixed(1) + '%</span></div>' +
       '<div class="emp-note">계획 적립은 <b>가정 모델</b>입니다 — 실제 잔액은 사업자통장과 분리한 <b>사옥 적립 계좌</b>를 만들면 그 잔액을 그대로 표시합니다. 도달 예상: <b>' +
-        (ps.hit ? ps.hit + '년' : '2036년 이후') + '</b> · 이번 달 실측 순수익 <b>' + (net == null ? '불러오는 중' : won(net)) + '</b>' +
+        hitLabel(ps) + '</b> · 이번 달 실측 순수익 <b>' + (net == null ? '불러오는 중' : won(net)) + '</b>' +
         (monthSave == null ? '' : ' → 이번 달 적립 예상 <b>' + won(monthSave) + '</b>') + '</div>' +
       '<div class="emp-lever">배정 비율 <select data-emp="ratio">' +
         [40, 45, 50, 55, 60, 65, 70, 75, 80].map(function (v) {
@@ -654,6 +670,7 @@
       if (!val) { msg('코드를 입력하세요', true); return; }
       msg('확인 중…');
       verify(val).then(function (rec) {
+        NAS.code = ''; /* 1회용이든 상시든, 검증한 코드 원문은 화면에서도 지웁니다 */
         paint();
         var el2 = document.getElementById('nasMsg');
         if (el2) {
