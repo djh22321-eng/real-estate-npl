@@ -69,8 +69,8 @@
   }
 
   /* ── 10년 계획 모델 (전부 '가정' — 화면·문서에 그대로 표시) ───────────── */
-  var CAP = 1800000; /* 총사업비 1,800억 (만원) */
-  var EQ  = 450000;  /* 자기자본 25% = 450억 (만원) — PF·금융 1,350억 */
+  var CAP = 18000000; /* 총사업비 1,800억 (만원) */
+  var EQ  = 4500000;  /* 자기자본 25% = 450억 (만원) — PF·금융 1,350억 */
   var PLAN = [
     { y: 2027, m: 5000,   note: '매출 가동 — 월 5,000만 기존 확정 목표' },
     { y: 2028, m: 9000,   note: '구독·정기배송·상담 재결제 비중 확대' },
@@ -101,7 +101,8 @@
     v = Number(v) || 0;
     if (Math.abs(v) >= 10000) {
       var eok = v / 10000;
-      return (eok >= 100 ? String(Math.round(eok)) : eok.toFixed(1).replace(/\.0$/, '')) + '억';
+      var s = (eok >= 100 ? String(Math.round(eok)) : eok.toFixed(1).replace(/\.0$/, ''));
+      return Number(s).toLocaleString('ko-KR') + '억';
     }
     return v.toLocaleString('ko-KR') + '만';
   }
