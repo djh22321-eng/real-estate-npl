@@ -595,8 +595,9 @@
     DEPTS.forEach(function (d) {
       var pool = d.ideas || [];
       var used = REC.filter(function (r) { return r.dept === d.id && r.src === 'ai'; }).length;
+      var round = Math.floor(used / Math.max(1, pool.length)) + 1;      /* 같은 아이디어도 회차를 올려 재검증 */
       var idea = pool[used % pool.length];
-      var text = '[가설·검증 전] ' + idea;
+      var text = (round <= 1 ? '[가설·검증 전] ' : '[가설·검증 ' + round + '차] ') + idea;
       var dup = REC.filter(function (r) { return r.dept === d.id && r.t === text; }).length;
       if (dup) return;
       REC.unshift({ id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
@@ -605,6 +606,7 @@
     });
     /* 오늘의 학습 1건은 '실행 제안'으로 표시 */
     recSave();
+    try { verify().then(function(){ if (OPEN) paint(); }); } catch (e) {}
     var moved = checkUp();
     sealNow(moved ? 'version-up' : 'daily-learn');
     syncBurst(added ? 26 : 12);
