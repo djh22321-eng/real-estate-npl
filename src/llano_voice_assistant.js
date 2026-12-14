@@ -13,6 +13,87 @@
   if (global.LLANO_VOICE) return;
 
   const PAGE = /analyzer/i.test(global.location.pathname) ? 'pro' : 'home';
+
+  /* ═══════════════ 🌐 다국어 (2026-12-14) ═══════════════
+     라노 메인 상단 언어 바(KO·EN·JA·ZH)를 고르면 비서도 그 언어로 인사하고,
+     듣고(STT), 답하고(Realtime·글 대화), 말합니다(일레븐랩스 TTS).
+     · 대한민국 부동산(경매·공매·실거래·등기) 분석 서비스라는 경계는 언어가 바뀌어도 같습니다. */
+  function LANG() {
+    var l = (global.LLANO_LANG_NOW || (global.LLANO_I18N && global.LLANO_I18N.lang) || 'ko');
+    return (l === 'en' || l === 'ja' || l === 'zh') ? l : 'ko';
+  }
+  function SR_LANG() { var l = LANG(); return l === 'en' ? 'en-US' : l === 'ja' ? 'ja-JP' : l === 'zh' ? 'zh-CN' : 'ko-KR'; }
+  const AT = {
+    ko: {
+      fabLabel: '라노 AI 음성 비서 열기 — “자연아”라고 불러도 열립니다',
+      fabTitle: 'AI 음성 비서 · “자연아”라고 부르면 나옵니다',
+      fab: 'AI 음성 비서', panel: '라노 AI 음성 비서', close: '닫기',
+      title: '라노 AI 음성 비서', sub: '경매 · NPL · 시세를 옆에서 브리핑합니다',
+      micStart: '🎙️ 상담 시작', micConn: '⏳ 연결 중…', micOn: '🎙️ 상담 중', micNo: '🎙️ 음성 미지원',
+      stop: '⏹️ 상담 중지', repeat: '🔊 다시 듣기',
+      ph: '글로 물어보셔도 됩니다 (예: 대치동 시세)', phLabel: '질문 입력', send: '질문 보내기',
+      intro1: '안녕하세요, <b>라노 AI 음성 비서</b>입니다. 옆에서 브리핑하듯 말씀드릴게요.',
+      intro2: '“오늘 추천 물건”, “강남구 대치동 분석해줘”, “말소기준권리가 뭐야”, “임장 체크포인트”처럼 말씀하시면 됩니다.',
+      chip1: '오늘 추천 물건', chip2: '말소기준권리', chip3: '임장 체크포인트', chip4: '이용 요금',
+      q1: '오늘 추천 물건', q2: '말소기준권리가 뭐야?', q3: '임장 체크포인트 알려줘', q4: '정회원은 얼마야?',
+      hello: '안녕하세요, 라노 AI 음성 비서입니다. 궁금하신 주소나 매물을 편하게 말씀해 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?',
+      connNote: '🎧 실시간 음성으로 연결하고 있어요. 연결되면 제가 먼저 인사드립니다.',
+      idle: '대기 중(꺼짐)', conn: '연결 중…', lis: '듣는 중… 말씀하세요', spk: 'AI가 답하는 중…', ended: '상담이 종료되었습니다'
+    },
+    en: {
+      fabLabel: 'Open the LLANO AI voice assistant — you can also say “Jayeon-ah”',
+      fabTitle: 'AI voice assistant — say “Jayeon-ah” to open it',
+      fab: 'AI assistant', panel: 'LLANO AI voice assistant', close: 'Close',
+      title: 'LLANO AI voice assistant', sub: 'Briefs you on auctions, NPL and prices',
+      micStart: '🎙️ Start', micConn: '⏳ Connecting…', micOn: '🎙️ In session', micNo: '🎙️ Voice unavailable',
+      stop: '⏹️ Stop', repeat: '🔊 Play again',
+      ph: 'You can type (e.g. Daechi-dong prices)', phLabel: 'Type your question', send: 'Send question',
+      intro1: 'Hello, this is the <b>LLANO AI voice assistant</b>. I will brief you as if I were beside you.',
+      intro2: 'Try “today’s picks”, “analyse Daechi-dong, Gangnam-gu”, “what is the baseline registered right”, or “site-visit checkpoints”.',
+      chip1: 'Today’s picks', chip2: 'Baseline right', chip3: 'Site-visit checks', chip4: 'Pricing',
+      q1: 'Today’s recommended properties', q2: 'What is the baseline registered right?', q3: 'Tell me the site-visit checkpoints', q4: 'How much is membership?',
+      hello: 'Hello, this is the LLANO AI voice assistant. Ask me about any address or property. Shall I start with today’s picks?',
+      connNote: '🎧 Connecting the live voice session. Once connected I will greet you first.',
+      idle: 'Standby (off)', conn: 'Connecting…', lis: 'Listening… please speak', spk: 'The AI is answering…', ended: 'Session ended'
+    },
+    ja: {
+      fabLabel: 'LLANO AI音声アシスタントを開く — 「ジャヨン」と呼んでも開きます',
+      fabTitle: 'AI音声アシスタント — 「ジャヨン」で開きます',
+      fab: 'AI音声', panel: 'LLANO AI音声アシスタント', close: '閉じる',
+      title: 'LLANO AI音声アシスタント', sub: '競売・NPL・相場をそばで説明します',
+      micStart: '🎙️ 相談を開始', micConn: '⏳ 接続中…', micOn: '🎙️ 相談中', micNo: '🎙️ 音声非対応',
+      stop: '⏹️ 相談を停止', repeat: '🔊 もう一度聞く',
+      ph: '文字でも聞けます（例：大峙洞の相場）', phLabel: '質問を入力', send: '質問を送信',
+      intro1: 'こんにちは、<b>LLANO AI音声アシスタント</b>です。そばで報告するようにお伝えします。',
+      intro2: '「本日のおすすめ物件」「江南区大峙洞を分析して」「抹消基準権利とは」「現地調査のチェックポイント」のように話しかけてください。',
+      chip1: '本日のおすすめ', chip2: '抹消基準権利', chip3: '現地チェック', chip4: '利用料金',
+      q1: '本日のおすすめ物件', q2: '抹消基準権利とは何ですか？', q3: '現地調査のチェックポイントを教えて', q4: '正会員はいくらですか？',
+      hello: 'こんにちは、LLANO AI音声アシスタントです。気になる住所や物件を気軽にお話しください。本日のおすすめ物件からご案内しましょうか？',
+      connNote: '🎧 リアルタイム音声に接続しています。つながると私からご挨拶します。',
+      idle: '待機中（オフ）', conn: '接続中…', lis: '聞き取り中…お話しください', spk: 'AIが答えています…', ended: '相談が終了しました'
+    },
+    zh: {
+      fabLabel: '打开 LLANO AI 语音助手 — 也可说「自然啊」唤醒',
+      fabTitle: 'AI 语音助手 — 说「自然啊」即可打开',
+      fab: 'AI 语音', panel: 'LLANO AI 语音助手', close: '关闭',
+      title: 'LLANO AI 语音助手', sub: '在旁为您解说拍卖·NPL·行情',
+      micStart: '🎙️ 开始咨询', micConn: '⏳ 连接中…', micOn: '🎙️ 咨询中', micNo: '🎙️ 不支持语音',
+      stop: '⏹️ 停止咨询', repeat: '🔊 再听一次',
+      ph: '也可打字提问（例：大峙洞行情）', phLabel: '输入问题', send: '发送问题',
+      intro1: '您好，我是 <b>LLANO AI 语音助手</b>。我会像在您身边汇报一样说明。',
+      intro2: '可以说「今日推荐房源」「分析江南区大峙洞」「什么是注销基准权利」「看房检查要点」。',
+      chip1: '今日推荐', chip2: '注销基准权利', chip3: '看房要点', chip4: '使用费用',
+      q1: '今日推荐房源', q2: '什么是注销基准权利？', q3: '请告诉我看房检查要点', q4: '正式会员多少钱？',
+      hello: '您好，我是 LLANO AI 语音助手。想了解哪个地址或房源，尽管告诉我。要我先从今日推荐讲起吗？',
+      connNote: '🎧 正在连接实时语音，连接后我会先向您问好。',
+      idle: '待机（关闭）', conn: '连接中…', lis: '正在聆听…请讲', spk: 'AI 正在回答…', ended: '咨询已结束'
+    }
+  };
+  function A(k, vars) {
+    var t = (AT[LANG()] && AT[LANG()][k]) || AT.ko[k] || '';
+    if (vars) for (var v in vars) if (Object.prototype.hasOwnProperty.call(vars, v)) t = t.split('{' + v + '}').join(vars[v]);
+    return t;
+  }
   const synth = global.speechSynthesis;
   const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
 
@@ -78,7 +159,7 @@
     function fetchSay(text, gender) {
       return fetch(apiBase() + '/ai/tts-el', {
         method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, speed: 1.05 })
+        body: JSON.stringify({ text: text.slice(0, 600), gender: gender || s.gender, speed: 1.05, lang: LANG() })
       }).then((res) => {
         if (!res.ok) {
           return res.json().catch(() => ({})).then((j) => {
@@ -347,7 +428,8 @@
       body: JSON.stringify({
         site: 'llano',
         plan: isAuthorized() ? 'member' : 'guest',
-        contextText: rtContext()
+        contextText: rtContext(),
+        lang: LANG()
       })
     });
     const j = await res.json().catch(() => ({}));
@@ -945,7 +1027,7 @@
       if (!synth) { after(); return; }
       let u;
       try { u = new global.SpeechSynthesisUtterance(piece); } catch (e) { finish(); return; }
-      u.lang = 'ko-KR';
+      u.lang = SR_LANG();
       if (st.voice) u.voice = st.voice;
       u.rate = 0.95;
       u.pitch = 1.03;
@@ -973,18 +1055,21 @@
 
   /* ------------------------------------------------------------- 상태 표시 */
   /* 상태 배지 — 아이콘 + 큰 글씨로 '켜짐/꺼짐'을 분명히 */
-  const ST_LABEL = {
-    idle: ['⏹️', '대기 중(꺼짐)'],
-    conn: ['⏳', '연결 중…'],
-    lis: ['🎧', '듣는 중… 말씀하세요'],
-    spk: ['🗣️', 'AI가 답하는 중…'],
-    ended: ['⏹️', '상담이 종료되었습니다']
-  };
+  function stLabel() {
+    return {
+      idle: ['⏹️', A('idle')],
+      conn: ['⏳', A('conn')],
+      lis: ['🎧', A('lis')],
+      spk: ['🗣️', A('spk')],
+      ended: ['⏹️', A('ended')]
+    };
+  }
   function setStatus(kind, msg, tail) {
     const el = $('#llvaStatus');
     if (!el) return;
-    const k = ST_LABEL[kind] ? kind : 'idle';
-    const lab = ST_LABEL[k];
+    const labs = stLabel();
+    const k = labs[kind] ? kind : 'idle';
+    const lab = labs[k];
     el.className = 'llva-st ' + k;
     el.innerHTML = '<span class="llva-ic">' + lab[0] + '</span>'
       + '<span class="llva-mid">' + esc(msg || lab[1]) + '</span>'
@@ -999,15 +1084,15 @@
     if (start) {
       start.disabled = !!active;
       start.className = 'llva-cbtn pri';
-      start.textContent = RT.connecting ? '⏳ 연결 중…'
-        : RT.on ? '🎙️ 상담 중'
-        : (rtSupported() || SR) ? '🎙️ 상담 시작'
-        : '🎙️ 음성 미지원';
+      start.textContent = RT.connecting ? A('micConn')
+        : RT.on ? A('micOn')
+        : (rtSupported() || SR) ? A('micStart')
+        : A('micNo');
     }
     if (stop) {
       stop.disabled = !active;
       stop.className = 'llva-cbtn stop';
-      stop.textContent = '⏹️ 상담 중지';
+      stop.textContent = A('stop');
     }
   }
 
@@ -1665,7 +1750,7 @@
       setStatus('idle', '마이크를 열지 못했어요. 글로 입력해 주세요.');
       return;
     }
-    rec.lang = 'ko-KR';
+    rec.lang = SR_LANG();
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
@@ -1776,32 +1861,32 @@
     fab.type = 'button';
     fab.id = 'llvaFab';
     fab.className = 'llva-fab';
-    fab.setAttribute('aria-label', '라노 AI 음성 비서 열기 — “자연아”라고 불러도 열립니다');
-    fab.setAttribute('title', 'AI 음성 비서 · “자연아”라고 부르면 나옵니다');
-    fab.innerHTML = '<span class="llva-fab-ic">🎙️</span><span>AI 음성 비서</span>';
+    fab.setAttribute('aria-label', A('fabLabel'));
+    fab.setAttribute('title', A('fabTitle'));
+    fab.innerHTML = '<span class="llva-fab-ic">🎙️</span><span>' + esc(A('fab')) + '</span>';
 
     const panel = document.createElement('div');
     panel.id = 'llvaRoot';
     panel.className = 'llva';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', '라노 AI 음성 비서');
+    panel.setAttribute('aria-label', A('panel'));
     panel.setAttribute('aria-modal', 'false');
     panel.innerHTML =
       '<div class="llva-hd">' +
         '<div class="llva-mark">🎙️</div>' +
-        '<div class="llva-tt"><b>라노 AI 음성 비서</b><span>경매 · NPL · 시세를 옆에서 브리핑합니다</span></div>' +
-        '<button type="button" class="llva-x" id="llvaClose" aria-label="닫기">✕</button>' +
+        '<div class="llva-tt"><b>' + esc(A('title')) + '</b><span>' + esc(A('sub')) + '</span></div>' +
+        '<button type="button" class="llva-x" id="llvaClose" aria-label="' + esc(A('close')) + '">✕</button>' +
       '</div>' +
-      '<div class="llva-st idle" id="llvaStatus"><span class="llva-ic">⏹️</span><span class="llva-mid">대기 중(꺼짐)</span></div>' +
+      '<div class="llva-st idle" id="llvaStatus"><span class="llva-ic">⏹️</span><span class="llva-mid">' + esc(A('idle')) + '</span></div>' +
       '<div class="llva-body" id="llvaBody" aria-live="polite"></div>' +
       '<div class="llva-ctrl">' +
-        '<button type="button" class="llva-cbtn pri" id="llvaMic">🎙️ 상담 시작</button>' +
-        '<button type="button" class="llva-cbtn stop" id="llvaEnd" disabled>⏹️ 상담 중지</button>' +
-        '<button type="button" class="llva-cbtn" id="llvaRepeat">🔊 다시 듣기</button>' +
+        '<button type="button" class="llva-cbtn pri" id="llvaMic">' + esc(A('micStart')) + '</button>' +
+        '<button type="button" class="llva-cbtn stop" id="llvaEnd" disabled>' + esc(A('stop')) + '</button>' +
+        '<button type="button" class="llva-cbtn" id="llvaRepeat">' + esc(A('repeat')) + '</button>' +
       '</div>' +
       '<form class="llva-in" id="llvaForm" autocomplete="off">' +
-        '<input id="llvaInput" type="text" placeholder="글로 물어보셔도 됩니다 (예: 대치동 시세)" aria-label="질문 입력" />' +
-        '<button type="submit" aria-label="질문 보내기">➤</button>' +
+        '<input id="llvaInput" type="text" placeholder="' + esc(A('ph')) + '" aria-label="' + esc(A('phLabel')) + '" />' +
+        '<button type="submit" aria-label="' + esc(A('send')) + '">➤</button>' +
       '</form>' +
       '<div class="llva-note" id="llvaNote" style="display:none"></div>';
 
@@ -1811,15 +1896,51 @@
 
     const intro = document.createElement('div');
     intro.className = 'llva-intro';
-    intro.innerHTML = '<p>안녕하세요, <b>라노 AI 음성 비서</b>입니다. 옆에서 브리핑하듯 말씀드릴게요.</p>'
-      + '<p>“오늘 추천 물건”, “강남구 대치동 분석해줘”, “말소기준권리가 뭐야”, “임장 체크포인트”처럼 말씀하시면 됩니다.</p>'
+    intro.innerHTML = '<p>' + A('intro1') + '</p><p>' + esc(A('intro2')) + '</p>'
       + '<div class="llva-chips">'
-      + '<button type="button" class="llva-chip" data-q="오늘 추천 물건">오늘 추천 물건</button>'
-      + '<button type="button" class="llva-chip" data-q="말소기준권리가 뭐야?">말소기준권리</button>'
-      + '<button type="button" class="llva-chip" data-q="임장 체크포인트 알려줘">임장 체크포인트</button>'
-      + '<button type="button" class="llva-chip" data-q="정회원은 얼마야?">이용 요금</button>'
+      + '<button type="button" class="llva-chip" data-q="' + esc(A('q1')) + '">' + esc(A('chip1')) + '</button>'
+      + '<button type="button" class="llva-chip" data-q="' + esc(A('q2')) + '">' + esc(A('chip2')) + '</button>'
+      + '<button type="button" class="llva-chip" data-q="' + esc(A('q3')) + '">' + esc(A('chip3')) + '</button>'
+      + '<button type="button" class="llva-chip" data-q="' + esc(A('q4')) + '">' + esc(A('chip4')) + '</button>'
       + '</div>';
+    intro.id = 'llvaIntro';
     $('#llvaBody').appendChild(intro);
+
+    /* 언어를 바꾸면 이미 열려 있는 비서 창의 문구도 그 언어로 바뀝니다 */
+    try {
+      document.addEventListener('llano:lang', function () {
+        try {
+          var f = $('#llvaFab');
+          if (f) {
+            f.setAttribute('aria-label', A('fabLabel'));
+            f.setAttribute('title', A('fabTitle'));
+            var sp = f.querySelector('span:last-child');
+            if (sp) sp.textContent = A('fab');
+          }
+          var t2 = $('#llvaRoot');
+          if (t2) {
+            t2.setAttribute('aria-label', A('panel'));
+            var b = t2.querySelector('.llva-tt b'); if (b) b.textContent = A('title');
+            var sm = t2.querySelector('.llva-tt span'); if (sm) sm.textContent = A('sub');
+            var cl = $('#llvaClose'); if (cl) cl.setAttribute('aria-label', A('close'));
+            var inp = $('#llvaInput');
+            if (inp) { inp.setAttribute('placeholder', A('ph')); inp.setAttribute('aria-label', A('phLabel')); }
+            var it = $('#llvaIntro');
+            if (it && !st.convo) {
+              it.innerHTML = '<p>' + A('intro1') + '</p><p>' + esc(A('intro2')) + '</p>'
+                + '<div class="llva-chips">'
+                + '<button type="button" class="llva-chip" data-q="' + esc(A('q1')) + '">' + esc(A('chip1')) + '</button>'
+                + '<button type="button" class="llva-chip" data-q="' + esc(A('q2')) + '">' + esc(A('chip2')) + '</button>'
+                + '<button type="button" class="llva-chip" data-q="' + esc(A('q3')) + '">' + esc(A('chip3')) + '</button>'
+                + '<button type="button" class="llva-chip" data-q="' + esc(A('q4')) + '">' + esc(A('chip4')) + '</button>'
+                + '</div>';
+            }
+            if (!RT.on && !RT.connecting) setStatus('idle');
+            renderMicBtn();
+          }
+        } catch (e) {}
+      });
+    } catch (e) {}
 
     fab.addEventListener('click', open);
     $('#llvaClose').addEventListener('click', close);
@@ -1886,7 +2007,7 @@
     if (!SR || WK.rec || st.open || WK.denied || !voiceEnabled()) return;
     let rec;
     try { rec = new SR(); } catch (e) { return; }
-    rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.lang = SR_LANG(); rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
     WK.rec = rec;
     rec.onresult = (ev) => {
       let fin = '';
@@ -1968,10 +2089,10 @@
     if (!st.started) {
       st.started = true;
       st.convo = true;
-      const hello = '안녕하세요, 라노 AI 음성 비서입니다. 궁금하신 주소나 매물을 편하게 말씀해 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?';
+      const hello = A('hello');
       if (rtSupported()) {
-        setStatus('conn', '실시간 음성으로 연결하고 있어요…', '잠시만요');
-        addAI('🎧 실시간 음성으로 연결하고 있어요. 연결되면 제가 먼저 인사드립니다.');
+        setStatus('conn', A('conn'), '');
+        addAI(esc(A('connNote')));
         try {
           const rows = $('#llvaBody').querySelectorAll('.llva-row.ai');
           RT.pendingEl = rows[rows.length - 1] || null;

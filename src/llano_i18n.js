@@ -50,7 +50,7 @@
   /* '1억 1,270만' · '4억' · '6,426만' · '19,000원' → 원(KRW) 숫자 */
   function parseKRW(text) {
     var s = String(text || '').replace(/\s+/g, '');
-    var m = s.match(/(\d{1,5}(?:,\d{3})*)\s*억(?:\s*(\d{1,5}(?:,\d{3})*)\s*만)?/);
+    var m = s.match(/(\d+(?:\.\d+)?)\s*억(?:\s*(\d{1,5}(?:,\d{3})*)\s*만)?/);
     if (m) {
       var eok = Number(m[1].replace(/,/g, '')) * 1e8;
       var man = m[2] ? Number(m[2].replace(/,/g, '')) * 1e4 : 0;
@@ -91,8 +91,10 @@
     } else {
       shown = conv >= 1e6 ? (Math.round(conv / 1e5) / 10) + 'M' : conv >= 1e3 ? nf(Math.round(conv / 1e3)) + 'K' : nf(Math.round(conv));
     }
-    var krwTxt = krw >= 1e8 ? '₩' + (Math.round(krw / 1e7) / 10) + '억' : '₩' + nf(Math.round(man)) + '만';
-    if (opt.krwOnly) return krw >= 1e8 ? '₩' + nf(Math.round(eok * 10) / 10, 1) + '억' : '₩' + nf(Math.round(man)) + '만';
+    var krwTxt;
+    if (lang === 'en') krwTxt = krw >= 1e6 ? '₩' + (Math.round(krw / 1e5) / 10) + 'M' : '₩' + nf(Math.round(krw / 1e3)) + 'K';
+    else krwTxt = krw >= 1e8 ? '₩' + (Math.round(krw / 1e6) / 100) + (lang === 'zh' ? '亿' : '億') : '₩' + nf(Math.round(man)) + '万';
+    if (opt.krwOnly) return krwTxt;
     var mark = opt.noBase ? '' : krwTxt + ' · ';
     return mark + '≈ ' + unit + shown;
   }
@@ -250,22 +252,23 @@
     if (!t0 || !t0.trim()) return;
     var txt = t0;
     /* 원화 금액 → 기준 원화 + 참고 환산 (ko 는 그대로) */
-    if (lang !== 'ko') {
-      txt = txt.replace(/(\d{1,5}(?:,\d{3})*)\s*억(?:\s*(\d{1,5}(?:,\d{3})*)\s*만)?\s*원?/g, function (m0) {
+    if (lang !== 'ko' && node.__locDone !== 1) {
+      /* 1.9억 · 4억 9,630만 · 6,426만 원 — 소수·콤마 그대로 읽는다 */
+      txt = txt.replace(/(?<![\d.])(\d+(?:\.\d+)?)\s*억(?:\s*(\d{1,5}(?:,\d{3})*)\s*만)?\s*원?/g, function (m0) {
         var krw = parseKRW(m0);
         return krw ? money(krw) : m0;
       });
-      txt = txt.replace(/(\d{1,5}(?:,\d{3})*)\s*만\s*원/g, function (m0) {
+      txt = txt.replace(/(?<![\d.])(\d{1,5}(?:,\d{3})*)\s*만\s*원/g, function (m0) {
         var krw = parseKRW(m0); return krw ? money(krw) : m0;
       });
-      txt = txt.replace(/(\d{1,3}(?:,\d{3}){1,})\s*원/g, function (m0) {
+      txt = txt.replace(/(?<![\d.])(\d{1,3}(?:,\d{3}){1,})\s*원/g, function (m0) {
         var krw = parseKRW(m0); return krw ? money(krw) : m0;
       });
-      /* 면적 ㎡ → 평 / sq ft */
+      /* 면적 ㎡ → 평 / sq ft (이미 바꾼 노드는 다시 건드리지 않는다) */
       txt = txt.replace(/(\d+(?:\.\d+)?)\s*(?:㎡|m²)/g, function (m0, n) {
         var m2 = Number(n); return m2 > 0 ? area(m2) : m0;
       });
-      txt = locTerms(txt);
+      node.__locDone = 1;
     }
     if (txt !== t0) node.nodeValue = txt;
   }
@@ -284,6 +287,29 @@
     for (var i = 0; i < nodes.length; i++) locTextNode(nodes[i]);
   }
 
+  /* 화면의 모든 문자 노드를 사전으로 번역/복원한다 (JS가 나중에 그린 문장 포함) */
+  function translateNode(nd) {
+    if (!nd) return;
+    if (lang === 'ko') {
+      if (nd.__ko != null) { nd.nodeValue = nd.__ko; nd.__ko = null; }
+      return;
+    }
+    var hit = tText(nd.nodeValue);
+    if (hit != null) { if (nd.__ko == null) nd.__ko = nd.nodeValue; nd.nodeValue = hit; }
+    else if (nd.__ko != null) { nd.nodeValue = nd.__ko; nd.__ko = null; }
+  }
+  function translateTree(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { translateNode(root); return; }
+    if (root.closest && root.closest('#adminView,#langsw,#locPanel,#llanoLocPanel,#llanoPosStrip,script,style,textarea')) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, g = 0;
+    while ((n = w.nextNode()) && g++ < 6000) {
+      var p = n.parentElement;
+      if (p && p.closest && p.closest('#adminView,#langsw,#locPanel,#llanoLocPanel,#llanoPosStrip,script,style,textarea')) continue;
+      translateNode(n);
+    }
+  }
+
   /* 동적으로 그려지는 문장: 사전에 있으면 바꾸고, 지정 구역은 숫자·용어를 현지화 */
   var obs = null;
   function onMutate(list) {
@@ -292,16 +318,12 @@
       var added = list[i].addedNodes;
       for (var j = 0; j < added.length; j++) {
         var nd = added[j];
-        if (nd.nodeType === 3) { var tv = tText(nd.nodeValue); if (tv) nd.nodeValue = tv; }
+        if (nd.nodeType === 3) { translateNode(nd); }
         else if (nd.nodeType === 1) {
           if (nd.closest && nd.closest('#adminView,#langsw,#locPanel')) continue;
-          var txt = norm(nd.textContent);
-          if (txt && hasHangul(txt)) {
-            var hit = tText(txt);
-            if (hit && !nd.querySelector('*')) nd.textContent = hit;
-            else if (nd.matches && nd.matches(LOC_SEL)) localizeScope(nd);
-            else { var sc = nd.querySelector && nd.querySelector(LOC_SEL); if (sc) localizeScope(sc); }
-          }
+          translateTree(nd);
+          var sc = nd.matches && nd.matches(LOC_SEL) ? nd : (nd.querySelector && nd.querySelector(LOC_SEL));
+          if (sc) { try { localizeScope(sc); } catch (e) {} }
         }
       }
     }
@@ -329,6 +351,7 @@
     document.documentElement.setAttribute('data-lang', l);
     applyMeta();
     applyDict();
+    try { translateTree(document.body); } catch (e) {}
     if (l !== 'ko') {
       try { localizeScope(document.body); } catch (e) {}
       startObserver();
@@ -386,7 +409,11 @@
     var btns = bar.querySelectorAll('button[data-lang]');
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang') === l ? 'true' : 'false');
     var lbl = bar.querySelector('.i18n-loc b');
-    if (lbl) lbl.textContent = LOCALE[l].cur === 'KRW' ? 'KRW' : LOCALE[l].cur + (lang === 'ko' ? '' : ' 참고');
+    if (lbl) {
+      var cur = LOCALE[l].cur;
+      var ref = { ko: ' 참고', en: ' ref.', ja: ' 参考', zh: ' 参考' }[l] || '';
+      lbl.textContent = cur === 'KRW' ? 'KRW' : cur + ref;
+    }
   }
 
   function buildBar() {

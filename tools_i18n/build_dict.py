@@ -12,6 +12,9 @@ parts = {}
 for p in sorted(glob.glob(os.path.join(ROOT, 'parts', 'p*.json'))):
     parts.update(json.load(open(p, encoding='utf-8')))
 attrs_tr = json.load(open(os.path.join(ROOT, 'parts', 'attrs.json'), encoding='utf-8'))
+dyn = {}
+for p in sorted(glob.glob(os.path.join(ROOT, 'parts', 'dyn*.json'))):
+    dyn.update(json.load(open(p, encoding='utf-8')))
 attrs_keys = json.load(open(os.path.join(ROOT, 'keys.json'), encoding='utf-8'))['attrs']
 
 LANGS = ('en', 'ja', 'zh')
@@ -76,6 +79,9 @@ for i, k in enumerate(attrs_keys):
     if not tr:
         continue
     A[k] = {L: tr[L] for L in LANGS if tr.get(L)}
+
+for k, v in dyn.items():
+    D.setdefault(k, v)
 
 meta = {
     "ko": {
