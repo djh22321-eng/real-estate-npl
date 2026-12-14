@@ -17980,7 +17980,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       '<p class="meta">(주)라노 · ' + vEsc(d.date || '') + ' · ' + vEsc(d.badge || '') + ' · CEO 관제실 자료함 제5섹터</p>' +
       (d.html || '') + '<p class="fine">본 문서는 라노 CEO 관제실 자료함에서 내려받았습니다. 외부 공유 전 최신본 여부를 확인하세요.</p>' +
       '</div></body></html>';
-    var name = String(d.title).replace(/^[^\w가-힣]+/, '').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60).trim() + '.html';
+    var name = String(d.title).replace(/^[^\w가-힣(]+/, '').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60).trim() + '.html';
     try {
       var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       var a = document.createElement('a');
