@@ -495,6 +495,13 @@
         : lang === 'en'
           ? 'LLANO analyses Korean real estate — court auctions, public sales, actual transactions and registry. Amounts are based on Korean won (KRW); foreign-currency figures are reference conversions only. Areas are shown in ㎡ with pyeong and square feet.'
           : '라노는 대한민국 부동산(경매·공매·실거래·등기)을 분석하는 서비스입니다. 금액은 원화(KRW) 기준이며 외화는 참고 환산값입니다. 면적은 ㎡ 기준으로 평·제곱피트를 함께 표시합니다.') + '</p>';
+    h += '<p class="lp-note" style="margin-top:5px">' + (lang === 'ja'
+      ? '四柱相談（明運四柱）は出生地の真太陽時で補正します（韓国標準時135°Eとの差、ソウル -32分）。'
+      : lang === 'zh'
+        ? '命理咨询（命云四柱）按出生地的真太阳时校正（与韩国标准时 135°E 之差，首尔 -32 分钟）。'
+        : lang === 'en'
+          ? 'Saju consultations (Myeongun Saju) are corrected to the true solar time of the birth city (offset from Korea standard time at 135°E — Seoul −32 minutes).'
+          : '사주 상담(명운사주)은 출생 지역의 진태양시로 보정합니다(동경 135° 기준, 서울 −32분).') + '</p>';
     h += '<p class="lp-note" style="margin-top:5px">' + (lang === 'ja' ? '換算日：' + (FX.asOf || '-') + '（' + (FX.source || '') + '）' : lang === 'zh' ? '换算日期：' + (FX.asOf || '-') + '（' + (FX.source || '') + '）' : lang === 'en' ? 'Converted as of ' + (FX.asOf || '-') + ' (' + (FX.source || '') + ')' : '환산 기준일 ' + (FX.asOf || '-') + ' (' + (FX.source || '') + ')') + '</p>';
     return h;
   }
