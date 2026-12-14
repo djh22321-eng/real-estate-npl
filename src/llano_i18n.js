@@ -363,7 +363,7 @@
   function startObserver() {
     if (obs || !window.MutationObserver) return;
     obs = new MutationObserver(function (l) { try { onMutate(l); } catch (e) {} });
-    obs.observe(document.body, { childList: true, subtree: true });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   /* ── 메타(제목·설명) ─────────────────────────────────────────────── */
@@ -587,8 +587,10 @@
     paintStrip(l);
     paintBar(l);
     /* 화면이 늦게 그리는 목록(추천 물건 등)은 조금 뒤 한 번 더 훑습니다 */
-    setTimeout(function () { try { applyDict(); if (l !== 'ko') localizeScope(document.body); } catch (e) {} }, 1400);
-    setTimeout(function () { try { if (l !== 'ko') localizeScope(document.body); } catch (e) {} }, 4200);
+    setTimeout(function () { try { applyMeta(); applyDict(); translateTree(document.body); if (l !== 'ko') localizeScope(document.body); } catch (e) {} }, 1200);
+    setTimeout(function () { try { applyMeta(); translateTree(document.body); if (l !== 'ko') localizeScope(document.body); } catch (e) {} }, 3600);
+    /* 다른 스크립트가 제목을 한국어로 되돌리는 경우가 있어 한 번 더 */
+    try { window.addEventListener('load', function () { setTimeout(function () { try { applyMeta(); translateTree(document.body); } catch (e) {} }, 600); }); } catch (e) {}
   }
 
   /* 본문 끝에서 바로 시작합니다 — defer 스크립트(비서·스튜디오)보다 먼저 언어를 정해 두어야

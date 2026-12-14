@@ -429,7 +429,8 @@
         site: 'llano',
         plan: isAuthorized() ? 'member' : 'guest',
         contextText: rtContext(),
-        lang: LANG()
+        lang: LANG(),
+        greeting: A('hello')
       })
     });
     const j = await res.json().catch(() => ({}));
@@ -1135,7 +1136,7 @@
     el.className = 'llva-st ' + k;
     el.innerHTML = '<span class="llva-ic">' + lab[0] + '</span>'
       + '<span class="llva-mid">' + esc(msg || lab[1]) + '</span>'
-      + (tail ? '<em>' + esc(tail) + '</em>' : '');
+      + (tail ? '<em>' + esc(trS(tail)) + '</em>' : '');
     renderMicBtn();
   }
 
@@ -1913,7 +1914,8 @@
   function note(html) {
     const el = $('#llvaNote');
     if (!el) return;
-    el.innerHTML = html || '';
+    html = trS(String(html || '').replace(/<[^>]*>/g, '')) || '';
+    el.innerHTML = html;
     el.style.display = html ? 'block' : 'none';
   }
 
