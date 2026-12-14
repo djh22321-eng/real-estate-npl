@@ -188,7 +188,10 @@
     '@keyframes srScan{0%{background-position:120% 0}100%{background-position:-120% 0}}',
     '@keyframes srFeedIn{from{opacity:0;transform:translateY(-6px);background:rgba(124,242,192,.14)}to{opacity:1;transform:none;background:transparent}}',
     /* 폰 */
-    '@media(max-width:979px){.sr-dlrow{grid-template-columns:120px minmax(0,1fr)}.sr-radar canvas{width:118px;height:118px}.sr-feed{max-height:210px}}',
+    '@media(max-width:979px){.sr-dlrow{grid-template-columns:120px minmax(0,1fr)}.sr-radar canvas{width:118px;height:118px}.sr-feed{max-height:210px}',
+    '.sr-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:6;margin:0;padding:7px 8px;border-radius:12px;',
+    'background:linear-gradient(180deg,rgba(6,26,45,.96),rgba(3,14,26,.98));backdrop-filter:blur(8px);box-shadow:0 12px 30px -10px rgba(0,0,0,.95)}',
+    '.sc .sc-wrap{padding-bottom:104px}',
     '@media(max-width:559px){.sr{margin:8px 8px 0}.sr-stage{min-height:clamp(330px,54vh,440px)}.sr-core-tag{top:44%;padding:4px 9px 5px}',
     '.sr-core-tag b{font-size:12.5px}.sr-core-tag span{font-size:8.5px}.sr-core-tag u{font-size:8px}',
     '.sr-corner.tr{top:36px;right:7px;max-width:78%;gap:4px}.sr-corner{font-size:8px}.sr-chip{font-size:8px;padding:3px 6px}',
