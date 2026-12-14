@@ -403,7 +403,9 @@
         '</ul>' +
         '<div class="ks-chk">' +
         (NAS.ready
-          ? '<button class="vb pri" type="button" data-emp="kstest">🔍 자가 점검 (4개 항목)</button><span class="hint">위반 0건·저장 봉인·해시 무결성·차단 회로 응답을 즉시 검사합니다</span>'
+          ? '<button class="vb pri" type="button" data-emp="kstest">🔍 자가 점검 (4개 항목)</button>' +
+            '<button class="vb" type="button" data-emp="kstestfreeze">🚨 동결 작동 시험(모의)</button>' +
+            '<span class="hint">위반 0건·저장 봉인·해시 무결성·회로 응답을 즉시 검사합니다. 「모의」 버튼은 동결·해제 경로를 직접 확인하는 시험입니다.</span>'
           : '<span class="hint">자가 점검·동결은 아래 👑 승계 패널에서 <b>회장님 PIN 확인</b> 후 사용할 수 있습니다.</span>') +
         '</div>' +
         (KS_TEST ? '<div class="ks-out">' + KS_TEST + '</div>' : '');
@@ -614,6 +616,11 @@
     }
 
     if (act === 'kstest') { ksSelfTest(); return; }
+    if (act === 'kstestfreeze') {
+      if (!confirm('동결 작동을 시험합니다. 지금부터 승계 코드 발급·검증이 차단되고, 화면 아래에 RED ALERT가 표시됩니다. 해제는 회장님 PIN 확인으로 하실 수 있습니다. 진행할까요?')) return;
+      ksFreeze('모의 작동 시험 — 실제 위반 아님');
+      return;
+    }
     if (act === 'ksrelease') {
       if (!confirm('동결을 해제할까요? 원인과 재발 방지 조치를 기록한 뒤 재개하세요.')) return;
       ksRelease();
