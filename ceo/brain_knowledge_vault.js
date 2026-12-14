@@ -189,6 +189,13 @@
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
     catch (e) { return new Date().toISOString().slice(0, 10); }
   }
+  function kstTime(iso) {
+    try {
+      var d = new Date(iso);
+      if (!isFinite(d.getTime())) return String(iso || '');
+      return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    } catch (e) { return String(iso || ''); }
+  }
   function bytesOf(s) { try { return new TextEncoder().encode(s).length; } catch (e) { return String(s).length * 3; } }
   function jread(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function jwrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -233,8 +240,8 @@
      ────────────────────────────────────────────────────────────── */
   var GATES = [
     { ver: 'v2.4', xp: 0,     note: '3사 통합 · 브레인 코어 개통' },
-    { ver: 'v2.5', xp: 2600,  note: '7개 부서 자율 딥러닝 · 무결성 체인' },
-    { ver: 'v3.0', xp: 9000,  note: '독점 데이터 사업화 · 글로벌 초격차' }
+    { ver: 'v2.5', xp: 3000,  note: '7개 부서 자율 딥러닝 · 무결성 체인' },
+    { ver: 'v3.0', xp: 12000, note: '독점 데이터 사업화 · 글로벌 초격차' }
   ];
   function verLoad() {
     var v = jread(LS.ver, null);
@@ -244,7 +251,7 @@
   function verSave(v) { jwrite(LS.ver, v); }
 
   /* XP = 기록 수 + 용량 + 시냅스 (실측값만) */
-  function xpOf(st) { return Math.round(st.total.n * 12 + st.total.bytes / 90 + st.total.syn * 0.8); }
+  function xpOf(st) { return Math.round(st.total.n * 40 + st.total.bytes / 60 + st.total.syn * 1.6); }
   function verState() {
     var st = stats(), xp = xpOf(st), cur = verLoad();
     var idx = 0, i;
@@ -381,7 +388,7 @@
     list: function () { return jread(LS.snap, []); },
     add: function (s) {
       var a = this.list();
-      var day = String(s.at || nowISO()).slice(0, 10);
+      var day = (function(t){ try { return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t || Date.now())); } catch(e){ return String(t||'').slice(0,10); } })(s.at);
       a = a.filter(function (x) { return String(x.at).slice(0, 10) !== day; });
       a.unshift(s);
       if (a.length > 30) a.length = 30;
@@ -657,7 +664,7 @@
       '<div class="sc-kpi">' +
       '<div class="sc-k"><i>침투 차단 (24시간)</i><b>' + (SRV.block24h == null ? (SRV.ok ? '기록 없음' : '확인 중') : SRV.block24h + '건') + '</b><small>llano-api 감시 · PIN 오입력 IP 즉시 차단</small></div>' +
       '<div class="sc-k"><i>무결성 (SHA-256 체인)</i><b style="color:' + (secOn ? '#7CF2C0' : '#FCA5A5') + '">' + (secOn ? '100%' : '점검 필요') + '</b><small>' + (INTEG.head ? esc(INTEG.head.slice(0, 10)) + '…' : '해시 계산 전') + ' · ' + (INTEG.checked || 0) + '건 서명</small></div>' +
-      '<div class="sc-k"><i>봉인 스냅샷 (AES-256-GCM)</i><b>' + (sn.length) + '일치</b><small>' + (se.on ? '최근 ' + esc(String(se.at).slice(0, 16).replace('T', ' ')) + ' · ' + se.kb : '아직 없음') + '</small></div>' +
+      '<div class="sc-k"><i>봉인 스냅샷 (AES-256-GCM)</i><b>' + (sn.length) + '일치</b><small>' + (se.on ? '최근 ' + esc(kstTime(se.at)) + ' · ' + se.kb : '아직 없음') + '</small></div>' +
       '<div class="sc-k"><i>다중 미러</i><b>' + (SRV.ok ? '3중' : '2중') + '</b><small>이 기기 봉인 · 비공개 GitHub · llano-api KV</small></div>' +
       '</div>' +
       '<div class="sc-list" style="padding:0 12px 12px">' +
