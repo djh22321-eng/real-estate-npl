@@ -540,26 +540,40 @@
 
     /* ── 부서 게이지 (실제 건수 비율) ── */
     var box = q('#srDepts');
-    if (box) {
-      var maxn = 1;
-      NODES.forEach(function (n) { if (n.n > maxn) maxn = n.n; });
+    var depts = (DATA.depts || []);
+    var sig = depts.map(function (d) { return d.id; }).join(',');
+    var maxn = 1;
+    NODES.forEach(function (n) { if (n.n > maxn) maxn = n.n; });
+    if (box && box._sig !== sig) {
+      /* 구조가 바뀔 때만 새로 그림 — 4초마다 다시 그리면 막대가 깜빡입니다 */
+      box._sig = sig;
       var html = '';
-      var depts = (DATA.depts || []);
       for (var i = 0; i < depts.length; i++) {
-        var d = depts[i];
-        var nd = null;
-        for (var k = 0; k < NODES.length; k++) if (NODES[k].id === d.id) nd = NODES[k];
-        if (!nd) continue;
-        var pct = Math.max(6, Math.round(nd.n / maxn * 100));
-        html += '<div class="sr-dp" title="' + esc(d.name + ' · ' + String(d.learn || '')) + '">' +
-          '<span class="em">' + d.em + '</span>' +
-          '<span class="tx"><b><span>' + esc(nd.short) + ' · ' + esc(d.lead) + '</span>' +
-          '<s>' + nd.n + '건 · 시' + nd.syn + '</s></b>' +
-          '<small>' + esc(String(d.learn || '').slice(0, 52)) + '…</small>' +
-          '<span class="bar"><i style="width:' + pct + '%;background:linear-gradient(90deg,' + (d.tone || '#38BDF8') + '99,' + (d.tone || '#38BDF8') + ')"></i></span></span>' +
+        var d0 = depts[i];
+        html += '<div class="sr-dp" data-dp="' + esc(d0.id) + '">' +
+          '<span class="em">' + d0.em + '</span>' +
+          '<span class="tx"><b><span>' + esc(SHORT[d0.id] || shortName(d0.name)) + ' · ' + esc(d0.lead) + '</span>' +
+          '<s>–</s></b>' +
+          '<small>–</small>' +
+          '<span class="bar"><i style="width:6%;background:linear-gradient(90deg,' + (d0.tone || '#38BDF8') + '99,' + (d0.tone || '#38BDF8') + ')"></i></span></span>' +
           '</div>';
       }
       box.innerHTML = html;
+    }
+    for (var k2 = 0; k2 < depts.length; k2++) {
+      var d = depts[k2];
+      var nd = null;
+      for (var k3 = 0; k3 < NODES.length; k3++) if (NODES[k3].id === d.id) nd = NODES[k3];
+      if (!nd || !box) continue;
+      var row = box.querySelector('[data-dp="' + d.id + '"]');
+      if (!row) continue;
+      row.setAttribute('title', d.name + ' · ' + String(d.learn || '') + ' · ' + nd.kb);
+      var num = row.querySelector('b s');
+      if (num) num.textContent = nd.n + '건 · 시' + nd.syn;
+      var ln = row.querySelector('small');
+      if (ln) ln.textContent = String(d.learn || '').slice(0, 52) + '…';
+      var bar = row.querySelector('.bar i');
+      if (bar) bar.style.width = Math.max(6, Math.round(nd.n / maxn * 100)) + '%';
     }
 
     /* ── 실시간 활동 스트림 (실제 기록) ── */
