@@ -4310,12 +4310,13 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mb-off{color:#FCA5A5;border-color:rgba(248,113,113,.4)}
 /* ── 2026-12-14 · 음악이 나오는 동안에는 '⏹ 끄기'를 빨갛게 크게 — 운전 중 엄지로 한 번에 ── */
 .mb-off.active-playing{display:inline-flex!important;align-items:center;justify-content:center;gap:3px;
-  width:auto!important;min-width:58px;height:30px;padding:0 10px!important;border-radius:99px;
-  background:rgba(239,68,68,.25)!important;border-color:rgba(239,68,68,.72)!important;color:#FEE2E2!important;
+  width:auto!important;min-width:62px;height:30px;padding:0 10px!important;border-radius:99px;
+  background:rgba(239,68,68,.42)!important;border-color:rgba(248,113,113,.95)!important;color:#FFF1F1!important;
   font-size:11.5px!important;font-weight:900!important;letter-spacing:-.2px;line-height:1;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
   animation:mbOffPulse 1.9s infinite ease-in-out}
-.mb-off.active-playing:active{transform:scale(.94);background:rgba(239,68,68,.48)!important}
-@keyframes mbOffPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 13px -2px rgba(239,68,68,.9)}}
+.mb-off.active-playing:active{transform:scale(.94);background:rgba(239,68,68,.62)!important}
+@keyframes mbOffPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.1)}50%{box-shadow:0 0 16px 0 rgba(239,68,68,.85)}}
 .mb-vol{width:70px;flex:none;height:4px;margin:0;-webkit-appearance:none;appearance:none;border-radius:99px;
   background:linear-gradient(90deg,var(--gold,#D4AF37),rgba(52,211,153,.7))}
 #musicBar input.mb-vol{width:70px!important;flex:0 0 70px;height:4px;margin:0}
