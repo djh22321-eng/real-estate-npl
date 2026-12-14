@@ -404,6 +404,7 @@
     st.id = 'llanoI18nBarCss';
     st.textContent = [
       '.lang-slot{display:flex;align-items:center;margin:0 2px;flex:0 0 auto}',
+      '@media(min-width:1101px){.topbar .wrap{flex-wrap:nowrap}.topnav{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.topnav::-webkit-scrollbar{display:none}.topnav a{flex:0 0 auto}}',
       '#llanoI18nBar{position:static;z-index:2147483000;display:flex;align-items:center;gap:2px;',
       'background:rgba(255,255,255,.97);border:1px solid #CFE2D5;border-radius:999px;padding:4px 5px;',
       'box-shadow:0 8px 24px rgba(8,19,32,.16);font:800 11px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:nowrap}',
