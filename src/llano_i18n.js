@@ -591,6 +591,8 @@
     setTimeout(function () { try { if (l !== 'ko') localizeScope(document.body); } catch (e) {} }, 4200);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  /* 본문 끝에서 바로 시작합니다 — defer 스크립트(비서·스튜디오)보다 먼저 언어를 정해 두어야
+     그 스크립트가 만드는 창의 문구·속성이 처음부터 고른 언어로 만들어집니다. */
+  if (document.readyState === 'loading' && !document.body) document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
