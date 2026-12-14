@@ -298,6 +298,37 @@
     if (hit != null) { if (nd.__ko == null) nd.__ko = nd.nodeValue; nd.nodeValue = hit; }
     else if (nd.__ko != null) { nd.nodeValue = nd.__ko; nd.__ko = null; }
   }
+  /* 속성(title·placeholder·aria-label·alt)도 사전으로 — JS가 나중에 만든 요소까지 */
+  function translateAttrs(root) {
+    if (!root || root.nodeType !== 1) return;
+    var els = [root];
+    if (root.querySelectorAll) els = els.concat(Array.prototype.slice.call(root.querySelectorAll('[title],[placeholder],[aria-label],[alt]')));
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && el.closest('#adminView,#langsw,#locPanel,#llanoLocPanel,script,style')) continue;
+      for (var a = 0; a < AK.length; a++) {
+        var name = AK[a];
+        if (!el.hasAttribute || !el.hasAttribute(name)) continue;
+        var cur = el.getAttribute(name);
+        if (cur == null || !cur) continue;
+        if (lang === 'ko') {
+          var back = el.getAttribute('data-ko-' + name);
+          if (back != null) { el.setAttribute(name, back); el.removeAttribute('data-ko-' + name); }
+          continue;
+        }
+        var rec = D[norm(cur)];
+        var val = rec && rec[lang];
+        if (val != null) {
+          if (!el.getAttribute('data-ko-' + name)) el.setAttribute('data-ko-' + name, cur);
+          if (cur !== val) el.setAttribute(name, val);
+        } else {
+          var back2 = el.getAttribute('data-ko-' + name);
+          if (back2 != null) { el.setAttribute(name, back2); el.removeAttribute('data-ko-' + name); }
+        }
+      }
+    }
+  }
+
   function translateTree(root) {
     if (!root) return;
     if (root.nodeType === 3) { translateNode(root); return; }
@@ -308,6 +339,7 @@
       if (p && p.closest && p.closest('#adminView,#langsw,#locPanel,#llanoLocPanel,#llanoPosStrip,script,style,textarea')) continue;
       translateNode(n);
     }
+    translateAttrs(root);
   }
 
   /* 동적으로 그려지는 문장: 사전에 있으면 바꾸고, 지정 구역은 숫자·용어를 현지화 */

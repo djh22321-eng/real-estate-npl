@@ -1,141 +1,697 @@
 {
-"💎 정회원":{"en":"💎 Membership","ja":"💎 正会員","zh":"💎 正式会员"},
-"로그아웃":{"en":"Log out","ja":"ログアウト","zh":"退出登录"},
-"🎁 내 초대":{"en":"🎁 My invite","ja":"🎁 招待","zh":"🎁 我的邀请"},
-"🎁 내 초대 (내 링크 복사·카톡 공유)":{"en":"🎁 My invite (copy my link · share on KakaoTalk)","ja":"🎁 招待（リンクをコピー・KakaoTalkで共有）","zh":"🎁 我的邀请（复制我的链接·分享到 Kakao）"},
-"⚡ 바로 쓰기":{"en":"⚡ Use now","ja":"⚡ すぐ使う","zh":"⚡ 立即使用"},
-"AI 음성 비서":{"en":"AI voice assistant","ja":"AI音声アシスタント","zh":"AI 语音助手"},
-"📍 현장 임장 모드":{"en":"📍 On-site visit mode","ja":"📍 現地調査モード","zh":"📍 实地看房模式"},
-"🎙️ 말로 찾기":{"en":"🎙️ Search by voice","ja":"🎙️ 音声で探す","zh":"🎙️ 语音查找"},
-"정회원 가입":{"en":"Join membership","ja":"正会員登録","zh":"加入正式会员"},
-"쿠폰 사용 완료":{"en":"Coupon used","ja":"クーポン使用済み","zh":"优惠券已使用"},
-"· 서울 강남구 대치동 316은(는) 오늘까지 다시 보실 수 있습니다. 다른 물건은 정회원·1건 이용권으로 열립니다.":{"en":"· 316 Daechi-dong, Gangnam-gu, Seoul can be reopened until today. Other properties open with membership or a single pass.","ja":"・ソウル 江南区 大峙洞 316は本日まで再度ご覧いただけます。他の物件は正会員または1件利用券で開きます。","zh":"· 首尔 江南区 大峙洞 316 可于今日前再次查看。其他房源需正式会员或单次使用券。"},
-"브라우저가 영상을 재생하지 못합니다.":{"en":"This browser cannot play the video.","ja":"このブラウザでは映像を再生できません。","zh":"此浏览器无法播放视频。"},
-"라노 AI 음성 비서":{"en":"LLANO AI voice assistant","ja":"LLANO AI音声アシスタント","zh":"LLANO AI 语音助手"},
-"경매 · NPL · 시세를 옆에서 브리핑합니다":{"en":"Briefs you on auctions, NPL and prices","ja":"競売・NPL・相場をそばで説明します","zh":"在旁为您解说拍卖·NPL·行情"},
-"🎙️ 상담 시작":{"en":"🎙️ Start talking","ja":"🎙️ 相談を開始","zh":"🎙️ 开始咨询"},
-"⏹️ 상담 중지":{"en":"⏹️ Stop","ja":"⏹️ 停止","zh":"⏹️ 停止咨询"},
-"🔊 다시 듣기":{"en":"🔊 Play again","ja":"🔊 もう一度聞く","zh":"🔊 再听一次"},
-"대기 중(꺼짐)":{"en":"Standby (off)","ja":"待機中（オフ）","zh":"待机（关闭）"},
-"AI 실장님 부르기":{"en":"Call the AI manager","ja":"AI支配人を呼ぶ","zh":"呼叫 AI 经理"},
-"위성 위치 확인":{"en":"Check satellite position","ja":"衛星位置を確認","zh":"查看卫星位置"},
-"배경 지우기":{"en":"Remove background","ja":"背景を消す","zh":"去除背景"},
-"비서 숨기기":{"en":"Hide assistant","ja":"アシスタントを隠す","zh":"隐藏助手"},
-"실투자금":{"en":"Net investment","ja":"実投資額","zh":"实投资金"},
-"예상 수익률":{"en":"Expected return","ja":"予想収益率","zh":"预计收益率"},
-"마지노선":{"en":"Bottom line","ja":"ボーダーライン","zh":"底线价"},
-"무료 테스트 모드":{"en":"Free test mode","ja":"無料テストモード","zh":"免费测试模式"},
-"자동 수납":{"en":"Auto capture","ja":"自動収納","zh":"自动收纳"},
-"PDF 저장":{"en":"Save PDF","ja":"PDF保存","zh":"保存 PDF"},
-"자료 지우기":{"en":"Clear data","ja":"資料を消す","zh":"清除资料"},
-"여성 · 상가":{"en":"Female · commercial","ja":"女性・店舗","zh":"女性 · 商铺"},
-"남성 · 경매":{"en":"Male · auctions","ja":"男性・競売","zh":"男性 · 拍卖"},
-"아파트·상가 권리분석 17년":{"en":"17 years in apartment and commercial rights analysis","ja":"マンション・店舗の権利分析17年","zh":"公寓·商铺权利分析 17 年"},
-"LIVE":{"en":"LIVE","ja":"LIVE","zh":"LIVE"},
-"예시 시뮬레이션":{"en":"Example simulation","ja":"例示シミュレーション","zh":"示例模拟"},
-"[예시 시뮬레이션]":{"en":"[Example simulation]","ja":"［例示シミュレーション］","zh":"［示例模拟］"},
-"🧪 예시 시뮬레이션 — 실제 매물이 아닙니다":{"en":"🧪 Example simulation — not a real listing","ja":"🧪 例示シミュレーション — 実際の物件ではありません","zh":"🧪 示例模拟 — 并非真实房源"},
-"시세":{"en":"Market price","ja":"相場","zh":"行情"},
-"→ 급매가":{"en":"→ quick-sale price","ja":"→ 急売価格","zh":"→ 急售价"},
-"상세 보기 ›":{"en":"Details ›","ja":"詳細を見る ›","zh":"查看详情 ›"},
-"시세보다 27.1% 낮게":{"en":"27.1% below market","ja":"相場より27.1%安い","zh":"低于行情 27.1%"},
-"시세보다 23.4% 낮게":{"en":"23.4% below market","ja":"相場より23.4%安い","zh":"低于行情 23.4%"},
-"시세보다 27.4% 낮게":{"en":"27.4% below market","ja":"相場より27.4%安い","zh":"低于行情 27.4%"},
-"전세 세입자 없음 · 바로 입주 가능 (예시)":{"en":"No jeonse tenant · move in at once (example)","ja":"全税の入居者なし・すぐ入居可能（例）","zh":"无全租租客 · 可立即入住（示例）"},
-"급한 매도 · 대출 승계 (예시)":{"en":"Urgent sale · loan assumed (example)","ja":"急な売却・融資承継（例）","zh":"急售 · 贷款承接（示例）"},
-"월세 임차인 있음 · 수익형 (예시)":{"en":"Monthly tenant in place · income unit (example)","ja":"月謝の入居者あり・収益型（例）","zh":"有月租租客 · 收益型（示例）"},
-"직접 등록하신 물건":{"en":"Properties you listed","ja":"ご自身で登録した物件","zh":"您自行挂牌的房源"},
-"아직 등록된 급매물이 없습니다. 위":{"en":"No quick sale is listed yet. Use","ja":"まだ急売物件の登録がありません。上の","zh":"尚无急售房源。请用上方"},
-"[+ 내 급매물 30초 등록하기]":{"en":"[+ List my quick sale in 30 seconds]","ja":"［+ 自分の急売物件を30秒で登録］","zh":"［+ 30 秒挂牌我的急售房源］"},
-"로 올리시면":{"en":"to list it and it appears","ja":"で登録すると","zh":"挂牌后"},
-"와 함께 바로 이 자리에 뜹니다.":{"en":"it appears here right away with its formal intake number.","ja":"公式受付番号とともにここにすぐ表示されます。","zh":"将连同正式受理号立即显示在此。"},
-"공식 접수번호":{"en":"formal intake number","ja":"公式受付番号","zh":"正式受理号"},
-"직접 등록":  {"en":"List it myself","ja":"自分で登録","zh":"自行挂牌"},
-"삭제":{"en":"Delete","ja":"削除","zh":"删除"},
-"메모":{"en":"Note","ja":"メモ","zh":"备注"},
-"날짜":{"en":"Date","ja":"日付","zh":"日期"},
-"구분":{"en":"Type","ja":"区分","zh":"分类"},
-"금액":{"en":"Amount","ja":"金額","zh":"金额"},
-"원":{"en":"KRW","ja":"ウォン","zh":"韩元"},
-"번":{"en":"No.","ja":"番","zh":"号"},
-"건":{"en":"items","ja":"件","zh":"件"},
-"건 중":{"en":" of ","ja":"件中","zh":"件中"},
-"최근":{"en":"recent","ja":"最近","zh":"最近"},
-"없음":{"en":"none","ja":"なし","zh":"无"},
-"미확인":{"en":"not checked","ja":"未確認","zh":"未核实"},
-"0원":{"en":"₩0","ja":"0ウォン","zh":"0 韩元"},
-"합계":{"en":"Total","ja":"合計","zh":"合计"},
-"수입":{"en":"Income","ja":"収入","zh":"收入"},
-"경비":{"en":"Expenses","ja":"経費","zh":"支出"},
-"복사":{"en":"Copy","ja":"コピー","zh":"复制"},
-"주소 복사":{"en":"Copy address","ja":"住所をコピー","zh":"复制地址"},
-"물건 조회 →":{"en":"Look up assets →","ja":"物件を照会 →","zh":"查询房源 →"},
-"샘플 리포트 →":{"en":"Sample report →","ja":"サンプルレポート →","zh":"样例报告 →"},
-"리포트 보기":{"en":"View report","ja":"レポートを見る","zh":"查看报告"},
-"의뢰하기":{"en":"Request","ja":"依頼する","zh":"提交委托"},
-"✅ 필수 체크":{"en":"✅ Must check","ja":"✅ 必須チェック","zh":"✅ 必查"},
-"떠안을 빚·보증금":{"en":"Debt or deposit you take on","ja":"引き受ける負債・保証金","zh":"需承受的债务·保证金"},
-"입찰보증금":{"en":"Bid deposit","ja":"入札保証金","zh":"投标保证金"},
-"(최저가의 10%)":{"en":"(10% of the minimum bid)","ja":"（最低価格の10%）","zh":"（最低价的 10%）"},
-"💰 예상 손익":{"en":"💰 Expected profit","ja":"💰 予想損益","zh":"💰 预计损益"},
-"현시세":{"en":"Current market price","ja":"現在の相場","zh":"当前行情"},
-"보다":{"en":"than","ja":"より","zh":"比"},
-"싸게 매수":{"en":"buy cheaper","ja":"安く買う","zh":"低价买入"},
-"세금·비용 다 빼고":{"en":"after tax and costs","ja":"税金・費用を引いて","zh":"扣除税费后"},
-"남음":{"en":"left","ja":"残る","zh":"剩余"},
-"NEW 신규":{"en":"NEW","ja":"NEW 新規","zh":"NEW 新案"},
-"인수 0원":{"en":"nothing assumed","ja":"引受0ウォン","zh":"承受零元"},
-"🟡 주의 · 현장 확인 필요":{"en":"🟡 Caution · check on site","ja":"🟡 注意・現地確認が必要","zh":"🟡 注意 · 需现场确认"},
-"이 상품으로 주문 →":{"en":"Order this product →","ja":"この商品で注文 →","zh":"以此产品下单 →"},
-"원스톱 권리·수익률 리포트":{"en":"One-stop rights and return report","ja":"ワンストップ権利・収益率レポート","zh":"一站式权利·收益率报告"},
-"사건 1건 · 24시간 내 · PDF":{"en":"one case · within 24 hours · PDF","ja":"1件・24時間以内・PDF","zh":"1 件 · 24 小时内 · PDF"},
-"입찰가 시나리오 풀패키지":{"en":"Full bidding-scenario package","ja":"入札価格シナリオ フルパッケージ","zh":"投标价情景全套"},
-"사건 1건 · 입찰가 3안 + 배당표":{"en":"one case · three bid options + distribution table","ja":"1件・入札価格3案＋配当表","zh":"1 件 · 三套投标价 + 分配表"},
-"얼리버드 정회원 · 매일 오전·저녁 추천물건":{"en":"Early-bird membership · picks every morning and evening","ja":"アーリーバード正会員・毎朝・毎夕のおすすめ物件","zh":"早鸟正式会员 · 每日早晚推荐房源"},
-"선착순 30명 · 이후 월 49,000원":{"en":"first 30 people · then ₩49,000 a month","ja":"先着30名・以降月49,000ウォン","zh":"前 30 名 · 之后每月 49,000 韩元"},
-"중개사 AI 비서 웹 세팅":{"en":"Broker AI assistant web setup","ja":"仲介業者向けAIアシスタントWeb設定","zh":"中介 AI 助手网页配置"},
-"별도 협의 (사무소 맞춤 견적)":{"en":"by arrangement (quote for your office)","ja":"別途協議（事務所別の見積り）","zh":"另行商定（门店定制报价）"},
-"접속 제한":{"en":"Access restricted","ja":"アクセス制限","zh":"访问受限"},
-"NPL 담보물건 · 추천물건":{"en":"NPL secured assets · recommended","ja":"NPL担保物件・おすすめ物件","zh":"NPL 担保房源 · 推荐房源"},
-"물건종류·면적·지역으로 담보물건을 바로 검색합니다.":{"en":"Search secured assets at once by type, area and region.","ja":"物件種別・面積・地域で担保物件をすぐ検索します。","zh":"按房源类型、面积、地区即时搜索担保房源。"},
-"매각자산정보 → 담보부채권":{"en":"Asset sale information → secured bonds","ja":"売却資産情報 → 担保債権","zh":"变卖资产信息 → 担保债权"},
-"경매물건 검색(HNIS)":{"en":"Auction asset search (HNIS)","ja":"競売物件検索（HNIS）","zh":"拍卖房源搜索（HNIS）"},
-"계열사 안내(공개 물건목록 없음)":{"en":"Group company guide (no public asset list)","ja":"系列会社のご案内（公開物件一覧なし）","zh":"关联公司说明（无公开房源清单）"},
-"홈 → 보유자산정보 → 경매물건":{"en":"Home → Held assets → Auction assets","ja":"ホーム → 保有資産情報 → 競売物件","zh":"首页 → 持有资产信息 → 拍卖房源"},
-"기본 조회":{"en":"Basic lookup","ja":"基本照会","zh":"基础查询"},
-"전국 아파트 지역·단지규모별 실거래가 순위 검색":{"en":"Nationwide apartment actual-sale ranking by region and complex size","ja":"全国マンションの地域・団地規模別 実取引価格ランキング","zh":"全国公寓按地区·小区规模的实际成交价排名"},
-"국토교통부 실거래가 × 건축물대장 세대수 연결 · 클릭 한 번으로 5종 수익성 분석":{"en":"Ministry of Land actual prices × household counts from the building register · five profitability analyses in one click","ja":"国土部実取引価格×建築物台帳の世帯数を結合・クリック1回で5種の収益性分析","zh":"国土部成交价 × 建筑台账户数关联 · 一键完成五项盈利分析"},
-"공공데이터 실시간":{"en":"public data, live","ja":"公共データ リアルタイム","zh":"公共数据实时"},
-"시·군·구":{"en":"City / district","ja":"市・区","zh":"市·区"},
-"단지 규모":{"en":"Complex size","ja":"団地規模","zh":"小区规模"},
-"단지 규모 — 전체":{"en":"Complex size — all","ja":"団地規模 — 全体","zh":"小区规模 — 全部"},
-"단지 규모 빠른 선택:":{"en":"Quick complex-size pick:","ja":"団地規模のクイック選択：","zh":"小区规模快速选择："},
-"1,000세대 이상 (대단지)":{"en":"1,000 households or more (large)","ja":"1,000世帯以上（大団地）","zh":"1,000 户以上（大型）"},
-"1,000세대 이상":{"en":"1,000 households or more","ja":"1,000世帯以上","zh":"1,000 户以上"},
-"500~999세대":{"en":"500–999 households","ja":"500〜999世帯","zh":"500~999 户"},
-"300~499세대":{"en":"300–499 households","ja":"300〜499世帯","zh":"300~499 户"},
-"300세대 미만":{"en":"under 300 households","ja":"300世帯未満","zh":"300 户以下"},
-"전용면적":{"en":"Exclusive area","ja":"専用面積","zh":"套内面积"},
-"전체 평형":{"en":"All sizes","ja":"全坪型","zh":"全部户型"},
-"60㎡ 미만 (소형)":{"en":"under 60㎡ (small)","ja":"60㎡未満（小型）","zh":"60㎡ 以下（小户型）"},
-"60~85㎡ (중형)":{"en":"60–85㎡ (medium)","ja":"60〜85㎡（中型）","zh":"60~85㎡（中户型）"},
-"85㎡ 초과 (대형)":{"en":"over 85㎡ (large)","ja":"85㎡超（大型）","zh":"85㎡ 以上（大户型）"},
-"정렬 기준":{"en":"Sort by","ja":"並び替え基準","zh":"排序依据"},
-"실거래가 높은 순":{"en":"Highest actual price","ja":"実取引価格が高い順","zh":"成交价从高到低"},
-"실거래가 낮은 순":{"en":"Lowest actual price","ja":"実取引価格が低い順","zh":"成交价从低到高"},
-"최근 거래일 순":{"en":"Most recent trade","ja":"最近の取引日順","zh":"最近成交日"},
-"세대수 많은 순":{"en":"Most households","ja":"世帯数が多い順","zh":"户数最多"},
-"🔍 검색":{"en":"🔍 Search","ja":"🔍 検索","zh":"🔍 搜索"},
-"출처":{"en":"Source","ja":"出典","zh":"来源"},
-"작성 · 인쇄":{"en":"Write · print","ja":"作成・印刷","zh":"填写·打印"},
-"조회 중…":{"en":"Loading…","ja":"照会中…","zh":"查询中…"},
-"확인 중…":{"en":"Checking…","ja":"確認中…","zh":"核实中…"},
-"접수 중…":{"en":"Submitting…","ja":"受付中…","zh":"受理中…"},
-"듣는 중… 말씀하세요":{"en":"Listening… please speak","ja":"聞き取り中…お話しください","zh":"正在聆听…请讲"},
-"응답 없음":{"en":"No response","ja":"応答なし","zh":"无响应"},
-"조회 결과가 없습니다.":{"en":"No results.","ja":"照会結果がありません。","zh":"没有查询结果。"},
-"서버에 연결하지 못했습니다.":{"en":"Could not reach the server.","ja":"サーバーに接続できませんでした。","zh":"无法连接服务器。"},
-"🔔 새 접수":{"en":"🔔 New intake","ja":"🔔 新着受付","zh":"🔔 新受理"},
-"사이트가 자동·해외 접속을 차단합니다. 휴대폰에서는 정상 조회됩니다.":{"en":"The site blocks automated and overseas access. It opens normally on a mobile phone.","ja":"サイトが自動・海外アクセスを遮断します。スマホでは正常に照会できます。","zh":"该网站会拦截自动与海外访问，在手机上可正常查询。"},
-"공개 매각물건 목록이 없습니다. 담당자 문의 또는 아래 경매마당·온비드에서 담보물건을 확인하세요.":{"en":"There is no public asset list. Ask the contact or check secured assets in Auction Madang or Onbid below.","ja":"公開売却物件の一覧がありません。担当者へのお問い合わせ、または下の競売マダン・オンビッドで担保物件をご確認ください。","zh":"没有公开变卖房源清单。请咨询负责人，或在下方拍卖广场·Onbid 查看担保房源。"}
+ "💎 정회원": {
+  "en": "💎 Membership",
+  "ja": "💎 正会員",
+  "zh": "💎 正式会员"
+ },
+ "로그아웃": {
+  "en": "Log out",
+  "ja": "ログアウト",
+  "zh": "退出登录"
+ },
+ "🎁 내 초대": {
+  "en": "🎁 My invite",
+  "ja": "🎁 招待",
+  "zh": "🎁 我的邀请"
+ },
+ "🎁 내 초대 (내 링크 복사·카톡 공유)": {
+  "en": "🎁 My invite (copy my link · share on KakaoTalk)",
+  "ja": "🎁 招待（リンクをコピー・KakaoTalkで共有）",
+  "zh": "🎁 我的邀请（复制我的链接·分享到 Kakao）"
+ },
+ "⚡ 바로 쓰기": {
+  "en": "⚡ Use now",
+  "ja": "⚡ すぐ使う",
+  "zh": "⚡ 立即使用"
+ },
+ "AI 음성 비서": {
+  "en": "AI voice assistant",
+  "ja": "AI音声アシスタント",
+  "zh": "AI 语音助手"
+ },
+ "📍 현장 임장 모드": {
+  "en": "📍 On-site visit mode",
+  "ja": "📍 現地調査モード",
+  "zh": "📍 实地看房模式"
+ },
+ "🎙️ 말로 찾기": {
+  "en": "🎙️ Search by voice",
+  "ja": "🎙️ 音声で探す",
+  "zh": "🎙️ 语音查找"
+ },
+ "정회원 가입": {
+  "en": "Join membership",
+  "ja": "正会員登録",
+  "zh": "加入正式会员"
+ },
+ "쿠폰 사용 완료": {
+  "en": "Coupon used",
+  "ja": "クーポン使用済み",
+  "zh": "优惠券已使用"
+ },
+ "· 서울 강남구 대치동 316은(는) 오늘까지 다시 보실 수 있습니다. 다른 물건은 정회원·1건 이용권으로 열립니다.": {
+  "en": " · 316 Daechi-dong, Gangnam-gu, Seoul can be reopened until today. Other properties open with membership or a single pass.",
+  "ja": "・ソウル 江南区 大峙洞 316は本日まで再度ご覧いただけます。他の物件は正会員または1件利用券で開きます。",
+  "zh": " · 首尔 江南区 大峙洞 316 可于今日前再次查看。其他房源需正式会员或单次使用券。"
+ },
+ "브라우저가 영상을 재생하지 못합니다.": {
+  "en": "This browser cannot play the video.",
+  "ja": "このブラウザでは映像を再生できません。",
+  "zh": "此浏览器无法播放视频。"
+ },
+ "라노 AI 음성 비서": {
+  "en": "LLANO AI voice assistant",
+  "ja": "LLANO AI音声アシスタント",
+  "zh": "LLANO AI 语音助手"
+ },
+ "경매 · NPL · 시세를 옆에서 브리핑합니다": {
+  "en": "Briefs you on auctions, NPL and prices",
+  "ja": "競売・NPL・相場をそばで説明します",
+  "zh": "在旁为您解说拍卖·NPL·行情"
+ },
+ "🎙️ 상담 시작": {
+  "en": "🎙️ Start talking",
+  "ja": "🎙️ 相談を開始",
+  "zh": "🎙️ 开始咨询"
+ },
+ "⏹️ 상담 중지": {
+  "en": "⏹️ Stop",
+  "ja": "⏹️ 停止",
+  "zh": "⏹️ 停止咨询"
+ },
+ "🔊 다시 듣기": {
+  "en": "🔊 Play again",
+  "ja": "🔊 もう一度聞く",
+  "zh": "🔊 再听一次"
+ },
+ "대기 중(꺼짐)": {
+  "en": "Standby (off)",
+  "ja": "待機中（オフ）",
+  "zh": "待机（关闭）"
+ },
+ "AI 실장님 부르기": {
+  "en": "Call the AI manager",
+  "ja": "AI支配人を呼ぶ",
+  "zh": "呼叫 AI 经理"
+ },
+ "위성 위치 확인": {
+  "en": "Check satellite position",
+  "ja": "衛星位置を確認",
+  "zh": "查看卫星位置"
+ },
+ "배경 지우기": {
+  "en": "Remove background",
+  "ja": "背景を消す",
+  "zh": "去除背景"
+ },
+ "비서 숨기기": {
+  "en": "Hide assistant",
+  "ja": "アシスタントを隠す",
+  "zh": "隐藏助手"
+ },
+ "실투자금": {
+  "en": "Net investment",
+  "ja": "実投資額",
+  "zh": "实投资金"
+ },
+ "예상 수익률": {
+  "en": "Expected return",
+  "ja": "予想収益率",
+  "zh": "预计收益率"
+ },
+ "마지노선": {
+  "en": "Bottom line",
+  "ja": "ボーダーライン",
+  "zh": "底线价"
+ },
+ "무료 테스트 모드": {
+  "en": "Free test mode",
+  "ja": "無料テストモード",
+  "zh": "免费测试模式"
+ },
+ "자동 수납": {
+  "en": "Auto capture",
+  "ja": "自動収納",
+  "zh": "自动收纳"
+ },
+ "PDF 저장": {
+  "en": "Save PDF",
+  "ja": "PDF保存",
+  "zh": "保存 PDF"
+ },
+ "자료 지우기": {
+  "en": "Clear data",
+  "ja": "資料を消す",
+  "zh": "清除资料"
+ },
+ "여성 · 상가": {
+  "en": "Female · commercial",
+  "ja": "女性・店舗",
+  "zh": "女性 · 商铺"
+ },
+ "남성 · 경매": {
+  "en": "Male · auctions",
+  "ja": "男性・競売",
+  "zh": "男性 · 拍卖"
+ },
+ "아파트·상가 권리분석 17년": {
+  "en": "17 years in apartment and commercial rights analysis",
+  "ja": "マンション・店舗の権利分析17年",
+  "zh": "公寓·商铺权利分析 17 年"
+ },
+ "LIVE": {
+  "en": "LIVE",
+  "ja": "LIVE",
+  "zh": "LIVE"
+ },
+ "예시 시뮬레이션": {
+  "en": "Example simulation",
+  "ja": "例示シミュレーション",
+  "zh": "示例模拟"
+ },
+ "[예시 시뮬레이션]": {
+  "en": "[Example simulation]",
+  "ja": "［例示シミュレーション］",
+  "zh": "［示例模拟］"
+ },
+ "🧪 예시 시뮬레이션 — 실제 매물이 아닙니다": {
+  "en": "🧪 Example simulation — not a real listing",
+  "ja": "🧪 例示シミュレーション — 実際の物件ではありません",
+  "zh": "🧪 示例模拟 — 并非真实房源"
+ },
+ "시세": {
+  "en": "Market price",
+  "ja": "相場",
+  "zh": "行情"
+ },
+ "→ 급매가": {
+  "en": "→ quick-sale price",
+  "ja": "→ 急売価格",
+  "zh": "→ 急售价"
+ },
+ "상세 보기 ›": {
+  "en": "Details ›",
+  "ja": "詳細を見る ›",
+  "zh": "查看详情 ›"
+ },
+ "시세보다 27.1% 낮게": {
+  "en": "27.1% below market",
+  "ja": "相場より27.1%安い",
+  "zh": "低于行情 27.1%"
+ },
+ "시세보다 23.4% 낮게": {
+  "en": "23.4% below market",
+  "ja": "相場より23.4%安い",
+  "zh": "低于行情 23.4%"
+ },
+ "시세보다 27.4% 낮게": {
+  "en": "27.4% below market",
+  "ja": "相場より27.4%安い",
+  "zh": "低于行情 27.4%"
+ },
+ "전세 세입자 없음 · 바로 입주 가능 (예시)": {
+  "en": "No jeonse tenant · move in at once (example)",
+  "ja": "全税の入居者なし・すぐ入居可能（例）",
+  "zh": "无全租租客 · 可立即入住（示例）"
+ },
+ "급한 매도 · 대출 승계 (예시)": {
+  "en": "Urgent sale · loan assumed (example)",
+  "ja": "急な売却・融資承継（例）",
+  "zh": "急售 · 贷款承接（示例）"
+ },
+ "월세 임차인 있음 · 수익형 (예시)": {
+  "en": "Monthly tenant in place · income unit (example)",
+  "ja": "月謝の入居者あり・収益型（例）",
+  "zh": "有月租租客 · 收益型（示例）"
+ },
+ "직접 등록하신 물건": {
+  "en": "Properties you listed",
+  "ja": "ご自身で登録した物件",
+  "zh": "您自行挂牌的房源"
+ },
+ "아직 등록된 급매물이 없습니다. 위": {
+  "en": "No quick sale is listed yet. Use",
+  "ja": "まだ急売物件の登録がありません。上の",
+  "zh": "尚无急售房源。请用上方"
+ },
+ "[+ 내 급매물 30초 등록하기]": {
+  "en": "[+ List my quick sale in 30 seconds]",
+  "ja": "［+ 自分の急売物件を30秒で登録］",
+  "zh": "［+ 30 秒挂牌我的急售房源］"
+ },
+ "로 올리시면": {
+  "en": "to list it and it appears",
+  "ja": "で登録すると",
+  "zh": "挂牌后"
+ },
+ "와 함께 바로 이 자리에 뜹니다.": {
+  "en": "it appears here right away with its formal intake number.",
+  "ja": "公式受付番号とともにここにすぐ表示されます。",
+  "zh": "将连同正式受理号立即显示在此。"
+ },
+ "공식 접수번호": {
+  "en": "formal intake number",
+  "ja": "公式受付番号",
+  "zh": "正式受理号"
+ },
+ "직접 등록": {
+  "en": "List it myself",
+  "ja": "自分で登録",
+  "zh": "自行挂牌"
+ },
+ "삭제": {
+  "en": "Delete",
+  "ja": "削除",
+  "zh": "删除"
+ },
+ "메모": {
+  "en": "Note",
+  "ja": "メモ",
+  "zh": "备注"
+ },
+ "날짜": {
+  "en": "Date",
+  "ja": "日付",
+  "zh": "日期"
+ },
+ "구분": {
+  "en": "Type",
+  "ja": "区分",
+  "zh": "分类"
+ },
+ "금액": {
+  "en": "Amount",
+  "ja": "金額",
+  "zh": "金额"
+ },
+ "원": {
+  "en": "KRW",
+  "ja": "ウォン",
+  "zh": "韩元"
+ },
+ "번": {
+  "en": "No.",
+  "ja": "番",
+  "zh": "号"
+ },
+ "건": {
+  "en": "items",
+  "ja": "件",
+  "zh": "件"
+ },
+ "건 중": {
+  "en": " of ",
+  "ja": "件中",
+  "zh": "件中"
+ },
+ "최근": {
+  "en": "recent",
+  "ja": "最近",
+  "zh": "最近"
+ },
+ "없음": {
+  "en": "none",
+  "ja": "なし",
+  "zh": "无"
+ },
+ "미확인": {
+  "en": "not checked",
+  "ja": "未確認",
+  "zh": "未核实"
+ },
+ "0원": {
+  "en": "₩0",
+  "ja": "0ウォン",
+  "zh": "0 韩元"
+ },
+ "합계": {
+  "en": "Total",
+  "ja": "合計",
+  "zh": "合计"
+ },
+ "수입": {
+  "en": "Income",
+  "ja": "収入",
+  "zh": "收入"
+ },
+ "경비": {
+  "en": "Expenses",
+  "ja": "経費",
+  "zh": "支出"
+ },
+ "복사": {
+  "en": "Copy",
+  "ja": "コピー",
+  "zh": "复制"
+ },
+ "주소 복사": {
+  "en": "Copy address",
+  "ja": "住所をコピー",
+  "zh": "复制地址"
+ },
+ "물건 조회 →": {
+  "en": "Look up assets →",
+  "ja": "物件を照会 →",
+  "zh": "查询房源 →"
+ },
+ "샘플 리포트 →": {
+  "en": "Sample report →",
+  "ja": "サンプルレポート →",
+  "zh": "样例报告 →"
+ },
+ "리포트 보기": {
+  "en": "View report",
+  "ja": "レポートを見る",
+  "zh": "查看报告"
+ },
+ "의뢰하기": {
+  "en": "Request",
+  "ja": "依頼する",
+  "zh": "提交委托"
+ },
+ "✅ 필수 체크": {
+  "en": "✅ Must check",
+  "ja": "✅ 必須チェック",
+  "zh": "✅ 必查"
+ },
+ "떠안을 빚·보증금": {
+  "en": "Debt or deposit you take on",
+  "ja": "引き受ける負債・保証金",
+  "zh": "需承受的债务·保证金"
+ },
+ "입찰보증금": {
+  "en": "Bid deposit",
+  "ja": "入札保証金",
+  "zh": "投标保证金"
+ },
+ "(최저가의 10%)": {
+  "en": "(10% of the minimum bid)",
+  "ja": "（最低価格の10%）",
+  "zh": "（最低价的 10%）"
+ },
+ "💰 예상 손익": {
+  "en": "💰 Expected profit",
+  "ja": "💰 予想損益",
+  "zh": "💰 预计损益"
+ },
+ "현시세": {
+  "en": "Current market price",
+  "ja": "現在の相場",
+  "zh": "当前行情"
+ },
+ "보다": {
+  "en": "than",
+  "ja": "より",
+  "zh": "比"
+ },
+ "싸게 매수": {
+  "en": "buy cheaper",
+  "ja": "安く買う",
+  "zh": "低价买入"
+ },
+ "세금·비용 다 빼고": {
+  "en": "after tax and costs",
+  "ja": "税金・費用を引いて",
+  "zh": "扣除税费后"
+ },
+ "남음": {
+  "en": "left",
+  "ja": "残る",
+  "zh": "剩余"
+ },
+ "NEW 신규": {
+  "en": "NEW",
+  "ja": "NEW 新規",
+  "zh": "NEW 新案"
+ },
+ "인수 0원": {
+  "en": "nothing assumed",
+  "ja": "引受0ウォン",
+  "zh": "承受零元"
+ },
+ "🟡 주의 · 현장 확인 필요": {
+  "en": "🟡 Caution · check on site",
+  "ja": "🟡 注意・現地確認が必要",
+  "zh": "🟡 注意 · 需现场确认"
+ },
+ "이 상품으로 주문 →": {
+  "en": "Order this product →",
+  "ja": "この商品で注文 →",
+  "zh": "以此产品下单 →"
+ },
+ "원스톱 권리·수익률 리포트": {
+  "en": "One-stop rights and return report",
+  "ja": "ワンストップ権利・収益率レポート",
+  "zh": "一站式权利·收益率报告"
+ },
+ "사건 1건 · 24시간 내 · PDF": {
+  "en": "one case · within 24 hours · PDF",
+  "ja": "1件・24時間以内・PDF",
+  "zh": "1 件 · 24 小时内 · PDF"
+ },
+ "입찰가 시나리오 풀패키지": {
+  "en": "Full bidding-scenario package",
+  "ja": "入札価格シナリオ フルパッケージ",
+  "zh": "投标价情景全套"
+ },
+ "사건 1건 · 입찰가 3안 + 배당표": {
+  "en": "one case · three bid options + distribution table",
+  "ja": "1件・入札価格3案＋配当表",
+  "zh": "1 件 · 三套投标价 + 分配表"
+ },
+ "얼리버드 정회원 · 매일 오전·저녁 추천물건": {
+  "en": "Early-bird membership · picks every morning and evening",
+  "ja": "アーリーバード正会員・毎朝・毎夕のおすすめ物件",
+  "zh": "早鸟正式会员 · 每日早晚推荐房源"
+ },
+ "선착순 30명 · 이후 월 49,000원": {
+  "en": "first 30 people · then ₩49,000 a month",
+  "ja": "先着30名・以降月49,000ウォン",
+  "zh": "前 30 名 · 之后每月 49,000 韩元"
+ },
+ "중개사 AI 비서 웹 세팅": {
+  "en": "Broker AI assistant web setup",
+  "ja": "仲介業者向けAIアシスタントWeb設定",
+  "zh": "中介 AI 助手网页配置"
+ },
+ "별도 협의 (사무소 맞춤 견적)": {
+  "en": "by arrangement (quote for your office)",
+  "ja": "別途協議（事務所別の見積り）",
+  "zh": "另行商定（门店定制报价）"
+ },
+ "접속 제한": {
+  "en": "Access restricted",
+  "ja": "アクセス制限",
+  "zh": "访问受限"
+ },
+ "NPL 담보물건 · 추천물건": {
+  "en": "NPL secured assets · recommended",
+  "ja": "NPL担保物件・おすすめ物件",
+  "zh": "NPL 担保房源 · 推荐房源"
+ },
+ "물건종류·면적·지역으로 담보물건을 바로 검색합니다.": {
+  "en": "Search secured assets at once by type, area and region.",
+  "ja": "物件種別・面積・地域で担保物件をすぐ検索します。",
+  "zh": "按房源类型、面积、地区即时搜索担保房源。"
+ },
+ "매각자산정보 → 담보부채권": {
+  "en": "Asset sale information → secured bonds",
+  "ja": "売却資産情報 → 担保債権",
+  "zh": "变卖资产信息 → 担保债权"
+ },
+ "경매물건 검색(HNIS)": {
+  "en": "Auction asset search (HNIS)",
+  "ja": "競売物件検索（HNIS）",
+  "zh": "拍卖房源搜索（HNIS）"
+ },
+ "계열사 안내(공개 물건목록 없음)": {
+  "en": "Group company guide (no public asset list)",
+  "ja": "系列会社のご案内（公開物件一覧なし）",
+  "zh": "关联公司说明（无公开房源清单）"
+ },
+ "홈 → 보유자산정보 → 경매물건": {
+  "en": "Home → Held assets → Auction assets",
+  "ja": "ホーム → 保有資産情報 → 競売物件",
+  "zh": "首页 → 持有资产信息 → 拍卖房源"
+ },
+ "기본 조회": {
+  "en": "Basic lookup",
+  "ja": "基本照会",
+  "zh": "基础查询"
+ },
+ "전국 아파트 지역·단지규모별 실거래가 순위 검색": {
+  "en": "Nationwide apartment actual-sale ranking by region and complex size",
+  "ja": "全国マンションの地域・団地規模別 実取引価格ランキング",
+  "zh": "全国公寓按地区·小区规模的实际成交价排名"
+ },
+ "국토교통부 실거래가 × 건축물대장 세대수 연결 · 클릭 한 번으로 5종 수익성 분석": {
+  "en": "Ministry of Land actual prices × household counts from the building register · five profitability analyses in one click",
+  "ja": "国土部実取引価格×建築物台帳の世帯数を結合・クリック1回で5種の収益性分析",
+  "zh": "国土部成交价 × 建筑台账户数关联 · 一键完成五项盈利分析"
+ },
+ "공공데이터 실시간": {
+  "en": "public data, live",
+  "ja": "公共データ リアルタイム",
+  "zh": "公共数据实时"
+ },
+ "시·군·구": {
+  "en": "City / district",
+  "ja": "市・区",
+  "zh": "市·区"
+ },
+ "단지 규모": {
+  "en": "Complex size",
+  "ja": "団地規模",
+  "zh": "小区规模"
+ },
+ "단지 규모 — 전체": {
+  "en": "Complex size — all",
+  "ja": "団地規模 — 全体",
+  "zh": "小区规模 — 全部"
+ },
+ "단지 규모 빠른 선택:": {
+  "en": "Quick complex-size pick:",
+  "ja": "団地規模のクイック選択：",
+  "zh": "小区规模快速选择："
+ },
+ "1,000세대 이상 (대단지)": {
+  "en": "1,000 households or more (large)",
+  "ja": "1,000世帯以上（大団地）",
+  "zh": "1,000 户以上（大型）"
+ },
+ "1,000세대 이상": {
+  "en": "1,000 households or more",
+  "ja": "1,000世帯以上",
+  "zh": "1,000 户以上"
+ },
+ "500~999세대": {
+  "en": "500–999 households",
+  "ja": "500〜999世帯",
+  "zh": "500~999 户"
+ },
+ "300~499세대": {
+  "en": "300–499 households",
+  "ja": "300〜499世帯",
+  "zh": "300~499 户"
+ },
+ "300세대 미만": {
+  "en": "under 300 households",
+  "ja": "300世帯未満",
+  "zh": "300 户以下"
+ },
+ "전용면적": {
+  "en": "Exclusive area",
+  "ja": "専用面積",
+  "zh": "套内面积"
+ },
+ "전체 평형": {
+  "en": "All sizes",
+  "ja": "全坪型",
+  "zh": "全部户型"
+ },
+ "60㎡ 미만 (소형)": {
+  "en": "under 60㎡ (small)",
+  "ja": "60㎡未満（小型）",
+  "zh": "60㎡ 以下（小户型）"
+ },
+ "60~85㎡ (중형)": {
+  "en": "60–85㎡ (medium)",
+  "ja": "60〜85㎡（中型）",
+  "zh": "60~85㎡（中户型）"
+ },
+ "85㎡ 초과 (대형)": {
+  "en": "over 85㎡ (large)",
+  "ja": "85㎡超（大型）",
+  "zh": "85㎡ 以上（大户型）"
+ },
+ "정렬 기준": {
+  "en": "Sort by",
+  "ja": "並び替え基準",
+  "zh": "排序依据"
+ },
+ "실거래가 높은 순": {
+  "en": "Highest actual price",
+  "ja": "実取引価格が高い順",
+  "zh": "成交价从高到低"
+ },
+ "실거래가 낮은 순": {
+  "en": "Lowest actual price",
+  "ja": "実取引価格が低い順",
+  "zh": "成交价从低到高"
+ },
+ "최근 거래일 순": {
+  "en": "Most recent trade",
+  "ja": "最近の取引日順",
+  "zh": "最近成交日"
+ },
+ "세대수 많은 순": {
+  "en": "Most households",
+  "ja": "世帯数が多い順",
+  "zh": "户数最多"
+ },
+ "🔍 검색": {
+  "en": "🔍 Search",
+  "ja": "🔍 検索",
+  "zh": "🔍 搜索"
+ },
+ "출처": {
+  "en": "Source",
+  "ja": "出典",
+  "zh": "来源"
+ },
+ "작성 · 인쇄": {
+  "en": "Write · print",
+  "ja": "作成・印刷",
+  "zh": "填写·打印"
+ },
+ "조회 중…": {
+  "en": "Loading…",
+  "ja": "照会中…",
+  "zh": "查询中…"
+ },
+ "확인 중…": {
+  "en": "Checking…",
+  "ja": "確認中…",
+  "zh": "核实中…"
+ },
+ "접수 중…": {
+  "en": "Submitting…",
+  "ja": "受付中…",
+  "zh": "受理中…"
+ },
+ "듣는 중… 말씀하세요": {
+  "en": "Listening… please speak",
+  "ja": "聞き取り中…お話しください",
+  "zh": "正在聆听…请讲"
+ },
+ "응답 없음": {
+  "en": "No response",
+  "ja": "応答なし",
+  "zh": "无响应"
+ },
+ "조회 결과가 없습니다.": {
+  "en": "No results.",
+  "ja": "照会結果がありません。",
+  "zh": "没有查询结果。"
+ },
+ "서버에 연결하지 못했습니다.": {
+  "en": "Could not reach the server.",
+  "ja": "サーバーに接続できませんでした。",
+  "zh": "无法连接服务器。"
+ },
+ "🔔 새 접수": {
+  "en": "🔔 New intake",
+  "ja": "🔔 新着受付",
+  "zh": "🔔 新受理"
+ },
+ "사이트가 자동·해외 접속을 차단합니다. 휴대폰에서는 정상 조회됩니다.": {
+  "en": "The site blocks automated and overseas access. It opens normally on a mobile phone.",
+  "ja": "サイトが自動・海外アクセスを遮断します。スマホでは正常に照会できます。",
+  "zh": "该网站会拦截自动与海外访问，在手机上可正常查询。"
+ },
+ "공개 매각물건 목록이 없습니다. 담당자 문의 또는 아래 경매마당·온비드에서 담보물건을 확인하세요.": {
+  "en": "There is no public asset list. Ask the contact or check secured assets in Auction Madang or Onbid below.",
+  "ja": "公開売却物件の一覧がありません。担当者へのお問い合わせ、または下の競売マダン・オンビッドで担保物件をご確認ください。",
+  "zh": "没有公开变卖房源清单。请咨询负责人，或在下方拍卖广场·Onbid 查看担保房源。"
+ }
 }
