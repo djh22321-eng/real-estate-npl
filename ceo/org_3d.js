@@ -867,6 +867,7 @@
   function greetWire(){
     if (HV.greetWired) return;
     HV.greetWired = true;
+    sageWire();
     document.addEventListener('click', function(ev){
       var c = ev.target && ev.target.closest ? ev.target.closest('.og-dcard[data-og]') : null;
       if (!c) return;
@@ -874,6 +875,21 @@
       if (!d) return;
       greetSay(d);                               /* 클릭 제스처 안에서 바로 재생 */
       greetBubble(d);
+    }, true);
+  }
+
+  /* ── 🧠 세이지 브레인 코어 열기 (2026-12-14) — 배너·부서 상세의 버튼 ── */
+  function sageWire(){
+    if (HV.sageWired) return;
+    HV.sageWired = true;
+    document.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-sagecore]') : null;
+      if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      try {
+        if (window.SAGE_CORE) window.SAGE_CORE.open();
+        else location.href = './?brain=1';
+      } catch (e){ try { location.href = './?brain=1'; } catch (e2){} }
     }, true);
   }
 
@@ -946,6 +962,33 @@
       ' role="button" tabindex="0">🎬 ' + esc(v.short || v.label) + '</span>';
   }
 
+  /* ── 🧠 라노 AI 센터 (2026-12-14 회장님 지시) ────────────────────
+     · 상단 행동강령 배너 + 부서 카드의 딥러닝 지표
+     · 수치는 brain_knowledge_vault.js (SAGE_CORE) 가 실제 기록에서 계산한 값만 씁니다. */
+  function scDept(d){
+    try {
+      if (!window.SAGE_CORE) return null;
+      var st = window.SAGE_CORE.stats();
+      var meta = (window.SAGE_CORE.depts || []).filter(function(x){ return x.id === d.id; })[0];
+      var s = st.dept[d.id];
+      if (!s) return null;
+      return { n:s.n, kb:s.kb, syn:s.syn, state:s.state, learn:meta ? meta.learn : '', kpi:meta ? meta.kpi : '', asset:meta ? meta.asset : '' };
+    } catch (e){ return null; }
+  }
+  function aiBannerHTML(){
+    var ver = 'v2.4';
+    try { if (window.SAGE_CORE) ver = window.SAGE_CORE.version_state().ver; } catch (e){}
+    return '<div class="og-ai-bn">' +
+      '<span class="ab-ic">🧠</span>' +
+      '<span class="ab-tx">' +
+        '<b>라노 AI 센터 — 자율 딥러닝 &amp; 매출 극대화 행동강령</b>' +
+        '<span class="ab-q">“누가 시켜서가 아니라 스스로 배우고, 익혀서, 만들고, 창조해서 실행시켜 돈을 버는 것 — 매출을 올리지 못하면 아무 의미가 없다.”</span>' +
+        '<span class="ab-k">7개 부서 매일 자율 딥러닝 → 세이지 브레인 코어에 축적 → 버전 진화 · <b>SAGE CORE ' + esc(ver) + '</b></span>' +
+      '</span>' +
+      '<button class="ab-go" type="button" data-sagecore="1">🧠 세이지 코어 열기</button>' +
+    '</div>';
+  }
+
   function chartHTML(){
     var cards = DEPTS.map(function(d){
       return '<button type="button" class="og-dcard" data-og="' + d.id + '" style="' + tone(d) + '">' +
@@ -954,6 +997,10 @@
         '</span>' +
         '<span class="dl"><span class="nm">' + esc(d.lead) + '</span><span class="rl">' + esc(d.role) + '</span></span>' +
         '<span class="dm">' + esc(d.mission) + '</span>' +
+        (function(){
+          var s = scDept(d);
+          return s ? '<span class="og-aitag">🧠 딥러닝 ' + s.n + '건 · ' + esc(s.kb) + ' · 시냅스 ' + s.syn + '</span>' : '';
+        })() +
         (d.id === 'market'
           ? '<span class="og-vlink" data-ogvideo="./assets/video/llanomarket_guide_20261214.mp4"' +
             ' data-ogvtitle="라노마켓 구축·운영·향후방안 가이드 (1분 55초)"' +
@@ -971,6 +1018,7 @@
     return '' +
     '<div class="og-chart">' +
       '<div class="sechd"><h2>🏢 라노 그룹 조직도</h2><span class="sub">부서 카드에 마우스를 올리면 가상 사무실 미리보기 · 누르면 임무 규칙 · 실제 업무 기록 · 나눔 적립이 열립니다</span></div>' +
+      aiBannerHTML() +
       '<div class="og-ceo">' +
         '<span class="av">👔</span>' +
         '<b>임동호 대표님</b>' +
@@ -983,6 +1031,7 @@
         '<span class="jv"><img class="jv-img" src="./assets/jayeon_chief_face.webp" alt="자연 총괄 비서실장"></span>' +
         '<span class="jt"><b>자연 <small>총괄 비서실장</small></b>' +
           '<span class="jp">대표님 지시를 부서별로 나눠 내리고, 부서가 끝낸 일과 기록을 모아 보고합니다.</span>' +
+          '<span class="jp" style="margin-top:4px;color:#8CF0C4">♾ 24시간 멈추지 않는 완전체 AI 지휘 체계 — 7개 부서 가동률 100% · 24시 자율 딥러닝 감시 · 자동 업그레이드 루틴</span>' +
           '<span class="jchips">' +
             '<span><b>' + DEPTS.length + '</b>부서</span>' +
             '<span><b>' + N_CREW + '</b>명</span>' +
@@ -1050,7 +1099,22 @@
           '<button type="button" class="og-det-close" data-ogclose="1" aria-label="닫기">✕</button></span>' +
       '</div>' +
       '<div class="og-det-body">' +
-        '<div class="og-col">' +
+        (function(){
+          var s = scDept(d);
+          if (!s) return '';
+          return '<div class="og-col og-aicol" style="flex-basis:100%">' +
+            '<h5><span class="n">🧠</span>오늘의 자율 딥러닝<small>SAGE 브레인 코어 축적</small></h5>' +
+            '<div class="og-airow"><b>학습</b><span>' + esc(s.learn) + '</span></div>' +
+            '<div class="og-airow"><b>매출 전환</b><span>' + esc(s.kpi) + '</span></div>' +
+            '<div class="og-airow"><b>독점 자산</b><span>' + esc(s.asset) + '</span></div>' +
+            '<div class="og-aistat"><span class="og-tag dim">누적 ' + s.n + '건</span>' +
+              '<span class="og-tag dim">' + esc(s.kb) + '</span>' +
+              '<span class="og-tag dim">시냅스 ' + s.syn + '</span>' +
+              '<span class="og-tag">' + esc(s.state) + '</span>' +
+              '<button class="ab-go" type="button" data-sagecore="1" style="margin-left:auto">🧠 코어 열기</button></div>' +
+          '</div>';
+        })() +
+        '<div class="og-col">' + +
           '<h5><span class="n">1</span>임무 규칙<small>실제 가동 주기</small></h5>' + rules +
         '</div>' +
         '<div class="og-col">' +

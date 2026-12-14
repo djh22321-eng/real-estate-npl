@@ -686,3 +686,35 @@ html.cpk .og-jykpiant{background:rgba(30,140,90,.18);border-color:rgba(92,240,19
 }
 .og-vlink:hover{background:linear-gradient(96deg,#FFECBF,#FFDE9B);border-color:#D9AF52}
 .og-vlink:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+
+/* ───────── 🧠 2026-12-14 라노 AI 센터 — 자율 딥러닝 행동강령 배너 · 부서 딥러닝 지표 ───────── */
+.og-ai-bn{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:13px 15px;
+  border-radius:16px;border:1.5px solid #D9C48A;
+  background:linear-gradient(120deg,#FFFDF5 0%,#FFF6DE 52%,#EEF7FF 100%);
+  box-shadow:0 14px 30px -26px rgba(122,92,10,.6);
+}
+.og-ai-bn .ab-ic{font-size:26px;line-height:1;filter:drop-shadow(0 4px 8px rgba(120,80,0,.22))}
+.og-ai-bn .ab-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 260px}
+.og-ai-bn b{font-size:13.5px;font-weight:900;color:#0B2A55;letter-spacing:-.01em}
+.og-ai-bn .ab-q{font-size:12px;color:#6B5716;line-height:1.55;font-weight:700}
+.og-ai-bn .ab-k{font-size:11px;color:#4B6B84;line-height:1.5}
+.og-ai-bn .ab-k b{font-size:11px;color:#7C3AED}
+.ab-go{
+  border:1px solid #C9A94E;border-radius:11px;padding:9px 13px;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(96deg,#FFF1CC,#FFE1A0);color:#5C3E00;font:inherit;font-size:12px;font-weight:900;
+  letter-spacing:-.01em;transition:background .15s ease,transform .1s ease;
+}
+.ab-go:hover{background:linear-gradient(96deg,#FFE9BB,#FFD583)}
+.ab-go:active{transform:scale(.97)}
+.og-aitag{
+  display:inline-flex;align-items:center;gap:5px;margin:7px 0 2px;padding:4px 9px;border-radius:999px;
+  font-size:10.5px;font-weight:900;color:#4C1D95;background:#F3EBFF;border:1px solid #D9C7F7;
+  letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+}
+.og-aicol{border-top:1px dashed #D9C7F7;padding-top:10px}
+.og-airow{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;font-size:12px;color:#2E4C68;line-height:1.55;margin:3px 0}
+.og-airow b{color:#6D28D9;font-weight:900;font-size:11px}
+.og-aistat{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.og-aistat .ab-go{padding:6px 11px;font-size:11px}
+@media(max-width:560px){ .og-ai-bn .ab-go{width:100%} .og-airow{grid-template-columns:64px minmax(0,1fr)} }
