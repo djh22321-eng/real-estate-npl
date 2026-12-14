@@ -1,0 +1,1069 @@
+{
+ "215": {
+  "en": {
+   "0": "Request a property with these conditions"
+  },
+  "ja": {
+   "0": "この条件で物件をリクエスト"
+  },
+  "zh": {
+   "0": "按此条件提交房源需求"
+  }
+ },
+ "216": {
+  "en": {
+   "0": "Court sale notices · Ministry of Land actual prices · registry records · own valuation model v1.2",
+   "1": "※ Returns are estimates assuming the minimum bid · LTV 60% · 4.5% a year · 8-month holding"
+  },
+  "ja": {
+   "0": "裁判所売却公告・国土部実取引価格・登記簿公的帳簿・独自推計モデル v1.2",
+   "1": "※ 収益率は最低価格・LTV60%・年4.5%・保有8か月を仮定した推計値です"
+  },
+  "zh": {
+   "0": "法院变卖公告·国土部成交价·登记簿公开记录·自有估值模型 v1.2",
+   "1": "※ 收益率为假设最低价·LTV 60%·年利率 4.5%·持有 8 个月的估算值"
+  }
+ },
+ "217": {
+  "en": {
+   "0": "🔥 List a quick sale · match investors"
+  },
+  "ja": {
+   "0": "🔥 急売物件の登録・投資家マッチング"
+  },
+  "zh": {
+   "0": "🔥 急售挂牌·对接投资方"
+  }
+ },
+ "218": {
+  "en": {
+   "0": "A property you need to move quickly,",
+   "1": "shown straight to investors with cash",
+   "2": "."
+  },
+  "ja": {
+   "0": "急いで手放す物件を、",
+   "1": "現金のある投資家",
+   "2": "にすぐ見せます"
+  },
+  "zh": {
+   "0": "需要尽快出手的房源，",
+   "1": "直接展示给有现金的投资方",
+   "2": ""
+  }
+ },
+ "219": {
+  "en": {
+   "0": "Sellers just write the",
+   "1": "asking price",
+   "2": "; buyers use the",
+   "3": "area buttons",
+   "4": "to see quick sales only. No middle step marks the price up —",
+   "5": "we connect the seller and the buyer directly",
+   "6": "."
+  },
+  "ja": {
+   "0": "売る方は",
+   "1": "希望価格",
+   "2": "だけ書いて掲載、買う方は",
+   "3": "地域ボタン",
+   "4": "で急売だけを絞り込めます。途中で値を上げる段階なく、",
+   "5": "売る人と買う人をそのままつなぎます",
+   "6": "。"
+  },
+  "zh": {
+   "0": "卖方只需填写",
+   "1": "期望价格",
+   "2": "，买方用",
+   "3": "地区按钮",
+   "4": "只筛选急售。中间没有加价环节，",
+   "5": "直接把卖方与买方对接起来",
+   "6": "。"
+  }
+ },
+ "220": {
+  "en": {
+   "0": "Busan · Yeongnam"
+  },
+  "ja": {
+   "0": "釜山・嶺南"
+  },
+  "zh": {
+   "0": "釜山·岭南"
+  }
+ },
+ "221": {
+  "en": {
+   "0": "Daejeon · Chungcheong"
+  },
+  "ja": {
+   "0": "大田・忠清"
+  },
+  "zh": {
+   "0": "大田·忠清"
+  }
+ },
+ "222": {
+  "en": {
+   "0": "Gwangju · Honam"
+  },
+  "ja": {
+   "0": "光州・湖南"
+  },
+  "zh": {
+   "0": "光州·湖南"
+  }
+ },
+ "223": {
+  "en": {
+   "0": "Gangwon · Jeju"
+  },
+  "ja": {
+   "0": "江原・済州"
+  },
+  "zh": {
+   "0": "江原·济州"
+  }
+ },
+ "224": {
+  "en": {
+   "0": "Listed",
+   "2": " items"
+  },
+  "ja": {
+   "0": "登録",
+   "2": "件"
+  },
+  "zh": {
+   "0": "已挂牌",
+   "2": " 件"
+  }
+ },
+ "225": {
+  "en": {
+   "0": "+ List my quick sale in 30 seconds"
+  },
+  "ja": {
+   "0": "+ 自分の急売物件を30秒で登録"
+  },
+  "zh": {
+   "0": "+ 30 秒挂牌我的急售房源"
+  }
+ },
+ "226": {
+  "en": {
+   "0": "List a quick sale",
+   "1": "30 seconds"
+  },
+  "ja": {
+   "0": "急売物件の登録",
+   "1": "30秒"
+  },
+  "zh": {
+   "0": "急售挂牌",
+   "1": "30 秒"
+  }
+ },
+ "227": {
+  "en": {
+   "0": "Property type"
+  },
+  "ja": {
+   "0": "物件の種類"
+  },
+  "zh": {
+   "0": "房源类型"
+  }
+ },
+ "228": {
+  "en": {
+   "0": "Choose one"
+  },
+  "ja": {
+   "0": "選んでください"
+  },
+  "zh": {
+   "0": "请选择"
+  }
+ },
+ "229": {
+  "en": {
+   "0": "Apartment"
+  },
+  "ja": {
+   "0": "マンション"
+  },
+  "zh": {
+   "0": "公寓"
+  }
+ },
+ "230": {
+  "en": {
+   "0": "Villa · multiplex"
+  },
+  "ja": {
+   "0": "ビラ・多世帯"
+  },
+  "zh": {
+   "0": "别墅·多户"
+  }
+ },
+ "231": {
+  "en": {
+   "0": "Commercial unit"
+  },
+  "ja": {
+   "0": "店舗"
+  },
+  "zh": {
+   "0": "商铺"
+  }
+ },
+ "232": {
+  "en": {
+   "0": "Land"
+  },
+  "ja": {
+   "0": "土地"
+  },
+  "zh": {
+   "0": "土地"
+  }
+ },
+ "233": {
+  "en": {
+   "0": "Building"
+  },
+  "ja": {
+   "0": "建物・ビル"
+  },
+  "zh": {
+   "0": "建筑·楼宇"
+  }
+ },
+ "234": {
+  "en": {
+   "0": "Officetel"
+  },
+  "ja": {
+   "0": "オフィステル"
+  },
+  "zh": {
+   "0": "写字楼公寓"
+  }
+ },
+ "235": {
+  "en": {
+   "0": "Other"
+  },
+  "ja": {
+   "0": "その他"
+  },
+  "zh": {
+   "0": "其他"
+  }
+ },
+ "236": {
+  "en": {
+   "0": "Please choose a property type."
+  },
+  "ja": {
+   "0": "物件の種類を選んでください。"
+  },
+  "zh": {
+   "0": "请选择房源类型。"
+  }
+ },
+ "237": {
+  "en": {
+   "0": "Area"
+  },
+  "ja": {
+   "0": "地域"
+  },
+  "zh": {
+   "0": "地区"
+  }
+ },
+ "238": {
+  "en": {
+   "0": "Please choose an area."
+  },
+  "ja": {
+   "0": "地域を選んでください。"
+  },
+  "zh": {
+   "0": "请选择地区。"
+  }
+ },
+ "239": {
+  "en": {
+   "0": "Location"
+  },
+  "ja": {
+   "0": "所在地"
+  },
+  "zh": {
+   "0": "所在地"
+  }
+ },
+ "240": {
+  "en": {
+   "0": "Please give the address down to the district and lot number."
+  },
+  "ja": {
+   "0": "住所を洞・番地まで書いてください。"
+  },
+  "zh": {
+   "0": "请填写到洞、门牌号。"
+  }
+ },
+ "241": {
+  "en": {
+   "0": "Asking quick-sale price (KRW)"
+  },
+  "ja": {
+   "0": "希望急売価格（ウォン）"
+  },
+  "zh": {
+   "0": "期望急售价（韩元）"
+  }
+ },
+ "242": {
+  "en": {
+   "0": "Numbers only."
+  },
+  "ja": {
+   "0": "数字だけを入れてください。"
+  },
+  "zh": {
+   "0": "请只填数字。"
+  }
+ },
+ "243": {
+  "en": {
+   "0": "Please enter the asking price in numbers."
+  },
+  "ja": {
+   "0": "希望価格を数字で入れてください。"
+  },
+  "zh": {
+   "0": "请以数字填写期望价格。"
+  }
+ },
+ "244": {
+  "en": {
+   "0": "Current market price (KRW)"
+  },
+  "ja": {
+   "0": "現在の相場（ウォン）"
+  },
+  "zh": {
+   "0": "当前行情（韩元）"
+  }
+ },
+ "245": {
+  "en": {
+   "0": "Leave it empty if you do not know."
+  },
+  "ja": {
+   "0": "わからなければ空欄で構いません。"
+  },
+  "zh": {
+   "0": "不清楚可留空。"
+  }
+ },
+ "246": {
+  "en": {
+   "0": "Listed by"
+  },
+  "ja": {
+   "0": "掲載者"
+  },
+  "zh": {
+   "0": "挂牌人"
+  }
+ },
+ "247": {
+  "en": {
+   "0": "Seller (owner)"
+  },
+  "ja": {
+   "0": "売主（所有者）"
+  },
+  "zh": {
+   "0": "卖方（所有权人）"
+  }
+ },
+ "248": {
+  "en": {
+   "0": "Broker (licensed)"
+  },
+  "ja": {
+   "0": "仲介業者（公認仲介士）"
+  },
+  "zh": {
+   "0": "中介（持牌经纪人）"
+  }
+ },
+ "249": {
+  "en": {
+   "0": "Agent"
+  },
+  "ja": {
+   "0": "代理人"
+  },
+  "zh": {
+   "0": "代理人"
+  }
+ },
+ "250": {
+  "en": {
+   "0": "Contact"
+  },
+  "ja": {
+   "0": "連絡先"
+  },
+  "zh": {
+   "0": "联系方式"
+  }
+ },
+ "251": {
+  "en": {
+   "0": "Please enter a number we can reach you on."
+  },
+  "ja": {
+   "0": "連絡のつく番号を入れてください。"
+  },
+  "zh": {
+   "0": "请填写可联系的号码。"
+  }
+ },
+ "252": {
+  "en": {
+   "0": "One-line description (optional)"
+  },
+  "ja": {
+   "0": "一行説明（任意）"
+  },
+  "zh": {
+   "0": "一句话说明（可选）"
+  }
+ },
+ "253": {
+  "en": {
+   "0": "📋 Official intake in 1 second · list the quick sale"
+  },
+  "ja": {
+   "0": "📋 1秒で公式受付・急売物件を登録"
+  },
+  "zh": {
+   "0": "📋 1 秒正式受理 · 挂牌急售房源"
+  }
+ },
+ "254": {
+  "en": {
+   "0": "Once listed it appears",
+   "1": "on this board right away",
+   "2": ". On submission a",
+   "3": "formal intake number",
+   "4": "is issued and it enters the staff inbox. Staff check it and notify the nationwide board and subscribers."
+  },
+  "ja": {
+   "0": "登録すると",
+   "1": "このボードにすぐ",
+   "2": "表示されます。受付すると",
+   "3": "公式受付番号",
+   "4": "がすぐ発行され、担当者の受付箱に入ります。担当者が確認し全国の掲示板・購読者にもお知らせします。"
+  },
+  "zh": {
+   "0": "挂牌后会",
+   "1": "立即显示在本板",
+   "2": "。受理后即发",
+   "3": "正式受理号",
+   "4": "并进入负责人收件箱。负责人核实后也会通知全国公告板与订阅者。"
+  }
+ },
+ "255": {
+  "en": {
+   "0": "✅ Received"
+  },
+  "ja": {
+   "0": "✅ 受付しました"
+  },
+  "zh": {
+   "0": "✅ 已受理"
+  }
+ },
+ "256": {
+  "en": {
+   "0": "📋 Copy what was submitted"
+  },
+  "ja": {
+   "0": "📋 受付内容をコピー"
+  },
+  "zh": {
+   "0": "📋 复制受理内容"
+  }
+ },
+ "257": {
+  "en": {
+   "0": "📋 View the official receipt"
+  },
+  "ja": {
+   "0": "📋 公式受付票を見る"
+  },
+  "zh": {
+   "0": "📋 查看正式受理凭证"
+  }
+ },
+ "258": {
+  "en": {
+   "0": "✉️ Send by email"
+  },
+  "ja": {
+   "0": "✉️ メールで送る"
+  },
+  "zh": {
+   "0": "✉️ 通过邮件发送"
+  }
+ },
+ "259": {
+  "en": {
+   "0": "[Please read]",
+   "1": "LLANO is an",
+   "2": "information board",
+   "3": "connecting sellers, partner brokers and investors, and it",
+   "4": "does not take a success-based brokerage commission.",
+   "5": "Actual contracts are made directly between the parties or through properly registered partner brokers. Prices and market figures shown are what the lister wrote and are not verified or guaranteed by LLANO. Before signing, check the registry, building register, taxes and loan terms yourself."
+  },
+  "ja": {
+   "0": "[必ずお読みください]",
+   "1": "LLANOは売主・提携仲介業者と投資家をつなぐ",
+   "2": "情報掲示板",
+   "3": "であり、",
+   "4": "成約条件付きの仲介手数料（紹介料）はいただきません。",
+   "5": "実際の契約は当事者間の直接取引、または正式登録された提携公認仲介士を通じて行われます。表示の価格・相場は掲載者が書いた内容で、LLANOが確認・保証する値ではありません。契約前に登記簿・建築物台帳・税金・融資条件を必ずご自身でご確認ください。"
+  },
+  "zh": {
+   "0": "[请务必阅读]",
+   "1": "LLANO 是连接卖方、合作中介与投资方的",
+   "2": "信息公告板",
+   "3": "，",
+   "4": "不收取成交条件式中介费（介绍费）。",
+   "5": "实际合同由当事人直接交易，或通过正式登记的合作持牌中介进行。所示价格·行情为挂牌人所写，并非 LLANO 核实或担保的数值。签约前请务必自行核对登记簿、建筑台账、税费与贷款条件。"
+  }
+ },
+ "260": {
+  "en": {
+   "0": "💰 Collateral limit · funding link"
+  },
+  "ja": {
+   "0": "💰 担保限度・資金接続"
+  },
+  "zh": {
+   "0": "💰 担保额度·资金对接"
+  }
+ },
+ "261": {
+  "en": {
+   "0": "How much can I borrow against my property?",
+   "1": "— a one-second check",
+   "2": ""
+  },
+  "ja": {
+   "0": "自分の不動産で",
+   "1": "いくらまで借りられるか",
+   "2": " — 1秒診断"
+  },
+  "zh": {
+   "0": "用我的房产",
+   "1": "最多能借多少",
+   "2": " — 1 秒诊断"
+  }
+ },
+ "262": {
+  "en": {
+   "0": "Enter an",
+   "1": "address",
+   "2": "and the market price fills in automatically from Ministry of Land actual sales; together with",
+   "3": "senior loans and tenant deposits",
+   "4": "you can compare four limits —",
+   "5": "bank · non-bank · short-term bridge · private lender",
+   "6": "— with baseline LTV, rates and monthly interest at a glance."
+  },
+  "ja": {
+   "0": "",
+   "1": "住所",
+   "2": "を入れると国土部の実取引から相場を自動入力し、",
+   "3": "先順位融資・賃借保証金",
+   "4": "とあわせて",
+   "5": "第1金融・第2金融・短期ブリッジ・個人貸付",
+   "6": "の4つの限度と基準LTV・金利・月利子を一目で比較します。"
+  },
+  "zh": {
+   "0": "输入",
+   "1": "地址",
+   "2": "即用国土部成交数据自动填入行情，并连同",
+   "3": "前顺位贷款·租赁保证金",
+   "4": "，一眼比较",
+   "5": "银行·非银机构·短期过桥·民间借贷",
+   "6": "四种额度及基准 LTV、利率、月息。"
+  }
+ },
+ "263": {
+  "en": {
+   "0": "① Enter your property details",
+   "1": "calculated instantly"
+  },
+  "ja": {
+   "0": "① 不動産情報を入力",
+   "1": "計算は即時"
+  },
+  "zh": {
+   "0": "① 填写房产信息",
+   "1": "即时计算"
+  }
+ },
+ "264": {
+  "en": {
+   "0": "Enter only the address and the market price fills in"
+  },
+  "ja": {
+   "0": "住所だけで相場を自動入力します"
+  },
+  "zh": {
+   "0": "只需地址即可自动填入行情"
+  }
+ },
+ "265": {
+  "en": {
+   "0": "🔎 Load the market price"
+  },
+  "ja": {
+   "0": "🔎 相場を読み込む"
+  },
+  "zh": {
+   "0": "🔎 读取行情"
+  }
+ },
+ "266": {
+  "en": {
+   "0": "The median of Ministry of Land actual sales (same lot, same size) goes into the",
+   "1": "collateral value",
+   "2": "field, and the bank, non-bank and short-term limits and monthly interest just below are recalculated."
+  },
+  "ja": {
+   "0": "国土部の実取引（同じ地番・同じ面積）の中央値を",
+   "1": "担保相場",
+   "2": "欄に入れ、すぐ下の第1・第2金融・短期の限度と月利子まで再計算します。"
+  },
+  "zh": {
+   "0": "把国土部成交（同地号、同面积）的中位价填入",
+   "1": "担保行情",
+   "2": "栏，并重新计算下方银行、非银与短期额度及月息。"
+  }
+ },
+ "267": {
+  "en": {
+   "0": "Property type"
+  },
+  "ja": {
+   "0": "不動産の種類"
+  },
+  "zh": {
+   "0": "房产类型"
+  }
+ },
+ "268": {
+  "en": {
+   "0": "Apartment · house"
+  },
+  "ja": {
+   "0": "マンション・住宅"
+  },
+  "zh": {
+   "0": "公寓·住宅"
+  }
+ },
+ "269": {
+  "en": {
+   "0": "Commercial · building"
+  },
+  "ja": {
+   "0": "店舗・ビル"
+  },
+  "zh": {
+   "0": "商铺·楼宇"
+  }
+ },
+ "270": {
+  "en": {
+   "0": "Estimated market price (KRW)"
+  },
+  "ja": {
+   "0": "推定相場（ウォン）"
+  },
+  "zh": {
+   "0": "估计行情（韩元）"
+  }
+ },
+ "271": {
+  "en": {
+   "0": "Current market price or appraised value"
+  },
+  "ja": {
+   "0": "今の相場または鑑定額"
+  },
+  "zh": {
+   "0": "近期行情或鉴定价"
+  }
+ },
+ "272": {
+  "en": {
+   "0": "Existing senior loan (KRW)"
+  },
+  "ja": {
+   "0": "既存の先順位融資（ウォン）"
+  },
+  "zh": {
+   "0": "现有前顺位贷款（韩元）"
+  }
+ },
+ "273": {
+  "en": {
+   "0": "Mortgage or loan already in place"
+  },
+  "ja": {
+   "0": "すでに設定された根抵当・融資"
+  },
+  "zh": {
+   "0": "已设定的抵押·贷款"
+  }
+ },
+ "274": {
+  "en": {
+   "0": "Tenant deposits (KRW)"
+  },
+  "ja": {
+   "0": "賃借保証金（ウォン）"
+  },
+  "zh": {
+   "0": "租赁保证金（韩元）"
+  }
+ },
+ "275": {
+  "en": {
+   "0": "Total deposits held"
+  },
+  "ja": {
+   "0": "入居者の保証金合計"
+  },
+  "zh": {
+   "0": "租客保证金合计"
+  }
+ },
+ "276": {
+  "en": {
+   "0": "Funding needed (KRW)"
+  },
+  "ja": {
+   "0": "必要資金（ウォン）"
+  },
+  "zh": {
+   "0": "所需资金（韩元）"
+  }
+ },
+ "277": {
+  "en": {
+   "0": "Amount you want to borrow — enter it and see how it compares with the limits"
+  },
+  "ja": {
+   "0": "借りたい金額 — 入れると限度と比べます"
+  },
+  "zh": {
+   "0": "希望借款金额 — 填入后与额度比较"
+  }
+ },
+ "278": {
+  "en": {
+   "0": "Preferred term"
+  },
+  "ja": {
+   "0": "希望期間"
+  },
+  "zh": {
+   "0": "期望期限"
+  }
+ },
+ "279": {
+  "en": {
+   "0": "3 months"
+  },
+  "ja": {
+   "0": "3か月"
+  },
+  "zh": {
+   "0": "3 个月"
+  }
+ },
+ "280": {
+  "en": {
+   "0": "6 months"
+  },
+  "ja": {
+   "0": "6か月"
+  },
+  "zh": {
+   "0": "6 个月"
+  }
+ },
+ "281": {
+  "en": {
+   "0": "1 year"
+  },
+  "ja": {
+   "0": "1年"
+  },
+  "zh": {
+   "0": "1 年"
+  }
+ },
+ "282": {
+  "en": {
+   "0": "2 years"
+  },
+  "ja": {
+   "0": "2年"
+  },
+  "zh": {
+   "0": "2 年"
+  }
+ },
+ "283": {
+  "en": {
+   "0": "3 years or more"
+  },
+  "ja": {
+   "0": "3年以上"
+  },
+  "zh": {
+   "0": "3 年以上"
+  }
+ },
+ "284": {
+  "en": {
+   "0": "Short-term bridges are usually 6–12 months"
+  },
+  "ja": {
+   "0": "短期ブリッジは通常6〜12か月です"
+  },
+  "zh": {
+   "0": "短期过桥通常为 6~12 个月"
+  }
+ },
+ "285": {
+  "en": {
+   "0": "Enter an address or market price and the",
+   "1": "bank · non-bank · bridge · private lender",
+   "2": "limits are calculated at once. The figures are estimates for reference."
+  },
+  "ja": {
+   "0": "住所または相場を入れると",
+   "1": "第1金融・第2金融・短期ブリッジ・個人貸付",
+   "2": "の限度がすぐ計算されます。数値は参考の推計値です。"
+  },
+  "zh": {
+   "0": "输入地址或行情，即计算",
+   "1": "银行·非银·短期过桥·民间借贷",
+   "2": "额度。数值仅供参考。"
+  }
+ },
+ "286": {
+  "en": {
+   "0": "📋 Submit a collateral funding review"
+  },
+  "ja": {
+   "0": "📋 担保資金の検討依頼を送る"
+  },
+  "zh": {
+   "0": "📋 提交担保资金审核申请"
+  }
+ },
+ "287": {
+  "en": {
+   "0": "The",
+   "1": "market price, senior debt, available headroom, LTV, funding needed and estimated limit",
+   "2": "are filed as a one-page summary card. Any actual funding is arranged",
+   "3": "after review with partner financial institutions and legal counsel",
+   "4": "."
+  },
+  "ja": {
+   "0": "計算された",
+   "1": "相場・先順位・利用可能余力・LTV・必要金額・予想限度",
+   "2": "が1枚のサマリーカードで受け付けられます。実際の資金接続は",
+   "3": "提携金融機関・法務検討の後に",
+   "4": "ご案内します。"
+  },
+  "zh": {
+   "0": "计算所得的",
+   "1": "行情、前顺位、可用余力、LTV、所需金额与预计额度",
+   "2": "将整理为一页摘要卡受理。实际资金对接",
+   "3": "在合作金融机构与法务审核后",
+   "4": "另行说明。"
+  }
+ },
+ "288": {
+  "en": {
+   "0": "📋 Collateral headroom pre-check · review intake status",
+   "1": "for internal review",
+   "2": ""
+  },
+  "ja": {
+   "0": "📋 担保余力の事前照会・審査受付状況",
+   "1": "検討者確認用",
+   "2": ""
+  },
+  "zh": {
+   "0": "📋 担保余力预查·审核受理状态",
+   "1": "供审核人确认",
+   "2": ""
+  }
+ },
+ "289": {
+  "en": {
+   "0": "Addresses are shown",
+   "1": "only down to the district",
+   "2": "and the middle of phone numbers is masked. This is not a solicitation of investment but",
+   "3": "confidential material for funding review",
+   "4": "."
+  },
+  "ja": {
+   "0": "住所は",
+   "1": "洞単位",
+   "2": "でのみ表示し、連絡先は中央を伏せます。投資募集・勧誘ではなく、",
+   "3": "非公開の資金審査参考資料",
+   "4": "です。"
+  },
+  "zh": {
+   "0": "地址仅显示到",
+   "1": "洞一级",
+   "2": "，联系方式中间打码。这不是募集或劝诱投资，而是",
+   "3": "用于非公开资金审核的参考资料",
+   "4": "。"
+  }
+ },
+ "290": {
+  "en": {
+   "0": "② Collateral funding review · counselling",
+   "1": "the diagnosis is attached"
+  },
+  "ja": {
+   "0": "② 担保資金審査・相談受付",
+   "1": "診断結果がそのまま入ります"
+  },
+  "zh": {
+   "0": "② 担保资金审核·咨询受理",
+   "1": "诊断结果随附"
+  }
+ },
+ "291": {
+  "en": {
+   "0": "Name"
+  },
+  "ja": {
+   "0": "お名前"
+  },
+  "zh": {
+   "0": "姓名"
+  }
+ },
+ "292": {
+  "en": {
+   "0": "Please enter your name."
+  },
+  "ja": {
+   "0": "お名前を入れてください。"
+  },
+  "zh": {
+   "0": "请填写姓名。"
+  }
+ },
+ "293": {
+  "en": {
+   "0": "Please enter a contact number."
+  },
+  "ja": {
+   "0": "連絡先を入れてください。"
+  },
+  "zh": {
+   "0": "请填写联系方式。"
+  }
+ },
+ "294": {
+  "en": {
+   "0": "Amount needed (KRW)"
+  },
+  "ja": {
+   "0": "必要な金額（ウォン）"
+  },
+  "zh": {
+   "0": "所需金额（韩元）"
+  }
+ },
+ "295": {
+  "en": {
+   "0": "Filled with the maximum limit from the diagnosis."
+  },
+  "ja": {
+   "0": "診断結果の最大限度で自動入力されます。"
+  },
+  "zh": {
+   "0": "按诊断结果的最大额度自动填入。"
+  }
+ },
+ "296": {
+  "en": {
+   "0": "When you need it"
+  },
+  "ja": {
+   "0": "必要な時期"
+  },
+  "zh": {
+   "0": "所需时间"
+  }
+ },
+ "297": {
+  "en": {
+   "0": "Within 1 month"
+  },
+  "ja": {
+   "0": "1か月以内"
+  },
+  "zh": {
+   "0": "1 个月内"
+  }
+ },
+ "298": {
+  "en": {
+   "0": "Within 3 months"
+  },
+  "ja": {
+   "0": "3か月以内"
+  },
+  "zh": {
+   "0": "3 个月内"
+  }
+ },
+ "299": {
+  "en": {
+   "0": "Within 6 months"
+  },
+  "ja": {
+   "0": "6か月以内"
+  },
+  "zh": {
+   "0": "6 个月内"
+  }
+ }
+}

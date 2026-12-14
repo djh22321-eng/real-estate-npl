@@ -1,0 +1,1074 @@
+{
+ "400": {
+  "en": {
+   "0": "🔎 Search"
+  },
+  "ja": {
+   "0": "🔎 照会"
+  },
+  "zh": {
+   "0": "🔎 查询"
+  }
+ },
+ "401": {
+  "en": {
+   "0": "Enter an address and press",
+   "1": "[🔎 Search]",
+   "2": "— the building name, main use, area, approval date, actual-sales table and public-sale price appear here."
+  },
+  "ja": {
+   "0": "住所を入れて",
+   "1": "［🔎 照会］",
+   "2": "を押すと — 建物名・主用途・面積・使用承認日・実取引表・公売価格がここに出ます。"
+  },
+  "zh": {
+   "0": "输入地址并点击",
+   "1": "［🔎 查询］",
+   "2": "— 建筑名称、主要用途、面积、使用批准日、成交表与公卖价会显示在此。"
+  }
+ },
+ "402": {
+  "en": {
+   "0": "Choose a purpose → the real analysis",
+   "1": "the area, use and actual price confirmed in step 1 go straight into the calculation"
+  },
+  "ja": {
+   "0": "目的を選択→実際の分析",
+   "1": "1段階で確認した面積・用途・実取引価格がそのまま計算に入ります"
+  },
+  "zh": {
+   "0": "选择用途 → 实际分析",
+   "1": "第 1 步确认的面积、用途与成交价直接进入计算"
+  }
+ },
+ "403": {
+  "en": {
+   "1": "Auction",
+   "2": "appraisal · winning bid · distribution"
+  },
+  "ja": {
+   "1": "競売",
+   "2": "鑑定額・落札価格・配当"
+  },
+  "zh": {
+   "1": "拍卖",
+   "2": "鉴定价·成交价·分配"
+  }
+ },
+ "404": {
+  "en": {
+   "1": "NPL",
+   "2": "bond · pledge · recovery"
+  },
+  "ja": {
+   "1": "NPL",
+   "2": "債権・質権・回収"
+  },
+  "zh": {
+   "1": "NPL",
+   "2": "债权·质权·回收"
+  }
+ },
+ "405": {
+  "en": {
+   "1": "Development",
+   "2": "land · floor area · presale"
+  },
+  "ja": {
+   "1": "不動産開発",
+   "2": "土地・延床面積・分譲"
+  },
+  "zh": {
+   "1": "房地产开发",
+   "2": "土地·建筑面积·预售"
+  }
+ },
+ "406": {
+  "en": {
+   "1": "Purchase",
+   "2": "loan · rent · gain"
+  },
+  "ja": {
+   "1": "買付",
+   "2": "融資・賃貸・差益"
+  },
+  "zh": {
+   "1": "买入",
+   "2": "贷款·出租·价差"
+  }
+ },
+ "407": {
+  "en": {
+   "1": "Sale",
+   "2": "price · tax · net proceeds"
+  },
+  "ja": {
+   "1": "売却",
+   "2": "相場・税金・手取り"
+  },
+  "zh": {
+   "1": "卖出",
+   "2": "行情·税费·净收"
+  }
+ },
+ "408": {
+  "en": {
+   "0": "Tap a type and the",
+   "1": "one-sheet table for all five",
+   "2": "is built below from the figures confirmed in step 1."
+  },
+  "ja": {
+   "0": "タイプを押すと下に",
+   "1": "5種1枚の計算表",
+   "2": "が1段階で確認した値ですぐ作られます。"
+  },
+  "zh": {
+   "0": "点击类型，下方即以第 1 步确认的数值生成",
+   "1": "五项一页计算表",
+   "2": "。"
+  }
+ },
+ "409": {
+  "en": {
+   "0": "Step 2 result — five analyses",
+   "1": "on one automatic sheet"
+  },
+  "ja": {
+   "0": "2段階の結果 — 5種",
+   "1": "1枚の自動計算表"
+  },
+  "zh": {
+   "0": "第 2 步结果 — 五项",
+   "1": "一页自动计算表"
+  }
+ },
+ "410": {
+  "en": {
+   "0": "The area, use and actual price confirmed in step 1 go straight in. Press one of",
+   "1": "auction · NPL · development · purchase · sale",
+   "2": "and that type's one-sheet analysis is built at once; correct any figure and it",
+   "3": "recalculates to the won",
+   "4": ", and you can",
+   "5": "print A4 or save as HTML",
+   "6": "."
+  },
+  "ja": {
+   "0": "1段階で確認した面積・用途・実取引価格がそのまま入ります。",
+   "1": "競売・NPL・不動産開発・買付・売却",
+   "2": "のいずれかを押すとそのタイプの1枚分析表がすぐでき、数字を直せば",
+   "3": "1ウォン単位まで再計算",
+   "4": "され、",
+   "5": "A4印刷・HTML保存",
+   "6": "ができます。"
+  },
+  "zh": {
+   "0": "第 1 步确认的面积、用途与成交价直接填入。点击",
+   "1": "拍卖·NPL·开发·买入·卖出",
+   "2": "之一，即生成该类的一页分析表；修改数字会",
+   "3": "精确到 1 韩元重新计算",
+   "4": "，并可",
+   "5": "A4 打印或保存为 HTML",
+   "6": "。"
+  }
+ },
+ "411": {
+  "en": {
+   "1": "The",
+   "2": "address",
+   "3": "confirmed in step 1 goes straight into the calculation. To change the type, press one of auction / NPL / development / purchase / sale in",
+   "4": "step 2 purpose selection",
+   "5": "above",
+   "6": "."
+  },
+  "ja": {
+   "1": "1段階で確認した",
+   "2": "住所",
+   "3": "がそのまま計算に入ります。タイプを変えるには上の",
+   "4": "2段階 目的選択",
+   "5": "で競売・NPL・開発・買付・売却のいずれかを押してください",
+   "6": "。"
+  },
+  "zh": {
+   "1": "第 1 步确认的",
+   "2": "地址",
+   "3": "直接进入计算。若要更改类型，请在上方",
+   "4": "第 2 步 用途选择",
+   "5": "中点击拍卖·NPL·开发·买入·卖出之一",
+   "6": "。"
+  }
+ },
+ "412": {
+  "en": {
+   "0": "Auction",
+   "1": "appraisal · bid ratio"
+  },
+  "ja": {
+   "0": "競売",
+   "1": "鑑定額・落札率"
+  },
+  "zh": {
+   "0": "拍卖",
+   "1": "鉴定价·成交率"
+  }
+ },
+ "413": {
+  "en": {
+   "0": "NPL",
+   "1": "bond · pledge · distribution"
+  },
+  "ja": {
+   "0": "NPL",
+   "1": "債権・質権・配当"
+  },
+  "zh": {
+   "0": "NPL",
+   "1": "债权·质权·分配"
+  }
+ },
+ "414": {
+  "en": {
+   "0": "Development",
+   "1": "land · floor area · presale"
+  },
+  "ja": {
+   "0": "不動産開発",
+   "1": "土地・延床面積・分譲"
+  },
+  "zh": {
+   "0": "房地产开发",
+   "1": "土地·建筑面积·预售"
+  }
+ },
+ "415": {
+  "en": {
+   "0": "Purchase",
+   "1": "loan · rent · gain"
+  },
+  "ja": {
+   "0": "買付",
+   "1": "融資・賃貸・差益"
+  },
+  "zh": {
+   "0": "买入",
+   "1": "贷款·出租·价差"
+  }
+ },
+ "416": {
+  "en": {
+   "0": "Sale",
+   "1": "price · tax · net proceeds"
+  },
+  "ja": {
+   "0": "売却",
+   "1": "相場・税金・手取り"
+  },
+  "zh": {
+   "0": "卖出",
+   "1": "行情·税费·净收"
+  }
+ },
+ "417": {
+  "en": {
+   "0": "Tap a type and its one-sheet analysis is built here at once. (Start with the auction button.)"
+  },
+  "ja": {
+   "0": "タイプを押すと、そのタイプの1枚分析表がここにすぐ作られます。（競売ボタンから押してみてください）"
+  },
+  "zh": {
+   "0": "点击类型，该类的一页分析表会立即在此生成。（可先点拍卖按钮）"
+  }
+ },
+ "418": {
+  "en": {
+   "0": "🧰 Property toolkit · information centre"
+  },
+  "ja": {
+   "0": "🧰 不動産万能ツール・情報センター"
+  },
+  "zh": {
+   "0": "🧰 房产全能工具·信息中心"
+  }
+ },
+ "419": {
+  "en": {
+   "0": "Search, rights analysis, tax, loans, distribution and forms — all from this page."
+  },
+  "ja": {
+   "0": "検索・権利分析・税金・融資・配当・書類まで、このホームで一度に。"
+  },
+  "zh": {
+   "0": "搜索、权利分析、税费、贷款、分配与文件，本页一次完成。"
+  }
+ },
+ "420": {
+  "en": {
+   "0": "Press a tool and the analysis program (",
+   "1": "analyzer",
+   "2": ") opens in a new tab. The integrated search links straight to the major sites."
+  },
+  "ja": {
+   "0": "ツールを押すと分析プログラム（",
+   "1": "analyzer",
+   "2": "）が新しいタブで開きます。統合検索は主要サイトへ直接移動します。"
+  },
+  "zh": {
+   "0": "点击工具，分析程序（",
+   "1": "analyzer",
+   "2": "）将在新标签页打开。综合搜索直达主要网站。"
+  }
+ },
+ "421": {
+  "en": {
+   "1": "Search across 10 sites",
+   "2": "Naver Real Estate · Hanbang · R114 · Supreme Court auctions · Onbid · registry office",
+   "3": "open the 10 shortcuts ↓"
+  },
+  "ja": {
+   "1": "10サイト横断検索",
+   "2": "ネイバー不動産・ハンバン・R114・最高裁競売・オンビッド・登記所",
+   "3": "10のサイトを開く ↓"
+  },
+  "zh": {
+   "1": "10 个网站综合搜索",
+   "2": "Naver 房产·Hanbang·R114·最高法院拍卖·Onbid·登记所",
+   "3": "展开 10 个入口 ↓"
+  }
+ },
+ "422": {
+  "en": {
+   "1": "Rights analysis",
+   "2": "paste the registry → baseline right · assumed rights · amount assumed",
+   "3": "open the rights-analysis screen →"
+  },
+  "ja": {
+   "1": "権利分析",
+   "2": "登記簿を貼り付け→抹消基準権利・引受権利・引受金額",
+   "3": "権利分析画面を開く →"
+  },
+  "zh": {
+   "1": "权利分析",
+   "2": "粘贴登记簿 → 注销基准权利·承受权利·承受金额",
+   "3": "打开权利分析界面 →"
+  }
+ },
+ "423": {
+  "en": {
+   "1": "Tax",
+   "2": "acquisition · transfer · holding tax at once",
+   "3": "open the tax screen →"
+  },
+  "ja": {
+   "1": "税金",
+   "2": "取得税・譲渡税・保有税をすぐ計算",
+   "3": "税金計算画面を開く →"
+  },
+  "zh": {
+   "1": "税费",
+   "2": "即时计算取得税·转让税·保有税",
+   "3": "打开税费计算界面 →"
+  }
+ },
+ "424": {
+  "en": {
+   "1": "Automatic bookkeeping",
+   "2": "paste bank and card records → auto ledger · income, VAT, acquisition and transfer tax estimates · Excel/PDF",
+   "3": "open the ledger and tax screen ↓"
+  },
+  "ja": {
+   "1": "自動記帳",
+   "2": "通帳・カード明細を貼り付け→自動帳簿・所得税・消費税・取得税・譲渡税の試算・Excel/PDF",
+   "3": "帳簿・税額画面を開く ↓"
+  },
+  "zh": {
+   "1": "自动记账",
+   "2": "粘贴银行·卡明细 → 自动台账 · 综合所得税、增值税、取得税、转让税试算 · Excel/PDF",
+   "3": "打开台账·税额界面 ↓"
+  }
+ },
+ "425": {
+  "en": {
+   "1": "Loans",
+   "2": "LTV · DSR · monthly payment by rate",
+   "3": "open the loan screen →"
+  },
+  "ja": {
+   "1": "融資",
+   "2": "LTV・DSR・金利別の月返済額比較",
+   "3": "融資計算画面を開く →"
+  },
+  "zh": {
+   "1": "贷款",
+   "2": "LTV·DSR·按利率比较月供",
+   "3": "打开贷款计算界面 →"
+  }
+ },
+ "426": {
+  "en": {
+   "1": "Distribution",
+   "2": "minimum bid · distribution table · net investment · return",
+   "3": "open the distribution screen →"
+  },
+  "ja": {
+   "1": "配当",
+   "2": "最低入札価格・配当表・実投資額・収益率",
+   "3": "配当計算画面を開く →"
+  },
+  "zh": {
+   "1": "分配",
+   "2": "最低投标价·分配表·实投资金·收益率",
+   "3": "打开分配计算界面 →"
+  }
+ },
+ "427": {
+  "en": {
+   "1": "Forms",
+   "2": "bid form · vacating notice · delivery order · claim for distribution",
+   "3": "go to the forms centre ↓"
+  },
+  "ja": {
+   "1": "書類",
+   "2": "期日入札票・明渡し案内文・引渡命令・配当要求",
+   "3": "書類センターへ ↓"
+  },
+  "zh": {
+   "1": "文件",
+   "2": "开标投标单·腾退通知·交付命令·分配申请",
+   "3": "前往文件中心 ↓"
+  }
+ },
+ "428": {
+  "en": {
+   "1": "Development · permits roadmap",
+   "2": "buildability · six-step process · eligible costs",
+   "3": "open the roadmap tool →"
+  },
+  "ja": {
+   "1": "開発・許認可ロードマップ",
+   "2": "許可可能性・6段階手続・必要経費",
+   "3": "ロードマップツールを開く →"
+  },
+  "zh": {
+   "1": "开发·许可路线图",
+   "2": "可批性·六步流程·必要费用",
+   "3": "打开路线图工具 →"
+  }
+ },
+ "429": {
+  "en": {
+   "1": "Redevelopment · apportionment",
+   "2": "zone stage · entitlement value · contribution · ㎡↔pyeong",
+   "3": "open the redevelopment screen →"
+  },
+  "ja": {
+   "1": "再開発・分担金",
+   "2": "区域段階・権利価額・分担金・㎡↔坪",
+   "3": "再開発画面を開く →"
+  },
+  "zh": {
+   "1": "重建·分摊金",
+   "2": "片区阶段·权利价值·分摊金·㎡↔坪",
+   "3": "打开重建界面 →"
+  }
+ },
+ "430": {
+  "en": {
+   "1": "E-contract",
+   "2": "sale and lease contracts · clauses · explanation form",
+   "3": "open the e-contract screen →"
+  },
+  "ja": {
+   "1": "電子契約",
+   "2": "売買・全税契約書・特約・確認説明書",
+   "3": "電子契約画面を開く →"
+  },
+  "zh": {
+   "1": "电子合同",
+   "2": "买卖·全租合同·特约·确认说明书",
+   "3": "打开电子合同界面 →"
+  }
+ },
+ "431": {
+  "en": {
+   "1": "Contract · register check",
+   "2": "address → register and assessed price auto-filled · explanation check · standard clauses",
+   "3": "open the pre-signing check ↓"
+  },
+  "ja": {
+   "1": "契約書・台帳チェック",
+   "2": "住所→建築物台帳・公示地価を自動入力・確認説明チェック・標準特約",
+   "3": "契約前点検を開く ↓"
+  },
+  "zh": {
+   "1": "合同·台账核对",
+   "2": "地址 → 建筑台账·公示地价自动填入 · 说明核对 · 标准特约",
+   "3": "打开签约前检查 ↓"
+  }
+ },
+ "432": {
+  "en": {
+   "0": "Naver Real Estate"
+  },
+  "ja": {
+   "0": "ネイバー不動産"
+  },
+  "zh": {
+   "0": "Naver 房产"
+  }
+ },
+ "433": {
+  "en": {
+   "0": "Hanbang (Real Estate 114 group)"
+  },
+  "ja": {
+   "0": "ハンバン（不動産114系列）"
+  },
+  "zh": {
+   "0": "Hanbang（不动产114 系）"
+  }
+ },
+ "434": {
+  "en": {
+   "0": "Ddangjipgo"
+  },
+  "ja": {
+   "0": "タンジプコ"
+  },
+  "zh": {
+   "0": "Ddangjipgo"
+  }
+ },
+ "435": {
+  "en": {
+   "0": "Supreme Court auction information"
+  },
+  "ja": {
+   "0": "最高裁 競売情報"
+  },
+  "zh": {
+   "0": "最高法院拍卖信息"
+  }
+ },
+ "436": {
+  "en": {
+   "0": "Onbid public sales"
+  },
+  "ja": {
+   "0": "オンビッド公売"
+  },
+  "zh": {
+   "0": "Onbid 公卖"
+  }
+ },
+ "437": {
+  "en": {
+   "0": "Internet registry office"
+  },
+  "ja": {
+   "0": "インターネット登記所"
+  },
+  "zh": {
+   "0": "网上登记所"
+  }
+ },
+ "438": {
+  "en": {
+   "0": "Toji-eum (land use)"
+  },
+  "ja": {
+   "0": "トジウム（土地利用）"
+  },
+  "zh": {
+   "0": "Toji-eum（土地利用）"
+  }
+ },
+ "439": {
+  "en": {
+   "0": "Actual price disclosure"
+  },
+  "ja": {
+   "0": "実取引価格の公開"
+  },
+  "zh": {
+   "0": "成交价公开"
+  }
+ },
+ "440": {
+  "en": {
+   "0": "※ These are shortcuts to check each site's public information directly; LLANO does not store the results. Analysis and clean-up continue in",
+   "1": "the analyser",
+   "2": "."
+  },
+  "ja": {
+   "0": "※ 各サイトの公開情報を直接確認するショートカットで、LLANOは照会結果を保存しません。分析・整理は",
+   "1": "分析機",
+   "2": "で続きます。"
+  },
+  "zh": {
+   "0": "※ 这些入口用于直接查看各网站公开信息，LLANO 不保存查询结果。分析与整理在",
+   "1": "分析器",
+   "2": "继续。"
+  }
+ },
+ "441": {
+  "en": {
+   "0": "By customer · six situations"
+  },
+  "ja": {
+   "0": "顧客別・6つの状況"
+  },
+  "zh": {
+   "0": "按客户·六种场景"
+  }
+ },
+ "442": {
+  "en": {
+   "0": "Choose just your situation — that report opens at once"
+  },
+  "ja": {
+   "0": "ご自身の状況を1つ選ぶだけ — そのレポートがすぐ開きます"
+  },
+  "zh": {
+   "0": "只需选择您的情形 — 对应报告立即打开"
+  }
+ },
+ "443": {
+  "en": {
+   "0": "Fully open without signing up · printing and PDF saving too"
+  },
+  "ja": {
+   "0": "登録なしで全公開・印刷・PDF保存も可能"
+  },
+  "zh": {
+   "0": "无需注册即全部公开 · 亦可打印·保存 PDF"
+  }
+ },
+ "444": {
+  "en": {
+   "0": "Calculation basis · where the numbers come from"
+  },
+  "ja": {
+   "0": "算出基準・数字の根拠"
+  },
+  "zh": {
+   "0": "计算基准·数字依据"
+  }
+ },
+ "445": {
+  "en": {
+   "0": "Every amount carries its formula and source."
+  },
+  "ja": {
+   "0": "すべての金額に算式と出典を付けています。"
+  },
+  "zh": {
+   "0": "每笔金额都附有公式与出处。"
+  }
+ },
+ "446": {
+  "en": {
+   "0": "Change the assumptions and the result changes. So we do not hide them —",
+   "1": "minimum bid · LTV 60% · 4.5% a year · 8-month holding · acquisition tax 4.6% · registry 1.4% · vacating ₩5M · sale at 95% of market · brokerage 0.5%",
+   "2": "."
+  },
+  "ja": {
+   "0": "仮定を変えれば結果も変わります。だから仮定は隠しません —",
+   "1": "最低入札価格・LTV60%・年4.5%・保有8か月・取得税4.6%・登記1.4%・明渡し500万・売却相場95%・仲介0.5%",
+   "2": "。"
+  },
+  "zh": {
+   "0": "更改假设，结果随之变化。因此我们不隐藏假设 —",
+   "1": "最低投标价 · LTV 60% · 年 4.5% · 持有 8 个月 · 取得税 4.6% · 登记 1.4% · 腾退 500 万 · 卖出按行情 95% · 中介 0.5%",
+   "2": "。"
+  }
+ },
+ "447": {
+  "en": {
+   "0": "See the data sources and their limits"
+  },
+  "ja": {
+   "0": "データの出典と限界を見る"
+  },
+  "zh": {
+   "0": "查看数据来源与局限"
+  }
+ },
+ "448": {
+  "en": "① <b>Court sale notice</b> — appraised value, minimum bid, sale date, deposit. ② <b>Ministry of Land actual-price system</b> — sale transactions of the last 12 months (contract date, floor, amount). ③ <b>Registry records</b> — baseline right, assumed rights, owner. ④ <b>Own AI valuation model</b> — a reference price adjusting the actual-sales average for floor, age and recent trend. Public data can be delayed, corrected or cancelled, and does not include on-site condition (leaks, occupation, arrears). Final confirmation must be made by inspecting the court file and visiting the property.",
+  "ja": "① <b>裁判所売却公告</b> — 鑑定額・最低入札価格・売却期日・保証金。② <b>国土交通部 実取引価格公開システム</b> — 直近1年の売買実取引（契約日・階・金額）。③ <b>登記簿公的帳簿</b> — 抹消基準権利・引受権利・所有者。④ <b>独自AI推計モデル</b> — 実取引平均に階・築年・最近の趨勢補正を加えた参考相場。公開資料には届出遅延・訂正・解除があり得て、現地の状態（漏水・占有・滞納）は含まれません。最終確認は裁判所閲覧と現地調査で行ってください。",
+  "zh": "① <b>法院变卖公告</b> — 鉴定价·最低投标价·变卖日期·保证金。② <b>国土交通部成交价公开系统</b> — 近一年买卖成交（合同日·楼层·金额）。③ <b>登记簿公开记录</b> — 注销基准权利·承受权利·所有权人。④ <b>自有 AI 估值模型</b> — 对成交均价按楼层·楼龄·近期趋势修正的参考行情。公开资料可能存在申报延迟、更正与解除，且不含现场状况（漏水·占用·欠费）。最终确认须查阅法院卷宗并实地看房。"
+ },
+ "449": {
+  "en": {
+   "0": "Products · four types"
+  },
+  "ja": {
+   "0": "利用商品・4種"
+  },
+  "zh": {
+   "0": "服务产品·4 种"
+  }
+ },
+ "450": {
+  "en": {
+   "0": "Choose only what you need — four types"
+  },
+  "ja": {
+   "0": "必要な分だけ選んでください — 4種"
+  },
+  "zh": {
+   "0": "按需选择 — 4 种"
+  }
+ },
+ "451": {
+  "en": {
+   "0": "Order number issued on order · payment details on the receipt"
+  },
+  "ja": {
+   "0": "注文と同時に注文番号を発行・支払い案内は受付票にすぐ"
+  },
+  "zh": {
+   "0": "下单即发订单号 · 付款说明显示在受理凭证"
+  }
+ },
+ "452": {
+  "en": {
+   "0": "(Auction) do-it-yourself forms and steps · five stages"
+  },
+  "ja": {
+   "0": "（競売）自分で進める書類・手続・5段階"
+  },
+  "zh": {
+   "0": "（拍卖）自助文件·流程·5 步"
+  }
+ },
+ "453": {
+  "en": {
+   "0": "After the report, finish it yourself — five stages + five forms"
+  },
+  "ja": {
+   "0": "レポートを受け取ったあと自分で最後まで — 5段階＋書類5種"
+  },
+  "zh": {
+   "0": "拿到报告后自行完成 — 5 步 + 5 种文件"
+  }
+ },
+ "454": {
+  "en": {
+   "0": "Five checklist stages · five templates. Fill them on screen and print or PDF at once"
+  },
+  "ja": {
+   "0": "チェックリスト5段階・書式5種。画面で書いてすぐ印刷・PDF"
+  },
+  "zh": {
+   "0": "五步清单 · 五种模板。在屏幕填写后即时打印·PDF"
+  }
+ },
+ "455": {
+  "en": {
+   "1": "Before bidding — assumed rights first",
+   "2": "D-14 to D-3 · before bidding"
+  },
+  "ja": {
+   "1": "入札前 — 引受権利から確認",
+   "2": "D-14〜D-3・入札前"
+  },
+  "zh": {
+   "1": "投标前 — 先核对承受权利",
+   "2": "D-14~D-3 · 投标前"
+  }
+ },
+ "456": {
+  "en": {
+   "0": "Check occupants and assumed rights in the sale specification and the status report"
+  },
+  "ja": {
+   "0": "売却物件明細書・現況調査書で占有者・引受権利を確認"
+  },
+  "zh": {
+   "0": "通过变卖物件明细书·现状调查报告核对占有人与承受权利"
+  }
+ },
+ "457": {
+  "en": {
+   "0": "Check the top of section A of the registry (baseline right) and assumed rights (lien, legal superficies, tenant with opposability)"
+  },
+  "ja": {
+   "0": "登記簿甲区の最上位（抹消基準権利）＋引受権利（留置権・法定地上権・対抗カのある賃借人）を確認"
+  },
+  "zh": {
+   "0": "核对登记簿甲区最高位（注销基准权利）与承受权利（留置权·法定地上权·有对抗力的承租人）"
+  }
+ },
+ "458": {
+  "en": {
+   "0": "Work out the net investment from the minimum price and failed-bid count (acquisition tax 4.6%, registry, vacating, interest)"
+  },
+  "ja": {
+   "0": "最低価格・不落回数から実投資額（取得税4.6%・登記・明渡し・利息）を計算"
+  },
+  "zh": {
+   "0": "以最低价与流拍次数计算实投资金（取得税 4.6%·登记·腾退·利息）"
+  }
+ },
+ "459": {
+  "en": {
+   "0": "Confirm funding and the loan with the bank before the balance date"
+  },
+  "ja": {
+   "0": "残金期日までに資金・融資の可否を銀行に先に確認"
+  },
+  "zh": {
+   "0": "在尾款日前先向银行确认资金与贷款可行性"
+  }
+ },
+ "460": {
+  "en": {
+   "0": "If even one assumed right exists the bid must be recalculated. Check the same figures again in",
+   "1": "View the report",
+   "2": "."
+  },
+  "ja": {
+   "0": "引受権利が1つでもあれば入札価格を再計算する必要があります。",
+   "1": "レポートを見る",
+   "2": "で同じ数字を再確認してください。"
+  },
+  "zh": {
+   "0": "只要存在一项承受权利，就必须重新计算投标价。请在",
+   "1": "查看报告",
+   "2": "中再次核对相同数字。"
+  }
+ },
+ "461": {
+  "en": {
+   "1": "Bid day — four documents and you are done",
+   "2": "bid day · court auction desk"
+  },
+  "ja": {
+   "1": "入札当日 — 書類4つで終わり",
+   "2": "入札当日・裁判所競売係"
+  },
+  "zh": {
+   "1": "投标当日 — 四份文件即可",
+   "2": "投标当日 · 法院拍卖窗口"
+  }
+ },
+ "462": {
+  "en": {
+   "0": "ID · seal (or signature)"
+  },
+  "ja": {
+   "0": "身分証・印鑑（または署名）"
+  },
+  "zh": {
+   "0": "身份证件 · 印章（或签名）"
+  }
+ },
+ "463": {
+  "en": {
+   "0": "Bid deposit = 10% of the minimum price (cashier's cheque)"
+  },
+  "ja": {
+   "0": "入札保証金＝最低価格の10%（自己宛小切手）"
+  },
+  "zh": {
+   "0": "投标保证金 = 最低价的 10%（本票）"
+  }
+ },
+ "464": {
+  "en": {
+   "0": "For a proxy bid: power of attorney, seal certificate, agent's ID"
+  },
+  "ja": {
+   "0": "代理入札なら委任状・印鑑証明書・代理人の身分証"
+  },
+  "zh": {
+   "0": "代理投标需委托书·印章证明·代理人身份证件"
+  }
+ },
+ "465": {
+  "en": {
+   "0": "Write the case number, property number and price (figures + words) on the bid form and seal it"
+  },
+  "ja": {
+   "0": "入札票に事件番号・物件番号・価格（数字＋ハングル）を書き封をする"
+  },
+  "zh": {
+   "0": "在投标单上填写案号·物件编号·价格（数字+韩文）并密封"
+  }
+ },
+ "466": {
+  "en": {
+   "0": "For the bid form, open",
+   "1": "① Auction bid-form example &amp; preparation checklist",
+   "2": "and copy it as it is."
+  },
+  "ja": {
+   "0": "入札票は",
+   "1": "① 競売期日入札票の記入例 &amp; 準備物チェック表",
+   "2": "を開けばそのまま使えます。"
+  },
+  "zh": {
+   "0": "投标单可打开",
+   "1": "① 拍卖开标投标单填写示例 &amp; 准备清单",
+   "2": "照抄使用。"
+  }
+ },
+ "467": {
+  "en": {
+   "1": "Permission and loan — settled the same week",
+   "2": "sale-decision date · within 1 month of permission"
+  },
+  "ja": {
+   "1": "許可・融資 — 同じ週に整理",
+   "2": "売却決定期日・許可後1か月"
+  },
+  "zh": {
+   "1": "许可·贷款 — 同周办妥",
+   "2": "变卖决定日 · 许可后 1 个月内"
+  }
+ },
+ "468": {
+  "en": {
+   "0": "Attend the sale-decision date → final if no appeal within 7 days"
+  },
+  "ja": {
+   "0": "売却決定期日に出席→7日以内に不服申立てがなければ確定"
+  },
+  "zh": {
+   "0": "出席变卖决定日 → 7 日内无异议即确定"
+  }
+ },
+ "469": {
+  "en": {
+   "0": "Apply for the balance loan with the permission decision (talk to the bank first)"
+  },
+  "ja": {
+   "0": "許可決定書で競落残金融資を審査（銀行相談を先に）"
+  },
+  "zh": {
+   "0": "凭许可决定书申请竞得尾款贷款（先与银行沟通）"
+  }
+ },
+ "470": {
+  "en": {
+   "0": "Balance payment, loan drawdown and registry filing on the same day"
+  },
+  "ja": {
+   "0": "残金・融資実行・登記申請を同じ日に"
+  },
+  "zh": {
+   "0": "尾款、放款与登记申请同日办理"
+  }
+ },
+ "471": {
+  "en": {
+   "0": "File the acquisition tax (within 60 days) · prepare registry costs"
+  },
+  "ja": {
+   "0": "取得税の申告（60日以内）・登記費用の準備"
+  },
+  "zh": {
+   "0": "申报取得税（60 日内）· 准备登记费用"
+  }
+ },
+ "472": {
+  "en": {
+   "0": "If the loan comes later than the sale permission you can lose the bid deposit. Get",
+   "1": "pre-approval",
+   "2": "before the permission."
+  },
+  "ja": {
+   "0": "融資が売却許可より遅れると入札保証金を失うことがあります。許可前に",
+   "1": "事前承認",
+   "2": "を取っておいてください。"
+  },
+  "zh": {
+   "0": "若贷款晚于变卖许可，可能损失投标保证金。请在许可前取得",
+   "1": "预先批准",
+   "2": "。"
+  }
+ },
+ "473": {
+  "en": {
+   "1": "Balance and registry — finish in one day",
+   "2": "balance date · transfer of ownership"
+  },
+  "ja": {
+   "1": "残金・登記 — 1日で終える",
+   "2": "残金日・所有権移転登記"
+  },
+  "zh": {
+   "1": "尾款·登记 — 一天完成",
+   "2": "尾款日 · 所有权转移登记"
+  }
+ },
+ "474": {
+  "en": {
+   "0": "Pay the balance → file the registry with the payment certificate"
+  },
+  "ja": {
+   "0": "残金納付→納付確認書で登記嘱託"
+  },
+  "zh": {
+   "0": "支付尾款 → 以缴款确认书委托登记"
+  }
+ },
+ "475": {
+  "en": {
+   "0": "Keep the registry and the fixed date after registration"
+  },
+  "ja": {
+   "0": "登記完了後、登記簿・確定日付を保管"
+  },
+  "zh": {
+   "0": "登记完成后保管登记簿·确定日期"
+  }
+ },
+ "476": {
+  "en": {
+   "0": "Settle maintenance fees and property tax · fire and leak insurance"
+  },
+  "ja": {
+   "0": "管理費・財産税の精算・火災・漏水保険"
+  },
+  "zh": {
+   "0": "结清管理费·财产税 · 火灾·漏水保险"
+  }
+ },
+ "477": {
+  "en": {
+   "0": "Check for leaks, damage and arrears, then get a repair quote"
+  },
+  "ja": {
+   "0": "漏水・破損・滞納を確認して修理見積り"
+  },
+  "zh": {
+   "0": "核实漏水·损坏·欠费后取得维修报价"
+  }
+ },
+ "478": {
+  "en": {
+   "1": "Vacating — agree, or apply for a delivery order",
+   "2": "handover · occupant vacating"
+  },
+  "ja": {
+   "1": "明渡し — 協議、だめなら引渡命令",
+   "2": "引渡し・占有者の明渡し"
+  },
+  "zh": {
+   "1": "腾退 — 协商，不成则申请交付命令",
+   "2": "交付 · 占有人腾退"
+  }
+ },
+ "479": {
+  "en": {
+   "0": "Agree the moving date and costs with a notice and a certified letter"
+  },
+  "ja": {
+   "0": "案内文・内容証明で引越し日・引越し費用を協議"
+  },
+  "zh": {
+   "0": "以通知函·内容证明协商搬家日与搬家费"
+  }
+ }
+}

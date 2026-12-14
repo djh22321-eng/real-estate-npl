@@ -1,0 +1,1269 @@
+{
+ "480": {
+  "en": {
+   "0": "If agreement fails, pay the balance and apply for a",
+   "1": "delivery order",
+   "2": "(possible without a final judgment)"
+  },
+  "ja": {
+   "0": "協議が不調なら残金納付後に",
+   "1": "引渡命令",
+   "2": "を申請（確定判決なしで可能）"
+  },
+  "zh": {
+   "0": "协商不成时，支付尾款后申请",
+   "1": "交付命令",
+   "2": "（无需终审判决即可）"
+  }
+ },
+ "481": {
+  "en": {
+   "0": "Delivery order final → bailiff enforces · budget for vacating costs"
+  },
+  "ja": {
+   "0": "引渡命令確定→執行官が執行・明渡し費用の予算"
+  },
+  "zh": {
+   "0": "交付命令确定 → 执行官执行 · 预算腾退费用"
+  }
+ },
+ "482": {
+  "en": {
+   "0": "After handover, check locks and facilities · prepare to re-let or sell"
+  },
+  "ja": {
+   "0": "引渡し後、ドアロック・設備を点検・再賃貸／売却の準備"
+  },
+  "zh": {
+   "0": "交付后检查门锁·设施 · 准备重新出租/出售"
+  }
+ },
+ "483": {
+  "en": {
+   "0": "The longer the vacating negotiation runs, the more it costs. Move on in order:",
+   "1": "② notice",
+   "2": "→",
+   "3": "③ delivery-order application",
+   "4": "."
+  },
+  "ja": {
+   "0": "明渡しの協議が長引くと費用がそのまま増えます。",
+   "1": "② 案内文",
+   "2": "→",
+   "3": "③ 引渡命令申請書",
+   "4": "の順に進めてください。"
+  },
+  "zh": {
+   "0": "腾退协商拖得越久，费用越高。请按顺序推进：",
+   "1": "② 通知函",
+   "2": "→",
+   "3": "③ 交付命令申请书",
+   "4": "。"
+  }
+ },
+ "484": {
+  "en": {
+   "0": "Five forms — fill them on screen and print at once"
+  },
+  "ja": {
+   "0": "書類5種 — 画面で書いてすぐ印刷"
+  },
+  "zh": {
+   "0": "五种文件 — 在屏幕填写后即时打印"
+  }
+ },
+ "485": {
+  "en": {
+   "0": "Fill the blanks and you are done · print, PDF, HTML · based on public standard forms (not legal representation)"
+  },
+  "ja": {
+   "0": "空欄を埋めるだけ・印刷・PDF・HTML保存・公開標準様式ベース（法的代理ではありません）"
+  },
+  "zh": {
+   "0": "填写空白即可 · 打印·PDF·HTML 保存 · 基于公开标准模板（非法律代理）"
+  }
+ },
+ "486": {
+  "en": {
+   "0": "24-hour intake · 24/7"
+  },
+  "ja": {
+   "0": "24時間受付・24/7"
+  },
+  "zh": {
+   "0": "24 小时受理 · 24/7"
+  }
+ },
+ "487": {
+  "en": {
+   "0": "A receipt comes out even at dawn"
+  },
+  "ja": {
+   "0": "明け方でも受付票が出ます"
+  },
+  "zh": {
+   "0": "凌晨也能出受理凭证"
+  }
+ },
+ "488": {
+  "en": {
+   "0": "From auction and NPL analysis to",
+   "1": "quick-sale buying and selling connections",
+   "2": ", 24 hours — enter a name and contact and the order number is immediate"
+  },
+  "ja": {
+   "0": "競売・NPL分析から",
+   "1": "急売の買付・売却の接続",
+   "2": "まで24時間 — 名前・連絡先だけで注文番号を即発行"
+  },
+  "zh": {
+   "0": "从拍卖·NPL 分析到",
+   "1": "急售买卖对接",
+   "2": "，24 小时 · 只需姓名与联系方式，立即出订单号"
+  }
+ },
+ "489": {
+  "en": {
+   "0": "Early bird · first 30 people"
+  },
+  "ja": {
+   "0": "アーリーバード・先着30名"
+  },
+  "zh": {
+   "0": "早鸟 · 前 30 名"
+  }
+ },
+ "490": {
+  "en": {
+   "0": "Membership first month",
+   "1": "₩19,000",
+   "2": "regular ₩49,000 a month",
+   "3": "Recommended properties every morning and evening · nationwide live search · one-sheet A4 reports and five calculators unlimited.",
+   "4": "Address lookups and the five analyses are unlimited",
+   "5": ", and you have",
+   "6": "3",
+   "7": "prints, PDFs or saves left."
+  },
+  "ja": {
+   "0": "正会員 初月",
+   "1": "19,000ウォン",
+   "2": "通常月49,000ウォン",
+   "3": "毎朝・毎夕のおすすめ物件・全国リアルタイム照会・A4 1枚レポート・5種計算機が無制限。",
+   "4": "住所照会・5種計算は無制限",
+   "5": "で、印刷・PDF・保存が",
+   "6": "3回",
+   "7": "残っています。"
+  },
+  "zh": {
+   "0": "正式会员首月",
+   "1": "19,000 韩元",
+   "2": "原价每月 49,000 韩元",
+   "3": "每日早晚推荐房源 · 全国实时查询 · 一页 A4 报告与五项计算器无限使用。",
+   "4": "地址查询与五项计算无限",
+   "5": "，印刷·PDF·保存还剩",
+   "6": "3 次",
+   "7": "。"
+  }
+ },
+ "491": {
+  "en": {
+   "0": "💳 Membership payment (card · bank transfer · phone)"
+  },
+  "ja": {
+   "0": "💳 正会員のお支払い（カード・振込・電話）"
+  },
+  "zh": {
+   "0": "💳 正式会员付款（卡·转账·电话）"
+  }
+ },
+ "492": {
+  "en": {
+   "0": "✉️ Enquire by email"
+  },
+  "ja": {
+   "0": "✉️ メールで問い合わせ"
+  },
+  "zh": {
+   "0": "✉️ 邮件咨询"
+  }
+ },
+ "493": {
+  "en": {
+   "0": "Order · enquiry form"
+  },
+  "ja": {
+   "0": "注文・問い合わせ書"
+  },
+  "zh": {
+   "0": "订单·咨询表"
+  }
+ },
+ "494": {
+  "en": {
+   "0": "Choose a product and enter only",
+   "1": "the request and your contact",
+   "2": "and a receipt is issued. Besides auction and NPL analysis,",
+   "3": "buying a good property or selling one you hold (quick sale)",
+   "4": "is taken through the same window."
+  },
+  "ja": {
+   "0": "商品を選び、",
+   "1": "依頼内容・連絡先",
+   "2": "だけ入れると受付票が発行されます。競売・NPL分析のほか、",
+   "3": "良い物件の買付・保有物件の売却（急売）",
+   "4": "の接続依頼も同じ窓口で受け付けます。"
+  },
+  "zh": {
+   "0": "选择产品并只填写",
+   "1": "委托内容与联系方式",
+   "2": "，即发受理凭证。除拍卖·NPL 分析外，",
+   "3": "优质房源买入、持有房源卖出（急售）",
+   "4": "的对接委托也经同一窗口受理。"
+  }
+ },
+ "495": {
+  "en": {
+   "1": "Choose a product",
+   "2": "Tap the one product you want"
+  },
+  "ja": {
+   "1": "商品選択",
+   "2": "希望の商品を1つ押してください"
+  },
+  "zh": {
+   "1": "选择产品",
+   "2": "请点击所需的一项产品"
+  }
+ },
+ "496": {
+  "en": {
+   "1": "Your request",
+   "2": "Tell us the case number, area and budget"
+  },
+  "ja": {
+   "1": "依頼内容",
+   "2": "事件番号・地域・予算をお知らせください"
+  },
+  "zh": {
+   "1": "委托内容",
+   "2": "请告知案号、地区与预算"
+  }
+ },
+ "497": {
+  "en": {
+   "0": "Case number · area of interest · property address"
+  },
+  "ja": {
+   "0": "事件番号・関心地域・物件住所"
+  },
+  "zh": {
+   "0": "案号·关注地区·房源地址"
+  }
+ },
+ "498": {
+  "en": {
+   "0": "Available budget",
+   "1": "select"
+  },
+  "ja": {
+   "0": "利用可能な予算",
+   "1": "選択"
+  },
+  "zh": {
+   "0": "可用预算",
+   "1": "选择"
+  }
+ },
+ "499": {
+  "en": {
+   "0": "Please select"
+  },
+  "ja": {
+   "0": "選んでください"
+  },
+  "zh": {
+   "0": "请选择"
+  }
+ },
+ "500": {
+  "en": {
+   "0": "Up to ₩50M"
+  },
+  "ja": {
+   "0": "5,000万ウォン以下"
+  },
+  "zh": {
+   "0": "5,000 万韩元以下"
+  }
+ },
+ "501": {
+  "en": {
+   "0": "₩50M – ₩100M"
+  },
+  "ja": {
+   "0": "5,000万〜1億ウォン"
+  },
+  "zh": {
+   "0": "5,000 万~1 亿韩元"
+  }
+ },
+ "502": {
+  "en": {
+   "0": "₩100M – ₩200M"
+  },
+  "ja": {
+   "0": "1億〜2億ウォン"
+  },
+  "zh": {
+   "0": "1 亿~2 亿韩元"
+  }
+ },
+ "503": {
+  "en": {
+   "0": "₩200M – ₩300M"
+  },
+  "ja": {
+   "0": "2億〜3億ウォン"
+  },
+  "zh": {
+   "0": "2 亿~3 亿韩元"
+  }
+ },
+ "504": {
+  "en": {
+   "0": "₩300M – ₩500M"
+  },
+  "ja": {
+   "0": "3億〜5億ウォン"
+  },
+  "zh": {
+   "0": "3 亿~5 亿韩元"
+  }
+ },
+ "505": {
+  "en": {
+   "0": "₩500M and up"
+  },
+  "ja": {
+   "0": "5億ウォン以上"
+  },
+  "zh": {
+   "0": "5 亿韩元以上"
+  }
+ },
+ "506": {
+  "en": {
+   "0": "Frequent request items",
+   "1": "tapping one puts it in the note below · several allowed"
+  },
+  "ja": {
+   "0": "よく使う依頼項目",
+   "1": "押すと下のメモに入ります・複数選択可"
+  },
+  "zh": {
+   "0": "常用委托项目",
+   "1": "点击即填入下方备注 · 可多选"
+  }
+ },
+ "507": {
+  "en": {
+   "0": "Rights analysis"
+  },
+  "ja": {
+   "0": "権利分析"
+  },
+  "zh": {
+   "0": "权利分析"
+  }
+ },
+ "508": {
+  "en": {
+   "0": "Fair bid price"
+  },
+  "ja": {
+   "0": "適正入札価格"
+  },
+  "zh": {
+   "0": "合理投标价"
+  }
+ },
+ "509": {
+  "en": {
+   "0": "Vacating · tax"
+  },
+  "ja": {
+   "0": "明渡し・税金"
+  },
+  "zh": {
+   "0": "腾退·税费"
+  }
+ },
+ "510": {
+  "en": {
+   "0": "NPL return"
+  },
+  "ja": {
+   "0": "NPL収益率"
+  },
+  "zh": {
+   "0": "NPL 收益率"
+  }
+ },
+ "511": {
+  "en": {
+   "0": "Request to buy a good property"
+  },
+  "ja": {
+   "0": "良い物件の買付依頼"
+  },
+  "zh": {
+   "0": "优质房源买入委托"
+  }
+ },
+ "512": {
+  "en": {
+   "0": "Request to sell a property (quick sale)"
+  },
+  "ja": {
+   "0": "保有物件の売却（急売）依頼"
+  },
+  "zh": {
+   "0": "持有房源卖出（急售）委托"
+  }
+ },
+ "513": {
+  "en": {
+   "0": "For buy or sell requests, write the",
+   "1": "preferred area, budget and whether it is a quick sale",
+   "2": "and we will look for a matching property and contact you."
+  },
+  "ja": {
+   "0": "買付・売却の依頼は",
+   "1": "希望地域・予算・急売かどうか",
+   "2": "を併せて書いていただければ、条件に合う物件を探してお電話します。"
+  },
+  "zh": {
+   "0": "买卖委托请一并填写",
+   "1": "希望地区·预算·是否急售",
+   "2": "，我们将寻找符合条件房源并与您联系。"
+  }
+ },
+ "514": {
+  "en": {
+   "0": "Anything you want to say",
+   "1": "optional"
+  },
+  "ja": {
+   "0": "ご希望・ご意見",
+   "1": "任意"
+  },
+  "zh": {
+   "0": "想说的话",
+   "1": "可选"
+  }
+ },
+ "515": {
+  "en": {
+   "1": "Contact",
+   "2": "where we reply"
+  },
+  "ja": {
+   "1": "連絡先",
+   "2": "返信を受け取る場所"
+  },
+  "zh": {
+   "1": "联系方式",
+   "2": "回复送达处"
+  }
+ },
+ "516": {
+  "en": {
+   "0": "Name / nickname"
+  },
+  "ja": {
+   "0": "お名前／ニックネーム"
+  },
+  "zh": {
+   "0": "姓名/昵称"
+  }
+ },
+ "517": {
+  "en": {
+   "0": "How to reach you"
+  },
+  "ja": {
+   "0": "連絡方法"
+  },
+  "zh": {
+   "0": "联系方式"
+  }
+ },
+ "518": {
+  "en": {
+   "0": "Mobile text"
+  },
+  "ja": {
+   "0": "携帯SMS"
+  },
+  "zh": {
+   "0": "手机短信"
+  }
+ },
+ "519": {
+  "en": {
+   "0": "KakaoTalk ID"
+  },
+  "ja": {
+   "0": "KakaoTalk ID"
+  },
+  "zh": {
+   "0": "KakaoTalk ID"
+  }
+ },
+ "520": {
+  "en": {
+   "0": "Email"
+  },
+  "ja": {
+   "0": "メール"
+  },
+  "zh": {
+   "0": "邮件"
+  }
+ },
+ "521": {
+  "en": {
+   "0": "We reply within 24 hours in the order received. On submission a",
+   "1": "formal intake number",
+   "2": "is issued at once and it enters the staff inbox."
+  },
+  "ja": {
+   "0": "確認順に24時間以内に返信します。受付すると",
+   "1": "公式受付番号",
+   "2": "がすぐ発行され、担当者の受付箱に入ります。"
+  },
+  "zh": {
+   "0": "将在 24 小时内按确认顺序回复。受理后即发",
+   "1": "正式受理号",
+   "2": "并进入负责人收件箱。"
+  }
+ },
+ "522": {
+  "en": {
+   "0": "I confirm this is",
+   "1": "an analysis-material service",
+   "2": "— not legal representation, brokerage, investment advice or a guarantee of return — and I agree to the collection of my name and contact for the purpose of this enquiry."
+  },
+  "ja": {
+   "0": "「法的代理・仲介・投資助言・収益保証ではなく、公開資料と実取引データに基づく",
+   "1": "分析資料提供サービス",
+   "2": "」であることを確認し、相談のための氏名・連絡先の収集に同意します。"
+  },
+  "zh": {
+   "0": "我确认本服务并非法律代理、中介、投资建议或收益保证，而是基于公开资料与成交数据的",
+   "1": "分析资料提供服务",
+   "2": "，并同意为咨询收集姓名与联系方式。"
+  }
+ },
+ "523": {
+  "en": {
+   "0": "Submit 24 hours a day · order number issued at once"
+  },
+  "ja": {
+   "0": "24時間いつでも受付・注文番号を即発行"
+  },
+  "zh": {
+   "0": "24 小时随时受理 · 立即出订单号"
+  }
+ },
+ "524": {
+  "en": {
+   "0": "LLANO Discovery",
+   "1": "based on public data",
+   "2": "24-hour automated intake"
+  },
+  "ja": {
+   "0": "LLANO Discovery",
+   "1": "公開資料ベース",
+   "2": "24時間無人受付"
+  },
+  "zh": {
+   "0": "LLANO Discovery",
+   "1": "基于公开资料",
+   "2": "24 小时无人受理"
+  }
+ },
+ "525": {
+  "en": {
+   "1": "What you enter is stored with the",
+   "2": "formal intake number",
+   "3": "in the staff inbox (server) and used only to handle the enquiry and confirm payment."
+  },
+  "ja": {
+   "1": "入力内容は",
+   "2": "公式受付番号",
+   "3": "とともに担当者の受付箱（サーバー）に保存され、相談・入金確認の目的にのみ使われます。"
+  },
+  "zh": {
+   "1": "填写内容将连同",
+   "2": "正式受理号",
+   "3": "存入负责人收件箱（服务器），仅用于咨询与确认收款。"
+  }
+ },
+ "526": {
+  "en": {
+   "0": "What happens after you submit"
+  },
+  "ja": {
+   "0": "受付後の流れ"
+  },
+  "zh": {
+   "0": "受理后的流程"
+  }
+ },
+ "527": {
+  "en": {
+   "1": "Immediately",
+   "2": "— order number and receipt issued, payment details shown"
+  },
+  "ja": {
+   "1": "即時",
+   "2": "— 注文番号・受付票を発行、支払い案内を表示"
+  },
+  "zh": {
+   "1": "立即",
+   "2": "— 出订单号·受理凭证，显示付款说明"
+  }
+ },
+ "528": {
+  "en": {
+   "1": "Check",
+   "2": "— we verify the case number, budget and rights, then explain the scope"
+  },
+  "ja": {
+   "1": "確認",
+   "2": "— 事件番号・予算・権利関係を確認し範囲をご案内"
+  },
+  "zh": {
+   "1": "核实",
+   "2": "— 核实案号·预算·权利关系后说明范围"
+  }
+ },
+ "529": {
+  "en": {
+   "1": "Delivery",
+   "2": "— rights and return report PDF, pre-bid checklist"
+  },
+  "ja": {
+   "1": "納品",
+   "2": "— 権利・収益率レポートPDF、入札前チェックリスト"
+  },
+  "zh": {
+   "1": "交付",
+   "2": "— 权利·收益率报告 PDF、投标前清单"
+  }
+ },
+ "530": {
+  "en": {
+   "0": "Buy · sell connection request"
+  },
+  "ja": {
+   "0": "買付・売却の接続依頼"
+  },
+  "zh": {
+   "0": "买入·卖出对接委托"
+  }
+ },
+ "531": {
+  "en": {
+   "0": "Buy",
+   "1": "preferred area · budget · conditions wanted (quick sale / auction / NPL)"
+  },
+  "ja": {
+   "0": "買付",
+   "1": "希望地域・予算・希望条件（急売／競売／NPL）"
+  },
+  "zh": {
+   "0": "买入",
+   "1": "希望地区·预算·期望条件（急售/拍卖/NPL）"
+  }
+ },
+ "532": {
+  "en": {
+   "0": "Sell",
+   "1": "location · area · asking price · whether it is a quick sale"
+  },
+  "ja": {
+   "0": "売却",
+   "1": "物件所在地・面積・希望価格・急売かどうか"
+  },
+  "zh": {
+   "0": "卖出",
+   "1": "房源所在地·面积·期望价·是否急售"
+  }
+ },
+ "533": {
+  "en": {
+   "0": "Connect",
+   "1": "we find a property and a buyer that match your conditions"
+  },
+  "ja": {
+   "0": "接続",
+   "1": "条件に合う物件と買い手を探します"
+  },
+  "zh": {
+   "0": "对接",
+   "1": "为您寻找符合条件房源与买方"
+  }
+ },
+ "534": {
+  "en": {
+   "0": "This is",
+   "1": "an information connection",
+   "2": ", not brokerage or legal representation; the actual contract is made with a qualified broker or specialist."
+  },
+  "ja": {
+   "0": "仲介・法的代理ではなく",
+   "1": "情報の接続",
+   "2": "であり、実際の契約は資格を持つ仲介業者・専門家と進めます。"
+  },
+  "zh": {
+   "0": "这不是中介或法律代理，而是",
+   "1": "信息对接",
+   "2": "；实际合同与有资质的中介或专家进行。"
+  }
+ },
+ "535": {
+  "en": {
+   "0": "Payment details"
+  },
+  "ja": {
+   "0": "お支払い案内"
+  },
+  "zh": {
+   "0": "付款说明"
+  }
+ },
+ "536": {
+  "en": {
+   "0": "When you send the order,",
+   "1": "the deposit account, amount and a copy button appear on the receipt",
+   "2": ". When paying, write the",
+   "3": "last 4 digits of the order number",
+   "4": "."
+  },
+  "ja": {
+   "0": "注文書を送ると",
+   "1": "受付票に入金口座・金額・コピーボタン",
+   "2": "が表示されます。入金の際は",
+   "3": "注文番号の下4桁",
+   "4": "を記入してください。"
+  },
+  "zh": {
+   "0": "发送订单书后，",
+   "1": "受理凭证将显示收款账户·金额·复制按钮",
+   "2": "。付款时请填写",
+   "3": "订单号后 4 位",
+   "4": "。"
+  }
+ },
+ "537": {
+  "en": "<b>Legal notice.</b> This service is not legal representation, real-estate brokerage or investment advice; it is <b>an analysis-material service</b> that organises and provides public court sale notices, registry and actual price data. We do not guarantee profit, and the final decision and responsibility for any bid or contract rest with the user.",
+  "ja": "<b>法的表示。</b>本サービスは法的代理・不動産仲介・投資助言ではなく、公開された裁判所売却公告・登記簿・実取引価格を整理して提供する<b>分析資料サービス</b>です。収益を保証せず、入札・契約の最終判断と責任は利用者にあります。",
+  "zh": "<b>法律声明。</b>本服务并非法律代理、不动产中介或投资建议，而是整理并提供公开法院变卖公告、登记簿与成交价的<b>分析资料服务</b>。不保证收益，投标·签约的最终判断与责任由用户承担。"
+ },
+ "538": {
+  "en": {
+   "0": "What people ask most before applying"
+  },
+  "ja": {
+   "0": "お申し込み前によくある質問"
+  },
+  "zh": {
+   "0": "申请前最常问的问题"
+  }
+ },
+ "539": {
+  "en": {
+   "0": "I have never done an auction — is that all right?"
+  },
+  "ja": {
+   "0": "競売は一度もやったことがありませんが大丈夫ですか？"
+  },
+  "zh": {
+   "0": "我从未参与过拍卖，可以吗？"
+  }
+ },
+ "540": {
+  "en": {
+   "0": "That is fine. We set out in a table what the baseline registered right is, whether there are rights you must assume, and how much the net investment is, and guide you with a checklist of what to verify again at the court. We do not bid on your behalf or give legal representation."
+  },
+  "ja": {
+   "0": "大丈夫です。抹消基準権利が何か、引き受けなければならない権利があるか、実投資額がいくらかを表に整理し、裁判所で何を再確認すべきかをチェックリストでご案内します。ただし代理入札・法的代理は行いません。"
+  },
+  "zh": {
+   "0": "没问题。我们会以表格整理注销基准权利是什么、是否需承受某项权利、实投资金多少，并以清单提示须在法院再次核实的事项。但不代为投标，也不提供法律代理。"
+  }
+ },
+ "541": {
+  "en": {
+   "0": "How do the AI appraised value, actual price and fair price differ?"
+  },
+  "ja": {
+   "0": "AI鑑定額と実取引価格、適正価格は何が違うのですか？"
+  },
+  "zh": {
+   "0": "AI 鉴定价、成交价与合理价有何区别？"
+  }
+ },
+ "542": {
+  "en": {
+   "0": "The actual price is the contracted amount reported to the Ministry of Land. The AI appraised value is a reference price adjusting that average for floor, age and recent trend, and the fair price is the conservative figure used for an actual sale (95% of the one-year average of actual prices)."
+  },
+  "ja": {
+   "0": "実取引価格は国土交通部に届け出られた実際の契約金額です。AI鑑定額はその実取引平均に階・築年・最近の趨勢を補正した参考相場、適正価格は実際の売却に使う保守的な価格（実取引1年平均の95%）です。"
+  },
+  "zh": {
+   "0": "成交价是向国土部申报的实际合同金额。AI 鉴定价是对该均价按楼层、楼龄与近期趋势修正的参考行情；合理价为实际出售采用的保守价格（近一年成交均价的 95%）。"
+  }
+ },
+ "543": {
+  "en": {
+   "0": "What assumptions is the return based on?"
+  },
+  "ja": {
+   "0": "収益率はどんな仮定で計算しますか？"
+  },
+  "zh": {
+   "0": "收益率按什么假设计算？"
+  }
+ },
+ "544": {
+  "en": {
+   "0": "We apply the minimum bid, LTV 60%, a 4.5% annual rate, an 8-month holding, acquisition tax 4.6%, registry and legal fees 1.4%, vacating costs ₩5M, a sale at 95% of market and a 0.5% brokerage fee. The report shows every amount item by item."
+  },
+  "ja": {
+   "0": "最低入札価格、LTV60%、年4.5%の金利、保有8か月、取得税4.6%、登記・法務費1.4%、明渡し費用500万ウォン、売却相場95%、仲介手数料0.5%を適用します。レポートには項目別の金額がすべて表示されます。"
+  },
+  "zh": {
+   "0": "采用最低投标价、LTV 60%、年利率 4.5%、持有 8 个月、取得税 4.6%、登记·法务费 1.4%、腾退费 500 万韩元、卖出按行情 95%、中介费 0.5%。报告中逐项列明各项金额。"
+  }
+ },
+ "545": {
+  "en": {
+   "0": "Can I just take the material and bid myself?"
+  },
+  "ja": {
+   "0": "資料だけ受け取って入札は自分でしてよいですか？"
+  },
+  "zh": {
+   "0": "我只拿资料，投标自己做可以吗？"
+  }
+ },
+ "546": {
+  "en": {
+   "0": "Yes. We produce the material, and bidding, contracting and exercising rights are done by the applicant. That is why we describe this as providing analysis material rather than legal representation or brokerage."
+  },
+  "ja": {
+   "0": "はい。当社は資料を作り、入札・契約・権利行使はお申し込みご自身が行います。そのため法的代理や仲介ではなく「分析資料の提供」としてご案内しています。"
+  },
+  "zh": {
+   "0": "可以。我们制作资料，投标、签约与行使权利由申请人自行进行。因此我们将其定位为提供分析资料，而非法律代理或中介。"
+  }
+ },
+ "547": {
+  "en": {
+   "0": "Are enquiries really taken 24 hours a day?"
+  },
+  "ja": {
+   "0": "問い合わせは本当に24時間受け付けていますか？"
+  },
+  "zh": {
+   "0": "咨询真的 24 小时受理吗？"
+  }
+ },
+ "548": {
+  "en": {
+   "0": "Yes. This page is built to work without a server, so an order number and receipt are issued even at dawn. Actual replies come in order during the hours we can check."
+  },
+  "ja": {
+   "0": "はい。このページはサーバーなしでも動くように作られているため、明け方でも注文番号と受付票が発行されます。実際の返信は確認できる時間に順番に差し上げます。"
+  },
+  "zh": {
+   "0": "是的。本页设计为无需服务器也能运行，凌晨也会出具订单号与受理凭证。实际回复将在可确认的时段按顺序发送。"
+  }
+ },
+ "549": {
+  "en": {
+   "0": "How is my personal information handled?"
+  },
+  "ja": {
+   "0": "個人情報はどう扱われますか？"
+  },
+  "zh": {
+   "0": "个人信息如何处理？"
+  }
+ },
+ "550": {
+  "en": {
+   "0": "Name and contact are used only for the enquiry and intake. What you submit is stored with the",
+   "1": "formal intake number",
+   "2": "in the staff inbox (server) and used for no purpose other than confirming payment and handling the enquiry."
+  },
+  "ja": {
+   "0": "氏名と連絡先は相談・受付の目的にのみ使用します。受付内容は",
+   "1": "公式受付番号",
+   "2": "とともに担当者の受付箱（サーバー）に保存され、入金確認・相談の目的以外には使いません。"
+  },
+  "zh": {
+   "0": "姓名与联系方式仅用于咨询与受理。受理内容将连同",
+   "1": "正式受理号",
+   "2": "存入负责人收件箱（服务器），除确认收款与咨询外不作他用。"
+  }
+ },
+ "551": {
+  "en": "This page and its reports are <b>an analysis-material service based on public data and actual transactions</b>, not legal representation, real-estate brokerage, investment advice or auction agency. Appraised values and minimum bids are taken from court sale notices, and actual prices from Ministry of Land public data; the AI appraised value, fair price, return and tax are estimates that may differ from reality. We do not guarantee profit, and the final decision on and result of any investment, bid or contract rest with the user.",
+  "ja": "本ページとレポートは、法的代理・不動産仲介・投資助言・競売代行ではなく、<b>公開資料および実取引データに基づく分析資料提供サービス</b>です。鑑定額・最低入札価格は裁判所の売却公告、実取引価格は国土交通部の公開資料を整理したもので、AI鑑定額・適正価格・収益率・税金は推計値であり実際と異なる場合があります。収益を保証せず、投資・入札・契約の最終判断と結果の責任は利用者にあります。",
+  "zh": "本页与报告并非法律代理、不动产中介、投资建议或拍卖代理，而是<b>基于公开资料与成交数据的分析资料提供服务</b>。鉴定价·最低投标价整理自法院变卖公告，成交价整理自国土交通部公开资料；AI 鉴定价、合理价、收益率与税费为估算，可能与实际不符。不保证收益，投资·投标·签约的最终判断与结果由用户承担。"
+ },
+ "552": {
+  "en": {
+   "0": "🔮 Family service · Myeongun Saju — a saju read as a 17-page story, without Chinese characters"
+  },
+  "ja": {
+   "0": "🔮 ファミリーサービス・明運四柱 — 漢字なしで17ページの物語で読む四柱"
+  },
+  "zh": {
+   "0": "🔮 家族服务·命云四柱 — 不用汉字，以 17 页故事解读命理"
+  }
+ },
+ "553": {
+  "en": {
+   "0": "AI saju reading",
+   "1": "24-hour AI voice consultation",
+   "2": "· nine tailored concerns (compatibility · 2026–2028 fortune)"
+  },
+  "ja": {
+   "0": "AI四柱鑑定",
+   "1": "24時間AI音声相談",
+   "2": "・9つの悩み別（相性・2026〜2028の運勢）"
+  },
+  "zh": {
+   "0": "AI 命理解读",
+   "1": "24 小时 AI 语音咨询",
+   "2": "· 九类专属烦恼（合婚·2026~2028 运势）"
+  }
+ },
+ "554": {
+  "en": {
+   "0": "🔮 Go to Myeongun Saju →"
+  },
+  "ja": {
+   "0": "🔮 明運四柱へ →"
+  },
+  "zh": {
+   "0": "🔮 前往命云四柱 →"
+  }
+ },
+ "555": {
+  "en": {
+   "0": "🎬 Watch the one-minute story →"
+  },
+  "ja": {
+   "0": "🎬 1分ストーリー映像を見る →"
+  },
+  "zh": {
+   "0": "🎬 观看 1 分钟故事视频 →"
+  }
+ },
+ "556": {
+  "en": {
+   "0": "myeongunsaju.com",
+   "1": "· opens in a new window when you press the button"
+  },
+  "ja": {
+   "0": "myeongunsaju.com",
+   "1": "・ボタンを押すと新しいウィンドウで開きます"
+  },
+  "zh": {
+   "0": "myeongunsaju.com",
+   "1": "· 按按钮将在新窗口打开"
+  }
+ },
+ "557": {
+  "en": {
+   "0": "Research desk",
+   "1": "auction · NPL rights and return analysis"
+  },
+  "ja": {
+   "0": "リサーチデスク",
+   "1": "競売・NPLの権利・収益率分析資料"
+  },
+  "zh": {
+   "0": "研究台",
+   "1": "拍卖·NPL 权利·收益率分析资料"
+  }
+ },
+ "558": {
+  "en": {
+   "0": "Listings"
+  },
+  "ja": {
+   "0": "おすすめ物件"
+  },
+  "zh": {
+   "0": "推荐房源"
+  }
+ },
+ "559": {
+  "en": {
+   "0": "Property tools"
+  },
+  "ja": {
+   "0": "不動産ツール"
+  },
+  "zh": {
+   "0": "房产工具"
+  }
+ },
+ "560": {
+  "en": {
+   "0": "Contract · register check"
+  },
+  "ja": {
+   "0": "契約書・台帳チェック"
+  },
+  "zh": {
+   "0": "合同·台账核对"
+  }
+ },
+ "561": {
+  "en": {
+   "0": "By customer"
+  },
+  "ja": {
+   "0": "顧客別"
+  },
+  "zh": {
+   "0": "按客户"
+  }
+ },
+ "562": {
+  "en": {
+   "0": "(Auction) do-it-yourself forms and steps"
+  },
+  "ja": {
+   "0": "（競売）自分で進める書類・手続"
+  },
+  "zh": {
+   "0": "（拍卖）自助文件·流程"
+  }
+ },
+ "563": {
+  "en": {
+   "0": "Products"
+  },
+  "ja": {
+   "0": "利用商品"
+  },
+  "zh": {
+   "0": "服务产品"
+  }
+ },
+ "564": {
+  "en": {
+   "0": "24-hour intake"
+  },
+  "ja": {
+   "0": "24時間受付"
+  },
+  "zh": {
+   "0": "24 小时受理"
+  }
+ },
+ "565": {
+  "en": {
+   "0": "LLANO Co., Ltd. · LLANO Discovery"
+  },
+  "ja": {
+   "0": "LLANO株式会社・LLANO Discovery"
+  },
+  "zh": {
+   "0": "LLANO 株式会社 · LLANO Discovery"
+  }
+ },
+ "566": {
+  "en": {
+   "0": "Privacy policy"
+  },
+  "ja": {
+   "0": "個人情報処理方針"
+  },
+  "zh": {
+   "0": "个人信息处理方针"
+  }
+ },
+ "567": {
+  "en": {
+   "0": "Analysis report"
+  },
+  "ja": {
+   "0": "分析レポート"
+  },
+  "zh": {
+   "0": "分析报告"
+  }
+ },
+ "568": {
+  "en": {
+   "0": "Print / PDF"
+  },
+  "ja": {
+   "0": "印刷 / PDF"
+  },
+  "zh": {
+   "0": "打印 / PDF"
+  }
+ },
+ "569": {
+  "en": {
+   "0": "Close ✕"
+  },
+  "ja": {
+   "0": "閉じる ✕"
+  },
+  "zh": {
+   "0": "关闭 ✕"
+  }
+ },
+ "570": {
+  "en": {
+   "0": "Order receipt"
+  },
+  "ja": {
+   "0": "注文受付票"
+  },
+  "zh": {
+   "0": "订单受理凭证"
+  }
+ },
+ "571": {
+  "en": {
+   "0": "Print / save"
+  },
+  "ja": {
+   "0": "印刷 / 保存"
+  },
+  "zh": {
+   "0": "打印 / 保存"
+  }
+ },
+ "572": {
+  "en": {
+   "0": "Fill in the form"
+  },
+  "ja": {
+   "0": "書類作成"
+  },
+  "zh": {
+   "0": "填写文件"
+  }
+ },
+ "573": {
+  "en": {
+   "0": "Print / save as PDF"
+  },
+  "ja": {
+   "0": "印刷 / PDF保存"
+  },
+  "zh": {
+   "0": "打印 / 保存 PDF"
+  }
+ },
+ "574": {
+  "en": {
+   "0": "Save as HTML"
+  },
+  "ja": {
+   "0": "HTML保存"
+  },
+  "zh": {
+   "0": "保存 HTML"
+  }
+ },
+ "575": {
+  "en": {
+   "0": "※ This form is an aid based on public standard templates. It is not legal representation, brokerage or investment advice; before submitting, check the latest guidance and issuing documents of the court or authority concerned."
+  },
+  "ja": {
+   "0": "※ 本様式は公開標準様式に基づく作成補助資料です。法的代理・仲介・投資助言ではなく、提出前に管轄の裁判所・機関の最新の案内と発行用書類をご確認ください。"
+  },
+  "zh": {
+   "0": "※ 本模板为基于公开标准模板的填写辅助资料，并非法律代理、中介或投资建议；提交前请确认管辖法院·机关的最新指引与正式发放的文件。"
+  }
+ },
+ "576": {
+  "en": {
+   "0": "Admin desk — three-minute guide"
+  },
+  "ja": {
+   "0": "管理デスク 3分ガイド"
+  },
+  "zh": {
+   "0": "管理台 3 分钟使用说明"
+  }
+ },
+ "577": {
+  "en": {
+   "0": "1. Payment and delivery settings",
+   "1": "— put the account or the Toss, KakaoPay or Kmong link in tab ④. It appears on the order receipt at once. A Formspree or server.py address delivers orders in real time, and a Telegram bot gives you alerts like KakaoTalk."
+  },
+  "ja": {
+   "0": "1. 決済・送信の設定",
+   "1": "— タブ④に口座またはToss・KakaoPay・Kmongのリンクを入れてください。注文受付票にすぐ表示されます。Formspreeやserver.pyのアドレスを入れると注文がリアルタイムで届き、Telegramボットを入れるとKakaoTalkのように通知が来ます。"
+  },
+  "zh": {
+   "0": "1. 付款·发送设置",
+   "1": "— 在④标签页填入账户或 Toss·KakaoPay·Kmong 链接，订单受理凭证会立即显示。填入 Formspree 或 server.py 地址可实时接收订单，接入 Telegram 机器人可像 Kakao 一样收到提醒。"
+  }
+ },
+ "578": {
+  "en": {
+   "0": "2. Promotion",
+   "1": "— in tab ① choose the audience and channel and press [generate this combination] to get a title, body, hashtags and six card-news captions. Just copy and paste."
+  },
+  "ja": {
+   "0": "2. プロモーション",
+   "1": "— タブ①で客層とチャネルを選び［この組み合わせで生成］を押すと、タイトル・本文・ハッシュタグ・カードニュース6枚の文言が出ます。コピーして貼り付けるだけです。"
+  },
+  "zh": {
+   "0": "2. 推广",
+   "1": "— 在①标签页选择客群与渠道并点击［用此组合生成］，即得标题、正文、话题标签与 6 张卡片文案，复制粘贴即可。"
+  }
+ },
+ "579": {
+  "en": {
+   "0": "3. Delivery",
+   "1": "— in tab ② enter the case number, address, appraised value, minimum price, market price and rights, and the AI appraised value, fair price, finance cost, net investment and return are calculated. Send it to the client as [print/PDF] or [HTML file]."
+  },
+  "ja": {
+   "0": "3. 納品",
+   "1": "— タブ②に事件番号・住所・鑑定額・最低価格・相場・権利を入れると、AI鑑定額・適正価格・金融費用・実投資額・収益率が計算されます。［印刷/PDF］または［HTMLファイル］でお客様にお送りください。"
+  },
+  "zh": {
+   "0": "3. 交付",
+   "1": "— 在②标签页填入案号·地址·鉴定价·最低价·行情·权利，即计算 AI 鉴定价、合理价、金融成本、实投资金与收益率。以［打印/PDF］或［HTML 文件］发送给客户。"
+  }
+ },
+ "580": {
+  "en": {
+   "0": "Note: the admin desk is locked with a password (change it in tab ④). As this is a static page on a public address, the lock is a simple browser lock, not server authentication, so do not put sensitive information such as account passwords in it. Order history is stored only in the browser and is not sent to a server automatically (except when a delivery channel is connected)."
+  },
+  "ja": {
+   "0": "注意：管理デスクはパスワードで施錠します（タブ④で変更・施錠）。公開アドレスに置く静的ページのため、サーバー認証ではなく簡易なブラウザ施錠です。口座パスワードのような機密情報は入れないでください。注文履歴はブラウザにのみ保存され、サーバーへ自動送信されません（送信チャネル接続時を除く）。"
+  },
+  "zh": {
+   "0": "注意：管理台以密码锁定（在④标签页修改·锁闭）。由于是放在公开网址的静态页面，这属于简易浏览器锁定而非服务器认证，请勿填入账户密码等敏感信息。订单记录仅保存在浏览器，不会自动上传服务器（连接发送渠道时除外）。"
+  }
+ }
+}

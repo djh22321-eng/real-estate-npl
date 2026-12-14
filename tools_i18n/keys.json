@@ -1,0 +1,3052 @@
+{
+"blocks": {
+"🏛️ LLANO 라노 경매·NPL 리서치": {
+"sec": "body",
+"html": "<span class=\"pb-ic\" aria-hidden=\"true\">🏛️</span> <b>LLANO 라노</b> <span class=\"pb-sub\">경매·NPL 리서치</span>",
+"len": 22
+},
+"명운사주 AI 사주·운세 →": {
+"sec": "body",
+"html": "<img class=\"pb-mark\" src=\"./assets/myeongun_saju_icon_dark.png?v=20261209e\" width=\"34\" height=\"34\" alt=\"명운사주 아이콘\" loading=\"eager\" decoding=\"async\"> <b>명운사주</b> <span class=\"pb-tag\">AI 사주·운세</span> <span class=\"pb-arw\" aria-hidden=\"true\">→</span>",
+"len": 15
+},
+"🛍️ 라노마켓 쇼핑 →": {
+"sec": "body",
+"html": "<span class=\"pb-mico\" aria-hidden=\"true\">🛍️</span> <b>라노마켓</b> <span class=\"pb-tag pb-tag-m\">쇼핑</span> <span class=\"pb-arw\" aria-hidden=\"true\">→</span>",
+"len": 12
+},
+"🎟️ 라노마켓에서 1~2만 원대 상품을 구매하면 — 라노 리포트 1건 이용권(5,900원 상당) + 명운사주 50% 1회용 금장 쿠폰을 주문 완료 화면에서 즉시 발급 라노마켓 상품 구매 → 라노 1건 이용권 + 사주 50% 쿠폰 즉시 발급 마켓 보기 →": {
+"sec": "body",
+"html": "<span class=\"ms-ic\" aria-hidden=\"true\">🎟️</span> <span class=\"ms-full\"><b>라노마켓</b>에서 <b>1~2만 원대 상품</b>을 구매하면 — <b>라노 리포트 1건 이용권</b>(5,900원 상당) + <b>명운사주 50%</b> 1회용 금장 쿠폰을 주문 완료 화면에서 <b>즉시 발급</b></span> <span class=\"ms-short\"><b>라노마켓</b> 상품 구매 → <b>라노 1건 이용권</b> + <b>사주 50%</b> 쿠폰 즉시 발급</span> <span class=\"ms-go\">마켓 보기 →</span>",
+"len": 141
+},
+"경매·NPL 리서치LLANO DISCOVERY": {
+"sec": "body",
+"html": "<img class=\"ll-logo\" src=\"assets/llano_logo_v4_h.svg\" width=\"213.1\" height=\"44.0\" alt=\"LLANO Discovery\"> <span class=\"brand-svc\"><b>경매·NPL 리서치</b><small>LLANO DISCOVERY</small></span>",
+"len": 25
+},
+"🏠추천물건": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">🏠</i><span class=\"tn-tx\">추천물건</span>",
+"len": 5
+},
+"🧮주소조회·5종": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">🧮</i><span class=\"tn-tx\">주소조회·5종</span>",
+"len": 8
+},
+"🧰부동산도구": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">🧰</i><span class=\"tn-tx\">부동산도구</span>",
+"len": 6
+},
+"📑계약서·대장": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">📑</i><span class=\"tn-tx\">계약서·대장</span>",
+"len": 7
+},
+"📒세금기장": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">📒</i><span class=\"tn-tx\">세금기장</span>",
+"len": 5
+},
+"👥고객맞춤": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">👥</i><span class=\"tn-tx\">고객맞춤</span>",
+"len": 5
+},
+"💎이용상품": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">💎</i><span class=\"tn-tx\">이용상품</span>",
+"len": 5
+},
+"🗂️경매서류·절차": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">🗂️</i><span class=\"tn-tx\">경매서류·절차</span>",
+"len": 9
+},
+"⚡24시 접수": {
+"sec": "body",
+"html": "<i class=\"tn-ic\" aria-hidden=\"true\">⚡</i><span class=\"tn-tx\">24시 접수</span>",
+"len": 7
+},
+"📲 앱 설치📲 앱": {
+"sec": "body",
+"html": "<span class=\"pwa-mini-dot\" aria-hidden=\"true\"></span><span class=\"pwa-tx-full\">📲 앱 설치</span><span class=\"pwa-tx-short\">📲 앱</span>",
+"len": 9
+},
+"📊 RE:NPL Pro 통합분석기": {
+"sec": "body",
+"html": "📊 RE:NPL Pro<span class=\"cta-suf\"> 통합분석기</span>",
+"len": 18
+},
+"정회원 가입첫 달 1.9만": {
+"sec": "body",
+"html": "정회원 가입<span class=\"cta-price\">첫 달 1.9만</span>",
+"len": 14
+},
+"분석 의뢰하기": {
+"sec": "body",
+"html": "분석 의뢰<span class=\"cta-suf\">하기</span>",
+"len": 7
+},
+"← 전체 섹터홈으로": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">←</span> <span class=\"bdnav-tx\"><b>전체 섹터</b><small>홈으로</small></span>",
+"len": 10
+},
+"📒 세금기장장부·세액": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">📒</span> <span class=\"bdnav-tx\"><b>세금기장</b><small>장부·세액</small></span>",
+"len": 11
+},
+"🏠 추천 물건경매·공매": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🏠</span> <span class=\"bdnav-tx\"><b>추천 물건</b><small>경매·공매</small></span>",
+"len": 12
+},
+"🧮 주소·5종팩트 분석": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🧮</span> <span class=\"bdnav-tx\"><b>주소·5종</b><small>팩트 분석</small></span>",
+"len": 12
+},
+"🔥 급매 매칭투자자 연결": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🔥</span> <span class=\"bdnav-tx\"><b>급매 매칭</b><small>투자자 연결</small></span>",
+"len": 13
+},
+"💰 담보·자금한도 조회": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">💰</span> <span class=\"bdnav-tx\"><b>담보·자금</b><small>한도 조회</small></span>",
+"len": 12
+},
+"🤝 공동투자의향 접수": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🤝</span> <span class=\"bdnav-tx\"><b>공동투자</b><small>의향 접수</small></span>",
+"len": 11
+},
+"🏢 중개·공매온비드": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🏢</span> <span class=\"bdnav-tx\"><b>중개·공매</b><small>온비드</small></span>",
+"len": 10
+},
+"⚖️ 법원경매실시간": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">⚖️</span> <span class=\"bdnav-tx\"><b>법원경매</b><small>실시간</small></span>",
+"len": 10
+},
+"🏦 NPL 5대사물건 조회": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🏦</span> <span class=\"bdnav-tx\"><b>NPL 5대사</b><small>물건 조회</small></span>",
+"len": 14
+},
+"🎬 혼자진행서류·가이드": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🎬</span> <span class=\"bdnav-tx\"><b>혼자진행</b><small>서류·가이드</small></span>",
+"len": 12
+},
+"🏙️ 아파트 실거래규모별 순위": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🏙️</span> <span class=\"bdnav-tx\"><b>아파트 실거래</b><small>규모별 순위</small></span>",
+"len": 16
+},
+"📋 계약서·대장 체크계약 전 점검": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">📋</span> <span class=\"bdnav-tx\"><b>계약서·대장 체크</b><small>계약 전 점검</small></span>",
+"len": 18
+},
+"📒 세금 자동 기장장부·세액": {
+"sec": "body",
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">📒</span> <span class=\"bdnav-tx\"><b>세금 자동 기장</b><small>장부·세액</small></span>",
+"len": 15
+},
+"실거래 24건 AI 감정가 산출 경매 진행 D-5 🏙️ 스마트시티 · 정원 24h 🔒 공공데이터 확인 ✓": {
+"sec": "body",
+"html": "<svg class=\"sgfx-net\" viewbox=\"0 0 1440 900\" preserveaspectratio=\"none\" focusable=\"false\"> <path d=\"M0 168 H118 L182 126 H268\"></path> <path class=\"e\" d=\"M1440 236 H1322 L1258 194 H1168\"></path> <path d=\"M0 596 H96 L168 648 H262\"></path> <path class=\"e\" d=\"M1440 690 H1330 L1262 742 H1178\"></path> <circle cx=\"182\" cy=\"126\" r=\"4\"></circle> <circle cx=\"1258\" cy=\"194\" r=\"4\"></circle> <circle cx=\"168\" cy=\"648\" r=\"4\"></circle> <circle cx=\"1262\" cy=\"742\" r=\"4\"></circle> </svg> <span class=\"sgfx-pin p1\"><span class=\"pip\"></span>실거래 <b>24건</b></span> <span class=\"sgfx-pin p2\"><span class=\"pip\"></span>AI 감정가 <b>산출</b></span> <span class=\"sgfx-pin p3\"><span class=\"pip\"></span>경매 진행 <b>D-5</b></span> <span class=\"sgfx-tag t1\">🏙️ 스마트시티 · 정원 <i>24h</i></span> <span class=\"sgfx-tag t2\">🔒 공공데이터 확인 <i>✓</i></span> <span class=\"sgfx-scan\"></span>",
+"len": 58
+},
+"✨ AI 기반 권리분석 · 감정가": {
+"sec": "body",
+"html": "✨ AI 기반 권리분석 · 감정가",
+"len": 18
+},
+"주소 하나만 넣으면권리분석 · AI 감정가": {
+"sec": "body",
+"html": "주소 하나만 넣으면<br><em>권리분석 · AI 감정가</em>",
+"len": 23
+},
+"권리분석 리포트 보기 →": {
+"sec": "body",
+"html": "권리분석 리포트 보기 <span aria-hidden=\"true\">→</span>",
+"len": 13
+},
+"A4 1장": {
+"sec": "body",
+"html": "<span class=\"hr-a4-bar w60\"></span> <span class=\"hr-a4-bar w90\"></span> <span class=\"hr-a4-bar w75\"></span> <span class=\"hr-a4-bar w85\"></span> <span class=\"hr-a4-bar w70\"></span> <span class=\"hr-a4-stamp\">A4 1장</span>",
+"len": 5
+},
+"주소를 넣으면 A4 1장": {
+"sec": "body",
+"html": "주소를 넣으면 <em>A4 1장</em>",
+"len": 13
+},
+"권리관계": {
+"sec": "body",
+"html": "권리관계",
+"len": 4
+},
+"건축물대장": {
+"sec": "body",
+"html": "건축물대장",
+"len": 5
+},
+"등기부 원문 미확인": {
+"sec": "body",
+"html": "등기부 원문 미확인",
+"len": 10
+},
+"실거래": {
+"sec": "body",
+"html": "실거래",
+"len": 3
+},
+"AI 감정가": {
+"sec": "body",
+"html": "AI 감정가",
+"len": 6
+},
+"👤 어디에 쓰실 건가요? 내 목적 카드를 누르면 필요한 도구와 바로가기가 바로 펼쳐집니다": {
+"sec": "body",
+"html": "<b>👤 어디에 쓰실 건가요?</b> <span>내 목적 카드를 누르면 필요한 도구와 바로가기가 바로 펼쳐집니다</span>",
+"len": 49
+},
+"🏢 공인중개사 전용 주소 권리분석 · 계약서·대장 체크 · 손님 전달용 A4 PDF · 중개보수/세금 도구 열기 ▾": {
+"sec": "body",
+"html": "<span class=\"rl-ic\" aria-hidden=\"true\">🏢</span> <b>공인중개사 전용</b> <small>주소 권리분석 · 계약서·대장 체크 · 손님 전달용 A4 PDF · 중개보수/세금</small> <em>도구 열기 <span class=\"ar\" aria-hidden=\"true\">▾</span></em>",
+"len": 64
+},
+"🏠 개인 · 일반 매수자 내 집·토지 권리분석 · 실거래가 vs 공시지가 · 적정 매수 상한가 · 대출/취득세 도구 열기 ▾": {
+"sec": "body",
+"html": "<span class=\"rl-ic\" aria-hidden=\"true\">🏠</span> <b>개인 · 일반 매수자</b> <small>내 집·토지 권리분석 · 실거래가 vs 공시지가 · 적정 매수 상한가 · 대출/취득세</small> <em>도구 열기 <span class=\"ar\" aria-hidden=\"true\">▾</span></em>",
+"len": 69
+},
+"⚖️ 경매 · 공매 관심자 오늘의 추천 저평가 물건 · 전국 법원경매/온비드 검색 · 입찰가 3안 · 입찰표 서류 도구 열기 ▾": {
+"sec": "body",
+"html": "<span class=\"rl-ic\" aria-hidden=\"true\">⚖️</span> <b>경매 · 공매 관심자</b> <small>오늘의 추천 저평가 물건 · 전국 법원경매/온비드 검색 · 입찰가 3안 · 입찰표 서류</small> <em>도구 열기 <span class=\"ar\" aria-hidden=\"true\">▾</span></em>",
+"len": 71
+},
+"💼 NPL 투자자 NPL 5사 물건 조회 · RE:NPL Pro 정밀 분석 · 채권 할인 매입·배당·유입 수익 도구 열기 ▾": {
+"sec": "body",
+"html": "<span class=\"rl-ic\" aria-hidden=\"true\">💼</span> <b>NPL 투자자</b> <small>NPL 5사 물건 조회 · RE:NPL Pro 정밀 분석 · 채권 할인 매입·배당·유입 수익</small> <em>도구 열기 <span class=\"ar\" aria-hidden=\"true\">▾</span></em>",
+"len": 69
+},
+"🏢 공인중개사 전용접수 → 권리분석 → 계약서 체크 → 손님 전달용 PDF까지 한 번에": {
+"sec": "body",
+"html": "<b>🏢 공인중개사 전용</b><span>접수 → 권리분석 → 계약서 체크 → 손님 전달용 PDF까지 한 번에</span>",
+"len": 48
+},
+"🏠주소 하나로 권리분석지번·도로명을 넣으면 건축물대장·실거래·공시지가·경매까지 자동 정리바로 입력 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🏠</span><span class=\"tx\"><b>주소 하나로 권리분석</b><small>지번·도로명을 넣으면 건축물대장·실거래·공시지가·경매까지 자동 정리</small></span><span class=\"go\">바로 입력 →</span>",
+"len": 56
+},
+"📋계약서 · 건축물대장 체크대장·지목·공시지가 자동 채움 · 확인/설명 체크리스트 · 표준 특약열기 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📋</span><span class=\"tx\"><b>계약서 · 건축물대장 체크</b><small>대장·지목·공시지가 자동 채움 · 확인/설명 체크리스트 · 표준 특약</small></span><span class=\"go\">열기 →</span>",
+"len": 57
+},
+"📄손님 전달용 A4 PDF권리분석 1장 요약을 A4로 인쇄·PDF 저장해 그대로 전달만들기 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📄</span><span class=\"tx\"><b>손님 전달용 A4 PDF</b><small>권리분석 1장 요약을 A4로 인쇄·PDF 저장해 그대로 전달</small></span><span class=\"go\">만들기 →</span>",
+"len": 52
+},
+"🧾중개보수 · 세금 계산법정 중개보수 한도 · 취득세·양도세 · 확인설명서 서식계산 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🧾</span><span class=\"tx\"><b>중개보수 · 세금 계산</b><small>법정 중개보수 한도 · 취득세·양도세 · 확인설명서 서식</small></span><span class=\"go\">계산 →</span>",
+"len": 48
+},
+"📒세금 자동 기장중개수수료·수리비·이자 내역 붙여넣기 → 장부 자동 분류 · 종소세·부가세 모의 산출 · 세무사 전달용 엑셀/PDF기장 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📒</span><span class=\"tx\"><b>세금 자동 기장</b><small>중개수수료·수리비·이자 내역 붙여넣기 → 장부 자동 분류 · 종소세·부가세 모의 산출 · 세무사 전달용 엑셀/PDF</small></span><span class=\"go\">기장 →</span>",
+"len": 77
+},
+"중개사무소에서 바로 쓰는 순서: 주소 넣기 → 권리분석 확인 → 계약서 체크 → A4 PDF로 손님께 전달": {
+"sec": "body",
+"html": "중개사무소에서 바로 쓰는 순서: <b>주소 넣기 → 권리분석 확인 → 계약서 체크 → A4 PDF로 손님께 전달</b>",
+"len": 59
+},
+"🏠 개인 · 일반 매수자사기 전에 이 집·이 땅이 얼마인지, 권리는 안전한지부터": {
+"sec": "body",
+"html": "<b>🏠 개인 · 일반 매수자</b><span>사기 전에 이 집·이 땅이 얼마인지, 권리는 안전한지부터</span>",
+"len": 44
+},
+"🏡내 집 · 토지 권리분석주소만 넣으면 공공데이터로 권리·시세 리포트를 바로 확인바로 입력 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🏡</span><span class=\"tx\"><b>내 집 · 토지 권리분석</b><small>주소만 넣으면 공공데이터로 권리·시세 리포트를 바로 확인</small></span><span class=\"go\">바로 입력 →</span>",
+"len": 52
+},
+"📊실거래가 vs 공시지가같은 동·같은 지목 실거래와 공시지가 배율을 나란히 비교비교 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📊</span><span class=\"tx\"><b>실거래가 vs 공시지가</b><small>같은 동·같은 지목 실거래와 공시지가 배율을 나란히 비교</small></span><span class=\"go\">비교 →</span>",
+"len": 48
+},
+"💰적정 매수 상한가리포트의 ‘가치 판단 · 적정 금액’에서 직거래·입찰 상한선 확인확인 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">💰</span><span class=\"tx\"><b>적정 매수 상한가</b><small>리포트의 ‘가치 판단 · 적정 금액’에서 직거래·입찰 상한선 확인</small></span><span class=\"go\">확인 →</span>",
+"len": 50
+},
+"🏦대출 한도 · 월 상환액실측 시세로 1·2금융 한도와 DSR까지 진단진단 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🏦</span><span class=\"tx\"><b>대출 한도 · 월 상환액</b><small>실측 시세로 1·2금융 한도와 DSR까지 진단</small></span><span class=\"go\">진단 →</span>",
+"len": 43
+},
+"🧮취득세 · 보유세 계산매수할 때 드는 세금과 매년 나가는 세금을 미리 계산계산 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🧮</span><span class=\"tx\"><b>취득세 · 보유세 계산</b><small>매수할 때 드는 세금과 매년 나가는 세금을 미리 계산</small></span><span class=\"go\">계산 →</span>",
+"len": 46
+},
+"📒집 사고팔 때 세금 (취득세·양도세)취득세율 자동 판정 · 보유기간·1세대1주택 장특공제 · 다주택 중과까지 모의 산출계산 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📒</span><span class=\"tx\"><b>집 사고팔 때 세금 (취득세·양도세)</b><small>취득세율 자동 판정 · 보유기간·1세대1주택 장특공제 · 다주택 중과까지 모의 산출</small></span><span class=\"go\">계산 →</span>",
+"len": 71
+},
+"매수 전 확인 순서: 권리분석 → 실거래·공시지가 비교 → 상한가 결정 → 대출·세금 · 등기부 권리는 발급용 등기부로 꼭 다시 확인하세요.": {
+"sec": "body",
+"html": "매수 전 확인 순서: <b>권리분석 → 실거래·공시지가 비교 → 상한가 결정 → 대출·세금</b> · 등기부 권리는 발급용 등기부로 꼭 다시 확인하세요.",
+"len": 78
+},
+"⚖️ 경매 · 공매 관심자물건 찾기 → 입찰가 3안 → 입찰표 서류까지": {
+"sec": "body",
+"html": "<b>⚖️ 경매 · 공매 관심자</b><span>물건 찾기 → 입찰가 3안 → 입찰표 서류까지</span>",
+"len": 39
+},
+"🎯오늘의 추천 저평가 물건시세 대비 저평가 경매·공매·급매를 할인율 순으로목록 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🎯</span><span class=\"tx\"><b>오늘의 추천 저평가 물건</b><small>시세 대비 저평가 경매·공매·급매를 할인율 순으로</small></span><span class=\"go\">목록 →</span>",
+"len": 45
+},
+"⚖️전국 법원경매 실시간 조회17개 시·도 · 60개 법원 — 지역·단지명·사건번호로 검색조회 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">⚖️</span><span class=\"tx\"><b>전국 법원경매 실시간 조회</b><small>17개 시·도 · 60개 법원 — 지역·단지명·사건번호로 검색</small></span><span class=\"go\">조회 →</span>",
+"len": 54
+},
+"🏛️온비드 공매 실시간 조회한국자산관리공사 공매 물건을 전국 시·도로 조회조회 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🏛️</span><span class=\"tx\"><b>온비드 공매 실시간 조회</b><small>한국자산관리공사 공매 물건을 전국 시·도로 조회</small></span><span class=\"go\">조회 →</span>",
+"len": 45
+},
+"📐입찰가 3안 · 배당 계산보수·기준·공격 3안과 예상 배당·순이익을 실측 시세로계산 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📐</span><span class=\"tx\"><b>입찰가 3안 · 배당 계산</b><small>보수·기준·공격 3안과 예상 배당·순이익을 실측 시세로</small></span><span class=\"go\">계산 →</span>",
+"len": 49
+},
+"📝입찰표 · 서류 자동 채움입찰표·위임장·공유자우선매수 신고 등 서류 5종서류 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📝</span><span class=\"tx\"><b>입찰표 · 서류 자동 채움</b><small>입찰표·위임장·공유자우선매수 신고 등 서류 5종</small></span><span class=\"go\">서류 →</span>",
+"len": 45
+},
+"📒낙찰 후 세금·장부 정리취득세 즉시 계산 · 임대 놓으면 월세 수입 장부 자동 기장 · 종소세·부가세 모의 산출기장 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📒</span><span class=\"tx\"><b>낙찰 후 세금·장부 정리</b><small>취득세 즉시 계산 · 임대 놓으면 월세 수입 장부 자동 기장 · 종소세·부가세 모의 산출</small></span><span class=\"go\">기장 →</span>",
+"len": 67
+},
+"입찰 전 법원 매각공고 원문으로 기일·최저가·권리관계를 다시 확인하세요. 기일 전 변경·취하가 있습니다.": {
+"sec": "body",
+"html": "입찰 전 <b>법원 매각공고 원문</b>으로 기일·최저가·권리관계를 다시 확인하세요. 기일 전 변경·취하가 있습니다.",
+"len": 58
+},
+"💼 NPL 투자자물건 찾기 → 채권 조건 → 할인 매입 수익률까지": {
+"sec": "body",
+"html": "<b>💼 NPL 투자자</b><span>물건 찾기 → 채권 조건 → 할인 매입 수익률까지</span>",
+"len": 36
+},
+"🏦NPL 5대 회사 물건 조회유암코 · 우리금융F&I · 하나F&I · 대신F&I · 키움F&I조회 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🏦</span><span class=\"tx\"><b>NPL 5대 회사 물건 조회</b><small>유암코 · 우리금융F&amp;I · 하나F&amp;I · 대신F&amp;I · 키움F&amp;I</small></span><span class=\"go\">조회 →</span>",
+"len": 57
+},
+"📈RE:NPL Pro 정밀 분석채권·담보·배당·회수까지 A4 1장 리포트로 정리열기 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📈</span><span class=\"tx\"><b>RE:NPL Pro 정밀 분석</b><small>채권·담보·배당·회수까지 A4 1장 리포트로 정리</small></span><span class=\"go\">열기 →</span>",
+"len": 48
+},
+"💵채권 할인 매입 · 배당 · 유입 수익매입가·회수금·유입 시점·ROI를 실측 시세로 계산계산 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">💵</span><span class=\"tx\"><b>채권 할인 매입 · 배당 · 유입 수익</b><small>매입가·회수금·유입 시점·ROI를 실측 시세로 계산</small></span><span class=\"go\">계산 →</span>",
+"len": 54
+},
+"🔍실시간 특가 · NPL 레이더시세보다 저렴한 물건·채권을 할인율 순으로 훑기레이더 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">🔍</span><span class=\"tx\"><b>실시간 특가 · NPL 레이더</b><small>시세보다 저렴한 물건·채권을 할인율 순으로 훑기</small></span><span class=\"go\">레이더 →</span>",
+"len": 48
+},
+"📒투자 수입·비용 장부이자·관리비·수리비·임대수입을 자동 분류해 월별 장부와 예상 세액까지기장 →": {
+"sec": "body",
+"html": "<span class=\"ti\" aria-hidden=\"true\">📒</span><span class=\"tx\"><b>투자 수입·비용 장부</b><small>이자·관리비·수리비·임대수입을 자동 분류해 월별 장부와 예상 세액까지</small></span><span class=\"go\">기장 →</span>",
+"len": 54
+},
+"NPL은 채권 원문(채권자·채권액·근저당 순위)을 먼저 확인해야 수익이 확정됩니다. 화면 값은 공개자료 기준 추정입니다.": {
+"sec": "body",
+"html": "NPL은 <b>채권 원문(채권자·채권액·근저당 순위)</b>을 먼저 확인해야 수익이 확정됩니다. 화면 값은 공개자료 기준 추정입니다.",
+"len": 67
+},
+"🧾 여러 지번 한 번에 (2필지 이상 · 합산표)": {
+"sec": "body",
+"html": "🧾 여러 지번 한 번에 (2필지 이상 · 합산표)",
+"len": 27
+},
+"📊 필지별 합산 권리분석": {
+"sec": "body",
+"html": "📊 필지별 합산 권리분석",
+"len": 13
+},
+"필지마다 차례로 조회합니다 — 2필지면 2배 시간이 걸립니다": {
+"sec": "body",
+"html": "필지마다 차례로 조회합니다 — 2필지면 2배 시간이 걸립니다",
+"len": 33
+},
+"🎬 65초 소개 영상": {
+"sec": "body",
+"html": "🎬 65초 소개 영상",
+"len": 11
+},
+"라노는 이렇게 씁니다": {
+"sec": "body",
+"html": "라노는 <em>이렇게</em> 씁니다",
+"len": 11
+},
+"주소 하나로 권리분석 · AI 감정가 · 경매까지 — 65초로 먼저 보고, 바로 아래 주소창에 넣어 확인해 보세요.": {
+"sec": "body",
+"html": "주소 하나로 권리분석 · AI 감정가 · 경매까지 — 65초로 먼저 보고, 바로 아래 주소창에 넣어 확인해 보세요.",
+"len": 64
+},
+"화면만 재생 · 소리는 재생 버튼을 눌렀을 때만 나옵니다": {
+"sec": "body",
+"html": "화면만 재생 · 소리는 재생 버튼을 눌렀을 때만 나옵니다",
+"len": 31
+},
+"영상 내려받기": {
+"sec": "body",
+"html": "영상 내려받기",
+"len": 7
+},
+"주소 검색": {
+"sec": "body",
+"html": "주소 검색",
+"len": 5
+},
+"법원별검색": {
+"sec": "body",
+"html": "법원별검색",
+"len": 5
+},
+"사건번호검색": {
+"sec": "body",
+"html": "사건번호검색",
+"len": 6
+},
+"🔎 검색": {
+"sec": "body",
+"html": "🔎 검색",
+"len": 4
+},
+"건축물대장 · 실거래 · 공매 · 경매 진행까지 — 위 메인 박스와 같은 상세 리포트가 나옵니다.": {
+"sec": "body",
+"html": "건축물대장 · 실거래 · 공매 · 경매 진행까지 — <b>위 메인 박스와 같은 상세 리포트</b>가 나옵니다.",
+"len": 54
+},
+"전국 17개 시·도": {
+"sec": "body",
+"html": "전국 17개 시·도",
+"len": 10
+},
+"서울특별시": {
+"sec": "body",
+"html": "서울특별시",
+"len": 5
+},
+"경기도": {
+"sec": "body",
+"html": "경기도",
+"len": 3
+},
+"인천광역시": {
+"sec": "body",
+"html": "인천광역시",
+"len": 5
+},
+"부산광역시": {
+"sec": "body",
+"html": "부산광역시",
+"len": 5
+},
+"대구광역시": {
+"sec": "body",
+"html": "대구광역시",
+"len": 5
+},
+"대전광역시": {
+"sec": "body",
+"html": "대전광역시",
+"len": 5
+},
+"울산광역시": {
+"sec": "body",
+"html": "울산광역시",
+"len": 5
+},
+"세종시": {
+"sec": "body",
+"html": "세종시",
+"len": 3
+},
+"강원도": {
+"sec": "body",
+"html": "강원도",
+"len": 3
+},
+"충청북도": {
+"sec": "body",
+"html": "충청북도",
+"len": 4
+},
+"충청남도": {
+"sec": "body",
+"html": "충청남도",
+"len": 4
+},
+"전라북도": {
+"sec": "body",
+"html": "전라북도",
+"len": 4
+},
+"광주·전남": {
+"sec": "body",
+"html": "광주·전남",
+"len": 5
+},
+"경상북도": {
+"sec": "body",
+"html": "경상북도",
+"len": 4
+},
+"경상남도": {
+"sec": "body",
+"html": "경상남도",
+"len": 4
+},
+"제주도": {
+"sec": "body",
+"html": "제주도",
+"len": 3
+},
+"⚖️ 검색": {
+"sec": "body",
+"html": "⚖️ 검색",
+"len": 5
+},
+"서울 아파트": {
+"sec": "body",
+"html": "서울 아파트",
+"len": 6
+},
+"2회↑ 유찰": {
+"sec": "body",
+"html": "2회↑ 유찰",
+"len": 6
+},
+"인천 부평구": {
+"sec": "body",
+"html": "인천 부평구",
+"len": 6
+},
+"경기 아파트": {
+"sec": "body",
+"html": "경기 아파트",
+"len": 6
+},
+"📍 내 주변 물건 바로 찾기": {
+"sec": "body",
+"html": "📍 내 주변 물건 바로 찾기",
+"len": 15
+},
+"🏢 주변 부동산 중개소 찾기": {
+"sec": "body",
+"html": "🏢 주변 부동산 중개소 찾기",
+"len": 15
+},
+"⚖️ 조회": {
+"sec": "body",
+"html": "⚖️ 조회",
+"len": 5
+},
+"경매검색 전국 60개 법원 열기 →": {
+"sec": "body",
+"html": "<span class=\"ao-qic\"><svg viewbox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m14.5 12.5-8 8a2.12 2.12 0 0 1-3-3l8-8\"></path><path d=\"m16 16 6-6\"></path><path d=\"m8 8 6-6\"></path><path d=\"m9 7 8 8\"></path><path d=\"m21 11-8-8\"></path></svg></span> <b>경매검색</b> <span>전국 60개 법원</span> <em>열기 →</em>",
+"len": 19
+},
+"공매검색 온비드 17시도 열기 →": {
+"sec": "body",
+"html": "<span class=\"ao-qic\"><svg viewbox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"4\" width=\"10.5\" height=\"17\" rx=\"1.6\"></rect><path d=\"M6 8h3.6M6 12h3.6M6 16h3.6\"></path><circle cx=\"16.4\" cy=\"13.6\" r=\"4.1\"></circle><path d=\"m19.4 16.6 2.2 2.2\"></path></svg></span> <b>공매검색</b> <span>온비드 17시도</span> <em>열기 →</em>",
+"len": 18
+},
+"NPL 5사 물건조회 직통 열기 →": {
+"sec": "body",
+"html": "<span class=\"ao-qic\"><svg viewbox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 21h18\"></path><path d=\"M6 21v-7M10 21v-7M14 21v-7M18 21v-7\"></path><path d=\"m12 3 8 5H4z\"></path></svg></span> <b>NPL 5사</b> <span>물건조회 직통</span> <em>열기 →</em>",
+"len": 19
+},
+"추천물건 59저평가 리스트→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3.5v17h18\"></path><path d=\"M17.6 16.6V9.4\"></path><path d=\"M12.4 16.6V4.6\"></path><path d=\"M7.2 16.6v-3.4\"></path></svg></i><span class=\"ai-tx\"><b>추천물건 <span id=\"hubCount\">59</span></b><small>저평가 리스트</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 15
+},
+"주소·5종분석팩트→자동계산→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.8 10.4 9.6 4.4l6.8 6v8.1a1.5 1.5 0 0 1-1.5 1.5H4.3a1.5 1.5 0 0 1-1.5-1.5z\"></path><path d=\"M6.9 20v-4.1h3.6V20\"></path><circle cx=\"17.2\" cy=\"15.4\" r=\"3.5\"></circle><path d=\"m19.7 17.9 2.1 2.1\"></path></svg></i><span class=\"ai-tx\"><b>주소·5종분석</b><small>팩트→자동계산</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 15
+},
+"급매 매칭직거래 연결→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13.4 2.4 4.6 13.6h6l-.8 8 8.8-11.6h-6z\"></path></svg></i><span class=\"ai-tx\"><b>급매 매칭</b><small>직거래 연결</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 12
+},
+"담보·자금4단계 한도→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2.6 19.6 6v6.3c0 4.7-3.2 7.7-7.6 9-4.4-1.3-7.6-4.3-7.6-9V6z\"></path><path d=\"m9 12 2.1 2.2L15.2 10\"></path></svg></i><span class=\"ai-tx\"><b>담보·자금</b><small>4단계 한도</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 12
+},
+"공동투자관심 접수→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.6 20.6v-1.9a3.9 3.9 0 0 0-3.9-3.9H6.6a3.9 3.9 0 0 0-3.9 3.9v1.9\"></path><circle cx=\"9.1\" cy=\"7.4\" r=\"3.6\"></circle><path d=\"M21.3 20.6v-1.9a3.9 3.9 0 0 0-2.9-3.8\"></path><path d=\"M15.6 3.9a3.6 3.6 0 0 1 0 7\"></path></svg></i><span class=\"ai-tx\"><b>공동투자</b><small>관심 접수</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 10
+},
+"RE:NPL ProA4 1장 리포트→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 2.6H6.4a2 2 0 0 0-2 2v14.8a2 2 0 0 0 2 2h11.2a2 2 0 0 0 2-2V8.2z\"></path><path d=\"M14 2.6v5.6h5.6\"></path><path d=\"M8.3 17.4v-3.2M12 17.4v-6.2M15.7 17.4v-4.4\"></path></svg></i><span class=\"ai-tx\"><b>RE:NPL Pro</b><small>A4 1장 리포트</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 20
+},
+"서류·의뢰혼자진행 5종→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 2.6H6.4a2 2 0 0 0-2 2v14.8a2 2 0 0 0 2 2h11.2a2 2 0 0 0 2-2V8.2z\"></path><path d=\"M14 2.6v5.6h5.6\"></path><path d=\"m8.6 15 2.1 2.2 4.1-4.4\"></path></svg></i><span class=\"ai-tx\"><b>서류·의뢰</b><small>혼자진행 5종</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 13
+},
+"아파트 실거래전국·규모별 순위→": {
+"sec": "body",
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 21.4V4.6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16.8\"></path><path d=\"M6 10.6H4.2a2 2 0 0 0-2 2v6.8a2 2 0 0 0 2 2H6\"></path><path d=\"M18 8.6h1.8a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2H18\"></path><path d=\"M9.6 7h3.2M9.6 10.4h3.2M9.6 13.8h3.2M9.6 17.2h3.2\"></path></svg></i><span class=\"ai-tx\"><b>아파트 실거래</b><small>전국·규모별 순위</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>",
+"len": 17
+},
+"🆕 오늘의 NEW 추천 물건 (3건)": {
+"sec": "body",
+"html": "🆕 오늘의 NEW 추천 물건 (<span id=\"hubNewCount\">3</span>건)",
+"len": 20
+},
+"전체 -36.0% · +155.9% 보기 →": {
+"sec": "body",
+"html": "전체 <span id=\"hubDisc\">-36.0%</span> · <span id=\"hubBest\">+155.9%</span> 보기 →",
+"len": 24
+},
+"경기 평택시 비전동 동아동백 103동 102호2025타경42068 · 12/21 3차 · 최저 1억 1,270만 (-46%)": {
+"sec": "body",
+"html": "<b>경기 평택시 비전동 동아동백 103동 102호</b><small>2025타경42068 · 12/21 3차 · 최저 1억 1,270만 (-46%)</small>",
+"len": 69
+},
+"예상 +102.9%": {
+"sec": "body",
+"html": "예상 +102.9%",
+"len": 10
+},
+"경기 용인시 수지구 신봉마을자이2차 207동 1606호2024타경91158 · 12/16 재입찰 · 최저 4억 9,630만 (-30%)": {
+"sec": "body",
+"html": "<b>경기 용인시 수지구 신봉마을자이2차 207동 1606호</b><small>2024타경91158 · 12/16 재입찰 · 최저 4억 9,630만 (-30%)</small>",
+"len": 75
+},
+"예상 +56.4%": {
+"sec": "body",
+"html": "예상 +56.4%",
+"len": 9
+},
+"경기 김포시 걸포동 오스타파라곤 308동 903호2025타경34568 · 12/17 3차 · 최저 4억 670만 (-41%)": {
+"sec": "body",
+"html": "<b>경기 김포시 걸포동 오스타파라곤 308동 903호</b><small>2025타경34568 · 12/17 3차 · 최저 4억 670만 (-41%)</small>",
+"len": 69
+},
+"예상 +87.0%": {
+"sec": "body",
+"html": "예상 +87.0%",
+"len": 9
+},
+"📌 24시 분석 의뢰 · 서류 · 정회원": {
+"sec": "body",
+"html": "📌 24시 분석 의뢰 · 서류 · 정회원",
+"len": 22
+},
+"전체 안내 →": {
+"sec": "body",
+"html": "전체 안내 →",
+"len": 7
+},
+"24시 무인 분석 의뢰사건번호·주소만 접수하면 즉시 접수증 발급": {
+"sec": "body",
+"html": "<b>24시 무인 분석 의뢰</b><small>사건번호·주소만 접수하면 즉시 접수증 발급</small>",
+"len": 35
+},
+"접수하기 →": {
+"sec": "body",
+"html": "접수하기 →",
+"len": 6
+},
+"(경매) 혼자진행 서류 5종입찰표·위임장·공유자우선매수 등 바로 출력": {
+"sec": "body",
+"html": "<b>(경매) 혼자진행 서류 5종</b><small>입찰표·위임장·공유자우선매수 등 바로 출력</small>",
+"len": 38
+},
+"서류 열기 →": {
+"sec": "body",
+"html": "서류 열기 →",
+"len": 7
+},
+"얼리버드 정회원 (월 19,000원)전국 실시간 조회 · A4 1장 리포트 무제한": {
+"sec": "body",
+"html": "<b>얼리버드 정회원 (월 19,000원)</b><small>전국 실시간 조회 · A4 1장 리포트 무제한</small>",
+"len": 45
+},
+"가입 안내 →": {
+"sec": "body",
+"html": "가입 안내 →",
+"len": 7
+},
+"🏕️ 주말 임장 필수 앱": {
+"sec": "body",
+"html": "🏕️ 주말 임장 필수 앱",
+"len": 13
+},
+"주말 임장 필수 앱 · 휴대폰 홈 화면에 바로 설치": {
+"sec": "body",
+"html": "주말 임장 필수 앱 · 휴대폰 홈 화면에 바로 설치",
+"len": 28
+},
+"주소만 넣으면 현장 지도·실거래·권리 즉시 조회 (30% 맛보기 후 정회원 무제한)": {
+"sec": "body",
+"html": "주소만 넣으면 <b>현장 지도·실거래·권리 즉시 조회</b> <span class=\"hl\">(30% 맛보기 후 정회원 무제한)</span>",
+"len": 46
+},
+"안드로이드아이폰PC현장에서 바로 조회": {
+"sec": "body",
+"html": "<span>안드로이드</span><span>아이폰</span><span>PC</span><span>현장에서 바로 조회</span>",
+"len": 20
+},
+"📲 앱 설치하기": {
+"sec": "body",
+"html": "📲 앱 설치하기",
+"len": 8
+},
+"📤 카톡·링크 보내기": {
+"sec": "body",
+"html": "📤 카톡·링크 보내기",
+"len": 11
+},
+"🖼️ 아이콘 다운": {
+"sec": "body",
+"html": "🖼️ 아이콘 다운",
+"len": 9
+},
+"▶ 플레이 스토어 준비 중": {
+"sec": "body",
+"html": "▶ 플레이 스토어 준비 중",
+"len": 14
+},
+"✓ 대법원·경매마당 전국 60개 법원 ✓ 한국자산관리공사 온비드 공매 ✓ 국토교통부 실거래가·건축물대장 ✓ 행정안전부 도로명주소 공식 API": {
+"sec": "body",
+"html": "<span><b>✓</b> 대법원·경매마당 전국 60개 법원</span> <span><b>✓</b> 한국자산관리공사 온비드 공매</span> <span><b>✓</b> 국토교통부 실거래가·건축물대장</span> <span><b>✓</b> 행정안전부 도로명주소 공식 API</span>",
+"len": 78
+},
+"※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 추정치이며, 법률 대리·중개·투자자문이 아닙니다.": {
+"sec": "body",
+"html": "※ 모든 수치는 법원 매각공고·국토부 실거래가·건축물대장을 바탕으로 한 <b>추정치</b>이며, 법률 대리·중개·투자자문이 아닙니다.",
+"len": 67
+},
+"대법원 법원경매정보 · 실시간": {
+"sec": "body",
+"html": "<i></i>대법원 법원경매정보 · 실시간",
+"len": 16
+},
+"⚖️ 전국 법원경매 실시간 조회 17개 시·도 · 60개 법원": {
+"sec": "body",
+"html": "⚖️ 전국 법원경매 <em>실시간 조회</em> <span class=\"hl\" style=\"margin-left:8px\">17개 시·도 · 60개 법원</span>",
+"len": 34
+},
+"전국60개 법원": {
+"sec": "body",
+"html": "<b>전국</b><span>60개 법원</span>",
+"len": 8
+},
+"실시간법원경매정보": {
+"sec": "body",
+"html": "<b>실시간</b><span>법원경매정보</span>",
+"len": 9
+},
+"30분캐시 갱신": {
+"sec": "body",
+"html": "<b>30분</b><span>캐시 갱신</span>",
+"len": 8
+},
+"공개목록 조회": {
+"sec": "body",
+"html": "<b>공개</b><span>목록 조회</span>",
+"len": 7
+},
+"※ 감정가·최저가·유찰 횟수·매각기일은 대법원 법원경매정보를 정리한 경매마당 자료입니다. 기일 전 변경·취하가 있으니 입찰 전 법원 공고로 다시 확인하세요. 권리분석·경매배당 계산은 RE:NPL Pro에서 이어집니다.": {
+"sec": "body",
+"html": "※ 감정가·최저가·유찰 횟수·매각기일은 대법원 법원경매정보를 정리한 <b>경매마당</b> 자료입니다. 기일 전 변경·취하가 있으니 입찰 전 법원 공고로 다시 확인하세요. 권리분석·경매배당 계산은 <b>RE:NPL Pro</b>에서 이어집니다.",
+"len": 121
+},
+"NPL 담보물건 직통": {
+"sec": "body",
+"html": "<i></i>NPL 담보물건 직통",
+"len": 11
+},
+"🏦 NPL 5대 회사 물건 조회": {
+"sec": "body",
+"html": "🏦 NPL 5대 회사 <em>물건 조회</em>",
+"len": 17
+},
+"5개사자산관리회사": {
+"sec": "body",
+"html": "<b>5개사</b><span>자산관리회사</span>",
+"len": 9
+},
+"직통물건 조회 페이지": {
+"sec": "body",
+"html": "<b>직통</b><span>물건 조회 페이지</span>",
+"len": 11
+},
+"감정가목록 공개": {
+"sec": "body",
+"html": "<b>감정가</b><span>목록 공개</span>",
+"len": 8
+},
+"24/7언제든 조회": {
+"sec": "body",
+"html": "<b>24/7</b><span>언제든 조회</span>",
+"len": 10
+},
+"법원·국토부 공개 자료로 계산한 분석 리포트": {
+"sec": "body",
+"html": "<i></i>법원·국토부 공개 자료로 계산한 분석 리포트",
+"len": 24
+},
+"전국 저평가 경매 · 공매 · 급매 · 권리분석 24시 포털": {
+"sec": "body",
+"html": "전국 저평가 <em>경매 · 공매 · 급매</em> · 권리분석 <span class=\"hl\">24시 포털</span>",
+"len": 33
+},
+"59오늘의 핵심 추천": {
+"sec": "body",
+"html": "<b id=\"stCount\">59</b><span>오늘의 핵심 추천</span>",
+"len": 11
+},
+"-36.0%평균 시세 할인": {
+"sec": "body",
+"html": "<b class=\"red\" id=\"stDisc\">-36.0%</b><span>평균 시세 할인</span>",
+"len": 14
+},
+"+155.9%최고 예상 수익률": {
+"sec": "body",
+"html": "<b class=\"green\" id=\"stBest\">+155.9%</b><span>최고 예상 수익률</span>",
+"len": 16
+},
+"24/7무인 접수·즉시 발급": {
+"sec": "body",
+"html": "<b>24/7</b><span>무인 접수·즉시 발급</span>",
+"len": 15
+},
+"전체": {
+"sec": "body",
+"html": "전체",
+"len": 2
+},
+"서울": {
+"sec": "body",
+"html": "서울",
+"len": 2
+},
+"인천": {
+"sec": "body",
+"html": "인천",
+"len": 2
+},
+"경기": {
+"sec": "body",
+"html": "경기",
+"len": 2
+},
+"충청·강원": {
+"sec": "body",
+"html": "충청·강원",
+"len": 5
+},
+"영남": {
+"sec": "body",
+"html": "영남",
+"len": 2
+},
+"호남·제주": {
+"sec": "body",
+"html": "호남·제주",
+"len": 5
+},
+"경매": {
+"sec": "body",
+"html": "경매",
+"len": 2
+},
+"급매": {
+"sec": "body",
+"html": "급매",
+"len": 2
+},
+"예산": {
+"sec": "body",
+"html": "예산",
+"len": 2
+},
+"1억 이하": {
+"sec": "body",
+"html": "1억 이하",
+"len": 5
+},
+"1~2억": {
+"sec": "body",
+"html": "1~2억",
+"len": 4
+},
+"2~3억": {
+"sec": "body",
+"html": "2~3억",
+"len": 4
+},
+"3억 이상": {
+"sec": "body",
+"html": "3억 이상",
+"len": 5
+},
+"검색": {
+"sec": "body",
+"html": "검색",
+"len": 2
+},
+"전국 지원 · 오늘의 핵심 추천 59건 · 평균 할인 36.0%": {
+"sec": "body",
+"html": "전국 지원 · 오늘의 핵심 추천 <b>59</b>건 · 평균 할인 <b>36.0%</b>",
+"len": 35
+},
+"정렬": {
+"sec": "body",
+"html": "정렬",
+"len": 2
+},
+"추천순": {
+"sec": "body",
+"html": "추천순",
+"len": 3
+},
+"📍 가까운 순": {
+"sec": "body",
+"html": "📍 가까운 순",
+"len": 7
+},
+"실투자금 낮은 순": {
+"sec": "body",
+"html": "실투자금 낮은 순",
+"len": 9
+},
+"할인율 높은 순": {
+"sec": "body",
+"html": "할인율 높은 순",
+"len": 8
+},
+"수익률 높은 순": {
+"sec": "body",
+"html": "수익률 높은 순",
+"len": 8
+},
+"입찰 임박순": {
+"sec": "body",
+"html": "입찰 임박순",
+"len": 6
+},
+"🏛️ 온비드 공매 실시간": {
+"sec": "body",
+"html": "🏛️ 온비드 공매 실시간",
+"len": 13
+},
+"조건 저장하고 알림 받기 →": {
+"sec": "body",
+"html": "조건 저장하고 알림 받기 →",
+"len": 15
+},
+"🔍싼물건 찾기시세 대비 28%↑ 할인": {
+"sec": "body",
+"html": "<span class=\"qa-ic\">🔍</span><span><b>싼물건 찾기</b><span>시세 대비 28%↑ 할인</span></span>",
+"len": 20
+},
+"🛡️권리분석인수 권리 0원 확인": {
+"sec": "body",
+"html": "<span class=\"qa-ic\">🛡️</span><span><b>권리분석</b><span>인수 권리 0원 확인</span></span>",
+"len": 17
+},
+"⚖️경매 리포트샘플 즉시 열람": {
+"sec": "body",
+"html": "<span class=\"qa-ic\">⚖️</span><span><b>경매 리포트</b><span>샘플 즉시 열람</span></span>",
+"len": 16
+},
+"📄필수서류 5종작성·인쇄·저장": {
+"sec": "body",
+"html": "<span class=\"qa-ic\">📄</span><span><b>필수서류 5종</b><span>작성·인쇄·저장</span></span>",
+"len": 16
+},
+"추천 물건2026-12-14 조회 · 전국 지원 (17개 시·도 실시간) · 오늘의 핵심 추천 59건": {
+"sec": "body",
+"html": "<b>추천 물건</b><span id=\"plMeta\">2026-12-14 조회 · 전국 지원 (17개 시·도 실시간) · 오늘의 핵심 추천 59건</span>",
+"len": 56
+},
+"📍 내 위치 주변 매물 보기": {
+"sec": "body",
+"html": "📍 내 위치 주변 매물 보기",
+"len": 15
+},
+"🏢 내 주변 부동산중개소": {
+"sec": "body",
+"html": "🏢 내 주변 부동산중개소",
+"len": 13
+},
+"가까운 순 정렬 · 주변 중개소 지도 · 이 지역 실거래 조회": {
+"sec": "body",
+"html": "가까운 순 정렬 · 주변 중개소 지도 · 이 지역 실거래 조회",
+"len": 34
+},
+"감정가 → 최저가실투자금 → 수익률": {
+"sec": "body",
+"html": "<span class=\"lg-red\">감정가 → 최저가</span><span class=\"lg-green\">실투자금 → 수익률</span>",
+"len": 19
+},
+"순번": {
+"sec": "body",
+"html": "순번",
+"len": 2
+},
+"지역 · 사건": {
+"sec": "body",
+"html": "지역 · 사건",
+"len": 7
+},
+"물건 · 주소": {
+"sec": "body",
+"html": "물건 · 주소",
+"len": 7
+},
+"감정가 → 최저가": {
+"sec": "body",
+"html": "감정가 → 최저가",
+"len": 9
+},
+"실투자금 · 수익률": {
+"sec": "body",
+"html": "실투자금 · 수익률",
+"len": 10
+},
+"바로가기": {
+"sec": "body",
+"html": "바로가기",
+"len": 4
+},
+"추천 물건을 불러오는 중입니다…오늘의 핵심 추천 59건을 화면에 올리고 있습니다. 잠시만 기다려 주세요.": {
+"sec": "body",
+"html": "<b>추천 물건을 불러오는 중입니다…</b><span>오늘의 핵심 추천 59건을 화면에 올리고 있습니다. 잠시만 기다려 주세요.</span><span class=\"pl-load-bar\"><i></i></span>",
+"len": 58
+},
+"조건에 맞는 물건이 없습니다.": {
+"sec": "body",
+"html": "조건에 맞는 물건이 없습니다.",
+"len": 16
+},
+"지역·유형·예산을 바꾸시거나, 원하는 조건을 접수해 주시면 다음 스캔에서 찾아드립니다.": {
+"sec": "body",
+"html": "지역·유형·예산을 바꾸시거나, 원하는 조건을 접수해 주시면 다음 스캔에서 찾아드립니다.",
+"len": 48
+},
+"이 조건으로 물건 요청하기": {
+"sec": "body",
+"html": "이 조건으로 물건 요청하기",
+"len": 14
+},
+"법원 매각공고 · 국토부 실거래가 · 등기부 공적장부 · 자체 추정모델 v1.2 ※ 수익률은 최저가 · LTV 60% · 연 4.5% · 보유 8개월 가정의 추정치입니다": {
+"sec": "body",
+"html": "<span>법원 매각공고 · 국토부 실거래가 · 등기부 공적장부 · 자체 추정모델 v1.2</span> <span>※ 수익률은 최저가 · LTV 60% · 연 4.5% · 보유 8개월 가정의 추정치입니다</span>",
+"len": 94
+},
+"🔥 급매물 등록 · 투자자 매칭": {
+"sec": "body",
+"html": "🔥 급매물 등록 · 투자자 매칭",
+"len": 17
+},
+"급하게 내놓으실 물건, 현금 있는 투자자에게 바로 보여 드립니다": {
+"sec": "body",
+"html": "급하게 내놓으실 물건, <em>현금 있는 투자자</em>에게 바로 보여 드립니다",
+"len": 35
+},
+"파시는 분은 희망 가격만 적어 올리시면 되고, 사시는 분은 지역 버튼으로 급매만 골라 보시면 됩니다. 중간에서 값을 올리는 단계 없이 파는 사람과 사는 사람을 그대로 연결합니다.": {
+"sec": "body",
+"html": "파시는 분은 <b>희망 가격</b>만 적어 올리시면 되고, 사시는 분은 <b>지역 버튼</b>으로 급매만 골라 보시면 됩니다. 중간에서 값을 올리는 단계 없이 <b>파는 사람과 사는 사람을 그대로 연결</b>합니다.",
+"len": 99
+},
+"부산·영남": {
+"sec": "body",
+"html": "부산·영남",
+"len": 5
+},
+"대전·충청": {
+"sec": "body",
+"html": "대전·충청",
+"len": 5
+},
+"광주·호남": {
+"sec": "body",
+"html": "광주·호남",
+"len": 5
+},
+"강원·제주": {
+"sec": "body",
+"html": "강원·제주",
+"len": 5
+},
+"등록 0건": {
+"sec": "body",
+"html": "등록 <b>0</b>건",
+"len": 5
+},
+"+ 내 급매물 30초 등록하기": {
+"sec": "body",
+"html": "+ 내 급매물 30초 등록하기",
+"len": 16
+},
+"급매물 등록 30초": {
+"sec": "body",
+"html": "급매물 등록 <span>30초</span>",
+"len": 10
+},
+"물건 종류 *": {
+"sec": "body",
+"html": "물건 종류 <i>*</i>",
+"len": 7
+},
+"고르세요": {
+"sec": "body",
+"html": "고르세요",
+"len": 4
+},
+"아파트": {
+"sec": "body",
+"html": "아파트",
+"len": 3
+},
+"빌라·다세대": {
+"sec": "body",
+"html": "빌라·다세대",
+"len": 6
+},
+"상가": {
+"sec": "body",
+"html": "상가",
+"len": 2
+},
+"토지": {
+"sec": "body",
+"html": "토지",
+"len": 2
+},
+"건물·빌딩": {
+"sec": "body",
+"html": "건물·빌딩",
+"len": 5
+},
+"오피스텔": {
+"sec": "body",
+"html": "오피스텔",
+"len": 4
+},
+"기타": {
+"sec": "body",
+"html": "기타",
+"len": 2
+},
+"물건 종류를 골라 주세요.": {
+"sec": "body",
+"html": "물건 종류를 골라 주세요.",
+"len": 14
+},
+"지역 *": {
+"sec": "body",
+"html": "지역 <i>*</i>",
+"len": 4
+},
+"지역을 골라 주세요.": {
+"sec": "body",
+"html": "지역을 골라 주세요.",
+"len": 11
+},
+"소재지 *": {
+"sec": "body",
+"html": "소재지 <i>*</i>",
+"len": 5
+},
+"주소를 동·번지까지 적어 주세요.": {
+"sec": "body",
+"html": "주소를 동·번지까지 적어 주세요.",
+"len": 18
+},
+"희망 급매가 (원) *": {
+"sec": "body",
+"html": "희망 급매가 (원) <i>*</i>",
+"len": 12
+},
+"숫자만 넣으세요.": {
+"sec": "body",
+"html": "숫자만 넣으세요.",
+"len": 9
+},
+"희망 가격을 숫자로 넣어 주세요.": {
+"sec": "body",
+"html": "희망 가격을 숫자로 넣어 주세요.",
+"len": 18
+},
+"지금 시세 (원)": {
+"sec": "body",
+"html": "지금 시세 (원)",
+"len": 9
+},
+"모르시면 비워 두세요.": {
+"sec": "body",
+"html": "모르시면 비워 두세요.",
+"len": 12
+},
+"올리시는 분 *": {
+"sec": "body",
+"html": "올리시는 분 <i>*</i>",
+"len": 8
+},
+"매도인(소유자)": {
+"sec": "body",
+"html": "매도인(소유자)",
+"len": 8
+},
+"중개사(공인중개사)": {
+"sec": "body",
+"html": "중개사(공인중개사)",
+"len": 10
+},
+"대리인": {
+"sec": "body",
+"html": "대리인",
+"len": 3
+},
+"연락처 *": {
+"sec": "body",
+"html": "연락처 <i>*</i>",
+"len": 5
+},
+"연락 받으실 번호를 넣어 주세요.": {
+"sec": "body",
+"html": "연락 받으실 번호를 넣어 주세요.",
+"len": 18
+},
+"한 줄 설명 (선택)": {
+"sec": "body",
+"html": "한 줄 설명 (선택)",
+"len": 11
+},
+"📋 1초 공식 접수 · 급매물 등록하기": {
+"sec": "body",
+"html": "📋 1초 공식 접수 · 급매물 등록하기",
+"len": 21
+},
+"등록하면 이 보드에 바로 뜹니다. 접수하면 공식 접수번호가 바로 발급되고 담당자 접수함에 들어갑니다. 담당자가 확인해 전국 게시판·구독자에게도 알립니다.": {
+"sec": "body",
+"html": "등록하면 <b>이 보드에 바로</b> 뜹니다. 접수하면 <b>공식 접수번호</b>가 바로 발급되고 담당자 접수함에 들어갑니다. 담당자가 확인해 전국 게시판·구독자에게도 알립니다.",
+"len": 85
+},
+"✅ 접수되었습니다": {
+"sec": "body",
+"html": "✅ 접수되었습니다 <span id=\"bqRcptId\"></span>",
+"len": 9
+},
+"📋 접수 내용 복사": {
+"sec": "body",
+"html": "📋 접수 내용 복사",
+"len": 10
+},
+"📋 공식 접수증 보기": {
+"sec": "body",
+"html": "📋 공식 접수증 보기",
+"len": 11
+},
+"✉️ 메일로 보내기": {
+"sec": "body",
+"html": "✉️ 메일로 보내기",
+"len": 10
+},
+"[꼭 읽어 주세요] LLANO는 매도인·제휴 중개사와 투자자를 연결하는 정보 게시판이며, 성사 조건부 중개수수료(복비)를 받지 않습니다. 실제 계약은 당사자 직거래 또는 정식 등록된 제휴 공인중개사를 통해 진행됩니다. 표시된 가격·시세는 올리신 분이 적은 내용이며, LLANO가 확인·보증하는 값이 아닙니다. 계약 전 등기부·건축물대장·세금·대출 조건을 반드시 직접 확인하세요.": {
+"sec": "body",
+"html": "<b>[꼭 읽어 주세요]</b> LLANO는 매도인·제휴 중개사와 투자자를 연결하는 <b>정보 게시판</b>이며, <b>성사 조건부 중개수수료(복비)를 받지 않습니다.</b> 실제 계약은 당사자 직거래 또는 정식 등록된 제휴 공인중개사를 통해 진행됩니다. 표시된 가격·시세는 올리신 분이 적은 내용이며, LLANO가 확인·보증하는 값이 아닙니다. 계약 전 등기부·건축물대장·세금·대출 조건을 반드시 직접 확인하세요.",
+"len": 211
+},
+"💰 담보 한도 · 자금 연결": {
+"sec": "body",
+"html": "💰 담보 한도 · 자금 연결",
+"len": 15
+},
+"내 부동산으로 얼마까지 빌릴 수 있나 — 1초 진단": {
+"sec": "body",
+"html": "내 부동산으로 <em>얼마까지 빌릴 수 있나</em> — 1초 진단",
+"len": 28
+},
+"주소를 넣으면 국토부 실거래로 시세를 자동으로 채우고, 선순위 대출·임차보증금과 함께 1금융 · 2금융 · 단기 브릿지 · 개인 사채 네 가지 한도와 기준 LTV·금리·월 이자를 한눈에 비교해 드립니다.": {
+"sec": "body",
+"html": "<b>주소</b>를 넣으면 국토부 실거래로 시세를 자동으로 채우고, <b>선순위 대출·임차보증금</b>과 함께 <b>1금융 · 2금융 · 단기 브릿지 · 개인 사채</b> 네 가지 한도와 기준 LTV·금리·월 이자를 한눈에 비교해 드립니다.",
+"len": 113
+},
+"① 내 부동산 정보 넣기 계산은 즉시": {
+"sec": "body",
+"html": "① 내 부동산 정보 넣기 <span>계산은 즉시</span>",
+"len": 20
+},
+"주소만 넣으면 시세를 자동으로 채웁니다": {
+"sec": "body",
+"html": "주소만 넣으면 시세를 자동으로 채웁니다",
+"len": 21
+},
+"🔎 시세 불러오기": {
+"sec": "body",
+"html": "🔎 시세 불러오기",
+"len": 9
+},
+"국토부 실거래(같은 지번·같은 평형) 중위 시세를 담보 시세 칸에 넣고, 바로 아래 1금융·2금융·단기 한도와 월 이자까지 다시 계산합니다.": {
+"sec": "body",
+"html": "국토부 실거래(같은 지번·같은 평형) 중위 시세를 <b>담보 시세</b> 칸에 넣고, 바로 아래 1금융·2금융·단기 한도와 월 이자까지 다시 계산합니다.",
+"len": 78
+},
+"부동산 종류": {
+"sec": "body",
+"html": "부동산 종류",
+"len": 6
+},
+"아파트·주택": {
+"sec": "body",
+"html": "아파트·주택",
+"len": 6
+},
+"상가·빌딩": {
+"sec": "body",
+"html": "상가·빌딩",
+"len": 5
+},
+"추정 시세 (원)": {
+"sec": "body",
+"html": "추정 시세 (원)",
+"len": 9
+},
+"요즘 시세 또는 감정가": {
+"sec": "body",
+"html": "요즘 시세 또는 감정가",
+"len": 12
+},
+"기존 선순위 대출 (원)": {
+"sec": "body",
+"html": "기존 선순위 대출 (원)",
+"len": 13
+},
+"이미 잡혀 있는 근저당·대출": {
+"sec": "body",
+"html": "이미 잡혀 있는 근저당·대출",
+"len": 15
+},
+"임차보증금 (원)": {
+"sec": "body",
+"html": "임차보증금 (원)",
+"len": 9
+},
+"세입자 보증금 합계": {
+"sec": "body",
+"html": "세입자 보증금 합계",
+"len": 10
+},
+"필요 자금 (원)": {
+"sec": "body",
+"html": "필요 자금 (원)",
+"len": 9
+},
+"빌리고 싶은 금액 — 넣으면 한도와 비교해 드립니다": {
+"sec": "body",
+"html": "빌리고 싶은 금액 — 넣으면 한도와 비교해 드립니다",
+"len": 28
+},
+"희망 기간": {
+"sec": "body",
+"html": "희망 기간",
+"len": 5
+},
+"3개월": {
+"sec": "body",
+"html": "3개월",
+"len": 3
+},
+"6개월": {
+"sec": "body",
+"html": "6개월",
+"len": 3
+},
+"1년": {
+"sec": "body",
+"html": "1년",
+"len": 2
+},
+"2년": {
+"sec": "body",
+"html": "2년",
+"len": 2
+},
+"3년 이상": {
+"sec": "body",
+"html": "3년 이상",
+"len": 5
+},
+"단기 브릿지는 보통 6~12개월입니다": {
+"sec": "body",
+"html": "단기 브릿지는 보통 6~12개월입니다",
+"len": 20
+},
+"주소나 시세를 넣으시면 1금융·2금융·단기 브릿지·개인 사채 한도가 바로 계산됩니다. 숫자는 참고용 예상치입니다.": {
+"sec": "body",
+"html": "주소나 시세를 넣으시면 <b>1금융·2금융·단기 브릿지·개인 사채</b> 한도가 바로 계산됩니다. 숫자는 참고용 예상치입니다.",
+"len": 63
+},
+"📋 담보 자금 검토 요청 올리기": {
+"sec": "body",
+"html": "📋 담보 자금 검토 요청 올리기",
+"len": 17
+},
+"계산된 시세·선순위·가용 여력·LTV·필요 금액·예상 한도가 한 장 요약 카드로 접수됩니다. 실제 자금 연결은 제휴 금융기관·법무 검토 후 안내드립니다.": {
+"sec": "body",
+"html": "계산된 <b>시세·선순위·가용 여력·LTV·필요 금액·예상 한도</b>가 한 장 요약 카드로 접수됩니다. 실제 자금 연결은 <b>제휴 금융기관·법무 검토 후</b> 안내드립니다.",
+"len": 85
+},
+"📋 담보 여력 사전 조회 · 심사 접수 현황 검토자 확인용 0": {
+"sec": "body",
+"html": "📋 담보 여력 사전 조회 · 심사 접수 현황 <span class=\"bl-reqs-tag\">검토자 확인용</span> <b id=\"blReqsN\">0</b>",
+"len": 34
+},
+"주소는 동 단위로만 표시하고 연락처는 가운데를 가립니다. 투자 모집·권유가 아니라 비공개 자금 심사 참고자료입니다.": {
+"sec": "body",
+"html": "주소는 <b>동 단위</b>로만 표시하고 연락처는 가운데를 가립니다. 투자 모집·권유가 아니라 <b>비공개 자금 심사 참고자료</b>입니다.",
+"len": 64
+},
+"② 담보 자금 심사 · 상담 접수 진단 결과 그대로 담김": {
+"sec": "body",
+"html": "② 담보 자금 심사 · 상담 접수 <span>진단 결과 그대로 담김</span>",
+"len": 31
+},
+"이름 *": {
+"sec": "body",
+"html": "이름 <i>*</i>",
+"len": 4
+},
+"이름을 넣어 주세요.": {
+"sec": "body",
+"html": "이름을 넣어 주세요.",
+"len": 11
+},
+"연락처를 넣어 주세요.": {
+"sec": "body",
+"html": "연락처를 넣어 주세요.",
+"len": 12
+},
+"필요한 금액 (원)": {
+"sec": "body",
+"html": "필요한 금액 (원)",
+"len": 10
+},
+"진단 결과의 최대 한도로 채워집니다.": {
+"sec": "body",
+"html": "진단 결과의 최대 한도로 채워집니다.",
+"len": 20
+},
+"필요한 시기": {
+"sec": "body",
+"html": "필요한 시기",
+"len": 6
+},
+"1개월 안": {
+"sec": "body",
+"html": "1개월 안",
+"len": 5
+},
+"3개월 안": {
+"sec": "body",
+"html": "3개월 안",
+"len": 5
+},
+"6개월 안": {
+"sec": "body",
+"html": "6개월 안",
+"len": 5
+},
+"1년 안": {
+"sec": "body",
+"html": "1년 안",
+"len": 4
+},
+"지금 당장": {
+"sec": "body",
+"html": "지금 당장",
+"len": 5
+},
+"아직 미정": {
+"sec": "body",
+"html": "아직 미정",
+"len": 5
+},
+"상담 메모 (선택)": {
+"sec": "body",
+"html": "상담 메모 (선택)",
+"len": 10
+},
+"📋 1초 공식 접수 · 자금 상담 신청": {
+"sec": "body",
+"html": "📋 1초 공식 접수 · 자금 상담 신청",
+"len": 21
+},
+"접수 내용은 진단하신 시세·선순위·보증금·필요 금액·가용 여력·LTV·예상 한도까지 함께 담겨 공식 접수번호가 바로 발급됩니다. 담당자가 제휴 금융기관 조건과 비교해 연락드립니다.": {
+"sec": "body",
+"html": "접수 내용은 <b>진단하신 시세·선순위·보증금·필요 금액·가용 여력·LTV·예상 한도</b>까지 함께 담겨 <b>공식 접수번호</b>가 바로 발급됩니다. 담당자가 제휴 금융기관 조건과 비교해 연락드립니다.",
+"len": 100
+},
+"✅ 상담 접수되었습니다": {
+"sec": "body",
+"html": "✅ 상담 접수되었습니다 <span id=\"blRcptId\"></span>",
+"len": 12
+},
+"담보 여력 사전 조회 및 비공개 자금 심사 접수 — 실제 연결은 제휴 금융기관·법무 검토 후 안내합니다. 본 화면의 금액·금리는 참고용 예상치이며, LLANO는 대출을 직접 실행하거나 개인 간 금전대차를 중개하지 않고 금리·한도를 확정하지 않습니다. 원금보장·수익보장·투자 모집·권유가 아닙니다. 실제 한도는 소득·신용점수·담보 감정·규제지역·주택 수에 따라 달라지고, 개인 사채(대부업)는 법정 최고금리(연 20%) 상한 안에서만 이용할 수 있는 최후 수단입니다.": {
+"sec": "body",
+"html": "<b>담보 여력 사전 조회 및 비공개 자금 심사 접수</b> — 실제 연결은 제휴 금융기관·법무 검토 후 안내합니다. 본 화면의 금액·금리는 참고용 예상치이며, LLANO는 대출을 직접 실행하거나 개인 간 금전대차를 중개하지 않고 금리·한도를 확정하지 않습니다. <b>원금보장·수익보장·투자 모집·권유가 아닙니다.</b> 실제 한도는 소득·신용점수·담보 감정·규제지역·주택 수에 따라 달라지고, 개인 사채(대부업)는 법정 최고금리(연 20%) 상한 안에서만 이용할 수 있는 <b>최후 수단</b>입니다.",
+"len": 260
+},
+"🤝 공동투자 관심 접수": {
+"sec": "body",
+"html": "🤝 공동투자 관심 접수",
+"len": 12
+},
+"혼자 사기엔 큰 물건, 관심 있는 분들끼리 모아 봅니다": {
+"sec": "body",
+"html": "혼자 사기엔 큰 물건, <em>관심 있는 분들끼리</em> 모아 봅니다",
+"len": 30
+},
+"지금은 돈을 받지 않고, 관심만 접수합니다. 어떤 지역·어떤 물건에 사람이 몰리는지 확인한 뒤, 조건이 맞는 소수 파트너와 법무 검토를 거친 계약으로만 진행합니다.": {
+"sec": "body",
+"html": "지금은 <b>돈을 받지 않고, 관심만 접수</b>합니다. 어떤 지역·어떤 물건에 사람이 몰리는지 확인한 뒤, 조건이 맞는 소수 파트너와 <b>법무 검토를 거친 계약</b>으로만 진행합니다.",
+"len": 91
+},
+"사전 의향 접수 1분": {
+"sec": "body",
+"html": "사전 의향 접수 <span>1분</span>",
+"len": 11
+},
+"관심 있는 투자 유형 * (여러 개 고르셔도 됩니다)": {
+"sec": "body",
+"html": "관심 있는 투자 유형 <i>*</i> <span style=\"font-weight:700;color:#475569;font-size:13.5px\">(여러 개 고르셔도 됩니다)</span>",
+"len": 29
+},
+"전국 아파트 경매": {
+"sec": "body",
+"html": "전국 아파트 경매",
+"len": 9
+},
+"NPL 채권": {
+"sec": "body",
+"html": "NPL 채권",
+"len": 6
+},
+"꼬마빌딩·상가": {
+"sec": "body",
+"html": "꼬마빌딩·상가",
+"len": 7
+},
+"토지·개발": {
+"sec": "body",
+"html": "토지·개발",
+"len": 5
+},
+"공매 물건": {
+"sec": "body",
+"html": "공매 물건",
+"len": 5
+},
+"관심 유형을 하나 이상 골라 주세요.": {
+"sec": "body",
+"html": "관심 유형을 하나 이상 골라 주세요.",
+"len": 20
+},
+"관심 지역": {
+"sec": "body",
+"html": "관심 지역",
+"len": 5
+},
+"전국": {
+"sec": "body",
+"html": "전국",
+"len": 2
+},
+"참여 희망 금액대 *": {
+"sec": "body",
+"html": "참여 희망 금액대 <i>*</i>",
+"len": 11
+},
+"1,000만 ~ 3,000만원": {
+"sec": "body",
+"html": "1,000만 ~ 3,000만원",
+"len": 16
+},
+"3,000만 ~ 5,000만원": {
+"sec": "body",
+"html": "3,000만 ~ 5,000만원",
+"len": 16
+},
+"5,000만 ~ 1억원": {
+"sec": "body",
+"html": "5,000만 ~ 1억원",
+"len": 12
+},
+"1억 ~ 3억원": {
+"sec": "body",
+"html": "1억 ~ 3억원",
+"len": 8
+},
+"3억원 이상": {
+"sec": "body",
+"html": "3억원 이상",
+"len": 6
+},
+"금액대를 골라 주세요.": {
+"sec": "body",
+"html": "금액대를 골라 주세요.",
+"len": 12
+},
+"하고 싶은 말 (선택)": {
+"sec": "body",
+"html": "하고 싶은 말 (선택)",
+"len": 12
+},
+"📋 1초 공식 접수 · 관심 의향 등록": {
+"sec": "body",
+"html": "📋 1초 공식 접수 · 관심 의향 등록",
+"len": 21
+},
+"접수 즉시 공식 접수번호가 발급되고 담당자 접수함에 들어갑니다. 담당자가 순서대로 연락드립니다.": {
+"sec": "body",
+"html": "접수 즉시 <b>공식 접수번호</b>가 발급되고 담당자 접수함에 들어갑니다. 담당자가 순서대로 연락드립니다.",
+"len": 53
+},
+"✅ 의향 접수되었습니다": {
+"sec": "body",
+"html": "✅ 의향 접수되었습니다 <span id=\"bcRcptId\"></span>",
+"len": 12
+},
+"본 보드는 불특정 다수에게 직접 입금·청약을 받거나 원금·확정 수익을 보장하지 않습니다. 사전 관심 의향만 접수하며, 실제 공동투자는 소수 파트너 간 별도 법무 검토 계약 또는 인가된 제휴 플랫폼을 통해 진행됩니다. 투자 권유·수익 보장이 아니며, 원금 손실 가능성이 있습니다.": {
+"sec": "body",
+"html": "본 보드는 <b>불특정 다수에게 직접 입금·청약을 받거나 원금·확정 수익을 보장하지 않습니다.</b> 사전 관심 의향만 접수하며, 실제 공동투자는 소수 파트너 간 별도 법무 검토 계약 또는 인가된 제휴 플랫폼을 통해 진행됩니다. 투자 권유·수익 보장이 아니며, 원금 손실 가능성이 있습니다.",
+"len": 155
+},
+"이렇게 진행합니다 돈은 마지막에": {
+"sec": "body",
+"html": "이렇게 진행합니다 <span>돈은 마지막에</span>",
+"len": 17
+},
+"1관심만 남깁니다어떤 지역·물건·금액대에 관심이 있는지만 받습니다. 이 단계에서 돈은 한 푼도 오가지 않습니다.": {
+"sec": "body",
+"html": "<span class=\"bc-num\">1</span><span><b>관심만 남깁니다</b>어떤 지역·물건·금액대에 관심이 있는지만 받습니다. 이 단계에서 돈은 한 푼도 오가지 않습니다.</span>",
+"len": 62
+},
+"2사람이 모이면 물건을 공개합니다같은 물건에 관심이 모이면 실제 권리분석·등기부·감정가를 공개합니다.": {
+"sec": "body",
+"html": "<span class=\"bc-num\">2</span><span><b>사람이 모이면 물건을 공개합니다</b>같은 물건에 관심이 모이면 실제 권리분석·등기부·감정가를 공개합니다.</span>",
+"len": 56
+},
+"3법무 검토 후 계약지분·배당·손실 부담을 문서로 정하고, 변호사·법무사 검토를 거쳐 소수 파트너끼리 계약합니다.": {
+"sec": "body",
+"html": "<span class=\"bc-num\">3</span><span><b>법무 검토 후 계약</b>지분·배당·손실 부담을 문서로 정하고, 변호사·법무사 검토를 거쳐 소수 파트너끼리 계약합니다.</span>",
+"len": 63
+},
+"4입금은 계약 계좌로만LLANO 개인 계좌로 투자금을 받지 않습니다. 계약서에 적힌 계좌가 아니면 입금하지 마세요.": {
+"sec": "body",
+"html": "<span class=\"bc-num\">4</span><span><b>입금은 계약 계좌로만</b>LLANO 개인 계좌로 투자금을 받지 않습니다. 계약서에 적힌 계좌가 아니면 입금하지 마세요.</span>",
+"len": 64
+},
+"이렇게 하면 왜 안전한가요? 부동산 공동투자를 여러 사람에게서 돈을 받아 모으면 자본시장법상 증권 공모가 될 수 있습니다. 그래서 LLANO는 돈을 받지 않고 관심만 접수하고, 실제 투자는 인가된 플랫폼이나 소수 파트너 계약으로 넘깁니다.": {
+"sec": "body",
+"html": "<b>이렇게 하면 왜 안전한가요?</b> 부동산 공동투자를 여러 사람에게서 돈을 받아 모으면 <b>자본시장법상 증권 공모</b>가 될 수 있습니다. 그래서 LLANO는 <b>돈을 받지 않고 관심만 접수</b>하고, 실제 투자는 인가된 플랫폼이나 소수 파트너 계약으로 넘깁니다.",
+"len": 133
+},
+"내가 접수한 관심 이 브라우저": {
+"sec": "body",
+"html": "내가 접수한 관심 <span>이 브라우저</span>",
+"len": 16
+},
+"🏢 제휴 공인중개사 · 온비드 공매": {
+"sec": "body",
+"html": "🏢 제휴 공인중개사 · 온비드 공매",
+"len": 19
+},
+"중개사무소는 등록, 공매는 실시간으로": {
+"sec": "body",
+"html": "중개사무소는 <em>등록</em>, 공매는 <em>실시간</em>으로",
+"len": 20
+},
+"중개사무소는 등록만 하면 해당 지역 추천 중개소에 먼저 노출되고, 급매 등록·1장 브리핑표를 쓰실 수 있습니다. 아래에서는 온비드에 지금 입찰 중인 공매 물건을 전국 17개 시·도에서 골라 바로 조회합니다.": {
+"sec": "body",
+"html": "중개사무소는 등록만 하면 <b>해당 지역 추천 중개소에 먼저 노출</b>되고, 급매 등록·1장 브리핑표를 쓰실 수 있습니다. 아래에서는 온비드에 <b>지금 입찰 중인 공매 물건</b>을 <b>전국 17개 시·도</b>에서 골라 바로 조회합니다.",
+"len": 115
+},
+"제휴 공인중개사 등록 접수": {
+"sec": "body",
+"html": "제휴 공인중개사 등록 <span>접수</span>",
+"len": 14
+},
+"중개사무소명 *": {
+"sec": "body",
+"html": "중개사무소명 <i>*</i>",
+"len": 8
+},
+"사무소명을 넣어 주세요.": {
+"sec": "body",
+"html": "사무소명을 넣어 주세요.",
+"len": 13
+},
+"시·군·구 / 동네": {
+"sec": "body",
+"html": "시·군·구 / 동네",
+"len": 10
+},
+"대표자명 *": {
+"sec": "body",
+"html": "대표자명 <i>*</i>",
+"len": 6
+},
+"대표자명을 넣어 주세요.": {
+"sec": "body",
+"html": "대표자명을 넣어 주세요.",
+"len": 13
+},
+"개설등록번호 (선택)": {
+"sec": "body",
+"html": "개설등록번호 (선택)",
+"len": 11
+},
+"있으면 더 빨리 확인됩니다. 없어도 등록할 수 있습니다.": {
+"sec": "body",
+"html": "있으면 더 빨리 확인됩니다. 없어도 등록할 수 있습니다.",
+"len": 31
+},
+"📋 1초 공식 접수 · 제휴 등록": {
+"sec": "body",
+"html": "📋 1초 공식 접수 · 제휴 등록",
+"len": 18
+},
+"✅ 등록 접수되었습니다": {
+"sec": "body",
+"html": "✅ 등록 접수되었습니다 <span id=\"bpRcptId\"></span>",
+"len": 12
+},
+"등록하면 드리는 것 전부 제공": {
+"sec": "body",
+"html": "등록하면 드리는 것 <span>전부 제공</span>",
+"len": 16
+},
+"🏢 해당 지역 추천 중개소 우선 노출 — 손님이 급매 보드에서 지역을 고르면 우리 사무소가 먼저 보입니다.": {
+"sec": "body",
+"html": "🏢 <span><b>해당 지역 추천 중개소 우선 노출</b> — 손님이 급매 보드에서 지역을 고르면 우리 사무소가 먼저 보입니다.</span>",
+"len": 59
+},
+"🔥 급매 등록 — 안 팔리는 물건을 전국 현금 투자자에게 노출합니다. 중개보수는 올린 사무소가 그대로 받습니다.": {
+"sec": "body",
+"html": "🔥 <span><b>급매 등록</b> — 안 팔리는 물건을 전국 현금 투자자에게 노출합니다. 중개보수는 올린 사무소가 그대로 받습니다.</span>",
+"len": 62
+},
+"🧾 1장 브리핑표 제공 — 주소만 넣으면 실거래가·권리·취득세·수익률이 한 장으로 나옵니다. 손님 설득 자료로 바로 쓰세요.": {
+"sec": "body",
+"html": "🧾 <span><b>1장 브리핑표 제공</b> — 주소만 넣으면 실거래가·권리·취득세·수익률이 한 장으로 나옵니다. 손님 설득 자료로 바로 쓰세요.</span>",
+"len": 69
+},
+"📞 문의 연결 — 손님이 급매 카드에서 [중개사에게 문의]를 누르면 우리 사무소로 연결됩니다.": {
+"sec": "body",
+"html": "📞 <span><b>문의 연결</b> — 손님이 급매 카드에서 [중개사에게 문의]를 누르면 우리 사무소로 연결됩니다.</span>",
+"len": 52
+},
+"등록된 제휴 중개사 0곳": {
+"sec": "body",
+"html": "등록된 제휴 중개사 <span id=\"bpCount\">0곳</span>",
+"len": 13
+},
+"🏛️ 온비드 공매 실시간 조회 ● 실시간": {
+"sec": "body",
+"html": "🏛️ 온비드 공매 실시간 조회 <span class=\"bd-live\">● 실시간</span>",
+"len": 22
+},
+"한국자산관리공사 온비드에 지금 입찰 중인 공매 물건을 전국 17개 시·도에서 골라 읽어 옵니다. 법원 경매와 달리 감정가 대비 첫 입찰가가 더 낮게 시작하는 경우가 많습니다.": {
+"sec": "body",
+"html": "한국자산관리공사 <b>온비드에 지금 입찰 중인 공매 물건</b>을 <b>전국 17개 시·도</b>에서 골라 읽어 옵니다. 법원 경매와 달리 <b>감정가 대비 첫 입찰가가 더 낮게 시작</b>하는 경우가 많습니다.",
+"len": 97
+},
+"부산": {
+"sec": "body",
+"html": "부산",
+"len": 2
+},
+"대구": {
+"sec": "body",
+"html": "대구",
+"len": 2
+},
+"광주": {
+"sec": "body",
+"html": "광주",
+"len": 2
+},
+"대전": {
+"sec": "body",
+"html": "대전",
+"len": 2
+},
+"울산": {
+"sec": "body",
+"html": "울산",
+"len": 2
+},
+"세종": {
+"sec": "body",
+"html": "세종",
+"len": 2
+},
+"강원": {
+"sec": "body",
+"html": "강원",
+"len": 2
+},
+"충북": {
+"sec": "body",
+"html": "충북",
+"len": 2
+},
+"충남": {
+"sec": "body",
+"html": "충남",
+"len": 2
+},
+"전북": {
+"sec": "body",
+"html": "전북",
+"len": 2
+},
+"전남": {
+"sec": "body",
+"html": "전남",
+"len": 2
+},
+"경북": {
+"sec": "body",
+"html": "경북",
+"len": 2
+},
+"경남": {
+"sec": "body",
+"html": "경남",
+"len": 2
+},
+"제주": {
+"sec": "body",
+"html": "제주",
+"len": 2
+},
+"실시간 조회": {
+"sec": "body",
+"html": "실시간 조회",
+"len": 6
+},
+"온비드 바로가기 ↗": {
+"sec": "body",
+"html": "온비드 바로가기 ↗",
+"len": 10
+},
+"지역을 고르고 실시간 조회를 눌러 주세요.": {
+"sec": "body",
+"html": "지역을 고르고 <b>실시간 조회</b>를 눌러 주세요.",
+"len": 23
+},
+"※ 온비드 공개 자료를 그대로 읽어 옵니다. 같은 물건이 회차별로 여러 번 나오면 가장 가까운 입찰만 보여 드립니다. 입찰가·보증금·일정은 온비드 공고가 기준이고, 상세 화면은 [관리번호 복사]로 번호를 복사해 온비드에서 검색하면 바로 열립니다. LLANO는 입찰을 대신하지 않습니다.": {
+"sec": "body",
+"html": "※ 온비드 공개 자료를 그대로 읽어 옵니다. 같은 물건이 회차별로 여러 번 나오면 가장 가까운 입찰만 보여 드립니다. 입찰가·보증금·일정은 온비드 공고가 기준이고, 상세 화면은 [관리번호 복사]로 번호를 복사해 <b>온비드</b>에서 검색하면 바로 열립니다. LLANO는 입찰을 대신하지 않습니다.",
+"len": 159
+},
+"🎬사용법 영상30초 · 주말 임장 필수 앱": {
+"sec": "body",
+"html": "<em>🎬</em><b>사용법 영상</b><small>30초 · 주말 임장 필수 앱</small>",
+"len": 23
+},
+"👥부동산조회 6가지 상황상황별 맞춤 리포트 · 기본": {
+"sec": "body",
+"html": "<em>👥</em><b>부동산조회 6가지 상황</b><small>상황별 맞춤 리포트 · 기본</small>",
+"len": 28
+},
+"💳이용상품4종 · 3.9만원부터": {
+"sec": "body",
+"html": "<em>💳</em><b>이용상품</b><small>4종 · 3.9만원부터</small>",
+"len": 17
+},
+"📄(경매) 혼자진행서류·절차5단계 · 서류 5종": {
+"sec": "body",
+"html": "<em>📄</em><b>(경매) 혼자진행<br>서류·절차</b><small>5단계 · 서류 5종</small>",
+"len": 26
+},
+"📩24시 의뢰새벽에도 접수증": {
+"sec": "body",
+"html": "<em>📩</em><b>24시 의뢰</b><small>새벽에도 접수증</small>",
+"len": 15
+},
+"주말 임장 필수 앱 · 30초 얼리버드 첫 달 19,000원": {
+"sec": "body",
+"html": "주말 임장 필수 앱 · 30초 <em>얼리버드 첫 달 19,000원</em>",
+"len": 33
+},
+"30초면 충분합니다 — 주말 임장, 이렇게 씁니다": {
+"sec": "body",
+"html": "30초면 충분합니다 — 주말 임장, 이렇게 씁니다",
+"len": 27
+},
+"주소 하나로 실거래가 · 권리관계 · 감정가 대비 최저가 · 실투자금 수익률이 어떻게 한 화면에 나오는지 그대로 보여 드립니다.": {
+"sec": "body",
+"html": "주소 하나로 <b>실거래가 · 권리관계 · 감정가 대비 최저가 · 실투자금 수익률</b>이 어떻게 한 화면에 나오는지 그대로 보여 드립니다.",
+"len": 71
+},
+"① 주소만 넣으면 1초 분석": {
+"sec": "body",
+"html": "<b>①</b> 주소만 넣으면 1초 분석",
+"len": 15
+},
+"② 실거래가·권리·최저가 한 화면": {
+"sec": "body",
+"html": "<b>②</b> 실거래가·권리·최저가 한 화면",
+"len": 18
+},
+"③ 30% 맛보기 → 정회원 무제한": {
+"sec": "body",
+"html": "<b>③</b> 30% 맛보기 → 정회원 무제한",
+"len": 19
+},
+"얼리버드 정회원 신청 (첫 달 19,000원)": {
+"sec": "body",
+"html": "얼리버드 정회원 신청 (첫 달 19,000원)",
+"len": 25
+},
+"샘플 먼저 보기": {
+"sec": "body",
+"html": "샘플 먼저 보기",
+"len": 8
+},
+"📖 1분 활용 가이드 (한 장)저장해서 카톡·문자·메일로 바로 보내세요": {
+"sec": "body",
+"html": "<b>📖 1분 활용 가이드 (한 장)</b><span>저장해서 카톡·문자·메일로 바로 보내세요</span>",
+"len": 39
+},
+"🖼️ 이미지 저장": {
+"sec": "body",
+"html": "🖼️ 이미지 저장",
+"len": 9
+},
+"📤 카톡·문자·메일": {
+"sec": "body",
+"html": "📤 카톡·문자·메일",
+"len": 10
+},
+"정회원은 매일 오전·저녁 추천물건 + 전국 실시간 조회·A4 1장 리포트·5종 계산기 무제한입니다. 지금 가입하면 얼리버드 첫 달 19,000원(정가 월 49,000원 · 선착순 30명)이며 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.": {
+"sec": "body",
+"html": "정회원은 <b>매일 오전·저녁 추천물건 + 전국 실시간 조회·A4 1장 리포트·5종 계산기 무제한</b>입니다. 지금 가입하면 <b>얼리버드 첫 달 19,000원</b>(정가 월 49,000원 · 선착순 30명)이며 언제든 해지할 수 있습니다. 신청하면 주문번호가 바로 발급되고 결제 안내는 접수증에 표시됩니다.",
+"len": 160
+},
+"1단계 주소 팩트 조회 → 2단계 5종 실제 분석 · 기본": {
+"sec": "body",
+"html": "1단계 주소 팩트 조회 → 2단계 5종 실제 분석 · 기본",
+"len": 32
+},
+"주소 하나로 공공데이터 사실부터 확인하고 5종 분석까지 한 번에.": {
+"sec": "body",
+"html": "주소 하나로 <b>공공데이터 사실</b>부터 확인하고 <b>5종 분석</b>까지 한 번에.",
+"len": 36
+},
+"도로명 주소도 그대로 넣으세요. 지번으로 자동 변환해 건축물대장·국토부 실거래가·온비드 공매를 조회합니다. 추측 숫자는 넣지 않고, 확인된 값만 보여 드립니다.": {
+"sec": "body",
+"html": "도로명 주소도 그대로 넣으세요. 지번으로 자동 변환해 <b>건축물대장·국토부 실거래가·온비드 공매</b>를 조회합니다. 추측 숫자는 넣지 않고, 확인된 값만 보여 드립니다.",
+"len": 89
+},
+"주소·사건번호 팩트 조회공공데이터 사실만 · 도로명 주소 자동 변환": {
+"sec": "body",
+"html": "<b>주소·사건번호 팩트 조회</b><em>공공데이터 사실만 · 도로명 주소 자동 변환</em>",
+"len": 37
+},
+"🔎 조회": {
+"sec": "body",
+"html": "🔎 조회",
+"len": 4
+},
+"주소를 넣고 [🔎 조회]를 누르면 — 건물명·주용도·면적·사용승인일·실거래 표·공매가 여기에 나옵니다.": {
+"sec": "body",
+"html": "주소를 넣고 <b>[🔎 조회]</b>를 누르면 — 건물명·주용도·면적·사용승인일·실거래 표·공매가 여기에 나옵니다.",
+"len": 57
+},
+"목적 선택 → 실제 분석1단계에서 확인한 면적·용도·실거래가 그대로 계산에 들어갑니다": {
+"sec": "body",
+"html": "<b>목적 선택 → 실제 분석</b><em>1단계에서 확인한 면적·용도·실거래가 그대로 계산에 들어갑니다</em>",
+"len": 47
+},
+"⚖️경매감정가·낙찰가·배당": {
+"sec": "body",
+"html": "<span class=\"f1g-ic\">⚖️</span><b>경매</b><em>감정가·낙찰가·배당</em>",
+"len": 14
+},
+"💳NPL채권·질권·회수": {
+"sec": "body",
+"html": "<span class=\"f1g-ic\">💳</span><b>NPL</b><em>채권·질권·회수</em>",
+"len": 12
+},
+"🏗️부동산 개발토지·연면적·분양": {
+"sec": "body",
+"html": "<span class=\"f1g-ic\">🏗️</span><b>부동산 개발</b><em>토지·연면적·분양</em>",
+"len": 17
+},
+"🏠매수대출·임대·차익": {
+"sec": "body",
+"html": "<span class=\"f1g-ic\">🏠</span><b>매수</b><em>대출·임대·차익</em>",
+"len": 11
+},
+"📤매도시세·세금·실수령": {
+"sec": "body",
+"html": "<span class=\"f1g-ic\">📤</span><b>매도</b><em>시세·세금·실수령</em>",
+"len": 12
+},
+"유형을 누르면 아래 5종 1장 계산표가 1단계에서 확인된 값으로 바로 만들어집니다.": {
+"sec": "body",
+"html": "유형을 누르면 아래 <b>5종 1장 계산표</b>가 1단계에서 확인된 값으로 바로 만들어집니다.",
+"len": 46
+},
+"2단계 결과 — 5종 1장 자동계산표": {
+"sec": "body",
+"html": "2단계 결과 — 5종 <em>1장 자동계산표</em>",
+"len": 20
+},
+"1단계에서 확인한 면적·용도·실거래가가 그대로 들어갑니다. 경매 · NPL · 부동산 개발 · 매수 · 매도 중 하나를 누르면 그 유형의 1장 분석표가 바로 만들어지고, 확인한 숫자로 고치면 1원 단위까지 바로 다시 계산되며 A4 인쇄·HTML 저장이 됩니다.": {
+"sec": "body",
+"html": "1단계에서 확인한 면적·용도·실거래가가 그대로 들어갑니다. <b>경매 · NPL · 부동산 개발 · 매수 · 매도</b> 중 하나를 누르면 그 유형의 1장 분석표가 바로 만들어지고, 확인한 숫자로 고치면 <b>1원 단위까지 바로 다시 계산</b>되며 <b>A4 인쇄·HTML 저장</b>이 됩니다.",
+"len": 145
+},
+"↳ 1단계에서 확인한 주소가 그대로 계산에 들어갑니다. 유형을 바꾸려면 위 2단계 목적 선택에서 경매·NPL·개발·매수·매도 중 하나를 누르세요.": {
+"sec": "body",
+"html": "<span class=\"dsb-ic\" aria-hidden=\"true\">↳</span> <span class=\"dsb-tx\">1단계에서 확인한 <em id=\"dsbAddr\">주소</em>가 그대로 계산에 들어갑니다. <small>유형을 바꾸려면 위 <b>2단계 목적 선택</b>에서 경매·NPL·개발·매수·매도 중 하나를 누르세요.</small> </span>",
+"len": 81
+},
+"경매감정가·낙찰가율": {
+"sec": "body",
+"html": "경매<em>감정가·낙찰가율</em>",
+"len": 10
+},
+"NPL채권·질권·배당": {
+"sec": "body",
+"html": "NPL<em>채권·질권·배당</em>",
+"len": 11
+},
+"부동산 개발토지·연면적·분양": {
+"sec": "body",
+"html": "부동산 개발<em>토지·연면적·분양</em>",
+"len": 15
+},
+"매수대출·임대·차익": {
+"sec": "body",
+"html": "매수<em>대출·임대·차익</em>",
+"len": 10
+},
+"매도시세·세금·실수령": {
+"sec": "body",
+"html": "매도<em>시세·세금·실수령</em>",
+"len": 11
+},
+"유형을 누르면 그 유형의 1장 분석표가 여기에 바로 만들어집니다. (경매 버튼부터 눌러 보세요)": {
+"sec": "body",
+"html": "유형을 누르면 그 유형의 1장 분석표가 여기에 바로 만들어집니다. (경매 버튼부터 눌러 보세요)",
+"len": 53
+},
+"🧰 부동산 만능 도구 · 정보 센터": {
+"sec": "body",
+"html": "🧰 부동산 만능 도구 · 정보 센터",
+"len": 19
+},
+"검색 · 권리분석 · 세금 · 대출 · 배당 · 서류까지, 이 홈에서 한 번에.": {
+"sec": "body",
+"html": "검색 · 권리분석 · 세금 · 대출 · 배당 · 서류까지, 이 홈에서 한 번에.",
+"len": 44
+},
+"도구를 누르면 분석 프로그램(analyzer)이 새 탭에서 열립니다. 통합검색은 주요 사이트로 바로 연결됩니다.": {
+"sec": "body",
+"html": "도구를 누르면 분석 프로그램(<b>analyzer</b>)이 새 탭에서 열립니다. 통합검색은 주요 사이트로 바로 연결됩니다.",
+"len": 62
+},
+"🔎 통합검색 10곳 네이버부동산 · 한방 · R114 · 대법원경매 · 온비드 · 등기소 10곳 바로가기 펼치기 ↓": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">🔎</span> <b>통합검색 10곳</b> <span class=\"tool-sub\">네이버부동산 · 한방 · R114 · 대법원경매 · 온비드 · 등기소</span> <em>10곳 바로가기 펼치기 ↓</em>",
+"len": 64
+},
+"📑 권리분석 등기부 붙여넣기 → 말소기준권리 · 인수 권리 · 인수금액 권리분석 화면 열기 →": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">📑</span> <b>권리분석</b> <span class=\"tool-sub\">등기부 붙여넣기 → 말소기준권리 · 인수 권리 · 인수금액</span> <em>권리분석 화면 열기 →</em>",
+"len": 52
+},
+"🧾 세금 취득세 · 양도세 · 보유세 바로 계산 세금 계산 화면 열기 →": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">🧾</span> <b>세금</b> <span class=\"tool-sub\">취득세 · 양도세 · 보유세 바로 계산</span> <em>세금 계산 화면 열기 →</em>",
+"len": 40
+},
+"📒 세금 자동 기장 통장·카드 내역 붙여넣기 → 자동 장부 · 종합소득세·부가세·취득세·양도세 모의 산출 · 엑셀/PDF 장부·세액 화면 열기 ↓": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">📒</span> <b>세금 자동 기장</b> <span class=\"tool-sub\">통장·카드 내역 붙여넣기 → 자동 장부 · 종합소득세·부가세·취득세·양도세 모의 산출 · 엑셀/PDF</span> <em>장부·세액 화면 열기 ↓</em>",
+"len": 81
+},
+"🏦 대출 LTV · DSR · 금리별 월 상환액 비교 대출 계산 화면 열기 →": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">🏦</span> <b>대출</b> <span class=\"tool-sub\">LTV · DSR · 금리별 월 상환액 비교</span> <em>대출 계산 화면 열기 →</em>",
+"len": 43
+},
+"⚖️ 배당 최저입찰가 · 배당표 · 실투자금 · 수익률 배당 계산 화면 열기 →": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">⚖️</span> <b>배당</b> <span class=\"tool-sub\">최저입찰가 · 배당표 · 실투자금 · 수익률</span> <em>배당 계산 화면 열기 →</em>",
+"len": 44
+},
+"🖨️ 서류 기일입찰표 · 명도 안내문 · 인도명령 · 배당요구 서류 센터로 이동 ↓": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">🖨️</span> <b>서류</b> <span class=\"tool-sub\">기일입찰표 · 명도 안내문 · 인도명령 · 배당요구</span> <em>서류 센터로 이동 ↓</em>",
+"len": 46
+},
+"🏗️ 개발·인허가 로드맵 허가 가능성 · 6단계 절차 · 필요경비 로드맵 툴 열기 →": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">🏗️</span> <b>개발·인허가 로드맵</b> <span class=\"tool-sub\">허가 가능성 · 6단계 절차 · 필요경비</span> <em>로드맵 툴 열기 →</em>",
+"len": 47
+},
+"🏙️ 재개발·분담금 구역 단계 · 권리가액 · 분담금 · ㎡↔평 재개발 화면 열기 →": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">🏙️</span> <b>재개발·분담금</b> <span class=\"tool-sub\">구역 단계 · 권리가액 · 분담금 · ㎡↔평</span> <em>재개발 화면 열기 →</em>",
+"len": 47
+},
+"✍️ 전자계약 매매·전세 계약서 · 특약 · 확인설명서 전자계약 화면 열기 →": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">✍️</span> <b>전자계약</b> <span class=\"tool-sub\">매매·전세 계약서 · 특약 · 확인설명서</span> <em>전자계약 화면 열기 →</em>",
+"len": 43
+},
+"📋 계약서·대장 체크 주소 → 건축물대장·공시지가 자동 채움 · 확인설명 체크 · 표준 특약 계약 전 점검 열기 ↓": {
+"sec": "body",
+"html": "<span class=\"tool-ico\">📋</span> <b>계약서·대장 체크</b> <span class=\"tool-sub\">주소 → 건축물대장·공시지가 자동 채움 · 확인설명 체크 · 표준 특약</span> <em>계약 전 점검 열기 ↓</em>",
+"len": 64
+},
+"네이버부동산": {
+"sec": "body",
+"html": "네이버부동산",
+"len": 6
+},
+"한방(부동산114 계열)": {
+"sec": "body",
+"html": "한방(부동산114 계열)",
+"len": 13
+},
+"땅집고": {
+"sec": "body",
+"html": "땅집고",
+"len": 3
+},
+"대법원 경매정보": {
+"sec": "body",
+"html": "대법원 경매정보",
+"len": 8
+},
+"온비드 공매": {
+"sec": "body",
+"html": "온비드 공매",
+"len": 6
+},
+"인터넷등기소": {
+"sec": "body",
+"html": "인터넷등기소",
+"len": 6
+},
+"토지이음": {
+"sec": "body",
+"html": "토지이음",
+"len": 4
+},
+"실거래가 공개": {
+"sec": "body",
+"html": "실거래가 공개",
+"len": 7
+},
+"※ 각 사이트의 공개 정보를 직접 확인하는 바로가기이며, LLANO는 조회 결과를 보관하지 않습니다. 분석·정리는 분석기에서 이어집니다.": {
+"sec": "body",
+"html": "※ 각 사이트의 공개 정보를 직접 확인하는 바로가기이며, LLANO는 조회 결과를 보관하지 않습니다. 분석·정리는 <b>분석기</b>에서 이어집니다.",
+"len": 76
+},
+"고객맞춤 · 6가지 상황": {
+"sec": "body",
+"html": "고객맞춤 · 6가지 상황",
+"len": 13
+},
+"내 상황 하나만 고르세요 — 그 상황 리포트가 바로 열립니다": {
+"sec": "body",
+"html": "내 상황 하나만 고르세요 — 그 상황 리포트가 바로 열립니다",
+"len": 33
+},
+"가입 없이 전체 공개 · 인쇄·PDF 저장도 가능": {
+"sec": "body",
+"html": "가입 없이 전체 공개 · 인쇄·PDF 저장도 가능",
+"len": 27
+},
+"산출 기준 · 숫자의 근거": {
+"sec": "body",
+"html": "산출 기준 · 숫자의 근거",
+"len": 14
+},
+"모든 금액에 산식과 출처를 붙였습니다.": {
+"sec": "body",
+"html": "모든 금액에 산식과 출처를 붙였습니다.",
+"len": 21
+},
+"가정을 바꾸면 결과도 바뀝니다. 그래서 가정치를 숨기지 않습니다 — 최저입찰가 · LTV 60% · 연 4.5% · 보유 8개월 · 취득세 4.6% · 등기 1.4% · 명도 500만 · 매도 시세 95% · 중개 0.5%.": {
+"sec": "body",
+"html": "가정을 바꾸면 결과도 바뀝니다. 그래서 가정치를 숨기지 않습니다 — <b>최저입찰가 · LTV 60% · 연 4.5% · 보유 8개월 · 취득세 4.6% · 등기 1.4% · 명도 500만 · 매도 시세 95% · 중개 0.5%</b>.",
+"len": 125
+},
+"데이터 출처와 한계 보기": {
+"sec": "body",
+"html": "데이터 출처와 한계 보기",
+"len": 13
+},
+"① 법원 매각공고 — 감정가·최저입찰가·매각기일·보증금. ② 국토교통부 실거래가 공개시스템 — 최근 1년 매매 실거래(계약일·층·금액). ③ 등기부 공적장부 — 말소기준권리·인수 권리·소유자. ④ 자체 AI 추정모델 — 실거래 평균에 층·연식·최근 추세 보정을 적용한 참고 시세. 공개 자료는 신고 지연·정정·해제가 있을 수 있고, 현장 상태(누수·점유·체납)는 포함되지 않습니다. 최종 확인은 법원 열람과 임장으로 하셔야 합니다.": {
+"sec": "body",
+"html": "① <b>법원 매각공고</b> — 감정가·최저입찰가·매각기일·보증금. ② <b>국토교통부 실거래가 공개시스템</b> — 최근 1년 매매 실거래(계약일·층·금액). ③ <b>등기부 공적장부</b> — 말소기준권리·인수 권리·소유자. ④ <b>자체 AI 추정모델</b> — 실거래 평균에 층·연식·최근 추세 보정을 적용한 참고 시세. 공개 자료는 신고 지연·정정·해제가 있을 수 있고, 현장 상태(누수·점유·체납)는 포함되지 않습니다. 최종 확인은 법원 열람과 임장으로 하셔야 합니다.",
+"len": 241
+},
+"이용상품 · 4종": {
+"sec": "body",
+"html": "이용상품 · 4종",
+"len": 9
+},
+"필요한 만큼만 고르세요 — 4종": {
+"sec": "body",
+"html": "필요한 만큼만 고르세요 — 4종",
+"len": 17
+},
+"주문 즉시 주문번호 발급 · 결제 안내는 접수증에 바로": {
+"sec": "body",
+"html": "주문 즉시 주문번호 발급 · 결제 안내는 접수증에 바로",
+"len": 30
+},
+"(경매) 혼자진행 서류·절차 · 5단계": {
+"sec": "body",
+"html": "(경매) 혼자진행 서류·절차 · 5단계",
+"len": 21
+},
+"리포트 받은 뒤 혼자 끝까지 — 5단계 + 서류 5종": {
+"sec": "body",
+"html": "리포트 받은 뒤 혼자 끝까지 — 5단계 + 서류 5종",
+"len": 29
+},
+"체크리스트 5단계 · 양식 5종. 화면에서 쓰고 바로 인쇄·PDF": {
+"sec": "body",
+"html": "체크리스트 5단계 · 양식 5종. 화면에서 쓰고 바로 인쇄·PDF",
+"len": 36
+},
+"01 입찰 전 — 인수 권리부터 확인 D-14 ~ D-3 · 입찰 전": {
+"sec": "body",
+"html": "<span class=\"flow-n\">01</span> <span class=\"flow-sum-t\">입찰 전 — 인수 권리부터 확인</span> <span class=\"flow-when\">D-14 ~ D-3 · 입찰 전</span>",
+"len": 38
+},
+"매각물건명세서·현황조사서로 점유자·인수 권리 확인": {
+"sec": "body",
+"html": "매각물건명세서·현황조사서로 점유자·인수 권리 확인",
+"len": 27
+},
+"등기부 갑구 최상위(말소기준권리) + 인수 권리(유치권·법정지상권·대항력 임차인) 확인": {
+"sec": "body",
+"html": "등기부 갑구 최상위(말소기준권리) + 인수 권리(유치권·법정지상권·대항력 임차인) 확인",
+"len": 48
+},
+"최저가·유찰 횟수로 실투자금(취득세 4.6%·등기·명도·이자) 계산": {
+"sec": "body",
+"html": "최저가·유찰 횟수로 실투자금(취득세 4.6%·등기·명도·이자) 계산",
+"len": 37
+},
+"잔금 기일까지 자금·대출 가능 여부를 은행에 먼저 확인": {
+"sec": "body",
+"html": "잔금 기일까지 자금·대출 가능 여부를 은행에 먼저 확인",
+"len": 30
+},
+"인수 권리가 하나라도 있으면 입찰가를 다시 계산해야 합니다. 리포트 보기에서 같은 숫자를 다시 확인하세요.": {
+"sec": "body",
+"html": "인수 권리가 하나라도 있으면 입찰가를 다시 계산해야 합니다. <b>리포트 보기</b>에서 같은 숫자를 다시 확인하세요.",
+"len": 59
+},
+"02 입찰 당일 — 서류 4가지면 끝 입찰 당일 · 법원 경매계": {
+"sec": "body",
+"html": "<span class=\"flow-n\">02</span> <span class=\"flow-sum-t\">입찰 당일 — 서류 4가지면 끝</span> <span class=\"flow-when\">입찰 당일 · 법원 경매계</span>",
+"len": 35
+},
+"신분증 · 도장(또는 서명)": {
+"sec": "body",
+"html": "신분증 · 도장(또는 서명)",
+"len": 15
+},
+"입찰보증금 = 최저가의 10% (자기앞수표)": {
+"sec": "body",
+"html": "입찰보증금 = 최저가의 10% (자기앞수표)",
+"len": 24
+},
+"대리입찰이면 위임장·인감증명서·대리인 신분증": {
+"sec": "body",
+"html": "대리입찰이면 위임장·인감증명서·대리인 신분증",
+"len": 24
+},
+"입찰표에 사건번호·물건번호·가격(숫자+한글) 적고 밀봉": {
+"sec": "body",
+"html": "입찰표에 사건번호·물건번호·가격(숫자+한글) 적고 밀봉",
+"len": 30
+},
+"입찰표는 ① 경매 기일입찰표 작성 예시 & 준비물 체크표를 열면 그대로 따라 쓸 수 있습니다.": {
+"sec": "body",
+"html": "입찰표는 <b>① 경매 기일입찰표 작성 예시 &amp; 준비물 체크표</b>를 열면 그대로 따라 쓸 수 있습니다.",
+"len": 52
+},
+"03 허가·대출 — 같은 주에 정리 매각결정기일 · 허가 후 1개월": {
+"sec": "body",
+"html": "<span class=\"flow-n\">03</span> <span class=\"flow-sum-t\">허가·대출 — 같은 주에 정리</span> <span class=\"flow-when\">매각결정기일 · 허가 후 1개월</span>",
+"len": 37
+},
+"매각결정기일 출석 → 7일 내 항고 없으면 확정": {
+"sec": "body",
+"html": "매각결정기일 출석 → 7일 내 항고 없으면 확정",
+"len": 26
+},
+"허가결정문으로 경락잔금대출 심사 (은행 상담 먼저)": {
+"sec": "body",
+"html": "허가결정문으로 경락잔금대출 심사 (은행 상담 먼저)",
+"len": 28
+},
+"잔금·대출 실행·등기 접수를 같은 날로": {
+"sec": "body",
+"html": "잔금·대출 실행·등기 접수를 같은 날로",
+"len": 21
+},
+"취득세 신고(60일 내) · 등기 비용 준비": {
+"sec": "body",
+"html": "취득세 신고(60일 내) · 등기 비용 준비",
+"len": 24
+},
+"대출이 매각허가보다 늦어지면 입찰보증금을 잃을 수 있습니다. 허가 전에 가승인을 받아 두세요.": {
+"sec": "body",
+"html": "대출이 매각허가보다 늦어지면 입찰보증금을 잃을 수 있습니다. 허가 전에 <b>가승인</b>을 받아 두세요.",
+"len": 52
+},
+"04 잔금·등기 — 하루에 끝내기 잔금일 · 소유권이전등기": {
+"sec": "body",
+"html": "<span class=\"flow-n\">04</span> <span class=\"flow-sum-t\">잔금·등기 — 하루에 끝내기</span> <span class=\"flow-when\">잔금일 · 소유권이전등기</span>",
+"len": 32
+},
+"잔금 납부 → 납부확인서로 등기촉탁": {
+"sec": "body",
+"html": "잔금 납부 → 납부확인서로 등기촉탁",
+"len": 19
+},
+"등기완료 후 등기부·확정일자 보관": {
+"sec": "body",
+"html": "등기완료 후 등기부·확정일자 보관",
+"len": 18
+},
+"관리비·재산세 정산 · 화재·누수 보험": {
+"sec": "body",
+"html": "관리비·재산세 정산 · 화재·누수 보험",
+"len": 21
+},
+"누수·파손·체납 확인 후 수리 견적": {
+"sec": "body",
+"html": "누수·파손·체납 확인 후 수리 견적",
+"len": 19
+},
+"05 명도 — 협의, 안 되면 인도명령 인도 · 점유자 명도": {
+"sec": "body",
+"html": "<span class=\"flow-n\">05</span> <span class=\"flow-sum-t\">명도 — 협의, 안 되면 인도명령</span> <span class=\"flow-when\">인도 · 점유자 명도</span>",
+"len": 33
+},
+"안내문·내용증명으로 이삿날·이사비 협의": {
+"sec": "body",
+"html": "안내문·내용증명으로 이삿날·이사비 협의",
+"len": 21
+},
+"협의 불발 시 잔금 납부 후 인도명령 신청 (확정판결 없이 가능)": {
+"sec": "body",
+"html": "협의 불발 시 잔금 납부 후 <b>인도명령</b> 신청 (확정판결 없이 가능)",
+"len": 36
+},
+"인도명령 확정 → 집행관 집행 · 명도비 예산": {
+"sec": "body",
+"html": "인도명령 확정 → 집행관 집행 · 명도비 예산",
+"len": 25
+},
+"인도 후 도어락·시설 점검 · 재임대/매도 준비": {
+"sec": "body",
+"html": "인도 후 도어락·시설 점검 · 재임대/매도 준비",
+"len": 26
+},
+"명도 협의가 길어지면 비용이 그대로 늘어납니다. ② 안내문 → ③ 인도명령 신청서 순서로 넘어가세요.": {
+"sec": "body",
+"html": "명도 협의가 길어지면 비용이 그대로 늘어납니다. <b>② 안내문</b> → <b>③ 인도명령 신청서</b> 순서로 넘어가세요.",
+"len": 56
+},
+"서류 5종 — 화면에서 쓰고 바로 인쇄": {
+"sec": "body",
+"html": "서류 5종 — 화면에서 쓰고 바로 인쇄",
+"len": 21
+},
+"빈칸만 채우면 끝 · 인쇄·PDF·HTML 저장 · 공개 표준 양식 기반(법률 대리 아님)": {
+"sec": "body",
+"html": "빈칸만 채우면 끝 · 인쇄·PDF·HTML 저장 · 공개 표준 양식 기반(법률 대리 아님)",
+"len": 50
+},
+"24시 접수 · 24/7 Intake": {
+"sec": "body",
+"html": "24시 접수 · 24/7 Intake",
+"len": 20
+},
+"새벽에도 접수증이 바로 나옵니다": {
+"sec": "body",
+"html": "새벽에도 접수증이 바로 나옵니다",
+"len": 17
+},
+"경매·NPL 분석부터 급매 매수·매도 연결까지 24시간 · 이름·연락처만 넣으면 주문번호 즉시": {
+"sec": "body",
+"html": "경매·NPL 분석부터 <b>급매 매수·매도 연결</b>까지 24시간 · 이름·연락처만 넣으면 주문번호 즉시",
+"len": 52
+},
+"얼리버드 · 선착순 30명": {
+"sec": "body",
+"html": "얼리버드 · 선착순 30명",
+"len": 14
+},
+"정회원 첫 달 19,000원 정가 월 49,000원 매일 오전·저녁 추천물건 · 전국 실시간 조회 · A4 1장 리포트·5종 계산기 무제한. 주소 조회·5종 계산은 무제한이고, 인쇄·PDF·저장 3회가 남아 있습니다.": {
+"sec": "body",
+"html": "<b style=\"display:block;font-size:17px;font-weight:900;color:#0F172A;letter-spacing:-.03em;line-height:1.4\">정회원 첫 달 <span style=\"color:#15803D\">19,000원</span> <s style=\"font-size:12.5px;color:#475569;font-weight:700\">정가 월 49,000원</s></b> <span style=\"display:block;font-size:12px;color:#166534;font-weight:700;line-height:1.6;margin-top:3px\">매일 오전·저녁 추천물건 · 전국 실시간 조회 · A4 1장 리포트·5종 계산기 무제한. <b>주소 조회·5종 계산은 무제한</b>이고, 인쇄·PDF·저장 <b id=\"ebTrial\">3회</b>가 남아 있습니다.</span>",
+"len": 121
+},
+"💳 정회원 결제 (카드·무통장·전화)": {
+"sec": "body",
+"html": "💳 정회원 결제 (카드·무통장·전화)",
+"len": 20
+},
+"✉️ 메일로 문의": {
+"sec": "body",
+"html": "✉️ 메일로 문의",
+"len": 9
+},
+"주문 · 문의서": {
+"sec": "body",
+"html": "주문 · 문의서",
+"len": 8
+},
+"상품을 고르고 의뢰 내용 · 연락처만 넣으면 접수증이 발급됩니다. 경매·NPL 분석 외에 좋은 물건 매수 · 보유 물건 매도(급매) 연결 의뢰도 같은 창구로 접수됩니다.": {
+"sec": "body",
+"html": "상품을 고르고 <b>의뢰 내용 · 연락처</b>만 넣으면 접수증이 발급됩니다. 경매·NPL 분석 외에 <b>좋은 물건 매수 · 보유 물건 매도(급매)</b> 연결 의뢰도 같은 창구로 접수됩니다.",
+"len": 94
+},
+"1상품 선택원하는 상품 한 가지를 눌러 주세요": {
+"sec": "body",
+"html": "<span class=\"step-no\">1</span><b>상품 선택</b><em>원하는 상품 한 가지를 눌러 주세요</em>",
+"len": 25
+},
+"2의뢰 내용사건번호 · 지역 · 예산을 알려 주세요": {
+"sec": "body",
+"html": "<span class=\"step-no\">2</span><b>의뢰 내용</b><em>사건번호 · 지역 · 예산을 알려 주세요</em>",
+"len": 28
+},
+"사건번호 · 관심지역 · 물건주소": {
+"sec": "body",
+"html": "사건번호 · 관심지역 · 물건주소",
+"len": 18
+},
+"가용 예산 선택": {
+"sec": "body",
+"html": "가용 예산 <span class=\"opt\">선택</span>",
+"len": 8
+},
+"선택해 주세요": {
+"sec": "body",
+"html": "선택해 주세요",
+"len": 7
+},
+"5,000만 원 이하": {
+"sec": "body",
+"html": "5,000만 원 이하",
+"len": 11
+},
+"5,000만 ~ 1억 원": {
+"sec": "body",
+"html": "5,000만 ~ 1억 원",
+"len": 13
+},
+"1억 ~ 2억 원": {
+"sec": "body",
+"html": "1억 ~ 2억 원",
+"len": 9
+},
+"2억 ~ 3억 원": {
+"sec": "body",
+"html": "2억 ~ 3억 원",
+"len": 9
+},
+"3억 ~ 5억 원": {
+"sec": "body",
+"html": "3억 ~ 5억 원",
+"len": 9
+},
+"5억 원 이상": {
+"sec": "body",
+"html": "5억 원 이상",
+"len": 7
+},
+"자주 찾는 의뢰 항목 누르면 아래 메모에 들어갑니다 · 여러 개 선택 가능": {
+"sec": "body",
+"html": "자주 찾는 의뢰 항목 <span class=\"opt\">누르면 아래 메모에 들어갑니다 · 여러 개 선택 가능</span>",
+"len": 41
+},
+"권리분석": {
+"sec": "body",
+"html": "권리분석",
+"len": 4
+},
+"적정 입찰가": {
+"sec": "body",
+"html": "적정 입찰가",
+"len": 6
+},
+"명도·세금": {
+"sec": "body",
+"html": "명도·세금",
+"len": 5
+},
+"NPL 수익률": {
+"sec": "body",
+"html": "NPL 수익률",
+"len": 7
+},
+"좋은 물건 매수 의뢰": {
+"sec": "body",
+"html": "좋은 물건 매수 의뢰",
+"len": 11
+},
+"보유 물건 매도(급매) 의뢰": {
+"sec": "body",
+"html": "보유 물건 매도(급매) 의뢰",
+"len": 15
+},
+"매수·매도 의뢰는 희망 지역 · 예산 · 급매 여부를 함께 적어 주시면 조건에 맞는 물건을 찾아 연락드립니다.": {
+"sec": "body",
+"html": "매수·매도 의뢰는 <b>희망 지역 · 예산 · 급매 여부</b>를 함께 적어 주시면 조건에 맞는 물건을 찾아 연락드립니다.",
+"len": 61
+},
+"하고 싶은 말 선택": {
+"sec": "body",
+"html": "하고 싶은 말 <span class=\"opt\">선택</span>",
+"len": 10
+},
+"3연락처답변 받으실 곳": {
+"sec": "body",
+"html": "<span class=\"step-no\">3</span><b>연락처</b><em>답변 받으실 곳</em>",
+"len": 12
+},
+"이름 / 닉네임 *": {
+"sec": "body",
+"html": "이름 / 닉네임 <span class=\"req\">*</span>",
+"len": 10
+},
+"연락 방법 *": {
+"sec": "body",
+"html": "연락 방법 <span class=\"req\">*</span>",
+"len": 7
+},
+"휴대폰 문자": {
+"sec": "body",
+"html": "휴대폰 문자",
+"len": 6
+},
+"카카오톡 ID": {
+"sec": "body",
+"html": "카카오톡 ID",
+"len": 7
+},
+"이메일": {
+"sec": "body",
+"html": "이메일",
+"len": 3
+},
+"답변은 확인 순서대로 24시간 안에 드립니다. 접수하면 공식 접수번호가 바로 발급되고 담당자 접수함에 들어갑니다.": {
+"sec": "body",
+"html": "답변은 확인 순서대로 24시간 안에 드립니다. 접수하면 <b>공식 접수번호</b>가 바로 발급되고 담당자 접수함에 들어갑니다.",
+"len": 63
+},
+"「법률 대리·중개·투자자문·수익 보장이 아닌, 공개 자료와 실거래 데이터에 기반한 분석 자료 제공 서비스」임을 확인했고, 상담을 위한 이름·연락처 수집에 동의합니다.": {
+"sec": "body",
+"html": "「법률 대리·중개·투자자문·수익 보장이 아닌, 공개 자료와 실거래 데이터에 기반한 <b>분석 자료 제공 서비스</b>」임을 확인했고, 상담을 위한 이름·연락처 수집에 동의합니다.",
+"len": 92
+},
+"24시간 접수하기 · 주문번호 즉시 발급": {
+"sec": "body",
+"html": "24시간 접수하기 · 주문번호 즉시 발급",
+"len": 22
+},
+"LLANO Discovery 공개 자료 기반 24시간 무인 접수": {
+"sec": "body",
+"html": "<span><i></i><b>LLANO Discovery</b></span> <span><i></i>공개 자료 기반</span> <span><i></i>24시간 무인 접수</span>",
+"len": 35
+},
+"■입력 내용은 공식 접수번호와 함께 담당자 접수함(서버)에 저장되어 상담·입금 확인 목적으로만 쓰입니다.": {
+"sec": "body",
+"html": "<span>■</span><span>입력 내용은 <b>공식 접수번호</b>와 함께 담당자 접수함(서버)에 저장되어 상담·입금 확인 목적으로만 쓰입니다.</span>",
+"len": 58
+},
+"접수 후 진행": {
+"sec": "body",
+"html": "접수 후 진행",
+"len": 7
+},
+"01즉시 — 주문번호·접수증 발급, 결제 안내 표시": {
+"sec": "body",
+"html": "<b>01</b><span><strong style=\"color:#0F172A\">즉시</strong> — 주문번호·접수증 발급, 결제 안내 표시</span>",
+"len": 28
+},
+"02확인 — 사건번호·예산·권리관계 확인 후 범위 안내": {
+"sec": "body",
+"html": "<b>02</b><span><strong style=\"color:#0F172A\">확인</strong> — 사건번호·예산·권리관계 확인 후 범위 안내</span>",
+"len": 30
+},
+"03납품 — 권리·수익률 리포트 PDF, 입찰 전 체크리스트": {
+"sec": "body",
+"html": "<b>03</b><span><strong style=\"color:#0F172A\">납품</strong> — 권리·수익률 리포트 PDF, 입찰 전 체크리스트</span>",
+"len": 33
+},
+"매수 · 매도 연결 의뢰": {
+"sec": "body",
+"html": "매수 · 매도 연결 의뢰",
+"len": 13
+},
+"매수 희망 지역 · 예산 · 원하는 조건(급매/경매/NPL)": {
+"sec": "body",
+"html": "<b>매수</b> 희망 지역 · 예산 · 원하는 조건(급매/경매/NPL)",
+"len": 33
+},
+"매도 물건 소재지 · 면적 · 희망가 · 급매 여부": {
+"sec": "body",
+"html": "<b>매도</b> 물건 소재지 · 면적 · 희망가 · 급매 여부",
+"len": 28
+},
+"연결 조건에 맞는 물건과 매수자를 찾아 드립니다": {
+"sec": "body",
+"html": "<b>연결</b> 조건에 맞는 물건과 매수자를 찾아 드립니다",
+"len": 26
+},
+"중개·법률 대리가 아닌 정보 연결이며, 실제 계약은 자격을 갖춘 중개사·전문가와 진행합니다.": {
+"sec": "body",
+"html": "중개·법률 대리가 아닌 <b>정보 연결</b>이며, 실제 계약은 자격을 갖춘 중개사·전문가와 진행합니다.",
+"len": 51
+},
+"결제 안내": {
+"sec": "body",
+"html": "결제 안내",
+"len": 5
+},
+"주문서를 보내면 접수증에 입금 계좌·금액·복사 버튼이 표시됩니다. 입금할 때 주문번호 뒤 4자리를 적어 주세요.": {
+"sec": "body",
+"html": "주문서를 보내면 <b style=\"color:#0F172A\">접수증에 입금 계좌·금액·복사 버튼</b>이 표시됩니다. 입금할 때 <b style=\"color:#0F172A\">주문번호 뒤 4자리</b>를 적어 주세요.",
+"len": 62
+},
+"법적 고지. 본 서비스는 법률 대리·부동산 중개·투자자문이 아니며, 공개된 법원 매각공고·등기부·실거래가를 정리해 제공하는 분석 자료 서비스입니다. 수익을 보장하지 않으며, 입찰·계약의 최종 판단과 책임은 이용자에게 있습니다.": {
+"sec": "body",
+"html": "<b>법적 고지.</b> 본 서비스는 법률 대리·부동산 중개·투자자문이 아니며, 공개된 법원 매각공고·등기부·실거래가를 정리해 제공하는 <b>분석 자료 서비스</b>입니다. 수익을 보장하지 않으며, 입찰·계약의 최종 판단과 책임은 이용자에게 있습니다.",
+"len": 126
+},
+"신청 전에 가장 많이 물으시는 것": {
+"sec": "body",
+"html": "신청 전에 가장 많이 물으시는 것",
+"len": 18
+},
+"경매를 한 번도 해 본 적이 없는데 괜찮을까요?": {
+"sec": "body",
+"html": "경매를 한 번도 해 본 적이 없는데 괜찮을까요?",
+"len": 26
+},
+"괜찮습니다. 말소기준권리가 무엇인지, 인수해야 하는 권리가 있는지, 실투자금이 얼마인지를 표로 정리해 드리고, 법원에서 무엇을 다시 확인해야 하는지 체크리스트로 안내합니다. 다만 대리 입찰·법률 대리는 하지 않습니다.": {
+"sec": "body",
+"html": "괜찮습니다. 말소기준권리가 무엇인지, 인수해야 하는 권리가 있는지, 실투자금이 얼마인지를 표로 정리해 드리고, 법원에서 무엇을 다시 확인해야 하는지 체크리스트로 안내합니다. 다만 대리 입찰·법률 대리는 하지 않습니다.",
+"len": 121
+},
+"AI 감정가와 실거래가, 적정가는 무엇이 다른가요?": {
+"sec": "body",
+"html": "AI 감정가와 실거래가, 적정가는 무엇이 다른가요?",
+"len": 28
+},
+"실거래가는 국토교통부에 신고된 실제 계약 금액입니다. AI 감정가는 그 실거래 평균에 층·연식·최근 추세를 보정해 계산한 참고 시세이고, 적정가는 실제 매도에 적용하는 보수적 가격(실거래 1년 평균의 95%)입니다.": {
+"sec": "body",
+"html": "실거래가는 국토교통부에 신고된 실제 계약 금액입니다. AI 감정가는 그 실거래 평균에 층·연식·최근 추세를 보정해 계산한 참고 시세이고, 적정가는 실제 매도에 적용하는 보수적 가격(실거래 1년 평균의 95%)입니다.",
+"len": 120
+},
+"수익률은 어떤 가정으로 계산하나요?": {
+"sec": "body",
+"html": "수익률은 어떤 가정으로 계산하나요?",
+"len": 19
+},
+"최저입찰가, LTV 60%, 연 4.5% 금리, 보유 8개월, 취득세 4.6%, 등기·법무비 1.4%, 명도비 500만 원, 매도 시세 95%, 중개수수료 0.5%를 적용합니다. 리포트에는 항목별 금액이 모두 표시됩니다.": {
+"sec": "body",
+"html": "최저입찰가, LTV 60%, 연 4.5% 금리, 보유 8개월, 취득세 4.6%, 등기·법무비 1.4%, 명도비 500만 원, 매도 시세 95%, 중개수수료 0.5%를 적용합니다. 리포트에는 항목별 금액이 모두 표시됩니다.",
+"len": 123
+},
+"자료만 받고 입찰은 제가 직접 하면 되나요?": {
+"sec": "body",
+"html": "자료만 받고 입찰은 제가 직접 하면 되나요?",
+"len": 24
+},
+"네. 저희는 자료를 만들고, 입찰·계약·권리 행사는 신청하신 분이 직접 하십니다. 그래서 법률 대리나 중개가 아니라 '분석 자료 제공'으로 안내드립니다.": {
+"sec": "body",
+"html": "네. 저희는 자료를 만들고, 입찰·계약·권리 행사는 신청하신 분이 직접 하십니다. 그래서 법률 대리나 중개가 아니라 '분석 자료 제공'으로 안내드립니다.",
+"len": 85
+},
+"문의는 정말 24시간 접수되나요?": {
+"sec": "body",
+"html": "문의는 정말 24시간 접수되나요?",
+"len": 18
+},
+"네. 이 페이지는 서버 없이도 작동하도록 만들어져 새벽에도 주문번호와 접수증이 발급됩니다. 실제 답변은 확인 가능한 시간에 순서대로 드립니다.": {
+"sec": "body",
+"html": "네. 이 페이지는 서버 없이도 작동하도록 만들어져 새벽에도 주문번호와 접수증이 발급됩니다. 실제 답변은 확인 가능한 시간에 순서대로 드립니다.",
+"len": 79
+},
+"개인정보는 어떻게 처리하나요?": {
+"sec": "body",
+"html": "개인정보는 어떻게 처리하나요?",
+"len": 16
+},
+"이름과 연락처는 상담·접수 목적으로만 사용합니다. 접수하신 내용은 공식 접수번호와 함께 담당자 접수함(서버)에 저장되고, 입금 확인·상담 목적 외에는 쓰지 않습니다.": {
+"sec": "body",
+"html": "이름과 연락처는 상담·접수 목적으로만 사용합니다. 접수하신 내용은 <b>공식 접수번호</b>와 함께 담당자 접수함(서버)에 저장되고, 입금 확인·상담 목적 외에는 쓰지 않습니다.",
+"len": 92
+},
+"본 페이지와 리포트는 법률 대리, 부동산 중개, 투자자문, 경매 대행이 아닌 공개 자료 및 실거래 데이터 기반 분석 자료 제공 서비스입니다. 감정가·최저입찰가는 법원 매각공고, 실거래가는 국토교통부 공개 자료를 정리한 것이며, AI 감정가·적정가·수익률·세금은 추정치로 실제와 다를 수 있습니다. 수익을 보장하지 않으며, 투자·입찰·계약의 최종 판단과 결과에 대한 책임은 이용자에게 있습니다.": {
+"sec": "body",
+"html": "본 페이지와 리포트는 법률 대리, 부동산 중개, 투자자문, 경매 대행이 아닌 <b>공개 자료 및 실거래 데이터 기반 분석 자료 제공 서비스</b>입니다. 감정가·최저입찰가는 법원 매각공고, 실거래가는 국토교통부 공개 자료를 정리한 것이며, AI 감정가·적정가·수익률·세금은 추정치로 실제와 다를 수 있습니다. 수익을 보장하지 않으며, 투자·입찰·계약의 최종 판단과 결과에 대한 책임은 이용자에게 있습니다.",
+"len": 219
+},
+"🔮 패밀리 서비스 · 명운사주 — 한자 없이 17쪽 이야기로 읽는 사주": {
+"sec": "body",
+"html": "🔮 패밀리 서비스 · 명운사주 — 한자 없이 17쪽 이야기로 읽는 사주",
+"len": 39
+},
+"AI 사주풀이 · 24시간 AI 음성 상담 · 9대 맞춤 고민(궁합·2026~2028 운세)": {
+"sec": "body",
+"html": "AI 사주풀이 · <b>24시간 AI 음성 상담</b> · 9대 맞춤 고민(궁합·2026~2028 운세)",
+"len": 51
+},
+"🔮 명운사주 바로가기 →": {
+"sec": "body",
+"html": "🔮 명운사주 바로가기 →",
+"len": 13
+},
+"🎬 1분 스토리 영상 보기 →": {
+"sec": "body",
+"html": "🎬 1분 스토리 영상 보기 →",
+"len": 16
+},
+"myeongunsaju.com · 버튼을 누르면 새 창에서 열립니다": {
+"sec": "body",
+"html": "<b>myeongunsaju.com</b> · 버튼을 누르면 새 창에서 열립니다",
+"len": 37
+},
+"리서치 데스크경매·NPL 권리·수익률 분석 자료": {
+"sec": "body",
+"html": "<img class=\"ll-logo\" src=\"assets/llano_logo_v4_h.svg\" width=\"125.9\" height=\"26.0\" alt=\"LLANO Discovery\"><span class=\"fb-txt\"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span>",
+"len": 26
+},
+"추천물건": {
+"sec": "body",
+"html": "추천물건",
+"len": 4
+},
+"부동산도구": {
+"sec": "body",
+"html": "부동산도구",
+"len": 5
+},
+"계약서·대장 체크": {
+"sec": "body",
+"html": "계약서·대장 체크",
+"len": 9
+},
+"고객맞춤": {
+"sec": "body",
+"html": "고객맞춤",
+"len": 4
+},
+"(경매) 혼자진행 서류·절차": {
+"sec": "body",
+"html": "(경매) 혼자진행 서류·절차",
+"len": 15
+},
+"이용상품": {
+"sec": "body",
+"html": "이용상품",
+"len": 4
+},
+"24시 접수": {
+"sec": "body",
+"html": "24시 접수",
+"len": 6
+},
+"(주)라노 · LLANO Discovery": {
+"sec": "body",
+"html": "(주)라노 · LLANO Discovery",
+"len": 23
+},
+"개인정보처리방침": {
+"sec": "body",
+"html": "개인정보처리방침",
+"len": 8
+},
+"분석 리포트": {
+"sec": "body",
+"html": "분석 리포트",
+"len": 6
+},
+"인쇄 / PDF": {
+"sec": "body",
+"html": "인쇄 / PDF",
+"len": 8
+},
+"닫기 ✕": {
+"sec": "body",
+"html": "닫기 ✕",
+"len": 4
+},
+"주문 접수증": {
+"sec": "body",
+"html": "주문 접수증",
+"len": 6
+},
+"인쇄 / 저장": {
+"sec": "body",
+"html": "인쇄 / 저장",
+"len": 7
+},
+"서류 작성": {
+"sec": "body",
+"html": "서류 작성",
+"len": 5
+},
+"인쇄 / PDF 저장": {
+"sec": "body",
+"html": "인쇄 / PDF 저장",
+"len": 11
+},
+"HTML 저장": {
+"sec": "body",
+"html": "HTML 저장",
+"len": 7
+},
+"※ 본 양식은 공개 표준 양식에 기반한 작성 보조 자료입니다. 법률 대리·중개·투자자문이 아니며, 제출 전 관할 법원·기관의 최신 안내와 발급용 서류를 확인하시기 바랍니다.": {
+"sec": "body",
+"html": "※ 본 양식은 공개 표준 양식에 기반한 작성 보조 자료입니다. 법률 대리·중개·투자자문이 아니며, 제출 전 관할 법원·기관의 최신 안내와 발급용 서류를 확인하시기 바랍니다.",
+"len": 96
+},
+"관리자 데스크 3분 사용법": {
+"sec": "body",
+"html": "관리자 데스크 3분 사용법",
+"len": 14
+},
+"1. 결제·전송 설정 — ④ 탭에 계좌 또는 토스·카카오페이·크몽 링크를 넣으세요. 주문 접수증에 바로 표시됩니다. Formspree나 server.py 주소를 넣으면 주문이 실시간으로 전달되고, 텔레그램 봇을 넣으면 카톡처럼 알림을 받습니다.": {
+"sec": "body",
+"html": "<b>1. 결제·전송 설정</b> — ④ 탭에 계좌 또는 토스·카카오페이·크몽 링크를 넣으세요. 주문 접수증에 바로 표시됩니다. Formspree나 server.py 주소를 넣으면 주문이 실시간으로 전달되고, 텔레그램 봇을 넣으면 카톡처럼 알림을 받습니다.",
+"len": 136
+},
+"2. 홍보 — ① 탭에서 고객층과 채널을 고르고 [이 조합으로 생성]을 누르면 제목·본문·해시태그·카드뉴스 6장 문구가 나옵니다. 복사해 붙여넣기만 하면 됩니다.": {
+"sec": "body",
+"html": "<b>2. 홍보</b> — ① 탭에서 고객층과 채널을 고르고 [이 조합으로 생성]을 누르면 제목·본문·해시태그·카드뉴스 6장 문구가 나옵니다. 복사해 붙여넣기만 하면 됩니다.",
+"len": 90
+},
+"3. 납품 — ② 탭에 사건번호·주소·감정가·최저가·시세·권리를 넣으면 AI 감정가·적정가·금융비용·실투자금·수익률이 계산됩니다. [인쇄/PDF] 또는 [HTML 파일]로 고객에게 보내세요.": {
+"sec": "body",
+"html": "<b>3. 납품</b> — ② 탭에 사건번호·주소·감정가·최저가·시세·권리를 넣으면 AI 감정가·적정가·금융비용·실투자금·수익률이 계산됩니다. [인쇄/PDF] 또는 [HTML 파일]로 고객에게 보내세요.",
+"len": 106
+},
+"주의: 관리자 데스크는 비밀번호로 잠금니다(④ 설정 탭에서 변경·잠금). 다만 공개 주소에 올리는 정적 페이지인 만큼 서버 인증이 아닌 간단한 브라우저 잠금이므로, 계좌 비밀번호 같은 민감한 정보는 넣지 마세요. 주문 내역은 브라우저에만 저장되고 서버로 자동 전송되지 않습니다(전송 채널 연결 시 제외).": {
+"sec": "body",
+"html": "주의: 관리자 데스크는 비밀번호로 잠금니다(④ 설정 탭에서 변경·잠금). 다만 공개 주소에 올리는 정적 페이지인 만큼 서버 인증이 아닌 간단한 브라우저 잠금이므로, 계좌 비밀번호 같은 민감한 정보는 넣지 마세요. 주문 내역은 브라우저에만 저장되고 서버로 자동 전송되지 않습니다(전송 채널 연결 시 제외).",
+"len": 170
+}
+},
+"attrs": [
+"010-0000-0000 또는 사무소 전화",
+"010-0000-0000 또는 카톡ID / 이메일",
+"1분 활용 가이드 크게 보기",
+"1층 / 101호",
+"1층이라 3층 실거래(3억 6,500만)와 차이 확인 필요",
+"2026.11.20 | 15층 | 40000 2026.11.06 | 3층 | 36500 2026.10.23 | 18층 | 40700",
+"2026타경344",
+"4자 이상",
+"5종 유형 선택",
+"LLANO Discovery — 섹터 허브(첫 화면)",
+"LLANO 라노 — 경매·NPL 리서치 홈",
+"NPL 5대 회사 물건 조회",
+"NPL 5대 회사 물건 조회 직통",
+"NPL 투자자 도구",
+"RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동",
+"https://formspree.io/f/abcdwxyz 또는 https://내서버/order",
+"kakao ID 또는 https://open.kakao.com/...",
+"개인 일반 매수자 도구",
+"경기도 의정부시 호동로 56",
+"경기도 의정부시 호원동 360",
+"경매 공매 관심자 도구",
+"계약서·건축물대장 자동 체크",
+"계약서·건축물대장 자동 체크 — 확인·설명 체크리스트와 표준 특약",
+"공동투자 — 관심 의향 접수",
+"공동투자 관심",
+"공식 데이터 연계 출처",
+"공인중개사 전용 도구",
+"관리자 비밀번호",
+"관리자 사용법",
+"급매 매칭 — 등록·투자자 연결",
+"급매 지역",
+"급매물 등록·투자자 매칭",
+"내 위치 주변 공인중개사 위치·전화번호를 지도로 바로 봅니다",
+"네이버부동산에서 이 단지·주변 매물 호가(부르는 값) 보기",
+"네이버지도에서 내 주변 부동산 보기",
+"네이버지도에서 위치 보기",
+"단지명 또는 동 이름",
+"단지명·동 이름 (선택)",
+"담당자 이름",
+"담보 한도·자금 연결",
+"도로명 주소 또는 동·번지",
+"도로명·지번 주소",
+"도로명·지번 주소 또는 사건번호를 입력하세요",
+"라노 1분 활용 가이드 한 장 요약",
+"라노 30초 사용법 영상 — 주말 임장 필수 앱",
+"라노 65초 소개 영상 — 주소 하나로 끝내는 부동산 권리분석",
+"라노 소개 영상",
+"라노 앱 아이콘 (한글 라노)",
+"라노 앱 아이콘(512px) 저장",
+"라노 앱을 휴대폰 홈 화면에 설치",
+"라노마켓 — 생활용품·아이디어 상품 쇼핑몰 (새 창에서 열기)",
+"라노마켓 — 쇼핑몰 (새 창에서 열기)",
+"라노마켓 구매 혜택 안내",
+"말소기준권리 2022.6.30 근저당. 인수 권리 없음. 대항력 없는 임차인 1명 명도 협의 필요.",
+"메뉴",
+"명운사주 — AI 사주풀이 사이트 열기 (새 창)",
+"명운사주 — 내 사주를 이야기로, 17쪽으로 · 24시간 AI 음성 상담 · AI 사주풀이",
+"명운사주 — 생년월일로 보는 사주·대운 (새 창에서 열기)",
+"명운사주 — 생년월일로 보는 사주·대운·올해 운세 (새 창에서 열기)",
+"명운사주 아이콘",
+"부동산 종류",
+"부동산·NPL·경매 통합 분석 프로그램 (관리자용)",
+"부동산·NPL·경매 통합분석기",
+"분석 리포트",
+"분석 유형 선택",
+"사건번호",
+"사건번호 · 단지명 · 주소 검색 (예: 2026타경344)",
+"사건번호 검색",
+"사건번호를 입력하세요",
+"사용법 영상 · 부동산조회 6가지 상황 · 이용상품 · (경매) 혼자진행 서류·절차 · 24시 의뢰",
+"사용법 영상·정회원·혼자진행 서류·절차·의뢰",
+"상가",
+"상품 선택",
+"서류 작성·인쇄",
+"세금 자동 기장",
+"세금 자동 기장 — 임대·중개 장부 자동 분류와 종합소득세·부가세·취득세·양도세 모의 산출",
+"세금 자동 기장 — 장부 자동 분류 · 종소세·부가세·취득세·양도세 모의 산출",
+"세금 자동 기장 — 중개수수료·수리비·이자 내역을 장부로 자동 분류하고 종합소득세·부가세·취득세·양도세를 모의 산출합니다",
+"섹터 7 항목 선택",
+"섹터 선택",
+"섹터 전환",
+"시·군·구 선택",
+"시·도",
+"시도 선택",
+"실투자금 예산",
+"아파트",
+"안내",
+"안내 닫기",
+"여러 지번 입력",
+"예: 200,000,000",
+"예: 2012-0001234",
+"예: 2026타경344 / 인천 부평구 / 남양주 덕소 205호",
+"예: 경매는 처음입니다. 5,000만원 정도로 소액 참여하고 싶습니다.",
+"예: 공장 자금으로 3억이 필요합니다. 2금융도 괜찮습니다.",
+"예: 국민은행",
+"예: 김동호",
+"예: 부산 해운대구 우동 1408 / 인천 부평구 부평동 123-4",
+"예: 부평구 부평동",
+"예: 부평한빛공인중개사사무소",
+"예: 이사 때문에 급히 내놓습니다. 전세 세입자 없음, 바로 입주 가능.",
+"예: 전세보증금 2억을 못 받아 경매 배당으로 회수할 수 있는지 알고 싶습니다.",
+"예: 홍길동",
+"예금주 이름",
+"온비드에 지금 입찰 중인 공매 물건을 지역별로 실시간 조회합니다",
+"요약",
+"유형",
+"의정부지방법원",
+"이용자 목적",
+"이용자 목적별 맞춤 바로가기",
+"입금 시 주문번호 뒤 4자리를 적어 주세요",
+"전국 법원경매 실시간",
+"전국 법원경매 실시간 조회",
+"전국 아파트 실거래가 순위",
+"전국 아파트 실거래가 순위 검색",
+"전체 메뉴",
+"전체 섹터 허브",
+"전체 섹터를 한눈에 보는 첫 화면으로 돌아갑니다",
+"정렬",
+"정회원 가입 — 얼리버드 첫 달 19,000원 · 결제 방법(카드·무통장·전화)을 바로 고르실 수 있습니다",
+"제휴 중개사 등록·온비드 공매 실시간",
+"제휴 중개사·온비드 공매",
+"주문 접수증",
+"주소 또는 사건번호",
+"주소 또는 지번·도로명 입력",
+"주소 조회·5종 분석",
+"주소 하나로 권리분석 · AI 감정가",
+"주소를 넣으면 나오는 A4 1장 권리분석 리포트 미리보기",
+"지역",
+"진단 후 자동으로 채워집니다",
+"추천 물건",
+"추천 물건 — 경매·공매 59건",
+"카카오맵에서 내 주변 공인중개사 위치·전화번호 보기",
+"카카오맵에서 위치 보기",
+"토지",
+"투자 유형",
+"패밀리 서비스 · 명운사주",
+"필지마다 한 줄씩 넣거나 쉼표로 붙여 넣으세요. 예) 경기 용인시 처인구 이동읍 천리 975-1 경기 용인시 처인구 이동읍 천리 975-2 또는 경기 용인시 처인구 이동읍 천리 975-1, 975-2",
+"한 번 더 입력",
+"핵심 조회",
+"현재 비밀번호",
+"호원가든아파트 101동 1층 101호"
+]
+}
