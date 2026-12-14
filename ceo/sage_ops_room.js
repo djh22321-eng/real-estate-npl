@@ -90,7 +90,7 @@
     'border-radius:999px;padding:4px 7px;white-space:nowrap;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}',
     '.sr-chip.ok{color:#9BF7C6;border-color:rgba(52,211,153,.5);background:rgba(8,52,38,.8)}',
     '.sr-chip.bad{color:#FCA5A5;border-color:rgba(248,113,113,.55);background:rgba(60,12,12,.8)}',
-    '.sr-core-tag{position:absolute;left:50%;top:63%;transform:translate(-50%,0);text-align:center;pointer-events:none;z-index:3;',
+    '.sr-core-tag{position:absolute;left:50%;top:58.5%;transform:translate(-50%,0);text-align:center;pointer-events:none;z-index:3;',
     'padding:5px 11px 6px;border-radius:11px;background:linear-gradient(180deg,rgba(2,14,26,.34),rgba(2,10,20,.2));',
     'border:1px solid rgba(120,224,255,.22);backdrop-filter:blur(2px)}',
     '.sr-core-tag b{display:block;font:900 14px/1.08 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#F6FDFF;letter-spacing:.015em;',
@@ -108,6 +108,34 @@
     'border:1px solid rgba(248,113,113,.65);background:rgba(120,16,16,.66);border-radius:999px;padding:4px 9px;',
     'opacity:0;transition:opacity .25s ease;pointer-events:none;z-index:5;letter-spacing:.05em}',
     '.sr-demo.on{opacity:1}',
+    /* 2026-12-14 🎵 세이지 사운드 — 살아 숨쉬는 시네마틱 BGM 토글 + 볼륨 */
+    '.sr-snd{position:absolute;left:9px;top:36px;display:flex;align-items:center;gap:4px;z-index:5;padding:3px 7px 3px 3px;',
+    'border-radius:999px;border:1px solid rgba(120,224,255,.3);background:rgba(3,18,32,.82);backdrop-filter:blur(5px);',
+    'box-shadow:0 6px 18px -12px rgba(0,0,0,.95)}',
+    '.sr-snd button{border:1px solid rgba(120,224,255,.42);background:rgba(56,189,248,.14);color:#CFE9FF;border-radius:999px;',
+    'padding:4px 9px;font:900 9.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;cursor:pointer;',
+    '-webkit-tap-highlight-color:transparent;white-space:nowrap;transition:all .2s ease}',
+    '.sr-snd button:active{transform:scale(.97)}',
+    '.sr-snd button.on{border-color:rgba(124,242,192,.78);background:rgba(10,60,48,.92);color:#B7F7D8;box-shadow:0 0 16px -5px rgba(52,211,153,.95)}',
+    '.sr-snd input[type=range]{-webkit-appearance:none;appearance:none;width:66px;height:16px;background:transparent;cursor:pointer;margin:0}',
+    '.sr-snd input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:999px;background:linear-gradient(90deg,#7CF2C0,#38BDF8)}',
+    '.sr-snd input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-4px;border-radius:50%;background:#EAFBFF;box-shadow:0 0 8px rgba(124,242,192,.95)}',
+    '.sr-snd input[type=range]::-moz-range-track{height:3px;border-radius:999px;background:linear-gradient(90deg,#7CF2C0,#38BDF8)}',
+    '.sr-snd input[type=range]::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#EAFBFF}',
+    '.sr-snd var{font-style:normal;font:900 8.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#8FB9D2;min-width:20px;text-align:right;font-variant-numeric:tabular-nums}',
+    /* 2026-12-14 🌿 호흡 인디케이터 배지 — 코어 명판 바로 아래 */
+    '.sr-core-tag .sr-breath{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 9px;border-radius:999px;',
+    'border:1px solid rgba(124,242,192,.5);background:linear-gradient(180deg,rgba(8,52,46,.8),rgba(2,16,28,.66));',
+    'font:900 8.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#B7F7D8;white-space:nowrap;',
+    'box-shadow:0 0 18px -7px rgba(52,211,153,.95)}',
+    '.sr-core-tag .sr-breath i{width:7px;height:7px;border-radius:50%;background:#7CF2C0;flex:0 0 auto;',
+    'box-shadow:0 0 9px #7CF2C0;animation:srBreathDot 4s ease-in-out infinite}',
+    '.sr-core-tag .sr-breath em{font-style:normal;font:900 8.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;',
+    'color:#B7F7D8;white-space:nowrap}',
+    '.sr-core-tag .sr-breath em.bp{color:#8FE3C0;font-variant-numeric:tabular-nums;letter-spacing:.02em}',
+    '@keyframes srBreathDot{0%,100%{transform:scale(.5);opacity:.45;box-shadow:0 0 4px #7CF2C0}',
+    '50%{transform:scale(1.55);opacity:1;box-shadow:0 0 15px #7CF2C0}}',
+    '@media(prefers-reduced-motion:reduce){.sr-core-tag .sr-breath i{animation:none}}',
     /* ── 우 : 모니터 ── */
     '.sr-right{display:flex;flex-direction:column;gap:7px;min-height:0}',
     '.sr-right::-webkit-scrollbar{width:5px}',
@@ -196,7 +224,11 @@
     '.sr-core-tag b{font-size:12.5px}.sr-core-tag span{font-size:8.5px}.sr-core-tag u{font-size:8px}',
     '.sr-corner.tr{top:36px;right:7px;max-width:78%;gap:4px}.sr-corner{font-size:8px}.sr-chip{font-size:8px;padding:3px 6px}',
     '.sr-bar button{font-size:11px;padding:7px 9px}.sr-bar .sp{width:100%;margin:2px 0 0}',
-    '.sr-now-txt{font-size:11.5px}.sr-radar canvas{width:112px;height:112px}}',
+    '.sr-now-txt{font-size:11.5px}.sr-radar canvas{width:112px;height:112px}',
+    '.sr-snd{left:auto;right:7px;top:56px;padding:2px 6px 2px 2px;gap:3px}.sr-snd button{font-size:9px;padding:3px 7px}',
+    '.sr-snd input[type=range]{width:46px}.sr-snd var{font-size:8px;min-width:16px}',
+    '.sr-snd:not(.on) input[type=range],.sr-snd:not(.on) var{display:none}',
+    '.sr-core-tag .sr-breath{font-size:8px;padding:2px 7px;gap:4px;margin-top:4px}.sr-core-tag .sr-breath em{font-size:8px}}',
     /* 전체화면 상황실 */
     '.sc.sc-roomfull .sc-wrap{padding:0;overflow:auto}',
     '.sc.sc-roomfull .sc-panel{max-width:none;width:100%;height:100vh;height:100dvh;border-radius:0;border:0;display:flex;flex-direction:column}',
@@ -227,6 +259,22 @@
   var FEED_TOP = '';
   var REDUCE = false;
   try { REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+  /* ─────────────────────────────────────────────
+     🎵 세이지 사운드 — 살아 숨쉬는 시네마틱 BGM
+     · 상황실이 열리면 열기 클릭(사용자 제스처) 직후 재생 시도 → 막히면 버튼으로
+     · 볼륨 슬라이더 + 1.6초 페이드인 · 설정은 이 기기에 기억(localStorage)
+     ───────────────────────────────────────────── */
+  var BGM = null, BGM_BTN = null, BGM_VOL = null;
+  var BGM_ON = false, BGM_WANT = true, BGM_VOL_DEF = 0.38, BGM_FADE = 0;
+
+  /* 🌿 호흡 — 4초 주기(15 BPM)로 깊게 들이쉬고 내쉼 */
+  var BREATH_MS = 4000, BR_AT = 0, BR_PHASE = '';
+  function breathPhase(t) {
+    var p = (((t % BREATH_MS) + BREATH_MS) % BREATH_MS) / BREATH_MS;
+    var e = 0.5 - 0.5 * Math.cos(p * TAU);   /* 0(최대 수축) → 1(최대 팽창) → 0 */
+    return { p: p, e: e, inhale: p < 0.5 };
+  }
 
   var TAU = Math.PI * 2;
   function clock() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
@@ -316,6 +364,13 @@
               '</div>' +
               '<div class="sr-scrim" id="srScrim"></div>' +
               '<canvas id="srCanvas" aria-label="미래 라노타워 데이터센터 위에 세이지 코어와 3중 보안 링, 7개 부서 데이터 유입이 실시간으로 움직이는 상황실 그래픽"></canvas>' +
+              /* 2026-12-14 🎵 세이지 사운드 — 살아 숨쉬는 시네마틱 BGM (2분 9초 · 인스트루멘탈) */
+              '<audio id="srBgm" src="./assets/audio/sage_living_breath.mp3" loop preload="none" playsinline aria-hidden="true"></audio>' +
+              '<div class="sr-snd" id="srSnd">' +
+                '<button type="button" id="srSndBtn" title="세이지 상황실 배경 음악 — 살아 숨쉬는 시네마틱 BGM">🔇 세이지 사운드</button>' +
+                '<input type="range" id="srSndVol" min="0" max="100" step="1" value="38" aria-label="세이지 사운드 볼륨">' +
+                '<var id="srSndPct">38</var>' +
+              '</div>' +
               '<div class="sr-tabs" id="srTabs">' + tabsHtml + '</div>' +
               '<div class="sr-corner tr">' +
                 '<span class="sr-chip" id="srChipInteg">무결성 확인 중</span>' +
@@ -327,6 +382,9 @@
                 '<b id="srVer">SAGE CORE</b>' +
                 '<span id="srXp">경험치 – XP</span>' +
                 '<u id="srSyn">시냅스 –</u>' +
+                '<div class="sr-breath" id="srBreath" title="Breathing Pulse 15 BPM — 4초 주기로 깊게 들이쉬고 내쉽니다">' +
+                  '<i></i><em>🌿 살아 숨쉬는 SAGE 코어</em><em class="bp" id="srBreathBpm">15 BPM</em>' +
+                '</div>' +
               '</div>' +
               '<div class="sr-cap">미래 라노타워 본사 · 하이퍼스케일 데이터센터 — 세이지(SAGE) 코어 실시간 뷰</div>' +
               '<div class="sr-ticker" id="srTicker">세이지 코어 가동 중 — 7개 부서가 학습한 데이터를 저장하고 있습니다.</div>' +
@@ -389,12 +447,129 @@
     VID = host.querySelector('#srVideo');
     IMG = host.querySelector('#srImg');
     SCRIM = host.querySelector('#srScrim');
+    BGM = host.querySelector('#srBgm');
+    BGM_BTN = host.querySelector('#srSndBtn');
+    BGM_VOL = host.querySelector('#srSndVol');
     if (!BRAIN.length) buildBrain();
     layoutNodes();
     bindStage();
+    bindSnd();
     setTab('dc', true);
     resize();
     sync();
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     🎵 세이지 사운드 — BGM 재생·정지·볼륨
+     ────────────────────────────────────────────────────────────── */
+  function bgmSave(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function bgmLoad(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function bindSnd() {
+    if (!BGM) return;
+    var pre = bgmLoad('sage.bgm');
+    var vol = parseFloat(bgmLoad('sage.bgm.vol'));
+    if (isFinite(vol)) BGM_VOL_DEF = clamp(vol > 1 ? vol / 100 : vol, 0, 1);
+    BGM_WANT = (pre !== 'off');
+    try { BGM.volume = 0; } catch (e) {}
+    if (BGM_VOL) BGM_VOL.value = Math.round(BGM_VOL_DEF * 100);
+    if (BGM_BTN) BGM_BTN.addEventListener('click', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (e && e.stopPropagation) e.stopPropagation();
+      toggleSound();
+    }, false);
+    if (BGM_VOL) BGM_VOL.addEventListener('input', function () { setBgmVolume(this.value / 100, true); }, false);
+    BGM.addEventListener('error', function () {
+      BGM_ON = false;
+      if (BGM_BTN) { BGM_BTN.className = ''; BGM_BTN.textContent = '🔇 사운드 불러오기 실패'; }
+    }, false);
+    paintSound();
+  }
+
+  function paintSound() {
+    var mob = (W || window.innerWidth || 0) < 560;
+    if (BGM_BTN) {
+      BGM_BTN.className = BGM_ON ? 'on' : '';
+      BGM_BTN.textContent = BGM_ON ? (mob ? '🔊 사운드' : '🔊 세이지 사운드 ON') : (mob ? '🔇 사운드' : '🔇 세이지 사운드 OFF');
+      BGM_BTN.title = BGM_ON
+        ? '배경 음악 끄기 (살아 숨쉬는 SAGE 테마)'
+        : '배경 음악 켜기 — 살아 숨쉬는 SAGE 시네마틱 테마';
+    }
+    var box = q('#srSnd');
+    if (box) box.className = 'sr-snd' + (BGM_ON ? ' on' : '');
+    var pc = q('#srSndPct');
+    if (pc) pc.textContent = String(Math.round(BGM_VOL_DEF * 100));
+  }
+
+  function fadeBgm(target, ms) {
+    if (!BGM) return;
+    if (BGM_FADE) { clearInterval(BGM_FADE); BGM_FADE = 0; }
+    var from = BGM.volume, t0 = clock(), dur = Math.max(60, ms || 900);
+    BGM_FADE = setInterval(function () {
+      var k = clamp((clock() - t0) / dur, 0, 1);
+      try { BGM.volume = clamp(from + (target - from) * k, 0, 1); } catch (e) {}
+      if (k >= 1) { clearInterval(BGM_FADE); BGM_FADE = 0; }
+    }, 40);
+  }
+
+  /* 다른 음악(라디오·음원)이 이미 나오고 있으면 자동 재생은 삼킵니다 — 두 곡이 겹치지 않게 */
+  function radioOn() {
+    try {
+      var a = document.getElementById('mAudio');
+      return !!(a && a.getAttribute('src') && !a.paused && a.currentTime > 0);
+    } catch (e) { return false; }
+  }
+
+  function playBgm() {
+    if (!BGM || BGM_ON) return;
+    BGM_WANT = true;
+    bgmSave('sage.bgm', 'on');
+    try { BGM.volume = 0; } catch (e) {}
+    var pr = null;
+    try { pr = BGM.play(); } catch (e) { pr = null; }
+    var ok = function () {
+      BGM_ON = true;
+      paintSound();
+      fadeBgm(BGM_VOL_DEF, 1600);
+    };
+    var no = function () {
+      /* 자동재생 차단 — 사운드 버튼을 한 번 누르면 바로 켜집니다 */
+      BGM_ON = false;
+      paintSound();
+      if (BGM_BTN) BGM_BTN.title = '브라우저가 자동재생을 막았습니다 — 눌러서 음악 켜기';
+    };
+    if (pr && pr.then) pr.then(ok, no); else ok();
+  }
+
+  function stopBgm(soft) {
+    if (!BGM) return;
+    BGM_ON = false;
+    paintSound();
+    if (BGM.paused) { try { BGM.volume = 0; } catch (e) {} return; }
+    if (soft === false) { try { BGM.pause(); BGM.volume = 0; } catch (e) {} return; }
+    fadeBgm(0, 420);
+    setTimeout(function () {
+      if (!BGM || BGM_ON) return;
+      if (!BGM.volume || BGM_FADE) { try { BGM.pause(); } catch (e) {} }
+      try { BGM.currentTime = 0; } catch (e) {}
+    }, 480);
+  }
+
+  function setBgmVolume(v, save) {
+    BGM_VOL_DEF = clamp(v, 0, 1);
+    if (BGM && BGM_FADE) { clearInterval(BGM_FADE); BGM_FADE = 0; }
+    if (BGM && BGM_ON) { try { BGM.volume = BGM_VOL_DEF; } catch (e) {} }
+    if (save) bgmSave('sage.bgm.vol', String(Math.round(BGM_VOL_DEF * 100)));
+    if (BGM_VOL && save) BGM_VOL.value = Math.round(BGM_VOL_DEF * 100);
+    var pc = q('#srSndPct');
+    if (pc) pc.textContent = String(Math.round(BGM_VOL_DEF * 100));
+    if (save && BGM_VOL_DEF > 0 && BGM && !BGM_ON) playBgm();
+  }
+
+  function toggleSound() {
+    if (!BGM) return;
+    if (BGM_ON) { BGM_WANT = false; bgmSave('sage.bgm', 'off'); stopBgm(); }
+    else playBgm();
   }
 
   function bindStage() {
@@ -919,44 +1094,49 @@
     });
   }
 
-  function ring(g, r, squash, rot, ang, rgb, lw, dash) {
+  function ring(g, r, squash, rot, ang, rgb, lw, dash, gl) {
+    var k = gl == null ? 1 : gl;
     g.save();
     g.translate(CORE.x, CORE.y);
     g.rotate(rot);
-    g.strokeStyle = 'rgba(' + rgb + ',.4)';
-    g.lineWidth = lw;
+    g.strokeStyle = 'rgba(' + rgb + ',' + (0.4 * k).toFixed(3) + ')';
+    g.lineWidth = lw * (0.85 + k * 0.25);
     g.setLineDash(dash);
     g.lineDashOffset = -(CORE.rot * 60 % 360);
     g.beginPath(); g.ellipse(0, 0, r, r * squash, 0, 0, TAU); g.stroke();
     g.setLineDash([]);
-    g.strokeStyle = 'rgba(' + rgb + ',.95)';
+    g.strokeStyle = 'rgba(' + rgb + ',' + Math.min(1, 0.95 * k).toFixed(3) + ')';
     g.lineWidth = lw + 1.3;
     g.beginPath(); g.ellipse(0, 0, r, r * squash, 0, ang, ang + 0.5); g.stroke();
     g.restore();
   }
 
+  /* 2026-12-14 🌿 호흡 — 3중 방어 링이 4초 주기로 함께 부풀고 밝아졌다가 가라앉습니다 */
   function drawRings(g, t) {
     var R = CORE.r;
-    ring(g, R * 1.24, 0.42, 0.34, CORE.rot * 0.8, '90,215,255', 1.5, [9, 13]);
-    ring(g, R * 1.45, 0.88, -0.55, -CORE.rot * 1.1, '110,247,176', 1.2, [2, 6]);
+    var br = breathPhase(t);
+    var kb = 1 + 0.055 * br.e;          /* 링 반지름 팽창 */
+    var gl = 0.72 + 0.5 * br.e;         /* 밝기 */
+    ring(g, R * 1.24 * kb, 0.42, 0.34, CORE.rot * 0.8, '90,215,255', 1.5, [9, 13], gl);
+    ring(g, R * 1.45 * kb, 0.88, -0.55, -CORE.rot * 1.1, '110,247,176', 1.2, [2, 6], gl);
     /* Zero-Trust 방화벽 링 */
     g.save();
     g.translate(CORE.x, CORE.y);
     g.rotate(0.85 + CORE.rot * 0.18);
-    var segs = 8, rr = R * 1.7;
+    var segs = 8, rr = R * 1.7 * kb;
     for (var i = 0; i < segs; i++) {
       var a0 = i * TAU / segs + 0.08, a1 = a0 + TAU / segs - 0.16;
       var alarm = (BUSY.demo && (t | 0) % 380 < 190 && i % 3 === 0);
-      g.strokeStyle = alarm ? 'rgba(255,120,120,.95)' : 'rgba(255,198,92,.5)';
-      g.lineWidth = alarm ? 2.5 : 1.7;
+      g.strokeStyle = alarm ? 'rgba(255,120,120,.95)' : 'rgba(255,198,92,' + (0.34 + 0.34 * br.e).toFixed(3) + ')';
+      g.lineWidth = alarm ? 2.5 : 1.7 * (0.85 + gl * 0.2);
       g.beginPath(); g.ellipse(0, 0, rr, rr * 0.62, 0, a0, a1); g.stroke();
     }
     g.restore();
 
     if (W >= 760) {
-      label(g, CORE.x + Math.cos(Math.PI * 1.06) * R * 1.24, CORE.y + Math.sin(Math.PI * 1.06) * R * 1.24 * 0.42, 'AES-256-GCM', 'rgba(130,228,255,.9)');
-      label(g, CORE.x + Math.cos(Math.PI * 0.06) * R * 1.45, CORE.y + Math.sin(Math.PI * 0.06) * R * 1.45 * 0.88, 'SHA-256 SCAN', 'rgba(130,247,180,.9)');
-      label(g, CORE.x + Math.cos(Math.PI * 0.74) * R * 1.7, CORE.y + Math.sin(Math.PI * 0.74) * R * 1.7 * 0.62, 'ZERO-TRUST', 'rgba(255,208,120,.9)');
+      label(g, CORE.x + Math.cos(Math.PI * 1.06) * R * 1.24 * kb, CORE.y + Math.sin(Math.PI * 1.06) * R * 1.24 * kb * 0.42, 'AES-256-GCM', 'rgba(130,228,255,.9)');
+      label(g, CORE.x + Math.cos(Math.PI * 0.06) * R * 1.45 * kb, CORE.y + Math.sin(Math.PI * 0.06) * R * 1.45 * kb * 0.88, 'SHA-256 SCAN', 'rgba(130,247,180,.9)');
+      label(g, CORE.x + Math.cos(Math.PI * 0.74) * R * 1.7 * kb, CORE.y + Math.sin(Math.PI * 0.74) * R * 1.7 * kb * 0.62, 'ZERO-TRUST', 'rgba(255,208,120,.9)');
     }
 
     /* SHA-256 레이저 */
@@ -1004,13 +1184,18 @@
     if (t - CORE.shake < 260) shake = (Math.random() - 0.5) * 3 * (1 - (t - CORE.shake) / 260);
     var cx = CORE.x + shake, cy = CORE.y + shake;
 
+    /* 2026-12-14 🌿 호흡 — 들이쉬면 코어가 부풀고 밝아지고, 내쉬면 가라앉고 은은해집니다 */
+    var br = breathPhase(t);
+    var bsz = 1 + 0.07 * br.e;                 /* 점구름 팽창·수축 */
+    var bgl = 0.78 + 0.34 * br.e;              /* 밝기 */
     var pulse = 1 + 0.045 * Math.sin(t * 0.0022);
-    var hg = g.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 2.0 * pulse);
-    hg.addColorStop(0, 'rgba(70,200,255,.34)');
-    hg.addColorStop(0.42, 'rgba(40,140,220,.15)');
+    var hR = R * (1.86 + 0.26 * br.e) * pulse;
+    var hg = g.createRadialGradient(cx, cy, R * 0.2, cx, cy, hR);
+    hg.addColorStop(0, 'rgba(70,200,255,' + (0.26 + 0.18 * br.e).toFixed(3) + ')');
+    hg.addColorStop(0.42, 'rgba(40,140,220,' + (0.11 + 0.09 * br.e).toFixed(3) + ')');
     hg.addColorStop(1, 'rgba(10,40,80,0)');
     g.fillStyle = hg;
-    g.beginPath(); g.arc(cx, cy, R * 2.0 * pulse, 0, TAU); g.fill();
+    g.beginPath(); g.arc(cx, cy, hR, 0, TAU); g.fill();
 
     var fl = clamp(1 - (t - CORE.flash) / 520, 0, 1);
     if (fl > 0) {
@@ -1032,51 +1217,53 @@
       var y2 = p.y * ctt - z1 * stt;
       var z2 = p.y * stt + z1 * ctt;
       var s = 1.55 / (1.55 + z2 * 0.52);
-      pts.push({ x: cx + x1 * R * s, y: cy + y2 * R * s, d: (z2 + 1) / 2, g: p.g, tw: p.tw });
+      pts.push({ x: cx + x1 * R * s * bsz, y: cy + y2 * R * s * bsz, d: (z2 + 1) / 2, g: p.g, tw: p.tw });
     }
     g.save();
-    g.globalAlpha = alpha;
-    g.lineWidth = 0.7;
+    g.globalAlpha = clamp(alpha * bgl, 0, 1);
+    g.lineWidth = 0.7 * (0.9 + br.e * 0.3);
     for (var k = 0; k < LINKS.length; k++) {
       var a = pts[LINKS[k][0]], b = pts[LINKS[k][1]];
       if (!a || !b) continue;
-      g.strokeStyle = 'rgba(120,225,255,' + (0.06 + Math.min(a.d, b.d) * 0.18).toFixed(3) + ')';
+      g.strokeStyle = 'rgba(120,225,255,' + ((0.06 + Math.min(a.d, b.d) * 0.18) * (0.8 + br.e * 0.45)).toFixed(3) + ')';
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
     }
     for (var j = 0; j < pts.length; j += stride) {
       var qq = pts[j];
       var tw = 0.75 + 0.25 * Math.sin(t * 0.003 + qq.tw);
-      var al = (0.16 + qq.d * 0.84) * tw;
-      g.fillStyle = qq.g ? 'rgba(255,214,130,' + al.toFixed(3) + ')' : 'rgba(150,240,255,' + al.toFixed(3) + ')';
-      g.beginPath(); g.arc(qq.x, qq.y, 0.75 + qq.d * 1.4, 0, TAU); g.fill();
+      var al = (0.16 + qq.d * 0.84) * tw * (0.86 + br.e * 0.3);
+      g.fillStyle = qq.g ? 'rgba(255,214,130,' + Math.min(1, al).toFixed(3) + ')' : 'rgba(150,240,255,' + Math.min(1, al).toFixed(3) + ')';
+      g.beginPath(); g.arc(qq.x, qq.y, (0.75 + qq.d * 1.4) * (1 + br.e * 0.26), 0, TAU); g.fill();
     }
     for (var m = 0; m < pts.length; m += 9 * stride) {
       var pp = pts[m];
       if (pp.d < 0.72) continue;
-      var gg = g.createRadialGradient(pp.x, pp.y, 0, pp.x, pp.y, 7);
-      gg.addColorStop(0, pp.g ? 'rgba(255,214,130,.5)' : 'rgba(150,240,255,.45)');
+      var gr2 = 7 * (1 + br.e * 0.4);
+      var gg = g.createRadialGradient(pp.x, pp.y, 0, pp.x, pp.y, gr2);
+      gg.addColorStop(0, pp.g ? 'rgba(255,214,130,' + (0.34 + br.e * 0.26).toFixed(3) + ')' : 'rgba(150,240,255,' + (0.3 + br.e * 0.26).toFixed(3) + ')');
       gg.addColorStop(1, 'rgba(150,240,255,0)');
       g.fillStyle = gg;
-      g.beginPath(); g.arc(pp.x, pp.y, 7, 0, TAU); g.fill();
+      g.beginPath(); g.arc(pp.x, pp.y, gr2, 0, TAU); g.fill();
     }
     g.restore();
 
-    g.strokeStyle = 'rgba(150,240,255,.34)';
+    g.strokeStyle = 'rgba(150,240,255,' + (0.24 + br.e * 0.22).toFixed(3) + ')';
     g.lineWidth = 1.1;
-    g.beginPath(); g.arc(cx, cy, R * 1.02, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(cx, cy, R * 1.02 * (1 + br.e * 0.05), 0, TAU); g.stroke();
 
     var pct = (DATA && DATA.ver) ? DATA.ver.pct : 0;
     if (pct > 0) {
       g.strokeStyle = 'rgba(255,208,110,.9)';
       g.lineWidth = 2.4;
       g.beginPath();
-      g.arc(cx, cy, R * 1.09, -Math.PI / 2, -Math.PI / 2 + TAU * (pct / 100));
+      g.arc(cx, cy, R * 1.09 * (1 + br.e * 0.05), -Math.PI / 2, -Math.PI / 2 + TAU * (pct / 100));
       g.stroke();
     }
-    var bp = (t % 2600) / 2600;
-    g.strokeStyle = 'rgba(120,225,255,' + (0.22 * (1 - bp)).toFixed(3) + ')';
+    /* 호흡과 같은 4초 주기로 퍼지는 잔물결 */
+    var bp = (((t % BREATH_MS) + BREATH_MS) % BREATH_MS) / BREATH_MS;
+    g.strokeStyle = 'rgba(120,225,255,' + (0.26 * (1 - bp)).toFixed(3) + ')';
     g.lineWidth = 1.4;
-    g.beginPath(); g.arc(cx, cy, R * (1.04 + bp * 0.5), 0, TAU); g.stroke();
+    g.beginPath(); g.arc(cx, cy, R * (1.04 + bp * 0.52), 0, TAU); g.stroke();
   }
 
   function drawAttacks(g, t) {
@@ -1402,6 +1589,16 @@
     draw(CTX, now);
     if (FRAME % 2 === 0) { drawWave(now); drawRadar(now); }
 
+    /* 🌿 호흡 배지 — 지금 들이쉬는 중인지 내쉬는 중인지 */
+    if (now - BR_AT > 240) {
+      BR_AT = now;
+      var ph = breathPhase(now).inhale ? '들이쉬는 중' : '내쉬는 중';
+      if (ph !== BR_PHASE) {
+        BR_PHASE = ph;
+        var bb = q('#srBreathBpm');
+        if (bb) bb.textContent = '15 BPM · ' + ph;
+      }
+    }
     if (now - CLOCK_AT > 1000) {
       CLOCK_AT = now;
       var c = q('#srClock');
@@ -1429,6 +1626,8 @@
     if (!HOST) return;
     resize();
     sync();
+    /* 🎵 상황실을 여는 클릭(사용자 제스처) 직후 — BGM 자동 재생 시도 (라디오가 나오 중이면 양보) */
+    if (BGM && BGM_WANT && !BGM_ON && !radioOn()) playBgm();
     if (RUN) return;
     RUN = true;
     LAST = clock();
@@ -1439,20 +1638,36 @@
     if (RAF) cancelAnimationFrame(RAF);
     RAF = 0;
     if (VID && VID.pause) { try { VID.pause(); } catch (e) {} }
+    if (BGM) stopBgm();   /* 상황실을 닫으면 BGM 도 멈춥니다 */
   }
 
   window.SAGE_ROOM = {
-    version: 'v2.0',
+    version: 'v2.1',
     mount: mount, sync: sync, resume: resume, pause: pause, resize: resize,
     setTab: setTab, rush: rush, sealFx: sealFx, attack: attack, versionFx: versionFx,
     integrityFx: integrityFx, burst: burst, poke: poke, tick: tick,
     updateFullLabel: updateFullLabel,
+    /* 🎵 사운드 제어 — 음성·버튼 어느 쪽에서든 같은 함수 */
+    toggleSound: toggleSound,
+    sound: function (on) {
+      if (on === false) { BGM_WANT = false; bgmSave('sage.bgm', 'off'); stopBgm(); }
+      else playBgm();
+      return BGM_ON;
+    },
+    setVolume: function (pct) { setBgmVolume((pct > 1 ? pct / 100 : pct), true); return BGM_VOL_DEF; },
+    breath: function () { var b = breathPhase(clock()); return { bpm: 15, periodMs: BREATH_MS, e: +b.e.toFixed(3), inhale: b.inhale }; },
     info: function () {
       return {
         mounted: !!HOST, running: RUN, w: W, h: H, frames: FRAME, tab: TAB.id,
         video: VID ? { src: VID.getAttribute('src'), playing: !!(VID.currentTime > 0 && !VID.paused), error: VID.error ? VID.error.code : 0 } : null,
         nodes: NODES.map(function (n) { return { id: n.id, n: n.n, syn: n.syn, x: Math.round(n.ax), y: Math.round(n.ay) }; }),
         packets: PKTS.length, attacks: ATK.length, demo: !!BUSY.demo,
+        sound: BGM ? {
+          on: BGM_ON, want: BGM_WANT, paused: !!(BGM.paused), vol: +BGM.volume.toFixed(2), volPref: +BGM_VOL_DEF.toFixed(2),
+          t: +(BGM.currentTime || 0).toFixed(2), dur: +(BGM.duration || 0).toFixed(1),
+          src: BGM.getAttribute('src'), err: BGM.error ? BGM.error.code : 0
+        } : null,
+        breath: (function () { var b = breathPhase(clock()); return { bpm: 15, periodMs: BREATH_MS, e: +b.e.toFixed(3), inhale: b.inhale }; })(),
         pipeLit: PIPE.lit.slice(), core: { x: Math.round(CORE.x), y: Math.round(CORE.y), r: Math.round(CORE.r) },
         ver: DATA && DATA.ver ? DATA.ver.ver : null, xp: DATA && DATA.ver ? DATA.ver.xp : null,
         total: DATA && DATA.stats ? DATA.stats.total.n : null,
