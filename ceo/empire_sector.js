@@ -102,8 +102,8 @@
       var need = EQ - acc;
       var months = perMonth > 0 ? Math.ceil(need / perMonth) : 0;
       if (months > 0 && months <= 240) {
-        extra = { y: last.y + Math.floor(months / 12), m: (months % 12) || 12 };
-        if (months % 12 === 0) extra.y = last.y + months / 12 - 1;
+        var seq = 12 + months; /* 2036-12 다음 달부터 세기 */
+        extra = { y: last.y + Math.floor((seq - 1) / 12), m: ((seq - 1) % 12) + 1 };
       }
     }
     return { rows: rows, total: Math.round(acc), hit: hit, extra: extra };
