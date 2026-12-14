@@ -18947,7 +18947,7 @@ async function handle(url, env, origin, request) {
   return json({ ok: false, error: '알 수 없는 경로: ' + path, endpoints: ['/health', '/geo', '/bldg', '/trades', '/onbid', '/lookup', '/land-nrg', '/apt-rank', '/bjd-list', '/point', '/lead', '/admin/leads', '/member-status', '/webhook/deposit', '/saju/order', '/saju/signup', '/saju/login', '/saju/member-status', '/saju/admin/orders', '/saju/admin/members', '/madangs/list', '/madangs/detail', '/madangs/codes'] }, 404, origin);
 }
 
-var __def = ({
+var __workerExport = {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     if (request.method === 'OPTIONS') {
@@ -18982,4 +18982,4 @@ var __def = ({
       try { await iaMacro(false); } catch (e) { /* 무시 */ }
     })());
   }
-})
+};
