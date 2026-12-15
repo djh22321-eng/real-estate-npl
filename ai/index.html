@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=29">
+<link rel="stylesheet" href="/ai/app.css?v=30">
 </head>
 <body>
 <div class="app" id="app">
@@ -53,6 +53,7 @@
       <button class="tool" data-tool="atomy"><span>🌐</span><b>애터미 글로벌</b><i>27개국 · 사업도구</i></button>
       <button class="tool" data-tool="video"><span>🎬</span><b>영상 제작</b><i>쇼츠·스토리보드 원클릭</i></button>
       <button class="tool" data-tool="music"><span>🎵</span><b>노래 제작</b><i>가사·멜로디 원클릭</i></button>
+      <button class="tool" data-tool="build"><span>🏗️</span><b>AI 건축·인테리어 시뮬레이션</b><i>공사비·수익·사진 인테리어</i></button>
     </div>
 
     <div class="rail-biz">
@@ -182,6 +183,7 @@
           <button type="button" data-croom="llano-jobs">💼 일자리·창업</button>
         </div>
         <div class="call-acts">
+          <span class="sns-net" id="callNetState" title="서버 공용 시그널링 상태">연결 대기</span>
           <button type="button" class="sns-act" id="btnCallLayout" title="1:1 전체화면 / 다자간 분할 전환">⛶ 1:1 전체화면</button>
           <button type="button" class="sns-act" id="btnCallFullscreen" title="전체화면">🖥️ 크게</button>
           <button type="button" class="sns-act" id="inlineCopyBtn">🔗 초대 복사</button>
@@ -375,6 +377,7 @@
       <button data-act="site"><span>🌐</span><b>홈페이지</b></button>
       <button data-act="doc"><span>📄</span><b>문서·대본</b></button>
       <button data-act="memo"><span>🧠</span><b>기억시키기</b></button>
+      <button data-act="build"><span>🏗️</span><b>건축·인테리어</b></button>
       <button data-act="hq" style="background:linear-gradient(135deg,#0f3a2a,#17492f);color:#F1DFAE;border:1px solid rgba(214,183,91,.45)"><span>🏛️</span><b>그룹 본사 사옥</b></button>
     </div>
     <div class="sheet-btns"><button class="ghost" id="plusClose">닫기</button></div>
@@ -618,6 +621,7 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=42" defer></script>
+<script src="/ai/app.js?v=43" defer></script>
+<script src="/ai/build-sim.js?v=1" defer></script>
 </body>
 </html>
