@@ -3056,6 +3056,7 @@
     /* 📹 무설치 1초 자체 화상·카메라 엔진 (다단계 자동 폴백 + 1:1/다자간 자동 레이아웃) */
     var localStream = null;
     var roomKeys = ['atomy-global', 'llano-estate', 'myeongun-saju', 'llano-market', 'llano-jobs'];
+    var callUrlRoomApplied = false;
     var camFacing = 'user';
     var camOn = true, micOn = true;
     var currentCallRoom = '애터미 글로벌';
@@ -3377,12 +3378,17 @@
         'llano-market': '🛒 라노마켓 미팅룸',
         'llano-jobs': '💼 일자리·창업 면접실'
       };
-      currentCallRoom = map[roomKey] || ('📹 ' + roomKey + ' 회의실');
       var rk = roomKey || 'atomy-global';
-      try {
-        var rp = new URLSearchParams(location.search).get('room');
-        if (rp && roomKeys.indexOf(rp) < 0) { rk = rp; currentCallRoom = '📹 ' + rp + ' 회의실'; }
-      } catch (e) { }
+      /* 초대 링크(?mode=call&room=...)의 방 이름은 첫 입장 때 한 번만 적용합니다.
+         (이후 화상방 버튼을 누르면 사용자가 고른 방으로 바뀌어야 합니다) */
+      if (!callUrlRoomApplied) {
+        try {
+          var rp = new URLSearchParams(location.search).get('room');
+          if (rp) rk = String(rp).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || rk;
+        } catch (e) { }
+        callUrlRoomApplied = true;
+      }
+      currentCallRoom = map[rk] || ('📹 ' + rk + ' 회의실');
       $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === rk); });
       if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
       startLocalMedia();
