@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=31">
+<link rel="stylesheet" href="/ai/app.css?v=32">
 </head>
 <body>
 <div class="app" id="app">
@@ -127,6 +127,8 @@
         <button data-act="new">＋ 새 대화</button>
         <button data-act="customize">🎛️ 내 툴 맞춤 (숨김/표시)</button>
         <button data-act="theme">🎨 바탕색 변경</button>
+        <button data-act="snsphone">📞 번호로 가입·친구추가</button>
+        <button data-act="archive">🔒 대화·사진 영구 보존 (월 990원)</button>
         <button data-act="callsns">📹 영상·음성통화 SNS</button>
         <button data-act="pass">👑 라노 패스 · 친구초대</button>
         <button data-act="profile">👤 내 정보</button>
@@ -148,6 +150,8 @@
     <!-- ────────── 💬 카카오톡·라인 스타일 SNS 톡 창 ────────── -->
     <section class="sns-view" id="snsView" hidden>
       <div class="sns-members-bar" id="snsMembersBar">
+        <button type="button" class="sns-phone-btn" id="snsPhoneBtn" title="전화번호로 가입 · 친구추가 · 1:1 톡">📞 번호로 가입·친구추가</button>
+        <button type="button" class="sns-lock-btn" id="snsArchiveBtn" title="대화·사진 영구 보존 신청">🔒 영구 보존 (월 990원)</button>
         <span class="sns-m-title">👥 가입 회원</span>
         <div class="sns-m-list" id="snsMembersList"></div>
       </div>
@@ -185,6 +189,7 @@
         <div class="call-acts">
           <span class="sns-net" id="callNetState" title="서버 공용 시그널링 상태">연결 대기</span>
           <button type="button" class="sns-act" id="btnCallLayout" title="1:1 전체화면 / 다자간 분할 전환">⛶ 1:1 전체화면</button>
+          <button type="button" class="sns-act set" id="btnAvSettingsTop" title="카메라·마이크 설정">⚙️ 카메라·마이크 설정</button>
           <button type="button" class="sns-act" id="btnCallFullscreen" title="전체화면">🖥️ 크게</button>
           <button type="button" class="sns-act" id="inlineCopyBtn">🔗 초대 복사</button>
         </div>
@@ -202,6 +207,13 @@
                 <div>3️⃣ <b>기타</b>: 렌즈 덮개 · 다른 화상앱(줌/카톡) 종료</div>
               </div>
               <button type="button" class="primary" id="btnCamRetry" style="padding:9px 18px;border-radius:99px;font-size:13px;font-weight:800">📹 카메라 다시 켜기</button>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:center;margin:8px 0 2px">
+                <a id="btnWinCamSettings" href="ms-settings:privacy-webcam" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:99px;background:#0f172a;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;border:1px solid rgba(226,232,240,.35)">💻 노트북 카메라 설정 바로 열기</a>
+                <div style="font-size:12px;font-weight:900;color:#fde68a">🔒 주소창 자물쇠 &rarr; 카메라 &rarr; <b>허용</b></div>
+                <button type="button" id="btnCamPermNow" style="padding:9px 18px;border-radius:99px;font-size:13px;font-weight:900;background:#FEE500;color:#191919;border:0">📸 허용했어요! 지금 카메라 바로 켜기</button>
+              </div>
+              <div id="camGuideDevs" style="font-size:11px;color:#cbd5e1;margin:8px 0 2px;line-height:1.6"></div>
+              <button type="button" class="ghost" id="btnCamGuideClose" style="padding:7px 16px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(15,23,42,.55);color:#e2e8f0;border:1px solid rgba(226,232,240,.35)">닫기</button>
             </div>
             <div class="video-label"><span id="localLabel">나 (동호님)</span> <em id="camStatus">카메라 대기</em></div>
           </div>
@@ -218,6 +230,7 @@
         <div class="call-controls">
           <button type="button" class="c-ctrl on" id="btnCamToggle" aria-label="카메라">📹 <span>카메라 ON</span></button>
           <button type="button" class="c-ctrl on" id="btnMicToggle" aria-label="마이크">🎙️ <span>마이크 ON</span></button>
+          <button type="button" class="c-ctrl set" id="btnAvSettings" aria-label="카메라·마이크 설정" title="권한 허용 · 장치 선택 · 다시 시도">⚙️ <span>카메라·마이크 설정</span></button>
           <button type="button" class="c-ctrl" id="btnCamSwitch" aria-label="전면/후면">🔄 <span>카메라 전환</span></button>
           <button type="button" class="c-ctrl end" id="btnCallEnd" aria-label="통화 종료">🔴 <span>통화 종료</span></button>
         </div>
@@ -466,6 +479,92 @@
   </div>
 </div>
 
+<!-- ────────── 📞 번호로 가입 · 친구추가 · 계정 복구 (2026-12-15) ────────── -->
+<div class="sheet" id="sheetSnsPhone" hidden role="dialog" aria-modal="true" aria-label="번호로 가입·친구추가">
+  <div class="sheet-card" style="max-width:min(540px,100%)">
+    <h2>📞 번호로 가입 · 친구추가</h2>
+    <p class="sheet-sub">전화번호만 넣으면 <b>친구를 찾아 1:1 톡방을 바로 열고 통화까지</b> 걸 수 있습니다.</p>
+    <p class="sns-note">🔐 <b>고유 계정 기반 서버 저장</b>이라 전화기·번호가 바뀌어도 내 친구·대화가 이어집니다. (무료 서버 기준 최근 14일 보관 · 영구 보관은 R2 확장 시 무제한)</p>
+
+    <div class="sns-ph-tabs" id="snsPhTabs">
+      <button type="button" data-phtab="me" class="on">① 내 번호·계정</button>
+      <button type="button" data-phtab="friend">② 친구 번호 추가</button>
+    </div>
+
+    <div id="phPaneMe">
+      <label class="fld"><span>내 이름</span><input id="snsMyName" placeholder="이름 (예: 임동호)" maxlength="20"></label>
+      <label class="fld"><span>내 전화번호</span><input id="snsMyPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16"></label>
+      <div class="sns-ph-btns">
+        <button type="button" class="primary" id="snsJoinBtn">📲 내 번호로 가입·저장</button>
+        <button type="button" class="ghost" id="snsPhoneChgBtn">🔁 번호만 바꾸기</button>
+      </div>
+      <div class="sns-acct" id="snsAcctBox">아직 가입 전입니다. 이름과 번호를 넣고 [내 번호로 가입]을 눌러 주세요.</div>
+      <label class="fld"><span>내 계정 코드 (다른 기기에서 복구)</span>
+        <input id="snsAcctCode" readonly placeholder="가입하면 LN-XXXX-XXXX 코드가 발급됩니다">
+      </label>
+      <div class="sns-ph-btns">
+        <button type="button" class="ghost" id="snsCodeCopy">📋 코드 복사</button>
+        <button type="button" class="ghost" id="snsRestoreBtn">🔑 이 코드로 대화·친구 불러오기</button>
+      </div>
+    </div>
+
+    <div id="phPaneFriend" hidden>
+      <label class="fld"><span>친구 이름</span><input id="snsFriendName" placeholder="친구 이름" maxlength="20"></label>
+      <label class="fld"><span>친구 전화번호</span><input id="snsFriendPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16"></label>
+      <div class="sns-ph-btns">
+        <button type="button" class="primary" id="snsFriendBtn">➕ 친구 추가 → 1:1 톡방 열기</button>
+      </div>
+      <div class="sns-hit" id="snsFriendHits"></div>
+    </div>
+
+    <div class="sheet-btns"><button type="button" class="ghost" id="snsPhoneClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- ────────── 🔒 대화·사진 영구 보존 패스 (2026-12-15) ────────── -->
+<div class="sheet" id="sheetArchive" hidden role="dialog" aria-modal="true" aria-label="대화·사진 영구 보존">
+  <div class="sheet-card" style="max-width:min(560px,100%)">
+    <h2>🔒 대화·사진을 영구히 보존하시겠습니까?</h2>
+    <p class="sheet-sub">카톡은 폰·번호를 바꾸면 대화와 사진이 사라집니다. 라노 SNS 톡은 <b>고유 계정에 서버로 저장</b>하기 때문에 기기를 바꾸고 번호를 바꿔도 그대로 이어집니다. 아래에서 보관 기간을 고르세요.</p>
+
+    <div class="arc-plans">
+      <div class="arc-plan" data-plan="free">
+        <b>🆓 무료</b>
+        <em>최근 14일 보관</em>
+        <ul><li>메시지·사진 최근 14일</li><li>방당 사진 8장 상한</li><li>비용 0원</li></ul>
+      </div>
+      <div class="arc-plan on" data-plan="archive_990">
+        <b>🔒 영구 백업 패스</b>
+        <em>월 990원 · 연 9,900원</em>
+        <ul><li><b>대화·사진 영구 보관</b> (최대 50GB)</li><li>폰·번호 변경 시 <b>평생 복원</b></li><li>계정 코드 하나로 어느 기기든 이어서</li></ul>
+      </div>
+      <div class="arc-plan" data-plan="total_9900">
+        <b>👑 올인원 토탈 패스</b>
+        <em>월 9,900원</em>
+        <ul><li>영구 보관 + 라노 3사 AI 전부</li><li>사주·부동산·쇼핑 상담 무제한</li><li>화상회의·통화·비서 포함</li></ul>
+      </div>
+    </div>
+
+    <div class="arc-form">
+      <label class="fld"><span>이름</span><input id="arcName" placeholder="이름" maxlength="20"></label>
+      <label class="fld"><span>연락처 (전화·메일)</span><input id="arcContact" placeholder="010-0000-0000 또는 메일" maxlength="60"></label>
+      <label class="fld"><span>계정 ID / 계정 코드</span><input id="arcAcct" placeholder="LN-XXXX-XXXX (자동 채움)" maxlength="30"></label>
+      <label class="fld"><span>보관 기간</span>
+        <select id="arcPlan">
+          <option value="archive_990">🔒 영구 백업 패스 — 월 990원</option>
+          <option value="archive_9900">🔒 영구 백업 패스 — 연 9,900원</option>
+          <option value="total_9900">👑 올인원 토탈 패스 — 월 9,900원</option>
+        </select>
+      </label>
+    </div>
+    <p class="sns-note">💳 <b>지금은 결제되지 않습니다.</b> 신청서만 접수되고, 결제 심사 승인 후 자동 청구·안내 예정입니다. 승인 전까지는 무료(최근 14일) 보관 그대로입니다.</p>
+    <div class="sns-ph-btns">
+      <button type="button" class="primary" id="arcSubmit">🔒 영구 보존 신청하기</button>
+    </div>
+    <div class="sheet-btns"><button type="button" class="ghost" id="arcClose">나중에</button></div>
+  </div>
+</div>
+
 <!-- ────────── 📹 멀티 줌(Zoom) 화상회의 · 전화 · SNS 문자방 ────────── -->
 <div class="sheet" id="sheetCall" hidden>
   <div class="sheet-card">
@@ -526,7 +625,8 @@
       <button type="button" class="sns-act" data-target="sns" style="padding:8px 4px;font-weight:800">💬 SNS 톡</button>
     </div>
     <div class="theme-grid" id="themeGrid">
-      <button type="button" data-theme="meadow" class="on"><i style="background:linear-gradient(180deg,#CDE8FB 0%,#E4F3FA 45%,#D4EFE3 100%)"></i><b>🌿 하늘·대초원</b><span>라노 기본 추천</span></button>
+      <button type="button" data-theme="prairie" class="on"><i style="background:url('/ai/bg-prairie.jpg') center 60%/cover"></i><b>🌿 라노 대초원</b><span>멀리 보이는 푸른 초원</span></button>
+      <button type="button" data-theme="meadow"><i style="background:linear-gradient(180deg,#CDE8FB 0%,#E4F3FA 45%,#D4EFE3 100%)"></i><b>🌿 하늘·대초원</b><span>라노 기본 추천</span></button>
       <button type="button" data-theme="sky"><i style="background:linear-gradient(180deg,#CBE4FA 0%,#DCEEFB 100%)"></i><b>🩵 맑은 하늘빛</b><span>카톡처럼 산뜻함</span></button>
       <button type="button" data-theme="white"><i style="background:#ffffff;border:1px solid #d1d5db"></i><b>🤍 순백 미니멀</b><span>깔끔한 종이 느낌</span></button>
       <button type="button" data-theme="bloom"><i style="background:linear-gradient(180deg,#FCE8F3 0%,#EEF2FF 100%)"></i><b>🌸 파스텔 블룸</b><span>화사한 핑크·라벤더</span></button>
@@ -538,7 +638,7 @@
 
 <!-- 💼 AI 일자리·채용 허브 (구인·구직 & 5대 일자리 아이디어) 시트 -->
 <div class="sheet" id="sheetJobs" hidden role="dialog" aria-modal="true" aria-label="AI 일자리·채용 허브">
-  <div class="sheet-card" style="max-width:540px">
+  <div class="sheet-card" style="max-width:min(540px,100%)">
     <h2>💼 LLANO One 일자리·채용 허브</h2>
     <p class="sheet-sub">AI가 사람을 대체하는 것이 아니라, 24시간 영업·상담·마케팅을 뛰어 <b>수많은 사람들의 직업과 채용을 만들어 내는</b> 구인·구직 허브입니다.</p>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">
@@ -573,7 +673,7 @@
 
 <!-- 🏢 단체·기업·체인점 전용 맞춤 앱 분양 및 유료 기능 주문 시트 -->
 <div class="sheet" id="sheetB2b" hidden role="dialog" aria-modal="true" aria-label="단체·기업 전용 AI 분양">
-  <div class="sheet-card" style="max-width:540px">
+  <div class="sheet-card" style="max-width:min(540px,100%)">
     <h2>🏢 단체·모임·기업·체인점 맞춤 AI 앱 분양</h2>
     <p class="sheet-sub">용도에 맞춰 필요한 기능만 쏙쏙 골라 <b>우리 단체·회사만의 전용 AI 어플</b>을 분양받으세요. (신청 즉시 전용 링크 생성)</p>
     
@@ -621,7 +721,7 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=51" defer></script>
+<script src="/ai/app.js?v=52" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
 </html>

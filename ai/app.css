@@ -770,6 +770,41 @@ body{color:#111111!important;font-weight:600!important}
 .sns-m-chip:hover,.sns-m-chip.on{border-color:#0f6b4f;background:#e8f6ef;color:#0f6b4f}
 .sns-m-dot{width:7px;height:7px;border-radius:50%;background:#17c07f;display:inline-block}
 
+/* ══════════════════════════════════════════════════════════════
+   📞 번호 가입·친구추가 · 🔒 영구 보존 (2026-12-15)
+   ══════════════════════════════════════════════════════════════ */
+.sns-phone-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:99px;border:0;background:#FEE500;color:#191919;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14);white-space:nowrap}
+.sns-phone-btn:hover{filter:brightness(.96)}
+.sns-lock-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;border:1.5px solid #0f6b4f;background:#e8f6ef;color:#0f6b4f;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.sns-lock-btn:hover{background:#d6efe1}
+.sns-m-wrap{display:inline-flex;align-items:stretch;gap:0;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:99px;overflow:hidden;flex-shrink:0}
+.sns-m-wrap.on{border-color:#0f6b4f;background:#e8f6ef}
+.sns-m-wrap .sns-m-chip{border:0;border-radius:0;background:transparent;padding:5px 8px 5px 10px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#111111;cursor:pointer}
+.sns-m-wrap .sns-m-chip.on{background:transparent;color:#0f6b4f}
+.sns-m-wrap .sns-m-ph{font-size:10.5px;font-weight:700;color:#64748b}
+.sns-m-wrap .sns-m-call{border:0;border-left:1.5px solid #cbd5e1;background:#f8fafc;padding:0 9px;font-size:13px;cursor:pointer}
+.sns-m-wrap .sns-m-call:hover{background:#0f6b4f;color:#fff}
+.sns-note{margin:8px 0;padding:9px 12px;border-radius:12px;background:#fff8e6;border:1px solid #f0d79a;color:#6b4a00;font-size:12px;line-height:1.6;font-weight:600}
+.sns-ph-tabs{display:flex;gap:6px;margin:10px 0}
+.sns-ph-tabs button{flex:1;padding:9px 8px;border-radius:11px;border:1.5px solid #cbd5e1;background:#fff;font-size:12.5px;font-weight:800;color:#334155;cursor:pointer}
+.sns-ph-tabs button.on{border-color:#0f6b4f;background:#e8f6ef;color:#0f6b4f}
+.sns-ph-btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sns-ph-btns button{flex:1;min-width:130px}
+.c-ctrl.set{background:#FEE500;color:#191919;border-color:#e6cf00;font-weight:900}
+.sns-act.set{background:#FEE500;color:#191919;border-color:#e6cf00;font-weight:900}
+.sns-acct{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px dashed #94a3b8;font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.6;word-break:keep-all}
+.sns-hit{margin:6px 0;font-size:12.5px}
+.sns-hit .hit-card{padding:10px 12px;border-radius:12px;background:#e8f6ef;border:1.5px solid #0f6b4f;font-weight:800;color:#0f3d2d;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sns-hit .hit-card button{padding:7px 12px;border-radius:99px;border:1.5px solid #0f6b4f;background:#fff;color:#0f6b4f;font-weight:800;font-size:12px;cursor:pointer}
+.arc-plans{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0}
+@media(min-width:520px){.arc-plans{grid-template-columns:repeat(3,1fr)}}
+.arc-plan{padding:11px 12px;border-radius:13px;border:1.5px solid #cbd5e1;background:#fff}
+.arc-plan.on{border-color:#0f6b4f;background:#e8f6ef;box-shadow:0 2px 10px rgba(15,107,79,.12)}
+.arc-plan b{display:block;font-size:13px;color:#0f172a}
+.arc-plan em{display:block;font-style:normal;font-size:12px;font-weight:900;color:#0f6b4f;margin:2px 0 6px}
+.arc-plan ul{margin:0;padding-left:15px;font-size:11.5px;line-height:1.65;color:#334155}
+.arc-form{display:grid;gap:7px;margin:9px 0}
+
 
 /* ══════════════════════════════════════════════════════════════
    🏗️ AI 건축·인테리어 시뮬레이션 (2026-12-15)
@@ -871,3 +906,81 @@ body{color:#111111!important;font-weight:600!important}
   .bs-cost-main b{font-size:18px}
   .bs-cta{min-width:100%;order:3}
 }
+
+/* ══════════════════════════════════════════════════════════════
+   🌿 라노 대초원 (PRAIRIE) — 2026-12-15
+   · 멀리 끝없이 펼쳐진 푸른 대초원 사진 위에 반투명 흰 표면(0.88 + blur)
+   · 모든 글씨는 진검정(#111111) — 초원 위에서도 또렷하게
+   ══════════════════════════════════════════════════════════════ */
+body[data-theme="prairie"] .thread,
+body[data-theme="prairie"] .sns-msgs,
+body[data-sns-theme="prairie"] .thread,
+body[data-sns-theme="prairie"] .sns-msgs{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.42) 100%),url("/ai/bg-prairie.jpg")!important;
+  background-size:cover!important;
+  background-position:center 62%!important;
+  background-repeat:no-repeat!important;
+}
+body[data-theme="prairie"] .topbar,
+body[data-sns-theme="prairie"] .topbar{
+  background:rgba(255,255,255,.88)!important;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom-color:rgba(17,17,17,.12)!important;
+}
+body[data-theme="prairie"] .top-brand b,
+body[data-theme="prairie"] .top-brand i,
+body[data-theme="prairie"] .mode-tabs button,
+body[data-sns-theme="prairie"] .top-brand b,
+body[data-sns-theme="prairie"] .top-brand i{color:#111111!important}
+body[data-theme="prairie"] .mode-tabs,
+body[data-sns-theme="prairie"] .mode-tabs{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:rgba(17,17,17,.12)!important}
+body[data-theme="prairie"] .mode-tabs button,
+body[data-sns-theme="prairie"] .mode-tabs button{background:rgba(255,255,255,.9)!important;color:#111111!important;border-color:rgba(17,17,17,.14)!important}
+body[data-theme="prairie"] .mode-tabs button.on,
+body[data-sns-theme="prairie"] .mode-tabs button.on{background:#0f6b4f!important;color:#ffffff!important;border-color:#0f6b4f!important}
+body[data-theme="prairie"] .composer-wrap,
+body[data-sns-theme="prairie"] .composer-wrap{background:rgba(255,255,255,.9)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid rgba(17,17,17,.1)!important}
+body[data-theme="prairie"] .composer,
+body[data-sns-theme="prairie"] .composer{background:rgba(255,255,255,.96)!important}
+body[data-theme="prairie"] .composer textarea,
+body[data-sns-theme="prairie"] .composer textarea{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
+body[data-theme="prairie"] .bubble,
+body[data-sns-theme="prairie"] .sns-msg .sb,
+body[data-sns-theme="prairie"] .sns-msg.other .sb{
+  background:rgba(255,255,255,.92)!important;color:#111111!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.75)
+}
+body[data-theme="prairie"] .bubble b,body[data-theme="prairie"] .bubble code,
+body[data-sns-theme="prairie"] .sns-msg .sb b{color:#111111!important}
+body[data-theme="prairie"] .msg .name,body[data-theme="prairie"] .msg .time,
+body[data-theme="prairie"] .welcome h1,body[data-theme="prairie"] .welcome p,
+body[data-theme="prairie"] .fine,body[data-theme="prairie"] .disclaimer{color:#111111!important}
+body[data-theme="prairie"] .welcome h1,body[data-theme="prairie"] .welcome p{background:rgba(255,255,255,.86);border-radius:14px;padding:2px 8px}
+body[data-theme="prairie"] .chip,body[data-theme="prairie"] .mini-btn,
+body[data-theme="prairie"] .chips button,body[data-theme="prairie"] .day-chip,
+body[data-sns-theme="prairie"] .sns-rooms button,
+body[data-sns-theme="prairie"] .sns-act{
+  background:rgba(255,255,255,.9)!important;color:#111111!important;border:1px solid rgba(17,17,17,.12)!important
+}
+body[data-theme="prairie"] .day-chip,body[data-sns-theme="prairie"] .sns-members-bar{
+  background:rgba(255,255,255,.88)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
+}
+body[data-sns-theme="prairie"] .sns-room-head,
+body[data-sns-theme="prairie"] .sns-form{background:rgba(255,255,255,.9)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(17,17,17,.12)!important;color:#111111!important}
+body[data-sns-theme="prairie"] .sns-room-head b,body[data-sns-theme="prairie"] .sns-room-head i,
+body[data-sns-theme="prairie"] .sns-m-title{color:#111111!important}
+body[data-sns-theme="prairie"] .sns-form input{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
+body[data-sns-theme="prairie"] .sns-msg small{color:#111111!important;font-weight:700}
+body[data-sns-theme="prairie"] .sns-msg.me .sb{background:#FEE500!important;color:#191919!important}
+body[data-sns-theme="prairie"] .sns-tts{background:rgba(255,255,255,.9)!important;color:#111111!important}
+/* 메뉴판(레일)도 대초원으로 고르면 같은 사진 + 반투명 흰 판 */
+body[data-rail-theme="prairie"] .rail{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.90)),url("/ai/bg-prairie.jpg");
+  background-size:cover;background-position:center 62%;color:#111111;border-right-color:rgba(17,17,17,.12)
+}
+body[data-rail-theme="prairie"] .rail .tool,body[data-rail-theme="prairie"] .rail .rail-cust,
+body[data-rail-theme="prairie"] .rail .lang-toggle{
+  background:rgba(255,255,255,.9)!important;border-color:rgba(17,17,17,.12)!important;color:#111111!important
+}
+body[data-rail-theme="prairie"] .rail .brand-sub,body[data-rail-theme="prairie"] .rail .rail-link,
+body[data-rail-theme="prairie"] .rail .rail-foot{color:#111111!important}

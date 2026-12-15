@@ -1524,7 +1524,7 @@
 
   /* ── 시트 열고 닫기 ───────────────────────────────────── */
   function closeSheets() {
-    ['#sheetProfile', '#sheetBirth', '#sheetMemo', '#sheetImage', '#sheetInstall', '#sheetPlus'].forEach(function (s) {
+    ['#sheetProfile', '#sheetBirth', '#sheetMemo', '#sheetImage', '#sheetInstall', '#sheetPlus', '#sheetSnsPhone', '#sheetArchive'].forEach(function (s) {
       var n = $(s); if (n) n.hidden = true;
     });
   }
@@ -2359,6 +2359,8 @@
       if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
       if (a === 'theme')     b.addEventListener('click', function () { $('#moreMenu').hidden = true; $('#sheetTheme').hidden = false; });
       if (a === 'callsns')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCallSheet(); });
+      if (a === 'snsphone')  b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openPhoneSheet('me'); });
+      if (a === 'archive')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openArchiveSheet(); });
       if (a === 'pass')      b.addEventListener('click', function () { $('#moreMenu').hidden = true; openPassSheet(); });
     });
 
@@ -2366,7 +2368,7 @@
     var LLANO_LS_THEME = 'llano.theme.v1';
     var LLANO_LS_RAIL  = 'llano.theme.rail.v1';
     var LLANO_LS_SNS   = 'llano.theme.sns.v1';
-    var THEME_NAMES = { meadow: '초원', sky: '하늘', white: '순백', bloom: '블룸', dark: '다크' };
+    var THEME_NAMES = { prairie: '라노 대초원', meadow: '초원', sky: '하늘', white: '순백', bloom: '블룸', dark: '다크' };
     var activeThemeTarget = 'ai';
     var curThemes = { ai: 'meadow', rail: 'white', sns: 'sky' };
     try {
@@ -2705,11 +2707,200 @@
       syncMyMember();
       box.innerHTML = '';
       snsMembers.forEach(function (m) {
+        var wrap = el('div', 'sns-m-wrap' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
         var b = el('button', 'sns-m-chip' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
         b.type = 'button';
-        b.innerHTML = '<span class="sns-m-dot"></span><span>' + esc(m.flag) + ' ' + esc(m.name) + '</span>';
+        b.innerHTML = '<span class="sns-m-dot"></span><span>' + esc(m.flag) + ' ' + esc(m.name) + '</span>' +
+          (m.phone ? '<span class="sns-m-ph">' + esc(m.phone) + '</span>' : '');
+        b.title = (m.role || '') + (m.phone ? ' · ' + m.phone : '') + ' — 눌러서 1:1 톡';
         b.addEventListener('click', function () { openMemberDm(m); });
-        box.appendChild(b);
+        var c = el('button', 'sns-m-call');
+        c.type = 'button';
+        c.textContent = '📞';
+        c.title = m.name + '님과 바로 화상·음성 통화';
+        c.addEventListener('click', function (e) {
+          e.stopPropagation();
+          openMemberDm(m);
+          startCallWithRoom('dm-' + m.id, m.name);
+        });
+        wrap.appendChild(b); wrap.appendChild(c);
+        box.appendChild(wrap);
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       📞 번호 가입·친구추가 · 고유 계정(기기/번호 변경에도 대화 유지) · 🔒 영구 보존 (2026-12-15)
+       ══════════════════════════════════════════════════════════════ */
+    var ACCT_LS = 'llano.sns.acct.v1';
+    var ACCT = null;
+    try { ACCT = JSON.parse(localStorage.getItem(ACCT_LS) || 'null'); } catch (e) { ACCT = null; }
+    if (!ACCT || typeof ACCT !== 'object') ACCT = {};
+    function acctSave() { try { localStorage.setItem(ACCT_LS, JSON.stringify(ACCT)); } catch (e) {} }
+    function phNorm(v) {
+      var d = String(v || '').replace(/[^0-9]/g, '');
+      if (d.indexOf('82') === 0 && d.length >= 12) d = '0' + d.slice(2);
+      return (d.length >= 9 && d.length <= 11 && d.charAt(0) === '0') ? d : '';
+    }
+    function phFmt(d) {
+      d = String(d || '');
+      if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+      return d;
+    }
+    function acctPaint() {
+      var nm = $('#snsMyName'), ph = $('#snsMyPhone'), cd = $('#snsAcctCode'), bx = $('#snsAcctBox');
+      if (nm && !nm.value) nm.value = ACCT.name || shareMyName() || '';
+      if (ph && !ph.value) ph.value = ACCT.phone ? phFmt(ACCT.phone) : '';
+      if (cd) cd.value = ACCT.code || '';
+      if (bx) {
+        bx.innerHTML = ACCT.id
+          ? '✅ 가입됨 · <b>' + esc(ACCT.name || '') + '</b> · 번호 ' + esc(ACCT.phone ? phFmt(ACCT.phone) : '미등록') +
+            '<br><span style="font-size:11.5px;font-weight:600;color:#475569">서버에 저장된 내 계정 · 친구 ' + ((ACCT.friends || []).length) + '명 · 대화는 기기를 바꿔도 이어집니다(14일 기준).</span>'
+          : '아직 가입 전입니다. 이름과 번호를 넣고 [📲 내 번호로 가입·저장]을 눌러 주세요.';
+      }
+    }
+    function openPhoneSheet(tab) {
+      closeSheets();
+      if ($('#sheetSnsPhone')) $('#sheetSnsPhone').hidden = false;
+      snsPhTab(tab || 'me');
+      acctPaint();
+    }
+    function snsPhTab(t) {
+      $$('#snsPhTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-phtab') === t); });
+      if ($('#phPaneMe')) $('#phPaneMe').hidden = t !== 'me';
+      if ($('#phPaneFriend')) $('#phPaneFriend').hidden = t !== 'friend';
+    }
+    function snsJoin(withPhone) {
+      var nm = ($('#snsMyName') && $('#snsMyName').value || '').trim();
+      var raw = ($('#snsMyPhone') && $('#snsMyPhone').value || '').trim();
+      var ph = raw ? phNorm(raw) : '';
+      if (!nm) { toast('이름을 넣어 주세요'); return; }
+      if (raw && !ph) { toast('전화번호를 010-0000-0000 형식으로 넣어 주세요'); return; }
+      toast(withPhone ? '📲 내 번호로 가입 중…' : '🔁 번호 변경 중…');
+      if (withPhone === 'change' && ACCT.id) {
+        sharePost('/ai/sns/members', { action: 'phone', id: ACCT.id, phone: ph }).then(function (j) {
+          if (!j || !j.ok) { toast((j && j.message) || '번호를 바꾸지 못했습니다'); return; }
+          ACCT.phone = ph; acctSave(); acctPaint();
+          if (j.members) { shareMergeMembers(j.members); renderMembersBar(); }
+          toast('🔁 번호를 ' + (ph ? phFmt(ph) : '비움') + ' 으로 바꿨습니다 — 계정·대화는 그대로입니다');
+        });
+        return;
+      }
+      sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: nm, phone: ph, role: 'LLANO 회원', flag: '✨' })
+        .then(function (j) {
+          if (!j || !j.ok) { toast((j && j.message) || '가입하지 못했습니다 — 잠시 뒤 다시 시도해 주세요'); return; }
+          ACCT = { id: j.me.id, name: j.me.name, phone: ph, code: j.me.code, friends: j.friends || [] };
+          acctSave(); acctPaint();
+          if (j.members) { shareMergeMembers(j.members); renderMembersBar(); }
+          toast('✅ 가입 완료 · 계정 코드 ' + j.me.code + ' — 다른 기기에서 이 코드로 복구하세요');
+        });
+    }
+    function snsRestore(code) {
+      var c = String(code || ($('#snsAcctCode') && $('#snsAcctCode').value) || '').trim();
+      if (!c) { toast('계정 코드(LN-XXXX-XXXX)를 넣어 주세요'); return; }
+      toast('🔑 계정 대화·친구를 불러오는 중…');
+      sharePost('/ai/sns/members', { action: 'code', code: c, phone: ($('#snsMyPhone') && $('#snsMyPhone').value) || '' })
+        .then(function (j) {
+          if (!j || !j.ok) { toast((j && j.message) || '그 계정 코드로 저장된 대화를 찾지 못했습니다'); return; }
+          ACCT = { id: j.me.id, name: j.me.name, code: j.me.code, phone: phNorm(j.me.phone) || '', friends: j.friends || [] };
+          acctSave();
+          if ($('#snsMyName')) $('#snsMyName').value = ACCT.name || '';
+          if ($('#snsMyPhone') && ACCT.phone) $('#snsMyPhone').value = phFmt(ACCT.phone);
+          acctPaint();
+          (j.friends || []).forEach(function (f) { addFriendMember(f); });
+          (j.rooms || []).forEach(function (r) {
+            if (r && r.id && !snsRooms.some(function (x) { return x.id === r.id; })) snsRooms.push({ id: r.id, title: r.title || ('💬 ' + r.id), sub: r.sub || '복구된 대화방', msgs: [] });
+          });
+          if (j.members) shareMergeMembers(j.members);
+          saveSns(); renderSns();
+          toast('🔑 복구 완료 — 친구 ' + (j.friends || []).length + '명 · 대화방을 이어서 씁니다');
+        });
+    }
+    function addFriendMember(f) {
+      if (!f || !f.id) return null;
+      var cur = snsMembers.filter(function (m) { return m.id === f.id; })[0];
+      if (cur) {
+        if (f.name) cur.name = f.name;
+        if (f.phone) cur.phone = f.phone;
+        return cur;
+      }
+      var m = { id: f.id, name: f.name || '친구', flag: '📞', role: f.role || '번호로 추가한 친구', phone: f.phone || '', online: false };
+      snsMembers.unshift(m);
+      try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
+      return m;
+    }
+    function snsAddFriend() {
+      var nm = ($('#snsFriendName') && $('#snsFriendName').value || '').trim();
+      var raw = ($('#snsFriendPhone') && $('#snsFriendPhone').value || '').trim();
+      var ph = phNorm(raw);
+      if (!ph) { toast('친구 전화번호만 넣어 주세요 (010-0000-0000)'); return; }
+      if (!nm) nm = '친구 ' + ph.slice(-4);
+      var hits = $('#snsFriendHits');
+      if (hits) hits.innerHTML = '<div style="color:#475569;font-weight:700">친구 번호를 확인하는 중…</div>';
+      sharePost('/ai/sns/members', { action: 'friend', id: ACCT.id || '', friend: { name: nm, phone: ph } })
+        .then(function (j) {
+          if (!j || !j.ok) {
+            if (hits) hits.innerHTML = '<div style="color:#b91c1c;font-weight:800">' + esc((j && j.message) || '친구를 추가하지 못했습니다') + '</div>';
+            return;
+          }
+          var f = j.friend || { id: '', name: nm, phone: phFmt(ph) };
+          var mem = addFriendMember(f) || f;
+          if (j.members) shareMergeMembers(j.members);
+          openMemberDm(mem);
+          renderMembersBar();
+          if (hits) {
+            hits.innerHTML = '<div class="hit-card">' +
+              '<span>✅ <b>' + esc(f.name) + '</b> · ' + esc(f.phone || phFmt(ph)) + ' — 1:1 톡방을 열었습니다' + (j.created ? ' (새로 등록)' : '') + '</span>' +
+              '<button type="button" id="snsHitCall">📞 바로 통화</button>' +
+              '<button type="button" id="snsHitTalk">💬 톡 열기</button>' +
+              '<button type="button" id="snsHitUndo">🗑 추가 취소</button></div>';
+            if ($('#snsHitCall')) $('#snsHitCall').addEventListener('click', function () { closeSheets(); startCallWithRoom('dm-' + mem.id, mem.name); });
+            if ($('#snsHitTalk')) $('#snsHitTalk').addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(mem); });
+            if ($('#snsHitUndo')) $('#snsHitUndo').addEventListener('click', function () {
+              sharePost('/ai/sns/members', { action: 'unfriend', id: ACCT.id || '', friendId: mem.id }).then(function (r) {
+                if (!r || !r.ok) { toast('취소하지 못했습니다'); return; }
+                snsMembers = snsMembers.filter(function (x) { return x.id !== mem.id; });
+                snsRooms = snsRooms.filter(function (x) { return x.id !== ('dm-' + mem.id); });
+                try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
+                saveSns(); renderSns();
+                if ($('#snsFriendHits')) $('#snsFriendHits').innerHTML = '<div style="color:#475569;font-weight:700">추가를 취소했습니다.</div>';
+                toast('🗑 친구 추가를 취소했습니다');
+              });
+            });
+          }
+          toast('➕ ' + f.name + '님과 1:1 톡방을 열었습니다');
+        });
+    }
+    function startCallWithRoom(rid, nm) {
+      pendingCallRoom = rid || 'global';
+      pendingCallName = nm || '';
+      switchMode('call');
+    }
+    function openArchiveSheet() {
+      closeSheets();
+      if ($('#arcName')) $('#arcName').value = (ACCT.name || shareMyName() || '');
+      if ($('#arcContact')) $('#arcContact').value = ACCT.phone ? phFmt(ACCT.phone) : '';
+      if ($('#arcAcct')) $('#arcAcct').value = ACCT.code || ACCT.id || '';
+      if ($('#sheetArchive')) $('#sheetArchive').hidden = false;
+    }
+    function archiveSubmit() {
+      var nm = ($('#arcName') && $('#arcName').value || '').trim();
+      var ct = ($('#arcContact') && $('#arcContact').value || '').trim();
+      var ac = ($('#arcAcct') && $('#arcAcct').value || '').trim();
+      var plan = ($('#arcPlan') && $('#arcPlan').value) || 'archive_990';
+      var price = plan === 'archive_990' ? 990 : 9900;
+      if (!nm || !ct) { toast('이름과 연락처를 넣어 주세요'); return; }
+      toast('🔒 영구 보존 신청을 접수하는 중…');
+      sharePost('/ai/b2b', {
+        name: nm, contact: ct, type: 'SNS 영구 보존', plan: plan, price: price,
+        note: 'LLANO SNS 톡 대화·사진 영구 보관 신청 · 계정ID ' + (ac || '-') + ' · 결제 심사 승인 후 청구(지금은 결제 없음)'
+      }).then(function (j) {
+        if (j && j.ok) {
+          if ($('#sheetArchive')) $('#sheetArchive').hidden = true;
+          toast('🔒 신청 접수 완료 — 결제 심사 승인 후 자동 청구·안내 예정입니다 (지금은 결제되지 않았습니다)');
+        } else {
+          toast('접수하지 못했습니다 — 잠시 뒤 다시 시도해 주세요');
+        }
       });
     }
     var DEFAULT_ROOMS = [
@@ -2807,11 +2998,13 @@
         if (!m || !m.name) return;
         if (seen[m.name]) {
           var cur = seen[m.name];
+          cur.id = m.id || cur.id;
+          cur.phone = m.phone || cur.phone;
           cur.role = m.role || cur.role;
           cur.flag = m.flag || cur.flag;
           cur.online = !!m.online;
         } else {
-          snsMembers.push({ id: m.id || ('u-' + m.name), name: m.name, flag: m.flag || '✨', role: m.role || 'LLANO 회원', online: !!m.online });
+          snsMembers.push({ id: m.id || ('u-' + m.name), name: m.name, flag: m.flag || '✨', role: m.role || 'LLANO 회원', phone: m.phone || '', online: !!m.online });
         }
       });
       try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
@@ -2837,7 +3030,13 @@
         if (j && j.ok) shareMergeRooms(j.rooms);
         var nm = shareMyName();
         if (nm) {
-          sharePost('/ai/sns/members', { action: 'join', name: nm, role: 'LLANO 회원', flag: '✨' }).then(function (m) {
+          sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: ACCT.name || nm, phone: ACCT.phone || '', role: 'LLANO 회원', flag: '✨' }).then(function (m) {
+            if (m && m.ok) {
+              ACCT.id = m.me.id; ACCT.name = m.me.name || ACCT.name; ACCT.code = m.me.code || ACCT.code;
+              if (!ACCT.friends) ACCT.friends = [];
+              acctSave();
+              (m.friends || []).forEach(function (f) { addFriendMember(f); });
+            }
             if (m && m.ok && m.members) shareMergeMembers(m.members);
             renderMembersBar(); shareBadge();
           });
@@ -3087,14 +3286,18 @@
       updateCallLayout();
     }
 
-    function showCamGuide(err, voiceOnly) {
+    function showCamGuide(err, voiceOnly, manual) {
       var name = (err && err.name) ? err.name : '';
       var title = voiceOnly ? '카메라만 꺼져 있어요 (음성 통화는 연결됨)' : '카메라가 꺼져 있거나 권한이 차단됐어요';
       var guide =
         '<div>1️⃣ <b>인터넷 창</b>: 주소창 왼쪽 🔒 → 카메라 <b>허용</b></div>' +
         '<div>2️⃣ <b>노트북</b>: 설정 → 개인정보 → 카메라 <b>켬</b></div>' +
         '<div>3️⃣ <b>기타</b>: 렌즈 덮개 · 다른 화상앱(줌/카톡) 종료</div>';
-      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      if (manual) {
+        title = '⚙️ 카메라·마이크 설정';
+        guide =
+          '<div style="font-size:12.5px;color:#e2e8f0;line-height:1.55">아래 버튼 한 번이면 바로 켜집니다.<br><span style="font-size:11.5px;color:#94a3b8">안 되면 주소창 🔒 → 카메라·마이크 <b>허용</b>만 눌러 주세요.</span></div>';
+      } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
         title = voiceOnly ? '카메라 권한이 차단돼 있어요 (음성만 연결됨)' : '브라우저 카메라 권한이 차단돼 있어요';
         guide =
           '<div>1️⃣ <b>주소창 왼쪽 🔒(설정)</b> 클릭 → 카메라 <b>허용</b></div>' +
@@ -3114,7 +3317,22 @@
       }
       if ($('#camFallbackTitle')) $('#camFallbackTitle').textContent = title;
       if ($('#camFallbackSub')) $('#camFallbackSub').innerHTML = guide;
+      if ($('#btnCamRetry')) $('#btnCamRetry').textContent = manual ? '📸 지금 카메라·마이크 바로 켜기' : '📹 카메라 다시 켜기';
       if ($('#camFallback')) $('#camFallback').hidden = false;
+      /* 🎛 장치 목록 — 브라우저가 알려 주는 카메라·마이크 이름을 보여 줍니다 (2026-12-15) */
+      var dv = $('#camGuideDevs');
+      if (dv) {
+        dv.innerHTML = '장치 확인 중…';
+        if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+          navigator.mediaDevices.enumerateDevices().then(function (list) {
+            var cams = list.filter(function (d) { return d.kind === 'videoinput'; });
+            var mics = list.filter(function (d) { return d.kind === 'audioinput'; });
+            dv.innerHTML =
+              '<div>📹 카메라 ' + cams.length + '개' + (cams.length ? ' · ' + cams.map(function (d, i) { return d.label || ('카메라 ' + (i + 1)); }).join(', ') : ' (권한 허용 후 이름이 보입니다)') + '</div>' +
+              '<div>🎙️ 마이크 ' + mics.length + '개' + (mics.length ? ' · ' + mics.map(function (d, i) { return d.label || ('마이크 ' + (i + 1)); }).join(', ') : ' (권한 허용 후 이름이 보입니다)') + '</div>';
+          }).catch(function () { dv.innerHTML = ''; });
+        } else dv.innerHTML = '';
+      }
     }
 
     function startLocalMedia() {
@@ -3150,6 +3368,22 @@
     }
 
     if ($('#btnCamRetry')) $('#btnCamRetry').addEventListener('click', startLocalMedia);
+    /* ⚙️ 카메라·마이크 설정 — 누르는 즉시 카메라·마이크를 켭니다 (원클릭, 2026-12-15) */
+    function avSettingsOpen() {
+      showCamGuide(null, false, true);
+      toast('📸 카메라·마이크를 켜는 중… 허용 창이 뜨면 [허용]만 눌러 주세요');
+      startLocalMedia();
+    }
+    if ($('#btnAvSettings')) $('#btnAvSettings').addEventListener('click', avSettingsOpen);
+    if ($('#btnAvSettingsTop')) $('#btnAvSettingsTop').addEventListener('click', avSettingsOpen);
+    if ($('#btnCamGuideClose')) $('#btnCamGuideClose').addEventListener('click', function () { if ($('#camFallback')) $('#camFallback').hidden = true; });
+    if ($('#btnCamPermNow')) $('#btnCamPermNow').addEventListener('click', function () { startLocalMedia(); });
+    /* 💻 Windows 카메라 권한 설정 바로 열기 — 브라우저가 막으면 안내만 합니다(웹이 자동 해제할 수 없음) */
+    if ($('#btnWinCamSettings')) $('#btnWinCamSettings').addEventListener('click', function (e) {
+      e.preventDefault();
+      try { window.location.href = 'ms-settings:privacy-webcam'; } catch (err) { }
+      toast('💻 안 열리면: 시작 → 설정 → 개인정보 및 보안 → 카메라 → 켬');
+    });
     if ($('#btnCallLayout')) $('#btnCallLayout').addEventListener('click', function () {
       var g = $('#videoGrid');
       var cur = g ? g.getAttribute('data-layout') : 'solo';
@@ -3470,7 +3704,7 @@
       cnLayout();
     }
 
-    function joinInlineCall(roomKey) {
+    function joinInlineCall(roomKey, roomName) {
       var map = {
         'atomy-global': '🌐 애터미 글로벌 회의실',
         'llano-estate': '🏠 부동산·경매 분석실',
@@ -3488,13 +3722,14 @@
         } catch (e) { }
         callUrlRoomApplied = true;
       }
-      currentCallRoom = map[rk] || ('📹 ' + rk + ' 회의실');
+      currentCallRoom = roomName ? ('📹 ' + roomName + ' 님과 통화') : (map[rk] || ('📹 ' + rk + ' 회의실'));
       $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === rk); });
       if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
       startLocalMedia();
       cnStart(rk);
     }
 
+    var pendingCallRoom = '', pendingCallName = '';
     function switchMode(mode) {
       $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
       var comp = document.querySelector('.composer-wrap');
@@ -3503,7 +3738,10 @@
         if (comp) comp.hidden = true;
         if ($('#snsView')) $('#snsView').hidden = true;
         if ($('#callView')) $('#callView').hidden = false;
-        joinInlineCall('atomy-global');
+        var pk = pendingCallRoom || 'atomy-global';
+        var pn = pendingCallName || '';
+        pendingCallRoom = ''; pendingCallName = '';
+        joinInlineCall(pk, pn);
         return;
       }
       if (NETCALL.on) cnStop(false);
@@ -3612,6 +3850,45 @@
     $$('#modeTabs button').forEach(function (b) {
       b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
     });
+    /* 📞 번호 가입·친구추가 · 🔒 영구 보존 (2026-12-15) */
+    if ($('#snsPhoneBtn')) $('#snsPhoneBtn').addEventListener('click', function () { openPhoneSheet('me'); });
+    if ($('#snsArchiveBtn')) $('#snsArchiveBtn').addEventListener('click', function () { openArchiveSheet(); });
+    if ($('#snsPhoneClose')) $('#snsPhoneClose').addEventListener('click', function () { $('#sheetSnsPhone').hidden = true; });
+    if ($('#arcClose')) $('#arcClose').addEventListener('click', function () { $('#sheetArchive').hidden = true; });
+    if ($('#arcSubmit')) $('#arcSubmit').addEventListener('click', function () { archiveSubmit(); });
+    $$('#snsPhTabs button').forEach(function (b) {
+      b.addEventListener('click', function () { snsPhTab(b.getAttribute('data-phtab')); });
+    });
+    if ($('#snsJoinBtn')) $('#snsJoinBtn').addEventListener('click', function () { snsJoin(true); });
+    if ($('#snsPhoneChgBtn')) $('#snsPhoneChgBtn').addEventListener('click', function () { snsJoin('change'); });
+    if ($('#snsRestoreBtn')) $('#snsRestoreBtn').addEventListener('click', function () { snsRestore(''); });
+    if ($('#snsCodeCopy')) $('#snsCodeCopy').addEventListener('click', function () {
+      var c = ACCT.code || '';
+      if (!c) { toast('아직 계정 코드가 없습니다 — 먼저 가입해 주세요'); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { toast('📋 계정 코드 ' + c + ' 를 복사했습니다'); });
+      else toast('내 계정 코드: ' + c);
+    });
+    if ($('#snsFriendBtn')) $('#snsFriendBtn').addEventListener('click', function () { snsAddFriend(); });
+    /* 번호는 치는 대로 010-0000-0000 모양으로 자동 정리 (입력 부담 줄이기) */
+    ['#snsMyPhone', '#snsFriendPhone'].forEach(function (sel) {
+      var inp = $(sel);
+      if (!inp) return;
+      inp.addEventListener('input', function () {
+        var d = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 11);
+        this.value = d.length > 7 ? (d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4))
+          : (d.length > 3 ? (d.slice(0, 3) + '-' + d.slice(3)) : d);
+      });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); snsJoin(true); } });
+    });
+    /* 영구 보존 — 계획 카드를 눌러 바로 고르고 바로 신청 */
+    $$('.arc-plan').forEach(function (c) {
+      c.addEventListener('click', function () {
+        var ns = c.getAttribute('data-plan');
+        if (ns === 'free') { toast('무료는 최근 14일 보관입니다 — 이 창을 닫으시면 그대로 쓰십니다'); return; }
+        $$('.arc-plan').forEach(function (x) { x.classList.toggle('on', x === c); });
+        if (ns && $('#arcPlan')) $('#arcPlan').value = ns;
+      });
+    });
     if ($('#snsNewRoom')) $('#snsNewRoom').addEventListener('click', function () {
       var name = prompt('새 친구방 이름을 입력하세요 (예: 우리 가족방)');
       if (!name || !name.trim()) return;
@@ -3666,8 +3943,10 @@
       }
     });
     if ($('#snsCallBtn')) $('#snsCallBtn').addEventListener('click', function () {
-      if ($('#inlineRoomInp')) $('#inlineRoomInp').value = activeRoomId;
-      switchMode('call');
+      var nm = '';
+      var cur = snsRooms.filter(function (r) { return r.id === activeRoomId; })[0];
+      if (cur && String(activeRoomId).indexOf('dm-') === 0) nm = String(cur.title || '').replace(/^[^\w가-힣]+/, '').replace(/\s*·.*$/, '');
+      startCallWithRoom(activeRoomId, nm);
     });
     try {
       var sp0 = new URLSearchParams(location.search);
