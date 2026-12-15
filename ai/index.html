@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=33">
+<link rel="stylesheet" href="/ai/app.css?v=34">
 </head>
 <body>
 <div class="app" id="app">
@@ -190,7 +190,7 @@
         <div class="call-acts">
           <span class="sns-net" id="callNetState" title="서버 공용 시그널링 상태">연결 대기</span>
           <button type="button" class="sns-act" id="btnCallLayout" title="1:1 전체화면 / 다자간 분할 전환">⛶ 1:1 전체화면</button>
-          <button type="button" class="sns-act set" id="btnAvSettingsTop" title="카메라·마이크 설정">⚙️ 카메라·마이크 설정</button>
+          <button type="button" class="sns-act set" id="btnAvSettingsTop" title="카메라·마이크 바로 켜기">⚙️ 설정</button>
           <button type="button" class="sns-act" id="btnCallFullscreen" title="전체화면">🖥️ 크게</button>
           <button type="button" class="sns-act" id="inlineCopyBtn">🔗 초대 복사</button>
         </div>
@@ -231,7 +231,7 @@
         <div class="call-controls">
           <button type="button" class="c-ctrl on" id="btnCamToggle" aria-label="카메라">📹 <span>카메라 ON</span></button>
           <button type="button" class="c-ctrl on" id="btnMicToggle" aria-label="마이크">🎙️ <span>마이크 ON</span></button>
-          <button type="button" class="c-ctrl set" id="btnAvSettings" aria-label="카메라·마이크 설정" title="권한 허용 · 장치 선택 · 다시 시도">⚙️ <span>카메라·마이크 설정</span></button>
+          <button type="button" class="c-ctrl set" id="btnAvSettings" aria-label="카메라·마이크 설정" title="카메라·마이크 바로 켜기 · 권한 허용">⚙️ <span>설정</span></button>
           <button type="button" class="c-ctrl" id="btnCamSwitch" aria-label="전면/후면">🔄 <span>카메라 전환</span></button>
           <button type="button" class="c-ctrl end" id="btnCallEnd" aria-label="통화 종료">🔴 <span>통화 종료</span></button>
         </div>
@@ -733,7 +733,7 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=53" defer></script>
+<script src="/ai/app.js?v=54" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
 </html>
