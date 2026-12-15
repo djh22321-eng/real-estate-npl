@@ -7706,9 +7706,12 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     <div class="cscan">
       <button class="cbtn cam" type="button" data-act="camopen">📷 카메라</button>
       <label class="cbtn gal" for="cardGalInput">🖼️ 앨범</label>
+      <button class="cbtn pbtn" type="button" data-act="phoneimport" id="btnPhoneImport">📱 폰 연락처 가져오기</button>
+      <label class="cbtn vcf" for="cardVcfInput">📂 연락처 파일(.vcf)</label>
       <button class="cbtn add" type="button" data-act="pbadd">＋ 직접</button>
       <input type="file" id="cardCamInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="cardGalInput" accept="image/*" hidden>
+      <input type="file" id="cardVcfInput" accept=".vcf,text/vcard" hidden>
     </div>
 
     <div class="cprev" id="cardPrevWrap" hidden>
@@ -7737,6 +7740,10 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       <input id="pbQuery" type="search" autocomplete="off" inputmode="search"
              placeholder="이름 · 회사 · 번호 · 관계 메모로 찾기 (예: 강남 중개사, 급매)">
       <button type="button" data-act="pbclear" aria-label="검색 지우기">✕</button>
+    </div>
+    <div class="pbviewtabs" role="tablist" style="display:flex;gap:6px;margin:8px 0 4px">
+      <button class="btn xs on" type="button" data-act="cardviewmode" data-mode="all" id="btnVmAll" style="font-weight:900">📇 전체 상세보기</button>
+      <button class="btn xs" type="button" data-act="cardviewmode" data-mode="compact" id="btnVmCompact" style="font-weight:900;background:rgba(52,211,153,.15);color:#34D399;border-color:rgba(52,211,153,.4)">📞 전화번호만 모아보기</button>
     </div>
     <div class="clisth"><b>📇 명함첩</b><span id="cardCount">0명</span>
       <button class="btn xs" type="button" data-act="cardload">새로고침</button></div>
@@ -10756,6 +10763,14 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     if (act === 'camopen'){ camOpen(); return; }
     if (act === 'camclose'){ camClose(); return; }
     if (act === 'camshot'){ camShot(); return; }
+    if (act === 'phoneimport'){ cardPhoneImport(); return; }
+    if (act === 'cardviewmode'){
+      CARD.viewMode = (t && t.dataset && t.dataset.mode) || 'all';
+      var b1 = document.getElementById('btnVmAll'), b2 = document.getElementById('btnVmCompact');
+      if (b1) b1.classList.toggle('on', CARD.viewMode === 'all');
+      if (b2) b2.classList.toggle('on', CARD.viewMode === 'compact');
+      cardPaint(); return;
+    }
     if (act === 'satfs'){ try { satFullSet(!SAT.full); } catch (e){} return; }
     if (act === 'carroute'){ var di = document.getElementById('carDest'); carRouteStart(di ? di.value : ''); return; }
     if (act === 'carfindpick'){
@@ -18719,6 +18734,16 @@ var BP = (function(){
   ];
 
   var TIMELINE = [
+    { at:'12-15 11:15', who:'자연', cls:'', title:'📇 전화번호부 업그레이드 — 📱 폰 연락처 가져오기 + 📞 전화번호만 모아보기',
+      body:'대표님 요청으로 관제실 명함첩에 ① 모바일 브라우저 표준 연락처 선택창(Contact Picker API)으로 폰 연락처를 원터치로 쏙 가져오는 기능 ② 안드로이드/아이폰 연락처 내보내기 파일(.vcf) 통째 일괄 등록 기능 ③ 명함 사진·메모 없이 성함과 전화번호만 큼직하고 시원하게 정렬해 바로 통화·복사할 수 있는 「📞 전화번호만 모아보기」 모드를 탑재했습니다. sw v158.', st:'완료', stc:'done' },
+    { at:'12-15 10:45', who:'자연', cls:'', title:'🌐 제2 사주 「달결」 도메인(dalkyeol.com · kr) Cloudflare 전세계 연결',
+      body:'블루웹 등록 완료 확인 후 Cloudflare 존에 dalkyeol.com과 dalkyeol.kr을 추가하고, dalkyeol.pages.dev로 연결되는 초고속 프록시 CNAME 레코드와 네임서버(kirk · sofia) 설정을 완료했습니다. 일본판 月縁 四柱推命 및 한국판 서비스가 전세계 어디서든 암호화(HTTPS)로 초고속 접속됩니다.', st:'완료', stc:'done' },
+    { at:'12-15 10:20', who:'자연', cls:'', title:'🏢 사업자 주소 이전 — 코워크시티 서울 강남구청 직영점 계약 완료 · 지출 반영',
+      body:'상호 라노(370-92-01975)의 사업장 주소를 보증금 0원 비상주 공유오피스인 「서울특별시 강남구 언주로134길 18, 5층(논현동)」으로 확정하고 유캔싸인 전대차 계약(261215-0012, 2026.12.15~2027.03.14) 전자서명을 마쳤습니다. 3개월 선납금+우편물 스캔 135,000원(KB국민 5165)을 지출 원장에 반영해 누적 지출 373,515원 + $22.00이 되었습니다. 신분증 사본은 제출 후 보안 삭제했습니다.', st:'완료', stc:'done' },
+    { at:'12-15 09:20', who:'자연', cls:'', title:'📈 주식·코인 매수/매도 시각·수익률 예측 테스트 체계 및 코인 24시간 감시 가동',
+      body:'투자분석팀 추천 종목의 매수·매도 최적 시각과 예상 수익률(%) 산출 체계를 장전 보고(08:30)에 공식 탑재하고, 빗썸·업비트 원화 마켓 24시간 2시간 주기 수시 감시 액션을 등록했습니다. 당일 7종목(바이오·2차전지 및 급등 코인) 기준표를 작성해 적중률 검증에 착수했습니다.', st:'완료', stc:'done' },
+    { at:'12-15 03:20', who:'자연', cls:'', title:'🔧 투자 전망실 화면 덮임(.sc 전역 클래스 충돌) 긴급 복구 배포',
+      body:'조직도 투자·자산운용부 도킹에서 AI 데일리 투자 전망실을 열 때 23개 점수 배지의 .sc 클래스가 세이지 코어 전역 스타일과 충돌해 화면이 파란 막으로 가려지던 문제를 규명하고, #sageCore로 격리 수정 배포했습니다. sw v157.', st:'완료', stc:'done' },
     { at:'12-13 11:55', who:'자연', cls:'', title:'🔐 수익·제작실 ⑧ — 1인 전용 암호키 · 도메인 잠금 · 자폭 폐기 · 원격 통제 사령실',
       body:'판매한 회사(허용 도메인) 한 곳에서만 열리는 B2B 납품 보호 장치를 만들었습니다. 관제실에서 고객사명·도메인·디자인 틀·업종·만기를 넣고 버튼 한 번 누르면 ① 발급 순번(No.) ② 일련번호 SN-YYYYMMDD-NNN ③ 암호키 LLANO-XXXX-XXXX-XXXX 와 함께 설치 스니펫·전달 문구가 그 자리에서 나옵니다. 설치 스니펫은 3분마다 본사에 인증을 보내고, 허용 도메인이 아니거나 코드가 한 글자라도 바뀌면 그 즉시 잠기며 암호키가 영구 폐기됩니다(정식 도메인에서도 재실행 불가). 대표님이 사령실에서 잠금 스위치를 누르면 새로고침 없이 그 사이트가 잠깁니다. 침입·자폭 시도는 실시간 경보로 쌓이고, 발급 목록은 순번대로 정렬됩니다. sw v52.', st:'완료', stc:'done' },
     { at:'12-13 10:40', who:'자연', cls:'', title:'💰 수익·제작실 — 돈 버는 시스템 6개 + 원클릭 생성 3종',
@@ -19546,7 +19571,7 @@ var BP = (function(){
      · 읽은 내용은 화면에서 고쳐 저장(/ceo/cards → KV ceo:cards)하고,
        담긴 명함에서 바로 전화(tel:)·길안내(openNavigation)로 이어집니다.
      · 명함 사진 자체는 서버에 저장하지 않습니다 — 읽어 낸 글자만 남깁니다. */
-  var CARD = { list:[], loaded:false, cur:null, img:'', newImg:false, busy:false, mode:'new', q:'', imgs:{}, cam:{stream:null} };
+  var CARD = { list:[], loaded:false, cur:null, img:'', newImg:false, busy:false, mode:'new', viewMode:'all', q:'', imgs:{}, cam:{stream:null} };
   function cardApi(path, method, body){
     var h = adminH();
     if (body) h['Content-Type'] = 'application/json';
@@ -19878,6 +19903,24 @@ var BP = (function(){
         : '전화번호부를 불러오는 중…') + '</div>';
       return;
     }
+    if (CARD.viewMode === 'compact') {
+      box.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px">' + arr.map(function(c){
+        var id = String(c.id || '');
+        var tel = String(c.phone || '').replace(/[^0-9+]/g, '');
+        var nm = esc(c.name || c.company || '(이름 없음)');
+        var ph = esc(c.phone || '(번호 없음)');
+        return '<div class="crow" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px">' +
+          '<div style="min-width:0;flex:1">' +
+            '<div style="font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + nm + '</div>' +
+            '<div style="font-size:16px;font-weight:900;color:#38bdf8;margin-top:2px;letter-spacing:0.4px">' + ph + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-shrink:0">' +
+            (tel ? '<a class="call" href="tel:' + esc(tel) + '" style="padding:7px 12px;border-radius:8px;background:rgba(52,211,153,.18);color:#34d399;font-weight:800;font-size:13px;text-decoration:none">📞 통화</a>' : '') +
+            (tel ? '<button type="button" data-cardcopy="' + esc(tel) + '" style="padding:7px 10px;border-radius:8px;font-size:12px">📋</button>' : '') +
+          '</div></div>';
+      }).join('') + '</div>';
+      return;
+    }
     box.innerHTML = arr.map(function(c){
       var id = String(c.id || '');
       var tel = String(c.phone || '').replace(/[^0-9+]/g, '');
@@ -20135,7 +20178,100 @@ var BP = (function(){
     if (cm) cm.addEventListener('click', function(ev){ if (ev.target === cm) camClose(); });
     var q = document.getElementById('pbQuery');
     if (q) q.addEventListener('input', function(){ CARD.q = String(q.value || '').trim(); cardPaint(); });
+    var vi = document.getElementById('cardVcfInput');
+    if (vi) vi.addEventListener('change', function(ev){
+      var f = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (f) cardVcfImport(f);
+      try { ev.target.value = ''; } catch (e){}
+    });
   })();
+
+  function cardSaveBatch(items){
+    if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+    if (!items || !items.length){ toast('가져올 연락처가 없습니다', true); return; }
+    toast(items.length + '명의 연락처를 저장하는 중…');
+    var done = 0;
+    var existing = {};
+    CARD.list.forEach(function(c){
+      var t = String(c.phone || '').replace(/[^0-9]/g, '');
+      if (t) existing[t] = true;
+    });
+    var targets = items.filter(function(it){
+      var t = String(it.phone || '').replace(/[^0-9]/g, '');
+      if (!it.name && !t) return false;
+      if (t && existing[t]) return false;
+      if (t) existing[t] = true;
+      return true;
+    });
+    if (!targets.length){ toast('이미 모두 등록된 연락처입니다!'); return; }
+    (function next(i){
+      if (i >= targets.length){
+        toast('📱 ' + done + '명의 새 연락처를 저장했습니다!');
+        cardLoad(false);
+        return;
+      }
+      var p = targets[i];
+      cardApi('/ceo/cards', 'POST', { name: p.name||'', phone: p.phone||'', company: p.company||'', memo: p.memo||'폰 연락처 가져오기', src:'manual' })
+        .then(function(){ done++; next(i+1); })
+        .catch(function(){ next(i+1); });
+    })(0);
+  }
+
+  function cardPhoneImport(){
+    if (!authed){ toast('PIN으로 먼저 들어와 주세요', true); return; }
+    if ('contacts' in navigator && 'ContactsManager' in window){
+      navigator.contacts.select(['name', 'tel'], { multiple: true }).then(function(contacts){
+        var list = (contacts || []).map(function(c){
+          var nm = (c.name && c.name[0]) ? String(c.name[0]).trim() : '';
+          var ph = (c.tel && c.tel[0]) ? String(c.tel[0]).trim() : '';
+          return { name: nm, phone: ph, memo: '스마트폰 연락처' };
+        }).filter(function(x){ return x.name || x.phone; });
+        cardSaveBatch(list);
+      }).catch(function(err){
+        if (err && err.name !== 'AbortError') toast('브라우저 연락처 권한이 지원되지 않으면 옆의 📂 연락처 파일(.vcf)을 이용해 주세요', true);
+      });
+    } else {
+      toast('이 브라우저에서는 바로 선택이 막혀 있어, 옆의 「📂 연락처 파일(.vcf)」 버튼을 눌러 올려 주세요!', true);
+    }
+  }
+
+  function cardVcfDecodeQP(str){
+    try {
+      var bytes = [];
+      var s = str.replace(/=\r?\n/g, '');
+      for (var i=0; i<s.length; i++){
+        if (s[i] === '=' && /^[0-9A-Fa-f]{2}/.test(s.slice(i+1,i+3))){
+          bytes.push(parseInt(s.slice(i+1,i+3), 16));
+          i += 2;
+        } else {
+          bytes.push(s.charCodeAt(i));
+        }
+      }
+      return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+    } catch(e){ return str; }
+  }
+
+  function cardVcfImport(file){
+    var r = new FileReader();
+    r.onload = function(){
+      var txt = String(r.result || '').replace(/\r\n /g, '').replace(/\n /g, '');
+      var blocks = txt.split(/BEGIN:VCARD/i).slice(1);
+      var list = [];
+      blocks.forEach(function(b){
+        var fnM = b.match(/^FN([^:]*):(.*)$/mi);
+        var telM = b.match(/^TEL([^:]*):(.*)$/mi);
+        var orgM = b.match(/^ORG([^:]*):(.*)$/mi);
+        var nm = fnM ? fnM[2].trim() : '';
+        if (fnM && /ENCODING=QUOTED-PRINTABLE/i.test(fnM[1])) nm = cardVcfDecodeQP(nm);
+        var ph = telM ? telM[2].trim() : '';
+        var co = orgM ? orgM[2].replace(/;/g,' ').trim() : '';
+        if (orgM && /ENCODING=QUOTED-PRINTABLE/i.test(orgM[1])) co = cardVcfDecodeQP(co);
+        if (nm || ph) list.push({ name: nm, phone: ph, company: co, memo: '연락처 파일(.vcf) 일괄 등록' });
+      });
+      cardSaveBatch(list);
+    };
+    r.readAsText(file, 'utf-8');
+  }
 
   /* ── 브리핑 카드 · 비서 음성 ── */
   var BRIEF = { text:'', title:'' };
