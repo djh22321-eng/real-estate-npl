@@ -1177,6 +1177,14 @@ body[data-theme="prairie"] .hero-note{background:rgba(255,255,255,.6);border-rad
   .thread.centered{padding-top:6px}
 }
 
-/* 2026-12-15 — 가로 배너가 잘리지 않게 통째로 보여 줍니다(로고·글자 선명) */
-.sns-welcome img{object-fit:contain!important;object-position:center!important;max-height:none!important;height:auto!important;background:#04120d}
-@media (max-width:560px){ .sns-welcome img{max-height:34vh!important;object-fit:contain!important} }
+/* 2026-12-15 — 가로 배너가 잘리지 않게 통째로 보여 줍니다(로고·글자 선명) + 슬림 높이 */
+.sns-welcome img{object-fit:contain!important;object-position:center!important;max-height:108px!important;height:auto!important;background:#04120d}
+@media (max-width:560px){ .sns-welcome img{max-height:80px!important;object-fit:contain!important} }
+
+/* 2026-12-15 — SNS 대화 입력·전송 시 상단 배너·회원·방목록 자동 접힘으로 넓은 대화창 확보 */
+#snsView.sns-compact .sns-welcome,
+#snsView.sns-compact .sns-members-bar,
+#snsView.sns-compact .sns-rooms,
+#snsView.sns-compact .sns-top-tools{display:none!important}
+#snsView.sns-compact .sns-room-head{padding:7px 12px}
+#snsView.sns-compact .sns-msgs{padding:10px 12px}

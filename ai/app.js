@@ -4373,12 +4373,28 @@
         self.value = '';
       });
     }
+    function setSnsCompact(on) {
+      var v = $('#snsView');
+      var b = $('#snsToggleTop');
+      if (!v) return;
+      v.classList.toggle('sns-compact', !!on);
+      if (b) b.textContent = on ? t1('▾ 배너·방') : t1('▴ 접기');
+      if (on && $('#snsMsgs')) {
+        setTimeout(function () { try { $('#snsMsgs').scrollTop = $('#snsMsgs').scrollHeight; } catch (e) {} }, 60);
+      }
+    }
+    if ($('#snsToggleTop')) $('#snsToggleTop').addEventListener('click', function () {
+      var v = $('#snsView');
+      setSnsCompact(!(v && v.classList.contains('sns-compact')));
+    });
+    if ($('#snsInput')) $('#snsInput').addEventListener('focus', function () { setSnsCompact(true); });
     if ($('#snsForm')) $('#snsForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var inp = $('#snsInput');
       var txt = (inp.value || '').trim();
       if (!txt) return;
       inp.value = '';
+      setSnsCompact(true);
       shareSend({ text: txt });
     });
     if ($('#snsTransBtn')) {
