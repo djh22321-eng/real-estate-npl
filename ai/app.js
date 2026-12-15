@@ -1313,7 +1313,8 @@
     KR: '대한민국', US: '미국', JP: '일본', CN: '중국', TW: '대만', MY: '말레이시아', TH: '태국',
     ID: '인도네시아', VN: '베트남', PH: '필리핀', KH: '캄보디아', MN: '몽골', KZ: '카자흐스탄', RU: '러시아',
     ES: '스페인', BR: '브라질', DE: '독일', FR: '프랑스', IT: '이탈리아', NL: '네덜란드', PL: '폴란드',
-    TR: '튀르키예', SA: '사우디아라비아', IN: '인도', BD: '방글라데시', PK: '파키스탄', UZ: '우즈베키스탄'
+    TR: '튀르키예', SA: '사우디아라비아', IN: '인도', BD: '방글라데시', PK: '파키스탄', UZ: '우즈베키스탄',
+    GB: '영국', SE: '스웨덴', CH: '스위스', AT: '오스트리아', PT: '포르투갈', CA: '캐나다', AU: '호주'
   };
   function ccFlag(cc) {
     cc = String(cc || '').toUpperCase();
@@ -3177,7 +3178,7 @@
       var order = ['KR', 'US', 'JP', 'CN', 'TW', 'GB', 'DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'SE', 'CH', 'AT', 'PT',
         'MY', 'TH', 'ID', 'VN', 'PH', 'KH', 'MN', 'KZ', 'RU', 'TR', 'SA', 'IN', 'BD', 'PK', 'UZ', 'BR', 'CA', 'AU'];
       var seen = {};
-      var opts = ['<option value="">🌍 자동 (접속 국가)</option>'];
+      var opts = ['<option value="">🌍 Auto (접속 국가)</option>'];
       order.forEach(function (cc) {
         if (seen[cc]) return; seen[cc] = 1;
         var nm = CC_NAME_KO[cc] || cc;
