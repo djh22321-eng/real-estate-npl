@@ -3158,6 +3158,30 @@
         }
       });
     }
+    /* 2026-12-15 — 방 목록의 기준은 서버입니다.
+       · 서버 응답이 비어 있으면(일시 장애·초기 상태) 아무것도 지우지 않습니다.
+       · 남는 방의 대화 내용(msgs)은 그대로 두고, 서버 순서로 다시 늘어놓습니다. */
+    function shareSyncRooms(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      var ids = {}, order = {};
+      list.forEach(function (r, i) { if (r && r.id) { ids[String(r.id)] = true; order[String(r.id)] = i; } });
+      var before = snsRooms.length;
+      snsRooms = snsRooms.filter(function (r) { return ids[String(r.id)]; });
+      list.forEach(function (sr) {
+        var id = String((sr && sr.id) || '');
+        if (!id || snsRooms.some(function (r) { return r.id === id; })) return;
+        snsRooms.push({ id: id, title: sr.title || ('💬 ' + id), sub: sr.sub || '서버 공용 대화방', msgs: [] });
+      });
+      snsRooms.sort(function (a, b) {
+        return (order[a.id] == null ? 999 : order[a.id]) - (order[b.id] == null ? 999 : order[b.id]);
+      });
+      if (snsRooms.length !== before) {
+        if (!snsRooms.some(function (r) { return r.id === activeRoomId; })) {
+          activeRoomId = snsRooms.length ? snsRooms[0].id : activeRoomId;
+        }
+        saveSns();
+      }
+    }
     function shareMergeMembers(list) {
       if (!Array.isArray(list) || !list.length) return;
       var seen = {};
@@ -3196,6 +3220,7 @@
         rooms: DEFAULT_ROOMS.map(function (r) { return { id: r.id, title: r.title, sub: r.sub }; })
       }).then(function (j) {
         if (j && j.ok) shareMergeRooms(j.rooms);
+        if (j && j.ok) shareSyncRooms(j.rooms);   /* 2026-12-15 — 서버에 없는 방은 기기에서도 지웁니다 */
         var nm = shareMyName();
         if (nm) {
           sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: ACCT.name || nm, phone: ACCT.phone || '', role: 'LLANO 회원', flag: '✨' }).then(function (m) {
