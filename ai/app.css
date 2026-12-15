@@ -1444,7 +1444,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
    ══════════════════════════════════════════════════════════════ */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .top-brand b{
-    background:linear-gradient(178deg,#ffffff 0%,#eafff7 14%,#a7f3d0 34%,#34d399 58%,#10b981 74%,#04664a 100%);
+    background:linear-gradient(180deg,#0d9488 0%,#5eead4 14%,#d1fae5 30%,#34d399 56%,#10b981 74%,#065f46 100%);
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:-.2px;
@@ -1455,7 +1455,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
       drop-shadow(0 3px 6px rgba(3,58,42,.28));
   }
   .welcome .hero-slogan{
-    background:linear-gradient(178deg,#ffffff 0%,#ecfdf5 16%,#a7f3d0 36%,#34d399 60%,#0d9488 80%,#065f46 100%);
+    background:linear-gradient(180deg,#059669 0%,#6ee7b7 14%,#ecfdf5 30%,#34d399 58%,#0d9488 80%,#064e3b 100%);
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:-.3px;
@@ -1466,7 +1466,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
       drop-shadow(0 4px 8px rgba(3,58,42,.26));
   }
   .welcome .hero-brand{
-    background:linear-gradient(178deg,#ffffff 0%,#d1fae5 28%,#34d399 60%,#059669 84%,#064e3b 100%);
+    background:linear-gradient(180deg,#34d399 0%,#d1fae5 26%,#10b981 62%,#065f46 100%);
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:.08em;

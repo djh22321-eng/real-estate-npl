@@ -60,7 +60,8 @@
     "툴 검색": {"ko": "툴 검색", "en": "Search Tools", "ja": "ツール検索", "zh": "搜索工具", "zh-TW": "搜尋工具", "ms": "Cari alat", "th": "ค้นหาเครื่องมือ", "id": "Cari alat", "vi": "Tìm kiếm công cụ", "tl": "Maghanap ng tool", "km": "ស្វែងរកឧបករណ៍", "mn": "Хэрэгсэл хайх", "kk": "Құралды іздеу", "ru": "Поиск инструмента", "es": "Buscar herramienta", "pt": "Pesquisar ferramenta", "de": "Tool suchen", "fr": "Recherche d'outil", "it": "Cerca strumento", "nl": "Zoek tool", "pl": "Wyszukiwanie narzędzi", "tr": "Araç ara", "ar": "بحث عن الأداة", "hi": "टूल खोजें", "bn": "টুল অনুসন্ধান", "ur": "ٹول تلاش کریں", "uz": "Vosita qidirish"},
     "검색 결과가 없습니다": {"ko": "검색 결과가 없습니다", "en": "No search results found", "ja": "検索結果がありません", "zh": "没有搜索结果", "zh-TW": "沒有搜尋結果", "ms": "Tiada hasil carian", "th": "ไม่พบผลลัพธ์การค้นหา", "id": "Tidak ada hasil pencarian", "vi": "Không có kết quả tìm kiếm", "tl": "Walang resulta sa paghahanap", "km": "មិនមានលទ្ធផលស្វែងរកទេ", "mn": "Хайлт хийх үр дүн байхгүй", "kk": "Нәтижелер табылмады", "ru": "Результатов поиска нет", "es": "No hay resultados de búsqueda", "pt": "Nenhum resultado encontrado", "de": "Keine Suchergebnisse gefunden", "fr": "Aucun résultat trouvé", "it": "Nessun risultato trovato", "nl": "Geen zoekresultaten gevonden", "pl": "Brak wyników wyszukiwania", "tr": "Arama sonucu bulunamadı", "ar": "لا توجد نتائج للبحث", "hi": "कोई परिणाम नहीं मिला", "bn": "অনুসন্ধান ফলাফল নেই", "ur": "کوئی نتائج نہیں ہیں", "uz": "Qidiruv natijalari topilmadi"},
     "👁️ 표시": {"ko": "👁️ 표시", "en": "👁️ Show", "ja": "👁️ 表示", "zh": "👁️ 显示", "zh-TW": "👁️ 顯示", "ms": "👁️ Papar", "th": "👁️ แสดง", "id": "👁️ Tampilkan", "vi": "👁️ Hiển thị", "tl": "👁️ Ipakita", "km": "👁️ បង្ហាញ", "mn": "👁️ Үзүүлэх", "kk": "👁️ Көрсету", "ru": "👁️ Показать", "es": "👁️ Mostrar", "pt": "👁️ Mostrar", "de": "👁️ Anzeigen", "fr": "👁️ Afficher", "it": "👁️ Mostra", "nl": "👁️ Weergeven", "pl": "👁️ Wyświetl", "tr": "👁️ Göster", "ar": "👁️ عرض", "hi": "👁️ दिखाएँ", "bn": "👁️ প্রদর্শন", "ur": "👁️ دکھائیں", "uz": "👁️ Ko'rsatish"},
-    "숨김": {"ko": "숨김", "en": "Hide", "ja": "隠す", "zh": "隐藏", "zh-TW": "隱藏", "ms": "Sembunyi", "th": "ซ่อน", "id": "Sembunyikan", "vi": "Ẩn", "tl": "Itago", "km": "លាក់", "mn": "Нууцлах", "kk": "Жасыру", "ru": "Скрыть", "es": "Ocultar", "pt": "Ocultar", "de": "Ausblenden", "fr": "Masquer", "it": "Nascondi", "nl": "Verbergen", "pl": "Ukryj", "tr": "Gizle", "ar": "إخفاء", "hi": "छिपाएँ", "bn": "গোপন", "ur": "چھپائیں", "uz": "Yashirish"}
+    "숨김": {"ko": "숨김", "en": "Hide", "ja": "隠す", "zh": "隐藏", "zh-TW": "隱藏", "ms": "Sembunyi", "th": "ซ่อน", "id": "Sembunyikan", "vi": "Ẩn", "tl": "Itago", "km": "លាក់", "mn": "Нууцлах", "kk": "Жасыру", "ru": "Скрыть", "es": "Ocultar", "pt": "Ocultar", "de": "Ausblenden", "fr": "Masquer", "it": "Nascondi", "nl": "Verbergen", "pl": "Ukryj", "tr": "Gizle", "ar": "إخفاء", "hi": "छिपाएँ", "bn": "গোপন", "ur": "چھپائیں", "uz": "Yashirish"},
+    "공공": {"ko": "공공", "en": "Public", "ja": "公共", "zh": "公共", "zh-TW": "公共", "ms": "Awam", "th": "สาธารณะ", "id": "Umum", "vi": "Công cộng", "tl": "Pampubliko", "km": "សាធារណៈ", "mn": "Нийтийн", "kk": "Қоғамдық", "ru": "Общественный", "es": "Público", "pt": "Público", "de": "Öffentlich", "fr": "Public", "it": "Pubblico", "nl": "Openbaar", "pl": "publiczny", "tr": "Kamu", "ar": "عام", "hi": "सार्वजनिक", "bn": "সার্বজনীন", "ur": "عوامی", "uz": "jamoat"}
   };
   /* 사람이 다듬은 문구 — 기계 번역이 어색한 곳만 덮어씁니다 */
   var FIX = {
@@ -104,7 +105,8 @@
     "툴 검색": {"en": "Search tools", "ja": "ツール検索"},
     "검색 결과가 없습니다": {"en": "No results", "ja": "検索結果がありません"},
     "👁️ 표시": {"en": "👁️ Show", "ja": "👁️ 表示"},
-    "숨김": {"en": "Hidden", "ja": "非表示"}
+    "숨김": {"en": "Hidden", "ja": "非表示"},
+    "공공": {"en": "Public", "ja": "公共"}
   };
   function merge() {
     var L = window.LLANO18;
