@@ -3862,8 +3862,9 @@
       try { cnAttachTracks(stream); } catch (e) { }
       var lv = $('#localVideo');
       if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
-      if ($('#camFallback')) $('#camFallback').hidden = true;
+      if ($('#camFallback') && !camManual) $('#camFallback').hidden = true;
       if ($('#camStatus')) $('#camStatus').textContent = label || '● 라이브 ON';
+      try { if (camManual) camPaintDevices(); } catch (e) {}
       updateCallLayout();
     }
 
@@ -3875,6 +3876,7 @@
        ══════════════════════════════════════════════════════════════════════ */
     var CAM_VIRTUAL_RE = /(virtual|mirametrix|obs|snap camera|snapcam|manycam|droidcam|xsplit|epoccam|camtwist|iriun|ndi|screen ?capture|가상 ?카메라|仮想カメラ|虚拟摄像头)/i;
     var camDevices = [];      /* 마지막으로 확인한 videoinput 목록 */
+    var camManual = false;    /* ⚙️ 설정 화면을 직접 열었는지 (켜져도 장치 목록 유지) */
     var camActiveId = '';     /* 지금 쓰는 카메라 deviceId */
     var camActiveLabel = '';
     function camIsVirtual(d) {
@@ -4083,13 +4085,14 @@
     if ($('#btnCamRetry')) $('#btnCamRetry').addEventListener('click', function () { startLocalMedia(camActiveId || ''); });
     /* ⚙️ 카메라·마이크 설정 — 누르는 즉시 카메라·마이크를 켭니다 (원클릭, 2026-12-15) */
     function avSettingsOpen() {
+      camManual = true;
       showCamGuide(null, false, true);
       toast('📸 카메라·마이크를 켜는 중… 허용 창이 뜨면 [허용]만 눌러 주세요');
       startLocalMedia();
     }
     if ($('#btnAvSettings')) $('#btnAvSettings').addEventListener('click', avSettingsOpen);
     if ($('#btnAvSettingsTop')) $('#btnAvSettingsTop').addEventListener('click', avSettingsOpen);
-    if ($('#btnCamGuideClose')) $('#btnCamGuideClose').addEventListener('click', function () { if ($('#camFallback')) $('#camFallback').hidden = true; });
+    if ($('#btnCamGuideClose')) $('#btnCamGuideClose').addEventListener('click', function () { camManual = false; if ($('#camFallback')) $('#camFallback').hidden = true; });
     if ($('#btnCamPermNow')) $('#btnCamPermNow').addEventListener('click', function () { startLocalMedia(); });
     /* 💻 Windows 카메라 권한 설정 바로 열기 — 브라우저가 막으면 안내만 합니다(웹이 자동 해제할 수 없음) */
     if ($('#btnWinCamSettings')) $('#btnWinCamSettings').addEventListener('click', function (e) {
