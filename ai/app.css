@@ -1448,11 +1448,11 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:-.2px;
-    filter:
-      drop-shadow(0 -1px 0 rgba(255,255,255,.95))
-      drop-shadow(0 1px 0 rgba(3,58,42,.55))
-      drop-shadow(0 2px 1px rgba(3,58,42,.32))
-      drop-shadow(0 3px 6px rgba(3,58,42,.28));
+    text-shadow:
+      0 -1px 0 rgba(255,255,255,.95),
+      0 1px 0 rgba(3,58,42,.55),
+      0 2px 1px rgba(3,58,42,.30),
+      0 3px 7px rgba(3,58,42,.22);
   }
   .welcome .hero-slogan{
     background:linear-gradient(180deg,#064e3b 0%,#0f766e 26%,#10b981 56%,#059669 78%,#063c2d 100%)!important;
@@ -1460,18 +1460,18 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:-.3px;
-    filter:
-      drop-shadow(0 -1px 0 rgba(255,255,255,1))
-      drop-shadow(0 1px 0 rgba(3,58,42,.5))
-      drop-shadow(0 2px 1px rgba(3,58,42,.3))
-      drop-shadow(0 4px 8px rgba(3,58,42,.26));
+    text-shadow:
+      0 -1px 0 rgba(255,255,255,1),
+      0 1px 0 rgba(3,58,42,.5),
+      0 2px 1px rgba(3,58,42,.28),
+      0 4px 9px rgba(3,58,42,.2);
   }
   .welcome .hero-brand{
     background:linear-gradient(180deg,#065f46 0%,#10b981 42%,#34d399 60%,#047857 100%)!important;
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:.08em;
-    filter:drop-shadow(0 -1px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 1px rgba(3,58,42,.45)) drop-shadow(0 3px 6px rgba(3,58,42,.25));
+    text-shadow:0 -1px 0 rgba(255,255,255,.95),0 1px 1px rgba(3,58,42,.45),0 3px 6px rgba(3,58,42,.22);
   }
   body[data-theme="prairie"] .welcome .hero-slogan,
   body[data-sns-theme="prairie"] .welcome .hero-slogan{
@@ -1481,7 +1481,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
   body[data-sns-theme="dark"] .top-brand b{
     background:linear-gradient(178deg,#ffffff 0%,#d1fae5 30%,#6ee7b7 62%,#34d399 86%,#10b981 100%)!important;
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-    filter:drop-shadow(0 -1px 0 rgba(255,255,255,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.75)) drop-shadow(0 4px 10px rgba(0,0,0,.5));
+    text-shadow:0 -1px 0 rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.8),0 4px 12px rgba(0,0,0,.6);
   }
 }
 
