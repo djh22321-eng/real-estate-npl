@@ -1301,8 +1301,9 @@
     text = String(text || '').trim();
     if (!text || S.busy) return;
     /* 🎟️ 지갑 안내 칩 — 대화로 보내지 않고 바로 지갑/패스 화면을 엽니다 */
-    if (/^🎟️/.test(text) || /쿠폰·크레딧 지갑|쿠폰 지갑|Credit wallet|Coupon wallet|créditos|クレジット/i.test(text)) { openCreditSheet(); return; }
-    if (/^👑/.test(text) && /9,?900|패스|Pass/.test(text)) { openPassSheet(); return; }
+    var LCR = window.LLANO_CREDIT;
+    if (/^🎟️/.test(text) || /쿠폰·크레딧 지갑|쿠폰 지갑|Credit wallet|Coupon wallet|クレジット/i.test(text)) { if (LCR && LCR.open) { LCR.open(); return; } }
+    if (/^👑/.test(text) && /9,?900|패스|Pass/.test(text)) { if (LCR && LCR.pass) { LCR.pass(); return; } }
     if (/생년월일\s*수정|생년월일\s*고치기/.test(text)) { openSajuSheet(); return; }
     opts = opts || {};
     closeSheets();
@@ -1342,7 +1343,7 @@
     apiFetch('/ai/chat', {
       text: textToSend,
       lang: currentLang,
-      uid: crUid(),
+      uid: (window.LLANO_CREDIT && window.LLANO_CREDIT.uid) ? window.LLANO_CREDIT.uid() : '',
       history: history,
       memo: S.memo,
       profile: S.profile,
@@ -1350,7 +1351,7 @@
     }).then(function (d) {
       t.done();
       S.busy = false; sendEl.disabled = false;
-      if (d && d.wallet) { try { crPaint(d.wallet); } catch (e) {} }
+      if (d && d.wallet && window.LLANO_CREDIT && window.LLANO_CREDIT.paint) { try { window.LLANO_CREDIT.paint(d.wallet); } catch (e) {} }
       if (!d || d.ok === false) { showError(d && (d.message || d.error)); return; }
       handleReply(d, text);
     }).catch(function (e) {
@@ -2689,7 +2690,7 @@
       var u = ($('#crUid') && $('#crUid').textContent) || crUid();
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(crTr('복사했어요')); }).catch(function () {});
     });
-    window.LLANO_CREDIT = { open: openCreditSheet, load: crLoad, uid: crUid, paint: crPaint };
+    window.LLANO_CREDIT = { open: openCreditSheet, load: crLoad, uid: crUid, paint: crPaint, pass: openPassSheet };
     setTimeout(crLoad, 2500);
 
     $$('#moreMenu button').forEach(function (b) {
