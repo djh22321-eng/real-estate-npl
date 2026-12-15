@@ -3111,7 +3111,8 @@
 
       /* 상단 부제 — 개인 이름은 사용자가 저장한 경우에만 */
       if ($('#topSub')) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + t1('24시간 토탈 AI SNS');
-      if ($('#btnTopCall')) { $('#btnTopCall').textContent = '📹'; $('#btnTopCall').title = t1('📹 화상 통화 (영상·음성 SNS)'); }
+      /* 화상 버튼은 인라인 SVG 아이콘 — textContent 로 덮으면 아이콘이 사라집니다(제목만 갱신) */
+      if ($('#btnTopCall')) { $('#btnTopCall').title = t1('📹 화상 통화 (영상·음성 SNS)'); }
 
       /* 좌측 툴 11개 — 사전에 없는 신규 툴까지 포함 */
       $$('#toolList .tool').forEach(function (btn) {

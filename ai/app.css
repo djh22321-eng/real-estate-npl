@@ -1682,3 +1682,12 @@ body[data-theme="dark"] .topbar #btnTopVoice.ico{color:#7fd8ef!important;border-
   .topbar .call-chip.ico,.topbar .call-chip.vcall.ico{width:34px;height:34px;min-width:34px}
   .topbar .call-chip.ico svg{width:18px;height:18px}
 }
+
+/* 2026-12-15 — 음악 창: 음량 슬라이더 + 3단 이퀄라이저 버튼 (지시 #70713 · #70729) */
+.mplay-eqrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.mplay-eqrow span{font-size:11px;font-weight:800;color:#0f766e}
+.mplay-eqrow button{border:1px solid #bfe3d3;background:#f4fdf8;color:#0b4a38;border-radius:99px;
+  padding:5px 11px;font-size:11.5px;font-weight:800}
+.mplay-eqrow button.on{background:linear-gradient(135deg,#10b981,#059669);border-color:#047857;color:#fff}
+.mplay-eqrow i{font-style:normal;font-size:10.5px;color:#5b7268}
+.mplay-volrow input[type=range]{accent-color:#10b981}

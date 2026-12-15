@@ -110,6 +110,8 @@
     return a;
   }
   function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } }
+  var LS_EQ = 'llano.music.eq.v1';
+  try { var _eq0 = localStorage.getItem(LS_EQ); if (_eq0 && EQ_PRESET[_eq0]) EQ.preset = _eq0; } catch (e) { }
   function blocked() { for (var k in st.blocks) { if (st.blocks[k]) return k; } return ''; }
   function playing() { return !!(AU && !AU.paused && !AU.ended); }
 
@@ -181,6 +183,7 @@
       a.load();
     }
     a.volume = st.vol / 100;
+    if (eqIsExternal()) eqDetach(); else if (eqPreset() !== 'flat') eqApply();
     if (blocked()) {
       paint();
       if (!silent) note('🎵 ' + c.em + ' ' + t(c.ko) + ' · ' + t('다른 소리가 켜져 있어 잠시 멈춰 두었어요. 끝나면 이어서 재생합니다.'));
@@ -220,6 +223,78 @@
     var s = document.getElementById('mpVol'); if (s && +s.value !== v) s.value = v;
     var s2 = document.getElementById('msVol'); if (s2 && +s2.value !== v) s2.value = v;
     var lb = document.getElementById('msVolTx'); if (lb) lb.textContent = v + '%';
+  }
+
+  /* ══════════ 🔊 3단 이퀄라이저 (원음 / 저음 풍성 / 보컬 선명) — 2026-12-15 지시 #70729
+     · 우리 BGM(같은 오리진 mp3)만 Web Audio 로 거릅니다.
+     · 외부 라디오(c.url)는 CORS 제한이 있어 그대로 두고(원음) 안내만 합니다 — 소리가 막히지 않게. */
+  var EQ = { ctx: null, src: null, lo: null, mid: null, hi: null, preset: 'flat' };
+  var EQ_PRESET = {
+    flat: { lo: 0, mid: 0, hi: 0 },
+    bass: { lo: 7, mid: -1.5, hi: 0.5 },
+    vocal: { lo: -2.5, mid: 5.5, hi: 1.5 }
+  };
+  function eqPreset() { try { return EQ_PRESET[EQ.preset] ? EQ.preset : 'flat'; } catch (e) { return 'flat'; } }
+  function eqIsExternal() {
+    var a = AU;
+    if (!a) return false;
+    var c = chOf(st.ch);
+    if (c && c.url) return true;
+    var src = String(a.src || '');
+    return /^https?:\/\//i.test(src) && src.indexOf(location.origin) !== 0;
+  }
+  function eqAttach() {
+    if (EQ.ctx) return true;
+    if (!AU || eqIsExternal()) return false;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      EQ.ctx = new AC();
+      EQ.src = EQ.ctx.createMediaElementSource(AU);
+      EQ.lo = EQ.ctx.createBiquadFilter(); EQ.lo.type = 'lowshelf'; EQ.lo.frequency.value = 220;
+      EQ.mid = EQ.ctx.createBiquadFilter(); EQ.mid.type = 'peaking'; EQ.mid.frequency.value = 1200; EQ.mid.Q.value = 0.9;
+      EQ.hi = EQ.ctx.createBiquadFilter(); EQ.hi.type = 'highshelf'; EQ.hi.frequency.value = 4200;
+      EQ.src.connect(EQ.lo); EQ.lo.connect(EQ.mid); EQ.mid.connect(EQ.hi); EQ.hi.connect(EQ.ctx.destination);
+      return true;
+    } catch (e) {
+      try { if (EQ.ctx) EQ.ctx.close(); } catch (e2) { }
+      EQ.ctx = null; EQ.src = null;
+      return false;
+    }
+  }
+  function eqApply() {
+    if (eqPreset() === 'flat' && !EQ.ctx) return;
+    if (!eqAttach()) return;
+    var p = EQ_PRESET[eqPreset()];
+    try { if (EQ.ctx.state === 'suspended') EQ.ctx.resume(); } catch (e) { }
+    try {
+      EQ.lo.gain.value = p.lo; EQ.mid.gain.value = p.mid; EQ.hi.gain.value = p.hi;
+    } catch (e) { }
+  }
+  function eqPaint() {
+    var box = document.getElementById('eqRow');
+    if (!box) return;
+    var cur = eqPreset();
+    Array.prototype.forEach.call(box.querySelectorAll('[data-eq]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-eq') === cur);
+    });
+    var note = document.getElementById('eqNote');
+    if (note) note.textContent = eqIsExternal() ? t('외부 라디오는 원음으로 들립니다 (음량은 조절됩니다)') : '';
+  }
+  function eqSet(k) {
+    EQ.preset = EQ_PRESET[k] ? k : 'flat';
+    save(LS_EQ, EQ.preset);
+    if (EQ.preset === 'flat' && !EQ.ctx) { eqPaint(); note('🎚️ ' + t('원음으로 되돌렸어요')); return; }
+    if (eqIsExternal()) { eqPaint(); note('🎚️ ' + t('외부 라디오는 원음으로 들립니다 — 음량은 조절됩니다')); return; }
+    eqApply(); eqPaint();
+    note('🎚️ ' + t(k === 'bass' ? '저음 풍성' : (k === 'vocal' ? '보컬 선명' : '원음')));
+  }
+  /* 외부 스트림으로 바뀌면 EQ 그래프를 떼어 냅니다(소리가 막히지 않도록) */
+  function eqDetach() {
+    if (!EQ.ctx) return;
+    try { EQ.src && EQ.src.disconnect(); } catch (e) { }
+    try { EQ.ctx.close(); } catch (e2) { }
+    EQ.ctx = null; EQ.src = null; EQ.lo = EQ.mid = EQ.hi = null;
   }
 
   /* ══════════ 다른 소리와 겹치지 않게 — 자동 감춤/이어재생 ══════════ */
@@ -502,6 +577,11 @@
       '<div class="mplay-sec">📻 ' + esc(t('실시간 라디오 (내 나라 우선)')) + '</div><div class="mplay-chs">' + rad + '</div>' +
       '<div class="mplay-volrow"><input id="msVol" type="range" min="0" max="100" step="1" value="' + st.vol + '" aria-label="' + esc(t('음량')) + '">' +
       '<b id="msVolTx">' + st.vol + '%</b></div>' +
+      '<div class="mplay-eqrow" id="eqRow"><span>' + esc(t('소리결')) + '</span>' +
+      '<button type="button" data-eq="flat">' + esc(t('원음')) + '</button>' +
+      '<button type="button" data-eq="bass">' + esc(t('저음 풍성')) + '</button>' +
+      '<button type="button" data-eq="vocal">' + esc(t('보컬 선명')) + '</button>' +
+      '<i id="eqNote"></i></div>' +
       '<p class="mplay-tip">' + esc(t('말로도 됩니다 — “음악 틀어줘”, “K-POP 틀어줘”, “피아노 틀어줘”, “음악 꺼줘”')) + '</p>' +
       '<div class="sheet-btns"><button class="ghost" id="msOff" type="button">⏻ ' + esc(t('음악 끄기')) + '</button>' +
       '<button class="primary" id="msOk" type="button">' + esc(t('닫기')) + '</button></div>' +
@@ -512,6 +592,14 @@
     sh.querySelector('#msOk').addEventListener('click', close);
     sh.querySelector('#msOff').addEventListener('click', function () { stopUser(); });
     sh.querySelector('#msVol').addEventListener('input', function () { setVol(+this.value); });
+    var eqr = sh.querySelector('#eqRow');
+    if (eqr) {
+      eqr.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-eq');
+        if (b) eqSet(b);
+      });
+      eqPaint();
+    }
     var yf = sh.querySelector('#msYtForm');
     if (yf) yf.addEventListener('submit', function (e) {
       e.preventDefault();
