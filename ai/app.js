@@ -2247,7 +2247,7 @@
     var l = '';
     try { l = document.body.getAttribute('data-logo') || ''; } catch (e) { l = ''; }
     im.src = l === 'dark' ? '/ai/icon-mobius-dark.png?v=20261215leaf'
-      : (l === 'badge' ? '/ai/icon-192.png?v=20261215leaficon' : '/ai/icon-mobius-white.png?v=20261215leaf');
+      : (l === 'badge' ? '/ai/icon-192.png?v=20261215leaficon' : '/ai/icon-mobius-white.png?v=20261215leaficon');
   }
   /* 📲 QR 스캔(?install=1) → 설치 창 자동 오픈 + 원클릭 설치 버튼 */
   function instOneClick(on) {
@@ -2782,7 +2782,7 @@
         if (wl) wl.src = logoMarkUrl();
         var ii = $('#instAppIcon');
         if (ii) ii.src = (eff === 'dark' ? '/ai/icon-mobius-dark.png?v=20261215leaf'
-          : (eff === 'badge' ? '/ai/icon-192.png?v=20261215leaficon' : '/ai/icon-mobius-white.png?v=20261215leaf'));
+          : (eff === 'badge' ? '/ai/icon-192.png?v=20261215leaficon' : '/ai/icon-mobius-white.png?v=20261215leaficon'));
       } catch (e0) {}
     }
     $$('#logoGrid button').forEach(function (b) {
