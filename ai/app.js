@@ -3182,6 +3182,9 @@
     var NETCALL = { on: false, room: '', me: '', name: '', timer: null, pcs: {}, fail: 0, tick: 0 };
     function cnPid() {
       var p = '';
+      /* 같은 PC에서 창 두 개로 시험하거나, 한 기기를 여러 사람이 쓸 때를 위한 지정값 */
+      try { p = new URLSearchParams(location.search).get('pid') || ''; } catch (e0) { p = ''; }
+      if (p) return String(p).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'pguest';
       try { p = localStorage.getItem('llano.call.pid') || ''; } catch (e) { }
       if (!p) {
         p = 'p' + Math.random().toString(36).slice(2, 9);
