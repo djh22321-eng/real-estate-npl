@@ -4021,7 +4021,7 @@
         return;
       }
       if ($('#camStatus')) $('#camStatus').textContent = t1('카메라 연결 중...');
-      if ($('#camFallback')) $('#camFallback').hidden = true;
+      if ($('#camFallback') && !camManual) $('#camFallback').hidden = true;
       var gUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       var wantId = String(deviceId || '');
 
