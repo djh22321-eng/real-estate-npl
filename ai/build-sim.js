@@ -346,26 +346,25 @@
 
     if (useDef.id === 'cafe') {
       var seats = Math.max(4, Math.min(60, Math.floor(area * 0.85 / 3.0)));
-      var ticket = num($('#bsTicket') ? $('#bsTicket').value : '', 0) || 6500;
-      var turn = 2.0, days = 26;
+      var ticket = num($('#bsTicket') ? $('#bsTicket').value : '', 0) || 7000;
+      var turn = 2.5, days = 26;
       var sales = Math.round(seats * turn * ticket * days);
-      var rent = rentIn || Math.round(area * 35000);
-      var staff = Math.max(1, Math.ceil(seats / 15)) * 2300000;
-      var food = Math.round(sales * 0.33);
+      var rent = rentIn || Math.round(area * 28000);
+      var staff = Math.max(1, Math.ceil(seats / 25)) * 2300000;
+      var food = Math.round(sales * 0.32);
       var etc = Math.round(sales * 0.08);
       out.monthly = sales; out.mcost = food + staff + rent + etc; out.profit = sales - out.mcost;
       out.items = [
         ['월 매출(추정) ', '좌석 ' + seats + '석 × 회전 ' + turn + '회 × ' + won(ticket) + '원 × ' + days + '일', sales],
-        ['재료비(33%)', '원두·식자재·포장', -food],
+        ['재료비(32%)', '원두·식자재·포장', -food],
         ['인건비', '직원 ' + Math.round(staff / 2300000) + '명 기준', -staff],
         ['임차료', rentIn ? '직접 입력값' : '면적 × 3.5만원/㎡ 추정', -rent],
         ['관리·공과·마케팅(8%)', '전기·수도·카드수수료·홍보', -etc]
       ];
-      out.note = '좌석·회전·객단가는 상권과 요일에 따라 크게 달라집니다. 매출의 33%를 재료비로 잡은 것은 카페 업계 평균입니다.'
+      out.note = '좌석·회전(1일 2.5회)·객단가(7,000원)·재료비(32%)는 카페 업계 평균을 쓴 가정값입니다. 상권과 요일에 따라 크게 달라지니 실제 조건으로 바꿔 보세요.'
         + (area > 200 ? ' ※ 200㎡가 넘으면 좌석을 60석까지만 잡았습니다 — 층·구역을 나눠 따로 계산하는 편이 정확합니다.' : '');
       out.label = '월 순익(추정)';
-      deposit = rentIn || Math.round(area * 35000);
-      deposit = deposit * 6; /* 상가 보증금 대략 6개월치 */
+      deposit = (rentIn || Math.round(area * 28000)) * 6; /* 상가 보증금 대략 6개월치 */
     } else if (useDef.id === 'studio') {
       var units = Math.max(1, Math.round(area / 30));
       var mr = Number((o.rents || {}).monthly && o.rents.monthly.medianRent) || 0;
