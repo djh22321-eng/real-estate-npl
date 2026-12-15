@@ -241,7 +241,7 @@
     S.thread.forEach(function (m) { threadEl.appendChild(buildMsg(m)); });
     scrollBottom(false);
   }
-  /* 🌿 2026-12-15 첫 화면 — 로고 + 한 줄 슬로건만 남기고, 카드는 입력창 바로 위에 슬림하게.
+  /* 🌿 2026-12-15 첫 화면 — 카드는 입력창 바로 위에 슬림하게.
      개인 이름(대표님·동호님)은 기본으로 쓰지 않습니다(전 세계 사용자 공통). */
   function t1(ko, vars) { try { return window.LLANO18 ? window.LLANO18.t(ko, vars) : ko; } catch (e) { return ko; } }
   function logoMarkUrl() {
@@ -254,10 +254,10 @@
   }
   function renderWelcome() {
     var w = el('div', 'welcome');
-    w.innerHTML =
-      '<div class="hero-logo"><img src="' + logoMarkUrl() + '" alt="LLANO One" decoding="async"></div>' +
-      /* 2026-12-16 대표님 지시 — 로고는 위 한 번만. 슬로건 아래 'LLANO One' 로고 겹침은 제거 */
-      '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노원 AI') + '</p>';
+    /* 2026-12-16 대표님 지시 — 첫 화면 가운데 로고 박스는 뺍니다.
+       상단 바(🌿 L + LLANO One · Global Open Talk)에 이미 로고가 있으므로
+       대초원 위에는 한 줄 슬로건만 시원하게 남깁니다. */
+    w.innerHTML = '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노원 AI') + '</p>';
     threadEl.appendChild(w);
 
     var grid = el('div', 'hero-grid slim');

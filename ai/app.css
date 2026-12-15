@@ -2235,3 +2235,25 @@ body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
   .topbar .top-brand .tb-word{height:27px!important}
   .topbar .top-brand .tb-talk{font-size:17px!important;letter-spacing:.25px!important}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   🌿 2026-12-16 대표님 지시 — 첫 화면의 겹치는 로고 정리 + 좌측 상단 로고 확대
+   ① 첫 화면 가운데(대초원 위) 흰 로고 박스는 app.js 에서 제거 →
+      대초원 위에는 한 줄 슬로건 + 빠른 시작 4버튼 + 면책 안내만 남깁니다.
+   ② 왼쪽 레일 맨 위 'LLANO One' 로고(마크 + 글자)를 한 단계 크고 선명하게.
+      (레일 안쪽 폭 286px 안에서 마크·제목·부제가 한 줄로 균형 있게)
+   ══════════════════════════════════════════════════════════════════════════ */
+.rail .brand{gap:12px!important}
+.rail .brand-mark{
+  width:clamp(56px,4.2vw,64px)!important;height:clamp(56px,4.2vw,64px)!important;
+  border-radius:16px!important;
+}
+.rail .brand-txt{line-height:1.12!important;min-width:0}
+.rail .brand-txt b{font-size:clamp(20px,1.6vw,23px)!important;letter-spacing:-.4px!important}
+.rail .brand-txt i{font-size:clamp(10.5px,.85vw,12px)!important;letter-spacing:.08em!important}
+@media (max-width:899px){
+  /* 폰 서랍 메뉴에서도 같은 비율 — 폭이 좁아 조금만 작게 */
+  .rail .brand-mark{width:52px!important;height:52px!important}
+  .rail .brand-txt b{font-size:20px!important}
+  .rail .brand-txt i{font-size:10.5px!important}
+}
