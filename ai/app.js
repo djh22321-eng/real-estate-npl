@@ -1363,7 +1363,7 @@
        클라이언트에서 0.1초 만에 바로 재생·정지하고 짧은 확인 말풍선만 띄웁니다. */
     if (window.LLANO_MUSIC && window.LLANO_MUSIC.intent(text)) { closeSheets(); renderQuickbar(); return; }
     /* 🛰️ “도쿄타워 위성 보여줘 / 에펠탑 위성 / 강남역 위치 위성” — 서버 응답 없이 바로 위성 뷰어 */
-    if (typeof geoSay === 'function' && geoSay(text)) { renderQuickbar(); return; }
+    if (typeof window.__llanoGeoSay === 'function' && window.__llanoGeoSay(text)) { renderQuickbar(); return; }
     /* 🎟️ 지갑 안내 칩 — 대화로 보내지 않고 바로 지갑/패스 화면을 엽니다 */
     var LCR = window.LLANO_CREDIT;
     if (/^🎟️/.test(text) || /쿠폰·크레딧 지갑|쿠폰 지갑|Credit wallet|Coupon wallet|クレジット/i.test(text)) { if (LCR && LCR.open) { LCR.open(); return; } }
@@ -3116,7 +3116,7 @@
 
       /* 상단 부제 — 개인 이름은 사용자가 저장한 경우에만 */
       if ($('#topSub')) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + t1('24시간 토탈 AI SNS');
-      if ($('#btnTopCall')) $('#btnTopCall').textContent = t1('📹 통화');
+      if ($('#btnTopCall')) { $('#btnTopCall').textContent = '📹'; $('#btnTopCall').title = t1('📹 화상 통화 (영상·음성 SNS)'); }
 
       /* 좌측 툴 11개 — 사전에 없는 신규 툴까지 포함 */
       $$('#toolList .tool').forEach(function (btn) {
@@ -3551,12 +3551,32 @@
     if (!G || !G.search || !G.viewer) return false;
     if (!q) { geoOpen(); return true; }
     toast('🛰️ ' + q + ' 위성을 찾는 중…');
+    function withQuery() {
+      geoOpen();
+      var qi = $('#geoQ');
+      if (qi && q) { qi.value = q; try { qi.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { } }
+      toast('🛰️ ' + q + ' — 검색어를 넣어 두었어요. 목록에서 골라 주세요');
+    }
     G.search(q).then(function (rows) {
-      if (rows && rows.length) { try { G.viewer(rows[0]); } catch (e) { geoOpen(); } return; }
-      toast('🛰️ ' + q + ' 위치를 찾지 못했어요 — 왼쪽 메뉴 [🛰️ 위성 장소 보기]에서 직접 검색해 주세요');
-    }).catch(function () { geoOpen(); });
+      if (rows && rows.length) { try { G.viewer(rows[0]); } catch (e) { withQuery(); } return; }
+      /* 한국어 지명은 세계 지도 검색에 없을 수 있어 영어로 한 번 더 (도쿄타워 → Tokyo Tower) */
+      return fetch(CS_API + '/ai/tr', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: q, to: 'en', from: 'ko' })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        var en = String((j && j.out) || '').trim();
+        if (!en || en.toLowerCase() === q.toLowerCase()) { withQuery(); return; }
+        return G.search(en).then(function (r2) {
+          if (r2 && r2.length) { try { G.viewer(r2[0]); } catch (e) { withQuery(); } }
+          else withQuery();
+        });
+      });
+    }).catch(function () { withQuery(); });
     return true;
   }
+
+  /* 말로 부른 위성 검색을 send()(다른 스코프)에서도 쓸 수 있게 노출 */
+  try { window.__llanoGeoSay = geoSay; } catch (e0) { }
 
   /* ══════════ 📞 음성 통화 (카메라 없이 목소리만) ══════════ */
   function startVoiceCall(rid, nm) {
