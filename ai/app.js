@@ -2104,20 +2104,20 @@
     var chromeBox = $('#instChrome');
     if (chromeBox) chromeBox.hidden = true;
     if (inAppBrowser(ua) && /Android/i.test(ua)) {
-      $('#instSub').textContent = '지금은 앱 안 브라우저입니다. 아래 버튼으로 크롬에서 열어 설치해 주세요.';
-      steps.innerHTML = '<li>아래 <b>🌐 크롬으로 열어 깔끔히 설치하기</b>를 누릅니다</li><li>크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b></li><li>홈 화면에 <b>라노 AI</b> 아이콘(크롬 표시 없음)이 생깁니다</li>';
+      $('#instSub').textContent = t1('지금은 앱 안 브라우저입니다. 아래 버튼으로 크롬에서 열어 설치해 주세요.');
+      steps.innerHTML = '<li>' + t1('아래') + ' <b>' + t1('🌐 크롬으로 열어 깔끔히 설치하기') + '</b> ' + t1('를 누릅니다') + '</li><li>' + t1('크롬 오른쪽 위') + ' <b>⋮</b> → <b>' + t1('앱 설치') + '</b></li><li>' + t1('홈 화면에 아이콘(크롬 표시 없음)이 생깁니다') + '</li>';
       showChromeOpen();
     } else if (inAppBrowser(ua)) {
-      $('#instSub').textContent = '지금은 앱 안 브라우저입니다. 오른쪽 위 ⋯ 에서 "다른 브라우저로 열기(사파리)"를 누른 뒤 설치해 주세요.';
+      $('#instSub').textContent = t1('지금은 앱 안 브라우저입니다. 오른쪽 위 ⋯ 에서 다른 브라우저로 열기를 누른 뒤 설치해 주세요.');
       if (/iPhone|iPad|iPod/i.test(ua)) showChromeOpen();
     } else if (/iPhone|iPad|iPod/i.test(ua)) {
-      $('#instSub').textContent = '사파리 하단의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.';
-      steps.innerHTML = '<li><b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b></li><li><b>추가</b>를 누르면 완료</li>';
+      $('#instSub').textContent = t1('사파리 하단의 공유 버튼을 누르고 홈 화면에 추가를 선택하세요.');
+      steps.innerHTML = '<li><b>' + t1('공유') + '</b> (□↑) → <b>' + t1('홈 화면에 추가') + '</b></li><li><b>' + t1('추가') + '</b>' + t1('를 누르면 완료') + '</li>';
     } else if (/Android/i.test(ua)) {
-      $('#instSub').textContent = '크롬 오른쪽 위 ⋮ → "앱 설치"를 누르세요. ("바로가기 만들기"는 크롬 표시가 붙습니다)';
-      steps.innerHTML = '<li>크롬 오른쪽 위 <b>⋮</b></li><li><b>앱 설치</b>를 선택 (바로가기 만들기 아님)</li><li>홈 화면의 <b>라노 AI</b> 아이콘으로 실행</li>';
+      $('#instSub').textContent = t1('크롬 오른쪽 위 ⋮ → 앱 설치를 누르세요. (바로가기 만들기는 크롬 표시가 붙습니다)');
+      steps.innerHTML = '<li>' + t1('크롬 오른쪽 위') + ' <b>⋮</b></li><li><b>' + t1('앱 설치') + '</b> ' + t1('를 선택 (바로가기 만들기 아님)') + '</li><li>' + t1('홈 화면의 LLANO One 아이콘으로 실행') + '</li>';
     } else {
-      $('#instSub').textContent = 'PC 크롬 주소창 오른쪽의 설치 아이콘을 누르면 앱처럼 열립니다.';
+      $('#instSub').textContent = t1('PC 크롬 주소창 오른쪽의 설치 아이콘을 누르면 앱처럼 열립니다.');
     }
     $('#sheetInstall').hidden = false;
   }
@@ -2719,12 +2719,12 @@
     var FRIENDS_LS = 'llano.sns.friends.v1';
     var MEMBERS_LS = 'llano.sns.members.v1';
     var DEFAULT_MEMBERS = [
-      { id: 'm-dongho', name: '임동호 대표', flag: '🇰🇷', role: '라노 그룹 본사', online: true },
-      { id: 'm-atomy-us', name: 'Jessica (애터미 US)', flag: '🇺🇸', role: '글로벌 파트너', online: true },
-      { id: 'm-atomy-jp', name: 'Kenji (도쿄 지사)', flag: '🇯🇵', role: '사주·쇼핑', online: true },
-      { id: 'm-myeongun', name: '명운 원장 AI', flag: '🔮', role: '24시 정통 사주', online: true },
-      { id: 'm-llano', name: '라노 부동산 팀', flag: '🏠', role: '경매·권리분석', online: true },
-      { id: 'm-market', name: '라노마켓 매니저', flag: '🛒', role: '위탁·공식몰', online: true }
+      { id: 'm-dongho', name: 'LLANO HQ', flag: '🌿', role: 'LLANO Group HQ', online: true },
+      { id: 'm-atomy-us', name: 'Jessica (Atomy US)', flag: '🇺🇸', role: 'Global Partner', online: true },
+      { id: 'm-atomy-jp', name: 'Kenji (Tokyo)', flag: '🇯🇵', role: 'Saju · Shopping', online: true },
+      { id: 'm-myeongun', name: 'Myeongun Master AI', flag: '🔮', role: '24h Saju', online: true },
+      { id: 'm-llano', name: 'LLANO Realty Team', flag: '🏠', role: 'Auction · Rights', online: true },
+      { id: 'm-market', name: 'LLANO Market Manager', flag: '🛒', role: 'Official Store', online: true }
     ];
     var snsMembers = DEFAULT_MEMBERS.slice();
     try {
@@ -3050,10 +3050,10 @@
         host.appendChild(b);
       }
       b.className = 'sns-net' + (SHARE.on ? '' : ' off');
-      b.textContent = SHARE.on ? '🌍 서버 공용' : '📴 이 기기 저장';
+      b.textContent = SHARE.on ? t1('🌍 서버 공용') : t1('📴 이 기기 저장');
       b.title = SHARE.on
-        ? '전 세계 접속자와 같은 대화방입니다. (해외 접속자는 전파에 수십 초 걸릴 수 있어요)'
-        : '서버에 닿지 않아 이 기기에만 저장됩니다. 연결되면 자동으로 올라갑니다.';
+        ? t1('전 세계 접속자와 같은 대화방입니다. (해외 접속자는 전파에 수십 초 걸릴 수 있어요)')
+        : t1('서버에 닿지 않아 이 기기에만 저장됩니다. 연결되면 자동으로 올라갑니다.');
     }
     function shareMergeRooms(list) {
       if (!Array.isArray(list) || !list.length) return;
