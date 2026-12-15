@@ -2441,7 +2441,7 @@
       b.addEventListener('click', function () {
         curLogo = b.getAttribute('data-logo') || 'auto';
         applyLogo();
-        toast('로고를 ' + (curLogo === 'auto' ? '자동(바탕색 연동)' : LOGO_NAMES[curLogo]) + '(으)로 바꿨어요');
+        toast('로고를 ' + (curLogo === 'auto' ? '자동(바탕색 연동)으로' : LOGO_NAMES[curLogo] + '로') + ' 바꿨어요');
       });
     });
     applyThemeAll();

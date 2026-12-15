@@ -4,12 +4,12 @@
    · 대화·사주·시세(다른 도메인 API)는 절대 캐시하지 않습니다.
    · 새 버전을 올리면 VERSION 을 올려 주세요.
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v67-mobius';
+const VERSION = 'llano-ai-v68-mobius';
 const CORE = [
   '/ai/',
   '/ai/index.html',
   '/ai/app.css?v=36',
-  '/ai/app.js?v=55',
+  '/ai/app.js?v=56',
   '/ai/build-sim.js?v=5',
   '/ai/manifest.webmanifest',
   '/ai/icon-mobius-white.png',
