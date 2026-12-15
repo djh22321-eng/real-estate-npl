@@ -1,4 +1,4 @@
-/* LLANO One · 🛰️ 위성 뷰 카드(장소·여행지) 27개국 사전 (2026-12-15)
+/* LLANO One · 🛰️ 위성 뷰 카드(장소·여행지) + 추가 UI 27개국 사전 (2026-12-15)
    i18n27.js 는 자동 생성 파일이라 런타임에 DICT 에 덧붙입니다.
    · 프라이버시: 휴대폰 GPS(내 위치)는 쓰지 않습니다. 검색해 고른 장소만 보냅니다. */
 (function () {
@@ -42,13 +42,43 @@
     "라노원 패스 · 친구초대": {"ko": "라노원 패스 · 친구초대", "en": "LLANO One Pass · Invite Friends", "ja": "LLANO One パス · 友達招待", "zh": "LLANO One 通行证 · 邀请朋友", "zh-TW": "LLANO One 通行證 · 邀請朋友", "ms": "LLANO One Pass · Jemput rakan", "th": "LLANO One Pass · เชิญเพื่อน", "id": "LLANO One Pass · Undang teman", "vi": "LLANO One Pass · Mời bạn bè", "tl": "LLANO One Pass · Imbitahan ang mga kaibigan", "km": "ឡាណូវ៉ាន់ផាស · អញ្ជើញមិត្ត", "mn": "LLANO One пасс · Найзуудаа урьж байна", "kk": "LLANO One Pass · Достарды шақыру", "ru": "LLANO One Pass · Пригласить друга", "es": "Pase LLANO One · Invitar amigos", "pt": "Passe LLANO One · Convite para amigos", "de": "LLANO One Pass · Freunde einladen", "fr": "Pass LLANO One · Inviter des amis", "it": "Pass LLANO One · Invita amici", "nl": "LLANO One-pas · Vriend uitnodigen", "pl": "LLANO One Pass · Zaproś przyjaciela", "tr": "LLANO One Pass · Arkadaş davet", "ar": "باس LLANO One · دعوة الأصدقاء", "hi": "LLANO One पास · मित्र आमंत्रण", "bn": "ললানোয়ান পাস · বন্ধুদের আমন্ত্রণ", "ur": "لاانو ون پاس · دوستوں کو مدعو کریں", "uz": "LLANO One pass · do'stlarni taklif qilish"},
     "👑 라노원 패스 & 친구 초대": {"ko": "👑 라노원 패스 & 친구 초대", "en": "👑 LLANO One Pass & Invite Friends", "ja": "👑 LLANO One パス & 友達招待", "zh": "👑 LLANO One 通行证 & 邀请朋友", "zh-TW": "👑 LLANO One 通行證 & 朋友邀請", "ms": "👑 Pas LLANO One & Jemput Rakan", "th": "👑 LLANO One พาส & เชิญเพื่อน", "id": "👑 LLANO One Pass & Undang Teman", "vi": "👑 Thẻ LLANO One & Mời bạn bè", "tl": "👑 LLANO One Pass at Imbitahan ang Kaibigan", "km": "👑 LLANO One ពាស & អញ្ជើញមិត្ត", "mn": "👑 LLANO One пасс & найзуудаа урьж байна", "kk": "👑 LLANO One өтпесі & достарды шақыру", "ru": "👑 LLANO One Пасс и приглашение друзей", "es": "👑 Pase LLANO One & invitación a amigos", "pt": "👑 LLANO One Pass & Convite para amigos", "de": "👑 LLANO One Pass & Freunde einladen", "fr": "👑 Pass LLANO One & invitation d'amis", "it": "👑 Pass LLANO One & Invita amici", "nl": "👑 LLANO One pas & vriend uitnodigen", "pl": "👑 LLANO One Pass & zaproś przyjaciela", "tr": "👑 LLANO One Geçişi & Arkadaş Daveti", "ar": "👑 باس LLANO One ودعوة الأصدقاء", "hi": "👑 LLANO One पास और दोस्त को आमंत्रित करें", "bn": "👑 LLANO One পাস & বন্ধুদের আমন্ত্রণ", "ur": "👑 LLANO One پاس اور دوستوں کو مدعو کریں", "uz": "👑 LLANO One pass & do'stlarni taklif qilish"},
     "🔗 내 맞춤 라노원 링크 공유하기": {"ko": "🔗 내 맞춤 라노원 링크 공유하기", "en": "🔗 Share My Custom LLANO One Link", "ja": "🔗 私のカスタマイズされた LLANO One リンクを共有する", "zh": "🔗 分享我的定制 LLANO One 链接", "zh-TW": "🔗 分享我的專屬 LLANO One 連結", "ms": "🔗 Kongsi pautan LLANO One peribadi saya", "th": "🔗 แชร์ลิงก์ LLANO One ที่ปรับแต่งได้ของฉัน", "id": "🔗 Bagikan Tautan LLANO One Kustom Saya", "vi": "🔗 Chia sẻ liên kết LLANO One tùy chỉnh của tôi", "tl": "🔗 Ibahagi ang Aking Customized na LLANO One Link", "km": "🔗 ចែករំលែកតំណភ្ជាប់ LLANO One ផ្ទាល់ខ្លួនរបស់ខ្ញុំ", "mn": "🔗 Миний тохирсон LLANO One холбоосыг хуваалцах", "kk": "🔗 Менің жеке LLANO One сілтемемді бөлісу", "ru": "🔗 Поделиться моей персонализированной ссылкой LLANO One", "es": "🔗 Compartir mi enlace personalizado de LLANO One", "pt": "🔗 Compartilhar meu link personalizado do LLANO One", "de": "🔗 Meinen personalisierten LLANO One Link teilen", "fr": "🔗 Partager mon lien LLANO One personnalisé", "it": "🔗 Condividi il mio link personalizzato di LLANO One", "nl": "🔗 Deel mijn persoonlijke LLANO One link", "pl": "🔗 Udostępnij mój spersonalizowany link do LLANO One", "tr": "🔗 Kişisel LLANO One Bağlantımı Paylaş", "ar": "🔗 مشاركة رابط LLANO One المخصص لي", "hi": "🔗 मेरी कस्टम LLANO One लिंक साझा करें", "bn": "🔗 আমার কাস্টম LLANO One লিঙ্ক শেয়ার করুন", "ur": "🔗 میرا حسب ضرورت LLANO One لنک شیئر کریں", "uz": "🔗 Mening moslashtirilgan LLANO One havolamni ulashish"},
-    "👑 라노원 패스 (월 9,900원 / $9.90)": {"ko": "👑 라노원 패스 (월 9,900원 / $9.90)", "en": "👑 LLANO One Pass (₩9,900 / $9.90)", "ja": "👑 LLANO One パス (月 9,900ウォン / $9.90)", "zh": "👑 LLANO One 通行证（每月 9,900₩ / $9.90）", "zh-TW": "👑 LLANO One 通行證 (每月 9,900元 / $9.90)", "ms": "👑 Pas LLANO One (RM 9,900 / $9.90)", "th": "👑 LLANO One พาส (เดือนละ 9,900 บาท / $9.90)", "id": "👑 LLANO One Pass (9.900₩ / $9.90)", "vi": "👑 Thẻ LLANO One (9,900₩ / $9.90)", "tl": "👑 LLANO One Pass (₩9,900 / $9.90)", "km": "👑 LLANO One ពាស (ខែ 9,900៛ / $9.90)", "mn": "👑 LLANO One пасс (сар бүр 9,900₩ / $9.90)", "kk": "👑 LLANO One өтпесі (айына 9,900₩ / $9.90)", "ru": "👑 LLANO One Пасс (9,900₩ / $9.90)", "es": "👑 Pase LLANO One (9,900₩ / $9.90)", "pt": "👑 LLANO One Pass (9.900₩ / $9.90)", "de": "👑 LLANO One Pass (monatlich 9.900₩ / $9.90)", "fr": "👑 Pass LLANO One (9 900 ₩ / 9,90 $)", "it": "👑 Pass LLANO One (9.900₩ / $9.90)", "nl": "👑 LLANO One pas (maandelijks 9.900₩ / $9.90)", "pl": "👑 LLANO One Pass (9,900₩ / $9.90)", "tr": "👑 LLANO One Geçişi (aylık 9,900₩ / $9.90)", "ar": "👑 باس LLANO One (9,900 وون / $9.90)", "hi": "👑 LLANO One पास (महीने में 9,900₩ / $9.90)", "bn": "👑 LLANO One পাস (মাসে ৯,৯০০ টাকা / $9.90)", "ur": "👑 LLANO One پاس (ماہانہ 9,900₩ / $9.90)", "uz": "👑 LLANO One pass (oyiga 9,900 so'm / $9.90)"}
+    "👑 라노원 패스 (월 9,900원 / $9.90)": {"ko": "👑 라노원 패스 (월 9,900원 / $9.90)", "en": "👑 LLANO One Pass (₩9,900 / $9.90)", "ja": "👑 LLANO One パス (月 9,900ウォン / $9.90)", "zh": "👑 LLANO One 通行证（每月 9,900₩ / $9.90）", "zh-TW": "👑 LLANO One 通行證 (每月 9,900元 / $9.90)", "ms": "👑 Pas LLANO One (RM 9,900 / $9.90)", "th": "👑 LLANO One พาส (เดือนละ 9,900 บาท / $9.90)", "id": "👑 LLANO One Pass (9.900₩ / $9.90)", "vi": "👑 Thẻ LLANO One (9,900₩ / $9.90)", "tl": "👑 LLANO One Pass (₩9,900 / $9.90)", "km": "👑 LLANO One ពាស (ខែ 9,900៛ / $9.90)", "mn": "👑 LLANO One пасс (сар бүр 9,900₩ / $9.90)", "kk": "👑 LLANO One өтпесі (айына 9,900₩ / $9.90)", "ru": "👑 LLANO One Пасс (9,900₩ / $9.90)", "es": "👑 Pase LLANO One (9,900₩ / $9.90)", "pt": "👑 LLANO One Pass (9.900₩ / $9.90)", "de": "👑 LLANO One Pass (monatlich 9.900₩ / $9.90)", "fr": "👑 Pass LLANO One (9 900 ₩ / 9,90 $)", "it": "👑 Pass LLANO One (9.900₩ / $9.90)", "nl": "👑 LLANO One pas (maandelijks 9.900₩ / $9.90)", "pl": "👑 LLANO One Pass (9,900₩ / $9.90)", "tr": "👑 LLANO One Geçişi (aylık 9,900₩ / $9.90)", "ar": "👑 باس LLANO One (9,900 وون / $9.90)", "hi": "👑 LLANO One पास (महीने में 9,900₩ / $9.90)", "bn": "👑 LLANO One পাস (মাসে ৯,৯০০ টাকা / $9.90)", "ur": "👑 LLANO One پاس (ماہانہ 9,900₩ / $9.90)", "uz": "👑 LLANO One pass (oyiga 9,900 so'm / $9.90)"},
+    "더 보기 (사진·파일 · 위성 뷰 카드)": {"ko": "더 보기 (사진·파일 · 위성 뷰 카드)", "en": "More (Photos·Files · Satellite view card)", "ja": "もっと送る (写真·ファイル · 衛星ビューカード)", "zh": "More (Photos·Files · Satellite view card)", "zh-TW": "More (Photos·Files · Satellite view card)", "ms": "More (Photos·Files · Satellite view card)", "th": "More (Photos·Files · Satellite view card)", "id": "More (Photos·Files · Satellite view card)", "vi": "More (Photos·Files · Satellite view card)", "tl": "More (Photos·Files · Satellite view card)", "km": "More (Photos·Files · Satellite view card)", "mn": "More (Photos·Files · Satellite view card)", "kk": "More (Photos·Files · Satellite view card)", "ru": "More (Photos·Files · Satellite view card)", "es": "More (Photos·Files · Satellite view card)", "pt": "More (Photos·Files · Satellite view card)", "de": "More (Photos·Files · Satellite view card)", "fr": "More (Photos·Files · Satellite view card)", "it": "More (Photos·Files · Satellite view card)", "nl": "More (Photos·Files · Satellite view card)", "pl": "More (Photos·Files · Satellite view card)", "tr": "More (Photos·Files · Satellite view card)", "ar": "More (Photos·Files · Satellite view card)", "hi": "More (Photos·Files · Satellite view card)", "bn": "More (Photos·Files · Satellite view card)", "ur": "More (Photos·Files · Satellite view card)", "uz": "More (Photos·Files · Satellite view card)"}
+  };
+  /* 사람이 다듬은 문구 — 기계 번역이 어색한 곳만 덮어씁니다 */
+  var FIX = {
+    "🛰️ 위성 뷰 카드 보내기": {"en": "🛰️ Send a satellite view card", "ja": "🛰️ 衛星ビューカードを送る"},
+    "🔒 내 휴대폰 위치(GPS)는 묻지도 쓰지도 않습니다. 찾아서 고른 장소만 보냅니다.": {"en": "🔒 We never ask for or use your phone's GPS. Only the place you pick is sent.", "ja": "🔒 スマホの位置情報(GPS)は求めず、使いません。選んだ場所だけを送ります。"},
+    "🔍 찾기": {"en": "🔍 Search", "ja": "🔍 検索"},
+    "🛰️ 이 장소로 보내기": {"en": "🛰️ Send this place", "ja": "🛰️ この場所を送る"},
+    "🛰️ 위성 줌인 보기": {"en": "🛰️ Satellite zoom-in", "ja": "🛰️ 衛星ズームイン"},
+    "🛰️ 다시 줌인": {"en": "🛰️ Replay zoom-in", "ja": "🛰️ もう一度ズームイン"},
+    "🚗 길찾기": {"en": "🚗 Directions", "ja": "🚗 経路"},
+    "🚶 Street View": {"en": "🚶 Street View", "ja": "🚶 ストリートビュー"},
+    "＋ 더 보내기": {"en": "＋ Send more", "ja": "＋ もっと送る"},
+    "사진·파일": {"en": "Photos · Files", "ja": "写真・ファイル"},
+    "위성 뷰 카드": {"en": "Satellite view card", "ja": "衛星ビューカード"},
+    "빠른 추천": {"en": "Quick picks", "ja": "クイック候補"},
+    "지도를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.": {"en": "Could not load the map. Please check your connection."},
+    "찾는 중…": {"en": "Searching…"},
+    "결과가 없습니다. 다른 이름으로 찾아보세요.": {"en": "No results. Please try another name."},
+    "검색이 잠시 막혔습니다. 잠시 뒤 다시 시도해 주세요.": {"en": "Search is busy right now. Please try again in a moment."},
+    "🛰️ 위성 뷰 카드를 보냈습니다": {"en": "🛰️ Satellite view card sent"},
+    "🛰️ 위성 뷰 · {name}": {"en": "🛰️ Satellite view · {name}"},
+    "🛰️ 위성 뷰 · 위치": {"en": "🛰️ Satellite view · location"},
+    "장소 이름이나 주소를 넣어 주세요": {"en": "Please enter a place name or address"},
+    "보낼 장소를 먼저 골라 주세요": {"en": "Please pick a place first"},
+    "장소·여행지·약속 장소를 실제 위성 사진으로": {"en": "Real satellite photos of places, trips and meeting points"},
+    "휴대폰 사진·문서를 보냅니다": {"en": "Send photos and documents from your phone"}
   };
   function merge() {
     var L = window.LLANO18;
     if (!L || !L.DICT) return false;
-    var n = 0, k;
+    var n = 0, k, l;
     for (k in P) { if (!L.DICT[k]) { L.DICT[k] = P[k]; n++; } }
+    for (k in FIX) {
+      if (L.DICT[k]) { for (l in FIX[k]) L.DICT[k][l] = FIX[k][l]; n++; }
+    }
     try { if (n && document.body && L.apply) L.apply(document.body); } catch (e) {}
     return true;
   }

@@ -1342,7 +1342,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text!important;user-
   pointer-events:none;z-index:6;transform:translateZ(0);
   padding:calc(10px + var(--safe-t)) 12px calc(10px + var(--safe-b))}
 .geo-hud-top{display:flex;align-items:flex-start;gap:10px;pointer-events:none}
-.geo-hud-top .geo-x{order:2}
+.geo-hud-top .geo-x{order:2;pointer-events:auto}
 .geo-hud-top>div{flex:1;min-width:0;background:rgba(6,20,16,.62);border:1px solid rgba(255,255,255,.16);
   border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);pointer-events:auto}
 .geo-hud-top b{display:block;font-size:14px;font-weight:900;color:#fff;line-height:1.3;
