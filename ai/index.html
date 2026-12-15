@@ -242,8 +242,8 @@
     <details class="fld-more">
       <summary>사주·운세까지 바로 보려면 (선택)</summary>
       <div class="fld-grid">
-        <label class="fld"><span>생년월일</span><input id="profDate" type="date" min="1900-01-01" max="2049-12-31"></label>
-        <label class="fld"><span>태어난 시간</span><input id="profTime" type="time"></label>
+        <label class="fld"><span>생년월일</span><input id="profDate" type="text" inputmode="numeric" maxlength="10" placeholder="19690723 (숫자 8자리)"></label>
+        <label class="fld"><span>태어난 시간</span><input id="profTime" type="text" inputmode="numeric" maxlength="5" placeholder="1430 (모르면 비움)"></label>
         <label class="fld"><span>양력/음력</span><select id="profCal"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
         <label class="fld"><span>성별</span><select id="profGender"><option value="남">남</option><option value="여">여</option></select></label>
       </div>
@@ -262,8 +262,8 @@
     <h2>사주 원국을 세울 정보</h2>
     <p class="sheet-sub">태어난 시간을 넣으면 시주(時柱)·자녀·말년운까지 정확해집니다.</p>
     <div class="fld-grid">
-      <label class="fld"><span>생년월일</span><input id="birthDate" type="date" min="1900-01-01" max="2049-12-31"></label>
-      <label class="fld"><span>태어난 시간</span><input id="birthTime" type="time"></label>
+      <label class="fld"><span>생년월일 (숫자만 입력)</span><input id="birthDate" type="text" inputmode="numeric" maxlength="10" placeholder="예: 19690723"></label>
+      <label class="fld"><span>태어난 시간 (모르면 비움)</span><input id="birthTime" type="text" inputmode="numeric" maxlength="5" placeholder="예: 1430"></label>
       <label class="fld"><span>양력/음력</span><select id="birthCal"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
       <label class="fld"><span>성별</span><select id="birthGender"><option value="남">남</option><option value="여">여</option></select></label>
     </div>
@@ -598,6 +598,6 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=36" defer></script>
+<script src="/ai/app.js?v=37" defer></script>
 </body>
 </html>
