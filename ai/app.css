@@ -1454,8 +1454,13 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
       0 2px 1px rgba(3,58,42,.30),
       0 3px 7px rgba(3,58,42,.22);
   }
-  .welcome .hero-slogan{
+  .welcome .hero-slogan,
+  body[data-theme="prairie"] .welcome .hero-slogan,
+  body[data-sns-theme="prairie"] .welcome .hero-slogan,
+  body[data-theme="dark"] .welcome .hero-slogan,
+  body[data-sns-theme="dark"] .welcome .hero-slogan{
     background:linear-gradient(180deg,#064e3b 0%,#0f766e 26%,#10b981 56%,#059669 78%,#063c2d 100%)!important;
+    border:0!important;padding:0!important;box-shadow:none!important;backdrop-filter:none!important;
     text-wrap:balance;
     -webkit-background-clip:text!important;background-clip:text!important;
     -webkit-text-fill-color:transparent!important;color:transparent!important;
@@ -1476,7 +1481,6 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
   body[data-theme="prairie"] .welcome .hero-slogan,
   body[data-sns-theme="prairie"] .welcome .hero-slogan{
     -webkit-text-stroke:.25px rgba(6,78,59,.35);
-    border:0!important;padding:0!important;box-shadow:none!important;
   }
   body[data-theme="dark"] .top-brand b,
   body[data-sns-theme="dark"] .top-brand b{
