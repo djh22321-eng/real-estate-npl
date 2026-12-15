@@ -1419,7 +1419,16 @@
       t.done();
       S.busy = false; sendEl.disabled = false;
       if (d && d.wallet && window.LLANO_CREDIT && window.LLANO_CREDIT.paint) { try { window.LLANO_CREDIT.paint(d.wallet); } catch (e) {} }
-      if (!d || d.ok === false) { showError(d && (d.message || d.error)); return; }
+      if (!d || d.ok === false) {
+        /* 2026-12-15 대표님 지시 — 하루 무료 한도를 다 쓰면 그 자리에서 충전·패스 시트를 엽니다 */
+        try {
+          var _lim = String((d && (d.message || d.error)) || '');
+          if (/🎟️/.test(_lim) || /무료 사용량|free allowance|이용권|크레딧/.test(_lim)) {
+            if (window.LLANO_CREDIT && LLANO_CREDIT.open) LLANO_CREDIT.open();
+          }
+        } catch (e0) { }
+        showError(d && (d.message || d.error)); return;
+      }
       handleReply(d, text);
     }).catch(function (e) {
       t.done();
@@ -2458,17 +2467,16 @@
       { id: 'estate',  icon: '🏠', name: '부동산 진단',             sub: '시세·권리분석' },
       { id: 'invest',  icon: '📈', name: '코인·주식',               sub: '상승확률 % · 타점' },
       { id: 'market',  icon: '🛒', name: '라노마켓 쇼핑',           sub: '추천 상품 · 공식몰' },
-      { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',           sub: '31개국 · 사업도구' },
       { id: 'video',   icon: '🎬', name: '영상 제작',               sub: '쇼츠·스토리보드 원클릭' },
       { id: 'music',   icon: '🎵', name: '노래 제작',               sub: '가사·멜로디 원클릭' },
       { id: 'build',   icon: '🏗️', name: 'AI 건축·인테리어 시뮬레이션', sub: '공사비·수익·사진 인테리어' },
       { id: 'gov',     icon: '🏛️', name: '공공데이터 · 정부조회',   sub: '건축물대장·실거래가·공시지가·사업자' }
     ];
     var PRESETS = {
-      all:      ['search','callsns','saju','estate','gov','invest','market','atomy','video','music','make','build'],
+      all:      ['search','callsns','saju','estate','gov','invest','market','video','music','make','build'],
       personal: ['search','callsns','saju','market','video','music','gov'],
       invest:   ['search','estate','gov','invest','callsns'],
-      biz:      ['search','callsns','atomy','market','video','make','build','gov']
+      biz:      ['search','callsns','market','video','make','build','gov']
     };
     var I18N = {
       ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노원 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
@@ -2584,7 +2592,7 @@
 
     $$('#toolList .tool').forEach(function (b) {
       var t = b.getAttribute('data-tool');
-      if (t === 'search' || t === 'callsns' || t === 'market' || t === 'atomy') {
+      if (t === 'search' || t === 'callsns' || t === 'market') {
         b.addEventListener('click', function () {
           closeRail();
           if (t === 'search') {
@@ -2602,15 +2610,6 @@
               chips: ['오행 맞춤 추천 상품', '캔들워머 추천해 줘', '선물용 가성비 상품']
             };
             pushMsg(mm); threadEl.appendChild(buildMsg(mm)); S.chips = mm.chips; renderQuickbar(); scrollBottom();
-          } else if (t === 'atomy') {
-            if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
-            var am = {
-              role: 'ai',
-              text: '🌐 애터미 글로벌 31개국 & AI 사업 도구를 열었습니다!\n· 31개국 가입 안내·가입 영상: https://atomy-control.pages.dev/#global\n· AI 사업 도구: https://atomy-control.pages.dev/?view=ai\n· 원하시는 국가 가입 안내나 제품 상담도 여기서 바로 물어보세요.',
-              at: nowHM(),
-              chips: ['애터미 글로벌 31개국 가입 방법', '몽골·타지키스탄 가입 절차', '헤모힘 효능 요약']
-            };
-            pushMsg(am); threadEl.appendChild(buildMsg(am)); S.chips = am.chips; renderQuickbar(); scrollBottom();
           }
         });
       }
@@ -2915,7 +2914,7 @@
         profile: '👤 내 정보', memo: '🧠 기억한 것', install: '📲 앱 설치',
         snsNew: '＋ 새 친구방', snsTitle: '🌏 글로벌 오픈톡', snsSub: '전 세계 LLANO 친구들과 실시간 대화',
         snsTrans: '🌐 번역 ON', snsInvite: '🔗 초대', snsCall: '📹 통화', snsPh: '친구에게 SNS 메시지 보내기...', snsSend: '전송',
-        callRooms: ['🌐 애터미 글로벌', '🏠 부동산·경매', '🔮 사주·운세', '🛒 라노마켓', '💼 일자리·창업'],
+        callRooms: ['🌐 글로벌 톡', '🏠 부동산·경매', '🔮 사주·운세', '🛒 라노마켓', '💼 일자리·창업'],
         callBadge: '⚡ 프로그램 설치 0초 즉시 화상', callCopy: '🔗 초대 링크 복사', me: '나',
         remoteWait: '상대방이 초대 링크를 누르면 이 자리에 바로 얼굴이 뜹니다',
         remoteBtn: '🔗 친구·회원에게 초대 링크 보내기',
@@ -2935,7 +2934,6 @@
           estate: ['부동산 진단', '시세·권리분석'],
           invest: ['코인·주식', '상승확률 % · 타점'],
           market: ['라노마켓 쇼핑', '추천 상품 · 공식몰'],
-          atomy: ['애터미 글로벌', '31개국 · 사업도구'],
           video: ['영상 제작', '쇼츠·스토리보드 원클릭'],
           music: ['노래 제작', '가사·멜로디 원클릭']
         }
@@ -2948,7 +2946,7 @@
         profile: 'Profile', memo: 'Memory', install: 'Install App',
         snsNew: '+ New Room', snsTitle: '🌏 Global Open Talk', snsSub: 'Real-time chat with global friends',
         snsTrans: '🌐 Translate ON', snsInvite: '🔗 Invite', snsCall: '📹 Call', snsPh: 'Send SNS message...', snsSend: 'Send',
-        callRooms: ['🌐 Atomy Global', '🏠 Real Estate', '🔮 Fortune', '🛒 LLANO Market', '💼 Jobs & Startup'],
+        callRooms: ['🌐 Global Talk', '🏠 Real Estate', '🔮 Fortune', '🛒 LLANO Market', '💼 Jobs & Startup'],
         callBadge: '⚡ 0-Sec Instant Video · No Install', callCopy: '🔗 Copy Invite Link', me: 'Me',
         remoteWait: 'When a friend clicks the link, their video appears here',
         remoteBtn: '🔗 Send Invite Link to Friends',
@@ -2968,7 +2966,6 @@
           estate: ['Real Estate Audit', 'Price & rights analysis'],
           invest: ['Crypto & Stocks', 'Win rate % & entry timing'],
           market: ['LLANO Market', 'Curated goods & official mall'],
-          atomy: ['Atomy Global', '27 countries & business tools'],
           video: ['Video Maker', '1-click Shorts & storyboards'],
           music: ['Music Maker', '1-click lyrics & melody']
         }
@@ -2981,7 +2978,7 @@
         profile: 'マイ情報', memo: '記憶', install: 'アプリ導入',
         snsNew: '＋ 新規ルーム', snsTitle: '🌏 グローバルオープントーク', snsSub: '全世界の友達とリアルタイム対話',
         snsTrans: '🌐 翻訳 ON', snsInvite: '🔗 招待', snsCall: '📹 通話', snsPh: '友達にメッセージを送信...', snsSend: '送信',
-        callRooms: ['🌐 アトミ グローバル', '🏠 不動産・競売', '🔮 四柱・運勢', '🛒 ラノマーケット', '💼 求人・創業'],
+        callRooms: ['🌐 グローバル・トーク', '🏠 不動産・競売', '🔮 四柱・運勢', '🛒 ラノマーケット', '💼 求人・創業'],
         callBadge: '⚡ インストール不要 0秒即時ビデオ通話', callCopy: '🔗 招待リンクをコピー', me: '自分',
         remoteWait: '相手がリンクを開くとここに顔が表示されます',
         remoteBtn: '🔗 友達に招待リンクを送信',
@@ -3001,7 +2998,6 @@
           estate: ['不動産診断', '相場・権利分析'],
           invest: ['コイン・株式', '上昇確率 % · 売買タイミング'],
           market: ['ラノマーケット', 'おすすめ商品・公式モール'],
-          atomy: ['アトミ グローバル', '27カ国・ビジネスツール'],
           video: ['動画制作', 'ショート動画・構成ワンクリック'],
           music: ['音楽制作', '歌詞・メロディワンクリック']
         }
@@ -3014,7 +3010,7 @@
         profile: '个人信息', memo: '记忆', install: '安装应用',
         snsNew: '＋ 新建聊天室', snsTitle: '🌏 全球公开聊天', snsSub: '与全球好友实时互动',
         snsTrans: '🌐 翻译开启', snsInvite: '🔗 邀请', snsCall: '📹 通话', snsPh: '给好友发送消息...', snsSend: '发送',
-        callRooms: ['🌐 艾多美 全球', '🏠 房产·法拍', '🔮 八字·运势', '🛒 拉诺商城', '💼 招聘·创业'],
+        callRooms: ['🌐 LLANO 全球', '🏠 房产·法拍', '🔮 八字·运势', '🛒 拉诺商城', '💼 招聘·创业'],
         callBadge: '⚡ 无需安装 0秒即时视频通话', callCopy: '🔗 复制邀请链接', me: '我',
         remoteWait: '对方打开链接后视频将显示在此处',
         remoteBtn: '🔗 发送邀请链接给好友',
@@ -3034,7 +3030,6 @@
           estate: ['房产评估', '市场行情与产权分析'],
           invest: ['代币·股票', '上涨概率 % 与买卖点'],
           market: ['拉诺商城', '精选商品与官方商城'],
-          atomy: ['艾多美全球', '27国市场商务工具'],
           video: ['视频制作', '一键生成短视频脚本'],
           music: ['音乐制作', '一键创作歌词与旋律']
         }
@@ -3217,7 +3212,7 @@
     var MEMBERS_LS = 'llano.sns.members.v1';
     var DEFAULT_MEMBERS = [
       { id: 'm-dongho', name: 'LLANO HQ', flag: '🌿', role: 'LLANO Group HQ', online: true },
-      { id: 'm-atomy-us', name: 'Jessica (Atomy US)', flag: '🇺🇸', role: 'Global Partner', online: true },
+      { id: 'm-atomy-us', name: 'Jessica (US)', flag: '🇺🇸', role: 'Global Partner', online: true },
       { id: 'm-atomy-jp', name: 'Kenji (Tokyo)', flag: '🇯🇵', role: 'Saju · Shopping', online: true },
       { id: 'm-myeongun', name: 'Myeongun Master AI', flag: '🔮', role: '24h Saju', online: true },
       { id: 'm-llano', name: 'LLANO Realty Team', flag: '🏠', role: 'Auction · Rights', online: true },
@@ -4153,7 +4148,7 @@
     var callUrlRoomApplied = false;
     var camFacing = 'user';
     var camOn = true, micOn = true;
-    var currentCallRoom = '애터미 글로벌';
+    var currentCallRoom = '글로벌 톡';
     var callLayoutMode = 'auto'; // 'auto' | 'solo' | 'one-to-one' | 'multi'
     var remotePeerCount = 0;
 
@@ -4821,7 +4816,7 @@
 
     function joinInlineCall(roomKey, roomName) {
       var map = {
-        'atomy-global': '🌐 애터미 글로벌 회의실',
+        'atomy-global': '🌐 글로벌 톡 회의실',
         'llano-estate': '🏠 부동산·경매 분석실',
         'myeongun-saju': '🔮 사주·운세 상담실',
         'llano-market': '🛒 라노마켓 미팅룸',
