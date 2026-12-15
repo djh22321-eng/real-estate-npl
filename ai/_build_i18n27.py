@@ -209,13 +209,15 @@ function apply(root) {
     if (SPACED()) {
       var W = /[0-9A-Za-z\u00C0-\u024F\u0400-\u04FF\u0600-\u06FF\u0900-\u09FF]/;
       var pv = node.previousSibling, nx = node.nextSibling;
-      if (pv && pv.nodeType === 3) {
-        var pt = pv.nodeValue.replace(/\s+$/, '');
-        if (pt && W.test(pt.slice(-1)) && W.test(out.charAt(0))) lead = ' ';
+      var pvTxt = pv ? (pv.nodeType === 3 ? pv.nodeValue : (pv.textContent || '')) : '';
+      var nxTxt = nx ? (nx.nodeType === 3 ? nx.nodeValue : (nx.textContent || '')) : '';
+      if (pvTxt && !/\s$/.test(pvTxt)) {
+        var pch = pvTxt.replace(/\s+$/, '').slice(-1);
+        if (W.test(pch) && W.test(out.charAt(0))) lead = ' ';
       }
-      if (nx && nx.nodeType === 3) {
-        var nt = nx.nodeValue.replace(/^\s+/, '');
-        if (nt && W.test(nt.charAt(0)) && W.test(out.slice(-1))) tail = ' ';
+      if (nxTxt && !/^\s/.test(nxTxt)) {
+        var nch = nxTxt.replace(/^\s+/, '').charAt(0);
+        if (W.test(nch) && W.test(out.slice(-1))) tail = ' ';
       }
     }
     node.nodeValue = lead + out + tail;
