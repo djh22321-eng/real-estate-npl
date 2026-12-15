@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=32">
+<link rel="stylesheet" href="/ai/app.css?v=33">
 </head>
 <body>
 <div class="app" id="app">
@@ -150,10 +150,11 @@
     <!-- ────────── 💬 카카오톡·라인 스타일 SNS 톡 창 ────────── -->
     <section class="sns-view" id="snsView" hidden>
       <div class="sns-members-bar" id="snsMembersBar">
-        <button type="button" class="sns-phone-btn" id="snsPhoneBtn" title="전화번호로 가입 · 친구추가 · 1:1 톡">📞 번호로 가입·친구추가</button>
-        <button type="button" class="sns-lock-btn" id="snsArchiveBtn" title="대화·사진 영구 보존 신청">🔒 영구 보존 (월 990원)</button>
-        <span class="sns-m-title">👥 가입 회원</span>
-        <div class="sns-m-list" id="snsMembersList"></div>
+        <button type="button" class="sns-phone-btn" id="snsFriendsBtn" title="친구·전화번호부 열기 (1:1 톡 · 바로 통화)">👥 친구·전화번호부</button>
+        <button type="button" class="sns-add-btn" id="snsPhoneBtn" title="전화번호로 가입 · 친구추가">＋ 번호 추가</button>
+        <button type="button" class="sns-lock-btn" id="snsArchiveBtn" title="대화·사진 영구 보존 신청">🔒 영구 보존</button>
+        <span class="sns-m-title" id="snsMCount"></span>
+        <div class="sns-m-list" id="snsMembersList" hidden></div>
       </div>
       <div class="sns-rooms" id="snsRooms">
         <button type="button" class="sns-new-room" id="snsNewRoom">＋ 새 친구방</button>
@@ -479,6 +480,17 @@
   </div>
 </div>
 
+<!-- ────────── 👥 친구·전화번호부 (2026-12-15) ────────── -->
+<div class="sheet" id="sheetFriends" hidden role="dialog" aria-modal="true" aria-label="친구 전화번호부">
+  <div class="sheet-card" style="max-width:min(520px,100%)">
+    <h2>👥 친구·전화번호부</h2>
+    <p class="sheet-sub">이름을 누르면 <b>1:1 톡</b>, 📞를 누르면 <b>바로 화상·음성 통화</b>로 연결됩니다.</p>
+    <input id="snsFriendSearch" placeholder="🔍 이름 · 전화번호로 찾기" style="width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid #cbd5e1;font-size:14px;font-weight:700;margin-bottom:8px">
+    <div id="snsFriendList" class="fl-list"></div>
+    <div class="sheet-btns"><button type="button" class="ghost" id="snsFriendsClose">닫기</button></div>
+  </div>
+</div>
+
 <!-- ────────── 📞 번호로 가입 · 친구추가 · 계정 복구 (2026-12-15) ────────── -->
 <div class="sheet" id="sheetSnsPhone" hidden role="dialog" aria-modal="true" aria-label="번호로 가입·친구추가">
   <div class="sheet-card" style="max-width:min(540px,100%)">
@@ -721,7 +733,7 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=52" defer></script>
+<script src="/ai/app.js?v=53" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
 </html>

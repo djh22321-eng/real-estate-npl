@@ -2702,30 +2702,52 @@
       shareRoomSwitch();
     }
     function renderMembersBar() {
-      var box = $('#snsMembersList');
-      if (!box) return;
       syncMyMember();
-      box.innerHTML = '';
-      snsMembers.forEach(function (m) {
-        var wrap = el('div', 'sns-m-wrap' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
-        var b = el('button', 'sns-m-chip' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
-        b.type = 'button';
-        b.innerHTML = '<span class="sns-m-dot"></span><span>' + esc(m.flag) + ' ' + esc(m.name) + '</span>' +
-          (m.phone ? '<span class="sns-m-ph">' + esc(m.phone) + '</span>' : '');
-        b.title = (m.role || '') + (m.phone ? ' · ' + m.phone : '') + ' — 눌러서 1:1 톡';
-        b.addEventListener('click', function () { openMemberDm(m); });
-        var c = el('button', 'sns-m-call');
-        c.type = 'button';
-        c.textContent = '📞';
-        c.title = m.name + '님과 바로 화상·음성 통화';
-        c.addEventListener('click', function (e) {
-          e.stopPropagation();
-          openMemberDm(m);
-          startCallWithRoom('dm-' + m.id, m.name);
-        });
-        wrap.appendChild(b); wrap.appendChild(c);
-        box.appendChild(wrap);
+      var cnt = $('#snsMCount');
+      /* 상단에는 깔끔하게 친구 수만 표시 (목록은 👥 친구·전화번호부 창에서) */
+      if (cnt) cnt.textContent = '👥 ' + snsMembers.length + '명';
+      renderFriendList();
+    }
+
+    /* 👥 친구·전화번호부 — 카톡 친구 목록처럼 이름 + 전화번호 세로 리스트 */
+    function renderFriendList() {
+      var box = $('#snsFriendList');
+      if (!box) return;
+      var q = String(($('#snsFriendSearch') && $('#snsFriendSearch').value) || '').replace(/[^0-9가-힣a-zA-Z]/g, '').toLowerCase();
+      var rows = snsMembers.filter(function (m) {
+        if (!q) return true;
+        var hay = (String(m.name || '') + String(m.phone || '')).replace(/[^0-9가-힣a-zA-Z]/g, '').toLowerCase();
+        return hay.indexOf(q) >= 0;
       });
+      if (!rows.length) {
+        box.innerHTML = '<div class="fl-empty">' + (q ? '찾는 친구가 없습니다.' : '아직 친구가 없습니다. 위 [＋ 번호 추가]로 전화번호를 넣어 보세요.') + '</div>';
+        return;
+      }
+      box.innerHTML = '';
+      rows.forEach(function (m) {
+        var row = el('div', 'fl-row' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
+        var who = el('button', 'fl-who');
+        who.type = 'button';
+        who.innerHTML = '<b>' + esc(m.name || '친구') + '</b><em>' + esc(m.phone || '번호 미등록') + '</em>';
+        who.addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(m); });
+        var acts = el('div', 'fl-acts');
+        var talk = el('button', 'fl-b');
+        talk.type = 'button'; talk.textContent = '💬 톡';
+        talk.title = m.name + '님과 1:1 톡';
+        talk.addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(m); });
+        var call = el('button', 'fl-b call');
+        call.type = 'button'; call.textContent = '📞 통화';
+        call.title = m.name + '님과 화상·음성 통화';
+        call.addEventListener('click', function () { closeSheets(); openMemberDm(m); startCallWithRoom('dm-' + m.id, m.name); });
+        acts.appendChild(talk); acts.appendChild(call);
+        row.appendChild(who); row.appendChild(acts);
+        box.appendChild(row);
+      });
+    }
+    function openFriendList() {
+      closeSheets();
+      if ($('#sheetFriends')) $('#sheetFriends').hidden = false;
+      renderFriendList();
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -3850,7 +3872,10 @@
     $$('#modeTabs button').forEach(function (b) {
       b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
     });
-    /* 📞 번호 가입·친구추가 · 🔒 영구 보존 (2026-12-15) */
+    /* 📞 번호 가입·친구추가 · 👥 친구·전화번호부 · 🔒 영구 보존 (2026-12-15) */
+    if ($('#snsFriendsBtn')) $('#snsFriendsBtn').addEventListener('click', function () { openFriendList(); });
+    if ($('#snsFriendsClose')) $('#snsFriendsClose').addEventListener('click', function () { $('#sheetFriends').hidden = true; });
+    if ($('#snsFriendSearch')) $('#snsFriendSearch').addEventListener('input', function () { renderFriendList(); });
     if ($('#snsPhoneBtn')) $('#snsPhoneBtn').addEventListener('click', function () { openPhoneSheet('me'); });
     if ($('#snsArchiveBtn')) $('#snsArchiveBtn').addEventListener('click', function () { openArchiveSheet(); });
     if ($('#snsPhoneClose')) $('#snsPhoneClose').addEventListener('click', function () { $('#sheetSnsPhone').hidden = true; });

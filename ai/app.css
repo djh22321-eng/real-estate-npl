@@ -984,3 +984,18 @@ body[data-rail-theme="prairie"] .rail .lang-toggle{
 }
 body[data-rail-theme="prairie"] .rail .brand-sub,body[data-rail-theme="prairie"] .rail .rail-link,
 body[data-rail-theme="prairie"] .rail .rail-foot{color:#111111!important}
+
+/* 👥 친구·전화번호부 (카톡 친구 목록형) — 2026-12-15 */
+.sns-add-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:99px;border:1.5px solid #0f6b4f;background:#ffffff;color:#0f6b4f;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.fl-list{display:flex;flex-direction:column;gap:2px;max-height:58vh;overflow-y:auto;margin:4px 0 8px;border-radius:14px;overflow-x:hidden}
+.fl-row{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #eef2f6}
+.fl-row:last-child{border-bottom:0}
+.fl-row.on{background:#e8f6ef;border-radius:12px}
+.fl-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:none;border:0;cursor:pointer;text-align:left;padding:2px 0}
+.fl-who b{font-size:14.5px;font-weight:900;color:#111111;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fl-who em{font-style:normal;font-size:12.5px;font-weight:700;color:#0f6b4f;letter-spacing:.2px}
+.fl-acts{display:flex;gap:5px;flex-shrink:0}
+.fl-b{padding:7px 11px;border-radius:99px;border:1.5px solid #cbd5e1;background:#ffffff;color:#111111;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.fl-b:hover{border-color:#0f6b4f;color:#0f6b4f}
+.fl-b.call{background:#FEE500;border-color:#e6cf00;color:#191919}
+.fl-empty{padding:16px 8px;text-align:center;color:#64748b;font-size:12.5px;font-weight:700;line-height:1.6}
