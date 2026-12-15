@@ -1751,6 +1751,15 @@
     if (c) downloadArtifact(c);
   });
   $('#instOk').addEventListener('click', function () { $('#sheetInstall').hidden = true; });
+  if ($('#instShareBtn')) $('#instShareBtn').addEventListener('click', function () {
+    var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
+    var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=global&install=1';
+    if (navigator.share) {
+      navigator.share({ title: 'LLANO One · Global Open Talk', text: nick + '님이 글로벌 오픈톡에 초대했어요! 전 세계 친구와 1초 화상·음성·문자.', url: u }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(u).then(function () { toast(t1('글로벌 오픈톡 초대 링크를 복사했어요!')); });
+    }
+  });
 
   /* ESC — 확대 뷰어·플레이어·시트를 위에서부터 닫습니다. */
   document.addEventListener('keydown', function (e) {
@@ -4390,17 +4399,15 @@
         navigator.clipboard.writeText(u).then(function () { toast('친구 가입·대화방 초대 링크를 복사했어요!'); });
       }
     });
-    /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방으로 이동 + 친구 초대 링크 공유 */
+    /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방 이동 + 라노원 마크·설치·초대 원스톱 창 오픈 */
     if ($('#snsWelcome')) $('#snsWelcome').addEventListener('click', function () {
       var openRoom = snsRooms.filter(function (r) { return String(r.id).indexOf('global') === 0 || String(r.title).indexOf('글로벌 오픈톡') >= 0; })[0] || snsRooms[0];
       if (openRoom && openRoom.id !== activeRoomId) { activeRoomId = openRoom.id; renderSns(); }
+      try { doInstall(); } catch (e) { if ($('#sheetInstall')) $('#sheetInstall').hidden = false; }
       var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
-      var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId);
-      if (navigator.share) {
-        navigator.share({ title: 'LLANO One · Global Open Talk', text: nick + '님이 글로벌 오픈톡에 초대했어요! 전 세계 친구와 1초 화상·음성·문자.', url: u }).catch(function () {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(u).then(function () { toast('글로벌 오픈톡 초대 링크를 복사했어요!'); });
-      }
+      var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId) + '&install=1';
+      if (navigator.clipboard) navigator.clipboard.writeText(u).catch(function () {});
+      toast(t1('글로벌 오픈톡 초대 링크를 복사했어요!'));
     });
     if ($('#snsCallBtn')) $('#snsCallBtn').addEventListener('click', function () {
       var nm = '';
