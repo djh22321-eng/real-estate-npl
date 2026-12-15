@@ -2130,6 +2130,7 @@
     }
     $('#sheetInstall').hidden = false;
   }
+  window.__llanoDoInstall = doInstall;
   /* 2026-12-15 상단 [📲 설치] 버튼 제거 — 설치 입구는 좌측 메뉴란 [📲 앱 설치] 하나 */
   (function () { var bi = $('#btnInstall'); if (bi && bi.parentNode) bi.parentNode.removeChild(bi); })();
 
@@ -4419,7 +4420,7 @@
     if ($('#snsWelcome')) $('#snsWelcome').addEventListener('click', function () {
       var openRoom = snsRooms.filter(function (r) { return String(r.id).indexOf('global') === 0 || String(r.title).indexOf('글로벌 오픈톡') >= 0; })[0] || snsRooms[0];
       if (openRoom && openRoom.id !== activeRoomId) { activeRoomId = openRoom.id; renderSns(); }
-      try { doInstall(); } catch (e) { if ($('#sheetInstall')) $('#sheetInstall').hidden = false; }
+      try { if (window.__llanoDoInstall) window.__llanoDoInstall(); else if ($('#sheetInstall')) $('#sheetInstall').hidden = false; } catch (e) { if ($('#sheetInstall')) $('#sheetInstall').hidden = false; }
       var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
       var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId) + '&install=1';
       if (navigator.clipboard) navigator.clipboard.writeText(u).catch(function () {});
