@@ -289,8 +289,9 @@
       var rents = rs[1] || {};
       S.addr = addr; S.bldg = b.ok ? b : null; S.bldgNote = b.ok ? '' : (b.reason || '건축물대장을 읽지 못했습니다.');
       var area = areaIn;
-      if (!area && b.ok) area = Number(b.totArea) || Number(b.archArea) || 0;
-      if (!area && b.ok && b.ambiguous && b.totDongTotArea) area = Number(b.totDongTotArea) || 0;
+      /* 한 지번에 건물이 여러 동이면 대장의 면적은 '동 하나'의 값이라 전체로 쓰면 크게 틀립니다.
+         이때는 자동으로 채우지 않고 직접 입력을 받습니다. */
+      if (!area && b.ok && !b.ambiguous) area = Number(b.totArea) || Number(b.archArea) || 0;
       if (!area) area = 0;
       var plan = makePlan({ addr: addr, use: use, scope: scope, area: area, bldg: b, rents: rents });
       S.plan = plan;
@@ -360,7 +361,8 @@
         ['임차료', rentIn ? '직접 입력값' : '면적 × 3.5만원/㎡ 추정', -rent],
         ['관리·공과·마케팅(8%)', '전기·수도·카드수수료·홍보', -etc]
       ];
-      out.note = '좌석·회전·객단가는 상권과 요일에 따라 크게 달라집니다. 매출의 33%를 재료비로 잡은 것은 카페 업계 평균입니다.';
+      out.note = '좌석·회전·객단가는 상권과 요일에 따라 크게 달라집니다. 매출의 33%를 재료비로 잡은 것은 카페 업계 평균입니다.'
+        + (area > 200 ? ' ※ 200㎡가 넘으면 좌석을 60석까지만 잡았습니다 — 층·구역을 나눠 따로 계산하는 편이 정확합니다.' : '');
       out.label = '월 순익(추정)';
       deposit = rentIn || Math.round(area * 35000);
       deposit = deposit * 6; /* 상가 보증금 대략 6개월치 */
@@ -464,7 +466,8 @@
       }).join('') + '</div></div>';
 
     if (!p.area) {
-      h += '<div class="bs-warn">연면적을 알 수 없습니다. 위 <b>연면적 ㎡</b> 칸에 넣고 다시 계산해 주세요. (건축물대장이 없는 지번이거나 여러 동이 섞인 지번입니다)</div>';
+      h += '<div class="bs-warn">연면적을 알 수 없습니다. 위 <b>연면적 ㎡</b> 칸에 <b>실제로 공사할 층·호수의 면적</b>을 넣고 다시 계산해 주세요. '
+        + '(건축물대장이 없는 지번이거나, 한 지번에 건물이 여러 동이라 자동으로 넣지 않았습니다 — 동 하나의 면적을 전체로 쓰면 금액이 크게 틀립니다)</div>';
       $('#bsRes').innerHTML = h;
       return;
     }
@@ -511,6 +514,14 @@
       + '<li><b>임대차</b> — 상가 임대는 권리금·원상복구 조항·층간 누수 책임을 계약서에 명시.</li>'
       + '</ul></div>';
 
+    if (r.profit < 0) {
+      h += '<div class="bs-warn">이 조건에서는 <b>월 순익이 적자</b>입니다 (' + eok(r.profit) + '원). '
+        + '면적을 임차할 층·호수로 줄이거나, 임차료·객단가·영업일을 실제 조건으로 바꿔 다시 계산해 보세요.</div>';
+    }
+    if (p.area > 500) {
+      h += '<div class="bs-warn">면적이 ' + p.area.toFixed(0) + '㎡(' + p.py.toFixed(0) + '평)로 큽니다. '
+        + '건물 전체가 아니라 <b>실제로 공사할 층·호수의 면적</b>을 넣어야 견적과 맞습니다.</div>';
+    }
     h += '<div class="bs-warn small">이 범위·수익은 <b>공개데이터와 업계 평균 단가</b>로 계산한 사전 기획 참고값입니다. 정밀 CAD 도면·mm 실측이 아니며, 실제 금액은 현장 실측과 2~3개 업체 견적으로 확정됩니다.</div>';
     $('#bsRes').innerHTML = h;
     S.lastRendered = h;
