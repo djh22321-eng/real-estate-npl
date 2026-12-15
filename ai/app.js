@@ -3562,7 +3562,8 @@
     });
     try {
       var sp0 = new URLSearchParams(location.search);
-      if (sp0.get('room') || sp0.get('invite')) switchMode('sns');
+      /* 화상 초대 링크(?mode=call&room=...)로 들어오면 SNS 화면으로 덮어쓰지 않습니다. */
+      if (sp0.get('mode') !== 'call' && (sp0.get('room') || sp0.get('invite'))) switchMode('sns');
       if (sp0.get('mode') === 'sns') switchMode('sns');
     } catch (e) {}
     /* 공용 서버 DB — 앱이 열리면 방·회원·대화를 서버에서 당겨옵니다. */
