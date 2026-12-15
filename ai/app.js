@@ -2275,7 +2275,6 @@
 
     function openPassSheet() { $('#sheetPass').hidden = false; }
     if ($('#btnPass')) $('#btnPass').addEventListener('click', function () { closeRail(); openPassSheet(); });
-    if ($('#btnB2b'))  $('#btnB2b').addEventListener('click', function () { closeRail(); openPassSheet(); });
     if ($('#passClose')) $('#passClose').addEventListener('click', function () { $('#sheetPass').hidden = true; });
     if ($('#passShareBtn')) $('#passShareBtn').addEventListener('click', function () {
       var enabled = ALL_TOOLS.filter(function (t) { return enabledMap[t.id] !== false; }).map(function (t) { return t.id; }).join(',');
