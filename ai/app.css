@@ -2012,3 +2012,29 @@ body[data-rail-theme="prairie"] .rail{
 body[data-rail-theme="vivid"] .rail{
   background-image:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.82)),url('/ai/bg-prairie-vivid.jpg?v=20261215vivid')!important;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 대표님 지시 — 상단 바(.topbar) 좌측을
+   '대표님이 주신 가로형 골드 Global Open Talk 배너' 이미지 그대로 교체
+   · 기존 작은 아이콘 + 'LLANO One' 글씨 + 연초록 알약 배지는 이 자리에서 제거
+   · 중앙 환영 마크(.welcome .hero-logo)·앱 설치 아이콘은 공식 상표 로고 그대로
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar .top-brand{
+  flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;
+  display:flex!important;align-items:center!important;gap:0!important;
+}
+.topbar .top-brand .top-logo,
+.topbar .top-brand .top-name,
+.topbar .top-brand .top-badge{display:none!important}
+.topbar .top-brand .top-banner{
+  display:block!important;height:40px!important;width:auto!important;max-width:100%!important;
+  border-radius:8px!important;object-fit:contain!important;object-position:left center!important;
+  background:#0a100d;box-shadow:0 1px 4px rgba(6,30,22,.28);
+  -webkit-user-drag:none;user-select:none;
+}
+@media (min-width:1200px){
+  .topbar .top-brand .top-banner{height:42px!important}
+}
+@media (max-width:430px){
+  .topbar .top-brand .top-banner{height:34px!important;border-radius:7px!important;max-width:110px!important}
+}
