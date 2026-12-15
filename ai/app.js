@@ -2393,7 +2393,8 @@
       (cur.msgs || []).forEach(function (m) {
         var d = document.createElement('div');
         d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
-        d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + esc(m.text) + '</div>';
+        var body = m.img ? ('<img src="' + esc(m.img) + '" alt="첨부사진">' + (m.text ? '<div style="margin-top:4px">' + esc(m.text) + '</div>' : '')) : esc(m.text);
+        d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + body + '</div>';
         box.appendChild(d);
       });
       box.scrollTop = box.scrollHeight;
@@ -2428,6 +2429,29 @@
       snsRooms.push({ id: id, title: '💬 ' + name.trim(), sub: '내 친구·팀 대화방', msgs: [{ who: 'LLANO', me: false, text: '새 대화방이 열렸어요! 상단 [🔗 초대] 버튼으로 친구를 가입·초대하세요.', at: '방금' }] });
       activeRoomId = id; saveSns(); renderSns();
     });
+    if ($('#snsPlus') && $('#snsFile')) {
+      $('#snsPlus').addEventListener('click', function () { $('#snsFile').click(); });
+      $('#snsFile').addEventListener('change', function () {
+        var files = Array.from(this.files || []);
+        if (!files.length) return;
+        var cur = snsRooms.find(function (r) { return r.id === activeRoomId; }) || snsRooms[0];
+        var nick = (S.profile && S.profile.nick) ? S.profile.nick : '나';
+        files.forEach(function (f) {
+          if (f.type && f.type.indexOf('image/') === 0) {
+            var rd = new FileReader();
+            rd.onload = function () {
+              cur.msgs.push({ who: nick, me: true, img: rd.result, text: f.name, at: nowHM() });
+              saveSns(); renderSns();
+            };
+            rd.readAsDataURL(f);
+          } else {
+            cur.msgs.push({ who: nick, me: true, text: '📎 ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + 'KB)', at: nowHM() });
+            saveSns(); renderSns();
+          }
+        });
+        this.value = '';
+      });
+    }
     if ($('#snsForm')) $('#snsForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var inp = $('#snsInput');
