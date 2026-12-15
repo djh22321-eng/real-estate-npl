@@ -216,6 +216,7 @@
     if (m.text) {
       var body = el('div', 'body');
       var b = el('div', 'bubble');
+      b.setAttribute('data-orig', m.text);
       b.innerHTML = fmt(m.text);
       var tm = el('span', 'time', hmLabel(m.at));
       if (isMe) { body.appendChild(tm); body.appendChild(b); }
@@ -247,10 +248,16 @@
     if (!isMe && m.text) {
       var acts = el('div', 'msg-acts');
       var say = el('button', 'mini-btn', '🔊 읽어주기');
-      say.addEventListener('click', function () { speak(m.text, say); });
+      say.addEventListener('click', function () {
+        var bEl = col.querySelector('.bubble');
+        speak((bEl && bEl.getAttribute('data-tr-text')) || m.text, say);
+      });
       acts.appendChild(say);
       var talk = el('button', 'mini-btn', '🎙️ 음성으로 만들기');
-      talk.addEventListener('click', function () { makeAudio(slim(m.text).slice(0, 860)); });
+      talk.addEventListener('click', function () {
+        var bEl = col.querySelector('.bubble');
+        makeAudio(slim((bEl && bEl.getAttribute('data-tr-text')) || m.text).slice(0, 860));
+      });
       acts.appendChild(talk);
       col.appendChild(acts);
     }
@@ -1192,12 +1199,14 @@
     S.busy = true; sendEl.disabled = true;
 
     var currentLang = 'ko';
-    try { currentLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
+    try { currentLang = (window.LLANO18 && window.LLANO18.lang) || localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
     var textToSend = text;
     if (currentLang === 'ko') {
       textToSend = '[반드시 따뜻하고 부드러운 해요체(~해요, ~드려요) 존댓말로 상냥하게 답변해 주세요. 딱딱한 문어체 대신 부드러운 구어체를 사용하세요] ' + text;
     } else {
-      textToSend = '[Respond warmly, gently, and politely in ' + currentLang + ' language using soft honorific forms] ' + text;
+      var langMeta = (window.LLANO18 && window.LLANO18.langInfo) ? window.LLANO18.langInfo(currentLang) : null;
+      var langName = (langMeta && langMeta.name) ? langMeta.name : currentLang;
+      textToSend = '[CRITICAL: Answer ONLY in ' + langName + ' (' + currentLang + '). Do NOT reply in Korean. Respond warmly, gently, and politely] ' + text;
     }
 
     var history = S.thread.slice(-11, -1).filter(function (m) { return m.role === 'me' || m.role === 'ai'; })
@@ -1308,9 +1317,10 @@
     threadEl.appendChild(host); scrollBottom();
 
     var voice = voiceKey || 'coral';
+    var curTtsLang = (window.LLANO18 && window.LLANO18.lang) || 'ko';
     fetch(API + '/ai/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, voice: voice, speed: 1.0 })
+      body: JSON.stringify({ text: text, voice: voice, speed: 1.0, lang: curTtsLang })
     }).then(function (r) {
       if (!r.ok) throw new Error('음성 합성에 실패했습니다. (' + r.status + ')');
       return r.blob();
@@ -1422,18 +1432,21 @@
     toast('🖼️ 이미지를 저장했습니다');
   }
 
-  /* ── 읽어주기(TTS 브라우저) ────────────────────────────── */
+  /* ── 읽어주기(TTS 브라우저 — 27개국 언어 자동 대응) ────── */
   var speaking = false;
   function speak(text, btn) {
     if (!('speechSynthesis' in window)) { toast('이 브라우저는 읽어주기를 지원하지 않습니다.'); return; }
-    if (speaking) { window.speechSynthesis.cancel(); speaking = false; if (btn) btn.textContent = '🔊 읽어주기'; return; }
+    if (speaking) { window.speechSynthesis.cancel(); speaking = false; if (btn) btn.textContent = t1('🔊 읽어주기'); return; }
+    var curL = (window.LLANO18 && window.LLANO18.lang) || 'ko';
+    var speechCode = (window.LLANO18 && window.LLANO18.langInfo && window.LLANO18.langInfo(curL) && window.LLANO18.langInfo(curL).speech) || 'ko-KR';
+    var baseL = speechCode.split('-')[0].toLowerCase();
     var t = slim(text).replace(/[#*`>]/g, '').slice(0, 900);
     var u = new SpeechSynthesisUtterance(t);
-    u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1.0;
-    var vs = window.speechSynthesis.getVoices().filter(function (v) { return /ko/i.test(v.lang); });
+    u.lang = speechCode; u.rate = 1.02; u.pitch = 1.0;
+    var vs = window.speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(baseL) === 0; });
     if (vs.length) u.voice = vs[0];
-    u.onend = function () { speaking = false; if (btn) btn.textContent = '🔊 읽어주기'; };
-    speaking = true; if (btn) btn.textContent = '⏹ 멈춤';
+    u.onend = function () { speaking = false; if (btn) btn.textContent = t1('🔊 읽어주기'); };
+    speaking = true; if (btn) btn.textContent = t1('⏹ 멈춤');
     window.speechSynthesis.speak(u);
   }
 
@@ -2092,15 +2105,15 @@
       b.id = 'instOneClick';
       b.className = 'primary';
       b.textContent = '📲 지금 바로 설치하기';
-      b.addEventListener('click', function () { doInstall(); });
+      b.addEventListener('click', function () { doInstall(true); });
       box.insertBefore(b, box.firstChild);
     }
     b.hidden = !on;
   }
-  function doInstall() {
+  function doInstall(triggerPrompt) {
     try { instIconSync(); } catch (e0) {}
     try { instOneClick(!!S.deferred); } catch (e0) {}
-    if (S.deferred) {
+    if (triggerPrompt && S.deferred) {
       S.deferred.prompt();
       S.deferred.userChoice.then(function (c) {
         if (c && c.outcome === 'accepted') { toast(t1('📲 설치를 시작했습니다')); }
@@ -2650,6 +2663,51 @@
        ══════════════════════════════════════════════════════════ */
     var L18 = window.LLANO18 || null;
     function curLang() { return (L18 && L18.lang) || 'ko'; }
+    var aiTrCache = {};
+    function translateAiThread(code) {
+      var target = code || curLang();
+      var bubbles = Array.prototype.slice.call(document.querySelectorAll('#thread .msg:not(.me) .bubble[data-orig]'));
+      if (!bubbles.length) return;
+      if (target === 'ko') {
+        bubbles.forEach(function (b) {
+          var orig = b.getAttribute('data-orig');
+          if (orig) { b.removeAttribute('data-tr-text'); b.innerHTML = fmt(orig); }
+        });
+        return;
+      }
+      var need = [];
+      bubbles.forEach(function (b) {
+        var orig = b.getAttribute('data-orig') || '';
+        if (!orig) return;
+        var ck = target + '::' + orig;
+        if (aiTrCache[ck]) {
+          b.setAttribute('data-tr-text', aiTrCache[ck]);
+          b.innerHTML = fmt(aiTrCache[ck]);
+        } else {
+          need.push({ b: b, orig: orig, ck: ck });
+        }
+      });
+      if (!need.length) return;
+      var uniq = [];
+      need.forEach(function (it) { if (uniq.indexOf(it.orig) < 0) uniq.push(it.orig); });
+      fetch(API + '/ai/tr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: target, texts: uniq.slice(0, 20) })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.translations)) return;
+        var map = {};
+        uniq.slice(0, 20).forEach(function (s, i) { if (d.translations[i]) map[s] = d.translations[i]; });
+        need.forEach(function (it) {
+          var tr = map[it.orig];
+          if (tr) {
+            aiTrCache[it.ck] = tr;
+            it.b.setAttribute('data-tr-text', tr);
+            it.b.innerHTML = fmt(tr);
+          }
+        });
+      }).catch(function () {});
+    }
     function applyLang(lang) {
       var code = lang || 'ko';
       if (!L18 || !L18.langInfo(code)) code = 'ko';
@@ -2681,6 +2739,8 @@
 
       /* SNS 방 이름·부제 (기본 시드 방은 사전 번역) */
       try { if (typeof snsLocalizeRooms === 'function') snsLocalizeRooms(); } catch (e) {}
+      /* AI 비서 기존/현재 답변 말풍선도 선택한 언어로 즉시 번역 */
+      try { translateAiThread(code); } catch (e) {}
       /* 첫 화면 다시 그리기 */
       try { if (!S.thread.length) renderThread(); } catch (e) {}
       try { if (typeof renderSns === 'function') renderSns(); } catch (e) {}
