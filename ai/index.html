@@ -192,9 +192,13 @@
           <div class="video-box local" id="localVideoBox">
             <video id="localVideo" autoplay playsinline muted></video>
             <div class="cam-fallback" id="camFallback" hidden>
-              <div style="font-size:34px;margin-bottom:6px">📹</div>
-              <b id="camFallbackTitle">카메라·마이크 권한이 필요합니다</b>
-              <p id="camFallbackSub">주소창 왼쪽 자물쇠(🔒) 또는 설정에서 카메라를 '허용'으로 바꾼 뒤 아래 버튼을 눌러 주세요.</p>
+              <div style="font-size:34px;margin-bottom:6px">🚫📹</div>
+              <b id="camFallbackTitle">카메라가 꺼져 있거나 권한이 차단됐어요</b>
+              <div id="camFallbackSub" style="font-size:12px;line-height:1.65;text-align:left;background:rgba(15,23,42,.72);padding:10px 12px;border-radius:12px;max-width:320px;margin:6px auto 10px;color:#e2e8f0">
+                <div>1️⃣ <b>인터넷 창</b>: 주소창 왼쪽 🔒 → 카메라 <b>허용</b></div>
+                <div>2️⃣ <b>노트북</b>: 설정 → 개인정보 → 카메라 <b>켬</b></div>
+                <div>3️⃣ <b>기타</b>: 렌즈 덮개 · 다른 화상앱(줌/카톡) 종료</div>
+              </div>
               <button type="button" class="primary" id="btnCamRetry" style="padding:9px 18px;border-radius:99px;font-size:13px;font-weight:800">📹 카메라 다시 켜기</button>
             </div>
             <div class="video-label"><span id="localLabel">나 (동호님)</span> <em id="camStatus">카메라 대기</em></div>
@@ -614,6 +618,6 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=40" defer></script>
+<script src="/ai/app.js?v=41" defer></script>
 </body>
 </html>

@@ -2870,10 +2870,40 @@
       updateCallLayout();
     }
 
+    function showCamGuide(err, voiceOnly) {
+      var name = (err && err.name) ? err.name : '';
+      var title = voiceOnly ? '카메라만 꺼져 있어요 (음성 통화는 연결됨)' : '카메라가 꺼져 있거나 권한이 차단됐어요';
+      var guide =
+        '<div>1️⃣ <b>인터넷 창</b>: 주소창 왼쪽 🔒 → 카메라 <b>허용</b></div>' +
+        '<div>2️⃣ <b>노트북</b>: 설정 → 개인정보 → 카메라 <b>켬</b></div>' +
+        '<div>3️⃣ <b>기타</b>: 렌즈 덮개 · 다른 화상앱(줌/카톡) 종료</div>';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        title = voiceOnly ? '카메라 권한이 차단돼 있어요 (음성만 연결됨)' : '브라우저 카메라 권한이 차단돼 있어요';
+        guide =
+          '<div>1️⃣ <b>주소창 왼쪽 🔒(설정)</b> 클릭 → 카메라 <b>허용</b></div>' +
+          '<div>2️⃣ <b>노트북 설정</b> → 개인정보 및 보안 → 카메라 <b>켬</b></div>' +
+          '<div>3️⃣ 설정 후 아래 <b>카메라 다시 켜기</b>를 눌러 주세요.</div>';
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        title = '노트북 카메라를 찾지 못했어요';
+        guide =
+          '<div>1️⃣ 노트북 <b>웹캠 덮개</b>나 키보드 <b>Fn+카메라 키</b> 확인</div>' +
+          '<div>2️⃣ <b>윈도우 설정</b> → 개인정보 → 카메라 액세스 <b>켬</b></div>' +
+          '<div>3️⃣ 외장 카메라는 USB 연결을 확인한 뒤 다시 눌러 주세요.</div>';
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        title = '다른 프로그램이 카메라를 사용 중이에요';
+        guide =
+          '<div>1️⃣ <b>줌(Zoom)·카톡·다른 탭</b>에서 켜진 카메라를 꺼 주세요.</div>' +
+          '<div>2️⃣ 아래 <b>카메라 다시 켜기</b>를 누르면 바로 연결돼요.</div>';
+      }
+      if ($('#camFallbackTitle')) $('#camFallbackTitle').textContent = title;
+      if ($('#camFallbackSub')) $('#camFallbackSub').innerHTML = guide;
+      if ($('#camFallback')) $('#camFallback').hidden = false;
+    }
+
     function startLocalMedia() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if ($('#camStatus')) $('#camStatus').textContent = '브라우저 미지원';
-        if ($('#camFallback')) $('#camFallback').hidden = false;
+        showCamGuide(null, false);
         return;
       }
       if ($('#camStatus')) $('#camStatus').textContent = '카메라 연결 중...';
@@ -2881,22 +2911,21 @@
       var gUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       gUM({ video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
         .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
-        .catch(function () {
+        .catch(function (err1) {
           return gUM({ video: true, audio: true })
             .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
-            .catch(function () {
+            .catch(function (err2) {
               return gUM({ video: true, audio: false })
                 .then(function (s) { applyLocalStream(s, '📹 영상만 ON'); toast('카메라만 연결됐어요 (마이크 권한 확인)'); })
-                .catch(function () {
+                .catch(function (err3) {
                   return gUM({ video: false, audio: true })
                     .then(function (s) {
                       applyLocalStream(s, '🎙️ 음성만 ON');
-                      if ($('#camFallback')) $('#camFallback').hidden = false;
-                      if ($('#camFallbackTitle')) $('#camFallbackTitle').textContent = '카메라가 꺼져 있거나 권한이 필요합니다 (음성 연결됨)';
+                      showCamGuide(err3 || err2 || err1, true);
                     })
-                    .catch(function () {
+                    .catch(function (err4) {
                       if ($('#camStatus')) $('#camStatus').textContent = '권한 확인 필요';
-                      if ($('#camFallback')) $('#camFallback').hidden = false;
+                      showCamGuide(err4 || err3 || err2 || err1, false);
                     });
                 });
             });
