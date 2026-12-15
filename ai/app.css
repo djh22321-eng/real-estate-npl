@@ -57,7 +57,7 @@ a:hover{text-decoration:underline}
 .rail-top{display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px}
 .brand-mark{width:38px;height:38px;border-radius:11px;flex:0 0 auto;
-  background:url('/ai/icon-192.png?v=20') center/cover no-repeat;
+  background:url('/ai/icon-192.png?v=20261215leaficon') center/cover no-repeat;
   box-shadow:0 5px 12px -6px rgba(11,74,56,.75)}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15}
 .brand-txt b{font-size:16px;letter-spacing:-.2px}
@@ -599,7 +599,7 @@ body[data-sns-theme="dark"] .sns-view .sns-who{color:#cbd5e1}
 body{--llano-logo:url('/ai/logo-mark-white.png?v=20261215')}
 body[data-logo="white"]{--llano-logo:url('/ai/logo-mark-white.png?v=20261215')}
 body[data-logo="dark"]{--llano-logo:url('/ai/logo-mark-dark.png?v=20261215')}
-body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20')}
+body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20261215leaficon')}
 .brand-mark{background-image:var(--llano-logo)!important;background-size:cover;background-position:center}
 .top-logo{width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:var(--llano-logo) center/cover no-repeat;box-shadow:0 2px 6px rgba(15,35,28,.18)}
 .call-chip{height:32px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f6b4f,#16a97c);box-shadow:0 2px 8px rgba(15,107,79,.22)}
@@ -1064,7 +1064,7 @@ body[data-theme="dark"] .lp-note{color:#b9cec6}
 body{--llano-logo:url('/ai/logo-mark-white.png?v=20261215leaf')}
 body[data-logo="white"]{--llano-logo:url('/ai/logo-mark-white.png?v=20261215leaf')}
 body[data-logo="dark"]{--llano-logo:url('/ai/logo-mark-dark.png?v=20261215leaf')}
-body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20')}
+body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20261215leaficon')}
 .brand-mark,.top-logo{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 .brand-mark{background-color:#fff;box-shadow:0 6px 14px -8px rgba(8,74,52,.6)}
 .top-logo{background-color:#fff;border-radius:9px}
