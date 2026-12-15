@@ -1,0 +1,84 @@
+/* ══════════════════════════════════════════════════════════════
+   🎵 LLANO One 스튜디오 음악 — 5채널 미니 플레이어 (2026-12-15)
+   · 상단바 🎵 음악 칩 + 입력창 위 1줄 미니 바 + 채널 시트
+   · 저작권 걱정 없는 자체 제작 5곡 · AAC 256kbps 48kHz 스테레오 · -14 LUFS
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 상단바 칩 ── */
+.music-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  border:1px solid #cfd9ff;background:linear-gradient(135deg,#f4f7ff,#e4ebff);color:#26418c;
+  font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1.2}
+.music-chip:hover{filter:brightness(1.03)}
+.music-chip.on{background:linear-gradient(135deg,#e7efff,#cfdcff);border-color:#9fb6ff;color:#16306e;
+  box-shadow:0 0 0 2px rgba(120,150,255,.18)}
+.music-chip i{font-style:normal;font-size:10px;font-weight:800;opacity:.75}
+
+/* ── 입력창 위 미니 바 ── */
+.mplay-bar{display:flex;align-items:center;gap:8px;margin:0 0 7px;padding:7px 9px;border-radius:14px;
+  border:1px solid #d6e2f7;background:linear-gradient(135deg,#ffffff,#f2f7ff);
+  box-shadow:0 6px 18px -14px rgba(20,50,90,.55);position:relative}
+.mplay-bar.on{border-color:#b9cdf3;background:linear-gradient(135deg,#ffffff,#eaf2ff)}
+.mplay-cover{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:1px solid #dbe6f8;
+  background:linear-gradient(145deg,#eef4ff,#dbe7fb);color:#26418c;font-size:15px;display:grid;place-items:center;
+  cursor:pointer;overflow:hidden}
+.mplay-eq{display:none;align-items:flex-end;gap:2px;height:14px}
+.mplay-bar.on .mplay-eq{display:flex}
+.mplay-bar.on .mplay-emo{display:none}
+.mplay-eq i{display:block;width:2.5px;border-radius:2px;background:#2f57a8;height:5px;
+  animation:mpeq .95s ease-in-out infinite}
+.mplay-eq i:nth-child(2){animation-delay:.15s}
+.mplay-eq i:nth-child(3){animation-delay:.3s}
+.mplay-eq i:nth-child(4){animation-delay:.45s}
+@keyframes mpeq{0%,100%{height:4px}50%{height:14px}}
+@media(prefers-reduced-motion:reduce){.mplay-eq i{animation:none;height:9px}}
+.mplay-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.mplay-txt b{font-size:12px;font-weight:800;color:#1d3557;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mplay-txt i{font-style:normal;font-size:10px;font-weight:700;color:#607795;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mplay-btn{flex:0 0 auto;width:26px;height:26px;border-radius:99px;border:1px solid #dbe6f8;background:#fff;
+  color:#26418c;font-size:11px;font-weight:900;display:grid;place-items:center;cursor:pointer;line-height:1}
+.mplay-btn:hover{background:#f3f7ff}
+.mplay-play{width:32px;height:32px;font-size:13px;background:linear-gradient(135deg,#2f6cf6,#2450c8);color:#fff;
+  border-color:#2450c8;box-shadow:0 4px 10px -6px rgba(36,80,200,.9)}
+.mplay-play:hover{background:linear-gradient(135deg,#3b78ff,#2a5ad8)}
+.mplay-vol{flex:0 0 62px;width:62px;height:4px;margin:0;accent-color:#2f6cf6;cursor:pointer}
+.mplay-list{width:auto;padding:0 8px;font-size:11px;gap:4px;display:inline-flex;align-items:center}
+
+/* ── 채널 시트 ── */
+.mplay-sheet .sheet-card{max-width:480px}
+.mplay-hd{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.mplay-hd h3{margin:0;font-size:16.5px;font-weight:900;color:#16233a}
+.mplay-close{margin-left:auto;width:30px;height:30px;border-radius:99px;border:1px solid var(--line);
+  background:#fff;color:#4a5c72;font-size:13px;cursor:pointer}
+.mplay-chs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}
+@media(max-width:420px){.mplay-chs{grid-template-columns:1fr}}
+.mplay-ch{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:14px;text-align:left;
+  border:1.5px solid #e2e9f4;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.mplay-ch:hover{border-color:#bccdf0;background:#f7faff}
+.mplay-ch em{font-style:normal;font-size:19px;line-height:1}
+.mplay-ch span{display:flex;flex-direction:column;min-width:0}
+.mplay-ch b{font-size:12.5px;font-weight:900;color:#16233a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mplay-ch i{font-style:normal;font-size:10.5px;font-weight:700;color:#64798f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mplay-ch.on{border-color:#2f6cf6;background:linear-gradient(135deg,#f2f7ff,#e5eeff);box-shadow:0 0 0 2px rgba(47,108,246,.14)}
+.mplay-ch.on b{color:#16306e}
+.mplay-now{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 11px;border-radius:12px;
+  border:1px dashed #cfdcf1;background:#f8fbff;font-size:11.5px;font-weight:800;color:#2b4568}
+.mplay-now span{font-weight:700;color:#617994}
+.mplay-tip{margin:10px 0 0;font-size:11px;font-weight:700;color:#6b8098;line-height:1.5}
+.mplay-volrow{display:flex;align-items:center;gap:9px;margin:12px 0 0}
+.mplay-volrow input[type=range]{flex:1 1 auto;height:5px;accent-color:#2f6cf6;cursor:pointer}
+.mplay-volrow b{font-size:11px;font-weight:900;color:#2b4568;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── 대화 속 확인 말풍선 ── */
+.mplay-note .bubble{background:linear-gradient(135deg,#f4f8ff,#eef4ff);border-color:#d7e4fb}
+.mplay-note .bubble b{color:#1d3f7a}
+.mplay-note .mplay-note-go{margin-left:6px;border:1px solid #bcd0f5;background:#fff;color:#1d4ed8;
+  font-size:11px;font-weight:900;border-radius:99px;padding:2px 9px;cursor:pointer}
+
+/* ── 다크/야간 대비 ── */
+body[data-lang][dir=rtl] .mplay-txt,body[dir=rtl] .mplay-txt{text-align:right}
+@media(max-width:520px){
+  .music-chip{padding:5px 8px;font-size:11px}
+  .music-chip i{display:none}
+  .mplay-vol{flex:0 0 48px;width:48px}
+  .mplay-list span{display:none}
+}

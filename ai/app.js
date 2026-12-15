@@ -1300,6 +1300,9 @@
   function send(text, opts) {
     text = String(text || '').trim();
     if (!text || S.busy) return;
+    /* 🎵 “음악 틀어줘 / K-POP 틀어줘 / 피아노 틀어줘 / 음악 꺼줘” — 서버 응답을 기다리지 않고
+       클라이언트에서 0.1초 만에 바로 재생·정지하고 짧은 확인 말풍선만 띄웁니다. */
+    if (window.LLANO_MUSIC && window.LLANO_MUSIC.intent(text)) { closeSheets(); renderQuickbar(); return; }
     /* 🎟️ 지갑 안내 칩 — 대화로 보내지 않고 바로 지갑/패스 화면을 엽니다 */
     var LCR = window.LLANO_CREDIT;
     if (/^🎟️/.test(text) || /쿠폰·크레딧 지갑|쿠폰 지갑|Credit wallet|Coupon wallet|クレジット/i.test(text)) { if (LCR && LCR.open) { LCR.open(); return; } }
@@ -2092,7 +2095,13 @@
     if (!ev || !ev.type) return;
     if (ev.type === 'conversation.item.input_audio_transcription.completed') {
       var t = ev.transcript || '';
-      if (t) { vcLog('me', t); V.turns++; }
+      if (t) {
+        vcLog('me', t); V.turns++;
+        /* 🎙️ 음성으로 “음악 틀어줘” — 서버 왕복 없이 즉시 재생하고, AI 답변 음성은 취소해 겹치지 않게 */
+        if (window.LLANO_MUSIC && window.LLANO_MUSIC.intent(t)) {
+          try { if (V.dc && V.dc.readyState === 'open') V.dc.send(JSON.stringify({ type: 'response.cancel' })); } catch (e) { }
+        }
+      }
     } else if (ev.type === 'response.audio_transcript.delta') {
       V.buf += (ev.delta || '');
       var s = $('#vcSub'); if (s && V.buf) s.textContent = V.buf.slice(-90);
