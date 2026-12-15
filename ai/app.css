@@ -2257,3 +2257,134 @@ body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
   .rail .brand-txt b{font-size:20px!important}
   .rail .brand-txt i{font-size:10.5px!important}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 대표님 지시 — ① 우측 상단 ⋯ 를 좌측 ☰ 처럼 진하게
+                        ② 좁은 화면(320~768)에서 글씨가 자동 배율로 깔끔하게
+   ① 좌측 메뉴(☰)는 진한 막대 3줄인데 우측 더보기(⋯)는 글자 점 3개라
+      훨씬 얇고 흐려 보이던 문제 → 같은 굵기·진하기의 SVG 점 3개로 통일.
+      (버튼 상자·테두리·색은 위의 2026-12-15 규칙을 그대로 물려받습니다)
+   ② 폭이 좁아질 때 px 를 단계별로 바꾸던 방식을 clamp() 자동 배율로:
+      로고 마크·LLANO One 워드마크·Global Open Talk·상단 버튼이
+      화면 폭에 비례해 부드럽게 줄어들어 찌그러지지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 더보기 버튼 — 글자(⋯) 대신 진한 점 3개 SVG */
+.topbar #btnMore.icon-btn{
+  padding:0!important;font-size:0!important;line-height:0!important;
+  display:grid!important;place-items:center!important;
+}
+.topbar #btnMore.icon-btn svg{
+  width:clamp(21px,6.2vw,25px)!important;height:clamp(21px,6.2vw,25px)!important;
+  display:block;fill:currentColor!important;stroke:none;pointer-events:none;
+}
+@media (max-width:430px){
+  /* 좌측 ☰ 와 상자 크기까지 똑같이 */
+  .topbar #btnMore.icon-btn{width:36px!important;min-width:36px!important;max-width:none!important;height:36px!important}
+}
+
+/* ② 상단 로고·글씨 — 폭에 비례하는 자동 배율 (좁은 화면 전용) */
+@media (max-width:999px){
+  .topbar .top-brand{gap:clamp(4px,1.5vw,8px)!important}
+  .topbar .top-brand .tb-mark{
+    height:clamp(26px,8vw,38px)!important;width:clamp(26px,8vw,38px)!important;
+  }
+  .topbar .top-brand .tb-word{height:clamp(15px,4.6vw,22px)!important;max-width:100%!important}
+  .topbar .top-brand .tb-talk{font-size:clamp(12px,3.4vw,15px)!important;letter-spacing:0!important}
+}
+@media (max-width:340px){
+  /* 아주 좁아도 브랜드 글씨가 뭉개지지 않게 최소 크기 유지 */
+  .topbar .top-brand .tb-word{height:15px!important}
+  .topbar .top-brand .tb-talk{font-size:12px!important}
+}
+
+/* ③ 폰에서 화면이 옆으로 넘쳐 페이지 전체가 축소(글씨 뭉개짐)되던 원인 제거
+      — 입력창의 브라우저 기본 min-width(약 170px)가 flex 안에서 줄지 않아
+        SNS 톡·화상통역 줄이 화면 밖으로 밀어내고 있었습니다. */
+.sns-form input[type="text"],.sns-form input:not([type]){
+  min-width:0!important;flex:1 1 0!important;width:100%!important;
+}
+#interpInput{min-width:0!important;flex:1 1 0!important}
+.interp-form{min-width:0!important}
+.sns-rooms,.call-presets,.sns-members-bar{max-width:100%!important}
+
+@media (max-width:560px){
+  /* ④ SNS 방 머리말 — 좁은 폭에서 오른쪽 버튼들이 세로로 찌그러지던 문제:
+        제목은 한 줄 전체, 버튼은 아래 줄에 가로로 (글씨 세로줄바꿈 금지) */
+  .sns-room-head{flex-wrap:wrap;row-gap:6px;padding:9px 10px}
+  .sns-room-head>div:first-child{flex:1 1 100%!important;min-width:0!important}
+  .sns-room-head b{font-size:clamp(13px,3.7vw,14px)!important;line-height:1.25}
+  .sns-room-head i{font-size:clamp(10.5px,3vw,11px)!important;line-height:1.3}
+  .sns-room-acts{flex:1 1 100%!important;min-width:0!important;flex-wrap:wrap!important;gap:5px!important}
+  .sns-room-acts .sns-act{
+    flex:0 0 auto!important;white-space:nowrap!important;
+    font-size:clamp(10.5px,3vw,12px)!important;padding:6px 9px!important;line-height:1.15;
+  }
+  /* 구성원 줄 — 버튼 글씨가 잘리지 않게 조금씩 줄여 한 줄에 */
+  .sns-members-bar{gap:5px;padding:6px 8px}
+  .sns-phone-btn,.sns-add-btn,.sns-lock-btn{
+    font-size:clamp(10.5px,3vw,12px)!important;padding:6px 9px!important;gap:4px!important;
+  }
+  .sns-m-title{font-size:11px!important}
+  /* SNS 입력줄 — 전송 버튼이 화면 밖으로 밀리지 않게 */
+  .sns-form{gap:6px;padding:8px 8px calc(8px + var(--safe-b))}
+  .sns-form input[type="text"],.sns-form input:not([type]){font-size:13px!important;padding:0 12px!important;height:42px!important}
+  .sns-form button[type="submit"]{padding:0 12px!important;font-size:12.5px!important;height:42px!important;flex:0 0 auto}
+  .sns-plus,.sns-mic{width:38px!important;height:38px!important;font-size:17px!important}
+  /* 화상·전화 상단 — 방 선택·통역 줄이 옆으로 넘치지 않게 */
+  .call-presets{flex:1 1 100%!important;min-width:0!important}
+  .call-presets button{font-size:clamp(10.5px,3vw,12px)!important;padding:6px 9px!important}
+  .call-bar{gap:6px;padding:7px 8px}
+  .cam-fallback{padding:12px 10px}
+  .cam-fallback b{font-size:clamp(13px,4vw,15px)!important;line-height:1.3}
+  .cam-fallback #camFallbackSub{font-size:clamp(10.5px,3.1vw,12px)!important;line-height:1.6}
+  .cam-fallback #camFallbackSub div{word-break:keep-all;overflow-wrap:anywhere}
+}
+
+/* ⑤ 본문 카드·버튼 글씨도 폭에 비례해 자동 축소 (첫 화면 슬로건·빠른 시작·면책) */
+@media (max-width:560px){
+  .welcome .hero-slogan{font-size:clamp(13px,4.2vw,19px)!important;line-height:1.3}
+  .hero-grid.slim{gap:clamp(4px,1.4vw,7px)}
+  .hero-slim{padding:clamp(6px,2vw,8px) 2px clamp(5px,1.8vw,7px)!important;gap:1px}
+  .hero-slim span{font-size:clamp(14px,4.4vw,17px)!important}
+  .hero-slim b{font-size:clamp(9.5px,3vw,11.5px)!important;letter-spacing:-.3px}
+  .hero-note{font-size:clamp(10px,2.9vw,11.5px)!important;line-height:1.5;padding:0 10px;word-break:keep-all}
+  .mode-tabs{padding:6px 8px;gap:5px}
+  .mode-tabs button{font-size:clamp(11px,3.2vw,12.5px)!important;padding:8px 6px!important;white-space:nowrap}
+}
+
+/* ⑥ 화상·전화 화면 — 좁은 폭에서 상단 버튼이 오른쪽으로 밀려나며 세로로 찌그러지던 문제 */
+@media (max-width:560px){
+  .call-acts{flex-wrap:wrap!important;justify-content:flex-start!important;width:100%!important;gap:5px!important;min-width:0!important}
+  .call-acts .sns-act{flex:0 0 auto!important;white-space:nowrap!important;
+    font-size:clamp(10.5px,3vw,12px)!important;padding:6px 9px!important;line-height:1.15}
+  .interp-bar{gap:5px!important;padding:6px 8px!important}
+  .interp-bar .sns-act{font-size:clamp(10.5px,3vw,12px)!important;padding:6px 9px!important}
+  .interp-form{flex:1 1 100%!important;min-width:0!important}
+  #interpInput{font-size:12.5px!important}
+  #interpSend{width:34px!important;flex:0 0 auto}
+  /* 친구방 목록은 줄바꿈해서 전부 보이게(가로로 잘리지 않게) */
+  .sns-rooms{flex-wrap:wrap!important;gap:5px!important;padding:7px 8px!important}
+  .sns-rooms button{font-size:clamp(10.5px,3vw,12px)!important;padding:6px 10px!important}
+}
+
+/* ⑦ 아주 좁은 화면 — 통화 조작 버튼(카메라·마이크) 글씨가 한 글자씩 세로로 쪼개지던 문제
+      · 글씨는 절대 세로로 쪼개지 않게(nowrap), 안 들어가면 글씨만 조금 작게
+      · 방 선택 줄은 줄바꿈해서 전부 보이게 */
+@media (max-width:560px){
+  .call-presets{flex-wrap:wrap!important;gap:5px!important}
+  .call-controls{gap:5px!important;padding:9px 6px calc(9px + var(--safe-b))!important}
+  .c-ctrl{flex:1 1 0!important;min-width:0!important;padding:7px 4px!important;gap:2px!important;font-size:14px!important}
+  .c-ctrl span{white-space:nowrap!important;font-size:clamp(8.5px,2.6vw,11px)!important;letter-spacing:-.3px}
+  .sns-welcome .sw-txt b{font-size:clamp(10.5px,3.1vw,12.5px)!important}
+  .sns-welcome .sw-txt i{font-size:clamp(9.5px,2.8vw,11px)!important}
+}
+@media (max-width:348px){
+  .sns-welcome .sw-txt b{font-size:10px!important}
+  .sns-welcome .sw-txt i{font-size:9px!important}
+}
+@media (max-width:430px){
+  /* 구성원 줄 — 인원 표시가 오른쪽에서 잘리지 않게 줄바꿈 */
+  .sns-members-bar{flex-wrap:wrap!important;row-gap:5px!important}
+  .sns-m-title{margin-right:2px}
+}
