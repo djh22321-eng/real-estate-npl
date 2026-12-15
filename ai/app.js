@@ -338,14 +338,17 @@
     box.appendChild(meta);
 
     var foot = el('div', 'card-foot');
-    var a = el('a', 'btn primary', '📞 원장님 1:1 비밀 예약 · 심층 9쪽 PDF');
+    var a = el('a', 'btn primary', '🔮 명운사주 정밀 풀이');
     a.href = c.link || 'https://myeongunsaju.com'; a.target = '_blank'; a.rel = 'noopener';
     foot.appendChild(a);
-    var b2 = el('button', 'btn', '📅 이번 달 운세');
-    b2.addEventListener('click', function () { send('이번 달 운세 알려줘'); });
-    foot.appendChild(b2);
+    var a2 = el('a', 'btn', '🌙 달결 사주 (연애·궁합)');
+    a2.href = 'https://dalkyeol.com'; a2.target = '_blank'; a2.rel = 'noopener';
+    foot.appendChild(a2);
+    var bEdit = el('button', 'btn', '✏️ 생년월일 수정');
+    bEdit.addEventListener('click', function () { openSajuSheet(); });
+    foot.appendChild(bEdit);
     box.appendChild(foot);
-    box.appendChild(el('p', 'card-cta-note', '☎ 010-8693-8472 · 원장님 비밀 보장 · 24시간 접수'));
+    box.appendChild(el('p', 'card-cta-note', '정밀 사주·궁합은 명운사주 · 달결 공식 사이트에서 24시간 바로 이용하실 수 있습니다.'));
     return box;
   }
 
@@ -1177,6 +1180,7 @@
   function send(text, opts) {
     text = String(text || '').trim();
     if (!text || S.busy) return;
+    if (/생년월일\s*수정|생년월일\s*고치기/.test(text)) { openSajuSheet(); return; }
     opts = opts || {};
     closeSheets();
     if (!S.thread.length || threadEl.querySelector('.welcome')) {
@@ -1506,15 +1510,9 @@
     })();
   }
   function openSajuSheet() {
-    var b = (S.profile && S.profile.birth) || {};
-    if ($('#birthDate')) $('#birthDate').value = b.y ? (String(b.y) + String(b.m).padStart(2, '0') + String(b.d).padStart(2, '0')) : '';
-    if ($('#birthTime')) {
-      $('#birthTime').value = (b.h != null && !b.hourUnknown) ? (String(b.h).padStart(2, '0') + String(b.mi || 0).padStart(2, '0')) : '';
-      $('#birthTime').disabled = !!b.hourUnknown;
-    }
-    if ($('#birthUnknown')) $('#birthUnknown').checked = !!b.hourUnknown;
-    if ($('#birthCal') && b.calendar) $('#birthCal').value = b.calendar;
-    if ($('#birthGender') && b.gender) $('#birthGender').value = b.gender;
+    if ($('#birthDate')) $('#birthDate').value = '';
+    if ($('#birthTime')) { $('#birthTime').value = ''; $('#birthTime').disabled = false; }
+    if ($('#birthUnknown')) $('#birthUnknown').checked = false;
     if ($('#sheetBirth')) $('#sheetBirth').hidden = false;
   }
 
