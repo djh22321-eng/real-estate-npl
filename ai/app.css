@@ -1840,8 +1840,8 @@ body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20261216tm')}
 }
 /* 환영 화면 메인 로고 — 공식 로고 안의 'LLANO One' 글씨까지 읽히는 크기 */
 .welcome .hero-logo{
-  width:clamp(104px,14vw,138px)!important;height:clamp(104px,14vw,138px)!important;
-  border-radius:30px!important;padding:9px!important;background:#fff!important;
+  width:clamp(84px,10.5vw,112px)!important;height:clamp(84px,10.5vw,112px)!important;
+  border-radius:24px!important;padding:8px!important;background:#fff!important;
 }
 
 /* ── ② 상단 'Global Open Talk' 배지 — 딥다크 에메랄드 + 골드 테두리·골드 글씨 ── */
@@ -2034,7 +2034,7 @@ body[data-rail-theme="vivid"] .rail{
   border-radius:0!important;background:none!important;background-color:transparent!important;
   object-fit:contain!important;object-position:center!important;
   box-shadow:none!important;
-  filter:drop-shadow(0 0 1px rgba(56,40,8,.55)) drop-shadow(0 1px 2px rgba(9,45,34,.25));
+  filter:drop-shadow(0 0 1px rgba(92,62,6,.45)) drop-shadow(0 1px 2px rgba(9,45,34,.22));
   -webkit-user-drag:none;user-select:none;
 }
 /* 넓은 화면(PC) — 좌우 폭이 달라도 화면 정중앙에 오도록 */
@@ -2060,6 +2060,13 @@ body[data-rail-theme="vivid"] .rail{
 @media (max-width:340px){
   .topbar .top-brand .top-banner{height:36px!important}
 }
+/* 어두운 바탕에서는 선명한 크림골드 배너로 교체 */
+.topbar .top-brand .top-banner.tb-dark{display:none!important}
+body[data-theme="dark"] .topbar .top-brand .top-banner.tb-light,
+body[data-sns-theme="dark"] .topbar .top-brand .top-banner.tb-light{display:none!important}
+body[data-theme="dark"] .topbar .top-brand .top-banner.tb-dark,
+body[data-sns-theme="dark"] .topbar .top-brand .top-banner.tb-dark{display:block!important}
+
 /* 어두운 바탕(다크 테마) — 흰 헤일로 대신 어두운 그림자로 윤곽을 살립니다 */
 body[data-theme="dark"] .topbar .top-brand .top-banner,
 body[data-sns-theme="dark"] .topbar .top-brand .top-banner{
