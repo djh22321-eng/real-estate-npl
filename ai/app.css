@@ -1387,3 +1387,97 @@ body[data-theme="dark"] .geo-addr,body[data-sns-theme="dark"] .geo-addr{color:#a
 .cam-set-acts button{flex:1;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:900;cursor:pointer;border:0}
 .cam-set-acts .primary{background:#FEE500;color:#191919}
 .cam-set-acts .ghost{background:#16283c;color:#e2e8f0;border:1px solid rgba(148,163,184,.35)}
+
+/* ══════════════════════════════════════════════════════════════
+   🌿 LLANO One 브랜드 — 나뭇잎 L 로고 + 민트·에메랄드 (#059669~#10b981)
+   ══════════════════════════════════════════════════════════════ */
+.ll-brandbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.ll-brand{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;
+  background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1px solid #6ee7b7;
+  box-shadow:0 1px 4px rgba(5,150,105,.16)}
+.ll-brand img{width:22px;height:22px;border-radius:50%;background:#fff;object-fit:contain;display:block;
+  box-shadow:0 1px 2px rgba(5,150,105,.30)}
+.ll-brand em{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.02em;color:#047857}
+.ll-brandbar>i{font-style:normal;font-size:11px;font-weight:800;color:#64748b}
+body[data-theme="dark"] .ll-brand,body[data-sns-theme="dark"] .ll-brand{background:linear-gradient(135deg,#052e23,#064e3b);border-color:#10b981}
+body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{color:#6ee7b7}
+
+/* ── 🎛️ 툴 맞춤 검색 ── */
+.cust-search{margin:0 0 8px}
+.cust-search input{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1.5px solid #cfe0d8;
+  background:#fcfffd;font-size:13.5px;font-weight:700;color:#0b231c}
+.cust-search input:focus{outline:0;border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.14)}
+.cust-empty{padding:22px 6px;text-align:center;font-size:12.5px;font-weight:700;color:#7b8c86}
+
+/* ── 🎟️ 지갑 초간단 (이용권 → 원클릭 → 코드) ── */
+.cr-simple h2{margin:0 0 12px}
+.cr-one{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:9px 11px;
+  border-radius:12px;background:#f6fbf8;border:1px solid #dcece5}
+.cr-one>b{font-size:11.5px;font-weight:900;color:#047857;background:#d1fae5;border-radius:99px;padding:2px 9px}
+.cr-one-free{font-size:11.5px;font-weight:800;color:#6b7d76}
+.cr-one em{font-style:normal;font-size:11.5px;font-weight:800;color:#334155;display:inline-flex;align-items:center;gap:4px}
+.cr-one em i{font-style:normal;font-weight:900;color:#0f6b4f;font-variant-numeric:tabular-nums}
+.cr-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cr-btn{min-height:54px;border-radius:14px;font-size:13px;font-weight:900;cursor:pointer;line-height:1.25;padding:8px 6px;
+  border:2px solid transparent;background:#fff}
+.cr-btn.charge{border-color:#10b981;color:#047857;background:#f0fdf7}
+.cr-btn.pass{background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#fff;
+  box-shadow:0 8px 18px -10px rgba(5,150,105,.9)}
+.cr-btn:active{transform:translateY(1px)}
+.cr-code-row{display:flex;gap:8px;margin-top:10px}
+.cr-code-row input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #cfe0d8;
+  background:#fcfffd;font-size:13.5px;font-weight:800;letter-spacing:.05em;color:#0b231c}
+.cr-code-row input:focus{outline:0;border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.14)}
+.cr-code-row button{height:44px;padding:0 18px;border-radius:12px;font-weight:900}
+.cr-more{margin-top:12px;border-top:1px solid #eef2f0;padding-top:6px}
+.cr-more summary{cursor:pointer;font-size:12px;font-weight:800;color:#5b6f67;list-style:none;padding:5px 0}
+.cr-more summary::-webkit-details-marker{display:none}
+.cr-more[open] summary{color:#047857}
+.cr-line{margin:8px 0 0;font-size:11px;line-height:1.5;font-weight:700;color:#475569}
+
+/* ══════════════════════════════════════════════════════════════
+   ✨ 3D 입체 양각 타이틀 — 홍보영상 스타일 (민트·에메랄드·순백)
+   · 상단 하이라이트 + 다층 또렷한 그림자, 번짐 없는 유리·금속 입체감
+   · background-clip:text 를 못 쓰는 브라우저에서는 원래 글자색을 그대로 씁니다(안 보이는 일 없음)
+   ══════════════════════════════════════════════════════════════ */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .top-brand b{
+    background:linear-gradient(178deg,#ffffff 0%,#eafff7 14%,#a7f3d0 34%,#34d399 58%,#10b981 74%,#04664a 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent!important;
+    font-weight:900!important;letter-spacing:-.2px;
+    filter:
+      drop-shadow(0 -1px 0 rgba(255,255,255,.95))
+      drop-shadow(0 1px 0 rgba(3,58,42,.55))
+      drop-shadow(0 2px 1px rgba(3,58,42,.32))
+      drop-shadow(0 3px 6px rgba(3,58,42,.28));
+  }
+  .welcome .hero-slogan{
+    background:linear-gradient(178deg,#ffffff 0%,#ecfdf5 16%,#a7f3d0 36%,#34d399 60%,#0d9488 80%,#065f46 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent!important;
+    font-weight:900!important;letter-spacing:-.3px;
+    filter:
+      drop-shadow(0 -1px 0 rgba(255,255,255,1))
+      drop-shadow(0 1px 0 rgba(3,58,42,.5))
+      drop-shadow(0 2px 1px rgba(3,58,42,.3))
+      drop-shadow(0 4px 8px rgba(3,58,42,.26));
+  }
+  .welcome .hero-brand{
+    background:linear-gradient(178deg,#ffffff 0%,#d1fae5 28%,#34d399 60%,#059669 84%,#064e3b 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent!important;
+    font-weight:900!important;letter-spacing:.08em;
+    filter:drop-shadow(0 -1px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 1px rgba(3,58,42,.45)) drop-shadow(0 3px 6px rgba(3,58,42,.25));
+  }
+  body[data-theme="prairie"] .welcome .hero-slogan,
+  body[data-sns-theme="prairie"] .welcome .hero-slogan{
+    -webkit-text-stroke:.2px rgba(6,78,59,.22);
+  }
+  body[data-theme="dark"] .top-brand b,
+  body[data-sns-theme="dark"] .top-brand b{
+    background:linear-gradient(178deg,#ffffff 0%,#d1fae5 30%,#6ee7b7 62%,#34d399 86%,#10b981 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 -1px 0 rgba(255,255,255,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.75)) drop-shadow(0 4px 10px rgba(0,0,0,.5));
+  }
+}

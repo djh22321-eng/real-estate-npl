@@ -2389,7 +2389,7 @@
       biz:      ['search','callsns','atomy','market','video','make','build','gov']
     };
     var I18N = {
-      ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
+      ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노원 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
       en: { label: '🇺🇸 English', newChat: '＋ New Chat', cust: '🎛️ Tools', ph: 'Ask LLANO anything (Search, Fortune, Real Estate, Call, Shop...)', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI' },
       ja: { label: '🇯🇵 日本語', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定', ph: '何でも聞いてください (検索・四柱・不動産・通話・ショッピング)', sub: '24時間グローバルAI · オンライン', pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入' },
       zh: { label: '🇨🇳 简体中文', newChat: '＋ 新对话', cust: '🎛️ 自定义工具', ph: '问我任何事 (搜索・运势・房产・视频通话・购物)', sub: '24小时全球AI · 在线', pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI' },
@@ -2437,11 +2437,21 @@
       try { localStorage.setItem(DH_LS_TOOLS, JSON.stringify(enabledMap)); } catch (e) {}
       applyToolVisibility();
     }
+    /* 2026-12-15 — 툴 맞춤 검색: 원하는 툴·기능 이름으로 바로 찾기 */
+    var custQ = '';
+    function custMatch(t, q) {
+      if (!q) return true;
+      var hay = (t.name + ' ' + t.sub + ' ' + t.id + ' ' + t.icon + ' ' + t1(t.name) + ' ' + t1(t.sub)).toLowerCase();
+      return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) >= 0; });
+    }
     function renderCustomizeSheet() {
       var box = $('#custList');
       if (!box) return;
       box.innerHTML = '';
+      var shown = 0;
       ALL_TOOLS.forEach(function (t) {
+        if (!custMatch(t, custQ)) return;
+        shown++;
         var on = enabledMap[t.id] !== false;
         var row = document.createElement('div');
         row.className = 'cust-row';
@@ -2458,8 +2468,24 @@
         row.appendChild(tg);
         box.appendChild(row);
       });
+      if (!shown) {
+        var empty = document.createElement('div');
+        empty.className = 'cust-empty';
+        empty.textContent = t1('검색 결과가 없습니다');
+        box.appendChild(empty);
+      }
     }
-    function openCustomize() { renderCustomizeSheet(); $('#sheetCustomize').hidden = false; }
+    function openCustomize() {
+      var inp = $('#custSearch');
+      if (inp) inp.value = '';
+      custQ = '';
+      renderCustomizeSheet();
+      $('#sheetCustomize').hidden = false;
+    }
+    if ($('#custSearch')) $('#custSearch').addEventListener('input', function () {
+      custQ = String(this.value || '').trim();
+      renderCustomizeSheet();
+    });
 
     var btnCust = $('#btnCustomize');
     if (btnCust) btnCust.addEventListener('click', function () { closeRail(); openCustomize(); });
@@ -2577,7 +2603,7 @@
     });
     if ($('#passSubBtn')) $('#passSubBtn').addEventListener('click', function () {
       $('#sheetPass').hidden = true;
-      send('DH 글로벌 패스(월 9,900원) 구독 혜택과 신청 방법 알려줘');
+      send('라노원 패스(월 9,900원) 구독 혜택과 신청 방법 알려줘');
     });
     if ($('#passB2bBtn')) $('#passB2bBtn').addEventListener('click', function () {
       $('#sheetPass').hidden = true;
@@ -2686,6 +2712,10 @@
     if ($('#crRedeem')) $('#crRedeem').addEventListener('click', crRedeem);
     if ($('#crCode')) $('#crCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); crRedeem(); } });
     if ($('#crPassBtn')) $('#crPassBtn').addEventListener('click', function () { $('#sheetCredit').hidden = true; openPassSheet(); });
+    if ($('#crChargeBtn')) $('#crChargeBtn').addEventListener('click', function () {
+      crMsg(crTr('이용권 코드를 아래에 넣으면 바로 충전됩니다.'), '');
+      var c = $('#crCode'); if (c) { try { c.focus(); } catch (e) {} }
+    });
     if ($('#crCopy')) $('#crCopy').addEventListener('click', function () {
       var u = ($('#crUid') && $('#crUid').textContent) || crUid();
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(crTr('복사했어요')); }).catch(function () {});
@@ -2799,7 +2829,7 @@
         modes: ['🤖 AI 비서', '💬 SNS 톡', '📹 화상·전화'],
         topCall: '📹 통화', topInstall: '📲 설치', online: '24시간 온라인',
         theme: '🎨 바탕색', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤',
-        pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양', jobs: 'AI 일자리·채용 허브',
+        pass: '라노원 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양', jobs: 'AI 일자리·채용 허브',
         profile: '👤 내 정보', memo: '🧠 기억한 것', install: '📲 앱 설치',
         snsNew: '＋ 새 친구방', snsTitle: '🌏 글로벌 오픈톡', snsSub: '전 세계 LLANO 친구들과 실시간 대화',
         snsTrans: '🌐 번역 ON', snsInvite: '🔗 초대', snsCall: '📹 통화', snsPh: '친구에게 SNS 메시지 보내기...', snsSend: '전송',

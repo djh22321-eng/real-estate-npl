@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=51">
+<link rel="stylesheet" href="/ai/app.css?v=52">
 </head>
 <body>
 <div class="app" id="app">
@@ -73,7 +73,7 @@
     </div>
 
     <div class="rail-biz">
-      <button class="biz-pass" id="btnPass"><span>👑</span><b>라노 패스 · 친구초대</b><em>무료권+구독</em></button>
+      <button class="biz-pass" id="btnPass"><span>👑</span><b>라노원 패스 · 친구초대</b><em>무료권+구독</em></button>
       <button class="biz-credit" id="btnCredit"><span>🎟️</span><b>쿠폰·크레딧 지갑</b><em id="crRailMini">0</em></button>
       <button class="biz-b2b" id="btnB2b"><span>🏢</span><b>단체·기업 전용 AI 분양</b></button>
       <button class="biz-b2b" id="btnJobs" style="margin-top:6px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#6ee7b7;color:#065f46"><span>💼</span><b>AI 일자리·채용 허브</b></button>
@@ -150,7 +150,7 @@
         <button data-act="archive">🔒 대화·사진 영구 보존 (월 990원)</button>
         <button data-act="callsns">📹 영상·음성통화 SNS</button>
         <button data-act="credit">🎟️ 쿠폰·크레딧 지갑</button>
-        <button data-act="pass">👑 라노 패스 · 친구초대</button>
+        <button data-act="pass">👑 라노원 패스 · 친구초대</button>
         <button data-act="profile">👤 내 정보</button>
         <button data-act="memo">🧠 기억한 것</button>
         <button data-act="install">📲 앱 설치</button>
@@ -407,6 +407,7 @@
 <!-- ────────── 설치 안내 ────────── -->
 <div class="sheet" id="sheetInstall" hidden>
   <div class="sheet-card">
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>앱 설치</i></div>
     <h2>📲 라노 AI 앱으로 설치</h2>
     <!-- 🎨 설치 후 홈 화면에 생길 실제 앱 아이콘 미리보기 (테마에서 고른 로고 연동) -->
     <div class="inst-app">
@@ -544,6 +545,9 @@
       <button type="button" data-preset="invest">📈 투자·부동산</button>
       <button type="button" data-preset="biz">🏢 기업·단체용</button>
     </div>
+    <div class="cust-search">
+      <input id="custSearch" type="search" placeholder="🔍 원하는 툴·기능 이름 검색" autocomplete="off" aria-label="툴 검색">
+    </div>
     <div class="cust-list" id="custList"></div>
     <div class="sheet-btns">
       <button type="button" class="primary" id="custDone">저장하고 닫기</button>
@@ -671,19 +675,20 @@
   </div>
 </div>
 
-<!-- ────────── 👑 DH 패스 · 친구초대 · B2B 분양 ────────── -->
+<!-- ────────── 👑 라노원 패스 · 친구초대 · B2B 분양 ────────── -->
 <div class="sheet" id="sheetPass" hidden>
   <div class="sheet-card">
-    <h2 id="passTitle">👑 DH 패스 & 친구 초대</h2>
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>라노원 패스</i></div>
+    <h2 id="passTitle">👑 라노원 패스 & 친구 초대</h2>
     <p class="sheet-sub" id="passSub">친구에게 내 맞춤 툴 링크를 공유하면 양쪽 모두 무료 AI 이용권이 열립니다!</p>
     <div class="pass-cards">
       <div class="pass-box">
         <b>🎁 무료 공유 리워드 (무자본 바이럴)</b>
         <p>내가 고른 맞춤 툴 구성을 친구에게 공유하면, 친구가 열 때마다 <b>심층 사주·권리분석·VIP 타점 1회 무료</b>!</p>
-        <button type="button" class="primary sm" id="passShareBtn">🔗 내 맞춤 DH 링크 공유하기</button>
+        <button type="button" class="primary sm" id="passShareBtn">🔗 내 맞춤 라노원 링크 공유하기</button>
       </div>
       <div class="pass-box">
-        <b>👑 DH 글로벌 패스 (월 9,900원 / $9.90)</b>
+        <b>👑 라노원 글로벌 패스 (월 9,900원 / $9.90)</b>
         <p>사주·부동산·코인/주식 실시간 타점·영상/노래 제작 무제한 이용</p>
         <button type="button" class="ghost sm" id="passSubBtn">💳 구독 신청 문의하기</button>
       </div>
@@ -697,44 +702,46 @@
   </div>
 </div>
 
-<!-- ────────── 🎟️ 쿠폰·크레딧 지갑 (2026-12-15 · 일일 무료 한도 → 이용권 → 월정액) ────────── -->
+<!-- ────────── 🎟️ 쿠폰·크레딧 지갑 (2026-12-15 초간단 — 이용권 → 원클릭 충전/패스 → 코드 적립) ────────── -->
 <div class="sheet" id="sheetCredit" hidden role="dialog" aria-modal="true" aria-label="쿠폰·크레딧 지갑">
-  <div class="sheet-card" style="max-width:min(560px,100%)">
+  <div class="sheet-card cr-simple" style="max-width:min(460px,100%)">
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>이용권 지갑</i></div>
     <h2><span data-no-i18n>🎟️</span> 쿠폰·크레딧 지갑</h2>
-    <p class="sheet-sub">오늘의 무료 사용량을 넘기면 미리 충전한 LLANO One 이용권으로 바로 이어서 쓰고, 더 많이 쓰실 때는 월 9,900원 토탈 패스로 바꾸시면 됩니다.</p>
 
-    <div class="cr-plan" id="crPlanBox">
-      <div class="cr-plan-hd"><b id="crPlanName">무료 회원</b><span id="crPlanNote">오늘 무료 사용량</span></div>
-      <div class="cr-bar">
-        <div class="cr-bar-row"><span><span data-no-i18n>🤖</span> AI 질문</span><em id="crAiTx">0 / 10</em></div>
-        <div class="cr-track"><i id="crAiBar"></i></div>
-      </div>
-      <div class="cr-bar">
-        <div class="cr-bar-row"><span><span data-no-i18n>🏛️</span> 공공 조회</span><em id="crGovTx">0 / 3</em></div>
-        <div class="cr-track"><i id="crGovBar"></i></div>
-      </div>
-    </div>
-
-    <div class="cr-credit">
-      <div><em>충전된 이용권</em><b><span id="crCredit">0</span></b></div>
+    <!-- ① 핵심 — 내 이용권 -->
+    <div class="cr-credit" id="crCreditBox">
+      <div><em>내 이용권</em><b><span id="crCredit">0</span><small>매</small></b></div>
       <span class="cr-credit-note" id="crCreditNote">가입 축하 이용권 5매가 들어 있습니다.</span>
     </div>
 
-    <div class="cr-form">
-      <label class="fld"><span>이용권 코드</span><input id="crCode" placeholder="LO-XXXX-XXXX-XXXX" maxlength="32" autocomplete="off" inputmode="text"></label>
+    <!-- ② 오늘 무료 사용량 — 한 줄 -->
+    <div class="cr-one" id="crPlanBox">
+      <b id="crPlanName">무료 회원</b>
+      <span class="cr-one-free">오늘 무료</span>
+      <em><span data-no-i18n>🤖</span> AI <i id="crAiTx">0 / 10</i></em>
+      <em><span data-no-i18n>🏛️</span> 공공 <i id="crGovTx">0 / 3</i></em>
+    </div>
+
+    <!-- ③ 원클릭 — 충전 / 무제한 패스 -->
+    <div class="cr-quick">
+      <button type="button" class="cr-btn charge" id="crChargeBtn">🎟️ 이용권 충전</button>
+      <button type="button" class="cr-btn pass" id="crPassBtn">👑 월 9,900원 무제한</button>
+    </div>
+
+    <!-- ④ 코드 입력 — 한 줄 -->
+    <div class="cr-code-row">
+      <input id="crCode" placeholder="LO-XXXX-XXXX-XXXX" maxlength="32" autocomplete="off" inputmode="text">
       <button type="button" class="primary" id="crRedeem">적립</button>
     </div>
     <p class="sns-note cr-msg" id="crMsg" hidden></p>
 
-    <div class="cr-pass">
-      <b><span data-no-i18n>👑</span> 월 9,900원 토탈 패스</b>
-      <em>AI 질문·공공 데이터 조회·27개국 번역 무제한</em>
-      <button type="button" class="ghost" id="crPassBtn">패스 안내 보기</button>
-    </div>
-
-    <p class="cr-id">내 지갑 ID <code id="crUid">—</code> <button type="button" id="crCopy">복사</button></p>
-    <p class="cr-foot" id="crFoot">본 이용권·크레딧은 타인 양도 및 현금 환급이 불가하며(전자상거래법상 미사용 구매 청약철회는 원 결제수단 취소로만 처리), 해외 결제는 정식 PG 연동으로 처리됩니다.</p>
-    <p class="cr-warn"><span data-no-i18n>⚠️</span> 이용권은 현금성 충전금이 아니라 AI·공공데이터 조회 이용권입니다. 결제는 아직 열려 있지 않아, 지금은 코드로 받은 이용권만 쓸 수 있습니다.</p>
+    <details class="cr-more">
+      <summary>▾ 이용 안내 · 내 지갑 ID</summary>
+      <p class="cr-id">내 지갑 ID <code id="crUid">—</code> <button type="button" id="crCopy">복사</button></p>
+      <p class="cr-line">월 9,900원 토탈 패스로 바꾸면 AI 질문·공공데이터 조회·27개국 번역이 무제한입니다.</p>
+      <p class="cr-foot" id="crFoot">본 이용권·크레딧은 타인 양도 및 현금 환급이 불가하며(전자상거래법상 미사용 구매 청약철회는 원 결제수단 취소로만 처리), 해외 결제는 정식 PG 연동으로 처리됩니다.</p>
+      <p class="cr-warn"><span data-no-i18n>⚠️</span> 이용권은 현금성 충전금이 아니라 AI·공공데이터 조회 이용권입니다. 결제는 아직 열려 있지 않아, 지금은 코드로 받은 이용권만 쓸 수 있습니다.</p>
+    </details>
 
     <div class="sheet-btns"><button type="button" class="ghost" id="crClose">닫기</button></div>
   </div>
@@ -776,6 +783,7 @@
 <!-- 💼 AI 일자리·채용 허브 (구인·구직 & 5대 일자리 아이디어) 시트 -->
 <div class="sheet" id="sheetJobs" hidden role="dialog" aria-modal="true" aria-label="AI 일자리·채용 허브">
   <div class="sheet-card" style="max-width:min(540px,100%)">
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>일자리 허브</i></div>
     <h2>💼 LLANO One 일자리·채용 허브</h2>
     <p class="sheet-sub">AI가 사람을 대체하는 것이 아니라, 24시간 영업·상담·마케팅을 뛰어 <b>수많은 사람들의 직업과 채용을 만들어 내는</b> 구인·구직 허브입니다.</p>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">
@@ -811,6 +819,7 @@
 <!-- 🏢 단체·기업·체인점 전용 맞춤 앱 분양 및 유료 기능 주문 시트 -->
 <div class="sheet" id="sheetB2b" hidden role="dialog" aria-modal="true" aria-label="단체·기업 전용 AI 분양">
   <div class="sheet-card" style="max-width:min(540px,100%)">
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>B2B 분양</i></div>
     <h2>🏢 단체·모임·기업·체인점 맞춤 AI 앱 분양</h2>
     <p class="sheet-sub">용도에 맞춰 필요한 기능만 쏙쏙 골라 <b>우리 단체·회사만의 전용 AI 어플</b>을 분양받으세요. (신청 즉시 전용 링크 생성)</p>
     
@@ -870,6 +879,7 @@
 
 <div class="sheet" id="sheetGeo" hidden>
   <div class="sheet-card geo-sheet">
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>위성 뷰 카드</i></div>
     <h2>🛰️ 위성 뷰 카드 보내기</h2>
     <p class="sheet-sub">🔒 내 휴대폰 위치(GPS)는 묻지도 쓰지도 않습니다. 찾아서 고른 장소만 보냅니다.</p>
     <div class="geo-quick">
