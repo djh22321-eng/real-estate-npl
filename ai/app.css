@@ -1654,3 +1654,31 @@ body[data-rail-theme="night"] .rail .tool span{background:linear-gradient(135deg
 body[data-theme="dark"] .topbar .icon-btn.menu-btn,body[data-theme="dark"] .topbar #btnMore.icon-btn,
 body[data-rail-theme="night"] .topbar .icon-btn.menu-btn,body[data-rail-theme="night"] .topbar #btnMore.icon-btn{
   color:#eafff6!important;background:#0e2a22!important;border-color:#2a8f6d!important;box-shadow:none}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-15 — 상단 📞·📹 버튼을 고급스러운 아이콘 버튼으로 (지시 #70695)
+     · 흐릿한 이모지 → 선명한 인라인 SVG(전화기·비디오)
+     · 순백·연민트 유리 바탕 + 진한 에메랄드 테두리/아이콘, 누르면 에메랄드 그라데이션
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar .call-chip.ico,.topbar .call-chip.vcall.ico{
+  width:36px;height:36px;min-width:36px;padding:0;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#ffffff,#eefaf4)!important;
+  border:1.5px solid #a7e6cd!important;color:#047857!important;
+  box-shadow:0 2px 8px -4px rgba(4,120,87,.55);font-size:0!important;line-height:0;
+  transition:.15s}
+.topbar .call-chip.ico svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar .call-chip.ico:hover{background:linear-gradient(135deg,#10b981,#059669)!important;
+  border-color:#047857!important;color:#ffffff!important;transform:translateY(-1px);
+  box-shadow:0 8px 18px -8px rgba(4,120,87,.9)}
+.topbar .call-chip.ico:active{transform:none;background:linear-gradient(135deg,#059669,#047857)!important;color:#fff!important}
+.topbar #btnTopVoice.ico{color:#0e7490!important;border-color:#a8ddec!important}
+.topbar #btnTopVoice.ico:hover{background:linear-gradient(135deg,#22b8d6,#0891b2)!important;border-color:#0e7490!important;color:#fff!important}
+body[data-theme="dark"] .topbar .call-chip.ico{background:linear-gradient(180deg,#0e2a22,#0a1f19)!important;
+  border-color:#2a8f6d!important;color:#8ef3c6!important}
+body[data-theme="dark"] .topbar #btnTopVoice.ico{color:#7fd8ef!important;border-color:#24728a!important}
+@media (max-width:560px){
+  .topbar .call-chip.ico,.topbar .call-chip.vcall.ico{width:34px;height:34px;min-width:34px}
+  .topbar .call-chip.ico svg{width:18px;height:18px}
+}
