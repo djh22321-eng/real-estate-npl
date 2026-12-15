@@ -86,6 +86,16 @@ a:hover{text-decoration:underline}
 .rail-link em{font-style:normal;margin-left:auto;font-size:11px;color:#fff;background:var(--brand2);border-radius:20px;padding:1px 7px}
 .rail-link:hover{background:#f2f8f5;color:var(--ink)}
 .rail-foot{margin-top:auto;font-size:11px;color:var(--ink3)}
+body[data-theme="meadow"] .rail{background:#eef9f3;border-right-color:#cbe9d8}
+body[data-theme="sky"] .rail{background:#eff6ff;border-right-color:#bfdbfe}
+body[data-theme="white"] .rail{background:#ffffff;border-right-color:#e2e8f0}
+body[data-theme="bloom"] .rail{background:#fff1f2;border-right-color:#fecdd3}
+body[data-theme="dark"] .rail{background:#0f172a;border-right-color:#1e293b;color:#f8fafc}
+body[data-theme="dark"] .rail .brand-sub,body[data-theme="dark"] .rail .rail-link,body[data-theme="dark"] .rail .rail-foot{color:#e2e8f0}
+body[data-theme="dark"] .rail .tool,body[data-theme="dark"] .rail .rail-cust,body[data-theme="dark"] .rail .lang-toggle{background:#1e293b;border-color:#334155;color:#f8fafc!important}
+body[data-theme="dark"] .rail .tool b{color:#ffffff}
+body[data-theme="dark"] .rail .tool i{color:#cbd5e1}
+body[data-theme="dark"] .rail .rail-sites a{background:#1e293b;border-color:#17c07f;color:#ffffff!important}
 .rail-sites{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:6px}
 .rail-sites a{display:flex;align-items:center;justify-content:center;padding:6px 6px;border-radius:8px;border:1.5px solid #0f6b4f;background:#ffffff;color:#111111!important;font-size:11.5px;font-weight:800;text-decoration:none;transition:background .15s}
 .rail-sites a:hover{background:#e8f6ef;color:#0f6b4f!important}

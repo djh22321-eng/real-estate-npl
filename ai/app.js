@@ -2351,11 +2351,13 @@
 
     /* 바탕색(테마) 변경 (서버 부하 0 · 폰 저장) */
     var LLANO_LS_THEME = 'llano.theme.v1';
+    var THEME_NAMES = { meadow: '초원', sky: '하늘', white: '순백', bloom: '살구', dark: '다크' };
     function applyTheme(th) {
       var v = th || 'meadow';
       document.body.setAttribute('data-theme', v);
       try { localStorage.setItem(LLANO_LS_THEME, v); } catch (e) {}
       $$('#themeGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-theme') === v); });
+      if ($('#btnTheme')) $('#btnTheme').textContent = '🎨 바탕 · ' + (THEME_NAMES[v] || v);
     }
     if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); $('#sheetTheme').hidden = false; });
     if ($('#themeDone')) $('#themeDone').addEventListener('click', function () { $('#sheetTheme').hidden = true; });
