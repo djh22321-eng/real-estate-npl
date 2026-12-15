@@ -4,11 +4,11 @@
    · 대화·사주·시세(다른 도메인 API)는 절대 캐시하지 않습니다.
    · 새 버전을 올리면 VERSION 을 올려 주세요.
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v100-campick4';
+const VERSION = 'llano-ai-v101-campick5';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=49',
+  '/ai/app.css?v=50',
   '/ai/app.js?v=80',
   '/ai/i18n27.js?v=12',
   '/ai/i18n27_wallet.js?v=1',
