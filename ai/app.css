@@ -916,7 +916,7 @@ body[data-theme="prairie"] .thread,
 body[data-theme="prairie"] .sns-msgs,
 body[data-sns-theme="prairie"] .thread,
 body[data-sns-theme="prairie"] .sns-msgs{
-  background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.42) 100%),url("/ai/bg-prairie.jpg?v=20261215mongolia")!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.36) 100%),url("/ai/bg-prairie.jpg?v=20261215mongolia")!important;
   background-size:cover!important;
   background-position:center 62%!important;
   background-repeat:no-repeat!important;
