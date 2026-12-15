@@ -2349,24 +2349,54 @@
       if (a === 'pass')      b.addEventListener('click', function () { $('#moreMenu').hidden = true; openPassSheet(); });
     });
 
-    /* 바탕색(테마) 변경 (서버 부하 0 · 폰 저장) */
+    /* 바탕색(테마) 분리 변경: AI 비서 · 좌측 메뉴판 · SNS 톡 (서버 부하 0 · 폰 저장) */
     var LLANO_LS_THEME = 'llano.theme.v1';
-    var THEME_NAMES = { meadow: '초원', sky: '하늘', white: '순백', bloom: '살구', dark: '다크' };
-    function applyTheme(th) {
-      var v = th || 'meadow';
-      document.body.setAttribute('data-theme', v);
-      try { localStorage.setItem(LLANO_LS_THEME, v); } catch (e) {}
+    var LLANO_LS_RAIL  = 'llano.theme.rail.v1';
+    var LLANO_LS_SNS   = 'llano.theme.sns.v1';
+    var THEME_NAMES = { meadow: '초원', sky: '하늘', white: '순백', bloom: '블룸', dark: '다크' };
+    var activeThemeTarget = 'ai';
+    var curThemes = { ai: 'meadow', rail: 'white', sns: 'sky' };
+    try {
+      curThemes.ai   = localStorage.getItem(LLANO_LS_THEME) || 'meadow';
+      curThemes.rail = localStorage.getItem(LLANO_LS_RAIL)  || 'white';
+      curThemes.sns  = localStorage.getItem(LLANO_LS_SNS)   || 'sky';
+    } catch (e) {}
+
+    function renderThemeSheet() {
+      $$('#themeTargets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-target') === activeThemeTarget); });
+      var v = curThemes[activeThemeTarget] || 'meadow';
       $$('#themeGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-theme') === v); });
-      if ($('#btnTheme')) $('#btnTheme').textContent = '🎨 바탕 · ' + (THEME_NAMES[v] || v);
     }
-    if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); $('#sheetTheme').hidden = false; });
+    function applyThemeAll() {
+      document.body.setAttribute('data-theme', curThemes.ai);
+      document.body.setAttribute('data-rail-theme', curThemes.rail);
+      document.body.setAttribute('data-sns-theme', curThemes.sns);
+      try {
+        localStorage.setItem(LLANO_LS_THEME, curThemes.ai);
+        localStorage.setItem(LLANO_LS_RAIL,  curThemes.rail);
+        localStorage.setItem(LLANO_LS_SNS,   curThemes.sns);
+      } catch (e) {}
+      if ($('#btnTheme')) $('#btnTheme').textContent = '🎨 바탕 · ' + (THEME_NAMES[curThemes.rail] || curThemes.rail);
+      renderThemeSheet();
+    }
+    if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); renderThemeSheet(); $('#sheetTheme').hidden = false; });
     if ($('#themeDone')) $('#themeDone').addEventListener('click', function () { $('#sheetTheme').hidden = true; });
-    $$('#themeGrid button').forEach(function (b) {
-      b.addEventListener('click', function () { applyTheme(b.getAttribute('data-theme')); toast('바탕색을 변경했어요'); });
+    $$('#themeTargets button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        activeThemeTarget = b.getAttribute('data-target') || 'ai';
+        renderThemeSheet();
+      });
     });
-    var savedTheme = 'meadow';
-    try { savedTheme = localStorage.getItem(LLANO_LS_THEME) || 'meadow'; } catch (e) {}
-    applyTheme(savedTheme);
+    $$('#themeGrid button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var val = b.getAttribute('data-theme') || 'meadow';
+        curThemes[activeThemeTarget] = val;
+        applyThemeAll();
+        var nm = activeThemeTarget === 'rail' ? '메뉴판' : (activeThemeTarget === 'sns' ? 'SNS 톡' : 'AI 비서');
+        toast(nm + ' 바탕색을 변경했어요');
+      });
+    });
+    applyThemeAll();
 
     var UI_STRINGS = {
       ko: {
