@@ -1155,3 +1155,13 @@ html[dir="rtl"] .rail-foot,html[dir="rtl"] .sns-room-head,html[dir="rtl"] .top-a
 body[data-theme="prairie"] .welcome .hero-slogan{background:rgba(255,255,255,.74)!important;border:1px solid rgba(255,255,255,.8);
   border-radius:999px;padding:7px 18px;box-shadow:0 10px 26px -16px rgba(6,52,36,.55);backdrop-filter:blur(4px)}
 body[data-theme="prairie"] .hero-note{background:rgba(255,255,255,.6);border-radius:12px;padding:5px 12px;max-width:640px}
+
+/* 2026-12-15 — 모바일 390px에서 4대 카드가 넘치지 않게(칸 안에서 줄바꿈) */
+.hero-grid.slim{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero-slim{min-width:0}
+.hero-slim b{white-space:normal;text-align:center;line-height:1.16;overflow-wrap:anywhere;text-overflow:clip}
+@media (max-width:420px){
+  .hero-grid.slim{gap:5px}
+  .hero-slim{padding:7px 3px 6px;border-radius:11px}
+  .hero-slim b{font-size:10px}
+}

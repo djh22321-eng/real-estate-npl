@@ -2414,7 +2414,7 @@
     var LLANO_LS_SNS   = 'llano.theme.sns.v1';
     var THEME_NAMES = { prairie: '라노 대초원', meadow: '초원', sky: '하늘', white: '순백', bloom: '블룸', dark: '다크' };
     var activeThemeTarget = 'ai';
-    var curThemes = { ai: 'meadow', rail: 'white', sns: 'sky' };
+    var curThemes = { ai: 'prairie', rail: 'white', sns: 'sky' };
     try {
       curThemes.ai   = localStorage.getItem(LLANO_LS_THEME) || 'meadow';
       curThemes.rail = localStorage.getItem(LLANO_LS_RAIL)  || 'white';
@@ -4255,7 +4255,7 @@
       var priceMap = { call: 20000, sns: 20000, bot: 30000, pay: 30000, admin: 30000 };
       var sum = base;
       cbs.forEach(function (cb) { if (cb.checked && priceMap[cb.value]) sum += priceMap[cb.value]; });
-      if ($('#b2bPrice')) $('#b2bPrice').textContent = '월 ' + sum.toLocaleString() + '원';
+      if ($('#b2bPrice')) $('#b2bPrice').textContent = t1('월 {n}원', { n: sum.toLocaleString() });
       return sum;
     }
     if ($('#btnB2b')) $('#btnB2b').addEventListener('click', function () { closeRail(); $('#sheetB2b').hidden = false; calcB2bPrice(); });

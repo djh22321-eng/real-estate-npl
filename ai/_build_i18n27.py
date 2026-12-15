@@ -95,6 +95,7 @@ FIX = {
 }
 FIX['TOTAL AI SNS · 라노 원'] = {l: 'TOTAL AI SNS · LLANO One' for l in LANGS if l != 'ko'}
 FIX['라노마켓 쇼핑'] = {'en':'Shop at LLANO Market','ja':'LLANOマーケットで買い物','zh':'LLANO 商城购物','zh-TW':'LLANO 商城購物','es':'Comprar en LLANO Market','pt':'Comprar na LLANO Market','fr':'Acheter sur LLANO Market','de':'Bei LLANO Market einkaufen','it':'Acquista su LLANO Market','nl':'Shoppen bij LLANO Market','pl':'Zakupy w LLANO Market','ru':'Покупки в LLANO Market','tr':'LLANO Market’te alışveriş','ar':'التسوق في LLANO Market','hi':'LLANO Market पर खरीदें','bn':'LLANO Market-এ কেনাকাটা','ur':'LLANO Market پر خریداری','th':'ช้อปที่ LLANO Market','vi':'Mua sắm tại LLANO Market','id':'Belanja di LLANO Market','ms':'Beli-belah di LLANO Market','tl':'Mamili sa LLANO Market','km':'ទិញទំនិញនៅ LLANO Market','mn':'LLANO Market-аас худалдан авах','kk':'LLANO Market-тен сатып алу','uz':'LLANO Market’da xarid'}
+FIX['월 {n}원'] = {'en':'₩{n} / mo','ja':'月 {n}ウォン','zh':'每月 {n} 韩元','zh-TW':'每月 {n} 韓元','es':'₩{n} / mes','pt':'₩{n} / mês','fr':'₩{n} / mois','de':'₩{n} / Monat','it':'₩{n} / mese','nl':'₩{n} / mnd','pl':'₩{n} / mies.','ru':'₩{n} / мес','tr':'ayda ₩{n}','ar':'{n} وون شهريًا','hi':'₩{n} / माह','bn':'₩{n} / মাস','ur':'₩{n} / ماہ','th':'₩{n} / เดือน','vi':'₩{n} / tháng','id':'₩{n} / bln','ms':'₩{n} / bln','tl':'₩{n} / buwan','km':'₩{n} / ខែ','mn':'₩{n} / сар','kk':'₩{n} / ай','uz':'₩{n} / oy'}
 FIX['명운사주'] = {l: 'Myeongun Saju' for l in LANGS if l != 'ko'}
 for _k, _v in FIX.items():
     if _k in data:
