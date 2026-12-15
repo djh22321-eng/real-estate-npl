@@ -53,7 +53,7 @@
         if (s) return s.length > 22 ? s.slice(0, 22) + '…' : s;
       }
     }
-    return '새 대화 챕터';
+    return (typeof t1 === 'function' ? t1('새 대화 챕터') : '새 대화 챕터');
   }
   function saveCurrentChapter() {
     if (!S.thread.length) { renderChapters(); return; }
@@ -101,12 +101,12 @@
       var row = el('div', 'chap-row');
       var b = el('button', 'chap-btn' + (c.id === S.activeChapId ? ' on' : ''));
       b.type = 'button';
-      b.textContent = c.title || '대화 챕터';
+      b.textContent = c.title || (typeof t1 === 'function' ? t1('대화 챕터') : '대화 챕터');
       b.title = c.title || '';
       b.addEventListener('click', function () { openChapter(c.id); });
       var d = el('button', 'chap-del', '×');
       d.type = 'button';
-      d.title = '이 챕터 삭제';
+      d.title = (typeof t1 === 'function' ? t1('이 챕터 삭제') : '이 챕터 삭제');
       d.addEventListener('click', function (e) { e.stopPropagation(); deleteChapter(c.id); });
       row.appendChild(b); row.appendChild(d);
       list.appendChild(row);
@@ -361,6 +361,7 @@
     if (c.type === 'web') return cardWeb(c);
     if (c.type === 'video') return cardVideo(c);
     if (c.type === 'song') return cardSong(c);
+    if (c.type === 'gov') return cardGov(c);
     if (c.type === 'loading') return el('div', 'card', '<div class="card-h"><b>⏳ ' + esc(c.title || '만드는 중') + '</b></div><p class="art-sub">' + esc(c.sub || '') + '</p>');
     return null;
   }
@@ -465,6 +466,53 @@
     foot.appendChild(a);
     box.appendChild(foot);
     box.appendChild(el('p', 'card-cta-note', '권리분석 리포트 · 필수서류 5종 · 발급 즉시 PDF'));
+    return box;
+  }
+
+  /* 🏛️ 2026-12-15 — 공공데이터(건축물대장·공시지가·실거래·사업자) 표 카드 */
+  function cardGov(c) {
+    var box = el('div', 'card');
+    var title = c.title || '공공데이터 조회';
+    box.appendChild(el('div', 'card-h', '<b>🏛️ ' + esc(title) + '</b><span class="tag">' + esc(c.pending ? '확인 대기' : '정부 공개데이터') + '</span>'));
+    var addr = c.road || c.jibun || c.addr || '';
+    if (addr) box.appendChild(el('div', 'art-sub', esc(addr)));
+    if (c.rows && c.rows.length) {
+      var tb = el('div', 'gov-rows');
+      c.rows.forEach(function (r) {
+        var row = el('div', 'gov-row');
+        row.appendChild(el('span', '', esc(r.k)));
+        row.appendChild(el('b', '', esc(r.v)));
+        tb.appendChild(row);
+      });
+      box.appendChild(tb);
+    }
+    var t = c.trades || null;
+    if (t) {
+      var tags = el('div', 'saju-meta');
+      if (t.apt) tags.appendChild(el('span', 'pill-tag', '아파트 ' + t.apt + '건'));
+      if (t.rh) tags.appendChild(el('span', 'pill-tag', '연립 ' + t.rh + '건'));
+      if (t.offi) tags.appendChild(el('span', 'pill-tag', '오피스텔 ' + t.offi + '건'));
+      if (t.land) tags.appendChild(el('span', 'pill-tag', '토지 ' + t.land + '건'));
+      if (t.nrg) tags.appendChild(el('span', 'pill-tag', '상업업무용 ' + t.nrg + '건'));
+      if (tags.children.length) box.appendChild(tags);
+    }
+    if (c.appraisal && c.appraisal.total) {
+      box.appendChild(el('p', 'art-sub', '추정 감정가 ' + man(c.appraisal.total) + '원' +
+        (c.appraisal.perPyeong ? ' · 평당 ' + won(Math.round(c.appraisal.perPyeong / 10000)) + '만원' : '') +
+        ' · 신뢰도 ' + (c.appraisal.confidence || '—')));
+    }
+    if (c.recent && c.recent.length) {
+      var ul = el('ul', 'est-lines');
+      c.recent.forEach(function (x) {
+        var a = Number(x.amount) || 0;
+        var py = x.area ? Math.round((x.area / 3.305785) * 10) / 10 : 0;
+        ul.appendChild(el('li', '', esc(x.kind + ' · ' + (x.name || '') + ' · ' +
+          (x.area ? x.area + '㎡(' + py + '평) · ' : '') + man(a) + '원 · ' + x.ymd)));
+      });
+      box.appendChild(ul);
+    }
+    if (c.deed && c.deed.text) box.appendChild(el('p', 'art-sub', '📜 ' + esc(c.deed.text)));
+    if (c.notice) box.appendChild(el('p', 'art-sub', '⚠ ' + esc(c.notice)));
     return box;
   }
 
@@ -1619,6 +1667,20 @@
       return;
     }
     if (t === 'make') { $('#sheetPlus').hidden = false; return; }
+    /* 🏛️ 2026-12-15 — 공공데이터·정부조회: 말로 주소/사업자번호를 대면 바로 표로 */
+    if (t === 'gov') {
+      if (!S.thread.length || threadEl.querySelector('.welcome')) {
+        threadEl.innerHTML = ''; threadEl.classList.remove('centered');
+      }
+      var gvm = {
+        role: 'ai',
+        text: '🏛️ 공공데이터 · 정부조회를 열었습니다.\n· 건축물대장 — 용도·연면적·층·사용승인일·건폐율\n· 실거래가 — 아파트·연립·오피스텔·토지·상업업무용\n· 공시지가·토지 — 지목·면적·용도지역·㎡당 가격\n· 국세청 사업자 — 계속·휴업·폐업 상태\n주소나 사업자번호를 그대로 말하시면 즉시 조회해 표로 보여 드립니다.',
+        at: nowHM(),
+        chips: ['서울 강남구 역삼동 736 건축물대장', '경기 고양시 일산동 공시지가', '부산 해운대구 우동 실거래가', '사업자번호 370-92-01975 상태']
+      };
+      pushMsg(gvm); threadEl.appendChild(buildMsg(gvm)); S.chips = gvm.chips; renderQuickbar(); scrollBottom();
+      return;
+    }
   }
 
   /* ── 시트 열고 닫기 ───────────────────────────────────── */
@@ -2311,13 +2373,14 @@
       { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',           sub: '27개국 · 사업도구' },
       { id: 'video',   icon: '🎬', name: '영상 제작',               sub: '쇼츠·스토리보드 원클릭' },
       { id: 'music',   icon: '🎵', name: '노래 제작',               sub: '가사·멜로디 원클릭' },
-      { id: 'build',   icon: '🏗️', name: 'AI 건축·인테리어 시뮬레이션', sub: '공사비·수익·사진 인테리어' }
+      { id: 'build',   icon: '🏗️', name: 'AI 건축·인테리어 시뮬레이션', sub: '공사비·수익·사진 인테리어' },
+      { id: 'gov',     icon: '🏛️', name: '공공데이터 · 정부조회',   sub: '건축물대장·실거래가·공시지가·사업자' }
     ];
     var PRESETS = {
-      all:      ['search','callsns','saju','estate','invest','market','atomy','video','music','make','build'],
-      personal: ['search','callsns','saju','market','video','music'],
-      invest:   ['search','estate','invest','callsns'],
-      biz:      ['search','callsns','atomy','market','video','make','build']
+      all:      ['search','callsns','saju','estate','gov','invest','market','atomy','video','music','make','build'],
+      personal: ['search','callsns','saju','market','video','music','gov'],
+      invest:   ['search','estate','gov','invest','callsns'],
+      biz:      ['search','callsns','atomy','market','video','make','build','gov']
     };
     var I18N = {
       ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
@@ -2834,6 +2897,11 @@
 
       /* SNS 방 이름·부제 (기본 시드 방은 사전 번역) */
       try { if (typeof snsLocalizeRooms === 'function') snsLocalizeRooms(); } catch (e) {}
+      /* 💬 저장된 대화 헤더 — 27개국 언어 (2026-12-15) */
+      try {
+        var chapHd = document.querySelector('#chapBox .chap-hd > span');
+        if (chapHd) chapHd.textContent = t1('💬 저장된 대화');
+      } catch (e) {}
       /* AI 비서 기존/현재 답변 말풍선도 선택한 언어로 즉시 번역 */
       try { translateAiThread(code); } catch (e) {}
       /* 첫 화면 다시 그리기 */
