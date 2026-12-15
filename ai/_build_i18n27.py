@@ -163,6 +163,7 @@ js.write('var LANGS = ' + json.dumps([
 js.write('var DICT = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 js.write(r'''
 var LS = 'llano.one.lang.v1';
+function SPACED(){ return ['ja','zh','zh-TW','th','km'].indexOf(cur) < 0; }
 var cur = 'ko';
 function langInfo(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].c === c) return LANGS[i]; return LANGS[0]; }
 function isLang(c) { return !!langInfo(c) && (c === 'ko' || LANGS.some(function (x) { return x.c === c; })); }
@@ -204,6 +205,19 @@ function apply(root) {
     var out = t(node.__ko.replace(/^\s+|\s+$/g, ''));
     var lead = (node.__ko.match(/^\s*/) || [''])[0];
     var tail = (node.__ko.match(/\s*$/) || [''])[0];
+    /* 한국어는 붙여 쓰지만 영어·유럽어는 <b> 경계에서 띄어 써야 합니다 (예: text + An → text An) */
+    if (SPACED()) {
+      var W = /[0-9A-Za-z\u00C0-\u024F\u0400-\u04FF\u0600-\u06FF\u0900-\u09FF]/;
+      var pv = node.previousSibling, nx = node.nextSibling;
+      if (pv && pv.nodeType === 3) {
+        var pt = pv.nodeValue.replace(/\s+$/, '');
+        if (pt && W.test(pt.slice(-1)) && W.test(out.charAt(0))) lead = ' ';
+      }
+      if (nx && nx.nodeType === 3) {
+        var nt = nx.nodeValue.replace(/^\s+/, '');
+        if (nt && W.test(nt.charAt(0)) && W.test(out.slice(-1))) tail = ' ';
+      }
+    }
     node.nodeValue = lead + out + tail;
   });
   var attrs = ['placeholder', 'title', 'aria-label', 'alt'];
