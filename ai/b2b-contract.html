@@ -53,6 +53,8 @@ a{color:var(--brand);text-decoration:none}
 }
 .top .mk{width:34px;height:34px;border-radius:50%;background:#fff;object-fit:contain;flex:0 0 auto;
   box-shadow:0 1px 3px rgba(15,35,28,.12)}
+.top .bkl{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit;border-radius:10px}
+.top .bkl:hover{opacity:.85}
 .top .tt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .top .tt b{font-size:15px;font-weight:900;letter-spacing:.01em;color:#047857;white-space:nowrap}
 .top .tt i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -209,8 +211,7 @@ textarea.inp{min-height:64px;resize:vertical;line-height:1.5;font-weight:600}
 @media (max-width:1079px){ body{padding-bottom:74px} }
 @media (max-width:560px){
   .top{padding:8px 10px;gap:8px}
-  .top .mk{width:30px;height:30px}
-  .top .tt b{font-size:13px}
+  .top .mk{width:30px;height:30px}  .top .tt b{font-size:13px}
   .top .tt i{font-size:9.5px}
   .langsw{padding:2px}
   .langsw button{padding:5px 7px;font-size:10.5px}
@@ -249,11 +250,13 @@ textarea.inp{min-height:64px;resize:vertical;line-height:1.5;font-weight:600}
 <body>
 
 <header class="top">
-  <img class="mk" src="logo-mark-white.png?v=20261215leaf" alt="LLANO One" width="34" height="34" decoding="async">
-  <span class="tt">
-    <b>LLANO One · B2B</b>
-    <i data-i18n="topSub">맞춤 분양 계약서 자동 생성</i>
-  </span>
+  <a class="bkl" href="/ai/" aria-label="LLANO One">
+    <img class="mk" src="logo-mark-white.png?v=20261215leaf" alt="LLANO One" width="34" height="34" decoding="async">
+    <span class="tt">
+      <b>LLANO One · B2B</b>
+      <i data-i18n="topSub">맞춤 분양 계약서 자동 생성</i>
+    </span>
+  </a>
   <span class="sp"></span>
   <div class="langsw" id="langsw" role="group" aria-label="Language">
     <button type="button" data-lang="ko" class="on">한국어</button>
@@ -709,8 +712,8 @@ I18N.ja = {
     terms: [{ m: 1, t: '1か月', d: '割引なし' }, { m: 6, t: '6か月', d: '月額5%割引' }, { m: 12, t: '12か月（前払）', d: '月額10%割引' }],
     specialChips: ['甲の内部承認手続により発効日を調整することができる。', '契約期間中1回に限り専用アプリ名を変更することができる。', '甲の要請により月1回の運用レポートを提供する。'],
   },
-  prov: '乙：株式会社ラノワン（ブランド ラノ · LLANO One）｜代表 林東鎬｜事業者登録番号 370-92-01975｜ソウル特別市江南区彦州路134ギル18、5階 - 加141号｜llano7295@naver.com',
-  provShort: { name: '株式会社ラノワン（ラノ · LLANO One）', bizno: '370-92-01975', ceo: '林東鎬', addr: 'ソウル特別市江南区彦州路134ギル18、5階 - 加141号', tel: 'llanoone.com', mail: 'llano7295@naver.com' },
+  prov: '乙：株式会社ラノワン（ブランド ラノ · LLANO One）｜代表 임동호｜事業者登録番号 370-92-01975｜ソウル特別市江南区彦州路134ギル18、5階 - 加141号｜llano7295@naver.com',
+  provShort: { name: '株式会社ラノワン（ラノ · LLANO One）', bizno: '370-92-01975', ceo: '임동호（イム・ドンホ）', addr: 'ソウル特別市江南区彦州路134ギル18、5階 - 加141号', tel: 'llanoone.com', mail: 'llano7295@naver.com' },
   tiers: [
     { max: 50, setup: 300000, unit: 3800 },
     { max: 300, setup: 800000, unit: 1600 },
