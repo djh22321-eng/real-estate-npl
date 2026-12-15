@@ -6627,7 +6627,10 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
 .one-todo .one-row{grid-template-columns:52px 1.5fr 82px 2fr}
 .one-row.h.four{grid-template-columns:52px 1.5fr 82px 2fr}
 .one-todo .c{text-align:center}
-.one-todo .m{font-size:11px;color:#475569;font-weight:700;line-height:1.4}
+.one-todo .one-row{align-items:start}
+.one-todo .one-row b,.one-todo .one-row i{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.45}
+.one-todo .one-row b.c{font-variant-numeric:tabular-nums;color:#0F6B4F}
+.one-todo .m{font-size:11px;color:#475569;font-weight:700;line-height:1.45}
 .one-st{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:900}
 .one-st.ok{background:#E7F8EF;color:#0F6B4F;border:1px solid #BFE7D5}
 .one-st.ing{background:#FFF6E5;color:#B45309;border:1px solid #F5D9A8}
@@ -6741,7 +6744,15 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
       <div class="one-hd"><b>🔴 P0 — 전 세계 오픈 전에 반드시</b><span>2026-12-15 점검 문서 기준 + 오늘 반영분</span></div>
       <div class="one-tbl one-todo">
         <div class="one-row h four"><b>#</b><b>항목</b><b>상태</b><b>다음 할 일</b></div>
-<tr><td class="c">P0-1</td><td><b>Cloudflare KV 무료 한도(쓰기 1,000/일)</b></td><td class="c"><span class="one-st ing">진행</span></td><td class="m">방어 최적화 적용 — 앱 열기 3→0회, 톡 1건 2→1회, 프레즌스 45초(실측 오늘 373/1,000). 한도 자체 확대는 D1 이관 또는 유료 플랜 결정 필요</td></tr><tr><td class="c">P0-2</td><td><b>R2 미연결 — 「영구 보존 월 990원」 이행 불가</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">결제 개시 전 R2 연결 필수(지금은 신청 접수만)</td></tr><tr><td class="c">P0-3</td><td><b>TURN 서버 없음 — 일부 네트워크 화상 실패</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">Cloudflare Calls TURN 또는 coturn 1대(월 $5~)</td></tr><tr><td class="c">P0-4</td><td><b>27개국 언어·번역의 실제 범위</b></td><td class="c"><span class="one-st ok">완료</span></td><td class="m">SNS 「번역 ON」 실제 번역(/ai/tr) 연결 · 화상 자동 동시통역 · 정책 문서 다국어는 남음</td></tr><tr><td class="c">P0-5</td><td><b>회원 전화번호·연락처 KV 평문</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">SNS·B2B·일자리 저장에 PII 암호화 적용 필요(키는 이미 있음)</td></tr><tr><td class="c">P0-6</td><td><b>신고·차단·모더레이션 없음</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">신고 버튼 → KV 신고함 → 관제실 처리(경고·숨김·차단)</td></tr><tr><td class="c">P0-7</td><td><b>봇·자동화 방어가 레이트리밋뿐</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">Turnstile(무료) 또는 번호 인증</td></tr><tr><td class="c">P0-8</td><td><b>계정 삭제·데이터 내보내기 없음</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">탈퇴 API + 30일 유예</td></tr><tr><td class="c">P0-9</td><td><b>이용약관 없음 · 개인정보처리방침 한국어만</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">약관·환불·청소년보호 정책(한·영·일) + 사업자 정보 표기</td></tr>
+        <div class="one-row four"><b class="c">P0-1</b><b>Cloudflare KV 무료 한도(쓰기 1,000/일)</b><span class="c"><span class="one-st ing">진행</span></span><i class="m">방어 최적화 적용 — 앱 열기 3→0회, 톡 1건 2→1회, 프레즌스 45초(실측 오늘 373/1,000). 한도 자체 확대는 D1 이관 또는 유료 플랜 결정 필요</i></div>
+        <div class="one-row four"><b class="c">P0-2</b><b>R2 미연결 — 「영구 보존 월 990원」 이행 불가</b><span class="c"><span class="one-st wait">대기</span></span><i class="m">결제 개시 전 R2 연결 필수(지금은 신청 접수만)</i></div>
+        <div class="one-row four"><b class="c">P0-3</b><b>TURN 서버 없음 — 일부 네트워크 화상 실패</b><span class="c"><span class="one-st wait">대기</span></span><i class="m">Cloudflare Calls TURN 또는 coturn 1대(월 $5~)</i></div>
+        <div class="one-row four"><b class="c">P0-4</b><b>27개국 언어·번역의 실제 범위</b><span class="c"><span class="one-st ok">완료</span></span><i class="m">SNS 「번역 ON」 실제 번역(/ai/tr) 연결 · 화상 자동 동시통역 · 정책 문서 다국어는 남음</i></div>
+        <div class="one-row four"><b class="c">P0-5</b><b>회원 전화번호·연락처 KV 평문</b><span class="c"><span class="one-st wait">대기</span></span><i class="m">SNS·B2B·일자리 저장에 PII 암호화 적용 필요(키는 이미 있음)</i></div>
+        <div class="one-row four"><b class="c">P0-6</b><b>신고·차단·모더레이션 없음</b><span class="c"><span class="one-st wait">대기</span></span><i class="m">신고 버튼 → KV 신고함 → 관제실 처리(경고·숨김·차단)</i></div>
+        <div class="one-row four"><b class="c">P0-7</b><b>봇·자동화 방어가 레이트리밋뿐</b><span class="c"><span class="one-st wait">대기</span></span><i class="m">Turnstile(무료) 또는 번호 인증</i></div>
+        <div class="one-row four"><b class="c">P0-8</b><b>계정 삭제·데이터 내보내기 없음</b><span class="c"><span class="one-st wait">대기</span></span><i class="m">탈퇴 API + 30일 유예</i></div>
+        <div class="one-row four"><b class="c">P0-9</b><b>이용약관 없음 · 개인정보처리방침 한국어만</b><span class="c"><span class="one-st wait">대기</span></span><i class="m">약관·환불·청소년보호 정책(한·영·일) + 사업자 정보 표기</i></div>
       </div>
       <div class="one-rows" style="border-top:1px solid #EEF3F8">
         <div class="one-r"><b>🟠 P1 — 오픈 직후 30일</b><i>레이트리밋 이중화 · KV 일관성 · WebSocket 시그널링 · SFU · 사용자별 AI/TTS 쿼터 · 오류 메시지 가리기 · /health 노출 · 캐시 정책 · KV 백업</i><em class="ing">9건</em></div>
