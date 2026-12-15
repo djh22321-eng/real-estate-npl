@@ -7,7 +7,7 @@
   'use strict';
 
   var API = 'https://llano-api.djh22321.workers.dev';
-  var LS = { profile: 'ai.profile.v2', thread: 'ai.thread.v2', memo: 'ai.memo.v2' };
+  var LS = { profile: 'ai.profile.v2', thread: 'ai.thread.v2', memo: 'ai.memo.v2', chapters: 'ai.chapters.v1', activeChap: 'ai.activeChap.v1' };
   var VOICES = {
     coral: { label: '여성 · 밝은', v: 'coral' },
     nova: { label: '여성 · 차분', v: 'nova' },
@@ -32,6 +32,8 @@
     profile: load(LS.profile, { nick: '', birth: null }),
     memo: load(LS.memo, []),
     thread: load(LS.thread, []),
+    chapters: load(LS.chapters, []),
+    activeChapId: load(LS.activeChap, ''),
     busy: false,
     lastReply: '',
     imgSize: '1024x1024',
@@ -41,6 +43,75 @@
   };
   if (!Array.isArray(S.memo)) S.memo = [];
   if (!Array.isArray(S.thread)) S.thread = [];
+  if (!Array.isArray(S.chapters)) S.chapters = [];
+  if (!S.activeChapId) { S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId); }
+
+  function chapTitleFromThread(arr) {
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].role === 'user' && arr[i].text) {
+        var s = String(arr[i].text).replace(/\s+/g, ' ').trim();
+        if (s) return s.length > 22 ? s.slice(0, 22) + '…' : s;
+      }
+    }
+    return '새 대화 챕터';
+  }
+  function saveCurrentChapter() {
+    if (!S.thread.length) { renderChapters(); return; }
+    var id = S.activeChapId || ('ch_' + Date.now());
+    S.activeChapId = id; save(LS.activeChap, id);
+    var title = chapTitleFromThread(S.thread);
+    var idx = -1;
+    for (var i = 0; i < S.chapters.length; i++) { if (S.chapters[i].id === id) { idx = i; break; } }
+    var item = { id: id, title: title, updatedAt: Date.now(), msgs: S.thread.slice(-120) };
+    if (idx >= 0) S.chapters.splice(idx, 1);
+    S.chapters.unshift(item);
+    if (S.chapters.length > 40) S.chapters = S.chapters.slice(0, 40);
+    save(LS.chapters, S.chapters);
+    renderChapters();
+  }
+  function openChapter(id) {
+    if (S.thread.length) saveCurrentChapter();
+    var found = null;
+    for (var i = 0; i < S.chapters.length; i++) { if (S.chapters[i].id === id) { found = S.chapters[i]; break; } }
+    if (!found) return;
+    S.activeChapId = found.id; save(LS.activeChap, S.activeChapId);
+    S.thread = Array.isArray(found.msgs) ? found.msgs.slice() : [];
+    save(LS.thread, S.thread);
+    S.chips = []; renderQuickbar(); renderThread(); renderChapters();
+    closeRail();
+    if (typeof switchMode === 'function') switchMode('ai');
+  }
+  function deleteChapter(id) {
+    S.chapters = S.chapters.filter(function (c) { return c.id !== id; });
+    save(LS.chapters, S.chapters);
+    if (S.activeChapId === id) {
+      S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId);
+      S.thread = []; save(LS.thread, S.thread); S.chips = []; renderQuickbar(); renderThread();
+    }
+    renderChapters();
+  }
+  function renderChapters() {
+    var box = $('#chapBox'), list = $('#chapList'), cnt = $('#chapCount');
+    if (!box || !list) return;
+    if (!S.chapters.length) { box.hidden = true; return; }
+    box.hidden = false;
+    if (cnt) cnt.textContent = String(S.chapters.length);
+    list.innerHTML = '';
+    S.chapters.forEach(function (c) {
+      var row = el('div', 'chap-row');
+      var b = el('button', 'chap-btn' + (c.id === S.activeChapId ? ' on' : ''));
+      b.type = 'button';
+      b.textContent = c.title || '대화 챕터';
+      b.title = c.title || '';
+      b.addEventListener('click', function () { openChapter(c.id); });
+      var d = el('button', 'chap-del', '×');
+      d.type = 'button';
+      d.title = '이 챕터 삭제';
+      d.addEventListener('click', function (e) { e.stopPropagation(); deleteChapter(c.id); });
+      row.appendChild(b); row.appendChild(d);
+      list.appendChild(row);
+    });
+  }
 
   var threadEl = $('#thread');
   var inputEl = $('#input');
@@ -160,6 +231,7 @@
     S.thread.push(copy);
     if (S.thread.length > 120) S.thread = S.thread.slice(-120);
     save(LS.thread, S.thread);
+    saveCurrentChapter();
   }
   function renderThread() {
     threadEl.innerHTML = '';
@@ -1688,8 +1760,10 @@
     });
   });
   function newChat() {
+    if (S.thread.length) saveCurrentChapter();
+    S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId);
     S.thread = []; save(LS.thread, S.thread); S.chips = [];
-    renderQuickbar(); renderThread();
+    renderQuickbar(); renderThread(); renderChapters();
     inputEl.focus();
   }
 
@@ -2190,6 +2264,8 @@
   if (window.innerWidth < 560) inputEl.placeholder = '무엇이든 시켜 주세요';
   updateWho();
   renderThread();
+  if (S.thread.length && !S.chapters.length) saveCurrentChapter();
+  else renderChapters();
   /* 저장해 둔 번호가 있으면 서버 기억을 조용히 불러옵니다(1초 로그인) */
   if (AUTH && AUTH.name && AUTH.phone) {
     var qp = $('#qlPhone'); if (qp) qp.value = AUTH.phone;

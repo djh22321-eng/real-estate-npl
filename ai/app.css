@@ -1191,3 +1191,13 @@ body[data-theme="prairie"] .hero-note{background:rgba(255,255,255,.6);border-rad
 /* 2026-12-15 — 모든 입력란(건축·인테리어·사주·검색)은 복사방지와 무관하게 항상 입력·선택 가능 */
 input,textarea,select,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;pointer-events:auto!important;touch-action:manipulation}
 #sheetBuild{z-index:1200}
+.chap-box{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.chap-hd{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--ink3);margin-bottom:5px;padding:0 2px}
+.chap-hd em{font-style:normal;background:var(--brand3);color:var(--brand);padding:1px 7px;border-radius:999px;font-size:11px}
+.chap-list{display:flex;flex-direction:column;gap:4px;max-height:142px;overflow-y:auto}
+.chap-row{display:flex;align-items:center;gap:4px}
+.chap-btn{flex:1;min-width:0;text-align:left;padding:6px 9px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chap-btn:hover{border-color:var(--brand2);background:#f6fbf8}
+.chap-btn.on{border-color:var(--brand);background:var(--brand3);color:var(--brand)}
+.chap-del{flex:none;width:24px;height:24px;border:none;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;border-radius:6px}
+.chap-del:hover{background:#fee2e2;color:#b91c1c}
