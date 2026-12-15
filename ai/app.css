@@ -2014,27 +2014,113 @@ body[data-rail-theme="vivid"] .rail{
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   2026-12-16 대표님 지시 — 상단 바(.topbar) 좌측을
-   '대표님이 주신 가로형 골드 Global Open Talk 배너' 이미지 그대로 교체
-   · 기존 작은 아이콘 + 'LLANO One' 글씨 + 연초록 알약 배지는 이 자리에서 제거
-   · 중앙 환영 마크(.welcome .hero-logo)·앱 설치 아이콘은 공식 상표 로고 그대로
+   2026-12-16 대표님 지시 — 상단 헤더 3분할
+     좌: 메뉴(사이드바) 버튼 · 중앙: 투명 누끼 'LLANO One · Global Open Talk' 배너 · 우: 핵심 버튼
+   · 시커먼 사각 바탕은 제거한 투명 PNG(logo-global-open-talk.png)만 얹습니다
+   · 밝은 바탕에서는 흰 헤일로, 어두운 바탕에서는 어두운 그림자로 마크·글자가 뭉개지지 않게
    ══════════════════════════════════════════════════════════════════════════ */
+.topbar{position:relative;display:flex;align-items:center;gap:10px}
 .topbar .top-brand{
-  flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;
-  display:flex!important;align-items:center!important;gap:0!important;
+  flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:0!important;overflow:visible!important;padding:0!important;
+  position:relative;
 }
 .topbar .top-brand .top-logo,
 .topbar .top-brand .top-name,
 .topbar .top-brand .top-badge{display:none!important}
 .topbar .top-brand .top-banner{
-  display:block!important;height:40px!important;width:auto!important;max-width:100%!important;
-  border-radius:8px!important;object-fit:contain!important;object-position:left center!important;
-  background:#0a100d;box-shadow:0 1px 4px rgba(6,30,22,.28);
+  display:block!important;
+  height:46px!important;width:auto!important;max-width:100%!important;
+  border-radius:0!important;background:none!important;background-color:transparent!important;
+  object-fit:contain!important;object-position:center!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 0 1px rgba(56,40,8,.55)) drop-shadow(0 1px 2px rgba(9,45,34,.25));
   -webkit-user-drag:none;user-select:none;
 }
-@media (min-width:1200px){
-  .topbar .top-brand .top-banner{height:42px!important}
+/* 넓은 화면(PC) — 좌우 폭이 달라도 화면 정중앙에 오도록 */
+@media (min-width:1000px){
+  .topbar{min-height:calc(76px + var(--safe-t))}
+  .topbar .top-brand{
+    position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+    justify-content:center!important;max-width:calc(100% - 700px)!important;flex:0 0 auto!important;
+  }
+  .topbar .top-brand .top-banner{height:54px!important}
+  .topbar .top-actions{margin-left:auto}
 }
-@media (max-width:430px){
-  .topbar .top-brand .top-banner{height:38px!important;border-radius:7px!important;max-width:112px!important}
+@media (max-width:999px){
+  .topbar .top-actions{margin-left:0;flex:0 0 auto}
+  .topbar .icon-btn.menu-btn{flex:0 0 auto}
+}
+@media (max-width:560px){
+  .topbar .top-brand .top-banner{height:44px!important}
+}
+@media (max-width:400px){
+  .topbar .top-brand .top-banner{height:40px!important}
+}
+@media (max-width:340px){
+  .topbar .top-brand .top-banner{height:36px!important}
+}
+/* 어두운 바탕(다크 테마) — 흰 헤일로 대신 어두운 그림자로 윤곽을 살립니다 */
+body[data-theme="dark"] .topbar .top-brand .top-banner,
+body[data-sns-theme="dark"] .topbar .top-brand .top-banner{
+  filter:drop-shadow(0 0 1px rgba(0,0,0,.65)) drop-shadow(0 1px 3px rgba(0,0,0,.55))!important;
+}
+/* 사진 바탕 테마도 배너 뒤에 판이 생기지 않게 */
+body[data-theme="prairie"] .topbar .top-brand .top-banner,
+body[data-theme="vivid"] .topbar .top-brand .top-banner,
+body[data-sns-theme="prairie"] .topbar .top-brand .top-banner,
+body[data-sns-theme="vivid"] .topbar .top-brand .top-banner,
+body[data-theme="dark"] .topbar .top-brand .top-banner,
+body[data-sns-theme="dark"] .topbar .top-brand .top-banner{
+  background:none!important;background-color:transparent!important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 — 큰 화면 지도(전체화면 모달) 안 검색창·추천칩
+   · 열면 세계전도가 넓게 펼쳐지고, 주소를 치면 그 자리까지 위성으로 줌인
+   ══════════════════════════════════════════════════════════════════════════ */
+.geo-view .geo-hud .geo-find,
+.geo-view .geo-hud .geo-quick{pointer-events:auto}
+.geo-find{
+  position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;width:min(620px,calc(100% - 28px));
+  padding:7px 8px 7px 14px;border-radius:16px;
+  background:rgba(255,255,255,.94);border:1px solid rgba(15,107,79,.22);
+  box-shadow:0 10px 26px -14px rgba(4,26,20,.75),0 1px 0 rgba(255,255,255,.7) inset;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:3;
+}
+.geo-find input{
+  flex:1;min-width:0;border:0;background:transparent;outline:none;
+  font-size:15px;font-weight:700;color:#0b2a20;letter-spacing:-.3px;
+}
+.geo-find input::placeholder{color:#64748b;font-weight:600}
+.geo-find button{
+  flex:0 0 auto;height:38px;padding:0 16px;border-radius:12px;border:0;
+  background:linear-gradient(135deg,#0f6b4f,#16a97c);color:#fff;font-size:14px;font-weight:900;
+  box-shadow:0 4px 12px -4px rgba(15,107,79,.6);
+}
+.geo-find button:active{transform:translateY(1px)}
+.geo-quick{
+  position:absolute;left:50%;top:calc(118px + env(safe-area-inset-top,0px));transform:translateX(-50%);
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:min(620px,calc(100% - 28px));
+  z-index:3;
+}
+.geo-quick:empty{display:none}
+.geo-quick button{
+  padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.45);
+  background:rgba(6,26,20,.62);color:#eafff7;font-size:12px;font-weight:800;letter-spacing:-.2px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.geo-quick button:hover{background:rgba(15,107,79,.85);color:#fff}
+.geo-view .geo-map.geo-searching::after{
+  content:'🛰️';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:44px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:geoPulse 1.1s infinite ease-in-out;
+}
+@keyframes geoPulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (max-width:560px){
+  .geo-find{top:calc(58px + env(safe-area-inset-top,0px));padding:6px 6px 6px 12px;border-radius:14px}
+  .geo-find input{font-size:14px}
+  .geo-find button{height:34px;padding:0 12px;font-size:13px}
+  .geo-quick{top:calc(104px + env(safe-area-inset-top,0px));justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .geo-quick button{flex:0 0 auto;font-size:11.5px;padding:5px 10px}
 }

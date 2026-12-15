@@ -256,8 +256,8 @@
     var w = el('div', 'welcome');
     w.innerHTML =
       '<div class="hero-logo"><img src="' + logoMarkUrl() + '" alt="LLANO One" decoding="async"></div>' +
-      '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노원 AI') + '</p>' +
-      '<span class="hero-brand">LLANO One</span>';
+      /* 2026-12-16 대표님 지시 — 로고는 위 한 번만. 슬로건 아래 'LLANO One' 로고 겹침은 제거 */
+      '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노원 AI') + '</p>';
     threadEl.appendChild(w);
 
     var grid = el('div', 'hero-grid slim');
@@ -3860,11 +3860,14 @@
     if (!G || !G.search || !G.viewer) return false;
     if (!q) { geoOpen(); return true; }
     toast('🛰️ ' + q + ' 위성을 찾는 중…');
+    /* 2026-12-16 — 큰 화면(세계전도)을 열고 검색어를 넣어 둡니다(주소를 다시 칠 필요 없이) */
     function withQuery() {
       geoOpen();
-      var qi = $('#geoQ');
+      var qi = $('#geoViewQ');
       if (qi && q) { qi.value = q; try { qi.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { } }
-      toast('🛰️ ' + q + ' — 검색어를 넣어 두었어요. 목록에서 골라 주세요');
+      var list = $('#geoViewChips');
+      if (list) { try { list.scrollIntoView({ block: 'nearest' }); } catch (e2) { } }
+      toast('🛰️ ' + q + ' — 지도에서 직접 눌러 골라 주세요');
     }
     G.search(q).then(function (rows) {
       if (rows && rows.length) { try { G.viewer(rows[0]); } catch (e) { withQuery(); } return; }
@@ -3975,6 +3978,31 @@
       var sr = JSON.parse(localStorage.getItem(SNS_LS) || 'null');
       if (Array.isArray(sr) && sr.length) snsRooms = sr;
     } catch (e) {}
+    /* 2026-12-16 — 예전 시험용 '지도(위성) 카드' 메시지가 폰 캐시에 남아 왼쪽에 떠 있던 문제.
+       서버(/ai/sns/messages)는 0건이므로 브라우저 캐시만 한 번 청소합니다. */
+    try {
+      var GEO_PURGE = 'llano.purge.geo.v1';
+      var purgeGeoCards = function () {
+        try {
+          if (localStorage.getItem(GEO_PURGE)) return true;
+          if (!window.LLANO_GEO || !window.LLANO_GEO.parse) return false;   /* 아직 로드 전 — 나중에 다시 */
+          var changed = false;
+          snsRooms.forEach(function (r) {
+            if (!r || !Array.isArray(r.msgs)) return;
+            var before = r.msgs.length;
+            r.msgs = r.msgs.filter(function (m) {
+              try { return !(m && m.text && window.LLANO_GEO.parse(m.text)); } catch (e3) { return true; }
+            });
+            if (r.msgs.length !== before) changed = true;
+          });
+          if (changed) { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e4) { } }
+          localStorage.setItem(GEO_PURGE, '1');
+          return true;
+        } catch (e5) { return false; }
+      };
+      if (!purgeGeoCards()) { setTimeout(purgeGeoCards, 900); setTimeout(purgeGeoCards, 2600); }
+    } catch (e6) { }
+
     /* 2026-12-16 — 시험용으로 만들어진 방(e2e-·dbg-·test-·tmp-·prunetest)은 화면에서 걸러 냅니다 */
     function isTestRoomId(rid) {
       return /^(e2e[-_]|dbg[-_]|test[-_]|tmp[-_]|prunetest|debug[-_])/i.test(String(rid || ''));

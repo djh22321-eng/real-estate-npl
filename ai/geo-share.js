@@ -259,8 +259,8 @@
     });
   }
 
-  /* ───────────────────────── 전체화면 위성 줌인 뷰어 ───────────────────────── */
-  var map = null, mapReady = false, leafletTried = false, curView = null;
+  /* ───────────────── 전체화면 위성 뷰어 (세계전도 → 검색하면 위성 줌인) ───────────────── */
+  var map = null, mapReady = false, leafletTried = false, curView = null, marker = null, circle = null;
 
   function ensureLeaflet(cb) {
     if (window.L) { cb(null); return; }
@@ -280,59 +280,137 @@
   function viewerEls() {
     return {
       root: $('#geoView'), box: $('#geoMap'), space: $('#geoSpace'),
-      title: $('#geoViewTitle'), sub: $('#geoViewSub'), bar: $('#geoViewBar'), attr: $('#geoAttr')
+      title: $('#geoViewTitle'), sub: $('#geoViewSub'), bar: $('#geoViewBar'), attr: $('#geoAttr'),
+      form: $('#geoViewForm'), q: $('#geoViewQ'), chips: $('#geoViewChips')
     };
   }
 
   function setViewerText(o) {
     var e = viewerEls();
-    var fl = flagOf(o.cc);
-    if (e.title) e.title.textContent = (fl ? fl + ' ' : '') + (o.name || o.addr || T('🛰️ 위성 뷰'));
-    if (e.sub) e.sub.textContent = o.addr || '';
+    var fl = o ? flagOf(o.cc) : '';
+    if (e.title) e.title.textContent = o ? ((fl ? fl + ' ' : '') + (o.name || o.addr || T('🛰️ 위성 뷰'))) : T('🛰️ 세계 위성 지도');
+    if (e.sub) e.sub.textContent = o ? (o.addr || '') : T('주소나 장소를 넣으면 그 자리까지 위성으로 줌인합니다');
     if (e.attr) e.attr.textContent = ESRI_ATTR;
   }
 
-  function startFlight(e, o) {
-    if (!map) return;
-    var target = 18.5;
-    try { map.setView([o.lat, o.lng], 2.6, { animate: false }); } catch (err) {}
-    if (e.space) { e.space.style.transition = 'none'; e.space.style.opacity = '1'; }
-    setTimeout(function () {
-      try { map.flyTo([o.lat, o.lng], target, { duration: 3.6, easeLinearity: 0.16 }); } catch (err) { map.setView([o.lat, o.lng], target); }
-      if (e.space) { e.space.style.transition = 'opacity 3.2s ease-out'; e.space.style.opacity = '0'; }
-    }, 320);
+  /* 지도 객체는 한 번만 만들고 재사용합니다(닫으면 정리) */
+  function ensureMap(e, maxZ) {
+    if (map) return map;
+    map = L.map(e.box, {
+      zoomControl: false, attributionControl: false, minZoom: 1, maxZoom: maxZ || 19,
+      worldCopyJump: true, zoomAnimation: true, fadeAnimation: true
+    });
+    try { L.control.zoom({ position: 'bottomright' }).addTo(map); } catch (errZ) {}
+    L.tileLayer(ESRI_TPL, { maxNativeZoom: 19, maxZoom: 19, attribution: ESRI_ATTR }).addTo(map);
+    try { L.tileLayer(ESRI_LABEL_TPL, { maxNativeZoom: 19, maxZoom: 19, opacity: 0.95 }).addTo(map); } catch (err2) {}
+    mapReady = true;
+    return map;
   }
 
+  function dropMarker(o) {
+    if (!map) return;
+    if (marker) { try { map.removeLayer(marker); } catch (e1) {} marker = null; }
+    if (circle) { try { map.removeLayer(circle); } catch (e2) {} circle = null; }
+    if (!o) return;
+    marker = L.marker([o.lat, o.lng], {
+      interactive: false,
+      icon: L.divIcon({ className: 'geo-mk', html: '<span></span>', iconSize: [28, 28], iconAnchor: [14, 14] })
+    }).addTo(map);
+    if (o.rad) {
+      circle = L.circle([o.lat, o.lng], { radius: o.rad, color: '#34d399', weight: 2, fillColor: '#34d399', fillOpacity: 0.14 }).addTo(map);
+    }
+  }
+
+  /* 우주(세계전도)에서 그 자리까지 쭉 내려가는 연출 */
+  function startFlight(e, o) {
+    if (!map || !o) return;
+    var target = o.rad ? 17 : 18.5;
+    try { map.setView([o.lat, o.lng], 2.2, { animate: false }); } catch (err) {}
+    if (e.space) { e.space.style.transition = 'none'; e.space.style.opacity = '1'; }
+    setTimeout(function () {
+      try { map.flyTo([o.lat, o.lng], target, { duration: 3.6, easeLinearity: 0.16 }); }
+      catch (err) { map.setView([o.lat, o.lng], target); }
+      if (e.space) { e.space.style.transition = 'opacity 3.2s ease-out'; e.space.style.opacity = '0'; }
+    }, 300);
+  }
+
+  function renderViewerChips(list) {
+    var e = viewerEls();
+    if (!e.chips) return;
+    e.chips.innerHTML = '';
+    var arr = (list && list.length) ? list : CHIPS;
+    arr.slice(0, 6).forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (list && list.length) ? ((flagOf(c.cc) ? flagOf(c.cc) + ' ' : '') + (c.name || c.addr || '')) : T(c);
+      b.addEventListener('click', function () {
+        if (list && list.length) { goPlace(c); }
+        else { if (e.q) e.q.value = T(c); runViewerSearch(T(c)); }
+      });
+      e.chips.appendChild(b);
+    });
+  }
+
+  function goPlace(o) {
+    var e = viewerEls();
+    curView = o;
+    setViewerText(o);
+    dropMarker(o);
+    startFlight(e, o);
+    if (e.q) { try { e.q.blur(); } catch (x) {} }
+    renderViewerChips(null);
+  }
+
+  /* o 를 주지 않으면 '세계전도(글로벌 위성)'로 넓게 펼친 상태로 엽니다 */
   function openViewer(o) {
     var e = viewerEls();
     if (!e.root) return;
-    curView = o;
     e.root.hidden = false;
     e.root.setAttribute('data-open', '1');
-    setViewerText(o);
-    if (e.box) e.box.innerHTML = '';
+    setViewerText(o || null);
+    if (!o) curView = null;
     e.root.classList.add('loading');
     ensureLeaflet(function (err) {
       e.root.classList.remove('loading');
-      if (err || !window.L) { fallbackView(e, o); return; }
-      var maxZ = o.rad ? 17 : 19;
-      map = L.map(e.box, {
-        zoomControl: false, attributionControl: false, minZoom: 2, maxZoom: maxZ,
-        worldCopyJump: true, zoomAnimation: true, fadeAnimation: true
-      });
-      try { L.control.zoom({ position: 'bottomright' }).addTo(map); } catch (errZ) {}
-      var layer = L.tileLayer(ESRI_TPL, { maxNativeZoom: 19, maxZoom: 19, attribution: ESRI_ATTR }).addTo(map);
-      layer.on('tileerror', function () {});
-      try {
-        L.tileLayer(ESRI_LABEL_TPL, { maxNativeZoom: 19, maxZoom: 19, opacity: 0.95 }).addTo(map);
-      } catch (err2) {}
-      L.marker([o.lat, o.lng], {
-        interactive: false,
-        icon: L.divIcon({ className: 'geo-mk', html: '<span></span>', iconSize: [28, 28], iconAnchor: [14, 14] })
-      }).addTo(map);
-      if (o.rad) L.circle([o.lat, o.lng], { radius: o.rad, color: '#34d399', weight: 2, fillColor: '#34d399', fillOpacity: 0.14 }).addTo(map);
-      startFlight(e, o);
+      if (err || !window.L) { if (o) fallbackView(e, o); else { if (e.box) e.box.innerHTML = ''; } return; }
+      var maxZ = (o && o.rad) ? 17 : 19;
+      ensureMap(e, maxZ);
+      dropMarker(o || null);
+      if (o) { startFlight(e, o); }
+      else {
+        try { map.setView([18, 12], 2.2, { animate: false }); } catch (err0) {}
+        if (e.space) { e.space.style.transition = 'none'; e.space.style.opacity = '0'; }
+      }
+      renderViewerChips(null);
       setTimeout(function () { try { map.invalidateSize(); } catch (err3) {} }, 120);
+    });
+    if (!o) setTimeout(function () { try { if (e.q) e.q.focus(); } catch (x) {} }, 260);
+  }
+
+  /* 큰 화면을 열고 = 검색창에 바로 입력 */
+  function openMap() {
+    openViewer(null);
+  }
+
+  var vBusy = false;
+  function runViewerSearch(q) {
+    q = String(q || '').trim();
+    if (!q) { toast('장소 이름이나 주소를 넣어 주세요'); return; }
+    if (vBusy) return;
+    vBusy = true;
+    var e = viewerEls();
+    if (e.box) e.box.classList.add('geo-searching');
+    toast('🛰️ ' + q + ' 위성을 찾는 중…');
+    search(q).then(function (list) {
+      vBusy = false;
+      if (e.box) e.box.classList.remove('geo-searching');
+      if (!list.length) { toast('그 이름으로는 찾지 못했습니다. 다른 이름으로 해 보세요'); renderViewerChips(null); return; }
+      goPlace(list[0]);
+      renderViewerChips(list.length > 1 ? list : null);
+    }).catch(function () {
+      vBusy = false;
+      if (e.box) e.box.classList.remove('geo-searching');
+      toast('검색이 잠시 막혔습니다. 잠시 뒤 다시 시도해 주세요');
     });
   }
 
@@ -357,7 +435,9 @@
     e.root.hidden = true;
     e.root.removeAttribute('data-open');
     if (map) { try { map.remove(); } catch (err) {} map = null; }
+    marker = null; circle = null; mapReady = false;
     if (e.box) e.box.innerHTML = '';
+    if (e.q) { try { e.q.blur(); e.q.value = ''; } catch (x2) {} }
   }
 
   /* ───────────────────────── 검색 (Nominatim → Open-Meteo → 영어로 바꿔 재시도) ───────────────────────── */
@@ -577,12 +657,21 @@
           else if (a === 'dir') openUrl(mapsUrl(curView, 'dir'));
           else if (a === 'pano') openUrl(mapsUrl(curView, 'pano'));
           else if (a === 'replay') { var els = viewerEls(); startFlight(els, curView); }
+          else if (a === 'send') { sendCurrentToRoom(); }
         });
       }
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && $('#geoView') && !$('#geoView').hidden) closeViewer();
       });
     }
+    /* 2026-12-16 — 큰 화면 지도 검색창: 주소를 치면 세계전도에서 그 자리까지 줌인 */
+    var vForm = $('#geoViewForm');
+    if (vForm) vForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = ($('#geoViewQ') && $('#geoViewQ').value || '').trim();
+      if (!q) { try { $('#geoViewQ').focus(); } catch (x) {} return; }
+      runViewerSearch(q);
+    });
     var chipBox = $('#geoChips');
     if (chipBox) renderChips();
     var form = $('#geoSearch');
@@ -601,8 +690,18 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
 
+  /* 큰 화면에서 '톡방에 보내기' — 지금 보고 있는 장소를 초대 카드로 */
+  function sendCurrentToRoom() {
+    if (!curView) { toast('먼저 장소를 찾아 주세요'); return; }
+    closeViewer();
+    sheetOpen();
+    select({ lat: curView.lat, lng: curView.lng, rad: 0, name: curView.name, addr: curView.addr, cc: curView.cc });
+  }
+
   window.LLANO_GEO = {
-    open: sheetOpen,
+    open: openMap,
+    sheet: sheetOpen,
+    world: openMap,
     close: sheetClose,
     parse: parse,
     build: build,

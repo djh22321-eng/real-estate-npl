@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=20261216topbanner">
+<link rel="stylesheet" href="/ai/app.css?v=20261216center">
 <!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=2">
 </head>
@@ -141,7 +141,7 @@
     <header class="topbar">
       <button class="icon-btn menu-btn" id="btnMenu" aria-label="메뉴">☰</button>
       <div class="top-brand" title="LLANO One · Global Open Talk">
-        <img class="top-banner" id="topBanner" src="/ai/banner-global-talk.png?v=20261216gold"
+        <img class="top-banner" id="topBanner" src="/ai/logo-global-open-talk.png?v=20261216cut"
              alt="LLANO One · Global Open Talk" width="1896" height="830" decoding="async">
         <i id="topSub" hidden>24시간 토탈 AI SNS</i>
       </div>
@@ -957,11 +957,19 @@
       <button type="button" class="geo-x" id="geoViewClose" aria-label="닫기">✕</button>
       <div><b id="geoViewTitle">🛰️ 위성 뷰</b><i id="geoViewSub"></i></div>
     </div>
+    <!-- 2026-12-16 대표님 지시 — 큰 화면 지도에서 주소를 바로 치면 우주에서 그 자리까지 줌인 -->
+    <form class="geo-find" id="geoViewForm" autocomplete="off">
+      <input id="geoViewQ" maxlength="90" aria-label="주소·장소 검색"
+             placeholder="주소·장소를 넣으면 위성으로 줌인 (예: 에펠탑)">
+      <button type="submit" aria-label="찾기">🔍</button>
+    </form>
+    <div class="geo-quick" id="geoViewChips"></div>
     <div class="geo-hud-bar" id="geoViewBar">
       <button type="button" data-a="replay">🛰️ 다시 줌인</button>
       <button type="button" data-a="maps">🗺️ Google Maps</button>
       <button type="button" data-a="dir">🚗 길찾기</button>
       <button type="button" data-a="pano">🚶 Street View</button>
+      <button type="button" data-a="send">📍 톡방에 보내기</button>
       <span class="geo-attr" id="geoAttr"></span>
     </div>
   </div>
@@ -971,9 +979,9 @@
 <script src="/ai/i18n27_wallet.js?v=1" defer></script>
 <script src="/ai/i18n27_cam.js?v=1" defer></script>
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
-<script src="/ai/geo-share.js?v=2" defer></script>
+<script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=2" defer></script>
-<script src="/ai/app.js?v=20261216tm" defer></script>
+<script src="/ai/app.js?v=20261216geo" defer></script>
 <script src="/ai/music.js?v=2" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
