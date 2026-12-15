@@ -2124,6 +2124,24 @@
   /* 2026-12-15 상단 [📲 설치] 버튼 제거 — 설치 입구는 좌측 메뉴란 [📲 앱 설치] 하나 */
   (function () { var bi = $('#btnInstall'); if (bi && bi.parentNode) bi.parentNode.removeChild(bi); })();
 
+  /* 🌍 2026-12-15 — 새로 그려지는 화면(시트·목록·말풍선)도 자동으로 지금 언어로 바꿉니다 */
+  (function autoI18n() {
+    if (!window.LLANO18 || !window.MutationObserver) return;
+    var timer = null, busy = false;
+    function run() {
+      if (busy) return;
+      busy = true;
+      try { window.LLANO18.apply(document.body); } catch (e) {}
+      busy = false;
+    }
+    var obs = new MutationObserver(function () {
+      if (timer) return;
+      timer = setTimeout(function () { timer = null; run(); }, 120);
+    });
+    try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    run();
+  })();
+
   /* ── 서비스워커 ──────────────────────────────────────── */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
@@ -2417,7 +2435,7 @@
         localStorage.setItem(LLANO_LS_RAIL,  curThemes.rail);
         localStorage.setItem(LLANO_LS_SNS,   curThemes.sns);
       } catch (e) {}
-      if ($('#btnTheme')) $('#btnTheme').textContent = '🎨 바탕 · ' + (THEME_NAMES[curThemes.rail] || curThemes.rail);
+      if ($('#btnTheme')) $('#btnTheme').textContent = '🎨 ' + t1('바탕색') + ' · ' + t1(THEME_NAMES[curThemes.rail] || curThemes.rail);
       renderThemeSheet();
       applyLogo();
     }
