@@ -18435,9 +18435,9 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
             (it.time ? '<i>' + vEsc(it.time) + '</i>' : '') + '</span>' +
           '<span class="rct"><b>' + vEsc(it.title) + '</b><em>' + vEsc(it.vendor) + ' · ' + vEsc(it.pay) +
             ' · ' + vEsc(it.status) + '</em></span>' +
-          '<span class="rca">' + vEsc(rcAmt(it)) + '</span>' +
+          '<span class="rca">' + vEsc(rcAmt(it) || '문서') + '</span>' +
         '</button>' +
-        '<div class="rcfs">' + fl + '</div>' +
+        '<div class="rcfs">' + (it.link ? '<a class="rcf" href="' + vEsc(it.link) + '" target="_blank" rel="noopener" title="원본·링크 열기" style="text-decoration:none">🔗 원본 링크</a>' : '') + fl + '</div>' +
       '</article>';
     }).join('');
   }
@@ -18734,6 +18734,10 @@ var BP = (function(){
   ];
 
   var TIMELINE = [
+    { at:'12-15 15:55', who:'자연', cls:'', title:'🧾 지출 원장·문서함에 오늘(12-15) 지출 3건 + 계약·접수증 5건 전부 반영',
+      body:'코워크시티 전대차 135,000원(계약 261215-0012 · KB 5165) · 블루웹 llanoone.com·llanoone.kr 39,600원 · OpenAI $6.60(청구서 U81VXUJE-0004)을 지출 원장에 넣어 확인된 사업 지출이 원화 413,115원 + 달러 $28.60이 되었습니다. 같이 계약·문서 분류로 전대차계약서·전대동의서(261215-0012), 홈택스 사업자등록 정정 접수증(211-2026-2-505619471780 · 기한 12/17), 「LLANO One」 상표출원 접수증(40-2026-0275739 · 출원료 92,000원 납부기한 12/16 — 미납이라 합계에서 제외), D-U-N-S 확인서(케이스 35099125 · 무료), OpenAI 청구서·드라이브 통합 자산 링크를 넣었습니다. 주민등록번호 등 민감정보는 넣지 않았습니다.', st:'완료', stc:'done' },
+    { at:'12-15 15:40', who:'자연', cls:'', title:'💬 SNS 톡 — 번호로 가입·친구추가 + 기기/번호가 바뀌어도 대화 유지 + 🔒 영구 보존(월 990원) 신청',
+      body:'전화번호만 넣으면 1:1 톡방이 열리고 바로 통화까지 걸립니다. 계정 ID(고유)·복구코드(LN-XXXX-XXXX)와 전화번호를 분리해 저장해 기기·번호를 바꿔도 친구·대화가 이어지고, 무료 서버 보관이 14일이라는 점과 R2 확장 시 영구 보관이라는 안내를 화면에 정직하게 넣었습니다. 🔒 영구 보존 신청서는 /ai/b2b(plan archive_990)로 접수되며 결제는 심사 승인 후로 안내합니다. ai sw v64.', st:'완료', stc:'done' },
     { at:'12-15 11:15', who:'자연', cls:'', title:'📇 전화번호부 업그레이드 — 📱 폰 연락처 가져오기 + 📞 전화번호만 모아보기',
       body:'대표님 요청으로 관제실 명함첩에 ① 모바일 브라우저 표준 연락처 선택창(Contact Picker API)으로 폰 연락처를 원터치로 쏙 가져오는 기능 ② 안드로이드/아이폰 연락처 내보내기 파일(.vcf) 통째 일괄 등록 기능 ③ 명함 사진·메모 없이 성함과 전화번호만 큼직하고 시원하게 정렬해 바로 통화·복사할 수 있는 「📞 전화번호만 모아보기」 모드를 탑재했습니다. sw v158.', st:'완료', stc:'done' },
     { at:'12-15 10:45', who:'자연', cls:'', title:'🌐 제2 사주 「달결」 도메인(dalkyeol.com · kr) Cloudflare 전세계 연결',
