@@ -2456,7 +2456,7 @@
       { id: 'estate',  icon: '🏠', name: '부동산 진단',             sub: '시세·권리분석' },
       { id: 'invest',  icon: '📈', name: '코인·주식',               sub: '상승확률 % · 타점' },
       { id: 'market',  icon: '🛒', name: '라노마켓 쇼핑',           sub: '추천 상품 · 공식몰' },
-      { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',           sub: '27개국 · 사업도구' },
+      { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',           sub: '31개국 · 사업도구' },
       { id: 'video',   icon: '🎬', name: '영상 제작',               sub: '쇼츠·스토리보드 원클릭' },
       { id: 'music',   icon: '🎵', name: '노래 제작',               sub: '가사·멜로디 원클릭' },
       { id: 'build',   icon: '🏗️', name: 'AI 건축·인테리어 시뮬레이션', sub: '공사비·수익·사진 인테리어' },
@@ -2604,9 +2604,9 @@
             if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
             var am = {
               role: 'ai',
-              text: '🌐 애터미 글로벌 27개국 & AI 사업 도구를 열었습니다!\n· 전용 글로벌 허브: https://atomy-control.pages.dev/?view=ai\n· 원하시는 국가 가입 안내나 제품 상담도 여기서 바로 물어보세요.',
+              text: '🌐 애터미 글로벌 31개국 & AI 사업 도구를 열었습니다!\n· 31개국 가입 안내·가입 영상: https://atomy-control.pages.dev/#global\n· AI 사업 도구: https://atomy-control.pages.dev/?view=ai\n· 원하시는 국가 가입 안내나 제품 상담도 여기서 바로 물어보세요.',
               at: nowHM(),
-              chips: ['애터미 글로벌 27개국 가입 방법', '헤모힘 효능 요약', '사업 파트너 초대 멘트']
+              chips: ['애터미 글로벌 31개국 가입 방법', '몽골·타지키스탄 가입 절차', '헤모힘 효능 요약']
             };
             pushMsg(am); threadEl.appendChild(buildMsg(am)); S.chips = am.chips; renderQuickbar(); scrollBottom();
           }
@@ -2933,7 +2933,7 @@
           estate: ['부동산 진단', '시세·권리분석'],
           invest: ['코인·주식', '상승확률 % · 타점'],
           market: ['라노마켓 쇼핑', '추천 상품 · 공식몰'],
-          atomy: ['애터미 글로벌', '27개국 · 사업도구'],
+          atomy: ['애터미 글로벌', '31개국 · 사업도구'],
           video: ['영상 제작', '쇼츠·스토리보드 원클릭'],
           music: ['노래 제작', '가사·멜로디 원클릭']
         }
