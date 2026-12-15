@@ -1636,3 +1636,21 @@ body[data-theme="dark"] .rail .tool i,
 body[data-rail-theme="night"] .rail .tool i{color:#7ef0c0!important}
 body[data-theme="dark"] .rail .tool span,
 body[data-rail-theme="night"] .rail .tool span{background:linear-gradient(135deg,#0f5f47,#0a3d2e)!important;color:#c9ffe8!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-15 — 상단 메뉴(☰) · 더보기(⋯) 버튼을 진하고 선명하게 (지시 #70665)
+     · 연한 회색 아이콘 → 진한 에메랄드(#062e22) + 굵은 획 + 은은한 원형 테두리
+     · 순백·다크·밝은 톤 어디서나 버튼임이 한눈에 보입니다
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar .icon-btn.menu-btn,.topbar #btnMore.icon-btn{
+  color:#062e22!important;font-weight:900!important;font-size:19px!important;line-height:1;
+  background:#ffffff!important;border:1.5px solid #b7e6d1!important;border-radius:11px;
+  box-shadow:0 2px 6px -3px rgba(6,59,43,.55),inset 0 0 0 1px rgba(255,255,255,.6);
+  width:36px;height:36px;min-width:36px;place-items:center}
+.topbar .icon-btn.menu-btn:hover,.topbar #btnMore.icon-btn:hover{
+  background:#e9faf2!important;border-color:#10b981!important;color:#04543e!important}
+.topbar .icon-btn.menu-btn:active,.topbar #btnMore.icon-btn:active{
+  background:#d6f7e7!important;border-color:#0f766e!important}
+body[data-theme="dark"] .topbar .icon-btn.menu-btn,body[data-theme="dark"] .topbar #btnMore.icon-btn,
+body[data-rail-theme="night"] .topbar .icon-btn.menu-btn,body[data-rail-theme="night"] .topbar #btnMore.icon-btn{
+  color:#eafff6!important;background:#0e2a22!important;border-color:#2a8f6d!important;box-shadow:none}
