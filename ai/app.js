@@ -2451,7 +2451,7 @@
         langPrefix: '🌐 27 Languages · ',
         footLinks: ['LLANO', 'Myeongun', 'Market', '🏛️ HQ'],
         footSub: '24/7 · LLANO Global AI SNS',
-        disclaimer: 'LLANO AI can make mistakes · Not financial advice',
+        disclaimer: 'LLANO One can make mistakes · Not financial advice',
         tools: {
           search: ['AI Unified Search', 'Organized answers like ChatGPT'],
           callsns: ['Zoom Video · Call · SNS', 'Multi-video, voice & chat room'],
@@ -2484,7 +2484,7 @@
         langPrefix: '🌐 27言語 · ',
         footLinks: ['LLANO', '明雲四柱', 'マーケット', '🏛️ 本社'],
         footSub: '24時間 · LLANO グローバル AI SNS',
-        disclaimer: 'LLANO AIは誤る場合があります · 投資助言ではありません',
+        disclaimer: 'LLANO Oneは誤る場合があります · 投資助言ではありません',
         tools: {
           search: ['AI統合検索', 'ChatGPTのように整理'],
           callsns: ['Zoom会議 · 通話 · SNS', 'マルチビデオ・音声・チャット'],
@@ -2517,7 +2517,7 @@
         langPrefix: '🌐 27国语言 · ',
         footLinks: ['LLANO', '明云八字', '拉诺商城', '🏛️ 总部'],
         footSub: '24小时 · LLANO 全球 AI SNS',
-        disclaimer: 'LLANO AI可能会出错 · 不构成投资建议',
+        disclaimer: 'LLANO One可能会出错 · 不构成投资建议',
         tools: {
           search: ['AI 综合搜索', '像ChatGPT一样条理清晰'],
           callsns: ['Zoom会议 · 通话 · SNS', '多人视频、语音与聊天室'],
@@ -2610,7 +2610,7 @@
       var chipBtns = $$('#thread .chips button');
       u.chips.forEach(function (cText, idx) { if (chipBtns[idx]) chipBtns[idx].textContent = cText; });
 
-      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'LLANO AI (' + (d.label || lang) + ')';
+      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'LLANO One (' + (d.label || lang) + ')';
     }
     if ($('#langToggle') && $('#langBar')) {
       $('#langToggle').addEventListener('click', function () {
