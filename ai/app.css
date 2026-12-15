@@ -1444,7 +1444,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
    ══════════════════════════════════════════════════════════════ */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .top-brand b{
-    background:linear-gradient(180deg,#065f46 0%,#0f766e 22%,#34d399 52%,#10b981 76%,#064e3b 100%);
+    background:linear-gradient(180deg,#065f46 0%,#0f766e 22%,#34d399 52%,#10b981 76%,#064e3b 100%)!important;
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:-.2px;
@@ -1455,7 +1455,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
       drop-shadow(0 3px 6px rgba(3,58,42,.28));
   }
   .welcome .hero-slogan{
-    background:linear-gradient(180deg,#064e3b 0%,#0f766e 26%,#10b981 56%,#059669 78%,#063c2d 100%);
+    background:linear-gradient(180deg,#064e3b 0%,#0f766e 26%,#10b981 56%,#059669 78%,#063c2d 100%)!important;
     text-wrap:balance;
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
@@ -1467,7 +1467,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
       drop-shadow(0 4px 8px rgba(3,58,42,.26));
   }
   .welcome .hero-brand{
-    background:linear-gradient(180deg,#065f46 0%,#10b981 42%,#34d399 60%,#047857 100%);
+    background:linear-gradient(180deg,#065f46 0%,#10b981 42%,#34d399 60%,#047857 100%)!important;
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:.08em;
@@ -1479,7 +1479,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
   }
   body[data-theme="dark"] .top-brand b,
   body[data-sns-theme="dark"] .top-brand b{
-    background:linear-gradient(178deg,#ffffff 0%,#d1fae5 30%,#6ee7b7 62%,#34d399 86%,#10b981 100%);
+    background:linear-gradient(178deg,#ffffff 0%,#d1fae5 30%,#6ee7b7 62%,#34d399 86%,#10b981 100%)!important;
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
     filter:drop-shadow(0 -1px 0 rgba(255,255,255,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.75)) drop-shadow(0 4px 10px rgba(0,0,0,.5));
   }
