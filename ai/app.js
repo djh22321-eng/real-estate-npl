@@ -3079,6 +3079,7 @@
 
     function applyLocalStream(stream, label) {
       localStream = stream;
+      try { cnAttachTracks(stream); } catch (e) { }
       var lv = $('#localVideo');
       if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
       if ($('#camFallback')) $('#camFallback').hidden = true;
@@ -3256,6 +3257,14 @@
         var em = box && box.querySelector('.video-label em');
         if (em) em.textContent = '● 연결됨';
       };
+      pc.onnegotiationneeded = function () {
+        try {
+          if (String(NETCALL.me) > String(peerId) && pc.signalingState === 'stable' && Number(pc._renoffer || 0) < 2) {
+            pc._renoffer = Number(pc._renoffer || 0) + 1;
+            cnOfferTo(peerId);
+          }
+        } catch (e) { }
+      };
       pc.onconnectionstatechange = function () {
         var st = pc.connectionState;
         var em = box && box.querySelector('.video-label em');
@@ -3263,6 +3272,27 @@
         if (st === 'failed') cnStatus('연결 실패 · 줌 링크로 대체하세요', true);
       };
       return pc;
+    }
+    /* 카메라·마이크가 연결 도중에 열리면(폰 권한 창이 늦게 닫힐 때) 이미 붙은 상대에게도 트랙을 보냅니다. */
+    function cnAttachTracks(stream) {
+      if (!stream || !NETCALL || !NETCALL.pcs) return;
+      Object.keys(NETCALL.pcs).forEach(function (id) {
+        var pc = NETCALL.pcs[id];
+        if (!pc) return;
+        var senders = [];
+        try { senders = pc.getSenders() || []; } catch (e) { senders = []; }
+        stream.getTracks().forEach(function (t) {
+          var same = senders.filter(function (sd) { return sd.track && sd.track.kind === t.kind; })[0];
+          if (same) { try { same.replaceTrack(t); } catch (e) { } return; }
+          try {
+            pc.addTrack(t, stream);
+            pc._reneg = Number(pc._reneg || 0) + 1;
+            if (pc._reneg <= 3 && String(NETCALL.me) > String(id) && pc.signalingState === 'stable') {
+              cnOfferTo(id);
+            }
+          } catch (e) { }
+        });
+      });
     }
     function cnOfferTo(peerId) {
       var pc = cnNewPc(peerId);
@@ -3354,7 +3384,17 @@
       NETCALL.me = cnPid();
       NETCALL.name = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO 회원';
       NETCALL.pcs = {}; NETCALL.fail = 0; NETCALL.tick = 0;
+      NETCALL.token = (NETCALL.token || 0) + 1;
       cnStatus('연결 중…');
+      var myTok = NETCALL.token;
+      /* 카메라·마이크 권한 창이 늦게 닫히는 폰이 많아, 트랙이 준비될 때까지 최대 1.5초 기다렸다 들어갑니다. */
+      var waitMs = localStream ? 0 : 1500;
+      setTimeout(function () {
+        if (!NETCALL.on || myTok !== NETCALL.token) return;
+        cnJoinSend();
+      }, waitMs);
+    }
+    function cnJoinSend() {
       cnPost({ action: 'join', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name }).then(function (r) {
         if (!r || !r.ok) { cnStatus('서버 연결 실패 · 줌 링크로 대체', true); return; }
         var others = r.peers || [];
