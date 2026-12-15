@@ -1691,7 +1691,7 @@
 
   /* ── 시트 열고 닫기 ───────────────────────────────────── */
   function closeSheets() {
-    ['#sheetProfile', '#sheetBirth', '#sheetMemo', '#sheetImage', '#sheetInstall', '#sheetPlus', '#sheetSnsPhone', '#sheetArchive'].forEach(function (s) {
+    ['#sheetProfile', '#sheetBirth', '#sheetMemo', '#sheetImage', '#sheetInstall', '#sheetPlus', '#sheetSnsPhone', '#sheetArchive', '#sheetAttach', '#sheetGeo'].forEach(function (s) {
       var n = $(s); if (n) n.hidden = true;
     });
   }
@@ -3573,6 +3573,9 @@
         }
       });
     }
+    /* 2026-12-15 — 다른 모듈(geo-share.js)에서도 톡방 전송·알림을 쓸 수 있게 열어 둡니다. */
+    window.LLANO_SNS_SEND = function (text) { switchMode('sns'); shareSend({ text: text }); };
+    window.LLANO_TOAST = toast;
     /* 사진은 폰에서 바로 줄여(가로 900px·JPEG) 서버 저장 한도(145KB)에 맞춥니다. */
     function shareShrink(file, cb) {
       try {
@@ -3721,6 +3724,15 @@
       (cur.msgs || []).forEach(function (m) {
         var d = document.createElement('div');
         d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
+        /* 🛰️ 위성 뷰 카드(장소·여행지) — 좌표가 담긴 메시지는 지도 카드로 그립니다 */
+        var geoMsg = null;
+        try { if (window.LLANO_GEO && m.text) geoMsg = window.LLANO_GEO.parse(m.text); } catch (e) { geoMsg = null; }
+        if (geoMsg) {
+          d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small>';
+          d.appendChild(window.LLANO_GEO.card(geoMsg));
+          box.appendChild(d);
+          return;
+        }
         var body = m.img ? ('<img src="' + esc(m.img) + '" alt="첨부사진">' + (m.text ? '<div style="margin-top:4px">' + esc(m.text) + '</div>' : '')) : esc(m.text);
         d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + body + '</div>';
         /* 🌐 번역 줄 — 같은 언어면 원문 하나, 다른 언어면 번역문을 말풍선 아래에 */
@@ -3766,6 +3778,7 @@
       });
       if (snsTransOn) { try { snsTranslatePending(); } catch (e) {} }
       try { if (L18) L18.apply(box); } catch (e) {}
+      try { if (window.LLANO_GEO) window.LLANO_GEO.afterRender(box); } catch (e) {}
       box.scrollTop = box.scrollHeight;
     }
 
@@ -3864,7 +3877,7 @@
       if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
       if ($('#camFallback') && !camManual) $('#camFallback').hidden = true;
       if ($('#camStatus')) $('#camStatus').textContent = label || '● 라이브 ON';
-      try { if (camManual) camPaintDevices(); } catch (e) {}
+      try { if (camManual) camSettingsPaint(); } catch (e) {}
       updateCallLayout();
     }
 
@@ -4099,12 +4112,67 @@
       fb.classList.remove('cam-global');
       if (camFallbackHome && fb.parentNode === document.body) camFallbackHome.appendChild(fb);
     }
-    function avSettingsOpen() {
+    /* ⚙️ 전용 설정 창 — 화상 화면 구조가 다시 그려져도 안전하게 화면 위에 따로 띄웁니다 */
+    function camSettingsPaint() {
+      var box = document.getElementById('camSetList');
+      if (!box) return;
+      box.innerHTML = '<div style="opacity:.8;font-size:12px">' + t1('장치 확인 중…') + '</div>';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { box.innerHTML = ''; return; }
+      navigator.mediaDevices.enumerateDevices().then(function (list) {
+        camDevices = camReal(list);
+        var mics = (list || []).filter(function (d) { return d && d.kind === 'audioinput'; });
+        var h = '';
+        if (!camDevices.length) {
+          h += '<div style="font-size:12px;color:#cbd5e1">' + t1('(권한 허용 후 이름이 보입니다)') + '</div>';
+        } else {
+          h += '<div class="cam-set-hd">' + t1('📹 카메라 {n}개', { n: camDevices.length }) + ' — ' + t1('실제 카메라를 누르면 바로 그 카메라로 켜집니다') + '</div>';
+          h += '<div class="cam-set-list">';
+          camDevices.forEach(function (d, i) {
+            var on = d.deviceId && d.deviceId === camActiveId;
+            var vir = camIsVirtual(d);
+            h += '<button type="button" class="cam-set-btn' + (on ? ' on' : '') + (vir ? ' vir' : '') + '" data-camid="' + d.deviceId + '">' +
+              (on ? '✅ ' : (vir ? '⚠️ ' : '📷 ')) + camName(d, i) + '</button>';
+          });
+          h += '</div>';
+          if (camDevices.some(camIsVirtual)) h += '<div class="cam-set-warn">' + t1('가상 카메라가 잡히면 위 목록에서 실제 카메라를 눌러 주세요') + '</div>';
+        }
+        h += '<div class="cam-set-mic">' + t1('🎙️ 마이크 {n}개', { n: mics.length }) + '</div>';
+        h += '<div class="cam-set-copy"><button type="button" data-camcopy="chrome://settings/content/camera">📋 ' + t1('주소 복사') + '</button><code>chrome://settings/content/camera</code></div>';
+        box.innerHTML = h;
+      }).catch(function () { box.innerHTML = ''; });
+    }
+    function camSettingsClose() {
+      var o = document.getElementById('camSettingsOverlay');
+      if (o) o.remove();
+      camManual = false;
+    }
+    function camSettingsOpen() {
       camManual = true;
-      camDetachGuide();
-      showCamGuide(null, false, true);
+      camSettingsClose();
+      camManual = true;
+      var o = document.createElement('div');
+      o.id = 'camSettingsOverlay';
+      o.className = 'cam-set-overlay';
+      o.innerHTML =
+        '<div class="cam-set-card">' +
+          '<button type="button" class="cam-set-x" id="camSetX" aria-label="' + t1('닫기') + '">✕</button>' +
+          '<h3>' + t1('⚙️ 카메라·마이크 설정') + '</h3>' +
+          '<p>' + t1('아래 버튼 한 번이면 바로 켜집니다.') + ' ' + t1('안 되면 주소창 🔒 → 카메라·마이크') + ' <b>' + t1('허용') + '</b>' + t1('만 눌러 주세요.') + '</p>' +
+          '<div id="camSetList"></div>' +
+          '<div class="cam-set-acts"><button type="button" class="primary" id="camSetOn">📸 ' + t1('지금 카메라·마이크 바로 켜기') + '</button>' +
+          '<button type="button" class="ghost" id="camSetClose">' + t1('닫기') + '</button></div>' +
+        '</div>';
+      document.body.appendChild(o);
+      o.addEventListener('click', function (e) { if (e.target === o) camSettingsClose(); });
+      var x = document.getElementById('camSetX'); if (x) x.addEventListener('click', camSettingsClose);
+      var cl = document.getElementById('camSetClose'); if (cl) cl.addEventListener('click', camSettingsClose);
+      var on = document.getElementById('camSetOn'); if (on) on.addEventListener('click', function () { startLocalMedia(camActiveId || ''); });
+      camSettingsPaint();
+      startLocalMedia(camActiveId || '');
       toast('📸 카메라·마이크를 켜는 중… 허용 창이 뜨면 [허용]만 눌러 주세요');
-      startLocalMedia();
+    }
+    function avSettingsOpen() {
+      camSettingsOpen();
     }
     if ($('#btnAvSettings')) $('#btnAvSettings').addEventListener('click', avSettingsOpen);
     if ($('#btnAvSettingsTop')) $('#btnAvSettingsTop').addEventListener('click', avSettingsOpen);
@@ -4886,7 +4954,21 @@
       sharePost('/ai/sns/rooms', { action: 'create', id: id, title: newRoom.title, sub: newRoom.sub, owner: shareMyName() });
     });
     if ($('#snsPlus') && $('#snsFile')) {
-      $('#snsPlus').addEventListener('click', function () { $('#snsFile').click(); });
+      /* 2026-12-15 — ＋ 를 누르면 [사진·파일 / 🛰️ 위성 뷰 카드] 메뉴 (카톡과 같은 방식) */
+      $('#snsPlus').addEventListener('click', function () {
+        var sh = $('#sheetAttach');
+        if (sh) { sh.hidden = false; try { if (L18) L18.apply(sh); } catch (e) {} }
+        else $('#snsFile').click();
+      });
+      if ($('#attachClose')) $('#attachClose').addEventListener('click', function () { $('#sheetAttach').hidden = true; });
+      if ($('#attachFile')) $('#attachFile').addEventListener('click', function () {
+        $('#sheetAttach').hidden = true;
+        $('#snsFile').click();
+      });
+      if ($('#attachGeo')) $('#attachGeo').addEventListener('click', function () {
+        $('#sheetAttach').hidden = true;
+        if (window.LLANO_GEO) window.LLANO_GEO.open();
+      });
       $('#snsFile').addEventListener('change', function () {
         var files = Array.from(this.files || []);
         if (!files.length) return;

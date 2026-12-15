@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=50">
+<link rel="stylesheet" href="/ai/app.css?v=51">
 </head>
 <body>
 <div class="app" id="app">
@@ -858,10 +858,62 @@
   </div>
 </div>
 
+<!-- ────────── 🛰️ 위성 뷰 카드 (장소·여행지·약속 장소 / GPS 미사용) ────────── -->
+<div class="sheet" id="sheetAttach" hidden>
+  <div class="sheet-card attach-card">
+    <h2>＋ 더 보내기</h2>
+    <button type="button" class="attach-row" id="attachFile"><span>📷</span><b>사진·파일</b><i>휴대폰 사진·문서를 보냅니다</i></button>
+    <button type="button" class="attach-row" id="attachGeo"><span>🛰️</span><b>위성 뷰 카드</b><i>장소·여행지·약속 장소를 실제 위성 사진으로</i></button>
+    <div class="sheet-btns"><button type="button" class="ghost" id="attachClose">닫기</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetGeo" hidden>
+  <div class="sheet-card geo-sheet">
+    <h2>🛰️ 위성 뷰 카드 보내기</h2>
+    <p class="sheet-sub">🔒 내 휴대폰 위치(GPS)는 묻지도 쓰지도 않습니다. 찾아서 고른 장소만 보냅니다.</p>
+    <div class="geo-quick">
+      <span class="geo-q-lab">빠른 추천</span>
+      <div class="geo-chips" id="geoChips"></div>
+    </div>
+    <form class="geo-search" id="geoSearch" autocomplete="off">
+      <input id="geoQ" type="text" placeholder="장소 이름 · 주소 (예: 도쿄타워)" maxlength="60" autocomplete="off">
+      <button type="submit" id="geoGo">🔍 찾기</button>
+    </form>
+    <div class="geo-results" id="geoRes" hidden></div>
+    <div class="geo-preview" id="geoPrev" hidden></div>
+    <div class="sheet-btns">
+      <button type="button" class="ghost" id="geoCancel">취소</button>
+      <button type="button" class="primary" id="geoSend" disabled>🛰️ 이 장소로 보내기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── 🛰️ 전체화면 위성 줌인 뷰어 (지구 상공 → 실제 위치) ────────── -->
+<div class="geo-view" id="geoView" hidden role="dialog" aria-modal="true" aria-label="위성 줌인">
+  <div class="geo-map" id="geoMap"></div>
+  <div class="geo-space" id="geoSpace"></div>
+  <div class="geo-hud">
+    <div class="geo-hud-top">
+      <button type="button" class="geo-x" id="geoViewClose" aria-label="닫기">✕</button>
+      <div><b id="geoViewTitle">🛰️ 위성 뷰</b><i id="geoViewSub"></i></div>
+    </div>
+    <div class="geo-hud-bar" id="geoViewBar">
+      <button type="button" data-a="replay">🛰️ 다시 줌인</button>
+      <button type="button" data-a="maps">🗺️ Google Maps</button>
+      <button type="button" data-a="dir">🚗 길찾기</button>
+      <button type="button" data-a="pano">🚶 Street View</button>
+      <span class="geo-attr" id="geoAttr"></span>
+    </div>
+  </div>
+</div>
+
 <script src="/ai/i18n27.js?v=12" defer></script>
 <script src="/ai/i18n27_wallet.js?v=1" defer></script>
 <script src="/ai/i18n27_cam.js?v=1" defer></script>
-<script src="/ai/app.js?v=80" defer></script>
+<script src="/ai/i18n27_geo.js?v=1" defer></script>
+<script src="/ai/geo-share.js?v=1" defer></script>
+<script src="/ai/app.js?v=81" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
 </html>
