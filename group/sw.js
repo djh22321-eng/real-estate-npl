@@ -14,7 +14,7 @@ const SHELL = [
   '/group/icons/apple-touch-icon.png',
   '/group/assets/hq-golden-720.webp',
   '/group/assets/hq-tour-poster.jpg',
-  '/assets/llano_logo_v4_h_dark.svg'
+  '/assets/llano_leaf_lockup_w.png?v=20261215leaf'
 ];
 
 self.addEventListener('install', function(e){
@@ -43,7 +43,7 @@ self.addEventListener('fetch', function(e){
   /* 다른 도메인(폰트 CDN·유튜브·llano-api)은 그대로 통과 */
   if (url.origin !== location.origin) return;
   /* 범위 밖(다른 사이트 영역)은 건드리지 않습니다 */
-  if (url.pathname.indexOf('/group/') !== 0 && url.pathname !== '/assets/llano_logo_v4_h_dark.svg') return;
+  if (url.pathname.indexOf('/group/') !== 0 && url.pathname !== '/assets/llano_leaf_lockup_w.png?v=20261215leaf') return;
   /* 영상·Range 요청은 브라우저가 직접 (끊김 없는 재생) */
   if (/\.(mp4|webm|m4a|mp3)$/i.test(url.pathname) || req.headers.get('range')) return;
 

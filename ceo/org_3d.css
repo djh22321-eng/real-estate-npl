@@ -90,9 +90,9 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 .ol3-object{position:absolute;inset:0;transform-style:preserve-3d}
 .ol3-obj .ol3-face,.ol3-obj .ol3-lyr,.ol3-obj .ol3-sheen{
   position:absolute;inset:0;
-  -webkit-mask-image:url('../assets/llano_logo_v4_h.svg');
+  -webkit-mask-image:url('../assets/llano_leaf_lockup.png?v=20261215leaf');
   -webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;
-  mask-image:url('../assets/llano_logo_v4_h.svg');
+  mask-image:url('../assets/llano_leaf_lockup.png?v=20261215leaf');
   mask-repeat:no-repeat;mask-position:center;mask-size:contain;
 }
 /* 두께 — 뒤에서 앞으로 쌓인 금속 단면 */
