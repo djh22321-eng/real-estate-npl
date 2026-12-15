@@ -2610,9 +2610,61 @@
     try { savedLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
     applyLang(savedLang);
 
-    /* 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) & 카카오톡식 친구 초대·가입·대화 */
+    /* 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) & 가입 회원 자동 노출·1초 톡 */
     var SNS_LS = 'llano.sns.rooms.v1';
     var FRIENDS_LS = 'llano.sns.friends.v1';
+    var MEMBERS_LS = 'llano.sns.members.v1';
+    var DEFAULT_MEMBERS = [
+      { id: 'm-dongho', name: '임동호 대표', flag: '🇰🇷', role: '라노 그룹 본사', online: true },
+      { id: 'm-atomy-us', name: 'Jessica (애터미 US)', flag: '🇺🇸', role: '글로벌 파트너', online: true },
+      { id: 'm-atomy-jp', name: 'Kenji (도쿄 지사)', flag: '🇯🇵', role: '사주·쇼핑', online: true },
+      { id: 'm-myeongun', name: '명운 원장 AI', flag: '🔮', role: '24시 정통 사주', online: true },
+      { id: 'm-llano', name: '라노 부동산 팀', flag: '🏠', role: '경매·권리분석', online: true },
+      { id: 'm-market', name: '라노마켓 매니저', flag: '🛒', role: '위탁·공식몰', online: true }
+    ];
+    var snsMembers = DEFAULT_MEMBERS.slice();
+    try {
+      var mb = JSON.parse(localStorage.getItem(MEMBERS_LS) || 'null');
+      if (Array.isArray(mb) && mb.length) snsMembers = mb;
+    } catch (e) {}
+    function syncMyMember() {
+      var myName = (S.profile && S.profile.nick) ? S.profile.nick : '';
+      if (!myName) return;
+      var exists = snsMembers.some(function (m) { return m.name === myName; });
+      if (!exists) {
+        snsMembers.unshift({ id: 'me-' + Date.now(), name: myName, flag: '✨', role: '방금 가입', online: true });
+        try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) {}
+      }
+    }
+    function openMemberDm(member) {
+      var rid = 'dm-' + member.id;
+      var r = snsRooms.find(function (x) { return x.id === rid; });
+      if (!r) {
+        r = {
+          id: rid,
+          title: member.flag + ' ' + member.name,
+          sub: member.role + ' · 자동 연결된 1:1 톡방',
+          msgs: [{ who: member.name, me: false, text: '안녕하세요! ' + member.name + '입니다. 초대 없이 바로 대화하고 📹 통화도 할 수 있어요.', at: '방금' }]
+        };
+        snsRooms.unshift(r);
+        try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {}
+      }
+      curRoomId = rid;
+      renderSns();
+    }
+    function renderMembersBar() {
+      var box = $('#snsMembersList');
+      if (!box) return;
+      syncMyMember();
+      box.innerHTML = '';
+      snsMembers.forEach(function (m) {
+        var b = el('button', 'sns-m-chip' + (curRoomId === 'dm-' + m.id ? ' on' : ''));
+        b.type = 'button';
+        b.innerHTML = '<span class="sns-m-dot"></span><span>' + esc(m.flag) + ' ' + esc(m.name) + '</span>';
+        b.addEventListener('click', function () { openMemberDm(m); });
+        box.appendChild(b);
+      });
+    }
     var DEFAULT_ROOMS = [
       { id: 'global', title: '🌏 글로벌 오픈톡', sub: '전 세계 LLANO 친구들과 실시간 대화', msgs: [
         { who: 'LLANO', me: false, text: '환영합니다! 여기서 친구와 카톡처럼 대화하고 📹 통화 버튼으로 바로 화상회의를 열 수 있어요.', at: '방금' }
@@ -2654,6 +2706,7 @@
 
     function saveSns() { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {} }
     function renderSns() {
+      renderMembersBar();
       var roomsEl = $('#snsRooms'); if (!roomsEl) return;
       var newBtn = $('#snsNewRoom');
       roomsEl.innerHTML = '';
@@ -2754,31 +2807,84 @@
       toast('🎙️ 말씀하시면 바로 글자로 입력됩니다');
     });
 
-    /* 📹 무설치 1초 자체 화상·카메라 엔진 */
+    /* 📹 무설치 1초 자체 화상·카메라 엔진 (다단계 자동 폴백 + 1:1/다자간 자동 레이아웃) */
     var localStream = null;
     var camFacing = 'user';
     var camOn = true, micOn = true;
     var currentCallRoom = '애터미 글로벌';
+    var callLayoutMode = 'auto'; // 'auto' | 'solo' | 'one-to-one' | 'multi'
+    var remotePeerCount = 0;
+
+    function updateCallLayout() {
+      var g = $('#videoGrid');
+      if (!g) return;
+      var eff = callLayoutMode;
+      if (eff === 'auto') {
+        if (remotePeerCount >= 2) eff = 'multi';
+        else if (remotePeerCount === 1) eff = 'one-to-one';
+        else eff = 'solo';
+      }
+      g.setAttribute('data-layout', eff);
+      var btn = $('#btnCallLayout');
+      if (btn) btn.textContent = eff === 'multi' ? '👥 다자간 분할' : '⛶ 1:1 전체화면';
+    }
+
+    function applyLocalStream(stream, label) {
+      localStream = stream;
+      var lv = $('#localVideo');
+      if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
+      if ($('#camFallback')) $('#camFallback').hidden = true;
+      if ($('#camStatus')) $('#camStatus').textContent = label || '● 라이브 ON';
+      updateCallLayout();
+    }
 
     function startLocalMedia() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if ($('#camStatus')) $('#camStatus').textContent = '브라우저 미지원';
+        if ($('#camFallback')) $('#camFallback').hidden = false;
         return;
       }
       if ($('#camStatus')) $('#camStatus').textContent = '카메라 연결 중...';
-      navigator.mediaDevices.getUserMedia({
-        video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: true
-      }).then(function (stream) {
-        localStream = stream;
-        var lv = $('#localVideo');
-        if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
-        if ($('#camStatus')) $('#camStatus').textContent = '● 라이브 ON';
-      }).catch(function (err) {
-        if ($('#camStatus')) $('#camStatus').textContent = '권한 확인 필요';
-        toast('카메라·마이크 권한을 허용해 주세요');
-      });
+      if ($('#camFallback')) $('#camFallback').hidden = true;
+      var gUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      gUM({ video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
+        .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
+        .catch(function () {
+          return gUM({ video: true, audio: true })
+            .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
+            .catch(function () {
+              return gUM({ video: true, audio: false })
+                .then(function (s) { applyLocalStream(s, '📹 영상만 ON'); toast('카메라만 연결됐어요 (마이크 권한 확인)'); })
+                .catch(function () {
+                  return gUM({ video: false, audio: true })
+                    .then(function (s) {
+                      applyLocalStream(s, '🎙️ 음성만 ON');
+                      if ($('#camFallback')) $('#camFallback').hidden = false;
+                      if ($('#camFallbackTitle')) $('#camFallbackTitle').textContent = '카메라가 꺼져 있거나 권한이 필요합니다 (음성 연결됨)';
+                    })
+                    .catch(function () {
+                      if ($('#camStatus')) $('#camStatus').textContent = '권한 확인 필요';
+                      if ($('#camFallback')) $('#camFallback').hidden = false;
+                    });
+                });
+            });
+        });
     }
+
+    if ($('#btnCamRetry')) $('#btnCamRetry').addEventListener('click', startLocalMedia);
+    if ($('#btnCallLayout')) $('#btnCallLayout').addEventListener('click', function () {
+      var g = $('#videoGrid');
+      var cur = g ? g.getAttribute('data-layout') : 'solo';
+      callLayoutMode = (cur === 'multi') ? (remotePeerCount === 1 ? 'one-to-one' : 'solo') : 'multi';
+      updateCallLayout();
+      toast(callLayoutMode === 'multi' ? '👥 다자간 분할 화면으로 바꿨어요' : '⛶ 1:1 전체화면으로 바꿨어요');
+    });
+    if ($('#btnCallFullscreen')) $('#btnCallFullscreen').addEventListener('click', function () {
+      var st = $('#callStage');
+      if (!st) return;
+      if (!document.fullscreenElement && st.requestFullscreen) st.requestFullscreen().catch(function () {});
+      else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    });
 
     function stopLocalMedia() {
       if (localStream) {

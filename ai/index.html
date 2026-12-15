@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=25">
+<link rel="stylesheet" href="/ai/app.css?v=26">
 </head>
 <body>
 <div class="app" id="app">
@@ -146,6 +146,10 @@
 
     <!-- ────────── 💬 카카오톡·라인 스타일 SNS 톡 창 ────────── -->
     <section class="sns-view" id="snsView" hidden>
+      <div class="sns-members-bar" id="snsMembersBar">
+        <span class="sns-m-title">👥 가입 회원</span>
+        <div class="sns-m-list" id="snsMembersList"></div>
+      </div>
       <div class="sns-rooms" id="snsRooms">
         <button type="button" class="sns-new-room" id="snsNewRoom">＋ 새 친구방</button>
       </div>
@@ -178,21 +182,28 @@
           <button type="button" data-croom="llano-jobs">💼 일자리·창업</button>
         </div>
         <div class="call-acts">
-          <span style="font-size:11.5px;font-weight:800;color:#0f6b4f;background:#e8f6ef;padding:4px 8px;border-radius:6px">⚡ 프로그램 설치 0초 즉시 화상</span>
-          <button type="button" class="sns-act" id="inlineCopyBtn">🔗 초대 링크 복사</button>
+          <button type="button" class="sns-act" id="btnCallLayout" title="1:1 전체화면 / 다자간 분할 전환">⛶ 1:1 전체화면</button>
+          <button type="button" class="sns-act" id="btnCallFullscreen" title="전체화면">🖥️ 크게</button>
+          <button type="button" class="sns-act" id="inlineCopyBtn">🔗 초대 복사</button>
         </div>
       </div>
       <div class="call-stage" id="callStage">
-        <div class="video-grid" id="videoGrid">
+        <div class="video-grid" id="videoGrid" data-layout="solo">
           <div class="video-box local" id="localVideoBox">
             <video id="localVideo" autoplay playsinline muted></video>
+            <div class="cam-fallback" id="camFallback" hidden>
+              <div style="font-size:34px;margin-bottom:6px">📹</div>
+              <b id="camFallbackTitle">카메라·마이크 권한이 필요합니다</b>
+              <p id="camFallbackSub">주소창 왼쪽 자물쇠(🔒) 또는 설정에서 카메라를 '허용'으로 바꾼 뒤 아래 버튼을 눌러 주세요.</p>
+              <button type="button" class="primary" id="btnCamRetry" style="padding:9px 18px;border-radius:99px;font-size:13px;font-weight:800">📹 카메라 다시 켜기</button>
+            </div>
             <div class="video-label"><span id="localLabel">나 (동호님)</span> <em id="camStatus">카메라 대기</em></div>
           </div>
           <div class="video-box remote" id="remoteVideoBox">
             <div class="remote-placeholder" id="remotePlaceholder">
               <div style="font-size:36px;margin-bottom:8px">👥</div>
               <b id="remoteRoomName">애터미 글로벌 회의실</b>
-              <p style="font-size:12px;color:#94a3b8;margin:4px 0 12px">상대방이 초대 링크를 누르면 이 자리에 바로 얼굴이 뜹니다</p>
+              <p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px">상대방이 초대 링크를 누르면 자동으로 1:1 전체화면 · 다자간 분할로 바뀝니다</p>
               <button type="button" class="primary" id="btnShareCallLink" style="padding:8px 16px;border-radius:99px;font-size:13px">🔗 친구·회원에게 초대 링크 보내기</button>
             </div>
             <video id="remoteVideo" autoplay playsinline hidden></video>
