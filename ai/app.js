@@ -1190,11 +1190,19 @@
     var t = startTyping(text);
     S.busy = true; sendEl.disabled = true;
 
+    var currentLang = 'ko';
+    try { currentLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
+    var textToSend = text;
+    if (currentLang && currentLang !== 'ko') {
+      textToSend = '[Respond entirely in ' + currentLang + ' language] ' + text;
+    }
+
     var history = S.thread.slice(-11, -1).filter(function (m) { return m.role === 'me' || m.role === 'ai'; })
       .map(function (m) { return { role: m.role === 'me' ? 'user' : 'assistant', text: m.text || '' }; });
 
     apiFetch('/ai/chat', {
-      text: text,
+      text: textToSend,
+      lang: currentLang,
       history: history,
       memo: S.memo,
       profile: S.profile,
@@ -2320,34 +2328,131 @@
     try { savedTheme = localStorage.getItem(LLANO_LS_THEME) || 'meadow'; } catch (e) {}
     applyTheme(savedTheme);
 
+    var UI_STRINGS = {
+      ko: {
+        modes: ['🤖 AI 비서', '💬 SNS 톡', '📹 화상·전화'],
+        topCall: '📹 통화', topInstall: '📲 설치', online: '24시간 온라인',
+        theme: '🎨 바탕색', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤',
+        pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양', jobs: 'AI 일자리·채용 허브',
+        profile: '👤 내 정보', memo: '🧠 기억한 것', install: '📲 앱 설치',
+        snsNew: '＋ 새 친구방', snsTitle: '🌏 글로벌 오픈톡', snsSub: '전 세계 LLANO 친구들과 실시간 대화',
+        snsTrans: '🌐 번역 ON', snsInvite: '🔗 초대', snsCall: '📹 통화', snsPh: '친구에게 SNS 메시지 보내기...', snsSend: '전송',
+        callRooms: ['🌐 애터미 글로벌', '🏠 부동산·경매', '🔮 사주·운세', '🛒 라노마켓', '💼 일자리·창업'],
+        callBadge: '⚡ 프로그램 설치 0초 즉시 화상', callCopy: '🔗 초대 링크 복사', me: '나 (동호님)',
+        remoteWait: '상대방이 초대 링크를 누르면 이 자리에 바로 얼굴이 뜹니다',
+        remoteBtn: '🔗 친구·회원에게 초대 링크 보내기',
+        camOn: '카메라 ON', micOn: '마이크 ON', camSwitch: '카메라 전환', callEnd: '통화 종료',
+        aiPh: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)',
+        chips: ['오늘 내 운세', '지금 오를 코인 추천', '부동산 진단', '이미지 만들어 줘']
+      },
+      en: {
+        modes: ['🤖 AI Assistant', '💬 SNS Talk', '📹 Video · Call'],
+        topCall: '📹 Call', topInstall: '📲 Install', online: '24/7 Online',
+        theme: '🎨 Theme', newChat: '＋ New Chat', cust: '🎛️ Tools',
+        pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI', jobs: 'AI Jobs & Hiring Hub',
+        profile: '👤 Profile', memo: '🧠 Memory', install: '📲 Install App',
+        snsNew: '+ New Room', snsTitle: '🌏 Global Open Talk', snsSub: 'Real-time chat with global friends',
+        snsTrans: '🌐 Translate ON', snsInvite: '🔗 Invite', snsCall: '📹 Call', snsPh: 'Send SNS message...', snsSend: 'Send',
+        callRooms: ['🌐 Atomy Global', '🏠 Real Estate', '🔮 Fortune', '🛒 LLANO Market', '💼 Jobs & Startup'],
+        callBadge: '⚡ 0-Sec Instant Video · No Install', callCopy: '🔗 Copy Invite Link', me: 'Me (Dongho)',
+        remoteWait: 'When a friend clicks the link, their video appears here',
+        remoteBtn: '🔗 Send Invite Link to Friends',
+        camOn: 'Camera ON', micOn: 'Mic ON', camSwitch: 'Switch Cam', callEnd: 'End Call',
+        aiPh: 'Ask LLANO anything (Fortune, Real Estate, Crypto, Call, Shop...)',
+        chips: ["Today's Fortune", 'Crypto Recommendation', 'Real Estate Audit', 'Generate Image']
+      },
+      ja: {
+        modes: ['🤖 AIアシスタント', '💬 SNSトーク', '📹 ビデオ・通話'],
+        topCall: '📹 通話', topInstall: '📲 インストール', online: '24時間オンライン',
+        theme: '🎨 テーマ', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定',
+        pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入', jobs: 'AI求人・雇用ハブ',
+        profile: '👤 マイ情報', memo: '🧠 記憶', install: '📲 アプリ導入',
+        snsNew: '＋ 新規ルーム', snsTitle: '🌏 グローバルオープントーク', snsSub: '全世界の友達とリアルタイム対話',
+        snsTrans: '🌐 翻訳 ON', snsInvite: '🔗 招待', snsCall: '📹 通話', snsPh: '友達にメッセージを送信...', snsSend: '送信',
+        callRooms: ['🌐 アトミ グローバル', '🏠 不動産・競売', '🔮 四柱・運勢', '🛒 ラノマーケット', '💼 求人・創業'],
+        callBadge: '⚡ インストール不要 0秒即時ビデオ通話', callCopy: '🔗 招待リンクをコピー', me: '自分',
+        remoteWait: '相手がリンクを開くとここに顔が表示されます',
+        remoteBtn: '🔗 友達に招待リンクを送信',
+        camOn: 'カメラ ON', micOn: 'マイク ON', camSwitch: 'カメラ切替', callEnd: '通話終了',
+        aiPh: '何でも聞いてください (検索・運勢・不動産・コイン・通話)',
+        chips: ['今日の運勢', '急騰コイン推薦', '不動産診断', '画像を生成して']
+      },
+      zh: {
+        modes: ['🤖 AI 助手', '💬 SNS 聊天', '📹 视频·通话'],
+        topCall: '📹 通话', topInstall: '📲 安装', online: '24小时在线',
+        theme: '🎨 主题', newChat: '＋ 新对话', cust: '🎛️ 自定义工具',
+        pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI', jobs: 'AI就职与招聘中心',
+        profile: '👤 个人信息', memo: '🧠 记忆', install: '📲 安装应用',
+        snsNew: '＋ 新建聊天室', snsTitle: '🌏 全球公开聊天', snsSub: '与全球好友实时互动',
+        snsTrans: '🌐 翻译开启', snsInvite: '🔗 邀请', snsCall: '📹 通话', snsPh: '给好友发送消息...', snsSend: '发送',
+        callRooms: ['🌐 艾多美 全球', '🏠 房产·法拍', '🔮 八字·运势', '🛒 拉诺商城', '💼 招聘·创业'],
+        callBadge: '⚡ 无需安装 0秒即时视频通话', callCopy: '🔗 复制邀请链接', me: '我',
+        remoteWait: '对方打开链接后视频将显示在此处',
+        remoteBtn: '🔗 发送邀请链接给好友',
+        camOn: '摄像头 开启', micOn: '麦克风 开启', camSwitch: '切换镜头', callEnd: '结束通话',
+        aiPh: '问我任何事 (运势、房产、行情、视频通话、购物)',
+        chips: ['今日运势', '潜力代币推荐', '房产投资评估', '帮我生成图片']
+      }
+    };
+
     function applyLang(lang) {
       var d = I18N[lang] || I18N.ko;
+      var u = UI_STRINGS[lang] || UI_STRINGS.en;
+      if (lang === 'ko') u = UI_STRINGS.ko;
       try { localStorage.setItem(DH_LS_LANG, lang); } catch (e) {}
       document.documentElement.lang = lang;
       $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === lang); });
       if ($('#langToggle')) $('#langToggle').textContent = '🌐 27개국 언어 · ' + (d.label || lang) + ' ▾';
-      if ($('#btnNew')) $('#btnNew').textContent = d.newChat;
-      if ($('#btnCustomize')) $('#btnCustomize').textContent = d.cust;
-      if (inputEl) inputEl.placeholder = d.ph;
-      if ($('#topSub') && !(S.profile && S.profile.nick)) $('#topSub').textContent = d.sub;
-      if ($('#btnPass b')) $('#btnPass b').textContent = d.pass;
-      if ($('#btnB2b b')) $('#btnB2b b').textContent = d.b2b;
-      /* 상단 3단 창 변환 탭 & 전체 기능 메뉴도 선택 언어로 즉시 변환 */
-      var tabMap = {
-        en: ['🤖 AI Assistant', '💬 SNS Talk', '📹 Video · Call'],
-        ja: ['🤖 AIアシスタント', '💬 SNSトーク', '📹 ビデオ・通話'],
-        zh: ['🤖 AI 助手', '💬 SNS 聊天', '📹 视频·通话'],
-        'zh-TW': ['🤖 AI 助理', '💬 SNS 聊天', '📹 視訊·通話'],
-        ko: ['🤖 AI 비서', '💬 SNS 톡', '📹 화상·전화']
-      };
-      var tm = tabMap[lang] || tabMap.en;
+      if ($('#btnNew')) $('#btnNew').textContent = u.newChat;
+      if ($('#btnCustomize')) $('#btnCustomize').textContent = u.cust;
+      if ($('#btnTheme')) $('#btnTheme').textContent = u.theme;
+      if ($('#btnTopCall')) $('#btnTopCall').textContent = u.topCall;
+      if ($('#btnInstall')) $('#btnInstall').textContent = u.topInstall;
+      if ($('#topSub') && !(S.profile && S.profile.nick)) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + u.online;
+      if ($('#btnPass b')) $('#btnPass b').textContent = u.pass;
+      if ($('#btnB2b b')) $('#btnB2b b').textContent = u.b2b;
+      if ($('#btnJobs b')) $('#btnJobs b').textContent = u.jobs;
+      if ($('#btnProfile')) $('#btnProfile').innerHTML = '<span>👤</span> ' + u.profile;
+      if ($('#btnMemo')) $('#btnMemo').innerHTML = '<span>🧠</span> ' + u.memo + ' <em id="memoCount">' + (S.notes ? S.notes.length : 0) + '</em>';
+      if ($('#btnInstall2')) $('#btnInstall2').innerHTML = '<span>📲</span> ' + u.install;
+
+      /* 상단 3단 창 변환 탭 */
       var mbs = $$('#modeTabs button');
-      if (mbs[0]) mbs[0].textContent = tm[0];
-      if (mbs[1]) mbs[1].textContent = tm[1];
-      if (mbs[2]) mbs[2].textContent = tm[2];
-      var snsInp = $('#snsInput');
-      if (snsInp) snsInp.placeholder = (lang === 'ko' ? '친구에게 SNS 메시지 보내기...' : 'Send SNS message (' + (d.label || lang) + ')...');
-      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'LLANO AI';
+      if (mbs[0]) mbs[0].textContent = u.modes[0];
+      if (mbs[1]) mbs[1].textContent = u.modes[1];
+      if (mbs[2]) mbs[2].textContent = u.modes[2];
+
+      /* SNS 톡 화면 전체 치환 */
+      if ($('#snsNewRoom')) $('#snsNewRoom').textContent = u.snsNew;
+      if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = u.snsTitle;
+      if ($('#snsRoomSub')) $('#snsRoomSub').textContent = u.snsSub;
+      if ($('#snsTransBtn')) $('#snsTransBtn').textContent = u.snsTrans;
+      if ($('#snsInviteBtn')) $('#snsInviteBtn').textContent = u.snsInvite;
+      if ($('#snsCallBtn')) $('#snsCallBtn').textContent = u.snsCall;
+      if ($('#snsInput')) $('#snsInput').placeholder = u.snsPh;
+      if ($('#snsSend')) $('#snsSend').textContent = u.snsSend;
+
+      /* 화상·전화 창 전체 치환 */
+      var cpBtns = $$('#callPresets button');
+      u.callRooms.forEach(function (crName, idx) { if (cpBtns[idx]) cpBtns[idx].textContent = crName; });
+      var badgeEl = document.querySelector('.call-acts span');
+      if (badgeEl) badgeEl.textContent = u.callBadge;
+      if ($('#inlineCopyBtn')) $('#inlineCopyBtn').textContent = u.callCopy;
+      if ($('#localLabel')) $('#localLabel').textContent = u.me;
+      var rWaitP = document.querySelector('#remotePlaceholder p');
+      if (rWaitP) rWaitP.textContent = u.remoteWait;
+      if ($('#btnShareCallLink')) $('#btnShareCallLink').textContent = u.remoteBtn;
+      if ($('#btnCamToggle span')) $('#btnCamToggle span').textContent = u.camOn;
+      if ($('#btnMicToggle span')) $('#btnMicToggle span').textContent = u.micOn;
+      if ($('#btnCamSwitch span')) $('#btnCamSwitch span').textContent = u.camSwitch;
+      if ($('#btnCallEnd span')) $('#btnCallEnd span').textContent = u.callEnd;
+
+      /* AI 입력창 및 추천 질문 칩 */
+      if (inputEl) inputEl.placeholder = u.aiPh;
+      var chipBtns = $$('#thread .chips button');
+      u.chips.forEach(function (cText, idx) { if (chipBtns[idx]) chipBtns[idx].textContent = cText; });
+
+      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'LLANO AI (' + (d.label || lang) + ')';
     }
     if ($('#langToggle') && $('#langBar')) {
       $('#langToggle').addEventListener('click', function () {
