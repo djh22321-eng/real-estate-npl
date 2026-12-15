@@ -473,14 +473,14 @@
 </div>
 
 <!-- 💼 AI 일자리·채용 허브 (구인·구직 & 5대 일자리 아이디어) 시트 -->
-<div class="sheet-back" id="sheetJobs" hidden style="position:fixed;inset:0;z-index:999;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px">
-  <div class="sheet" style="width:100%;max-width:540px;max-height:86vh;overflow-y:auto;background:#ffffff!important;border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)">
-    <h3>💼 LLANO AI 일자리·채용 허브</h3>
-    <p class="sheet-desc">AI가 사람을 대체하는 것이 아니라, 24시간 영업·상담·마케팅을 뛰어 <b>수많은 사람들의 직업과 채용을 만들어 내는</b> 구인·구직 허브입니다.</p>
+<div class="sheet" id="sheetJobs" hidden role="dialog" aria-modal="true" aria-label="AI 일자리·채용 허브">
+  <div class="sheet-card" style="max-width:540px">
+    <h2>💼 LLANO AI 일자리·채용 허브</h2>
+    <p class="sheet-sub">AI가 사람을 대체하는 것이 아니라, 24시간 영업·상담·마케팅을 뛰어 <b>수많은 사람들의 직업과 채용을 만들어 내는</b> 구인·구직 허브입니다.</p>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">
-      <button type="button" class="btn-soft job-tab on" data-jtab="idea">💡 5대 아이디어</button>
-      <button type="button" class="btn-soft job-tab" data-jtab="hire">🏢 구인 등록</button>
-      <button type="button" class="btn-soft job-tab" data-jtab="seek">🙋 구직 지원</button>
+      <button type="button" class="ghost job-tab on" data-jtab="idea" style="font-weight:800">💡 5대 아이디어</button>
+      <button type="button" class="ghost job-tab" data-jtab="hire" style="font-weight:800">🏢 구인 등록</button>
+      <button type="button" class="ghost job-tab" data-jtab="seek" style="font-weight:800">🙋 구직 지원</button>
     </div>
     <div id="jobPanelIdea" style="font-size:13px;line-height:1.6;color:#111111;font-weight:600;display:flex;flex-direction:column;gap:8px">
       <div style="padding:10px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0"><b>1️⃣ 1인 AI 지점장 · 무자본 창업</b><br>누구나 세이지 두뇌(부동산·사주·쇼핑·영상)가 담긴 내 전용 앱을 분양받아 동네·국가별 영업 지점장으로 창업</div>
@@ -493,19 +493,17 @@
       <input id="hireCompany" placeholder="기업/단체명 (예: (주)라노 / 강남 부동산)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
       <input id="hireRole" placeholder="모집 직무 (예: AI 지점장 / 중개사 / 사주 상담사 / 홍보 파트너)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
       <input id="hirePay" placeholder="급여·수수료 조건 (예: 월 300만+인센티브 / 건당 20%)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
-      <button type="button" class="btn-primary" id="hireSubmit">📢 구인 공고 올리기</button>
+      <button type="button" class="primary" id="hireSubmit" style="height:40px;border-radius:10px">📢 구인 공고 올리기</button>
       <div id="hireList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:12.5px"></div>
     </div>
     <div id="jobPanelSeek" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
       <input id="seekName" placeholder="이름 또는 닉네임" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
       <input id="seekRole" placeholder="희망 직무 (예: 1인 AI 지점장 / 글로벌 마케터 / 상담사)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
       <input id="seekBio" placeholder="가능 언어·경력 한줄 소개 (예: 한국어·일본어 가능, 영업 5년)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
-      <button type="button" class="btn-primary" id="seekSubmit">🙋 구직·창업 인재 등록</button>
+      <button type="button" class="primary" id="seekSubmit" style="height:40px;border-radius:10px">🙋 구직·창업 인재 등록</button>
       <div id="seekList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:12.5px"></div>
     </div>
-    <div class="sheet-acts" style="margin-top:12px">
-      <button type="button" class="btn-ghost" id="jobsDone">닫기</button>
-    </div>
+    <div class="sheet-btns"><button type="button" class="primary" id="jobsDone">닫기</button></div>
   </div>
 </div>
 
