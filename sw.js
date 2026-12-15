@@ -17,8 +17,8 @@ const CORE = [
   '/studio/img/cut_female.png',
   '/studio/img/face_male.jpg',
   '/studio/img/face_female.jpg',
-  '/studio/assets/llano_leaf_lockup.png?v=20261215leaf',
-  '/studio/assets/llano_leaf_mark.png?v=20261215leaf'
+  '/studio/assets/llano_leaf_lockup.png?v=20261215leaf2',
+  '/studio/assets/llano_leaf_mark.png?v=20261215leaf2'
 ];
 
 self.addEventListener('install', (e) => {
