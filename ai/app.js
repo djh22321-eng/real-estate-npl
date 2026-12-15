@@ -3205,6 +3205,24 @@
       if (!n) return;
       n.textContent = txt;
       n.className = 'sns-net' + (off ? ' off' : '');
+      if (off) cnFallbackBtn();
+    }
+    /* 서버·네트워크 때문에 화면이 붙지 않을 때 — 같은 방 이름의 예비 화상(설치 없이)을 한 번에 엽니다. */
+    function cnFallbackBtn() {
+      try {
+        if (!NETCALL.room) return;
+        var host = $('#callNetState');
+        if (!host || !host.parentNode || $('#cnFallback')) return;
+        var a = document.createElement('a');
+        a.id = 'cnFallback';
+        a.className = 'sns-act';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = '🔗 예비 화상 열기';
+        a.href = 'https://meet.jit.si/DH_AI_' + encodeURIComponent(String(NETCALL.room).replace(/\s+/g, '-'));
+        a.title = '이 통신망에서 화면이 연결되지 않을 때 쓰는 예비 화상방입니다(설치 없음)';
+        host.parentNode.appendChild(a);
+      } catch (e) { }
     }
     function cnIceWait(pc, ms) {
       return new Promise(function (res) {
