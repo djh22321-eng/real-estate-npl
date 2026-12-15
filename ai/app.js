@@ -2480,5 +2480,47 @@
       var sp0 = new URLSearchParams(location.search);
       if (sp0.get('room') || sp0.get('invite')) switchMode('sns');
     } catch (e) {}
+
+    /* 💼 AI 일자리·채용 허브 (구인·구직 & 5대 아이디어) */
+    var HIRE_LS = 'llano.jobs.hire.v1', SEEK_LS = 'llano.jobs.seek.v1';
+    var hires = [{ co: '(주)라노 LLANO GROUP', role: '1인 AI 지점장 · 글로벌 홍보 파트너', pay: '무자본 창업 + 수익 쉐어' }, { co: '명운사주 · 달결', role: '전통 명리·연애 상담 전문가', pay: '상담 건당 정산 + 예약 배정' }];
+    var seeks = [{ name: '김민수', role: 'AI 홍보 파트너 · 영상 제작', bio: '쇼츠·SNS 마케팅 3년, 한국어·영어' }];
+    try { var h0 = JSON.parse(localStorage.getItem(HIRE_LS) || 'null'); if (Array.isArray(h0) && h0.length) hires = h0; } catch (e) {}
+    try { var s0 = JSON.parse(localStorage.getItem(SEEK_LS) || 'null'); if (Array.isArray(s0) && s0.length) seeks = s0; } catch (e) {}
+    function renderJobs() {
+      if ($('#hireList')) $('#hireList').innerHTML = hires.map(function (h) {
+        return '<div style="padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1"><b>' + esc(h.co) + '</b> · ' + esc(h.role) + '<br><span style="color:#0f6b4f;font-weight:700">' + esc(h.pay) + '</span></div>';
+      }).join('');
+      if ($('#seekList')) $('#seekList').innerHTML = seeks.map(function (s) {
+        return '<div style="padding:8px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0"><b>' + esc(s.name) + '</b> · ' + esc(s.role) + '<br><span>' + esc(s.bio) + '</span></div>';
+      }).join('');
+    }
+    if ($('#btnJobs')) $('#btnJobs').addEventListener('click', function () { closeRail(); renderJobs(); $('#sheetJobs').hidden = false; });
+    if ($('#jobsDone')) $('#jobsDone').addEventListener('click', function () { $('#sheetJobs').hidden = true; });
+    $$('.job-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-jtab');
+        $$('.job-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+        $('#jobPanelIdea').hidden = t !== 'idea';
+        $('#jobPanelHire').hidden = t !== 'hire';
+        $('#jobPanelSeek').hidden = t !== 'seek';
+      });
+    });
+    if ($('#hireSubmit')) $('#hireSubmit').addEventListener('click', function () {
+      var co = ($('#hireCompany').value || '').trim(), role = ($('#hireRole').value || '').trim(), pay = ($('#hirePay').value || '').trim() || '협의';
+      if (!co || !role) { toast('기업명과 모집 직무를 입력해 주세요'); return; }
+      hires.unshift({ co: co, role: role, pay: pay });
+      try { localStorage.setItem(HIRE_LS, JSON.stringify(hires)); } catch (e) {}
+      $('#hireCompany').value = ''; $('#hireRole').value = ''; $('#hirePay').value = '';
+      renderJobs(); toast('구인 공고를 등록했어요!');
+    });
+    if ($('#seekSubmit')) $('#seekSubmit').addEventListener('click', function () {
+      var nm = ($('#seekName').value || '').trim(), role = ($('#seekRole').value || '').trim(), bio = ($('#seekBio').value || '').trim() || '성실히 일하겠습니다';
+      if (!nm || !role) { toast('이름과 희망 직무를 입력해 주세요'); return; }
+      seeks.unshift({ name: nm, role: role, bio: bio });
+      try { localStorage.setItem(SEEK_LS, JSON.stringify(seeks)); } catch (e) {}
+      $('#seekName').value = ''; $('#seekRole').value = ''; $('#seekBio').value = '';
+      renderJobs(); toast('구직·창업 인재 등록이 완료됐어요!');
+    });
   })();
 })();

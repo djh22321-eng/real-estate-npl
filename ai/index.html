@@ -58,6 +58,7 @@
     <div class="rail-biz">
       <button class="biz-pass" id="btnPass"><span>👑</span><b>라노 패스 · 친구초대</b><em>무료권+구독</em></button>
       <button class="biz-b2b" id="btnB2b"><span>🏢</span><b>단체·기업 전용 AI 분양</b></button>
+      <button class="biz-b2b" id="btnJobs" style="margin-top:6px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#6ee7b7;color:#065f46"><span>💼</span><b>AI 일자리·채용 허브</b></button>
     </div>
 
     <div class="rail-mid">
@@ -446,6 +447,43 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=24" defer></script>
+<!-- 💼 AI 일자리·채용 허브 (구인·구직 & 5대 일자리 아이디어) 시트 -->
+<div class="sheet-back" id="sheetJobs" hidden>
+  <div class="sheet" style="max-width:540px;max-height:86vh;overflow-y:auto">
+    <h3>💼 LLANO AI 일자리·채용 허브</h3>
+    <p class="sheet-desc">AI가 사람을 대체하는 것이 아니라, 24시간 영업·상담·마케팅을 뛰어 <b>수많은 사람들의 직업과 채용을 만들어 내는</b> 구인·구직 허브입니다.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">
+      <button type="button" class="btn-soft job-tab on" data-jtab="idea">💡 5대 아이디어</button>
+      <button type="button" class="btn-soft job-tab" data-jtab="hire">🏢 구인 등록</button>
+      <button type="button" class="btn-soft job-tab" data-jtab="seek">🙋 구직 지원</button>
+    </div>
+    <div id="jobPanelIdea" style="font-size:13px;line-height:1.6;color:#111111;font-weight:600;display:flex;flex-direction:column;gap:8px">
+      <div style="padding:10px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0"><b>1️⃣ 1인 AI 지점장 · 무자본 창업</b><br>누구나 세이지 두뇌(부동산·사주·쇼핑·영상)가 담긴 내 전용 앱을 분양받아 동네·국가별 영업 지점장으로 창업</div>
+      <div style="padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1"><b>2️⃣ AI 24시 모객 → 실제 직원 채용 폭증</b><br>AI가 24시간 먼저 고객·계약을 끌어오면, 현장 임장·대면 상담·CS·검수를 맡을 정규직·전문가를 회사가 더 많이 채용</div>
+      <div style="padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1"><b>3️⃣ 누구나 ‘AI 홍보 파트너’ 직업화</b><br>원클릭으로 영상·노래·홍보물을 만들어 SNS 톡으로 공유하고, 유입·결제 시 자동 수수료를 정산받는 프리랜서 마케터</div>
+      <div style="padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1"><b>4️⃣ 국가별 현지 검수·B2B 영업 매니저</b><br>한국·일본·미국·동남아 진출 시 현지 언어·문화·법률 검수 및 기업 영업망을 맡는 현지 인력 대량 채용</div>
+      <div style="padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1"><b>5️⃣ AI 실무 사관학교 &amp; 취업 매칭</b><br>LLANO AI 툴 활용법을 교육해 인증하고, 이 앱을 분양받은 전 세계 기업·단체에 바로 취업 연결</div>
+    </div>
+    <div id="jobPanelHire" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+      <input id="hireCompany" placeholder="기업/단체명 (예: (주)라노 / 강남 부동산)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
+      <input id="hireRole" placeholder="모집 직무 (예: AI 지점장 / 중개사 / 사주 상담사 / 홍보 파트너)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <input id="hirePay" placeholder="급여·수수료 조건 (예: 월 300만+인센티브 / 건당 20%)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <button type="button" class="btn-primary" id="hireSubmit">📢 구인 공고 올리기</button>
+      <div id="hireList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:12.5px"></div>
+    </div>
+    <div id="jobPanelSeek" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+      <input id="seekName" placeholder="이름 또는 닉네임" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
+      <input id="seekRole" placeholder="희망 직무 (예: 1인 AI 지점장 / 글로벌 마케터 / 상담사)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <input id="seekBio" placeholder="가능 언어·경력 한줄 소개 (예: 한국어·일본어 가능, 영업 5년)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <button type="button" class="btn-primary" id="seekSubmit">🙋 구직·창업 인재 등록</button>
+      <div id="seekList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:12.5px"></div>
+    </div>
+    <div class="sheet-acts" style="margin-top:12px">
+      <button type="button" class="btn-ghost" id="jobsDone">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="/ai/app.js?v=25" defer></script>
 </body>
 </html>
