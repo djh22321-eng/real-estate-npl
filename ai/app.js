@@ -3867,6 +3867,52 @@
       updateCallLayout();
     }
 
+    /* ══════════════════════════════════════════════════════════════════════
+       📷 카메라 고르기 (2026-12-15) — LG 노트북 등에서 Mirametrix Virtual Camera 같은
+         가상 카메라가 기본으로 잡혀 검은 화면·X 가 뜨는 문제를 막습니다.
+         · 실제 물리 카메라(USB webcam·내장 카메라)를 먼저 고르고, 없거나 실패하면 기존 방식으로 폴백
+         · 안내 화면에서 감지된 모든 카메라를 버튼으로 보여 주고, 누르면 그 카메라로 바로 켭니다
+       ══════════════════════════════════════════════════════════════════════ */
+    var CAM_VIRTUAL_RE = /(virtual|mirametrix|obs|snap camera|snapcam|manycam|droidcam|xsplit|epoccam|camtwist|iriun|ndi|screen ?capture|가상 ?카메라|仮想カメラ|虚拟摄像头)/i;
+    var camDevices = [];      /* 마지막으로 확인한 videoinput 목록 */
+    var camActiveId = '';     /* 지금 쓰는 카메라 deviceId */
+    var camActiveLabel = '';
+    function camIsVirtual(d) {
+      return CAM_VIRTUAL_RE.test(String((d && d.label) || ''));
+    }
+    function camRank(d, i) {
+      var l = String((d && d.label) || '');
+      if (!l) return 5;                                     /* 권한 전 — 이름을 모릅니다 */
+      if (camIsVirtual(d)) return 90;                       /* 가상 카메라는 맨 뒤 */
+      if (/usb|webcam|external|외장|전면|logitech|c920|c922|brio|elgato|razer|fhd|1080/i.test(l)) return 1;
+      if (/integrated|내장|built-?in|facetime|ir camera|hd camera|front/i.test(l)) return 2;
+      return 3;
+    }
+    function camReal(list) {
+      var vids = (list || []).filter(function (d) { return d && d.kind === 'videoinput'; });
+      vids.sort(function (a, b) { return camRank(a) - camRank(b); });
+      return vids;
+    }
+    function camFirstRealId(list) {
+      var vids = camReal(list);
+      for (var i = 0; i < vids.length; i++) {
+        if (!camIsVirtual(vids[i]) && vids[i].deviceId) return vids[i].deviceId;
+      }
+      return '';
+    }
+    function camLoadDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return Promise.resolve([]);
+      return navigator.mediaDevices.enumerateDevices().then(function (list) {
+        camDevices = camReal(list);
+        return camDevices;
+      }).catch(function () { return camDevices; });
+    }
+    function camName(d, i) {
+      var l = String((d && d.label) || '').trim();
+      if (!l) return t1('카메라') + ' ' + (i + 1);
+      return l.length > 38 ? l.slice(0, 38) + '…' : l;
+    }
+
     function showCamGuide(err, voiceOnly, manual) {
       var name = (err && err.name) ? err.name : '';
       var title = voiceOnly ? t1('카메라만 꺼져 있어요 (음성 통화는 연결됨)') : t1('카메라가 꺼져 있거나 권한이 차단됐어요');
@@ -3902,22 +3948,71 @@
       if ($('#btnCamRetry')) $('#btnCamRetry').textContent = manual ? t1('📸 지금 카메라·마이크 바로 켜기') : t1('📹 카메라 다시 켜기');
       if ($('#camFallback')) $('#camFallback').hidden = false;
       /* 🎛 장치 목록 — 브라우저가 알려 주는 카메라·마이크 이름을 보여 줍니다 (2026-12-15) */
-      var dv = $('#camGuideDevs');
-      if (dv) {
-        dv.innerHTML = t1('장치 확인 중…');
-        if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-          navigator.mediaDevices.enumerateDevices().then(function (list) {
-            var cams = list.filter(function (d) { return d.kind === 'videoinput'; });
-            var mics = list.filter(function (d) { return d.kind === 'audioinput'; });
-            dv.innerHTML =
-              '<div>' + t1('📹 카메라 {n}개', { n: cams.length }) + (cams.length ? ' · ' + cams.map(function (d, i) { return d.label || (t1('카메라') + ' ' + (i + 1)); }).join(', ') : ' ' + t1('(권한 허용 후 이름이 보입니다)')) + '</div>' +
-              '<div>' + t1('🎙️ 마이크 {n}개', { n: mics.length }) + (mics.length ? ' · ' + mics.map(function (d, i) { return d.label || (t1('마이크') + ' ' + (i + 1)); }).join(', ') : ' ' + t1('(권한 허용 후 이름이 보입니다)')) + '</div>';
-          }).catch(function () { dv.innerHTML = ''; });
-        } else dv.innerHTML = '';
-      }
+      camPaintDevices();
     }
 
-    function startLocalMedia() {
+    /* 감지된 카메라를 버튼으로 — 누르면 그 카메라로 바로 켭니다 */
+    function camPaintDevices() {
+      var dv = $('#camGuideDevs');
+      if (!dv) return;
+      dv.innerHTML = '<div style="opacity:.85">' + t1('장치 확인 중…') + '</div>';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { dv.innerHTML = ''; return; }
+      navigator.mediaDevices.enumerateDevices().then(function (list) {
+        camDevices = camReal(list);
+        var mics = (list || []).filter(function (d) { return d && d.kind === 'audioinput'; });
+        var html = '';
+        if (!camDevices.length) {
+          html += '<div>' + t1('(권한 허용 후 이름이 보입니다)') + '</div>';
+        } else {
+          html += '<div style="font-weight:900;color:#fde68a;margin-bottom:4px">' + t1('📹 카메라 {n}개', { n: camDevices.length }) +
+            ' — ' + t1('실제 카메라를 누르면 바로 그 카메라로 켜집니다') + '</div>';
+          html += '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">';
+          camDevices.forEach(function (d, i) {
+            var on = d.deviceId && d.deviceId === camActiveId;
+            var vir = camIsVirtual(d);
+            html += '<button type="button" data-camid="' + d.deviceId + '"' +
+              ' style="max-width:100%;padding:6px 11px;border-radius:99px;font-size:11.5px;font-weight:800;cursor:pointer;' +
+              'background:' + (on ? '#22c55e' : (vir ? 'rgba(148,163,184,.22)' : 'rgba(15,23,42,.72)')) + ';' +
+              'color:' + (on ? '#04220f' : '#e2e8f0') + ';border:1px solid ' + (on ? '#16a34a' : 'rgba(226,232,240,.35)') + '">' +
+              (on ? '✅ ' : (vir ? '⚠️ ' : '📷 ')) + camName(d, i) + '</button>';
+          });
+          html += '</div>';
+          if (camDevices.some(camIsVirtual)) {
+            html += '<div style="margin-top:6px;color:#fca5a5;font-weight:800">' + t1('가상 카메라가 잡히면 위 목록에서 실제 카메라를 눌러 주세요') + '</div>';
+          }
+        }
+        html += '<div style="margin-top:6px">' + t1('🎙️ 마이크 {n}개', { n: mics.length }) + '</div>';
+        html += '<div style="margin-top:6px"><button type="button" data-camcopy="chrome://settings/content/camera" ' +
+          'style="padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(15,23,42,.72);color:#e2e8f0;border:1px solid rgba(226,232,240,.35);cursor:pointer">' +
+          '📋 ' + t1('주소 복사') + '</button> <code style="font-size:10.5px;color:#cbd5e1">chrome://settings/content/camera</code></div>';
+        dv.innerHTML = html;
+      }).catch(function () { dv.innerHTML = ''; });
+    }
+    /* 목록·복사 버튼 — 화면이 다시 그려져도 한 번만 연결합니다 */
+    if (!window.__camDevWired) {
+      window.__camDevWired = true;
+      document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        var b = t && t.closest ? t.closest('[data-camid]') : null;
+        if (b) {
+          var id = b.getAttribute('data-camid');
+          toast(t1('카메라를 바꾸는 중…'));
+          startLocalMedia(id);
+          return;
+        }
+        var c = t && t.closest ? t.closest('[data-camcopy]') : null;
+        if (c) {
+          var txt = c.getAttribute('data-camcopy') || '';
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(function () { toast(t1('주소를 복사했어요 — 주소창에 붙여넣고 Enter')); }).catch(function () { toast(txt); });
+            } else { toast(txt); }
+          } catch (err) { toast(txt); }
+        }
+      }, true);
+    }
+
+    function startLocalMedia(deviceId) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if ($('#camStatus')) $('#camStatus').textContent = t1('브라우저 미지원');
         showCamGuide(null, false);
@@ -3926,30 +4021,66 @@
       if ($('#camStatus')) $('#camStatus').textContent = t1('카메라 연결 중...');
       if ($('#camFallback')) $('#camFallback').hidden = true;
       var gUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-      gUM({ video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
-        .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
-        .catch(function (err1) {
-          return gUM({ video: true, audio: true })
-            .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
-            .catch(function (err2) {
-              return gUM({ video: true, audio: false })
-                .then(function (s) { applyLocalStream(s, '📹 영상만 ON'); toast('카메라만 연결됐어요 (마이크 권한 확인)'); })
-                .catch(function (err3) {
-                  return gUM({ video: false, audio: true })
-                    .then(function (s) {
-                      applyLocalStream(s, '🎙️ 음성만 ON');
-                      showCamGuide(err3 || err2 || err1, true);
-                    })
-                    .catch(function (err4) {
-                      if ($('#camStatus')) $('#camStatus').textContent = t1('권한 확인 필요');
-                      showCamGuide(err4 || err3 || err2 || err1, false);
-                    });
-                });
-            });
+      var wantId = String(deviceId || '');
+
+      function okStream(s, label) {
+        try {
+          var tr = s.getVideoTracks ? s.getVideoTracks()[0] : null;
+          var st = tr && tr.getSettings ? tr.getSettings() : null;
+          if (st && st.deviceId) camActiveId = st.deviceId;
+          camActiveLabel = (tr && tr.label) ? tr.label : '';
+        } catch (e) { }
+        var shown = (label || '● 라이브 ON');
+        var pretty = (camActiveLabel || '').replace(/\s*\([0-9a-f:]{4,}\)\s*$/i, '').trim();
+        if (pretty) shown += ' · ' + (pretty.length > 20 ? pretty.slice(0, 20) + '…' : pretty);
+        applyLocalStream(s, shown);
+      }
+
+      function tryPref(pref) {
+        /* { deviceId: pref } 로 카메라 하나를 콕 집어 켭니다 (audio 는 항상 함께 시도) */
+        return gUM({ video: { deviceId: pref, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
+          .then(function (s) { okStream(s, '● 라이브 ON'); return true; })
+          .catch(function () { return false; });
+      }
+
+      /* ① 사용자가 고른 카메라가 있으면 그것부터 */
+      var pre = Promise.resolve(false);
+      if (wantId) pre = tryPref({ exact: wantId }).then(function (ok) { return ok || tryPref({ ideal: wantId }); });
+      pre.then(function (picked) {
+        if (picked) return true;
+        /* ② 실제 물리 카메라 자동 선택 — 가상 카메라(Mirametrix 등)는 뒤로 */
+        return camLoadDevices().then(function (list) {
+          var realId = camFirstRealId(list);
+          if (!realId) return false;
+          return tryPref({ exact: realId }).then(function (ok) { return ok || tryPref({ ideal: realId }); });
         });
+      }).then(function (picked) {
+        if (picked) return;
+        return gUM({ video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
+          .then(function (s) { okStream(s, '● 라이브 ON'); })
+          .catch(function (err1) {
+            return gUM({ video: true, audio: true })
+              .then(function (s) { okStream(s, '● 라이브 ON'); })
+              .catch(function (err2) {
+                return gUM({ video: true, audio: false })
+                  .then(function (s) { okStream(s, '📹 영상만 ON'); toast('카메라만 연결됐어요 (마이크 권한 확인)'); })
+                  .catch(function (err3) {
+                    return gUM({ video: false, audio: true })
+                      .then(function (s) {
+                        applyLocalStream(s, '🎙️ 음성만 ON');
+                        showCamGuide(err3 || err2 || err1, true);
+                      })
+                      .catch(function (err4) {
+                        if ($('#camStatus')) $('#camStatus').textContent = t1('권한 확인 필요');
+                        showCamGuide(err4 || err3 || err2 || err1, false);
+                      });
+                  });
+              });
+          });
+      });
     }
 
-    if ($('#btnCamRetry')) $('#btnCamRetry').addEventListener('click', startLocalMedia);
+    if ($('#btnCamRetry')) $('#btnCamRetry').addEventListener('click', function () { startLocalMedia(camActiveId || ''); });
     /* ⚙️ 카메라·마이크 설정 — 누르는 즉시 카메라·마이크를 켭니다 (원클릭, 2026-12-15) */
     function avSettingsOpen() {
       showCamGuide(null, false, true);
@@ -4372,10 +4503,26 @@
       this.querySelector('span').textContent = micOn ? t1('마이크 ON') : t1('마이크 음소거');
     });
     if ($('#btnCamSwitch')) $('#btnCamSwitch').addEventListener('click', function () {
-      camFacing = (camFacing === 'user') ? 'environment' : 'user';
-      stopLocalMedia();
-      startLocalMedia();
-      toast('카메라를 전환했어요');
+      camLoadDevices().then(function (list) {
+        var real = (list || []).filter(function (d) { return d.deviceId && !camIsVirtual(d); });
+        if (real.length >= 2) {
+          var idx = -1;
+          for (var i = 0; i < real.length; i++) if (real[i].deviceId === camActiveId) idx = i;
+          var next = real[(idx + 1) % real.length];
+          stopLocalMedia();
+          startLocalMedia(next.deviceId);
+          toast('📷 ' + camName(next, idx + 1));
+        } else {
+          camFacing = (camFacing === 'user') ? 'environment' : 'user';
+          stopLocalMedia();
+          startLocalMedia();
+          toast('카메라를 전환했어요');
+        }
+      }).catch(function () {
+        camFacing = (camFacing === 'user') ? 'environment' : 'user';
+        stopLocalMedia(); startLocalMedia();
+        toast('카메라를 전환했어요');
+      });
     });
     if ($('#btnCallEnd')) $('#btnCallEnd').addEventListener('click', function () {
       cnStop(false);
