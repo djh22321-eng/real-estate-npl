@@ -98,8 +98,9 @@ FIX['라노마켓 쇼핑'] = {'en':'Shop at LLANO Market','ja':'LLANOマーケ�
 FIX['월 {n}원'] = {'en':'₩{n} / mo','ja':'月 {n}ウォン','zh':'每月 {n} 韩元','zh-TW':'每月 {n} 韓元','es':'₩{n} / mes','pt':'₩{n} / mês','fr':'₩{n} / mois','de':'₩{n} / Monat','it':'₩{n} / mese','nl':'₩{n} / mnd','pl':'₩{n} / mies.','ru':'₩{n} / мес','tr':'ayda ₩{n}','ar':'{n} وون شهريًا','hi':'₩{n} / माह','bn':'₩{n} / মাস','ur':'₩{n} / ماہ','th':'₩{n} / เดือน','vi':'₩{n} / tháng','id':'₩{n} / bln','ms':'₩{n} / bln','tl':'₩{n} / buwan','km':'₩{n} / ខែ','mn':'₩{n} / сар','kk':'₩{n} / ай','uz':'₩{n} / oy'}
 FIX['명운사주'] = {l: 'Myeongun Saju' for l in LANGS if l != 'ko'}
 for _k, _v in FIX.items():
-    if _k in data:
-        data[_k].update(_v)
+    if _k not in data:
+        data[_k] = {'ko': _k}
+    data[_k].update(_v)
 
 
 # 2026-12-15 — 기계 번역이 브랜드 한글을 남긴 경우 라틴 표기로 정리(화면에 한글이 남지 않도록)

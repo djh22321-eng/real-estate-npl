@@ -2416,14 +2416,14 @@
     var activeThemeTarget = 'ai';
     var curThemes = { ai: 'prairie', rail: 'white', sns: 'sky' };
     try {
-      curThemes.ai   = localStorage.getItem(LLANO_LS_THEME) || 'meadow';
+      curThemes.ai   = localStorage.getItem(LLANO_LS_THEME) || 'prairie';
       curThemes.rail = localStorage.getItem(LLANO_LS_RAIL)  || 'white';
       curThemes.sns  = localStorage.getItem(LLANO_LS_SNS)   || 'sky';
     } catch (e) {}
 
     function renderThemeSheet() {
       $$('#themeTargets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-target') === activeThemeTarget); });
-      var v = curThemes[activeThemeTarget] || 'meadow';
+      var v = curThemes[activeThemeTarget] || 'prairie';
       $$('#themeGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-theme') === v); });
     }
     function applyThemeAll() {
