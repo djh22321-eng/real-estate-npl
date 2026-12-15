@@ -4084,15 +4084,31 @@
 
     if ($('#btnCamRetry')) $('#btnCamRetry').addEventListener('click', function () { startLocalMedia(camActiveId || ''); });
     /* ⚙️ 카메라·마이크 설정 — 누르는 즉시 카메라·마이크를 켭니다 (원클릭, 2026-12-15) */
+    /* ⚙️ 설정은 화상 화면의 축소/확대(transform) 밖으로 꺼내 화면 폭 전체를 씁니다 */
+    var camFallbackHome = null;
+    function camDetachGuide() {
+      var fb = $('#camFallback');
+      if (!fb) return;
+      if (!camFallbackHome) camFallbackHome = fb.parentNode;
+      if (fb.parentNode !== document.body) document.body.appendChild(fb);
+      fb.classList.add('cam-global');
+    }
+    function camReattachGuide() {
+      var fb = $('#camFallback');
+      if (!fb) return;
+      fb.classList.remove('cam-global');
+      if (camFallbackHome && fb.parentNode === document.body) camFallbackHome.appendChild(fb);
+    }
     function avSettingsOpen() {
       camManual = true;
+      camDetachGuide();
       showCamGuide(null, false, true);
       toast('📸 카메라·마이크를 켜는 중… 허용 창이 뜨면 [허용]만 눌러 주세요');
       startLocalMedia();
     }
     if ($('#btnAvSettings')) $('#btnAvSettings').addEventListener('click', avSettingsOpen);
     if ($('#btnAvSettingsTop')) $('#btnAvSettingsTop').addEventListener('click', avSettingsOpen);
-    if ($('#btnCamGuideClose')) $('#btnCamGuideClose').addEventListener('click', function () { camManual = false; if ($('#camFallback')) $('#camFallback').hidden = true; });
+    if ($('#btnCamGuideClose')) $('#btnCamGuideClose').addEventListener('click', function () { camManual = false; if ($('#camFallback')) $('#camFallback').hidden = true; camReattachGuide(); });
     if ($('#btnCamPermNow')) $('#btnCamPermNow').addEventListener('click', function () { startLocalMedia(); });
     /* 💻 Windows 카메라 권한 설정 바로 열기 — 브라우저가 막으면 안내만 합니다(웹이 자동 해제할 수 없음) */
     if ($('#btnWinCamSettings')) $('#btnWinCamSettings').addEventListener('click', function (e) {
