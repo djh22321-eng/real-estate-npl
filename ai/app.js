@@ -1193,8 +1193,10 @@
     var currentLang = 'ko';
     try { currentLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
     var textToSend = text;
-    if (currentLang && currentLang !== 'ko') {
-      textToSend = '[Respond entirely in ' + currentLang + ' language] ' + text;
+    if (currentLang === 'ko') {
+      textToSend = '[반드시 따뜻하고 부드러운 해요체(~해요, ~드려요) 존댓말로 상냥하게 답변해 주세요. 딱딱한 문어체 대신 부드러운 구어체를 사용하세요] ' + text;
+    } else {
+      textToSend = '[Respond warmly, gently, and politely in ' + currentLang + ' language using soft honorific forms] ' + text;
     }
 
     var history = S.thread.slice(-11, -1).filter(function (m) { return m.role === 'me' || m.role === 'ai'; })
