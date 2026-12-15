@@ -1537,18 +1537,56 @@
     $('#sheetProfile').hidden = false;
     setTimeout(function () { try { $('#profNick').focus(); } catch (e) {} }, 120);
   }
+  function parseQuickDate(raw) {
+    var d = String(raw || '').replace(/[^0-9]/g, '');
+    if (d.length === 6) d = ((+d.slice(0, 2) > 30 ? '19' : '20') + d);
+    if (d.length !== 8) return null;
+    var y = +d.slice(0, 4), m = +d.slice(4, 6), day = +d.slice(6, 8);
+    if (y < 1900 || y > 2049 || m < 1 || m > 12 || day < 1 || day > 31) return null;
+    return [y, m, day];
+  }
+  function parseQuickTime(raw) {
+    var d = String(raw || '').replace(/[^0-9]/g, '');
+    if (!d) return null;
+    if (d.length === 1 || d.length === 2) d = d.padStart(2, '0') + '00';
+    else if (d.length === 3) d = '0' + d;
+    if (d.length < 4) return null;
+    var h = +d.slice(0, 2), mi = +d.slice(2, 4);
+    if (h > 23 || mi > 59) return null;
+    return [h, mi];
+  }
+  function bindQuickDateMask(sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var d = el.value.replace(/[^0-9]/g, '').slice(0, 8);
+      if (d.length > 6) el.value = d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
+      else if (d.length > 4) el.value = d.slice(0, 4) + '-' + d.slice(4);
+      else el.value = d;
+    });
+  }
+  function bindQuickTimeMask(sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var d = el.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (d.length > 2) el.value = d.slice(0, 2) + ':' + d.slice(2);
+      else el.value = d;
+    });
+  }
+  bindQuickDateMask('#profDate'); bindQuickDateMask('#birthDate');
+  bindQuickTimeMask('#profTime'); bindQuickTimeMask('#birthTime');
+
   function readProfileForm() {
     var nick = $('#profNick').value.trim().slice(0, 12);
     S.profile.nick = nick;
-    var dv = $('#profDate').value;
-    if (dv) {
-      var p = dv.split('-');
-      var tv = $('#profTime').value;
-      var hm = tv ? tv.split(':') : null;
+    var p = parseQuickDate($('#profDate').value);
+    if (p) {
+      var hm = parseQuickTime($('#profTime').value);
       S.profile.birth = {
-        y: +p[0], m: +p[1], d: +p[2],
+        y: p[0], m: p[1], d: p[2],
         hourUnknown: !hm,
-        h: hm ? +hm[0] : 12, mi: hm ? +hm[1] : 0,
+        h: hm ? hm[0] : 12, mi: hm ? hm[1] : 0,
         gender: $('#profGender').value,
         calendar: $('#profCal').value
       };
@@ -1660,16 +1698,14 @@
   $('#profSkip').addEventListener('click', function () { $('#sheetProfile').hidden = true; });
 
   $('#birthSave').addEventListener('click', function () {
-    var dv = $('#birthDate').value;
-    if (!dv) { toast('생년월일을 넣어 주세요.'); return; }
-    var p = dv.split('-');
+    var p = parseQuickDate($('#birthDate').value);
+    if (!p) { toast('생년월일 숫자 8자리(예: 19690723)를 입력해 주세요.'); $('#birthDate').focus(); return; }
     var unknown = $('#birthUnknown').checked;
-    var tv = $('#birthTime').value;
-    var hm = (!unknown && tv) ? tv.split(':') : null;
+    var hm = unknown ? null : parseQuickTime($('#birthTime').value);
     S.profile.birth = {
-      y: +p[0], m: +p[1], d: +p[2],
+      y: p[0], m: p[1], d: p[2],
       hourUnknown: !hm,
-      h: hm ? +hm[0] : 12, mi: hm ? +hm[1] : 0,
+      h: hm ? hm[0] : 12, mi: hm ? hm[1] : 0,
       gender: $('#birthGender').value,
       calendar: $('#birthCal').value
     };
