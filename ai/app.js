@@ -2678,6 +2678,7 @@
       try { instIconSync(); } catch (e) {}
       try { if (typeof interpApplyLang === 'function') interpApplyLang(); } catch (e) {}
 
+      try { if (typeof applyThemeAll === 'function') applyThemeAll(); } catch (e) {}
       /* 남은 한국어(사전에 없는 것)를 화면 전체에서 한 번 더 훑습니다 */
       try { if (L18) L18.apply(document.body); } catch (e) {}
 

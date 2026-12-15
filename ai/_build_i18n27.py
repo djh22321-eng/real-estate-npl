@@ -81,6 +81,21 @@ for ko in KO:
 for ko, row in MANUAL.items():
     data[ko] = row
 
+
+# 2026-12-15 — 메뉴·버튼 등 짧은 라벨은 사람이 다듬은 문구를 씁니다(기계 번역 어색함 제거)
+FIX = {
+ '내 정보': {'en':'Profile','ja':'マイ情報','zh':'个人资料','zh-TW':'個人資料','es':'Perfil','pt':'Perfil','fr':'Profil','de':'Profil','it':'Profilo','nl':'Profiel','pl':'Profil','ru':'Профиль','tr':'Profil','ar':'ملفي','hi':'प्रोफ़ाइल','bn':'প্রোফাইল','ur':'پروفائل','th':'โปรไฟล์','vi':'Hồ sơ','id':'Profil','ms':'Profil','tl':'Profile','km':'ប្រវត្តិរូប','mn':'Профайл','kk':'Профиль','uz':'Profil'},
+ '기억한 것': {'en':'Memory','ja':'記憶','zh':'记忆','zh-TW':'記憶','es':'Memoria','pt':'Memória','fr':'Mémoire','de':'Gedächtnis','it':'Memoria','nl':'Geheugen','pl':'Pamięć','ru':'Память','tr':'Hafıza','ar':'الذاكرة','hi':'स्मृति','bn':'স্মৃতি','ur':'یادداشت','th':'ความจำ','vi':'Bộ nhớ','id':'Memori','ms':'Memori','tl':'Memory','km':'អនុស្សាវរីយ៍','mn':'Санах ой','kk':'Жады','uz':'Xotira'},
+ '앱 설치': {'en':'Install App','ja':'アプリ導入','zh':'安装应用','zh-TW':'安裝應用','es':'Instalar app','pt':'Instalar app','fr':'Installer l’app','de':'App installieren','it':'Installa app','nl':'App installeren','pl':'Zainstaluj','ru':'Установить','tr':'Uygulamayı kur','ar':'تثبيت التطبيق','hi':'ऐप इंस्टॉल','bn':'অ্যাপ ইনস্টল','ur':'ایپ انسٹال','th':'ติดตั้งแอป','vi':'Cài ứng dụng','id':'Pasang aplikasi','ms':'Pasang aplikasi','tl':'I-install ang app','km':'ដំឡើងកម្មវិធី','mn':'Апп суулгах','kk':'Қолданбаны орнату','uz':'Ilovani o‘rnatish'},
+ '바탕색': {'en':'Theme','ja':'テーマ','zh':'主题','zh-TW':'主題','es':'Tema','pt':'Tema','fr':'Thème','de':'Design','it':'Tema','nl':'Thema','pl':'Motyw','ru':'Тема','tr':'Tema','ar':'المظهر','hi':'थीम','bn':'থিম','ur':'تھیم','th':'ธีม','vi':'Giao diện','id':'Tema','ms':'Tema','tl':'Tema','km':'ផ្ទៃខាងក្រោយ','mn':'Загвар','kk':'Тақырып','uz':'Mavzu'},
+ '27개국 언어': {'en':'27 Languages','ja':'27言語','zh':'27种语言','zh-TW':'27種語言','es':'27 idiomas','pt':'27 idiomas','fr':'27 langues','de':'27 Sprachen','it':'27 lingue','nl':'27 talen','pl':'27 języków','ru':'27 языков','tr':'27 dil','ar':'27 لغة','hi':'27 भाषाएँ','bn':'২৭ ভাষা','ur':'27 زبانیں','th':'27 ภาษา','vi':'27 ngôn ngữ','id':'27 bahasa','ms':'27 bahasa','tl':'27 wika','km':'27 ភាសា','mn':'27 хэл','kk':'27 тіл','uz':'27 til'},
+ '원문': {'en':'Original','ja':'原文','zh':'原文','zh-TW':'原文','es':'Original','pt':'Original','fr':'Original','de':'Original','it':'Originale','nl':'Origineel','pl':'Oryginał','ru':'Оригинал','tr':'Orijinal','ar':'النص الأصلي','hi':'मूल','bn':'মূল','ur':'اصل','th':'ต้นฉบับ','vi':'Bản gốc','id':'Asli','ms':'Asal','tl':'Orihinal','km':'ដើម','mn':'Эх','kk':'Түпнұсқа','uz':'Asl'},
+ '번역': {'en':'Translation','ja':'翻訳','zh':'翻译','zh-TW':'翻譯','es':'Traducción','pt':'Tradução','fr':'Traduction','de':'Übersetzung','it':'Traduzione','nl':'Vertaling','pl':'Tłumaczenie','ru':'Перевод','tr':'Çeviri','ar':'الترجمة','hi':'अनुवाद','bn':'অনুবাদ','ur':'ترجمہ','th':'คำแปล','vi':'Bản dịch','id':'Terjemahan','ms':'Terjemahan','tl':'Salin','km':'ការបកប្រែ','mn':'Орчуулга','kk':'Аударма','uz':'Tarjima'},
+}
+for _k, _v in FIX.items():
+    if _k in data:
+        data[_k].update(_v)
+
 js = io.StringIO()
 js.write('/* LLANO One · 27개국 언어 사전 + 런타임 (2026-12-15 자동 생성 · _build_i18n27.py) */\n')
 js.write('/* 화면에 보이는 한국어 원문을 그대로 키로 씁니다. 사전에 없으면 영어로, 그것도 없으면 원문. */\n')
