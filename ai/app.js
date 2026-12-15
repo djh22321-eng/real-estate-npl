@@ -3185,4 +3185,18 @@
       renderJobs(); toast('구직·창업 인재 등록이 완료됐어요!');
     });
   })();
+
+  /* ────────── 복사·복제·우클릭·개발자도구·인쇄 차단 (입력칸 제외) ────────── */
+  (function lockCopyGuard() {
+    var isEdit = function (t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
+    document.addEventListener('contextmenu', function (e) { if (!isEdit(e.target)) e.preventDefault(); });
+    document.addEventListener('copy', function (e) { if (!isEdit(e.target)) { e.preventDefault(); toast('콘텐츠 보호를 위해 복사가 제한돼 있어요'); } });
+    document.addEventListener('cut', function (e) { if (!isEdit(e.target)) e.preventDefault(); });
+    document.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toUpperCase();
+      if (k === 'F12' || ((e.ctrlKey || e.metaKey) && (k === 'U' || k === 'S' || k === 'P' || (e.shiftKey && (k === 'I' || k === 'J' || k === 'C'))))) {
+        e.preventDefault(); toast('보안 보호 기능이 적용돼 있어요');
+      }
+    });
+  })();
 })();
