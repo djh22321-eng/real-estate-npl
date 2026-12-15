@@ -1049,3 +1049,100 @@ body[data-theme="dark"] .lp-note{color:#b9cec6}
 .inst-intro img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 6px 16px -8px rgba(6,26,18,.5)}
 .inst-intro p{margin:8px 2px 0;font-size:12.5px;line-height:1.6;color:#324a42;font-weight:600}
 .inst-intro p b{color:#0f6b4f}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-15 🌿 나뭇잎 원형 L 로고 · 자동 동시통역 · SNS 번역 · 설치 QR
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 로고 3종(순백/딥다크/1안 배지) — 잘리지 않게 contain ── */
+body{--llano-logo:url('/ai/logo-mark-white.png?v=20261215leaf')}
+body[data-logo="white"]{--llano-logo:url('/ai/logo-mark-white.png?v=20261215leaf')}
+body[data-logo="dark"]{--llano-logo:url('/ai/logo-mark-dark.png?v=20261215leaf')}
+body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20')}
+.brand-mark,.top-logo{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+.brand-mark{background-color:#fff;box-shadow:0 6px 14px -8px rgba(8,74,52,.6)}
+.top-logo{background-color:#fff;border-radius:9px}
+
+/* ── 좌측 메뉴 — 나뭇잎 에메랄드·민트 톤으로 산뜻하게(가독성 유지) ── */
+.rail .newchat{background:linear-gradient(135deg,#0c6b4c,#17b083)}
+.rail .tool:hover,.rail .rail-link:hover{border-color:#bfe7d5!important;background:#f2fbf7!important}
+.rail .tool.on,.rail .tool:focus-visible{border-color:#18a97c!important;box-shadow:0 0 0 3px rgba(24,169,124,.14)}
+.rail .biz-pass{background:linear-gradient(135deg,#eefaf3,#dff5ea)!important;border-color:#bfe7d5!important;color:#0b5138}
+.rail .biz-tag{background:#d9f2e6!important;color:#0b5138!important}
+.rail-sites a{color:#0f6b4f}
+.rail-sites a:hover{background:#eafaf2;border-radius:8px}
+
+/* ── 첫 화면 — 로고 + 한 줄 슬로건만, 초원이 시원하게 보이도록 통통하게 ── */
+.welcome{max-width:600px;margin:0 auto 2px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:9px}
+.welcome .hero-logo{width:clamp(72px,17vw,96px);height:clamp(72px,17vw,96px);border-radius:26px;background:rgba(255,255,255,.94);padding:7px;box-shadow:0 16px 34px -18px rgba(6,52,36,.72);display:flex;align-items:center;justify-content:center}
+.welcome .hero-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.welcome .hero-slogan{margin:0;font-size:clamp(14.5px,3.5vw,19px);font-weight:800;color:#07392a;letter-spacing:-.2px;line-height:1.35;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.welcome .hero-brand{font-size:11px;font-weight:800;letter-spacing:.14em;color:#0f6b4f;opacity:.85}
+.hero-grid.slim{max-width:720px;margin:10px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.hero-slim{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px 7px;border-radius:13px;
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.92);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  transition:.15s;box-shadow:0 2px 10px -6px rgba(9,58,40,.35)}
+.hero-slim span{font-size:17px;line-height:1.1}
+.hero-slim b{font-size:11.5px;font-weight:800;color:#0c3d2c;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hero-slim:hover{transform:translateY(-2px);border-color:#a8e3c8;background:rgba(255,255,255,.9)}
+@media (max-width:420px){ .hero-slim b{font-size:10.5px} .hero-slim span{font-size:15px} }
+.hero-note{max-width:720px;margin:9px auto 0;font-size:11px;color:#3f5a6b;text-align:center;opacity:.9}
+
+/* ── SNS 톡 번역 줄 (말풍선 아래 작게 · 누르면 원문/번역 전환) ── */
+.sns-tr{margin-top:4px;padding:5px 9px;border-radius:10px;background:rgba(16,185,129,.12);border:1px dashed rgba(15,107,79,.38);
+  font-size:12.5px;font-weight:600;line-height:1.45;color:#0b5138;cursor:pointer;max-width:100%;word-break:break-word}
+.sns-tr b{display:block;font-size:9.5px;letter-spacing:.06em;opacity:.75;font-weight:800;margin-bottom:1px}
+.sns-tr.orig{background:rgba(255,255,255,.7);border-color:rgba(100,116,139,.35);color:#334155}
+.sns-tr.loading{opacity:.6;font-style:italic}
+.sns-msg.me .sns-tr{background:rgba(255,255,255,.62);border-color:rgba(15,107,79,.3)}
+
+/* ── 화상·전화 — 자동 동시통역 바 + 자막 오버레이 ── */
+.call-stage{position:relative}
+.interp-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;
+  background:rgba(255,255,255,.9);border-bottom:1px solid rgba(15,107,79,.14);backdrop-filter:blur(6px)}
+.interp-bar .sns-act{white-space:nowrap}
+.interp-form{display:flex;flex:1;gap:6px;min-width:160px}
+#interpInput{flex:1;height:34px;border-radius:99px;border:1.5px solid #cfe3d9;padding:0 12px;font-size:13px;font-weight:600;background:#fff;color:#0c2f22}
+#interpInput:focus{outline:none;border-color:#18a97c;box-shadow:0 0 0 3px rgba(24,169,124,.13)}
+#interpSend{width:36px;height:34px;border-radius:99px;background:linear-gradient(135deg,#0c6b4c,#17b083);color:#fff;font-weight:900;border:0}
+.interp-mic.on{background:#fee500;color:#191919;border-color:#f6d000}
+.interp-overlay{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:flex;flex-direction:column;max-height:44%;
+  border-radius:16px;background:rgba(5,18,13,.74);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  color:#fff;box-shadow:0 18px 44px -20px rgba(0,0,0,.8);overflow:hidden}
+.interp-overlay.off{display:none}
+.io-head{display:flex;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px solid rgba(255,255,255,.12);font-size:11.5px}
+.io-head b{font-weight:800;color:#d7fbe9}
+.io-state{margin-left:auto;font-size:10.5px;font-weight:800;color:#9df3c9}
+.io-x{border:0;background:rgba(255,255,255,.14);color:#fff;width:22px;height:22px;border-radius:99px;font-size:11px;font-weight:900}
+.io-lines{overflow-y:auto;padding:8px 11px 11px;display:flex;flex-direction:column;gap:7px}
+.io-empty{margin:2px 0;font-size:11.5px;color:#c8d6cf}
+.io-line{padding:6px 9px;border-radius:11px;background:rgba(255,255,255,.08);border-left:3px solid #34d399;font-size:12.5px;line-height:1.5}
+.io-line.peer{border-left-color:#38bdf8}
+.io-line .io-who{font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#8ff0c3;display:block;margin-bottom:1px}
+.io-line .io-orig{display:block;color:#e6f0ea;opacity:.85}
+.io-line .io-tr{display:block;margin-top:2px;font-weight:800;color:#fff}
+.io-line .io-tr b{color:#7dffc4;font-size:9.5px;letter-spacing:.05em;margin-right:4px}
+@media (max-width:520px){
+  .interp-overlay{max-height:50%;left:6px;right:6px;bottom:6px}
+  .call-chip{white-space:nowrap}
+}
+
+/* ── 앱 설치 — 홈 화면 아이콘 미리보기 + QR ── */
+.inst-app{display:flex;align-items:center;gap:12px;margin:12px 0 6px;padding:10px 12px;border-radius:16px;
+  background:linear-gradient(135deg,#f2fbf6,#e7f7f0);border:1px solid #cfeadd}
+.inst-app-icon{width:72px;height:72px;border-radius:19px;object-fit:contain;background:#fff;padding:4px;
+  box-shadow:0 12px 26px -14px rgba(7,58,40,.65);border:1px solid #e2efe8;flex:0 0 auto}
+.inst-app-tx{display:flex;flex-direction:column;gap:2px}
+.inst-app-tx b{font-size:14px;color:#0b3d2c;font-weight:900}
+.inst-app-tx span{font-size:11.5px;color:#3f5a6b;font-weight:600;line-height:1.4}
+.inst-qr{display:flex;gap:12px;align-items:center;margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:#f7fbf9;border:1px solid #d9ece2}
+.inst-qr img{width:104px;height:104px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;border:1px solid #e5efe9;flex:0 0 auto;image-rendering:pixelated}
+.inst-qr-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.inst-qr-tx b{font-size:13px;color:#0b3d2c;font-weight:900}
+.inst-qr-tx span{font-size:11.5px;color:#3f5a6b;font-weight:600;line-height:1.4}
+.inst-qr-tx code{font-size:10.5px;background:#eaf6f0;border-radius:6px;padding:2px 6px;color:#0f6b4f;font-weight:800;width:fit-content}
+.inst-qr-save{width:fit-content;font-size:11.5px;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid #bfe7d5;color:#0f6b4f;font-weight:800;text-decoration:none}
+
+/* ── 오른쪽→왼쪽 언어(아랍어·우르두어) ── */
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .rail-foot,html[dir="rtl"] .sns-room-head,html[dir="rtl"] .top-actions{flex-direction:row-reverse}

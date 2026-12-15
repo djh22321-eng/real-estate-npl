@@ -1,0 +1,4119 @@
+/* ══════════════════════════════════════════════════════════════════════
+   라노 AI (LLANO AI) — 단독 앱 프런트  · 2026-12-13
+   · 대화 / 사주 / 부동산 / 투자 레이더 / 이미지 / 음성 / 홈페이지 제작
+   · 대화·프로필·기억은 이 브라우저(localStorage)에만 저장합니다.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var LS = { profile: 'ai.profile.v2', thread: 'ai.thread.v2', memo: 'ai.memo.v2' };
+  var VOICES = {
+    coral: { label: '여성 · 밝은', v: 'coral' },
+    nova: { label: '여성 · 차분', v: 'nova' },
+    onyx: { label: '남성 · 중저음', v: 'onyx' },
+    echo: { label: '남성 · 젊은', v: 'echo' }
+  };
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var el = function (tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  };
+  function load(k, d) {
+    try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var S = {
+    profile: load(LS.profile, { nick: '', birth: null }),
+    memo: load(LS.memo, []),
+    thread: load(LS.thread, []),
+    busy: false,
+    lastReply: '',
+    imgSize: '1024x1024',
+    deferred: null,
+    pendingText: '',
+    chips: []
+  };
+  if (!Array.isArray(S.memo)) S.memo = [];
+  if (!Array.isArray(S.thread)) S.thread = [];
+
+  var threadEl = $('#thread');
+  var inputEl = $('#input');
+  var sendEl = $('#btnSend');
+
+  /* ── 공통 유틸 ─────────────────────────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(s) {
+    var t = esc(s);
+    t = t.replace(/```[\s\S]*?(```|$)/g, '');
+    t = t.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+    t = t.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    t = t.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+    t = t.replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>');
+    t = t.replace(/^[>\u2022]\s?/gm, '');
+    t = t.replace(/\n/g, '<br>');
+    return t;
+  }
+  function slim(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' '); }
+  function won(n) { return (Math.round(Number(n) || 0)).toLocaleString('ko-KR'); }
+  function man(n) {
+    n = Number(n) || 0;
+    if (n >= 100000000) {
+      var eok = Math.floor(n / 100000000), man2 = Math.round((n % 100000000) / 10000);
+      return eok + '억' + (man2 ? ' ' + won(man2) + '만' : '');
+    }
+    return won(Math.round(n / 10000)) + '만';
+  }
+  function num(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n) >= 1000) return Math.round(n).toLocaleString('ko-KR');
+    if (Math.abs(n) >= 100) return (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+    return (Math.round(n * 100) / 100).toLocaleString('ko-KR');
+  }
+  function pct(v, d) { var n = Number(v); if (!isFinite(n)) return '—'; return (n > 0 ? '+' : '') + n.toFixed(d == null ? 2 : d) + '%'; }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+  var _pin = false;
+  function scrollBottom() {
+    _pin = true;
+    requestAnimationFrame(function () { threadEl.scrollTop = threadEl.scrollHeight; });
+    [80, 260, 600].forEach(function (ms) {
+      setTimeout(function () { if (_pin) threadEl.scrollTop = threadEl.scrollHeight; }, ms);
+    });
+  }
+  threadEl.addEventListener('scroll', function () {
+    _pin = (threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight) < 120;
+  }, { passive: true });
+  if (window.MutationObserver) {
+    try {
+      new MutationObserver(function () {
+        if (_pin) requestAnimationFrame(function () { threadEl.scrollTop = threadEl.scrollHeight; });
+      }).observe(threadEl, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  function nowHM() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  /* 카카오톡처럼 — 오후 11:15 */
+  function hmLabel(at) {
+    var m = String(at || '').match(/^(\d{1,2}):(\d{2})$/);
+    var d = new Date();
+    var h = m ? Number(m[1]) : d.getHours();
+    var mi = m ? m[2] : String(d.getMinutes()).padStart(2, '0');
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return (h < 12 ? '오전 ' : '오후 ') + hh + ':' + mi;
+  }
+  function avatarEl() {
+    var a = el('div', 'avatar');
+    a.innerHTML = '<img src="/ai/jayeon_avatar.png" alt="라노 AI 자연" loading="lazy" decoding="async">';
+    return a;
+  }
+  function dayLabel(d) {
+    d = d || new Date();
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return '📅 ' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd + '요일';
+  }
+  /* 대화 시작·날짜가 바뀔 때 가운데 날짜 알약 */
+  function ensureDayPill() {
+    var cur = dayLabel();
+    var pills = threadEl.querySelectorAll('.daypill');
+    var last = pills.length ? pills[pills.length - 1].getAttribute('data-d') : '';
+    if (last === cur) return;
+    var p = el('div', 'daypill', cur);
+    p.setAttribute('data-d', cur);
+    threadEl.appendChild(p);
+  }
+  function greetWord() {
+    var h = new Date().getHours();
+    if (h < 5) return '늦은 시간에도';
+    if (h < 11) return '좋은 아침입니다';
+    if (h < 17) return '좋은 오후입니다';
+    if (h < 22) return '좋은 저녁입니다';
+    return '늦은 시간에도';
+  }
+
+  /* ── 대화 저장/복원 ────────────────────────────────────── */
+  function pushMsg(m) {
+    /* 이미지 데이터·음성 blob 주소는 기기에 쌓지 않습니다(저장 용량 보호). 다시 열면 안내 카드로 보입니다. */
+    var copy = m;
+    if (m && m.card) {
+      if (m.card.type === 'image') copy = Object.assign({}, m, { card: { type: 'image', prompt: m.card.prompt, size: m.card.size, gap: true } });
+      if (m.card.type === 'audio') copy = Object.assign({}, m, { card: { type: 'audio', label: m.card.label, gap: true, text: m.card.text } });
+    }
+    S.thread.push(copy);
+    if (S.thread.length > 120) S.thread = S.thread.slice(-120);
+    save(LS.thread, S.thread);
+  }
+  function renderThread() {
+    threadEl.innerHTML = '';
+    if (!S.thread.length) { threadEl.classList.add('centered'); renderWelcome(); return; }
+    threadEl.classList.remove('centered');
+    ensureDayPill();
+    S.thread.forEach(function (m) { threadEl.appendChild(buildMsg(m)); });
+    scrollBottom(false);
+  }
+  function renderWelcome() {
+    var nick = S.profile.nick ? esc(S.profile.nick) + '님' : '대표님';
+    var w = el('div', 'welcome');
+    w.innerHTML =
+      '<div class="who"><span style="width:7px;height:7px;border-radius:50%;background:#17c07f;display:inline-block"></span> 라노 그룹 공식 AI · 24시간</div>' +
+      '<h1>' + greetWord() + ', <span>' + nick + '</span><br>무엇이든 시키면 만들어 드립니다</h1>' +
+      '<p>대화·사주·부동산·투자 레이더는 물론, 홈페이지·이미지·음성·문서까지 이 앱 안에서 바로 뽑아 드립니다.</p>';
+    threadEl.appendChild(w);
+
+    var grid = el('div', 'hero-grid');
+    [
+      { t: 'saju', e: '🔮', b: '사주·오늘운', i: '원국·대운·오늘 일진' },
+      { t: 'estate', e: '🏠', b: '부동산 진단', i: '시세·권리·경매' },
+      { t: 'invest', e: '📈', b: '코인·주식', i: '상승확률 %' },
+      { t: 'make', e: '✨', b: '무엇이든 제작', i: '홈페이지·이미지·음성' }
+    ].forEach(function (x) {
+      var b = el('button', 'hero-card',
+        '<span>' + x.e + '</span><b>' + x.b + '</b><i>' + x.i + '</i>');
+      b.addEventListener('click', function () { toolStart(x.t); });
+      grid.appendChild(b);
+    });
+    threadEl.appendChild(grid);
+
+    var chips = el('div', 'chips');
+    chips.style.cssText = 'max-width:720px;margin:14px auto 0;justify-content:center';
+    ['오늘 내 운세 어때?', '지금 오를 코인 추천해 줘', '서울 강남구 역삼동 736 시세', '가을 한옥 카페 포스터 이미지 만들어 줘'].forEach(function (t) {
+      var c = el('button', 'chip', esc(t));
+      c.addEventListener('click', function () { send(t); });
+      chips.appendChild(c);
+    });
+    threadEl.appendChild(chips);
+
+    var note = el('p', 'hero-note', '라노 AI는 계산값(사주 엔진·실거래·실시간 시세)만 근거로 답합니다. 수치는 서버 계산값이며 투자 권유가 아닙니다.');
+    threadEl.appendChild(note);
+  }
+
+  /* ── 말풍선 만들기 ────────────────────────────────────── */
+  function buildMsg(m) {
+    var isMe = m.role === 'me';
+    var wrap = el('div', 'msg' + (isMe ? ' me' : ''));
+    if (!isMe) wrap.appendChild(avatarEl());
+    var col = el('div', 'col');
+    if (!isMe) col.appendChild(el('div', 'name', '라노 AI · 자연'));
+
+    if (m.text) {
+      var body = el('div', 'body');
+      var b = el('div', 'bubble');
+      b.innerHTML = fmt(m.text);
+      var tm = el('span', 'time', hmLabel(m.at));
+      if (isMe) { body.appendChild(tm); body.appendChild(b); }
+      else { body.appendChild(b); body.appendChild(tm); }
+      col.appendChild(body);
+    }
+    if (m.card) {
+      var cardEl = buildCard(m.card);
+      if (cardEl) col.appendChild(cardEl);
+      if (!m.text) {
+        var tr = el('div', 'time-row');
+        tr.appendChild(el('span', 'time', hmLabel(m.at)));
+        col.appendChild(tr);
+      }
+    }
+    /* 2026-12-14 ① 3사 매출 원스톱 연결 — 답변 아래 바로 예약·발급 버튼
+       (사주·부동산 카드는 카드 안에 같은 버튼이 있어 한 번만 보입니다) */
+    var cardHasCta = !!(m.card && (m.card.type === 'saju' || m.card.type === 'estate'));
+    if (!isMe && m.cta && m.cta.href && !cardHasCta) {
+      var cta = el('a', 'cta');
+      cta.href = m.cta.href;
+      cta.target = '_blank';
+      cta.rel = 'noopener';
+      cta.innerHTML = '<span class="cta-em">' + esc(m.cta.emoji || '→') + '</span>' +
+        '<span class="cta-tx"><b>' + esc(m.cta.label || '') + '</b><i>' + esc(m.cta.sub || '') + '</i></span>' +
+        '<span class="cta-go">바로가기 ›</span>';
+      col.appendChild(cta);
+    }
+    if (!isMe && m.text) {
+      var acts = el('div', 'msg-acts');
+      var say = el('button', 'mini-btn', '🔊 읽어주기');
+      say.addEventListener('click', function () { speak(m.text, say); });
+      acts.appendChild(say);
+      var talk = el('button', 'mini-btn', '🎙️ 음성으로 만들기');
+      talk.addEventListener('click', function () { makeAudio(slim(m.text).slice(0, 860)); });
+      acts.appendChild(talk);
+      col.appendChild(acts);
+    }
+    if (m.chips && m.chips.length) col.appendChild(buildChips(m.chips));
+    wrap.appendChild(col);
+    if (isMe) col.style.alignItems = 'flex-end';
+    return wrap;
+  }
+  function buildChips(list) {
+    var c = el('div', 'chips');
+    list.forEach(function (t) {
+      var b = el('button', 'chip', esc(t));
+      b.addEventListener('click', function () { send(t); });
+      c.appendChild(b);
+    });
+    return c;
+  }
+
+  /* ── 카드 렌더러 ──────────────────────────────────────── */
+  function buildCard(c) {
+    if (!c || !c.type) return null;
+    if (c.type === 'saju') return cardSaju(c);
+    if (c.type === 'estate') return cardEstate(c);
+    if (c.type === 'radar') return cardRadar(c);
+    if (c.type === 'stock') return cardStock(c);
+    if (c.type === 'artifact') return cardArtifact(c);
+    if (c.type === 'image') return cardImage(c);
+    if (c.type === 'audio') return cardAudio(c);
+    if (c.type === 'web') return cardWeb(c);
+    if (c.type === 'video') return cardVideo(c);
+    if (c.type === 'song') return cardSong(c);
+    if (c.type === 'loading') return el('div', 'card', '<div class="card-h"><b>⏳ ' + esc(c.title || '만드는 중') + '</b></div><p class="art-sub">' + esc(c.sub || '') + '</p>');
+    return null;
+  }
+
+  function cardSaju(c) {
+    var box = el('div', 'card');    var h = el('div', 'card-h', '<b>🔮 사주 원국</b><span class="tag">' + esc(c.birthText || '') + '</span>');
+    box.appendChild(h);
+
+    var pil = el('div', 'pillars');
+    (c.pillars || []).forEach(function (p) {
+      var d = el('div', 'pil' + (p.k === '일' ? '' : ''));
+      d.innerHTML = '<div class="k">' + esc(p.k) + '주</div>' +
+        '<div class="han">' + esc(p.han || '—') + '</div>' +
+        '<div class="ko">' + esc(p.ko || '') + '</div>' +
+        '<div class="god">' + esc(p.god || '') + '</div>';
+      pil.appendChild(d);
+    });
+    box.appendChild(pil);
+
+    if (c.today) {
+      var st = el('div', 'today-strip');
+      st.innerHTML = '<span style="font-size:15px">🌤️</span><div><b>오늘 ' + esc(c.today.gan || '') + '일</b> · ' +
+        esc(c.today.god || '') + (c.today.rel ? ' · 일지와 ' + esc(c.today.rel) : '') +
+        '<br><span style="color:#41564f">' + esc(c.today.note || '') + '</span></div>';
+      box.appendChild(st);
+    }
+
+    var els = c.elements || {}, pcts = c.pct || {};
+    var eg = el('div', 'el-grid');
+    [['목', '木'], ['화', '火'], ['토', '土'], ['금', '金'], ['수', '水']].forEach(function (x) {
+      var v = Number(els[x[0]]) || 0, p = Number(pcts[x[0]]) || 0;
+      var d = el('div', 'el');
+      d.innerHTML = '<b>' + x[0] + '</b>' + v + '<div class="bar"><i style="width:' + Math.min(100, p) + '%"></i></div>';
+      eg.appendChild(d);
+    });
+    box.appendChild(eg);
+
+    var meta = el('div', 'saju-meta');
+    [
+      c.zodiac ? c.zodiac + '띠' : '',
+      c.level ? c.level + ' ' + c.strengthPct + '%' : '',
+      c.gyeok ? c.gyeok : '',
+      c.yong ? '용신 ' + c.yong : ''
+    ].forEach(function (t) { if (t) meta.appendChild(el('span', 'pill-tag', esc(t))); });
+    if (c.seun) meta.appendChild(el('span', 'pill-tag', esc(c.seun.y + '년 ' + (c.seun.gan || '') + ' ' + (c.seun.god || ''))));
+    if (c.daeun) meta.appendChild(el('span', 'pill-tag', esc('대운 ' + (c.daeun.gan || '') + ' (' + (c.daeun.from || '') + '~' + (c.daeun.to || '') + ')')));
+    box.appendChild(meta);
+
+    var foot = el('div', 'card-foot');
+    var a = el('a', 'btn primary', '📞 원장님 1:1 비밀 예약 · 심층 9쪽 PDF');
+    a.href = c.link || 'https://myeongunsaju.com'; a.target = '_blank'; a.rel = 'noopener';
+    foot.appendChild(a);
+    var b2 = el('button', 'btn', '📅 이번 달 운세');
+    b2.addEventListener('click', function () { send('이번 달 운세 알려줘'); });
+    foot.appendChild(b2);
+    box.appendChild(foot);
+    box.appendChild(el('p', 'card-cta-note', '☎ 010-8693-8472 · 원장님 비밀 보장 · 24시간 접수'));
+    return box;
+  }
+
+  function cardEstate(c) {
+    var box = el('div', 'card');
+    box.appendChild(el('div', 'card-h', '<b>🏠 부동산 진단</b><span class="tag">' + esc(c.landMode ? '토지' : (c.method || '실거래 기반')) + '</span>'));
+    var addr = c.road || c.jibun || c.addr || '';
+    box.appendChild(el('div', 'art-sub', esc(addr)));
+
+    var pr = el('div', 'price-row');
+    if (c.total) {
+      pr.innerHTML = '<span class="price">' + man(c.total) + '원</span><small>추정 감정가</small>' +
+        '<span class="badge ' + (c.confidence === '상' ? 'up' : (c.confidence === '하' ? 'warn' : '')) + '">신뢰도 ' + esc(c.confidence || '—') + '</span>';
+    } else if (c.perPyeong) {
+      pr.innerHTML = '<span class="price">평당 ' + won(Math.round(c.perPyeong / 10000)) + '만원</span><span class="badge warn">금액 미계산</span>';
+    } else {
+      pr.innerHTML = '<span class="price">시세 확인 중</span><span class="badge warn">자료 부족</span>';
+    }
+    box.appendChild(pr);
+
+    if (c.basis) box.appendChild(el('p', 'art-sub', esc(c.basis)));
+
+    if (c.lines && c.lines.length) {
+      var ul = el('ul', 'est-lines');
+      c.lines.forEach(function (l) { ul.appendChild(el('li', '', esc(l))); });
+      box.appendChild(ul);
+    }
+    var tags = el('div', 'saju-meta');
+    var t = c.trades || {};
+    if (t.apt) tags.appendChild(el('span', 'pill-tag', '아파트 ' + t.apt + '건'));
+    if (t.land) tags.appendChild(el('span', 'pill-tag', '토지 ' + t.land + '건'));
+    if (t.offi) tags.appendChild(el('span', 'pill-tag', '오피스텔 ' + t.offi + '건'));
+    if (c.auction) tags.appendChild(el('span', 'pill-tag', '법원경매 ' + c.auction + '건'));
+    if (c.onbid) tags.appendChild(el('span', 'pill-tag', '온비드 ' + c.onbid + '건'));
+    if (tags.children.length) box.appendChild(tags);
+
+    if (c.note) box.appendChild(el('p', 'art-sub', '⚠ ' + esc(c.note)));
+
+    var foot = el('div', 'card-foot');
+    var a = el('a', 'btn primary', '📄 13,100원 정밀 권리분석 PDF 발급');
+    a.href = c.link || 'https://llano.co.kr'; a.target = '_blank'; a.rel = 'noopener';
+    foot.appendChild(a);
+    box.appendChild(foot);
+    box.appendChild(el('p', 'card-cta-note', '권리분석 리포트 · 필수서류 5종 · 발급 즉시 PDF'));
+    return box;
+  }
+
+  function cardRadar(c) {
+    var box = el('div', 'card');
+    box.appendChild(el('div', 'card-h', '<b>📈 실시간 레이더</b><span class="tag">' + esc(c.at || '') + '</span>'));
+    var v = c.verdict === 'buy' ? ['buy', '매수 우위'] : (c.verdict === 'selective' ? ['selective', '선별 접근'] : ['wait', '관망 우위']);
+    var vd = el('div', 'verdict ' + v[0]);
+    vd.innerHTML = '<span style="font-size:15px">' + (v[0] === 'buy' ? '🟢' : (v[0] === 'selective' ? '🟡' : '⚪')) + '</span><div><b>' + v[1] + '</b> · ' + esc(c.verdictNote || '') + '</div>';
+    box.appendChild(vd);
+
+    (c.picks || []).forEach(function (p) {
+      var row = el('div', 'radar-row');
+      row.innerHTML =
+        '<div class="rank' + (p.rank === 1 ? ' top' : '') + '">' + p.rank + '</div>' +
+        '<div><div class="radar-name">' + esc(p.name) + '</div>' +
+        '<div class="radar-sub">' + num(p.price) + esc(p.unit || '') + ' · 진입 ' + num(p.entryLo) + '~' + num(p.entryHi) +
+        (p.upShortPct != null ? ' · 목표 ' + pct(p.upShortPct, 1) : '') + '</div></div>' +
+        '<div class="radar-right"><div class="conf">상승확률 ' + (p.conf == null ? '—' : p.conf + '%') + '</div>' +
+        '<div class="chg' + (p.chgPct > 0 ? ' up' : '') + '">' + pct(p.chgPct, 2) + '</div>' +
+        '<div class="conf-bar"><i style="width:' + Math.max(4, Math.min(100, Number(p.conf) || 4)) + '%"></i></div></div>';
+      box.appendChild(row);
+    });
+
+    if (c.groups && c.groups.length) {
+      var mg = el('div', 'macro');
+      c.groups.slice(0, 8).forEach(function (g) {
+        var mark = g.dir === 'up' ? '▲' : (g.dir === 'down' ? '▼' : '·');
+        mg.appendChild(el('span', '', esc((g.em || '') + ' ' + g.name + ' ' + mark)));
+      });
+      box.appendChild(mg);
+    }
+    if (c.ai && c.ai.summary) box.appendChild(el('p', 'art-sub', esc(c.ai.summary)));
+    box.appendChild(el('p', 'art-sub', '💡 종목 이름을 그대로 치면(예: "삼성전자 언제 오를까?") 4줄 정밀 진단이 나옵니다.'));
+    box.appendChild(el('p', 'art-sub', '※ 실측 시세·정량 계산이며 투자 권유가 아닙니다. 최종 투자 판단과 책임은 투자자 본인에게 있습니다.'));
+
+    var foot = el('div', 'card-foot');
+    var b = el('button', 'btn primary', '🔄 새로 분석');
+    b.addEventListener('click', function () { send('투자 레이더 다시 분석해 줘'); });
+    foot.appendChild(b);
+    box.appendChild(foot);
+    return box;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     🎬 매매 타이밍 시뮬레이터 — 🔬 종목 정밀 진단 카드 안 (2026-12-14)
+     ─ 서버가 준 값만 씁니다: 목표가(target1)·손절(stop)·현재가·백테스트 기준일(horizon).
+       수익률·손익비는 그 가격들의 비율 계산입니다(새 숫자 없음).
+     ─ 코인은 '실시간 3~5분 캐시', 주식은 '하루 1회 장전·일봉 기준' 배지로 구분합니다.
+     ══════════════════════════════════════════════════════════════════ */
+  var SIMD = ['일', '월', '화', '수', '목', '금', '토'];
+  function sim2(n) { return (n < 10 ? '0' : '') + n; }
+  function simKst() {
+    try {
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      var o = {};
+      p.forEach(function (x) { o[x.type] = x.value; });
+      return { y: +o.year, m: +o.month, d: +o.day, hh: +o.hour % 24, mm: +o.minute };
+    } catch (e) {
+      var d0 = new Date();
+      return { y: d0.getFullYear(), m: d0.getMonth() + 1, d: d0.getDate(), hh: d0.getHours(), mm: d0.getMinutes() };
+    }
+  }
+  function simDay(n) { var d = new Date(n); return sim2(d.getUTCMonth() + 1) + '-' + sim2(d.getUTCDate()) + '(' + SIMD[d.getUTCDay()] + ')'; }
+  function simTrade(n, k) { while (k > 0) { n += 86400000; var w = new Date(n).getUTCDay(); if (w !== 0 && w !== 6) k--; } return n; }
+  function simCurText(v, cur) {
+    var s = cur === 'USD' ? '$' + num(v) : (cur === 'JPY' ? '¥' + num(v) : (cur === 'CNY' ? '¥' + num(v) : (cur === 'HKD' ? 'HK$' + num(v) : num(v) + '원')));
+    return s;
+  }
+  function simAiPath(x0, y0, x1, y1) {
+    var d = [], n = 24;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, e = 1 - Math.pow(1 - t, 1.9), w = Math.sin(t * Math.PI * 2.4) * 5 * (1 - t * 0.6);
+      d.push((i ? 'L' : 'M') + (x0 + (x1 - x0) * t).toFixed(1) + ' ' + (y0 + (y1 - y0) * e + w).toFixed(1));
+    }
+    return d.join(' ');
+  }
+  function simAiBox(c) {
+    var price = Number(c.price), tgt = c.ind ? Number(c.ind.target1) : NaN, stp = c.ind ? Number(c.ind.stop) : NaN;
+    var slot = el('div', 'simai');
+    if (!isFinite(price) || price <= 0 || !isFinite(tgt)) { slot.hidden = true; return slot; }
+    var isCoin = String(c.market || '') === 'COIN';
+    var cur = c.cur || 'KRW';
+    var upPct = (tgt / price - 1) * 100;
+    var stPct = isFinite(stp) ? (stp / price - 1) * 100 : null;
+    var rr = (stPct != null && stPct < 0) ? upPct / Math.abs(stPct) : null;
+    var hz = (c.bt && c.bt.horizon) ? c.bt.horizon : 5;
+    var o = simKst(), today = Date.UTC(o.y, o.m - 1, o.d);
+    var buyTxt, sellTxt, badge;
+    if (isCoin) {
+      buyTxt = '지금 즉시 · ' + sim2(o.hh) + ':' + sim2(o.mm);
+      sellTxt = simDay(today + 86400000 * hz) + ' 무렵';
+      badge = '⚡ 코인 · 실시간 3~5분 갱신';
+    } else {
+      var n0 = today, w = new Date(n0).getUTCDay();
+      if (!(w >= 1 && w <= 5 && o.hh < 9)) { n0 += 86400000; while ([0, 6].indexOf(new Date(n0).getUTCDay()) >= 0) n0 += 86400000; }
+      buyTxt = simDay(n0) + ' 09:05';
+      sellTxt = simDay(simTrade(n0, hz)) + ' 15:20';
+      badge = '📅 주식 · 하루 1회 장전 기준';
+    }
+    var lo = Math.min(price, isFinite(stp) ? stp : price * 0.97), hi = Math.max(price, tgt);
+    var pad = (hi - lo) * 0.18 || price * 0.02;
+    lo -= pad; hi += pad;
+    var Y = function (v) { return 150 - (v - lo) / (hi - lo) * 112; };
+    var X0 = 14, X1 = 268;
+    var yE = Y(price), yT = Y(tgt), yS = isFinite(stp) ? Y(stp) : null;
+    var svg = '<svg class="simai-svg" viewBox="0 0 290 176" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      '<rect x="' + X0 + '" y="' + Math.min(yE, yT).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yT - yE).toFixed(1) + '" fill="#fde8e8"/>' +
+      (yS != null ? '<rect x="' + X0 + '" y="' + Math.min(yE, yS).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yS - yE).toFixed(1) + '" fill="#e8f1fd"/>' : '') +
+      '<line x1="' + X0 + '" y1="' + yE.toFixed(1) + '" x2="' + X1 + '" y2="' + yE.toFixed(1) + '" stroke="#b98a12" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+      '<line x1="' + X0 + '" y1="' + yT.toFixed(1) + '" x2="' + X1 + '" y2="' + yT.toFixed(1) + '" stroke="#d33f3f" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>' +
+      (yS != null ? '<line x1="' + X0 + '" y1="' + yS.toFixed(1) + '" x2="' + X1 + '" y2="' + yS.toFixed(1) + '" stroke="#1f6fd0" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>' : '') +
+      '<path id="simAiPath" class="simai-line" d="' + simAiPath(X0 + 2, yE, X1 - 2, yT) + '" fill="none" stroke="#d33f3f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle class="simai-pulse" cx="' + (X1 - 2) + '" cy="' + yT.toFixed(1) + '" r="7" fill="#d33f3f" fill-opacity=".14" stroke="#d33f3f" stroke-opacity=".55"/>' +
+      '<circle class="simai-dot" r="3.6" fill="#fff" stroke="#d33f3f" stroke-width="2">' +
+        '<animateMotion dur="2.4s" begin=".1s" repeatCount="indefinite"><mpath href="#simAiPath"/></animateMotion></circle>' +
+      '<text class="simai-t" x="' + X0 + '" y="' + (yT - 4).toFixed(1) + '" fill="#a32626">목표 ' + esc(simCurText(tgt, cur)) + '</text>' +
+      '<text class="simai-t" x="' + X0 + '" y="' + (yE + 11).toFixed(1) + '" fill="#8a6410">진입 ' + esc(simCurText(price, cur)) + '</text>' +
+      (yS != null ? '<text class="simai-t" x="' + X0 + '" y="' + (yS + 11).toFixed(1) + '" fill="#1c4f92">손절 ' + esc(simCurText(stp, cur)) + '</text>' : '') +
+      '<text class="simai-x" x="' + X0 + '" y="172">매수 D-0</text>' +
+      '<text class="simai-x" x="' + X1 + '" y="172" text-anchor="end">매도 +' + hz + (isCoin ? '일' : '거래일') + '</text>' +
+      '</svg>';
+    slot.innerHTML =
+      '<div class="simai-hd"><b>🎬 매매 타이밍 시뮬레이터</b><span class="simai-badge">' + esc(badge) + '</span></div>' +
+      '<div class="simai-steps">' +
+        '<div class="buy"><i>①</i><span>매수</span><b>' + esc(buyTxt) + '</b></div>' +
+        '<div class="sell"><i>②</i><span>매도</span><b>' + esc(sellTxt) + '</b></div>' +
+      '</div>' +
+      svg +
+      '<div class="simai-nums">' +
+        '<div class="up"><span>예상 수익률</span><b data-c="' + upPct.toFixed(2) + '" data-f="p">0.00%</b></div>' +
+        '<div class="dn"><span>손절 방어선</span><b data-c="' + (stPct == null ? '' : stPct.toFixed(2)) + '" data-f="p">0.00%</b></div>' +
+        '<div class="rr"><span>손익비</span><b data-c="' + (rr == null ? '' : rr.toFixed(2)) + '" data-f="r">0.0:1</b></div>' +
+        '<div class="pr"><span>상승 확률</span><b data-c="' + (c.upProb == null ? '' : c.upProb) + '" data-f="i">0%</b></div>' +
+      '</div>' +
+      '<p class="simai-disc">※ ' + esc(c.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 투자자 본인에게 있습니다.') + '</p>';
+    /* 카운트업 */
+    var bs = slot.querySelectorAll('.simai-nums b');
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    for (var i = 0; i < bs.length; i++) {
+      (function (b) {
+        var raw = b.getAttribute('data-c');
+        if (raw === '') { b.textContent = '–'; return; }
+        var to = parseFloat(raw), f = b.getAttribute('data-f');
+        var draw = function (v) {
+          if (f === 'p') b.textContent = (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+          else if (f === 'r') b.textContent = v.toFixed(1) + ':1';
+          else b.textContent = Math.round(v) + '%';
+        };
+        if (reduce) { draw(to); return; }
+        var st = null;
+        draw(0);
+        var step = function (ts) {
+          if (st == null) st = ts;
+          var t = Math.min(1, (ts - st) / 900);
+          draw(to * (1 - Math.pow(1 - t, 3)));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      })(bs[i]);
+    }
+    return slot;
+  }
+
+  /* 🔬 종목 정밀 진단 — 4줄(정보·상승·하락·검증) (2026-12-14) */
+  function cardStock(c) {
+    var box = el('div', 'card');
+    box.appendChild(el('div', 'card-h',
+      '<b>🔬 종목 정밀 진단</b><span class="tag">' + esc(c.name) + ' · ' + esc(c.symbol) + ' · ' + esc(c.at || '') + '</span>'));
+    var chg = c.chgPct;
+    var pRow = el('div', '');
+    pRow.style.cssText = 'display:flex;align-items:baseline;gap:8px;margin:-2px 0 10px';
+    pRow.innerHTML = '<b style="font-size:20px;letter-spacing:-.5px">' + esc(c.priceTxt || num(c.price)) + '</b>' +
+      '<span style="font-size:12.5px;font-weight:800;color:' + (chg > 0 ? '#d33f3f' : (chg < 0 ? '#1f6fd0' : '#6b7c76')) + '">' +
+      (chg == null ? '' : (chg > 0 ? '▲ +' : (chg < 0 ? '▼ ' : '')) + Number(chg).toFixed(2) + '%') + '</span>' +
+      '<span style="font-size:10.5px;color:#8b9a94;margin-left:auto">업비트·야후 실측 · 서버 계산</span>';
+    box.appendChild(pRow);
+
+    /* 상승/하락 확률 막대 */
+    var up = Number(c.upProb) || 0, dn = 100 - up;
+    var bar = el('div', '');
+    bar.style.cssText = 'display:flex;height:8px;border-radius:5px;overflow:hidden;background:#eef3f0;margin-bottom:10px';
+    bar.innerHTML = '<i style="width:' + up + '%;background:linear-gradient(90deg,#ffb3b3,#e04b4b)"></i>' +
+      '<i style="width:' + dn + '%;background:linear-gradient(90deg,#3f7fd6,#9fc6f2)"></i>';
+    box.appendChild(bar);
+    var lb = el('div', '');
+    lb.style.cssText = 'display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin:-6px 0 10px';
+    lb.innerHTML = '<span style="color:#c93b3b">📈 상승 ' + up + '%</span><span style="color:#2a63b5">📉 하락 ' + dn + '%</span>';
+    box.appendChild(lb);
+
+    var lines = [
+      ['📰 핵심 정보', c.lines.info, '#f6faf8', '#e6efe9', '#0b4a38'],
+      ['📈 상승 · 언제', c.lines.up, '#fdf1f1', '#f6d9d9', '#8f2020'],
+      ['📉 하락 · 언제', c.lines.down, '#eef5fd', '#d5e6f8', '#1c4f92'],
+      ['⚖️ 검증 · 고지', c.lines.verify, '#f7f7f3', '#e8e8df', '#4c5148']
+    ];
+    lines.forEach(function (L) {
+      var row = el('div', '');
+      row.style.cssText = 'background:' + L[2] + ';border:1px solid ' + L[3] + ';color:' + L[4] +
+        ';border-radius:11px;padding:9px 11px;margin-bottom:7px;font-size:12.5px;line-height:1.5;font-weight:600;letter-spacing:-.2px';
+      row.textContent = String(L[1] || '').replace(/^(📰|📈|📉|⚖️)\s*/, L[0] + ' · ');
+      box.appendChild(row);
+    });
+
+    box.appendChild(simAiBox(c));
+    if (c.warn && c.warn.length) {
+      c.warn.forEach(function (w) { box.appendChild(el('p', 'art-sub', '⚠ ' + esc(w))); });
+    }
+    if (c.news && c.news.length) {
+      var nl = el('div', '');
+      nl.style.cssText = 'margin-top:8px;border-top:1px dashed #e6ece9;padding-top:8px';
+      nl.innerHTML = c.news.map(function (n) {
+        return '<div style="font-size:11px;color:#54655e;line-height:1.45;margin-bottom:3px">' +
+          (n.side === 'good' ? '🟢 ' : (n.side === 'bad' ? '🔴 ' : '· ')) + esc(n.t) +
+          '<span style="color:#95a49e"> · ' + esc(n.at || '') + '</span></div>';
+      }).join('');
+      box.appendChild(nl);
+    }
+    box.appendChild(el('p', 'art-sub', '※ ' + (c.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 전적으로 투자자 본인에게 있습니다.')));
+
+    var foot = el('div', 'card-foot');
+    var b = el('button', 'btn primary', '🔄 다시 진단');
+    b.addEventListener('click', function () { send(c.name + ' 언제 오를까?'); });
+    foot.appendChild(b);
+    var b2 = el('button', 'btn', '📈 코인·주식 레이더');
+    b2.addEventListener('click', function () { send('지금 오를 코인 추천해 줘'); });
+    foot.appendChild(b2);
+    box.appendChild(foot);
+    return box;
+  }
+
+  function cardArtifact(c) {
+    var box = el('div', 'art-card');
+    var isHtml = c.kind === 'html';
+    box.appendChild(el('div', 'art-title', (isHtml ? '🌐 ' : '📄 ') + esc(isHtml ? '완성된 홈페이지' : '완성된 문서')));
+    box.appendChild(el('div', 'art-sub', esc((c.code || '').length.toLocaleString()) + '자 · ' + esc(isHtml ? '단일 HTML 파일' : '마크다운 문서')));
+    var btns = el('div', 'art-btns');
+    if (isHtml) {
+      var pv = el('button', 'btn primary', '🌐 실제 화면 미리보기');
+      pv.addEventListener('click', function () { openPreview(c); });
+      btns.appendChild(pv);
+    } else {
+      var md = el('button', 'btn primary', '📄 문서 미리보기');
+      md.addEventListener('click', function () { openPreview(c); });
+      btns.appendChild(md);
+    }
+    var dl = el('button', 'btn', '📥 ' + (isHtml ? 'HTML' : 'MD') + ' 파일 다운로드');
+    dl.addEventListener('click', function () { downloadArtifact(c); });
+    btns.appendChild(dl);
+    var cd = el('button', 'btn', '⌨️ 코드 보기');
+    cd.addEventListener('click', function () {
+      var pre = box.querySelector('.code-box');
+      if (pre) { pre.remove(); return; }
+      var p = el('pre', 'code-box');
+      p.textContent = c.code || '';
+      box.appendChild(p);
+    });
+    btns.appendChild(cd);
+    box.appendChild(btns);
+    return box;
+  }
+
+  function cardImage(c) {
+    var box = el('div', 'card');
+    box.appendChild(el('div', 'card-h', '<b>🖼️ 생성 이미지</b><span class="tag">' + esc(c.size || '1024×1024') + '</span>'));
+    if (c.gap) {
+      box.appendChild(el('p', 'art-sub', '이 기기에는 이미지 파일을 보관하지 않습니다(용량 보호). 아래에서 같은 문구로 다시 만들 수 있습니다.'));
+      var bt2 = el('div', 'art-btns');
+      var ag2 = el('button', 'btn primary', '🖼️ 같은 문구로 다시 만들기');
+      ag2.addEventListener('click', function () { openImageSheet(c.prompt || ''); });
+      bt2.appendChild(ag2); box.appendChild(bt2);
+      if (c.prompt) box.appendChild(el('p', 'art-sub', esc(c.prompt)));
+      return box;
+    }
+    var w = el('div', 'img-wrap');
+    var img = el('img');
+    img.src = c.dataUrl || c.url || '';
+    img.alt = c.prompt || '생성 이미지';
+    w.appendChild(img);
+    w.appendChild(el('span', 'img-zoom-hint', '🔍 눌러서 크게'));
+    /* 2026-12-13 대표님 지적 — 만든 이미지를 누르면 확대되어야 합니다. */
+    w.addEventListener('click', function () { openLightbox(c.dataUrl || c.url, c.prompt); });
+    box.appendChild(w);
+    if (c.prompt) box.appendChild(el('p', 'art-sub', esc(c.prompt)));
+    var btns = el('div', 'art-btns');
+    var dl = el('button', 'btn primary', '📥 이미지 저장');
+    dl.addEventListener('click', function () { downloadImage(c); });
+    btns.appendChild(dl);
+    var again = el('button', 'btn', '🖼️ 다시 만들기');
+    again.addEventListener('click', function () { openImageSheet(c.prompt || ''); });
+    btns.appendChild(again);
+    box.appendChild(btns);
+    return box;
+  }
+
+  function cardAudio(c) {
+    var box = el('div', 'audio-card');
+    if (c.gap) {
+      box.innerHTML = '<div class="play">🎙️</div><div class="audio-meta"><b>' + esc(c.label || '라노 AI 음성') + '</b><p class="art-sub" style="margin:2px 0 0">이 기기에는 음성 파일을 보관하지 않습니다.</p></div>';
+      if (c.text) {
+        var b = el('button', 'btn sm', '🎙️ 다시 만들기');
+        b.addEventListener('click', function () { makeAudio(c.text); });
+        box.appendChild(b);
+      }
+      return box;
+    }
+    var audio = el('audio');
+    audio.preload = 'metadata';
+    var play = el('button', 'play', '▶');
+    var meta = el('div', 'audio-meta');
+    meta.innerHTML = '<b>🎙️ ' + esc(c.label || '라노 AI 음성') + '</b><div class="track"><i></i></div><time>0:00 / 0:00</time>';
+    var dl = el('a', 'btn sm', '📥');
+    dl.href = c.url; dl.download = c.name || 'llano-ai.mp3';
+    box.appendChild(play); box.appendChild(meta); box.appendChild(dl); box.appendChild(audio);
+
+    var bar = meta.querySelector('.track i'), tt = meta.querySelector('time');
+    function tm(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    audio.addEventListener('loadedmetadata', function () { tt.textContent = '0:00 / ' + tm(audio.duration); });
+    audio.addEventListener('timeupdate', function () {
+      if (audio.duration) bar.style.width = (audio.currentTime / audio.duration * 100) + '%';
+      tt.textContent = tm(audio.currentTime) + ' / ' + tm(audio.duration);
+    });
+    audio.addEventListener('ended', function () { play.textContent = '▶'; bar.style.width = '0'; });
+    play.addEventListener('click', function () {
+      if (audio.paused) { audio.play(); play.textContent = '❚❚'; } else { audio.pause(); play.textContent = '▶'; }
+    });
+    audio.src = c.url;
+    if (audio.readyState >= 1 && audio.duration) tt.textContent = '0:00 / ' + tm(audio.duration);
+    return box;
+  }
+
+  /* ── 🔍 실시간 웹 검색 카드 ──────────────────────────── */
+  function cardWeb(c) {
+    var box = el('div', 'card');
+    var eng = c.engine === 'openai' ? '인터넷 실시간' : (c.engine ? String(c.engine) : '검색');
+    box.appendChild(el('div', 'card-h', '<b>🔍 실시간 웹 검색</b><span class="tag">' + esc(eng) + '</span>'));
+    if (c.query) box.appendChild(el('div', 'web-q', '<span>🔎</span><div>검색어 <b>' + esc(c.query) + '</b></div>'));
+    var list = el('div', 'web-list');
+    (c.sources || []).slice(0, 6).forEach(function (s) {
+      if (!s || !s.url) return;
+      var a = el('a', 'web-item');
+      a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = '<b>' + esc(s.title || s.site || s.url) + '</b>' +
+        (s.snippet ? '<span>' + esc(String(s.snippet).slice(0, 120)) + (String(s.snippet).length > 120 ? '…' : '') + '</span>' : '') +
+        '<span class="web-site">' + esc(s.site || '출처') + ' ↗</span>';
+      list.appendChild(a);
+    });
+    if (list.children.length) box.appendChild(list);
+    else if (c.engine === 'openai') box.appendChild(el('p', 'art-sub', '이 답변은 방금 인터넷에서 확인한 내용입니다(출처 링크는 검색 결과에 없었습니다).'));
+    else box.appendChild(el('p', 'art-sub', '출처 링크를 받지 못했습니다. 검색어를 조금 바꿔 다시 시켜 주세요.'));
+    box.appendChild(el('p', 'art-sub', '※ 실시간 검색 결과(' + esc(c.at || '') + ')입니다. 가격·일정은 바뀔 수 있습니다.'));
+    var foot = el('div', 'card-foot');
+    var b = el('button', 'btn', '🔄 다시 검색');
+    b.addEventListener('click', function () { send(c.query ? (c.query + ' 다시 찾아줘') : '다시 찾아줘'); });
+    foot.appendChild(b);
+    box.appendChild(foot);
+    return box;
+  }
+
+  /* ── 🎬 영상 스토리보드 카드 ─────────────────────────── */
+  function cardVideo(c) {
+    var box = el('div', 'card');
+    var fmt = c.format === 'long' ? '가로 16:9' : '쇼츠 9:16';
+    box.appendChild(el('div', 'card-h', '<b>🎬 영상 스토리보드</b><span class="tag">' + esc(fmt) + ' · 약 ' + (c.totalSec || 0) + '초</span>'));
+    box.appendChild(el('div', 'art-title', esc(c.title || '영상')));
+    if (c.hook) box.appendChild(el('p', 'art-sub', '첫 3초: ' + esc(c.hook)));
+
+    var wrap = el('div');
+    (c.scenes || []).forEach(function (s) {
+      var d = el('div', 'scene');
+      d.innerHTML = '<div class="sn">' + s.n + '</div><div>' +
+        '<div class="sc-cap">' + esc(s.caption || '') + '<span class="sc-sec">' + (s.sec || 0) + '초</span></div>' +
+        (s.narr ? '<div class="sc-narr">' + esc(s.narr) + '</div>' : '') +
+        (s.visual ? '<div class="sc-vis">🖼 ' + esc(s.visual) + '</div>' : '') + '</div>';
+      wrap.appendChild(d);
+    });
+    box.appendChild(wrap);
+
+    if (c.hashtags && c.hashtags.length) {
+      var tags = el('div', 'saju-meta');
+      c.hashtags.forEach(function (h) { tags.appendChild(el('span', 'pill-tag', esc(h))); });
+      box.appendChild(tags);
+    }
+    if (c.bgm) box.appendChild(el('p', 'art-sub', '🎼 배경음악: ' + esc(c.bgm)));
+    if (c.cta) box.appendChild(el('p', 'art-sub', '마무리: ' + esc(c.cta)));
+
+    var btns = el('div', 'art-btns');
+    var play = el('button', 'btn primary', '▶ 자막 미리보기');
+    play.addEventListener('click', function () { openPlayer(c); });
+    btns.appendChild(play);
+    if (c.narration) {
+      var na = el('button', 'btn', '🎙️ 나레이션 음성');
+      na.addEventListener('click', function () { makeAudio(c.narration, 'onyx'); });
+      btns.appendChild(na);
+    }
+    if (c.scenes && c.scenes[0] && c.scenes[0].visual) {
+      var im = el('button', 'btn', '🖼️ 첫 장면 이미지');
+      im.addEventListener('click', function () { openImageSheet(c.scenes[0].visual); });
+      btns.appendChild(im);
+    }
+    var sv = el('button', 'btn', '📥 대본 저장');
+    sv.addEventListener('click', function () {
+      var t = ['# ' + (c.title || '영상 대본'), '', '형식: ' + fmt + ' · 약 ' + (c.totalSec || 0) + '초', ''];
+      if (c.hook) t.push('첫 3초: ' + c.hook, '');
+      (c.scenes || []).forEach(function (s) {
+        t.push('## 장면 ' + s.n + ' (' + (s.sec || 0) + '초)');
+        if (s.caption) t.push('- 자막: ' + s.caption);
+        if (s.narr) t.push('- 나레이션: ' + s.narr);
+        if (s.visual) t.push('- 화면: ' + s.visual);
+        t.push('');
+      });
+      if (c.narration) t.push('## 전체 나레이션', c.narration, '');
+      if (c.cta) t.push('## 마무리', c.cta, '');
+      if (c.hashtags && c.hashtags.length) t.push(c.hashtags.join(' '));
+      downloadText('llano-ai-video-' + Date.now() + '.txt', t.join('\n'));
+    });
+    btns.appendChild(sv);
+    box.appendChild(btns);
+    return box;
+  }
+
+  /* ── 🎵 노래 카드 ─────────────────────────────────────── */
+  function cardSong(c) {
+    var box = el('div', 'card');
+    box.appendChild(el('div', 'card-h', '<b>🎵 노래</b><span class="tag">' + esc(c.genre || '') + ' · ' + (c.bpm || 80) + ' BPM</span>'));
+    box.appendChild(el('div', 'art-title', esc(c.title || '노래')));
+    var meta = el('div', 'song-meta');
+    if (c.key) meta.appendChild(el('span', 'pill-tag', esc(c.key + '키')));
+    if (c.mood) meta.appendChild(el('span', 'pill-tag', esc(c.mood)));
+    if (c.durationSec) meta.appendChild(el('span', 'pill-tag', Math.round(c.durationSec / 60) + '분 ' + (c.durationSec % 60) + '초'));
+    if (meta.children.length) box.appendChild(meta);
+
+    (c.structure || []).forEach(function (p) {
+      var d = el('div', 'song-part');
+      d.appendChild(el('b', '', esc(p.part || '')));
+      var pp = el('p', '', esc((p.lines || []).join('\n')));
+      d.appendChild(pp);
+      box.appendChild(d);
+    });
+
+    if (c.chords && c.chords.length) {
+      var ch = el('div', 'chord-row');
+      c.chords.forEach(function (x) {
+        (x.prog || []).forEach(function (n) { ch.appendChild(el('span', 'chord', esc(n))); });
+      });
+      box.appendChild(ch);
+      box.appendChild(el('p', 'art-sub', '※ 위 코드는 ' + esc((c.chords[0] || {}).part || '') + ' 기준입니다 · 코드 진행 순서대로 반복'));
+    }
+    if (c.singTip) box.appendChild(el('p', 'art-sub', '🎤 ' + esc(c.singTip)));
+
+    var btns = el('div', 'art-btns');
+    var gd = el('button', 'btn primary', '🎹 가이드 멜로디 듣기');
+    gd.addEventListener('click', function () { playSongGuide(c, gd); });
+    btns.appendChild(gd);
+    if (c.lyrics) {
+      var rd = el('button', 'btn', '🎙️ 가사 낭독');
+      rd.addEventListener('click', function () { makeAudio(String(c.lyrics).replace(/\[/g, '').replace(/\]/g, ': '), 'coral'); });
+      btns.appendChild(rd);
+    }
+    var sv = el('button', 'btn', '📥 가사 저장');
+    sv.addEventListener('click', function () {
+      var t = ['# ' + (c.title || '노래'),
+        '장르: ' + (c.genre || '') + ' · ' + (c.bpm || 80) + ' BPM · ' + (c.key || 'C') + '키', ''];
+      (c.structure || []).forEach(function (p) {
+        t.push('[' + (p.part || '') + ']');
+        (p.lines || []).forEach(function (l) { t.push(l); });
+        t.push('');
+      });
+      if (c.chords && c.chords.length) {
+        t.push('## 코드');
+        c.chords.forEach(function (x) { t.push((x.part || '') + ': ' + (x.prog || []).join(' - ')); });
+        t.push('');
+      }
+      if (c.stylePrompt) t.push('## 작곡 스타일 프롬프트', c.stylePrompt);
+      downloadText('llano-ai-song-' + Date.now() + '.txt', t.join('\n'));
+    });
+    btns.appendChild(sv);
+    var cp = el('button', 'btn', '📋 스타일 프롬프트 복사');
+    cp.addEventListener('click', function () {
+      var txt = (c.stylePrompt || '') || ((c.genre || '') + ' ' + (c.mood || '') + ' ' + (c.bpm || 80) + 'bpm');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast('📋 복사했습니다 — 작곡 AI에 붙여 넣으세요'); },
+          function () { toast('복사할 수 없습니다. 길게 눌러 복사해 주세요.'); });
+      } else toast('이 브라우저는 복사를 지원하지 않습니다.');
+    });
+    btns.appendChild(cp);
+    box.appendChild(btns);
+    return box;
+  }
+
+  /* ── 🎹 가이드 멜로디 (브라우저에서 직접 소리로) ── */
+  var SONG = { ctx: null, stop: null, btn: null };
+  var NOTE_BASE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+  function noteFreq(n) {
+    var m = String(n || '').match(/^([A-G](?:#|b)?)(\d)$/);
+    if (!m) return 0;
+    var semi = NOTE_BASE[m[1]];
+    if (semi == null) return 0;
+    return 440 * Math.pow(2, ((Number(m[2]) + 1) * 12 + semi - 69) / 12);
+  }
+  function chordNotes(name) {
+    var m = String(name || '').match(/^([A-G](?:#|b)?)(.*)$/);
+    if (!m) return [];
+    var root = noteFreq(m[1] + '3');
+    if (!root) return [];
+    var q = m[2] || '';
+    var third = /m(?!aj)/.test(q) ? 3 : 4;
+    var fifth = /dim/.test(q) ? 6 : (/aug/.test(q) ? 8 : 7);
+    var semi = function (n) { return root * Math.pow(2, n / 12); };
+    var out = [root, semi(third), semi(fifth)];
+    if (/7/.test(q)) out.push(semi(/maj7/.test(q) ? 11 : 10));
+    return out;
+  }
+  function stopSong() {
+    if (SONG.stop) { try { SONG.stop(); } catch (e) {} SONG.stop = null; }
+    if (SONG.ctx) {
+      try { if (SONG.ctx.state !== 'closed') SONG.ctx.close(); } catch (e) {}
+      SONG.ctx = null;
+    }
+    if (SONG.btn) { SONG.btn.textContent = '🎹 가이드 멜로디 듣기'; SONG.btn = null; }
+  }
+  function playSongGuide(c, btn) {
+    if (SONG.ctx) { stopSong(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast('이 브라우저는 소리를 만들 수 없습니다.'); return; }
+    var ctx = new AC();
+    SONG.ctx = ctx; SONG.btn = btn;
+    btn.textContent = '⏹ 멈춤';
+    var bpm = Math.max(40, Math.min(200, Number(c.bpm) || 80));
+    var beat = 60 / bpm;
+    var chords = [];
+    ((c.chords || []).length ? c.chords : [{ prog: ['C', 'G', 'Am', 'F'] }]).forEach(function (x) {
+      (x.prog || []).forEach(function (n) { chords.push(n); });
+    });
+    if (!chords.length) chords = ['C', 'G', 'Am', 'F'];
+    var melody = (c.melody || []).slice(0, 16);
+    var t0 = ctx.currentTime + 0.08;
+    var master = ctx.createGain();
+    master.gain.value = 0.28; master.connect(ctx.destination);
+    var total = 0;
+    chords.slice(0, 8).forEach(function (name, i) {
+      var at = t0 + i * beat * 4;
+      chordNotes(name).forEach(function (f) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.12, at + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + beat * 3.6);
+        o.connect(g); g.connect(master);
+        o.start(at); o.stop(at + beat * 3.9);
+      });
+      total = Math.max(total, i * beat * 4 + beat * 4);
+    });
+    melody.forEach(function (n, i) {
+      var f = noteFreq(n); if (!f) return;
+      var at = t0 + i * beat;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.2, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + beat * 0.92);
+      o.connect(g); g.connect(master);
+      o.start(at); o.stop(at + beat);
+      total = Math.max(total, i * beat + beat);
+    });
+    var endAt = Date.now() + total * 1000 + 300;
+    SONG.stop = null;
+    var tick = setInterval(function () {
+      if (!SONG.ctx) { clearInterval(tick); return; }
+      if (Date.now() >= endAt) { clearInterval(tick); stopSong(); toast('🎵 가이드 멜로디 끝'); }
+    }, 300);
+    toast('🎵 ' + Math.round(bpm) + ' BPM · ' + chords.slice(0, 8).join(' - '));
+  }
+
+  /* ── 🖼️ 이미지 확대 뷰어 (라이트박스) ────────────────── */
+  var LB = { scale: 1, x: 0, y: 0, src: '', prompt: '', d0: 0, s0: 1, px: 0, py: 0, x0: 0, y0: 0, moved: false, lastTap: 0 };
+  function lbClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lbApply() {
+    var img = $('#lbImg');
+    if (!img) return;
+    img.style.transform = 'translate(' + LB.x.toFixed(1) + 'px,' + LB.y.toFixed(1) + 'px) scale(' + LB.scale.toFixed(3) + ')';
+    var st = $('#lbStage');
+    if (st) { if (LB.scale > 1.02) st.classList.add('zoomed'); else st.classList.remove('zoomed'); }
+    var zb = $('#lbZoom');
+    if (zb) zb.textContent = LB.scale > 1.02 ? '🔎 원래대로' : '🔍 확대';
+  }
+  function lbReset() { LB.scale = 1; LB.x = 0; LB.y = 0; lbApply(); var st = $('#lbStage'); if (st) st.classList.remove('drag'); }
+  function openLightbox(src, prompt) {
+    if (!src) return;
+    LB.src = src; LB.prompt = prompt || '';
+    var img = $('#lbImg');
+    img.src = src;
+    img.alt = prompt || '이미지';
+    $('#lbCap').textContent = prompt || '';
+    $('#lbTitle').textContent = '이미지 크게 보기';
+    $('#imageLightbox').hidden = false;
+    document.body.style.overflow = 'hidden';
+    lbReset();
+  }
+  function closeLightbox() {
+    $('#imageLightbox').hidden = true;
+    document.body.style.overflow = '';
+    lbReset();
+    $('#lbImg').removeAttribute('src');
+  }
+  function lbToggleZoom(cx, cy) {
+    var stage = $('#lbStage');
+    var rect = stage.getBoundingClientRect();
+    if (LB.scale > 1.02) { LB.scale = 1; LB.x = 0; LB.y = 0; }
+    else {
+      var zx = (cx == null ? rect.width / 2 : cx - rect.left) - rect.width / 2;
+      var zy = (cy == null ? rect.height / 2 : cy - rect.top) - rect.height / 2;
+      LB.scale = 2.5;
+      LB.x = -zx * 0.6; LB.y = -zy * 0.6;
+    }
+    lbApply();
+  }
+  (function bindLightbox() {
+    var box = $('#imageLightbox');
+    if (!box) return;
+    var stage = $('#lbStage');
+    $('#lbClose').addEventListener('click', closeLightbox);
+    var zb = $('#lbZoom');
+    if (zb) zb.addEventListener('click', function () { lbToggleZoom(null, null); });
+    $('#lbSave').addEventListener('click', function () {
+      if (LB.src) downloadSrc(LB.src);
+    });
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target === stage) closeLightbox();
+    });
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      LB.scale = lbClamp(LB.scale * (e.deltaY < 0 ? 1.12 : 0.89), 1, 6);
+      if (LB.scale <= 1.02) { LB.x = 0; LB.y = 0; }
+      lbApply();
+    }, { passive: false });
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        LB.d0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        LB.s0 = LB.scale; LB.moved = true;
+      } else if (e.touches.length === 1) {
+        LB.px = e.touches[0].clientX; LB.py = e.touches[0].clientY;
+        LB.x0 = LB.x; LB.y0 = LB.y; LB.moved = false;
+      }
+    }, { passive: true });
+    stage.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2 && LB.d0 > 0) {
+        var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        LB.scale = lbClamp(LB.s0 * d / LB.d0, 1, 6);
+        lbApply(); e.preventDefault();
+      } else if (e.touches.length === 1 && LB.scale > 1.02) {
+        var t = e.touches[0];
+        LB.x = LB.x0 + (t.clientX - LB.px);
+        LB.y = LB.y0 + (t.clientY - LB.py);
+        if (Math.abs(t.clientX - LB.px) > 5 || Math.abs(t.clientY - LB.py) > 5) {
+          LB.moved = true; stage.classList.add('drag');
+        }
+        lbApply(); e.preventDefault();
+      }
+    }, { passive: false });
+    stage.addEventListener('touchend', function (e) {
+      stage.classList.remove('drag');
+      if (e.touches.length > 0) return;
+    });
+    /* 두 번 탭/더블클릭 — pointerup 으로 한 곳에서 받습니다(터치·마우스 공통).
+       dblclick 을 같이 두면 터치에서 두 번 토글되어 제자리로 돌아갔습니다(2026-12-14 확인). */
+    stage.addEventListener('pointerup', function (e) {
+      var now = Date.now();
+      if (now - LB.lastTap < 340) {
+        lbToggleZoom(e.clientX, e.clientY);
+        LB.lastTap = 0;
+      } else LB.lastTap = now;
+    });
+  })();
+
+  /* ── ▶ 영상 스토리보드 플레이어 ───────────────────────── */
+  var PL = { scenes: [], idx: 0, elapsed: 0, total: 0, timer: null, paused: false };
+  function plFmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function openPlayer(c) {
+    var scenes = (c.scenes || []).filter(function (s) { return s; });
+    if (!scenes.length) { toast('장면이 없습니다.'); return; }
+    PL.scenes = scenes; PL.idx = 0; PL.elapsed = 0; PL.paused = false;
+    PL.total = scenes.reduce(function (a, s) { return a + (Number(s.sec) || 5); }, 0) || 1;
+    $('#plTitle').textContent = c.title || '영상 미리보기';
+    $('#storyPlayer').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#plPlay').textContent = '❚❚';
+    plStep(0);
+    clearInterval(PL.timer);
+    PL.timer = setInterval(function () {
+      if (PL.paused) return;
+      PL.elapsed += 0.1;
+      if (PL.elapsed >= PL.total) { PL.elapsed = PL.total; plStep(PL.scenes.length - 1); closePlayer(); return; }
+      var acc = 0, k = 0;
+      for (var i = 0; i < PL.scenes.length; i++) {
+        acc += (Number(PL.scenes[i].sec) || 5);
+        if (PL.elapsed < acc) { k = i; break; }
+      }
+      if (k !== PL.idx) plStep(k);
+      else {
+        $('#plBar').style.width = (PL.elapsed / PL.total * 100) + '%';
+        $('#plTime').textContent = plFmt(PL.elapsed) + ' / ' + plFmt(PL.total);
+      }
+    }, 100);
+  }
+  function plStep(i) {
+    PL.idx = i;
+    var s = PL.scenes[i] || {};
+    $('#plCaption').textContent = s.caption || '';
+    $('#plNarr').textContent = s.narr || s.visual || '';
+    $('#plBar').style.width = (PL.elapsed / PL.total * 100) + '%';
+    $('#plTime').textContent = plFmt(PL.elapsed) + ' / ' + plFmt(PL.total);
+    var f = $('#plFrame');
+    f.style.animation = 'none';
+    void f.offsetWidth;
+    f.style.animation = 'fade .2s ease both';
+  }
+  function closePlayer() {
+    clearInterval(PL.timer); PL.timer = null;
+    $('#storyPlayer').hidden = true;
+    document.body.style.overflow = '';
+  }
+  (function bindPlayer() {
+    var p = $('#storyPlayer');
+    if (!p) return;
+    $('#plClose').addEventListener('click', closePlayer);
+    $('#plPlay').addEventListener('click', function () {
+      PL.paused = !PL.paused;
+      $('#plPlay').textContent = PL.paused ? '▶' : '❚❚';
+    });
+  })();
+
+  /* ── 텍스트·이미지 저장 도우미 ────────────────────────── */
+  function downloadText(name, text) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast('📥 저장했습니다 — 다운로드 폴더를 확인하세요');
+  }
+  function downloadSrc(src) {
+    var a = document.createElement('a');
+    if (src.slice(0, 5) === 'data:') {
+      a.href = src; a.download = 'llano-ai-image-' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('🖼️ 원본을 저장했습니다');
+      return;
+    }
+    fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+      var u = URL.createObjectURL(b);
+      var a2 = document.createElement('a');
+      a2.href = u; a2.download = 'llano-ai-image-' + Date.now() + '.png';
+      document.body.appendChild(a2); a2.click(); a2.remove();
+      toast('🖼️ 원본을 저장했습니다');
+    }).catch(function () { window.open(src, '_blank', 'noopener'); });
+  }
+
+  /* ── 서버 통신 ────────────────────────────────────────── */
+  function apiFetch(path, body, timeout) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, timeout || 95000);
+    return fetch(API + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+      signal: ctl.signal
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+        if (!j) throw new Error('서버 응답을 읽지 못했습니다.');
+        if (!r.ok && !j.reply) {
+          var e2 = new Error(j.message || j.error || ('오류 ' + r.status));
+          e2.code = j.error; throw e2;
+        }
+        return j;
+      });
+    }).finally(function () { clearTimeout(timer); });
+  }
+
+  /* ── 메시지 보내기 ─────────────────────────────────────── */
+  function send(text, opts) {
+    text = String(text || '').trim();
+    if (!text || S.busy) return;
+    opts = opts || {};
+    closeSheets();
+    if (!S.thread.length || threadEl.querySelector('.welcome')) {
+      threadEl.innerHTML = ''; threadEl.classList.remove('centered');
+      ensureDayPill();
+    }
+
+    var memoHit = text.match(/^(.*?)(?:을|를)?\s*(?:기억해\s*둬|기억해줘|기억해|외워\s*둬|외워줘)[.!]?$/);
+    if (memoHit && memoHit[1] && memoHit[1].length > 3) {
+      addMemo(memoHit[1].trim());
+      toast('🧠 기억해 두었습니다');
+    }
+
+    pushMsg({ role: 'me', text: text, at: nowHM() });
+    threadEl.appendChild(buildMsg({ role: 'me', text: text, at: nowHM() }));
+    scrollBottom();
+    S.chips = []; renderQuickbar();
+
+    var t = startTyping(text);
+    S.busy = true; sendEl.disabled = true;
+
+    var currentLang = 'ko';
+    try { currentLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
+    var textToSend = text;
+    if (currentLang === 'ko') {
+      textToSend = '[반드시 따뜻하고 부드러운 해요체(~해요, ~드려요) 존댓말로 상냥하게 답변해 주세요. 딱딱한 문어체 대신 부드러운 구어체를 사용하세요] ' + text;
+    } else {
+      textToSend = '[Respond warmly, gently, and politely in ' + currentLang + ' language using soft honorific forms] ' + text;
+    }
+
+    var history = S.thread.slice(-11, -1).filter(function (m) { return m.role === 'me' || m.role === 'ai'; })
+      .map(function (m) { return { role: m.role === 'me' ? 'user' : 'assistant', text: m.text || '' }; });
+
+    apiFetch('/ai/chat', {
+      text: textToSend,
+      lang: currentLang,
+      history: history,
+      memo: S.memo,
+      profile: S.profile,
+      lastReply: S.lastReply
+    }).then(function (d) {
+      t.done();
+      S.busy = false; sendEl.disabled = false;
+      if (!d || d.ok === false) { showError(d && (d.message || d.error)); return; }
+      handleReply(d, text);
+    }).catch(function (e) {
+      t.done();
+      S.busy = false; sendEl.disabled = false;
+      var msg = (e && e.name === 'AbortError') ? '응답이 너무 오래 걸려 끊었습니다. 다시 한 번 말씀해 주세요.'
+        : (e && e.message) || '연결이 잠시 끊겼습니다.';
+      showError(msg);
+    });
+  }
+
+  function handleReply(d, asked) {
+    var m = { role: 'ai', text: d.reply || '', at: nowHM(), chips: d.chips || [] };
+    if (d.card) m.card = d.card;
+    if (d.cta) m.cta = d.cta;
+    if (d.reply) S.lastReply = d.reply;
+
+    if (d.needBirth) {
+      m.chips = ['생년월일 넣기'];
+    }
+    pushMsg(m);
+    threadEl.appendChild(buildMsg(m));
+    scrollBottom();
+    S.chips = d.chips || [];
+    renderQuickbar();
+
+    if (d.needBirth) { openBirthSheet(asked); return; }
+    if (d.action === 'image' && d.prompt) { openImageSheet(d.prompt, true); return; }
+    if (d.action === 'tts' && d.ttsText) { makeAudio(d.ttsText); return; }
+  }
+
+  function showError(msg) {
+    var m = { role: 'ai', text: '⚠ ' + (msg || '잠시 문제가 생겼습니다.') + '\n다시 한 번 말씀해 주시면 바로 이어서 하겠습니다.', at: nowHM() };
+    pushMsg(m);
+    threadEl.appendChild(buildMsg(m));
+    scrollBottom();
+  }
+
+  function startTyping(asked) {
+    var steps = ['생각하는 중…'];
+    if (/사주|운세|팔자/.test(asked)) steps = ['만세력으로 원국을 세우는 중…', '절기·진태양시를 계산하는 중…', '오늘 일진과 견주는 중…'];
+    else if (/부동산|아파트|시세|경매|토지/.test(asked)) steps = ['주소를 확인하는 중…', '국토부 실거래·건축물대장 조회 중…', '시세와 권리를 정리하는 중…'];
+    else if (/코인|주식|투자|종목|급등/.test(asked)) steps = ['시세를 받아오는 중…', '지표(이평·RSI·변동성)를 계산하는 중…', '상승확률을 정리하는 중…'];
+    else if (/영상|쇼츠|숏츠|릴스|비디오|동영상/.test(asked)) steps = ['장면을 나누는 중…', '대본과 자막을 쓰는 중… (20~40초)'];
+    else if (/노래|가사|작곡|곡/.test(asked)) steps = ['가사를 쓰는 중…', '멜로디와 코드를 잡는 중… (20~40초)'];
+    else if (/찾아|검색|날씨|뉴스|맛집|가격|제품|상품|비교/.test(asked)) steps = ['인터넷에서 찾는 중…', '출처와 가격을 확인하는 중…'];
+    else if (/홈페이지|랜딩|사이트|문서|보고서|대본/.test(asked)) steps = ['구성을 짜는 중…', '완성본을 작성하는 중… (20~40초)'];
+    else if (/음성|목소리|이미지|그려/.test(asked)) steps = ['준비하는 중…'];
+
+    var wrap = el('div', 'msg');
+    wrap.appendChild(avatarEl());
+    var col = el('div', 'col');
+    col.appendChild(el('div', 'name', '라노 AI · 자연'));
+    var b = el('div', 'bubble typing', '<i></i><i></i><i></i>');
+    var step = el('div', 'step', steps[0]);
+    col.appendChild(b); col.appendChild(step);
+    wrap.appendChild(col);
+    threadEl.appendChild(wrap); scrollBottom();
+
+    var i = 0;
+    var timer = setInterval(function () {
+      i = Math.min(steps.length - 1, i + 1);
+      step.textContent = steps[i];
+    }, 1800);
+    return { done: function () { clearInterval(timer); wrap.remove(); } };
+  }
+
+  /* ── 사주 생년월일 시트 ────────────────────────────────── */
+  function openBirthSheet(pendingText) {
+    S.pendingText = pendingText || '';
+    var b = S.profile.birth;
+    if (b) {
+      $('#birthDate').value = b.y + '-' + String(b.m).padStart(2, '0') + '-' + String(b.d).padStart(2, '0');
+      if (!b.hourUnknown) $('#birthTime').value = String(b.h).padStart(2, '0') + ':' + String(b.mi || 0).padStart(2, '0');
+      $('#birthUnknown').checked = !!b.hourUnknown;
+      $('#birthCal').value = b.calendar === 'lunar' ? 'lunar' : 'solar';
+      $('#birthGender').value = b.gender || '남';
+    }
+    $('#sheetBirth').hidden = false;
+  }
+
+  /* ── 음성 만들기 ──────────────────────────────────────── */
+  function makeAudio(text, voiceKey) {
+    text = String(text || '').trim();
+    if (!text) { toast('읽을 문구가 없습니다.'); return; }
+    if (text.length > 860) text = text.slice(0, 860);
+    var host = el('div', 'msg');
+    host.appendChild(avatarEl());
+    var col = el('div', 'col');
+    col.appendChild(el('div', 'name', '라노 AI · 자연'));
+    var ph = el('div', 'card', '<div class="card-h"><b>🎙️ 음성을 만드는 중…</b></div><p class="art-sub">' + esc(text.slice(0, 60)) + (text.length > 60 ? '…' : '') + '</p>');
+    col.appendChild(ph); host.appendChild(col);
+    threadEl.appendChild(host); scrollBottom();
+
+    var voice = voiceKey || 'coral';
+    fetch(API + '/ai/tts', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, voice: voice, speed: 1.0 })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('음성 합성에 실패했습니다. (' + r.status + ')');
+      return r.blob();
+    }).then(function (blob) {
+      host.remove();
+      var url = URL.createObjectURL(blob);
+      var card = { type: 'audio', url: url, label: '라노 AI 음성 · ' + (VOICES[voice] ? VOICES[voice].label : '기본'), name: 'llano-ai-' + Date.now() + '.mp3', text: text };
+      var m = { role: 'ai', text: '', at: nowHM(), card: card };
+      S.thread.push({ role: 'ai', text: '', at: nowHM(), card: { type: 'audio', label: card.label, gap: true, text: text } });
+      if (S.thread.length > 120) S.thread = S.thread.slice(-120);
+      save(LS.thread, S.thread);
+      threadEl.appendChild(buildMsg(m));
+      scrollBottom();
+      toast('🎙️ 음성 완성 — ▶ 눌러 들어보세요');
+    }).catch(function (e) {
+      host.remove();
+      showError((e && e.message) || '음성을 만들지 못했습니다.');
+    });
+  }
+
+  /* ── 이미지 시트 ──────────────────────────────────────── */
+  function openImageSheet(prompt, auto) {
+    $('#imgPrompt').value = prompt || '';
+    $('#sheetImage').hidden = false;
+    if (auto) setTimeout(function () { makeImage(); }, 260);
+  }
+  function makeImage() {
+    var prompt = $('#imgPrompt').value.trim();
+    if (prompt.length < 2) { toast('무엇을 그릴지 적어 주세요.'); return; }
+    $('#sheetImage').hidden = true;
+
+    var um = { role: 'me', text: '🖼️ 이미지: ' + prompt, at: nowHM() };
+    pushMsg(um);
+    threadEl.appendChild(buildMsg(um));
+    scrollBottom();
+
+    var host = el('div', 'msg');
+    host.appendChild(avatarEl());
+    var col = el('div', 'col');
+    col.appendChild(el('div', 'name', '라노 AI · 자연'));
+    var ph = el('div', 'card', '<div class="card-h"><b>🖼️ 이미지를 만드는 중…</b></div><p class="art-sub">' + esc(prompt.slice(0, 70)) + '<br>10~30초 걸립니다.</p>');
+    col.appendChild(ph); host.appendChild(col);
+    threadEl.appendChild(host); scrollBottom();
+
+    apiFetch('/ai/gen-image', { prompt: prompt, size: S.imgSize }, 120000).then(function (d) {
+      host.remove();
+      if (!d || d.ok === false) { showError((d && d.message) || '이미지를 만들지 못했습니다.'); return; }
+      var card = { type: 'image', dataUrl: d.dataUrl, url: d.url, prompt: d.prompt || prompt, size: (d.size || '').replace('x', '×'), model: d.model };
+      var m = { role: 'ai', text: '이미지를 만들었습니다. 마음에 안 들면 "다시 만들기"로 구도를 바꿔 보세요.', at: nowHM(), card: card };
+      pushMsg(m);
+      threadEl.appendChild(buildMsg(m));
+      scrollBottom();
+    }).catch(function (e) {
+      host.remove();
+      showError((e && e.message) || '이미지를 만들지 못했습니다.');
+    });
+  }
+
+  /* ── 제작물 미리보기·저장 ──────────────────────────────── */
+  function openPreview(c) {
+    openPreview._cur = c;
+    var frame = $('#pvFrame');
+    $('#pvTitle').textContent = c.kind === 'html' ? '홈페이지 미리보기' : '문서 미리보기';
+    if (c.kind === 'html') {
+      frame.removeAttribute('srcdoc');
+      frame.srcdoc = c.code || '';
+    } else {
+      frame.srcdoc = '<!doctype html><meta charset="utf-8"><style>body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:28px;line-height:1.7;color:#0f231c;max-width:820px;margin:0 auto}h1,h2,h3{letter-spacing:-.5px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e4ebe7;padding:7px 9px;font-size:14px}th{background:#f4f9f6}code{background:#f1f6f3;padding:1px 5px;border-radius:5px}</style>' + mdToHtml(c.code || '');
+    }
+    $('#sheetPreview').hidden = false;
+  }
+  function mdToHtml(md) {
+    var out = esc(md);
+    out = out.replace(/^###\s*(.+)$/gm, '<h3>$1</h3>')
+      .replace(/^##\s*(.+)$/gm, '<h2>$1</h2>')
+      .replace(/^#\s*(.+)$/gm, '<h1>$1</h1>')
+      .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+      .replace(/^\s*[-*]\s+(.+)$/gm, '<li>$1</li>')
+      .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
+      .replace(/\n{2,}/g, '</p><p>')
+      .replace(/\n/g, '<br>');
+    return '<p>' + out + '</p>';
+  }
+  function downloadArtifact(c) {
+    var isHtml = c.kind === 'html';
+    var blob = new Blob([c.code || ''], { type: isHtml ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'llano-ai-' + new Date().toISOString().slice(0, 10) + (isHtml ? '.html' : '.md');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast('📥 저장했습니다 — 다운로드 폴더를 확인하세요');
+  }
+  function downloadImage(c) {
+    var src = c.dataUrl || c.url;
+    if (!src) return;
+    if (src.slice(0, 5) === 'data:') {
+      var a = document.createElement('a');
+      a.href = src; a.download = 'llano-ai-image-' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    } else {
+      fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+        var u = URL.createObjectURL(b);
+        var a = document.createElement('a');
+        a.href = u; a.download = 'llano-ai-image-' + Date.now() + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    }
+    toast('🖼️ 이미지를 저장했습니다');
+  }
+
+  /* ── 읽어주기(TTS 브라우저) ────────────────────────────── */
+  var speaking = false;
+  function speak(text, btn) {
+    if (!('speechSynthesis' in window)) { toast('이 브라우저는 읽어주기를 지원하지 않습니다.'); return; }
+    if (speaking) { window.speechSynthesis.cancel(); speaking = false; if (btn) btn.textContent = '🔊 읽어주기'; return; }
+    var t = slim(text).replace(/[#*`>]/g, '').slice(0, 900);
+    var u = new SpeechSynthesisUtterance(t);
+    u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1.0;
+    var vs = window.speechSynthesis.getVoices().filter(function (v) { return /ko/i.test(v.lang); });
+    if (vs.length) u.voice = vs[0];
+    u.onend = function () { speaking = false; if (btn) btn.textContent = '🔊 읽어주기'; };
+    speaking = true; if (btn) btn.textContent = '⏹ 멈춤';
+    window.speechSynthesis.speak(u);
+  }
+
+  /* ── 기억(메모) ───────────────────────────────────────── */
+  function addMemo(t) {
+    t = String(t || '').trim().slice(0, 140);
+    if (!t) return;
+    if (S.memo.indexOf(t) >= 0) return;
+    S.memo.unshift(t);
+    S.memo = S.memo.slice(0, 30);
+    save(LS.memo, S.memo);
+    $('#memoCount').textContent = S.memo.length;
+    renderMemo();
+  }
+  function renderMemo() {
+    var box = $('#memoList');
+    box.innerHTML = '';
+    if (!S.memo.length) { box.innerHTML = '<p class="art-sub">아직 기억한 것이 없습니다. 대화에서 "이거 기억해 둬"라고 하면 자동으로 저장됩니다.</p>'; return; }
+    S.memo.forEach(function (t, i) {
+      var d = el('div', 'memo-item', '<span>' + esc(t) + '</span>');
+      var x = el('button', '', '✕');
+      x.addEventListener('click', function () {
+        S.memo.splice(i, 1); save(LS.memo, S.memo);
+        $('#memoCount').textContent = S.memo.length;
+        renderMemo();
+      });
+      d.appendChild(x); box.appendChild(d);
+    });
+  }
+
+  /* ── 퀵 칩 ────────────────────────────────────────────── */
+  function renderQuickbar() {
+    var q = $('#quickbar');
+    q.innerHTML = '';
+    if (!S.chips || !S.chips.length) return;
+    S.chips.slice(0, 6).forEach(function (t) {
+      var c = el('button', 'chip', esc(t));
+      c.addEventListener('click', function () {
+        if (t === '생년월일 넣기') { openBirthSheet('내 사주 봐줘'); return; }
+        send(t);
+      });
+      q.appendChild(c);
+    });
+  }
+
+  /* ── 기능 시작(도구 카드) ──────────────────────────────── */
+  /* 🏗️ AI 건축·인테리어 시뮬레이터 (build-sim.js) — 늦게 로드되어도 열리게 재시도합니다. */
+  function openBuild(opts) {
+    var tries = 0;
+    (function go() {
+      if (window.LLANO_BUILD && window.LLANO_BUILD.open) { window.LLANO_BUILD.open(opts || {}); return; }
+      if (tries++ > 30) { toast('건축 시뮬레이터를 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+      setTimeout(go, 120);
+    })();
+  }
+
+  function toolStart(t) {
+    if (t === 'build') { openBuild({}); return; }
+    if (t === 'saju') { send('오늘 내 운세 어때?'); return; }
+    if (t === 'estate') {
+      if (!S.thread.length || threadEl.querySelector('.welcome')) {
+      threadEl.innerHTML = ''; threadEl.classList.remove('centered');
+    }
+      var m = { role: 'ai', text: '주소나 사건번호를 알려주시면 바로 진단해 드립니다.\n· 시세(추정 감정가·평당가)\n· 권리·경매 여부\n· 확인해야 할 것', at: nowHM(), chips: ['서울 강남구 역삼동 736', '2025타경10433', '부산 해운대구 우동 1400'] };
+      pushMsg(m); threadEl.appendChild(buildMsg(m)); S.chips = m.chips; renderQuickbar(); scrollBottom();
+      return;
+    }
+    if (t === 'invest') { send('지금 오를 코인 추천해 줘'); return; }
+    if (t === 'stock') {
+      if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+      var sm = { role: 'ai', text: '종목 이름을 그대로 치시면 4줄로 바로 진단해 드립니다.\n· 📰 핵심 정보(호재/위험 + 거시)\n· 📈 상승 확률 % · 언제 오를 조건\n· 📉 하락 위험 % · 언제 빠질 조건\n· ⚖️ 과거 180일 실제 적중률', at: nowHM(), chips: ['삼성전자 언제 오를까?', '엔비디아 빠질까?', '비트코인 진단', '리플 언제 오를까?'] };
+      pushMsg(sm); threadEl.appendChild(buildMsg(sm)); S.chips = sm.chips; renderQuickbar(); scrollBottom();
+      return;
+    }
+    if (t === 'video') {
+      inputEl.value = '영상 만들어 줘: ';
+      inputEl.focus(); autoGrow();
+      toast('주제를 붙여 주세요 — 예) "오도산 숨은 가게 30초 쇼츠"');
+      return;
+    }
+    if (t === 'music') {
+      inputEl.value = '노래 만들어 줘: ';
+      inputEl.focus(); autoGrow();
+      toast('장르와 주제를 붙여 주세요 — 예) "트로트, 오도산 길"');
+      return;
+    }
+    if (t === 'make') { $('#sheetPlus').hidden = false; return; }
+  }
+
+  /* ── 시트 열고 닫기 ───────────────────────────────────── */
+  function closeSheets() {
+    ['#sheetProfile', '#sheetBirth', '#sheetMemo', '#sheetImage', '#sheetInstall', '#sheetPlus', '#sheetSnsPhone', '#sheetArchive'].forEach(function (s) {
+      var n = $(s); if (n) n.hidden = true;
+    });
+  }
+  $$('.sheet').forEach(function (s) {
+    s.addEventListener('click', function (e) { if (e.target === s && s.id !== 'sheetProfile') s.hidden = true; });
+  });
+
+  /* ── 프로필 ──────────────────────────────────────────── */
+  function openProfile(first) {
+    var p = S.profile;
+    $('#profTitle').textContent = first ? '라노 AI입니다 👋' : '내 정보';
+    $('#profSub').textContent = first ? '어떻게 불러 드릴까요? 이름만 넣으면 바로 시작합니다.' : '이름과 생년월일을 바꾸면 다음 답변부터 반영됩니다.';
+    $('#profNick').value = p.nick || '';
+    if (p.birth) {
+      $('#profDate').value = p.birth.y + '-' + String(p.birth.m).padStart(2, '0') + '-' + String(p.birth.d).padStart(2, '0');
+      if (!p.birth.hourUnknown) $('#profTime').value = String(p.birth.h).padStart(2, '0') + ':' + String(p.birth.mi || 0).padStart(2, '0');
+      $('#profCal').value = p.birth.calendar === 'lunar' ? 'lunar' : 'solar';
+      $('#profGender').value = p.birth.gender || '남';
+    }
+    $('#profSkip').hidden = !first;
+    $('#sheetProfile').hidden = false;
+    setTimeout(function () { try { $('#profNick').focus(); } catch (e) {} }, 120);
+  }
+  function parseQuickDate(raw) {
+    var d = String(raw || '').replace(/[^0-9]/g, '');
+    if (d.length === 6) d = ((+d.slice(0, 2) > 30 ? '19' : '20') + d);
+    if (d.length !== 8) return null;
+    var y = +d.slice(0, 4), m = +d.slice(4, 6), day = +d.slice(6, 8);
+    if (y < 1900 || y > 2049 || m < 1 || m > 12 || day < 1 || day > 31) return null;
+    return [y, m, day];
+  }
+  function parseQuickTime(raw) {
+    var d = String(raw || '').replace(/[^0-9]/g, '');
+    if (!d) return null;
+    if (d.length === 1 || d.length === 2) d = d.padStart(2, '0') + '00';
+    else if (d.length === 3) d = '0' + d;
+    if (d.length < 4) return null;
+    var h = +d.slice(0, 2), mi = +d.slice(2, 4);
+    if (h > 23 || mi > 59) return null;
+    return [h, mi];
+  }
+  function bindQuickDateMask(sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var d = el.value.replace(/[^0-9]/g, '').slice(0, 8);
+      if (d.length > 6) el.value = d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
+      else if (d.length > 4) el.value = d.slice(0, 4) + '-' + d.slice(4);
+      else el.value = d;
+    });
+  }
+  function bindQuickTimeMask(sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var d = el.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (d.length > 2) el.value = d.slice(0, 2) + ':' + d.slice(2);
+      else el.value = d;
+    });
+  }
+  bindQuickDateMask('#profDate'); bindQuickDateMask('#birthDate');
+  bindQuickTimeMask('#profTime'); bindQuickTimeMask('#birthTime');
+
+  function readProfileForm() {
+    var nick = $('#profNick').value.trim().slice(0, 12);
+    S.profile.nick = nick;
+    var p = parseQuickDate($('#profDate').value);
+    if (p) {
+      var hm = parseQuickTime($('#profTime').value);
+      S.profile.birth = {
+        y: p[0], m: p[1], d: p[2],
+        hourUnknown: !hm,
+        h: hm ? hm[0] : 12, mi: hm ? hm[1] : 0,
+        gender: $('#profGender').value,
+        calendar: $('#profCal').value
+      };
+    }
+    save(LS.profile, S.profile);
+    updateWho();
+  }
+  function updateWho() {
+    var n = S.profile.nick;
+    $('#topSub').textContent = n ? n + '님 · 24시간 온라인' : '24시간 비서 · 온라인';
+    document.title = (n ? n + '님 · ' : '') + '라노 AI';
+  }
+
+  /* ── 이벤트 연결 ──────────────────────────────────────── */
+  $('#form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = inputEl.value.trim();
+    if (!v) return;
+    inputEl.value = ''; autoGrow();
+    send(v);
+  });
+  inputEl.addEventListener('input', autoGrow);
+  inputEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      var v = inputEl.value.trim();
+      if (!v) return;
+      inputEl.value = ''; autoGrow(); send(v);
+    }
+  });
+  function autoGrow() {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(132, inputEl.scrollHeight) + 'px';
+  }
+
+  $('#btnNew').addEventListener('click', newChat);
+  $('#btnMore').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var m = $('#moreMenu'); m.hidden = !m.hidden;
+  });
+  document.addEventListener('click', function (e) {
+    var m = $('#moreMenu');
+    if (m && !m.hidden && !m.contains(e.target) && e.target.id !== 'btnMore') m.hidden = true;
+  });
+  $$('#moreMenu button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('#moreMenu').hidden = true;
+      var a = b.getAttribute('data-act');
+      if (a === 'new') newChat();
+      if (a === 'profile') openProfile(false);
+      if (a === 'memo') { renderMemo(); $('#sheetMemo').hidden = false; }
+      /* 🏛️ 2026-12-14 라노 그룹 본사 사옥 — 사옥 3D 투어·층별 안내·27개국 네트워크 */
+      if (a === 'hq') { try { window.open('https://llano.co.kr/group/', '_blank', 'noopener'); } catch (e) { location.href = 'https://llano.co.kr/group/'; } }
+      if (a === 'install') doInstall();
+      if (a === 'clear') {
+        if (confirm('이 기기의 대화 기록을 모두 지울까요? (기억한 것은 남습니다)')) {
+          S.thread = []; save(LS.thread, S.thread); renderThread();
+          toast('대화 기록을 지웠습니다');
+        }
+      }
+    });
+  });
+  function newChat() {
+    S.thread = []; save(LS.thread, S.thread); S.chips = [];
+    renderQuickbar(); renderThread();
+    inputEl.focus();
+  }
+
+  $('#btnMenu').addEventListener('click', function () { $('#rail').classList.add('open'); $('#railScrim').classList.add('on'); });
+  function closeRail() { $('#rail').classList.remove('open'); $('#railScrim').classList.remove('on'); }
+  $('#railScrim').addEventListener('click', closeRail);
+  $('#railClose').addEventListener('click', closeRail);
+  $$('#toolList .tool').forEach(function (b) {
+    b.addEventListener('click', function () { closeRail(); toolStart(b.getAttribute('data-tool')); });
+  });
+  $('#btnProfile').addEventListener('click', function () { closeRail(); openProfile(false); });
+  $('#btnMemo').addEventListener('click', function () { closeRail(); renderMemo(); $('#sheetMemo').hidden = false; });
+  $('#btnInstall2').addEventListener('click', function () { closeRail(); doInstall(); });
+
+  $('#btnInstall').addEventListener('click', doInstall);
+
+  $('#btnPlus').addEventListener('click', function () { $('#sheetPlus').hidden = false; });
+  $('#plusClose').addEventListener('click', function () { $('#sheetPlus').hidden = true; });
+  $$('#plusGrid button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var a = b.getAttribute('data-act');
+      $('#sheetPlus').hidden = true;
+      if (a === 'saju') send('오늘 내 운세 어때?');
+      if (a === 'estate') toolStart('estate');
+      if (a === 'invest') send('지금 오를 코인 추천해 줘');
+      if (a === 'stock') toolStart('stock');
+      if (a === 'web') { inputEl.value = '찾아 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'image') openImageSheet('');
+      if (a === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'music') { inputEl.value = '노래 만들어 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'tts') { inputEl.value = '이 문구로 음성 만들어 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'site') { inputEl.value = '홈페이지 만들어 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'doc') { inputEl.value = '문서 작성해 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'memo') { renderMemo(); $('#sheetMemo').hidden = false; }
+      if (a === 'build') openBuild({});
+    });
+  });
+
+  $('#profSave').addEventListener('click', function () {
+    readProfileForm();
+    $('#sheetProfile').hidden = true;
+    if (!S.thread.length) renderThread();
+    toast(S.profile.nick ? S.profile.nick + '님, 반갑습니다!' : '시작합니다!');
+  });
+  $('#profSkip').addEventListener('click', function () { $('#sheetProfile').hidden = true; });
+
+  $('#birthSave').addEventListener('click', function () {
+    var p = parseQuickDate($('#birthDate').value);
+    if (!p) { toast('생년월일 숫자 8자리(예: 19690723)를 입력해 주세요.'); $('#birthDate').focus(); return; }
+    var unknown = $('#birthUnknown').checked;
+    var hm = unknown ? null : parseQuickTime($('#birthTime').value);
+    S.profile.birth = {
+      y: p[0], m: p[1], d: p[2],
+      hourUnknown: !hm,
+      h: hm ? hm[0] : 12, mi: hm ? hm[1] : 0,
+      gender: $('#birthGender').value,
+      calendar: $('#birthCal').value
+    };
+    save(LS.profile, S.profile);
+    $('#sheetBirth').hidden = true;
+    send(S.pendingText || '내 사주 봐줘');
+  });
+  $('#birthCancel').addEventListener('click', function () { $('#sheetBirth').hidden = true; });
+  $('#birthUnknown').addEventListener('change', function () { $('#birthTime').disabled = this.checked; });
+
+  $('#memoAdd').addEventListener('click', function () {
+    addMemo($('#memoInput').value); $('#memoInput').value = '';
+  });
+  $('#memoInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { addMemo(this.value); this.value = ''; }
+  });
+  $('#memoClose').addEventListener('click', function () { $('#sheetMemo').hidden = true; });
+
+  $$('#imgSize button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('#imgSize button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); S.imgSize = b.getAttribute('data-size');
+    });
+  });
+  $('#imgGo').addEventListener('click', makeImage);
+  $('#imgCancel').addEventListener('click', function () { $('#sheetImage').hidden = true; });
+  $('#pvClose').addEventListener('click', function () { $('#sheetPreview').hidden = true; $('#pvFrame').srcdoc = ''; });
+  $('#pvDownload').addEventListener('click', function () {
+    var c = openPreview._cur;
+    if (c) downloadArtifact(c);
+  });
+  $('#instOk').addEventListener('click', function () { $('#sheetInstall').hidden = true; });
+
+  /* ESC — 확대 뷰어·플레이어·시트를 위에서부터 닫습니다. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('#imageLightbox').hidden) { closeLightbox(); return; }
+    if (!$('#storyPlayer').hidden) { closePlayer(); return; }
+    var open = $$('.sheet').filter(function (s) { return !s.hidden; });
+    if (open.length) { open[open.length - 1].hidden = true; }
+  });
+
+  /* ── 음성 입력(받아쓰기) — 실시간 음성이 막힌 브라우저의 예비 경로 ── */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, recOn = false;
+  function srStart() {
+    if (!SR) { toast('이 브라우저는 음성 입력을 지원하지 않습니다. (크롬 권장)'); return; }
+    if (recOn) { try { rec.stop(); } catch (e) {} return; }
+    rec = new SR();
+    rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false;
+    var base = inputEl.value;
+    rec.onresult = function (ev) {
+      var t = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      inputEl.value = (base ? base + ' ' : '') + t;
+      autoGrow();
+    };
+    rec.onerror = function () { toast('음성을 듣지 못했습니다. 다시 눌러 주세요.'); };
+    rec.onend = function () { recOn = false; $('#btnMic').classList.remove('on'); };
+    try { rec.start(); recOn = true; $('#btnMic').classList.add('on'); toast('🎙️ 말씀하세요…'); }
+    catch (e) { recOn = false; }
+  }
+  $('#btnMic').addEventListener('click', function () {
+    /* 2026-12-14 ② 0.5초 실시간 음성 비서 — 마이크를 누르면 바로 말로 대화 */
+    if (V.on) { stopVoice(); return; }
+    if (voiceSupported()) { startVoice(); return; }
+    srStart();
+  });
+
+  /* ══════════ 🎙 0.5초 실시간 음성 비서 (gpt-realtime · WebRTC) ══════════
+     · 서버(/ai/voice-session)가 짧게 사는 임시 토큰만 주고, 소리는 브라우저↔OpenAI 로 직접 오감니다.
+     · 막히면 워커 중계(/ai/voice-sdp) → 그래도 안 되면 예전 받아쓰기로 내려갑니다. */
+  var V = { on: false, pc: null, dc: null, mic: null, audio: null, token: '', buf: '', maxSec: 180, startedAt: 0, timer: null, muted: false, turns: 0 };
+  function voiceSupported() {
+    return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+  function vcStatus(badge, title, sub) {
+    var b = $('#vcBadge'), t = $('#vcTitle'), s = $('#vcSub');
+    if (b) { b.textContent = badge; b.className = 'vc-badge' + (badge.indexOf('●') === 0 ? ' live' : '') + (badge.indexOf('⚠') === 0 ? ' warn' : ''); }
+    if (t && title != null) t.textContent = title;
+    if (s && sub != null) s.textContent = sub;
+  }
+  function vcLog(who, text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var box = $('#vcLines');
+    if (!box) return;
+    var row = el('div', 'vc-line ' + (who === 'me' ? 'me' : 'ai'));
+    row.innerHTML = '<b>' + (who === 'me' ? '나' : '라노') + '</b><span>' + esc(text) + '</span>';
+    box.appendChild(row);
+    while (box.children.length > 8) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+    /* 음성으로 나눈 말도 대화 기록에 남깁니다 */
+    var m = { role: who === 'me' ? 'me' : 'ai', text: text, at: nowHM() };
+    pushMsg(m);
+    if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); ensureDayPill(); }
+    threadEl.appendChild(buildMsg(m));
+    scrollBottom();
+  }
+  function vcIce(pc, ms) {
+    return new Promise(function (res) {
+      if (pc.iceGatheringState === 'complete') { res(); return; }
+      var done = false;
+      function fin() { if (done) return; done = true; try { pc.removeEventListener('icegatheringstatechange', chk); } catch (e) {} res(); }
+      function chk() { if (pc.iceGatheringState === 'complete') fin(); }
+      try { pc.addEventListener('icegatheringstatechange', chk); } catch (e) {}
+      setTimeout(fin, ms || 1200);
+    });
+  }
+  function startVoice() {
+    if (V.on) return;
+    $('#voicePanel').hidden = false;
+    $('#vcLines').innerHTML = '';
+    V.turns = 0; V.buf = ''; V.muted = false;
+    var mb = $('#vcMute'); if (mb) mb.textContent = '🎙️ 마이크 끄기';
+    vcStatus('● 연결 중', '말로 물어보기', '음성 비서를 깨우고 있어요…');
+    var ctxText = '';
+    try {
+      var last = S.thread.filter(function (m) { return m.role === 'ai' && m.text; }).slice(-1)[0];
+      if (last) ctxText = last.text;
+    } catch (e) {}
+    apiFetch('/ai/voice-session', { profile: S.profile, memo: S.memo, contextText: ctxText }, 25000)
+      .then(function (d) {
+        if (!d || !d.ok || !d.clientSecret) throw new Error((d && (d.message || d.error)) || '음성 세션을 열지 못했습니다.');
+        V.token = d.clientSecret.value;
+        V.maxSec = (d.limits && d.limits.maxSeconds) || 180;
+        return vcConnect(d.greeting || '네, 말씀하세요.');
+      })
+      .then(function () {
+        V.on = true; V.live = true; V.startedAt = Date.now();
+        vcStatus('● 듣는 중', '말씀하세요', '끝나면 바로 답합니다 · 최대 ' + Math.round(V.maxSec / 60) + '분');
+        V.timer = setInterval(function () {
+          var left = V.maxSec - Math.round((Date.now() - V.startedAt) / 1000);
+          if (left <= 0) { toast('음성 대화 시간이 끝났습니다'); stopVoice(); return; }
+          if (left <= 15) vcStatus('● 듣는 중', '말씀하세요', left + '초 남았습니다');
+        }, 1000);
+      })
+      .catch(function (e) {
+        stopVoice(true);
+        var msg = (e && e.message) || '음성 연결에 실패했습니다.';
+        toast('🎙 ' + msg + ' — 받아쓰기로 듣겠습니다');
+        setTimeout(srStart, 300);
+      });
+  }
+  function vcConnect(greet) {
+    return new Promise(function (resolve, reject) {
+      var pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+      V.pc = pc;
+      V.audio = document.createElement('audio');
+      V.audio.autoplay = true; V.audio.setAttribute('playsinline', ''); V.audio.style.display = 'none';
+      document.body.appendChild(V.audio);
+      pc.ontrack = function (ev) {
+        try { V.audio.srcObject = ev.streams[0]; var p = V.audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      };
+      var dc = pc.createDataChannel('oai-events');
+      V.dc = dc;
+      var opened = false;
+      dc.onmessage = function (e) { var ev; try { ev = JSON.parse(e.data); } catch (err) { return; } vcEvent(ev); };
+      dc.onopen = function () {
+        if (opened) return;
+        opened = true;
+        try { dc.send(JSON.stringify({ type: 'response.create', response: { instructions: '짧게 인사만 하세요(그 문장 그대로): "' + String(greet).replace(/"/g, '') + '"' } })); } catch (e) {}
+        resolve();
+      };
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .then(function (mic) {
+          V.mic = mic;
+          mic.getTracks().forEach(function (t) { try { t.contentHint = 'speech'; } catch (e) {} pc.addTrack(t, mic); });
+          mic.getTracks().forEach(function (t) { t.enabled = !V.muted; });
+        })
+        .catch(function () { try { pc.addTransceiver('audio', { direction: 'sendrecv' }); } catch (e) {} vcStatus('⚠ 마이크 권한', '마이크를 허용해 주세요', '주소창 옆 자물쇠 → 마이크 허용'); })
+        .then(function () { return pc.createOffer(); })
+        .then(function (off) {
+          return pc.setLocalDescription(off).then(function () { return vcIce(pc, 1200); }).then(function () {
+            return (pc.localDescription && pc.localDescription.sdp) || off.sdp;
+          });
+        })
+        .then(function (sdp) {
+          return fetch('https://api.openai.com/v1/realtime/calls', { method: 'POST', headers: { Authorization: 'Bearer ' + V.token, 'Content-Type': 'application/sdp' }, body: sdp })
+            .then(function (r) { if (r.ok) return r.text(); return null; })
+            .catch(function () { return null; })
+            .then(function (ans) {
+              if (ans) return ans;
+              return fetch(API + '/ai/voice-sdp', { method: 'POST', headers: { 'Content-Type': 'application/sdp', 'X-RT-Token': V.token }, body: sdp })
+                .then(function (r) { if (!r.ok) throw new Error('음성 연결 중계 실패(' + r.status + ')'); return r.text(); });
+            });
+        })
+        .then(function (answer) { return pc.setRemoteDescription({ type: 'answer', sdp: answer }); })
+        .then(function () { setTimeout(function () { if (!opened) reject(new Error('음성 연결 시간 초과')); }, 8000); })
+        .catch(function (e) { reject(e); });
+    });
+  }
+  function vcEvent(ev) {
+    if (!ev || !ev.type) return;
+    if (ev.type === 'conversation.item.input_audio_transcription.completed') {
+      var t = ev.transcript || '';
+      if (t) { vcLog('me', t); V.turns++; }
+    } else if (ev.type === 'response.audio_transcript.delta') {
+      V.buf += (ev.delta || '');
+      var s = $('#vcSub'); if (s && V.buf) s.textContent = V.buf.slice(-90);
+    } else if (ev.type === 'response.audio_transcript.done') {
+      var full = ev.transcript || V.buf;
+      V.buf = '';
+      if (full) { vcLog('ai', full); V.turns++; }
+      vcStatus('● 듣는 중', '말씀하세요', '끝나면 바로 답합니다');
+    } else if (ev.type === 'input_audio_buffer.speech_started') {
+      vcStatus('● 듣고 있어요', '듣는 중', '');
+    } else if (ev.type === 'response.created') {
+      vcStatus('● 답하는 중', '라노가 답하고 있어요', '');
+    } else if (ev.type === 'response.done') {
+      V.buf = '';
+      vcStatus('● 듣는 중', '말씀하세요', '끝나면 바로 답합니다');
+    } else if (ev.type === 'error') {
+      var em = (ev.error && (ev.error.message || ev.error.code)) || '';
+      if (/quota|billing|insufficient/i.test(em)) { toast('음성 사용량이 부족합니다'); stopVoice(); }
+    }
+  }
+  function stopVoice(silent) {
+    V.on = false;
+    if (V.timer) { clearInterval(V.timer); V.timer = null; }
+    try { if (V.dc) V.dc.close(); } catch (e) {}
+    try { if (V.pc) V.pc.close(); } catch (e) {}
+    try { if (V.mic) V.mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (V.audio) { V.audio.pause(); V.audio.srcObject = null; V.audio.remove(); } } catch (e) {}
+    V.pc = null; V.dc = null; V.mic = null; V.audio = null; V.token = ''; V.buf = '';
+    var p = $('#voicePanel'); if (p) p.hidden = true;
+    if (!silent) {
+      if (V.turns) toast('🎙 음성 대화를 마쳤습니다');
+      else if (V.live) toast('음성 대화를 닫았습니다');
+    }
+    V.live = false;
+  }
+  $('#vcEnd').addEventListener('click', function () { stopVoice(); });
+  $('#vcClose').addEventListener('click', function () { stopVoice(!V.turns); });
+  $('#vcMute').addEventListener('click', function () {
+    V.muted = !V.muted;
+    try { if (V.mic) V.mic.getTracks().forEach(function (t) { t.enabled = !V.muted; }); } catch (e) {}
+    this.textContent = V.muted ? '🔇 마이크 켜기' : '🎙️ 마이크 끄기';
+    vcStatus(V.muted ? '● 마이크 꺼짐' : '● 듣는 중', V.muted ? '잠시 멈췄습니다' : '말씀하세요', V.muted ? '다시 누르면 다시 듣습니다' : '끝나면 바로 답합니다');
+  });
+
+  /* ══════════ ☎ 1초 로그인 · 서버 기억 (2026-12-14 ③) ══════════ */
+  var AUTH_LS = 'ai.auth.v1';
+  var AUTH = load(AUTH_LS, null);
+  function qlSay(msg, ok) {
+    var n = $('#qlState');
+    if (!n) return;
+    n.textContent = msg || '';
+    n.className = 'ql-state' + (ok ? ' ok' : '');
+  }
+  function qlFill() {
+    var p = S.profile || {};
+    if (p.birth) {
+      $('#profDate').value = p.birth.y + '-' + String(p.birth.m).padStart(2, '0') + '-' + String(p.birth.d).padStart(2, '0');
+      if (!p.birth.hourUnknown) $('#profTime').value = String(p.birth.h).padStart(2, '0') + ':' + String(p.birth.mi || 0).padStart(2, '0');
+      $('#profCal').value = p.birth.calendar === 'lunar' ? 'lunar' : 'solar';
+      $('#profGender').value = p.birth.gender || '남';
+    }
+    if (p.nick) $('#profNick').value = p.nick;
+    $('#memoCount').textContent = S.memo.length;
+  }
+  function oneKeyLoad(auto) {
+    var phone = ($('#qlPhone').value || (AUTH && AUTH.phone) || '');
+    var name = ($('#profNick').value || '').trim() || (AUTH && AUTH.name) || '';
+    if (!name) { if (!auto) toast('이름을 먼저 넣어 주세요.'); return; }
+    if (String(phone).replace(/[^0-9]/g, '').length < 10) { if (!auto) toast('휴대폰 번호를 넣어 주세요.'); return; }
+    qlSay('불러오는 중…');
+    apiFetch('/ai/user', { action: 'load', name: name, phone: phone }, 15000).then(function (d) {
+      if (d && d.ok && d.found) {
+        if (d.birth) S.profile.birth = d.birth;
+        if (Array.isArray(d.memo) && d.memo.length) S.memo = d.memo.slice(0, 30);
+        S.profile.nick = S.profile.nick || name;
+        save(LS.profile, S.profile); save(LS.memo, S.memo);
+        AUTH = { name: name, phone: phone };
+        save(AUTH_LS, AUTH);
+        qlFill();
+        qlSay('✅ ' + (d.phoneMask || '') + ' · 저장된 기억을 불러왔습니다', true);
+        toast('☎ ' + name + '님, 서버에 저장된 기억을 불러왔습니다');
+      } else if (d && d.ok && !d.found) {
+        qlSay('처음이시군요. [이 기기 정보를 서버에 저장]을 누르면 다음부터 1초에 불러옵니다.');
+      } else if (d) {
+        qlSay('⚠ ' + (d.message || '불러오지 못했습니다.'));
+      }
+    }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
+  }
+  function oneKeySave(silent) {
+    var phone = $('#qlPhone').value || (AUTH && AUTH.phone) || '';
+    var name = (($('#profNick').value || '').trim()) || (AUTH && AUTH.name) || '';
+    if (!name) { if (!silent) toast('이름을 넣어 주세요.'); return; }
+    if (String(phone).replace(/[^0-9]/g, '').length < 10) { if (!silent) toast('휴대폰 번호를 넣어 주세요.'); return; }
+    if (!silent) qlSay('저장하는 중…');
+    apiFetch('/ai/user', { action: 'save', name: name, phone: phone, birth: S.profile.birth, memo: S.memo }, 15000).then(function (d) {
+      if (d && d.ok) {
+        AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
+        try { localStorage.removeItem('ai.syncPending.v1'); } catch (e) {}
+        qlSay('✅ ' + (d.phoneMask || '') + ' · 서버에 저장했습니다', true);
+        if (!silent) toast('☎ 다른 기기에서도 번호만 넣으면 불러옵니다');
+      } else if (d && d.error === 'SAVE_FAILED') {
+        AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
+        try { localStorage.setItem('ai.syncPending.v1', JSON.stringify({ name: name, phone: phone })); } catch (e) {}
+        qlSay('⚠ 이 기기에는 저장됐습니다. 서버 저장 한도가 잠깐 찼습니다 — 한도가 돌아오면 앱을 열 때 자동으로 다시 저장합니다.', false);
+      } else if (d) {
+        qlSay('⚠ ' + (d.message || '저장하지 못했습니다.'));
+      }
+    }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
+  }
+  var qlGoEl = $('#qlGo'); if (qlGoEl) qlGoEl.addEventListener('click', function () { oneKeyLoad(false); });
+  var qlSaveEl = $('#qlSave'); if (qlSaveEl) qlSaveEl.addEventListener('click', function () { oneKeySave(false); });
+  var qlPhoneEl = $('#qlPhone');
+  if (qlPhoneEl) {
+    qlPhoneEl.addEventListener('input', function () {
+      var v = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+      this.value = v.length > 7 ? v.slice(0, 3) + '-' + v.slice(3, 7) + '-' + v.slice(7) : (v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v);
+    });
+  }
+
+  /* ── PWA 설치 ────────────────────────────────────────── */
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    S.deferred = e;
+    if (!isStandalone()) $('#btnInstall').hidden = false;
+  });
+  window.addEventListener('appinstalled', function () {
+    $('#btnInstall').hidden = true;
+    toast('📲 라노 AI 앱이 설치되었습니다');
+  });
+  /* 앱 안 브라우저(피클·카톡·인스타·네이버 등) 감지 — 여기서 깔면 크롬 딱지가 붙은 바로가기만 됩니다 */
+  function inAppBrowser(ua) {
+    return /KAKAOTALK|KAKAOSTORY|Instagram|FBAN|FBAV|FB_IAB|NAVER\(|Line\/|Daum|Pickle|; wv\)/i.test(ua || '');
+  }
+  function chromeIntentUrl(href) {
+    var bare = String(href).replace(/^https?:\/\//, '');
+    return 'intent://' + bare + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(href) + ';end';
+  }
+  function showChromeOpen() {
+    var box = $('#instChrome'), btn = $('#instChromeBtn');
+    if (!box || !btn) return;
+    btn.setAttribute('href', chromeIntentUrl(location.href));
+    box.hidden = false;
+  }
+  function doInstall() {
+    if (S.deferred) {
+      S.deferred.prompt();
+      S.deferred.userChoice.then(function (c) {
+        if (c && c.outcome === 'accepted') { $('#btnInstall').hidden = true; toast('📲 설치를 시작했습니다'); }
+        S.deferred = null;
+      });
+      return;
+    }
+    var ua = navigator.userAgent;
+    var steps = $('#instSteps');
+    var chromeBox = $('#instChrome');
+    if (chromeBox) chromeBox.hidden = true;
+    if (inAppBrowser(ua) && /Android/i.test(ua)) {
+      $('#instSub').textContent = '지금은 앱 안 브라우저입니다. 아래 버튼으로 크롬에서 열어 설치해 주세요.';
+      steps.innerHTML = '<li>아래 <b>🌐 크롬으로 열어 깔끔히 설치하기</b>를 누릅니다</li><li>크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b></li><li>홈 화면에 <b>라노 AI</b> 아이콘(크롬 표시 없음)이 생깁니다</li>';
+      showChromeOpen();
+    } else if (inAppBrowser(ua)) {
+      $('#instSub').textContent = '지금은 앱 안 브라우저입니다. 오른쪽 위 ⋯ 에서 "다른 브라우저로 열기(사파리)"를 누른 뒤 설치해 주세요.';
+      if (/iPhone|iPad|iPod/i.test(ua)) showChromeOpen();
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      $('#instSub').textContent = '사파리 하단의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.';
+      steps.innerHTML = '<li><b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b></li><li><b>추가</b>를 누르면 완료</li>';
+    } else if (/Android/i.test(ua)) {
+      $('#instSub').textContent = '크롬 오른쪽 위 ⋮ → "앱 설치"를 누르세요. ("바로가기 만들기"는 크롬 표시가 붙습니다)';
+      steps.innerHTML = '<li>크롬 오른쪽 위 <b>⋮</b></li><li><b>앱 설치</b>를 선택 (바로가기 만들기 아님)</li><li>홈 화면의 <b>라노 AI</b> 아이콘으로 실행</li>';
+    } else {
+      $('#instSub').textContent = 'PC 크롬 주소창 오른쪽의 설치 아이콘을 누르면 앱처럼 열립니다.';
+    }
+    $('#sheetInstall').hidden = false;
+  }
+  if (isStandalone()) {
+    var bi = $('#btnInstall'); if (bi) bi.style.display = 'none';
+  } else {
+    var bi = $('#btnInstall'); if (bi) bi.style.display = 'inline-flex';
+  }
+
+  /* ── 서비스워커 ──────────────────────────────────────── */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/ai/sw.js', { scope: '/ai/' }).catch(function () {});
+    });
+  }
+
+  /* ── 시작 ────────────────────────────────────────────── */
+  $('#memoCount').textContent = S.memo.length;
+  if (window.innerWidth < 560) inputEl.placeholder = '무엇이든 시켜 주세요';
+  updateWho();
+  renderThread();
+  /* 저장해 둔 번호가 있으면 서버 기억을 조용히 불러옵니다(1초 로그인) */
+  if (AUTH && AUTH.name && AUTH.phone) {
+    var qp = $('#qlPhone'); if (qp) qp.value = AUTH.phone;
+    setTimeout(function () { oneKeyLoad(true); }, 900);
+    /* 오늘 저장 한도로 밀린 서버 저장이 있으면 조용히 한 번 더 시도합니다 */
+    try {
+      var pend = localStorage.getItem('ai.syncPending.v1');
+      if (pend) setTimeout(function () { oneKeySave(true); }, 2600);
+    } catch (e) {}
+  }
+  if (!S.profile.nick) setTimeout(function () { openProfile(true); }, 500);
+  autoGrow();
+
+  /* 앱 바로가기 (?q=saju|estate|invest) */
+  function runShortcut() {
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('q') || ''; } catch (e) { q = ''; }
+    if (!q) return;
+    try { history.replaceState(null, '', '/ai/'); } catch (e) {}
+    if (q === 'saju') send('오늘 내 운세 어때?');
+    else if (q === 'estate') toolStart('estate');
+    else if (q === 'invest') send('지금 오를 코인 추천해 줘');
+    else if (q === 'stock') toolStart('stock');
+  }
+  if (S.profile.nick) setTimeout(runShortcut, 700);
+  else runShortcut._pending = true;
+  $('#profSave').addEventListener('click', function () {
+    if (runShortcut._pending) { runShortcut._pending = false; setTimeout(runShortcut, 600); }
+  });
+
+  /* ── 💎 2026-12-15 DH 글로벌 AI SNS 통합 확장 (맞춤 숨김/표시 · 영상통화 · 통합검색 · 수익/분양 · 4개국어) ── */
+  (function initDHGlobal() {
+    var DH_LS_TOOLS = 'dh.tools.v1';
+    var DH_LS_LANG  = 'dh.lang.v1';
+    var ALL_TOOLS = [
+      { id: 'search',  icon: '🔍', name: 'AI 통합 검색',             sub: 'ChatGPT처럼 일목요연 정리' },
+      { id: 'callsns', icon: '📹', name: '줌 화상회의 · 전화 · SNS', sub: '멀티 화상·음성·문자방' },
+      { id: 'make',    icon: '✨', name: '원클릭 제작 (영상·음악·웹)', sub: '누르면 이미지·홈페이지 완성' },
+      { id: 'saju',    icon: '🔮', name: '사주·운세',               sub: '오늘운·원국·대운' },
+      { id: 'estate',  icon: '🏠', name: '부동산 진단',             sub: '시세·권리분석' },
+      { id: 'invest',  icon: '📈', name: '코인·주식',               sub: '상승확률 % · 타점' },
+      { id: 'market',  icon: '🛒', name: '라노마켓 쇼핑',           sub: '추천 상품 · 공식몰' },
+      { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',           sub: '27개국 · 사업도구' },
+      { id: 'video',   icon: '🎬', name: '영상 제작',               sub: '쇼츠·스토리보드 원클릭' },
+      { id: 'music',   icon: '🎵', name: '노래 제작',               sub: '가사·멜로디 원클릭' },
+      { id: 'build',   icon: '🏗️', name: 'AI 건축·인테리어 시뮬레이션', sub: '공사비·수익·사진 인테리어' }
+    ];
+    var PRESETS = {
+      all:      ['search','callsns','saju','estate','invest','market','atomy','video','music','make','build'],
+      personal: ['search','callsns','saju','market','video','music'],
+      invest:   ['search','estate','invest','callsns'],
+      biz:      ['search','callsns','atomy','market','video','make','build']
+    };
+    var I18N = {
+      ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
+      en: { label: '🇺🇸 English', newChat: '＋ New Chat', cust: '🎛️ Tools', ph: 'Ask LLANO anything (Search, Fortune, Real Estate, Call, Shop...)', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI' },
+      ja: { label: '🇯🇵 日本語', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定', ph: '何でも聞いてください (検索・四柱・不動産・通話・ショッピング)', sub: '24時間グローバルAI · オンライン', pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入' },
+      zh: { label: '🇨🇳 简体中文', newChat: '＋ 新对话', cust: '🎛️ 自定义工具', ph: '问我任何事 (搜索・运势・房产・视频通话・购物)', sub: '24小时全球AI · 在线', pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI' },
+      'zh-TW': { label: '🇹🇼 繁體中文', newChat: '＋ 新對話', cust: '🎛️ 自訂工具', ph: '問我任何事 (搜尋・運勢・房產・視訊通話・購物)', sub: '24小時全球AI · 線上', pass: 'LLANO通行證 · 邀請好友', b2b: '企業與團隊專屬AI' },
+      ms: { label: '🇲🇾 Melayu', newChat: '＋ Sembang Baru', cust: '🎛️ Alat', ph: 'Tanya LLANO apa sahaja (Carian, Nasib, Hartanah, Panggilan)', sub: 'AI Global 24/7 · Dalam Talian', pass: 'Pas LLANO · Jemput', b2b: 'AI Perniagaan & Pasukan' },
+      th: { label: '🇹🇭 ไทย', newChat: '＋ แชทใหม่', cust: '🎛️ เครื่องมือ', ph: 'ถาม LLANO ได้ทุกเรื่อง (ค้นหา, ดวง, อสังหาฯ, โทร)', sub: 'AI ระดับโลก 24 ชม.', pass: 'LLANO Pass · เชิญเพื่อน', b2b: 'AI สำหรับองค์กร' },
+      id: { label: '🇮🇩 Indonesia', newChat: '＋ Obrolan Baru', cust: '🎛️ Alat', ph: 'Tanya LLANO apa saja (Cari, Ramalan, Properti, Panggilan)', sub: 'AI Global 24/7 · Online', pass: 'LLANO Pass · Undang', b2b: 'AI Bisnis & Tim' },
+      vi: { label: '🇻🇳 Tiếng Việt', newChat: '＋ Trò chuyện mới', cust: '🎛️ Công cụ', ph: 'Hỏi LLANO bất cứ điều gì (Tìm kiếm, Tử vi, BĐS, Gọi)', sub: 'AI Toàn cầu 24/7', pass: 'LLANO Pass · Mời bạn', b2b: 'AI Doanh nghiệp' },
+      tl: { label: '🇵🇭 Filipino', newChat: '＋ Bagong Chat', cust: '🎛️ Mga Tool', ph: 'Magtanong sa LLANO (Hanap, Kapalaran, Ari-arian, Tawag)', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Imbitahan', b2b: 'AI para sa Negosyo' },
+      km: { label: '🇰🇭 ខ្មែរ', newChat: '＋ ការជជែកថ្មី', cust: '🎛️ ឧបករណ៍', ph: 'សួរ LLANO អ្វីក៏បាន', sub: 'AI សកល 24/7', pass: 'LLANO Pass', b2b: 'AI អាជីវកម្ម' },
+      mn: { label: '🇲🇳 Монгол', newChat: '＋ Шинэ чат', cust: '🎛️ Хэрэгсэл', ph: 'LLANO-оос юу ч асуугаарай', sub: '24/7 Дэлхийн AI', pass: 'LLANO Pass', b2b: 'Байгууллагын AI' },
+      kk: { label: '🇰🇿 Қазақша', newChat: '＋ Жаңа чат', cust: '🎛️ Құралдар', ph: 'LLANO-дан кез келген сұрақ сұраңыз', sub: '24/7 Жаһандық AI', pass: 'LLANO Pass', b2b: 'Бизнес AI' },
+      ru: { label: '🇷🇺 Русский', newChat: '＋ Новый чат', cust: '🎛️ Инструменты', ph: 'Спросите LLANO о чём угодно (Поиск, Прогноз, Звонок)', sub: 'Глобальный ИИ 24/7', pass: 'LLANO Pass · Пригласить', b2b: 'ИИ для бизнеса' },
+      es: { label: '🇪🇸 Español', newChat: '＋ Nuevo chat', cust: '🎛️ Herramientas', ph: 'Pregunta a LLANO lo que sea (Buscar, Inmuebles, Llamada)', sub: 'IA Global 24/7 · En línea', pass: 'LLANO Pass · Invitar', b2b: 'IA para Empresas' },
+      pt: { label: '🇧🇷 Português', newChat: '＋ Novo chat', cust: '🎛️ Ferramentas', ph: 'Pergunte qualquer coisa à LLANO', sub: 'IA Global 24/7 · Online', pass: 'LLANO Pass · Convidar', b2b: 'IA Empresarial' },
+      de: { label: '🇩🇪 Deutsch', newChat: '＋ Neuer Chat', cust: '🎛️ Werkzeuge', ph: 'Frag LLANO alles (Suche, Immobilien, Anruf)', sub: '24/7 Globale KI · Online', pass: 'LLANO Pass · Einladen', b2b: 'Business-KI' },
+      fr: { label: '🇫🇷 Français', newChat: '＋ Nouveau chat', cust: '🎛️ Outils', ph: 'Demandez tout à LLANO (Recherche, Appel, Immo)', sub: 'IA Mondiale 24/7', pass: 'LLANO Pass · Inviter', b2b: 'IA Entreprise' },
+      it: { label: '🇮🇹 Italiano', newChat: '＋ Nuova chat', cust: '🎛️ Strumenti', ph: 'Chiedi tutto a LLANO', sub: 'IA Globale 24/7', pass: 'LLANO Pass · Invita', b2b: 'IA Aziendale' },
+      nl: { label: '🇳🇱 Nederlands', newChat: '＋ Nieuwe chat', cust: '🎛️ Tools', ph: 'Vraag LLANO alles', sub: '24/7 Wereldwijde AI', pass: 'LLANO Pass', b2b: 'Zakelijke AI' },
+      pl: { label: '🇵🇱 Polski', newChat: '＋ Nowy czat', cust: '🎛️ Narzędzia', ph: 'Zapytaj LLANO o cokolwiek', sub: 'Globalna AI 24/7', pass: 'LLANO Pass', b2b: 'AI dla firm' },
+      tr: { label: '🇹🇷 Türkçe', newChat: '＋ Yeni Sohbet', cust: '🎛️ Araçlar', ph: 'LLANO’ya her şeyi sor', sub: '24/7 Küresel Yapay Zeka', pass: 'LLANO Pass · Davet Et', b2b: 'Kurumsal AI' },
+      ar: { label: '🇸🇦 العربية', newChat: '＋ محادثة جديدة', cust: '🎛️ الأدوات', ph: 'اسأل LLANO عن أي شيء', sub: 'ذكاء اصطناعي عالمي 24/7', pass: 'LLANO Pass', b2b: 'ذكاء للأعمال' },
+      hi: { label: '🇮🇳 हिन्दी', newChat: '＋ नई चैट', cust: '🎛️ टूल्स', ph: 'LLANO से कुछ भी पूछें', sub: '24/7 ग्लोबल AI', pass: 'LLANO Pass', b2b: 'बिज़नेस AI' },
+      bn: { label: '🇧🇩 বাংলা', newChat: '＋ নতুন চ্যাট', cust: '🎛️ টুলস', ph: 'LLANO-কে যেকোনো কিছু জিজ্ঞাসা করুন', sub: '২৪/৭ গ্লোবাল AI', pass: 'LLANO Pass', b2b: 'বিজনেস AI' },
+      ur: { label: '🇵🇰 اردو', newChat: '＋ نئی چیٹ', cust: '🎛️ ٹولز', ph: 'LLANO سے کچھ بھی پوچھیں', sub: '24/7 عالمی AI', pass: 'LLANO Pass', b2b: 'بزنس AI' },
+      uz: { label: '🇺🇿 Oʻzbek', newChat: '＋ Yangi chat', cust: '🎛️ Vositalar', ph: 'LLANO’dan istalgan narsani so‘rang', sub: '24/7 Global AI', pass: 'LLANO Pass', b2b: 'Biznes AI' }
+    };
+
+    var enabledMap = {};
+    try {
+      var saved = JSON.parse(localStorage.getItem(DH_LS_TOOLS) || 'null');
+      if (saved && typeof saved === 'object') enabledMap = saved;
+    } catch (e) {}
+    ALL_TOOLS.forEach(function (t) {
+      if (typeof enabledMap[t.id] !== 'boolean') enabledMap[t.id] = true;
+    });
+
+    function applyToolVisibility() {
+      $$('#toolList .tool').forEach(function (btn) {
+        var id = btn.getAttribute('data-tool');
+        btn.classList.toggle('dh-hidden', enabledMap[id] === false);
+      });
+    }
+    function saveTools() {
+      try { localStorage.setItem(DH_LS_TOOLS, JSON.stringify(enabledMap)); } catch (e) {}
+      applyToolVisibility();
+    }
+    function renderCustomizeSheet() {
+      var box = $('#custList');
+      if (!box) return;
+      box.innerHTML = '';
+      ALL_TOOLS.forEach(function (t) {
+        var on = enabledMap[t.id] !== false;
+        var row = document.createElement('div');
+        row.className = 'cust-row';
+        row.innerHTML = '<span>' + t.icon + '</span><div><b>' + t.name + '</b><i>' + t.sub + '</i></div>';
+        var tg = document.createElement('button');
+        tg.type = 'button';
+        tg.className = 'cust-toggle' + (on ? '' : ' off');
+        tg.textContent = on ? '👁️ 표시' : '숨김';
+        tg.addEventListener('click', function () {
+          enabledMap[t.id] = !(enabledMap[t.id] !== false);
+          saveTools();
+          renderCustomizeSheet();
+        });
+        row.appendChild(tg);
+        box.appendChild(row);
+      });
+    }
+    function openCustomize() { renderCustomizeSheet(); $('#sheetCustomize').hidden = false; }
+
+    var btnCust = $('#btnCustomize');
+    if (btnCust) btnCust.addEventListener('click', function () { closeRail(); openCustomize(); });
+    var btnCustDone = $('#custDone');
+    if (btnCustDone) btnCustDone.addEventListener('click', function () { $('#sheetCustomize').hidden = true; toast('맞춤 툴 설정이 저장됐어요'); });
+    $$('#presetRow button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var list = PRESETS[b.getAttribute('data-preset')] || PRESETS.all;
+        ALL_TOOLS.forEach(function (t) { enabledMap[t.id] = list.indexOf(t.id) >= 0; });
+        saveTools(); renderCustomizeSheet();
+        toast('용도별 맞춤 툴로 변경했어요');
+      });
+    });
+
+    $$('#toolList .tool').forEach(function (b) {
+      var t = b.getAttribute('data-tool');
+      if (t === 'search' || t === 'callsns' || t === 'market' || t === 'atomy') {
+        b.addEventListener('click', function () {
+          closeRail();
+          if (t === 'search') {
+            inputEl.value = '일목요연하게 찾아 줘: ';
+            inputEl.focus(); autoGrow();
+            toast('무엇이든 물어보시면 실시간 검색해 정리해 드려요');
+          } else if (t === 'callsns') {
+            openCallSheet();
+          } else if (t === 'market') {
+            if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+            var mm = {
+              role: 'ai',
+              text: '🛒 라노마켓 인기 상품 & 오행·생활 맞춤 추천을 도와드릴게요!\n· 직접 둘러보기: https://llanomarket.com\n· 필요한 물품 이름을 적어 주시면 바로 찾아드립니다.',
+              at: nowHM(),
+              chips: ['오행 맞춤 추천 상품', '캔들워머 추천해 줘', '선물용 가성비 상품']
+            };
+            pushMsg(mm); threadEl.appendChild(buildMsg(mm)); S.chips = mm.chips; renderQuickbar(); scrollBottom();
+          } else if (t === 'atomy') {
+            if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+            var am = {
+              role: 'ai',
+              text: '🌐 애터미 글로벌 27개국 & AI 사업 도구를 열었습니다!\n· 전용 글로벌 허브: https://atomy-control.pages.dev/?view=ai\n· 원하시는 국가 가입 안내나 제품 상담도 여기서 바로 물어보세요.',
+              at: nowHM(),
+              chips: ['애터미 글로벌 27개국 가입 방법', '헤모힘 효능 요약', '사업 파트너 초대 멘트']
+            };
+            pushMsg(am); threadEl.appendChild(buildMsg(am)); S.chips = am.chips; renderQuickbar(); scrollBottom();
+          }
+        });
+      }
+    });
+
+    var localStream = null;
+    function getRoomUrl() {
+      var rn = ($('#callRoomName').value || '').trim() || ('dh-' + Math.random().toString(36).slice(2, 7));
+      if (!$('#callRoomName').value.trim()) $('#callRoomName').value = rn;
+      return 'https://meet.jit.si/DH_AI_' + encodeURIComponent(rn.replace(/\s+/g, '-'));
+    }
+    function openCallSheet() {
+      if (!$('#callRoomName').value.trim()) {
+        var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'DH';
+        $('#callRoomName').value = nick + '-' + Math.floor(100 + Math.random() * 900);
+      }
+      $('#sheetCall').hidden = false;
+    }
+    function stopLocalCam() {
+      if (localStream) {
+        try { localStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {}
+        localStream = null;
+      }
+      var v = $('#callLocalVideo'); if (v) v.srcObject = null;
+      var ph = $('#callPh'); if (ph) ph.hidden = false;
+    }
+    if ($('#btnTopCall')) $('#btnTopCall').addEventListener('click', openCallSheet);
+    if ($('#callClose')) $('#callClose').addEventListener('click', function () { stopLocalCam(); $('#sheetCall').hidden = true; });
+    if ($('#callCamBtn')) $('#callCamBtn').addEventListener('click', function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('브라우저에서 카메라 권한을 지원하지 않습니다'); return;
+      }
+      navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function (st) {
+        localStream = st;
+        var v = $('#callLocalVideo'); if (v) v.srcObject = st;
+        var ph = $('#callPh'); if (ph) ph.hidden = true;
+        toast('카메라·마이크가 켜졌습니다');
+      }).catch(function () {
+        toast('카메라·마이크 권한을 허용해 주세요');
+      });
+    });
+    if ($('#callCopyBtn')) $('#callCopyBtn').addEventListener('click', function () {
+      var u = getRoomUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(u).then(function () { toast('통화방 초대 링크를 복사했어요! 카톡으로 보내세요'); }).catch(function () { prompt('초대 링크:', u); });
+      } else { prompt('초대 링크:', u); }
+    });
+    if ($('#callOpenBtn')) $('#callOpenBtn').addEventListener('click', function () {
+      var u = getRoomUrl();
+      stopLocalCam();
+      $('#sheetCall').hidden = true;
+      window.open(u, '_blank', 'noopener');
+    });
+
+    function openPassSheet() { $('#sheetPass').hidden = false; }
+    if ($('#btnPass')) $('#btnPass').addEventListener('click', function () { closeRail(); openPassSheet(); });
+    if ($('#passClose')) $('#passClose').addEventListener('click', function () { $('#sheetPass').hidden = true; });
+    if ($('#passShareBtn')) $('#passShareBtn').addEventListener('click', function () {
+      var enabled = ALL_TOOLS.filter(function (t) { return enabledMap[t.id] !== false; }).map(function (t) { return t.id; }).join(',');
+      var shareUrl = location.origin + '/ai/?tools=' + encodeURIComponent(enabled);
+      if (navigator.share) {
+        navigator.share({ title: 'DH · 글로벌 AI SNS', text: '내 맞춤 AI 툴 공유! 접속하면 무료 이용권 혜택이 열립니다.', url: shareUrl }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl).then(function () { toast('내 맞춤 DH 공유 링크를 복사했어요!'); });
+      }
+    });
+    if ($('#passSubBtn')) $('#passSubBtn').addEventListener('click', function () {
+      $('#sheetPass').hidden = true;
+      send('DH 글로벌 패스(월 9,900원) 구독 혜택과 신청 방법 알려줘');
+    });
+    if ($('#passB2bBtn')) $('#passB2bBtn').addEventListener('click', function () {
+      $('#sheetPass').hidden = true;
+      inputEl.value = '우리 회사/단체 전용 DH AI 앱 분양 상담: (상호와 필요한 기능을 적어 주세요)';
+      inputEl.focus(); autoGrow();
+    });
+
+    $$('#moreMenu button').forEach(function (b) {
+      var a = b.getAttribute('data-act');
+      if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
+      if (a === 'theme')     b.addEventListener('click', function () { $('#moreMenu').hidden = true; $('#sheetTheme').hidden = false; });
+      if (a === 'callsns')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCallSheet(); });
+      if (a === 'snsphone')  b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openPhoneSheet('me'); });
+      if (a === 'archive')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openArchiveSheet(); });
+      if (a === 'pass')      b.addEventListener('click', function () { $('#moreMenu').hidden = true; openPassSheet(); });
+    });
+
+    /* 바탕색(테마) 분리 변경: AI 비서 · 좌측 메뉴판 · SNS 톡 (서버 부하 0 · 폰 저장) */
+    var LLANO_LS_THEME = 'llano.theme.v1';
+    var LLANO_LS_RAIL  = 'llano.theme.rail.v1';
+    var LLANO_LS_SNS   = 'llano.theme.sns.v1';
+    var THEME_NAMES = { prairie: '라노 대초원', meadow: '초원', sky: '하늘', white: '순백', bloom: '블룸', dark: '다크' };
+    var activeThemeTarget = 'ai';
+    var curThemes = { ai: 'meadow', rail: 'white', sns: 'sky' };
+    try {
+      curThemes.ai   = localStorage.getItem(LLANO_LS_THEME) || 'meadow';
+      curThemes.rail = localStorage.getItem(LLANO_LS_RAIL)  || 'white';
+      curThemes.sns  = localStorage.getItem(LLANO_LS_SNS)   || 'sky';
+    } catch (e) {}
+
+    function renderThemeSheet() {
+      $$('#themeTargets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-target') === activeThemeTarget); });
+      var v = curThemes[activeThemeTarget] || 'meadow';
+      $$('#themeGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-theme') === v); });
+    }
+    function applyThemeAll() {
+      document.body.setAttribute('data-theme', curThemes.ai);
+      document.body.setAttribute('data-rail-theme', curThemes.rail);
+      document.body.setAttribute('data-sns-theme', curThemes.sns);
+      try {
+        localStorage.setItem(LLANO_LS_THEME, curThemes.ai);
+        localStorage.setItem(LLANO_LS_RAIL,  curThemes.rail);
+        localStorage.setItem(LLANO_LS_SNS,   curThemes.sns);
+      } catch (e) {}
+      if ($('#btnTheme')) $('#btnTheme').textContent = '🎨 바탕 · ' + (THEME_NAMES[curThemes.rail] || curThemes.rail);
+      renderThemeSheet();
+      applyLogo();
+    }
+    if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); renderThemeSheet(); $('#sheetTheme').hidden = false; });
+    if ($('#themeDone')) $('#themeDone').addEventListener('click', function () { $('#sheetTheme').hidden = true; });
+    $$('#themeTargets button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        activeThemeTarget = b.getAttribute('data-target') || 'ai';
+        renderThemeSheet();
+      });
+    });
+    $$('#themeGrid button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var val = b.getAttribute('data-theme') || 'meadow';
+        curThemes[activeThemeTarget] = val;
+        applyThemeAll();
+        var nm = activeThemeTarget === 'rail' ? '메뉴판' : (activeThemeTarget === 'sns' ? 'SNS 톡' : 'AI 비서');
+        toast(nm + ' 바탕색을 변경했어요');
+      });
+    });
+
+    /* 🎨 2026-12-15 LLANO One 뫼비우스 로고 3종 —
+       순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지.
+       '자동'이면 AI 비서 바탕이 다크일 때 딥다크, 그 외에는 순백 로고를 씁니다. */
+    var LLANO_LS_LOGO = 'llano.logo.v1';
+    var LOGO_NAMES = { auto: '자동', white: '순백 뫼비우스', dark: '딥다크 뫼비우스', badge: '1안 원형 배지' };
+    var curLogo = 'auto';
+    try { curLogo = localStorage.getItem(LLANO_LS_LOGO) || 'auto'; } catch (e) {}
+    if (!LOGO_NAMES[curLogo]) curLogo = 'auto';
+
+    function effectiveLogo() {
+      if (curLogo !== 'auto') return curLogo;
+      return curThemes.ai === 'dark' ? 'dark' : 'white';
+    }
+    function applyLogo() {
+      var eff = effectiveLogo();
+      document.body.setAttribute('data-logo', eff);
+      if ($('#logoNow')) {
+        $('#logoNow').textContent = curLogo === 'auto'
+          ? '자동 · ' + (eff === 'dark' ? '딥다크' : '순백')
+          : LOGO_NAMES[curLogo];
+      }
+      $$('#logoGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-logo') === curLogo); });
+      try { localStorage.setItem(LLANO_LS_LOGO, curLogo); } catch (e) {}
+    }
+    $$('#logoGrid button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        curLogo = b.getAttribute('data-logo') || 'auto';
+        applyLogo();
+        toast('로고를 ' + (curLogo === 'auto' ? '자동(바탕색 연동)으로' : LOGO_NAMES[curLogo] + '로') + ' 바꿨어요');
+      });
+    });
+    applyThemeAll();
+
+    var UI_STRINGS = {
+      ko: {
+        modes: ['🤖 AI 비서', '💬 SNS 톡', '📹 화상·전화'],
+        topCall: '📹 통화', topInstall: '📲 설치', online: '24시간 온라인',
+        theme: '🎨 바탕색', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤',
+        pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양', jobs: 'AI 일자리·채용 허브',
+        profile: '👤 내 정보', memo: '🧠 기억한 것', install: '📲 앱 설치',
+        snsNew: '＋ 새 친구방', snsTitle: '🌏 글로벌 오픈톡', snsSub: '전 세계 LLANO 친구들과 실시간 대화',
+        snsTrans: '🌐 번역 ON', snsInvite: '🔗 초대', snsCall: '📹 통화', snsPh: '친구에게 SNS 메시지 보내기...', snsSend: '전송',
+        callRooms: ['🌐 애터미 글로벌', '🏠 부동산·경매', '🔮 사주·운세', '🛒 라노마켓', '💼 일자리·창업'],
+        callBadge: '⚡ 프로그램 설치 0초 즉시 화상', callCopy: '🔗 초대 링크 복사', me: '나 (동호님)',
+        remoteWait: '상대방이 초대 링크를 누르면 이 자리에 바로 얼굴이 뜹니다',
+        remoteBtn: '🔗 친구·회원에게 초대 링크 보내기',
+        camOn: '카메라 ON', micOn: '마이크 ON', camSwitch: '카메라 전환', callEnd: '통화 종료',
+        aiPh: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)',
+        chips: ['오늘 내 운세', '지금 오를 코인 추천', '부동산 진단', '이미지 만들어 줘'],
+        passTag: '무료권+구독',
+        langPrefix: '🌐 27개국 언어 · ',
+        footLinks: ['라노', '명운사주', '라노마켓', '🏛️ 본사'],
+        footSub: '24시간 · LLANO 글로벌 AI SNS',
+        disclaimer: '라노 AI는 실수할 수 있습니다 · 투자 정보는 권유가 아닙니다',
+        tools: {
+          search: ['AI 통합 검색', 'ChatGPT처럼 일목요연 정리'],
+          callsns: ['줌 화상회의 · 전화 · SNS', '멀티 화상·음성·문자방'],
+          make: ['원클릭 제작 (영상·음악·웹)', '누르면 이미지·홈페이지 완성'],
+          saju: ['사주·운세', '오늘운·원국·대운'],
+          estate: ['부동산 진단', '시세·권리분석'],
+          invest: ['코인·주식', '상승확률 % · 타점'],
+          market: ['라노마켓 쇼핑', '추천 상품 · 공식몰'],
+          atomy: ['애터미 글로벌', '27개국 · 사업도구'],
+          video: ['영상 제작', '쇼츠·스토리보드 원클릭'],
+          music: ['노래 제작', '가사·멜로디 원클릭']
+        }
+      },
+      en: {
+        modes: ['🤖 AI Assistant', '💬 SNS Talk', '📹 Video · Call'],
+        topCall: '📹 Call', topInstall: '📲 Install', online: '24/7 Online',
+        theme: '🎨 Theme', newChat: '＋ New Chat', cust: '🎛️ Tools',
+        pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI', jobs: 'AI Jobs & Hiring Hub',
+        profile: 'Profile', memo: 'Memory', install: 'Install App',
+        snsNew: '+ New Room', snsTitle: '🌏 Global Open Talk', snsSub: 'Real-time chat with global friends',
+        snsTrans: '🌐 Translate ON', snsInvite: '🔗 Invite', snsCall: '📹 Call', snsPh: 'Send SNS message...', snsSend: 'Send',
+        callRooms: ['🌐 Atomy Global', '🏠 Real Estate', '🔮 Fortune', '🛒 LLANO Market', '💼 Jobs & Startup'],
+        callBadge: '⚡ 0-Sec Instant Video · No Install', callCopy: '🔗 Copy Invite Link', me: 'Me',
+        remoteWait: 'When a friend clicks the link, their video appears here',
+        remoteBtn: '🔗 Send Invite Link to Friends',
+        camOn: 'Camera ON', micOn: 'Mic ON', camSwitch: 'Switch Cam', callEnd: 'End Call',
+        aiPh: 'Ask LLANO anything (Fortune, Real Estate, Crypto, Call, Shop...)',
+        chips: ["Today's Fortune", 'Crypto Recommendation', 'Real Estate Audit', 'Generate Image'],
+        passTag: 'Free+Sub',
+        langPrefix: '🌐 27 Languages · ',
+        footLinks: ['LLANO', 'Myeongun', 'Market', '🏛️ HQ'],
+        footSub: '24/7 · LLANO Global AI SNS',
+        disclaimer: 'LLANO One can make mistakes · Not financial advice',
+        tools: {
+          search: ['AI Unified Search', 'Organized answers like ChatGPT'],
+          callsns: ['Zoom Video · Call · SNS', 'Multi-video, voice & chat room'],
+          make: ['1-Click Studio', 'Create images, websites & media'],
+          saju: ['Fortune & Saju', 'Daily luck & life reading'],
+          estate: ['Real Estate Audit', 'Price & rights analysis'],
+          invest: ['Crypto & Stocks', 'Win rate % & entry timing'],
+          market: ['LLANO Market', 'Curated goods & official mall'],
+          atomy: ['Atomy Global', '27 countries & business tools'],
+          video: ['Video Maker', '1-click Shorts & storyboards'],
+          music: ['Music Maker', '1-click lyrics & melody']
+        }
+      },
+      ja: {
+        modes: ['🤖 AIアシスタント', '💬 SNSトーク', '📹 ビデオ・通話'],
+        topCall: '📹 通話', topInstall: '📲 インストール', online: '24時間オンライン',
+        theme: '🎨 テーマ', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定',
+        pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入', jobs: 'AI求人・雇用ハブ',
+        profile: 'マイ情報', memo: '記憶', install: 'アプリ導入',
+        snsNew: '＋ 新規ルーム', snsTitle: '🌏 グローバルオープントーク', snsSub: '全世界の友達とリアルタイム対話',
+        snsTrans: '🌐 翻訳 ON', snsInvite: '🔗 招待', snsCall: '📹 通話', snsPh: '友達にメッセージを送信...', snsSend: '送信',
+        callRooms: ['🌐 アトミ グローバル', '🏠 不動産・競売', '🔮 四柱・運勢', '🛒 ラノマーケット', '💼 求人・創業'],
+        callBadge: '⚡ インストール不要 0秒即時ビデオ通話', callCopy: '🔗 招待リンクをコピー', me: '自分',
+        remoteWait: '相手がリンクを開くとここに顔が表示されます',
+        remoteBtn: '🔗 友達に招待リンクを送信',
+        camOn: 'カメラ ON', micOn: 'マイク ON', camSwitch: 'カメラ切替', callEnd: '通話終了',
+        aiPh: '何でも聞いてください (検索・運勢・不動産・コイン・通話)',
+        chips: ['今日の運勢', '急騰コイン推薦', '不動産診断', '画像を生成して'],
+        passTag: '無料+購読',
+        langPrefix: '🌐 27言語 · ',
+        footLinks: ['LLANO', '明雲四柱', 'マーケット', '🏛️ 本社'],
+        footSub: '24時間 · LLANO グローバル AI SNS',
+        disclaimer: 'LLANO Oneは誤る場合があります · 投資助言ではありません',
+        tools: {
+          search: ['AI統合検索', 'ChatGPTのように整理'],
+          callsns: ['Zoom会議 · 通話 · SNS', 'マルチビデオ・音声・チャット'],
+          make: ['ワンクリック制作', '画像・Web・動画・音楽を自動生成'],
+          saju: ['四柱推命・運勢', '今日の運勢・大運精密鑑定'],
+          estate: ['不動産診断', '相場・権利分析'],
+          invest: ['コイン・株式', '上昇確率 % · 売買タイミング'],
+          market: ['ラノマーケット', 'おすすめ商品・公式モール'],
+          atomy: ['アトミ グローバル', '27カ国・ビジネスツール'],
+          video: ['動画制作', 'ショート動画・構成ワンクリック'],
+          music: ['音楽制作', '歌詞・メロディワンクリック']
+        }
+      },
+      zh: {
+        modes: ['🤖 AI 助手', '💬 SNS 聊天', '📹 视频·通话'],
+        topCall: '📹 通话', topInstall: '📲 安装', online: '24小时在线',
+        theme: '🎨 主题', newChat: '＋ 新对话', cust: '🎛️ 自定义工具',
+        pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI', jobs: 'AI就职与招聘中心',
+        profile: '个人信息', memo: '记忆', install: '安装应用',
+        snsNew: '＋ 新建聊天室', snsTitle: '🌏 全球公开聊天', snsSub: '与全球好友实时互动',
+        snsTrans: '🌐 翻译开启', snsInvite: '🔗 邀请', snsCall: '📹 通话', snsPh: '给好友发送消息...', snsSend: '发送',
+        callRooms: ['🌐 艾多美 全球', '🏠 房产·法拍', '🔮 八字·运势', '🛒 拉诺商城', '💼 招聘·创业'],
+        callBadge: '⚡ 无需安装 0秒即时视频通话', callCopy: '🔗 复制邀请链接', me: '我',
+        remoteWait: '对方打开链接后视频将显示在此处',
+        remoteBtn: '🔗 发送邀请链接给好友',
+        camOn: '摄像头 开启', micOn: '麦克风 开启', camSwitch: '切换镜头', callEnd: '结束通话',
+        aiPh: '问我任何事 (运势、房产、行情、视频通话、购物)',
+        chips: ['今日运势', '潜力代币推荐', '房产投资评估', '帮我生成图片'],
+        passTag: '免费+订阅',
+        langPrefix: '🌐 27国语言 · ',
+        footLinks: ['LLANO', '明云八字', '拉诺商城', '🏛️ 总部'],
+        footSub: '24小时 · LLANO 全球 AI SNS',
+        disclaimer: 'LLANO One可能会出错 · 不构成投资建议',
+        tools: {
+          search: ['AI 综合搜索', '像ChatGPT一样条理清晰'],
+          callsns: ['Zoom会议 · 通话 · SNS', '多人视频、语音与聊天室'],
+          make: ['一键创作', '自动生成图片、网页与音视频'],
+          saju: ['八字·运势', '每日运势与命理分析'],
+          estate: ['房产评估', '市场行情与产权分析'],
+          invest: ['代币·股票', '上涨概率 % 与买卖点'],
+          market: ['拉诺商城', '精选商品与官方商城'],
+          atomy: ['艾多美全球', '27国市场商务工具'],
+          video: ['视频制作', '一键生成短视频脚本'],
+          music: ['音乐制作', '一键创作歌词与旋律']
+        }
+      }
+    };
+
+    function applyLang(lang) {
+      var d = I18N[lang] || I18N.ko;
+      var u = UI_STRINGS[lang] || UI_STRINGS.en;
+      if (lang === 'ko') u = UI_STRINGS.ko;
+      try { localStorage.setItem(DH_LS_LANG, lang); } catch (e) {}
+      document.documentElement.lang = lang;
+      $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === lang); });
+      if ($('#langToggle')) $('#langToggle').textContent = u.langPrefix + (d.label || lang) + ' ▾';
+      if ($('#btnNew')) $('#btnNew').textContent = u.newChat;
+      if ($('#btnCustomize')) $('#btnCustomize').textContent = u.cust;
+      if ($('#btnTheme')) $('#btnTheme').textContent = u.theme;
+      if ($('#btnTopCall')) $('#btnTopCall').textContent = u.topCall;
+      if ($('#btnInstall')) $('#btnInstall').textContent = u.topInstall;
+      if ($('#topSub')) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : (lang === 'ko' ? '동호님 · ' : '')) + u.online;
+      if ($('#btnPass b')) $('#btnPass b').textContent = u.pass;
+      if ($('#btnPass .biz-tag')) $('#btnPass .biz-tag').textContent = u.passTag;
+      if ($('#btnB2b b')) $('#btnB2b b').textContent = u.b2b;
+      if ($('#btnJobs b')) $('#btnJobs b').textContent = u.jobs;
+      if ($('#btnProfile')) $('#btnProfile').innerHTML = '<span>👤</span> ' + u.profile;
+      if ($('#btnMemo')) $('#btnMemo').innerHTML = '<span>🧠</span> ' + u.memo + ' <em id="memoCount">' + (S.notes ? S.notes.length : 0) + '</em>';
+      if ($('#btnInstall2')) $('#btnInstall2').innerHTML = '<span>📲</span> ' + u.install;
+
+      /* 좌측 10개 핵심 툴 메뉴 일괄 치환 */
+      $$('#toolList .tool').forEach(function (btn) {
+        var tid = btn.getAttribute('data-tool');
+        if (u.tools && u.tools[tid]) {
+          var bEl = btn.querySelector('b');
+          var iEl = btn.querySelector('i');
+          if (bEl) bEl.textContent = u.tools[tid][0];
+          if (iEl) iEl.textContent = u.tools[tid][1];
+        }
+      });
+
+      /* 하단 푸터 링크 & 면책 문구 치환 */
+      var fLinks = $$('.rail-foot .foot-links a');
+      u.footLinks.forEach(function (txt, idx) { if (fLinks[idx]) fLinks[idx].textContent = txt; });
+      var fSub = document.querySelector('.rail-foot .foot-sub');
+      if (fSub) fSub.textContent = u.footSub;
+      var disc = document.querySelector('.disclaimer');
+      if (disc) disc.textContent = u.disclaimer;
+
+      /* 상단 3단 창 변환 탭 */
+      var mbs = $$('#modeTabs button');
+      if (mbs[0]) mbs[0].textContent = u.modes[0];
+      if (mbs[1]) mbs[1].textContent = u.modes[1];
+      if (mbs[2]) mbs[2].textContent = u.modes[2];
+
+      /* SNS 톡 화면 전체 치환 */
+      if ($('#snsNewRoom')) $('#snsNewRoom').textContent = u.snsNew;
+      if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = u.snsTitle;
+      if ($('#snsRoomSub')) $('#snsRoomSub').textContent = u.snsSub;
+      if ($('#snsTransBtn')) $('#snsTransBtn').textContent = u.snsTrans;
+      if ($('#snsInviteBtn')) $('#snsInviteBtn').textContent = u.snsInvite;
+      if ($('#snsCallBtn')) $('#snsCallBtn').textContent = u.snsCall;
+      if ($('#snsInput')) $('#snsInput').placeholder = u.snsPh;
+      if ($('#snsSend')) $('#snsSend').textContent = u.snsSend;
+
+      /* 화상·전화 창 전체 치환 */
+      var cpBtns = $$('#callPresets button');
+      u.callRooms.forEach(function (crName, idx) { if (cpBtns[idx]) cpBtns[idx].textContent = crName; });
+      var badgeEl = document.querySelector('.call-acts span');
+      if (badgeEl) badgeEl.textContent = u.callBadge;
+      if ($('#inlineCopyBtn')) $('#inlineCopyBtn').textContent = u.callCopy;
+      if ($('#localLabel')) $('#localLabel').textContent = u.me;
+      var rWaitP = document.querySelector('#remotePlaceholder p');
+      if (rWaitP) rWaitP.textContent = u.remoteWait;
+      if ($('#btnShareCallLink')) $('#btnShareCallLink').textContent = u.remoteBtn;
+      if ($('#btnCamToggle span')) $('#btnCamToggle span').textContent = u.camOn;
+      if ($('#btnMicToggle span')) $('#btnMicToggle span').textContent = u.micOn;
+      if ($('#btnCamSwitch span')) $('#btnCamSwitch span').textContent = u.camSwitch;
+      if ($('#btnCallEnd span')) $('#btnCallEnd span').textContent = u.callEnd;
+
+      /* AI 입력창 및 추천 질문 칩 */
+      if (inputEl) inputEl.placeholder = u.aiPh;
+      var chipBtns = $$('#thread .chips button');
+      u.chips.forEach(function (cText, idx) { if (chipBtns[idx]) chipBtns[idx].textContent = cText; });
+
+      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'LLANO One (' + (d.label || lang) + ')';
+    }
+    if ($('#langToggle') && $('#langBar')) {
+      $('#langToggle').addEventListener('click', function () {
+        var open = $('#langBar').hidden;
+        $('#langBar').hidden = !open;
+        $('#langToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    $$('#langBar button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        applyLang(b.getAttribute('data-lang'));
+        if ($('#langBar')) $('#langBar').hidden = true;
+        if ($('#langToggle')) $('#langToggle').setAttribute('aria-expanded', 'false');
+        toast('Language: ' + b.textContent);
+      });
+    });
+
+    try {
+      var tp = new URLSearchParams(location.search).get('tools');
+      if (tp) {
+        var arr = tp.split(',');
+        ALL_TOOLS.forEach(function (t) { enabledMap[t.id] = arr.indexOf(t.id) >= 0; });
+        saveTools();
+      }
+    } catch (e) {}
+
+    applyToolVisibility();
+    var savedLang = 'ko';
+    try { savedLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
+    applyLang(savedLang);
+
+    /* 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) & 가입 회원 자동 노출·1초 톡 */
+    var SNS_LS = 'llano.sns.rooms.v1';
+    var FRIENDS_LS = 'llano.sns.friends.v1';
+    var MEMBERS_LS = 'llano.sns.members.v1';
+    var DEFAULT_MEMBERS = [
+      { id: 'm-dongho', name: '임동호 대표', flag: '🇰🇷', role: '라노 그룹 본사', online: true },
+      { id: 'm-atomy-us', name: 'Jessica (애터미 US)', flag: '🇺🇸', role: '글로벌 파트너', online: true },
+      { id: 'm-atomy-jp', name: 'Kenji (도쿄 지사)', flag: '🇯🇵', role: '사주·쇼핑', online: true },
+      { id: 'm-myeongun', name: '명운 원장 AI', flag: '🔮', role: '24시 정통 사주', online: true },
+      { id: 'm-llano', name: '라노 부동산 팀', flag: '🏠', role: '경매·권리분석', online: true },
+      { id: 'm-market', name: '라노마켓 매니저', flag: '🛒', role: '위탁·공식몰', online: true }
+    ];
+    var snsMembers = DEFAULT_MEMBERS.slice();
+    try {
+      var mb = JSON.parse(localStorage.getItem(MEMBERS_LS) || 'null');
+      if (Array.isArray(mb) && mb.length) snsMembers = mb;
+    } catch (e) {}
+    function syncMyMember() {
+      var myName = (S.profile && S.profile.nick) ? S.profile.nick : '';
+      if (!myName) return;
+      var exists = snsMembers.some(function (m) { return m.name === myName; });
+      if (!exists) {
+        snsMembers.unshift({ id: 'me-' + Date.now(), name: myName, flag: '✨', role: '방금 가입', online: true });
+        try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) {}
+      }
+    }
+    function openMemberDm(member) {
+      var rid = 'dm-' + member.id;
+      var r = snsRooms.find(function (x) { return x.id === rid; });
+      if (!r) {
+        r = {
+          id: rid,
+          title: member.flag + ' ' + member.name,
+          sub: member.role + ' · 자동 연결된 1:1 톡방',
+          msgs: [{ who: member.name, me: false, text: '안녕하세요! ' + member.name + '입니다. 초대 없이 바로 대화하고 📹 통화도 할 수 있어요.', at: '방금' }]
+        };
+        snsRooms.unshift(r);
+        try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {}
+        sharePost('/ai/sns/rooms', { action: 'create', id: rid, title: r.title, sub: r.sub, owner: member.name });
+      }
+      activeRoomId = rid;
+      renderSns();
+      shareRoomSwitch();
+    }
+    function renderMembersBar() {
+      syncMyMember();
+      var cnt = $('#snsMCount');
+      /* 상단에는 깔끔하게 친구 수만 표시 (목록은 👥 친구·전화번호부 창에서) */
+      if (cnt) cnt.textContent = '👥 ' + snsMembers.length + '명';
+      renderFriendList();
+    }
+
+    /* 👥 친구·전화번호부 — 카톡 친구 목록처럼 이름 + 전화번호 세로 리스트 */
+    function renderFriendList() {
+      var box = $('#snsFriendList');
+      if (!box) return;
+      var q = String(($('#snsFriendSearch') && $('#snsFriendSearch').value) || '').replace(/[^0-9가-힣a-zA-Z]/g, '').toLowerCase();
+      var rows = snsMembers.filter(function (m) {
+        if (!q) return true;
+        var hay = (String(m.name || '') + String(m.phone || '')).replace(/[^0-9가-힣a-zA-Z]/g, '').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+      if (!rows.length) {
+        box.innerHTML = '<div class="fl-empty">' + (q ? '찾는 친구가 없습니다.' : '아직 친구가 없습니다. 위 [＋ 번호 추가]로 전화번호를 넣어 보세요.') + '</div>';
+        return;
+      }
+      box.innerHTML = '';
+      rows.forEach(function (m) {
+        var row = el('div', 'fl-row' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
+        var who = el('button', 'fl-who');
+        who.type = 'button';
+        who.innerHTML = '<b>' + esc(m.name || '친구') + '</b><em>' + esc(m.phone || '번호 미등록') + '</em>';
+        who.addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(m); });
+        var acts = el('div', 'fl-acts');
+        var talk = el('button', 'fl-b');
+        talk.type = 'button'; talk.textContent = '💬 톡';
+        talk.title = m.name + '님과 1:1 톡';
+        talk.addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(m); });
+        var call = el('button', 'fl-b call');
+        call.type = 'button'; call.textContent = '📞 통화';
+        call.title = m.name + '님과 화상·음성 통화';
+        call.addEventListener('click', function () { closeSheets(); openMemberDm(m); startCallWithRoom('dm-' + m.id, m.name); });
+        acts.appendChild(talk); acts.appendChild(call);
+        row.appendChild(who); row.appendChild(acts);
+        box.appendChild(row);
+      });
+    }
+    function openFriendList() {
+      closeSheets();
+      if ($('#sheetFriends')) $('#sheetFriends').hidden = false;
+      renderFriendList();
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       📞 번호 가입·친구추가 · 고유 계정(기기/번호 변경에도 대화 유지) · 🔒 영구 보존 (2026-12-15)
+       ══════════════════════════════════════════════════════════════ */
+    var ACCT_LS = 'llano.sns.acct.v1';
+    var ACCT = null;
+    try { ACCT = JSON.parse(localStorage.getItem(ACCT_LS) || 'null'); } catch (e) { ACCT = null; }
+    if (!ACCT || typeof ACCT !== 'object') ACCT = {};
+    function acctSave() { try { localStorage.setItem(ACCT_LS, JSON.stringify(ACCT)); } catch (e) {} }
+    function phNorm(v) {
+      var d = String(v || '').replace(/[^0-9]/g, '');
+      if (d.indexOf('82') === 0 && d.length >= 12) d = '0' + d.slice(2);
+      return (d.length >= 9 && d.length <= 11 && d.charAt(0) === '0') ? d : '';
+    }
+    function phFmt(d) {
+      d = String(d || '');
+      if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+      return d;
+    }
+    function acctPaint() {
+      var nm = $('#snsMyName'), ph = $('#snsMyPhone'), cd = $('#snsAcctCode'), bx = $('#snsAcctBox');
+      if (nm && !nm.value) nm.value = ACCT.name || shareMyName() || '';
+      if (ph && !ph.value) ph.value = ACCT.phone ? phFmt(ACCT.phone) : '';
+      if (cd) cd.value = ACCT.code || '';
+      if (bx) {
+        bx.innerHTML = ACCT.id
+          ? '✅ 가입됨 · <b>' + esc(ACCT.name || '') + '</b> · 번호 ' + esc(ACCT.phone ? phFmt(ACCT.phone) : '미등록') +
+            '<br><span style="font-size:11.5px;font-weight:600;color:#475569">서버에 저장된 내 계정 · 친구 ' + ((ACCT.friends || []).length) + '명 · 대화는 기기를 바꿔도 이어집니다(14일 기준).</span>'
+          : '아직 가입 전입니다. 이름과 번호를 넣고 [📲 내 번호로 가입·저장]을 눌러 주세요.';
+      }
+    }
+    function openPhoneSheet(tab) {
+      closeSheets();
+      if ($('#sheetSnsPhone')) $('#sheetSnsPhone').hidden = false;
+      snsPhTab(tab || 'me');
+      acctPaint();
+    }
+    function snsPhTab(t) {
+      $$('#snsPhTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-phtab') === t); });
+      if ($('#phPaneMe')) $('#phPaneMe').hidden = t !== 'me';
+      if ($('#phPaneFriend')) $('#phPaneFriend').hidden = t !== 'friend';
+    }
+    function snsJoin(withPhone) {
+      var nm = ($('#snsMyName') && $('#snsMyName').value || '').trim();
+      var raw = ($('#snsMyPhone') && $('#snsMyPhone').value || '').trim();
+      var ph = raw ? phNorm(raw) : '';
+      if (!nm) { toast('이름을 넣어 주세요'); return; }
+      if (raw && !ph) { toast('전화번호를 010-0000-0000 형식으로 넣어 주세요'); return; }
+      toast(withPhone ? '📲 내 번호로 가입 중…' : '🔁 번호 변경 중…');
+      if (withPhone === 'change' && ACCT.id) {
+        sharePost('/ai/sns/members', { action: 'phone', id: ACCT.id, phone: ph }).then(function (j) {
+          if (!j || !j.ok) { toast((j && j.message) || '번호를 바꾸지 못했습니다'); return; }
+          ACCT.phone = ph; acctSave(); acctPaint();
+          if (j.members) { shareMergeMembers(j.members); renderMembersBar(); }
+          toast('🔁 번호를 ' + (ph ? phFmt(ph) : '비움') + ' 으로 바꿨습니다 — 계정·대화는 그대로입니다');
+        });
+        return;
+      }
+      sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: nm, phone: ph, role: 'LLANO 회원', flag: '✨' })
+        .then(function (j) {
+          if (!j || !j.ok) { toast((j && j.message) || '가입하지 못했습니다 — 잠시 뒤 다시 시도해 주세요'); return; }
+          ACCT = { id: j.me.id, name: j.me.name, phone: ph, code: j.me.code, friends: j.friends || [] };
+          acctSave(); acctPaint();
+          if (j.members) { shareMergeMembers(j.members); renderMembersBar(); }
+          toast('✅ 가입 완료 · 계정 코드 ' + j.me.code + ' — 다른 기기에서 이 코드로 복구하세요');
+        });
+    }
+    function snsRestore(code) {
+      var c = String(code || ($('#snsAcctCode') && $('#snsAcctCode').value) || '').trim();
+      if (!c) { toast('계정 코드(LN-XXXX-XXXX)를 넣어 주세요'); return; }
+      toast('🔑 계정 대화·친구를 불러오는 중…');
+      sharePost('/ai/sns/members', { action: 'code', code: c, phone: ($('#snsMyPhone') && $('#snsMyPhone').value) || '' })
+        .then(function (j) {
+          if (!j || !j.ok) { toast((j && j.message) || '그 계정 코드로 저장된 대화를 찾지 못했습니다'); return; }
+          ACCT = { id: j.me.id, name: j.me.name, code: j.me.code, phone: phNorm(j.me.phone) || '', friends: j.friends || [] };
+          acctSave();
+          if ($('#snsMyName')) $('#snsMyName').value = ACCT.name || '';
+          if ($('#snsMyPhone') && ACCT.phone) $('#snsMyPhone').value = phFmt(ACCT.phone);
+          acctPaint();
+          (j.friends || []).forEach(function (f) { addFriendMember(f); });
+          (j.rooms || []).forEach(function (r) {
+            if (r && r.id && !snsRooms.some(function (x) { return x.id === r.id; })) snsRooms.push({ id: r.id, title: r.title || ('💬 ' + r.id), sub: r.sub || '복구된 대화방', msgs: [] });
+          });
+          if (j.members) shareMergeMembers(j.members);
+          saveSns(); renderSns();
+          toast('🔑 복구 완료 — 친구 ' + (j.friends || []).length + '명 · 대화방을 이어서 씁니다');
+        });
+    }
+    function addFriendMember(f) {
+      if (!f || !f.id) return null;
+      var cur = snsMembers.filter(function (m) { return m.id === f.id; })[0];
+      if (cur) {
+        if (f.name) cur.name = f.name;
+        if (f.phone) cur.phone = f.phone;
+        return cur;
+      }
+      var m = { id: f.id, name: f.name || '친구', flag: '📞', role: f.role || '번호로 추가한 친구', phone: f.phone || '', online: false };
+      snsMembers.unshift(m);
+      try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
+      return m;
+    }
+    function snsAddFriend() {
+      var nm = ($('#snsFriendName') && $('#snsFriendName').value || '').trim();
+      var raw = ($('#snsFriendPhone') && $('#snsFriendPhone').value || '').trim();
+      var ph = phNorm(raw);
+      if (!ph) { toast('친구 전화번호만 넣어 주세요 (010-0000-0000)'); return; }
+      if (!nm) nm = '친구 ' + ph.slice(-4);
+      var hits = $('#snsFriendHits');
+      if (hits) hits.innerHTML = '<div style="color:#475569;font-weight:700">친구 번호를 확인하는 중…</div>';
+      sharePost('/ai/sns/members', { action: 'friend', id: ACCT.id || '', friend: { name: nm, phone: ph } })
+        .then(function (j) {
+          if (!j || !j.ok) {
+            if (hits) hits.innerHTML = '<div style="color:#b91c1c;font-weight:800">' + esc((j && j.message) || '친구를 추가하지 못했습니다') + '</div>';
+            return;
+          }
+          var f = j.friend || { id: '', name: nm, phone: phFmt(ph) };
+          var mem = addFriendMember(f) || f;
+          if (j.members) shareMergeMembers(j.members);
+          openMemberDm(mem);
+          renderMembersBar();
+          if (hits) {
+            hits.innerHTML = '<div class="hit-card">' +
+              '<span>✅ <b>' + esc(f.name) + '</b> · ' + esc(f.phone || phFmt(ph)) + ' — 1:1 톡방을 열었습니다' + (j.created ? ' (새로 등록)' : '') + '</span>' +
+              '<button type="button" id="snsHitCall">📞 바로 통화</button>' +
+              '<button type="button" id="snsHitTalk">💬 톡 열기</button>' +
+              '<button type="button" id="snsHitUndo">🗑 추가 취소</button></div>';
+            if ($('#snsHitCall')) $('#snsHitCall').addEventListener('click', function () { closeSheets(); startCallWithRoom('dm-' + mem.id, mem.name); });
+            if ($('#snsHitTalk')) $('#snsHitTalk').addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(mem); });
+            if ($('#snsHitUndo')) $('#snsHitUndo').addEventListener('click', function () {
+              sharePost('/ai/sns/members', { action: 'unfriend', id: ACCT.id || '', friendId: mem.id }).then(function (r) {
+                if (!r || !r.ok) { toast('취소하지 못했습니다'); return; }
+                snsMembers = snsMembers.filter(function (x) { return x.id !== mem.id; });
+                snsRooms = snsRooms.filter(function (x) { return x.id !== ('dm-' + mem.id); });
+                try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
+                saveSns(); renderSns();
+                if ($('#snsFriendHits')) $('#snsFriendHits').innerHTML = '<div style="color:#475569;font-weight:700">추가를 취소했습니다.</div>';
+                toast('🗑 친구 추가를 취소했습니다');
+              });
+            });
+          }
+          toast('➕ ' + f.name + '님과 1:1 톡방을 열었습니다');
+        });
+    }
+    function startCallWithRoom(rid, nm) {
+      pendingCallRoom = rid || 'global';
+      pendingCallName = nm || '';
+      switchMode('call');
+    }
+    function openArchiveSheet() {
+      closeSheets();
+      if ($('#arcName')) $('#arcName').value = (ACCT.name || shareMyName() || '');
+      if ($('#arcContact')) $('#arcContact').value = ACCT.phone ? phFmt(ACCT.phone) : '';
+      if ($('#arcAcct')) $('#arcAcct').value = ACCT.code || ACCT.id || '';
+      if ($('#sheetArchive')) $('#sheetArchive').hidden = false;
+    }
+    function archiveSubmit() {
+      var nm = ($('#arcName') && $('#arcName').value || '').trim();
+      var ct = ($('#arcContact') && $('#arcContact').value || '').trim();
+      var ac = ($('#arcAcct') && $('#arcAcct').value || '').trim();
+      var plan = ($('#arcPlan') && $('#arcPlan').value) || 'archive_990';
+      var price = plan === 'archive_990' ? 990 : 9900;
+      if (!nm || !ct) { toast('이름과 연락처를 넣어 주세요'); return; }
+      toast('🔒 영구 보존 신청을 접수하는 중…');
+      sharePost('/ai/b2b', {
+        name: nm, contact: ct, type: 'SNS 영구 보존', plan: plan, price: price,
+        note: 'LLANO SNS 톡 대화·사진 영구 보관 신청 · 계정ID ' + (ac || '-') + ' · 결제 심사 승인 후 청구(지금은 결제 없음)'
+      }).then(function (j) {
+        if (j && j.ok) {
+          if ($('#sheetArchive')) $('#sheetArchive').hidden = true;
+          toast('🔒 신청 접수 완료 — 결제 심사 승인 후 자동 청구·안내 예정입니다 (지금은 결제되지 않았습니다)');
+        } else {
+          toast('접수하지 못했습니다 — 잠시 뒤 다시 시도해 주세요');
+        }
+      });
+    }
+    var DEFAULT_ROOMS = [
+      { id: 'global', title: '🌏 글로벌 오픈톡', sub: '전 세계 LLANO 친구들과 실시간 대화', msgs: [
+        { who: 'LLANO', me: false, text: '환영합니다! 여기서 친구와 카톡처럼 대화하고 📹 통화 버튼으로 바로 화상회의를 열 수 있어요.', at: '방금' }
+      ]},
+      { id: 'invest', title: '📈 투자·부동산 톡', sub: '실시간 종목·경매 정보 공유방', msgs: [
+        { who: '라노 투자팀', me: false, text: '오늘 급등 코인·부동산 관심 물건을 자유롭게 나눠 보세요!', at: '방금' }
+      ]},
+      { id: 'saju', title: '🔮 사주·운세 소통방', sub: '오늘의 일진·궁합 이야기방', msgs: [
+        { who: '명운사주', me: false, text: '오늘 내 운세 보고 궁금한 점 편하게 이야기 나눠요 ✨', at: '방금' }
+      ]}
+    ];
+    var snsRooms = DEFAULT_ROOMS;
+    try {
+      var sr = JSON.parse(localStorage.getItem(SNS_LS) || 'null');
+      if (Array.isArray(sr) && sr.length) snsRooms = sr;
+    } catch (e) {}
+    var friends = [];
+    try {
+      var fr = JSON.parse(localStorage.getItem(FRIENDS_LS) || 'null');
+      if (Array.isArray(fr)) friends = fr;
+    } catch (e) {}
+    var activeRoomId = snsRooms[0].id;
+    try {
+      var sp = new URLSearchParams(location.search);
+      var inv = sp.get('invite');
+      var rParam = sp.get('room');
+      if (inv && friends.indexOf(inv) < 0) {
+        friends.push(inv);
+        try { localStorage.setItem(FRIENDS_LS, JSON.stringify(friends)); } catch (e) {}
+      }
+      if (rParam) {
+        var found = snsRooms.find(function (r) { return r.id === rParam; });
+        if (!found) {
+          snsRooms.push({ id: rParam, title: '💬 ' + (inv ? inv + '님과 톡' : rParam), sub: '친구 초대 대화방', msgs: [{ who: 'LLANO', me: false, text: (inv ? inv + '님이 초대한 대화방에 입장했어요!' : '친구 대화방에 입장했어요!'), at: '방금' }] });
+        }
+        activeRoomId = rParam;
+      }
+    } catch (e) {}
+
+
+    /* ══════════════════════════════════════════════════════════
+       🌍 공용 서버 DB 연결 (2026-12-15)
+       · 방·메시지·가입회원: localStorage 캐시 + llano-api 서버 저장
+       · 서버가 닿지 않으면 기존처럼 이 기기에만 저장(폴백)
+       ══════════════════════════════════════════════════════════ */
+    var SHARE = { on: false, booted: false, timer: null, tick: 0, lastTs: 0, err: 0, memAt: 0 };
+    function shareMyName() { return (S.profile && S.profile.nick) ? S.profile.nick : ''; }
+    function sharePost(path, body) {
+      return fetch(API + path, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+      }).then(function (r) { return r.json(); }).then(function (j) { SHARE.on = !!(j && j.ok); SHARE.err = 0; return j; })
+        .catch(function () { SHARE.on = false; SHARE.err++; return null; });
+    }
+    function shareGet(path) {
+      return fetch(API + path).then(function (r) { return r.json(); })
+        .then(function (j) { SHARE.on = !!(j && j.ok); SHARE.err = 0; return j; })
+        .catch(function () { SHARE.on = false; SHARE.err++; return null; });
+    }
+    function shareBadge() {
+      var host = $('.sns-room-head b');
+      if (!host) return;
+      var b = $('#snsNetBadge');
+      if (!b) {
+        b = el('span', 'sns-net');
+        b.id = 'snsNetBadge';
+        host.appendChild(b);
+      }
+      b.className = 'sns-net' + (SHARE.on ? '' : ' off');
+      b.textContent = SHARE.on ? '🌍 서버 공용' : '📴 이 기기 저장';
+      b.title = SHARE.on
+        ? '전 세계 접속자와 같은 대화방입니다. (해외 접속자는 전파에 수십 초 걸릴 수 있어요)'
+        : '서버에 닿지 않아 이 기기에만 저장됩니다. 연결되면 자동으로 올라갑니다.';
+    }
+    function shareMergeRooms(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      list.forEach(function (sr) {
+        var id = String(sr.id || '');
+        if (!id) return;
+        var cur = snsRooms.filter(function (r) { return r.id === id; })[0];
+        if (cur) {
+          cur.title = sr.title || cur.title;
+          cur.sub = sr.sub || cur.sub;
+        } else {
+          snsRooms.push({ id: id, title: sr.title || ('💬 ' + id), sub: sr.sub || '서버 공용 대화방', msgs: [] });
+        }
+      });
+    }
+    function shareMergeMembers(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      var seen = {};
+      snsMembers.forEach(function (m) { seen[m.name] = m; });
+      list.forEach(function (m) {
+        if (!m || !m.name) return;
+        if (seen[m.name]) {
+          var cur = seen[m.name];
+          cur.id = m.id || cur.id;
+          cur.phone = m.phone || cur.phone;
+          cur.role = m.role || cur.role;
+          cur.flag = m.flag || cur.flag;
+          cur.online = !!m.online;
+        } else {
+          snsMembers.push({ id: m.id || ('u-' + m.name), name: m.name, flag: m.flag || '✨', role: m.role || 'LLANO 회원', phone: m.phone || '', online: !!m.online });
+        }
+      });
+      try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
+    }
+    function shareMsgShape(m) {
+      var who = String(m.w || '익명');
+      var mine = who === shareMyName();
+      var at = '';
+      try { at = new Date(Number(m.ts) || Date.now()).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { at = '방금'; }
+      return { who: who, me: mine, text: String(m.t || ''), img: m.img || '', at: at, ts: Number(m.ts) || 0 };
+    }
+    function shareCurRoom() {
+      return snsRooms.filter(function (r) { return r.id === activeRoomId; })[0] || snsRooms[0];
+    }
+    /* 방 목록 + 회원 + 첫 메시지 — 앱이 열릴 때 한 번 */
+    function shareBoot() {
+      if (SHARE.booted) return;
+      SHARE.booted = true;
+      sharePost('/ai/sns/rooms', {
+        action: 'ensure',
+        rooms: DEFAULT_ROOMS.map(function (r) { return { id: r.id, title: r.title, sub: r.sub }; })
+      }).then(function (j) {
+        if (j && j.ok) shareMergeRooms(j.rooms);
+        var nm = shareMyName();
+        if (nm) {
+          sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: ACCT.name || nm, phone: ACCT.phone || '', role: 'LLANO 회원', flag: '✨' }).then(function (m) {
+            if (m && m.ok) {
+              ACCT.id = m.me.id; ACCT.name = m.me.name || ACCT.name; ACCT.code = m.me.code || ACCT.code;
+              if (!ACCT.friends) ACCT.friends = [];
+              acctSave();
+              (m.friends || []).forEach(function (f) { addFriendMember(f); });
+            }
+            if (m && m.ok && m.members) shareMergeMembers(m.members);
+            renderMembersBar(); shareBadge();
+          });
+        }
+        return shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=0');
+      }).then(function (j) {
+        if (j && j.ok && Array.isArray(j.msgs) && j.msgs.length) {
+          var cur = shareCurRoom();
+          cur.msgs = j.msgs.map(shareMsgShape);
+          SHARE.lastTs = Number(j.lastTs) || 0;
+          saveSns();
+        }
+        shareBadge();
+        renderSns();
+        shareStartPoll();
+      }).catch(function () { shareBadge(); });
+    }
+    function shareStartPoll() {
+      if (SHARE.timer) return;
+      SHARE.timer = setInterval(shareTick, 5000);
+    }
+    function shareStopPoll() {
+      if (SHARE.timer) clearInterval(SHARE.timer);
+      SHARE.timer = null;
+    }
+    function shareTick() {
+      if (document.hidden) return;
+      if ($('#snsView') && $('#snsView').hidden) return;
+      SHARE.tick++;
+      shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=' + (SHARE.lastTs || 0))
+        .then(function (j) {
+          if (!j || !j.ok) { shareBadge(); return; }
+          if (Array.isArray(j.msgs) && j.msgs.length) {
+            var cur = shareCurRoom();
+            (cur.msgs = cur.msgs || []);
+            j.msgs.forEach(function (m) {
+              var ts = Number(m.ts) || 0;
+              var dup = cur.msgs.some(function (x) {
+                if (Number(x.ts) === ts) return true;
+                /* 내가 방금 보낸 메시지(로컬 ts)와 서버 ts 가 다르므로 60초 안 같은 내용은 한 번만 */
+                return Math.abs((Number(x.ts) || 0) - ts) < 60000 && String(x.text || '') === String(m.t || '')
+                  && String(x.who || '') === String(m.w || '');
+              });
+              if (!dup) cur.msgs.push(shareMsgShape(m));
+            });
+            SHARE.lastTs = Math.max(SHARE.lastTs || 0, Number(j.lastTs) || 0);
+            saveSns();
+            renderSns();
+          }
+          shareBadge();
+          if (SHARE.tick % 4 === 0) shareGet('/ai/sns/members').then(function (mm) {
+            if (mm && mm.ok && mm.members) { shareMergeMembers(mm.members); renderMembersBar(); }
+          });
+        });
+    }
+    /* 방을 바꾸면 그 방의 서버 대화를 새로 받아옵니다. */
+    function shareRoomSwitch() {
+      if (!SHARE.booted) { shareBoot(); return; }
+      SHARE.lastTs = 0;
+      shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=0').then(function (j) {
+        if (!j || !j.ok) return;
+        var cur = shareCurRoom();
+        cur.msgs = (j.msgs || []).map(shareMsgShape);
+        SHARE.lastTs = Number(j.lastTs) || 0;
+        saveSns(); renderSns();
+      });
+    }
+    function shareSend(payload) {
+      var cur = shareCurRoom();
+      var nick = shareMyName() || '나';
+      var id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      cur.msgs.push({ who: nick, me: true, text: payload.text || '', img: payload.img || '', at: nowHM(), ts: Date.now() });
+      saveSns(); renderSns();
+      sharePost('/ai/sns/messages', {
+        room: cur.id, who: nick, text: payload.text || '', img: payload.img || '', id: id
+      }).then(function (j) {
+        if (j && j.ok) {
+          if (j.msg) SHARE.lastTs = Math.max(SHARE.lastTs || 0, Number(j.msg.ts) || 0);
+          shareBadge();
+        } else {
+          toast('서버에 못 보냈습니다 — 이 기기에만 저장했어요');
+        }
+      });
+    }
+    /* 사진은 폰에서 바로 줄여(가로 900px·JPEG) 서버 저장 한도(145KB)에 맞춥니다. */
+    function shareShrink(file, cb) {
+      try {
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function () {
+          var w = img.width, h = img.height, max = 900;
+          if (w > max || h > max) {
+            var k = Math.min(max / w, max / h);
+            w = Math.round(w * k); h = Math.round(h * k);
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          var q = 0.62, out = cv.toDataURL('image/jpeg', q);
+          var guard = 0;
+          while (out.length > 140000 && q > 0.3 && guard++ < 5) {
+            q -= 0.12;
+            out = cv.toDataURL('image/jpeg', q);
+          }
+          URL.revokeObjectURL(url);
+          cb(out.length > 145000 ? '' : out);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); cb(''); };
+        img.src = url;
+      } catch (e) { cb(''); }
+    }
+
+    function saveSns() { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {} }
+    function renderSns() {
+      renderMembersBar();
+      var roomsEl = $('#snsRooms'); if (!roomsEl) return;
+      var newBtn = $('#snsNewRoom');
+      roomsEl.innerHTML = '';
+      snsRooms.forEach(function (r) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = r.title;
+        if (r.id === activeRoomId) b.className = 'on';
+        b.addEventListener('click', function () { activeRoomId = r.id; renderSns(); shareRoomSwitch(); });
+        roomsEl.appendChild(b);
+      });
+      if (newBtn) roomsEl.appendChild(newBtn);
+
+      var cur = snsRooms.find(function (r) { return r.id === activeRoomId; }) || snsRooms[0];
+      if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = cur.title;
+      if ($('#snsRoomSub')) $('#snsRoomSub').textContent = cur.sub + (friends.length ? ' · 친구 ' + friends.length + '명' : '');
+      var box = $('#snsMsgs'); if (!box) return;
+      box.innerHTML = '';
+      (cur.msgs || []).forEach(function (m) {
+        var d = document.createElement('div');
+        d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
+        var body = m.img ? ('<img src="' + esc(m.img) + '" alt="첨부사진">' + (m.text ? '<div style="margin-top:4px">' + esc(m.text) + '</div>' : '')) : esc(m.text);
+        d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + body + '</div>';
+        if (m.text) {
+          var tb = document.createElement('button');
+          tb.type = 'button';
+          tb.className = 'sns-tts';
+          tb.textContent = '🔊 읽어주기';
+          tb.addEventListener('click', function () { speakText(m.text); });
+          d.appendChild(tb);
+        }
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function speakText(txt) {
+      if (!txt) return;
+      toast('🔊 음성으로 읽어드리는 중...');
+      fetch(API + '/ai/tts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: txt, voice: 'coral', speed: 1.0 })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('tts_err');
+        return r.blob();
+      }).then(function (b) {
+        var u = URL.createObjectURL(b);
+        var au = new Audio(u);
+        au.play().catch(function () {});
+      }).catch(function () {
+        if ('speechSynthesis' in window) {
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = document.documentElement.lang || 'ko-KR';
+          speechSynthesis.speak(u);
+        }
+      });
+    }
+
+    /* SNS 톡 음성 입력 (고정밀 연속 음성 인식) */
+    var snsRec = null, snsRecOn = false;
+    if ($('#snsMic')) $('#snsMic').addEventListener('click', function () {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않습니다'); return; }
+      if (snsRecOn && snsRec) {
+        try { snsRec.stop(); } catch (e) {}
+        snsRecOn = false;
+        $('#snsMic').classList.remove('on');
+        return;
+      }
+      snsRec = new SR();
+      var cl = 'ko-KR';
+      try { var l = localStorage.getItem(DH_LS_LANG) || 'ko'; cl = l === 'ko' ? 'ko-KR' : (l === 'ja' ? 'ja-JP' : (l === 'zh' ? 'zh-CN' : 'en-US')); } catch (e) {}
+      snsRec.lang = cl;
+      snsRec.continuous = true;
+      snsRec.interimResults = true;
+      var baseTxt = ($('#snsInput') && $('#snsInput').value) || '';
+      if (baseTxt && baseTxt.slice(-1) !== ' ') baseTxt += ' ';
+      snsRec.onresult = function (ev) {
+        var fin = '', inter = '';
+        for (var i = 0; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+          else inter += ev.results[i][0].transcript;
+        }
+        if ($('#snsInput')) $('#snsInput').value = (baseTxt + fin + inter).trim();
+      };
+      snsRec.onend = function () {
+        snsRecOn = false;
+        if ($('#snsMic')) $('#snsMic').classList.remove('on');
+      };
+      snsRec.onerror = function () {
+        snsRecOn = false;
+        if ($('#snsMic')) $('#snsMic').classList.remove('on');
+        toast('마이크 권한을 허용해 주세요');
+      };
+      snsRec.start();
+      snsRecOn = true;
+      $('#snsMic').classList.add('on');
+      toast('🎙️ 말씀하시면 바로 글자로 입력됩니다');
+    });
+
+    /* 📹 무설치 1초 자체 화상·카메라 엔진 (다단계 자동 폴백 + 1:1/다자간 자동 레이아웃) */
+    var localStream = null;
+    var roomKeys = ['atomy-global', 'llano-estate', 'myeongun-saju', 'llano-market', 'llano-jobs'];
+    var callUrlRoomApplied = false;
+    var camFacing = 'user';
+    var camOn = true, micOn = true;
+    var currentCallRoom = '애터미 글로벌';
+    var callLayoutMode = 'auto'; // 'auto' | 'solo' | 'one-to-one' | 'multi'
+    var remotePeerCount = 0;
+
+    function updateCallLayout() {
+      var g = $('#videoGrid');
+      if (!g) return;
+      var eff = callLayoutMode;
+      if (eff === 'auto') {
+        if (remotePeerCount >= 2) eff = 'multi';
+        else if (remotePeerCount === 1) eff = 'one-to-one';
+        else eff = 'solo';
+      }
+      g.setAttribute('data-layout', eff);
+      var btn = $('#btnCallLayout');
+      if (btn) btn.textContent = eff === 'multi' ? '👥 다자간 분할' : '⛶ 1:1 전체화면';
+    }
+
+    function applyLocalStream(stream, label) {
+      localStream = stream;
+      try { cnAttachTracks(stream); } catch (e) { }
+      var lv = $('#localVideo');
+      if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
+      if ($('#camFallback')) $('#camFallback').hidden = true;
+      if ($('#camStatus')) $('#camStatus').textContent = label || '● 라이브 ON';
+      updateCallLayout();
+    }
+
+    function showCamGuide(err, voiceOnly, manual) {
+      var name = (err && err.name) ? err.name : '';
+      var title = voiceOnly ? '카메라만 꺼져 있어요 (음성 통화는 연결됨)' : '카메라가 꺼져 있거나 권한이 차단됐어요';
+      var guide =
+        '<div>1️⃣ <b>인터넷 창</b>: 주소창 왼쪽 🔒 → 카메라 <b>허용</b></div>' +
+        '<div>2️⃣ <b>노트북</b>: 설정 → 개인정보 → 카메라 <b>켬</b></div>' +
+        '<div>3️⃣ <b>기타</b>: 렌즈 덮개 · 다른 화상앱(줌/카톡) 종료</div>';
+      if (manual) {
+        title = '⚙️ 카메라·마이크 설정';
+        guide =
+          '<div style="font-size:12.5px;color:#e2e8f0;line-height:1.55">아래 버튼 한 번이면 바로 켜집니다.<br><span style="font-size:11.5px;color:#94a3b8">안 되면 주소창 🔒 → 카메라·마이크 <b>허용</b>만 눌러 주세요.</span></div>';
+      } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        title = voiceOnly ? '카메라 권한이 차단돼 있어요 (음성만 연결됨)' : '브라우저 카메라 권한이 차단돼 있어요';
+        guide =
+          '<div>1️⃣ <b>주소창 왼쪽 🔒(설정)</b> 클릭 → 카메라 <b>허용</b></div>' +
+          '<div>2️⃣ <b>노트북 설정</b> → 개인정보 및 보안 → 카메라 <b>켬</b></div>' +
+          '<div>3️⃣ 설정 후 아래 <b>카메라 다시 켜기</b>를 눌러 주세요.</div>';
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        title = '노트북 카메라를 찾지 못했어요';
+        guide =
+          '<div>1️⃣ 노트북 <b>웹캠 덮개</b>나 키보드 <b>Fn+카메라 키</b> 확인</div>' +
+          '<div>2️⃣ <b>윈도우 설정</b> → 개인정보 → 카메라 액세스 <b>켬</b></div>' +
+          '<div>3️⃣ 외장 카메라는 USB 연결을 확인한 뒤 다시 눌러 주세요.</div>';
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        title = '다른 프로그램이 카메라를 사용 중이에요';
+        guide =
+          '<div>1️⃣ <b>줌(Zoom)·카톡·다른 탭</b>에서 켜진 카메라를 꺼 주세요.</div>' +
+          '<div>2️⃣ 아래 <b>카메라 다시 켜기</b>를 누르면 바로 연결돼요.</div>';
+      }
+      if ($('#camFallbackTitle')) $('#camFallbackTitle').textContent = title;
+      if ($('#camFallbackSub')) $('#camFallbackSub').innerHTML = guide;
+      if ($('#btnCamRetry')) $('#btnCamRetry').textContent = manual ? '📸 지금 카메라·마이크 바로 켜기' : '📹 카메라 다시 켜기';
+      if ($('#camFallback')) $('#camFallback').hidden = false;
+      /* 🎛 장치 목록 — 브라우저가 알려 주는 카메라·마이크 이름을 보여 줍니다 (2026-12-15) */
+      var dv = $('#camGuideDevs');
+      if (dv) {
+        dv.innerHTML = '장치 확인 중…';
+        if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+          navigator.mediaDevices.enumerateDevices().then(function (list) {
+            var cams = list.filter(function (d) { return d.kind === 'videoinput'; });
+            var mics = list.filter(function (d) { return d.kind === 'audioinput'; });
+            dv.innerHTML =
+              '<div>📹 카메라 ' + cams.length + '개' + (cams.length ? ' · ' + cams.map(function (d, i) { return d.label || ('카메라 ' + (i + 1)); }).join(', ') : ' (권한 허용 후 이름이 보입니다)') + '</div>' +
+              '<div>🎙️ 마이크 ' + mics.length + '개' + (mics.length ? ' · ' + mics.map(function (d, i) { return d.label || ('마이크 ' + (i + 1)); }).join(', ') : ' (권한 허용 후 이름이 보입니다)') + '</div>';
+          }).catch(function () { dv.innerHTML = ''; });
+        } else dv.innerHTML = '';
+      }
+    }
+
+    function startLocalMedia() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if ($('#camStatus')) $('#camStatus').textContent = '브라우저 미지원';
+        showCamGuide(null, false);
+        return;
+      }
+      if ($('#camStatus')) $('#camStatus').textContent = '카메라 연결 중...';
+      if ($('#camFallback')) $('#camFallback').hidden = true;
+      var gUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      gUM({ video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
+        .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
+        .catch(function (err1) {
+          return gUM({ video: true, audio: true })
+            .then(function (s) { applyLocalStream(s, '● 라이브 ON'); })
+            .catch(function (err2) {
+              return gUM({ video: true, audio: false })
+                .then(function (s) { applyLocalStream(s, '📹 영상만 ON'); toast('카메라만 연결됐어요 (마이크 권한 확인)'); })
+                .catch(function (err3) {
+                  return gUM({ video: false, audio: true })
+                    .then(function (s) {
+                      applyLocalStream(s, '🎙️ 음성만 ON');
+                      showCamGuide(err3 || err2 || err1, true);
+                    })
+                    .catch(function (err4) {
+                      if ($('#camStatus')) $('#camStatus').textContent = '권한 확인 필요';
+                      showCamGuide(err4 || err3 || err2 || err1, false);
+                    });
+                });
+            });
+        });
+    }
+
+    if ($('#btnCamRetry')) $('#btnCamRetry').addEventListener('click', startLocalMedia);
+    /* ⚙️ 카메라·마이크 설정 — 누르는 즉시 카메라·마이크를 켭니다 (원클릭, 2026-12-15) */
+    function avSettingsOpen() {
+      showCamGuide(null, false, true);
+      toast('📸 카메라·마이크를 켜는 중… 허용 창이 뜨면 [허용]만 눌러 주세요');
+      startLocalMedia();
+    }
+    if ($('#btnAvSettings')) $('#btnAvSettings').addEventListener('click', avSettingsOpen);
+    if ($('#btnAvSettingsTop')) $('#btnAvSettingsTop').addEventListener('click', avSettingsOpen);
+    if ($('#btnCamGuideClose')) $('#btnCamGuideClose').addEventListener('click', function () { if ($('#camFallback')) $('#camFallback').hidden = true; });
+    if ($('#btnCamPermNow')) $('#btnCamPermNow').addEventListener('click', function () { startLocalMedia(); });
+    /* 💻 Windows 카메라 권한 설정 바로 열기 — 브라우저가 막으면 안내만 합니다(웹이 자동 해제할 수 없음) */
+    if ($('#btnWinCamSettings')) $('#btnWinCamSettings').addEventListener('click', function (e) {
+      e.preventDefault();
+      try { window.location.href = 'ms-settings:privacy-webcam'; } catch (err) { }
+      toast('💻 안 열리면: 시작 → 설정 → 개인정보 및 보안 → 카메라 → 켬');
+    });
+    if ($('#btnCallLayout')) $('#btnCallLayout').addEventListener('click', function () {
+      var g = $('#videoGrid');
+      var cur = g ? g.getAttribute('data-layout') : 'solo';
+      callLayoutMode = (cur === 'multi') ? (remotePeerCount === 1 ? 'one-to-one' : 'solo') : 'multi';
+      updateCallLayout();
+      toast(callLayoutMode === 'multi' ? '👥 다자간 분할 화면으로 바꿨어요' : '⛶ 1:1 전체화면으로 바꿨어요');
+    });
+    if ($('#btnCallFullscreen')) $('#btnCallFullscreen').addEventListener('click', function () {
+      var st = $('#callStage');
+      if (!st) return;
+      if (!document.fullscreenElement && st.requestFullscreen) st.requestFullscreen().catch(function () {});
+      else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    });
+
+    function stopLocalMedia() {
+      if (localStream) {
+        localStream.getTracks().forEach(function (t) { t.stop(); });
+        localStream = null;
+      }
+      var lv = $('#localVideo');
+      if (lv) lv.srcObject = null;
+      if ($('#camStatus')) $('#camStatus').textContent = '통화 종료';
+    }
+
+
+    /* ══════════════════════════════════════════════════════════
+       📹 실제 화상 연결 (2026-12-15)
+       · llano-api /ai/call/signal 로 Offer/Answer/ICE 를 주고받습니다(폴링 2.5초).
+       · 상대 화면이 실제로 이 화면에 뜹니다. TURN 중계가 없어 일부 사내망·통신사에서는
+         연결이 막힐 수 있고, 그때는 아래 [줌 링크]로 그대로 이어서 하실 수 있습니다.
+       ══════════════════════════════════════════════════════════ */
+    var NETCALL = { on: false, room: '', me: '', name: '', timer: null, pcs: {}, fail: 0, tick: 0, token: 0 };
+    try { window.__LLANO_CALL = NETCALL; } catch (e0) { }
+    function cnPid() {
+      var p = '';
+      /* 같은 PC에서 창 두 개로 시험하거나, 한 기기를 여러 사람이 쓸 때를 위한 지정값 */
+      try { p = new URLSearchParams(location.search).get('pid') || ''; } catch (e0) { p = ''; }
+      if (p) return String(p).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'pguest';
+      try { p = localStorage.getItem('llano.call.pid') || ''; } catch (e) { }
+      if (!p) {
+        p = 'p' + Math.random().toString(36).slice(2, 9);
+        try { localStorage.setItem('llano.call.pid', p); } catch (e) { }
+      }
+      return p;
+    }
+    function cnPost(body) {
+      return fetch(API + '/ai/call/signal', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+      }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    }
+    function cnStatus(txt, off) {
+      var n = $('#callNetState');
+      if (!n) return;
+      n.textContent = txt;
+      n.className = 'sns-net' + (off ? ' off' : '');
+      if (off) cnFallbackBtn();
+    }
+    /* 서버·네트워크 때문에 화면이 붙지 않을 때 — 같은 방 이름의 예비 화상(설치 없이)을 한 번에 엽니다. */
+    function cnFallbackBtn() {
+      try {
+        if (!NETCALL.room) return;
+        var host = $('#callNetState');
+        if (!host || !host.parentNode || $('#cnFallback')) return;
+        var a = document.createElement('a');
+        a.id = 'cnFallback';
+        a.className = 'sns-act';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = '🔗 예비 화상 열기';
+        a.href = 'https://meet.jit.si/DH_AI_' + encodeURIComponent(String(NETCALL.room).replace(/\s+/g, '-'));
+        a.title = '이 통신망에서 화면이 연결되지 않을 때 쓰는 예비 화상방입니다(설치 없음)';
+        host.parentNode.appendChild(a);
+      } catch (e) { }
+    }
+    function cnIceWait(pc, ms) {
+      return new Promise(function (res) {
+        if (pc.iceGatheringState === 'complete') { res((pc.localDescription && pc.localDescription.sdp) || ''); return; }
+        var done = false;
+        function fin() {
+          if (done) return; done = true;
+          try { pc.removeEventListener('icegatheringstatechange', chk); } catch (e) { }
+          res((pc.localDescription && pc.localDescription.sdp) || '');
+        }
+        function chk() { if (pc.iceGatheringState === 'complete') fin(); }
+        try { pc.addEventListener('icegatheringstatechange', chk); } catch (e) { }
+        setTimeout(fin, ms || 1800);
+      });
+    }
+    function cnPeerBox(peerId) {
+      var host = $('#videoGrid');
+      if (!host) return null;
+      var b = document.getElementById('peerbox-' + peerId);
+      if (b) return b;
+      b = document.createElement('div');
+      b.className = 'video-box remote peer';
+      b.id = 'peerbox-' + peerId;
+      b.innerHTML = '<video autoplay playsinline></video><div class="video-label"><span>👥 ' + esc(String(peerId).slice(-4)) + '</span><em>연결 중</em></div>';
+      host.appendChild(b);
+      return b;
+    }
+    function cnNewPc(peerId) {
+      if (NETCALL.pcs[peerId]) { try { NETCALL.pcs[peerId].close(); } catch (e) { } }
+      var pc = new RTCPeerConnection({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }]
+      });
+      NETCALL.pcs[peerId] = pc;
+      if (localStream) {
+        localStream.getTracks().forEach(function (t) { try { pc.addTrack(t, localStream); } catch (e) { } });
+      } else {
+        try { pc.addTransceiver('audio', { direction: 'sendrecv' }); pc.addTransceiver('video', { direction: 'sendrecv' }); } catch (e) { }
+      }
+      var box = cnPeerBox(peerId);
+      pc.ontrack = function (ev) {
+        var v = box && box.querySelector('video');
+        if (!v) return;
+        try {
+          if (ev.streams && ev.streams[0]) v.srcObject = ev.streams[0];
+          else {
+            if (!v.srcObject) v.srcObject = new MediaStream();
+            v.srcObject.addTrack(ev.track);
+          }
+          v.play().catch(function () { });
+        } catch (e) { }
+        var em = box && box.querySelector('.video-label em');
+        if (em) em.textContent = '● 연결됨';
+      };
+      pc.onconnectionstatechange = function () {
+        var st = pc.connectionState;
+        var em = box && box.querySelector('.video-label em');
+        if (em) em.textContent = st === 'connected' ? '● 연결됨' : (st === 'failed' ? '✕ 연결 실패' : (st === 'disconnected' ? '⋯ 끊김' : '연결 중'));
+        if (st === 'failed') cnStatus('연결 실패 · 줌 링크로 대체하세요', true);
+      };
+      return pc;
+    }
+    /* 카메라·마이크가 연결 도중에 열리면(폰 권한 창이 늦게 닫힐 때) 이미 붙은 상대에게도 트랙을 보냅니다. */
+    function cnAttachTracks(stream) {
+      if (!stream || !NETCALL || !NETCALL.pcs) return;
+      Object.keys(NETCALL.pcs).forEach(function (id) {
+        var pc = NETCALL.pcs[id];
+        if (!pc) return;
+        var senders = [], trs = [];
+        try { senders = pc.getSenders() || []; } catch (e) { senders = []; }
+        try { trs = (typeof pc.getTransceivers === 'function' ? pc.getTransceivers() : []) || []; } catch (e) { trs = []; }
+        stream.getTracks().forEach(function (t) {
+          var same = senders.filter(function (sd) { return sd.track && sd.track.kind === t.kind; })[0];
+          if (same) { try { same.replaceTrack(t); } catch (e) { } return; }
+          /* 이미 있는 빈 트랜시버에 트랙만 채웁니다(중복 m-line·재협상 폭주 방지) */
+          var empty = trs.filter(function (tr) {
+            try { return tr.receiver && tr.receiver.track && tr.receiver.track.kind === t.kind && !tr.sender.track; } catch (e) { return false; }
+          })[0];
+          if (empty) {
+            try { empty.direction = 'sendrecv'; empty.sender.replaceTrack(t); } catch (e) { }
+            return;
+          }
+          try {
+            pc.addTrack(t, stream);
+            pc._reneg = Number(pc._reneg || 0) + 1;
+            if (pc._reneg <= 3 && String(NETCALL.me) > String(id) && pc.signalingState === 'stable') {
+              cnRenegotiate(id);
+            }
+          } catch (e) { }
+        });
+      });
+    }
+    function cnOfferTo(peerId) {
+      var pc = cnNewPc(peerId);
+      pc.createOffer()
+        .then(function (off) { return pc.setLocalDescription(off); })
+        .then(function () { return cnIceWait(pc, 1800); })
+        .then(function (sdp) {
+          if (!sdp) return null;
+          return cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: peerId, kind: 'offer', data: { sdp: sdp } });
+        })
+        .catch(function () { });
+    }
+    /* 이미 연결된 상대에게 새 트랙을 알리는 재협상 — pc 를 새로 만들지 않습니다. */
+    function cnRenegotiate(peerId) {
+      var pc = NETCALL.pcs[peerId];
+      if (!pc || pc.signalingState !== 'stable') return;
+      pc.createOffer()
+        .then(function (off) { return pc.setLocalDescription(off); })
+        .then(function () { return cnIceWait(pc, 1500); })
+        .then(function (sdp) {
+          if (!sdp) return null;
+          return cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: peerId, kind: 'offer', data: { sdp: sdp } });
+        })
+        .catch(function () { });
+    }
+    function cnAnswerExisting(peerId, sdp) {
+      var pc = NETCALL.pcs[peerId];
+      if (!pc) return false;
+      if (pc.signalingState !== 'stable') return true; /* 지금 협상 중 — 무시 */
+      pc.setRemoteDescription({ type: 'offer', sdp: sdp })
+        .then(function () { return pc.createAnswer(); })
+        .then(function (ans) { return pc.setLocalDescription(ans); })
+        .then(function () { return cnIceWait(pc, 1500); })
+        .then(function (s) {
+          if (!s) return null;
+          return cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: peerId, kind: 'answer', data: { sdp: s } });
+        })
+        .catch(function () { });
+      return true;
+    }
+    function cnAnswerTo(peerId, sdp) {
+      var pc = cnNewPc(peerId);
+      pc.setRemoteDescription({ type: 'offer', sdp: sdp })
+        .then(function () { return pc.createAnswer(); })
+        .then(function (ans) { return pc.setLocalDescription(ans); })
+        .then(function () { return cnIceWait(pc, 1800); })
+        .then(function (s) {
+          if (!s) return null;
+          return cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: peerId, kind: 'answer', data: { sdp: s } });
+        })
+        .catch(function () { });
+    }
+    function cnDrop(peerId) {
+      var pc = NETCALL.pcs[peerId];
+      if (pc) { try { pc.close(); } catch (e) { } }
+      delete NETCALL.pcs[peerId];
+      var b = document.getElementById('peerbox-' + peerId);
+      if (b) b.remove();
+      cnLayout();
+    }
+    function cnLayout() {
+      var n = Object.keys(NETCALL.pcs).length;
+      remotePeerCount = n;
+      var rb = $('#remoteVideoBox');
+      if (rb) { if (n >= 1) rb.classList.add('hidepeer'); else rb.classList.remove('hidepeer'); }
+      updateCallLayout();
+    }
+    function cnSyncPeers(peers) {
+      var ids = {};
+      (peers || []).forEach(function (p) { if (p && p.id) ids[p.id] = 1; });
+      Object.keys(ids).forEach(function (id) {
+        if (NETCALL.pcs[id]) return;
+        /* 결정 규칙: id 가 큰 쪽이 Offer — 양쪽이 동시에 걸지 않게 합니다. */
+        if (String(NETCALL.me) > String(id)) cnOfferTo(id);
+      });
+      Object.keys(NETCALL.pcs).forEach(function (id) { if (!ids[id]) cnDrop(id); });
+      cnLayout();
+    }
+    function cnOnSignal(sig) {
+      if (!sig || !sig.f) return;
+      if (sig.k === 'offer' && sig.d && sig.d.sdp) {
+        var pcx = NETCALL.pcs[sig.f];
+        if (pcx && pcx.connectionState === 'connected') { cnAnswerExisting(sig.f, sig.d.sdp); return; }
+        cnAnswerTo(sig.f, sig.d.sdp);
+      }
+      else if (sig.k === 'answer' && sig.d && sig.d.sdp) {
+        var pc = NETCALL.pcs[sig.f];
+        if (pc && pc.signalingState === 'have-local-offer') {
+          pc.setRemoteDescription({ type: 'answer', sdp: sig.d.sdp }).catch(function () { });
+        }
+      } else if (sig.k === 'bye') cnDrop(sig.f);
+    }
+    function cnTick() {
+      if (!NETCALL.on || document.hidden) return;
+      NETCALL.tick++;
+      cnPost({ action: 'poll', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name }).then(function (r) {
+        if (!r || !r.ok) {
+          NETCALL.fail++;
+          if (NETCALL.fail >= 3) cnStatus('서버 연결 끊김 · 줌 링크 사용', true);
+          return;
+        }
+        NETCALL.fail = 0;
+        var others = r.peers || [];
+        /* 연결 상태 표시를 실제 상태에서 다시 맞춥니다(이벤트를 놓친 경우 대비) */
+        Object.keys(NETCALL.pcs).forEach(function (id) {
+          var pc = NETCALL.pcs[id], b = document.getElementById('peerbox-' + id);
+          var em2 = b && b.querySelector('.video-label em');
+          if (!pc || !em2) return;
+          var st = pc.connectionState;
+          em2.textContent = st === 'connected' ? '● 연결됨' : (st === 'failed' ? '✕ 연결 실패' : (st === 'disconnected' ? '⋯ 끊김' : '연결 중'));
+        });
+        cnStatus('🌍 서버 연결 · 참가자 ' + (others.length + 1) + '명');
+        cnSyncPeers(others);
+        (r.signals || []).forEach(cnOnSignal);
+      });
+    }
+    function cnStart(roomKey) {
+      cnStop(true);
+      NETCALL.on = true;
+      NETCALL.room = roomKey || 'atomy-global';
+      NETCALL.me = cnPid();
+      NETCALL.name = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO 회원';
+      NETCALL.pcs = {}; NETCALL.fail = 0; NETCALL.tick = 0;
+      NETCALL.token = (NETCALL.token || 0) + 1;
+      cnStatus('연결 중…');
+      var myTok = NETCALL.token;
+      /* 카메라·마이크 권한 창이 늦게 닫히는 폰이 많아, 트랙이 준비될 때까지 최대 1.5초 기다렸다 들어갑니다. */
+      var waitMs = localStream ? 0 : 1500;
+      setTimeout(function () {
+        if (!NETCALL.on || myTok !== NETCALL.token) return;
+        cnJoinSend();
+      }, waitMs);
+    }
+    function cnJoinSend() {
+      cnPost({ action: 'join', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name }).then(function (r) {
+        if (!r || !r.ok) { cnStatus('서버 연결 실패 · 줌 링크로 대체', true); return; }
+        var others = r.peers || [];
+        cnStatus('🌍 서버 연결 · 참가자 ' + (others.length + 1) + '명');
+        cnSyncPeers(others);
+        if (NETCALL.timer) clearInterval(NETCALL.timer);
+        NETCALL.timer = setInterval(cnTick, 3000);
+      });
+    }
+    function cnStop(silent) {
+      if (NETCALL.timer) clearInterval(NETCALL.timer);
+      NETCALL.timer = null;
+      if (NETCALL.on && NETCALL.room && NETCALL.me) {
+        cnPost({ action: 'bye', room: NETCALL.room, me: NETCALL.me });
+      }
+      Object.keys(NETCALL.pcs).forEach(function (id) { try { NETCALL.pcs[id].close(); } catch (e) { } });
+      NETCALL.pcs = {};
+      $$('#videoGrid .video-box.peer').forEach(function (b) { b.remove(); });
+      NETCALL.on = false;
+      if (!silent) cnStatus('연결 대기');
+      cnLayout();
+    }
+
+    function joinInlineCall(roomKey, roomName) {
+      var map = {
+        'atomy-global': '🌐 애터미 글로벌 회의실',
+        'llano-estate': '🏠 부동산·경매 분석실',
+        'myeongun-saju': '🔮 사주·운세 상담실',
+        'llano-market': '🛒 라노마켓 미팅룸',
+        'llano-jobs': '💼 일자리·창업 면접실'
+      };
+      var rk = roomKey || 'atomy-global';
+      /* 초대 링크(?mode=call&room=...)의 방 이름은 첫 입장 때 한 번만 적용합니다.
+         (이후 화상방 버튼을 누르면 사용자가 고른 방으로 바뀌어야 합니다) */
+      if (!callUrlRoomApplied) {
+        try {
+          var rp = new URLSearchParams(location.search).get('room');
+          if (rp) rk = String(rp).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || rk;
+        } catch (e) { }
+        callUrlRoomApplied = true;
+      }
+      currentCallRoom = roomName ? ('📹 ' + roomName + ' 님과 통화') : (map[rk] || ('📹 ' + rk + ' 회의실'));
+      $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === rk); });
+      if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
+      startLocalMedia();
+      cnStart(rk);
+    }
+
+    var pendingCallRoom = '', pendingCallName = '';
+    function switchMode(mode) {
+      $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
+      var comp = document.querySelector('.composer-wrap');
+      if (mode === 'call') {
+        threadEl.hidden = true;
+        if (comp) comp.hidden = true;
+        if ($('#snsView')) $('#snsView').hidden = true;
+        if ($('#callView')) $('#callView').hidden = false;
+        var pk = pendingCallRoom || 'atomy-global';
+        var pn = pendingCallName || '';
+        pendingCallRoom = ''; pendingCallName = '';
+        joinInlineCall(pk, pn);
+        return;
+      }
+      if (NETCALL.on) cnStop(false);
+      stopLocalMedia();
+      if ($('#callView')) $('#callView').hidden = true;
+      if (mode === 'sns') {
+        threadEl.hidden = true;
+        if (comp) comp.hidden = true;
+        if ($('#snsView')) $('#snsView').hidden = false;
+        renderSns();
+      } else {
+        threadEl.hidden = false;
+        if (comp) comp.hidden = false;
+        if ($('#snsView')) $('#snsView').hidden = true;
+      }
+    }
+    $$('#callPresets button').forEach(function (b) {
+      b.addEventListener('click', function () { joinInlineCall(b.getAttribute('data-croom')); });
+    });
+    function copyCallLink() {
+      var rk = NETCALL.room || 'atomy-global';
+      var u = location.origin + '/ai/?mode=call&room=' + encodeURIComponent(rk);
+      var msg = '라노 화상회의 초대: ' + currentCallRoom + '\n' + u;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(msg).then(function () { toast('초대 링크를 복사했어요 — 같은 링크로 들어오면 화면이 연결됩니다'); })
+          .catch(function () { toast(u); });
+      } else toast(u);
+    }
+    if ($('#inlineCopyBtn')) $('#inlineCopyBtn').addEventListener('click', copyCallLink);
+    if ($('#btnShareCallLink')) $('#btnShareCallLink').addEventListener('click', copyCallLink);
+    if ($('#btnCamToggle')) $('#btnCamToggle').addEventListener('click', function () {
+      camOn = !camOn;
+      if (localStream) localStream.getVideoTracks().forEach(function (t) { t.enabled = camOn; });
+      this.classList.toggle('on', camOn);
+      this.classList.toggle('off', !camOn);
+      this.querySelector('span').textContent = camOn ? '카메라 ON' : '카메라 OFF';
+    });
+    if ($('#btnMicToggle')) $('#btnMicToggle').addEventListener('click', function () {
+      micOn = !micOn;
+      if (localStream) localStream.getAudioTracks().forEach(function (t) { t.enabled = micOn; });
+      this.classList.toggle('on', micOn);
+      this.classList.toggle('off', !micOn);
+      this.querySelector('span').textContent = micOn ? '마이크 ON' : '마이크 음소거';
+    });
+    if ($('#btnCamSwitch')) $('#btnCamSwitch').addEventListener('click', function () {
+      camFacing = (camFacing === 'user') ? 'environment' : 'user';
+      stopLocalMedia();
+      startLocalMedia();
+      toast('카메라를 전환했어요');
+    });
+    if ($('#btnCallEnd')) $('#btnCallEnd').addEventListener('click', function () {
+      cnStop(false);
+      stopLocalMedia();
+      switchMode('ai');
+      toast('통화를 종료했어요');
+    });
+    try {
+      var cParam = new URLSearchParams(location.search).get('mode');
+      if (cParam === 'call') switchMode('call');
+    } catch (e) {}
+
+    /* 🏢 단체·모임·체인점 맞춤 앱 분양 & 기능 주문 로직 */
+    var B2B_LS = 'llano.b2b.orders.v1';
+    function calcB2bPrice() {
+      var base = 30000;
+      var cbs = $$('#b2bOptions input[type="checkbox"]');
+      var priceMap = { call: 20000, sns: 20000, bot: 30000, pay: 30000, admin: 30000 };
+      var sum = base;
+      cbs.forEach(function (cb) { if (cb.checked && priceMap[cb.value]) sum += priceMap[cb.value]; });
+      if ($('#b2bPrice')) $('#b2bPrice').textContent = '월 ' + sum.toLocaleString() + '원';
+      return sum;
+    }
+    if ($('#btnB2b')) $('#btnB2b').addEventListener('click', function () { closeRail(); $('#sheetB2b').hidden = false; calcB2bPrice(); });
+    if ($('#b2bDone')) $('#b2bDone').addEventListener('click', function () { $('#sheetB2b').hidden = true; });
+    $$('#b2bTypes button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#b2bTypes button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      });
+    });
+    $$('#b2bOptions input').forEach(function (cb) { cb.addEventListener('change', calcB2bPrice); });
+    if ($('#b2bPreviewBtn')) $('#b2bPreviewBtn').addEventListener('click', function () {
+      var nm = ($('#b2bName').value || '우리 단체').trim();
+      var activeT = ($('#b2bTypes button.on') && $('#b2bTypes button.on').getAttribute('data-type')) || 'company';
+      toast(nm + ' 맞춤 미리보기를 생성 중입니다...');
+      var u = location.origin + '/ai/?brand=' + encodeURIComponent(nm) + '&b2b=' + activeT;
+      window.open(u, '_blank');
+    });
+    if ($('#b2bSubmitBtn')) $('#b2bSubmitBtn').addEventListener('click', function () {
+      var nm = ($('#b2bName').value || '').trim();
+      var ct = ($('#b2bContact').value || '').trim();
+      if (!nm || !ct) { toast('단체명과 연락처를 입력해 주세요'); return; }
+      var price = calcB2bPrice();
+      var activeT = ($('#b2bTypes button.on') && $('#b2bTypes button.on').textContent) || '기업·회사';
+      var orders = [];
+      try { orders = JSON.parse(localStorage.getItem(B2B_LS) || '[]'); } catch (e) {}
+      orders.unshift({ name: nm, contact: ct, type: activeT, price: price, at: new Date().toLocaleString() });
+      try { localStorage.setItem(B2B_LS, JSON.stringify(orders)); } catch (e) {}
+      $('#sheetB2b').hidden = true;
+      sharePost('/ai/b2b', { name: nm, contact: ct, type: activeT, plan: 'b2b', price: price, note: 'LLANO One 단체·기업 분양 신청' })
+        .then(function (j) {
+          toast(j && j.ok
+            ? '🚀 ' + nm + ' 맞춤 분양 신청이 서버에 접수되었습니다! 담당자가 곧 연락드립니다.'
+            : '이 기기에만 저장했습니다 — 서버 미연결(담당자 확인이 늦을 수 있어요)');
+        });
+    });
+    $$('#modeTabs button').forEach(function (b) {
+      b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
+    });
+    /* 📞 번호 가입·친구추가 · 👥 친구·전화번호부 · 🔒 영구 보존 (2026-12-15) */
+    if ($('#snsFriendsBtn')) $('#snsFriendsBtn').addEventListener('click', function () { openFriendList(); });
+    if ($('#snsFriendsClose')) $('#snsFriendsClose').addEventListener('click', function () { $('#sheetFriends').hidden = true; });
+    if ($('#snsFriendSearch')) $('#snsFriendSearch').addEventListener('input', function () { renderFriendList(); });
+    if ($('#snsPhoneBtn')) $('#snsPhoneBtn').addEventListener('click', function () { openPhoneSheet('me'); });
+    if ($('#snsArchiveBtn')) $('#snsArchiveBtn').addEventListener('click', function () { openArchiveSheet(); });
+    if ($('#snsPhoneClose')) $('#snsPhoneClose').addEventListener('click', function () { $('#sheetSnsPhone').hidden = true; });
+    if ($('#arcClose')) $('#arcClose').addEventListener('click', function () { $('#sheetArchive').hidden = true; });
+    if ($('#arcSubmit')) $('#arcSubmit').addEventListener('click', function () { archiveSubmit(); });
+    $$('#snsPhTabs button').forEach(function (b) {
+      b.addEventListener('click', function () { snsPhTab(b.getAttribute('data-phtab')); });
+    });
+    if ($('#snsJoinBtn')) $('#snsJoinBtn').addEventListener('click', function () { snsJoin(true); });
+    if ($('#snsPhoneChgBtn')) $('#snsPhoneChgBtn').addEventListener('click', function () { snsJoin('change'); });
+    if ($('#snsRestoreBtn')) $('#snsRestoreBtn').addEventListener('click', function () { snsRestore(''); });
+    if ($('#snsCodeCopy')) $('#snsCodeCopy').addEventListener('click', function () {
+      var c = ACCT.code || '';
+      if (!c) { toast('아직 계정 코드가 없습니다 — 먼저 가입해 주세요'); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { toast('📋 계정 코드 ' + c + ' 를 복사했습니다'); });
+      else toast('내 계정 코드: ' + c);
+    });
+    if ($('#snsFriendBtn')) $('#snsFriendBtn').addEventListener('click', function () { snsAddFriend(); });
+    /* 번호는 치는 대로 010-0000-0000 모양으로 자동 정리 (입력 부담 줄이기) */
+    ['#snsMyPhone', '#snsFriendPhone'].forEach(function (sel) {
+      var inp = $(sel);
+      if (!inp) return;
+      inp.addEventListener('input', function () {
+        var d = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 11);
+        this.value = d.length > 7 ? (d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4))
+          : (d.length > 3 ? (d.slice(0, 3) + '-' + d.slice(3)) : d);
+      });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); snsJoin(true); } });
+    });
+    /* 영구 보존 — 계획 카드를 눌러 바로 고르고 바로 신청 */
+    $$('.arc-plan').forEach(function (c) {
+      c.addEventListener('click', function () {
+        var ns = c.getAttribute('data-plan');
+        if (ns === 'free') { toast('무료는 최근 14일 보관입니다 — 이 창을 닫으시면 그대로 쓰십니다'); return; }
+        $$('.arc-plan').forEach(function (x) { x.classList.toggle('on', x === c); });
+        if (ns && $('#arcPlan')) $('#arcPlan').value = ns;
+      });
+    });
+    if ($('#snsNewRoom')) $('#snsNewRoom').addEventListener('click', function () {
+      var name = prompt('새 친구방 이름을 입력하세요 (예: 우리 가족방)');
+      if (!name || !name.trim()) return;
+      var id = 'room-' + Date.now().toString(36);
+      var newRoom = { id: id, title: '💬 ' + name.trim(), sub: '내 친구·팀 대화방', msgs: [{ who: 'LLANO', me: false, text: '새 대화방이 열렸어요! 상단 [🔗 초대] 버튼으로 친구를 가입·초대하세요.', at: '방금' }] };
+      snsRooms.push(newRoom);
+      activeRoomId = id; saveSns(); renderSns();
+      sharePost('/ai/sns/rooms', { action: 'create', id: id, title: newRoom.title, sub: newRoom.sub, owner: shareMyName() });
+    });
+    if ($('#snsPlus') && $('#snsFile')) {
+      $('#snsPlus').addEventListener('click', function () { $('#snsFile').click(); });
+      $('#snsFile').addEventListener('change', function () {
+        var files = Array.from(this.files || []);
+        if (!files.length) return;
+        var self = this;
+        files.forEach(function (f) {
+          if (f.type && f.type.indexOf('image/') === 0) {
+            shareShrink(f, function (data) {
+              if (data) shareSend({ text: f.name, img: data });
+              else shareSend({ text: '📷 ' + f.name + ' (사진이 커서 글자로만 전송)' });
+            });
+          } else {
+            shareSend({ text: '📎 ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + 'KB)' });
+          }
+        });
+        self.value = '';
+      });
+    }
+    if ($('#snsForm')) $('#snsForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('#snsInput');
+      var txt = (inp.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      shareSend({ text: txt });
+    });
+    if ($('#snsTransBtn')) {
+      var transOn = true;
+      $('#snsTransBtn').addEventListener('click', function () {
+        transOn = !transOn;
+        this.textContent = transOn ? '🌐 번역 ON' : '🌐 번역 OFF';
+        toast(transOn ? 'SNS 자동 번역이 켜졌어요!' : 'SNS 자동 번역이 꺼졌어요.');
+      });
+    }
+    if ($('#snsInviteBtn')) $('#snsInviteBtn').addEventListener('click', function () {
+      var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
+      var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId);
+      if (navigator.share) {
+        navigator.share({ title: 'LLANO 친구 초대', text: nick + '님이 LLANO SNS 대화방에 초대했어요!', url: u }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(u).then(function () { toast('친구 가입·대화방 초대 링크를 복사했어요!'); });
+      }
+    });
+    /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방으로 이동 + 친구 초대 링크 공유 */
+    if ($('#snsWelcome')) $('#snsWelcome').addEventListener('click', function () {
+      var openRoom = snsRooms.filter(function (r) { return String(r.id).indexOf('global') === 0 || String(r.title).indexOf('글로벌 오픈톡') >= 0; })[0] || snsRooms[0];
+      if (openRoom && openRoom.id !== activeRoomId) { activeRoomId = openRoom.id; renderSns(); }
+      var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
+      var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId);
+      if (navigator.share) {
+        navigator.share({ title: 'LLANO One · Global Open Talk', text: nick + '님이 글로벌 오픈톡에 초대했어요! 전 세계 친구와 1초 화상·음성·문자.', url: u }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(u).then(function () { toast('글로벌 오픈톡 초대 링크를 복사했어요!'); });
+      }
+    });
+    if ($('#snsCallBtn')) $('#snsCallBtn').addEventListener('click', function () {
+      var nm = '';
+      var cur = snsRooms.filter(function (r) { return r.id === activeRoomId; })[0];
+      if (cur && String(activeRoomId).indexOf('dm-') === 0) nm = String(cur.title || '').replace(/^[^\w가-힣]+/, '').replace(/\s*·.*$/, '');
+      startCallWithRoom(activeRoomId, nm);
+    });
+    try {
+      var sp0 = new URLSearchParams(location.search);
+      /* 화상 초대 링크(?mode=call&room=...)로 들어오면 SNS 화면으로 덮어쓰지 않습니다. */
+      if (sp0.get('mode') !== 'call' && (sp0.get('room') || sp0.get('invite'))) switchMode('sns');
+      if (sp0.get('mode') === 'sns') switchMode('sns');
+    } catch (e) {}
+    /* 공용 서버 DB — 앱이 열리면 방·회원·대화를 서버에서 당겨옵니다. */
+    setTimeout(function () { try { shareBoot(); } catch (e) { } }, 900);
+  try {
+    var tq = new URLSearchParams(location.search);
+    if (tq.get('tool') === 'build') setTimeout(function () { openBuild({}); }, 500);
+  } catch (e) { }
+    if ($('#snsView')) {
+      var snsObs = new MutationObserver(function () {
+        if (!$('#snsView').hidden) { shareBadge(); shareStartPoll(); }
+      });
+      snsObs.observe($('#snsView'), { attributes: true, attributeFilter: ['hidden'] });
+    }
+
+    /* 💼 AI 일자리·채용 허브 (구인·구직 & 5대 아이디어) */
+    var HIRE_LS = 'llano.jobs.hire.v1', SEEK_LS = 'llano.jobs.seek.v1';
+    var hires = [{ co: '(주)라노 LLANO GROUP', role: '1인 AI 지점장 · 글로벌 홍보 파트너', pay: '무자본 창업 + 수익 쉐어' }, { co: '명운사주 · 달결', role: '전통 명리·연애 상담 전문가', pay: '상담 건당 정산 + 예약 배정' }];
+    var seeks = [{ name: '김민수', role: 'AI 홍보 파트너 · 영상 제작', bio: '쇼츠·SNS 마케팅 3년, 한국어·영어' }];
+    try { var h0 = JSON.parse(localStorage.getItem(HIRE_LS) || 'null'); if (Array.isArray(h0) && h0.length) hires = h0; } catch (e) {}
+    try { var s0 = JSON.parse(localStorage.getItem(SEEK_LS) || 'null'); if (Array.isArray(s0) && s0.length) seeks = s0; } catch (e) {}
+    function renderJobs() {
+      if ($('#hireList')) $('#hireList').innerHTML = hires.map(function (h) {
+        return '<div style="padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1"><b>' + esc(h.co) + '</b> · ' + esc(h.role) + '<br><span style="color:#0f6b4f;font-weight:700">' + esc(h.pay) + '</span></div>';
+      }).join('');
+      if ($('#seekList')) $('#seekList').innerHTML = seeks.map(function (s) {
+        return '<div style="padding:8px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0"><b>' + esc(s.name) + '</b> · ' + esc(s.role) + '<br><span>' + esc(s.bio) + '</span></div>';
+      }).join('');
+    }
+    function loadJobs() {
+      Promise.all([
+        fetch(API + '/ai/jobs?type=hire').then(function (r) { return r.json(); }).catch(function () { return null; }),
+        fetch(API + '/ai/jobs?type=seek').then(function (r) { return r.json(); }).catch(function () { return null; })
+      ]).then(function (rs) {
+        var h = rs[0], sk = rs[1];
+        if (h && h.ok && Array.isArray(h.rows) && h.rows.length) {
+          hires = h.rows.map(function (x) { return { co: x.co, role: x.role, pay: x.pay }; });
+        }
+        if (sk && sk.ok && Array.isArray(sk.rows) && sk.rows.length) {
+          seeks = sk.rows.map(function (x) { return { name: x.name, role: x.role, bio: x.bio }; });
+        }
+        renderJobs();
+      });
+    }
+    if ($('#btnJobs')) $('#btnJobs').addEventListener('click', function () { closeRail(); renderJobs(); loadJobs(); $('#sheetJobs').hidden = false; });
+    if ($('#jobsDone')) $('#jobsDone').addEventListener('click', function () { $('#sheetJobs').hidden = true; });
+    $$('.job-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-jtab');
+        $$('.job-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+        $('#jobPanelIdea').hidden = t !== 'idea';
+        $('#jobPanelHire').hidden = t !== 'hire';
+        $('#jobPanelSeek').hidden = t !== 'seek';
+      });
+    });
+    if ($('#hireSubmit')) $('#hireSubmit').addEventListener('click', function () {
+      var co = ($('#hireCompany').value || '').trim(), role = ($('#hireRole').value || '').trim(), pay = ($('#hirePay').value || '').trim() || '협의';
+      if (!co || !role) { toast('기업명과 모집 직무를 입력해 주세요'); return; }
+      hires.unshift({ co: co, role: role, pay: pay });
+      try { localStorage.setItem(HIRE_LS, JSON.stringify(hires)); } catch (e) {}
+      $('#hireCompany').value = ''; $('#hireRole').value = ''; $('#hirePay').value = '';
+      renderJobs();
+      sharePost('/ai/jobs', { type: 'hire', co: co, role: role, pay: pay }).then(function (j) {
+        toast(j && j.ok ? '📢 구인 공고를 서버에 올렸어요 — 전 세계 회원이 봅니다' : '이 기기에만 저장했어요(서버 미연결)');
+        if (j && j.ok) loadJobs();
+      });
+    });
+    if ($('#seekSubmit')) $('#seekSubmit').addEventListener('click', function () {
+      var nm = ($('#seekName').value || '').trim(), role = ($('#seekRole').value || '').trim(), bio = ($('#seekBio').value || '').trim() || '성실히 일하겠습니다';
+      if (!nm || !role) { toast('이름과 희망 직무를 입력해 주세요'); return; }
+      seeks.unshift({ name: nm, role: role, bio: bio });
+      try { localStorage.setItem(SEEK_LS, JSON.stringify(seeks)); } catch (e) {}
+      $('#seekName').value = ''; $('#seekRole').value = ''; $('#seekBio').value = '';
+      renderJobs();
+      sharePost('/ai/jobs', { type: 'seek', name: nm, role: role, bio: bio }).then(function (j) {
+        toast(j && j.ok ? '🙋 인재 등록이 서버에 올라갔어요' : '이 기기에만 저장했어요(서버 미연결)');
+        if (j && j.ok) loadJobs();
+      });
+    });
+  })();
+
+  /* ────────── 복사·복제·우클릭·개발자도구·인쇄 차단 (입력칸 제외) ────────── */
+  (function lockCopyGuard() {
+    var isEdit = function (t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
+    document.addEventListener('contextmenu', function (e) { if (!isEdit(e.target)) e.preventDefault(); });
+    document.addEventListener('copy', function (e) { if (!isEdit(e.target)) { e.preventDefault(); toast('콘텐츠 보호를 위해 복사가 제한돼 있어요'); } });
+    document.addEventListener('cut', function (e) { if (!isEdit(e.target)) e.preventDefault(); });
+    document.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toUpperCase();
+      if (k === 'F12' || ((e.ctrlKey || e.metaKey) && (k === 'U' || k === 'S' || k === 'P' || (e.shiftKey && (k === 'I' || k === 'J' || k === 'C'))))) {
+        e.preventDefault(); toast('보안 보호 기능이 적용돼 있어요');
+      }
+    });
+  })();
+})();

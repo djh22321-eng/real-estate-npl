@@ -84,6 +84,7 @@
   function pct(v, d) { var n = Number(v); if (!isFinite(n)) return '—'; return (n > 0 ? '+' : '') + n.toFixed(d == null ? 2 : d) + '%'; }
   function toast(msg) {
     var t = $('#toast');
+    try { if (window.LLANO18) msg = window.LLANO18.t(msg); } catch (e) {}
     t.textContent = msg; t.hidden = false;
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { t.hidden = true; }, 2600);
@@ -168,39 +169,39 @@
     S.thread.forEach(function (m) { threadEl.appendChild(buildMsg(m)); });
     scrollBottom(false);
   }
+  /* 🌿 2026-12-15 첫 화면 — 로고 + 한 줄 슬로건만 남기고, 카드는 입력창 바로 위에 슬림하게.
+     개인 이름(대표님·동호님)은 기본으로 쓰지 않습니다(전 세계 사용자 공통). */
+  function t1(ko, vars) { try { return window.LLANO18 ? window.LLANO18.t(ko, vars) : ko; } catch (e) { return ko; } }
+  function logoMarkUrl() {
+    var l = '';
+    try { l = document.body.getAttribute('data-logo') || ''; } catch (e) { l = ''; }
+    if (l === 'dark') return '/ai/logo-mark-dark.png?v=20261215leaf';
+    if (l === 'badge') return '/ai/icon-192.png?v=20';
+    return '/ai/logo-mark-white.png?v=20261215leaf';
+  }
   function renderWelcome() {
-    var nick = S.profile.nick ? esc(S.profile.nick) + '님' : '대표님';
     var w = el('div', 'welcome');
     w.innerHTML =
-      '<div class="who"><span style="width:7px;height:7px;border-radius:50%;background:#17c07f;display:inline-block"></span> 라노 그룹 공식 AI · 24시간</div>' +
-      '<h1>' + greetWord() + ', <span>' + nick + '</span><br>무엇이든 시키면 만들어 드립니다</h1>' +
-      '<p>대화·사주·부동산·투자 레이더는 물론, 홈페이지·이미지·음성·문서까지 이 앱 안에서 바로 뽑아 드립니다.</p>';
+      '<div class="hero-logo"><img src="' + logoMarkUrl() + '" alt="LLANO One" decoding="async"></div>' +
+      '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노원 AI') + '</p>' +
+      '<span class="hero-brand">LLANO One</span>';
     threadEl.appendChild(w);
 
-    var grid = el('div', 'hero-grid');
+    var grid = el('div', 'hero-grid slim');
     [
-      { t: 'saju', e: '🔮', b: '사주·오늘운', i: '원국·대운·오늘 일진' },
-      { t: 'estate', e: '🏠', b: '부동산 진단', i: '시세·권리·경매' },
-      { t: 'invest', e: '📈', b: '코인·주식', i: '상승확률 %' },
-      { t: 'make', e: '✨', b: '무엇이든 제작', i: '홈페이지·이미지·음성' }
+      { t: 'saju', e: '🔮', b: '사주·오늘운' },
+      { t: 'estate', e: '🏠', b: '부동산 진단' },
+      { t: 'invest', e: '📈', b: '코인·주식' },
+      { t: 'make', e: '✨', b: '무엇이든 제작' }
     ].forEach(function (x) {
-      var b = el('button', 'hero-card',
-        '<span>' + x.e + '</span><b>' + x.b + '</b><i>' + x.i + '</i>');
+      var b = el('button', 'hero-slim', '<span>' + x.e + '</span><b>' + t1(x.b) + '</b>');
+      b.title = t1(x.b);
       b.addEventListener('click', function () { toolStart(x.t); });
       grid.appendChild(b);
     });
     threadEl.appendChild(grid);
 
-    var chips = el('div', 'chips');
-    chips.style.cssText = 'max-width:720px;margin:14px auto 0;justify-content:center';
-    ['오늘 내 운세 어때?', '지금 오를 코인 추천해 줘', '서울 강남구 역삼동 736 시세', '가을 한옥 카페 포스터 이미지 만들어 줘'].forEach(function (t) {
-      var c = el('button', 'chip', esc(t));
-      c.addEventListener('click', function () { send(t); });
-      chips.appendChild(c);
-    });
-    threadEl.appendChild(chips);
-
-    var note = el('p', 'hero-note', '라노 AI는 계산값(사주 엔진·실거래·실시간 시세)만 근거로 답합니다. 수치는 서버 계산값이며 투자 권유가 아닙니다.');
+    var note = el('p', 'hero-note', t1('라노 AI는 계산값(사주 엔진·실거래·실시간 시세)만 근거로 답합니다. 수치는 서버 계산값이며 투자 권유가 아닙니다.'));
     threadEl.appendChild(note);
   }
 
@@ -1677,7 +1678,7 @@
   $('#btnMemo').addEventListener('click', function () { closeRail(); renderMemo(); $('#sheetMemo').hidden = false; });
   $('#btnInstall2').addEventListener('click', function () { closeRail(); doInstall(); });
 
-  $('#btnInstall').addEventListener('click', doInstall);
+  /* 2026-12-15 — 상단 중복 설치 버튼 제거: 메뉴란의 [📲 앱 설치] 하나만 남깁니다 */
 
   $('#btnPlus').addEventListener('click', function () { $('#sheetPlus').hidden = false; });
   $('#plusClose').addEventListener('click', function () { $('#sheetPlus').hidden = true; });
@@ -2041,11 +2042,12 @@
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     S.deferred = e;
-    if (!isStandalone()) $('#btnInstall').hidden = false;
+    /* 상단 설치 버튼은 없앴습니다(메뉴란 하나만) — 설치 창의 원클릭 버튼만 켭니다 */
+    try { instOneClick(true); } catch (e0) {}
   });
   window.addEventListener('appinstalled', function () {
-    $('#btnInstall').hidden = true;
-    toast('📲 라노 AI 앱이 설치되었습니다');
+    try { instOneClick(false); } catch (e0) {}
+    toast(t1('📲 라노 AI 앱이 설치되었습니다'));
   });
   /* 앱 안 브라우저(피클·카톡·인스타·네이버 등) 감지 — 여기서 깔면 크롬 딱지가 붙은 바로가기만 됩니다 */
   function inAppBrowser(ua) {
@@ -2061,11 +2063,38 @@
     btn.setAttribute('href', chromeIntentUrl(location.href));
     box.hidden = false;
   }
+  /* 🎨 설치 창 — 홈 화면에 생길 실제 앱 아이콘 미리보기(선택한 로고 연동) */
+  function instIconSync() {
+    var im = $('#instAppIcon');
+    if (!im) return;
+    var l = '';
+    try { l = document.body.getAttribute('data-logo') || ''; } catch (e) { l = ''; }
+    im.src = l === 'dark' ? '/ai/icon-mobius-dark.png?v=20261215leaf'
+      : (l === 'badge' ? '/ai/icon-192.png?v=20' : '/ai/icon-mobius-white.png?v=20261215leaf');
+  }
+  /* 📲 QR 스캔(?install=1) → 설치 창 자동 오픈 + 원클릭 설치 버튼 */
+  function instOneClick(on) {
+    var box = document.querySelector('#sheetInstall .sheet-btns');
+    if (!box) return;
+    var b = $('#instOneClick');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'instOneClick';
+      b.className = 'primary';
+      b.textContent = '📲 지금 바로 설치하기';
+      b.addEventListener('click', function () { doInstall(); });
+      box.insertBefore(b, box.firstChild);
+    }
+    b.hidden = !on;
+  }
   function doInstall() {
+    try { instIconSync(); } catch (e0) {}
+    try { instOneClick(!!S.deferred); } catch (e0) {}
     if (S.deferred) {
       S.deferred.prompt();
       S.deferred.userChoice.then(function (c) {
-        if (c && c.outcome === 'accepted') { $('#btnInstall').hidden = true; toast('📲 설치를 시작했습니다'); }
+        if (c && c.outcome === 'accepted') { toast(t1('📲 설치를 시작했습니다')); }
         S.deferred = null;
       });
       return;
@@ -2092,11 +2121,8 @@
     }
     $('#sheetInstall').hidden = false;
   }
-  if (isStandalone()) {
-    var bi = $('#btnInstall'); if (bi) bi.style.display = 'none';
-  } else {
-    var bi = $('#btnInstall'); if (bi) bi.style.display = 'inline-flex';
-  }
+  /* 2026-12-15 상단 [📲 설치] 버튼 제거 — 설치 입구는 좌측 메뉴란 [📲 앱 설치] 하나 */
+  (function () { var bi = $('#btnInstall'); if (bi && bi.parentNode) bi.parentNode.removeChild(bi); })();
 
   /* ── 서비스워커 ──────────────────────────────────────── */
   if ('serviceWorker' in navigator) {
@@ -2417,7 +2443,7 @@
        순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지.
        '자동'이면 AI 비서 바탕이 다크일 때 딥다크, 그 외에는 순백 로고를 씁니다. */
     var LLANO_LS_LOGO = 'llano.logo.v1';
-    var LOGO_NAMES = { auto: '자동', white: '순백 뫼비우스', dark: '딥다크 뫼비우스', badge: '1안 원형 배지' };
+    var LOGO_NAMES = { auto: '자동', white: '순백 나뭇잎 L', dark: '딥다크 나뭇잎 L', badge: '1안 원형 배지' };
     var curLogo = 'auto';
     try { curLogo = localStorage.getItem(LLANO_LS_LOGO) || 'auto'; } catch (e) {}
     if (!LOGO_NAMES[curLogo]) curLogo = 'auto';
@@ -2436,6 +2462,14 @@
       }
       $$('#logoGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-logo') === curLogo); });
       try { localStorage.setItem(LLANO_LS_LOGO, curLogo); } catch (e) {}
+      /* 🌿 첫 화면 로고·설치 아이콘 미리보기도 같은 로고로 */
+      try {
+        var wl = document.querySelector('.welcome .hero-logo img');
+        if (wl) wl.src = logoMarkUrl();
+        var ii = $('#instAppIcon');
+        if (ii) ii.src = (eff === 'dark' ? '/ai/icon-mobius-dark.png?v=20261215leaf'
+          : (eff === 'badge' ? '/ai/icon-192.png?v=20' : '/ai/icon-mobius-white.png?v=20261215leaf'));
+      } catch (e0) {}
     }
     $$('#logoGrid button').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -2456,7 +2490,7 @@
         snsNew: '＋ 새 친구방', snsTitle: '🌏 글로벌 오픈톡', snsSub: '전 세계 LLANO 친구들과 실시간 대화',
         snsTrans: '🌐 번역 ON', snsInvite: '🔗 초대', snsCall: '📹 통화', snsPh: '친구에게 SNS 메시지 보내기...', snsSend: '전송',
         callRooms: ['🌐 애터미 글로벌', '🏠 부동산·경매', '🔮 사주·운세', '🛒 라노마켓', '💼 일자리·창업'],
-        callBadge: '⚡ 프로그램 설치 0초 즉시 화상', callCopy: '🔗 초대 링크 복사', me: '나 (동호님)',
+        callBadge: '⚡ 프로그램 설치 0초 즉시 화상', callCopy: '🔗 초대 링크 복사', me: '나',
         remoteWait: '상대방이 초대 링크를 누르면 이 자리에 바로 얼굴이 뜹니다',
         remoteBtn: '🔗 친구·회원에게 초대 링크 보내기',
         camOn: '카메라 ON', micOn: '마이크 ON', camSwitch: '카메라 전환', callEnd: '통화 종료',
@@ -2581,84 +2615,55 @@
       }
     };
 
+    /* ══════════════════════════════════════════════════════════
+       🌍 2026-12-15 — 27개국 100% 언어 전환
+       · i18n27.js 사전(LLANO18)이 화면의 모든 한국어를 바꿉니다.
+       · 사전에 없는 동적 문구는 t1() 로 직접 번역합니다.
+       ══════════════════════════════════════════════════════════ */
+    var L18 = window.LLANO18 || null;
+    function curLang() { return (L18 && L18.lang) || 'ko'; }
     function applyLang(lang) {
-      var d = I18N[lang] || I18N.ko;
-      var u = UI_STRINGS[lang] || UI_STRINGS.en;
-      if (lang === 'ko') u = UI_STRINGS.ko;
-      try { localStorage.setItem(DH_LS_LANG, lang); } catch (e) {}
-      document.documentElement.lang = lang;
-      $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === lang); });
-      if ($('#langToggle')) $('#langToggle').textContent = u.langPrefix + (d.label || lang) + ' ▾';
-      if ($('#btnNew')) $('#btnNew').textContent = u.newChat;
-      if ($('#btnCustomize')) $('#btnCustomize').textContent = u.cust;
-      if ($('#btnTheme')) $('#btnTheme').textContent = u.theme;
-      if ($('#btnTopCall')) $('#btnTopCall').textContent = u.topCall;
-      if ($('#btnInstall')) $('#btnInstall').textContent = u.topInstall;
-      if ($('#topSub')) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : (lang === 'ko' ? '동호님 · ' : '')) + u.online;
-      if ($('#btnPass b')) $('#btnPass b').textContent = u.pass;
-      if ($('#btnPass .biz-tag')) $('#btnPass .biz-tag').textContent = u.passTag;
-      if ($('#btnB2b b')) $('#btnB2b b').textContent = u.b2b;
-      if ($('#btnJobs b')) $('#btnJobs b').textContent = u.jobs;
-      if ($('#btnProfile')) $('#btnProfile').innerHTML = '<span>👤</span> ' + u.profile;
-      if ($('#btnMemo')) $('#btnMemo').innerHTML = '<span>🧠</span> ' + u.memo + ' <em id="memoCount">' + (S.notes ? S.notes.length : 0) + '</em>';
-      if ($('#btnInstall2')) $('#btnInstall2').innerHTML = '<span>📲</span> ' + u.install;
+      var code = lang || 'ko';
+      if (!L18 || !L18.langInfo(code)) code = 'ko';
+      try { localStorage.setItem(DH_LS_LANG, code); } catch (e) {}
+      try { localStorage.setItem('llano.one.lang.v1', code); } catch (e) {}
+      if (L18) L18.setLang(code, { apply: false });
 
-      /* 좌측 10개 핵심 툴 메뉴 일괄 치환 */
+      var d = I18N[code] || I18N.en;
+      var info = L18 ? L18.langInfo(code) : { label: '한국어', dir: 'ltr', speech: 'ko-KR' };
+      document.documentElement.lang = code;
+      document.documentElement.dir = info.dir || 'ltr';
+
+      /* 언어 버튼 표시 */
+      if ($('#langToggle')) $('#langToggle').textContent = '🌐 ' + t1('27개국 언어') + ' · ' + info.label + ' ▾';
+      $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === code); });
+
+      /* 상단 부제 — 개인 이름은 사용자가 저장한 경우에만 */
+      if ($('#topSub')) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + t1('24시간 토탈 AI SNS');
+      if ($('#btnTopCall')) $('#btnTopCall').textContent = t1('📹 통화');
+
+      /* 좌측 툴 11개 — 사전에 없는 신규 툴까지 포함 */
       $$('#toolList .tool').forEach(function (btn) {
-        var tid = btn.getAttribute('data-tool');
-        if (u.tools && u.tools[tid]) {
-          var bEl = btn.querySelector('b');
-          var iEl = btn.querySelector('i');
-          if (bEl) bEl.textContent = u.tools[tid][0];
-          if (iEl) iEl.textContent = u.tools[tid][1];
-        }
+        var bEl = btn.querySelector('b'), iEl = btn.querySelector('i');
+        if (bEl && bEl.__ko == null) bEl.__ko = bEl.textContent;
+        if (iEl && iEl.__ko == null) iEl.__ko = iEl.textContent;
+        if (bEl && bEl.__ko) bEl.textContent = t1(bEl.__ko);
+        if (iEl && iEl.__ko) iEl.textContent = t1(iEl.__ko);
       });
 
-      /* 하단 푸터 링크 & 면책 문구 치환 */
-      var fLinks = $$('.rail-foot .foot-links a');
-      u.footLinks.forEach(function (txt, idx) { if (fLinks[idx]) fLinks[idx].textContent = txt; });
-      var fSub = document.querySelector('.rail-foot .foot-sub');
-      if (fSub) fSub.textContent = u.footSub;
-      var disc = document.querySelector('.disclaimer');
-      if (disc) disc.textContent = u.disclaimer;
+      /* SNS 방 이름·부제 (기본 시드 방은 사전 번역) */
+      try { if (typeof snsLocalizeRooms === 'function') snsLocalizeRooms(); } catch (e) {}
+      /* 첫 화면 다시 그리기 */
+      try { if (!S.thread.length) renderThread(); } catch (e) {}
+      try { if (typeof renderSns === 'function') renderSns(); } catch (e) {}
+      try { if (typeof renderQuickbar === 'function') renderQuickbar(); } catch (e) {}
+      try { instIconSync(); } catch (e) {}
+      try { if (typeof interpApplyLang === 'function') interpApplyLang(); } catch (e) {}
 
-      /* 상단 3단 창 변환 탭 */
-      var mbs = $$('#modeTabs button');
-      if (mbs[0]) mbs[0].textContent = u.modes[0];
-      if (mbs[1]) mbs[1].textContent = u.modes[1];
-      if (mbs[2]) mbs[2].textContent = u.modes[2];
+      /* 남은 한국어(사전에 없는 것)를 화면 전체에서 한 번 더 훑습니다 */
+      try { if (L18) L18.apply(document.body); } catch (e) {}
 
-      /* SNS 톡 화면 전체 치환 */
-      if ($('#snsNewRoom')) $('#snsNewRoom').textContent = u.snsNew;
-      if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = u.snsTitle;
-      if ($('#snsRoomSub')) $('#snsRoomSub').textContent = u.snsSub;
-      if ($('#snsTransBtn')) $('#snsTransBtn').textContent = u.snsTrans;
-      if ($('#snsInviteBtn')) $('#snsInviteBtn').textContent = u.snsInvite;
-      if ($('#snsCallBtn')) $('#snsCallBtn').textContent = u.snsCall;
-      if ($('#snsInput')) $('#snsInput').placeholder = u.snsPh;
-      if ($('#snsSend')) $('#snsSend').textContent = u.snsSend;
-
-      /* 화상·전화 창 전체 치환 */
-      var cpBtns = $$('#callPresets button');
-      u.callRooms.forEach(function (crName, idx) { if (cpBtns[idx]) cpBtns[idx].textContent = crName; });
-      var badgeEl = document.querySelector('.call-acts span');
-      if (badgeEl) badgeEl.textContent = u.callBadge;
-      if ($('#inlineCopyBtn')) $('#inlineCopyBtn').textContent = u.callCopy;
-      if ($('#localLabel')) $('#localLabel').textContent = u.me;
-      var rWaitP = document.querySelector('#remotePlaceholder p');
-      if (rWaitP) rWaitP.textContent = u.remoteWait;
-      if ($('#btnShareCallLink')) $('#btnShareCallLink').textContent = u.remoteBtn;
-      if ($('#btnCamToggle span')) $('#btnCamToggle span').textContent = u.camOn;
-      if ($('#btnMicToggle span')) $('#btnMicToggle span').textContent = u.micOn;
-      if ($('#btnCamSwitch span')) $('#btnCamSwitch span').textContent = u.camSwitch;
-      if ($('#btnCallEnd span')) $('#btnCallEnd span').textContent = u.callEnd;
-
-      /* AI 입력창 및 추천 질문 칩 */
-      if (inputEl) inputEl.placeholder = u.aiPh;
-      var chipBtns = $$('#thread .chips button');
-      u.chips.forEach(function (cText, idx) { if (chipBtns[idx]) chipBtns[idx].textContent = cText; });
-
-      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'LLANO One (' + (d.label || lang) + ')';
+      document.title = 'LLANO One · ' + info.label;
     }
     if ($('#langToggle') && $('#langBar')) {
       $('#langToggle').addEventListener('click', function () {
@@ -2672,7 +2677,7 @@
         applyLang(b.getAttribute('data-lang'));
         if ($('#langBar')) $('#langBar').hidden = true;
         if ($('#langToggle')) $('#langToggle').setAttribute('aria-expanded', 'false');
-        toast('Language: ' + b.textContent);
+        toast(t1('Language: ') + b.textContent);
       });
     });
 
@@ -2738,7 +2743,7 @@
       syncMyMember();
       var cnt = $('#snsMCount');
       /* 상단에는 깔끔하게 친구 수만 표시 (목록은 👥 친구·전화번호부 창에서) */
-      if (cnt) cnt.textContent = '👥 ' + snsMembers.length + '명';
+      if (cnt) cnt.textContent = t1('👥 {n}명', { n: snsMembers.length });
       renderFriendList();
     }
 
@@ -3205,6 +3210,101 @@
     }
 
     function saveSns() { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {} }
+    /* ══════════════════════════════════════════════════════════
+       🌐 2026-12-15 SNS 자동 번역 — 새 메시지 + 이미 떠 있는 과거 메시지까지
+       · 현재 언어와 같은 언어면 호출 없음 · 한 번 번역한 문장은 localStorage 캐시(비용 0)
+       ══════════════════════════════════════════════════════════ */
+    var snsTransOn = true;
+    var SNS_TR_LS = 'llano.tr.cache.v1';
+    var SNS_TR = {};
+    try { SNS_TR = JSON.parse(localStorage.getItem(SNS_TR_LS) || '{}') || {}; } catch (e) { SNS_TR = {}; }
+    var snsTrQueue = {}, snsTrTimer = null, snsTrBusy = false;
+    function langLabel(code) {
+      try { var i = L18 && L18.langInfo(code); return i ? i.name : String(code || ''); } catch (e) { return String(code || ''); }
+    }
+    function trCacheKey(lang, txt) { return lang + '\u0001' + txt; }
+    function trCached(lang, txt) { return SNS_TR[trCacheKey(lang, txt)] || ''; }
+    function trStore(lang, txt, out) {
+      SNS_TR[trCacheKey(lang, txt)] = out;
+      var keys = Object.keys(SNS_TR);
+      if (keys.length > 600) { keys.slice(0, keys.length - 600).forEach(function (k) { delete SNS_TR[k]; }); }
+      try { localStorage.setItem(SNS_TR_LS, JSON.stringify(SNS_TR)); } catch (e) {}
+    }
+    /* 문자 체계로 언어를 빠르게 알아봅니다 — 같은 언어면 서버를 부르지 않습니다 */
+    function guessLang(txt) {
+      var t = String(txt || '');
+      if (!t) return '';
+      if (/[\uac00-\ud7a3\u1100-\u11ff]/.test(t)) return 'ko';
+      if (/[\u3040-\u30ff]/.test(t)) return 'ja';
+      if (/[\u0e00-\u0e7f]/.test(t)) return 'th';
+      if (/[\u1780-\u17ff]/.test(t)) return 'km';
+      if (/[\u0600-\u06ff]/.test(t)) return /[\u067e\u0686\u0698\u06af]/.test(t) ? 'ur' : 'ar';
+      if (/[\u0900-\u097f]/.test(t)) return 'hi';
+      if (/[\u0980-\u09ff]/.test(t)) return 'bn';
+      if (/[\u4e00-\u9fff]/.test(t)) return 'zh';
+      if (/[\u0400-\u04ff]/.test(t)) return 'ru';
+      if (/[a-zA-Z]/.test(t)) return 'en';
+      return '';
+    }
+    function needTr(txt, lang) {
+      var g = guessLang(txt);
+      if (!g) return false;
+      if (g === lang) return false;
+      if (lang === 'zh-TW' && g === 'zh') return true;
+      if (lang === 'zh' && g === 'zh') return false;
+      if ((g === 'ar' || g === 'ur') && (lang === 'ar' || lang === 'ur')) return false;
+      return true;
+    }
+    function trText(lang, txt) {
+      return fetch(API + '/ai/tr', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: txt, to: lang })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) { return (j && j.ok) ? String(j.out || '') : ''; })
+        .catch(function () { return ''; });
+    }
+    /* 대기열에 모아 한 번에(최대 20문장) 번역 — 호출·비용 최소화 */
+    function snsTranslatePending() {
+      if (!snsTransOn) return;
+      var lang = curLang();
+      if (lang === 'ko' && !snsTrQueue.__any) { /* 한국어 사용자는 외국어만 번역 */ }
+      var items = Object.keys(snsTrQueue);
+      if (!items.length) return;
+      var batch = items.slice(0, 20);
+      batch.forEach(function (k) { delete snsTrQueue[k]; });
+      var grouped = {};
+      batch.forEach(function (k) { grouped[k] = trCached(lang, k); });
+      var todo = batch.filter(function (k) { return !grouped[k]; });
+      if (!todo.length) { renderSns(); return; }
+      snsTrBusy = true;
+      fetch(API + '/ai/tr', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: todo, to: lang })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok && Array.isArray(j.out)) {
+          todo.forEach(function (k, i) { if (j.out[i]) trStore(lang, k, j.out[i]); });
+        }
+      }).catch(function () {}).then(function () {
+        snsTrBusy = false;
+        try { renderSns(); } catch (e) {}
+        if (Object.keys(snsTrQueue).length) setTimeout(snsTranslatePending, 260);
+      });
+    }
+    function snsTranslateNow(k) {
+      if (snsTrQueue[k]) return;
+      snsTrQueue[k] = 1;
+      if (snsTrTimer) return;
+      snsTrTimer = setTimeout(function () { snsTrTimer = null; snsTranslatePending(); }, 240);
+    }
+    /* 기본 시드 방·메시지 제목을 지금 언어로 (서버에 저장된 방 이름은 그대로) */
+    function snsLocalizeRooms() {
+      [{ id: 'global', t: '🌏 글로벌 오픈톡', s: '전 세계 LLANO 친구들과 실시간 대화' },
+       { id: 'invest', t: '📈 투자·부동산 톡', s: '실시간 종목·경매 정보 공유방' },
+       { id: 'saju', t: '🔮 사주·운세 소통방', s: '오늘의 일진·궁합 이야기방' }].forEach(function (x) {
+        var r = snsRooms.filter(function (y) { return y.id === x.id; })[0];
+        if (r) { r.title = t1(x.t); r.sub = t1(x.s); }
+      });
+    }
     function renderSns() {
       renderMembersBar();
       var roomsEl = $('#snsRooms'); if (!roomsEl) return;
@@ -3222,24 +3322,58 @@
 
       var cur = snsRooms.find(function (r) { return r.id === activeRoomId; }) || snsRooms[0];
       if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = cur.title;
-      if ($('#snsRoomSub')) $('#snsRoomSub').textContent = cur.sub + (friends.length ? ' · 친구 ' + friends.length + '명' : '');
+      if ($('#snsRoomSub')) $('#snsRoomSub').textContent = t1(cur.sub) + (friends.length ? t1(' · 친구 {n}명', { n: friends.length }) : '');
       var box = $('#snsMsgs'); if (!box) return;
       box.innerHTML = '';
+      var lang2 = curLang();
       (cur.msgs || []).forEach(function (m) {
         var d = document.createElement('div');
         d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
         var body = m.img ? ('<img src="' + esc(m.img) + '" alt="첨부사진">' + (m.text ? '<div style="margin-top:4px">' + esc(m.text) + '</div>' : '')) : esc(m.text);
         d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + body + '</div>';
+        /* 🌐 번역 줄 — 같은 언어면 원문 하나, 다른 언어면 번역문을 말풍선 아래에 */
+        if (m.text && m.img !== undefined && String(m.text).trim() && !/^📎|^📷/.test(String(m.text).trim())) {
+          var showTr = snsTransOn;
+          var tr = trCached(lang2, m.text);
+          var flip = lang2 + '\u0002' + m.text;
+          if (showTr && needTr(m.text, lang2)) {
+            var line = document.createElement('div');
+            line.className = 'sns-tr' + (tr ? '' : ' loading') + (m._trFlip ? ' orig' : '');
+            if (!tr) {
+              line.innerHTML = '<b>' + esc(t1('번역 중…')) + '</b>' + esc(t1('번역 중…'));
+              snsTranslateNow(m.text);
+            } else {
+              line.innerHTML = '<b>' + esc(t1('번역')) + ' · ' + esc(langLabel(guessLang(m.text))) + ' → ' + esc(langLabel(lang2)) + '</b>' + esc(tr);
+            }
+            line.title = t1('누르면 원문과 번역이 바뀝니다');
+            line.addEventListener('click', function () {
+              m._trFlip = !m._trFlip;
+              var sb = d.querySelector('.sb');
+              if (m._trFlip) {
+                sb.innerHTML = esc(tr || t1('번역 중…'));
+                line.className = 'sns-tr orig';
+                line.innerHTML = '<b>' + esc(t1('원문')) + '</b>' + esc(m.text);
+              } else {
+                sb.innerHTML = body;
+                line.className = 'sns-tr';
+                line.innerHTML = '<b>' + esc(t1('번역')) + ' · ' + esc(langLabel(guessLang(m.text))) + ' → ' + esc(langLabel(lang2)) + '</b>' + esc(tr);
+              }
+            });
+            d.appendChild(line);
+          }
+        }
         if (m.text) {
           var tb = document.createElement('button');
           tb.type = 'button';
           tb.className = 'sns-tts';
-          tb.textContent = '🔊 읽어주기';
+          tb.textContent = t1('🔊 읽어주기');
           tb.addEventListener('click', function () { speakText(m.text); });
           d.appendChild(tb);
         }
         box.appendChild(d);
       });
+      if (snsTransOn) { try { snsTranslatePending(); } catch (e) {} }
+      try { if (L18) L18.apply(box); } catch (e) {}
       box.scrollTop = box.scrollHeight;
     }
 
@@ -3692,6 +3826,8 @@
         if (pc && pc.signalingState === 'have-local-offer') {
           pc.setRemoteDescription({ type: 'answer', sdp: sig.d.sdp }).catch(function () { });
         }
+      } else if (sig.k === 'sub') {
+        try { interpPeer(sig.d || {}); } catch (e0) {}
       } else if (sig.k === 'bye') cnDrop(sig.f);
     }
     function cnTick() {
@@ -3853,9 +3989,242 @@
       switchMode('ai');
       toast('통화를 종료했어요');
     });
+    /* ══════════════════════════════════════════════════════════════════════
+       🌐 자동 동시통역 (2026-12-15) — 설정 없이 언어를 알아서 알아봅니다
+         · 말하면(SpeechRecognition 연속 인식) / 입력하면(폴백) →
+           언어 자동 감지 → 내 언어로 번역 → 화면 하단 자막 [원문] + [번역]
+         · 🔊 통역 음성 ON 이면 /ai/tts 로 번역문을 바로 읽어 줍니다
+         · /ai/call/signal kind='sub' 로 상대 기기에도 내 원문·번역이 전달됩니다
+       ══════════════════════════════════════════════════════════════════════ */
+    var INTERP = { on: true, voice: false, rec: null, recOn: false, seen: {}, mine: {}, lastAt: 0 };
+
+    function interpOnline() { return !!(NETCALL && NETCALL.on && NETCALL.room && NETCALL.me); }
+    function interpPeerIds() { return Object.keys((NETCALL && NETCALL.pcs) || {}); }
+
+    function interpPaint() {
+      var b1 = $('#btnInterp'), b2 = $('#btnInterpVoice');
+      if (b1) {
+        b1.textContent = INTERP.on ? t1('🌐 자동 동시통역 ON') : t1('🌐 자동 동시통역 OFF');
+        b1.classList.toggle('on', INTERP.on);
+        b1.classList.toggle('off', !INTERP.on);
+      }
+      if (b2) {
+        b2.textContent = INTERP.voice ? t1('🔊 통역 음성 ON') : t1('🔊 통역 음성 OFF');
+        b2.classList.toggle('on', INTERP.voice);
+      }
+      var ov = $('#interpOverlay');
+      if (ov) ov.classList.toggle('off', !INTERP.on);
+      var st = $('#ioState');
+      if (st) st.textContent = INTERP.recOn ? t1('🎙️ 듣는 중…') : (INTERP.on ? t1('● 자동 인식 대기') : t1('● 꺼짐'));
+      if ($('#interpInput')) $('#interpInput').placeholder = t1('말하거나 입력하면 자동으로 번역됩니다');
+      if ($('#ioTitle')) $('#ioTitle').textContent = t1('자동 언어 감지 · 원문 + 번역');
+      if ($('#ioEmpty')) $('#ioEmpty').textContent = t1('통역 자막이 여기에 표시됩니다');
+      var mic = $('#btnInterpMic');
+      if (mic) mic.classList.toggle('on', INTERP.recOn);
+    }
+    function interpApplyLang() { try { interpPaint(); } catch (e) {} }
+
+    function interpAdd(kind, who, orig, tr, lang) {
+      var box = $('#ioLines');
+      if (!box) return null;
+      var empty = $('#ioEmpty');
+      if (empty) empty.remove();
+      var d = document.createElement('div');
+      d.className = 'io-line' + (kind === 'peer' ? ' peer' : '');
+      var whoTxt = kind === 'peer' ? (t1('상대') + (who ? ' · ' + who : '')) : (t1('나') + (who ? ' · ' + who : ''));
+      d.innerHTML = '<span class="io-who">' + esc(whoTxt) + (lang ? ' · ' + esc(langLabel(lang)) : '') + '</span>' +
+        '<span class="io-orig">' + esc(orig) + '</span>' +
+        (tr ? '<span class="io-tr"><b>' + esc(t1('번역')) + '</b>' + esc(tr) + '</span>' : '');
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+      while (box.children.length > 40) box.removeChild(box.firstChild);
+      return d;
+    }
+    function interpFill(lineEl, tr) {
+      if (!lineEl || !tr) return;
+      var o = lineEl.querySelector('.io-tr');
+      if (o) { o.innerHTML = '<b>' + esc(t1('번역')) + '</b>' + esc(tr); return; }
+      var sp = document.createElement('span');
+      sp.className = 'io-tr';
+      sp.innerHTML = '<b>' + esc(t1('번역')) + '</b>' + esc(tr);
+      lineEl.appendChild(sp);
+    }
+    function interpTts(text, lang) {
+      if (!INTERP.voice || !text) return;
+      var lg = lang || curLang();
+      fetch(API + '/ai/tts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: String(text).slice(0, 400), voice: 'coral', speed: 1.0, lang: lg })
+      }).then(function (r) { if (!r.ok) throw new Error('tts'); return r.blob(); })
+        .then(function (b) {
+          var u = URL.createObjectURL(b);
+          var au = new Audio(u);
+          au.onended = function () { try { URL.revokeObjectURL(u); } catch (e) {} };
+          au.play().catch(function () {});
+        })
+        .catch(function () {
+          try {
+            if ('speechSynthesis' in window) {
+              var u2 = new SpeechSynthesisUtterance(String(text).slice(0, 300));
+              u2.lang = (L18 && L18.langInfo(lg)) ? L18.langInfo(lg).speech : 'ko-KR';
+              speechSynthesis.speak(u2);
+            }
+          } catch (e) {}
+        });
+    }
+    function interpBroadcast(txt, tr, lang) {
+      if (!interpOnline()) return;
+      var ids = interpPeerIds();
+      var body = { t: String(txt).slice(0, 300), tr: String(tr || '').slice(0, 400), lang: lang || '', who: (S.profile && S.profile.nick) || '' };
+      ids.forEach(function (to) {
+        cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: to, kind: 'sub', data: body });
+      });
+    }
+    /* 내가 말한 것 — 감지 → 내 언어로 번역 → 자막 + (ON이면) 음성 */
+    function interpMine(text) {
+      text = String(text || '').trim();
+      if (!text || !INTERP.on) return;
+      var lang = curLang();
+      var g = guessLang(text);
+      var line = interpAdd('me', (S.profile && S.profile.nick) || t1('나'), text, '', g || lang);
+      interpBroadcast(text, '', g || lang);
+      if (!g || g === lang) { return; }
+      trText(lang, text).then(function (tr) {
+        if (!tr) return;
+        interpFill(line, tr);
+        trStore(lang, text, tr);
+        interpTts(tr, lang);
+        interpBroadcast(text, tr, g);
+      });
+    }
+    /* 상대가 보낸 자막 — 내 언어로 번역해서 표시(필요하면 음성) */
+    function interpPeer(payload) {
+      if (!payload || !payload.t || !INTERP.on) return;
+      var key = String(payload.t) + '|' + String(payload.lang || '');
+      if (INTERP.seen[key] && Date.now() - INTERP.seen[key] < 20000) return;
+      INTERP.seen[key] = Date.now();
+      var lang = curLang();
+      var g = String(payload.lang || guessLang(payload.t) || '');
+      var mine = (S.profile && S.profile.nick) || '';
+      if (payload.who && mine && payload.who === mine) return; /* 내가 보낸 자막은 한 번만 */
+      var tr = (g && g === lang) ? '' : (payload.tr && payload.lang === lang ? payload.tr : trCached(lang, payload.t));
+      var line = interpAdd('peer', payload.who || '', payload.t, tr, g);
+      if (tr) { interpTts(tr, lang); return; }
+      if (!g || g === lang) return;
+      trText(lang, payload.t).then(function (out) {
+        if (!out) return;
+        interpFill(line, out);
+        trStore(lang, payload.t, out);
+        interpTts(out, lang);
+      });
+    }
+
+    if ($('#btnInterp')) $('#btnInterp').addEventListener('click', function () {
+      INTERP.on = !INTERP.on;
+      interpPaint();
+      toast(INTERP.on ? t1('🌐 자동 동시통역을 켰어요') : t1('🌐 자동 동시통역을 껐어요'));
+      if (INTERP.on) interpStartRec();
+    });
+    if ($('#btnInterpVoice')) $('#btnInterpVoice').addEventListener('click', function () {
+      INTERP.voice = !INTERP.voice;
+      interpPaint();
+      toast(INTERP.voice ? t1('🔊 통역 음성을 켰어요 — 번역문을 읽어 드립니다') : t1('🔊 통역 음성을 껐어요'));
+    });
+    if ($('#ioClear')) $('#ioClear').addEventListener('click', function () {
+      var box = $('#ioLines');
+      if (box) box.innerHTML = '<p class="io-empty" id="ioEmpty">' + esc(t1('통역 자막이 여기에 표시됩니다')) + '</p>';
+    });
+    if ($('#interpForm')) $('#interpForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('#interpInput');
+      var v = (inp.value || '').trim();
+      if (!v) return;
+      inp.value = '';
+      interpMine(v);
+    });
+
+    function interpStopRec() {
+      if (INTERP.rec) { try { INTERP.rec.stop(); } catch (e) {} }
+      INTERP.recOn = false;
+      interpPaint();
+    }
+    function interpStartRec() {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        if ($('#interpInput')) $('#interpInput').focus();
+        toast(t1('이 브라우저는 음성 인식을 지원하지 않습니다 — 아래에 입력해 주세요'));
+        return;
+      }
+      if (INTERP.recOn && INTERP.rec) { interpStopRec(); return; }
+      var rec = new SR();
+      rec.lang = (L18 && L18.langInfo(curLang())) ? L18.langInfo(curLang()).speech : 'ko-KR';
+      rec.continuous = true;
+      rec.interimResults = true;
+      var said = '';
+      rec.onresult = function (ev) {
+        var fin = '', interim = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+          else interim += ev.results[i][0].transcript;
+        }
+        if (fin) {
+          said = '';
+          interpMine(fin);
+          if ($('#interpInput')) $('#interpInput').value = '';
+        } else if (interim && $('#interpInput')) {
+          $('#interpInput').value = interim;
+        }
+      };
+      rec.onerror = function (e) {
+        INTERP.recOn = false; interpPaint();
+        if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) toast(t1('마이크 권한을 허용해 주세요'));
+      };
+      rec.onend = function () {
+        INTERP.recOn = false; interpPaint();
+        /* 통역이 켜져 있으면 계속 듣습니다(끊겨도 다시) */
+        if (INTERP.on && $('#callView') && !$('#callView').hidden) {
+          setTimeout(function () { if (INTERP.on && !INTERP.recOn) interpStartRec(); }, 700);
+        }
+      };
+      try {
+        rec.start();
+        INTERP.rec = rec;
+        INTERP.recOn = true;
+        interpPaint();
+      } catch (e2) { INTERP.recOn = false; interpPaint(); }
+    }
+    if ($('#btnInterpMic')) $('#btnInterpMic').addEventListener('click', function () {
+      if (!INTERP.on) { INTERP.on = true; interpPaint(); }
+      interpStartRec();
+    });
+    /* 통화 화면에 들어오면 자동으로 듣기 시작(통역 기본 ON) */
+    try {
+      var interpObs = new MutationObserver(function () {
+        var v = $('#callView');
+        if (v && !v.hidden) {
+          if (INTERP.on && !INTERP.recOn) interpStartRec();
+        } else if (INTERP.recOn) { interpStopRec(); }
+      });
+      if ($('#callView')) interpObs.observe($('#callView'), { attributes: true, attributeFilter: ['hidden'] });
+    } catch (e) {}
+    interpPaint();
+
     try {
       var cParam = new URLSearchParams(location.search).get('mode');
       if (cParam === 'call') switchMode('call');
+    } catch (e) {}
+    /* 📲 QR 스캔(llanoone.com/ai/?install=1) → 설치 창 바로 열기 */
+    try {
+      var spI = new URLSearchParams(location.search);
+      if (spI.get('install') === '1') {
+        setTimeout(function () {
+          try { doInstall(); } catch (e) {}
+          try { if ($('#sheetInstall')) $('#sheetInstall').hidden = false; } catch (e) {}
+          try { instOneClick(!!S.deferred); } catch (e) {}
+        }, 900);
+      }
+      var spL = (spI.get('lang') || '').toLowerCase();
+      if (spL && L18 && L18.langInfo(spL)) applyLang(spL);
     } catch (e) {}
 
     /* 🏢 단체·모임·체인점 맞춤 앱 분양 & 기능 주문 로직 */
@@ -3984,11 +4353,12 @@
       shareSend({ text: txt });
     });
     if ($('#snsTransBtn')) {
-      var transOn = true;
       $('#snsTransBtn').addEventListener('click', function () {
-        transOn = !transOn;
-        this.textContent = transOn ? '🌐 번역 ON' : '🌐 번역 OFF';
-        toast(transOn ? 'SNS 자동 번역이 켜졌어요!' : 'SNS 자동 번역이 꺼졌어요.');
+        snsTransOn = !snsTransOn;
+        this.textContent = snsTransOn ? t1('🌐 번역 ON') : t1('🌐 번역 OFF');
+        this.classList.toggle('on', snsTransOn);
+        toast(snsTransOn ? t1('SNS 자동 번역이 켜졌어요!') : t1('SNS 자동 번역이 꺼졌어요.'));
+        renderSns();
       });
     }
     if ($('#snsInviteBtn')) $('#snsInviteBtn').addEventListener('click', function () {
