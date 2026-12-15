@@ -2343,30 +2343,64 @@
         remoteBtn: '🔗 친구·회원에게 초대 링크 보내기',
         camOn: '카메라 ON', micOn: '마이크 ON', camSwitch: '카메라 전환', callEnd: '통화 종료',
         aiPh: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)',
-        chips: ['오늘 내 운세', '지금 오를 코인 추천', '부동산 진단', '이미지 만들어 줘']
+        chips: ['오늘 내 운세', '지금 오를 코인 추천', '부동산 진단', '이미지 만들어 줘'],
+        passTag: '무료권+구독',
+        langPrefix: '🌐 27개국 언어 · ',
+        footLinks: ['라노', '명운사주', '라노마켓', '🏛️ 본사'],
+        footSub: '24시간 · LLANO 글로벌 AI SNS',
+        disclaimer: '라노 AI는 실수할 수 있습니다 · 투자 정보는 권유가 아닙니다',
+        tools: {
+          search: ['AI 통합 검색', 'ChatGPT처럼 일목요연 정리'],
+          callsns: ['줌 화상회의 · 전화 · SNS', '멀티 화상·음성·문자방'],
+          make: ['원클릭 제작 (영상·음악·웹)', '누르면 이미지·홈페이지 완성'],
+          saju: ['사주·운세', '오늘운·원국·대운'],
+          estate: ['부동산 진단', '시세·권리분석'],
+          invest: ['코인·주식', '상승확률 % · 타점'],
+          market: ['라노마켓 쇼핑', '추천 상품 · 공식몰'],
+          atomy: ['애터미 글로벌', '27개국 · 사업도구'],
+          video: ['영상 제작', '쇼츠·스토리보드 원클릭'],
+          music: ['노래 제작', '가사·멜로디 원클릭']
+        }
       },
       en: {
         modes: ['🤖 AI Assistant', '💬 SNS Talk', '📹 Video · Call'],
         topCall: '📹 Call', topInstall: '📲 Install', online: '24/7 Online',
         theme: '🎨 Theme', newChat: '＋ New Chat', cust: '🎛️ Tools',
         pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI', jobs: 'AI Jobs & Hiring Hub',
-        profile: '👤 Profile', memo: '🧠 Memory', install: '📲 Install App',
+        profile: 'Profile', memo: 'Memory', install: 'Install App',
         snsNew: '+ New Room', snsTitle: '🌏 Global Open Talk', snsSub: 'Real-time chat with global friends',
         snsTrans: '🌐 Translate ON', snsInvite: '🔗 Invite', snsCall: '📹 Call', snsPh: 'Send SNS message...', snsSend: 'Send',
         callRooms: ['🌐 Atomy Global', '🏠 Real Estate', '🔮 Fortune', '🛒 LLANO Market', '💼 Jobs & Startup'],
-        callBadge: '⚡ 0-Sec Instant Video · No Install', callCopy: '🔗 Copy Invite Link', me: 'Me (Dongho)',
+        callBadge: '⚡ 0-Sec Instant Video · No Install', callCopy: '🔗 Copy Invite Link', me: 'Me',
         remoteWait: 'When a friend clicks the link, their video appears here',
         remoteBtn: '🔗 Send Invite Link to Friends',
         camOn: 'Camera ON', micOn: 'Mic ON', camSwitch: 'Switch Cam', callEnd: 'End Call',
         aiPh: 'Ask LLANO anything (Fortune, Real Estate, Crypto, Call, Shop...)',
-        chips: ["Today's Fortune", 'Crypto Recommendation', 'Real Estate Audit', 'Generate Image']
+        chips: ["Today's Fortune", 'Crypto Recommendation', 'Real Estate Audit', 'Generate Image'],
+        passTag: 'Free+Sub',
+        langPrefix: '🌐 27 Languages · ',
+        footLinks: ['LLANO', 'Myeongun', 'Market', '🏛️ HQ'],
+        footSub: '24/7 · LLANO Global AI SNS',
+        disclaimer: 'LLANO AI can make mistakes · Not financial advice',
+        tools: {
+          search: ['AI Unified Search', 'Organized answers like ChatGPT'],
+          callsns: ['Zoom Video · Call · SNS', 'Multi-video, voice & chat room'],
+          make: ['1-Click Studio', 'Create images, websites & media'],
+          saju: ['Fortune & Saju', 'Daily luck & life reading'],
+          estate: ['Real Estate Audit', 'Price & rights analysis'],
+          invest: ['Crypto & Stocks', 'Win rate % & entry timing'],
+          market: ['LLANO Market', 'Curated goods & official mall'],
+          atomy: ['Atomy Global', '27 countries & business tools'],
+          video: ['Video Maker', '1-click Shorts & storyboards'],
+          music: ['Music Maker', '1-click lyrics & melody']
+        }
       },
       ja: {
         modes: ['🤖 AIアシスタント', '💬 SNSトーク', '📹 ビデオ・通話'],
         topCall: '📹 通話', topInstall: '📲 インストール', online: '24時間オンライン',
         theme: '🎨 テーマ', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定',
         pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入', jobs: 'AI求人・雇用ハブ',
-        profile: '👤 マイ情報', memo: '🧠 記憶', install: '📲 アプリ導入',
+        profile: 'マイ情報', memo: '記憶', install: 'アプリ導入',
         snsNew: '＋ 新規ルーム', snsTitle: '🌏 グローバルオープントーク', snsSub: '全世界の友達とリアルタイム対話',
         snsTrans: '🌐 翻訳 ON', snsInvite: '🔗 招待', snsCall: '📹 通話', snsPh: '友達にメッセージを送信...', snsSend: '送信',
         callRooms: ['🌐 アトミ グローバル', '🏠 不動産・競売', '🔮 四柱・運勢', '🛒 ラノマーケット', '💼 求人・創業'],
@@ -2375,14 +2409,31 @@
         remoteBtn: '🔗 友達に招待リンクを送信',
         camOn: 'カメラ ON', micOn: 'マイク ON', camSwitch: 'カメラ切替', callEnd: '通話終了',
         aiPh: '何でも聞いてください (検索・運勢・不動産・コイン・通話)',
-        chips: ['今日の運勢', '急騰コイン推薦', '不動産診断', '画像を生成して']
+        chips: ['今日の運勢', '急騰コイン推薦', '不動産診断', '画像を生成して'],
+        passTag: '無料+購読',
+        langPrefix: '🌐 27言語 · ',
+        footLinks: ['LLANO', '明雲四柱', 'マーケット', '🏛️ 本社'],
+        footSub: '24時間 · LLANO グローバル AI SNS',
+        disclaimer: 'LLANO AIは誤る場合があります · 投資助言ではありません',
+        tools: {
+          search: ['AI統合検索', 'ChatGPTのように整理'],
+          callsns: ['Zoom会議 · 通話 · SNS', 'マルチビデオ・音声・チャット'],
+          make: ['ワンクリック制作', '画像・Web・動画・音楽を自動生成'],
+          saju: ['四柱推命・運勢', '今日の運勢・大運精密鑑定'],
+          estate: ['不動産診断', '相場・権利分析'],
+          invest: ['コイン・株式', '上昇確率 % · 売買タイミング'],
+          market: ['ラノマーケット', 'おすすめ商品・公式モール'],
+          atomy: ['アトミ グローバル', '27カ国・ビジネスツール'],
+          video: ['動画制作', 'ショート動画・構成ワンクリック'],
+          music: ['音楽制作', '歌詞・メロディワンクリック']
+        }
       },
       zh: {
         modes: ['🤖 AI 助手', '💬 SNS 聊天', '📹 视频·通话'],
         topCall: '📹 通话', topInstall: '📲 安装', online: '24小时在线',
         theme: '🎨 主题', newChat: '＋ 新对话', cust: '🎛️ 自定义工具',
         pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI', jobs: 'AI就职与招聘中心',
-        profile: '👤 个人信息', memo: '🧠 记忆', install: '📲 安装应用',
+        profile: '个人信息', memo: '记忆', install: '安装应用',
         snsNew: '＋ 新建聊天室', snsTitle: '🌏 全球公开聊天', snsSub: '与全球好友实时互动',
         snsTrans: '🌐 翻译开启', snsInvite: '🔗 邀请', snsCall: '📹 通话', snsPh: '给好友发送消息...', snsSend: '发送',
         callRooms: ['🌐 艾多美 全球', '🏠 房产·法拍', '🔮 八字·运势', '🛒 拉诺商城', '💼 招聘·创业'],
@@ -2391,7 +2442,24 @@
         remoteBtn: '🔗 发送邀请链接给好友',
         camOn: '摄像头 开启', micOn: '麦克风 开启', camSwitch: '切换镜头', callEnd: '结束通话',
         aiPh: '问我任何事 (运势、房产、行情、视频通话、购物)',
-        chips: ['今日运势', '潜力代币推荐', '房产投资评估', '帮我生成图片']
+        chips: ['今日运势', '潜力代币推荐', '房产投资评估', '帮我生成图片'],
+        passTag: '免费+订阅',
+        langPrefix: '🌐 27国语言 · ',
+        footLinks: ['LLANO', '明云八字', '拉诺商城', '🏛️ 总部'],
+        footSub: '24小时 · LLANO 全球 AI SNS',
+        disclaimer: 'LLANO AI可能会出错 · 不构成投资建议',
+        tools: {
+          search: ['AI 综合搜索', '像ChatGPT一样条理清晰'],
+          callsns: ['Zoom会议 · 通话 · SNS', '多人视频、语音与聊天室'],
+          make: ['一键创作', '自动生成图片、网页与音视频'],
+          saju: ['八字·运势', '每日运势与命理分析'],
+          estate: ['房产评估', '市场行情与产权分析'],
+          invest: ['代币·股票', '上涨概率 % 与买卖点'],
+          market: ['拉诺商城', '精选商品与官方商城'],
+          atomy: ['艾多美全球', '27国市场商务工具'],
+          video: ['视频制作', '一键生成短视频脚本'],
+          music: ['音乐制作', '一键创作歌词与旋律']
+        }
       }
     };
 
@@ -2402,19 +2470,39 @@
       try { localStorage.setItem(DH_LS_LANG, lang); } catch (e) {}
       document.documentElement.lang = lang;
       $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === lang); });
-      if ($('#langToggle')) $('#langToggle').textContent = '🌐 27개국 언어 · ' + (d.label || lang) + ' ▾';
+      if ($('#langToggle')) $('#langToggle').textContent = u.langPrefix + (d.label || lang) + ' ▾';
       if ($('#btnNew')) $('#btnNew').textContent = u.newChat;
       if ($('#btnCustomize')) $('#btnCustomize').textContent = u.cust;
       if ($('#btnTheme')) $('#btnTheme').textContent = u.theme;
       if ($('#btnTopCall')) $('#btnTopCall').textContent = u.topCall;
       if ($('#btnInstall')) $('#btnInstall').textContent = u.topInstall;
-      if ($('#topSub') && !(S.profile && S.profile.nick)) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + u.online;
+      if ($('#topSub')) $('#topSub').textContent = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : (lang === 'ko' ? '동호님 · ' : '')) + u.online;
       if ($('#btnPass b')) $('#btnPass b').textContent = u.pass;
+      if ($('#btnPass .biz-tag')) $('#btnPass .biz-tag').textContent = u.passTag;
       if ($('#btnB2b b')) $('#btnB2b b').textContent = u.b2b;
       if ($('#btnJobs b')) $('#btnJobs b').textContent = u.jobs;
       if ($('#btnProfile')) $('#btnProfile').innerHTML = '<span>👤</span> ' + u.profile;
       if ($('#btnMemo')) $('#btnMemo').innerHTML = '<span>🧠</span> ' + u.memo + ' <em id="memoCount">' + (S.notes ? S.notes.length : 0) + '</em>';
       if ($('#btnInstall2')) $('#btnInstall2').innerHTML = '<span>📲</span> ' + u.install;
+
+      /* 좌측 10개 핵심 툴 메뉴 일괄 치환 */
+      $$('#toolList .tool').forEach(function (btn) {
+        var tid = btn.getAttribute('data-tool');
+        if (u.tools && u.tools[tid]) {
+          var bEl = btn.querySelector('b');
+          var iEl = btn.querySelector('i');
+          if (bEl) bEl.textContent = u.tools[tid][0];
+          if (iEl) iEl.textContent = u.tools[tid][1];
+        }
+      });
+
+      /* 하단 푸터 링크 & 면책 문구 치환 */
+      var fLinks = $$('.rail-foot .foot-links a');
+      u.footLinks.forEach(function (txt, idx) { if (fLinks[idx]) fLinks[idx].textContent = txt; });
+      var fSub = document.querySelector('.rail-foot .foot-sub');
+      if (fSub) fSub.textContent = u.footSub;
+      var disc = document.querySelector('.disclaimer');
+      if (disc) disc.textContent = u.disclaimer;
 
       /* 상단 3단 창 변환 탭 */
       var mbs = $$('#modeTabs button');
