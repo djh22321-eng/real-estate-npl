@@ -2639,10 +2639,82 @@
         d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
         var body = m.img ? ('<img src="' + esc(m.img) + '" alt="첨부사진">' + (m.text ? '<div style="margin-top:4px">' + esc(m.text) + '</div>' : '')) : esc(m.text);
         d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + body + '</div>';
+        if (m.text) {
+          var tb = document.createElement('button');
+          tb.type = 'button';
+          tb.className = 'sns-tts';
+          tb.textContent = '🔊 읽어주기';
+          tb.addEventListener('click', function () { speakText(m.text); });
+          d.appendChild(tb);
+        }
         box.appendChild(d);
       });
       box.scrollTop = box.scrollHeight;
     }
+
+    function speakText(txt) {
+      if (!txt) return;
+      toast('🔊 음성으로 읽어드리는 중...');
+      fetch(API + '/ai/tts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: txt, voice: 'coral', speed: 1.0 })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('tts_err');
+        return r.blob();
+      }).then(function (b) {
+        var u = URL.createObjectURL(b);
+        var au = new Audio(u);
+        au.play().catch(function () {});
+      }).catch(function () {
+        if ('speechSynthesis' in window) {
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = document.documentElement.lang || 'ko-KR';
+          speechSynthesis.speak(u);
+        }
+      });
+    }
+
+    /* SNS 톡 음성 입력 (고정밀 연속 음성 인식) */
+    var snsRec = null, snsRecOn = false;
+    if ($('#snsMic')) $('#snsMic').addEventListener('click', function () {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않습니다'); return; }
+      if (snsRecOn && snsRec) {
+        try { snsRec.stop(); } catch (e) {}
+        snsRecOn = false;
+        $('#snsMic').classList.remove('on');
+        return;
+      }
+      snsRec = new SR();
+      var cl = 'ko-KR';
+      try { var l = localStorage.getItem(DH_LS_LANG) || 'ko'; cl = l === 'ko' ? 'ko-KR' : (l === 'ja' ? 'ja-JP' : (l === 'zh' ? 'zh-CN' : 'en-US')); } catch (e) {}
+      snsRec.lang = cl;
+      snsRec.continuous = true;
+      snsRec.interimResults = true;
+      var baseTxt = ($('#snsInput') && $('#snsInput').value) || '';
+      if (baseTxt && baseTxt.slice(-1) !== ' ') baseTxt += ' ';
+      snsRec.onresult = function (ev) {
+        var fin = '', inter = '';
+        for (var i = 0; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+          else inter += ev.results[i][0].transcript;
+        }
+        if ($('#snsInput')) $('#snsInput').value = (baseTxt + fin + inter).trim();
+      };
+      snsRec.onend = function () {
+        snsRecOn = false;
+        if ($('#snsMic')) $('#snsMic').classList.remove('on');
+      };
+      snsRec.onerror = function () {
+        snsRecOn = false;
+        if ($('#snsMic')) $('#snsMic').classList.remove('on');
+        toast('마이크 권한을 허용해 주세요');
+      };
+      snsRec.start();
+      snsRecOn = true;
+      $('#snsMic').classList.add('on');
+      toast('🎙️ 말씀하시면 바로 글자로 입력됩니다');
+    });
 
     /* 📹 무설치 1초 자체 화상·카메라 엔진 */
     var localStream = null;
