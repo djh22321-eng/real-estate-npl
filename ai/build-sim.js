@@ -358,7 +358,7 @@
         ['월 매출(추정) ', '좌석 ' + seats + '석 × 회전 ' + turn + '회 × ' + won(ticket) + '원 × ' + days + '일', sales],
         ['재료비(32%)', '원두·식자재·포장', -food],
         ['인건비', '직원 ' + Math.round(staff / 2300000) + '명 기준', -staff],
-        ['임차료', rentIn ? '직접 입력값' : '면적 × 3.5만원/㎡ 추정', -rent],
+        ['임차료', rentIn ? '직접 입력값' : '면적 × 2.8만원/㎡ 추정', -rent],
         ['관리·공과·마케팅(8%)', '전기·수도·카드수수료·홍보', -etc]
       ];
       out.note = '좌석·회전(1일 2.5회)·객단가(7,000원)·재료비(32%)는 카페 업계 평균을 쓴 가정값입니다. 상권과 요일에 따라 크게 달라지니 실제 조건으로 바꿔 보세요.'
@@ -553,8 +553,9 @@
     var room = (ROOMS.filter(function (x) { return x.id === rm; })[0] || ROOMS[1]).name;
     var scale = money === 'low' ? 0.45 : (money === 'high' ? 1.6 : 1);
     var mats = (MATERIALS[st] || MATERIALS.modern);
-    var areaGuess = money === 'low' ? 8 : (money === 'high' ? 25 : 14);
-    var matCost = Math.round((st === 'luxury' ? 180 : st === 'cafe' ? 150 : 110) * areaGuess * scale * 10000);
+    var areaGuess = money === 'low' ? 6 : (money === 'high' ? 28 : 14);
+    var rateSqm = st === 'luxury' ? 450000 : (st === 'cafe' ? 350000 : (st === 'minimal' ? 220000 : 180000));
+    var matCost = Math.round(rateSqm * areaGuess);
 
     var h = '';
     h += '<div class="bs-before">'
@@ -570,7 +571,7 @@
       + GUIDE.map(function (g) { return '<li><b>' + esc(g[0]) + '</b> — ' + esc(g[1]) + '</li>'; }).join('')
       + '</ul></div>';
 
-    h += '<div class="bs-mats"><b>🧱 자재·시공 가이드 (약 ' + eok(matCost) + '원 규모 · ' + esc(style.name) + ')</b>'
+    h += '<div class="bs-mats"><b>🧱 자재·시공 가이드 (약 ' + eok(matCost) + '원 규모 · ' + esc(areaGuess) + '㎡ 기준 · ' + esc(style.name) + ')</b>'
       + '<table class="bs-table"><tbody>'
       + mats.map(function (m) {
         return '<tr><th>' + esc(m[0]) + '</th><td class="d">' + esc(m[1]) + '</td><td class="n">' + esc(m[2]) + '</td></tr>';
@@ -591,8 +592,8 @@
       var prompt = style.name + ' 스타일 ' + room + ' 인테리어, ' + style.desc
         + ' 한국 아파트 실내, 자연광, 실제 사진 같은 질감, 가구 배치 포함, 화려한 장식 없이 정돈된 구도';
       jpost('/ai/gen-image', { prompt: prompt, size: '1024x1024' }).then(function (r) {
-        if (r && r.ok && (r.image || r.b64 || r.data)) {
-          var src = r.image || r.b64 || r.data;
+        if (r && r.ok && (r.dataUrl || r.image || r.b64 || r.data)) {
+          var src = r.dataUrl || r.image || r.b64 || r.data;
           if (src.indexOf('data:') !== 0) src = 'data:image/png;base64,' + src;
           S.after = src;
           $('#bsAiState').textContent = '';
@@ -603,7 +604,7 @@
           if (host) host.appendChild(box);
           toast('AI 참고 이미지를 만들었습니다');
         } else {
-          $('#bsAiState').textContent = (r && r.message) ? r.message : '지금은 그림을 만들 수 없습니다. (스타일 팔레트와 자재 가이드를 쓰세요)';
+          $('#bsAiState').textContent = (r && (r.message || r.error)) ? (r.message || ('그림 엔진 응답: ' + r.error)) : '지금은 그림을 만들 수 없습니다. (스타일 팔레트와 자재 가이드를 쓰세요)';
         }
       }).catch(function () {
         $('#bsAiState').textContent = '그림 생성 실패 — 스타일 팔레트·자재 가이드는 그대로 쓰실 수 있습니다.';
