@@ -247,9 +247,9 @@
   function logoMarkUrl() {
     var l = '';
     try { l = document.body.getAttribute('data-logo') || ''; } catch (e) { l = ''; }
-    if (l === 'dark') return '/ai/logo-mark-dark.png?v=20261215leaf';
-    if (l === 'badge') return '/ai/icon-192.png?v=20261215leaficon';
-    return '/ai/logo-mark-white.png?v=20261215leaf';
+    if (l === 'dark') return '/ai/logo-mark-dark.png?v=20261216tm';
+    if (l === 'badge') return '/ai/logo-llano-one.png?v=20261216tm';
+    return '/ai/logo-llano-one.png?v=20261216tm';
   }
   function renderWelcome() {
     var w = el('div', 'welcome');
@@ -2337,8 +2337,8 @@
     if (!im) return;
     var l = '';
     try { l = document.body.getAttribute('data-logo') || ''; } catch (e) { l = ''; }
-    im.src = l === 'dark' ? '/ai/icon-mobius-dark.png?v=20261215leaf'
-      : (l === 'badge' ? '/ai/icon-192.png?v=20261215leaficon' : '/ai/icon-mobius-white.png?v=20261215leaficon');
+    im.src = l === 'dark' ? '/ai/icon-mobius-dark.png?v=20261216tm'
+      : (l === 'badge' ? '/ai/icon-llano-one.png?v=20261216tm' : '/ai/icon-mobius-white.png?v=20261216tm');
   }
   /* 📲 QR 스캔(?install=1) → 설치 창 자동 오픈 + 원클릭 설치 버튼 */
   function instOneClick(on) {
@@ -2420,7 +2420,7 @@
 
   /* ── 시작 ────────────────────────────────────────────── */
   $('#memoCount').textContent = S.memo.length;
-  if (window.innerWidth < 560) inputEl.placeholder = '무엇이든 시켜 주세요';
+  /* 2026-12-16 — 폰(≤560px) 안내문구는 i18n27.js 가 data-ph-short 로 짧게 바꿉니다(27개국 번역 유지) */
   updateWho();
   renderThread();
   if (S.thread.length && !S.chapters.length) saveCurrentChapter();
@@ -2892,8 +2892,8 @@
         var wl = document.querySelector('.welcome .hero-logo img');
         if (wl) wl.src = logoMarkUrl();
         var ii = $('#instAppIcon');
-        if (ii) ii.src = (eff === 'dark' ? '/ai/icon-mobius-dark.png?v=20261215leaf'
-          : (eff === 'badge' ? '/ai/icon-192.png?v=20261215leaficon' : '/ai/icon-mobius-white.png?v=20261215leaficon'));
+        if (ii) ii.src = (eff === 'dark' ? '/ai/icon-mobius-dark.png?v=20261216tm'
+          : (eff === 'badge' ? '/ai/icon-llano-one.png?v=20261216tm' : '/ai/icon-mobius-white.png?v=20261216tm'));
       } catch (e0) {}
     }
     $$('#logoGrid button').forEach(function (b) {
@@ -3977,6 +3977,12 @@
       var sr = JSON.parse(localStorage.getItem(SNS_LS) || 'null');
       if (Array.isArray(sr) && sr.length) snsRooms = sr;
     } catch (e) {}
+    /* 2026-12-16 — 시험용으로 만들어진 방(e2e-·dbg-·test-·tmp-·prunetest)은 화면에서 걸러 냅니다 */
+    function isTestRoomId(rid) {
+      return /^(e2e[-_]|dbg[-_]|test[-_]|tmp[-_]|prunetest|debug[-_])/i.test(String(rid || ''));
+    }
+    try { snsRooms = snsRooms.filter(function (r) { return r && r.id && !isTestRoomId(r.id); }); } catch (e) {}
+    if (!snsRooms.length) snsRooms = DEFAULT_ROOMS;
     var friends = [];
     try {
       var fr = JSON.parse(localStorage.getItem(FRIENDS_LS) || 'null');
@@ -4038,7 +4044,7 @@
       if (!Array.isArray(list) || !list.length) return;
       list.forEach(function (sr) {
         var id = String(sr.id || '');
-        if (!id) return;
+        if (!id || isTestRoomId(id)) return;
         var cur = snsRooms.filter(function (r) { return r.id === id; })[0];
         if (cur) {
           cur.title = sr.title || cur.title;
@@ -4054,7 +4060,7 @@
     function shareSyncRooms(list) {
       if (!Array.isArray(list) || !list.length) return;
       var ids = {}, order = {};
-      list.forEach(function (r, i) { if (r && r.id) { ids[String(r.id)] = true; order[String(r.id)] = i; } });
+      list.forEach(function (r, i) { if (r && r.id && !isTestRoomId(r.id)) { ids[String(r.id)] = true; order[String(r.id)] = i; } });
       var before = snsRooms.length;
       snsRooms = snsRooms.filter(function (r) { return ids[String(r.id)]; });
       list.forEach(function (sr) {

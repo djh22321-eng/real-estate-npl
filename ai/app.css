@@ -1812,3 +1812,201 @@ body[data-rail-theme="vivid"] .rail .rail-foot{color:#111111!important}
     background-position:center 68%!important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   🏷️ 2026-12-16 — LLANO One 공식 상표 로고 · 골드 Global Open Talk 배지
+   · 바탕색(테마) 7종(prairie·vivid·meadow·sky·white·bloom·dark) 어디서나
+     로고·툴 버튼·제목·이름표·배지가 뚜렷한 대비를 이루도록 자동 적용
+     (사용자가 색을 따로 만지지 않아도 되게 — 이 블록이 마지막에 옵니다)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 공식 상표 견본 로고(원형 나뭇잎 L + LLANO One) ───────────────── */
+body,
+body[data-logo="white"],
+body[data-logo="dark"],
+body[data-logo="badge"]{--llano-logo:url('/ai/logo-llano-one.png?v=20261216tm')}
+.brand-mark{
+  width:clamp(44px,3.4vw,54px)!important;height:clamp(44px,3.4vw,54px)!important;
+  border-radius:14px!important;background-color:#fff!important;
+  background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+  box-shadow:0 6px 16px -10px rgba(8,74,52,.65)!important;
+}
+.top-logo{
+  width:clamp(30px,2.4vw,40px)!important;height:clamp(30px,2.4vw,40px)!important;border-radius:11px!important;
+  background-color:#fff!important;background-size:contain!important;
+  background-position:center!important;background-repeat:no-repeat!important;
+}
+/* 환영 화면 메인 로고 — 공식 로고 안의 'LLANO One' 글씨까지 읽히는 크기 */
+.welcome .hero-logo{
+  width:clamp(104px,14vw,138px)!important;height:clamp(104px,14vw,138px)!important;
+  border-radius:30px!important;padding:9px!important;background:#fff!important;
+}
+
+/* ── ② 상단 'Global Open Talk' 배지 — 딥다크 에메랄드 + 골드 테두리·골드 글씨 ── */
+.top-badge,
+body .top-badge,
+body[data-theme] .top-badge,
+body[data-sns-theme] .top-badge,
+body[data-rail-theme] .top-badge,
+body[data-theme="dark"] .top-badge,
+body[data-sns-theme="dark"] .top-badge{
+  background:linear-gradient(180deg,#0B2A20 0%,#030F0A 100%)!important;
+  color:#F0D08E!important;-webkit-text-fill-color:#F0D08E!important;
+  border:1px solid rgba(212,175,85,.9)!important;
+  box-shadow:0 1px 4px rgba(3,15,10,.45),inset 0 1px 0 rgba(240,208,142,.22)!important;
+  font-weight:900!important;letter-spacing:.2px!important;
+  text-shadow:0 0 6px rgba(240,208,142,.28)!important;
+}
+
+/* ── ③ 입력창 안내문구가 알약 밖으로 넘치지 않게 (폰 ≤560px) ──────────── */
+@media (max-width:560px){
+  .composer textarea{padding:9px 13px!important;font-size:14px!important}
+  .composer textarea::placeholder{
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+}
+
+/* ── ④ SNS 톡 이름표('LLANO · 방금') — 사진 배경에서도 흰 알약 칩으로 선명하게 ── */
+.sns-msg small,
+body .sns-msg small,
+body[data-theme] .sns-msg small,
+body[data-sns-theme] .sns-msg small,
+body[data-sns-theme="vivid"] .sns-msg small,
+body[data-sns-theme="prairie"] .sns-msg small{
+  display:inline-block!important;
+  background:rgba(255,255,255,.92)!important;
+  color:#111111!important;-webkit-text-fill-color:#111111!important;
+  font-weight:800!important;font-size:10.5px!important;
+  padding:2px 9px!important;border-radius:99px!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.16)!important;
+}
+
+/* ── ⑤ 어두운 바탕(다크)에서 환영 글씨가 묻히지 않게 ─────────────────── */
+body[data-theme="dark"] .welcome .hero-slogan,
+body[data-sns-theme="dark"] .welcome .hero-slogan{
+  color:#ecfff7!important;-webkit-text-fill-color:#ecfff7!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.8),0 2px 10px rgba(0,0,0,.55)!important;
+}
+body[data-theme="dark"] .welcome .hero-brand,
+body[data-sns-theme="dark"] .welcome .hero-brand{
+  color:#a7f3d0!important;-webkit-text-fill-color:#a7f3d0!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.75)!important;
+}
+body[data-theme="dark"] .hero-note,
+body[data-sns-theme="dark"] .hero-note{
+  color:#e2f7ee!important;background:rgba(9,30,24,.62)!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+}
+body[data-theme="dark"] .hero-slim{background:rgba(14,42,34,.92)!important;border-color:rgba(255,255,255,.16)!important}
+body[data-theme="dark"] .hero-slim b{color:#ecfff7!important}
+
+/* ── ⑥ 좌측 메뉴판 — 고른 바탕색이 실제로 적용되고 툴이 묻히지 않게 ───── */
+/* 라이트 계열 6종: 흰 카드 + 진한 글씨 */
+body[data-rail-theme="white"] .rail{background:#ffffff!important;border-right-color:#e2e8f0!important;color:#111111!important}
+body[data-rail-theme="meadow"] .rail{background:#eef9f3!important;border-right-color:#cbe9d8!important;color:#111111!important}
+body[data-rail-theme="sky"] .rail{background:#eff6ff!important;border-right-color:#bfdbfe!important;color:#111111!important}
+body[data-rail-theme="bloom"] .rail{background:#fff1f2!important;border-right-color:#fecdd3!important;color:#111111!important}
+body[data-rail-theme="prairie"] .rail{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.90)),url('/ai/bg-prairie.jpg?v=20261215mongolia')!important;
+  background-size:cover!important;background-position:center 62%!important;background-repeat:no-repeat!important;
+  border-right-color:rgba(17,17,17,.12)!important;color:#111111!important;
+}
+body[data-rail-theme="vivid"] .rail{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.88)),url('/ai/bg-prairie-vivid.jpg?v=20261215vivid')!important;
+  background-size:cover!important;background-position:center 54%!important;background-repeat:no-repeat!important;
+  border-right-color:rgba(17,17,17,.12)!important;color:#111111!important;
+}
+body[data-rail-theme="white"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a),
+body[data-rail-theme="meadow"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a),
+body[data-rail-theme="sky"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a),
+body[data-rail-theme="bloom"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a),
+body[data-rail-theme="prairie"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a),
+body[data-rail-theme="vivid"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a){
+  background:rgba(255,255,255,.93)!important;
+  border-color:rgba(17,17,17,.14)!important;
+  color:#111111!important;-webkit-text-fill-color:#111111!important;
+}
+body[data-rail-theme="white"] .rail :is(.tool b,.cust-btn,.theme-btn,.lang-toggle,.chap-btn),
+body[data-rail-theme="meadow"] .rail :is(.tool b,.cust-btn,.theme-btn,.lang-toggle,.chap-btn),
+body[data-rail-theme="sky"] .rail :is(.tool b,.cust-btn,.theme-btn,.lang-toggle,.chap-btn),
+body[data-rail-theme="bloom"] .rail :is(.tool b,.cust-btn,.theme-btn,.lang-toggle,.chap-btn),
+body[data-rail-theme="prairie"] .rail :is(.tool b,.cust-btn,.theme-btn,.lang-toggle,.chap-btn),
+body[data-rail-theme="vivid"] .rail :is(.tool b,.cust-btn,.theme-btn,.lang-toggle,.chap-btn){
+  color:#0b2b22!important;-webkit-text-fill-color:#0b2b22!important;font-weight:800!important;
+}
+body[data-rail-theme="white"] .rail .tool i,
+body[data-rail-theme="meadow"] .rail .tool i,
+body[data-rail-theme="sky"] .rail .tool i,
+body[data-rail-theme="bloom"] .rail .tool i,
+body[data-rail-theme="prairie"] .rail .tool i,
+body[data-rail-theme="vivid"] .rail .tool i{color:#0f766e!important;-webkit-text-fill-color:#0f766e!important;font-weight:700!important}
+body[data-rail-theme="white"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a),
+body[data-rail-theme="meadow"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a),
+body[data-rail-theme="sky"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a),
+body[data-rail-theme="bloom"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a),
+body[data-rail-theme="prairie"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a),
+body[data-rail-theme="vivid"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a){
+  color:#111111!important;-webkit-text-fill-color:#111111!important;
+}
+/* 다크 계열: 어두운 판 + 밝은 글씨(검정 글씨가 남지 않게) */
+body[data-rail-theme="dark"] .rail,
+body[data-rail-theme="night"] .rail{background:#0f172a!important;border-right-color:#1e293b!important;color:#f1f5f9!important}
+body[data-rail-theme="dark"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a),
+body[data-rail-theme="night"] .rail :is(.tool,.cust-btn,.theme-btn,.lang-toggle,.chap-btn,.rail-sites a){
+  background:#1e293b!important;border-color:#334155!important;
+  color:#f1f5f9!important;-webkit-text-fill-color:#f1f5f9!important;
+}
+body[data-rail-theme="dark"] .rail .tool b,
+body[data-rail-theme="night"] .rail .tool b{color:#f8fafc!important;-webkit-text-fill-color:#f8fafc!important}
+body[data-rail-theme="dark"] .rail .tool i,
+body[data-rail-theme="night"] .rail .tool i{color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important}
+body[data-rail-theme="dark"] .rail .tool span,
+body[data-rail-theme="night"] .rail .tool span{background:linear-gradient(135deg,#0f5f47,#0a3d2e)!important;color:#c9ffe8!important}
+body[data-rail-theme="dark"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a),
+body[data-rail-theme="night"] .rail :is(.brand-txt b,.brand-txt i,.brand-sub,.rail-link,.rail-foot,.chap-hd,.rail-sites a){
+  color:#e2e8f0!important;-webkit-text-fill-color:#e2e8f0!important;
+}
+body[data-rail-theme="dark"] .rail .brand-mark,
+body[data-rail-theme="night"] .rail .brand-mark{background-color:#fff!important}
+
+/* ── ⑦ 환영 화면 글씨 — 사진·색·다크 어느 바탕에서도 자동으로 또렷하게 ────── */
+body .welcome .hero-slogan,
+body[data-theme] .welcome .hero-slogan,
+body[data-sns-theme] .welcome .hero-slogan{
+  background:rgba(255,255,255,.88)!important;
+  color:#063b2b!important;-webkit-text-fill-color:#063b2b!important;
+  padding:5px 15px!important;border-radius:99px!important;border:1px solid rgba(255,255,255,.7)!important;
+  box-shadow:0 3px 12px -4px rgba(3,30,22,.35)!important;
+  text-shadow:none!important;
+}
+body .welcome .hero-brand,
+body[data-theme] .welcome .hero-brand,
+body[data-sns-theme] .welcome .hero-brand{
+  background:rgba(255,255,255,.82)!important;
+  color:#0f6b4f!important;-webkit-text-fill-color:#0f6b4f!important;
+  padding:2px 10px!important;border-radius:99px!important;
+  text-shadow:none!important;letter-spacing:.1em!important;
+}
+body[data-theme="dark"] .welcome .hero-slogan,
+body[data-sns-theme="dark"] .welcome .hero-slogan{
+  background:rgba(4,20,15,.78)!important;
+  color:#ecfff7!important;-webkit-text-fill-color:#ecfff7!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.5)!important;
+}
+body[data-theme="dark"] .welcome .hero-brand,
+body[data-sns-theme="dark"] .welcome .hero-brand{
+  background:rgba(4,20,15,.7)!important;
+  color:#a7f3d0!important;-webkit-text-fill-color:#a7f3d0!important;
+}
+/* 아래 안내문(작은 글씨)도 다크에서 묻히지 않게 */
+body[data-theme="dark"] .composer-wrap .fine,
+body[data-sns-theme="dark"] .composer-wrap .fine,
+body[data-theme="dark"] .sns-form .fine{color:#d7e7e0!important}
+/* 사진 바탕 메뉴판 — 사진이 조금 더 보이면서 카드는 그대로 선명하게 */
+body[data-rail-theme="prairie"] .rail{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.84)),url('/ai/bg-prairie.jpg?v=20261215mongolia')!important;
+}
+body[data-rail-theme="vivid"] .rail{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.82)),url('/ai/bg-prairie-vivid.jpg?v=20261215vivid')!important;
+}

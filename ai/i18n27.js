@@ -78,6 +78,12 @@ function apply(root) {
     attrs.forEach(function (a) {
       if (!el.hasAttribute(a)) return;
       if (el.__koAttr[a] == null) el.__koAttr[a] = el.getAttribute(a);
+      /* 2026-12-16 — 폰(≤560px)에서는 입력창 안내문구를 data-ph-short 의 짧은 문구로
+         (긴 예시 문구가 둥근 알약 밖으로 넘쳐 잘리는 현상 방지 · 27개국 번역 유지) */
+      if (a === 'placeholder' && el.hasAttribute('data-ph-short') && narrowPh()) {
+        el.setAttribute(a, t(el.getAttribute('data-ph-short')));
+        return;
+      }
       el.setAttribute(a, t(el.__koAttr[a]));
     });
   });
@@ -89,6 +95,28 @@ function apply(root) {
 }
 
 var listeners = [];
+/* 2026-12-16 — 화면 폭에 따라 안내문구를 다시 맞춤(폰↔PC 회전·창 크기 변경) */
+function narrowPh() {
+  try { return (window.innerWidth || document.documentElement.clientWidth || 999) <= 560; } catch (e) { return false; }
+}
+function refitPlaceholders() {
+  if (!document.querySelectorAll) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ph-short]'), function (el) {
+    if (!el.__koAttr || el.__koAttr.placeholder == null) return;
+    var long = el.__koAttr.placeholder;
+    var short = el.getAttribute('data-ph-short');
+    el.setAttribute('placeholder', t(narrowPh() ? short : long));
+  });
+}
+try {
+  var _phTimer = null;
+  window.addEventListener('resize', function () {
+    if (_phTimer) return;
+    _phTimer = setTimeout(function () { _phTimer = null; refitPlaceholders(); }, 160);
+  });
+  window.addEventListener('orientationchange', function () { setTimeout(refitPlaceholders, 260); });
+} catch (e) {}
+
 function setLang(code, opts) {
   if (!isLang(code)) code = 'ko';
   cur = code;
