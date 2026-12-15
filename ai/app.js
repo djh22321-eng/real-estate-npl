@@ -2327,5 +2327,134 @@
     var savedLang = 'ko';
     try { savedLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
     applyLang(savedLang);
+
+    /* 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) & 카카오톡식 친구 초대·가입·대화 */
+    var SNS_LS = 'llano.sns.rooms.v1';
+    var FRIENDS_LS = 'llano.sns.friends.v1';
+    var DEFAULT_ROOMS = [
+      { id: 'global', title: '🌏 글로벌 오픈톡', sub: '전 세계 LLANO 친구들과 실시간 대화', msgs: [
+        { who: 'LLANO', me: false, text: '환영합니다! 여기서 친구와 카톡처럼 대화하고 📹 통화 버튼으로 바로 화상회의를 열 수 있어요.', at: '방금' }
+      ]},
+      { id: 'invest', title: '📈 투자·부동산 톡', sub: '실시간 종목·경매 정보 공유방', msgs: [
+        { who: '라노 투자팀', me: false, text: '오늘 급등 코인·부동산 관심 물건을 자유롭게 나눠 보세요!', at: '방금' }
+      ]},
+      { id: 'saju', title: '🔮 사주·운세 소통방', sub: '오늘의 일진·궁합 이야기방', msgs: [
+        { who: '명운사주', me: false, text: '오늘 내 운세 보고 궁금한 점 편하게 이야기 나눠요 ✨', at: '방금' }
+      ]}
+    ];
+    var snsRooms = DEFAULT_ROOMS;
+    try {
+      var sr = JSON.parse(localStorage.getItem(SNS_LS) || 'null');
+      if (Array.isArray(sr) && sr.length) snsRooms = sr;
+    } catch (e) {}
+    var friends = [];
+    try {
+      var fr = JSON.parse(localStorage.getItem(FRIENDS_LS) || 'null');
+      if (Array.isArray(fr)) friends = fr;
+    } catch (e) {}
+    var activeRoomId = snsRooms[0].id;
+    try {
+      var sp = new URLSearchParams(location.search);
+      var inv = sp.get('invite');
+      var rParam = sp.get('room');
+      if (inv && friends.indexOf(inv) < 0) {
+        friends.push(inv);
+        try { localStorage.setItem(FRIENDS_LS, JSON.stringify(friends)); } catch (e) {}
+      }
+      if (rParam) {
+        var found = snsRooms.find(function (r) { return r.id === rParam; });
+        if (!found) {
+          snsRooms.push({ id: rParam, title: '💬 ' + (inv ? inv + '님과 톡' : rParam), sub: '친구 초대 대화방', msgs: [{ who: 'LLANO', me: false, text: (inv ? inv + '님이 초대한 대화방에 입장했어요!' : '친구 대화방에 입장했어요!'), at: '방금' }] });
+        }
+        activeRoomId = rParam;
+      }
+    } catch (e) {}
+
+    function saveSns() { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {} }
+    function renderSns() {
+      var roomsEl = $('#snsRooms'); if (!roomsEl) return;
+      var newBtn = $('#snsNewRoom');
+      roomsEl.innerHTML = '';
+      snsRooms.forEach(function (r) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = r.title;
+        if (r.id === activeRoomId) b.className = 'on';
+        b.addEventListener('click', function () { activeRoomId = r.id; renderSns(); });
+        roomsEl.appendChild(b);
+      });
+      if (newBtn) roomsEl.appendChild(newBtn);
+
+      var cur = snsRooms.find(function (r) { return r.id === activeRoomId; }) || snsRooms[0];
+      if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = cur.title;
+      if ($('#snsRoomSub')) $('#snsRoomSub').textContent = cur.sub + (friends.length ? ' · 친구 ' + friends.length + '명' : '');
+      var box = $('#snsMsgs'); if (!box) return;
+      box.innerHTML = '';
+      (cur.msgs || []).forEach(function (m) {
+        var d = document.createElement('div');
+        d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
+        d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + esc(m.text) + '</div>';
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function switchMode(mode) {
+      $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
+      var comp = document.querySelector('.composer-wrap');
+      if (mode === 'call') {
+        openCallSheet();
+        switchMode('sns');
+        return;
+      }
+      if (mode === 'sns') {
+        threadEl.hidden = true;
+        if (comp) comp.hidden = true;
+        if ($('#snsView')) $('#snsView').hidden = false;
+        renderSns();
+      } else {
+        threadEl.hidden = false;
+        if (comp) comp.hidden = false;
+        if ($('#snsView')) $('#snsView').hidden = true;
+      }
+    }
+    $$('#modeTabs button').forEach(function (b) {
+      b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
+    });
+    if ($('#snsNewRoom')) $('#snsNewRoom').addEventListener('click', function () {
+      var name = prompt('새 친구방 이름을 입력하세요 (예: 우리 가족방)');
+      if (!name || !name.trim()) return;
+      var id = 'room-' + Date.now().toString(36);
+      snsRooms.push({ id: id, title: '💬 ' + name.trim(), sub: '내 친구·팀 대화방', msgs: [{ who: 'LLANO', me: false, text: '새 대화방이 열렸어요! 상단 [🔗 초대] 버튼으로 친구를 가입·초대하세요.', at: '방금' }] });
+      activeRoomId = id; saveSns(); renderSns();
+    });
+    if ($('#snsForm')) $('#snsForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('#snsInput');
+      var txt = (inp.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      var cur = snsRooms.find(function (r) { return r.id === activeRoomId; }) || snsRooms[0];
+      var nick = (S.profile && S.profile.nick) ? S.profile.nick : '나';
+      cur.msgs.push({ who: nick, me: true, text: txt, at: nowHM() });
+      saveSns(); renderSns();
+    });
+    if ($('#snsInviteBtn')) $('#snsInviteBtn').addEventListener('click', function () {
+      var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
+      var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId);
+      if (navigator.share) {
+        navigator.share({ title: 'LLANO 친구 초대', text: nick + '님이 LLANO SNS 대화방에 초대했어요!', url: u }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(u).then(function () { toast('친구 가입·대화방 초대 링크를 복사했어요!'); });
+      }
+    });
+    if ($('#snsCallBtn')) $('#snsCallBtn').addEventListener('click', function () {
+      $('#callRoomName').value = activeRoomId;
+      openCallSheet();
+    });
+    try {
+      var sp0 = new URLSearchParams(location.search);
+      if (sp0.get('room') || sp0.get('invite')) switchMode('sns');
+    } catch (e) {}
   })();
 })();
