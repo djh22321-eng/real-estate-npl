@@ -2365,16 +2365,21 @@
 
     var localStream = null;
     function getRoomUrl() {
-      var rn = ($('#callRoomName').value || '').trim() || ('dh-' + Math.random().toString(36).slice(2, 7));
+      var rn = ($('#callRoomName').value || '').trim() || ('llano-' + Math.random().toString(36).slice(2, 7));
       if (!$('#callRoomName').value.trim()) $('#callRoomName').value = rn;
-      return 'https://meet.jit.si/DH_AI_' + encodeURIComponent(rn.replace(/\s+/g, '-'));
+      return location.origin + '/ai/?call=' + encodeURIComponent(rn.replace(/\s+/g, '-'));
     }
     function openCallSheet() {
-      if (!$('#callRoomName').value.trim()) {
-        var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'DH';
-        $('#callRoomName').value = nick + '-' + Math.floor(100 + Math.random() * 900);
+      var rn = ($('#callRoomName') && $('#callRoomName').value.trim()) || '';
+      if (!rn) {
+        var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO';
+        rn = nick + '-' + Math.floor(100 + Math.random() * 900);
+        if ($('#callRoomName')) $('#callRoomName').value = rn;
       }
-      $('#sheetCall').hidden = false;
+      if ($('#callRoomInput') && !$('#callRoomInput').value.trim()) $('#callRoomInput').value = rn;
+      if ($('#sheetCall')) $('#sheetCall').hidden = true;
+      if (typeof switchMode === 'function') { switchMode('call'); return; }
+      if ($('#sheetCall')) $('#sheetCall').hidden = false;
     }
     function stopLocalCam() {
       if (localStream) {
@@ -2406,10 +2411,11 @@
       } else { prompt('초대 링크:', u); }
     });
     if ($('#callOpenBtn')) $('#callOpenBtn').addEventListener('click', function () {
-      var u = getRoomUrl();
+      var rn = ($('#callRoomName') && $('#callRoomName').value.trim()) || '';
+      if (rn && $('#callRoomInput')) $('#callRoomInput').value = rn;
       stopLocalCam();
       $('#sheetCall').hidden = true;
-      window.open(u, '_blank', 'noopener');
+      if (typeof switchMode === 'function') switchMode('call');
     });
 
     function openPassSheet() { $('#sheetPass').hidden = false; }
@@ -3733,21 +3739,22 @@
       n.className = 'sns-net' + (off ? ' off' : '');
       if (off) cnFallbackBtn();
     }
-    /* 서버·네트워크 때문에 화면이 붙지 않을 때 — 같은 방 이름의 예비 화상(설치 없이)을 한 번에 엽니다. */
+    /* 서버·네트워크 때문에 화면이 붙지 않을 때 — 외부 앱 이동 없이 현재 방 초대 링크 복사 */
     function cnFallbackBtn() {
       try {
         if (!NETCALL.room) return;
         var host = $('#callNetState');
         if (!host || !host.parentNode || $('#cnFallback')) return;
-        var a = document.createElement('a');
-        a.id = 'cnFallback';
-        a.className = 'sns-act';
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.textContent = '🔗 예비 화상 열기';
-        a.href = 'https://meet.jit.si/DH_AI_' + encodeURIComponent(String(NETCALL.room).replace(/\s+/g, '-'));
-        a.title = '이 통신망에서 화면이 연결되지 않을 때 쓰는 예비 화상방입니다(설치 없음)';
-        host.parentNode.appendChild(a);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.id = 'cnFallback';
+        b.className = 'sns-act';
+        b.textContent = '🔗 방 초대 링크 복사';
+        b.addEventListener('click', function () {
+          var u = location.origin + '/ai/?call=' + encodeURIComponent(String(NETCALL.room).replace(/\s+/g, '-'));
+          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('화상방 초대 링크를 복사했어요!'); });
+        });
+        host.parentNode.appendChild(b);
       } catch (e) { }
     }
     function cnIceWait(pc, ms) {
