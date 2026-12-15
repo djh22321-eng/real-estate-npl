@@ -2081,4 +2081,233 @@
   $('#profSave').addEventListener('click', function () {
     if (runShortcut._pending) { runShortcut._pending = false; setTimeout(runShortcut, 600); }
   });
+
+  /* ── 💎 2026-12-15 DH 글로벌 AI SNS 통합 확장 (맞춤 숨김/표시 · 영상통화 · 통합검색 · 수익/분양 · 4개국어) ── */
+  (function initDHGlobal() {
+    var DH_LS_TOOLS = 'dh.tools.v1';
+    var DH_LS_LANG  = 'dh.lang.v1';
+    var ALL_TOOLS = [
+      { id: 'search',  icon: '🔍', name: 'AI 통합 검색',      sub: '무엇이든 일목요연 정리' },
+      { id: 'callsns', icon: '📹', name: '영상·음성통화 SNS', sub: '카톡처럼 친구와 바로 통화' },
+      { id: 'saju',    icon: '🔮', name: '사주·운세',        sub: '오늘운·원국·대운' },
+      { id: 'estate',  icon: '🏠', name: '부동산 진단',      sub: '시세·권리분석' },
+      { id: 'invest',  icon: '📈', name: '코인·주식',        sub: '상승확률 % · 타점' },
+      { id: 'market',  icon: '🛒', name: '라노마켓 쇼핑',    sub: '추천 상품 · 공식몰' },
+      { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',    sub: '27개국 · 사업도구' },
+      { id: 'video',   icon: '🎬', name: '영상 제작',        sub: '쇼츠·스토리보드' },
+      { id: 'music',   icon: '🎵', name: '노래 제작',        sub: '가사·멜로디' },
+      { id: 'make',    icon: '✨', name: '무엇이든 제작',    sub: '홈페이지·이미지·음성' }
+    ];
+    var PRESETS = {
+      all:      ['search','callsns','saju','estate','invest','market','atomy','video','music','make'],
+      personal: ['search','callsns','saju','market','video','music'],
+      invest:   ['search','estate','invest','callsns'],
+      biz:      ['search','callsns','atomy','market','video','make']
+    };
+    var I18N = {
+      ko: { newChat: '＋ 새 대화', cust: '🎛️ 내 툴 맞춤 (숨김/표시)', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: 'DH 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
+      en: { newChat: '＋ New Chat', cust: '🎛️ Customize Tools', ph: 'Ask DH anything (Search, Fortune, Real Estate, Call, Shop...)', sub: '24/7 Global AI · Online', pass: 'DH Pass · Invite', b2b: 'Team & Business AI' },
+      ja: { newChat: '＋ 新しい会話', cust: '🎛️ ツール表示設定', ph: '何でも聞いてください (検索・四柱・不動産・通話・ショッピング)', sub: '24時間グローバルAI · オンライン', pass: 'DHパス · 友達招待', b2b: '企業・団体専用AI導入' },
+      zh: { newChat: '＋ 新对话', cust: '🎛️ 自定义工具显示', ph: '问我任何事 (搜索・运势・房产・视频通话・购物)', sub: '24小时全球AI · 在线', pass: 'DH通行证 · 邀请好友', b2b: '企业与团队定制AI' }
+    };
+
+    var enabledMap = {};
+    try {
+      var saved = JSON.parse(localStorage.getItem(DH_LS_TOOLS) || 'null');
+      if (saved && typeof saved === 'object') enabledMap = saved;
+    } catch (e) {}
+    ALL_TOOLS.forEach(function (t) {
+      if (typeof enabledMap[t.id] !== 'boolean') enabledMap[t.id] = true;
+    });
+
+    function applyToolVisibility() {
+      $$('#toolList .tool').forEach(function (btn) {
+        var id = btn.getAttribute('data-tool');
+        btn.classList.toggle('dh-hidden', enabledMap[id] === false);
+      });
+    }
+    function saveTools() {
+      try { localStorage.setItem(DH_LS_TOOLS, JSON.stringify(enabledMap)); } catch (e) {}
+      applyToolVisibility();
+    }
+    function renderCustomizeSheet() {
+      var box = $('#custList');
+      if (!box) return;
+      box.innerHTML = '';
+      ALL_TOOLS.forEach(function (t) {
+        var on = enabledMap[t.id] !== false;
+        var row = document.createElement('div');
+        row.className = 'cust-row';
+        row.innerHTML = '<span>' + t.icon + '</span><div><b>' + t.name + '</b><i>' + t.sub + '</i></div>';
+        var tg = document.createElement('button');
+        tg.type = 'button';
+        tg.className = 'cust-toggle' + (on ? '' : ' off');
+        tg.textContent = on ? '👁️ 표시' : '숨김';
+        tg.addEventListener('click', function () {
+          enabledMap[t.id] = !(enabledMap[t.id] !== false);
+          saveTools();
+          renderCustomizeSheet();
+        });
+        row.appendChild(tg);
+        box.appendChild(row);
+      });
+    }
+    function openCustomize() { renderCustomizeSheet(); $('#sheetCustomize').hidden = false; }
+
+    var btnCust = $('#btnCustomize');
+    if (btnCust) btnCust.addEventListener('click', function () { closeRail(); openCustomize(); });
+    var btnCustDone = $('#custDone');
+    if (btnCustDone) btnCustDone.addEventListener('click', function () { $('#sheetCustomize').hidden = true; toast('맞춤 툴 설정이 저장됐어요'); });
+    $$('#presetRow button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var list = PRESETS[b.getAttribute('data-preset')] || PRESETS.all;
+        ALL_TOOLS.forEach(function (t) { enabledMap[t.id] = list.indexOf(t.id) >= 0; });
+        saveTools(); renderCustomizeSheet();
+        toast('용도별 맞춤 툴로 변경했어요');
+      });
+    });
+
+    $$('#toolList .tool').forEach(function (b) {
+      var t = b.getAttribute('data-tool');
+      if (t === 'search' || t === 'callsns' || t === 'market' || t === 'atomy') {
+        b.addEventListener('click', function () {
+          closeRail();
+          if (t === 'search') {
+            inputEl.value = '일목요연하게 찾아 줘: ';
+            inputEl.focus(); autoGrow();
+            toast('무엇이든 물어보시면 실시간 검색해 정리해 드려요');
+          } else if (t === 'callsns') {
+            openCallSheet();
+          } else if (t === 'market') {
+            if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+            var mm = {
+              role: 'ai',
+              text: '🛒 라노마켓 인기 상품 & 오행·생활 맞춤 추천을 도와드릴게요!\n· 직접 둘러보기: https://llanomarket.com\n· 필요한 물품 이름을 적어 주시면 바로 찾아드립니다.',
+              at: nowHM(),
+              chips: ['오행 맞춤 추천 상품', '캔들워머 추천해 줘', '선물용 가성비 상품']
+            };
+            pushMsg(mm); threadEl.appendChild(buildMsg(mm)); S.chips = mm.chips; renderQuickbar(); scrollBottom();
+          } else if (t === 'atomy') {
+            if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
+            var am = {
+              role: 'ai',
+              text: '🌐 애터미 글로벌 27개국 & AI 사업 도구를 열었습니다!\n· 전용 글로벌 허브: https://atomy-control.pages.dev/?view=ai\n· 원하시는 국가 가입 안내나 제품 상담도 여기서 바로 물어보세요.',
+              at: nowHM(),
+              chips: ['애터미 글로벌 27개국 가입 방법', '헤모힘 효능 요약', '사업 파트너 초대 멘트']
+            };
+            pushMsg(am); threadEl.appendChild(buildMsg(am)); S.chips = am.chips; renderQuickbar(); scrollBottom();
+          }
+        });
+      }
+    });
+
+    var localStream = null;
+    function getRoomUrl() {
+      var rn = ($('#callRoomName').value || '').trim() || ('dh-' + Math.random().toString(36).slice(2, 7));
+      if (!$('#callRoomName').value.trim()) $('#callRoomName').value = rn;
+      return 'https://meet.jit.si/DH_AI_' + encodeURIComponent(rn.replace(/\s+/g, '-'));
+    }
+    function openCallSheet() {
+      if (!$('#callRoomName').value.trim()) {
+        var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'DH';
+        $('#callRoomName').value = nick + '-' + Math.floor(100 + Math.random() * 900);
+      }
+      $('#sheetCall').hidden = false;
+    }
+    function stopLocalCam() {
+      if (localStream) {
+        try { localStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {}
+        localStream = null;
+      }
+      var v = $('#callLocalVideo'); if (v) v.srcObject = null;
+      var ph = $('#callPh'); if (ph) ph.hidden = false;
+    }
+    if ($('#btnTopCall')) $('#btnTopCall').addEventListener('click', openCallSheet);
+    if ($('#callClose')) $('#callClose').addEventListener('click', function () { stopLocalCam(); $('#sheetCall').hidden = true; });
+    if ($('#callCamBtn')) $('#callCamBtn').addEventListener('click', function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('브라우저에서 카메라 권한을 지원하지 않습니다'); return;
+      }
+      navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function (st) {
+        localStream = st;
+        var v = $('#callLocalVideo'); if (v) v.srcObject = st;
+        var ph = $('#callPh'); if (ph) ph.hidden = true;
+        toast('카메라·마이크가 켜졌습니다');
+      }).catch(function () {
+        toast('카메라·마이크 권한을 허용해 주세요');
+      });
+    });
+    if ($('#callCopyBtn')) $('#callCopyBtn').addEventListener('click', function () {
+      var u = getRoomUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(u).then(function () { toast('통화방 초대 링크를 복사했어요! 카톡으로 보내세요'); }).catch(function () { prompt('초대 링크:', u); });
+      } else { prompt('초대 링크:', u); }
+    });
+    if ($('#callOpenBtn')) $('#callOpenBtn').addEventListener('click', function () {
+      var u = getRoomUrl();
+      stopLocalCam();
+      $('#sheetCall').hidden = true;
+      window.open(u, '_blank', 'noopener');
+    });
+
+    function openPassSheet() { $('#sheetPass').hidden = false; }
+    if ($('#btnPass')) $('#btnPass').addEventListener('click', function () { closeRail(); openPassSheet(); });
+    if ($('#btnB2b'))  $('#btnB2b').addEventListener('click', function () { closeRail(); openPassSheet(); });
+    if ($('#passClose')) $('#passClose').addEventListener('click', function () { $('#sheetPass').hidden = true; });
+    if ($('#passShareBtn')) $('#passShareBtn').addEventListener('click', function () {
+      var enabled = ALL_TOOLS.filter(function (t) { return enabledMap[t.id] !== false; }).map(function (t) { return t.id; }).join(',');
+      var shareUrl = location.origin + '/ai/?tools=' + encodeURIComponent(enabled);
+      if (navigator.share) {
+        navigator.share({ title: 'DH · 글로벌 AI SNS', text: '내 맞춤 AI 툴 공유! 접속하면 무료 이용권 혜택이 열립니다.', url: shareUrl }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl).then(function () { toast('내 맞춤 DH 공유 링크를 복사했어요!'); });
+      }
+    });
+    if ($('#passSubBtn')) $('#passSubBtn').addEventListener('click', function () {
+      $('#sheetPass').hidden = true;
+      send('DH 글로벌 패스(월 9,900원) 구독 혜택과 신청 방법 알려줘');
+    });
+    if ($('#passB2bBtn')) $('#passB2bBtn').addEventListener('click', function () {
+      $('#sheetPass').hidden = true;
+      inputEl.value = '우리 회사/단체 전용 DH AI 앱 분양 상담: (상호와 필요한 기능을 적어 주세요)';
+      inputEl.focus(); autoGrow();
+    });
+
+    $$('#moreMenu button').forEach(function (b) {
+      var a = b.getAttribute('data-act');
+      if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
+      if (a === 'callsns')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCallSheet(); });
+      if (a === 'pass')      b.addEventListener('click', function () { $('#moreMenu').hidden = true; openPassSheet(); });
+    });
+
+    function applyLang(lang) {
+      var d = I18N[lang] || I18N.ko;
+      try { localStorage.setItem(DH_LS_LANG, lang); } catch (e) {}
+      $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === lang); });
+      if ($('#btnNew')) $('#btnNew').textContent = d.newChat;
+      if ($('#btnCustomize')) $('#btnCustomize').textContent = d.cust;
+      if (inputEl) inputEl.placeholder = d.ph;
+      if ($('#topSub') && !(S.profile && S.profile.nick)) $('#topSub').textContent = d.sub;
+      if ($('#btnPass b')) $('#btnPass b').textContent = d.pass;
+      if ($('#btnB2b b')) $('#btnB2b b').textContent = d.b2b;
+      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'DH AI';
+    }
+    $$('#langBar button').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); toast('Language updated'); });
+    });
+
+    try {
+      var tp = new URLSearchParams(location.search).get('tools');
+      if (tp) {
+        var arr = tp.split(',');
+        ALL_TOOLS.forEach(function (t) { enabledMap[t.id] = arr.indexOf(t.id) >= 0; });
+        saveTools();
+      }
+    } catch (e) {}
+
+    applyToolVisibility();
+    var savedLang = 'ko';
+    try { savedLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
+    applyLang(savedLang);
+  })();
 })();

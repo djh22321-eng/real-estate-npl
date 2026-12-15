@@ -1,8 +1,8 @@
 {
-  "name": "라노 AI · LLANO AI",
+  "name": "DH · 글로벌 AI SNS 비서",
   "id": "/ai/",
-  "short_name": "라노 AI",
-  "description": "라노 그룹 공식 AI 비서 — 사주·부동산·코인주식 레이더·이미지·음성·홈페이지 제작까지 무엇이든.",
+  "short_name": "DH",
+  "description": "전 세계 젊은이들을 위한 올인원 AI SNS — 음성·영상통화, 실시간 검색, 사주, 부동산, 코인·주식, 쇼핑, 글로벌 맞춤 툴.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/ai/?src=pwa",
@@ -13,12 +13,12 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#BACEE0",
-  "theme_color": "#BACEE0",
+  "background_color": "#DCEEFB",
+  "theme_color": "#DCEEFB",
   "categories": [
+    "social",
     "productivity",
-    "business",
-    "utilities"
+    "business"
   ],
   "prefer_related_applications": false,
   "icons": [

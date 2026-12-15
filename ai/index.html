@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<title>라노 AI · LLANO AI</title>
-<meta name="description" content="라노 그룹의 공식 AI 비서. 사주·부동산·코인주식 레이더·이미지·음성·홈페이지까지 무엇이든 시키면 만들어 드립니다.">
-<meta name="theme-color" content="#BACEE0">
+<title>DH · 글로벌 AI SNS 비서</title>
+<meta name="description" content="전 세계 젊은이들을 위한 올인원 AI SNS — 카톡식 음성·영상통화, AI 통합 검색, 사주·부동산·코인주식·쇼핑·글로벌 맞춤 툴.">
+<meta name="theme-color" content="#DCEEFB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="라노 AI">
+<meta name="apple-mobile-web-app-title" content="DH">
 <meta name="mobile-web-app-capable" content="yes">
-<meta property="og:title" content="라노 AI · LLANO AI">
-<meta property="og:description" content="사주·부동산·투자 레이더·이미지·음성·홈페이지 제작까지 — 라노 그룹 공식 AI 비서">
+<meta property="og:title" content="DH · 글로벌 AI SNS 비서">
+<meta property="og:description" content="음성·영상통화 SNS부터 AI 통합 검색·사주·부동산·코인주식·맞춤형 툴까지 — DH 하나로 다 해결">
 <meta property="og:type" content="website">
 <link rel="manifest" href="/ai/manifest.webmanifest">
 <link rel="icon" href="/ai/favicon.png" sizes="64x64">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=11">
+<link rel="stylesheet" href="/ai/app.css?v=12">
 </head>
 <body>
 <div class="app" id="app">
@@ -29,20 +29,32 @@
     <div class="rail-top">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-txt"><b>라노 AI</b><i>LLANO AI</i></span>
+        <span class="brand-txt"><b>DH AI</b><i>GLOBAL AI SNS</i></span>
       </div>
       <button class="rail-close" id="railClose" aria-label="메뉴 닫기">✕</button>
     </div>
 
-    <button class="newchat" id="btnNew">＋ 새 대화</button>
+    <div class="rail-top-acts">
+      <button class="newchat" id="btnNew">＋ 새 대화</button>
+      <button class="cust-btn" id="btnCustomize" title="내 용도대로 툴 숨김/표시">🎛️ 내 툴 맞춤 (숨김/표시)</button>
+    </div>
 
     <div class="tool-list" id="toolList">
+      <button class="tool" data-tool="search"><span>🔍</span><b>AI 통합 검색</b><i>무엇이든 일목요연 정리</i></button>
+      <button class="tool" data-tool="callsns"><span>📹</span><b>영상·음성통화 SNS</b><i>카톡처럼 친구와 바로 통화</i></button>
       <button class="tool" data-tool="saju"><span>🔮</span><b>사주·운세</b><i>오늘운·원국·대운</i></button>
       <button class="tool" data-tool="estate"><span>🏠</span><b>부동산 진단</b><i>시세·권리분석</i></button>
-      <button class="tool" data-tool="invest"><span>📈</span><b>코인·주식</b><i>상승확률 %</i></button>
+      <button class="tool" data-tool="invest"><span>📈</span><b>코인·주식</b><i>상승확률 % · 타점</i></button>
+      <button class="tool" data-tool="market"><span>🛒</span><b>라노마켓 쇼핑</b><i>추천 상품 · 공식몰</i></button>
+      <button class="tool" data-tool="atomy"><span>🌐</span><b>애터미 글로벌</b><i>27개국 · 사업도구</i></button>
       <button class="tool" data-tool="video"><span>🎬</span><b>영상 제작</b><i>쇼츠·스토리보드</i></button>
       <button class="tool" data-tool="music"><span>🎵</span><b>노래 제작</b><i>가사·멜로디</i></button>
       <button class="tool" data-tool="make"><span>✨</span><b>무엇이든 제작</b><i>홈페이지·이미지·음성</i></button>
+    </div>
+
+    <div class="rail-biz">
+      <button class="biz-pass" id="btnPass"><span>👑</span><b>DH 패스 · 친구초대</b><em>무료권+구독</em></button>
+      <button class="biz-b2b" id="btnB2b"><span>🏢</span><b>단체·기업 전용 AI 분양</b></button>
     </div>
 
     <div class="rail-mid">
@@ -52,13 +64,19 @@
     </div>
 
     <div class="rail-foot">
+      <div class="lang-bar" id="langBar" aria-label="언어 선택">
+        <button data-lang="ko" class="on">🇰🇷 KR</button>
+        <button data-lang="en">🇺🇸 EN</button>
+        <button data-lang="ja">🇯🇵 JP</button>
+        <button data-lang="zh">🇨🇳 CN</button>
+      </div>
       <div class="rail-sites">
         <a href="https://llano.co.kr" target="_blank" rel="noopener">라노</a>
         <a href="https://myeongunsaju.com" target="_blank" rel="noopener">명운사주</a>
         <a href="https://llanomarket.com" target="_blank" rel="noopener">라노마켓</a>
-        <a href="https://llano.co.kr/group/" target="_blank" rel="noopener" style="font-weight:800;color:#0f6b4f">🏛️ 그룹 본사</a>
+        <a href="https://llano.co.kr/group/" target="_blank" rel="noopener" style="font-weight:800;color:#0f6b4f">🏛️ 본사</a>
       </div>
-      <p>24시간 · 라노 그룹 공식 AI</p>
+      <p>24시간 · DH 글로벌 AI SNS</p>
     </div>
   </aside>
   <div class="rail-scrim" id="railScrim"></div>
@@ -68,19 +86,23 @@
     <header class="topbar">
       <button class="icon-btn menu-btn" id="btnMenu" aria-label="메뉴">☰</button>
       <div class="top-brand">
-        <span class="dot" aria-hidden="true"></span>
-        <div><b>라노 AI</b><i id="topSub">24시간 비서 · 온라인</i></div>
+        <span class="top-logo" aria-hidden="true"></span>
+        <div><b>DH</b><i id="topSub">24시간 글로벌 AI · 온라인</i></div>
       </div>
       <div class="top-actions">
-        <button class="install-chip" id="btnInstall" style="display:inline-flex;align-items:center;gap:4px;font-weight:900;background:#FEE500;color:#191919;border:0;padding:6px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.1)">📲 앱 설치</button>
+        <button class="call-chip" id="btnTopCall" title="영상·음성통화 SNS">📹 통화</button>
+        <button class="install-chip" id="btnInstall" style="display:inline-flex;align-items:center;gap:4px;font-weight:900;background:#FEE500;color:#191919;border:0;padding:6px 11px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.1)">📲 설치</button>
         <button class="icon-btn" id="btnMore" aria-label="더보기">⋯</button>
       </div>
       <div class="more-menu" id="moreMenu" hidden>
-        <button data-act="new">새 대화</button>
-        <button data-act="profile">내 정보</button>
-        <button data-act="memo">기억한 것</button>
-        <button data-act="install">앱 설치</button>
-        <button data-act="clear">대화 기록 지우기</button>
+        <button data-act="new">＋ 새 대화</button>
+        <button data-act="customize">🎛️ 내 툴 맞춤 (숨김/표시)</button>
+        <button data-act="callsns">📹 영상·음성통화 SNS</button>
+        <button data-act="pass">👑 DH 패스 · 친구초대</button>
+        <button data-act="profile">👤 내 정보</button>
+        <button data-act="memo">🧠 기억한 것</button>
+        <button data-act="install">📲 앱 설치</button>
+        <button data-act="clear">🗑️ 대화 기록 지우기</button>
       </div>
     </header>
 
@@ -309,6 +331,73 @@
   <div class="pl-hint">화면 자막과 나레이션을 장면 순서대로 보여 줍니다 · 실제 영상 파일이 아닌 스토리보드 재생입니다</div>
 </div>
 
-<script src="/ai/app.js?v=19" defer></script>
+<!-- ────────── 🎛️ 내 용도 맞춤 설정 (툴 숨김/표시) ────────── -->
+<div class="sheet" id="sheetCustomize" hidden>
+  <div class="sheet-card">
+    <h2>🎛️ 내 용도 맞춤 설정</h2>
+    <p class="sheet-sub">안 쓰는 툴은 끄고(숨김), 나에게 꼭 필요한 툴만 켜서(표시) 깔끔하게 쓰세요. 이 기기에 바로 저장됩니다.</p>
+    <div class="preset-row" id="presetRow">
+      <button type="button" data-preset="all">✨ 전체 보기</button>
+      <button type="button" data-preset="personal">😊 일상·SNS</button>
+      <button type="button" data-preset="invest">📈 투자·부동산</button>
+      <button type="button" data-preset="biz">🏢 기업·단체용</button>
+    </div>
+    <div class="cust-list" id="custList"></div>
+    <div class="sheet-btns">
+      <button type="button" class="primary" id="custDone">저장하고 닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── 📹 카톡식 영상·음성통화 & SNS 방 ────────── -->
+<div class="sheet" id="sheetCall" hidden>
+  <div class="sheet-card">
+    <h2>📹 DH 영상·음성통화 & SNS</h2>
+    <p class="sheet-sub">방 링크 하나만 친구에게 카톡·문자로 보내면 설치 없이 바로 얼굴 보고 통화합니다.</p>
+    <div class="call-preview">
+      <video id="callLocalVideo" autoplay muted playsinline></video>
+      <div class="call-ph" id="callPh"><span>📹</span><p>아래 [카메라·마이크 켜기]를 누르면 내 화면이 보입니다</p></div>
+    </div>
+    <div class="call-room-box">
+      <label class="fld"><span>내 통화방 이름</span><input id="callRoomName" placeholder="예: 동호님-미팅룸" maxlength="24"></label>
+      <div class="call-btns">
+        <button type="button" class="ghost sm" id="callCamBtn">🎥 카메라·마이크 켜기</button>
+        <button type="button" class="primary sm" id="callCopyBtn">🔗 통화방 초대 링크 복사</button>
+      </div>
+      <div class="call-btns" style="margin-top:8px">
+        <button type="button" class="primary" id="callOpenBtn" style="width:100%">🚀 실시간 영상·음성통화방 입장</button>
+      </div>
+    </div>
+    <div class="sheet-btns"><button type="button" class="ghost" id="callClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- ────────── 👑 DH 패스 · 친구초대 · B2B 분양 ────────── -->
+<div class="sheet" id="sheetPass" hidden>
+  <div class="sheet-card">
+    <h2 id="passTitle">👑 DH 패스 & 친구 초대</h2>
+    <p class="sheet-sub" id="passSub">친구에게 내 맞춤 툴 링크를 공유하면 양쪽 모두 무료 AI 이용권이 열립니다!</p>
+    <div class="pass-cards">
+      <div class="pass-box">
+        <b>🎁 무료 공유 리워드 (무자본 바이럴)</b>
+        <p>내가 고른 맞춤 툴 구성을 친구에게 공유하면, 친구가 열 때마다 <b>심층 사주·권리분석·VIP 타점 1회 무료</b>!</p>
+        <button type="button" class="primary sm" id="passShareBtn">🔗 내 맞춤 DH 링크 공유하기</button>
+      </div>
+      <div class="pass-box">
+        <b>👑 DH 글로벌 패스 (월 9,900원 / $9.90)</b>
+        <p>사주·부동산·코인/주식 실시간 타점·영상/노래 제작 무제한 이용</p>
+        <button type="button" class="ghost sm" id="passSubBtn">💳 구독 신청 문의하기</button>
+      </div>
+      <div class="pass-box">
+        <b>🏢 단체·기업·팀 전용 AI 툴 분양</b>
+        <p>중개사무소·애터미 팀·회사 로고와 원하는 툴만 켠 전용 앱을 구축해 드립니다.</p>
+        <button type="button" class="ghost sm" id="passB2bBtn">📩 전용 앱 분양 상담하기</button>
+      </div>
+    </div>
+    <div class="sheet-btns"><button type="button" class="ghost" id="passClose">닫기</button></div>
+  </div>
+</div>
+
+<script src="/ai/app.js?v=20" defer></script>
 </body>
 </html>
