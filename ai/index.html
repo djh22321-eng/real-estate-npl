@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=18">
+<link rel="stylesheet" href="/ai/app.css?v=19">
 </head>
 <body>
 <div class="app" id="app">
@@ -68,11 +68,35 @@
     </div>
 
     <div class="rail-foot">
-      <div class="lang-bar" id="langBar" aria-label="언어 선택">
-        <button data-lang="ko" class="on">🇰🇷 KR</button>
-        <button data-lang="en">🇺🇸 EN</button>
-        <button data-lang="ja">🇯🇵 JP</button>
-        <button data-lang="zh">🇨🇳 CN</button>
+      <button type="button" class="lang-toggle" id="langToggle" aria-expanded="false">🌐 27개국 언어 · 🇰🇷 한국어 ▾</button>
+      <div class="lang-bar lang-grid-27" id="langBar" aria-label="27개국 언어 선택" hidden>
+        <button data-lang="ko" class="on">🇰🇷 한국어</button>
+        <button data-lang="en">🇺🇸 English</button>
+        <button data-lang="ja">🇯🇵 日本語</button>
+        <button data-lang="zh">🇨🇳 简体中文</button>
+        <button data-lang="zh-TW">🇹🇼 繁體中文</button>
+        <button data-lang="ms">🇲🇾 Melayu</button>
+        <button data-lang="th">🇹🇭 ไทย</button>
+        <button data-lang="id">🇮🇩 Indonesia</button>
+        <button data-lang="vi">🇻🇳 Tiếng Việt</button>
+        <button data-lang="tl">🇵🇭 Filipino</button>
+        <button data-lang="km">🇰🇭 ខ្មែរ</button>
+        <button data-lang="mn">🇲🇳 Монгол</button>
+        <button data-lang="kk">🇰🇿 Қазақша</button>
+        <button data-lang="ru">🇷🇺 Русский</button>
+        <button data-lang="es">🇪🇸 Español</button>
+        <button data-lang="pt">🇧🇷 Português</button>
+        <button data-lang="de">🇩🇪 Deutsch</button>
+        <button data-lang="fr">🇫🇷 Français</button>
+        <button data-lang="it">🇮🇹 Italiano</button>
+        <button data-lang="nl">🇳🇱 Nederlands</button>
+        <button data-lang="pl">🇵🇱 Polski</button>
+        <button data-lang="tr">🇹🇷 Türkçe</button>
+        <button data-lang="ar">🇸🇦 العربية</button>
+        <button data-lang="hi">🇮🇳 हिन्दी</button>
+        <button data-lang="bn">🇧🇩 বাংলা</button>
+        <button data-lang="ur">🇵🇰 اردو</button>
+        <button data-lang="uz">🇺🇿 Oʻzbek</button>
       </div>
       <div class="rail-sites">
         <a href="https://llano.co.kr" target="_blank" rel="noopener">라노</a>
@@ -128,6 +152,7 @@
       <div class="sns-room-head">
         <div><b id="snsRoomTitle">🌏 글로벌 오픈톡</b><i id="snsRoomSub">전 세계 LLANO 친구들과 실시간 대화</i></div>
         <div class="sns-room-acts">
+          <button type="button" class="sns-act" id="snsTransBtn">🌐 번역 ON</button>
           <button type="button" class="sns-act" id="snsInviteBtn">🔗 초대</button>
           <button type="button" class="sns-act primary" id="snsCallBtn">📹 통화</button>
         </div>
@@ -484,6 +509,6 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=25" defer></script>
+<script src="/ai/app.js?v=27" defer></script>
 </body>
 </html>
