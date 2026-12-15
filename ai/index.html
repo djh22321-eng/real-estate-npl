@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=20261216cream">
+<link rel="stylesheet" href="/ai/app.css?v=20261216talk">
 <!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=2">
 </head>
@@ -140,11 +140,16 @@
   <main class="chat">
     <header class="topbar">
       <button class="icon-btn menu-btn" id="btnMenu" aria-label="메뉴">☰</button>
+      <!-- 2026-12-16 대표님 지시 — Global Open Talk 글씨를 크고 선명하게: 나뭇잎 원형 L + LLANO One 워드마크(그대로) +
+           바로 아래 'Global Open Talk'는 그림이 아닌 실제 굵은 글씨로 크게 -->
       <div class="top-brand" title="LLANO One · Global Open Talk">
-        <img class="top-banner tb-light" id="topBanner" src="/ai/logo-global-open-talk.png?v=20261216cream"
-             alt="LLANO One · Global Open Talk" width="760" height="238" decoding="async">
-        <img class="top-banner tb-dark" id="topBannerDark" src="/ai/logo-global-open-talk-dark.png?v=20261216cream"
-             alt="" aria-hidden="true" width="760" height="238" decoding="async">
+        <img class="tb-mark" src="/ai/logo-leaf-l.png?v=20261216talk"
+             alt="" aria-hidden="true" width="288" height="288" decoding="async">
+        <span class="tb-type">
+          <img class="tb-word" src="/ai/logo-word-llano-one.png?v=20261216talk"
+               alt="LLANO One" width="518" height="78" decoding="async">
+          <strong class="tb-talk">Global Open Talk</strong>
+        </span>
         <i id="topSub" hidden>24시간 토탈 AI SNS</i>
       </div>
       <div class="top-actions">

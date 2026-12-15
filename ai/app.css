@@ -2131,3 +2131,107 @@ body[data-sns-theme="dark"] .topbar .top-brand .top-banner{
   .geo-quick{top:calc(104px + env(safe-area-inset-top,0px));justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
   .geo-quick button{flex:0 0 auto;font-size:11.5px;padding:5px 10px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 대표님 지시 — 상단 'Global Open Talk'를 크고 선명하게
+   · 문제: 납작한 비트맵 배너(logo-global-open-talk.png) 안의 골드 글씨를
+           상단 바(PC 54px / 모바일 40px)에 맞춰 줄이면 4~5px 로 뭉개져 안 보였습니다.
+   · 해결: 배너를 쪼개서 ① 원형 나뭇잎 L ② LLANO One 워드마크 ③ 'Global Open Talk'는
+           그림이 아닌 실제 글자(굵은 폰트)로 바로 아래에 크게 얹습니다. 어떤 배율에서도 또렷합니다.
+   · 밝은 바탕 → 진한 골드브라운(#8A5A00), 어두운 바탕 → 밝은 크림골드(#FFE699)
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar .top-brand{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;flex:1 1 auto!important;min-width:0!important;padding:0!important;
+  overflow:visible!important;
+}
+.topbar .top-brand .tb-mark{
+  display:block!important;flex:0 0 auto!important;
+  height:34px!important;width:34px!important;max-height:none!important;
+  filter:drop-shadow(0 1px 2px rgba(4,40,28,.30));
+}
+.topbar .top-brand .tb-type{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:2px!important;min-width:0;
+}
+.topbar .top-brand .tb-word{
+  display:block!important;height:19px!important;width:auto!important;max-width:none!important;
+  object-fit:contain!important;filter:drop-shadow(0 1px 1px rgba(4,40,28,.20));
+}
+.topbar .top-brand .tb-talk{
+  display:block!important;
+  font-family:'NanumSquareRound','Pretendard Variable','Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif!important;
+  font-size:13.5px!important;font-weight:800!important;line-height:1.12!important;
+  letter-spacing:.1px!important;white-space:nowrap!important;
+  color:#8A5A00!important;-webkit-text-fill-color:#8A5A00!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.75);
+}
+/* 어두운 바탕 — 크림골드 글씨 + 어두운 그림자로 또렷하게 */
+body[data-theme="dark"] .topbar .top-brand .tb-talk,
+body[data-sns-theme="dark"] .topbar .top-brand .tb-talk{
+  color:#FFE699!important;-webkit-text-fill-color:#FFE699!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45);
+}
+body[data-theme="dark"] .topbar .top-brand .tb-word,
+body[data-sns-theme="dark"] .topbar .top-brand .tb-word{
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(46,213,168,.30));
+}
+body[data-theme="dark"] .topbar .top-brand .tb-mark,
+body[data-sns-theme="dark"] .topbar .top-brand .tb-mark{
+  filter:drop-shadow(0 0 6px rgba(46,213,168,.35)) drop-shadow(0 1px 3px rgba(0,0,0,.5));
+}
+/* 사진 바탕(대초원 사진) — 사진 위에서도 골드 글씨가 묻히지 않게 흰 테두리 */
+body[data-theme="prairie"] .topbar .top-brand .tb-talk,
+body[data-theme="vivid"] .topbar .top-brand .tb-talk,
+body[data-sns-theme="prairie"] .topbar .top-brand .tb-talk,
+body[data-sns-theme="vivid"] .topbar .top-brand .tb-talk{
+  color:#7A4E00!important;-webkit-text-fill-color:#7A4E00!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9),0 0 10px rgba(255,255,255,.7);
+}
+body[data-theme="prairie"] .topbar .top-brand .tb-word,
+body[data-theme="vivid"] .topbar .top-brand .tb-word,
+body[data-sns-theme="prairie"] .topbar .top-brand .tb-word,
+body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
+  filter:drop-shadow(0 1px 2px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(4,40,28,.35));
+}
+/* 화면 폭별 크기 — 좁아져도 겹치지 않게 단계적으로 */
+@media (min-width:561px) and (max-width:999px){
+  .topbar .top-brand{gap:8px!important}
+  .topbar .top-brand .tb-mark{height:38px!important;width:38px!important}
+  .topbar .top-brand .tb-word{height:22px!important}
+  .topbar .top-brand .tb-talk{font-size:15px!important}
+}
+@media (max-width:400px){
+  .topbar .top-brand .tb-mark{height:32px!important;width:32px!important}
+  .topbar .top-brand .tb-word{height:18px!important}
+  .topbar .top-brand .tb-talk{font-size:14px!important;letter-spacing:.05px!important}
+}
+@media (max-width:375px){
+  .topbar .top-brand{gap:5px!important}
+  .topbar .top-brand .tb-mark{height:28px!important;width:28px!important}
+  .topbar .top-brand .tb-word{height:16px!important}
+  .topbar .top-brand .tb-talk{font-size:13px!important;letter-spacing:0!important}
+}
+@media (max-width:340px){
+  .topbar .top-brand .tb-mark{height:26px!important;width:26px!important}
+  .topbar .top-brand .tb-word{height:15px!important}
+  .topbar .top-brand .tb-talk{font-size:12.5px!important}
+}
+/* 1000~1199px — 오른쪽 버튼과 겹치지 않게 절대배치 대신 남는 자리 안에서 가운데 */
+@media (min-width:1000px) and (max-width:1199px){
+  .topbar .top-brand{
+    position:static!important;left:auto!important;top:auto!important;transform:none!important;
+    flex:1 1 auto!important;width:auto!important;max-width:none!important;justify-content:center!important;
+    gap:9px!important;
+  }
+  .topbar .top-brand .tb-mark{height:40px!important;width:40px!important}
+  .topbar .top-brand .tb-word{height:23px!important}
+  .topbar .top-brand .tb-talk{font-size:15px!important}
+}
+/* 넓은 화면 — 바 정중앙에 크게 (절대 배치 상자 폭이 0으로 계산되던 문제 방지: max-content) */
+@media (min-width:1200px){
+  .topbar .top-brand{width:max-content!important;max-width:calc(100% - 330px)!important;gap:10px!important}
+  .topbar .top-brand .tb-mark{height:46px!important;width:46px!important}
+  .topbar .top-brand .tb-word{height:27px!important}
+  .topbar .top-brand .tb-talk{font-size:17px!important;letter-spacing:.25px!important}
+}
