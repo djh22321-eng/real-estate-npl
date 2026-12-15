@@ -2681,7 +2681,7 @@
         snsRooms.unshift(r);
         try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {}
       }
-      curRoomId = rid;
+      activeRoomId = rid;
       renderSns();
     }
     function renderMembersBar() {
@@ -2690,7 +2690,7 @@
       syncMyMember();
       box.innerHTML = '';
       snsMembers.forEach(function (m) {
-        var b = el('button', 'sns-m-chip' + (curRoomId === 'dm-' + m.id ? ' on' : ''));
+        var b = el('button', 'sns-m-chip' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
         b.type = 'button';
         b.innerHTML = '<span class="sns-m-dot"></span><span>' + esc(m.flag) + ' ' + esc(m.name) + '</span>';
         b.addEventListener('click', function () { openMemberDm(m); });
