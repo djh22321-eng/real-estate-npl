@@ -2,7 +2,7 @@
 # 2026-12-15 — i18n27.js 생성 (한국어 원문 → 27개국 번역 사전 + 런타임)
 #   · DICT[한국어 원문][언어코드] = 번역  (한국어는 원문 그대로)
 #   · 슬로건·상단 부제는 손으로 확정한 문구를 우선 사용합니다.
-import io, json
+import io, json, re
 
 OUT = json.load(io.open('_i18n_out.json', encoding='utf-8'))
 KO = json.load(io.open('_i18n_ko.json', encoding='utf-8'))
@@ -93,9 +93,33 @@ FIX = {
  '1안 원형 배지': {'en':'Classic Round Badge','ja':'1案 円形バッジ','zh':'1款圆形徽章','zh-TW':'1款圓形徽章','es':'Insignia circular 1','pt':'Selo circular 1','fr':'Badge rond 1','de':'Rundes Badge 1','it':'Badge circolare 1','nl':'Rond badge 1','pl':'Okrągła odznaka 1','ru':'Круглый значок 1','tr':'1. yuvarlak rozet','ar':'شعار دائري 1','hi':'गोल बैज 1','bn':'গোল ব্যাজ ১','ur':'گول بیج 1','th':'ตรากลม 1','vi':'Huy hiệu tròn 1','id':'Lencana bulat 1','ms':'Lencana bulat 1','tl':'Bilog na badge 1','km':'សញ្ញារង្វង់ 1','mn':'Дугуй тэмдэг 1','kk':'Дөңгелек белгі 1','uz':'Dumaloq nishon 1'},
  '번역': {'en':'Translation','ja':'翻訳','zh':'翻译','zh-TW':'翻譯','es':'Traducción','pt':'Tradução','fr':'Traduction','de':'Übersetzung','it':'Traduzione','nl':'Vertaling','pl':'Tłumaczenie','ru':'Перевод','tr':'Çeviri','ar':'الترجمة','hi':'अनुवाद','bn':'অনুবাদ','ur':'ترجمہ','th':'คำแปล','vi':'Bản dịch','id':'Terjemahan','ms':'Terjemahan','tl':'Salin','km':'ការបកប្រែ','mn':'Орчуулга','kk':'Аударма','uz':'Tarjima'},
 }
+FIX['TOTAL AI SNS · 라노 원'] = {l: 'TOTAL AI SNS · LLANO One' for l in LANGS if l != 'ko'}
+FIX['라노마켓 쇼핑'] = {'en':'Shop at LLANO Market','ja':'LLANOマーケットで買い物','zh':'LLANO 商城购物','zh-TW':'LLANO 商城購物','es':'Comprar en LLANO Market','pt':'Comprar na LLANO Market','fr':'Acheter sur LLANO Market','de':'Bei LLANO Market einkaufen','it':'Acquista su LLANO Market','nl':'Shoppen bij LLANO Market','pl':'Zakupy w LLANO Market','ru':'Покупки в LLANO Market','tr':'LLANO Market’te alışveriş','ar':'التسوق في LLANO Market','hi':'LLANO Market पर खरीदें','bn':'LLANO Market-এ কেনাকাটা','ur':'LLANO Market پر خریداری','th':'ช้อปที่ LLANO Market','vi':'Mua sắm tại LLANO Market','id':'Belanja di LLANO Market','ms':'Beli-belah di LLANO Market','tl':'Mamili sa LLANO Market','km':'ទិញទំនិញនៅ LLANO Market','mn':'LLANO Market-аас худалдан авах','kk':'LLANO Market-тен сатып алу','uz':'LLANO Market’da xarid'}
+FIX['명운사주'] = {l: 'Myeongun Saju' for l in LANGS if l != 'ko'}
 for _k, _v in FIX.items():
     if _k in data:
         data[_k].update(_v)
+
+
+# 2026-12-15 — 기계 번역이 브랜드 한글을 남긴 경우 라틴 표기로 정리(화면에 한글이 남지 않도록)
+_HANGUL = re.compile(r'[\uac00-\ud7a3]')
+_BRAND = [('라노마켓', 'LLANO Market'), ('라노 원', 'LLANO One'), ('라노그룹', 'LLANO Group'), ('라노', 'LLANO'),
+          ('명운사주', 'Myeongun Saju'), ('애터미', 'Atomy'), ('카톡', 'KakaoTalk'), ('톡', 'Talk'), ('사주', 'Saju'),
+          ('달결', 'Dalkyeol'), ('원국', 'natal chart'), ('대운', 'major luck cycle')]
+for _ko, _row in data.items():
+    for _lg, _v in list(_row.items()):
+        if _lg == 'ko' or not _v:
+            continue
+        if _HANGUL.search(_v):
+            for _a, _b in _BRAND:
+                _v = _v.replace(_a, _b)
+            _v = re.sub(r'(\d[\d,]*)\s*원', r'\1 KRW', _v)
+            _v = _v.replace('시주(時柱)', 'hour pillar').replace('(時柱)', '').replace('시주', 'hour pillar')
+            _v = _v.replace('그대로', '')
+            # 그래도 남는 한글은 화면에 보이지 않게 제거(브랜드·숫자는 위에서 이미 라틴 표기로 바꿈)
+            _v = re.sub(r'[\uac00-\ud7a3]+', '', _v)
+            _v = re.sub(r'\s{2,}', ' ', _v).strip()
+            _row[_lg] = _v
 
 js = io.StringIO()
 js.write('/* LLANO One · 27개국 언어 사전 + 런타임 (2026-12-15 자동 생성 · _build_i18n27.py) */\n')
