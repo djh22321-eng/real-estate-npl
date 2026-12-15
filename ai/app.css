@@ -1691,3 +1691,124 @@ body[data-theme="dark"] .topbar #btnTopVoice.ico{color:#7fd8ef!important;border-
 .mplay-eqrow button.on{background:linear-gradient(135deg,#10b981,#059669);border-color:#047857;color:#fff}
 .mplay-eqrow i{font-style:normal;font-size:10.5px;color:#5b7268}
 .mplay-volrow input[type=range]{accent-color:#10b981}
+
+/* ══════════════════════════════════════════════════════════════
+   🌿 선명한 대초원 (VIVID PRAIRIE) — 2026-12-15 신규 테마 추가
+   · 새파란 코발트 하늘 + 생생한 에메랄드 몽골 초원 사진을 그대로 — 흰 안개 0~3%
+   · 카드·말풍선·칩은 rgba(255,255,255,.94) + 진검정(#111111)
+   · 사진 위에 바로 얹히는 이름·시간·안내 글씨는 작은 흰 칩으로 또렷하게
+   · 기존 🌿 라노 대초원(prairie) 테마는 손대지 않습니다
+   ══════════════════════════════════════════════════════════════ */
+body[data-theme="vivid"] .thread,
+body[data-theme="vivid"] .sns-msgs,
+body[data-sns-theme="vivid"] .thread,
+body[data-sns-theme="vivid"] .sns-msgs{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.02) 0%,rgba(255,255,255,0) 45%,rgba(255,255,255,.03) 100%),url("/ai/bg-prairie-vivid.jpg?v=20261215vivid")!important;
+  background-size:cover!important;
+  background-position:center 54%!important;
+  background-repeat:no-repeat!important;
+}
+/* 상단바 · 창 변환 탭 — 사진 위에서도 흰 판 + 진검정 */
+body[data-theme="vivid"] .topbar,
+body[data-sns-theme="vivid"] .topbar{
+  background:rgba(255,255,255,.94)!important;
+  backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);
+  border-bottom-color:rgba(17,17,17,.12)!important;
+}
+body[data-theme="vivid"] .top-brand i,
+body[data-sns-theme="vivid"] .top-brand i{color:#111111!important}
+body[data-theme="vivid"] .mode-tabs,
+body[data-sns-theme="vivid"] .mode-tabs{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:rgba(17,17,17,.12)!important}
+body[data-theme="vivid"] .mode-tabs button,
+body[data-sns-theme="vivid"] .mode-tabs button{background:rgba(255,255,255,.95)!important;color:#111111!important;border-color:rgba(17,17,17,.14)!important}
+body[data-theme="vivid"] .mode-tabs button.on,
+body[data-sns-theme="vivid"] .mode-tabs button.on{background:#0f6b4f!important;color:#ffffff!important;border-color:#0f6b4f!important}
+/* 입력창 */
+body[data-theme="vivid"] .composer-wrap,
+body[data-sns-theme="vivid"] .composer-wrap{background:rgba(255,255,255,.95)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(17,17,17,.1)!important}
+body[data-theme="vivid"] .composer,
+body[data-sns-theme="vivid"] .composer{background:transparent!important}
+body[data-theme="vivid"] .composer textarea,
+body[data-sns-theme="vivid"] .composer textarea{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
+body[data-theme="vivid"] .plus,body[data-theme="vivid"] .mic{background:#ffffff!important;color:#3f5768!important}
+/* 말풍선 — 흰 카드 .94 + 진검정 (내 말풍선은 카톡 노랑 유지) */
+body[data-theme="vivid"] .bubble,
+body[data-sns-theme="vivid"] .sns-msg .sb,
+body[data-sns-theme="vivid"] .sns-msg.other .sb{
+  background:rgba(255,255,255,.94)!important;color:#111111!important;
+  box-shadow:0 2px 8px rgba(4,32,20,.18);border:1px solid rgba(255,255,255,.9)
+}
+body[data-theme="vivid"] .bubble b,body[data-theme="vivid"] .bubble code{color:#111111!important}
+body[data-theme="vivid"] .msg.me .bubble,
+body[data-sns-theme="vivid"] .sns-msg.me .sb{background:#FEE500!important;color:#191919!important;border:1px solid rgba(224,194,0,.55)!important}
+/* 사진 위에 바로 얹히는 글씨 — 작은 흰 반투명 칩 + 진검정 */
+body[data-theme="vivid"] .msg .name,
+body[data-theme="vivid"] .msg .time{
+  color:#111111!important;font-weight:800!important;
+  background:rgba(255,255,255,.93);border-radius:99px;padding:1px 8px;
+  box-shadow:0 1px 3px rgba(4,32,20,.16)
+}
+body[data-theme="vivid"] .msg .name{display:inline-block;width:fit-content;max-width:100%;align-self:flex-start}
+body[data-theme="vivid"] .disclaimer{
+  color:#111111!important;font-weight:800!important;
+  background:rgba(255,255,255,.93);border-radius:99px;padding:2px 10px;display:inline-block;
+  box-shadow:0 1px 3px rgba(4,32,20,.16)
+}
+body[data-theme="vivid"] .day-chip{background:rgba(255,255,255,.93)!important;color:#111111!important;border:1px solid rgba(17,17,17,.12)!important;display:inline-block;width:fit-content;align-self:center}
+body[data-theme="vivid"] .daypill{background:rgba(255,255,255,.9)!important;color:#111111!important;font-weight:800!important;box-shadow:0 1px 4px rgba(4,32,20,.16)!important}
+body[data-theme="vivid"] .chip,body[data-theme="vivid"] .mini-btn,
+body[data-theme="vivid"] .chips button,
+body[data-sns-theme="vivid"] .sns-rooms button,
+body[data-sns-theme="vivid"] .sns-act{
+  background:rgba(255,255,255,.94)!important;color:#111111!important;border:1px solid rgba(17,17,17,.12)!important
+}
+/* 첫 화면 — 로고·슬로건·4대 카드·안내 모두 흰 카드로 또렷하게 */
+body[data-theme="vivid"] .welcome h1,body[data-theme="vivid"] .welcome p{
+  color:#111111!important;background:rgba(255,255,255,.94);border-radius:14px;padding:3px 10px
+}
+body[data-theme="vivid"] .welcome .hero-slogan{
+  background:rgba(255,255,255,.94)!important;color:#0b4a38!important;-webkit-text-fill-color:#0b4a38!important;
+  border:1px solid rgba(255,255,255,.92)!important;border-radius:999px!important;padding:7px 18px!important;
+  text-shadow:none!important;box-shadow:0 10px 24px -16px rgba(4,40,26,.6)!important;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)
+}
+body[data-theme="vivid"] .welcome .hero-brand{
+  color:#0f6b4f!important;-webkit-text-fill-color:#0f6b4f!important;opacity:1!important;
+  background:rgba(255,255,255,.92)!important;border:1px solid rgba(255,255,255,.9)!important;
+  border-radius:99px!important;padding:1px 9px!important;text-shadow:none!important;
+  box-shadow:0 1px 3px rgba(4,32,20,.16)!important
+}
+body[data-theme="vivid"] .hero-note{background:rgba(255,255,255,.92);border-radius:12px;padding:5px 12px;max-width:640px;color:#111111!important;opacity:1;font-weight:700}
+body[data-theme="vivid"] .hero-slim{background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.92);box-shadow:0 4px 14px -8px rgba(4,40,26,.5)}
+body[data-theme="vivid"] .hero-slim b{color:#0c3d2c}
+body[data-theme="vivid"] .hero-slim:hover{background:#ffffff;border-color:#a8e3c8}
+/* SNS 톡 창 */
+body[data-sns-theme="vivid"] .sns-members-bar{background:rgba(255,255,255,.94)!important;border-bottom-color:rgba(17,17,17,.12)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body[data-sns-theme="vivid"] .sns-room-head,
+body[data-sns-theme="vivid"] .sns-form{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(17,17,17,.12)!important;color:#111111!important}
+body[data-sns-theme="vivid"] .sns-room-head b,body[data-sns-theme="vivid"] .sns-room-head i,
+body[data-sns-theme="vivid"] .sns-m-title{color:#111111!important}
+body[data-sns-theme="vivid"] .sns-form input{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
+body[data-sns-theme="vivid"] .sns-msg small{color:#111111!important;font-weight:800}
+body[data-sns-theme="vivid"] .sns-tts{background:rgba(255,255,255,.94)!important;color:#111111!important}
+body[data-sns-theme="vivid"] .sns-welcome{background:rgba(255,255,255,.94)!important;border-color:rgba(17,17,17,.12)!important}
+body[data-sns-theme="vivid"] .sns-welcome .sw-txt b,body[data-sns-theme="vivid"] .sns-welcome .sw-txt i{color:#111111!important}
+/* 메뉴판(레일)도 선명한 대초원으로 고르면 같은 사진 + 반투명 흰 판 */
+body[data-rail-theme="vivid"] .rail{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.92)),url("/ai/bg-prairie-vivid.jpg?v=20261215vivid");
+  background-size:cover;background-position:center 54%;color:#111111;border-right-color:rgba(17,17,17,.12)
+}
+body[data-rail-theme="vivid"] .rail .tool,body[data-rail-theme="vivid"] .rail .rail-cust,
+body[data-rail-theme="vivid"] .rail .lang-toggle{
+  background:rgba(255,255,255,.94)!important;border-color:rgba(17,17,17,.12)!important;color:#111111!important
+}
+body[data-rail-theme="vivid"] .rail .brand-sub,body[data-rail-theme="vivid"] .rail .rail-link,
+body[data-rail-theme="vivid"] .rail .rail-foot{color:#111111!important}
+/* 폰(세로) — 하늘과 초원이 함께 보이도록 사진을 조금 키워 아래쪽 초원에 맞춥니다 */
+@media (max-width:560px){
+  body[data-theme="vivid"] .thread,
+  body[data-sns-theme="vivid"] .sns-msgs{
+    background-size:auto 138%!important;
+    background-position:center 68%!important;
+  }
+}

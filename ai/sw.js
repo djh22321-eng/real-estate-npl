@@ -4,13 +4,13 @@
    · 대화·사주·시세(다른 도메인 API)는 절대 캐시하지 않습니다.
    · 새 버전을 올리면 VERSION 을 올려 주세요.
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v114-banner';
+const VERSION = 'llano-ai-v115-vivid-prairie';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=61',
-  '/ai/app.js?v=82',
-  '/ai/i18n27.js?v=12',
+  '/ai/app.css?v=70',
+  '/ai/app.js?v=93',
+  '/ai/i18n27.js?v=15',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
   '/ai/i18n27_geo.js?v=4',
@@ -33,6 +33,7 @@ const CORE = [
   '/ai/og-llano-one.png',
   '/ai/banner-global-talk.png',
   '/ai/bg-prairie.jpg?v=20261215mongolia',
+  '/ai/bg-prairie-vivid.jpg?v=20261215vivid',
   '/ai/install-qr.png'
 ];
 

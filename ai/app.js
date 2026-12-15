@@ -2819,7 +2819,7 @@
     var LLANO_LS_THEME = 'llano.theme.v1';
     var LLANO_LS_RAIL  = 'llano.theme.rail.v1';
     var LLANO_LS_SNS   = 'llano.theme.sns.v1';
-    var THEME_NAMES = { prairie: '라노 대초원', meadow: '초원', sky: '하늘', white: '순백', bloom: '블룸', dark: '다크' };
+    var THEME_NAMES = { prairie: '라노 대초원', vivid: '선명한 대초원', meadow: '초원', sky: '하늘', white: '순백', bloom: '블룸', dark: '다크' };
     var activeThemeTarget = 'ai';
     var curThemes = { ai: 'prairie', rail: 'white', sns: 'sky' };
     try {
