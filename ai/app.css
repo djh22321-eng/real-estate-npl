@@ -596,7 +596,27 @@ a:hover{text-decoration:underline}
 .call-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .call-btns button{flex:1;min-width:130px}
 
-/* 패스 · B2B 시트 */
+.rail-mini-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.theme-btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:38px;border-radius:12px;font-size:12.5px;font-weight:700;color:#183a54;background:#eef6ff;border:1px solid #c5dff5;transition:.15s}
+.theme-btn:hover{background:#dfeffe}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.theme-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:13px;border:2px solid #e2ecf3;background:#fff;text-align:left}
+.theme-grid button.on{border-color:#0f6b4f;background:#f3fbf7}
+.theme-grid button i{width:100%;height:26px;border-radius:8px;display:block;margin-bottom:3px}
+.theme-grid button b{font-size:12.5px;color:#111827}
+.theme-grid button span{font-size:10.5px;color:#526575}
+
+/* 바탕색 테마 5종 */
+body[data-theme="meadow"] .thread{background:radial-gradient(120% 60% at 75% -10%, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)!important}
+body[data-theme="meadow"] .topbar{background:rgba(207,233,252,.92)!important}
+body[data-theme="sky"] .thread{background:linear-gradient(180deg,#CBE4FA 0%,#DCEEFB 55%,#C9E4F8 100%)!important}
+body[data-theme="white"] .thread{background:#f8fafc!important}
+body[data-theme="white"] .topbar{background:rgba(255,255,255,.94)!important}
+body[data-theme="bloom"] .thread{background:linear-gradient(180deg,#FCE8F3 0%,#F3EEFF 55%,#E8F3FF 100%)!important}
+body[data-theme="bloom"] .topbar{background:rgba(252,232,243,.92)!important}
+body[data-theme="dark"] .thread{background:linear-gradient(180deg,#0D211C 0%,#122D26 60%,#0A1915 100%)!important}
+body[data-theme="dark"] .topbar{background:rgba(13,33,28,.92)!important;border-bottom-color:rgba(255,255,255,.1)!important}
+body[data-theme="dark"] .top-brand b,body[data-theme="dark"] .top-brand i{color:#e6f6ef!important}
 .pass-cards{display:grid;gap:9px;margin:10px 0}
 .pass-box{padding:12px;border-radius:14px;border:1px solid #d8e9f5;background:#f8fcff}
 .pass-box b{display:block;font-size:13.5px;color:#0f6b4f;margin-bottom:4px}

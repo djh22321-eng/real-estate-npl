@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<title>DH · 글로벌 AI SNS 비서</title>
+<title>LLANO · 글로벌 AI SNS</title>
 <meta name="description" content="전 세계 젊은이들을 위한 올인원 AI SNS — 카톡식 음성·영상통화, AI 통합 검색, 사주·부동산·코인주식·쇼핑·글로벌 맞춤 툴.">
 <meta name="theme-color" content="#DCEEFB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="DH">
+<meta name="apple-mobile-web-app-title" content="LLANO">
 <meta name="mobile-web-app-capable" content="yes">
-<meta property="og:title" content="DH · 글로벌 AI SNS 비서">
-<meta property="og:description" content="음성·영상통화 SNS부터 AI 통합 검색·사주·부동산·코인주식·맞춤형 툴까지 — DH 하나로 다 해결">
+<meta property="og:title" content="LLANO · 글로벌 AI SNS">
+<meta property="og:description" content="음성·영상통화 SNS부터 AI 통합 검색·사주·부동산·코인주식·맞춤형 툴까지 — LLANO 하나로 다 해결">
 <meta property="og:type" content="website">
 <link rel="manifest" href="/ai/manifest.webmanifest">
 <link rel="icon" href="/ai/favicon.png" sizes="64x64">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=12">
+<link rel="stylesheet" href="/ai/app.css?v=13">
 </head>
 <body>
 <div class="app" id="app">
@@ -29,14 +29,17 @@
     <div class="rail-top">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-txt"><b>DH AI</b><i>GLOBAL AI SNS</i></span>
+        <span class="brand-txt"><b>LLANO</b><i>GLOBAL AI SNS</i></span>
       </div>
       <button class="rail-close" id="railClose" aria-label="메뉴 닫기">✕</button>
     </div>
 
     <div class="rail-top-acts">
       <button class="newchat" id="btnNew">＋ 새 대화</button>
-      <button class="cust-btn" id="btnCustomize" title="내 용도대로 툴 숨김/표시">🎛️ 내 툴 맞춤 (숨김/표시)</button>
+      <div class="rail-mini-row">
+        <button class="cust-btn" id="btnCustomize" title="내 용도대로 툴 숨김/표시">🎛️ 툴 맞춤</button>
+        <button class="theme-btn" id="btnTheme" title="채팅 바탕색 변경">🎨 바탕색</button>
+      </div>
     </div>
 
     <div class="tool-list" id="toolList">
@@ -53,7 +56,7 @@
     </div>
 
     <div class="rail-biz">
-      <button class="biz-pass" id="btnPass"><span>👑</span><b>DH 패스 · 친구초대</b><em>무료권+구독</em></button>
+      <button class="biz-pass" id="btnPass"><span>👑</span><b>라노 패스 · 친구초대</b><em>무료권+구독</em></button>
       <button class="biz-b2b" id="btnB2b"><span>🏢</span><b>단체·기업 전용 AI 분양</b></button>
     </div>
 
@@ -76,7 +79,7 @@
         <a href="https://llanomarket.com" target="_blank" rel="noopener">라노마켓</a>
         <a href="https://llano.co.kr/group/" target="_blank" rel="noopener" style="font-weight:800;color:#0f6b4f">🏛️ 본사</a>
       </div>
-      <p>24시간 · DH 글로벌 AI SNS</p>
+      <p>24시간 · LLANO 글로벌 AI SNS</p>
     </div>
   </aside>
   <div class="rail-scrim" id="railScrim"></div>
@@ -87,7 +90,7 @@
       <button class="icon-btn menu-btn" id="btnMenu" aria-label="메뉴">☰</button>
       <div class="top-brand">
         <span class="top-logo" aria-hidden="true"></span>
-        <div><b>DH</b><i id="topSub">24시간 글로벌 AI · 온라인</i></div>
+        <div><b>LLANO</b><i id="topSub">24시간 글로벌 AI · 온라인</i></div>
       </div>
       <div class="top-actions">
         <button class="call-chip" id="btnTopCall" title="영상·음성통화 SNS">📹 통화</button>
@@ -97,8 +100,9 @@
       <div class="more-menu" id="moreMenu" hidden>
         <button data-act="new">＋ 새 대화</button>
         <button data-act="customize">🎛️ 내 툴 맞춤 (숨김/표시)</button>
+        <button data-act="theme">🎨 바탕색 변경</button>
         <button data-act="callsns">📹 영상·음성통화 SNS</button>
-        <button data-act="pass">👑 DH 패스 · 친구초대</button>
+        <button data-act="pass">👑 라노 패스 · 친구초대</button>
         <button data-act="profile">👤 내 정보</button>
         <button data-act="memo">🧠 기억한 것</button>
         <button data-act="install">📲 앱 설치</button>
@@ -398,6 +402,22 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=20" defer></script>
+<!-- ────────── 🎨 바탕색(테마) 변경 시트 ────────── -->
+<div class="sheet" id="sheetTheme" hidden>
+  <div class="sheet-card">
+    <h2>🎨 채팅 바탕색 변경</h2>
+    <p class="sheet-sub">원하시는 분위기로 바탕색을 바로 바꿀 수 있어요. 이 기기에 저장됩니다.</p>
+    <div class="theme-grid" id="themeGrid">
+      <button type="button" data-theme="meadow" class="on"><i style="background:linear-gradient(180deg,#CDE8FB 0%,#E4F3FA 45%,#D4EFE3 100%)"></i><b>🌿 하늘·대초원</b><span>라노 기본 추천</span></button>
+      <button type="button" data-theme="sky"><i style="background:linear-gradient(180deg,#CBE4FA 0%,#DCEEFB 100%)"></i><b>🩵 맑은 하늘빛</b><span>카톡처럼 산뜻함</span></button>
+      <button type="button" data-theme="white"><i style="background:#ffffff;border:1px solid #d1d5db"></i><b>🤍 순백 미니멀</b><span>깔끔한 종이 느낌</span></button>
+      <button type="button" data-theme="bloom"><i style="background:linear-gradient(180deg,#FCE8F3 0%,#EEF2FF 100%)"></i><b>🌸 파스텔 블룸</b><span>화사한 핑크·라벤더</span></button>
+      <button type="button" data-theme="dark"><i style="background:linear-gradient(180deg,#0E241E 0%,#14332B 100%)"></i><b>🌙 에메랄드 다크</b><span>눈 편한 밤 테마</span></button>
+    </div>
+    <div class="sheet-btns"><button type="button" class="primary" id="themeDone">확인</button></div>
+  </div>
+</div>
+
+<script src="/ai/app.js?v=21" defer></script>
 </body>
 </html>

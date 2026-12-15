@@ -2105,10 +2105,10 @@
       biz:      ['search','callsns','atomy','market','video','make']
     };
     var I18N = {
-      ko: { newChat: '＋ 새 대화', cust: '🎛️ 내 툴 맞춤 (숨김/표시)', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: 'DH 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
-      en: { newChat: '＋ New Chat', cust: '🎛️ Customize Tools', ph: 'Ask DH anything (Search, Fortune, Real Estate, Call, Shop...)', sub: '24/7 Global AI · Online', pass: 'DH Pass · Invite', b2b: 'Team & Business AI' },
-      ja: { newChat: '＋ 新しい会話', cust: '🎛️ ツール表示設定', ph: '何でも聞いてください (検索・四柱・不動産・通話・ショッピング)', sub: '24時間グローバルAI · オンライン', pass: 'DHパス · 友達招待', b2b: '企業・団体専用AI導入' },
-      zh: { newChat: '＋ 新对话', cust: '🎛️ 自定义工具显示', ph: '问我任何事 (搜索・运势・房产・视频通话・购物)', sub: '24小时全球AI · 在线', pass: 'DH通行证 · 邀请好友', b2b: '企业与团队定制AI' }
+      ko: { newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
+      en: { newChat: '＋ New Chat', cust: '🎛️ Tools', ph: 'Ask LLANO anything (Search, Fortune, Real Estate, Call, Shop...)', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI' },
+      ja: { newChat: '＋ 新しい会話', cust: '🎛️ ツール設定', ph: '何でも聞いてください (検索・四柱・不動産・通話・ショッピング)', sub: '24時間グローバルAI · オンライン', pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入' },
+      zh: { newChat: '＋ 新对话', cust: '🎛️ 自定义工具', ph: '问我任何事 (搜索・运势・房产・视频通话・购物)', sub: '24小时全球AI · 在线', pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI' }
     };
 
     var enabledMap = {};
@@ -2276,9 +2276,27 @@
     $$('#moreMenu button').forEach(function (b) {
       var a = b.getAttribute('data-act');
       if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
+      if (a === 'theme')     b.addEventListener('click', function () { $('#moreMenu').hidden = true; $('#sheetTheme').hidden = false; });
       if (a === 'callsns')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCallSheet(); });
       if (a === 'pass')      b.addEventListener('click', function () { $('#moreMenu').hidden = true; openPassSheet(); });
     });
+
+    /* 바탕색(테마) 변경 (서버 부하 0 · 폰 저장) */
+    var LLANO_LS_THEME = 'llano.theme.v1';
+    function applyTheme(th) {
+      var v = th || 'meadow';
+      document.body.setAttribute('data-theme', v);
+      try { localStorage.setItem(LLANO_LS_THEME, v); } catch (e) {}
+      $$('#themeGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-theme') === v); });
+    }
+    if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); $('#sheetTheme').hidden = false; });
+    if ($('#themeDone')) $('#themeDone').addEventListener('click', function () { $('#sheetTheme').hidden = true; });
+    $$('#themeGrid button').forEach(function (b) {
+      b.addEventListener('click', function () { applyTheme(b.getAttribute('data-theme')); toast('바탕색을 변경했어요'); });
+    });
+    var savedTheme = 'meadow';
+    try { savedTheme = localStorage.getItem(LLANO_LS_THEME) || 'meadow'; } catch (e) {}
+    applyTheme(savedTheme);
 
     function applyLang(lang) {
       var d = I18N[lang] || I18N.ko;
@@ -2290,7 +2308,7 @@
       if ($('#topSub') && !(S.profile && S.profile.nick)) $('#topSub').textContent = d.sub;
       if ($('#btnPass b')) $('#btnPass b').textContent = d.pass;
       if ($('#btnB2b b')) $('#btnB2b b').textContent = d.b2b;
-      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'DH AI';
+      document.title = (S.profile && S.profile.nick ? S.profile.nick + ' · ' : '') + 'LLANO AI';
     }
     $$('#langBar button').forEach(function (b) {
       b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); toast('Language updated'); });
