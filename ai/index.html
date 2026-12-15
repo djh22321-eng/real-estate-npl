@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=13">
+<link rel="stylesheet" href="/ai/app.css?v=14">
 </head>
 <body>
 <div class="app" id="app">
@@ -43,16 +43,16 @@
     </div>
 
     <div class="tool-list" id="toolList">
-      <button class="tool" data-tool="search"><span>🔍</span><b>AI 통합 검색</b><i>무엇이든 일목요연 정리</i></button>
-      <button class="tool" data-tool="callsns"><span>📹</span><b>영상·음성통화 SNS</b><i>카톡처럼 친구와 바로 통화</i></button>
+      <button class="tool" data-tool="search"><span>🔍</span><b>AI 통합 검색</b><i>ChatGPT처럼 일목요연 정리</i></button>
+      <button class="tool" data-tool="callsns"><span>📹</span><b>줌 화상회의 · 전화 · SNS</b><i>멀티 화상·음성·문자방</i></button>
+      <button class="tool" data-tool="make"><span>✨</span><b>원클릭 제작 (영상·음악·웹)</b><i>누르면 이미지·홈페이지 완성</i></button>
       <button class="tool" data-tool="saju"><span>🔮</span><b>사주·운세</b><i>오늘운·원국·대운</i></button>
       <button class="tool" data-tool="estate"><span>🏠</span><b>부동산 진단</b><i>시세·권리분석</i></button>
       <button class="tool" data-tool="invest"><span>📈</span><b>코인·주식</b><i>상승확률 % · 타점</i></button>
       <button class="tool" data-tool="market"><span>🛒</span><b>라노마켓 쇼핑</b><i>추천 상품 · 공식몰</i></button>
       <button class="tool" data-tool="atomy"><span>🌐</span><b>애터미 글로벌</b><i>27개국 · 사업도구</i></button>
-      <button class="tool" data-tool="video"><span>🎬</span><b>영상 제작</b><i>쇼츠·스토리보드</i></button>
-      <button class="tool" data-tool="music"><span>🎵</span><b>노래 제작</b><i>가사·멜로디</i></button>
-      <button class="tool" data-tool="make"><span>✨</span><b>무엇이든 제작</b><i>홈페이지·이미지·음성</i></button>
+      <button class="tool" data-tool="video"><span>🎬</span><b>영상 제작</b><i>쇼츠·스토리보드 원클릭</i></button>
+      <button class="tool" data-tool="music"><span>🎵</span><b>노래 제작</b><i>가사·멜로디 원클릭</i></button>
     </div>
 
     <div class="rail-biz">
@@ -353,23 +353,23 @@
   </div>
 </div>
 
-<!-- ────────── 📹 카톡식 영상·음성통화 & SNS 방 ────────── -->
+<!-- ────────── 📹 멀티 줌(Zoom) 화상회의 · 전화 · SNS 문자방 ────────── -->
 <div class="sheet" id="sheetCall" hidden>
   <div class="sheet-card">
-    <h2>📹 DH 영상·음성통화 & SNS</h2>
-    <p class="sheet-sub">방 링크 하나만 친구에게 카톡·문자로 보내면 설치 없이 바로 얼굴 보고 통화합니다.</p>
+    <h2>📹 멀티 화상회의 · 전화 · SNS</h2>
+    <p class="sheet-sub">줌(Zoom)처럼 여러 명이 동시에 화상회의·화면공유·음성전화·SNS 문자를 주고받아요. 링크 하나만 보내면 설치 없이 바로 입장합니다.</p>
     <div class="call-preview">
       <video id="callLocalVideo" autoplay muted playsinline></video>
-      <div class="call-ph" id="callPh"><span>📹</span><p>아래 [카메라·마이크 켜기]를 누르면 내 화면이 보입니다</p></div>
+      <div class="call-ph" id="callPh"><span>📹</span><p>아래 [카메라·마이크 켜기]로 내 화면을 확인하거나 바로 회의실에 입장하세요</p></div>
     </div>
     <div class="call-room-box">
-      <label class="fld"><span>내 통화방 이름</span><input id="callRoomName" placeholder="예: 동호님-미팅룸" maxlength="24"></label>
+      <label class="fld"><span>회의실 / SNS 대화방 이름</span><input id="callRoomName" placeholder="예: 라노-글로벌-회의실" maxlength="24"></label>
       <div class="call-btns">
-        <button type="button" class="ghost sm" id="callCamBtn">🎥 카메라·마이크 켜기</button>
-        <button type="button" class="primary sm" id="callCopyBtn">🔗 통화방 초대 링크 복사</button>
+        <button type="button" class="ghost sm" id="callCamBtn">🎥 카메라·마이크 테스트</button>
+        <button type="button" class="primary sm" id="callCopyBtn">🔗 초대 링크 복사 (SNS·카톡 전송)</button>
       </div>
       <div class="call-btns" style="margin-top:8px">
-        <button type="button" class="primary" id="callOpenBtn" style="width:100%">🚀 실시간 영상·음성통화방 입장</button>
+        <button type="button" class="primary" id="callOpenBtn" style="width:100%">🚀 멀티 화상회의 · 음성전화방 입장</button>
       </div>
     </div>
     <div class="sheet-btns"><button type="button" class="ghost" id="callClose">닫기</button></div>
@@ -418,6 +418,6 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=21" defer></script>
+<script src="/ai/app.js?v=22" defer></script>
 </body>
 </html>

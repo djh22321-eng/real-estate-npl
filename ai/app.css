@@ -570,7 +570,8 @@ a:hover{text-decoration:underline}
 .lang-bar button{padding:5px 2px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid #d2e4f0;background:#fff;color:#3a5567}
 .lang-bar button.on{background:#0f6b4f;color:#fff;border-color:#0f6b4f}
 .topbar{background:rgba(220,238,251,.92)!important;border-bottom:1px solid rgba(255,255,255,.7)!important}
-.top-logo{width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:url('/ai/icon-192.png') center/cover no-repeat;box-shadow:0 2px 6px rgba(15,35,28,.18)}
+.brand-mark{background-image:url('/ai/icon-192.png?v=19')!important}
+.top-logo{width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:url('/ai/icon-192.png?v=19') center/cover no-repeat;box-shadow:0 2px 6px rgba(15,35,28,.18)}
 .call-chip{height:32px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f6b4f,#16a97c);box-shadow:0 2px 8px rgba(15,107,79,.22)}
 .call-chip:hover{filter:brightness(1.06)}
 
@@ -617,6 +618,12 @@ body[data-theme="bloom"] .topbar{background:rgba(252,232,243,.92)!important}
 body[data-theme="dark"] .thread{background:linear-gradient(180deg,#0D211C 0%,#122D26 60%,#0A1915 100%)!important}
 body[data-theme="dark"] .topbar{background:rgba(13,33,28,.92)!important;border-bottom-color:rgba(255,255,255,.1)!important}
 body[data-theme="dark"] .top-brand b,body[data-theme="dark"] .top-brand i{color:#e6f6ef!important}
+/* 카카오톡 스타일 진검정 고대비 폰트 (눈에 확 들어오는 굵기) */
+body{color:#111111!important;font-weight:600!important}
+.tool b,.cust-row b,.top-brand b,.brand-txt b,.msg .bubble,.welcome h1,.sheet-card h2{color:#111111!important;font-weight:800!important}
+.tool i,.cust-row i,.rail-link{color:#1f2937!important;font-weight:600!important}
+.msg.ai .bubble,.msg.me .bubble{color:#111111!important;font-weight:600!important;line-height:1.58}
+
 .pass-cards{display:grid;gap:9px;margin:10px 0}
 .pass-box{padding:12px;border-radius:14px;border:1px solid #d8e9f5;background:#f8fcff}
 .pass-box b{display:block;font-size:13.5px;color:#0f6b4f;margin-bottom:4px}

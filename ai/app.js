@@ -2087,16 +2087,16 @@
     var DH_LS_TOOLS = 'dh.tools.v1';
     var DH_LS_LANG  = 'dh.lang.v1';
     var ALL_TOOLS = [
-      { id: 'search',  icon: '🔍', name: 'AI 통합 검색',      sub: '무엇이든 일목요연 정리' },
-      { id: 'callsns', icon: '📹', name: '영상·음성통화 SNS', sub: '카톡처럼 친구와 바로 통화' },
-      { id: 'saju',    icon: '🔮', name: '사주·운세',        sub: '오늘운·원국·대운' },
-      { id: 'estate',  icon: '🏠', name: '부동산 진단',      sub: '시세·권리분석' },
-      { id: 'invest',  icon: '📈', name: '코인·주식',        sub: '상승확률 % · 타점' },
-      { id: 'market',  icon: '🛒', name: '라노마켓 쇼핑',    sub: '추천 상품 · 공식몰' },
-      { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',    sub: '27개국 · 사업도구' },
-      { id: 'video',   icon: '🎬', name: '영상 제작',        sub: '쇼츠·스토리보드' },
-      { id: 'music',   icon: '🎵', name: '노래 제작',        sub: '가사·멜로디' },
-      { id: 'make',    icon: '✨', name: '무엇이든 제작',    sub: '홈페이지·이미지·음성' }
+      { id: 'search',  icon: '🔍', name: 'AI 통합 검색',             sub: 'ChatGPT처럼 일목요연 정리' },
+      { id: 'callsns', icon: '📹', name: '줌 화상회의 · 전화 · SNS', sub: '멀티 화상·음성·문자방' },
+      { id: 'make',    icon: '✨', name: '원클릭 제작 (영상·음악·웹)', sub: '누르면 이미지·홈페이지 완성' },
+      { id: 'saju',    icon: '🔮', name: '사주·운세',               sub: '오늘운·원국·대운' },
+      { id: 'estate',  icon: '🏠', name: '부동산 진단',             sub: '시세·권리분석' },
+      { id: 'invest',  icon: '📈', name: '코인·주식',               sub: '상승확률 % · 타점' },
+      { id: 'market',  icon: '🛒', name: '라노마켓 쇼핑',           sub: '추천 상품 · 공식몰' },
+      { id: 'atomy',   icon: '🌐', name: '애터미 글로벌',           sub: '27개국 · 사업도구' },
+      { id: 'video',   icon: '🎬', name: '영상 제작',               sub: '쇼츠·스토리보드 원클릭' },
+      { id: 'music',   icon: '🎵', name: '노래 제작',               sub: '가사·멜로디 원클릭' }
     ];
     var PRESETS = {
       all:      ['search','callsns','saju','estate','invest','market','atomy','video','music','make'],
