@@ -607,22 +607,45 @@ a:hover{text-decoration:underline}
 .theme-grid button b{font-size:12.5px;color:#111827}
 .theme-grid button span{font-size:10.5px;color:#526575}
 
-/* 바탕색 테마 5종 */
-body[data-theme="meadow"] .thread{background:radial-gradient(120% 60% at 75% -10%, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)!important}
-body[data-theme="meadow"] .topbar{background:rgba(207,233,252,.92)!important}
-body[data-theme="sky"] .thread{background:linear-gradient(180deg,#CBE4FA 0%,#DCEEFB 55%,#C9E4F8 100%)!important}
-body[data-theme="white"] .thread{background:#f8fafc!important}
-body[data-theme="white"] .topbar{background:rgba(255,255,255,.94)!important}
-body[data-theme="bloom"] .thread{background:linear-gradient(180deg,#FCE8F3 0%,#F3EEFF 55%,#E8F3FF 100%)!important}
-body[data-theme="bloom"] .topbar{background:rgba(252,232,243,.92)!important}
-body[data-theme="dark"] .thread{background:linear-gradient(180deg,#0D211C 0%,#122D26 60%,#0A1915 100%)!important}
-body[data-theme="dark"] .topbar{background:rgba(13,33,28,.92)!important;border-bottom-color:rgba(255,255,255,.1)!important}
-body[data-theme="dark"] .top-brand b,body[data-theme="dark"] .top-brand i{color:#e6f6ef!important}
-/* 카카오톡 스타일 진검정 고대비 폰트 (눈에 확 들어오는 굵기) */
+/* 바탕색 테마 5종 — 모든 바탕색에서 글씨 100% 고대비 또렷하게 */
+body[data-theme="meadow"] .thread,body[data-theme="meadow"] .sns-msgs{background:radial-gradient(120% 60% at 75% -10%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)!important}
+body[data-theme="meadow"] .topbar{background:rgba(207,233,252,.94)!important}
+
+body[data-theme="sky"] .thread,body[data-theme="sky"] .sns-msgs{background:linear-gradient(180deg,#C5E2FA 0%,#DCEEFB 55%,#C9E4F8 100%)!important}
+body[data-theme="sky"] .topbar{background:rgba(197,226,250,.94)!important}
+
+body[data-theme="white"] .thread,body[data-theme="white"] .sns-msgs{background:#f8fafc!important}
+body[data-theme="white"] .topbar{background:rgba(255,255,255,.96)!important}
+
+body[data-theme="bloom"] .thread,body[data-theme="bloom"] .sns-msgs{background:linear-gradient(180deg,#FCE8F3 0%,#F3EEFF 55%,#E8F3FF 100%)!important}
+body[data-theme="bloom"] .topbar{background:rgba(252,232,243,.94)!important}
+
+/* 다크 모드: 어두운 배경 위 모든 글자·바·칩을 순백/형광 에메랄드로 고대비 전환 */
+body[data-theme="dark"] .thread,body[data-theme="dark"] .sns-msgs{background:linear-gradient(180deg,#0A1915 0%,#102721 60%,#081411 100%)!important}
+body[data-theme="dark"] .topbar{background:rgba(10,25,21,.95)!important;border-bottom-color:rgba(255,255,255,.14)!important}
+body[data-theme="dark"] .top-brand b,body[data-theme="dark"] .top-brand i{color:#ffffff!important}
+body[data-theme="dark"] .mode-tabs{background:rgba(10,25,21,.92)!important;border-bottom-color:rgba(255,255,255,.14)!important}
+body[data-theme="dark"] .mode-tabs button{background:#16332b!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.18)!important}
+body[data-theme="dark"] .mode-tabs button.on{background:#10b981!important;color:#052e16!important;border-color:#10b981!important}
+body[data-theme="dark"] .composer-wrap{background:#0A1915!important;border-top:1px solid rgba(255,255,255,.12)!important}
+body[data-theme="dark"] .composer{background:#132a24!important}
+body[data-theme="dark"] .composer textarea{background:#ffffff!important;color:#111111!important;border-color:#34d399!important}
+body[data-theme="dark"] .disclaimer,body[data-theme="dark"] .msg-meta,body[data-theme="dark"] .msg-who,body[data-theme="dark"] .welcome h1,body[data-theme="dark"] .welcome p{color:#e2e8f0!important}
+body[data-theme="dark"] .day-chip{background:rgba(255,255,255,.14)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,.2)!important}
+body[data-theme="dark"] .chips button{background:#16332b!important;color:#ffffff!important;border:1px solid #34d399!important}
+body[data-theme="dark"] .sns-rooms,body[data-theme="dark"] .sns-head,body[data-theme="dark"] .sns-form,body[data-theme="dark"] .call-bar{background:#0f241f!important;border-color:rgba(255,255,255,.14)!important;color:#ffffff!important}
+body[data-theme="dark"] .sns-head b,body[data-theme="dark"] .sns-head span{color:#ffffff!important}
+body[data-theme="dark"] .sns-rooms button,body[data-theme="dark"] .call-presets button{background:#193830!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
+body[data-theme="dark"] .sns-rooms button.on,body[data-theme="dark"] .call-presets button.on{background:#10b981!important;color:#052e16!important}
+
+/* 카카오톡 스타일 진검정 고대비 폰트 (밝은 바탕 위에서도 눈이 번쩍 뜨이는 굵기) */
 body{color:#111111!important;font-weight:600!important}
 .tool b,.cust-row b,.top-brand b,.brand-txt b,.msg .bubble,.welcome h1,.sheet-card h2{color:#111111!important;font-weight:800!important}
 .tool i,.cust-row i,.rail-link{color:#1f2937!important;font-weight:600!important}
-.msg.ai .bubble,.msg.me .bubble{color:#111111!important;font-weight:600!important;line-height:1.58}
+.msg.ai .bubble{background:#ffffff!important;color:#111111!important;font-weight:600!important;line-height:1.58;box-shadow:0 2px 10px rgba(0,0,0,.08)!important}
+.msg.me .bubble{background:#fef08a!important;color:#111111!important;font-weight:700!important;line-height:1.58;box-shadow:0 2px 10px rgba(0,0,0,.08)!important}
+.day-chip{background:rgba(255,255,255,.88)!important;color:#111111!important;font-weight:800!important;padding:4px 12px!important;border-radius:99px!important}
+.disclaimer{color:#1e293b!important;font-weight:700!important}
 
 /* 🔄 상단 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) */
 .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:7px 12px;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);border-bottom:1px solid rgba(15,107,79,.12);z-index:15}
