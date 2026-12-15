@@ -3257,14 +3257,6 @@
         var em = box && box.querySelector('.video-label em');
         if (em) em.textContent = '● 연결됨';
       };
-      pc.onnegotiationneeded = function () {
-        try {
-          if (String(NETCALL.me) > String(peerId) && pc.signalingState === 'stable' && Number(pc._renoffer || 0) < 2) {
-            pc._renoffer = Number(pc._renoffer || 0) + 1;
-            cnOfferTo(peerId);
-          }
-        } catch (e) { }
-      };
       pc.onconnectionstatechange = function () {
         var st = pc.connectionState;
         var em = box && box.querySelector('.video-label em');
@@ -3288,7 +3280,7 @@
             pc.addTrack(t, stream);
             pc._reneg = Number(pc._reneg || 0) + 1;
             if (pc._reneg <= 3 && String(NETCALL.me) > String(id) && pc.signalingState === 'stable') {
-              cnOfferTo(id);
+              cnRenegotiate(id);
             }
           } catch (e) { }
         });
@@ -3304,6 +3296,34 @@
           return cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: peerId, kind: 'offer', data: { sdp: sdp } });
         })
         .catch(function () { });
+    }
+    /* 이미 연결된 상대에게 새 트랙을 알리는 재협상 — pc 를 새로 만들지 않습니다. */
+    function cnRenegotiate(peerId) {
+      var pc = NETCALL.pcs[peerId];
+      if (!pc || pc.signalingState !== 'stable') return;
+      pc.createOffer()
+        .then(function (off) { return pc.setLocalDescription(off); })
+        .then(function () { return cnIceWait(pc, 1500); })
+        .then(function (sdp) {
+          if (!sdp) return null;
+          return cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: peerId, kind: 'offer', data: { sdp: sdp } });
+        })
+        .catch(function () { });
+    }
+    function cnAnswerExisting(peerId, sdp) {
+      var pc = NETCALL.pcs[peerId];
+      if (!pc) return false;
+      if (pc.signalingState !== 'stable') return true; /* 지금 협상 중 — 무시 */
+      pc.setRemoteDescription({ type: 'offer', sdp: sdp })
+        .then(function () { return pc.createAnswer(); })
+        .then(function (ans) { return pc.setLocalDescription(ans); })
+        .then(function () { return cnIceWait(pc, 1500); })
+        .then(function (s) {
+          if (!s) return null;
+          return cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: peerId, kind: 'answer', data: { sdp: s } });
+        })
+        .catch(function () { });
+      return true;
     }
     function cnAnswerTo(peerId, sdp) {
       var pc = cnNewPc(peerId);
@@ -3345,7 +3365,11 @@
     }
     function cnOnSignal(sig) {
       if (!sig || !sig.f) return;
-      if (sig.k === 'offer' && sig.d && sig.d.sdp) cnAnswerTo(sig.f, sig.d.sdp);
+      if (sig.k === 'offer' && sig.d && sig.d.sdp) {
+        var pcx = NETCALL.pcs[sig.f];
+        if (pcx && pcx.connectionState === 'connected') { cnAnswerExisting(sig.f, sig.d.sdp); return; }
+        cnAnswerTo(sig.f, sig.d.sdp);
+      }
       else if (sig.k === 'answer' && sig.d && sig.d.sdp) {
         var pc = NETCALL.pcs[sig.f];
         if (pc && pc.signalingState === 'have-local-offer') {
