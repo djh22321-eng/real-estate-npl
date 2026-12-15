@@ -82,3 +82,34 @@ body[data-lang][dir=rtl] .mplay-txt,body[dir=rtl] .mplay-txt{text-align:right}
   .mplay-vol{flex:0 0 48px;width:48px}
   .mplay-list span{display:none}
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-15 — 🔎 노래 검색 · 📻 나라별 라디오 · 앱 안 미니 유튜브
+   ══════════════════════════════════════════════════════════════════════ */
+.yt-form{display:flex;gap:6px;margin:8px 0 6px}
+.yt-form input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid #c8e6d8;background:#fff;color:#12281f;font-size:13.5px;font-weight:600}
+.yt-form button{width:46px;border-radius:12px;border:1px solid #0f8a63;background:linear-gradient(180deg,#12a173,#0b7a58);color:#fff;font-size:16px;font-weight:900}
+.yt-res{max-height:240px;overflow:auto;margin:2px 0 10px;border:1px solid #e2efe8;border-radius:12px;background:#fbfefc}
+.yt-res:not([hidden]){display:block}
+.yt-none{padding:12px;font-size:12.5px;color:#64748b;font-weight:700;text-align:center}
+.yt-row{display:flex;gap:9px;width:100%;padding:8px;border:0;border-bottom:1px solid #eef6f1;background:transparent;text-align:left;align-items:center}
+.yt-row:last-child{border-bottom:0}
+.yt-row:hover{background:#f0fbf5}
+.yt-th{flex:0 0 64px;height:40px;border-radius:8px;overflow:hidden;background:#0b1913;display:block}
+.yt-th img{width:100%;height:100%;object-fit:cover;display:block}
+.yt-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.yt-tx b{font-size:12.5px;font-weight:800;color:#0f2a20;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-tx i{font-size:11px;font-style:normal;color:#64748b;font-weight:600}
+.mplay-sec{margin:12px 2px 6px;font-size:11.5px;font-weight:900;color:#0f6b4f;letter-spacing:-.2px}
+.mplay-chs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media (max-width:430px){ .mplay-chs{grid-template-columns:1fr} }
+.mplay-ch.radio em{filter:saturate(1.1)}
+/* 앱 안 미니 유튜브 플레이어 (하단 고정) */
+.yt-mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900;width:min(420px,calc(100% - 20px));background:#0b1913;border:1px solid #1e3a30;border-radius:16px;box-shadow:0 14px 34px -12px rgba(0,0,0,.6);overflow:hidden}
+.yt-mini[hidden]{display:none}
+.yt-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0f2a20;color:#e8fff4}
+.yt-bar b{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-bar a{font-size:11px;font-weight:900;color:#8bf8cb;text-decoration:none;white-space:nowrap}
+.yt-bar button{width:26px;height:26px;border-radius:8px;border:0;background:#1b4739;color:#e8fff4;font-size:13px;font-weight:900}
+.yt-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

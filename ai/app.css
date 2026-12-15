@@ -1491,3 +1491,53 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
 /* 줌 버튼은 오른쪽 아래로 — 닫기(✕)와 겹치지 않게 */
 .geo-view .leaflet-bottom.leaflet-right .leaflet-control-zoom{margin:0 10px 76px 0}
 .geo-view .leaflet-control-zoom a{background:rgba(6,20,16,.78);color:#fff;border-color:rgba(255,255,255,.22)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-15 대표님 지시 — 상단 헤더 가로 타이틀·Global Open Talk 배지,
+   🎧 AI CS 고객센터, 📞 음성 통화, 환영 배너 'O' 잘림 방지
+   ══════════════════════════════════════════════════════════════════════ */
+.top-brand{display:flex;align-items:center;gap:7px;min-width:0;flex:0 1 auto;overflow:hidden}
+.top-name{font-size:16.5px;font-weight:900;letter-spacing:-.4px;color:#0d2b22;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.top-badge{font-size:10.5px;font-weight:900;color:#0b5b41;background:linear-gradient(180deg,#eafff5,#c9f4dd);border:1px solid #93e5be;border-radius:99px;padding:3px 9px;white-space:nowrap;letter-spacing:-.2px;box-shadow:0 1px 2px rgba(15,107,79,.08)}
+@media (max-width:560px){ .top-name{font-size:15px} .top-badge{font-size:9.5px;padding:2px 7px} .topbar{gap:6px;padding-left:10px;padding-right:10px} }
+@media (max-width:400px){ .top-badge{display:none} .top-name{font-size:14.5px} }
+body[data-theme="dark"] .top-name{color:#fff!important}
+body[data-theme="dark"] .top-badge{color:#052e16!important;background:linear-gradient(180deg,#8bf8cb,#2fdca0)!important;border-color:#10b981!important}
+
+/* 📞 음성 통화 칩 */
+.call-chip.voice{background:linear-gradient(135deg,#0e7490,#0891b2);min-width:38px;padding:0 11px}
+.call-chip.voice::after{content:''}
+@media (max-width:400px){ .call-chip.voice{padding:0 9px} }
+
+/* 🎧 AI CS 고객센터 (메뉴란) */
+.biz-cs{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:14px;border:1px solid #9be6c3;background:linear-gradient(135deg,#effff7,#d6f8e7);color:#0a4b36;text-align:left;margin-bottom:8px;box-shadow:0 2px 8px -4px rgba(15,107,79,.3)}
+.biz-cs span{font-size:17px;line-height:1}
+.biz-cs b{font-size:13.5px;font-weight:900;letter-spacing:-.3px}
+.biz-cs em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;background:#0f8a63;border-radius:99px;padding:2px 8px}
+.biz-cs:hover{filter:brightness(1.02)}
+
+/* 🎧 AI CS 창 */
+.cs-card{max-width:min(560px,100%)}
+.cs-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 10px}
+.cs-quick button{padding:10px 9px;border-radius:12px;border:1px solid #bfe7d6;background:#f3fdf8;color:#0b4a37;font-size:12.5px;font-weight:800;text-align:left;line-height:1.35}
+.cs-quick button:hover{background:#e8fbf1}
+.cs-form textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#111;font-size:13.5px;line-height:1.5;resize:vertical;font-family:inherit}
+.cs-btns{display:flex;gap:7px;justify-content:flex-end;margin-top:8px}
+.cs-ans{margin-top:12px;border-top:1px dashed #cfe6db;padding-top:11px}
+.cs-a p{margin:0 0 5px;font-size:13.5px;line-height:1.62;color:#12281f;font-weight:600;white-space:pre-line}
+.cs-a p:first-child{font-weight:900;color:#0a4b36}
+.cs-a.cs-bad p,.cs-a.cs-bad{color:#b91c1c;font-weight:800;font-size:13px}
+.cs-meta{margin-top:8px;font-size:11.5px;font-weight:800;color:#0f6b4f;background:#effaf4;border:1px solid #c8efdc;border-radius:10px;padding:7px 10px}
+.cs-meta b{letter-spacing:.3px}
+.cs-think{font-size:12.5px;font-weight:800;color:#475569;display:flex;align-items:center;gap:5px}
+.cs-dot{width:6px;height:6px;border-radius:50%;background:#10b981;display:inline-block;animation:csb 1s infinite ease-in-out}
+.cs-dot:nth-child(2){animation-delay:.15s}.cs-dot:nth-child(3){animation-delay:.3s}
+@keyframes csb{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.cs-foot{margin:10px 0 0;font-size:11px;color:#64748b;font-weight:600;line-height:1.5}
+@media (max-width:420px){ .cs-quick{grid-template-columns:1fr} }
+
+/* 🖼 환영 배너 — 오른쪽 'O'가 절대 잘리지 않게 (원본 1400x583 비율 그대로) */
+.sns-welcome{width:100%!important;max-width:100%!important;overflow:visible!important;background:transparent!important}
+.sns-welcome img{display:block!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center!important;aspect-ratio:1400/583;background:#04120d;border-radius:14px}
+.sns-welcome-cta{left:10px!important;right:auto!important;bottom:9px!important}
+@media (max-width:560px){ .sns-welcome img{max-height:none!important;aspect-ratio:1400/583} }
