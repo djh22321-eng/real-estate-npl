@@ -5174,6 +5174,11 @@
       return sum;
     }
     if ($('#btnB2b')) $('#btnB2b').addEventListener('click', function () { closeRail(); $('#sheetB2b').hidden = false; calcB2bPrice(); });
+    if ($('#b2bContractBtn')) $('#b2bContractBtn').addEventListener('click', function () {
+      var nm = ($('#b2bName').value || '').trim();
+      $('#sheetB2b').hidden = true;
+      location.href = '/ai/b2b-contract.html' + (nm ? ('?name=' + encodeURIComponent(nm)) : '');
+    });
     if ($('#b2bDone')) $('#b2bDone').addEventListener('click', function () { $('#sheetB2b').hidden = true; });
     $$('#b2bTypes button').forEach(function (b) {
       b.addEventListener('click', function () {
