@@ -4152,18 +4152,43 @@
     var callLayoutMode = 'auto'; // 'auto' | 'solo' | 'one-to-one' | 'multi'
     var remotePeerCount = 0;
 
+    /* 참여자 수(나 포함 n)에 따른 열 수 — 1명 1열 · 2명 2분할 · 3~4명 2×2 · 5~6명 3×2(모바일 2×3)
+       · 7~9명 3×3 · 10~12명 PC 4×3 / 모바일 2×5 (지시 #70480) */
+    function callGridCols(n) {
+      var mob = (window.innerWidth || 1024) <= 640;
+      if (n <= 1) return 1;
+      if (n <= 4) return 2;
+      if (n <= 6) return mob ? 2 : 3;
+      if (n <= 9) return 3;
+      return mob ? 2 : 4;
+    }
     function updateCallLayout() {
       var g = $('#videoGrid');
       if (!g) return;
       var eff = callLayoutMode;
+      var n = Math.max(1, Number(remotePeerCount || 0) + 1);
       if (eff === 'auto') {
         if (remotePeerCount >= 2) eff = 'multi';
         else if (remotePeerCount === 1) eff = 'one-to-one';
         else eff = 'solo';
       }
       g.setAttribute('data-layout', eff);
+      g.setAttribute('data-count', String(Math.min(12, n)));
+      if (eff === 'multi') {
+        var cols = callGridCols(n);
+        var rows = Math.ceil(n / cols);
+        g.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+        g.style.gridTemplateRows = 'repeat(' + rows + ', minmax(0, 1fr))';
+        g.style.gridAutoRows = 'minmax(96px, 1fr)';
+        g.style.overflowY = 'auto';
+      } else {
+        g.style.gridTemplateColumns = '';
+        g.style.gridTemplateRows = '';
+        g.style.gridAutoRows = '';
+        g.style.overflowY = '';
+      }
       var btn = $('#btnCallLayout');
-      if (btn) btn.textContent = eff === 'multi' ? '👥 다자간 분할' : '⛶ 1:1 전체화면';
+      if (btn) btn.textContent = eff === 'multi' ? '👥 다자간 분할 (' + n + '명)' : '⛶ 1:1 전체화면';
     }
 
     function applyLocalStream(stream, label) {
@@ -4522,7 +4547,8 @@
        · 상대 화면이 실제로 이 화면에 뜹니다. TURN 중계가 없어 일부 사내망·통신사에서는
          연결이 막힐 수 있고, 그때는 아래 [줌 링크]로 그대로 이어서 하실 수 있습니다.
        ══════════════════════════════════════════════════════════ */
-    var NETCALL = { on: false, room: '', me: '', name: '', timer: null, pcs: {}, fail: 0, tick: 0, token: 0 };
+    var NETCALL = { on: false, room: '', me: '', name: '', timer: null, pcs: {}, fail: 0, tick: 0, token: 0,
+      g: '', lang: '', peerG: {}, peerLang: {}, peerCount: 0, dcs: [] };
     try { window.__LLANO_CALL = NETCALL; } catch (e0) { }
     function cnPid() {
       var p = '';
@@ -4592,12 +4618,16 @@
       host.appendChild(b);
       return b;
     }
-    function cnNewPc(peerId) {
+    function cnNewPc(peerId, asOffer) {
       if (NETCALL.pcs[peerId]) { try { NETCALL.pcs[peerId].close(); } catch (e) { } }
       var pc = new RTCPeerConnection({
         iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }]
       });
       NETCALL.pcs[peerId] = pc;
+      /* 🌐 동시통역 자막용 WebRTC 데이터채널 — 폴링(1.5초) 대신 0.05초로 넘깁니다.
+         만드는 쪽(Offer)만 채널을 열고, 받는 쪽은 ondatachannel 로 받습니다. */
+      if (asOffer) { try { pc._dc = pc.createDataChannel('interp', { ordered: true }); interpDcBind(pc._dc); } catch (eD) { } }
+      pc.ondatachannel = function (ev) { try { interpDcBind(ev.channel); } catch (eC) { } };
       if (localStream) {
         localStream.getTracks().forEach(function (t) { try { pc.addTrack(t, localStream); } catch (e) { } });
       } else {
@@ -4613,6 +4643,8 @@
             if (!v.srcObject) v.srcObject = new MediaStream();
             v.srcObject.addTrack(ev.track);
           }
+          try { v.volume = (typeof interpRemoteVol === 'function') ? interpRemoteVol() : 1; } catch (eV) { }
+          try { v.volume = (typeof interpRemoteVol === 'function') ? interpRemoteVol() : 1; } catch (eV) { }
           v.play().catch(function () { });
         } catch (e) { }
         var em = box && box.querySelector('.video-label em');
@@ -4623,6 +4655,7 @@
         var em = box && box.querySelector('.video-label em');
         if (em) em.textContent = st === 'connected' ? '● 연결됨' : (st === 'failed' ? '✕ 연결 실패' : (st === 'disconnected' ? '⋯ 끊김' : '연결 중'));
         if (st === 'failed') cnStatus('연결 실패 · 줌 링크로 대체하세요', true);
+        try { interpLiveCheck(); } catch (eL) { }
       };
       return pc;
     }
@@ -4657,7 +4690,7 @@
       });
     }
     function cnOfferTo(peerId) {
-      var pc = cnNewPc(peerId);
+      var pc = cnNewPc(peerId, true);
       pc.createOffer()
         .then(function (off) { return pc.setLocalDescription(off); })
         .then(function () { return cnIceWait(pc, 1800); })
@@ -4724,7 +4757,18 @@
     }
     function cnSyncPeers(peers) {
       var ids = {};
-      (peers || []).forEach(function (p) { if (p && p.id) ids[p.id] = 1; });
+      NETCALL.peerG = NETCALL.peerG || {}; NETCALL.peerLang = NETCALL.peerLang || {};
+      (peers || []).forEach(function (p) {
+        if (!p || !p.id) return;
+        ids[p.id] = 1;
+        /* 👨‍👩 상대 성별 · 상대 언어 — 통역 음성 목소리·번역 필요 여부 판단에 씁니다. */
+        var pg = normG(p.g);
+        if (pg) NETCALL.peerG[p.id] = pg;
+        if (p.l) NETCALL.peerLang[p.id] = String(p.l).toLowerCase();
+      });
+      Object.keys(NETCALL.peerG).forEach(function (id) { if (!ids[id]) delete NETCALL.peerG[id]; });
+      Object.keys(NETCALL.peerLang).forEach(function (id) { if (!ids[id]) delete NETCALL.peerLang[id]; });
+      NETCALL.peerCount = Object.keys(ids).length;
       Object.keys(ids).forEach(function (id) {
         if (NETCALL.pcs[id]) return;
         /* 결정 규칙: id 가 큰 쪽이 Offer — 양쪽이 동시에 걸지 않게 합니다. */
@@ -4732,6 +4776,7 @@
       });
       Object.keys(NETCALL.pcs).forEach(function (id) { if (!ids[id]) cnDrop(id); });
       cnLayout();
+      try { interpLiveCheck(); } catch (e0) { }
     }
     function cnOnSignal(sig) {
       if (!sig || !sig.f) return;
@@ -4752,7 +4797,7 @@
     function cnTick() {
       if (!NETCALL.on || document.hidden) return;
       NETCALL.tick++;
-      cnPost({ action: 'poll', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name }).then(function (r) {
+      cnPost({ action: 'poll', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name, g: NETCALL.g, l: NETCALL.lang }).then(function (r) {
         if (!r || !r.ok) {
           NETCALL.fail++;
           if (NETCALL.fail >= 3) cnStatus('서버 연결 끊김 · 줌 링크 사용', true);
@@ -4779,6 +4824,10 @@
       NETCALL.room = roomKey || 'atomy-global';
       NETCALL.me = cnPid();
       NETCALL.name = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO 회원';
+      /* 👨‍👩 내 성별 · 내 언어를 함께 실어 보냅니다 — 상대가 내 목소리 성별로 읽어 줍니다. */
+      try { NETCALL.g = myGender(); NETCALL.lang = curLang(); } catch (eG) { NETCALL.g = ''; NETCALL.lang = ''; }
+      NETCALL.peerG = {}; NETCALL.peerLang = {}; NETCALL.peerCount = 0; NETCALL.dcs = [];
+      try { interpUnlock(); interpWarm(); } catch (eU) { }
       NETCALL.pcs = {}; NETCALL.fail = 0; NETCALL.tick = 0;
       NETCALL.token = (NETCALL.token || 0) + 1;
       cnStatus('연결 중…');
@@ -4791,13 +4840,13 @@
       }, waitMs);
     }
     function cnJoinSend() {
-      cnPost({ action: 'join', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name }).then(function (r) {
+      cnPost({ action: 'join', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name, g: NETCALL.g, l: NETCALL.lang }).then(function (r) {
         if (!r || !r.ok) { cnStatus('서버 연결 실패 · 줌 링크로 대체', true); return; }
         var others = r.peers || [];
         cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: others.length + 1 }));
         cnSyncPeers(others);
         if (NETCALL.timer) clearInterval(NETCALL.timer);
-        NETCALL.timer = setInterval(cnTick, 3000);
+        NETCALL.timer = setInterval(cnTick, 1500);
       });
     }
     function cnStop(silent) {
@@ -4808,8 +4857,11 @@
       }
       Object.keys(NETCALL.pcs).forEach(function (id) { try { NETCALL.pcs[id].close(); } catch (e) { } });
       NETCALL.pcs = {};
+      NETCALL.peerG = {}; NETCALL.peerLang = {}; NETCALL.peerCount = 0; NETCALL.dcs = [];
       $$('#videoGrid .video-box.peer').forEach(function (b) { b.remove(); });
       NETCALL.on = false;
+      /* 📞 통화 종료 — 음성인식과 통역 음성 재생 큐를 즉시 완전히 멈춥니다. */
+      try { INTERP.live = false; interpStopAudio(); interpStopRec(); } catch (eS) { }
       if (!silent) cnStatus('연결 대기');
       cnLayout();
     }
@@ -4931,10 +4983,193 @@
          · 🔊 통역 음성 ON 이면 /ai/tts 로 번역문을 바로 읽어 줍니다
          · /ai/call/signal kind='sub' 로 상대 기기에도 내 원문·번역이 전달됩니다
        ══════════════════════════════════════════════════════════════════════ */
-    var INTERP = { on: true, voice: false, rec: null, recOn: false, seen: {}, mine: {}, lastAt: 0 };
+    var INTERP = {
+      on: true,            /* 자동 동시통역 — 통화 연결 시 기본 ON */
+      voice: true,         /* 통역 음성 — 기본 ON (부드러운 남/녀 목소리) */
+      rec: null, recOn: false, seen: {},
+      gv: '',              /* 사용자가 고른 성별 고정값('' = 자동, 'm', 'f') */
+      tv: {},              /* 성별별 목소리 취향 */
+      q: [], playing: null, au: null,
+      cache: {}, cacheKeys: [],
+      vol: 0.95,
+      unlocked: false, actx: null,
+      live: false          /* 상대가 실제로 입장·연결된 때만 true — 이때만 인식·번역·음성 */
+    };
+    try { INTERP.gv = localStorage.getItem('llano.interp.g') || ''; } catch (e0) { INTERP.gv = ''; }
+    if (INTERP.gv !== 'm' && INTERP.gv !== 'f') INTERP.gv = '';
+    try { INTERP.tv = JSON.parse(localStorage.getItem('llano.interp.tv') || '{}') || {}; } catch (e1) { INTERP.tv = {}; }
+    try { if (localStorage.getItem('llano.interp.voice') === '0') INTERP.voice = false; } catch (e2) { }
 
     function interpOnline() { return !!(NETCALL && NETCALL.on && NETCALL.room && NETCALL.me); }
     function interpPeerIds() { return Object.keys((NETCALL && NETCALL.pcs) || {}); }
+
+    /* ── 성별·목소리 ────────────────────────────────────────────────────────
+       남자 = ash(중저음·말하듯 부드러운 톤) / 여자 = nova(나긋한 중음). 속도 0.96.
+       내 정보(#sheetProfile)의 성별이 기본값이고, 상대가 말하면 그 사람 성별로 읽습니다. */
+    var IG_VOICE = { m: 'ash', f: 'nova' };
+    var IG_ALT = { m: ['ash', 'onyx', 'echo'], f: ['nova', 'shimmer', 'sage'] };
+    var IG_SILENT = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+
+    function normG(v) {
+      var s = String(v == null ? '' : v).trim().toLowerCase();
+      if (s === 'm' || s === 'male' || s === 'man' || s === '남' || s === '남자') return 'm';
+      if (s === 'f' || s === 'female' || s === 'woman' || s === '여' || s === '여자') return 'f';
+      return '';
+    }
+    function profGender() {
+      var g = '';
+      try { g = (S.profile && S.profile.birth && S.profile.birth.gender) || ''; } catch (e) { g = ''; }
+      return normG(g);
+    }
+    function myGender() { return profGender() || 'f'; }
+    function igVoice(g) {
+      var want = (INTERP.tv && INTERP.tv[g]) || '';
+      var list = IG_ALT[g] || IG_ALT.f;
+      return list.indexOf(want) >= 0 ? want : (g === 'm' ? IG_VOICE.m : IG_VOICE.f);
+    }
+    function igVoiceName(g) {
+      var v = igVoice(g), n = { ash: '남성 · 부드러운 중저음', onyx: '남성 · 깊은 중저음', echo: '남성 · 맑은 중음', nova: '여성 · 나긋한 중음', shimmer: '여성 · 맑고 여린 톤', sage: '여성 · 차분한 톤' };
+      return n[v] || v;
+    }
+
+    /* ── 모바일 자동재생 잠금 해제 (통화 버튼을 누른 그 순간에 준비) ── */
+    function interpUnlock() {
+      if (INTERP.unlocked) {
+        try { if (INTERP.actx && INTERP.actx.state === 'suspended') INTERP.actx.resume(); } catch (e0) { }
+        return;
+      }
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          if (!INTERP.actx) INTERP.actx = new AC();
+          try { if (INTERP.actx.state === 'suspended') INTERP.actx.resume(); } catch (e1) { }
+          var b = INTERP.actx.createBuffer(1, 1, 22050);
+          var s = INTERP.actx.createBufferSource();
+          s.buffer = b; s.connect(INTERP.actx.destination); s.start(0);
+        }
+      } catch (e2) { }
+      try {
+        var a = new Audio(IG_SILENT);
+        a.volume = 0.01;
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { });
+      } catch (e3) { }
+      INTERP.unlocked = true;
+    }
+    /* 첫 발화 전에 API 연결(TLS·HTTP2)을 미리 열어 두면 첫 문장이 0.3~0.8초 빨라집니다. */
+    function interpWarm() {
+      try { fetch(API + '/health', { cache: 'no-store' }).catch(function () { }); } catch (e) { }
+    }
+
+    function interpStopAudio() {
+      try { INTERP.q.length = 0; } catch (e0) { }
+      INTERP.playing = null;
+      var au = INTERP.au; INTERP.au = null;
+      if (au) { try { au.pause(); au.src = ''; } catch (e1) { } }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e2) { }
+      interpDuck(1);
+    }
+
+    /* ── 상대 원음 볼륨(ducking) ────────────────────────────────────────
+       통역 음성이 나오는 동안에는 상대 원음을 0.15 로 낮춰 내 자국어 통역이 선명하게 들리게 하고,
+       발화가 끝나면 0.55 로 물려 두고(같은 언어 발화는 그대로 들을 수 있게), 통역 OFF 면 1.0 복원. */
+    function interpRemoteVol() { return (INTERP.voice && INTERP.live) ? 0.55 : 1.0; }
+    function interpDuck(level) {
+      var lv = (typeof level === 'number') ? level : interpRemoteVol();
+      var vs = [];
+      try { vs = Array.prototype.slice.call(document.querySelectorAll('#videoGrid video, #remoteVideo')); } catch (e) { vs = []; }
+      vs.forEach(function (v) {
+        try { if (!v || v.id === 'localVideo') return; v.volume = Math.max(0, Math.min(1, lv)); } catch (e2) { }
+      });
+    }
+
+    /* ── 부드러운 오디오 큐 — 문장이 겹치지 않게 차례로, 시작·끝은 볼륨 페이드 ── */
+    function interpCachePut(key, url) {
+      INTERP.cache[key] = url;
+      INTERP.cacheKeys.push(key);
+      while (INTERP.cacheKeys.length > 32) {
+        var k = INTERP.cacheKeys.shift();
+        var u = INTERP.cache[k];
+        delete INTERP.cache[k];
+        if (u && u !== url) { try { URL.revokeObjectURL(u); } catch (e) { } }
+      }
+    }
+    function interpTtsUrl(item) {
+      var body = { text: item.text, gender: item.g, voice: igVoice(item.g), speed: 0.96, lang: item.lang, mode: 'interp' };
+      return fetch(API + '/ai/tts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('tts_' + r.status);
+        return r.blob();
+      }).then(function (bl) {
+        if (!bl || !bl.size) throw new Error('tts_empty');
+        var u = URL.createObjectURL(bl);
+        interpCachePut(item.g + '|' + item.text, u);
+        return u;
+      });
+    }
+    function interpSay(text, g) {
+      if (!INTERP.voice || !INTERP.live) return;
+      var t = String(text == null ? '' : text).slice(0, 400).trim();
+      if (!t) return;
+      var gg = (g === 'm' || g === 'f') ? g : myGender();
+      var key = gg + '|' + t;
+      var hit = INTERP.cache[key] || '';
+      var item = { g: gg, text: t, lang: curLang(), url: hit, ready: null };
+      if (!hit) item.ready = interpTtsUrl(item);
+      INTERP.q.push(item);
+      while (INTERP.q.length > 3) { INTERP.q.shift(); }
+      interpPump();
+    }
+    function interpPump() {
+      if (INTERP.playing || !INTERP.live || !INTERP.q.length) return;
+      var it = INTERP.q.shift();
+      INTERP.playing = it;
+      var go = it.url ? Promise.resolve(it.url) : it.ready;
+      if (!go) { INTERP.playing = null; return; }
+      go.then(function (url) {
+        if (!INTERP.live || INTERP.playing !== it) return;
+        var au = null;
+        try { au = new Audio(); au.preload = 'auto'; au.src = url; } catch (e0) { au = null; }
+        if (!au) throw new Error('no_audio');
+        INTERP.au = au;
+        interpDuck(0.15);
+        var fin = function () {
+          if (INTERP.playing === it) INTERP.playing = null;
+          if (INTERP.au === au) INTERP.au = null;
+          interpDuck(INTERP.q.length ? 0.15 : interpRemoteVol());
+          interpPump();
+        };
+        au.onended = fin;
+        au.onerror = fin;
+        au.volume = 0.06;
+        au.addEventListener('timeupdate', function () {
+          try {
+            var d = au.duration;
+            if (!isFinite(d) || d <= 0) return;
+            var left = d - au.currentTime;
+            if (left < 0.24) au.volume = Math.max(0.03, INTERP.vol * Math.max(0, left) / 0.24);
+            else if (au.volume < INTERP.vol) au.volume = Math.min(INTERP.vol, 0.06 + (INTERP.vol - 0.06) * Math.min(1, au.currentTime / 0.18));
+          } catch (e1) { }
+        });
+        var p = au.play();
+        if (p && p.catch) p.catch(function () { interpSpeakBrowser(it.text, it.lang); fin(); });
+      }).catch(function () {
+        /* 네트워크·서버 장애일 때만 브라우저 기본 음성으로 마지막 폴백 */
+        interpSpeakBrowser(it.text, it.lang);
+        if (INTERP.playing === it) INTERP.playing = null;
+        interpPump();
+      });
+    }
+    function interpSpeakBrowser(text, lang) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        var u = new SpeechSynthesisUtterance(String(text).slice(0, 300));
+        u.lang = (L18 && L18.langInfo(lang)) ? L18.langInfo(lang).speech : 'ko-KR';
+        u.rate = 0.96; u.pitch = 1; u.volume = 1;
+        window.speechSynthesis.speak(u);
+      } catch (e) { }
+    }
 
     function interpPaint() {
       var b1 = $('#btnInterp'), b2 = $('#btnInterpVoice');
@@ -4946,28 +5181,79 @@
       if (b2) {
         b2.textContent = INTERP.voice ? t1('🔊 통역 음성 ON') : t1('🔊 통역 음성 OFF');
         b2.classList.toggle('on', INTERP.voice);
+        b2.classList.toggle('off', !INTERP.voice);
       }
+      var eff = INTERP.gv || myGender();
+      var gm = $('#btnIGm'), gf = $('#btnIGf');
+      if (gm) { gm.classList.toggle('on', eff === 'm'); gm.classList.toggle('lock', INTERP.gv === 'm'); }
+      if (gf) { gf.classList.toggle('on', eff === 'f'); gf.classList.toggle('lock', INTERP.gv === 'f'); }
+      var gb = $('#interpG');
+      if (gb) gb.title = INTERP.gv ? t1('통역 음성 성별 고정 — 같은 버튼을 다시 누르면 자동으로 돌아갑니다')
+        : t1('통역 음성 성별 자동 — 내 정보의 성별을 따르고, 상대가 말하면 상대 성별로 읽어 줍니다');
       var ov = $('#interpOverlay');
       if (ov) ov.classList.toggle('off', !INTERP.on);
       var st = $('#ioState');
-      if (st) st.textContent = INTERP.recOn ? t1('🎙️ 듣는 중…') : (INTERP.on ? t1('● 자동 인식 대기') : t1('● 꺼짐'));
-      if ($('#interpInput')) $('#interpInput').placeholder = t1('말하거나 입력하면 자동으로 번역됩니다');
+      if (st) {
+        st.textContent = !INTERP.live ? t1('● 상대 연결 대기')
+          : (INTERP.recOn ? t1('🎙️ 듣는 중…') : (INTERP.on ? t1('● 자동 인식 대기') : t1('● 꺼짐')));
+      }
+      var ph = INTERP.live ? t1('말하거나 입력하면 자동으로 번역됩니다') : t1('상대방이 연결되면 통역이 시작됩니다');
+      if ($('#interpInput')) $('#interpInput').placeholder = ph;
       if ($('#ioTitle')) $('#ioTitle').textContent = t1('자동 언어 감지 · 원문 + 번역');
-      if ($('#ioEmpty')) $('#ioEmpty').textContent = t1('통역 자막이 여기에 표시됩니다');
+      var em = $('#ioEmpty');
+      if (em) em.textContent = INTERP.live ? t1('통역 자막이 여기에 표시됩니다') : t1('상대방이 연결되면 통역이 시작됩니다');
       var mic = $('#btnInterpMic');
       if (mic) mic.classList.toggle('on', INTERP.recOn);
     }
-    function interpApplyLang() { try { interpPaint(); } catch (e) {} }
+    function interpApplyLang() { try { interpPaint(); } catch (e) { } }
 
-    function interpAdd(kind, who, orig, tr, lang) {
+    /* 상대가 실제로 입장·연결됐는지 — 이때만 인식·번역·음성을 켭니다(지시 #70461). */
+    function interpPeersLive() {
+      if (!(NETCALL && NETCALL.on)) return false;
+      if (Number(NETCALL.peerCount || 0) > 0) return true;
+      var ids = interpPeerIds();
+      for (var i = 0; i < ids.length; i++) {
+        var pc = NETCALL.pcs[ids[i]];
+        var st = pc && pc.connectionState;
+        if (st === 'connected' || st === 'connecting' || st === 'new') return true;
+      }
+      return false;
+    }
+    function interpLiveCheck() {
+      var cv = $('#callView');
+      var open = !!(cv && !cv.hidden);
+      interpLiveSet(open && interpPeersLive());
+    }
+    function interpLiveSet(v) {
+      v = !!v && !!INTERP.on;
+      if (v === INTERP.live) return;
+      INTERP.live = v;
+      if (v) {
+        interpUnlock();
+        interpWarm();
+        interpPaint();
+        if (INTERP.voice) interpDuck(interpRemoteVol());
+        if (INTERP.on && !INTERP.recOn) interpStartRec();
+      } else {
+        interpStopAudio();
+        interpStopRec();
+        interpPaint();
+      }
+    }
+
+    function interpAdd(kind, who, orig, tr, lang, g) {
       var box = $('#ioLines');
       if (!box) return null;
       var empty = $('#ioEmpty');
       if (empty) empty.remove();
       var d = document.createElement('div');
       d.className = 'io-line' + (kind === 'peer' ? ' peer' : '');
+      /* 여러 명이 동시에 말해도 누가 한 말인지 보이게 — [발화자 이름] 번역문 (지시 #70491) */
+      if (who) d.setAttribute('data-who', who);
+      d.setAttribute('data-g', g || '');
       var whoTxt = (kind === 'peer' ? t1('상대') : t1('나')) + (who ? ' · ' + who : '');
-      d.innerHTML = '<span class="io-who">' + esc(whoTxt) + (lang ? ' · ' + esc(langLabel(lang)) : '') + '</span>' +
+      var ge = g === 'm' ? '👨 ' : (g === 'f' ? '👩 ' : '');
+      d.innerHTML = '<span class="io-who">' + ge + esc(whoTxt) + (lang ? ' · ' + esc(langLabel(lang)) : '') + '</span>' +
         '<span class="io-orig">' + esc(orig) + '</span>' +
         (tr ? '<span class="io-tr"><b>' + esc(t1('번역')) + '</b> ' + esc(tr) + '</span>' : '');
       box.appendChild(d);
@@ -4977,97 +5263,160 @@
     }
     function interpFill(lineEl, tr) {
       if (!lineEl || !tr) return;
+      var w = '';
+      try { w = lineEl.getAttribute('data-who') || ''; } catch (e) { w = ''; }
+      var body = (w ? '[' + w + '] ' : '') + tr;
       var o = lineEl.querySelector('.io-tr');
-      if (o) { o.innerHTML = '<b>' + esc(t1('번역')) + '</b> ' + esc(tr); return; }
+      if (o) { o.innerHTML = '<b>' + esc(t1('번역')) + '</b> ' + esc(body); return; }
       var sp = document.createElement('span');
       sp.className = 'io-tr';
-      sp.innerHTML = '<b>' + esc(t1('번역')) + '</b> ' + esc(tr);
+      sp.innerHTML = '<b>' + esc(t1('번역')) + '</b> ' + esc(body);
       lineEl.appendChild(sp);
     }
-    function interpTts(text, lang) {
-      if (!INTERP.voice || !text) return;
-      var lg = lang || curLang();
-      fetch(API + '/ai/tts', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: String(text).slice(0, 400), voice: 'coral', speed: 1.0, lang: lg })
-      }).then(function (r) { if (!r.ok) throw new Error('tts'); return r.blob(); })
-        .then(function (b) {
-          var u = URL.createObjectURL(b);
-          var au = new Audio(u);
-          au.onended = function () { try { URL.revokeObjectURL(u); } catch (e) {} };
-          au.play().catch(function () {});
-        })
-        .catch(function () {
-          try {
-            if ('speechSynthesis' in window) {
-              var u2 = new SpeechSynthesisUtterance(String(text).slice(0, 300));
-              u2.lang = (L18 && L18.langInfo(lg)) ? L18.langInfo(lg).speech : 'ko-KR';
-              speechSynthesis.speak(u2);
-            }
-          } catch (e) {}
-        });
+    /* 상대방이 쓰는 언어들 — 하나라도 내 언어와 다르면 번역이 필요합니다. */
+    function interpPeerLangs() {
+      var out = [];
+      try { Object.keys(NETCALL.peerLang || {}).forEach(function (id) { var v = NETCALL.peerLang[id]; if (v) out.push(v); }); } catch (e) { }
+      return out;
     }
-    function interpBroadcast(txt, tr, lang) {
+    function interpNeedsForPeers(srcLang) {
+      var ls = interpPeerLangs();
+      if (!ls.length) return true;
+      for (var i = 0; i < ls.length; i++) if (ls[i] !== srcLang) return true;
+      return false;
+    }
+    /* WebRTC 데이터채널 — 폴링(1.5초)보다 훨씬 빠르게 자막을 넘깁니다. */
+    function interpDcBind(ch) {
+      if (!ch) return;
+      NETCALL.dcs = NETCALL.dcs || [];
+      NETCALL.dcs.push(ch);
+      ch.onmessage = function (ev) {
+        var d = null;
+        try { d = JSON.parse(String(ev.data || '')); } catch (e) { return; }
+        if (d && d.k === 'sub') { try { interpPeer(d); } catch (e1) { } }
+      };
+    }
+    function interpDcSend(obj) {
+      var sent = false;
+      (NETCALL.dcs || []).forEach(function (ch) {
+        try { if (ch && ch.readyState === 'open') { ch.send(JSON.stringify(obj)); sent = true; } } catch (e) { }
+      });
+      return sent;
+    }
+    function interpBroadcast(txt, tr, lang, g) {
       if (!interpOnline()) return;
+      var body = {
+        k: 'sub', t: String(txt).slice(0, 300), tr: String(tr || '').slice(0, 400), lang: lang || '',
+        who: (S.profile && S.profile.nick) || '', g: g || myGender(), f: NETCALL.me, l: curLang()
+      };
+      if (interpDcSend(body)) return;
       var ids = interpPeerIds();
-      var body = { t: String(txt).slice(0, 300), tr: String(tr || '').slice(0, 400), lang: lang || '', who: (S.profile && S.profile.nick) || '' };
       ids.forEach(function (to) {
         cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: to, kind: 'sub', data: body });
       });
     }
-    /* 내가 말한 것 — 감지 → 내 언어로 번역 → 자막 + (ON이면) 음성 */
+    /* 내가 말한 것 — 같은 언어면 그대로, 다르면 번역해서 상대에게 넘깁니다.
+       (내 목소리는 이미 마이크로 상대에게 가므로 내 번역문을 다시 읽어 주지 않습니다) */
     function interpMine(text) {
       text = String(text || '').trim();
-      if (!text || !INTERP.on) return;
+      if (!text || !INTERP.on || !INTERP.live) return;
       var lang = curLang();
       var g = guessLang(text);
-      var line = interpAdd('me', (S.profile && S.profile.nick) || '', text, '', g || lang);
-      interpBroadcast(text, '', g || lang);
-      if (!g || g === lang) { return; }
+      var srcL = g || lang;
+      var myG = myGender();
+      var nick = (S.profile && S.profile.nick) || '';
+      var needPeer = interpNeedsForPeers(srcL);
+      if (!needPeer && srcL === lang) { interpAdd('me', nick, text, '', srcL, myG); return; }
+      var line = interpAdd('me', nick, text, '', srcL, myG);
+      if (needPeer) interpBroadcast(text, '', srcL, myG);
+      if (srcL === lang) return;
       trText(lang, text).then(function (tr) {
-        if (!tr) return;
+        if (!tr || tr === text) return;
         interpFill(line, tr);
         trStore(lang, text, tr);
-        interpTts(tr, lang);
-        interpBroadcast(text, tr, g);
       });
     }
-    /* 상대가 보낸 자막 — 내 언어로 번역해서 표시(필요하면 음성) */
+    /* 상대가 보낸 자막 — 그 사람 성별 목소리로 내 언어로 읽어 줍니다. */
     function interpPeer(payload) {
-      if (!payload || !payload.t || !INTERP.on) return;
+      if (!payload || !payload.t || !INTERP.on || !INTERP.live) return;
       var key = String(payload.t) + '|' + String(payload.lang || '');
       if (INTERP.seen[key] && Date.now() - INTERP.seen[key] < 20000) return;
       INTERP.seen[key] = Date.now();
       var lang = curLang();
       var g = String(payload.lang || guessLang(payload.t) || '');
+      var pg = normG(payload.g);
+      if (!pg && payload.f && NETCALL.peerG) pg = normG(NETCALL.peerG[payload.f]);
+      if (!pg) pg = myGender();
       var mine = (S.profile && S.profile.nick) || '';
       if (payload.who && mine && payload.who === mine) return; /* 내가 보낸 자막은 한 번만 */
-      var tr = (g && g === lang) ? '' : (payload.tr && payload.lang === lang ? payload.tr : trCached(lang, payload.t));
-      var line = interpAdd('peer', payload.who || '', payload.t, tr, g);
-      if (tr) { interpTts(tr, lang); return; }
-      if (!g || g === lang) return;
+      /* 같은 언어끼리는 번역기를 돌리지 않습니다 — 원음 그대로 대화(지시 #70450) */
+      if (g && g === lang) { interpAdd('peer', payload.who || '', payload.t, '', g, pg); return; }
+      var line = interpAdd('peer', payload.who || '', payload.t, '', g, pg);
+      var cached = trCached(lang, payload.t);
+      if (cached) { interpFill(line, cached); interpSay(cached, pg); return; }
       trText(lang, payload.t).then(function (out) {
-        if (!out) return;
+        if (!out || out === payload.t) return;
         interpFill(line, out);
         trStore(lang, payload.t, out);
-        interpTts(out, lang);
+        interpSay(out, pg);
       });
     }
 
     if ($('#btnInterp')) $('#btnInterp').addEventListener('click', function () {
       INTERP.on = !INTERP.on;
+      if (!INTERP.on) { INTERP.live = false; interpStopAudio(); interpStopRec(); }
       interpPaint();
       toast(INTERP.on ? t1('🌐 자동 동시통역을 켰어요') : t1('🌐 자동 동시통역을 껐어요'));
-      if (INTERP.on) interpStartRec();
+      if (INTERP.on) { interpUnlock(); interpLiveCheck(); }
     });
     if ($('#btnInterpVoice')) $('#btnInterpVoice').addEventListener('click', function () {
       INTERP.voice = !INTERP.voice;
+      try { localStorage.setItem('llano.interp.voice', INTERP.voice ? '1' : '0'); } catch (e) { }
+      if (INTERP.voice) interpUnlock(); else interpStopAudio();
       interpPaint();
-      toast(INTERP.voice ? t1('🔊 통역 음성을 켰어요 — 번역문을 읽어 드립니다') : t1('🔊 통역 음성을 껐어요'));
+      toast(INTERP.voice ? t1('🔊 통역 음성을 켰어요 — 번역문을 부드러운 목소리로 읽어 드립니다') : t1('🔊 통역 음성을 껐어요'));
     });
+    /* 👨 남 / 👩 여 — 한 번 누르면 그 성별로 고정, 같은 버튼을 다시 누르면 자동(내 정보·상대 성별) */
+    function igPick(g) {
+      INTERP.gv = (INTERP.gv === g) ? '' : g;
+      try { if (INTERP.gv) localStorage.setItem('llano.interp.g', INTERP.gv); else localStorage.removeItem('llano.interp.g'); } catch (e) { }
+      interpStopAudio();
+      interpUnlock();
+      interpPaint();
+      toast(INTERP.gv
+        ? '🎙️ 통역 음성을 ' + (g === 'm' ? '👨 남자' : '👩 여자') + ' 목소리로 고정했어요 · ' + igVoiceName(g)
+        : '🎙️ 통역 음성 성별을 자동으로 되돌렸어요');
+    }
+    /* 두 번 누르면(더블탭) 목소리 톤을 바꿉니다 — 남자 ash·onyx·echo / 여자 nova·shimmer·sage */
+    function igTone(g) {
+      var list = IG_ALT[g] || IG_ALT.f;
+      var cur = igVoice(g);
+      var next = list[(list.indexOf(cur) + 1) % list.length];
+      INTERP.tv[g] = next;
+      try { localStorage.setItem('llano.interp.tv', JSON.stringify(INTERP.tv)); } catch (e) { }
+      interpStopAudio();
+      interpPaint();
+      toast('🎚️ ' + (g === 'm' ? '남자' : '여자') + ' 목소리 톤: ' + igVoiceName(g));
+    }
+    function igBtn(g, id) {
+      var b = $(id);
+      if (!b) return;
+      var taps = 0, timer = null;
+      b.addEventListener('click', function () {
+        taps++;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (taps >= 2) igTone(g); else igPick(g);
+          taps = 0; timer = null;
+        }, 320);
+      });
+    }
+    igBtn('m', '#btnIGm');
+    igBtn('f', '#btnIGf');
+
     if ($('#ioClear')) $('#ioClear').addEventListener('click', function () {
       var box = $('#ioLines');
-      if (box) box.innerHTML = '<p class="io-empty" id="ioEmpty">' + esc(t1('통역 자막이 여기에 표시됩니다')) + '</p>';
+      if (box) box.innerHTML = '<p class="io-empty" id="ioEmpty">' + esc(t1(INTERP.live ? '통역 자막이 여기에 표시됩니다' : '상대방이 연결되면 통역이 시작됩니다')) + '</p>';
     });
     if ($('#interpForm')) $('#interpForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -5075,15 +5424,19 @@
       var v = (inp.value || '').trim();
       if (!v) return;
       inp.value = '';
+      if (!INTERP.live) { toast(t1('상대방이 연결되면 통역이 시작됩니다')); return; }
       interpMine(v);
     });
 
     function interpStopRec() {
-      if (INTERP.rec) { try { INTERP.rec.stop(); } catch (e) {} }
+      if (INTERP.rec) { try { INTERP.rec.stop(); } catch (e) { } }
       INTERP.recOn = false;
       interpPaint();
     }
     function interpStartRec() {
+      /* 상대가 없으면(혼자 대기) 절대 켜지 않습니다 — 지시 #70461 */
+      if (!INTERP.on) return;
+      if (!INTERP.live || !interpPeersLive()) { interpPaint(); return; }
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         if ($('#interpInput')) $('#interpInput').focus();
@@ -5116,9 +5469,9 @@
       };
       rec.onend = function () {
         INTERP.recOn = false; interpPaint();
-        /* 통역이 켜져 있으면 계속 듣습니다(끊겨도 다시) */
-        if (INTERP.on && $('#callView') && !$('#callView').hidden) {
-          setTimeout(function () { if (INTERP.on && !INTERP.recOn) interpStartRec(); }, 700);
+        /* 상대가 연결돼 있고 통역이 켜져 있을 때만 계속 듣습니다(끊겨도 다시) */
+        if (INTERP.on && INTERP.live && $('#callView') && !$('#callView').hidden && interpPeersLive()) {
+          setTimeout(function () { if (INTERP.on && INTERP.live && !INTERP.recOn) interpStartRec(); }, 700);
         }
       };
       try {
@@ -5129,19 +5482,39 @@
       } catch (e2) { INTERP.recOn = false; interpPaint(); }
     }
     if ($('#btnInterpMic')) $('#btnInterpMic').addEventListener('click', function () {
-      if (!INTERP.on) { INTERP.on = true; interpPaint(); }
+      interpUnlock();
+      if (!INTERP.on) { INTERP.on = true; }
+      if (!interpPeersLive()) { toast(t1('상대방이 연결되면 통역이 시작됩니다')); interpPaint(); return; }
+      INTERP.live = true;
       interpStartRec();
     });
-    /* 통화 화면에 들어오면 자동으로 듣기 시작(통역 기본 ON) */
+    /* 통화 화면에 들어와도, 상대가 실제로 연결되기 전에는 듣지 않습니다. */
     try {
       var interpObs = new MutationObserver(function () {
         var v = $('#callView');
-        if (v && !v.hidden) {
-          if (INTERP.on && !INTERP.recOn) interpStartRec();
-        } else if (INTERP.recOn) { interpStopRec(); }
+        var open = !!(v && !v.hidden);
+        if (open) { interpUnlock(); interpLiveCheck(); }
+        else { INTERP.live = false; interpStopAudio(); interpStopRec(); interpPaint(); }
       });
       if ($('#callView')) interpObs.observe($('#callView'), { attributes: true, attributeFilter: ['hidden'] });
-    } catch (e) {}
+    } catch (e) { }
+    /* 첫 터치에서 오디오 잠금을 미리 풉니다(iOS·안드로이드 자동재생 정책). */
+    try {
+      var interpOnce = function () {
+        interpUnlock();
+        document.removeEventListener('pointerdown', interpOnce, true);
+        document.removeEventListener('touchstart', interpOnce, true);
+        document.removeEventListener('click', interpOnce, true);
+      };
+      document.addEventListener('pointerdown', interpOnce, true);
+      document.addEventListener('touchstart', interpOnce, true);
+      document.addEventListener('click', interpOnce, true);
+    } catch (e0) { }
+    /* 통화 종료·창 닫기 — 인식과 재생을 즉시 멈춥니다. */
+    try {
+      window.addEventListener('pagehide', function () { INTERP.live = false; interpStopAudio(); interpStopRec(); });
+      window.addEventListener('beforeunload', function () { INTERP.live = false; interpStopAudio(); interpStopRec(); });
+    } catch (e1) { }
     interpPaint();
 
     try {

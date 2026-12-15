@@ -751,7 +751,11 @@ body{color:#111111!important;font-weight:600!important}
 .video-grid[data-layout="one-to-one"] .video-box.remote{border-radius:0;border:none;width:100%;height:100%}
 .video-grid[data-layout="one-to-one"] .video-box.local{position:absolute;top:12px;right:12px;width:116px;height:156px;border-radius:14px;z-index:6;border:2px solid #17c07f;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 /* 다자간 분할: 전체 화면 균등 그리드 */
-.video-grid[data-layout="multi"]{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:8px}
+.video-grid[data-layout="multi"]{gap:8px;padding:8px;overflow-y:auto;align-content:stretch}
+.video-grid[data-layout="multi"][data-count="2"] .video-box,.video-grid[data-layout="multi"][data-count="3"] .video-box{min-height:160px}
+.video-grid[data-layout="multi"][data-count="7"] .video-box,.video-grid[data-layout="multi"][data-count="8"] .video-box,.video-grid[data-layout="multi"][data-count="9"] .video-box{min-height:120px}
+.video-grid[data-layout="multi"][data-count="10"] .video-box,.video-grid[data-layout="multi"][data-count="11"] .video-box,.video-grid[data-layout="multi"][data-count="12"] .video-box{min-height:104px}
+@media (max-width:640px){ .video-grid[data-layout="multi"]{gap:5px;padding:5px} .video-grid[data-layout="multi"] .video-box{min-height:96px;border-radius:10px} }
 .cam-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(15,23,42,.92);color:#ffffff;z-index:4}
 .cam-fallback[hidden]{display:none!important}
 .cam-fallback b{font-size:15px;font-weight:800;margin-bottom:6px}
@@ -1045,10 +1049,13 @@ body[data-theme="dark"] .logo-grid button span{color:#b9cec6}
 body[data-theme="dark"] .lp-note{color:#b9cec6}
 
 /* 💬 SNS 톡 상단 글로벌 오픈톡 웰컴 배너 (가로형) */
-.sns-welcome{display:block;position:relative;width:calc(100% - 24px);max-width:720px;margin:8px auto 2px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#04070a;box-shadow:0 8px 20px -8px rgba(6,26,18,.55);cursor:pointer;flex-shrink:0}
-.sns-welcome img{display:block;width:100%;height:auto;max-height:128px;object-fit:cover;object-position:center}
-.sns-welcome-cta{position:absolute;right:9px;bottom:8px;font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:#052e22;background:linear-gradient(180deg,#8bf8cb,#2fdca0);padding:4px 9px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-@media (min-width:900px){ .sns-welcome img{max-height:170px} }
+/* 2026-12-15 — 글로벌 오픈톡 배너를 초슬림 1줄(약 52px)로: 대화창·대초원이 넓게 보이도록 (지시 #70505) */
+.sns-welcome{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;margin:6px auto 2px;padding:7px 10px;border:1px solid #bfe3d3;border-radius:12px;background:linear-gradient(135deg,#f2fbf6,#e7f7f0);box-shadow:0 4px 12px -8px rgba(6,26,18,.35);cursor:pointer;flex-shrink:0;text-align:left}
+.sns-welcome .sw-mark{display:block;width:22px;height:22px;border-radius:7px;object-fit:contain;background:#0f6b4f;padding:2px;flex:0 0 auto}
+.sns-welcome .sw-txt{display:flex;align-items:baseline;gap:5px;min-width:0;flex:1;line-height:1.2}
+.sns-welcome .sw-txt b{font-size:12.5px;font-weight:900;color:#0b4a38;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sns-welcome .sw-txt i{font-size:11px;font-weight:700;font-style:normal;color:#3f6b58;white-space:nowrap}
+.sns-welcome-cta{font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:#052e22;background:linear-gradient(180deg,#8bf8cb,#2fdca0);padding:4px 10px;border-radius:99px;flex:0 0 auto}
 
 /* 📲 앱 소개 카드 (설치 시트) */
 .inst-intro{margin:10px 0 6px}
@@ -1107,6 +1114,11 @@ body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20261215leaficon')}
 .interp-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;
   background:rgba(255,255,255,.9);border-bottom:1px solid rgba(15,107,79,.14);backdrop-filter:blur(6px)}
 .interp-bar .sns-act{white-space:nowrap}
+/* 👨 남 / 👩 여 — 한 번 누르면 그 성별 목소리로 고정, 다시 누르면 자동 */
+.interp-g{display:inline-flex;align-items:center;gap:3px;padding:2px;border-radius:99px;background:#eef6f2;border:1px solid #cfe3d9}
+.interp-g .ig{border:0;background:transparent;color:#3f5a4e;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;line-height:1;white-space:nowrap}
+.interp-g .ig.on{background:linear-gradient(135deg,#0c6b4c,#17b083);color:#fff;box-shadow:0 2px 6px -2px rgba(12,107,76,.6)}
+.interp-g .ig.lock{outline:2px solid #17b083;outline-offset:1px}
 .interp-form{display:flex;flex:1;gap:6px;min-width:160px}
 #interpInput{flex:1;height:34px;border-radius:99px;border:1.5px solid #cfe3d9;padding:0 12px;font-size:13px;font-weight:600;background:#fff;color:#0c2f22}
 #interpInput:focus{outline:none;border-color:#18a97c;box-shadow:0 0 0 3px rgba(24,169,124,.13)}
@@ -1184,8 +1196,7 @@ body[data-theme="prairie"] .hero-note{background:rgba(255,255,255,.6);border-rad
 }
 
 /* 2026-12-15 — 가로 배너가 잘리지 않게 통째로 보여 줍니다(로고·글자 선명) + 슬림 높이 */
-.sns-welcome img{object-fit:contain!important;object-position:center!important;max-height:108px!important;height:auto!important;background:#04120d}
-@media (max-width:560px){ .sns-welcome img{max-height:80px!important;object-fit:contain!important} }
+.sns-welcome .sw-mark{object-fit:contain!important}
 
 /* 2026-12-15 — SNS 대화 입력·전송 시 상단 배너·회원·방목록 자동 접힘으로 넓은 대화창 확보 */
 #snsView.sns-compact .sns-welcome,
@@ -1552,9 +1563,9 @@ body[data-theme="dark"] .top-badge{color:#052e16!important;background:linear-gra
 @media (max-width:420px){ .cs-quick{grid-template-columns:1fr} }
 
 /* 🖼 환영 배너 — 오른쪽 'O'가 절대 잘리지 않게 (원본 1400x583 비율 그대로) */
-.sns-welcome{width:100%!important;max-width:100%!important;overflow:visible!important;background:transparent!important}
-.sns-welcome img{display:block!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center!important;aspect-ratio:1400/583;background:#04120d;border-radius:14px}
-.sns-welcome-cta{left:10px!important;right:auto!important;bottom:9px!important}
+.sns-welcome{width:calc(100% - 24px)!important;max-width:720px!important;overflow:hidden!important}
+.sns-welcome .sw-mark{width:22px!important;height:22px!important;max-height:22px!important}
+.sns-welcome-cta{left:auto!important;right:auto!important;bottom:auto!important;position:static!important}
 @media (max-width:560px){ .sns-welcome img{max-height:none!important;aspect-ratio:1400/583} }
 
 /* 2026-12-15 — 좁은 폭(360~430px)에서 헤더 한 줄 유지: 배지·이름 고정, 통화 버튼 정사각 */
