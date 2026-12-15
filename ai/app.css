@@ -2204,7 +2204,7 @@ body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
 @media (max-width:400px){
   .topbar .top-brand .tb-mark{height:32px!important;width:32px!important}
   .topbar .top-brand .tb-word{height:18px!important}
-  .topbar .top-brand .tb-talk{font-size:14px!important;letter-spacing:.05px!important}
+  .topbar .top-brand .tb-talk{font-size:15px!important;letter-spacing:0!important}
 }
 @media (max-width:375px){
   .topbar .top-brand{gap:5px!important}
