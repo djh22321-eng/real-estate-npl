@@ -688,12 +688,13 @@ body{color:#111111!important;font-weight:600!important}
 .composer textarea:focus{border-color:#0b5138!important;box-shadow:0 0 0 4px rgba(15,107,79,.18),0 4px 16px rgba(15,107,79,.18)!important}
 .composer textarea::placeholder{color:#374151!important;font-weight:700!important}
 
-/* 🌐 27개국 언어 접이식 토글 & 그리드 */
-.lang-toggle{width:100%;height:34px;border-radius:10px;border:1.5px solid #cbd8d1;background:#ffffff;color:#111111;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;cursor:pointer}
-.lang-toggle:hover{border-color:#0f6b4f;background:#f0fdf4}
-.lang-grid-27{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;max-height:190px;overflow-y:auto;padding:6px;border-radius:10px;background:#f8fafc;border:1px solid #cbd8d1;margin-bottom:8px}
+/* 🌐 27개국 언어 접이식 토글 & 그리드 (진검정 선명한 고대비) */
+.lang-toggle{width:100%;height:38px;border-radius:10px;border:2px solid #0f6b4f;background:#ffffff;color:#111111!important;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;cursor:pointer}
+.lang-toggle:hover{border-color:#0b5138;background:#f0fdf4}
+.lang-grid-27{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:220px;overflow-y:auto;padding:8px;border-radius:12px;background:#ffffff;border:2px solid #0f6b4f;margin-bottom:8px;box-shadow:0 4px 14px rgba(15,107,79,.12)}
 .lang-grid-27[hidden]{display:none!important}
-.lang-grid-27 button{font-size:11px;padding:6px 4px;border-radius:7px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-grid-27 button{font-size:12.5px!important;padding:7px 6px!important;border-radius:8px;font-weight:800!important;color:#111111!important;background:#f8fafc!important;border:1px solid #cbd5e1!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-grid-27 button.on{background:#0f6b4f!important;color:#ffffff!important;border-color:#0f6b4f!important}
 #sheetJobs[hidden]{display:none!important}
 
 /* 📹 앱 내장 순수 웹 화상회의·통화 (프로그램 설치 100% 없음) */
