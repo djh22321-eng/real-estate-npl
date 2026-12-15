@@ -2393,6 +2393,7 @@
       } catch (e) {}
       if ($('#btnTheme')) $('#btnTheme').textContent = '🎨 바탕 · ' + (THEME_NAMES[curThemes.rail] || curThemes.rail);
       renderThemeSheet();
+      applyLogo();
     }
     if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); renderThemeSheet(); $('#sheetTheme').hidden = false; });
     if ($('#themeDone')) $('#themeDone').addEventListener('click', function () { $('#sheetTheme').hidden = true; });
@@ -2409,6 +2410,38 @@
         applyThemeAll();
         var nm = activeThemeTarget === 'rail' ? '메뉴판' : (activeThemeTarget === 'sns' ? 'SNS 톡' : 'AI 비서');
         toast(nm + ' 바탕색을 변경했어요');
+      });
+    });
+
+    /* 🎨 2026-12-15 LLANO One 뫼비우스 로고 3종 —
+       순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지.
+       '자동'이면 AI 비서 바탕이 다크일 때 딥다크, 그 외에는 순백 로고를 씁니다. */
+    var LLANO_LS_LOGO = 'llano.logo.v1';
+    var LOGO_NAMES = { auto: '자동', white: '순백 뫼비우스', dark: '딥다크 뫼비우스', badge: '1안 원형 배지' };
+    var curLogo = 'auto';
+    try { curLogo = localStorage.getItem(LLANO_LS_LOGO) || 'auto'; } catch (e) {}
+    if (!LOGO_NAMES[curLogo]) curLogo = 'auto';
+
+    function effectiveLogo() {
+      if (curLogo !== 'auto') return curLogo;
+      return curThemes.ai === 'dark' ? 'dark' : 'white';
+    }
+    function applyLogo() {
+      var eff = effectiveLogo();
+      document.body.setAttribute('data-logo', eff);
+      if ($('#logoNow')) {
+        $('#logoNow').textContent = curLogo === 'auto'
+          ? '자동 · ' + (eff === 'dark' ? '딥다크' : '순백')
+          : LOGO_NAMES[curLogo];
+      }
+      $$('#logoGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-logo') === curLogo); });
+      try { localStorage.setItem(LLANO_LS_LOGO, curLogo); } catch (e) {}
+    }
+    $$('#logoGrid button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        curLogo = b.getAttribute('data-logo') || 'auto';
+        applyLogo();
+        toast('로고를 ' + (curLogo === 'auto' ? '자동(바탕색 연동)' : LOGO_NAMES[curLogo]) + '(으)로 바꿨어요');
       });
     });
     applyThemeAll();
@@ -3965,6 +3998,18 @@
         navigator.share({ title: 'LLANO 친구 초대', text: nick + '님이 LLANO SNS 대화방에 초대했어요!', url: u }).catch(function () {});
       } else if (navigator.clipboard) {
         navigator.clipboard.writeText(u).then(function () { toast('친구 가입·대화방 초대 링크를 복사했어요!'); });
+      }
+    });
+    /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방으로 이동 + 친구 초대 링크 공유 */
+    if ($('#snsWelcome')) $('#snsWelcome').addEventListener('click', function () {
+      var openRoom = snsRooms.filter(function (r) { return String(r.id).indexOf('global') === 0 || String(r.title).indexOf('글로벌 오픈톡') >= 0; })[0] || snsRooms[0];
+      if (openRoom && openRoom.id !== activeRoomId) { activeRoomId = openRoom.id; renderSns(); }
+      var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
+      var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId);
+      if (navigator.share) {
+        navigator.share({ title: 'LLANO One · Global Open Talk', text: nick + '님이 글로벌 오픈톡에 초대했어요! 전 세계 친구와 1초 화상·음성·문자.', url: u }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(u).then(function () { toast('글로벌 오픈톡 초대 링크를 복사했어요!'); });
       }
     });
     if ($('#snsCallBtn')) $('#snsCallBtn').addEventListener('click', function () {

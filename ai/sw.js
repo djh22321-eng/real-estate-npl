@@ -4,17 +4,24 @@
    · 대화·사주·시세(다른 도메인 API)는 절대 캐시하지 않습니다.
    · 새 버전을 올리면 VERSION 을 올려 주세요.
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v66-mongolia';
+const VERSION = 'llano-ai-v67-mobius';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=35',
-  '/ai/app.js?v=54',
+  '/ai/app.css?v=36',
+  '/ai/app.js?v=55',
   '/ai/build-sim.js?v=5',
   '/ai/manifest.webmanifest',
-  '/ai/icon-192.png',
-  '/ai/icon-512.png',
-  '/ai/apple-touch-icon.png',
+  '/ai/icon-mobius-white.png',
+  '/ai/icon-mobius-white-192.png',
+  '/ai/icon-mobius-white-maskable.png',
+  '/ai/icon-mobius-dark.png',
+  '/ai/logo-mark-white.png',
+  '/ai/logo-mark-dark.png',
+  '/ai/apple-touch-icon-mobius.png',
+  '/ai/favicon-mobius.png',
+  '/ai/og-llano-one.png',
+  '/ai/banner-global-talk.png',
   '/ai/bg-prairie.jpg?v=20261215mongolia'
 ];
 

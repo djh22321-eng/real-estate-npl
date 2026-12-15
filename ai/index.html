@@ -8,18 +8,29 @@
 <meta name="theme-color" content="#DCEEFB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="LLANO">
+<meta name="apple-mobile-web-app-title" content="LLANO One">
 <meta name="mobile-web-app-capable" content="yes">
-<meta property="og:title" content="LLANO · 글로벌 AI SNS">
-<meta property="og:description" content="음성·영상통화 SNS부터 AI 통합 검색·사주·부동산·코인주식·맞춤형 툴까지 — LLANO 하나로 다 해결">
+<meta property="og:title" content="LLANO One · Global Open Talk">
+<meta property="og:description" content="음성·영상통화 SNS부터 AI 통합 검색·사주·부동산·코인주식·맞춤형 툴까지 — LLANO One 하나로 다 해결">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="LLANO One">
+<meta property="og:url" content="https://llano.co.kr/ai/">
+<meta property="og:image" content="https://llano.co.kr/ai/og-llano-one.png?v=20261215">
+<meta property="og:image:secure_url" content="https://llano.co.kr/ai/og-llano-one.png?v=20261215">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LLANO One · Global Open Talk">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLANO One · Global Open Talk">
+<meta name="twitter:image" content="https://llano.co.kr/ai/og-llano-one.png?v=20261215">
 <link rel="manifest" href="/ai/manifest.webmanifest">
-<link rel="icon" href="/ai/favicon.png" sizes="64x64">
-<link rel="apple-touch-icon" href="/ai/apple-touch-icon.png">
+<link rel="icon" href="/ai/favicon-mobius.png?v=20261215" sizes="64x64">
+<link rel="apple-touch-icon" href="/ai/apple-touch-icon-mobius.png?v=20261215">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=35">
+<link rel="stylesheet" href="/ai/app.css?v=36">
 </head>
 <body>
 <div class="app" id="app">
@@ -156,6 +167,11 @@
         <span class="sns-m-title" id="snsMCount"></span>
         <div class="sns-m-list" id="snsMembersList" hidden></div>
       </div>
+      <!-- 2026-12-15 글로벌 오픈톡 웰컴 배너 (가로형) — 누르면 초대 링크 공유 -->
+      <button type="button" class="sns-welcome" id="snsWelcome" title="글로벌 오픈톡 — 전 세계 친구 초대하기">
+        <img src="/ai/banner-global-talk.png?v=20261215" alt="LLANO One · Global Open Talk" width="1400" height="583" decoding="async">
+        <span class="sns-welcome-cta">🌏 글로벌 오픈톡 · 친구 초대 →</span>
+      </button>
       <div class="sns-rooms" id="snsRooms">
         <button type="button" class="sns-new-room" id="snsNewRoom">＋ 새 친구방</button>
       </div>
@@ -359,7 +375,11 @@
 <div class="sheet" id="sheetInstall" hidden>
   <div class="sheet-card">
     <h2>📲 라노 AI 앱으로 설치</h2>
-    <p class="sheet-sub" id="instSub">휴대폰 홈 화면에 앱 아이콘으로 추가하면 주소창 없이 바로 열립니다.</p>
+    <div class="inst-intro" id="instIntro">
+      <img src="/ai/banner-global-talk.png?v=20261215" alt="LLANO One · Global Open Talk" width="1400" height="583" decoding="async">
+      <p>전 세계 친구와 <b>1초 화상·음성·문자</b>로 이어지는 올인원 AI SNS. 홈 화면에 설치하면 주소창 없이 바로 열립니다.</p>
+    </div>
+    <p class="sheet-sub" id="instSub">기기별 설치 방법은 아래 한 줄만 따라 하시면 됩니다.</p>
     <ul class="inst-steps" id="instSteps">
       <li><b>크롬(안드로이드)</b> — 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>설치</b></li>
       <li><b>사파리(아이폰)</b> — 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b></li>
@@ -644,6 +664,17 @@
       <button type="button" data-theme="bloom"><i style="background:linear-gradient(180deg,#FCE8F3 0%,#EEF2FF 100%)"></i><b>🌸 파스텔 블룸</b><span>화사한 핑크·라벤더</span></button>
       <button type="button" data-theme="dark"><i style="background:linear-gradient(180deg,#0E241E 0%,#14332B 100%)"></i><b>🌙 에메랄드 다크</b><span>눈 편한 밤 테마</span></button>
     </div>
+    <!-- ── 🎨 LLANO One 로고 선택 (순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지) ── -->
+    <div class="logo-pick" id="logoPick">
+      <b class="lp-title">LLANO One 로고 <em id="logoNow">자동</em></b>
+      <div class="logo-grid" id="logoGrid">
+        <button type="button" data-logo="auto" class="on"><i style="background:#fff url('/ai/logo-mark-white.png?v=20261215') center/contain no-repeat;border:1px solid #d1d5db"></i><b>🔄 자동</b><span>밝은 바탕=순백 · 다크=딥다크</span></button>
+        <button type="button" data-logo="white"><i style="background:#fff url('/ai/logo-mark-white.png?v=20261215') center/contain no-repeat;border:1px solid #d1d5db"></i><b>순백 뫼비우스</b><span>기본 로고</span></button>
+        <button type="button" data-logo="dark"><i style="background:#05080c url('/ai/logo-mark-dark.png?v=20261215') center/contain no-repeat;border:1px solid #0b3a2e"></i><b>딥다크 뫼비우스</b><span>밤 테마·어두운 화면용</span></button>
+        <button type="button" data-logo="badge"><i style="background:#fff url('/ai/icon-192.png?v=20') center/contain no-repeat;border:1px solid #d1d5db"></i><b>1안 원형 배지</b><span>명함 로고(기존 그대로)</span></button>
+      </div>
+      <p class="lp-note">선택한 로고는 화면 상단·메뉴판에 바로 적용되고, 이 기기에 저장됩니다.</p>
+    </div>
     <div class="sheet-btns"><button type="button" class="primary" id="themeDone">확인</button></div>
   </div>
 </div>
@@ -733,7 +764,7 @@
   </div>
 </div>
 
-<script src="/ai/app.js?v=54" defer></script>
+<script src="/ai/app.js?v=55" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
 </html>
