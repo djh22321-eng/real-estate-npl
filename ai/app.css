@@ -1444,7 +1444,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
    ══════════════════════════════════════════════════════════════ */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .top-brand b{
-    background:linear-gradient(180deg,#0d9488 0%,#5eead4 14%,#d1fae5 30%,#34d399 56%,#10b981 74%,#065f46 100%);
+    background:linear-gradient(180deg,#065f46 0%,#0f766e 22%,#34d399 52%,#10b981 76%,#064e3b 100%);
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:-.2px;
@@ -1455,7 +1455,8 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
       drop-shadow(0 3px 6px rgba(3,58,42,.28));
   }
   .welcome .hero-slogan{
-    background:linear-gradient(180deg,#059669 0%,#6ee7b7 14%,#ecfdf5 30%,#34d399 58%,#0d9488 80%,#064e3b 100%);
+    background:linear-gradient(180deg,#064e3b 0%,#0f766e 26%,#10b981 56%,#059669 78%,#063c2d 100%);
+    text-wrap:balance;
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:-.3px;
@@ -1466,7 +1467,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
       drop-shadow(0 4px 8px rgba(3,58,42,.26));
   }
   .welcome .hero-brand{
-    background:linear-gradient(180deg,#34d399 0%,#d1fae5 26%,#10b981 62%,#065f46 100%);
+    background:linear-gradient(180deg,#065f46 0%,#10b981 42%,#34d399 60%,#047857 100%);
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:transparent!important;
     font-weight:900!important;letter-spacing:.08em;
@@ -1474,7 +1475,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
   }
   body[data-theme="prairie"] .welcome .hero-slogan,
   body[data-sns-theme="prairie"] .welcome .hero-slogan{
-    -webkit-text-stroke:.2px rgba(6,78,59,.22);
+    -webkit-text-stroke:.25px rgba(6,78,59,.35);
   }
   body[data-theme="dark"] .top-brand b,
   body[data-sns-theme="dark"] .top-brand b{
