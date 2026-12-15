@@ -95,10 +95,11 @@
     + '.sv-note{margin:8px 0 0;font-size:calc(10.6px*var(--fs,1));line-height:1.6;font-weight:700;color:#9EBBB1;letter-spacing:-.01em;}'
     + '.sv-note b{color:#D9F3E8;font-weight:800;}'
     + '.sv-note em{font-style:normal;color:#FFE3A6;font-weight:800;}'
-    + '.sv-wrap[data-sv-size="compact"] .sv-stage{height:286px;}'
+    + '.sv-wrap[data-sv-size="compact"] .sv-stage{height:272px;}'
     + '.sv-wrap[data-sv-size="compact"] .sv-grid{gap:6px;}'
+    + '@media (min-width:1000px){ .sv-stage{height:392px;} }'
     + '@media (max-width:640px){'
-    + ' .sv-stage{height:286px;}'
+    + ' .sv-stage{height:272px;}'
     + ' .sv-grid{grid-template-columns:repeat(2,1fr);}'
     + ' .sv-c-v b{font-size:calc(17px*var(--fs,1));}'
     + ' .sv-in{padding:11px 11px 10px;}'
@@ -352,10 +353,10 @@
     this.cv.width = Math.round(this.W * this.dpr);
     this.cv.height = Math.round(this.H * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.R = Math.min(this.W * 0.28, this.H * 0.405);
+    this.R = Math.min(this.W * 0.315, this.H * 0.415);
     this.BR = this.R * 0.70;
     this.cx = this.W / 2;
-    this.cy = this.H * 0.385;
+    this.cy = this.H * 0.40;
   };
   Viewer.prototype.sync = function () {
     var on = this.visible && !document.hidden;
