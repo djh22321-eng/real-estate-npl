@@ -1495,6 +1495,9 @@
   /* ── 기능 시작(도구 카드) ──────────────────────────────── */
   /* 🏗️ AI 건축·인테리어 시뮬레이터 (build-sim.js) — 늦게 로드되어도 열리게 재시도합니다. */
   function openBuild(opts) {
+    ['#sheetProfile', '#sheetBirth', '#sheetMemo', '#sheetImage', '#sheetInstall', '#sheetPlus'].forEach(function (s) {
+      var el0 = $(s); if (el0) el0.hidden = true;
+    });
     var tries = 0;
     (function go() {
       if (window.LLANO_BUILD && window.LLANO_BUILD.open) { window.LLANO_BUILD.open(opts || {}); return; }
@@ -1502,10 +1505,22 @@
       setTimeout(go, 120);
     })();
   }
+  function openSajuSheet() {
+    var b = (S.profile && S.profile.birth) || {};
+    if ($('#birthDate')) $('#birthDate').value = b.y ? (String(b.y) + String(b.m).padStart(2, '0') + String(b.d).padStart(2, '0')) : '';
+    if ($('#birthTime')) {
+      $('#birthTime').value = (b.h != null && !b.hourUnknown) ? (String(b.h).padStart(2, '0') + String(b.mi || 0).padStart(2, '0')) : '';
+      $('#birthTime').disabled = !!b.hourUnknown;
+    }
+    if ($('#birthUnknown')) $('#birthUnknown').checked = !!b.hourUnknown;
+    if ($('#birthCal') && b.calendar) $('#birthCal').value = b.calendar;
+    if ($('#birthGender') && b.gender) $('#birthGender').value = b.gender;
+    if ($('#sheetBirth')) $('#sheetBirth').hidden = false;
+  }
 
   function toolStart(t) {
     if (t === 'build') { openBuild({}); return; }
-    if (t === 'saju') { send('오늘 내 운세 어때?'); return; }
+    if (t === 'saju') { openSajuSheet(); return; }
     if (t === 'estate') {
       if (!S.thread.length || threadEl.querySelector('.welcome')) {
       threadEl.innerHTML = ''; threadEl.classList.remove('centered');
@@ -1699,7 +1714,7 @@
     b.addEventListener('click', function () {
       var a = b.getAttribute('data-act');
       $('#sheetPlus').hidden = true;
-      if (a === 'saju') send('오늘 내 운세 어때?');
+      if (a === 'saju') openSajuSheet();
       if (a === 'estate') toolStart('estate');
       if (a === 'invest') send('지금 오를 코인 추천해 줘');
       if (a === 'stock') toolStart('stock');
@@ -2196,7 +2211,7 @@
     try { q = new URLSearchParams(location.search).get('q') || ''; } catch (e) { q = ''; }
     if (!q) return;
     try { history.replaceState(null, '', '/ai/'); } catch (e) {}
-    if (q === 'saju') send('오늘 내 운세 어때?');
+    if (q === 'saju') openSajuSheet();
     else if (q === 'estate') toolStart('estate');
     else if (q === 'invest') send('지금 오를 코인 추천해 줘');
     else if (q === 'stock') toolStart('stock');

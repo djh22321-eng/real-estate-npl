@@ -1188,3 +1188,6 @@ body[data-theme="prairie"] .hero-note{background:rgba(255,255,255,.6);border-rad
 #snsView.sns-compact .sns-top-tools{display:none!important}
 #snsView.sns-compact .sns-room-head{padding:7px 12px}
 #snsView.sns-compact .sns-msgs{padding:10px 12px}
+/* 2026-12-15 — 모든 입력란(건축·인테리어·사주·검색)은 복사방지와 무관하게 항상 입력·선택 가능 */
+input,textarea,select,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;pointer-events:auto!important;touch-action:manipulation}
+#sheetBuild{z-index:1200}
