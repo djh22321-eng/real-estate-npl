@@ -317,9 +317,10 @@
       if (err || !window.L) { fallbackView(e, o); return; }
       var maxZ = o.rad ? 17 : 19;
       map = L.map(e.box, {
-        zoomControl: true, attributionControl: false, minZoom: 2, maxZoom: maxZ,
+        zoomControl: false, attributionControl: false, minZoom: 2, maxZoom: maxZ,
         worldCopyJump: true, zoomAnimation: true, fadeAnimation: true
       });
+      try { L.control.zoom({ position: 'bottomright' }).addTo(map); } catch (errZ) {}
       var layer = L.tileLayer(ESRI_TPL, { maxNativeZoom: 19, maxZoom: 19, attribution: ESRI_ATTR }).addTo(map);
       layer.on('tileerror', function () {});
       try {
@@ -535,9 +536,8 @@
       });
       res.appendChild(b);
     });
-    var first = res.querySelector('.geo-row');
-    if (first) first.classList.add('on');
     applyI18n(res);
+    if (list.length === 1) select(list[0]);
   }
   function select(p) {
     draft = p;
