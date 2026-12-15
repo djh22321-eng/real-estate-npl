@@ -1297,6 +1297,64 @@
   }
 
   /* ── 메시지 보내기 ─────────────────────────────────────── */
+  /* ══════════════════════════════════════════════════════════════════
+     🌍 2026-12-15 (#69662) — 앱에서 고른 나라를 서버에 함께 보냅니다.
+       · 나라를 직접 고르면 그 나라가 1순위(예: 한국에서 프랑스 선택 → 프랑스 현지 뉴스·날씨·환율)
+       · 아무것도 안 고르면(auto) 서버가 실제 접속 국가(request.cf.country)를 씁니다.
+     ══════════════════════════════════════════════════════════════════ */
+  var LS_LOC_CC = 'llano.one.country.v1';
+  var LS_LOC_MANUAL = 'llano.one.lang.manual.v1';
+  var LANG_CC = {
+    ko: 'KR', en: 'US', ja: 'JP', zh: 'CN', 'zh-TW': 'TW', ms: 'MY', th: 'TH', id: 'ID', vi: 'VN', tl: 'PH',
+    km: 'KH', mn: 'MN', kk: 'KZ', ru: 'RU', es: 'ES', pt: 'BR', de: 'DE', fr: 'FR', it: 'IT', nl: 'NL',
+    pl: 'PL', tr: 'TR', ar: 'SA', hi: 'IN', bn: 'BD', ur: 'PK', uz: 'UZ'
+  };
+  var CC_NAME_KO = {
+    KR: '대한민국', US: '미국', JP: '일본', CN: '중국', TW: '대만', MY: '말레이시아', TH: '태국',
+    ID: '인도네시아', VN: '베트남', PH: '필리핀', KH: '캄보디아', MN: '몽골', KZ: '카자흐스탄', RU: '러시아',
+    ES: '스페인', BR: '브라질', DE: '독일', FR: '프랑스', IT: '이탈리아', NL: '네덜란드', PL: '폴란드',
+    TR: '튀르키예', SA: '사우디아라비아', IN: '인도', BD: '방글라데시', PK: '파키스탄', UZ: '우즈베키스탄'
+  };
+  function ccFlag(cc) {
+    cc = String(cc || '').toUpperCase();
+    if (cc.length !== 2) return '🌍';
+    try {
+      return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65);
+    } catch (e) { return '🌍'; }
+  }
+  function locCountry(lang) {
+    var c = String(lang || '');
+    return LANG_CC[c] || LANG_CC[c.slice(0, 2)] || '';
+  }
+  function locManual() { try { return localStorage.getItem(LS_LOC_MANUAL) === '1'; } catch (e) { return false; } }
+  function locManualCC(lang) {
+    var saved = '';
+    try { saved = localStorage.getItem(LS_LOC_CC) || ''; } catch (e) { saved = ''; }
+    return String(saved || locCountry(lang) || '').toUpperCase();
+  }
+  function locSetCC(cc, on) {
+    try {
+      if (cc && on !== false) {
+        localStorage.setItem(LS_LOC_MANUAL, '1');
+        localStorage.setItem(LS_LOC_CC, String(cc).toUpperCase());
+      } else {
+        localStorage.removeItem(LS_LOC_MANUAL);
+        localStorage.removeItem(LS_LOC_CC);
+      }
+    } catch (e) {}
+  }
+  function locSetManual(lang, on) { locSetCC(on ? locCountry(lang) : '', on); }
+  function locAutoLang() {
+    var n = '';
+    try { n = String(navigator.language || navigator.userLanguage || '').toLowerCase(); } catch (e) { n = ''; }
+    if (!n) return 'en';
+    if (n.indexOf('zh') === 0) return (n.indexOf('tw') >= 0 || n.indexOf('hk') >= 0 || n.indexOf('hant') >= 0) ? 'zh-TW' : 'zh';
+    if (n.indexOf('fil') === 0 || n.indexOf('tl') === 0) return 'tl';
+    var two = n.split('-')[0];
+    if (two === 'ko') return 'ko';
+    return LANG_CC[two] ? two : 'en';
+  }
+
   function send(text, opts) {
     text = String(text || '').trim();
     if (!text || S.busy) return;
@@ -1343,9 +1401,12 @@
     var history = S.thread.slice(-11, -1).filter(function (m) { return m.role === 'me' || m.role === 'ai'; })
       .map(function (m) { return { role: m.role === 'me' ? 'user' : 'assistant', text: m.text || '' }; });
 
+    var _locManual = locManual();
     apiFetch('/ai/chat', {
       text: textToSend,
       lang: currentLang,
+      country: _locManual ? locManualCC(currentLang) : '',
+      langManual: _locManual,
       uid: (window.LLANO_CREDIT && window.LLANO_CREDIT.uid) ? window.LLANO_CREDIT.uid() : '',
       history: history,
       memo: S.memo,
@@ -1687,6 +1748,15 @@
         at: nowHM(),
         chips: ['서울 강남구 역삼동 736 건축물대장', '경기 고양시 일산동 공시지가', '부산 해운대구 우동 실거래가', '사업자번호 370-92-01975 상태']
       };
+      /* 🌍 2026-12-15 — 해외 기준이면 이 조회가 한국 공공데이터 전용임을 한 줄로 알립니다. */
+      try {
+        var _gl = (window.LLANO18 && window.LLANO18.lang) || 'ko';
+        var _gcc = locManual() ? (locManualCC(_gl) || 'KR') : '';
+        if ((_gcc && _gcc !== 'KR') || (!_gcc && _gl !== 'ko')) {
+          gvm.text += '\n\n※ 건축물대장·실거래가·공시지가·사업자 상태는 한국 공공데이터입니다. 한국 주소·사업자번호만 조회됩니다.' +
+            '\n(Korean public data only — Korean addresses and business numbers.)';
+        }
+      } catch (e) {}
       pushMsg(gvm); threadEl.appendChild(buildMsg(gvm)); S.chips = gvm.chips; renderQuickbar(); scrollBottom();
       return;
     }
@@ -3033,7 +3103,12 @@
       document.documentElement.dir = info.dir || 'ltr';
 
       /* 언어 버튼 표시 */
-      if ($('#langToggle')) $('#langToggle').textContent = '🌐 ' + t1('27개국 언어') + ' · ' + info.name + ' ▾';
+      var _lcc = locManual() ? (locManualCC(code) || '') : '';
+      if ($('#langToggle')) {
+        $('#langToggle').textContent = '🌐 ' + t1('27개국 언어') + ' · ' + info.name +
+          (_lcc ? (' · ' + ccFlag(_lcc) + ' ' + _lcc) : ' · Auto') + ' ▾';
+      }
+      try { var _selC = $('#locCountry'); if (_selC) _selC.value = _lcc; } catch (e) {}
       $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === code); });
 
       /* 상단 부제 — 개인 이름은 사용자가 저장한 경우에만 */
@@ -3080,12 +3155,43 @@
     }
     $$('#langBar button').forEach(function (b) {
       b.addEventListener('click', function () {
-        applyLang(b.getAttribute('data-lang'));
+        var code = b.getAttribute('data-lang');
+        if (code === 'auto') {
+          /* 🌍 자동 — 언어는 브라우저 언어, 기준 나라는 서버가 접속 국가(cf.country)로 판단 */
+          locSetCC('', false);
+          applyLang(locAutoLang());
+        } else {
+          /* 🌍 직접 고른 언어 = 그 나라를 1순위로 (한국에서 프랑스어를 고르면 프랑스 현지 자료) */
+          locSetManual(code, true);
+          applyLang(code);
+        }
         if ($('#langBar')) $('#langBar').hidden = true;
         if ($('#langToggle')) $('#langToggle').setAttribute('aria-expanded', 'false');
         toast(t1('Language: ') + b.textContent);
       });
     });
+
+    /* 🌍 기준 국가 선택기 — 언어는 그대로 두고 나라만 바꿉니다(한국어로 프랑스 현지 정보 확인). */
+    (function initLocCountry() {
+      var sel = $('#locCountry'); if (!sel) return;
+      var order = ['KR', 'US', 'JP', 'CN', 'TW', 'GB', 'DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'SE', 'CH', 'AT', 'PT',
+        'MY', 'TH', 'ID', 'VN', 'PH', 'KH', 'MN', 'KZ', 'RU', 'TR', 'SA', 'IN', 'BD', 'PK', 'UZ', 'BR', 'CA', 'AU'];
+      var seen = {};
+      var opts = ['<option value="">🌍 자동 (접속 국가)</option>'];
+      order.forEach(function (cc) {
+        if (seen[cc]) return; seen[cc] = 1;
+        var nm = CC_NAME_KO[cc] || cc;
+        opts.push('<option value="' + cc + '">' + ccFlag(cc) + ' ' + nm + ' (' + cc + ')</option>');
+      });
+      sel.innerHTML = opts.join('');
+      try { sel.value = locManual() ? (locManualCC(curLang()) || '') : ''; } catch (e) {}
+      sel.addEventListener('change', function () {
+        var cc = sel.value || '';
+        if (cc) { locSetCC(cc); toast('🌍 기준 국가: ' + ccFlag(cc) + ' ' + (CC_NAME_KO[cc] || cc)); }
+        else { locSetCC('', false); toast('🌍 자동 — 접속 국가 기준'); }
+        applyLang(curLang());
+      });
+    })();
 
     try {
       var tp = new URLSearchParams(location.search).get('tools');
@@ -3097,8 +3203,9 @@
     } catch (e) {}
 
     applyToolVisibility();
-    var savedLang = 'ko';
-    try { savedLang = localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
+    var savedLang = '';
+    try { savedLang = localStorage.getItem(DH_LS_LANG) || ''; } catch (e) { savedLang = ''; }
+    if (!savedLang) savedLang = locAutoLang();   /* 첫 접속 — 브라우저 언어, 기준 나라는 접속 국가 */
     applyLang(savedLang);
 
     /* 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) & 가입 회원 자동 노출·1초 톡 */
