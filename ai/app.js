@@ -3181,7 +3181,8 @@
        · 상대 화면이 실제로 이 화면에 뜹니다. TURN 중계가 없어 일부 사내망·통신사에서는
          연결이 막힐 수 있고, 그때는 아래 [줌 링크]로 그대로 이어서 하실 수 있습니다.
        ══════════════════════════════════════════════════════════ */
-    var NETCALL = { on: false, room: '', me: '', name: '', timer: null, pcs: {}, fail: 0, tick: 0 };
+    var NETCALL = { on: false, room: '', me: '', name: '', timer: null, pcs: {}, fail: 0, tick: 0, token: 0 };
+    try { window.__LLANO_CALL = NETCALL; } catch (e0) { }
     function cnPid() {
       var p = '';
       /* 같은 PC에서 창 두 개로 시험하거나, 한 기기를 여러 사람이 쓸 때를 위한 지정값 */
@@ -3271,11 +3272,20 @@
       Object.keys(NETCALL.pcs).forEach(function (id) {
         var pc = NETCALL.pcs[id];
         if (!pc) return;
-        var senders = [];
+        var senders = [], trs = [];
         try { senders = pc.getSenders() || []; } catch (e) { senders = []; }
+        try { trs = (typeof pc.getTransceivers === 'function' ? pc.getTransceivers() : []) || []; } catch (e) { trs = []; }
         stream.getTracks().forEach(function (t) {
           var same = senders.filter(function (sd) { return sd.track && sd.track.kind === t.kind; })[0];
           if (same) { try { same.replaceTrack(t); } catch (e) { } return; }
+          /* 이미 있는 빈 트랜시버에 트랙만 채웁니다(중복 m-line·재협상 폭주 방지) */
+          var empty = trs.filter(function (tr) {
+            try { return tr.receiver && tr.receiver.track && tr.receiver.track.kind === t.kind && !tr.sender.track; } catch (e) { return false; }
+          })[0];
+          if (empty) {
+            try { empty.direction = 'sendrecv'; empty.sender.replaceTrack(t); } catch (e) { }
+            return;
+          }
           try {
             pc.addTrack(t, stream);
             pc._reneg = Number(pc._reneg || 0) + 1;
