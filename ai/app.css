@@ -783,7 +783,7 @@ body{color:#111111!important;font-weight:600!important}
 .bs-tabs{display:flex;gap:6px;margin:10px 0 4px}
 .bs-tabs button{flex:1;height:40px;border-radius:12px;border:1px solid var(--line2);background:#fff;font-size:13px;font-weight:800;color:var(--ink2)}
 .bs-tabs button.on{background:#0f6b4f;border-color:#0f6b4f;color:#fff}
-.bs-body{flex:1;min-height:0;overflow:auto;padding:6px 2px 10px;-webkit-overflow-scrolling:touch}
+.bs-body{flex:1;min-height:0;overflow:auto;padding:6px 8px 10px 2px;-webkit-overflow-scrolling:touch}
 .bs-grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:0 10px}
 .bs-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
 .bs-more{margin:0 0 10px;border:1px dashed var(--line2);border-radius:12px;padding:8px 12px}
