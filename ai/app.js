@@ -2475,7 +2475,7 @@
       document.body.setAttribute('data-logo', eff);
       if ($('#logoNow')) {
         $('#logoNow').textContent = curLogo === 'auto'
-          ? '자동 · ' + (eff === 'dark' ? '딥다크' : '순백')
+          ? t1('자동') + ' · ' + t1(eff === 'dark' ? '딥다크 나뭇잎 L' : '순백 나뭇잎 L')
           : LOGO_NAMES[curLogo];
       }
       $$('#logoGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-logo') === curLogo); });
@@ -2493,7 +2493,7 @@
       b.addEventListener('click', function () {
         curLogo = b.getAttribute('data-logo') || 'auto';
         applyLogo();
-        toast('로고를 ' + (curLogo === 'auto' ? '자동(바탕색 연동)으로' : LOGO_NAMES[curLogo] + '로') + ' 바꿨어요');
+        toast(t1('로고를 바꿨어요'));
       });
     });
     applyThemeAll();
@@ -2653,7 +2653,7 @@
       document.documentElement.dir = info.dir || 'ltr';
 
       /* 언어 버튼 표시 */
-      if ($('#langToggle')) $('#langToggle').textContent = '🌐 ' + t1('27개국 언어') + ' · ' + info.label + ' ▾';
+      if ($('#langToggle')) $('#langToggle').textContent = '🌐 ' + t1('27개국 언어') + ' · ' + info.name + ' ▾';
       $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === code); });
 
       /* 상단 부제 — 개인 이름은 사용자가 저장한 경우에만 */
@@ -3496,48 +3496,49 @@
 
     function showCamGuide(err, voiceOnly, manual) {
       var name = (err && err.name) ? err.name : '';
-      var title = voiceOnly ? '카메라만 꺼져 있어요 (음성 통화는 연결됨)' : '카메라가 꺼져 있거나 권한이 차단됐어요';
+      var title = voiceOnly ? t1('카메라만 꺼져 있어요 (음성 통화는 연결됨)') : t1('카메라가 꺼져 있거나 권한이 차단됐어요');
+      var T = function (x) { return t1(x); };
       var guide =
-        '<div>1️⃣ <b>인터넷 창</b>: 주소창 왼쪽 🔒 → 카메라 <b>허용</b></div>' +
-        '<div>2️⃣ <b>노트북</b>: 설정 → 개인정보 → 카메라 <b>켬</b></div>' +
-        '<div>3️⃣ <b>기타</b>: 렌즈 덮개 · 다른 화상앱(줌/카톡) 종료</div>';
+        '<div>1️⃣ <b>' + T('인터넷 창') + '</b>: ' + T('주소창 왼쪽 🔒 → 카메라') + ' <b>' + T('허용') + '</b></div>' +
+        '<div>2️⃣ <b>' + T('노트북') + '</b>: ' + T('설정 → 개인정보 → 카메라') + ' <b>' + T('켬') + '</b></div>' +
+        '<div>3️⃣ <b>' + T('기타') + '</b>: ' + T(': 렌즈 덮개 · 다른 화상앱(줌/카톡) 종료') + '</div>';
       if (manual) {
-        title = '⚙️ 카메라·마이크 설정';
+        title = t1('⚙️ 카메라·마이크 설정');
         guide =
-          '<div style="font-size:12.5px;color:#e2e8f0;line-height:1.55">아래 버튼 한 번이면 바로 켜집니다.<br><span style="font-size:11.5px;color:#94a3b8">안 되면 주소창 🔒 → 카메라·마이크 <b>허용</b>만 눌러 주세요.</span></div>';
+          '<div style="font-size:12.5px;color:#e2e8f0;line-height:1.55">' + t1('아래 버튼 한 번이면 바로 켜집니다.') + '<br><span style="font-size:11.5px;color:#94a3b8">' + t1('안 되면 주소창 🔒 → 카메라·마이크') + ' <b>' + t1('허용') + '</b>' + t1('만 눌러 주세요.') + '</span></div>';
       } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        title = voiceOnly ? '카메라 권한이 차단돼 있어요 (음성만 연결됨)' : '브라우저 카메라 권한이 차단돼 있어요';
+        title = voiceOnly ? t1('카메라 권한이 차단돼 있어요 (음성만 연결됨)') : t1('브라우저 카메라 권한이 차단돼 있어요');
         guide =
-          '<div>1️⃣ <b>주소창 왼쪽 🔒(설정)</b> 클릭 → 카메라 <b>허용</b></div>' +
-          '<div>2️⃣ <b>노트북 설정</b> → 개인정보 및 보안 → 카메라 <b>켬</b></div>' +
-          '<div>3️⃣ 설정 후 아래 <b>카메라 다시 켜기</b>를 눌러 주세요.</div>';
+          '<div>1️⃣ <b>' + t1('주소창 왼쪽 🔒(설정)') + '</b> ' + t1('클릭') + ' → ' + t1('카메라') + ' <b>' + t1('허용') + '</b></div>' +
+          '<div>2️⃣ <b>' + t1('노트북 설정') + '</b> → ' + t1('개인정보 및 보안 → 카메라') + ' <b>' + t1('켬') + '</b></div>' +
+          '<div>3️⃣ ' + t1('설정 후 아래') + ' <b>' + t1('카메라 다시 켜기') + '</b>' + t1('를 눌러 주세요.') + '</div>';
       } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        title = '노트북 카메라를 찾지 못했어요';
+        title = t1('노트북 카메라를 찾지 못했어요');
         guide =
-          '<div>1️⃣ 노트북 <b>웹캠 덮개</b>나 키보드 <b>Fn+카메라 키</b> 확인</div>' +
-          '<div>2️⃣ <b>윈도우 설정</b> → 개인정보 → 카메라 액세스 <b>켬</b></div>' +
-          '<div>3️⃣ 외장 카메라는 USB 연결을 확인한 뒤 다시 눌러 주세요.</div>';
+          '<div>1️⃣ ' + t1('노트북') + ' <b>' + t1('웹캠 덮개') + '</b> ' + t1('키보드') + ' <b>Fn+&#128247;</b> ' + t1('확인') + '</div>' +
+          '<div>2️⃣ <b>' + t1('설정') + '</b> → ' + t1('개인정보 및 보안 → 카메라') + ' <b>' + t1('켬') + '</b></div>' +
+          '<div>3️⃣ ' + t1('외장 카메라는 USB 연결을 확인한 뒤 다시 눌러 주세요.') + '</div>';
       } else if (name === 'NotReadableError' || name === 'TrackStartError') {
-        title = '다른 프로그램이 카메라를 사용 중이에요';
+        title = t1('다른 프로그램이 카메라를 사용 중이에요');
         guide =
-          '<div>1️⃣ <b>줌(Zoom)·카톡·다른 탭</b>에서 켜진 카메라를 꺼 주세요.</div>' +
-          '<div>2️⃣ 아래 <b>카메라 다시 켜기</b>를 누르면 바로 연결돼요.</div>';
+          '<div>1️⃣ <b>Zoom</b> · ' + t1('다른 탭') + ' — ' + t1('켜진 카메라를 꺼 주세요.') + '</div>' +
+          '<div>2️⃣ ' + t1('아래') + ' <b>' + t1('카메라 다시 켜기') + '</b> ' + t1('를 누르면 바로 연결돼요.') + '</div>';
       }
       if ($('#camFallbackTitle')) $('#camFallbackTitle').textContent = title;
       if ($('#camFallbackSub')) $('#camFallbackSub').innerHTML = guide;
-      if ($('#btnCamRetry')) $('#btnCamRetry').textContent = manual ? '📸 지금 카메라·마이크 바로 켜기' : '📹 카메라 다시 켜기';
+      if ($('#btnCamRetry')) $('#btnCamRetry').textContent = manual ? t1('📸 지금 카메라·마이크 바로 켜기') : t1('📹 카메라 다시 켜기');
       if ($('#camFallback')) $('#camFallback').hidden = false;
       /* 🎛 장치 목록 — 브라우저가 알려 주는 카메라·마이크 이름을 보여 줍니다 (2026-12-15) */
       var dv = $('#camGuideDevs');
       if (dv) {
-        dv.innerHTML = '장치 확인 중…';
+        dv.innerHTML = t1('장치 확인 중…');
         if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
           navigator.mediaDevices.enumerateDevices().then(function (list) {
             var cams = list.filter(function (d) { return d.kind === 'videoinput'; });
             var mics = list.filter(function (d) { return d.kind === 'audioinput'; });
             dv.innerHTML =
-              '<div>📹 카메라 ' + cams.length + '개' + (cams.length ? ' · ' + cams.map(function (d, i) { return d.label || ('카메라 ' + (i + 1)); }).join(', ') : ' (권한 허용 후 이름이 보입니다)') + '</div>' +
-              '<div>🎙️ 마이크 ' + mics.length + '개' + (mics.length ? ' · ' + mics.map(function (d, i) { return d.label || ('마이크 ' + (i + 1)); }).join(', ') : ' (권한 허용 후 이름이 보입니다)') + '</div>';
+              '<div>' + t1('📹 카메라 {n}개', { n: cams.length }) + (cams.length ? ' · ' + cams.map(function (d, i) { return d.label || (t1('카메라') + ' ' + (i + 1)); }).join(', ') : ' ' + t1('(권한 허용 후 이름이 보입니다)')) + '</div>' +
+              '<div>' + t1('🎙️ 마이크 {n}개', { n: mics.length }) + (mics.length ? ' · ' + mics.map(function (d, i) { return d.label || (t1('마이크') + ' ' + (i + 1)); }).join(', ') : ' ' + t1('(권한 허용 후 이름이 보입니다)')) + '</div>';
           }).catch(function () { dv.innerHTML = ''; });
         } else dv.innerHTML = '';
       }
@@ -3545,11 +3546,11 @@
 
     function startLocalMedia() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if ($('#camStatus')) $('#camStatus').textContent = '브라우저 미지원';
+        if ($('#camStatus')) $('#camStatus').textContent = t1('브라우저 미지원');
         showCamGuide(null, false);
         return;
       }
-      if ($('#camStatus')) $('#camStatus').textContent = '카메라 연결 중...';
+      if ($('#camStatus')) $('#camStatus').textContent = t1('카메라 연결 중...');
       if ($('#camFallback')) $('#camFallback').hidden = true;
       var gUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       gUM({ video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
@@ -3567,7 +3568,7 @@
                       showCamGuide(err3 || err2 || err1, true);
                     })
                     .catch(function (err4) {
-                      if ($('#camStatus')) $('#camStatus').textContent = '권한 확인 필요';
+                      if ($('#camStatus')) $('#camStatus').textContent = t1('권한 확인 필요');
                       showCamGuide(err4 || err3 || err2 || err1, false);
                     });
                 });
@@ -3868,7 +3869,7 @@
           var st = pc.connectionState;
           em2.textContent = st === 'connected' ? '● 연결됨' : (st === 'failed' ? '✕ 연결 실패' : (st === 'disconnected' ? '⋯ 끊김' : '연결 중'));
         });
-        cnStatus('🌍 서버 연결 · 참가자 ' + (others.length + 1) + '명');
+        cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: others.length + 1 }));
         cnSyncPeers(others);
         (r.signals || []).forEach(cnOnSignal);
       });
@@ -3894,7 +3895,7 @@
       cnPost({ action: 'join', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name }).then(function (r) {
         if (!r || !r.ok) { cnStatus('서버 연결 실패 · 줌 링크로 대체', true); return; }
         var others = r.peers || [];
-        cnStatus('🌍 서버 연결 · 참가자 ' + (others.length + 1) + '명');
+        cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: others.length + 1 }));
         cnSyncPeers(others);
         if (NETCALL.timer) clearInterval(NETCALL.timer);
         NETCALL.timer = setInterval(cnTick, 3000);
@@ -3987,14 +3988,14 @@
       if (localStream) localStream.getVideoTracks().forEach(function (t) { t.enabled = camOn; });
       this.classList.toggle('on', camOn);
       this.classList.toggle('off', !camOn);
-      this.querySelector('span').textContent = camOn ? '카메라 ON' : '카메라 OFF';
+      this.querySelector('span').textContent = camOn ? t1('카메라 ON') : t1('카메라 OFF');
     });
     if ($('#btnMicToggle')) $('#btnMicToggle').addEventListener('click', function () {
       micOn = !micOn;
       if (localStream) localStream.getAudioTracks().forEach(function (t) { t.enabled = micOn; });
       this.classList.toggle('on', micOn);
       this.classList.toggle('off', !micOn);
-      this.querySelector('span').textContent = micOn ? '마이크 ON' : '마이크 음소거';
+      this.querySelector('span').textContent = micOn ? t1('마이크 ON') : t1('마이크 음소거');
     });
     if ($('#btnCamSwitch')) $('#btnCamSwitch').addEventListener('click', function () {
       camFacing = (camFacing === 'user') ? 'environment' : 'user';
@@ -4050,10 +4051,10 @@
       if (empty) empty.remove();
       var d = document.createElement('div');
       d.className = 'io-line' + (kind === 'peer' ? ' peer' : '');
-      var whoTxt = kind === 'peer' ? (t1('상대') + (who ? ' · ' + who : '')) : (t1('나') + (who ? ' · ' + who : ''));
+      var whoTxt = (kind === 'peer' ? t1('상대') : t1('나')) + (who ? ' · ' + who : '');
       d.innerHTML = '<span class="io-who">' + esc(whoTxt) + (lang ? ' · ' + esc(langLabel(lang)) : '') + '</span>' +
         '<span class="io-orig">' + esc(orig) + '</span>' +
-        (tr ? '<span class="io-tr"><b>' + esc(t1('번역')) + '</b>' + esc(tr) + '</span>' : '');
+        (tr ? '<span class="io-tr"><b>' + esc(t1('번역')) + '</b> ' + esc(tr) + '</span>' : '');
       box.appendChild(d);
       box.scrollTop = box.scrollHeight;
       while (box.children.length > 40) box.removeChild(box.firstChild);
@@ -4062,10 +4063,10 @@
     function interpFill(lineEl, tr) {
       if (!lineEl || !tr) return;
       var o = lineEl.querySelector('.io-tr');
-      if (o) { o.innerHTML = '<b>' + esc(t1('번역')) + '</b>' + esc(tr); return; }
+      if (o) { o.innerHTML = '<b>' + esc(t1('번역')) + '</b> ' + esc(tr); return; }
       var sp = document.createElement('span');
       sp.className = 'io-tr';
-      sp.innerHTML = '<b>' + esc(t1('번역')) + '</b>' + esc(tr);
+      sp.innerHTML = '<b>' + esc(t1('번역')) + '</b> ' + esc(tr);
       lineEl.appendChild(sp);
     }
     function interpTts(text, lang) {
@@ -4105,7 +4106,7 @@
       if (!text || !INTERP.on) return;
       var lang = curLang();
       var g = guessLang(text);
-      var line = interpAdd('me', (S.profile && S.profile.nick) || t1('나'), text, '', g || lang);
+      var line = interpAdd('me', (S.profile && S.profile.nick) || '', text, '', g || lang);
       interpBroadcast(text, '', g || lang);
       if (!g || g === lang) { return; }
       trText(lang, text).then(function (tr) {

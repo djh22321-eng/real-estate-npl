@@ -1146,3 +1146,12 @@ body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20')}
 /* ── 오른쪽→왼쪽 언어(아랍어·우르두어) ── */
 html[dir="rtl"] body{text-align:right}
 html[dir="rtl"] .rail-foot,html[dir="rtl"] .sns-room-head,html[dir="rtl"] .top-actions{flex-direction:row-reverse}
+
+/* 2026-12-15 — 통역 자막은 통화 버튼(call-controls) 위에 놓습니다 */
+.interp-overlay{bottom:78px;max-height:38%}
+@media (max-width:520px){ .interp-overlay{bottom:72px;max-height:44%} }
+.io-tr b{margin-right:5px}
+/* 첫 화면 슬로건 — 초원 위에서도 또렷하게, 알약 모양으로 단정하게 */
+body[data-theme="prairie"] .welcome .hero-slogan{background:rgba(255,255,255,.74)!important;border:1px solid rgba(255,255,255,.8);
+  border-radius:999px;padding:7px 18px;box-shadow:0 10px 26px -16px rgba(6,52,36,.55);backdrop-filter:blur(4px)}
+body[data-theme="prairie"] .hero-note{background:rgba(255,255,255,.6);border-radius:12px;padding:5px 12px;max-width:640px}
