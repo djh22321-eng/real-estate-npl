@@ -54,6 +54,8 @@
     'เพลง', 'ดนตรี', 'nhạc', 'bài hát', 'lagu', 'müzik', 'şarkı', 'хөгжим', 'дуу', 'музыка', 'қу'];
   var MAKEW = ['만들', '작곡', '작사', '가사', '써줘', '지어', 'create', 'make', 'compose', 'write', 'generate',
     '作って', '作成', '作曲', '制作', 'создай', 'сочини', 'बनाओ', 'তৈরি', 'สร้าง', 'tạo', 'buat'];
+  /* 채널 이름이 들어 있어도 ‘질문·추천’이면 음악을 켜지 않습니다 (“재즈 음악 추천해줘”) */
+  var QUEST = /추천|알려|뭐|무슨|어때|어떤|좋아|싫어|비교|정보|역사|유래|차이|곡명|제목|recommend|suggest|what|which|tell|about|best|mean|どんな|おすすめ|どんな|什么|推荐|介绍|что|какой|расскажи|qué|cuál|recomiend|empfehl|welche|quel|conseil|recomend|suger|öner|tavsiye|giới thiệu|rekomendasi|แนะนำ|추천해/;
   /* 대상 없이 “멈춰/꺼” 만 온 경우 — 이 말 그대로일 때만 음악을 끕니다("사진 꺼내줘" 보호) */
   var BARESTOP = ['멈춰', '멈춰줘', '멈춰 줘', '멈춤', '그만', '그만해', '정지', '정지해', '스톱', '스탑', '꺼', '꺼줘',
     '꺼 줘', '끄고', '조용히', '조용', '소리 꺼', '소리꺼', '음소거', 'stop', 'pause', 'music stop', 'stop music',
@@ -266,8 +268,9 @@
 
     if (chKey) {
       if (wantStop && !wantPlay) { if (playing() || st.want) { stopUser(); return true; } return false; }
-      startChannel(chKey);
-      return true;
+      if (wantPlay) { startChannel(chKey); return true; }
+      if (t0.length <= 14 && !QUEST.test(t0)) { startChannel(chKey); return true; }
+      return false;
     }
     if (hasNoun) {
       if (wantStop && !wantPlay) { if (playing() || st.want) { stopUser(); return true; } return false; }
