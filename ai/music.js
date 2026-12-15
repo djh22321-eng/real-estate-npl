@@ -86,7 +86,7 @@
   function playing() { return !!(AU && !AU.paused && !AU.ended); }
 
   /* ══════════ <audio> — 5채널 공용 1개, preload=none ══════════ */
-  var AU = null;
+  var AU = null, retry = 0;
   function audio() {
     if (AU) return AU;
     AU = document.createElement('audio');
@@ -103,6 +103,21 @@
     AU.addEventListener('timeupdate', tickTime);
     AU.addEventListener('error', function () {
       if (!AU.currentSrc) return;
+      /* 네트워크가 잠깐 끊기거나 첫 조각을 못 받으면 0.5초 뒤 한 번만 다시 받아 봅니다 */
+      if (retry < 1 && st.want) {
+        retry++;
+        var k = st.ch;
+        setTimeout(function () {
+          if (!st.want || st.ch !== k) return;
+          try {
+            AU.setAttribute('data-key', '');
+            AU.src = BASE + (chOf(k) || chOf('kpop')).f + '?v=' + VER + '&r=' + retry;
+            AU.load();
+            if (!blocked()) { var p = AU.play(); if (p && p.catch) p.catch(function () { }); }
+          } catch (e) { }
+        }, 500);
+        return;
+      }
       toast(t('음악을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'));
     });
     document.body.appendChild(AU);
@@ -121,6 +136,7 @@
       if (endBtn) { try { endBtn.click(); } catch (e) { } }
     }
     var a = audio();
+    retry = 0;
     var key = 'b' + VER + ':' + c.f;
     if (a.getAttribute('data-key') !== key) {
       a.setAttribute('data-key', key);
