@@ -5557,6 +5557,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     <button class="rctab" data-act="tab" data-tab="receipts" role="tab">🧾 영수증</button>
     <button data-act="tab" data-tab="shop" role="tab">상품</button>
     <button class="vtab" data-act="tab" data-tab="vault" role="tab">📁 자료함<span class="b zero" id="b-vault">0</span></button>
+    <button class="onetab" data-act="tab" data-tab="one" role="tab" title="LLANO One — 가입·대화방·영구보존·B2B 분양 실시간 통제">🌐 LLANO One<span class="b zero" id="b-one">0</span></button>
     <button class="bptab" data-act="tab" data-tab="blueprint" role="tab">🧭 시스템 설계도</button>
     <button data-act="tab" data-tab="links" role="tab">바로가기</button>
   </nav>
@@ -5740,6 +5741,11 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     <button class="vhome" type="button" data-act="tab" data-tab="vault">
       <span class="ic">📁</span>
       <span class="tx"><b>자료함</b><i>3사 섹터별 모든 정보·PDF·원고·비공개 자료</i></span>
+      <span class="go">열기</span>
+    </button>
+    <button class="vhome onetile" type="button" data-act="tab" data-tab="one">
+      <span class="ic">🌐</span>
+      <span class="tx"><b>LLANO One 통제실</b><i>가입 회원 · 대화방 · 메시지 · 🔒 영구보존(990) · 🏢 B2B 분양 · 💼 일자리 — 실시간</i></span>
       <span class="go">열기</span>
     </button>
     <button class="vhome cardscan" type="button" data-act="cardopen">
@@ -6539,6 +6545,84 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
 
     <div class="sechd"><h2>감시 · 수정 · 복구 모션 타임라인</h2><span class="sub" id="bpTlSub">누가 · 무엇을 · 어떻게 고쳤는지</span></div>
     <div class="bptl card" id="bpTimeline"></div>
+  </section>
+<style>
+/* ══════════ 🌐 LLANO One 통제실 (2026-12-15) — 다른 카드와 겹치지 않게 one- 접두사만 씁니다 ══════════ */
+.onetab{white-space:nowrap}
+.one-wrap{display:flex;flex-direction:column;gap:12px}
+.one-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:linear-gradient(120deg,#F7FBF8,#EEF7F2);border:1px solid #D8E9DF}
+.one-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#0F6B4F}
+.one-live i{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:onePulse 1.8s infinite}
+.one-live.bad{color:#B91C1C}.one-live.bad i{background:#DC2626;animation:none}
+@keyframes onePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.one-when{font-size:11.5px;font-weight:800;color:#64748B}
+.one-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;border:1.5px solid #CBD5E1;background:#fff;color:#0B2239;font-size:12px;font-weight:900;cursor:pointer;text-decoration:none}
+.one-btn+.one-btn{margin-left:0}
+.one-btn.primary{background:#0F6B4F;border-color:#0F6B4F;color:#fff}
+.one-btn:hover{filter:brightness(1.03)}
+.one-gate{padding:22px 16px;border-radius:14px;border:1.5px dashed #CBD5E1;background:#F8FAFC;color:#475569;font-size:13.5px;font-weight:800;text-align:center}
+.one-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.one-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.one-kpi{grid-template-columns:1fr 1fr}}
+.one-k{position:relative;border:1px solid #E3EBF3;border-radius:16px;background:#fff;padding:12px 13px;box-shadow:0 14px 30px -28px rgba(12,36,66,.6);overflow:hidden}
+.one-k::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#0F6B4F}
+.one-k.gold::after{background:#C9A24E}.one-k.blue::after{background:#2563EB}.one-k.red::after{background:#DC2626}
+.one-k em{display:block;font-style:normal;font-size:11.5px;font-weight:900;color:#64748B;letter-spacing:-.01em}
+.one-k b{display:block;margin-top:4px;font-size:24px;font-weight:900;color:#0B2239;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.15}
+.one-k b small{font-size:11.5px;color:#7C8FA6;font-weight:800;margin-left:3px}
+.one-k span{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#94A3B8}
+.one-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:1000px){.one-cols{grid-template-columns:1fr}}
+.one-card{border:1px solid #E3EBF3;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 16px 34px -30px rgba(12,36,66,.6)}
+.one-hd{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid #EEF3F8;background:linear-gradient(120deg,#FBFDFF,#F4F9F6)}
+.one-hd b{font-size:13px;font-weight:900;color:#0B2239;letter-spacing:-.02em}
+.one-hd span{margin-left:auto;font-size:11.5px;font-weight:800;color:#64748B}
+.one-tbl{max-height:320px;overflow:auto}
+.one-row{display:grid;grid-template-columns:1.5fr 1fr .8fr;gap:6px;padding:9px 12px;border-bottom:1px solid #F1F5F9;font-size:12px;font-weight:700;color:#0B2239;align-items:center}
+.one-row.h{background:#F8FAFC;color:#64748B;font-size:11px;font-weight:900;position:sticky;top:0;z-index:1}
+.one-row b{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.one-row i{font-style:normal;color:#475569;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.one-row em{font-style:normal;color:#0F6B4F;font-weight:900;text-align:right;white-space:nowrap}
+.one-empty{padding:18px 12px;text-align:center;color:#94A3B8;font-size:12px;font-weight:800}
+.one-foot{display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:#F8FAFC;border:1px solid #E8EEF5;font-size:11.5px;font-weight:800;color:#475569}
+.one-foot code{background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:1px 5px;font-size:11px}
+</style>
+  <section data-panel="one" hidden>
+    <div class="sechd"><h2>🌐 LLANO One 통제실</h2><span class="sub">가입·대화방·메시지·영구보존·B2B·일자리 — llano-api 실시간</span></div>
+    <div class="one-wrap" id="oneWrap">
+      <div class="one-top">
+        <span class="one-live" id="oneLive"><i></i>실시간 연결</span>
+        <span class="one-when" id="oneWhen">—</span>
+        <button type="button" class="one-btn" id="oneRefresh">🔄 새로고침</button>
+        <a class="one-btn primary" href="https://llano.co.kr/ai/" target="_blank" rel="noopener">🌐 LLANO One 바로 열기 ↗</a>
+        <a class="one-btn" href="https://llano.co.kr/ai/#sns" target="_blank" rel="noopener">💬 SNS 톡</a>
+        <a class="one-btn" href="https://llano.co.kr/ai/?call=1" target="_blank" rel="noopener">📹 화상회의</a>
+      </div>
+      <div class="one-gate" id="oneGate" hidden>🔐 PIN으로 들어오면 LLANO One 실시간 현황이 열립니다.</div>
+      <div class="one-kpi" id="oneKpi"></div>
+      <div class="one-cols">
+        <div class="one-card">
+          <div class="one-hd"><b>💬 대화방 · 메시지</b><span id="oneRoomSub">—</span></div>
+          <div class="one-tbl" id="oneRooms"><div class="one-empty">불러오는 중…</div></div>
+        </div>
+        <div class="one-card">
+          <div class="one-hd"><b>🔒 영구 보존 신청 (월 990원)</b><span id="oneArcSub">—</span></div>
+          <div class="one-tbl" id="oneArchive"><div class="one-empty">불러오는 중…</div></div>
+        </div>
+        <div class="one-card">
+          <div class="one-hd"><b>🏢 B2B · 단체 분양 신청</b><span id="oneB2bSub">—</span></div>
+          <div class="one-tbl" id="oneB2b"><div class="one-empty">불러오는 중…</div></div>
+        </div>
+        <div class="one-card">
+          <div class="one-hd"><b>💼 일자리 허브</b><span id="oneJobSub">—</span></div>
+          <div class="one-tbl" id="oneJobs"><div class="one-empty">불러오는 중…</div></div>
+        </div>
+      </div>
+      <div class="one-foot">
+        <span>서버: <b>llano-api</b> · <code>/ceo/llano-one</code> (PIN 인증) · 저장: Cloudflare KV <code>LEADS</code></span>
+        <span>무료 보관 <b id="oneRet">14</b>일 → 🔒 영구 보존 신청 시 평생 · 결제는 심사 승인 후</span>
+      </div>
+    </div>
   </section>
   <section data-panel="links" hidden>
     <div class="sechd" style="margin-top:4px"><h2>우리 사이트</h2><span class="sub">누르면 바로 열립니다</span></div>
@@ -8626,7 +8710,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     document.body.classList.add('authed');
     document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
-    showTab(['home','org','money','orders','bookings','shop','vault','blueprint','links','vip','bills'].indexOf(h) >= 0 ? h : 'home');
+    showTab(['home','org','money','orders','bookings','shop','vault','one','blueprint','links','vip','bills','receipts'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
     refresh(true);
     checkSites();
@@ -8709,6 +8793,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     if (name === 'links') { try { setTimeout(function(){ if (authed) cpnLoad(); }, 200); } catch (e) { /* 무시 */ } }
     if (name === 'bills'){ try { billPaint(); } catch (e){ /* 무시 */ } }
     if (name === 'receipts'){ try { rcLoad(false); } catch (e){ /* 무시 */ } }
+    if (name === 'one'){ try { if (window.LLANO_ONE) window.LLANO_ONE.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'money'){ try { MN.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'org'){ try { if (window.ORG) window.ORG.onShow(); } catch (e) { /* 무시 */ } }
     if (name === 'vip') { try { vipFormPaint(); setTimeout(function(){ if (authed){ if (!VIP.checked) vipAdminCheck(); vipLoad(); } }, 160); } catch (e) { /* 무시 */ } }
@@ -19279,8 +19364,10 @@ var BP = (function(){
   /* ── 📞 단축 다이얼 (이 기기에만 저장) ── */
   var PHKEY = 'ceo.phone.v1';
   var PHONES = [
-    { name:'내 휴대폰', num:'010-8302-9778' },
-    null, null, null, null, null
+    /* 2026-12-15 보안 — 대표님 개인 휴대폰 번호를 공개 저장소(소스)에 두지 않습니다.
+       등록한 번호는 이 기기의 localStorage('ceo.phone.v1')에만 남고, 비어 있으면
+       '번호 추가'를 눌러 한 번에 등록할 수 있습니다. */
+    null, null, null, null, null, null
   ];
   function phFit(a){
     var out = [];
@@ -23336,6 +23423,169 @@ var BP = (function(){
   }
   setInterval(inject, 700);
   setTimeout(inject, 1200);
+})();
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   🌐 LLANO One 통제실 (2026-12-15)
+   · 관제실 안에서 LLANO One(llano.co.kr/ai/)의 실시간 현황을 한 화면으로 봅니다.
+   · 자료: llano-api GET /ceo/llano-one (X-Admin-Pin 또는 세션 토큰) — 가입 회원·고유 계정·
+     대화방·메시지·🔒 영구보존(월 990원) 신청·🏢 B2B 분양 신청·💼 일자리 등록.
+   · PIN 은 관제실 세션(window.__CEO_SESSION)에서만 읽고, 화면·주소·저장소에 다시 쓰지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var timer = null, loading = false, last = null;
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function num(n){ try { return (Number(n) || 0).toLocaleString('ko-KR'); } catch (e) { return String(n || 0); } }
+  function who(){
+    try {
+      var s = window.__CEO_SESSION;
+      if (!s || !s.authed || !s.authed()) return null;
+      return { pin: s.pin ? s.pin() : '', tok: s.tok ? s.tok() : '' };
+    } catch (e) { return null; }
+  }
+  function hm(ts){
+    if (!ts) return '—';
+    try {
+      var d = new Date(Number(ts));
+      var p = function(x){ return (x < 10 ? '0' : '') + x; };
+      return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return '—'; }
+  }
+  function planeOf(p){
+    p = String(p || '');
+    if (p === 'archive_990') return '월 990원';
+    if (p === 'archive_9900') return '연 9,900원';
+    if (p === 'total_9900') return '토탈 월 9,900원';
+    return p || '—';
+  }
+
+  function kpi(label, val, unit, sub, tone){
+    return '<div class="one-k ' + (tone || '') + '"><em>' + label + '</em><b>' + val + (unit ? '<small>' + unit + '</small>' : '') + '</b><span>' + (sub || '') + '</span></div>';
+  }
+
+  function table(heads, rows){
+    if (!rows.length) return '<div class="one-empty">아직 없습니다.</div>';
+    var h = '<div class="one-row h">' + heads.map(function(x){ return '<b>' + x + '</b>'; }).join('') + '</div>';
+    return h + rows.join('');
+  }
+
+  function paint(d){
+    var L = (d && d.llanoOne) || {};
+    last = L;
+    var jobs = L.jobs || {}, arc = L.archive || {}, b2b = L.b2b || {};
+    var kp = $('#oneKpi');
+    if (kp){
+      kp.innerHTML =
+        kpi('가입 회원', num(L.members), '명', 'SNS 톡 가입 회원', '') +
+        kpi('고유 계정', num(L.accounts), '개', '전화번호·복구코드 계정', 'blue') +
+        kpi('대화방 · 메시지', num(L.roomCount), '방', '메시지 ' + num(L.messages) + '건', '') +
+        kpi('🔒 영구 보존 신청', num(arc.count), '건', '월 990원 · 연 9,900원', 'gold') +
+        kpi('🏢 B2B 분양 신청', num(b2b.count), '건', '단체·기업·체인점', 'gold') +
+        kpi('💼 구인 · 구직', num(jobs.hire) + ' / ' + num(jobs.seek), '', '구인 / 구직 등록', 'blue') +
+        kpi('누적 메시지', num(L.messages), '건', '방당 최근 300건 보관', '') +
+        kpi('무료 보관 기간', num(L.retentionDays || 14), '일', '영구보존 신청 시 평생', 'red');
+    }
+    var rt = $('#oneRet'); if (rt) rt.textContent = String(L.retentionDays || 14);
+    if ($('#b-one')) $('#b-one').textContent = String((arc.count || 0) + (b2b.count || 0));
+    if ($('#b-one')) $('#b-one').classList.toggle('zero', ((arc.count || 0) + (b2b.count || 0)) === 0);
+
+    var rooms = (L.rooms || []).slice().sort(function(a, b){ return (b.count || 0) - (a.count || 0); });
+    if ($('#oneRoomSub')) $('#oneRoomSub').textContent = (L.roomCount || 0) + '방 · ' + num(L.messages) + '건';
+    if ($('#oneRooms')) $('#oneRooms').innerHTML = table(['대화방', '마지막 대화', '메시지'], rooms.map(function(r){
+      return '<div class="one-row"><b>' + esc(r.title || r.id) + '</b><i>' + (r.lastAt ? esc(hm(r.lastAt)) + ' · ' + esc((r.lastWho || '') + ' ' + (r.lastText || '')).slice(0, 26) : '—') + '</i><em>' + num(r.count) + '</em></div>';
+    }));
+
+    if ($('#oneArcSub')) $('#oneArcSub').textContent = num(arc.count) + '건';
+    if ($('#oneArchive')) $('#oneArchive').innerHTML = table(['신청자 · 연락처', '보관 기간', '신청'], (arc.rows || []).map(function(r){
+      return '<div class="one-row"><b>' + esc(r.name || '—') + ' · ' + esc(r.contact || '—') + '</b><i>' + esc(planeOf(r.plan)) + '</i><em>' + esc(hm(r.at)) + '</em></div>';
+    }));
+
+    if ($('#oneB2bSub')) $('#oneB2bSub').textContent = num(b2b.count) + '건';
+    if ($('#oneB2b')) $('#oneB2b').innerHTML = table(['단체 · 연락처', '유형 · 요금', '신청'], (b2b.rows || []).map(function(r){
+      return '<div class="one-row"><b>' + esc(r.name || '—') + ' · ' + esc(r.contact || '—') + '</b><i>' + esc((r.type || '') + ' ' + (r.price ? '· 월 ' + num(r.price) + '원' : '')) + '</i><em>' + esc(hm(r.at)) + '</em></div>';
+    }));
+
+    if ($('#oneJobSub')) $('#oneJobSub').textContent = '구인 ' + num(jobs.hire) + ' · 구직 ' + num(jobs.seek);
+    var jrows = (jobs.hireRows || []).map(function(r){
+      return '<div class="one-row"><b>🏢 ' + esc(r.co || '—') + ' · ' + esc(r.role || '') + '</b><i>' + esc(r.pay || '협의') + '</i><em>' + esc(hm(r.ts)) + '</em></div>';
+    }).concat((jobs.seekRows || []).map(function(r){
+      return '<div class="one-row"><b>🙋 ' + esc(r.name || '—') + ' · ' + esc(r.role || '') + '</b><i>' + esc(String(r.bio || '').slice(0, 24)) + '</i><em>' + esc(hm(r.ts)) + '</em></div>';
+    }));
+    if ($('#oneJobs')) $('#oneJobs').innerHTML = table(['구인 · 구직', '조건', '등록'], jrows);
+
+    var live = $('#oneLive');
+    if (live){ live.classList.remove('bad'); live.innerHTML = '<i></i>실시간 연결'; }
+    if ($('#oneWhen')) $('#oneWhen').textContent = '마지막 확인 ' + hm(Date.now());
+    if ($('#oneGate')) $('#oneGate').hidden = true;
+  }
+
+  function fail(msg){
+    var live = $('#oneLive');
+    if (live){ live.classList.add('bad'); live.innerHTML = '<i></i>' + esc(msg || '연결 실패'); }
+    if ($('#oneWhen')) $('#oneWhen').textContent = '마지막 확인 ' + hm(Date.now());
+  }
+
+  function load(){
+    if (loading) return Promise.resolve();
+    var w = who();
+    if (!w || (!w.pin && !w.tok)){
+      if ($('#oneGate')) $('#oneGate').hidden = false;
+      fail('PIN 인증 필요');
+      return Promise.resolve();
+    }
+    loading = true;
+    var h = { 'X-Admin-Pin': w.pin || '' };
+    if (w.tok) h['X-Admin-Token'] = w.tok;
+    return fetch(API + '/ceo/llano-one?_=' + Date.now(), { headers: h, cache: 'no-store', credentials: 'omit' })
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok || !d || d.ok !== true){
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; throw e;
+          }
+          return d;
+        });
+      })
+      .then(function(d){ paint(d); })
+      .catch(function(e){ fail(e && e.message ? e.message : '연결 실패'); })
+      .then(function(){ loading = false; });
+  }
+
+  function onShow(){
+    if ($('#oneGate')) $('#oneGate').hidden = false;
+    load();
+    if (timer) clearInterval(timer);
+    timer = setInterval(function(){
+      var p = document.querySelector('[data-panel="one"]');
+      if (p && !p.hidden) load();
+    }, 30000);
+  }
+
+  window.LLANO_ONE = { onShow: onShow, load: load };
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var b = document.getElementById('oneRefresh');
+    if (b) b.addEventListener('click', function(){ load(); });
+  });
+  /* 탭을 누를 때(관제실 내부 showTab 이 돌기 전) 한 번 더 안전하게 실행 */
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-tab="one"]') : null;
+    if (t) setTimeout(onShow, 60);
+  }, true);
+  /* PIN 으로 들어온 뒤 #one 으로 바로 열었을 때 */
+  setTimeout(function(){
+    if ((location.hash || '') === '#one' && who()) onShow();
+  }, 2500);
 })();
 </script>
 

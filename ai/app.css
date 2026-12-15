@@ -916,7 +916,7 @@ body[data-theme="prairie"] .thread,
 body[data-theme="prairie"] .sns-msgs,
 body[data-sns-theme="prairie"] .thread,
 body[data-sns-theme="prairie"] .sns-msgs{
-  background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.42) 100%),url("/ai/bg-prairie.jpg")!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.42) 100%),url("/ai/bg-prairie.jpg?v=20261215mongolia")!important;
   background-size:cover!important;
   background-position:center 62%!important;
   background-repeat:no-repeat!important;
@@ -975,7 +975,7 @@ body[data-sns-theme="prairie"] .sns-msg.me .sb{background:#FEE500!important;colo
 body[data-sns-theme="prairie"] .sns-tts{background:rgba(255,255,255,.9)!important;color:#111111!important}
 /* 메뉴판(레일)도 대초원으로 고르면 같은 사진 + 반투명 흰 판 */
 body[data-rail-theme="prairie"] .rail{
-  background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.90)),url("/ai/bg-prairie.jpg");
+  background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.90)),url("/ai/bg-prairie.jpg?v=20261215mongolia");
   background-size:cover;background-position:center 62%;color:#111111;border-right-color:rgba(17,17,17,.12)
 }
 body[data-rail-theme="prairie"] .rail .tool,body[data-rail-theme="prairie"] .rail .rail-cust,
@@ -999,3 +999,13 @@ body[data-rail-theme="prairie"] .rail .rail-foot{color:#111111!important}
 .fl-b:hover{border-color:#0f6b4f;color:#0f6b4f}
 .fl-b.call{background:#FEE500;border-color:#e6cf00;color:#191919}
 .fl-empty{padding:16px 8px;text-align:center;color:#64748b;font-size:12.5px;font-weight:700;line-height:1.6}
+
+/* 🛡️ 1중 보안 — 인쇄(PDF 저장) 차단 (2026-12-15)
+   Ctrl+P 키는 app.js 가 막지만, 브라우저 메뉴의 '인쇄'는 막지 못합니다.
+   인쇄 모드에서는 화면을 감추고 안내만 남겨, 화면을 PDF 로 뜨는 복제를 막습니다. */
+@media print{
+  html,body{background:#fff!important}
+  body>*{display:none!important}
+  body::before{content:"이 화면은 무단 복제·인쇄가 제한되어 있습니다.";display:block!important;
+    font:800 16px/1.7 "NanumSquareRound","Noto Sans KR",sans-serif;color:#111;padding:40px;white-space:pre-line}
+}
