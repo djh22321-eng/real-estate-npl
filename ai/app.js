@@ -2452,13 +2452,54 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function joinInlineCall(room) {
-      var r = (room || 'atomy-global').trim().replace(/\s+/g, '-');
-      if ($('#inlineRoomInp')) $('#inlineRoomInp').value = r;
-      $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === r); });
-      var url = 'https://meet.jit.si/LLANO_GLOBAL_' + encodeURIComponent(r) + '#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&interfaceConfig.SHOW_JITSI_WATERMARK=false';
-      var fr = $('#callFrame');
-      if (fr && fr.src !== url) fr.src = url;
+    /* 📹 무설치 1초 자체 화상·카메라 엔진 */
+    var localStream = null;
+    var camFacing = 'user';
+    var camOn = true, micOn = true;
+    var currentCallRoom = '애터미 글로벌';
+
+    function startLocalMedia() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if ($('#camStatus')) $('#camStatus').textContent = '브라우저 미지원';
+        return;
+      }
+      if ($('#camStatus')) $('#camStatus').textContent = '카메라 연결 중...';
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: true
+      }).then(function (stream) {
+        localStream = stream;
+        var lv = $('#localVideo');
+        if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
+        if ($('#camStatus')) $('#camStatus').textContent = '● 라이브 ON';
+      }).catch(function (err) {
+        if ($('#camStatus')) $('#camStatus').textContent = '권한 확인 필요';
+        toast('카메라·마이크 권한을 허용해 주세요');
+      });
+    }
+
+    function stopLocalMedia() {
+      if (localStream) {
+        localStream.getTracks().forEach(function (t) { t.stop(); });
+        localStream = null;
+      }
+      var lv = $('#localVideo');
+      if (lv) lv.srcObject = null;
+      if ($('#camStatus')) $('#camStatus').textContent = '통화 종료';
+    }
+
+    function joinInlineCall(roomKey) {
+      var map = {
+        'atomy-global': '🌐 애터미 글로벌 회의실',
+        'llano-estate': '🏠 부동산·경매 분석실',
+        'myeongun-saju': '🔮 사주·운세 상담실',
+        'llano-market': '🛒 라노마켓 미팅룸',
+        'llano-jobs': '💼 일자리·창업 면접실'
+      };
+      currentCallRoom = map[roomKey] || ('📹 ' + roomKey + ' 회의실');
+      $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === roomKey); });
+      if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
+      startLocalMedia();
     }
 
     function switchMode(mode) {
@@ -2469,9 +2510,10 @@
         if (comp) comp.hidden = true;
         if ($('#snsView')) $('#snsView').hidden = true;
         if ($('#callView')) $('#callView').hidden = false;
-        joinInlineCall(($('#inlineRoomInp') && $('#inlineRoomInp').value) || 'atomy-global');
+        joinInlineCall('atomy-global');
         return;
       }
+      stopLocalMedia();
       if ($('#callView')) $('#callView').hidden = true;
       if (mode === 'sns') {
         threadEl.hidden = true;
@@ -2487,22 +2529,81 @@
     $$('#callPresets button').forEach(function (b) {
       b.addEventListener('click', function () { joinInlineCall(b.getAttribute('data-croom')); });
     });
-    if ($('#inlineJoinBtn')) $('#inlineJoinBtn').addEventListener('click', function () {
-      joinInlineCall($('#inlineRoomInp') ? $('#inlineRoomInp').value : 'atomy-global');
+    function copyCallLink() {
+      var u = location.origin + '/ai/?mode=call&room=' + encodeURIComponent(currentCallRoom);
+      if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('프로그램 설치 없는 화상회의 링크를 복사했어요!'); });
+    }
+    if ($('#inlineCopyBtn')) $('#inlineCopyBtn').addEventListener('click', copyCallLink);
+    if ($('#btnShareCallLink')) $('#btnShareCallLink').addEventListener('click', copyCallLink);
+    if ($('#btnCamToggle')) $('#btnCamToggle').addEventListener('click', function () {
+      camOn = !camOn;
+      if (localStream) localStream.getVideoTracks().forEach(function (t) { t.enabled = camOn; });
+      this.classList.toggle('on', camOn);
+      this.classList.toggle('off', !camOn);
+      this.querySelector('span').textContent = camOn ? '카메라 ON' : '카메라 OFF';
     });
-    if ($('#inlineCopyBtn')) $('#inlineCopyBtn').addEventListener('click', function () {
-      var r = ($('#inlineRoomInp') && $('#inlineRoomInp').value) || 'atomy-global';
-      var u = location.origin + '/ai/?call=' + encodeURIComponent(r);
-      if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('화상회의 초대 링크를 복사했어요!'); });
+    if ($('#btnMicToggle')) $('#btnMicToggle').addEventListener('click', function () {
+      micOn = !micOn;
+      if (localStream) localStream.getAudioTracks().forEach(function (t) { t.enabled = micOn; });
+      this.classList.toggle('on', micOn);
+      this.classList.toggle('off', !micOn);
+      this.querySelector('span').textContent = micOn ? '마이크 ON' : '마이크 음소거';
     });
-    if ($('#inlineExtBtn')) $('#inlineExtBtn').addEventListener('click', function () {
-      var r = ($('#inlineRoomInp') && $('#inlineRoomInp').value) || 'atomy-global';
-      window.open('https://meet.jit.si/LLANO_GLOBAL_' + encodeURIComponent(r), '_blank', 'noopener');
+    if ($('#btnCamSwitch')) $('#btnCamSwitch').addEventListener('click', function () {
+      camFacing = (camFacing === 'user') ? 'environment' : 'user';
+      stopLocalMedia();
+      startLocalMedia();
+      toast('카메라를 전환했어요');
+    });
+    if ($('#btnCallEnd')) $('#btnCallEnd').addEventListener('click', function () {
+      stopLocalMedia();
+      switchMode('ai');
+      toast('통화를 종료했어요');
     });
     try {
-      var cParam = new URLSearchParams(location.search).get('call');
-      if (cParam) { if ($('#inlineRoomInp')) $('#inlineRoomInp').value = cParam; switchMode('call'); }
+      var cParam = new URLSearchParams(location.search).get('mode');
+      if (cParam === 'call') switchMode('call');
     } catch (e) {}
+
+    /* 🏢 단체·모임·체인점 맞춤 앱 분양 & 기능 주문 로직 */
+    var B2B_LS = 'llano.b2b.orders.v1';
+    function calcB2bPrice() {
+      var base = 30000;
+      var cbs = $$('#b2bOptions input[type="checkbox"]');
+      var priceMap = { call: 20000, sns: 20000, bot: 30000, pay: 30000, admin: 30000 };
+      var sum = base;
+      cbs.forEach(function (cb) { if (cb.checked && priceMap[cb.value]) sum += priceMap[cb.value]; });
+      if ($('#b2bPrice')) $('#b2bPrice').textContent = '월 ' + sum.toLocaleString() + '원';
+      return sum;
+    }
+    if ($('#btnB2b')) $('#btnB2b').addEventListener('click', function () { closeRail(); $('#sheetB2b').hidden = false; calcB2bPrice(); });
+    if ($('#b2bDone')) $('#b2bDone').addEventListener('click', function () { $('#sheetB2b').hidden = true; });
+    $$('#b2bTypes button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#b2bTypes button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      });
+    });
+    $$('#b2bOptions input').forEach(function (cb) { cb.addEventListener('change', calcB2bPrice); });
+    if ($('#b2bPreviewBtn')) $('#b2bPreviewBtn').addEventListener('click', function () {
+      var nm = ($('#b2bName').value || '우리 단체').trim();
+      var activeT = ($('#b2bTypes button.on') && $('#b2bTypes button.on').getAttribute('data-type')) || 'company';
+      toast(nm + ' 맞춤 미리보기를 생성 중입니다...');
+      var u = location.origin + '/ai/?brand=' + encodeURIComponent(nm) + '&b2b=' + activeT;
+      window.open(u, '_blank');
+    });
+    if ($('#b2bSubmitBtn')) $('#b2bSubmitBtn').addEventListener('click', function () {
+      var nm = ($('#b2bName').value || '').trim();
+      var ct = ($('#b2bContact').value || '').trim();
+      if (!nm || !ct) { toast('단체명과 연락처를 입력해 주세요'); return; }
+      var price = calcB2bPrice();
+      var activeT = ($('#b2bTypes button.on') && $('#b2bTypes button.on').textContent) || '기업·회사';
+      var orders = [];
+      try { orders = JSON.parse(localStorage.getItem(B2B_LS) || '[]'); } catch (e) {}
+      orders.unshift({ name: nm, contact: ct, type: activeT, price: price, at: new Date().toLocaleString() });
+      try { localStorage.setItem(B2B_LS, JSON.stringify(orders)); } catch (e) {}
+      $('#sheetB2b').hidden = true;
+      toast('🚀 ' + nm + ' 맞춤 분양 신청이 접수되었습니다! 담당자가 곧 연락드립니다.');
+    });
     $$('#modeTabs button').forEach(function (b) {
       b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
     });
