@@ -2452,14 +2452,27 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function joinInlineCall(room) {
+      var r = (room || 'atomy-global').trim().replace(/\s+/g, '-');
+      if ($('#inlineRoomInp')) $('#inlineRoomInp').value = r;
+      $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === r); });
+      var url = 'https://meet.jit.si/LLANO_GLOBAL_' + encodeURIComponent(r) + '#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false&interfaceConfig.SHOW_JITSI_WATERMARK=false';
+      var fr = $('#callFrame');
+      if (fr && fr.src !== url) fr.src = url;
+    }
+
     function switchMode(mode) {
       $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
       var comp = document.querySelector('.composer-wrap');
       if (mode === 'call') {
-        openCallSheet();
-        switchMode('sns');
+        threadEl.hidden = true;
+        if (comp) comp.hidden = true;
+        if ($('#snsView')) $('#snsView').hidden = true;
+        if ($('#callView')) $('#callView').hidden = false;
+        joinInlineCall(($('#inlineRoomInp') && $('#inlineRoomInp').value) || 'atomy-global');
         return;
       }
+      if ($('#callView')) $('#callView').hidden = true;
       if (mode === 'sns') {
         threadEl.hidden = true;
         if (comp) comp.hidden = true;
@@ -2471,6 +2484,25 @@
         if ($('#snsView')) $('#snsView').hidden = true;
       }
     }
+    $$('#callPresets button').forEach(function (b) {
+      b.addEventListener('click', function () { joinInlineCall(b.getAttribute('data-croom')); });
+    });
+    if ($('#inlineJoinBtn')) $('#inlineJoinBtn').addEventListener('click', function () {
+      joinInlineCall($('#inlineRoomInp') ? $('#inlineRoomInp').value : 'atomy-global');
+    });
+    if ($('#inlineCopyBtn')) $('#inlineCopyBtn').addEventListener('click', function () {
+      var r = ($('#inlineRoomInp') && $('#inlineRoomInp').value) || 'atomy-global';
+      var u = location.origin + '/ai/?call=' + encodeURIComponent(r);
+      if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('화상회의 초대 링크를 복사했어요!'); });
+    });
+    if ($('#inlineExtBtn')) $('#inlineExtBtn').addEventListener('click', function () {
+      var r = ($('#inlineRoomInp') && $('#inlineRoomInp').value) || 'atomy-global';
+      window.open('https://meet.jit.si/LLANO_GLOBAL_' + encodeURIComponent(r), '_blank', 'noopener');
+    });
+    try {
+      var cParam = new URLSearchParams(location.search).get('call');
+      if (cParam) { if ($('#inlineRoomInp')) $('#inlineRoomInp').value = cParam; switchMode('call'); }
+    } catch (e) {}
     $$('#modeTabs button').forEach(function (b) {
       b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
     });
@@ -2533,8 +2565,8 @@
       }
     });
     if ($('#snsCallBtn')) $('#snsCallBtn').addEventListener('click', function () {
-      $('#callRoomName').value = activeRoomId;
-      openCallSheet();
+      if ($('#inlineRoomInp')) $('#inlineRoomInp').value = activeRoomId;
+      switchMode('call');
     });
     try {
       var sp0 = new URLSearchParams(location.search);

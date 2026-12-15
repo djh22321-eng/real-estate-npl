@@ -669,6 +669,17 @@ body{color:#111111!important;font-weight:600!important}
 .lang-grid-27 button{font-size:11px;padding:6px 4px;border-radius:7px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheetJobs[hidden]{display:none!important}
 
+/* 📹 앱 내장 멀티 화상회의·전화 창 */
+.call-view{flex:1;display:flex;flex-direction:column;min-height:0;background:#0f172a}
+.call-view[hidden]{display:none!important}
+.call-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#ffffff;border-bottom:1px solid #cbd5e1}
+.call-presets{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:200px}
+.call-presets button{white-space:nowrap;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:800;background:#f1f5f9;border:1px solid #cbd5e1;color:#111111}
+.call-presets button.on{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+.call-acts{display:flex;align-items:center;gap:6px}
+.call-stage{flex:1;min-height:0;position:relative;background:#0f172a}
+.call-stage iframe{width:100%;height:100%;border:0;display:block}
+
 .pass-cards{display:grid;gap:9px;margin:10px 0}
 .pass-box{padding:12px;border-radius:14px;border:1px solid #d8e9f5;background:#f8fcff}
 .pass-box b{display:block;font-size:13.5px;color:#0f6b4f;margin-bottom:4px}
