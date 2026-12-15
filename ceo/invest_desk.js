@@ -445,10 +445,20 @@
   }
 
   /* ── 열기/닫기 ─────────────────────────────────────────── */
-  function open() {
+  function open(tab) {
     shell();
     ROOT.hidden = false;
     document.documentElement.style.overflow = 'hidden';
+    if (tab && typeof tab === 'string') {
+      S.tab = tab;
+      var tabs = $('idkTabs');
+      if (tabs) {
+        tabs.querySelectorAll('button').forEach(function (btn) {
+          btn.classList.toggle('on', btn.getAttribute('data-t') === S.tab);
+        });
+      }
+      render();
+    }
     if (!S.data) load(false);
     if (S.tab === 'crypto' && !S.c.data) loadScan('crypto', false);
     if (S.tab === 'stocks' && !S.s.data) loadScan('stocks', false);
@@ -1110,6 +1120,11 @@
       return '<span class="' + (b.v < 0 ? 'neg' : '') + '">' + esc(b.k) + ' <b>' + (b.v > 0 ? '+' : '') + b.v + '</b></span>';
     }).join('');
     var cKey = 'c:' + c.sym;
+    var recAtRaw = (S.c.data && S.c.data.at) ? new Date(S.c.data.at) : new Date();
+    if (isNaN(recAtRaw.getTime())) recAtRaw = new Date();
+    var recTime = recAtRaw.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    var estEta = (c.surge3 >= 3.0 || c.chg1 >= 4.0) ? '약 1~3시간'
+      : ((c.surge3 >= 1.8 || c.chg3 >= 3.0) ? '약 2~5시간' : '약 4~10시간');
     S.cards[cKey] = { name: dispName(c.name, c.sym), sym: c.sym, region: 'COIN',
       entryLo: c.entryLo, entryHi: c.entryHi, t1: c.t1, stop: c.stop, rank: i + 1, from: big ? '선제 매수 타점' : '코인 레이더' };
     return '<div class="idk-coin simq' + (big && i === 0 ? ' top1' : '') + '" data-q="' + esc(dispName(c.name, c.sym)) + '" data-ck="' + esc(cKey) + '" role="button" tabindex="0">' +
@@ -1126,6 +1141,11 @@
         '<div><span>진입 구간</span><b>' + pxf(c.entryLo) + '~' + pxf(c.entryHi) + '</b><em>지금 대비 ' + pct(toEntry, 1) + '</em></div>' +
         '<div class="tgt"><span>1차 목표</span><b>' + pxf(c.t1) + '</b><em>' + pct(toT1, 1) + '</em></div>' +
         '<div class="stop"><span>손절</span><b>' + pxf(c.stop) + '</b><em>' + pct(toStop, 1) + '</em></div>' +
+      '</div>' +
+      '<div class="ic-eta" style="margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.32);font-size:12px;color:#e0f2fe;display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        '<span>⏱️ 추천 시각 <b>' + esc(recTime) + '</b></span>' +
+        '<span>🚀 상승까지 <b>' + estEta + '</b></span>' +
+        (toT1 != null ? '<span>예상 <b style="color:#34d399">' + pct(toT1, 1) + '</b></span>' : '') +
       '</div>' +
       '<div class="ic-meta">거래대금 <b>' + moneyKRW(c.vol24h) + '</b> · 3시간 급증 <b>' + mulText(c.surge3) + '</b> · RSI <b>' + (c.rsi == null ? '–' : c.rsi.toFixed(0)) + '</b> · 손익비 <b>' + (c.rr ? c.rr.toFixed(1) + ':1' : '–') + '</b></div>' +
       (why ? '<div class="idk-why">' + why + '</div>' : '') +
@@ -1453,6 +1473,19 @@
         var org = nav.querySelector('[data-tab="org"]');
         if (org && org.parentNode === nav) nav.insertBefore(b, org.nextSibling); else nav.appendChild(b);
       }
+      if (nav && !$('btnCoinPopup')) {
+        var cp = document.createElement('button');
+        cp.id = 'btnCoinPopup';
+        cp.type = 'button';
+        cp.className = 'idk-tab';
+        cp.style.cssText = 'background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.45);color:#fde047;font-weight:900';
+        cp.setAttribute('aria-label', '추천주·코인 팝업 열기');
+        cp.title = '🪙 추천주 · 급등 코인 팝업 바로 보기';
+        cp.innerHTML = '🪙 추천주·코인';
+        cp.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open('crypto'); }, true);
+        var invB = $('btnInvestDesk');
+        if (invB && invB.parentNode === nav) nav.insertBefore(cp, invB.nextSibling); else nav.appendChild(cp);
+      }
       var hb = document.querySelector('header.top .hbtns');
       if (hb && !$('btnInvestDeskTop')) {
         var t = document.createElement('button');
@@ -1465,6 +1498,19 @@
         t.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
         var promo = hb.querySelector('#btnPromo');
         if (promo && promo.parentNode === hb) hb.insertBefore(t, promo); else hb.appendChild(t);
+      }
+      if (hb && !$('btnCoinPopupTop')) {
+        var ct = document.createElement('button');
+        ct.id = 'btnCoinPopupTop';
+        ct.type = 'button';
+        ct.className = 'idk-top';
+        ct.style.cssText = 'background:rgba(250,204,21,.18);border-color:rgba(250,204,21,.5);color:#fde047';
+        ct.setAttribute('aria-label', '추천주·코인 팝업 열기');
+        ct.title = '🪙 추천주 · 코인 팝업';
+        ct.innerHTML = '🪙 <span class="lbl">추천주·코인</span>';
+        ct.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open('crypto'); }, true);
+        var topInv = $('btnInvestDeskTop');
+        if (topInv && topInv.parentNode === hb) hb.insertBefore(ct, topInv.nextSibling); else hb.appendChild(ct);
       }
     } catch (e) {}
   }
