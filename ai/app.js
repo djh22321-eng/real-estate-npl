@@ -3334,6 +3334,14 @@
         }
         NETCALL.fail = 0;
         var others = r.peers || [];
+        /* 연결 상태 표시를 실제 상태에서 다시 맞춥니다(이벤트를 놓친 경우 대비) */
+        Object.keys(NETCALL.pcs).forEach(function (id) {
+          var pc = NETCALL.pcs[id], b = document.getElementById('peerbox-' + id);
+          var em2 = b && b.querySelector('.video-label em');
+          if (!pc || !em2) return;
+          var st = pc.connectionState;
+          em2.textContent = st === 'connected' ? '● 연결됨' : (st === 'failed' ? '✕ 연결 실패' : (st === 'disconnected' ? '⋯ 끊김' : '연결 중'));
+        });
         cnStatus('🌍 서버 연결 · 참가자 ' + (others.length + 1) + '명');
         cnSyncPeers(others);
         (r.signals || []).forEach(cnOnSignal);
