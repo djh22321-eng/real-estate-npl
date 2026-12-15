@@ -247,8 +247,9 @@
   function logoMarkUrl() {
     var l = '';
     try { l = document.body.getAttribute('data-logo') || ''; } catch (e) { l = ''; }
+    if (l === 'white') return '/ai/logo-mark-white.png?v=20261216tm';
     if (l === 'dark') return '/ai/logo-mark-dark.png?v=20261216tm';
-    if (l === 'badge') return '/ai/logo-llano-one.png?v=20261216tm';
+    if (l === 'badge') return '/ai/icon-192.png?v=20261216tm';
     return '/ai/logo-llano-one.png?v=20261216tm';
   }
   function renderWelcome() {
@@ -2868,22 +2869,20 @@
        순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지.
        '자동'이면 AI 비서 바탕이 다크일 때 딥다크, 그 외에는 순백 로고를 씁니다. */
     var LLANO_LS_LOGO = 'llano.logo.v1';
-    var LOGO_NAMES = { auto: '자동', white: '순백 나뭇잎 L', dark: '딥다크 나뭇잎 L', badge: '1안 원형 배지' };
+    var LOGO_NAMES = { auto: '공식 상표 로고', white: '나뭇잎 L · 밝은 화면', dark: '나뭇잎 L · 어두운 화면', badge: '공식 로고 · 앱 아이콘형' };
     var curLogo = 'auto';
     try { curLogo = localStorage.getItem(LLANO_LS_LOGO) || 'auto'; } catch (e) {}
     if (!LOGO_NAMES[curLogo]) curLogo = 'auto';
 
     function effectiveLogo() {
       if (curLogo !== 'auto') return curLogo;
-      return curThemes.ai === 'dark' ? 'dark' : 'white';
+      return 'official';   /* 2026-12-16 — 기본은 공식 상표 로고(모든 바탕에서 그대로) */
     }
     function applyLogo() {
       var eff = effectiveLogo();
       document.body.setAttribute('data-logo', eff);
       if ($('#logoNow')) {
-        $('#logoNow').textContent = curLogo === 'auto'
-          ? t1('자동') + ' · ' + t1(eff === 'dark' ? '딥다크 나뭇잎 L' : '순백 나뭇잎 L')
-          : LOGO_NAMES[curLogo];
+        $('#logoNow').textContent = LOGO_NAMES[curLogo] || t1('공식 상표 로고');
       }
       $$('#logoGrid button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-logo') === curLogo); });
       try { localStorage.setItem(LLANO_LS_LOGO, curLogo); } catch (e) {}
@@ -2892,8 +2891,7 @@
         var wl = document.querySelector('.welcome .hero-logo img');
         if (wl) wl.src = logoMarkUrl();
         var ii = $('#instAppIcon');
-        if (ii) ii.src = (eff === 'dark' ? '/ai/icon-mobius-dark.png?v=20261216tm'
-          : (eff === 'badge' ? '/ai/icon-llano-one.png?v=20261216tm' : '/ai/icon-mobius-white.png?v=20261216tm'));
+        if (ii) ii.src = (eff === 'badge' ? '/ai/icon-llano-one.png?v=20261216tm' : '/ai/icon-mobius-white.png?v=20261216tm');
       } catch (e0) {}
     }
     $$('#logoGrid button').forEach(function (b) {

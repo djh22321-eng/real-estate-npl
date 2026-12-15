@@ -1822,9 +1822,11 @@ body[data-rail-theme="vivid"] .rail .rail-foot{color:#111111!important}
 
 /* ── ① 공식 상표 견본 로고(원형 나뭇잎 L + LLANO One) ───────────────── */
 body,
-body[data-logo="white"],
-body[data-logo="dark"],
-body[data-logo="badge"]{--llano-logo:url('/ai/logo-llano-one.png?v=20261216tm')}
+body[data-logo="official"],
+body[data-logo="auto"]{--llano-logo:url('/ai/logo-llano-one.png?v=20261216tm')}
+body[data-logo="white"]{--llano-logo:url('/ai/logo-mark-white.png?v=20261216tm')}
+body[data-logo="dark"]{--llano-logo:url('/ai/logo-mark-dark.png?v=20261216tm')}
+body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20261216tm')}
 .brand-mark{
   width:clamp(44px,3.4vw,54px)!important;height:clamp(44px,3.4vw,54px)!important;
   border-radius:14px!important;background-color:#fff!important;
