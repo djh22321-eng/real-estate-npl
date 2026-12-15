@@ -1300,6 +1300,9 @@
   function send(text, opts) {
     text = String(text || '').trim();
     if (!text || S.busy) return;
+    /* 🎟️ 지갑 안내 칩 — 대화로 보내지 않고 바로 지갑/패스 화면을 엽니다 */
+    if (/^🎟️/.test(text) || /쿠폰·크레딧 지갑|쿠폰 지갑|Credit wallet|Coupon wallet|créditos|クレジット/i.test(text)) { openCreditSheet(); return; }
+    if (/^👑/.test(text) && /9,?900|패스|Pass/.test(text)) { openPassSheet(); return; }
     if (/생년월일\s*수정|생년월일\s*고치기/.test(text)) { openSajuSheet(); return; }
     opts = opts || {};
     closeSheets();
@@ -1339,6 +1342,7 @@
     apiFetch('/ai/chat', {
       text: textToSend,
       lang: currentLang,
+      uid: crUid(),
       history: history,
       memo: S.memo,
       profile: S.profile,
@@ -1346,6 +1350,7 @@
     }).then(function (d) {
       t.done();
       S.busy = false; sendEl.disabled = false;
+      if (d && d.wallet) { try { crPaint(d.wallet); } catch (e) {} }
       if (!d || d.ok === false) { showError(d && (d.message || d.error)); return; }
       handleReply(d, text);
     }).catch(function (e) {
@@ -2579,6 +2584,114 @@
       inputEl.focus(); autoGrow();
     });
 
+
+    /* ══════════════════════════════════════════════════════════════
+       🎟️ 쿠폰·크레딧 지갑 — 하루 무료(AI 10 · 공공 3) → 이용권 → 월 9,900원 패스
+       · 서버: /ai/credit (지갑) · /ai/credit/redeem (코드 적립)
+       · 이용권은 현금성 충전금이 아니라 AI·공공조회 이용권입니다(양도·환급 불가).
+       ══════════════════════════════════════════════════════════════ */
+    var LO_UID_LS = 'llano.one.uid.v1';
+    var CR = { w: null, busy: false };
+    function crUid() {
+      try {
+        var a = JSON.parse(localStorage.getItem('llano.sns.acct.v1') || 'null');
+        if (a && a.id) return String(a.id).toLowerCase().replace(/[^a-z0-9._:-]/g, '').slice(0, 64);
+      } catch (e) {}
+      var u = '';
+      try { u = localStorage.getItem(LO_UID_LS) || ''; } catch (e) { u = ''; }
+      if (!/^[a-z0-9][a-z0-9._:-]{5,63}$/.test(u)) {
+        u = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        try { localStorage.setItem(LO_UID_LS, u); } catch (e) {}
+      }
+      return u;
+    }
+    function crTr(ko) {
+      try { if (window.LLANO18 && window.LLANO18.t) return window.LLANO18.t(ko) || ko; } catch (e) {}
+      return ko;
+    }
+    function crPaint(w) {
+      if (!w || !w.ok) return;
+      CR.w = w;
+      var un = !!w.unlimited;
+      var limAi = (w.limit && w.limit.ai) || 10, limGov = (w.limit && w.limit.gov) || 3;
+      var useAi = (w.free && w.free.ai) || 0, useGov = (w.free && w.free.gov) || 0;
+      if ($('#crPlanName')) $('#crPlanName').textContent = w.planLabel || crTr('무료 회원');
+      if ($('#crPlanNote')) $('#crPlanNote').textContent = un ? crTr('무제한') : crTr('오늘 무료 사용량');
+      if ($('#crAiTx')) $('#crAiTx').textContent = un ? crTr('무제한') : (useAi + ' / ' + limAi);
+      if ($('#crGovTx')) $('#crGovTx').textContent = un ? crTr('무제한') : (useGov + ' / ' + limGov);
+      if ($('#crAiBar')) {
+        $('#crAiBar').style.width = (un ? 100 : Math.min(100, Math.round(useAi / limAi * 100))) + '%';
+        $('#crAiBar').className = (!un && useAi >= limAi) ? 'full' : '';
+      }
+      if ($('#crGovBar')) {
+        $('#crGovBar').style.width = (un ? 100 : Math.min(100, Math.round(useGov / limGov * 100))) + '%';
+        $('#crGovBar').className = (!un && useGov >= limGov) ? 'full' : '';
+      }
+      var cr = Number(w.credits) || 0;
+      if ($('#crCredit')) $('#crCredit').textContent = String(cr);
+      if ($('#crCreditNote')) $('#crCreditNote').textContent = un ? crTr('무제한 이용 중') : (w.welcome ? crTr('가입 축하 이용권 5매가 들어 있습니다.') : crTr('충전할수록 바로 이어서 씁니다.'));
+      if ($('#crUid')) $('#crUid').textContent = w.uid || crUid();
+      if ($('#crFoot') && w.foot) $('#crFoot').textContent = w.foot;
+      if ($('#crRailMini')) $('#crRailMini').textContent = un ? '∞' : String(cr);
+      var chip = $('#btnCreditTop'), tx = $('#crChipTx');
+      if (chip && tx) {
+        chip.classList.toggle('pass', un);
+        chip.classList.toggle('low', !un && (Number(w.left.ai) <= 0 && cr <= 0));
+        tx.textContent = un ? crTr('무제한') : (crTr('무료') + ' ' + (Number(w.left.ai) >= 0 ? w.left.ai : 0) + ' · 🎟️' + cr);
+      }
+      try { crMsg('', ''); } catch (e) {}
+    }
+    function crMsg(txt, cls) {
+      var n = $('#crMsg');
+      if (!n) return;
+      if (!txt) { n.hidden = true; n.textContent = ''; return; }
+      n.hidden = false; n.className = 'sns-note cr-msg ' + (cls || '');
+      n.textContent = txt;
+    }
+    function crLoad() {
+      if (CR.busy) return;
+      CR.busy = true;
+      apiFetch('/ai/credit', { uid: crUid() }, 15000).then(function (d) {
+        if (d && d.ok) crPaint(d);
+      }).catch(function () {}).then(function () { CR.busy = false; });
+    }
+    function openCreditSheet() {
+      closeSheets();
+      if ($('#sheetCredit')) $('#sheetCredit').hidden = false;
+      crMsg('', '');
+      if (CR.w) crPaint(CR.w);
+      crLoad();
+    }
+    function crRedeem() {
+      var code = ($('#crCode') && $('#crCode').value || '').trim();
+      if (!code) { crMsg(crTr('이용권 코드를 넣어 주세요.'), 'bad'); return; }
+      if ($('#crRedeem')) $('#crRedeem').disabled = true;
+      crMsg(crTr('확인하는 중…'), '');
+      apiFetch('/ai/credit/redeem', { uid: crUid(), code: code }, 15000).then(function (d) {
+        if (d && d.ok) {
+          crPaint(d.wallet);
+          crMsg('✅ ' + crTr('이용권이 충전됐어요') + ' (+' + (d.added || 0) + ')', 'ok');
+          if ($('#crCode')) $('#crCode').value = '';
+          toast('🎟️ ' + crTr('이용권이 충전됐어요'));
+        } else {
+          crMsg((d && d.message) || crTr('코드를 확인해 주세요.'), 'bad');
+        }
+      }).catch(function () { crMsg(crTr('지갑을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.'), 'bad'); })
+        .then(function () { if ($('#crRedeem')) $('#crRedeem').disabled = false; });
+    }
+    if ($('#btnCredit')) $('#btnCredit').addEventListener('click', function () { closeRail(); openCreditSheet(); });
+    if ($('#btnCreditTop')) $('#btnCreditTop').addEventListener('click', function () { openCreditSheet(); });
+    if ($('#crClose')) $('#crClose').addEventListener('click', function () { $('#sheetCredit').hidden = true; });
+    if ($('#crRedeem')) $('#crRedeem').addEventListener('click', crRedeem);
+    if ($('#crCode')) $('#crCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); crRedeem(); } });
+    if ($('#crPassBtn')) $('#crPassBtn').addEventListener('click', function () { $('#sheetCredit').hidden = true; openPassSheet(); });
+    if ($('#crCopy')) $('#crCopy').addEventListener('click', function () {
+      var u = ($('#crUid') && $('#crUid').textContent) || crUid();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(crTr('복사했어요')); }).catch(function () {});
+    });
+    window.LLANO_CREDIT = { open: openCreditSheet, load: crLoad, uid: crUid, paint: crPaint };
+    setTimeout(crLoad, 2500);
+
     $$('#moreMenu button').forEach(function (b) {
       var a = b.getAttribute('data-act');
       if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
@@ -2587,6 +2700,7 @@
       if (a === 'snsphone')  b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openPhoneSheet('me'); });
       if (a === 'archive')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openArchiveSheet(); });
       if (a === 'pass')      b.addEventListener('click', function () { $('#moreMenu').hidden = true; openPassSheet(); });
+      if (a === 'credit')    b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCreditSheet(); });
     });
 
     /* 바탕색(테마) 분리 변경: AI 비서 · 좌측 메뉴판 · SNS 톡 (서버 부하 0 · 폰 저장) */

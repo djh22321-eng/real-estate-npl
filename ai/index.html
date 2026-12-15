@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=45">
+<link rel="stylesheet" href="/ai/app.css?v=46">
 </head>
 <body>
 <div class="app" id="app">
@@ -74,6 +74,7 @@
 
     <div class="rail-biz">
       <button class="biz-pass" id="btnPass"><span>👑</span><b>라노 패스 · 친구초대</b><em>무료권+구독</em></button>
+      <button class="biz-credit" id="btnCredit"><span>🎟️</span><b>쿠폰·크레딧 지갑</b><em id="crRailMini">0</em></button>
       <button class="biz-b2b" id="btnB2b"><span>🏢</span><b>단체·기업 전용 AI 분양</b></button>
       <button class="biz-b2b" id="btnJobs" style="margin-top:6px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#6ee7b7;color:#065f46"><span>💼</span><b>AI 일자리·채용 허브</b></button>
     </div>
@@ -135,6 +136,9 @@
         <div><b>LLANO One</b><i id="topSub">24시간 토탈 AI SNS</i></div>
       </div>
       <div class="top-actions">
+        <button class="credit-chip" id="btnCreditTop" type="button" title="🎟️ 쿠폰·크레딧 지갑 — 오늘 무료 사용량과 충전된 이용권">
+          <span aria-hidden="true">🎟️</span><b id="crChipTx">무료 10</b>
+        </button>
         <button class="call-chip" id="btnTopCall" title="영상·음성통화 SNS">📹 통화</button>
         <button class="icon-btn" id="btnMore" aria-label="더보기">⋯</button>
       </div>
@@ -145,6 +149,7 @@
         <button data-act="snsphone">📞 번호로 가입·친구추가</button>
         <button data-act="archive">🔒 대화·사진 영구 보존 (월 990원)</button>
         <button data-act="callsns">📹 영상·음성통화 SNS</button>
+        <button data-act="credit">🎟️ 쿠폰·크레딧 지갑</button>
         <button data-act="pass">👑 라노 패스 · 친구초대</button>
         <button data-act="profile">👤 내 정보</button>
         <button data-act="memo">🧠 기억한 것</button>
@@ -692,6 +697,49 @@
   </div>
 </div>
 
+<!-- ────────── 🎟️ 쿠폰·크레딧 지갑 (2026-12-15 · 일일 무료 한도 → 이용권 → 월정액) ────────── -->
+<div class="sheet" id="sheetCredit" hidden role="dialog" aria-modal="true" aria-label="쿠폰·크레딧 지갑">
+  <div class="sheet-card" style="max-width:min(560px,100%)">
+    <h2><span data-no-i18n>🎟️</span> 쿠폰·크레딧 지갑</h2>
+    <p class="sheet-sub">오늘의 무료 사용량을 넘기면 미리 충전한 LLANO One 이용권으로 바로 이어서 쓰고, 더 많이 쓰실 때는 월 9,900원 토탈 패스로 바꾸시면 됩니다.</p>
+
+    <div class="cr-plan" id="crPlanBox">
+      <div class="cr-plan-hd"><b id="crPlanName">무료 회원</b><span id="crPlanNote">오늘 무료 사용량</span></div>
+      <div class="cr-bar">
+        <div class="cr-bar-row"><span><span data-no-i18n>🤖</span> AI 질문</span><em id="crAiTx">0 / 10</em></div>
+        <div class="cr-track"><i id="crAiBar"></i></div>
+      </div>
+      <div class="cr-bar">
+        <div class="cr-bar-row"><span><span data-no-i18n>🏛️</span> 공공 조회</span><em id="crGovTx">0 / 3</em></div>
+        <div class="cr-track"><i id="crGovBar"></i></div>
+      </div>
+    </div>
+
+    <div class="cr-credit">
+      <div><em>충전된 이용권</em><b><span id="crCredit">0</span></b></div>
+      <span class="cr-credit-note" id="crCreditNote">가입 축하 이용권 5매가 들어 있습니다.</span>
+    </div>
+
+    <div class="cr-form">
+      <label class="fld"><span>이용권 코드</span><input id="crCode" placeholder="LO-XXXX-XXXX-XXXX" maxlength="32" autocomplete="off" inputmode="text"></label>
+      <button type="button" class="primary" id="crRedeem">적립</button>
+    </div>
+    <p class="sns-note cr-msg" id="crMsg" hidden></p>
+
+    <div class="cr-pass">
+      <b><span data-no-i18n>👑</span> 월 9,900원 토탈 패스</b>
+      <em>AI 질문·공공 데이터 조회·27개국 번역 무제한</em>
+      <button type="button" class="ghost" id="crPassBtn">패스 안내 보기</button>
+    </div>
+
+    <p class="cr-id">내 지갑 ID <code id="crUid">—</code> <button type="button" id="crCopy">복사</button></p>
+    <p class="cr-foot" id="crFoot">본 이용권·크레딧은 타인 양도 및 현금 환급이 불가하며(전자상거래법상 미사용 구매 청약철회는 원 결제수단 취소로만 처리), 해외 결제는 정식 PG 연동으로 처리됩니다.</p>
+    <p class="cr-warn"><span data-no-i18n>⚠️</span> 이용권은 현금성 충전금이 아니라 AI·공공데이터 조회 이용권입니다. 결제는 아직 열려 있지 않아, 지금은 코드로 받은 이용권만 쓸 수 있습니다.</p>
+
+    <div class="sheet-btns"><button type="button" class="ghost" id="crClose">닫기</button></div>
+  </div>
+</div>
+
 <!-- ────────── 🎨 바탕색(테마) 변경 시트 (AI 비서 / 메뉴판 / SNS 톡 분리 선택) ────────── -->
 <div class="sheet" id="sheetTheme" hidden>
   <div class="sheet-card">
@@ -811,7 +859,8 @@
 </div>
 
 <script src="/ai/i18n27.js?v=12" defer></script>
-<script src="/ai/app.js?v=72" defer></script>
+<script src="/ai/i18n27_wallet.js?v=1" defer></script>
+<script src="/ai/app.js?v=73" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
 </html>

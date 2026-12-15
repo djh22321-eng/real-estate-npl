@@ -1207,3 +1207,44 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text!important;user-
 .chap-btn.on{border-color:var(--brand);background:var(--brand3);color:var(--brand)}
 .chap-del{flex:none;width:24px;height:24px;border:none;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;border-radius:6px}
 .chap-del:hover{background:#fee2e2;color:#b91c1c}
+
+/* ══════════ 🎟️ 쿠폰·크레딧 지갑 (2026-12-15) ══════════ */
+.biz-credit{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:linear-gradient(135deg,#eefaf6,#d9f2e8);border:1px solid #a9dfc9;text-align:left;font-size:12.5px;color:#0b5138;cursor:pointer}
+.biz-credit b{font-weight:800;flex:1}
+.biz-credit em{font-style:normal;font-size:10.5px;font-weight:900;background:#0f6b4f;color:#fff;padding:2px 7px;border-radius:99px;min-width:18px;text-align:center}
+.biz-credit:hover{filter:brightness(.98);transform:translateY(-1px)}
+.credit-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1px solid #bfe7d5;background:linear-gradient(135deg,#f2fdf8,#dcf6ea);color:#0b5138;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.credit-chip b{font-weight:900;font-variant-numeric:tabular-nums}
+.credit-chip.low{background:linear-gradient(135deg,#fff7ed,#ffe8cc);border-color:#f7c98b;color:#8a4b00}
+.credit-chip.pass{background:linear-gradient(135deg,#fff9dc,#fff0a8);border-color:#ecd468;color:#4a3b00}
+.cr-plan{border:1px solid #dbe9f4;border-radius:14px;background:#f8fcff;padding:11px 12px}
+.cr-plan-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cr-plan-hd b{font-size:13px;font-weight:900;color:#0b5138}
+.cr-plan-hd span{margin-left:auto;font-size:11px;font-weight:800;color:#64748b}
+.cr-bar+.cr-bar{margin-top:8px}
+.cr-bar-row{display:flex;align-items:center;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px}
+.cr-bar-row em{margin-left:auto;font-style:normal;font-weight:900;color:#0f6b4f;font-variant-numeric:tabular-nums}
+.cr-track{height:7px;border-radius:99px;background:#e6eef6;overflow:hidden}
+.cr-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22c55e,#0f6b4f);transition:width .35s ease}
+.cr-track i.full{background:linear-gradient(90deg,#f59e0b,#dc2626)}
+.cr-credit{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#0f6b4f,#0a4a36);color:#fff}
+.cr-credit em{display:block;font-style:normal;font-size:11px;font-weight:800;opacity:.85}
+.cr-credit b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.cr-credit b span{font-size:26px}
+.cr-credit-note{margin-left:auto;font-size:10.5px;font-weight:800;opacity:.9;text-align:right;max-width:52%;line-height:1.35}
+.cr-form{display:flex;gap:7px;align-items:flex-end;margin-top:10px}
+.cr-form .fld{flex:1;margin:0}
+.cr-form button{flex:0 0 auto;height:38px}
+.cr-msg{margin-top:8px}
+.cr-msg.ok{color:#0b6b4b}
+.cr-msg.bad{color:#b42318}
+.cr-pass{margin-top:10px;padding:11px 12px;border-radius:14px;border:1px solid #ecd468;background:linear-gradient(135deg,#fffbe8,#fff6cf)}
+.cr-pass b{display:block;font-size:13px;font-weight:900;color:#4a3b00}
+.cr-pass em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#6b5a1a;margin:3px 0 8px}
+.cr-pass button{width:100%}
+.cr-id{margin:10px 0 0;font-size:11px;font-weight:800;color:#64748b;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cr-id code{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:1px 6px;font-size:11px;color:#0b2239}
+.cr-id button{border:1px solid #cbd5e1;background:#fff;border-radius:6px;font-size:10.5px;font-weight:800;padding:2px 7px;cursor:pointer;color:#334155}
+.cr-foot{margin:10px 0 0;font-size:10.5px;line-height:1.5;font-weight:700;color:#64748b;border-top:1px dashed #dbe3ec;padding-top:8px}
+.cr-warn{margin:8px 0 0;font-size:10.5px;line-height:1.5;font-weight:800;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:7px 9px}
+@media(max-width:420px){.credit-chip b{display:none}.cr-credit-note{max-width:100%;text-align:left;margin-left:0}.cr-credit{flex-wrap:wrap}}

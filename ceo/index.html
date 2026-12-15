@@ -5557,7 +5557,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     <button class="rctab" data-act="tab" data-tab="receipts" role="tab">🧾 영수증</button>
     <button data-act="tab" data-tab="shop" role="tab">상품</button>
     <button class="vtab" data-act="tab" data-tab="vault" role="tab">📁 자료함<span class="b zero" id="b-vault">0</span></button>
-    <button class="onetab" data-act="tab" data-tab="one" role="tab" title="LLANO One — 가입·대화방·영구보존·B2B 분양 실시간 통제">🌐 LLANO One<span class="b zero" id="b-one">0</span></button>
+    <button class="onetab" data-act="tab" data-tab="one" role="tab" title="🌐 LLANO One 전용 상황실 — 도메인·상표·27개국·공공데이터·KV 방어·홍보 자료실·오픈 전 점검">🌐 LLANO One<span class="b zero" id="b-one">0</span></button>
     <button class="bptab" data-act="tab" data-tab="blueprint" role="tab">🧭 시스템 설계도</button>
     <button data-act="tab" data-tab="links" role="tab">바로가기</button>
   </nav>
@@ -5745,7 +5745,7 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     </button>
     <button class="vhome onetile" type="button" data-act="tab" data-tab="one">
       <span class="ic">🌐</span>
-      <span class="tx"><b>LLANO One 통제실</b><i>가입 회원 · 대화방 · 메시지 · 🔒 영구보존(990) · 🏢 B2B 분양 · 💼 일자리 — 실시간</i></span>
+      <span class="tx"><b>LLANO One 전용 상황실</b><i>도메인 llanoone.com·kr · 상표 · 27개국 · 공공데이터·KV 방어 · 🎬 홍보 자료실 · ✅ 오픈 전 점검(P0~P2)</i></span>
       <span class="go">열기</span>
     </button>
     <button class="vhome cardscan" type="button" data-act="cardopen">
@@ -6586,44 +6586,201 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
 .one-empty{padding:18px 12px;text-align:center;color:#94A3B8;font-size:12px;font-weight:800}
 .one-foot{display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:#F8FAFC;border:1px solid #E8EEF5;font-size:11.5px;font-weight:800;color:#475569}
 .one-foot code{background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:1px 5px;font-size:11px}
+.one-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 15px;border-radius:18px;background:linear-gradient(120deg,#0F6B4F,#0A4A36 70%,#083A2B);color:#fff;box-shadow:0 20px 44px -34px rgba(6,40,30,.9)}
+.one-hero-l{display:flex;align-items:center;gap:11px;min-width:0}
+.one-hero-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);overflow:hidden;flex:0 0 auto}
+.one-hero-mark img{width:36px;height:36px;border-radius:10px;display:block}
+.one-hero-l b{display:block;font-size:19px;font-weight:900;letter-spacing:-.02em}
+.one-hero-l b i{font-style:normal;font-size:12px;font-weight:800;opacity:.85;margin-left:5px}
+.one-hero-l span{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#C9EEDF;line-height:1.45}
+.one-hero-r{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.one-hero-r .one-live{color:#D6FBE8}
+.one-hero-r .one-when{color:#A7DEC8}
+.one-hero-r .one-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.34);color:#fff}
+.one-hero-r .one-btn.primary{background:#FEE500;border-color:#FEE500;color:#2A2A00}
+.one-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.one-tiles{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.one-tiles{grid-template-columns:1fr}}
+.one-tile{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 13px;border-radius:16px;border:1px solid #E3EBF3;background:#fff;text-decoration:none;box-shadow:0 14px 30px -28px rgba(12,36,66,.6);color:#0B2239}
+.one-tile::after{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:#0F6B4F}
+.one-tile.gold::after{background:#C9A24E}.one-tile.blue::after{background:#2563EB}
+.one-tile em{font-style:normal;font-size:11px;font-weight:900;color:#64748B}
+.one-tile b{font-size:15px;font-weight:900;letter-spacing:-.02em;word-break:break-all}
+.one-tile span{font-size:11px;font-weight:700;color:#7C8FA6;line-height:1.45}
+.one-tile u{position:absolute;right:11px;top:11px;text-decoration:none;font-size:10.5px;font-weight:900;color:#0F6B4F}
+.one-rows{display:flex;flex-direction:column}
+.one-r{display:grid;grid-template-columns:1.05fr 1.6fr .6fr;gap:6px;padding:8px 12px;border-bottom:1px solid #F1F5F9;font-size:12px;align-items:center}
+.one-r:last-child{border-bottom:0}
+.one-r b{font-weight:900;color:#0B2239}
+.one-r i{font-style:normal;color:#64748B;font-weight:700;font-size:11.5px}
+.one-r em{font-style:normal;text-align:right;font-weight:900;font-size:11px;white-space:nowrap}
+.one-r em.ok{color:#0F6B4F}.one-r em.ing{color:#B45309}.one-r em.wait{color:#B91C1C}
+.one-promo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(max-width:900px){.one-promo{grid-template-columns:1fr}}
+.one-asset{position:relative;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;gap:1px 9px;padding:10px 12px;border-radius:14px;border:1px solid #E3EBF3;background:linear-gradient(120deg,#FBFDFF,#F5FBF7);text-decoration:none;color:#0B2239}
+.one-asset:hover{border-color:#BFE7D5;background:linear-gradient(120deg,#F3FBF7,#EAF7F0)}
+.one-asset .ia{grid-row:1 / span 2;display:grid;place-items:center;font-size:20px;background:#fff;border:1px solid #E6EFF8;border-radius:11px;height:36px;width:34px}
+.one-asset b{font-size:12.5px;font-weight:900;line-height:1.35;padding-right:44px}
+.one-asset i{font-style:normal;font-size:11px;font-weight:700;color:#64748B;line-height:1.4}
+.one-asset u{position:absolute;right:10px;top:10px;text-decoration:none;font-size:10px;font-weight:900;color:#0F6B4F;background:#fff;border:1px solid #D8E9DF;border-radius:99px;padding:2px 7px}
+.one-todo{max-height:none}
+.one-todo .one-row{grid-template-columns:52px 1.5fr 82px 2fr}
+.one-row.h.four{grid-template-columns:52px 1.5fr 82px 2fr}
+.one-todo .c{text-align:center}
+.one-todo .m{font-size:11px;color:#475569;font-weight:700;line-height:1.4}
+.one-st{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:900}
+.one-st.ok{background:#E7F8EF;color:#0F6B4F;border:1px solid #BFE7D5}
+.one-st.ing{background:#FFF6E5;color:#B45309;border:1px solid #F5D9A8}
+.one-st.wait{background:#FEF2F2;color:#B91C1C;border:1px solid #F6C9C9}
+.one-admin{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:12px}
+.oa-f{display:flex;flex-direction:column;gap:3px;flex:1 1 200px;min-width:140px}
+.oa-f.small{flex:0 1 110px;min-width:96px}
+.oa-f span{font-size:10.5px;font-weight:900;color:#64748B}
+.oa-f input,.oa-f select{padding:8px 9px;border-radius:10px;border:1.5px solid #D8E2EC;background:#fff;font-size:12.5px;font-weight:800;color:#0B2239}
+.one-admin-out{margin:0 12px;padding:10px 12px;border-radius:12px;background:#0B2239;color:#D7F7E7;font-size:11.5px;font-weight:700;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+.one-admin-out.bad{background:#7F1D1D;color:#FEE2E2}
 </style>
   <section data-panel="one" hidden>
-    <div class="sechd"><h2>🌐 LLANO One 통제실</h2><span class="sub">가입·대화방·메시지·영구보존·B2B·일자리 — llano-api 실시간</span></div>
-    <div class="one-wrap" id="oneWrap">
-      <div class="one-top">
+    <!-- ══════════ 🌐 LLANO One 전용 상황실 (2026-12-15 — 다른 사업과 섞지 않고 따로) ══════════ -->
+    <div class="one-hero">
+      <div class="one-hero-l">
+        <span class="one-hero-mark" aria-hidden="true"><img src="/ai/icon-192.png" alt="" width="40" height="40" loading="lazy" onerror="this.style.display='none'"></span>
+        <div>
+          <b>LLANO One <i>라노 원</i></b>
+          <span>27개국 AI SNS · AI 비서 · 공공데이터 · 무설치 화상 — 이 화면은 LLANO One만 봅니다</span>
+        </div>
+      </div>
+      <div class="one-hero-r">
         <span class="one-live" id="oneLive"><i></i>실시간 연결</span>
         <span class="one-when" id="oneWhen">—</span>
         <button type="button" class="one-btn" id="oneRefresh">🔄 새로고침</button>
-        <a class="one-btn primary" href="https://llano.co.kr/ai/" target="_blank" rel="noopener">🌐 LLANO One 바로 열기 ↗</a>
-        <a class="one-btn" href="https://llano.co.kr/ai/#sns" target="_blank" rel="noopener">💬 SNS 톡</a>
-        <a class="one-btn" href="https://llano.co.kr/ai/?call=1" target="_blank" rel="noopener">📹 화상회의</a>
+        <a class="one-btn primary" href="https://llanoone.com/ai/" target="_blank" rel="noopener">🌐 LLANO One 열기 ↗</a>
       </div>
-      <div class="one-gate" id="oneGate" hidden>🔐 PIN으로 들어오면 LLANO One 실시간 현황이 열립니다.</div>
-      <div class="one-kpi" id="oneKpi"></div>
-      <div class="one-cols">
-        <div class="one-card">
-          <div class="one-hd"><b>💬 대화방 · 메시지</b><span id="oneRoomSub">—</span></div>
-          <div class="one-tbl" id="oneRooms"><div class="one-empty">불러오는 중…</div></div>
-        </div>
-        <div class="one-card">
-          <div class="one-hd"><b>🔒 영구 보존 신청 (월 990원)</b><span id="oneArcSub">—</span></div>
-          <div class="one-tbl" id="oneArchive"><div class="one-empty">불러오는 중…</div></div>
-        </div>
-        <div class="one-card">
-          <div class="one-hd"><b>🏢 B2B · 단체 분양 신청</b><span id="oneB2bSub">—</span></div>
-          <div class="one-tbl" id="oneB2b"><div class="one-empty">불러오는 중…</div></div>
-        </div>
-        <div class="one-card">
-          <div class="one-hd"><b>💼 일자리 허브</b><span id="oneJobSub">—</span></div>
-          <div class="one-tbl" id="oneJobs"><div class="one-empty">불러오는 중…</div></div>
+    </div>
+
+    <div class="one-tiles">
+      <a class="one-tile" href="https://llanoone.com/ai/" target="_blank" rel="noopener">
+        <em>도메인 ①</em><b>llanoone.com</b><span>2026-12-15 개통 · Cloudflare Pages</span><u>열기 ↗</u>
+      </a>
+      <a class="one-tile" href="https://llanoone.kr/ai/" target="_blank" rel="noopener">
+        <em>도메인 ②</em><b>llanoone.kr</b><span>2026-12-15 개통 · 같은 본(동기화 배포)</span><u>열기 ↗</u>
+      </a>
+      <a class="one-tile gold" href="https://www.patent.go.kr/" target="_blank" rel="noopener">
+        <em>상표 출원</em><b>40-2026-0276328</b><span>제9류·제38류 · 2026-12-15 17:54 접수 · 출원료 92,000원(납부기한 12/16)</span><u>특허로 ↗</u>
+      </a>
+      <div class="one-tile blue">
+        <em>언어</em><b>27개국</b><span>UI 27개 언어 · SNS 실시간 번역(/ai/tr) · 화상 자동 동시통역</span>
+      </div>
+    </div>
+
+    <div class="one-gate" id="oneGate" hidden>🔐 PIN으로 들어오면 LLANO One 실시간 현황이 열립니다.</div>
+
+    <div class="sechd"><h2>가입 · 대화방 · 신청 현황</h2><span class="sub">llano-api /ceo/llano-one 실시간</span></div>
+    <div class="one-kpi" id="oneKpi"></div>
+    <div class="one-cols">
+      <div class="one-card">
+        <div class="one-hd"><b>💬 대화방 · 메시지</b><span id="oneRoomSub">—</span></div>
+        <div class="one-tbl" id="oneRooms"><div class="one-empty">불러오는 중…</div></div>
+      </div>
+      <div class="one-card">
+        <div class="one-hd"><b>🔒 영구 보존 신청 (월 990원)</b><span id="oneArcSub">—</span></div>
+        <div class="one-tbl" id="oneArchive"><div class="one-empty">불러오는 중…</div></div>
+      </div>
+      <div class="one-card">
+        <div class="one-hd"><b>🏢 B2B · 단체 분양 신청</b><span id="oneB2bSub">—</span></div>
+        <div class="one-tbl" id="oneB2b"><div class="one-empty">불러오는 중…</div></div>
+      </div>
+      <div class="one-card">
+        <div class="one-hd"><b>💼 일자리 허브</b><span id="oneJobSub">—</span></div>
+        <div class="one-tbl" id="oneJobs"><div class="one-empty">불러오는 중…</div></div>
+      </div>
+    </div>
+
+    <div class="sechd"><h2>공공데이터 · 실시간 연동</h2><span class="sub">말로 물으면 서버가 직접 조회</span></div>
+    <div class="one-cols">
+      <div class="one-card">
+        <div class="one-hd"><b>🏛️ 연결된 공공·실시간 소스</b><span>2026-12-15 실측</span></div>
+        <div class="one-rows">
+          <div class="one-r"><b>건축물대장</b><i>국토부 건축HUB · 용도·연면적·층·건폐율</i><em class="ok">정상</em></div>
+          <div class="one-r"><b>공시지가 · 토지</b><i>브이월드 NED · 지목·면적·용도지역</i><em class="ok">정상</em></div>
+          <div class="one-r"><b>실거래가</b><i>국토부 5종(아파트·연립·오피스텔·토지·상업업무)</i><em class="ok">정상</em></div>
+          <div class="one-r"><b>사업자 상태</b><i>국세청 · 공공데이터포털</i><em class="wait">활용신청 대기</em></div>
+          <div class="one-r"><b>날씨 · 환율 · 뉴스</b><i>Open-Meteo · open.er-api · Google News</i><em class="ok">정상</em></div>
+          <div class="one-r"><b>등기부등본</b><i>무료 공공 API 없음 · 제휴(에이픽) 준비</i><em class="wait">제휴 전</em></div>
+          <div class="one-r"><b>27개국 번역</b><i>/ai/tr · SNS 말풍선·화상 동시통역</i><em class="ok">정상</em></div>
         </div>
       </div>
-      <div class="one-foot">
-        <span>서버: <b>llano-api</b> · <code>/ceo/llano-one</code> (PIN 인증) · 저장: Cloudflare KV <code>LEADS</code></span>
-        <span>무료 보관 <b id="oneRet">14</b>일 → 🔒 영구 보존 신청 시 평생 · 결제는 심사 승인 후</span>
+      <div class="one-card">
+        <div class="one-hd"><b>⚡ KV 사용량 방어 상태</b><span>무료 한도 쓰기 1,000/일</span></div>
+        <div class="one-rows">
+          <div class="one-r"><b>앱 열 때 가입 기록</b><i>3회 → 내용 같으면 0회(30분)</i><em class="ok">절감</em></div>
+          <div class="one-r"><b>톡 1건 저장</b><i>2회 → 1회(방 목록은 1분에 1회)</i><em class="ok">절감</em></div>
+          <div class="one-r"><b>접속 상태(프레즌스)</b><i>20초 → 45초 · 접속 판정 150초</i><em class="ok">절감</em></div>
+          <div class="one-r"><b>실시간 정보(날씨·환율·뉴스)</b><i>엣지 캐시만 사용 · KV 쓰기 0회</i><em class="ok">0회</em></div>
+          <div class="one-r"><b>이용권(크레딧) 카운터</b><i>메모리 집계 뒤 한도·4회마다만 기록</i><em class="ok">절감</em></div>
+          <div class="one-r"><b>실측 사용량</b><i>2026-12-15 19:33 기준 오늘 373 / 1,000</i><em class="ing">관찰</em></div>
+        </div>
+        <div class="one-foot" style="margin:10px 12px 12px">
+          <span>한도 자체를 늘리려면 <b>D1(관계형) 이관</b> 또는 <b>Workers 유료 플랜($5/월)</b> 결정이 필요합니다.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sechd"><h2>🎬 LLANO One 홍보 자료실</h2><span class="sub">영상 4편 · 자막 3종 · 사용법·오픈톡 · 등기부 연구 2건 — 드라이브 비공개 보관</span></div>
+    <div class="one-promo">
+<a class="one-asset" href="https://drive.google.com/file/d/1xVzgr-yn4jzT5d-R8ayPh5F0NT78nIMt/view" target="_blank" rel="noopener"><span class="ia">🎬</span><b>LLANO One 최종 홍보영상 (한국어 · 세로 9:16)</b><i>쇼츠·릴스·카톡 공유용 최종본 · 내레이션·자막 포함 · 17.0MB</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/1phHixAK1wMHm-2g4sqwo77HorPvfDTG4/view" target="_blank" rel="noopener"><span class="ia">🖥️</span><b>LLANO One 최종 홍보영상 (한국어 · 가로 16:9)</b><i>유튜브·홈페이지 임베드용 · 8.9MB</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/1pLiLWuyxjKmjYq8q7lif2UwxS1z_fZjj/view" target="_blank" rel="noopener"><span class="ia">🇺🇸</span><b>LLANO One 홍보영상 (영어)</b><i>해외 발행용 영어 자막·영어 내레이션 · 13.0MB</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/1y1hD_Z2BGDAoExpb6nzr1cT298OT_V-y/view" target="_blank" rel="noopener"><span class="ia">🇯🇵</span><b>LLANO One 홍보영상 (일본어)</b><i>일본 시장용 일본어 자막·내레이션 · 13.1MB</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/1KSZg3K9DpHxPVjiRZsgmAUVh_-ROz3UI/view" target="_blank" rel="noopener"><span class="ia">📝</span><b>자막 파일 3종 (ko · en · ja)</b><i>유튜브·SNS 업로드용 .srt 자막</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/1NEhnc2Mc2sm8fMIWJzroC3mMI20LPZtH/view" target="_blank" rel="noopener"><span class="ia">📲</span><b>사용법 안내 영상 (한국어)</b><i>4단계 원클릭 사용법 · 설치·초대·화상통화 · 4.1MB</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/19ielA3q30v3qxb_NrSUAlg2RtdQ7nJpp/view" target="_blank" rel="noopener"><span class="ia">🌏</span><b>글로벌 오픈톡 소개 영상</b><i>시네마틱 인트로 · 세계 연결·로고 엔딩 · 4.9MB</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/1oIMZ46Egr-9YHZoPkju9pOC6JqmmhQtB/view" target="_blank" rel="noopener"><span class="ia">✍️</span><b>업로드 카피 (제목·본문·해시태그)</b><i>유튜브·X·블로그에 그대로 붙여넣는 문구</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/14jrLe12Ibg04GcmVmUkhnPooIlCwDzNQ/view" target="_blank" rel="noopener"><span class="ia">⚖️</span><b>등기부 발급용·열람용 합법 연동 연구</b><i>제휴 API·발급확인번호·변호사법 안전선 (2026-12-15)</i><u>드라이브 ↗</u></a><a class="one-asset" href="https://drive.google.com/file/d/1snIUttr77s7Ae2exeYu7hQIg2cBOW88z/view" target="_blank" rel="noopener"><span class="ia">🔍</span><b>등기부등본 제휴 API 비교표</b><i>에이픽·수수료·조건 비교 (2026-12-15)</i><u>드라이브 ↗</u></a>
+    </div>
+    <div class="one-foot">
+      <span>📁 <a href="https://drive.google.com/drive/folders/1aWxlXvEGRhcgXdAoNpkW813kK8TZ9UFQ" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:900">드라이브 폴더 열기 ↗</a> <code>LLANO_자산백업 / LLANO_One_홍보자료실</code></span>
+      <span>🎬 <b>자료함</b>에도 같은 목록(「LLANO One 홍보 자료실」)을 넣어 두었습니다</span>
+      <span>⚠️ 외부 발행은 <b>보류</b> — 오픈 전 점검·법률 검토 후 발행일 결정</span>
+    </div>
+
+    <div class="sechd"><h2>✅ 오픈 전 점검 리스트</h2><span class="sub">P0 9건 필수 · P1 9건 · P2 12건 · 확인 필요 6건</span></div>
+    <div class="one-card">
+      <div class="one-hd"><b>🔴 P0 — 전 세계 오픈 전에 반드시</b><span>2026-12-15 점검 문서 기준 + 오늘 반영분</span></div>
+      <div class="one-tbl one-todo">
+        <div class="one-row h four"><b>#</b><b>항목</b><b>상태</b><b>다음 할 일</b></div>
+<tr><td class="c">P0-1</td><td><b>Cloudflare KV 무료 한도(쓰기 1,000/일)</b></td><td class="c"><span class="one-st ing">진행</span></td><td class="m">방어 최적화 적용 — 앱 열기 3→0회, 톡 1건 2→1회, 프레즌스 45초(실측 오늘 373/1,000). 한도 자체 확대는 D1 이관 또는 유료 플랜 결정 필요</td></tr><tr><td class="c">P0-2</td><td><b>R2 미연결 — 「영구 보존 월 990원」 이행 불가</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">결제 개시 전 R2 연결 필수(지금은 신청 접수만)</td></tr><tr><td class="c">P0-3</td><td><b>TURN 서버 없음 — 일부 네트워크 화상 실패</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">Cloudflare Calls TURN 또는 coturn 1대(월 $5~)</td></tr><tr><td class="c">P0-4</td><td><b>27개국 언어·번역의 실제 범위</b></td><td class="c"><span class="one-st ok">완료</span></td><td class="m">SNS 「번역 ON」 실제 번역(/ai/tr) 연결 · 화상 자동 동시통역 · 정책 문서 다국어는 남음</td></tr><tr><td class="c">P0-5</td><td><b>회원 전화번호·연락처 KV 평문</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">SNS·B2B·일자리 저장에 PII 암호화 적용 필요(키는 이미 있음)</td></tr><tr><td class="c">P0-6</td><td><b>신고·차단·모더레이션 없음</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">신고 버튼 → KV 신고함 → 관제실 처리(경고·숨김·차단)</td></tr><tr><td class="c">P0-7</td><td><b>봇·자동화 방어가 레이트리밋뿐</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">Turnstile(무료) 또는 번호 인증</td></tr><tr><td class="c">P0-8</td><td><b>계정 삭제·데이터 내보내기 없음</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">탈퇴 API + 30일 유예</td></tr><tr><td class="c">P0-9</td><td><b>이용약관 없음 · 개인정보처리방침 한국어만</b></td><td class="c"><span class="one-st wait">대기</span></td><td class="m">약관·환불·청소년보호 정책(한·영·일) + 사업자 정보 표기</td></tr>
+      </div>
+      <div class="one-rows" style="border-top:1px solid #EEF3F8">
+        <div class="one-r"><b>🟠 P1 — 오픈 직후 30일</b><i>레이트리밋 이중화 · KV 일관성 · WebSocket 시그널링 · SFU · 사용자별 AI/TTS 쿼터 · 오류 메시지 가리기 · /health 노출 · 캐시 정책 · KV 백업</i><em class="ing">9건</em></div>
+        <div class="one-r"><b>🟡 P2 — 성장 단계</b><i>저장소 private 전환 · 난독화 · 서버 계산 이관 · 푸시 · 검색 · 이미지 압축 · RTL · 접근성 · 관제실 분할 · 앱스토어</i><em class="wait">12건</em></div>
+        <div class="one-r"><b>⚪ 확인 필요</b><i>Cloudflare 요금제 · PIN 정책 · PG 계약 · 저작권·초상권 · 각국 규제 · 개인정보 보관 기간</i><em class="wait">6건</em></div>
+      </div>
+    </div>
+
+    <div class="sechd"><h2>🎟️ 이용권(크레딧) 지급 · 코드 발급</h2><span class="sub">앱 지갑에 바로 반영 — 대표님 테스트용 무제한 패스도 여기서</span></div>
+    <div class="one-card">
+      <div class="one-admin">
+        <label class="oa-f"><span>지갑 ID (앱 🎟️ 지갑 화면에 표시)</span><input id="oaUid" placeholder="k... 또는 계정 ID" maxlength="64" autocomplete="off"></label>
+        <label class="oa-f small"><span>지급 매수</span><input id="oaCredits" type="number" min="0" max="1000" value="10" inputmode="numeric"></label>
+        <label class="oa-f small"><span>패스</span>
+          <select id="oaPlan">
+            <option value="">그대로</option>
+            <option value="total_9900">월 9,900원 패스</option>
+            <option value="owner">대표 무제한</option>
+            <option value="free">무료로 되돌리기</option>
+          </select>
+        </label>
+        <button type="button" class="one-btn primary" id="oaGrant">지급</button>
+        <button type="button" class="one-btn" id="oaReset">오늘 무료 초기화</button>
+      </div>
+      <div class="one-admin" style="border-top:1px dashed #E2E8F0">
+        <label class="oa-f small"><span>판매용 코드 매수</span><input id="oaCodeCredits" type="number" min="1" max="1000" value="10" inputmode="numeric"></label>
+        <label class="oa-f small"><span>장수</span><input id="oaCodeCount" type="number" min="1" max="30" value="5" inputmode="numeric"></label>
+        <label class="oa-f"><span>메모(라벨)</span><input id="oaCodeLabel" placeholder="예: 12월 판매 10매권" maxlength="40"></label>
+        <button type="button" class="one-btn" id="oaCodeNew">코드 발급</button>
+      </div>
+      <div id="oaOut" class="one-admin-out" hidden></div>
+      <div class="one-foot" style="margin:10px 12px 12px">
+        <span>지갑 무료 한도: <b>AI 질문 10회 · 공공 조회 3회/일</b> (KST 자정 초기화)</span>
+        <span>이용권은 <b>현금성 충전금이 아니라 AI·공공조회 이용권</b> — 양도·현금 환급 불가</span>
+        <span>결제는 PG 연동 전이라 <b>코드·지급으로만</b> 동작합니다</span>
       </div>
     </div>
   </section>
+
   <section data-panel="links" hidden>
     <div class="sechd" style="margin-top:4px"><h2>우리 사이트</h2><span class="sub">누르면 바로 열립니다</span></div>
     <div class="links" style="margin-top:0">
@@ -16499,6 +16656,8 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     'myeongunsaju-system-guide-video': ['saju', 'ops', 'prog'],
     /* 🎬 2026-12-14 라노 애널리스트 금융투자 시스템 가이드 영상 — 자료함 맨 앞 */
     'invest-guide-video':  ['ops', 'prog'],
+    /* 🎬 2026-12-15 LLANO One 홍보 자료실 — 영상·자막·등기부 연구(통합·CEO · 프로그램·셋업) */
+    'llano-one-promo-room':['common', 'ops', 'prog'],
     /* 🎬 2026-12-14 미디어 · 비주얼 아카이브 — 이미지·영상 총모음(통합·CEO · 프로그램·셋업) */
     'media-archive':       ['common', 'ops', 'prog'],
     /* 🔮 2026-12-14 명운사주 글로벌 프랜차이즈 5대 전략 — 전략·기획(명운사주 · 백데이터·문서) */
@@ -17250,6 +17409,41 @@ html.cvv-lock,html.cvv-lock body{overflow:hidden}
     },
 
     /* 🎬 2026-12-14 미디어 · 비주얼 아카이브 (대표님 지시 — 자료함 상단/맨 앞) */
+    /* ══════════════════════════════════════════════════════════════════════
+       🎬 2026-12-15 LLANO One 홍보 자료실 — 영상 4편·자막·사용법·오픈톡·등기부 연구
+       · 파일은 구글 드라이브 LLANO_자산백업/LLANO_One_홍보자료실 에 비공개 보관(용량 때문에 Git 미포함)
+       ══════════════════════════════════════════════════════════════════════ */
+    {
+    id: 'llano-one-promo-room',
+    title: '🎬 LLANO One 홍보 자료실 — 최종 홍보영상 4편 · 자막 3종 · 사용법·오픈톡 영상 · 등기부 연구 2건',
+    summary: 'LLANO One(라노 원)을 알리는 자료를 한 곳에 모았습니다. 한국어 세로(쇼츠·릴스)·가로(유튜브·임베드)·영어·일본어 최종 홍보영상 4편, 유튜브·SNS 업로드용 자막(ko·en·ja), 4단계 사용법 영상, 글로벌 오픈톡 시네마틱 인트로, 업로드 카피(제목·본문·해시태그), 그리고 등기부 발급용·열람용 합법 연동 연구와 제휴 API 비교표까지 담았습니다. 모든 파일은 구글 드라이브 LLANO_자산백업 › LLANO_One_홍보자료실 에 비공개로 보관되어 있고(영상이 커서 GitHub에는 올리지 않습니다), 이 화면의 버튼으로 바로 열 수 있습니다. 지금은 대표님 지시에 따라 외부 발행은 보류 상태입니다.',
+    badge: '홍보 자료실',
+    tone: 'gold',
+    flag: '영상 4편 · 자막 3 · 연구 2건',
+    date: '2026-12-15',
+    dl: true,
+    tags: ['LLANO One', '라노 원', '홍보영상', '쇼츠', '자막', '영어', '일본어', '사용법 영상', '오픈톡', '업로드 카피', '등기부', '드라이브', '자료실'],
+    links: [
+      { label: '📁 드라이브 폴더 열기', href: 'https://drive.google.com/drive/folders/1aWxlXvEGRhcgXdAoNpkW813kK8TZ9UFQ' },
+      { label: '🌐 LLANO One 사이트', href: 'https://llanoone.com/ai/' }
+    ],
+    html: '' +
+'<h4>드라이브 보관 위치</h4>' +
+      '<p>모든 파일은 구글 드라이브 <b>LLANO_자산백업 › LLANO_One_홍보자료실</b> 에 <b>비공개</b>(소유자 계정만 열람)로 보관되어 있습니다. <a href="https://drive.google.com/drive/folders/1aWxlXvEGRhcgXdAoNpkW813kK8TZ9UFQ" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">📁 폴더 열기 ↗</a></p>' +
+      '<h4>파일 목록 — 제목 · 용도 · 바로가기</h4>' +
+      '<div style="overflow:auto"><table class="vt" style="width:100%;border-collapse:collapse;font-size:12.5px">' +
+      '<thead><tr style="background:#F3F7FC;color:#0B2A55"><th style="text-align:left;padding:7px 8px;border:1px solid #DCE8F4;width:6%">#</th><th style="text-align:left;padding:7px 8px;border:1px solid #DCE8F4">제목 · 용도</th><th style="text-align:left;padding:7px 8px;border:1px solid #DCE8F4;width:24%">바로가기</th></tr></thead><tbody>' +
+      '<tr><td style="padding:7px 8px;border:1px solid #E6EFF8">🎬</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>LLANO One 최종 홍보영상 (한국어 · 세로 9:16)</b><br><span style="color:#64748B;font-size:12px">쇼츠·릴스·카톡 공유용 최종본 · 내레이션·자막 포함 · 17.0MB</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1xVzgr-yn4jzT5d-R8ayPh5F0NT78nIMt/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">🖥️</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>LLANO One 최종 홍보영상 (한국어 · 가로 16:9)</b><br><span style="color:#64748B;font-size:12px">유튜브·홈페이지 임베드용 · 8.9MB</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1phHixAK1wMHm-2g4sqwo77HorPvfDTG4/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">🇺🇸</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>LLANO One 홍보영상 (영어)</b><br><span style="color:#64748B;font-size:12px">해외 발행용 영어 자막·영어 내레이션 · 13.0MB</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1pLiLWuyxjKmjYq8q7lif2UwxS1z_fZjj/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">🇯🇵</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>LLANO One 홍보영상 (일본어)</b><br><span style="color:#64748B;font-size:12px">일본 시장용 일본어 자막·내레이션 · 13.1MB</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1y1hD_Z2BGDAoExpb6nzr1cT298OT_V-y/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">📝</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>자막 파일 3종 (ko · en · ja)</b><br><span style="color:#64748B;font-size:12px">유튜브·SNS 업로드용 .srt 자막</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1KSZg3K9DpHxPVjiRZsgmAUVh_-ROz3UI/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">📲</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>사용법 안내 영상 (한국어)</b><br><span style="color:#64748B;font-size:12px">4단계 원클릭 사용법 · 설치·초대·화상통화 · 4.1MB</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1NEhnc2Mc2sm8fMIWJzroC3mMI20LPZtH/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">🌏</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>글로벌 오픈톡 소개 영상</b><br><span style="color:#64748B;font-size:12px">시네마틱 인트로 · 세계 연결·로고 엔딩 · 4.9MB</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/19ielA3q30v3qxb_NrSUAlg2RtdQ7nJpp/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">✍️</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>업로드 카피 (제목·본문·해시태그)</b><br><span style="color:#64748B;font-size:12px">유튜브·X·블로그에 그대로 붙여넣는 문구</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1oIMZ46Egr-9YHZoPkju9pOC6JqmmhQtB/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">⚖️</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>등기부 발급용·열람용 합법 연동 연구</b><br><span style="color:#64748B;font-size:12px">제휴 API·발급확인번호·변호사법 안전선 (2026-12-15)</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/14jrLe12Ibg04GcmVmUkhnPooIlCwDzNQ/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr><tr><td style="padding:7px 8px;border:1px solid #E6EFF8">🔍</td><td style="padding:7px 8px;border:1px solid #E6EFF8"><b>등기부등본 제휴 API 비교표</b><br><span style="color:#64748B;font-size:12px">에이픽·수수료·조건 비교 (2026-12-15)</span></td><td style="padding:7px 8px;border:1px solid #E6EFF8;white-space:nowrap"><a href="https://drive.google.com/file/d/1snIUttr77s7Ae2exeYu7hQIg2cBOW88z/view" target="_blank" rel="noopener" style="color:#0F6B4F;font-weight:800">드라이브 열기 ↗</a></td></tr>' +
+      '</tbody></table></div>' +
+      '<h4>쓰는 순서</h4>' +
+      '<ol>' +
+        '<li>유튜브·X에 올릴 때는 <b>영상 → 자막(ko/en/ja) → 업로드 카피</b> 순으로 그대로 쓰면 됩니다.</li>' +
+        '<li>한국어 세로본은 쇼츠·릴스·카톡, 가로본은 유튜브 본편·홈페이지 임베드용입니다.</li>' +
+        '<li>영어·일본어 판은 자막·내레이션까지 번역돼 있어 해외 발행에 바로 씁니다.</li>' +
+        '<li>등기부 2건은 <b>공개 자료가 아니라 내부 검토용</b>입니다 — 제휴 계약·법률 검토 때만 참고하세요.</li>' +
+      '</ol>' +
+      '<p style="font-size:12px;color:#B45309;font-weight:700">⚠️ 아직 외부 발행은 하지 않습니다(대표님 지시: 오픈 전 점검·법률 검토가 끝난 뒤 발행일 결정). 이 자료실은 내부 보관용입니다.</p>'
+  },
     { id: 'media-archive',
     title: '🎬 미디어 · 비주얼 아카이브 — 이미지 24장 · 영상 7편 총모음 (바로 재생 · 크게 보기 · 내려받기)',
     summary: '지금까지 만들어 온 핵심 이미지와 동영상을 한 화면에 모았습니다. 영상 7편(대표 비전 연설 · 라노타워 3D 투어 · 라노 AI / 명운사주 / 라노 부동산 / 라노마켓 / 애널리스트 시스템 가이드)은 카드를 누르면 그 자리에서 바로 재생되고 ⬇ 내려받기도 됩니다. 이미지 24장(회장 공식 포트레이트 · 옥상 헬기장 영접 · 사옥 외관 3컷 · 1F 로비 · B1 데이터센터 · 10F 마켓 · 15F 메디컬 · 20F 사주 · 30F 부동산 · 40F 투자 · AI 플로어 · 한국어 단면·평면 설계도 · 6대륙 지사 6컷 · 총괄비서 자연 3안)은 썸네일로 한눈에 보고, 누르면 크게 보기(라이트박스)로 넘겨 보며 원본을 내려받습니다. 모든 파일은 /ceo/assets/media · /ceo/assets/video 에 정적 배포되어 인터넷이 느려도 끊기지 않고, 영상은 720p 웹본으로 가볍게 만들었습니다.',
@@ -23589,5 +23783,81 @@ var BP = (function(){
 })();
 </script>
 
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   🎟️ LLANO One 이용권(크레딧) 지급 · 코드 발급 (2026-12-15)
+   · 관제실 세션 PIN(X-Admin-Pin)으로만 동작합니다 — PIN은 화면·주소·저장소에 쓰지 않습니다.
+   · 앱(https://llanoone.com/ai/)의 🎟️ 쿠폰·크레딧 지갑에 즉시 반영됩니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var API = 'https://llano-api.djh22321.workers.dev';
+  function $(s){ return document.querySelector(s); }
+  function who(){
+    try {
+      var s = window.__CEO_SESSION;
+      if (!s || !s.authed || !s.authed()) return '';
+      return s.pin ? (s.pin() || '') : '';
+    } catch (e) { return ''; }
+  }
+  function out(txt, bad){
+    var n = $('#oaOut');
+    if (!n) return;
+    n.hidden = false;
+    n.className = 'one-admin-out' + (bad ? ' bad' : '');
+    n.textContent = txt;
+  }
+  function post(path, body){
+    var pin = who();
+    if (!pin) { out('🔐 관제실 PIN으로 먼저 들어와 주세요.', true); return Promise.resolve(null); }
+    var h = { 'Content-Type': 'application/json', 'X-Admin-Pin': pin };
+    return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), cache: 'no-store', credentials: 'omit' })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .catch(function(e){ out('연결 실패: ' + ((e && e.message) || e), true); return null; });
+  }
+  function view(w){
+    if (!w) return '';
+    return '지갑 ' + (w.uid || '') + '\n· 플랜: ' + (w.planLabel || w.plan)
+      + (w.unlimited ? ' (무제한)' : '')
+      + '\n· 이용권: ' + (w.credits || 0) + '매'
+      + '\n· 오늘 무료: AI ' + ((w.free && w.free.ai) || 0) + '/' + ((w.limit && w.limit.ai) || 10)
+      + ' · 공공 ' + ((w.free && w.free.gov) || 0) + '/' + ((w.limit && w.limit.gov) || 3)
+      + (w.passUntil ? '\n· 패스 만료: ' + String(w.passUntil).slice(0, 10) : '');
+  }
+  function grant(reset){
+    var uid = ($('#oaUid') && $('#oaUid').value || '').trim();
+    if (!uid) { out('지갑 ID를 넣어 주세요. (앱 🎟️ 지갑 화면 하단에 있습니다)', true); return; }
+    var body = { uid: uid, credits: reset ? 0 : Number(($('#oaCredits') && $('#oaCredits').value) || 0), reset: !!reset };
+    var plan = ($('#oaPlan') && $('#oaPlan').value) || '';
+    if (plan) body.plan = plan;
+    if (plan === 'total_9900' || plan === 'owner') body.days = 365;
+    post('/ai/credit/grant', body).then(function(d){
+      if (!d) return;
+      if (d.ok) out('✅ 반영됐습니다.\n' + view(d.wallet));
+      else out('⚠️ ' + (d.message || d.error || '실패'), true);
+    });
+  }
+  function codeNew(){
+    var body = {
+      credits: Number(($('#oaCodeCredits') && $('#oaCodeCredits').value) || 10),
+      count: Number(($('#oaCodeCount') && $('#oaCodeCount').value) || 1),
+      label: ($('#oaCodeLabel') && $('#oaCodeLabel').value || '').trim()
+    };
+    post('/ai/credit/code', body).then(function(d){
+      if (!d) return;
+      if (d.ok) {
+        out('✅ 코드 ' + d.codes.length + '장 발급 (각 ' + d.credits + '매)\n' + d.codes.map(function(c){ return '· ' + c.code; }).join('\n'));
+      } else out('⚠️ ' + (d.message || d.error || '실패'), true);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var g = $('#oaGrant'), r = $('#oaReset'), c = $('#oaCodeNew');
+    if (g) g.addEventListener('click', function(){ grant(false); });
+    if (r) r.addEventListener('click', function(){ grant(true); });
+    if (c) c.addEventListener('click', codeNew);
+  });
+})();
+</script>
 </body>
 </html>
