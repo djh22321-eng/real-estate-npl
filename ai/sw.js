@@ -1,15 +1,18 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-13
-   · 껍데기(HTML·CSS·JS·아이콘)는 캐시 우선 → 폰에서 즉시 열립니다.
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-16 (v124)
+   · 화면(HTML)과 핵심 CSS·JS 는 **네트워크 우선** — 새 배포가 폰에서 바로 보입니다.
+     (온라인일 때는 항상 서버의 최신 파일을 받아 캐시를 갱신하고,
+      오프라인·통신 실패일 때만 캐시를 씁니다. 구버전이 화면에 남지 않습니다.)
+   · 이미지·음악·아이콘 같은 정적 파일만 캐시 우선(빠른 열림).
    · 대화·사주·시세(다른 도메인 API)는 절대 캐시하지 않습니다.
    · 새 버전을 올리면 VERSION 을 올려 주세요.
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v123-morebtn';
+const VERSION = 'llano-ai-v124-netfirst';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261216morebtn',
-  '/ai/app.js?v=20261216hero',
+  '/ai/app.css?v=20261216rail',
+  '/ai/app.js?v=20261216rail',
   '/ai/i18n27.js?v=20261216tm',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
@@ -42,6 +45,10 @@ const CORE = [
   '/ai/install-qr.png'
 ];
 
+/* 네트워크 우선 대상 — 화면·핵심 스타일·핵심 스크립트
+   (이 파일들이 캐시 우선이면 폰에서 어제 화면이 계속 떠서 배율·레이아웃 수정이 안 보입니다) */
+const NET_FIRST_RE = /^\/ai\/(?:(?:index\.html)?|(?:app|music|i18n27|i18n27_wallet|i18n27_cam|i18n27_geo|i18n27_music|geo-share|build-sim)\.(?:css|js))$/;
+
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
@@ -59,6 +66,20 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+/* 네트워크 우선: 성공하면 캐시를 새 파일로 갱신, 실패할 때만 캐시 사용 */
+async function networkFirst(req, cacheKey) {
+  const c = await caches.open(VERSION);
+  const key = cacheKey || req;
+  try {
+    const fresh = await fetch(req);
+    if (fresh && fresh.ok) c.put(key, fresh.clone()).catch(() => {});
+    return fresh;
+  } catch (err) {
+    const hit = (await c.match(key)) || (await c.match(req, { ignoreSearch: true }));
+    return hit || Response.error();
+  }
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -72,20 +93,17 @@ self.addEventListener('fetch', (e) => {
 
   /* 화면 이동은 네트워크 우선(새 배포가 바로 반영), 실패하면 캐시 */
   if (req.mode === 'navigate') {
-    e.respondWith((async () => {
-      try {
-        const fresh = await fetch(req);
-        const c = await caches.open(VERSION);
-        c.put('/ai/index.html', fresh.clone()).catch(() => {});
-        return fresh;
-      } catch (err) {
-        const c = await caches.open(VERSION);
-        return (await c.match('/ai/index.html')) || (await c.match('/ai/')) || Response.error();
-      }
-    })());
+    e.respondWith(networkFirst(req, '/ai/index.html'));
     return;
   }
 
+  /* 화면·핵심 CSS/JS 도 네트워크 우선 */
+  if (NET_FIRST_RE.test(url.pathname)) {
+    e.respondWith(networkFirst(req));
+    return;
+  }
+
+  /* 그 밖의 정적 파일(이미지·폰트 등)은 캐시 우선 + 뒤에서 조용히 갱신 */
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
     const hit = await c.match(req);

@@ -452,7 +452,7 @@
        · 끝나면 '조회 시각 · 분석 소요 시간'을 응답(__llanoTiming)에 담아
          리포트 상단 메타(LLANO_RPT)가 배지로 표시합니다.
      ───────────────────────────────────────────────────────────────── */
-  var TM = { el: null, t0: 0, iv: null, step: 0, addr: '', seg: [], lbl: null, cur: null, sec: null };
+  var TM = { el: null, t0: 0, iv: null, step: 0, addr: '', seg: [], lbl: null, cur: null, sec: null, title: null };
   var TM_LABELS = ['주소·지적', '실거래·공시지가', '경매·공매·NPL 대조', '가치판단 작성'];
 
   /* 눈금(세그먼트) 게이지 — 단계가 끝날 때마다 오른쪽부터 눈금이 하나씩 사라집니다.
@@ -466,7 +466,7 @@
 
     var head = global.document.createElement('div');
     head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px';
-    head.innerHTML = '<b style="font-size:13px;color:#0F172A">🔎 권리분석 중…</b>' +
+    head.innerHTML = '<b data-title style="font-size:13px;color:#0F172A">🔎 권리분석 중…</b>' +
       '<span data-sec style="font-size:11.5px;color:#64748B;font-variant-numeric:tabular-nums">0.0초</span>';
     wrap.appendChild(head);
 
@@ -496,7 +496,8 @@
     note.textContent = '국토부 실거래·건축물대장 · 공시지가 · 경매마당 · 온비드 대조';
     wrap.appendChild(note);
 
-    return { wrap: wrap, counts: counts, cur: cur, sec: head.querySelector('[data-sec]') };
+    return { wrap: wrap, counts: counts, cur: cur, sec: head.querySelector('[data-sec]'),
+      title: head.querySelector('[data-title]') };
   }
 
   function tmRender() {
@@ -515,7 +516,11 @@
       s.transform = gone ? 'scaleY(.15)' : 'scaleY(1)';
       s.background = gone ? '#E2E8F0' : 'linear-gradient(180deg,#60A5FA,#1D4ED8)';
     }
-    if (TM.cnt) TM.cnt.textContent = remain > 0 ? ('남은 단계 눈금 ' + remain + '칸') : '남은 단계 눈금 0칸 · 완료!';
+    if (TM.cnt) TM.cnt.textContent = remain > 0 ? ('4단계 중 ' + shown + '단계 완료') : '4단계 모두 완료';
+    if (TM.title) {
+      TM.title.textContent = remain > 0 ? '🔎 권리분석 중…' : '✅ 권리분석 완료';
+      TM.title.style.color = remain > 0 ? '#0F172A' : '#047857';
+    }
     if (TM.lbl) {
       var idx = Math.min(3, shown);
       TM.lbl.textContent = remain > 0
@@ -539,6 +544,7 @@
       TM.cnt = parts.counts;
       TM.lbl = parts.cur;
       TM.sec = parts.sec;
+      TM.title = parts.title;
       global.document.body.appendChild(parts.wrap);
       TM.el = parts.wrap; TM.addr = addr; TM.t0 = Date.now(); TM.step = 0;
       tmRender();
@@ -550,7 +556,7 @@
     try { if (TM.iv) global.clearInterval(TM.iv); } catch (e) {}
     TM.iv = null;
     try { if (TM.el && TM.el.parentNode) TM.el.parentNode.removeChild(TM.el); } catch (e) {}
-    TM.el = null; TM.addr = ''; TM.seg = []; TM.cnt = null; TM.lbl = null; TM.sec = null;
+    TM.el = null; TM.addr = ''; TM.seg = []; TM.cnt = null; TM.lbl = null; TM.sec = null; TM.title = null;
   }
   function tmDone(ms, ok) {
     try {
@@ -560,7 +566,11 @@
         TM.seg[i].style.opacity = '0';
         TM.seg[i].style.transform = 'scaleY(.15)';
       }
-      if (TM.cnt) TM.cnt.textContent = ok ? '남은 단계 눈금 0칸 · 완료!' : '중단됨';
+      if (TM.cnt) { TM.cnt.textContent = ''; TM.cnt.style.display = 'none'; }
+      if (TM.title) {
+        TM.title.textContent = ok ? '✅ 권리분석 완료' : '⚠ 권리분석 중단';
+        TM.title.style.color = ok ? '#047857' : '#B45309';
+      }
       if (TM.lbl) {
         TM.lbl.textContent = (ok ? '✔ 권리분석 완료' : '⚠ 조회를 마치지 못했습니다') + ' (' + (ms / 1000).toFixed(1) + '초)';
         TM.lbl.style.color = ok ? '#047857' : '#B45309';

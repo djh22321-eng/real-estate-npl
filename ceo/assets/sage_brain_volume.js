@@ -272,10 +272,15 @@
     var base = baseURL();
     var q = '?h=' + kstHourKey();
     var list = [];
-    /* ① 같은 사이트의 sage-brain-stats.json 을 먼저 (관제실은 없으면 곧바로 404 → ②로 넘어갑니다)
-       ② 명운사주 원본 — 두 사이트가 같은 파일 하나를 읽습니다 */
-    list.push(base + 'sage-brain-stats.json' + q);
-    if (REMOTE.indexOf(base) !== 0) list.push(REMOTE + q);
+    /* 2026-12-16 — 관제실(llano.co.kr/ceo/)에는 sage-brain-stats.json 이 없어
+       로컬을 먼저 찾으면 진입할 때마다 콘솔 404 가 1건 떴습니다.
+       이제 명운사주 원본(REMOTE)을 먼저 읽고, 그게 실패할 때만 같은 사이트 파일을 봅니다. */
+    if (REMOTE.indexOf(base) === 0) {
+      list.push(base + 'sage-brain-stats.json' + q);
+    } else {
+      list.push(REMOTE + q);
+      list.push(base + 'sage-brain-stats.json' + q);
+    }
     var i = 0;
     function next() {
       if (i >= list.length) { cb(null); return; }

@@ -2388,3 +2388,83 @@ body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
   .sns-members-bar{flex-wrap:wrap!important;row-gap:5px!important}
   .sns-m-title{margin-right:2px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 (대표님 직접 지시 · 휴대폰에서 확인)
+   ① 좌측 메뉴(레일) 안의 툴 목록이 작은 내부 스크롤 박스에 갇혀 12개 툴 중 1~2개만
+      보이고, 폰에서는 그 박스 때문에 레일 아래쪽(언어·라노·명운사주·라노마켓·본사)을
+      스크롤해 누를 수 없던 문제 → 레일 **전체**를 손가락 세로 스크롤 컨테이너로 바꾸고
+      툴 목록의 내부 스크롤을 풀어 12개가 모두 자연스럽게 이어지게 합니다.
+   ② 첫 방문 시트(프로필)가 좌측 툴 레일을 덮어 신규 방문자가 툴을 못 보던 문제
+      → PC(≥900px)에서는 시트가 레일 폭만큼 비켜서 열려 레일이 그대로 보입니다.
+   ③ PC 넓은 화면에서 말풍선·입력창·탭이 화면 양 끝까지 벌어져 어색하던 비율
+      → 대화 영역을 가운데 980px 띠로 모아 균형을 잡습니다. (모바일은 그대로)
+   ══════════════════════════════════════════════════════════════════════════ */
+.rail{
+  height:100dvh;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(15,118,110,.28) transparent;
+  padding-bottom:calc(18px + var(--safe-b));
+}
+.rail::-webkit-scrollbar{width:6px}
+.rail::-webkit-scrollbar-track{background:transparent}
+.rail::-webkit-scrollbar-thumb{background:rgba(15,118,110,.26);border-radius:99px}
+.rail .tool-list{flex:0 0 auto!important;overflow:visible!important;min-height:0!important;max-height:none!important}
+.rail .tool-list .tool{flex:0 0 auto}
+.rail .chap-list{max-height:96px}
+.rail .rail-foot{margin-top:8px!important;padding-top:6px;flex:0 0 auto}
+@media (max-width:899px){
+  .rail{height:100dvh;padding-bottom:calc(26px + var(--safe-b))}
+  .rail .rail-foot{margin-top:10px!important}
+}
+/* ② 첫 방문 시트 — PC에서는 레일을 덮지 않습니다 */
+@media (min-width:900px){
+  .sheet{left:var(--rail)!important}
+  .sheet.wide .sheet-card{max-width:min(1000px,calc(100vw - var(--rail) - 48px))}
+}
+/* ③ 넓은 PC 화면 — 대화 띠를 가운데로 (말풍선·입력창·탭 정렬 일치) */
+@media (min-width:1200px){
+  .thread{padding-left:max(28px,calc((100% - 980px) / 2))!important;padding-right:max(28px,calc((100% - 980px) / 2))!important}
+  .composer-wrap{padding-left:max(28px,calc((100% - 980px) / 2))!important;padding-right:max(28px,calc((100% - 980px) / 2))!important}
+  .mode-tabs{padding-left:max(28px,calc((100% - 980px) / 2))!important;padding-right:max(28px,calc((100% - 980px) / 2))!important}
+}
+/* ④ '불러오기' 같은 짧은 버튼 글씨가 두 줄로 쪼개지던 문제 */
+.ql-row .primary,.sheet-btns .primary,.sheet-btns .ghost{flex:0 0 auto!important;white-space:nowrap}
+.ql-row input{min-width:0!important}
+.ql-row .primary{padding:0 13px!important}
+@media (max-width:400px){
+  .ql-row{gap:6px!important}
+  .ql-row .primary{padding:0 10px!important;font-size:12.5px!important}
+  .ql-sub{font-size:11px!important}
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 (대표님 지시) — 휴대폰 크기에 따라 **자동으로 재배열**:
+   320 · 360 · 390 · 412 · 768 전 구간에서 글씨가 찌그러지거나 겹치지 않게
+   카드 수를 줄이고(4 → 2) 글씨를 키우며, 통화 버튼 글씨는 두 줄로 자연스럽게 나눕니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width:430px){
+  .hero-grid.slim{gap:6px!important}
+  .hero-slim b{font-size:11px!important;line-height:1.2}
+  .sns-welcome .sw-txt i{font-size:10px!important}
+}
+@media (max-width:376px){
+  /* 320~375: 4대 카드는 한 줄에 4개면 글씨가 눌리므로 2×2 로 자동 재배열 */
+  .hero-grid.slim{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;max-width:340px;margin-left:auto;margin-right:auto}
+  .hero-slim{padding:10px 8px!important;flex-direction:row!important;gap:7px!important;border-radius:13px!important}
+  .hero-slim span{font-size:18px!important}
+  .hero-slim b{font-size:12.5px!important;text-align:left!important;white-space:nowrap!important;overflow:visible!important}
+  /* 통화 조작 버튼: 글씨가 눌리지 않게 두 줄 허용 */
+  .c-ctrl span{font-size:10px!important;white-space:normal!important;line-height:1.15!important;text-align:center}
+  .c-ctrl{padding:6px 3px!important}
+}
+@media (max-width:340px){
+  .hero-slim b{font-size:11.5px!important}
+  .c-ctrl span{font-size:9.5px!important}
+  .topbar .top-brand .tb-talk{font-size:10px!important}
+}
