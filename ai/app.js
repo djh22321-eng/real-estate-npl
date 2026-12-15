@@ -5378,7 +5378,8 @@
     function interpPeerIds() { return Object.keys((NETCALL && NETCALL.pcs) || {}); }
 
     /* ── 성별·목소리 ────────────────────────────────────────────────────────
-       남자 = ash(중저음·말하듯 부드러운 톤) / 여자 = nova(나긋한 중음). 속도 0.96.
+       남자 = ash(중저음·말하듯 부드러운 톤) / 여자 = nova(나긋한 중음). 속도 1.02.
+       (1순위는 일레븐랩스 사람 성우 남 oldtree · 여 miri — 서버 /ai/tts 가 알아서 고릅니다.
        내 정보(#sheetProfile)의 성별이 기본값이고, 상대가 말하면 그 사람 성별로 읽습니다. */
     var IG_VOICE = { m: 'ash', f: 'nova' };
     var IG_ALT = { m: ['ash', 'onyx', 'echo'], f: ['nova', 'shimmer', 'sage'] };
@@ -5469,7 +5470,8 @@
       }
     }
     function interpTtsUrl(item) {
-      var body = { text: item.text, gender: item.g, voice: igVoice(item.g), speed: 0.96, lang: item.lang, mode: 'interp' };
+      var body = { text: item.text, gender: item.g, voice: igVoice(item.g), speed: 1.02, lang: item.lang, mode: 'interp' };
+      try { if (window.LLANO_CREDIT && window.LLANO_CREDIT.uid) body.uid = window.LLANO_CREDIT.uid() || ''; } catch (e0) { }
       return fetch(API + '/ai/tts', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       }).then(function (r) {
@@ -5516,16 +5518,19 @@
         };
         au.onended = fin;
         au.onerror = fin;
-        au.volume = 0.06;
+        au.volume = INTERP.vol;
+        /* 통역 음성은 번역이 끝나는 순간 바로 — 페이드인 0.18초 → 0.03초로 줄였습니다(지시 #70764).
+           끝부분만 0.10초에 걸쳐 줄여 문장이 뚝 끊기지 않게 합니다. */
         au.addEventListener('timeupdate', function () {
           try {
             var d = au.duration;
             if (!isFinite(d) || d <= 0) return;
             var left = d - au.currentTime;
-            if (left < 0.24) au.volume = Math.max(0.03, INTERP.vol * Math.max(0, left) / 0.24);
-            else if (au.volume < INTERP.vol) au.volume = Math.min(INTERP.vol, 0.06 + (INTERP.vol - 0.06) * Math.min(1, au.currentTime / 0.18));
+            if (left < 0.10) au.volume = Math.max(0.05, INTERP.vol * Math.max(0, left) / 0.10);
+            else if (au.volume < INTERP.vol) au.volume = Math.min(INTERP.vol, 0.85 + (INTERP.vol - 0.85) * Math.min(1, au.currentTime / 0.03));
           } catch (e1) { }
         });
+        /* 무음 구간(첫 음성까지)에서 낭비하는 시간을 줄입니다 — 바로 재생하고, 실패하면 그때 폴백. */
         var p = au.play();
         if (p && p.catch) p.catch(function () { interpSpeakBrowser(it.text, it.lang); fin(); });
       }).catch(function () {
@@ -5540,7 +5545,7 @@
         if (!('speechSynthesis' in window)) return;
         var u = new SpeechSynthesisUtterance(String(text).slice(0, 300));
         u.lang = (L18 && L18.langInfo(lang)) ? L18.langInfo(lang).speech : 'ko-KR';
-        u.rate = 0.96; u.pitch = 1; u.volume = 1;
+        u.rate = 1.02; u.pitch = 1; u.volume = 1;
         window.speechSynthesis.speak(u);
       } catch (e) { }
     }
@@ -5845,7 +5850,7 @@
         INTERP.recOn = false; interpPaint();
         /* 상대가 연결돼 있고 통역이 켜져 있을 때만 계속 듣습니다(끊겨도 다시) */
         if (INTERP.on && INTERP.live && $('#callView') && !$('#callView').hidden && interpPeersLive()) {
-          setTimeout(function () { if (INTERP.on && INTERP.live && !INTERP.recOn) interpStartRec(); }, 700);
+          setTimeout(function () { if (INTERP.on && INTERP.live && !INTERP.recOn) interpStartRec(); }, 250);
         }
       };
       try {
