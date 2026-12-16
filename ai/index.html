@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261216multi2">
+<link rel="stylesheet" href="/ai/app.css?v=20261216ring1">
 <!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=2">
 </head>
@@ -180,6 +180,16 @@
         <button data-act="clear">🗑️ 대화 기록 지우기</button>
       </div>
     </header>
+
+    <!-- ────────── 🔊📳🔇 알림 모드 · 🔔 꺼져 있어도 전화 받기 (2026-12-16 · #76862) ────────── -->
+    <div class="snd-bar" id="sndBar" role="group" aria-label="알림 모드">
+      <div class="snd-modes" id="sndModes">
+        <button type="button" class="snd-pill on" data-snd="sound" aria-pressed="true" title="벨소리와 진동으로 알려 줍니다">🔊 소리</button>
+        <button type="button" class="snd-pill" data-snd="vibrate" aria-pressed="false" title="벨소리 없이 진동만 — 수신 벨소리는 절대 울리지 않습니다">📳 진동</button>
+        <button type="button" class="snd-pill" data-snd="silent" aria-pressed="false" title="소리·진동 없이 화면에만 표시합니다">🔇 무음</button>
+      </div>
+      <button type="button" class="snd-push" id="sndPushBtn" hidden>🔔 꺼져 있어도 전화 받기</button>
+    </div>
 
     <!-- ────────── 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) ────────── -->
     <nav class="mode-tabs" id="modeTabs" aria-label="화면 전환">
@@ -1060,7 +1070,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=2" defer></script>
-<script src="/ai/app.js?v=20261216msync1" defer></script>
+<script src="/ai/app.js?v=20261216ring1" defer></script>
 <script src="/ai/music.js?v=2" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>

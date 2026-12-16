@@ -1,18 +1,19 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-16 (v150-msync)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-16 (v151-ring1)
    · 화면(HTML)과 핵심 CSS·JS 는 **네트워크 우선** — 새 배포가 폰에서 바로 보입니다.
      (온라인일 때는 항상 서버의 최신 파일을 받아 캐시를 갱신하고,
       오프라인·통신 실패일 때만 캐시를 씁니다. 구버전이 화면에 남지 않습니다.)
    · 이미지·음악·아이콘 같은 정적 파일만 캐시 우선(빠른 열림).
    · 대화·사주·시세(다른 도메인 API)는 절대 캐시하지 않습니다.
    · 새 버전을 올리면 VERSION 을 올려 주세요.
+   · 2026-12-16 (#76862) — 🔔 push: 라노원이 닫혀 있어도 착신 알림(받기·거절)
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v150-msync';
+const VERSION = 'llano-ai-v151-ring1';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261216multi2',
-  '/ai/app.js?v=20261216msync1',
+  '/ai/app.css?v=20261216ring1',
+  '/ai/app.js?v=20261216ring1',
   '/ai/i18n27.js?v=20261216interp14',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
@@ -118,5 +119,59 @@ self.addEventListener('fetch', (e) => {
     } catch (err) {
       return Response.error();
     }
+  })());
+});
+
+/* ══════════════════════════════════════════════════════════════
+   🔔 2026-12-16 (#76862) — 라노원이 닫혀 있어도 뜨는 착신 알림
+   · 서버(/ai/call/signal kind='ring')가 Web Push 로 보낸 내용을 받아
+     안드로이드 알림창에 [받기]/[거절] 버튼과 함께 띄웁니다.
+   · 알림을 누르면 /ai/?callroom=<방>&callauto=1 로 라노원을 엽니다.
+   ══════════════════════════════════════════════════════════════ */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = (e.data && e.data.json) ? (e.data.json() || {}) : {}; } catch (err) { d = {}; }
+  const title = d.title || '📞 라노원 전화';
+  const body = d.body || '전화가 왔습니다 — 눌러서 받으세요';
+  const room = d.room || '';
+  const url = d.url || ('/ai/' + (room ? ('?callroom=' + encodeURIComponent(room) + '&callauto=1') : ''));
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    tag: d.tag || 'llano-call',
+    renotify: true,
+    requireInteraction: true,
+    silent: false,
+    vibrate: [400, 200, 400, 1000],
+    icon: '/ai/icon-mobius-white-192.png',
+    badge: '/ai/icon-mobius-white-192.png',
+    timestamp: d.at || Date.now(),
+    data: { url: url, room: room, name: d.name || '', media: d.media || 'audio', action: 'open' },
+    actions: [
+      { action: 'accept', title: '📞 받기' },
+      { action: 'decline', title: '🔇 거절' }
+    ]
+  }).catch(() => {}));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  const note = e.notification;
+  const d = (note && note.data) || {};
+  const act = e.action || 'open';
+  try { note.close(); } catch (err) { }
+  if (act === 'decline') return;
+  const target = d.url || '/ai/';
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (let i = 0; i < wins.length; i++) {
+      const c = wins[i];
+      if (c.url && c.url.indexOf('/ai/') >= 0) {
+        try {
+          await c.focus();
+          c.postMessage({ t: 'call-notify', action: act, room: d.room || '', name: d.name || '', media: d.media || 'audio' });
+          return;
+        } catch (err) { }
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
   })());
 });

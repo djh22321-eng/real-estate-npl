@@ -4362,13 +4362,21 @@
       RING.poll = setInterval(ringPeek, 6000);
       setTimeout(ringPeek, 2000);
     }
+    /* 2026-12-16 (#76862) — 🔊 소리 / 📳 진동 / 🔇 무음 모드 연결 */
+    function sndMode() { try { return (window.LLANO_SND && window.LLANO_SND.mode()) || 'sound'; } catch (e0) { return 'sound'; } }
     function ringTone(on) {
       try {
         if (!on) {
           if (RING.tone) { clearInterval(RING.tone); RING.tone = null; }
           if (RING.audio) { try { RING.audio.close(); } catch (e0) { } RING.audio = null; }
+          try { if (window.LLANO_SND) window.LLANO_SND.stopVibrate(); } catch (eV0) { }
           return;
         }
+        var md = sndMode();
+        /* 📳 진동·🔊 소리 — 진동은 두 모드 모두 울립니다(🔇 무음은 진동도 끔) */
+        try { if (window.LLANO_SND && md !== 'silent') window.LLANO_SND.startVibrate(); } catch (eV1) { }
+        /* 📳 진동 모드에서는 수신 벨소리를 절대 울리지 않습니다 */
+        if (md !== 'sound') return;
         if (RING.audio) return;
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
@@ -4376,6 +4384,8 @@
         RING.audio = ctx;
         var beat = function () {
           if (!RING.audio) return;
+          /* 벨이 울리는 도중에 🔇무음·📳진동으로 바꾸면 즉시 멈춥니다 */
+          if (sndMode() !== 'sound') { ringTone(false); return; }
           [0, 0.36].forEach(function (t0, i) {
             var o = ctx.createOscillator(), g = ctx.createGain();
             o.type = 'sine';
@@ -4387,6 +4397,7 @@
             o.connect(g); g.connect(ctx.destination);
             o.start(at); o.stop(at + 0.32);
           });
+          try { if (window.LLANO_SND) window.LLANO_SND.noteRingTone(); } catch (eR0) { }
         };
         beat();
         RING.tone = setInterval(beat, 1900);
@@ -4454,7 +4465,8 @@
         try { if (curM.name) callLogAdd({ dir: 'in', kind: curM.media === 'video' ? 'video' : 'voice', name: curM.name || '', phone: curM.phone || '', status: 'missed' }); } catch (eM) { }
         ringHide();
       }, 45000);
-      try { if (navigator.vibrate) navigator.vibrate([220, 140, 220]); } catch (e3) { }
+      /* 2026-12-16 (#76862) — 진동은 알림 모드에 따릅니다(🔇 무음이면 진동도 없음 · 반복 진동은 ringTone 이 담당) */
+      try { if (!window.LLANO_SND && sndMode() !== 'silent' && navigator.vibrate) navigator.vibrate([220, 140, 220]); } catch (e3) { }
     }
 
     /* ══════════════════════════════════════════════════════════════════════
@@ -5788,6 +5800,27 @@
     /* 2026-12-15 — 다른 모듈(geo-share.js)에서도 톡방 전송·알림을 쓸 수 있게 열어 둡니다. */
     window.LLANO_SNS_SEND = function (text) { switchMode('sns'); shareSend({ text: text }); };
     window.LLANO_SNS_TAB = function (tab) { switchMode('sns'); snsShowTab(tab); };
+    /* 2026-12-16 (#76862) — 🔔 백그라운드 알림·알림 클릭으로 들어올 때 */
+    window.LLANO_CALL_RING = function (room, name, media, phone) {
+      try { ringIn({ n: name || '', m: (media === 'video' ? 'video' : 'audio'), rm: room || '', p: phone || '' }, 'push'); } catch (eR1) { }
+    };
+    /* 다시 걸기 · 알림에서 바로 걸기 — 거는 쪽(↗ 발신 중)으로 통화 화면을 엽니다 */
+    window.LLANO_CALL_OUT = function (room, name, phone) {
+      try {
+        window.__LLANO_CALL_DIR = 'out';
+        if (typeof startCallWithRoom === 'function') startCallWithRoom(room || '', name || '', phone || '');
+        else switchMode('call');
+      } catch (eR3) { }
+    };
+    window.LLANO_CALL_OPEN = function (room, name, media) {
+      try {
+        window.__LLANO_AUDIO_ONLY = (media !== 'video');
+        window.__LLANO_CALL_DIR = 'in';
+        CALL_INCOMING = true;
+        if (typeof startCallWithRoom === 'function') startCallWithRoom(room || '', name || '', '');
+        else switchMode('call');
+      } catch (eR2) { }
+    };
     window.LLANO_TOAST = toast;
     /* 사진은 폰에서 바로 줄여(가로 900px·JPEG) 서버 저장 한도(145KB)에 맞춥니다. */
     function shareShrink(file, cb) {
@@ -7273,6 +7306,7 @@
     /* 32초 동안 아무도 붙지 않으면 부재중으로 기록하고 💬 멘트 시트를 띄웁니다 */
     function cnMissCheck() {
       try { clearTimeout(NETCALL.missTimer); } catch (e0) { }
+      try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB4) { }
       if (!NETCALL.on || NETCALL.everPeer) return;
       var room = NETCALL.missRoom || '';
       var nm = NETCALL.missName || '';
@@ -7282,6 +7316,9 @@
       try { missSheet(nm, '', room); } catch (e1) { }
     }
     function cnStop(silent) {
+      /* 2026-12-16 (#76862) — 통화를 끊을 때 연결음을 멈춥니다.
+         cnStart 가 새 통화를 열면서 부르는 cnStop(true) 에서는 멈추지 않습니다(연결음이 곧바로 시작됨). */
+      try { if (!silent && window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB3) { }
       if (NETCALL.timer) clearInterval(NETCALL.timer);
       NETCALL.timer = null;
       if (NETCALL.on && NETCALL.room && NETCALL.me) {
@@ -7351,7 +7388,8 @@
       $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === rk); });
       if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
       /* 2026-12-16 (#76426) — 화면 위에 ↗ 발신 중 / ↙ 수신 중 + 이름·번호 (카메라·연결보다 먼저 띄웁니다) */
-      try { callDirFxShow(window.__LLANO_CALL_DIR === 'in' ? 'in' : 'out', roomName || map[rk] || rk, phone || ''); } catch (eDF) { }
+      /* 2026-12-16 (#76862) — 1:1(dm-) 통화에서만 거는 쪽 연결음을 냅니다(회의실은 제외) */
+      try { callDirFxShow(window.__LLANO_CALL_DIR === 'in' ? 'in' : 'out', roomName || map[rk] || rk, phone || '', /^dm-/.test(String(rk))); } catch (eDF) { }
       startLocalMedia();
       cnStart(rk, phone || '', roomName || '');
     }
@@ -7361,7 +7399,7 @@
        · 일반전화처럼 누가 걸었는지(이름·번호)와 방향이 또렷하게 보이도록
        ══════════════════════════════════════════════════════════════════════ */
     var CDF = { timer: null, t0: 0, dir: 'out', who: '', num: '', connected: false };
-    function callDirFxShow(dir, name, phone) {
+    function callDirFxShow(dir, name, phone, ringback) {
       var box = $('#callDirFx');
       if (!box) return;
       CDF.dir = (dir === 'in') ? 'in' : 'out';
@@ -7377,6 +7415,10 @@
       if (tm) tm.textContent = '00:00';
       box.className = 'call-dir-fx show ' + CDF.dir;
       box.hidden = false;
+      /* 2026-12-16 (#76862) — 거는 쪽 '뚜르르~' 연결음(440+480Hz · 1초 울리고 2초 쉼).
+         1:1 통화가 연결되거나 통화가 끝나면 즉시 멈춥니다. */
+      CDF.ringback = !!ringback && CDF.dir === 'out';
+      try { if (CDF.ringback && window.LLANO_SND) window.LLANO_SND.ringbackStart(); } catch (eRB0) { }
       clearInterval(CDF.timer);
       CDF.timer = setInterval(function () {
         if (!box || box.hidden) return;
@@ -7386,6 +7428,7 @@
         try { n = Number(remotePeerCount || 0); } catch (e1) { }
         if (n > 0 && !CDF.connected) {
           CDF.connected = true;
+          try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB1) { }
           var b2 = $('#cdfBadge');
           if (b2) { b2.textContent = (CDF.dir === 'in' ? '↙ ' : '↗ ') + t1('연결됨'); b2.className = 'cdf-badge ' + CDF.dir + ' on'; }
         }
@@ -7393,6 +7436,8 @@
     }
     function callDirFxHide() {
       clearInterval(CDF.timer); CDF.timer = null;
+      try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB2) { }
+      CDF.ringback = false;
       var box = $('#callDirFx');
       if (box) { box.hidden = true; box.className = 'call-dir-fx'; }
     }
@@ -8565,4 +8610,317 @@
       }
     });
   })();
+})();
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   🔊📳🔇 라노원 알림 모드 · 발신 연결음(ringback) · 착신 진동 · 🔔 꺼져 있어도 전화 (2026-12-16 · #76862)
+   · 값은 모두 무료 표준 기술(Web Audio · Vibration API · Web Push)만 씁니다.
+   · 알림 모드:  🔊 소리 → 벨소리+진동+연결음 / 📳 진동 → 진동만(수신 벨소리 금지) / 🔇 무음 → 화면만
+     · 모드는 localStorage('llano.snd.mode.v1')에 저장되어 새로고침해도 유지됩니다.
+   · 발신 연결음: 한국 일반 전화기와 같은 440Hz+480Hz 듀얼 톤, 1초 울리고 2초 쉼.
+   · 🔔 백그라운드 알림: 서비스워커(sw.js) + VAPID 로 라노원이 닫혀 있어도 알림이 옵니다.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.LLANO_SND) return;
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var LS_MODE = 'llano.snd.mode.v1';
+  var LS_PUSH = 'llano.push.saved.v1';
+  var LS_SNOOZE = 'llano.push.snooze.v1';
+  var MODES = ['sound', 'vibrate', 'silent'];
+  var VIB = [400, 200, 400, 1000];   /* 안드로이드 진동 패턴(2초) */
+
+  var S = {
+    mode: 'sound',
+    ctx: null, rbTimer: null, rbBeats: 0, rbActive: false,
+    vibTimer: null, vibrates: 0,
+    pushBusy: false, pushTries: 0, ringToneBeats: 0
+  };
+
+  function T(ko) { try { return window.LLANO18 ? window.LLANO18.t(ko) : ko; } catch (e) { return ko; } }
+  function toast(msg) { try { if (window.LLANO_TOAST) window.LLANO_TOAST(msg); } catch (e) { } }
+  function byId(id) { return document.getElementById(id); }
+
+  /* ── 모드 ─────────────────────────────────────────────── */
+  function readMode() {
+    var v = '';
+    try { v = localStorage.getItem(LS_MODE) || ''; } catch (e) { }
+    return MODES.indexOf(v) >= 0 ? v : 'sound';
+  }
+  function mode() { return S.mode; }
+  function setMode(m) {
+    if (MODES.indexOf(m) < 0) return;
+    S.mode = m;
+    try { localStorage.setItem(LS_MODE, m); } catch (e) { }
+    if (m === 'silent') { stopVibrate(); ringbackStop(); }
+    if (m === 'vibrate') { ringbackStop(); }
+    paint();
+    try { document.dispatchEvent(new CustomEvent('llano-snd-mode', { detail: { mode: m } })); } catch (e) { }
+    if (m === 'silent') toast(T('🔇 무음 — 벨소리·진동 없이 화면에만 표시합니다'));
+    else if (m === 'vibrate') toast(T('📳 진동 — 벨소리 없이 진동으로만 알려 줍니다'));
+    else toast(T('🔊 소리 — 벨소리와 진동으로 알려 줍니다'));
+  }
+  function paint() {
+    var bar = byId('sndBar');
+    if (!bar) return;
+    var pills = bar.querySelectorAll('[data-snd]');
+    for (var i = 0; i < pills.length; i++) {
+      var on = pills[i].getAttribute('data-snd') === S.mode;
+      if (on) pills[i].classList.add('on'); else pills[i].classList.remove('on');
+      pills[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var pb = byId('sndPushBtn');
+    if (pb) {
+      var supported = pushSupported();
+      var perm = supported ? Notification.permission : 'denied';
+      var need = supported && perm !== 'granted' && !snoozed();
+      pb.hidden = !need;
+      if (need) pb.textContent = '🔔 ' + T('꺼져 있어도 전화 받기');
+    }
+  }
+
+  /* ── 착신 진동 반복 (📳 진동·🔊 소리) ──────────────────── */
+  function startVibrate() {
+    if (!navigator.vibrate) return;
+    if (S.mode === 'silent') return;
+    try { navigator.vibrate(VIB); S.vibrates++; } catch (e) { }
+    if (S.vibTimer) return;
+    S.vibTimer = setInterval(function () {
+      if (S.mode === 'silent') { stopVibrate(); return; }
+      try { navigator.vibrate(VIB); S.vibrates++; } catch (e) { }
+    }, 2100);   /* 패턴 2초 + 100ms */
+  }
+  function stopVibrate() {
+    if (S.vibTimer) { clearInterval(S.vibTimer); S.vibTimer = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) { }
+  }
+
+  /* ── 거는 쪽 연결음 ringback (440+480Hz · 1초 울림 / 2초 쉼) ── */
+  function ringbackStart() {
+    if (S.mode === 'silent') return;
+    if (S.rbActive) return;
+    if (S.mode === 'vibrate') {
+      /* 📳 진동 모드 — 소리 없이 짧게 한 번만 알립니다 */
+      try { if (navigator.vibrate) navigator.vibrate([120, 90, 120]); } catch (e) { }
+      S.rbActive = true;
+      setTimeout(function () { if (S.mode === 'vibrate') { S.rbActive = false; } }, 900);
+      return;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = null;
+    try { ctx = new AC(); } catch (e) { return; }
+    S.ctx = ctx;
+    S.rbActive = true;
+    S.rbBeats = 0;
+    function beat() {
+      if (!S.ctx) return;
+      if (S.mode !== 'sound') { ringbackStop(); return; }
+      try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) { }
+      var t0 = ctx.currentTime + 0.02;
+      [440, 480].forEach(function (f) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.085, t0 + 0.03);
+        g.gain.setValueAtTime(0.085, t0 + 0.86);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.0);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0); o.stop(t0 + 1.02);
+      });
+      S.rbBeats++;
+    }
+    beat();
+    S.rbTimer = setInterval(beat, 3000);
+  }
+  function ringbackStop() {
+    if (S.rbTimer) { clearInterval(S.rbTimer); S.rbTimer = null; }
+    if (S.ctx) { try { S.ctx.close(); } catch (e) { } S.ctx = null; }
+    S.rbActive = false;
+  }
+  function ringbackActive() { return !!S.rbActive; }
+  function noteRingTone() { S.ringToneBeats++; }
+
+  /* ── 🔔 백그라운드 알림(Web Push) ──────────────────────── */
+  function pushSupported() {
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  }
+  function snoozed() {
+    var t = 0;
+    try { t = Number(localStorage.getItem(LS_SNOOZE) || 0) || 0; } catch (e) { }
+    return t > Date.now();
+  }
+  function snooze(days) {
+    try { localStorage.setItem(LS_SNOOZE, String(Date.now() + days * 24 * 3600 * 1000)); } catch (e) { }
+  }
+  function acctId() {
+    try {
+      var a = JSON.parse(localStorage.getItem('llano.sns.acct.v1') || 'null');
+      return (a && a.id) || '';
+    } catch (e) { return ''; }
+  }
+  function b64uToU8(v) {
+    var t = String(v || '').replace(/-/g, '+').replace(/_/g, '/');
+    var pad = t + '='.repeat((4 - (t.length % 4)) % 4);
+    var raw = atob(pad), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function vapidKey() {
+    return fetch(API + '/ai/push/vapid', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j && j.ok && j.key) ? j.key : ''; })
+      .catch(function () { return ''; });
+  }
+  function subscribePush() {
+    if (!pushSupported()) return Promise.resolve({ ok: false, error: 'NO_PUSH' });
+    if (Notification.permission !== 'granted') return Promise.resolve({ ok: false, error: 'NO_PERM' });
+    var id = acctId();
+    if (!id) return Promise.resolve({ ok: false, error: 'NO_ID' });
+    if (!navigator.serviceWorker.ready) return Promise.resolve({ ok: false, error: 'NO_SW' });
+    return navigator.serviceWorker.ready.then(function (reg) {
+      if (!reg || !reg.pushManager) return { ok: false, error: 'NO_SW' };
+      return vapidKey().then(function (key) {
+        if (!key) return { ok: false, error: 'NO_VAPID' };
+        return reg.pushManager.getSubscription().then(function (sub) {
+          if (sub) return sub;
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(key) });
+        }).then(function (sub) {
+          if (!sub) return { ok: false, error: 'NO_SUB' };
+          return fetch(API + '/ai/push/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id, sub: sub.toJSON(), ua: String(navigator.userAgent || '').slice(0, 60) })
+          }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j && j.ok) { try { localStorage.setItem(LS_PUSH, id); } catch (e) { } }
+            return { ok: !!(j && j.ok), id: id, res: j };
+          });
+        });
+      });
+    }).catch(function (e) { return { ok: false, error: String((e && e.message) || e) }; });
+  }
+  function askPush() {
+    if (!pushSupported()) { toast(T('이 브라우저는 백그라운드 알림을 지원하지 않아요')); return; }
+    var go = function (perm) {
+      if (perm !== 'granted') {
+        snooze(7);
+        paint();
+        toast(T('알림을 허용하면 라노원이 꺼져 있어도 전화를 받을 수 있어요'));
+        return;
+      }
+      subscribePush().then(function (res) {
+        if (res && res.ok) { toast(T('🔔 이제 라노원이 꺼져 있어도 전화가 옵니다')); paint(); }
+        else if (res && res.error === 'NO_ID') { toast(T('번호로 가입(로그인)한 뒤 다시 눌러 주세요')); }
+        else if (res && res.error === 'NO_SW') { toast(T('앱을 한 번 새로고침한 뒤 다시 눌러 주세요')); }
+        else { toast(T('알림 등록을 마치지 못했어요 — 잠시 뒤 다시 시도해 주세요')); }
+      });
+    };
+    if (Notification.permission === 'granted') { go('granted'); return; }
+    try {
+      var p = Notification.requestPermission(function (r) { go(r); });
+      if (p && p.then) p.then(go).catch(function () { go(Notification.permission); });
+    } catch (e) { go(Notification.permission); }
+  }
+
+  /* ── ?callroom= — 알림을 눌러 들어온 경우 받기 카드 ────── */
+  function pendingCallRoom() {
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var room = q.get('callroom');
+    if (!room) return;
+    var name = q.get('callname') || '';
+    var media = q.get('callmedia') === 'video' ? 'video' : 'audio';
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (typeof window.LLANO_CALL_RING === 'function') {
+        clearInterval(iv);
+        window.LLANO_CALL_RING(room, name, media);
+        try {
+          var u = new URL(location.href);
+          ['callroom', 'callauto', 'callname', 'callmedia'].forEach(function (k) { u.searchParams.delete(k); });
+          history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+        } catch (e) { }
+      } else if (tries > 40) { clearInterval(iv); }
+    }, 350);
+  }
+
+  /* ── 서비스워커 → 화면 (알림 클릭) ─────────────────────── */
+  function bindSwMessages() {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        var d = (ev && ev.data) || {};
+        if (d.t !== 'call-notify') return;
+        if (d.action === 'decline') return;
+        if (typeof window.LLANO_CALL_OPEN === 'function') window.LLANO_CALL_OPEN(d.room || '', d.name || '', d.media || 'audio');
+        else if (typeof window.LLANO_CALL_RING === 'function') window.LLANO_CALL_RING(d.room || '', d.name || '', d.media || 'audio');
+      });
+    } catch (e) { }
+  }
+
+  function bind() {
+    var bar = byId('sndBar');
+    if (bar) {
+      bar.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== bar && !t.getAttribute) t = t.parentNode;
+        if (!t || t === bar) return;
+        var m = t.getAttribute && t.getAttribute('data-snd');
+        if (m) { setMode(m); return; }
+        if (t.id === 'sndPushBtn') askPush();
+      });
+    }
+    /* 자동 확인 — 이미 알림을 허용한 기기는 조용히 구독을 다시 맞춥니다(로그인 뒤 id 생기면) */
+    S.pushTries = 0;
+    var iv = setInterval(function () {
+      S.pushTries++;
+      var saved = '';
+      try { saved = localStorage.getItem(LS_PUSH) || ''; } catch (e) { }
+      var id = acctId();
+      if (pushSupported() && Notification.permission === 'granted' && id && saved !== id && !S.pushBusy) {
+        S.pushBusy = true;
+        subscribePush().then(function () { S.pushBusy = false; paint(); }, function () { S.pushBusy = false; });
+      }
+      if (S.pushTries > 60) { clearInterval(iv); }
+    }, 5000);
+  }
+
+  window.LLANO_SND = {
+    mode: mode,
+    setMode: setMode,
+    paint: paint,
+    startVibrate: startVibrate,
+    stopVibrate: stopVibrate,
+    ringbackStart: ringbackStart,
+    ringbackStop: ringbackStop,
+    ringbackActive: ringbackActive,
+    noteRingTone: noteRingTone,
+    stats: function () { return { mode: S.mode, rbBeats: S.rbBeats, vibrates: S.vibrates, ringToneBeats: S.ringToneBeats, rbActive: S.rbActive }; },
+    askPush: askPush,
+    subscribePush: subscribePush,
+    pushState: function () {
+      return {
+        supported: pushSupported(),
+        permission: (typeof Notification !== 'undefined') ? Notification.permission : 'none',
+        saved: (function () { try { return localStorage.getItem(LS_PUSH) || ''; } catch (e) { return ''; } })(),
+        id: acctId()
+      };
+    }
+  };
+
+  function boot() {
+    S.mode = readMode();
+    paint();
+    bind();
+    bindSwMessages();
+    pendingCallRoom();
+    /* 언어가 바뀌면 알약 글씨도 그 언어로 */
+    document.addEventListener('llano-lang', function () { paint(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
