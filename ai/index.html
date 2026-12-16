@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=20261216rail">
+<link rel="stylesheet" href="/ai/app.css?v=20261216sns">
 <!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=2">
 </head>
@@ -188,42 +188,67 @@
 
     <div class="thread" id="thread" aria-live="polite"></div>
 
-    <!-- ────────── 💬 카카오톡·라인 스타일 SNS 톡 창 ────────── -->
+    <!-- ────────── 💬 카카오톡식 SNS 톡 (2026-12-16 · [👥 친구] / [💬 대화방] / 대화창) ────────── -->
     <section class="sns-view" id="snsView" hidden>
-      <div class="sns-members-bar" id="snsMembersBar">
+      <!-- 상단 하위 탭 — 크게, 한눈에 -->
+      <div class="sns-subtabs" id="snsSubtabs" role="tablist" aria-label="친구·대화방 전환">
+        <button type="button" role="tab" data-snstab="friends" class="on" aria-selected="true">👥 친구</button>
+        <button type="button" role="tab" data-snstab="rooms" aria-selected="false">💬 대화방</button>
+        <button type="button" class="sns-sub-add" id="snsAddFriendBtn" title="전화번호로 친구 추가 · 1:1 톡방 바로 열기">＋ 친구 추가</button>
+      </div>
+
+      <!-- ① 👥 친구 화면 -->
+      <div class="sns-pane" id="snsPaneFriends">
+        <div class="sns-fsearch">
+          <input id="snsFriendSearch" type="search" autocomplete="off" enterkeyhint="search"
+                 placeholder="🔍 이름 · 전화번호로 찾기" data-ph-short="🔍 이름·번호로 찾기" aria-label="이름 · 전화번호로 찾기">
+        </div>
+        <div class="fl-list" id="snsFriendList"></div>
+      </div>
+
+      <!-- ② 💬 대화방 목록 화면 -->
+      <div class="sns-pane" id="snsPaneRooms" hidden>
+        <button type="button" class="sns-welcome" id="snsWelcome" title="글로벌 오픈톡 — 전 세계 친구 초대하기">
+          <img class="sw-mark" src="/ai/logo-mark-white.png?v=20261215leaf" alt="" width="22" height="22" decoding="async">
+          <span class="sw-txt"><b>LLANO One Global Open Talk</b><i>· 친구 초대</i></span>
+          <span class="sns-welcome-cta">열기</span>
+        </button>
+        <div class="sns-room-list" id="snsRoomList"></div>
+        <div class="sns-room-foot">
+          <button type="button" class="sns-new-room" id="snsNewRoom">＋ 새 친구방</button>
+          <button type="button" class="sns-lock-btn" id="snsArchiveBtn" title="대화·사진 영구 보존 신청 (월 990원)">🔒 영구 보존</button>
+        </div>
+      </div>
+
+      <!-- ③ 💬 대화방(채팅) 화면 -->
+      <div class="sns-pane sns-pane-chat" id="snsPaneChat" hidden>
+        <div class="sns-room-head">
+          <button type="button" class="sns-back" id="snsBackToList" title="대화방 목록으로 돌아가기">← 목록</button>
+          <div class="sns-room-title-wrap"><b id="snsRoomTitle">🌏 글로벌 오픈톡</b><i id="snsRoomSub">전 세계 LLANO 친구들과 실시간 대화</i></div>
+          <div class="sns-room-acts">
+            <button type="button" class="sns-act" id="snsTransBtn">🌐 번역 ON</button>
+            <button type="button" class="sns-act" id="snsInviteBtn">🔗 초대</button>
+            <button type="button" class="sns-act" id="snsVoiceBtn" title="📞 음성 통화 — 카메라 없이">📞 음성</button>
+            <button type="button" class="sns-act primary" id="snsCallBtn" title="📹 화상 통화">📹 화상</button>
+          </div>
+        </div>
+        <div class="sns-msgs" id="snsMsgs"></div>
+        <form class="sns-form" id="snsForm" autocomplete="off">
+          <input type="file" id="snsFile" hidden multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.hwp,.txt,.zip">
+          <button type="button" class="sns-plus" id="snsPlus" aria-label="더 보내기 (사진·파일 · 위성 뷰 카드)">＋</button>
+          <input id="snsInput" placeholder="친구에게 SNS 메시지 보내기..." maxlength="300">
+          <button type="button" class="sns-mic" id="snsMic" aria-label="음성으로 입력">🎙️</button>
+          <button type="submit" id="snsSend">전송</button>
+        </form>
+      </div>
+
+      <!-- 예전 상단 구성원 줄 — 기능(친구 수·번호 추가)은 위 탭으로 옮겼고, 스크립트 호환용으로만 남깁니다 -->
+      <div class="sns-members-bar" id="snsMembersBar" hidden>
         <button type="button" class="sns-phone-btn" id="snsFriendsBtn" title="친구·전화번호부 열기 (1:1 톡 · 바로 통화)">👥 친구·전화번호부</button>
         <button type="button" class="sns-add-btn" id="snsPhoneBtn" title="전화번호로 가입 · 친구추가">＋ 번호 추가</button>
-        <button type="button" class="sns-lock-btn" id="snsArchiveBtn" title="대화·사진 영구 보존 신청">🔒 영구 보존</button>
         <span class="sns-m-title" id="snsMCount"></span>
         <div class="sns-m-list" id="snsMembersList" hidden></div>
       </div>
-      <!-- 2026-12-15 글로벌 오픈톡 웰컴 배너 (가로형) — 누르면 초대 링크 공유 -->
-      <button type="button" class="sns-welcome" id="snsWelcome" title="글로벌 오픈톡 — 전 세계 친구 초대하기">
-        <img class="sw-mark" src="/ai/logo-mark-white.png?v=20261215leaf" alt="" width="22" height="22" decoding="async">
-        <span class="sw-txt"><b>LLANO One Global Open Talk</b><i>· 친구 초대</i></span>
-        <span class="sns-welcome-cta">열기</span>
-      </button>
-      <div class="sns-rooms" id="snsRooms">
-        <button type="button" class="sns-new-room" id="snsNewRoom">＋ 새 친구방</button>
-      </div>
-      <div class="sns-room-head">
-        <div><b id="snsRoomTitle">🌏 글로벌 오픈톡</b><i id="snsRoomSub">전 세계 LLANO 친구들과 실시간 대화</i></div>
-        <div class="sns-room-acts">
-          <button type="button" class="sns-act" id="snsToggleTop" title="위쪽 배너·방 목록 접기/펼치기">▴ 접기</button>
-          <button type="button" class="sns-act" id="snsTransBtn">🌐 번역 ON</button>
-          <button type="button" class="sns-act" id="snsInviteBtn">🔗 초대</button>
-          <button type="button" class="sns-act" id="snsVoiceBtn" title="📞 음성 통화 — 카메라 없이">📞 음성</button>
-          <button type="button" class="sns-act primary" id="snsCallBtn" title="📹 화상 통화">📹 화상</button>
-        </div>
-      </div>
-      <div class="sns-msgs" id="snsMsgs"></div>
-      <form class="sns-form" id="snsForm" autocomplete="off">
-        <input type="file" id="snsFile" hidden multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.hwp,.txt,.zip">
-        <button type="button" class="sns-plus" id="snsPlus" aria-label="더 보내기 (사진·파일 · 위성 뷰 카드)">＋</button>
-        <input id="snsInput" placeholder="친구에게 SNS 메시지 보내기..." maxlength="300">
-        <button type="button" class="sns-mic" id="snsMic" aria-label="음성으로 입력">🎙️</button>
-        <button type="submit" id="snsSend">전송</button>
-      </form>
     </section>
 
     <!-- ────────── 📹 앱 내장 1초 즉시 화상회의·통화 (프로그램 설치 100% 없음) ────────── -->
@@ -609,16 +634,7 @@
   </div>
 </div>
 
-<!-- ────────── 👥 친구·전화번호부 (2026-12-15) ────────── -->
-<div class="sheet" id="sheetFriends" hidden role="dialog" aria-modal="true" aria-label="친구 전화번호부">
-  <div class="sheet-card" style="max-width:min(520px,100%)">
-    <h2>👥 친구·전화번호부</h2>
-    <p class="sheet-sub">이름을 누르면 <b>1:1 톡</b>, 📞를 누르면 <b>바로 화상·음성 통화</b>로 연결됩니다.</p>
-    <input id="snsFriendSearch" placeholder="🔍 이름 · 전화번호로 찾기" style="width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid #cbd5e1;font-size:14px;font-weight:700;margin-bottom:8px">
-    <div id="snsFriendList" class="fl-list"></div>
-    <div class="sheet-btns"><button type="button" class="ghost" id="snsFriendsClose">닫기</button></div>
-  </div>
-</div>
+<!-- 2026-12-16 친구 목록은 SNS 톡의 [👥 친구] 화면으로 통합되었습니다 -->
 
 <!-- ────────── 📞 번호로 가입 · 친구추가 · 계정 복구 (2026-12-15) ────────── -->
 <div class="sheet" id="sheetSnsPhone" hidden role="dialog" aria-modal="true" aria-label="번호로 가입·친구추가">
@@ -983,13 +999,13 @@
   </div>
 </div>
 
-<script src="/ai/i18n27.js?v=20261216tm" defer></script>
+<script src="/ai/i18n27.js?v=20261216sns" defer></script>
 <script src="/ai/i18n27_wallet.js?v=1" defer></script>
 <script src="/ai/i18n27_cam.js?v=1" defer></script>
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=2" defer></script>
-<script src="/ai/app.js?v=20261216polite" defer></script>
+<script src="/ai/app.js?v=20261216sns" defer></script>
 <script src="/ai/music.js?v=2" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>

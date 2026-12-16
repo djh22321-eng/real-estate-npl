@@ -2468,3 +2468,122 @@ body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
   .c-ctrl span{font-size:9.5px!important}
   .topbar .top-brand .tb-talk{font-size:10px!important}
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 (대표님 지시) 💬 SNS 톡 → 카카오톡식 [👥 친구] / [💬 대화방]
+    · 상단 하위 탭을 크게, 친구는 이름·번호가 절대 잘리지 않게(2버튼만),
+      방을 누르면 바로 대화창으로 들어가고 [← 목록]으로 언제든 나옵니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.sns-subtabs{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,255,255,.9);
+  border-bottom:1px solid rgba(17,17,17,.09);flex-shrink:0;position:relative;z-index:6;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sns-subtabs button[data-snstab]{flex:1 1 0;min-width:0;height:44px;border-radius:13px;cursor:pointer;
+  border:1.5px solid #d5e6f2;background:#ffffff;color:#24332E;font-size:14.5px;font-weight:900;letter-spacing:-.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.15s}
+.sns-subtabs button[data-snstab].on{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff;
+  box-shadow:0 6px 16px -9px rgba(15,107,79,.85)}
+.sns-subtabs .sns-sub-add{flex:0 0 auto;height:44px;padding:0 13px;border-radius:13px;cursor:pointer;
+  border:1.5px solid #bfe3d3;background:#e8f6ef;color:#0f6b4f;font-size:13px;font-weight:900;white-space:nowrap}
+.sns-subtabs .sns-sub-add:hover{background:#d8f2e6}
+
+.sns-pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.sns-pane[hidden]{display:none!important}
+
+/* ① 친구 — 검색 + 목록 */
+.sns-fsearch{flex:0 0 auto;padding:9px 12px 7px;background:rgba(255,255,255,.72);display:flex;justify-content:center}
+.sns-fsearch input{width:100%;max-width:860px;height:42px;padding:0 14px;border-radius:13px;border:1.5px solid #cbd8d1;
+  background:#fff;font-size:14px;font-weight:700;color:#111;min-width:0}
+.sns-fsearch input:focus{outline:none;border-color:#0f6b4f;box-shadow:0 0 0 3px rgba(15,107,79,.12)}
+#snsPaneFriends .fl-list{flex:1 1 auto;max-height:none;overflow-y:auto;margin:0;padding:0 10px 12px;gap:0;align-items:center}
+#snsPaneFriends .fl-row{gap:10px;padding:11px 6px;width:100%;max-width:860px}
+.fl-ava{flex:0 0 auto;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  font-size:19px;background:linear-gradient(180deg,#eef6ff,#e3eefb);border:1px solid #dbe7f2}
+.fl-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left}
+.fl-txt b{font-size:15px;font-weight:900;color:#111;letter-spacing:-.2px;line-height:1.25;
+  white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+.fl-txt em{font-style:normal;font-size:12.5px;font-weight:800;color:#0f6b4f;letter-spacing:.1px;
+  white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.fl-who{flex:1 1 auto;min-width:0;display:flex;flex-direction:row;align-items:center;gap:10px;background:none;border:0;
+  cursor:pointer;text-align:left;padding:0}
+.fl-acts{display:flex;gap:6px;flex-shrink:0}
+.fl-b.talk{background:#FEE500;border-color:#e6cf00;color:#191919;font-weight:900}
+.fl-b.call{background:#ffffff;border-color:#0f6b4f;color:#0f6b4f}
+
+/* ② 대화방 목록 */
+.sns-room-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;align-items:center}
+.sns-room-row{display:flex;align-items:center;gap:10px;width:100%;max-width:860px;padding:11px 11px;border-radius:15px;
+  background:#fff;border:1.5px solid #e4eef6;cursor:pointer;text-align:left;transition:.14s}
+.sns-room-row:hover{border-color:#0f6b4f;background:#f6fdfa}
+.sns-room-row.on{border-color:#0f6b4f;background:#eefaf4;box-shadow:0 5px 14px -11px rgba(15,107,79,.9)}
+.rr-ava{flex:0 0 auto;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(180deg,#eef6ff,#e2eefb);border:1px solid #dbe7f2}
+.rr-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rr-txt b{display:block;font-size:14.5px;font-weight:900;color:#111;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr-txt i{display:block;font-style:normal;font-size:12px;font-weight:700;color:#5b6b66;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr-meta{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#7b8a84;align-self:flex-start;padding-top:3px}
+.sns-room-foot{flex:0 0 auto;display:flex;gap:7px;padding:9px 10px calc(9px + var(--safe-b));
+  border-top:1px solid rgba(17,17,17,.07);background:rgba(255,255,255,.9)}
+.sns-room-foot .sns-new-room{flex:1 1 auto;height:40px;border-radius:12px;border:1.5px solid #bfe3d3;
+  background:#e8f6ef;color:#0f6b4f;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.sns-room-foot .sns-lock-btn{flex:0 0 auto;height:40px;padding:0 12px;border-radius:12px;border:1.5px solid #cbd8d1;
+  background:#fff;color:#24332E;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+
+/* ③ 대화창 — [← 목록] + 방 이름 + 통화/번역 */
+.sns-room-head{justify-content:flex-start}
+.sns-back{flex:0 0 auto;height:34px;padding:0 11px;border-radius:10px;border:1.5px solid #cbd8d1;
+  background:#fff;color:#0f6b4f;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.sns-back:hover{background:#eefaf4;border-color:#0f6b4f}
+.sns-room-title-wrap{flex:1 1 auto;min-width:0}
+
+/* 📞 전화 방법 고르기 시트 */
+.call-pick{display:flex;flex-direction:column;gap:8px}
+.call-pick-b{width:100%;height:50px;border-radius:14px;border:1.5px solid #cbd8d1;background:#fff;
+  color:#111;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-pick-b.primary{background:#0f6b4f;border-color:#0f6b4f;color:#fff}
+.call-pick-b:hover{border-color:#0f6b4f}
+
+@media (min-width:900px){
+  #snsPaneFriends .fl-row{border:1px solid #e4eef6;border-bottom:1px solid #e4eef6;border-radius:14px;
+    background:#fff;margin:0 0 6px;padding:10px 14px}
+  #snsPaneFriends .fl-row:last-child{margin-bottom:0}
+  #snsPaneFriends .fl-row:hover{background:#f6fdfa;border-color:#0f6b4f}
+  #snsPaneFriends .fl-row.on{background:#eefaf4;border-color:#0f6b4f}
+}
+
+@media (max-width:560px){
+  .sns-subtabs{padding:7px 8px;gap:5px}
+  .sns-subtabs button[data-snstab]{height:40px;font-size:clamp(12.5px,3.7vw,14px)!important;border-radius:11px}
+  .sns-subtabs .sns-sub-add{height:40px;padding:0 10px;font-size:clamp(11px,3.2vw,12.5px)!important;border-radius:11px}
+  .sns-fsearch{padding:7px 8px 6px}
+  .sns-fsearch input{height:40px;font-size:13px}
+  #snsPaneFriends .fl-list{padding:0 6px 10px}
+  #snsPaneFriends .fl-row{padding:9px 4px;gap:7px}
+  .fl-ava{width:38px;height:38px;border-radius:12px;font-size:17px}
+  .fl-txt b{font-size:clamp(13px,3.8vw,14.5px)!important}
+  .fl-txt em{font-size:clamp(10.5px,3vw,12.5px)!important}
+  .fl-acts{gap:5px}
+  .fl-b{padding:7px 9px!important;font-size:clamp(10.5px,3vw,12px)!important}
+  .sns-room-head{flex-wrap:wrap;row-gap:6px}
+  .sns-room-head>.sns-room-title-wrap{flex:1 1 calc(100% - 82px)!important;min-width:0!important}
+  .sns-room-head .sns-room-acts{flex:1 1 100%!important;min-width:0!important}
+  .rr-ava{width:40px;height:40px;border-radius:13px;font-size:18px}
+  .rr-txt b{font-size:clamp(13px,3.7vw,14.5px)!important}
+  .rr-txt i{font-size:clamp(10.5px,3vw,12px)!important}
+  .sns-room-foot .sns-new-room,.sns-room-foot .sns-lock-btn{height:38px;font-size:11.5px}
+}
+@media (max-width:348px){
+  .sns-subtabs .sns-sub-add{padding:0 8px;font-size:10.5px!important}
+  .fl-b{padding:6px 7px!important;font-size:10px!important}
+}
+/* 다크 테마 */
+body[data-theme="dark"] .sns-subtabs{background:#0f241f!important;border-bottom-color:rgba(255,255,255,.14)!important}
+body[data-theme="dark"] .sns-subtabs button[data-snstab]{background:#16332b!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.18)!important}
+body[data-theme="dark"] .sns-subtabs button[data-snstab].on{background:#10b981!important;color:#052e16!important;border-color:#10b981!important}
+body[data-theme="dark"] .sns-room-row{background:#122c25!important;border-color:rgba(255,255,255,.14)!important}
+body[data-theme="dark"] .rr-txt b{color:#f8fafc!important}
+body[data-theme="dark"] .rr-txt i{color:#cbd5e1!important}
+body[data-theme="dark"] .sns-fsearch input{background:#122c25!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
+body[data-theme="dark"] .fl-txt b{color:#f8fafc!important}

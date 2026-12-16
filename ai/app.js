@@ -3232,13 +3232,14 @@
         try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) {}
       }
     }
-    function openMemberDm(member) {
+    /* 1:1 방을 (없으면 만들어서) 준비만 합니다 — 화면 이동은 하지 않음 */
+    function ensureDmRoom(member) {
       var rid = 'dm-' + member.id;
       var r = snsRooms.find(function (x) { return x.id === rid; });
       if (!r) {
         r = {
           id: rid,
-          title: member.flag + ' ' + member.name,
+          title: (member.flag || '👤') + ' ' + member.name,
           sub: member.role + ' · 자동 연결된 1:1 톡방',
           msgs: [{ who: member.name, me: false, text: '안녕하세요! ' + member.name + '입니다. 초대 없이 바로 대화하고 📹 통화도 할 수 있어요.', at: '방금' }]
         };
@@ -3246,9 +3247,18 @@
         try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {}
         sharePost('/ai/sns/rooms', { action: 'create', id: rid, title: r.title, sub: r.sub, owner: member.name });
       }
+      return rid;
+    }
+    function openMemberDm(member, wantFocus) {
+      var rid = ensureDmRoom(member);
       activeRoomId = rid;
+      /* 2026-12-16 — 친구를 한 번 누르면 곧바로 1:1 대화창이 열리고 입력창이 뜹니다 */
+      snsChatOpen = true;
       renderSns();
       shareRoomSwitch();
+      if (wantFocus) {
+        setTimeout(function () { try { var i = $('#snsInput'); if (i) i.focus({ preventScroll: true }); } catch (e) {} }, 90);
+      }
     }
     function renderMembersBar() {
       syncMyMember();
@@ -3258,7 +3268,7 @@
       renderFriendList();
     }
 
-    /* 👥 친구·전화번호부 — 카톡 친구 목록처럼 이름 + 전화번호 세로 리스트 */
+    /* 👥 친구 — 카톡 친구 목록처럼 이름·번호를 넉넉히, 오른쪽은 [💬 톡][📞 전화] 2버튼만 */
     function renderFriendList() {
       var box = $('#snsFriendList');
       if (!box) return;
@@ -3269,59 +3279,91 @@
         return hay.indexOf(q) >= 0;
       });
       if (!rows.length) {
-        box.innerHTML = '<div class="fl-empty">' + (q ? '찾는 친구가 없습니다.' : '아직 친구가 없습니다. 위 [＋ 번호 추가]로 전화번호를 넣어 보세요.') + '</div>';
+        box.innerHTML = '<div class="fl-empty">' + esc(q ? t1('찾는 친구가 없습니다.') : t1('아직 친구가 없습니다. 위 [＋ 친구 추가]를 눌러 전화번호로 친구를 찾아보세요.')) + '</div>';
         return;
       }
       box.innerHTML = '';
       rows.forEach(function (m) {
-        var row = el('div', 'fl-row' + (activeRoomId === 'dm-' + m.id ? ' on' : ''));
+        var row = el('div', 'fl-row' + (snsChatOpen && activeRoomId === 'dm-' + m.id ? ' on' : ''));
         var who = el('button', 'fl-who');
         who.type = 'button';
         var phRaw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : String(m.phone || '').replace(/[^0-9]/g, '');
-        /* 가입 여부와 상관없이 번호를 누르면 휴대폰 기본 전화 앱으로 바로 겁니다 (지시 #70573) */
-        who.innerHTML = '<b>' + esc(m.name || '친구') + '</b>' + (phRaw
-          ? '<em class="fl-tel" title="휴대폰으로 바로 전화 (가입 여부 무관)">📱 ' + esc(phFmt(phRaw)) + '</em>'
-          : '<em>번호 미등록</em>');
-        who.addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(m); });
-        var telEl = who.querySelector('.fl-tel');
-        if (telEl) telEl.addEventListener('click', function (ev) {
-          ev.preventDefault(); ev.stopPropagation();
-          try { location.href = 'tel:' + phRaw; } catch (e) { }
-        });
+        var status = phRaw ? phFmt(phRaw) : (m.role || (m.online ? t1('온라인') : ''));
+        who.innerHTML =
+          '<span class="fl-ava" aria-hidden="true">' + esc(m.flag || '👤') + '</span>' +
+          '<span class="fl-txt"><b>' + esc(m.name || t1('친구')) + '</b><em>' + esc(status) + '</em></span>';
+        /* 이름·번호 영역을 한 번만 눌러도 바로 1:1 톡방 */
+        who.addEventListener('click', function () { openMemberDm(m, true); });
         var acts = el('div', 'fl-acts');
-        var talk = el('button', 'fl-b');
-        talk.type = 'button'; talk.textContent = '💬 톡';
-        talk.title = m.name + '님과 1:1 톡';
-        talk.addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(m); });
+        var talk = el('button', 'fl-b talk');
+        talk.type = 'button';
+        talk.textContent = t1('💬 톡');
+        talk.title = (m.name || '') + ' · ' + t1('1:1 톡');
+        talk.addEventListener('click', function (ev) { ev.stopPropagation(); openMemberDm(m, true); });
         var call = el('button', 'fl-b call');
-        call.type = 'button'; call.textContent = '📞 바로 전화';
-        call.title = m.name + '님과 음성 통화 (카메라 없이 바로 연결)';
-        call.addEventListener('click', function () { closeSheets(); openMemberDm(m); startVoiceCall('dm-' + m.id, m.name); });
-        var vcall = el('button', 'fl-b');
-        vcall.type = 'button'; vcall.textContent = '📹 화상';
-        vcall.title = m.name + '님과 화상 통화';
-        vcall.addEventListener('click', function () { closeSheets(); openMemberDm(m); startVideoCall('dm-' + m.id, m.name); });
-        /* 📱 일반전화 — 앱에 가입하지 않은 친구도 휴대폰 전화로 바로 통화 */
-        var telb = el('button', 'fl-b');
-        telb.type = 'button'; telb.textContent = '📱 일반전화';
-        telb.title = '휴대폰 기본 전화 앱으로 바로 걸기 (가입 여부 무관)';
-        telb.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          if (phRaw) { try { location.href = 'tel:' + phRaw; } catch (e) { } return; }
-          toast('번호가 없습니다 — [＋ 번호 추가]로 번호를 넣거나 초대 링크를 보내 주세요');
-          try { if ($('#snsPhoneBtn')) $('#snsPhoneBtn').click(); } catch (e2) { }
-        });
-        var mentb = el('button', 'fl-b');
-        mentb.type = 'button'; mentb.textContent = '💬 공유';
-        mentb.title = '부재중 알림 · 초대 멘트 공유';
-        mentb.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          try { missSheet(m.name, m.phone || '', 'dm-' + m.id); } catch (eM) { }
-        });
-        acts.appendChild(talk); acts.appendChild(call); acts.appendChild(vcall); acts.appendChild(telb); acts.appendChild(mentb);
+        call.type = 'button';
+        call.textContent = t1('📞 전화');
+        call.title = (m.name || '') + ' · ' + t1('음성 통화') + ' / ' + t1('화상 통화') + ' / ' + t1('휴대폰 전화');
+        /* 화상·일반전화는 전화 버튼의 방법 고르기 시트에서 바로 (이름 줄을 잡아먹지 않게) */
+        call.addEventListener('click', function (ev) { ev.stopPropagation(); openCallSheet(m); });
+        acts.appendChild(talk); acts.appendChild(call);
         row.appendChild(who); row.appendChild(acts);
         box.appendChild(row);
       });
+    }
+
+    /* 📞 전화 버튼 — 음성 통화 · 화상 통화 · 휴대폰 전화를 한 번에 고르는 시트 */
+    function openCallSheet(m) {
+      ensureDmRoom(m);
+      var phRaw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : String(m.phone || '').replace(/[^0-9]/g, '');
+      var sh = $('#sheetCallPick');
+      if (!sh) {
+        sh = el('div', 'sheet'); sh.id = 'sheetCallPick'; sh.hidden = true;
+        sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+        sh.innerHTML = '<div class="sheet-card" style="max-width:min(400px,100%)">' +
+          '<h2 id="callPickWho">📞 ' + esc(t1('전화')) + '</h2>' +
+          '<p class="sheet-sub">' + esc(t1('어떤 방법으로 연결할까요?')) + '</p>' +
+          '<div class="call-pick" id="callPickBtns"></div>' +
+          '<div class="sheet-btns"><button type="button" class="ghost" id="callPickClose">' + esc(t1('닫기')) + '</button></div>' +
+          '</div>';
+        document.body.appendChild(sh);
+        sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
+        var cb = $('#callPickClose'); if (cb) cb.addEventListener('click', function () { sh.hidden = true; });
+      }
+      if ($('#callPickWho')) $('#callPickWho').textContent = '📞 ' + (m.name || t1('친구'));
+      var box = $('#callPickBtns');
+      if (box) {
+        box.innerHTML = '';
+        var mk = function (label, cls, fn) {
+          var b = el('button', 'call-pick-b' + (cls ? ' ' + cls : ''));
+          b.type = 'button'; b.textContent = label;
+          b.addEventListener('click', fn);
+          box.appendChild(b);
+        };
+        mk('📞 ' + t1('음성 통화'), 'primary', function () {
+          sh.hidden = true;
+          openMemberDm(m, false);
+          try { startVoiceCall('dm-' + m.id, m.name); } catch (e) { }
+        });
+        mk('📹 ' + t1('화상 통화'), '', function () {
+          sh.hidden = true;
+          openMemberDm(m, false);
+          try { startVideoCall('dm-' + m.id, m.name); } catch (e) { }
+        });
+        if (phRaw) {
+          mk('📱 ' + t1('휴대폰 전화') + ' ' + phFmt(phRaw), '', function () {
+            sh.hidden = true;
+            try { location.href = 'tel:' + phRaw; } catch (e) { }
+          });
+        } else {
+          mk('📱 ' + t1('휴대폰 전화'), '', function () {
+            sh.hidden = true;
+            toast(t1('번호가 없습니다 — [＋ 친구 추가]로 번호를 넣어 주세요'));
+          });
+        }
+      }
+      sh.hidden = false;
+      try { if (L18) L18.apply(sh); } catch (e) { }
     }
 
     /* ══════════════════════════════════════════════════════════════════════
@@ -3614,8 +3656,9 @@
     }
     function openFriendList() {
       closeSheets();
-      if ($('#sheetFriends')) $('#sheetFriends').hidden = false;
-      renderFriendList();
+      /* 2026-12-16 — 별도 창 대신 SNS 톡의 [👥 친구] 화면으로 바로 갑니다 */
+      try { switchMode('sns'); } catch (e) { }
+      snsShowTab('friends');
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -4016,6 +4059,7 @@
       if (Array.isArray(fr)) friends = fr;
     } catch (e) {}
     var activeRoomId = snsRooms[0].id;
+    var snsDeepRoom = '';   /* 2026-12-16 ?room=·?invite= 로 들어오면 그 방을 바로 열어 둡니다 */
     try {
       var sp = new URLSearchParams(location.search);
       var inv = sp.get('invite');
@@ -4030,6 +4074,7 @@
           snsRooms.push({ id: rParam, title: '💬 ' + (inv ? inv + '님과 톡' : rParam), sub: '친구 초대 대화방', msgs: [{ who: 'LLANO', me: false, text: (inv ? inv + '님이 초대한 대화방에 입장했어요!' : '친구 대화방에 입장했어요!'), at: '방금' }] });
         }
         activeRoomId = rParam;
+        snsDeepRoom = rParam;
       }
     } catch (e) {}
 
@@ -4239,6 +4284,7 @@
     }
     /* 2026-12-15 — 다른 모듈(geo-share.js)에서도 톡방 전송·알림을 쓸 수 있게 열어 둡니다. */
     window.LLANO_SNS_SEND = function (text) { switchMode('sns'); shareSend({ text: text }); };
+    window.LLANO_SNS_TAB = function (tab) { switchMode('sns'); snsShowTab(tab); };
     window.LLANO_TOAST = toast;
     /* 사진은 폰에서 바로 줄여(가로 900px·JPEG) 서버 저장 한도(145KB)에 맞춥니다. */
     function shareShrink(file, cb) {
@@ -4364,22 +4410,80 @@
         if (r) { r.title = t1(x.t); r.sub = t1(x.s); }
       });
     }
+    /* ══════════════════════════════════════════════════════════════════════
+       💬 2026-12-16 카톡식 3단 화면 — [👥 친구] / [💬 대화방] / 대화창
+         · 친구 화면에서 이름을 한 번 누르면 곧바로 1:1 대화창
+         · 대화방 화면에서 방을 누르면 그 방으로, 상단 [← 목록]으로 복귀
+       ══════════════════════════════════════════════════════════════════════ */
+    var SNS_TAB_LS = 'llano.sns.tab.v1';
+    var snsTabCur = 'friends';
+    try { var stv = localStorage.getItem(SNS_TAB_LS); if (stv === 'rooms' || stv === 'friends') snsTabCur = stv; } catch (e) { }
+    var snsChatOpen = !!snsDeepRoom;
+    function snsSyncPanes() {
+      var name = snsChatOpen ? 'chat' : snsTabCur;
+      var f = $('#snsPaneFriends'), r = $('#snsPaneRooms'), c = $('#snsPaneChat');
+      if (f) f.hidden = (name !== 'friends');
+      if (r) r.hidden = (name !== 'rooms');
+      if (c) c.hidden = (name !== 'chat');
+      $$('#snsSubtabs button[data-snstab]').forEach(function (b) {
+        var on = b.getAttribute('data-snstab') === snsTabCur;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      var v = $('#snsView'); if (v) v.classList.toggle('sns-chatting', name === 'chat');
+    }
+    function snsShowTab(tab) {
+      snsTabCur = (tab === 'rooms') ? 'rooms' : 'friends';
+      snsChatOpen = false;
+      try { localStorage.setItem(SNS_TAB_LS, snsTabCur); } catch (e) { }
+      renderSns();
+      /* 대화방 목록은 열 때마다 서버에서 새 소식을 한 번 당겨옵니다 */
+      if (snsTabCur === 'rooms') { setTimeout(function () { try { shareBoot(); } catch (e) { } }, 40); }
+    }
+    function snsOpenChat(rid, wantFocus) {
+      if (rid) activeRoomId = rid;
+      snsChatOpen = true;
+      renderSns();
+      shareRoomSwitch();
+      if (wantFocus) setTimeout(function () { try { var i = $('#snsInput'); if (i) i.focus({ preventScroll: true }); } catch (e) { } }, 90);
+    }
+    function snsRoomEmoji(title) {
+      var t = String(title || '');
+      var m = t.match(/^[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ\u00C0-\u024F\u0400-\u04FF]+/);
+      var e = m ? m[0].trim() : '';
+      return e ? e.slice(0, 2) : '💬';
+    }
+    function snsRoomName(title) {
+      var t = String(title || '');
+      return t.replace(/^[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ\u00C0-\u024F\u0400-\u04FF]+/, '').trim() || t;
+    }
+    function snsPaintRooms() {
+      var listEl = $('#snsRoomList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      snsRooms.forEach(function (r) {
+        var msgs = r.msgs || [];
+        var last = msgs.length ? msgs[msgs.length - 1] : null;
+        var prev = last ? ((last.me ? t1('나') + ': ' : '') + String(last.text || (last.img ? t1('📷 사진') : ''))) : t1(r.sub || '');
+        if (prev.length > 46) prev = prev.slice(0, 46) + '…';
+        var row = el('button', 'sns-room-row' + (r.id === activeRoomId ? ' on' : ''));
+        row.type = 'button';
+        row.title = r.title;
+        row.innerHTML =
+          '<span class="rr-ava" aria-hidden="true">' + esc(snsRoomEmoji(r.title)) + '</span>' +
+          '<span class="rr-txt"><b>' + esc(snsRoomName(r.title)) + '</b><i>' + esc(prev) + '</i></span>' +
+          '<span class="rr-meta">' + esc(last ? (last.at || '') : '') + '</span>';
+        row.addEventListener('click', function () { snsOpenChat(r.id, false); });
+        listEl.appendChild(row);
+      });
+    }
     function renderSns() {
       renderMembersBar();
-      var roomsEl = $('#snsRooms'); if (!roomsEl) return;
-      var newBtn = $('#snsNewRoom');
-      roomsEl.innerHTML = '';
-      snsRooms.forEach(function (r) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = r.title;
-        if (r.id === activeRoomId) b.className = 'on';
-        b.addEventListener('click', function () { activeRoomId = r.id; renderSns(); shareRoomSwitch(); });
-        roomsEl.appendChild(b);
-      });
-      if (newBtn) roomsEl.appendChild(newBtn);
+      snsPaintRooms();
+      snsSyncPanes();
 
       var cur = snsRooms.find(function (r) { return r.id === activeRoomId; }) || snsRooms[0];
+      if (!cur) { if ($('#snsMsgs')) $('#snsMsgs').innerHTML = ''; return; }
       if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = cur.title;
       if ($('#snsRoomSub')) $('#snsRoomSub').textContent = t1(cur.sub) + (friends.length ? t1(' · 친구 {n}명', { n: friends.length }) : '');
       var box = $('#snsMsgs'); if (!box) return;
@@ -5321,6 +5425,7 @@
         if (comp) comp.hidden = true;
         if ($('#snsView')) $('#snsView').hidden = false;
         renderSns();
+        try { snsSyncPanes(); } catch (e) { }
       } else {
         threadEl.hidden = false;
         if (comp) comp.hidden = false;
@@ -5999,6 +6104,12 @@
     $$('#modeTabs button').forEach(function (b) {
       b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
     });
+    /* 💬 2026-12-16 카톡식 하위 탭 [👥 친구] / [💬 대화방] · [＋ 친구 추가] · [← 목록] */
+    $$('#snsSubtabs button[data-snstab]').forEach(function (b) {
+      b.addEventListener('click', function () { snsShowTab(b.getAttribute('data-snstab')); });
+    });
+    if ($('#snsAddFriendBtn')) $('#snsAddFriendBtn').addEventListener('click', function () { openPhoneSheet('friend'); });
+    if ($('#snsBackToList')) $('#snsBackToList').addEventListener('click', function () { snsChatOpen = false; renderSns(); });
     /* 📞 번호 가입·친구추가 · 👥 친구·전화번호부 · 🔒 영구 보존 (2026-12-15) */
     if ($('#snsFriendsBtn')) $('#snsFriendsBtn').addEventListener('click', function () { openFriendList(); });
     if ($('#snsFriendsClose')) $('#snsFriendsClose').addEventListener('click', function () { $('#sheetFriends').hidden = true; });
@@ -6047,7 +6158,7 @@
       var id = 'room-' + Date.now().toString(36);
       var newRoom = { id: id, title: '💬 ' + name.trim(), sub: '내 친구·팀 대화방', msgs: [{ who: 'LLANO', me: false, text: '새 대화방이 열렸어요! 상단 [🔗 초대] 버튼으로 친구를 가입·초대하세요.', at: '방금' }] };
       snsRooms.push(newRoom);
-      activeRoomId = id; saveSns(); renderSns();
+      activeRoomId = id; snsChatOpen = true; snsTabCur = 'rooms'; saveSns(); renderSns();
       sharePost('/ai/sns/rooms', { action: 'create', id: id, title: newRoom.title, sub: newRoom.sub, owner: shareMyName() });
     });
     if ($('#snsPlus') && $('#snsFile')) {
@@ -6087,7 +6198,9 @@
       var v = $('#snsView');
       var b = $('#snsToggleTop');
       if (!v) return;
-      v.classList.toggle('sns-compact', !!on);
+      /* 2026-12-16 — 대화창이 따로 화면이라 위쪽 배너·목록을 접을 필요가 없습니다.
+         접힘 클래스를 쓰면 [💬 대화방] 목록의 초대 배너가 사라져서 더는 쓰지 않습니다. */
+      v.classList.remove('sns-compact');
       if (b) b.textContent = on ? t1('▾ 배너·방') : t1('▴ 접기');
       if (on && $('#snsMsgs')) {
         setTimeout(function () { try { $('#snsMsgs').scrollTop = $('#snsMsgs').scrollHeight; } catch (e) {} }, 60);
