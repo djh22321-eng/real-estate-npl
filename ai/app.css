@@ -2587,3 +2587,10 @@ body[data-theme="dark"] .rr-txt b{color:#f8fafc!important}
 body[data-theme="dark"] .rr-txt i{color:#cbd5e1!important}
 body[data-theme="dark"] .sns-fsearch input{background:#122c25!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
 body[data-theme="dark"] .fl-txt b{color:#f8fafc!important}
+/* 2026-12-16 — 새 1:1 방 등 대화가 비었을 때 안내 */
+.sns-empty{flex:1 1 auto;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;text-align:center;padding:22px 16px;color:#42524C}
+.sns-empty b{font-size:14px;font-weight:900;color:#111}
+.sns-empty span{font-size:12.5px;font-weight:700;color:#5b6b66}
+body[data-theme="dark"] .sns-empty b{color:#f8fafc}
+body[data-theme="dark"] .sns-empty span{color:#cbd5e1}

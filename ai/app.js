@@ -4488,6 +4488,11 @@
       if ($('#snsRoomSub')) $('#snsRoomSub').textContent = t1(cur.sub) + (friends.length ? t1(' · 친구 {n}명', { n: friends.length }) : '');
       var box = $('#snsMsgs'); if (!box) return;
       box.innerHTML = '';
+      /* 2026-12-16 — 새 1:1 방처럼 대화가 비어 있을 때 빈 화면 대신 안내 */
+      if (!(cur.msgs || []).length) {
+        box.appendChild(el('div', 'sns-empty',
+          '<b>' + esc(t1('아직 대화가 없습니다')) + '</b><span>' + esc(t1('아래에 첫 메시지를 보내 보세요')) + '</span>'));
+      }
       var lang2 = curLang();
       (cur.msgs || []).forEach(function (m) {
         var d = document.createElement('div');
