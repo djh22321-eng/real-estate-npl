@@ -3042,3 +3042,58 @@ body[data-sns-theme="dark"] .fl-tool-contacts{background:#122c25!important;borde
 body[data-sns-theme="dark"] .fl-b.more{background:#16332b!important;border-color:rgba(255,255,255,.22)!important;color:#e2e8f0!important}
 body[data-sns-theme="dark"] .cp-manage-b.edit{background:#16332b!important;border-color:#10b981!important;color:#a7f3d0!important}
 body[data-sns-theme="dark"] .cp-manage-b.danger{background:#3b1a1a!important;border-color:#f87171!important;color:#fecaca!important}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-16 — ☑️ 친구 목록 길게 누르기(롱프레스) 다중 선택 · 선택 삭제
+     · 선택 바(전체 선택 · N명 선택 · 🗑️ 선택 삭제(N) · 취소) · 왼쪽 체크박스
+   ══════════════════════════════════════════════════════════════════════ */
+#snsPaneFriends .fl-row{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none}
+#snsPaneFriends .sns-fsearch input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
+.fl-toolbar[hidden]{display:none!important}
+.fl-selbar{flex:0 0 auto;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 12px 7px}
+.fl-selbar[hidden]{display:none!important}
+.fl-selbar button{height:38px;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:900;white-space:nowrap;font-family:inherit;padding:0 12px}
+.fl-sel-all{border:1.5px solid #bfe3d3;background:#fff;color:#0b4a38}
+.fl-sel-all:hover{background:#f1f8f4}
+.fl-sel-count{display:inline-flex;align-items:center;height:38px;padding:0 10px;border-radius:12px;background:#eaf6f0;color:#0b4a38;
+  font-size:12.5px;font-weight:900;white-space:nowrap;border:1px solid #d7efe3}
+.fl-sel-del{border:0;background:#dc2626;color:#fff;box-shadow:0 8px 16px -12px rgba(220,38,38,.9)}
+.fl-sel-del:hover{background:#b91c1c}
+.fl-sel-del:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.fl-sel-cancel{border:1.5px solid #cbd8d1;background:#fff;color:#334155}
+.fl-sel-cancel:hover{background:#f5f7f8}
+
+#snsPaneFriends .fl-row.sel{cursor:pointer}
+#snsPaneFriends .fl-row.sel .fl-who{cursor:pointer}
+.fl-check{flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:2px solid #b6c6c0;background:#fff;color:#fff;
+  display:inline-grid;place-items:center;font-size:15px;font-weight:900;line-height:1;box-sizing:border-box;transition:.12s}
+.fl-check.on{background:#0f6b4f;border-color:#0f6b4f;color:#fff}
+#snsPaneFriends .fl-row.picked{background:#eefaf4;border-color:#0f6b4f}
+#snsPaneFriends .fl-row.picked .fl-txt b{color:#0b3d2c}
+#snsPaneFriends .fl-row.sel:focus-visible{outline:2px solid #0f6b4f;outline-offset:2px;border-radius:14px}
+
+#sheetFriendMultiDel .fd-who{flex-wrap:wrap;gap:6px}
+#sheetFriendMultiDel .fmd-chip{display:inline-flex;align-items:center;max-width:100%;padding:3px 9px;border-radius:99px;background:#fff;
+  border:1px solid #fecaca;font-size:12px;font-weight:800;color:#7f1d1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheetFriendMultiDel .fmd-chip.more{background:#fee2e2}
+#sheetFriendMultiDel .fd-note{margin:0;font-size:12px;font-weight:700;line-height:1.55;color:#475569}
+#sheetFriendMultiDel .sheet-btns{margin-top:16px}
+#sheetFriendMultiDel .sheet-btns .ghost{flex:1 1 0;height:44px;border-radius:13px;font-size:13.5px;font-weight:900}
+#sheetFriendMultiDel .sheet-btns .danger{flex:1 1 0;height:44px;border-radius:13px;border:0;background:#dc2626;color:#fff;
+  font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit}
+#sheetFriendMultiDel .sheet-btns .danger:hover{background:#b91c1c}
+#sheetFriendMultiDel .sheet-sub{font-size:14px;font-weight:900;color:#111;margin:0 0 10px}
+
+@media (max-width:560px){
+  .fl-selbar{padding:0 8px 6px;gap:5px}
+  .fl-selbar button,.fl-sel-count{height:36px;padding:0 9px;font-size:11.5px;border-radius:10px}
+  .fl-check{width:22px;height:22px;border-radius:7px;font-size:14px}
+  #snsPaneFriends .fl-row.sel{gap:8px}
+}
+body[data-sns-theme="dark"] .fl-sel-all{background:#122c25!important;border-color:rgba(255,255,255,.18)!important;color:#e2e8f0!important}
+body[data-sns-theme="dark"] .fl-sel-count{background:#16332b!important;color:#a7f3d0!important;border-color:rgba(255,255,255,.18)!important}
+body[data-sns-theme="dark"] .fl-sel-cancel{background:#122c25!important;border-color:rgba(255,255,255,.18)!important;color:#e2e8f0!important}
+body[data-sns-theme="dark"] .fl-check{background:#122c25!important;border-color:rgba(255,255,255,.35)!important}
+body[data-sns-theme="dark"] .fl-check.on{background:#10b981!important;border-color:#10b981!important;color:#052e16!important}
+body[data-sns-theme="dark"] #snsPaneFriends .fl-row.picked{background:#173a30!important;border-color:#10b981!important}

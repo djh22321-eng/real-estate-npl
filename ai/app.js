@@ -3655,15 +3655,195 @@
     }
 
     /* 👥 친구 — 카톡 친구 목록처럼 이름·번호를 넉넉히, 오른쪽은 [💬 톡][📞 전화] 2버튼만 */
-    function renderFriendList() {
-      var box = $('#snsFriendList');
-      if (!box) return;
+    /* ══════════════════════════════════════════════════════════════════════
+       ☑️ 2026-12-16 — 친구 목록 길게 누르기(롱프레스) 다중 선택 · 선택 삭제
+         · 450~500ms 꾹 누르면 선택 모드 진입 — 처음 누른 친구가 자동으로 체크됩니다.
+         · 선택 모드: 모든 행 왼쪽에 체크박스 · 행 어디를 눌러도 체크/해제 · 위쪽 선택 바
+           [전체 선택] [N명 선택] [🗑️ 선택 삭제(N)] [취소]
+         · 삭제 확인 시 선택한 친구를 snsMembers · localStorage · llano.sns.removed.v1 에서
+           한꺼번에 지우고 서버 unfriend 도 함께 보냅니다(1:1 대화 기록은 그대로 남음).
+       ══════════════════════════════════════════════════════════════════════ */
+    var FR_LP_MS = 480;            /* 길게 누르기 기준(ms) */
+    var snsSelMode = false;        /* 선택 모드 켜짐 */
+    var snsSelIds = {};            /* 선택된 친구 id → true */
+    var snsLpEat = false;          /* 롱프레스 직후 따라오는 click 한 번만 무시 */
+    var snsLpTouchAt = 0;          /* 최근 touch 시각 — 모바일 호환 mousedown 중복 방지 */
+
+    function snsFriendFilterRows() {
       var q = String(($('#snsFriendSearch') && $('#snsFriendSearch').value) || '').replace(/[^0-9가-힣a-zA-Z]/g, '').toLowerCase();
-      var rows = snsMembers.filter(function (m) {
+      return snsMembers.filter(function (m) {
         if (!q) return true;
         var hay = (String(m.name || '') + String(m.phone || '')).replace(/[^0-9가-힣a-zA-Z]/g, '').toLowerCase();
         return hay.indexOf(q) >= 0;
       });
+    }
+    function snsSelCount() {
+      var n = 0;
+      Object.keys(snsSelIds).forEach(function (k) {
+        if (snsSelIds[k] && snsMembers.some(function (m) { return String(m.id) === k; })) n++;
+      });
+      return n;
+    }
+    function snsSelAllOn() {
+      var rows = snsFriendFilterRows();
+      return rows.length > 0 && rows.every(function (m) { return !!snsSelIds[String(m.id)]; });
+    }
+    function snsSelSyncBar() {
+      var pane = $('#snsPaneFriends'); if (!pane) return;
+      var bar = $('#flSelBar'), tb = pane.querySelector('.fl-toolbar');
+      pane.classList.toggle('sel-mode', !!snsSelMode);
+      if (bar) bar.hidden = !snsSelMode;
+      if (tb) tb.hidden = !!snsSelMode;
+      if (!snsSelMode) return;
+      var n = snsSelCount();
+      var allB = $('#flSelAll'), cnt = $('#flSelCount'), del = $('#flSelDel'), can = $('#flSelCancel');
+      if (allB) allB.textContent = snsSelAllOn() ? t1('전체 해제') : t1('전체 선택');
+      if (cnt) cnt.textContent = t1('{n}명 선택', { n: n });
+      if (del) { del.textContent = '🗑️ ' + t1('선택 삭제') + '(' + n + ')'; del.disabled = (n === 0); }
+      if (can) can.textContent = t1('취소');
+    }
+    function snsSelEnter(id) {
+      snsSelMode = true;
+      snsSelIds = {};
+      if (id !== undefined && id !== null && id !== '') snsSelIds[String(id)] = true;
+      snsSelSyncBar();
+      renderFriendList();
+    }
+    function snsSelExit() {
+      if (!snsSelMode) { snsSelSyncBar(); return; }
+      snsSelMode = false;
+      snsSelIds = {};
+      snsSelSyncBar();
+      renderFriendList();
+    }
+    function snsSelToggle(id) {
+      if (!snsSelMode) return;
+      id = String(id);
+      if (snsSelIds[id]) delete snsSelIds[id]; else snsSelIds[id] = true;
+      snsSelSyncBar();
+      renderFriendList();
+    }
+    function snsSelToggleAll() {
+      if (!snsSelMode) return;
+      var rows = snsFriendFilterRows();
+      var all = snsSelAllOn();
+      rows.forEach(function (m) {
+        var k = String(m.id);
+        if (all) delete snsSelIds[k]; else snsSelIds[k] = true;
+      });
+      snsSelSyncBar();
+      renderFriendList();
+    }
+    /* 롱프레스 직후 따라오는 일반 click(1:1 톡 열기·토글 해제)을 막는 가드 */
+    function snsLpBlocked() {
+      if (snsSelMode) return true;
+      if (snsLpEat) { snsLpEat = false; return true; }
+      return false;
+    }
+    /* 롱프레스가 일어나면: 손을 떼는 순간 다음 click 한 번만 '먹어치워' 1:1 톡 열기·토글 해제를 막고,
+       새로 손을 누르면(pointerdown) 그 보호는 즉시 풀려 다음 탭은 바로 정상 동작합니다. */
+    var snsLpGuardClean = null;
+    function snsLpGuardArm() {
+      if (snsLpGuardClean) { try { snsLpGuardClean(); } catch (eGC) { } snsLpGuardClean = null; }
+      var upDone = false, cleared = false, upAt = 0;
+      function clean() {
+        if (cleared) return; cleared = true;
+        try {
+          window.removeEventListener('pointerup', onUp, true);
+          window.removeEventListener('mouseup', onUp, true);
+          window.removeEventListener('touchend', onUp, true);
+          window.removeEventListener('touchcancel', onUp, true);
+          window.removeEventListener('pointerdown', onDown, true);
+          window.removeEventListener('mousedown', onDown, true);
+          window.removeEventListener('touchstart', onDown, true);
+        } catch (eC) { }
+        if (snsLpGuardClean === clean) snsLpGuardClean = null;
+      }
+      function onUp() {
+        if (upDone) return; upDone = true;
+        upAt = Date.now();
+        snsLpEat = true;
+        window.addEventListener('pointerdown', onDown, true);
+        window.addEventListener('mousedown', onDown, true);
+        window.addEventListener('touchstart', onDown, true);
+        setTimeout(function () { if (snsLpEat) snsLpEat = false; clean(); }, 900);
+      }
+      function onDown() {
+        /* 손 뗀 직후 모바일이 따라 보내는 호환 mousedown 은 '새 누름'이 아니므로 무시 */
+        if (Date.now() - upAt < 120) return;
+        snsLpEat = false; clean();
+      }
+      snsLpGuardClean = clean;
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('mouseup', onUp, true);
+      window.addEventListener('touchend', onUp, true);
+      window.addEventListener('touchcancel', onUp, true);
+      setTimeout(function () { if (!upDone) clean(); }, 8000);
+    }
+
+    function attachFriendLongPress(row, m) {
+      var timer = null, sx = 0, sy = 0;
+      function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
+      function fire() {
+        timer = null;
+        if (snsSelMode) return;
+        snsLpGuardArm();
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (eV) { }
+        snsSelEnter(m.id);
+      }
+      /* 모바일 — touchstart 로 타이머 시작, 10px 이상 움직이면 스크롤로 보고 취소 */
+      row.addEventListener('touchstart', function (e) {
+        if (snsSelMode) return;
+        snsLpTouchAt = Date.now();
+        if (e.touches && e.touches.length > 1) { cancel(); return; }
+        var t = (e.touches && e.touches[0]) || e;
+        sx = t.clientX; sy = t.clientY;
+        cancel();
+        timer = setTimeout(fire, FR_LP_MS);
+      }, { passive: true });
+      row.addEventListener('touchmove', function (e) {
+        if (!timer) return;
+        var t = (e.touches && e.touches[0]) || e;
+        if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) cancel();
+      }, { passive: true });
+      row.addEventListener('touchend', function () { snsLpTouchAt = Date.now(); cancel(); }, { passive: true });
+      row.addEventListener('touchcancel', function () { cancel(); }, { passive: true });
+      /* PC — mousedown 로 타이머 시작 (모바일 터치 뒤 따라오는 호환 마우스 이벤트는 무시) */
+      row.addEventListener('mousedown', function (e) {
+        if (snsSelMode || e.button !== 0) return;
+        if (Date.now() - snsLpTouchAt < 900) return;
+        sx = e.clientX; sy = e.clientY;
+        cancel();
+        timer = setTimeout(fire, FR_LP_MS);
+      });
+      row.addEventListener('mousemove', function (e) {
+        if (!timer) return;
+        if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel();
+      });
+      row.addEventListener('mouseup', cancel);
+      row.addEventListener('mouseleave', cancel);
+      /* 우클릭(PC) — 브라우저 메뉴 대신 바로 선택 모드 · 모바일 롱프레스의 contextmenu 도 차단 */
+      row.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        cancel();
+        if (snsSelMode) return;
+        snsLpGuardArm();
+        snsSelEnter(m.id);
+      });
+    }
+
+    function renderFriendList() {
+      var box = $('#snsFriendList');
+      if (!box) return;
+      var q = String(($('#snsFriendSearch') && $('#snsFriendSearch').value) || '').replace(/[^0-9가-힣a-zA-Z]/g, '').toLowerCase();
+      var rows = snsFriendFilterRows();
+      /* 선택 모드 — 목록에서 이미 사라진 친구 id 는 선택에서도 뺍니다 */
+      if (snsSelMode) {
+        Object.keys(snsSelIds).forEach(function (k) {
+          if (!snsMembers.some(function (m) { return String(m.id) === k; })) delete snsSelIds[k];
+        });
+      }
+      var prevScroll = box.scrollTop;
       if (!rows.length) {
         /* 2026-12-16 (#76471) — 앱을 받은 사람이 여기서 바로 이름·번호를 등록합니다 */
         box.innerHTML = '';
@@ -3694,53 +3874,172 @@
       }
       box.innerHTML = '';
       rows.forEach(function (m) {
-        var row = el('div', 'fl-row' + (snsChatOpen && activeRoomId === 'dm-' + m.id ? ' on' : ''));
-        var who = el('button', 'fl-who');
-        who.type = 'button';
+        var key = String(m.id);
+        var picked = snsSelMode && !!snsSelIds[key];
+        var row = el('div', 'fl-row' + (snsChatOpen && activeRoomId === 'dm-' + m.id ? ' on' : '') +
+          (snsSelMode ? ' sel' : '') + (picked ? ' picked' : ''));
+        row.setAttribute('data-fid', key);
         var phRaw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : String(m.phone || '').replace(/[^0-9]/g, '');
         var status = phRaw ? phFmt(phRaw) : (m.role || (m.online ? t1('온라인') : ''));
-        who.innerHTML =
+        var whoHtml =
           '<span class="fl-ava" aria-hidden="true">' + esc(m.flag || '👤') + '</span>' +
           '<span class="fl-txt"><b>' + esc(m.name || t1('친구')) + '</b><em>' + esc(status) + '</em></span>';
-        /* 이름·번호 영역을 한 번만 눌러도 바로 1:1 톡방 */
-        who.addEventListener('click', function () { openMemberDm(m, true); });
-        var acts = el('div', 'fl-acts');
-        var talk = el('button', 'fl-b talk');
-        talk.type = 'button';
-        talk.textContent = t1('💬 톡');
-        talk.title = (m.name || '') + ' · ' + t1('1:1 톡');
-        talk.addEventListener('click', function (ev) { ev.stopPropagation(); openMemberDm(m, true); });
-        var call = el('button', 'fl-b call');
-        call.type = 'button';
-        call.textContent = t1('📞 전화');
-        call.title = (m.name || '') + ' · ' + t1('음성 통화') + ' / ' + t1('화상 통화') + ' / ' + t1('휴대폰 전화');
-        /* 화상·일반전화는 전화 버튼의 방법 고르기 시트에서 바로 (이름 줄을 잡아먹지 않게) */
-        call.addEventListener('click', function (ev) { ev.stopPropagation(); openCallPickSheet(m); });
-        /* 📱 일반전화 바로 걸기 — 번호가 있으면 친구 줄에서 한 번에 (#76435) */
-        if (phRaw) {
-          var telb = el('button', 'fl-b tel');
-          telb.type = 'button';
-          telb.textContent = '📱';
-          telb.title = (m.name || '') + ' · ' + t1('일반전화') + ' ' + phFmt(phRaw) + ' — ' + t1('눌러서 바로 걸기');
-          telb.setAttribute('aria-label', t1('일반전화') + ' ' + phFmt(phRaw));
-          telb.addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            try { telDial(m.name || '', phFmt(phRaw), phRaw); } catch (e0) { }
+        if (snsSelMode) {
+          /* 선택 모드 — 왼쪽 체크박스 + 행 어디를 눌러도 체크/해제 */
+          row.setAttribute('role', 'checkbox');
+          row.setAttribute('aria-checked', picked ? 'true' : 'false');
+          row.setAttribute('aria-label', (m.name || t1('친구')) + ' ' + t1('선택'));
+          row.tabIndex = 0;
+          var chk = el('span', 'fl-check' + (picked ? ' on' : ''));
+          chk.setAttribute('aria-hidden', 'true');
+          chk.textContent = picked ? '✓' : '';
+          row.appendChild(chk);
+          var whoD = el('div', 'fl-who');
+          whoD.innerHTML = whoHtml;
+          row.appendChild(whoD);
+          row.addEventListener('click', function () {
+            if (snsLpEat) { snsLpEat = false; return; }   /* 롱프레스 직후 손 뗄 때 따라오는 click 무시 */
+            snsSelToggle(key);
           });
-          acts.appendChild(telb);
+          row.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); snsSelToggle(key); }
+          });
+        } else {
+          var who = el('button', 'fl-who');
+          who.type = 'button';
+          who.innerHTML = whoHtml;
+          /* 이름·번호 영역을 한 번만 눌러도 바로 1:1 톡방 */
+          who.addEventListener('click', function () {
+            if (snsLpBlocked()) return;
+            openMemberDm(m, true);
+          });
+          var acts = el('div', 'fl-acts');
+          var talk = el('button', 'fl-b talk');
+          talk.type = 'button';
+          talk.textContent = t1('💬 톡');
+          talk.title = (m.name || '') + ' · ' + t1('1:1 톡');
+          talk.addEventListener('click', function (ev) { ev.stopPropagation(); if (snsLpBlocked()) return; openMemberDm(m, true); });
+          var call = el('button', 'fl-b call');
+          call.type = 'button';
+          call.textContent = t1('📞 전화');
+          call.title = (m.name || '') + ' · ' + t1('음성 통화') + ' / ' + t1('화상 통화') + ' / ' + t1('휴대폰 전화');
+          /* 화상·일반전화는 전화 버튼의 방법 고르기 시트에서 바로 (이름 줄을 잡아먹지 않게) */
+          call.addEventListener('click', function (ev) { ev.stopPropagation(); if (snsLpBlocked()) return; openCallPickSheet(m); });
+          /* 📱 일반전화 바로 걸기 — 번호가 있으면 친구 줄에서 한 번에 (#76435) */
+          if (phRaw) {
+            var telb = el('button', 'fl-b tel');
+            telb.type = 'button';
+            telb.textContent = '📱';
+            telb.title = (m.name || '') + ' · ' + t1('일반전화') + ' ' + phFmt(phRaw) + ' — ' + t1('눌러서 바로 걸기');
+            telb.setAttribute('aria-label', t1('일반전화') + ' ' + phFmt(phRaw));
+            telb.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              if (snsLpBlocked()) return;
+              try { telDial(m.name || '', phFmt(phRaw), phRaw); } catch (e0) { }
+            });
+            acts.appendChild(telb);
+          }
+          acts.appendChild(talk); acts.appendChild(call);
+          /* 2026-12-16 — ✏️ 이름·번호 수정 / 🗑️ 연락처 삭제 (⋯ 버튼 → 수정 시트, 시트 안에 삭제 버튼) */
+          var more = el('button', 'fl-b more');
+          more.type = 'button';
+          more.textContent = '⋯';
+          more.title = (m.name || t1('친구')) + ' · ' + t1('이름·번호 수정 / 연락처 삭제');
+          more.setAttribute('aria-label', t1('이름·번호 수정 / 연락처 삭제'));
+          more.addEventListener('click', function (ev) { ev.stopPropagation(); if (snsLpBlocked()) return; openFriendEditSheet(m); });
+          acts.appendChild(more);
+          row.appendChild(who); row.appendChild(acts);
+          attachFriendLongPress(row, m);
         }
-        acts.appendChild(talk); acts.appendChild(call);
-        /* 2026-12-16 — ✏️ 이름·번호 수정 / 🗑️ 연락처 삭제 (⋯ 버튼 → 수정 시트, 시트 안에 삭제 버튼) */
-        var more = el('button', 'fl-b more');
-        more.type = 'button';
-        more.textContent = '⋯';
-        more.title = (m.name || t1('친구')) + ' · ' + t1('이름·번호 수정 / 연락처 삭제');
-        more.setAttribute('aria-label', t1('이름·번호 수정 / 연락처 삭제'));
-        more.addEventListener('click', function (ev) { ev.stopPropagation(); openFriendEditSheet(m); });
-        acts.appendChild(more);
-        row.appendChild(who); row.appendChild(acts);
         box.appendChild(row);
       });
+      box.scrollTop = prevScroll;
+      if (snsSelMode) snsSelSyncBar();
+    }
+
+    /* 🗑️ 선택 삭제 — 확인 시트 → 선택한 친구 전부 한꺼번에 삭제 */
+    var frMultiDelIds = null;
+    function openFriendMultiDeleteConfirm() {
+      if (!snsSelMode) return;
+      var ids = Object.keys(snsSelIds).filter(function (k) { return snsSelIds[k]; });
+      if (!ids.length || !snsSelCount()) { toast(t1('삭제할 친구를 먼저 선택해 주세요')); return; }
+      frMultiDelIds = ids;
+      var sh = $('#sheetFriendMultiDel');
+      if (!sh) {
+        sh = el('div', 'sheet'); sh.id = 'sheetFriendMultiDel'; sh.hidden = true;
+        sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+        sh.setAttribute('aria-label', t1('연락처 선택 삭제 확인'));
+        sh.innerHTML = '<div class="sheet-card" style="max-width:min(400px,100%)">' +
+          '<h2>🗑️ ' + esc(t1('선택 삭제')) + '</h2>' +
+          '<p class="sheet-sub" id="fmdMsg"></p>' +
+          '<div class="fd-who" id="fmdWho"></div>' +
+          '<p class="fd-note">' + esc(t1('선택한 친구를 연락처에서 한꺼번에 지웁니다. 1:1 대화 기록은 그대로 남습니다.')) + '</p>' +
+          '<div class="sheet-btns">' +
+            '<button type="button" class="ghost" id="fmdCancel">' + esc(t1('취소')) + '</button>' +
+            '<button type="button" class="danger" id="fmdOk">🗑️ ' + esc(t1('삭제')) + '</button>' +
+          '</div>' +
+          '</div>';
+        document.body.appendChild(sh);
+        sh.addEventListener('click', function (e) { if (e.target === sh) { sh.hidden = true; frMultiDelIds = null; } });
+        $('#fmdCancel').addEventListener('click', function () { sh.hidden = true; frMultiDelIds = null; });
+        $('#fmdOk').addEventListener('click', function () {
+          var list = frMultiDelIds;
+          sh.hidden = true;
+          frMultiDelIds = null;
+          if (list && list.length) snsFriendsMultiDelete(list);
+        });
+      }
+      var targets = snsMembers.filter(function (m) { return ids.indexOf(String(m.id)) >= 0; });
+      var names = targets.map(function (m) { return (m.flag || '👤') + ' ' + (m.name || t1('친구')); });
+      if ($('#fmdMsg')) $('#fmdMsg').textContent = t1('{n}명의 연락처를 삭제할까요?', { n: targets.length });
+      if ($('#fmdWho')) {
+        $('#fmdWho').innerHTML = names.slice(0, 6).map(function (s) { return '<span class="fmd-chip">' + esc(s) + '</span>'; }).join('') +
+          (names.length > 6 ? '<span class="fmd-chip more">+' + (names.length - 6) + '</span>' : '');
+      }
+      sh.hidden = false;
+      try { if (L18) L18.apply(sh); } catch (eL) { }
+    }
+
+    function snsFriendsMultiDelete(ids) {
+      ids = (ids || []).map(String);
+      if (!ids.length) return;
+      var targets = snsMembers.filter(function (m) { return m && ids.indexOf(String(m.id)) >= 0; });
+      if (!targets.length) { snsSelExit(); return; }
+      var serverIds = [];
+      targets.forEach(function (m) {
+        var wasId = String(m.id);
+        /* ① 삭제 기록(tombstone) — 서버 공개 회원 목록이 다시 와도 되살아나지 않게 */
+        try { snsMarkRemoved(m); } catch (eM) { }
+        if (ACCT && Array.isArray(ACCT.friends)) {
+          ACCT.friends = ACCT.friends.filter(function (f) { return !f || String(f.id) !== wasId; });
+        }
+        if (ACCT && ACCT.id && wasId.indexOf('loc-') !== 0 && wasId.indexOf('me-') !== 0) serverIds.push(wasId);
+      });
+      /* ② 이 기기에서 즉시 제거 */
+      snsMembers = snsMembers.filter(function (m) { return m && ids.indexOf(String(m.id)) < 0; });
+      snsMembersSave();
+      if (ACCT && Array.isArray(ACCT.friends)) acctSave();
+      snsSelExit();
+      try { renderMembersBar(); renderSns(); } catch (eR) { }
+      try { acctPaint(); } catch (eA) { }
+      toast('🗑️ ' + t1('{n}명을 연락처에서 삭제했습니다', { n: targets.length }));
+      /* ③ 서버에도 unfriend — 하나씩 보내고, 실패해도 기기 삭제는 그대로 유지 */
+      if (serverIds.length) {
+        var fin = 0;
+        serverIds.forEach(function (fid) {
+          sharePost('/ai/sns/members', { action: 'unfriend', id: ACCT.id, friendId: fid }).then(function (j) {
+            if (j && j.ok) {
+              if (Array.isArray(j.friends)) { ACCT.friends = j.friends; acctSave(); }
+              if (j.members) shareMergeMembers(j.members);
+            }
+            fin++;
+            if (fin === serverIds.length) {
+              try { renderMembersBar(); } catch (eR2) { }
+              try { acctPaint(); } catch (eA2) { }
+            }
+          }).catch(function () { fin++; });
+        });
+      }
     }
 
     /* ══════════════════════════════════════════════════════════════════════
@@ -5586,6 +5885,7 @@
       var v = $('#snsView'); if (v) v.classList.toggle('sns-chatting', name === 'chat');
     }
     function snsShowTab(tab) {
+      if (snsSelMode) { try { snsSelExit(); } catch (eSel0) { } }
       snsTabCur = (tab === 'rooms' || tab === 'calllog') ? tab : 'friends';
       snsChatOpen = false;
       try { localStorage.setItem(SNS_TAB_LS, snsTabCur); } catch (e) { }
@@ -6797,6 +7097,7 @@
 
     var pendingCallRoom = '', pendingCallName = '', pendingCallPhone = '';
     function switchMode(mode) {
+      if (mode !== 'sns' && snsSelMode) { try { snsSelExit(); } catch (eSel1) { } }
       $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
       var comp = document.querySelector('.composer-wrap');
       if (mode === 'call') {
@@ -7716,6 +8017,10 @@
     if ($('#snsFriendsBtn')) $('#snsFriendsBtn').addEventListener('click', function () { openFriendList(); });
     if ($('#snsFriendsClose')) $('#snsFriendsClose').addEventListener('click', function () { $('#sheetFriends').hidden = true; });
     if ($('#snsFriendSearch')) $('#snsFriendSearch').addEventListener('input', function () { renderFriendList(); });
+    /* 2026-12-16 — ☑️ 선택 모드 바 [전체 선택] [🗑️ 선택 삭제(N)] [취소] */
+    if ($('#flSelAll')) $('#flSelAll').addEventListener('click', function () { try { snsSelToggleAll(); } catch (eSA) { } });
+    if ($('#flSelDel')) $('#flSelDel').addEventListener('click', function () { try { openFriendMultiDeleteConfirm(); } catch (eSD) { } });
+    if ($('#flSelCancel')) $('#flSelCancel').addEventListener('click', function () { try { snsSelExit(); } catch (eSC) { } });
     if ($('#snsPhoneBtn')) $('#snsPhoneBtn').addEventListener('click', function () { openPhoneSheet('me'); });
     if ($('#snsArchiveBtn')) $('#snsArchiveBtn').addEventListener('click', function () { openArchiveSheet(); });
     if ($('#snsPhoneClose')) $('#snsPhoneClose').addEventListener('click', function () { $('#sheetSnsPhone').hidden = true; });
