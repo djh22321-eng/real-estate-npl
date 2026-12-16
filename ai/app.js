@@ -2025,36 +2025,87 @@
     if (open.length) { open[open.length - 1].hidden = true; }
   });
 
-  /* ── 음성 입력(받아쓰기) — 실시간 음성이 막힌 브라우저의 예비 경로 ── */
+  /* ══════════ 🎙 음성 입력(STT 받아쓰기) — 2026-12-16 대표님 지시 개편 ══════════
+     · AI 비서는 **소리로 답하지 않습니다**. 인사·자동 발화·TTS 자동 재생·음성 대기 인터벌 없음.
+     · 마이크를 누르고 말하면 → 받아쓰기(STT)만 하고 → 말이 끝나면 **곧바로 검색(/ai/chat) 실행**.
+     · 화면에는 빠르고 세세한 **텍스트 정보만** 깔끔히 표시됩니다.
+     · SNS 톡·화상·전화의 동시통역 음성 통화는 이 코드와 무관하며 그대로 유지됩니다. */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var rec = null, recOn = false;
+  var rec = null, recOn = false, srLast = '', srLastAt = 0, srSent = false;
+  var SR_LANG = {
+    ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', 'zh-TW': 'zh-TW', ms: 'ms-MY', th: 'th-TH',
+    id: 'id-ID', vi: 'vi-VN', tl: 'fil-PH', km: 'km-KH', mn: 'mn-MN', kk: 'kk-KZ', ru: 'ru-RU',
+    es: 'es-ES', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', nl: 'nl-NL', pl: 'pl-PL',
+    tr: 'tr-TR', ar: 'ar-SA', hi: 'hi-IN', bn: 'bn-BD', ur: 'ur-PK', uz: 'uz-UZ'
+  };
+  function srLang() {
+    var l = 'ko';
+    try { l = (window.LLANO18 && window.LLANO18.lang) || localStorage.getItem('dh.lang.v1') || 'ko'; } catch (e) { l = 'ko'; }
+    return SR_LANG[l] || SR_LANG[String(l).slice(0, 2)] || 'en-US';
+  }
+  /* 받아쓴 질문을 그대로 검색으로 — 빈 값·중복 전송을 막고, 답변 중이면 입력창에 남겨 둡니다 */
+  function srSend(q) {
+    q = String(q || '').replace(/\s+/g, ' ').trim();
+    if (!q) { toast(t1('🎙 듣지 못했어요. 한 번 더 말씀해 주세요.')); return; }
+    if (srSent) return;
+    if (q === srLast && Date.now() - srLastAt < 3000) return;
+    srSent = true; srLast = q; srLastAt = Date.now();
+    if (S.busy) { inputEl.value = q; autoGrow(); toast(t1('지금 답하는 중이에요. 잠시 뒤 ↑ 를 눌러 주세요.')); return; }
+    inputEl.value = ''; autoGrow();
+    send(q);
+  }
   function srStart() {
-    if (!SR) { toast('이 브라우저는 음성 입력을 지원하지 않습니다. (크롬 권장)'); return; }
+    if (!SR) { toast(t1('이 브라우저는 음성 인식을 지원하지 않아요. 크롬·엣지·사파리에서 쓰시거나 입력창에 적어 주세요.')); return; }
     if (recOn) { try { rec.stop(); } catch (e) {} return; }
     rec = new SR();
-    rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false;
-    var base = inputEl.value;
+    rec.lang = srLang();
+    rec.interimResults = true;
+    rec.continuous = false;
+    try { rec.maxAlternatives = 1; } catch (e) {}
+    var base = inputEl.value.trim();
+    srSent = false;
     rec.onresult = function (ev) {
-      var t = '';
-      for (var i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript;
-      inputEl.value = (base ? base + ' ' : '') + t;
-      autoGrow();
+      var all = '', finals = '';
+      for (var i = 0; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (!r || !r[0]) continue;
+        all += r[0].transcript || '';
+        if (r.isFinal) finals += r[0].transcript || '';
+      }
+      var q = (base ? base + ' ' : '') + (finals || all);
+      /* 이미 검색을 시작했으면 입력창을 다시 채우지 않습니다(중복 결과·잔여 글씨 방지) */
+      if (srSent) return;
+      inputEl.value = q; autoGrow();
+      if (finals) { try { rec.stop(); } catch (e) {} srSend(q); }
     };
-    rec.onerror = function () { toast('음성을 듣지 못했습니다. 다시 눌러 주세요.'); };
+    rec.onerror = function (e) {
+      var c = (e && e.error) || '';
+      if (c === 'aborted') return;
+      if (c === 'no-speech') { toast(t1('🎙 목소리를 못 들었어요. 다시 눌러 말씀해 주세요.')); return; }
+      if (c === 'not-allowed' || c === 'service-not-allowed') { toast(t1('🎙 마이크 권한을 허용해 주세요. (주소창 자물쇠 → 마이크 → 허용)')); return; }
+      if (c === 'network') { toast(t1('🎙 인터넷이 잠깐 끊겨 음성을 못 들었어요. 다시 눌러 주세요.')); return; }
+      toast(t1('🎙 음성을 못 들었어요. 다시 눌러 주세요.'));
+    };
     rec.onend = function () { recOn = false; $('#btnMic').classList.remove('on'); };
-    try { rec.start(); recOn = true; $('#btnMic').classList.add('on'); toast('🎙️ 말씀하세요…'); }
-    catch (e) { recOn = false; }
+    try {
+      rec.start(); recOn = true;
+      $('#btnMic').classList.add('on');
+      toast(t1('🎙 말씀하세요 — 끝나면 바로 찾아 드려요'));
+    } catch (e) { recOn = false; $('#btnMic').classList.remove('on'); }
   }
   $('#btnMic').addEventListener('click', function () {
-    /* 2026-12-14 ② 0.5초 실시간 음성 비서 — 마이크를 누르면 바로 말로 대화 */
-    if (V.on) { stopVoice(); return; }
-    if (voiceSupported()) { startVoice(); return; }
+    /* 2026-12-16 대표님 지시 — 마이크는 '질문 받아쓰기'만. 비서 음성(자동 발화·읽어주기 자동 재생)은 쓰지 않습니다. */
+    if (V.on) { stopVoice(true); }
     srStart();
   });
 
   /* ══════════ 🎙 0.5초 실시간 음성 비서 (gpt-realtime · WebRTC) ══════════
      · 서버(/ai/voice-session)가 짧게 사는 임시 토큰만 주고, 소리는 브라우저↔OpenAI 로 직접 오감니다.
      · 막히면 워커 중계(/ai/voice-sdp) → 그래도 안 되면 예전 받아쓰기로 내려갑니다. */
+  /* 2026-12-16 대표님 지시 — 비서 자동 발화(실시간 음성) 경로는 원천 차단합니다(기본 OFF).
+     켜야 할 일이 생기면 이 값만 true 로 바꾸면 예전 동작이 돌아옵니다.
+     (SNS 톡·화상·전화의 동시통역 음성 통화는 이 코드와 무관하며 그대로 유지됩니다) */
+  var ALLOW_REALTIME_VOICE = false;
   var V = { on: false, pc: null, dc: null, mic: null, audio: null, token: '', buf: '', maxSec: 180, startedAt: 0, timer: null, muted: false, turns: 0 };
   function voiceSupported() {
     return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -2093,6 +2144,8 @@
     });
   }
   function startVoice() {
+    /* 자동 발화 차단 — 어떤 경로로 불려도 음성 세션을 열지 않고 받아쓰기로만 갑니다 */
+    if (!ALLOW_REALTIME_VOICE) { try { var _vp = $('#voicePanel'); if (_vp) _vp.hidden = true; } catch (e) {} srStart(); return; }
     if (V.on) return;
     $('#voicePanel').hidden = false;
     $('#vcLines').innerHTML = '';
