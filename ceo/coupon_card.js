@@ -25,7 +25,7 @@
       kind: '초대 전용 무료권', badge: '초대권',
       priceLines: [{ left: '', right: '정가 5,900원 → 무료' }],
       help: ['QR 스캔 또는 사이트 [쿠폰 번호 입력]에 번호를 넣으면', '권리분석 리포트 1건이 바로 열립니다'],
-      foot: '(주)라노 · LLANO Discovery · 문의 llanodiscovery@naver.com',
+      foot: '라노 · LLANO Discovery · 문의 llanodiscovery@naver.com',
       logo: '../icons/icon-192.png', logoRound: false
     },
     SJ: {
