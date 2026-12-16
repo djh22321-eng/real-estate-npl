@@ -5650,7 +5650,27 @@
           if (nm.id) byId[nm.id] = nm;
         }
       });
+      /* 2026-12-16 — 회원 목록의 기준도 서버입니다(방 목록 shareSyncRooms 와 같은 원칙).
+         · 서버에서 사라진 회원(u-…)은 이 기기 목록에서도 지웁니다 — 테스트 회원 일괄 정리 뒤
+           이미 앱을 열었던 기기에 옛 회원이 그대로 남지 않게 합니다.
+         · 서버 목록이 80명에서 잘려 왔을 수 있으면 아무것도 지우지 않습니다.
+         · 이 기기에만 있는 항목(내 이름표 me-… · 연락처 loc-…)은 그대로 둡니다. */
+      shareSyncMembers(list);
       try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
+    }
+    function shareSyncMembers(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      if (list.length >= 80) return;   /* 80명 상한에서 잘린 목록은 기준으로 삼지 않음 */
+      var ids = {};
+      list.forEach(function (m) { if (m && m.id) ids[String(m.id)] = true; });
+      var before = snsMembers.length;
+      snsMembers = snsMembers.filter(function (m) {
+        if (!m) return false;
+        var id = String(m.id || '');
+        if (id.indexOf('u-') !== 0) return true;
+        return !!ids[id];
+      });
+      if (snsMembers.length !== before) snsMembersSave();
     }
     function shareMsgShape(m) {
       var who = String(m.w || '익명');
