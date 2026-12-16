@@ -6,6 +6,7 @@
 <title>LLANO One · 27개국 AI SNS</title>
 <meta name="description" content="전 세계 젊은이들을 위한 올인원 AI SNS — 카톡식 음성·영상통화, AI 통합 검색, 사주·부동산·코인주식·쇼핑·글로벌 맞춤 툴.">
 <meta name="theme-color" content="#DCEEFB">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LLANO One">
@@ -30,7 +31,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
-<link rel="stylesheet" href="/ai/app.css?v=20261216qa2">
+<link rel="stylesheet" href="/ai/app.css?v=20261216call1">
 <!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=2">
 </head>
@@ -285,6 +286,15 @@
           <button type="submit" id="interpSend" aria-label="보내기">↑</button>
         </form>
         <button type="button" class="sns-act interp-mic" id="btnInterpMic" aria-label="음성으로 말하기" title="음성으로 말하기">🎙️</button>
+      </div>
+      <!-- 💬 통화 대기 중 — 문자로 통화 링크 바로 보내기 (2026-12-16) -->
+      <div class="call-invite" id="callInviteCard" hidden>
+        <b id="callInviteTitle">상대에게 초대 링크를 보내면 바로 연결됩니다</b>
+        <a id="btnSmsInvite" class="call-invite-sms" href="#" role="button">💬 통화 링크 바로 보내기 (문자)</a>
+        <div class="call-invite-row">
+          <code id="callInviteUrl">https://llanoone.com/ai/?mode=call&amp;room=</code>
+          <button type="button" id="btnSmsCopy">🔗 링크 복사</button>
+        </div>
       </div>
       <div class="call-stage" id="callStage">
         <!-- 자동 동시통역 자막 박스 (화면 하단) -->
@@ -1005,7 +1015,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=2" defer></script>
-<script src="/ai/app.js?v=20261216qa2biz" defer></script>
+<script src="/ai/app.js?v=20261216call1" defer></script>
 <script src="/ai/music.js?v=2" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>

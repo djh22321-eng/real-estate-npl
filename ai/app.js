@@ -2693,7 +2693,7 @@
     function getRoomUrl() {
       var rn = ($('#callRoomName').value || '').trim() || ('llano-' + Math.random().toString(36).slice(2, 7));
       if (!$('#callRoomName').value.trim()) $('#callRoomName').value = rn;
-      return location.origin + '/ai/?call=' + encodeURIComponent(rn.replace(/\s+/g, '-'));
+      return location.origin + '/ai/?mode=call&room=' + encodeURIComponent(String(rn).replace(/\s+/g, '-'));
     }
     function openCallSheet() {
       var rn = ($('#callRoomName') && $('#callRoomName').value.trim()) || '';
@@ -2740,7 +2740,9 @@
       if (rn && $('#callRoomInput')) $('#callRoomInput').value = rn;
       stopLocalCam();
       $('#sheetCall').hidden = true;
-      if (typeof switchMode === 'function') switchMode('call');
+      /* 2026-12-16 — 입력한 방 이름 그대로 입장(예전에는 무시하고 atomy-global 로 들어가 링크와 어긋났음) */
+      if (typeof startCallWithRoom === 'function') startCallWithRoom(rn || 'atomy-global', '');
+      else if (typeof switchMode === 'function') switchMode('call');
     });
 
     function openPassSheet() { $('#sheetPass').hidden = false; }
@@ -2880,7 +2882,7 @@
     $$('#moreMenu button').forEach(function (b) {
       var a = b.getAttribute('data-act');
       if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
-      if (a === 'theme')     b.addEventListener('click', function () { $('#moreMenu').hidden = true; $('#sheetTheme').hidden = false; });
+      if (a === 'theme')     b.addEventListener('click', function () { $('#moreMenu').hidden = true; openThemePicker(); });
       if (a === 'callsns')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCallSheet(); });
       if (a === 'snsphone')  b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openPhoneSheet('me'); });
       if (a === 'archive')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openArchiveSheet(); });
@@ -2919,7 +2921,13 @@
       renderThemeSheet();
       applyLogo();
     }
-    if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); renderThemeSheet(); $('#sheetTheme').hidden = false; });
+    /* 2026-12-16 — 바탕색 시트를 열면 '지금 보고 있는 화면'을 자동 대상으로 (SNS 톡에서 바꾸면 SNS에 적용) */
+    function openThemePicker() {
+      try { activeThemeTarget = ($('#snsView') && !$('#snsView').hidden) ? 'sns' : 'ai'; } catch (e0) { activeThemeTarget = 'ai'; }
+      renderThemeSheet();
+      if ($('#sheetTheme')) $('#sheetTheme').hidden = false;
+    }
+    if ($('#btnTheme')) $('#btnTheme').addEventListener('click', function () { closeRail(); openThemePicker(); });
     if ($('#themeDone')) $('#themeDone').addEventListener('click', function () { $('#sheetTheme').hidden = true; });
     $$('#themeTargets button').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -2934,6 +2942,8 @@
         applyThemeAll();
         var nm = activeThemeTarget === 'rail' ? '메뉴판' : (activeThemeTarget === 'sns' ? 'SNS 톡' : 'AI 비서');
         toast(nm + ' 바탕색을 변경했어요');
+        /* 모바일은 시트가 화면을 다 가려 바뀐 게 안 보이므로, 누르는 즉시 닫아 결과를 보여줍니다 */
+        try { if (window.innerWidth <= 900) $('#sheetTheme').hidden = true; } catch (e1) { }
       });
     });
 
@@ -3414,12 +3424,12 @@
         mk('📞 ' + t1('음성 통화'), 'primary', function () {
           sh.hidden = true;
           openMemberDm(m, false);
-          try { startVoiceCall('dm-' + m.id, m.name); } catch (e) { }
+          try { startVoiceCall('dm-' + m.id, m.name, m.phone || ''); } catch (e) { }
         });
         mk('📹 ' + t1('화상 통화'), '', function () {
           sh.hidden = true;
           openMemberDm(m, false);
-          try { startVideoCall('dm-' + m.id, m.name); } catch (e) { }
+          try { startVideoCall('dm-' + m.id, m.name, m.phone || ''); } catch (e) { }
         });
         if (phRaw) {
           mk('📱 ' + t1('휴대폰 전화') + ' ' + phFmt(phRaw), '', function () {
@@ -3505,7 +3515,8 @@
       var nm = String((d && d.n) || '친구').slice(0, 24);
       var media = (d && d.m === 'video') ? 'video' : 'audio';
       if (RING.cur) return;
-      RING.cur = { room: 'dm-' + ((ACCT && ACCT.id) || ''), name: nm, media: media, from: from || '' };
+      var rroom = (d && d.rm && /^dm-[a-z0-9_-]+$/i.test(String(d.rm))) ? String(d.rm).toLowerCase() : ('dm-' + ((ACCT && ACCT.id) || ''));
+      RING.cur = { room: rroom, name: nm, media: media, from: from || '' };
       try { interpUnlock(); } catch (e0) { }
       ringTone(true);
       var b = document.getElementById('ringBar');
@@ -3527,10 +3538,11 @@
       if (yes) yes.addEventListener('click', function () {
         var cur = RING.cur || {};
         ringHide();
+        /* 2026-12-16 — 오디오 전용 여부를 '입장 전에' 먼저 정해야 카메라를 안 켭니다 */
+        window.__LLANO_AUDIO_ONLY = (cur.media !== 'video');
         try {
-          if (typeof startCallWithRoom === 'function') startCallWithRoom(cur.room, cur.name);
+          if (typeof startCallWithRoom === 'function') startCallWithRoom(cur.room, cur.name, cur.phone || '');
           else switchMode('call');
-          window.__LLANO_AUDIO_ONLY = (cur.media !== 'video');
         } catch (e2) { }
       });
       if (no) no.addEventListener('click', function () { ringHide(); toast('통화를 거절했어요'); });
@@ -3711,8 +3723,8 @@
           if (!m) return;
           close();
           try { openMemberDm(m); } catch (e0) { }
-          if (cp.charAt(0) === 'v') startVideoCall('dm-' + m.id, m.name);
-          else startVoiceCall('dm-' + m.id, m.name);
+          if (cp.charAt(0) === 'v') startVideoCall('dm-' + m.id, m.name, m.phone || '');
+          else startVoiceCall('dm-' + m.id, m.name, m.phone || '');
           return;
         }
         if (cr) {
@@ -3720,8 +3732,8 @@
           if (!r) return;
           close();
           var nm = String(r.title || '').replace(/^[^\w가-힣]+/, '').replace(/\s*·.*$/, '');
-          if (isVid) startVideoCall(r.id, nm);
-          else startVoiceCall(r.id, nm);
+          if (isVid) startVideoCall(r.id, nm, '');
+          else startVoiceCall(r.id, nm, '');
         }
       });
     }
@@ -3784,7 +3796,9 @@
       if (withPhone === 'change' && ACCT.id) {
         sharePost('/ai/sns/members', { action: 'phone', id: ACCT.id, phone: ph }).then(function (j) {
           if (!j || !j.ok) { toast((j && j.message) || '번호를 바꾸지 못했습니다'); return; }
-          ACCT.phone = ph; acctSave(); acctPaint();
+          ACCT.phone = ph;
+          if (j.me && j.me.id) ACCT.id = j.me.id;
+          acctSave(); acctPaint();
           if (j.members) { shareMergeMembers(j.members); renderMembersBar(); }
           toast('🔁 번호를 ' + (ph ? phFmt(ph) : '비움') + ' 으로 바꿨습니다 — 계정·대화는 그대로입니다');
         });
@@ -3825,10 +3839,10 @@
       var cur = snsMembers.filter(function (m) { return m.id === f.id; })[0];
       if (cur) {
         if (f.name) cur.name = f.name;
-        if (f.phone) cur.phone = f.phone;
+        if (f.phoneFull || f.phone) cur.phone = f.phoneFull || f.phone;
         return cur;
       }
-      var m = { id: f.id, name: f.name || '친구', flag: '📞', role: f.role || '번호로 추가한 친구', phone: f.phone || '', online: false };
+      var m = { id: f.id, name: f.name || '친구', flag: '📞', role: f.role || '번호로 추가한 친구', phone: f.phoneFull || f.phone || '', online: false };
       snsMembers.unshift(m);
       try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
       return m;
@@ -3858,7 +3872,7 @@
               '<button type="button" id="snsHitCall">📞 바로 통화</button>' +
               '<button type="button" id="snsHitTalk">💬 톡 열기</button>' +
               '<button type="button" id="snsHitUndo">🗑 추가 취소</button></div>';
-            if ($('#snsHitCall')) $('#snsHitCall').addEventListener('click', function () { closeSheets(); startCallWithRoom('dm-' + mem.id, mem.name); });
+            if ($('#snsHitCall')) $('#snsHitCall').addEventListener('click', function () { closeSheets(); startCallWithRoom('dm-' + mem.id, mem.name, mem.phone || ''); });
             if ($('#snsHitTalk')) $('#snsHitTalk').addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(mem); });
             if ($('#snsHitUndo')) $('#snsHitUndo').addEventListener('click', function () {
               sharePost('/ai/sns/members', { action: 'unfriend', id: ACCT.id || '', friendId: mem.id }).then(function (r) {
@@ -4017,17 +4031,17 @@
         data: { n: nmMe, g: myGender(), m: media || 'audio' }
       }).catch(function () { });
     }
-    function startVoiceCall(rid, nm) {
+    function startVoiceCall(rid, nm, ph) {
       window.__LLANO_AUDIO_ONLY = true;
       try { ringFriend(rid, nm, 'audio'); } catch (eR) { }
-    if (typeof startCallWithRoom === 'function') startCallWithRoom(rid || activeRoomId || 'global', nm || '');
+    if (typeof startCallWithRoom === 'function') startCallWithRoom(rid || activeRoomId || 'global', nm || '', ph || '');
     else if (typeof switchMode === 'function') switchMode('call');
     toast('📞 음성 통화를 시작합니다 — 카메라를 켜지 않습니다');
   }
-  function startVideoCall(rid, nm) {
+  function startVideoCall(rid, nm, ph) {
     window.__LLANO_AUDIO_ONLY = false;
     try { ringFriend(rid, nm, 'video'); } catch (eR) { }
-    if (typeof startCallWithRoom === 'function') startCallWithRoom(rid || activeRoomId || 'global', nm || '');
+    if (typeof startCallWithRoom === 'function') startCallWithRoom(rid || activeRoomId || 'global', nm || '', ph || '');
     else if (typeof switchMode === 'function') switchMode('call');
   }
   if ($('#btnTopVoice')) $('#btnTopVoice').addEventListener('click', function () {
@@ -4045,9 +4059,10 @@
   if ($('#btnVoiceCallInCall')) $('#btnVoiceCallInCall').addEventListener('click', function () { startVoiceCall(activeRoomId, ''); });
   if ($('#btnVideoCallInCall')) $('#btnVideoCallInCall').addEventListener('click', function () { startVideoCall(activeRoomId, ''); });
 
-    function startCallWithRoom(rid, nm) {
+    function startCallWithRoom(rid, nm, ph) {
       pendingCallRoom = rid || 'global';
       pendingCallName = nm || '';
+      pendingCallPhone = ph || '';
       switchMode('call');
     }
     function openArchiveSheet() {
@@ -4230,7 +4245,12 @@
         if (seen[m.name]) {
           var cur = seen[m.name];
           cur.id = m.id || cur.id;
-          cur.phone = m.phone || cur.phone;
+          /* 공개 회원 목록의 전화번호는 가려진 값(010-****-1234) — 이미 가진 전체 번호를 덮지 않습니다 */
+          if (m.phone) {
+            var dNew = String(m.phone).replace(/[^0-9]/g, '').length;
+            var dOld = String(cur.phone || '').replace(/[^0-9]/g, '').length;
+            if (dNew >= 9 || dNew >= dOld) cur.phone = m.phone;
+          }
           cur.role = m.role || cur.role;
           cur.flag = m.flag || cur.flag;
           cur.online = !!m.online;
@@ -5097,7 +5117,16 @@
          연결이 막힐 수 있고, 그때는 아래 [줌 링크]로 그대로 이어서 하실 수 있습니다.
        ══════════════════════════════════════════════════════════ */
     var NETCALL = { on: false, room: '', me: '', name: '', timer: null, pcs: {}, fail: 0, tick: 0, token: 0,
-      g: '', lang: '', peerG: {}, peerLang: {}, peerCount: 0, dcs: [] };
+      g: '', lang: '', peerG: {}, peerLang: {}, peerCount: 0, dcs: [], targetPhone: '', targetName: '' };
+    /* 2026-12-16 — STUN(공인 주소 확인) + TURN(중계) 목록. TURN 자격증명이 준비되면 window.__LLANO_TURN 으로 밀어 넣습니다. */
+    function llanoIceServers() {
+      var list = [
+        { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.relay.metered.ca:80' }
+      ];
+      try { if (window.__LLANO_TURN && window.__LLANO_TURN.urls) list.push(window.__LLANO_TURN); } catch (e) { }
+      return list;
+    }
     try { window.__LLANO_CALL = NETCALL; } catch (e0) { }
     function cnPid() {
       var p = '';
@@ -5144,7 +5173,64 @@
       n.textContent = txt;
       n.className = 'sns-net' + (off ? ' off' : '');
       if (off) cnFallbackBtn();
+      try { callInvitePaint(); } catch (eP0) { }
     }
+    /* ══════════════════════════════════════════════════════════════════════
+       💬 통화 대기 중 문자 초대 (2026-12-16)
+         · 상대가 라노원을 안 켜 뒀거나 번호만 저장된 친구일 때, 통화 화면 안의
+           큰 [💬 010-XXXX-XXXX로 통화 링크 바로 보내기(문자)] 버튼으로 sms: 링크 실행
+         · 내 방 초대 링크(?mode=call&room=…)가 자동으로 채워집니다.
+       ══════════════════════════════════════════════════════════════════════ */
+    function callInviteUrl() {
+      var rk = (NETCALL && NETCALL.room) || 'atomy-global';
+      return location.origin + '/ai/?mode=call&room=' + encodeURIComponent(String(rk).replace(/\s+/g, '-'));
+    }
+    function callSmsHref() {
+      var ph = String((NETCALL && NETCALL.targetPhone) || '').replace(/[^0-9]/g, '');
+      if (ph.length < 9) return '';
+      var who = (S.profile && S.profile.nick) ? S.profile.nick : '친구';
+      var u = callInviteUrl();
+      var txt = '[' + who + '] LLANO One으로 화상·음성 통화를 걸었어요! 아래 링크를 누르면 설치 없이 바로 연결되고 27개국 동시통역이 무료로 됩니다 👉 ' + u;
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      return 'sms:' + ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(txt);
+    }
+    function callInvitePaint() {
+      var card = $('#callInviteCard');
+      if (!card) return;
+      var on = !!(NETCALL && NETCALL.on && NETCALL.peerCount === 0);
+      card.hidden = !on;
+      if (!on) return;
+      var ph = String((NETCALL && NETCALL.targetPhone) || '').replace(/[^0-9]/g, '');
+      var who = String((NETCALL && NETCALL.targetName) || '').trim();
+      var u = callInviteUrl();
+      if ($('#callInviteUrl')) $('#callInviteUrl').textContent = u;
+      var b = $('#btnSmsInvite');
+      if (b) {
+        if (ph.length >= 9) {
+          b.hidden = false;
+          b.textContent = t1('💬 {ph}로 통화 링크 바로 보내기 (문자)', { ph: phFmt(ph) });
+          b.setAttribute('href', callSmsHref());
+        } else {
+          b.hidden = true;
+          b.setAttribute('href', '#');
+        }
+      }
+      if ($('#callInviteTitle')) $('#callInviteTitle').textContent = who
+        ? t1('{who}님이 아직 응답하지 않았어요 — 문자로 바로 초대해 보세요', { who: who })
+        : t1('상대에게 초대 링크를 보내면 바로 연결됩니다');
+    }
+    if ($('#btnSmsInvite')) $('#btnSmsInvite').addEventListener('click', function () {
+      var href = callSmsHref();
+      if (!href) return;
+      /* PC 등 문자 앱이 없는 기기에서도 링크를 복사해 둡니다 */
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(callInviteUrl()).catch(function () { }); } catch (e0) { }
+      toast(t1('💬 문자 앱으로 통화 링크를 보냅니다 — PC에서는 복사된 링크를 붙여넣어 보내세요'));
+    });
+    if ($('#btnSmsCopy')) $('#btnSmsCopy').addEventListener('click', function () {
+      var u = callInviteUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(t1('통화 초대 링크를 복사했어요!')); }).catch(function () { toast(u); });
+      else toast(u);
+    });
     /* 서버·네트워크 때문에 화면이 붙지 않을 때 — 외부 앱 이동 없이 현재 방 초대 링크 복사 */
     function cnFallbackBtn() {
       try {
@@ -5191,9 +5277,7 @@
     }
     function cnNewPc(peerId, asOffer) {
       if (NETCALL.pcs[peerId]) { try { NETCALL.pcs[peerId].close(); } catch (e) { } }
-      var pc = new RTCPeerConnection({
-        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }]
-      });
+      var pc = new RTCPeerConnection({ iceServers: llanoIceServers(), bundlePolicy: 'max-bundle', rtcpMuxPolicy: 'require' });
       NETCALL.pcs[peerId] = pc;
       /* 🌐 동시통역 자막용 WebRTC 데이터채널 — 폴링(1.5초) 대신 0.05초로 넘깁니다.
          만드는 쪽(Offer)만 채널을 열고, 받는 쪽은 ondatachannel 로 받습니다. */
@@ -5340,6 +5424,7 @@
       var rb = $('#remoteVideoBox');
       if (rb) { if (n >= 1) rb.classList.add('hidepeer'); else rb.classList.remove('hidepeer'); }
       updateCallLayout();
+      try { callInvitePaint(); } catch (eP1) { }
     }
     function cnSyncPeers(peers) {
       var ids = {};
@@ -5439,10 +5524,12 @@
         (r.signals || []).forEach(cnOnSignal);
       });
     }
-    function cnStart(roomKey) {
+    function cnStart(roomKey, targetPhone, targetName) {
       cnStop(true);
       NETCALL.on = true;
       NETCALL.room = roomKey || 'atomy-global';
+      NETCALL.targetPhone = String(targetPhone || '');
+      NETCALL.targetName = String(targetName || '');
       NETCALL.me = cnPid();
       NETCALL.name = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO 회원';
       /* 👨‍👩 내 성별 · 내 언어를 함께 실어 보냅니다 — 상대가 내 목소리 성별로 읽어 줍니다. */
@@ -5544,7 +5631,7 @@
       el2.textContent = head + (n > 0 ? t1(' · {n}명 연결', { n: n + 1 }) : t1(' · 대기 중'));
       el2.setAttribute('data-name', nm || '');
     }
-    function joinInlineCall(roomKey, roomName) {
+    function joinInlineCall(roomKey, roomName, phone) {
       var map = {
         'atomy-global': t1('🌐 글로벌 톡 회의실'),
         'llano-estate': t1('🏠 부동산·경매 분석실'),
@@ -5557,7 +5644,8 @@
          (이후 화상방 버튼을 누르면 사용자가 고른 방으로 바뀌어야 합니다) */
       if (!callUrlRoomApplied) {
         try {
-          var rp = new URLSearchParams(location.search).get('room');
+          var cq1 = new URLSearchParams(location.search);
+          var rp = cq1.get('room') || cq1.get('call');
           if (rp) rk = String(rp).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || rk;
         } catch (e) { }
         callUrlRoomApplied = true;
@@ -5567,10 +5655,10 @@
       $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === rk); });
       if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
       startLocalMedia();
-      cnStart(rk);
+      cnStart(rk, phone || '', roomName || '');
     }
 
-    var pendingCallRoom = '', pendingCallName = '';
+    var pendingCallRoom = '', pendingCallName = '', pendingCallPhone = '';
     function switchMode(mode) {
       $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
       var comp = document.querySelector('.composer-wrap');
@@ -5581,8 +5669,9 @@
         if ($('#callView')) $('#callView').hidden = false;
         var pk = pendingCallRoom || 'atomy-global';
         var pn = pendingCallName || '';
-        pendingCallRoom = ''; pendingCallName = '';
-        joinInlineCall(pk, pn);
+        var pp = pendingCallPhone || '';
+        pendingCallRoom = ''; pendingCallName = ''; pendingCallPhone = '';
+        joinInlineCall(pk, pn, pp);
         return;
       }
       if (NETCALL.on) cnStop(false);
@@ -6403,8 +6492,9 @@
     interpPaint();
 
     try {
-      var cParam = new URLSearchParams(location.search).get('mode');
-      if (cParam === 'call') switchMode('call');
+      var cq0 = new URLSearchParams(location.search);
+      var cParam = cq0.get('mode');
+      if (cParam === 'call' || (!cParam && cq0.get('call'))) switchMode('call');
     } catch (e) {}
     /* 📲 QR 스캔(llanoone.com/ai/?install=1) → 설치 창 바로 열기 */
     try {
@@ -6620,7 +6710,9 @@
       var nm = '';
       var cur = snsRooms.filter(function (r) { return r.id === activeRoomId; })[0];
       if (cur && String(activeRoomId).indexOf('dm-') === 0) nm = String(cur.title || '').replace(/^[^\w가-힣]+/, '').replace(/\s*·.*$/, '');
-      startCallWithRoom(activeRoomId, nm);
+      var mm = null;
+      if (String(activeRoomId).indexOf('dm-') === 0) mm = snsMembers.filter(function (x) { return ('dm-' + x.id) === activeRoomId; })[0];
+      startCallWithRoom(activeRoomId, nm, (mm && mm.phone) || '');
     });
     try {
       var sp0 = new URLSearchParams(location.search);

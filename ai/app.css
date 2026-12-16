@@ -2663,3 +2663,50 @@ body[data-theme="dark"] .daypill{background:rgba(255,255,255,.14)!important;colo
 body[data-theme="dark"] .msg .name{color:#a7f3d0!important}
 body[data-theme="dark"] .msg .time{color:#cbd5e1!important}
 body[data-rail-theme="dark"] .chap-del,body[data-rail-theme="night"] .chap-del{color:#94a3b8}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 — 📹 화상·전화 화면 밝은 대초원/화이트 톤 + 💬 통화 링크 문자 초대
+   · 새 폰에서 통화 링크로 들어왔을 때 화면이 시커멓게 보이던 문제 해결
+   · 🌙 에메랄드 다크 테마(body[data-theme=dark])일 때만 기존 다크 화면 유지
+   ══════════════════════════════════════════════════════════════════════════ */
+html{color-scheme:light}
+body:not([data-theme="dark"]) .call-view{background:#eef7f2}
+body:not([data-theme="dark"]) .call-stage{background:linear-gradient(180deg,#e3f3fd 0%,#f1fbf5 55%,#ddf2e3 100%)}
+body:not([data-theme="dark"]) .video-box{background:#d9ebe3;border:1px solid rgba(15,107,79,.16)}
+body:not([data-theme="dark"]) .cam-fallback{background:rgba(250,253,251,.97);color:#0f2e24}
+body:not([data-theme="dark"]) .cam-fallback b{color:#0b3d2c}
+body:not([data-theme="dark"]) .cam-fallback p{color:#3f5a6b}
+body:not([data-theme="dark"]) .cam-fallback #camFallbackSub{background:rgba(15,107,79,.08)!important;color:#1f3d33!important;border:1px solid rgba(15,107,79,.18)}
+body:not([data-theme="dark"]) .call-controls{background:rgba(255,255,255,.94);border-top:1px solid #cfe3d9}
+body:not([data-theme="dark"]) .c-ctrl{background:#eef6f2;border:1px solid #cfe3d9;color:#0f2e24}
+body:not([data-theme="dark"]) .c-ctrl.off{background:#e2e8f0;color:#64748b}
+body:not([data-theme="dark"]) .remote-placeholder{color:#0f2e24}
+body:not([data-theme="dark"]) .remote-placeholder p{color:#3f5a6b!important}
+body:not([data-theme="dark"]) .video-grid[data-layout="solo"] .video-box.remote{background:rgba(255,255,255,.94);border:1px solid rgba(15,107,79,.18);color:#0f2e24}
+body:not([data-theme="dark"]) .interp-overlay{background:rgba(255,255,255,.95);color:#0f2e24;border:1px solid rgba(15,107,79,.16);box-shadow:0 18px 44px -22px rgba(15,60,45,.35)}
+body:not([data-theme="dark"]) .io-head{border-bottom:1px solid rgba(15,107,79,.14)}
+body:not([data-theme="dark"]) .io-head b{color:#0b4a38}
+body:not([data-theme="dark"]) .io-state{color:#0f6b4f}
+body:not([data-theme="dark"]) .io-x{background:#e8f1ec;color:#0f2e24}
+body:not([data-theme="dark"]) .io-empty{color:#526b60}
+body:not([data-theme="dark"]) .io-line{background:#f1f8f4;border-left:3px solid #0f9d6f;color:#132a21}
+body:not([data-theme="dark"]) .io-line.peer{border-left-color:#0284c7}
+body:not([data-theme="dark"]) .io-line .io-who{color:#0f6b4f}
+body:not([data-theme="dark"]) .io-line .io-orig{color:#334155;opacity:.92}
+body:not([data-theme="dark"]) .io-line .io-tr{color:#0b3d2c}
+body:not([data-theme="dark"]) .io-line .io-tr b{color:#0f7a58}
+.call-invite{margin:8px 10px 0;padding:10px 12px;border-radius:14px;background:#fffbeb;border:1.5px solid #fde68a;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.call-invite[hidden]{display:none!important}
+.call-invite b{font-size:12.5px;font-weight:900;color:#7c4a03;line-height:1.4}
+.call-invite-sms{display:block;text-align:center;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#0f6b4f,#17a377);color:#ffffff!important;font-size:14px;font-weight:900;text-decoration:none!important;box-shadow:0 8px 18px -10px rgba(15,107,79,.8)}
+.call-invite-sms[hidden]{display:none!important}
+.call-invite-row{display:flex;align-items:center;gap:6px}
+.call-invite-row code{flex:1;min-width:0;font-size:10.5px;color:#0f4a38;background:#ffffff;border:1px solid #d8e9df;border-radius:8px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-invite-row button{flex:0 0 auto;padding:7px 10px;border-radius:9px;border:1px solid #bfe3d3;background:#ffffff;color:#0f6b4f;font-size:11.5px;font-weight:800}
+/* 바탕색 선택이 화면 전체(.app)에도 이어지도록 */
+body[data-theme="white"] .app{background:#f6f8fa}
+body[data-theme="sky"] .app{background:linear-gradient(180deg,#DCEEFB 0%,#EAF5FD 100%)}
+body[data-theme="meadow"] .app{background:linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)}
+body[data-theme="bloom"] .app{background:linear-gradient(180deg,#FCE8F3 0%,#EEF2FF 100%)}
+body[data-theme="dark"] .app{background:#0a1915}
