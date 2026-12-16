@@ -2594,3 +2594,73 @@ body[data-theme="dark"] .fl-txt b{color:#f8fafc!important}
 .sns-empty span{font-size:12.5px;font-weight:700;color:#5b6b66}
 body[data-theme="dark"] .sns-empty b{color:#f8fafc}
 body[data-theme="dark"] .sns-empty span{color:#cbd5e1}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 — 🛠️ 동시통역 5대 버그 ④ 모바일: 자막이 3번째 영상 타일을 덮던 문제
+   · 폰(≤640px)에서는 통화 화면을 세로 3단으로 고정합니다.
+        ① 영상 격자(남는 높이 전부) ② 자막(최근 1~2줄 슬림 박스) ③ 조작 버튼
+     자막이 영상 위에 겹쳐 뜨지 않으므로 3~10인 타일이 절대 가려지지 않습니다.
+   · 위쪽 버튼 줄(방 선택·통역 줄)을 낮게 정리해 영상이 보이는 높이를 넓혔습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .call-stage { display: flex; flex-direction: column; }
+  #videoGrid { order: 1; flex: 1 1 auto; min-height: 96px; }
+  .call-controls { order: 3; }
+  .interp-overlay {
+    order: 2; position: static !important;
+    left: auto !important; right: auto !important; bottom: auto !important; top: auto !important;
+    margin: 5px 6px 0 !important; max-height: none !important; flex: 0 0 auto;
+    border-radius: 13px;
+  }
+  .interp-overlay .io-head { padding: 5px 9px; font-size: 11px; gap: 6px; }
+  .interp-overlay .io-head b { font-size: 11px; }
+  .interp-overlay .io-x { width: 20px; height: 20px; font-size: 10px; }
+  .interp-overlay .io-lines { max-height: 54px; padding: 5px 9px 7px; gap: 4px; }
+  .interp-overlay .io-line { font-size: 11.5px; line-height: 1.42; padding: 4px 8px; border-radius: 9px; }
+  .interp-overlay .io-line .io-who { font-size: 9px; }
+  .interp-overlay .io-empty { font-size: 11px; margin: 1px 0; }
+  .io-badge { font-size: 9.5px; padding: 2px 7px; }
+
+  /* 위쪽 버튼 줄 — 방 선택은 옆으로 밀어 보고, 나머지 버튼은 한 줄에 낮게 */
+  .call-bar { padding: 6px 8px !important; gap: 5px !important; }
+  .call-presets { flex: 1 1 100% !important; flex-wrap: nowrap !important; overflow-x: auto !important;
+    overflow-y: hidden; gap: 4px !important; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .call-presets button { flex: 0 0 auto !important; font-size: 11px !important; padding: 5px 9px !important; }
+  .call-title { font-size: 11.5px !important; line-height: 1.25; max-width: 100%; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+  .call-acts { gap: 4px !important; }
+  .call-acts .sns-act { font-size: 10.5px !important; padding: 5px 8px !important; }
+  .interp-bar { padding: 5px 7px !important; gap: 4px !important; }
+  .interp-bar .sns-act { font-size: 10.5px !important; padding: 5px 8px !important; }
+  #interpInput { height: 30px !important; font-size: 12px !important; }
+  #interpSend { width: 30px !important; height: 30px !important; }
+  .interp-g .ig { font-size: 10.5px !important; padding: 3px 7px !important; }
+}
+
+/* 번역 실패 배지 — 상대 자막이 원문만 남았을 때 '왜 번역이 없는지' 화면에 보이게 */
+.io-badge { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto;
+  padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 900; cursor: pointer;
+  background: rgba(251,191,36,.92); color: #3b2506; border: 0; line-height: 1.5; }
+.io-badge:hover { background: #fcd34d; }
+.io-line .io-err { display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 99px;
+  font-size: 10px; font-weight: 900; cursor: pointer; background: rgba(251,191,36,.92); color: #3b2506; border: 0; }
+
+/* 2026-12-16 — 폰에서 상단 버튼 줄을 한 줄로(옆으로 밀어 보기) — 영상이 보이는 높이를 더 넓힘 */
+@media (max-width: 640px) {
+  .call-acts { flex-wrap: nowrap !important; width: 100% !important; overflow-x: auto !important;
+    overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 2px; justify-content: flex-start !important; }
+  .call-acts > * { flex: 0 0 auto !important; }
+  .call-acts .sns-act { white-space: nowrap !important; }
+  /* 서버 상태 칩이 좁아져 글자가 세로로 쪼개지던 문제 — 한 줄 고정 */
+  .call-acts .sns-net { white-space: nowrap !important; flex: 0 0 auto !important; max-width: 46vw;
+    overflow: hidden; text-overflow: ellipsis; }
+  .call-bar .call-title { flex: 1 1 100% !important; }
+}
+
+/* 2026-12-16 — 폰에서 통역 입력줄을 한 줄로: [입력칸][↑][🎙️] (마이크가 아래로 떨어지던 줄 정리) */
+@media (max-width: 640px) {
+  .interp-bar { flex-wrap: wrap !important; }
+  .interp-form { flex: 1 1 auto !important; min-width: 0 !important; }
+  #interpInput { min-width: 0 !important; }
+  .interp-bar .interp-mic { flex: 0 0 auto !important; }
+}

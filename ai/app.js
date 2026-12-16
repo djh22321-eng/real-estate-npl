@@ -4719,7 +4719,7 @@
         g.style.overflowY = '';
       }
       var btn = $('#btnCallLayout');
-      if (btn) btn.textContent = eff === 'multi' ? '👥 다자간 분할 (' + n + '명)' : '⛶ 1:1 전체화면';
+      if (btn) btn.textContent = eff === 'multi' ? t1('👥 다자간 분할 ({n}명)', { n: n }) : t1('⛶ 1:1 전체화면');
     }
 
     function applyLocalStream(stream, label) {
@@ -4728,7 +4728,7 @@
       var lv = $('#localVideo');
       if (lv) { lv.srcObject = stream; lv.play().catch(function () {}); }
       if ($('#camFallback') && !camManual) $('#camFallback').hidden = true;
-      if ($('#camStatus')) $('#camStatus').textContent = label || '● 라이브 ON';
+      if ($('#camStatus')) $('#camStatus').textContent = label || t1('● 라이브 ON');
       try { if (camManual) camSettingsPaint(); } catch (e) {}
       updateCallLayout();
     }
@@ -4889,7 +4889,7 @@
       if (window.__LLANO_AUDIO_ONLY) {
         if ($('#camStatus')) $('#camStatus').textContent = t1('음성 연결 중...');
         navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false })
-          .then(function (s) { applyLocalStream(s, '🎙️ 음성만 ON'); if ($('#camFallback')) $('#camFallback').hidden = true; })
+          .then(function (s) { applyLocalStream(s, t1('🎙️ 음성만 ON')); if ($('#camFallback')) $('#camFallback').hidden = true; })
           .catch(function () {
             if ($('#camStatus')) $('#camStatus').textContent = t1('마이크 권한 필요');
             toast('🎙️ 마이크를 허용해 주세요 — 카메라 없이 음성으로 연결합니다');
@@ -4908,7 +4908,7 @@
           if (st && st.deviceId) camActiveId = st.deviceId;
           camActiveLabel = (tr && tr.label) ? tr.label : '';
         } catch (e) { }
-        var shown = (label || '● 라이브 ON');
+        var shown = (label || t1('● 라이브 ON'));
         var pretty = (camActiveLabel || '').replace(/\s*\([0-9a-f:]{4,}\)\s*$/i, '').trim();
         if (pretty) shown += ' · ' + (pretty.length > 20 ? pretty.slice(0, 20) + '…' : pretty);
         applyLocalStream(s, shown);
@@ -4917,7 +4917,7 @@
       function tryPref(pref) {
         /* { deviceId: pref } 로 카메라 하나를 콕 집어 켭니다 (audio 는 항상 함께 시도) */
         return gUM({ video: { deviceId: pref, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
-          .then(function (s) { okStream(s, '● 라이브 ON'); return true; })
+          .then(function (s) { okStream(s, t1('● 라이브 ON')); return true; })
           .catch(function () { return false; });
       }
 
@@ -4935,17 +4935,17 @@
       }).then(function (picked) {
         if (picked) return;
         return gUM({ video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: true })
-          .then(function (s) { okStream(s, '● 라이브 ON'); })
+          .then(function (s) { okStream(s, t1('● 라이브 ON')); })
           .catch(function (err1) {
             return gUM({ video: true, audio: true })
-              .then(function (s) { okStream(s, '● 라이브 ON'); })
+              .then(function (s) { okStream(s, t1('● 라이브 ON')); })
               .catch(function (err2) {
                 return gUM({ video: true, audio: false })
-                  .then(function (s) { okStream(s, '📹 영상만 ON'); toast('카메라만 연결됐어요 (마이크 권한 확인)'); })
+                  .then(function (s) { okStream(s, t1('📹 영상만 ON')); toast('카메라만 연결됐어요 (마이크 권한 확인)'); })
                   .catch(function (err3) {
                     return gUM({ video: false, audio: true })
                       .then(function (s) {
-                        applyLocalStream(s, '🎙️ 음성만 ON');
+                        applyLocalStream(s, t1('🎙️ 음성만 ON'));
                         showCamGuide(err3 || err2 || err1, true);
                       })
                       .catch(function (err4) {
@@ -5052,7 +5052,7 @@
       var cur = g ? g.getAttribute('data-layout') : 'solo';
       callLayoutMode = (cur === 'multi') ? (remotePeerCount === 1 ? 'one-to-one' : 'solo') : 'multi';
       updateCallLayout();
-      toast(callLayoutMode === 'multi' ? '👥 다자간 분할 화면으로 바꿨어요' : '⛶ 1:1 전체화면으로 바꿨어요');
+      toast(callLayoutMode === 'multi' ? t1('👥 다자간 분할 화면으로 바꿨어요') : t1('⛶ 1:1 전체화면으로 바꿨어요'));
     });
     if ($('#btnCallFullscreen')) $('#btnCallFullscreen').addEventListener('click', function () {
       var st = $('#callStage');
@@ -5093,10 +5093,32 @@
       }
       return p;
     }
-    function cnPost(body) {
+    /* 2026-12-16 — 시그널 보내기를 '한 줄로' 세웁니다.
+       서버는 보낸 사람별 사서함에 append(읽고-쓰기)하므로, 같은 사람이 두 건을 동시에 보내면
+       늦은 쪽이 앞 문장을 덮을 수 있습니다. 큐로 순서를 지키면 유실이 사라집니다. */
+    var CN_SEND_Q = Promise.resolve();
+    function cnPostRaw(body) {
       return fetch(API + '/ai/call/signal', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
-      }).then(function (r) { return r.json(); }).catch(function () { return null; });
+      }).then(function (r) {
+        if (r.status === 429) {
+          /* 잠깐 몰렸을 때 한 번만 다시 시도 — 자막·연결 신호가 조용히 사라지지 않게 */
+          return new Promise(function (res) { setTimeout(res, 450); })
+            .then(function () {
+              return fetch(API + '/ai/call/signal', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+              });
+            }).then(function (r2) { return r2.json(); }).catch(function () { return null; });
+        }
+        return r.json();
+      }).catch(function () { return null; });
+    }
+    function cnPost(body) {
+      var act = String((body && body.action) || '').toLowerCase();
+      if (act !== 'send') return cnPostRaw(body);
+      var p = CN_SEND_Q.then(function () { return cnPostRaw(body); });
+      CN_SEND_Q = p.catch(function () { });
+      return p;
     }
     function cnStatus(txt, off) {
       var n = $('#callNetState');
@@ -5115,10 +5137,10 @@
         b.type = 'button';
         b.id = 'cnFallback';
         b.className = 'sns-act';
-        b.textContent = '🔗 방 초대 링크 복사';
+        b.textContent = t1('🔗 방 초대 링크 복사');
         b.addEventListener('click', function () {
           var u = location.origin + '/ai/?call=' + encodeURIComponent(String(NETCALL.room).replace(/\s+/g, '-'));
-          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('화상방 초대 링크를 복사했어요!'); });
+          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast(t1('화상방 초대 링크를 복사했어요!')); });
         });
         host.parentNode.appendChild(b);
       } catch (e) { }
@@ -5157,8 +5179,8 @@
       NETCALL.pcs[peerId] = pc;
       /* 🌐 동시통역 자막용 WebRTC 데이터채널 — 폴링(1.5초) 대신 0.05초로 넘깁니다.
          만드는 쪽(Offer)만 채널을 열고, 받는 쪽은 ondatachannel 로 받습니다. */
-      if (asOffer) { try { pc._dc = pc.createDataChannel('interp', { ordered: true }); interpDcBind(pc._dc); } catch (eD) { } }
-      pc.ondatachannel = function (ev) { try { interpDcBind(ev.channel); } catch (eC) { } };
+      if (asOffer) { try { pc._dc = pc.createDataChannel('interp', { ordered: true }); interpDcBind(pc._dc, peerId); } catch (eD) { } }
+      pc.ondatachannel = function (ev) { try { interpDcBind(ev.channel, peerId); } catch (eC) { } };
       if (localStream) {
         localStream.getTracks().forEach(function (t) { try { pc.addTrack(t, localStream); } catch (e) { } });
       } else {
@@ -5279,6 +5301,20 @@
       if (b) b.remove();
       cnLayout();
     }
+    /* 2026-12-16 — 자막 패널이 영상 타일을 덮지 않도록, 다자간 격자에 '자막 높이만큼' 아래 여백을 줍니다.
+       (PC 넓은 화면은 자막이 영상 위에 겹쳐 뜨는 구조라, 마지막 줄 타일도 스크롤로 자막 위까지 올라옵니다) */
+    function callGridPad() {
+      try {
+        var g = $('#videoGrid'), ov = $('#interpOverlay');
+        if (!g || !ov) return;
+        if (window.innerWidth <= 640) { g.style.paddingBottom = ''; return; }
+        var lay = g.getAttribute('data-layout');
+        if (lay !== 'multi' || ov.classList.contains('off')) { g.style.paddingBottom = ''; return; }
+        var h = Math.round(ov.getBoundingClientRect().height || 0);
+        g.style.paddingBottom = (h + 12) + 'px';
+      } catch (e) { }
+    }
+    try { window.addEventListener('resize', function () { setTimeout(callGridPad, 120); }); } catch (eP) { }
     function cnLayout() {
       var n = Object.keys(NETCALL.pcs).length;
       remotePeerCount = n;
@@ -5290,6 +5326,8 @@
     function cnSyncPeers(peers) {
       var ids = {};
       NETCALL.peerG = NETCALL.peerG || {}; NETCALL.peerLang = NETCALL.peerLang || {};
+      NETCALL.known = NETCALL.known || {};
+      (peers || []).forEach(function (p) { if (p && p.id) NETCALL.known[p.id] = Date.now(); });
       (peers || []).forEach(function (p) {
         if (!p || !p.id) return;
         ids[p.id] = 1;
@@ -5310,6 +5348,7 @@
       Object.keys(NETCALL.pcs).forEach(function (id) { if (!ids[id]) cnDrop(id); });
       cnLayout();
       try { interpLiveCheck(); } catch (e0) { }
+      try { callGridPad(); } catch (e1) { }
     }
     function cnOnSignal(sig) {
       if (!sig || !sig.f) return;
@@ -5327,10 +5366,41 @@
         try { interpPeer(sig.d || {}); } catch (e0) {}
       } else if (sig.k === 'bye') cnDrop(sig.f);
     }
+    /* 2026-12-16 — 자막 지연을 절반 이하로: 폴링 1.5초 → 0.6초.
+       화면이 가려져도(앱 전환·화면 꺼짐) 3초에 한 번은 계속 폴링해 자막이 끊기지 않게 하고,
+       복귀하는 순간 즉시 한 번 더 폴링합니다. */
+    var CN_POLL_MS = 600;
+    var CN_HIDDEN_POLL_MS = 3000;
+    var cnLastPollAt = 0;
+    /* 2026-12-16 — 사람이 많을수록 폴링 간격을 늘립니다(10명·100명 대비).
+       2~4명 0.6초 · 5~6명 0.9초 · 7~9명 1.2초 · 10명 이상 2.0초.
+       (KV 읽기 한도와 공유기 하나로 여러 명이 접속하는 상황을 함께 지키는 값입니다) */
+    function cnPollMs() {
+      var n = Number(NETCALL.peerCount || 0) + 1;
+      if (n <= 4) return CN_POLL_MS;
+      if (n <= 6) return 900;
+      if (n <= 9) return 1200;
+      return 2000;
+    }
+    function cnKnownPeers() {
+      var now = Date.now();
+      var out = [];
+      var known = NETCALL.known || {};
+      Object.keys(known).forEach(function (id) {
+        if (now - known[id] > 300000) delete known[id];
+        else out.push(id);
+      });
+      return out.slice(0, 24);
+    }
     function cnTick() {
-      if (!NETCALL.on || document.hidden) return;
+      if (!NETCALL.on) return;
+      var now = Date.now();
+      var want = document.hidden ? CN_HIDDEN_POLL_MS : cnPollMs();
+      if ((now - (cnLastPollAt || 0)) < want) return;
+      cnLastPollAt = now;
       NETCALL.tick++;
-      cnPost({ action: 'poll', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name, g: NETCALL.g, l: NETCALL.lang }).then(function (r) {
+      cnPost({ action: 'poll', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name, g: NETCALL.g, l: NETCALL.lang,
+        peers: cnKnownPeers() }).then(function (r) {
         if (!r || !r.ok) {
           NETCALL.fail++;
           if (NETCALL.fail >= 3) cnStatus('서버 연결 끊김 · 줌 링크 사용', true);
@@ -5366,7 +5436,7 @@
       NETCALL.missName = NETCALL.name;
       try { clearTimeout(NETCALL.missTimer); } catch (eT) { }
       if (NETCALL.missRoom) NETCALL.missTimer = setTimeout(cnMissCheck, 32000);
-      NETCALL.pcs = {}; NETCALL.fail = 0; NETCALL.tick = 0;
+      NETCALL.pcs = {}; NETCALL.fail = 0; NETCALL.tick = 0; NETCALL.byeSent = false;
       NETCALL.token = (NETCALL.token || 0) + 1;
       cnStatus('연결 중…');
       var myTok = NETCALL.token;
@@ -5377,6 +5447,25 @@
         cnJoinSend();
       }, waitMs);
     }
+    /* 2026-12-16 — 창을 닫는 순간 '나갔습니다(bye)'를 즉시 알립니다.
+       sendBeacon 은 페이지가 사라져도 전송이 보장되어, 상대 목록에서 바로 빠집니다. */
+    function cnByeBeacon() {
+      try {
+        if (!(NETCALL && NETCALL.on && NETCALL.room && NETCALL.me)) return;
+        if (NETCALL.byeSent) return;
+        NETCALL.byeSent = true;
+        var payload = JSON.stringify({ action: 'bye', room: NETCALL.room, me: NETCALL.me });
+        if (navigator.sendBeacon) {
+          /* sendBeacon 은 CORS 안전 타입(text/plain)만 허용 — 본문은 그대로 JSON 입니다 */
+          var bl = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+          if (navigator.sendBeacon(API + '/ai/call/signal', bl)) return;
+        }
+        fetch(API + '/ai/call/signal', {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: payload, keepalive: true
+        }).catch(function () { });
+      } catch (e) { }
+    }
     function cnJoinSend() {
       cnPost({ action: 'join', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name, g: NETCALL.g, l: NETCALL.lang }).then(function (r) {
         if (!r || !r.ok) { cnStatus('서버 연결 실패 · 줌 링크로 대체', true); return; }
@@ -5384,7 +5473,8 @@
         cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: others.length + 1 }));
         cnSyncPeers(others);
         if (NETCALL.timer) clearInterval(NETCALL.timer);
-        NETCALL.timer = setInterval(cnTick, 1500);
+        /* 300ms 로 자주 깨워 '지금 인원수에 맞는 간격'인지 매번 판단합니다 */
+        NETCALL.timer = setInterval(cnTick, 300);
       });
     }
 
@@ -5429,18 +5519,20 @@
       var audio = !!window.__LLANO_AUDIO_ONLY;
       var nm = String(name || '').replace(/^[📹📞🌐🏠🔮🛒💼]\s*/, '').replace(/\s*회의실$/, '').trim();
       var n = Number(remotePeerCount || 0);
-      var who = nm ? (nm + '님과 ') : '';
-      var what = audio ? '음성 통화' : '화상 통화';
-      el2.textContent = (audio ? '📞 ' : '📹 ') + who + what + (n > 0 ? ' · ' + (n + 1) + '명 연결' : ' · 대기 중');
+      /* 언어마다 '이름 + 조사' 순서가 달라 통째로 번역합니다(2026-12-16) */
+      var head = nm
+        ? t1(audio ? '📞 {who}님과 음성 통화' : '📹 {who}님과 화상 통화', { who: nm })
+        : t1(audio ? '📞 음성 통화' : '📹 화상 통화');
+      el2.textContent = head + (n > 0 ? t1(' · {n}명 연결', { n: n + 1 }) : t1(' · 대기 중'));
       el2.setAttribute('data-name', nm || '');
     }
     function joinInlineCall(roomKey, roomName) {
       var map = {
-        'atomy-global': '🌐 글로벌 톡 회의실',
-        'llano-estate': '🏠 부동산·경매 분석실',
-        'myeongun-saju': '🔮 사주·운세 상담실',
-        'llano-market': '🛒 라노마켓 미팅룸',
-        'llano-jobs': '💼 일자리·창업 면접실'
+        'atomy-global': t1('🌐 글로벌 톡 회의실'),
+        'llano-estate': t1('🏠 부동산·경매 분석실'),
+        'myeongun-saju': t1('🔮 사주·운세 상담실'),
+        'llano-market': t1('🛒 라노마켓 미팅룸'),
+        'llano-jobs': t1('💼 일자리·창업 면접실')
       };
       var rk = roomKey || 'atomy-global';
       /* 초대 링크(?mode=call&room=...)의 방 이름은 첫 입장 때 한 번만 적용합니다.
@@ -5452,8 +5544,8 @@
         } catch (e) { }
         callUrlRoomApplied = true;
       }
-      currentCallRoom = roomName ? ('📹 ' + roomName + ' 님과 통화') : (map[rk] || ('📹 ' + rk + ' 회의실'));
-      callTitlePaint(roomName || map[rk] || (rk + ' 회의실'), rk);
+      currentCallRoom = roomName ? ('📹 ' + roomName + t1(' 님과 통화')) : (map[rk] || ('📹 ' + rk + t1(' 회의실')));
+      callTitlePaint(roomName || map[rk] || (rk + t1(' 회의실')), rk);
       $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === rk); });
       if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
       startLocalMedia();
@@ -5680,6 +5772,53 @@
         return u;
       });
     }
+    /* ── 2026-12-16 — 에코 가드 강화 ──────────────────────────────────────────
+       내 스피커로 방금 나간 통역문이 마이크로 되돌아오면 '내가 한 말'로 다시 번역·전송되어
+       말이 왕복했습니다(보고서 3-2 실측 1회). 20초 안에 재생한 문장과 같거나 매우 비슷하면 버립니다. */
+    INTERP.played = [];
+    function igNorm(s) {
+      return String(s == null ? '' : s).toLowerCase()
+        .replace(/[\s.,!?~'"`…·:;()\[\]{}<>\/\\|^$@#%&*+=_-]/g, '');
+    }
+    function igGrams(s) {
+      var g = {};
+      for (var i = 0; i < s.length - 1; i++) { var k = s.substr(i, 2); g[k] = (g[k] || 0) + 1; }
+      return g;
+    }
+    function igSim(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      var ga = igGrams(a), gb = igGrams(b), inter = 0, uni = 0;
+      Object.keys(ga).forEach(function (k) { uni += ga[k]; if (gb[k]) inter += Math.min(ga[k], gb[k]); });
+      Object.keys(gb).forEach(function (k) { if (!ga[k]) uni += gb[k]; });
+      return uni ? inter / uni : 0;
+    }
+    function igPlayed(text) {
+      var n = igNorm(text);
+      if (!n) return;
+      var now = Date.now();
+      INTERP.played = (INTERP.played || []).filter(function (x) { return now - x.at < 20000; });
+      INTERP.played.push({ n: n, at: now });
+      if (INTERP.played.length > 12) INTERP.played.shift();
+    }
+    function igEcho(text) {
+      var t = igNorm(text);
+      if (t.length < 2) return false;
+      var now = Date.now();
+      for (var i = 0; i < (INTERP.played || []).length; i++) {
+        var it = INTERP.played[i];
+        if (now - it.at > 20000) continue;
+        var p = it.n;
+        if (!p) continue;
+        if (p === t) return true;
+        if (p.length >= 4 && t.length >= 4) {
+          var sh = p.length < t.length ? p : t, lg = p.length < t.length ? t : p;
+          if (lg.indexOf(sh) >= 0 && sh.length / lg.length >= 0.62) return true;
+          if (igSim(p, t) >= 0.72) return true;
+        }
+      }
+      return false;
+    }
     function interpSay(text, g) {
       if (!INTERP.voice || !INTERP.live) return;
       var t = String(text == null ? '' : text).slice(0, 400).trim();
@@ -5705,6 +5844,7 @@
         try { au = new Audio(); au.preload = 'auto'; au.src = url; } catch (e0) { au = null; }
         if (!au) throw new Error('no_audio');
         INTERP.au = au;
+        igPlayed(it.text);
         interpDuck(0.15);
         var fin = function () {
           if (INTERP.playing === it) INTERP.playing = null;
@@ -5739,6 +5879,7 @@
     function interpSpeakBrowser(text, lang) {
       try {
         if (!('speechSynthesis' in window)) return;
+        igPlayed(text);
         var u = new SpeechSynthesisUtterance(String(text).slice(0, 300));
         u.lang = (L18 && L18.langInfo(lang)) ? L18.langInfo(lang).speech : 'ko-KR';
         u.rate = 1.02; u.pitch = 1; u.volume = 1;
@@ -5779,6 +5920,7 @@
       if (em) em.textContent = INTERP.live ? t1('통역 자막이 여기에 표시됩니다') : t1('상대방이 연결되면 통역이 시작됩니다');
       var mic = $('#btnInterpMic');
       if (mic) mic.classList.toggle('on', INTERP.recOn);
+      try { callGridPad(); } catch (e0) { }
     }
     function interpApplyLang() { try { interpPaint(); } catch (e) { } }
 
@@ -5814,6 +5956,86 @@
         interpStopRec();
         interpPaint();
       }
+    }
+
+    /* ── 2026-12-16 — 번역 실패를 화면에 드러내고, 눌러서 다시 시도합니다 ─────────
+       서버가 2차 엔진(무료)까지 실패했을 때만 배지가 뜹니다(보고서 P0 '번역 실패가 화면에 안 보임'). */
+    var TR_FAIL_N = 0;
+    function trBadgeSet(on, txt) {
+      var head = document.querySelector('#interpOverlay .io-head');
+      if (!head) return;
+      var b = document.getElementById('trBadge');
+      if (!on) { if (b) b.remove(); return; }
+      if (!b) {
+        b = document.createElement('span');
+        b.id = 'trBadge';
+        b.className = 'io-badge';
+        b.addEventListener('click', function () {
+          var n = 0;
+          $$('#ioLines .io-line').forEach(function (l) {
+            if (l.__trRetry) { n++; l.__trRetry(); }
+          });
+          if (!n) { trBadgeSet(false); }
+        });
+        head.insertBefore(b, head.querySelector('.io-x'));
+      }
+      b.textContent = txt || t1('⚠️ 번역 실패 · 다시 시도');
+      b.title = t1('번역 서버가 응답하지 않았습니다 — 눌러서 다시 시도하세요');
+    }
+    function trBadgeRefresh() {
+      if (!TR_FAIL_N) trBadgeSet(false);
+    }
+    function trFailMark(lineEl, lang, txt, opt) {
+      if (!lineEl) return;
+      if (lineEl.querySelector('.io-err')) return;
+      var sp = document.createElement('button');
+      sp.type = 'button';
+      sp.className = 'io-err';
+      sp.textContent = t1('⚠️ 번역 실패 · 다시 시도');
+      sp.addEventListener('click', function () { if (lineEl.__trRetry) lineEl.__trRetry(); });
+      lineEl.appendChild(sp);
+      TR_FAIL_N++;
+      lineEl.__trRetry = function () {
+        try { sp.remove(); } catch (e0) { }
+        TR_FAIL_N = Math.max(0, TR_FAIL_N - 1);
+        trBadgeRefresh();
+        interpTranslate(lang, txt, lineEl, opt || {});
+      };
+    }
+    function trFailClear(lineEl) {
+      if (!lineEl) return;
+      var e = lineEl.querySelector('.io-err');
+      if (e) { e.remove(); lineEl.__trRetry = null; TR_FAIL_N = Math.max(0, TR_FAIL_N - 1); }
+    }
+    /* 번역 1건 — 성공/실패를 구분해 돌려줍니다(실패하면 배지 표시). */
+    function trTextSafe(lang, txt) {
+      return fetch(API + '/ai/tr', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: txt, to: lang })
+      }).then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (j) {
+          if (j && j.ok && j.out != null) return { ok: true, out: String(j.out || ''), engine: String(j.engine || '') };
+          return { ok: false, out: '', engine: '', err: (j && j.error) || 'http' };
+        })
+        .catch(function () { return { ok: false, out: '', engine: '', err: 'network' }; });
+    }
+    function interpTranslate(lang, txt, lineEl, opt) {
+      opt = opt || {};
+      return trTextSafe(lang, txt).then(function (r) {
+        if (r.ok && r.out && r.out !== txt) {
+          trStore(lang, txt, r.out);
+          interpFill(lineEl, r.out);
+          trFailClear(lineEl);
+          trBadgeRefresh();
+          if (opt.speak) interpSay(r.out, opt.pg);
+          return r.out;
+        }
+        if (!r.ok) { trFailMark(lineEl, lang, txt, opt); trBadgeSet(true); return ''; }
+        /* 번역문이 원문과 같으면(이미 그 언어) 표시할 것이 없습니다 */
+        trFailClear(lineEl);
+        trBadgeRefresh();
+        return '';
+      });
     }
 
     function interpAdd(kind, who, orig, tr, lang, g) {
@@ -5861,9 +6083,10 @@
       return false;
     }
     /* WebRTC 데이터채널 — 폴링(1.5초)보다 훨씬 빠르게 자막을 넘깁니다. */
-    function interpDcBind(ch) {
+    function interpDcBind(ch, peerId) {
       if (!ch) return;
       NETCALL.dcs = NETCALL.dcs || [];
+      try { ch.__peer = peerId || ''; } catch (eP) { }
       NETCALL.dcs.push(ch);
       ch.onmessage = function (ev) {
         var d = null;
@@ -5878,15 +6101,40 @@
       });
       return sent;
     }
+    /* 특정 사람의 데이터채널로만 보냅니다(없으면 false → 서버 경로로 보냄) */
+    function interpDcSendTo(peerId, obj) {
+      var out = false;
+      (NETCALL.dcs || []).forEach(function (ch) {
+        try {
+          if (!ch || ch.__peer !== peerId || ch.readyState !== 'open') return;
+          ch.send(JSON.stringify(obj));
+          out = true;
+        } catch (e) { }
+      });
+      return out;
+    }
+    /* 2026-12-16 — 예전에는 '한 사람이라도 데이터채널이 열려 있으면' 전원에게 보내기를 건너뛰어,
+       그 채널이 없는 사람(다른 망·P2P 실패 참가자)은 자막을 아예 못 받았습니다.
+       이제는 사람마다 따로: 데이터채널이 열려 있으면 그쪽으로, 아니면 서버(폴링)로 보냅니다. */
+    var INTERP_SEQ = 0;
     function interpBroadcast(txt, tr, lang, g) {
       if (!interpOnline()) return;
+      /* 2026-12-16 — 같은 발화가 '데이터채널(즉시)'과 '서버 폴링(0.6초 뒤)' 두 길로 도착합니다.
+         글자로만 중복을 판단하면 늦게 온 사본이 새 발화처럼 또 그려지거나, 반대로 진짜 새 발화가
+         중복으로 오인될 수 있어 '발화 고유번호(id)'를 붙여 정확히 한 번만 표시합니다. */
+      INTERP_SEQ = (INTERP_SEQ || 0) + 1;
       var body = {
         k: 'sub', t: String(txt).slice(0, 300), tr: String(tr || '').slice(0, 400), lang: lang || '',
-        who: (S.profile && S.profile.nick) || '', g: g || myGender(), f: NETCALL.me, l: curLang()
+        who: (S.profile && S.profile.nick) || '', g: g || myGender(), f: NETCALL.me, l: curLang(),
+        id: String(NETCALL.me) + '-' + Date.now().toString(36) + '-' + INTERP_SEQ
       };
-      if (interpDcSend(body)) return;
       var ids = interpPeerIds();
+      if (!ids.length) { interpDcSend(body); return; }
       ids.forEach(function (to) {
+        /* 데이터채널은 '빠른 길'일 뿐입니다 — 열려 있으면 동시에 보내고, 서버(폴링)로도 반드시 보냅니다.
+           (데이터채널만 믿었다가 연결이 끊긴 사람이 자막을 통째로 못 받는 사고를 막습니다.
+            받는 쪽은 같은 문장을 2.5초 안에 한 번만 표시합니다) */
+        interpDcSendTo(to, body);
         cnPost({ action: 'send', room: NETCALL.room, me: NETCALL.me, to: to, kind: 'sub', data: body });
       });
     }
@@ -5894,7 +6142,10 @@
        (내 목소리는 이미 마이크로 상대에게 가므로 내 번역문을 다시 읽어 주지 않습니다) */
     function interpMine(text) {
       text = String(text || '').trim();
-      if (!text || !INTERP.on || !INTERP.live) return;
+      /* 2026-12-16 — 상대 목록이 잠깐 비어 보여도(프레즌스 갱신 지연) 말이 사라지지 않게,
+         '통역 켜짐 + 통화 화면 열림 + 접속 중'이면 보냅니다. (예전: INTERP.live 만 믿어 발화가 유실) */
+      if (!text || !INTERP.on || !interpOnline()) return;
+      if (!INTERP.live && interpPeersLive()) { INTERP.live = true; interpPaint(); }
       var lang = curLang();
       var g = guessLang(text);
       var srcL = g || lang;
@@ -5905,18 +6156,35 @@
       var line = interpAdd('me', nick, text, '', srcL, myG);
       if (needPeer) interpBroadcast(text, '', srcL, myG);
       if (srcL === lang) return;
-      trText(lang, text).then(function (tr) {
-        if (!tr || tr === text) return;
-        interpFill(line, tr);
-        trStore(lang, text, tr);
-      });
+      interpTranslate(lang, text, line, {});
     }
     /* 상대가 보낸 자막 — 그 사람 성별 목소리로 내 언어로 읽어 줍니다. */
     function interpPeer(payload) {
-      if (!payload || !payload.t || !INTERP.on || !INTERP.live) return;
-      var key = String(payload.t) + '|' + String(payload.lang || '');
-      if (INTERP.seen[key] && Date.now() - INTERP.seen[key] < 20000) return;
-      INTERP.seen[key] = Date.now();
+      /* 2026-12-16 — 상대가 보낸 자막이 왔다는 것은 '상대가 실제로 연결돼 있다'는 증거입니다.
+         프레즌스가 잠깐 비어 보여도(INTERP.live=false) 자막을 버리지 않고 표시합니다. */
+      if (!payload || !payload.t || !INTERP.on) return;
+      if (!INTERP.live) { INTERP.live = true; try { interpPaint(); } catch (e0) { } }
+      /* 2026-12-16 — 20초 중복 차단이 '네'·'맞아요' 같은 짧은 대답을 통째로 삼켰습니다
+         (실측: 6초 간격 두 번 → 두 번째 완전 무시). 같은 문장이라도 2.5초가 지나면
+         새 발화로 봅니다 — 진짜 중복(같은 순간 두 번 도착)만 막습니다. */
+      var seenNow = Date.now();
+      /* ① 발화 고유번호가 같으면 같은 발화의 두 번째 사본 → 버립니다(정확한 중복 판정) */
+      if (payload.id) {
+        INTERP.ids = INTERP.ids || {};
+        if (INTERP.ids[payload.id]) return;
+        INTERP.ids[payload.id] = seenNow;
+        var ik = Object.keys(INTERP.ids);
+        if (ik.length > 200) ik.forEach(function (k) { if (seenNow - INTERP.ids[k] > 60000) delete INTERP.ids[k]; });
+      } else {
+        /* ② 고유번호가 없는 옛 형식은 글자로 2.5초 안의 진짜 중복만 막습니다 */
+        var key = String(payload.t) + '|' + String(payload.lang || '');
+        if (INTERP.seen[key] && seenNow - INTERP.seen[key] < 2500) return;
+        INTERP.seen[key] = seenNow;
+      }
+      (function () {
+        var ks = Object.keys(INTERP.seen);
+        if (ks.length > 120) ks.forEach(function (k) { if (seenNow - INTERP.seen[k] > 60000) delete INTERP.seen[k]; });
+      })();
       var lang = curLang();
       var g = String(payload.lang || guessLang(payload.t) || '');
       var pg = normG(payload.g);
@@ -5929,12 +6197,7 @@
       var line = interpAdd('peer', payload.who || '', payload.t, '', g, pg);
       var cached = trCached(lang, payload.t);
       if (cached) { interpFill(line, cached); interpSay(cached, pg); return; }
-      trText(lang, payload.t).then(function (out) {
-        if (!out || out === payload.t) return;
-        interpFill(line, out);
-        trStore(lang, payload.t, out);
-        interpSay(out, pg);
-      });
+      interpTranslate(lang, payload.t, line, { speak: true, pg: pg });
     }
 
     if ($('#btnInterp')) $('#btnInterp').addEventListener('click', function () {
@@ -5947,7 +6210,11 @@
     if ($('#btnInterpVoice')) $('#btnInterpVoice').addEventListener('click', function () {
       INTERP.voice = !INTERP.voice;
       try { localStorage.setItem('llano.interp.voice', INTERP.voice ? '1' : '0'); } catch (e) { }
-      if (INTERP.voice) interpUnlock(); else interpStopAudio();
+      if (INTERP.voice) {
+        interpUnlock();
+        /* 2026-12-16 — OFF→ON 했을 때 원음이 1.0 으로 남던 문제: 켜는 즉시 다시 덕킹합니다. */
+        if (INTERP.live) interpDuck(interpRemoteVol());
+      } else interpStopAudio();
       interpPaint();
       toast(INTERP.voice ? t1('🔊 통역 음성을 켰어요 — 번역문을 부드러운 목소리로 읽어 드립니다') : t1('🔊 통역 음성을 껐어요'));
     });
@@ -6032,6 +6299,12 @@
         }
         if (fin) {
           said = '';
+          /* 내 통역 음성이 스피커로 나갔다가 다시 들어온 문장 → '내 발화'로 보내지 않습니다 */
+          if (igEcho(fin)) {
+            if ($('#interpInput')) $('#interpInput').value = '';
+            interpPaint();
+            return;
+          }
           interpMine(fin);
           if ($('#interpInput')) $('#interpInput').value = '';
         } else if (interim && $('#interpInput')) {
@@ -6087,8 +6360,25 @@
     } catch (e0) { }
     /* 통화 종료·창 닫기 — 인식과 재생을 즉시 멈춥니다. */
     try {
-      window.addEventListener('pagehide', function () { INTERP.live = false; interpStopAudio(); interpStopRec(); });
-      window.addEventListener('beforeunload', function () { INTERP.live = false; interpStopAudio(); interpStopRec(); });
+      window.addEventListener('pagehide', function () {
+        INTERP.live = false; interpStopAudio(); interpStopRec();
+        try { cnByeBeacon(); } catch (e0) { }
+      });
+      window.addEventListener('beforeunload', function () {
+        INTERP.live = false; interpStopAudio(); interpStopRec();
+        try { cnByeBeacon(); } catch (e0) { }
+      });
+      /* 화면이 가려지면 마이크를 바로 끕니다(폰 배터리·사생활). 돌아오면 즉시 다시 듣고 폴링합니다. */
+      try {
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) { try { interpStopRec(); } catch (e0) { } }
+          else {
+            cnLastPollAt = 0;
+            if (NETCALL && NETCALL.on) { try { cnTick(); } catch (e1) { } }
+            try { interpLiveCheck(); } catch (e2) { }
+          }
+        });
+      } catch (e3) { }
     } catch (e1) { }
     interpPaint();
 
