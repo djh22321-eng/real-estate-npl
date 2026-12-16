@@ -2445,7 +2445,11 @@
     var steps = $('#instSteps');
     var chromeBox = $('#instChrome');
     if (chromeBox) chromeBox.hidden = true;
-    if (inAppBrowser(ua) && /Android/i.test(ua)) {
+    if (isStandalone()) {
+      /* 2026-12-16 — 이미 홈 화면 앱(PWA)으로 실행 중이면 설치 안내 대신 현재 상태를 알려 줍니다 */
+      $('#instSub').textContent = t1('이미 홈 화면 앱으로 실행 중입니다 — 주소창 없는 앱 모드로 정상 작동하고 있어요.');
+      steps.innerHTML = '<li>' + t1('앱처럼 바로 열립니다') + '</li><li>' + t1('다른 폰에서도 QR을 찍으면 설치 화면이 열립니다') + '</li>';
+    } else if (inAppBrowser(ua) && /Android/i.test(ua)) {
       $('#instSub').textContent = t1('지금은 앱 안 브라우저입니다. 아래 버튼으로 크롬에서 열어 설치해 주세요.');
       steps.innerHTML = '<li>' + t1('아래') + ' <b>' + t1('🌐 크롬으로 열어 깔끔히 설치하기') + '</b> ' + t1('를 누릅니다') + '</li><li>' + t1('크롬 오른쪽 위') + ' <b>⋮</b> → <b>' + t1('앱 설치') + '</b></li><li>' + t1('홈 화면에 아이콘(크롬 표시 없음)이 생깁니다') + '</li>';
       showChromeOpen();
@@ -2455,6 +2459,9 @@
     } else if (/iPhone|iPad|iPod/i.test(ua)) {
       $('#instSub').textContent = t1('사파리 하단의 공유 버튼을 누르고 홈 화면에 추가를 선택하세요.');
       steps.innerHTML = '<li><b>' + t1('공유') + '</b> (□↑) → <b>' + t1('홈 화면에 추가') + '</b></li><li><b>' + t1('추가') + '</b>' + t1('를 누르면 완료') + '</li>';
+    } else if (/SamsungBrowser/i.test(ua)) {
+      $('#instSub').textContent = t1('삼성 인터넷 메뉴(≡) → 페이지 추가 → 홈 화면에 추가를 누르세요.');
+      steps.innerHTML = '<li>' + t1('오른쪽 아래') + ' <b>≡</b> → <b>' + t1('페이지 추가') + '</b></li><li><b>' + t1('홈 화면에 추가') + '</b> ' + t1('를 선택') + '</li><li>' + t1('홈 화면의 LLANO One 아이콘으로 실행') + '</li>';
     } else if (/Android/i.test(ua)) {
       $('#instSub').textContent = t1('크롬 오른쪽 위 ⋮ → 앱 설치를 누르세요. (바로가기 만들기는 크롬 표시가 붙습니다)');
       steps.innerHTML = '<li>' + t1('크롬 오른쪽 위') + ' <b>⋮</b></li><li><b>' + t1('앱 설치') + '</b> ' + t1('를 선택 (바로가기 만들기 아님)') + '</li><li>' + t1('홈 화면의 LLANO One 아이콘으로 실행') + '</li>';
