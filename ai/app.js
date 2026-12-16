@@ -5736,7 +5736,9 @@
     /* ── 상대 원음 볼륨(ducking) ────────────────────────────────────────
        통역 음성이 나오는 동안에는 상대 원음을 0.15 로 낮춰 내 자국어 통역이 선명하게 들리게 하고,
        발화가 끝나면 0.55 로 물려 두고(같은 언어 발화는 그대로 들을 수 있게), 통역 OFF 면 1.0 복원. */
-    function interpRemoteVol() { return (INTERP.voice && INTERP.live) ? 0.55 : 1.0; }
+    /* 2026-12-16 — 프레즌스가 잠깐 비어 보여도(INTERP.live=false) 원음이 1.0으로 확 커지지 않게,
+       '통역 음성 ON + 통화 중'이면 항상 0.55로 유지합니다. */
+    function interpRemoteVol() { return (INTERP.voice && (INTERP.live || (NETCALL && NETCALL.on))) ? 0.55 : 1.0; }
     function interpDuck(level) {
       var lv = (typeof level === 'number') ? level : interpRemoteVol();
       var vs = [];
