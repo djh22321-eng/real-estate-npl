@@ -2984,3 +2984,61 @@ body[data-theme="dark"] .call-dir-fx{background:rgba(255,255,255,.98)!important;
   .fl-add-big{height:50px;font-size:14px}
   .fl-empty{padding:18px 8px 22px}
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-16 — ✏️🗑️ 친구 전화번호 추가·수정·삭제 (목록 [+ 친구 추가] 툴바 · 행 ⋯ · 수정/삭제 시트)
+   ══════════════════════════════════════════════════════════════════════ */
+.fl-toolbar{flex:0 0 auto;display:flex;gap:6px;justify-content:center;align-items:center;padding:0 12px 7px;flex-wrap:wrap}
+.fl-tool-add,.fl-tool-contacts{height:38px;padding:0 14px;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:900;white-space:nowrap;font-family:inherit}
+.fl-tool-add{border:1.5px solid #0f6b4f;background:#e8f6ef;color:#0f6b4f}
+.fl-tool-add:hover{background:#d6f1e4}
+.fl-tool-contacts{border:1.5px solid #bfe3d3;background:#fff;color:#0b4a38}
+.fl-tool-contacts:hover{background:#f1f8f4}
+.fl-tool-contacts[hidden]{display:none!important}
+
+.fl-acts{align-items:center}
+.fl-b.more{padding:0!important;width:30px;height:30px;min-width:30px;border-radius:99px;display:inline-grid;place-items:center;
+  background:#f1f5f9;border:1.5px solid #cbd5e1;color:#334155;font-size:17px;font-weight:900;line-height:1}
+.fl-b.more:hover{background:#e2f3ea;border-color:#0f6b4f;color:#0f6b4f}
+
+.cp-manage{display:flex;gap:8px;margin-top:8px}
+.cp-manage-b{flex:1 1 0;min-width:0;height:44px;border-radius:13px;border:1.5px solid #cbd8d1;background:#fff;color:#111;
+  font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;font-family:inherit;padding:0 6px}
+.cp-manage-b.edit{border-color:#bfe3d3;background:#f2fbf6;color:#0b4a38}
+.cp-manage-b.danger{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
+.cp-manage-b:hover{filter:brightness(.97)}
+
+#sheetFriendEdit .fe-who{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#f2fbf6;
+  border:1px solid #d7efe3;font-size:13px;font-weight:800;color:#0b4a38;overflow-wrap:anywhere;flex-wrap:wrap}
+#sheetFriendEdit .fe-who b{font-size:14.5px;font-weight:900;color:#0c2f22}
+#sheetFriendEdit .fld input{font-family:inherit;color:#111;background:#fff;font-weight:700}
+#sheetFriendEdit .fe-btns{display:flex;gap:7px;margin-top:4px;flex-wrap:wrap}
+#sheetFriendEdit .fe-btns button{flex:1 1 auto;min-width:0;height:42px;border-radius:12px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;font-family:inherit;padding:0 10px}
+.fe-save{background:linear-gradient(135deg,#0f6b4f,#17a377);border:0;color:#fff}
+.fe-cancel{background:#fff;border:1.5px solid #cbd8d1;color:#334155}
+.fe-del{background:#fef2f2;border:1.5px solid #fca5a5;color:#b91c1c}
+.fe-save:hover,.fe-cancel:hover,.fe-del:hover{filter:brightness(.97)}
+#sheetFriendEdit .fe-note{margin:11px 0 0;font-size:11px;line-height:1.55;font-weight:700;color:#5b7268}
+
+#sheetFriendDel .fd-who{display:flex;align-items:center;gap:8px;margin:0 0 11px;padding:11px 12px;border-radius:12px;background:#fef2f2;
+  border:1px solid #fecaca;color:#7f1d1d;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+#sheetFriendDel .fd-who b{font-size:14.5px;font-weight:900}
+#sheetFriendDel .fd-note{margin:0;font-size:12px;font-weight:700;line-height:1.55;color:#475569}
+#sheetFriendDel .sheet-btns{margin-top:16px}
+#sheetFriendDel .sheet-btns .ghost{flex:1 1 0;height:44px;border-radius:13px;font-size:13.5px;font-weight:900}
+#sheetFriendDel .sheet-btns .danger{flex:1 1 0;height:44px;border-radius:13px;border:0;background:#dc2626;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit}
+#sheetFriendDel .sheet-btns .danger:hover{background:#b91c1c}
+
+@media (max-width:560px){
+  .fl-toolbar{padding:0 8px 6px}
+  .fl-tool-add,.fl-tool-contacts{height:36px;padding:0 12px;font-size:12px}
+  .fl-b.more{width:28px!important;height:28px;min-width:28px;font-size:16px!important}
+  #snsPaneFriends .fl-row{gap:6px}
+  .cp-manage-b{height:42px;font-size:12.5px}
+}
+body[data-sns-theme="dark"] .fl-tool-add{background:#16332b!important;border-color:#10b981!important;color:#a7f3d0!important}
+body[data-sns-theme="dark"] .fl-tool-contacts{background:#122c25!important;border-color:rgba(255,255,255,.18)!important;color:#e2e8f0!important}
+body[data-sns-theme="dark"] .fl-b.more{background:#16332b!important;border-color:rgba(255,255,255,.22)!important;color:#e2e8f0!important}
+body[data-sns-theme="dark"] .cp-manage-b.edit{background:#16332b!important;border-color:#10b981!important;color:#a7f3d0!important}
+body[data-sns-theme="dark"] .cp-manage-b.danger{background:#3b1a1a!important;border-color:#f87171!important;color:#fecaca!important}

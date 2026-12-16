@@ -3534,6 +3534,43 @@
     var SNS_LS = 'llano.sns.rooms.v1';
     var FRIENDS_LS = 'llano.sns.friends.v1';
     var MEMBERS_LS = 'llano.sns.members.v1';
+    /* 2026-12-16 — 🗑 친구 삭제 기록(이 기기) — 서버 공개 회원 목록이 다시 합쳐져도 지운 친구가 되살아나지 않게 합니다.
+       사용자가 직접 [＋ 친구 추가]로 다시 넣으면 그 기록을 지웁니다. */
+    var REMOVED_LS = 'llano.sns.removed.v1';
+    var snsRemoved = (function () {
+      try {
+        var rv = JSON.parse(localStorage.getItem(REMOVED_LS) || '[]');
+        return Array.isArray(rv) ? rv.filter(function (x) { return typeof x === 'string' && x; }) : [];
+      } catch (e) { return []; }
+    })();
+    function snsRemovedSave() { try { localStorage.setItem(REMOVED_LS, JSON.stringify(snsRemoved.slice(-500))); } catch (e) { } }
+    function snsRemovedKeys(m) {
+      var keys = [];
+      if (!m) return keys;
+      if (m.id) keys.push(String(m.id));
+      var ph = '';
+      try { ph = (typeof phNorm === 'function') ? phNorm(m.phone || '') : String(m.phone || '').replace(/[^0-9]/g, ''); } catch (e) { ph = ''; }
+      if (ph) keys.push('ph:' + ph);
+      if (m.id && String(m.id).indexOf('me-') === 0 && m.name) keys.push('self:' + m.name);
+      return keys;
+    }
+    function snsIsRemoved(m) {
+      if (!m) return false;
+      var keys = snsRemovedKeys(m);
+      for (var i = 0; i < keys.length; i++) if (snsRemoved.indexOf(keys[i]) >= 0) return true;
+      return false;
+    }
+    function snsMarkRemoved(m) {
+      snsRemovedKeys(m).forEach(function (k) { if (snsRemoved.indexOf(k) < 0) snsRemoved.push(k); });
+      snsRemovedSave();
+    }
+    function snsUnmarkRemoved(m) {
+      var keys = snsRemovedKeys(m);
+      var before = snsRemoved.length;
+      snsRemoved = snsRemoved.filter(function (k) { return keys.indexOf(k) < 0; });
+      if (snsRemoved.length !== before) snsRemovedSave();
+    }
+    function snsMembersSave() { try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { } }
     /* 2026-12-16 — 가상·샘플 명단은 전부 삭제(사용자 지시 #76459).
        앱을 받은 사람이 직접 등록한 이름·전화번호만 친구 목록에 남습니다. */
     var DEFAULT_MEMBERS = [];
@@ -3553,7 +3590,11 @@
     var snsMembers = DEFAULT_MEMBERS.slice();
     try {
       var mb = JSON.parse(localStorage.getItem(MEMBERS_LS) || 'null');
-      if (Array.isArray(mb) && mb.length) snsMembers = mb;
+      if (Array.isArray(mb) && mb.length) {
+        var mbKept = mb.filter(function (m) { return !snsIsRemoved(m); });
+        snsMembers = mbKept;
+        if (mbKept.length !== mb.length) { try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (eP0) { } }
+      }
     } catch (e) {}
     /* 🧹 가상 명단 청소 — 한 번만 (버전 표시를 남겨 반복 청소하지 않음) */
     (function purgeFakeMembers() {
@@ -3570,6 +3611,7 @@
     function syncMyMember() {
       var myName = (S.profile && S.profile.nick) ? S.profile.nick : '';
       if (!myName) return;
+      if (snsRemoved.indexOf('self:' + myName) >= 0) return;
       var exists = snsMembers.some(function (m) { return m.name === myName; });
       if (!exists) {
         snsMembers.unshift({ id: 'me-' + Date.now(), name: myName, flag: '✨', role: '방금 가입', online: true });
@@ -3688,9 +3730,189 @@
           acts.appendChild(telb);
         }
         acts.appendChild(talk); acts.appendChild(call);
+        /* 2026-12-16 — ✏️ 이름·번호 수정 / 🗑️ 연락처 삭제 (⋯ 버튼 → 수정 시트, 시트 안에 삭제 버튼) */
+        var more = el('button', 'fl-b more');
+        more.type = 'button';
+        more.textContent = '⋯';
+        more.title = (m.name || t1('친구')) + ' · ' + t1('이름·번호 수정 / 연락처 삭제');
+        more.setAttribute('aria-label', t1('이름·번호 수정 / 연락처 삭제'));
+        more.addEventListener('click', function (ev) { ev.stopPropagation(); openFriendEditSheet(m); });
+        acts.appendChild(more);
         row.appendChild(who); row.appendChild(acts);
         box.appendChild(row);
       });
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       ✏️🗑️ 2026-12-16 — 친구(전화번호) 추가 · 수정 · 삭제
+         · 수정: [⋯] 또는 전화선택 시트의 [✏️ 이름·번호 수정] → 이름·전화번호 고쳐 저장
+         · 삭제: [🗑️ 연락처 삭제] → 확인 시트 → 이 기기 localStorage 즉시 제거 + 서버 unfriend
+         · 지운 친구 id/번호는 삭제 기록(snsRemoved)에 남겨 서버 회원 목록이 합쳐져도 되살아나지 않음
+       ══════════════════════════════════════════════════════════════════════ */
+    var frEditTarget = null;
+
+    function snsFriendPhoneInputFmt(inp) {
+      try {
+        var d = String(inp.value || '').replace(/[^0-9]/g, '').slice(0, 11);
+        inp.value = d.length > 7 ? (d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4))
+          : (d.length > 3 ? (d.slice(0, 3) + '-' + d.slice(3)) : d);
+      } catch (e) { }
+    }
+
+    function openFriendEditSheet(m) {
+      if (!m) return;
+      frEditTarget = m;
+      var sh = $('#sheetFriendEdit');
+      if (!sh) {
+        sh = el('div', 'sheet'); sh.id = 'sheetFriendEdit'; sh.hidden = true;
+        sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+        sh.setAttribute('aria-label', t1('친구 이름·전화번호 수정'));
+        sh.innerHTML = '<div class="sheet-card" style="max-width:min(400px,100%)">' +
+          '<h2>✏️ ' + esc(t1('친구 이름·번호 수정')) + '</h2>' +
+          '<p class="sheet-sub">' + esc(t1('이름과 전화번호를 바로 고쳐 저장할 수 있습니다.')) + '</p>' +
+          '<div class="fe-who" id="feWho"></div>' +
+          '<label class="fld"><span>' + esc(t1('친구 이름')) + '</span><input id="frEditName" placeholder="' + esc(t1('친구 이름')) + '" maxlength="20" autocomplete="off"></label>' +
+          '<label class="fld"><span>' + esc(t1('친구 전화번호')) + '</span><input id="frEditPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16" autocomplete="off"></label>' +
+          '<div class="fe-btns">' +
+            '<button type="button" class="fe-save" id="frEditSave">💾 ' + esc(t1('저장')) + '</button>' +
+            '<button type="button" class="fe-cancel" id="frEditCancel">' + esc(t1('취소')) + '</button>' +
+            '<button type="button" class="fe-del" id="frEditDel">🗑️ ' + esc(t1('삭제')) + '</button>' +
+          '</div>' +
+          '<p class="fe-note">' + esc(t1('저장하면 이 기기에 바로 반영되고, 가입(계정)돼 있으면 서버에도 함께 저장됩니다.')) + '</p>' +
+          '</div>';
+        document.body.appendChild(sh);
+        sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
+        $('#frEditCancel').addEventListener('click', function () { sh.hidden = true; frEditTarget = null; });
+        $('#frEditSave').addEventListener('click', function () { snsFriendSaveEdit(); });
+        $('#frEditDel').addEventListener('click', function () {
+          var t = frEditTarget;
+          sh.hidden = true;
+          if (t) openFriendDeleteConfirm(t);
+        });
+        $('#frEditPhone').addEventListener('input', function () { snsFriendPhoneInputFmt(this); });
+        ['#frEditName', '#frEditPhone'].forEach(function (sel) {
+          var inp = $(sel);
+          if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); snsFriendSaveEdit(); } });
+        });
+      }
+      var raw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
+      if ($('#feWho')) $('#feWho').innerHTML = '<span aria-hidden="true">' + esc(m.flag || '👤') + '</span><b>' + esc(m.name || t1('친구')) + '</b>' + (raw ? '<i style="font-style:normal;font-weight:800;color:#0f6b4f">· ' + esc(phFmt(raw)) + '</i>' : '');
+      if ($('#frEditName')) $('#frEditName').value = m.name || '';
+      if ($('#frEditPhone')) $('#frEditPhone').value = raw ? phFmt(raw) : '';
+      sh.hidden = false;
+      try { if (L18) L18.apply(sh); } catch (e) { }
+      setTimeout(function () { try { var i = $('#frEditName'); if (i) i.focus({ preventScroll: true }); } catch (e) { } }, 90);
+    }
+
+    function snsFriendSaveEdit() {
+      var m = frEditTarget;
+      if (!m) return;
+      var nm = String(($('#frEditName') && $('#frEditName').value) || '').trim();
+      var raw = String(($('#frEditPhone') && $('#frEditPhone').value) || '').trim();
+      var ph = raw ? phNorm(raw) : '';
+      if (!nm) { toast(t1('친구 이름을 넣어 주세요')); try { $('#frEditName').focus(); } catch (e) { } return; }
+      if (raw && !ph) { toast(t1('전화번호를 010-0000-0000 형식으로 넣어 주세요')); try { $('#frEditPhone').focus(); } catch (e) { } return; }
+      if (ph && snsMembers.some(function (x) { return x !== m && x.id !== m.id && phNorm(x.phone || '') === ph; })) {
+        toast(t1('이미 친구로 등록된 전화번호입니다'));
+        return;
+      }
+      var oldName = m.name || '';
+      var oldPhone = m.phone || '';
+      m.name = nm;
+      m.phone = ph;
+      snsMembersSave();
+      if (ACCT && Array.isArray(ACCT.friends)) {
+        ACCT.friends.forEach(function (f) {
+          if (f && f.id === m.id) { f.name = nm; f.phone = ph ? phFmt(ph) : ''; f.phoneFull = ph; }
+        });
+        acctSave();
+      }
+      /* 1:1 톡방 제목도 새 이름으로 */
+      try {
+        snsRooms.forEach(function (r) {
+          if (r && r.id === ('dm-' + m.id)) r.title = (m.flag || '👤') + ' ' + nm;
+        });
+        saveSns();
+      } catch (eS) { }
+      try { renderMembersBar(); renderSns(); } catch (eR) { }
+      try { acctPaint(); } catch (eA) { }
+      var sh = $('#sheetFriendEdit'); if (sh) sh.hidden = true;
+      frEditTarget = null;
+      toast('✏️ ' + nm + ' · ' + (ph ? phFmt(ph) : t1('번호 없음')) + ' ' + t1('으로 수정했습니다'));
+      /* 서버에도 저장 — 서버가 안 닿아도 이 기기에는 이미 저장됨 */
+      if (ACCT && ACCT.id && m.id && String(m.id).indexOf('loc-') !== 0 && String(m.id).indexOf('me-') !== 0) {
+        sharePost('/ai/sns/members', { action: 'friendupd', id: ACCT.id, friendId: m.id, name: nm, phone: ph }).then(function (j) {
+          if (j && j.ok) {
+            if (j.friends) { ACCT.friends = j.friends; acctSave(); }
+            if (j.members) shareMergeMembers(j.members);
+            try { renderMembersBar(); } catch (eR2) { }
+          }
+        });
+      }
+    }
+
+    function openFriendDeleteConfirm(m) {
+      if (!m) return;
+      var sh = $('#sheetFriendDel');
+      if (!sh) {
+        sh = el('div', 'sheet'); sh.id = 'sheetFriendDel'; sh.hidden = true;
+        sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+        sh.setAttribute('aria-label', t1('연락처 삭제 확인'));
+        sh.innerHTML = '<div class="sheet-card" style="max-width:min(400px,100%)">' +
+          '<h2>🗑️ ' + esc(t1('연락처 삭제')) + '</h2>' +
+          '<p class="sheet-sub">' + esc(t1('이 친구를 연락처에서 삭제할까요?')) + '</p>' +
+          '<div class="fd-who" id="fdWho"></div>' +
+          '<p class="fd-note">' + esc(t1('삭제하면 친구 목록에서 바로 사라지고 새로고침해도 돌아오지 않습니다. 1:1 대화 기록은 그대로 남습니다.')) + '</p>' +
+          '<div class="sheet-btns">' +
+            '<button type="button" class="ghost" id="friendDelCancel">' + esc(t1('취소')) + '</button>' +
+            '<button type="button" class="danger" id="friendDelOk">🗑️ ' + esc(t1('삭제')) + '</button>' +
+          '</div>' +
+          '</div>';
+        document.body.appendChild(sh);
+        sh.addEventListener('click', function (e) { if (e.target === sh) { sh.hidden = true; frDelTarget = null; } });
+        $('#friendDelCancel').addEventListener('click', function () { sh.hidden = true; frDelTarget = null; });
+        $('#friendDelOk').addEventListener('click', function () {
+          var t = frDelTarget;
+          sh.hidden = true;
+          frDelTarget = null;
+          if (t) snsFriendDelete(t);
+        });
+      }
+      frDelTarget = m;
+      var raw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
+      if ($('#fdWho')) $('#fdWho').innerHTML = '<span aria-hidden="true">' + esc(m.flag || '👤') + '</span><span><b>' + esc(m.name || t1('친구')) + '</b>' + (raw ? ' · ' + esc(phFmt(raw)) : (m.phone ? ' · ' + esc(String(m.phone)) : '')) + '</span>';
+      sh.hidden = false;
+      try { if (L18) L18.apply(sh); } catch (e) { }
+    }
+    var frDelTarget = null;
+
+    function snsFriendDelete(m) {
+      if (!m || !m.id) return;
+      var wasId = String(m.id);
+      var wasName = m.name || t1('친구');
+      /* ① 이 기기에서 즉시 삭제 + 삭제 기록(되살아남 방지) */
+      snsMarkRemoved(m);
+      snsMembers = snsMembers.filter(function (x) { return x && x.id !== wasId; });
+      snsMembersSave();
+      if (ACCT && Array.isArray(ACCT.friends)) {
+        ACCT.friends = ACCT.friends.filter(function (f) { return !f || f.id !== wasId; });
+        acctSave();
+      }
+      /* 이 친구와의 1:1 방 제목만 정리(대화 기록은 남김) */
+      try { renderMembersBar(); renderSns(); } catch (eR) { }
+      try { acctPaint(); } catch (eA) { }
+      toast('🗑 ' + wasName + ' ' + t1('님을 연락처에서 삭제했습니다'));
+      /* ② 서버에서도 삭제 — 서버가 안 닿거나 오프라인이어도 이 기기 삭제는 그대로 유지 */
+      if (ACCT && ACCT.id && wasId.indexOf('loc-') !== 0 && wasId.indexOf('me-') !== 0) {
+        sharePost('/ai/sns/members', { action: 'unfriend', id: ACCT.id, friendId: wasId }).then(function (j) {
+          if (j && j.ok) {
+            if (Array.isArray(j.friends)) { ACCT.friends = j.friends; acctSave(); }
+            if (j.members) shareMergeMembers(j.members);
+            try { renderMembersBar(); } catch (eR2) { }
+            try { acctPaint(); } catch (eA2) { }
+          }
+        });
+      }
     }
 
     /* 📞 전화 버튼 — 음성 통화 · 화상 통화 · 휴대폰 전화를 한 번에 고르는 시트
@@ -3709,6 +3931,7 @@
           '<div class="cp-recent" id="callPickRecent"></div>' +
           '<p class="sheet-sub">' + esc(t1('어떤 방법으로 연결할까요?')) + '</p>' +
           '<div class="call-pick" id="callPickBtns"></div>' +
+          '<div class="cp-manage" id="callPickManage"></div>' +
           '<div class="sheet-btns"><button type="button" class="ghost" id="callPickClose">' + esc(t1('닫기')) + '</button></div>' +
           '</div>';
         document.body.appendChild(sh);
@@ -3784,6 +4007,20 @@
           openMemberDm(m, false);
           try { startVideoCall('dm-' + m.id, m.name, m.phone || ''); } catch (e) { }
         });
+      }
+      /* 2026-12-16 — ✏️ 이름·번호 수정 · 🗑️ 연락처 삭제 (전화선택 시트에서도 한 번에) */
+      var mg = $('#callPickManage');
+      if (mg) {
+        mg.innerHTML = '';
+        var eb = el('button', 'cp-manage-b edit');
+        eb.type = 'button';
+        eb.textContent = '✏️ ' + t1('이름·번호 수정');
+        eb.addEventListener('click', function () { sh.hidden = true; openFriendEditSheet(m); });
+        var db = el('button', 'cp-manage-b danger');
+        db.type = 'button';
+        db.textContent = '🗑️ ' + t1('연락처 삭제');
+        db.addEventListener('click', function () { sh.hidden = true; openFriendDeleteConfirm(m); });
+        mg.appendChild(eb); mg.appendChild(db);
       }
       sh.hidden = false;
       try { if (L18) L18.apply(sh); } catch (e) { }
@@ -4596,15 +4833,18 @@
     }
     function addFriendMember(f) {
       if (!f || !f.id) return null;
+      if (snsIsRemoved(f)) return null;   /* 2026-12-16 — 사용자가 지운 친구는 서버 목록에서 다시 와도 넣지 않음 */
       var cur = snsMembers.filter(function (m) { return m.id === f.id; })[0];
       if (cur) {
         if (f.name) cur.name = f.name;
         if (f.phoneFull || f.phone) cur.phone = f.phoneFull || f.phone;
+        if (f.role) cur.role = f.role;
+        snsMembersSave();
         return cur;
       }
-      var m = { id: f.id, name: f.name || '친구', flag: '📞', role: f.role || '번호로 추가한 친구', phone: f.phoneFull || f.phone || '', online: false };
+      var m = { id: f.id, name: f.name || '친구', flag: f.flag || '📞', role: f.role || '번호로 추가한 친구', phone: f.phoneFull || f.phone || '', online: false };
       snsMembers.unshift(m);
-      try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
+      snsMembersSave();
       return m;
     }
     /* 📱 휴대폰 연락처에서 이름·전화번호 가져오기 (안드로이드 크롬 Contact Picker · #76471) */
@@ -4625,6 +4865,7 @@
           var ph = phNorm(tel);
           if (!ph) return;
           if (snsMembers.some(function (m) { return phNorm(m.phone || '') === ph; })) return;
+          try { snsUnmarkRemoved({ id: 'loc-' + ph, phone: ph }); } catch (eU0) { }
           snsMembers.unshift({ id: 'loc-' + ph, name: nm || ('친구 ' + ph.slice(-4)), flag: '📱', role: t1('연락처에서 추가'), phone: ph, online: false });
           added++;
         });
@@ -4650,6 +4891,7 @@
         .then(function (j) {
           if (!j || !j.ok) {
             /* 2026-12-16 (#76471) — 서버에 닿지 않아도 이 기기에는 저장해 바로 전화를 걸 수 있게 */
+            try { snsUnmarkRemoved({ id: 'loc-' + ph, phone: ph }); } catch (eU1) { }
             var memL = addFriendMember({ id: 'loc-' + ph, name: nm, phone: ph, role: t1('이 기기에 저장') });
             if (memL) {
               try { renderMembersBar(); } catch (eL1) { }
@@ -4669,6 +4911,7 @@
             return;
           }
           var f = j.friend || { id: '', name: nm, phone: phFmt(ph) };
+          try { snsUnmarkRemoved({ id: f.id || ('loc-' + ph), phone: ph }); } catch (eU2) { }
           var mem = addFriendMember(f) || f;
           if (j.members) shareMergeMembers(j.members);
           openMemberDm(mem);
@@ -5052,11 +5295,13 @@
     function shareMergeMembers(list) {
       if (!Array.isArray(list) || !list.length) return;
       var seen = {};
-      snsMembers.forEach(function (m) { seen[m.name] = m; });
+      var byId = {};
+      snsMembers.forEach(function (m) { seen[m.name] = m; if (m.id) byId[m.id] = m; });
       list.forEach(function (m) {
         if (!m || !m.name) return;
-        if (seen[m.name]) {
-          var cur = seen[m.name];
+        if (snsIsRemoved(m)) return;   /* 2026-12-16 — 사용자가 지운 친구는 서버 공개 목록이 다시 와도 넣지 않음 */
+        var cur = (m.id && byId[m.id]) || seen[m.name];
+        if (cur) {
           cur.id = m.id || cur.id;
           /* 공개 회원 목록의 전화번호는 가려진 값(010-****-1234) — 이미 가진 전체 번호를 덮지 않습니다 */
           if (m.phone) {
@@ -5067,8 +5312,11 @@
           cur.role = m.role || cur.role;
           cur.flag = m.flag || cur.flag;
           cur.online = !!m.online;
+          if (cur.id) byId[cur.id] = cur;
         } else {
-          snsMembers.push({ id: m.id || ('u-' + m.name), name: m.name, flag: m.flag || '✨', role: m.role || 'LLANO 회원', phone: m.phone || '', online: !!m.online });
+          var nm = { id: m.id || ('u-' + m.name), name: m.name, flag: m.flag || '✨', role: m.role || 'LLANO 회원', phone: m.phone || '', online: !!m.online };
+          snsMembers.push(nm);
+          if (nm.id) byId[nm.id] = nm;
         }
       });
       try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
@@ -7457,6 +7705,12 @@
       b.addEventListener('click', function () { snsShowTab(b.getAttribute('data-snstab')); });
     });
     if ($('#snsAddFriendBtn')) $('#snsAddFriendBtn').addEventListener('click', function () { openPhoneSheet('friend'); });
+    /* 2026-12-16 — 친구가 있어도 목록 위 [+ 친구 추가] 로 바로 등록 */
+    if ($('#snsListAddBtn')) $('#snsListAddBtn').addEventListener('click', function () { try { openPhoneSheet('friend'); } catch (e) { } });
+    if ($('#snsListContactsBtn')) {
+      try { if (navigator.contacts && navigator.contacts.select) $('#snsListContactsBtn').hidden = false; } catch (eC0) { }
+      $('#snsListContactsBtn').addEventListener('click', function () { try { contactsPickAdd(); } catch (e) { } });
+    }
     if ($('#snsBackToList')) $('#snsBackToList').addEventListener('click', function () { snsChatOpen = false; renderSns(); });
     /* 📞 번호 가입·친구추가 · 👥 친구·전화번호부 · 🔒 영구 보존 (2026-12-15) */
     if ($('#snsFriendsBtn')) $('#snsFriendsBtn').addEventListener('click', function () { openFriendList(); });
