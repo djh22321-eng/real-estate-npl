@@ -4438,8 +4438,28 @@
         + '<div class="ring-btns">'
         + '<button type="button" id="ringNo" class="ring-no"><span aria-hidden="true">🔴</span> ' + esc(t1('거절')) + '</button>'
         + '<button type="button" id="ringYes" class="ring-yes"><span aria-hidden="true">📞</span> ' + esc(t1('받기')) + '</button>'
+        + '</div>'
+        /* 2026-12-16 (#76862) — 벨이 울리는 중에도 🔊소리·📳진동·🔇무음 바로 바꿀 수 있게 */
+        + '<div class="ring-modes" role="group" aria-label="알림 모드">'
+        + '<button type="button" class="ring-mode" data-ring-snd="sound">🔊 ' + esc(t1('소리')) + '</button>'
+        + '<button type="button" class="ring-mode" data-ring-snd="vibrate">📳 ' + esc(t1('진동')) + '</button>'
+        + '<button type="button" class="ring-mode" data-ring-snd="silent">🔇 ' + esc(t1('무음')) + '</button>'
         + '</div></div>';
       document.body.appendChild(box);
+      /* 벨 화면의 알림 모드 알약 — 지금 모드를 켜 두고, 누르면 즉시 조용해집니다 */
+      try {
+        var rms = box.querySelectorAll('[data-ring-snd]');
+        var curM = sndMode();
+        Array.prototype.forEach.call(rms, function (x) { if (x.getAttribute('data-ring-snd') === curM) x.classList.add('on'); });
+        Array.prototype.forEach.call(rms, function (x) {
+          x.addEventListener('click', function (ev) {
+            try { ev.stopPropagation(); } catch (e0) { }
+            var m = x.getAttribute('data-ring-snd');
+            try { if (window.LLANO_SND) window.LLANO_SND.setMode(m); } catch (e1) { }
+            Array.prototype.forEach.call(rms, function (y) { y.classList.toggle('on', y === x); });
+          });
+        });
+      } catch (eRM) { }
       var yes = document.getElementById('ringYes'), no = document.getElementById('ringNo');
       if (yes) yes.addEventListener('click', function () {
         var cur = RING.cur || {};
