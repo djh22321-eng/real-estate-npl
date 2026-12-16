@@ -2454,17 +2454,14 @@ img,video,iframe,canvas{max-width:100%}
   .v2-cmp-b{min-height:46px}
 }
 
-/* ── PC(1280+) : 좌 패널 340~420 · 본문은 1280~1440 안에서 ── */
-@media (min-width:1280px){
-  .sidebar{width:260px}
-  .main{margin-left:260px}
-  .content,.view{max-width:1440px}
-}
 
 /* ── 표 : 표만 옆으로 넘기고 첫 열(물건·단지명)은 고정 ── */
 .std-tbl-x{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:10px}
 .std-tbl-x>table{min-width:max-content}
 .std-tbl-x>table th:first-child,.std-tbl-x>table td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 rgba(15,23,42,.08)}
+/* 상단 유틸 줄이 화면 밖으로 넘치지 않게 — 넘치면 그 줄만 옆으로 넘김(잘림 0) */
+#tb2 .topbar-actions{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#tb2 .topbar-actions::-webkit-scrollbar{display:none}
 @media print{.std-tbl-x{overflow:visible!important}.std-tbl-x>table th:first-child,.std-tbl-x>table td:first-child{position:static!important;box-shadow:none!important}}
 
 </style>
