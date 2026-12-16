@@ -2722,3 +2722,96 @@ body[data-theme="dark"] .app{background:#0a1915}
 .theme-grid button[data-theme="prairie"] i,.theme-grid button[data-theme="vivid"] i{background-size:cover!important;background-position:center!important}
 .theme-grid button{background:#ffffff!important}
 .theme-grid button.on{background:#f3fbf7!important}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 — ⚡ 실시간 스트리밍 말풍선 · 🔗 상단 출처·전화·지도 카드 · 🕒 통화 기록
+   · 다크모드 강제 반전 차단(color-scheme: light only) 위에서 밝은 카드 톤 유지
+   · 모바일 390px / PC 모두에서 깨지지 않게 flex-wrap 사용
+   ══════════════════════════════════════════════════════════════════════════ */
+.bubble.streaming .cur{display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;border-radius:2px;background:#0f6b4f;animation:llcur 1s steps(2,start) infinite}
+@keyframes llcur{0%{opacity:1}50%{opacity:.12}100%{opacity:1}}
+.live-top{display:flex;flex-direction:column;max-width:100%;margin:2px 0 0}
+.live-top[hidden]{display:none!important}
+
+/* 🔗 상단 출처·전화·지도 카드 */
+.web-quick{width:100%;max-width:100%;box-sizing:border-box;background:#ffffff;border:1px solid #d5e9df;border-radius:16px;padding:10px 10px 9px;margin:0 0 8px;box-shadow:0 6px 18px -14px rgba(15,107,79,.45)}
+.wq-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wq-head b{font-size:12px;font-weight:900;color:#0b4a38;letter-spacing:-.1px}
+.wq-head span{font-size:10.5px;font-weight:800;color:#0f6b4f;background:#eaf8f1;border-radius:20px;padding:1px 7px}
+.wq-head em{flex:1 1 100%;font-style:normal;font-size:11.5px;font-weight:700;color:#33475b;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.wq-src{display:flex;flex-wrap:wrap;gap:6px}
+.wq-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;padding:5px 9px 5px 6px;border-radius:999px;border:1px solid #cfe3d9;background:#f7fcf9;color:#0c2f22;text-decoration:none;transition:.14s}
+.wq-chip:hover{border-color:#0f6b4f;background:#eefaf4;text-decoration:none}
+.wq-fav{flex:0 0 auto;width:16px;height:16px;border-radius:4px;background:#e8f1ec;object-fit:contain}
+.wq-t{display:flex;flex-direction:column;min-width:0;line-height:1.22;text-align:left}
+.wq-t b{font-size:11.5px;font-weight:800;color:#0c2f22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.wq-t i{font-style:normal;font-size:10px;font-weight:700;color:#0f6b4f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.wq-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wq-act{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1}
+.wq-act b{font-weight:900}
+.wq-act.tel{background:linear-gradient(135deg,#0f6b4f,#17a377);color:#ffffff!important;box-shadow:0 8px 16px -10px rgba(15,107,79,.8)}
+.wq-act.tel:hover{text-decoration:none;filter:brightness(1.05)}
+.wq-act.map{background:#f2faf6;border:1.5px solid #bfe3d3;color:#0b4a38!important}
+.wq-act.map.naver{background:#eafaf0;border-color:#17b083;color:#0b4a38!important}
+.wq-act.map.kakao{background:#fff8dc;border-color:#e6cf00;color:#4a3b00!important}
+.wq-act.map.google{background:#eef4ff;border-color:#b9cdf5;color:#173b8a!important}
+@media (max-width:560px){
+  .web-quick{padding:9px 9px 8px;border-radius:14px}
+  .wq-t b{max-width:150px;font-size:11px}
+  .wq-t i{max-width:150px;font-size:9.5px}
+  .wq-act{padding:8px 10px;font-size:12px}
+}
+
+/* 📞 전화 걸기 시트 — 전체 번호 · 최근 통화 기록 */
+.cp-phone{margin:0}
+.cp-phone-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px 12px;border-radius:13px;border:1.5px solid #bfe3d3;background:#f2fbf6;color:#0b4a38;font-size:15px;font-weight:900;letter-spacing:.2px;cursor:pointer;margin:2px 0 8px;font-family:inherit}
+.cp-phone-btn:hover{border-color:#0f6b4f;background:#e6f7ef}
+.cp-phone-btn i{font-style:normal;font-size:10.5px;font-weight:700;color:#4b6b5d}
+.cp-phone-none{font-size:12px;font-weight:700;color:#64748b;text-align:center;margin:4px 0 8px}
+.cp-recent{display:flex;flex-direction:column;gap:5px;margin:0 0 8px}
+.cp-recent-h{font-size:10.5px;font-weight:900;color:#0f6b4f;letter-spacing:.03em}
+.cp-recent-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 10px;border-radius:11px;border:1px solid #e2efe8;background:#fbfefc;color:#132a21;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.cp-recent-row:hover{border-color:#0f6b4f;background:#f1fbf6}
+.cp-recent-row .cr-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-recent-row .cr-d{flex:0 0 auto;font-size:11px;font-weight:800;color:#0f6b4f}
+.cp-recent-none{font-size:11.5px;font-weight:700;color:#64748b;padding:2px 2px 4px}
+
+/* 🕒 통화 기록 화면 */
+.cl-head{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;flex-shrink:0}
+.cl-head b{font-size:15px;font-weight:900;color:#0b4a38}
+.cl-head span{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;color:#5b6b66}
+.cl-clear{flex:0 0 auto;height:32px;padding:0 11px;border-radius:10px;border:1.5px solid #e2b4b4;background:#fff5f5;color:#a12424;font-size:11.5px;font-weight:900;cursor:pointer;font-family:inherit}
+.cl-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 10px 14px;display:flex;flex-direction:column;gap:7px;align-items:center}
+.cl-row{display:flex;align-items:center;gap:8px;width:100%;max-width:860px;padding:10px 11px;border-radius:14px;background:#fff;border:1.5px solid #e4eef6;box-sizing:border-box}
+.cl-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;text-align:left;cursor:pointer;padding:0;font-family:inherit}
+.cl-ic{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:18px;background:linear-gradient(180deg,#eef6ff,#e3eefb);border:1px solid #dbe7f2}
+.cl-ic.tel{background:#fef7dd;border-color:#f1e2a6}
+.cl-ic.missed{background:#fdecec;border-color:#f6c9c9}
+.cl-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cl-txt b{font-size:14px;font-weight:900;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-txt .cl-sub{font-size:11.5px;font-weight:700;color:#5b6b66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-txt .cl-sub .st{font-weight:900;color:#0f6b4f}
+.cl-txt .cl-sub .st.missed{color:#c02626}
+.cl-meta{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:10.5px;font-weight:800;color:#4a5b56;white-space:nowrap}
+.cl-meta i{font-style:normal;font-size:10.5px;font-weight:800;color:#0f6b4f}
+.cl-talk{flex:0 0 auto;height:34px;padding:0 10px;border-radius:10px;border:1.5px solid #e6cf00;background:#FEE500;color:#191919;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;font-family:inherit}
+.cl-empty{padding:26px 12px;text-align:center;color:#64748b;font-size:12.5px;font-weight:700;line-height:1.7}
+.cl-empty b{color:#0b4a38;font-size:13.5px}
+@media (max-width:560px){
+  .cl-head{padding:8px 10px 4px}
+  .cl-list{padding:4px 6px 10px}
+  .cl-row{padding:8px 8px;gap:6px}
+  .cl-ic{width:36px;height:36px;border-radius:12px;font-size:16px}
+  .cl-main{gap:8px}
+  .cl-txt b{font-size:13px}
+  .cl-txt .cl-sub{font-size:10.5px}
+  .cl-meta{font-size:9.5px}
+  .cl-talk{padding:0 8px;font-size:10.5px;height:32px}
+  .sns-subtabs button[data-snstab="calllog"]{font-size:clamp(11px,3.2vw,13px)!important}
+}
+body[data-sns-theme="dark"] .cl-row{background:#122c25!important;border-color:rgba(255,255,255,.14)!important}
+body[data-sns-theme="dark"] .cl-txt b{color:#f8fafc!important}
+body[data-sns-theme="dark"] .cl-txt .cl-sub{color:#cbd5e1!important}
+body[data-sns-theme="dark"] .cp-phone-btn{background:#16332b!important;color:#e6fff5!important;border-color:rgba(255,255,255,.18)!important}
+body[data-sns-theme="dark"] .cp-recent-row{background:#122c25!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.14)!important}
