@@ -22403,6 +22403,19 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
   [pwa, pro, req].forEach(function (el) { if (el) plan.push({ el: el, parent: el.parentNode, next: el.nextSibling }); });
   var box = null;
 
+  /* 서랍 안에서는 각 버튼을 서랍 폭에 맞춘 한 줄 버튼으로(기존 !important 규칙을 이기도록 인라인) */
+  var STY = {
+    pwa: { 'background': '#ECFDF5', 'color': '#065F46', 'border': '1px solid #A7F3D0', 'width': '100%',
+           'min-height': '46px', 'justify-content': 'center', 'font-size': '14.5px', 'font-weight': '900',
+           'white-space': 'nowrap', 'line-height': '1.2', 'overflow': 'visible' },
+    pro: { 'background': '#0B2239', 'color': '#FFFFFF', 'width': '100%', 'min-height': '46px',
+           'justify-content': 'center', 'font-size': '14.5px', 'white-space': 'nowrap', 'line-height': '1.2' },
+    req: { 'background': '#065F46', 'color': '#FFFFFF', 'width': '100%', 'min-height': '46px',
+           'justify-content': 'center', 'font-size': '14.5px', 'white-space': 'nowrap', 'line-height': '1.2' }
+  };
+  function paint(el, sty) { if (el) Object.keys(sty).forEach(function (k) { el.style.setProperty(k, sty[k], 'important'); }); }
+  function unpaint(el) { if (el) Object.keys(STY.pro).forEach(function (k) { el.style.removeProperty(k); }); }
+
   function toDrawer() {
     if (box) return;
     box = document.createElement('div');
@@ -22410,9 +22423,17 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
     box.setAttribute('aria-label', '앱 설치 · 통합분석기 · 분석 의뢰');
     plan.forEach(function (p) { box.appendChild(p.el); });
     nav.appendChild(box);
+    paint(pwa, STY.pwa); paint(pro, STY.pro); paint(req, STY.req);
+    if (pwa) {
+      if (!pwa._stdHtml) pwa._stdHtml = pwa.innerHTML;
+      pwa.innerHTML = '📲 앱 설치 · 홈 화면에 추가';
+      pwa.style.setProperty('padding', '0 12px', 'important');
+    }
   }
   function restore() {
     if (!box) return;
+    unpaint(pwa); unpaint(pro); unpaint(req);
+    if (pwa && pwa._stdHtml) { pwa.innerHTML = pwa._stdHtml; pwa.style.removeProperty('padding'); }
     plan.forEach(function (p) {
       if (p.next && p.next.parentNode === p.parent) p.parent.insertBefore(p.el, p.next);
       else p.parent.appendChild(p.el);
