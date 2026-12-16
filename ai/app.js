@@ -1395,16 +1395,18 @@
 
     var currentLang = 'ko';
     try { currentLang = (window.LLANO18 && window.LLANO18.lang) || localStorage.getItem(DH_LS_LANG) || 'ko'; } catch (e) {}
+    /* 2026-12-16 — 한국어 톤 지시문을 붙이지 않습니다.
+       서버 시스템 프롬프트(KO_POLITE)가 존댓말을 지키고, 매 메시지 앞에 같은 지시문을 반복하면
+       토큰만 먹고 프롬프트 캐시(같은 앞부분)를 깨뜨립니다. 한국어가 아닐 때만 언어 지시를 붙입니다. */
     var textToSend = text;
-    if (currentLang === 'ko') {
-      textToSend = '[반드시 따뜻하고 부드러운 해요체(~해요, ~드려요) 존댓말로 상냥하게 답변해 주세요. 딱딱한 문어체 대신 부드러운 구어체를 사용하세요] ' + text;
-    } else {
+    if (currentLang !== 'ko') {
       var langMeta = (window.LLANO18 && window.LLANO18.langInfo) ? window.LLANO18.langInfo(currentLang) : null;
       var langName = (langMeta && langMeta.name) ? langMeta.name : currentLang;
       textToSend = '[CRITICAL: Answer ONLY in ' + langName + ' (' + currentLang + '). Do NOT reply in Korean. Respond warmly, gently, and politely] ' + text;
     }
 
-    var history = S.thread.slice(-11, -1).filter(function (m) { return m.role === 'me' || m.role === 'ai'; })
+    /* 최근 6턴(12메시지)만 — 서버가 등급별로 다시 길이를 줄입니다(프롬프트 캐시 적중률). */
+    var history = S.thread.slice(-13, -1).filter(function (m) { return m.role === 'me' || m.role === 'ai'; })
       .map(function (m) { return { role: m.role === 'me' ? 'user' : 'assistant', text: m.text || '' }; });
 
     var _locManual = locManual();
@@ -1546,8 +1548,25 @@
       toast('🎙️ 음성 완성 — ▶ 눌러 들어보세요');
     }).catch(function (e) {
       host.remove();
+      /* 2026-12-16 — 서버 음성(유료 엔진)이 한도·장애로 막히면 브라우저 음성으로 읽어 줍니다.
+         (무료 회원은 이 폴백이 기본 동작이 되어 서버 음성 원가가 0원입니다) */
+      if (speakLocal(text)) { toast('🔊 기기 음성으로 읽어 드립니다'); return; }
       showError((e && e.message) || '음성을 만들지 못했습니다.');
     });
+  }
+
+  /* 기기(브라우저) 음성 — 서버 음성이 막혔을 때 0원으로 읽어 줍니다. */
+  function speakLocal(text) {
+    try {
+      var SS = window.speechSynthesis;
+      if (!SS || typeof window.SpeechSynthesisUtterance !== 'function') return false;
+      var u = new SpeechSynthesisUtterance(String(text || '').slice(0, 600));
+      var lg = (window.LLANO18 && window.LLANO18.lang) || 'ko';
+      u.lang = lg === 'ko' ? 'ko-KR' : (lg === 'ja' ? 'ja-JP' : (lg === 'zh' || lg === 'zh-tw' ? 'zh-CN' : (lg === 'es' ? 'es-ES' : (lg === 'fr' ? 'fr-FR' : (lg === 'de' ? 'de-DE' : lg)))));
+      u.rate = 1.0; u.pitch = 1.0;
+      SS.cancel(); SS.speak(u);
+      return true;
+    } catch (e) { return false; }
   }
 
   /* ── 이미지 시트 ──────────────────────────────────────── */
