@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261216multi1">
+<link rel="stylesheet" href="/ai/app.css?v=20261216multi2">
 <!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=2">
 </head>
@@ -223,6 +223,13 @@
 
       <!-- ② 💬 대화방 목록 화면 -->
       <div class="sns-pane" id="snsPaneRooms" hidden>
+        <!-- 2026-12-16 (#76768) — ☑️ 대화방 길게 누르기 선택 모드 바 -->
+        <div class="fl-selbar" id="rmSelBar" hidden>
+          <button type="button" class="fl-sel-all" id="rmSelAll">전체 선택</button>
+          <span class="fl-sel-count" id="rmSelCount">0개 선택</span>
+          <button type="button" class="fl-sel-del" id="rmSelDel" disabled>🗑️ 선택 삭제(0)</button>
+          <button type="button" class="fl-sel-cancel" id="rmSelCancel">취소</button>
+        </div>
         <button type="button" class="sns-welcome" id="snsWelcome" title="글로벌 오픈톡 — 전 세계 친구 초대하기">
           <img class="sw-mark" src="/ai/logo-mark-white.png?v=20261215leaf" alt="" width="22" height="22" decoding="async">
           <span class="sw-txt"><b>LLANO One Global Open Talk</b><i>· 친구 초대</i></span>
@@ -241,6 +248,13 @@
           <b>🕒 통화 기록</b>
           <span id="clCount"></span>
           <button type="button" class="cl-clear" id="clClearBtn" title="통화 기록 전체 삭제">전체 삭제</button>
+        </div>
+        <!-- 2026-12-16 (#76768) — ☑️ 통화 기록 길게 누르기 선택 모드 바 -->
+        <div class="fl-selbar" id="clSelBar" hidden>
+          <button type="button" class="fl-sel-all" id="clSelAll">전체 선택</button>
+          <span class="fl-sel-count" id="clSelCount">0건 선택</span>
+          <button type="button" class="fl-sel-del" id="clSelDel" disabled>🗑️ 선택 삭제(0)</button>
+          <button type="button" class="fl-sel-cancel" id="clSelCancel">취소</button>
         </div>
         <div class="cl-list" id="snsCallLogList"></div>
       </div>
@@ -1046,7 +1060,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=2" defer></script>
-<script src="/ai/app.js?v=20261216multi1" defer></script>
+<script src="/ai/app.js?v=20261216multi2" defer></script>
 <script src="/ai/music.js?v=2" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>

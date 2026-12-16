@@ -3097,3 +3097,16 @@ body[data-sns-theme="dark"] .fl-sel-cancel{background:#122c25!important;border-c
 body[data-sns-theme="dark"] .fl-check{background:#122c25!important;border-color:rgba(255,255,255,.35)!important}
 body[data-sns-theme="dark"] .fl-check.on{background:#10b981!important;border-color:#10b981!important;color:#052e16!important}
 body[data-sns-theme="dark"] #snsPaneFriends .fl-row.picked{background:#173a30!important;border-color:#10b981!important}
+
+/* ══════════ 2026-12-16 (#76768) — 대화방·통화 기록 길게 누르기 다중 선택 (친구 목록과 같은 모양) ══════════ */
+.sns-room-row.sel,.cl-row.sel{cursor:pointer}
+.sns-room-row.sel .rr-txt,.sns-room-row.sel .rr-ava{pointer-events:none}
+.cl-row.sel .cl-main{pointer-events:none}
+.sns-room-row.picked,.cl-row.picked{background:#eefaf4!important;border-color:#0f6b4f!important}
+.sns-room-row.picked .rr-txt b{color:#0b3d2c}
+.sns-room-row .fl-check,.cl-row .fl-check{margin-right:2px}
+#snsPaneRooms.sel-mode #snsWelcome,#snsPaneRooms.sel-mode .sns-room-foot{display:none!important}
+#snsPaneCallLog.sel-mode .cl-head{display:none!important}
+.sns-room-row:focus-visible,.cl-row:focus-visible{outline:2px solid #0f6b4f;outline-offset:2px}
+body[data-sns-theme="dark"] .sns-room-row.picked,body[data-sns-theme="dark"] .cl-row.picked{background:#16332b!important;border-color:#10b981!important}
+body[data-sns-theme="dark"] .sns-room-row.picked .rr-txt b{color:#a7f3d0!important}
