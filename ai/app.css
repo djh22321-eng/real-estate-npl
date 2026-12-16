@@ -2442,9 +2442,12 @@ body[data-theme="vivid"] .topbar .top-brand .tb-word{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.15s}
 .sns-subtabs button[data-snstab].on{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff;
   box-shadow:0 6px 16px -9px rgba(15,107,79,.85)}
-.sns-subtabs .sns-sub-add{flex:0 0 auto;height:44px;padding:0 13px;border-radius:13px;cursor:pointer;
-  border:1.5px solid #bfe3d3;background:#e8f6ef;color:#0f6b4f;font-size:13px;font-weight:900;white-space:nowrap}
-.sns-subtabs .sns-sub-add:hover{background:#d8f2e6}
+.sns-subtabs .sns-sub-ic{flex:0 0 auto;width:44px;height:44px;padding:0;border-radius:13px;cursor:pointer;
+  display:grid;place-items:center;line-height:1;font-size:19px;font-weight:900;white-space:nowrap;
+  border:1.5px solid #bfe3d3;background:#e8f6ef;color:#0f6b4f;letter-spacing:-.5px}
+.sns-subtabs .sns-sub-ic:hover{background:#d8f2e6}
+.sns-subtabs .sns-sub-ic.on{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+.sns-fsearch[hidden]{display:none!important}
 
 .sns-pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .sns-pane[hidden]{display:none!important}
@@ -2456,7 +2459,7 @@ body[data-theme="vivid"] .topbar .top-brand .tb-word{
 .sns-fsearch input:focus{outline:none;border-color:#0f6b4f;box-shadow:0 0 0 3px rgba(15,107,79,.12)}
 #snsPaneFriends .fl-list{flex:1 1 auto;max-height:none;overflow-y:auto;margin:0;padding:0 10px 12px;gap:0;align-items:center}
 #snsPaneFriends .fl-row{gap:10px;padding:11px 6px;width:100%;max-width:860px}
-.fl-ava{flex:0 0 auto;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+.fl-ava{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
   font-size:19px;background:linear-gradient(180deg,#eef6ff,#e3eefb);border:1px solid #dbe7f2}
 .fl-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left}
 .fl-txt b{font-size:15px;font-weight:900;color:#111;letter-spacing:-.2px;line-height:1.25;
@@ -2475,7 +2478,7 @@ body[data-theme="vivid"] .topbar .top-brand .tb-word{
   background:#fff;border:1.5px solid #e4eef6;cursor:pointer;text-align:left;transition:.14s}
 .sns-room-row:hover{border-color:#0f6b4f;background:#f6fdfa}
 .sns-room-row.on{border-color:#0f6b4f;background:#eefaf4;box-shadow:0 5px 14px -11px rgba(15,107,79,.9)}
-.rr-ava{flex:0 0 auto;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:20px;
+.rr-ava{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:20px;
   background:linear-gradient(180deg,#eef6ff,#e2eefb);border:1px solid #dbe7f2}
 .rr-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 .rr-txt b{display:block;font-size:14.5px;font-weight:900;color:#111;letter-spacing:-.2px;
@@ -2515,26 +2518,26 @@ body[data-theme="vivid"] .topbar .top-brand .tb-word{
 @media (max-width:560px){
   .sns-subtabs{padding:7px 8px;gap:5px}
   .sns-subtabs button[data-snstab]{height:40px;font-size:clamp(12.5px,3.7vw,14px)!important;border-radius:11px}
-  .sns-subtabs .sns-sub-add{height:40px;padding:0 10px;font-size:clamp(11px,3.2vw,12.5px)!important;border-radius:11px}
+  .sns-subtabs .sns-sub-ic{width:40px;height:40px;padding:0;font-size:17px;border-radius:11px}
   .sns-fsearch{padding:7px 8px 6px}
   .sns-fsearch input{height:40px;font-size:13px}
   #snsPaneFriends .fl-list{padding:0 6px 10px}
   #snsPaneFriends .fl-row{padding:9px 4px;gap:7px}
-  .fl-ava{width:38px;height:38px;border-radius:12px;font-size:17px}
+  .fl-ava{width:38px;height:38px;border-radius:50%;font-size:17px}
   .fl-txt b{font-size:clamp(13px,3.8vw,14.5px)!important}
   .fl-txt em{font-size:clamp(10.5px,3vw,12.5px)!important}
   .fl-acts{gap:5px}
   .fl-b{padding:7px 9px!important;font-size:clamp(10.5px,3vw,12px)!important}
   .sns-room-head{flex-wrap:wrap;row-gap:6px}
-  .sns-room-head>.sns-room-title-wrap{flex:1 1 calc(100% - 82px)!important;min-width:0!important}
+  .sns-room-head>.sns-room-title-wrap{flex:1 1 0!important;min-width:0!important}
   .sns-room-head .sns-room-acts{flex:1 1 100%!important;min-width:0!important}
-  .rr-ava{width:40px;height:40px;border-radius:13px;font-size:18px}
+  .rr-ava{width:40px;height:40px;border-radius:50%;font-size:18px}
   .rr-txt b{font-size:clamp(13px,3.7vw,14.5px)!important}
   .rr-txt i{font-size:clamp(10.5px,3vw,12px)!important}
   .sns-room-foot .sns-new-room,.sns-room-foot .sns-lock-btn{height:38px;font-size:11.5px}
 }
 @media (max-width:348px){
-  .sns-subtabs .sns-sub-add{padding:0 8px;font-size:10.5px!important}
+  .sns-subtabs .sns-sub-ic{width:36px;height:36px;font-size:16px}
   .fl-b{padding:6px 7px!important;font-size:10px!important}
 }
 /* 다크 테마 */
@@ -3315,7 +3318,7 @@ body[data-theme="dark"] .cp2-who b,body[data-theme="dark"] .cp2c-who b{color:#ff
 .cp2-newrow button{flex:0 0 auto;height:38px;padding:0 13px;border-radius:11px;font-size:13px;font-weight:900}
 .cp2-newrow .n-ok{background:#0f6b4f;color:#ffffff}
 .cp2-newrow .n-no{background:#f1f5f9;color:#33475b}
-.cp2-row .cp2-ava{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+.cp2-row .cp2-ava{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
   background:#eaf8f1;color:#0b4a38;font-size:17px}
 .cp2-row.room .cp2-who b{font-size:14.5px}
 .cp2-badge-auto{flex:0 0 auto;padding:3px 8px;border-radius:99px;background:#e6f7fb;color:#0b6274;
@@ -3373,3 +3376,118 @@ body[data-theme="dark"] .cp2-who b,body[data-theme="dark"] .cp2c-who b{color:#ff
 
 /* hidden 속성이 flex 규칙에 밀리지 않도록 — 전화 시트 안 모든 요소 */
 .cp2-card [hidden]{display:none!important}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   🖼️ 2026-12-17 (#77288 · #77311 · #77300 · #77324 · #77338 · #77349 · #77360)
+     얼굴 사진 · 아이콘 위주 상단 · 깔끔한 초대 창/시트
+   ══════════════════════════════════════════════════════════════════════ */
+/* 상단 헤더: ☰ + LLANO One Global Open Talk 로고만 (전화·화상·음악·⋯ 는 ☰ 서랍 안으로) */
+.topbar .top-actions{display:none!important}
+.topbar .top-brand{margin-right:auto}
+.topbar .more-menu[hidden]{display:none!important}
+
+/* 공통 얼굴 사진 */
+.ava-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.fl-ava.has-img,.rr-ava.has-img{padding:0;border-color:#cfe3d9;background:#eef6ff}
+.rr-ava.has-img{border-width:1.5px}
+
+/* SNS 친구 이름 아래 번호 — 누르면 3색 전화 창 */
+.fl-txt em.fl-tel{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(15,107,79,.35);text-underline-offset:2px}
+
+/* 대화창 헤더 얼굴 */
+.sns-room-head .sns-room-ava{flex:0 0 auto;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:#eaf8f1;border:1px solid #cfe3d9}
+.sns-room-head .sns-room-ava.has-img{background:#eef6ff;border-color:#cfe3d9}
+.sns-room-ava[hidden]{display:none!important}
+
+/* 대화창 말풍선 옆 얼굴 (상대 메시지에 사진이 있을 때만) */
+.sns-mrow.other{display:flex;align-items:flex-end;gap:7px;max-width:86%;align-self:flex-start}
+.sns-mrow.other .sns-msg{max-width:100%;min-width:0;align-self:flex-start}
+.sns-msg-ava{flex:0 0 auto;width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(180deg,#eef6ff,#e2eefb);border:1px solid #dbe7f2;margin-bottom:2px}
+.sns-msg-ava .ava-img{width:100%;height:100%;object-fit:cover}
+
+/* 1:1 전화 목록 · 최근 통화 · 초대 목록의 얼굴 */
+.cp2-face{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(180deg,#eef6ff,#e3eefb);border:1px solid #dbe7f2;font-size:18px;line-height:1}
+.cp2-face .ava-img{width:100%;height:100%;object-fit:cover}
+.cp2-row .cp2-face{width:36px;height:36px;font-size:16px}
+
+/* 3색 전화 걸기 창 — 이름 위 얼굴 */
+.cp2c-ava{width:68px;height:68px;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin:4px auto 6px;
+  background:#eaf8f1;border:2px solid #cfe3d9;box-shadow:0 8px 18px -12px rgba(15,107,79,.7)}
+.cp2c-ava[hidden]{display:none!important}
+.cp2c-ava .ava-img{width:100%;height:100%;object-fit:cover}
+
+/* 내 정보 · 번호로 가입 시트 — 내 얼굴 · 친구 얼굴 고르기 (단순한 카드 한 줄) */
+.myava{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 11px;border-radius:14px;
+  background:#f4fbf8;border:1px solid #d7efe3}
+.myava-img{flex:0 0 auto;width:54px;height:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(180deg,#eef6ff,#e3eefb);border:1px solid #dbe7f2;font-size:25px;line-height:1}
+.myava-img .ava-img{width:100%;height:100%;object-fit:cover}
+.myava-txt{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.myava-txt b{font-size:13.5px;font-weight:900;color:#0c2f22;letter-spacing:-.2px}
+.myava-txt span{font-size:11.5px;font-weight:700;color:#5b7268;line-height:1.4;word-break:keep-all}
+.myava-btns{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap}
+.ava-pick-btn{flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border-radius:11px;border:1.5px solid #bfe3d3;
+  background:#e8f6ef;color:#0b4a38;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap}
+.ava-pick-btn:hover{background:#d8f2e6}
+.ava-pick-del{flex:0 0 auto;height:38px;padding:0 12px;border-radius:11px;border:1.5px solid #fca5a5;background:#fef2f2;
+  color:#b91c1c;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap}
+.ava-pick-del[hidden]{display:none!important}
+@media (max-width:400px){
+  .myava{padding:9px 9px;gap:8px}
+  .myava-img{width:48px;height:48px;font-size:22px}
+  .ava-pick-btn,.ava-pick-del{height:36px;font-size:12px;padding:0 10px}
+}
+
+/* 친구 수정 시트 — 얼굴 + 이름·번호 한 카드 */
+#sheetFriendEdit .fe-who .fe-ava{flex:0 0 auto;width:54px;height:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:#fff;border:1px solid #cfe3d9;font-size:25px;line-height:1}
+#sheetFriendEdit .fe-who .fe-ava .ava-img{width:100%;height:100%;object-fit:cover}
+#sheetFriendEdit .fe-who-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left}
+#sheetFriendEdit .fe-who-txt i{font-style:normal;font-weight:800;color:#0f6b4f;font-size:12.5px}
+#sheetFriendEdit .fe-ava-btns{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 11px}
+
+/* 통화 화면 플로팅 ➕ 초대 — 1탭으로 바로 */
+.call-stage .call-inv-btn{position:absolute;left:10px;top:10px;z-index:24;display:inline-flex;align-items:center;gap:5px;
+  height:38px;padding:0 14px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#0f6b4f,#16a97c);color:#ffffff;font-size:13.5px;font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 10px 22px -10px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.25);font-family:inherit;white-space:nowrap}
+.call-stage .call-inv-btn:hover{filter:brightness(1.07)}
+.call-stage .call-inv-btn:active{transform:scale(.97)}
+.call-stage .call-inv-btn span{font-size:14px;line-height:1}
+@media (max-width:640px){ .call-stage .call-inv-btn{height:34px;padding:0 12px;font-size:12.5px;left:8px;top:8px} }
+
+/* 초대 시트 */
+.ci-card{max-width:min(460px,100%)}
+.ci-link{width:100%;height:48px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,#0f6b4f,#17a377);color:#ffffff;font-size:14.5px;font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 10px 20px -12px rgba(15,107,79,.85)}
+.ci-link:hover{filter:brightness(1.05)}
+.ci-url{margin:6px 2px 10px;font-size:11px;font-weight:700;color:#5b7268;word-break:break-all;line-height:1.4}
+.ci-list{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:2px 0 4px}
+.ci-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:14px;border:1px solid #e2efe8;
+  background:#ffffff;cursor:pointer;text-align:left;font-family:inherit}
+.ci-row:hover{border-color:#0f6b4f;background:#f6fdfa}
+.ci-ava{flex:0 0 auto;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(180deg,#eef6ff,#e3eefb);border:1px solid #dbe7f2;font-size:19px;line-height:1}
+.ci-ava .ava-img{width:100%;height:100%;object-fit:cover}
+.ci-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ci-txt b{font-size:14px;font-weight:900;color:#0c2f22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-txt i{font-style:normal;font-size:11.5px;font-weight:700;color:#5b7268;font-variant-numeric:tabular-nums}
+.ci-go{flex:0 0 auto;height:34px;padding:0 11px;border-radius:99px;display:inline-flex;align-items:center;
+  background:#e8f6ef;border:1px solid #bfe3d3;color:#0b4a38;font-size:12px;font-weight:900;white-space:nowrap}
+.ci-empty{padding:16px 8px;text-align:center;font-size:12.5px;font-weight:700;color:#5b7268;line-height:1.6}
+
+/* ☰ 서랍 안 부가 메뉴 — 한 눈에 보이게 구분선 */
+.rail-mid .rail-link{font-weight:800}
+body[data-sns-theme="dark"] .sns-mrow.other .sns-msg-ava{background:#16332b;border-color:rgba(255,255,255,.18)}
+
+/* ☰ 서랍 맨 위 빠른 메뉴 (전화·화상·음악…) — 두 줄 6칸 */
+.rail-quick{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0 2px}
+.rail-quick .rail-link{display:flex;align-items:center;gap:6px;padding:8px 8px;border-radius:10px;font-size:12px;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-quick .rail-link span{font-size:15px;line-height:1}
+.rail-quick .rail-link:hover{background:#e9faf2}

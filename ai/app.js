@@ -2055,6 +2055,7 @@
     }
     $('#profSkip').hidden = !first;
     $('#sheetProfile').hidden = false;
+    try { if (window.LLANO_AVATAR) window.LLANO_AVATAR.paintMine(); } catch (eAvP) { }
     setTimeout(function () { try { $('#profNick').focus(); } catch (e) {} }, 120);
   }
   function parseQuickDate(raw) {
@@ -3693,7 +3694,8 @@
       var bar = $('#flSelBar'), tb = pane.querySelector('.fl-toolbar');
       pane.classList.toggle('sel-mode', !!snsSelMode);
       if (bar) bar.hidden = !snsSelMode;
-      if (tb) tb.hidden = !!snsSelMode;
+      var hasCt = false; try { hasCt = !!(navigator.contacts && navigator.contacts.select); } catch (eCt) { }
+      if (tb) tb.hidden = !!snsSelMode || !hasCt;
       if (!snsSelMode) return;
       var n = snsSelCount();
       var allB = $('#flSelAll'), cnt = $('#flSelCount'), del = $('#flSelDel'), can = $('#flSelCancel');
@@ -3881,9 +3883,10 @@
         row.setAttribute('data-fid', key);
         var phRaw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : String(m.phone || '').replace(/[^0-9]/g, '');
         var status = phRaw ? phFmt(phRaw) : (m.role || (m.online ? t1('온라인') : ''));
+        var avUrlRow = snsAvatarOf(m);
         var whoHtml =
-          '<span class="fl-ava" aria-hidden="true">' + esc(m.flag || '👤') + '</span>' +
-          '<span class="fl-txt"><b>' + esc(m.name || t1('친구')) + '</b><em>' + esc(status) + '</em></span>';
+          '<span class="fl-ava' + (avUrlRow ? ' has-img' : '') + '" aria-hidden="true">' + avaSlotHtml(avUrlRow, m.flag || '👤') + '</span>' +
+          '<span class="fl-txt"><b>' + esc(m.name || t1('친구')) + '</b><em' + (phRaw ? ' class="fl-tel" title="' + esc(t1('눌러서 전화 걸기')) + '"' : '') + '>' + esc(status) + '</em></span>';
         if (snsSelMode) {
           /* 선택 모드 — 왼쪽 체크박스 + 행 어디를 눌러도 체크/해제 */
           row.setAttribute('role', 'checkbox');
@@ -3909,8 +3912,11 @@
           who.type = 'button';
           who.innerHTML = whoHtml;
           /* 이름·번호 영역을 한 번만 눌러도 바로 1:1 톡방 */
-          who.addEventListener('click', function () {
+          who.addEventListener('click', function (ev) {
             if (snsLpBlocked()) return;
+            /* 2026-12-17 (#77324) — 이름 아래 번호를 누르면 카톡처럼 바로 3색 전화 창 */
+            var tg = ev.target;
+            if (phRaw && tg && tg.className && String(tg.className).indexOf('fl-tel') >= 0) { openCallPickSheet(m); return; }
             openMemberDm(m, true);
           });
           var acts = el('div', 'fl-acts');
@@ -3925,21 +3931,8 @@
           call.title = (m.name || '') + ' · ' + t1('음성 통화') + ' / ' + t1('화상 통화') + ' / ' + t1('휴대폰 전화');
           /* 화상·일반전화는 전화 버튼의 방법 고르기 시트에서 바로 (이름 줄을 잡아먹지 않게) */
           call.addEventListener('click', function (ev) { ev.stopPropagation(); if (snsLpBlocked()) return; openCallPickSheet(m); });
-          /* 📱 전화번호 — 2026-12-17 (#77155 · #77167) 카톡처럼 전화번호를 눌러도 📞 전화 버튼과 똑같이
-             초단순 3색 버튼 창(📞 일반전화 · 🎙️ 음성통화 · 📹 화상통화)이 바로 뜹니다 */
-          if (phRaw) {
-            var telb = el('button', 'fl-b tel');
-            telb.type = 'button';
-            telb.textContent = '📱';
-            telb.title = (m.name || '') + ' · ' + phFmt(phRaw) + ' — ' + t1('전화 방법 고르기');
-            telb.setAttribute('aria-label', t1('전화번호') + ' ' + phFmt(phRaw) + ' · ' + t1('전화 방법 고르기'));
-            telb.addEventListener('click', function (ev) {
-              ev.stopPropagation();
-              if (snsLpBlocked()) return;
-              try { openCallPickSheet(m); } catch (e0) { }
-            });
-            acts.appendChild(telb);
-          }
+          /* 2026-12-17 (#77324) — 겹치던 📱 전화번호 버튼을 없애고 통일된 [📞 전화] 버튼 하나만
+             (번호는 이름 아래 부제로만 — 번호를 눌러도 같은 3색 전화 창이 바로 뜹니다) */
           acts.appendChild(talk); acts.appendChild(call);
           /* 2026-12-16 — ✏️ 이름·번호 수정 / 🗑️ 연락처 삭제 (⋯ 버튼 → 수정 시트, 시트 안에 삭제 버튼) */
           var more = el('button', 'fl-b more');
@@ -4049,6 +4042,192 @@
     }
 
     /* ══════════════════════════════════════════════════════════════════════
+       🖼️ 2026-12-17 (#77288 · #77311) — 얼굴(프로필) 사진
+         · 파일을 고르면 Canvas 로 정사각형 180×180 JPEG(≈15KB 이하)로 줄여 저장
+         · 친구별: m.favAva (내 기기 + 내 계정 friends[].avatar 로 동기화, action 'friendavatar')
+         · 내 사진: S.profile.avatar · ACCT.avatar (회원 목록 avatar — action 'avatar' / join)
+         · 표시 우선순위: 내가 정한 친구 사진(favAva) → 그 사람이 올린 사진(m.avatar) → 이모지
+       ══════════════════════════════════════════════════════════════════════ */
+    var AVA_SIZE = 180, AVA_Q = 0.8, AVA_MAX = 17000;   /* dataURL 글자 수 상한(≈12.7KB) */
+    var avPick = null;        /* 지금 사진을 고를 대상 { kind:'friend'|'my'|'add', target:m } */
+    var avPendingAdd = '';    /* ＋ 친구 추가 시트에서 고른 사진 — 추가 완료 때 새 친구에게 붙임 */
+
+    function avaShrinkDataUrl(file) {
+      return new Promise(function (resolve, reject) {
+        if (!file) { reject(new Error('NO_FILE')); return; }
+        var type = String(file.type || '');
+        if (type && type.indexOf('image/') !== 0) { reject(new Error('NOT_IMAGE')); return; }
+        if (file.size > 25 * 1024 * 1024) { reject(new Error('TOO_BIG')); return; }
+        var fr = new FileReader();
+        fr.onerror = function () { reject(new Error('READ_FAIL')); };
+        fr.onload = function () {
+          var img = new Image();
+          img.onerror = function () { reject(new Error('DECODE_FAIL')); };
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+              if (!w || !h) { reject(new Error('EMPTY_IMG')); return; }
+              var side = Math.min(w, h);
+              var sx = (w - side) / 2, sy = (h - side) / 2;
+              var c = document.createElement('canvas');
+              function drawAt(sz, q) {
+                c.width = sz; c.height = sz;
+                var ctx = c.getContext('2d');
+                try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch (eQ) { }
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sz, sz);
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, sz, sz);
+                return c.toDataURL('image/jpeg', q);
+              }
+              var sz = AVA_SIZE, q = AVA_Q, out = drawAt(sz, q);
+              var qs = [0.72, 0.64, 0.56, 0.48];
+              for (var qi = 0; out.length > AVA_MAX && qi < qs.length; qi++) out = drawAt(sz, qs[qi]);
+              while (out.length > AVA_MAX && sz > 96) { sz -= 24; out = drawAt(sz, 0.68); }
+              if (out.length > 35000) { reject(new Error('TOO_BIG')); return; }
+              resolve(out);
+            } catch (eD) { reject(eD); }
+          };
+          img.src = String(fr.result || '');
+        };
+        fr.readAsDataURL(file);
+      });
+    }
+    function avaPickStart(kind, target) {
+      avPick = { kind: kind, target: target || null };
+      var inp = $('#avaFile');
+      if (!inp) { toast(t1('사진 선택을 열 수 없습니다')); return; }
+      try { inp.value = ''; } catch (e0) { }
+      try { inp.click(); } catch (e1) { avPick = null; }
+    }
+    function avaFileChosen() {
+      var inp = $('#avaFile');
+      var f = inp && inp.files && inp.files[0];
+      var job = avPick; avPick = null;
+      if (job) job = { kind: job.kind, target: job.target };
+      if (inp) { try { inp.value = ''; } catch (e0) { } }
+      if (!f || !job) return;
+      toast('🖼️ ' + t1('얼굴 사진을 맞추는 중…'));
+      avaShrinkDataUrl(f).then(function (url) {
+        if (job.kind === 'my') { setMyAvatar(url); }
+        else if (job.kind === 'add') { avPendingAdd = url; avaPaintAddPreview(); toast('🖼️ ' + t1('얼굴 사진을 넣었습니다')); }
+        else if (job.kind === 'friend' && job.target) {
+          snsFriendAvatarSet(job.target, url);
+          try { frEditPaintWho(); } catch (eFP) { }
+        }
+      }).catch(function (err) {
+        var m = String((err && err.message) || '');
+        toast(m === 'NOT_IMAGE' ? t1('사진 파일(이미지)만 넣을 수 있습니다') : t1('사진을 읽지 못했습니다 — 다른 사진으로 해 주세요'));
+      });
+    }
+    function myAvatarUrl() {
+      try { return (S && S.profile && S.profile.avatar) || (ACCT && ACCT.avatar) || ''; } catch (e) { return ''; }
+    }
+    /* 아바타 칸 안쪽 — 사진이 있으면 <img>, 없으면 기존 이모지 */
+    function avaSlotHtml(url, fallback) {
+      if (url) return '<img class="ava-img" src="' + esc(url) + '" alt="" loading="lazy" decoding="async">';
+      return esc(fallback || '👤');
+    }
+    /* 이 친구의 얼굴 — ① 내가 정한 사진 ② 그 사람이 올린 사진 ③ 내가 나면 내 사진 */
+    function snsAvatarOf(m) {
+      if (!m) return '';
+      if (m.favAva) return m.favAva;
+      if (m.avatar) return m.avatar;
+      try {
+        var myAva = myAvatarUrl();
+        if (myAva) {
+          if (ACCT && ACCT.id && String(m.id) === String(ACCT.id)) return myAva;
+          if (S && S.profile && S.profile.nick && m.name === S.profile.nick) return myAva;
+          if (ACCT && ACCT.name && m.name && m.name === ACCT.name) return myAva;
+        }
+      } catch (e) { }
+      return '';
+    }
+    function snsMemberByName(who) {
+      var nm = String(who || '').trim();
+      if (!nm) return null;
+      var list = (typeof snsMembers !== 'undefined' && snsMembers) ? snsMembers : [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && String(list[i].name || '').trim() === nm) return list[i];
+      }
+      return null;
+    }
+    function snsFriendAvatarSet(m, url) {
+      if (!m || !m.id) return;
+      m.favAva = url || '';
+      try { snsMembersSave(); } catch (e0) { }
+      if (ACCT && Array.isArray(ACCT.friends)) {
+        ACCT.friends.forEach(function (f) {
+          if (f && String(f.id) === String(m.id)) { if (url) f.avatar = url; else f.avatar = ''; }
+        });
+        try { acctSave(); } catch (e1) { }
+      }
+      try { renderMembersBar(); } catch (e2) { }
+      try { renderSns(); } catch (e3) { }
+      if (ACCT && ACCT.id && m.id && String(m.id).indexOf('loc-') !== 0 && String(m.id).indexOf('me-') !== 0) {
+        try { sharePost('/ai/sns/members', { action: 'friendavatar', id: ACCT.id, friendId: m.id, avatar: url || '' }).catch(function () { }); } catch (e4) { }
+      }
+      toast(url ? '🖼️ ' + (m.name || '') + ' ' + t1('얼굴 사진을 저장했습니다') : '🖼️ ' + (m.name || '') + ' ' + t1('얼굴 사진을 지웠습니다'));
+    }
+    function paintMyAvatarUi() {
+      var url = myAvatarUrl();
+      ['#myAvaImg', '#snsMyAvaImg'].forEach(function (sel) {
+        var n = $(sel); if (!n) return;
+        n.classList.toggle('has-img', !!url);
+        n.innerHTML = avaSlotHtml(url, '👤');
+      });
+      ['#profAvaDel', '#snsMyAvaDel'].forEach(function (sel) { var n = $(sel); if (n) n.hidden = !url; });
+      ['#profAvaBtn', '#snsMyAvaBtn'].forEach(function (sel) { var n = $(sel); if (n) n.textContent = '📷 ' + t1(url ? '얼굴 사진 바꾸기' : '얼굴 사진 넣기'); });
+    }
+    function setMyAvatar(url) {
+      url = url || '';
+      try { S.profile.avatar = url; save(LS.profile, S.profile); } catch (e0) { }
+      if (ACCT) { ACCT.avatar = url; try { acctSave(); } catch (e1) { } }
+      try {
+        snsMembers.forEach(function (m) {
+          if (!m) return;
+          if ((ACCT && ACCT.id && String(m.id) === String(ACCT.id)) || (S.profile && m.name && m.name === (S.profile.nick || ''))) m.avatar = url;
+        });
+        snsMembersSave();
+      } catch (e2) { }
+      try { paintMyAvatarUi(); } catch (e3) { }
+      try { renderMembersBar(); } catch (e4) { }
+      try { renderSns(); } catch (e5) { }
+      if (ACCT && ACCT.id) {
+        try {
+          sharePost('/ai/sns/members', { action: 'avatar', id: ACCT.id, avatar: url }).then(function (j) {
+            if (j && j.ok && j.members) { shareMergeMembers(j.members); try { renderMembersBar(); renderSns(); } catch (e6) { } }
+          }).catch(function () { });
+        } catch (e7) { }
+      }
+      toast(url ? '🖼️ ' + t1('내 얼굴 사진을 저장했습니다') : '🖼️ ' + t1('내 얼굴 사진을 지웠습니다'));
+    }
+    function avaPaintAddPreview() {
+      var box = $('#addAvaImg'); if (!box) return;
+      box.classList.toggle('has-img', !!avPendingAdd);
+      box.innerHTML = avaSlotHtml(avPendingAdd, '👤');
+      var d = $('#snsFriendAvaDel'); if (d) d.hidden = !avPendingAdd;
+      var b = $('#snsFriendAvaBtn'); if (b) b.textContent = '📷 ' + t1(avPendingAdd ? '얼굴 사진 바꾸기' : '얼굴 사진 넣기');
+    }
+    function snsApplyPendingAddAva(mem) {
+      if (!avPendingAdd || !mem) return;
+      try {
+        mem.favAva = avPendingAdd;
+        snsMembersSave();
+        if (ACCT && Array.isArray(ACCT.friends)) {
+          ACCT.friends.forEach(function (x) { if (x && String(x.id) === String(mem.id)) x.avatar = avPendingAdd; });
+          acctSave();
+        }
+        if (ACCT && ACCT.id && mem.id && String(mem.id).indexOf('loc-') !== 0 && String(mem.id).indexOf('me-') !== 0) {
+          sharePost('/ai/sns/members', { action: 'friendavatar', id: ACCT.id, friendId: mem.id, avatar: avPendingAdd }).catch(function () { });
+        }
+      } catch (e) { }
+      avPendingAdd = '';
+      avaPaintAddPreview();
+    }
+    try {
+      window.LLANO_AVATAR = { paintMine: paintMyAvatarUi, of: snsAvatarOf, pick: avaPickStart, setMine: setMyAvatar };
+    } catch (eAVX) { }
+
+    /* ══════════════════════════════════════════════════════════════════════
        ✏️🗑️ 2026-12-16 — 친구(전화번호) 추가 · 수정 · 삭제
          · 수정: [⋯] 또는 전화선택 시트의 [✏️ 이름·번호 수정] → 이름·전화번호 고쳐 저장
          · 삭제: [🗑️ 연락처 삭제] → 확인 시트 → 이 기기 localStorage 즉시 제거 + 서버 unfriend
@@ -4076,6 +4255,10 @@
           '<h2>✏️ ' + esc(t1('친구 이름·번호 수정')) + '</h2>' +
           '<p class="sheet-sub">' + esc(t1('이름과 전화번호를 바로 고쳐 저장할 수 있습니다.')) + '</p>' +
           '<div class="fe-who" id="feWho"></div>' +
+          '<div class="fe-ava-btns">' +
+            '<button type="button" class="ava-pick-btn" id="frEditAvaBtn">📷 ' + esc(t1('얼굴 사진 넣기')) + '</button>' +
+            '<button type="button" class="ava-pick-del" id="frEditAvaDel" hidden>' + esc(t1('사진 지우기')) + '</button>' +
+          '</div>' +
           '<label class="fld"><span>' + esc(t1('친구 이름')) + '</span><input id="frEditName" placeholder="' + esc(t1('친구 이름')) + '" maxlength="20" autocomplete="off"></label>' +
           '<label class="fld"><span>' + esc(t1('친구 전화번호')) + '</span><input id="frEditPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16" autocomplete="off"></label>' +
           '<div class="fe-btns">' +
@@ -4095,18 +4278,37 @@
           if (t) openFriendDeleteConfirm(t);
         });
         $('#frEditPhone').addEventListener('input', function () { snsFriendPhoneInputFmt(this); });
+        $('#frEditAvaBtn').addEventListener('click', function () { if (frEditTarget) avaPickStart('friend', frEditTarget); });
+        $('#frEditAvaDel').addEventListener('click', function () {
+          if (!frEditTarget) return;
+          snsFriendAvatarSet(frEditTarget, '');
+          try { frEditPaintWho(); } catch (e0) { }
+        });
         ['#frEditName', '#frEditPhone'].forEach(function (sel) {
           var inp = $(sel);
           if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); snsFriendSaveEdit(); } });
         });
       }
       var raw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
-      if ($('#feWho')) $('#feWho').innerHTML = '<span aria-hidden="true">' + esc(m.flag || '👤') + '</span><b>' + esc(m.name || t1('친구')) + '</b>' + (raw ? '<i style="font-style:normal;font-weight:800;color:#0f6b4f">· ' + esc(phFmt(raw)) + '</i>' : '');
+      frEditPaintWho();
       if ($('#frEditName')) $('#frEditName').value = m.name || '';
       if ($('#frEditPhone')) $('#frEditPhone').value = raw ? phFmt(raw) : '';
       sh.hidden = false;
       try { if (L18) L18.apply(sh); } catch (e) { }
       setTimeout(function () { try { var i = $('#frEditName'); if (i) i.focus({ preventScroll: true }); } catch (e) { } }, 90);
+    }
+
+    function frEditPaintWho() {
+      var m = frEditTarget; if (!m) return;
+      var raw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
+      var av = snsAvatarOf(m);
+      if ($('#feWho')) {
+        $('#feWho').innerHTML =
+          '<span class="fe-ava' + (av ? ' has-img' : '') + '" aria-hidden="true">' + avaSlotHtml(av, m.flag || '👤') + '</span>' +
+          '<span class="fe-who-txt"><b>' + esc(m.name || t1('친구')) + '</b>' + (raw ? '<i>' + esc(phFmt(raw)) + '</i>' : '') + '</span>';
+      }
+      var b = $('#frEditAvaBtn'); if (b) b.textContent = '📷 ' + t1(av ? '얼굴 사진 바꾸기' : '얼굴 사진 넣기');
+      var d = $('#frEditAvaDel'); if (d) d.hidden = !av;
     }
 
     function snsFriendSaveEdit() {
@@ -4330,7 +4532,8 @@
       var nm = String((d && d.n) || '친구').slice(0, 24);
       var media = (d && d.m === 'video') ? 'video' : 'audio';
       if (RING.cur) return;
-      var rroom = (d && d.rm && /^dm-[a-z0-9_-]+$/i.test(String(d.rm))) ? String(d.rm).toLowerCase() : ('dm-' + ((ACCT && ACCT.id) || ''));
+      /* 2026-12-17 (#77324) — 초대 벨은 들어갈 방(data.rm)을 지정할 수 있습니다 (dm-… 뿐 아니라 모임방·글로벌 방도) */
+      var rroom = (d && d.rm && /^[a-z0-9][a-z0-9_-]{0,39}$/i.test(String(d.rm))) ? String(d.rm).toLowerCase() : ('dm-' + ((ACCT && ACCT.id) || ''));
       RING.cur = { room: rroom, name: nm, media: media, from: from || '', phone: String((d && d.p) || '') };
       try { interpUnlock(); } catch (e0) { }
       ringTone(true);
@@ -5035,7 +5238,7 @@
             '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button></div>' +
           '<div class="cp2-body" id="cp2Body"></div>' +
           '<div class="cp2-choose" id="cp2Choose" hidden>' +
-            '<div class="cp2c-who"><b id="cp2cName">—</b><i id="cp2cNum"></i></div>' +
+            '<div class="cp2c-who"><span class="cp2c-ava" id="cp2cAva" hidden aria-hidden="true"></span><b id="cp2cName">—</b><i id="cp2cNum"></i></div>' +
             '<em class="cp2c-note" id="cp2cNote" hidden>📱 ' + esc(t1('앱 미가입 — 일반전화는 바로 걸립니다')) + '</em>' +
             '<button type="button" class="cp2c-b cp2k-tel" data-choose="tel"><span aria-hidden="true">📞</span><em class="cp2c-tx"></em></button>' +
             '<button type="button" class="cp2c-b cp2k-voice" data-choose="voice"><span aria-hidden="true">🎙️</span><em class="cp2c-tx"></em></button>' +
@@ -5094,6 +5297,14 @@
         box.querySelector('#cp2cName').textContent = m.name || t1('친구');
         box.querySelector('#cp2cNum').textContent = isRoom ? t1('여러 사람 모임방 · 자동 번역 ON')
           : (ph ? phoneDisp(ph) : t1('번호 없음'));
+        /* 2026-12-17 (#77288) — 3색 전화 창 위에 얼굴 사진 (사진이 있을 때만) */
+        var avElC = box.querySelector('#cp2cAva');
+        var avUrlC = isRoom ? '' : snsAvatarOf(m);
+        if (avElC) {
+          avElC.hidden = !avUrlC;
+          avElC.classList.toggle('has-img', !!avUrlC);
+          avElC.innerHTML = avUrlC ? avaSlotHtml(avUrlC, '') : '';
+        }
         var bTel = choose.querySelector('[data-choose="tel"]');
         var bVo = choose.querySelector('[data-choose="voice"]');
         var bVi = choose.querySelector('[data-choose="video"]');
@@ -5182,9 +5393,11 @@
       function rowHtml(m) {
         var ph = phoneOf(m);
         var disp = ph ? phoneDisp(ph) : t1('번호 없음');
+        var av = snsAvatarOf(m);
         return '<div class="cp2-row" data-m="' + esc(String(m.id)) + '">' +
           '<button type="button" class="cp2-star" data-fav="' + esc(callFavKey(m)) + '" aria-label="' + esc(t1('즐겨찾기')) + '" aria-pressed="false">⭐</button>' +
           '<button type="button" class="cp2-main" data-open="' + esc(String(m.id)) + '">' +
+            '<span class="cp2-face' + (av ? ' has-img' : '') + '" aria-hidden="true">' + avaSlotHtml(av, m.flag || '👤') + '</span>' +
             '<span class="cp2-who"><b>' + esc(m.name || t1('친구')) + '</b><i>' + esc(disp) + '</i></span>' +
             '<i class="cp2-go" aria-hidden="true">▸</i>' +
           '</button></div>';
@@ -5213,8 +5426,12 @@
           html += '<div class="cp2-h">🕒 ' + esc(t1('최근 통화')) + '</div>';
           CALLL.slice(0, 4).forEach(function (r, i) {
             var phR = digits(r.phone || '');
+            var rmC = null;
+            try { rmC = (typeof callLogMember === 'function') ? callLogMember(r) : null; } catch (eRM) { rmC = null; }
+            var avR = rmC ? snsAvatarOf(rmC) : '';
             html += '<div class="cp2-row" data-rec="' + i + '">' +
               '<button type="button" class="cp2-main" data-redial="' + i + '">' +
+                '<span class="cp2-face' + (avR ? ' has-img' : '') + '" aria-hidden="true">' + avaSlotHtml(avR, rmC ? (rmC.flag || '👤') : '📞') + '</span>' +
                 '<span class="cp2-who"><b>' + esc(r.name || (phR ? phoneDisp(phR) : t1('알 수 없는 번호'))) + '</b>' +
                 '<i>' + esc(callLogKindLabel(r) + ' · ' + callLogWhen(r.at)) + '</i></span>' +
                 '<i class="cp2-go" aria-hidden="true">' + callLogKindIcon(r) + '</i>' +
@@ -5433,6 +5650,7 @@
             '<br><span style="font-size:11.5px;font-weight:600;color:#475569">서버에 저장된 내 계정 · 친구 ' + ((ACCT.friends || []).length) + '명 · 대화는 기기를 바꿔도 이어집니다(14일 기준).</span>'
           : '아직 가입 전입니다. 이름과 번호를 넣고 [📲 내 번호로 가입·저장]을 눌러 주세요.';
       }
+      try { paintMyAvatarUi(); } catch (eAv1) { }
     }
     function openPhoneSheet(tab) {
       closeSheets();
@@ -5444,6 +5662,8 @@
       $$('#snsPhTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-phtab') === t); });
       if ($('#phPaneMe')) $('#phPaneMe').hidden = t !== 'me';
       if ($('#phPaneFriend')) $('#phPaneFriend').hidden = t !== 'friend';
+      try { paintMyAvatarUi(); } catch (eAv2) { }
+      try { avaPaintAddPreview(); } catch (eAv3) { }
     }
     function snsJoin(withPhone) {
       var nm = ($('#snsMyName') && $('#snsMyName').value || '').trim();
@@ -5463,10 +5683,10 @@
         });
         return;
       }
-      sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: nm, phone: ph, role: 'LLANO 회원', flag: '✨' })
+      sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: nm, phone: ph, role: 'LLANO 회원', flag: '✨', avatar: myAvatarUrl() })
         .then(function (j) {
           if (!j || !j.ok) { toast((j && j.message) || '가입하지 못했습니다 — 잠시 뒤 다시 시도해 주세요'); return; }
-          ACCT = { id: j.me.id, name: j.me.name, phone: ph, code: j.me.code, friends: j.friends || [] };
+          ACCT = { id: j.me.id, name: j.me.name, phone: ph, code: j.me.code, friends: j.friends || [], avatar: j.me.avatar || myAvatarUrl() };
           acctSave(); acctPaint();
           if (j.members) { shareMergeMembers(j.members); renderMembersBar(); }
           toast('✅ 가입 완료 · 계정 코드 ' + j.me.code + ' — 다른 기기에서 이 코드로 복구하세요');
@@ -5479,7 +5699,8 @@
       sharePost('/ai/sns/members', { action: 'code', code: c, phone: ($('#snsMyPhone') && $('#snsMyPhone').value) || '' })
         .then(function (j) {
           if (!j || !j.ok) { toast((j && j.message) || '그 계정 코드로 저장된 대화를 찾지 못했습니다'); return; }
-          ACCT = { id: j.me.id, name: j.me.name, code: j.me.code, phone: phNorm(j.me.phone) || '', friends: j.friends || [] };
+          ACCT = { id: j.me.id, name: j.me.name, code: j.me.code, phone: phNorm(j.me.phone) || '', friends: j.friends || [], avatar: j.me.avatar || '' };
+          if (j.me.avatar) { try { S.profile.avatar = j.me.avatar; save(LS.profile, S.profile); } catch (eAv0) { } }
           acctSave();
           if ($('#snsMyName')) $('#snsMyName').value = ACCT.name || '';
           if ($('#snsMyPhone') && ACCT.phone) $('#snsMyPhone').value = phFmt(ACCT.phone);
@@ -5501,10 +5722,13 @@
         if (f.name) cur.name = f.name;
         if (f.phoneFull || f.phone) cur.phone = f.phoneFull || f.phone;
         if (f.role) cur.role = f.role;
+        if (f.avatar !== undefined) cur.avatar = f.avatar || '';
+        if (f.favAvatar !== undefined) cur.favAva = f.favAvatar || '';
         snsMembersSave();
         return cur;
       }
-      var m = { id: f.id, name: f.name || '친구', flag: f.flag || '📞', role: f.role || '번호로 추가한 친구', phone: f.phoneFull || f.phone || '', online: false };
+      var m = { id: f.id, name: f.name || '친구', flag: f.flag || '📞', role: f.role || '번호로 추가한 친구', phone: f.phoneFull || f.phone || '', online: false,
+        avatar: f.avatar || '', favAva: f.favAvatar || '' };
       snsMembers.unshift(m);
       snsMembersSave();
       return m;
@@ -5555,6 +5779,7 @@
             /* 2026-12-16 (#76471) — 서버에 닿지 않아도 이 기기에는 저장해 바로 전화를 걸 수 있게 */
             try { snsUnmarkRemoved({ id: 'loc-' + ph, phone: ph }); } catch (eU1) { }
             var memL = addFriendMember({ id: 'loc-' + ph, name: nm, phone: ph, role: t1('이 기기에 저장') });
+            if (memL) try { snsApplyPendingAddAva(memL); } catch (eAVL) { }
             if (memL) {
               try { renderMembersBar(); } catch (eL1) { }
               try { renderFriendList(); } catch (eL2) { }
@@ -5575,6 +5800,7 @@
           var f = j.friend || { id: '', name: nm, phone: phFmt(ph) };
           try { snsUnmarkRemoved({ id: f.id || ('loc-' + ph), phone: ph }); } catch (eU2) { }
           var mem = addFriendMember(f) || f;
+          try { snsApplyPendingAddAva(mem); } catch (eAVS) { }
           if (j.members) shareMergeMembers(j.members);
           openMemberDm(mem);
           renderMembersBar();
@@ -5981,9 +6207,11 @@
           cur.role = m.role || cur.role;
           cur.flag = m.flag || cur.flag;
           cur.online = !!m.online;
+          /* 2026-12-17 (#77288) — 그 사람이 올린 얼굴 사진도 서버 회원 목록에서 함께 (내가 정한 favAva 는 건드리지 않음) */
+          if (m.avatar !== undefined) cur.avatar = m.avatar || '';
           if (cur.id) byId[cur.id] = cur;
         } else {
-          var nm = { id: m.id || ('u-' + m.name), name: m.name, flag: m.flag || '✨', role: m.role || 'LLANO 회원', phone: m.phone || '', online: !!m.online };
+          var nm = { id: m.id || ('u-' + m.name), name: m.name, flag: m.flag || '✨', role: m.role || 'LLANO 회원', phone: m.phone || '', online: !!m.online, avatar: m.avatar || '' };
           snsMembers.push(nm);
           if (nm.id) byId[nm.id] = nm;
         }
@@ -6032,9 +6260,14 @@
         if (j && j.ok) shareSyncRooms(j.rooms);   /* 2026-12-15 — 서버에 없는 방은 기기에서도 지웁니다 */
         var nm = shareMyName();
         if (nm) {
-          sharePost('/ai/sns/members', { action: 'join', id: ACCT.id || '', name: ACCT.name || nm, phone: ACCT.phone || '', role: 'LLANO 회원', flag: '✨' }).then(function (m) {
+          /* 2026-12-17 (#77288) — 내 얼굴 사진이 있으면 함께 올립니다 (없으면 보내지 않아 서버의 기존 사진 유지) */
+          var joinBody = { action: 'join', id: ACCT.id || '', name: ACCT.name || nm, phone: ACCT.phone || '', role: 'LLANO 회원', flag: '✨' };
+          var joinAva = myAvatarUrl();
+          if (joinAva) joinBody.avatar = joinAva;
+          sharePost('/ai/sns/members', joinBody).then(function (m) {
             if (m && m.ok) {
               ACCT.id = m.me.id; ACCT.name = m.me.name || ACCT.name; ACCT.code = m.me.code || ACCT.code;
+              if (m.me && m.me.avatar) ACCT.avatar = m.me.avatar;
               if (!ACCT.friends) ACCT.friends = [];
               acctSave();
               (m.friends || []).forEach(function (f) { addFriendMember(f); });
@@ -6301,6 +6534,7 @@
       snsChatOpen = false;
       try { localStorage.setItem(SNS_TAB_LS, snsTabCur); } catch (e) { }
       renderSns();
+      try { snsFindApply(); } catch (eFA) { }
       /* 대화방 목록은 열 때마다 서버에서 새 소식을 한 번 당겨옵니다 */
       if (snsTabCur === 'rooms') { setTimeout(function () { try { shareBoot(); } catch (e) { } }, 40); }
       if (snsTabCur === 'calllog') { try { paintCallLog(); } catch (eCL2) { } }
@@ -6575,9 +6809,12 @@
           (RM_SEL.on ? ' sel' : '') + (picked ? ' picked' : ''));
         row.type = 'button';
         row.title = r.title;
+        /* 2026-12-17 (#77311) — 1:1 방(dm-…)은 상대 얼굴 사진, 사진이 없거나 단체방이면 기존 이모지 */
+        var dmMemR = snsDmMemberOfRoom(r.id);
+        var avR = dmMemR ? snsAvatarOf(dmMemR) : '';
         row.innerHTML =
           (RM_SEL.on ? selCheckHtml(picked) : '') +
-          '<span class="rr-ava" aria-hidden="true">' + esc(snsRoomEmoji(r.title)) + '</span>' +
+          '<span class="rr-ava' + (avR ? ' has-img' : '') + '" aria-hidden="true">' + (avR ? avaSlotHtml(avR, '') : esc(snsRoomEmoji(r.title))) + '</span>' +
           '<span class="rr-txt"><b>' + esc(snsRoomName(r.title)) + '</b><i>' + esc(prev) + '</i></span>' +
           '<span class="rr-meta">' + esc(last ? (last.at || '') : '') + '</span>';
         if (RM_SEL.on) {
@@ -6602,6 +6839,15 @@
       if (!cur) { if ($('#snsMsgs')) $('#snsMsgs').innerHTML = ''; return; }
       if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = cur.title;
       if ($('#snsRoomSub')) $('#snsRoomSub').textContent = t1(cur.sub) + (friends.length ? t1(' · 친구 {n}명', { n: friends.length }) : '');
+      /* 2026-12-17 (#77311) — 1:1 대화방 헤더 얼굴 사진 (있을 때만) */
+      var avaHd = $('#snsRoomAva');
+      if (avaHd) {
+        var dmHd = snsDmMemberOfRoom(cur.id);
+        var avHd = dmHd ? snsAvatarOf(dmHd) : '';
+        avaHd.hidden = !avHd;
+        avaHd.classList.toggle('has-img', !!avHd);
+        avaHd.innerHTML = avHd ? avaSlotHtml(avHd, '') : '';
+      }
       var box = $('#snsMsgs'); if (!box) return;
       box.innerHTML = '';
       /* 2026-12-16 — 새 1:1 방처럼 대화가 비어 있을 때 빈 화면 대신 안내 */
@@ -6610,6 +6856,27 @@
           '<b>' + esc(t1('아직 대화가 없습니다')) + '</b><span>' + esc(t1('아래에 첫 메시지를 보내 보세요')) + '</span>'));
       }
       var lang2 = curLang();
+      /* 2026-12-17 (#77311) — 상대 말풍선 왼쪽에 그 사람 얼굴 사진 (사진이 없으면 기존 그대로) */
+      function snsMsgMemberOf(m) {
+        if (!m || m.me) return null;
+        var byName = snsMemberByName(m.who);
+        if (byName) return byName;
+        if (String(cur.id || '').indexOf('dm-') === 0) return snsDmMemberOfRoom(cur.id);
+        return null;
+      }
+      function snsMsgAppend(d, m) {
+        var mm = snsMsgMemberOf(m);
+        var avU = mm ? snsAvatarOf(mm) : '';
+        if (!avU) { box.appendChild(d); return; }
+        var row = document.createElement('div');
+        row.className = 'sns-mrow other';
+        var av = document.createElement('span');
+        av.className = 'sns-msg-ava has-img';
+        av.setAttribute('aria-hidden', 'true');
+        av.innerHTML = avaSlotHtml(avU, '');
+        row.appendChild(av); row.appendChild(d);
+        box.appendChild(row);
+      }
       (cur.msgs || []).forEach(function (m) {
         var d = document.createElement('div');
         d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
@@ -6619,7 +6886,7 @@
         if (geoMsg) {
           d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small>';
           d.appendChild(window.LLANO_GEO.card(geoMsg));
-          box.appendChild(d);
+          snsMsgAppend(d, m);
           return;
         }
         var body = m.img ? ('<img src="' + esc(m.img) + '" alt="첨부사진">' + (m.text ? '<div style="margin-top:4px">' + esc(m.text) + '</div>' : '')) : esc(m.text);
@@ -6663,7 +6930,7 @@
           tb.addEventListener('click', function () { speakText(m.text); });
           d.appendChild(tb);
         }
-        box.appendChild(d);
+        snsMsgAppend(d, m);
       });
       if (snsTransOn) { try { snsTranslatePending(); } catch (e) {} }
       try { if (L18) L18.apply(box); } catch (e) {}
@@ -7887,6 +8154,140 @@
     }
     if ($('#inlineCopyBtn')) $('#inlineCopyBtn').addEventListener('click', copyCallLink);
     if ($('#btnShareCallLink')) $('#btnShareCallLink').addEventListener('click', copyCallLink);
+
+    /* ══════════════════════════════════════════════════════════════════════
+       ➕ 초대 (2026-12-17 · #77324) — 통화 화면 플로팅 버튼 하나로 초대 끝
+         · 친구·전화번호 목록에서 누르면: 회원 = 앱 벨 + 초대 톡 / 번호만 있으면 = 문자(sms:) 초대
+         · 🔗 참가 링크 1탭 복사
+       ══════════════════════════════════════════════════════════════════════ */
+    function callInviteRoomId() {
+      return String((NETCALL && NETCALL.room) || 'atomy-global').replace(/\s+/g, '-');
+    }
+    function callInviteJoinUrl() {
+      return location.origin + '/ai/?mode=call&room=' + encodeURIComponent(callInviteRoomId());
+    }
+    function callInviteRoomName() {
+      try { if (typeof currentCallRoom === 'string' && currentCallRoom) return currentCallRoom; } catch (e0) { }
+      return callInviteRoomId();
+    }
+    function ciCopyLink() {
+      var u = callInviteJoinUrl();
+      var msg = '[' + ((S.profile && S.profile.nick) || '친구') + '] 라노원 통화에 초대합니다 — ' + callInviteRoomName() + '\n' + u;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () { toast('🔗 ' + t1('참가 링크를 복사했습니다 — 어디든 붙여넣어 보내세요')); })
+            .catch(function () { toast(u); });
+        } else toast(u);
+      } catch (e1) { toast(u); }
+    }
+    function callInviteSend(m) {
+      if (!m) return;
+      var rk = callInviteRoomId();
+      var u = callInviteJoinUrl();
+      var myNm = (S.profile && S.profile.nick) || (ACCT && ACCT.name) || '친구';
+      var ph = (typeof phNorm === 'function') ? phNorm(m.phone || '') : String(m.phone || '').replace(/[^0-9]/g, '');
+      var isMem = !!(m.id && String(m.id).indexOf('loc-') !== 0 && String(m.id).indexOf('me-') !== 0);
+      if (isMem) {
+        try {
+          cnPost({ action: 'send', room: 'dm-' + m.id, me: (ACCT && ACCT.id) || cnPid(), to: m.id, kind: 'ring',
+            data: { n: myNm, g: myGender(), m: 'video', p: (ACCT && ACCT.phone) || '', rm: rk } }).catch(function () { });
+        } catch (eR) { }
+        try {
+          if (typeof sharePost === 'function') sharePost('/ai/sns/messages', { room: 'dm-' + m.id, who: myNm, text: '📹 ' + myNm + '님이 통화에 초대했어요 — 눌러서 바로 참가: ' + u, img: '', id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }).catch(function () { });
+          var rid = 'dm-' + m.id;
+          if (!snsRooms.some(function (r) { return r.id === rid; })) {
+            snsRooms.unshift({ id: rid, title: (m.flag || '👤') + ' ' + (m.name || t1('친구')), sub: (m.role || '') + ' · 초대한 통화', msgs: [] });
+            saveSns();
+          }
+        } catch (eM) { }
+        toast('➕ ' + (m.name || '') + ' ' + t1('님에게 초대 벨과 링크를 보냈습니다'));
+        return;
+      }
+      if (ph) {
+        var txt = '[' + myNm + '] 라노원 통화에 초대합니다 — 아래 링크를 누르면 설치 없이 바로 참가됩니다 👉 ' + u;
+        try {
+          var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          location.href = 'sms:' + ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(txt);
+          toast('💬 ' + phFmt(ph) + ' ' + t1('문자로 초대합니다'));
+          return;
+        } catch (eS) { }
+      }
+      ciCopyLink();
+    }
+    function callInviteSheetPaint() {
+      var box = $('#ciList'); if (!box) return;
+      var q = String(($('#ciSearch') && $('#ciSearch').value) || '').trim().toLowerCase();
+      var qd = q.replace(/[^0-9]/g, '');
+      var list = (snsMembers || []).filter(function (m) {
+        if (!m) return false;
+        if (!q) return true;
+        var nm0 = String(m.name || '').toLowerCase();
+        var pd = String(m.phone || '').replace(/[^0-9]/g, '');
+        return (nm0.indexOf(q) >= 0) || !!(qd && pd.indexOf(qd) >= 0);
+      }).slice(0, 60);
+      if (!list.length) {
+        box.innerHTML = '<div class="ci-empty">' + esc(q ? t1('찾는 친구가 없습니다') : t1('저장된 친구가 없습니다 — 🔗 참가 링크를 복사해 보내 보세요')) + '</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (m) {
+        var av = snsAvatarOf(m);
+        var ph = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
+        var isMem = !!(m.id && String(m.id).indexOf('loc-') !== 0 && String(m.id).indexOf('me-') !== 0);
+        return '<button type="button" class="ci-row" data-ci="' + esc(String(m.id)) + '">' +
+          '<span class="ci-ava' + (av ? ' has-img' : '') + '" aria-hidden="true">' + avaSlotHtml(av, m.flag || '👤') + '</span>' +
+          '<span class="ci-txt"><b>' + esc(m.name || t1('친구')) + '</b><i>' + esc(ph ? phFmt(ph) : (isMem ? t1('앱 회원') : '')) + '</i></span>' +
+          '<span class="ci-go">' + (isMem ? '🔔 ' + esc(t1('초대')) : (ph ? '💬 ' + esc(t1('문자')) : '🔗 ' + esc(t1('복사')))) + '</span>' +
+          '</button>';
+      }).join('');
+    }
+    function openCallInviteSheet() {
+      var sh = $('#sheetCallInvite');
+      if (!sh) {
+        sh = el('div', 'sheet'); sh.id = 'sheetCallInvite'; sh.hidden = true;
+        sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+        sh.setAttribute('aria-label', t1('통화에 초대'));
+        sh.innerHTML = '<div class="sheet-card ci-card">' +
+          '<h2>➕ ' + esc(t1('통화에 초대')) + '</h2>' +
+          '<p class="sheet-sub">' + esc(t1('친구를 누르면 바로 초대됩니다. 회원은 앱 벨 + 초대 톡, 번호만 있는 친구는 문자로 초대합니다.')) + '</p>' +
+          '<button type="button" class="ci-link" id="ciCopyLink">🔗 ' + esc(t1('참가 링크 1탭 복사')) + '</button>' +
+          '<div class="ci-url" id="ciUrl"></div>' +
+          '<label class="fld"><span>🔍 ' + esc(t1('친구 · 전화번호 찾기')) + '</span><input id="ciSearch" type="search" autocomplete="off" placeholder="' + esc(t1('이름 또는 전화번호')) + '"></label>' +
+          '<div class="ci-list" id="ciList"></div>' +
+          '<div class="sheet-btns"><button type="button" class="ghost" id="ciClose">' + esc(t1('닫기')) + '</button></div>' +
+          '</div>';
+        document.body.appendChild(sh);
+        sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
+        $('#ciClose').addEventListener('click', function () { sh.hidden = true; });
+        $('#ciCopyLink').addEventListener('click', ciCopyLink);
+        $('#ciSearch').addEventListener('input', callInviteSheetPaint);
+        $('#ciList').addEventListener('click', function (ev) {
+          var t = ev.target, id = '';
+          while (t && t !== this && t.nodeType === 1) { if (t.getAttribute && t.getAttribute('data-ci')) { id = t.getAttribute('data-ci'); break; } t = t.parentNode; }
+          if (!id) return;
+          var mm = (snsMembers || []).filter(function (x) { return x && String(x.id) === id; })[0];
+          if (mm) callInviteSend(mm);
+        });
+      }
+      try { if (L18) L18.apply(sh); } catch (eL0) { }
+      if ($('#ciUrl')) $('#ciUrl').textContent = callInviteJoinUrl();
+      if ($('#ciSearch')) $('#ciSearch').value = '';
+      callInviteSheetPaint();
+      sh.hidden = false;
+    }
+    if ($('#btnCallInvite')) $('#btnCallInvite').addEventListener('click', function () { try { openCallInviteSheet(); } catch (eCI) { } });
+
+    /* 2026-12-17 (#77349) — ☰ 메뉴 서랍 안에 모은 버튼들 (전화·화상·음악·가입·보존·대화지우기) */
+    if ($('#btnTopVoice2')) $('#btnTopVoice2').addEventListener('click', function () { closeRail(); try { callPicker('audio'); } catch (eR1) { } });
+    if ($('#btnTopCall2')) $('#btnTopCall2').addEventListener('click', function () { closeRail(); try { callPicker('video'); } catch (eR2) { } });
+    if ($('#btnMusicRail')) $('#btnMusicRail').addEventListener('click', function () { closeRail(); try { if (window.LLANO_MUSIC && window.LLANO_MUSIC.open) window.LLANO_MUSIC.open(); } catch (eR3) { } });
+    if ($('#btnSnsPhoneRail')) $('#btnSnsPhoneRail').addEventListener('click', function () { closeRail(); try { switchMode('sns'); openPhoneSheet('me'); } catch (eR4) { } });
+    if ($('#btnArchiveRail')) $('#btnArchiveRail').addEventListener('click', function () { closeRail(); try { switchMode('sns'); openArchiveSheet(); } catch (eR5) { } });
+    if ($('#btnClearChat')) $('#btnClearChat').addEventListener('click', function () {
+      closeRail();
+      if (confirm(t1('이 기기의 대화 기록을 모두 지울까요? (기억한 것은 남습니다)'))) {
+        S.thread = []; save(LS.thread, S.thread); renderThread(); toast(t1('대화 기록을 지웠습니다'));
+      }
+    });
     if ($('#btnCamToggle')) $('#btnCamToggle').addEventListener('click', function () {
       camOn = !camOn;
       if (localStream) localStream.getVideoTracks().forEach(function (t) { t.enabled = camOn; });
@@ -8760,11 +9161,37 @@
     $$('#snsSubtabs button[data-snstab]').forEach(function (b) {
       b.addEventListener('click', function () { snsShowTab(b.getAttribute('data-snstab')); });
     });
-    if ($('#snsAddFriendBtn')) $('#snsAddFriendBtn').addEventListener('click', function () { openPhoneSheet('friend'); });
-    /* 2026-12-16 — 친구가 있어도 목록 위 [+ 친구 추가] 로 바로 등록 */
-    if ($('#snsListAddBtn')) $('#snsListAddBtn').addEventListener('click', function () { try { openPhoneSheet('friend'); } catch (e) { } });
+    /* 2026-12-17 (#77300) — 상단은 아이콘 기호만: [🔍] 찾기 토글 · [👤+] 친구 추가 */
+    var snsFindOpen = false;
+    function snsFindApply() {
+      var wrap = document.querySelector('#snsPaneFriends .sns-fsearch');
+      var b = $('#snsFindBtn');
+      if (wrap) wrap.hidden = !snsFindOpen;
+      if (b) { b.classList.toggle('on', snsFindOpen); b.setAttribute('aria-expanded', snsFindOpen ? 'true' : 'false'); }
+      if (!snsFindOpen) {
+        var inp0 = $('#snsFriendSearch');
+        if (inp0 && inp0.value) { inp0.value = ''; try { renderFriendList(); } catch (eF0) { } }
+      }
+    }
+    function snsFindFocus() {
+      setTimeout(function () { try { var i = $('#snsFriendSearch'); if (i) { i.focus(); try { i.select(); } catch (eFS) { } } } catch (eF1) { } }, 70);
+    }
+    function snsFindToggle(force) {
+      snsFindOpen = (typeof force === 'boolean') ? force : !snsFindOpen;
+      snsFindApply();
+      if (snsFindOpen) snsFindFocus();
+    }
+    if ($('#snsFindBtn')) $('#snsFindBtn').addEventListener('click', function () {
+      if (snsChatOpen || snsTabCur !== 'friends') {
+        try { snsShowTab('friends'); } catch (eSF) { }
+        snsFindOpen = true; snsFindApply(); snsFindFocus();
+        return;
+      }
+      snsFindToggle();
+    });
+    if ($('#snsAddFriendBtn')) $('#snsAddFriendBtn').addEventListener('click', function () { try { openPhoneSheet('friend'); } catch (eAF0) { } });
     if ($('#snsListContactsBtn')) {
-      try { if (navigator.contacts && navigator.contacts.select) $('#snsListContactsBtn').hidden = false; } catch (eC0) { }
+      try { if (navigator.contacts && navigator.contacts.select) { $('#snsListContactsBtn').hidden = false; if ($('#flToolbar')) $('#flToolbar').hidden = false; } } catch (eC0) { }
       $('#snsListContactsBtn').addEventListener('click', function () { try { contactsPickAdd(); } catch (e) { } });
     }
     if ($('#snsBackToList')) $('#snsBackToList').addEventListener('click', function () { snsChatOpen = false; renderSns(); });
@@ -8794,6 +9221,14 @@
       else toast('내 계정 코드: ' + c);
     });
     if ($('#snsFriendBtn')) $('#snsFriendBtn').addEventListener('click', function () { snsAddFriend(); });
+    /* 🖼️ 2026-12-17 (#77288) — 얼굴 사진 버튼 연결 */
+    if ($('#avaFile')) $('#avaFile').addEventListener('change', avaFileChosen);
+    if ($('#profAvaBtn')) $('#profAvaBtn').addEventListener('click', function () { avaPickStart('my'); });
+    if ($('#profAvaDel')) $('#profAvaDel').addEventListener('click', function () { setMyAvatar(''); });
+    if ($('#snsMyAvaBtn')) $('#snsMyAvaBtn').addEventListener('click', function () { avaPickStart('my'); });
+    if ($('#snsMyAvaDel')) $('#snsMyAvaDel').addEventListener('click', function () { setMyAvatar(''); });
+    if ($('#snsFriendAvaBtn')) $('#snsFriendAvaBtn').addEventListener('click', function () { avaPickStart('add'); });
+    if ($('#snsFriendAvaDel')) $('#snsFriendAvaDel').addEventListener('click', function () { avPendingAdd = ''; try { avaPaintAddPreview(); } catch (e0) { } });
     /* 번호는 치는 대로 010-0000-0000 모양으로 자동 정리 (입력 부담 줄이기) */
     ['#snsMyPhone', '#snsFriendPhone'].forEach(function (sel) {
       var inp = $(sel);

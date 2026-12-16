@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261217call1">
+<link rel="stylesheet" href="/ai/app.css?v=20261217avatar1">
 <!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=2">
 </head>
@@ -59,6 +59,16 @@
         <div class="chap-hd"><span>💬 저장된 대화</span><em id="chapCount">0</em></div>
         <div class="chap-list" id="chapList"></div>
       </div>
+    </div>
+
+    <!-- 2026-12-17 (#77338 · #77349) — 상단 헤더는 ☰ + 로고만. 전화·화상·음악·부가 메뉴는 이 서랍 맨 위 빠른 메뉴에서 -->
+    <div class="rail-quick" id="railQuick" aria-label="빠른 메뉴">
+      <button type="button" class="rail-link" id="btnTopVoice2" title="📞 전화 걸기 — 1:1 전화 · 모임방"><span>📞</span> 전화</button>
+      <button type="button" class="rail-link" id="btnTopCall2" title="📹 화상 통화 · 모임방"><span>📹</span> 화상·모임방</button>
+      <button type="button" class="rail-link" id="btnMusicRail" title="🎵 음악 플레이어"><span>🎵</span> 음악</button>
+      <button type="button" class="rail-link" id="btnSnsPhoneRail" title="📞 번호로 가입 · 친구추가"><span>📞</span> 번호 가입</button>
+      <button type="button" class="rail-link" id="btnArchiveRail" title="🔒 대화·사진 영구 보존"><span>🔒</span> 영구 보존</button>
+      <button type="button" class="rail-link" id="btnClearChat" title="🗑️ 대화 기록 지우기"><span>🗑️</span> 기록 지우기</button>
     </div>
 
     <div class="tool-list" id="toolList">
@@ -207,12 +217,14 @@
         <button type="button" role="tab" data-snstab="friends" class="on" aria-selected="true">👥 친구</button>
         <button type="button" role="tab" data-snstab="rooms" aria-selected="false">💬 대화방</button>
         <button type="button" role="tab" data-snstab="calllog" aria-selected="false">🕒 통화 기록</button>
-        <button type="button" class="sns-sub-add" id="snsAddFriendBtn" title="전화번호로 친구 추가 · 1:1 톡방 바로 열기">＋ 친구 추가</button>
+        <!-- 2026-12-17 (#77300) — 긴 글씨 대신 카톡처럼 아이콘 기호만: [🔍 찾기 토글] [👤+ 친구 추가] (뜻은 aria-label·title 로) -->
+        <button type="button" class="sns-sub-ic" id="snsFindBtn" aria-label="친구 찾기 — 이름·전화번호로 검색" title="🔍 친구 찾기 (이름·전화번호 검색)" aria-expanded="false" aria-controls="snsFriendSearch">🔍</button>
+        <button type="button" class="sns-sub-ic sns-sub-add" id="snsAddFriendBtn" aria-label="친구 추가 — 이름과 전화번호로 친구 등록" title="👤+ 친구 추가 (이름·전화번호로 등록)">👤+</button>
       </div>
 
       <!-- ① 👥 친구 화면 -->
       <div class="sns-pane" id="snsPaneFriends">
-        <div class="sns-fsearch">
+        <div class="sns-fsearch" hidden>
           <input id="snsFriendSearch" type="search" autocomplete="off" enterkeyhint="search"
                  placeholder="🔍 이름 · 전화번호로 찾기" data-ph-short="🔍 이름·번호로 찾기" aria-label="이름 · 전화번호로 찾기">
         </div>
@@ -223,9 +235,8 @@
           <button type="button" class="fl-sel-del" id="flSelDel" disabled>🗑️ 선택 삭제(0)</button>
           <button type="button" class="fl-sel-cancel" id="flSelCancel">취소</button>
         </div>
-        <!-- 2026-12-16 — 친구가 있어도 목록 위에서 바로 추가 -->
-        <div class="fl-toolbar">
-          <button type="button" class="fl-tool-add" id="snsListAddBtn" title="전화번호로 친구 추가 · 1:1 톡방 바로 열기">＋ 친구 추가</button>
+        <!-- 2026-12-17 (#77300) — 친구 추가는 상단 [👤+] 아이콘 하나로 통일. 여기는 휴대폰 연락처 가져오기(지원 기기에서만 표시) -->
+        <div class="fl-toolbar" id="flToolbar" hidden>
           <button type="button" class="fl-tool-contacts" id="snsListContactsBtn" hidden>📱 연락처에서 가져오기</button>
         </div>
         <div class="fl-list" id="snsFriendList"></div>
@@ -273,6 +284,7 @@
       <div class="sns-pane sns-pane-chat" id="snsPaneChat" hidden>
         <div class="sns-room-head">
           <button type="button" class="sns-back" id="snsBackToList" title="대화방 목록으로 돌아가기">← 목록</button>
+          <span class="sns-room-ava" id="snsRoomAva" hidden aria-hidden="true"></span>
           <div class="sns-room-title-wrap"><b id="snsRoomTitle">🌏 글로벌 오픈톡</b><i id="snsRoomSub">전 세계 LLANO 친구들과 실시간 대화</i></div>
           <div class="sns-room-acts">
             <button type="button" class="sns-act" id="snsTransBtn">🌐 번역 ON</button>
@@ -367,6 +379,8 @@
         </div>
       </div>
       <div class="call-stage" id="callStage">
+        <!-- 2026-12-17 (#77324) — ➕ 초대: ⚙️ 옵션을 파고들지 않고 1탭으로 친구 초대 · 참가 링크 복사 -->
+        <button type="button" class="call-inv-btn" id="btnCallInvite" title="➕ 친구 초대 · 참가 링크 1탭 복사" aria-label="통화에 친구 초대"><span aria-hidden="true">➕</span> 초대</button>
         <!-- 자동 동시통역 자막 박스 (화면 하단) -->
         <div class="interp-overlay" id="interpOverlay">
           <div class="io-head">
@@ -472,6 +486,14 @@
       <div class="ql-row2">
         <button type="button" class="ghost sm" id="qlSave">이 기기 정보를 서버에 저장</button>
         <span class="ql-state" id="qlState"></span>
+      </div>
+    </div>
+    <div class="myava" id="myAvaBox">
+      <span class="myava-img" id="myAvaImg" aria-hidden="true">👤</span>
+      <div class="myava-txt"><b>내 얼굴 사진</b><span>친구 목록·전화 목록·대화방에 내 얼굴로 보입니다.</span></div>
+      <div class="myava-btns">
+        <button type="button" class="ava-pick-btn" id="profAvaBtn">📷 얼굴 사진 넣기</button>
+        <button type="button" class="ava-pick-del" id="profAvaDel" hidden>사진 지우기</button>
       </div>
     </div>
     <label class="fld"><span>이름(호칭)</span><input id="profNick" maxlength="12" placeholder="Alex" autocomplete="name"></label>
@@ -730,6 +752,14 @@
     </div>
 
     <div id="phPaneMe">
+      <div class="myava" id="snsMyAvaBox">
+        <span class="myava-img" id="snsMyAvaImg" aria-hidden="true">👤</span>
+        <div class="myava-txt"><b>내 얼굴 사진</b><span>친구 목록·대화방에 내 얼굴로 보입니다.</span></div>
+        <div class="myava-btns">
+          <button type="button" class="ava-pick-btn" id="snsMyAvaBtn">📷 얼굴 사진 넣기</button>
+          <button type="button" class="ava-pick-del" id="snsMyAvaDel" hidden>사진 지우기</button>
+        </div>
+      </div>
       <label class="fld"><span>내 이름</span><input id="snsMyName" placeholder="Alex Kim" maxlength="20"></label>
       <label class="fld"><span>내 전화번호</span><input id="snsMyPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16"></label>
       <div class="sns-ph-btns">
@@ -747,6 +777,14 @@
     </div>
 
     <div id="phPaneFriend" hidden>
+      <div class="myava" id="addAvaBox">
+        <span class="myava-img" id="addAvaImg" aria-hidden="true">👤</span>
+        <div class="myava-txt"><b>얼굴 사진 (선택)</b><span>목록에 이 얼굴이 보입니다 — 나중에 바꿀 수 있어요.</span></div>
+        <div class="myava-btns">
+          <button type="button" class="ava-pick-btn" id="snsFriendAvaBtn">📷 얼굴 사진 넣기</button>
+          <button type="button" class="ava-pick-del" id="snsFriendAvaDel" hidden>사진 지우기</button>
+        </div>
+      </div>
       <label class="fld"><span>친구 이름</span><input id="snsFriendName" placeholder="친구 이름" maxlength="20"></label>
       <label class="fld"><span>친구 전화번호</span><input id="snsFriendPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16"></label>
       <div class="sns-ph-btns">
@@ -1080,13 +1118,15 @@
   </div>
 </div>
 
+<!-- 🖼️ 2026-12-17 (#77288) — 얼굴 사진 고르기 (친구·내 사진 공용 숨김 입력) -->
+<input type="file" id="avaFile" accept="image/*" hidden aria-hidden="true" tabindex="-1">
 <script src="/ai/i18n27.js?v=20261216interp14" defer></script>
 <script src="/ai/i18n27_wallet.js?v=1" defer></script>
 <script src="/ai/i18n27_cam.js?v=1" defer></script>
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=2" defer></script>
-<script src="/ai/app.js?v=20261217call1" defer></script>
+<script src="/ai/app.js?v=20261217avatar1" defer></script>
 <script src="/ai/music.js?v=2" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
