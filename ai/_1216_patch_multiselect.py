@@ -402,21 +402,26 @@ NEW_BLOCK = r'''    /* ═══════════════════
       try { renderMembersBar(); renderSns(); } catch (eR) { }
       try { acctPaint(); } catch (eA) { }
       toast('🗑️ ' + t1('{n}명을 연락처에서 삭제했습니다', { n: targets.length }));
-      /* ③ 서버에도 unfriend — 하나씩 보내고, 실패해도 기기 삭제는 그대로 유지 */
+      /* ③ 서버에도 unfriend — 서버 회원 목록은 읽고-고쳐-쓰는 방식이라 동시에 보내면
+            늦게 쓴 쪽이 다른 삭제를 덮어씁니다. 그래서 앞 요청 응답을 받은 뒤 다음 요청을 보내
+            선택한 친구가 하나도 빠짐없이 지워지게 순서대로 호출합니다.
+            (서버가 안 닿거나 오프라인이어도 이 기기 삭제는 그대로 유지) */
       if (serverIds.length) {
-        var fin = 0;
+        var pChain = Promise.resolve();
         serverIds.forEach(function (fid) {
-          sharePost('/ai/sns/members', { action: 'unfriend', id: ACCT.id, friendId: fid }).then(function (j) {
-            if (j && j.ok) {
-              if (Array.isArray(j.friends)) { ACCT.friends = j.friends; acctSave(); }
-              if (j.members) shareMergeMembers(j.members);
-            }
-            fin++;
-            if (fin === serverIds.length) {
-              try { renderMembersBar(); } catch (eR2) { }
-              try { acctPaint(); } catch (eA2) { }
-            }
-          }).catch(function () { fin++; });
+          pChain = pChain.then(function () {
+            return sharePost('/ai/sns/members', { action: 'unfriend', id: ACCT.id, friendId: fid }).then(function (j) {
+              if (j && j.ok) {
+                if (Array.isArray(j.friends)) { ACCT.friends = j.friends; acctSave(); }
+                if (j.members) shareMergeMembers(j.members);
+              }
+              return new Promise(function (res) { setTimeout(res, 150); });
+            }).catch(function () { });
+          });
+        });
+        pChain.then(function () {
+          try { renderMembersBar(); } catch (eR2) { }
+          try { acctPaint(); } catch (eA2) { }
         });
       }
     }
