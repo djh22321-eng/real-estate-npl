@@ -5020,81 +5020,460 @@
        📞 누구에게 전화할까요? — 상단 📞·📹 를 누르면 먼저 대상부터 고릅니다 (지시 #70606)
          · 친구·전화번호부(이름·번호 + 📞/📹) · 대화방 · 번호 직접 걸기
        ══════════════════════════════════════════════════════════════════════ */
-    function callPicker(media) {
+    /* ══════════════════════════════════════════════════════════════════════
+       📞 누구에게 전화할까요? — 2026-12-16 (#76954 · #76961 · #76970 · #76985) 초단순
+         · 맨 위 검색창 1개: 이름·번호 어느 쪽으로도 바로 찾기 (번호를 다 넣으면 그 자리에서 걸기)
+         · ⭐ 즐겨찾기: 누르면 위로 고정(이 기기에 저장) · 🕒 최근 통화는 맨 위
+         · 사람 줄을 누르면 [📞 일반전화] [🎙️ 음성통화] [📹 화상통화] 세 버튼만 크게 뜹니다
+       ══════════════════════════════════════════════════════════════════════ */
+    var CALL_FAV_LS = 'llano.call.fav.v1';
+    function callFavRead() {
+      try { var a = JSON.parse(localStorage.getItem(CALL_FAV_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function callFavSave(a) { try { localStorage.setItem(CALL_FAV_LS, JSON.stringify((a || []).slice(0, 40))); } catch (e) { } }
+    function callFavKey(m) {
+      var ph = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
+      return String(m.id || '') || ('ph:' + ph);
+    }
+    /* ══════════════════════════════════════════════════════════════════════
+       📞 누구에게 전화할까요? — 2026-12-16 (#76954 · #76961 · #76970 · #76985 · #76996)
+         두 갈래로만 나눕니다.
+          ① [📞 1:1 전화] — 검색창 1개 · ⭐즐겨찾기(위로 고정) · 🕒최근 통화
+             · 사람 줄을 누르면 [📞 일반전화] [🎙️ 음성통화] [📹 화상통화] 세 버튼만 크게
+          ② [👥 모임방] — 여러 사람 회의. 기존 단체방 목록 + [＋ 모임방 추가](앱 안 이름 입력)
+             · 방을 고르면 [🎙️ 음성 회의] [📹 화상 회의] → 🌐 자동 동시통역이 기본 ON
+       ══════════════════════════════════════════════════════════════════════ */
+    var CALL_FAV_LS = 'llano.call.fav.v1';
+    var CALL_PICK_TAB = 'one';
+    function callFavRead() {
+      try { var a = JSON.parse(localStorage.getItem(CALL_FAV_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function callFavSave(a) { try { localStorage.setItem(CALL_FAV_LS, JSON.stringify((a || []).slice(0, 40))); } catch (e) { } }
+    function callFavKey(m) {
+      var ph = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
+      return String(m.id || '') || ('ph:' + ph);
+    }
+    /* 🌐 모임방 회의는 자동 동시통역(자동 번역)이 기본으로 켜집니다 */
+    function callAutoTranslateOn() {
+      try {
+        INTERP.on = true;
+        if (typeof interpPaint === 'function') interpPaint();
+        if (typeof interpUnlock === 'function') interpUnlock();
+        if (typeof interpLiveCheck === 'function') interpLiveCheck();
+      } catch (e) { }
+      try { if (window.LLANO_INTERP_ON) window.LLANO_INTERP_ON(); } catch (e2) { }
+    }
+    function callPresetRooms() {
+      var out = [];
+      try {
+        $$('#callPresets button').forEach(function (b) {
+          var id = b.getAttribute('data-croom') || '';
+          if (id) out.push({ id: id, name: String(b.textContent || '').trim() });
+        });
+      } catch (e) { }
+      return out;
+    }
+    function callMyRooms() {
+      var out = [];
+      try {
+        (snsRooms || []).forEach(function (r) {
+          if (!r || !r.id) return;
+          if (String(r.id).indexOf('dm-') === 0) return;              /* 1:1 톡방은 모임방이 아닙니다 */
+          out.push({ id: r.id, name: String(r.title || r.id).replace(/^💬\s*/, '') });
+        });
+      } catch (e) { }
+      return out;
+    }
+    /* 눌린 요소에서 위로 올라가며 지정한 data-속성을 찾습니다(이름·번호 글자를 눌러도 줄 전체 클릭) */
+    function pickUp(el, root, name) {
+      var t = el;
+      while (t && t !== root && t.nodeType === 1) {
+        if (t.getAttribute && t.getAttribute(name) !== null) return t;
+        t = t.parentNode;
+      }
+      return null;
+    }
+    function callPicker(media, tab) {
       var isVid = media === 'video';
-      var old = document.getElementById('callPick');
-      if (old) old.remove();
-      var rows = '';
-      var fr = (typeof snsMembers !== 'undefined' && snsMembers) ? snsMembers.slice(0, 60) : [];
-      if (fr.length) {
-        rows += '<div style="font-size:10.5px;font-weight:900;color:#0f6b4f;letter-spacing:.04em;margin:10px 0 4px">👥 친구·전화번호부</div>';
-        fr.forEach(function (m, i) {
-          var ph = (typeof phNorm === 'function') ? phNorm(m.phone || '') : '';
-          rows += '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e2efe8;border-radius:12px;margin-bottom:6px">'
-            + '<span style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;font-weight:900;color:#0c2f22">' + esc(m.name || '친구') + '</b>'
-            + '<i style="font-style:normal;font-size:11px;color:#5b7268">' + (ph ? esc(phFmt(ph)) : '번호 미등록 · 앱으로 연결') + '</i></span>'
-            + '<button type="button" data-cp="a' + i + '" style="border:0;background:#0f6b4f;color:#fff;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:900">📞</button>'
-            + '<button type="button" data-cp="v' + i + '" style="border:0;background:#eaf8f1;color:#0b4a38;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:900">📹</button>'
-            + '</div>';
-        });
-      }
-      var rms = (typeof snsRooms !== 'undefined' && snsRooms) ? snsRooms.slice(0, 8) : [];
-      if (rms.length) {
-        rows += '<div style="font-size:10.5px;font-weight:900;color:#0f6b4f;letter-spacing:.04em;margin:10px 0 4px">💬 대화방</div>';
-        rms.forEach(function (r, i) {
-          rows += '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e2efe8;border-radius:12px;margin-bottom:6px">'
-            + '<span style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;font-weight:900;color:#0c2f22">' + esc(String(r.title || r.id).slice(0, 34)) + '</b>'
-            + '<i style="font-style:normal;font-size:11px;color:#5b7268">' + esc(String(r.sub || '').slice(0, 36)) + '</i></span>'
-            + '<button type="button" data-cr="' + i + '" style="border:0;background:#0f6b4f;color:#fff;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:900">' + (isVid ? '📹' : '📞') + '</button>'
-            + '</div>';
-        });
-      }
+      var oldPick = document.getElementById('callPick');
+      if (oldPick) oldPick.remove();
+      var fr = (typeof snsMembers !== 'undefined' && snsMembers) ? snsMembers.slice(0) : [];
+      var favs = callFavRead();
+      var CALLL = (typeof CALLLOG !== 'undefined' && CALLLOG) ? CALLLOG : [];
+      var TAB = (tab === 'room') ? 'room' : 'one';
+
       var box = document.createElement('div');
       box.id = 'callPick';
-      box.style.cssText = 'position:fixed;inset:0;z-index:2147483002;background:rgba(8,20,14,.58);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit';
-      box.innerHTML = '<div style="width:100%;max-width:460px;max-height:86vh;display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:14px 14px 10px;box-shadow:0 24px 60px -24px rgba(0,0,0,.5)">'
-        + '<b style="display:block;font-size:15.5px;font-weight:900;color:#0b4a38">' + (isVid ? '📹' : '📞') + ' 누구에게 전화할까요?</b>'
-        + '<i style="display:block;font-style:normal;font-size:11.5px;color:#5b7268;margin:2px 0 8px">' + (isVid ? '화상 통화' : '음성 통화') + '할 상대를 고르면 바로 연결됩니다.</i>'
-        + '<div style="display:flex;gap:6px;margin-bottom:8px">'
-        + '<input id="cpNum" placeholder="번호 직접 걸기 (예: 010-1234-5678)" style="flex:1;height:36px;border:1.5px solid #cfe3d9;border-radius:99px;padding:0 12px;font-size:12.5px;font-family:inherit">'
-        + '<button type="button" id="cpDial" style="border:0;background:#FEE500;color:#191919;border-radius:99px;padding:0 14px;font-size:12.5px;font-weight:900">전화</button>'
-        + '</div>'
-        + '<div style="overflow-y:auto;flex:1;min-height:0">' + (rows || '<div style="font-size:12px;color:#5b7268;padding:14px 2px">친구가 없습니다 — [＋ 번호 추가]로 번호를 넣어 보세요.</div>') + '</div>'
-        + '<button type="button" id="cpClose" style="margin-top:8px;border:1px solid #cbd8d1;background:#fff;color:#33475b;border-radius:99px;padding:9px;font-size:12.5px;font-weight:800">닫기</button>'
-        + '</div>';
+      box.className = 'cp2-scrim';
+      box.innerHTML =
+        '<div class="cp2-card" role="dialog" aria-modal="true" aria-label="' + esc(t1('전화 · 모임방')) + '">' +
+          '<div class="cp2-head"><b>' + (isVid ? '📹' : '📞') + ' ' + esc(t1('전화 걸기')) + '</b>' +
+            '<button type="button" class="cp2-x" id="cp2X" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
+          '<div class="cp2-tabs" id="cp2Tabs">' +
+            '<button type="button" class="cp2-tab" data-tab="one">📞 ' + esc(t1('1:1 전화')) + '</button>' +
+            '<button type="button" class="cp2-tab" data-tab="room">👥 ' + esc(t1('모임방')) + '</button>' +
+          '</div>' +
+          '<div class="cp2-search" id="cp2SearchWrap"><span aria-hidden="true">🔍</span>' +
+            '<input id="cp2Q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(t1('이름 또는 번호')) + '" aria-label="' + esc(t1('이름 또는 번호로 찾기')) + '">' +
+            '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button></div>' +
+          '<div class="cp2-body" id="cp2Body"></div>' +
+          '<div class="cp2-choose" id="cp2Choose" hidden>' +
+            '<div class="cp2c-who"><b id="cp2cName">—</b><i id="cp2cNum"></i></div>' +
+            '<em class="cp2c-note" id="cp2cNote" hidden>📱 ' + esc(t1('앱 미가입 — 일반전화는 바로 걸립니다')) + '</em>' +
+            '<button type="button" class="cp2c-b cp2k-tel" data-choose="tel"><span aria-hidden="true">📞</span><em class="cp2c-tx"></em></button>' +
+            '<button type="button" class="cp2c-b cp2k-voice" data-choose="voice"><span aria-hidden="true">🎙️</span><em class="cp2c-tx"></em></button>' +
+            '<button type="button" class="cp2c-b cp2k-video" data-choose="video"><span aria-hidden="true">📹</span><em class="cp2c-tx"></em></button>' +
+            '<button type="button" class="cp2c-back" id="cp2Back">← ' + esc(t1('목록으로')) + '</button>' +
+          '</div>' +
+          '<div class="cp2-guide" id="cp2Guide" hidden>' +
+            '<b>😊 ' + esc(t1('앱 미가입 상태')) + '</b>' +
+            '<p id="cp2GuideTx">' + esc(t1('음성·화상 통화는 라노원에 가입해야 됩니다. 지금은 일반전화로 바로 걸 수 있어요.')) + '</p>' +
+            '<button type="button" class="cp2c-b cp2k-tel" id="cp2GuideTel"><span aria-hidden="true">📞</span><em>' + esc(t1('일반전화 바로 걸기')) + '</em></button>' +
+            '<button type="button" class="cp2c-b cp2k-inv" id="cp2GuideInv"><span aria-hidden="true">🔗</span><em>' + esc(t1('초대 링크 보내기')) + '</em></button>' +
+            '<button type="button" class="cp2c-back" id="cp2GuideBack">← ' + esc(t1('목록으로')) + '</button>' +
+          '</div>' +
+          '<div class="cp2-foot"><button type="button" id="cp2Close">' + esc(t1('닫기')) + '</button></div>' +
+        '</div>';
       document.body.appendChild(box);
-      var close = function () { box.remove(); };
+
+      var body = box.querySelector('#cp2Body');
+      var qEl = box.querySelector('#cp2Q');
+      var choose = box.querySelector('#cp2Choose');
+      var foot = box.querySelector('.cp2-foot');
+      var searchWrap = box.querySelector('#cp2SearchWrap');
+      var tabs = box.querySelector('#cp2Tabs');
+      var close = function () { try { box.remove(); } catch (e) { } };
       box.addEventListener('click', function (ev) { if (ev.target === box) close(); });
-      document.getElementById('cpClose').addEventListener('click', close);
-      document.getElementById('cpDial').addEventListener('click', function () {
-        var ph = String((document.getElementById('cpNum') || {}).value || '').replace(/[^0-9]/g, '');
-        if (!ph) { toast('전화할 번호를 넣어 주세요'); return; }
+      box.querySelector('#cp2X').addEventListener('click', close);
+      box.querySelector('#cp2Close').addEventListener('click', close);
+      box.querySelector('#cp2Back').addEventListener('click', function () { showList(); });
+
+      function digits(v) { return String(v || '').replace(/[^0-9]/g, ''); }
+      function phoneOf(m) { return (typeof phNorm === 'function') ? (phNorm(m.phone || '') || digits(m.phone || '')) : digits(m.phone || ''); }
+      function phoneDisp(ph) { return ph ? ((typeof phFmt === 'function') ? phFmt(ph) : ph) : ''; }
+
+      var cur = null;
+
+      function paintTabs() {
+        tabs.querySelectorAll('[data-tab]').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-tab') === TAB);
+          b.setAttribute('aria-selected', b.getAttribute('data-tab') === TAB ? 'true' : 'false');
+        });
+        searchWrap.hidden = (TAB !== 'one');
+      }
+      function showList() {
+        var g0 = box.querySelector('#cp2Guide');
+        if (g0) g0.hidden = true;
+        choose.hidden = true; body.hidden = false;
+        tabs.hidden = false; searchWrap.hidden = (TAB !== 'one'); foot.hidden = false;
+        cur = null;
+        paintTabs();
+        if (TAB === 'one') { try { qEl.focus(); } catch (e) { } }
+      }
+      function showChoose(m) {
+        cur = m;
+        var isRoom = !!m.isRoom;
+        var ph = isRoom ? '' : phoneOf(m);
+        box.querySelector('#cp2cName').textContent = m.name || t1('친구');
+        box.querySelector('#cp2cNum').textContent = isRoom ? t1('여러 사람 모임방 · 자동 번역 ON')
+          : (ph ? phoneDisp(ph) : t1('번호 없음'));
+        var bTel = choose.querySelector('[data-choose="tel"]');
+        var bVo = choose.querySelector('[data-choose="voice"]');
+        var bVi = choose.querySelector('[data-choose="video"]');
+        if (bTel) { bTel.hidden = isRoom || !ph; bTel.querySelector('.cp2c-tx').textContent = t1('일반전화'); }
+        if (bVo) bVo.querySelector('.cp2c-tx').textContent = isRoom ? t1('음성 회의') : t1('음성통화');
+        if (bVi) bVi.querySelector('.cp2c-tx').textContent = isRoom ? t1('화상 회의') : t1('화상통화');
+        var guide = box.querySelector('#cp2Guide');
+        if (guide) guide.hidden = true;
+        var note = box.querySelector('#cp2cNote');
+        if (note) note.hidden = isRoom || !!(m.id && String(m.id).indexOf('loc-') !== 0);
+        choose.hidden = false; body.hidden = true; tabs.hidden = true;
+        searchWrap.hidden = true; foot.hidden = true;
+      }
+      /* 😊 비회원 — 음성·화상을 눌렀을 때만: 일반전화 바로 / 초대 링크 */
+      function callIsMember(m) {
+        if (!m) return false;
+        var id = String(m.id || '');
+        if (!id) return false;
+        return id.indexOf('loc-') !== 0 && id.indexOf('me-') !== 0;
+      }
+      function showJoinGuide(m) {
+        var g = box.querySelector('#cp2Guide');
+        if (!g) return;
+        cur = m;
+        var telB = g.querySelector('#cp2GuideTel');
+        if (telB) telB.hidden = !phoneOf(m);
+        choose.hidden = true; g.hidden = false; body.hidden = true; tabs.hidden = true;
+        searchWrap.hidden = true; foot.hidden = true;
+      }
+      function friendInviteUrl(m) {
+        var nick = (S && S.profile && S.profile.nick) ? S.profile.nick : '라노원';
+        var rm = 'dm-' + (m && m.id ? m.id : '');
+        return location.origin + '/ai/?invite=' + encodeURIComponent(nick) +
+          '&room=' + encodeURIComponent(rm) + '&install=1';
+      }
+      function sendFriendInvite(m) {
+        var u = friendInviteUrl(m);
+        var ph = phoneOf(m);
+        if (ph) {
+          var txt = '[' + ((S && S.profile && S.profile.nick) || '라노원') + '] 라노원에서 통화해요! 아래 링크를 누르면 설치 없이 바로 연결됩니다 👉 ' + u;
+          var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          try {
+            location.href = 'sms:' + ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(txt);
+            toast('💬 ' + t1('초대 문자를 준비했습니다'));
+            return;
+          } catch (e) { }
+        }
+        try {
+          navigator.clipboard.writeText(u).then(function () { toast('🔗 ' + t1('초대 링크를 복사했습니다')); },
+            function () { toast('🔗 ' + u); });
+        } catch (e2) { toast('🔗 ' + u); }
+      }
+
+      function callTel(m) {
+        var ph = phoneOf(m);
         close();
-        try { callLogTel('', ph, ph); } catch (e) { }
+        if (!ph) { toast(t1('번호가 없습니다 — [＋ 친구 추가]로 번호를 넣어 주세요')); return; }
+        try { telDial(m.name || '', phoneDisp(ph), ph); } catch (e) { try { location.href = 'tel:' + ph; } catch (e2) { } }
+      }
+      function callVoice(m) {
+        close();
+        try { openMemberDm(m, false); } catch (e) { }
+        try { startVoiceCall('dm-' + m.id, m.name, m.phone || ''); } catch (e2) { }
+      }
+      function callVideo(m) {
+        close();
+        try { openMemberDm(m, false); } catch (e) { }
+        try { startVideoCall('dm-' + m.id, m.name, m.phone || ''); } catch (e2) { }
+      }
+      /* 👥 모임방 — 누르면 바로 자동 번역이 켜진 회의 통화 */
+      function callRoom(rm, media) {
+        close();
+        callAutoTranslateOn();
+        try {
+          if (media === 'video') startVideoCall(rm.id, rm.name, '');
+          else startVoiceCall(rm.id, rm.name, '');
+        } catch (e) { try { startCallWithRoom(rm.id, rm.name, ''); } catch (e2) { } }
+        toast('🌐 ' + t1('자동 번역 ON — {who} 모임방', { who: rm.name || '' }));
+        setTimeout(function () { try { callAutoTranslateOn(); } catch (e3) { } }, 1200);
+      }
+
+      function rowHtml(m) {
+        var ph = phoneOf(m);
+        var disp = ph ? phoneDisp(ph) : t1('번호 없음');
+        return '<div class="cp2-row" data-m="' + esc(String(m.id)) + '">' +
+          '<button type="button" class="cp2-star" data-fav="' + esc(callFavKey(m)) + '" aria-label="' + esc(t1('즐겨찾기')) + '" aria-pressed="false">⭐</button>' +
+          '<button type="button" class="cp2-main" data-open="' + esc(String(m.id)) + '">' +
+            '<span class="cp2-who"><b>' + esc(m.name || t1('친구')) + '</b><i>' + esc(disp) + '</i></span>' +
+            '<i class="cp2-go" aria-hidden="true">▸</i>' +
+          '</button></div>';
+      }
+
+      /* ① 1:1 전화 목록 */
+      function renderOne() {
+        var q = String(qEl.value || '').trim();
+        var qd = digits(q);
+        var ql = q.toLowerCase();
+        var list = fr.filter(function (m) {
+          if (!q) return true;
+          if (ql && String(m.name || '').toLowerCase().indexOf(ql) >= 0) return true;
+          var pd = digits(m.phone || '');
+          return !!(qd && pd && pd.indexOf(qd) >= 0);
+        });
+        var isFav = function (m) { return favs.indexOf(callFavKey(m)) >= 0; };
+        list.sort(function (a, b) {
+          var fa = isFav(a) ? 0 : 1, fb = isFav(b) ? 0 : 1;
+          if (fa !== fb) return fa - fb;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+        });
+        var html = '';
+
+        if (!q && CALLL.length) {
+          html += '<div class="cp2-h">🕒 ' + esc(t1('최근 통화')) + '</div>';
+          CALLL.slice(0, 4).forEach(function (r, i) {
+            var phR = digits(r.phone || '');
+            html += '<div class="cp2-row" data-rec="' + i + '">' +
+              '<button type="button" class="cp2-main" data-redial="' + i + '">' +
+                '<span class="cp2-who"><b>' + esc(r.name || (phR ? phoneDisp(phR) : t1('알 수 없는 번호'))) + '</b>' +
+                '<i>' + esc(callLogKindLabel(r) + ' · ' + callLogWhen(r.at)) + '</i></span>' +
+                '<i class="cp2-go" aria-hidden="true">' + callLogKindIcon(r) + '</i>' +
+              '</button></div>';
+          });
+        }
+        var direct = (qd.length >= 9 && qd.length <= 11) ? qd : '';
+        if (direct) {
+          html += '<div class="cp2-dial"><b>' + esc(phoneDisp(direct) || direct) + '</b>' +
+            '<button type="button" data-dial="' + esc(direct) + '">📞 ' + esc(t1('바로 걸기')) + '</button></div>';
+        }
+        var favCount = list.filter(isFav).length;
+        if (favCount) html += '<div class="cp2-h">⭐ ' + esc(t1('즐겨찾기')) + '</div>';
+        list.forEach(function (m) { if (isFav(m)) html += rowHtml(m).replace('class="cp2-row"', 'class="cp2-row fav"'); });
+        if (favCount && list.length > favCount) html += '<div class="cp2-h">👥 ' + esc(t1('친구')) + '</div>';
+        list.forEach(function (m) { if (!isFav(m)) html += rowHtml(m); });
+        if (!list.length) {
+          html += '<div class="cp2-empty">' + esc(q ? t1('찾는 사람이 없습니다') : t1('친구가 없습니다 — [＋ 친구 추가]로 번호를 넣어 보세요')) + '</div>';
+        }
+        body.innerHTML = html;
+        fr.forEach(function (m) {
+          if (!isFav(m)) return;
+          var st = body.querySelector('.cp2-star[data-fav="' + callFavKey(m).replace(/"/g, '') + '"]');
+          if (st) { st.classList.add('on'); st.setAttribute('aria-pressed', 'true'); }
+        });
+      }
+
+      /* ② 👥 모임방 목록 */
+      function roomList() {
+        var mine = callMyRooms();
+        var pre = callPresetRooms();
+        var out = [];
+        mine.forEach(function (r) { out.push({ id: r.id, name: r.name, mine: true }); });
+        pre.forEach(function (r) { out.push({ id: r.id, name: r.name, mine: false }); });
+        return out;
+      }
+      function renderRooms() {
+        var rooms = roomList();
+        var html = '';
+        html += '<button type="button" class="cp2-addroom" id="cp2AddRoom">＋ ' + esc(t1('모임방 추가')) + '</button>';
+        html += '<div class="cp2-newrow" id="cp2NewRow" hidden>' +
+          '<input id="cp2NewName" type="text" maxlength="24" autocomplete="off" placeholder="' + esc(t1('모임방 이름 (예: 우리 가족 회의)')) + '" aria-label="' + esc(t1('모임방 이름')) + '">' +
+          '<button type="button" class="n-ok" id="cp2NewOk">' + esc(t1('만들기')) + '</button>' +
+          '<button type="button" class="n-no" id="cp2NewNo" aria-label="' + esc(t1('취소')) + '">✕</button>' +
+          '</div>';
+        html += '<div class="cp2-h">👥 ' + esc(t1('내 모임방')) + ' (' + rooms.filter(function (r) { return r.mine; }).length + ')</div>';
+        var mineHtml = '', preHtml = '';
+        rooms.forEach(function (rm, i) {
+          var row = '<div class="cp2-row room" data-roomrow="' + i + '">' +
+            '<span class="cp2-ava" aria-hidden="true">👥</span>' +
+            '<button type="button" class="cp2-main" data-roompick="' + i + '">' +
+              '<span class="cp2-who"><b>' + esc(rm.name) + '</b></span>' +
+              '<span class="cp2-badge-auto">🌐 ' + esc(t1('자동 번역 ON')) + '</span>' +
+            '</button></div>';
+          if (rm.mine) mineHtml += row; else preHtml += row;
+        });
+        html += mineHtml || ('<div class="cp2-empty">' + esc(t1('아직 모임방이 없습니다 — [＋ 모임방 추가]로 만드세요')) + '</div>');
+        if (preHtml) {
+          html += '<div class="cp2-h">🌐 ' + esc(t1('공용 모임방')) + '</div>' + preHtml;
+        }
+        body.innerHTML = html;
+        var addBtn = body.querySelector('#cp2AddRoom');
+        if (addBtn) addBtn.addEventListener('click', function () {
+          var row = body.querySelector('#cp2NewRow');
+          if (row) { row.hidden = false; try { body.querySelector('#cp2NewName').focus(); } catch (e) { } }
+        });
+        var okBtn = body.querySelector('#cp2NewOk');
+        var noBtn = body.querySelector('#cp2NewNo');
+        if (noBtn) noBtn.addEventListener('click', function () { body.querySelector('#cp2NewRow').hidden = true; });
+        if (okBtn) okBtn.addEventListener('click', function () {
+          var inp = body.querySelector('#cp2NewName');
+          var nm = String((inp && inp.value) || '').trim();
+          if (!nm) { toast(t1('모임방 이름을 넣어 주세요')); try { inp.focus(); } catch (e) { } return; }
+          var id = 'room-' + Date.now().toString(36);
+          try {
+            snsRooms.push({ id: id, title: '👥 ' + nm, sub: '내 모임방 · 자동 번역 회의', msgs: [{ who: 'LLANO', me: false, text: '모임방이 열렸어요! 📹 화상 회의로 들어오면 27개국 자동 통역이 켜집니다.', at: '방금' }] });
+            try { saveSns(); } catch (eS) { }
+            try { sharePost('/ai/sns/rooms', { action: 'create', id: id, title: '👥 ' + nm, sub: '내 모임방 · 자동 번역 회의', owner: shareMyName() }); } catch (eP) { }
+          } catch (e0) { }
+          toast('👥 ' + nm + ' ' + t1('모임방을 만들었습니다'));
+          renderRooms();
+        });
+      }
+
+      function render() {
+        var g1 = box.querySelector('#cp2Guide');
+        if (g1) g1.hidden = true;
+        paintTabs();
+        if (TAB === 'room') renderRooms(); else renderOne();
+      }
+
+      qEl.addEventListener('input', function () {
+        box.querySelector('#cp2Clr').hidden = !qEl.value;
+        renderOne();
       });
-      box.addEventListener('click', function (ev) {
+      box.querySelector('#cp2Clr').addEventListener('click', function () {
+        qEl.value = ''; box.querySelector('#cp2Clr').hidden = true; qEl.focus(); renderOne();
+      });
+      tabs.addEventListener('click', function (ev) {
         var t = ev.target;
-        if (!t || !t.getAttribute) return;
-        var cp = t.getAttribute('data-cp'), cr = t.getAttribute('data-cr');
-        if (cp) {
-          var idx = Number(cp.slice(1)), m = fr[idx];
-          if (!m) return;
-          close();
-          try { openMemberDm(m); } catch (e0) { }
-          if (cp.charAt(0) === 'v') startVideoCall('dm-' + m.id, m.name, m.phone || '');
-          else startVoiceCall('dm-' + m.id, m.name, m.phone || '');
+        while (t && t !== tabs && !t.getAttribute) t = t.parentNode;
+        var tb = t && t.getAttribute ? t.getAttribute('data-tab') : '';
+        if (!tb || tb === TAB) return;
+        TAB = tb; render();
+      });
+
+      body.addEventListener('click', function (ev) {
+        var hitFav = pickUp(ev.target, body, 'data-fav');
+        var hitOpen = pickUp(ev.target, body, 'data-open');
+        var hitRoom = pickUp(ev.target, body, 'data-roompick');
+        var hitRedial = pickUp(ev.target, body, 'data-redial');
+        var hitDial = pickUp(ev.target, body, 'data-dial');
+        var t = hitFav || hitOpen || hitRoom || hitRedial || hitDial;
+        if (!t) return;
+
+        var favKey = hitFav ? hitFav.getAttribute('data-fav') : '';
+        if (favKey) {
+          var idx = favs.indexOf(favKey);
+          if (idx >= 0) favs.splice(idx, 1); else favs.unshift(favKey);
+          callFavSave(favs);
+          renderOne();
           return;
         }
-        if (cr) {
-          var r = rms[Number(cr)];
-          if (!r) return;
+        var openId = hitOpen ? hitOpen.getAttribute('data-open') : '';
+        if (openId) {
+          var mm = fr.filter(function (x) { return String(x.id) === String(openId); })[0];
+          if (mm) showChoose(mm);
+          return;
+        }
+        var rp = hitRoom ? hitRoom.getAttribute('data-roompick') : '';
+        if (rp !== null && rp !== undefined && rp !== '') {
+          var rm = roomList()[Number(rp)];
+          if (rm) showChoose({ id: rm.id, name: rm.name, isRoom: true });
+          return;
+        }
+        var rd = hitRedial ? hitRedial.getAttribute('data-redial') : '';
+        if (rd !== null && rd !== undefined && rd !== '') {
+          var rr = CALLL[Number(rd)];
+          if (!rr) return;
           close();
-          var nm = String(r.title || '').replace(/^[^\w가-힣]+/, '').replace(/\s*·.*$/, '');
-          if (isVid) startVideoCall(r.id, nm, '');
-          else startVoiceCall(r.id, nm, '');
+          try { callLogRedial(rr); } catch (e5) { }
+          return;
+        }
+        var num = hitDial ? hitDial.getAttribute('data-dial') : '';
+        if (num) {
+          close();
+          try { telDial('', phoneDisp(num) || num, num); } catch (e3) { try { location.href = 'tel:' + num; } catch (e4) { } }
         }
       });
+
+      var guideEl = box.querySelector('#cp2Guide');
+      if (guideEl) {
+        guideEl.querySelector('#cp2GuideBack').addEventListener('click', function () { showList(); });
+        guideEl.querySelector('#cp2GuideTel').addEventListener('click', function () {
+          var m = cur;
+          if (!m) return;
+          callTel(m);
+        });
+        guideEl.querySelector('#cp2GuideInv').addEventListener('click', function () {
+          if (cur) sendFriendInvite(cur);
+        });
+      }
+      choose.addEventListener('click', function (ev) {
+        var tB = pickUp(ev.target, choose, 'data-choose');
+        var what = tB ? tB.getAttribute('data-choose') : '';
+        if (!what || !cur) return;
+        if (cur.isRoom) {
+          if (what === 'voice') callRoom(cur, 'audio');
+          else if (what === 'video') callRoom(cur, 'video');
+          return;
+        }
+        if (what === 'tel') callTel(cur);
+        else if (what === 'voice') { if (!callIsMember(cur)) showJoinGuide(cur); else callVoice(cur); }
+        else if (what === 'video') { if (!callIsMember(cur)) showJoinGuide(cur); else callVideo(cur); }
+      });
+
+      render();
+      if (TAB === 'one') { try { qEl.focus(); } catch (eF) { } }
     }
+
     function openFriendList() {
       closeSheets();
       /* 2026-12-16 — 별도 창 대신 SNS 톡의 [👥 친구] 화면으로 바로 갑니다 */
@@ -7462,9 +7841,43 @@
       if (box) { box.hidden = true; box.className = 'call-dir-fx'; }
     }
 
+    /* ══════════════════════════════════════════════════════════════════════
+       ⚙️ 통화 옵션 (2026-12-16 · #76954) — 방 고르기 · 동시통역 · 초대 · 알림 모드를
+         한 겹 안에 접어 두고, 기본 화면은 큰 영상 + 하단 버튼만 보이게 합니다.
+       ══════════════════════════════════════════════════════════════════════ */
+    function callOptsPaint() {
+      var p = $('#callOpts'), b = $('#btnCallOpts');
+      var open = !!(p && !p.hidden);
+      if (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.classList.toggle('open', open); }
+      var m = '';
+      try { m = (window.LLANO_SND && window.LLANO_SND.mode) ? window.LLANO_SND.mode() : ''; } catch (eS0) { }
+      $$('#callOptSnd [data-call-snd]').forEach(function (x) {
+        var on = x.getAttribute('data-call-snd') === m;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function callOptsToggle(force) {
+      var p = $('#callOpts');
+      if (!p) return;
+      p.hidden = (typeof force === 'boolean') ? !force : !p.hidden;
+      callOptsPaint();
+      if (!p.hidden) { try { if (L18) L18.apply(p); } catch (eL) { } }
+    }
+    try {
+      document.addEventListener('llano-snd-mode', function () { try { callOptsPaint(); } catch (e) { } });
+    } catch (eSD) { }
+
     var pendingCallRoom = '', pendingCallName = '', pendingCallPhone = '';
     function switchMode(mode) {
       if (mode !== 'sns' && snsSelMode) { try { snsSelExit(); } catch (eSel1) { } }
+      /* 2026-12-16 (#76932) — 통화 화면에서만 상단을 슬림하게 (AI 비서·SNS 톡 화면은 그대로) */
+      try {
+        document.body.classList.toggle('call-mode', mode === 'call');
+        var _op = $('#callOpts');
+        if (_op) _op.hidden = true;
+        if (typeof callOptsPaint === 'function') callOptsPaint();
+      } catch (eCM) { }
       $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
       var comp = document.querySelector('.composer-wrap');
       if (mode === 'call') {
@@ -7477,6 +7890,15 @@
         var pp = pendingCallPhone || '';
         pendingCallRoom = ''; pendingCallName = ''; pendingCallPhone = '';
         joinInlineCall(pk, pn, pp);
+        /* 👥 모임방(여러 사람) 회의는 들어가자마자 자동 번역이 켜져 있게 */
+        try {
+          var _n = 0;
+          try { _n = Number(remotePeerCount || 0); } catch (eN0) { }
+          if (String(pk || '').indexOf('room-') === 0 || _n > 1) {
+            callAutoTranslateOn();
+            setTimeout(function () { try { callAutoTranslateOn(); } catch (eAT) { } }, 900);
+          }
+        } catch (eAT0) { }
         return;
       }
       if (NETCALL.on) cnStop(false);
@@ -7495,8 +7917,37 @@
         if ($('#snsView')) $('#snsView').hidden = true;
       }
     }
+    if ($('#btnCallOpts')) $('#btnCallOpts').addEventListener('click', function () { callOptsToggle(); });
+    if ($('#btnInterpQuick')) $('#btnInterpQuick').addEventListener('click', function () {
+      /* 같은 동작을 한 곳에서 — 기존 통역 버튼을 그대로 눌러 줍니다 */
+      var b = $('#btnInterp');
+      if (b) { b.click(); return; }
+      try { INTERP.on = !INTERP.on; interpPaint(); } catch (eIQ) { }
+    });
+    if ($('#btnCallRooms')) $('#btnCallRooms').addEventListener('click', function () {
+      try { callOptsToggle(false); } catch (eCR0) { }
+      try { callPicker('video', 'room'); } catch (eCR) { }
+    });
+    if ($('#callOptSnd')) $('#callOptSnd').addEventListener('click', function (ev) {
+      var ts = (function (el, root) {
+        var t = el;
+        while (t && t !== root && t.nodeType === 1) {
+          if (t.getAttribute && t.getAttribute('data-call-snd') !== null) return t;
+          t = t.parentNode;
+        }
+        return null;
+      })(ev.target, this);
+      var m = ts ? ts.getAttribute('data-call-snd') : '';
+      if (!m) return;
+      try { if (window.LLANO_SND) window.LLANO_SND.setMode(m); } catch (eSM) { }
+      callOptsPaint();
+    });
     $$('#callPresets button').forEach(function (b) {
-      b.addEventListener('click', function () { joinInlineCall(b.getAttribute('data-croom')); });
+      b.addEventListener('click', function () {
+        joinInlineCall(b.getAttribute('data-croom'));
+        /* 방을 고르면 옵션 패널은 접어 영상을 다시 넓게 */
+        try { callOptsToggle(false); } catch (eCP) { }
+      });
     });
     function copyCallLink() {
       var rk = NETCALL.room || 'atomy-global';
@@ -7821,6 +8272,16 @@
       var gb = $('#interpG');
       if (gb) gb.title = INTERP.gv ? t1('통역 음성 성별 고정 — 같은 버튼을 다시 누르면 자동으로 돌아갑니다')
         : t1('통역 음성 성별 자동 — 내 정보의 성별을 따르고, 상대가 말하면 상대 성별로 읽어 줍니다');
+      /* #77038 — 통화 화면 상단 🌐 통역 ON/OFF 토글도 같은 상태로 */
+      var qb = $('#btnInterpQuick');
+      if (qb) {
+        qb.classList.toggle('on', !!INTERP.on);
+        qb.classList.toggle('off', !INTERP.on);
+        qb.setAttribute('aria-pressed', INTERP.on ? 'true' : 'false');
+        var qs = qb.querySelector('span');
+        if (qs) qs.textContent = INTERP.on ? t1('통역 ON') : t1('통역 OFF');
+        qb.title = INTERP.on ? t1('자동 동시통역을 끄려면 누르세요') : t1('자동 동시통역을 켜려면 누르세요');
+      }
       var ov = $('#interpOverlay');
       if (ov) ov.classList.toggle('off', !INTERP.on);
       var st = $('#ioState');

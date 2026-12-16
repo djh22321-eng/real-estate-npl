@@ -3144,3 +3144,231 @@ body[data-theme="dark"] .snd-pill.on{background:#17a377;border-color:#17a377;col
 .ring-mode{height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);
   background:rgba(255,255,255,.10);color:#e8fff6;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap}
 .ring-mode.on{background:#7df3c4;border-color:#7df3c4;color:#04231a}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   📹 2026-12-16 (#76932 · #76954 · #76985) — 화상·전화 화면 구도
+     · 통화 중(body.call-mode)에만 적용 — AI 비서 / SNS 톡 화면은 그대로입니다.
+     · 상단(헤더·3탭·통화 줄)을 슬림하게, 실제 영상은 화면 높이의 58~65% 이상으로 넓게.
+     · 방 고르기·동시통역·초대·알림 모드는 [⚙️ 통화 옵션 ▾] 한 겹 안에 있습니다.
+   ══════════════════════════════════════════════════════════════════════ */
+body.call-mode .call-view{position:relative;overflow:hidden}
+
+/* 통화 중에는 알림 모드 바를 접습니다(벨이 울릴 때는 벨 화면 안에 🔊/📳/🔇 가 있습니다) */
+body.call-mode .snd-bar{display:none!important}
+
+/* 헤더·3탭 세로 여백 슬림 */
+body.call-mode .topbar{padding:calc(4px + var(--safe-t)) 10px 4px;gap:6px;min-height:0}
+body.call-mode .topbar .tb-mark{width:26px;height:26px}
+body.call-mode .topbar .tb-word{height:15px}
+body.call-mode .topbar .tb-talk{font-size:11.5px}
+body.call-mode .topbar .icon-btn{width:32px;height:32px;border-radius:10px}
+body.call-mode .topbar .call-chip.ico,body.call-mode .topbar .call-chip.vcall.ico{width:32px;height:32px;min-width:32px}
+body.call-mode .topbar .call-chip.ico svg{width:17px;height:17px}
+body.call-mode .mode-tabs{padding:4px 8px;gap:5px}
+body.call-mode .mode-tabs button{height:29px;font-size:11.5px}
+
+/* 통화 상단 — 제목 + 걸고/받은 표시 + [⚙️ 통화 옵션] 한 줄 */
+.call-top{position:relative;z-index:12;flex-shrink:0}
+body.call-mode .call-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:5px 8px;min-height:0}
+body.call-mode .call-title{order:0;flex:1 1 auto;min-width:0;font-size:12.5px;padding:0 2px;font-weight:900;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+body.call-mode .call-dir-fx{order:1;flex:0 0 auto;width:auto;max-width:56%;padding:3px 8px;gap:6px;border-radius:999px}
+body.call-mode .call-dir-fx .cdf-txt{flex-direction:row;align-items:baseline;gap:5px}
+body.call-mode .call-dir-fx .cdf-txt b{font-size:11.5px;max-width:110px}
+body.call-mode .call-dir-fx .cdf-time{font-size:11px}
+body.call-mode .call-dir-fx .cdf-badge{font-size:10px;padding:2px 7px}
+.call-opt-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;
+  border:1.5px solid #bfe3d3;background:#eaf8f1;color:#0b4a38;font-size:11.5px;font-weight:900;white-space:nowrap}
+.call-opt-btn:hover{background:#ddf3e8}
+.call-opt-btn.open{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+.call-opt-btn .co-caret{font-style:normal;font-size:9px;line-height:1;transition:transform .15s}
+.call-opt-btn.open .co-caret{transform:rotate(180deg)}
+
+/* ⚙️ 통화 옵션 패널 — 영상 위로 겹쳐 펼쳐집니다(영상 크기 그대로) */
+.call-opts{position:absolute;left:0;right:0;top:100%;z-index:30;display:flex;flex-direction:column;gap:6px;
+  padding:7px 8px 9px;background:#f4faf7;border-bottom:1px solid #cfe3d9;
+  box-shadow:0 18px 32px -20px rgba(6,38,28,.75);max-height:min(68vh,540px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.call-opts[hidden]{display:none!important}
+.call-opts .call-acts{flex-wrap:wrap;gap:5px}
+.call-opts .call-acts .sns-act{height:30px;padding:0 10px;font-size:11.5px;display:inline-flex;align-items:center;flex:0 0 auto}
+.call-opts .call-acts .sns-net{margin-left:0;font-size:10.5px;padding:3px 8px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-opts .call-presets{display:flex!important;flex-wrap:wrap!important;gap:5px!important;overflow:visible!important;min-width:0!important;width:100%;max-width:100%!important}
+.call-opts .call-presets button{padding:5px 10px;font-size:11.5px}
+.call-opts .interp-bar{padding:6px;border-radius:12px;border:1px solid rgba(15,107,79,.14);gap:5px}
+.call-opts .interp-bar .sns-act{font-size:11.5px;padding:5px 9px}
+.call-opts .interp-form{min-width:140px;flex:1 1 140px!important}
+.call-opts .interp-bar>*{max-width:100%}
+.call-opts .call-invite{margin:0}
+.call-opt-snd{display:flex;gap:5px}
+.call-opt-snd .co-snd{flex:1;height:30px;border-radius:10px;border:1.5px solid #cfe3d9;background:#ffffff;
+  color:#0b4a38;font-size:11.5px;font-weight:800}
+.call-opt-snd .co-snd.on{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+
+/* 영상 무대 — 남는 높이를 전부 영상에 */
+body.call-mode .call-stage{flex:1 1 auto;min-height:0}
+body.call-mode .video-grid{padding:0;gap:0}
+body.call-mode .call-controls{padding:6px 10px calc(6px + var(--safe-b));gap:8px}
+body.call-mode .c-ctrl{padding:5px 10px;border-radius:11px;gap:2px}
+body.call-mode .c-ctrl span{font-size:10px;font-weight:800}
+body.call-mode .interp-overlay{bottom:58px;left:6px;right:6px;max-height:40%}
+body.call-mode .video-grid[data-layout="solo"] .video-box.remote{top:8px;right:8px;width:min(190px,44vw)}
+body.call-mode .video-grid[data-layout="one-to-one"] .video-box.local{width:104px;height:138px;top:8px;right:8px;border-radius:12px}
+
+@media (max-width:640px){
+  body.call-mode .topbar{padding:calc(3px + var(--safe-t)) 8px 3px}
+  body.call-mode .topbar .tb-mark{width:24px;height:24px}
+  body.call-mode .topbar .tb-talk{display:none}
+  body.call-mode .mode-tabs button{height:28px;font-size:11px}
+  body.call-mode .call-title{font-size:12px}
+  body.call-mode .call-dir-fx{max-width:50%;padding:3px 6px;gap:5px}
+  body.call-mode .call-dir-fx .cdf-txt b{display:none}
+  .call-opt-btn span{display:none}
+  .call-opt-btn{padding:0 8px;font-size:13px}
+  body.call-mode .call-controls{gap:5px;padding:5px 6px calc(5px + var(--safe-b))}
+  body.call-mode .c-ctrl{padding:4px 7px;font-size:13px;border-radius:10px}
+  body.call-mode .c-ctrl span{font-size:9.5px}
+  body.call-mode .interp-overlay{bottom:52px;max-height:44%}
+  body.call-mode .video-grid[data-layout="one-to-one"] .video-box.local{width:88px;height:118px;top:6px;right:6px}
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   📞 2026-12-16 (#76954 · #76961 · #76970 · #76985) — 초단순 전화 걸기 시트
+     검색창 1개 · ⭐즐겨찾기(위로 고정) · 🕒최근 통화
+     · 사람 줄을 누르면 [📞 일반전화] [🎙️ 음성통화] [📹 화상통화] 세 버튼만 크게 뜹니다.
+   ══════════════════════════════════════════════════════════════════════ */
+.cp2-scrim{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;
+  padding:12px;background:rgba(8,20,14,.58);font-family:inherit}
+.cp2-card{width:100%;max-width:440px;max-height:90vh;display:flex;flex-direction:column;gap:8px;
+  background:#ffffff;border-radius:20px;padding:12px 12px 10px;box-shadow:0 26px 60px -26px rgba(0,0,0,.6)}
+.cp2-head{display:flex;align-items:center;gap:8px}
+.cp2-head b{font-size:15px;font-weight:900;color:#0b4a38;letter-spacing:-.3px}
+.cp2-x{margin-left:auto;width:32px;height:32px;border-radius:99px;background:#f1f5f9;color:#334155;font-size:15px;font-weight:900}
+.cp2-search{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:99px;
+  border:2px solid #0f6b4f;background:#ffffff}
+.cp2-search input{flex:1;min-width:0;border:0;background:transparent;font-size:15px;font-weight:700;color:#0c2f22}
+.cp2-search input:focus{outline:none}
+.cp2-search .cp2-clr{width:24px;height:24px;border-radius:99px;background:#e2e8f0;color:#334155;font-size:12px;font-weight:900}
+.cp2-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px}
+.cp2-h{display:flex;align-items:center;gap:5px;margin:7px 2px 1px;font-size:11px;font-weight:900;color:#0f6b4f;letter-spacing:.02em}
+.cp2-row{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid #e2efe8;border-radius:14px;background:#ffffff}
+.cp2-row.fav{background:#fffbeb;border-color:#fde68a}
+.cp2-star{flex:0 0 auto;width:36px;height:44px;border-radius:12px;background:#f4f7f5;color:#9aa8a1;font-size:16px;line-height:1}
+.cp2-star.on{background:#fff3c4;color:#b45309}
+.cp2-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:46px;text-align:left}
+.cp2-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.24}
+.cp2-who b{font-size:15px;font-weight:900;color:#0c2f22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp2-who i{font-style:normal;font-size:12px;font-weight:700;color:#5b7268;font-variant-numeric:tabular-nums}
+.cp2-go{flex:0 0 auto;font-size:14px;font-weight:900;color:#9fb5aa}
+.cp2-btns{flex:0 0 auto;display:flex;gap:4px}
+.cp2-b{width:40px;height:40px;border-radius:12px;font-size:16px;line-height:1;border:1.5px solid #cfe3d9;background:#f4faf7;color:#0b4a38}
+.cp2-b.cp2k-video{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+.cp2-b:active{transform:scale(.96)}
+/* 이름·번호를 누르면 뜨는 3버튼 — 📞 일반전화 / 🎙️ 음성통화 / 📹 화상통화 */
+.cp2-choose{display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px}
+.cp2-choose[hidden]{display:none!important}
+.cp2c-who{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;text-align:center}
+.cp2c-who b{font-size:19px;font-weight:900;color:#0c2f22;letter-spacing:-.3px}
+.cp2c-who i{font-style:normal;font-size:13px;font-weight:800;color:#5b7268;font-variant-numeric:tabular-nums}
+.cp2c-b{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:0 16px;border-radius:16px;
+  border:2px solid #cfe3d9;background:#ffffff;font-size:16.5px;font-weight:900;color:#0c2f22;text-align:left}
+.cp2c-b span{font-size:23px;line-height:1}
+.cp2c-b.cp2k-tel{background:#eaf8f1;border-color:#bfe3d3;color:#0b4a38}
+.cp2c-b.cp2k-voice{background:#e6f7fb;border-color:#a5dbe8;color:#0b6274}
+.cp2c-b.cp2k-video{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+.cp2c-b:active{transform:scale(.99)}
+.cp2c-back{height:42px;border-radius:12px;background:#f1f5f9;color:#33475b;font-size:13.5px;font-weight:800}
+.cp2-dial{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:#0c2f22;color:#ffffff}
+.cp2-dial b{flex:1;min-width:0;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp2-dial button{flex:0 0 auto;height:34px;padding:0 14px;border-radius:99px;background:#FEE500;color:#191919;font-size:13px;font-weight:900}
+.cp2-empty{padding:18px 8px;text-align:center;font-size:12.5px;font-weight:700;color:#5b7268}
+.cp2-foot{display:flex;gap:6px;padding-top:2px}
+.cp2-foot button{flex:1;height:40px;border-radius:12px;border:1px solid #cbd8d1;background:#ffffff;color:#33475b;font-size:13px;font-weight:800}
+.cp2-rooms{border-top:1px dashed #cfe3d9;padding-top:6px}
+.cp2-rooms summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#0f6b4f;padding:5px 2px}
+.cp2-rm{display:flex;align-items:center;gap:6px;padding:6px 2px}
+.cp2-rm b{flex:1;min-width:0;font-size:13px;font-weight:800;color:#0c2f22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-theme="dark"] .cp2-card{background:#0f241f}
+body[data-theme="dark"] .cp2-row{background:#16332b;border-color:#2b5748}
+body[data-theme="dark"] .cp2-who b,body[data-theme="dark"] .cp2c-who b{color:#ffffff}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   👥 2026-12-16 (#76996) — 모임방(여러 사람 회의) · 화상·전화 진입 두 갈래
+   ══════════════════════════════════════════════════════════════════════ */
+.call-rooms-btn{width:100%;height:32px;border-radius:10px;border:1.5px dashed #bfe3d3;background:#ffffff;
+  color:#0b4a38;font-size:12px;font-weight:900}
+.call-rooms-btn:active{background:#eaf8f1}
+.cp2-tabs{display:flex;gap:6px;padding:2px 0 0}
+.cp2-tab{flex:1;height:42px;border-radius:13px;border:2px solid #e2efe8;background:#f7fbf9;
+  color:#33475b;font-size:14px;font-weight:900}
+.cp2-tab.on{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff;box-shadow:0 8px 18px -12px rgba(15,107,79,.9)}
+.cp2-roomsub{display:flex;align-items:center;gap:6px;margin:2px 2px 4px;font-size:11.5px;font-weight:800;color:#5b7268}
+.cp2-addroom{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;border-radius:14px;
+  border:2px dashed #0f6b4f;background:#eaf8f1;color:#0b4a38;font-size:14.5px;font-weight:900}
+.cp2-addroom:active{background:#d9f2e6}
+.cp2-newrow{display:flex;align-items:center;gap:6px;padding:6px;border:2px solid #0f6b4f;border-radius:14px;background:#ffffff}
+.cp2-newrow[hidden]{display:none!important}
+.cp2-newrow input{flex:1;min-width:0;height:38px;border:0;background:transparent;font-size:14.5px;font-weight:800;color:#0c2f22}
+.cp2-newrow input:focus{outline:none}
+.cp2-newrow button{flex:0 0 auto;height:38px;padding:0 13px;border-radius:11px;font-size:13px;font-weight:900}
+.cp2-newrow .n-ok{background:#0f6b4f;color:#ffffff}
+.cp2-newrow .n-no{background:#f1f5f9;color:#33475b}
+.cp2-row .cp2-ava{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+  background:#eaf8f1;color:#0b4a38;font-size:17px}
+.cp2-row.room .cp2-who b{font-size:14.5px}
+.cp2-badge-auto{flex:0 0 auto;padding:3px 8px;border-radius:99px;background:#e6f7fb;color:#0b6274;
+  font-size:10.5px;font-weight:900;white-space:nowrap}
+
+/* ══════════════════════════════════════════════════════════════════════
+   🎨 2026-12-16 (#77007) — 통화 종류를 색으로 구분 (아이콘+색만 보고 바로 누르기)
+     📞 일반전화 = 초록 #16a34a · 🎙️ 음성통화 = 파랑 #2563eb
+     📹 화상통화 = 짙은 청록 #0f766e · 👥 모임방 = 인디고 #4f46e5  (모두 흰 글씨)
+   ══════════════════════════════════════════════════════════════════════ */
+.cp2c-b{color:#ffffff!important}
+.cp2c-b.cp2k-tel{background:#16a34a!important;border-color:#15803d!important}
+.cp2c-b.cp2k-voice{background:#2563eb!important;border-color:#1d4ed8!important}
+.cp2c-b.cp2k-video{background:#0f766e!important;border-color:#0f5f59!important}
+.cp2c-b em{font-style:normal}
+.cp2-tab[data-tab="one"]{color:#15803d;border-color:#bbf7d0;background:#f0fdf4}
+.cp2-tab[data-tab="room"]{color:#4338ca;border-color:#c7d2fe;background:#eef2ff}
+.cp2-tab[data-tab="one"].on{background:#16a34a!important;border-color:#16a34a!important;color:#ffffff!important}
+.cp2-tab[data-tab="room"].on{background:#4f46e5!important;border-color:#4f46e5!important;color:#ffffff!important}
+.cp2-addroom{background:#eef2ff!important;border-color:#4f46e5!important;color:#4338ca!important}
+.cp2-ava{background:#e0e7ff!important;color:#4338ca!important}
+.cp2-row.room .cp2-badge-auto{background:#e0f2f1;color:#0f766e}
+.call-rooms-btn{background:#eef2ff!important;border-color:#c7d2fe!important;color:#4338ca!important}
+/* ⚙️ 통화 옵션 안의 통화 종류 버튼도 같은 색으로 */
+.call-opts #btnVoiceCallInCall{background:#2563eb!important;border-color:#2563eb!important;color:#ffffff!important}
+.call-opts #btnVideoCallInCall{background:#0f766e!important;border-color:#0f766e!important;color:#ffffff!important}
+.call-opts #inlineCopyBtn{background:#4f46e5!important;border-color:#4f46e5!important;color:#ffffff!important}
+.cp2-b{color:#ffffff!important;border-width:0!important}
+.cp2-b.cp2k-video{background:#0f766e!important}
+.cp2-dial button{background:#16a34a!important;color:#ffffff!important}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   🌐 2026-12-16 (#77038) — 통역 ON/OFF 원터치 토글 (통화 화면에 항상 보이게)
+   ══════════════════════════════════════════════════════════════════════ */
+.call-tr-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;
+  border:1.5px solid #bfe3d3;background:#ffffff;color:#0b4a38;font-size:11.5px;font-weight:900;white-space:nowrap}
+.call-tr-btn.on{background:#0f766e;border-color:#0f766e;color:#ffffff}
+.call-tr-btn.off{background:#ffffff;border-color:#cbd5e1;color:#475569}
+.call-tr-btn.off span{text-decoration:none}
+@media (max-width:640px){
+  .call-tr-btn{padding:0 8px;font-size:11px}
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   😊 2026-12-16 (#77029) — 비회원에게 음성·화상을 눌렀을 때만 가볍게 안내
+   ══════════════════════════════════════════════════════════════════════ */
+.cp2-guide{display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px}
+.cp2-guide[hidden]{display:none!important}
+.cp2-guide b{font-size:16px;font-weight:900;color:#0c2f22;text-align:center;padding-top:4px}
+.cp2-guide p{margin:0 0 2px;font-size:13px;font-weight:700;color:#5b7268;line-height:1.5;text-align:center;word-break:keep-all}
+.cp2-guide .cp2c-b.cp2k-inv{background:#4f46e5;border-color:#4338ca;color:#ffffff}
+.cp2c-note{display:block;font-size:11.5px;font-weight:800;color:#b45309;background:#fffbeb;
+  border:1px solid #fde68a;border-radius:10px;padding:6px 9px;text-align:center}
+
+/* hidden 속성이 flex 규칙에 밀리지 않도록 — 전화 시트 안 모든 요소 */
+.cp2-card [hidden]{display:none!important}
