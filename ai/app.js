@@ -8656,7 +8656,7 @@
     mode: 'sound',
     ctx: null, rbTimer: null, rbBeats: 0, rbActive: false,
     vibTimer: null, vibrates: 0,
-    pushBusy: false, pushTries: 0, ringToneBeats: 0
+    pushBusy: false, pushTries: 0, pushFails: 0, ringToneBeats: 0
   };
 
   function T(ko) { try { return window.LLANO18 ? window.LLANO18.t(ko) : ko; } catch (e) { return ko; } }
@@ -8789,10 +8789,12 @@
     for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
     return out;
   }
+  var VAPID_CACHE = '';
   function vapidKey() {
+    if (VAPID_CACHE) return Promise.resolve(VAPID_CACHE);
     return fetch(API + '/ai/push/vapid', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (j) { return (j && j.ok && j.key) ? j.key : ''; })
+      .then(function (j) { VAPID_CACHE = (j && j.ok && j.key) ? j.key : ''; return VAPID_CACHE; })
       .catch(function () { return ''; });
   }
   function subscribePush() {
@@ -8901,11 +8903,15 @@
       var saved = '';
       try { saved = localStorage.getItem(LS_PUSH) || ''; } catch (e) { }
       var id = acctId();
-      if (pushSupported() && Notification.permission === 'granted' && id && saved !== id && !S.pushBusy) {
+      if (pushSupported() && Notification.permission === 'granted' && id && saved !== id && !S.pushBusy && S.pushFails < 3) {
         S.pushBusy = true;
-        subscribePush().then(function () { S.pushBusy = false; paint(); }, function () { S.pushBusy = false; });
+        subscribePush().then(function (r) {
+          S.pushBusy = false;
+          if (!r || !r.ok) S.pushFails++;
+          paint();
+        }, function () { S.pushBusy = false; S.pushFails++; });
       }
-      if (S.pushTries > 60) { clearInterval(iv); }
+      if (S.pushTries > 24 || S.pushFails >= 3) { clearInterval(iv); }
     }, 5000);
   }
 
