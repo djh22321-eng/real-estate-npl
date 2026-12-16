@@ -238,7 +238,8 @@
     if (!S.thread.length) { threadEl.classList.add('centered'); renderWelcome(); return; }
     threadEl.classList.remove('centered');
     ensureDayPill();
-    S.thread.forEach(function (m) { threadEl.appendChild(buildMsg(m)); });
+    /* 2026-12-16 대표님 지시 — 화면에는 비서의 답변만 보입니다(내 질문 말풍선은 그리지 않음). */
+    S.thread.forEach(function (m) { if (m && m.role === 'me') return; threadEl.appendChild(buildMsg(m)); });
     scrollBottom(false);
   }
   /* 🌿 2026-12-15 첫 화면 — 카드는 입력창 바로 위에 슬림하게.
@@ -1384,7 +1385,8 @@
     }
 
     pushMsg({ role: 'me', text: text, at: nowHM() });
-    threadEl.appendChild(buildMsg({ role: 'me', text: text, at: nowHM() }));
+    /* 2026-12-16 대표님 지시 — 내가 한 질문은 화면에 띄우지 않습니다. 답변 자리에 대기 표시만 떴다가 답변으로 바뀝니다.
+       (질문은 S.thread 에 남아 다음 턴의 history 로 서버에 함께 갑니다) */
     scrollBottom();
     S.chips = []; renderQuickbar();
 
@@ -1561,7 +1563,6 @@
 
     var um = { role: 'me', text: '🖼️ 이미지: ' + prompt, at: nowHM() };
     pushMsg(um);
-    threadEl.appendChild(buildMsg(um));
     scrollBottom();
 
     var host = el('div', 'msg');
@@ -2078,7 +2079,7 @@
     var m = { role: who === 'me' ? 'me' : 'ai', text: text, at: nowHM() };
     pushMsg(m);
     if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); ensureDayPill(); }
-    threadEl.appendChild(buildMsg(m));
+    if (m.role !== 'me') threadEl.appendChild(buildMsg(m));
     scrollBottom();
   }
   function vcIce(pc, ms) {
