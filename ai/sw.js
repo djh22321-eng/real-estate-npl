@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-16 (v151-ring1)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-16 (v151-ring2)
    · 화면(HTML)과 핵심 CSS·JS 는 **네트워크 우선** — 새 배포가 폰에서 바로 보입니다.
      (온라인일 때는 항상 서버의 최신 파일을 받아 캐시를 갱신하고,
       오프라인·통신 실패일 때만 캐시를 씁니다. 구버전이 화면에 남지 않습니다.)
@@ -8,7 +8,7 @@
    · 새 버전을 올리면 VERSION 을 올려 주세요.
    · 2026-12-16 (#76862) — 🔔 push: 라노원이 닫혀 있어도 착신 알림(받기·거절)
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v151-ring1';
+const VERSION = 'llano-ai-v151-ring2';
 const CORE = [
   '/ai/',
   '/ai/index.html',
@@ -165,11 +165,12 @@ self.addEventListener('notificationclick', (e) => {
     for (let i = 0; i < wins.length; i++) {
       const c = wins[i];
       if (c.url && c.url.indexOf('/ai/') >= 0) {
+        /* 창에 먼저 알려 주고(포커스가 막히는 환경도 있음) 그다음 앞으로 가져옵니다 */
         try {
-          await c.focus();
           c.postMessage({ t: 'call-notify', action: act, room: d.room || '', name: d.name || '', media: d.media || 'audio' });
-          return;
-        } catch (err) { }
+        } catch (err0) { }
+        try { await c.focus(); } catch (err1) { }
+        return;
       }
     }
     if (self.clients.openWindow) await self.clients.openWindow(target);
