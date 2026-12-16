@@ -4088,12 +4088,13 @@
     var TDL = { box: null, timer: null, probe: null, t0: 0, tel: '', digits: '', name: '', left: false };
     function telClean(v) {
       var s = String(v == null ? '' : v).trim();
-      var masked = /[*＊xX]/.test(s.replace(/^[+]/, ''));
+      var masked = /[*＊xX]/.test(s);
+      if (masked) return { ok: false, masked: true, tel: '', digits: '' };   /* 가려진 번호는 걸지 않습니다 */
       var plus = s.charAt(0) === '+' || /^00/.test(s);
       var d = s.replace(/[^0-9]/g, '');
-      if (!d) return { ok: false, masked: masked, tel: '', digits: '' };
+      if (!d) return { ok: false, masked: false, tel: '', digits: '' };
       if (d.indexOf('82') === 0 && d.length >= 12 && !plus) d = '0' + d.slice(2);
-      if (d.length < 7 || d.length > 16) return { ok: false, masked: masked, tel: '', digits: '' };
+      if (d.length < 7 || d.length > 16) return { ok: false, masked: false, tel: '', digits: '' };
       return { ok: true, masked: false, tel: (plus ? '+' : '') + d, digits: d };
     }
     /* 01012345678 → 010-1234-5678 (그 밖의 번호는 화면에 적힌 모양 그대로) */
