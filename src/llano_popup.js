@@ -169,12 +169,14 @@
     '</div>';
   }
 
-  /* 라노는 <meta viewport content="width=1200"> 라서 휴대폰에서는 화면이 축소됩니다.
-     휴대폰·태블릿에서는 팝업을 1200px 기준으로 크게 키워(sheet 형태) 눈에 제대로 들어오게 합니다. */
+  /* 2026-12-16 — viewport 가 device-width 로 바뀌었습니다(축소 표시 없음).
+     · 예전: width=1200 이라 휴대폰에서 0.3배로 줄어 보였고, 팝업을 1200px 기준으로
+       크게 키워(sheet 형태) 눈에 들어오게 했습니다.
+     · 지금: 기기 폭 그대로 그리므로, 작은 화면에서는 일반 모바일 스타일(@media 560px)을
+       그대로 씁니다. 1200px 로 축소 표시되는 환경에서만 크게 키웁니다. */
   function phoneMode() {
     try {
-      if (global.screen && global.screen.width && global.screen.width <= 620) return true;
-      if (/Android|iPhone|iPod|iPad|Windows Phone/i.test(navigator.userAgent)) return true;
+      if (global.innerWidth && global.innerWidth <= 620) return false;
       var vv = global.visualViewport;
       if (vv && vv.scale && vv.scale < 0.75) return true;
     } catch (e) { /* 무시 */ }
