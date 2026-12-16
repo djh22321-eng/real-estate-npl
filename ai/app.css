@@ -2670,7 +2670,8 @@ body[data-rail-theme="dark"] .chap-del,body[data-rail-theme="night"] .chap-del{c
    · 새 폰에서 통화 링크로 들어왔을 때 화면이 시커멓게 보이던 문제 해결
    · 🌙 에메랄드 다크 테마(body[data-theme=dark])일 때만 기존 다크 화면 유지
    ══════════════════════════════════════════════════════════════════════════ */
-html{color-scheme:light}
+/* 2026-12-16 — 안드로이드 크롬 자동 다크 테마(Force Dark) 차단: only light 선언이 필요 */
+:root,html,body{color-scheme:only light!important}
 body:not([data-theme="dark"]) .call-view{background:#eef7f2}
 body:not([data-theme="dark"]) .call-stage{background:linear-gradient(180deg,#e3f3fd 0%,#f1fbf5 55%,#ddf2e3 100%)}
 body:not([data-theme="dark"]) .video-box{background:#d9ebe3;border:1px solid rgba(15,107,79,.16)}
