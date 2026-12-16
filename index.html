@@ -2156,6 +2156,12 @@ html.llano-guard .rp-doc{background-image:none !important}
 img,video,iframe,canvas{max-width:100%}
 
 /* ── 노트북/PC(1280~1920+) : 콘텐츠 최대 1200 가운데, GNB 70~90 ── */
+
+/* ── 노트북/PC 본문 가독성 : 문단 16px · 줄간격 1.65 ── */
+@media (min-width:1024px){
+  .content p, main p, .card p, .note, .lead, .desc{font-size:16px;line-height:1.65}
+  li{line-height:1.6}
+}
 @media (min-width:1280px){
   #publicTopbar .wrap{max-width:1240px}
 }

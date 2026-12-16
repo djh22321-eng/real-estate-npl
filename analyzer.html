@@ -2456,6 +2456,12 @@ img,video,iframe,canvas{max-width:100%}
 
 
 /* ── 표 : 표만 옆으로 넘기고 첫 열(물건·단지명)은 고정 ── */
+
+/* ── 노트북/PC 본문 가독성 : 문단 16px · 줄간격 1.65 ── */
+@media (min-width:1024px){
+  .content p, main p, .card p, .note, .lead, .desc{font-size:16px;line-height:1.65}
+  li{line-height:1.6}
+}
 .std-tbl-x{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:10px}
 .std-tbl-x>table{min-width:max-content}
 .std-tbl-x>table th:first-child,.std-tbl-x>table td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 rgba(15,23,42,.08)}
