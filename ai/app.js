@@ -896,7 +896,10 @@
         a.href = 'tel:' + String(p.digits).replace(/[^0-9+]/g, '');
         a.innerHTML = '<span aria-hidden="true">📞</span><b>' + esc(p.text || p.digits) + '</b>';
         a.title = (p.text || p.digits) + ' · ' + t1('눌러서 바로 전화');
-        a.addEventListener('click', function () { try { if (window.LLANO_CALL_LOG && window.LLANO_CALL_LOG.tel) window.LLANO_CALL_LOG.tel('', p.text || p.digits, p.digits); } catch (e) { } });
+        a.addEventListener('click', function (ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();   /* 2026-12-16 — 발신 중 화면 + 한 번만 걸리게 */
+          try { telDial('', p.text || p.digits, p.digits); } catch (e) { }
+        });
         acts.appendChild(a);
       });
       maps.forEach(function (m) {
@@ -3531,19 +3534,39 @@
     var SNS_LS = 'llano.sns.rooms.v1';
     var FRIENDS_LS = 'llano.sns.friends.v1';
     var MEMBERS_LS = 'llano.sns.members.v1';
-    var DEFAULT_MEMBERS = [
-      { id: 'm-dongho', name: 'LLANO HQ', flag: '🌿', role: 'LLANO Group HQ', online: true },
-      { id: 'm-atomy-us', name: 'Jessica (US)', flag: '🇺🇸', role: 'Global Partner', online: true },
-      { id: 'm-atomy-jp', name: 'Kenji (Tokyo)', flag: '🇯🇵', role: 'Saju · Shopping', online: true },
-      { id: 'm-myeongun', name: 'Myeongun Master AI', flag: '🔮', role: '24h Saju', online: true },
-      { id: 'm-llano', name: 'LLANO Realty Team', flag: '🏠', role: 'Auction · Rights', online: true },
-      { id: 'm-market', name: 'LLANO Market Manager', flag: '🛒', role: 'Official Store', online: true }
-    ];
+    /* 2026-12-16 — 가상·샘플 명단은 전부 삭제(사용자 지시 #76459).
+       앱을 받은 사람이 직접 등록한 이름·전화번호만 친구 목록에 남습니다. */
+    var DEFAULT_MEMBERS = [];
+    /* 예전 버전이 기기에 심어 둔 가상 명단 — 첫 로드 때 한 번만 조용히 지웁니다 (실제 친구는 건드리지 않음) */
+    var LEGACY_FAKE_IDS = { 'm-dongho': 1, 'm-atomy-us': 1, 'm-atomy-jp': 1, 'm-myeongun': 1, 'm-llano': 1, 'm-market': 1 };
+    var LEGACY_FAKE_NAMES = { 'llano hq': 1, 'jessica (us)': 1, 'kenji (tokyo)': 1, 'myeongun master ai': 1, 'llano realty team': 1, 'llano market manager': 1 };
+    function isLegacyFakeMember(m) {
+      if (!m) return true;
+      var id = String(m.id || '');
+      if (LEGACY_FAKE_IDS[id]) return true;
+      var nm = String(m.name || '').trim().toLowerCase();
+      if (LEGACY_FAKE_NAMES[nm]) return true;
+      /* 전화번호가 없고 이름만 있는 예전 샘플(방금 가입 ✨ 자기 자신은 남깁니다) */
+      if (!String(m.phone || '').replace(/[^0-9]/g, '') && LEGACY_FAKE_NAMES[nm]) return true;
+      return false;
+    }
     var snsMembers = DEFAULT_MEMBERS.slice();
     try {
       var mb = JSON.parse(localStorage.getItem(MEMBERS_LS) || 'null');
       if (Array.isArray(mb) && mb.length) snsMembers = mb;
     } catch (e) {}
+    /* 🧹 가상 명단 청소 — 한 번만 (버전 표시를 남겨 반복 청소하지 않음) */
+    (function purgeFakeMembers() {
+      try {
+        var MARK = 'llano.sns.purgefake.v1';
+        var kept = snsMembers.filter(function (m) { return !isLegacyFakeMember(m); });
+        if (kept.length !== snsMembers.length) {
+          snsMembers = kept;
+          try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e1) { }
+          try { localStorage.setItem(MARK, String(Date.now())); } catch (e2) { }
+        }
+      } catch (e0) { }
+    })();
     function syncMyMember() {
       var myName = (S.profile && S.profile.nick) ? S.profile.nick : '';
       if (!myName) return;
@@ -3600,7 +3623,31 @@
         return hay.indexOf(q) >= 0;
       });
       if (!rows.length) {
-        box.innerHTML = '<div class="fl-empty">' + esc(q ? t1('찾는 친구가 없습니다.') : t1('아직 친구가 없습니다. 위 [＋ 친구 추가]를 눌러 전화번호로 친구를 찾아보세요.')) + '</div>';
+        /* 2026-12-16 (#76471) — 앱을 받은 사람이 여기서 바로 이름·번호를 등록합니다 */
+        box.innerHTML = '';
+        var em = el('div', 'fl-empty');
+        if (q) {
+          em.innerHTML = '<b>🔍 ' + esc(t1('찾는 친구가 없습니다')) + '</b><span>' + esc(t1('이름이나 전화번호를 다시 확인해 주세요')) + '</span>';
+          box.appendChild(em);
+          return;
+        }
+        em.innerHTML = '<div class="fl-empty-ic" aria-hidden="true">👥</div>' +
+          '<b>' + esc(t1('아직 등록된 친구가 없습니다')) + '</b>' +
+          '<span>' + esc(t1('이름과 전화번호만 넣으면 바로 일반전화·음성·화상 통화를 걸 수 있습니다.')) + '</span>';
+        var addB = el('button', 'fl-add-big');
+        addB.type = 'button';
+        addB.innerHTML = '<span aria-hidden="true">＋</span> ' + esc(t1('친구 · 전화번호 등록하기'));
+        addB.addEventListener('click', function () { try { openPhoneSheet('friend'); } catch (e) { } });
+        em.appendChild(addB);
+        if (navigator.contacts && navigator.contacts.select) {
+          var cpB = el('button', 'fl-add-contacts');
+          cpB.type = 'button';
+          cpB.innerHTML = '📱 ' + esc(t1('휴대폰 연락처에서 가져오기'));
+          cpB.addEventListener('click', function () { try { contactsPickAdd(); } catch (e) { } });
+          em.appendChild(cpB);
+        }
+        em.appendChild(el('i', 'fl-empty-note', esc(t1('등록한 번호는 이 기기와 내 계정에만 저장됩니다'))));
+        box.appendChild(em);
         return;
       }
       box.innerHTML = '';
@@ -3627,6 +3674,19 @@
         call.title = (m.name || '') + ' · ' + t1('음성 통화') + ' / ' + t1('화상 통화') + ' / ' + t1('휴대폰 전화');
         /* 화상·일반전화는 전화 버튼의 방법 고르기 시트에서 바로 (이름 줄을 잡아먹지 않게) */
         call.addEventListener('click', function (ev) { ev.stopPropagation(); openCallPickSheet(m); });
+        /* 📱 일반전화 바로 걸기 — 번호가 있으면 친구 줄에서 한 번에 (#76435) */
+        if (phRaw) {
+          var telb = el('button', 'fl-b tel');
+          telb.type = 'button';
+          telb.textContent = '📱';
+          telb.title = (m.name || '') + ' · ' + t1('일반전화') + ' ' + phFmt(phRaw) + ' — ' + t1('눌러서 바로 걸기');
+          telb.setAttribute('aria-label', t1('일반전화') + ' ' + phFmt(phRaw));
+          telb.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            try { telDial(m.name || '', phFmt(phRaw), phRaw); } catch (e0) { }
+          });
+          acts.appendChild(telb);
+        }
         acts.appendChild(talk); acts.appendChild(call);
         row.appendChild(who); row.appendChild(acts);
         box.appendChild(row);
@@ -3661,13 +3721,16 @@
       if (phBox) {
         phBox.innerHTML = '';
         if (phRaw) {
-          var pb = el('button', 'cp-phone-btn');
-          pb.type = 'button';
+          /* 2026-12-16 — 진짜 <a href="tel:..."> (스크립트 location.href='tel:' 는 안드로이드 크롬·PWA·인앱 웹뷰에서 무시되는 경우가 있음) */
+          var pb = el('a', 'cp-phone-btn');
+          pb.href = 'tel:' + phRaw;
+          pb.setAttribute('role', 'button');
           pb.title = t1('눌러서 바로 일반전화');
           pb.innerHTML = '<span aria-hidden="true">📱</span><b>' + esc(phDisp) + '</b><i>' + esc(t1('눌러서 바로 일반전화')) + '</i>';
-          pb.addEventListener('click', function () {
+          pb.addEventListener('click', function (ev) {
+            if (ev && ev.preventDefault) ev.preventDefault();
             sh.hidden = true;
-            try { callLogTel(m.name || '', phDisp, phRaw); } catch (e0) { try { location.href = 'tel:' + phRaw; } catch (e1) { } }
+            try { telDial(m.name || '', phDisp, phRaw); } catch (e0) { try { location.href = 'tel:' + phRaw; } catch (e1) { } }
           });
           phBox.appendChild(pb);
         } else {
@@ -3699,6 +3762,18 @@
           b.addEventListener('click', fn);
           box.appendChild(b);
         };
+        /* 📱 일반전화 걸기 — 📞 음성 · 📹 화상과 나란히 맨 위에 (지시 #76435) */
+        if (phRaw) {
+          mk('📱 ' + t1('일반전화 걸기') + ' · ' + phFmt(phRaw), 'tel', function () {
+            sh.hidden = true;
+            try { telDial(m.name || '', phDisp, phRaw); } catch (e) { }
+          });
+        } else {
+          mk('📱 ' + t1('일반전화 걸기'), 'tel', function () {
+            sh.hidden = true;
+            toast(t1('번호가 없습니다 — [＋ 친구 추가]로 번호를 넣어 주세요'));
+          });
+        }
         mk('📞 ' + t1('음성 통화'), 'primary', function () {
           sh.hidden = true;
           openMemberDm(m, false);
@@ -3709,17 +3784,6 @@
           openMemberDm(m, false);
           try { startVideoCall('dm-' + m.id, m.name, m.phone || ''); } catch (e) { }
         });
-        if (phRaw) {
-          mk('📱 ' + t1('휴대폰 전화') + ' ' + phFmt(phRaw), '', function () {
-            sh.hidden = true;
-            try { callLogTel(m.name || '', phDisp, phRaw); } catch (e) { }
-          });
-        } else {
-          mk('📱 ' + t1('휴대폰 전화'), '', function () {
-            sh.hidden = true;
-            toast(t1('번호가 없습니다 — [＋ 친구 추가]로 번호를 넣어 주세요'));
-          });
-        }
       }
       sh.hidden = false;
       try { if (L18) L18.apply(sh); } catch (e) { }
@@ -3801,16 +3865,22 @@
       if (b) b.remove();
       var box = document.createElement('div');
       box.id = 'ringBar';
-      box.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:2147483000;max-width:520px;margin:0 auto;'
-        + 'display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;'
-        + 'background:linear-gradient(135deg,#0c6b4c,#17b083);color:#fff;'
-        + 'box-shadow:0 18px 44px -18px rgba(0,0,0,.65);font-family:inherit';
-      box.innerHTML = '<span style="font-size:22px;line-height:1">' + (media === 'video' ? '📹' : '📞') + '</span>'
-        + '<span style="flex:1;min-width:0"><b style="display:block;font-size:13.5px;font-weight:900">'
-        + esc(nm + '님이 통화를 걸었어요') + '</b>'
-        + '<i style="font-style:normal;font-size:11.5px;opacity:.92">' + (media === 'video' ? '화상 통화' : '음성 통화') + ' · 받기를 누르면 바로 연결됩니다</i></span>'
-        + '<button type="button" id="ringYes" style="border:0;border-radius:99px;padding:9px 15px;font-size:12.5px;font-weight:900;background:#FEE500;color:#191919">받기</button>'
-        + '<button type="button" id="ringNo" style="border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:9px 13px;font-size:12.5px;font-weight:900;background:rgba(255,255,255,.14);color:#fff">거절</button>';
+      box.className = 'ring-screen';
+      /* 2026-12-16 (#76426) — 일반전화처럼 '전화가 온 모습': 누가 걸었는지(이름·번호) + ↙ 수신 + 파동 */
+      var phShowIn = '';
+      try { var pcIn = telClean((RING.cur && RING.cur.phone) || ''); if (pcIn.ok) phShowIn = telPretty('', pcIn.digits); } catch (eP0) { }
+      box.innerHTML = '<div class="ring-card">'
+        + '<div class="ring-top"><span class="ring-kind">' + (media === 'video' ? '📹 ' + esc(t1('화상 통화')) : '📞 ' + esc(t1('음성 통화'))) + '</span>'
+        + '<span class="ring-dir">↙ ' + esc(t1('수신')) + '</span></div>'
+        + '<div class="ring-ring" aria-hidden="true"><span></span><span></span><span></span>'
+        + '<div class="ring-ava">' + (media === 'video' ? '📹' : '📞') + '</div></div>'
+        + '<b class="ring-name">' + esc(nm) + '</b>'
+        + (phShowIn ? '<div class="ring-num">' + esc(phShowIn) + '</div>' : '')
+        + '<div class="ring-sub">' + esc(t1('전화가 왔어요 — 받기를 누르면 바로 연결됩니다')) + '</div>'
+        + '<div class="ring-btns">'
+        + '<button type="button" id="ringNo" class="ring-no"><span aria-hidden="true">🔴</span> ' + esc(t1('거절')) + '</button>'
+        + '<button type="button" id="ringYes" class="ring-yes"><span aria-hidden="true">📞</span> ' + esc(t1('받기')) + '</button>'
+        + '</div></div>';
       document.body.appendChild(box);
       var yes = document.getElementById('ringYes'), no = document.getElementById('ringNo');
       if (yes) yes.addEventListener('click', function () {
@@ -3818,6 +3888,7 @@
         ringHide();
         /* 2026-12-16 — 오디오 전용 여부를 '입장 전에' 먼저 정해야 카메라를 안 켭니다 */
         window.__LLANO_AUDIO_ONLY = (cur.media !== 'video');
+        window.__LLANO_CALL_DIR = 'in';   /* ↙ 수신 표시 (#76426) */
         CALL_INCOMING = true;   /* 🕒 받은 전화 — cnStart 가 수신 기록으로 남깁니다 */
         try {
           if (typeof startCallWithRoom === 'function') startCallWithRoom(cur.room, cur.name, cur.phone || '');
@@ -4006,13 +4077,227 @@
       try { paintCallLog(); } catch (e) { }
       return r;
     }
-    /* 📱 일반전화(tel:) 발신 — 기록을 남기고 바로 전화 앱으로 연결 */
-    function callLogTel(name, shown, digits) {
-      var raw = String(digits || shown || '').replace(/[^0-9+]/g, '');
-      if (!raw) return;
+    /* ══════════════════════════════════════════════════════════════════════
+       📱 일반전화(tel:) 발신 — 2026-12-16
+       · 실제 <a href="tel:..."> 요소를 눌러 전화 앱을 엽니다.
+         (스크립트 location.href='tel:' 는 안드로이드 크롬·PWA·인앱 웹뷰에서 무시되는 일이 있음)
+       · 누르면 화면에 "일반전화 연결 중" 발신 화면(#telDialOverlay)이 먼저 뜹니다 —
+         연결 파동 · 경과 시간 · 큰 초록 [전화 앱으로 바로 걸기] · [번호 복사] · [통화 종료/닫기]
+       · 자동 실행이 막히는 앱·브라우저에서는 초록 버튼을 한 번 더 누르면 100% 열립니다.
+       ══════════════════════════════════════════════════════════════════════ */
+    var TDL = { box: null, timer: null, probe: null, t0: 0, tel: '', digits: '', name: '', left: false };
+    function telClean(v) {
+      var s = String(v == null ? '' : v).trim();
+      var masked = /[*＊xX]/.test(s.replace(/^[+]/, ''));
+      var plus = s.charAt(0) === '+' || /^00/.test(s);
+      var d = s.replace(/[^0-9]/g, '');
+      if (!d) return { ok: false, masked: masked, tel: '', digits: '' };
+      if (d.indexOf('82') === 0 && d.length >= 12 && !plus) d = '0' + d.slice(2);
+      if (d.length < 7 || d.length > 16) return { ok: false, masked: masked, tel: '', digits: '' };
+      return { ok: true, masked: false, tel: (plus ? '+' : '') + d, digits: d };
+    }
+    /* 01012345678 → 010-1234-5678 (그 밖의 번호는 화면에 적힌 모양 그대로) */
+    function telPretty(shown, digits) {
+      var d = String(digits || '').replace(/[^0-9]/g, '');
+      if (d.charAt(0) === '0' && (d.length === 10 || d.length === 11)) return phFmt(d);
+      if (d.charAt(0) === '0' && d.length === 9) return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+      var s = String(shown || '').trim();
+      if (s && /[0-9]/.test(s)) return s;
+      return d;
+    }
+    function telClock(ms) {
+      var t = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(t / 60), s = t % 60;
+      var h = Math.floor(m / 60); m = m % 60;
+      var p = function (n) { return String(n).padStart(2, '0'); };
+      return h ? (p(h) + ':' + p(m) + ':' + p(s)) : (p(m) + ':' + p(s));
+    }
+    function telDialEnsure() {
+      if (TDL.box && document.body.contains(TDL.box)) return TDL.box;
+      var b = el('div', 'tdl');
+      b.id = 'telDialOverlay';
+      b.hidden = true;
+      b.setAttribute('role', 'dialog');
+      b.setAttribute('aria-modal', 'true');
+      b.setAttribute('aria-labelledby', 'tdlName');
+      b.innerHTML =
+        '<div class="tdl-card">' +
+          '<div class="tdl-top"><span class="tdl-badge">📱 ' + esc(t1('일반전화')) + '</span>' +
+            '<span class="tdl-dir" id="tdlDir">↗ ' + esc(t1('발신 중')) + '</span>' +
+            '<button type="button" class="tdl-x" data-tdl="x" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
+          '<div class="tdl-ring" aria-hidden="true"><span></span><span></span><span></span><div class="tdl-ava">📞</div></div>' +
+          '<b class="tdl-name" id="tdlName">—</b>' +
+          '<div class="tdl-num" id="tdlNum">—</div>' +
+          '<div class="tdl-state"><i class="tdl-dot"></i><span id="tdlState">' + esc(t1('일반전화 연결 중...')) + '</span><em id="tdlTime">00:00</em></div>' +
+          '<a class="tdl-go" id="tdlGo" href="tel:"><span aria-hidden="true">📞</span><b>' + esc(t1('전화 앱으로 바로 걸기')) + '</b></a>' +
+          '<div class="tdl-hint" id="tdlHint" hidden></div>' +
+          '<div class="tdl-row">' +
+            '<button type="button" class="tdl-copy" data-tdl="copy">📋 ' + esc(t1('번호 복사')) + '</button>' +
+            '<button type="button" class="tdl-end" data-tdl="end">🔴 ' + esc(t1('통화 종료 / 닫기')) + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(b);
+      b.addEventListener('click', function (ev) {
+        var t = (ev.target && ev.target.closest) ? ev.target.closest('[data-tdl]') : null;
+        if (t) {
+          if (t.getAttribute('data-tdl') === 'copy') { telCopyNumber(); return; }
+          telDialHide();
+          return;
+        }
+        if (ev.target === b) telDialHide();     /* 바깥 어두운 곳을 누르면 닫기 */
+      });
+      var go = b.querySelector('#tdlGo');
+      if (go) go.addEventListener('click', function () { telDialMark(); });   /* 실제 tel: 이동은 브라우저가 */
+      document.addEventListener('keydown', function (ev) {
+        if (ev && (ev.key === 'Escape' || ev.key === 'Esc') && TDL.box && !TDL.box.hidden) telDialHide();
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          if (TDL.box && !TDL.box.hidden) { TDL.left = true; clearTimeout(TDL.probe); TDL.probe = null; }
+          return;
+        }
+        if (TDL.left && TDL.box && !TDL.box.hidden) {
+          var st = TDL.box.querySelector('#tdlState');
+          if (st) st.textContent = t1('통화 화면에서 돌아왔습니다 — 통화가 끝났다면 종료를 눌러 주세요');
+          var h = TDL.box.querySelector('#tdlHint');
+          if (h) h.hidden = true;
+        }
+      });
+      TDL.box = b;
+      return b;
+    }
+    /* 전화 앱을 여는 중이라는 표시(지금은 시간만 흐르게) */
+    function telDialMark() {
+      if (!TDL.box) return;
+      var st = TDL.box.querySelector('#tdlState');
+      if (st && !TDL.left) st.textContent = t1('일반전화 연결 중...');
+    }
+    function telDialShow(name, shown, digits, opts) {
+      opts = opts || {};
+      var c = telClean(digits || shown);
+      if (c.masked) { try { toast(t1('번호가 가려져(*) 있어 걸 수 없습니다 — 전체 번호를 넣어 주세요')); } catch (e0) { } return null; }
+      if (!c.ok) { try { toast(t1('전화번호가 없습니다 — [＋ 친구 추가]로 번호를 넣어 주세요')); } catch (e1) { } return null; }
+      var b = telDialEnsure();
       var nm = String(name || '').trim();
-      callLogAdd({ kind: 'tel', dir: 'out', name: nm || callLogFmtPhone(raw), phone: raw, phoneText: String(shown || raw), at: Date.now(), dur: 0, status: 'done' });
-      try { location.href = 'tel:' + raw; } catch (e) { }
+      var pretty = telPretty(shown, c.digits);
+      TDL.tel = c.tel; TDL.digits = c.digits; TDL.name = nm; TDL.left = false;
+      TDL.t0 = Date.now();
+      var q = function (s) { return b.querySelector(s); };
+      if (q('#tdlName')) q('#tdlName').textContent = nm || t1('일반전화');
+      if (q('#tdlNum')) q('#tdlNum').textContent = pretty;
+      if (q('#tdlState')) q('#tdlState').textContent = t1('일반전화 연결 중...');
+      if (q('#tdlTime')) q('#tdlTime').textContent = '00:00';
+      var go = q('#tdlGo');
+      if (go) { go.setAttribute('href', 'tel:' + c.tel); go.setAttribute('title', pretty + ' · ' + t1('눌러서 전화 앱 열기')); }
+      var hint = q('#tdlHint');
+      if (hint) { hint.hidden = true; hint.textContent = ''; }
+      b.hidden = false;
+      try { if (L18) L18.apply(b); } catch (e2) { }
+      clearInterval(TDL.timer);
+      TDL.timer = setInterval(function () {
+        if (!TDL.box || TDL.box.hidden) return;
+        var tm = TDL.box.querySelector('#tdlTime');
+        if (tm) tm.textContent = telClock(Date.now() - TDL.t0);
+      }, 500);
+      return TDL;
+    }
+    function telDialHide() {
+      clearInterval(TDL.timer); TDL.timer = null;
+      clearTimeout(TDL.probe); TDL.probe = null;
+      if (TDL.box) {
+        TDL.box.hidden = true;
+        /* 2026-12-16 — backdrop-filter 가 남아 화면이 뿌옇게 굳는 일이 있어 아예 걷어 냅니다 */
+        try { if (TDL.box.parentNode) TDL.box.parentNode.removeChild(TDL.box); } catch (eR) { }
+        TDL.box = null;
+      }
+      TDL.left = false;
+    }
+    /* 실제 <a href="tel:..."> 클릭 — 화면 안의 초록 버튼을 그대로 누릅니다 */
+    function telDialLaunch(tel) {
+      var href = 'tel:' + String(tel || TDL.tel || '').replace(/[^0-9+]/g, '');
+      if (!/^tel:\+?[0-9]{6,}$/.test(href)) return false;
+      var go = TDL.box ? TDL.box.querySelector('#tdlGo') : null;
+      if (go) {
+        if (go.getAttribute('href') !== href) go.setAttribute('href', href);
+        try { go.click(); return true; } catch (e0) { }
+      }
+      /* 화면에 버튼이 없을 때만 임시 <a> 로 */
+      var a = document.createElement('a');
+      a.href = href; a.target = '_self'; a.style.display = 'none';
+      a.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(a);
+      try { a.click(); } catch (e1) { try { location.href = href; } catch (e2) { } }
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e3) { } }, 4000);
+      return true;
+    }
+    function telCopyLegacy(txt, done) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e0) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) { setTimeout(done, 40); return; }
+        toast(t1('번호를 길게 눌러 복사해 주세요') + ' ' + txt);
+      } catch (e1) { }
+    }
+    function telCopyNumber() {
+      var txt = TDL.digits ? telPretty('', TDL.digits) : String(TDL.tel || '').replace(/^[+]/, '');
+      if (!txt) return;
+      var done = function () {
+        try { toast('📋 ' + t1('번호를 복사했습니다') + ' ' + txt); } catch (e0) { }
+        var cbtn = TDL.box ? TDL.box.querySelector('.tdl-copy') : null;
+        if (cbtn) {
+          var old = cbtn.innerHTML;
+          cbtn.innerHTML = '✅ ' + esc(t1('복사됨'));
+          setTimeout(function () { try { cbtn.innerHTML = old; } catch (e1) { } }, 1800);
+        }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done, function () { telCopyLegacy(txt, done); });
+          return;
+        }
+      } catch (e2) { }
+      telCopyLegacy(txt, done);
+    }
+    /* 일반전화 한 번에 — 기록 + 발신 화면 + tel: 실행(화면을 먼저 그리고 두 프레임 뒤) */
+    function telDial(name, shown, digits) {
+      var c = telClean(digits || shown);
+      var nm = String(name || '').trim() || (c.ok ? telPretty(shown, c.digits) : t1('일반전화'));
+      var shownTxt = c.ok ? telPretty(shown, c.digits) : String(shown || digits || '');
+      if (c.ok) {
+        try {
+          callLogAdd({ kind: 'tel', dir: 'out', name: nm, phone: c.digits, phoneText: shownTxt, at: Date.now(), dur: 0, status: 'done' });
+        } catch (e0) { }
+      }
+      var st = telDialShow(name, shown, digits);
+      if (!st) return null;
+      var guard = setTimeout(function () {                 /* rAF 가 멈춘 화면(백그라운드) 대비 */
+        clearTimeout(guard);
+        if (TDL.box && !TDL.box.hidden && !TDL.left) telDialLaunch();
+      }, 1200);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          clearTimeout(guard);
+          if (!TDL.box || TDL.box.hidden) return;
+          telDialLaunch();
+          clearTimeout(TDL.probe);
+          TDL.probe = setTimeout(function () {             /* 자동 실행이 막혔을 때 안내 — 초록 버튼 한 번 더 */
+            if (!TDL.box || TDL.box.hidden || TDL.left) return;
+            var h = TDL.box.querySelector('#tdlHint');
+            if (h) { h.hidden = false; h.textContent = t1('전화 앱이 자동으로 열리지 않았다면 위 초록 버튼을 한 번 더 눌러 주세요'); }
+            var s2 = TDL.box.querySelector('#tdlState');
+            if (s2) s2.textContent = t1('전화 앱을 여는 중...');
+          }, 1700);
+        });
+      });
+      return TDL;
+    }
+    /* 📱 일반전화(tel:) 발신 — 기록을 남기고 화면에 "발신 중"을 띄운 뒤 전화 앱으로 연결 */
+    function callLogTel(name, shown, digits) {
+      return telDial(name, shown, digits);
     }
     function callLogKindIcon(r) { return r.kind === 'video' ? '📹' : (r.kind === 'tel' ? '📱' : '📞'); }
     function callLogKindLabel(r) { return r.kind === 'video' ? t1('화상') : (r.kind === 'tel' ? t1('일반전화') : t1('음성')); }
@@ -4021,6 +4306,12 @@
       if (r.status === 'missed') return '✕ ' + t1('부재중');
       if (r.status === 'rejected') return '✕ ' + t1('거절');
       return r.dir === 'in' ? ('↙ ' + t1('수신')) : ('↗ ' + t1('발신'));
+    }
+    /* 스마트폰 기본 통화 기록처럼 — ↗ 발신(초록) · ↙ 수신(청록) · ✕ 부재중/거절(빨강) */
+    function callLogDirInfo(r) {
+      if (r.status === 'missed') return { cls: 'miss', txt: '✕ ' + t1('부재중') };
+      if (r.status === 'rejected') return { cls: 'miss', txt: '✕ ' + t1('거절') };
+      return r.dir === 'in' ? { cls: 'in', txt: '↙ ' + t1('수신') } : { cls: 'out', txt: '↗ ' + t1('발신') };
     }
     function callLogWhen(at) {
       var d = new Date(Number(at) || Date.now());
@@ -4095,8 +4386,13 @@
         ic.textContent = callLogKindIcon(r);
         var phText = r.phone ? callLogFmtPhone(r.phone) : (r.phoneText || '');
         var txt = el('span', 'cl-txt');
+        var dInfo = callLogDirInfo(r);
+        /* 2026-12-16 — 클래스 이름 충돌 방지: .voice 는 화면 전체 시트(sheet)라 'kc-*' 로 씁니다 */
+        var kCls = r.kind === 'video' ? 'kc-video' : (r.kind === 'tel' ? 'kc-tel' : 'kc-voice');
         txt.innerHTML = '<b>' + esc(r.name || phText || t1('알 수 없는 번호')) + '</b>' +
-          '<span class="cl-sub"><span class="st' + (callLogIsMiss(r) ? ' missed' : '') + '">' + esc(callLogDirLabel(r)) + '</span> · ' + esc(callLogKindLabel(r)) + (phText ? ' · ' + esc(phText) : '') + '</span>';
+          '<span class="cl-sub"><span class="st ' + dInfo.cls + '">' + esc(dInfo.txt) + '</span>' +
+          '<span class="kd ' + kCls + '">' + esc(callLogKindIcon(r) + ' ' + callLogKindLabel(r)) + '</span>' +
+          (phText ? '<span class="ph">' + esc(phText) + '</span>' : '') + '</span>';
         main.appendChild(ic); main.appendChild(txt);
         main.addEventListener('click', function () { callLogRedial(r); });
         var meta = el('span', 'cl-meta');
@@ -4113,6 +4409,8 @@
       });
     }
     try { window.LLANO_CALL_LOG = { tel: callLogTel, add: callLogAdd, list: function () { return CALLLOG; } }; } catch (eCLX) { }
+    try { window.LLANO_TEL = { dial: telDial, open: telDialShow, hide: telDialHide, clean: telClean, state: function () { return TDL; } }; } catch (eTLX) { }
+    try { window.LLANO_CALL_UI = { ring: ringIn, ringHide: ringHide, dirShow: callDirFxShow, dirHide: callDirFxHide }; } catch (eCUX) { }
     if ($('#clClearBtn')) $('#clClearBtn').addEventListener('click', function () {
       if (!CALLLOG.length) return;
       try { if (!window.confirm(t1('통화 기록을 모두 지울까요?'))) return; } catch (e) { }
@@ -4308,6 +4606,37 @@
       try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e) { }
       return m;
     }
+    /* 📱 휴대폰 연락처에서 이름·전화번호 가져오기 (안드로이드 크롬 Contact Picker · #76471) */
+    function contactsPickAdd() {
+      try {
+        if (!(navigator.contacts && navigator.contacts.select)) {
+          toast(t1('이 브라우저는 연락처 가져오기를 지원하지 않습니다 — 이름·번호를 직접 넣어 주세요'));
+          openPhoneSheet('friend');
+          return;
+        }
+      } catch (e0) { openPhoneSheet('friend'); return; }
+      toast('📱 ' + t1('연락처를 고르세요'));
+      navigator.contacts.select(['name', 'tel'], { multiple: true }).then(function (list) {
+        var added = 0;
+        (list || []).forEach(function (c) {
+          var nm = String((c && c.name && c.name[0]) || '').trim();
+          var tel = String((c && c.tel && c.tel[0]) || '');
+          var ph = phNorm(tel);
+          if (!ph) return;
+          if (snsMembers.some(function (m) { return phNorm(m.phone || '') === ph; })) return;
+          snsMembers.unshift({ id: 'loc-' + ph, name: nm || ('친구 ' + ph.slice(-4)), flag: '📱', role: t1('연락처에서 추가'), phone: ph, online: false });
+          added++;
+        });
+        if (added) {
+          try { localStorage.setItem(MEMBERS_LS, JSON.stringify(snsMembers)); } catch (e1) { }
+          try { renderFriendList(); } catch (e2) { }
+          try { renderMembersBar(); } catch (e3) { }
+          toast('📱 ' + t1('연락처 {n}명을 친구로 추가했습니다', { n: added }));
+        } else {
+          toast(t1('새로 추가할 번호가 없습니다'));
+        }
+      }).catch(function () { toast(t1('연락처 가져오기를 취소했습니다')); });
+    }
     function snsAddFriend() {
       var nm = ($('#snsFriendName') && $('#snsFriendName').value || '').trim();
       var raw = ($('#snsFriendPhone') && $('#snsFriendPhone').value || '').trim();
@@ -4319,6 +4648,22 @@
       sharePost('/ai/sns/members', { action: 'friend', id: ACCT.id || '', friend: { name: nm, phone: ph } })
         .then(function (j) {
           if (!j || !j.ok) {
+            /* 2026-12-16 (#76471) — 서버에 닿지 않아도 이 기기에는 저장해 바로 전화를 걸 수 있게 */
+            var memL = addFriendMember({ id: 'loc-' + ph, name: nm, phone: ph, role: t1('이 기기에 저장') });
+            if (memL) {
+              try { renderMembersBar(); } catch (eL1) { }
+              try { renderFriendList(); } catch (eL2) { }
+              if (hits) {
+                hits.innerHTML = '<div class="hit-card">' +
+                  '<span>✅ <b>' + esc(nm) + '</b> · ' + esc(phFmt(ph)) + ' — ' + esc(t1('이 기기에 저장했습니다(서버 연결 없음)')) + '</span>' +
+                  '<button type="button" id="snsHitTel">📱 ' + esc(t1('일반전화')) + '</button>' +
+                  '<button type="button" id="snsHitTalk2">💬 ' + esc(t1('톡 열기')) + '</button></div>';
+                if ($('#snsHitTel')) $('#snsHitTel').addEventListener('click', function () { closeSheets(); try { telDial(nm, phFmt(ph), ph); } catch (eT) { } });
+                if ($('#snsHitTalk2')) $('#snsHitTalk2').addEventListener('click', function () { closeSheets(); switchMode('sns'); openMemberDm(memL); });
+              }
+              toast('✅ ' + t1('{who}님을 이 기기에 저장했습니다', { who: nm }));
+              return;
+            }
             if (hits) hits.innerHTML = '<div style="color:#b91c1c;font-weight:800">' + esc((j && j.message) || '친구를 추가하지 못했습니다') + '</div>';
             return;
           }
@@ -4494,6 +4839,7 @@
     }
     function startVoiceCall(rid, nm, ph) {
       window.__LLANO_AUDIO_ONLY = true;
+      window.__LLANO_CALL_DIR = 'out';   /* ↗ 거는 중 (#76426) */
       try { ringFriend(rid, nm, 'audio'); } catch (eR) { }
     if (typeof startCallWithRoom === 'function') startCallWithRoom(rid || activeRoomId || 'global', nm || '', ph || '');
     else if (typeof switchMode === 'function') switchMode('call');
@@ -4501,6 +4847,7 @@
   }
   function startVideoCall(rid, nm, ph) {
     window.__LLANO_AUDIO_ONLY = false;
+    window.__LLANO_CALL_DIR = 'out';   /* ↗ 거는 중 (#76426) */
     try { ringFriend(rid, nm, 'video'); } catch (eR) { }
     if (typeof startCallWithRoom === 'function') startCallWithRoom(rid || activeRoomId || 'global', nm || '', ph || '');
     else if (typeof switchMode === 'function') switchMode('call');
@@ -6152,8 +6499,51 @@
       callTitlePaint(roomName || map[rk] || (rk + t1(' 회의실')), rk);
       $$('#callPresets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-croom') === rk); });
       if ($('#remoteRoomName')) $('#remoteRoomName').textContent = currentCallRoom;
+      /* 2026-12-16 (#76426) — 화면 위에 ↗ 발신 중 / ↙ 수신 중 + 이름·번호 (카메라·연결보다 먼저 띄웁니다) */
+      try { callDirFxShow(window.__LLANO_CALL_DIR === 'in' ? 'in' : 'out', roomName || map[rk] || rk, phone || ''); } catch (eDF) { }
       startLocalMedia();
       cnStart(rk, phone || '', roomName || '');
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════
+       📶 화상·음성 통화 화면 위 '↗ 발신 중 / ↙ 수신 중' 표시 (2026-12-16 · #76426)
+       · 일반전화처럼 누가 걸었는지(이름·번호)와 방향이 또렷하게 보이도록
+       ══════════════════════════════════════════════════════════════════════ */
+    var CDF = { timer: null, t0: 0, dir: 'out', who: '', num: '', connected: false };
+    function callDirFxShow(dir, name, phone) {
+      var box = $('#callDirFx');
+      if (!box) return;
+      CDF.dir = (dir === 'in') ? 'in' : 'out';
+      CDF.who = String(name || '').trim();
+      CDF.num = '';
+      try { var c = telClean(phone || ''); if (c.ok) CDF.num = telPretty('', c.digits); } catch (e0) { }
+      CDF.t0 = Date.now();
+      CDF.connected = false;
+      var bg = $('#cdfBadge'), wh = $('#cdfWho'), nu = $('#cdfNum'), tm = $('#cdfTime');
+      if (bg) { bg.textContent = CDF.dir === 'in' ? '↙ ' + t1('수신 중') : '↗ ' + t1('발신 중'); bg.className = 'cdf-badge ' + CDF.dir; }
+      if (wh) wh.textContent = CDF.who || (CDF.dir === 'in' ? t1('전화가 왔어요') : t1('거는 중'));
+      if (nu) { nu.textContent = CDF.num; nu.hidden = !CDF.num; }
+      if (tm) tm.textContent = '00:00';
+      box.className = 'call-dir-fx show ' + CDF.dir;
+      box.hidden = false;
+      clearInterval(CDF.timer);
+      CDF.timer = setInterval(function () {
+        if (!box || box.hidden) return;
+        var t = $('#cdfTime');
+        if (t) t.textContent = telClock(Date.now() - CDF.t0);
+        var n = 0;
+        try { n = Number(remotePeerCount || 0); } catch (e1) { }
+        if (n > 0 && !CDF.connected) {
+          CDF.connected = true;
+          var b2 = $('#cdfBadge');
+          if (b2) { b2.textContent = (CDF.dir === 'in' ? '↙ ' : '↗ ') + t1('연결됨'); b2.className = 'cdf-badge ' + CDF.dir + ' on'; }
+        }
+      }, 500);
+    }
+    function callDirFxHide() {
+      clearInterval(CDF.timer); CDF.timer = null;
+      var box = $('#callDirFx');
+      if (box) { box.hidden = true; box.className = 'call-dir-fx'; }
     }
 
     var pendingCallRoom = '', pendingCallName = '', pendingCallPhone = '';
@@ -6175,6 +6565,7 @@
       if (NETCALL.on) cnStop(false);
       stopLocalMedia();
       if ($('#callView')) $('#callView').hidden = true;
+      try { callDirFxHide(); } catch (eDFH) { }
       if (mode === 'sns') {
         threadEl.hidden = true;
         if (comp) comp.hidden = true;
