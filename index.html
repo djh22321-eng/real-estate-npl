@@ -2207,6 +2207,17 @@ img,video,iframe,canvas{max-width:100%}
   #llanoZoomBtn{transform:scale(.86);transform-origin:left bottom;bottom:6px!important;left:8px!important;opacity:.92}
   /* 본문 글자·버튼 */
   main p, .sec p, .cnt p{font-size:16px;line-height:1.7}
+  /* 아주 좁은 화면(360~380) : 정회원 버튼 여백 확보 · 도구 줄은 한 줄 스크롤 */
+  @media (max-width:380px){
+    #publicTopbar .brand .ll-logo{max-width:104px}
+    #publicTopbar .cta-group .cta{padding:0 8px!important;font-size:12.5px!important}
+    #publicTopbar .cta-group .cta-member{min-width:74px}
+    #publicTopbar .wrap{gap:6px!important;padding:0 10px!important}
+  }
+  #x4Toolbar{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #x4Toolbar::-webkit-scrollbar{display:none}
+  #x4Toolbar .x4-tb{flex:0 0 auto}
   /* 주요 조작 버튼은 손가락 크기(44px) — 검색·도구·음성·조회 */
   #x4Toolbar .x4-tb{min-height:44px!important;padding:10px 14px!important}
   .diag-go,.search-go,.btn-go,button[type="submit"].btn{min-height:44px}
