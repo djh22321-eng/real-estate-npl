@@ -5131,9 +5131,20 @@
         { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.relay.metered.ca:80' }
       ];
-      try { if (window.__LLANO_TURN && window.__LLANO_TURN.urls) list.push(window.__LLANO_TURN); } catch (e) { }
+      try {
+        if (Array.isArray(window.__LLANO_TURN)) window.__LLANO_TURN.forEach(function (x) { if (x && x.urls) list.push(x); });
+        else if (window.__LLANO_TURN && window.__LLANO_TURN.urls) list.push(window.__LLANO_TURN);
+      } catch (e) { }
       return list;
     }
+    /* 서버(/ai/call/ice)에 TURN 이 설정돼 있으면 한 번 받아 둡니다 (없으면 STUN 만으로 기존과 동일) */
+    try {
+      fetch(API + '/ai/call/ice').then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok || !Array.isArray(j.iceServers)) return;
+        var t = j.iceServers.filter(function (x) { return x && /^turns?:/.test(String(x.urls || '')); });
+        if (t.length) window.__LLANO_TURN = t;
+      }).catch(function () { });
+    } catch (eIce) { }
     try { window.__LLANO_CALL = NETCALL; } catch (e0) { }
     function cnPid() {
       var p = '';
