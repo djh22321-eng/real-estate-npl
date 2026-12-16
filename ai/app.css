@@ -2671,7 +2671,7 @@ body[data-rail-theme="dark"] .chap-del,body[data-rail-theme="night"] .chap-del{c
    · 🌙 에메랄드 다크 테마(body[data-theme=dark])일 때만 기존 다크 화면 유지
    ══════════════════════════════════════════════════════════════════════════ */
 /* 2026-12-16 — 안드로이드 크롬 자동 다크 테마(Force Dark) 차단: only light 선언이 필요 */
-:root,html,body{color-scheme:only light!important}
+:root,html,body{color-scheme:light only!important}
 body:not([data-theme="dark"]) .call-view{background:#eef7f2}
 body:not([data-theme="dark"]) .call-stage{background:linear-gradient(180deg,#e3f3fd 0%,#f1fbf5 55%,#ddf2e3 100%)}
 body:not([data-theme="dark"]) .video-box{background:#d9ebe3;border:1px solid rgba(15,107,79,.16)}
@@ -2711,3 +2711,14 @@ body[data-theme="sky"] .app{background:linear-gradient(180deg,#DCEEFB 0%,#EAF5FD
 body[data-theme="meadow"] .app{background:linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)}
 body[data-theme="bloom"] .app{background:linear-gradient(180deg,#FCE8F3 0%,#EEF2FF 100%)}
 body[data-theme="dark"] .app{background:#0a1915}
+
+
+/* 2026-12-16 — 🎨 바탕색 7종 미리보기 스와치: 삼성 인터넷·크롬 강제 다크(Forced Dark)에서도 절대 반전되지 않게
+   단색 대신 밝은 그라데이션을 명시(!important)합니다. (사진 2종은 img/url 그대로) */
+.theme-grid button[data-theme="meadow"] i{background:linear-gradient(180deg,#CDE8FB 0%,#E4F3FA 45%,#D4EFE3 100%)!important;border:1px solid rgba(15,23,42,.12)!important}
+.theme-grid button[data-theme="sky"] i{background:linear-gradient(180deg,#CBE4FA 0%,#DCEEFB 100%)!important;border:1px solid rgba(15,23,42,.12)!important}
+.theme-grid button[data-theme="white"] i{background:linear-gradient(180deg,#ffffff 0%,#eef2f6 100%)!important;border:1px solid #cbd5e1!important}
+.theme-grid button[data-theme="bloom"] i{background:linear-gradient(180deg,#FCE8F3 0%,#EEF2FF 100%)!important;border:1px solid rgba(15,23,42,.12)!important}
+.theme-grid button[data-theme="prairie"] i,.theme-grid button[data-theme="vivid"] i{background-size:cover!important;background-position:center!important}
+.theme-grid button{background:#ffffff!important}
+.theme-grid button.on{background:#f3fbf7!important}
