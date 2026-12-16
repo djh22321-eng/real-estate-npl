@@ -97,7 +97,7 @@ a{color:var(--brand);text-decoration:none}
 .inp{width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line2);background:#fff;
   font-size:13px;font-weight:700;color:var(--ink);outline:none;transition:.15s}
 .inp:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(22,169,124,.13)}
-.inp::placeholder{color:#9aa8a3;font-weight:600}
+.inp::placeholder{color:#6b7280;font-weight:600}
 textarea.inp{min-height:64px;resize:vertical;line-height:1.5;font-weight:600}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
@@ -174,7 +174,7 @@ textarea.inp{min-height:64px;resize:vertical;line-height:1.5;font-weight:600}
 .doc table.pt tr.side th{background:#eef4f1;font-size:11.5px;letter-spacing:.04em;text-align:center;white-space:normal}
 
 .doc h3{margin:13px 0 4px;font-size:12.8px;font-weight:900;color:#0d5a43;letter-spacing:-.005em}
-.doc h3 .s{display:inline-block;margin-right:5px;color:#16a97c}
+.doc h3 .s{display:inline-block;margin-right:5px;color:#0d7a58}
 .doc p{margin:0 0 6px;text-align:justify}
 .doc ol,.doc ul{margin:0 0 6px;padding-left:17px}
 .doc li{margin:0 0 3px;text-align:justify}
@@ -1140,7 +1140,7 @@ I18N.ja = {
 
   function partyTable() {
     var d = L().doc;
-    function row(label, val) { return '<tr><th>' + esc(label) + '</th><td>' + (val ? esc(val) : '<span style="color:#94a3b8">' + esc(d.blank) + '</span>') + '</td></tr>'; }
+    function row(label, val) { return '<tr><th>' + esc(label) + '</th><td>' + (val ? esc(val) : '<span style="color:#64748b">' + esc(d.blank) + '</span>') + '</td></tr>'; }
     var p = L().provShort;
     var g = state.gap;
     return '<table class="pt"><tbody>' +
