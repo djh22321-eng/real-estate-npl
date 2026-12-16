@@ -6,7 +6,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1360, minimum-scale=0.2, maximum-scale=5.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LLANO Discovery · RE:NPL Pro">
 <meta property="og:title" content="RE:NPL Pro — 부동산·NPL·경매 통합분석기 | LLANO Discovery">
@@ -2401,6 +2401,73 @@ html.llano-guard #contract-paper{background-image:none !important}
 
 </style>
 <!-- llano-guard:css:end -->
+
+<!-- ═════════ 2026-12-17 표준 반응형 (RE:NPL Pro · 손님 최상 조건) ═════════ -->
+<style id="stdResponsive1217">
+*,*::before,*::after{box-sizing:border-box}
+img,video,iframe,canvas{max-width:100%}
+
+/* ── 휴대폰(~767) : 상단 3줄로 압축, 첫 화면에 검색·조회 CTA ── */
+@media (max-width:767px){
+  #tb2 .tb2-in{min-height:52px;padding:5px 12px!important;row-gap:0!important;flex-wrap:nowrap!important;gap:8px}
+  #tb2 .tb2-brand{gap:8px;min-width:0}
+  #tb2 .tb2-brand .ll-logo{height:28px!important;width:auto!important;max-width:142px}
+  #tb2 .tb2-svc{display:none}
+  #tb2 .tb2-links{display:none!important}      /* ☰ 서랍(#llano-jump)에 같은 링크가 있습니다 */
+  #tb2 .tb2-right{gap:6px!important;margin-left:auto!important}
+  #tb2 .tb2-right .tb2-link{min-height:38px;display:inline-flex;align-items:center;padding:0 8px;font-size:12px}
+  #tb2 .tb2-join{min-height:40px!important;display:inline-flex;align-items:center;padding:0 10px!important;font-size:12px!important;border-radius:9px}
+  #tb2 .tb2-join span{display:none!important}
+  #tb2 .tb2-utils{padding:4px 12px 6px!important;row-gap:4px!important}
+  #tb2 .tb-live{height:32px!important}
+  /* 유틸 버튼 줄 — 가로 스크롤이지만 왼쪽 끝(첫 버튼)부터 보이게 */
+  #tb2 .topbar-actions{justify-content:flex-start!important;flex-wrap:nowrap!important;overflow-x:auto!important;padding-right:22px!important;scroll-snap-type:x proximity;
+    padding-top:4px!important;border-top:1px dashed #E2EAE5!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  #tb2 .topbar-actions .btn{flex:0 0 auto;min-height:40px;padding:0 11px!important;font-size:12px!important;border-radius:9px}
+  #x4Toolbar .x4-tb{min-height:42px!important;padding:6px 12px!important;font-size:12.5px!important}
+  #x4Toolbar{height:auto!important;min-height:50px;padding:4px 8px!important}
+  /* 첫 화면 히어로 압축 — 검색·조회 버튼이 잘리지 않고 한 화면에 */
+  #view-dashboard .v2-hero{padding:10px 14px 8px!important}
+  .v2-hero-kicker{margin-bottom:4px!important;font-size:11px!important;height:24px;padding:0 10px}
+  .v2-hero h1{font-size:18.5px!important;line-height:1.34!important;margin:6px 0 6px!important;word-break:keep-all;letter-spacing:-.04em}
+  .v2-hero-line{word-break:keep-all}
+  .v2-hero-line{font-size:12.5px!important;line-height:1.45!important;margin:0 0 10px!important}
+  .v2-hero-in{gap:0!important}
+  .v2-search{padding:4px!important}
+  .v2-search input{height:46px!important;font-size:15.5px!important}
+  .v2-search-go{height:46px!important;min-width:66px;font-size:14.5px!important}
+  .v2-chips{gap:6px!important;margin-top:8px}
+  .v2-chip{min-height:38px;padding:7px 12px!important;font-size:12px!important}
+  .v2-cmp{padding:12px!important}
+  .v2-cmp-b{min-height:48px!important;font-size:15px!important;display:flex;align-items:center;justify-content:center}
+  .v2-authline{font-size:12.5px!important;line-height:1.6}
+  /* 터치 조작 : 기간 전환·탭·KPI 버튼 44px */
+  .btn,.tab,.chip,.seg button,.kpi,.v2-menu a,.v2-tile{min-height:44px}
+  .btn.sm,.chip.sm,.topbar-actions .btn,.v2-chip{min-height:40px}
+  /* 본문 글자 */
+  .content p,.card p,.note{font-size:15.5px;line-height:1.7}
+}
+
+/* ── 태블릿(768~1023) : 여백 확보 · 터미널 톤 유지 ── */
+@media (min-width:768px) and (max-width:1023px){
+  #tb2 .tb2-utils{padding:6px 18px!important}
+  .v2-cmp-b{min-height:46px}
+}
+
+/* ── PC(1280+) : 좌 패널 340~420 · 본문은 1280~1440 안에서 ── */
+@media (min-width:1280px){
+  .sidebar{width:260px}
+  .main{margin-left:260px}
+  .content,.view{max-width:1440px}
+}
+
+/* ── 표 : 표만 옆으로 넘기고 첫 열(물건·단지명)은 고정 ── */
+.std-tbl-x{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:10px}
+.std-tbl-x>table{min-width:max-content}
+.std-tbl-x>table th:first-child,.std-tbl-x>table td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 rgba(15,23,42,.08)}
+@media print{.std-tbl-x{overflow:visible!important}.std-tbl-x>table th:first-child,.std-tbl-x>table td:first-child{position:static!important;box-shadow:none!important}}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -24605,5 +24672,39 @@ body[data-auth="member"] .tb2-join,body[data-auth="admin"] .tb2-join{display:non
 
 </script>
 <!-- llano-guard:js:end -->
+
+<script id="stdTableWrap1217">
+(function () {
+  'use strict';
+  function wrap(root) {
+    var list = (root || document).querySelectorAll ? (root || document).querySelectorAll('table') : [];
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (t.closest('.std-tbl-x') || t.closest('[contenteditable]')) continue;
+      var d = document.createElement('div');
+      d.className = 'std-tbl-x';
+      t.parentNode.insertBefore(d, t);
+      d.appendChild(t);
+    }
+  }
+  wrap(document);
+  var timer = null;
+  try {
+    new MutationObserver(function (muts) {
+      var hit = false;
+      for (var i = 0; i < muts.length && !hit; i++) {
+        for (var j = 0; j < muts[i].addedNodes.length; j++) {
+          var n = muts[i].addedNodes[j];
+          if (n.nodeType === 1 && (n.tagName === 'TABLE' || (n.querySelector && n.querySelector('table')))) { hit = true; break; }
+        }
+      }
+      if (!hit) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () { wrap(document); }, 350);
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+  window.stdWrapTables = wrap;
+})();
+</script>
 </body>
 </html>
