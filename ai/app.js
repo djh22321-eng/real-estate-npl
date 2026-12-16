@@ -2715,7 +2715,6 @@
       var v = $('#callLocalVideo'); if (v) v.srcObject = null;
       var ph = $('#callPh'); if (ph) ph.hidden = false;
     }
-    if ($('#btnTopCall')) $('#btnTopCall').addEventListener('click', openCallSheet);
     if ($('#callClose')) $('#callClose').addEventListener('click', function () { stopLocalCam(); $('#sheetCall').hidden = true; });
     if ($('#callCamBtn')) $('#callCamBtn').addEventListener('click', function () {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -3377,7 +3376,7 @@
         call.textContent = t1('📞 전화');
         call.title = (m.name || '') + ' · ' + t1('음성 통화') + ' / ' + t1('화상 통화') + ' / ' + t1('휴대폰 전화');
         /* 화상·일반전화는 전화 버튼의 방법 고르기 시트에서 바로 (이름 줄을 잡아먹지 않게) */
-        call.addEventListener('click', function (ev) { ev.stopPropagation(); openCallSheet(m); });
+        call.addEventListener('click', function (ev) { ev.stopPropagation(); openCallPickSheet(m); });
         acts.appendChild(talk); acts.appendChild(call);
         row.appendChild(who); row.appendChild(acts);
         box.appendChild(row);
@@ -3385,7 +3384,7 @@
     }
 
     /* 📞 전화 버튼 — 음성 통화 · 화상 통화 · 휴대폰 전화를 한 번에 고르는 시트 */
-    function openCallSheet(m) {
+    function openCallPickSheet(m) {
       ensureDmRoom(m);
       var phRaw = (typeof phNorm === 'function') ? phNorm(m.phone || '') : String(m.phone || '').replace(/[^0-9]/g, '');
       var sh = $('#sheetCallPick');

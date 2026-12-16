@@ -638,20 +638,25 @@ body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20261215leaficon')}
 .theme-grid button span{font-size:10.5px;color:#526575}
 
 /* 바탕색 테마 5종 — 모든 바탕색에서 글씨 100% 고대비 또렷하게 */
-body[data-theme="meadow"] .thread,body[data-theme="meadow"] .sns-msgs{background:radial-gradient(120% 60% at 75% -10%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)!important}
+body[data-theme="meadow"] .thread{background:radial-gradient(120% 60% at 75% -10%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)!important}
+body[data-sns-theme="meadow"] .sns-msgs{background:radial-gradient(120% 60% at 75% -10%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg,#CFE9FC 0%,#E5F4FC 48%,#D4EFE2 100%)!important}
 body[data-theme="meadow"] .topbar{background:rgba(207,233,252,.94)!important}
 
-body[data-theme="sky"] .thread,body[data-theme="sky"] .sns-msgs{background:linear-gradient(180deg,#C5E2FA 0%,#DCEEFB 55%,#C9E4F8 100%)!important}
+body[data-theme="sky"] .thread{background:linear-gradient(180deg,#C5E2FA 0%,#DCEEFB 55%,#C9E4F8 100%)!important}
+body[data-sns-theme="sky"] .sns-msgs{background:linear-gradient(180deg,#C5E2FA 0%,#DCEEFB 55%,#C9E4F8 100%)!important}
 body[data-theme="sky"] .topbar{background:rgba(197,226,250,.94)!important}
 
-body[data-theme="white"] .thread,body[data-theme="white"] .sns-msgs{background:#f8fafc!important}
+body[data-theme="white"] .thread{background:#f8fafc!important}
+body[data-sns-theme="white"] .sns-msgs{background:#f8fafc!important}
 body[data-theme="white"] .topbar{background:rgba(255,255,255,.96)!important}
 
-body[data-theme="bloom"] .thread,body[data-theme="bloom"] .sns-msgs{background:linear-gradient(180deg,#FCE8F3 0%,#F3EEFF 55%,#E8F3FF 100%)!important}
+body[data-theme="bloom"] .thread{background:linear-gradient(180deg,#FCE8F3 0%,#F3EEFF 55%,#E8F3FF 100%)!important}
+body[data-sns-theme="bloom"] .sns-msgs{background:linear-gradient(180deg,#FCE8F3 0%,#F3EEFF 55%,#E8F3FF 100%)!important}
 body[data-theme="bloom"] .topbar{background:rgba(252,232,243,.94)!important}
 
 /* 다크 모드: 어두운 배경 위 모든 글자·바·칩을 순백/형광 에메랄드로 고대비 전환 */
-body[data-theme="dark"] .thread,body[data-theme="dark"] .sns-msgs{background:linear-gradient(180deg,#0A1915 0%,#102721 60%,#081411 100%)!important}
+body[data-theme="dark"] .thread{background:linear-gradient(180deg,#0A1915 0%,#102721 60%,#081411 100%)!important}
+body[data-sns-theme="dark"] .sns-msgs{background:linear-gradient(180deg,#0A1915 0%,#102721 60%,#081411 100%)!important}
 body[data-theme="dark"] .topbar{background:rgba(10,25,21,.95)!important;border-bottom-color:rgba(255,255,255,.14)!important}
 body[data-theme="dark"] .top-brand b,body[data-theme="dark"] .top-brand i{color:#ffffff!important}
 body[data-theme="dark"] .mode-tabs{background:rgba(10,25,21,.92)!important;border-bottom-color:rgba(255,255,255,.14)!important}
@@ -663,10 +668,13 @@ body[data-theme="dark"] .composer textarea{background:#ffffff!important;color:#1
 body[data-theme="dark"] .disclaimer,body[data-theme="dark"] .msg-meta,body[data-theme="dark"] .msg-who,body[data-theme="dark"] .welcome h1,body[data-theme="dark"] .welcome p{color:#e2e8f0!important}
 body[data-theme="dark"] .day-chip{background:rgba(255,255,255,.14)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,.2)!important}
 body[data-theme="dark"] .chips button{background:#16332b!important;color:#ffffff!important;border:1px solid #34d399!important}
-body[data-theme="dark"] .sns-rooms,body[data-theme="dark"] .sns-head,body[data-theme="dark"] .sns-form,body[data-theme="dark"] .call-bar{background:#0f241f!important;border-color:rgba(255,255,255,.14)!important;color:#ffffff!important}
-body[data-theme="dark"] .sns-head b,body[data-theme="dark"] .sns-head span{color:#ffffff!important}
-body[data-theme="dark"] .sns-rooms button,body[data-theme="dark"] .call-presets button{background:#193830!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
-body[data-theme="dark"] .sns-rooms button.on,body[data-theme="dark"] .call-presets button.on{background:#10b981!important;color:#052e16!important}
+body[data-sns-theme="dark"] .sns-rooms,body[data-sns-theme="dark"] .sns-head,body[data-sns-theme="dark"] .sns-form{background:#0f241f!important;border-color:rgba(255,255,255,.14)!important;color:#ffffff!important}
+body[data-theme="dark"] .call-bar{background:#0f241f!important;border-color:rgba(255,255,255,.14)!important;color:#ffffff!important}
+body[data-sns-theme="dark"] .sns-head b,body[data-sns-theme="dark"] .sns-head span{color:#ffffff!important}
+body[data-sns-theme="dark"] .sns-rooms button{background:#193830!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
+body[data-theme="dark"] .call-presets button{background:#193830!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
+body[data-sns-theme="dark"] .sns-rooms button.on{background:#10b981!important;color:#052e16!important}
+body[data-theme="dark"] .call-presets button.on{background:#10b981!important;color:#052e16!important}
 
 /* 카카오톡 스타일 진검정 고대비 폰트 (밝은 바탕 위에서도 눈이 번쩍 뜨이는 굵기) */
 body{color:#111111!important;font-weight:600!important}
@@ -931,37 +939,26 @@ body{color:#111111!important;font-weight:600!important}
    · 모든 글씨는 진검정(#111111) — 초원 위에서도 또렷하게
    ══════════════════════════════════════════════════════════════ */
 body[data-theme="prairie"] .thread,
-body[data-theme="prairie"] .sns-msgs,
-body[data-sns-theme="prairie"] .thread,
 body[data-sns-theme="prairie"] .sns-msgs{
   background-image:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.36) 100%),url("/ai/bg-prairie.jpg?v=20261215mongolia")!important;
   background-size:cover!important;
   background-position:center 62%!important;
   background-repeat:no-repeat!important;
 }
-body[data-theme="prairie"] .topbar,
-body[data-sns-theme="prairie"] .topbar{
+body[data-theme="prairie"] .topbar{
   background:rgba(255,255,255,.88)!important;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   border-bottom-color:rgba(17,17,17,.12)!important;
 }
 body[data-theme="prairie"] .top-brand b,
 body[data-theme="prairie"] .top-brand i,
-body[data-theme="prairie"] .mode-tabs button,
-body[data-sns-theme="prairie"] .top-brand b,
-body[data-sns-theme="prairie"] .top-brand i{color:#111111!important}
-body[data-theme="prairie"] .mode-tabs,
-body[data-sns-theme="prairie"] .mode-tabs{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:rgba(17,17,17,.12)!important}
-body[data-theme="prairie"] .mode-tabs button,
-body[data-sns-theme="prairie"] .mode-tabs button{background:rgba(255,255,255,.9)!important;color:#111111!important;border-color:rgba(17,17,17,.14)!important}
-body[data-theme="prairie"] .mode-tabs button.on,
-body[data-sns-theme="prairie"] .mode-tabs button.on{background:#0f6b4f!important;color:#ffffff!important;border-color:#0f6b4f!important}
-body[data-theme="prairie"] .composer-wrap,
-body[data-sns-theme="prairie"] .composer-wrap{background:rgba(255,255,255,.9)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid rgba(17,17,17,.1)!important}
-body[data-theme="prairie"] .composer,
-body[data-sns-theme="prairie"] .composer{background:rgba(255,255,255,.96)!important}
-body[data-theme="prairie"] .composer textarea,
-body[data-sns-theme="prairie"] .composer textarea{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
+body[data-theme="prairie"] .mode-tabs button{color:#111111!important}
+body[data-theme="prairie"] .mode-tabs{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:rgba(17,17,17,.12)!important}
+body[data-theme="prairie"] .mode-tabs button{background:rgba(255,255,255,.9)!important;color:#111111!important;border-color:rgba(17,17,17,.14)!important}
+body[data-theme="prairie"] .mode-tabs button.on{background:#0f6b4f!important;color:#ffffff!important;border-color:#0f6b4f!important}
+body[data-theme="prairie"] .composer-wrap{background:rgba(255,255,255,.9)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid rgba(17,17,17,.1)!important}
+body[data-theme="prairie"] .composer{background:rgba(255,255,255,.96)!important}
+body[data-theme="prairie"] .composer textarea{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
 body[data-theme="prairie"] .bubble,
 body[data-sns-theme="prairie"] .sns-msg .sb,
 body[data-sns-theme="prairie"] .sns-msg.other .sb{
@@ -1470,9 +1467,7 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
   }
   .welcome .hero-slogan,
   body[data-theme="prairie"] .welcome .hero-slogan,
-  body[data-sns-theme="prairie"] .welcome .hero-slogan,
-  body[data-theme="dark"] .welcome .hero-slogan,
-  body[data-sns-theme="dark"] .welcome .hero-slogan{
+  body[data-theme="dark"] .welcome .hero-slogan{
     background:none!important;
     border:0!important;padding:0!important;box-shadow:none!important;backdrop-filter:none!important;
     text-wrap:balance;
@@ -1490,12 +1485,10 @@ body[data-theme="dark"] .ll-brand em,body[data-sns-theme="dark"] .ll-brand em{co
     font-weight:900!important;letter-spacing:.08em;
     text-shadow:0 -1px 0 #fff,0 1px 0 rgba(2,44,33,.8),0 3px 6px rgba(2,44,33,.25);
   }
-  body[data-theme="prairie"] .welcome .hero-slogan,
-  body[data-sns-theme="prairie"] .welcome .hero-slogan{
+  body[data-theme="prairie"] .welcome .hero-slogan{
     -webkit-text-stroke:.25px rgba(6,78,59,.35);
   }
-  body[data-theme="dark"] .top-brand b,
-  body[data-sns-theme="dark"] .top-brand b{
+  body[data-theme="dark"] .top-brand b{
     background:linear-gradient(178deg,#ffffff 0%,#d1fae5 30%,#6ee7b7 62%,#34d399 86%,#10b981 100%)!important;
     -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
     text-shadow:0 -1px 0 rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.8),0 4px 12px rgba(0,0,0,.6);
@@ -1627,14 +1620,14 @@ body[data-theme="dark"] .topbar .top-brand .top-name{color:#fff!important}
 .rail .rail-link:hover{background:#e9faf2;color:#063b2b}
 .rail .rail-link em{background:#0f766e}
 .rail .sb-link:hover,.rail .sb-btn:hover{background:#e9faf2!important;color:#063b2b!important}
-body[data-theme="dark"] .rail .tool,
+body[data-rail-theme="dark"] .rail .tool,
 body[data-rail-theme="night"] .rail .tool{background:linear-gradient(180deg,#0d2a21,#081d17)!important;
   border-color:#1f7a5c!important;box-shadow:none}
-body[data-theme="dark"] .rail .tool b,
+body[data-rail-theme="dark"] .rail .tool b,
 body[data-rail-theme="night"] .rail .tool b{color:#eafff6!important}
-body[data-theme="dark"] .rail .tool i,
+body[data-rail-theme="dark"] .rail .tool i,
 body[data-rail-theme="night"] .rail .tool i{color:#7ef0c0!important}
-body[data-theme="dark"] .rail .tool span,
+body[data-rail-theme="dark"] .rail .tool span,
 body[data-rail-theme="night"] .rail .tool span{background:linear-gradient(135deg,#0f5f47,#0a3d2e)!important;color:#c9ffe8!important}
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1700,8 +1693,6 @@ body[data-theme="dark"] .topbar #btnTopVoice.ico{color:#7fd8ef!important;border-
    · 기존 🌿 라노 대초원(prairie) 테마는 손대지 않습니다
    ══════════════════════════════════════════════════════════════ */
 body[data-theme="vivid"] .thread,
-body[data-theme="vivid"] .sns-msgs,
-body[data-sns-theme="vivid"] .thread,
 body[data-sns-theme="vivid"] .sns-msgs{
   background-image:linear-gradient(180deg,rgba(255,255,255,.02) 0%,rgba(255,255,255,0) 45%,rgba(255,255,255,.03) 100%),url("/ai/bg-prairie-vivid.jpg?v=20261215vivid")!important;
   background-size:cover!important;
@@ -1709,27 +1700,19 @@ body[data-sns-theme="vivid"] .sns-msgs{
   background-repeat:no-repeat!important;
 }
 /* 상단바 · 창 변환 탭 — 사진 위에서도 흰 판 + 진검정 */
-body[data-theme="vivid"] .topbar,
-body[data-sns-theme="vivid"] .topbar{
+body[data-theme="vivid"] .topbar{
   background:rgba(255,255,255,.94)!important;
   backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);
   border-bottom-color:rgba(17,17,17,.12)!important;
 }
-body[data-theme="vivid"] .top-brand i,
-body[data-sns-theme="vivid"] .top-brand i{color:#111111!important}
-body[data-theme="vivid"] .mode-tabs,
-body[data-sns-theme="vivid"] .mode-tabs{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:rgba(17,17,17,.12)!important}
-body[data-theme="vivid"] .mode-tabs button,
-body[data-sns-theme="vivid"] .mode-tabs button{background:rgba(255,255,255,.95)!important;color:#111111!important;border-color:rgba(17,17,17,.14)!important}
-body[data-theme="vivid"] .mode-tabs button.on,
-body[data-sns-theme="vivid"] .mode-tabs button.on{background:#0f6b4f!important;color:#ffffff!important;border-color:#0f6b4f!important}
+body[data-theme="vivid"] .top-brand i{color:#111111!important}
+body[data-theme="vivid"] .mode-tabs{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:rgba(17,17,17,.12)!important}
+body[data-theme="vivid"] .mode-tabs button{background:rgba(255,255,255,.95)!important;color:#111111!important;border-color:rgba(17,17,17,.14)!important}
+body[data-theme="vivid"] .mode-tabs button.on{background:#0f6b4f!important;color:#ffffff!important;border-color:#0f6b4f!important}
 /* 입력창 */
-body[data-theme="vivid"] .composer-wrap,
-body[data-sns-theme="vivid"] .composer-wrap{background:rgba(255,255,255,.95)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(17,17,17,.1)!important}
-body[data-theme="vivid"] .composer,
-body[data-sns-theme="vivid"] .composer{background:transparent!important}
-body[data-theme="vivid"] .composer textarea,
-body[data-sns-theme="vivid"] .composer textarea{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
+body[data-theme="vivid"] .composer-wrap{background:rgba(255,255,255,.95)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(17,17,17,.1)!important}
+body[data-theme="vivid"] .composer{background:transparent!important}
+body[data-theme="vivid"] .composer textarea{background:#ffffff!important;color:#111111!important;border-color:rgba(17,17,17,.16)!important}
 body[data-theme="vivid"] .plus,body[data-theme="vivid"] .mic{background:#ffffff!important;color:#3f5768!important}
 /* 말풍선 — 흰 카드 .94 + 진검정 (내 말풍선은 카톡 노랑 유지) */
 body[data-theme="vivid"] .bubble,
@@ -1848,10 +1831,8 @@ body[data-logo="badge"]{--llano-logo:url('/ai/icon-192.png?v=20261216tm')}
 .top-badge,
 body .top-badge,
 body[data-theme] .top-badge,
-body[data-sns-theme] .top-badge,
 body[data-rail-theme] .top-badge,
-body[data-theme="dark"] .top-badge,
-body[data-sns-theme="dark"] .top-badge{
+body[data-theme="dark"] .top-badge{
   background:linear-gradient(180deg,#0B2A20 0%,#030F0A 100%)!important;
   color:#F0D08E!important;-webkit-text-fill-color:#F0D08E!important;
   border:1px solid rgba(212,175,85,.9)!important;
@@ -1871,7 +1852,6 @@ body[data-sns-theme="dark"] .top-badge{
 /* ── ④ SNS 톡 이름표('LLANO · 방금') — 사진 배경에서도 흰 알약 칩으로 선명하게 ── */
 .sns-msg small,
 body .sns-msg small,
-body[data-theme] .sns-msg small,
 body[data-sns-theme] .sns-msg small,
 body[data-sns-theme="vivid"] .sns-msg small,
 body[data-sns-theme="prairie"] .sns-msg small{
@@ -1884,18 +1864,15 @@ body[data-sns-theme="prairie"] .sns-msg small{
 }
 
 /* ── ⑤ 어두운 바탕(다크)에서 환영 글씨가 묻히지 않게 ─────────────────── */
-body[data-theme="dark"] .welcome .hero-slogan,
-body[data-sns-theme="dark"] .welcome .hero-slogan{
+body[data-theme="dark"] .welcome .hero-slogan{
   color:#ecfff7!important;-webkit-text-fill-color:#ecfff7!important;
   text-shadow:0 1px 2px rgba(0,0,0,.8),0 2px 10px rgba(0,0,0,.55)!important;
 }
-body[data-theme="dark"] .welcome .hero-brand,
-body[data-sns-theme="dark"] .welcome .hero-brand{
+body[data-theme="dark"] .welcome .hero-brand{
   color:#a7f3d0!important;-webkit-text-fill-color:#a7f3d0!important;
   text-shadow:0 1px 2px rgba(0,0,0,.75)!important;
 }
-body[data-theme="dark"] .hero-note,
-body[data-sns-theme="dark"] .hero-note{
+body[data-theme="dark"] .hero-note{
   color:#e2f7ee!important;background:rgba(9,30,24,.62)!important;
   border:1px solid rgba(255,255,255,.14)!important;
 }
@@ -1973,8 +1950,7 @@ body[data-rail-theme="night"] .rail .brand-mark{background-color:#fff!important}
 
 /* ── ⑦ 환영 화면 글씨 — 사진·색·다크 어느 바탕에서도 자동으로 또렷하게 ────── */
 body .welcome .hero-slogan,
-body[data-theme] .welcome .hero-slogan,
-body[data-sns-theme] .welcome .hero-slogan{
+body[data-theme] .welcome .hero-slogan{
   background:rgba(255,255,255,.88)!important;
   color:#063b2b!important;-webkit-text-fill-color:#063b2b!important;
   padding:5px 15px!important;border-radius:99px!important;border:1px solid rgba(255,255,255,.7)!important;
@@ -1982,29 +1958,25 @@ body[data-sns-theme] .welcome .hero-slogan{
   text-shadow:none!important;
 }
 body .welcome .hero-brand,
-body[data-theme] .welcome .hero-brand,
-body[data-sns-theme] .welcome .hero-brand{
+body[data-theme] .welcome .hero-brand{
   background:rgba(255,255,255,.82)!important;
   color:#0f6b4f!important;-webkit-text-fill-color:#0f6b4f!important;
   padding:2px 10px!important;border-radius:99px!important;
   text-shadow:none!important;letter-spacing:.1em!important;
 }
-body[data-theme="dark"] .welcome .hero-slogan,
-body[data-sns-theme="dark"] .welcome .hero-slogan{
+body[data-theme="dark"] .welcome .hero-slogan{
   background:rgba(4,20,15,.78)!important;
   color:#ecfff7!important;-webkit-text-fill-color:#ecfff7!important;
   border:1px solid rgba(255,255,255,.18)!important;
   box-shadow:0 4px 14px rgba(0,0,0,.5)!important;
 }
-body[data-theme="dark"] .welcome .hero-brand,
-body[data-sns-theme="dark"] .welcome .hero-brand{
+body[data-theme="dark"] .welcome .hero-brand{
   background:rgba(4,20,15,.7)!important;
   color:#a7f3d0!important;-webkit-text-fill-color:#a7f3d0!important;
 }
 /* 아래 안내문(작은 글씨)도 다크에서 묻히지 않게 */
 body[data-theme="dark"] .composer-wrap .fine,
-body[data-sns-theme="dark"] .composer-wrap .fine,
-body[data-theme="dark"] .sns-form .fine{color:#d7e7e0!important}
+body[data-sns-theme="dark"] .sns-form .fine{color:#d7e7e0!important}
 /* 사진 바탕 메뉴판 — 사진이 조금 더 보이면서 카드는 그대로 선명하게 */
 body[data-rail-theme="prairie"] .rail{
   background-image:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.84)),url('/ai/bg-prairie.jpg?v=20261215mongolia')!important;
@@ -2062,23 +2034,17 @@ body[data-rail-theme="vivid"] .rail{
 }
 /* 어두운 바탕에서는 선명한 크림골드 배너로 교체 */
 .topbar .top-brand .top-banner.tb-dark{display:none!important}
-body[data-theme="dark"] .topbar .top-brand .top-banner.tb-light,
-body[data-sns-theme="dark"] .topbar .top-brand .top-banner.tb-light{display:none!important}
-body[data-theme="dark"] .topbar .top-brand .top-banner.tb-dark,
-body[data-sns-theme="dark"] .topbar .top-brand .top-banner.tb-dark{display:block!important}
+body[data-theme="dark"] .topbar .top-brand .top-banner.tb-light{display:none!important}
+body[data-theme="dark"] .topbar .top-brand .top-banner.tb-dark{display:block!important}
 
 /* 어두운 바탕(다크 테마) — 흰 헤일로 대신 어두운 그림자로 윤곽을 살립니다 */
-body[data-theme="dark"] .topbar .top-brand .top-banner,
-body[data-sns-theme="dark"] .topbar .top-brand .top-banner{
+body[data-theme="dark"] .topbar .top-brand .top-banner{
   filter:drop-shadow(0 0 1px rgba(0,0,0,.65)) drop-shadow(0 1px 3px rgba(0,0,0,.55))!important;
 }
 /* 사진 바탕 테마도 배너 뒤에 판이 생기지 않게 */
 body[data-theme="prairie"] .topbar .top-brand .top-banner,
 body[data-theme="vivid"] .topbar .top-brand .top-banner,
-body[data-sns-theme="prairie"] .topbar .top-brand .top-banner,
-body[data-sns-theme="vivid"] .topbar .top-brand .top-banner,
-body[data-theme="dark"] .topbar .top-brand .top-banner,
-body[data-sns-theme="dark"] .topbar .top-brand .top-banner{
+body[data-theme="dark"] .topbar .top-brand .top-banner{
   background:none!important;background-color:transparent!important;
 }
 
@@ -2167,31 +2133,24 @@ body[data-sns-theme="dark"] .topbar .top-brand .top-banner{
   text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.75);
 }
 /* 어두운 바탕 — 크림골드 글씨 + 어두운 그림자로 또렷하게 */
-body[data-theme="dark"] .topbar .top-brand .tb-talk,
-body[data-sns-theme="dark"] .topbar .top-brand .tb-talk{
+body[data-theme="dark"] .topbar .top-brand .tb-talk{
   color:#FFE699!important;-webkit-text-fill-color:#FFE699!important;
   text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45);
 }
-body[data-theme="dark"] .topbar .top-brand .tb-word,
-body[data-sns-theme="dark"] .topbar .top-brand .tb-word{
+body[data-theme="dark"] .topbar .top-brand .tb-word{
   filter:drop-shadow(0 1px 3px rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(46,213,168,.30));
 }
-body[data-theme="dark"] .topbar .top-brand .tb-mark,
-body[data-sns-theme="dark"] .topbar .top-brand .tb-mark{
+body[data-theme="dark"] .topbar .top-brand .tb-mark{
   filter:drop-shadow(0 0 6px rgba(46,213,168,.35)) drop-shadow(0 1px 3px rgba(0,0,0,.5));
 }
 /* 사진 바탕(대초원 사진) — 사진 위에서도 골드 글씨가 묻히지 않게 흰 테두리 */
 body[data-theme="prairie"] .topbar .top-brand .tb-talk,
-body[data-theme="vivid"] .topbar .top-brand .tb-talk,
-body[data-sns-theme="prairie"] .topbar .top-brand .tb-talk,
-body[data-sns-theme="vivid"] .topbar .top-brand .tb-talk{
+body[data-theme="vivid"] .topbar .top-brand .tb-talk{
   color:#7A4E00!important;-webkit-text-fill-color:#7A4E00!important;
   text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.9),0 0 10px rgba(255,255,255,.7);
 }
 body[data-theme="prairie"] .topbar .top-brand .tb-word,
-body[data-theme="vivid"] .topbar .top-brand .tb-word,
-body[data-sns-theme="prairie"] .topbar .top-brand .tb-word,
-body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
+body[data-theme="vivid"] .topbar .top-brand .tb-word{
   filter:drop-shadow(0 1px 2px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(4,40,28,.35));
 }
 /* 화면 폭별 크기 — 좁아져도 겹치지 않게 단계적으로 */
@@ -2523,7 +2482,7 @@ body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rr-txt i{display:block;font-style:normal;font-size:12px;font-weight:700;color:#5b6b66;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rr-meta{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#7b8a84;align-self:flex-start;padding-top:3px}
+.rr-meta{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#4a5b56;align-self:flex-start;padding-top:3px}
 .sns-room-foot{flex:0 0 auto;display:flex;gap:7px;padding:9px 10px calc(9px + var(--safe-b));
   border-top:1px solid rgba(17,17,17,.07);background:rgba(255,255,255,.9)}
 .sns-room-foot .sns-new-room{flex:1 1 auto;height:40px;border-radius:12px;border:1.5px solid #bfe3d3;
@@ -2579,21 +2538,21 @@ body[data-sns-theme="vivid"] .topbar .top-brand .tb-word{
   .fl-b{padding:6px 7px!important;font-size:10px!important}
 }
 /* 다크 테마 */
-body[data-theme="dark"] .sns-subtabs{background:#0f241f!important;border-bottom-color:rgba(255,255,255,.14)!important}
-body[data-theme="dark"] .sns-subtabs button[data-snstab]{background:#16332b!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.18)!important}
-body[data-theme="dark"] .sns-subtabs button[data-snstab].on{background:#10b981!important;color:#052e16!important;border-color:#10b981!important}
-body[data-theme="dark"] .sns-room-row{background:#122c25!important;border-color:rgba(255,255,255,.14)!important}
-body[data-theme="dark"] .rr-txt b{color:#f8fafc!important}
-body[data-theme="dark"] .rr-txt i{color:#cbd5e1!important}
-body[data-theme="dark"] .sns-fsearch input{background:#122c25!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
-body[data-theme="dark"] .fl-txt b{color:#f8fafc!important}
+body[data-sns-theme="dark"] .sns-subtabs{background:#0f241f!important;border-bottom-color:rgba(255,255,255,.14)!important}
+body[data-sns-theme="dark"] .sns-subtabs button[data-snstab]{background:#16332b!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.18)!important}
+body[data-sns-theme="dark"] .sns-subtabs button[data-snstab].on{background:#10b981!important;color:#052e16!important;border-color:#10b981!important}
+body[data-sns-theme="dark"] .sns-room-row{background:#122c25!important;border-color:rgba(255,255,255,.14)!important}
+body[data-sns-theme="dark"] .rr-txt b{color:#f8fafc!important}
+body[data-sns-theme="dark"] .rr-txt i{color:#cbd5e1!important}
+body[data-sns-theme="dark"] .sns-fsearch input{background:#122c25!important;color:#f8fafc!important;border-color:rgba(255,255,255,.18)!important}
+body[data-sns-theme="dark"] .fl-txt b{color:#f8fafc!important}
 /* 2026-12-16 — 새 1:1 방 등 대화가 비었을 때 안내 */
 .sns-empty{flex:1 1 auto;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:6px;text-align:center;padding:22px 16px;color:#42524C}
 .sns-empty b{font-size:14px;font-weight:900;color:#111}
 .sns-empty span{font-size:12.5px;font-weight:700;color:#5b6b66}
-body[data-theme="dark"] .sns-empty b{color:#f8fafc}
-body[data-theme="dark"] .sns-empty span{color:#cbd5e1}
+body[data-sns-theme="dark"] .sns-empty b{color:#f8fafc}
+body[data-sns-theme="dark"] .sns-empty span{color:#cbd5e1}
 
 /* ══════════════════════════════════════════════════════════════════════════
    2026-12-16 — 🛠️ 동시통역 5대 버그 ④ 모바일: 자막이 3번째 영상 타일을 덮던 문제
@@ -2664,3 +2623,37 @@ body[data-theme="dark"] .sns-empty span{color:#cbd5e1}
   #interpInput { min-width: 0 !important; }
   .interp-bar .interp-mic { flex: 0 0 auto !important; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-16 — 종합검수 보정 (레이아웃·디자인 유지, 색·범위만 정확히)
+   ① 테마는 영역별로만 적용: data-theme=AI · data-rail-theme=메뉴판 · data-sns-theme=SNS 톡
+   ② 다크 SNS 친구 카드(PC ≥900px 흰 카드 위 흰 글씨) 가독성
+   ③ 사진 바탕 빈 대화 안내·통역 버튼·초대 버튼·다크 콜 타이틀·다크 레일 닫기 ✕ 대비 보강
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 다크 SNS 톡 — 친구 목록 카드·이름·부제·검색 안내 */
+body[data-sns-theme="dark"] #snsPaneFriends .fl-row{background:#122c25!important;border-color:rgba(255,255,255,.14)!important}
+body[data-sns-theme="dark"] #snsPaneFriends .fl-row:hover{background:#173a30!important;border-color:#10b981!important}
+body[data-sns-theme="dark"] #snsPaneFriends .fl-row.on{background:#173a30!important;border-color:#10b981!important}
+body[data-sns-theme="dark"] .fl-txt em{color:#a7d8c6!important}
+body[data-sns-theme="dark"] .sns-fsearch input::placeholder{color:#9fb5ad!important;opacity:1!important}
+body[data-sns-theme="dark"] .sns-fsearch{background:#0f241f!important}
+
+/* ② 사진 바탕(prairie·vivid) SNS 빈 대화 안내 — 흰 알약 칩으로 또렷하게 */
+body[data-sns-theme="prairie"] .sns-empty b,
+body[data-sns-theme="vivid"] .sns-empty b{background:rgba(255,255,255,.92)!important;color:#111111!important;padding:4px 14px;border-radius:99px}
+body[data-sns-theme="prairie"] .sns-empty span,
+body[data-sns-theme="vivid"] .sns-empty span{background:rgba(255,255,255,.88)!important;color:#334155!important;padding:3px 12px;border-radius:99px}
+body[data-sns-theme="prairie"] .rr-meta,body[data-sns-theme="vivid"] .rr-meta{color:#4a5b56}
+body[data-sns-theme="dark"] .rr-meta{color:#a7c4ba!important}
+
+/* ③ 다크 테마 콜 타이틀 · 레일 닫기 ✕ */
+body[data-theme="dark"] .call-bar .call-title,
+body[data-theme="dark"] #callTitle{color:#eafff6!important}
+body[data-rail-theme="dark"] .rail-close,
+body[data-rail-theme="night"] .rail-close{color:#e2e8f0!important}
+
+/* ④ 흰 글씨 버튼 그라디언트 끝색을 살짝 진하게 — 대비 4.5:1 이상 확보 */
+.interp-g .ig.on,#interpSend{background:linear-gradient(135deg,#0a5c42,#0f7a58)!important}
+#btnShareCallLink.primary{background:linear-gradient(135deg,#0c5f45,#0f7a58)!important}
