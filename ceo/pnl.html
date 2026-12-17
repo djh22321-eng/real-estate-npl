@@ -8,7 +8,7 @@
 <title>💹 라노 실시간 손익판 — 매출·수수료·세금·비용·순수익</title>
 <meta name="description" content="라노 원·명운사주·달결·라노 부동산·라노마켓의 들어오는 돈과 나가는 돈을 결제 수수료·세금·비용까지 나눠 실시간으로 계산하는 대표님 전용 손익판">
 <link rel="icon" href="./icons/icon-192.png?v=6">
-<link rel="stylesheet" href="./pnl_desk.css?v=1217j">
+<link rel="stylesheet" href="./pnl_desk.css?v=1217m">
 <style>
 /* ── 이 창(별도 창) 전용 바깥 틀 — 안쪽 카드 디자인은 pnl_desk.css ── */
 *{box-sizing:border-box}
@@ -234,7 +234,55 @@ body{
         </div>
       </div>
 
-      <!-- ⑥ 상한 초과 감시 + 즉시 차단 -->
+      <!-- ⑥ 라노 그룹 공식 순수익률 목표 & 적정 판매가 계산기 -->
+      <div class="pnl-card" id="pnlGuide">
+        <h3>📐 라노 그룹 공식 순수익률 목표 &amp; 적정 판매가 계산기
+          <span class="sm">지출 빼고 · 세금 빼고 · 기타 경비 다 빼고 남는 수익</span></h3>
+        <div class="pnl-goal-tblwrap">
+          <table class="pnl-goal">
+            <thead>
+              <tr><th class="l">사업</th><th>종류</th><th>공식 목표 순수익률</th><th>차감 항목</th><th>현재 수익률</th><th>판정</th></tr>
+            </thead>
+            <tbody id="pnlGoalBody"><tr><td class="l" colspan="6" style="text-align:center;color:#94A3B8">불러오는 중…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="pnl-goal-note">※ 공식 기준 — <b>디지털 서비스</b>(라노 원·명운사주·달결·라노 리포트): 카드수수료 6% + 부가세 9.1% + AI 원가 + 인플루언서 쉐어(최대 15%)를 빼고 <b>순수익률 45% 이상</b> ·
+          <b>실물 쇼핑몰</b>(라노마켓): 매입·배송 원가 + 카드 6% + 부가세 9.1% + 인플루언서 쉐어(5~8%)를 빼고 <b>순수익률 15~20% 이상</b>. 아래 계산기로 판매가와 지출 상한을 맞춰 두면 목표가 흔들리지 않습니다.</p>
+
+        <div class="pnl-calc" id="pnlCalc">
+          <div class="pnl-calc-in">
+            <label class="fld"><em>구분</em>
+              <select id="cType">
+                <option value="digital">디지털 서비스 (목표 45%)</option>
+                <option value="retail">실물 쇼핑몰 (목표 20%)</option>
+              </select>
+            </label>
+            <label class="fld"><em>원가 (건당·매입)</em><input id="cCost" type="number" inputmode="numeric" value="0" min="0" step="100"><i>원</i></label>
+            <label class="fld"><em>기타 경비</em><input id="cEtc" type="number" inputmode="numeric" value="0" min="0" step="100"><i>원</i></label>
+            <label class="fld"><em>인플루언서 쉐어</em><input id="cInf" type="number" inputmode="decimal" value="15" min="0" max="60" step="0.5"><i>%</i></label>
+            <label class="fld"><em>카드수수료</em><input id="cFee" type="number" inputmode="decimal" value="5.8" min="0" max="30" step="0.1"><i>%</i></label>
+            <label class="fld"><em>부가세</em><input id="cVat" type="number" inputmode="decimal" value="9.09" min="0" max="30" step="0.01"><i>%</i></label>
+            <label class="fld"><em>목표 순수익률</em><input id="cTarget" type="number" inputmode="decimal" value="45" min="0" max="90" step="1"><i>%</i></label>
+            <label class="fld"><em>판매가 (선택)</em><input id="cPrice" type="number" inputmode="numeric" value="" min="0" step="1000" placeholder="넣으면 상한을 계산"><i>원</i></label>
+          </div>
+          <div class="pnl-calc-out">
+            <div class="out-hero">
+              <em>목표를 맞추는 <b>최소 판매가</b></em>
+              <b id="cMinPrice">—</b>
+              <span id="cMinNote">원가·경비를 넣으면 바로 계산됩니다</span>
+            </div>
+            <div class="out-hero alt">
+              <em>이 판매가에서 <b>허용 최대 지출</b></em>
+              <b id="cMaxSpend">—</b>
+              <span id="cMaxNote">판매가를 넣으면 지출 상한이 나옵니다</span>
+            </div>
+            <div class="pnl-calc-bar" id="cBar"></div>
+            <div class="pnl-calc-legend" id="cLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⑦ 상한 초과 감시 + 즉시 차단 -->
       <div class="pnl-card pnl-fup" id="pnlFupCard">
         <h3>🚨 상한 초과 · 과다 사용 고객 감시 &amp; 즉시 차단 <span class="cnt" id="pnlFupCount">0건</span>
           <span class="sm"><button type="button" class="pnl-pay" id="pnlFupReload">↻ 다시 확인</button></span></h3>
@@ -310,6 +358,6 @@ body{
   </main>
 </div>
 
-<script src="./pnl_desk.js?v=1217f" defer></script>
+<script src="./pnl_desk.js?v=1217m" defer></script>
 </body>
 </html>

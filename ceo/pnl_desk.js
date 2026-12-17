@@ -184,7 +184,7 @@
     return soft(getJSON('/health')).then(function (health) {
       var hp = health && !health.__err ? health : null;
       var eps = (hp && Array.isArray(hp.endpoints)) ? hp.endpoints : [];
-      var probeFup = !!(forceProbe || eps.indexOf('/ceo/fup-alerts') >= 0);
+      var probeFup = true;   /* 2026-12-17 서버에 배포됨(/ceo/fup-alerts) — 없어도 404 로 조용히 지나갑니다 */
       var probeTr = !!(forceProbe || eps.indexOf('/ceo/traffic') >= 0);
       P.forced = probeFup;
       var shopH = P.pin ? { 'X-Shop-Pin': P.pin } : {};
@@ -201,7 +201,8 @@
       return Promise.all(jobs).then(function (a) {
         var fupRaw = a[6];
         P.fupMissing = !!(fupRaw && (fupRaw.__off || fupRaw.__status === 404));
-        P.fup = P.fupMissing ? [] : parseFup(fupRaw);
+        P.fup401 = !!(fupRaw && fupRaw.__status === 401);
+        P.fup = (P.fupMissing || P.fup401) ? [] : parseFup(fupRaw);
         P.trafficMissing = !!(a[7] && (a[7].__off || a[7].__status === 404));
         P.d = {
           receipts: a[0], leads: a[1], saju: a[2], shop: a[3], health: hp,
@@ -488,6 +489,8 @@
     paintCosts(c);
     /* ⑤ 사업별 표 */
     paintTable(c);
+    /* ⑤-2 공식 목표 도표 · 판정 */
+    paintGoal(c);
     /* ⑥ 상한 초과 감시 */
     paintFup();
     /* ⑦ 접속·회원 현황 */
@@ -617,18 +620,149 @@
     if (note) note.textContent = c.r.label + ' · 공통비는 사업에 나누지 않고 한 줄로(임의 배분 없음)';
   }
 
+  /* ══════════════ 📐 라노 그룹 공식 순수익률 목표 & 판매가 계산기 ══════════════ */
+  var GOAL = {
+    digital: {
+      label: '디지털 서비스', target: 45, targetText: '순수익률 45% 이상',
+      ded: '카드 6% + 부가세 9.1% + AI 원가 + 인플루언서 쉐어(최대 15%)',
+      inf: 15
+    },
+    retail: {
+      label: '실물 쇼핑몰', target: 20, targetLo: 15, targetText: '순수익률 15~20% 이상',
+      ded: '매입·배송 원가 + 카드 6% + 부가세 9.1% + 인플루언서 쉐어(5~8%)',
+      inf: 8
+    }
+  };
+  var GOAL_TYPE = { one: 'digital', saju: 'digital', dalkyeol: 'digital', estate: 'digital', market: 'retail' };
+
+  function paintGoal(c) {
+    var body = $('#pnlGoalBody');
+    if (!body) return;
+    body.innerHTML = BIZ.map(function (b) {
+      var g = GOAL[GOAL_TYPE[b.id] || 'digital'];
+      var rv = c.rev[b.id];
+      var direct = Math.round(c.costByBiz[b.id] || 0) + (b.id === 'market' ? c.cogs : 0);
+      var vat = Math.round(rv.sum / 11);
+      var rate = rv.sum > 0 ? ((rv.sum - rv.fee - vat - direct) / rv.sum) * 100 : null;
+      var verdict, vcls;
+      if (rate === null) {
+        if (direct > 0) { verdict = '🔴 적자 (매출 0원)'; vcls = 'bad'; }
+        else { verdict = '⚪ 판정 전 (매출 0원)'; vcls = 'na'; }
+      } else if (rate >= g.target) { verdict = '🟢 기준 충족'; vcls = 'ok'; }
+      else if (g.targetLo && rate >= g.targetLo) { verdict = '🟢 기준 충족(하한)'; vcls = 'ok'; }
+      else if (rate >= 0) { verdict = '🔴 기준 미달'; vcls = 'bad'; }
+      else { verdict = '🔴 적자 주의'; vcls = 'bad'; }
+      return '<tr>' +
+        '<td class="l" data-l="사업"><span class="ic">' + b.ic + '</span>' + b.name + '</td>' +
+        '<td data-l="종류"><span class="kind' + (GOAL_TYPE[b.id] === 'retail' ? ' retail' : '') + '">' + g.label + '</span></td>' +
+        '<td data-l="공식 목표"><span class="goal">' + g.targetText + '</span></td>' +
+        '<td data-l="차감 항목"><span class="ded">' + g.ded + '</span></td>' +
+        '<td data-l="현재 수익률" style="font-size:14px;color:' + (rate === null ? '#94A3B8' : (rate < 0 ? '#C81E1E' : '#0B2239')) + '">' +
+          (rate === null ? '—' : pct(rate)) + '</td>' +
+        '<td data-l="판정"><span class="ver ' + vcls + '">' + verdict + '</span></td></tr>';
+    }).join('');
+  }
+
+  function calcRead() {
+    function v(id, d) { var e = document.getElementById(id); return e ? num(e.value) : d; }
+    return {
+      cost: v('cCost', 0), etc: v('cEtc', 0), inf: v('cInf', 15), fee: v('cFee', 5.8),
+      vat: v('cVat', 9.09), target: v('cTarget', 45), price: v('cPrice', 0)
+    };
+  }
+  function calcRender() {
+    var v = calcRead();
+    var vf = v.vat / 100, ff = v.fee / 100, inf = v.inf / 100, tg = v.target / 100;
+    var denom = 1 - vf - ff - inf - tg;
+    var base = v.cost + v.etc;
+    var minPrice = (denom > 0 && base > 0) ? Math.ceil((base / denom) / 10) * 10 : null;
+    var maxSpend = (denom > 0 && v.price > 0) ? Math.floor(v.price * denom) : null;
+
+    var mpEl = $('#cMinPrice');
+    if (mpEl) { mpEl.textContent = minPrice === null ? '—' : won(minPrice); }
+    var mn = $('#cMinNote');
+    if (mn) mn.textContent = denom <= 0
+      ? '⚠ 요율 합(부가세+수수료+쉐어+목표)이 100%를 넘어 맞출 수 없습니다'
+      : (base > 0 ? ('원가 ' + won(v.cost) + ' + 경비 ' + won(v.etc) + ' 기준 · VAT 포함 판매가') : '원가·경비를 넣으면 바로 계산됩니다');
+
+    var msEl = $('#cMaxSpend');
+    if (msEl) { msEl.textContent = maxSpend === null ? '—' : won(maxSpend); }
+    var mx = $('#cMaxNote');
+    if (mx) mx.textContent = maxSpend === null
+      ? '판매가를 넣으면 지출 상한(=원가+경비)이 나옵니다'
+      : ('판매가 ' + won(v.price) + ' 에서 원가+경비로 쓸 수 있는 최대치');
+
+    /* 가격 구성 막대 — 기준 판매가(최소판매가 또는 입력 판매가) */
+    var refPrice = minPrice !== null ? (v.price > 0 ? Math.max(v.price, minPrice) : minPrice) : v.price;
+    var bar = $('#cBar'), leg = $('#cLegend');
+    if (!bar) return;
+    if (!refPrice) {
+      bar.innerHTML = '';
+      if (leg) leg.innerHTML = '<span style="--c:#94A3B8">원가·경비를 넣으면 가격 구성이 그려집니다</span>';
+      return;
+    }
+    var segs = [
+      { k: '원가·경비', v: base, c: '#0F766E' },
+      { k: '카드수수료', v: refPrice * ff, c: '#B45309' },
+      { k: '부가세', v: refPrice * vf, c: '#C2410C' },
+      { k: '인플루언서 쉐어', v: refPrice * inf, c: '#EC4899' },
+      { k: '순수익', v: Math.max(0, refPrice * tg), c: '#1D4ED8' }
+    ];
+    var total = segs.reduce(function (a, s) { return a + s.v; }, 0) || 1;
+    bar.innerHTML = segs.map(function (s) {
+      return '<i data-w="' + ((s.v / total) * 100).toFixed(1) + '" style="background:' + s.c + '" title="' + s.k + ' ' + won(s.v) + '"></i>';
+    }).join('');
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call(bar.querySelectorAll('i'), function (el) { el.style.width = el.getAttribute('data-w') + '%'; });
+    });
+    if (leg) leg.innerHTML = segs.map(function (s) {
+      return '<span style="--c:' + s.c + '">' + s.k + ' ' + Math.round(s.v).toLocaleString('ko-KR') + '원(' + Math.round(s.v / total * 100) + '%)</span>';
+    }).join('');
+  }
+
+  function bindCalc() {
+    var box = $('#pnlCalc');
+    if (!box) return;
+    box.addEventListener('input', calcRender);
+    box.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.id === 'cType') {
+        var g = GOAL[ev.target.value] || GOAL.digital;
+        var t = document.getElementById('cTarget'), i = document.getElementById('cInf');
+        if (t) t.value = g.target;
+        if (i) i.value = g.inf;
+      }
+      calcRender();
+    });
+    calcRender();
+  }
+
   /* ══════════════ 🚨 상한 초과 고객 ══════════════ */
+  var PLAN_LB = { free: '무료', member: '정회원', total_pass: '월 패스(무제한)', pass: '월 패스', guest: '손님' };
+  var REASON_LB = {
+    day_all: '오늘 전체 사용 한도 초과', mon_all: '이번 달 전체 한도 초과',
+    day_ai: '오늘 AI 질문 한도 초과', mon_ai: '이번 달 AI 질문 한도 초과',
+    day_gov: '오늘 공공조회 한도 초과', mon_gov: '이번 달 공공조회 한도 초과',
+    day_web: '오늘 실시간 검색 한도 초과', mon_web: '이번 달 실시간 검색 한도 초과',
+    rt_day: '오늘 실시간 음성 한도 초과', rt_month: '이번 달 실시간 음성 한도 초과',
+    tts_day: '오늘 성우 글자 한도 초과', tts_month: '이번 달 성우 글자 한도 초과',
+    free_limit: '무료 한도 초과', manual_block: '관리자 직접 차단'
+  };
   function parseFup(d) {
     if (!d || d.__err) return [];
-    var rows = d.alerts || d.rows || d.items || d.list || d.customers || [];
+    var rows = d.accounts || d.alerts || d.rows || d.items || d.list || d.customers || [];
     if (!Array.isArray(rows)) rows = [];
     return rows.map(function (x, i) {
       if (typeof x !== 'object' || !x) return null;
       var uid = x.uid || x.id || x.deviceId || x.device || x.key || x.user || ('#' + (i + 1));
+      var plan = String(x.plan || '');
+      var reason = String(x.reason || x.kind || x.why || '');
+      var hits = num(x.hits);
       return {
         uid: String(uid),
-        plan: String(x.planLabel || x.plan || x.tier || x.pass || '무료'),
-        reason: String(x.reasonLabel || x.reason || x.kindLabel || x.kind || x.over || x.why || '상한 초과'),
+        plan: PLAN_LB[plan] || plan || '무료',
+        planRaw: plan,
+        reason: (REASON_LB[reason] || reason || '상한 초과') + (hits > 1 ? ' ×' + hits : ''),
+        kind: String(x.kind || ''),
         at: String(x.at || x.time || x.when || x.updatedAt || x.blockedAt || ''),
         count: num(x.count || x.n || x.used || 0),
         limit: num(x.limit || x.max || 0),
@@ -643,6 +777,16 @@
     var list = P.fup || [];
     if (cnt) cnt.textContent = list.length + '건';
     if (card) card.className = 'pnl-card pnl-fup' + (list.length ? ' bad' : '');
+    if (P.fup401) {
+      body.innerHTML = '<div class="pnl-empty bad">🔒 상한 감시는 <b>관제실 PIN</b>이 있어야 볼 수 있습니다(세션 토큰만으로는 열리지 않을 수 있습니다).<br>' +
+        '<span style="font-size:11px">PIN을 넣으면 바로 목록과 차단 단추가 나타납니다. (관제실과 같은 PIN · 이 창에만 기억)</span>' +
+        '<div style="display:flex;gap:6px;justify-content:center;margin-top:9px;flex-wrap:wrap">' +
+        '<input id="fupPin" type="password" inputmode="numeric" maxlength="32" placeholder="관제실 PIN" ' +
+        'style="width:150px;padding:8px 10px;border-radius:9px;border:1.5px solid #FBD5D5;background:#fff;font:inherit;font-size:13px;font-weight:900;letter-spacing:.14em;text-align:center">' +
+        '<button type="button" class="pnl-btn" data-fuppin="1" style="padding:8px 12px">열기</button></div>' +
+        '<div id="fupPinErr" style="margin-top:6px;font-size:11px;font-weight:900;color:#C81E1E"></div></div>';
+      return;
+    }
     if (P.fupMissing) {
       body.innerHTML = '<div class="pnl-empty">상한 감시 서버(<b>/ceo/fup-alerts</b>)가 아직 배포되지 않았습니다 — <b>상한 초과 고객 0건</b>으로 표시합니다.<br>' +
         '<span style="font-size:11px">서버에 배포되면 이 칸이 자동으로 실제 목록으로 바뀝니다(새로고침만 하면 됩니다).</span></div>';
@@ -685,12 +829,26 @@
   }
   function loadFup(silent) {
     return getJSON('/ceo/fup-alerts').then(function (d) {
-      P.fupMissing = false; P.fup = parseFup(d); paintFup();
+      P.fupMissing = false; P.fup401 = false; P.fup = parseFup(d); paintFup();
     }).catch(function (e) {
       P.fupMissing = (e && (e.status === 404 || e.code === 'NOT_FOUND'));
+      P.fup401 = !!(e && e.status === 401);
       if (!P.fupMissing) P.fup = [];
       paintFup();
     });
+  }
+  function fupPinGo() {
+    var inp = document.getElementById('fupPin'), er = document.getElementById('fupPinErr');
+    var pin = inp ? String(inp.value || '').trim() : '';
+    if (!/^.{4,32}$/.test(pin)) { if (er) er.textContent = 'PIN은 4자리 이상 넣어 주세요.'; return; }
+    if (er) er.textContent = '확인 중…';
+    postJSON('/ceo/session', { pin: pin, site: 'ceo', days: 30 }).then(function (d) {
+      P.pin = pin;
+      P.token = String((d && d.token) || P.token || '');
+      if (P.token) sessWrite(P.token, d.until || '');
+      gate(false);
+      load(false, true);
+    }).catch(function (e) { if (er) er.textContent = 'PIN이 맞지 않습니다(' + shortErr(e) + ')'; });
   }
 
   /* ══════════════ 👥 접속 · 회원 현황 ══════════════ */
@@ -902,7 +1060,7 @@
   /* ══════════════ 사건 연결 ══════════════ */
   function bind() {
     var reload = $('#pnlReload');
-    if (reload) reload.addEventListener('click', function () { load(false); });
+    if (reload) reload.addEventListener('click', function () { load(false, true); });
     var per = $('#pnlPeriod');
     if (per) per.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-pnlperiod]');
@@ -923,6 +1081,10 @@
     if (fb) fb.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-fupuid]');
       if (b) fupToggle(b);
+      if (ev.target.closest('[data-fuppin]')) fupPinGo();
+    });
+    if (fb) fb.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && ev.target.id === 'fupPin') fupPinGo();
     });
     var fr = $('#pnlFupReload');
     if (fr) fr.addEventListener('click', function () { fr.disabled = true; loadFup(false).then(function () { fr.disabled = false; }); });
@@ -972,6 +1134,7 @@
   /* ══════════════ 시작 ══════════════ */
   function boot() {
     bind();
+    bindCalc();
     try { if (location.hash === '#live') showWindow('live'); } catch (e) {}
     var s = sessRead();
     if (s) {

@@ -320,3 +320,72 @@
   #livePanel .pnl-don svg{max-width:110px}
 }
 @media (max-width:380px){ #livePanel .pnl-hero5{grid-template-columns:1fr} }
+
+/* ══════════════════════════════════════════════════════════════════════
+   📐 라노 그룹 공식 순수익률 목표 도표 & 적정 판매가 계산기 (2026-12-17)
+   ══════════════════════════════════════════════════════════════════════ */
+#pnlPanel .pnl-goal-tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+#pnlPanel table.pnl-goal{width:100%;border-collapse:separate;border-spacing:0;min-width:620px}
+#pnlPanel table.pnl-goal th{font-size:11px;font-weight:900;color:#5A6E85;text-align:center;padding:8px;
+  border-bottom:2px solid #E3EAF3;white-space:nowrap}
+#pnlPanel table.pnl-goal th.l{text-align:left}
+#pnlPanel table.pnl-goal td{font-size:12.5px;font-weight:900;color:#0B2239;text-align:center;padding:9px 8px;
+  border-bottom:1px solid #EEF3F8;font-variant-numeric:tabular-nums;vertical-align:middle}
+#pnlPanel table.pnl-goal td.l{text-align:left;white-space:nowrap}
+#pnlPanel table.pnl-goal td.l .ic{font-size:14px;margin-right:3px}
+#pnlPanel table.pnl-goal td .kind{font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;background:#EEF3F8;color:#475569}
+#pnlPanel table.pnl-goal td .kind.retail{background:#FFF7E6;color:#9A4A06}
+#pnlPanel table.pnl-goal td .goal{color:#1D4ED8}
+#pnlPanel table.pnl-goal td .ded{font-size:10.6px;font-weight:800;color:#5A6E85;white-space:normal;max-width:230px;margin:0 auto;line-height:1.45;display:block}
+#pnlPanel table.pnl-goal td .ver{display:inline-block;font-size:11px;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap}
+#pnlPanel table.pnl-goal td .ver.ok{background:#EAFBF3;color:#0B7A4B;border:1px solid #B7E4CE}
+#pnlPanel table.pnl-goal td .ver.bad{background:#FEF2F2;color:#C81E1E;border:1px solid #FBD5D5}
+#pnlPanel table.pnl-goal td .ver.warn{background:#FFF7E6;color:#9A4A06;border:1px solid #FDE3B0}
+#pnlPanel table.pnl-goal td .ver.na{background:#F1F5F9;color:#64748B;border:1px solid #E2E8F0}
+#pnlPanel .pnl-goal-note{margin:10px 2px 0;font-size:11.2px;line-height:1.7;font-weight:700;color:#5A6E85}
+#pnlPanel .pnl-goal-note b{color:#33475B;font-weight:900}
+
+#pnlPanel .pnl-calc{display:grid;grid-template-columns:1.02fr 1fr;gap:11px;margin-top:12px;padding-top:12px;border-top:1px dashed #E3EAF3}
+#pnlPanel .pnl-calc-in{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+#pnlPanel .pnl-calc-in .fld{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lb lb" "in unit";gap:2px 4px;align-items:center}
+#pnlPanel .pnl-calc-in .fld em{grid-area:lb;font-style:normal;font-size:10.8px;font-weight:900;color:#5A6E85}
+#pnlPanel .pnl-calc-in .fld input,#pnlPanel .pnl-calc-in .fld select{grid-area:in;width:100%;min-width:0;
+  border:1.5px solid #DCE7F2;border-radius:9px;background:#F8FBFF;padding:8px 9px;font:inherit;font-size:13px;
+  font-weight:900;color:#0B2239;font-variant-numeric:tabular-nums}
+#pnlPanel .pnl-calc-in .fld select{grid-area:in/-1;font-size:12px;padding:8px}
+#pnlPanel .pnl-calc-in .fld i{grid-area:unit;font-style:normal;font-size:10.5px;font-weight:900;color:#7C8FA6;padding:0 3px}
+#pnlPanel .pnl-calc-in .fld input:focus,#pnlPanel .pnl-calc-in .fld select:focus{outline:none;border-color:#1D4ED8;background:#fff}
+#pnlPanel .pnl-calc-out{display:flex;flex-direction:column;gap:8px}
+#pnlPanel .out-hero{border:1.5px solid #DCE7F2;border-radius:13px;background:linear-gradient(160deg,#FFF,#F5FAFF);padding:10px 12px}
+#pnlPanel .out-hero em{display:block;font-style:normal;font-size:11px;font-weight:900;color:#5A6E85}
+#pnlPanel .out-hero em b{color:#0B2239}
+#pnlPanel .out-hero>b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:900;letter-spacing:-.045em;
+  color:#1D4ED8;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+#pnlPanel .out-hero.alt>b{color:#0B7A4B}
+#pnlPanel .out-hero>span{display:block;font-size:10.8px;font-weight:800;color:#5A6E85;margin-top:2px}
+#pnlPanel .pnl-calc-bar{display:flex;height:22px;border-radius:999px;overflow:hidden;background:#EEF3F8}
+#pnlPanel .pnl-calc-bar i{display:block;height:100%;width:0;transition:width .7s cubic-bezier(.22,.85,.28,1);position:relative}
+#pnlPanel .pnl-calc-bar i+i{border-left:1.5px solid #fff}
+#pnlPanel .pnl-calc-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:900;color:#33475B}
+#pnlPanel .pnl-calc-legend span{display:inline-flex;align-items:center;gap:4px}
+#pnlPanel .pnl-calc-legend span::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--c,#94A3B8)}
+#pnlPanel .pnl-calc-warn{margin-top:6px;font-size:11px;font-weight:900;color:#C81E1E}
+
+@media (max-width:1080px){ #pnlPanel .pnl-calc{grid-template-columns:1fr} }
+@media (max-width:600px){
+  #pnlPanel .pnl-calc-in{grid-template-columns:1fr 1fr;gap:7px}
+  #pnlPanel .pnl-calc-in .fld:first-child{grid-column:1/-1}
+  #pnlPanel .pnl-calc-in .fld:last-child{grid-column:1/-1}
+  #pnlPanel .pnl-calc-in .fld input,#pnlPanel .pnl-calc-in .fld select{font-size:12px;padding:7px}
+  #pnlPanel table.pnl-goal{min-width:0}
+  #pnlPanel table.pnl-goal thead{display:none}
+  #pnlPanel table.pnl-goal tr{display:block;border:0;box-shadow:0 0 0 1.5px #D3E0EE;border-radius:13px;
+    background:#fff;padding:10px 11px;margin-bottom:8px}
+  #pnlPanel table.pnl-goal td{display:flex;justify-content:space-between;gap:8px;border:0;padding:3px 0;
+    text-align:right;font-size:12px;border-bottom:1px dashed #F2F7FC}
+  #pnlPanel table.pnl-goal td::before{content:attr(data-l);font-size:10.8px;font-weight:900;color:#7C8FA6;flex:none}
+  #pnlPanel table.pnl-goal td.l{display:block;text-align:left;border-bottom:1px dashed #E7EEF6;padding-bottom:5px;margin-bottom:3px}
+  #pnlPanel table.pnl-goal td.l::before{display:none}
+  #pnlPanel table.pnl-goal td .ded{max-width:none;margin:0;text-align:right}
+  #pnlPanel table.pnl-goal td:last-child{border-bottom:0}
+}
