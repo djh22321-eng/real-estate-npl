@@ -6877,7 +6877,8 @@
       if (!ACCT || !ACCT.id) return;
       if (NETCALL && NETCALL.on) return;      /* 통화 중에는 알림을 끕니다 */
       if (document.hidden) return;            /* 앱이 가려지면 서버 Web Push 가 알립니다 */
-      var snsOpen = !!($('#snsView') && !$('#snsView').hidden);   /* SNS 화면이 보이면 그 방은 읽는 중 */
+      var snsOpen = !!($('#snsView') && !$('#snsView').hidden);
+      var snsChatView = snsOpen && !!snsChatOpen;   /* 대화창을 실제로 열어 보고 있는지 */
       shareGet('/ai/sns/rooms').then(function (j) {
         if (!j || !j.ok || !Array.isArray(j.rooms)) return;
         (j.rooms || []).forEach(function (r) {
@@ -6892,7 +6893,7 @@
             var mine = shareMyName();
             var got = (jj.msgs || []).filter(function (m) { return m && String(m.w || '') !== mine; });
             var lastTs = Number(jj.lastTs) || 0;
-            var viewing = snsOpen && k === String(activeRoomId);
+            var viewing = snsChatView && k === String(activeRoomId);
             if (!got.length || viewing) {
               SNS_UN.read[k] = Math.max(Number(SNS_UN.read[k] || 0), lastTs);
               snsUnSave();
@@ -6935,8 +6936,8 @@
             saveSns();
             renderSns();
             /* 보고 있는 방이면 읽은 것으로 — 배지·알림 없음 */
-            if (j.msgs.length) { try { snsUnreadClear(cur.id); } catch (eU2) { } }
-            if (fresh > 0) { try { snsNotifyPing(1, cur.title || ''); } catch (eN0) { } }
+            if (j.msgs.length && snsChatOpen) { try { snsUnreadClear(cur.id); } catch (eU2) { } }
+            if (fresh > 0 && snsChatOpen) { try { snsNotifyPing(1, cur.title || ''); } catch (eN0) { } }
           }
           shareBadge();
           if (SHARE.tick % 4 === 0) shareGet('/ai/sns/members').then(function (mm) {
