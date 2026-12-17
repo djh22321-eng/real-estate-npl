@@ -1529,6 +1529,12 @@
 
   function handleReply(d, asked) {
     var m = { role: 'ai', text: d.reply || '', at: nowHM(), chips: d.chips || [] };
+    /* 2026-12-17 — 오늘 무료 한도를 다 썼다는 답이면, 이용권 구매 창을 곧바로 띄웁니다 */
+    try {
+      if (d && (d.kind === 'wallet' || d.quota === 'over') && typeof window.LLANO_CREDIT_PAYWALL === 'function') {
+        window.LLANO_CREDIT_PAYWALL();
+      }
+    } catch (eW) { }
     if (d.card) m.card = d.card;
     if (d.cta) m.cta = d.cta;
     if (d.reply) S.lastReply = d.reply;
@@ -1548,6 +1554,12 @@
   }
 
   function showError(msg) {
+    /* 한도·결제 관련 오류면 구매 창을 함께 띄웁니다(딱딱한 오류 문구만 남기지 않음) */
+    try {
+      if (/한도|limit|quota|credit|이용권|잔액|429|too\s*many/i.test(String(msg || '')) && typeof window.LLANO_CREDIT_PAYWALL === 'function') {
+        window.LLANO_CREDIT_PAYWALL('오늘 무료 사용 한도를 다 썼어요. 이용권을 선택하면 바로 이어서 쓸 수 있어요!');
+      }
+    } catch (eS) { }
     var m = { role: 'ai', text: '⚠ ' + (msg || '잠시 문제가 생겼습니다.') + '\n다시 한 번 말씀해 주시면 바로 이어서 하겠습니다.', at: nowHM() };
     pushMsg(m);
     threadEl.appendChild(buildMsg(m));
@@ -2988,6 +3000,13 @@
       if ($('#crCreditNote')) $('#crCreditNote').textContent = un ? crTr('무제한 이용 중') : (w.welcome ? crTr('가입 축하 이용권 5매가 들어 있습니다.') : crTr('충전할수록 바로 이어서 씁니다.'));
       if ($('#crUid')) $('#crUid').textContent = w.uid || crUid();
       if ($('#crFoot') && w.foot) $('#crFoot').textContent = w.foot;
+      /* 2026-12-17 — 보유 이용권이 있으면 «한 번 눌러 바로 사용» 버튼을 보여 줍니다 */
+      var crN = Number(w.credits) || 0;
+      if ($('#crUseNow')) {
+        $('#crUseNow').hidden = !(crN > 0 || un);
+        $('#crUseNow').textContent = un ? '⚡ 지금 바로 씁니다 (무제한 패스)' : ('⚡ 이용권 ' + crN + '매로 바로 사용하기');
+      }
+      if ($('#crCreditNote') && crN > 0) $('#crCreditNote').textContent = crTr('바로 쓸 수 있는 이용권이 ') + crN + crTr('매 있습니다.');
       if ($('#crRailMini')) $('#crRailMini').textContent = un ? '∞' : String(cr);
       var chip = $('#btnCreditTop'), tx = $('#crChipTx');
       if (chip && tx) {
@@ -3014,6 +3033,7 @@
     function openCreditSheet() {
       closeSheets();
       if ($('#sheetCredit')) $('#sheetCredit').hidden = false;
+      var _more = $('#crMore'); if (_more) _more.open = false;   /* 쿠폰 번호 칸은 기본으로 접어 둡니다 */
       crMsg('', '');
       if (CR.w) crPaint(CR.w);
       crLoad();
@@ -3040,11 +3060,63 @@
     if ($('#crClose')) $('#crClose').addEventListener('click', function () { $('#sheetCredit').hidden = true; });
     if ($('#crRedeem')) $('#crRedeem').addEventListener('click', crRedeem);
     if ($('#crCode')) $('#crCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); crRedeem(); } });
-    if ($('#crPassBtn')) $('#crPassBtn').addEventListener('click', function () { $('#sheetCredit').hidden = true; openPassSheet(); });
+    if ($('#crPassBtn')) $('#crPassBtn').addEventListener('click', function () { openPaySheet('pass9900'); });
     if ($('#crChargeBtn')) $('#crChargeBtn').addEventListener('click', function () {
-      crMsg(crTr('이용권 코드를 아래에 넣으면 바로 충전됩니다.'), '');
-      var c = $('#crCode'); if (c) { try { c.focus(); } catch (e) {} }
+      /* 2026-12-17 — «충전»은 코드 입력이 아니라 원클릭 구매 목록을 바로 엽니다 */
+      openPaySheet('ticket30');
     });
+    /* ═══ 2026-12-17 — 원클릭 구매 · 원클릭 사용 · 결제 수단(카드·휴대폰·네이버페이) ═══
+       · 쿠폰 번호를 몰라도 상품을 한 번 누르면 결제 수단이 나오고, 공식몰 결제로 바로 이어집니다.
+       · 결제는 네이버 스마트스토어(라노마켓)에서 카드·휴대폰 소액결제·네이버페이로 처리됩니다. */
+    var CR_STORE = 'https://smartstore.naver.com/llanomarket';
+    var CR_SKU = {
+      ticket30: { name: crTr('AI 이용권 30회'), price: '3,900원', code: crTr('이용권 30회') },
+      pass9900: { name: crTr('월 9,900원 무제한 토탈 패스'), price: '9,900원/월', code: crTr('월 9,900원 무제한 패스') }
+    };
+    var CR_PAY = { sku: 'ticket30' };
+    function openPaySheet(sku) {
+      if (sku && CR_SKU[sku]) CR_PAY.sku = sku;
+      var it = CR_SKU[CR_PAY.sku];
+      if ($('#paySub')) $('#paySub').textContent = it.name + ' · ' + it.price;
+      if ($('#sheetPay')) $('#sheetPay').hidden = false;
+      if ($('#sheetCredit')) $('#sheetCredit').hidden = true;
+      try { if (L18) L18.apply($('#sheetPay')); } catch (eL) { }
+    }
+    function payGo(method) {
+      var it = CR_SKU[CR_PAY.sku] || CR_SKU.ticket30;
+      var label = method === 'phone' ? crTr('휴대폰 결제') : (method === 'naver' ? crTr('네이버페이·간편결제') : crTr('카드 결제'));
+      try { window.open(CR_STORE, '_blank', 'noopener'); } catch (e0) { }
+      if ($('#sheetPay')) $('#sheetPay').hidden = true;
+      openCreditSheet();
+      var more = $('#crMore'); if (more) more.open = true;
+      crMsg('🛒 ' + label + crTr('로 결제를 진행해 주세요 — 결제를 마치면 이용권 코드가 발급됩니다. 받은 코드를 아래 칸에 넣으면 바로 적용됩니다.'), '');
+      var c = $('#crCode'); if (c) { try { c.focus({ preventScroll: true }); } catch (e1) { } }
+      toast('🛒 ' + it.name + ' · ' + label + crTr(' 결제 화면을 열었습니다'));
+    }
+    if ($('#crBuyTicket')) $('#crBuyTicket').addEventListener('click', function () { openPaySheet('ticket30'); });
+    if ($('#crBuyPass')) $('#crBuyPass').addEventListener('click', function () { openPaySheet('pass9900'); });
+    if ($('#payClose')) $('#payClose').addEventListener('click', function () { $('#sheetPay').hidden = true; openCreditSheet(); });
+    if ($('#sheetPay')) $('#sheetPay').addEventListener('click', function (e) { if (e.target === $('#sheetPay')) { $('#sheetPay').hidden = true; } });
+    if ($('#payStore')) $('#payStore').addEventListener('click', function () { try { window.open(CR_STORE, '_blank', 'noopener'); } catch (e2) { } });
+    $$('#sheetPay .pay-m').forEach(function (b) {
+      b.addEventListener('click', function () { payGo(b.getAttribute('data-pay') || 'card'); });
+    });
+    /* ⚡ 보유 이용권으로 바로 사용 — 창을 닫고 바로 이어서 씁니다 */
+    if ($('#crUseNow')) $('#crUseNow').addEventListener('click', function () {
+      $('#sheetCredit').hidden = true;
+      toast('⚡ ' + crTr('바로 이어서 씁니다 — 이용권에서 차감됩니다'));
+      try { var i = $('#input'); if (i) i.focus({ preventScroll: true }); } catch (e3) { }
+      setTimeout(crLoad, 400);
+    });
+    /* 한도가 다 찼을 때 — 결제(구매) 창을 곧바로 띄웁니다 */
+    window.LLANO_CREDIT_PAYWALL = function (why) {
+      try {
+        openCreditSheet();
+        setTimeout(function () { openPaySheet('ticket30'); }, 260);
+        toast('🎟️ ' + (why || crTr('오늘 무료 사용 한도를 다 썼어요. 이용권을 선택하면 바로 이어서 쓸 수 있어요!')));
+        if ($('#crMsg')) crMsg(crTr('오늘 무료 사용 한도를 다 썼어요. 아래 상품을 누르면 결제 수단이 나옵니다.'), 'bad');
+      } catch (e4) { }
+    };
     if ($('#crCopy')) $('#crCopy').addEventListener('click', function () {
       var u = ($('#crUid') && $('#crUid').textContent) || crUid();
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(crTr('복사했어요')); }).catch(function () {});

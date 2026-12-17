@@ -3670,3 +3670,40 @@ body[data-theme="vivid"] .topbar .top-brand .tb-banner{
 body[data-theme="dark"] .topbar .top-brand .tb-flag{
   box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.18);
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-17 — 🎟️ 원클릭 구매·사용 (쿠폰 번호 입력 없이)
+     · 보유 이용권 «바로 사용» → 원클릭 구매 카드 → 결제 수단(카드·휴대폰·네이버페이)
+   ══════════════════════════════════════════════════════════════════════ */
+.cr-use{width:100%;height:46px;margin:6px 0 10px;border:0;border-radius:13px;cursor:pointer;
+  background:linear-gradient(135deg,#0f6b4f,#12905f);color:#fff;font:900 14px/1 'NanumSquareRound','Pretendard',system-ui,sans-serif;
+  box-shadow:0 10px 22px -14px rgba(15,107,79,.9)}
+.cr-use:active{transform:translateY(1px)}
+.cr-buy{display:flex;flex-direction:column;gap:8px;margin:8px 0 6px}
+.cr-buy-card{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;border-radius:14px;
+  border:1.5px solid #bfe3d3;background:linear-gradient(135deg,#ffffff,#f1faf5);cursor:pointer;text-align:left}
+.cr-buy-card.pass{border-color:#e8d395;background:linear-gradient(135deg,#fffdf4,#fff6dc)}
+.cr-buy-card:active{transform:translateY(1px)}
+.cr-buy-ic{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+  background:#e9f7ef;border:1px solid #cfeadb}
+.cr-buy-card.pass .cr-buy-ic{background:#fdf3d6;border-color:#eddca6}
+.cr-buy-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.cr-buy-tx b{font-size:13.5px;font-weight:900;color:#0b3d2c;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-buy-card.pass .cr-buy-tx b{color:#5a4300}
+.cr-buy-tx em{font-style:normal;font-size:11.5px;font-weight:700;color:#5b7268}
+.cr-buy-go{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#fff;background:#0f6b4f;
+  padding:7px 10px;border-radius:9px;white-space:nowrap}
+.cr-buy-card.pass .cr-buy-go{background:#8a6a00}
+.cr-buy-note{margin:2px 2px 8px;font-size:11.5px;font-weight:700;color:#546b60;line-height:1.5}
+#crMore summary{font-size:12.5px;font-weight:800;color:#41584d}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:4px 0 10px}
+@media (max-width:430px){ .pay-methods{grid-template-columns:1fr 1fr} }
+.pay-m{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:14px;
+  border:1.5px solid #cbd8d1;background:#fff;cursor:pointer;font-family:inherit}
+.pay-m span{font-size:20px}
+.pay-m b{font-size:12.5px;font-weight:900;color:#12312a;letter-spacing:-.2px;white-space:nowrap}
+.pay-m em{font-style:normal;font-size:10.5px;font-weight:700;color:#63786e}
+.pay-m:hover{border-color:#0f6b4f;background:#f4fbf7}
+.pay-note{margin:0 0 10px;font-size:11.8px;font-weight:600;line-height:1.55;color:#4b6157}
+body[data-sns-theme="dark"] .pay-m{background:#122c25;border-color:rgba(255,255,255,.2)}
+body[data-sns-theme="dark"] .pay-m b{color:#e2f5ec}
