@@ -3850,5 +3850,6 @@ body[data-theme="dark"] .snd-pill{background:#122c25!important;color:#d6f5e7!imp
   height:76px!important;padding:0 18px!important;
   display:flex;align-items:center;justify-content:space-between;
   box-sizing:border-box;
+  flex:0 0 auto!important;   /* 레일이 flex 열이라 줄어들지 않게 고정 */
 }
 @media (max-width:899px){ .rail .rail-top{height:66px!important} }
