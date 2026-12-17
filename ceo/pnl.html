@@ -8,7 +8,7 @@
 <title>💹 라노 실시간 손익판 — 매출·수수료·세금·비용·순수익</title>
 <meta name="description" content="라노 원·명운사주·달결·라노 부동산·라노마켓의 들어오는 돈과 나가는 돈을 결제 수수료·세금·비용까지 나눠 실시간으로 계산하는 대표님 전용 손익판">
 <link rel="icon" href="./icons/icon-192.png?v=6">
-<link rel="stylesheet" href="./pnl_desk.css?v=1217p">
+<link rel="stylesheet" href="./pnl_desk.css?v=1218p">
 <style>
 /* ── 이 창(별도 창) 전용 바깥 틀 — 안쪽 카드 디자인은 pnl_desk.css ── */
 *{box-sizing:border-box}
@@ -67,6 +67,10 @@ body{
   .pnl-top-r .pnl-btn{padding:7px 10px;font-size:11.5px}
   .pnl-tab{padding:10px 9px;font-size:12.5px;flex:1 1 46%}
   .pnl-tab .n{display:none}
+  /* 2026-12-18 화면 자동 맞춤 — 막대 이름칸이 60px 로 고정돼 「둘러오는 돈」· 「카드 수수료」가
+     3px 잡리던 것을 이름 길이에 맞춰 늘어나게(칸은 화면 폭을 넘지 않음). */
+  #pnlPanel .pnl-brow,#livePanel .pnl-brow{grid-template-columns:minmax(64px,auto) minmax(0,1fr)}
+  #pnlPanel .pnl-brow .nm,#livePanel .pnl-brow .nm{white-space:nowrap}
 }
 </style>
 </head>
@@ -359,6 +363,6 @@ body{
   </main>
 </div>
 
-<script src="./pnl_desk.js?v=1217p" defer></script>
+<script src="./pnl_desk.js?v=1218p" defer></script>
 </body>
 </html>

@@ -563,7 +563,7 @@
         list.map(function (x) {
           return '<div style="display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px dashed #EEF3F8">' +
             '<span style="font-size:11px;font-weight:900;color:#7C8FA6;white-space:nowrap">' + esc(String(x.date).slice(5).replace('-', '/')) + '</span>' +
-            '<span style="flex:1;min-width:0;font-size:11.5px;font-weight:800;color:#33475B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.title) + '</span>' +
+            '<span title="' + esc(x.title) + '" style="flex:1;min-width:0;font-size:11.5px;font-weight:800;color:#33475B;overflow:hidden;text-overflow:ellipsis;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3">' + esc(x.title) + '</span>' +
             '<span style="font-size:11.5px;font-weight:900;color:#0B2239;white-space:nowrap">' + won(x.amt) + '</span></div>';
         }).join('') : '';
     }
