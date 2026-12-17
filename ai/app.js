@@ -4577,12 +4577,19 @@
          · /ai/call/signal kind='ring' 을 'dm-<내 계정ID>' 방 사서함으로 받습니다
          · 'peek' 는 읽기만 합니다(KV 쓰기 0) — 무료 쓰기 한도를 지킵니다
        ══════════════════════════════════════════════════════════════════════ */
-    var RING = { poll: null, tone: null, audio: null, timer: null, cur: null, seen: {} };
+    var RING = { poll: null, tone: null, audio: null, timer: null, cur: null, seen: {}, hiddenAt: 0 };
     function ringPeek() {
       if (!ACCT || !ACCT.id) return;
-      if (document.hidden) return;
       if (NETCALL && NETCALL.on) return;
       if (RING.cur) return;
+      /* 2026-12-17 (#77510) — 화면이 가려져 있어도(다른 앱·화면 꺼짐) 벨은 와야 합니다.
+         가려진 동안에는 12초에 한 번만 확인하고(통신·배터리 절약), 화면으로 돌아오면 즉시 확인합니다.
+         (예전에는 가려져 있으면 아예 확인하지 않아, 상대가 앱을 켜 두었는데도 벨이 안 울렸습니다) */
+      if (document.hidden) {
+        var hiddenAt = Number(RING.hiddenAt || 0);
+        if (Date.now() - hiddenAt < 11000) return;
+        RING.hiddenAt = Date.now();
+      } else RING.hiddenAt = 0;
       cnPost({ action: 'peek', room: 'dm-' + ACCT.id, me: ACCT.id }).then(function (r) {
         ((r && r.signals) || []).forEach(function (sig) {
           if (!sig || sig.k !== 'ring') return;
@@ -4602,6 +4609,14 @@
       if (RING.poll) return;
       RING.poll = setInterval(ringPeek, 6000);
       setTimeout(ringPeek, 2000);
+      /* 2026-12-17 (#77510) — 앱으로 돌아오는 순간(잠금 해제·앱 전환) 바로 벨을 확인합니다.
+         폰이 잠겨 있던 동안 걸려온 전화도 5분 안이면 여기서 바로 울립니다(서버 사서함 보관 5분). */
+      try {
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { RING.hiddenAt = 0; setTimeout(function () { try { ringPeek(); } catch (e) { } }, 120); }
+        });
+      } catch (eV0) { }
+      try { window.addEventListener('focus', function () { try { ringPeek(); } catch (e) { } }); } catch (eV1) { }
     }
     /* 2026-12-16 (#76862) — 🔊 소리 / 📳 진동 / 🔇 무음 모드 연결 */
     function sndMode() { try { return (window.LLANO_SND && window.LLANO_SND.mode()) || 'sound'; } catch (e0) { return 'sound'; } }
@@ -8023,11 +8038,36 @@
     function cnLayout() {
       var n = Object.keys(NETCALL.pcs).length;
       remotePeerCount = n;
+      /* 2026-12-17 (#77510) — 통화 기록·부재중 판정은 '실제 미디어가 연결된 순간'을 기준으로 합니다.
+         (피어 객체만 생겼는데 연결된 것으로 세면, 받지 않은 통화가 '통화함'으로 남습니다) */
+      try {
+        if (cnLivePeerCount() > 0) {
+          NETCALL.everPeer = true;
+          if (!NETCALL.connectedAt) NETCALL.connectedAt = Date.now();
+        }
+      } catch (eLive) { }
       try { callTitlePaint(($('#callTitle') && $('#callTitle').getAttribute('data-name')) || '', ''); } catch (eT3) { }
       var rb = $('#remoteVideoBox');
       if (rb) { if (n >= 1) rb.classList.add('hidepeer'); else rb.classList.remove('hidepeer'); }
       updateCallLayout();
       try { callInvitePaint(); } catch (eP1) { }
+    }
+    /* 2026-12-17 (#77510) — '연결됨' 판정: 방에 피어 객체가 있는지가 아니라,
+       **실제로 미디어가 오가는 피어**(connectionState/iceConnectionState = connected·completed)가
+       있는지를 셉니다. 협상 중(new·connecting·checking)이거나 방에 남아 있는 유령 접속만으로는
+       절대 '연결됨'이 되지 않습니다. */
+    function cnLivePeerCount() {
+      var n = 0;
+      try {
+        var pcs = (NETCALL && NETCALL.pcs) || {};
+        Object.keys(pcs).forEach(function (id) {
+          var pc = pcs[id];
+          if (!pc) return;
+          var cs = String(pc.connectionState || ''), ics = String(pc.iceConnectionState || '');
+          if (cs === 'connected' || ics === 'connected' || ics === 'completed') n++;
+        });
+      } catch (e0) { }
+      return n;
     }
     function cnSyncPeers(peers) {
       var ids = {};
@@ -8291,7 +8331,7 @@
        📶 화상·음성 통화 화면 위 '↗ 발신 중 / ↙ 수신 중' 표시 (2026-12-16 · #76426)
        · 일반전화처럼 누가 걸었는지(이름·번호)와 방향이 또렷하게 보이도록
        ══════════════════════════════════════════════════════════════════════ */
-    var CDF = { timer: null, t0: 0, dir: 'out', who: '', num: '', connected: false };
+    var CDF = { timer: null, t0: 0, dir: 'out', who: '', num: '', connected: false, lostTicks: 0 };
     function callDirFxShow(dir, name, phone, ringback) {
       var box = $('#callDirFx');
       if (!box) return;
@@ -8301,6 +8341,7 @@
       try { var c = telClean(phone || ''); if (c.ok) CDF.num = telPretty('', c.digits); } catch (e0) { }
       CDF.t0 = Date.now();
       CDF.connected = false;
+      CDF.lostTicks = 0;
       var bg = $('#cdfBadge'), wh = $('#cdfWho'), nu = $('#cdfNum'), tm = $('#cdfTime');
       if (bg) { bg.textContent = CDF.dir === 'in' ? '↙ ' + t1('수신 중') : '↗ ' + t1('발신 중'); bg.className = 'cdf-badge ' + CDF.dir; }
       if (wh) wh.textContent = CDF.who || (CDF.dir === 'in' ? t1('전화가 왔어요') : t1('거는 중'));
@@ -8317,18 +8358,34 @@
         if (!box || box.hidden) return;
         var t = $('#cdfTime');
         if (t) t.textContent = telClock(Date.now() - CDF.t0);
-        var n = 0;
-        try { n = Number(remotePeerCount || 0); } catch (e1) { }
-        if (n > 0 && !CDF.connected) {
-          CDF.connected = true;
-          try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB1) { }
-          var b2 = $('#cdfBadge');
-          if (b2) { b2.textContent = (CDF.dir === 'in' ? '↙ ' : '↗ ') + t1('연결됨'); b2.className = 'cdf-badge ' + CDF.dir + ' on'; }
-        }
+        /* 2026-12-17 (#77510) — '↗ 연결됨'은 상대와 **미디어가 실제로 오갈 때만**.
+           예전에는 방에 피어 객체가 하나라도 생기면(수락 전 협상 중·다른 기기 세션·유령 접속)
+           곧바로 '연결됨'으로 바뀌어, 상대가 받지도 않았는데 받은 것처럼 보였습니다. */
+        var live = 0;
+        try { live = cnLivePeerCount(); } catch (eL0) { }
+        if (live > 0) {
+          CDF.lostTicks = 0;
+          if (!CDF.connected) {
+            CDF.connected = true;
+            try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB1) { }
+            var b2 = $('#cdfBadge');
+            if (b2) { b2.textContent = (CDF.dir === 'in' ? '↙ ' : '↗ ') + t1('연결됨'); b2.className = 'cdf-badge ' + CDF.dir + ' on'; }
+          }
+        } else if (CDF.connected) {
+          /* 연결됐다가 끊긴 경우 — 1.5초(3회) 넘게 끊겨 있으면 표시를 정확히 내립니다 */
+          CDF.lostTicks = (CDF.lostTicks || 0) + 1;
+          if (CDF.lostTicks >= 3) {
+            CDF.connected = false; CDF.lostTicks = 0;
+            var b3 = $('#cdfBadge');
+            if (b3) { b3.textContent = (CDF.dir === 'in' ? '↙ ' : '↗ ') + t1('연결 끊김'); b3.className = 'cdf-badge ' + CDF.dir; }
+            try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB2) { }
+          }
+        } else CDF.lostTicks = 0;
       }, 500);
     }
     function callDirFxHide() {
       clearInterval(CDF.timer); CDF.timer = null;
+      CDF.connected = false; CDF.lostTicks = 0;
       try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (eRB2) { }
       CDF.ringback = false;
       var box = $('#callDirFx');
