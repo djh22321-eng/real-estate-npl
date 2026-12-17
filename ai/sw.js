@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-18 (v162-priceuid)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-18 (v163-logo)
+   · 2026-12-18 (v163-logo) — 🎨 상단 로고 = 설치 배너 원본(나뭇잎 원형 L + LLANO + Global Open Talk) · 왼쪽 메뉴 영문 LLANO · 코인 추천 칩 제거 · 패스 쿠폰
    · 2026-12-18 (v162-priceuid) — 🎟️ 이용권 가격 4,900원 · 100회권 12,900원 추가 · 스마트스토어 상품 페이지 직결 · 음성 생성에 계정 uid 전달
    · 화면(HTML)과 핵심 CSS·JS 는 **네트워크 우선** — 새 배포가 폰에서 바로 보입니다.
      (온라인일 때는 항상 서버의 최신 파일을 받아 캐시를 갱신하고,
@@ -14,14 +15,14 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v162-priceuid';
+const VERSION = 'llano-ai-v163-logo';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261217useronly',
-  '/ai/app.js?v=20261218price',
-  '/ai/i18n27.js?v=20261216interp14',
+  '/ai/app.css?v=20261218logo',
+  '/ai/app.js?v=20261218logo',
+  '/ai/i18n27.js?v=20261218logo',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
   '/ai/i18n27_geo.js?v=4',
@@ -39,7 +40,6 @@ const CORE = [
   '/ai/icon-mobius-dark.png',
   '/ai/logo-mark-white.png',
   '/ai/logo-mark-dark.png',
-  '/ai/logo-word-llano.png?v=20261217brand',
   '/ai/apple-touch-icon-mobius.png',
   '/ai/favicon-mobius.png',
   '/ai/og-llano-one.png?v=20261216gold',
@@ -48,6 +48,9 @@ const CORE = [
   '/ai/logo-global-open-talk-dark.png?v=20261216cream',
   '/ai/logo-llano-one.png?v=20261216tm',
   '/ai/logo-leaf-l.png?v=20261216talk',
+  '/ai/logo-word-llano.png?v=20261218logo',
+  '/ai/logo-header-lockup.png?v=20261218logo',
+  '/ai/logo-header-lockup-dark.png?v=20261218logo',
   '/ai/logo-word-llano-one.png?v=20261216talk',
   '/ai/bg-prairie.jpg?v=20261215mongolia',
   '/ai/bg-prairie-vivid.jpg?v=20261215vivid',

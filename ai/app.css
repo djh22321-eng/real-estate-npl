@@ -3634,31 +3634,46 @@ body[data-sns-theme="dark"] .rr-un,body[data-theme="dark"] .rr-un{background:#f4
 body[data-sns-theme="dark"] .sns-msg.picked .sb{outline-color:#10b981}
 
 /* ══════════════════════════════════════════════════════════════════════
-   2026-12-17 — 상단 헤더 로고 = 설치 배너와 같은 한 장(검정 바탕 뺀 나뭇잎 L + LLANO + Global Open Talk)
-     · 원본 비율 1896:830 을 절대 찌그러뜨리지 않습니다(aspect-ratio + object-fit: contain).
+   2026-12-18 — 상단 헤더 로고 = 설치 배너 원본 그대로(나뭇잎 원형 L + LLANO + Global Open Talk)
+     · 4배 해상도 · 검정 바탕 완전 투명 · 비율 1150:324 를 찌그러뜨리지 않습니다.
+     · 밝은 바탕 = 딥골드 부제(logo-header-lockup) / 어두운 바탕 = 앰버 부제(logo-header-lockup-dark)
    ══════════════════════════════════════════════════════════════════════ */
 .topbar .top-brand .tb-banner{
-  display:block!important;height:50px!important;width:auto!important;max-height:none!important;
-  aspect-ratio:1896/830;object-fit:contain!important;flex:0 0 auto;
-  filter:drop-shadow(0 1px 2px rgba(4,40,28,.16));
+  display:block!important;height:54px!important;width:auto!important;max-height:none!important;
+  aspect-ratio:1150/324;object-fit:contain!important;flex:0 0 auto;
+  filter:drop-shadow(0 1px 2px rgba(4,40,28,.14));
 }
 @media (min-width:561px){
-  .topbar .top-brand .tb-banner{height:56px!important}
+  .topbar .top-brand .tb-banner{height:58px!important}
 }
 @media (max-width:380px){
-  .topbar .top-brand .tb-banner{height:44px!important}
+  .topbar .top-brand .tb-banner{height:48px!important}
 }
+/* 어두운 바탕에서는 앰버 부제가 들어간 밤 전용 로고로 바꿉니다 */
+.topbar .top-brand .tb-banner-dark{display:none!important}
+body[data-theme="dark"] .topbar .top-brand .tb-banner-light{display:none!important}
+body[data-theme="dark"] .topbar .top-brand .tb-banner-dark{display:block!important}
 body[data-theme="dark"] .topbar .top-brand .tb-banner{
   filter:drop-shadow(0 1px 3px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(46,213,168,.28));
 }
 body[data-theme="prairie"] .topbar .top-brand .tb-banner,
 body[data-theme="vivid"] .topbar .top-brand .tb-banner{
-  filter:drop-shadow(0 1px 1px rgba(255,255,255,.95)) drop-shadow(0 1px 3px rgba(4,40,28,.30));
+  filter:drop-shadow(0 1px 1px rgba(255,255,255,.95)) drop-shadow(0 1px 3px rgba(4,40,28,.26));
 }
+
+/* 2026-12-18 — 왼쪽 메뉴(모바일 서랍 · PC 레일) 맨 위 = 영문 LLANO 워드마크(한글 '라노' 대신) */
+.rail .brand .brand-word{
+  display:block!important;height:26px!important;width:auto!important;max-width:100%;
+  flex:0 0 auto;object-fit:contain;
+}
+@media (min-width:561px){
+  .rail .brand .brand-word{height:28px!important}
+}
+body[data-rail-theme="dark"] .rail .brand .brand-word{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 
 /* 2026-12-17 — 상단 로고 옆 미니 태극기 (태극·건곤감리 SVG · 20~22px) */
 .topbar .top-brand .tb-flag{
-  display:block!important;flex:0 0 auto;
+  display:block!important;flex:0 0 auto;margin-left:3px!important;
   width:22px!important;height:15px!important;max-width:none!important;
   border-radius:3px;
   box-shadow:0 1px 2px rgba(4,40,28,.22),0 0 0 .5px rgba(11,46,91,.10);

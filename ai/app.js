@@ -3063,9 +3063,17 @@
       apiFetch('/ai/credit/redeem', { uid: crUid(), code: code }, 15000).then(function (d) {
         if (d && d.ok) {
           crPaint(d.wallet);
-          crMsg('✅ ' + crTr('이용권이 충전됐어요') + ' (+' + (d.added || 0) + ')', 'ok');
+          /* 2026-12-18 — 패스 쿠폰(plan total_9900)은 매수가 아니라 기간이 열리므로 그걸 알려 줍니다 */
+          var passOpened = (d.plan === 'total_9900' && !(d.added > 0));
+          if (passOpened) {
+            var until = String(d.passUntil || '').slice(0, 10);
+            crMsg('👑 ' + crTr('월 무제한 토탈 패스가 열렸어요') + (until ? ' · ' + until + ' ' + crTr('까지') : ''), 'ok');
+            toast('👑 ' + crTr('토탈 패스가 열렸어요'));
+          } else {
+            crMsg('✅ ' + crTr('이용권이 충전됐어요') + ' (+' + (d.added || 0) + ')', 'ok');
+            toast('🎟️ ' + crTr('이용권이 충전됐어요'));
+          }
           if ($('#crCode')) $('#crCode').value = '';
-          toast('🎟️ ' + crTr('이용권이 충전됐어요'));
         } else {
           crMsg((d && d.message) || crTr('코드를 확인해 주세요.'), 'bad');
         }
@@ -3340,7 +3348,7 @@
         remoteBtn: '🔗 友達に招待リンクを送信',
         camOn: 'カメラ ON', micOn: 'マイク ON', camSwitch: 'カメラ切替', callEnd: '通話終了',
         aiPh: '何でも聞いてください (検索・運勢・不動産・コイン・通話)',
-        chips: ['今日の運勢', '急騰コイン推薦', '不動産診断', '画像を生成して'],
+        chips: ['今日の運勢', '今日の天気', '不動産診断', '画像を生成して'],
         passTag: '無料+購読',
         langPrefix: '🌐 27言語 · ',
         footLinks: ['LLANO', '明雲四柱', 'マーケット', '🏛️ 本社'],
@@ -3371,7 +3379,7 @@
         remoteBtn: '🔗 发送邀请链接给好友',
         camOn: '摄像头 开启', micOn: '麦克风 开启', camSwitch: '切换镜头', callEnd: '结束通话',
         aiPh: '问我任何事 (运势、房产、行情、视频通话、购物)',
-        chips: ['今日运势', '潜力代币推荐', '房产投资评估', '帮我生成图片'],
+        chips: ['今日运势', '今天天气', '房产投资评估', '帮我生成图片'],
         passTag: '免费+订阅',
         langPrefix: '🌐 27国语言 · ',
         footLinks: ['LLANO', '明云八字', '拉诺商城', '🏛️ 总部'],
