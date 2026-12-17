@@ -389,3 +389,11 @@
   #pnlPanel table.pnl-goal td .ded{max-width:none;margin:0;text-align:right}
   #pnlPanel table.pnl-goal td:last-child{border-bottom:0}
 }
+
+/* 🚨 새 상한 초과 알림 띠 (창 상단) */
+.pnl-toast{display:none;gap:6px;flex-direction:column;margin:0 0 9px;padding:10px 12px;border-radius:13px;
+  background:linear-gradient(135deg,#FEF2F2,#FDE8E8);border:1.5px solid #FCA5A5;color:#991B1B;
+  box-shadow:0 14px 30px -22px rgba(153,27,27,.7);animation:pnlRise .45s ease-out both}
+.pnl-toast.on{display:flex}
+.pnl-toast b{font-size:13px;font-weight:900}
+.pnl-toast span{font-size:11.5px;font-weight:800;color:#B42318}

@@ -771,12 +771,32 @@
     }).filter(Boolean);
   }
 
+  function fupToast(n) {
+    var t = document.getElementById('pnlToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'pnlToast'; t.className = 'pnl-toast';
+      var host = document.querySelector('.pnl-page') || document.body;
+      host.insertBefore(t, document.querySelector('.pnl-tabs') || host.firstChild);
+    }
+    t.innerHTML = '<b>🚨 상한 초과 고객 ' + n + '명 새로 발생</b><span>아래 「상한 초과 · 과다 사용 고객」에서 바로 차단할 수 있습니다.</span>';
+    t.classList.add('on');
+    clearTimeout(fupToast._t);
+    fupToast._t = setTimeout(function () { t.classList.remove('on'); }, 8000);
+  }
+
   function paintFup() {
     var card = $('#pnlFupCard'), body = $('#pnlFupBody'), cnt = $('#pnlFupCount');
     if (!body) return;
     var list = P.fup || [];
     if (cnt) cnt.textContent = list.length + '건';
     if (card) card.className = 'pnl-card pnl-fup' + (list.length ? ' bad' : '');
+    /* 🔔 알림 — 새 상한 초과가 생기면 창 제목·상단 띠로 바로 알립니다 */
+    try {
+      document.title = list.length ? ('🚨 ' + list.length + '건 · 라노 실시간 손익판') : '💹 라노 실시간 손익판 — 매출·수수료·세금·비용·순수익';
+    } catch (e) {}
+    if (typeof P.lastFupN === 'number' && list.length > P.lastFupN) fupToast(list.length - P.lastFupN);
+    P.lastFupN = list.length;
     if (P.fup401) {
       body.innerHTML = '<div class="pnl-empty bad">🔒 상한 감시는 <b>관제실 PIN</b>이 있어야 볼 수 있습니다(세션 토큰만으로는 열리지 않을 수 있습니다).<br>' +
         '<span style="font-size:11px">PIN을 넣으면 바로 목록과 차단 단추가 나타납니다. (관제실과 같은 PIN · 이 창에만 기억)</span>' +
