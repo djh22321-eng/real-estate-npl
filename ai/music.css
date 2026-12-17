@@ -31,7 +31,9 @@
 .mplay-eq i:nth-child(4){animation-delay:.45s}
 @keyframes mpeq{0%,100%{height:4px}50%{height:14px}}
 @media(prefers-reduced-motion:reduce){.mplay-eq i{animation:none;height:9px}}
-.mplay-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.mplay-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25;cursor:pointer;border-radius:8px}
+.mplay-txt:hover b{color:#1b4d9c}
+.mplay-bar.duck .mplay-txt i{color:#8a6a2a}
 .mplay-txt b{font-size:12px;font-weight:800;color:#1d3557;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mplay-txt i{font-style:normal;font-size:10px;font-weight:700;color:#607795;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mplay-btn{flex:0 0 auto;width:26px;height:26px;border-radius:99px;border:1px solid #dbe6f8;background:#fff;
@@ -60,8 +62,8 @@
 .mplay-ch i{font-style:normal;font-size:10.5px;font-weight:700;color:#64798f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mplay-ch.on{border-color:#2f6cf6;background:linear-gradient(135deg,#f2f7ff,#e5eeff);box-shadow:0 0 0 2px rgba(47,108,246,.14)}
 .mplay-ch.on b{color:#16306e}
-.mplay-now{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 11px;border-radius:12px;
-  border:1px dashed #cfdcf1;background:#f8fbff;font-size:11.5px;font-weight:800;color:#2b4568}
+.mplay-now{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 11px;border-radius:12px;
+  border:1px solid #d9e6fb;background:linear-gradient(135deg,#f5f9ff,#edf3ff);font-size:11.5px;font-weight:900;color:#22406b}
 .mplay-now span{font-weight:700;color:#617994}
 .mplay-tip{margin:10px 0 0;font-size:11px;font-weight:700;color:#6b8098;line-height:1.5}
 .mplay-volrow{display:flex;align-items:center;gap:9px;margin:12px 0 0}
@@ -113,3 +115,25 @@ body[data-lang][dir=rtl] .mplay-txt,body[dir=rtl] .mplay-txt{text-align:right}
 .yt-bar button{width:26px;height:26px;border-radius:8px;border:0;background:#1b4739;color:#e8fff4;font-size:13px;font-weight:900}
 .yt-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
 .yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-17 — 🗂️ 장르·분위기 탭 + 채널 목록 (다양하게 골라 바로 재생)
+   ══════════════════════════════════════════════════════════════════════ */
+.mp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px;padding:2px 1px 4px}
+.mp-tabs::-webkit-scrollbar{display:none}
+.mp-tab{flex:0 0 auto;padding:7px 11px;border-radius:99px;border:1px solid #dbe6f8;background:#fff;
+  color:#3a4f6b;font-size:11.5px;font-weight:900;white-space:nowrap;cursor:pointer;scroll-snap-align:start;
+  transition:background .15s,border-color .15s,color .15s}
+.mp-tab:hover{background:#f4f8ff;border-color:#c3d4f2}
+.mp-tab.on{background:linear-gradient(135deg,#eaf1ff,#d9e6ff);border-color:#9db9ff;color:#173a86;
+  box-shadow:0 0 0 2px rgba(47,108,246,.10)}
+.mp-list{max-height:min(44vh,330px);overflow-y:auto;overscroll-behavior:contain;margin:4px -2px 0;padding:0 2px 4px;
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),rgba(0,0,0,.1) 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),rgba(0,0,0,.1) 100%)}
+@media(min-width:620px){.mplay-sheet .sheet-card{max-width:560px}}
+.mp-hint{margin:14px 4px;padding:16px 12px;border:1px dashed #cfdcf1;border-radius:12px;background:#f8fbff;
+  font-size:12px;font-weight:700;color:#5a718c;text-align:center;line-height:1.55}
+@media(max-width:520px){.mp-list{max-height:38vh}.mp-tab{padding:7px 10px;font-size:11px}}
+/* 채널 카드 안 제목이 두 줄이어도 넘치지 않게 */
+.mp-list .mplay-ch b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+

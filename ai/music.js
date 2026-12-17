@@ -1,17 +1,23 @@
 /* ══════════════════════════════════════════════════════════════
-   🎵 LLANO One 스튜디오 음악 — 5채널 BGM 플레이어 (2026-12-15)
-   · 저작권 걱정 없는 자체 제작 5곡 (AAC 256kbps 48kHz 스테레오 · -14 LUFS · 스튜디오 마스터)
+   🎵 LLANO One 음악 — 미니 플레이어 + 장르·분위기별 채널 (2026-12-17 · v3)
+   · 저작권 걱정 없는 자체 제작 3곡(스튜디오) + 장르별 실시간 라디오 40채널 + 유튜브 검색
    · <audio preload="none"> — 평소에는 데이터·로딩 0, 누를 때만 스트리밍
-   · 말로 조작: “음악 틀어줘 / K-POP 틀어줘 / 피아노 틀어줘 / 음악 꺼줘” (27개국 키워드)
-   · 통화·음성대화·읽어주기(TTS)·음성카드가 시작되면 자동으로 멈추고, 끝나면 이어서 재생
+   · 말로 조작: “음악 틀어줘 / 재즈 틀어줘 / 클래식 틀어줘 / 음악 꺼줘” (27개국 키워드)
+   · 🔧 2026-12-17 (#77401) — ‘다른 소리가 켜져 있어’ 오탐으로 음악이 영영 안 나오던 문제 수정
+       · 차단은 **실제 통화 화면·음성 비서가 화면에 떠 있을 때만** (hidden·display:none·크기0·aria-hidden 은 ‘없음’)
+       · 무음 <video muted>·음량0·이미 끝난 소리·play() 가 거부된 소리는 애초에 ‘소리’로 보지 않음
+       · 이벤트가 안 오는 경우(안드로이드 TTS·자동재생 차단)에도 0.7초마다 실제 상태를 다시 확인 → 남는 차단 없음
+       · 그 밖의 소리(TTS·음성카드·영상)는 음악을 **끄지 않고 음량만 낮춥니다(더킹)** → 이어서 들림
+       · 사용자가 ▶·채널을 직접 누르면 남아 있던 오탐을 지우고 곧바로 재생
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   var BASE = '/ai/audio/';
-  var VER = '1';
-  var LS_CH = 'lm.ch', LS_VOL = 'lm.vol';
+  var VER = '3';
+  var LS_CH = 'lm.ch', LS_VOL = 'lm.vol', LS_TAB = 'lm.tab';
 
+  /* ── 🎹 스튜디오 연주 (자체 제작 3곡) ── */
   var CH = [
     { k: 'steppe', em: '🌿', ko: '몽골 대초원', sub: '광활한 초원 · 모린후르', f: 'steppe.m4a',
       al: ['몽골대초원', '대초원', '초원', '몽골', '몽고', '스텝', 'steppe', 'prairie', 'grassland', 'mongol', 'mongolia',
@@ -28,22 +34,125 @@
         'تركيز', 'एकाग्रता', 'মনোযোগ', 'انہماک', 'សមាធិ', 'สมาธิ', 'fokus', 'tập trung', 'konsentrasyon', 'анхаарал'] }
   ];
 
+  /* ── 🗂️ 장르·분위기 탭 ── */
+  var CATS = [
+    { k: 'all', em: '✨', ko: '전체' },
+    { k: 'studio', em: '🎹', ko: '스튜디오 연주' },
+    { k: 'kpop', em: '🎤', ko: 'K-POP·한국' },
+    { k: 'jazz', em: '🎷', ko: '재즈·국악' },
+    { k: 'classic', em: '🎻', ko: '클래식' },
+    { k: 'chill', em: '🌊', ko: '팝·칠아웃' },
+    { k: 'global', em: '🌍', ko: '글로벌 라디오' },
+    { k: 'yt', em: '🔎', ko: '유튜브 검색' }
+  ];
 
-  /* ── 📻 실시간 무료 라디오 (2026-12-15 실측 HTTP 200/206 · audio 재생 확인된 스트림만) ──
-     · 접속 국가(기본 국가 설정)에 맞는 채널이 목록 맨 위에 옵니다. */
+  /* ── 📻 실시간 무료 라디오 (2026-12-17 실측 HTTP 200 + 실제 오디오 디코드 확인한 스트림만) ──
+     · 이름은 방송국 이름 그대로(세계 공통), 설명(sub)은 짧은 형식 표기
+     · cats — 여러 탭에 함께 나올 수 있습니다. cc — 접속 국가의 방송이 목록 앞으로. */
   var RADIO = [
-    { k: 'r-kpop', em: '🇰🇷', cc: 'KR', ko: 'K-POP 라디오', sub: '24시간 K-POP · 한국', url: 'https://antares.dribbcast.com/proxy/kpop?mp=/s' },
-    { k: 'r-kr', em: '🎐', cc: 'KR', ko: '한국 음악 라디오', sub: '국악·재즈·로파이 · 한국', url: 'https://stream.yojosuknam.com/live.mp3' },
-    { k: 'r-jpop', em: '🇯🇵', cc: 'JP', ko: 'J-POP 라디오', sub: '도쿄 · 시티팝·J-POP', url: 'https://radio.retroko.com/listen/retroko/radio.mp3' },
-    { k: 'r-us', em: '🇺🇸', cc: 'US', ko: 'US Chill 라디오', sub: '팝·재즈·칠아웃 · 미국', url: 'https://stream.radioparadise.com/mellow-320' },
-    { k: 'r-indie', em: '🎸', cc: 'US', ko: 'Indie Pop 라디오', sub: '인디팝 · SomaFM', url: 'https://ice6.somafm.com/indiepop-128-aac' },
-    { k: 'r-uk', em: '🇬🇧', cc: 'GB', ko: 'UK Hits 라디오', sub: '캐피털 FM · 영국 팝', url: 'https://media-ssl.musicradio.com/CapitalUK' },
-    { k: 'r-uk80s', em: '💿', cc: 'GB', ko: 'UK 80s 라디오', sub: '하트 80s · 영국', url: 'https://media-ssl.musicradio.com/Heart80sMP3' },
-    { k: 'r-fr', em: '🇫🇷', cc: 'FR', ko: '프랑스 라디오', sub: '유럽1 · 프랑스 방송', url: 'https://europe1.lmn.fm/europe1.mp3' },
-    { k: 'r-chanson', em: '🥐', cc: 'FR', ko: '샹송 라디오', sub: '셰리FM · 프랑스 팝', url: 'https://cdnradio.streamakaci.com/cheriefm1.mp3' },
-    { k: 'r-de', em: '🇩🇪', cc: 'DE', ko: '독일 라디오', sub: 'MANGORADIO · 독일 팝', url: 'https://mangoradio.stream.laut.fm/mangoradio' },
-    { k: 'r-th', em: '🇹🇭', cc: 'TH', ko: '태국 라디오', sub: 'Cool Fahrenheit · 태국 팝', url: 'https://coolism-web3rd.cdn.byteark.com/stream/1/' },
-    { k: 'r-global', em: '🌍', cc: '', ko: '글로벌 라디오', sub: 'Radio Paradise · 세계 팝', url: 'https://stream.radioparadise.com/aac-320' }
+    /* 한국 */
+    { k: 'r-kpop', em: '🇰🇷', cc: 'KR', ko: 'K-POP 라디오', sub: '24H K-POP · Korea', cats: ['kpop', 'global'],
+      url: 'https://antares.dribbcast.com/proxy/kpop?mp=/s' },
+    { k: 'r-kr', em: '🎐', cc: 'KR', ko: '한국 음악 라디오', sub: '국악 · 재즈 · 로파이', cats: ['kpop', 'jazz'],
+      url: 'https://stream.yojosuknam.com/live.mp3' },
+    { k: 'r-jpop', em: '🇯🇵', cc: 'JP', ko: 'J-POP 라디오', sub: '시티팝 · J-POP · Tokyo', cats: ['global'],
+      url: 'https://radio.retroko.com/listen/retroko/radio.mp3' },
+
+    /* 재즈 */
+    { k: 'r-jazzgroove', em: '🎷', cc: '', ko: 'The Jazz Groove', sub: 'Smooth Jazz · 24H', cats: ['jazz'],
+      url: 'https://west-mp3-128.streamthejazzgroove.com/stream',
+      al: ['재즈', 'jazz', 'ジャズ', '爵士', 'джаз', 'جاز', 'แจ๊ส', 'nhạc jazz', 'caz'] },
+    { k: 'r-swissjazz', em: '🎺', cc: 'CH', ko: 'Radio Swiss Jazz', sub: 'Standards · Bebop · Switzerland', cats: ['jazz', 'global'],
+      url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128' },
+    { k: 'r-sonic', em: '🛸', cc: '', ko: 'SomaFM Sonic Universe', sub: 'Avant Jazz · SomaFM', cats: ['jazz'],
+      url: 'https://ice1.somafm.com/sonicuniverse-128-mp3' },
+    { k: 'r-fipjazz', em: '☕', cc: 'FR', ko: 'FIP Jazz', sub: 'Radio France · Jazz', cats: ['jazz', 'global'],
+      url: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3' },
+    { k: 'r-bossa', em: '🌴', cc: 'BR', ko: 'Bossa Nova', sub: '1.FM · Bossa Nova', cats: ['jazz', 'chill'],
+      url: 'https://strm112.1.fm/bossanova_mobile_mp3' },
+    { k: 'r-agent', em: '🕵️', cc: '', ko: 'SomaFM Secret Agent', sub: 'Lounge · Spy Jazz', cats: ['jazz', 'chill'],
+      url: 'https://ice1.somafm.com/secretagent-128-mp3' },
+
+    /* 클래식 */
+    { k: 'r-swissclassic', em: '🎻', cc: 'CH', ko: 'Radio Swiss Classic', sub: 'Classical · Switzerland', cats: ['classic', 'global'],
+      url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',
+      al: ['클래식', 'classical', 'classic music', 'クラシック', '古典', 'классика', 'كلاسيك', 'คลาสสิก', 'cổ điển', 'klasik'] },
+    { k: 'r-fmusique', em: '🎼', cc: 'FR', ko: 'France Musique', sub: 'Radio France · Classical', cats: ['classic', 'global'],
+      url: 'https://icecast.radiofrance.fr/francemusique-midfi.mp3' },
+    { k: 'r-npo4', em: '🏛️', cc: 'NL', ko: 'NPO Radio 4', sub: 'Classical · Netherlands', cats: ['classic', 'global'],
+      url: 'https://icecast.omroep.nl/radio4-bb-mp3' },
+    { k: 'r-mpr', em: '🎹', cc: 'US', ko: 'MPR Classical', sub: 'Classical · Minnesota', cats: ['classic', 'global'],
+      url: 'https://cms.stream.publicradio.org/cms.mp3' },
+    { k: 'r-kusc', em: '🎶', cc: 'US', ko: 'KUSC Classical', sub: 'Classical · Los Angeles', cats: ['classic', 'global'],
+      url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/KUSCMP128.mp3' },
+    { k: 'r-1fmclassic', em: '🎵', cc: '', ko: '1.FM Classical', sub: '1.FM · Classical', cats: ['classic'],
+      url: 'https://strm112.1.fm/classical_mobile_mp3' },
+    { k: 'r-rai3', em: '🇮🇹', cc: 'IT', ko: 'RAI Radio 3', sub: 'Classica · Cultura · Italy', cats: ['classic', 'global'],
+      url: 'https://icestreaming.rai.it/3.mp3' },
+
+    /* 팝 · 칠아웃 */
+    { k: 'r-us', em: '🇺🇸', cc: 'US', ko: 'Radio Paradise Mellow', sub: 'Chill · Pop · US', cats: ['chill', 'global'],
+      url: 'https://stream.radioparadise.com/mellow-320' },
+    { k: 'r-global', em: '🌍', cc: '', ko: 'Radio Paradise', sub: 'Eclectic · AAC 320', cats: ['chill', 'global'],
+      url: 'https://stream.radioparadise.com/aac-320' },
+    { k: 'r-rprock', em: '🎸', cc: '', ko: 'Radio Paradise Rock', sub: 'Rock · Mix', cats: ['chill'],
+      url: 'https://stream.radioparadise.com/rock-320' },
+    { k: 'r-rpworld', em: '🌏', cc: '', ko: 'Radio Paradise World', sub: 'Global Mix · World', cats: ['global'],
+      url: 'https://stream.radioparadise.com/global-320' },
+    { k: 'r-rpbeyond', em: '🌌', cc: '', ko: 'Radio Paradise Beyond', sub: 'Ambient · Space', cats: ['chill'],
+      url: 'https://stream.radioparadise.com/beyond-320' },
+    { k: 'r-gs', em: '🧊', cc: '', ko: 'SomaFM Groove Salad', sub: 'Chillout · Downtempo', cats: ['chill'],
+      url: 'https://ice1.somafm.com/groovesalad-128-mp3' },
+    { k: 'r-lush', em: '💤', cc: '', ko: 'SomaFM Lush', sub: 'Vocal Chill · Lush', cats: ['chill'],
+      url: 'https://ice1.somafm.com/lush-128-mp3' },
+    { k: 'r-indie', em: '🎤', cc: 'US', ko: 'SomaFM Indie Pop', sub: 'Indie Pop Rocks', cats: ['chill', 'global'],
+      url: 'https://ice1.somafm.com/indiepop-128-mp3' },
+    { k: 'r-space', em: '🛰️', cc: '', ko: 'SomaFM Deep Space One', sub: 'Ambient · Deep Space', cats: ['chill'],
+      url: 'https://ice1.somafm.com/deepspaceone-128-mp3' },
+    { k: 'r-drone', em: '🌫️', cc: '', ko: 'SomaFM Drone Zone', sub: 'Atmospheric · Ambient', cats: ['chill'],
+      url: 'https://ice1.somafm.com/dronezone-128-mp3' },
+    { k: 'r-u80s', em: '💿', cc: '', ko: 'SomaFM Underground 80s', sub: 'Synthpop · New Wave', cats: ['chill'],
+      url: 'https://ice1.somafm.com/u80s-128-mp3' },
+    { k: 'r-beat', em: '🎚️', cc: '', ko: 'SomaFM Beat Blender', sub: 'Deep House · Late Night', cats: ['chill'],
+      url: 'https://ice1.somafm.com/beatblender-128-mp3' },
+    { k: 'r-lofi', em: '🎧', cc: '', ko: 'Lofi Radio', sub: 'I Love Radio · Lofi Beats', cats: ['chill'],
+      url: 'https://streams.ilovemusic.de/iloveradio17.mp3' },
+    { k: 'r-chillhop', em: '🎵', cc: '', ko: 'Chillhop Radio', sub: 'I Love Radio · Chillhop', cats: ['chill'],
+      url: 'https://streams.ilovemusic.de/iloveradio10.mp3' },
+    { k: 'r-cafe', em: '🏖️', cc: '', ko: 'Café del Mar', sub: 'Sunset Chill · Ibiza', cats: ['chill'],
+      url: 'https://streams.radio.co/se1a320b47/listen' },
+    { k: 'r-covers', em: '🎙️', cc: '', ko: 'SomaFM Covers', sub: 'Cover Songs · All Eras', cats: ['chill'],
+      url: 'https://ice1.somafm.com/covers-128-mp3' },
+
+    /* 글로벌 (나라별) */
+    { k: 'r-uk', em: '🇬🇧', cc: 'GB', ko: 'Capital FM UK', sub: 'UK Hits · London', cats: ['global', 'chill'],
+      url: 'https://media-ssl.musicradio.com/CapitalUK' },
+    { k: 'r-uk80s', em: '💽', cc: 'GB', ko: 'Heart 80s UK', sub: '80s Hits · UK', cats: ['global'],
+      url: 'https://media-ssl.musicradio.com/Heart80sMP3' },
+    { k: 'r-fr', em: '🇫🇷', cc: 'FR', ko: 'Europe 1', sub: 'France · News & Talk', cats: ['global'],
+      url: 'https://europe1.lmn.fm/europe1.mp3' },
+    { k: 'r-chanson', em: '🥐', cc: 'FR', ko: 'Chérie FM', sub: 'Chanson · France', cats: ['global'],
+      url: 'https://cdnradio.streamakaci.com/cheriefm1.mp3' },
+    { k: 'r-fip', em: '🎼', cc: 'FR', ko: 'FIP', sub: 'Radio France · Eclectic', cats: ['global'],
+      url: 'https://icecast.radiofrance.fr/fip-midfi.mp3' },
+    { k: 'r-fipelectro', em: '⚡', cc: 'FR', ko: 'FIP Electro', sub: 'Radio France · Electro', cats: ['global'],
+      url: 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3' },
+    { k: 'r-fipworld', em: '🌐', cc: 'FR', ko: 'FIP Monde', sub: 'Radio France · World', cats: ['global'],
+      url: 'https://icecast.radiofrance.fr/fipworld-midfi.mp3' },
+    { k: 'r-de', em: '🇩🇪', cc: 'DE', ko: 'MANGORADIO', sub: 'Germany · Pop', cats: ['global'],
+      url: 'https://mangoradio.stream.laut.fm/mangoradio' },
+    { k: 'r-1live', em: '📻', cc: 'DE', ko: '1LIVE', sub: 'WDR · Germany Pop', cats: ['global'],
+      url: 'https://wdr-1live-live.icecast.wdr.de/wdr/1live/live/mp3/128/stream.mp3' },
+    { k: 'r-npo2', em: '🇳🇱', cc: 'NL', ko: 'NPO Radio 2', sub: 'Netherlands · Pop', cats: ['global', 'chill'],
+      url: 'https://icecast.omroep.nl/radio2-bb-mp3' },
+    { k: 'r-swisspop', em: '🇨🇭', cc: 'CH', ko: 'Radio Swiss Pop', sub: 'Switzerland · Pop', cats: ['global'],
+      url: 'https://stream.srg-ssr.ch/m/rsp/mp3_128' },
+    { k: 'r-los40', em: '🇪🇸', cc: 'ES', ko: 'LOS40', sub: 'Spain · Pop', cats: ['global', 'chill'],
+      url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_SC' },
+    { k: 'r-th', em: '🇹🇭', cc: 'TH', ko: 'Cool Fahrenheit', sub: 'Thailand · Pop', cats: ['global'],
+      url: 'https://coolism-web3rd.cdn.byteark.com/stream/1/' },
+    { k: 'r-kexp', em: '🎸', cc: 'US', ko: 'KEXP', sub: 'Seattle · Indie', cats: ['global'],
+      url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3' }
   ];
 
   /* ── 말로 알아듣기 (27개국) ── */
@@ -73,7 +182,7 @@
     '꺼 줘', '끄고', '조용히', '조용', '소리 꺼', '소리꺼', '음소거', 'stop', 'pause', 'music stop', 'stop music',
     'mute', 'silence', 'shut up', '停止', '止めて', '止め', '消して', 'ストップ', '停', '关', '關', 'para', 'detener',
     'arrête', 'arrete', 'coupe', 'stopp', 'halt', 'выключи', 'стоп', 'останови', 'أوقف', 'اطفي', 'बंद करो',
-    'रोको', 'বন্ধ করো', 'بند کرو', 'หยุด', 'tắt', 'dừng lại', 'berhenti', 'durdur', 'зогсоо'];  
+    'रोको', 'বন্ধ করো', 'بند کرو', 'หยุด', 'tắt', 'dừng lại', 'berhenti', 'durdur', 'зогсоо'];
 
   function norm(s) {
     return String(s == null ? '' : s).toLowerCase()
@@ -87,36 +196,124 @@
   function t(s) { try { var v = window.LLANO18 && window.LLANO18.t(s); return v || s; } catch (e) { return s; } }
 
   /* ── 상태 ── */
-  var st = { ch: '', vol: 70, want: false, blocks: {}, autoPauseNote: '' };
+  var st = { ch: '', vol: 70, want: false, blocks: {}, soft: '', noteAt: {}, manual: {} };
   try { st.ch = localStorage.getItem(LS_CH) || ''; } catch (e) { }
   try { var v0 = parseInt(localStorage.getItem(LS_VOL), 10); if (v0 >= 0 && v0 <= 100) st.vol = v0; } catch (e) { }
   if (st.ch && !chOf(st.ch)) st.ch = '';
 
   function ALLCH() { return CH.concat(RADIO); }
   function chOf(k) { var A = ALLCH(); for (var i = 0; i < A.length; i++) { if (A[i].k === k) return A[i]; } return null; }
-  /* 접속 국가(기본 국가 설정) — 그 나라 라디오가 목록 맨 위로 */
+  function catsOf(c) { if (!c) return []; if (c.cats) return c.cats; return ['studio']; }
+  /* 접속 국가(기본 국가 설정) — 그 나라 방송이 목록 맨 위로 */
   function myCC() {
     try { var c = localStorage.getItem('llano.one.country.v1'); if (c) return String(c).toUpperCase(); } catch (e) { }
     var n = ''; try { n = String(navigator.language || 'ko').toLowerCase(); } catch (e) { n = 'ko'; }
     var M = { ko: 'KR', en: 'US', ja: 'JP', zh: 'CN', 'zh-tw': 'TW', th: 'TH', vi: 'VN', id: 'ID', ms: 'MY', tl: 'PH', km: 'KH', mn: 'MN', kk: 'KZ', ru: 'RU', es: 'ES', pt: 'BR', de: 'DE', fr: 'FR', it: 'IT', nl: 'NL', pl: 'PL', tr: 'TR', ar: 'SA', hi: 'IN', bn: 'BD', ur: 'PK', uz: 'UZ' };
     return M[n] || M[n.slice(0, 2)] || 'KR';
   }
-  function radioSorted() {
+  function ccRank(a, b) {
     var cc = myCC();
-    var a = RADIO.slice().sort(function (x, y) {
-      var sx = (x.cc === cc ? 0 : (x.cc ? 1 : 2)), sy = (y.cc === cc ? 0 : (y.cc ? 1 : 2));
-      return sx - sy;
-    });
-    return a;
+    var sx = (a.cc === cc ? 0 : (a.cc ? 1 : 2)), sy = (b.cc === cc ? 0 : (b.cc ? 1 : 2));
+    return sx - sy;
+  }
+  function listFor(cat) {
+    if (cat === 'studio') return CH.slice();
+    if (cat === 'all') return CH.concat(RADIO.slice().sort(ccRank));
+    if (cat === 'global') return RADIO.filter(function (c) { return catsOf(c).indexOf('global') >= 0; }).sort(ccRank);
+    return RADIO.filter(function (c) { return catsOf(c).indexOf(cat) >= 0; }).sort(ccRank);
   }
   function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } }
-  var LS_EQ = 'llano.music.eq.v1';
-  try { var _eq0 = localStorage.getItem(LS_EQ); if (_eq0 && EQ_PRESET[_eq0]) EQ.preset = _eq0; } catch (e) { }
-  function blocked() { for (var k in st.blocks) { if (st.blocks[k]) return k; } return ''; }
-  function playing() { return !!(AU && !AU.paused && !AU.ended); }
 
-  /* ══════════ <audio> — 5채널 공용 1개, preload=none ══════════ */
+  /* ══════════════════════════════════════════════════════════════
+     🔇 다른 소리 감지 — ‘진짜 소리’만 본다 (2026-12-17 수정)
+     ══════════════════════════════════════════════════════════════ */
   var AU = null, retry = 0;
+  var GUARD = { ttsTail: 0, timer: 0, vcClosed: 0 };
+
+  function visible(el) {
+    if (!el) return false;
+    if (el.hidden) return false;
+    try { if (el.getAttribute('aria-hidden') === 'true') return false; } catch (e) { }
+    var cs = null;
+    try { cs = window.getComputedStyle(el); } catch (e) { }
+    if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+    try {
+      var r = el.getBoundingClientRect();
+      if (r && r.width < 1 && r.height < 1) return false;
+    } catch (e) { }
+    return true;
+  }
+  /* 실제 통화(전화·화상) 화면이 떠 있을 때만 */
+  function callBusy() { return visible(document.getElementById('callView')); }
+  /* 🎙️ 음성 비서 패널이 실제로 열려 있을 때만 (음악을 틀면서 닫은 직후는 제외) */
+  function voiceBusy() {
+    var p = document.getElementById('voicePanel');
+    if (!visible(p)) return false;
+    if (GUARD.vcClosed && Date.now() - GUARD.vcClosed < 2000) return false;
+    return true;
+  }
+  /* 음악이 아닌, 실제로 ‘들리는’ <audio>/<video> — 무음·정지·종료·빈 요소는 제외 */
+  function mediaBusy() {
+    var els;
+    try { els = document.querySelectorAll('audio,video'); } catch (e) { return false; }
+    for (var i = 0; i < els.length; i++) {
+      var m = els[i];
+      if (!m || m === AU || m.id === 'lmAudio') continue;
+      if (m.__lmQuiet) continue;
+      if (m.muted) continue;                 /* 무음(배경·카메라) */
+      if (!(m.volume > 0)) continue;         /* 음량 0 */
+      if (m.paused || m.ended) continue;     /* 멈춤·끝남 */
+      if (!m.currentSrc && !m.srcObject) continue;   /* 소스 없음 */
+      return true;
+    }
+    return false;
+  }
+  function ttsBusy() {
+    var ss = window.speechSynthesis;
+    if (ss && (ss.speaking || ss.pending)) return true;
+    return !!(GUARD.ttsTail && Date.now() < GUARD.ttsTail);
+  }
+  /* 남아 있는 수동 차단(다른 모듈이 알려 준 것) — 시간이 지나면 스스로 사라집니다 */
+  function manualBusy() {
+    var now = Date.now(), hit = '';
+    for (var k in st.manual) {
+      if (!st.manual[k] || st.manual[k] < now) { delete st.manual[k]; continue; }
+      if (!hit) hit = k;
+    }
+    return hit;
+  }
+  function blocked() { for (var k in st.blocks) { if (st.blocks[k]) return k; } return ''; }
+  function playing() { return !!(AU && !AU.paused && !AU.ended && AU.currentSrc); }
+
+  /* 상태를 실제 화면·소리에서 다시 계산해 반영합니다 (이벤트가 안 와도 0.7초마다) */
+  function guard() {
+    var hard = callBusy() ? 'call' : (voiceBusy() ? 'voice' : '');
+    var mb = manualBusy();
+    if (!hard && (mb === 'call' || mb === 'voice')) hard = mb;
+    var soft = hard ? '' : (ttsBusy() ? 'tts' : (mediaBusy() ? 'media' : (mb || '')));
+    var was = blocked();
+    st.blocks = hard ? (hard === 'call' ? { call: 1 } : { voice: 1 }) : {};
+    st.soft = soft;
+    if (hard && AU && !AU.paused) { try { AU.pause(); } catch (e) { } stopYt(); }
+    if (!hard && was) resume();
+    applyVol();
+    paint();
+  }
+  function resume() {
+    if (!st.want || !AU || !AU.currentSrc || !AU.paused) return;
+    if (blocked()) return;
+    var p = AU.play();
+    if (p && p.catch) p.catch(function () { });
+  }
+  /* 그 밖의 소리는 음악을 끄지 않고 음량만 낮춥니다 — 끝나면 원래 음량으로 */
+  function applyVol() {
+    if (!AU) return;
+    var v = (st.vol / 100) * (st.soft ? 0.22 : 1);
+    v = Math.max(0, Math.min(1, v));
+    if (Math.abs(AU.volume - v) > 0.008) { try { AU.volume = v; } catch (e) { } }
+  }
+
+  /* ══════════ <audio> — 모든 채널 공용 1개, preload=none ══════════ */
   function audio() {
     if (AU) return AU;
     AU = document.createElement('audio');
@@ -129,8 +326,9 @@
     AU.volume = st.vol / 100;
     AU.addEventListener('play', paint);
     AU.addEventListener('pause', paint);
-    AU.addEventListener('playing', paint);
+    AU.addEventListener('playing', function () { applyVol(); paint(); });
     AU.addEventListener('timeupdate', tickTime);
+    AU.addEventListener('loadedmetadata', applyVol);
     AU.addEventListener('error', function () {
       if (!AU.currentSrc) return;
       /* 네트워크가 잠깐 끊기거나 첫 조각을 못 받으면 0.5초 뒤 한 번만 다시 받아 봅니다 */
@@ -141,7 +339,8 @@
           if (!st.want || st.ch !== k) return;
           try {
             AU.setAttribute('data-key', '');
-            AU.src = BASE + (chOf(k) || chOf('kpop')).f + '?v=' + VER + '&r=' + retry;
+            var c0 = chOf(k) || chOf('steppe');
+            AU.src = c0.url ? c0.url : (BASE + c0.f + '?v=' + VER + '&r=' + retry);
             AU.load();
             if (!blocked()) { var p = AU.play(); if (p && p.catch) p.catch(function () { }); }
           } catch (e) { }
@@ -161,6 +360,23 @@
     b.innerHTML = '';
     try { window.__lmYt = null; } catch (e) { }
   }
+  /* 사용자가 직접 누른 재생 — 남아 있던 오탐(media/tts)을 정리하고 바로 재생합니다 */
+  function clearStale() {
+    delete st.manual.media; delete st.manual.tts;
+    GUARD.ttsTail = 0;
+    /* 정말 재생 중인 다른 미디어는 잠시 멈춰 음악과 섞이지 않게 (TTS는 그대로 둡니다) */
+    try {
+      var els = document.querySelectorAll('audio,video');
+      for (var i = 0; i < els.length; i++) {
+        var m = els[i];
+        if (!m || m === AU || m.id === 'lmAudio') continue;
+        if (m.muted || m.paused || m.ended) continue;
+        if (m.__lmQuiet) continue;
+        try { m.pause(); } catch (e) { }
+      }
+    } catch (e) { }
+  }
+
   function startChannel(k, silent) {
     var c = chOf(k) || chOf('steppe');
     if (!c) return false;
@@ -169,30 +385,35 @@
     /* 음성 비서(🎙️)가 켜져 있으면 음성이 서로 섞이므로 음성 대화를 먼저 닫습니다 */
     var vp = document.getElementById('voicePanel');
     if (vp && !vp.hidden) {
+      GUARD.vcClosed = Date.now();   /* 방금 닫았으니 이 패널 때문에 막지 않습니다 */
       var endBtn = document.getElementById('vcEnd');
       if (endBtn) { try { endBtn.click(); } catch (e) { } }
     }
     stopYt();
     var a = audio();
     retry = 0;
+    /* 통화·음성 대화 중에는 다른 소리(통화 오디오·벨)를 절대 건드리지 않습니다 */
+    var hard = callBusy() || voiceBusy();
+    if (!hard) clearStale();
     var key = 'b' + VER + ':' + (c.url || c.f);
     if (a.getAttribute('data-key') !== key) {
       a.setAttribute('data-key', key);
       a.src = c.url ? c.url : (BASE + c.f + '?v=' + VER);
       a.loop = !c.url;
-      a.load();
+      try { a.load(); } catch (e) { }
     }
-    a.volume = st.vol / 100;
+    applyVol();
     if (eqIsExternal()) eqDetach(); else if (eqPreset() !== 'flat') eqApply();
-    if (blocked()) {
-      paint();
-      if (!silent) note('🎵 ' + c.em + ' ' + t(c.ko) + ' · ' + t('다른 소리가 켜져 있어 잠시 멈춰 두었어요. 끝나면 이어서 재생합니다.'));
+    /* 실제 통화·음성 대화 중에만 멈춥니다 */
+    if (hard) {
+      guard();
+      if (!silent) noteOnce('blocked:play', '🎵 ' + c.em + ' ' + t(c.ko) + ' · ' + t('통화·음성 대화 중이라 잠시 뒤에 들려드릴게요'), 15000);
       return true;
     }
     var p = a.play();
     if (p && p.catch) p.catch(function () { st.want = true; paint(); });
     paint();
-    if (!silent) note('🎵 ' + c.em + ' ' + t(c.ko) + ' · ' + t('재생을 시작했어요'));
+    if (!silent) noteOnce('play:' + c.k, '🎵 ' + c.em + ' ' + t(c.ko) + ' · ' + t('재생을 시작했어요'), 4000);
     return true;
   }
 
@@ -200,33 +421,33 @@
     st.want = false;
     if (AU) { try { AU.pause(); } catch (e) { } }
     paint();
-    if (!silent) note('🎵 ' + t('음악을 멈췄어요'));
+    if (!silent) noteOnce('stop', '🎵 ' + t('음악을 멈췄어요'), 4000);
   }
 
   function toggle() {
-    if (playing() || (st.want && !blocked())) stopUser();
-    else startChannel(st.ch || 'steppe');
+    if (playing()) { stopUser(); return; }
+    startChannel(st.ch || 'steppe');
   }
 
   function step(dir) {
-    var A = ALLCH();
+    var A = listFor(curTab() === 'all' ? 'all' : (curTab() === 'studio' ? 'studio' : 'all'));
     var i = 0;
     for (var j = 0; j < A.length; j++) { if (A[j].k === st.ch) i = j; }
-    var n = A[(i + dir + A.length) % A.length];
+    var n = A[(i + dir + A.length) % A.length] || chOf('steppe');
     startChannel(n.k);
   }
 
   function setVol(v) {
-    v = Math.max(0, Math.min(100, Math.round(v)));
+    v = Math.max(0, Math.min(100, Math.round(v))); if (!isFinite(v)) v = st.vol;
     st.vol = v; save(LS_VOL, v);
-    if (AU) AU.volume = v / 100;
+    applyVol();
     var s = document.getElementById('mpVol'); if (s && +s.value !== v) s.value = v;
     var s2 = document.getElementById('msVol'); if (s2 && +s2.value !== v) s2.value = v;
     var lb = document.getElementById('msVolTx'); if (lb) lb.textContent = v + '%';
   }
 
-  /* ══════════ 🔊 3단 이퀄라이저 (원음 / 저음 풍성 / 보컬 선명) — 2026-12-15 지시 #70729
-     · 우리 BGM(같은 오리진 mp3)만 Web Audio 로 거릅니다.
+  /* ══════════ 🔊 3단 이퀄라이저 (원음 / 저음 풍성 / 보컬 선명) ══════════
+     · 우리 BGM(같은 오리진)만 Web Audio 로 거릅니다.
      · 외부 라디오(c.url)는 CORS 제한이 있어 그대로 두고(원음) 안내만 합니다 — 소리가 막히지 않게. */
   var EQ = { ctx: null, src: null, lo: null, mid: null, hi: null, preset: 'flat' };
   var EQ_PRESET = {
@@ -234,6 +455,8 @@
     bass: { lo: 7, mid: -1.5, hi: 0.5 },
     vocal: { lo: -2.5, mid: 5.5, hi: 1.5 }
   };
+  var LS_EQ = 'llano.music.eq.v1';
+  try { var _eq0 = localStorage.getItem(LS_EQ); if (_eq0 && EQ_PRESET[_eq0]) EQ.preset = _eq0; } catch (e) { }
   function eqPreset() { try { return EQ_PRESET[EQ.preset] ? EQ.preset : 'flat'; } catch (e) { return 'flat'; } }
   function eqIsExternal() {
     var a = AU;
@@ -284,10 +507,10 @@
   function eqSet(k) {
     EQ.preset = EQ_PRESET[k] ? k : 'flat';
     save(LS_EQ, EQ.preset);
-    if (EQ.preset === 'flat' && !EQ.ctx) { eqPaint(); note('🎚️ ' + t('원음으로 되돌렸어요')); return; }
-    if (eqIsExternal()) { eqPaint(); note('🎚️ ' + t('외부 라디오는 원음으로 들립니다 — 음량은 조절됩니다')); return; }
+    if (EQ.preset === 'flat' && !EQ.ctx) { eqPaint(); note('🎚️ ' + t('원음으로 되돌렸어요'), 4000); return; }
+    if (eqIsExternal()) { eqPaint(); note('🎚️ ' + t('외부 라디오는 원음으로 들립니다 — 음량은 조절됩니다'), 5000); return; }
     eqApply(); eqPaint();
-    note('🎚️ ' + t(k === 'bass' ? '저음 풍성' : (k === 'vocal' ? '보컬 선명' : '원음')));
+    note('🎚️ ' + t(k === 'bass' ? '저음 풍성' : (k === 'vocal' ? '보컬 선명' : '원음')), 4000);
   }
   /* 외부 스트림으로 바뀌면 EQ 그래프를 떼어 냅니다(소리가 막히지 않도록) */
   function eqDetach() {
@@ -297,27 +520,7 @@
     EQ.ctx = null; EQ.src = null; EQ.lo = EQ.mid = EQ.hi = null;
   }
 
-  /* ══════════ 다른 소리와 겹치지 않게 — 자동 감춤/이어재생 ══════════ */
-  function blockStart(reason) {
-    if (!reason) return;
-    var had = !!(st.blocks[reason]);
-    st.blocks[reason] = (st.blocks[reason] || 0) + 1;
-    if (!had && AU && !AU.paused) { try { AU.pause(); } catch (e) { } }
-    if (!had) stopYt();      /* 유튜브 미니 플레이어도 함께 멈춥니다 */
-    paint();
-  }
-  function blockEnd(reason) {
-    if (!reason || !st.blocks[reason]) return;
-    st.blocks[reason]--;
-    if (st.blocks[reason] <= 0) delete st.blocks[reason];
-    if (!blocked() && st.want && AU && AU.paused && AU.src) {
-      var p = AU.play();
-      if (p && p.catch) p.catch(function () { });
-    }
-    paint();
-  }
-
-  /* ① 읽어주기(TTS) — speechSynthesis.speak / cancel 감싸기 */
+  /* ══════════ 다른 소리와의 관계 — 이벤트 + 0.7초 점검 ══════════ */
   function hookTTS() {
     var ss = window.speechSynthesis;
     if (!ss || ss.__lmHooked) return;
@@ -325,56 +528,65 @@
     var rawSpeak = ss.speak.bind(ss), rawCancel = ss.cancel.bind(ss);
     ss.speak = function (u) {
       try {
-        blockStart('tts');
         if (u) {
           var pe = u.onend, pr = u.onerror;
-          u.onend = function (e) { try { blockEnd('tts'); } catch (x) { } if (pe) { try { pe.call(u, e); } catch (x) { } } };
-          u.onerror = function (e) { try { blockEnd('tts'); } catch (x) { } if (pr) { try { pr.call(u, e); } catch (x) { } } };
+          var done = function () {
+            try { GUARD.ttsTail = Date.now() + 500; } catch (x) { }
+            setTimeout(guard, 60);
+            setTimeout(guard, 700);
+          };
+          u.onend = function (e) { try { done(); } catch (x) { } if (pe) { try { pe.call(u, e); } catch (x) { } } };
+          u.onerror = function (e) { try { done(); } catch (x) { } if (pr) { try { pr.call(u, e); } catch (x) { } } };
         }
       } catch (e) { }
+      /* 일부 안드로이드 브라우저는 onend 를 보내지 않습니다 → 점검 타이머가 상태를 다시 읽습니다 */
+      setTimeout(guard, 80);
       return rawSpeak(u);
     };
     ss.cancel = function () {
-      try { while (st.blocks['tts']) { st.blocks['tts']--; } delete st.blocks['tts']; } catch (e) { }
+      try { GUARD.ttsTail = Date.now() + 300; } catch (e) { }
       var r = rawCancel();
-      setTimeout(function () { if (!blocked() && st.want && AU && AU.paused) { var p = AU.play(); if (p && p.catch) p.catch(function () { }); } paint(); }, 60);
+      setTimeout(guard, 60);
       return r;
     };
   }
-
-  /* ② 음성 카드·통화 소리 등 다른 <audio>/<video> 재생 */
+  /* 미디어 요소를 감싸지 않고 ‘듣기만’ 합니다 — 통화 벨·통화 오디오를 방해하지 않습니다 */
   function hookMedia() {
-    var proto = window.HTMLMediaElement && window.HTMLMediaElement.prototype;
-    if (!proto || proto.__lmHooked) return;
-    proto.__lmHooked = 1;
-    var rawPlay = proto.play;
-    proto.play = function () {
-      try {
-        if (this !== AU && this.id !== 'lmAudio') {
-          if (!this.__lmWatched) {
-            this.__lmWatched = 1;
-            var off = function (el) {
-              return function () { if (el.__lmBlocked) { el.__lmBlocked = 0; blockEnd('media'); } };
-            }(this);
-            ['ended', 'pause', 'emptied', 'error'].forEach(function (ev) { try { this.addEventListener(ev, off); } catch (e) { } }, this);
-          }
-          if (!this.__lmBlocked) { this.__lmBlocked = 1; blockStart('media'); }
-        }
-      } catch (e) { }
-      return rawPlay.apply(this, arguments);
-    };
+    if (document.__lmMediaHooked) return;
+    document.__lmMediaHooked = 1;
+    var soon = function () { clearTimeout(GUARD.timer); GUARD.timer = setTimeout(guard, 140); };
+    ['play', 'playing', 'pause', 'ended', 'emptied', 'error', 'volumechange', 'loadedmetadata'].forEach(function (ev) {
+      try { document.addEventListener(ev, function (e) {
+        var m = e && e.target;
+        if (m && m.tagName === 'VIDEO' && m.autoplay && m.loop && m.muted) m.__lmQuiet = 1;   /* 장식용 배경 영상 */
+        soon();
+      }, true); } catch (x) { }
+    });
   }
-
-  /* ③ 화상·전화 화면 / 🎙️ 음성 비서 패널 — hidden 속성 감시 */
-  function watchPanel(id, reason) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    function upd() {
-      if (el.hidden) blockEnd(reason);
-      else { if (!st.blocks[reason]) blockStart(reason); }
-    }
-    try { new MutationObserver(upd).observe(el, { attributes: true, attributeFilter: ['hidden'] }); } catch (e) { }
-    upd();
+  function watchPanels() {
+    ['callView', 'voicePanel'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      try {
+        new MutationObserver(guard).observe(el, {
+          attributes: true, attributeFilter: ['hidden', 'class', 'style', 'aria-hidden']
+        });
+      } catch (e) { }
+    });
+    /* 패널이 나중에 그려지는 화면도 있어 잠시 더 지켜봅니다 */
+    setTimeout(function () {
+      ['callView', 'voicePanel'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el || el.__lmWatched) return;
+        el.__lmWatched = 1;
+        try {
+          new MutationObserver(guard).observe(el, {
+            attributes: true, attributeFilter: ['hidden', 'class', 'style', 'aria-hidden']
+          });
+        } catch (e) { }
+      });
+      guard();
+    }, 1500);
   }
 
   /* ══════════ 말로 조작 ══════════ */
@@ -386,10 +598,12 @@
     if (has(t0, PREVW)) { step(-1); return true; }
 
     var chKey = '', hitLen = 0;
-    for (var i = 0; i < CH.length; i++) {
-      for (var j = 0; j < CH[i].al.length; j++) {
-        var al = norm(CH[i].al[j]);
-        if (al && t0.indexOf(al) >= 0 && al.length >= hitLen) { chKey = CH[i].k; hitLen = al.length; }
+    var ALL = ALLCH();
+    for (var i = 0; i < ALL.length; i++) {
+      var al = ALL[i].al || [];
+      for (var j = 0; j < al.length; j++) {
+        var w = norm(al[j]);
+        if (w && t0.indexOf(w) >= 0 && w.length >= hitLen) { chKey = ALL[i].k; hitLen = w.length; }
       }
     }
     var wantStop = has(t0, STOPW);
@@ -423,7 +637,10 @@
   }
 
   /* ══════════ 화면 ══════════ */
-  var UI = {};
+  var UI = { tab: 'all' };
+  try { var _tb = localStorage.getItem(LS_TAB); if (_tb && catOf(_tb)) UI.tab = _tb; } catch (e) { }
+  function catOf(k) { for (var i = 0; i < CATS.length; i++) { if (CATS[i].k === k) return CATS[i]; } return null; }
+  function curTab() { return UI.tab || 'all'; }
   function el(tag, cls, html) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -441,9 +658,9 @@
   function buildChip() {
     var host = document.querySelector('.top-actions');
     if (!host) return;
-    var b = el('button', 'music-chip', '<span aria-hidden="true">🎵</span><b>' + t('음악') + '</b>');
+    var b = el('button', 'music-chip', '<span aria-hidden="true">🎵</span><b>' + esc(t('음악')) + '</b>');
     b.id = 'btnMusicTop'; b.type = 'button';
-    b.title = t('스튜디오 음악 5채널 — 말로도 “음악 틀어줘”');
+    b.title = t('스튜디오 연주 3곡 · 장르별 라디오 40채널 — 말로도 “음악 틀어줘”');
     b.setAttribute('aria-label', t('음악'));
     b.addEventListener('click', open);
     var ref = document.getElementById('btnCreditTop');
@@ -460,7 +677,8 @@
       '<button class="mplay-cover" id="mpCover" type="button" aria-label="' + esc(t('음악 채널')) + '">' +
       '<span class="mplay-emo" id="mpEmo">🎵</span>' +
       '<span class="mplay-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>' +
-      '<div class="mplay-txt"><b id="mpTitle">' + esc(t('음악을 골라 주세요')) + '</b>' +
+      '<div class="mplay-txt" id="mpTxt" role="button" tabindex="0" aria-label="' + esc(t('채널 고르기')) + '">' +
+      '<b id="mpTitle">' + esc(t('음악을 골라 주세요')) + '</b>' +
       '<i id="mpSub">' + esc(t('연주 3곡 · 라디오 · 검색')) + '</i></div>' +
       '<button class="mplay-btn" id="mpPrev" type="button" aria-label="' + esc(t('이전 곡')) + '">⏮</button>' +
       '<button class="mplay-btn mplay-play" id="mpPlay" type="button" aria-label="' + esc(t('재생')) + '">▶</button>' +
@@ -478,12 +696,14 @@
 
     bar.querySelector('#mpCover').addEventListener('click', open);
     bar.querySelector('#mpList').addEventListener('click', open);
+    var tx = bar.querySelector('#mpTxt');
+    tx.addEventListener('click', open);
+    tx.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     UI.play.addEventListener('click', toggle);
     bar.querySelector('#mpPrev').addEventListener('click', function () { step(-1); });
     bar.querySelector('#mpNext').addEventListener('click', function () { step(1); });
     UI.vol.addEventListener('input', function () { setVol(+this.value); });
   }
-
 
   /* ══════════ 🔎 원하는 노래 검색 → 앱 안 미니 유튜브 플레이어 ══════════ */
   var YT_API = 'https://llano-api.djh22321.workers.dev';
@@ -511,7 +731,7 @@
     if (cl) cl.addEventListener('click', function () { stopYt(); st.want = false; paint(); });
     st.ch = 'yt';
     paintYt(v.title || q || '');
-    note('🎵 ' + (v.title || q || '') + ' · ' + t('유튜브에서 재생합니다'));
+    noteOnce('yt:' + (v.id || ''), '🎵 ' + (v.title || q || '') + ' · ' + t('유튜브에서 재생합니다'), 5000);
     return true;
   }
   function paintYt(title) {
@@ -521,7 +741,7 @@
     if (UI.sub) UI.sub.textContent = t('YouTube 미니 플레이어');
     if (UI.play) UI.play.textContent = '❚❚';
   }
-  function ytSearch(q, auto) {
+  function ytSearch(q) {
     q = String(q || '').trim();
     if (!q) return Promise.resolve([]);
     return fetch(YT_API + '/ai/yt-search?q=' + encodeURIComponent(q))
@@ -530,10 +750,10 @@
       .catch(function () { return []; });
   }
   function ytSearchPlay(q) {
-    note('🔎 ' + q + ' · ' + t('노래를 찾는 중…'));
+    note('🔎 ' + q + ' · ' + t('노래를 찾는 중…'), 3000);
     ytSearch(q).then(function (v) {
       if (v && v.length) { ytPlay(v[0], q); return; }
-      note('😔 ' + q + ' · ' + t('노래를 찾지 못했어요 — 유튜브에서 직접 찾아 주세요'));
+      note('😔 ' + q + ' · ' + t('노래를 찾지 못했어요 — 유튜브에서 직접 찾아 주세요'), 6000);
       try { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank'); } catch (e) { }
     });
   }
@@ -554,27 +774,64 @@
     });
   }
 
+  /* ══════════ 채널 시트 (장르 탭 + 목록) ══════════ */
+  function chHtml(c) {
+    var on = (c.k === st.ch) && (playing() || st.want) && !blocked();
+    return '<button class="mplay-ch' + (c.url ? ' radio' : '') + (on ? ' on' : '') + '" type="button" data-mch="' + esc(c.k) + '">' +
+      '<em>' + c.em + '</em><span><b>' + esc(t(c.ko)) + '</b><i>' + esc(t(c.sub)) + '</i></span></button>';
+  }
+  function renderList() {
+    var list = document.getElementById('msList');
+    if (!list) return;
+    var kind = curTab();
+    Array.prototype.forEach.call(document.querySelectorAll('#msTabs [data-tab]'), function (b) {
+      var on = b.getAttribute('data-tab') === kind;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (kind === 'yt') {
+      list.innerHTML = '<p class="mp-hint">' + esc(t('위 검색창에 노래·가수를 적으면 앱 안에서 바로 재생합니다')) + '</p>';
+      var q = document.getElementById('msYtQ'); if (q) { try { q.focus(); } catch (e) { } }
+      return;
+    }
+    var items = listFor(kind);
+    if (!items.length) { list.innerHTML = '<p class="mp-hint">' + esc(t('준비 중입니다')) + '</p>'; return; }
+    list.innerHTML = '<div class="mplay-chs">' + items.map(chHtml).join('') + '</div>';
+    Array.prototype.forEach.call(list.querySelectorAll('[data-mch]'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-mch');
+        if (st.ch === k && playing()) { stopUser(); return; }
+        startChannel(k);
+        renderList();
+      });
+    });
+  }
+  function setTab(k, save_) {
+    if (!catOf(k)) k = 'all';
+    UI.tab = k;
+    if (save_ !== false) save(LS_TAB, k);
+    renderList();
+    var box = document.getElementById('msList');
+    if (box) { try { box.scrollTop = 0; } catch (e) { } }
+  }
+
   function buildSheet() {
     var sh = el('div', 'sheet mplay-sheet');
     sh.id = 'sheetMusic'; sh.hidden = true; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
-    var cards = CH.map(function (c) {
-      return '<button class="mplay-ch" type="button" data-mch="' + c.k + '"><em>' + c.em + '</em>' +
-        '<span><b>' + esc(t(c.ko)) + '</b><i>' + esc(t(c.sub)) + '</i></span></button>';
-    }).join('');
-    var rad = radioSorted().map(function (c) {
-      return '<button class="mplay-ch radio" type="button" data-mch="' + c.k + '"><em>' + c.em + '</em>' +
-        '<span><b>' + esc(t(c.ko)) + '</b><i>' + esc(t(c.sub)) + '</i></span></button>';
+    var tabs = CATS.map(function (c) {
+      return '<button class="mp-tab' + (c.k === curTab() ? ' on' : '') + '" type="button" role="tab" data-tab="' + c.k + '">' +
+        c.em + ' ' + esc(t(c.ko)) + '</button>';
     }).join('');
     sh.innerHTML =
       '<div class="sheet-card">' +
       '<div class="mplay-hd"><h3>🎵 ' + esc(t('LLANO One 스튜디오 음악')) + '</h3>' +
       '<button class="mplay-close" id="msClose" type="button" aria-label="' + esc(t('닫기')) + '">✕</button></div>' +
-      '<form class="yt-form" id="msYtForm" autocomplete="off"><input id="msYtQ" maxlength="80" placeholder="' + esc(t('노래·가수 검색 (임영웅, 아이유 밤편지, YOASOBI)')) + '"><button type="submit">🔎</button></form>' +
+      '<form class="yt-form" id="msYtForm" autocomplete="off"><input id="msYtQ" maxlength="80" placeholder="' +
+      esc(t('노래·가수 검색 (임영웅, 아이유 밤편지, YOASOBI)')) + '"><button type="submit">🔎</button></form>' +
       '<div class="yt-res" id="msYtRes" hidden></div>' +
-      '<p class="sheet-sub">' + esc(t('조용한 연주 3곡 · 나라별 실시간 라디오 · 원하는 노래는 유튜브에서 바로')) + '</p>' +
       '<div class="mplay-now" id="msNow"><b id="msNowTx">' + esc(t('지금 재생 중')) + '</b><span id="msNowSub"></span></div>' +
-      '<div class="mplay-sec">🎹 ' + esc(t('조용한 연주')) + '</div><div class="mplay-chs">' + cards + '</div>' +
-      '<div class="mplay-sec">📻 ' + esc(t('실시간 라디오 (내 나라 우선)')) + '</div><div class="mplay-chs">' + rad + '</div>' +
+      '<div class="mp-tabs" id="msTabs" role="tablist" aria-label="' + esc(t('장르')) + '">' + tabs + '</div>' +
+      '<div class="mp-list" id="msList"></div>' +
       '<div class="mplay-volrow"><input id="msVol" type="range" min="0" max="100" step="1" value="' + st.vol + '" aria-label="' + esc(t('음량')) + '">' +
       '<b id="msVolTx">' + st.vol + '%</b></div>' +
       '<div class="mplay-eqrow" id="eqRow"><span>' + esc(t('소리결')) + '</span>' +
@@ -582,7 +839,8 @@
       '<button type="button" data-eq="bass">' + esc(t('저음 풍성')) + '</button>' +
       '<button type="button" data-eq="vocal">' + esc(t('보컬 선명')) + '</button>' +
       '<i id="eqNote"></i></div>' +
-      '<p class="mplay-tip">' + esc(t('말로도 됩니다 — “음악 틀어줘”, “K-POP 틀어줘”, “피아노 틀어줘”, “음악 꺼줘”')) + '</p>' +
+      '<p class="mplay-tip">' + esc(t('말로도 됩니다 — “음악 틀어줘”, “재즈 틀어줘”, “클래식 틀어줘”, “음악 꺼줘”')) +
+      ' · ' + esc(t('통화·음성 대화 중에는 음악이 잠시 멈춥니다')) + '</p>' +
       '<div class="sheet-btns"><button class="ghost" id="msOff" type="button">⏻ ' + esc(t('음악 끄기')) + '</button>' +
       '<button class="primary" id="msOk" type="button">' + esc(t('닫기')) + '</button></div>' +
       '</div>';
@@ -590,7 +848,7 @@
     UI.sheet = sh;
     sh.querySelector('#msClose').addEventListener('click', close);
     sh.querySelector('#msOk').addEventListener('click', close);
-    sh.querySelector('#msOff').addEventListener('click', function () { stopUser(); });
+    sh.querySelector('#msOff').addEventListener('click', function () { stopUser(); renderList(); });
     sh.querySelector('#msVol').addEventListener('input', function () { setVol(+this.value); });
     var eqr = sh.querySelector('#eqRow');
     if (eqr) {
@@ -600,28 +858,24 @@
       });
       eqPaint();
     }
+    var tabsEl = sh.querySelector('#msTabs');
+    tabsEl.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest('[data-tab]');
+      if (b) setTab(b.getAttribute('data-tab'));
+    });
     var yf = sh.querySelector('#msYtForm');
     if (yf) yf.addEventListener('submit', function (e) {
       e.preventDefault();
       var q = (sh.querySelector('#msYtQ').value || '').trim();
       if (!q) { try { sh.querySelector('#msYtQ').focus(); } catch (err) { } return; }
-      var box = sh.querySelector('#msYtRes'); if (box) { box.hidden = false; box.innerHTML = '<div class="yt-none">' + t('찾는 중…') + '</div>'; }
+      var box = sh.querySelector('#msYtRes'); if (box) { box.hidden = false; box.innerHTML = '<div class="yt-none">' + esc(t('찾는 중…')) + '</div>'; }
       ytSearch(q).then(function (list) { renderYtResults(list, q); });
     });
-    Array.prototype.forEach.call(sh.querySelectorAll('[data-mch]'), function (b) {
-      b.addEventListener('click', function () {
-        var k = b.getAttribute('data-mch');
-        if (st.ch === k && playing()) stopUser(); else startChannel(k);
-      });
-    });
     sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
+    renderList();
   }
 
-  function open() {
-    if (!UI.sheet) buildSheet();
-    UI.sheet.hidden = false;
-    paint();
-  }
+  function open() { if (!UI.sheet) buildSheet(); UI.sheet.hidden = false; renderList(); paint(); }
   function close() { if (UI.sheet) UI.sheet.hidden = true; }
 
   function tickTime() {
@@ -629,39 +883,55 @@
     var c = chOf(st.ch);
     if (!c) return;
     var s = t(c.sub);
-    if (!AU.paused && AU.duration) s += ' · ' + mmss(AU.currentTime) + '/' + mmss(AU.duration);
+    if (st.soft === 'tts') s += ' · ' + t('다른 소리와 함께 (음량 낮춤)');
+    if (!AU.paused && isFinite(AU.duration) && AU.duration > 0) s += ' · ' + mmss(AU.currentTime) + '/' + mmss(AU.duration);
     UI.sub.textContent = s;
   }
 
+  function txt(node, v) { if (node && node.textContent !== v) node.textContent = v; }
   function paint() {
     var c = chOf(st.ch);
-    var on = playing() || (st.want && !blocked());
-    if (UI.chip) UI.chip.classList.toggle('on', on);
+    var hard = blocked();
+    var on = playing();
+    if (UI.chip) UI.chip.classList.toggle('on', on || (st.want && !hard));
     if (!UI.bar) return;
+    if (st.ch === 'yt' && !hard) return;   /* 유튜브 미니 플레이어가 그린 화면을 덮지 않습니다 */
     UI.bar.hidden = !st.ch;
-    UI.bar.classList.toggle('on', playing());
-    if (UI.emo) UI.emo.textContent = c ? c.em : '🎵';
-    if (UI.title) UI.title.textContent = c ? t(c.ko) : t('음악을 골라 주세요');
-    if (UI.sub) UI.sub.textContent = c ? t(c.sub) : t('연주 3곡 · 라디오 · 검색');
+    UI.bar.classList.toggle('on', on);
+    UI.bar.classList.toggle('duck', !!st.soft);
+    if (UI.emo) txt(UI.emo, c ? c.em : '🎵');
+    txt(UI.title, c ? t(c.ko) : t('음악을 골라 주세요'));
+    var s = c ? t(c.sub) : t('연주 3곡 · 라디오 · 검색');
+    if (hard) s += ' · ' + t('통화 중 잠시 멈춤');
+    else if (st.soft) s += ' · ' + t('다른 소리와 함께 (음량 낮춤)');
+    txt(UI.sub, s);
     if (UI.play) {
-      UI.play.textContent = playing() ? '❚❚' : '▶';
-      UI.play.setAttribute('aria-label', playing() ? t('일시정지') : t('재생'));
+      txt(UI.play, on ? '❚❚' : '▶');
+      var al = on ? t('일시정지') : t('재생');
+      if (UI.play.getAttribute('aria-label') !== al) UI.play.setAttribute('aria-label', al);
     }
     if (UI.vol && +UI.vol.value !== st.vol) UI.vol.value = st.vol;
     if (UI.sheet && !UI.sheet.hidden) {
       var nowTx = document.getElementById('msNowTx'), nowSub = document.getElementById('msNowSub');
-      if (nowTx) nowTx.textContent = on ? t('지금 재생 중') : t('일시정지');
-      if (nowSub) nowSub.textContent = c ? (t(c.ko) + (blocked() ? ' · ' + t('다른 소리가 켜져 있어 잠시 멈춤') : '')) : '';
+      txt(nowTx, on ? t('지금 재생 중') : (hard ? t('통화 중 잠시 멈춤') : (c ? t('일시정지') : t('음악을 골라 주세요'))));
+      txt(nowSub, c ? (t(c.ko) + (hard ? ' · ' + t('통화 중 잠시 멈춤') : (st.soft ? ' · ' + t('다른 소리와 함께 (음량 낮춤)') : ''))) : '');
       Array.prototype.forEach.call(UI.sheet.querySelectorAll('[data-mch]'), function (b) {
         b.classList.toggle('on', !!c && b.getAttribute('data-mch') === c.k && on);
       });
       var sv = document.getElementById('msVol'); if (sv && +sv.value !== st.vol) sv.value = st.vol;
-      var stx = document.getElementById('msVolTx'); if (stx) stx.textContent = st.vol + '%';
+      txt(document.getElementById('msVolTx'), st.vol + '%');
     }
   }
 
-  /* 대화 속 확인 말풍선 (라노 AI 말풍선과 같은 모양) */
-  function note(text) {
+  /* 대화 속 확인 말풍선 (라노 AI 말풍선과 같은 모양) — 같은 말이 반복해서 쌓이지 않게 */
+  function noteOnce(key, text, ms) {
+    key = key || text;
+    var now = Date.now();
+    if (st.noteAt[key] && now - st.noteAt[key] < (ms || 8000)) return;
+    st.noteAt[key] = now;
+    note(text);
+  }
+  function note(text, ms) {
     var th = document.getElementById('thread');
     if (!th) return;
     if (th.querySelector('.welcome')) { th.innerHTML = ''; th.classList.remove('centered'); }
@@ -679,6 +949,11 @@
     w.appendChild(av); w.appendChild(col);
     th.appendChild(w);
     try { th.scrollTop = th.scrollHeight; } catch (e) { }
+    /* 같은 안내가 채팅에 계속 쌓이지 않도록 최근 3개만 남깁니다 */
+    try {
+      var n = th.querySelectorAll('.mplay-note');
+      for (var i = 0; i < n.length - 3; i++) { if (n[i].parentNode) n[i].parentNode.removeChild(n[i]); }
+    } catch (e) { }
   }
   function nowHM() {
     var d = new Date();
@@ -707,11 +982,21 @@
     audio();
     hookTTS();
     hookMedia();
-    watchPanel('callView', 'call');
-    watchPanel('voicePanel', 'voice');
-    paint();
+    watchPanels();
+    guard();
+    /* 이벤트가 오지 않는 경우에도 실제 상태를 0.7초마다 다시 확인합니다 */
+    setInterval(function () {
+      if (document.visibilityState === 'hidden') return;
+      guard();
+    }, 700);
     try {
-      if (window.LLANO18 && window.LLANO18.onChange) window.LLANO18.onChange(function () { paint(); });
+      document.addEventListener('visibilitychange', function () { guard(); });
+    } catch (e) { }
+    try {
+      if (window.LLANO18 && window.LLANO18.onChange) window.LLANO18.onChange(function () {
+        paint();
+        if (UI.sheet && !UI.sheet.hidden) renderList();
+      });
     } catch (e) { }
     /* 바탕색·모드가 바뀌어도 미니 바가 사라지지 않게 다시 붙입니다 */
     try {
@@ -724,8 +1009,9 @@
 
   var API = {
     intent: intent, play: startChannel, stop: stopUser, toggle: toggle, step: step,
-    open: open, close: close, setVol: setVol,
-    blockStart: blockStart, blockEnd: blockEnd,
+    open: open, close: close, setVol: setVol, setTab: setTab,
+    blockStart: function (r) { if (r) { st.manual[r] = Date.now() + (r === 'call' || r === 'voice' ? 120000 : 20000); guard(); } },
+    blockEnd: function (r) { if (r) { delete st.manual[r]; guard(); } },
     channel: function () { return st.ch; }, playing: playing, state: function () { return st; }
   };
   window.LLANO_MUSIC = API;
