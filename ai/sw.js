@@ -15,12 +15,12 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v166-ologo2';
+const VERSION = 'llano-ai-v167-ologo3';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261218o2',
+  '/ai/app.css?v=20261218o3',
   '/ai/app.js?v=20261218o',
   '/ai/i18n27.js?v=20261218o',
   '/ai/i18n27_wallet.js?v=1',
