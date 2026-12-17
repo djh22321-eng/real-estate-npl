@@ -6940,7 +6940,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     <div class="card vp-hero">
       <div class="vp-top">
         <span class="vp-cr">👑</span>
-        <div class="vp-tx"><b>임동호 대표 · 관리자 무제한</b><span id="vipAdmNote">관리자로 열면 여섯 사이트 모두 횟수·시간 제한이 없습니다</span></div>
+        <div class="vp-tx"><b>임동호 대표 · 관리자 무제한</b><span id="vipAdmNote">관리자로 열면 다섯 사이트 모두 횟수·시간 제한이 없습니다 (라노 앱은 사용자 모드만)</span></div>
         <button class="btn xs" type="button" data-act="vipAdminCheck">연동 확인</button>
       </div>
       <div class="vp-sites" id="vipSites">
@@ -6969,8 +6969,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         </div>
         <div class="bl-s">
           <span class="vp-ic">📱</span>
-          <span><span class="vp-nm">라노 앱</span><span class="vp-sub">llanoone.com/ai · 관리자로 열기(이용권·한도 없이)</span></span>
-          <a class="vp-more" href="https://llanoone.com/ai/" target="_blank" rel="noopener" data-lmx-admin="ai">관리자로 열기 ↗</a>
+          <span><span class="vp-nm">라노 앱</span><span class="vp-sub">llanoone.com/ai · 사용자 모드로 열기(관리자 모드 없음)</span></span>
+          <a class="vp-more" href="https://llanoone.com/ai/" target="_blank" rel="noopener">열기 ↗</a>
         </div>
         <div class="bl-s">
           <span class="vp-ic">🌐</span>
@@ -6978,7 +6978,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
           <a class="vp-more" href="https://atomy-control.pages.dev/" target="_blank" rel="noopener" data-lmx-admin="atomy">관리자로 열기 ↗</a>
         </div>
       </div>
-      <p class="vp-tip">관제실에서 <b>PIN을 한 번</b> 넣으면, <b>관리자로 열기</b>가 <b>60초짜리 1회용 코드</b>를 받아 여섯 사이트(라노 부동산·명운사주·달결·라노마켓·라노 앱·파트너 보조도구)를 관리자로 열어 줍니다(창을 닫을 때까지 유지). PIN·토큰이 <b>주소창에 남지 않습니다</b>.</p>
+      <p class="vp-tip">관제실에서 <b>PIN을 한 번</b> 넣으면, <b>관리자로 열기</b>가 <b>60초짜리 1회용 코드</b>를 받아 다섯 사이트(라노 부동산·명운사주·달결·라노마켓·파트너 보조도구)를 관리자로 열어 줍니다(창을 닫을 때까지 유지). PIN·토큰이 <b>주소창에 남지 않습니다</b>. <b>라노 앱(llanoone.com/ai)은 사용자 모드만</b> 있어 관리자로 열지 않습니다.</p>
     </div>
 
     <div class="card vp-form">
@@ -7413,7 +7413,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   }
   /* ── '관리자로 열기' — 관제실이 한 번 받은 PIN으로 서버 토큰을 받아 그 사이트를 관리자로 엽니다.
         토큰 발급(/ceo/session)이 아직 없는 서버면 예전처럼 그냥 열고, 사이트가 PIN을 묻습니다. ── */
-  /* 2026-12-17 — 여섯 사이트를 같은 관리자 세션으로 엽니다.
+  /* 2026-12-17 — 관리자 세션으로 엽니다(라노 앱은 사용자 모드만이라 제외).
      · 예전에는 주소 뒤에 &#35;admin_tok=<토큰>을 붙여 넘겼습니다(토큰이 주소창·방문기록에 남음).
      · 지금은 /ceo/sso/code 로 **60초 1회용 코드**를 받아 ?sso=<코드>로 넘기고,
        그 사이트가 곧바로 토큰으로 바꿔 주소창에서 지웁니다. */
@@ -7422,7 +7422,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     saju: 'https://myeongunsaju.com/saju/',
     shop: 'https://llanomarket.com/',
     dalkyeol: 'https://dalkyeol.com/',
-    ai: 'https://llanoone.com/ai/',
+    /* 2026-12-17 — 라노 앱(llanoone.com/ai)은 사용자 모드만: 관리자 세션을 넘기지 않습니다 */
     atomy: 'https://atomy-control.pages.dev/'
   };
   /* 어드민 세션 토큰 — 관제실 PIN으로 한 번 받아 두고, 창을 닫을 때까지(만료 24시간) 다시 씁니다. */

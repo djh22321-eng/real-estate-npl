@@ -3610,3 +3610,25 @@ body[data-theme="dark"] .dp-foot button{background:#16332b;border-color:rgba(255
   min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#e11d48;color:#fff;font-size:10px;font-weight:900;
   font-style:normal;line-height:1;box-shadow:0 2px 6px -2px rgba(225,29,72,.85)}
 body[data-sns-theme="dark"] .rr-un,body[data-theme="dark"] .rr-un{background:#f43f5e;color:#fff}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-17 — ☑️ AI 대화 · SNS 메시지 길게 누르기 선택 삭제
+     · 친구 목록·대화방과 같은 선택 바(전체 선택 · N개 선택 · 🗑️ 선택 삭제(N) · 취소)
+   ══════════════════════════════════════════════════════════════════════ */
+#thSelBar{flex:0 0 auto}
+#thSelBar[hidden],#msgSelBar[hidden]{display:none!important}
+#thread.sel-mode .msg,.sns-msgs.sel-mode .sns-msg{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#thread.sel-mode .msg .body,#thread.sel-mode .msg .col,#thread.sel-mode .msg .sns-tts,
+.sns-msgs.sel-mode .sns-msg .sb,.sns-msgs.sel-mode .sns-msg small,.sns-msgs.sel-mode .sns-msg .sns-tts,
+.sns-msgs.sel-mode .sns-msg .sns-tr{pointer-events:none}
+#thread .msg>.fl-check{margin-top:24px}
+#thread .msg.picked .sb,#thread .msg.picked .card{outline:2px solid #0f6b4f;outline-offset:2px;border-radius:14px}
+#thread .msg.picked{background:rgba(15,107,79,.06);border-radius:14px}
+.sns-msgs .sns-msg.sel{position:relative;padding-left:30px}
+.sns-msgs .sns-msg.sel>.fl-check{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.sns-msg.picked .sb{outline:2px solid #0f6b4f;outline-offset:2px}
+@media (max-width:560px){
+  #thread .msg>.fl-check{margin-top:20px}
+  .sns-msgs .sns-msg.sel{padding-left:26px}
+}
+body[data-sns-theme="dark"] .sns-msg.picked .sb{outline-color:#10b981}

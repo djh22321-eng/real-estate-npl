@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════════
    라노 AI (LLANO AI) — 단독 앱 프런트  · 2026-12-13
-   · 대화 / 사주 / 부동산 / 투자 레이더 / 이미지 / 음성 / 홈페이지 제작
+   · 대화 / 사주 / 부동산 / 이미지 / 음성 / 홈페이지 제작
    · 대화·프로필·기억은 이 브라우저(localStorage)에만 저장합니다.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -233,13 +233,157 @@
     save(LS.thread, S.thread);
     saveCurrentChapter();
   }
+  /* ══════════════════════════════════════════════════════════════════════
+     ☑️ AI 대화 선택 삭제 (2026-12-17 · 대표님 지시 "기록지우기도 선택으로 해서 지워야지")
+       · 말풍선을 길게 누르면(480ms) 선택 모드 — 왼쪽 체크박스로 원하는 답변만 골라 삭제합니다.
+       · ☰ 메뉴 「☑️ 대화 선택해서 지우기」로도 들어옵니다. 전체 삭제는 기존 그대로 남겨 둡니다.
+       · 삭제는 이 기기의 대화(ai.thread.v2)에서 그 말풍선만 정확히 지웁니다. 나머지는 그대로.
+     ══════════════════════════════════════════════════════════════════════ */
+  var TH_SEL = { on: false, idx: {} };
+  function thSelCount() { return Object.keys(TH_SEL.idx).length; }
+  function thSelVisibleIdx() {
+    var out = [];
+    S.thread.forEach(function (m, i) { if (m && m.role !== 'me') out.push(i); });
+    return out;
+  }
+  function thSelAllOn() {
+    var v = thSelVisibleIdx();
+    return v.length > 0 && v.every(function (i) { return !!TH_SEL.idx[String(i)]; });
+  }
+  function thSelSyncBar() {
+    var bar = $('#thSelBar');
+    if (threadEl) threadEl.classList.toggle('sel-mode', !!TH_SEL.on);
+    if (bar) bar.hidden = !TH_SEL.on;
+    if (!TH_SEL.on) return;
+    var c = thSelCount();
+    if ($('#thSelAll')) $('#thSelAll').textContent = thSelAllOn() ? t1('전체 해제') : t1('전체 선택');
+    if ($('#thSelCount')) $('#thSelCount').textContent = t1('{n}개 선택', { n: c });
+    if ($('#thSelDel')) { $('#thSelDel').textContent = '🗑️ ' + t1('선택 삭제') + '(' + c + ')'; $('#thSelDel').disabled = (c === 0); }
+    if ($('#thSelCancel')) $('#thSelCancel').textContent = t1('취소');
+  }
+  function thSelEnter(idx) {
+    TH_SEL.on = true; TH_SEL.idx = {};
+    if (idx !== undefined && idx !== null && idx !== '') TH_SEL.idx[String(idx)] = true;
+    thSelSyncBar(); renderThread();
+  }
+  function thSelExit() {
+    if (!TH_SEL.on) return;
+    TH_SEL.on = false; TH_SEL.idx = {};
+    thSelSyncBar(); renderThread();
+  }
+  function thSelToggle(idx) {
+    if (!TH_SEL.on) return;
+    var k = String(idx);
+    if (TH_SEL.idx[k]) delete TH_SEL.idx[k]; else TH_SEL.idx[k] = true;
+    thSelSyncBar(); renderThread();
+  }
+  function thSelToggleAll() {
+    if (!TH_SEL.on) return;
+    var all = thSelAllOn();
+    thSelVisibleIdx().forEach(function (i) {
+      var k = String(i);
+      if (all) delete TH_SEL.idx[k]; else TH_SEL.idx[k] = true;
+    });
+    thSelSyncBar(); renderThread();
+  }
+  function thSelDelete() {
+    var ids = Object.keys(TH_SEL.idx);
+    if (!ids.length) return;
+    var n0 = ids.length;
+    var ask = t1('선택한 대화 {n}개를 이 기기에서 지울까요?', { n: n0 }) + '\n' + t1('나머지 대화는 그대로 남습니다.');
+    try { if (!confirm(ask)) return; } catch (e) { }
+    var drop = {};
+    ids.forEach(function (k) { drop[String(k)] = true; });
+    S.thread = S.thread.filter(function (m, i) { return !drop[String(i)]; });
+    try { save(LS.thread, S.thread); } catch (e2) { }
+    try { if (S.thread.length) saveCurrentChapter(); } catch (e3) { }
+    TH_SEL.on = false; TH_SEL.idx = {};
+    thSelSyncBar(); renderThread();
+    try { toast(t1('대화 {n}개를 지웠습니다', { n: n0 })); } catch (e4) { }
+  }
+  /* 480ms 길게 누르기(터치·마우스) — 친구 목록과 같은 방식 */
+  var TH_LP_AT = 0;
+  function thLongPress(node, fire) {
+    var timer = null, sx = 0, sy = 0;
+    function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
+    function go() {
+      timer = null;
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (eV) { }
+      fire();
+    }
+    node.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length > 1) { cancel(); return; }
+      var t = (e.touches && e.touches[0]) || e;
+      sx = t.clientX; sy = t.clientY;
+      cancel(); timer = setTimeout(go, 480);
+    }, { passive: true });
+    node.addEventListener('touchmove', function (e) {
+      if (!timer) return;
+      var t = (e.touches && e.touches[0]) || e;
+      if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) cancel();
+    }, { passive: true });
+    node.addEventListener('touchend', function () { TH_LP_AT = Date.now(); cancel(); }, { passive: true });
+    node.addEventListener('touchcancel', cancel, { passive: true });
+    node.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      if (Date.now() - TH_LP_AT < 900) return;
+      sx = e.clientX; sy = e.clientY;
+      cancel(); timer = setTimeout(go, 480);
+    });
+    node.addEventListener('mousemove', function (e) {
+      if (!timer) return;
+      if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel();
+    });
+    node.addEventListener('mouseup', cancel);
+    node.addEventListener('mouseleave', cancel);
+    node.addEventListener('contextmenu', function (e) { e.preventDefault(); cancel(); go(); });
+  }
+  function thDecorate(node, idx) {
+    var picked = !!TH_SEL.idx[String(idx)];
+    node.setAttribute('data-th-idx', String(idx));
+    node.classList.add('sel');
+    if (picked) node.classList.add('picked');
+    var chk = document.createElement('span');
+    chk.className = 'fl-check' + (picked ? ' on' : '');
+    chk.setAttribute('aria-hidden', 'true');
+    chk.textContent = picked ? '✓' : '';
+    node.insertBefore(chk, node.firstChild);
+    node.setAttribute('role', 'checkbox');
+    node.setAttribute('aria-checked', picked ? 'true' : 'false');
+    node.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      thSelToggle(idx);
+    }, true);
+  }
+  try {
+    if ($('#thSelAll')) $('#thSelAll').addEventListener('click', thSelToggleAll);
+    if ($('#thSelDel')) $('#thSelDel').addEventListener('click', thSelDelete);
+    if ($('#thSelCancel')) $('#thSelCancel').addEventListener('click', thSelExit);
+  } catch (eThWire) { }
+  window.LLANO_THREAD_SEL_OFF = function () { try { thSelExit(); } catch (e) { } };
+  window.LLANO_THREAD_SEL = function () {
+    if (!S.thread.some(function (m) { return m && m.role !== 'me'; })) { toast(t1('지울 대화가 아직 없습니다')); return; }
+    thSelEnter('');
+  };
+
   function renderThread() {
     threadEl.innerHTML = '';
-    if (!S.thread.length) { threadEl.classList.add('centered'); renderWelcome(); return; }
+    if (!S.thread.length) {
+      if (TH_SEL.on) { TH_SEL.on = false; TH_SEL.idx = {}; }
+      threadEl.classList.add('centered'); thSelSyncBar(); renderWelcome(); return;
+    }
     threadEl.classList.remove('centered');
     ensureDayPill();
     /* 2026-12-16 대표님 지시 — 화면에는 비서의 답변만 보입니다(내 질문 말풍선은 그리지 않음). */
-    S.thread.forEach(function (m) { if (m && m.role === 'me') return; threadEl.appendChild(buildMsg(m)); });
+    S.thread.forEach(function (m, idx) {
+      if (m && m.role === 'me') return;
+      var node = buildMsg(m);
+      if (!node) return;
+      if (TH_SEL.on) thDecorate(node, idx);
+      else thLongPress(node, function () { thSelEnter(idx); });
+      threadEl.appendChild(node);
+    });
+    thSelSyncBar();
     scrollBottom(false);
   }
   /* 🌿 2026-12-15 첫 화면 — 카드는 입력창 바로 위에 슬림하게.
@@ -265,7 +409,6 @@
     [
       { t: 'saju', e: '🔮', b: '사주·오늘운' },
       { t: 'estate', e: '🏠', b: '부동산 진단' },
-      { t: 'invest', e: '📈', b: '코인·주식' },
       { t: 'make', e: '✨', b: '무엇이든 제작' }
     ].forEach(function (x) {
       var b = el('button', 'hero-slim', '<span>' + x.e + '</span><b>' + t1(x.b) + '</b>');
@@ -361,8 +504,6 @@
     if (!c || !c.type) return null;
     if (c.type === 'saju') return cardSaju(c);
     if (c.type === 'estate') return cardEstate(c);
-    if (c.type === 'radar') return cardRadar(c);
-    if (c.type === 'stock') return cardStock(c);
     if (c.type === 'artifact') return cardArtifact(c);
     if (c.type === 'image') return cardImage(c);
     if (c.type === 'audio') return cardAudio(c);
@@ -521,235 +662,6 @@
     }
     if (c.deed && c.deed.text) box.appendChild(el('p', 'art-sub', '📜 ' + esc(c.deed.text)));
     if (c.notice) box.appendChild(el('p', 'art-sub', '⚠ ' + esc(c.notice)));
-    return box;
-  }
-
-  function cardRadar(c) {
-    var box = el('div', 'card');
-    box.appendChild(el('div', 'card-h', '<b>📈 실시간 레이더</b><span class="tag">' + esc(c.at || '') + '</span>'));
-    var v = c.verdict === 'buy' ? ['buy', '매수 우위'] : (c.verdict === 'selective' ? ['selective', '선별 접근'] : ['wait', '관망 우위']);
-    var vd = el('div', 'verdict ' + v[0]);
-    vd.innerHTML = '<span style="font-size:15px">' + (v[0] === 'buy' ? '🟢' : (v[0] === 'selective' ? '🟡' : '⚪')) + '</span><div><b>' + v[1] + '</b> · ' + esc(c.verdictNote || '') + '</div>';
-    box.appendChild(vd);
-
-    (c.picks || []).forEach(function (p) {
-      var row = el('div', 'radar-row');
-      row.innerHTML =
-        '<div class="rank' + (p.rank === 1 ? ' top' : '') + '">' + p.rank + '</div>' +
-        '<div><div class="radar-name">' + esc(p.name) + '</div>' +
-        '<div class="radar-sub">' + num(p.price) + esc(p.unit || '') + ' · 진입 ' + num(p.entryLo) + '~' + num(p.entryHi) +
-        (p.upShortPct != null ? ' · 목표 ' + pct(p.upShortPct, 1) : '') + '</div></div>' +
-        '<div class="radar-right"><div class="conf">상승확률 ' + (p.conf == null ? '—' : p.conf + '%') + '</div>' +
-        '<div class="chg' + (p.chgPct > 0 ? ' up' : '') + '">' + pct(p.chgPct, 2) + '</div>' +
-        '<div class="conf-bar"><i style="width:' + Math.max(4, Math.min(100, Number(p.conf) || 4)) + '%"></i></div></div>';
-      box.appendChild(row);
-    });
-
-    if (c.groups && c.groups.length) {
-      var mg = el('div', 'macro');
-      c.groups.slice(0, 8).forEach(function (g) {
-        var mark = g.dir === 'up' ? '▲' : (g.dir === 'down' ? '▼' : '·');
-        mg.appendChild(el('span', '', esc((g.em || '') + ' ' + g.name + ' ' + mark)));
-      });
-      box.appendChild(mg);
-    }
-    if (c.ai && c.ai.summary) box.appendChild(el('p', 'art-sub', esc(c.ai.summary)));
-    box.appendChild(el('p', 'art-sub', '💡 종목 이름을 그대로 치면(예: "삼성전자 언제 오를까?") 4줄 정밀 진단이 나옵니다.'));
-    box.appendChild(el('p', 'art-sub', '※ 실측 시세·정량 계산이며 투자 권유가 아닙니다. 최종 투자 판단과 책임은 투자자 본인에게 있습니다.'));
-
-    var foot = el('div', 'card-foot');
-    var b = el('button', 'btn primary', '🔄 새로 분석');
-    b.addEventListener('click', function () { send('투자 레이더 다시 분석해 줘'); });
-    foot.appendChild(b);
-    box.appendChild(foot);
-    return box;
-  }
-
-  /* ══════════════════════════════════════════════════════════════════
-     🎬 매매 타이밍 시뮬레이터 — 🔬 종목 정밀 진단 카드 안 (2026-12-14)
-     ─ 서버가 준 값만 씁니다: 목표가(target1)·손절(stop)·현재가·백테스트 기준일(horizon).
-       수익률·손익비는 그 가격들의 비율 계산입니다(새 숫자 없음).
-     ─ 코인은 '실시간 3~5분 캐시', 주식은 '하루 1회 장전·일봉 기준' 배지로 구분합니다.
-     ══════════════════════════════════════════════════════════════════ */
-  var SIMD = ['일', '월', '화', '수', '목', '금', '토'];
-  function sim2(n) { return (n < 10 ? '0' : '') + n; }
-  function simKst() {
-    try {
-      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
-      var o = {};
-      p.forEach(function (x) { o[x.type] = x.value; });
-      return { y: +o.year, m: +o.month, d: +o.day, hh: +o.hour % 24, mm: +o.minute };
-    } catch (e) {
-      var d0 = new Date();
-      return { y: d0.getFullYear(), m: d0.getMonth() + 1, d: d0.getDate(), hh: d0.getHours(), mm: d0.getMinutes() };
-    }
-  }
-  function simDay(n) { var d = new Date(n); return sim2(d.getUTCMonth() + 1) + '-' + sim2(d.getUTCDate()) + '(' + SIMD[d.getUTCDay()] + ')'; }
-  function simTrade(n, k) { while (k > 0) { n += 86400000; var w = new Date(n).getUTCDay(); if (w !== 0 && w !== 6) k--; } return n; }
-  function simCurText(v, cur) {
-    var s = cur === 'USD' ? '$' + num(v) : (cur === 'JPY' ? '¥' + num(v) : (cur === 'CNY' ? '¥' + num(v) : (cur === 'HKD' ? 'HK$' + num(v) : num(v) + '원')));
-    return s;
-  }
-  function simAiPath(x0, y0, x1, y1) {
-    var d = [], n = 24;
-    for (var i = 0; i <= n; i++) {
-      var t = i / n, e = 1 - Math.pow(1 - t, 1.9), w = Math.sin(t * Math.PI * 2.4) * 5 * (1 - t * 0.6);
-      d.push((i ? 'L' : 'M') + (x0 + (x1 - x0) * t).toFixed(1) + ' ' + (y0 + (y1 - y0) * e + w).toFixed(1));
-    }
-    return d.join(' ');
-  }
-  function simAiBox(c) {
-    var price = Number(c.price), tgt = c.ind ? Number(c.ind.target1) : NaN, stp = c.ind ? Number(c.ind.stop) : NaN;
-    var slot = el('div', 'simai');
-    if (!isFinite(price) || price <= 0 || !isFinite(tgt)) { slot.hidden = true; return slot; }
-    var isCoin = String(c.market || '') === 'COIN';
-    var cur = c.cur || 'KRW';
-    var upPct = (tgt / price - 1) * 100;
-    var stPct = isFinite(stp) ? (stp / price - 1) * 100 : null;
-    var rr = (stPct != null && stPct < 0) ? upPct / Math.abs(stPct) : null;
-    var hz = (c.bt && c.bt.horizon) ? c.bt.horizon : 5;
-    var o = simKst(), today = Date.UTC(o.y, o.m - 1, o.d);
-    var buyTxt, sellTxt, badge;
-    if (isCoin) {
-      buyTxt = '지금 즉시 · ' + sim2(o.hh) + ':' + sim2(o.mm);
-      sellTxt = simDay(today + 86400000 * hz) + ' 무렵';
-      badge = '⚡ 코인 · 실시간 3~5분 갱신';
-    } else {
-      var n0 = today, w = new Date(n0).getUTCDay();
-      if (!(w >= 1 && w <= 5 && o.hh < 9)) { n0 += 86400000; while ([0, 6].indexOf(new Date(n0).getUTCDay()) >= 0) n0 += 86400000; }
-      buyTxt = simDay(n0) + ' 09:05';
-      sellTxt = simDay(simTrade(n0, hz)) + ' 15:20';
-      badge = '📅 주식 · 하루 1회 장전 기준';
-    }
-    var lo = Math.min(price, isFinite(stp) ? stp : price * 0.97), hi = Math.max(price, tgt);
-    var pad = (hi - lo) * 0.18 || price * 0.02;
-    lo -= pad; hi += pad;
-    var Y = function (v) { return 150 - (v - lo) / (hi - lo) * 112; };
-    var X0 = 14, X1 = 268;
-    var yE = Y(price), yT = Y(tgt), yS = isFinite(stp) ? Y(stp) : null;
-    var svg = '<svg class="simai-svg" viewBox="0 0 290 176" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
-      '<rect x="' + X0 + '" y="' + Math.min(yE, yT).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yT - yE).toFixed(1) + '" fill="#fde8e8"/>' +
-      (yS != null ? '<rect x="' + X0 + '" y="' + Math.min(yE, yS).toFixed(1) + '" width="' + (X1 - X0) + '" height="' + Math.abs(yS - yE).toFixed(1) + '" fill="#e8f1fd"/>' : '') +
-      '<line x1="' + X0 + '" y1="' + yE.toFixed(1) + '" x2="' + X1 + '" y2="' + yE.toFixed(1) + '" stroke="#b98a12" stroke-width="1.2" stroke-dasharray="6 4"/>' +
-      '<line x1="' + X0 + '" y1="' + yT.toFixed(1) + '" x2="' + X1 + '" y2="' + yT.toFixed(1) + '" stroke="#d33f3f" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>' +
-      (yS != null ? '<line x1="' + X0 + '" y1="' + yS.toFixed(1) + '" x2="' + X1 + '" y2="' + yS.toFixed(1) + '" stroke="#1f6fd0" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>' : '') +
-      '<path id="simAiPath" class="simai-line" d="' + simAiPath(X0 + 2, yE, X1 - 2, yT) + '" fill="none" stroke="#d33f3f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle class="simai-pulse" cx="' + (X1 - 2) + '" cy="' + yT.toFixed(1) + '" r="7" fill="#d33f3f" fill-opacity=".14" stroke="#d33f3f" stroke-opacity=".55"/>' +
-      '<circle class="simai-dot" r="3.6" fill="#fff" stroke="#d33f3f" stroke-width="2">' +
-        '<animateMotion dur="2.4s" begin=".1s" repeatCount="indefinite"><mpath href="#simAiPath"/></animateMotion></circle>' +
-      '<text class="simai-t" x="' + X0 + '" y="' + (yT - 4).toFixed(1) + '" fill="#a32626">목표 ' + esc(simCurText(tgt, cur)) + '</text>' +
-      '<text class="simai-t" x="' + X0 + '" y="' + (yE + 11).toFixed(1) + '" fill="#8a6410">진입 ' + esc(simCurText(price, cur)) + '</text>' +
-      (yS != null ? '<text class="simai-t" x="' + X0 + '" y="' + (yS + 11).toFixed(1) + '" fill="#1c4f92">손절 ' + esc(simCurText(stp, cur)) + '</text>' : '') +
-      '<text class="simai-x" x="' + X0 + '" y="172">매수 D-0</text>' +
-      '<text class="simai-x" x="' + X1 + '" y="172" text-anchor="end">매도 +' + hz + (isCoin ? '일' : '거래일') + '</text>' +
-      '</svg>';
-    slot.innerHTML =
-      '<div class="simai-hd"><b>🎬 매매 타이밍 시뮬레이터</b><span class="simai-badge">' + esc(badge) + '</span></div>' +
-      '<div class="simai-steps">' +
-        '<div class="buy"><i>①</i><span>매수</span><b>' + esc(buyTxt) + '</b></div>' +
-        '<div class="sell"><i>②</i><span>매도</span><b>' + esc(sellTxt) + '</b></div>' +
-      '</div>' +
-      svg +
-      '<div class="simai-nums">' +
-        '<div class="up"><span>예상 수익률</span><b data-c="' + upPct.toFixed(2) + '" data-f="p">0.00%</b></div>' +
-        '<div class="dn"><span>손절 방어선</span><b data-c="' + (stPct == null ? '' : stPct.toFixed(2)) + '" data-f="p">0.00%</b></div>' +
-        '<div class="rr"><span>손익비</span><b data-c="' + (rr == null ? '' : rr.toFixed(2)) + '" data-f="r">0.0:1</b></div>' +
-        '<div class="pr"><span>상승 확률</span><b data-c="' + (c.upProb == null ? '' : c.upProb) + '" data-f="i">0%</b></div>' +
-      '</div>' +
-      '<p class="simai-disc">※ ' + esc(c.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 투자자 본인에게 있습니다.') + '</p>';
-    /* 카운트업 */
-    var bs = slot.querySelectorAll('.simai-nums b');
-    var reduce = false;
-    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-    for (var i = 0; i < bs.length; i++) {
-      (function (b) {
-        var raw = b.getAttribute('data-c');
-        if (raw === '') { b.textContent = '–'; return; }
-        var to = parseFloat(raw), f = b.getAttribute('data-f');
-        var draw = function (v) {
-          if (f === 'p') b.textContent = (v > 0 ? '+' : '') + v.toFixed(2) + '%';
-          else if (f === 'r') b.textContent = v.toFixed(1) + ':1';
-          else b.textContent = Math.round(v) + '%';
-        };
-        if (reduce) { draw(to); return; }
-        var st = null;
-        draw(0);
-        var step = function (ts) {
-          if (st == null) st = ts;
-          var t = Math.min(1, (ts - st) / 900);
-          draw(to * (1 - Math.pow(1 - t, 3)));
-          if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      })(bs[i]);
-    }
-    return slot;
-  }
-
-  /* 🔬 종목 정밀 진단 — 4줄(정보·상승·하락·검증) (2026-12-14) */
-  function cardStock(c) {
-    var box = el('div', 'card');
-    box.appendChild(el('div', 'card-h',
-      '<b>🔬 종목 정밀 진단</b><span class="tag">' + esc(c.name) + ' · ' + esc(c.symbol) + ' · ' + esc(c.at || '') + '</span>'));
-    var chg = c.chgPct;
-    var pRow = el('div', '');
-    pRow.style.cssText = 'display:flex;align-items:baseline;gap:8px;margin:-2px 0 10px';
-    pRow.innerHTML = '<b style="font-size:20px;letter-spacing:-.5px">' + esc(c.priceTxt || num(c.price)) + '</b>' +
-      '<span style="font-size:12.5px;font-weight:800;color:' + (chg > 0 ? '#d33f3f' : (chg < 0 ? '#1f6fd0' : '#6b7c76')) + '">' +
-      (chg == null ? '' : (chg > 0 ? '▲ +' : (chg < 0 ? '▼ ' : '')) + Number(chg).toFixed(2) + '%') + '</span>' +
-      '<span style="font-size:10.5px;color:#8b9a94;margin-left:auto">업비트·야후 실측 · 서버 계산</span>';
-    box.appendChild(pRow);
-
-    /* 상승/하락 확률 막대 */
-    var up = Number(c.upProb) || 0, dn = 100 - up;
-    var bar = el('div', '');
-    bar.style.cssText = 'display:flex;height:8px;border-radius:5px;overflow:hidden;background:#eef3f0;margin-bottom:10px';
-    bar.innerHTML = '<i style="width:' + up + '%;background:linear-gradient(90deg,#ffb3b3,#e04b4b)"></i>' +
-      '<i style="width:' + dn + '%;background:linear-gradient(90deg,#3f7fd6,#9fc6f2)"></i>';
-    box.appendChild(bar);
-    var lb = el('div', '');
-    lb.style.cssText = 'display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin:-6px 0 10px';
-    lb.innerHTML = '<span style="color:#c93b3b">📈 상승 ' + up + '%</span><span style="color:#2a63b5">📉 하락 ' + dn + '%</span>';
-    box.appendChild(lb);
-
-    var lines = [
-      ['📰 핵심 정보', c.lines.info, '#f6faf8', '#e6efe9', '#0b4a38'],
-      ['📈 상승 · 언제', c.lines.up, '#fdf1f1', '#f6d9d9', '#8f2020'],
-      ['📉 하락 · 언제', c.lines.down, '#eef5fd', '#d5e6f8', '#1c4f92'],
-      ['⚖️ 검증 · 고지', c.lines.verify, '#f7f7f3', '#e8e8df', '#4c5148']
-    ];
-    lines.forEach(function (L) {
-      var row = el('div', '');
-      row.style.cssText = 'background:' + L[2] + ';border:1px solid ' + L[3] + ';color:' + L[4] +
-        ';border-radius:11px;padding:9px 11px;margin-bottom:7px;font-size:12.5px;line-height:1.5;font-weight:600;letter-spacing:-.2px';
-      row.textContent = String(L[1] || '').replace(/^(📰|📈|📉|⚖️)\s*/, L[0] + ' · ');
-      box.appendChild(row);
-    });
-
-    box.appendChild(simAiBox(c));
-    if (c.warn && c.warn.length) {
-      c.warn.forEach(function (w) { box.appendChild(el('p', 'art-sub', '⚠ ' + esc(w))); });
-    }
-    if (c.news && c.news.length) {
-      var nl = el('div', '');
-      nl.style.cssText = 'margin-top:8px;border-top:1px dashed #e6ece9;padding-top:8px';
-      nl.innerHTML = c.news.map(function (n) {
-        return '<div style="font-size:11px;color:#54655e;line-height:1.45;margin-bottom:3px">' +
-          (n.side === 'good' ? '🟢 ' : (n.side === 'bad' ? '🔴 ' : '· ')) + esc(n.t) +
-          '<span style="color:#95a49e"> · ' + esc(n.at || '') + '</span></div>';
-      }).join('');
-      box.appendChild(nl);
-    }
-    box.appendChild(el('p', 'art-sub', '※ ' + (c.disclaimer || '본 분석은 참고용 통계이며 최종 투자 판단과 책임은 전적으로 투자자 본인에게 있습니다.')));
-
-    var foot = el('div', 'card-foot');
-    var b = el('button', 'btn primary', '🔄 다시 진단');
-    b.addEventListener('click', function () { send(c.name + ' 언제 오를까?'); });
-    foot.appendChild(b);
-    var b2 = el('button', 'btn', '📈 코인·주식 레이더');
-    b2.addEventListener('click', function () { send('지금 오를 코인 추천해 줘'); });
-    foot.appendChild(b2);
-    box.appendChild(foot);
     return box;
   }
 
@@ -1346,9 +1258,8 @@
   function apiFetch(path, body, timeout) {
     var ctl = new AbortController();
     var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, timeout || 95000);
+    /* 2026-12-17 — 라노 원은 사용자 모드만입니다. 관리자 토큰(X-Admin-Token)을 보내지 않습니다. */
     var __h = { 'Content-Type': 'application/json' };
-    /* 2026-12-17 — 🔐 통합 관리자 세션: 서버가 flagship 등급(한도·이용권 없음)으로 답합니다. */
-    try { var __t = sessionStorage.getItem('llano_admin_tok') || ''; if (__t) __h['X-Admin-Token'] = __t; } catch (e0) { }
     return fetch(API + path, {
       method: 'POST',
       headers: __h,
@@ -1647,7 +1558,6 @@
     var steps = ['생각하는 중…'];
     if (/사주|운세|팔자/.test(asked)) steps = ['만세력으로 원국을 세우는 중…', '절기·진태양시를 계산하는 중…', '오늘 일진과 견주는 중…'];
     else if (/부동산|아파트|시세|경매|토지/.test(asked)) steps = ['주소를 확인하는 중…', '국토부 실거래·건축물대장 조회 중…', '시세와 권리를 정리하는 중…'];
-    else if (/코인|주식|투자|종목|급등/.test(asked)) steps = ['시세를 받아오는 중…', '지표(이평·RSI·변동성)를 계산하는 중…', '상승확률을 정리하는 중…'];
     else if (/영상|쇼츠|숏츠|릴스|비디오|동영상/.test(asked)) steps = ['장면을 나누는 중…', '대본과 자막을 쓰는 중… (20~40초)'];
     else if (/노래|가사|작곡|곡/.test(asked)) steps = ['가사를 쓰는 중…', '멜로디와 코드를 잡는 중… (20~40초)'];
     else if (/찾아|검색|날씨|뉴스|맛집|가격|제품|상품|비교/.test(asked)) steps = ['인터넷에서 찾는 중…', '출처와 가격을 확인하는 중…'];
@@ -1680,7 +1590,6 @@
     var steps = ['생각하는 중…'];
     if (/사주|운세|팔자/.test(asked)) steps = ['만세력으로 원국을 세우는 중…', '절기·진태양시를 계산하는 중…', '오늘 일진과 견주는 중…'];
     else if (/부동산|아파트|시세|경매|토지|중개사|사무소/.test(asked)) steps = ['주소를 확인하는 중…', '인터넷에서 업체·시세를 찾는 중…', '확인된 내용을 정리하는 중…'];
-    else if (/코인|주식|투자|종목|급등/.test(asked)) steps = ['시세를 받아오는 중…', '지표(이평·RSI·변동성)를 계산하는 중…', '상승확률을 정리하는 중…'];
     else if (/영상|쇼츠|숏츠|릴스|비디오|동영상/.test(asked)) steps = ['장면을 나누는 중…', '대본과 자막을 쓰는 중… (20~40초)'];
     else if (/노래|가사|작곡|곡/.test(asked)) steps = ['가사를 쓰는 중…', '멜로디와 코드를 잡는 중… (20~40초)'];
     else if (/찾아|검색|날씨|뉴스|맛집|가격|제품|상품|비교|알려|어때|어디/.test(asked)) steps = ['🔎 인터넷에서 찾는 중…', '출처와 가격을 확인하는 중…'];
@@ -1989,13 +1898,6 @@
       pushMsg(m); threadEl.appendChild(buildMsg(m)); S.chips = m.chips; renderQuickbar(); scrollBottom();
       return;
     }
-    if (t === 'invest') { send('지금 오를 코인 추천해 줘'); return; }
-    if (t === 'stock') {
-      if (threadEl.querySelector('.welcome')) { threadEl.innerHTML = ''; threadEl.classList.remove('centered'); }
-      var sm = { role: 'ai', text: '종목 이름을 그대로 치시면 4줄로 바로 진단해 드립니다.\n· 📰 핵심 정보(호재/위험 + 거시)\n· 📈 상승 확률 % · 언제 오를 조건\n· 📉 하락 위험 % · 언제 빠질 조건\n· ⚖️ 과거 180일 실제 적중률', at: nowHM(), chips: ['삼성전자 언제 오를까?', '엔비디아 빠질까?', '비트코인 진단', '리플 언제 오를까?'] };
-      pushMsg(sm); threadEl.appendChild(buildMsg(sm)); S.chips = sm.chips; renderQuickbar(); scrollBottom();
-      return;
-    }
     if (t === 'video') {
       inputEl.value = '영상 만들어 줘: ';
       inputEl.focus(); autoGrow();
@@ -2045,6 +1947,42 @@
   });
 
   /* ── 프로필 ──────────────────────────────────────────── */
+  /* ══ 2026-12-17 — 「라노 AI입니다 👋」 첫 방문 팝업은 한 번만 (대표님 지시) ══
+     · 건너뛰기·닫기·저장 어느 쪽으로 끝내도 llano.ai.welcomed.v1 = '1' 을 남겨 다시는 자동으로 뜨지 않습니다.
+     · 이미 기록(이름·대화·SNS 계정·친구·통화·방)이 하나라도 있으면 첫 방문 팝업을 띄우지 않습니다.
+     · ☰ 메뉴·사이드바 [내 정보]로 직접 열 때(openProfile(false))만 열립니다. */
+  var WELCOMED_LS = 'llano.ai.welcomed.v1';
+  function aiWelcomed() {
+    try { return localStorage.getItem(WELCOMED_LS) === '1'; } catch (e) { return false; }
+  }
+  function aiWelcomeDone() {
+    try { localStorage.setItem(WELCOMED_LS, '1'); } catch (e) { }
+  }
+  function aiHasHistory() {
+    try { if (S.profile && S.profile.nick) return true; } catch (e0) { }
+    try { if (S.thread && S.thread.length) return true; } catch (e1) { }
+    try {
+      var acc = localStorage.getItem('llano.sns.account') || localStorage.getItem('llano.sns.acct.v1') || '';
+      if (acc && acc !== 'null' && acc !== '""') return true;
+    } catch (e2) { }
+    try {
+      var rm = JSON.parse(localStorage.getItem('llano.sns.rooms.v1') || 'null');
+      if (Array.isArray(rm) && rm.some(function (r) { return r && r.msgs && r.msgs.length; })) return true;
+    } catch (e3) { }
+    try {
+      var cl = JSON.parse(localStorage.getItem('llano.calllog.v1') || '[]');
+      if (Array.isArray(cl) && cl.length) return true;
+    } catch (e4) { }
+    try {
+      var fr = JSON.parse(localStorage.getItem('llano.sns.friends.v1') || '[]');
+      if (Array.isArray(fr) && fr.length) return true;
+    } catch (e5) { }
+    try {
+      var mb = JSON.parse(localStorage.getItem('llano.sns.members.v1') || '[]');
+      if (Array.isArray(mb) && mb.length) return true;
+    } catch (e6) { }
+    return false;
+  }
   function openProfile(first) {
     var p = S.profile;
     $('#profTitle').textContent = first ? '라노 AI입니다 👋' : '내 정보';
@@ -2057,6 +1995,7 @@
       $('#profGender').value = p.birth.gender || '남';
     }
     $('#profSkip').hidden = !first;
+    if (first) aiWelcomeDone();          /* 자동으로 한 번 떴으면 다시 자동으로 뜨지 않게 */
     $('#sheetProfile').hidden = false;
     try { if (window.LLANO_AVATAR) window.LLANO_AVATAR.paintMine(); } catch (eAvP) { }
     setTimeout(function () { try { $('#profNick').focus(); } catch (e) {} }, 120);
@@ -2202,8 +2141,6 @@
       $('#sheetPlus').hidden = true;
       if (a === 'saju') openSajuSheet();
       if (a === 'estate') toolStart('estate');
-      if (a === 'invest') send('지금 오를 코인 추천해 줘');
-      if (a === 'stock') toolStart('stock');
       if (a === 'web') { inputEl.value = '찾아 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'image') openImageSheet('');
       if (a === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.focus(); autoGrow(); }
@@ -2218,11 +2155,19 @@
 
   $('#profSave').addEventListener('click', function () {
     readProfileForm();
+    aiWelcomeDone();
     $('#sheetProfile').hidden = true;
     if (!S.thread.length) renderThread();
     toast(S.profile.nick ? S.profile.nick + '님, 반갑습니다!' : '시작합니다!');
   });
-  $('#profSkip').addEventListener('click', function () { $('#sheetProfile').hidden = true; });
+  $('#profSkip').addEventListener('click', function () { aiWelcomeDone(); $('#sheetProfile').hidden = true; });
+  /* 바깥을 눌러 닫아도, Esc 로 닫아도 «본 것»으로 남깁니다 */
+  try {
+    $('#sheetProfile').addEventListener('click', function (e) { if (e.target === $('#sheetProfile')) aiWelcomeDone(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('#sheetProfile') && !$('#sheetProfile').hidden) aiWelcomeDone();
+    });
+  } catch (eProfCl) { }
 
   $('#birthSave').addEventListener('click', function () {
     var p = parseQuickDate($('#birthDate').value);
@@ -2818,10 +2763,14 @@
       if (pend) setTimeout(function () { oneKeySave(true); }, 2600);
     } catch (e) {}
   }
-  if (!S.profile.nick) setTimeout(function () { openProfile(true); }, 500);
+  /* 첫 방문 팝업은 «이름도 없고·기록도 없고·한 번도 안 본» 기기에서만 한 번 */
+  if (!S.profile.nick && !aiWelcomed() && !aiHasHistory()) setTimeout(function () {
+    try { if ($('#sheetProfile') && !$('#sheetProfile').hidden) return; } catch (eW0) { }
+    openProfile(true);
+  }, 500);
   autoGrow();
 
-  /* 앱 바로가기 (?q=saju|estate|invest) */
+  /* 앱 바로가기 (?q=saju|estate|search) */
   function runShortcut() {
     var q = '';
     try { q = new URLSearchParams(location.search).get('q') || ''; } catch (e) { q = ''; }
@@ -2829,8 +2778,6 @@
     try { history.replaceState(null, '', '/ai/'); } catch (e) {}
     if (q === 'saju') openSajuSheet();
     else if (q === 'estate') toolStart('estate');
-    else if (q === 'invest') send('지금 오를 코인 추천해 줘');
-    else if (q === 'stock') toolStart('stock');
   }
   if (S.profile.nick) setTimeout(runShortcut, 700);
   else runShortcut._pending = true;
@@ -2848,7 +2795,6 @@
       { id: 'make',    icon: '✨', name: '원클릭 제작 (영상·음악·웹)', sub: '누르면 이미지·홈페이지 완성' },
       { id: 'saju',    icon: '🔮', name: '사주·운세',               sub: '오늘운·원국·대운' },
       { id: 'estate',  icon: '🏠', name: '부동산 진단',             sub: '시세·권리분석' },
-      { id: 'invest',  icon: '📈', name: '코인·주식',               sub: '상승확률 % · 타점' },
       { id: 'market',  icon: '🛒', name: '라노마켓 쇼핑',           sub: '추천 상품 · 공식몰' },
       { id: 'video',   icon: '🎬', name: '영상 제작',               sub: '쇼츠·스토리보드 원클릭' },
       { id: 'music',   icon: '🎵', name: '노래 제작',               sub: '가사·멜로디 원클릭' },
@@ -2856,9 +2802,8 @@
       { id: 'gov',     icon: '🏛️', name: '공공데이터 · 정부조회',   sub: '건축물대장·실거래가·공시지가·사업자' }
     ];
     var PRESETS = {
-      all:      ['search','callsns','saju','estate','gov','invest','market','video','music','make','build'],
+      all:      ['search','callsns','saju','estate','gov','market','video','music','make','build'],
       personal: ['search','callsns','saju','market','video','music','gov'],
-      invest:   ['search','estate','gov','invest','callsns'],
       biz:      ['search','callsns','market','video','make','build','gov']
     };
     var I18N = {
@@ -3103,14 +3048,7 @@
     }
     function crPaint(w) {
       if (!w || !w.ok) return;
-      /* 2026-12-17 — 🔐 통합 관리자 모드에서는 서버 지갑을 읽어 와도 화면은 «무제한»으로 그립니다. */
-      if (window.LLANO_ONE_ADMIN) {
-        w = Object.assign({}, w, {
-          unlimited: true, credits: 0, plan: 'owner', planLabel: '👑 관리자 · 무제한',
-          left: { ai: -1, gov: -1, web: -1 },
-          foot: '관리자 모드 — AI·공공조회·검색을 이용권·한도 없이 씁니다.'
-        });
-      }
+      /* 2026-12-17 — 라노 원은 사용자 모드만: 관리자 «무제한» 표시는 없습니다(서버 지갑 값 그대로). */
       CR.w = w;
       var un = !!w.unlimited;
       var limAi = (w.limit && w.limit.ai) || 10, limGov = (w.limit && w.limit.gov) || 3;
@@ -3195,40 +3133,20 @@
     });
     window.LLANO_CREDIT = { open: openCreditSheet, load: crLoad, uid: crUid, paint: crPaint, pass: openPassSheet };
 
-    /* ═══ 2026-12-17 — 🔐 통합 관리자(관제실·다른 사이트와 같은 세션) ═══
-       · 관리자 모드에서는 서버(/ai/chat)가 flagship 등급으로 답해 횟수·이용권 한도가 없습니다.
-       · 지갑 화면도 «무제한»으로 보여 드리고, 관리자 표시는 이 탭에만 둡니다(창 닫으면 끝). */
-    window.LLANO_ONE_ADMIN = false;
-    window.LLANO_ADMIN_ON = function () {
-      window.LLANO_ONE_ADMIN = true;
-      /* 지갑 화면을 «무제한»으로 — 서버에서 지갑을 다시 읽어 와도 관리자 표시가 유지되게 몇 번 더 그립니다. */
-      function paintAdminWallet() {
-        try {
-          crPaint({
-            ok: true, unlimited: true, credits: 0, plan: 'owner', planLabel: '👑 관리자 · 무제한',
-            free: { ai: 0, gov: 0, web: 0 }, limit: { ai: 10, gov: 3, web: 3 },
-            left: { ai: -1, gov: -1, web: -1 },
-            foot: '관리자 모드 — AI·공공조회·검색을 이용권·한도 없이 씁니다.'
-          });
-        } catch (e) { }
-        try { if ($('#menuAdminBtn')) { $('#menuAdminBtn').textContent = '👑 관리자 모드 (켜짐)'; } } catch (e2) { }
-      try { if ($('#railAdminBtn')) { $('#railAdminBtn').innerHTML = '<span>👑</span> 관리자(켜짐)'; } } catch (e3) { }
-      }
-      paintAdminWallet();
-      setTimeout(paintAdminWallet, 700);
-      setTimeout(paintAdminWallet, 1800);
-    };
-    window.LLANO_ADMIN_OFF = function () {
-      window.LLANO_ONE_ADMIN = false;
-      try { if ($('#menuAdminBtn')) { $('#menuAdminBtn').textContent = '👑 관리자 모드'; } } catch (e) { }
-      try { if ($('#railAdminBtn')) { $('#railAdminBtn').innerHTML = '<span>👑</span> 관리자 모드'; } } catch (e3) { }
-      try { crLoad(); } catch (e2) { }
-    };
+    /* 2026-12-17 — 🔐 관리자 모드(관리자 세션·무제한 표시)는 이 앱에서 완전히 제거했습니다. */
     setTimeout(crLoad, 2500);
 
     $$('#moreMenu button').forEach(function (b) {
       var a = b.getAttribute('data-act');
       if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
+      if (a === 'seldelete') b.addEventListener('click', function () {
+        $('#moreMenu').hidden = true;
+        /* 지금 보고 있는 화면에 맞춰 — SNS 대화창이면 메시지 선택, 아니면 AI 대화 선택 */
+        var inChat = false;
+        try { inChat = !!($('#snsView') && !$('#snsView').hidden && $('#snsPaneChat') && !$('#snsPaneChat').hidden); } catch (eSD0) { inChat = false; }
+        if (inChat && typeof window.LLANO_SNS_MSG_SEL === 'function') { try { window.LLANO_SNS_MSG_SEL(); return; } catch (eSD1) { } }
+        if (typeof window.LLANO_THREAD_SEL === 'function') { try { window.LLANO_THREAD_SEL(); return; } catch (eSD2) { } }
+      });
       if (a === 'theme')     b.addEventListener('click', function () { $('#moreMenu').hidden = true; openThemePicker(); });
       if (a === 'callsns')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCallSheet(); });
       if (a === 'dialpad')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; try { dialPadOpen(); } catch (eDP0) { } });
@@ -3348,7 +3266,7 @@
         remoteBtn: '🔗 친구·회원에게 초대 링크 보내기',
         camOn: '카메라 ON', micOn: '마이크 ON', camSwitch: '카메라 전환', callEnd: '통화 종료',
         aiPh: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)',
-        chips: ['오늘 내 운세', '지금 오를 코인 추천', '부동산 진단', '이미지 만들어 줘'],
+        chips: ['오늘 내 운세', '부동산 진단', '이미지 만들어 줘', '친구와 통화'],
         passTag: '무료권+구독',
         langPrefix: '🌐 27개국 언어 · ',
         footLinks: ['라노', '명운사주', '라노마켓', '🏛️ 본사'],
@@ -3360,7 +3278,6 @@
           make: ['원클릭 제작 (영상·음악·웹)', '누르면 이미지·홈페이지 완성'],
           saju: ['사주·운세', '오늘운·원국·대운'],
           estate: ['부동산 진단', '시세·권리분석'],
-          invest: ['코인·주식', '상승확률 % · 타점'],
           market: ['라노마켓 쇼핑', '추천 상품 · 공식몰'],
           video: ['영상 제작', '쇼츠·스토리보드 원클릭'],
           music: ['노래 제작', '가사·멜로디 원클릭']
@@ -3392,7 +3309,6 @@
           make: ['1-Click Studio', 'Create images, websites & media'],
           saju: ['Fortune & Saju', 'Daily luck & life reading'],
           estate: ['Real Estate Audit', 'Price & rights analysis'],
-          invest: ['Crypto & Stocks', 'Win rate % & entry timing'],
           market: ['LLANO Market', 'Curated goods & official mall'],
           video: ['Video Maker', '1-click Shorts & storyboards'],
           music: ['Music Maker', '1-click lyrics & melody']
@@ -3424,7 +3340,6 @@
           make: ['ワンクリック制作', '画像・Web・動画・音楽を自動生成'],
           saju: ['四柱推命・運勢', '今日の運勢・大運精密鑑定'],
           estate: ['不動産診断', '相場・権利分析'],
-          invest: ['コイン・株式', '上昇確率 % · 売買タイミング'],
           market: ['ラノマーケット', 'おすすめ商品・公式モール'],
           video: ['動画制作', 'ショート動画・構成ワンクリック'],
           music: ['音楽制作', '歌詞・メロディワンクリック']
@@ -3456,7 +3371,6 @@
           make: ['一键创作', '自动生成图片、网页与音视频'],
           saju: ['八字·运势', '每日运势与命理分析'],
           estate: ['房产评估', '市场行情与产权分析'],
-          invest: ['代币·股票', '上涨概率 % 与买卖点'],
           market: ['拉诺商城', '精选商品与官方商城'],
           video: ['视频制作', '一键生成短视频脚本'],
           music: ['音乐制作', '一键创作歌词与旋律']
@@ -6507,8 +6421,8 @@
       { id: 'global', title: '🌏 글로벌 오픈톡', sub: '전 세계 LLANO 친구들과 실시간 대화', msgs: [
         { who: 'LLANO', me: false, text: '환영합니다! 여기서 친구와 카톡처럼 대화하고 📹 통화 버튼으로 바로 화상회의를 열 수 있어요.', at: '방금' }
       ]},
-      { id: 'invest', title: '📈 투자·부동산 톡', sub: '실시간 종목·경매 정보 공유방', msgs: [
-        { who: '라노 투자팀', me: false, text: '오늘 급등 코인·부동산 관심 물건을 자유롭게 나눠 보세요!', at: '방금' }
+      { id: 'daily', title: '☕ 자유 소통방', sub: '일상·정보를 편하게 나누는 방', msgs: [
+        { who: 'LLANO', me: false, text: '오늘 하루 있었던 일, 궁금한 것 무엇이든 편하게 나눠 주세요 ☕', at: '방금' }
       ]},
       { id: 'saju', title: '🔮 사주·운세 소통방', sub: '오늘의 일진·궁합 이야기방', msgs: [
         { who: '명운사주', me: false, text: '오늘 내 운세 보고 궁금한 점 편하게 이야기 나눠요 ✨', at: '방금' }
@@ -6716,7 +6630,7 @@
       var mine = who === shareMyName();
       var at = '';
       try { at = new Date(Number(m.ts) || Date.now()).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { at = '방금'; }
-      return { who: who, me: mine, text: String(m.t || ''), img: m.img || '', at: at, ts: Number(m.ts) || 0 };
+      return { who: who, me: mine, text: String(m.t || ''), img: m.img || '', at: at, ts: Number(m.ts) || 0, i: String(m.i || '') };
     }
     function shareCurRoom() {
       return snsRooms.filter(function (r) { return r.id === activeRoomId; })[0] || snsRooms[0];
@@ -6965,7 +6879,7 @@
       var cur = shareCurRoom();
       var nick = shareMyName() || '나';
       var id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      cur.msgs.push({ who: nick, me: true, text: payload.text || '', img: payload.img || '', at: nowHM(), ts: Date.now() });
+      cur.msgs.push({ who: nick, me: true, text: payload.text || '', img: payload.img || '', at: nowHM(), ts: Date.now(), i: id });
       saveSns(); renderSns();
       sharePost('/ai/sns/messages', {
         room: cur.id, who: nick, text: payload.text || '', img: payload.img || '', id: id
@@ -7138,7 +7052,7 @@
     /* 기본 시드 방·메시지 제목을 지금 언어로 (서버에 저장된 방 이름은 그대로) */
     function snsLocalizeRooms() {
       [{ id: 'global', t: '🌏 글로벌 오픈톡', s: '전 세계 LLANO 친구들과 실시간 대화' },
-       { id: 'invest', t: '📈 투자·부동산 톡', s: '실시간 종목·경매 정보 공유방' },
+       { id: 'daily', t: '☕ 자유 소통방', s: '일상·정보를 편하게 나누는 방' },
        { id: 'saju', t: '🔮 사주·운세 소통방', s: '오늘의 일진·궁합 이야기방' }].forEach(function (x) {
         var r = snsRooms.filter(function (y) { return y.id === x.id; })[0];
         if (r) { r.title = t1(x.t); r.sub = t1(x.s); }
@@ -7179,6 +7093,7 @@
       if (snsTabCur === 'calllog') { try { paintCallLog(); } catch (eCL2) { } }
     }
     function snsOpenChat(rid, wantFocus) {
+      try { if (MSG_SEL.on) { MSG_SEL.on = false; MSG_SEL.ids = {}; msgSelSyncBar(); } } catch (eMS0) { }
       if (rid) activeRoomId = rid;
       snsChatOpen = true;
       renderSns();
@@ -7373,6 +7288,111 @@
       clSelSyncBar(); paintCallLog();
       toast(t1('통화 기록 {n}건을 삭제했습니다', { n: n0 }));
     }
+    /* ── ☑️ 대화방 안 메시지 선택 모드 (2026-12-17 · 대표님 지시) ───────────
+         · 말풍선을 길게 누르면 선택 모드 — 원하는 메시지만 골라 🗑️ 선택 삭제(N).
+         · 이 기기 기록(localStorage)에서 그 메시지만 지우고,
+           내가 보낸 메시지(서버 id 가 있는 것)는 서버 그 방에서도 지웁니다(m.u === 내 계정).
+         · 나머지 메시지는 그대로 남습니다. */
+    var MSG_SEL = { on: false, ids: {} };
+    function msgSelCount() { return Object.keys(MSG_SEL.ids).length; }
+    function msgSelAllOn() {
+      var cur = shareCurRoom(); if (!cur) return false;
+      var ms = cur.msgs || [];
+      return ms.length > 0 && ms.every(function (m, i) { return !!MSG_SEL.ids[String(i)]; });
+    }
+    function msgSelSyncBar() {
+      var bar = $('#msgSelBar'), box = $('#snsMsgs');
+      if (box) box.classList.toggle('sel-mode', !!MSG_SEL.on);
+      if (bar) bar.hidden = !MSG_SEL.on;
+      if (!MSG_SEL.on) return;
+      var c = msgSelCount();
+      if ($('#msgSelAll')) $('#msgSelAll').textContent = msgSelAllOn() ? t1('전체 해제') : t1('전체 선택');
+      if ($('#msgSelCount')) $('#msgSelCount').textContent = t1('{n}개 선택', { n: c });
+      if ($('#msgSelDel')) { $('#msgSelDel').textContent = '🗑️ ' + t1('선택 삭제') + '(' + c + ')'; $('#msgSelDel').disabled = (c === 0); }
+      if ($('#msgSelCancel')) $('#msgSelCancel').textContent = t1('취소');
+    }
+    function msgSelEnter(idx) {
+      MSG_SEL.on = true; MSG_SEL.ids = {};
+      if (idx !== undefined && idx !== null && idx !== '') MSG_SEL.ids[String(idx)] = true;
+      msgSelSyncBar(); renderSns();
+    }
+    function msgSelExit() {
+      if (!MSG_SEL.on) return;
+      MSG_SEL.on = false; MSG_SEL.ids = {};
+      msgSelSyncBar(); renderSns();
+    }
+    function msgSelToggle(idx) {
+      if (!MSG_SEL.on) return;
+      var k = String(idx);
+      if (MSG_SEL.ids[k]) delete MSG_SEL.ids[k]; else MSG_SEL.ids[k] = true;
+      msgSelSyncBar(); renderSns();
+    }
+    function msgSelToggleAll() {
+      if (!MSG_SEL.on) return;
+      var cur = shareCurRoom(); if (!cur) return;
+      var all = msgSelAllOn();
+      (cur.msgs || []).forEach(function (m, i) {
+        var k = String(i);
+        if (all) delete MSG_SEL.ids[k]; else MSG_SEL.ids[k] = true;
+      });
+      msgSelSyncBar(); renderSns();
+    }
+    function msgSelDelete() {
+      var cur = shareCurRoom(); if (!cur) return;
+      var ids = Object.keys(MSG_SEL.ids);
+      if (!ids.length) return;
+      var n0 = ids.length;
+      try {
+        if (!confirm(t1('선택한 메시지 {n}개를 지울까요?', { n: n0 }) + '\n' +
+          t1('이 기기에서 지우고, 내가 보낸 메시지는 서버 대화방에서도 지웁니다. 나머지는 그대로 남습니다.'))) return;
+      } catch (eC) { }
+      var drop = {}, serverIds = [];
+      ids.forEach(function (k) { drop[String(k)] = true; });
+      cur.msgs = (cur.msgs || []).filter(function (m, i) {
+        if (!drop[String(i)]) return true;
+        if (m && m.me && m.i) serverIds.push(String(m.i));
+        return false;
+      });
+      MSG_SEL.on = false; MSG_SEL.ids = {};
+      try { saveSns(); } catch (e1) { }
+      msgSelSyncBar(); renderSns();
+      /* 내가 보낸 메시지는 서버 그 방에서도 지웁니다(서버는 m.u === 내 계정만 지웁니다) */
+      if (serverIds.length) {
+        try {
+          sharePost('/ai/sns/messages', { room: cur.id, action: 'delmine', ids: serverIds }).catch(function () { });
+        } catch (e2) { }
+      }
+      toast(t1('메시지 {n}개를 지웠습니다', { n: n0 }));
+    }
+    function msgSelApply(d, mi) {
+      var picked = !!MSG_SEL.ids[String(mi)];
+      d.setAttribute('data-msg-idx', String(mi));
+      d.classList.add('sel');
+      if (picked) d.classList.add('picked');
+      var chk = document.createElement('span');
+      chk.className = 'fl-check' + (picked ? ' on' : '');
+      chk.setAttribute('aria-hidden', 'true');
+      chk.textContent = picked ? '✓' : '';
+      d.insertBefore(chk, d.firstChild);
+      d.setAttribute('role', 'checkbox');
+      d.setAttribute('aria-checked', picked ? 'true' : 'false');
+      d.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        msgSelToggle(mi);
+      }, true);
+    }
+    try {
+      if ($('#msgSelAll')) $('#msgSelAll').addEventListener('click', msgSelToggleAll);
+      if ($('#msgSelDel')) $('#msgSelDel').addEventListener('click', msgSelDelete);
+      if ($('#msgSelCancel')) $('#msgSelCancel').addEventListener('click', msgSelExit);
+    } catch (eMsgWire) { }
+    window.LLANO_SNS_MSG_SEL_OFF = function () { try { msgSelExit(); } catch (e) { } };
+    window.LLANO_SNS_MSG_SEL = function () {
+      var cur = shareCurRoom();
+      if (!cur || !(cur.msgs || []).length) { toast(t1('지울 메시지가 아직 없습니다')); return; }
+      msgSelEnter('');
+    };
+
     /* ── 선택 삭제 확인 시트 (친구 삭제 시트와 같은 모양) ───────────── */
     var SELDEL = { kind: '', text: '' };
     function openSelDeleteSheet(kind) {
@@ -7516,7 +7536,7 @@
         row.appendChild(av); row.appendChild(d);
         box.appendChild(row);
       }
-      (cur.msgs || []).forEach(function (m) {
+      (cur.msgs || []).forEach(function (m, mi) {
         var d = document.createElement('div');
         d.className = 'sns-msg ' + (m.me ? 'me' : 'other');
         /* 🛰️ 위성 뷰 카드(장소·여행지) — 좌표가 담긴 메시지는 지도 카드로 그립니다 */
@@ -7525,6 +7545,8 @@
         if (geoMsg) {
           d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small>';
           d.appendChild(window.LLANO_GEO.card(geoMsg));
+          if (MSG_SEL.on) msgSelApply(d, mi);
+          else attachSelLongPress(d, function () { if (!MSG_SEL.on) msgSelEnter(mi); });
           snsMsgAppend(d, m);
           return;
         }
@@ -7569,8 +7591,11 @@
           tb.addEventListener('click', function () { speakText(m.text); });
           d.appendChild(tb);
         }
+        if (MSG_SEL.on) msgSelApply(d, mi);
+        else attachSelLongPress(d, function () { if (!MSG_SEL.on) msgSelEnter(mi); });
         snsMsgAppend(d, m);
       });
+      msgSelSyncBar();
       if (snsTransOn) { try { snsTranslatePending(); } catch (e) {} }
       try { if (L18) L18.apply(box); } catch (e) {}
       try { if (window.LLANO_GEO) window.LLANO_GEO.afterRender(box); } catch (e) {}
@@ -8812,6 +8837,8 @@
     var pendingCallRoom = '', pendingCallName = '', pendingCallPhone = '';
     function switchMode(mode) {
       if (mode !== 'sns' && snsSelMode) { try { snsSelExit(); } catch (eSel1) { } }
+      /* 2026-12-17 — 화면을 옮기면 AI 대화 선택 모드도 닫습니다(다른 화면에 바가 남지 않게) */
+      try { if (mode !== 'ai' && window.LLANO_THREAD_SEL_OFF) window.LLANO_THREAD_SEL_OFF(); } catch (eSel2) { }
       /* 2026-12-16 (#76932) — 통화 화면에서만 상단을 슬림하게 (AI 비서·SNS 톡 화면은 그대로) */
       try {
         document.body.classList.toggle('call-mode', mode === 'call');
@@ -9982,7 +10009,7 @@
       try { if (navigator.contacts && navigator.contacts.select) { $('#snsListContactsBtn').hidden = false; if ($('#flToolbar')) $('#flToolbar').hidden = false; } } catch (eC0) { }
       $('#snsListContactsBtn').addEventListener('click', function () { try { contactsPickAdd(); } catch (e) { } });
     }
-    if ($('#snsBackToList')) $('#snsBackToList').addEventListener('click', function () { snsChatOpen = false; renderSns(); });
+    if ($('#snsBackToList')) $('#snsBackToList').addEventListener('click', function () { snsChatOpen = false; try { if (MSG_SEL.on) { MSG_SEL.on = false; MSG_SEL.ids = {}; msgSelSyncBar(); } } catch (eMB) { } renderSns(); });
     /* 📞 번호 가입·친구추가 · 👥 친구·전화번호부 · 🔒 영구 보존 (2026-12-15) */
     if ($('#snsFriendsBtn')) $('#snsFriendsBtn').addEventListener('click', function () { openFriendList(); });
     if ($('#snsFriendsClose')) $('#snsFriendsClose').addEventListener('click', function () { $('#sheetFriends').hidden = true; });
