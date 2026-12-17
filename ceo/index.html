@@ -12039,7 +12039,16 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   (function musicKeepAlive(){
     var ytMiss = 0, blockedN = 0, holdTalk = false, last = 0;
     function visible(){ try { return document.visibilityState !== 'hidden'; } catch (e){ return true; } }
-    function liveTalking(){ try { return !!V.connecting || !!(V.on && ASS.open); } catch (e){ return false; } }
+    function liveTalking(){
+      /* 실제 통화(비서 실시간 음성) 중에만 양보합니다 — 창을 닫았거나 세션이 끝났으면 바로 음악으로 돌아옵니다 */
+      try {
+        if (V.connecting) return true;
+        if (!ASS.open) return false;
+        if (V.on) return true;
+        var rt = (window.__ceoRT && window.__ceoRT()) || null;
+        return !!(rt && rt.on);
+      } catch (e){ return false; }
+    }
     function ytState(){ try { return (MUS.player && MUS.ytReady) ? MUS.player.getPlayerState() : -2; } catch (e){ return -2; } }
     function holdForTalk(){
       if (holdTalk) return;                     /* 통화 중 — 한 번만 멈춰 두고 ‘틀어 둔 상태’는 그대로 둡니다 */
