@@ -5502,9 +5502,11 @@ main,main section,.card,.sechd{max-width:100%;min-width:0}
   html.cpk .dock,.dock{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(52px,auto);gap:2px}
   .dock-it{min-height:50px}
   .vbottom{bottom:calc(126px + env(safe-area-inset-bottom))}
-  /* 비서 ON·세이지 칩은 부르기 바 *위* 한 줄에 나란히 — 서로·독과 겹치지 않게 */
-  .apow,.apow.off{left:calc(10px + env(safe-area-inset-left));bottom:calc(186px + env(safe-area-inset-bottom)) !important}
-  .sc-chip{bottom:calc(186px + env(safe-area-inset-bottom)) !important;right:10px}
+  /* 비서 ON·세이지 칩은 부르기 바 *위* 한 줄에 나란히 — 서로·독과 겹치지 않게 (독이 뜨는 본화면에서만) */
+  body.authed .apow,body.authed .apow.off{left:calc(10px + env(safe-area-inset-left));bottom:calc(186px + env(safe-area-inset-bottom)) !important}
+  body.authed .sc-chip{bottom:calc(186px + env(safe-area-inset-bottom)) !important;right:10px}
+  /* 잠금화면에서는 세이지 칩을 잠시 숨깁니다 — 설치 버튼을 가리지 않게(열면 다시 나옴) */
+  body:not(.authed) .sc-chip{display:none !important}
   .app{padding-bottom:calc(242px + env(safe-area-inset-bottom)) !important}
 }
 main img,main video,main canvas,main iframe{max-width:100%}
