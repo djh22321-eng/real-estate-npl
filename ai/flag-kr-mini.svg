@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" width="60" height="40" role="img" aria-label="대한민국 태극기">
+  <defs>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".05"/>
+    </linearGradient>
+    <clipPath id="card"><rect x="0.7" y="0.7" width="58.6" height="38.6" rx="4.2"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect x="0.7" y="0.7" width="58.6" height="38.6" rx="4.2" fill="#FFFFFF"/>
+    <!-- 태극 문양: 위 빨강 · 아래 파랑 (S 자 경계) -->
+    <g transform="translate(30 20)">
+      <circle r="9.6" fill="#CD2E3A"/>
+      <path d="M0 -9.6 a9.6 9.6 0 0 1 0 19.2 a4.8 4.8 0 0 1 0 -9.6 a4.8 4.8 0 0 0 0 -9.6 z" fill="#0047A0"/>
+      <circle r="9.6" fill="none" stroke="#0B2E5B" stroke-opacity=".16" stroke-width=".6"/>
+    </g>
+    <!-- 건곤감리: 검은 막대 3줄씩, 네 모서리에 45° -->
+    <g fill="#141414">
+      <!-- 좌상 건 ☰ -->
+      <g transform="translate(9.5 10.2) rotate(-56)">
+        <rect x="-6.4" y="-3.5" width="12.8" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="-0.78" width="12.8" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="1.95" width="12.8" height="1.55" rx=".5"/>
+      </g>
+      <!-- 우상 감 ☵ -->
+      <g transform="translate(50.5 10.2) rotate(56)">
+        <rect x="-6.4" y="-3.5" width="5.6" height="1.55" rx=".5"/><rect x="0.8" y="-3.5" width="5.6" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="-0.78" width="12.8" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="1.95" width="5.6" height="1.55" rx=".5"/><rect x="0.8" y="1.95" width="5.6" height="1.55" rx=".5"/>
+      </g>
+      <!-- 좌하 리 ☲ -->
+      <g transform="translate(9.5 29.8) rotate(56)">
+        <rect x="-6.4" y="-3.5" width="12.8" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="-0.78" width="5.6" height="1.55" rx=".5"/><rect x="0.8" y="-0.78" width="5.6" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="1.95" width="12.8" height="1.55" rx=".5"/>
+      </g>
+      <!-- 우하 곤 ☷ -->
+      <g transform="translate(50.5 29.8) rotate(-56)">
+        <rect x="-6.4" y="-3.5" width="5.6" height="1.55" rx=".5"/><rect x="0.8" y="-3.5" width="5.6" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="-0.78" width="5.6" height="1.55" rx=".5"/><rect x="0.8" y="-0.78" width="5.6" height="1.55" rx=".5"/>
+        <rect x="-6.4" y="1.95" width="5.6" height="1.55" rx=".5"/><rect x="0.8" y="1.95" width="5.6" height="1.55" rx=".5"/>
+      </g>
+    </g>
+    <rect x="0.7" y="0.7" width="58.6" height="38.6" rx="4.2" fill="url(#gloss)"/>
+    <rect x="0.7" y="0.7" width="58.6" height="38.6" rx="4.2" fill="none" stroke="#0B2E5B" stroke-opacity=".14" stroke-width="1"/>
+  </g>
+</svg>
