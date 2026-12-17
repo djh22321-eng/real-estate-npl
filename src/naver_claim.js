@@ -168,6 +168,17 @@
   /* ── 스마트스토어 버튼 옆에 「결제 확인」 자동 부착 ───────── */
   function bind() {
     injectCss();
+    /* 결제 창이 직접 부르는 버튼( data-nvclaim ) */
+    var hooks = document.querySelectorAll('[data-nvclaim]');
+    for (var h = 0; h < hooks.length; h++) {
+      var hk = hooks[h];
+      if (hk.__nvBound) continue;
+      hk.__nvBound = true;
+      hk.addEventListener('click', function (e) {
+        e.preventDefault();
+        open({ ref: this.getAttribute('data-nvref') || '' });
+      });
+    }
     var anchors = document.querySelectorAll('a[href*="smartstore.naver.com/llanomarket"]');
     for (var i = 0; i < anchors.length; i++) {
       var a = anchors[i];

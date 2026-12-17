@@ -1197,6 +1197,9 @@
           '<div class="x4-pay-note">카드·간편결제는 결제 링크로 안내합니다. 결제가 끝나면 담당자가 확인하고 정회원을 열어 드립니다.</div>' +
           '<div class="x4-pay-foot" style="margin-top:9px">이미 입금하셨나요? ' +
             '<button type="button" data-pay="check" style="border:0;background:transparent;color:#1D4ED8;font-family:inherit;font-size:12px;font-weight:900;text-decoration:underline;cursor:pointer;padding:0">접수번호로 정회원 열기 ›</button></div>' +
+          /* 2026-12-17 — 스마트스토어(라노라이프)에서 카드·네이버페이로 결제한 분: 주문번호만으로 바로 열기 */
+          '<div class="x4-pay-foot" style="margin-top:6px">스마트스토어에서 결제하셨나요? ' +
+            '<button type="button" data-nvclaim data-nvref="" style="border:0;background:transparent;color:#0B7A3B;font-family:inherit;font-size:12px;font-weight:900;text-decoration:underline;cursor:pointer;padding:0">주문번호로 결제 확인 ›</button></div>' +
         '</div>' +
 
         /* 이미 입금한 분 — 접수번호로 정회원 열기 */
