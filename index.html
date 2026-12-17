@@ -5992,7 +5992,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       area: '전용 29.55㎡ (8.9평)', built: '2023년 3월', floor: '2층 / 201호 (지상 5층·14세대)',
       households: '지상 5층 14세대 · 2023.3.13 사용승인 다세대(빌라) · 제2종일반주거지역 · 승강기 1대 · 주차 8대 · 4차 입찰보증금 20%',
       landShare: '대지권 21.0㎡ (6.4평)',
-      appraisal: 471000000, minBid: 241150000, market: 302970000, marketCount: 173,
+      appraisal: 471000000, minBid: 241150000, market: 302970000, marketCount: 173, depositRate: 20,
       fails: 3, failRate: 0.3, evict: 500,
       ladderRows: [
         { r: '1차', price: 471000000 },
@@ -9814,7 +9814,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<tr><th>면적 · 대지권</th><td>' + esc(p.area) + '<br><span class="mini">대지권 비율: ' + esc(p.landShare || '원문(등기부)에서 확인') + '</span></td></tr>' +
       '<tr><th>층 · 준공 · 세대수</th><td>' + esc(p.floor) + ' · ' + esc(p.built) + ' · ' + esc(p.households || '－') + '</td></tr>' +
       '<tr><th>매각기일 · 유찰</th><td>' + esc(p.bidDate) + ' · ' + (p.agency === 'onbid' ? '공매 ' + ((p.fails || 0) + 1) + '회차' + ((p.fails || 0) ? ' (' + p.fails + '회 유찰)' : '') : (p.fails || 0) + '회 유찰') + '</td></tr>' +
-      '<tr class="total"><th>입찰보증금 (최저가 ' + (isReauction(p) ? '20% · 재매각' : '10%') + ')</th><td class="num"><em>' + fmtWon(isReauction(p) ? Math.round(c.bid * 0.2) : c.deposit) + '</em></td></tr>' +
+      '<tr class="total"><th>입찰보증금 (최저가 ' + depositRateOf(p) + '%' + (isReauction(p) ? ' · 재매각' : '') + ')</th><td class="num"><em>' + fmtWon(depositOf(p, c)) + '</em></td></tr>' +
       '<tr><th>소재지</th><td>' + esc(p.addrRoad) + '<br><span class="mini">지번 ' + esc(p.addrJibun) + '</span></td></tr>' +
       '</table>';
   }
@@ -9908,7 +9908,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     return /재매각/.test((p.rightsShort || '') + ' ' + (p.rights || '') + ' ' + (p.special || []).join(' '));
   }
   /* 입찰보증금 비율 — 법원 경매 10%, 재매각(재매각 사건)은 20%입니다. 화면마다 다르게 보이지 않도록 한 곳에서 정합니다. */
-  function depositRateOf(p) { return isReauction(p) ? 20 : 10; }
+  function depositRateOf(p) { return (typeof p.depositRate === 'number') ? p.depositRate : (isReauction(p) ? 20 : 10); }
   function depositOf(p, c) { return Math.round((c && c.bid ? c.bid : p.minBid) * depositRateOf(p) / 100); }
   function riskVerdict(p) {
     var txt = (p.rightsShort || '') + ' ' + (p.rights || '') + ' ' + (p.special || []).join(' ') + ' ' + (p.tenantNote || '');
@@ -9959,7 +9959,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (assume > 0) out.push('떠안을 보증금 <b class="warn">' + wonShort(assume) + ' 인수</b>');
     else if (assume === 0) out.push('떠안을 빚·보증금 <b class="ok">없음</b>');
     else out.push('떠안을 빚·보증금 <b class="warn">원문 확인</b>');
-    var rate = isReauction(p) ? 20 : 10;
+    var rate = depositRateOf(p);
     out.push('입찰보증금 <b>' + wonShort(p.minBid * rate / 100) + '</b> (최저가 ' + rate + '%)');
     var cand = (p.special || []).filter(function (x) { return !(isReauction(p) && /재매각|보증금 20/.test(x)); });
     var s3 = cand[0] || p.point || '현장·중개소에서 실제 상태·호가 확인';
@@ -9981,7 +9981,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var ic = rv.lv === 'green' ? '🟢' : (rv.lv === 'red' ? '🔴' : '🟡');
     var head = (rv.lv === 'green' ? '없음' : '있음') + ' — ' + rv.label;
     var assume = (typeof p.assumeWon === 'number') ? p.assumeWon : null;
-    var rate = isReauction(p) ? 20 : 10;
+    var rate = depositRateOf(p);
     var dep = Math.round(p.minBid * rate / 100);
     var gap = Math.round(p.market - c.bid), pf = Math.round(c.profit);
     var assumeTxt = assume > 0 ? '<b class="warn">보증금 ' + wonShort(assume) + ' 원 인수</b>(내가 돌려줌)'
@@ -10051,7 +10051,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           '<div class="rp-kpi"><span>감정가</span><b>' + fmtWon(p.appraisal) + '</b></div>' +
           '<div class="rp-kpi"><span>이번 최저가</span><b class="red">' + fmtWon(p.minBid) + '</b></div>' +
           '<div class="rp-kpi"><span>시세 대비 할인</span><b class="red">-' + c.discount.toFixed(1) + '%</b></div>' +
-          '<div class="rp-kpi"><span>입찰보증금(' + (isReauction(p) ? '20%' : '10%') + ')</span><b>' + fmtWon(isReauction(p) ? Math.round(c.bid * 0.2) : c.deposit) + '</b></div>' +
+          '<div class="rp-kpi"><span>입찰보증금(' + depositRateOf(p) + '%)</span><b>' + fmtWon(depositOf(p, c)) + '</b></div>' +
         '</div></section>' +
 
       '<section class="rp-sec"><div class="rp-secnum">2</div><h3 class="rp-h">기일 및 유찰 내역<span>Schedule</span></h3>' +
