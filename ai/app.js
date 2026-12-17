@@ -8163,7 +8163,9 @@
           var st = pc.connectionState;
           em2.textContent = st === 'connected' ? '● 연결됨' : (st === 'failed' ? '✕ 연결 실패' : (st === 'disconnected' ? '⋯ 끊김' : '연결 중'));
         });
-        cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: others.length + 1 }));
+        /* 2026-12-17 (#77510) — '참가자 n명'은 방에 이름만 올라온 사람(수락 전·유령 접속)이 아니라
+           **실제로 연결된 사람** 수로 쀕니다(받지도 않았는데 '2명 연결'로 보이던 혼동 제거). */
+        cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: cnLivePeerCount() + 1 }));
         cnSyncPeers(others);
         (r.signals || []).forEach(cnOnSignal);
       });
@@ -8228,7 +8230,7 @@
       cnPost({ action: 'join', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name, g: NETCALL.g, l: NETCALL.lang }).then(function (r) {
         if (!r || !r.ok) { cnStatus('서버 연결 실패 · 줌 링크로 대체', true); return; }
         var others = r.peers || [];
-        cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: others.length + 1 }));
+        cnStatus(t1('🌍 서버 연결 · 참가자 {n}명', { n: cnLivePeerCount() + 1 }));
         cnSyncPeers(others);
         if (NETCALL.timer) clearInterval(NETCALL.timer);
         /* 300ms 로 자주 깨워 '지금 인원수에 맞는 간격'인지 매번 판단합니다 */
