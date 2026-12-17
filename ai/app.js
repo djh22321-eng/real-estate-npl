@@ -2549,80 +2549,8 @@
     vcStatus(V.muted ? '● 마이크 꺼짐' : '● 듣는 중', V.muted ? '잠시 멈췄습니다' : '말씀하세요', V.muted ? '다시 누르면 다시 듣습니다' : '끝나면 바로 답합니다');
   });
 
-  /* ══════════ ☎ 1초 로그인 · 서버 기억 (2026-12-14 ③) ══════════ */
-  var AUTH_LS = 'ai.auth.v1';
-  var AUTH = load(AUTH_LS, null);
-  function qlSay(msg, ok) {
-    var n = $('#qlState');
-    if (!n) return;
-    n.textContent = msg || '';
-    n.className = 'ql-state' + (ok ? ' ok' : '');
-  }
-  function qlFill() {
-    var p = S.profile || {};
-    if (p.birth) {
-      $('#profDate').value = p.birth.y + '-' + String(p.birth.m).padStart(2, '0') + '-' + String(p.birth.d).padStart(2, '0');
-      if (!p.birth.hourUnknown) $('#profTime').value = String(p.birth.h).padStart(2, '0') + ':' + String(p.birth.mi || 0).padStart(2, '0');
-      $('#profCal').value = p.birth.calendar === 'lunar' ? 'lunar' : 'solar';
-      $('#profGender').value = p.birth.gender || '남';
-    }
-    if (p.nick) $('#profNick').value = p.nick;
-    $('#memoCount').textContent = S.memo.length;
-  }
-  function oneKeyLoad(auto) {
-    var phone = ($('#qlPhone').value || (AUTH && AUTH.phone) || '');
-    var name = ($('#profNick').value || '').trim() || (AUTH && AUTH.name) || '';
-    if (!name) { if (!auto) toast('이름을 먼저 넣어 주세요.'); return; }
-    if (String(phone).replace(/[^0-9]/g, '').length < 10) { if (!auto) toast('휴대폰 번호를 넣어 주세요.'); return; }
-    qlSay('불러오는 중…');
-    apiFetch('/ai/user', { action: 'load', name: name, phone: phone }, 15000).then(function (d) {
-      if (d && d.ok && d.found) {
-        if (d.birth) S.profile.birth = d.birth;
-        if (Array.isArray(d.memo) && d.memo.length) S.memo = d.memo.slice(0, 30);
-        S.profile.nick = S.profile.nick || name;
-        save(LS.profile, S.profile); save(LS.memo, S.memo);
-        AUTH = { name: name, phone: phone };
-        save(AUTH_LS, AUTH);
-        qlFill();
-        qlSay('✅ ' + (d.phoneMask || '') + ' · 저장된 기억을 불러왔습니다', true);
-        toast('☎ ' + name + '님, 서버에 저장된 기억을 불러왔습니다');
-      } else if (d && d.ok && !d.found) {
-        qlSay('처음이시군요. [이 기기 정보를 서버에 저장]을 누르면 다음부터 1초에 불러옵니다.');
-      } else if (d) {
-        qlSay('⚠ ' + (d.message || '불러오지 못했습니다.'));
-      }
-    }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
-  }
-  function oneKeySave(silent) {
-    var phone = $('#qlPhone').value || (AUTH && AUTH.phone) || '';
-    var name = (($('#profNick').value || '').trim()) || (AUTH && AUTH.name) || '';
-    if (!name) { if (!silent) toast('이름을 넣어 주세요.'); return; }
-    if (String(phone).replace(/[^0-9]/g, '').length < 10) { if (!silent) toast('휴대폰 번호를 넣어 주세요.'); return; }
-    if (!silent) qlSay('저장하는 중…');
-    apiFetch('/ai/user', { action: 'save', name: name, phone: phone, birth: S.profile.birth, memo: S.memo }, 15000).then(function (d) {
-      if (d && d.ok) {
-        AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
-        try { localStorage.removeItem('ai.syncPending.v1'); } catch (e) {}
-        qlSay('✅ ' + (d.phoneMask || '') + ' · 서버에 저장했습니다', true);
-        if (!silent) toast('☎ 다른 기기에서도 번호만 넣으면 불러옵니다');
-      } else if (d && d.error === 'SAVE_FAILED') {
-        AUTH = { name: name, phone: phone }; save(AUTH_LS, AUTH);
-        try { localStorage.setItem('ai.syncPending.v1', JSON.stringify({ name: name, phone: phone })); } catch (e) {}
-        qlSay('⚠ 이 기기에는 저장됐습니다. 서버 저장 한도가 잠깐 찼습니다 — 한도가 돌아오면 앱을 열 때 자동으로 다시 저장합니다.', false);
-      } else if (d) {
-        qlSay('⚠ ' + (d.message || '저장하지 못했습니다.'));
-      }
-    }).catch(function () { qlSay('⚠ 연결이 잠시 끊겼습니다. 다시 눌러 주세요.'); });
-  }
-  var qlGoEl = $('#qlGo'); if (qlGoEl) qlGoEl.addEventListener('click', function () { oneKeyLoad(false); });
-  var qlSaveEl = $('#qlSave'); if (qlSaveEl) qlSaveEl.addEventListener('click', function () { oneKeySave(false); });
-  var qlPhoneEl = $('#qlPhone');
-  if (qlPhoneEl) {
-    qlPhoneEl.addEventListener('input', function () {
-      var v = this.value.replace(/[^0-9]/g, '').slice(0, 11);
-      this.value = v.length > 7 ? v.slice(0, 3) + '-' + v.slice(3, 7) + '-' + v.slice(7) : (v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v);
-    });
-  }
+  /* 2026-12-17 — ☎ 휴대폰 번호로 1초 불러오기(서버 기억)는 «내 정보» 창에서 뺐습니다.
+     (SNS 톡의 번호 가입·로그인이 이미 그 역할을 하고, 첫 화면 «라노 AI입니다» 팝업은 이 기기에만 저장합니다) */
 
   /* ── PWA 설치 ────────────────────────────────────────── */
   function isStandalone() {
@@ -2753,16 +2681,6 @@
   renderThread();
   if (S.thread.length && !S.chapters.length) saveCurrentChapter();
   else renderChapters();
-  /* 저장해 둔 번호가 있으면 서버 기억을 조용히 불러옵니다(1초 로그인) */
-  if (AUTH && AUTH.name && AUTH.phone) {
-    var qp = $('#qlPhone'); if (qp) qp.value = AUTH.phone;
-    setTimeout(function () { oneKeyLoad(true); }, 900);
-    /* 오늘 저장 한도로 밀린 서버 저장이 있으면 조용히 한 번 더 시도합니다 */
-    try {
-      var pend = localStorage.getItem('ai.syncPending.v1');
-      if (pend) setTimeout(function () { oneKeySave(true); }, 2600);
-    } catch (e) {}
-  }
   /* 첫 방문 팝업은 «이름도 없고·기록도 없고·한 번도 안 본» 기기에서만 한 번 */
   if (!S.profile.nick && !aiWelcomed() && !aiHasHistory()) setTimeout(function () {
     try { if ($('#sheetProfile') && !$('#sheetProfile').hidden) return; } catch (eW0) { }
@@ -6433,6 +6351,27 @@
       var sr = JSON.parse(localStorage.getItem(SNS_LS) || 'null');
       if (Array.isArray(sr) && sr.length) snsRooms = sr;
     } catch (e) {}
+    /* 2026-12-17 — 이 기기에 저장된 옛 «📈 투자·부동산 톡» 방은 «☕ 자유 소통방»으로 바꿉니다.
+       (코인·주식 이야기를 권하던 방 이름·첫 인사말을 없앱니다 · 대화 내용은 그대로 둡니다) */
+    try {
+      var hadDaily = snsRooms.some(function (r) { return r && String(r.id) === 'daily'; });
+      var changedInv = false;
+      snsRooms = snsRooms.filter(function (r) {
+        if (!r || String(r.id) !== 'invest') return true;
+        if (hadDaily) return false;                       /* 이미 자유 소통방이 있으면 옛 방은 감춥니다 */
+        r.id = 'daily'; r.title = t1('☕ 자유 소통방'); r.sub = t1('일상·정보를 편하게 나누는 방');
+        (r.msgs || []).forEach(function (m) {
+          if (!m) return;
+          if (String(m.who || '').indexOf('투자') >= 0 || /급등\s*코인|종목|주가|매수|매도|투자/.test(String(m.text || ''))) {
+            m.who = 'LLANO';
+            m.text = t1('오늘 하루 있었던 일, 궁금한 것 무엇이든 편하게 나눠 주세요 ☕');
+          }
+        });
+        changedInv = true;
+        return true;
+      });
+      if (changedInv) { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (eInv0) { } }
+    } catch (eInv) { }
     /* 2026-12-16 — 예전 시험용 '지도(위성) 카드' 메시지가 폰 캐시에 남아 왼쪽에 떠 있던 문제.
        서버(/ai/sns/messages)는 0건이므로 브라우저 캐시만 한 번 청소합니다. */
     try {
