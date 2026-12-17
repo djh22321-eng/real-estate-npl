@@ -95,7 +95,7 @@ def main():
                     pass
             n_friends = p.evaluate("()=>{try{return (JSON.parse(localStorage.getItem('llano.sns.members.v1')||'[]')).length}catch(e){return -1}}")
             note(n_friends == 0, f'[{name}] 새 브라우저 · 친구 0명 상태', 'friends=%s' % n_friends)
-            p.screenshot(path=f'{OUT}/{name}_00_base.png')
+            p.screenshot(path=f'{OUT}/{TAG}_{name}_00_base.png')
 
             # ── 1. [📹 화상·전화] 탭 → 대상자 선택 창
             p.click('#modeTabs button[data-mode="call"]')
@@ -107,7 +107,7 @@ def main():
             note(not callview, f'[{name}] ① 빈 회의실로 바로 들어가지 않음(#callView 숨김 유지)')
             head = p.evaluate("()=>{const e=document.querySelector('#callPick .cp2-head b');return e?e.textContent.trim():''}")
             note('누구에게' in head, f'[{name}] ① 창 제목이 "누구에게 걸까요?"', head)
-            p.screenshot(path=f'{OUT}/{name}_01_tab_picker.png')
+            p.screenshot(path=f'{OUT}/{TAG}_{name}_01_tab_picker.png')
 
             # ── 2. 친구 0명 빈 목록 버튼 3개
             for act, label in (('add', '＋ 친구 추가'), ('contacts', '📱 내 폰 연락처에서 가져오기'), ('pad', '☎ 번호 직접 눌러 걸기')):
@@ -115,7 +115,7 @@ def main():
                 note(b and b['vis'] and b['h'] >= 44, f'[{name}] ② 빈 목록에 [{label}] 버튼 보임(높이 %s)' % (b and b['h']), b)
             txt = p.evaluate("()=>document.querySelector('#callPick .cp2-body').innerText")
             note('＋' in txt and '연락처' in txt, f'[{name}] ② 안내 문구만 남은 옛 화면 아님', txt.replace('\n', ' | ')[:150])
-            p.screenshot(path=f'{OUT}/{name}_02_empty_actions.png')
+            p.screenshot(path=f'{OUT}/{TAG}_{name}_02_empty_actions.png')
 
             # ── 3. [＋ 친구 추가] → 시트 → 실제 추가 → 3색 통화 버튼 창
             p.click('#callPick [data-cpact="add"]')
@@ -123,7 +123,7 @@ def main():
             sheet = p.evaluate("()=>{const e=document.querySelector('#sheetSnsPhone');return !!(e&&!e.hidden)}")
             friend_pane = p.evaluate("()=>{const e=document.querySelector('#phPaneFriend');return !!(e&&!e.hidden)}")
             note(sheet and friend_pane, f'[{name}] ② [＋ 친구 추가] → 친구 번호 추가 시트가 바로 열림')
-            p.screenshot(path=f'{OUT}/{name}_03_add_sheet.png')
+            p.screenshot(path=f'{OUT}/{TAG}_{name}_03_add_sheet.png')
             p.fill('#snsFriendName', '검수친구')
             p.fill('#snsFriendPhone', '010-9999-8888')
             p.click('#snsFriendBtn')
@@ -134,7 +134,7 @@ def main():
             for what, label in (('voice', '🎙️ 음성통화'), ('video', '📹 화상통화')):
                 b = box(p, '#cp2Choose [data-choose="%s"]' % what)
                 note(b and b['vis'] and b['h'] >= 44, f'[{name}] ② [{label}] 버튼 보임', b)
-            p.screenshot(path=f'{OUT}/{name}_04_added_choose.png')
+            p.screenshot(path=f'{OUT}/{TAG}_{name}_04_added_choose.png')
 
             # ── 4. 음성통화 눌러 실제 통화 화면 진입 + 화면 속 [누구에게 걸까요?]
             if name == 'mo':
@@ -145,13 +145,13 @@ def main():
                 note(incall, f'[{name}] ② 음성통화 → 통화 화면 진입', dirfx)
                 who = box(p, '#btnCallWhom')
                 note(who and who['vis'], f'[{name}] ④ 혼자 들어온 통화 화면에 [📞 누구에게 걸까요?] 보임', who)
-                p.screenshot(path=f'{OUT}/{name}_05_incall_whom.png')
+                p.screenshot(path=f'{OUT}/{TAG}_{name}_05_incall_whom.png')
                 if who and who['vis']:
                     p.click('#btnCallWhom')
                     p.wait_for_timeout(1000)
                     pk = box(p, '#callPick')
                     note(pk and pk['vis'], f'[{name}] ④ [누구에게 걸까요?] → 대상자 선택 창 열림', pk)
-                    p.screenshot(path=f'{OUT}/{name}_06_incall_whom_picker.png')
+                    p.screenshot(path=f'{OUT}/{TAG}_{name}_06_incall_whom_picker.png')
                     p.click('#cp2X')
                     p.wait_for_timeout(400)
                 # 통화 종료
@@ -183,7 +183,7 @@ def main():
             note(dial and dial['vis'], f'[{name}] ③ 번호 입력 → 일반전화 바로 걸기 보임', dial)
             note(addnum and addnum['vis'], f'[{name}] ③ 번호 입력 → [이 번호로 친구 추가] 보임', addnum)
             note(invnum and invnum['vis'], f'[{name}] ③ 번호 입력 → [이 번호로 초대 링크] 보임', invnum)
-            p.screenshot(path=f'{OUT}/{name}_07_number_actions.png')
+            p.screenshot(path=f'{OUT}/{TAG}_{name}_07_number_actions.png')
             p.click('#cp2X')
             p.wait_for_timeout(400)
 
