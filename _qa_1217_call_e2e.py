@@ -128,8 +128,9 @@ with sync_playwright() as pw:
         args=['--no-sandbox', '--disable-dev-shm-usage',
               '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
               '--autoplay-policy=no-user-gesture-required'])
-    ca = br.new_context(viewport={'width': 1180, 'height': 820}, permissions=['camera', 'microphone'])
-    cb = br.new_context(viewport={'width': 1180, 'height': 820}, permissions=['camera', 'microphone'])
+    W, H = ((390, 844) if os.environ.get('QAMOBILE') == '1' else (1180, 820))
+    ca = br.new_context(viewport={'width': W, 'height': H}, permissions=['camera', 'microphone'])
+    cb = br.new_context(viewport={'width': W, 'height': H}, permissions=['camera', 'microphone'])
     ca.add_init_script(boot_js(ACC_A))
     cb.add_init_script(boot_js(ACC_B))
     pa = ca.new_page(); pb = cb.new_page()
@@ -151,6 +152,12 @@ with sync_playwright() as pw:
 
     # ── 통화 걸기 (📞 전화 / 📹 화상) ──
     pid = ACC_B['id']
+    if os.environ.get('QAMOBILE') == '1':
+        try:
+            pa.click('#btnMenu', timeout=5000)
+            pa.wait_for_timeout(700)
+        except Exception as e:
+            print('메뉴 열기 실패:', str(e)[:120])
     pa.click('#btnTopCall2' if VIDEO else '#btnTopVoice2', timeout=8000)
     pa.wait_for_timeout(1200)
     pa.click('#cp2Body [data-open="%s"]' % pid, timeout=8000)
@@ -170,7 +177,7 @@ with sync_playwright() as pw:
             ringing = True
         if a.get('badge') and '연결됨' in a['badge'] or (a.get('badge') and 'Connected' in a['badge']):
             flipped.append(round(time.time() - T0, 1))
-    pa.screenshot(path=f'{OUT}/{TAG}_1_A_ringing.png')
+    (pa.screenshot(path=f'{OUT}/{"mo_" if os.environ.get("QAMOBILE")=="1" else ""}{TAG}_1_A_ringing.png'))
     pb.screenshot(path=f'{OUT}/{TAG}_1_B_ringing.png')
 
     # ── 시나리오 2: B 받기 ──
