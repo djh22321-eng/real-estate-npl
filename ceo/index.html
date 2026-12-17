@@ -11912,7 +11912,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     var au = mAudio();
     if (au){
       au.volume = MUS.vol;
-      au.addEventListener('playing', function (){ MUS.on = true; MUS.playAfter = 0; msState('playing'); paintMusic(); msPosition(); });
+      au.addEventListener('playing', function (){ MUS.on = true; MUS.playAfter = 0; MUS.reconnectAt = 0; msState('playing'); paintMusic(); msPosition(); });
       au.addEventListener('timeupdate', function (){ if (!au.paused) msPosition(); });
       au.addEventListener('pause', function (){
         if (MUS.kind === 'radio' || MUS.kind === 'local'){ MUS.on = false; paintMusic(); }
@@ -12064,15 +12064,21 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       }
       /* ── 라디오·내장 음원 ── */
       var a = mAudio(); if (!a) return;
+      var now = Date.now();
+      function reconnect(){
+        MUS.playAfter = 0; MUS.reconnectAt = now;
+        try { radioPlay(c); } catch (e){}
+      }
       if (MUS.kind === 'radio'){
-        if (a.error || a.ended || !a.currentSrc){ MUS.playAfter = 0; try { radioPlay(c); } catch (e){} return; }
+        if (MUS.reconnectAt && now - MUS.reconnectAt < 6000) return;    /* 재접속 중 — 끝날 때까지 기다립니다 */
+        if (a.error || a.ended){ reconnect(); return; }
         if (!a.paused && !a.ended){ MUS.playAfter = 0; return; }          /* 이미 나오는 중 */
-        /* 🎵 2026-12-17 — play() 가 데이터를 못 받아 2.5초 넘게 멈춰 있으면 스트림을 새로 연결합니다 */
-        if (MUS.playAfter && Date.now() - MUS.playAfter > 2500){ MUS.playAfter = 0; try { radioPlay(c); } catch (e){} return; }
-        MUS.playAfter = MUS.playAfter || Date.now();
+        /* 🎵 2026-12-17 — play() 가 데이터를 못 받아 2.5초 넘게 멈춰 있으면 스트림을 한 번만 새로 연결합니다 */
+        if (MUS.playAfter && now - MUS.playAfter > 2500){ reconnect(); return; }
+        MUS.playAfter = MUS.playAfter || now;
         wakeQuiet();
         var pr = a.play();
-        if (pr && pr.catch) pr.catch(function(){ MUS.playAfter = 0; try { radioPlay(c); } catch (e){} });
+        if (pr && pr.catch) pr.catch(function(){ MUS.playAfter = 0; reconnect(); });
         return;
       }
       if (!a.paused && !a.ended && !a.error){ MUS.playAfter = 0; return; }  /* 이미 나오는 중 */
