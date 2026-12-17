@@ -3635,19 +3635,19 @@ body[data-sns-theme="dark"] .sns-msg.picked .sb{outline-color:#10b981}
 
 /* ══════════════════════════════════════════════════════════════════════
    2026-12-18 — 상단 헤더 로고 = 설치 배너 원본 그대로(나뭇잎 원형 L + LLANO + Global Open Talk)
-     · 4배 해상도 · 검정 바탕 완전 투명 · 비율 1150:324 를 찌그러뜨리지 않습니다.
+     · 4배 해상도 · 검정 바탕 완전 투명 · 비율 791:216 을 찌그러뜨리지 않습니다.
      · 밝은 바탕 = 딥골드 부제(logo-header-lockup) / 어두운 바탕 = 앰버 부제(logo-header-lockup-dark)
    ══════════════════════════════════════════════════════════════════════ */
 .topbar .top-brand .tb-banner{
-  display:block!important;height:54px!important;width:auto!important;max-height:none!important;
-  aspect-ratio:1150/324;object-fit:contain!important;flex:0 0 auto;
+  display:block!important;height:46px!important;width:auto!important;max-height:none!important;
+  aspect-ratio:791/216;object-fit:contain!important;flex:0 0 auto;
   filter:drop-shadow(0 1px 2px rgba(4,40,28,.14));
 }
 @media (min-width:561px){
-  .topbar .top-brand .tb-banner{height:58px!important}
+  .topbar .top-brand .tb-banner{height:50px!important}
 }
 @media (max-width:380px){
-  .topbar .top-brand .tb-banner{height:48px!important}
+  .topbar .top-brand .tb-banner{height:42px!important}
 }
 /* 어두운 바탕에서는 앰버 부제가 들어간 밤 전용 로고로 바꿉니다 */
 .topbar .top-brand .tb-banner-dark{display:none!important}
@@ -3722,3 +3722,124 @@ body[data-theme="dark"] .topbar .top-brand .tb-flag{
 .pay-note{margin:0 0 10px;font-size:11.8px;font-weight:600;line-height:1.55;color:#4b6157}
 body[data-sns-theme="dark"] .pay-m{background:#122c25;border-color:rgba(255,255,255,.2)}
 body[data-sns-theme="dark"] .pay-m b{color:#e2f5ec}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-18 대표님 지시 — 「로고 라인을 선명한 구역으로」
+   · 뒤쪽 배경 사진(초원·하늘)이 상단 바를 비쳐 로고가 흐릿해 보이던 것을 고칩니다.
+   · 상단 로고 라인 = 완전 불투명 흰 바 + 1px 구분선 + 얇은 그림자(모바일·PC 공통)
+   · 그 위에서 나뭇잎 L + LLANO + Global Open Talk + 태극기가 100% 또렷합니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar{
+  background:#ffffff!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom:1px solid rgba(9,60,45,.16)!important;
+  box-shadow:0 2px 8px -6px rgba(6,40,30,.35)!important;
+}
+/* 테마별 반투명 바를 모두 불투명으로 덮습니다(사진 배경 테마 포함) */
+body[data-theme="meadow"] .topbar,
+body[data-theme="sky"] .topbar,
+body[data-theme="white"] .topbar,
+body[data-theme="bloom"] .topbar,
+body[data-theme="prairie"] .topbar,
+body[data-theme="vivid"] .topbar{
+  background:#ffffff!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom-color:rgba(9,60,45,.16)!important;
+}
+body[data-theme="dark"] .topbar{
+  background:#0b1a16!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom-color:rgba(255,255,255,.18)!important;
+  box-shadow:0 2px 10px -6px rgba(0,0,0,.75)!important;
+}
+/* 로고 그림자 제거 — 흰 구역 위에서는 그림자가 오히려 번져 보입니다(테마 규칙보다 세게) */
+body[data-theme] .topbar .top-brand .tb-banner{filter:none!important}
+body[data-theme="dark"] .topbar .top-brand .tb-banner{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))!important}
+/* 로고 크기 — 대표님 정정 지시: 과하지 않게 컴팩트하게(선명도는 흰 구역으로 유지) */
+.topbar .top-brand .tb-banner{height:46px!important}
+@media (min-width:561px){ .topbar .top-brand .tb-banner{height:50px!important} }
+@media (max-width:380px){ .topbar .top-brand .tb-banner{height:42px!important} }
+/* 상단 왼쪽 ☰ · 오른쪽 아이콘도 흰 바 위에서 또렷하게 */
+.topbar .icon-btn.menu-btn,.topbar #btnMore.icon-btn{box-shadow:0 1px 2px rgba(9,60,45,.10)!important}
+body[data-theme="dark"] .topbar .icon-btn.menu-btn,body[data-theme="dark"] .topbar #btnMore.icon-btn{box-shadow:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-18 대표님 지시 — 「왼쪽 메뉴(서랍·PC 레일) 맨 위 로고도 선명 구역으로」
+   · 메뉴 배경(대초원 사진 테마 등)이 비쳐 로고가 흐려지지 않도록
+     맨 위 로고 줄을 불투명 흰 구역 + 1px 구분선 + 얇은 그림자로 고정합니다.
+   · 스크롤해도 로고 줄은 위에 붙어 있습니다(sticky).
+   ══════════════════════════════════════════════════════════════════════════ */
+.rail .rail-top{
+  position:sticky;top:0;z-index:6;
+  margin:-22px -18px 0;
+  padding:16px 18px 13px;
+  background:linear-gradient(180deg,#ffffff 0%,#ffffff 74%,#f2faf6 100%)!important;
+  border-bottom:1px solid rgba(9,60,45,.16);
+  box-shadow:0 2px 8px -6px rgba(6,40,30,.30);
+}
+body[data-rail-theme="dark"] .rail .rail-top{
+  background:#0b1a16!important;
+  border-bottom-color:rgba(255,255,255,.20);
+  box-shadow:0 2px 10px -6px rgba(0,0,0,.75);
+}
+/* 배경 사진 테마(대초원)에서도 로고 줄만은 순백 — 사진이 비치지 않습니다 */
+body[data-rail-theme="prairie"] .rail .rail-top,
+body[data-rail-theme="meadow"] .rail .rail-top,
+body[data-rail-theme="sky"] .rail .rail-top,
+body[data-rail-theme="white"] .rail .rail-top,
+body[data-rail-theme="bloom"] .rail .rail-top{
+  background:linear-gradient(180deg,#ffffff 0%,#ffffff 74%,#f2faf6 100%)!important;
+  border-bottom-color:rgba(9,60,45,.16);
+}
+/* 로고 — 흰 구역 위에서 더 크고 또렷하게 */
+.rail .brand .brand-word{height:24px!important}
+@media (min-width:561px){ .rail .brand .brand-word{height:26px!important} }
+.rail .brand .brand-mark{box-shadow:0 4px 10px -6px rgba(6,40,30,.55)}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-18 대표님 정정 지시 — 「상단 로고는 과하지 않게」 + 탭 줄은 깔끔하게
+   · 로고 줄과 같은 흰 구역으로 상태 칩 줄·탭 줄을 맞추고, 높이만 살짝 줄입니다.
+     (누르는 높이 26~34px 은 그대로 손가락에 편한 범위입니다)
+   ══════════════════════════════════════════════════════════════════════════ */
+body[data-theme] .snd-bar,
+.snd-bar{
+  background:#ffffff!important;
+  border-bottom:1px solid rgba(9,60,45,.12)!important;
+  padding:4px 10px 3px!important;
+}
+.snd-pill,.snd-push{height:26px!important;font-size:11px!important;padding:0 9px!important}
+body[data-theme] .mode-tabs,
+.mode-tabs{
+  background:#ffffff!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:6px 10px!important;gap:6px!important;
+  border-bottom:1px solid rgba(9,60,45,.14)!important;
+}
+.mode-tabs button{height:34px!important;font-size:12.5px!important}
+body[data-theme="dark"] .snd-bar,
+body[data-theme="dark"] .mode-tabs{
+  background:#0b1a16!important;
+  border-bottom-color:rgba(255,255,255,.16)!important;
+}
+body[data-theme="dark"] .snd-pill{background:#122c25!important;color:#d6f5e7!important;border-color:rgba(255,255,255,.18)!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-18 대표님 지시 — 「상단 헤더 밸런스」
+   · ☰ 는 왼쪽 끝, 로고 묶음(로고 + 태극기)은 '화면(대화 영역) 정중앙',
+     세로는 위·아래 여백이 정확히 같은 위치(50% - 50%)에 놓이도록 잡습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar{position:relative}
+.topbar .top-brand{
+  position:absolute!important;left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  margin:0!important;padding:0!important;height:auto!important;
+  align-items:center!important;justify-content:center!important;
+}
+@media (max-width:899px){ .topbar{min-height:66px} }
+@media (min-width:900px){ .topbar{min-height:76px} }
+/* 왼쪽 ☰ 는 세로 가운데 정렬 그대로, 오른쪽은 비워 둡니다 */
+.topbar .icon-btn.menu-btn{margin-right:auto;margin-left:0!important}
+
+/* 태극기는 로고 전체 세로 가운데가 아니라 «LLANO 워드마크»와 같은 높이에 — 눈으로 균형이 맞습니다 */
+.topbar .top-brand .tb-flag{align-self:flex-start!important;margin-top:8px!important}
+@media (max-width:380px){ .topbar .top-brand .tb-flag{margin-top:7px!important} }
