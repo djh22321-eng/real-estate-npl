@@ -1279,6 +1279,23 @@
     }).finally(function () { clearTimeout(timer); });
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🪪 2026-12-18 — 화면이 서버에 보내는 계정 구분값(uid).
+       · 음성 생성(/ai/tts)·이용권 지급은 이 uid 로 서버의 일일·월 한도와
+         계정 차단이 그 계정에만 정확히 적용됩니다(다른 계정으로 빠져나가지 않게).
+       · 지갈 화면(LLANO_CREDIT.uid)과 똑같은 값을 먼저 쓰고, 없으면 저장소에서 읽습니다.
+     ══════════════════════════════════════════════════════════════════ */
+  function loUid() {
+    try { if (window.LLANO_CREDIT && typeof window.LLANO_CREDIT.uid === 'function') return window.LLANO_CREDIT.uid() || ''; } catch (e0) { }
+    try {
+      var a = JSON.parse(localStorage.getItem('llano.sns.acct.v1') || 'null');
+      if (a && a.id) return String(a.id).toLowerCase().replace(/[^a-z0-9._:-]/g, '').slice(0, 64);
+    } catch (e1) { }
+    var u = '';
+    try { u = localStorage.getItem('llano.one.uid.v1') || ''; } catch (e2) { u = ''; }
+    return /^[a-z0-9][a-z0-9._:-]{5,63}$/.test(u) ? u : '';
+  }
+
   /* ── 메시지 보내기 ─────────────────────────────────────── */
   /* ══════════════════════════════════════════════════════════════════
      🌍 2026-12-15 (#69662) — 앱에서 고른 나라를 서버에 함께 보냅니다.
@@ -1691,7 +1708,7 @@
     var curTtsLang = (window.LLANO18 && window.LLANO18.lang) || 'ko';
     fetch(API + '/ai/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, voice: voice, speed: 1.0, lang: curTtsLang })
+      body: JSON.stringify({ text: text, voice: voice, speed: 1.0, lang: curTtsLang, uid: loUid() })
     }).then(function (r) {
       if (!r.ok) throw new Error('음성 합성에 실패했습니다. (' + r.status + ')');
       return r.blob();
@@ -3068,10 +3085,13 @@
     /* ═══ 2026-12-17 — 원클릭 구매 · 원클릭 사용 · 결제 수단(카드·휴대폰·네이버페이) ═══
        · 쿠폰 번호를 몰라도 상품을 한 번 누르면 결제 수단이 나오고, 공식몰 결제로 바로 이어집니다.
        · 결제는 네이버 스마트스토어(라노마켓)에서 카드·휴대폰 소액결제·네이버페이로 처리됩니다. */
+    /* 2026-12-18 — 스마트스토어(라노라이프) 3종 상품 페이지에 1:1 로 바로 연결합니다.
+       · 30회 13958272392 · 월 패스 13958275935 · 100회 13958279591 (스토어 판매상태는 건드리지 않습니다) */
     var CR_STORE = 'https://smartstore.naver.com/llanomarket';
     var CR_SKU = {
-      ticket30: { name: crTr('AI 이용권 30회'), price: '3,900원', code: crTr('이용권 30회') },
-      pass9900: { name: crTr('월 9,900원 무제한 토탈 패스'), price: '9,900원/월', code: crTr('월 9,900원 무제한 패스') }
+      ticket30: { name: crTr('AI 이용권 30회'), price: '4,900원', code: crTr('이용권 30회'), url: CR_STORE + '/products/13958272392' },
+      pass9900: { name: crTr('월 9,900원 무제한 토탈 패스'), price: '9,900원/월', code: crTr('월 9,900원 무제한 패스'), url: CR_STORE + '/products/13958275935' },
+      ticket100: { name: crTr('AI 이용권 100회'), price: '12,900원', code: crTr('이용권 100회'), url: CR_STORE + '/products/13958279591' }
     };
     var CR_PAY = { sku: 'ticket30' };
     function openPaySheet(sku) {
@@ -3085,15 +3105,17 @@
     function payGo(method) {
       var it = CR_SKU[CR_PAY.sku] || CR_SKU.ticket30;
       var label = method === 'phone' ? crTr('휴대폰 결제') : (method === 'naver' ? crTr('네이버페이·간편결제') : crTr('카드 결제'));
-      try { window.open(CR_STORE, '_blank', 'noopener'); } catch (e0) { }
+      /* 선택한 이용권의 스마트스토어 상품 페이지를 바로 엽니다(엉뚱한 상품으로 가지 않게). */
+      try { window.open(it.url || CR_STORE, '_blank', 'noopener'); } catch (e0) { }
       if ($('#sheetPay')) $('#sheetPay').hidden = true;
       openCreditSheet();
       var more = $('#crMore'); if (more) more.open = true;
-      crMsg('🛒 ' + label + crTr('로 결제를 진행해 주세요 — 결제를 마치면 이용권 코드가 발급됩니다. 받은 코드를 아래 칸에 넣으면 바로 적용됩니다.'), '');
+      crMsg('🛒 ' + label + crTr('로 결제를 진행해 주세요 — 결제를 마치면 이용권 코드가 네이버 톡톡으로 발송됩니다. 받은 코드를 아래 칸에 넣으면 바로 적용됩니다.'), '');
       var c = $('#crCode'); if (c) { try { c.focus({ preventScroll: true }); } catch (e1) { } }
       toast('🛒 ' + it.name + ' · ' + label + crTr(' 결제 화면을 열었습니다'));
     }
     if ($('#crBuyTicket')) $('#crBuyTicket').addEventListener('click', function () { openPaySheet('ticket30'); });
+    if ($('#crBuy100')) $('#crBuy100').addEventListener('click', function () { openPaySheet('ticket100'); });
     if ($('#crBuyPass')) $('#crBuyPass').addEventListener('click', function () { openPaySheet('pass9900'); });
     if ($('#payClose')) $('#payClose').addEventListener('click', function () { $('#sheetPay').hidden = true; openCreditSheet(); });
     if ($('#sheetPay')) $('#sheetPay').addEventListener('click', function (e) { if (e.target === $('#sheetPay')) { $('#sheetPay').hidden = true; } });
@@ -7618,7 +7640,7 @@
       toast('🔊 음성으로 읽어드리는 중...');
       fetch(API + '/ai/tts', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: txt, voice: 'coral', speed: 1.0 })
+        body: JSON.stringify({ text: txt, voice: 'coral', speed: 1.0, uid: loUid() })
       }).then(function (r) {
         if (!r.ok) throw new Error('tts_err');
         return r.blob();

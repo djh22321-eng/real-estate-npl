@@ -923,12 +923,18 @@
     <div class="cr-buy" id="crBuyList">
       <button type="button" class="cr-buy-card" id="crBuyTicket" data-sku="ticket30">
         <span class="cr-buy-ic" aria-hidden="true">🎟️</span>
-        <span class="cr-buy-tx"><b>AI 이용권 30회</b><em>3,900원 · 누르면 바로 결제</em></span>
+        <span class="cr-buy-tx"><b>AI 이용권 30회</b><em>4,900원 · 누르면 바로 결제</em></span>
         <span class="cr-buy-go" aria-hidden="true">구매 ›</span>
       </button>
       <button type="button" class="cr-buy-card pass" id="crBuyPass" data-sku="pass9900">
         <span class="cr-buy-ic" aria-hidden="true">👑</span>
         <span class="cr-buy-tx"><b>월 9,900원 무제한 토탈 패스</b><em>AI · 공공조회 · 번역 무제한</em></span>
+        <span class="cr-buy-go" aria-hidden="true">구매 ›</span>
+      </button>
+      <!-- 2026-12-18 — 100회 이용권(12,900원) 추가 · 각 상품은 스마트스토어(라노라이프)의 해당 상품 페이지로 바로 연결 -->
+      <button type="button" class="cr-buy-card" id="crBuy100" data-sku="ticket100">
+        <span class="cr-buy-ic" aria-hidden="true">🎫</span>
+        <span class="cr-buy-tx"><b>AI 이용권 100회</b><em>12,900원 · 30회보다 1회당 저렴</em></span>
         <span class="cr-buy-go" aria-hidden="true">구매 ›</span>
       </button>
     </div>
@@ -957,7 +963,7 @@
 <div class="sheet" id="sheetPay" hidden role="dialog" aria-modal="true" aria-label="결제 수단 선택">
   <div class="sheet-card" style="max-width:min(440px,100%)">
     <h2><span data-no-i18n>💳</span> 결제 수단 선택</h2>
-    <p class="sheet-sub" id="paySub">AI 이용권 30회 · 3,900원</p>
+    <p class="sheet-sub" id="paySub">AI 이용권 30회 · 4,900원</p>
     <div class="pay-methods">
       <button type="button" class="pay-m" data-pay="card"><span aria-hidden="true">💳</span><b>카드 결제</b><em>신용 · 체크카드</em></button>
       <button type="button" class="pay-m" data-pay="phone"><span aria-hidden="true">📱</span><b>휴대폰 결제</b><em>통신요금에 합산</em></button>
@@ -1161,7 +1167,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261217useronly" defer></script>
+<script src="/ai/app.js?v=20261218price" defer></script>
 <script src="/ai/music.js?v=4" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══
