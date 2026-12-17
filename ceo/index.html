@@ -11421,6 +11421,24 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     set('stop', function(){ musStop(); });
     set('previoustrack', function(){ musStep(-1); });
     set('nexttrack', function(){ musStep(1); });
+    /* 🎵 2026-12-17 — 잠금화면·차량에서 막대를 끌어 이동해도 그 자리에서 이어집니다 */
+    set('seekto', function (d){
+      try {
+        var a = mAudio(); if (!a || !d || typeof d.seekTime !== 'number') return;
+        if (isFinite(a.duration) && a.duration > 0) a.currentTime = Math.min(a.duration, Math.max(0, d.seekTime));
+      } catch (e){}
+    });
+    set('seekbackward', function (){ try { var a = mAudio(); if (a) a.currentTime = Math.max(0, a.currentTime - 10); } catch (e){} });
+    set('seekforward', function (){ try { var a = mAudio(); if (a) a.currentTime = a.currentTime + 10; } catch (e){} });
+  }
+  /* 🎵 2026-12-17 — 잠금화면·차량 미디어 카드의 진행 막대(내장 음원·라디오) */
+  function msPosition(){
+    try {
+      if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+      var a = mAudio(); if (!a || !isFinite(a.duration) || a.duration <= 0) return;
+      navigator.mediaSession.setPositionState({ duration: a.duration, playbackRate: a.playbackRate || 1,
+        position: Math.min(a.duration, Math.max(0, a.currentTime || 0)) });
+    } catch (e){}
   }
 
   /* ── 유튜브 (영상은 커버 뒤에 숨기고 소리만) ── */
@@ -11681,6 +11699,11 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     MUS_PEND = false;
     MUS_WANT.want = true; MUS.reviveN = 0; clearTimeout(MUS.reviveT);
     wakeQuiet();   /* 🎵 마이크를 잡고 있으면 즉시 놓아 줍니다 */
+    /* 🎵 2026-12-17 — 관제실 음악이 나오면 세이지 상황실의 자체 BGM 은 양보합니다(두 곡이 겹치지 않게) */
+    try {
+      var sr = window.SAGE_ROOM && window.SAGE_ROOM.info ? window.SAGE_ROOM.info() : null;
+      if (sr && sr.sound && sr.sound.on) window.SAGE_ROOM.sound(false);
+    } catch (e){}
     MUS.ch = c.key; MUS.idx = idx || 0; MUS.fails = 0; MUS.radioTries = 0;
     saveMusicState();
     if (c.kind === 'radio') radioPlay(c);
@@ -11887,7 +11910,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     var au = mAudio();
     if (au){
       au.volume = MUS.vol;
-      au.addEventListener('playing', function (){ MUS.on = true; msState('playing'); paintMusic(); });
+      au.addEventListener('playing', function (){ MUS.on = true; msState('playing'); paintMusic(); msPosition(); });
+      au.addEventListener('timeupdate', function (){ if (!au.paused) msPosition(); });
       au.addEventListener('pause', function (){
         if (MUS.kind === 'radio' || MUS.kind === 'local'){ MUS.on = false; paintMusic(); }
       });
@@ -11993,6 +12017,68 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         navigator.mediaSession.setActionHandler('seekforward', function(){ try { var a = mAudio(); if (a) a.currentTime = a.currentTime + 10; } catch (e){} });
       }
     } catch (e){}
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     🎵 2026-12-17 — 「다른 화면이 떠져도 음악은 계속」 지킴이 (대표님 지시)
+       “상황실 음악, 다른 화면이 떠져도 계속 음악이 나오게.”
+     · 위성·유튜브 TV, 자료함, 3D 조직도, 모달, 다른 탭, 다른 앱 — 무엇이 위에 떠도
+       대표님이 직접 ⏻(끄기)를 누르기 전에는 소리가 멈춰 있으면 1.2초 안에 스스로 되살립니다.
+     · 실제 통화(실시간 대화) 중에만 잠깐 소리를 줄이고, 통화가 끝나면 그 자리에서 이어서 재생합니다.
+     · 브라우저가 자동재생을 막았으면(터치 없음) 다시 ‘대기’로 두고, 다음 터치·복귀에서 바로 켭니다.
+     · 유튜브가 8초 넘게 소리를 못 내면 다음 곡 → 라디오로 넘겨 ‘소리는 반드시’ 나게 합니다.
+     ══════════════════════════════════════════════════════════════════════════ */
+  (function musicKeepAlive(){
+    var ytMiss = 0, blockedN = 0, holdTalk = false, last = 0;
+    function visible(){ try { return document.visibilityState !== 'hidden'; } catch (e){ return true; } }
+    function liveTalking(){ try { return !!(V.on || V.connecting); } catch (e){ return false; } }
+    function ytState(){ try { return (MUS.player && MUS.ytReady) ? MUS.player.getPlayerState() : -2; } catch (e){ return -2; } }
+    function holdForTalk(){
+      if (holdTalk) return;                     /* 통화 중 — 한 번만 멈춰 두고 ‘틀어 둔 상태’는 그대로 둡니다 */
+      holdTalk = true; ytMiss = 0; blockedN = 0;
+      if (MUS.kind === 'yt'){ try { if (MUS.player && MUS.ytReady) MUS.player.pauseVideo(); } catch (e){} }
+      else { var a = mAudio(); if (a && !a.paused){ try { a.pause(); } catch (e){} } }
+      MUS.on = false; paintMusic();
+    }
+    function revive(){
+      if (!MUS_WANT.want || MUS.internalPause) return;
+      var c = CH[MUS.ch]; if (!c) return;
+      /* ── 유튜브 ── */
+      if (MUS.kind === 'yt'){
+        var st = ytState();
+        if (st === 1 || st === 3){ ytMiss = 0; return; }   /* 재생·버퍼링 중이면 그대로 */
+        wakeQuiet();                                       /* 호출어 마이크가 잡고 있으면 먼저 놓아 줍니다 */
+        if (MUS.player && MUS.ytReady){
+          try { MUS.player.playVideo(); } catch (e){}
+          ytMiss++;
+          if (ytMiss >= 8){ ytMiss = 0; ytFailed(); }       /* 8초 넘게 무음 — 다음 곡·라디오로 넘겨 소리를 냅니다 */
+        } else { try { ytPlay(c, MUS.idx); } catch (e){} }
+        return;
+      }
+      /* ── 라디오·내장 음원 ── */
+      var a = mAudio(); if (!a) return;
+      if (MUS.kind === 'radio' && (a.error || a.ended || !a.currentSrc)){ try { radioPlay(c); } catch (e){} return; }
+      if (!a.paused && !a.ended && !a.error) return;        /* 이미 나오는 중 */
+      wakeQuiet();
+      var p = a.play();
+      if (p && p.catch) p.catch(function(){
+        blockedN++;
+        if (blockedN >= 2){ blockedN = 0; MUS_WANT.want = false; MUS_PEND = true; paintMusic(); }  /* 터치 대기로 */
+      });
+    }
+    function tick(){
+      if (!visible()) return;                  /* 화면이 가려진 동안은 건드리지 않습니다 — 돌아오면 wake() 가 켭니다 */
+      if (liveTalking()){ holdForTalk(); return; }
+      if (holdTalk){ holdTalk = false; blockedN = 0; ytMiss = 0; }   /* 통화 끝 — 아래에서 바로 이어서 재생 */
+      if (!MUS_WANT.want) return;
+      var now = Date.now(); if (now - last < 900) return; last = now;
+      revive();
+    }
+    setInterval(tick, 1200);
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'visible'){ blockedN = 0; ytMiss = 0; holdTalk = false; }
+    });
+    try { window.__ceoMusicKeepAlive = { tick: tick, revive: revive }; } catch (e){}
   })();
 
   /* 진단·검수용 (화면에는 나오지 않음) — 말로 시킨 문장이 어느 채널로 가는지 확인할 때 씁니다 */
@@ -23452,10 +23538,10 @@ var BP = (function(){
 <!-- 🏛️ 2026-12-14 제5섹터 — 10년 사옥 적립 트래커 · 재무 게이트 · 아드님 승계 권한 코드 (회장님 지시) -->
 <script src="./empire_sector.js?v=5" defer></script>
 <!-- 2026-12-14 🧠 세이지 실시간 작동·보안 상황실 — 미래 본사 데이터센터 영상 + 3중 방어/딥러닝 실시간 HUD -->
-<script src="./sage_ops_room.js?v=3" defer></script>
+<script src="./sage_ops_room.js?v=4" defer></script>
 <script src="./invest_desk.js?v=25" defer></script>
 <script src="./llano_pickle.js?v=22" defer></script>
-<script src="./sat_tv.js?v=8" defer></script>
+<script src="./sat_tv.js?v=9" defer></script>
 <script src="./assist_power.js?v=3" defer></script>
 <script>
 /* 2026-12-13 대표님 제보 — “자연아 부르기”를 누르면 세이지 상황실로 넘어가 버림.

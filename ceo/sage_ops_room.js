@@ -512,8 +512,15 @@
     }, 40);
   }
 
-  /* 다른 음악(라디오·음원)이 이미 나오고 있으면 자동 재생은 삼킵니다 — 두 곡이 겹치지 않게 */
+  /* 다른 음악(라디오·음원·유튜브)이 이미 나오고 있으면 자동 재생은 삼킵니다 — 두 곡이 겹치지 않게
+     · 2026-12-17 관제실 음악(노래·라디오·내장 음원 무엇이든)이 나오는 중이면 세이지 BGM 은 양보합니다 */
   function radioOn() {
+    try {
+      if (window.__ceoMusic && window.__ceoMusic.state) {
+        var s = window.__ceoMusic.state() || {};
+        if (s.on) return true;
+      }
+    } catch (e) {}
     try {
       var a = document.getElementById('mAudio');
       return !!(a && a.getAttribute('src') && !a.paused && a.currentTime > 0);

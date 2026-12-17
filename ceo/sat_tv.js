@@ -95,9 +95,6 @@
   function renderMsg() {
     if (!msgEl) return;
     var parts = [];
-    if (musicPaused) parts.push({ t: '🎵 배경음악을 잠시 멈췄습니다.', b: '음악 다시 켜기', fn: function () {
-      musicToggle(); musicPaused = false; renderMsg(); paintMusicBtn();
-    } });
     try {
       if (window.__ceoAssistPower && window.__ceoAssistPower.isOn && window.__ceoAssistPower.isOn()) {
         parts.push({ t: '🎙️ 비서가 켜져 있어 TV 소리에 반응할 수 있습니다.', b: '🔇 비서 OFF', fn: function () {
@@ -123,7 +120,9 @@
     var st = musicState();
     musicBtn.classList.toggle('on', st === 'on');
     musicBtn.classList.toggle('off', st === 'off');
+    /* 🎵 2026-12-17 — TV 를 열어도 음악은 계속 나오므로, 버튼은 ‘끄기/켜기’ 한 번으로 동작합니다 */
     musicBtn.textContent = st === 'on' ? '🎵 음악 끄기' : (st === 'unknown' ? '🎵 음악' : '🎵 음악 켜기');
+    musicBtn.title = st === 'on' ? '배경음악 끄기 — TV 를 봐도 음악은 계속 나옵니다' : '배경음악 켜기 — TV 위에 음악이 함께 나옵니다';
   }
 
   /* ── 화면 만들기 ────────────────────────────────────────────── */
@@ -323,9 +322,14 @@
       document.body.classList.add('sattv-on');
       tv.hidden = false;
       open = true;
-      /* 배경음악·라디오가 켜져 있으면 한 번 멈춰 소리가 겹치지 않게 합니다 */
-      if (musicState() === 'on') { if (musicToggle()) musicPaused = true; }
+      /* 🎵 2026-12-17 대표님 지시 — TV·유튜브 화면을 열어도 배경음악·라디오는 그대로 이어집니다.
+         소리를 끄고 싶을 때는 아래 🎵 버튼을 직접 누릅니다(한 번 더 누르면 다시 켜집니다). */
+      musicPaused = false;
       paintMusicBtn();
+      /* 대표님이 ‘왜 안 들리지’ 헷갈리지 않게 — 음악은 TV 위에서도 계속 나간다고 한 줄로 알려 줍니다 */
+      try {
+        if (musicState() === 'on' && window.__ceoToast) window.__ceoToast('🎵 음악은 TV 위에서도 계속 나옵니다 · 끄려면 🎵 버튼', false);
+      } catch (e) {}
       /* 폰에서는 화면 아래 고정 바(하단 독)에 영상이 가리지 않게 TV 판을 위로 맞춰 줍니다 */
       if (window.innerWidth <= 900) {
         setTimeout(function () {
