@@ -418,7 +418,7 @@
     });
     threadEl.appendChild(grid);
 
-    var note = el('p', 'hero-note', t1('라노 AI는 계산값(사주 엔진·실거래·실시간 시세)만 근거로 답합니다. 수치는 서버 계산값이며 투자 권유가 아닙니다.'));
+    var note = el('p', 'hero-note', t1('라노 AI는 계산값(사주 엔진·실거래·공시지가)만 근거로 답합니다. 수치는 서버 계산값이며 참고용입니다.'));
     threadEl.appendChild(note);
   }
 
@@ -3189,7 +3189,7 @@
         langPrefix: '🌐 27개국 언어 · ',
         footLinks: ['라노', '명운사주', '라노마켓', '🏛️ 본사'],
         footSub: '24시간 · LLANO 글로벌 AI SNS',
-        disclaimer: '라노 AI는 실수할 수 있습니다 · 투자 정보는 권유가 아닙니다',
+        disclaimer: '라노 AI는 실수할 수 있습니다 · 중요한 결정은 한 번 더 확인해 주세요',
         tools: {
           search: ['AI 통합 검색', 'ChatGPT처럼 일목요연 정리'],
           callsns: ['줌 화상회의 · 전화 · SNS', '멀티 화상·음성·문자방'],
@@ -3214,13 +3214,13 @@
         remoteWait: 'When a friend clicks the link, their video appears here',
         remoteBtn: '🔗 Send Invite Link to Friends',
         camOn: 'Camera ON', micOn: 'Mic ON', camSwitch: 'Switch Cam', callEnd: 'End Call',
-        aiPh: 'Ask LLANO anything (Fortune, Real Estate, Crypto, Call, Shop...)',
-        chips: ["Today's Fortune", 'Crypto Recommendation', 'Real Estate Audit', 'Generate Image'],
+        aiPh: 'Ask LLANO anything (Fortune, Real Estate, Call, Shop...)',
+        chips: ["Today's Fortune", 'Real Estate Audit', 'Generate Image', 'Call a friend'],
         passTag: 'Free+Sub',
         langPrefix: '🌐 27 Languages · ',
         footLinks: ['LLANO', 'Myeongun', 'Market', '🏛️ HQ'],
         footSub: '24/7 · LLANO Global AI SNS',
-        disclaimer: 'LLANO can make mistakes · Not financial advice',
+        disclaimer: 'LLANO can make mistakes · Please double-check important details',
         tools: {
           search: ['AI Unified Search', 'Organized answers like ChatGPT'],
           callsns: ['Zoom Video · Call · SNS', 'Multi-video, voice & chat room'],
@@ -3251,7 +3251,7 @@
         langPrefix: '🌐 27言語 · ',
         footLinks: ['LLANO', '明雲四柱', 'マーケット', '🏛️ 本社'],
         footSub: '24時間 · LLANO グローバル AI SNS',
-        disclaimer: 'LLANOは誤る場合があります · 投資助言ではありません',
+        disclaimer: 'LLANOは誤る場合があります · 大事なことは一度ご確認ください',
         tools: {
           search: ['AI統合検索', 'ChatGPTのように整理'],
           callsns: ['Zoom会議 · 通話 · SNS', 'マルチビデオ・音声・チャット'],
@@ -3282,7 +3282,7 @@
         langPrefix: '🌐 27国语言 · ',
         footLinks: ['LLANO', '明云八字', '拉诺商城', '🏛️ 总部'],
         footSub: '24小时 · LLANO 全球 AI SNS',
-        disclaimer: 'LLANO可能会出错 · 不构成投资建议',
+        disclaimer: 'LLANO可能会出错 · 重要决定请再确认一次',
         tools: {
           search: ['AI 综合搜索', '像ChatGPT一样条理清晰'],
           callsns: ['Zoom会议 · 通话 · SNS', '多人视频、语音与聊天室'],
@@ -3363,8 +3363,8 @@
       /* 언어 버튼 표시 */
       var _lcc = locManual() ? (locManualCC(code) || '') : '';
       if ($('#langToggle')) {
-        $('#langToggle').textContent = '🌐 ' + t1('27개국 언어') + ' · ' + info.name +
-          (_lcc ? (' · ' + ccFlag(_lcc) + ' ' + _lcc) : ' · Auto') + ' ▾';
+        /* 2026-12-17 — 지금 쓰는 언어만 간단히 (🌐 한국어 ▾). 접속 국가·자동 선택은 앱이 알아서 합니다. */
+        $('#langToggle').textContent = '🌐 ' + info.name + ' ▼';
       }
       try { var _selC = $('#locCountry'); if (_selC) _selC.value = _lcc; } catch (e) {}
       $$('#langBar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === code); });
