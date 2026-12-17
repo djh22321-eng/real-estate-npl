@@ -823,6 +823,7 @@
       })
       .catch(function (e) {
         btn.disabled = false;
+        if (e && e.status === 401) { P.fup401 = true; paintFup(); return; }
         btn.textContent = '⚠︎ ' + (e.status === 404 ? '서버 미배포' : shortErr(e));
         setTimeout(function () { btn.textContent = blocked ? '🚫 즉시 차단' : '🔓 차단 해제'; }, 2600);
       });
