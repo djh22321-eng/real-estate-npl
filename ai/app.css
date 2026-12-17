@@ -3843,3 +3843,12 @@ body[data-theme="dark"] .snd-pill{background:#122c25!important;color:#d6f5e7!imp
 /* 태극기는 로고 전체 세로 가운데가 아니라 «LLANO 워드마크»와 같은 높이에 — 눈으로 균형이 맞습니다 */
 .topbar .top-brand .tb-flag{align-self:flex-start!important;margin-top:8px!important}
 @media (max-width:380px){ .topbar .top-brand .tb-flag{margin-top:7px!important} }
+
+/* 2026-12-18 — 메뉴 로고 구역 높이를 상단 로고 줄과 똑같이(모바일 66 · PC 76) 맞춰
+   두 구역의 구분선이 한 줄로 이어지게 합니다(디자이너식 정렬). */
+.rail .rail-top{
+  height:76px!important;padding:0 18px!important;
+  display:flex;align-items:center;justify-content:space-between;
+  box-sizing:border-box;
+}
+@media (max-width:899px){ .rail .rail-top{height:66px!important} }
