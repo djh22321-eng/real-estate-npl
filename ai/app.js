@@ -1346,9 +1346,12 @@
   function apiFetch(path, body, timeout) {
     var ctl = new AbortController();
     var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, timeout || 95000);
+    var __h = { 'Content-Type': 'application/json' };
+    /* 2026-12-17 — 🔐 통합 관리자 세션: 서버가 flagship 등급(한도·이용권 없음)으로 답합니다. */
+    try { var __t = sessionStorage.getItem('llano_admin_tok') || ''; if (__t) __h['X-Admin-Token'] = __t; } catch (e0) { }
     return fetch(API + path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: __h,
       body: JSON.stringify(body || {}),
       signal: ctl.signal
     }).then(function (r) {
@@ -3183,6 +3186,34 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(crTr('복사했어요')); }).catch(function () {});
     });
     window.LLANO_CREDIT = { open: openCreditSheet, load: crLoad, uid: crUid, paint: crPaint, pass: openPassSheet };
+
+    /* ═══ 2026-12-17 — 🔐 통합 관리자(관제실·다른 사이트와 같은 세션) ═══
+       · 관리자 모드에서는 서버(/ai/chat)가 flagship 등급으로 답해 횟수·이용권 한도가 없습니다.
+       · 지갑 화면도 «무제한»으로 보여 드리고, 관리자 표시는 이 탭에만 둡니다(창 닫으면 끝). */
+    window.LLANO_ONE_ADMIN = false;
+    window.LLANO_ADMIN_ON = function () {
+      window.LLANO_ONE_ADMIN = true;
+      /* 지갑 화면을 «무제한»으로 — 서버에서 지갑을 다시 읽어 와도 관리자 표시가 유지되게 몇 번 더 그립니다. */
+      function paintAdminWallet() {
+        try {
+          crPaint({
+            ok: true, unlimited: true, credits: 0, plan: 'owner', planLabel: '👑 관리자 · 무제한',
+            free: { ai: 0, gov: 0, web: 0 }, limit: { ai: 10, gov: 3, web: 3 },
+            left: { ai: -1, gov: -1, web: -1 },
+            foot: '관리자 모드 — AI·공공조회·검색을 이용권·한도 없이 씁니다.'
+          });
+        } catch (e) { }
+        try { if ($('#menuAdminBtn')) { $('#menuAdminBtn').textContent = '👑 관리자 모드 (켜짐)'; } } catch (e2) { }
+      }
+      paintAdminWallet();
+      setTimeout(paintAdminWallet, 700);
+      setTimeout(paintAdminWallet, 1800);
+    };
+    window.LLANO_ADMIN_OFF = function () {
+      window.LLANO_ONE_ADMIN = false;
+      try { if ($('#menuAdminBtn')) { $('#menuAdminBtn').textContent = '👑 관리자 모드'; } } catch (e) { }
+      try { crLoad(); } catch (e2) { }
+    };
     setTimeout(crLoad, 2500);
 
     $$('#moreMenu button').forEach(function (b) {

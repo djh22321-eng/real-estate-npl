@@ -19241,6 +19241,21 @@ img,video,iframe,canvas{max-width:100%}
     ssDel(SS_AUTH); ssDel(SS_TOK); ssDel(SS_PIN);
   }
 
+  /* ── 2026-12-17 — 🔐 통합 관리자(관제실·다른 사이트와 같은 세션) ──────────
+     · 다른 사이트에서 ?sso=1회용 코드로 들어오면 llano-admin 스니펫이 서버에서
+       토큰을 받아 이 함수를 부릅니다. PIN 은 주소창에 실리지 않습니다. */
+  try {
+    window.LLANO_ADMIN_ON = function (tok) {
+      openAdminSession(tok, '');
+      try { renderSlot(); paintStrips(); } catch (e) { }
+      try { document.dispatchEvent(new CustomEvent('llano:auth', { detail: { admin: true, token: true } })); } catch (e2) { }
+    };
+    window.LLANO_ADMIN_OFF = function () {
+      try { clearAdminSession(); } catch (e) { }
+      try { renderSlot(); paintStrips(); } catch (e2) { }
+    };
+  } catch (e0) { /* 무시 */ }
+
   /* 무단 관리자 접속 시도 — 서버(/ceo/security-alerts)에 남깁니다. 화면 동작은 막지 않습니다. */
   var ALERT_SENT = {};
   function reportIntrusion(kind, extra) {
@@ -24709,5 +24724,168 @@ body[data-auth="member"] .tb2-join,body[data-auth="admin"] .tb2-join{display:non
   window.stdWrapTables = wrap;
 })();
 </script>
+<!-- ═══ 🔐 LLANO 통합 관리자 (2026-12-17) ═════════════════════════════════════
+     · 관제실(CEO)에서 「관리자로 열기」를 누르면 이 사이트가 ?sso=<1회용 코드>로 열립니다.
+       코드는 60초 안에 한 번만 쓸 수 있고, 여기서 바로 토큰으로 바꾼 뒤 주소창에서 지웁니다.
+     · PIN 은 주소창·코드·저장소 어디에도 평문으로 남기지 않습니다.
+     · 토큰은 sessionStorage(창을 닫으면 사라짐)에만 두고, 새로 열 때마다 서버에 살아 있는지 물어봅니다.
+     · 관리자 모드가 열리면 화면 아래 «👑 관리자 모드» 배지가 뜨고, 누르면 세션을 닫습니다.
+     · 사이트별 동작은 window.LLANO_ADMIN_ON(token) / LLANO_ADMIN_OFF() 가 맡습니다. -->
+<script>
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var K_TOK = 'llano_admin_tok';          /* 세션 토큰(sessionStorage) */
+  var K_FLAG = 'llano_admin_auth_v1';     /* 이 창이 관리자임을 표시 */
+  var SITE = 'analyzer';
+  var TAG = 'llano-admin-shot-v1';
+  function sg(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function ss(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* 무시 */ } }
+  function sd(k) { try { sessionStorage.removeItem(k); } catch (e) { /* 무시 */ } }
+
+  function req(path, opt) {
+    opt = opt || {};
+    var h = { 'Content-Type': 'application/json' };
+    var t = sg(K_TOK);
+    if (t) h['X-Admin-Token'] = t;
+    if (opt.headers) for (var k in opt.headers) h[k] = opt.headers[k];
+    return fetch(API + path, {
+      method: opt.method || 'GET', headers: h,
+      body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { j.__status = r.status; return j; });
+    });
+  }
+
+  /* ── 배지 ─────────────────────────────────────────── */
+  var badge = null;
+  function paint() {
+    if (badge) return;
+    try {
+      /* 2026-12-17 — 화면 오른쪽 가장자리 «가운데»에 👑 하나만 붙입니다.
+         (아래쪽은 사이트마다 음성·장바구니·토스트 단추가 있어 겹칩니다.)
+         누르면 «관리자 모드 · 나가기» 카드가 열립니다. */
+      badge = D.createElement('div');
+      badge.id = TAG;
+      badge.setAttribute('role', 'status');
+      badge.style.cssText = [
+        'position:fixed', 'right:0', 'top:50%', 'transform:translateY(-50%)',
+        'z-index:2147483000', 'display:flex', 'align-items:center', 'justify-content:center',
+        'width:30px', 'min-height:52px', 'padding:0',
+        'border-radius:10px 0 0 10px', 'cursor:pointer',
+        'background:linear-gradient(135deg,#1B1206,#3A2A10)', 'color:#FFE9AE',
+        'border:1px solid rgba(255,215,120,.55)', 'border-right:0',
+        'box-shadow:0 8px 22px rgba(0,0,0,.26)',
+        'font:700 15px/1 system-ui,-apple-system,"Malgun Gothic",sans-serif',
+        'user-select:none'
+      ].join(';');
+      badge.innerHTML = '<span aria-hidden="true" style="transform:rotate(0deg)">👑</span>';
+      badge.title = '관리자 모드 — 누르면 세션을 닫는 카드가 열립니다.';
+      D.body.appendChild(badge);
+      badge.onclick = toggleCard;
+    } catch (e) { /* 무시 */ }
+  }
+  /* ── 오른쪽 👑 을 누르면 열리는 작은 카드 ── */
+  var card = null;
+  function closeCard() { try { if (card && card.parentNode) card.parentNode.removeChild(card); } catch (e) { } card = null; }
+  function toggleCard() {
+    if (card) { closeCard(); return; }
+    try {
+      card = D.createElement('div');
+      card.id = TAG + '-card';
+      card.style.cssText = [
+        'position:fixed', 'right:12px', 'top:50%', 'transform:translateY(-50%)',
+        'z-index:2147483001', 'min-width:186px', 'padding:12px 12px 10px',
+        'border-radius:14px', 'background:#FFFDF6', 'color:#2A2013',
+        'border:1px solid rgba(180,140,60,.45)', 'box-shadow:0 18px 44px rgba(0,0,0,.32)',
+        'font:600 13px/1.45 system-ui,-apple-system,"Malgun Gothic",sans-serif'
+      ].join(';');
+      card.innerHTML = '<div style="display:flex;align-items:center;gap:7px;font-weight:900;font-size:13.5px"><span aria-hidden="true">👑</span>관리자 모드</div>' +
+        '<div style="margin:5px 0 9px;font-weight:500;font-size:11.5px;color:#6B5B3E;line-height:1.45">이 창은 통합 관리자 세션으로 열려 있습니다. 이 창을 닫으면 함께 끝납니다.</div>' +
+        '<button type="button" id="' + TAG + '-out" style="all:unset;display:block;width:100%;text-align:center;cursor:pointer;padding:8px 10px;border-radius:10px;background:#1B1206;color:#FFE9AE;font:800 12.5px/1.3 system-ui,sans-serif">관리자 모드 나가기</button>';
+      D.body.appendChild(card);
+      var b = D.getElementById(TAG + '-out');
+      if (b) b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); closeCard(); logout(); };
+    } catch (e) { /* 무시 */ }
+  }
+
+  function unpaint() { try { closeCard(); } catch (e0) { } try { if (badge && badge.parentNode) badge.parentNode.removeChild(badge); } catch (e) { } badge = null; }
+
+  /* ── 세션 열기/닫기 ───────────────────────────────── */
+  function on(tok, info) {
+    if (!tok) return false;
+    ss(K_TOK, String(tok)); ss(K_FLAG, '1');
+    paint();
+    try { if (typeof W.LLANO_ADMIN_ON === 'function') W.LLANO_ADMIN_ON(String(tok), info || {}); } catch (e) { }
+    try { D.dispatchEvent(new CustomEvent('llano:admin', { detail: { on: true, token: true } })); } catch (e2) { }
+    return true;
+  }
+  function offLocal() {
+    sd(K_TOK); sd(K_FLAG); unpaint();
+    try { if (typeof W.LLANO_ADMIN_OFF === 'function') W.LLANO_ADMIN_OFF(); } catch (e) { }
+    try { D.dispatchEvent(new CustomEvent('llano:admin', { detail: { on: false } })); } catch (e2) { }
+  }
+  function logout() {
+    var t = sg(K_TOK);
+    if (t) { req('/ceo/session', { method: 'DELETE', headers: { 'X-Admin-Token': t } }).catch(function () { }); }
+    /* 사이트가 따로 든 관리자 표시도 함께 지웁니다 */
+    try { if (typeof W.LLANO_ADMIN_EXTRA_OFF === 'function') W.LLANO_ADMIN_EXTRA_OFF(); } catch (e) { }
+    offLocal();
+  }
+
+  /* ── PIN 로그인(각 사이트 로그인 창에서 부릅니다) ── */
+  function loginPin(pin) {
+    var p = String(pin == null ? '' : pin).trim();
+    if (!p) return Promise.resolve({ ok: false, reason: 'empty' });
+    return req('/ceo/session', { method: 'POST', body: { pin: p, site: SITE } }).then(function (d) {
+      if (d && d.ok && d.token) { on(d.token, d); return { ok: true }; }
+      return { ok: false, reason: (d && (d.error || d.__status)) || 'fail', message: (d && d.message) || '관리자 PIN이 맞지 않습니다.' };
+    }).catch(function () { return { ok: false, reason: 'net' }; });
+  }
+
+  /* ── 주소창의 ?sso=… / #sso=… 받기 ─────────────────── */
+  function takeSso() {
+    var q = '', h = '';
+    try { q = new URLSearchParams(location.search).get('sso') || ''; } catch (e) { q = ''; }
+    if (!q) { var m = /(?:^#|&)sso=([A-Za-z0-9]{16,64})/.exec(location.hash || ''); if (m) h = m[1]; }
+    var code = q || h;
+    if (!code || !/^[a-z0-9]{16,64}$/i.test(code)) return false;
+    /* 주소창에서 즉시 지웁니다(코드가 기록·스크린샷에 남지 않게) */
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete('sso');
+      var hh = (u.hash || '').replace(/(^#|&)sso=[^&]*/, function (a, lead) { return lead === '#' ? '#' : ''; });
+      if (hh === '#') hh = '';
+      history.replaceState(null, '', u.pathname + (u.search || '') + hh);
+    } catch (e3) { /* 무시 */ }
+    req('/ceo/sso/exchange', { method: 'POST', body: { code: code } }).then(function (d) {
+      if (d && d.ok && d.token) { on(d.token, d); return; }
+      try { console.warn('[LLANO] 이동 코드가 만료되었거나 이미 사용되었습니다.'); } catch (e) { }
+    }).catch(function () { });
+    return true;
+  }
+
+  /* ── 새로 열 때: 이미 연 세션이 살아 있는지 서버에 확인 ── */
+  function boot() {
+    if (takeSso()) return;
+    var t = sg(K_TOK);
+    if (!t) return;
+    req('/ceo/session?token=' + encodeURIComponent(t)).then(function (d) {
+      if (d && d.ok) on(t, d); else offLocal();
+    }).catch(function () { /* 네트워크가 없으면 열지 않습니다(닫힌 채 유지) */ offLocal(); });
+  }
+
+  W.LLANO_ADMIN = {
+    api: req, token: function () { return sg(K_TOK); },
+    isAdmin: function () { return !!sg(K_TOK) && sg(K_FLAG) === '1'; },
+    loginPin: loginPin, logout: logout, on: on, off: offLocal,
+    site: SITE
+  };
+
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
 </body>
 </html>

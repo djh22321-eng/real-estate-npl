@@ -6940,7 +6940,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     <div class="card vp-hero">
       <div class="vp-top">
         <span class="vp-cr">👑</span>
-        <div class="vp-tx"><b>임동호 대표 · 관리자 무제한</b><span id="vipAdmNote">관리자로 열면 세 사이트 모두 횟수·시간 제한이 없습니다</span></div>
+        <div class="vp-tx"><b>임동호 대표 · 관리자 무제한</b><span id="vipAdmNote">관리자로 열면 여섯 사이트 모두 횟수·시간 제한이 없습니다</span></div>
         <button class="btn xs" type="button" data-act="vipAdminCheck">연동 확인</button>
       </div>
       <div class="vp-sites" id="vipSites">
@@ -6954,16 +6954,31 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
           <span class="vp-ic">🔮</span>
           <span><span class="vp-nm">명운사주</span><span class="vp-sub">myeongunsaju.com · 관리자 로그인(같은 PIN)</span></span>
           <span class="vp-badge wait" data-vbadge="saju">확인 중…</span>
-          <a class="vp-more" href="https://myeongunsaju.com/" target="_blank" rel="noopener">열기 ↗</a>
+          <a class="vp-more" href="https://myeongunsaju.com/" target="_blank" rel="noopener" data-lmx-admin="saju">관리자로 열기 ↗</a>
         </div>
         <div class="bl-s">
           <span class="vp-ic">🛒</span>
           <span><span class="vp-nm">라노마켓</span><span class="vp-sub">llanomarket.com · 관리자 화면</span></span>
           <span class="vp-badge wait" data-vbadge="shop">확인 중…</span>
-          <a class="vp-more" href="https://llanomarket.com/#admin" target="_blank" rel="noopener">열기 ↗</a>
+          <a class="vp-more" href="https://llanomarket.com/" target="_blank" rel="noopener" data-lmx-admin="shop">관리자로 열기 ↗</a>
+        </div>
+        <div class="bl-s">
+          <span class="vp-ic">🌙</span>
+          <span><span class="vp-nm">달결</span><span class="vp-sub">dalkyeol.com · 관리자로 열기(무제한 점검)</span></span>
+          <a class="vp-more" href="https://dalkyeol.com/" target="_blank" rel="noopener" data-lmx-admin="dalkyeol">관리자로 열기 ↗</a>
+        </div>
+        <div class="bl-s">
+          <span class="vp-ic">📱</span>
+          <span><span class="vp-nm">라노 앱</span><span class="vp-sub">llanoone.com/ai · 관리자로 열기(이용권·한도 없이)</span></span>
+          <a class="vp-more" href="https://llanoone.com/ai/" target="_blank" rel="noopener" data-lmx-admin="ai">관리자로 열기 ↗</a>
+        </div>
+        <div class="bl-s">
+          <span class="vp-ic">🌐</span>
+          <span><span class="vp-nm">파트너 보조도구</span><span class="vp-sub">atomy-control.pages.dev · 관리자로 열기(잠금 해제)</span></span>
+          <a class="vp-more" href="https://atomy-control.pages.dev/" target="_blank" rel="noopener" data-lmx-admin="atomy">관리자로 열기 ↗</a>
         </div>
       </div>
-      <p class="vp-tip">관제실에서 <b>PIN을 한 번</b> 넣으면, <b>관리자로 열기</b>가 그 PIN으로 서버 토큰을 받아 라노·명운사주·라노마켓을 관리자로 열어 줍니다(창을 닫을 때까지 유지). 주소창에는 <b>?admin=1</b> 같은 우회 값이 남지 않습니다.</p>
+      <p class="vp-tip">관제실에서 <b>PIN을 한 번</b> 넣으면, <b>관리자로 열기</b>가 <b>60초짜리 1회용 코드</b>를 받아 여섯 사이트(라노 부동산·명운사주·달결·라노마켓·라노 앱·파트너 보조도구)를 관리자로 열어 줍니다(창을 닫을 때까지 유지). PIN·토큰이 <b>주소창에 남지 않습니다</b>.</p>
     </div>
 
     <div class="card vp-form">
@@ -7398,10 +7413,17 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   }
   /* ── '관리자로 열기' — 관제실이 한 번 받은 PIN으로 서버 토큰을 받아 그 사이트를 관리자로 엽니다.
         토큰 발급(/ceo/session)이 아직 없는 서버면 예전처럼 그냥 열고, 사이트가 PIN을 묻습니다. ── */
+  /* 2026-12-17 — 여섯 사이트를 같은 관리자 세션으로 엽니다.
+     · 예전에는 주소 뒤에 &#35;admin_tok=<토큰>을 붙여 넘겼습니다(토큰이 주소창·방문기록에 남음).
+     · 지금은 /ceo/sso/code 로 **60초 1회용 코드**를 받아 ?sso=<코드>로 넘기고,
+       그 사이트가 곧바로 토큰으로 바꿔 주소창에서 지웁니다. */
   var ADMIN_URLS = {
-    llano: 'https://llano.co.kr/#admin',
-    saju: 'https://myeongunsaju.com/saju/#admin',
-    shop: 'https://llanomarket.com/#admin'
+    llano: 'https://llano.co.kr/',
+    saju: 'https://myeongunsaju.com/saju/',
+    shop: 'https://llanomarket.com/',
+    dalkyeol: 'https://dalkyeol.com/',
+    ai: 'https://llanoone.com/ai/',
+    atomy: 'https://atomy-control.pages.dev/'
   };
   /* 어드민 세션 토큰 — 관제실 PIN으로 한 번 받아 두고, 창을 닫을 때까지(만료 24시간) 다시 씁니다. */
   var TOKKEY = 'ceo.tok.v1';
@@ -7421,13 +7443,30 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     try { pin = String(sessionStorage.getItem('ceo.pin.v1') || ''); } catch (e0) { pin = ''; }
     var win = null;
     try { win = window.open('', '_blank'); } catch (e1) { win = null; }
+    function plain() {
+      try { if (win && !win.closed) win.location.href = url; else window.open(url, '_blank'); } catch (e3) { window.open(url, '_blank'); }
+    }
     function go(t) {
-      var u = t ? (url + '&admin_tok=' + encodeURIComponent(t)) : url;
-      try { if (win && !win.closed) win.location.href = u; else window.open(u, '_blank'); } catch (e2) { window.open(u, '_blank'); }
+      if (!t) { plain(); return; }
+      fetch(API + '/ceo/sso/code', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': t },
+        body: JSON.stringify({ site: site, to: url }), cache: 'no-store'
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) {
+          if (d && d.ok && d.code) {
+            var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'sso=' + encodeURIComponent(d.code);
+            try { if (win && !win.closed) win.location.href = u; else window.open(u, '_blank'); } catch (e4) { window.open(u, '_blank'); }
+            return;
+          }
+          /* 세션이 만료됐으면 PIN 으로 새 토큰을 받아 한 번 더 시도합니다. */
+          if (d && (d.error === 'ADMIN_PIN' || d.__status === 401)) { tokClear(); plain(); return; }
+          plain();
+        })
+        .catch(plain);
     }
     var cached = tokGet();
     if (cached) { go(cached); return; }
-    if (!pin) { go(''); return; }
+    if (!pin) { plain(); return; }
     fetch(API + '/ceo/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pin, site: site }), cache: 'no-store' })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) {
@@ -7436,7 +7475,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         else if (d && d.error === 'ADMIN_PIN') tokClear();
         go(t);
       })
-      .catch(function () { go(''); });
+      .catch(plain);
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-lmx-admin]') : null;
