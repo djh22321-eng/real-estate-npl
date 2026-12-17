@@ -256,9 +256,9 @@
   function renderWelcome() {
     var w = el('div', 'welcome');
     /* 2026-12-16 대표님 지시 — 첫 화면 가운데 로고 박스는 뺍니다.
-       상단 바(🌿 L + LLANO One · Global Open Talk)에 이미 로고가 있으므로
+       상단 바(🌿 L + 라노 (LLANO) · Global Open Talk)에 이미 로고가 있으므로
        대초원 위에는 한 줄 슬로건만 시원하게 남깁니다. */
-    w.innerHTML = '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노원 AI') + '</p>';
+    w.innerHTML = '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노 AI') + '</p>';
     threadEl.appendChild(w);
 
     var grid = el('div', 'hero-grid slim');
@@ -2266,7 +2266,7 @@
     var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
     var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=global&install=1';
     if (navigator.share) {
-      navigator.share({ title: 'LLANO One · Global Open Talk', text: nick + '님이 글로벌 오픈톡에 초대했어요! 전 세계 친구와 1초 화상·음성·문자.', url: u }).catch(function () {});
+      navigator.share({ title: '라노 (LLANO) · Global Open Talk', text: nick + '님이 글로벌 오픈톡에 초대했어요! 전 세계 친구와 1초 화상·음성·문자.', url: u }).catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(u).then(function () { toast(t1('글로벌 오픈톡 초대 링크를 복사했어요!')); });
     }
@@ -2288,6 +2288,8 @@
      · SNS 톡·화상·전화의 동시통역 음성 통화는 이 코드와 무관하며 그대로 유지됩니다. */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, recOn = false, srLast = '', srLastAt = 0, srSent = false;
+  /* 2026-12-17 (#77402) — 말이 끝나면 사용자가 ↑를 누르지 않아도 '바로 검색' */
+  var srHeard = '', srBase = '', srSilence = null, srDone = false, srRetry = null;
   var SR_LANG = {
     ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', 'zh-TW': 'zh-TW', ms: 'ms-MY', th: 'th-TH',
     id: 'id-ID', vi: 'vi-VN', tl: 'fil-PH', km: 'km-KH', mn: 'mn-MN', kk: 'kk-KZ', ru: 'ru-RU',
@@ -2299,28 +2301,54 @@
     try { l = (window.LLANO18 && window.LLANO18.lang) || localStorage.getItem('dh.lang.v1') || 'ko'; } catch (e) { l = 'ko'; }
     return SR_LANG[l] || SR_LANG[String(l).slice(0, 2)] || 'en-US';
   }
+  /* 🎙 듣는 중 표시 — 검색란 위 작은 알약 + 마이크 버튼 점등 */
+  function srHint(on) {
+    var h = $('#srLive'), m = $('#btnMic');
+    if (h) h.hidden = !on;
+    if (m) {
+      m.classList.toggle('on', !!on);
+      try { m.setAttribute('aria-pressed', on ? 'true' : 'false'); } catch (e0) { }
+      try { m.title = on ? t1('듣는 중 — 한 번 더 누르면 그때까지 들은 말로 바로 검색') : t1('음성으로 말하기'); } catch (e1) { }
+    }
+  }
   /* 받아쓴 질문을 그대로 검색으로 — 빈 값·중복 전송을 막고, 답변 중이면 입력창에 남겨 둡니다 */
   function srSend(q) {
     q = String(q || '').replace(/\s+/g, ' ').trim();
     if (!q) { toast(t1('🎙 듣지 못했어요. 한 번 더 말씀해 주세요.')); return; }
     if (srSent) return;
-    if (q === srLast && Date.now() - srLastAt < 3000) return;
+    if (q === srLast && Date.now() - srLastAt < 2500) return;
     srSent = true; srLast = q; srLastAt = Date.now();
     if (S.busy) { inputEl.value = q; autoGrow(); toast(t1('지금 답하는 중이에요. 잠시 뒤 ↑ 를 눌러 주세요.')); return; }
     inputEl.value = ''; autoGrow();
     send(q);
   }
+  /* 말이 끝났다 — 그때까지 검색란에 쓰인 말 그대로 바로 검색 */
+  function srFinish() {
+    clearTimeout(srSilence); srSilence = null;
+    if (srDone) return;
+    var said = String(srHeard || '').replace(/\s+/g, ' ').trim();
+    var full = (srBase ? srBase + ' ' : '') + said;
+    srDone = true;
+    if (recOn) { try { rec.stop(); } catch (e0) { } }
+    if (!said) { srHint(false); return; }
+    srHint(false);
+    setTimeout(function () { srSend(full); }, 60);   /* 마지막 조각 반영 여유 */
+  }
   function srStart() {
     if (!SR) { toast(t1('이 브라우저는 음성 인식을 지원하지 않아요. 크롬·엣지·사파리에서 쓰시거나 입력창에 적어 주세요.')); return; }
-    if (recOn) { try { rec.stop(); } catch (e) {} return; }
+    /* 듣는 중에 한 번 더 누르면 → 그때까지 들은 말로 바로 검색 */
+    if (recOn) { srFinish(); return; }
+    try { if (rec) { try { rec.abort(); } catch (e0) { } } } catch (eA) { }
     rec = new SR();
     rec.lang = srLang();
     rec.interimResults = true;
-    rec.continuous = false;
-    try { rec.maxAlternatives = 1; } catch (e) {}
-    var base = inputEl.value.trim();
-    srSent = false;
+    rec.continuous = true;          /* 말이 끝날 때까지 듣고, 짧은 무음이면 자동 확정 */
+    try { rec.maxAlternatives = 1; } catch (e) { }
+    srBase = inputEl.value.trim();
+    srHeard = ''; srSent = false; srDone = false;
+    clearTimeout(srSilence); srSilence = null;
     rec.onresult = function (ev) {
+      if (srDone) return;
       var all = '', finals = '';
       for (var i = 0; i < ev.results.length; i++) {
         var r = ev.results[i];
@@ -2328,26 +2356,60 @@
         all += r[0].transcript || '';
         if (r.isFinal) finals += r[0].transcript || '';
       }
-      var q = (base ? base + ' ' : '') + (finals || all);
-      /* 이미 검색을 시작했으면 입력창을 다시 채우지 않습니다(중복 결과·잔여 글씨 방지) */
-      if (srSent) return;
-      inputEl.value = q; autoGrow();
-      if (finals) { try { rec.stop(); } catch (e) {} srSend(q); }
+      var said = String(finals || all || '').replace(/\s+/g, ' ').trim();
+      if (!said) return;
+      srHeard = said;
+      /* 말하는 동안에도 검색란에 실시간으로 그대로 쓰입니다 */
+      inputEl.value = (srBase ? srBase + ' ' : '') + said;
+      autoGrow();
+      srHint(true);
+      clearTimeout(srSilence);
+      if (finals) { srSilence = setTimeout(srFinish, 240); return; }
+      /* 아직 final 이 안 와도 1.25초 조용하면 말이 끝난 것으로 보고 바로 검색 */
+      srSilence = setTimeout(function () { if (!srDone && srHeard) srFinish(); }, 1250);
     };
     rec.onerror = function (e) {
       var c = (e && e.error) || '';
       if (c === 'aborted') return;
-      if (c === 'no-speech') { toast(t1('🎙 목소리를 못 들었어요. 다시 눌러 말씀해 주세요.')); return; }
-      if (c === 'not-allowed' || c === 'service-not-allowed') { toast(t1('🎙 마이크 권한을 허용해 주세요. (주소창 자물쇠 → 마이크 → 허용)')); return; }
-      if (c === 'network') { toast(t1('🎙 인터넷이 잠깐 끊겨 음성을 못 들었어요. 다시 눌러 주세요.')); return; }
+      if (c === 'not-allowed' || c === 'service-not-allowed') {
+        recOn = false; srHint(false);
+        toast(t1('🎙 마이크 권한을 허용해 주세요. (주소창 자물쇠 → 마이크 → 허용)'));
+        return;
+      }
+      if (c === 'network') {
+        if (srHeard) { srFinish(); return; }
+        recOn = false; srHint(false);
+        toast(t1('🎙 인터넷이 잠깐 끊겨 음성을 못 들었어요. 다시 눌러 주세요.'));
+        return;
+      }
+      if (c === 'no-speech') {
+        if (srHeard) { srFinish(); return; }
+        recOn = false; srHint(false);
+        toast(t1('🎙 목소리를 못 들었어요. 다시 눌러 말씀해 주세요.'));
+        return;
+      }
+      if (srHeard) { srFinish(); return; }
+      recOn = false; srHint(false);
       toast(t1('🎙 음성을 못 들었어요. 다시 눌러 주세요.'));
     };
-    rec.onend = function () { recOn = false; $('#btnMic').classList.remove('on'); };
+    rec.onend = function () {
+      recOn = false;
+      if (srDone) { srHint(false); return; }
+      /* 브라우저가 final 없이 끊겨도, 들은 말이 있으면 그대로 검색 */
+      if (String(srHeard).trim()) { srFinish(); return; }
+      srHint(false);
+    };
     try {
-      rec.start(); recOn = true;
-      $('#btnMic').classList.add('on');
+      rec.start();
+      recOn = true;
+      srHint(true);
       toast(t1('🎙 말씀하세요 — 끝나면 바로 찾아 드려요'));
-    } catch (e) { recOn = false; $('#btnMic').classList.remove('on'); }
+    } catch (e) {
+      recOn = false; srHint(false);
+      /* 이미 켜져 있던 인식기(InvalidStateError) — 잠시 뒤 새 인식기로 한 번 더 */
+      clearTimeout(srRetry);
+      srRetry = setTimeout(function () { if (!recOn && !srDone && !srSent) srStart(); }, 400);
+    }
   }
   $('#btnMic').addEventListener('click', function () {
     /* 2026-12-16 대표님 지시 — 마이크는 '질문 받아쓰기'만. 비서 음성(자동 발화·읽어주기 자동 재생)은 쓰지 않습니다. */
@@ -2698,10 +2760,10 @@
       steps.innerHTML = '<li><b>' + t1('공유') + '</b> (□↑) → <b>' + t1('홈 화면에 추가') + '</b></li><li><b>' + t1('추가') + '</b>' + t1('를 누르면 완료') + '</li>';
     } else if (/SamsungBrowser/i.test(ua)) {
       $('#instSub').textContent = t1('삼성 인터넷 메뉴(≡) → 페이지 추가 → 홈 화면에 추가를 누르세요.');
-      steps.innerHTML = '<li>' + t1('오른쪽 아래') + ' <b>≡</b> → <b>' + t1('페이지 추가') + '</b></li><li><b>' + t1('홈 화면에 추가') + '</b> ' + t1('를 선택') + '</li><li>' + t1('홈 화면의 LLANO One 아이콘으로 실행') + '</li>';
+      steps.innerHTML = '<li>' + t1('오른쪽 아래') + ' <b>≡</b> → <b>' + t1('페이지 추가') + '</b></li><li><b>' + t1('홈 화면에 추가') + '</b> ' + t1('를 선택') + '</li><li>' + t1('홈 화면의 LLANO 아이콘으로 실행') + '</li>';
     } else if (/Android/i.test(ua)) {
       $('#instSub').textContent = t1('크롬 오른쪽 위 ⋮ → 앱 설치를 누르세요. (바로가기 만들기는 크롬 표시가 붙습니다)');
-      steps.innerHTML = '<li>' + t1('크롬 오른쪽 위') + ' <b>⋮</b></li><li><b>' + t1('앱 설치') + '</b> ' + t1('를 선택 (바로가기 만들기 아님)') + '</li><li>' + t1('홈 화면의 LLANO One 아이콘으로 실행') + '</li>';
+      steps.innerHTML = '<li>' + t1('크롬 오른쪽 위') + ' <b>⋮</b></li><li><b>' + t1('앱 설치') + '</b> ' + t1('를 선택 (바로가기 만들기 아님)') + '</li><li>' + t1('홈 화면의 LLANO 아이콘으로 실행') + '</li>';
     } else {
       $('#instSub').textContent = t1('PC 크롬 주소창 오른쪽의 설치 아이콘을 누르면 앱처럼 열립니다.');
     }
@@ -2797,7 +2859,7 @@
       biz:      ['search','callsns','market','video','make','build','gov']
     };
     var I18N = {
-      ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노원 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
+      ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
       en: { label: '🇺🇸 English', newChat: '＋ New Chat', cust: '🎛️ Tools', ph: 'Ask LLANO anything (Search, Fortune, Real Estate, Call, Shop...)', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI' },
       ja: { label: '🇯🇵 日本語', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定', ph: '何でも聞いてください (検索・四柱・不動産・通話・ショッピング)', sub: '24時間グローバルAI · オンライン', pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入' },
       zh: { label: '🇨🇳 简体中文', newChat: '＋ 新对话', cust: '🎛️ 自定义工具', ph: '问我任何事 (搜索・运势・房产・视频通话・购物)', sub: '24小时全球AI · 在线', pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI' },
@@ -3003,7 +3065,7 @@
     });
     if ($('#passSubBtn')) $('#passSubBtn').addEventListener('click', function () {
       $('#sheetPass').hidden = true;
-      send('라노원 패스(월 9,900원) 구독 혜택과 신청 방법 알려줘');
+      send('라노 패스(월 9,900원) 구독 혜택과 신청 방법 알려줘');
     });
     if ($('#passB2bBtn')) $('#passB2bBtn').addEventListener('click', function () {
       $('#sheetPass').hidden = true;
@@ -3128,6 +3190,7 @@
       if (a === 'customize') b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCustomize(); });
       if (a === 'theme')     b.addEventListener('click', function () { $('#moreMenu').hidden = true; openThemePicker(); });
       if (a === 'callsns')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; openCallSheet(); });
+      if (a === 'dialpad')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; try { dialPadOpen(); } catch (eDP0) { } });
       if (a === 'snsphone')  b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openPhoneSheet('me'); });
       if (a === 'archive')   b.addEventListener('click', function () { $('#moreMenu').hidden = true; switchMode('sns'); openArchiveSheet(); });
       if (a === 'pass')      b.addEventListener('click', function () { $('#moreMenu').hidden = true; openPassSheet(); });
@@ -3191,7 +3254,7 @@
       });
     });
 
-    /* 🎨 2026-12-15 LLANO One 뫼비우스 로고 3종 —
+    /* 🎨 2026-12-15 라노 (LLANO) 뫼비우스 로고 3종 —
        순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지.
        '자동'이면 AI 비서 바탕이 다크일 때 딥다크, 그 외에는 순백 로고를 씁니다. */
     var LLANO_LS_LOGO = 'llano.logo.v1';
@@ -3234,7 +3297,7 @@
         modes: ['🤖 AI 비서', '💬 SNS 톡', '📹 화상·전화'],
         topCall: '📹 통화', topInstall: '📲 설치', online: '24시간 온라인',
         theme: '🎨 바탕색', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤',
-        pass: '라노원 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양', jobs: 'AI 일자리·채용 허브',
+        pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양', jobs: 'AI 일자리·채용 허브',
         profile: '👤 내 정보', memo: '🧠 기억한 것', install: '📲 앱 설치',
         snsNew: '＋ 새 친구방', snsTitle: '🌏 글로벌 오픈톡', snsSub: '전 세계 LLANO 친구들과 실시간 대화',
         snsTrans: '🌐 번역 ON', snsInvite: '🔗 초대', snsCall: '📹 통화', snsPh: '친구에게 SNS 메시지 보내기...', snsSend: '전송',
@@ -3281,7 +3344,7 @@
         langPrefix: '🌐 27 Languages · ',
         footLinks: ['LLANO', 'Myeongun', 'Market', '🏛️ HQ'],
         footSub: '24/7 · LLANO Global AI SNS',
-        disclaimer: 'LLANO One can make mistakes · Not financial advice',
+        disclaimer: 'LLANO can make mistakes · Not financial advice',
         tools: {
           search: ['AI Unified Search', 'Organized answers like ChatGPT'],
           callsns: ['Zoom Video · Call · SNS', 'Multi-video, voice & chat room'],
@@ -3313,7 +3376,7 @@
         langPrefix: '🌐 27言語 · ',
         footLinks: ['LLANO', '明雲四柱', 'マーケット', '🏛️ 本社'],
         footSub: '24時間 · LLANO グローバル AI SNS',
-        disclaimer: 'LLANO Oneは誤る場合があります · 投資助言ではありません',
+        disclaimer: 'LLANOは誤る場合があります · 投資助言ではありません',
         tools: {
           search: ['AI統合検索', 'ChatGPTのように整理'],
           callsns: ['Zoom会議 · 通話 · SNS', 'マルチビデオ・音声・チャット'],
@@ -3345,7 +3408,7 @@
         langPrefix: '🌐 27国语言 · ',
         footLinks: ['LLANO', '明云八字', '拉诺商城', '🏛️ 总部'],
         footSub: '24小时 · LLANO 全球 AI SNS',
-        disclaimer: 'LLANO One可能会出错 · 不构成投资建议',
+        disclaimer: 'LLANO可能会出错 · 不构成投资建议',
         tools: {
           search: ['AI 综合搜索', '像ChatGPT一样条理清晰'],
           callsns: ['Zoom会议 · 通话 · SNS', '多人视频、语音与聊天室'],
@@ -3467,7 +3530,7 @@
       /* 남은 한국어(사전에 없는 것)를 화면 전체에서 한 번 더 훑습니다 */
       try { if (L18) L18.apply(document.body); } catch (e) {}
 
-      document.title = 'LLANO One · ' + info.label;
+      document.title = '라노 (LLANO) · ' + info.label;
     }
     if ($('#langToggle') && $('#langBar')) {
       $('#langToggle').addEventListener('click', function () {
@@ -3916,7 +3979,7 @@
             if (snsLpBlocked()) return;
             /* 2026-12-17 (#77324) — 이름 아래 번호를 누르면 카톡처럼 바로 3색 전화 창 */
             var tg = ev.target;
-            if (phRaw && tg && tg.className && String(tg.className).indexOf('fl-tel') >= 0) { openCallPickSheet(m); return; }
+            if (phRaw && tg && tg.className && String(tg.className).indexOf('fl-tel') >= 0) { snsCallNow(m); return; }
             openMemberDm(m, true);
           });
           var acts = el('div', 'fl-acts');
@@ -3928,9 +3991,10 @@
           var call = el('button', 'fl-b call');
           call.type = 'button';
           call.textContent = t1('📞 전화');
-          call.title = (m.name || '') + ' · ' + t1('음성 통화') + ' / ' + t1('화상 통화') + ' / ' + t1('휴대폰 전화');
+          call.title = (m.name || '') + ' · ' + t1('눌러서 바로 전화 걸기');
+          call.setAttribute('aria-label', (m.name || t1('친구')) + ' ' + t1('바로 전화 걸기'));
           /* 화상·일반전화는 전화 버튼의 방법 고르기 시트에서 바로 (이름 줄을 잡아먹지 않게) */
-          call.addEventListener('click', function (ev) { ev.stopPropagation(); if (snsLpBlocked()) return; openCallPickSheet(m); });
+          call.addEventListener('click', function (ev) { ev.stopPropagation(); if (snsLpBlocked()) return; snsCallNow(m); });
           /* 2026-12-17 (#77324) — 겹치던 📱 전화번호 버튼을 없애고 통일된 [📞 전화] 버튼 하나만
              (번호는 이름 아래 부제로만 — 번호를 눌러도 같은 3색 전화 창이 바로 뜹니다) */
           acts.appendChild(talk); acts.appendChild(call);
@@ -4446,6 +4510,25 @@
       var old = document.getElementById('callPick');
       if (old) { try { old.remove(); } catch (e) { } }
     }
+    /* ☎ 2026-12-17 (#77402) — 📞 전화기 버튼은 '방법 고르기 창' 없이 곧바로 휴대폰 전화(tel:) */
+    function snsMemberPhone(m) {
+      if (!m) return '';
+      var raw = String(m.phone || '').trim();
+      if (/[*＊xX]/.test(raw)) return '';                       /* 가려진 번호는 걸지 않음 */
+      var d = (typeof phNorm === 'function') ? phNorm(raw) : '';
+      if (!d) d = raw.replace(/[^0-9]/g, '');
+      if (d.length < 7 || d.length > 16) return '';
+      return (raw.charAt(0) === '+' ? '+' : '') + d;
+    }
+    function snsCallNow(m) {
+      if (!m) return false;
+      var ph = snsMemberPhone(m);
+      if (!ph) { toast(t1('번호가 없습니다 — ⋯ 에서 번호를 넣어 주세요')); return false; }
+      var dig = ph.replace(/[^0-9]/g, '');
+      var disp = (typeof phFmt === 'function' && dig.charAt(0) === '0') ? phFmt(dig) : dig;
+      try { telDial(m.name || '', disp, ph); return true; }
+      catch (e) { try { location.href = 'tel:' + ph; } catch (e2) { } return false; }
+    }
 
     /* ══════════════════════════════════════════════════════════════════════
        📞 착신 벨 — 가입자는 앱이 켜져 있으면(AI 비서·SNS 톡 어느 화면이든)
@@ -4612,10 +4695,10 @@
          · 통화를 받지 않으면 1:1 톡방에 "📞 OOO님이 통화를 걸었어요 (부재중)" 기록
          · 친구·전화번호부·무응답 화면에서 초대 멘트를 메시지/공유로 바로 보냅니다
          · 멘트는 사용자가 고쳐서 이 기기에 저장(localStorage)합니다
-         · 타사 이름은 쓰지 않습니다 — LLANO One 표현만(27개국 번역에도 자연스럽게)
+         · 타사 이름은 쓰지 않습니다 — 라노 (LLANO) 표현만(27개국 번역에도 자연스럽게)
        ══════════════════════════════════════════════════════════════════════ */
     var MENT_LS = 'llano.call.ment.v1';
-    var MENT_DEFAULT = '[이름]님이 LLANO One으로 통화를 걸었어요! 27개국 동시통역 무료통화 바로 받기 👉 https://llanoone.com/ai/';
+    var MENT_DEFAULT = '[이름]님이 라노로 통화를 걸었어요! 27개국 동시통역 무료통화 바로 받기 👉 https://llanoone.com/ai/';
     var MISS_SEEN = {};
     function mentGet() {
       var v = '';
@@ -4640,14 +4723,14 @@
         var r = snsRooms.filter(function (x) { return x.id === roomId; })[0];
         if (r) {
           r.msgs = r.msgs || [];
-          r.msgs.push({ who: 'LLANO One', me: false, text: txt, at: nowHM(), sys: true });
+          r.msgs.push({ who: '라노', me: false, text: txt, at: nowHM(), sys: true });
           if (r.msgs.length > 200) r.msgs = r.msgs.slice(-200);
           saveSns();
           if (activeRoomId === roomId && $('#snsView') && !$('#snsView').hidden) renderSns();
         }
       } catch (e0) { }
       return sharePost('/ai/sns/messages', {
-        room: roomId, who: 'LLANO One', text: txt,
+        room: roomId, who: '라노', text: txt,
         id: 'miss' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
       }).catch(function () { return null; });
     }
@@ -4700,7 +4783,7 @@
         var ph = String(phone || '').replace(/[^0-9]/g, '');
         try {
           if (navigator.share) {
-            navigator.share({ title: 'LLANO One', text: t, url: 'https://llanoone.com/ai/' }).catch(function () {
+            navigator.share({ title: '라노', text: t, url: 'https://llanoone.com/ai/' }).catch(function () {
               if (ph) { try { location.href = 'sms:' + ph + '?&body=' + encodeURIComponent(t); } catch (e3) { } }
             });
             if (hint) hint.textContent = '공유 창에서 메시지 앱을 고르면 바로 넘어갑니다.';
@@ -4782,7 +4865,7 @@
          연결 파동 · 경과 시간 · 큰 초록 [전화 앱으로 바로 걸기] · [번호 복사] · [통화 종료/닫기]
        · 자동 실행이 막히는 앱·브라우저에서는 초록 버튼을 한 번 더 누르면 100% 열립니다.
        ══════════════════════════════════════════════════════════════════════ */
-    var TDL = { box: null, timer: null, probe: null, t0: 0, tel: '', digits: '', name: '', left: false };
+    var TDL = { box: null, timer: null, probe: null, retry: null, t0: 0, tel: '', digits: '', name: '', left: false };
     function telClean(v) {
       var s = String(v == null ? '' : v).trim();
       var masked = /[*＊xX]/.test(s);
@@ -4901,6 +4984,7 @@
     function telDialHide() {
       clearInterval(TDL.timer); TDL.timer = null;
       clearTimeout(TDL.probe); TDL.probe = null;
+      clearTimeout(TDL.retry); TDL.retry = null;
       if (TDL.box) {
         TDL.box.hidden = true;
         /* 2026-12-16 — backdrop-filter 가 남아 화면이 뿌옇게 굳는 일이 있어 아예 걷어 냅니다 */
@@ -4960,7 +5044,10 @@
       } catch (e2) { }
       telCopyLegacy(txt, done);
     }
-    /* 일반전화 한 번에 — 기록 + 발신 화면 + tel: 실행(화면을 먼저 그리고 두 프레임 뒤) */
+    /* 일반전화 한 번에 — 기록 + 발신 화면 + tel: 실행
+       2026-12-17 (#77402) — 두 프레임(rAF) 뒤가 아니라 **누른 그 손가락(사용자 제스처) 안에서 곧바로**
+         실제 <a href="tel:..."> 를 눌러 전화 앱을 엽니다. 중간 확인 창·추가 탭 없이 바로 연결하고,
+         iOS 사파리처럼 제스처 밖 tel: 이동을 막는 브라우저에서도 통화가 열립니다. */
     function telDial(name, shown, digits) {
       var c = telClean(digits || shown);
       var nm = String(name || '').trim() || (c.ok ? telPretty(shown, c.digits) : t1('일반전화'));
@@ -4972,30 +5059,164 @@
       }
       var st = telDialShow(name, shown, digits);
       if (!st) return null;
-      var guard = setTimeout(function () {                 /* rAF 가 멈춘 화면(백그라운드) 대비 */
-        clearTimeout(guard);
-        if (TDL.box && !TDL.box.hidden && !TDL.left) telDialLaunch();
-      }, 1200);
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          clearTimeout(guard);
-          if (!TDL.box || TDL.box.hidden) return;
+      telDialLaunch();                                      /* 같은 제스처 안에서 즉시 tel: */
+      clearTimeout(TDL.retry);
+      var coarse = false;
+      try { coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (eC) { coarse = false; }
+      if (coarse) {
+        TDL.retry = setTimeout(function () {                /* 자동 실행이 막힌 휴대폰 — 한 번 더 */
+          if (!TDL.box || TDL.box.hidden || TDL.left) return;
+          if (document.visibilityState !== 'visible') return;
           telDialLaunch();
           clearTimeout(TDL.probe);
-          TDL.probe = setTimeout(function () {             /* 자동 실행이 막혔을 때 안내 — 초록 버튼 한 번 더 */
+          TDL.probe = setTimeout(function () {              /* 그래도 안 열리면 초록 버튼 한 번 더 안내 */
             if (!TDL.box || TDL.box.hidden || TDL.left) return;
             var h = TDL.box.querySelector('#tdlHint');
             if (h) { h.hidden = false; h.textContent = t1('전화 앱이 자동으로 열리지 않았다면 위 초록 버튼을 한 번 더 눌러 주세요'); }
             var s2 = TDL.box.querySelector('#tdlState');
             if (s2) s2.textContent = t1('전화 앱을 여는 중...');
-          }, 1700);
-        });
-      });
+          }, 1200);
+        }, 700);
+      }
       return TDL;
     }
     /* 📱 일반전화(tel:) 발신 — 기록을 남기고 화면에 "발신 중"을 띄운 뒤 전화 앱으로 연결 */
     function callLogTel(name, shown, digits) {
       return telDial(name, shown, digits);
+    }
+    /* ══════════════════════════════════════════════════════════════════════
+       ☎ 번호 직접 걸기(키패드) — 2026-12-17 (#77402)
+         · 0~9 · ＊ · ＃ · ＋ · ⌫ 키패드로 번호를 누르고 [📞 전화 걸기] 한 번이면
+           곧바로 휴대폰 전화(tel:)로 연결됩니다 — 실제 <a href="tel:..."> 를 그대로 누릅니다.
+         · 친구로 등록하지 않은 번호도 여기서 바로 걸 수 있습니다(중간 확인 창 없음).
+         · PC 에서는 번호를 키보드로 치고 Enter 로도 걸 수 있습니다.
+       ══════════════════════════════════════════════════════════════════════ */
+    var DP = { box: null, on: false };
+    function dpKeysHtml() {
+      var k = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '＊', '0', '＃'];
+      var out = '';
+      for (var i = 0; i < k.length; i++) {
+        var c = k[i];
+        out += '<button type="button" class="dp-k" data-k="' + esc(c) + '" aria-label="' + esc(c) + '"><b>' + esc(c) + '</b>' +
+          '<i>' + (c === '2' ? 'ABC' : c === '3' ? 'DEF' : c === '4' ? 'GHI' : c === '5' ? 'JKL' : c === '6' ? 'MNO' : c === '7' ? 'PQRS' : c === '8' ? 'TUV' : c === '9' ? 'WXYZ' : c === '0' ? '＋ 길게' : '') + '</i></button>';
+      }
+      return out;
+    }
+    function dpBuild() {
+      var b = el('div', 'dp');
+      b.id = 'dialPad';
+      b.hidden = true;
+      b.setAttribute('role', 'dialog');
+      b.setAttribute('aria-modal', 'true');
+      b.setAttribute('aria-labelledby', 'dpTitle');
+      b.innerHTML =
+        '<div class="dp-card">' +
+          '<div class="dp-head"><b id="dpTitle">☎ ' + esc(t1('번호 직접 걸기')) + '</b>' +
+            '<button type="button" class="dp-x" id="dpClose" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
+          '<p class="dp-sub">' + esc(t1('번호를 누르고 아래 초록 버튼을 누르면 바로 전화가 걸립니다')) + '</p>' +
+          '<div class="dp-show"><input id="dpInput" type="tel" inputmode="tel" autocomplete="off" maxlength="22" placeholder="' + esc(t1('번호를 누르세요')) + '" aria-label="' + esc(t1('전화번호')) + '"><button type="button" class="dp-bk" id="dpBack" aria-label="' + esc(t1('한 자리 지우기')) + '">⌫</button></div>' +
+          '<div class="dp-grid" id="dpGrid">' + dpKeysHtml() + '</div>' +
+          '<a class="dp-call off" id="dpCall" href="tel:" role="button" aria-disabled="true"><span aria-hidden="true">📞</span><b>' + esc(t1('전화 걸기')) + '</b></a>' +
+          '<div class="dp-foot"><button type="button" id="dpClear">' + esc(t1('전체 지우기')) + '</button>' +
+            '<button type="button" id="dpFriend">👥 ' + esc(t1('친구에서 골라 걸기')) + '</button></div>' +
+        '</div>';
+      document.body.appendChild(b);
+      DP.box = b;
+      return b;
+    }
+    function dpPaint() {
+      var b = DP.box;
+      if (!b) return;
+      var inp = b.querySelector('#dpInput');
+      var go = b.querySelector('#dpCall');
+      var v = String((inp && inp.value) || '');
+      var tel = v.replace(/[^0-9+＊＃*#]/g, '').replace(/＊/g, '*').replace(/＃/g, '#');
+      var digits = tel.replace(/[^0-9]/g, '');
+      var ok = digits.length >= 3;
+      if (go) {
+        if (ok) { go.setAttribute('href', 'tel:' + tel); go.classList.remove('off'); go.setAttribute('aria-disabled', 'false'); }
+        else { go.setAttribute('href', 'tel:'); go.classList.add('off'); go.setAttribute('aria-disabled', 'true'); }
+      }
+    }
+    function dpSet(v) {
+      var inp = DP.box && DP.box.querySelector('#dpInput');
+      if (!inp) return;
+      inp.value = String(v || '').slice(0, 22);
+      dpPaint();
+    }
+    function dialPadOpen(prefill) {
+      if (!DP.box || !document.body.contains(DP.box)) { dpBuild(); dialPadBind(); }
+      DP.box.hidden = false;
+      DP.on = true;
+      dpSet(prefill || '');
+      try { if (L18) L18.apply(DP.box); } catch (e) { }
+      var inp = DP.box.querySelector('#dpInput');
+      setTimeout(function () { try { if (inp) inp.focus(); } catch (e) { } }, 60);
+    }
+    function dialPadClose() {
+      DP.on = false;
+      if (DP.box) { DP.box.hidden = true; }
+    }
+    function dpCallNow() {
+      var inp = DP.box && DP.box.querySelector('#dpInput');
+      var v = String((inp && inp.value) || '').trim();
+      var tel = v.replace(/[^0-9+＊＃*#]/g, '').replace(/＊/g, '*').replace(/＃/g, '#');
+      if (tel.replace(/[^0-9]/g, '').length < 3) { toast(t1('전화번호를 먼저 눌러 주세요')); return ''; }
+      var c = telClean(tel.replace(/[*#]/g, ''));
+      if (c.ok) { try { callLogAdd({ kind: 'tel', dir: 'out', name: telPretty('', c.digits), phone: c.digits, phoneText: telPretty('', c.digits), at: Date.now(), dur: 0, status: 'done' }); } catch (e0) { } }
+      /* 실제 tel: 이동은 <a id="dpCall" href> 가 브라우저에서 그대로 합니다(우리는 막지 않음) */
+      return tel;
+    }
+    function dialPadBind() {
+      var b = DP.box;
+      if (!b) return;
+      b.addEventListener('click', function (ev) { if (ev.target === b) dialPadClose(); });
+      b.querySelector('#dpClose').addEventListener('click', dialPadClose);
+      b.querySelector('#dpClear').addEventListener('click', function () { dpSet(''); });
+      b.querySelector('#dpBack').addEventListener('click', function () {
+        var inp = b.querySelector('#dpInput');
+        dpSet(String((inp && inp.value) || '').slice(0, -1));
+      });
+      b.querySelector('#dpGrid').addEventListener('click', function (ev) {
+        var t = ev.target && ev.target.closest ? ev.target.closest('[data-k]') : null;
+        if (!t) return;
+        var k = t.getAttribute('data-k') || '';
+        var inp = b.querySelector('#dpInput');
+        dpSet(String((inp && inp.value) || '') + k);
+        try { if (inp) inp.focus(); } catch (e) { }
+      });
+      b.querySelector('#dpFriend').addEventListener('click', function () {
+        dialPadClose();
+        try { callPicker('audio'); } catch (e) { }
+      });
+      b.querySelector('#dpInput').addEventListener('input', dpPaint);
+      b.querySelector('#dpInput').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          var telE = dpCallNow();
+          if (!telE) return;
+          var g = b.querySelector('#dpCall');
+          if (g) { try { g.setAttribute('href', 'tel:' + telE); g.click(); } catch (e) { } }
+          setTimeout(dialPadClose, 350);
+        } else if (ev.key === 'Escape') { dialPadClose(); }
+      });
+      b.querySelector('#dpCall').addEventListener('click', function (ev) {
+        var telC = dpCallNow();
+        if (!telC) { ev.preventDefault(); return; }
+        /* 실제 tel: 이동은 이 <a> 가 그대로 — 막지 않습니다 */
+        setTimeout(dialPadClose, 350);
+      });
+      /* 키패드 0 길게 → ＋ (국제전화) */
+      var zero = b.querySelector('[data-k="0"]');
+      if (zero) {
+        var zt = null;
+        zero.addEventListener('pointerdown', function () { zt = setTimeout(function () { zt = null; var inp = b.querySelector('#dpInput'); dpSet(String((inp && inp.value) || '').replace(/0$/, '') + '+'); }, 550); });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (e2) { zero.addEventListener(e2, function () { if (zt) { clearTimeout(zt); zt = null; } }); });
+      }
+      document.addEventListener('keydown', function (ev) {
+        if (!DP.on || ev.key !== 'Escape') return;
+        dialPadClose();
+      });
     }
     function callLogKindIcon(r) { return r.kind === 'video' ? '📹' : (r.kind === 'tel' ? '📱' : '📞'); }
     function callLogKindLabel(r) { return r.kind === 'video' ? t1('화상') : (r.kind === 'tel' ? t1('일반전화') : t1('음성')); }
@@ -5108,6 +5329,21 @@
         var meta = el('span', 'cl-meta');
         meta.innerHTML = '<span>' + esc(callLogWhen(r.at)) + '</span>' + (Number(r.dur) > 0 ? '<i>' + esc(callLogDur(r.dur)) + '</i>' : '');
         row.appendChild(main); row.appendChild(meta);
+        /* 📞 2026-12-17 (#77402) — 통화 기록 줄에서도 전화기 버튼 하나로 일반전화 바로 */
+        if (!CL_SEL.on && r.phone) {
+          var telB = el('button', 'cl-tel', '📞');
+          telB.type = 'button';
+          telB.title = (r.name || '') + ' · ' + t1('일반전화 바로 걸기');
+          telB.setAttribute('aria-label', t1('일반전화 바로 걸기'));
+          telB.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (lpBlockedAny()) return;
+            var phT = String(r.phone || '').replace(/[^0-9]/g, '');
+            if (!phT) { toast(t1('번호가 없습니다')); return; }
+            try { telDial(r.name || '', r.phoneText || callLogFmtPhone(r.phone) || phT, phT); } catch (eT) { try { location.href = 'tel:' + phT; } catch (eT2) { } }
+          });
+          row.appendChild(telB);
+        }
         var mem = callLogMember(r);
         if (mem && !CL_SEL.on) {
           var talk = el('button', 'cl-talk', '💬');
@@ -5235,7 +5471,8 @@
           '</div>' +
           '<div class="cp2-search" id="cp2SearchWrap"><span aria-hidden="true">🔍</span>' +
             '<input id="cp2Q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(t1('이름 또는 번호')) + '" aria-label="' + esc(t1('이름 또는 번호로 찾기')) + '">' +
-            '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button></div>' +
+            '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button>' +
+            '<button type="button" class="cp2-pad" id="cp2Pad" aria-label="' + esc(t1('번호 직접 걸기 (키패드)')) + '" title="☎ ' + esc(t1('번호 직접 걸기')) + '">☎</button></div>' +
           '<div class="cp2-body" id="cp2Body"></div>' +
           '<div class="cp2-choose" id="cp2Choose" hidden>' +
             '<div class="cp2c-who"><span class="cp2c-ava" id="cp2cAva" hidden aria-hidden="true"></span><b id="cp2cName">—</b><i id="cp2cNum"></i></div>' +
@@ -5247,7 +5484,7 @@
           '</div>' +
           '<div class="cp2-guide" id="cp2Guide" hidden>' +
             '<b>😊 ' + esc(t1('앱 미가입 상태')) + '</b>' +
-            '<p id="cp2GuideTx">' + esc(t1('음성·화상 통화는 라노원에 가입해야 됩니다. 지금은 일반전화로 바로 걸 수 있어요.')) + '</p>' +
+            '<p id="cp2GuideTx">' + esc(t1('음성·화상 통화는 라노에 가입해야 됩니다. 지금은 일반전화로 바로 걸 수 있어요.')) + '</p>' +
             '<button type="button" class="cp2c-b cp2k-tel" id="cp2GuideTel"><span aria-hidden="true">📞</span><em>' + esc(t1('일반전화 바로 걸기')) + '</em></button>' +
             '<button type="button" class="cp2c-b cp2k-inv" id="cp2GuideInv"><span aria-hidden="true">🔗</span><em>' + esc(t1('초대 링크 보내기')) + '</em></button>' +
             '<button type="button" class="cp2c-back" id="cp2GuideBack">← ' + esc(t1('목록으로')) + '</button>' +
@@ -5339,7 +5576,7 @@
         searchWrap.hidden = true; foot.hidden = true;
       }
       function friendInviteUrl(m) {
-        var nick = (S && S.profile && S.profile.nick) ? S.profile.nick : '라노원';
+        var nick = (S && S.profile && S.profile.nick) ? S.profile.nick : '라노';
         var rm = 'dm-' + (m && m.id ? m.id : '');
         return location.origin + '/ai/?invite=' + encodeURIComponent(nick) +
           '&room=' + encodeURIComponent(rm) + '&install=1';
@@ -5348,7 +5585,7 @@
         var u = friendInviteUrl(m);
         var ph = phoneOf(m);
         if (ph) {
-          var txt = '[' + ((S && S.profile && S.profile.nick) || '라노원') + '] 라노원에서 통화해요! 아래 링크를 누르면 설치 없이 바로 연결됩니다 👉 ' + u;
+          var txt = '[' + ((S && S.profile && S.profile.nick) || '라노') + '] 라노에서 통화해요! 아래 링크를 누르면 설치 없이 바로 연결됩니다 👉 ' + u;
           var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
           try {
             location.href = 'sms:' + ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(txt);
@@ -5435,7 +5672,9 @@
                 '<span class="cp2-who"><b>' + esc(r.name || (phR ? phoneDisp(phR) : t1('알 수 없는 번호'))) + '</b>' +
                 '<i>' + esc(callLogKindLabel(r) + ' · ' + callLogWhen(r.at)) + '</i></span>' +
                 '<i class="cp2-go" aria-hidden="true">' + callLogKindIcon(r) + '</i>' +
-              '</button></div>';
+              '</button>' +
+              (phR ? '<button type="button" class="cp2-qd" data-qdial="' + i + '" aria-label="' + esc(t1('일반전화 바로 걸기')) + '" title="' + esc(t1('일반전화 바로 걸기')) + '">📞</button>' : '') +
+              '</div>';
           });
         }
         var direct = (qd.length >= 9 && qd.length <= 11) ? qd : '';
@@ -5530,6 +5769,12 @@
       box.querySelector('#cp2Clr').addEventListener('click', function () {
         qEl.value = ''; box.querySelector('#cp2Clr').hidden = true; qEl.focus(); renderOne();
       });
+      /* ☎ 2026-12-17 (#77402) — 키패드로 번호를 직접 눌러 바로 걸기 */
+      if (box.querySelector('#cp2Pad')) box.querySelector('#cp2Pad').addEventListener('click', function () {
+        var pre = String(qEl.value || '').replace(/[^0-9+]/g, '');
+        close();
+        try { dialPadOpen(pre); } catch (e) { }
+      });
       tabs.addEventListener('click', function (ev) {
         var t = ev.target;
         while (t && t !== tabs && !t.getAttribute) t = t.parentNode;
@@ -5544,8 +5789,21 @@
         var hitRoom = pickUp(ev.target, body, 'data-roompick');
         var hitRedial = pickUp(ev.target, body, 'data-redial');
         var hitDial = pickUp(ev.target, body, 'data-dial');
-        var t = hitFav || hitOpen || hitRoom || hitRedial || hitDial;
+        var hitQd = pickUp(ev.target, body, 'data-qdial');
+        var t = hitFav || hitOpen || hitRoom || hitRedial || hitDial || hitQd;
         if (!t) return;
+
+        /* 📞 최근 통화 줄의 전화기 버튼 — 그 번호로 곧바로 일반전화 */
+        var qd = hitQd ? hitQd.getAttribute('data-qdial') : '';
+        if (qd !== null && qd !== undefined && qd !== '') {
+          var rq = CALLL[Number(qd)];
+          if (!rq) return;
+          var phq = digits(rq.phone || '');
+          if (!phq) { toast(t1('번호가 없습니다')); return; }
+          close();
+          try { telDial(rq.name || '', rq.phoneText || phoneDisp(phq) || phq, phq); } catch (eQ) { try { location.href = 'tel:' + phq; } catch (eQ2) { } }
+          return;
+        }
 
         var favKey = hitFav ? hitFav.getAttribute('data-fav') : '';
         if (favKey) {
@@ -6000,8 +6258,9 @@
     try { if (typeof window.LLANO_SNS_TAB === 'function') window.LLANO_SNS_TAB('calllog'); } catch (eCL4) { }
   });
   if ($('#snsVoiceBtn')) $('#snsVoiceBtn').addEventListener('click', function () {
-    /* 2026-12-17 — 1:1 대화방 헤더 전화 버튼도 친구 전화 버튼과 같은 초단순 3색 버튼 창을 먼저 띄웁니다 */
+    /* 2026-12-17 (#77402) — 대화방 헤더 📞 는 곧바로 일반전화로. (라노 음성통화는 옆 📹 창에서) */
     var dmM = (typeof snsDmMemberOfRoom === 'function') ? snsDmMemberOfRoom(activeRoomId) : null;
+    if (dmM && typeof snsCallNow === 'function' && snsCallNow(dmM)) return;
     if (dmM) { try { callPicker('audio', 'one', dmM); return; } catch (eDm) { } }
     startVoiceCall(activeRoomId, '');
   });
@@ -7480,7 +7739,7 @@
     }
     /* ══════════════════════════════════════════════════════════════════════
        💬 통화 대기 중 문자 초대 (2026-12-16)
-         · 상대가 라노원을 안 켜 뒀거나 번호만 저장된 친구일 때, 통화 화면 안의
+         · 상대가 라노를 안 켜 뒀거나 번호만 저장된 친구일 때, 통화 화면 안의
            큰 [💬 010-XXXX-XXXX로 통화 링크 바로 보내기(문자)] 버튼으로 sms: 링크 실행
          · 내 방 초대 링크(?mode=call&room=…)가 자동으로 채워집니다.
        ══════════════════════════════════════════════════════════════════════ */
@@ -7493,7 +7752,7 @@
       if (ph.length < 9) return '';
       var who = (S.profile && S.profile.nick) ? S.profile.nick : '친구';
       var u = callInviteUrl();
-      var txt = '[' + who + '] LLANO One으로 화상·음성 통화를 걸었어요! 아래 링크를 누르면 설치 없이 바로 연결되고 27개국 동시통역이 무료로 됩니다 👉 ' + u;
+      var txt = '[' + who + '] 라노로 화상·음성 통화를 걸었어요! 아래 링크를 누르면 설치 없이 바로 연결되고 27개국 동시통역이 무료로 됩니다 👉 ' + u;
       var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
       return 'sms:' + ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(txt);
     }
@@ -8172,7 +8431,7 @@
     }
     function ciCopyLink() {
       var u = callInviteJoinUrl();
-      var msg = '[' + ((S.profile && S.profile.nick) || '친구') + '] 라노원 통화에 초대합니다 — ' + callInviteRoomName() + '\n' + u;
+      var msg = '[' + ((S.profile && S.profile.nick) || '친구') + '] 라노 통화에 초대합니다 — ' + callInviteRoomName() + '\n' + u;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(msg).then(function () { toast('🔗 ' + t1('참가 링크를 복사했습니다 — 어디든 붙여넣어 보내세요')); })
@@ -8204,7 +8463,7 @@
         return;
       }
       if (ph) {
-        var txt = '[' + myNm + '] 라노원 통화에 초대합니다 — 아래 링크를 누르면 설치 없이 바로 참가됩니다 👉 ' + u;
+        var txt = '[' + myNm + '] 라노 통화에 초대합니다 — 아래 링크를 누르면 설치 없이 바로 참가됩니다 👉 ' + u;
         try {
           var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
           location.href = 'sms:' + ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(txt);
@@ -8278,6 +8537,9 @@
 
     /* 2026-12-17 (#77349) — ☰ 메뉴 서랍 안에 모은 버튼들 (전화·화상·음악·가입·보존·대화지우기) */
     if ($('#btnTopVoice2')) $('#btnTopVoice2').addEventListener('click', function () { closeRail(); try { callPicker('audio'); } catch (eR1) { } });
+    /* ☎ 2026-12-17 (#77402) — 서랍 · SNS 탭 · ⋯ 메뉴에서 키패드로 번호 직접 걸기 */
+    if ($('#btnDialPad')) $('#btnDialPad').addEventListener('click', function () { closeRail(); try { dialPadOpen(); } catch (eDP1) { } });
+    if ($('#snsDialBtn')) $('#snsDialBtn').addEventListener('click', function (ev) { ev.stopPropagation(); try { dialPadOpen(); } catch (eDP2) { } });
     if ($('#btnTopCall2')) $('#btnTopCall2').addEventListener('click', function () { closeRail(); try { callPicker('video'); } catch (eR2) { } });
     if ($('#btnMusicRail')) $('#btnMusicRail').addEventListener('click', function () { closeRail(); try { if (window.LLANO_MUSIC && window.LLANO_MUSIC.open) window.LLANO_MUSIC.open(); } catch (eR3) { } });
     if ($('#btnSnsPhoneRail')) $('#btnSnsPhoneRail').addEventListener('click', function () { closeRail(); try { switchMode('sns'); openPhoneSheet('me'); } catch (eR4) { } });
@@ -9147,7 +9409,7 @@
       orders.unshift({ name: nm, contact: ct, type: activeT, price: price, at: new Date().toLocaleString() });
       try { localStorage.setItem(B2B_LS, JSON.stringify(orders)); } catch (e) {}
       $('#sheetB2b').hidden = true;
-      sharePost('/ai/b2b', { name: nm, contact: ct, type: activeT, plan: 'b2b', price: price, note: 'LLANO One 단체·기업 분양 신청' })
+      sharePost('/ai/b2b', { name: nm, contact: ct, type: activeT, plan: 'b2b', price: price, note: '라노 (LLANO) 단체·기업 분양 신청' })
         .then(function (j) {
           toast(j && j.ok
             ? '🚀 ' + nm + ' 맞춤 분양 신청이 서버에 접수되었습니다! 담당자가 곧 연락드립니다.'
@@ -9335,7 +9597,7 @@
         navigator.clipboard.writeText(u).then(function () { toast('친구 가입·대화방 초대 링크를 복사했어요!'); });
       }
     });
-    /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방 이동 + 라노원 마크·설치·초대 원스톱 창 오픈 */
+    /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방 이동 + 라노 마크·설치·초대 원스톱 창 오픈 */
     if ($('#snsWelcome')) $('#snsWelcome').addEventListener('click', function () {
       var openRoom = snsRooms.filter(function (r) { return String(r.id).indexOf('global') === 0 || String(r.title).indexOf('글로벌 오픈톡') >= 0; })[0] || snsRooms[0];
       if (openRoom && openRoom.id !== activeRoomId) { activeRoomId = openRoom.id; renderSns(); }
@@ -9460,12 +9722,12 @@
 
 
 /* ══════════════════════════════════════════════════════════════════════
-   🔊📳🔇 라노원 알림 모드 · 발신 연결음(ringback) · 착신 진동 · 🔔 꺼져 있어도 전화 (2026-12-16 · #76862)
+   🔊📳🔇 라노 알림 모드 · 발신 연결음(ringback) · 착신 진동 · 🔔 꺼져 있어도 전화 (2026-12-16 · #76862)
    · 값은 모두 무료 표준 기술(Web Audio · Vibration API · Web Push)만 씁니다.
    · 알림 모드:  🔊 소리 → 벨소리+진동+연결음 / 📳 진동 → 진동만(수신 벨소리 금지) / 🔇 무음 → 화면만
      · 모드는 localStorage('llano.snd.mode.v1')에 저장되어 새로고침해도 유지됩니다.
    · 발신 연결음: 한국 일반 전화기와 같은 440Hz+480Hz 듀얼 톤, 1초 울리고 2초 쉼.
-   · 🔔 백그라운드 알림: 서비스워커(sw.js) + VAPID 로 라노원이 닫혀 있어도 알림이 옵니다.
+   · 🔔 백그라운드 알림: 서비스워커(sw.js) + VAPID 로 라노가 닫혀 있어도 알림이 옵니다.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -9656,11 +9918,11 @@
       if (perm !== 'granted') {
         snooze(7);
         paint();
-        toast(T('알림을 허용하면 라노원이 꺼져 있어도 전화를 받을 수 있어요'));
+        toast(T('알림을 허용하면 라노가 꺼져 있어도 전화를 받을 수 있어요'));
         return;
       }
       subscribePush().then(function (res) {
-        if (res && res.ok) { toast(T('🔔 이제 라노원이 꺼져 있어도 전화가 옵니다')); paint(); }
+        if (res && res.ok) { toast(T('🔔 이제 라노가 꺼져 있어도 전화가 옵니다')); paint(); }
         else if (res && res.error === 'NO_ID') { toast(T('번호로 가입(로그인)한 뒤 다시 눌러 주세요')); }
         else if (res && res.error === 'NO_SW') { toast(T('앱을 한 번 새로고침한 뒤 다시 눌러 주세요')); }
         else { toast(T('알림 등록을 마치지 못했어요 — 잠시 뒤 다시 시도해 주세요')); }

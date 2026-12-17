@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<title>LLANO One · 27개국 AI SNS</title>
+<title>라노 (LLANO) · 27개국 AI SNS</title>
 <meta name="description" content="전 세계 젊은이들을 위한 올인원 AI SNS — 카톡식 음성·영상통화, AI 통합 검색, 사주·부동산·코인주식·쇼핑·글로벌 맞춤 툴.">
 <meta name="theme-color" content="#DCEEFB">
 <meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="LLANO One">
+<meta name="apple-mobile-web-app-title" content="라노">
 <meta name="mobile-web-app-capable" content="yes">
-<meta property="og:title" content="LLANO One · Global Open Talk">
-<meta property="og:description" content="음성·영상통화 SNS부터 AI 통합 검색·사주·부동산·코인주식·맞춤형 툴까지 — LLANO One 하나로 다 해결">
+<meta property="og:title" content="라노 (LLANO) · Global Open Talk">
+<meta property="og:description" content="음성·영상통화 SNS부터 AI 통합 검색·사주·부동산·코인주식·맞춤형 툴까지 — 라노 (LLANO) 하나로 다 해결">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LLANO One">
+<meta property="og:site_name" content="라노 (LLANO)">
 <meta property="og:url" content="https://llano.co.kr/ai/">
 <meta property="og:image" content="https://llano.co.kr/ai/og-llano-one.png?v=20261216gold">
 <meta property="og:image:secure_url" content="https://llano.co.kr/ai/og-llano-one.png?v=20261216gold">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="LLANO One · Global Open Talk">
+<meta property="og:image:alt" content="라노 (LLANO) · Global Open Talk">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="LLANO One · Global Open Talk">
+<meta name="twitter:title" content="라노 (LLANO) · Global Open Talk">
 <meta name="twitter:image" content="https://llano.co.kr/ai/og-llano-one.png?v=20261216gold">
 <link rel="manifest" href="/ai/manifest.webmanifest">
 <link rel="icon" href="/ai/favicon-mobius.png?v=20261215leaficon" sizes="64x64">
@@ -32,9 +32,9 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261217avatar1">
-<!-- 🎵 LLANO One 스튜디오 음악 5채널 플레이어 -->
-<link rel="stylesheet" href="/ai/music.css?v=2">
+<link rel="stylesheet" href="/ai/app.css?v=20261217call1">
+<!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
+<link rel="stylesheet" href="/ai/music.css?v=3">
 </head>
 <body>
 <div class="app" id="app">
@@ -44,7 +44,7 @@
     <div class="rail-top">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-txt"><b>LLANO One</b><i>TOTAL AI SNS · 라노 원</i></span>
+        <span class="brand-txt"><b>라노 (LLANO)</b><i>Global Open Talk · TOTAL AI SNS</i></span>
       </div>
       <button class="rail-close" id="railClose" aria-label="메뉴 닫기">✕</button>
     </div>
@@ -63,6 +63,7 @@
 
     <!-- 2026-12-17 (#77338 · #77349) — 상단 헤더는 ☰ + 로고만. 전화·화상·음악·부가 메뉴는 이 서랍 맨 위 빠른 메뉴에서 -->
     <div class="rail-quick" id="railQuick" aria-label="빠른 메뉴">
+      <button type="button" class="rail-link" id="btnDialPad" title="☎ 번호 직접 눌러 전화 걸기"><span>☎</span> 번호 직접</button>
       <button type="button" class="rail-link" id="btnTopVoice2" title="📞 전화 걸기 — 1:1 전화 · 모임방"><span>📞</span> 전화</button>
       <button type="button" class="rail-link" id="btnTopCall2" title="📹 화상 통화 · 모임방"><span>📹</span> 화상·모임방</button>
       <button type="button" class="rail-link" id="btnMusicRail" title="🎵 음악 플레이어"><span>🎵</span> 음악</button>
@@ -88,7 +89,7 @@
 
     <div class="rail-biz">
       <button class="biz-cs" id="btnCs"><span>🎧</span><b>AI CS 고객센터</b><em>24시간</em></button>
-      <button class="biz-pass" id="btnPass"><span>👑</span><b>라노원 패스 · 친구초대</b><em>무료권+구독</em></button>
+      <button class="biz-pass" id="btnPass"><span>👑</span><b>라노 패스 · 친구초대</b><em>무료권+구독</em></button>
       <button class="biz-credit" id="btnCredit"><span>🎟️</span><b>쿠폰·크레딧 지갑</b><em id="crRailMini">0</em></button>
       <button class="biz-b2b" id="btnB2b"><span>🏢</span><b>단체·기업 전용 AI 분양</b></button>
       <button class="biz-b2b" id="btnJobs" style="margin-top:6px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#6ee7b7;color:#065f46"><span>💼</span><b>AI 일자리·채용 허브</b></button>
@@ -143,7 +144,7 @@
         <a href="https://llanomarket.com" target="_blank" rel="noopener">라노마켓</a>
         <a href="https://llano.co.kr/group/" target="_blank" rel="noopener" style="font-weight:800;color:#0f6b4f">🏛️ 본사</a>
       </div>
-      <p>24시간 · LLANO One 토탈 AI SNS</p>
+      <p>24시간 · 라노 (LLANO) 토탈 AI SNS</p>
     </div>
   </aside>
   <div class="rail-scrim" id="railScrim"></div>
@@ -152,14 +153,14 @@
   <main class="chat">
     <header class="topbar">
       <button class="icon-btn menu-btn" id="btnMenu" aria-label="메뉴">☰</button>
-      <!-- 2026-12-16 대표님 지시 — Global Open Talk 글씨를 크고 선명하게: 나뭇잎 원형 L + LLANO One 워드마크(그대로) +
+      <!-- 2026-12-16 대표님 지시 — Global Open Talk 글씨를 크고 선명하게: 나뭇잎 원형 L + 라노 (LLANO) 워드마크(그대로) +
            바로 아래 'Global Open Talk'는 그림이 아닌 실제 굵은 글씨로 크게 -->
-      <div class="top-brand" title="LLANO One · Global Open Talk">
+      <div class="top-brand" title="라노 (LLANO) · Global Open Talk">
         <img class="tb-mark" src="/ai/logo-leaf-l.png?v=20261216talk"
              alt="" aria-hidden="true" width="288" height="288" decoding="async">
         <span class="tb-type">
-          <img class="tb-word" src="/ai/logo-word-llano-one.png?v=20261216talk"
-               alt="LLANO One" width="518" height="78" decoding="async">
+          <img class="tb-word" src="/ai/logo-word-llano.png?v=20261217brand"
+               alt="라노 (LLANO)" width="340" height="78" decoding="async">
           <strong class="tb-talk">Global Open Talk</strong>
         </span>
         <i id="topSub" hidden>24시간 토탈 AI SNS</i>
@@ -175,13 +176,14 @@
       </div>
       <div class="more-menu" id="moreMenu" hidden>
         <button data-act="new">＋ 새 대화</button>
+        <button data-act="dialpad">☎ 번호 직접 걸기 (키패드)</button>
         <button data-act="customize">🎛️ 내 툴 맞춤 (숨김/표시)</button>
         <button data-act="theme">🎨 바탕색 변경</button>
         <button data-act="snsphone">📞 번호로 가입·친구추가</button>
         <button data-act="archive">🔒 대화·사진 영구 보존 (월 990원)</button>
         <button data-act="callsns">📹 영상·음성통화 SNS</button>
         <button data-act="credit">🎟️ 쿠폰·크레딧 지갑</button>
-        <button data-act="pass">👑 라노원 패스 · 친구초대</button>
+        <button data-act="pass">👑 라노 패스 · 친구초대</button>
         <button data-act="profile">👤 내 정보</button>
         <button data-act="memo">🧠 기억한 것</button>
         <button data-act="install">📲 앱 설치</button>
@@ -220,6 +222,8 @@
         <!-- 2026-12-17 (#77300) — 긴 글씨 대신 카톡처럼 아이콘 기호만: [🔍 찾기 토글] [👤+ 친구 추가] (뜻은 aria-label·title 로) -->
         <button type="button" class="sns-sub-ic" id="snsFindBtn" aria-label="친구 찾기 — 이름·전화번호로 검색" title="🔍 친구 찾기 (이름·전화번호 검색)" aria-expanded="false" aria-controls="snsFriendSearch">🔍</button>
         <button type="button" class="sns-sub-ic sns-sub-add" id="snsAddFriendBtn" aria-label="친구 추가 — 이름과 전화번호로 친구 등록" title="👤+ 친구 추가 (이름·전화번호로 등록)">👤+</button>
+        <!-- ☎ 2026-12-17 (#77402) — 키패드로 번호를 직접 눌러 바로 전화 (등록 안 된 번호도) -->
+        <button type="button" class="sns-sub-ic sns-sub-dial" id="snsDialBtn" aria-label="번호 직접 걸기 — 키패드로 전화" title="☎ 번호 직접 걸기 (키패드)">☎</button>
       </div>
 
       <!-- ① 👥 친구 화면 -->
@@ -253,7 +257,7 @@
         </div>
         <button type="button" class="sns-welcome" id="snsWelcome" title="글로벌 오픈톡 — 전 세계 친구 초대하기">
           <img class="sw-mark" src="/ai/logo-mark-white.png?v=20261215leaf" alt="" width="22" height="22" decoding="async">
-          <span class="sw-txt"><b>LLANO One Global Open Talk</b><i>· 친구 초대</i></span>
+          <span class="sw-txt"><b>라노 (LLANO) Global Open Talk</b><i>· 친구 초대</i></span>
           <span class="sns-welcome-cta">열기</span>
         </button>
         <div class="sns-room-list" id="snsRoomList"></div>
@@ -435,6 +439,7 @@
 
     <div class="composer-wrap">
       <div class="quickbar" id="quickbar"></div>
+      <div class="sr-live" id="srLive" hidden role="status" aria-live="polite"><span aria-hidden="true">🎙</span><b>듣는 중…</b><i>말이 끝나면 바로 찾아 드려요</i></div>
       <form class="composer" id="form" autocomplete="off">
         <button type="button" class="plus" id="btnPlus" aria-label="기능 더보기">＋</button>
         <textarea id="input" rows="1" data-ph-short="무엇을 해 드릴까요?" placeholder="무엇이든 시켜 주세요. (예: 오늘 내 운세 / 강남 아파트 시세 / 홈페이지 만들어 줘)" enterkeyhint="send"></textarea>
@@ -442,6 +447,7 @@
         <button type="submit" class="send" id="btnSend" aria-label="보내기">↑</button>
       </form>
       <p class="fine">라노 AI는 실수할 수 있습니다 · 투자 정보는 권유가 아닙니다</p>
+      <p class="fine fine-tm">라노 (LLANO) · LLANO One™ — LLANO One은 라노(LLANO)의 서비스 표장입니다</p>
     </div>
   </main>
 </div>
@@ -589,18 +595,18 @@
 <!-- ────────── 설치 안내 ────────── -->
 <div class="sheet" id="sheetInstall" hidden>
   <div class="sheet-card">
-    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>앱 설치</i></div>
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="라노 (LLANO)" width="22" height="22" decoding="async"><em>라노 (LLANO)</em></span><i>앱 설치</i></div>
     <h2>📲 라노 AI 앱으로 설치</h2>
     <!-- 🎨 설치 후 홈 화면에 생길 실제 앱 아이콘 미리보기 (테마에서 고른 로고 연동) -->
     <div class="inst-app">
-      <img class="inst-app-icon" id="instAppIcon" src="/ai/icon-mobius-white.png?v=20261215leaficon" alt="LLANO One" width="72" height="72">
+      <img class="inst-app-icon" id="instAppIcon" src="/ai/icon-mobius-white.png?v=20261215leaficon" alt="라노 (LLANO)" width="72" height="72">
       <div class="inst-app-tx">
-        <b>LLANO One</b>
+        <b>라노 (LLANO)</b>
         <span>내 폰 홈 화면에 이 아이콘으로 설치됩니다</span>
       </div>
     </div>
     <div class="inst-intro" id="instIntro">
-      <img src="/ai/banner-global-talk.png?v=20261216gold" alt="LLANO One · Global Open Talk" width="1896" height="830" decoding="async">
+      <img src="/ai/banner-global-talk.png?v=20261216gold" alt="라노 (LLANO) · Global Open Talk" width="1896" height="830" decoding="async">
       <p>전 세계 친구와 <b>1초 화상·음성·문자</b>로 이어지는 올인원 AI SNS. 홈 화면에 설치하면 주소창 없이 바로 열립니다.</p>
     </div>
     <p class="sheet-sub" id="instSub">기기별 설치 방법은 아래 한 줄만 따라 하시면 됩니다.</p>
@@ -616,7 +622,7 @@
     <p class="inst-caution">⚠ <b>바로가기 만들기</b>가 아니라 <b>앱 설치</b>를 눌러야 크롬 마크 없는 아이콘으로 깔립니다.</p>
     <!-- 🔳 QR — 오프라인 명함·전단지에도 그대로 쓰는 설치 링크 -->
     <div class="inst-qr" id="instQrBox">
-      <img id="instQrImg" src="/ai/install-qr.png?v=20261215leaf" alt="LLANO One 설치 QR" width="150" height="150">
+      <img id="instQrImg" src="/ai/install-qr.png?v=20261215leaf" alt="라노 (LLANO) 설치 QR" width="150" height="150">
       <div class="inst-qr-tx">
         <b>🔳 QR로 바로 설치</b>
         <span>카메라로 QR을 비추면 설치 화면이 바로 열립니다.</span>
@@ -864,20 +870,20 @@
   </div>
 </div>
 
-<!-- ────────── 👑 라노원 패스 · 친구초대 · B2B 분양 ────────── -->
+<!-- ────────── 👑 라노 패스 · 친구초대 · B2B 분양 ────────── -->
 <div class="sheet" id="sheetPass" hidden>
   <div class="sheet-card">
-    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>라노원 패스</i></div>
-    <h2 id="passTitle">👑 라노원 패스 & 친구 초대</h2>
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="라노 (LLANO)" width="22" height="22" decoding="async"><em>라노 (LLANO)</em></span><i>라노 패스</i></div>
+    <h2 id="passTitle">👑 라노 패스 & 친구 초대</h2>
     <p class="sheet-sub" id="passSub">친구에게 내 맞춤 툴 링크를 공유하면 양쪽 모두 무료 AI 이용권이 열립니다!</p>
     <div class="pass-cards">
       <div class="pass-box">
         <b>🎁 무료 공유 리워드 (무자본 바이럴)</b>
         <p>내가 고른 맞춤 툴 구성을 친구에게 공유하면, 친구가 열 때마다 <b>심층 사주·권리분석·VIP 타점 1회 무료</b>!</p>
-        <button type="button" class="primary sm" id="passShareBtn">🔗 내 맞춤 라노원 링크 공유하기</button>
+        <button type="button" class="primary sm" id="passShareBtn">🔗 내 맞춤 라노 링크 공유하기</button>
       </div>
       <div class="pass-box">
-        <b>👑 라노원 글로벌 패스 (월 9,900원 / $9.90)</b>
+        <b>👑 라노 글로벌 패스 (월 9,900원 / $9.90)</b>
         <p>사주·부동산·코인/주식 실시간 타점·영상/노래 제작 무제한 이용</p>
         <button type="button" class="ghost sm" id="passSubBtn">💳 구독 신청 문의하기</button>
       </div>
@@ -894,7 +900,7 @@
 <!-- ────────── 🎟️ 쿠폰·크레딧 지갑 (2026-12-15 초간단 — 이용권 → 원클릭 충전/패스 → 코드 적립) ────────── -->
 <div class="sheet" id="sheetCredit" hidden role="dialog" aria-modal="true" aria-label="쿠폰·크레딧 지갑">
   <div class="sheet-card cr-simple" style="max-width:min(460px,100%)">
-    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>이용권 지갑</i></div>
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="라노 (LLANO)" width="22" height="22" decoding="async"><em>라노 (LLANO)</em></span><i>이용권 지갑</i></div>
     <h2><span data-no-i18n>🎟️</span> 쿠폰·크레딧 지갑</h2>
 
     <!-- ① 핵심 — 내 이용권 -->
@@ -955,11 +961,11 @@
       <button type="button" data-theme="bloom"><i style="background:linear-gradient(180deg,#FCE8F3 0%,#EEF2FF 100%)"></i><b>🌸 파스텔 블룸</b><span>화사한 핑크·라벤더</span></button>
       <button type="button" data-theme="dark"><i style="background:linear-gradient(180deg,#0E241E 0%,#14332B 100%)"></i><b>🌙 에메랄드 다크</b><span>눈 편한 밤 테마</span></button>
     </div>
-    <!-- ── 🎨 LLANO One 로고 선택 (순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지) ── -->
+    <!-- ── 🎨 라노 (LLANO) 로고 선택 (순백 뫼비우스 / 딥다크 뫼비우스 / 기존 1안 원형 배지) ── -->
     <div class="logo-pick" id="logoPick">
-      <b class="lp-title">LLANO One 로고 <em id="logoNow">자동</em></b>
+      <b class="lp-title">라노 (LLANO) 로고 <em id="logoNow">자동</em></b>
       <div class="logo-grid" id="logoGrid">
-        <button type="button" data-logo="auto" class="on"><i style="background:#fff url('/ai/logo-llano-one.png?v=20261216tm') center/contain no-repeat;border:1px solid #d1d5db"></i><b>공식 상표 로고</b><span>원형 나뭇잎 L + LLANO One (기본)</span></button>
+        <button type="button" data-logo="auto" class="on"><i style="background:#fff url('/ai/logo-llano-one.png?v=20261216tm') center/contain no-repeat;border:1px solid #d1d5db"></i><b>공식 상표 로고</b><span>원형 나뭇잎 L + 라노 (LLANO) (기본)</span></button>
         <button type="button" data-logo="white"><i style="background:#fff url('/ai/logo-mark-white.png?v=20261216tm') center/contain no-repeat;border:1px solid #d1d5db"></i><b>나뭇잎 L · 밝은 화면</b><span>글씨 없는 심볼만</span></button>
         <button type="button" data-logo="dark"><i style="background:#05080c url('/ai/logo-mark-dark.png?v=20261216tm') center/contain no-repeat;border:1px solid #0b3a2e"></i><b>나뭇잎 L · 어두운 화면</b><span>밤 테마용 심볼</span></button>
         <button type="button" data-logo="badge"><i style="background:#fff url('/ai/icon-192.png?v=20261216tm') center/contain no-repeat;border:1px solid #d1d5db"></i><b>공식 로고 · 앱 아이콘형</b><span>홈 화면 아이콘과 같은 모양</span></button>
@@ -973,8 +979,8 @@
 <!-- 💼 AI 일자리·채용 허브 (구인·구직 & 5대 일자리 아이디어) 시트 -->
 <div class="sheet" id="sheetJobs" hidden role="dialog" aria-modal="true" aria-label="AI 일자리·채용 허브">
   <div class="sheet-card" style="max-width:min(540px,100%)">
-    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>일자리 허브</i></div>
-    <h2>💼 LLANO One 일자리·채용 허브</h2>
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="라노 (LLANO)" width="22" height="22" decoding="async"><em>라노 (LLANO)</em></span><i>일자리 허브</i></div>
+    <h2>💼 라노 (LLANO) 일자리·채용 허브</h2>
     <p class="sheet-sub">AI가 사람을 대체하는 것이 아니라, 24시간 영업·상담·마케팅을 뛰어 <b>수많은 사람들의 직업과 채용을 만들어 내는</b> 구인·구직 허브입니다.</p>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">
       <button type="button" class="ghost job-tab on" data-jtab="idea" style="font-weight:800">💡 5대 아이디어</button>
@@ -1009,7 +1015,7 @@
 <!-- 🏢 단체·기업·체인점 전용 맞춤 앱 분양 및 유료 기능 주문 시트 -->
 <div class="sheet" id="sheetB2b" hidden role="dialog" aria-modal="true" aria-label="단체·기업 전용 AI 분양">
   <div class="sheet-card" style="max-width:min(540px,100%)">
-    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>B2B 분양</i></div>
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="라노 (LLANO)" width="22" height="22" decoding="async"><em>라노 (LLANO)</em></span><i>B2B 분양</i></div>
     <h2>🏢 단체·모임·기업·체인점 맞춤 AI 앱 분양</h2>
     <p class="sheet-sub">용도에 맞춰 필요한 기능만 쏙쏙 골라 <b>우리 단체·회사만의 전용 AI 어플</b>을 분양받으세요. (신청 즉시 전용 링크 생성)</p>
     
@@ -1071,7 +1077,7 @@
 
 <div class="sheet" id="sheetGeo" hidden>
   <div class="sheet-card geo-sheet">
-    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="LLANO One" width="22" height="22" decoding="async"><em>LLANO One</em></span><i>위성 뷰 카드</i></div>
+    <div class="ll-brandbar"><span class="ll-brand"><img src="/ai/logo-mark-dark.png?v=20261215leaf" alt="라노 (LLANO)" width="22" height="22" decoding="async"><em>라노 (LLANO)</em></span><i>위성 뷰 카드</i></div>
     <h2>🛰️ 위성 뷰 카드 보내기</h2>
     <p class="sheet-sub">🔒 내 휴대폰 위치(GPS)는 묻지도 쓰지도 않습니다. 찾아서 고른 장소만 보냅니다.</p>
     <div class="geo-quick">
@@ -1125,9 +1131,9 @@
 <script src="/ai/i18n27_cam.js?v=1" defer></script>
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
-<script src="/ai/i18n27_music.js?v=2" defer></script>
-<script src="/ai/app.js?v=20261217avatar1" defer></script>
-<script src="/ai/music.js?v=2" defer></script>
+<script src="/ai/i18n27_music.js?v=3" defer></script>
+<script src="/ai/app.js?v=20261217call1" defer></script>
+<script src="/ai/music.js?v=3" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 </body>
 </html>

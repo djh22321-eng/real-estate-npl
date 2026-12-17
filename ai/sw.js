@@ -6,15 +6,16 @@
    · 이미지·음악·아이콘 같은 정적 파일만 캐시 우선(빠른 열림).
    · 대화·사주·시세(다른 도메인 API)는 절대 캐시하지 않습니다.
    · 새 버전을 올리면 VERSION 을 올려 주세요.
-   · 2026-12-16 (#76862) — 🔔 push: 라노원이 닫혀 있어도 착신 알림(받기·거절)
+   · 2026-12-16 (#76862) — 🔔 push: 라노가 닫혀 있어도 착신 알림(받기·거절)
    · 2026-12-17 (#77288·#77311·#77324) — 🖼️ 얼굴 사진 · ➕ 초대 · 아이콘 위주 상단
+   · 2026-12-17 (#77401) — 🎵 음악 오탐 차단 수정 · 장르별 채널 40개
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v152-avatar1';
+const VERSION = 'llano-ai-v153-music3';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261217avatar1',
-  '/ai/app.js?v=20261217avatar1',
+  '/ai/app.css?v=20261217call1',
+  '/ai/app.js?v=20261217call1',
   '/ai/i18n27.js?v=20261216interp14',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
@@ -22,9 +23,9 @@ const CORE = [
   '/ai/geo-share.js?v=3',
   '/ai/vendor/leaflet.js?v=1',
   '/ai/vendor/leaflet.css?v=1',
-  '/ai/music.css?v=1',
-  '/ai/music.js?v=1',
-  '/ai/i18n27_music.js?v=1',
+  '/ai/music.css?v=3',
+  '/ai/music.js?v=3',
+  '/ai/i18n27_music.js?v=3',
   '/ai/build-sim.js?v=5',
   '/ai/manifest.webmanifest',
   '/ai/icon-mobius-white.png',
@@ -33,6 +34,7 @@ const CORE = [
   '/ai/icon-mobius-dark.png',
   '/ai/logo-mark-white.png',
   '/ai/logo-mark-dark.png',
+  '/ai/logo-word-llano.png?v=20261217brand',
   '/ai/apple-touch-icon-mobius.png',
   '/ai/favicon-mobius.png',
   '/ai/og-llano-one.png?v=20261216gold',
@@ -124,15 +126,15 @@ self.addEventListener('fetch', (e) => {
 });
 
 /* ══════════════════════════════════════════════════════════════
-   🔔 2026-12-16 (#76862) — 라노원이 닫혀 있어도 뜨는 착신 알림
+   🔔 2026-12-16 (#76862) — 라노가 닫혀 있어도 뜨는 착신 알림
    · 서버(/ai/call/signal kind='ring')가 Web Push 로 보낸 내용을 받아
      안드로이드 알림창에 [받기]/[거절] 버튼과 함께 띄웁니다.
-   · 알림을 누르면 /ai/?callroom=<방>&callauto=1 로 라노원을 엽니다.
+   · 알림을 누르면 /ai/?callroom=<방>&callauto=1 로 라노를 엽니다.
    ══════════════════════════════════════════════════════════════ */
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = (e.data && e.data.json) ? (e.data.json() || {}) : {}; } catch (err) { d = {}; }
-  const title = d.title || '📞 라노원 전화';
+  const title = d.title || '📞 라노 전화';
   const body = d.body || '전화가 왔습니다 — 눌러서 받으세요';
   const room = d.room || '';
   const url = d.url || ('/ai/' + (room ? ('?callroom=' + encodeURIComponent(room) + '&callauto=1') : ''));

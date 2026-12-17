@@ -642,7 +642,7 @@
     if (!p) return '';
     var b = p.bldg || {};
     var L = [];
-    L.push('AI 건축·인테리어 사전 기획서 (라노 LLANO One)');
+    L.push('AI 건축·인테리어 사전 기획서 (라노 LLANO)');
     L.push('작성 ' + new Date().toLocaleString('ko-KR'));
     L.push('');
     L.push('■ 대상');
@@ -681,7 +681,7 @@
     L.push('');
     L.push('※ 이 문서는 공개데이터(건축물대장·국토부 실거래)와 업계 평균 단가로 만든 사전 기획 참고자료입니다.');
     L.push('   정밀 CAD 도면·mm 단위 실측이 아니며, 실제 공사비는 현장 실측과 2~3개 업체 견적으로 확정됩니다.');
-    L.push('   라노 LLANO One · llano.co.kr/ai/');
+    L.push('   라노 (LLANO) · llano.co.kr/ai/');
     return L.join('\n');
   }
 
