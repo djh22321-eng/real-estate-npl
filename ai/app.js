@@ -3103,6 +3103,14 @@
     }
     function crPaint(w) {
       if (!w || !w.ok) return;
+      /* 2026-12-17 — 🔐 통합 관리자 모드에서는 서버 지갑을 읽어 와도 화면은 «무제한»으로 그립니다. */
+      if (window.LLANO_ONE_ADMIN) {
+        w = Object.assign({}, w, {
+          unlimited: true, credits: 0, plan: 'owner', planLabel: '👑 관리자 · 무제한',
+          left: { ai: -1, gov: -1, web: -1 },
+          foot: '관리자 모드 — AI·공공조회·검색을 이용권·한도 없이 씁니다.'
+        });
+      }
       CR.w = w;
       var un = !!w.unlimited;
       var limAi = (w.limit && w.limit.ai) || 10, limGov = (w.limit && w.limit.gov) || 3;
