@@ -3771,7 +3771,7 @@ body[data-theme="dark"] .topbar .icon-btn.menu-btn,body[data-theme="dark"] .topb
    ══════════════════════════════════════════════════════════════════════════ */
 .rail .rail-top{
   position:sticky;top:0;z-index:6;
-  margin:-22px -18px 0;
+  margin:0 -18px 0;
   padding:16px 18px 13px;
   background:linear-gradient(180deg,#ffffff 0%,#ffffff 74%,#f2faf6 100%)!important;
   border-bottom:1px solid rgba(9,60,45,.16);
@@ -3792,8 +3792,8 @@ body[data-rail-theme="bloom"] .rail .rail-top{
   border-bottom-color:rgba(9,60,45,.16);
 }
 /* 로고 — 흰 구역 위에서 더 크고 또렷하게 */
-.rail .brand .brand-word{height:24px!important}
-@media (min-width:561px){ .rail .brand .brand-word{height:26px!important} }
+.rail .brand .brand-word{height:28px!important}
+@media (min-width:900px){ .rail .brand .brand-word{height:clamp(28px,2.3vw,33px)!important} }
 .rail .brand .brand-mark{box-shadow:0 4px 10px -6px rgba(6,40,30,.55)}
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -3846,6 +3846,7 @@ body[data-theme="dark"] .snd-pill{background:#122c25!important;color:#d6f5e7!imp
 
 /* 2026-12-18 — 메뉴 로고 구역 높이를 상단 로고 줄과 똑같이(모바일 66 · PC 76) 맞춰
    두 구역의 구분선이 한 줄로 이어지게 합니다(디자이너식 정렬). */
+.rail{padding-top:0!important}
 .rail .rail-top{
   height:76px!important;padding:0 18px!important;
   display:flex;align-items:center;justify-content:space-between;
