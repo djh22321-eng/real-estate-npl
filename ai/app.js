@@ -3212,6 +3212,7 @@
           });
         } catch (e) { }
         try { if ($('#menuAdminBtn')) { $('#menuAdminBtn').textContent = '👑 관리자 모드 (켜짐)'; } } catch (e2) { }
+      try { if ($('#railAdminBtn')) { $('#railAdminBtn').innerHTML = '<span>👑</span> 관리자(켜짐)'; } } catch (e3) { }
       }
       paintAdminWallet();
       setTimeout(paintAdminWallet, 700);
@@ -3220,6 +3221,7 @@
     window.LLANO_ADMIN_OFF = function () {
       window.LLANO_ONE_ADMIN = false;
       try { if ($('#menuAdminBtn')) { $('#menuAdminBtn').textContent = '👑 관리자 모드'; } } catch (e) { }
+      try { if ($('#railAdminBtn')) { $('#railAdminBtn').innerHTML = '<span>👑</span> 관리자 모드'; } } catch (e3) { }
       try { crLoad(); } catch (e2) { }
     };
     setTimeout(crLoad, 2500);
