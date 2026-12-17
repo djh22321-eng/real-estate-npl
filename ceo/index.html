@@ -11957,11 +11957,17 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       var a = mAudio(); if (!a) return;
       if (MUS.kind === 'radio'){
         if (!c0) return;
-        /* 백그라운드에서 끊긴 HLS·스트림은 ‘새로 연결’해야 나옵니다 */
-        if (a.paused || a.ended || a.error || !a.getAttribute('src') || (MUS.hls && !a.currentSrc)){
+        /* 🎵 2026-12-17 — 먼저 ‘즉시 이어재생’을 시도하고, 정말 끊긴 스트림(오류·종료)만 새로 연결합니다.
+           (예전엔 무조건 새로 접속해 돌아올 때마다 2~4초 멈춘 듯 들렸습니다) */
+        if (a.error || a.ended || !a.currentSrc || (MUS.hls && !a.currentSrc)){
           try { radioPlay(c0); } catch (e2){}
           return;
         }
+        if (a.paused){
+          var pr = a.play();
+          if (pr && pr.catch) pr.catch(function (){ try { radioPlay(c0); } catch (e3){} });
+        }
+        return;
       }
       if (a.paused){ try { var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch (e){}
       }
