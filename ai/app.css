@@ -778,6 +778,13 @@ body{color:#111111!important;font-weight:600!important}
 .video-label em{font-style:normal;color:#a7f3d0}
 .remote-placeholder{text-align:center;color:#fff;padding:20px}
 .remote-placeholder b{display:block;font-size:16px;font-weight:800;margin-bottom:4px}
+/* 2026-12-17 (#77520) — 혼자 들어온 통화 화면에서 '누구에게 걸까요?'를 한 번에 */
+.call-whom-btn{display:block;width:100%;max-width:320px;margin:8px auto 0;min-height:46px;padding:0 14px;border:0;border-radius:99px;
+  background:#FEE500;color:#191919;font-size:14px;font-weight:900;line-height:1.25;word-break:keep-all}
+.call-whom-btn:active{transform:scale(.99)}
+/* 1:1 전체화면(혼자 들어온 상태)에서는 상대 박스가 작아지므로 글자를 줄여 한 줄로 */
+.video-grid[data-layout="solo"] .call-whom-btn{font-size:12px;min-height:38px;margin-top:6px;padding:0 8px;white-space:nowrap}
+body:not([data-theme="dark"]) .call-whom-btn{background:#0f6b4f;color:#ffffff}
 .call-controls{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 16px calc(12px + var(--safe-b));background:rgba(15,23,42,.92);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
 .c-ctrl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 14px;border-radius:12px;background:#334155;border:1px solid rgba(255,255,255,.15);color:#ffffff;font-size:15px;font-weight:800;cursor:pointer}
 .c-ctrl span{font-size:11px;font-weight:700}
@@ -3286,6 +3293,25 @@ body.call-mode .video-grid[data-layout="one-to-one"] .video-box.local{width:104p
 .cp2-dial b{flex:1;min-width:0;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cp2-dial button{flex:0 0 auto;height:34px;padding:0 14px;border-radius:99px;background:#FEE500;color:#191919;font-size:13px;font-weight:900}
 .cp2-empty{padding:18px 8px;text-align:center;font-size:12.5px;font-weight:700;color:#5b7268}
+.cp2-sub{margin:-2px 0 0;font-size:12px;font-weight:700;color:#5b7268;line-height:1.45;word-break:keep-all}
+/* ── 2026-12-17 (#77520) — 친구 0명 빈 목록: 안내 문구 대신 바로 누를 수 있는 큰 버튼 3개 ── */
+.cp2e{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 2px 4px;text-align:center}
+.cp2e-ico{font-size:32px;line-height:1.1}
+.cp2e-t{font-size:15.5px;font-weight:900;color:#0c2f22;letter-spacing:-.3px;word-break:keep-all}
+.cp2e-s{margin:0 4px 2px;font-size:12.5px;font-weight:700;line-height:1.55;color:#5b7268;word-break:keep-all}
+.cp2e-b{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;padding:0 12px;
+  border-radius:16px;border:2px solid #cfe3d9;background:#ffffff;font-size:15px;font-weight:900;color:#0b4a38;line-height:1.25}
+.cp2e-b.cp2e-main{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff;min-height:56px;font-size:16px}
+.cp2e-b.cp2e-ghost{background:#f4f7f5;border-color:#dbe6e1;color:#33475b;font-size:14px;min-height:46px}
+.cp2e-b:active{transform:scale(.99)}
+.cp2-dial2{display:flex;gap:6px}
+.cp2-dial2 button{flex:1 1 0;min-width:0;min-height:44px;padding:0 8px;border-radius:14px;border:2px solid #cfe3d9;
+  background:#f4faf7;color:#0b4a38;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-theme="dark"] .cp2e-t{color:#ffffff}
+body[data-theme="dark"] .cp2e-s{color:#a9c4b9}
+body[data-theme="dark"] .cp2e-b{background:#16332b;border-color:#2b5748;color:#e6f7ef}
+body[data-theme="dark"] .cp2e-b.cp2e-main{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+body[data-theme="dark"] .cp2-dial2 button{background:#16332b;border-color:#2b5748;color:#e6f7ef}
 .cp2-foot{display:flex;gap:6px;padding-top:2px}
 .cp2-foot button{flex:1;height:40px;border-radius:12px;border:1px solid #cbd8d1;background:#ffffff;color:#33475b;font-size:13px;font-weight:800}
 .cp2-rooms{border-top:1px dashed #cfe3d9;padding-top:6px}

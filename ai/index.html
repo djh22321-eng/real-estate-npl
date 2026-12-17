@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261217call1">
+<link rel="stylesheet" href="/ai/app.css?v=20261217callpick1">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=4">
 </head>
@@ -425,6 +425,8 @@
               <b id="remoteRoomName">글로벌 톡 회의실</b>
               <p style="font-size:12px;color:#cbd5e1;margin:4px 0 12px">상대방이 초대 링크를 누르면 자동으로 1:1 전체화면 · 다자간 분할로 바뀝니다</p>
               <button type="button" class="primary" id="btnShareCallLink" style="padding:8px 16px;border-radius:99px;font-size:13px">🔗 친구·회원에게 초대 링크 보내기</button>
+              <!-- 2026-12-17 (#77520) — 혼자 들어온 화면에서도 누구에게 걸지 바로 고를 수 있게 -->
+              <button type="button" class="call-whom-btn" id="btnCallWhom">📞 누구에게 걸까요?</button>
             </div>
             <video id="remoteVideo" autoplay playsinline hidden></video>
           </div>
@@ -1135,7 +1137,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261217calldir2" defer></script>
+<script src="/ai/app.js?v=20261217callpick1" defer></script>
 <script src="/ai/music.js?v=4" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 <!-- ═══ 🔐 통합 관리자 PIN 창 (2026-12-17) ═════════════════════════════════════

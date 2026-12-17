@@ -5503,7 +5503,11 @@
       }
       return null;
     }
+    /* 2026-12-17 (#77520) — [＋ 친구 추가]로 이 통화 창을 잠시 닫았을 때, 친구가 추가되면
+       이 창을 그 사람의 3색 버튼(일반·음성·화상)으로 다시 띄우기 위한 표시 */
+    var CALLPICK_RETURN = null;
     function callPicker(media, tab, preset) {
+      CALLPICK_RETURN = null;   /* 새로 창을 열면 이전 '추가 후 돌아오기' 표시는 지움 */
       var isVid = media === 'video';
       /* 2026-12-17 — preset(친구·대화방)을 넘기면 목록·탭·검색 없이 그 사람의 3색 버튼 창만 바로 */
       var DIRECT = !!(preset && typeof preset === 'object');
@@ -5519,8 +5523,9 @@
       box.className = 'cp2-scrim';
       box.innerHTML =
         '<div class="cp2-card" role="dialog" aria-modal="true" aria-label="' + esc(t1('전화 · 모임방')) + '">' +
-          '<div class="cp2-head"><b>' + (isVid ? '📹' : '📞') + ' ' + esc(t1('전화 걸기')) + '</b>' +
+          '<div class="cp2-head"><b>' + (isVid ? '📹' : '📞') + ' ' + esc(t1('누구에게 걸까요?')) + '</b>' +
             '<button type="button" class="cp2-x" id="cp2X" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
+          '<p class="cp2-sub" id="cp2Sub">' + esc(t1('이름이나 번호를 누르면 📞 일반전화 · 🎙️ 음성 · 📹 화상 중에서 고릅니다')) + '</p>' +
           '<div class="cp2-tabs" id="cp2Tabs">' +
             '<button type="button" class="cp2-tab" data-tab="one">📞 ' + esc(t1('1:1 전화')) + '</button>' +
             '<button type="button" class="cp2-tab" data-tab="room">👥 ' + esc(t1('모임방')) + '</button>' +
@@ -5566,6 +5571,72 @@
       function phoneDisp(ph) { return ph ? ((typeof phFmt === 'function') ? phFmt(ph) : ph) : ''; }
 
       var cur = null;
+
+      function refreshFr() {
+        try { fr = (typeof snsMembers !== 'undefined' && snsMembers) ? snsMembers.slice(0) : []; } catch (e) { fr = []; }
+      }
+      /* 2026-12-17 (#77520) — 친구 0명일 때 안내 문구만 두지 않고, 그 자리에서 바로 누를 수 있는
+         [＋ 친구 추가] · [📱 내 폰 연락처에서 가져오기] · [☎ 번호 직접] 큰 버튼 3개를 띄웁니다. */
+      function emptyActsHtml(isSearch, raw) {
+        return '<div class="cp2e">' +
+          '<span class="cp2e-ico" aria-hidden="true">' + (isSearch ? '🔍' : '📇') + '</span>' +
+          '<b class="cp2e-t">' + esc(isSearch ? t1('찾는 사람이 없습니다') : t1('아직 전화할 친구가 없어요')) + '</b>' +
+          '<p class="cp2e-s">' + esc(isSearch
+            ? t1('이 번호를 친구로 저장하면 음성·화상 통화를 바로 걸 수 있어요.')
+            : t1('폰 연락처를 그대로 가져오면 이름·번호가 바로 친구가 되어 눌러서 걸 수 있습니다.')) + '</p>' +
+          '<button type="button" class="cp2e-b cp2e-main" data-cpact="add" data-num="' + esc(raw || '') + '">＋ ' + esc(t1('친구 추가 (이름·번호 넣기)')) + '</button>' +
+          '<button type="button" class="cp2e-b" data-cpact="contacts">📱 ' + esc(t1('내 폰 연락처에서 가져오기')) + '</button>' +
+          '<button type="button" class="cp2e-b cp2e-ghost" data-cpact="pad">☎ ' + esc(t1('번호 직접 눌러 걸기')) + '</button>' +
+          '</div>';
+      }
+      /* ＋ 친구 추가 — 이 창을 닫고 기존 '번호로 친구추가' 시트를 엽니다(번호는 미리 채워 둡니다).
+         추가가 끝나면 snsAddFriend 가 CALLPICK_RETURN 을 보고 이 통화 창을 다시 띄웁니다. */
+      function cpAddSheet(num) {
+        var d = String(num || '').replace(/[^0-9]/g, '');
+        CALLPICK_RETURN = { media: media, tab: TAB };
+        close();
+        try { openPhoneSheet('friend'); } catch (e) { }
+        setTimeout(function () {
+          try {
+            if (d.length >= 9 && d.length <= 11 && $('#snsFriendPhone')) $('#snsFriendPhone').value = phoneDisp(d) || d;
+            var nm = $('#snsFriendName');
+            if (nm) { try { nm.focus(); } catch (e2) { } }
+          } catch (e3) { }
+        }, 150);
+      }
+      /* 📱 내 폰 연락처에서 가져오기 — 지원하면 즉시 연락처 고르기를 띄우고, 끝나면 이 창에 바로 채웁니다.
+         미지원 브라우저는 안내 후 친구 추가 시트로 연결합니다. */
+      function cpContacts() {
+        var ok = false;
+        try { ok = !!(navigator.contacts && navigator.contacts.select); } catch (e0) { ok = false; }
+        if (!ok) {
+          toast(t1('이 브라우저는 연락처 가져오기를 지원하지 않습니다 — 이름·번호를 직접 넣어 주세요'));
+          cpAddSheet('');
+          return;
+        }
+        toast('📱 ' + t1('연락처를 고르세요'));
+        navigator.contacts.select(['name', 'tel'], { multiple: true }).then(function (list) {
+          var added = 0;
+          (list || []).forEach(function (c) {
+            var nm = String((c && c.name && c.name[0]) || '').trim();
+            var tel = String((c && c.tel && c.tel[0]) || '');
+            var ph = phNorm(tel);
+            if (!ph) return;
+            if (snsMembers.some(function (m) { return phNorm(m.phone || '') === ph; })) return;
+            try { snsUnmarkRemoved({ id: 'loc-' + ph, phone: ph }); } catch (eU) { }
+            snsMembers.unshift({ id: 'loc-' + ph, name: nm || ('친구 ' + ph.slice(-4)), flag: '📱', role: t1('연락처에서 추가'), phone: ph, online: false });
+            added++;
+          });
+          try { snsMembersSave(); } catch (eS) { }
+          refreshFr();
+          try { renderOne(); } catch (eR) { }
+          try { renderFriendList(); } catch (eF) { }
+          try { renderMembersBar(); } catch (eM) { }
+          toast(added
+            ? '📱 ' + t1('연락처 {n}명을 친구로 추가했습니다 — 눌러서 바로 거세요', { n: added })
+            : t1('새로 추가할 번호가 없습니다'));
+        }).catch(function () { toast(t1('연락처 가져오기를 취소했습니다')); });
+      }
 
       function paintTabs() {
         tabs.querySelectorAll('[data-tab]').forEach(function (b) {
@@ -5698,6 +5769,7 @@
 
       /* ① 1:1 전화 목록 */
       function renderOne() {
+        refreshFr();
         var q = String(qEl.value || '').trim();
         var qd = digits(q);
         var ql = q.toLowerCase();
@@ -5737,6 +5809,13 @@
         if (direct) {
           html += '<div class="cp2-dial"><b>' + esc(phoneDisp(direct) || direct) + '</b>' +
             '<button type="button" data-dial="' + esc(direct) + '">📞 ' + esc(t1('바로 걸기')) + '</button></div>';
+          /* 2026-12-17 (#77520) — 번호만 입력해도 [친구로 저장하고 음성·화상으로 걸기]·[초대 링크]를 한 자리에서 */
+          if (!list.length) {
+            html += '<div class="cp2-dial2">' +
+              '<button type="button" data-cpact="addnum" data-num="' + esc(direct) + '">＋ ' + esc(t1('이 번호로 친구 추가')) + '</button>' +
+              '<button type="button" data-cpact="invnum" data-num="' + esc(direct) + '">🔗 ' + esc(t1('이 번호로 초대 링크')) + '</button>' +
+              '</div>';
+          }
         }
         var favCount = list.filter(isFav).length;
         if (favCount) html += '<div class="cp2-h">⭐ ' + esc(t1('즐겨찾기')) + '</div>';
@@ -5744,7 +5823,10 @@
         if (favCount && list.length > favCount) html += '<div class="cp2-h">👥 ' + esc(t1('친구')) + '</div>';
         list.forEach(function (m) { if (!isFav(m)) html += rowHtml(m); });
         if (!list.length) {
-          html += '<div class="cp2-empty">' + esc(q ? t1('찾는 사람이 없습니다') : t1('친구가 없습니다 — [＋ 친구 추가]로 번호를 넣어 보세요')) + '</div>';
+          /* 2026-12-17 (#77520) — 친구 0명: 글자만 있는 안내 대신 바로 누를 수 있는 큰 버튼을 그 자리에 */
+          if (!q) html += emptyActsHtml(false, '');
+          else if (!direct) html += emptyActsHtml(true, q);
+          else html += '<div class="cp2-empty">' + esc(t1('이 번호로 저장된 친구는 아직 없습니다')) + '</div>';
         }
         body.innerHTML = html;
         fr.forEach(function (m) {
@@ -5840,6 +5922,26 @@
       });
 
       body.addEventListener('click', function (ev) {
+        /* 2026-12-17 (#77520) — 빈 목록·번호 입력에서 바로 뜨는 액션 버튼 */
+        var hitAct = pickUp(ev.target, body, 'data-cpact');
+        if (hitAct) {
+          var act = hitAct.getAttribute('data-cpact');
+          var anum = hitAct.getAttribute('data-num') || '';
+          if (act === 'add') { cpAddSheet(anum || (TAB === 'one' ? String(qEl.value || '') : '')); return; }
+          if (act === 'addnum') { cpAddSheet(anum); return; }
+          if (act === 'contacts') { cpContacts(); return; }
+          if (act === 'invnum') {
+            close();
+            try { sendFriendInvite({ id: 'loc-' + anum, name: '', phone: anum }); } catch (eIN) { }
+            return;
+          }
+          if (act === 'pad') {
+            var preP = String(qEl.value || '').replace(/[^0-9+]/g, '');
+            close();
+            try { dialPadOpen(preP); } catch (ePD) { }
+            return;
+          }
+        }
         var hitFav = pickUp(ev.target, body, 'data-fav');
         var hitOpen = pickUp(ev.target, body, 'data-open');
         var hitRoom = pickUp(ev.target, body, 'data-roompick');
@@ -6094,6 +6196,11 @@
             try { snsUnmarkRemoved({ id: 'loc-' + ph, phone: ph }); } catch (eU1) { }
             var memL = addFriendMember({ id: 'loc-' + ph, name: nm, phone: ph, role: t1('이 기기에 저장') });
             if (memL) try { snsApplyPendingAddAva(memL); } catch (eAVL) { }
+            if (memL && CALLPICK_RETURN) {
+              var crL = CALLPICK_RETURN; CALLPICK_RETURN = null;
+              try { closeSheets(); } catch (eCL1) { }
+              try { callPicker(crL.media || 'video', crL.tab || 'one', memL); return; } catch (eCL2) { }
+            }
             if (memL) {
               try { renderMembersBar(); } catch (eL1) { }
               try { renderFriendList(); } catch (eL2) { }
@@ -6116,6 +6223,13 @@
           var mem = addFriendMember(f) || f;
           try { snsApplyPendingAddAva(mem); } catch (eAVS) { }
           if (j.members) shareMergeMembers(j.members);
+          /* 2026-12-17 (#77520) — [📹 화상·전화] 대상자 창에서 [＋ 친구 추가]로 온 경우,
+             추가된 그 사람의 3색 통화 버튼을 바로 다시 띄워 고른 뒤 바로 걸 수 있게 */
+          if (CALLPICK_RETURN) {
+            var crA = CALLPICK_RETURN; CALLPICK_RETURN = null;
+            try { closeSheets(); } catch (eCA1) { }
+            try { callPicker(crA.media || 'video', crA.tab || 'one', mem); return; } catch (eCA2) { }
+          }
           openMemberDm(mem);
           renderMembersBar();
           if (hits) {
@@ -8481,6 +8595,11 @@
       try { callOptsToggle(false); } catch (eCR0) { }
       try { callPicker('video', 'room'); } catch (eCR) { }
     });
+    /* 2026-12-17 (#77520) — 빈 회의실에 혼자 들어온 상태에서도 '누구에게 걸까요?'를 바로 누를 수 있게 */
+    if ($('#btnCallWhom')) $('#btnCallWhom').addEventListener('click', function () {
+      try { callOptsToggle(false); } catch (eCW0) { }
+      try { callPicker('video'); } catch (eCW) { }
+    });
     if ($('#callOptSnd')) $('#callOptSnd').addEventListener('click', function (ev) {
       var ts = (function (el, root) {
         var t = el;
@@ -9517,7 +9636,16 @@
         });
     });
     $$('#modeTabs button').forEach(function (b) {
-      b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
+      b.addEventListener('click', function () {
+        var md = b.getAttribute('data-mode');
+        /* 2026-12-17 (#77520) — 통화 중이 아닐 때 [📹 화상·전화] 탭을 누르면 빈 회의실로 덩그러니 들어가지 않고
+           '누구에게 걸까요?' 대상자 선택 창을 먼저 열어 바로 걸 사람을 고르게 합니다.
+           (통화 중 전환 · 초대 링크/모임방으로 들어오는 길은 그대로 switchMode) */
+        if (md === 'call' && !(typeof NETCALL !== 'undefined' && NETCALL && NETCALL.on)) {
+          try { callPicker('video'); return; } catch (eCT) { }
+        }
+        switchMode(md);
+      });
     });
     /* 💬 2026-12-16 카톡식 하위 탭 [👥 친구] / [💬 대화방] · [＋ 친구 추가] · [← 목록] */
     $$('#snsSubtabs button[data-snstab]').forEach(function (b) {
@@ -9567,7 +9695,7 @@
     if ($('#flSelCancel')) $('#flSelCancel').addEventListener('click', function () { try { snsSelExit(); } catch (eSC) { } });
     if ($('#snsPhoneBtn')) $('#snsPhoneBtn').addEventListener('click', function () { openPhoneSheet('me'); });
     if ($('#snsArchiveBtn')) $('#snsArchiveBtn').addEventListener('click', function () { openArchiveSheet(); });
-    if ($('#snsPhoneClose')) $('#snsPhoneClose').addEventListener('click', function () { $('#sheetSnsPhone').hidden = true; });
+    if ($('#snsPhoneClose')) $('#snsPhoneClose').addEventListener('click', function () { $('#sheetSnsPhone').hidden = true; CALLPICK_RETURN = null; });
     if ($('#arcClose')) $('#arcClose').addEventListener('click', function () { $('#sheetArchive').hidden = true; });
     if ($('#arcSubmit')) $('#arcSubmit').addEventListener('click', function () { archiveSubmit(); });
     $$('#snsPhTabs button').forEach(function (b) {
