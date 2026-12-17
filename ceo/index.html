@@ -11606,6 +11606,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   function radioPlay(c){
     MUS_PEND = false;
     MUS_WANT.want = true;
+    MUS.playAfter = 0;
     wakeQuiet();
     ytHardStop();
     var au = mAudio(); if (!au) return;
@@ -11682,6 +11683,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   function localPlay(c){
     MUS_PEND = false;
     MUS_WANT.want = true;
+    MUS.playAfter = 0;
     wakeQuiet();
     ytHardStop(); hlsDestroy();
     var au = mAudio(); if (!au) return;
@@ -11910,7 +11912,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     var au = mAudio();
     if (au){
       au.volume = MUS.vol;
-      au.addEventListener('playing', function (){ MUS.on = true; msState('playing'); paintMusic(); msPosition(); });
+      au.addEventListener('playing', function (){ MUS.on = true; MUS.playAfter = 0; msState('playing'); paintMusic(); msPosition(); });
       au.addEventListener('timeupdate', function (){ if (!au.paused) msPosition(); });
       au.addEventListener('pause', function (){
         if (MUS.kind === 'radio' || MUS.kind === 'local'){ MUS.on = false; paintMusic(); }
@@ -12063,11 +12065,21 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       }
       /* ── 라디오·내장 음원 ── */
       var a = mAudio(); if (!a) return;
-      if (MUS.kind === 'radio' && (a.error || a.ended || !a.currentSrc)){ try { radioPlay(c); } catch (e){} return; }
-      if (!a.paused && !a.ended && !a.error) return;        /* 이미 나오는 중 */
+      if (MUS.kind === 'radio'){
+        if (a.error || a.ended || !a.currentSrc){ MUS.playAfter = 0; try { radioPlay(c); } catch (e){} return; }
+        if (!a.paused && !a.ended){ MUS.playAfter = 0; return; }          /* 이미 나오는 중 */
+        /* 🎵 2026-12-17 — play() 가 데이터를 못 받아 2.5초 넘게 멈춰 있으면 스트림을 새로 연결합니다 */
+        if (MUS.playAfter && Date.now() - MUS.playAfter > 2500){ MUS.playAfter = 0; try { radioPlay(c); } catch (e){} return; }
+        MUS.playAfter = MUS.playAfter || Date.now();
+        wakeQuiet();
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function(){ MUS.playAfter = 0; try { radioPlay(c); } catch (e){} });
+        return;
+      }
+      if (!a.paused && !a.ended && !a.error){ MUS.playAfter = 0; return; }  /* 이미 나오는 중 */
       wakeQuiet();
-      var p = a.play();
-      if (p && p.catch) p.catch(function(){
+      var p2 = a.play();
+      if (p2 && p2.catch) p2.catch(function(){
         blockedN++;
         if (blockedN >= 2){ blockedN = 0; MUS_WANT.want = false; MUS_PEND = true; paintMusic(); }  /* 터치 대기로 */
       });
