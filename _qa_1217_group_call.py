@@ -14,8 +14,8 @@ BASE = os.environ.get('QABASE', 'https://llano.co.kr/ai/')
 V = os.environ.get('QAV', 'grp1')
 ROOM = 'qa1217' + str(int(time.time()))[5:]
 
-A = {"id": "u-9831feb88dbe", "name": "검수테스트", "phone": "", "code": "LN-P8K8-YFB9", "friends": [], "avatar": ""}
-B = {"id": "u-104c970f7f54", "name": "검수테스트B1217", "phone": "", "code": "LN-SY3D-PTPZ", "friends": [], "avatar": ""}
+# 2026-12-17 — 모임방 검수는 계정이 필요 없습니다(방 이름만 같으면 연결).
+#   계정을 넣으면 공개 회원 목록에 검수 계정이 다시 생기므로 넣지 않습니다.
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -48,7 +48,6 @@ with sync_playwright() as pw:
     W, H = ((390, 844) if os.environ.get('QAMOBILE') == '1' else (1180, 820))
     ca = br.new_context(viewport={'width': W, 'height': H}, permissions=['camera', 'microphone'])
     cb = br.new_context(viewport={'width': W, 'height': H}, permissions=['camera', 'microphone'])
-    ca.add_init_script(boot(A)); cb.add_init_script(boot(B))
     pa = ca.new_page(); pb = cb.new_page()
     for p, tg in ((pa, 'A'), (pb, 'B')):
         p.on('pageerror', lambda e, t=tg: errs.append([t, 'pageerror', str(e)[:160]]))
