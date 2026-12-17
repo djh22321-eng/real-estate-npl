@@ -11115,11 +11115,27 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       (s.memo ? '문의: ' + s.memo + '\n' : '') +
       '\n※ 법률 대리·수익 보장이 아닌 공개 자료 기반 분석 자료 서비스입니다.';
   }
+  /* ── 라노라이프 스마트스토어(카드결제·네이버페이) 상품 직링크 ── */
+  var ST_MEMBER = 'https://smartstore.naver.com/llanomarket/products/13957918747';
+  var ST_REPORT = 'https://smartstore.naver.com/llanomarket/products/13957918748';
+  var ST_BID    = 'https://smartstore.naver.com/llanomarket/products/13957918749';
+  var ST_STORE  = 'https://smartstore.naver.com/llanomarket';
+  function stBtn(url, label) {
+    return '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:#03C75A;color:#fff;font-weight:900;font-size:13px;padding:9px 14px;border-radius:9px;text-decoration:none;box-shadow:0 8px 18px -12px rgba(3,199,90,.9)">' + label + '</a>';
+  }
+  function stUrlFor(s) {
+    var a = (s && s.amount) ? Number(s.amount) : 0;
+    if (a === 99000) return ST_BID;
+    if (a === 39000) return ST_REPORT;
+    if (a === 49000 || a === 19000 || a === 0) return ST_MEMBER;
+    return ST_STORE;
+  }
   function payBlock(s) {
     var links = '';
     if (C.toss) links += '<a href="' + R.esc(C.toss) + '" target="_blank" rel="noopener">토스로 결제 →</a>';
     if (C.kakaopay) links += '<a href="' + R.esc(C.kakaopay) + '" target="_blank" rel="noopener">카카오페이 →</a>';
     if (C.market) links += '<a href="' + R.esc(C.market) + '" target="_blank" rel="noopener">크몽·숨고 →</a>';
+    links += stBtn(stUrlFor(s), '💳 카드결제 / 네이버페이 (스마트스토어) →');
     var rows = '';
     if (C.bank && C.account) {
       rows += '<div class="pay-row"><span class="k">입금 계좌</span><span class="v"><b class="acct allow-copy">' + R.esc(C.account) + '</b> <button class="copy-btn" data-copyacct="1">복사</button></span></div>' +
@@ -15095,6 +15111,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '</ul>' +
       '<div class="ds-eb-btns">' +
       '<a class="ds-eb-btn pri" href="#" data-eb-pay="1">💳 첫 달 ' + EARLY_BIRD.price + ' 정회원 결제 (카드·무통장·전화)</a>' +
+      '<a class="ds-eb-btn" style="background:#03C75A;color:#fff" href="' + ST_MEMBER + '" target="_blank" rel="noopener">💳 카드·네이버페이로 바로 결제 (스마트스토어)</a>' +
       '<a class="ds-eb-btn sec" href="mailto:' + EARLY_BIRD.mail + '?subject=' + encodeURIComponent('[LLANO 정회원] 첫 달 19,000원 문의') + '&body=' + encodeURIComponent('성함 / 연락처 / 물건 관심 지역을 적어 보내주세요.\n\n· 얼리버드 첫 달 19,000원 (정가 월 49,000원)\n· 선착순 30명\n') + '">✉️ 메일로 문의 (' + EARLY_BIRD.mail + ')</a>' +
       '</div>' +
       '<div class="ds-eb-foot">가입·결제 확인 후 정회원 링크를 보내 드립니다 · 언제든 해지할 수 있습니다</div>' +
@@ -18348,6 +18365,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<button type="button" class="la-btn" data-la="login">🔑 관리자 로그인</button>' +
       '<button type="button" class="la-btn" data-la="close">둘러보기 계속</button>' +
       '</div>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' + stBtn(ST_MEMBER, '💳 카드결제 / 네이버페이 — 정회원 19,000원') + stBtn(ST_REPORT, '권리·수익률 리포트 39,000원') + '</div>' +
       '<div class="la-note">※ 결제창에서 <b>신용·체크카드 / 무통장 입금 / 전화 가입</b> 중 하나를 고르시면 됩니다. 결제 확인 후 정회원 기능이 열립니다.</div>' +
       '</div></div>'
     );
