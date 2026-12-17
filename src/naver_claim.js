@@ -188,6 +188,15 @@
   else setTimeout(bind, 400);
   /* 늦게 그려지는 결제 창(모달)에도 붙도록 한 번 더 */
   setTimeout(bind, 2500);
+  /* 결제 창을 나중에 그리는 사이트(라노 payBox 등)에도 붙도록 DOM 변화를 지켜봅니다. */
+  try {
+    var pending = null;
+    var mo = new MutationObserver(function () {
+      if (pending) return;
+      pending = setTimeout(function () { pending = null; try { bind(); } catch (e) { } }, 350);
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) { /* 구형 브라우저는 무시 */ }
 
   window.NAVER_CLAIM = { open: open, bind: bind, api: API };
 })();
