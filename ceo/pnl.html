@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2239">
+<meta name="robots" content="noindex,nofollow">
+<title>💹 라노 실시간 손익판 — 매출·수수료·세금·비용·순수익</title>
+<meta name="description" content="라노 원·명운사주·달결·라노 부동산·라노마켓의 들어오는 돈과 나가는 돈을 결제 수수료·세금·비용까지 나눠 실시간으로 계산하는 대표님 전용 손익판">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<link rel="stylesheet" href="./pnl_desk.css?v=1217j">
+<style>
+/* ── 이 창(별도 창) 전용 바깥 틀 — 안쪽 카드 디자인은 pnl_desk.css ── */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#0B1724;
+  background-image:radial-gradient(1100px 520px at 12% -10%,#12405B 0%,transparent 62%),
+                   radial-gradient(900px 460px at 96% 0%,#0F3A2E 0%,transparent 60%);
+  color:#EAF3FB;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  -webkit-text-size-adjust:100%;min-height:100vh
+}
+.pnl-page{max-width:1280px;margin:0 auto;padding:12px 12px 30px}
+.pnl-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:9px;
+  border-radius:16px;background:linear-gradient(135deg,rgba(16,46,66,.96),rgba(8,26,38,.98));
+  border:1.5px solid rgba(94,214,255,.35);box-shadow:0 16px 40px -30px #000}
+.pnl-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.pnl-brand .ic{font-size:22px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,213,107,.55))}
+.pnl-brand b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.03em;color:#fff}
+.pnl-brand i{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#9ED7F0;margin-top:1px}
+.pnl-top-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.pnl-top-r .pnl-stamp{color:#B9D8EA}
+.pnl-top-r .pnl-live{background:rgba(18,183,106,.16);border-color:rgba(18,183,106,.55);color:#7BFFC4}
+.pnl-top-r .pnl-live i{background:#41F5A4}
+.pnl-top-r .pnl-btn.ghost{background:rgba(255,255,255,.08);color:#EAF3FB;border-color:rgba(150,220,255,.45)}
+.pnl-top-r .pnl-btn.ghost:hover{background:rgba(255,255,255,.16)}
+.pnl-top-r .pnl-btn:not(.ghost){background:linear-gradient(180deg,#FFE9A8,#FFD56B);color:#3A2400;border-color:#FFD56B}
+.pnl-top-r .pnl-btn:not(.ghost):hover{background:linear-gradient(180deg,#FFF2C8,#FFDD82)}
+.pnl-auth{font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;color:#7BFFC4;
+  background:rgba(18,183,106,.15);border:1px solid rgba(18,183,106,.5)}
+.pnl-auth.need{color:#FFC2C2;background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.5)}
+/* 창 안의 두 화면 전환 탭 */
+.pnl-tabs{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.pnl-tab{flex:1 1 190px;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 14px;
+  border-radius:14px;border:1.5px solid rgba(150,220,255,.32);background:rgba(9,30,44,.9);color:#BFE4F6;
+  font:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;cursor:pointer;transition:transform .12s,background .15s}
+.pnl-tab:hover{background:rgba(18,52,74,.96)}
+.pnl-tab.on{background:linear-gradient(180deg,#FFE9A8,#FFD56B);color:#3A2400;border-color:#FFD56B;
+  box-shadow:0 10px 26px -18px #000,0 0 0 1.5px rgba(255,213,107,.5)}
+.pnl-tab .n{font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;background:rgba(0,0,0,.16)}
+.pnl-gate{display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:center;
+  padding:26px 16px;border-radius:18px;background:#fff;color:#0B2239;border:1.5px solid #DCE7F2;margin-bottom:12px}
+.pnl-gate[hidden]{display:none}
+.pnl-gate b{font-size:15px;font-weight:900}
+.pnl-gate p{margin:0;font-size:12.5px;font-weight:800;color:#5A6E85;text-align:center;line-height:1.6}
+.pnl-gate .row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.pnl-gate input{width:190px;padding:11px 13px;border-radius:11px;border:1.5px solid #DCE7F2;background:#F8FBFF;
+  font:inherit;font-size:15px;font-weight:900;letter-spacing:.18em;text-align:center;color:#0B2239}
+.pnl-gate button{padding:11px 16px;border-radius:11px;border:0;background:#0B2239;color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.pnl-gate .err{color:#C81E1E;font-size:12px;font-weight:900;min-height:16px}
+@media (max-width:600px){
+  .pnl-page{padding:9px 8px 24px}
+  .pnl-top{padding:9px 10px;gap:8px}
+  .pnl-brand b{font-size:13.5px}
+  .pnl-brand i{font-size:10.5px}
+  .pnl-top-r{gap:6px;width:100%;margin-left:0;justify-content:space-between}
+  .pnl-top-r .pnl-btn{padding:7px 10px;font-size:11.5px}
+  .pnl-tab{padding:10px 9px;font-size:12px;flex:1 1 46%}
+}
+</style>
+</head>
+<body>
+<div class="pnl-page">
+
+  <header class="pnl-top">
+    <div class="pnl-brand">
+      <span class="ic" aria-hidden="true">💹</span>
+      <div>
+        <b>라노 실시간 손익판 · 상황판</b>
+        <i>손익 정산 + 사이트별 접속·회원 현황</i>
+      </div>
+    </div>
+    <div class="pnl-top-r">
+      <span class="pnl-auth" id="pnlAuth">인증 확인 중…</span>
+      <span class="pnl-live" id="pnlLive"><i></i>LIVE</span>
+      <span class="pnl-stamp" id="pnlStamp">불러오는 중…</span>
+      <a class="pnl-btn ghost" href="./" title="관제실로 돌아가기">← 관제실</a>
+      <button class="pnl-btn" id="pnlReload" type="button">🔄 실시간 새로고침</button>
+    </div>
+  </header>
+
+  <!-- PIN 세션이 이 창에 없을 때만 나오는 잠금 해제 칸 -->
+  <div class="pnl-gate" id="pnlGate" hidden>
+    <b>🔒 관제실 PIN으로 열어 주세요</b>
+    <p>관제실과 같은 PIN입니다. 한 번 넣으면 이 창에서 30일 동안 다시 묻지 않습니다.</p>
+    <div class="row">
+      <input id="pnlPinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="PIN" aria-label="관제실 PIN">
+      <button id="pnlPinGo" type="button">열기</button>
+    </div>
+    <div class="err" id="pnlPinErr"></div>
+  </div>
+
+  <nav class="pnl-tabs" role="tablist">
+    <button class="pnl-tab on" type="button" role="tab" data-pnltab="pnl" aria-selected="true">💹 손익 정산 <span class="n">매출·수수료·세금·비용·순수익</span></button>
+    <button class="pnl-tab" type="button" role="tab" data-pnltab="live" aria-selected="false">👥 접속·회원 현황 <span class="n">오늘 접속자·가입</span></button>
+  </nav>
+
+  <!-- ═══════════ 화면 ① 손익 정산 ═══════════ -->
+  <main id="pnlPanel" data-pnltabpanel="pnl">
+    <div class="pnl-wrap">
+
+      <div class="pnl-hd">
+        <div class="pnl-hd-l">
+          <h2><span class="pnl-hd-ic" aria-hidden="true">💹</span> 실시간 매출 · 원가 · 순수익 손익판</h2>
+          <p class="pnl-hd-sub">라노 원 · 명운사주 · 달결 · 라노 부동산 · 라노마켓 — 확정 결제만 세고, 카드수수료·세금·비용을 부분별로 나눠 실시간으로 계산합니다.</p>
+        </div>
+        <div class="pnl-hd-r">
+          <div class="pnl-chips" id="pnlPeriod">
+            <button type="button" class="pnl-chip" data-pnlperiod="today">오늘</button>
+            <button type="button" class="pnl-chip on" data-pnlperiod="month">이번 달</button>
+            <button type="button" class="pnl-chip" data-pnlperiod="all">전체</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ① 핵심 숫자 4장 -->
+      <div class="pnl-hero">
+        <div class="pnl-k rev">
+          <em>💰 들어오는 돈 <span class="tag" id="pnlRevTag">이번 달</span></em>
+          <b id="pnlRevMain">—</b>
+          <span id="pnlRevSub">불러오는 중…</span>
+        </div>
+        <div class="pnl-k fee">
+          <em>🏷 카드·스토어 수수료</em>
+          <b id="pnlFeeMain">—</b>
+          <span id="pnlFeeSub">불러오는 중…</span>
+        </div>
+        <div class="pnl-k cost">
+          <em>💸 나가는 돈 (세금 포함)</em>
+          <b id="pnlCostMain">—</b>
+          <span id="pnlCostSub">불러오는 중…</span>
+        </div>
+        <div class="pnl-k net" id="pnlNetCard">
+          <em>📈 최종 순수익</em>
+          <b id="pnlNetMain">—</b>
+          <span id="pnlNetSub">불러오는 중…</span>
+        </div>
+      </div>
+
+      <!-- ② 돈의 흐름 (막대 + 도넛 모션) -->
+      <div class="pnl-flow">
+        <div class="pnl-card">
+          <h3>🌊 돈의 흐름 <span class="sm" id="pnlFlowScale">매출 100% 기준</span></h3>
+          <div class="pnl-bars">
+            <div class="pnl-brow"><span class="nm">들어오는 돈</span>
+              <div class="pnl-btrack"><i class="pnl-bseg" id="pnlBarRev" style="background:linear-gradient(90deg,#12B76A,#0E8F5B)"></i></div>
+              <span class="vl" id="pnlBarRevV">0원</span></div>
+            <div class="pnl-brow"><span class="nm">카드 수수료</span>
+              <div class="pnl-btrack"><i class="pnl-bseg" id="pnlBarFee" style="background:linear-gradient(90deg,#F0B429,#B45309)"></i></div>
+              <span class="vl" id="pnlBarFeeV">0원</span></div>
+            <div class="pnl-brow"><span class="nm">세금</span>
+              <div class="pnl-btrack"><i class="pnl-bseg" id="pnlBarTax" style="background:linear-gradient(90deg,#FB8C4B,#C2410C)"></i></div>
+              <span class="vl" id="pnlBarTaxV">0원</span></div>
+            <div class="pnl-brow"><span class="nm">비용</span>
+              <div class="pnl-btrack"><i class="pnl-bseg" id="pnlBarCost" style="background:linear-gradient(90deg,#F26D6D,#B91C1C)"></i></div>
+              <span class="vl" id="pnlBarCostV">0원</span></div>
+            <div class="pnl-brow"><span class="nm">순수익</span>
+              <div class="pnl-btrack"><i class="pnl-bseg" id="pnlBarNet" style="background:linear-gradient(90deg,#5B8DEF,#1D4ED8)"></i></div>
+              <span class="vl" id="pnlBarNetV">0원</span></div>
+          </div>
+          <div class="pnl-legend">
+            <i style="--c:#0E8F5B">매출</i><i style="--c:#B45309">카드·스토어 수수료</i>
+            <i style="--c:#C2410C">세금</i><i style="--c:#B91C1C">비용</i><i style="--c:#1D4ED8">순수익</i>
+          </div>
+        </div>
+
+        <div class="pnl-card">
+          <h3>🧭 비율 한눈에 <span class="sm" id="pnlRatioNote">매출 대비</span></h3>
+          <div class="pnl-donuts">
+            <div class="pnl-don">
+              <svg viewBox="0 0 120 120" role="img" aria-label="순수익률 도넛">
+                <g class="rt"><circle class="trk" cx="60" cy="60" r="46"/>
+                  <circle class="arc" id="pnlArcNet" cx="60" cy="60" r="46" stroke="#1D4ED8" stroke-dasharray="0 289"/></g>
+                <text class="ct" x="60" y="59" text-anchor="middle" id="pnlNetPct">0%</text>
+                <text class="cs" x="60" y="73" text-anchor="middle">순수익률</text>
+              </svg>
+              <span class="lb">순수익률<i id="pnlNetPctSub">매출 0원</i></span>
+            </div>
+            <div class="pnl-don">
+              <svg viewBox="0 0 120 120" role="img" aria-label="지출 구성 도넛">
+                <g class="rt"><circle class="trk" cx="60" cy="60" r="46"/>
+                  <g id="pnlCostArcs"></g></g>
+                <text class="ct" x="60" y="59" text-anchor="middle" id="pnlCostDonutC">0%</text>
+                <text class="cs" x="60" y="73" text-anchor="middle" id="pnlCostDonutCs">최대 비중</text>
+              </svg>
+              <span class="lb">지출 구성<i id="pnlCostDonutTop">—</i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 손익계산서 + ④ 지출 분류 -->
+      <div class="pnl-grid2">
+        <div class="pnl-card">
+          <h3>🧾 손익계산서 <span class="sm" id="pnlPLPeriod">이번 달</span></h3>
+          <div class="pnl-pl" id="pnlPL"></div>
+        </div>
+        <div class="pnl-card">
+          <h3>📦 지출 분류 <span class="sm" id="pnlCostCount">원장 0건</span></h3>
+          <div id="pnlCostCats"></div>
+          <div class="pnl-legend" style="border-top:1px dashed #E3EAF3">
+            <i style="--c:#7C3AED">AI·성우</i><i style="--c:#0EA5E9">서버·도메인·사무실</i>
+            <i style="--c:#F59E0B">앱·구독</i><i style="--c:#64748B">특허·등록</i><i style="--c:#EC4899">마케팅</i>
+          </div>
+          <div id="pnlCostRecent" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- ⑤ 사업별 표 -->
+      <div class="pnl-card">
+        <h3>🏢 사업별 손익 <span class="sm" id="pnlTblNote">매출 순</span></h3>
+        <div class="pnl-tblwrap">
+          <table class="pnl-tbl">
+            <thead>
+              <tr>
+                <th class="bz">사업</th><th>매출</th><th>결제수단</th><th>수수료</th>
+                <th>정산액</th><th>원가(AI·상품·고정)</th><th>순수익</th><th>수익률</th>
+              </tr>
+            </thead>
+            <tbody id="pnlTblBody">
+              <tr><td class="bz" colspan="8" style="text-align:center;color:#94A3B8">불러오는 중…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ⑥ 상한 초과 감시 + 즉시 차단 -->
+      <div class="pnl-card pnl-fup" id="pnlFupCard">
+        <h3>🚨 상한 초과 · 과다 사용 고객 감시 &amp; 즉시 차단 <span class="cnt" id="pnlFupCount">0건</span>
+          <span class="sm"><button type="button" class="pnl-pay" id="pnlFupReload">↻ 다시 확인</button></span></h3>
+        <div id="pnlFupBody"><div class="pnl-empty">상한 감시를 확인하는 중…</div></div>
+      </div>
+
+      <p class="pnl-note" id="pnlNote">
+        <b>산출 기준</b> — 매출은 서버에 기록된 <b>확정 결제</b>만 셉니다(라노 부동산 정회원·단건 승인, 명운사주·달결 입금 승인·완료, 라노마켓 결제·배송·완료). 대기·반려·취소는 매출에서 빼고 ‘입금 전’으로 따로 보여 줍니다.
+      </p>
+    </div>
+  </main>
+
+  <!-- ═══════════ 화면 ② 접속·회원 현황 ═══════════ -->
+  <main id="livePanel" data-pnltabpanel="live" hidden>
+    <div class="pnl-wrap">
+      <div class="pnl-hd">
+        <div class="pnl-hd-l">
+          <h2><span class="pnl-hd-ic" aria-hidden="true">👥</span> 사이트별 하루 접속자 · 가입 회원 상황판</h2>
+          <p class="pnl-hd-sub">명운사주 · 라노 부동산 · 라노마켓 · 달결 · 라노 원 — 오늘 몇 명이 들어왔고, 몇 명이 가입했는지 실시간으로.</p>
+        </div>
+        <div class="pnl-hd-r">
+          <span class="pnl-stamp" id="lvStamp">불러오는 중…</span>
+          <div class="pnl-chips" id="lvPeriod">
+            <button type="button" class="pnl-chip on" data-lvperiod="today">오늘</button>
+            <button type="button" class="pnl-chip" data-lvperiod="month">이번 달</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl-hero pnl-hero5" id="lvCards">
+        <div class="pnl-k"><em>불러오는 중</em><b>—</b><span>잠시만 기다려 주세요</span></div>
+      </div>
+
+      <div class="pnl-grid2">
+        <div class="pnl-card">
+          <h3>📊 사이트별 비교 <span class="sm" id="lvBarNote">오늘 접속자 · 가입 회원</span></h3>
+          <div class="pnl-bars" id="lvBars"></div>
+          <div class="pnl-legend">
+            <i style="--c:#0E8F5B">오늘 접속자</i><i style="--c:#1D4ED8">가입 회원</i>
+          </div>
+        </div>
+        <div class="pnl-card">
+          <h3>🎯 합계 <span class="sm" id="lvTotalNote">오늘</span></h3>
+          <div class="pnl-donuts">
+            <div class="pnl-don">
+              <svg viewBox="0 0 120 120" role="img" aria-label="사이트별 회원 비중 도넛">
+                <g class="rt"><circle class="trk" cx="60" cy="60" r="46"/><g id="lvArcs"></g></g>
+                <text class="ct" x="60" y="59" text-anchor="middle" id="lvMemberTotal">0</text>
+                <text class="cs" x="60" y="73" text-anchor="middle">가입 회원</text>
+              </svg>
+              <span class="lb">사이트별 회원 비중<i id="lvTopSite">—</i></span>
+            </div>
+            <div class="pnl-don">
+              <svg viewBox="0 0 120 120" role="img" aria-label="오늘 접속자 도넛">
+                <g class="rt"><circle class="trk" cx="60" cy="60" r="46"/>
+                  <circle class="arc" id="lvArcVisit" cx="60" cy="60" r="46" stroke="#0E8F5B" stroke-dasharray="0 289"/></g>
+                <text class="ct" x="60" y="59" text-anchor="middle" id="lvVisitPct">0%</text>
+                <text class="cs" x="60" y="73" text-anchor="middle">접속→가입</text>
+              </svg>
+              <span class="lb">오늘 접속 대비 가입<i id="lvVisitSub">접속 0명</i></span>
+            </div>
+          </div>
+          <div class="pnl-crow" style="margin-top:6px"><span class="nm" style="--c:#0E8F5B">오늘 접속자 합계</span><span class="am" id="lvVisitSum">0명</span></div>
+          <div class="pnl-crow"><span class="nm" style="--c:#1D4ED8">가입 회원 합계</span><span class="am" id="lvMemberSum">0명</span></div>
+          <div class="pnl-crow"><span class="nm" style="--c:#F59E0B">기간 내 신규 가입</span><span class="am" id="lvNewSum">0명</span></div>
+        </div>
+      </div>
+
+      <p class="pnl-note" id="lvNote">
+        <b>산출 기준</b> — 가입 회원은 서버에 실제로 있는 회원·승인 기록을 셉니다(명운사주 회원 목록, 라노 부동산 정회원 승인, 라노 원 가입 회원). 라노마켓은 회원 제도 없이 주문만 받으므로 <b>주문 고객</b>으로 표시하고, 달결은 회원가입 없이 성함·연락처만 받아 <b>게스트 손님</b>으로 셉니다.
+      </p>
+    </div>
+  </main>
+</div>
+
+<script src="./pnl_desk.js?v=1217f" defer></script>
+</body>
+</html>
