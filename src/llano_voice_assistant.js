@@ -25,26 +25,26 @@
   function SR_LANG() { var l = LANG(); return l === 'en' ? 'en-US' : l === 'ja' ? 'ja-JP' : l === 'zh' ? 'zh-CN' : 'ko-KR'; }
   const AT = {
     ko: {
-      fabLabel: '라노 AI 음성 비서 열기 — “자연아”라고 불러도 열립니다',
-      fabTitle: 'AI 음성 비서 · “자연아”라고 부르면 나옵니다',
-      fab: 'AI 음성 비서', panel: '라노 AI 음성 비서', close: '닫기',
-      title: '라노 AI 음성 비서', sub: '경매 · NPL · 시세를 옆에서 브리핑합니다',
+      fabLabel: '라노 AI에게 묻기 — 경매·NPL·시세·주소를 글로 안내합니다',
+      fabTitle: 'AI에게 묻기 (경매 · NPL · 시세)',
+      fab: 'AI에게 묻기', panel: '라노 AI 안내', close: '닫기',
+      title: '라노 AI 안내', sub: '경매 · NPL · 시세를 글로 브리핑합니다',
       micStart: '🎙️ 상담 시작', micConn: '⏳ 연결 중…', micOn: '🎙️ 상담 중', micNo: '🎙️ 음성 미지원',
       stop: '⏹️ 상담 중지', repeat: '🔊 다시 듣기',
       ph: '글로 물어보셔도 됩니다 (예: 대치동 시세)', phLabel: '질문 입력', send: '질문 보내기',
-      intro1: '안녕하세요, <b>라노 AI 음성 비서</b>입니다. 옆에서 브리핑하듯 말씀드릴게요.',
-      intro2: '“오늘 추천 물건”, “강남구 대치동 분석해줘”, “말소기준권리가 뭐야”, “임장 체크포인트”처럼 말씀하시면 됩니다.',
+      intro1: '안녕하세요, <b>라노 AI</b>입니다. 옆에서 브리핑하듯 안내해 드릴게요.',
+      intro2: '“오늘 추천 물건”, “강남구 대치동 분석해줘”, “말소기준권리가 뭐야”, “임장 체크포인트”처럼 적어 주시면 됩니다.',
       chip1: '오늘 추천 물건', chip2: '말소기준권리', chip3: '임장 체크포인트', chip4: '이용 요금',
       q1: '오늘 추천 물건', q2: '말소기준권리가 뭐야?', q3: '임장 체크포인트 알려줘', q4: '정회원은 얼마야?',
-      hello: '안녕하세요, 라노 AI 음성 비서입니다. 궁금하신 주소나 매물을 편하게 말씀해 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?',
+      hello: '안녕하세요, 라노 AI입니다. 궁금하신 주소나 매물을 아래에 적어 주세요. 오늘 추천 물건부터 브리핑해 드릴까요?',
       connNote: '🎧 실시간 음성으로 연결하고 있어요. 연결되면 제가 먼저 인사드립니다.',
       idle: '대기 중(꺼짐)', conn: '연결 중…', lis: '듣는 중… 말씀하세요', spk: 'AI가 답하는 중…', ended: '상담이 종료되었습니다'
     },
     en: {
-      fabLabel: 'Open the LLANO AI voice assistant — you can also say “Jayeon-ah”',
-      fabTitle: 'AI voice assistant — say “Jayeon-ah” to open it',
-      fab: 'AI assistant', panel: 'LLANO AI voice assistant', close: 'Close',
-      title: 'LLANO AI voice assistant', sub: 'Briefs you on auctions, NPL and prices',
+      fabLabel: 'Ask LLANO AI — text guide for auctions, NPL and prices',
+      fabTitle: 'Ask AI (auctions · NPL · prices)',
+      fab: 'Ask AI', panel: 'LLANO AI guide', close: 'Close',
+      title: 'LLANO AI guide', sub: 'Briefs you on auctions, NPL and prices',
       micStart: '🎙️ Start', micConn: '⏳ Connecting…', micOn: '🎙️ In session', micNo: '🎙️ Voice unavailable',
       stop: '⏹️ Stop', repeat: '🔊 Play again',
       ph: 'You can type (e.g. Daechi-dong prices)', phLabel: 'Type your question', send: 'Send question',
@@ -57,10 +57,10 @@
       idle: 'Standby (off)', conn: 'Connecting…', lis: 'Listening… please speak', spk: 'The AI is answering…', ended: 'Session ended'
     },
     ja: {
-      fabLabel: 'LLANO AI音声アシスタントを開く — 「ジャヨン」と呼んでも開きます',
-      fabTitle: 'AI音声アシスタント — 「ジャヨン」で開きます',
-      fab: 'AI音声', panel: 'LLANO AI音声アシスタント', close: '閉じる',
-      title: 'LLANO AI音声アシスタント', sub: '競売・NPL・相場をそばで説明します',
+      fabLabel: 'LLANO AIに質問 — 競売・NPL・相場を文章で案内します',
+      fabTitle: 'AIに質問（競売 · NPL · 相場）',
+      fab: 'AIに質問', panel: 'LLANO AI案内', close: '閉じる',
+      title: 'LLANO AI案内', sub: '競売・NPL・相場をそばで説明します',
       micStart: '🎙️ 相談を開始', micConn: '⏳ 接続中…', micOn: '🎙️ 相談中', micNo: '🎙️ 音声非対応',
       stop: '⏹️ 相談を停止', repeat: '🔊 もう一度聞く',
       ph: '文字でも聞けます（例：大峙洞の相場）', phLabel: '質問を入力', send: '質問を送信',
@@ -73,10 +73,10 @@
       idle: '待機中（オフ）', conn: '接続中…', lis: '聞き取り中…お話しください', spk: 'AIが答えています…', ended: '相談が終了しました'
     },
     zh: {
-      fabLabel: '打开 LLANO AI 语音助手 — 也可说「自然啊」唤醒',
-      fabTitle: 'AI 语音助手 — 说「自然啊」即可打开',
-      fab: 'AI 语音', panel: 'LLANO AI 语音助手', close: '关闭',
-      title: 'LLANO AI 语音助手', sub: '在旁为您解说拍卖·NPL·行情',
+      fabLabel: '向 LLANO AI 提问 — 用文字说明拍卖·NPL·行情',
+      fabTitle: '向 AI 提问（拍卖 · NPL · 行情）',
+      fab: '向 AI 提问', panel: 'LLANO AI 指南', close: '关闭',
+      title: 'LLANO AI 指南', sub: '在旁为您解说拍卖·NPL·行情',
       micStart: '🎙️ 开始咨询', micConn: '⏳ 连接中…', micOn: '🎙️ 咨询中', micNo: '🎙️ 不支持语音',
       stop: '⏹️ 停止咨询', repeat: '🔊 再听一次',
       ph: '也可打字提问（例：大峙洞行情）', phLabel: '输入问题', send: '发送问题',
@@ -94,8 +94,13 @@
     if (vars) for (var v in vars) if (Object.prototype.hasOwnProperty.call(vars, v)) t = t.split('{' + v + '}').join(vars[v]);
     return t;
   }
-  const synth = global.speechSynthesis;
-  const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+  /* 2026-12-17 경량 텍스트 모드 ─────────────────────────────────────────
+     · 일레븐랩스 성우(/ai/tts-el) 호출 0건 · OpenAI 실시간 음성 세션 없음
+     · 접속/열기 자동 인사 음성·자동 재생 없음 · 호출어("자연아") 마이크 대기 없음
+     · 남는 것: 오른쪽 아래 [AI에게 묻기] → 글 Q&A·주소 조회·물건 안내 */
+  const TXT_ONLY = true;
+  const synth = TXT_ONLY ? null : global.speechSynthesis;
+  const SR = TXT_ONLY ? null : (global.SpeechRecognition || global.webkitSpeechRecognition);
 
   const st = {
     open: false,
@@ -126,7 +131,7 @@
   const EL = (function () {
     const s = { on: true, gen: false, fails: 0, until: 0, buf: '', queue: [], pumping: false,
                 actx: null, an: null, cur: null, buf8: null, onFail: null, gender: 'female' };
-    function usable() { return !!s.on && Date.now() >= s.until; }
+    function usable() { return !TXT_ONLY && !!s.on && Date.now() >= s.until; }
     function ctx() {
       if (s.actx) return s.actx;
       const AC = global.AudioContext || global.webkitAudioContext;
@@ -1802,6 +1807,7 @@
   }
 
   function scheduleListen(ms) {
+    if (TXT_ONLY) return;
     clearTimeout(st.listenTimer);
     st.listenTimer = setTimeout(() => {
       if (st.convo && !st.speaking && !st.pending && !st.listening) listen();
@@ -1809,6 +1815,7 @@
   }
 
   function listen() {
+    if (TXT_ONLY) { return; }
     if (!SR) {
       setStatus('idle', '이 브라우저는 음성 인식을 지원하지 않아요. 아래에 글로 입력해 주세요.');
       note('이 브라우저(인앱 브라우저·아이폰 사파리 등)는 음성 인식을 지원하지 않습니다. <b>아래 입력창에 글로 물어보셔도 똑같이 답해 드립니다.</b>');
@@ -1936,7 +1943,7 @@
     fab.className = 'llva-fab';
     fab.setAttribute('aria-label', A('fabLabel'));
     fab.setAttribute('title', A('fabTitle'));
-    fab.innerHTML = '<span class="llva-fab-ic">🎙️</span><span>' + esc(A('fab')) + '</span>';
+    fab.innerHTML = '<span class="llva-fab-ic">' + (TXT_ONLY ? '💬' : '🎙️') + '</span><span>' + esc(A('fab')) + '</span>';
 
     const panel = document.createElement('div');
     panel.id = 'llvaRoot';
@@ -1946,7 +1953,7 @@
     panel.setAttribute('aria-modal', 'false');
     panel.innerHTML =
       '<div class="llva-hd">' +
-        '<div class="llva-mark">🎙️</div>' +
+        '<div class="llva-mark">' + (TXT_ONLY ? '💬' : '🎙️') + '</div>' +
         '<div class="llva-tt"><b>' + esc(A('title')) + '</b><span>' + esc(A('sub')) + '</span></div>' +
         '<button type="button" class="llva-x" id="llvaClose" aria-label="' + esc(A('close')) + '">✕</button>' +
       '</div>' +
@@ -1965,6 +1972,12 @@
 
     mountFab(fab);
     document.body.appendChild(panel);
+    if (TXT_ONLY) {
+      /* 글 Q&A만 남깁니다 — 마이크 시작·상담 중지·다시 듣기·상태 배지 감춤 */
+      ['#llvaMic', '#llvaEnd', '#llvaRepeat', '#llvaStatus'].forEach(function (sel) {
+        var el = $(sel); if (el) el.style.display = 'none';
+      });
+    }
     if (PAGE === 'pro') document.body.classList.add('llva-pro');
 
     const intro = document.createElement('div');
@@ -2077,7 +2090,7 @@
     if (WK.rec) { const r = WK.rec; WK.rec = null; try { r.abort(); } catch (e) {} }
   }
   function wakeStart() {
-    if (!SR || WK.rec || st.open || WK.denied || !voiceEnabled()) return;
+    if (TXT_ONLY || !SR || WK.rec || st.open || WK.denied || !voiceEnabled()) return;
     let rec;
     try { rec = new SR(); } catch (e) { return; }
     rec.lang = SR_LANG(); rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
@@ -2107,7 +2120,7 @@
     try { rec.start(); } catch (e) { WK.rec = null; }
   }
   function bootWake() {
-    if (!SR) return;
+    if (TXT_ONLY || !SR) return;
     if (voiceEnabled()) { wakeStart(); return; }
     try {
       if (navigator.permissions && navigator.permissions.query) {
@@ -2159,6 +2172,13 @@
     }
     try { layout(); } catch (e) {}
     setTimeout(() => panel.classList.remove('llva-enter'), 260);
+    if (TXT_ONLY) {
+      /* 경량 텍스트 모드 — 음성 세션도 자동 재생도 없이 글 인사 한 줄만 */
+      st.convo = false;
+      if (!st.started) { st.started = true; }
+      try { const inp = $('#llvaInput'); if (inp) setTimeout(() => inp.focus(), 200); } catch (e) {}
+      return;
+    }
     if (!st.started) {
       st.started = true;
       st.convo = true;
