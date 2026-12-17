@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261217callpick1">
+<link rel="stylesheet" href="/ai/app.css?v=20261217fixall">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=4">
 </head>
@@ -68,7 +68,8 @@
       <button type="button" class="rail-link" id="btnTopCall2" title="📹 화상 통화 · 모임방"><span>📹</span> 화상·모임방</button>
       <button type="button" class="rail-link" id="btnMusicRail" title="🎵 음악 플레이어"><span>🎵</span> 음악</button>
       <button type="button" class="rail-link" id="btnSnsPhoneRail" title="📞 번호로 가입 · 친구추가"><span>📞</span> 번호 가입</button>
-      <button type="button" class="rail-link" id="btnArchiveRail" title="🔒 대화·사진 영구 보존"><span>🔒</span> 영구 보존</button>
+      <!-- 2026-12-17 (#fixall) — 🔒 영구 보존(월 990원)은 저장 엔진(R2) 연결 전까지 임시 숨김(돈만 받고 보관 못 하는 사고 방지) -->
+      <button type="button" class="rail-link" id="btnArchiveRail" title="🔒 대화·사진 영구 보존 (준비 중)" hidden><span>🔒</span> 영구 보존</button>
       <button type="button" class="rail-link" id="btnClearChat" title="🗑️ 대화 기록 지우기"><span>🗑️</span> 기록 지우기</button>
       <!-- 2026-12-17 — 🔐 통합 관리자: 라노·명운사주·달결·관제실과 같은 PIN -->
       <button type="button" class="rail-link" id="railAdminBtn" data-llano-admin-login="1" title="👑 통합 관리자 모드"><span>👑</span> 관리자 모드</button>
@@ -182,7 +183,7 @@
         <button data-act="customize">🎛️ 내 툴 맞춤 (숨김/표시)</button>
         <button data-act="theme">🎨 바탕색 변경</button>
         <button data-act="snsphone">📞 번호로 가입·친구추가</button>
-        <button data-act="archive">🔒 대화·사진 영구 보존 (월 990원)</button>
+        <button data-act="archive" hidden>🔒 대화·사진 영구 보존 (준비 중)</button>
         <button data-act="callsns">📹 영상·음성통화 SNS</button>
         <button data-act="credit">🎟️ 쿠폰·크레딧 지갑</button>
         <button data-act="pass">👑 라노 패스 · 친구초대</button>
@@ -266,7 +267,7 @@
         <div class="sns-room-list" id="snsRoomList"></div>
         <div class="sns-room-foot">
           <button type="button" class="sns-new-room" id="snsNewRoom">＋ 새 친구방</button>
-          <button type="button" class="sns-lock-btn" id="snsArchiveBtn" title="대화·사진 영구 보존 신청 (월 990원)">🔒 영구 보존</button>
+          <button type="button" class="sns-lock-btn" id="snsArchiveBtn" title="대화·사진 영구 보존 (준비 중)" hidden>🔒 영구 보존</button>
         </div>
       </div>
 
@@ -1137,7 +1138,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261217callpick1" defer></script>
+<script src="/ai/app.js?v=20261217fixall" defer></script>
 <script src="/ai/music.js?v=4" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 <!-- ═══ 🔐 통합 관리자 PIN 창 (2026-12-17) ═════════════════════════════════════

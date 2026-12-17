@@ -4673,7 +4673,7 @@
       if (RING.cur) return;
       /* 2026-12-17 (#77324) — 초대 벨은 들어갈 방(data.rm)을 지정할 수 있습니다 (dm-… 뿐 아니라 모임방·글로벌 방도) */
       var rroom = (d && d.rm && /^[a-z0-9][a-z0-9_-]{0,39}$/i.test(String(d.rm))) ? String(d.rm).toLowerCase() : ('dm-' + ((ACCT && ACCT.id) || ''));
-      RING.cur = { room: rroom, name: nm, media: media, from: from || '', phone: String((d && d.p) || '') };
+      RING.cur = { room: rroom, name: nm, media: media, from: from || '', phone: String((d && d.p) || ''), pid: String((d && d.pid) || '') };
       try { interpUnlock(); } catch (e0) { }
       ringTone(true);
       var b = document.getElementById('ringBar');
@@ -4734,6 +4734,14 @@
         var curN = RING.cur || {};
         ringHide();
         try { callLogAdd({ dir: 'in', kind: curN.media === 'video' ? 'video' : 'voice', name: curN.name || '', phone: curN.phone || '', status: 'rejected' }); } catch (eN) { }
+        /* 2026-12-17 (#fixall) — 거절을 상대에게 바로 전달합니다(발신 화면 즉시 종료).
+           받는 쪽은 발신자의 통화 피어 id(cur.pid)로 보내야 발신 폴링 사서함에 도착합니다. */
+        try {
+          var toPid = String(curN.pid || '');
+          if (toPid && ACCT && ACCT.id) {
+            cnPost({ action: 'send', room: curN.room || ('dm-' + ACCT.id), me: ACCT.id, to: toPid, kind: 'rej', data: {} }).catch(function () { });
+          }
+        } catch (eRJ) { }
         toast('통화를 거절했어요');
       });
       /* 45초 동안 받지 않으면 스스로 꺼집니다 — 부재중으로 기록 */
@@ -5525,7 +5533,7 @@
         '<div class="cp2-card" role="dialog" aria-modal="true" aria-label="' + esc(t1('전화 · 모임방')) + '">' +
           '<div class="cp2-head"><b>' + (isVid ? '📹' : '📞') + ' ' + esc(t1('누구에게 걸까요?')) + '</b>' +
             '<button type="button" class="cp2-x" id="cp2X" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
-          '<p class="cp2-sub" id="cp2Sub">' + esc(t1('이름이나 번호를 누르면 📞 일반전화 · 🎙️ 음성 · 📹 화상 중에서 고릅니다')) + '</p>' +
+          '<p class="cp2-sub" id="cp2Sub">' + esc(t1('이름을 누르면 📞 전화 · 📹 화상 두 버튼이 뜹니다')) + '</p>' +
           '<div class="cp2-tabs" id="cp2Tabs">' +
             '<button type="button" class="cp2-tab" data-tab="one">📞 ' + esc(t1('1:1 전화')) + '</button>' +
             '<button type="button" class="cp2-tab" data-tab="room">👥 ' + esc(t1('모임방')) + '</button>' +
@@ -5537,9 +5545,9 @@
           '<div class="cp2-body" id="cp2Body"></div>' +
           '<div class="cp2-choose" id="cp2Choose" hidden>' +
             '<div class="cp2c-who"><span class="cp2c-ava" id="cp2cAva" hidden aria-hidden="true"></span><b id="cp2cName">—</b><i id="cp2cNum"></i></div>' +
-            '<em class="cp2c-note" id="cp2cNote" hidden>📱 ' + esc(t1('앱 미가입 — 일반전화는 바로 걸립니다')) + '</em>' +
+            '<em class="cp2c-note" id="cp2cNote" hidden>📱 ' + esc(t1('앱 미가입 — 📞 전화는 일반전화로 바로 걸립니다')) + '</em>' +
+            /* 2026-12-17 (#fixall) — 일반전화·음성·화상 3버튼 → 📞 전화 · 📹 화상 2버튼으로 통일 */
             '<button type="button" class="cp2c-b cp2k-tel" data-choose="tel"><span aria-hidden="true">📞</span><em class="cp2c-tx"></em></button>' +
-            '<button type="button" class="cp2c-b cp2k-voice" data-choose="voice"><span aria-hidden="true">🎙️</span><em class="cp2c-tx"></em></button>' +
             '<button type="button" class="cp2c-b cp2k-video" data-choose="video"><span aria-hidden="true">📹</span><em class="cp2c-tx"></em></button>' +
             '<button type="button" class="cp2c-back" id="cp2Back">← ' + esc(t1('목록으로')) + '</button>' +
           '</div>' +
@@ -5669,16 +5677,24 @@
           avElC.classList.toggle('has-img', !!avUrlC);
           avElC.innerHTML = avUrlC ? avaSlotHtml(avUrlC, '') : '';
         }
+        /* 2026-12-17 (#fixall) — 📞 전화 · 📹 화상 2버튼 — 회원이면 바로 무료 통화, 비회원이면 일반전화/초대 링크 */
         var bTel = choose.querySelector('[data-choose="tel"]');
-        var bVo = choose.querySelector('[data-choose="voice"]');
         var bVi = choose.querySelector('[data-choose="video"]');
-        if (bTel) { bTel.hidden = isRoom || !ph; bTel.querySelector('.cp2c-tx').textContent = t1('일반전화'); }
-        if (bVo) bVo.querySelector('.cp2c-tx').textContent = isRoom ? t1('음성 회의') : t1('음성통화');
-        if (bVi) bVi.querySelector('.cp2c-tx').textContent = isRoom ? t1('화상 회의') : t1('화상통화');
+        var isMemberC = isRoom ? true : callIsMember(m);
+        if (bTel) {
+          bTel.hidden = false;
+          bTel.querySelector('.cp2c-tx').textContent = isRoom ? t1('음성 회의')
+            : (isMemberC ? t1('전화 (무료 음성통화)') : t1('전화 (일반전화)'));
+        }
+        if (bVi) {
+          bVi.hidden = false;
+          bVi.querySelector('.cp2c-tx').textContent = isRoom ? t1('화상 회의')
+            : (isMemberC ? t1('화상 (무료 화상통화)') : t1('화상 (초대 링크 보내기)'));
+        }
         var guide = box.querySelector('#cp2Guide');
         if (guide) guide.hidden = true;
         var note = box.querySelector('#cp2cNote');
-        if (note) note.hidden = isRoom || !!(m.id && String(m.id).indexOf('loc-') !== 0);
+        if (note) note.hidden = isRoom || !!(m.id && String(m.id).indexOf('loc-') !== 0) || !!(m.id && String(m.id).indexOf('me-') !== 0) || callIsMember(m);
         var bk = box.querySelector('#cp2Back');
         if (bk) bk.hidden = DIRECT;   /* 바로 띄운 3버튼 창에는 '← 목록으로'가 없습니다 */
         choose.hidden = false; body.hidden = true; tabs.hidden = true;
@@ -6015,13 +6031,22 @@
         var what = tB ? tB.getAttribute('data-choose') : '';
         if (!what || !cur) return;
         if (cur.isRoom) {
-          if (what === 'voice') callRoom(cur, 'audio');
+          if (what === 'tel') callRoom(cur, 'audio');
           else if (what === 'video') callRoom(cur, 'video');
           return;
         }
-        if (what === 'tel') callTel(cur);
-        else if (what === 'voice') { if (!callIsMember(cur)) showJoinGuide(cur); else callVoice(cur); }
-        else if (what === 'video') { if (!callIsMember(cur)) showJoinGuide(cur); else callVideo(cur); }
+        /* 2026-12-17 (#fixall) — 📞 전화: 회원=무료 음성통화 / 비회원=일반전화(tel:)
+           📹 화상: 회원=바로 화상통화 / 비회원=설치 없는 초대 링크 */
+        if (what === 'tel') {
+          if (callIsMember(cur)) callVoice(cur);
+          else {
+            if (!phoneOf(cur)) { toast(t1('번호가 없습니다 — 초대 링크로 보내 주세요')); sendFriendInvite(cur); return; }
+            callTel(cur);
+          }
+        } else if (what === 'video') {
+          if (callIsMember(cur)) callVideo(cur);
+          else sendFriendInvite(cur);
+        }
       });
 
       render();
@@ -6394,7 +6419,8 @@
       var nmMe = (S.profile && S.profile.nick) || (ACCT && ACCT.name) || '친구';
       cnPost({
         action: 'send', room: rid, me: (ACCT && ACCT.id) || cnPid(), to: to, kind: 'ring',
-        data: { n: nmMe, g: myGender(), m: media || 'audio', p: (ACCT && ACCT.phone) || '' }
+        /* 2026-12-17 (#fixall) — 받는 쪽이 거절(rej)을 돌려보낼 수 있도록 내 통화 피어 id(pid)도 싣습니다 */
+        data: { n: nmMe, g: myGender(), m: media || 'audio', p: (ACCT && ACCT.phone) || '', pid: cnPid() }
       }).catch(function () { });
     }
     function startVoiceCall(rid, nm, ph) {
@@ -6444,6 +6470,13 @@
       switchMode('call');
     }
     function openArchiveSheet() {
+      /* 2026-12-17 (#fixall) — 저장 엔진(R2)이 아직 연결되지 않아(/ai/sns/archive 503)
+         돈만 받고 보관하지 못하는 일이 없도록 결제 유도는 임시로 닫아 둡니다. */
+      closeSheets();
+      try { toast('🔒 영구 보존은 준비 중입니다 — 저장 서버 연결 뒤 열립니다 (지금은 결제되지 않습니다)'); } catch (eA) { }
+      return;
+    }
+    function openArchiveSheetOld() {
       closeSheets();
       if ($('#arcName')) $('#arcName').value = (ACCT.name || shareMyName() || '');
       if ($('#arcContact')) $('#arcContact').value = ACCT.phone ? phFmt(ACCT.phone) : '';
@@ -6550,14 +6583,25 @@
        ══════════════════════════════════════════════════════════ */
     var SHARE = { on: false, booted: false, timer: null, tick: 0, lastTs: 0, err: 0, memAt: 0 };
     function shareMyName() { return (S.profile && S.profile.nick) ? S.profile.nick : ''; }
+    /* 2026-12-17 (#fixall) — 서버가 '내 계정'에게만 내 대화방을 돌려줍니다.
+       모든 요청에 내 계정 id(X-Account-Id)를 붙입니다. (계정 없으면 공개 오픈톡만) */
+    function shareAcctHdr() {
+      var h = { 'Content-Type': 'application/json' };
+      try { if (ACCT && ACCT.id) h['X-Account-Id'] = String(ACCT.id); } catch (e) { }
+      return h;
+    }
     function sharePost(path, body) {
       return fetch(API + path, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+        method: 'POST', headers: shareAcctHdr(), body: JSON.stringify(body || {})
       }).then(function (r) { return r.json(); }).then(function (j) { SHARE.on = !!(j && j.ok); SHARE.err = 0; return j; })
         .catch(function () { SHARE.on = false; SHARE.err++; return null; });
     }
     function shareGet(path) {
-      return fetch(API + path).then(function (r) { return r.json(); })
+      var p = API + path;
+      try {
+        if (ACCT && ACCT.id) p += (p.indexOf('?') < 0 ? '?' : '&') + 'me=' + encodeURIComponent(String(ACCT.id));
+      } catch (e0) { }
+      return fetch(p, { headers: shareAcctHdr() }).then(function (r) { return r.json(); })
         .then(function (j) { SHARE.on = !!(j && j.ok); SHARE.err = 0; return j; })
         .catch(function () { SHARE.on = false; SHARE.err++; return null; });
     }
@@ -6685,32 +6729,41 @@
         action: 'ensure',
         rooms: DEFAULT_ROOMS.map(function (r) { return { id: r.id, title: r.title, sub: r.sub }; })
       }).then(function (j) {
+        /* 공개 오픈톡만 먼저 합칩니다(서버 목록으로 지우지는 않음 — 내 1:1 방은 가입 확인 뒤에) */
         if (j && j.ok) shareMergeRooms(j.rooms);
-        if (j && j.ok) shareSyncRooms(j.rooms);   /* 2026-12-15 — 서버에 없는 방은 기기에서도 지웁니다 */
         var nm = shareMyName();
-        if (nm) {
-          /* 2026-12-17 (#77288) — 내 얼굴 사진이 있으면 함께 올립니다 (없으면 보내지 않아 서버의 기존 사진 유지) */
-          var joinBody = { action: 'join', id: ACCT.id || '', name: ACCT.name || nm, phone: ACCT.phone || '', role: 'LLANO 회원', flag: '✨' };
-          var joinAva = myAvatarUrl();
-          if (joinAva) joinBody.avatar = joinAva;
-          sharePost('/ai/sns/members', joinBody).then(function (m) {
-            if (m && m.ok) {
-              ACCT.id = m.me.id; ACCT.name = m.me.name || ACCT.name; ACCT.code = m.me.code || ACCT.code;
-              if (m.me && m.me.avatar) ACCT.avatar = m.me.avatar;
-              if (!ACCT.friends) ACCT.friends = [];
-              acctSave();
-              (m.friends || []).forEach(function (f) { addFriendMember(f); });
-            }
-            if (m && m.ok && m.members) shareMergeMembers(m.members);
-            renderMembersBar(); shareBadge();
-          });
-        }
+        if (!nm || !ACCT.id) return null;   /* 가입 전이면 공개방만 */
+        var joinBody = { action: 'join', id: ACCT.id || '', name: ACCT.name || nm, phone: ACCT.phone || '', role: 'LLANO 회원', flag: '✨' };
+        var joinAva = myAvatarUrl();
+        if (joinAva) joinBody.avatar = joinAva;
+        return sharePost('/ai/sns/members', joinBody).then(function (m) {
+          if (m && m.ok) {
+            ACCT.id = m.me.id; ACCT.name = m.me.name || ACCT.name; ACCT.code = m.me.code || ACCT.code;
+            if (m.me && m.me.avatar) ACCT.avatar = m.me.avatar;
+            if (!ACCT.friends) ACCT.friends = [];
+            acctSave();
+            (m.friends || []).forEach(function (f) { addFriendMember(f); });
+          }
+          if (m && m.ok && m.members) shareMergeMembers(m.members);
+          renderMembersBar(); shareBadge();
+        });
+      }).then(function () {
+        /* 2026-12-17 (#fixall) — 가입 뒤에 '내 방 목록'을 서버에서 받아 기준으로 삼습니다 */
+        if (!ACCT.id) return null;
+        return shareGet('/ai/sns/rooms').then(function (j) {
+          if (j && j.ok && Array.isArray(j.rooms) && j.rooms.length) { shareMergeRooms(j.rooms); shareSyncRooms(j.rooms); }
+          try { snsUnreadInitFromRooms(j && j.rooms); } catch (eU0) { }
+        });
+      }).then(function () {
         return shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=0');
       }).then(function (j) {
-        if (j && j.ok && Array.isArray(j.msgs) && j.msgs.length) {
+        if (j && j.ok && Array.isArray(j.msgs)) {
           var cur = shareCurRoom();
-          cur.msgs = j.msgs.map(shareMsgShape);
+          /* 2026-12-17 (#fixall) — 서버가 빈 값(권한·장애)을 주어도 이 기기의 대화를 지우지 않습니다 */
+          var got = j.msgs.map(shareMsgShape);
+          if (got.length || !(cur.msgs || []).length) cur.msgs = got;
           SHARE.lastTs = Number(j.lastTs) || 0;
+          try { snsUnreadClear(cur.id); } catch (eU1) { }
           saveSns();
         }
         shareBadge();
@@ -6726,6 +6779,137 @@
       if (SHARE.timer) clearInterval(SHARE.timer);
       SHARE.timer = null;
     }
+    /* ══════════════════════════════════════════════════════════════════
+       2026-12-17 (#fixall) — 💬 SNS 새 메시지 알림(소리·진동·배지)
+         · AI 비서·화상·전화 탭에 있어도 12초마다 '내 방'의 새 메시지를 확인합니다.
+         · 읽지 않은 수를 대화방 목록·[💬 SNS 톡] 탭·앱 아이콘(setAppBadge)에 표시합니다.
+         · 🔇 무음 모드면 소리·진동 없음(배지만 표시). 앱이 가려져 있으면 서버 Web Push 가 알립니다.
+       ══════════════════════════════════════════════════════════════════ */
+    var SNS_UN_LS = 'llano.sns.unread.v1';
+    var SNS_UN = { read: {}, unread: {}, t: null, at: {} };
+    try {
+      var un0 = JSON.parse(localStorage.getItem(SNS_UN_LS) || 'null');
+      if (un0 && typeof un0 === 'object') {
+        if (un0.read && typeof un0.read === 'object') SNS_UN.read = un0.read;
+        if (un0.unread && typeof un0.unread === 'object') SNS_UN.unread = un0.unread;
+      }
+    } catch (eUn0) { }
+    function snsUnSave() { try { localStorage.setItem(SNS_UN_LS, JSON.stringify({ read: SNS_UN.read, unread: SNS_UN.unread })); } catch (e0) { } }
+    function snsUnreadOf(rid) { return Number(SNS_UN.unread[String(rid || '')] || 0); }
+    function snsUnreadTotal() { var n = 0; Object.keys(SNS_UN.unread).forEach(function (k) { n += Number(SNS_UN.unread[k] || 0); }); return n; }
+    function snsUnreadClear(rid) {
+      var k = String(rid || '');
+      if (!k) return;
+      var had = (SNS_UN.unread[k] != null);
+      if (had) delete SNS_UN.unread[k];
+      var r = snsRooms.filter(function (x) { return x.id === k; })[0];
+      var msgs = (r && r.msgs) || [];
+      var last = msgs.length ? (Number(msgs[msgs.length - 1].ts) || 0) : 0;
+      if (last) SNS_UN.read[k] = Math.max(Number(SNS_UN.read[k] || 0), last);
+      snsUnSave();
+      if (had) snsPaintBadges();
+    }
+    function snsUnreadInitFromRooms(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (r) {
+        if (!r || !r.id) return;
+        var k = String(r.id);
+        if (SNS_UN.read[k] == null) SNS_UN.read[k] = Number(r.at) || 0;
+      });
+      snsUnSave();
+    }
+    /* 탭·앱 아이콘·방 목록 배지 한 번에 */
+    function snsPaintBadges() {
+      var total = snsUnreadTotal();
+      try {
+        var tb = document.querySelector('#modeTabs [data-mode="sns"]');
+        if (tb) {
+          var d = tb.querySelector('.sns-tab-badge');
+          if (total > 0) {
+            if (!d) { d = document.createElement('i'); d.className = 'sns-tab-badge'; d.setAttribute('aria-hidden', 'true'); tb.appendChild(d); }
+            d.textContent = total > 99 ? '99+' : String(total);
+          } else if (d && d.parentNode) d.parentNode.removeChild(d);
+        }
+      } catch (e1) { }
+      try {
+        if (navigator.setAppBadge) {
+          if (total > 0) { var pr = navigator.setAppBadge(total); if (pr && pr.catch) pr.catch(function () { }); }
+          else if (navigator.clearAppBadge) { var pr2 = navigator.clearAppBadge(); if (pr2 && pr2.catch) pr2.catch(function () { }); }
+        }
+      } catch (e2) { }
+      try { snsPaintRooms(); } catch (e3) { }
+    }
+    /* 짧은 '딩' — 🔇 무음 모드에서는 아무 소리도 내지 않습니다 */
+    function snsDing() {
+      try {
+        if (typeof sndMode === 'function' && sndMode() === 'silent') return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        var ctx = new AC();
+        var t0 = ctx.currentTime;
+        [1046, 1318].forEach(function (f, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = f;
+          var at = t0 + i * 0.12;
+          g.gain.setValueAtTime(0.0001, at);
+          g.gain.exponentialRampToValueAtTime(0.1, at + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(at); o.stop(at + 0.24);
+        });
+        setTimeout(function () { try { ctx.close(); } catch (eC) { } }, 900);
+      } catch (e0) { }
+    }
+    function snsNotifyPing(n, title, quietToast) {
+      var md = (typeof sndMode === 'function') ? sndMode() : 'sound';
+      if (md !== 'silent') {
+        try { snsDing(); } catch (e1) { }
+        try { if (navigator.vibrate) navigator.vibrate(150); } catch (e2) { }
+      }
+      if (!quietToast && title && typeof toast === 'function') toast('💬 ' + t1('{who} 새 메시지', { who: String(title).slice(0, 20) }));
+    }
+    function snsWatchStart() {
+      if (SNS_UN.t) return;
+      SNS_UN.t = setInterval(snsWatchTick, 12000);
+      setTimeout(snsWatchTick, 4500);
+    }
+    function snsWatchTick() {
+      if (!ACCT || !ACCT.id) return;
+      if (NETCALL && NETCALL.on) return;      /* 통화 중에는 알림을 끕니다 */
+      if (document.hidden) return;            /* 앱이 가려지면 서버 Web Push 가 알립니다 */
+      var snsOpen = !!($('#snsView') && !$('#snsView').hidden);   /* SNS 화면이 보이면 그 방은 읽는 중 */
+      shareGet('/ai/sns/rooms').then(function (j) {
+        if (!j || !j.ok || !Array.isArray(j.rooms)) return;
+        (j.rooms || []).forEach(function (r) {
+          if (!r || !r.id) return;
+          var k = String(r.id);
+          var at = Number(r.at) || 0;
+          if (!at || at <= Number(SNS_UN.read[k] || 0)) return;
+          if (SNS_UN.at[k] === at) return;     /* 이 방은 이미 확인한 시각 */
+          SNS_UN.at[k] = at;
+          shareGet('/ai/sns/messages?room=' + encodeURIComponent(k) + '&since=' + (Number(SNS_UN.read[k]) || 0)).then(function (jj) {
+            if (!jj || !jj.ok) return;
+            var mine = shareMyName();
+            var got = (jj.msgs || []).filter(function (m) { return m && String(m.w || '') !== mine; });
+            var lastTs = Number(jj.lastTs) || 0;
+            var viewing = snsOpen && k === String(activeRoomId);
+            if (!got.length || viewing) {
+              SNS_UN.read[k] = Math.max(Number(SNS_UN.read[k] || 0), lastTs);
+              snsUnSave();
+              if (viewing && SNS_UN.unread[k]) { delete SNS_UN.unread[k]; }
+              snsPaintBadges();
+              return;
+            }
+            SNS_UN.unread[k] = Number(SNS_UN.unread[k] || 0) + got.length;
+            SNS_UN.read[k] = Math.max(Number(SNS_UN.read[k] || 0), lastTs);
+            snsUnSave();
+            snsPaintBadges();
+            var rr = snsRooms.filter(function (x) { return x.id === k; })[0];
+            snsNotifyPing(got.length, (rr && rr.title) || k);
+          });
+        });
+      });
+    }
     function shareTick() {
       if (document.hidden) return;
       if ($('#snsView') && $('#snsView').hidden) return;
@@ -6736,6 +6920,7 @@
           if (Array.isArray(j.msgs) && j.msgs.length) {
             var cur = shareCurRoom();
             (cur.msgs = cur.msgs || []);
+            var fresh = 0;
             j.msgs.forEach(function (m) {
               var ts = Number(m.ts) || 0;
               var dup = cur.msgs.some(function (x) {
@@ -6744,11 +6929,14 @@
                 return Math.abs((Number(x.ts) || 0) - ts) < 60000 && String(x.text || '') === String(m.t || '')
                   && String(x.who || '') === String(m.w || '');
               });
-              if (!dup) cur.msgs.push(shareMsgShape(m));
+              if (!dup) { cur.msgs.push(shareMsgShape(m)); if (String(m.w || '') !== shareMyName()) fresh++; }
             });
             SHARE.lastTs = Math.max(SHARE.lastTs || 0, Number(j.lastTs) || 0);
             saveSns();
             renderSns();
+            /* 보고 있는 방이면 읽은 것으로 — 배지·알림 없음 */
+            if (j.msgs.length) { try { snsUnreadClear(cur.id); } catch (eU2) { } }
+            if (fresh > 0) { try { snsNotifyPing(1, cur.title || ''); } catch (eN0) { } }
           }
           shareBadge();
           if (SHARE.tick % 4 === 0) shareGet('/ai/sns/members').then(function (mm) {
@@ -6760,10 +6948,14 @@
     function shareRoomSwitch() {
       if (!SHARE.booted) { shareBoot(); return; }
       SHARE.lastTs = 0;
+      try { snsUnreadClear(activeRoomId); } catch (eU3) { }
       shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=0').then(function (j) {
+        /* 2026-12-17 (#fixall) — 권한 없음·서버 장애로 빈 응답이 와도 이 기기의 대화는 그대로 둡니다 */
         if (!j || !j.ok) return;
         var cur = shareCurRoom();
-        cur.msgs = (j.msgs || []).map(shareMsgShape);
+        if (!cur) return;
+        var got = (j.msgs || []).map(shareMsgShape);
+        if (got.length || !(cur.msgs || []).length) cur.msgs = got;
         SHARE.lastTs = Number(j.lastTs) || 0;
         saveSns(); renderSns();
       });
@@ -6788,6 +6980,23 @@
     /* 2026-12-15 — 다른 모듈(geo-share.js)에서도 톡방 전송·알림을 쓸 수 있게 열어 둡니다. */
     window.LLANO_SNS_SEND = function (text) { switchMode('sns'); shareSend({ text: text }); };
     window.LLANO_SNS_TAB = function (tab) { switchMode('sns'); snsShowTab(tab); };
+    /* 2026-12-17 (#fixall) — 알림 클릭 → 그 대화방 열기 / 거절 알림 → 발신 화면 정리 */
+    try {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', function (ev) {
+          var d = (ev && ev.data) || {};
+          if (d.t === 'sns-open' && d.room) {
+            try {
+              if (!snsRooms.some(function (r) { return r.id === d.room; })) snsRooms.push({ id: d.room, title: '💬 ' + d.room, sub: '', msgs: [] });
+              switchMode('sns');
+              snsOpenChat(d.room, true);
+            } catch (e) { }
+          } else if (d.t === 'call-rej') {
+            try { cnRejected(''); } catch (e2) { }
+          }
+        });
+      }
+    } catch (eSWM) { }
     /* 2026-12-16 (#76862) — 🔔 백그라운드 알림·알림 클릭으로 들어올 때 */
     window.LLANO_CALL_RING = function (room, name, media, phone) {
       try { ringIn({ n: name || '', m: (media === 'video' ? 'video' : 'audio'), rm: room || '', p: phone || '' }, 'push'); } catch (eR1) { }
@@ -7245,7 +7454,7 @@
           (RM_SEL.on ? selCheckHtml(picked) : '') +
           '<span class="rr-ava' + (avR ? ' has-img' : '') + '" aria-hidden="true">' + (avR ? avaSlotHtml(avR, '') : esc(snsRoomEmoji(r.title))) + '</span>' +
           '<span class="rr-txt"><b>' + esc(snsRoomName(r.title)) + '</b><i>' + esc(prev) + '</i></span>' +
-          '<span class="rr-meta">' + esc(last ? (last.at || '') : '') + '</span>';
+          '<span class="rr-meta">' + (snsUnreadOf(rid) ? '<i class="rr-un" aria-label="' + esc(t1('읽지 않음')) + '">' + (snsUnreadOf(rid) > 99 ? '99+' : String(snsUnreadOf(rid))) + '</i>' : '') + esc(last ? (last.at || '') : '') + '</span>';
         if (RM_SEL.on) {
           row.setAttribute('role', 'checkbox');
           row.setAttribute('aria-checked', picked ? 'true' : 'false');
@@ -7851,14 +8060,23 @@
       } catch (e) { }
       return list;
     }
-    /* 서버(/ai/call/ice)에 TURN 이 설정돼 있으면 한 번 받아 둡니다 (없으면 STUN 만으로 기존과 동일) */
-    try {
-      fetch(API + '/ai/call/ice').then(function (r) { return r.json(); }).then(function (j) {
-        if (!j || !j.ok || !Array.isArray(j.iceServers)) return;
-        var t = j.iceServers.filter(function (x) { return x && /^turns?:/.test(String(x.urls || '')); });
-        if (t.length) window.__LLANO_TURN = t;
-      }).catch(function () { });
-    } catch (eIce) { }
+    /* 서버(/ai/call/ice)에 TURN 이 설정돼 있으면 받아 둡니다 (없으면 STUN 만으로 기존과 동일)
+       2026-12-17 (#fixall) — 자격증명은 1시간이면 만료됩니다. 통화 시작 시·45분마다 새로 받아
+       '앱을 켜 둔 채 오래 뒤에 건 통화'가 TURN 없이 실패하지 않게 합니다. */
+    var LLANO_ICE = { at: 0, fetching: null };
+    function llanoIceRefresh() {
+      if (LLANO_ICE.fetching) return LLANO_ICE.fetching;
+      LLANO_ICE.fetching = fetch(API + '/ai/call/ice').then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok && Array.isArray(j.iceServers)) {
+          var t = j.iceServers.filter(function (x) { return x && /^turns?:/.test(String(x.urls || '')); });
+          if (t.length) { window.__LLANO_TURN = t; LLANO_ICE.at = Date.now(); }
+        }
+        LLANO_ICE.fetching = null;
+        return true;
+      }).catch(function () { LLANO_ICE.fetching = null; return false; });
+      return LLANO_ICE.fetching;
+    }
+    try { llanoIceRefresh(); } catch (eIce) { }
     try { window.__LLANO_CALL = NETCALL; } catch (e0) { }
     function cnPid() {
       var p = '';
@@ -8041,10 +8259,43 @@
         var st = pc.connectionState;
         var em = box && box.querySelector('.video-label em');
         if (em) em.textContent = st === 'connected' ? '● 연결됨' : (st === 'failed' ? '✕ 연결 실패' : (st === 'disconnected' ? '⋯ 끊김' : '연결 중'));
-        if (st === 'failed') cnStatus('연결 실패 · 줌 링크로 대체하세요', true);
+        if (st === 'failed') cnIceRestart(peerId);
         try { interpLiveCheck(); } catch (eL) { }
       };
+      /* 2026-12-17 (#fixall) — 와이파이→LTE 전환·엘리베이터·지하주차장에서 끊기면 스스로 다시 연결합니다.
+         (예전에는 '연결 실패'만 띄우고 상대가 방을 나갔다 들어오기 전까지 영구 실패) */
+      pc.oniceconnectionstatechange = function () {
+        var ics = String(pc.iceConnectionState || '');
+        if (ics === 'connected' || ics === 'completed') {
+          try { clearTimeout(pc._discT); } catch (e0) { }
+          pc._restarts = 0;
+          return;
+        }
+        if (ics === 'failed') { cnIceRestart(peerId); return; }
+        if (ics === 'disconnected') {
+          try { clearTimeout(pc._discT); } catch (e1) { }
+          pc._discT = setTimeout(function () {
+            var now = String(pc.iceConnectionState || '');
+            if (now === 'disconnected' || now === 'failed') cnIceRestart(peerId);
+          }, 3000);
+        }
+      };
       return pc;
+    }
+    /* ICE 재시작 — 끊긴 연결을 협상부터 다시 합니다(최대 3회). */
+    function cnIceRestart(peerId) {
+      var pc = NETCALL.pcs[peerId];
+      if (!pc || !NETCALL.on) return;
+      var tries = Number(pc._restarts || 0);
+      if (tries >= 3) { cnStatus('연결 실패 · 줌 링크로 대체하세요', true); return; }
+      pc._restarts = tries + 1;
+      try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (e) { }
+      try { cnStatus('다시 연결 중…'); } catch (e2) { }
+      var b = document.getElementById('peerbox-' + peerId);
+      var em = b && b.querySelector('.video-label em');
+      if (em) em.textContent = '⋯ 다시 연결 중';
+      /* Offer 를 만드는 쪽(내 피어 id 가 큰 쪽)이 재협상을 시작합니다 */
+      if (String(NETCALL.me) > String(peerId)) { try { cnRenegotiate(peerId); } catch (e3) { } }
     }
     /* 카메라·마이크가 연결 도중에 열리면(폰 권한 창이 늦게 닫힐 때) 이미 붙은 상대에게도 트랙을 보냅니다. */
     function cnAttachTracks(stream) {
@@ -8225,7 +8476,25 @@
         }
       } else if (sig.k === 'sub') {
         try { interpPeer(sig.d || {}); } catch (e0) {}
+      } else if (sig.k === 'rej') {
+        /* 2026-12-17 (#fixall) — 상대가 거절 → 발신 화면 즉시 종료 */
+        try { cnRejected(sig.f); } catch (eRj) { }
       } else if (sig.k === 'bye') cnDrop(sig.f);
+    }
+    /* 상대가 통화를 거절했습니다 — 벨·부재중 타이머·연결음을 세우고 화면을 닫습니다. */
+    function cnRejected(from) {
+      try { clearTimeout(NETCALL.missTimer); } catch (e0) { }
+      try { if (window.LLANO_SND) window.LLANO_SND.ringbackStop(); } catch (e1) { }
+      if (NETCALL && NETCALL.on) {
+        try {
+          if (NETCALL.logId) { callLogFinish(NETCALL.logId, 0, 'rejected'); NETCALL.logId = ''; }
+        } catch (e2) { }
+        NETCALL.everPeer = true;   /* 부재중으로 다시 기록되지 않게 */
+        try { cnStop(true); } catch (e3) { }
+        try { stopLocalMedia(); } catch (e4) { }
+        try { switchMode('ai'); } catch (e5) { }
+      }
+      toast('📵 상대가 통화를 거절했습니다');
     }
     /* 2026-12-16 — 자막 지연을 절반 이하로: 폴링 1.5초 → 0.6초.
        화면이 가려져도(앱 전환·화면 꺼짐) 3초에 한 번은 계속 폴링해 자막이 끊기지 않게 하고,
@@ -8260,6 +8529,8 @@
       if ((now - (cnLastPollAt || 0)) < want) return;
       cnLastPollAt = now;
       NETCALL.tick++;
+      /* 45분마다 TURN 자격증명 갱신(만료 1시간) */
+      try { if (!LLANO_ICE.fetching && (Date.now() - (LLANO_ICE.at || 0)) > 45 * 60 * 1000) llanoIceRefresh(); } catch (eIce1) { }
       cnPost({ action: 'poll', room: NETCALL.room, me: NETCALL.me, name: NETCALL.name, g: NETCALL.g, l: NETCALL.lang,
         peers: cnKnownPeers() }).then(function (r) {
         if (!r || !r.ok) {
@@ -8295,6 +8566,8 @@
       /* 👨‍👩 내 성별 · 내 언어를 함께 실어 보냅니다 — 상대가 내 목소리 성별로 읽어 줍니다. */
       try { NETCALL.g = myGender(); NETCALL.lang = curLang(); } catch (eG) { NETCALL.g = ''; NETCALL.lang = ''; }
       NETCALL.peerG = {}; NETCALL.peerLang = {}; NETCALL.peerCount = 0; NETCALL.dcs = [];
+      /* 2026-12-17 (#fixall) — 통화 직전에 TURN 자격증명(1시간 짜리)을 새로 받습니다 */
+      try { if (!LLANO_ICE.at || (Date.now() - LLANO_ICE.at) > 30 * 60 * 1000) llanoIceRefresh(); } catch (eIce0) { }
       try { interpUnlock(); interpWarm(); } catch (eU) { }
       NETCALL.everPeer = false;
       NETCALL.missRoom = /^dm-/.test(String(NETCALL.room)) ? NETCALL.room : '';
@@ -8822,6 +9095,8 @@
       on: true,            /* 자동 동시통역 — 통화 연결 시 기본 ON */
       voice: true,         /* 통역 음성 — 기본 ON (부드러운 남/녀 목소리) */
       rec: null, recOn: false, seen: {},
+      recFail: 0,          /* 2026-12-17 (#fixall) — 음성인식 연속 실패 수 */
+      recHold: 0,          /* 이 시각까지는 다시 켜지 않습니다(무한 재시작 루프 차단) */
       gv: '',              /* 사용자가 고른 성별 고정값('' = 자동, 'm', 'f') */
       tv: {},              /* 성별별 목소리 취향 */
       q: [], playing: null, au: null,
@@ -9484,6 +9759,7 @@
         }
         if (fin) {
           said = '';
+          INTERP.recFail = 0;   /* 한 문장이라도 들었으면 실패 횟수 초기화 */
           /* 내 통역 음성이 스피커로 나갔다가 다시 들어온 문장 → '내 발화'로 보내지 않습니다 */
           if (igEcho(fin)) {
             if ($('#interpInput')) $('#interpInput').value = '';
@@ -9496,15 +9772,36 @@
           $('#interpInput').value = interim;
         }
       };
+      /* 2026-12-17 (#fixall) — audio-capture/network 오류에서 250ms 무한 재시작하던 문제.
+         실패할수록 간격을 늘리고(1.2s→2.4s→4.8s…), 3회 연속이면 10분 쉬면서 입력창으로 안내합니다. */
       rec.onerror = function (e) {
+        var er = String((e && e.error) || '');
         INTERP.recOn = false; interpPaint();
-        if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) toast(t1('마이크 권한을 허용해 주세요'));
+        if (er === 'not-allowed' || er === 'service-not-allowed') {
+          INTERP.recHold = Date.now() + 10 * 60 * 1000;
+          toast(t1('마이크 권한을 허용해 주세요'));
+          return;
+        }
+        if (er === 'audio-capture' || er === 'network') {
+          INTERP.recFail = Number(INTERP.recFail || 0) + 1;
+          var wait = Math.min(30000, 1200 * Math.pow(2, INTERP.recFail - 1));
+          INTERP.recHold = Date.now() + wait;
+          if (INTERP.recFail === 1) toast(t1('마이크를 잠시 쓰지 못했습니다 — 다시 연결합니다'));
+          if (INTERP.recFail >= 3) {
+            INTERP.recHold = Date.now() + 10 * 60 * 1000;
+            toast(t1('음성 인식을 잠시 껐습니다 — 아래 입력창으로 말씀해 주세요'));
+          }
+          return;
+        }
+        /* 그 밖(no-speech·aborted 등)은 1.2초만 쉬고 다시 */
+        INTERP.recHold = Date.now() + 1200;
       };
       rec.onend = function () {
         INTERP.recOn = false; interpPaint();
+        if (Date.now() < Number(INTERP.recHold || 0)) return;   /* 대기 중이면 다시 켜지 않음 */
         /* 상대가 연결돼 있고 통역이 켜져 있을 때만 계속 듣습니다(끊겨도 다시) */
         if (INTERP.on && INTERP.live && $('#callView') && !$('#callView').hidden && interpPeersLive()) {
-          setTimeout(function () { if (INTERP.on && INTERP.live && !INTERP.recOn) interpStartRec(); }, 250);
+          setTimeout(function () { if (INTERP.on && INTERP.live && !INTERP.recOn && Date.now() >= Number(INTERP.recHold || 0)) interpStartRec(); }, 250);
         }
       };
       try {
@@ -9853,7 +10150,13 @@
       if (sp0.get('mode') === 'sns') switchMode('sns');
     } catch (e) {}
     /* 공용 서버 DB — 앱이 열리면 방·회원·대화를 서버에서 당겨옵니다. */
-    setTimeout(function () { try { shareBoot(); } catch (e) { } }, 900);
+    setTimeout(function () { try { shareBoot(); } catch (e) { } try { snsWatchStart(); } catch (eW) { } }, 900);
+    /* 화면으로 돌아오면 바로 새 메시지를 확인합니다(가려진 동안은 Web Push 가 알림) */
+    try {
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) setTimeout(function () { try { snsWatchTick(); } catch (e) { } }, 400);
+      });
+    } catch (eVW) { }
     /* 📞 앱이 켜져 있는 동안 착신 벨을 받습니다(가입자·어느 화면이든) */
     setTimeout(function () { try { ringStartPoll(); } catch (eR2) { } }, 2600);
   try {

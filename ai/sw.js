@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-17 (v152-avatar1)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-17 (v160-fixall)
    · 화면(HTML)과 핵심 CSS·JS 는 **네트워크 우선** — 새 배포가 폰에서 바로 보입니다.
      (온라인일 때는 항상 서버의 최신 파일을 받아 캐시를 갱신하고,
       오프라인·통신 실패일 때만 캐시를 씁니다. 구버전이 화면에 남지 않습니다.)
@@ -12,12 +12,13 @@
    · 2026-12-17 (#77520) — 📹 화상·전화 탭 = 대상자 선택 창 · 친구 0명 빈 목록에 [＋ 친구 추가]·[📱 연락처] 버튼
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v159-callpick1';
+const VERSION = 'llano-ai-v160-fixall';
+const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261217callpick1',
-  '/ai/app.js?v=20261217callpick1',
+  '/ai/app.css?v=20261217fixall',
+  '/ai/app.js?v=20261217fixall',
   '/ai/i18n27.js?v=20261216interp14',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
@@ -136,6 +137,24 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = (e.data && e.data.json) ? (e.data.json() || {}) : {}; } catch (err) { d = {}; }
+  /* 2026-12-17 (#fixall) — 💬 새 메시지 알림(t='msg')은 전화 벨과 다르게 조용히 뜨고, 누르면 대화방으로 */
+  if (d.t === 'msg') {
+    const mroom = d.room || '';
+    const murl = d.url || ('/ai/?room=' + encodeURIComponent(mroom) + '&snsshow=1');
+    e.waitUntil(self.registration.showNotification(d.title || '💬 새 메시지', {
+      body: d.body || '새 메시지가 왔습니다',
+      tag: d.tag || ('llano-msg-' + mroom),
+      renotify: true,
+      requireInteraction: false,
+      silent: false,
+      vibrate: [80, 60, 80],
+      icon: '/ai/icon-mobius-white-192.png',
+      badge: '/ai/icon-mobius-white-192.png',
+      timestamp: d.at || Date.now(),
+      data: { url: murl, room: mroom, name: d.name || '', type: 'msg' }
+    }).catch(() => {}));
+    return;
+  }
   const title = d.title || '📞 라노 전화';
   const body = d.body || '전화가 왔습니다 — 눌러서 받으세요';
   const room = d.room || '';
@@ -150,7 +169,7 @@ self.addEventListener('push', (e) => {
     icon: '/ai/icon-mobius-white-192.png',
     badge: '/ai/icon-mobius-white-192.png',
     timestamp: d.at || Date.now(),
-    data: { url: url, room: room, name: d.name || '', media: d.media || 'audio', action: 'open' },
+    data: { url: url, room: room, name: d.name || '', media: d.media || 'audio', action: 'open', me: d.me || '', from: d.from || '', pid: d.pid || '' },
     actions: [
       { action: 'accept', title: '📞 받기' },
       { action: 'decline', title: '🔇 거절' }
@@ -163,7 +182,29 @@ self.addEventListener('notificationclick', (e) => {
   const d = (note && note.data) || {};
   const act = e.action || 'open';
   try { note.close(); } catch (err) { }
-  if (act === 'decline') return;
+  if (act === 'decline') {
+    /* 2026-12-17 (#fixall) — 알림의 [🔇 거절]을 실제로 발신자에게 전달합니다.
+       (예전에는 아무것도 하지 않아 발신자는 32초 내내 벨이 울렸습니다) */
+    e.waitUntil((async () => {
+      try {
+        const to = d.pid || d.from || '';
+        if (to && d.me) {
+          await fetch(API_BASE + '/ai/call/signal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'send', room: d.room || ('dm-' + d.me), me: d.me, to: to, kind: 'rej', data: {} })
+          });
+        }
+      } catch (err) { }
+      try {
+        const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (let i = 0; i < wins.length; i++) {
+          try { wins[i].postMessage({ t: 'call-rej', room: d.room || '' }); } catch (err2) { }
+        }
+      } catch (err3) { }
+    })());
+    return;
+  }
   const target = d.url || '/ai/';
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -172,7 +213,8 @@ self.addEventListener('notificationclick', (e) => {
       if (c.url && c.url.indexOf('/ai/') >= 0) {
         /* 창에 먼저 알려 주고(포커스가 막히는 환경도 있음) 그다음 앞으로 가져옵니다 */
         try {
-          c.postMessage({ t: 'call-notify', action: act, room: d.room || '', name: d.name || '', media: d.media || 'audio' });
+          if (d.type === 'msg') c.postMessage({ t: 'sns-open', room: d.room || '' });
+          else c.postMessage({ t: 'call-notify', action: act, room: d.room || '', name: d.name || '', media: d.media || 'audio' });
         } catch (err0) { }
         try { await c.focus(); } catch (err1) { }
         return;
