@@ -11,7 +11,7 @@
    · 2026-12-17 (#77401) — 🎵 음악 오탐 차단 수정 · 장르별 채널 40개
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v154-call1';
+const VERSION = 'llano-ai-v155-music4';
 const CORE = [
   '/ai/',
   '/ai/index.html',
@@ -24,8 +24,8 @@ const CORE = [
   '/ai/geo-share.js?v=3',
   '/ai/vendor/leaflet.js?v=1',
   '/ai/vendor/leaflet.css?v=1',
-  '/ai/music.css?v=3',
-  '/ai/music.js?v=3',
+  '/ai/music.css?v=4',
+  '/ai/music.js?v=4',
   '/ai/i18n27_music.js?v=3',
   '/ai/build-sim.js?v=5',
   '/ai/manifest.webmanifest',

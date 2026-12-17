@@ -14,7 +14,7 @@
   'use strict';
 
   var BASE = '/ai/audio/';
-  var VER = '3';
+  var VER = '4';
   var LS_CH = 'lm.ch', LS_VOL = 'lm.vol', LS_TAB = 'lm.tab';
 
   /* ── 🎹 스튜디오 연주 (자체 제작 3곡) ── */
@@ -55,7 +55,7 @@
       url: 'https://antares.dribbcast.com/proxy/kpop?mp=/s' },
     { k: 'r-kr', em: '🎐', cc: 'KR', ko: '한국 음악 라디오', sub: '국악 · 재즈 · 로파이', cats: ['kpop', 'jazz'],
       url: 'https://stream.yojosuknam.com/live.mp3' },
-    { k: 'r-jpop', em: '🇯🇵', cc: 'JP', ko: 'J-POP 라디오', sub: '시티팝 · J-POP · Tokyo', cats: ['global'],
+    { k: 'r-jpop', em: '🇯🇵', cc: 'JP', ko: 'J-POP 라디오', sub: '시티팝 · J-POP · Tokyo', cats: ['global', 'chill'],
       url: 'https://radio.retroko.com/listen/retroko/radio.mp3' },
 
     /* 재즈 */
@@ -64,14 +64,10 @@
       al: ['재즈', 'jazz', 'ジャズ', '爵士', 'джаз', 'جاز', 'แจ๊ส', 'nhạc jazz', 'caz'] },
     { k: 'r-swissjazz', em: '🎺', cc: 'CH', ko: 'Radio Swiss Jazz', sub: 'Standards · Bebop · Switzerland', cats: ['jazz', 'global'],
       url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128' },
-    { k: 'r-sonic', em: '🛸', cc: '', ko: 'SomaFM Sonic Universe', sub: 'Avant Jazz · SomaFM', cats: ['jazz'],
-      url: 'https://ice1.somafm.com/sonicuniverse-128-mp3' },
     { k: 'r-fipjazz', em: '☕', cc: 'FR', ko: 'FIP Jazz', sub: 'Radio France · Jazz', cats: ['jazz', 'global'],
       url: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3' },
     { k: 'r-bossa', em: '🌴', cc: 'BR', ko: 'Bossa Nova', sub: '1.FM · Bossa Nova', cats: ['jazz', 'chill'],
       url: 'https://strm112.1.fm/bossanova_mobile_mp3' },
-    { k: 'r-agent', em: '🕵️', cc: '', ko: 'SomaFM Secret Agent', sub: 'Lounge · Spy Jazz', cats: ['jazz', 'chill'],
-      url: 'https://ice1.somafm.com/secretagent-128-mp3' },
 
     /* 클래식 */
     { k: 'r-swissclassic', em: '🎻', cc: 'CH', ko: 'Radio Swiss Classic', sub: 'Classical · Switzerland', cats: ['classic', 'global'],
@@ -101,28 +97,22 @@
       url: 'https://stream.radioparadise.com/global-320' },
     { k: 'r-rpbeyond', em: '🌌', cc: '', ko: 'Radio Paradise Beyond', sub: 'Ambient · Space', cats: ['chill'],
       url: 'https://stream.radioparadise.com/beyond-320' },
-    { k: 'r-gs', em: '🧊', cc: '', ko: 'SomaFM Groove Salad', sub: 'Chillout · Downtempo', cats: ['chill'],
-      url: 'https://ice1.somafm.com/groovesalad-128-mp3' },
-    { k: 'r-lush', em: '💤', cc: '', ko: 'SomaFM Lush', sub: 'Vocal Chill · Lush', cats: ['chill'],
-      url: 'https://ice1.somafm.com/lush-128-mp3' },
-    { k: 'r-indie', em: '🎤', cc: 'US', ko: 'SomaFM Indie Pop', sub: 'Indie Pop Rocks', cats: ['chill', 'global'],
-      url: 'https://ice1.somafm.com/indiepop-128-mp3' },
-    { k: 'r-space', em: '🛰️', cc: '', ko: 'SomaFM Deep Space One', sub: 'Ambient · Deep Space', cats: ['chill'],
-      url: 'https://ice1.somafm.com/deepspaceone-128-mp3' },
-    { k: 'r-drone', em: '🌫️', cc: '', ko: 'SomaFM Drone Zone', sub: 'Atmospheric · Ambient', cats: ['chill'],
-      url: 'https://ice1.somafm.com/dronezone-128-mp3' },
-    { k: 'r-u80s', em: '💿', cc: '', ko: 'SomaFM Underground 80s', sub: 'Synthpop · New Wave', cats: ['chill'],
-      url: 'https://ice1.somafm.com/u80s-128-mp3' },
-    { k: 'r-beat', em: '🎚️', cc: '', ko: 'SomaFM Beat Blender', sub: 'Deep House · Late Night', cats: ['chill'],
-      url: 'https://ice1.somafm.com/beatblender-128-mp3' },
+    { k: 'r-groove', em: '🎛️', cc: 'FR', ko: 'FIP Groove', sub: 'Radio France · Groove · House', cats: ['chill', 'global'],
+      url: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3' },
+    { k: 'r-fip', em: '🎼', cc: 'FR', ko: 'FIP', sub: 'Radio France · Eclectic', cats: ['global', 'chill'],
+      url: 'https://icecast.radiofrance.fr/fip-midfi.mp3' },
+    { k: 'r-fipelectro', em: '⚡', cc: 'FR', ko: 'FIP Electro', sub: 'Radio France · Electro', cats: ['global', 'chill'],
+      url: 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3' },
+    { k: 'r-fiprock', em: '🤘', cc: 'FR', ko: 'FIP Rock', sub: 'Radio France · Rock', cats: ['chill', 'global'],
+      url: 'https://icecast.radiofrance.fr/fiprock-midfi.mp3' },
+    { k: 'r-fipreggae', em: '🏝️', cc: 'FR', ko: 'FIP Reggae', sub: 'Radio France · Reggae', cats: ['chill'],
+      url: 'https://icecast.radiofrance.fr/fipreggae-midfi.mp3' },
     { k: 'r-lofi', em: '🎧', cc: '', ko: 'Lofi Radio', sub: 'I Love Radio · Lofi Beats', cats: ['chill'],
       url: 'https://streams.ilovemusic.de/iloveradio17.mp3' },
     { k: 'r-chillhop', em: '🎵', cc: '', ko: 'Chillhop Radio', sub: 'I Love Radio · Chillhop', cats: ['chill'],
       url: 'https://streams.ilovemusic.de/iloveradio10.mp3' },
     { k: 'r-cafe', em: '🏖️', cc: '', ko: 'Café del Mar', sub: 'Sunset Chill · Ibiza', cats: ['chill'],
       url: 'https://streams.radio.co/se1a320b47/listen' },
-    { k: 'r-covers', em: '🎙️', cc: '', ko: 'SomaFM Covers', sub: 'Cover Songs · All Eras', cats: ['chill'],
-      url: 'https://ice1.somafm.com/covers-128-mp3' },
 
     /* 글로벌 (나라별) */
     { k: 'r-uk', em: '🇬🇧', cc: 'GB', ko: 'Capital FM UK', sub: 'UK Hits · London', cats: ['global', 'chill'],
@@ -133,10 +123,6 @@
       url: 'https://europe1.lmn.fm/europe1.mp3' },
     { k: 'r-chanson', em: '🥐', cc: 'FR', ko: 'Chérie FM', sub: 'Chanson · France', cats: ['global'],
       url: 'https://cdnradio.streamakaci.com/cheriefm1.mp3' },
-    { k: 'r-fip', em: '🎼', cc: 'FR', ko: 'FIP', sub: 'Radio France · Eclectic', cats: ['global'],
-      url: 'https://icecast.radiofrance.fr/fip-midfi.mp3' },
-    { k: 'r-fipelectro', em: '⚡', cc: 'FR', ko: 'FIP Electro', sub: 'Radio France · Electro', cats: ['global'],
-      url: 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3' },
     { k: 'r-fipworld', em: '🌐', cc: 'FR', ko: 'FIP Monde', sub: 'Radio France · World', cats: ['global'],
       url: 'https://icecast.radiofrance.fr/fipworld-midfi.mp3' },
     { k: 'r-de', em: '🇩🇪', cc: 'DE', ko: 'MANGORADIO', sub: 'Germany · Pop', cats: ['global'],
@@ -149,6 +135,8 @@
       url: 'https://stream.srg-ssr.ch/m/rsp/mp3_128' },
     { k: 'r-los40', em: '🇪🇸', cc: 'ES', ko: 'LOS40', sub: 'Spain · Pop', cats: ['global', 'chill'],
       url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_SC' },
+    { k: 'r-dial', em: '🎤', cc: 'ES', ko: 'Cadena Dial', sub: 'Spain · Pop', cats: ['global'],
+      url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL_SC' },
     { k: 'r-th', em: '🇹🇭', cc: 'TH', ko: 'Cool Fahrenheit', sub: 'Thailand · Pop', cats: ['global'],
       url: 'https://coolism-web3rd.cdn.byteark.com/stream/1/' },
     { k: 'r-kexp', em: '🎸', cc: 'US', ko: 'KEXP', sub: 'Seattle · Indie', cats: ['global'],
