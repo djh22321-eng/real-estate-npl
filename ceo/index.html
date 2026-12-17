@@ -12039,7 +12039,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   (function musicKeepAlive(){
     var ytMiss = 0, blockedN = 0, holdTalk = false, last = 0;
     function visible(){ try { return document.visibilityState !== 'hidden'; } catch (e){ return true; } }
-    function liveTalking(){ try { return !!(V.on || V.connecting); } catch (e){ return false; } }
+    function liveTalking(){ try { return !!V.connecting || !!(V.on && ASS.open); } catch (e){ return false; } }
     function ytState(){ try { return (MUS.player && MUS.ytReady) ? MUS.player.getPlayerState() : -2; } catch (e){ return -2; } }
     function holdForTalk(){
       if (holdTalk) return;                     /* 통화 중 — 한 번만 멈춰 두고 ‘틀어 둔 상태’는 그대로 둡니다 */
@@ -12047,8 +12047,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       if (MUS.kind === 'yt'){ try { if (MUS.player && MUS.ytReady) MUS.player.pauseVideo(); } catch (e){} }
       else { var a = mAudio(); if (a && !a.paused){ try { a.pause(); } catch (e){} } }
       MUS.on = false; paintMusic();
-    }
-    function revive(){
+    }    function revive(){
       if (!MUS_WANT.want || MUS.internalPause) return;
       var c = CH[MUS.ch]; if (!c) return;
       /* ── 유튜브 ── */
