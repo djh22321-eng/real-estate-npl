@@ -14,11 +14,11 @@ from playwright.sync_api import sync_playwright
 CHROME = '/workspace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'
 LIB = '/workspace/work/_libs/root/usr/lib/x86_64-linux-gnu'
 OUT = '_shots_1217_call'
-BASE = 'https://llano.co.kr/ai/'
+BASE = os.environ.get('QABASE', 'https://llano.co.kr/ai/')
 V = os.environ.get('QAV', 'hidden1')
 
-ACC_A = {"id": "u-9831feb88dbe", "name": "검수테스트", "phone": "", "code": "LN-P8K8-YFB9", "friends": [], "avatar": ""}
-ACC_B = {"id": "u-104c970f7f54", "name": "검수테스트B1217", "phone": "", "code": "LN-SY3D-PTPZ", "friends": [], "avatar": ""}
+ACC_A = {"id": "u-9831feb88dbe", "name": "검수테스트", "phone": "", "code": "", "friends": [], "avatar": ""}
+ACC_B = {"id": "u-104c970f7f54", "name": "검수테스트B1217", "phone": "", "code": "", "friends": [], "avatar": ""}
 os.makedirs(OUT, exist_ok=True)
 
 HIDE_JS = """
@@ -28,6 +28,27 @@ try {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return window.__QA_HIDDEN ? 'hidden' : 'visible'; } });
 } catch (e) {}
 """
+
+
+def post(path, body):
+    import subprocess
+    out = subprocess.run(['curl', '-s', '-m', '20', '-X', 'POST', 'https://llano-api.djh22321.workers.dev' + path,
+                          '-H', 'Content-Type: application/json', '-H', 'Origin: https://llano.co.kr',
+                          '-d', json.dumps(body, ensure_ascii=False)], capture_output=True, text=True)
+    try:
+        return json.loads(out.stdout)
+    except Exception:
+        return {}
+
+
+def ensure_accounts():
+    for acc in (ACC_A, ACC_B):
+        if not acc.get('code'):
+            r = post('/ai/sns/members', {'action': 'join', 'name': acc['name'], 'role': 'LLANO 회원', 'flag': '✨'})
+            if r and r.get('me'):
+                acc['id'] = r['me']['id']
+                acc['code'] = r['me'].get('code') or ''
+    return ACC_A, ACC_B
 
 
 def boot_js(acc, hide=False):
@@ -47,7 +68,16 @@ def prep(page):
             pass
 
 
+def cleanup_accounts():
+    if os.environ.get('QAKEEP') == '1':
+        return
+    for acc in (ACC_A, ACC_B):
+        if acc.get('id') and acc.get('code'):
+            post('/ai/sns/members', {'action': 'leave', 'id': acc['id'], 'code': acc['code']})
+
+
 errs = []
+ensure_accounts()
 T0 = time.time()
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path=CHROME, env={**os.environ, 'LD_LIBRARY_PATH': LIB},
@@ -137,3 +167,5 @@ with sync_playwright() as pw:
     for e in errs[:6]:
         print('  -', e)
     ca.close(); cb.close(); br.close()
+
+cleanup_accounts()

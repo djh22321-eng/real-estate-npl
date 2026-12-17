@@ -21,12 +21,12 @@ from playwright.sync_api import sync_playwright
 CHROME = '/workspace/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'
 LIB = '/workspace/work/_libs/root/usr/lib/x86_64-linux-gnu'
 OUT = '_shots_1217_call'
-BASE = 'https://llano.co.kr/ai/'
+BASE = os.environ.get('QABASE', 'https://llano.co.kr/ai/')
 API = 'https://llano-api.djh22321.workers.dev'
 V = os.environ.get('QAV', 'dirfix1')
 
-ACC_A = {"id": "u-9831feb88dbe", "name": "검수테스트", "phone": "", "code": "LN-P8K8-YFB9", "friends": [], "avatar": ""}
-ACC_B = {"id": "u-104c970f7f54", "name": "검수테스트B1217", "phone": "", "code": "LN-SY3D-PTPZ", "friends": [], "avatar": ""}
+ACC_A = {"id": "u-9831feb88dbe", "name": "검수테스트", "phone": "", "code": "", "friends": [], "avatar": ""}
+ACC_B = {"id": "u-104c970f7f54", "name": "검수테스트B1217", "phone": "", "code": "", "friends": [], "avatar": ""}
 
 GHOST = '--ghost' in sys.argv
 VIDEO = '--video' in sys.argv
@@ -45,6 +45,17 @@ def post(path, body):
         return json.loads(out.stdout)
     except Exception:
         return {'raw': out.stdout[:300], 'err': out.stderr[:200]}
+
+
+def ensure_accounts():
+    """검수 계정이 없으면 만듭니다(이름으로 계정 id 가 정해지므로 같은 id 로 되살아납니다)."""
+    for acc in (ACC_A, ACC_B):
+        if not acc.get('code'):
+            r = post('/ai/sns/members', {'action': 'join', 'name': acc['name'], 'role': 'LLANO 회원', 'flag': '✨'})
+            if r and r.get('me'):
+                acc['id'] = r['me']['id']
+                acc['code'] = r['me'].get('code') or ''
+    return ACC_A, ACC_B
 
 
 def boot_js(acc):
@@ -88,8 +99,18 @@ def prep(page):
             pass
 
 
+def cleanup_accounts():
+    """검수 계정을 서버에서 지웁니다(다른 QA 스크립트와 같은 이름을 씁니다)."""
+    if os.environ.get('QAKEEP') == '1':
+        return
+    for acc in (ACC_A, ACC_B):
+        if acc.get('id') and acc.get('code'):
+            post('/ai/sns/members', {'action': 'leave', 'id': acc['id'], 'code': acc['code']})
+
+
 errs = []
 rows = []
+ensure_accounts()
 
 
 def log(tag, a, b=None):
@@ -171,7 +192,7 @@ with sync_playwright() as pw:
 
     # ── 시나리오 3: B가 끊기 ──
     hung = False
-    for sel in ('#btnHangup', '#callEnd', '#btnEndCall', '#remoteHangup'):
+    for sel in ('#btnCallEnd', '#btnHangup', '#callEnd', '#btnEndCall'):
         try:
             if pb.is_visible(sel, timeout=1200):
                 pb.click(sel, timeout=2500); hung = True; break
@@ -194,3 +215,5 @@ with sync_playwright() as pw:
         print('   -', e)
     json.dump(rows, open(f'{OUT}/{TAG}_result.json', 'w'), ensure_ascii=False, indent=1)
     ca.close(); cb.close(); br.close()
+
+cleanup_accounts()
