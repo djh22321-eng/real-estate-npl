@@ -6999,8 +6999,8 @@
       }
     } catch (eSWM) { }
     /* 2026-12-16 (#76862) — 🔔 백그라운드 알림·알림 클릭으로 들어올 때 */
-    window.LLANO_CALL_RING = function (room, name, media, phone) {
-      try { ringIn({ n: name || '', m: (media === 'video' ? 'video' : 'audio'), rm: room || '', p: phone || '' }, 'push'); } catch (eR1) { }
+    window.LLANO_CALL_RING = function (room, name, media, phone, pid) {
+      try { ringIn({ n: name || '', m: (media === 'video' ? 'video' : 'audio'), rm: room || '', p: phone || '', pid: pid || '' }, 'push'); } catch (eR1) { }
     };
     /* 다시 걸기 · 알림에서 바로 걸기 — 거는 쪽(↗ 발신 중)으로 통화 화면을 엽니다 */
     window.LLANO_CALL_OUT = function (room, name, phone) {
@@ -10475,15 +10475,16 @@
     if (!room) return;
     var name = q.get('callname') || '';
     var media = q.get('callmedia') === 'video' ? 'video' : 'audio';
+    var cpid = q.get('callpid') || '';
     var tries = 0;
     var iv = setInterval(function () {
       tries++;
       if (typeof window.LLANO_CALL_RING === 'function') {
         clearInterval(iv);
-        window.LLANO_CALL_RING(room, name, media);
+        window.LLANO_CALL_RING(room, name, media, '', cpid);
         try {
           var u = new URL(location.href);
-          ['callroom', 'callauto', 'callname', 'callmedia'].forEach(function (k) { u.searchParams.delete(k); });
+          ['callroom', 'callauto', 'callname', 'callmedia', 'callpid'].forEach(function (k) { u.searchParams.delete(k); });
           history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
         } catch (e) { }
       } else if (tries > 40) { clearInterval(iv); }
@@ -10499,7 +10500,7 @@
         if (d.t !== 'call-notify') return;
         if (d.action === 'decline') return;
         if (typeof window.LLANO_CALL_OPEN === 'function') window.LLANO_CALL_OPEN(d.room || '', d.name || '', d.media || 'audio');
-        else if (typeof window.LLANO_CALL_RING === 'function') window.LLANO_CALL_RING(d.room || '', d.name || '', d.media || 'audio');
+        else if (typeof window.LLANO_CALL_RING === 'function') window.LLANO_CALL_RING(d.room || '', d.name || '', d.media || 'audio', '', d.pid || '');
       });
     } catch (e) { }
   }
