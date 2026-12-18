@@ -2705,7 +2705,7 @@
 
   /* ── 시작 ────────────────────────────────────────────── */
   $('#memoCount').textContent = S.memo.length;
-  /* 2026-12-16 — 폰(≤560px) 안내문구는 i18n27.js 가 data-ph-short 로 짧게 바꿉니다(27개국 번역 유지) */
+  /* 2026-12-18 — 메인 입력창은 27개국 모두 안내문구(placeholder)를 표시하지 않습니다 */
   updateWho();
   renderThread();
   if (S.thread.length && !S.chapters.length) saveCurrentChapter();
@@ -2754,33 +2754,33 @@
       biz:      ['search','callsns','market','video','make','build','gov']
     };
     var I18N = {
-      ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)', sub: '24시간 글로벌 AI · 온라인', pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
-      en: { label: '🇺🇸 English', newChat: '＋ New Chat', cust: '🎛️ Tools', ph: 'Ask LLANO anything (Search, Fortune, Real Estate, Call, Shop...)', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI' },
-      ja: { label: '🇯🇵 日本語', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定', ph: '何でも聞いてください (検索・四柱・不動産・通話・ショッピング)', sub: '24時間グローバルAI · オンライン', pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入' },
-      zh: { label: '🇨🇳 简体中文', newChat: '＋ 新对话', cust: '🎛️ 自定义工具', ph: '问我任何事 (搜索・运势・房产・视频通话・购物)', sub: '24小时全球AI · 在线', pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI' },
-      'zh-TW': { label: '🇹🇼 繁體中文', newChat: '＋ 新對話', cust: '🎛️ 自訂工具', ph: '問我任何事 (搜尋・運勢・房產・視訊通話・購物)', sub: '24小時全球AI · 線上', pass: 'LLANO通行證 · 邀請好友', b2b: '企業與團隊專屬AI' },
-      ms: { label: '🇲🇾 Melayu', newChat: '＋ Sembang Baru', cust: '🎛️ Alat', ph: 'Tanya LLANO apa sahaja (Carian, Nasib, Hartanah, Panggilan)', sub: 'AI Global 24/7 · Dalam Talian', pass: 'Pas LLANO · Jemput', b2b: 'AI Perniagaan & Pasukan' },
-      th: { label: '🇹🇭 ไทย', newChat: '＋ แชทใหม่', cust: '🎛️ เครื่องมือ', ph: 'ถาม LLANO ได้ทุกเรื่อง (ค้นหา, ดวง, อสังหาฯ, โทร)', sub: 'AI ระดับโลก 24 ชม.', pass: 'LLANO Pass · เชิญเพื่อน', b2b: 'AI สำหรับองค์กร' },
-      id: { label: '🇮🇩 Indonesia', newChat: '＋ Obrolan Baru', cust: '🎛️ Alat', ph: 'Tanya LLANO apa saja (Cari, Ramalan, Properti, Panggilan)', sub: 'AI Global 24/7 · Online', pass: 'LLANO Pass · Undang', b2b: 'AI Bisnis & Tim' },
-      vi: { label: '🇻🇳 Tiếng Việt', newChat: '＋ Trò chuyện mới', cust: '🎛️ Công cụ', ph: 'Hỏi LLANO bất cứ điều gì (Tìm kiếm, Tử vi, BĐS, Gọi)', sub: 'AI Toàn cầu 24/7', pass: 'LLANO Pass · Mời bạn', b2b: 'AI Doanh nghiệp' },
-      tl: { label: '🇵🇭 Filipino', newChat: '＋ Bagong Chat', cust: '🎛️ Mga Tool', ph: 'Magtanong sa LLANO (Hanap, Kapalaran, Ari-arian, Tawag)', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Imbitahan', b2b: 'AI para sa Negosyo' },
-      km: { label: '🇰🇭 ខ្មែរ', newChat: '＋ ការជជែកថ្មី', cust: '🎛️ ឧបករណ៍', ph: 'សួរ LLANO អ្វីក៏បាន', sub: 'AI សកល 24/7', pass: 'LLANO Pass', b2b: 'AI អាជីវកម្ម' },
-      mn: { label: '🇲🇳 Монгол', newChat: '＋ Шинэ чат', cust: '🎛️ Хэрэгсэл', ph: 'LLANO-оос юу ч асуугаарай', sub: '24/7 Дэлхийн AI', pass: 'LLANO Pass', b2b: 'Байгууллагын AI' },
-      kk: { label: '🇰🇿 Қазақша', newChat: '＋ Жаңа чат', cust: '🎛️ Құралдар', ph: 'LLANO-дан кез келген сұрақ сұраңыз', sub: '24/7 Жаһандық AI', pass: 'LLANO Pass', b2b: 'Бизнес AI' },
-      ru: { label: '🇷🇺 Русский', newChat: '＋ Новый чат', cust: '🎛️ Инструменты', ph: 'Спросите LLANO о чём угодно (Поиск, Прогноз, Звонок)', sub: 'Глобальный ИИ 24/7', pass: 'LLANO Pass · Пригласить', b2b: 'ИИ для бизнеса' },
-      es: { label: '🇪🇸 Español', newChat: '＋ Nuevo chat', cust: '🎛️ Herramientas', ph: 'Pregunta a LLANO lo que sea (Buscar, Inmuebles, Llamada)', sub: 'IA Global 24/7 · En línea', pass: 'LLANO Pass · Invitar', b2b: 'IA para Empresas' },
-      pt: { label: '🇧🇷 Português', newChat: '＋ Novo chat', cust: '🎛️ Ferramentas', ph: 'Pergunte qualquer coisa à LLANO', sub: 'IA Global 24/7 · Online', pass: 'LLANO Pass · Convidar', b2b: 'IA Empresarial' },
-      de: { label: '🇩🇪 Deutsch', newChat: '＋ Neuer Chat', cust: '🎛️ Werkzeuge', ph: 'Frag LLANO alles (Suche, Immobilien, Anruf)', sub: '24/7 Globale KI · Online', pass: 'LLANO Pass · Einladen', b2b: 'Business-KI' },
-      fr: { label: '🇫🇷 Français', newChat: '＋ Nouveau chat', cust: '🎛️ Outils', ph: 'Demandez tout à LLANO (Recherche, Appel, Immo)', sub: 'IA Mondiale 24/7', pass: 'LLANO Pass · Inviter', b2b: 'IA Entreprise' },
-      it: { label: '🇮🇹 Italiano', newChat: '＋ Nuova chat', cust: '🎛️ Strumenti', ph: 'Chiedi tutto a LLANO', sub: 'IA Globale 24/7', pass: 'LLANO Pass · Invita', b2b: 'IA Aziendale' },
-      nl: { label: '🇳🇱 Nederlands', newChat: '＋ Nieuwe chat', cust: '🎛️ Tools', ph: 'Vraag LLANO alles', sub: '24/7 Wereldwijde AI', pass: 'LLANO Pass', b2b: 'Zakelijke AI' },
-      pl: { label: '🇵🇱 Polski', newChat: '＋ Nowy czat', cust: '🎛️ Narzędzia', ph: 'Zapytaj LLANO o cokolwiek', sub: 'Globalna AI 24/7', pass: 'LLANO Pass', b2b: 'AI dla firm' },
-      tr: { label: '🇹🇷 Türkçe', newChat: '＋ Yeni Sohbet', cust: '🎛️ Araçlar', ph: 'LLANO’ya her şeyi sor', sub: '24/7 Küresel Yapay Zeka', pass: 'LLANO Pass · Davet Et', b2b: 'Kurumsal AI' },
-      ar: { label: '🇸🇦 العربية', newChat: '＋ محادثة جديدة', cust: '🎛️ الأدوات', ph: 'اسأل LLANO عن أي شيء', sub: 'ذكاء اصطناعي عالمي 24/7', pass: 'LLANO Pass', b2b: 'ذكاء للأعمال' },
-      hi: { label: '🇮🇳 हिन्दी', newChat: '＋ नई चैट', cust: '🎛️ टूल्स', ph: 'LLANO से कुछ भी पूछें', sub: '24/7 ग्लोबल AI', pass: 'LLANO Pass', b2b: 'बिज़नेस AI' },
-      bn: { label: '🇧🇩 বাংলা', newChat: '＋ নতুন চ্যাট', cust: '🎛️ টুলস', ph: 'LLANO-কে যেকোনো কিছু জিজ্ঞাসা করুন', sub: '২৪/৭ গ্লোবাল AI', pass: 'LLANO Pass', b2b: 'বিজনেস AI' },
-      ur: { label: '🇵🇰 اردو', newChat: '＋ نئی چیٹ', cust: '🎛️ ٹولز', ph: 'LLANO سے کچھ بھی پوچھیں', sub: '24/7 عالمی AI', pass: 'LLANO Pass', b2b: 'بزنس AI' },
-      uz: { label: '🇺🇿 Oʻzbek', newChat: '＋ Yangi chat', cust: '🎛️ Vositalar', ph: 'LLANO’dan istalgan narsani so‘rang', sub: '24/7 Global AI', pass: 'LLANO Pass', b2b: 'Biznes AI' }
+      ko: { label: '🇰🇷 한국어', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤', ph: '', sub: '24시간 글로벌 AI · 온라인', pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양' },
+      en: { label: '🇺🇸 English', newChat: '＋ New Chat', cust: '🎛️ Tools', ph: '', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI' },
+      ja: { label: '🇯🇵 日本語', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定', ph: '', sub: '24時間グローバルAI · オンライン', pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入' },
+      zh: { label: '🇨🇳 简体中文', newChat: '＋ 新对话', cust: '🎛️ 自定义工具', ph: '', sub: '24小时全球AI · 在线', pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI' },
+      'zh-TW': { label: '🇹🇼 繁體中文', newChat: '＋ 新對話', cust: '🎛️ 自訂工具', ph: '', sub: '24小時全球AI · 線上', pass: 'LLANO通行證 · 邀請好友', b2b: '企業與團隊專屬AI' },
+      ms: { label: '🇲🇾 Melayu', newChat: '＋ Sembang Baru', cust: '🎛️ Alat', ph: '', sub: 'AI Global 24/7 · Dalam Talian', pass: 'Pas LLANO · Jemput', b2b: 'AI Perniagaan & Pasukan' },
+      th: { label: '🇹🇭 ไทย', newChat: '＋ แชทใหม่', cust: '🎛️ เครื่องมือ', ph: '', sub: 'AI ระดับโลก 24 ชม.', pass: 'LLANO Pass · เชิญเพื่อน', b2b: 'AI สำหรับองค์กร' },
+      id: { label: '🇮🇩 Indonesia', newChat: '＋ Obrolan Baru', cust: '🎛️ Alat', ph: '', sub: 'AI Global 24/7 · Online', pass: 'LLANO Pass · Undang', b2b: 'AI Bisnis & Tim' },
+      vi: { label: '🇻🇳 Tiếng Việt', newChat: '＋ Trò chuyện mới', cust: '🎛️ Công cụ', ph: '', sub: 'AI Toàn cầu 24/7', pass: 'LLANO Pass · Mời bạn', b2b: 'AI Doanh nghiệp' },
+      tl: { label: '🇵🇭 Filipino', newChat: '＋ Bagong Chat', cust: '🎛️ Mga Tool', ph: '', sub: '24/7 Global AI · Online', pass: 'LLANO Pass · Imbitahan', b2b: 'AI para sa Negosyo' },
+      km: { label: '🇰🇭 ខ្មែរ', newChat: '＋ ការជជែកថ្មី', cust: '🎛️ ឧបករណ៍', ph: '', sub: 'AI សកល 24/7', pass: 'LLANO Pass', b2b: 'AI អាជីវកម្ម' },
+      mn: { label: '🇲🇳 Монгол', newChat: '＋ Шинэ чат', cust: '🎛️ Хэрэгсэл', ph: '', sub: '24/7 Дэлхийн AI', pass: 'LLANO Pass', b2b: 'Байгууллагын AI' },
+      kk: { label: '🇰🇿 Қазақша', newChat: '＋ Жаңа чат', cust: '🎛️ Құралдар', ph: '', sub: '24/7 Жаһандық AI', pass: 'LLANO Pass', b2b: 'Бизнес AI' },
+      ru: { label: '🇷🇺 Русский', newChat: '＋ Новый чат', cust: '🎛️ Инструменты', ph: '', sub: 'Глобальный ИИ 24/7', pass: 'LLANO Pass · Пригласить', b2b: 'ИИ для бизнеса' },
+      es: { label: '🇪🇸 Español', newChat: '＋ Nuevo chat', cust: '🎛️ Herramientas', ph: '', sub: 'IA Global 24/7 · En línea', pass: 'LLANO Pass · Invitar', b2b: 'IA para Empresas' },
+      pt: { label: '🇧🇷 Português', newChat: '＋ Novo chat', cust: '🎛️ Ferramentas', ph: '', sub: 'IA Global 24/7 · Online', pass: 'LLANO Pass · Convidar', b2b: 'IA Empresarial' },
+      de: { label: '🇩🇪 Deutsch', newChat: '＋ Neuer Chat', cust: '🎛️ Werkzeuge', ph: '', sub: '24/7 Globale KI · Online', pass: 'LLANO Pass · Einladen', b2b: 'Business-KI' },
+      fr: { label: '🇫🇷 Français', newChat: '＋ Nouveau chat', cust: '🎛️ Outils', ph: '', sub: 'IA Mondiale 24/7', pass: 'LLANO Pass · Inviter', b2b: 'IA Entreprise' },
+      it: { label: '🇮🇹 Italiano', newChat: '＋ Nuova chat', cust: '🎛️ Strumenti', ph: '', sub: 'IA Globale 24/7', pass: 'LLANO Pass · Invita', b2b: 'IA Aziendale' },
+      nl: { label: '🇳🇱 Nederlands', newChat: '＋ Nieuwe chat', cust: '🎛️ Tools', ph: '', sub: '24/7 Wereldwijde AI', pass: 'LLANO Pass', b2b: 'Zakelijke AI' },
+      pl: { label: '🇵🇱 Polski', newChat: '＋ Nowy czat', cust: '🎛️ Narzędzia', ph: '', sub: 'Globalna AI 24/7', pass: 'LLANO Pass', b2b: 'AI dla firm' },
+      tr: { label: '🇹🇷 Türkçe', newChat: '＋ Yeni Sohbet', cust: '🎛️ Araçlar', ph: '', sub: '24/7 Küresel Yapay Zeka', pass: 'LLANO Pass · Davet Et', b2b: 'Kurumsal AI' },
+      ar: { label: '🇸🇦 العربية', newChat: '＋ محادثة جديدة', cust: '🎛️ الأدوات', ph: '', sub: 'ذكاء اصطناعي عالمي 24/7', pass: 'LLANO Pass', b2b: 'ذكاء للأعمال' },
+      hi: { label: '🇮🇳 हिन्दी', newChat: '＋ नई चैट', cust: '🎛️ टूल्स', ph: '', sub: '24/7 ग्लोबल AI', pass: 'LLANO Pass', b2b: 'बिज़नेस AI' },
+      bn: { label: '🇧🇩 বাংলা', newChat: '＋ নতুন চ্যাট', cust: '🎛️ টুলস', ph: '', sub: '২৪/৭ গ্লোবাল AI', pass: 'LLANO Pass', b2b: 'বিজনেস AI' },
+      ur: { label: '🇵🇰 اردو', newChat: '＋ نئی چیٹ', cust: '🎛️ ٹولز', ph: '', sub: '24/7 عالمی AI', pass: 'LLANO Pass', b2b: 'بزنس AI' },
+      uz: { label: '🇺🇿 Oʻzbek', newChat: '＋ Yangi chat', cust: '🎛️ Vositalar', ph: '', sub: '24/7 Global AI', pass: 'LLANO Pass', b2b: 'Biznes AI' }
     };
 
     var enabledMap = {};
@@ -3307,7 +3307,7 @@
         remoteWait: '상대방이 초대 링크를 누르면 이 자리에 바로 얼굴이 뜹니다',
         remoteBtn: '🔗 친구·회원에게 초대 링크 보내기',
         camOn: '카메라 ON', micOn: '마이크 ON', camSwitch: '카메라 전환', callEnd: '통화 종료',
-        aiPh: '무엇이든 시켜 주세요. (예: 오늘 운세 / 아파트 시세 / 친구 통화)',
+        aiPh: '',
         chips: ['오늘 내 운세', '부동산 진단', '이미지 만들어 줘', '친구와 통화'],
         passTag: '무료권+구독',
         langPrefix: '🌐 27개국 언어 · ',
@@ -3338,7 +3338,7 @@
         remoteWait: 'When a friend clicks the link, their video appears here',
         remoteBtn: '🔗 Send Invite Link to Friends',
         camOn: 'Camera ON', micOn: 'Mic ON', camSwitch: 'Switch Cam', callEnd: 'End Call',
-        aiPh: 'Ask LLANO anything (Fortune, Real Estate, Call, Shop...)',
+        aiPh: '',
         chips: ["Today's Fortune", 'Real Estate Audit', 'Generate Image', 'Call a friend'],
         passTag: 'Free+Sub',
         langPrefix: '🌐 27 Languages · ',
@@ -3369,7 +3369,7 @@
         remoteWait: '相手がリンクを開くとここに顔が表示されます',
         remoteBtn: '🔗 友達に招待リンクを送信',
         camOn: 'カメラ ON', micOn: 'マイク ON', camSwitch: 'カメラ切替', callEnd: '通話終了',
-        aiPh: '何でも聞いてください (検索・運勢・不動産・コイン・通話)',
+        aiPh: '',
         chips: ['今日の運勢', '今日の天気', '不動産診断', '画像を生成して'],
         passTag: '無料+購読',
         langPrefix: '🌐 27言語 · ',
@@ -3400,7 +3400,7 @@
         remoteWait: '对方打开链接后视频将显示在此处',
         remoteBtn: '🔗 发送邀请链接给好友',
         camOn: '摄像头 开启', micOn: '麦克风 开启', camSwitch: '切换镜头', callEnd: '结束通话',
-        aiPh: '问我任何事 (运势、房产、行情、视频通话、购物)',
+        aiPh: '',
         chips: ['今日运势', '今天天气', '房产投资评估', '帮我生成图片'],
         passTag: '免费+订阅',
         langPrefix: '🌐 27国语言 · ',
