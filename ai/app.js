@@ -5639,6 +5639,8 @@
       var favs = callFavRead();
       var CALLL = (typeof CALLLOG !== 'undefined' && CALLLOG) ? CALLLOG : [];
       var TAB = (tab === 'room') ? 'room' : 'one';
+      /* 2026-12-18 — 검색 입력칸은 기본으로 접힘. 🔍 버튼을 눌렀을 때만 열고 포커스합니다(모바일 키보드가 화면을 가리지 않게) */
+      var qOpen = false;
 
       var box = document.createElement('div');
       box.id = 'callPick';
@@ -5646,16 +5648,17 @@
       box.innerHTML =
         '<div class="cp2-card" role="dialog" aria-modal="true" aria-label="' + esc(t1('전화 · 모임방')) + '">' +
           '<div class="cp2-head"><b>' + (isVid ? '📹' : '📞') + ' ' + esc(t1('누구에게 걸까요?')) + '</b>' +
+            '<button type="button" class="cp2-hbtn" id="cp2SearchBtn" aria-label="' + esc(t1('이름 또는 번호로 찾기')) + '" aria-expanded="false" title="🔍 ' + esc(t1('이름 또는 번호로 찾기')) + '">🔍</button>' +
+            '<button type="button" class="cp2-hbtn" id="cp2Pad" aria-label="' + esc(t1('번호 직접 걸기 (키패드)')) + '" title="☎ ' + esc(t1('번호 직접 걸기')) + '">☎</button>' +
             '<button type="button" class="cp2-x" id="cp2X" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
           '<p class="cp2-sub" id="cp2Sub">' + esc(t1('이름을 누르면 📞 전화 · 📹 화상 두 버튼이 뜹니다')) + '</p>' +
           '<div class="cp2-tabs" id="cp2Tabs">' +
             '<button type="button" class="cp2-tab" data-tab="one">📞 ' + esc(t1('1:1 전화')) + '</button>' +
             '<button type="button" class="cp2-tab" data-tab="room">👥 ' + esc(t1('모임방')) + '</button>' +
           '</div>' +
-          '<div class="cp2-search" id="cp2SearchWrap"><span aria-hidden="true">🔍</span>' +
+          '<div class="cp2-search" id="cp2SearchWrap" hidden><span aria-hidden="true">🔍</span>' +
             '<input id="cp2Q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(t1('이름 또는 번호')) + '" aria-label="' + esc(t1('이름 또는 번호로 찾기')) + '">' +
-            '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button>' +
-            '<button type="button" class="cp2-pad" id="cp2Pad" aria-label="' + esc(t1('번호 직접 걸기 (키패드)')) + '" title="☎ ' + esc(t1('번호 직접 걸기')) + '">☎</button></div>' +
+            '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button></div>' +
           '<div class="cp2-body" id="cp2Body"></div>' +
           '<div class="cp2-choose" id="cp2Choose" hidden>' +
             '<div class="cp2c-who"><span class="cp2c-ava" id="cp2cAva" hidden aria-hidden="true"></span><b id="cp2cName">—</b><i id="cp2cNum"></i></div>' +
@@ -5765,16 +5768,37 @@
           b.classList.toggle('on', b.getAttribute('data-tab') === TAB);
           b.setAttribute('aria-selected', b.getAttribute('data-tab') === TAB ? 'true' : 'false');
         });
-        searchWrap.hidden = (TAB !== 'one');
+        var sb = box.querySelector('#cp2SearchBtn');
+        var showSearch = (TAB === 'one' && qOpen);
+        if (sb) {
+          sb.hidden = (TAB !== 'one');
+          sb.classList.toggle('on', showSearch);
+          sb.setAttribute('aria-expanded', showSearch ? 'true' : 'false');
+        }
+        searchWrap.hidden = !showSearch;
+      }
+      /* 🔍 버튼을 사용자가 눌렀을 때만 검색 입력칸을 열고 포커스합니다 */
+      function searchToggle(force) {
+        var want = (typeof force === 'boolean') ? force : !qOpen;
+        qOpen = !!want && (TAB === 'one');
+        if (!qOpen) {
+          if (qEl.value) {
+            qEl.value = '';
+            var c0 = box.querySelector('#cp2Clr'); if (c0) c0.hidden = true;
+            try { renderOne(); } catch (eR0) { }
+          }
+          try { qEl.blur(); } catch (eB0) { }
+        }
+        paintTabs();
+        if (qOpen) setTimeout(function () { try { qEl.focus(); } catch (eF0) { } }, 30);
       }
       function showList() {
         var g0 = box.querySelector('#cp2Guide');
         if (g0) g0.hidden = true;
         choose.hidden = true; body.hidden = false;
-        tabs.hidden = false; searchWrap.hidden = (TAB !== 'one'); foot.hidden = false;
+        tabs.hidden = false; foot.hidden = false;
         cur = null;
         paintTabs();
-        if (TAB === 'one') { try { qEl.focus(); } catch (e) { } }
       }
       function showChoose(m) {
         cur = m;
@@ -6043,12 +6067,18 @@
         close();
         try { dialPadOpen(pre); } catch (e) { }
       });
+      var sBtn0 = box.querySelector('#cp2SearchBtn');
+      if (sBtn0) sBtn0.addEventListener('click', function () { searchToggle(); });
       tabs.addEventListener('click', function (ev) {
         var t = ev.target;
         while (t && t !== tabs && !t.getAttribute) t = t.parentNode;
         var tb = t && t.getAttribute ? t.getAttribute('data-tab') : '';
         if (!tb || tb === TAB) return;
-        TAB = tb; render();
+        TAB = tb;
+        qOpen = false;
+        if (qEl.value) { qEl.value = ''; var c1 = box.querySelector('#cp2Clr'); if (c1) c1.hidden = true; }
+        try { qEl.blur(); } catch (eB1) { }
+        render();
       });
 
       body.addEventListener('click', function (ev) {
@@ -6165,7 +6195,6 @@
 
       render();
       if (DIRECT) { try { showChoose(preset); } catch (eD) { } }
-      else if (TAB === 'one') { try { qEl.focus(); } catch (eF) { } }
     }
 
     function openFriendList() {
@@ -9090,6 +9119,34 @@
       callOptsPaint();
       if (!p.hidden) { try { if (L18) L18.apply(p); } catch (eL) { } }
     }
+    /* ══════════════════════════════════════════════════════════════════════
+       💬 2026-12-18 — 통화 중 채팅(번역 입력)은 기본으로 접힘
+       · 통화 화면에 들어오면 입력칸이 숨겨진 채로 시작해 영상 화면을 가리지 않습니다(자동 포커스·키보드 금지).
+       · 통화 컨트롤 줄의 [💬 채팅]을 사용자가 직접 눌렀을 때만 올라오고, 다시 누르거나 ✕를 누르면 접힙니다.
+       ══════════════════════════════════════════════════════════════════════ */
+    function callChatPaint() {
+      var bar = $('#callChatBar'), btn = $('#btnCallChat'), st = $('#callStage');
+      var open = !!(bar && !bar.hidden);
+      if (btn) { btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      if (st) st.classList.toggle('chat-open', open);
+      try { callGridPad(); } catch (eCC0) { }
+    }
+    function callChatToggle(force) {
+      var bar = $('#callChatBar');
+      if (!bar) return;
+      var open = (typeof force === 'boolean') ? !!force : !!bar.hidden;
+      bar.hidden = !open;
+      callChatPaint();
+      if (open) {
+        try { if (L18) L18.apply(bar); } catch (eCC1) { }
+        /* 사용자가 [💬 채팅]을 직접 눌렀을 때만 입력칸으로 포커스 */
+        setTimeout(function () { try { if ($('#interpInput') && !bar.hidden) $('#interpInput').focus({ preventScroll: true }); } catch (eCC2) { } }, 40);
+      } else {
+        try { if ($('#interpInput')) $('#interpInput').blur(); } catch (eCC3) { }
+      }
+    }
+    if ($('#btnCallChat')) $('#btnCallChat').addEventListener('click', function () { callChatToggle(); });
+    if ($('#btnCallChatClose')) $('#btnCallChatClose').addEventListener('click', function () { callChatToggle(false); });
     try {
       document.addEventListener('llano-snd-mode', function () { try { callOptsPaint(); } catch (e) { } });
     } catch (eSD) { }
@@ -9105,6 +9162,8 @@
         var _op = $('#callOpts');
         if (_op) _op.hidden = true;
         if (typeof callOptsPaint === 'function') callOptsPaint();
+        /* 2026-12-18 — 통화 화면에 들어올 때·나갈 때 채팅 입력칸은 항상 접힌 상태로 */
+        if (typeof callChatToggle === 'function') callChatToggle(false);
       } catch (eCM) { }
       $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
       var comp = document.querySelector('.composer-wrap');
@@ -10029,8 +10088,12 @@
       if (!INTERP.live || !interpPeersLive()) { interpPaint(); return; }
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        if ($('#interpInput')) $('#interpInput').focus();
-        toast(t1('이 브라우저는 음성 인식을 지원하지 않습니다 — 아래에 입력해 주세요'));
+        /* 2026-12-18 — 여기서 입력칸에 자동 포커스하면 모바일 키보드가 통화 영상을 가립니다.
+           입력은 통화 컨트롤의 [💬 채팅] 버튼을 눌렀을 때만 엽니다. */
+        if (!INTERP._noSrAt || Date.now() - INTERP._noSrAt > 10000) {
+          INTERP._noSrAt = Date.now();
+          toast(t1('이 브라우저는 음성 인식을 지원하지 않습니다 — 💬 채팅 버튼으로 입력해 주세요'));
+        }
         return;
       }
       if (INTERP.recOn && INTERP.rec) { interpStopRec(); return; }
@@ -10104,6 +10167,9 @@
       if (!INTERP.on) { INTERP.on = true; }
       if (!interpPeersLive()) { toast(t1('상대방이 연결되면 통역이 시작됩니다')); interpPaint(); return; }
       INTERP.live = true;
+      var SRm = window.SpeechRecognition || window.webkitSpeechRecognition;
+      /* 음성 인식이 없는 브라우저에서 사용자가 🎙️를 직접 눌렀을 때만 채팅 입력칸을 열어 줍니다 */
+      if (!SRm) { try { callChatToggle(true); } catch (eM0) { } }
       interpStartRec();
     });
     /* 통화 화면에 들어와도, 상대가 실제로 연결되기 전에는 듣지 않습니다. */

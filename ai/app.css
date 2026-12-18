@@ -4278,3 +4278,39 @@ body[data-sns-theme="dark"] .cl-day{color:#9fb5ad!important}
   .cl-txt b{font-size:13px!important}
   .cl-call svg{width:15px;height:15px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   💬 2026-12-18 — 화상·전화 입력창 접힘
+     · 통화 화면의 채팅(번역 입력)은 [💬 채팅] 버튼을 눌렀을 때만 올라오고,
+       접혀 있을 때는 영상 화면을 전혀 가리지 않습니다.
+     · 전화 걸기 창(누구에게 걸까요?)의 검색 입력칸도 기본은 접힘이고
+       헤더의 🔍 버튼을 눌렀을 때만 나타납니다.
+   ══════════════════════════════════════════════════════════════════════ */
+.call-chat{display:flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(255,255,255,.96);
+  border-top:1px solid #cfe3d9;flex-shrink:0;position:relative;z-index:7}
+.call-chat[hidden]{display:none!important}
+.call-chat .interp-form{flex:1 1 auto!important;min-width:0!important;gap:6px;display:flex}
+.call-chat #interpInput{height:36px;font-size:13.5px}
+.call-chat #interpSend{width:36px;height:36px;flex:0 0 auto}
+.call-chat-x{flex:0 0 auto;width:32px;height:32px;border-radius:99px;border:1.5px solid #cfe3d9;background:#f1f5f9;color:#334155;font-size:13px;font-weight:900}
+body.call-mode .call-stage.chat-open .interp-overlay{bottom:calc(58px + 50px)}
+@media (max-width:640px){
+  body.call-mode .call-stage.chat-open .interp-overlay{bottom:calc(52px + 48px)}
+  .call-chat{padding:5px 6px;gap:5px}
+  .call-chat #interpInput{height:34px;font-size:12.5px}
+  .call-chat #interpSend{width:32px;height:32px}
+  .call-chat-x{width:30px;height:30px}
+}
+.cp2-head b{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp2-head .cp2-hbtn{flex:0 0 auto;width:34px;height:34px;border-radius:99px;border:1.5px solid #bfe3d3;
+  background:#eaf8f1;color:#0b4a38;font-size:16px;font-weight:900;display:grid;place-items:center}
+.cp2-head .cp2-hbtn:hover{background:#d5f2e4}
+.cp2-head .cp2-hbtn.on{background:#0f6b4f;border-color:#0f6b4f;color:#ffffff}
+.cp2-head .cp2-x{flex:0 0 auto;margin-left:0}
+.cp2-search[hidden]{display:none!important}
+
+/* 📱 폰(≤640px)에서는 통화 화면 세로 순서: ① 영상 → ② 자막 → ③ 채팅 입력칸 → ④ 조작 버튼 */
+@media (max-width:640px){
+  .call-chat{order:3}
+  .call-controls{order:4}
+}

@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261218p2">
+<link rel="stylesheet" href="/ai/app.css?v=20261218p3">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=4">
 </head>
@@ -439,10 +439,6 @@
                     <button type="button" class="ig" id="btnIGm" data-g="m" aria-label="남자 목소리">👨 남</button>
                     <button type="button" class="ig" id="btnIGf" data-g="f" aria-label="여자 목소리">👩 여</button>
                   </span>
-                  <form class="interp-form" id="interpForm" autocomplete="off">
-                    <input id="interpInput" maxlength="200" placeholder="말하거나 입력하면 자동으로 번역됩니다">
-                    <button type="submit" id="interpSend" aria-label="보내기">↑</button>
-                  </form>
                   <button type="button" class="sns-act interp-mic" id="btnInterpMic" aria-label="음성으로 말하기" title="음성으로 말하기">🎙️</button>
                 </div>
           <button type="button" class="call-rooms-btn" id="btnCallRooms" title="여러 사람 모임방 · 새 모임방">👥 모임방 목록 · ＋ 새 모임방</button>
@@ -507,9 +503,18 @@
             <video id="remoteVideo" autoplay playsinline hidden></video>
           </div>
         </div>
+        <!-- 💬 2026-12-18 — 통화 중 입력창은 기본으로 숨김(접힘). 통화 컨트롤의 [💬 채팅]을 눌렀을 때만 올라와 영상 화면을 가리지 않습니다 -->
+        <div class="call-chat" id="callChatBar" hidden>
+          <form class="interp-form call-chat-form" id="interpForm" autocomplete="off">
+            <input id="interpInput" maxlength="200" placeholder="말하거나 입력하면 자동으로 번역됩니다" aria-label="통화 중 채팅·번역 입력">
+            <button type="submit" id="interpSend" aria-label="보내기">↑</button>
+          </form>
+          <button type="button" class="call-chat-x" id="btnCallChatClose" aria-label="채팅 닫기" title="채팅 닫기">✕</button>
+        </div>
         <div class="call-controls">
           <button type="button" class="c-ctrl on" id="btnCamToggle" aria-label="카메라">📹 <span>카메라 ON</span></button>
           <button type="button" class="c-ctrl on" id="btnMicToggle" aria-label="마이크">🎙️ <span>마이크 ON</span></button>
+          <button type="button" class="c-ctrl" id="btnCallChat" aria-expanded="false" aria-controls="callChatBar" aria-label="채팅 입력" title="채팅 입력창 열기 · 닫기">💬 <span>채팅</span></button>
           <button type="button" class="c-ctrl set" id="btnAvSettings" aria-label="카메라·마이크 설정" title="카메라·마이크 바로 켜기 · 권한 허용">⚙️ <span>설정</span></button>
           <button type="button" class="c-ctrl" id="btnCamSwitch" aria-label="전면/후면">🔄 <span>화면 전환</span></button>
           <button type="button" class="c-ctrl end" id="btnCallEnd" aria-label="통화 종료">🔴 <span>통화 종료</span></button>
@@ -1237,7 +1242,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261218p2" defer></script>
+<script src="/ai/app.js?v=20261218p3" defer></script>
 <script src="/ai/music.js?v=5" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══
