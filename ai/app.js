@@ -440,8 +440,7 @@
       '<div class="lk-chips">' + chips + '</div>' +
       '<div class="lk-world"><div class="wl">🌏 ' + esc(t1('27개국 동시통역 · 광고 없음')) + '</div><div class="wc">' +
         '<span class="on">KR</span><span>JP</span><span>US</span><span>VN</span><span>TH</span><span>ID</span><span>PH</span><span>MN</span>' +
-      '</div></div>' +
-      '<p class="hero-note">' + esc(t1('라노 AI는 계산값(사주 엔진·실거래·공시지가)만 근거로 답합니다. 수치는 서버 계산값이며 참고용입니다.')) + '</p>';
+      '</div></div>';
     threadEl.appendChild(w);
 
     function lkAct(k) {
@@ -3089,7 +3088,7 @@
       if ($('#railWalletCredit')) $('#railWalletCredit').textContent = un ? '∞' : String(cr);
       if ($('#railWalletNote')) {
         var leftAi = Math.max(0, limAi - useAi);
-        $('#railWalletNote').textContent = un ? crTr('무제한 토탈 패스 · 횟수 제한 없음') : (crTr('오늘 AI ') + leftAi + crTr('회 남음 · 이용권 ') + cr + crTr('매'));
+        $('#railWalletNote').textContent = un ? crTr('무제한 패스 · 횟수 제한 없음') : (crTr('오늘 AI ') + leftAi + crTr('회 · 이용권 ') + cr + crTr('매'));
       }
       var chip = $('#btnCreditTop'), tx = $('#crChipTx');
       if (chip && tx) {
@@ -10260,7 +10259,6 @@
       if (topS) topS.addEventListener('input', function () {
         var q = String(topS.value || '');
         lkRoomsQ = q; CL_Q = q;
-        var cl = $('#clSearch'); if (cl && cl.value !== q) cl.value = q;
         var fs = $('#snsFriendSearch'); if (fs && fs.value !== q) { fs.value = q; try { renderFriendList(); } catch (e1) { } }
         try { paintCallLog(); } catch (e2) { }
         try { snsPaintRooms(); } catch (e3) { }
@@ -10291,8 +10289,6 @@
         });
         try { paintCallLog(); } catch (e5) { }
       });
-      var cls = $('#clSearch');
-      if (cls) cls.addEventListener('input', function () { CL_Q = String(cls.value || ''); try { paintCallLog(); } catch (e6) { } });
     })();
     /* 2026-12-17 (#77300) — 상단은 아이콘 기호만: [🔍] 찾기 토글 · [👤+] 친구 추가 */
     var snsFindOpen = false;
