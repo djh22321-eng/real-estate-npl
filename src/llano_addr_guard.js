@@ -558,7 +558,11 @@
     try { if (TM.el && TM.el.parentNode) TM.el.parentNode.removeChild(TM.el); } catch (e) {}
     TM.el = null; TM.addr = ''; TM.seg = []; TM.cnt = null; TM.lbl = null; TM.sec = null; TM.title = null;
   }
-  function tmDone(ms, ok) {
+  /* kind — ok=false 일 때의 구분 (2026-12-19)
+     · 'guide' : /lookup 이 정상 응답했지만 입력 주소를 다시 봐야 하는 안내(도로명 후보 여러 개 등)
+                 → 서버 오류처럼 '중단'이라고 겁주지 않고 안내로 표시합니다.
+     · 'net'   : 연결 자체가 끊김 · 'error'(기본): 서버 오류(HTTP 5xx·응답 깨짐) */
+  function tmDone(ms, ok, kind) {
     try {
       if (!TM.el) return;
       TM.step = 4;
@@ -567,13 +571,17 @@
         TM.seg[i].style.transform = 'scaleY(.15)';
       }
       if (TM.cnt) { TM.cnt.textContent = ''; TM.cnt.style.display = 'none'; }
+      var guide = !ok && kind === 'guide';
+      var net = !ok && kind === 'net';
       if (TM.title) {
-        TM.title.textContent = ok ? '✅ 권리분석 완료' : '⚠ 권리분석 중단';
-        TM.title.style.color = ok ? '#047857' : '#B45309';
+        TM.title.textContent = ok ? '✅ 권리분석 완료'
+          : (guide ? 'ℹ️ 주소·사건번호 확인 안내' : (net ? '⚠ 조회 연결 실패' : '⚠ 조회 서버 응답 오류'));
+        TM.title.style.color = ok ? '#047857' : (guide ? '#1D4ED8' : '#B45309');
       }
       if (TM.lbl) {
-        TM.lbl.textContent = (ok ? '✔ 권리분석 완료' : '⚠ 조회를 마치지 못했습니다') + ' (' + (ms / 1000).toFixed(1) + '초)';
-        TM.lbl.style.color = ok ? '#047857' : '#B45309';
+        TM.lbl.textContent = (ok ? '✔ 권리분석 완료'
+          : (guide ? '아래 안내를 확인해 주세요' : (net ? '인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요' : '잠시 뒤 다시 시도해 주세요'))) + ' (' + (ms / 1000).toFixed(1) + '초)';
+        TM.lbl.style.color = ok ? '#047857' : (guide ? '#1D4ED8' : '#B45309');
       }
       if (TM.sec) TM.sec.textContent = '';
       var self = TM.el;
@@ -654,7 +662,7 @@
       return orig.apply(this, args).then(function (res) {
         try {
           if (!res || !res.ok) {
-            try { var im = tmInfo(__t0); tmDone(im.ms, false); } catch (eT) { }
+            try { var im = tmInfo(__t0); tmDone(im.ms, false, 'error'); } catch (eT) { }
             return res;
           }
           var ct = (res.headers && res.headers.get('content-type')) || '';
@@ -667,17 +675,22 @@
                 var im = tmInfo(__t0);
                 d3.__llanoTiming = { at: im.at, ms: im.ms, sec: im.sec };
                 tmStep(3);
-                tmDone(im.ms, d3.onbid !== undefined || d3.ok === true);
+                tmDone(im.ms, d3.onbid !== undefined || d3.ok === true, d3 && d3.ok === false ? 'guide' : 'error');
               } catch (eT) { }
               return new Response(JSON.stringify(d3), {
                 status: res.status, statusText: res.statusText, headers: res.headers
               });
             });
           }).catch(function (eJ) {
-            try { var im = tmInfo(__t0); tmDone(im.ms, false); } catch (eT) { }
+            try { var im = tmInfo(__t0); tmDone(im.ms, false, 'error'); } catch (eT) { }
             return res;
           });
         } catch (e) { return res; }
+      }).catch(function (eNet) {
+        /* 2026-12-19 : fetch 자체가 거부(오프라인·연결 끊김)되면 타이머가 영원히 남던 문제 —
+           여기서 정리하고 오류를 그대로 돌려줍니다. */
+        try { var imN = tmInfo(__t0); tmDone(imN.ms, false, 'net'); } catch (eT2) { }
+        throw eNet;
       });
     }
     try { guarded.__llanoGuard = 1; } catch (e) {}
