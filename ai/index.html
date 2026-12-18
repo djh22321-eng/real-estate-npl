@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261218o4">
+<link rel="stylesheet" href="/ai/app.css?v=20261218p1">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=4">
 </head>
@@ -925,19 +925,21 @@
     <!-- ③ ⚡ 보유 이용권이 있으면 «한 번 눌러 바로 사용» -->
     <button type="button" class="cr-use" id="crUseNow" hidden>⚡ 보유 이용권으로 바로 사용하기</button>
 
-    <!-- ④ 원클릭 구매 — 누르면 결제 수단(카드·휴대폰·네이버페이)까지 한 번에 -->
+    <!-- ④ 원클릭 구매 — 누르면 결제 수단(카드·휴대폰·네이버페이)까지 한 번에
+         2026-12-18 — 기본 선택은 👑 월 9,900원 무제한 토탈 패스(맨 처음 · 추천 강조) -->
     <div class="cr-buy" id="crBuyList">
+      <p class="cr-buy-pick"><span data-no-i18n>👑</span> 기본 선택 · 9,900원 한 번이면 AI·공공조회·번역 무제한</p>
+      <button type="button" class="cr-buy-card pass on" id="crBuyPass" data-sku="pass9900" aria-pressed="true">
+        <span class="cr-buy-ic" aria-hidden="true">👑</span>
+        <span class="cr-buy-tx"><b>월 9,900원 무제한 토탈 패스</b><em>9,900원/월 · 누르면 바로 결제</em></span>
+        <span class="cr-buy-go" aria-hidden="true">구매 ›</span>
+      </button>
       <button type="button" class="cr-buy-card" id="crBuyTicket" data-sku="ticket30">
         <span class="cr-buy-ic" aria-hidden="true">🎟️</span>
-        <span class="cr-buy-tx"><b>AI 이용권 30회</b><em>4,900원 · 누르면 바로 결제</em></span>
+        <span class="cr-buy-tx"><b>AI 이용권 30회</b><em>4,900원 · 한 번씩 쓸 때</em></span>
         <span class="cr-buy-go" aria-hidden="true">구매 ›</span>
       </button>
-      <button type="button" class="cr-buy-card pass" id="crBuyPass" data-sku="pass9900">
-        <span class="cr-buy-ic" aria-hidden="true">👑</span>
-        <span class="cr-buy-tx"><b>월 9,900원 무제한 토탈 패스</b><em>AI · 공공조회 · 번역 무제한</em></span>
-        <span class="cr-buy-go" aria-hidden="true">구매 ›</span>
-      </button>
-      <!-- 2026-12-18 — 100회 이용권(12,900원) 추가 · 각 상품은 스마트스토어(라노라이프)의 해당 상품 페이지로 바로 연결 -->
+      <!-- 2026-12-18 — 100회 이용권(12,900원) · 각 상품은 스마트스토어(라노라이프)의 해당 상품 페이지로 바로 연결 -->
       <button type="button" class="cr-buy-card" id="crBuy100" data-sku="ticket100">
         <span class="cr-buy-ic" aria-hidden="true">🎫</span>
         <span class="cr-buy-tx"><b>AI 이용권 100회</b><em>12,900원 · 30회보다 1회당 저렴</em></span>
@@ -968,8 +970,12 @@
 <!-- ────────── 💳 결제 수단 선택 (원클릭 구매 → 카드·휴대폰·네이버페이) ────────── -->
 <div class="sheet" id="sheetPay" hidden role="dialog" aria-modal="true" aria-label="결제 수단 선택">
   <div class="sheet-card" style="max-width:min(440px,100%)">
-    <h2><span data-no-i18n>💳</span> 결제 수단 선택</h2>
-    <p class="sheet-sub" id="paySub">AI 이용권 30회 · 4,900원</p>
+    <h2><span data-no-i18n>💳</span> 결제하기</h2>
+    <p class="sheet-sub" id="paySub">월 9,900원 무제한 토탈 패스 · 9,900원/월</p>
+    <!-- 2026-12-18 — 상품 선택을 결제창 안에 두고 기본값을 👑 월 9,900원 무제한 토탈 패스로 잡았습니다 -->
+    <p class="pay-step" id="payStep1"><span data-no-i18n>1</span> 상품</p>
+    <div class="pay-skus" id="paySkus" role="radiogroup" aria-label="상품 선택"></div>
+    <p class="pay-step" id="payStep2"><span data-no-i18n>2</span> 결제 수단</p>
     <div class="pay-methods">
       <button type="button" class="pay-m" data-pay="card"><span aria-hidden="true">💳</span><b>카드 결제</b><em>신용 · 체크카드</em></button>
       <button type="button" class="pay-m" data-pay="phone"><span aria-hidden="true">📱</span><b>휴대폰 결제</b><em>통신요금에 합산</em></button>
@@ -1173,7 +1179,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261218o" defer></script>
+<script src="/ai/app.js?v=20261218p1" defer></script>
 <script src="/ai/music.js?v=4" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══

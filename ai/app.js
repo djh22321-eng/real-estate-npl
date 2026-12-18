@@ -3087,31 +3087,53 @@
     if ($('#crCode')) $('#crCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); crRedeem(); } });
     if ($('#crPassBtn')) $('#crPassBtn').addEventListener('click', function () { openPaySheet('pass9900'); });
     if ($('#crChargeBtn')) $('#crChargeBtn').addEventListener('click', function () {
-      /* 2026-12-17 — «충전»은 코드 입력이 아니라 원클릭 구매 목록을 바로 엽니다 */
-      openPaySheet('ticket30');
+      /* 2026-12-17 — «충전»은 코드 입력이 아니라 원클릭 구매 목록을 바로 엽니다
+         2026-12-18 — 기본 선택은 «월 9,900원 무제한 토탈 패스» */
+      openPaySheet('pass9900');
     });
     /* ═══ 2026-12-17 — 원클릭 구매 · 원클릭 사용 · 결제 수단(카드·휴대폰·네이버페이) ═══
        · 쿠폰 번호를 몰라도 상품을 한 번 누르면 결제 수단이 나오고, 공식몰 결제로 바로 이어집니다.
        · 결제는 네이버 스마트스토어(라노마켓)에서 카드·휴대폰 소액결제·네이버페이로 처리됩니다. */
     /* 2026-12-18 — 스마트스토어(라노라이프) 3종 상품 페이지에 1:1 로 바로 연결합니다.
-       · 30회 13958272392 · 월 패스 13958275935 · 100회 13958279591 (스토어 판매상태는 건드리지 않습니다) */
+       · 30회 13958272392 · 월 패스 13958275935 · 100회 13958279591 (스토어 판매상태는 건드리지 않습니다)
+       2026-12-18 — 결제창의 기본 선택(첫 번째)을 👑 월 9,900원 무제한 토탈 패스로 바꿨습니다. */
     var CR_STORE = 'https://smartstore.naver.com/llanomarket';
     var CR_SKU = {
-      ticket30: { name: crTr('AI 이용권 30회'), price: '4,900원', code: crTr('이용권 30회'), url: CR_STORE + '/products/13958272392' },
       pass9900: { name: crTr('월 9,900원 무제한 토탈 패스'), price: '9,900원/월', code: crTr('월 9,900원 무제한 패스'), url: CR_STORE + '/products/13958275935' },
+      ticket30: { name: crTr('AI 이용권 30회'), price: '4,900원', code: crTr('이용권 30회'), url: CR_STORE + '/products/13958272392' },
       ticket100: { name: crTr('AI 이용권 100회'), price: '12,900원', code: crTr('이용권 100회'), url: CR_STORE + '/products/13958279591' }
     };
-    var CR_PAY = { sku: 'ticket30' };
+    var CR_SKU_ORDER = ['pass9900', 'ticket30', 'ticket100'];
+    var CR_PAY = { sku: 'pass9900' };
+    /* 결제창 안의 상품 선택 — 첫 칸이 기본 선택(pass9900)입니다. 누르면 그 상품으로 바뀝니다. */
+    function renderPaySkus() {
+      var box = $('#paySkus');
+      if (!box) return;
+      var html = '';
+      CR_SKU_ORDER.forEach(function (k) {
+        var it = CR_SKU[k]; if (!it) return;
+        var on = (k === CR_PAY.sku);
+        html += '<button type="button" class="pay-sku' + (on ? ' on' : '') + '" data-sku="' + k + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">'
+          + '<span class="pay-sku-dot" aria-hidden="true"></span>'
+          + '<span class="pay-sku-tx"><b>' + it.name + (k === 'pass9900' ? ' <i class="pay-sku-rec">' + crTr('추천') + '</i>' : '') + '</b><em>' + it.price + '</em></span>'
+          + '</button>';
+      });
+      box.innerHTML = html;
+      $$('#paySkus .pay-sku').forEach(function (b) {
+        b.addEventListener('click', function () { openPaySheet(b.getAttribute('data-sku')); });
+      });
+    }
     function openPaySheet(sku) {
       if (sku && CR_SKU[sku]) CR_PAY.sku = sku;
-      var it = CR_SKU[CR_PAY.sku];
+      var it = CR_SKU[CR_PAY.sku] || CR_SKU.pass9900;
       if ($('#paySub')) $('#paySub').textContent = it.name + ' · ' + it.price;
+      renderPaySkus();
       if ($('#sheetPay')) $('#sheetPay').hidden = false;
       if ($('#sheetCredit')) $('#sheetCredit').hidden = true;
       try { if (L18) L18.apply($('#sheetPay')); } catch (eL) { }
     }
     function payGo(method) {
-      var it = CR_SKU[CR_PAY.sku] || CR_SKU.ticket30;
+      var it = CR_SKU[CR_PAY.sku] || CR_SKU.pass9900;
       var label = method === 'phone' ? crTr('휴대폰 결제') : (method === 'naver' ? crTr('네이버페이·간편결제') : crTr('카드 결제'));
       /* 선택한 이용권의 스마트스토어 상품 페이지를 바로 엽니다(엉뚱한 상품으로 가지 않게). */
       try { window.open(it.url || CR_STORE, '_blank', 'noopener'); } catch (e0) { }
@@ -3142,7 +3164,7 @@
     window.LLANO_CREDIT_PAYWALL = function (why) {
       try {
         openCreditSheet();
-        setTimeout(function () { openPaySheet('ticket30'); }, 260);
+        setTimeout(function () { openPaySheet('pass9900'); }, 260);
         toast('🎟️ ' + (why || crTr('오늘 무료 사용 한도를 다 썼어요. 이용권을 선택하면 바로 이어서 쓸 수 있어요!')));
         if ($('#crMsg')) crMsg(crTr('오늘 무료 사용 한도를 다 썼어요. 아래 상품을 누르면 결제 수단이 나옵니다.'), 'bad');
       } catch (e4) { }
