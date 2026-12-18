@@ -1271,7 +1271,7 @@
     } else {
       out.push(['대지 공시지가 (㎡당)', perM2v
         ? '<b>' + comma(perM2v) + '원/㎡</b>' + (area ? ' <span class="mini">대지 ' + comma(area) + '㎡</span>' : '') + (yearV ? ' <span class="mini">· ' + esc(yearV) + '년 고시</span>' : '') + '<br><span class="mini">건물값과 비교하는 값이 아닙니다 — 땅값 참고용</span>'
-        : '미확인 · 토지이음에서 확인']);
+        : (ol.status === 'unavailable' ? '미확인 — 브이월드(VWorld) 응답 없음(점검·지연) · 잠시 후 다시 조회 또는 토지이음에서 확인' : '미확인 · 토지이음에서 확인')]);
     }
     /* ③ AI 추정 감정가 */
     out.push(['AI 추정 감정가', market
@@ -1407,7 +1407,7 @@
         (L.parcelPending
           ? ((L.jibuk || L.area) ? ' <span class="mini">' + esc(L.areaSource || fb.source || '경매·공매 명세') + ' 기준</span>' : '') +
             '<br>⚠ 브이월드 지적 응답 지연 — 개별공시지가·용도지역을 받지 못했습니다. ' + parcelRetryBtn(c.jibunAddr || c.addr, pnuOf(c))
-          : ' 지번으로 개별공시지가·용도지역·지목을 확인하세요.');
+          : (ol.status === 'unavailable' ? ' 브이월드(VWorld) 서비스 점검·지연으로 공시지가를 불러오지 못했습니다 — 잠시 후 다시 조회하거나 토지이음에서 확인하세요.' : ' 지번으로 개별공시지가·용도지역·지목을 확인하세요.'));
     return '<div class="rp-land"><span class="k">공시지가 · LAND</span>' +
       '<span class="v">' + v + '</span>' +
       '<span class="b"><a href="' + esc(eum) + '" target="_blank" rel="noopener">' + mapIcon('land') + ' 토지이음 열기\u00A0↗</a></span></div>';
@@ -2361,7 +2361,9 @@
       '<div class="rp-warn-h">⚠️ 입력하신 주소(지번)가 확인되지 않습니다</div>' +
       '<div class="rp-warn-b"><b>' + esc(addr) + '</b> — 건축물대장 · 토지(공시지가) · 경매마당 · 온비드 어디에서도 이 지번을 찾지 못했습니다. ' +
       '시·군·구와 동, <b>번지(지번)</b>를 다시 확인하시거나 <b>도로명 + 건물번호</b>로 넣어 주세요. ' +
-      '아래 분석은 지번이 확인되지 않은 상태의 조회 결과이니 금액·권리 판단에 쓰지 마세요.</div></div>';
+      '아래 분석은 지번이 확인되지 않은 상태의 조회 결과이니 금액·권리 판단에 쓰지 마세요.' +
+      (function () { try { var pr = (c.j && c.j.parcel) || {}; return (pr.ok === false && /브이월드/.test(String(pr.reason || ''))) ? ' <br><span style="font-weight:800">※ 브이월드(VWorld) 서비스 점검·지연 중에는 토지·공시지가를 불러오지 못해 이 경고가 표시될 수 있습니다. 잠시 후 다시 조회해 주세요.</span>' : ''; } catch (eW) { return ''; } })() +
+      '</div></div>';
   }
 
   /* ───────────── 🗺️ 위치 및 연속지적도 · 위성사진 (2026-12-10) ─────────────
@@ -2524,7 +2526,8 @@
           var box = sec ? sec.querySelector('[data-lr-mapfigs]') : null;
           if (box) {
             box.innerHTML = pt ? mapFiguresHtml(pt)
-              : '<div class="rp-map-fallback">📍 좌표를 확인하지 못해 지적도·항공사진을 그리지 않았습니다. ' +
+              : '<div class="rp-map-fallback">📍 <b>브이월드(VWorld) 주소 좌표 응답이 없어</b> 지적도·항공사진을 그리지 않았습니다. ' +
+                '브이월드 서비스 점검·지연 중일 수 있으니 잠시 후 다시 조회해 보세요. ' +
                 '아래 <b>토지이음</b>·<b>카카오맵</b>에서 이 지번의 지적과 위치를 직접 확인하세요.</div>';
           }
           var lk = sec ? sec.querySelector('[data-lr-maplinks]') : null;

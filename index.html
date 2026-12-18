@@ -20630,7 +20630,7 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261214fix1" defer></script>
+<script src="./src/llano_report.js?v=20261219a" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
 <script src="./src/llano_x4.js?v=20261211sec1" defer></script>
 <script src="./src/llano_referral.js?v=20261210c" defer></script>
@@ -21720,6 +21720,36 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
     }
     var v = raw.replace(/\s+/g, ' ').trim();
     if (!v) { showErr('주소를 넣어 주세요. <b>지번(동·번지)</b> 또는 <b>도로명 + 건물번호</b>면 됩니다.'); try { input.focus(); } catch (e) { } return; }
+    /* 2026-12-19 : 한 줄 주소칸(＜input type=text＞)에 여러 주소를 붙여넣으면 줄바꿈이 공백으로 바뀌어
+       엉뚱한 한 필지(예: '대치동 316' + '잠실동 40-1' → '대치동 40-1')로 조회될 수 있습니다.
+       시·도 이름이 2번 이상 나오면 한 필지로 조회하지 않고 「여러 지번 한 번에」로 넘기도록 안내합니다. */
+    if (window.LLANO_MULTI && !LLANO_MULTI.isMulti(raw) && v) {
+      var mlText = '';
+      try {
+        mlText = String(raw).replace(/(^|\s)(?=(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)(?:특별시|광역시|특별자치시|특별자치도|도)?\s)/g, '\n').replace(/\n+/g, '\n').trim();
+      } catch (eSplit) { mlText = ''; }
+      var mlParts = mlText ? mlText.split('\n') : [];
+      if (mlParts.length >= 2 && mlParts.every(function (x) { return /(동|읍|면|리|가)\s*\d/.test(x); }) && LLANO_MULTI.isMulti(mlText)) {
+        var mBox = document.getElementById('heroMultiBox');
+        var mTog = document.getElementById('heroMultiTog');
+        var mTa = document.getElementById('heroMultiAddr');
+        if (mTa) { try { mTa.value = mlText; } catch (eMt) { } }
+        showErr('🧾 <b>여러 주소가 한꺼번에 들어왔습니다.</b> 한 필지로 잘못 조회하지 않도록 멈췄습니다.<br>' +
+          '아래 <b>「🧾 여러 지번 한 번에」</b> 칸에 주소를 한 줄씩 넣고 <b>[📊 필지별 합산 권리분석]</b>을 눌러 주세요.' +
+          (mTog ? ' <button type="button" id="heroMultiFillOpen" style="border:1.5px solid #15803D;background:#F0FDF4;color:#065F46;border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:900;cursor:pointer">🧾 여러 지번 칸 열기</button>' : ''));
+        try {
+          var fo = document.getElementById('heroMultiFillOpen');
+          if (fo) fo.onclick = function () {
+            if (mBox) mBox.hidden = false;
+            if (mTog) mTog.setAttribute('aria-expanded', 'true');
+            try { if (mTog) mTog.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (eSc) { }
+            try { if (mTa) mTa.focus(); } catch (eFc) { }
+          };
+        } catch (eBtn) { }
+        scrollToRpt();
+        return;
+      }
+    }
     if (/(대로|로|길)\s*$/.test(v) && !/\d/.test(v)) {
       showErr('🛣️ <b>도로명만으로는 조회할 수 없습니다.</b> 도로명 뒤에 <b>건물번호</b>까지 넣어 주세요.');
       try { input.focus(); } catch (e) { }
