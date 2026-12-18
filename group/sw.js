@@ -1,8 +1,9 @@
-/* 라노 그룹 본사 포털 — 서비스 워커 (2026-12-14 · v3 · KO·EN·JA·中文 · 미리보기·48시간 패스)
+/* 라노 그룹 본사 포털 — 서비스 워커 (2026-12-18 · v4 · 공식 대표 명함 다운로드 추가)
    · 화면 껍데기(HTML·앱 아이콘·매니페스트·대표 이미지)만 캐시해, 오프라인에서도 본사 포털이 열립니다.
-   · 3D 투어 영상(.mp4)과 외부 CDN(폰트·유튜브 썸네일)은 가로막지 않고 브라우저가 직접 받습니다.
+   · 3D 투어 영상(.mp4)·공식 대표 명함 파일(/group/assets/card/)·외부 CDN(폰트·유튜브 썸네일)은
+     가로막지 않고 브라우저가 직접 받습니다.
    · 지사·파트너 신청(llano-api /lead)은 캐시하지 않고 항상 네트워크로 보냅니다. */
-const CACHE = 'llano-group-v3';
+const CACHE = 'llano-group-v4';
 const SHELL = [
   '/group/',
   '/group/index.html',
@@ -14,6 +15,8 @@ const SHELL = [
   '/group/icons/apple-touch-icon.png',
   '/group/assets/hq-golden-720.webp',
   '/group/assets/hq-tour-poster.jpg',
+  '/group/assets/card/llano-card-front-1200.webp',
+  '/group/assets/card/llano-card-back-1200.webp',
   '/assets/llano_trade_logo_alpha.png?v=20261218trade'
 ];
 
@@ -46,12 +49,17 @@ self.addEventListener('fetch', function(e){
   if (url.pathname.indexOf('/group/') !== 0 && url.pathname !== '/assets/llano_trade_logo_alpha.png?v=20261218trade') return;
   /* 영상·Range 요청은 브라우저가 직접 (끊김 없는 재생) */
   if (/\.(mp4|webm|m4a|mp3)$/i.test(url.pathname) || req.headers.get('range')) return;
+  /* 공식 대표 명함 원본(PNG·인쇄용 PDF)·미리보기 파일은 다운로드가 확실히 저장되도록 그대로 통과 */
+  if (url.pathname.indexOf('/group/assets/card/') === 0) return;
 
-  if (req.mode === 'navigate') {
+  var isDoc = (url.pathname === '/group/' || url.pathname === '/group/index.html' || url.pathname === '/group');
+  if (req.mode === 'navigate' && isDoc) {
     e.respondWith(
       fetch(req).then(function(r){
-        var cp = r.clone();
-        caches.open(CACHE).then(function(c){ c.put('/group/index.html', cp); });
+        if (r && r.ok && (r.headers.get('content-type') || '').indexOf('text/html') >= 0) {
+          var cp = r.clone();
+          caches.open(CACHE).then(function(c){ c.put('/group/index.html', cp); });
+        }
         return r;
       }).catch(function(){
         return caches.match('/group/index.html').then(function(m){ return m || caches.match('/group/'); });
