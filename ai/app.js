@@ -5199,7 +5199,7 @@
           '<div class="dp-head"><b id="dpTitle">☎ ' + esc(t1('번호 직접 걸기')) + '</b>' +
             '<button type="button" class="dp-x" id="dpClose" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
           '<p class="dp-sub">' + esc(t1('번호를 누르고 아래 초록 버튼을 누르면 바로 전화가 걸립니다')) + '</p>' +
-          '<div class="dp-show" data-tapopen="off"><input id="dpInput" type="tel" inputmode="tel" autocomplete="off" maxlength="22" placeholder="' + esc(t1('번호를 누르세요')) + '" aria-label="' + esc(t1('전화번호')) + '"><button type="button" class="dp-bk" id="dpBack" aria-label="' + esc(t1('한 자리 지우기')) + '">⌫</button></div>' +
+          '<div class="dp-show"><input id="dpInput" type="tel" inputmode="tel" autocomplete="off" maxlength="22" data-tio-label="☎ 번호 입력" placeholder="' + esc(t1('번호를 누르세요')) + '" aria-label="' + esc(t1('전화번호')) + '"><button type="button" class="dp-bk" id="dpBack" aria-label="' + esc(t1('한 자리 지우기')) + '">⌫</button></div>' +
           '<div class="dp-grid" id="dpGrid">' + dpKeysHtml() + '</div>' +
           '<a class="dp-call off" id="dpCall" href="tel:" role="button" aria-disabled="true"><span aria-hidden="true">📞</span><b>' + esc(t1('전화 걸기')) + '</b></a>' +
           '<div class="dp-foot"><button type="button" id="dpClear">' + esc(t1('전체 지우기')) + '</button>' +
@@ -5233,6 +5233,8 @@
       if (!DP.box || !document.body.contains(DP.box)) { dpBuild(); dialPadBind(); }
       DP.box.hidden = false;
       DP.on = true;
+      /* 2026-12-19 (v176-tapinput) — 키패드를 열 때 번호 입력칸은 항상 접힌 자리(☎ 번호 입력)로 시작 — 누르면 직접 입력 */
+      try { if (window.LLANO_TAPIN) window.LLANO_TAPIN.close('#dpInput'); } catch (eTI) { }
       dpSet(prefill || '');
       try { if (L18) L18.apply(DP.box); } catch (e) { }
       var inp = DP.box.querySelector('#dpInput');
@@ -11126,7 +11128,8 @@
         '🔍 툴 검색': '🔍 Search tools',
         '🔍 장소·주소 검색': '🔍 Search place / address',
         '🔍 주소·장소 검색': '🔍 Search address / place',
-        '🔍 노래·가수 검색': '🔍 Search song / artist'
+        '🔍 노래·가수 검색': '🔍 Search song / artist',
+        '☎ 번호 입력': '☎ Enter number'
       };
       Object.keys(TLAB).forEach(function (k) { if (!TD[k]) TD[k] = { ko: k, en: TLAB[k] }; });
     }
