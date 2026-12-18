@@ -422,7 +422,7 @@ function renderA4(item){
     return `<h2>${sec.h}<small>LLANO</small></h2>${inner}`;
   }).join('');
   return `<div class="a4"><div class="dh">
-      <img src="studio/assets/logo_small.png" alt="LLANO">
+      <img src="studio/assets/logo_small.png" alt="LLANO" style="height:28px;width:auto">
       <div class="r"><b>권리분석 리포트</b><span>${stamp()} 조회 · ${item.id.toUpperCase()}-${stampNo()}</span></div>
     </div>
     <h1>${item.name}</h1>
@@ -432,7 +432,7 @@ function renderA4(item){
     ${body}
     <div class="sig"><img src="${whoInfo().face}" alt=""><div><b>${whoInfo().full}</b><span>${whoInfo().sub} · llano.co.kr</span></div></div>
     <div class="note">※ 본 리포트는 법원 매각공고·국토부 실거래·KB시세·온비드 공개자료를 바탕으로 한 추정 자료이며 감정평가가 아닙니다. 투자 판단과 책임은 이용자에게 있습니다.</div>
-    <div class="dfoot"><img src="studio/assets/logo_small.png" alt=""><span>라노 LLANO Discovery · llano.co.kr</span><span class="r">1 / 2</span></div></div>`;
+    <div class="dfoot"><img src="studio/assets/logo_small.png" alt="" style="height:20px;width:auto"><span>라노 LLANO Discovery · llano.co.kr</span><span class="r">1 / 2</span></div></div>`;
 }
 
 function fitPrev(){
@@ -516,7 +516,7 @@ function makePdf(item){
   const SECTIONS=allSections(item);
 
   function header(){
-    doc.addImage(window.__LLANO_IMG.logo,'PNG',M,11,38,7.85);
+    doc.addImage(window.__LLANO_IMG.logo,'PNG',M,11,20.4,9.2);
     doc.setFontSize(8.6); doc.setTextColor(COL.muted[0],COL.muted[1],COL.muted[2]);
     const t1='권리분석 리포트'; doc.text(t1,PW-M-doc.getTextWidth(t1),13.6);
     const t2=stamp()+' 조회 · '+item.id.toUpperCase()+'-'+stampNo();
@@ -534,7 +534,7 @@ function makePdf(item){
     for(let i=1;i<=total;i++){
       doc.setPage(i);
       doc.setDrawColor(COL.line[0],COL.line[1],COL.line[2]); doc.setLineWidth(.3); doc.line(M,PH-16,PW-M,PH-16);
-      doc.addImage(window.__LLANO_IMG.logo,'PNG',M,PH-13.4,24,5);
+      doc.addImage(window.__LLANO_IMG.logo,'PNG',M,PH-13.4,13.3,6);
       doc.setFontSize(7); doc.setTextColor(150,163,156);
       doc.text('라노 LLANO Discovery · llano.co.kr · 공개자료 기반 추정',M+27,PH-10.6);
       const pt=i+' / '+total;
@@ -664,7 +664,7 @@ function makePdf(item){
   return doc;
 }
 
-const LOGO='studio/assets/llano_logo_h.png', FACE='studio/img/face_female.jpg';
+const LOGO='studio/assets/llano_logo_h.png' /* 2026-12-18 공식 트레이드 로고 */, FACE='studio/img/face_female.jpg';
 
 async function downloadReport(item){
   if(!item){ toast('먼저 주소를 말씀해 주세요'); return; }

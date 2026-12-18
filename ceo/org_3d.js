@@ -2,7 +2,7 @@
    🏢 라노 그룹 — 3D 입체 명함 로고 · 24시간 AI 조직도 · 공익 기부 나눔 원장
    독립 모듈 (2026-12-13). ceo/index.html 은 이 파일을 불러오기만 합니다.
 
-   · 3D 로고: 실제 명함 로고(assets/llano_leaf_lockup.png?v=20261215leaf2)를 마스크로 쓰고
+   · 3D 로고: 공식 트레이드 로고(assets/llano_trade_logo_alpha.png?v=20261218trade)를 마스크로 쓰고
      3D CSS 압출 레이어 + 금속 그라데이션 + 광택 스윕으로 입체 회전.
      (Canvas/WebGL 없이도 브라우저의 진짜 3D 변환으로 돌아갑니다)
    · 조직도: 임동호 대표님(CEO) → 자연(총괄 비서실장) → 7개 전담 사업부
@@ -19,7 +19,7 @@
 
   if (window.ORG) return;
 
-  var LOGO_SVG = "../assets/llano_leaf_lockup.png?v=20261215leaf2";
+  var LOGO_SVG = "../assets/llano_trade_logo_alpha.png?v=20261218trade";
   var RATE = 0.01;                       /* 부서 수익의 1%를 나눔 적립 */
   var MONTH = (function(){
     try {
@@ -267,14 +267,14 @@
   }
 
   /* ── 3D 입체 로고 ───────────────────────────────────────────────
-     실제 명함 로고(assets/llano_leaf_lockup.png?v=20261215leaf2)를 글자 모양 그대로 3D 로
+     공식 트레이드 로고(assets/llano_trade_logo_alpha.png?v=20261218trade)를 글자 모양 그대로 3D 로
      밀어낸(압출) 금속 판으로 만듭니다. WebGL 이 없으면 CSS 레이어 방식으로
      대신 그립니다. 두 방식 모두 「앞면은 천천히, 뒷면은 빠르게」 돌아갑니다.
      ────────────────────────────────────────────────────────────── */
   var spins = [], loopOn = false;
 
   /* ① 로고 알파 → 거리장(SDF) : 한 번만 만듭니다 */
-  var TX = 1024, TY = 212, MAXD = 46;
+  var TX = 1024, TY = 462, MAXD = 46;
   var sdfP = null;
   function buildSdfData(img){
     var c = document.createElement('canvas'); c.width = TX; c.height = TY;
@@ -430,7 +430,7 @@
     ['uSdf','uInv','uRot','uH','uD','uDist','uFocal','uAspect','uPix','uTime'].forEach(function(k){
       U[k] = gl.getUniformLocation(prog, k);
     });
-    var H = 1 / 4.844, D = opt.depth || 0.042, FOCAL = 28.0;
+    var H = 1 / 2.217, D = opt.depth || 0.042, FOCAL = 28.0;
 
     getSdf().then(function(px){
       var tex = gl.createTexture();

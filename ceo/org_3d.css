@@ -85,14 +85,14 @@ body[data-theme] nav.tabs .ogtab.on,body[data-theme] nav.tabs .ogtab:hover{box-s
 .ol3-css{position:absolute;inset:0;z-index:2;display:grid;place-items:center;transform-style:preserve-3d}
 .ol3-obj{
   position:relative;transform-style:preserve-3d;will-change:transform;
-  width:var(--w,74%);aspect-ratio:484.4/100; /* 명함 로고 가로:세로 = 484.4 : 100 */
+  width:var(--w,74%);aspect-ratio:1144/516; /* 공식 트레이드 로고 가로:세로 = 1144 : 516 */
 }
 .ol3-object{position:absolute;inset:0;transform-style:preserve-3d}
 .ol3-obj .ol3-face,.ol3-obj .ol3-lyr,.ol3-obj .ol3-sheen{
   position:absolute;inset:0;
-  -webkit-mask-image:url('../assets/llano_leaf_lockup.png?v=20261215leaf2');
+  -webkit-mask-image:url('../assets/llano_trade_logo_alpha.png?v=20261218trade');
   -webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;
-  mask-image:url('../assets/llano_leaf_lockup.png?v=20261215leaf2');
+  mask-image:url('../assets/llano_trade_logo_alpha.png?v=20261218trade');
   mask-repeat:no-repeat;mask-position:center;mask-size:contain;
 }
 /* 두께 — 뒤에서 앞으로 쌓인 금속 단면 */
