@@ -384,7 +384,7 @@
       renderViewerChips(null);
       setTimeout(function () { try { map.invalidateSize(); } catch (err3) {} }, 120);
     });
-    if (!o) setTimeout(function () { try { if (e.q) e.q.focus(); } catch (x) {} }, 260);
+    /* 2026-12-19 (v176-tapinput) — 위성 지도 전체화면을 열자마자 검색칸에 자동 포커스(폰 키보드) 삭제 */
   }
 
   /* 큰 화면을 열고 = 검색창에 바로 입력 */
@@ -554,7 +554,7 @@
     renderChips();
     s.hidden = false;
     applyI18n(s);
-    setTimeout(function () { try { if (inp) inp.focus(); } catch (e) {} }, 120);
+    /* 2026-12-19 (v176-tapinput) — 위성 뷰 카드 창을 열자마자 검색칸 자동 포커스 삭제 */
   }
   function sheetClose() {
     var s = $('#sheetGeo'); if (s) s.hidden = true;

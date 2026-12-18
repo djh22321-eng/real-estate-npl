@@ -783,7 +783,7 @@
     });
     if (kind === 'yt') {
       list.innerHTML = '<p class="mp-hint">' + esc(t('위 검색창에 노래·가수를 적으면 앱 안에서 바로 재생합니다')) + '</p>';
-      var q = document.getElementById('msYtQ'); if (q) { try { q.focus(); } catch (e) { } }
+      /* 2026-12-19 (v176-tapinput) — 유튜브 탭을 고르자마자 검색칸 자동 포커스 삭제 */
       return;
     }
     var items = listFor(kind);
@@ -818,7 +818,7 @@
       '<div class="sheet-card">' +
       '<div class="mplay-hd"><h3>🎵 ' + esc(t('LLANO One 스튜디오 음악')) + '</h3>' +
       '<button class="mplay-close" id="msClose" type="button" aria-label="' + esc(t('닫기')) + '">✕</button></div>' +
-      '<form class="yt-form" id="msYtForm" autocomplete="off"><input id="msYtQ" maxlength="80" placeholder="' +
+      '<form class="yt-form" id="msYtForm" autocomplete="off"><input id="msYtQ" maxlength="80" data-tio-label="🔍 노래·가수 검색" placeholder="' +
       esc(t('노래·가수 검색 (임영웅, 아이유 밤편지, YOASOBI)')) + '"><button type="submit">🔎</button></form>' +
       '<div class="yt-res" id="msYtRes" hidden></div>' +
       '<div class="mplay-now" id="msNow"><b id="msNowTx">' + esc(t('지금 재생 중')) + '</b><span id="msNowSub"></span></div>' +

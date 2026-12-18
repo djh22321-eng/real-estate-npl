@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-18 (v175-paymsg)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-19 (v176-tapinput)
+   · 2026-12-19 (v176-tapinput) — 👆 입력창은 눌렀을 때만 열림: 메인 입력란·SNS 입력/검색·서랍 검색·모달 칸 전부 기본 접힘 + 자동 포커스 제거
    · 2026-12-18 (v175-paymsg) — 🎟️ 결제 수단 클릭 후 지갑 재조회가 결제 안내 문구(#crMsg)를 지우던 문제 수정
    · 2026-12-18 (v174-callchat) — 💬 화상·전화 입력창 접힘: 통화 중 채팅 입력칸은 [💬 채팅]을 눌렀을 때만 · 전화 걸기 창 검색칸은 🔍를 눌렀을 때만(자동 포커스·키보드 제거)
    · 2026-12-18 (v173-polish) — 메인 하단 안내문 박스 제거 · 통화기록 중복 검색창 정리(상단 통합 검색 하나) · 서랍 크레딧 카드 문구 축약
@@ -22,22 +23,22 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v175-paymsg';
+const VERSION = 'llano-ai-v176-tapinput';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261218p3',
-  '/ai/app.js?v=20261218paymsg',
+  '/ai/app.css?v=20261219a',
+  '/ai/app.js?v=20261219a',
   '/ai/i18n27.js?v=20261218o',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
   '/ai/i18n27_geo.js?v=4',
-  '/ai/geo-share.js?v=3',
+  '/ai/geo-share.js?v=4',
   '/ai/vendor/leaflet.js?v=1',
   '/ai/vendor/leaflet.css?v=1',
   '/ai/music.css?v=4',
-  '/ai/music.js?v=4',
+  '/ai/music.js?v=6',
   '/ai/i18n27_music.js?v=3',
   '/ai/build-sim.js?v=5',
   '/ai/manifest.webmanifest',

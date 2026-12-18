@@ -4314,3 +4314,14 @@ body.call-mode .call-stage.chat-open .interp-overlay{bottom:calc(58px + 50px)}
   .call-chat{order:3}
   .call-controls{order:4}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   👆 2026-12-19 (v176-tapinput) — 입력창은 눌렀을 때만 열립니다 (모든 화면 공통)
+   · 접힌 실제 입력칸(input/textarea[data-tio="closed"])은 숨기고,
+     같은 자리에 같은 모양의 안내 자리(twin · .tio-ph)만 보입니다.
+   · 안내 자리를 누르면 실제 입력칸이 나타나며 포커스됩니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+input[data-tio="closed"],textarea[data-tio="closed"]{display:none!important}
+.tio-ph{cursor:pointer!important;-webkit-user-select:none;user-select:none;caret-color:transparent}
+.tio-ph:focus{outline:0!important}
+.tio-ph::-webkit-search-cancel-button{display:none!important}

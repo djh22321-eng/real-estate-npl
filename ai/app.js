@@ -426,7 +426,7 @@
       '<div class="lk-searchcard">' +
         '<form class="lk-field" id="lkSearchForm" autocomplete="off">' +
           '<svg class="mg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>' +
-          '<input id="lkSearchInput" type="search" enterkeyhint="search" placeholder="' + esc(t1('웹 · 이미지 · 맛집 · 시세 · 최저가 검색')) + '" aria-label="' + esc(t1('AI 통합 검색')) + '">' +
+          '<input id="lkSearchInput" type="search" enterkeyhint="search" data-tio-label="🔍 검색" placeholder="' + esc(t1('웹 · 이미지 · 맛집 · 시세 · 최저가 검색')) + '" aria-label="' + esc(t1('AI 통합 검색')) + '">' +
           '<button type="button" class="lk-mic" id="lkSearchMic" aria-label="' + esc(t1('음성으로 말하기')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v4"/></svg></button>' +
         '</form>' +
         '<div class="lk-grid4">' + tiles + '</div>' +
@@ -2087,7 +2087,7 @@
     if (first) aiWelcomeDone();          /* 자동으로 한 번 떴으면 다시 자동으로 뜨지 않게 */
     $('#sheetProfile').hidden = false;
     try { if (window.LLANO_AVATAR) window.LLANO_AVATAR.paintMine(); } catch (eAvP) { }
-    setTimeout(function () { try { $('#profNick').focus(); } catch (e) {} }, 120);
+    /* 2026-12-19 (v176-tapinput) — 내 정보 창을 열자마자 이름 칸에 자동 포커스(폰 키보드가 바로 올라오던 것) 삭제 */
   }
   function parseQuickDate(raw) {
     var d = String(raw || '').replace(/[^0-9]/g, '');
@@ -2206,7 +2206,7 @@
     S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId);
     S.thread = []; save(LS.thread, S.thread); S.chips = [];
     renderQuickbar(); renderThread(); renderChapters();
-    inputEl.focus();
+    /* 2026-12-19 (v176-tapinput) — 새 대화를 열자마자 입력창 자동 포커스 삭제(눌렀을 때만 열림) */
   }
 
   $('#btnMenu').addEventListener('click', function () { $('#rail').classList.add('open'); $('#railScrim').classList.add('on'); });
@@ -3207,7 +3207,7 @@
       openCreditSheet();
       var more = $('#crMore'); if (more) more.open = true;
       crMsg('🛒 ' + label + crTr('로 결제를 진행해 주세요 — 결제를 마치면 이용권 코드가 네이버 톡톡으로 발송됩니다. 받은 코드를 아래 칸에 넣으면 바로 적용됩니다.'), '');
-      var c = $('#crCode'); if (c) { try { c.focus({ preventScroll: true }); } catch (e1) { } }
+      /* 2026-12-19 (v176-tapinput) — 결제창을 열자마자 코드 칸 자동 포커스 삭제 */
       toast('🛒 ' + it.name + ' · ' + label + crTr(' 결제 화면을 열었습니다'));
     }
     if ($('#crBuyTicket')) $('#crBuyTicket').addEventListener('click', function () { openPaySheet('ticket30'); });
@@ -3223,7 +3223,7 @@
     if ($('#crUseNow')) $('#crUseNow').addEventListener('click', function () {
       $('#sheetCredit').hidden = true;
       toast('⚡ ' + crTr('바로 이어서 씁니다 — 이용권에서 차감됩니다'));
-      try { var i = $('#input'); if (i) i.focus({ preventScroll: true }); } catch (e3) { }
+      /* 2026-12-19 (v176-tapinput) — 이용권 사용 후 메인 입력창 자동 포커스 삭제(눌렀을 때만 열림) */
       setTimeout(crLoad, 400);
     });
     /* 한도가 다 찼을 때 — 결제(구매) 창을 곧바로 띄웁니다 */
@@ -3767,11 +3767,10 @@
       activeRoomId = rid;
       /* 2026-12-16 — 친구를 한 번 누르면 곧바로 1:1 대화창이 열리고 입력창이 뜹니다 */
       snsChatOpen = true;
+      try { if (window.LLANO_TAPIN) window.LLANO_TAPIN.closeAll(); } catch (eTI1) { }
       renderSns();
       shareRoomSwitch();
-      if (wantFocus) {
-        setTimeout(function () { try { var i = $('#snsInput'); if (i) i.focus({ preventScroll: true }); } catch (e) {} }, 90);
-      }
+      /* 2026-12-19 (v176-tapinput) — 친구를 눌러 대화창에 들어가자마자 입력칸에 자동 포커스(폰 키보드가 화면을 가림) 삭제. 입력칸은 눌렀을 때만 열립니다. */
     }
     function renderMembersBar() {
       syncMyMember();
@@ -4422,7 +4421,7 @@
       if ($('#frEditPhone')) $('#frEditPhone').value = raw ? phFmt(raw) : '';
       sh.hidden = false;
       try { if (L18) L18.apply(sh); } catch (e) { }
-      setTimeout(function () { try { var i = $('#frEditName'); if (i) i.focus({ preventScroll: true }); } catch (e) { } }, 90);
+      /* 2026-12-19 (v176-tapinput) — 친구 수정 창 자동 포커스 삭제 */
     }
 
     function frEditPaintWho() {
@@ -5200,7 +5199,7 @@
           '<div class="dp-head"><b id="dpTitle">☎ ' + esc(t1('번호 직접 걸기')) + '</b>' +
             '<button type="button" class="dp-x" id="dpClose" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
           '<p class="dp-sub">' + esc(t1('번호를 누르고 아래 초록 버튼을 누르면 바로 전화가 걸립니다')) + '</p>' +
-          '<div class="dp-show"><input id="dpInput" type="tel" inputmode="tel" autocomplete="off" maxlength="22" placeholder="' + esc(t1('번호를 누르세요')) + '" aria-label="' + esc(t1('전화번호')) + '"><button type="button" class="dp-bk" id="dpBack" aria-label="' + esc(t1('한 자리 지우기')) + '">⌫</button></div>' +
+          '<div class="dp-show" data-tapopen="off"><input id="dpInput" type="tel" inputmode="tel" autocomplete="off" maxlength="22" placeholder="' + esc(t1('번호를 누르세요')) + '" aria-label="' + esc(t1('전화번호')) + '"><button type="button" class="dp-bk" id="dpBack" aria-label="' + esc(t1('한 자리 지우기')) + '">⌫</button></div>' +
           '<div class="dp-grid" id="dpGrid">' + dpKeysHtml() + '</div>' +
           '<a class="dp-call off" id="dpCall" href="tel:" role="button" aria-disabled="true"><span aria-hidden="true">📞</span><b>' + esc(t1('전화 걸기')) + '</b></a>' +
           '<div class="dp-foot"><button type="button" id="dpClear">' + esc(t1('전체 지우기')) + '</button>' +
@@ -5237,7 +5236,7 @@
       dpSet(prefill || '');
       try { if (L18) L18.apply(DP.box); } catch (e) { }
       var inp = DP.box.querySelector('#dpInput');
-      setTimeout(function () { try { if (inp) inp.focus(); } catch (e) { } }, 60);
+      /* 2026-12-19 (v176-tapinput) — 키패드를 열자마자 입력칸에 자동 포커스(키보드가 키패드를 가림) 삭제 */
     }
     function dialPadClose() {
       DP.on = false;
@@ -5269,7 +5268,7 @@
         var k = t.getAttribute('data-k') || '';
         var inp = b.querySelector('#dpInput');
         dpSet(String((inp && inp.value) || '') + k);
-        try { if (inp) inp.focus(); } catch (e) { }
+        /* 2026-12-19 (v176-tapinput) — 키패드 숫자를 눌러도 입력칸 포커스(키보드) 안 올라오게 */
       });
       b.querySelector('#dpFriend').addEventListener('click', function () {
         dialPadClose();
@@ -5657,7 +5656,7 @@
             '<button type="button" class="cp2-tab" data-tab="one">📞 ' + esc(t1('1:1 전화')) + '</button>' +
             '<button type="button" class="cp2-tab" data-tab="room">👥 ' + esc(t1('모임방')) + '</button>' +
           '</div>' +
-          '<div class="cp2-search" id="cp2SearchWrap" hidden><span aria-hidden="true">🔍</span>' +
+          '<div class="cp2-search" id="cp2SearchWrap" hidden data-tapopen="off"><span aria-hidden="true">🔍</span>' +
             '<input id="cp2Q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(t1('이름 또는 번호')) + '" aria-label="' + esc(t1('이름 또는 번호로 찾기')) + '">' +
             '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button></div>' +
           '<div class="cp2-body" id="cp2Body"></div>' +
@@ -5726,7 +5725,7 @@
           try {
             if (d.length >= 9 && d.length <= 11 && $('#snsFriendPhone')) $('#snsFriendPhone').value = phoneDisp(d) || d;
             var nm = $('#snsFriendName');
-            if (nm) { try { nm.focus(); } catch (e2) { } }
+            /* 2026-12-19 (v176-tapinput) — 번호 추가 창 자동 포커스 삭제 */
           } catch (e3) { }
         }, 150);
       }
@@ -6028,7 +6027,7 @@
         var addBtn = body.querySelector('#cp2AddRoom');
         if (addBtn) addBtn.addEventListener('click', function () {
           var row = body.querySelector('#cp2NewRow');
-          if (row) { row.hidden = false; try { body.querySelector('#cp2NewName').focus(); } catch (e) { } }
+          if (row) { row.hidden = false; }   /* 2026-12-19 (v176-tapinput) — 자동 포커스 삭제 */
         });
         var okBtn = body.querySelector('#cp2NewOk');
         var noBtn = body.querySelector('#cp2NewNo');
@@ -6439,7 +6438,7 @@
     s.hidden = false;
     try { if (window.LLANO18) window.LLANO18.apply(s); } catch (e) { }
     if ($('#csAns')) { /* 지난 답변은 그대로 두고 다시 열 때 입력칸만 초기화 */ }
-    setTimeout(function () { try { $('#csInput').focus(); } catch (e) { } }, 120);
+    /* 2026-12-19 (v176-tapinput) — AI CS 창 자동 포커스 삭제 */
   }
   function csShow(box, html) { if (!box) return; box.innerHTML = html; box.hidden = false; }
   function csEsc(s) {
@@ -7373,9 +7372,10 @@
       try { if (MSG_SEL.on) { MSG_SEL.on = false; MSG_SEL.ids = {}; msgSelSyncBar(); } } catch (eMS0) { }
       if (rid) activeRoomId = rid;
       snsChatOpen = true;
+      try { if (window.LLANO_TAPIN) window.LLANO_TAPIN.closeAll(); } catch (eTI2) { }
       renderSns();
       shareRoomSwitch();
-      if (wantFocus) setTimeout(function () { try { var i = $('#snsInput'); if (i) i.focus({ preventScroll: true }); } catch (e) { } }, 90);
+      /* 2026-12-19 (v176-tapinput) — 대화방에 들어가자마자 입력칸에 자동 포커스(폰 키보드) 삭제 */
     }
     function snsRoomEmoji(title) {
       var t = String(title || '');
@@ -9167,6 +9167,8 @@
         if (typeof callChatToggle === 'function') callChatToggle(false);
       } catch (eCM) { }
       $$('#modeTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
+      /* 2026-12-19 (v176-tapinput) — 화면을 옮길 때 열려 있던 입력창은 모두 접어 둡니다(진입 즉시 입력창이 열려 있지 않게) */
+      try { if (window.LLANO_TAPIN) window.LLANO_TAPIN.closeAll(); } catch (eTI3) { }
       var comp = document.querySelector('.composer-wrap');
       if (mode === 'call') {
         threadEl.hidden = true;
@@ -11065,4 +11067,244 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   👆 2026-12-19 (v176-tapinput) — 라노 앱의 모든 입력창은 '눌렀을 때만' 열립니다
+   · 진입 즉시 입력창이 열려 있거나 자동 포커스로 폰 키보드가 올라오던 곳을 전부 없앱니다.
+   · 원리: 모든 글자 입력칸(input/textarea)은 처음에 접힌 상태로 두고, 그 자리에는 같은 모양의
+           안내 자리(twin · data-tio-ph)만 보입니다. 사용자가 그 자리를 직접 누르면 그때 실제
+           입력칸이 나타나며 포커스됩니다. (내용이 있거나 열어 둔 채로 두면 그대로 유지)
+   · 예외: 이미 버튼(🔍 · 💬 채팅)으로만 열리는 곳 — [data-tapopen="off"] 안
+           (통화 채팅 #callChatBar · 전화 걸기 검색 #cp2SearchWrap · 친구 찾기 .sns-fsearch · 키패드 .dp-show)
+   · 다른 코드가 .focus() 를 불러도 자동으로 펼쳐진 뒤 포커스되도록 HTMLElement.focus 를 감쌉니다.
+   · API: window.LLANO_TAPIN = { open, close, closeAll, scan, decorate, isOpen }
+   ══════════════════════════════════════════════════════════════════════════ */
+(function tapInputOpen() {
+  'use strict';
+  var SEL = 'input:not([type]),input[type="text"],input[type="search"],input[type="tel"],input[type="email"],input[type="url"],input[type="password"],input[type="number"],textarea';
+  var SKIP_TYPE = { file: 1, checkbox: 1, radio: 1, hidden: 1, submit: 1, button: 1, reset: 1, image: 1, range: 1, color: 1, date: 1, time: 1, 'datetime-local': 1, month: 1, week: 1 };
+  var HTMLEl = window.HTMLElement && window.HTMLElement.prototype;
+  var origFocus = HTMLEl && HTMLEl.focus;
+
+  function propDesc(el) {
+    var proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+    try { return Object.getOwnPropertyDescriptor(proto, 'value'); } catch (e) { return null; }
+  }
+  function rawValue(el) {
+    var d = propDesc(el);
+    if (d && d.get) { try { return d.get.call(el); } catch (e) { } }
+    return el.value;
+  }
+  function isOff(el) {
+    try { return !!(el && el.closest && el.closest('[data-tapopen="off"]')); } catch (e) { return false; }
+  }
+  function editable(el) {
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return false;
+    if (!el.parentNode) return false;
+    if (el.hasAttribute('data-tio-ph')) return false;
+    if (el.tagName === 'INPUT') {
+      var ty = String(el.getAttribute('type') || 'text').toLowerCase();
+      if (SKIP_TYPE[ty]) return false;
+    }
+    if (el.readOnly || el.disabled) return false;
+    if (isOff(el)) return false;
+    return true;
+  }
+  function labelOf(el) {
+    return String(el.getAttribute('data-tio-label') || el.getAttribute('placeholder') || '').trim();
+  }
+  /* 접힌 자리(twin)에 보이는 새 버튼 문구 — 27개국 언어에서도 영어·한국어로 읽히게 사전에 등록 */
+  try {
+    if (window.LLANO18 && window.LLANO18.DICT) {
+      var TD = window.LLANO18.DICT;
+      var TLAB = {
+        '✏️ 입력': '✏️ Type',
+        '💬 채팅 입력': '💬 Type a message',
+        '🔍 검색': '🔍 Search',
+        '🔍 툴 · 기능 검색': '🔍 Search tools',
+        '🔍 툴 검색': '🔍 Search tools',
+        '🔍 장소·주소 검색': '🔍 Search place / address',
+        '🔍 주소·장소 검색': '🔍 Search address / place',
+        '🔍 노래·가수 검색': '🔍 Search song / artist'
+      };
+      Object.keys(TLAB).forEach(function (k) { if (!TD[k]) TD[k] = { ko: k, en: TLAB[k] }; });
+    }
+  } catch (eD) { }
+  function syncTwin(el) {
+    var t = el && el.__tio; if (!t) return;
+    try {
+      var v = String(rawValue(el) == null ? '' : rawValue(el));
+      if (t.ph.value !== v) t.ph.value = v;
+      var lab = labelOf(el);
+      if (lab && t.ph.getAttribute('placeholder') !== lab) t.ph.setAttribute('placeholder', lab);
+    } catch (e) { }
+  }
+  function hookValue(el) {
+    var d = propDesc(el);
+    if (!d || !d.get || !d.set) return;
+    try {
+      Object.defineProperty(el, 'value', {
+        configurable: true,
+        get: function () { return d.get.call(this); },
+        set: function (v) { d.set.call(this, v); try { syncTwin(el); } catch (e) { } }
+      });
+    } catch (e) { }
+  }
+  function open(el, doFocus) {
+    var t = el && el.__tio; if (!t) return;
+    var changed = false;
+    if (el.getAttribute('data-tio') !== 'open') {
+      el.setAttribute('data-tio', 'open');
+      t.ph.hidden = true;
+      changed = true;
+    }
+    if (changed && el.tagName === 'TEXTAREA') {
+      /* 접혀 있는 동안 높이를 재지 못해 0으로 잡힌 높이를 다시 계산하게 */
+      try { el.style.height = ''; } catch (e0) { }
+      try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e1) { }
+    }
+    if (doFocus) {
+      try { origFocus.call(el, { preventScroll: true }); } catch (e2) { try { origFocus.call(el); } catch (e3) { } }
+    }
+  }
+  function close(el) {
+    var t = el && el.__tio; if (!t) return;
+    if (el.getAttribute('data-tio') !== 'open') return;
+    try { if (document.activeElement === el) el.blur(); } catch (e0) { }
+    el.setAttribute('data-tio', 'closed');
+    t.ph.hidden = false;
+    try { if (el.style && el.style.height) t.ph.style.height = el.style.height; } catch (e1) { }
+    syncTwin(el);
+  }
+  function closeAll() {
+    try {
+      var list = document.querySelectorAll('[data-tio="open"]');
+      for (var i = 0; i < list.length; i++) close(list[i]);
+    } catch (e) { }
+  }
+  function decorate(el) {
+    if (!editable(el) || el.__tio) return false;
+    var doc = el.ownerDocument || document;
+    var isTA = el.tagName === 'TEXTAREA';
+    var ph = doc.createElement(isTA ? 'textarea' : 'input');
+    if (!isTA) {
+      var ty = el.getAttribute('type');
+      if (ty) ph.setAttribute('type', ty === 'password' ? 'text' : ty);
+    } else if (el.getAttribute('rows')) ph.setAttribute('rows', el.getAttribute('rows'));
+    var cls = (typeof el.className === 'string') ? el.className : '';
+    ph.className = (cls ? cls + ' ' : '') + 'tio-ph';
+    var st = el.getAttribute('style'); if (st) ph.setAttribute('style', st);
+    ph.readOnly = true;
+    ph.tabIndex = -1;
+    ph.autocomplete = 'off';
+    ph.setAttribute('spellcheck', 'false');
+    ph.setAttribute('role', 'button');
+    ph.setAttribute('data-tio-ph', '1');
+    if (el.id) ph.setAttribute('data-tio-for', el.id);
+    var lab = labelOf(el);
+    if (lab) ph.setAttribute('placeholder', lab);
+    var al = el.getAttribute('aria-label') || lab;
+    if (al) ph.setAttribute('aria-label', al);
+    try { el.parentNode.insertBefore(ph, el.nextSibling); } catch (eIns) { return false; }
+    el.setAttribute('data-tio', 'closed');
+    el.__tio = { ph: ph };
+    hookValue(el);
+    syncTwin(el);
+
+    /* 누르면 그때만 열림 */
+    ph.addEventListener('click', function (ev) { try { ev.preventDefault(); } catch (e) { } open(el, true); });
+    ph.addEventListener('focus', function () { try { ph.blur(); } catch (e) { } open(el, true); });
+    ph.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { try { ev.preventDefault(); } catch (e) { } open(el, true); } });
+
+    el.addEventListener('input', function () { syncTwin(el); });
+    el.addEventListener('blur', function () {
+      setTimeout(function () {
+        try {
+          if (el.getAttribute('data-tio') !== 'open') return;
+          if (document.activeElement === el) return;
+          if (String(rawValue(el) || '').trim()) return;   /* 내용이 있으면 펼친 채로 유지 */
+          close(el);
+        } catch (e) { }
+      }, 200);
+    });
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing) {
+        if (!String(rawValue(el) || '').trim()) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { } close(el); }
+      }
+    });
+    return true;
+  }
+  function scan(root) {
+    if (!root) return;
+    try {
+      if (root.nodeType === 1) {
+        if (root.matches && root.matches(SEL)) decorate(root);
+        var list = root.querySelectorAll ? root.querySelectorAll(SEL) : null;
+        if (list) for (var i = 0; i < list.length; i++) decorate(list[i]);
+      } else if (root.nodeType === 11 && root.querySelectorAll) {
+        var fl = root.querySelectorAll(SEL);
+        for (var j = 0; j < fl.length; j++) decorate(fl[j]);
+      }
+    } catch (e) { }
+  }
+
+  /* 다른 코드가 .focus() 를 불러도(예: 검색 아이콘을 직접 누른 경우) 실제 입력칸을 펼친 뒤 포커스 */
+  try {
+    if (HTMLEl && origFocus) {
+      HTMLEl.focus = function () {
+        try {
+          if (this && this.__tio && this.getAttribute('data-tio') === 'closed') open(this, false);
+        } catch (e) { }
+        return origFocus.apply(this, arguments);
+      };
+    }
+  } catch (eF) { }
+
+  /* 나중에 만들어진 입력칸(모달·키패드·시트)도 자동으로 같은 규칙 적용 */
+  try {
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.type !== 'childList' || !m.addedNodes) continue;
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var n = m.addedNodes[j];
+            if (n.nodeType === 1) scan(n);
+          }
+        }
+      });
+      mo.observe(document.documentElement || document.body, { childList: true, subtree: true });
+    }
+  } catch (eMO) { }
+
+  /* 언어를 바꾸면 안내 자리(twin) 문구도 다시 맞춤 */
+  try {
+    if (window.LLANO18 && window.LLANO18.onChange) {
+      window.LLANO18.onChange(function () {
+        setTimeout(function () {
+          try {
+            var ls = document.querySelectorAll('[data-tio-ph]');
+            for (var i = 0; i < ls.length; i++) {
+              var fid = ls[i].getAttribute('data-tio-for'); if (!fid) continue;
+              var el = document.getElementById(fid); if (el) syncTwin(el);
+            }
+          } catch (e) { }
+        }, 60);
+      });
+    }
+  } catch (eL) { }
+
+  function boot() { try { scan(document.body); } catch (e) { } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.LLANO_TAPIN = {
+    open: function (sel) { var e = (typeof sel === 'string') ? document.querySelector(sel) : sel; if (e) open(e, true); },
+    close: function (sel) { var e = (typeof sel === 'string') ? document.querySelector(sel) : sel; if (e) close(e); },
+    closeAll: closeAll,
+    scan: scan, decorate: decorate,
+    isOpen: function (el) { return !!(el && el.getAttribute && el.getAttribute('data-tio') === 'open'); },
+    version: 'v176-tapinput'
+  };
 })();
