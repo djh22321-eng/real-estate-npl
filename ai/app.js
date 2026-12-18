@@ -3096,7 +3096,8 @@
         chip.classList.toggle('low', !un && (Number(w.left.ai) <= 0 && cr <= 0));
         tx.textContent = un ? crTr('무제한') : (crTr('무료') + ' ' + (Number(w.left.ai) >= 0 ? w.left.ai : 0) + ' · 🎟️' + cr);
       }
-      try { crMsg('', ''); } catch (e) {}
+      /* 2026-12-18 — 결제 수단을 누른 직후 payGo()가 띄운 안내(crMsg)를 지갑 재조회가 지우지 않게 합니다.
+         (지갑을 새로 열 때의 초기화는 openCreditSheet()의 crMsg('', '')가 맡습니다.) */
     }
     function crMsg(txt, cls) {
       var n = $('#crMsg');
