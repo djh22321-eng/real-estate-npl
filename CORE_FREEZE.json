@@ -1,0 +1,230 @@
+{
+  "schema": "llano-core-freeze/v1",
+  "title": "LLANO 전사 핵심 코어 동결 잠금",
+  "lockedAt": "2026-12-19",
+  "doc": "ARCHITECTURE_FREEZE.md",
+  "verify": "python3 scripts/verify_core.py",
+  "intentionalChange": "ALLOW_CORE_CHANGE=1 python3 scripts/verify_core.py --update",
+  "policy": "SHA-256 불일치는 ALLOW_CORE_CHANGE=1 없이는 실패합니다. 구문·필수 앵커·금지 문자열 검사는 ALLOW_CORE_CHANGE=1 로도 우회되지 않습니다.",
+  "files": [
+    {
+      "path": "src/llano_addr_guard.js",
+      "role": "주소 정규화·경매 매칭 가드 + /lookup 조회 타이머(안내/서버오류/연결끊김 구분)",
+      "kind": "js",
+      "mustAnchors": [
+        {
+          "name": "lookup-guide-title",
+          "text": "주소·사건번호 확인 안내",
+          "desc": "정상 안내 응답(도로명 후보 여러 개·입력 확인 등)은 오류처럼 '중단'이라 표시하지 않고 안내로 표시"
+        },
+        {
+          "name": "lookup-net-fail-title",
+          "text": "조회 연결 실패",
+          "desc": "연결 끊김은 서버 오류와 구분해 표시"
+        },
+        {
+          "name": "lookup-server-fail-title",
+          "text": "조회 서버 응답 오류",
+          "desc": "HTTP 5xx·깨진 응답은 서버 응답 오류로 표시"
+        },
+        {
+          "name": "lookup-timer-kind",
+          "text": "function tmDone(ms, ok, kind)",
+          "desc": "타이머 종료 함수가 ok/guide/net/error 구분 인자를 유지"
+        },
+        {
+          "name": "fetch-reject-catch",
+          "text": ".catch(function (eNet)",
+          "desc": "fetch 자체가 거부되어도 타이머를 반드시 정리"
+        },
+        {
+          "name": "addr-normalize",
+          "text": "function normAddr(s)",
+          "desc": "붙여쓰기 주소 정규화(회진리56→회진리 56 등) 유지"
+        },
+        {
+          "name": "global-export",
+          "text": "global.LLANO_ADDR_GUARD = API",
+          "desc": "index/analyzer 가 쓰는 전역 가드 API 노출 유지"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "old-stop-message",
+          "text": "권리분석 중단",
+          "desc": "2026-12-19 시정 전 오표시 문구 — 정상 안내 응답에 되살아나면 안 됨"
+        }
+      ],
+      "bytes": 35805,
+      "sha256": "b54758cddc54e417945c2fe18742001ab7596d3e2c5837105b825d660b0e5b2e"
+    },
+    {
+      "path": "src/llano_report.js",
+      "role": "권리분석 리포트·브이월드 지적/공시지가 표시 + 재조회 안내",
+      "kind": "js",
+      "mustAnchors": [
+        {
+          "name": "vworld-unavailable-line",
+          "text": "브이월드(VWorld) 응답 없음(점검·지연)",
+          "desc": "공시지가 '미확인'에 원인·재조회 안내 표시"
+        },
+        {
+          "name": "vworld-unavailable-detail",
+          "text": "브이월드(VWorld) 서비스 점검·지연으로 공시지가를",
+          "desc": "브이월드 점검·지연 시 공시지가 미표시 안내 유지"
+        },
+        {
+          "name": "parcel-note-attr",
+          "text": "data-llano-parcel-note",
+          "desc": "지적 지연 카드/배지 훅 유지"
+        },
+        {
+          "name": "api-base",
+          "text": "https://llano-api.djh22321.workers.dev",
+          "desc": "Worker API 베이스 주소 유지"
+        },
+        {
+          "name": "global-export",
+          "text": "global.LLANO_RPT =",
+          "desc": "index/analyzer 가 쓰는 리포트 전역 API 노출 유지"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "old-stop-message",
+          "text": "권리분석 중단",
+          "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
+        }
+      ],
+      "bytes": 275868,
+      "sha256": "41a329748a01668dc4134618b3a66cede605bdce26e16fa8926b80641bba359c"
+    },
+    {
+      "path": "index.html",
+      "role": "메인 허브(라노 경매·NPL 리서치) — 핵심 주소 조회 폼·조회 배선·다중 지번 가드",
+      "kind": "html",
+      "mustAnchors": [
+        {
+          "name": "hero-lookup-form",
+          "text": "id=\"heroAddr\"",
+          "desc": "메인 주소·사건번호 조회 입력창"
+        },
+        {
+          "name": "multi-toggle",
+          "text": "id=\"heroMultiTog\"",
+          "desc": "「🧾 여러 지번 한 번에」 열기 버튼"
+        },
+        {
+          "name": "multi-box",
+          "text": "id=\"heroMultiBox\"",
+          "desc": "다중 지번 입력 박스"
+        },
+        {
+          "name": "multi-textarea",
+          "text": "id=\"heroMultiAddr\"",
+          "desc": "다중 지번 입력칸"
+        },
+        {
+          "name": "multi-go",
+          "text": "id=\"heroMultiGo\"",
+          "desc": "「📊 필지별 합산 권리분석」 실행 버튼"
+        },
+        {
+          "name": "include-addr-guard",
+          "text": "src=\"./src/llano_addr_guard.js",
+          "desc": "주소 가드 스크립트 로드"
+        },
+        {
+          "name": "include-report",
+          "text": "src=\"./src/llano_report.js",
+          "desc": "리포트 스크립트 로드"
+        },
+        {
+          "name": "multi-paste-guard",
+          "text": "여러 주소가 한꺼번에 들어왔습니다",
+          "desc": "여러 주소가 공백으로 합쳐진 오매칭을 막고 다중 지번 칸으로 안내"
+        },
+        {
+          "name": "multi-paste-guard-code",
+          "text": "LLANO_MULTI.isMulti(raw)",
+          "desc": "다중 주소 판별 가드 코드"
+        },
+        {
+          "name": "multi-open-button",
+          "text": "heroMultiFillOpen",
+          "desc": "안내에서 다중 지번 칸을 바로 여는 버튼"
+        },
+        {
+          "name": "lookup-wiring",
+          "text": "id=\"hub-addr-wire-20261205\"",
+          "desc": "허브 주소 조회 배선 스크립트 블록"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "old-stop-message",
+          "text": "권리분석 중단",
+          "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
+        }
+      ],
+      "bytes": 1798975,
+      "sha256": "949629eba908432d8944bd0b2e55d502f25477ce9bd71ba99ead8df0fa207bcb"
+    },
+    {
+      "path": "analyzer.html",
+      "role": "RE:NPL Pro 통합분석기 — 핵심 주소 권리분석 조회 폼·스크립트 배선",
+      "kind": "html",
+      "mustAnchors": [
+        {
+          "name": "rights-addr-form",
+          "text": "id=\"rights-addr\"",
+          "desc": "권리분석 주소 입력창"
+        },
+        {
+          "name": "rights-addr-go",
+          "text": "id=\"btn-rights-addr\"",
+          "desc": "권리분석 조회 실행 버튼"
+        },
+        {
+          "name": "rights-addr-result",
+          "text": "id=\"rights-addr-result\"",
+          "desc": "권리분석 결과 표시 영역"
+        },
+        {
+          "name": "c5-addr-form",
+          "text": "id=\"c5Addr\"",
+          "desc": "주소·5종팩트 분석 입력창"
+        },
+        {
+          "name": "include-addr-guard",
+          "text": "src=\"./src/llano_addr_guard.js",
+          "desc": "주소 가드 스크립트 로드"
+        },
+        {
+          "name": "include-report",
+          "text": "src=\"./src/llano_report.js",
+          "desc": "리포트 스크립트 로드"
+        },
+        {
+          "name": "lookup-query",
+          "text": "var url = API_BASE + '/lookup?addr=' + encodeURIComponent(addr)",
+          "desc": "권리분석 /lookup 조회 배선"
+        },
+        {
+          "name": "guard-scopenote",
+          "text": "window.LLANO_ADDR_GUARD.scopeNote",
+          "desc": "가드 scopeNote 안내 사용"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "old-stop-message",
+          "text": "권리분석 중단",
+          "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
+        }
+      ],
+      "bytes": 2125242,
+      "sha256": "4e78a7bbf5f46935ae74e8fac64ce103c00ea38e40e8cda4ae28d0c653d8a4e3"
+    }
+  ]
+}

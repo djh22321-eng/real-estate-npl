@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# ════════════════════════════════════════════════════════════════════════════
+# 🛡️ LLANO 전사 핵심 코어 동결 — git pre-commit 훅 (2026-12-19)
+#   커밋 직전에 scripts/verify_core.py 를 실행합니다.
+#   · 핵심 코어 구문 오류 / 필수 앵커 누락 / 금지 문구 / 무단 변조 시 커밋을 거부합니다.
+#   · 의도된 코어 변경:  ALLOW_CORE_CHANGE=1 git commit ...
+#     (변경 검토 → ALLOW_CORE_CHANGE=1 python3 scripts/verify_core.py --update → 커밋)
+#   설치·복원:  bash scripts/install_hooks.sh   (원본: scripts/hooks/pre-commit)
+# ════════════════════════════════════════════════════════════════════════════
+set -u
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -z "$ROOT" ]; then
+  echo "pre-commit: git 저장소 루트를 찾지 못했습니다" >&2
+  exit 1
+fi
+
+if [ ! -f "$ROOT/scripts/verify_core.py" ]; then
+  echo "❌ pre-commit: $ROOT/scripts/verify_core.py 가 없습니다 — 커밋을 중단합니다." >&2
+  exit 1
+fi
+
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+if [ -z "$PY" ]; then
+  echo "❌ pre-commit: python3 를 찾을 수 없습니다 — 커밋을 중단합니다." >&2
+  exit 1
+fi
+
+if ! "$PY" "$ROOT/scripts/verify_core.py" --hook; then
+  echo "" >&2
+  echo "❌ 커밋 거부 — LLANO 핵심 코어 게이트(verify_core.py) 실패" >&2
+  echo "   · 위 오류를 고친 뒤 다시 커밋하세요." >&2
+  echo "   · 의도된 코어 변경이라면: ALLOW_CORE_CHANGE=1 git commit ..." >&2
+  echo "     (검토 → ALLOW_CORE_CHANGE=1 python3 scripts/verify_core.py --update → 커밋)" >&2
+  exit 1
+fi
+exit 0
