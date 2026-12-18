@@ -3878,3 +3878,111 @@ body[data-theme="dark"] .snd-pill{background:#122c25!important;color:#d6f5e7!imp
   flex:0 0 auto!important;   /* 레일이 flex 열이라 줄어들지 않게 고정 */
 }
 @media (max-width:899px){ .rail .rail-top{height:66px!important} }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-18 대표님 지시 — 「상단 로고 바·메뉴창 상단 실선에 색을 입혀 로고가 선명하게」
+   · 흰 바탕에서는 민트 LLANO·나뭇잎 L 의 대비가 약해 로고가 흐려 보였습니다.
+   · ① 상단 로고 라인(메인·SNS 공통) 과 ② 메뉴 상단 헤더(모바일 서랍 · PC 좌측 레일) 를
+        딥 포레스트 그린 그라데이션(#093B2B → #0E563F) 으로 바꿉니다.
+   · 그 위 요소(로고·☰·⋯·태극기·×)는 밝은 민트/화이트로, 아래 실선은 얇은 골드로 정돈.
+   · 레이아웃·크기·높이(모바일 66 / PC 76)·가운데 정렬·LLANO 'O' 모양은 그대로입니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.topbar,
+body[data-theme] .topbar,
+body[data-theme="meadow"] .topbar,
+body[data-theme="sky"] .topbar,
+body[data-theme="white"] .topbar,
+body[data-theme="bloom"] .topbar,
+body[data-theme="prairie"] .topbar,
+body[data-theme="vivid"] .topbar,
+body[data-theme="dark"] .topbar{
+  background:linear-gradient(135deg,#093b2b 0%,#0c4c37 55%,#0e563f 100%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom:1px solid rgba(245,192,98,.8)!important;
+  box-shadow:0 3px 12px -8px rgba(3,28,20,.85)!important;
+}
+/* 상단 로고 — 딥 그린 위에서는 앰버 부제(밤 전용 로고)가 가장 선명합니다 */
+.topbar .top-brand .tb-banner-light{display:none!important}
+.topbar .top-brand .tb-banner-dark{display:block!important}
+body[data-theme] .topbar .top-brand .tb-banner,
+body[data-theme="dark"] .topbar .top-brand .tb-banner{filter:none!important}
+/* ☰ · ⋯ — 딥 그린 위 반투명 유리 + 민트 테두리 + 흰 아이콘 */
+.topbar .icon-btn.menu-btn,
+.topbar #btnMore.icon-btn,
+body[data-theme] .topbar .icon-btn.menu-btn,
+body[data-theme] .topbar #btnMore.icon-btn,
+body[data-theme="dark"] .topbar .icon-btn.menu-btn,
+body[data-theme="dark"] .topbar #btnMore.icon-btn{
+  color:#eafff6!important;background:rgba(255,255,255,.14)!important;
+  border:1.5px solid rgba(160,240,205,.52)!important;
+  box-shadow:0 1px 3px rgba(2,24,16,.35),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.topbar .icon-btn.menu-btn:hover,
+.topbar #btnMore.icon-btn:hover,
+body[data-theme] .topbar .icon-btn.menu-btn:hover,
+body[data-theme] .topbar #btnMore.icon-btn:hover,
+body[data-theme="dark"] .topbar .icon-btn.menu-btn:hover,
+body[data-theme="dark"] .topbar #btnMore.icon-btn:hover{
+  background:rgba(255,255,255,.26)!important;border-color:#a9f5d2!important;color:#ffffff!important;
+}
+.topbar .icon-btn.menu-btn:active,
+.topbar #btnMore.icon-btn:active,
+body[data-theme] .topbar .icon-btn.menu-btn:active,
+body[data-theme] .topbar #btnMore.icon-btn:active,
+body[data-theme="dark"] .topbar .icon-btn.menu-btn:active,
+body[data-theme="dark"] .topbar #btnMore.icon-btn:active{
+  background:rgba(255,255,255,.34)!important;border-color:#d6fff0!important;color:#ffffff!important;
+}
+/* 🇰🇷 태극기 — 딥 그린 위에서 흰 테두리로 또렷하게 */
+.topbar .top-brand .tb-flag,
+body[data-theme] .topbar .top-brand .tb-flag,
+body[data-theme="dark"] .topbar .top-brand .tb-flag{
+  box-shadow:0 1px 4px rgba(0,0,0,.42),0 0 0 1.5px rgba(255,255,255,.55)!important;
+  filter:saturate(1.08)!important;
+}
+
+/* ── 메뉴(모바일 서랍 · PC 좌측 레일) 맨 위 로고 줄 ───────────────────── */
+.rail .rail-top,
+body[data-rail-theme] .rail .rail-top,
+body[data-rail-theme="white"] .rail .rail-top,
+body[data-rail-theme="meadow"] .rail .rail-top,
+body[data-rail-theme="sky"] .rail .rail-top,
+body[data-rail-theme="bloom"] .rail .rail-top,
+body[data-rail-theme="prairie"] .rail .rail-top,
+body[data-rail-theme="vivid"] .rail .rail-top,
+body[data-rail-theme="dark"] .rail .rail-top,
+body[data-rail-theme="night"] .rail .rail-top{
+  background:linear-gradient(135deg,#093b2b 0%,#0c4c37 55%,#0e563f 100%)!important;
+  border-bottom:1px solid rgba(245,192,98,.8)!important;
+  box-shadow:0 3px 12px -8px rgba(3,28,20,.7)!important;
+}
+/* 나뭇잎 L 엠블럼 — 흰 사각 바탕 대신 딥 그린에 어우러지는 민트 링 */
+.rail .rail-top .brand-mark,
+body[data-rail-theme] .rail .rail-top .brand-mark,
+body[data-rail-theme="white"] .rail .rail-top .brand-mark,
+body[data-rail-theme="meadow"] .rail .rail-top .brand-mark,
+body[data-rail-theme="sky"] .rail .rail-top .brand-mark,
+body[data-rail-theme="bloom"] .rail .rail-top .brand-mark,
+body[data-rail-theme="prairie"] .rail .rail-top .brand-mark,
+body[data-rail-theme="vivid"] .rail .rail-top .brand-mark,
+body[data-rail-theme="dark"] .rail .rail-top .brand-mark,
+body[data-rail-theme="night"] .rail .rail-top .brand-mark{
+  background-color:transparent!important;border-radius:50%!important;
+  box-shadow:0 0 0 1.5px rgba(157,240,203,.6),0 6px 16px -8px rgba(0,0,0,.85)!important;
+}
+/* LLANO 워드마크 — 민트가 딥 그린 위에서 한 단계 밝게 */
+.rail .rail-top .brand .brand-word,
+body[data-rail-theme] .rail .rail-top .brand .brand-word{
+  filter:brightness(1.1) saturate(1.06) drop-shadow(0 1px 2px rgba(2,24,16,.45))!important;
+}
+/* × 닫기 — 딥 그린 위 흰/연민트 유리 버튼 */
+.rail .rail-top .rail-close,
+body[data-rail-theme] .rail .rail-top .rail-close{
+  color:#eafff6!important;background:rgba(255,255,255,.14)!important;
+  border:1.5px solid rgba(160,240,205,.52)!important;
+  box-shadow:0 1px 3px rgba(2,24,16,.35),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.rail .rail-top .rail-close:hover,
+body[data-rail-theme] .rail .rail-top .rail-close:hover{
+  background:rgba(255,255,255,.26)!important;color:#ffffff!important;border-color:#a9f5d2!important;
+}
