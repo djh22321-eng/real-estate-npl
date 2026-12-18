@@ -657,7 +657,10 @@
   }
 
   function buildBar() {
-    var host = document.querySelector('.composer-wrap');
+    /* 2026-12-18 카톡 벤치마킹 — 미니 플레이어를 탭 줄 바로 아래에(모든 탭 공통).
+       평소엔 접힌 🎵 아이콘만 보이고, 누를 때만 이 바가 펼쳐집니다. */
+    var host = document.getElementById('modeTabs') ? document.getElementById('modeTabs').parentNode : document.querySelector('.composer-wrap');
+    if (!host) host = document.querySelector('.chat');
     if (!host) return;
     var bar = el('div', 'mplay-bar');
     bar.id = 'musicBar'; bar.hidden = true;
@@ -673,8 +676,9 @@
       '<button class="mplay-btn" id="mpNext" type="button" aria-label="' + esc(t('다음 곡')) + '">⏭</button>' +
       '<input class="mplay-vol" id="mpVol" type="range" min="0" max="100" step="1" value="' + st.vol + '" aria-label="' + esc(t('음량')) + '">' +
       '<button class="mplay-btn mplay-list" id="mpList" type="button" aria-label="' + esc(t('채널')) + '">☰</button>';
-    var ref = document.getElementById('quickbar');
-    if (ref && ref.parentNode === host) host.insertBefore(bar, ref); else host.insertBefore(bar, host.firstChild);
+    var ref = document.getElementById('modeTabs');
+    if (ref && ref.parentNode === host) host.insertBefore(bar, ref.nextSibling);
+    else host.insertBefore(bar, host.firstChild);
     UI.bar = bar;
     UI.emo = bar.querySelector('#mpEmo');
     UI.title = bar.querySelector('#mpTitle');

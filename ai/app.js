@@ -398,28 +398,89 @@
     return '/ai/logo-llano-one.png?v=20261216tm';
   }
   function renderWelcome() {
-    var w = el('div', 'welcome');
-    /* 2026-12-16 대표님 지시 — 첫 화면 가운데 로고 박스는 뺍니다.
-       상단 바(🌿 L + 라노 (LLANO) · Global Open Talk)에 이미 로고가 있으므로
-       대초원 위에는 한 줄 슬로건만 시원하게 남깁니다. */
-    w.innerHTML = '<p class="hero-slogan">' + t1('하나로 다 통하는 세상, 라노 AI') + '</p>';
+    /* 2026-12-18 — 카톡 벤치마킹 시안 접목:
+       슬로건 알약 → LIVE 통역 띠 → 검색 카드(4×2) → 바로 쓰는 기능 3카드 → 인기 검색 칩 → 27개국 띠.
+       기존 기능(사주·부동산·검색·제작·통화 등)은 그대로 두고 '찾는 방식'만 카톡처럼 정리했습니다. */
+    var w = el('div', 'welcome lk-welcome');
+    var TILE = [
+      { k: 'web',    b: '웹 검색',     svg: '<circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 3.6 5.1 3.6 8.2S14.4 17.9 12 20.2c-2.4-2.3-3.6-5.1-3.6-8.2S9.6 6.1 12 3.8z"/>' },
+      { k: 'image',  b: '이미지',      svg: '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4.2 17.4l4.6-4.2 3.4 3 2.6-2.4 4.8 4.2"/>' },
+      { k: 'video',  b: '영상',        svg: '<rect x="3.4" y="5.4" width="12.6" height="13.2" rx="3"/><path d="M16 11l4.6-2.9v7.8L16 13z"/>' },
+      { k: 'place',  b: '맛집·장소',   svg: '<path d="M12 21c4-4.2 6.4-7.4 6.4-10.2A6.4 6.4 0 0 0 5.6 10.8C5.6 13.6 8 16.8 12 21z"/><circle cx="12" cy="10.4" r="2.3"/>' },
+      { k: 'estate', b: '부동산·시세', svg: '<path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19z"/><path d="M9.4 20.4v-5.2h5.2v5.2"/>' },
+      { k: 'market', b: '최저가',      svg: '<path d="M5.4 8h13.2l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.2a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8"/>' },
+      { k: 'saju',   b: '사주·운세',   alt: 1, svg: '<path d="M12 3.4l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.9l-4.2 2.5 1.1-4.8-3.7-3.2 4.9-.4z"/><path d="M18.6 16.6l.8 1.9 2 .2-1.5 1.3.5 2-1.8-1.1-1.8 1.1.5-2-1.5-1.3 2-.2z"/>' },
+      { k: 'gov',    b: '공공데이터',  svg: '<path d="M3.6 9.4 12 4.4l8.4 5z"/><path d="M5.4 9.4v8.2M9.8 9.4v8.2M14.2 9.4v8.2M18.6 9.4v8.2M3.6 19.4h16.8"/>' }
+    ];
+    var tiles = TILE.map(function (x) {
+      return '<button type="button" class="lk-tile' + (x.alt ? ' alt' : '') + '" data-lk="' + x.k + '"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + x.svg + '</svg></span><b>' + esc(t1(x.b)) + '</b></button>';
+    }).join('');
+    var PC = [['오늘의 사주', '🔮'], ['역삼동 시세', '🏠'], ['성수동 맛집', '🍽️'], ['아이폰 최저가', '🛒'], ['도쿄 항공권', '✈️'], ['오늘 환율', '📈']];
+    var chips = PC.map(function (c) {
+      return '<button type="button" class="lk-chip" data-lkq="' + esc(c[0]) + '"><span class="k">' + c[1] + '</span>' + esc(t1(c[0])) + '</button>';
+    }).join('');
+    w.innerHTML =
+      '<p class="hero-slogan">🌿 ' + esc(t1('하나로 다 통하는 세상, 라노 AI')) + '</p>' +
+      '<div class="lk-live" aria-hidden="true"><span class="pulse"></span><b>LIVE</b> ' + esc(t1('통역')) +
+        ' <span class="lg">KR</span> 안녕하세요 <span class="ar">→</span> <span class="lg">JP</span> こんにちは <span class="ar">→</span> <span class="lg">US</span> Hello</div>' +
+      '<div class="lk-searchcard">' +
+        '<form class="lk-field" id="lkSearchForm" autocomplete="off">' +
+          '<svg class="mg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>' +
+          '<input id="lkSearchInput" type="search" enterkeyhint="search" placeholder="' + esc(t1('웹 · 이미지 · 맛집 · 시세 · 최저가 검색')) + '" aria-label="' + esc(t1('AI 통합 검색')) + '">' +
+          '<button type="button" class="lk-mic" id="lkSearchMic" aria-label="' + esc(t1('음성으로 말하기')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v4"/></svg></button>' +
+        '</form>' +
+        '<div class="lk-grid4">' + tiles + '</div>' +
+      '</div>' +
+      '<div class="lk-secttl"><span class="t"><span class="dot"></span>' + esc(t1('바로 쓰는 기능')) + '</span></div>' +
+      '<div class="lk-frow">' +
+        '<button type="button" class="lk-fcard" data-lk="interp"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 6.2h8.2M7.5 4.2v2M9.6 6.2c-.5 3.4-2.6 5.8-5.6 7.2M4.6 9.4c1.2 2.2 3 3.6 5.2 4.4"/><path d="M12.6 19.8l3.4-8.6 3.4 8.6M13.9 17h4.2"/></svg></span><b>' + esc(t1('동시통역')) + '</b><i>' + esc(t1('27개국 실시간')) + '</i></button>' +
+        '<button type="button" class="lk-fcard" data-lk="call"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="6.4" width="12.4" height="11.2" rx="3.2"/><path d="M15.6 11.4l4.4-2.8v7.2l-4.4-2.8z"/></svg></span><b>' + esc(t1('화상회의')) + '</b><i>' + esc(t1('설치 없이 1초')) + '</i></button>' +
+        '<button type="button" class="lk-fcard" data-lk="make"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 3.8l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/><path d="M6.4 12.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M14.4 14.4 20 20M13.2 15.6l6.2 6.2" stroke-linecap="round"/></svg></span><b>' + esc(t1('원클릭 제작')) + '</b><i>' + esc(t1('이미지·영상·노래')) + '</i></button>' +
+      '</div>' +
+      '<div class="lk-chips">' + chips + '</div>' +
+      '<div class="lk-world"><div class="wl">🌏 ' + esc(t1('27개국 동시통역 · 광고 없음')) + '</div><div class="wc">' +
+        '<span class="on">KR</span><span>JP</span><span>US</span><span>VN</span><span>TH</span><span>ID</span><span>PH</span><span>MN</span>' +
+      '</div></div>' +
+      '<p class="hero-note">' + esc(t1('라노 AI는 계산값(사주 엔진·실거래·공시지가)만 근거로 답합니다. 수치는 서버 계산값이며 참고용입니다.')) + '</p>';
     threadEl.appendChild(w);
 
-    var grid = el('div', 'hero-grid slim');
-    [
-      { t: 'saju', e: '🔮', b: '사주·오늘운' },
-      { t: 'estate', e: '🏠', b: '부동산 진단' },
-      { t: 'make', e: '✨', b: '무엇이든 제작' }
-    ].forEach(function (x) {
-      var b = el('button', 'hero-slim', '<span>' + x.e + '</span><b>' + t1(x.b) + '</b>');
-      b.title = t1(x.b);
-      b.addEventListener('click', function () { toolStart(x.t); });
-      grid.appendChild(b);
+    function lkAct(k) {
+      try {
+        if (k === 'web') { inputEl.value = '일목요연하게 찾아 줘: '; inputEl.focus(); autoGrow(); toast(t1('무엇이든 물어보시면 실시간 검색해 정리해 드려요')); return; }
+        if (k === 'image') { openImageSheet(''); return; }
+        if (k === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.focus(); autoGrow(); return; }
+        if (k === 'place') { var gb = document.querySelector('#moreMenu [data-act="geo"]'); if (gb) gb.click(); return; }
+        if (k === 'estate') { toolStart('estate'); return; }
+        if (k === 'market') { inputEl.value = '최저가 찾아 줘: '; inputEl.focus(); autoGrow(); return; }
+        if (k === 'saju') { toolStart('saju'); return; }
+        if (k === 'gov') { toolStart('gov'); return; }
+        if (k === 'make') { toolStart('make'); return; }
+        if (k === 'call') { var cb = document.querySelector('#modeTabs [data-mode="call"]'); if (cb) cb.click(); return; }
+        if (k === 'interp') {
+          var sb = document.querySelector('#modeTabs [data-mode="sns"]');
+          if (sb) sb.click();
+          setTimeout(function () { var qo = document.querySelector('#snsQGrid [data-sq="open"]'); if (qo) qo.click(); }, 260);
+          return;
+        }
+      } catch (eLkA) { }
+    }
+    w.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var b = t && t.closest ? t.closest('[data-lk]') : null;
+      if (b) { lkAct(b.getAttribute('data-lk')); return; }
+      var q = t && t.closest ? t.closest('[data-lkq]') : null;
+      if (q) { send(q.getAttribute('data-lkq')); return; }
     });
-    threadEl.appendChild(grid);
-
-    var note = el('p', 'hero-note', t1('라노 AI는 계산값(사주 엔진·실거래·공시지가)만 근거로 답합니다. 수치는 서버 계산값이며 참고용입니다.'));
-    threadEl.appendChild(note);
+    var f = w.querySelector('#lkSearchForm');
+    if (f) f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var inp = w.querySelector('#lkSearchInput');
+      var q = String((inp && inp.value) || '').trim();
+      if (!q) { try { inputEl.focus(); } catch (e1) { } return; }
+      send(q);
+    });
+    var mic = w.querySelector('#lkSearchMic');
+    if (mic) mic.addEventListener('click', function () { var mb = document.querySelector('#btnMic'); if (mb) mb.click(); });
   }
 
   /* ── 말풍선 만들기 ────────────────────────────────────── */
@@ -2710,11 +2771,10 @@
   renderThread();
   if (S.thread.length && !S.chapters.length) saveCurrentChapter();
   else renderChapters();
-  /* 첫 방문 팝업은 «이름도 없고·기록도 없고·한 번도 안 본» 기기에서만 한 번 */
-  if (!S.profile.nick && !aiWelcomed() && !aiHasHistory()) setTimeout(function () {
-    try { if ($('#sheetProfile') && !$('#sheetProfile').hidden) return; } catch (eW0) { }
-    openProfile(true);
-  }, 500);
+  /* 2026-12-18 대표님 확정 — 첫 방문자 자동 팝업('내 정보' 시트) 끄기.
+     앱을 열면 바로 메인 화면이 시원하게 보입니다. 내 정보는 필요할 때만
+     프로필 아이콘(우측 상단 · 서랍 [내 정보])으로 직접 엽니다. */
+  document.body.classList.add('lk-nopop');
   autoGrow();
 
   /* 앱 바로가기 (?q=saju|estate|search) */
@@ -3025,6 +3085,12 @@
       }
       if ($('#crCreditNote') && crN > 0) $('#crCreditNote').textContent = crTr('바로 쓸 수 있는 이용권이 ') + crN + crTr('매 있습니다.');
       if ($('#crRailMini')) $('#crRailMini').textContent = un ? '∞' : String(cr);
+      /* 2026-12-18 — 서랍 크레딧 카드에도 같은 실제 지갑 값(가짜 숫자 없음) */
+      if ($('#railWalletCredit')) $('#railWalletCredit').textContent = un ? '∞' : String(cr);
+      if ($('#railWalletNote')) {
+        var leftAi = Math.max(0, limAi - useAi);
+        $('#railWalletNote').textContent = un ? crTr('무제한 토탈 패스 · 횟수 제한 없음') : (crTr('오늘 AI ') + leftAi + crTr('회 남음 · 이용권 ') + cr + crTr('매'));
+      }
       var chip = $('#btnCreditTop'), tx = $('#crChipTx');
       if (chip && tx) {
         chip.classList.toggle('pass', un);
@@ -5248,8 +5314,8 @@
     }
     /* 스마트폰 기본 통화 기록처럼 — ↗ 발신(초록) · ↙ 수신(청록) · ✕ 부재중/거절(빨강) */
     function callLogDirInfo(r) {
-      if (r.status === 'missed') return { cls: 'miss', txt: '✕ ' + t1('부재중') };
-      if (r.status === 'rejected') return { cls: 'miss', txt: '✕ ' + t1('거절') };
+      /* 2026-12-18 — 부재중·거절은 '미연결'로 통일(에이닷 전화 최근기록 참고) */
+      if (r.status === 'missed' || r.status === 'rejected') return { cls: 'miss', txt: '✕ ' + t1('미연결') };
       return r.dir === 'in' ? { cls: 'in', txt: '↙ ' + t1('수신') } : { cls: 'out', txt: '↗ ' + t1('발신') };
     }
     function callLogWhen(at) {
@@ -5307,78 +5373,171 @@
         else startVoiceCall('dm-' + mem.id, mem.name, mem.phone || '');
       } catch (e) { try { callLogTel(r.name, '', r.phone); } catch (e2) { } }
     }
-    function paintCallLog() {
-      var box = $('#snsCallLogList');
-      var cnt = $('#clCount');
-      if (cnt) cnt.textContent = CALLLOG.length ? t1('최근 {n}건', { n: CALLLOG.length }) : '';
-      if (!box) return;
-      box.innerHTML = '';
-      if (!CALLLOG.length) {
-        box.appendChild(el('div', 'cl-empty', '<b>' + esc(t1('아직 통화 기록이 없습니다')) + '</b><br>' + esc(t1('📞 음성 · 📹 화상 · 📱 일반전화 발신이 여기에 저절로 쌓입니다'))));
-        return;
-      }
+    /* ══════════════════════════════════════════════════════════════════
+       2026-12-18 카톡 벤치마킹(에이닷 전화 최근기록 참고) — 통화 기록 화면
+         · 상단 필터 : 전체 | 미연결 전화(미연결·거절만 모아 보기)
+         · 날짜 구분선 : 오늘 12. 18. 금요일
+         · 행 : 방향 아이콘(↗ 발신 · ↙ 수신 · ✕ 미연결 빨강) + 이름 + 상태 + 시간(오전 11:37)
+                + 오른쪽 초록 원형 통화 버튼(바로 걸기)
+         · 검색 : 통화기록 + 연락처(친구)까지 이름·번호로 찾기
+         · 길게 누르기 선택 삭제 등 기존 동작은 그대로 유지합니다.
+       ══════════════════════════════════════════════════════════════════ */
+    var CL_FILTER = 'all', CL_Q = '';
+    function callLogDayKey(at) {
+      var d = new Date(Number(at) || Date.now());
+      return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    }
+    function callLogDayLabel(at) {
+      var d = new Date(Number(at) || Date.now()), now = new Date();
+      var wk = [t1('일'), t1('월'), t1('화'), t1('수'), t1('목'), t1('금'), t1('토')][d.getDay()];
+      var md = (d.getMonth() + 1) + '. ' + d.getDate() + '. ' + wk + t1('요일');
+      var same = function (a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); };
+      if (same(d, now)) return t1('오늘') + ' ' + md;
+      var y = new Date(now.getTime() - 86400000);
+      if (same(d, y)) return t1('어제') + ' ' + md;
+      if (d.getFullYear() === now.getFullYear()) return md;
+      return d.getFullYear() + '. ' + md;
+    }
+    function callLogTime12(at) {
+      var d = new Date(Number(at) || Date.now());
+      var h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+      var ap = h < 12 ? t1('오전') : t1('오후');
+      var hh = h % 12; if (hh === 0) hh = 12;
+      return ap + ' ' + hh + ':' + m;
+    }
+    function clDirSvg(r) {
+      if (callLogIsMiss(r)) return '<svg viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>';
+      if (r.dir === 'in') return '<svg viewBox="0 0 24 24"><path d="M17 7 7 17M15.5 17H7V8.5"/></svg>';
+      return '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>';
+    }
+    var CL_CALL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 3.6h2.2l1.6 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4C9.6 17.4 6 13.8 4 7.2a2.4 2.4 0 0 1 2.4-3.6z"/></svg>';
+    function clRowNode(r) {
+      var rid = String(r.id);
+      var picked = CL_SEL.on && !!CL_SEL.ids[rid];
+      var miss = callLogIsMiss(r);
+      var row = el('div', 'cl-row' + (miss ? ' missed' : '') + (CL_SEL.on ? ' sel' : '') + (picked ? ' picked' : ''));
+      if (CL_SEL.on) row.appendChild(el('span', 'fl-check' + (picked ? ' on' : ''), picked ? '✓' : ''));
+      var ic = el('span', 'cl-ic' + (r.kind === 'tel' ? ' tel' : (r.kind === 'video' ? ' video' : '')) + (miss ? ' missed' : ''), clDirSvg(r));
+      ic.setAttribute('aria-hidden', 'true');
+      var main = el('button', 'cl-main');
+      main.type = 'button'; main.title = t1('눌러서 다시 걸기');
+      var phText = r.phone ? callLogFmtPhone(r.phone) : (r.phoneText || '');
+      var txt = el('span', 'cl-txt');
+      var dInfo = callLogDirInfo(r);
+      var kCls = r.kind === 'video' ? 'kc-video' : (r.kind === 'tel' ? 'kc-tel' : 'kc-voice');
+      txt.innerHTML = '<b>' + esc(r.name || phText || t1('알 수 없는 번호')) + '</b>' +
+        '<span class="cl-sub"><span class="cl-when">' + esc(callLogTime12(r.at)) + '</span>' +
+        '<span class="st ' + dInfo.cls + '">' + esc(dInfo.txt) + '</span>' +
+        '<span class="kd ' + kCls + '" title="' + esc(callLogKindLabel(r)) + '">' + esc(callLogKindIcon(r)) + '</span>' +
+        (phText ? '<span class="ph">' + esc(phText) + '</span>' : '') +
+        (Number(r.dur) > 0 ? '<span class="cl-dur">' + esc(callLogDur(r.dur)) + '</span>' : '') + '</span>';
+      main.appendChild(ic); main.appendChild(txt);
       if (CL_SEL.on) {
-        Object.keys(CL_SEL.ids).forEach(function (k) {
-          if (!CALLLOG.some(function (r) { return String(r.id) === k; })) delete CL_SEL.ids[k];
-        });
+        main.addEventListener('click', function (ev) { ev.stopPropagation(); clSelToggle(rid); });
+      } else {
+        main.addEventListener('click', function () { if (lpBlockedAny()) return; callLogRedial(r); });
       }
-      CALLLOG.forEach(function (r) {
-        var rid = String(r.id);
-        var picked = CL_SEL.on && !!CL_SEL.ids[rid];
-        var row = el('div', 'cl-row' + (CL_SEL.on ? ' sel' : '') + (picked ? ' picked' : ''));
-        if (CL_SEL.on) row.appendChild(el('span', 'fl-check' + (picked ? ' on' : ''), picked ? '✓' : ''));
-        var main = el('button', 'cl-main');
-        main.type = 'button'; main.title = t1('눌러서 다시 걸기');
-        var ic = el('span', 'cl-ic' + (r.kind === 'tel' ? ' tel' : '') + (callLogIsMiss(r) ? ' missed' : ''));
-        ic.textContent = callLogKindIcon(r);
-        var phText = r.phone ? callLogFmtPhone(r.phone) : (r.phoneText || '');
-        var txt = el('span', 'cl-txt');
-        var dInfo = callLogDirInfo(r);
-        /* 2026-12-16 — 클래스 이름 충돌 방지: .voice 는 화면 전체 시트(sheet)라 'kc-*' 로 씁니다 */
-        var kCls = r.kind === 'video' ? 'kc-video' : (r.kind === 'tel' ? 'kc-tel' : 'kc-voice');
-        txt.innerHTML = '<b>' + esc(r.name || phText || t1('알 수 없는 번호')) + '</b>' +
-          '<span class="cl-sub"><span class="st ' + dInfo.cls + '">' + esc(dInfo.txt) + '</span>' +
-          '<span class="kd ' + kCls + '">' + esc(callLogKindIcon(r) + ' ' + callLogKindLabel(r)) + '</span>' +
-          (phText ? '<span class="ph">' + esc(phText) + '</span>' : '') + '</span>';
-        main.appendChild(ic); main.appendChild(txt);
-        if (CL_SEL.on) {
-          main.addEventListener('click', function (ev) { ev.stopPropagation(); clSelToggle(rid); });
-        } else {
-          main.addEventListener('click', function () { if (lpBlockedAny()) return; callLogRedial(r); });
-        }
-        var meta = el('span', 'cl-meta');
-        meta.innerHTML = '<span>' + esc(callLogWhen(r.at)) + '</span>' + (Number(r.dur) > 0 ? '<i>' + esc(callLogDur(r.dur)) + '</i>' : '');
-        row.appendChild(main); row.appendChild(meta);
-        /* 📞 2026-12-17 (#77402) — 통화 기록 줄에서도 전화기 버튼 하나로 일반전화 바로 */
-        if (!CL_SEL.on && r.phone) {
-          var telB = el('button', 'cl-tel', '📞');
-          telB.type = 'button';
-          telB.title = (r.name || '') + ' · ' + t1('일반전화 바로 걸기');
-          telB.setAttribute('aria-label', t1('일반전화 바로 걸기'));
-          telB.addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            if (lpBlockedAny()) return;
-            var phT = String(r.phone || '').replace(/[^0-9]/g, '');
-            if (!phT) { toast(t1('번호가 없습니다')); return; }
-            try { telDial(r.name || '', r.phoneText || callLogFmtPhone(r.phone) || phT, phT); } catch (eT) { try { location.href = 'tel:' + phT; } catch (eT2) { } }
-          });
-          row.appendChild(telB);
-        }
+      row.appendChild(main);
+      if (!CL_SEL.on) {
+        var cb = el('button', 'cl-call', CL_CALL_SVG);
+        cb.type = 'button';
+        cb.title = (r.name || '') + ' · ' + t1('바로 걸기');
+        cb.setAttribute('aria-label', t1('바로 걸기'));
+        cb.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (lpBlockedAny()) return;
+          if (r.phone) { try { callLogRedial(r); return; } catch (eR) { } }
+          var phT = String(r.phone || '').replace(/[^0-9]/g, '');
+          if (!phT) { toast(t1('번호가 없습니다')); return; }
+          try { telDial(r.name || '', r.phoneText || callLogFmtPhone(r.phone) || phT, phT); } catch (eT) { try { location.href = 'tel:' + phT; } catch (eT2) { } }
+        });
+        row.appendChild(cb);
         var mem = callLogMember(r);
-        if (mem && !CL_SEL.on) {
+        if (mem) {
           var talk = el('button', 'cl-talk', '💬');
           talk.type = 'button'; talk.title = t1('대화방 열기');
           talk.addEventListener('click', function (ev) { ev.stopPropagation(); try { switchMode('sns'); openMemberDm(mem, true); } catch (e) { } });
           row.appendChild(talk);
         }
-        if (CL_SEL.on) {
-          row.setAttribute('role', 'checkbox');
-          row.setAttribute('aria-checked', picked ? 'true' : 'false');
-          row.addEventListener('click', function () { clSelToggle(rid); });
+      }
+      if (CL_SEL.on) {
+        row.setAttribute('role', 'checkbox');
+        row.setAttribute('aria-checked', picked ? 'true' : 'false');
+        row.addEventListener('click', function () { clSelToggle(rid); });
+      }
+      attachSelLongPress(row, function () { if (!CL_SEL.on) clSelEnter(rid); });
+      return row;
+    }
+    function clContactRow(m) {
+      var row = el('div', 'cl-row cl-contact');
+      var ic = el('span', 'cl-ic', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 19.6c.7-3.4 3.4-5 7.4-5s6.7 1.6 7.4 5"/></svg>');
+      ic.setAttribute('aria-hidden', 'true');
+      var main = el('button', 'cl-main');
+      main.type = 'button'; main.title = t1('바로 걸기');
+      var txt = el('span', 'cl-txt');
+      var ph = '';
+      try { ph = (typeof snsMemberPhone === 'function') ? snsMemberPhone(m) : (m.phone || ''); } catch (eP) { ph = m.phone || ''; }
+      var phShow = ph; try { phShow = callLogFmtPhone(ph) || ph; } catch (ePh) { }
+      txt.innerHTML = '<b>' + esc(m.name || '') + '</b><span class="cl-sub"><span class="st in">' + esc(t1('연락처')) + '</span>' + (phShow ? '<span class="ph">' + esc(phShow) + '</span>' : '') + '</span>';
+      main.appendChild(ic); main.appendChild(txt);
+      main.addEventListener('click', function () { if (lpBlockedAny()) return; try { snsCallNow(m); } catch (e) { } });
+      var cb = el('button', 'cl-call', CL_CALL_SVG);
+      cb.type = 'button'; cb.title = (m.name || '') + ' · ' + t1('바로 걸기'); cb.setAttribute('aria-label', t1('바로 걸기'));
+      cb.addEventListener('click', function (ev) { ev.stopPropagation(); if (lpBlockedAny()) return; try { snsCallNow(m); } catch (e2) { } });
+      row.appendChild(main); row.appendChild(cb);
+      return row;
+    }
+    function paintCallLog() {
+      var box = $('#snsCallLogList');
+      var cnt = $('#clCount');
+      if (!box) return;
+      var q = String(CL_Q || '').trim().toLowerCase();
+      var qd = q.replace(/[^0-9]/g, '');
+      var rows = CALLLOG.filter(function (r) {
+        if (CL_FILTER === 'missed' && !callLogIsMiss(r)) return false;
+        if (q) {
+          var hay = (String(r.name || '') + ' ' + String(r.phone || '') + ' ' + String(r.phoneText || '')).toLowerCase();
+          if (hay.indexOf(q) < 0 && (!qd || String(r.phone || '').indexOf(qd) < 0)) return false;
         }
-        attachSelLongPress(row, function () { if (!CL_SEL.on) clSelEnter(rid); });
-        box.appendChild(row);
+        return true;
       });
+      if (cnt) cnt.textContent = CALLLOG.length ? (CL_FILTER === 'missed' ? t1('미연결 {n}건', { n: rows.length }) : t1('최근 {n}건', { n: CALLLOG.length })) : '';
+      box.innerHTML = '';
+      if (CL_SEL.on) {
+        Object.keys(CL_SEL.ids).forEach(function (k) {
+          if (!CALLLOG.some(function (r) { return String(r.id) === k; })) delete CL_SEL.ids[k];
+        });
+      }
+      if (!CALLLOG.length) {
+        box.appendChild(el('div', 'cl-empty', '<b>' + esc(t1('아직 통화 기록이 없습니다')) + '</b>' + esc(t1('📞 음성 · 📹 화상 · 📱 일반전화 발신이 여기에 저절로 쌓입니다'))));
+        clSelSyncBar();
+        return;
+      }
+      if (!rows.length) {
+        box.appendChild(el('div', 'cl-empty', '<b>' + esc(CL_FILTER === 'missed' ? t1('미연결 전화가 없습니다') : t1('검색 결과가 없습니다')) + '</b>' + esc(CL_FILTER === 'missed' ? t1('연결된 통화만 있습니다.') : t1('다른 이름이나 번호로 찾아보세요.'))));
+      } else {
+        var lastDay = '';
+        rows.forEach(function (r) {
+          var dk = callLogDayKey(r.at);
+          if (dk !== lastDay) { lastDay = dk; box.appendChild(el('div', 'cl-day', esc(callLogDayLabel(r.at)))); }
+          box.appendChild(clRowNode(r));
+        });
+      }
+      /* 검색어가 있으면 연락처(친구)에서도 찾아 보여 줍니다 */
+      if (q) {
+        var mems = (typeof snsMembers !== 'undefined' && snsMembers ? snsMembers : []).filter(function (m) {
+          if (!m) return false;
+          if (ACCT && ACCT.id && String(m.id) === String(ACCT.id)) return false;
+          var nm = String(m.name || '').toLowerCase(), ph = String(m.phone || '').replace(/[^0-9]/g, '');
+          if (nm.indexOf(q) >= 0) return true;
+          if (qd && ph.indexOf(qd) >= 0) return true;
+          return false;
+        }).slice(0, 12);
+        if (mems.length) {
+          box.appendChild(el('div', 'cl-day', esc(t1('연락처'))));
+          mems.forEach(function (m) { box.appendChild(clContactRow(m)); });
+        }
+      }
       clSelSyncBar();
     }
     try { window.LLANO_CALL_LOG = { tel: callLogTel, add: callLogAdd, list: function () { return CALLLOG; } }; } catch (eCLX) { }
@@ -7128,6 +7287,31 @@
        ══════════════════════════════════════════════════════════════════════ */
     var SNS_TAB_LS = 'llano.sns.tab.v1';
     var snsTabCur = 'friends';
+    /* 2026-12-18 카톡 벤치마킹 — 주제 알약(전체 · 오픈톡 · 사주·운세 · 자유 소통) + 검색어 */
+    var lkPill = 'all', lkRoomsQ = '';
+    var LK_PUBLIC_IDS = { global: 1, daily: 1, saju: 1 };   /* 누구나 들어오는 공개방(오픈톡) */
+    function lkSyncQGrid(name) {
+      var qg = document.getElementById('snsQGrid'); if (!qg) return;
+      var act = (name === 'friends' || name === 'rooms' || name === 'calllog') ? name : '';
+      Array.prototype.forEach.call(qg.querySelectorAll('[data-sq]'), function (x) {
+        x.classList.toggle('on', !!act && x.getAttribute('data-sq') === act);
+      });
+    }
+    function lkRoomList() {
+      var q = String(lkRoomsQ || '').trim().toLowerCase();
+      return snsRooms.filter(function (r) {
+        if (!r) return false;
+        if (lkPill === 'open' && !LK_PUBLIC_IDS[String(r.id)]) return false;
+        if (lkPill === 'saju' && String(r.id) !== 'saju') return false;
+        if (lkPill === 'daily' && String(r.id) !== 'daily') return false;
+        if (q) {
+          var lastM = (r.msgs && r.msgs.length) ? r.msgs[r.msgs.length - 1] : null;
+          var hay = (String(r.title || '') + ' ' + String(r.sub || '') + ' ' + String(lastM ? (lastM.text || '') : '')).toLowerCase();
+          if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+      });
+    }
     try { var stv = localStorage.getItem(SNS_TAB_LS); if (stv === 'rooms' || stv === 'friends' || stv === 'calllog') snsTabCur = stv; } catch (e) { }
     var snsChatOpen = !!snsDeepRoom;
     function snsSyncPanes() {
@@ -7143,6 +7327,7 @@
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       var v = $('#snsView'); if (v) v.classList.toggle('sns-chatting', name === 'chat');
+      try { lkSyncQGrid(name); } catch (eQG) { }
     }
     function snsShowTab(tab) {
       if (snsSelMode) { try { snsSelExit(); } catch (eSel0) { } }
@@ -7512,6 +7697,10 @@
           if (!snsRooms.some(function (r) { return String(r.id) === k; })) delete RM_SEL.ids[k];
         });
       }
+      /* 2026-12-18 — 주제 알약 · 검색어로 거른 목록 */
+      var lkPubN = snsRooms.filter(function (r) { return r && LK_PUBLIC_IDS[String(r.id)]; }).length;
+      if ($('#snsPillOpenN')) $('#snsPillOpenN').textContent = String(lkPubN);
+      var lkList = lkRoomList();
       if (!snsRooms.length) {
         var emR = el('div', 'fl-empty');
         emR.innerHTML = '<div class="fl-empty-ic" aria-hidden="true">💬</div>' +
@@ -7520,7 +7709,16 @@
         listEl.appendChild(emR);
         return;
       }
-      snsRooms.forEach(function (r) {
+      if (!lkList.length) {
+        var emQ = el('div', 'fl-empty');
+        emQ.innerHTML = '<div class="fl-empty-ic" aria-hidden="true">🔍</div>' +
+          '<b>' + esc(t1('조건에 맞는 대화방이 없습니다')) + '</b>' +
+          '<span>' + esc(t1('다른 주제를 고르거나 검색어를 지워 보세요.')) + '</span>';
+        listEl.appendChild(emQ);
+        rmSelSyncBar();
+        return;
+      }
+      lkList.forEach(function (r) {
         var msgs = r.msgs || [];
         var last = msgs.length ? msgs[msgs.length - 1] : null;
         var prev = last ? ((last.me ? t1('나') + ': ' : '') + String(last.text || (last.img ? t1('📷 사진') : ''))) : t1(r.sub || '');
@@ -10039,6 +10237,63 @@
     $$('#snsSubtabs button[data-snstab]').forEach(function (b) {
       b.addEventListener('click', function () { snsShowTab(b.getAttribute('data-snstab')); });
     });
+    /* ══ 2026-12-18 카톡 벤치마킹 — SNS 상단 검색 · 4×2 바로가기 · 주제 알약 · 통화기록 필터 ══ */
+    (function lkSnsWire() {
+      var qg = $('#snsQGrid');
+      if (qg) qg.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-sq]') : null;
+        if (!b) return;
+        var k = b.getAttribute('data-sq');
+        Array.prototype.forEach.call(qg.querySelectorAll('[data-sq]'), function (x) { x.classList.toggle('on', x === b); });
+        try {
+          if (k === 'friends') snsShowTab('friends');
+          else if (k === 'rooms') snsShowTab('rooms');
+          else if (k === 'open') snsOpenChat('global', false);
+          else if (k === 'calllog') snsShowTab('calllog');
+          else if (k === 'video') { var cb = document.querySelector('#modeTabs [data-mode="call"]'); if (cb) cb.click(); }
+          else if (k === 'dial') dialPadOpen();
+          else if (k === 'add') openPhoneSheet('friend');
+          else if (k === 'music') { var mb = document.getElementById('btnMusicFold'); if (mb) mb.click(); }
+        } catch (e) { }
+      });
+      var topS = $('#snsTopSearch');
+      if (topS) topS.addEventListener('input', function () {
+        var q = String(topS.value || '');
+        lkRoomsQ = q; CL_Q = q;
+        var cl = $('#clSearch'); if (cl && cl.value !== q) cl.value = q;
+        var fs = $('#snsFriendSearch'); if (fs && fs.value !== q) { fs.value = q; try { renderFriendList(); } catch (e1) { } }
+        try { paintCallLog(); } catch (e2) { }
+        try { snsPaintRooms(); } catch (e3) { }
+        try { if (snsTabCur === 'rooms') { var f1 = qg; } } catch (e3b) { }
+      });
+      var topMic = $('#snsTopMic');
+      if (topMic) topMic.addEventListener('click', function () {
+        var inp = $('#snsTopSearch');
+        if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input')); try { inp.focus(); } catch (e) { } }
+      });
+      var pills = $('#snsPills');
+      if (pills) pills.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-pill]') : null;
+        if (!b) return;
+        lkPill = b.getAttribute('data-pill') || 'all';
+        Array.prototype.forEach.call(pills.querySelectorAll('[data-pill]'), function (x) {
+          var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        try { snsPaintRooms(); } catch (e4) { }
+      });
+      var clf = $('#clFilter');
+      if (clf) clf.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-clf]') : null;
+        if (!b) return;
+        CL_FILTER = b.getAttribute('data-clf') === 'missed' ? 'missed' : 'all';
+        Array.prototype.forEach.call(clf.querySelectorAll('[data-clf]'), function (x) {
+          var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        try { paintCallLog(); } catch (e5) { }
+      });
+      var cls = $('#clSearch');
+      if (cls) cls.addEventListener('input', function () { CL_Q = String(cls.value || ''); try { paintCallLog(); } catch (e6) { } });
+    })();
     /* 2026-12-17 (#77300) — 상단은 아이콘 기호만: [🔍] 찾기 토글 · [👤+] 친구 추가 */
     var snsFindOpen = false;
     function snsFindApply() {
@@ -10660,4 +10915,91 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-12-18 카톡 벤치마킹 — 상단 우측 3아이콘 · 접이식 🎵 · 서랍 크레딧 카드 · 서랍 검색
+   · 기존 흐름(탭 전환 · 친구추가 시트 · 크레딧 지갑 · 음악 플레이어)은 그대로 눌러서 씁니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function lkChrome() {
+  'use strict';
+  function q(s) { return document.querySelector(s); }
+  function clickTab(mode) { var b = q('#modeTabs [data-mode="' + mode + '"]'); if (b) { b.click(); return true; } return false; }
+
+  function bind() {
+    /* ① 우측 상단 3아이콘 — 검색 · 친구추가 · 더보기(기존) */
+    var sBtn = q('#btnTopSearch');
+    if (sBtn && !sBtn.__lk) {
+      sBtn.__lk = 1;
+      sBtn.addEventListener('click', function () {
+        clickTab('ai');
+        setTimeout(function () { try { var i = q('#input'); if (i) i.focus(); } catch (e) { } }, 60);
+        try { var th = q('#thread'); if (th) th.scrollTop = 0; } catch (e2) { }
+      });
+    }
+    var aBtn = q('#btnTopAddFr');
+    if (aBtn && !aBtn.__lk) {
+      aBtn.__lk = 1;
+      aBtn.addEventListener('click', function () { var b = q('#snsAddFriendBtn'); if (b) b.click(); });
+    }
+
+    /* ② 접이식 🎵 — 평소엔 아이콘만, 누를 때만 미니 플레이어가 펼쳐집니다 */
+    var mBtn = q('#btnMusicFold');
+    if (mBtn && !mBtn.__lk) {
+      mBtn.__lk = 1;
+      mBtn.addEventListener('click', function () {
+        var open = !document.body.classList.contains('lk-music-open');
+        document.body.classList.toggle('lk-music-open', open);
+        mBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        mBtn.classList.toggle('on', open);
+        var M = window.LLANO_MUSIC;
+        if (open && M) {
+          try {
+            if (!M.channel || !M.channel()) M.play('steppe');
+            else if (!M.playing || !M.playing()) M.toggle();
+          } catch (e) { }
+        }
+      });
+    }
+    setInterval(function () {
+      var mm = q('#btnMusicFold'), M = window.LLANO_MUSIC;
+      if (!mm || !M) return;
+      var on = false; try { on = M.playing(); } catch (e) { }
+      mm.classList.toggle('on', on || document.body.classList.contains('lk-music-open'));
+    }, 1200);
+
+    /* ③ 서랍 크레딧 지갑 카드 → 크레딧 지갑 열기(기존 버튼 눌러서) */
+    var wBtn = q('#railWallet');
+    if (wBtn && !wBtn.__lk) {
+      wBtn.__lk = 1;
+      var goW = function () { var b = q('#btnCredit'); if (b) b.click(); };
+      wBtn.addEventListener('click', goW);
+      wBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goW(); } });
+    }
+
+    /* ④ 서랍 검색 — 툴·기능을 바로 찾습니다 */
+    var rs = q('#railSearch');
+    if (rs && !rs.__lk) {
+      rs.__lk = 1;
+      var rail = q('#rail');
+      if (rail) Array.prototype.forEach.call(rail.querySelectorAll('.tool, .rail-link, .rail-biz button, .rail-mid .rail-link'), function (it) { it.setAttribute('data-rk', '1'); });
+      rs.addEventListener('input', function () {
+        var v = String(rs.value || '').trim().toLowerCase();
+        var rl = q('#rail'); if (!rl) return;
+        Array.prototype.forEach.call(rl.querySelectorAll('.rail-sec'), function (sec) {
+          var items = sec.querySelectorAll('[data-rk]');
+          var hit = 0;
+          Array.prototype.forEach.call(items, function (it) {
+            var hay = (it.textContent + ' ' + (it.getAttribute('title') || '') + ' ' + (it.getAttribute('data-tool') || '')).toLowerCase();
+            var ok = !v || hay.indexOf(v) >= 0;
+            it.classList.toggle('rk-hide', !ok);
+            if (ok) hit++;
+          });
+          sec.classList.toggle('rk-hide', !!v && hit === 0);
+        });
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
 })();

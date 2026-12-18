@@ -32,7 +32,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261218h1">
+<link rel="stylesheet" href="/ai/app.css?v=20261218kk1">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=4">
 </head>
@@ -62,44 +62,64 @@
       </div>
     </div>
 
-    <!-- 2026-12-17 (#77338 · #77349) — 상단 헤더는 ☰ + 로고만. 전화·화상·음악·부가 메뉴는 이 서랍 맨 위 빠른 메뉴에서 -->
-    <div class="rail-quick" id="railQuick" aria-label="빠른 메뉴">
-      <button type="button" class="rail-link" id="btnDialPad" title="☎ 번호 직접 눌러 전화 걸기"><span>☎</span> 번호 직접</button>
-      <button type="button" class="rail-link" id="btnTopVoice2" title="📞 전화 걸기 — 1:1 전화 · 모임방"><span>📞</span> 전화</button>
-      <button type="button" class="rail-link" id="btnTopCall2" title="📹 화상 통화 · 모임방"><span>📹</span> 화상·모임방</button>
-      <button type="button" class="rail-link" id="btnMusicRail" title="🎵 음악 플레이어"><span>🎵</span> 음악</button>
-      <button type="button" class="rail-link" id="btnSnsPhoneRail" title="📞 번호로 가입 · 친구추가"><span>📞</span> 번호 가입</button>
-      <!-- 2026-12-17 (#fixall) — 🔒 영구 보존(월 990원)은 저장 엔진(R2) 연결 전까지 임시 숨김(돈만 받고 보관 못 하는 사고 방지) -->
-      <button type="button" class="rail-link" id="btnArchiveRail" title="🔒 대화·사진 영구 보존 (준비 중)" hidden><span>🔒</span> 영구 보존</button>
-      <button type="button" class="rail-link" id="btnClearChat" title="🗑️ 대화 기록 지우기"><span>🗑️</span> 기록 지우기</button>
+    <!-- 2026-12-18 카톡 벤치마킹 — 크레딧 지갑 카드(카톡 pay 줄을 라노 에메랄드로) -->
+    <div class="rail-wallet" id="railWallet" role="button" tabindex="0" aria-label="쿠폰·크레딧 지갑 — 충전 · 내역 · 쓰기">
+      <span class="rw-coin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.6 8.4a1.8 1.8 0 0 1 1.8-1.8h13.2a1.8 1.8 0 0 1 1.8 1.8v1.4a2.2 2.2 0 0 0 0 4.4v1.4a1.8 1.8 0 0 1-1.8 1.8H5.4a1.8 1.8 0 0 1-1.8-1.8v-1.4a2.2 2.2 0 0 0 0-4.4z"/><path d="M12 8.6v6.8" stroke-dasharray="2 2"/></svg></span>
+      <span class="rw-tx"><b>크레딧 <em id="railWalletCredit">0</em>매</b><i id="railWalletNote">오늘 AI 무료 사용량 · 이용권</i></span>
+      <span class="rw-acts" aria-hidden="true"><i>충전</i><i>내역</i><i>쓰기</i></span>
     </div>
 
+    <!-- 툴 · 기능 검색 -->
+    <div class="rail-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>
+      <input id="railSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="툴 · 기능 검색 — 사주, 화상, 시세 …" aria-label="툴 · 기능 검색">
+    </div>
+
+    <div class="rail-sec">
+      <div class="rail-sech"><span class="dot"></span>도구함<em>11</em></div>
     <div class="tool-list" id="toolList">
       <button class="tool" data-tool="search"><span>🔍</span><b>AI 통합 검색</b><i>ChatGPT처럼 일목요연 정리</i></button>
-      <button class="tool" data-tool="callsns"><span>📹</span><b>줌 화상회의 · 전화 · SNS</b><i>멀티 화상·음성·문자방</i></button>
-      <button class="tool" data-tool="make"><span>✨</span><b>원클릭 제작 (영상·음악·웹)</b><i>누르면 이미지·홈페이지 완성</i></button>
+      <button class="tool" data-tool="callsns"><span>📹</span><b>화상·모임</b><i>멀티 화상·음성·문자방</i></button>
+      <button class="tool" data-tool="make"><span>✨</span><b>원클릭 제작</b><i>누르면 이미지·홈페이지 완성</i></button>
       <button class="tool" data-tool="saju"><span>🔮</span><b>사주·운세</b><i>오늘운·원국·대운</i></button>
       <button class="tool" data-tool="estate"><span>🏠</span><b>부동산 진단</b><i>시세·권리분석</i></button>
-      <button class="tool" data-tool="market"><span>🛒</span><b>라노마켓 쇼핑</b><i>추천 상품 · 공식몰</i></button>
+      <button class="tool" data-tool="market"><span>🛒</span><b>라노마켓</b><i>추천 상품 · 공식몰</i></button>
       <button class="tool" data-tool="video"><span>🎬</span><b>영상 제작</b><i>쇼츠·스토리보드 원클릭</i></button>
       <button class="tool" data-tool="music"><span>🎵</span><b>노래 제작</b><i>가사·멜로디 원클릭</i></button>
-      <button class="tool" data-tool="build"><span>🏗️</span><b>AI 건축·인테리어 시뮬레이션</b><i>공사비·수익·사진 인테리어</i></button>
-      <button class="tool" data-tool="gov"><span>🏛️</span><b>공공데이터 · 정부조회</b><i>건축물대장·실거래가·공시지가·사업자</i></button>
-      <button class="tool" data-tool="geo"><span>🛰️</span><b>위성 장소 보기</b><i>도시·명소 위성 확대 (말로도 “도쿄타워 위성”)</i></button>
+      <button class="tool" data-tool="build"><span>🏗️</span><b>건축·인테리어</b><i>공사비·수익·사진 인테리어</i></button>
+      <button class="tool" data-tool="gov"><span>🏛️</span><b>공공데이터</b><i>건축물대장·실거래가·공시지가·사업자</i></button>
+      <button class="tool tool-wide" data-tool="geo"><span>🛰️</span><b>위성 장소 보기</b><i>도시·명소 위성 확대 (말로도 “도쿄타워 위성”)</i></button>
+    </div>
     </div>
 
-    <div class="rail-biz">
+    <div class="rail-sec">
+      <div class="rail-sech"><span class="dot"></span>소통 · 통화<em>7</em></div>
+      <div class="rail-quick" id="railQuick" aria-label="빠른 메뉴">
+        <button type="button" class="rail-link" id="btnTopVoice2" title="📞 전화 걸기 — 1:1 전화 · 모임방"><span class="rk-ic">📞</span><b>전화</b><i>1:1 전화 · 모임방</i></button>
+        <button type="button" class="rail-link" id="btnDialPad" title="☎ 번호 직접 눌러 전화 걸기"><span class="rk-ic">☎</span><b>번호 직접</b><i>키패드로 바로 걸기</i></button>
+        <button type="button" class="rail-link" id="btnTopCall2" title="📹 화상 통화 · 모임방"><span class="rk-ic">📹</span><b>화상 · 모임방</b><i>설치 없이 1초 화상</i></button>
+        <button type="button" class="rail-link" id="btnSnsPhoneRail" title="📞 번호로 가입 · 친구추가"><span class="rk-ic">👤</span><b>번호로 가입</b><i>친구추가 · 계정 복구</i></button>
+        <button type="button" class="rail-link" id="btnMusicRail" title="🎵 음악 플레이어"><span class="rk-ic">🎵</span><b>음악 플레이어</b><i>스튜디오 연주 · 라디오 40채널</i></button>
+        <button type="button" class="rail-link" id="btnClearChat" title="🗑️ 대화 기록 지우기"><span class="rk-ic">🗑️</span><b>대화 기록 지우기</b><i>길게 눌러 선택 삭제</i></button>
+        <!-- 2026-12-17 (#fixall) — 🔒 영구 보존(월 990원)은 저장 엔진(R2) 연결 전까지 임시 숨김(돈만 받고 보관 못 하는 사고 방지) -->
+        <button type="button" class="rail-link soon" id="btnArchiveRail" title="🔒 대화·사진 영구 보존 (준비 중)" hidden><span class="rk-ic">🔒</span><b>대화·사진 영구 보존</b><i>준비 중 · 저장 서버 연결 후</i></button>
+      </div>
+    </div>
+
+    <div class="rail-sec">
+      <div class="rail-sech"><span class="dot"></span>지갑 · 계정<em>8</em></div>
+    <div class="rail-biz" id="railBiz">
       <button class="biz-cs" id="btnCs"><span>🎧</span><b>AI CS 고객센터</b><em>24시간</em></button>
       <button class="biz-pass" id="btnPass"><span>👑</span><b>라노 패스 · 친구초대</b><em>무료권+구독</em></button>
       <button class="biz-credit" id="btnCredit"><span>🎟️</span><b>쿠폰·크레딧 지갑</b><em id="crRailMini">0</em></button>
       <button class="biz-b2b" id="btnB2b"><span>🏢</span><b>단체·기업 전용 AI 분양</b></button>
       <button class="biz-b2b" id="btnJobs" style="margin-top:6px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#6ee7b7;color:#065f46"><span>💼</span><b>AI 일자리·채용 허브</b></button>
     </div>
-
-    <div class="rail-mid">
+    <div class="rail-mid" id="railMid">
       <button class="rail-link" id="btnProfile"><span>👤</span> 내 정보</button>
       <button class="rail-link" id="btnMemo"><span>🧠</span> 기억한 것 <em id="memoCount">0</em></button>
       <button class="rail-link" id="btnInstall2"><span>📲</span> 앱 설치</button>
+    </div>
     </div>
 
     <div class="rail-foot">
@@ -171,13 +191,18 @@
         <i id="topSub" hidden>24시간 토탈 AI SNS</i>
       </div>
       <div class="top-actions">
-        <button class="credit-chip" id="btnCreditTop" type="button" title="🎟️ 쿠폰·크레딧 지갑 — 오늘 무료 사용량과 충전된 이용권">
-          <span aria-hidden="true">🎟️</span><b id="crChipTx">무료 10</b>
-        </button>
-        <button class="call-chip vcall ico" id="btnTopVoice" type="button" aria-label="음성 통화" title="📞 음성 통화 — 카메라를 켜지 않고 목소리만"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2c.5 0 .9.3 1 .8l.7 2.6c.1.4 0 .8-.4 1.1L8.7 9.3c.8 1.8 2.2 3.2 4 4l1.3-1.4c.3-.3.7-.4 1.1-.3l2.6.7c.5.1.8.5.8 1v2.2c0 1.4-1.2 2.5-2.6 2.3C9.7 17.2 6.8 14.3 4.3 6.1 3.9 4.7 5.1 3.5 6.6 3.5z"/></svg></button>
-        <button class="call-chip ico" id="btnTopCall" type="button" aria-label="화상 통화" title="📹 화상 통화 (영상·음성 SNS)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="11.5" height="11" rx="3"/><path d="M14.5 11l4.2-2.6c.5-.3 1.1 0 1.1.6v6c0 .6-.6.9-1.1.6L14.5 13z"/></svg></button>
-        <!-- 2026-12-16 대표님 지시 — 우측 ⋯ 를 좌측 ☰ 와 같은 굵기·진하기로(진한 점 3개 SVG) -->
-        <button class="icon-btn" id="btnMore" aria-label="더보기" title="더보기"><svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="5.2" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="20.8" cy="13" r="3"/></svg></button>
+        <!-- 2026-12-18 카톡 벤치마킹 — 우측 상단 아이콘 3개(검색 · 친구추가 · 더보기) -->
+        <button class="h-btn" id="btnTopSearch" type="button" aria-label="AI 통합 검색" title="AI 통합 검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg></button>
+        <button class="h-btn" id="btnTopAddFr" type="button" aria-label="친구 추가" title="번호로 가입 · 친구추가"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8.4" r="3.6"/><path d="M3.8 19.4c.6-3.2 3.1-4.9 6.2-4.9 1.3 0 2.5.3 3.5.9"/><path d="M17.6 13.6v5.2M15 16.2h5.2"/></svg></button>
+        <button class="icon-btn h-btn dot" id="btnMore" aria-label="더보기" title="더보기"><svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="5.5" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="20.5" cy="13" r="2"/></svg></button>
+        <!-- 기존 상단 지갑·음성·화상 버튼 — 기능은 서랍 지갑 카드 · 화상·전화 탭 · ⋯ 메뉴에 그대로 보존하고 헤더에서는만 숨깁니다 -->
+        <span class="top-legacy" hidden>
+          <button class="credit-chip" id="btnCreditTop" type="button" title="🎟️ 쿠폰·크레딧 지갑 — 오늘 무료 사용량과 충전된 이용권">
+            <span aria-hidden="true">🎟️</span><b id="crChipTx">무료 10</b>
+          </button>
+          <button class="call-chip vcall ico" id="btnTopVoice" type="button" aria-label="음성 통화" title="📞 음성 통화 — 카메라를 켜지 않고 목소리만"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2c.5 0 .9.3 1 .8l.7 2.6c.1.4 0 .8-.4 1.1L8.7 9.3c.8 1.8 2.2 3.2 4 4l1.3-1.4c.3-.3.7-.4 1.1-.3l2.6.7c.5.1.8.5.8 1v2.2c0 1.4-1.2 2.5-2.6 2.3C9.7 17.2 6.8 14.3 4.3 6.1 3.9 4.7 5.1 3.5 6.6 3.5z"/></svg></button>
+          <button class="call-chip ico" id="btnTopCall" type="button" aria-label="화상 통화" title="📹 화상 통화 (영상·음성 SNS)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="11.5" height="11" rx="3"/><path d="M14.5 11l4.2-2.6c.5-.3 1.1 0 1.1.6v6c0 .6-.6.9-1.1.6L14.5 13z"/></svg></button>
+        </span>
       </div>
       <div class="more-menu" id="moreMenu" hidden>
         <button data-act="new">＋ 새 대화</button>
@@ -206,7 +231,10 @@
         <button type="button" class="snd-pill" data-snd="vibrate" aria-pressed="false" title="벨소리 없이 진동만 — 수신 벨소리는 절대 울리지 않습니다">📳 진동</button>
         <button type="button" class="snd-pill" data-snd="silent" aria-pressed="false" title="소리·진동 없이 화면에만 표시합니다">🔇 무음</button>
       </div>
-      <button type="button" class="snd-push" id="sndPushBtn" hidden>🔔 꺼져 있어도 전화 받기</button>
+      <div class="snd-r">
+        <button type="button" class="ico-round now" id="btnMusicFold" aria-label="음악" aria-expanded="false" title="🎵 음악 — 누르면 미니 플레이어가 펼쳐지고 다시 누르면 접힙니다"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.5l9-2.2v11"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.6" cy="15.3" r="2.6"/></svg></button>
+        <button type="button" class="snd-push" id="sndPushBtn" hidden>🔔 꺼져 있어도 전화 받기</button>
+      </div>
     </div>
 
     <!-- ────────── 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) ────────── -->
@@ -226,6 +254,25 @@
 
     <!-- ────────── 💬 카카오톡식 SNS 톡 (2026-12-16 · [👥 친구] / [💬 대화방] / 대화창) ────────── -->
     <section class="sns-view" id="snsView" hidden>
+      <!-- 2026-12-18 카톡 벤치마킹 — 상단 검색 (친구 · 대화방 · 통화기록) -->
+      <div class="sns-searchbar" id="snsSearchBar">
+        <svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>
+        <input id="snsTopSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="친구 · 대화방 · 통화기록 검색" aria-label="친구 · 대화방 · 통화기록 검색">
+        <button type="button" class="sns-search-mic" id="snsTopMic" aria-label="검색어 지우기" title="검색어 지우기">✕</button>
+      </div>
+
+      <!-- 4×2 바로가기 격자 -->
+      <div class="sns-qgrid" id="snsQGrid" role="navigation" aria-label="SNS 바로가기">
+        <button type="button" class="sq" data-sq="friends"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.6" r="3.4"/><path d="M2.8 19.4c.6-3.3 3.1-5 6.2-5s5.6 1.7 6.2 5"/><circle cx="17.4" cy="9.4" r="2.8"/><path d="M15.4 14.6c2.9-.3 5.2 1.3 5.8 4.2"/></svg></span><b>친구</b></button>
+        <button type="button" class="sq" data-sq="rooms"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 11.6c0 4.2-3.8 7.4-8.4 7.4-1 0-2-.1-2.9-.4L4.6 20l1.2-3.4a7 7 0 0 1-1.8-4.6c0-4.2 3.8-7.4 8.4-7.4s8 3.2 8 7z"/></svg></span><b>대화방</b></button>
+        <button type="button" class="sq on" data-sq="open"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.3 2.4 3.4 5.2 3.4 8.4S14.3 18 12 20.4C9.7 18 8.6 15.2 8.6 12S9.7 6 12 3.6z"/></svg></span><b>오픈톡</b></button>
+        <button type="button" class="sq" data-sq="calllog"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></svg></span><b>통화기록</b></button>
+        <button type="button" class="sq" data-sq="video"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="6.4" width="12.4" height="11.2" rx="3.2"/><path d="M15.6 11.4l4.4-2.8v7.2l-4.4-2.8z"/></svg></span><b>화상회의</b></button>
+        <button type="button" class="sq" data-sq="dial"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 3.6h2.2l1.6 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4C9.6 17.4 6 13.8 4 7.2a2.4 2.4 0 0 1 2.4-3.6z"/><path d="M14.4 4.6h5.2M17 2v5.2"/></svg></span><b>번호걸기</b></button>
+        <button type="button" class="sq" data-sq="add"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8.4" r="3.6"/><path d="M3.8 19.4c.6-3.2 3.1-4.9 6.2-4.9 1.3 0 2.5.3 3.5.9"/><path d="M17.6 13.6v5.2M15 16.2h5.2"/></svg></span><b>친구추가</b></button>
+        <button type="button" class="sq" data-sq="music"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.5l9-2.2v11"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.6" cy="15.3" r="2.6"/></svg></span><b>음악</b></button>
+      </div>
+
       <!-- 상단 하위 탭 — 크게, 한눈에 -->
       <div class="sns-subtabs" id="snsSubtabs" role="tablist" aria-label="친구·대화방 전환">
         <button type="button" role="tab" data-snstab="friends" class="on" aria-selected="true">👥 친구</button>
@@ -267,6 +314,13 @@
           <button type="button" class="fl-sel-del" id="rmSelDel" disabled>🗑️ 선택 삭제(0)</button>
           <button type="button" class="fl-sel-cancel" id="rmSelCancel">취소</button>
         </div>
+        <div class="sns-pills" id="snsPills" role="group" aria-label="대화방 필터">
+          <button type="button" data-pill="all" class="on" aria-pressed="true">전체</button>
+          <button type="button" data-pill="open" aria-pressed="false">오픈톡 <span class="n" id="snsPillOpenN">0</span></button>
+          <button type="button" data-pill="saju" aria-pressed="false">사주·운세</button>
+          <button type="button" data-pill="daily" aria-pressed="false">자유 소통</button>
+        </div>
+        <div class="sns-sechead"><span class="pulse"></span><b>지금 뜨는 오픈톡</b><em>27개국 통역</em></div>
         <button type="button" class="sns-welcome" id="snsWelcome" title="글로벌 오픈톡 — 전 세계 친구 초대하기">
           <img class="sw-mark" src="/ai/logo-mark-white.png?v=20261215leaf" alt="" width="22" height="22" decoding="async">
           <span class="sw-txt"><b>라노 (LLANO) Global Open Talk</b><i>· 친구 초대</i></span>
@@ -281,6 +335,15 @@
 
       <!-- ④ 🕒 통화 기록 (2026-12-16) — 음성·화상·일반전화 발신/수신/부재중 -->
       <div class="sns-pane" id="snsPaneCallLog" hidden>
+        <!-- 2026-12-18 — 통화 기록 필터(전체 | 미연결 전화) · 검색 -->
+        <div class="cl-filter" id="clFilter" role="tablist" aria-label="통화 기록 필터">
+          <button type="button" data-clf="all" class="on" role="tab" aria-selected="true">전체</button>
+          <button type="button" data-clf="missed" role="tab" aria-selected="false">미연결 전화</button>
+        </div>
+        <div class="cl-searchbar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>
+          <input id="clSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="이름 · 전화번호 검색 (통화기록 · 연락처)" aria-label="통화기록 · 연락처 검색">
+        </div>
         <div class="cl-head">
           <b>🕒 통화 기록</b>
           <span id="clCount"></span>
@@ -1177,8 +1240,8 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=3" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261218q1" defer></script>
-<script src="/ai/music.js?v=4" defer></script>
+<script src="/ai/app.js?v=20261218kk1" defer></script>
+<script src="/ai/music.js?v=5" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══
      · 이 앱에는 관리자 모드 버튼도, 관리자 무제한 표시도, ?sso= 코드를 받아 세션을 여는 코드도 없습니다.
