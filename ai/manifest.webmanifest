@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#DCEEFB",
-  "theme_color": "#DCEEFB",
+  "background_color": "#065F46",
+  "theme_color": "#065F46",
   "categories": [
     "social",
     "productivity",
@@ -23,19 +23,25 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/ai/icon-mobius-white-192.png",
+      "src": "/ai/icon-trade-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ai/icon-mobius-white.png",
+      "src": "/ai/icon-trade-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ai/icon-mobius-white-maskable.png",
+      "src": "/ai/icon-trade-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/ai/icon-trade-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

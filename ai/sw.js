@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-19 (v177-toponly)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-19 (v178-appdownload)
+   · 2026-12-19 (v178-appdownload) — 📲 홈페이지 「안드로이드 앱 다운로드」 버튼 · 공식 트레이드 로고 아이콘 통일(manifest·파비콘·설치 시트) · /ai/download/ APK 는 서비스워커 캐시를 거치지 않음
    · 2026-12-19 (v177-toponly) — 🎨 상단 헤더만 딥 그린 · 그 아래(소리 줄·모드 탭·대화 화면·입력바)는 밝은 무채색 유지 / ☰ 서랍 맨 위 「내 정보」 · SNS 친구 맨 위 「내 프로필」에 내 사진
    · 2026-12-19 (v176-tapinput) — 👆 입력창은 눌렀을 때만 열림: 메인 입력란·SNS 입력/검색·서랍 검색·모달 칸 전부 기본 접힘 + 자동 포커스 제거
    · 2026-12-18 (v175-paymsg) — 🎟️ 결제 수단 클릭 후 지갑 재조회가 결제 안내 문구(#crMsg)를 지우던 문제 수정
@@ -24,7 +25,7 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v177-toponly';
+const VERSION = 'llano-ai-v178-appdownload';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
@@ -114,6 +115,9 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.indexOf('/ai/') !== 0) return;
   /* 🎵 음원(/ai/audio/*.m4a)은 Range 스트리밍 — 큰 파일이라 캐시에 넣지 않고 브라우저에 맡깁니다 */
   if (url.pathname.indexOf('/ai/audio/') === 0) return;
+  /* 📲 2026-12-19 (v178-appdownload) — 앱 설치 파일(/ai/download/*.apk)은 캐시를 거치지 않고 그대로 내려받습니다.
+     (내려받기 요청이 navigate 로 들어와 networkFirst 가 '/ai/index.html' 캐시를 APK 로 덮어쓰는 것 방지) */
+  if (url.pathname.indexOf('/ai/download/') === 0) return;
 
   /* 화면 이동은 네트워크 우선(새 배포가 바로 반영), 실패하면 캐시 */
   if (req.mode === 'navigate') {

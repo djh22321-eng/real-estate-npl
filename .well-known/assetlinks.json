@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.co.llano.app",
+      "sha256_cert_fingerprints": [
+        "26:54:9E:07:86:01:28:07:CA:DF:2B:4D:D5:E5:A8:B7:C7:BD:D9:95:75:79:65:E3:39:B0:11:6D:B7:80:0F:05"
+      ]
+    }
+  }
+]

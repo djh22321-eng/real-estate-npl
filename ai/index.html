@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <title>라노 (LLANO) · 27개국 AI SNS</title>
 <meta name="description" content="전 세계 젊은이들을 위한 올인원 AI SNS — 카톡식 음성·영상통화, AI 통합 검색, 사주·부동산·쇼핑·글로벌 맞춤 툴.">
-<meta name="theme-color" content="#DCEEFB">
+<meta name="theme-color" content="#065F46">
 <meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -25,9 +25,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="라노 (LLANO) · Global Open Talk">
 <meta name="twitter:image" content="https://llano.co.kr/ai/og-llano-one.png?v=20261218trade">
-<link rel="manifest" href="/ai/manifest.webmanifest">
-<link rel="icon" href="/ai/favicon-mobius.png?v=20261215leaficon" sizes="64x64">
-<link rel="apple-touch-icon" href="/ai/apple-touch-icon-mobius.png?v=20261216tm">
+<link rel="manifest" href="/ai/manifest.webmanifest?v=20261219trade">
+<link rel="icon" type="image/png" sizes="64x64" href="/ai/favicon-trade-64.png?v=20261219trade">
+<link rel="icon" type="image/png" sizes="192x192" href="/ai/icon-trade-192.png?v=20261219trade">
+<link rel="apple-touch-icon" href="/ai/apple-touch-icon-trade.png?v=20261219trade">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
@@ -677,7 +678,7 @@
     <h2>📲 라노 AI 앱으로 설치</h2>
     <!-- 🎨 설치 후 홈 화면에 생길 실제 앱 아이콘 미리보기 (테마에서 고른 로고 연동) -->
     <div class="inst-app">
-      <img class="inst-app-icon" id="instAppIcon" src="/ai/icon-mobius-white.png?v=20261215leaficon" alt="라노 (LLANO)" width="72" height="72">
+      <img class="inst-app-icon" id="instAppIcon" src="/ai/icon-trade-192.png?v=20261219trade" alt="라노 (LLANO)" width="72" height="72">
       <div class="inst-app-tx">
         <b>라노 (LLANO)</b>
         <span>내 폰 홈 화면에 이 아이콘으로 설치됩니다</span>
@@ -688,6 +689,12 @@
       <p>전 세계 친구와 <b>1초 화상·음성·문자</b>로 이어지는 올인원 AI SNS. 홈 화면에 설치하면 주소창 없이 바로 열립니다.</p>
     </div>
     <p class="sheet-sub" id="instSub">기기별 설치 방법은 아래 한 줄만 따라 하시면 됩니다.</p>
+<!-- ⬇ 라노 안드로이드 앱 다운로드 (2026-12-19) — 플레이스토어 승인 후 llano-app-download.js 의 mode='store' 한 줄로 전환 -->
+<a class="ll-dl-btn" data-llano-dl data-llano-dl-style="ai" href="/ai/download/llano-1.0.0.apk" download="llano-1.0.0.apk">
+  <span class="ll-dl-ico">⬇</span>
+  <span class="ll-dl-tx"><b data-llano-dl-label>안드로이드 앱 다운로드</b><small data-llano-dl-sub>APK · v1.0.0 · 4.1MB · Android 7.0+</small></span>
+</a>
+
     <ul class="inst-steps" id="instSteps">
       <li><b>크롬(안드로이드)</b> — 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>설치</b></li>
       <li><b>사파리(아이폰)</b> — 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b></li>
@@ -1291,5 +1298,6 @@
 })();
 </script>
 
+<script src="/llano-app-download.js" defer></script>
 </body>
 </html>
