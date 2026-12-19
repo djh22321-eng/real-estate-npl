@@ -194,7 +194,7 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
     </div>
 
     <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
-      <a class="ao-icon" style="--ac:#B91C1C;--bg:#FEF2F2" href="#board-s1" data-sec="s1"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">34</span></b><span>저평가 리스트</span></a>
+      <a class="ao-icon" style="--ac:#B91C1C;--bg:#FEF2F2" href="#board-s1" data-sec="s1"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">37</span></b><span>저평가 리스트</span></a>
       <a class="ao-icon" style="--ac:#1E3A8A;--bg:#EFF6FF" href="#board-s2" data-sec="s2"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 10l7-6 7 6v8H3z"/><circle cx="17" cy="15" r="3.5"/><path d="M20 18l2 2"/></svg></i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
       <a class="ao-icon" style="--ac:#C2410C;--bg:#FFF7ED" href="#board-s3" data-sec="s3"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><b>급매 매칭</b><span>직거래 연결</span></a>
       <a class="ao-icon" style="--ac:#92400E;--bg:#FEFCE8" href="#board-s4" data-sec="s4"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12h6M10 9l2 6 2-6"/></svg></i><b>담보·자금</b><span>4단계 한도</span></a>
@@ -208,12 +208,12 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <div class="ao-panel">
         <div class="ao-ph">
           <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
-          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-41.2%</span> · <span id="hubBest">+231.4%</span> 보기 →</a>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-41.7%</span> · <span id="hubBest">+231.4%</span> 보기 →</a>
         </div>
         <div class="ao-plist">
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 서구 청라동양엔파트 546동 25층 2504호</b><small>2025타경1472 · 1/5 3차 · 최저 3억 3,369만 (-45%)</small></div><em>예상 +117.0%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 용인시 기흥구 중동 성산마을남광하우스토리 107동 3층 304호</b><small>2025타경56530 · 1/6 3차 · 최저 4억 4,786만 (-51%)</small></div><em>예상 +149.8%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 계양구 작전동 올레오캐슬 2동 1403호</b><small>2023-1000-062224 · 1/5 9회차 · 최저 1억 1,824만 (-33%)</small></div><em>예상 +43.5%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 계양구 용종동 초정마을쌍용아파트 307동 14층 1401호</b><small>2024타경545306 · 1/14 3차 · 최저 3억 772만 (-45%)</small></div><em>예상 +118.8%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 수원시 영통구 이의동 힐스테이트 광교중앙역 7층 740호</b><small>2025타경923 · 1/12 3차 · 최저 2억 5,480만 (-43%)</small></div><em>예상 +109.0%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 김포시 구래동 현대썬앤빌더킹 10층 B10-098호</b><small>2026-1100-065322 · 1/5 10회차 · 최저 6,226만 (-53%)</small></div><em>예상 +136.0%</em></a>
         </div>
       </div>
 
