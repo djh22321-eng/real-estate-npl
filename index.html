@@ -11417,6 +11417,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   function stBtn(url, label) {
     return '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:#03C75A;color:#fff;font-weight:900;font-size:13px;padding:9px 14px;border-radius:9px;text-decoration:none;box-shadow:0 8px 18px -12px rgba(3,199,90,.9)">' + label + '</a>';
   }
+  /* 2026-12-19 : 정회원 안내 창(gate · 다른 IIFE 스크립트)이 stBtn·ST_* 를 찾지 못해
+     'stBtn is not defined' 오류로 비회원 안내 창이 뜨지 않던 문제 시정 — 전역에도 노출 */
+  window.stBtn = stBtn; window.ST_MEMBER = ST_MEMBER; window.ST_REPORT = ST_REPORT; window.ST_STORE = ST_STORE; window.ST_BID = ST_BID;
   function stUrlFor(s) {
     var a = (s && s.amount) ? Number(s.amount) : 0;
     if (a === 99000) return ST_BID;
