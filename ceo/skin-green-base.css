@@ -1874,8 +1874,8 @@ body[data-theme] .avchip{background:#fff;border-color:#e4f6ee}
   position:absolute;inset:0;pointer-events:none;opacity:0;
   background:radial-gradient(circle at 50% 46%,rgba(190,255,240,.85),rgba(102,243,177,.22) 42%,transparent 68%);
 }
-.bhud-hd .lg{width:32px;height:32px;flex:none;border-radius:10px;overflow:hidden;
-  background:rgba(255,255,255,.06);border:1px solid rgba(148,247,201,.22);display:grid;place-items:center}
+.bhud-hd .lg{width:32px;height:32px;flex:none;border-radius:10px;overflow:visible;
+  background:transparent;border:0;display:grid;place-items:center}
 .bhud-hd .tt i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.18em;color:#88f6c3;opacity:.86;
   font-family:'SF Mono',ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bhud-x{margin-left:auto;flex:none;width:38px;height:38px;border-radius:12px;cursor:pointer;

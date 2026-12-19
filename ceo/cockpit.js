@@ -12,7 +12,7 @@
   window.__CPK = true;
 
   var doc = document;
-  var LOGO = '../assets/llano_trade_logo.png?v=20261218trade';
+  var LOGO = '../assets/llano_trade_logo_alpha.png?v=20261218trade';
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var txt = function (s) { var e = $(s); return e ? (e.textContent || '').trim() : ''; };
@@ -479,7 +479,7 @@
   function dockHTML() {
     return '' +
       '<div class="dhd">' +
-        '<img src="../assets/llano_trade_logo.png?v=20261218trade" alt="LLANO">' +
+        '<img src="../assets/llano_trade_logo_alpha.png?v=20261218trade" alt="LLANO">' +
         '<h2>부서 도킹 · 우주 사무실</h2>' +
         '<span class="live"><i></i>LIVE</span>' +
         '<button class="x" type="button" data-cpk-dockclose="1">✕ 함교로 돌아가기</button>' +

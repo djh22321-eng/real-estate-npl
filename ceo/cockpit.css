@@ -125,7 +125,7 @@ html.cpk .vbtn{
 }
 html.cpk .promo-btn{color:#FFE9AE;box-shadow:0 0 0 1px var(--ck-gold3),0 3px 0 #020A0E,inset 0 1px 0 rgba(255,240,192,.4)}
 html.cpk .inst{color:#FFE9AE;box-shadow:0 0 0 1px var(--ck-gold3),0 3px 0 #020A0E,inset 0 1px 0 rgba(255,240,192,.4)}
-html.cpk .inst .ib{background:#0B1F28;box-shadow:0 0 0 1px #C9A24B}
+html.cpk .inst .ib{background:transparent;box-shadow:none}
 html.cpk .zoomb{color:var(--ck-cy)}
 html.cpk .pill{background:linear-gradient(180deg,#0D2731,#061520);border:0;color:var(--ck-ink2);
   box-shadow:0 0 0 1.2px #2F7F95,inset 0 1px 0 rgba(159,232,255,.25)}
@@ -735,7 +735,7 @@ html.cpk .lock::before{content:'';position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg,rgba(124,232,255,.05) 0 1px,transparent 1px 4px)}
 html.cpk .lock .sub{color:#9BD8EA}
 html.cpk .lock h1{color:#fff;text-shadow:0 1px 0 #000,0 0 18px rgba(124,232,255,.35)}
-html.cpk .lock .lgmark{background:linear-gradient(160deg,#1B3948,#061319);box-shadow:0 0 0 1.2px #4FC7E8,0 10px 26px -14px #000}
+html.cpk .lock .lgmark{background:transparent;box-shadow:none}
 html.cpk .lockcard{background:linear-gradient(170deg,#123542,#071A23 46%,#04101A) !important;
   border:0 !important;border-radius:22px;
   box-shadow:0 0 0 1.6px rgba(79,227,255,.4),0 0 44px -20px rgba(36,211,245,.6),0 30px 70px -34px #000,
@@ -755,7 +755,7 @@ html.cpk .lockcard .foot,html.cpk .lock .lockfoot{color:#7FA9B8}
 html.cpk .lock .lockinst{background:linear-gradient(150deg,rgba(255,213,107,.22),rgba(9,32,40,.96)) !important;
   border:1.4px solid rgba(255,213,107,.6) !important;color:#FFE9AE !important;
   box-shadow:0 14px 34px -22px #FFD56B,inset 0 1px 0 rgba(255,240,192,.3) !important}
-html.cpk .lock .lockinst .li-badge{background:#0B1F28;box-shadow:0 0 0 1px #C9A24B}
+html.cpk .lock .lockinst .li-badge{background:transparent;box-shadow:none}
 html.cpk .lock .lockinst .li-tx b{color:#FFE9AE}
 html.cpk .lock .lockinst .li-tx i{color:#9BD8EA}
 html.cpk .lock .lockinst .li-go{color:#FFD56B}
