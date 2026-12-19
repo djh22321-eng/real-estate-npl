@@ -4325,3 +4325,115 @@ input[data-tio="closed"],textarea[data-tio="closed"]{display:none!important}
 .tio-ph{cursor:pointer!important;-webkit-user-select:none;user-select:none;caret-color:transparent}
 .tio-ph:focus{outline:0!important}
 .tio-ph::-webkit-search-cancel-button{display:none!important}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   🎨 2026-12-19 (v177-toponly) — 「상단만 딥 그린 · 그 아래 전체 밝은 무채색」
+   · 대표님 승인 시안(downloads/1219_llano_ai_top_only_draft.png) 그대로.
+   · 맨 위 상단 헤더(.topbar — ☰ LLANO 🇰🇷 🔍 👤+ ⋯ + 골드 실선)는 v170 딥 그린 그대로 두고,
+     그 아래 소리 줄 · 모드 탭 · 대화 화면 · 하단 입력바는 테마와 무관하게 밝은 무채색으로.
+   · body[data-theme="dark"] 여도 아래는 어두워지지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 1) 내용 영역 바탕 — 테마와 무관하게 항상 밝은 무채색 */
+body[data-theme] .app,
+body[data-theme] .chat{background:#f5f6f8!important}
+
+/* 2) 소리/진동/무음 줄 — 흰 바탕 · 무채색 알약 */
+body[data-theme] .snd-bar{background:#ffffff!important;border-bottom:1px solid #e9ecef!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body[data-theme] .snd-pill{background:#ffffff!important;border:1px solid #d7dbe0!important;color:#4b5563!important;box-shadow:none!important;font-weight:700!important}
+body[data-theme] .snd-pill.on{background:#f1f3f5!important;border-color:#9aa1a8!important;color:#111111!important;box-shadow:none!important}
+body[data-theme] .snd-r .ico-round{background:#ffffff!important;border:1px solid #d7dbe0!important;box-shadow:none!important}
+body[data-theme] .snd-r .ico-round svg{stroke:#374151!important}
+body[data-theme] .snd-r .ico-round.now{background:#f1f3f5!important;border-color:#d7dbe0!important}
+body[data-theme] .snd-r .ico-round.now.on{background:#1f2328!important;border-color:#1f2328!important}
+body[data-theme] .snd-r .ico-round.now.on svg{stroke:#ffffff!important}
+body[data-theme] #sndPushBtn{background:#f1f3f5!important;border-color:#d7dbe0!important;box-shadow:none!important}
+
+/* 3) AI 비서 / SNS 톡 / 화상·전화 탭 — 진한 초록 채움 대신 검정 글씨 + 밑줄 선택 */
+body[data-theme] .mode-tabs{background:#ffffff!important;border-bottom:1px solid #e9ecef!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;gap:0!important;padding:2px 10px 0!important}
+body[data-theme] .mode-tabs button{height:40px!important;background:transparent!important;border:0!important;border-bottom:2.5px solid transparent!important;border-radius:0!important;color:#8a9199!important;font-weight:700!important;box-shadow:none!important}
+body[data-theme] .mode-tabs button.on{background:transparent!important;color:#111111!important;border:0!important;border-bottom:2.5px solid #111111!important;font-weight:800!important;box-shadow:none!important}
+/* 넓은 PC 화면 — 탭 줄을 대화 띠와 같은 가운데 폭으로 (기존 정렬 유지) */
+@media (min-width:1200px){
+  body[data-theme] .mode-tabs{padding-left:max(28px,calc((100% - 980px) / 2))!important;padding-right:max(28px,calc((100% - 980px) / 2))!important}
+}
+
+/* 4) 대화 화면 — 초원 사진·다크 배경 제거 → 밝은 무채색 */
+body[data-theme] .thread,
+body[data-theme="prairie"] .thread,
+body[data-theme="vivid"] .thread,
+body[data-theme="dark"] .thread{background:#f5f6f8!important;background-image:none!important}
+body[data-theme] .daypill{background:#ffffff!important;color:#6b7280!important;border:1px solid #e5e7eb!important;box-shadow:none!important}
+body[data-theme] .msg .name{color:#4b5563!important}
+body[data-theme] .msg .time{color:#9aa1a8!important}
+body[data-theme] .msg.ai .bubble,
+body[data-theme] .bubble{background:#ffffff!important;color:#111111!important;border:1px solid #e5e7eb!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+body[data-theme] .msg.me .bubble{background:#eceef1!important;color:#111111!important;border:1px solid #dde1e6!important;box-shadow:none!important}
+body[data-theme] .mini-btn{background:#ffffff!important;color:#374151!important;border:1px solid #d7dbe0!important;box-shadow:none!important}
+body[data-theme] .chips button,
+body[data-theme] .chip{background:#ffffff!important;color:#222222!important;border:1px solid #d0d5db!important;box-shadow:none!important}
+
+/* 5) 하단 입력바 — 흰 바탕 · 회색 테두리 · 검정 전송 버튼(노란색·초록 테두리 제거) */
+body[data-theme] .composer-wrap{background:#ffffff!important;border-top:1px solid #e9ecef!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body[data-theme] .composer{background:transparent!important}
+body[data-theme] .composer textarea{background:#ffffff!important;color:#111111!important;border:1.5px solid #cfd4da!important;box-shadow:none!important}
+body[data-theme] .composer textarea:focus{border-color:#9aa1a8!important;box-shadow:none!important}
+body[data-theme] .composer textarea::placeholder{color:#8a9199!important;font-weight:700!important}
+body[data-theme] .composer .plus,
+body[data-theme] .composer .mic{background:#ffffff!important;color:#4b5563!important;border:1px solid #d7dbe0!important;box-shadow:none!important}
+body[data-theme] .composer .send{background:#1f2328!important;color:#ffffff!important;box-shadow:none!important}
+body[data-theme] .composer-wrap .fine,
+body[data-theme] .disclaimer{color:#9aa1a8!important}
+
+/* 4-b) 첫 화면(웰컴)도 밝은 바탕에 맞춤 — 어두운 테마에서 어두운 알약·흰 글씨가 남지 않게 */
+body[data-theme] .welcome h1,
+body[data-theme] .welcome p{color:#111111!important}
+body[data-theme] .welcome.lk-welcome .hero-slogan,
+body[data-theme="dark"] .welcome.lk-welcome .hero-slogan{
+  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(245,252,248,.93))!important;
+  color:#0D3A2A!important;-webkit-text-fill-color:#0D3A2A!important;
+  border-color:rgba(255,255,255,.95)!important;box-shadow:0 10px 24px -16px rgba(3,40,26,.8)!important;text-shadow:none!important}
+body[data-theme] .lk-world .wl{color:#334155!important;text-shadow:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   👤 2026-12-19 (v177-toponly) — 내 프로필 사진 자리 정리 (대표님 확정)
+     · 첫 화면 상단 바(☰ 옆)에는 내 사진을 넣지 않습니다(그대로 깔끔).
+     · ☰ 메뉴 서랍 맨 위 「내 정보」 카드 · SNS 톡 → 친구 목록 맨 위 「내 프로필」 줄에만
+       내 얼굴 사진(미설정 시 이니셜 → 없으면 기본 아바타)이 보입니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.rail .rail-me{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:16px;
+  background:#ffffff;border:1px solid #E2EDE7;box-shadow:0 8px 20px -18px rgba(3,50,33,.8);
+  text-align:left;font-family:inherit;cursor:pointer;flex:0 0 auto;min-height:0;margin:0}
+.rail .rail-me:hover{border-color:#bfe7d5!important;background:#f7fdf9!important}
+.rail .rail-me:focus-visible{outline:2px solid #0f6b4f;outline-offset:2px}
+.rail-me .rail-me-ava{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(160deg,#F4FDF8,#D8F1E4);border:1.5px solid #BFE9D5;color:#0B5C43;font-size:19px;font-weight:900}
+.rail-me .rail-me-ava.has-img{padding:0;background:#eef6ff;border-color:#cfe3d9}
+.rail-me .rail-me-ava .pf-ini{font-size:17px;font-weight:900;color:#0B5C43;line-height:1}
+.rail-me .rail-me-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rail-me .rail-me-txt b{font-size:14px;font-weight:900;color:#12251D;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-me .rail-me-txt i{font-style:normal;font-size:11px;font-weight:700;color:#65746C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-me .rail-me-go{flex:0 0 auto;font-size:17px;font-weight:900;color:#9AA6A0}
+body[data-rail-theme="dark"] .rail .rail-me,body[data-rail-theme="night"] .rail .rail-me{background:#1e293b;border-color:#334155}
+body[data-rail-theme="dark"] .rail .rail-me .rail-me-txt b,body[data-rail-theme="night"] .rail .rail-me .rail-me-txt b{color:#f8fafc}
+body[data-rail-theme="dark"] .rail .rail-me .rail-me-txt i,body[data-rail-theme="night"] .rail .rail-me .rail-me-txt i{color:#cbd5e1}
+
+/* SNS 톡 → 친구 목록 맨 위 「내 프로필」 줄 */
+#snsFriendList .fl-row.fl-row-me{display:flex;align-items:center;gap:10px;width:100%;max-width:860px;padding:11px 8px;
+  background:linear-gradient(180deg,#F7FDFA,#EFFAF4);border:1px solid #D9EFE4;border-radius:14px;margin:4px 0 8px;
+  text-align:left;font-family:inherit;cursor:pointer;box-sizing:border-box}
+#snsFriendList .fl-row.fl-row-me:hover{border-color:#0f6b4f;background:#F2FBF8}
+#snsFriendList .fl-row.fl-row-me:focus-visible{outline:2px solid #0f6b4f;outline-offset:2px}
+#snsFriendList .fl-row.fl-row-me .fl-ava{background:linear-gradient(160deg,#F4FDF8,#D8F1E4);border-color:#BFE9D5;color:#0B5C43;font-weight:900}
+#snsFriendList .fl-row.fl-row-me .fl-ava .pf-ini{font-size:17px;font-weight:900;color:#0B5C43;line-height:1}
+#snsFriendList .fl-row.fl-row-me .fl-txt b{color:#0B3D2C}
+#snsFriendList .fl-row.fl-row-me .fl-txt em{color:#0f6b4f}
+.fl-row-me .fl-me-tag{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#0B5C43;background:#E7F8EF;border:1px solid #BFE9D5;
+  padding:3px 8px;border-radius:99px;white-space:nowrap}
+body[data-sns-theme="dark"] #snsFriendList .fl-row.fl-row-me{background:#122c25!important;border-color:rgba(255,255,255,.14)!important}
+body[data-sns-theme="dark"] #snsFriendList .fl-row.fl-row-me .fl-txt b{color:#f8fafc!important}
+body[data-sns-theme="dark"] #snsFriendList .fl-row.fl-row-me .fl-txt em{color:#a7d8c6!important}
+@media (max-width:560px){
+  .rail-me .rail-me-ava{width:38px;height:38px;flex:0 0 38px;font-size:17px}
+  #snsFriendList .fl-row.fl-row-me{padding:10px 6px;gap:8px}
+}

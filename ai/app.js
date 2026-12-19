@@ -2150,6 +2150,7 @@
     var n = S.profile.nick;
     $('#topSub').textContent = n ? n + '님 · 24시간 온라인' : '24시간 비서 · 온라인';
     document.title = (n ? n + '님 · ' : '') + '라노 AI';
+    try { if (window.LLANO_MYPROFILE) window.LLANO_MYPROFILE.paint(); } catch (ePM1) { }
   }
 
   /* ── 이벤트 연결 ──────────────────────────────────────── */
@@ -2217,6 +2218,8 @@
     b.addEventListener('click', function () { closeRail(); toolStart(b.getAttribute('data-tool')); });
   });
   $('#btnProfile').addEventListener('click', function () { closeRail(); openProfile(false); });
+  /* 2026-12-19 (v177-toponly) — ☰ 메뉴 서랍 맨 위 「내 정보」 카드 → 내 정보(프로필 사진·이름) 창 */
+  if ($('#railMe')) $('#railMe').addEventListener('click', function () { closeRail(); openProfile(false); });
   $('#btnMemo').addEventListener('click', function () { closeRail(); renderMemo(); $('#sheetMemo').hidden = false; });
   $('#btnInstall2').addEventListener('click', function () { closeRail(); doInstall(); });
 
@@ -3959,6 +3962,26 @@
       });
     }
 
+    /* 👤 2026-12-19 (v177-toponly) — SNS 톡 → 친구 목록 맨 위 「내 프로필」 줄
+       · 내 얼굴 사진(미설정 시 이니셜 → 없으면 기본 👤)과 이름을 보여 주고, 누르면 내 정보 창
+       · 친구 검색 중(q)이나 선택 모드에서는 숨깁니다 */
+    function snsMeProfileRow() {
+      var nm = myProfileName();
+      var avUrl = myAvatarUrl();
+      var ini = nm ? nm.slice(0, 1).toUpperCase() : '';
+      var meRow = el('button', 'fl-row fl-row-me');
+      meRow.type = 'button';
+      meRow.id = 'snsMeRow';
+      meRow.setAttribute('aria-label', t1('내 프로필') + ' — ' + t1('프로필 사진·이름 바꾸기'));
+      meRow.innerHTML =
+        '<span class="fl-ava' + (avUrl ? ' has-img' : '') + '" id="snsMyProfAva" aria-hidden="true">' +
+          (avUrl ? avaSlotHtml(avUrl, '') : (ini ? '<b class="pf-ini">' + esc(ini) + '</b>' : '👤')) + '</span>' +
+        '<span class="fl-txt"><b>' + esc(t1('내 프로필')) + '</b><em id="snsMyProfName">' + esc(nm || t1('이름·사진을 설정해 보세요')) + '</em></span>' +
+        '<span class="fl-me-tag">' + esc(t1('내 정보')) + '</span>';
+      meRow.addEventListener('click', function () { try { openProfile(false); } catch (e0) { } });
+      return meRow;
+    }
+
     function renderFriendList() {
       var box = $('#snsFriendList');
       if (!box) return;
@@ -3974,6 +3997,7 @@
       if (!rows.length) {
         /* 2026-12-16 (#76471) — 앱을 받은 사람이 여기서 바로 이름·번호를 등록합니다 */
         box.innerHTML = '';
+        if (!snsSelMode && !q) box.appendChild(snsMeProfileRow());
         var em = el('div', 'fl-empty');
         if (q) {
           em.innerHTML = '<b>🔍 ' + esc(t1('찾는 친구가 없습니다')) + '</b><span>' + esc(t1('이름이나 전화번호를 다시 확인해 주세요')) + '</span>';
@@ -4000,6 +4024,7 @@
         return;
       }
       box.innerHTML = '';
+      if (!snsSelMode && !q) box.appendChild(snsMeProfileRow());
       rows.forEach(function (m) {
         var key = String(m.id);
         var picked = snsSelMode && !!snsSelIds[key];
@@ -4247,6 +4272,27 @@
     function myAvatarUrl() {
       try { return (S && S.profile && S.profile.avatar) || (ACCT && ACCT.avatar) || ''; } catch (e) { return ''; }
     }
+    /* 🖼️ 2026-12-19 (v177-toponly) — 내 이름(호칭 → 계정 이름) */
+    function myProfileName() {
+      try { return String((S && S.profile && S.profile.nick) || (ACCT && ACCT.name) || '').trim(); } catch (e) { return ''; }
+    }
+    /* 👤 2026-12-19 (v177-toponly) — ☰ 서랍 맨 위 「내 정보」 · SNS 친구 목록 맨 위 「내 프로필」 줄의
+       얼굴 사진(미설정 시 이니셜 → 없으면 기본 👤)과 이름을 최신 상태로 칠합니다. */
+    function paintMyProfileRows() {
+      var url = myAvatarUrl();
+      var nm = myProfileName();
+      var ini = nm ? nm.slice(0, 1).toUpperCase() : '';
+      ['#railMeAva', '#snsMyProfAva'].forEach(function (sel) {
+        var n = $(sel); if (!n) return;
+        n.classList.toggle('has-img', !!url);
+        n.innerHTML = url ? avaSlotHtml(url, '') : (ini ? '<b class="pf-ini">' + esc(ini) + '</b>' : '👤');
+      });
+      var sub = $('#railMeSub');
+      if (sub) sub.textContent = nm ? (nm + ' 님') : t1('프로필 사진 · 이름 설정');
+      var nmEl = $('#snsMyProfName');
+      if (nmEl) nmEl.textContent = nm || t1('이름·사진을 설정해 보세요');
+    }
+    try { window.LLANO_MYPROFILE = { paint: paintMyProfileRows }; } catch (eMPX) { }
     /* 아바타 칸 안쪽 — 사진이 있으면 <img>, 없으면 기존 이모지 */
     function avaSlotHtml(url, fallback) {
       if (url) return '<img class="ava-img" src="' + esc(url) + '" alt="" loading="lazy" decoding="async">';
@@ -4302,6 +4348,7 @@
       });
       ['#profAvaDel', '#snsMyAvaDel'].forEach(function (sel) { var n = $(sel); if (n) n.hidden = !url; });
       ['#profAvaBtn', '#snsMyAvaBtn'].forEach(function (sel) { var n = $(sel); if (n) n.textContent = '📷 ' + t1(url ? '얼굴 사진 바꾸기' : '얼굴 사진 넣기'); });
+      try { paintMyProfileRows(); } catch (ePM0) { }
     }
     function setMyAvatar(url) {
       url = url || '';
@@ -10563,7 +10610,7 @@
       if (sp0.get('mode') === 'sns') switchMode('sns');
     } catch (e) {}
     /* 공용 서버 DB — 앱이 열리면 방·회원·대화를 서버에서 당겨옵니다. */
-    setTimeout(function () { try { shareBoot(); } catch (e) { } try { snsWatchStart(); } catch (eW) { } }, 900);
+    setTimeout(function () { try { shareBoot(); } catch (e) { } try { snsWatchStart(); } catch (eW) { } try { if (window.LLANO_MYPROFILE) window.LLANO_MYPROFILE.paint(); } catch (ePMB) { } }, 900);
     /* 화면으로 돌아오면 바로 새 메시지를 확인합니다(가려진 동안은 Web Push 가 알림) */
     try {
       document.addEventListener('visibilitychange', function () {
