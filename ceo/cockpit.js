@@ -14,7 +14,7 @@
   var doc = document;
   var LOGO = '../assets/llano_trade_logo_alpha.png?v=20261218trade';
   /* 3D 입체 뒤층 전용 — 반투명 번짐(후광)을 털어낸 또렷한 실루엣(검정 사각 바탕·어두운 번짐 0) */
-  var LAYER_LOGO = '../assets/llano_trade_logo_solid.png?v=20261219solid';
+  var LAYER_LOGO = './assets/llano_trade_logo_solid.png?v=20261219solid';
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var txt = function (s) { var e = $(s); return e ? (e.textContent || '').trim() : ''; };
