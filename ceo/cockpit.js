@@ -13,6 +13,8 @@
 
   var doc = document;
   var LOGO = '../assets/llano_trade_logo_alpha.png?v=20261218trade';
+  /* 3D 입체 뒤층 전용 — 반투명 번짐(후광)을 털어낸 또렷한 실루엣(검정 사각 바탕·어두운 번짐 0) */
+  var LAYER_LOGO = '../assets/llano_trade_logo_solid.png?v=20261219solid';
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var txt = function (s) { var e = $(s); return e ? (e.textContent || '').trim() : ''; };
@@ -30,7 +32,7 @@
     wrap.className = 'l3';
     for (var i = 14; i >= 1; i--) {
       var im = doc.createElement('img');
-      im.src = LOGO; im.alt = ''; im.setAttribute('aria-hidden', 'true');
+      im.src = LAYER_LOGO; im.alt = ''; im.setAttribute('aria-hidden', 'true');
       im.style.transform = 'translateZ(' + (-i * step) + 'px)';
       im.style.filter = 'brightness(' + (0.30 + i * 0.020).toFixed(3) + ') saturate(1.45) drop-shadow(0 1px 0 rgba(255,226,150,.38))';
       wrap.appendChild(im);
