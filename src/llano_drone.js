@@ -230,7 +230,7 @@
       '<div class="ld-map" id="ld-map"></div>' +
 
       '<div class="ld-top">' +
-        '<img src="assets/llano_trade_logo.png?v=20261218trade" alt="LLANO">' +
+        '<img src="assets/llano_trade_logo_clean.png?v=20261219clean" alt="LLANO">' +
         '<span class="t1">가상 드론 <em>360°</em> 임장</span>' +
         '<span class="t2">주소만 넣으면, 가지 않고도 한 바퀴 — 지형·지적·진입로를 하늘에서</span>' +
         '<span class="live"><i></i>DRONE VIEW</span>' +

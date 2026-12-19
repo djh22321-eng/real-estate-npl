@@ -1943,7 +1943,9 @@
     fab.className = 'llva-fab';
     fab.setAttribute('aria-label', A('fabLabel'));
     fab.setAttribute('title', A('fabTitle'));
-    fab.innerHTML = '<span class="llva-fab-ic">' + (TXT_ONLY ? '💬' : '🎙️') + '</span><span>' + esc(A('fab')) + '</span>';
+    var FAB_IC_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.2-.6L3 21l1.7-4.6A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.4"/></svg>';
+    var FAB_IC_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+    fab.innerHTML = '<span class="llva-fab-ic" aria-hidden="true">' + (TXT_ONLY ? FAB_IC_CHAT : FAB_IC_MIC) + '</span><span>' + esc(A('fab')) + '</span>';
 
     const panel = document.createElement('div');
     panel.id = 'llvaRoot';

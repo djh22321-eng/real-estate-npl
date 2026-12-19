@@ -1746,8 +1746,8 @@
     bar.innerHTML =
       '<span class="x4-bar-t" aria-hidden="true">⚡ 바로 쓰기</span>' +
       '<span class="x4-voice-slot" id="x4VoiceSlot"></span>' +
-      '<button type="button" class="x4-tb x4-tb-main" id="x4OpenField">📍 현장 임장 모드</button>' +
-      '<button type="button" class="x4-tb x4-tb-voice" id="x4OpenVoice"><span class="x4-dot"></span>🎙️ 말로 찾기</button>';
+      '<button type="button" class="x4-tb x4-tb-main" id="x4OpenField"><svg class="x4-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>현장 임장 모드</span></button>' +
+      '<button type="button" class="x4-tb x4-tb-voice" id="x4OpenVoice"><span class="x4-dot"></span><svg class="x4-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>말로 찾기</span></button>';
     mountToolbar(bar);
     if (bar.classList.contains('x4-toolbar-sticky')) { setTimeout(syncBandTop, 400); setTimeout(syncBandTop, 1500); }
     DOC.getElementById('x4OpenField').onclick = function () { openField(''); };

@@ -343,7 +343,7 @@
     try { narrow = (global.innerWidth || 0) <= 780 ? 1 : 0; } catch (e) { narrow = 0; }
     var member = isMember() ? '🎁 내 초대' : '🎁 지인 초대';
     var h = DOC.getElementById('lrefHead');
-    if (h) h.innerHTML = narrow ? '<span aria-hidden="true">🎁</span>' : member;
+    if (h) h.innerHTML = narrow ? '<span aria-hidden="true">🎁</span>' : '<span class="cf-emo" aria-hidden="true">🎁 </span>내 초대';
     var n = DOC.getElementById('lrefNav');
     if (n) n.innerHTML = member + ' (내 링크 복사·카톡 공유)';
   }

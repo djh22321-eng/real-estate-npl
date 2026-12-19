@@ -412,7 +412,7 @@
       '#llanoI18nBar button{all:unset;cursor:pointer;padding:6px 9px 6px 7px;border-radius:999px;color:#166534;letter-spacing:.02em;display:flex;align-items:center;gap:3px;font-weight:900}',
       '#llanoI18nBar button:hover{background:#EFF7F1}',
       '#llanoI18nBar button[aria-pressed="true"]{background:#166534;color:#fff}',
-      '#llanoI18nBar .i18n-globe{font-size:12px;padding:0 2px 0 4px;color:#166534}',
+      '#llanoI18nBar .i18n-globe{display:block;width:13px;height:13px;flex:0 0 auto;padding:0 2px 0 4px;color:#166534;box-sizing:content-box}',
       '#llanoI18nBar .i18n-loc{border-left:1px solid #DDE7DF;margin-left:1px;padding-left:5px;color:#0f172a;font-weight:800}',
       '#llanoI18nBar .i18n-loc b{color:#166534}',
       '#llanoLocPanel{position:fixed;right:14px;bottom:126px;z-index:2147483001;width:294px;background:#fff;border:1px solid #CFE2D5;',
@@ -453,7 +453,7 @@
     injectCss();
     bar = el('div');
     bar.id = 'llanoI18nBar';
-    bar.innerHTML = '<button type="button" id="llanoLangBtn" aria-haspopup="true" aria-label="Language · 현지 기준"><span class="i18n-globe" aria-hidden="true">🌐</span><b>KO</b></button>';
+    bar.innerHTML = '<button type="button" id="llanoLangBtn" aria-haspopup="true" aria-label="Language · 현지 기준"><svg class="i18n-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c4.2 4.7 4.2 12.3 0 17M12 3.5c-4.2 4.7-4.2 12.3 0 17"/></svg><b>KO</b></button>';
     var slot = document.getElementById('langSlot');
     if (slot) { slot.appendChild(bar); } else { document.body.appendChild(bar); bar.style.position = 'fixed'; bar.style.left = '10px'; bar.style.bottom = '14px'; }
     bar.querySelector('#llanoLangBtn').addEventListener('click', function (e) { e.preventDefault(); togglePanel(); });

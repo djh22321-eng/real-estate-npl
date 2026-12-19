@@ -18,6 +18,7 @@
 .x4-tb.x4-tb-voice{background:#0F172A;color:#fff;border-color:#0F172A}
 .x4-tb.x4-tb-voice:hover{background:#1E293B;color:#fff}
 .x4-tb .x4-dot{width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block}
+.x4-tb .x4-ic{width:15px;height:15px;flex:0 0 auto;display:block}
 .x4-tb.x4-rec .x4-dot{background:#EF4444;animation:x4pulse .9s infinite}
 @keyframes x4pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.35)}}
 @media (max-width:760px){.x4-toolbar{gap:6px;padding:6px 12px;justify-content:center}.x4-tb{font-size:12px;padding:6px 11px}.x4-bar-t{display:none}}

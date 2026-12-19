@@ -461,7 +461,7 @@
   function logoSvg(h) {
     /* 2026-12-18 대표님 확정 — 공식 트레이드 로고 (딥 에메랄드 바탕 + 입체 나뭇잎 원형 L + 민트 LLANO · 비율 1144:516) */
     var w = (h * 1144 / 516).toFixed(1);
-    return '<img class="ll-logo" src="https://llano.co.kr/assets/llano_trade_logo.png?v=20261218trade" width="' + w + '" height="' + h + '" alt="LLANO Discovery" style="display:block;height:' + h + 'px;width:auto">';
+    return '<img class="ll-logo" src="https://llano.co.kr/assets/llano_trade_logo_clean.png?v=20261219clean" width="' + w + '" height="' + h + '" alt="LLANO Discovery" style="display:block;height:' + h + 'px;width:auto">';
   }
   function brokerUrl(addr, which) {
     var q = encodeURIComponent(String(addr || '').replace(/\s+/g, ' ').trim() + ' 공인중개사');

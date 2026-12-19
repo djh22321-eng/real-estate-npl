@@ -2081,7 +2081,7 @@ small{font-size:13px}
   .pl-empty{margin:8px}
 }
 </style>
-<link rel="stylesheet" href="./src/llano_x4.css?v=20261210mkt">
+<link rel="stylesheet" href="./src/llano_x4.css?v=20261219clean">
 <!-- ===== 앱 설치(PWA) : 매니페스트·아이콘·설치 버튼 스타일 (2026-12-04) ===== -->
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=20261215leaf2">
@@ -2094,7 +2094,7 @@ small{font-size:13px}
 <meta name="application-name" content="라노 LLANO">
 <link rel="stylesheet" href="./src/pwa-install.css?v=20261205a">
 <!-- ===== 2026-12-09 : 라노 AI 음성 비서(연속 대화) — 우측 하단 플로팅 버튼 ===== -->
-<link rel="stylesheet" href="./src/llano_voice_assistant.css?v=20261209top">
+<link rel="stylesheet" href="./src/llano_voice_assistant.css?v=20261219clean">
 <!-- 2026-12-05 : 인쇄 공통 — 체크박스가 'on' 글자로 찍히지 않게 네이티브 위젯을 끄고 상자만 그립니다. -->
 <style id="llano-print-fix-20261205">
 @media print{
@@ -2256,7 +2256,7 @@ img,video,iframe,canvas{max-width:100%}
      title="라노마켓 — 1~2만 원대 상품을 사면 라노 리포트 1건 이용권(5,900원 상당) + 명운사주 50% 1회용 쿠폰 즉시 발급 (새 창)">
     <span class="ms-ic" aria-hidden="true">🎟️</span>
     <span class="ms-full"><b>라노마켓</b>에서 <b>1~2만 원대 상품</b>을 구매하면 — <b>라노 리포트 1건 이용권</b>(5,900원 상당) + <b>명운사주 50%</b> 1회용 금장 쿠폰을 주문 완료 화면에서 <b>즉시 발급</b></span>
-    <span class="ms-short"><b>라노마켓</b> 상품 구매 → <b>라노 1건 이용권</b> + <b>사주 50%</b> 쿠폰 즉시 발급</span>
+    <span class="ms-short"><b>라노마켓</b> 구매 → <b>1건 이용권 + 사주 50% 쿠폰</b></span>
     <span class="ms-go">마켓 보기 →</span>
   </a>
   <button type="button" class="ms-x" id="mktStripX" aria-label="안내 닫기">✕</button>
@@ -2264,7 +2264,7 @@ img,video,iframe,canvas{max-width:100%}
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
     <a class="brand" href="#board-hub" aria-label="LLANO Discovery — 섹터 허브(첫 화면)">
-      <img class="ll-logo" src="assets/llano_trade_logo.png?v=20261218trade" width="102" height="46" alt="LLANO Discovery">
+      <img class="ll-logo" src="assets/llano_trade_logo_clean.png?v=20261219clean" width="102" height="46" alt="LLANO Discovery">
       <span class="brand-svc"><b>경매·NPL 리서치</b><small>LLANO DISCOVERY</small></span>
     </a>
     <nav class="topnav" id="topnav">
@@ -2278,11 +2278,11 @@ img,video,iframe,canvas{max-width:100%}
       <a href="#selfserve"><i class="tn-ic" aria-hidden="true">🗂️</i><span class="tn-tx">경매서류·절차</span></a>
       <a href="#apply"><i class="tn-ic" aria-hidden="true">⚡</i><span class="tn-tx">24시 접수</span></a>
     </nav>
-    <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
+    <button class="menu-btn" id="menuBtn" aria-label="메뉴" aria-controls="topnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="lang-slot" id="langSlot" role="group" aria-label="Language"></div>
     <div class="cta-group">
       <button type="button" class="pwa-mini" data-pwa-install title="라노 앱을 휴대폰 홈 화면에 설치"><span class="pwa-mini-dot" aria-hidden="true"></span><span class="pwa-tx-full">📲 앱 설치</span><span class="pwa-tx-short">📲 앱</span></button>
-      <a class="cta cta-pro" href="./analyzer.html" id="ctaPro" target="_self" title="RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동">📊 RE:NPL Pro<span class="cta-suf"> 통합분석기</span></a>
+      <a class="cta cta-pro" href="./analyzer.html" id="ctaPro" target="_self" title="RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동"><span class="cf-emo" aria-hidden="true">📊</span> RE:NPL Pro<span class="cta-suf"> 통합분석기</span></a>
       <a class="cta cta-member" href="#apply" id="ctaMember" title="정회원 가입 — 얼리버드 첫 달 19,000원 · 결제 방법(카드·무통장·전화)을 바로 고르실 수 있습니다">정회원 가입<span class="cta-price">첫 달 1.9만</span></a>
       <a class="cta cta-request" href="#apply" id="ctaRequest">분석 의뢰<span class="cta-suf">하기</span></a>
     </div>
@@ -2612,24 +2612,14 @@ img,video,iframe,canvas{max-width:100%}
       </form>
       <!-- 2026-12-10 : 정면은 제목·주소창·버튼만. 주소를 넣으면 나오는 A4 1장을 작게 미리 보여 줍니다. -->
       <div class="hr-a4" role="figure" aria-label="주소를 넣으면 나오는 A4 1장 권리분석 리포트 미리보기">
-        <div class="hr-a4-pg" aria-hidden="true">
-          <span class="hr-a4-bar w60"></span>
-          <span class="hr-a4-bar w90"></span>
-          <span class="hr-a4-bar w75"></span>
-          <span class="hr-a4-bar w85"></span>
-          <span class="hr-a4-bar w70"></span>
-          <span class="hr-a4-stamp">A4 1장</span>
-        </div>
-        <div class="hr-a4-tx">
-          <b>주소를 넣으면 <em>A4 1장</em></b>
-          <ul class="hr-a4-list">
-            <li>권리관계</li>
-            <li>건축물대장</li>
-            <li>등기부 원문 미확인</li>
-            <li>실거래</li>
-            <li>AI 감정가</li>
-          </ul>
-        </div>
+        <span class="hr-a4-tag">A4 1장</span>
+        <ul class="hr-a4-list">
+          <li>권리관계</li>
+          <li>건축물대장</li>
+          <li>실거래</li>
+          <li>AI 감정가</li>
+        </ul>
+        <span class="hr-a4-note">등기부 원문 미확인</span>
       </div>
     </div>
 <!-- LLANO_ROLE_HUB_START -->
@@ -2695,33 +2685,33 @@ img,video,iframe,canvas{max-width:100%}
 </style>
 <section class="rl-hub" id="roleHub" aria-label="이용자 목적별 맞춤 바로가기">
   <div class="rl-hub-hd">
-    <b>👤 어디에 쓰실 건가요?</b>
-    <span>내 목적 카드를 누르면 필요한 도구와 바로가기가 바로 펼쳐집니다</span>
+    <b><span class="cf-emo" aria-hidden="true">👤 </span>어디에 쓰실 건가요?</b>
+    <span>목적을 고르면 필요한 도구가 바로 열립니다</span>
   </div>
   <div class="rl-cards" role="tablist" aria-label="이용자 목적">
     <button type="button" class="rl-card r-broker" data-role="broker" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-broker">
-      <span class="rl-ic" aria-hidden="true">🏢</span>
-      <b>공인중개사 전용</b>
-      <small>주소 권리분석 · 계약서·대장 체크 · 손님 전달용 A4 PDF · 중개보수/세금</small>
-      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+      <span class="rl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3"/></svg></span>
+      <span class="rl-tx"><b>공인중개사 전용</b><small>권리분석 · 대장 체크 · A4 PDF</small></span>
+      <svg class="rl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <em>도구 열기 <svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></em>
     </button>
     <button type="button" class="rl-card r-buyer" data-role="buyer" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-buyer">
-      <span class="rl-ic" aria-hidden="true">🏠</span>
-      <b>개인 · 일반 매수자</b>
-      <small>내 집·토지 권리분석 · 실거래가 vs 공시지가 · 적정 매수 상한가 · 대출/취득세</small>
-      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+      <span class="rl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span>
+      <span class="rl-tx"><b>개인 · 일반 매수자</b><small>내 집·토지 권리분석 · 실거래가</small></span>
+      <svg class="rl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <em>도구 열기 <svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></em>
     </button>
     <button type="button" class="rl-card r-auction" data-role="auction" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-auction">
-      <span class="rl-ic" aria-hidden="true">⚖️</span>
-      <b>경매 · 공매 관심자</b>
-      <small>오늘의 추천 저평가 물건 · 전국 법원경매/온비드 검색 · 입찰가 3안 · 입찰표 서류</small>
-      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+      <span class="rl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2 5a3 3 0 0 0 4 0L5 8zm14 0l-2 5a3 3 0 0 0 4 0l-2-5zM9 6h6"/></svg></span>
+      <span class="rl-tx"><b>경매 · 공매 관심자</b><small>추천 저평가물건 · 전국 경매·온비드</small></span>
+      <svg class="rl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <em>도구 열기 <svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></em>
     </button>
     <button type="button" class="rl-card r-npl" data-role="npl" role="tab" aria-selected="false" aria-expanded="false" aria-controls="rl-pane-npl">
-      <span class="rl-ic" aria-hidden="true">💼</span>
-      <b>NPL 투자자</b>
-      <small>NPL 5사 물건 조회 · RE:NPL Pro 정밀 분석 · 채권 할인 매입·배당·유입 수익</small>
-      <em>도구 열기 <span class="ar" aria-hidden="true">▾</span></em>
+      <span class="rl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
+      <span class="rl-tx"><b>NPL 투자자</b><small>NPL 5사 물건 · RE:NPL Pro 분석</small></span>
+      <svg class="rl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <em>도구 열기 <svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></em>
     </button>
   </div>
 
@@ -2896,7 +2886,7 @@ img,video,iframe,canvas{max-width:100%}
 <!-- LLANO_ROLE_HUB_END -->
     <!-- 2026-12-10 : 여러 지번 합산 입력은 카드 밖으로 (정면 카드 간결 유지 · 기능 그대로) -->
     <div class="hr-multi hr-multi-out">
-      <button type="button" class="hr-multi-tog" id="heroMultiTog" aria-expanded="false" aria-controls="heroMultiBox">🧾 여러 지번 한 번에 (2필지 이상 · 합산표)</button>
+      <button type="button" class="hr-multi-tog" id="heroMultiTog" aria-expanded="false" aria-controls="heroMultiBox"><span class="cf-emo" aria-hidden="true">🧾</span> 여러 지번 한 번에 (2필지 이상 · 합산표)</button>
       <div class="hr-multi-box" id="heroMultiBox" hidden>
         <textarea id="heroMultiAddr" rows="3" aria-label="여러 지번 입력" placeholder="필지마다 한 줄씩 넣거나 쉼표로 붙여 넣으세요.&#10;예) 경기 용인시 처인구 이동읍 천리 975-1&#10;　  경기 용인시 처인구 이동읍 천리 975-2&#10;또는  경기 용인시 처인구 이동읍 천리 975-1, 975-2"></textarea>
         <div class="hr-multi-act">
@@ -5426,7 +5416,7 @@ img,video,iframe,canvas{max-width:100%}
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><img class="ll-logo" src="assets/llano_trade_logo.png?v=20261218trade" width="80" height="36" alt="LLANO Discovery"><span class="fb-txt"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span></div>
+      <div class="foot-brand"><img class="ll-logo" src="assets/llano_trade_logo_clean.png?v=20261219clean" width="80" height="36" alt="LLANO Discovery"><span class="fb-txt"><b>리서치 데스크</b>경매·NPL 권리·수익률 분석 자료</span></div>
       <div class="foot-links">
         <a href="#board-s1">추천물건</a>
         <a href="#tools">부동산도구</a>
@@ -5486,7 +5476,7 @@ img,video,iframe,canvas{max-width:100%}
 <div id="adminView" class="admin hidden">
   <div class="ad-gate" id="adminGate">
     <form class="ag-card" id="adminPinForm" autocomplete="off" novalidate>
-      <img class="ll-logo" src="assets/llano_trade_logo.png?v=20261218trade" width="102" height="46" alt="LLANO Discovery">
+      <img class="ll-logo" src="assets/llano_trade_logo_clean.png?v=20261219clean" width="102" height="46" alt="LLANO Discovery">
       <div class="ag-eyebrow">ADMIN CONSOLE</div>
       <h1>LLΛNO Discovery 관리자 인증</h1>
       <p class="ag-sub">관리자 데스크는 비밀번호를 입력해야 열립니다.</p>
@@ -5502,7 +5492,7 @@ img,video,iframe,canvas{max-width:100%}
   <template id="adminTpl">
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="#board-hub" aria-label="LLANO Discovery"><img class="ll-logo" src="assets/llano_trade_logo.png?v=20261218trade" width="80" height="36" alt="LLANO Discovery"><span class="brand-svc"><b>관리자 데스크</b><small>Promotion · Report · Orders</small></span></a>
+      <a class="brand" href="#board-hub" aria-label="LLANO Discovery"><img class="ll-logo" src="assets/llano_trade_logo_clean.png?v=20261219clean" width="80" height="36" alt="LLANO Discovery"><span class="brand-svc"><b>관리자 데스크</b><small>Promotion · Report · Orders</small></span></a>
       <nav class="topnav" style="display:flex">
         <a href="#board-hub" id="backPublic">← 고객 페이지</a>
         <a href="#admin-report">리포트 생성</a>
@@ -5819,7 +5809,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     /* 2026-12-18 대표님 확정 — 공식 트레이드 로고 (딥 에메랄드 바탕 + 입체 나뭇잎 원형 L + 민트 LLANO · 비율 1144:516) */
     var dark = !!(cls && cls.indexOf('ll-dark') > -1);
     var w = (h * 1144 / 516).toFixed(1);
-    return '<img class="ll-logo' + (cls ? ' ' + cls : '') + '" src="' + (dark ? 'https://llano.co.kr/assets/llano_trade_logo_alpha.png?v=20261218trade' : 'https://llano.co.kr/assets/llano_trade_logo.png?v=20261218trade') + '" width="' + w + '" height="' + h + '" alt="LLANO Discovery">';
+    return '<img class="ll-logo' + (cls ? ' ' + cls : '') + '" src="' + (dark ? 'https://llano.co.kr/assets/llano_trade_logo_alpha.png?v=20261218trade' : 'https://llano.co.kr/assets/llano_trade_logo_clean.png?v=20261219clean') + '" width="' + w + '" height="' + h + '" alt="LLANO Discovery">';
   }
 
   /* ---------- 표기 ---------- */
@@ -20630,12 +20620,12 @@ body.ll-plus,body.ll-plus button,body.ll-plus input,body.ll-plus select{font-fam
 })();
 </script>
 <!-- APT_RANK_END -->
-<script src="./src/llano_report.js?v=20261219a" defer></script>
+<script src="./src/llano_report.js?v=20261219clean" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
-<script src="./src/llano_x4.js?v=20261211sec1" defer></script>
-<script src="./src/llano_referral.js?v=20261210c" defer></script>
+<script src="./src/llano_x4.js?v=20261219clean" defer></script>
+<script src="./src/llano_referral.js?v=20261219clean" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
-<script src="./src/llano_voice_assistant.js?v=20261217txt" defer></script>
+<script src="./src/llano_voice_assistant.js?v=20261219clean" defer></script>
 <!-- ===== 2026-12-10 · 정회원 특별할인 가입 팝업 (첫 방문 1회 · 오늘 하루 보지 않기) ===== -->
 <script src="./src/llano_popup.js?v=20261216mob" defer></script>
 <!-- ===== 2026-12-10 · 📋 계약서 · 건축물대장 자동 체크 ===== -->
@@ -22550,6 +22540,337 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
 @media (max-width:767px){ #publicTopbar .brand .ll-logo{height:42px!important} }
 @media (max-width:400px){ #publicTopbar .brand .ll-logo{height:36px!important} }
 </style>
+<style id="llano-clean-focus-1219">
+/* ============================================================================
+   2026-12-19 — 라노 부동산 첫 화면 「정돈 시안 (clean focus)」 실서버 적용
+   · 대상: 쿠폰 띠 · 상단 바 · 퀵버튼 3종 · 히어로(주소창) · 4대 목적 카드
+   · 색 3색: 흰색 #FFFFFF · 딥 에메랄드 #065F46 · 진한 검정 #0F172A
+             (+ 옅은 톤 #E4F1EA · #E6F4EC · #F2F8F5)
+   · 아이콘: 진한 검정 #0F172A — ☰ 2.3px · 퀵 2.2px · 목적 카드 2.05px · PC 메뉴 1.95px
+   · 기존 기능·ID·이벤트·순서는 그대로 두고 보이는 모습만 덮어씁니다.
+   ============================================================================ */
+.cf-emo{display:none!important}
+
+/* ── 1. 쿠폰 배너 : 노란 톤 → 연민트 단일 톤 한 줄 ───────────────────────── */
+#mktStrip.mkt-strip{height:32px!important;min-height:32px!important;padding:0 34px!important;gap:0!important;
+  background:#E4F1EA!important;border-bottom:0!important;color:#065F46!important;
+  font-size:13px!important;font-weight:500!important;letter-spacing:-.2px!important;line-height:1!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;overflow:hidden}
+#mktStrip .ms-l{gap:0!important;flex-wrap:nowrap!important;color:#065F46!important;font-size:13px!important;font-weight:500!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#mktStrip .ms-l:hover{color:#065F46!important}
+#mktStrip b{color:#065F46!important;font-weight:700!important}
+#mktStrip .ms-ic{display:none!important}
+#mktStrip .ms-go{display:none!important}
+#mktStrip .ms-x{right:10px!important;width:22px!important;height:22px!important;top:50%!important;transform:translateY(-50%)!important;
+  background:none!important;color:#065F46!important;font-size:12px!important;font-weight:700!important;padding:0!important;border-radius:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#mktStrip .ms-x:hover{background:none!important;color:#034732!important}
+
+/* ── 2. 상단 바 (모바일 기준) ─────────────────────────────────────────────── */
+#publicTopbar{background:#fff!important;border-bottom:1px solid rgba(15,23,42,.10)!important;box-shadow:none!important}
+#publicTopbar .wrap{height:58px!important;min-height:58px!important;max-width:none!important;padding:0 16px!important;gap:8px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important}
+#publicTopbar .brand{gap:0!important;flex:0 0 auto!important;margin-right:0!important}
+#publicTopbar .brand .ll-logo{height:36px!important;width:auto!important;max-width:none!important}
+#publicTopbar .brand-svc{display:none!important}
+#publicTopbar .menu-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;margin-left:auto!important;
+  border:1.5px solid rgba(15,23,42,.26)!important;border-radius:12px!important;background:#E6F4EC!important;color:#0F172A!important;
+  font-size:0!important;line-height:1!important;flex:0 0 auto!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent;box-shadow:none!important}
+#publicTopbar .menu-btn:hover{background:#DCEFE5!important}
+#publicTopbar .menu-btn svg{width:21px!important;height:21px!important;stroke-width:2.3!important;color:#0F172A!important;display:block}
+#publicTopbar .la-slot{margin:0!important;gap:0!important}
+#publicTopbar .la-guestlink{display:inline-flex!important;align-items:center!important;font-size:15.5px!important;font-weight:600!important;line-height:40px!important;
+  height:40px!important;min-height:40px!important;padding:0 6px!important;color:#0F172A!important;text-decoration:none!important;white-space:nowrap!important;letter-spacing:-.2px!important}
+#publicTopbar .la-guestlink:hover{color:#065F46!important}
+#publicTopbar #ctaMember.cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:40px!important;min-height:40px!important;
+  padding:0 14px!important;border-radius:12px!important;background:#065F46!important;border:0!important;color:#fff!important;
+  font-size:15.5px!important;font-weight:700!important;letter-spacing:-.2px!important;box-shadow:none!important;white-space:nowrap!important;line-height:1!important}
+#publicTopbar #ctaMember.cta:hover{background:#034732!important;box-shadow:none!important;filter:none!important}
+#publicTopbar #ctaMember .cta-price{display:none!important}
+#publicTopbar .topnav a .tn-ic{display:none!important}
+
+/* 메뉴 12종 아이콘 (진한 검정 #0F172A · 선 1.95px) — a 요소 ::before 로 그려 i18n 문구 교체에도 유지 */
+#publicTopbar .topnav a::before{content:"";display:inline-block;flex:0 0 auto;width:15px;height:15px;background:center/15px 15px no-repeat}
+#publicTopbar .topnav a#lrefNav::before{content:none!important}
+#publicTopbar .topnav a[href="#board-s1"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M12 3.8l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a[href="#diag"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%223.6%22 y=%223.6%22 width=%226.8%22 height=%226.8%22 rx=%221.6%22/%3E%3Crect x=%2213.6%22 y=%223.6%22 width=%226.8%22 height=%226.8%22 rx=%221.6%22/%3E%3Crect x=%223.6%22 y=%2213.6%22 width=%226.8%22 height=%226.8%22 rx=%221.6%22/%3E%3Crect x=%2213.6%22 y=%2213.6%22 width=%226.8%22 height=%226.8%22 rx=%221.6%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a[href="#tools"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M4 20l1.1-4.1L15.6 5.4a2.1 2.1 0 0 1 3 3L8.1 18.9z%22/%3E%3Cpath d=%22M13.6 7.4l3 3%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a[href="#board-s11"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M13.6 3H7.6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.8a2 2 0 0 0 2-2V8z%22/%3E%3Cpath d=%22M13.6 3v5h5%22/%3E%3Cpath d=%22M9.2 13.5h5.6M9.2 17h4%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a.tn-tax::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%225%22 y=%223%22 width=%2214%22 height=%2218%22 rx=%222.2%22/%3E%3Cpath d=%22M8.6 7.2h6.8%22/%3E%3Cpath d=%22M8.8 11.6h.01M12 11.6h.01M15.2 11.6h.01M8.8 16h.01M12 16h.01M15.2 16h.01%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a[href="#segments"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M16 11l2 2 4-4%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a[href="#products"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M20.4 13.6l-6.8 6.8a2 2 0 0 1-2.8 0l-6.4-6.4a2 2 0 0 1-.6-1.4V4.6A1.6 1.6 0 0 1 5.4 3h8c.5 0 1 .2 1.4.6l5.6 5.6a2 2 0 0 1 0 2.8z%22/%3E%3Ccircle cx=%228.4%22 cy=%228%22 r=%221.5%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a[href="#selfserve"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M13.4 3H7.4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9.2a2 2 0 0 0 2-2V8z%22/%3E%3Cpath d=%22M13.4 3v5h5%22/%3E%3Ccircle cx=%2212%22 cy=%2215.2%22 r=%222.7%22/%3E%3C/svg%3E")}
+#publicTopbar .topnav a[href="#apply"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M13 2 5 13.2h6.2L10 22l8-11.2h-6.2z%22/%3E%3C/svg%3E")}
+#publicTopbar #ctaPro::before{content:"";display:inline-block;flex:0 0 auto;width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M4 4v16h16%22/%3E%3Cpath d=%22M7.6 15l4-4.6 3 2.9 4.6-6.1%22/%3E%3C/svg%3E") center/15px 15px no-repeat}
+#publicTopbar #lrefHead::before{content:"";display:inline-block;flex:0 0 auto;width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%229.6%22 cy=%228%22 r=%223.5%22/%3E%3Cpath d=%22M3.6 20a6 6 0 0 1 12 0%22/%3E%3Cpath d=%22M18.6 8v6M15.6 11h6%22/%3E%3C/svg%3E") center/15px 15px no-repeat}
+#publicTopbar #ctaRequest::before{content:"";display:inline-block;flex:0 0 auto;width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F172A%27 stroke-width=%271.95%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2210.8%22 cy=%2210.8%22 r=%226.8%22/%3E%3Cpath d=%22M15.8 15.8L20.5 20.5%22/%3E%3C/svg%3E") center/15px 15px no-repeat}
+
+/* ☰ 서랍 — 1180px 이하(태블릿 포함)에서 펼쳤을 때: 정돈된 목록 */
+@media (max-width:1180px){
+  #publicTopbar .topnav.open{display:flex!important;position:absolute!important;top:58px!important;left:0!important;right:0!important;z-index:70!important;margin-left:0!important;
+    background:#fff!important;box-shadow:0 18px 36px rgba(15,23,42,.16)!important;flex-direction:column!important;align-items:stretch!important;
+    padding:4px 16px 14px!important;border-bottom:1px solid rgba(15,23,42,.10)!important;gap:0!important;
+    max-height:calc(100vh - 70px);overflow-y:auto!important;overflow-x:hidden!important}
+  #publicTopbar .topnav.open a:not(#lrefNav):not([href="#apply"]),
+  #publicTopbar .topnav.open #lrefNav{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;
+    padding:12px 4px!important;border:0!important;border-bottom:1px solid rgba(15,23,42,.08)!important;border-radius:0!important;
+    background:none!important;box-shadow:none!important;color:#0F172A!important;font-size:15.5px!important;font-weight:600!important;
+    letter-spacing:-.2px!important;text-align:left!important;line-height:1.3!important;transform:none!important;white-space:normal!important}
+  #publicTopbar .topnav.open #lrefNav{color:#065F46!important;font-weight:700!important}
+  #publicTopbar .topnav.open a:hover{background:none!important;color:#065F46!important;transform:none!important;box-shadow:none!important}
+  #publicTopbar .topnav a::before{width:18px!important;height:18px!important;background-size:18px 18px!important}
+  #publicTopbar #stdDrawerExtra{display:flex!important;flex-direction:column!important;gap:8px!important;padding:12px 0 0!important}
+}
+
+/* ── 3. 퀵버튼 3종 : 제각각 진한 배경 → 흰 바탕 · 진한 검정 아이콘/글씨 ───── */
+#publicTopbar #x4Toolbar{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+  padding:6px 16px 6px!important;margin:0!important;background:#fff!important;border:0!important;border-bottom:1px solid rgba(15,23,42,.10)!important;
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  width:100%!important;box-sizing:border-box!important}
+#publicTopbar #x4Toolbar::-webkit-scrollbar{display:none}
+#publicTopbar #x4Toolbar .x4-bar-t{display:none!important}
+#publicTopbar #x4Toolbar .x4-voice-slot{display:contents!important}
+#publicTopbar #x4Toolbar .x4-tb,
+#publicTopbar #x4Toolbar .llva-fab{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  flex:0 0 auto!important;height:36px!important;min-height:36px!important;padding:0 11px!important;margin:0!important;
+  border:1.5px solid rgba(15,23,42,.30)!important;border-radius:10px!important;background:#fff!important;color:#0F172A!important;
+  font-family:inherit!important;font-size:13px!important;font-weight:700!important;letter-spacing:-.2px!important;line-height:1!important;
+  white-space:nowrap!important;box-shadow:none!important;cursor:pointer!important;transform:none!important;filter:none!important}
+#publicTopbar #x4Toolbar .x4-tb:hover,
+#publicTopbar #x4Toolbar .llva-fab:hover,
+#publicTopbar #x4Toolbar .llva-fab.on{background:#fff!important;border-color:#0F172A!important;color:#0F172A!important;box-shadow:none!important;filter:none!important;transform:none!important}
+#publicTopbar #x4Toolbar .x4-tb .x4-ic{width:16px!important;height:16px!important;flex:0 0 auto!important;color:#0F172A!important;stroke-width:2.2!important;display:block}
+#publicTopbar #x4Toolbar .x4-dot{display:none!important}
+#publicTopbar #x4Toolbar .llva-fab .llva-fab-ic{display:flex!important;align-items:center!important;justify-content:center!important;width:16px!important;height:16px!important;font-size:0!important;line-height:1!important}
+#publicTopbar #x4Toolbar .llva-fab .llva-fab-ic svg{width:16px!important;height:16px!important;display:block!important;color:#0F172A!important;stroke-width:2.2!important}
+
+/* ── 4. 히어로 — 연민트 바탕 · 흰 카드 하나 · 3단계 글씨 ─────────────────── */
+#heroRights{background:#F2F8F5!important;border-bottom:0!important;padding:12px 0 0!important;display:block!important;overflow:visible!important;box-shadow:none!important}
+#heroRights:before,#heroRights:after{display:none!important}
+#heroRights .sgfx{display:none!important}
+#heroRights .hr-wrap{max-width:none!important;width:100%!important;padding:0 16px!important;margin:0 auto!important;box-sizing:border-box!important}
+#heroRights .hr-card{max-width:none!important;margin:0!important;background:#fff!important;border:1px solid rgba(15,23,42,.10)!important;border-radius:18px!important;
+  padding:18px!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important;text-align:left!important}
+#heroRights .hr-badge{display:none!important}
+#heroRights .hr-card h1{margin:0 0 14px!important;font-size:26px!important;line-height:1.28!important;font-weight:800!important;letter-spacing:-.6px!important;color:#0F172A!important}
+#heroRights .hr-card h1 em{color:#065F46!important;font-style:normal}
+#heroRights .hr-form{display:flex!important;flex-direction:column!important;gap:8px!important;max-width:none!important;margin:0!important;grid-template-columns:none!important}
+#heroRights .hr-field{position:relative!important;display:flex!important;align-items:center!important;min-width:0!important;width:100%!important;flex:1 1 auto!important}
+#heroRights .hr-field input{width:100%!important;height:54px!important;border:2px solid #0F172A!important;border-radius:14px!important;padding:0 14px 0 44px!important;
+  font-size:15.5px!important;font-weight:600!important;font-family:inherit!important;color:#0F172A!important;background:#fff!important;
+  box-shadow:none!important;text-align:left!important;letter-spacing:-.2px!important;transition:box-shadow .16s,border-color .16s}
+#heroRights .hr-field input::placeholder{color:#0F172A!important;opacity:1!important;font-weight:600!important}
+#heroRights .hr-field input:placeholder-shown{text-align:left!important}
+#heroRights .hr-field input:focus{outline:none!important;border-color:#0F172A!important;background:#fff!important;box-shadow:0 0 0 4px rgba(15,23,42,.10)!important}
+#heroRights .hr-field input:hover{border-color:#0F172A!important;box-shadow:none!important}
+#heroRights .hr-field.hr-spot input{border-color:#065F46!important;box-shadow:0 0 0 5px rgba(6,95,70,.16)!important}
+#heroRights .hr-pin{left:14px!important;width:20px!important;height:20px!important;color:#0F172A!important;stroke:#0F172A!important;stroke-width:1.9!important}
+#heroRights .hr-go{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  height:54px!important;width:100%!important;padding:0 20px!important;border:0!important;border-radius:14px!important;background:#065F46!important;color:#fff!important;
+  font-size:15.5px!important;font-weight:700!important;letter-spacing:-.2px!important;white-space:nowrap!important;cursor:pointer!important;
+  box-shadow:none!important;line-height:1!important}
+#heroRights .hr-go:hover{background:#034732!important}
+#heroRights .hr-go[disabled]{opacity:.66!important;cursor:progress!important}
+#heroRights .hr-go span{font-size:17px;line-height:1;font-weight:700}
+
+/* A4 1장 안내 — 점선 박스 → 한 줄 체크 요약 */
+#heroRights .hr-a4{display:flex!important;align-items:center!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:4px 5px!important;
+  width:auto!important;max-width:none!important;margin:12px 0 0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;text-align:left!important}
+#heroRights .hr-a4-pg{display:none!important}
+#heroRights .hr-a4-tag{display:inline-block!important;background:#E4F1EA!important;color:#065F46!important;font-size:12.5px!important;font-weight:700!important;
+  border-radius:6px!important;padding:2px 4px!important;white-space:nowrap!important;line-height:1.3!important;letter-spacing:-.4px!important}
+#heroRights .hr-a4-list{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 6px!important;margin:0!important;padding:0!important;list-style:none!important;grid-template-columns:none!important}
+#heroRights .hr-a4-list li{position:relative!important;display:inline-flex!important;align-items:center!important;padding:0 0 0 11px!important;margin:0!important;
+  font-size:12.5px!important;font-weight:500!important;color:#0F172A!important;line-height:1.35!important;white-space:nowrap!important;letter-spacing:-.4px!important}
+#heroRights .hr-a4-list li:before{content:""!important;position:absolute!important;left:0!important;top:50%!important;width:11px!important;height:11px!important;margin-top:-5.5px!important;
+  border-radius:0!important;border:0!important;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23065F46%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%22M5 12.5l4.5 4.5L19 7%22/%3E%3C/svg%3E") center/11px 11px no-repeat!important}
+#heroRights .hr-a4-note{display:inline-block!important;font-size:11.5px!important;font-weight:500!important;color:rgba(15,23,42,.55)!important;white-space:nowrap!important;letter-spacing:-.2px!important}
+
+/* 여러 지번 한 번에 — 흰 알약 버튼 */
+#heroRights .hr-multi-out{max-width:none!important;margin:12px 0 0!important;text-align:center!important}
+#heroRights .hr-multi-tog{display:inline-flex!important;align-items:center!important;gap:6px!important;background:#fff!important;border:1px solid rgba(6,95,70,.28)!important;
+  color:#065F46!important;font-family:inherit!important;font-size:13px!important;font-weight:600!important;border-radius:999px!important;padding:8px 14px!important;
+  cursor:pointer!important;line-height:1.3!important;box-shadow:none!important;text-decoration:none!important}
+#heroRights .hr-multi-tog:hover{background:#fff!important;border-color:#065F46!important}
+#heroRights .hr-multi-tog[aria-expanded="true"]{background:#fff!important;border-color:#065F46!important}
+#heroRights .hr-multi-tog:after{content:"→";font-weight:700}
+#heroRights .hr-multi-box{border:1px solid rgba(15,23,42,.10)!important;background:#fff!important;border-radius:14px!important;padding:12px!important}
+
+/* ── 5. 4대 목적 카드 — 단일 딥 에메랄드 · 진한 검정 아이콘 ─────────────── */
+#roleHub{max-width:none!important;margin:12px 0 0!important;padding:16px 16px 2px!important;background:#fff!important;
+  border:1px solid rgba(15,23,42,.10)!important;border-radius:18px!important;box-shadow:none!important}
+#roleHub .rl-hub-hd{display:block!important;margin:0!important;padding:0!important}
+#roleHub .rl-hub-hd b{display:block!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.4px!important;color:#0F172A!important;line-height:1.3!important}
+#roleHub .rl-hub-hd > span{display:none!important}
+#roleHub .rl-cards{display:flex!important;flex-direction:column!important;gap:0!important;margin-top:6px!important;grid-template-columns:none!important}
+#roleHub .rl-card{display:grid!important;grid-template-columns:38px minmax(0,1fr) 19px!important;grid-template-areas:"ic tx ch"!important;
+  align-items:center!important;column-gap:12px!important;row-gap:0!important;width:100%!important;
+  padding:11px 0!important;border:0!important;border-top:1px solid rgba(15,23,42,.10)!important;border-radius:0!important;
+  background:#fff!important;box-shadow:none!important;text-align:left!important;transform:none!important;min-height:0!important;flex-direction:row!important}
+#roleHub .rl-card:hover,#roleHub .rl-card:focus-visible{border-top-color:rgba(15,23,42,.10)!important;background:#fff!important;box-shadow:none!important;transform:none!important;outline:none!important}
+#roleHub .rl-card[aria-expanded="true"]{background:#F2F8F5!important;border-top-color:rgba(15,23,42,.10)!important;box-shadow:none!important;outline:none!important}
+#roleHub .rl-card.r-broker,#roleHub .rl-card.r-buyer,#roleHub .rl-card.r-auction,#roleHub .rl-card.r-npl,
+#roleHub .rl-card.r-broker[aria-expanded="true"],#roleHub .rl-card.r-buyer[aria-expanded="true"],#roleHub .rl-card.r-auction[aria-expanded="true"],#roleHub .rl-card.r-npl[aria-expanded="true"]{border-top-color:rgba(15,23,42,.10)!important;border-left:0!important;border-right:0!important;border-bottom:0!important}
+#roleHub .rl-card .rl-ic{grid-area:ic!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:38px!important;height:38px!important;border-radius:50%!important;background:#E6F4EC!important;border:1px solid rgba(15,23,42,.16)!important;
+  color:#0F172A!important;margin:0!important;font-size:0!important;box-shadow:none!important;flex:0 0 auto!important}
+#roleHub .rl-card.r-broker .rl-ic,#roleHub .rl-card.r-buyer .rl-ic,#roleHub .rl-card.r-auction .rl-ic,#roleHub .rl-card.r-npl .rl-ic{background:#E6F4EC!important;box-shadow:none!important;border:1px solid rgba(15,23,42,.16)!important}
+#roleHub .rl-card .rl-ic svg{display:block!important;width:20px!important;height:20px!important;color:#0F172A!important;stroke-width:2.05!important}
+#roleHub .rl-card .rl-tx{grid-area:tx!important;display:block!important;min-width:0!important;flex:1 1 auto!important;width:auto!important;margin:0!important}
+#roleHub .rl-card b{display:block!important;font-size:15.5px!important;font-weight:700!important;color:#0F172A!important;letter-spacing:-.2px!important;line-height:1.3!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important;flex:none!important}
+#roleHub .rl-card small{display:block!important;font-size:13px!important;font-weight:500!important;color:rgba(15,23,42,.64)!important;line-height:1.35!important;
+  margin:2px 0 0!important;padding:0!important;min-height:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#roleHub .rl-card .rl-chev{grid-area:ch!important;display:block!important;width:19px!important;height:19px!important;color:#0F172A!important;stroke-width:2.5!important;flex:0 0 auto!important;transition:transform .18s}
+#roleHub .rl-card[aria-expanded="true"] .rl-chev{transform:rotate(180deg)}
+#roleHub .rl-card em{display:none!important}
+#roleHub .rl-card em .ar{display:block!important;width:15px!important;height:15px!important;stroke-width:2.2!important;color:#fff!important}
+
+/* ── 6. PC (900px 이상) : 히어로 · 목적 카드 · 퀵바 ─────────────────────── */
+@media (min-width:900px){
+  #mktStrip.mkt-strip{height:36px!important;min-height:36px!important;font-size:14px!important}
+  #mktStrip .ms-l{font-size:14px!important}
+  #heroRights{padding:0 0 26px!important}
+  #heroRights .hr-wrap{max-width:1128px!important;padding:20px 24px 0!important}
+  #heroRights .hr-card{border-radius:22px!important;padding:30px 40px 28px!important;box-shadow:0 1px 2px rgba(15,23,42,.05)!important}
+  #heroRights .hr-card h1{margin-bottom:20px!important;font-size:38px!important;line-height:1.22!important}
+  #heroRights .hr-form{flex-direction:row!important;gap:10px!important}
+  #heroRights .hr-field input{height:60px!important;font-size:17px!important;padding:0 18px 0 48px!important}
+  #heroRights .hr-pin{left:18px!important}
+  #heroRights .hr-go{width:auto!important;height:60px!important;padding:0 26px!important;font-size:17px!important}
+  #heroRights .hr-a4{margin-top:16px!important;gap:8px 12px!important}
+  #heroRights .hr-a4-tag{font-size:14px!important;padding:2px 7px!important}
+  #heroRights .hr-a4-list{gap:8px 12px!important}
+  #heroRights .hr-a4-list li{font-size:14px!important;padding-left:15px!important}
+  #heroRights .hr-a4-list li:before{width:12px!important;height:12px!important;margin-top:-6px!important;background-size:12px 12px!important}
+  #heroRights .hr-a4-note{font-size:12.5px!important}
+  #heroRights .hr-multi-out{margin-top:14px!important}
+  #heroRights .hr-multi-tog{font-size:14px!important;padding:9px 16px!important}
+
+  #publicTopbar #x4Toolbar{justify-content:flex-end!important;gap:10px!important;padding:0 max(24px,calc((100% - 1080px)/2)) 12px!important;
+    border-bottom:0!important;overflow:visible!important}
+  #publicTopbar #x4Toolbar .x4-tb,
+  #publicTopbar #x4Toolbar .llva-fab{height:38px!important;min-height:38px!important;padding:0 14px!important;border-radius:999px!important;font-size:14px!important}
+
+  #roleHub{margin:0!important;padding:24px 0 0!important;background:none!important;border:0!important;border-radius:0!important}
+  #roleHub .rl-hub-hd b{font-size:20px!important}
+  #roleHub .rl-hub-hd > span{display:block!important;margin-top:4px!important;font-size:14px!important;font-weight:500!important;color:rgba(15,23,42,.64)!important;letter-spacing:-.2px!important}
+  #roleHub .rl-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin-top:14px!important}
+  #roleHub .rl-card{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;padding:18px!important;
+    border:1px solid rgba(15,23,42,.10)!important;border-radius:16px!important;background:#fff!important;transform:none!important}
+  #roleHub .rl-card:hover,#roleHub .rl-card:focus-visible{border-color:rgba(6,95,70,.45)!important;background:#fff!important;box-shadow:0 2px 6px rgba(15,23,42,.06)!important;transform:none!important}
+  #roleHub .rl-card[aria-expanded="true"]{background:#F2F8F5!important;border-color:rgba(6,95,70,.45)!important}
+  #roleHub .rl-card.r-broker,#roleHub .rl-card.r-buyer,#roleHub .rl-card.r-auction,#roleHub .rl-card.r-npl{background:#fff!important}
+  #roleHub .rl-card.r-broker[aria-expanded="true"],#roleHub .rl-card.r-buyer[aria-expanded="true"],#roleHub .rl-card.r-auction[aria-expanded="true"],#roleHub .rl-card.r-npl[aria-expanded="true"]{background:#F2F8F5!important}
+  #roleHub .rl-card.r-broker:hover,#roleHub .rl-card.r-buyer:hover,#roleHub .rl-card.r-auction:hover,#roleHub .rl-card.r-npl:hover,
+  #roleHub .rl-card.r-broker[aria-expanded="true"],#roleHub .rl-card.r-buyer[aria-expanded="true"],#roleHub .rl-card.r-auction[aria-expanded="true"],#roleHub .rl-card.r-npl[aria-expanded="true"]{border-color:rgba(6,95,70,.45)!important}
+  #roleHub .rl-card .rl-ic{width:42px!important;height:42px!important;margin:0!important;grid-area:auto!important}
+  #roleHub .rl-card .rl-ic svg{width:21px!important;height:21px!important}
+  #roleHub .rl-card .rl-tx{flex:0 0 auto!important;width:100%!important;margin-top:12px!important;grid-area:auto!important}
+  #roleHub .rl-card b{font-size:17px!important;white-space:normal!important;overflow:visible!important}
+  #roleHub .rl-card small{margin-top:6px!important;font-size:14px!important;line-height:1.4!important;min-height:40px!important;white-space:normal!important;overflow:visible!important}
+  #roleHub .rl-card .rl-chev{display:none!important}
+  #roleHub .rl-card em{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;margin-top:14px!important;
+    height:44px!important;width:100%!important;padding:0!important;border-radius:12px!important;background:#065F46!important;color:#fff!important;
+    font-size:14px!important;font-weight:700!important;letter-spacing:-.2px!important;box-shadow:none!important;font-style:normal!important;line-height:1!important}
+  #roleHub .rl-card.r-broker em,#roleHub .rl-card.r-buyer em,#roleHub .rl-card.r-auction em,#roleHub .rl-card.r-npl em{background:#065F46!important;color:#fff!important;box-shadow:none!important}
+}
+
+/* ── 7. PC 상단 바 (1181px 이상) : 로고 + 메뉴 12종 + ☰ · 로그인 · 앱 설치 · 정회원 가입 ── */
+@media (min-width:1181px){
+  #publicTopbar .wrap{height:64px!important;min-height:64px!important;padding:0 28px!important;gap:0!important}
+  #publicTopbar .brand .ll-logo{height:32px!important}
+  #publicTopbar .brand{margin-right:18px!important}
+  #publicTopbar .cta-group{display:contents!important}
+  #publicTopbar .topnav{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;margin-left:0!important;
+    flex:0 1 auto!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-ms-overflow-style:none}
+  #publicTopbar .topnav::-webkit-scrollbar{display:none}
+  #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]){display:inline-flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important;
+    padding:6px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+    color:#0F172A!important;font-size:14px!important;font-weight:600!important;letter-spacing:-.2px!important;line-height:1.2!important;white-space:nowrap!important;
+    text-decoration:none!important;min-height:0!important;transform:none!important}
+  #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]):hover,
+  #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]):focus-visible{color:#065F46!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;outline:none!important}
+  #publicTopbar .topnav a.tn-tax{background:none!important;color:#0F172A!important;box-shadow:none!important;margin-left:0!important;font-weight:600!important}
+  #publicTopbar .topnav a[href="#apply"]{display:none!important}
+  #publicTopbar .topnav a#lrefNav{display:none!important}
+
+  #publicTopbar #ctaPro,
+  #publicTopbar #lrefHead,
+  #publicTopbar #ctaRequest{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;flex:0 0 auto!important;
+    height:auto!important;min-height:0!important;margin-left:10px!important;padding:6px 0!important;border:0!important;border-radius:0!important;
+    background:none!important;box-shadow:none!important;transform:none!important;white-space:nowrap!important;letter-spacing:-.2px!important;line-height:1.2!important;
+    text-decoration:none!important;text-align:left!important;cursor:pointer!important}
+  #publicTopbar #ctaPro{order:3!important;color:#0F172A!important;font-size:14px!important;font-weight:600!important}
+  #publicTopbar #lrefHead{order:4!important;color:#0F172A!important;font-size:14px!important;font-weight:600!important;font-family:inherit!important}
+  #publicTopbar #ctaRequest{order:6!important;color:#065F46!important;font-size:14px!important;font-weight:700!important}
+  #publicTopbar #ctaPro:hover,#publicTopbar #lrefHead:hover,#publicTopbar #ctaRequest:hover{background:none!important;color:#065F46!important;border:0!important;box-shadow:none!important;filter:none!important}
+  #publicTopbar #ctaPro .cta-suf,#publicTopbar #ctaRequest .cta-suf{display:none!important}
+
+  #publicTopbar .lang-slot{order:5!important;display:flex!important;align-items:center!important;margin:0 0 0 10px!important;padding:0!important}
+  #publicTopbar #llanoI18nBar{position:static!important;display:flex!important;align-items:center!important;background:none!important;border:0!important;border-radius:0!important;
+    padding:0!important;box-shadow:none!important;font:inherit!important;white-space:nowrap!important}
+  #publicTopbar #llanoI18nBar button{all:unset!important;display:inline-flex!important;align-items:center!important;gap:4px!important;cursor:pointer!important;
+    padding:6px 0!important;border-radius:0!important;background:none!important;color:#0F172A!important;font-size:14px!important;font-weight:600!important;
+    letter-spacing:-.2px!important;line-height:1.2!important}
+  #publicTopbar #llanoI18nBar button:hover{background:none!important;color:#065F46!important}
+  #publicTopbar #llanoI18nBar .i18n-globe{display:block!important;width:15px!important;height:15px!important;padding:0!important;color:#0F172A!important;font-size:0!important;flex:0 0 auto!important}
+
+  /* PC ☰ — 누르면 메뉴 12종이 드롭다운 패널로 펼쳐짐 */
+  #publicTopbar .topnav.open{display:flex!important;position:absolute!important;top:64px!important;right:24px!important;left:auto!important;width:300px!important;margin-left:0!important;
+    flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:6px 16px 12px!important;background:#fff!important;
+    border:1px solid rgba(15,23,42,.10)!important;border-radius:16px!important;box-shadow:0 18px 40px rgba(15,23,42,.16)!important;z-index:80!important;
+    overflow-y:auto!important;overflow-x:hidden!important;max-height:calc(100vh - 90px)}
+  #publicTopbar .topnav.open a:not(#lrefNav):not([href="#apply"]){display:flex!important;width:100%!important;padding:11px 4px!important;gap:10px!important;
+    border-bottom:1px solid rgba(15,23,42,.08)!important;font-size:15px!important;color:#0F172A!important;background:none!important;border-radius:0!important}
+  #publicTopbar .topnav.open a:not(#lrefNav):not([href="#apply"]):hover{background:none!important;color:#065F46!important}
+  #publicTopbar .topnav.open a:not(#lrefNav)::before{width:17px!important;height:17px!important;background-size:17px 17px!important}
+  #publicTopbar .menu-btn{order:7!important;margin-left:auto!important}
+  #publicTopbar .cta-group .la-slot{order:8!important;margin:0 0 0 8px!important;display:inline-flex!important;align-items:center!important;gap:0!important;flex:0 0 auto!important}
+  #publicTopbar .la-guestlink{font-size:17px!important;padding:0 8px!important;height:40px!important;line-height:40px!important}
+  #publicTopbar .cta-group .pwa-mini{order:9!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+    height:36px!important;min-height:36px!important;margin:0 0 0 8px!important;padding:0 10px!important;border-radius:10px!important;
+    background:#fff!important;border:1px solid rgba(15,23,42,.16)!important;color:#0F172A!important;font-size:12.5px!important;font-weight:600!important;
+    letter-spacing:-.2px!important;box-shadow:none!important;white-space:nowrap!important;line-height:1!important;transform:none!important;filter:none!important}
+  #publicTopbar .cta-group .pwa-mini:hover{background:#F2F8F5!important;box-shadow:none!important;transform:none!important;filter:none!important}
+  #publicTopbar .cta-group .pwa-mini .pwa-mini-dot{display:none!important}
+  #publicTopbar #ctaMember.cta{order:10!important;margin:0 0 0 8px!important;height:40px!important;min-height:40px!important;padding:0 16px!important;
+    border-radius:12px!important;background:#065F46!important;border:0!important;color:#fff!important;font-size:17px!important;font-weight:700!important;flex:0 0 auto!important}
+  #publicTopbar .cta-group .cta-request{order:6!important}
+}
+/* 1440 노트북 — 앱 설치 버튼은 짧은 이름으로, 간격 한 단계 조밀하게 */
+@media (min-width:1181px) and (max-width:1579px){
+  #publicTopbar .wrap{padding:0 20px!important}
+  #publicTopbar .brand{margin-right:10px!important}
+  #publicTopbar .topnav{gap:7px!important}
+  #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]){font-size:13.2px!important}
+  #publicTopbar #ctaPro,#publicTopbar #lrefHead,#publicTopbar #ctaRequest{font-size:13.2px!important;margin-left:7px!important}
+  #publicTopbar .lang-slot{margin-left:7px!important}
+  #publicTopbar #llanoI18nBar button{font-size:13.5px!important}
+  #publicTopbar .cta-group .pwa-mini .pwa-tx-full{display:none!important}
+  #publicTopbar .cta-group .pwa-mini .pwa-tx-short{display:inline!important}
+  #publicTopbar .cta-group .pwa-mini{margin-left:6px!important;padding:0 8px!important}
+  #publicTopbar .cta-group .la-slot{margin-left:6px!important}
+  #publicTopbar #ctaMember.cta{font-size:16px!important;padding:0 12px!important;margin-left:6px!important}
+  #publicTopbar .la-guestlink{font-size:16px!important}
+}
+@media (min-width:1181px) and (max-width:1319px){
+  #publicTopbar .wrap{padding:0 20px!important}
+  #publicTopbar .brand{margin-right:12px!important}
+  #publicTopbar .topnav{gap:4px!important}
+  #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]){font-size:12.5px!important;gap:3px!important}
+  #publicTopbar .topnav a:not(#lrefNav)::before{width:13px!important;height:13px!important;background-size:13px 13px!important}
+  #publicTopbar #ctaPro,#publicTopbar #lrefHead,#publicTopbar #ctaRequest{font-size:12.5px!important;margin-left:6px!important;gap:3px!important}
+  #publicTopbar #ctaPro::before,#publicTopbar #lrefHead::before,#publicTopbar #ctaRequest::before{width:13px;height:13px;background-size:13px 13px!important}
+  #publicTopbar .lang-slot{margin-left:6px!important}
+  #publicTopbar #llanoI18nBar button{font-size:12.5px!important}
+  #publicTopbar #llanoI18nBar .i18n-globe{width:13px!important;height:13px!important}
+  #publicTopbar .cta-group .pwa-mini{display:none!important}
+  #publicTopbar #ctaMember.cta{font-size:15px!important;padding:0 12px!important;height:38px!important;min-height:38px!important}
+  #publicTopbar .la-guestlink{font-size:15px!important;padding:0 5px!important}
+  #publicTopbar .menu-btn{width:38px!important;height:38px!important}
+}
+</style>
 <!-- 2026-12-10 : 라노마켓 1줄 띠 닫기 기억(7일) -->
 <script id="mkt-strip-20261210">
 (function(){
@@ -22856,7 +23177,7 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
 </script>
 <!-- llano-guard:js:end -->
 <script src="src/llano_i18n_dict.js?v=20261218trade"></script>
-<script src="src/llano_i18n.js?v=20261214i18n12"></script>
+<script src="src/llano_i18n.js?v=20261219clean"></script>
 <!-- 2026-12-17 — 스마트스토어 주문번호로 결제 확인(원클릭) -->
 <script src="src/naver_claim.js?v=20261217a" defer></script>
 
@@ -22911,7 +23232,7 @@ body[data-auth="member"] .ao-b-btn.sub,body[data-auth="admin"] .ao-b-btn.sub{bac
     box.remove();
     box = null;
   }
-  var mq = window.matchMedia('(max-width:860px)');
+  var mq = window.matchMedia('(max-width:1180px)');
   function sync() { if (mq.matches) toDrawer(); else restore(); }
   sync();
   if (mq.addEventListener) mq.addEventListener('change', sync);
