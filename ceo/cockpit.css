@@ -320,8 +320,8 @@ html.cpk .cpk-ct.gold i{color:#FFD98B}
    정렬은 그대로 두고 두께·빛 반사만 살려 조각 같은 3D 입체로 */
 html.cpk .cpk-logo{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:252px;height:56px;z-index:26;perspective:900px}
 html.cpk .cpk-logo .glow{position:absolute;left:50%;top:52%;width:132%;height:190%;transform:translate(-50%,-50%);
-  border-radius:50%;background:radial-gradient(closest-side,rgba(16,46,92,.55),rgba(16,46,92,.22) 56%,transparent 80%);
-  filter:blur(9px);z-index:-1}
+  border-radius:50%;background:none;
+  filter:none;z-index:-1}
 /* 2026-12-13 대표님 지시 — 함교 정중앙 로고가 비스듬해 보이지 않게 수평·반듯하게 (기울기 0) */
 html.cpk .cpk-logo .l3{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:none;transform-origin:center center}
 html.cpk .cpk-logo #cpkLogoBig{position:relative;width:100%;height:100%}
