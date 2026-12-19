@@ -1195,6 +1195,7 @@
             '<span class="x4-pick-tx"><b>전화로 가입 · 결제</b><em>연락처만 남기면 담당자가 전화로 하나씩 안내합니다</em></span><span class="x4-pick-go">›</span></button>' +
           (mini ? '<div class="x4-pick-minirow">' + mini + '</div>' : '') +
           '<div class="x4-pay-note">카드·간편결제는 결제 링크로 안내합니다. 결제가 끝나면 담당자가 확인하고 정회원을 열어 드립니다.</div>' +
+          '<div class="x4-pay-note" style="color:#065F46;font-weight:800">무통장 입금은 입금 후 1~3분 내 자동 열림 · 카드·네이버페이 결제는 스마트스토어 결제 후 주문번호를 입력하거나 확인 요청 시 바로 열립니다.</div>' +
           '<div class="x4-pay-foot" style="margin-top:9px">이미 입금하셨나요? ' +
             '<button type="button" data-pay="check" style="border:0;background:transparent;color:#1D4ED8;font-family:inherit;font-size:12px;font-weight:900;text-decoration:underline;cursor:pointer;padding:0">접수번호로 정회원 열기 ›</button></div>' +
           /* 2026-12-17 — 스마트스토어(라노라이프)에서 카드·네이버페이로 결제한 분: 주문번호만으로 바로 열기 */
