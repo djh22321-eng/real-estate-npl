@@ -326,9 +326,12 @@ html.cpk .cpk-core .core-base{position:absolute;left:50%;bottom:-4px;width:290px
   border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(200,255,230,.5),rgba(123,255,196,.14) 60%,transparent 82%);
   filter:blur(3px)}
 html.cpk .cpk-core .core-tag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;
+  display:inline-flex;align-items:center;gap:5px;
   font-size:9.5px;font-weight:900;letter-spacing:1.1px;color:#C8FFE4;text-shadow:0 1px 0 #000;white-space:nowrap;
-  padding:2px 9px;border-radius:7px;background:rgba(2,12,10,.86);
+  padding:2px 9px 2px 4px;border-radius:999px;background:rgba(2,12,10,.86);
   box-shadow:0 0 0 1px rgba(79,227,192,.65),0 0 14px -4px #7BFFC4}
+html.cpk .cpk-core .core-tag .ct-logo{width:16px;height:16px;flex:none;display:block;border-radius:50%;
+  filter:drop-shadow(0 0 6px rgba(255,214,120,.7))}
 html.cpk .cpk-core .core-leds{position:absolute;left:0;right:0;bottom:34px;height:22px;z-index:4;pointer-events:none;
   background:repeating-linear-gradient(90deg,rgba(123,255,196,.0) 0 6px,rgba(123,255,196,.55) 6px 8px,transparent 8px 16px);
   opacity:.35;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);

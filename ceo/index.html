@@ -5345,8 +5345,8 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 </style>
 <!-- 🌿 눈편한 그린 스킨 — 고른 색이 그린일 때만 켜집니다 (레이아웃은 그대로, 색만 초록으로) -->
 <link rel="stylesheet" id="skinGreenBase" href="./skin-green-base.css?v2" media="not all">
-<link rel="stylesheet" href="./cockpit.css?v25">
-<link rel="stylesheet" id="skinGreenCss" href="./cockpit-green.css?v4" media="not all">
+<link rel="stylesheet" href="./cockpit.css?v26">
+<link rel="stylesheet" id="skinGreenCss" href="./cockpit-green.css?v5" media="not all">
 <!-- 2026-12-13 📈 투자·자산운용부 AI 데일리 투자 전망실 (독립 모듈) -->
 <link rel="stylesheet" href="./invest_desk.css?v=20">
 <link rel="stylesheet" href="./llano_pickle.css?v=22">
@@ -5514,6 +5514,55 @@ main img,main video,main canvas,main iframe{max-width:100%}
 /* 넓은 표는 잘리는 대신 그 자리에서 옆으로 넘겨 봅니다 */
 main .tblwrap,main .scrollx,main [data-scrollx]{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>
+<style id="sage-logo-css">
+/* ══════════════════════════════════════════════════════════════════════
+   🧠 세이지(SAGE) 공식 로고 — 두뇌 이름 옆 원형 엠블럼 (2026-12-20)
+   · 원본: downloads/세이지_공식로고_1차시안_20261220.png
+   · 에셋: assets/sage_logo_emblem*.png/webp (원형 크롭 · 투명) · assets/sage_logo_full.png/webp
+   ══════════════════════════════════════════════════════════════════════ */
+.sage-emb{display:inline-block;vertical-align:middle;object-fit:contain;flex:none;border-radius:50%;
+  filter:drop-shadow(0 0 7px rgba(255,214,120,.55)) drop-shadow(0 0 14px rgba(110,231,200,.24))}
+/* 헤더 미니 두뇌 — [세이지 로고] SAGE */
+#brainMini.brainmini{width:auto;height:38px;padding:0 10px 0 3px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;overflow:visible;
+  border:1px solid rgba(240,208,120,.48);
+  background:radial-gradient(circle at 22% 30%,rgba(36,72,98,.92),rgba(4,16,28,.95) 78%);
+  box-shadow:0 0 0 1px rgba(255,214,120,.08),0 8px 22px -14px rgba(255,196,84,.75)}
+#brainMini.brainmini:hover{border-color:rgba(255,224,150,.85)}
+#brainMini.brainmini:active{transform:scale(.95)}
+#brainMini.brainmini .bm-ic{position:relative;width:30px;height:30px;flex:none;display:block}
+#brainMini.brainmini .bm-logo{width:30px;height:30px;display:block;border-radius:50%;object-fit:contain;
+  filter:drop-shadow(0 0 6px rgba(255,214,120,.65))}
+#brainMini.brainmini .bm-name{font:900 10px/1 'SF Mono',ui-monospace,monospace;letter-spacing:.14em;color:#FFE9A8;
+  text-shadow:0 0 10px rgba(251,191,36,.55)}
+#brainMini.brainmini .bm-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:99px;background:var(--mint);
+  box-shadow:0 0 8px rgba(52,211,153,.95);border:1.5px solid #04121c}
+#brainMini.brainmini.warn .bm-dot{background:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.95)}
+#brainMini.brainmini.bad .bm-dot{background:var(--red);box-shadow:0 0 8px rgba(248,113,113,.95)}
+@media(max-width:560px){
+  #brainMini.brainmini{height:34px;padding:0 9px 0 3px;gap:5px}
+  #brainMini.brainmini .bm-ic,#brainMini.brainmini .bm-logo{width:27px;height:27px}
+  #brainMini.brainmini .bm-name{font-size:9px}
+}
+/* AI 통제 두뇌 HUD 머리 — SAGE 이름 옆 세이지 원형 엠블럼 */
+.bhud-hd .lg.sage-hd-lg{width:34px;height:34px;border-radius:50%}
+.bhud-hd .lg.sage-hd-lg img{border-radius:50%;filter:drop-shadow(0 0 8px rgba(255,214,120,.6)) drop-shadow(0 0 16px rgba(110,231,200,.3))}
+.bhud-hd .sc-hchip.sage-chip img.sage-emb{width:16px;height:16px}
+.bhud-core .bcr-ic.sage-bcr{display:grid;place-items:center;font-size:0;filter:none}
+.bhud-core .bcr-ic.sage-bcr img{width:28px;height:28px;display:block;border-radius:50%;
+  filter:drop-shadow(0 0 8px rgba(255,214,120,.62)) drop-shadow(0 0 14px rgba(167,139,250,.55))}
+/* 수익·제작실 — 세이지(SAGE) 사주 수익 코어 카드 · 제목 · 상자 */
+.mnc .ic.sage-ic-tile{background:transparent !important;border:0 !important;border-radius:50%}
+.mnc .ic.sage-ic-tile img{width:36px;height:36px;display:block;border-radius:50%;
+  filter:drop-shadow(0 0 7px rgba(255,205,110,.55))}
+html.cpk #moneyPanel .mnc .ic.sage-ic-tile{background:transparent !important;border:0 !important}
+.mnb-hd .ic.sage-ic-tile{background:transparent !important;border:0 !important;border-radius:50%}
+.mnb-hd .ic.sage-ic-tile img{width:31px;height:31px;display:block;border-radius:50%;
+  filter:drop-shadow(0 0 6px rgba(255,205,110,.5))}
+html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
+.mnsec img.mnsec-logo{width:27px;height:27px;flex:none;align-self:center;border-radius:50%;
+  filter:drop-shadow(0 0 7px rgba(255,205,110,.6)) drop-shadow(0 0 14px rgba(110,231,200,.25))}
+@media(max-width:560px){ .mnsec img.mnsec-logo{width:24px;height:24px} }
+</style>
 </head>
 <body data-cpktheme="ocean" data-accent="mint">
 <noscript><p style="padding:24px;font-family:sans-serif">이 관제실을 열려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -5592,9 +5641,9 @@ main .tblwrap,main .scrollx,main [data-scrollx]{max-width:100%;overflow-x:auto;-
         <path class="base" d="M0 17h300"/>
       </svg>
       <button class="brainmini" id="brainMini" type="button" data-act="brainhud"
-              aria-label="AI 통제 두뇌 열기" title="AI 통제 두뇌 — 누르면 명령 창이 열립니다">
-        <canvas id="brainMiniCv" width="76" height="76" aria-hidden="true"></canvas>
-        <span class="bm-dot" aria-hidden="true"></span>
+              aria-label="세이지(SAGE) AI 통제 두뇌 열기" title="세이지(SAGE) AI 통제 두뇌 — 누르면 명령 창이 열립니다">
+        <span class="bm-ic" aria-hidden="true"><img class="bm-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt=""><span class="bm-dot"></span></span>
+        <span class="bm-name" aria-hidden="true">SAGE</span>
       </button>
     </div>
     <div class="srv" id="srv" aria-label="3사 서버 상태">
@@ -6239,7 +6288,7 @@ main .tblwrap,main .scrollx,main [data-scrollx]{max-width:100%;overflow-x:auto;-
     <div class="mnsec"><span class="n">①</span><h3>돈 버는 시스템 6개</h3><span class="sub">카드를 누르면 그 자리로 내려갑니다</span></div>
     <div class="mncards" id="mnCards">
       <button class="mnc" type="button" data-mn="saju">
-        <span class="ic">🔮</span>
+        <span class="ic sage-ic-tile"><img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="세이지 SAGE" aria-hidden="true"></span>
         <span class="tx"><b>세이지(SAGE) 사주 수익 코어</b><i>myeongunsaju.com · dalkyeol.pages.dev</i><s>AI 상담 9,900 · PDF 19,000 · 전화 1.5~5만</s></span>
         <span class="go">열기 →</span>
       </button>
@@ -6271,10 +6320,10 @@ main .tblwrap,main .scrollx,main [data-scrollx]{max-width:100%;overflow-x:auto;-
     </div>
 
     <!-- ② 사주 코어 -->
-    <div class="mnsec"><span class="n">②</span><h3>세이지(SAGE) 사주 수익 코어</h3><span class="sub">이미 팔리는 곳 — 오늘 한 건 더 올리는 방법</span></div>
+    <div class="mnsec"><span class="n">②</span><img class="mnsec-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"><h3>세이지(SAGE) 사주 수익 코어</h3><span class="sub">이미 팔리는 곳 — 오늘 한 건 더 올리는 방법</span></div>
     <div class="mnbox" id="mn-saju">
       <div class="mnb-hd">
-        <span class="ic">🔮</span>
+        <span class="ic sage-ic-tile"><img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"></span>
         <span class="tx"><b>명운사주 · 달결(한국/일본)</b><i>24시간 AI 상담이 365일 자동으로 받습니다</i></span>
         <button class="up" type="button" data-mn="top">목록 ↑</button>
       </div>
@@ -8292,9 +8341,9 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   </div>
   <div class="bhud-in">
     <div class="bhud-hd">
-      <span class="lg"><img src="./icons/card-logo.png?v=20261219clean" alt="라노 명함 로고"></span>
+      <span class="lg sage-hd-lg"><img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="세이지 SAGE 공식 로고"></span>
       <span class="tt"><b>SAGE · AI 통제 두뇌</b><i id="bhState">CORTEX ONLINE · 라노 3사 통제</i></span>
-      <button class="sc-hchip" id="scTopChip" type="button" title="세이지 실시간 작동·보안 상황실 열기">🧠 세이지 상황실 <b id="scTopChipV">v2.5</b></button>
+      <button class="sc-hchip sage-chip" id="scTopChip" type="button" title="세이지 실시간 작동·보안 상황실 열기"><img class="sage-emb" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"> 세이지 상황실 <b id="scTopChipV">v2.5</b></button>
       <span class="live"><i></i>LIVE</span>
       <button class="bhud-x" id="bhClose" type="button" aria-label="통제 두뇌 닫기" title="닫기 (Esc)">✕</button>
     </div>
@@ -8322,7 +8371,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         <!-- 2026-12-14 🧠 세이지 브레인 코어 저장량 — 누르면 7개 부서 딥러닝 저장소가 열립니다 -->
         <button class="bhud-core" id="bhCoreRow" type="button" data-bh="sagecore"
                 aria-label="세이지 브레인 코어 — 7개 부서 딥러닝 저장소 열기">
-          <span class="bcr-ic">🧠</span>
+          <span class="bcr-ic sage-bcr"><img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"></span>
           <span class="bcr-tx"><b>SAGE 브레인 코어 <i id="bhCoreVer">v2.4</i></b>
             <small id="bhCoreSum">7개 부서 딥러닝 지식 · 집계 중…</small></span>
           <span class="bcr-go">코어 열기 ›</span>
@@ -8365,7 +8414,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
 <script src="qrcode.js?v=1"></script>
 <script src="coupon_card.js?v=1"></script>
 <script src="org_3d.js?v=13"></script>
-<script src="assets/sage_brain_volume.js?v=3" defer></script>
+<script src="assets/sage_brain_volume.js?v=4" defer></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
    라노 CEO 관제실 — 모션 관제 · 운전 음성 비서 · 관리자 모드 (2026-12-10)
@@ -23778,14 +23827,14 @@ var BP = (function(){
   })();
 })();
 </script>
-<script src="./cockpit.js?v=24" defer></script>
+<script src="./cockpit.js?v=25" defer></script>
 <script src="./cockpit-space.js?v3" defer></script>
 <!-- 2026-12-14 🧠 세이지 브레인 코어 — 7개 부서 자율 딥러닝 지식 저장소 · 무결성/봉인 · 버전 진화 -->
-<script src="./brain_knowledge_vault.js?v=5" defer></script>
+<script src="./brain_knowledge_vault.js?v=6" defer></script>
 <!-- 🏛️ 2026-12-14 제5섹터 — 10년 사옥 적립 트래커 · 재무 게이트 · 아드님 승계 권한 코드 (회장님 지시) -->
 <script src="./empire_sector.js?v=5" defer></script>
 <!-- 2026-12-14 🧠 세이지 실시간 작동·보안 상황실 — 미래 본사 데이터센터 영상 + 3중 방어/딥러닝 실시간 HUD -->
-<script src="./sage_ops_room.js?v=4" defer></script>
+<script src="./sage_ops_room.js?v=5" defer></script>
 <script src="./invest_desk.js?v=25" defer></script>
 <script src="./llano_pickle.js?v=22" defer></script>
 <script src="./sat_tv.js?v=9" defer></script>

@@ -428,7 +428,8 @@
     + 'background:linear-gradient(165deg,rgba(6,26,45,.96),rgba(3,14,26,.98));box-shadow:0 0 0 1px rgba(56,189,248,.12),0 30px 90px -30px rgba(0,0,0,.9);color:#DCEFFF;overflow:hidden}'
     + '.sc-hd{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(120,224,255,.22);'
     + 'background:linear-gradient(90deg,rgba(8,41,68,.9),rgba(6,24,44,.6))}'
-    + '.sc-hd .ic{font-size:20px;filter:drop-shadow(0 0 8px rgba(56,189,248,.9))}'
+    + '.sc-hd .ic{width:32px;height:32px;flex:none;display:grid;place-items:center;font-size:20px;filter:drop-shadow(0 0 8px rgba(56,189,248,.9))}'
+    + '.sc-hd .ic img{width:100%;height:100%;display:block;border-radius:50%;filter:drop-shadow(0 0 8px rgba(255,214,120,.6)) drop-shadow(0 0 16px rgba(110,231,200,.28))}'
     + '.sc-hd b{font-size:15px;font-weight:900;letter-spacing:-.01em}'
     + '.sc-hd i{display:block;font-style:normal;font-size:10.5px;color:#8FC6E8;margin-top:2px}'
     + '.sc-live{margin-left:auto;font-size:9.5px;font-weight:900;color:#7CF2C0;border:1px solid rgba(52,211,153,.45);'
@@ -440,6 +441,7 @@
     + 'border-radius:14px;padding:11px 13px;background:linear-gradient(100deg,rgba(212,175,55,.14),rgba(56,189,248,.08))}'
     + '.sc-badge{font-size:17px;font-weight:900;letter-spacing:.01em;color:#FFE9A8;text-shadow:0 0 18px rgba(251,191,36,.7);'
     + 'font-variant-numeric:tabular-nums}'
+    + '.sc-badge img.sc-badge-logo{width:25px;height:25px;display:inline-block;vertical-align:-4px;margin-right:7px;border-radius:50%;filter:drop-shadow(0 0 7px rgba(255,214,120,.6))}'
     + '.sc-badge small{display:block;font-size:9.5px;color:#A9C6DD;font-weight:800;letter-spacing:.06em}'
     + '.sc-xp{flex:1 1 210px;min-width:180px}'
     + '.sc-xp .bar{height:9px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(120,224,255,.2)}'
@@ -506,6 +508,7 @@
     + 'background:linear-gradient(120deg,rgba(6,32,54,.94),rgba(4,18,32,.94));color:#BFE4FF;font-size:11px;font-weight:900;'
     + 'box-shadow:0 10px 30px -14px rgba(0,0,0,.9);-webkit-tap-highlight-color:transparent}'
     + '.sc-chip b{color:#FFE9A8;font-variant-numeric:tabular-nums}'
+    + '.sc-chip img{width:19px;height:19px;display:block;border-radius:50%;flex:none;filter:drop-shadow(0 0 6px rgba(255,214,120,.65))}'
     + '.sc-chip:active{transform:scale(.97)}'
     + '@media(max-width:560px){.sc-chip{bottom:96px;right:10px;font-size:10.5px;padding:6px 10px}}'
     + '.sc-sync{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.92}'
@@ -514,6 +517,7 @@
     + 'padding:4px 9px;margin-left:6px;cursor:pointer;background:linear-gradient(120deg,rgba(8,52,46,.9),rgba(6,26,45,.9));'
     + 'color:#B7F7D8;font-size:10px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;-webkit-tap-highlight-color:transparent}'
     + '.sc-hchip b{color:#FFE9A8;font-variant-numeric:tabular-nums}'
+    + '.sc-hchip img{width:15px;height:15px;display:block;border-radius:50%;flex:none;filter:drop-shadow(0 0 6px rgba(255,214,120,.65))}'
     + '.sc-hchip:active{transform:scale(.96)}'
     + '@media(max-width:720px){.sc-hchip{display:none}}';
 
@@ -681,12 +685,12 @@
     var hh = '', h = '';
 
     /* 머리 — 제목 · 버전 · 진화 게이지 */
-    hh += '<div class="sc-hd"><span class="ic">🧠</span>' +
+    hh += '<div class="sc-hd"><span class="ic"><img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="세이지 SAGE 공식 로고"></span>' +
       '<span><b>세이지 실시간 작동 · 보안 상황실</b><i>미래 라노타워 데이터센터 · 7개 부서 딥러닝 지식 저장소 — ' + esc(todayKST()) + ' 기준</i></span>' +
       '<span class="sc-live">LIVE</span><button class="sc-x" type="button" aria-label="닫기">✕</button></div>';
 
     hh += '<div class="sc-ver"><div class="sc-verbox">' +
-      '<div><span class="sc-badge">SAGE CORE ' + esc(vs.ver) + '<small>딥러닝 진화 게이지 · ' + esc(vs.note) + '</small></span></div>' +
+      '<div><span class="sc-badge"><img class="sc-badge-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true">SAGE CORE ' + esc(vs.ver) + '<small>딥러닝 진화 게이지 · ' + esc(vs.note) + '</small></span></div>' +
       '<div class="sc-xp"><div class="bar"><i style="width:' + vs.pct + '%"></i></div>' +
         '<div class="lb"><span>경험치 ' + vs.xp.toLocaleString() + ' XP</span><span>' +
         (vs.next ? ('다음 ' + vs.next.ver + ' 까지 ' + vs.left.toLocaleString() + ' XP · ' + vs.pct + '%') : '최고 단계') +
@@ -952,7 +956,7 @@
       chip.id = 'scChip';
       chip.className = 'sc-chip';
       chip.type = 'button';
-      chip.innerHTML = '🧠 세이지 상황실 <b id="scChipV">v2.4</b>';
+      chip.innerHTML = '<img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"> 세이지 상황실 <b id="scChipV">v2.4</b>';
       chip.addEventListener('click', open, false);
       document.body.appendChild(chip);
     }

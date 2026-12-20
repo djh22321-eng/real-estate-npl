@@ -93,6 +93,9 @@
     '.sr-core-tag{position:absolute;left:50%;top:58.5%;top:min(58.5%,calc(73% - 99px));transform:translate(-50%,0);text-align:center;pointer-events:none;z-index:3;',
     'padding:5px 11px 6px;border-radius:11px;background:linear-gradient(180deg,rgba(2,14,26,.34),rgba(2,10,20,.2));',
     'border:1px solid rgba(120,224,255,.22);backdrop-filter:blur(2px)}',
+    '.sr-core-tag .sr-tagline{display:flex;align-items:center;justify-content:center;gap:6px}',
+    '.sr-core-tag .sr-logo{width:22px;height:22px;flex:none;display:block;border-radius:50%;',
+    'filter:drop-shadow(0 0 7px rgba(255,214,120,.7)) drop-shadow(0 0 12px rgba(110,231,200,.35))}',
     '.sr-core-tag b{display:block;font:900 14px/1.08 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#F6FDFF;letter-spacing:.015em;',
     'text-shadow:0 0 14px rgba(60,200,255,.95),0 1px 6px rgba(0,0,0,.95)}',
     '.sr-core-tag span{display:block;margin-top:2px;font:800 9px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#C2F1FF;font-variant-numeric:tabular-nums;',
@@ -146,6 +149,7 @@
     'background:linear-gradient(90deg,transparent,rgba(124,242,192,.12),transparent);animation:srSweep 3.4s linear infinite}',
     '.sr-now-hd{display:flex;align-items:center;gap:6px;font:900 9.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#9BF7C6;letter-spacing:.05em}',
     '.sr-now-hd .dot{width:6px;height:6px;border-radius:50%;background:#5BE9A8;box-shadow:0 0 9px #5BE9A8;animation:srBlink 1.3s infinite}',
+    '.sr-now-hd .sr-now-logo{width:15px;height:15px;flex:none;display:block;border-radius:50%;filter:drop-shadow(0 0 6px rgba(255,214,120,.65))}',
     '.sr-now-hd .r{margin-left:auto;font:900 8.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#5FBF9B;border:1px solid rgba(124,242,192,.35);border-radius:999px;padding:3px 6px}',
     '.sr-now-txt{margin-top:5px;font:900 11.5px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:#EAFBFF;letter-spacing:-.01em;',
     'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
@@ -379,7 +383,7 @@
               '</div>' +
               '<div class="sr-demo" id="srDemo">시연 · 실제 차단 기록 아님</div>' +
               '<div class="sr-core-tag" id="srCoreTag">' +
-                '<b id="srVer">SAGE CORE</b>' +
+                '<div class="sr-tagline"><img class="sr-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"><b id="srVer">SAGE CORE</b></div>' +
                 '<span id="srXp">경험치 – XP</span>' +
                 '<u id="srSyn">시냅스 –</u>' +
                 '<div class="sr-breath" id="srBreath" title="Breathing Pulse 15 BPM — 4초 주기로 깊게 들이쉬고 내쉽니다">' +
@@ -393,7 +397,7 @@
           /* ── 우 : 실시간 모니터 ── */
           '<div class="sr-right">' +
             '<div class="sr-now">' +
-              '<div class="sr-now-hd"><i class="dot"></i>지금 세이지가 하는 일<span class="r">REAL-TIME</span></div>' +
+              '<div class="sr-now-hd"><i class="dot"></i><img class="sr-now-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true">지금 세이지가 하는 일<span class="r">REAL-TIME</span></div>' +
               '<div class="sr-now-txt" id="srNowTxt">7개 부서 지식 통합 · 암호화 봉인 · 침투 방어 감시 중</div>' +
               '<div class="sr-cycle" id="srCycle">' +
                 '<span data-c="0">수집</span><i>›</i><span data-c="1">검증</span><i>›</i>' +

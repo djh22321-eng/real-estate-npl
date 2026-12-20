@@ -124,7 +124,7 @@
               '<span class="core-scan" aria-hidden="true"></span>' +
               '<span class="core-base" aria-hidden="true"></span>' +
               '<span class="core-rim" aria-hidden="true"></span>' +
-              '<span class="core-tag">SAGE AI CORE · 4사 통제 두뇌</span>' +
+              '<span class="core-tag"><img class="ct-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"><span>SAGE AI CORE · 4사 통제 두뇌</span></span>' +
             '</div>' +
 
             /* 2026-12-13 함교 비서 — 뒤 배경 없는 실사 누끼 인물(투명 VP9)이 유리창 위에 직접 섭니다 */
@@ -626,7 +626,7 @@
         '<div class="holorow">' +
           '<div class="holo"><div class="hh">🎯 <b>부서 미션</b></div><div class="hv">' + esc(d.mission).slice(0, 46) + '</div>' +
             '<div class="hsub">담당 ' + esc(d.lead) + ' · ' + esc(d.role) + '</div></div>' +
-          '<div class="holo"><div class="hh">🧠 <b>세이지 AI 두뇌</b></div><div class="hv">4사 통합 <b>' + (d.state === 'new' ? '대기' : '정상') + '</b></div>' +
+          '<div class="holo"><div class="hh"><img class="sage-holo-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true" style="width:16px;height:16px;flex:none;display:block;border-radius:50%"> <b>세이지 AI 두뇌</b></div><div class="hv">4사 통합 <b>' + (d.state === 'new' ? '대기' : '정상') + '</b></div>' +
             '<div class="hsub">' + (d.state === 'new' ? '첫 지시를 기다립니다' : '24시간 가동 · 함교 보고') + '</div></div>' +
           '<div class="holo"><div class="hh">🕒 <b>다음 자동 실행</b></div><div class="hv">' + esc((d.rules[0] || {}).when || '상시') + '</div>' +
             '<div class="hsub">' + esc(((d.rules[0] || {}).what || '').slice(0, 40)) + '</div></div>' +
