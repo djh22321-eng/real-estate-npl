@@ -381,6 +381,544 @@
     return /dalkyeol|달결|dkvoice|@guest\./i.test(s) || num(o.guest) === 1;
   }
 
+  /* ══════════════ 🧾 일반과세자 실시간 세금 · 부가가치세 · 신고 자료 (2026-12-20) ══════════════
+     · 자료 출처: 같은 P.d ( /ceo/receipts 지출 원장 · /admin/leads · /saju/admin/orders · /shop/admin/orders )
+     · 매출세액 = 국내 확정 매출(부가세 포함가) × 10/110 · 해외(JPY·TWD PayPal)는 영세율 0% 구분 표시(매출세액 0)
+     · 매입세액 = 과세기간 안 · 국내 · 사업용 · 적격증빙 지출의 공급대가 × 10/110 (그 외는 사유와 함께 불공제 표기)
+     · 모든 숫자는 실제 기록에서만 계산합니다 — 가상·더미 값 0건. */
+  var BIZ_INFO = {
+    name: '라노', no: '549-08-03264', type: '일반과세자', open: '2026-12-16',
+    addr: '서울특별시 강남구 언주로134길 18, 5층 가141호'
+  };
+  var TAX_PERIODS = [
+    { id: '2026-2',  short: '2026년 2기 확정', label: '2026년 2기 확정', from: '2026-12-16', to: '2026-12-31', due: '2027-01-25',
+      span: '2027-01-01 ~ 2027-01-25', note: '신규 개업(12/16) 최초 과세기간 · 예정신고 없음' },
+    { id: '2027-1e', short: '2027년 1기 예정', label: '2027년 1기 예정', from: '2027-01-01', to: '2027-03-31', due: '2027-04-26',
+      span: '2027-04-01 ~ 2027-04-26', note: '2027년 1~3월 실적 · 4/25(일) → 4/26(월) 마감' },
+    { id: '2027-1',  short: '2027년 1기 확정', label: '2027년 1기 확정', from: '2027-01-01', to: '2027-06-30', due: '2027-07-26',
+      span: '2027-07-01 ~ 2027-07-26', note: '2027년 1~6월 실적(예정신고 납부액 차감) · 7/25(일) → 7/26(월) 마감' }
+  ];
+  var TAX_SCHEDULE = [
+    { id: 'vat-2026-2',  kind: 'vat',    open: '2027-01-01', due: '2027-01-25', title: '2026년 2기 부가가치세 확정신고',
+      target: '2026-12-16 ~ 2026-12-31', span: '2027-01-01 ~ 2027-01-25', note: '개업(12-16) 후 첫 신고 · 예정고지 없음 · 납부기한 2027-01-25' },
+    { id: 'vat-2027-1e', kind: 'vat',    open: '2027-04-01', due: '2027-04-26', title: '2027년 1기 부가가치세 예정신고',
+      target: '2027-01-01 ~ 2027-03-31', span: '2027-04-01 ~ 2027-04-26', note: '1~3월 실적 · 예정납부 · 4/25(일) → 4/26(월) 마감' },
+    { id: 'it-2026',     kind: 'income', open: '2027-05-01', due: '2027-05-31', title: '2026년 귀속 종합소득세 신고',
+      target: '2026-01-01 ~ 2026-12-31 (사업소득 2026-12-16 ~ 12-31)', span: '2027-05-01 ~ 2027-05-31', note: '사업소득 + 다른 소득 합산 · 성실신고확인 대상은 6/30' },
+    { id: 'vat-2027-1',  kind: 'vat',    open: '2027-07-01', due: '2027-07-26', title: '2027년 1기 부가가치세 확정신고',
+      target: '2027-01-01 ~ 2027-06-30', span: '2027-07-01 ~ 2027-07-26', note: '1~6월 실적 확정 · 예정납부액 차감 · 7/25(일) → 7/26(월) 마감' },
+    { id: 'vat-2027-2e', kind: 'vat',    open: '2027-10-01', due: '2027-10-25', title: '2027년 2기 부가가치세 예정신고',
+      target: '2027-07-01 ~ 2027-09-30', span: '2027-10-01 ~ 2027-10-25', note: '7~9월 실적 · 예정납부' },
+    { id: 'vat-2027-2',  kind: 'vat',    open: '2028-01-01', due: '2028-01-25', title: '2027년 2기 부가가치세 확정신고',
+      target: '2027-07-01 ~ 2027-12-31', span: '2028-01-01 ~ 2028-01-25', note: '7~12월 실적 확정' }
+  ];
+  var TAX_BRACKETS = [
+    { up: 14000000,   label: '1,400만원 이하',          rate: 0.06, cut: 0 },
+    { up: 50000000,   label: '1,400만 ~ 5,000만원',     rate: 0.15, cut: 1260000 },
+    { up: 88000000,   label: '5,000만 ~ 8,800만원',     rate: 0.24, cut: 5760000 },
+    { up: 150000000,  label: '8,800만 ~ 1억 5,000만원', rate: 0.35, cut: 15440000 },
+    { up: 300000000,  label: '1억 5,000만 ~ 3억원',     rate: 0.38, cut: 19940000 },
+    { up: 500000000,  label: '3억 ~ 5억원',             rate: 0.40, cut: 25940000 },
+    { up: 1000000000, label: '5억 ~ 10억원',            rate: 0.42, cut: 35940000 },
+    { up: Infinity,   label: '10억원 초과',             rate: 0.45, cut: 65940000 }
+  ];
+  var TAX_PERSONAL_DED = 1500000;  /* 본인 기본공제만 반영(단순 참고용) */
+  var TAXP = { period: '', last: null };
+
+  var VAT_KIND = {
+    ok:       { name: '공제 가능',   tag: 'ok',   short: '적격증빙(세금계산서·사업용카드) — 공급대가 × 10/110', desc: '국내 사업용 · 적격증빙(세금계산서·사업용카드·현금영수증) — 공급대가 × 10/110 공제' },
+    need:     { name: '확인 필요',   tag: 'warn', short: '계좌이체 등 — 세금계산서 수취 확인 필요', desc: '국내 사업용이나 결제수단이 계좌이체 등 — 세금계산서 수취 확인 전까지 공제 0' },
+    exempt:   { name: '관납료·면세', tag: 'na',   short: '부가세 미부과 — 매입세액 공제 없음', desc: '부가가치세가 부과되지 않는 관납료·면세 거래 — 매입세액 공제 없음(소득세 경비는 가능)' },
+    overseas: { name: '해외 결제',   tag: 'na',   short: '국외 사업자 결제 — 공제 대상 아님', desc: '국외 사업자 결제(달러·해외 카드) — 국내 매입세액 공제 대상 아님' },
+    preopen:  { name: '개업일 이전', tag: 'na',   short: '개업일(12-16) 이전 — 원칙 불공제', desc: '개업일(2026-12-16)·사업자등록 신청 전 매입 — 부가가치세법 제39조①8 원칙 불공제' },
+    personal: { name: '개인 지출',   tag: 'bad',  short: '사업용 아님 — 제외', desc: '사업용 아님(원장 biz=false) — 부가세·소득세 경비 모두 제외' },
+    zero:     { name: '0원 지출',    tag: 'na',   short: '금액 0원 — 계산 영향 없음', desc: '금액 0원 — 계산 영향 없음' }
+  };
+  var TAX_OVERSEAS_RE = /OpenAI|오픈AI|ElevenLabs|일레븐|Cloudflare|Vultr|Anthropic|OpenRouter|Google\s*Cloud|AWS|Amazon Web|Stripe|PayPal|해외/i;
+  var TAX_EXEMPT_RE = /특허청|특허로|국세청|홈택스|Dun\s*&\s*Bradstreet|D-U-N-S|정부24|공공요금|면세|등기소|법원/i;
+
+  function taxKindOf(it) {
+    var t = (it.title || '') + ' ' + (it.vendor || '');
+    if (it.biz === false) return 'personal';
+    if (!itemKrw(it)) return 'zero';
+    if (num(it.usd) > 0 || TAX_OVERSEAS_RE.test(t)) return 'overseas';
+    if (TAX_EXEMPT_RE.test(t)) return 'exempt';
+    if (String(it.date || '') < BIZ_INFO.open) return 'preopen';
+    if (/세금계산서|현금영수증|사업용\s*카드|카드/i.test(String(it.pay || ''))) return 'ok';
+    return 'need';
+  }
+  function taxPeriod() {
+    if (!TAXP.period) {
+      var t = todayKST();
+      var hit = TAX_PERIODS.filter(function (p) { return t >= p.from && t <= p.to; })[0];
+      TAXP.period = hit ? hit.id : TAX_PERIODS[0].id;
+    }
+    return TAX_PERIODS.filter(function (p) { return p.id === TAXP.period; })[0] || TAX_PERIODS[0];
+  }
+  function inRange(dte, from, to) { return !!dte && dte >= from && dte <= to; }
+  function dayDiff(fromDate, toDate) {
+    var a = Date.parse(fromDate + 'T00:00:00+09:00'), b = Date.parse(toDate + 'T00:00:00+09:00');
+    if (!isFinite(a) || !isFinite(b)) return 0;
+    return Math.round((b - a) / 86400000);
+  }
+
+  /* 확정 결제 매출만 — 기간 안에서 통화별로 나눠 셉니다(KRW=국내 과세 · JPY/TWD=해외 영세율 구분). */
+  function collectSales(d, from, to) {
+    var out = { dom: 0, domCount: 0, jpy: 0, jpyCount: 0, twd: 0, twdCount: 0, rows: [] };
+    var leads = (d.leads && d.leads.leads) || [];
+    leads.forEach(function (l) {
+      var st = String(l.status || '');
+      if (st !== 'approved' && st !== 'single') return;
+      var amt = num(l.payAmount); if (!amt) return;
+      var when = kstDate(l.approvedAt || l.updatedAt || l.at);
+      if (!inRange(when, from, to)) return;
+      out.dom += amt; out.domCount++;
+      out.rows.push({ date: when, biz: '라노 부동산', title: String(l.plan || l.product || '정회원·단건 승인'), cur: 'KRW', amt: amt });
+    });
+    var orders = (d.saju && d.saju.orders) || [];
+    orders.forEach(function (o) {
+      var st = String(o.status || '');
+      if (st !== 'approved' && st !== 'done') return;
+      var amt = num(o.price); if (!amt) return;
+      var when = kstDate(o.approvedAt || o.updatedAt || o.at);
+      if (!inRange(when, from, to)) return;
+      var cur = String(o.currency || 'KRW').toUpperCase();
+      var biz = isDalkyeol(o) ? '달결' : '명운사주';
+      var title = String(o.productLabel || o.product || '사주 상담');
+      if (cur === 'JPY') { out.jpy += amt; out.jpyCount++; out.rows.push({ date: when, biz: biz, title: title, cur: 'JPY', amt: amt }); }
+      else if (cur === 'TWD') { out.twd += amt; out.twdCount++; out.rows.push({ date: when, biz: biz, title: title, cur: 'TWD', amt: amt }); }
+      else { out.dom += amt; out.domCount++; out.rows.push({ date: when, biz: biz, title: title, cur: 'KRW', amt: amt }); }
+    });
+    var sorders = (d.shop && d.shop.orders) || [];
+    sorders.forEach(function (o) {
+      var st = String(o.status || '');
+      if (st !== 'paid' && st !== 'ship' && st !== 'done') return;
+      var amt = num(o.total); if (!amt) return;
+      var when = kstDate(o.at);
+      if (!inRange(when, from, to)) return;
+      out.dom += amt; out.domCount++;
+      var nm = (o.items && o.items[0] && (o.items[0].name || o.items[0].label)) || o.name || o.product || '주문';
+      out.rows.push({ date: when, biz: '라노마켓', title: String(nm), cur: 'KRW', amt: amt });
+    });
+    out.rows.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    return out;
+  }
+
+  function computeTax() {
+    var per = taxPeriod();
+    var d = P.d || {};
+    var s = collectSales(d, per.from, per.to);
+    var out = {
+      per: per,
+      sales: s.rows, sDom: s.dom, sDomCount: s.domCount, sJpy: s.jpy, jpyCount: s.jpyCount, sTwd: s.twd, twdCount: s.twdCount,
+      outVat: Math.round(s.dom * 10 / 110),
+      supply: s.dom - Math.round(s.dom * 10 / 110),
+      receipts: [], inVat: 0, inBase: 0, inCount: 0,
+      byKind: { ok: 0, need: 0, exempt: 0, overseas: 0, preopen: 0, personal: 0, zero: 0 },
+      cntKind: { ok: 0, need: 0, exempt: 0, overseas: 0, preopen: 0, personal: 0, zero: 0 },
+      vatDue: 0, y: null
+    };
+    var items = (d.receipts && d.receipts.receipts && d.receipts.receipts.items) || [];
+
+    items.forEach(function (it) {
+      var dte = kstDate(it.date) || String(it.date || '');
+      if (!inRange(dte, per.from, per.to)) return;
+      var kind = taxKindOf(it);
+      var amt = itemKrw(it);
+      var vat = kind === 'ok' ? Math.round(amt * 10 / 110) : 0;
+      out.receipts.push({ date: dte, vendor: it.vendor || '', title: it.title || '', pay: it.pay || '', kind: kind, amt: amt, vat: vat });
+      out.byKind[kind] += amt; out.cntKind[kind]++;
+      if (vat) { out.inVat += vat; out.inBase += amt - vat; out.inCount++; }
+    });
+    out.receipts.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    out.vatDue = out.outVat - out.inVat;
+
+    /* ── 2026년 귀속 종합소득세 추산 (단순 참고용) ── */
+    var yr = collectSales(d, '2026-01-01', '2026-12-31');
+    var y = { from: '2026-01-01', to: '2026-12-31', salesDom: yr.dom, sJpy: yr.jpy, sTwd: yr.twd,
+              salesSupply: yr.dom - Math.round(yr.dom * 10 / 110), bizExp: 0, inputVatDeduct: 0, expCount: 0,
+              expense: 0, bizIncome: 0, deduction: 0, taxBase: 0, bracket: TAX_BRACKETS[0], calcTax: 0, localTax: 0, totalTax: 0 };
+    items.forEach(function (it) {
+      var dte = kstDate(it.date) || String(it.date || '');
+      if (!inRange(dte, y.from, y.to)) return;
+      if (it.biz === false) return;   /* 개인 지출은 소득세 경비에서도 제외 */
+      var amt = itemKrw(it); if (!amt) return;
+      var vat = taxKindOf(it) === 'ok' ? Math.round(amt * 10 / 110) : 0;
+      y.bizExp += amt; y.inputVatDeduct += vat; y.expCount++;
+    });
+    y.expense = y.bizExp - y.inputVatDeduct;
+    y.bizIncome = Math.max(0, y.salesSupply - y.expense);
+    y.deduction = Math.min(y.bizIncome, TAX_PERSONAL_DED);
+    y.taxBase = Math.max(0, y.bizIncome - y.deduction);
+    y.bracket = TAX_BRACKETS.filter(function (b) { return y.taxBase <= b.up; })[0] || TAX_BRACKETS[TAX_BRACKETS.length - 1];
+    y.calcTax = y.taxBase > 0 ? Math.max(0, Math.round(y.taxBase * y.bracket.rate - y.bracket.cut)) : 0;
+    y.localTax = Math.round(y.calcTax * 0.1);
+    y.totalTax = y.calcTax + y.localTax;
+    out.y = y;
+    return out;
+  }
+
+  /* ── 🖼 그리기 ── */
+  function paintTax() {
+    if (!P.d) return;
+    var t = computeTax();
+    TAXP.last = t;
+    var per = t.per, Y = t.y;
+
+    var pbox = $('#taxPeriod');
+    if (pbox) {
+      if (!pbox.getAttribute('data-built')) {
+        pbox.innerHTML = TAX_PERIODS.map(function (p) {
+          return '<button type="button" class="pnl-chip" data-taxperiod="' + esc(p.id) + '">' + esc(p.short) + '</button>';
+        }).join('');
+        pbox.setAttribute('data-built', '1');
+      }
+      Array.prototype.forEach.call(pbox.querySelectorAll('[data-taxperiod]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-taxperiod') === per.id);
+      });
+    }
+    var stamp = $('#taxStamp');
+    if (stamp) stamp.textContent = '마지막 갱신 ' + new Date().toLocaleTimeString('ko-KR', { hour12: false }) + ' · ' + per.label;
+
+    /* 다음 신고 띠 */
+    var nx = $('#taxNext');
+    if (nx) {
+      var today = todayKST(), active = null, next = null;
+      TAX_SCHEDULE.forEach(function (s) { if (!active && today >= s.open && today <= s.due) active = s; });
+      TAX_SCHEDULE.forEach(function (s) { if (!next && s.due >= today) next = s; });
+      if (active) {
+        nx.className = 'tax-next now';
+        nx.innerHTML = '<span>🔔 <b>신고기간 진행 중</b> — ' + esc(active.title) + '</span>' +
+          '<span class="hs">대상 ' + esc(active.target) + ' · 신고·납부 ' + esc(active.span) + '</span>' +
+          '<span class="dd">마감 D-' + Math.max(0, dayDiff(today, active.due)) + '</span>';
+      } else if (next) {
+        nx.className = 'tax-next';
+        nx.innerHTML = '<span>⏰ <b>다음 신고</b> — ' + esc(next.title) + '</span>' +
+          '<span class="hs">대상 ' + esc(next.target) + ' · 신고·납부 ' + esc(next.span) + ' · 납부기한 ' + esc(next.due) + '</span>' +
+          '<span class="dd">D-' + dayDiff(today, next.due) + '</span>';
+      } else {
+        nx.className = 'tax-next done';
+        nx.innerHTML = '<span>✅ 등록된 신고 일정을 모두 지났습니다 — 다음 일정이 생기면 다시 안내합니다.</span>';
+      }
+    }
+
+    /* 핵심 숫자 4장 */
+    var cards = $('#taxCards');
+    if (cards) {
+      var excl = t.receipts.length - t.inCount;
+      var exParts = [];
+      [['overseas', '해외'], ['exempt', '관납료·면세'], ['preopen', '개업 전'], ['personal', '개인'], ['need', '확인 필요']].forEach(function (p) { if (t.cntKind[p[0]]) exParts.push(p[1] + ' ' + t.cntKind[p[0]]); });
+      var dueLbl = t.vatDue > 0 ? '📌 예상 부가가치세 납부' : (t.vatDue < 0 ? '📌 예상 부가가치세 환급(이월)' : '📌 예상 부가가치세 납부(환급)');
+      cards.innerHTML =
+        '<div class="pnl-k sale">' +
+          '<em>💰 매출세액 (예상) <span class="tag">' + esc(per.short) + '</span></em>' +
+          '<b>' + won(t.outVat) + '</b>' +
+          '<span>국내 확정 매출 <b>' + won(t.sDom) + '</b> × 10/110 · <b>' + t.sDomCount + '건</b><br>해외(영세율 구분) <b>¥' + t.sJpy + ' · NT$' + t.sTwd + '</b></span>' +
+        '</div>' +
+        '<div class="pnl-k buy">' +
+          '<em>🧾 매입세액 공제 (예상)</em>' +
+          '<b>' + won(t.inVat) + '</b>' +
+          '<span>적격 매입 <b>' + t.inCount + '건</b> · 공급가액 <b>' + won(t.inBase) + '</b><br>공제 제외 <b>' + excl + '건</b>' + (exParts.length ? ' — ' + esc(exParts.join(' · ')) : '') + '</span>' +
+        '</div>' +
+        '<div class="pnl-k due' + (t.vatDue < 0 ? ' refund' : '') + '">' +
+          '<em>' + dueLbl + '</em>' +
+          '<b>' + won(Math.abs(t.vatDue)) + '</b>' +
+          '<span>매출세액 ' + won(t.outVat) + ' − 매입세액 ' + won(t.inVat) + '<br>확정신고 ' + esc(per.span) + ' · 납부기한 ' + esc(per.due) + '</span>' +
+        '</div>' +
+        '<div class="pnl-k inc">' +
+          '<em>📊 종합소득세 (예상) <span class="tag">2026년 귀속 · 참고용</span></em>' +
+          '<b>' + won(Y.totalTax) + '</b>' +
+          '<span>과세표준 <b>' + won(Y.taxBase) + '</b> · 세율 <b>' + Math.round(Y.bracket.rate * 100) + '%</b> + 지방소득세 10%<br>2027-05-01 ~ 05-31 신고 · 단순 참고용</span>' +
+        '</div>';
+    }
+
+    paintTaxVatPL(t);
+    paintTaxTimeline();
+    paintTaxReceipts(t);
+    paintTaxIncome(t);
+
+    var meta = $('#taxCsvMeta');
+    if (meta && !meta.getAttribute('data-done')) {
+      meta.innerHTML = '현재 <b>' + esc(per.label) + '</b> — 매출 <b>' + t.sales.length + '건</b> · 매입 <b>' + t.receipts.length + '건</b> · CSV에는 매출·매입 명세와 신고 요약, 종합소득세 추산이 함께 들어갑니다.';
+    }
+
+    var noteEl = $('#taxNote');
+    if (noteEl) {
+      noteEl.innerHTML =
+        '<b>산출 기준</b> — ① <b>일반과세자(549-08-03264 · 개업일 2026-12-16)</b> 기준입니다. 매출세액 = 국내 확정 매출(부가세 포함가) × <b>10/110</b>. ' +
+        '일본(¥)·대만(NT$) PayPal 매출은 <b>국외 공급 용역</b>으로 구분해 매출세액 0원(영세율 0% 해당 여부는 세무대리인 확인)으로 별도 표시합니다.<br>' +
+        '② 매입세액 = 과세기간 안 · 국내 사업용 · 적격증빙 지출의 <b>공급대가 × 10/110</b>. 해외 결제(OpenAI·ElevenLabs·Cloudflare·Vultr 등), 개업일 이전 매입(부가가치세법 제39조①8), 관납료·면세(특허청 등), 개인 지출은 <b>공제 제외</b>로 사유와 함께 표시합니다.<br>' +
+        '③ 종합소득세는 2026년 귀속 기준 <b>단순 참고용 추산</b>입니다 — 본인 기본공제 150만원만 반영했고, 부양가족·노란우산·연금·사업용 카드 등 공제, 단순·기준경비율, 성실신고 여부에 따라 실제 세액은 달라집니다. 개업 전(2026-11-30~12-15) 사업 준비 지출도 경비에 포함했고, 해외(¥·NT$) 매출은 원화 환산 전이라 과세표준 추산에서 제외했습니다.<br>' +
+        '④ 모든 금액은 <b>실시간 예상치</b>이며, 실제 신고는 홈택스에서 대표님 또는 세무대리인이 확인 후 진행합니다. 납부기한이 토·일·공휴일이면 다음 영업일로 순연됩니다(예: 2027-04-25 일 → 04-26 월 · 2027-07-25 일 → 07-26 월).';
+    }
+  }
+
+  function paintTaxVatPL(t) {
+    var box = $('#taxVatPL');
+    if (!box) return;
+    var per = t.per, rows = [];
+    function row(nm, sub, am, cls) {
+      rows.push('<div class="pnl-pr' + (cls ? ' ' + cls : '') + '"><span class="nm">' + nm + (sub ? '<i>' + sub + '</i>' : '') + '</span><span class="am">' + am + '</span></div>');
+    }
+    row('① 국내 과세 매출 (확정)', per.from + ' ~ ' + per.to + ' · ' + t.sDomCount + '건 · 부가세 포함가', won(t.sDom), t.sDom ? '' : 'zero');
+    row('· 해외 매출 (영세율 0% 구분)', '일본 ¥' + t.sJpy + ' (' + t.jpyCount + '건) · 대만 NT$' + t.sTwd + ' (' + t.twdCount + '건) — 국외 공급 용역, 매출세액 0원 계산(영세율 적용 여부 세무 확인)', '매출세액 0원', 'sub' + ((t.sJpy || t.sTwd) ? '' : ' zero'));
+    row('② 매출세액 (① × 10/110)', '공급가액 ' + won(t.supply) + ' + 매출세액 ' + won(t.outVat), won(t.outVat), t.outVat ? '' : 'zero');
+    row('③ (−) 매입세액 공제 (적격 매입 × 10/110)', '적격 매입 ' + t.inCount + '건 · 공급가액 ' + won(t.inBase) + ' · 공제 제외 ' + (t.receipts.length - t.inCount) + '건', t.inVat ? '−' + won(t.inVat) : '0원', (t.inVat ? 'minus' : 'minus zero'));
+    row('④ = 예상 부가가치세 ' + (t.vatDue < 0 ? '환급(이월)' : '납부'), '확정신고 ' + per.span + ' · 납부기한 ' + per.due, won(Math.abs(t.vatDue)) + (t.vatDue < 0 ? ' 환급' : ''), 'total' + (t.vatDue < 0 ? ' refund' : '') + (t.vatDue ? '' : ' zero'));
+    box.innerHTML = rows.join('');
+    var vp = $('#taxVatPeriod');
+    if (vp) vp.textContent = per.label + ' (' + per.from + ' ~ ' + per.to + ')';
+  }
+
+  function paintTaxTimeline() {
+    var box = $('#taxTimeline');
+    if (!box) return;
+    var today = todayKST(), nextId = '', activeId = '';
+    TAX_SCHEDULE.forEach(function (s) { if (!nextId && s.due >= today) nextId = s.id; });
+    TAX_SCHEDULE.forEach(function (s) { if (!activeId && today >= s.open && today <= s.due) activeId = s.id; });
+    box.innerHTML = TAX_SCHEDULE.map(function (s) {
+      var state = today > s.due ? 'done' : (s.id === activeId ? 'now' : (s.id === nextId ? 'next' : 'wait'));
+      var stTxt = state === 'done' ? '지남' : (state === 'now' ? '진행 중 · D-' + Math.max(0, dayDiff(today, s.due)) : 'D-' + Math.max(0, dayDiff(today, s.due)));
+      return '<div class="tax-tli ' + state + '" data-taxsched="' + esc(s.id) + '" title="납부기한 ' + esc(s.due) + '">' +
+        '<span class="dt">' + esc(s.due.slice(5).replace('-', '/')) + '<br>' + esc(s.due.slice(0, 4)) + '</span>' +
+        '<div><div class="tt">' + (s.kind === 'income' ? '💼 ' : '🧾 ') + esc(s.title) + '</div>' +
+        '<div class="sb">대상 <b>' + esc(s.target) + '</b><br>신고·납부 <b>' + esc(s.span) + '</b> · ' + esc(s.note) + '</div></div>' +
+        '<span class="st">' + esc(stTxt) + '</span></div>';
+    }).join('');
+  }
+
+  function paintTaxReceipts(t) {
+    var body = $('#taxReceiptBody');
+    if (!body) return;
+    var note = $('#taxReceiptNote');
+    if (note) {
+      var gross = t.byKind.ok + t.byKind.need + t.byKind.exempt + t.byKind.overseas + t.byKind.preopen + t.byKind.personal;
+      note.textContent = t.receipts.length + '건 · ' + won(gross) + ' · 공제 가능 ' + t.inCount + '건';
+    }
+    if (!t.receipts.length) {
+      body.innerHTML = '<tr><td class="bz empty" colspan="5" style="text-align:center;color:#94A3B8;padding:14px">이 과세기간(' + esc(t.per.from) + ' ~ ' + esc(t.per.to) + ') 지출 원장 기록이 없습니다.</td></tr>';
+    } else {
+      body.innerHTML = t.receipts.map(function (r) {
+        var k = VAT_KIND[r.kind];
+        return '<tr>' +
+          '<td class="bz" data-l="일자·거래처"><span class="bn">' + esc(r.date.slice(5).replace('-', '/')) + ' · ' + esc(r.vendor || '—') + '</span>' +
+            '<span class="bi">' + esc(r.title) + '</span></td>' +
+          '<td class="num' + (r.amt ? '' : ' zero') + '" data-l="금액">' + won(r.amt) + '</td>' +
+          '<td class="lf" data-l="결제수단">' + esc(r.pay || '—') + '</td>' +
+          '<td class="lf" data-l="부가세 처리"><span class="tv"><span class="tag ' + k.tag + '" title="' + esc(k.desc) + '">' + esc(k.name) + '</span> <span class="tdesc">' + esc(k.short) + '</span></span></td>' +
+          '<td class="num' + (r.vat ? ' pos' : ' zero') + '" data-l="매입세액">' + (r.vat ? won(r.vat) : '0원') + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+    var sum = $('#taxReceiptSummary');
+    if (sum) {
+      var parts = ['ok', 'need', 'exempt', 'overseas', 'preopen', 'personal'].filter(function (k) { return t.cntKind[k] > 0; }).map(function (k) {
+        var v = VAT_KIND[k];
+        return '<span class="tax-chip ' + (v.tag === 'warn' ? 'warn' : v.tag) + '">' + esc(v.name) + ' ' + t.cntKind[k] + '건 · ' + won(t.byKind[k]) + '</span>';
+      });
+      if (!t.receipts.length) parts = ['<span class="tax-chip">지출 원장 0건</span>'];
+      parts.push('<span class="tax-chip ok">매입세액 공제 ' + won(t.inVat) + '</span>');
+      sum.innerHTML = parts.join('');
+    }
+  }
+
+  function paintTaxIncome(t) {
+    var body = $('#taxBracketBody');
+    if (!body) return;
+    var Y = t.y;
+    body.innerHTML = TAX_BRACKETS.map(function (b) {
+      var hit = (b === Y.bracket);
+      return '<tr' + (hit ? ' class="hit"' : '') + '>' +
+        '<td class="bz" data-l="과세표준 구간">' + esc(b.label) + '</td>' +
+        '<td class="num" data-l="세율">' + Math.round(b.rate * 100) + '%</td>' +
+        '<td class="num" data-l="누진공제">' + (b.cut ? won(b.cut) : '—') + '</td>' +
+        '<td class="num' + (hit && Y.calcTax ? ' pos' : (hit ? ' zero' : ' zero')) + '" data-l="산출세액(예상)">' + (hit ? won(Y.calcTax) : '—') + '</td>' +
+        '</tr>';
+    }).join('');
+    var note = $('#taxIncomeNote');
+    if (note) {
+      note.innerHTML =
+        '<span class="tax-chip">2026년 매출(공급가액) <b>' + won(Y.salesSupply) + '</b></span>' +
+        '<span class="tax-chip">− 사업용 경비(부가세 제외) <b>' + won(Y.expense) + '</b></span>' +
+        '<span class="tax-chip">사업소득금액 <b>' + won(Y.bizIncome) + '</b></span>' +
+        '<span class="tax-chip">기본공제 <b>' + won(Y.deduction) + '</b></span>' +
+        '<span class="tax-chip ok">과세표준 <b>' + won(Y.taxBase) + '</b> → 산출세액 <b>' + won(Y.calcTax) + '</b> + 지방소득세 <b>' + won(Y.localTax) + '</b> = <b>' + won(Y.totalTax) + '</b></span>';
+    }
+  }
+
+  /* ── 📥 CSV · 인쇄용 요약표 ── */
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csvRow(a) { return a.map(csvCell).join(','); }
+
+  function buildTaxCsv(t) {
+    var per = t.per, Y = t.y, L = [];
+    L.push(csvRow(['라노(LLANO) 부가가치세 신고 자료']));
+    L.push(csvRow(['상호', BIZ_INFO.name]));
+    L.push(csvRow(['사업자등록번호', BIZ_INFO.no]));
+    L.push(csvRow(['과세유형', BIZ_INFO.type]));
+    L.push(csvRow(['개업일', BIZ_INFO.open]));
+    L.push(csvRow(['사업장', BIZ_INFO.addr]));
+    L.push(csvRow(['과세기간', per.label + ' (' + per.from + ' ~ ' + per.to + ')']));
+    L.push(csvRow(['신고·납부기간', per.span + ' · 납부기한 ' + per.due]));
+    L.push(csvRow(['생성시각', new Date().toLocaleString('ko-KR', { hour12: false })]));
+    L.push('');
+    L.push(csvRow(['[1] 매출 명세 — 확정 결제']));
+    L.push(csvRow(['No', '일자', '사업', '내용', '통화', '금액', '공급가액(원)', '매출세액(원)', '비고']));
+    t.sales.forEach(function (r, i) {
+      if (r.cur === 'KRW') {
+        var vat = Math.round(r.amt * 10 / 110);
+        L.push(csvRow([i + 1, r.date, r.biz, r.title, 'KRW', r.amt, r.amt - vat, vat, '']));
+      } else {
+        var sign = r.cur === 'JPY' ? '¥' : 'NT$';
+        L.push(csvRow([i + 1, r.date, r.biz, r.title, r.cur, sign + r.amt, '', 0, '해외(국외 공급) — 영세율 0% 적용 여부 세무 확인']));
+      }
+    });
+    if (!t.sales.length) L.push(csvRow(['(확정 매출 0건)']));
+    L.push(csvRow(['소계', '', '', '국내 과세 매출 ' + t.sDomCount + '건', 'KRW', t.sDom, t.supply, t.outVat, '']));
+    L.push(csvRow(['참고', '', '', '해외 매출(영세율 구분)', 'JPY/TWD', '¥' + t.sJpy + ' / NT$' + t.sTwd, '', 0, '매출세액 0원 계산']));
+    L.push('');
+    L.push(csvRow(['[2] 매입 명세 — 지출 원장(과세기간)']));
+    L.push(csvRow(['No', '일자', '거래처', '내용', '결제수단', '금액(원)', '부가세 처리', '공제여부', '매입세액(원)', '사유']));
+    t.receipts.forEach(function (r, i) {
+      var k = VAT_KIND[r.kind];
+      L.push(csvRow([i + 1, r.date, r.vendor, r.title, r.pay, r.amt, k.name, (r.kind === 'ok' ? 'Y' : 'N'), r.vat, k.desc]));
+    });
+    if (!t.receipts.length) L.push(csvRow(['(과세기간 지출 0건)']));
+    L.push(csvRow(['소계', '', '', '매입세액 공제 ' + t.inCount + '건', '', t.inBase + t.inVat, '', '', t.inVat, '']));
+    L.push('');
+    L.push(csvRow(['[3] 신고 요약 (예상)']));
+    L.push(csvRow(['항목', '금액(원)', '비고']));
+    L.push(csvRow(['① 매출세액 (국내 확정 매출 × 10/110)', t.outVat, '공급가액 ' + t.supply]));
+    L.push(csvRow(['② 매입세액 공제 (적격 매입 × 10/110)', t.inVat, '적격 ' + t.inCount + '건']));
+    L.push(csvRow(['③ 예상 납부(환급)세액 = ① − ②', t.vatDue, t.vatDue < 0 ? '환급(이월) 예상' : (t.vatDue > 0 ? '납부 예상' : '납부·환급 0원')]));
+    L.push(csvRow(['참고 — 해외 매출(영세율 구분)', '¥' + t.sJpy + ' / NT$' + t.sTwd, '매출세액 0원 계산 · 영세율 적용 여부 세무 확인']));
+    L.push('');
+    L.push(csvRow(['[4] 2026년 귀속 종합소득세 추산 (단순 참고용)']));
+    L.push(csvRow(['항목', '금액(원)', '비고']));
+    L.push(csvRow(['2026년 국내 매출(공급가액)', Y.salesSupply, '확정 결제 기준']));
+    L.push(csvRow(['사업용 경비(부가세 제외)', Y.expense, '지출 원장 사업용 ' + Y.expCount + '건 · 개업 전 지출 포함']));
+    L.push(csvRow(['사업소득금액', Y.bizIncome, '']));
+    L.push(csvRow(['기본공제(본인)', Y.deduction, '부양가족 등 추가 공제 미반영']));
+    L.push(csvRow(['과세표준(추정)', Y.taxBase, '적용 구간 ' + Y.bracket.label + ' · 세율 ' + Math.round(Y.bracket.rate * 100) + '%']));
+    L.push(csvRow(['산출세액(예상)', Y.calcTax, '']));
+    L.push(csvRow(['지방소득세(10%)', Y.localTax, '']));
+    L.push(csvRow(['종합소득세 합계(예상)', Y.totalTax, '실제 세액은 세무대리인 확인 필요']));
+    L.push('');
+    L.push(csvRow(['안내', '홈택스 최종 제출은 대표님 인증이 필요해 본 화면에서 계산·자료 생성까지 자동 준비됩니다. 실제 신고·납부는 홈택스에서 확인 후 진행합니다.']));
+    return '\uFEFF' + L.join('\r\n') + '\r\n';
+  }
+
+  function downloadText(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function taxCsvDownload() {
+    if (!P.d) return;
+    var t = computeTax();
+    var csv = buildTaxCsv(t);
+    var name = '라노_부가세신고자료_' + t.per.id + '_' + todayKST().replace(/-/g, '') + '.csv';
+    var ok = downloadText(name, csv, 'text/csv;charset=utf-8');
+    var meta = $('#taxCsvMeta');
+    if (meta) {
+      meta.setAttribute('data-done', '1');
+      meta.innerHTML = ok
+        ? '✅ 내려받기 완료 — <b>' + esc(name) + '</b> (매출 ' + t.sales.length + '건 · 매입 ' + t.receipts.length + '건 · ' + esc(t.per.label) + ')<br>엑셀에서 열면 한글·금액이 그대로 보입니다(UTF-8 BOM).'
+        : '⚠ 브라우저가 내려받기를 막았습니다. 다시 눌러 주세요.';
+    }
+  }
+
+  function buildTaxPrintHtml(t) {
+    var per = t.per, Y = t.y;
+    var escH = function (s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }); };
+    var saleRows = t.sales.map(function (r, i) {
+      if (r.cur === 'KRW') { var v = Math.round(r.amt * 10 / 110); return '<tr><td>' + (i + 1) + '</td><td>' + r.date + '</td><td>' + escH(r.biz) + '</td><td class="l">' + escH(r.title) + '</td><td>KRW</td><td class="r">' + r.amt.toLocaleString('ko-KR') + '</td><td class="r">' + (r.amt - v).toLocaleString('ko-KR') + '</td><td class="r">' + v.toLocaleString('ko-KR') + '</td></tr>'; }
+      return '<tr><td>' + (i + 1) + '</td><td>' + r.date + '</td><td>' + escH(r.biz) + '</td><td class="l">' + escH(r.title) + '</td><td>' + r.cur + '</td><td class="r">' + (r.cur === 'JPY' ? '¥' : 'NT$') + r.amt.toLocaleString('ko-KR') + '</td><td class="r">—</td><td class="r">0</td></tr>'; 
+    }).join('');
+    if (!saleRows) saleRows = '<tr><td colspan="8" class="c">확정 매출 0건</td></tr>';
+    var buyRows = t.receipts.map(function (r, i) {
+      var k = VAT_KIND[r.kind];
+      return '<tr><td>' + (i + 1) + '</td><td>' + r.date + '</td><td>' + escH(r.vendor) + '</td><td class="l">' + escH(r.title) + '</td><td class="r">' + r.amt.toLocaleString('ko-KR') + '</td><td>' + escH(k.name) + '</td><td class="c">' + (r.kind === 'ok' ? 'Y' : 'N') + '</td><td class="r">' + r.vat.toLocaleString('ko-KR') + '</td></tr>';
+    }).join('');
+    if (!buyRows) buyRows = '<tr><td colspan="8" class="c">과세기간 지출 0건</td></tr>';
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>라노 부가가치세 신고용 요약표 — ' + escH(per.label) + '</title>' +
+      '<style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{margin:0;padding:18px 16px 28px;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#0B2239;font-size:12px;line-height:1.5}' +
+      '.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar button{border:0;border-radius:9px;background:#0B2239;color:#fff;font:inherit;font-weight:900;padding:9px 14px;cursor:pointer}' +
+      'h1{margin:0 0 2px;font-size:19px;letter-spacing:-.03em}h2{margin:16px 0 6px;font-size:13.5px;letter-spacing:-.02em;border-left:4px solid #0E8F5B;padding-left:7px}' +
+      '.meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:11.5px;color:#33475B;margin-top:6px}.meta b{color:#0B2239}' +
+      'table{width:100%;border-collapse:collapse;margin-top:4px}th,td{border:1px solid #CBD5E1;padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}th{background:#EEF4FA;font-weight:900;font-size:11px;text-align:center}td.l,th.l{text-align:left}td.c{text-align:center}td.r{text-align:right}' +
+      'tr.sum td{font-weight:900;background:#F8FAFC}.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.big div{border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 10px}.big em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:#5A6E85}.big b{font-size:17px;letter-spacing:-.03em}' +
+      '.note{margin-top:12px;font-size:10.5px;color:#5A6E85;line-height:1.65}.foot{margin-top:14px;font-size:10.5px;color:#5A6E85;border-top:1px solid #CBD5E1;padding-top:7px}' +
+      '@media print{.bar{display:none}body{padding:0}}</style></head><body>' +
+      '<div class="bar"><span><b>🖨 인쇄용 요약표</b> — 브라우저 인쇄(Ctrl+P)로 A4 1~2장에 담을 수 있습니다.</span><button type="button" onclick="window.print()">🖨 인쇄하기</button></div>' +
+      '<h1>라노(LLANO) 부가가치세 신고용 요약표</h1>' +
+      '<div class="meta">' +
+        '<div><b>상호</b> ' + escH(BIZ_INFO.name) + ' · <b>사업자등록번호</b> ' + escH(BIZ_INFO.no) + ' · <b>과세유형</b> ' + escH(BIZ_INFO.type) + '</div>' +
+        '<div><b>개업일</b> ' + escH(BIZ_INFO.open) + ' · <b>사업장</b> ' + escH(BIZ_INFO.addr) + '</div>' +
+        '<div><b>과세기간</b> ' + escH(per.label) + ' (' + per.from + ' ~ ' + per.to + ')</div>' +
+        '<div><b>신고·납부</b> ' + escH(per.span) + ' · <b>납부기한</b> ' + escH(per.due) + '</div>' +
+      '</div>' +
+      '<div class="big">' +
+        '<div><em>① 매출세액 (예상)</em><b>' + t.outVat.toLocaleString('ko-KR') + '원</b></div>' +
+        '<div><em>② 매입세액 공제 (예상)</em><b>' + t.inVat.toLocaleString('ko-KR') + '원</b></div>' +
+        '<div><em>③ 예상 납부(환급)세액 ①−②</em><b>' + t.vatDue.toLocaleString('ko-KR') + '원</b></div>' +
+      '</div>' +
+      '<h2>[1] 매출 명세 — 확정 결제 (국내 과세 · 해외 영세율 구분)</h2>' +
+      '<table><thead><tr><th>No</th><th>일자</th><th>사업</th><th class="l">내용</th><th>통화</th><th>금액</th><th>공급가액(원)</th><th>매출세액(원)</th></tr></thead><tbody>' + saleRows +
+      '<tr class="sum"><td colspan="5">합계 — 국내 과세 매출 ' + t.sDomCount + '건</td><td class="r">' + t.sDom.toLocaleString('ko-KR') + '</td><td class="r">' + t.supply.toLocaleString('ko-KR') + '</td><td class="r">' + t.outVat.toLocaleString('ko-KR') + '</td></tr>' +
+      '<tr><td colspan="5">참고 — 해외 매출(영세율 0% 구분 · 매출세액 0원 계산)</td><td class="r" colspan="3">¥' + t.sJpy.toLocaleString('ko-KR') + ' / NT$' + t.sTwd.toLocaleString('ko-KR') + '</td></tr>' +
+      '</tbody></table>' +
+      '<h2>[2] 매입 명세 — 지출 원장 (부가세 처리 구분)</h2>' +
+      '<table><thead><tr><th>No</th><th>일자</th><th>거래처</th><th class="l">내용</th><th>금액(원)</th><th>부가세 처리</th><th>공제</th><th>매입세액(원)</th></tr></thead><tbody>' + buyRows +
+      '<tr class="sum"><td colspan="4">소계 — 매입세액 공제 ' + t.inCount + '건</td><td class="r">' + (t.inBase + t.inVat).toLocaleString('ko-KR') + '</td><td></td><td></td><td class="r">' + t.inVat.toLocaleString('ko-KR') + '</td></tr>' +
+      '</tbody></table>' +
+      '<h2>[3] 신고 요약 (예상)</h2>' +
+      '<table><thead><tr><th class="l">항목</th><th>금액(원)</th><th class="l">비고</th></tr></thead><tbody>' +
+      '<tr><td class="l">① 매출세액 (국내 확정 매출 × 10/110)</td><td class="r">' + t.outVat.toLocaleString('ko-KR') + '</td><td class="l">공급가액 ' + t.supply.toLocaleString('ko-KR') + '원</td></tr>' +
+      '<tr><td class="l">② 매입세액 공제 (적격 매입 × 10/110)</td><td class="r">' + t.inVat.toLocaleString('ko-KR') + '</td><td class="l">적격 ' + t.inCount + '건</td></tr>' +
+      '<tr class="sum"><td class="l">③ 예상 납부(환급)세액 = ① − ②</td><td class="r">' + t.vatDue.toLocaleString('ko-KR') + '</td><td class="l">' + (t.vatDue < 0 ? '환급(이월) 예상' : (t.vatDue > 0 ? '납부 예상' : '납부·환급 0원')) + '</td></tr>' +
+      '</tbody></table>' +
+      '<h2>[4] 2026년 귀속 종합소득세 추산 (단순 참고용)</h2>' +
+      '<table><thead><tr><th class="l">항목</th><th>금액(원)</th><th class="l">비고</th></tr></thead><tbody>' +
+      '<tr><td class="l">2026년 국내 매출(공급가액)</td><td class="r">' + Y.salesSupply.toLocaleString('ko-KR') + '</td><td class="l">확정 결제 기준</td></tr>' +
+      '<tr><td class="l">사업용 경비(부가세 제외)</td><td class="r">' + Y.expense.toLocaleString('ko-KR') + '</td><td class="l">지출 원장 사업용 ' + Y.expCount + '건 · 개업 전 지출 포함</td></tr>' +
+      '<tr><td class="l">사업소득금액</td><td class="r">' + Y.bizIncome.toLocaleString('ko-KR') + '</td><td class="l"></td></tr>' +
+      '<tr><td class="l">과세표준(추정) · 기본공제 ' + Y.deduction.toLocaleString('ko-KR') + '원 반영</td><td class="r">' + Y.taxBase.toLocaleString('ko-KR') + '</td><td class="l">' + escH(Y.bracket.label) + ' · 세율 ' + Math.round(Y.bracket.rate * 100) + '%</td></tr>' +
+      '<tr class="sum"><td class="l">종합소득세 합계(예상) = 산출세액 + 지방소득세 10%</td><td class="r">' + Y.totalTax.toLocaleString('ko-KR') + '</td><td class="l">산출 ' + Y.calcTax.toLocaleString('ko-KR') + ' + 지방 ' + Y.localTax.toLocaleString('ko-KR') + '</td></tr>' +
+      '</tbody></table>' +
+      '<p class="note">※ 본인 기본공제 150만원만 반영한 단순 참고용 추산입니다. 부양가족·노란우산·연금·사업용 카드 등 공제, 단순·기준경비율, 성실신고 여부에 따라 실제 세액은 달라집니다. 개업 전(2026-11-30~12-15) 사업 준비 지출도 경비에 포함했고, 해외(¥·NT$) 매출은 원화 환산 전이라 과세표준 추산에서 제외했습니다.</p>' +
+      '<p class="foot">홈택스 최종 제출은 대표님 인증이 필요해 본 화면에서 계산·자료 생성까지 자동 준비됩니다. 실제 신고·납부는 홈택스에서 대표님 또는 세무대리인이 확인 후 진행합니다. · 생성 ' + escH(new Date().toLocaleString('ko-KR', { hour12: false })) + '</p>' +
+      '</body></html>';
+  }
+
+  function openTaxPrint() {
+    if (!P.d) return false;
+    var t = computeTax();
+    var html = buildTaxPrintHtml(t);
+    var w = null;
+    try { w = window.open('', '_blank'); } catch (e) {}
+    if (w && !w.closed) {
+      try {
+        w.document.open(); w.document.write(html); w.document.close();
+        try { w.focus(); } catch (e) {}
+        return true;
+      } catch (e) {}
+    }
+    downloadText('라노_부가세신고요약표_' + taxPeriod().id + '.html', html, 'text/html;charset=utf-8');
+    return false;
+  }
+
   /* ══════════════ 그리기 ══════════════ */
   function render() {
     if (!P.d) return;
@@ -495,6 +1033,8 @@
     paintFup();
     /* ⑦ 접속·회원 현황 */
     paintLive();
+    /* ⑧ 일반과세자 실시간 세금 · 부가가치세 · 신고 자료 */
+    paintTax();
 
     /* 산출 기준 각주 */
     var note = $('#pnlNote');
@@ -1065,7 +1605,7 @@
 
   /* ── 창 안의 두 화면 전환 (💹 손익 정산 ↔ 👥 접속·회원 현황) ── */
   function showWindow(name) {
-    var tab = name === 'live' ? 'live' : 'pnl';
+    var tab = (name === 'live' || name === 'tax') ? name : 'pnl';
     Array.prototype.forEach.call(document.querySelectorAll('[data-pnltab]'), function (b) {
       var on = b.getAttribute('data-pnltab') === tab;
       b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1073,9 +1613,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-pnltabpanel]'), function (p) {
       p.hidden = p.getAttribute('data-pnltabpanel') !== tab;
     });
-    try { history.replaceState(null, '', tab === 'live' ? '#live' : location.pathname); } catch (e) {}
+    try { history.replaceState(null, '', tab === 'live' ? '#live' : (tab === 'tax' ? '#tax' : location.pathname)); } catch (e) {}
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (tab === 'live' && P.d) paintLive();
+    if (tab === 'tax' && P.d) paintTax();
   }
 
   /* ══════════════ 사건 연결 ══════════════ */
@@ -1125,6 +1666,19 @@
       paintLive();
     });
 
+    /* 🧾 세금 신고 탭 — 과세기간 전환 · CSV 내려받기 · 인쇄용 요약표 */
+    var tp = $('#taxPeriod');
+    if (tp) tp.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-taxperiod]');
+      if (!b) return;
+      TAXP.period = b.getAttribute('data-taxperiod');
+      if (P.d) paintTax();
+    });
+    var tcsv = $('#taxCsvBtn');
+    if (tcsv) tcsv.addEventListener('click', taxCsvDownload);
+    var tpr = $('#taxPrintBtn');
+    if (tpr) tpr.addEventListener('click', openTaxPrint);
+
     var go = $('#pnlPinGo'), inp = $('#pnlPinInput');    function tryPin() {
       var pin = (inp && inp.value || '').trim();
       if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
@@ -1156,7 +1710,7 @@
   function boot() {
     bind();
     bindCalc();
-    try { if (location.hash === '#live') showWindow('live'); } catch (e) {}
+    try { if (location.hash === '#live') showWindow('live'); else if (location.hash === '#tax') showWindow('tax'); } catch (e) {}
     var s = sessRead();
     if (s) {
       P.token = s.t;
@@ -1186,5 +1740,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.LLANO_PNL = { refresh: function () { return load(true); }, compute: compute };
+  window.LLANO_PNL = { refresh: function () { return load(true); }, compute: compute, tax: computeTax, openTaxPrint: openTaxPrint, csv: function () { return buildTaxCsv(computeTax()); } };
 })();

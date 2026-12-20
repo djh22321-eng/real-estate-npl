@@ -397,3 +397,178 @@
 .pnl-toast.on{display:flex}
 .pnl-toast b{font-size:13px;font-weight:900}
 .pnl-toast span{font-size:11.5px;font-weight:800;color:#B42318}
+
+/* ══════════════════════════════════════════════════════════════════════
+   🧾 일반과세자 실시간 세금 · 부가가치세 현황 (같은 창의 세 번째 화면) — 2026-12-20
+   · 기존 손익판(#pnlPanel)·접속·회원(#livePanel) 규칙은 건드리지 않고 이 블록만 추가합니다.
+   ══════════════════════════════════════════════════════════════════════ */
+#taxPanel{--pnl-ink:#0B2239;--pnl-ink2:#33475B;--pnl-mut:#5A6E85;--pnl-line:#DCE7F2;--pnl-bad:#DC2626}
+#taxPanel .pnl-wrap{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(180deg,#F7FAFE 0%,#EEF4FA 100%);border:1.5px solid #E1EAF4;
+  box-shadow:0 24px 60px -48px rgba(11,34,57,.55);color:#0B2239}
+#taxPanel .pnl-hd{display:flex;gap:11px;align-items:flex-start;flex-wrap:wrap}
+#taxPanel .pnl-hd-l{min-width:0;flex:1 1 260px}
+#taxPanel .pnl-hd h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.03em;color:#0B2239;display:flex;align-items:center;gap:7px}
+#taxPanel .pnl-hd h2 .pnl-hd-ic{font-size:19px;line-height:1}
+#taxPanel .pnl-hd-sub{margin:5px 0 0;font-size:12px;line-height:1.55;font-weight:700;color:#5A6E85}
+#taxPanel .pnl-hd-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#taxPanel .pnl-stamp{font-size:11.5px;font-weight:800;color:#5A6E85;font-variant-numeric:tabular-nums}
+#taxPanel .pnl-chips{display:flex;gap:6px;flex-wrap:wrap}
+#taxPanel .pnl-chip{border:1.5px solid #DCE7F2;background:#fff;color:#33475B;border-radius:999px;padding:7px 13px;
+  font:inherit;font-size:12px;font-weight:900;cursor:pointer;letter-spacing:-.01em}
+#taxPanel .pnl-chip.on{background:#0B2239;color:#fff;border-color:#0B2239}
+#taxPanel .pnl-btn{border:1.5px solid #0B2239;background:#0B2239;color:#fff;border-radius:11px;
+  padding:9px 13px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;letter-spacing:-.01em}
+#taxPanel .pnl-btn:hover{background:#123154}
+#taxPanel .pnl-btn.ghost{background:#fff;color:#0B2239;border-color:#DCE7F2}
+#taxPanel .pnl-btn.ghost:hover{background:#F2F7FD}
+#taxPanel .pnl-btn[disabled]{opacity:.55;cursor:progress}
+
+/* 다음 신고 알림 띠 */
+#taxPanel .tax-next{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:10px 12px;
+  border:1.5px solid #FDE3B0;background:linear-gradient(135deg,#FFFBF0,#FFF4DB);color:#7A3E00;font-size:12.3px;font-weight:900;line-height:1.45}
+#taxPanel .tax-next.now{border-color:#FCA5A5;background:linear-gradient(135deg,#FFF5F5,#FEE9E9);color:#991B1B}
+#taxPanel .tax-next.done{border-color:#B7E4CE;background:linear-gradient(135deg,#F1FBF6,#E7F8F0);color:#0B7A4B}
+#taxPanel .tax-next b{font-size:13px}
+#taxPanel .tax-next .hs{font-size:11px;font-weight:800;opacity:.88}
+#taxPanel .tax-next .dd{margin-left:auto;font-size:15px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+
+/* 핵심 숫자 4장 */
+#taxPanel .pnl-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#taxPanel .pnl-k{border:1.5px solid #DCE7F2;border-radius:16px;background:#fff;padding:13px 14px 12px;
+  display:flex;flex-direction:column;gap:3px;min-width:0;position:relative;overflow:hidden;
+  box-shadow:0 18px 34px -30px rgba(11,34,57,.5);animation:pnlRise .5s ease-out both}
+#taxPanel .pnl-k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#94A3B8)}
+#taxPanel .pnl-k em{font-style:normal;font-size:11.5px;font-weight:900;color:#5A6E85;letter-spacing:-.01em;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#taxPanel .pnl-k em .tag{font-size:10px;font-weight:900;border-radius:999px;padding:2px 7px;background:#F1F5F9;color:#475569}
+#taxPanel .pnl-k b{font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:900;letter-spacing:-.045em;color:#0B2239;font-variant-numeric:tabular-nums;word-break:break-all}
+#taxPanel .pnl-k span{font-size:11.5px;font-weight:800;color:#5A6E85;line-height:1.45}
+#taxPanel .pnl-k span b{font-size:11.5px;font-weight:900;color:#33475B;letter-spacing:0}
+#taxPanel .pnl-k.sale{--c:#0E8F5B}#taxPanel .pnl-k.sale b{color:#0B7A4B}
+#taxPanel .pnl-k.buy{--c:#1D4ED8}#taxPanel .pnl-k.buy b{color:#1D4ED8}
+#taxPanel .pnl-k.due{--c:#C2410C}#taxPanel .pnl-k.due b{color:#C2410C}
+#taxPanel .pnl-k.due.refund{--c:#0E8F5B}#taxPanel .pnl-k.due.refund b{color:#0B7A4B}
+#taxPanel .pnl-k.inc{--c:#7C3AED}#taxPanel .pnl-k.inc b{color:#6D28D9}
+
+/* 카드 · 그리드 */
+#taxPanel .pnl-grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:10px}
+#taxPanel .pnl-card{border:1.5px solid #DCE7F2;border-radius:16px;background:#fff;padding:13px 14px;
+  box-shadow:0 18px 34px -32px rgba(11,34,57,.45);min-width:0}
+#taxPanel .pnl-card h3{margin:0 0 9px;font-size:13px;font-weight:900;color:#0B2239;letter-spacing:-.02em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#taxPanel .pnl-card h3 .sm{margin-left:auto;font-size:11px;font-weight:800;color:#5A6E85}
+
+/* 계산서 줄 */
+#taxPanel .pnl-pl{display:flex;flex-direction:column}
+#taxPanel .pnl-pr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px dashed #E7EEF6}
+#taxPanel .pnl-pr:last-child{border-bottom:0}
+#taxPanel .pnl-pr .nm{font-size:12.5px;font-weight:900;color:#0B2239;letter-spacing:-.01em}
+#taxPanel .pnl-pr .nm i{display:block;font-style:normal;font-size:10.8px;font-weight:800;color:#5A6E85;margin-top:1px;line-height:1.5}
+#taxPanel .pnl-pr .am{font-size:15px;font-weight:900;color:#0B2239;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#taxPanel .pnl-pr.minus .am{color:#A61B1B}
+#taxPanel .pnl-pr.plus .am{color:#0B7A4B}
+#taxPanel .pnl-pr.total{border-top:2.5px solid #0B2239;border-bottom:0;margin-top:4px;padding-top:10px}
+#taxPanel .pnl-pr.total .nm{font-size:13.5px}
+#taxPanel .pnl-pr.total .am{font-size:20px;color:#C2410C}
+#taxPanel .pnl-pr.total.refund .am{color:#0B7A4B}
+#taxPanel .pnl-pr.sub .nm{padding-left:14px;color:#33475B;font-weight:800;font-size:12px}
+#taxPanel .pnl-pr.sub .am{font-size:12.5px;color:#33475B;font-weight:800}
+#taxPanel .pnl-pr.zero .am{color:#94A3B8}
+#taxPanel .pnl-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed #E3EAF3}
+#taxPanel .pnl-legend i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;font-weight:900;color:#33475B}
+#taxPanel .pnl-legend i::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--c,#94A3B8)}
+
+/* 신고 일정 타임라인 */
+#taxPanel .tax-tl{display:flex;flex-direction:column}
+#taxPanel .tax-tli{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:9px;align-items:start;padding:8px 0;border-bottom:1px dashed #E7EEF6}
+#taxPanel .tax-tli:last-child{border-bottom:0;padding-bottom:0}
+#taxPanel .tax-tli .dt{font-size:11px;font-weight:900;color:#5A6E85;text-align:center;border-radius:9px;padding:5px 2px;background:#F1F5F9;line-height:1.25;font-variant-numeric:tabular-nums}
+#taxPanel .tax-tli.next .dt{background:#0B2239;color:#fff}
+#taxPanel .tax-tli.now .dt{background:#DC2626;color:#fff}
+#taxPanel .tax-tli.done .dt{background:#EAFBF3;color:#0B7A4B}
+#taxPanel .tax-tli .tt{font-size:12.3px;font-weight:900;color:#0B2239;line-height:1.35;letter-spacing:-.01em}
+#taxPanel .tax-tli .sb{font-size:11px;font-weight:800;color:#5A6E85;line-height:1.5;margin-top:1px}
+#taxPanel .tax-tli .sb b{color:#33475B;font-weight:900}
+#taxPanel .tax-tli .st{font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 8px;white-space:nowrap;background:#F1F5F9;color:#475569;justify-self:end}
+#taxPanel .tax-tli.next .st{background:#EAFBF3;color:#0B7A4B;border:1px solid #B7E4CE}
+#taxPanel .tax-tli.now .st{background:#FEF2F2;color:#B91C1C;border:1px solid #FBD5D5}
+#taxPanel .tax-tli.done .st{background:#F1F5F9;color:#64748B}
+
+/* 지출 원장 · 구간 표 */
+#taxPanel .pnl-tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+#taxPanel table.pnl-tbl{width:100%;border-collapse:separate;border-spacing:0;min-width:620px}
+#taxPanel table.pnl-tbl th{font-size:11px;font-weight:900;color:#5A6E85;text-align:right;padding:8px 8px;border-bottom:2px solid #E3EAF3;white-space:nowrap;letter-spacing:-.01em}
+#taxPanel table.pnl-tbl th.bz,#taxPanel table.pnl-tbl th.lf{text-align:left}
+#taxPanel table.pnl-tbl td{font-size:12.3px;font-weight:900;color:#0B2239;text-align:right;padding:9px 8px;border-bottom:1px solid #EEF3F8;font-variant-numeric:tabular-nums;vertical-align:middle}
+#taxPanel table.pnl-tbl td.bz{text-align:left;white-space:normal}
+#taxPanel table.pnl-tbl td.bz .bn{display:flex;align-items:center;gap:6px;font-size:12.6px;flex-wrap:wrap}
+#taxPanel table.pnl-tbl td.bz .bi{display:block;font-size:10.6px;font-weight:800;color:#5A6E85;margin-top:1px;line-height:1.45;word-break:break-word}
+#taxPanel table.pnl-tbl td.lf{text-align:left;white-space:normal;font-weight:800;font-size:11.6px;color:#33475B;line-height:1.45}
+#taxPanel table.pnl-tbl td.lf .tv{display:inline-flex;flex-wrap:wrap;gap:3px 6px;align-items:center;min-width:0}
+#taxPanel .tdesc{font-size:10.8px;font-weight:800;color:#5A6E85}
+#taxPanel table.pnl-tbl td.num{white-space:nowrap}
+#taxPanel table.pnl-tbl td.zero{color:#94A3B8}
+#taxPanel table.pnl-tbl td.pos{color:#0B7A4B}
+#taxPanel table.pnl-tbl tr{--hit:#F5FAFF}
+#taxPanel table.pnl-tbl tr.hit td{background:#EEF6FF;border-top:2px solid #1D4ED8;border-bottom:2px solid #1D4ED8;color:#0B2239}
+#taxPanel .tag{display:inline-block;font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 8px;line-height:1.4;white-space:normal}
+#taxPanel .tag.ok{background:#EAFBF3;color:#0B7A4B;border:1px solid #B7E4CE}
+#taxPanel .tag.warn{background:#FFF7E6;color:#9A4A06;border:1px solid #FDE3B0}
+#taxPanel .tag.na{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
+#taxPanel .tag.bad{background:#FEF2F2;color:#B42318;border:1px solid #FBD5D5}
+#taxPanel .tax-sumrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+#taxPanel .tax-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;background:#F1F5F9;color:#33475B;border:1px solid #E2E8F0}
+#taxPanel .tax-chip.ok{background:#EAFBF3;color:#0B7A4B;border-color:#B7E4CE}
+#taxPanel .tax-chip.warn{background:#FFF7E6;color:#9A4A06;border-color:#FDE3B0}
+#taxPanel .tax-chip.bad{background:#FEF2F2;color:#B42318;border-color:#FBD5D5}
+#taxPanel .tax-chip b{font-weight:900;color:inherit}
+
+/* 내려받기 상자 */
+#taxPanel .tax-dl{border:1.5px dashed #C9D8E8;border-radius:13px;background:#FBFDFF;padding:12px}
+#taxPanel .tax-dl p{margin:0 0 9px;font-size:11.8px;font-weight:800;color:#5A6E85;line-height:1.6}
+#taxPanel .tax-dl p b{color:#33475B;font-weight:900}
+#taxPanel .tax-dl-btns{display:flex;gap:7px;flex-wrap:wrap}
+#taxPanel .tax-dl-meta{margin-top:8px;font-size:11px;font-weight:800;color:#5A6E85;line-height:1.55;word-break:break-word}
+#taxPanel .pnl-note{margin:2px 2px 0;font-size:11px;line-height:1.7;font-weight:700;color:#5A6E85}
+#taxPanel .pnl-note b{color:#33475B;font-weight:900}
+
+@media (max-width:1080px){
+  #taxPanel .pnl-hero{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #taxPanel .pnl-grid2{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  #taxPanel .pnl-wrap{padding:11px;gap:10px;border-radius:16px}
+  #taxPanel .pnl-hd h2{font-size:15.5px}
+  #taxPanel .pnl-hd-sub{font-size:11.3px}
+  #taxPanel .pnl-hero{grid-template-columns:1fr 1fr;gap:8px}
+  #taxPanel .pnl-k{padding:11px 11px 10px;border-radius:13px}
+  #taxPanel .pnl-k b{font-size:clamp(18px,5.6vw,24px)}
+  #taxPanel .pnl-pr .am{font-size:13.5px}
+  #taxPanel .pnl-pr.total .am{font-size:17px}
+  #taxPanel .tax-next .dd{margin-left:0;width:100%}
+  #taxPanel .tax-tli{grid-template-columns:48px minmax(0,1fr);gap:3px 8px}
+  #taxPanel .tax-tli .st{grid-column:2;justify-self:start}
+  /* 표 → 카드형 (가로 넘침 0) */
+  #taxPanel .pnl-tblwrap{overflow:visible}
+  #taxPanel table.pnl-tbl{min-width:0;display:block}
+  #taxPanel table.pnl-tbl thead{display:none}
+  #taxPanel table.pnl-tbl tbody{display:block}
+  #taxPanel table.pnl-tbl tr{display:grid;grid-template-columns:1fr;gap:2px 8px;border:0;box-shadow:0 0 0 1.5px #D3E0EE,0 10px 20px -18px rgba(11,34,57,.55);border-radius:13px;background:#fff;padding:10px 11px;margin-bottom:8px}
+  #taxPanel table.pnl-tbl tr.hit{box-shadow:0 0 0 2px #1D4ED8,0 10px 20px -18px rgba(11,34,57,.55)}
+  #taxPanel table.pnl-tbl td{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border:0;border-bottom:1px dashed #F2F7FC;padding:4px 0;text-align:right;font-size:12px;white-space:normal}
+  #taxPanel table.pnl-tbl td::before{content:attr(data-l);font-size:10.8px;font-weight:900;color:#7C8FA6;text-align:left;flex:none}
+  #taxPanel table.pnl-tbl td:last-child{border-bottom:0}
+  #taxPanel table.pnl-tbl td.bz{grid-column:1/-1;display:block;text-align:left;padding:0 0 6px;border-bottom:1px dashed #E7EEF6;margin-bottom:4px}
+  #taxPanel table.pnl-tbl td.bz::before{display:none}
+  #taxPanel table.pnl-tbl td.lf{text-align:right;justify-content:space-between;align-items:flex-start}
+  #taxPanel table.pnl-tbl td.lf .tv{flex:1;justify-content:flex-end;text-align:right}
+  #taxPanel table.pnl-tbl td.empty{grid-column:1/-1;display:block;text-align:center}
+  #taxPanel table.pnl-tbl td.empty::before{display:none}
+  #taxPanel table.pnl-tbl tr.hit td{background:transparent;border:0}
+  #taxPanel table.pnl-tbl tr.hit td.bz{border-bottom:1px dashed #E7EEF6}
+}
+@media (max-width:380px){
+  #taxPanel .pnl-hero{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  #taxPanel *{animation:none!important;transition:none!important}
+}

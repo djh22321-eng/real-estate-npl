@@ -8,7 +8,7 @@
 <title>💹 라노 실시간 손익판 — 매출·수수료·세금·비용·순수익</title>
 <meta name="description" content="라노 원·명운사주·달결·라노 부동산·라노마켓의 들어오는 돈과 나가는 돈을 결제 수수료·세금·비용까지 나눠 실시간으로 계산하는 대표님 전용 손익판">
 <link rel="icon" href="./icons/icon-192.png?v=6">
-<link rel="stylesheet" href="./pnl_desk.css?v=1218p">
+<link rel="stylesheet" href="./pnl_desk.css?v=1220tax">
 <style>
 /* ── 이 창(별도 창) 전용 바깥 틀 — 안쪽 카드 디자인은 pnl_desk.css ── */
 *{box-sizing:border-box}
@@ -108,6 +108,7 @@ body{
   <nav class="pnl-tabs" role="tablist">
     <button class="pnl-tab on" type="button" role="tab" data-pnltab="pnl" aria-selected="true">💹 손익 정산 <span class="n">매출·수수료·세금·비용·순수익</span></button>
     <button class="pnl-tab" type="button" role="tab" data-pnltab="live" aria-selected="false">👥 접속·회원 현황 <span class="n">오늘 접속자·가입</span></button>
+    <button class="pnl-tab" type="button" role="tab" data-pnltab="tax" aria-selected="false">🧾 세금 신고 현황 <span class="n">부가세·종합소득세·신고 자료</span></button>
   </nav>
 
   <!-- ═══════════ 화면 ① 손익 정산 ═══════════ -->
@@ -361,8 +362,90 @@ body{
       </p>
     </div>
   </main>
+
+  <!-- ═══════════ 화면 ③ 세금 신고 현황 (일반과세자 · 2026-12-20) ═══════════ -->
+  <main id="taxPanel" data-pnltabpanel="tax" hidden>
+    <div class="pnl-wrap">
+      <div class="pnl-hd">
+        <div class="pnl-hd-l">
+          <h2><span class="pnl-hd-ic" aria-hidden="true">🧾</span> 일반과세자 실시간 세금 · 부가가치세 현황</h2>
+          <p class="pnl-hd-sub" id="taxBizLine">사업자등록번호 549-08-03264 · 일반과세자 · 개업일 2026-12-16 — 확정 매출과 지출 원장(/ceo/receipts)으로 부가가치세·종합소득세를 실시간으로 계산하고 신고 자료를 준비합니다.</p>
+        </div>
+        <div class="pnl-hd-r">
+          <span class="pnl-stamp" id="taxStamp">불러오는 중…</span>
+          <div class="pnl-chips" id="taxPeriod"></div>
+        </div>
+      </div>
+
+      <div class="tax-next" id="taxNext" aria-live="polite"></div>
+
+      <!-- ① 실시간 세금 핵심 숫자 4장 -->
+      <div class="pnl-hero" id="taxCards">
+        <div class="pnl-k"><em>불러오는 중</em><b>—</b><span>잠시만 기다려 주세요</span></div>
+      </div>
+
+      <div class="pnl-grid2">
+        <!-- ② 부가가치세 계산서 -->
+        <div class="pnl-card">
+          <h3>🧮 부가가치세 계산서 <span class="sm" id="taxVatPeriod">2026년 2기</span></h3>
+          <div class="pnl-pl" id="taxVatPL"></div>
+          <div class="pnl-legend">
+            <i style="--c:#0E8F5B">매출세액(매출×10/110)</i><i style="--c:#1D4ED8">매입세액 공제</i><i style="--c:#C2410C">납부(환급) 예상</i>
+          </div>
+        </div>
+        <!-- ③ 신고 일정 타임라인 -->
+        <div class="pnl-card">
+          <h3>📅 신고 일정 타임라인 <span class="sm">개업일 2026-12-16 기준</span></h3>
+          <div class="tax-tl" id="taxTimeline"></div>
+        </div>
+      </div>
+
+      <!-- ④ 과세기간 지출 원장 — 매입세액 공제 구분 -->
+      <div class="pnl-card">
+        <h3>🧾 과세기간 지출 원장 — 매입세액 공제 구분 <span class="sm" id="taxReceiptNote">0건</span></h3>
+        <div class="pnl-tblwrap">
+          <table class="pnl-tbl tax-tbl">
+            <thead>
+              <tr><th class="bz">일자 · 거래처</th><th>금액(원)</th><th class="lf">결제수단</th><th class="lf">부가세 처리</th><th>매입세액(원)</th></tr>
+            </thead>
+            <tbody id="taxReceiptBody"><tr><td class="bz" colspan="5" style="text-align:center;color:#94A3B8">불러오는 중…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="tax-sumrow" id="taxReceiptSummary"></div>
+      </div>
+
+      <div class="pnl-grid2">
+        <!-- ⑤ 종합소득세 구간별 추산 -->
+        <div class="pnl-card">
+          <h3>📊 종합소득세 구간별 추산 <span class="sm">2026년 귀속 · 단순 참고용</span></h3>
+          <div class="pnl-tblwrap">
+            <table class="pnl-tbl tax-tbl tax-brk">
+              <thead><tr><th class="bz">과세표준 구간</th><th>세율</th><th>누진공제</th><th>산출세액(예상)</th></tr></thead>
+              <tbody id="taxBracketBody"></tbody>
+            </table>
+          </div>
+          <div class="tax-sumrow" id="taxIncomeNote"></div>
+        </div>
+        <!-- ⑥ 홈택스 신고용 자료 -->
+        <div class="pnl-card">
+          <h3>📥 홈택스 신고용 자료 <span class="sm">내려받기 · 인쇄</span></h3>
+          <div class="tax-dl" id="taxDownloads">
+            <p>선택한 과세기간의 <b>매출 명세 · 매입 명세(공제 구분) · 신고 요약</b>을 그대로 담아 홈택스 신고서 작성에 바로 쓸 수 있게 만듭니다.</p>
+            <div class="tax-dl-btns">
+              <button type="button" class="pnl-btn" id="taxCsvBtn">📄 CSV 내려받기</button>
+              <button type="button" class="pnl-btn ghost" id="taxPrintBtn">🖨 인쇄용 요약표 열기</button>
+            </div>
+            <div class="tax-dl-meta" id="taxCsvMeta"></div>
+          </div>
+          <p class="pnl-note" style="margin-top:8px"><b>정직 안내</b> — 홈택스 최종 제출은 대표님 인증이 필요해 본 화면에서 <b>계산·자료 생성까지 자동 준비</b>됩니다. 신고·납부는 홈택스에서 대표님 또는 세무대리인이 확인 후 진행합니다.</p>
+        </div>
+      </div>
+
+      <p class="pnl-note" id="taxNote"></p>
+    </div>
+  </main>
 </div>
 
-<script src="./pnl_desk.js?v=1218p" defer></script>
+<script src="./pnl_desk.js?v=1220tax" defer></script>
 </body>
 </html>
