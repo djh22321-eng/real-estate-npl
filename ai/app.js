@@ -1829,7 +1829,8 @@
     col.appendChild(ph); host.appendChild(col);
     threadEl.appendChild(host); scrollBottom();
 
-    apiFetch('/ai/gen-image', { prompt: prompt, size: S.imgSize }, 120000).then(function (d) {
+    /* 🔒 2026-12-20 — 유료 회원(토탈 패스·이용권) 판정용 uid 를 함께 보냅니다(비결제는 서버가 402 PAYWALL). */
+    apiFetch('/ai/gen-image', { prompt: prompt, size: S.imgSize, uid: loUid() }, 120000).then(function (d) {
       host.remove();
       if (!d || d.ok === false) { showError((d && d.message) || '이미지를 만들지 못했습니다.'); return; }
       var card = { type: 'image', dataUrl: d.dataUrl, url: d.url, prompt: d.prompt || prompt, size: (d.size || '').replace('x', '×'), model: d.model };
@@ -2515,7 +2516,8 @@
       var last = S.thread.filter(function (m) { return m.role === 'ai' && m.text; }).slice(-1)[0];
       if (last) ctxText = last.text;
     } catch (e) {}
-    apiFetch('/ai/voice-session', { profile: S.profile, memo: S.memo, contextText: ctxText }, 25000)
+    /* 🔒 2026-12-20 — 음성 세션 유료 판정용 uid(비결제·익명은 서버가 402 PAYWALL). */
+    apiFetch('/ai/voice-session', { uid: loUid(), profile: S.profile, memo: S.memo, contextText: ctxText }, 25000)
       .then(function (d) {
         if (!d || !d.ok || !d.clientSecret) throw new Error((d && (d.message || d.error)) || '음성 세션을 열지 못했습니다.');
         V.token = d.clientSecret.value;
@@ -2577,7 +2579,7 @@
             .catch(function () { return null; })
             .then(function (ans) {
               if (ans) return ans;
-              return fetch(API + '/ai/voice-sdp', { method: 'POST', headers: { 'Content-Type': 'application/sdp', 'X-RT-Token': V.token }, body: sdp })
+              return fetch(API + '/ai/voice-sdp?uid=' + encodeURIComponent(loUid() || ''), { method: 'POST', headers: { 'Content-Type': 'application/sdp', 'X-RT-Token': V.token }, body: sdp })
                 .then(function (r) { if (!r.ok) throw new Error('음성 연결 중계 실패(' + r.status + ')'); return r.text(); });
             });
         })

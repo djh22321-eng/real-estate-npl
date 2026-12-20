@@ -426,13 +426,20 @@
   }
 
   async function rtSession() {
+    /* 🔒 2026-12-20 — 서버 유료 잠금: 라노 정회원 회원코드(LN-MEM-…)·관리자 토큰/PIN 을 함께 보냅니다.
+       비결제·게스트 요청은 서버가 OpenAI 토큰을 만들기 전에 402 PAYWALL 로 막습니다. */
+    var _hd = { 'Content-Type': 'application/json' };
+    var _mc = '';
+    try { _mc = String(global.localStorage ? (localStorage.getItem('llano_member_code') || '') : '').toUpperCase(); } catch (e) { _mc = ''; }
+    try { if (global.LLANO_AUTH && global.LLANO_AUTH.adminHeaders) { var _ah = global.LLANO_AUTH.adminHeaders({}); Object.keys(_ah).forEach(function (k) { if (_ah[k]) _hd[k] = _ah[k]; }); } } catch (e) { }
     const res = await fetch(apiBase() + '/ai/realtime-session', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: _hd,
       cache: 'no-store',
       body: JSON.stringify({
         site: 'llano',
         plan: isAuthorized() ? 'member' : 'guest',
+        memberCode: _mc,
         contextText: rtContext(),
         lang: LANG(),
         greeting: A('hello')
