@@ -88,7 +88,7 @@
     + '.sv-eyebrow i{width:6px;height:6px;border-radius:50%;background:#34E0A8;box-shadow:0 0 8px #34E0A8;animation:svPulse 2.2s ease-in-out infinite;}'
     + '.sv-title{font-size:calc(15.4px*var(--fs,1));font-weight:800;letter-spacing:-.02em;color:#F3FBF7;line-height:1.25;}'
     + '.sv-title b{color:#F2C96B;font-weight:900;}'
-    + '.sv-title .sv-logo{display:inline-block;width:25px;height:25px;margin-right:6px;vertical-align:-5px;border-radius:50%;object-fit:contain;'
+    + '.sv-title .sv-logo{display:inline-block;width:28px;height:28px;margin-right:7px;vertical-align:-6px;border-radius:50%;object-fit:contain;'
     + ' filter:drop-shadow(0 0 7px rgba(255,214,120,.65)) drop-shadow(0 0 12px rgba(110,231,200,.3));}'
     + '.sv-sp{flex:1 1 auto;}'
     + '.sv-ver{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:8px;'
