@@ -5429,8 +5429,8 @@ header.top .clock{white-space:nowrap}
 /* ② 이름 길이 자동 단계 — 긴 이름 → 짧은 이름 → 아주 짧은 이름
       (좁아질수록 라벨이 줄어 버튼 줄이 한 줄이라도 덜 접히게) */
 @media(max-width:1560px){
-  #btnInstall .lb1,#btnAiAppTop .lb1,#btnPickleTalk .lb1,#btnPnlTop .lb1{display:none}
-  #btnInstall .lb2,#btnAiAppTop .lb2,#btnPickleTalk .lb2,#btnPnlTop .lb2{display:block}
+  #btnInstall .lb1,#btnAiAppTop .lb1,#btnPickleTalk .lb1,#btnPnlTop .lb1,#btnSajuLiveTop .lb1{display:none}
+  #btnInstall .lb2,#btnAiAppTop .lb2,#btnPickleTalk .lb2,#btnPnlTop .lb2,#btnSajuLiveTop .lb2{display:block}
   .vbtn .vl{display:none}
   /* 화면 색 버튼 — 설명 글자는 숨기고 색 아이콘만(눌러서 고르는 건 그대로, 툴플은 title·aria) */
   header.top .skintg .sk-b span{display:none}
@@ -5455,8 +5455,8 @@ header.top .clock{white-space:nowrap}
 }
 @media(max-width:900px){
   /* 태블릿까지는 짧은 이름으로 바꿔 한 줄에 담기게 */
-  #btnInstall .lb2,#btnAiAppTop .lb2,#btnPickleTalk .lb2,#btnGroupTop .lb2,#btnPnlTop .lb2{display:none}
-  #btnInstall .lb3,#btnAiAppTop .lb3,#btnPickleTalk .lb3,#btnGroupTop .lb3,#btnPnlTop .lb3{display:block}
+  #btnInstall .lb2,#btnAiAppTop .lb2,#btnPickleTalk .lb2,#btnGroupTop .lb2,#btnPnlTop .lb2,#btnSajuLiveTop .lb2{display:none}
+  #btnInstall .lb3,#btnAiAppTop .lb3,#btnPickleTalk .lb3,#btnGroupTop .lb3,#btnPnlTop .lb3,#btnSajuLiveTop .lb3{display:block}
   header.top .hbtns{flex:1 1 100%;width:100%;margin-left:0;justify-content:flex-start;column-gap:5px;row-gap:5px}
   header.top .hbtns .iconbtn{width:30px;height:30px;border-radius:9px}
   header.top .hbtns .iconbtn svg{width:14px;height:14px}
@@ -5611,6 +5611,14 @@ main .tblwrap,main .scrollx,main [data-scrollx]{max-width:100%;overflow-x:auto;-
         <i class="dot" aria-hidden="true" style="background:#FFD56B;box-shadow:0 0 8px #FFD56B"></i>
         <span class="lb1">실시간 손익·차단 ↗</span><span class="lb2">손익 창 ↗</span><span class="lb3">손익</span>
       </a>
+      <!-- 2026-12-20 대표님 지시 — 사주·달결 글로벌 실시간 관제 + OpenAI 모션 상황판을 「별도 창」으로 -->
+      <a class="inst" id="btnSajuLiveTop" href="./saju-live.html" target="_blank" rel="noopener"
+         aria-label="📡 사주·달결 글로벌 실시간 관제 창 열기" title="📡 사주·달결 글로벌 실시간 관제 — 방문 · 회원가입 · 결제 · AI 상담 실시간 현황 + OpenAI 비용 소모 모션 그래픽 (새 창 · 관제실 PIN 세션 그대로)"
+         style="text-decoration:none;border-color:rgba(95,227,176,.85);order:-1;background:linear-gradient(135deg,rgba(8,56,46,.96),rgba(4,24,20,.98))">
+        <span class="ib" aria-hidden="true">📡</span>
+        <i class="dot" aria-hidden="true" style="background:#5FE3B0;box-shadow:0 0 8px #5FE3B0"></i>
+        <span class="lb1">📡 사주·글로벌 실시간 ↗</span><span class="lb2">📡 사주 관제 ↗</span><span class="lb3">사주</span>
+      </a>
       <button class="vbtn visionbtn" id="btnVisionTop" type="button" data-act="vision" aria-label="대표 비전 연설 — 영상과 연설문 전문 보기" title="라노 그룹 임동호 대표 글로벌 비전 연설 — 누르면 영상과 연설문 전문이 바로 열립니다">🎬 <span class="vl">대표 비전 연설</span></button>
       <a class="vbtn" id="btnYtTop" style="background:#cc0000;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="유튜브 바로 열기">▶ <span class="vl">유튜브</span></a>
       <a class="vbtn" id="btnNfTop" style="background:#e50914;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer" title="넷플릭스 바로 열기">🎬 <span class="vl">넷플릭스</span></a>
@@ -5687,6 +5695,7 @@ main .tblwrap,main .scrollx,main [data-scrollx]{max-width:100%;overflow-x:auto;-
     <button class="dock-it" data-act="tab" data-tab="bookings"><span class="ic">📅</span><b>1:1 예약표</b></button>
     <button class="dock-it" data-act="tab" data-tab="vault"><span class="ic">📁</span><b>자료함</b></button>
     <a class="dock-it" href="./pnl.html" target="_blank" rel="noopener" title="💹 실시간 손익판 — 매출·수수료·세금·비용·순수익 (새 창)"><span class="ic">💹</span><b>손익판 ↗</b></a>
+    <a class="dock-it" href="./saju-live.html" target="_blank" rel="noopener" title="📡 사주·달결 글로벌 실시간 관제 — 방문·가입·결제·AI 상담 + OpenAI 모션 그래픽 (새 창)"><span class="ic">📡</span><b>사주 관제 ↗</b></a>
 
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>
