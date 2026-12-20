@@ -3101,6 +3101,7 @@
       }
       /* 2026-12-18 — 결제 수단을 누른 직후 payGo()가 띄운 안내(crMsg)를 지갑 재조회가 지우지 않게 합니다.
          (지갑을 새로 열 때의 초기화는 openCreditSheet()의 crMsg('', '')가 맡습니다.) */
+      try { appRefPaint(); } catch (eRef) { }
     }
     function crMsg(txt, cls) {
       var n = $('#crMsg');
@@ -3129,7 +3130,7 @@
       if (!code) { crMsg(crTr('이용권 코드를 넣어 주세요.'), 'bad'); return; }
       if ($('#crRedeem')) $('#crRedeem').disabled = true;
       crMsg(crTr('확인하는 중…'), '');
-      apiFetch('/ai/credit/redeem', { uid: crUid(), code: code }, 15000).then(function (d) {
+      apiFetch('/ai/credit/redeem', { uid: crUid(), code: code, ref: (APP_REF.valid ? APP_REF.code : '') }, 15000).then(function (d) {
         if (d && d.ok) {
           crPaint(d.wallet);
           /* 2026-12-18 — 패스 쿠폰(plan total_9900)은 매수가 아니라 기간이 열리므로 그걸 알려 줍니다 */
@@ -3141,6 +3142,11 @@
           } else {
             crMsg('✅ ' + crTr('이용권이 충전됐어요') + ' (+' + (d.added || 0) + ')', 'ok');
             toast('🎟️ ' + crTr('이용권이 충전됐어요'));
+          }
+          /* 2026-12-20 — 지인 초대 첫 코드 등록: 10% 를 더해 드립니다 */
+          if (d.ref && (Number(d.bonus) > 0 || Number(d.bonusDays) > 0)) {
+            crMsg('🎁 ' + crTr('지인 초대 10% 추가 적립') + ' (+' + (Number(d.bonus) > 0 ? d.bonus + crTr('매') : d.bonusDays + crTr('일')) + ')', 'ok');
+            toast('🎁 ' + crTr('지인 초대 10%가 더해졌어요'));
           }
           if ($('#crCode')) $('#crCode').value = '';
         } else {
@@ -3199,6 +3205,7 @@
       renderPaySkus();
       if ($('#sheetPay')) $('#sheetPay').hidden = false;
       if ($('#sheetCredit')) $('#sheetCredit').hidden = true;
+      try { appRefPaint(); } catch (eRef0) { }
       try { if (L18) L18.apply($('#sheetPay')); } catch (eL) { }
     }
     function payGo(method) {
@@ -3243,6 +3250,102 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast(crTr('복사했어요')); }).catch(function () {});
     });
     window.LLANO_CREDIT = { open: openCreditSheet, load: crLoad, uid: crUid, paint: crPaint, pass: openPassSheet };
+
+    /* ══════════════════════════════════════════════════════════════
+       🔗 지인 초대 (2026-12-20) — ?ref=LA-XXXXX 를 30일 기억합니다.
+       · 지인: 첫 코드 등록(첫 결제) 때 10% 를 더해 드립니다 (이용권 30회→33회 · 패스 30일→33일)
+       · 나:   지인이 결제하면 내 이용권(토탈 패스) +7일 연장
+       · 서버: GET /ai/ref/check · GET /ai/ref/me · POST /ai/credit/redeem { ref }
+       ══════════════════════════════════════════════════════════════ */
+    var APP_REF_LS = 'llano_app_ref';
+    var APP_REF = { code: '', valid: false, pct: 10, days: 7, checked: false };
+    function appRefNorm(v) { return String(v == null ? '' : v).trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16); }
+    function appRefFromUrl() {
+      try { var m = /[?&]ref=([A-Za-z0-9-]{2,16})/.exec(String(location.search || '')); return m ? appRefNorm(m[1]) : ''; } catch (e) { return ''; }
+    }
+    function appRefRemember(code) { if (!code) return; try { localStorage.setItem(APP_REF_LS, JSON.stringify({ code: code, at: Date.now() })); } catch (e) { } }
+    function appRefStored() {
+      try {
+        var j = JSON.parse(localStorage.getItem(APP_REF_LS) || 'null');
+        if (j && j.code && j.at && Date.now() - Number(j.at) < 30 * 86400000) return appRefNorm(j.code);
+      } catch (e) { }
+      return '';
+    }
+    function appRefCopy(text) {
+      return new Promise(function (res) {
+        function fb() {
+          try {
+            var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+            document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); res(!!ok);
+          } catch (e) { res(false); }
+        }
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { res(true); }, fb); return; } } catch (e) { }
+        fb();
+      });
+    }
+    function appRefPaint() {
+      var note = $('#payRefNote');
+      if (note) {
+        note.hidden = !APP_REF.valid;
+        if (APP_REF.valid) note.innerHTML = '🎁 <b>' + crTr('지인 초대 10% 할인 적용 중') + '</b> — ' + crTr('첫 코드 등록 때 10%를 더해 드립니다 (이용권 30회 → 33회 · 패스 30일 → 33일)');
+      }
+      var box = $('#crRefBox');
+      if (!box) return;
+      var w = CR.w || {};
+      var code = String(w.refCode || '');
+      if (!code) { box.hidden = true; return; }
+      var link = String(w.refLink || ('https://llanoone.com/?ref=' + code));
+      var days = Number(w.refDays) || APP_REF.days || 7;
+      box.hidden = false;
+      box.innerHTML =
+        '<div class="cr-ref-h"><span data-no-i18n>🎁</span> ' + crTr('친구에게 10% 할인 링크를 보내면 내 이용권이 ') + '<b>+' + days + crTr('일') + '</b> ' + crTr('늘어납니다') + '</div>' +
+        '<div class="cr-ref-link"><span class="url" id="crRefLink">' + esc(link) + '</span>' +
+          '<button type="button" id="crRefCopy">🔗 ' + crTr('링크 복사') + '</button>' +
+          '<button type="button" id="crRefShare" class="kakao">💬 ' + crTr('카톡 공유') + '</button></div>' +
+        '<div class="cr-ref-stat">' + crTr('내 초대코드') + ' <b>' + esc(code) + '</b> · ' + crTr('초대 적립') + ' <b>' + (Number(w.refInvites) || 0) + crTr('건') + '</b></div>';
+    }
+    function appRefBoot() {
+      var fromUrl = appRefFromUrl();
+      if (fromUrl) appRefRemember(fromUrl);
+      var code = fromUrl || appRefStored();
+      if (!code) { APP_REF.checked = true; appRefPaint(); return; }
+      fetch(API + '/ai/ref/check?code=' + encodeURIComponent(code), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          APP_REF.checked = true;
+          APP_REF.valid = !!(d && d.valid);
+          APP_REF.code = APP_REF.valid ? String((d && d.code) || code) : '';
+          APP_REF.pct = Number(d && d.pct) || 10;
+          APP_REF.days = Number(d && d.extendDays) || 7;
+          appRefPaint();
+        })
+        .catch(function () { APP_REF.checked = true; appRefPaint(); });
+      appRefPaint();
+    }
+    (function () {
+      var box = $('#crRefBox');
+      if (!box) return;
+      box.addEventListener('click', function (ev) {
+        var t = ev.target;
+        while (t && t !== box && !(t.id === 'crRefCopy' || t.id === 'crRefShare')) t = t.parentNode;
+        if (!t || t === box) return;
+        var linkEl = $('#crRefLink');
+        var link = linkEl ? String(linkEl.textContent || '') : '';
+        if (!link) return;
+        if (t.id === 'crRefCopy') {
+          appRefCopy(link).then(function (ok) { toast(ok ? '초대 링크를 복사했습니다. 카톡·문자에 붙여 넣으세요.' : '링크를 길게 눌러 복사해 주세요.'); });
+          return;
+        }
+        try {
+          if (navigator.share) {
+            navigator.share({ title: '라노 (LLANO)', text: '라노에서 AI·공공데이터 조회하고 있어. 이 링크로 들어오면 첫 코드 등록 때 10% 더 받아.', url: link }).catch(function () { });
+            return;
+          }
+        } catch (e) { }
+        appRefCopy(link).then(function (ok) { toast(ok ? '카카오톡·문자에 붙여 넣으세요. 초대 링크를 복사했습니다.' : '링크를 길게 눌러 복사해 주세요.'); });
+      });
+    })();
+    appRefBoot();
 
     /* 2026-12-17 — 🔐 관리자 모드(관리자 세션·무제한 표시)는 이 앱에서 완전히 제거했습니다. */
     setTimeout(crLoad, 2500);

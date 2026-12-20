@@ -33,7 +33,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261219b">
+<link rel="stylesheet" href="/ai/app.css?v=20261220ref">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
 <link rel="stylesheet" href="/ai/music.css?v=4">
 </head>
@@ -1025,6 +1025,9 @@
     </div>
     <p class="cr-buy-note">💳 카드 · 📱 휴대폰 · 💚 네이버페이 — 상품을 누르면 결제 수단이 바로 나옵니다.</p>
 
+    <!-- 2026-12-20 — 🔗 지인 초대 공유 바 (내 초대 링크 복사 · 카톡 공유 · 지인 10% 할인 · 내 이용권 +7일) -->
+    <div class="cr-ref" id="crRefBox" hidden></div>
+
     <p class="sns-note cr-msg" id="crMsg" hidden></p>
 
     <details class="cr-more" id="crMore">
@@ -1058,6 +1061,8 @@
       <button type="button" class="pay-m" data-pay="phone"><span aria-hidden="true">📱</span><b>휴대폰 결제</b><em>통신요금에 합산</em></button>
       <button type="button" class="pay-m" data-pay="naver"><span aria-hidden="true">💚</span><b>네이버페이 · 간편결제</b><em>포인트 · 카카오페이</em></button>
     </div>
+    <!-- 2026-12-20 — ?ref=LA-XXXXX 로 들어온 분께 보이는 지인 초대 10% 할인 배지 -->
+    <p class="pay-ref" id="payRefNote" hidden></p>
     <p class="pay-note">누르면 <b>라노 공식몰(네이버 스마트스토어)</b> 결제 화면이 새 창으로 열립니다. 결제를 마치면 <b>이용권 코드</b>가 발급되고, 지갑의 <b>「쿠폰 번호가 있으신가요?」</b>에 넣으면 바로 적용됩니다.</p>
     <div class="sheet-btns">
       <button type="button" class="ghost" id="payStore">🛒 공식몰 열기</button>
@@ -1256,7 +1261,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=4" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261219b" defer></script>
+<script src="/ai/app.js?v=20261220ref" defer></script>
 <script src="/ai/music.js?v=6" defer></script>
 <script src="/ai/build-sim.js?v=5" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══

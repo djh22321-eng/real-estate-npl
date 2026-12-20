@@ -19758,7 +19758,7 @@ img,video,iframe,canvas{max-width:100%}
       '<div class="la-modal-h" style="background:linear-gradient(135deg,#B45309,#7C2D12)">⏳ 정회원 이용기간이 만료되었습니다</div>' +
       '<div class="la-modal-b">' +
       '<div>' + (expireText() ? '만료일 <b>' + escText(expireText()) + '</b> — ' : '') +
-      '<b>' + (feature ? escText(feature) : '정회원 기능') + '</b>은(는) 이용기간이 지나 잠겼습니다. 재결제하거나 지인 초대(+10일)로 늘리면 바로 다시 열립니다.</div>' +
+      '<b>' + (feature ? escText(feature) : '정회원 기능') + '</b>은(는) 이용기간이 지나 잠겼습니다. 재결제하거나 지인 초대(+7일)로 늘리면 바로 다시 열립니다.</div>' +
       '<div class="la-picks">' +
         '<button type="button" class="la-pick member" data-la="renew" data-la-pay="1">' +
           '<span class="pk-t"><span class="pk-badge">재결제</span>정회원 다시 열기 <span style="font-size:12px;font-weight:900;color:#047857">· 전 기능 무제한</span></span>' +
@@ -19773,7 +19773,7 @@ img,video,iframe,canvas{max-width:100%}
           '<span class="pk-go">›</span>' +
         '</button>' +
       '</div>' +
-      '<div class="la-exp">🎁 <b>지인 초대 +10일</b> — 정회원이 지인을 초대해 그분이 결제하면 이용기간이 10일 늘어납니다. 아래 [지인 초대] 버튼에서 내 링크를 복사하세요.</div>' +
+      '<div class="la-exp">🎁 <b>지인 초대 +7일</b> — 정회원이 지인을 초대해 그분이 결제하면 이용기간이 7일 늘어납니다. 아래 [지인 초대] 버튼에서 내 링크를 복사하세요.</div>' +
       '<div class="la-actions" style="margin-top:12px">' +
       '<button type="button" class="la-btn" data-la="invite">🎁 지인 초대</button>' +
       '<button type="button" class="la-btn" data-la="login">🔑 관리자 로그인</button>' +
@@ -20125,7 +20125,7 @@ img,video,iframe,canvas{max-width:100%}
     setTimeout(function () {
       checkExpire().then(function (x) {
         try { renderSlot(); paintStrips(); } catch (e) { /* 무시 */ }
-        if (x && x.on) toast('⏳ 정회원 이용기간이 만료되었습니다 · 재결제하거나 지인 초대(+10일)로 연장할 수 있습니다');
+        if (x && x.on) toast('⏳ 정회원 이용기간이 만료되었습니다 · 재결제하거나 지인 초대(+7일)로 연장할 수 있습니다');
       });
     }, 400);
     /* 다중 지번·계약서 체크는 화면 안에서 먼저 실행되는 곳이 있어, 실행 자체를 한 번 더 잠급니다. */
@@ -23719,7 +23719,7 @@ body{background:#F4F6F7;color:#0F1B26}
 <!-- APT_RANK_END -->
 <script src="./src/llano_report.js?v=20261219clean" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
-<script src="./src/llano_x4.js?v=20261219clean" defer></script>
+<script src="./src/llano_x4.js?v=20261220ref" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261219clean" defer></script>
 <!-- ===== 2026-12-10 · 정회원 특별할인 가입 팝업 (첫 방문 1회 · 오늘 하루 보지 않기) ===== -->

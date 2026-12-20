@@ -1497,6 +1497,8 @@
     else b.appendChild(box);
     var pb = b.querySelector('[data-rc="member"]');
     if (pb) pb.textContent = '✅ 정회원 열림 · 닫기';
+    /* 2026-12-20 — 정회원이 열린 화면에 추천인 공유 바 (친구 첫 결제 10% 할인 → 내 이용 기간 +7일) */
+    try { if (global.LLANO_REF && global.LLANO_REF.barInto) global.LLANO_REF.barInto(b); } catch (eLref) { }
   }
 
   /* ── 공식 접수 확인증 ── */

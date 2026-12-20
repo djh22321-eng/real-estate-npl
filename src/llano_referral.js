@@ -2,10 +2,10 @@
    라노 LLANO — 친구 초대 리워드 (2026-12-10)
    -----------------------------------------------------------------------------
    · 카톡·문자로 받은 ?ref=LN-XXXX 링크로 들어오면 그 코드를 30일 기억합니다.
-   · 지인은 첫 달 19,000원 → 15,000원(4,000원 추가 할인)으로 가입합니다.
-     결제창(무통장·카드·전화) 금액이 15,000원으로 바뀝니다.
+   · 지인은 첫 결제 10% 할인 — 19,000원 → 17,100원으로 가입합니다.
+     결제창(무통장·카드·전화) 금액이 17,100원으로 바뀝니다.
    · 정회원은 「내 초대 링크 복사 · 카톡 공유하기」로 동료(투자자·중개사)를 부르고,
-     동료의 첫 달 결제가 확인되면 내 이용 기간이 +10일 늘어납니다.
+     동료의 첫 달 결제가 확인되면 내 이용 기간이 +7일 늘어납니다.
    · 초대코드는 회원코드에서 나옵니다(LN-MEM-7K2P → LN-7K2P).
    · 2026-12-10: 화면 좌측 하단에 떠 있던 플로팅 버튼(🎁 지인 초대 15,000원 / 🎁 내 초대 +10일)을
      제거했습니다. 초대 입구는 ① 상단 헤더 '🎁 지인 초대' ② 모바일 ☰ 메뉴 항목
@@ -21,12 +21,17 @@
   var LS_REF_AT = 'llano_ref_at';
   var LS_HIDE = 'llano_ref_hide';
   var KEEP_MS = 30 * 24 * 60 * 60 * 1000;
-  var DISCOUNT = 4000;
+  var REF_PCT = 10;      /* 2026-12-20 — 지인 첫 결제 10% 할인 */
   var PRICE = 19000;
+  var SETTLE = 17100;    /* 19,000원 - 10% = 17,100원 */
+  function rcut(base) {
+    var p = Math.max(0, Number(base) || 0);
+    return Math.min(Math.round(p * REF_PCT / 100 / 10) * 10, Math.max(0, p - 1000));
+  }
   var SITE = 'https://llano.co.kr';
 
   var REF = { code: '', valid: false, test: false };
-  var STATE = { code: '', invites: 0, extendDays: 10, expireAt: null, loaded: false, error: '' };
+  var STATE = { code: '', invites: 0, extendDays: 7, expireAt: null, loaded: false, error: '' };
 
   function ls(k, v) {
     try {
@@ -183,6 +188,9 @@
       '  padding:11px 16px;border-radius:12px;font-weight:800;font-size:13.5px;opacity:0;pointer-events:none;transition:.24s;',
       '  z-index:9999;max-width:88vw;text-align:center;line-height:1.5}',
       '.lref-toast.on{opacity:1;transform:translate(-50%,0)}',
+      '.lref-done{margin:12px 0 0;padding:11px 12px;border:1.5px solid #6EE7B7;border-radius:12px;background:#F0FDF4;text-align:left}',
+      '.lref-done .h{font-weight:900;color:#065F46;font-size:13px;line-height:1.5;margin-bottom:5px}',
+      '.lref-done .h b{color:#047857}',
       '@media(max-width:560px){.lref-link .url{flex:1 1 100%}}'
     ].join('\n');
     DOC.head.appendChild(st);
@@ -207,13 +215,13 @@
     }
     el.innerHTML =
       '<span class="gift" aria-hidden="true">🎁</span>' +
-      '<span>지인 초대 적용 — 첫 달 <b>15,000원</b> (4,000원 추가 할인) ' +
-      '<span class="cut">19,000원 → 15,000원</span></span>' +
+      '<span>지인 초대 적용 — 첫 결제 <b>10% 할인</b> ' +
+      '<span class="cut">' + won(PRICE) + ' → ' + won(PRICE - rcut(PRICE)) + '</span></span>' +
       '<button type="button" class="x" data-lref="bar-close" aria-label="지인 초대 안내 닫기">✕</button>';
   }
 
-  /* ────────────────────────────────── 결제창 금액 15,000원 ───────────────── */
-  /* 결제창이 쓰는 금액(LLANO_X4.payConfig)을 15,000원으로 바꿔 둡니다.
+  /* ────────────────────────────────── 결제창 금액 17,100원 (10% 할인) ───────────────── */
+  /* 결제창이 쓰는 금액(LLANO_X4.payConfig)을 17,100원으로 바꿔 둡니다.
      무통장 메모·접수증·동의 문구까지 같은 금액으로 찍히게 하기 위해서입니다. */
   function applyPayConfig() {
     if (!REF.valid) return;
@@ -222,8 +230,8 @@
       if (!cfg || cfg.__lrefDone) return;
       cfg.__lrefBase = cfg.price;
       cfg.__lrefBaseNum = cfg.priceNum;
-      cfg.price = '15,000원';
-      cfg.priceNum = 15000;
+      cfg.price = '17,100원';
+      cfg.priceNum = 17100;
       cfg.__lrefDone = true;
     } catch (e) { /* 무시 */ }
   }
@@ -233,10 +241,10 @@
     mask.setAttribute('data-lref', '1');
     if (!REF.valid) return;
     /* 2026-12-10 — 1건 이용권 차액 전환(13,100원) 창은 금액이 이미 정해져 있어
-       지인 할인(19,000→15,000) 문구를 겹치지 않습니다. */
+       지인 할인(19,000→17,100) 문구를 겹치지 않습니다. */
     if (mask.querySelector('.x4-pay[data-up="1"]')) return;
     applyPayConfig();
-    /* 19,000원으로 적힌 결제 금액만 15,000원으로 바꿉니다(정가 49,000원은 그대로). */
+    /* 19,000원으로 적힌 결제 금액만 17,100원으로 바꿉니다(정가 49,000원은 그대로). */
     var walk = DOC.createTreeWalker(mask, NodeFilter.SHOW_TEXT, null, false);
     var node;
     var hits = [];
@@ -245,15 +253,15 @@
       if (t.indexOf('19,000') >= 0 && t.indexOf('49,000') < 0) hits.push(node);
     }
     hits.forEach(function (n) {
-      n.nodeValue = String(n.nodeValue).replace(/19,000\s*원/g, '15,000원').replace(/19,000/g, '15,000');
+      n.nodeValue = String(n.nodeValue).replace(/19,000\s*원/g, '17,100원').replace(/19,000/g, '17,100');
     });
     /* 금액 안내 아래에 할인 한 줄 */
     var priceBox = mask.querySelector('.x4-pay-price');
     if (priceBox && !mask.querySelector('.lref-note')) {
       var note = DOC.createElement('div');
       note.className = 'lref-note';
-      note.innerHTML = '🎁 <b>지인 초대 첫 달 할인</b> — 19,000원 → <em>15,000원</em> (4,000원 추가 할인). ' +
-        '입금하실 때도 <b>15,000원</b>을 보내 주세요.' +
+      note.innerHTML = '🎁 <b>지인 초대 첫 결제 10% 할인</b> — ' + won(PRICE) + ' → <em>' + won(SETTLE) + '</em> (' + rcut(PRICE) + '원 할인). ' +
+        '입금하실 때도 <b>' + won(SETTLE) + '</b>을 보내 주세요.' +
         (REF.test ? ' <small>(검수용 코드)</small>' : '');
       priceBox.parentNode.insertBefore(note, priceBox.nextSibling);
     }
@@ -306,7 +314,7 @@
         STATE.loaded = true;
         if (d && d.ok) {
           STATE.invites = Number(d.invites) || 0;
-          STATE.extendDays = Number(d.extendDays) || 10;
+          STATE.extendDays = Number(d.extendDays) || 7;
           STATE.expireAt = d.expireAt || null;
         } else { STATE.error = 'STATUS'; }
         paintHeader();
@@ -324,7 +332,7 @@
       b.type = 'button';
       b.className = 'lref-head';
       b.setAttribute('data-lref', 'open');
-      b.title = '지인 초대 — 내 초대 링크 복사 · 카톡 공유 (지인은 첫 달 15,000원)';
+      b.title = '지인 초대 — 내 초대 링크 복사 · 카톡 공유 (지인은 첫 결제 10% 할인)';
       member.parentNode.insertBefore(b, member.nextSibling);
     }
     var nav = DOC.querySelector('#publicTopbar .topnav') || DOC.getElementById('topnav');
@@ -352,13 +360,13 @@
   function inviteBlockHTML() {
     var member = isMember() && STATE.code;
     if (!member) {
-      return '<div class="h">🎁 지인 초대 — 첫 달 15,000원</div>' +
-        '<p>정회원이 되면 여기에 <b>내 초대 링크</b>가 생깁니다. 지인이 그 링크로 가입하면 <b>첫 달 15,000원</b>(4,000원 할인), ' +
-        '보낸 회원은 <b>이용 기간 +10일</b>을 받습니다.</p>' +
+      return '<div class="h">🎁 지인 초대 — 첫 결제 10% 할인</div>' +
+        '<p>정회원이 되면 여기에 <b>내 초대 링크</b>가 생깁니다. 지인이 그 링크로 가입하면 <b>첫 결제 10% 할인</b>(' + won(SETTLE) + '), ' +
+        '보낸 회원은 <b>이용 기간 +7일</b>을 받습니다.</p>' +
         '<div class="lref-link"><button type="button" class="lref-btn green" data-lref="pay">정회원 신청 · 결제 안내</button></div>';
     }
     return '<div class="h">🎁 내 초대 링크 <span class="lref-code">' + esc(STATE.code) + '</span></div>' +
-      '<p>지인은 첫 달 15,000원으로 시작하고, 입금이 확인되면 내 이용 기간이 <b>+' + STATE.extendDays + '일</b> 늘어납니다.</p>' +
+      '<p>지인은 첫 결제 10% 할인(' + won(SETTLE) + ')으로 시작하고, 입금이 확인되면 내 이용 기간이 <b>+' + STATE.extendDays + '일</b> 늘어납니다.</p>' +
       '<div class="lref-link">' +
         '<span class="url">' + esc(inviteLink(STATE.code)) + '</span>' +
         '<button type="button" class="lref-btn" data-lref="copy">🔗 링크 복사</button>' +
@@ -377,13 +385,13 @@
 
   function modalHTML() {
     var member = isMember() && STATE.code;
-    var head = '<div class="lref-h">🎁 ' + (member ? '내 초대 링크 · 적립 현황' : '지인 초대 첫 달 15,000원') +
+    var head = '<div class="lref-h">🎁 ' + (member ? '내 초대 링크 · 적립 현황' : '지인 초대 첫 결제 10% 할인') +
       '<button type="button" data-lref="close" aria-label="닫기">닫기 ✕</button></div>';
     if (!member) {
       return '<div class="lref-mask" id="lrefMask" role="dialog" aria-modal="true"><div class="lref-modal">' + head +
         '<div class="lref-b">' +
-        '<p>라노 정회원이 지인에게 링크를 보내면, <b>받은 분은 첫 달 19,000원 → 15,000원</b>(4,000원 추가 할인)으로 시작합니다.</p>' +
-        '<p>지인이 입금을 마치면 <b>보낸 정회원의 이용 기간이 +10일</b> 자동으로 늘어납니다.</p>' +
+        '<p>라노 정회원이 지인에게 링크를 보내면, <b>받은 분은 첫 결제 10% 할인 — ' + won(PRICE) + ' → ' + won(SETTLE) + '</b>으로 시작합니다.</p>' +
+        '<p>지인이 입금을 마치면 <b>보낸 정회원의 이용 기간이 +7일</b> 자동으로 늘어납니다.</p>' +
         (REF.valid ? '<div class="lref-stat"><span class="lref-chip">지금 이 브라우저는 지인 초대 코드 <b>' + esc(REF.code) + '</b> 로 들어왔습니다</span></div>' : '') +
         '<div class="lref-link"><button type="button" class="lref-btn green" data-lref="pay">정회원 신청 · 결제 안내 열기</button></div>' +
         '<div class="lref-warn">입금 확인 후 회원코드가 발급되면, 이 화면에 <b>내 초대 링크</b>가 생깁니다.</div>' +
@@ -393,8 +401,8 @@
     return '<div class="lref-mask" id="lrefMask" role="dialog" aria-modal="true"><div class="lref-modal">' + head +
       '<div class="lref-b">' +
       '<p>초대 코드 <span class="lref-code">' + esc(STATE.code) + '</span></p>' +
-      '<p>아래 링크를 카톡·문자로 보내 주세요. 받은 동료(투자자·중개사)는 <b>첫 달 15,000원</b>으로 시작하고, ' +
-      '그분이 입금을 마치면 <b>내 이용 기간이 +10일</b> 늘어납니다.</p>' +
+      '<p>아래 링크를 카톡·문자로 보내 주세요. 받은 동료(투자자·중개사)는 <b>첫 결제 10% 할인</b>(' + won(SETTLE) + ')으로 시작하고, ' +
+      '그분이 입금을 마치면 <b>내 이용 기간이 +7일</b> 늘어납니다.</p>' +
       '<div class="lref-link">' +
         '<span class="url" id="lrefUrl">' + esc(inviteLink(STATE.code)) + '</span>' +
         '<button type="button" class="lref-btn" data-lref="copy">🔗 링크 복사</button>' +
@@ -410,6 +418,43 @@
       '적립은 한 건당 +' + STATE.extendDays + '일이며, 입금 확인은 보통 1~3분 안에 끝납니다.</div>' +
       '</div></div></div>';
   }
+
+  /* ────────────────────────────────── 정회원 열림 — 추천인 공유 바 ─────────── */
+  /* 정회원이 막 열린 화면(접수증 .x4-rc-b)에 바로 붙는 공유 바 — 원클릭 링크 복사·카톡 공유. */
+  function shareBarHTML() {
+    var code = myCode();
+    if (!code) return '';
+    return '<div class="lref-done" id="lrefDoneBar">' +
+      '<div class="h">🎁 친구에게 <b>10% 할인 링크</b>를 보내면 내 이용 기간이 <b>+' + (Number(STATE.extendDays) || 7) + '일</b> 늘어납니다</div>' +
+      '<div class="lref-link">' +
+        '<span class="url">' + esc(inviteLink(code)) + '</span>' +
+        '<button type="button" class="lref-btn" data-lref="copy">🔗 링크 복사</button>' +
+        '<button type="button" class="lref-btn kakao" data-lref="share">💬 카톡 공유</button>' +
+      '</div>' +
+      '<div class="lref-stat">' +
+        '<span class="lref-chip">내 초대코드 <b>' + esc(code) + '</b></span>' +
+        '<span class="lref-chip">초대 적립 <b>' + (STATE.invites || 0) + '건</b></span>' +
+      '</div>' +
+    '</div>';
+  }
+  function barInto(host) {
+    if (!host) return false;
+    STATE.code = myCode() || STATE.code;
+    if (!STATE.code) { try { loadMine(); } catch (e0) { /* 무시 */ } STATE.code = myCode() || STATE.code; }
+    if (!STATE.code) return false;
+    var old = DOC.getElementById('lrefDoneBar');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    host.insertAdjacentHTML('beforeend', shareBarHTML());
+    try { loadMine(); } catch (e) { /* 무시 */ }
+    return true;
+  }
+  global.LLANO_REF = {
+    barInto: barInto,
+    shareBarHTML: shareBarHTML,
+    code: myCode,
+    link: function () { return inviteLink(myCode() || STATE.code); },
+    refresh: loadMine
+  };
 
   function paintModal() {
     STATE.code = myCode() || STATE.code;
@@ -453,7 +498,7 @@
     }
     if (act === 'share') {
       share('라노 LLANO — 경매·NPL 24시 분석',
-        '라노에서 경매·NPL 물건 조회하고 있어. 이 링크로 가입하면 첫 달 15,000원이야.',
+        '라노에서 경매·NPL 물건 조회하고 있어. 이 링크로 가입하면 첫 결제 10% 할인이야.',
         inviteLink(STATE.code));
       return;
     }
