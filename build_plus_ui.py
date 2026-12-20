@@ -208,12 +208,12 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <div class="ao-panel">
         <div class="ao-ph">
           <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
-          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-41.7%</span> · <span id="hubBest">+231.4%</span> 보기 →</a>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-42.0%</span> · <span id="hubBest">+231.4%</span> 보기 →</a>
         </div>
         <div class="ao-plist">
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 계양구 용종동 초정마을쌍용아파트 307동 14층 1401호</b><small>2024타경545306 · 1/14 3차 · 최저 3억 772만 (-45%)</small></div><em>예상 +118.8%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 수원시 영통구 이의동 힐스테이트 광교중앙역 7층 740호</b><small>2025타경923 · 1/12 3차 · 최저 2억 5,480만 (-43%)</small></div><em>예상 +109.0%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 김포시 구래동 현대썬앤빌더킹 10층 B10-098호</b><small>2026-1100-065322 · 1/5 10회차 · 최저 6,226만 (-53%)</small></div><em>예상 +136.0%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 안산시 단원구 원시동 안산KDT지식산업센터 11층 1138호</b><small>2025타경1021 · 12/22 4차 · 최저 4,493만 (-42%)</small></div><em>예상 +65.0%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 수원시 장안구 조원동 경원연립 나동 1층 103호</b><small>2025타경57029 · 1/6 3차 · 최저 6,125만 (-53%)</small></div><em>예상 +141.1%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 포천시 어룡동 M-CITY 2동 101호</b><small>2025-1200-091813 · 1/13 12회차 · 최저 1억 814만 (-32%)</small></div><em>예상 +40.0%</em></a>
         </div>
       </div>
 
