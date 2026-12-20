@@ -24379,7 +24379,7 @@ var BP = (function(){
         return r.arrayBuffer();
       }).then(function(buf){
         return crypto.subtle.importKey('raw', KEY, { name:'AES-GCM' }, false, ['decrypt']).then(function(k){
-          return crypto.subtle.decrypt({ name:'AES-GCM', iv: brvBytes(it.iv) }, k, buf);
+          return crypto.subtle.decrypt({ name:'AES-GCM', iv: brvBytes(it.iv), additionalData: new TextEncoder().encode(String(it.id || '')) }, k, buf);
         });
       }).then(function(pt){ return new Blob([pt], { type: it.mime || 'image/png' }); });
     }
