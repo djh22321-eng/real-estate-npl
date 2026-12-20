@@ -107,6 +107,12 @@ button{font-family:inherit}
   .langsw button{padding:4px 5px;font-size:10.5px}
   .instbtn{font-size:12px;padding:6px 10px;gap:4px}
 }
+/* 2026-12-21 📜 「공식 로고」 메뉴 1개 추가로 1201~1340px 구간에서도 상단 메뉴가 넘치지 않게 */
+@media(min-width:1201px) and (max-width:1340px){
+  .nav a{font-size:11.8px;padding:7px 5px}
+  .nav a.cta{margin-left:4px}
+  .langsw button{padding:4px 4px;font-size:10px}
+}
 
 /* ── 히어로 ─────────────────────────────── */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:118px 0 52px;overflow:hidden;isolation:isolate}
