@@ -7921,7 +7921,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     <div class="vfoot">🔒 이 자료는 관제실 PIN 인증을 통과했을 때만 서버(llano-api)에서 내려옵니다. 위쪽 다섯 섹터 — ① 🛠️ 프로그램·셋업 파일 ② 🎬 쇼츠·마케팅 제작 툴 ③ 📚 백데이터·문서 자료 ④ 🧠 브레인 딥러닝 지식 ⑤ 🏛️ 제5섹터(제국 시스템·재무·IP·승계) — 로 먼저 나누고, 그 안에서 ① 라노 ② 명운사주 ③ 라노마켓 ④ 통합·CEO 사업별로 한 번 더 나눴습니다. 섹터마다 도메인·상품·단가·운영·채널·보관 파일이 정리되어 있습니다. 명리 통변 빅데이터·벤치마킹·마진표 같은 비공개 자료는 공개 파일에 두지 않았습니다. 화면을 잠그면 다시 PIN을 넣어야 열립니다.</div>
   </section>
   <!-- ══════════ 🎨 브랜드·로고 원본 보관함 (2026-12-21) ══════════
-       · 전사 공식 로고·인장 8종의 고화질 원본. /ceo-brand-vault/*.bin (AES-256-GCM)
+       · 전사 공식 로고·인장 9종의 고화질 원본. /ceo-brand-vault/*.bin (AES-256-GCM)
        · 목록·복호화 키는 관리자 PIN·세션 토큰을 통과한 GET /ceo/brand-vault 응답으로만 내려옵니다. -->
   <section data-panel="brandvault" hidden>
     <div class="brvBar">
@@ -7930,7 +7930,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       <button class="vb" id="brvReload" type="button" aria-label="원본 목록 새로고침">↻</button>
     </div>
     <div class="brvNote">
-      🔐 <b>회장님 PIN 인증 전용</b> — 전사 공식 로고·인장 8종의 고화질 원본(PNG)입니다. 서버에는 <b>AES-256-GCM 암호문</b>으로만 보관하고, 열쇠는 PIN 인증을 통과한 이 화면에서만 풉니다. 공개 본사 포털에는 저해상도·워터마크 보호 미리보기만 게시됩니다.
+      🔐 <b>회장님 PIN 인증 전용</b> — 전사 공식 로고·인장 9종의 고화질 원본(PNG)입니다. 서버에는 <b>AES-256-GCM 암호문</b>으로만 보관하고, 열쇠는 PIN 인증을 통과한 이 화면에서만 풉니다. 공개 본사 포털에는 저해상도·워터마크 보호 미리보기만 게시됩니다.
     </div>
     <div class="brvTop">
       <button class="vb gold" id="brvAll" type="button">⬇ 전체 일괄 다운로드 (ZIP)</button>
@@ -24342,7 +24342,7 @@ var BP = (function(){
   })();
 
   /* ══════════ 🎨 브랜드·로고 원본 보관함 (2026-12-21) ══════════
-     · 공식 로고·인장 8종의 고화질 원본을 AES-256-GCM 암호문(/ceo-brand-vault/*.bin)으로 보관.
+     · 공식 로고·인장 9종의 고화질 원본을 AES-256-GCM 암호문(/ceo-brand-vault/*.bin)으로 보관.
      · 목록·복호화 키는 관리자 PIN·세션 토큰을 통과한 GET /ceo/brand-vault 응답으로만 내려옵니다.
      · 이 화면에서만 풀어 미리보기 · 개별 내려받기 · 전체 ZIP 일괄 다운로드를 합니다. */
   var BRV = (function(){
@@ -24556,7 +24556,7 @@ var BP = (function(){
     function downloadAll(){
       if (!D || !(D.items || []).length){ toast('원본 목록을 먼저 불러와 주세요', true); return; }
       var btn = $('#brvAll'); if (btn){ btn.disabled = true; btn.textContent = '⏳ 준비 중…'; }
-      toast('8종 원본을 풀어 ZIP으로 묶는 중…');
+      toast(D.items.length + '종 원본을 풀어 ZIP으로 묶는 중…');
       var enc = new TextEncoder();
       var entries = [];
       var lines = ['LLANO 공식 로고·인장 고화질 원본 — ' + (D.generatedAt || ''), ''];
