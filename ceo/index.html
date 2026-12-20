@@ -5668,6 +5668,46 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
   filter:drop-shadow(0 0 7px rgba(255,205,110,.6)) drop-shadow(0 0 14px rgba(110,231,200,.25))}
 @media(max-width:560px){ .mnsec img.mnsec-logo{width:26px;height:26px} }
 </style>
+<style id="brand-vault-css">
+/* ══ 🎨 브랜드·로고 원본 보관함 (2026-12-21) — PIN 인증 회장님 전용 고화질 원본 ══ */
+.brvBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 2px 8px}
+.brvBar .vb{flex:none}
+.brvNote{margin:0 0 10px;padding:9px 12px;border:1px solid rgba(212,175,55,.30);border-radius:12px;
+  background:rgba(212,175,55,.075);color:var(--ink2);font-size:11.5px;line-height:1.65}
+.brvNote b{color:var(--gold2)}
+.brvTop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.brvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}
+@media(max-width:520px){ .brvGrid{grid-template-columns:1fr 1fr;gap:8px} }
+.brvCard{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:14px;
+  background:rgba(8,26,46,.55);overflow:hidden;min-width:0}
+.brvShot{position:relative;aspect-ratio:1/1;background:#04101c;overflow:hidden}
+.brvShot img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;
+  -webkit-user-select:none;-webkit-user-drag:none;cursor:default}
+.brvShot .brvShield{position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;background:transparent}
+.brvShot .brvTag{position:absolute;left:7px;top:7px;font-size:9.5px;font-weight:900;color:#052015;
+  background:linear-gradient(135deg,var(--mint2),var(--gold2));padding:2px 8px;border-radius:999px;pointer-events:none}
+.brvShot .brvOrg{position:absolute;right:7px;bottom:7px;font-size:9.5px;font-weight:800;color:#EAF4FF;
+  background:rgba(4,16,28,.74);border:1px solid var(--line2);padding:2px 7px;border-radius:999px;pointer-events:none}
+.brvInfo{padding:9px 11px 4px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.brvInfo b{font-size:12px;font-weight:900;color:var(--ink);line-height:1.45;letter-spacing:-.01em;word-break:keep-all}
+.brvInfo small{font-size:10px;color:var(--muted);line-height:1.5;word-break:break-all}
+.brvInfo p{margin:2px 0 0;font-size:10.5px;color:var(--ink2);line-height:1.55}
+.brvBtns{display:flex;gap:6px;flex-wrap:wrap;padding:8px 11px 11px;margin-top:auto}
+.brvBtns .vb{flex:1;min-width:92px;text-align:center}
+.brvLoad{padding:24px 14px;text-align:center;color:var(--muted);font-size:12px}
+.brvLb{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:12px;
+  background:rgba(2,10,18,.9)}
+.brvLb[hidden]{display:none}
+.brvLbIn{width:min(780px,100%);max-height:96vh;display:flex;flex-direction:column;border:1px solid var(--line);
+  border-radius:18px;background:linear-gradient(170deg,#0C2A4A,#071A2F);overflow:hidden;box-shadow:0 24px 70px -20px rgba(0,0,0,.9)}
+.brvLbHd{display:flex;align-items:center;gap:6px;padding:11px 13px;border-bottom:1px solid var(--line2)}
+.brvLbHd b{font-size:13px;font-weight:900;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brvLbBd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;overflow:auto;background:#04101c}
+.brvLbBd img{max-width:100%;max-height:68vh;width:auto;height:auto;display:block;pointer-events:none;user-select:none;
+  -webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.brvLbFt{padding:8px 13px 11px;font-size:10.5px;color:var(--muted);line-height:1.55;word-break:break-all}
+@media(max-width:520px){ .brvInfo b{font-size:11px} .brvInfo p{display:none} .brvLbHd b{font-size:11.5px} }
+</style>
 </head>
 <body data-cpktheme="ocean" data-accent="mint">
 <noscript><p style="padding:24px;font-family:sans-serif">이 관제실을 열려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -5840,6 +5880,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <button class="rctab" data-act="tab" data-tab="receipts" role="tab">🧾 영수증</button>
     <button data-act="tab" data-tab="shop" role="tab">상품</button>
     <button class="vtab" data-act="tab" data-tab="vault" role="tab">📁 자료함<span class="b zero" id="b-vault">0</span></button>
+    <button class="brvtab" data-act="tab" data-tab="brandvault" role="tab" title="🎨 전사 공식 로고·인장 고화질 원본 — 관리자 PIN 인증 회장님 전용 보관함">🎨 브랜드 원본</button>
     <button class="onetab" data-act="tab" data-tab="one" role="tab" title="LLANO One 전용 상황실 — 도메인·상표·27개국·공공데이터·KV 방어·홍보 자료실·오픈 전 점검"><img class="oneic" src="/ai/icon-192.png?v=20261215leaf2icon" alt="" width="16" height="16"> LLANO One<span class="b zero" id="b-one">0</span></button>
     <button class="bptab" data-act="tab" data-tab="blueprint" role="tab">🧭 시스템 설계도</button>
     <button data-act="tab" data-tab="links" role="tab">바로가기</button>
@@ -7879,6 +7920,26 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     <div class="vload" id="vLoad">자료를 불러오는 중…</div>
     <div class="vfoot">🔒 이 자료는 관제실 PIN 인증을 통과했을 때만 서버(llano-api)에서 내려옵니다. 위쪽 다섯 섹터 — ① 🛠️ 프로그램·셋업 파일 ② 🎬 쇼츠·마케팅 제작 툴 ③ 📚 백데이터·문서 자료 ④ 🧠 브레인 딥러닝 지식 ⑤ 🏛️ 제5섹터(제국 시스템·재무·IP·승계) — 로 먼저 나누고, 그 안에서 ① 라노 ② 명운사주 ③ 라노마켓 ④ 통합·CEO 사업별로 한 번 더 나눴습니다. 섹터마다 도메인·상품·단가·운영·채널·보관 파일이 정리되어 있습니다. 명리 통변 빅데이터·벤치마킹·마진표 같은 비공개 자료는 공개 파일에 두지 않았습니다. 화면을 잠그면 다시 PIN을 넣어야 열립니다.</div>
   </section>
+  <!-- ══════════ 🎨 브랜드·로고 원본 보관함 (2026-12-21) ══════════
+       · 전사 공식 로고·인장 8종의 고화질 원본. /ceo-brand-vault/*.bin (AES-256-GCM)
+       · 목록·복호화 키는 관리자 PIN·세션 토큰을 통과한 GET /ceo/brand-vault 응답으로만 내려옵니다. -->
+  <section data-panel="brandvault" hidden>
+    <div class="brvBar">
+      <div class="vtitle">🎨 브랜드·로고 원본 보관함 <em>BRAND VAULT</em></div>
+      <span class="vcount" id="brvCount">PIN 인증 후 불러옵니다</span>
+      <button class="vb" id="brvReload" type="button" aria-label="원본 목록 새로고침">↻</button>
+    </div>
+    <div class="brvNote">
+      🔐 <b>회장님 PIN 인증 전용</b> — 전사 공식 로고·인장 8종의 고화질 원본(PNG)입니다. 서버에는 <b>AES-256-GCM 암호문</b>으로만 보관하고, 열쇠는 PIN 인증을 통과한 이 화면에서만 풉니다. 공개 본사 포털에는 저해상도·워터마크 보호 미리보기만 게시됩니다.
+    </div>
+    <div class="brvTop">
+      <button class="vb gold" id="brvAll" type="button">⬇ 전체 일괄 다운로드 (ZIP)</button>
+      <span style="font-size:10.5px;color:var(--muted)">개별 [⬇ 원본 내려받기] 또는 [🔍 크게 보기] · 내려받는 파일은 원본 그대로의 PNG입니다.</span>
+    </div>
+    <div class="brvGrid" id="brvGrid"></div>
+    <div class="brvLoad" id="brvLoad">PIN 인증 후 원본 목록을 불러옵니다.</div>
+    <div class="vfoot">🛡️ 원본 경로(/ceo-brand-vault/*.bin)는 암호문이라 열쇠 없이는 열 수 없습니다 · PIN 오입력은 5회/1시간 차단 · 목록과 열쇠는 GET /ceo/brand-vault 응답으로만 내려갑니다.</div>
+  </section>
   </main>
 
   <footer class="ft">
@@ -7933,6 +7994,19 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       <button class="vb" id="vVClose" type="button">✕ 닫기</button>
     </div>
     <div class="vvbody" id="vVBody"></div>
+  </div>
+
+  <!-- 🎨 브랜드 원본 크게 보기 (PIN 보관함 전용 라이트박스) -->
+  <div class="brvLb" id="brvLb" hidden>
+    <div class="brvLbIn" role="dialog" aria-modal="true" aria-label="브랜드 원본 크게 보기">
+      <div class="brvLbHd">
+        <b id="brvLbTitle">브랜드 원본</b>
+        <button class="vb pri" id="brvLbDown" type="button">⬇ 원본 내려받기</button>
+        <button class="vb" id="brvLbClose" type="button">✕ 닫기</button>
+      </div>
+      <div class="brvLbBd"><img id="brvLbImg" alt="" draggable="false"></div>
+      <div class="brvLbFt" id="brvLbName"></div>
+    </div>
   </div>
 
 <!-- 홍보 드로어 (모바일) -->
@@ -9340,7 +9414,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     document.body.classList.add('authed');
     document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
-    showTab(['home','org','money','orders','bookings','shop','vault','one','blueprint','links','vip','bills','receipts'].indexOf(h) >= 0 ? h : 'home');
+    showTab(['home','org','money','orders','bookings','shop','vault','brandvault','one','blueprint','links','vip','bills','receipts'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
     refresh(true);
     checkSites();
@@ -9367,6 +9441,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
      '#gAmt','#mTarget','#mLeft','#mPerDay','#mDays','#p-vis','#p-sol','#p-hid','#eNew','#ePay','#eNext'].forEach(function(s){ var el = $(s); if (el) el.textContent = '–'; });
     $('#gPct').textContent = '0';
     $('#gArc').setAttribute('stroke-dashoffset', '804.2');
+    try { BRV.reset(); } catch (e2) {}
     document.body.classList.remove('authed');
     $('#shell').hidden = true;
     $('#lock').hidden = false;
@@ -9421,6 +9496,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   function showTab(name){
     $$('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
     if (name === 'links') { try { setTimeout(function(){ if (authed) cpnLoad(); }, 200); } catch (e) { /* 무시 */ } }
+    if (name === 'brandvault'){ try { BRV.onShow(); } catch (e) { /* 무시 */ } }
     if (name === 'bills'){ try { billPaint(); } catch (e){ /* 무시 */ } }
     if (name === 'receipts'){ try { rcLoad(false); } catch (e){ /* 무시 */ } }
     if (name === 'one'){ try { if (window.LLANO_ONE) window.LLANO_ONE.onShow(); } catch (e){ /* 무시 */ } }
@@ -24264,6 +24340,296 @@ var BP = (function(){
     tryLogin(saved).then(function(){ PIN = saved; unlock(); })
       .catch(function(){ try { sessionStorage.removeItem(PINKEY); } catch (e){} byToken(); });
   })();
+
+  /* ══════════ 🎨 브랜드·로고 원본 보관함 (2026-12-21) ══════════
+     · 공식 로고·인장 8종의 고화질 원본을 AES-256-GCM 암호문(/ceo-brand-vault/*.bin)으로 보관.
+     · 목록·복호화 키는 관리자 PIN·세션 토큰을 통과한 GET /ceo/brand-vault 응답으로만 내려옵니다.
+     · 이 화면에서만 풀어 미리보기 · 개별 내려받기 · 전체 ZIP 일괄 다운로드를 합니다. */
+  var BRV = (function(){
+    var D = null, KEY = null, URLLIST = {}, LOADING = false, LBID = null;
+
+    function brvBytes(b64){
+      var t = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (t.length % 4) t += '=';
+      var bin = atob(t), out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function brvEsc(t){
+      return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){
+        return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+      });
+    }
+    function brvSize(n){
+      n = Number(n) || 0;
+      if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+      if (n >= 1024) return Math.round(n / 1024) + ' KB';
+      return n + ' B';
+    }
+    function brvFind(id){
+      var f = null;
+      if (D) (D.items || []).forEach(function(x){ if (x.id === id) f = x; });
+      return f;
+    }
+    function brvDecrypt(it){
+      if (!it) return Promise.reject(new Error('항목을 찾지 못했습니다'));
+      if (!KEY || !KEY.length) return Promise.reject(new Error('복호화 키가 없습니다 — PIN 인증 후 다시 열어 주세요'));
+      return fetch(it.url, { cache:'force-cache', credentials:'omit' }).then(function(r){
+        if (!r.ok) throw new Error('암호문을 받지 못했습니다 (' + r.status + ')');
+        return r.arrayBuffer();
+      }).then(function(buf){
+        return crypto.subtle.importKey('raw', KEY, { name:'AES-GCM' }, false, ['decrypt']).then(function(k){
+          return crypto.subtle.decrypt({ name:'AES-GCM', iv: brvBytes(it.iv) }, k, buf);
+        });
+      }).then(function(pt){ return new Blob([pt], { type: it.mime || 'image/png' }); });
+    }
+    function brvURL(it){
+      if (URLLIST[it.id]) return Promise.resolve(URLLIST[it.id]);
+      return brvDecrypt(it).then(function(blob){
+        var u = URL.createObjectURL(blob);
+        URLLIST[it.id] = u;
+        return u;
+      });
+    }
+    function brvSave(blob, name){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e){} }, 5000);
+    }
+
+    /* ── ZIP (STORE · 무압축) — PNG 는 이미 압축돼 있어 그대로 담습니다 ── */
+    var CRC_T = null;
+    function brvCrcTable(){
+      if (CRC_T) return CRC_T;
+      var t = new Uint32Array(256);
+      for (var n = 0; n < 256; n++){
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      CRC_T = t; return t;
+    }
+    function brvCrc32(u8){
+      var t = brvCrcTable(), c = 0xFFFFFFFF;
+      for (var i = 0; i < u8.length; i++) c = t[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function brvZip(entries){
+      var enc = new TextEncoder();
+      var parts = [], central = [], offset = 0;
+      var now = new Date();
+      var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+      var dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+      entries.forEach(function(en){
+        var nm = enc.encode(en.name);
+        var data = en.data;
+        var crc = brvCrc32(data);
+        var lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true);
+        lh.setUint16(4, 20, true);
+        lh.setUint16(6, 0x0800, true);
+        lh.setUint16(8, 0, true);
+        lh.setUint16(10, dosTime, true);
+        lh.setUint16(12, dosDate, true);
+        lh.setUint32(14, crc, true);
+        lh.setUint32(18, data.length, true);
+        lh.setUint32(22, data.length, true);
+        lh.setUint16(26, nm.length, true);
+        lh.setUint16(28, 0, true);
+        parts.push(new Uint8Array(lh.buffer), nm, data);
+        var cd = new DataView(new ArrayBuffer(46));
+        cd.setUint32(0, 0x02014b50, true);
+        cd.setUint16(4, 20, true);
+        cd.setUint16(6, 20, true);
+        cd.setUint16(8, 0x0800, true);
+        cd.setUint16(10, 0, true);
+        cd.setUint16(12, dosTime, true);
+        cd.setUint16(14, dosDate, true);
+        cd.setUint32(16, crc, true);
+        cd.setUint32(20, data.length, true);
+        cd.setUint32(24, data.length, true);
+        cd.setUint16(28, nm.length, true);
+        cd.setUint16(30, 0, true);
+        cd.setUint16(32, 0, true);
+        cd.setUint16(34, 0, true);
+        cd.setUint16(36, 0, true);
+        cd.setUint32(38, 0, true);
+        cd.setUint32(42, offset, true);
+        central.push(new Uint8Array(cd.buffer), nm);
+        offset += 30 + nm.length + data.length;
+      });
+      var cdSize = 0;
+      central.forEach(function(p){ cdSize += p.length; });
+      var eo = new DataView(new ArrayBuffer(22));
+      eo.setUint32(0, 0x06054b50, true);
+      eo.setUint16(4, 0, true);
+      eo.setUint16(6, 0, true);
+      eo.setUint16(8, entries.length, true);
+      eo.setUint16(10, entries.length, true);
+      eo.setUint32(12, cdSize, true);
+      eo.setUint32(16, offset, true);
+      eo.setUint16(20, 0, true);
+      var all = parts.concat(central, [new Uint8Array(eo.buffer)]);
+      return new Blob(all, { type: 'application/zip' });
+    }
+
+    function paint(){
+      var grid = $('#brvGrid'), cnt = $('#brvCount'), ld = $('#brvLoad');
+      if (!grid) return;
+      if (!D || !(D.items || []).length){
+        grid.innerHTML = '';
+        if (ld){ ld.hidden = false; ld.textContent = 'PIN 인증 후 원본 목록을 불러옵니다.'; }
+        if (cnt) cnt.textContent = 'PIN 인증 후 불러옵니다';
+        return;
+      }
+      if (cnt) cnt.textContent = D.items.length + '종 · ' + brvSize(D.items.reduce(function(a, x){ return a + (Number(x.size) || 0); }, 0));
+      var h = [];
+      D.items.forEach(function(it){
+        h.push('<div class="brvCard" data-brvid="' + brvEsc(it.id) + '">' +
+          '<div class="brvShot">' +
+            '<img data-brvimg="' + brvEsc(it.id) + '" alt="' + brvEsc(it.title) + '" draggable="false">' +
+            '<span class="brvShield" aria-hidden="true"></span>' +
+            '<span class="brvTag">' + brvEsc(it.cat || '공식') + '</span>' +
+            '<span class="brvOrg">' + brvEsc(it.org || '') + '</span>' +
+          '</div>' +
+          '<div class="brvInfo">' +
+            '<b>' + brvEsc(it.title) + '</b>' +
+            '<small>' + brvEsc(it.width + '×' + it.height + ' · PNG · ' + brvSize(it.size) + ' · AES-256-GCM') + '</small>' +
+            '<small>' + brvEsc(it.name) + '</small>' +
+            '<p>' + brvEsc(it.desc || '') + '</p>' +
+          '</div>' +
+          '<div class="brvBtns">' +
+            '<button class="vb pri" type="button" data-brvdl="' + brvEsc(it.id) + '">⬇ 원본 내려받기</button>' +
+            '<button class="vb" type="button" data-brvlb="' + brvEsc(it.id) + '">🔍 크게 보기</button>' +
+          '</div>' +
+        '</div>');
+      });
+      grid.innerHTML = h.join('');
+      if (ld){ ld.hidden = true; ld.textContent = ''; }
+      D.items.forEach(function(it){
+        brvURL(it).then(function(u){
+          var im = document.querySelector('[data-brvimg="' + it.id + '"]');
+          if (im) im.src = u;
+        }).catch(function(e){
+          var im = document.querySelector('[data-brvimg="' + it.id + '"]');
+          if (im) im.alt = it.title + ' — ' + (e && e.message ? e.message : '복호화 실패');
+        });
+      });
+    }
+
+    function load(force){
+      if (LOADING) return;
+      if (D && !force){ paint(); return; }
+      LOADING = true;
+      var grid = $('#brvGrid'), ld = $('#brvLoad'), cnt = $('#brvCount');
+      if (ld){ ld.hidden = false; ld.textContent = '🔐 PIN 인증 확인 → 암호문 복호화 준비 중…'; }
+      apiGet('/ceo/brand-vault').then(function(d){
+        LOADING = false;
+        var v = d && d.vault;
+        if (!v || !(v.items || []).length) throw new Error('원본 목록이 비어 있습니다');
+        D = v; KEY = brvBytes(v.key);
+        paint();
+      }).catch(function(e){
+        LOADING = false;
+        if (grid) grid.innerHTML = '';
+        if (ld){
+          ld.hidden = false;
+          ld.innerHTML = '브랜드 원본 보관함을 열지 못했습니다 · ' + brvEsc((e && (e.message || e.code)) || '오류') +
+            '<br><span style="font-size:11px">PIN을 다시 확인하고 [↻]를 눌러 주세요.</span>';
+        }
+        if (cnt) cnt.textContent = '불러오기 실패';
+      });
+    }
+
+    function downloadOne(id){
+      var it = brvFind(id);
+      if (!it) return;
+      toast('원본을 준비하는 중…');
+      brvDecrypt(it).then(function(blob){
+        brvSave(blob, it.name);
+        toast('내려받았습니다 · ' + it.name);
+      }).catch(function(e){ toast((e && e.message) || '내려받지 못했습니다', true); });
+    }
+
+    function downloadAll(){
+      if (!D || !(D.items || []).length){ toast('원본 목록을 먼저 불러와 주세요', true); return; }
+      var btn = $('#brvAll'); if (btn){ btn.disabled = true; btn.textContent = '⏳ 준비 중…'; }
+      toast('8종 원본을 풀어 ZIP으로 묶는 중…');
+      var enc = new TextEncoder();
+      var entries = [];
+      var lines = ['LLANO 공식 로고·인장 고화질 원본 — ' + (D.generatedAt || ''), ''];
+      var chain = Promise.resolve();
+      D.items.forEach(function(it){
+        chain = chain.then(function(){
+          return brvDecrypt(it).then(function(blob){
+            return blob.arrayBuffer().then(function(ab){
+              entries.push({ name: it.name, data: new Uint8Array(ab) });
+              lines.push('· ' + it.title + '  /  ' + it.name + '  (' + it.width + '×' + it.height + ', ' + brvSize(it.size) + ')');
+              lines.push('   SHA-256 ' + (it.sha256 || ''));
+            });
+          });
+        });
+      });
+      chain.then(function(){
+        lines.push('', '※ 본 로고 및 인장은 (주)라노 / 명운사주의 공식 상표·저작물로서 무단 도용·복제·상업적 사용을 엄격히 금지합니다.');
+        entries.unshift({ name: '00_브랜드_원본_목록.txt', data: enc.encode(lines.join('\n')) });
+        var zip = brvZip(entries);
+        brvSave(zip, 'LLANO_공식_로고_인장_원본_' + (entries.length - 1) + '종.zip');
+        toast('ZIP 내려받기 완료 · ' + (entries.length - 1) + '종 원본');
+      }).catch(function(e){
+        toast((e && e.message) || 'ZIP을 만들지 못했습니다', true);
+      }).then(function(){
+        if (btn){ btn.disabled = false; btn.textContent = '⬇ 전체 일괄 다운로드 (ZIP)'; }
+      });
+    }
+
+    function openLb(id){
+      var it = brvFind(id); if (!it) return;
+      LBID = id;
+      var lb = $('#brvLb'); if (!lb) return;
+      $('#brvLbTitle').textContent = it.title;
+      $('#brvLbName').textContent = it.name + ' · ' + it.width + '×' + it.height + ' · ' + brvSize(it.size) + ' · SHA-256 ' + String(it.sha256 || '').slice(0, 16) + '…';
+      $('#brvLbImg').removeAttribute('src');
+      lb.hidden = false;
+      brvURL(it).then(function(u){ if (LBID === id) $('#brvLbImg').src = u; }).catch(function(e){ toast((e && e.message) || '열지 못했습니다', true); });
+    }
+    function closeLb(){
+      LBID = null;
+      var lb = $('#brvLb'); if (lb) lb.hidden = true;
+      var im = $('#brvLbImg'); if (im) im.removeAttribute('src');
+    }
+    function reset(){
+      LBID = null;
+      Object.keys(URLLIST).forEach(function(k){ try { URL.revokeObjectURL(URLLIST[k]); } catch (e){} });
+      URLLIST = {}; D = null; KEY = null; LOADING = false;
+      var grid = $('#brvGrid'); if (grid) grid.innerHTML = '';
+      var cnt = $('#brvCount'); if (cnt) cnt.textContent = 'PIN 인증 후 불러옵니다';
+      var ld = $('#brvLoad'); if (ld){ ld.hidden = false; ld.textContent = 'PIN 인증 후 원본 목록을 불러옵니다.'; }
+      var lb = $('#brvLb'); if (lb) lb.hidden = true;
+    }
+    function onShow(){ if (D) paint(); else load(false); }
+
+    var wired = false;
+    function wire(){
+      if (wired) return; wired = true;
+      var rl = $('#brvReload'); if (rl) rl.addEventListener('click', function(){ load(true); });
+      var al = $('#brvAll'); if (al) al.addEventListener('click', downloadAll);
+      var bx = $('#brvLbClose'); if (bx) bx.addEventListener('click', closeLb);
+      var lb = $('#brvLb'); if (lb) lb.addEventListener('click', function(ev){ if (ev.target === lb) closeLb(); });
+      var dl = $('#brvLbDown'); if (dl) dl.addEventListener('click', function(){ if (LBID) downloadOne(LBID); });
+      document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && LBID) closeLb(); });
+      document.addEventListener('click', function(ev){
+        var t = ev.target; if (!t || !t.closest) return;
+        var d1 = t.closest('[data-brvdl]'); if (d1){ downloadOne(d1.getAttribute('data-brvdl')); return; }
+        var d2 = t.closest('[data-brvlb]'); if (d2){ openLb(d2.getAttribute('data-brvlb')); return; }
+      }, true);
+    }
+    try { wire(); } catch (e){}
+    return { onShow: onShow, load: load, reset: reset, openLb: openLb, closeLb: closeLb };
+  })();
+  window.BRV = BRV;
 })();
 </script>
 <script src="./cockpit.js?v=25" defer></script>
