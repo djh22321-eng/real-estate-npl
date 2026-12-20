@@ -5386,6 +5386,67 @@ body[data-theme] .pkempty,body[data-theme] .pkrow-t span{color:#5B7387}
 .pinBtns .btn{flex:1;justify-content:center;padding:11px;font-size:12.5px}
 .pinBtns .btn[disabled]{opacity:.55;cursor:default}
 .pinTabGo{width:100%;justify-content:center;padding:11px}
+/* ══════════ 🆘 긴급 원클릭 복구 (2026-12-21) — 헤더 버튼 · 모달 ══════════ */
+.emgbtn{border-color:rgba(248,113,113,.55) !important;background:linear-gradient(135deg,rgba(239,68,68,.24),rgba(16,185,129,.08)) !important;color:#FFD1D1 !important}
+.emgbtn:hover{border-color:rgba(248,113,113,.92) !important;filter:brightness(1.1)}
+.emgModal{position:fixed;inset:0;z-index:141;display:flex;align-items:flex-start;justify-content:center;
+  padding:calc(22px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+  background:rgba(3,10,18,.84);overflow:auto;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.emgModal[hidden]{display:none}
+@media(min-width:620px){ .emgModal{align-items:center} }
+.emgSheet{width:min(480px,100%);background:linear-gradient(170deg,#0C2A4A,#071A2F);border:1px solid rgba(248,113,113,.45);
+  border-radius:18px;box-shadow:0 30px 80px -30px rgba(0,0,0,.9);overflow:hidden;color:var(--ink)}
+.emgHd{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.emgHd b{font-size:14.5px;font-weight:900;color:var(--ink)}
+.emgHd button{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.05);color:var(--ink2);font-size:13px;font-weight:900;cursor:pointer}
+.emgBd{padding:14px 16px 16px}
+.emgSec{margin-bottom:12px;padding:10px 11px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.035)}
+.emgSec h5{margin:0 0 8px;font-size:11.5px;font-weight:900;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.emgSec h5 .emgRefresh{margin-left:auto;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink2);
+  font-size:10px;font-weight:800;border-radius:8px;padding:4px 8px;cursor:pointer}
+.emgSites{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:430px){ .emgSites{grid-template-columns:1fr} }
+.emgSite{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);font-size:11px;min-width:0}
+.emgSite i{width:9px;height:9px;border-radius:50%;flex:none;background:#7C8FA3;box-shadow:0 0 0 2px rgba(124,143,163,.18)}
+.emgSite.ok{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.emgSite.ok i{background:#34D399;box-shadow:0 0 8px rgba(52,211,153,.8)}
+.emgSite.bad{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.10)}
+.emgSite.bad i{background:#F87171;box-shadow:0 0 8px rgba(248,113,113,.8)}
+.emgSite b{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emgSite span{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
+.emgSite.ok span{color:#7CF3C4}
+.emgSite.bad span{color:#FFB3B3}
+.emgRows{display:flex;flex-direction:column;gap:5px}
+.emgRow{display:flex;gap:8px;font-size:11px;line-height:1.5;color:var(--ink2)}
+.emgRow b{flex:none;min-width:74px;font-weight:800;color:var(--muted)}
+.emgRow span{flex:1;min-width:0;word-break:break-all}
+.emgRow code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#FFE9A8;background:rgba(255,255,255,.07);
+  padding:1px 5px;border-radius:5px;word-break:break-all}
+.emgActs{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.emgActs[hidden]{display:none}
+.emgAct{display:flex;gap:6px;align-items:flex-start;font-size:10.5px;line-height:1.5;padding:6px 8px;border-radius:8px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--ink2)}
+.emgAct.ok{border-color:rgba(52,211,153,.28);color:#CFFCE6}
+.emgAct.bad{border-color:rgba(248,113,113,.35);color:#FFD1D1}
+.emgAct b{flex:none;font-weight:900}
+.emgConfirm{padding:10px 11px;border-radius:11px;border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.12);
+  font-size:11.5px;line-height:1.6;color:#FFE2E2;margin:8px 0}
+.emgConfirm[hidden]{display:none}
+.emgConfirm .pinBtns{margin-top:8px}
+body[data-theme] .emgSheet{background:#F8FCFF;color:#0B2334;border-color:#F5B5B5}
+body[data-theme] .emgHd b,body[data-theme] .emgSite b{color:#0B2334}
+body[data-theme] .emgSec{background:#F1F8FD;border-color:#D8E9F4}
+body[data-theme] .emgRow,body[data-theme] .emgSite span{color:#446079}
+body[data-theme] .emgSite{background:#fff;border-color:#D8E9F4}
+body[data-theme] .emgSite.ok span{color:#047857}
+body[data-theme] .emgSite.bad span{color:#B91C1C}
+body[data-theme] .emgConfirm{color:#7F1D1D;background:#FEF2F2;border-color:#FCA5A5}
+body[data-theme] .emgAct{color:#1E3F55;background:#F7FCFF;border-color:#D8E9F4}
+body[data-theme] .emgAct.ok{color:#065F46;border-color:#9FE3C4}
+body[data-theme] .emgAct.bad{color:#991B1B;border-color:#FCA5A5}
+body[data-theme] .emgRow code{color:#7C5A00;background:#FFF7D6}
 </style>
 <!-- 🌿 눈편한 그린 스킨 — 고른 색이 그린일 때만 켜집니다 (레이아웃은 그대로, 색만 초록으로) -->
 <link rel="stylesheet" id="skinGreenBase" href="./skin-green-base.css?v2" media="not all">
@@ -5755,6 +5816,9 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
       <button class="cardbtn" id="btnCardScan" type="button" data-act="cardopen" aria-label="전화번호부" title="📇 전화번호부 — 명함 스캔·관계 메모·한 번 눌러 전화">📇<span class="cb-tx"> 전화번호부</span></button>
       <button class="pinchg" id="btnPinChange" type="button" aria-label="🔐 PIN 변경" title="🔐 관리자 PIN 변경 — 8자 이상 새 PIN으로 안전하게 바꿉니다">
         <span class="pc-ic" aria-hidden="true">🔐</span><span class="pc-tx">PIN 변경</span>
+      </button>
+      <button class="pinchg emgbtn" id="btnEmergencyRestore" type="button" aria-label="🆘 긴급 복구" title="🆘 긴급 복구 — 전사 6개 사이트 생존 점검 · 직전 안정 상태로 원클릭 복구">
+        <span class="pc-ic" aria-hidden="true">🆘</span><span class="pc-tx">긴급 복구</span>
       </button>
       <button class="iconbtn pkicon" id="btnPk" type="button" aria-label="지문·얼굴 간편 로그인" title="👆 이 기기 지문·얼굴 간편 로그인 등록 · 등록 기기 관리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.6 0-8.4 3.8-8.4 8.4"/><path d="M20.4 12c0-4.6-3.8-8.4-8.4-8.4"/><path d="M12 7.2c-2.6 0-4.8 2.2-4.8 4.8v1.7"/><path d="M16.8 12c0-2.6-2.2-4.8-4.8-4.8"/><path d="M12 10.6c-.9 0-1.6.7-1.6 1.6v2.3c0 2.6-.9 4.4-2.1 5.6"/><path d="M15.2 15.4c0 2-.4 3.5-1.1 4.9"/><path d="M12 14.7v3c0 1.2-.2 2.2-.6 3.1"/><path d="M7.2 16.8c.6-1.1.8-2.2.8-3.4"/></svg></button>
       <button class="iconbtn" id="btnLock" aria-label="잠금" title="잠금">
@@ -8070,6 +8134,11 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
           <p class="anote" style="padding:0 12px 10px">관리자 PIN은 관제실·라노·명운사주·라노마켓 관리자 화면을 여는 열쇠입니다. <b>8자 이상</b> 새 PIN으로 바꿀 수 있고, 새 PIN은 서버에 <b>솔트 + SHA-256 해시</b>로만 저장됩니다(평문 저장 없음).</p>
           <div style="padding:0 12px 12px"><button class="btn pri pinTabGo" id="btnPinTabOpen" type="button">🔐 PIN 변경 창 열기</button></div>
         </div>
+        <div class="agrp">
+          <h4>🆘 긴급 복구 · 전사 헬스체크</h4>
+          <p class="anote" style="padding:0 12px 10px">문제가 생겼을 때 전사 6개 사이트의 생존을 점검하고 <b>안전 상태(캐시 퍼지 · 긴급 플래그 해제 · 골든 설정 복원)</b>로 원클릭 복구합니다. 코드 롤백은 안정 태그 <code>stable-2026-12-21</code> 워크플로로 연결됩니다.</p>
+          <div style="padding:0 12px 12px"><button class="btn pri pinTabGo" id="btnRestoreTabOpen" type="button">🆘 긴급 복구 창 열기</button></div>
+        </div>
       </div>
 
       <div data-apanel="passkey" hidden>
@@ -8163,6 +8232,61 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         <button class="btn" type="button" data-pinclose>취소</button>
         <button class="btn pri" id="pmSave" type="button">PIN 바꾸기</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🆘 긴급 원클릭 복구 모달 (2026-12-21) — 전사 헬스체크 · 백업 상태 · PIN 재확인 · 안전 복구 -->
+<div class="emgModal" id="restoreModal" hidden>
+  <div class="emgSheet" role="dialog" aria-modal="true" aria-labelledby="emgTitle">
+    <div class="emgHd">
+      <b id="emgTitle">🆘 긴급 복구</b>
+      <button type="button" data-restoreclose aria-label="닫기">✕</button>
+    </div>
+    <div class="emgBd">
+      <p class="pinLead">문제가 생겼을 때 <b>버튼 한 번</b>으로 직전 안정 상태로 되돌립니다. 실행 전 관리자 PIN을 다시 확인하며, 실패 시 기존 IP 자동 차단(5회/1시간)이 그대로 적용됩니다.</p>
+
+      <div class="emgSec">
+        <h5>📡 전사 6개 사이트 실시간 생존 점검 <span id="restoreSitesSummary" style="font-weight:800;color:var(--muted)">점검 중…</span>
+          <button class="emgRefresh" id="restoreRecheck" type="button">🔄 다시 점검</button></h5>
+        <div class="emgSites" id="restoreSites">
+          <div class="emgSite"><i></i><b>점검 중…</b><span>—</span></div>
+        </div>
+      </div>
+
+      <div class="emgSec">
+        <h5>💾 최신 자동 백업 · 외장 SSD 백업 패키지</h5>
+        <div class="emgRows" id="restoreBackupInfo">
+          <div class="emgRow"><b>안정 스냅샷</b><span id="rbStable">불러오는 중…</span></div>
+          <div class="emgRow"><b>매일 자동 백업</b><span id="rbDaily">매일 04:00 KST · 최근 7일 보관</span></div>
+          <div class="emgRow"><b>백업 패키지</b><span id="rbZip">라노_전사_완전복구_백업패키지_20261221.zip · 519.5 MB</span></div>
+          <div class="emgRow"><b>체크섬</b><span id="rbSha"><code>50503036…</code></span></div>
+          <div class="emgRow"><b>마지막 복구</b><span id="rbLast">기록 없음</span></div>
+        </div>
+      </div>
+
+      <label class="pinF"><span>관리자 PIN 재확인</span>
+        <div class="pinIn">
+          <input id="restorePin" type="password" autocomplete="current-password" maxlength="64" placeholder="지금 쓰는 관리자 PIN">
+          <button class="pinEye" type="button" data-restoretoggle="restorePin" aria-label="관리자 PIN 보기/숨기기" aria-pressed="false" title="보기/숨기기">👁</button>
+        </div>
+      </label>
+      <div class="pinNote" id="restoreNote" role="status">「⚡ 긴급 복구 실행」을 누르면 안전 확인창이 한 번 더 뜹니다. 코드 롤백은 안정 태그·restore_all.sh 로 연결됩니다.</div>
+
+      <div class="emgConfirm" id="restoreConfirmBox" hidden>
+        <b>⚠️ 정말 지금 긴급 복구를 실행할까요?</b><br>
+        서버 캐시를 비우고, 긴급 플래그를 해제하고, 골든 설정 스냅샷을 복원한 뒤 전사 6개 사이트를 다시 점검합니다. 실행 결과는 로그로 저장됩니다.
+        <div class="pinBtns">
+          <button class="btn" id="restoreConfirmNo" type="button">취소</button>
+          <button class="btn pri" id="restoreConfirmYes" type="button">⚠️ 네, 지금 복구합니다</button>
+        </div>
+      </div>
+
+      <div class="pinBtns">
+        <button class="btn" type="button" data-restoreclose>닫기</button>
+        <button class="btn pri" id="restoreRun" type="button">⚡ 지금 안전 상태로 긴급 복구 실행</button>
+      </div>
+      <div class="emgActs" id="restoreActs" hidden></div>
     </div>
   </div>
 </div>
@@ -11544,6 +11668,161 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       pm.addEventListener('keydown', function(ev){
         if (ev.key === 'Escape'){ ev.preventDefault(); pinModalClose(); }
         if (ev.key === 'Enter'){ ev.preventDefault(); savePin(); }
+      });
+    }
+  })();
+  /* ══════════ 🆘 긴급 원클릭 복구 (2026-12-21) ══════════
+     · GET  /ceo/backup-status     → 6개 사이트 생존 점검 + 골든 스냅샷 + 외장 SSD 백업 패키지 상태
+     · POST /ceo/emergency-restore → PIN 재확인 → 안전 확인창 → KV 안전 복구·헬스체크·로그 기록
+     · Worker 에 GitHub 워크플로 토큰이 없으면 코드 원격 롤백은 실행하지 않고 정직하게 안내합니다. */
+  var EMG = { loading:false, running:false, data:null };
+  function emgNote(msg, kind){
+    var n = $('#restoreNote'); if (!n) return;
+    n.className = 'pinNote' + (kind ? ' ' + kind : '');
+    n.textContent = msg;
+  }
+  function emgModalOpen(){
+    if (!authed){ toast('먼저 PIN으로 관제실에 로그인해 주세요'); return; }
+    var m = $('#restoreModal'); if (!m) return;
+    var pin = $('#restorePin'); if (pin){ pin.value = ''; pin.type = 'password'; }
+    $$('#restoreModal [data-restoretoggle]').forEach(function(b){ b.textContent = '👁'; b.setAttribute('aria-pressed','false'); });
+    var cb = $('#restoreConfirmBox'); if (cb) cb.hidden = true;
+    var acts = $('#restoreActs'); if (acts){ acts.hidden = true; acts.innerHTML = ''; }
+    var run = $('#restoreRun'); if (run){ run.disabled = false; run.textContent = '⚡ 지금 안전 상태로 긴급 복구 실행'; }
+    emgNote('「⚡ 긴급 복구 실행」을 누르면 안전 확인창이 한 번 더 뜹니다. 코드 롤백은 안정 태그·restore_all.sh 로 연결됩니다.', '');
+    m.hidden = false;
+    document.body.style.overflow = 'hidden';
+    emgLoadStatus(false);
+    setTimeout(function(){ var el = $('#restorePin'); if (el) { try { el.focus(); } catch (e){} } }, 60);
+  }
+  function emgModalClose(){
+    var m = $('#restoreModal'); if (!m) return;
+    m.hidden = true;
+    var am = $('#adminModal');
+    if (!(am && !am.hidden)) document.body.style.overflow = '';
+  }
+  function emgPaintSites(sites, ok, total){
+    var box = $('#restoreSites'); if (!box) return;
+    var arr = sites || [];
+    if (!arr.length){ box.innerHTML = '<div class="emgSite bad"><i></i><b>점검 결과 없음</b><span>—</span></div>'; }
+    else {
+      box.innerHTML = arr.map(function(s){
+        var cls = s.ok ? 'ok' : 'bad';
+        var st = s.ok ? ('정상' + (s.ms ? ' · ' + s.ms + 'ms' : '')) : (s.status ? ('HTTP ' + s.status) : '응답 없음');
+        return '<div class="emgSite ' + cls + '" data-emg-site="' + esc(s.id || '') + '"><i></i><b>' + esc(s.name || s.id || '') + '</b><span>' + esc(st) + '</span></div>';
+      }).join('');
+    }
+    var sum = $('#restoreSitesSummary');
+    if (sum) sum.textContent = (typeof total === 'number' ? (ok + '/' + total + ' 정상') : '');
+  }
+  function emgPaintStatus(d){
+    EMG.data = d || null;
+    if (!d) return;
+    emgPaintSites(d.sites, d.sitesOk, d.sitesTotal);
+    var g = d.golden || {}, z = d.backupZip || {}, db = d.dailyBackup || {};
+    var st = $('#rbStable');
+    if (st) st.innerHTML = '<code>' + esc(g.stableTag || '-') + '</code>' + (g.stableCommitShort ? ' · 커밋 ' + esc(g.stableCommitShort) : '') + (g.stableAt ? ' · ' + esc(String(g.stableAt).slice(0, 16).replace('T', ' ')) : '');
+    var dy = $('#rbDaily');
+    if (dy) dy.textContent = (db.schedule || '매일 04:00 KST') + (db.retentionDays ? ' · 최근 ' + db.retentionDays + '일 보관' : '') + (db.pattern ? ' · ' + db.pattern : '');
+    var zp = $('#rbZip');
+    if (zp) zp.textContent = (z.name || '라노_전사_완전복구_백업패키지_20261221.zip') + ' · ' + (z.sizeLabel || '519.5 MB') + (z.entries ? ' · ' + Number(z.entries).toLocaleString() + '개 파일' : '');
+    var sh = $('#rbSha');
+    if (sh) sh.innerHTML = '<code>' + esc(z.sha256Prefix || String(z.sha256 || '').slice(0, 8) || '—') + '…</code> ' + (z.sha256 ? '<span style="font-size:9.5px;color:var(--muted);word-break:break-all">' + esc(String(z.sha256).slice(0, 24)) + '…</span>' : '');
+    var ls = $('#rbLast');
+    if (ls) ls.textContent = d.lastRestore ? (String(d.lastRestore.at || '').slice(0, 19).replace('T', ' ') + ' · ' + ({safe:'안전 복구', stable:'안정 태그 복구', code:'코드 롤백', all:'전체 복구', snapshot:'골든 스냅샷'}[d.lastRestore.target] || d.lastRestore.target || '') + ' · ' + (d.lastRestore.sitesOk || 0) + '/' + (d.lastRestore.sitesTotal || 6) + ' 정상') : '기록 없음';
+  }
+  function emgLoadStatus(fresh){
+    if (EMG.loading) return;
+    EMG.loading = true;
+    var sum = $('#restoreSitesSummary'); if (sum) sum.textContent = '점검 중…';
+    var h = adminH();
+    fetch(API + '/ceo/backup-status' + (fresh ? '?fresh=1' : ''), { headers: h, cache:'no-store', credentials:'omit' })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok || !d || d.ok !== true){ var e = new Error((d && d.message) || ('상태 조회 실패(' + r.status + ')')); e.status = r.status; throw e; }
+        return d;
+      }); })
+      .then(function(d){ emgPaintStatus(d); })
+      .catch(function(e){
+        if (e && e.status === 401){ emgNote('세션이 만료되었습니다. 다시 PIN으로 로그인해 주세요.', 'err'); return; }
+        emgNote('상태를 불러오지 못했습니다 · ' + shortErr(e), 'err');
+      })
+      .then(function(){ EMG.loading = false; });
+  }
+  function emgAskConfirm(){
+    if (EMG.running) return;
+    var pin = ($('#restorePin') && $('#restorePin').value || '').trim();
+    if (!pin){ emgNote('관리자 PIN을 다시 입력해 주세요.', 'err'); try { $('#restorePin').focus(); } catch (e){} return; }
+    emgNote('PIN을 확인했습니다. 아래 안전 확인창에서 한 번 더 눌러 주세요.', '');
+    var cb = $('#restoreConfirmBox'); if (cb) cb.hidden = false;
+    var yes = $('#restoreConfirmYes'); if (yes && yes.focus) { try { yes.focus(); } catch (e){} }
+  }
+  function emgRunNow(){
+    if (EMG.running) return;
+    var pin = ($('#restorePin') && $('#restorePin').value || '').trim();
+    if (!pin){ emgNote('관리자 PIN을 다시 입력해 주세요.', 'err'); return; }
+    EMG.running = true;
+    var run = $('#restoreRun'), yes = $('#restoreConfirmYes');
+    if (run){ run.disabled = true; run.textContent = '복구 실행 중…'; }
+    if (yes){ yes.disabled = true; yes.textContent = '복구 실행 중…'; }
+    emgNote('긴급 복구를 실행하는 중입니다… 잠시만 기다려 주세요.', '');
+    var h = adminH(); h['Content-Type'] = 'application/json';
+    var t0 = Date.now();
+    fetch(API + '/ceo/emergency-restore', { method:'POST', headers:h, body:JSON.stringify({ pin: pin, target:'safe' }), cache:'no-store', credentials:'omit' })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok || !d || d.ok !== true){ var e = new Error((d && d.message) || ('복구 실패(' + r.status + ')')); e.status = r.status; e.code = d && d.error; throw e; }
+        return d;
+      }); })
+      .then(function(d){
+        var cb = $('#restoreConfirmBox'); if (cb) cb.hidden = true;
+        var ok = d.sitesOk === d.sitesTotal;
+        emgNote((d.message || '안전 상태로 긴급 복구를 실행했습니다.') + ' (' + (d.ms || (Date.now() - t0)) + 'ms)', ok ? 'ok' : 'err');
+        var box = $('#restoreActs');
+        if (box){
+          box.hidden = false;
+          var acts = d.actions || [];
+          box.innerHTML = acts.map(function(a){
+            return '<div class="emgAct ' + (a.ok ? 'ok' : 'bad') + '"><b>' + (a.ok ? '✓' : '✗') + '</b><span>' + esc(a.label || a.id || '') + (a.detail ? ' — ' + esc(a.detail) : '') + '</span></div>';
+          }).join('') + (d.codeRollback && d.codeRollback.reason ? '<div class="emgAct ' + (d.codeRollback.triggered ? 'ok' : 'bad') + '"><b>' + (d.codeRollback.triggered ? '✓' : 'ℹ') + '</b><span>코드 롤백: ' + esc(d.codeRollback.reason) + '</span></div>' : '');
+        }
+        if (d.sites) emgPaintSites(d.sites, d.sitesOk, d.sitesTotal);
+        if (d.lastRestore) { if (EMG.data) EMG.data.lastRestore = d.lastRestore; var ls = $('#rbLast'); if (ls) ls.textContent = String(d.lastRestore.at || '').slice(0, 19).replace('T', ' ') + ' · 안전 복구 · ' + d.lastRestore.sitesOk + '/' + d.lastRestore.sitesTotal + ' 정상'; }
+        toast(d.message || '안전 상태로 긴급 복구를 실행했습니다', !ok);
+        if ($('#restorePin')) $('#restorePin').value = '';
+      })
+      .catch(function(e){
+        var cb = $('#restoreConfirmBox'); if (cb) cb.hidden = true;
+        emgNote((e && e.code === 'ADMIN_PIN') ? '관리자 PIN이 맞지 않습니다. 다시 확인해 주세요.' : ('긴급 복구를 실행하지 못했습니다 · ' + shortErr(e)), 'err');
+        if (e && e.status === 401){ try { if ($('#restorePin')) $('#restorePin').select(); } catch (x){} }
+      })
+      .then(function(){
+        EMG.running = false;
+        if (run){ run.disabled = false; run.textContent = '⚡ 지금 안전 상태로 긴급 복구 실행'; }
+        if (yes){ yes.disabled = false; yes.textContent = '⚠️ 네, 지금 복구합니다'; }
+      });
+  }
+  (function(){
+    var br = $('#btnEmergencyRestore'); if (br) br.addEventListener('click', emgModalOpen);
+    var bt = $('#btnRestoreTabOpen'); if (bt) bt.addEventListener('click', function(){ closeAdmin(); emgModalOpen(); });
+    var rr = $('#restoreRecheck'); if (rr) rr.addEventListener('click', function(){ emgLoadStatus(true); });
+    var run = $('#restoreRun'); if (run) run.addEventListener('click', emgAskConfirm);
+    var yes = $('#restoreConfirmYes'); if (yes) yes.addEventListener('click', emgRunNow);
+    var no = $('#restoreConfirmNo'); if (no) no.addEventListener('click', function(){ var cb = $('#restoreConfirmBox'); if (cb) cb.hidden = true; emgNote('취소했습니다. 아무 것도 바뀌지 않았습니다.', ''); });
+    var mm = $('#restoreModal');
+    if (mm){
+      mm.addEventListener('click', function(ev){
+        if (ev.target === mm) emgModalClose();
+        var tg = ev.target && ev.target.closest ? ev.target.closest('[data-restoretoggle]') : null;
+        if (tg){
+          var inp = $('#' + tg.getAttribute('data-restoretoggle'));
+          if (inp){ var show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; tg.textContent = show ? '🙈' : '👁'; tg.setAttribute('aria-pressed', show ? 'true' : 'false'); try { inp.focus(); } catch (e){} }
+          return;
+        }
+        var cl = ev.target && ev.target.closest ? ev.target.closest('[data-restoreclose]') : null;
+        if (cl) emgModalClose();
+      });
+      mm.addEventListener('keydown', function(ev){
+        if (ev.key === 'Escape'){ ev.preventDefault(); emgModalClose(); }
+        if (ev.key === 'Enter' && ev.target && ev.target.id === 'restorePin'){ ev.preventDefault(); emgAskConfirm(); }
       });
     }
   })();

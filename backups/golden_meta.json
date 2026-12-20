@@ -1,0 +1,45 @@
+{
+  "schema": "llano-golden-backup/v1",
+  "title": "라노 전사 안정(골든) 스냅샷 메타",
+  "createdAt": "2026-12-21T00:40:00+09:00",
+  "stableTag": "stable-2026-12-21",
+  "stableLabel": "관제실 🆘 긴급 원클릭 복구 · 전사 헬스체크 (서비스워커 v180)",
+  "repo": "djh22321-eng/real-estate-npl",
+  "branch": "main",
+  "resolveCommit": "git rev-parse stable-2026-12-21",
+  "codeRollback": {
+    "workflow": ".github/workflows/restore-stable.yml",
+    "workflowUrl": "https://github.com/djh22321-eng/real-estate-npl/blob/main/.github/workflows/restore-stable.yml",
+    "manualCommand": "git push origin stable-2026-12-21:refs/heads/main --force",
+    "githubWeb": "GitHub → Actions → 🆘 라노 전사 긴급 복구 — 안정 태그로 되돌리기 → Run workflow"
+  },
+  "backupZip": {
+    "path": "downloads/라노_전사_완전복구_백업패키지_20261221.zip",
+    "name": "라노_전사_완전복구_백업패키지_20261221.zip",
+    "sizeBytes": 519484152,
+    "sizeLabel": "519.5 MB",
+    "entries": 2352,
+    "sha256": "50503036b71b829863aa48f921ef135ba32d599ec783e09d629c7b895f096b8b",
+    "sha256Prefix": "50503036",
+    "createdAt": "2026-12-21T00:24:00+09:00",
+    "rootDir": "라노_전사_완전복구_백업패키지_20261221",
+    "script": "라노_전사_완전복구_백업패키지_20261221/restore_all.sh",
+    "readme": "라노_전사_완전복구_백업패키지_20261221/README_긴급복구_안내서.md"
+  },
+  "dailyBackup": {
+    "schedule": "매일 04:00 (KST)",
+    "dir": "backups/daily/",
+    "pattern": "llano_backup_YYYYMMDD.tar.gz",
+    "retentionDays": 7,
+    "action": "scheduled-actions/💾-전사-소스코드-자동-스냅샷-백업"
+  },
+  "sites": [
+    { "id": "myeongunsaju", "name": "명운사주", "url": "https://myeongunsaju.com/" },
+    { "id": "dalkyeol", "name": "달결", "url": "https://dalkyeol.com/" },
+    { "id": "llano", "name": "라노 부동산", "url": "https://llano.co.kr/" },
+    { "id": "llanomarket", "name": "라노마켓", "url": "https://llanomarket.com/" },
+    { "id": "llanoone", "name": "라노 앱", "url": "https://llanoone.com/" },
+    { "id": "ceo", "name": "관제실", "url": "https://llano.co.kr/ceo/" }
+  ],
+  "notes": "관제실 🆘 긴급 복구 버튼은 GET /ceo/backup-status · POST /ceo/emergency-restore (llano-api Worker, 관리자 PIN) 를 사용합니다. Worker 에 GH_RESTORE_TOKEN 이 없으면 원격 코드 롤백은 실행하지 않고 이 태그·워크플로·restore_all.sh 안내를 정직하게 표시합니다."
+}
