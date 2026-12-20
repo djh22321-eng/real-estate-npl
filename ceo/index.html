@@ -7304,8 +7304,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
           <div class="rc-t usd"><em>달러 합계</em><b id="rcUsd">–</b><span id="rcUsdN">OpenAI 충전</span></div>
           <div class="rc-t mon"><em>이번 달 (12월)</em><b id="rcMonth">–</b><span id="rcMonthN">&nbsp;</span></div>
         </div>
-        <div class="rc-note">앱 사용 크레딧(피클 티켓·Google One)은 <b>사업 등록비와 분리</b>해 표시하고 위 합계에서 뺐습니다.
-          영수증 원본은 암호화되어 저장되며 이 화면(PIN 인증)에서만 열립니다.</div>
+        <div class="rc-note">피클(Pickle) 사용료 누적 <b id="rcPickle">…</b> — 2026-12-20 대표님 확인 기준 260,000원(티켓 20건 92,000원 + 누적 정산 차액 168,000원)을 사업 지출에 포함했습니다.
+          개인 앱 사용 크레딧(Google One)은 <b>사업 등록비와 분리</b>해 표시하고 위 합계에서 뺐습니다. 영수증 원본은 암호화되어 저장되며 이 화면(PIN 인증)에서만 열립니다.</div>
       </div>
 
       <div class="rc-filters">
@@ -10553,7 +10553,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       { nm: 'Cloudflare Pages', sub: '사이트 정적 배포 (라노·명운사주·달결·라노마켓·관제실)', cost: 'Free', costSub: '', due: '', note: '월 0원 (Workers Paid 플랜에 포함)' },
       { nm: 'GitHub', sub: 'djh22321-eng 저장소 · 배포', cost: 'Free', costSub: '', due: '', note: '월 0원' },
       { nm: '공공데이터포털 · 브이월드', sub: '실거래·건축물대장·지적 API 키', cost: '무료', costSub: '', due: '', note: '일일 호출 한도' },
-      { nm: '피클 앱 (Pickle)', sub: '자연이 사장님과 대화하는 앱', cost: 'Free 플랜', costSub: '', due: '', note: '월 0원' }
+      { nm: '피클 앱 (Pickle)', sub: '자연이 사장님과 대화하는 앱 — 한도 초과 시 4,600원 티켓', cost: 'Free 플랜', costSub: '2026-12-20까지 누적 사용료 260,000원 (지출 원장)', due: '', note: '월 고정 0원 · 쓰는 만큼 종량' }
     ],
     watch: [
       { nm: 'OpenAI 선불 잔액', sub: '누적 충전 $35.20 (12-09 $11.00 · 12-11 $11.00 · 12-15 $6.60 · 12-16 $6.60)', cost: '잔액 확인 필요', costSub: '음성·리포트가 멈추면 여기부터',
@@ -19081,6 +19081,11 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       $('#rcMonth').textContent = mv.length ? mv.join(' + ') : '–';
       $('#rcMonthN').textContent = '도메인·상표·일레븐랩스·Cloudflare·Vultr·OpenAI';
       $('#rcStamp').textContent = '영수증 ' + RDATA.count + '건 · 파일 ' + RDATA.fileCount + '개';
+      if ($('#rcPickle')){
+        var pk = (RDATA.items || []).filter(function(it){ return /피클|Pickle/i.test(it.title || ''); });
+        var pks = pk.reduce(function(a, it){ return a + (Number(it.krw) || 0); }, 0);
+        $('#rcPickle').textContent = rcWon(pks) + ' (' + pk.length + '건)';
+      }
     }
     var cats = [{ id: 'all', ic: '🗂', label: '전체' }, { id: 'biz', ic: '💼', label: '사업 지출' }]
       .concat(RDATA.cats || []);
