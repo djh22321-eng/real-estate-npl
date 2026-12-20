@@ -63,6 +63,9 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
 .fbtn:hover{background:rgba(255,255,255,.12)}
 .fbtn.on{background:linear-gradient(180deg,#5FE3B0,#2FBF8C);color:#032019;border-color:#5FE3B0;box-shadow:0 4px 14px -6px rgba(95,227,176,.6)}
 .fhint{margin-left:auto;font-size:11px;color:#7FA69E}
+.excl-note{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:12px;background:rgba(95,227,176,.09);border:1px solid rgba(95,227,176,.35);font-size:12px;font-weight:800;color:#BFE9DC;line-height:1.5}
+.excl-note b{color:#7BFFC4}
+.excl-note span{font-weight:700;color:#8FB8AF;font-size:11px}
 
 /* ── 공통 카드 ── */
 .card{border-radius:16px;padding:12px 12px 13px;margin-bottom:10px;min-width:0;
@@ -384,6 +387,9 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
     </div>
   </header>
 
+  <!-- ══════════ 자동 제외 안내 ══════════ -->
+  <div class="excl-note" id="exclNote">🧹 <b>관리자·작업 점검 접속 자동 제외 · 실제 손님 방문만 집계</b><span>관리자 PIN·관리자 토큰 · 자동화 브라우저(HeadlessChrome·Playwright·Puppeteer·bot·curl·python) · ?preview= / ?qa= · ref/path 의 QA·test 플래그 방문은 기록하지 않습니다</span></div>
+
   <!-- ══════════ 필터 ══════════ -->
   <div class="filters">
     <div class="fgrp" id="fSite"><span class="fl">서비스</span><button class="fbtn on" type="button" data-site="all">전체</button><button class="fbtn" type="button" data-site="mys">🔮 명운사주</button><button class="fbtn" type="button" data-site="dk-kr">🌙 달결 KR</button><button class="fbtn" type="button" data-site="dk-jp">🌙 달결 JP</button><button class="fbtn" type="button" data-site="dk-tw">🌙 달결 TW</button></div>
@@ -547,6 +553,7 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
 
   <div class="foot">
     <b>표시 원칙</b> — 실제로 들어온 방문 비콘(<b>/saju/track</b>)·주문·회원·AI 호출 기록만 셉니다. 지어낸 값·가상 데이터 0건이며, 기록이 없으면 0으로 그대로 보여 줍니다.
+    <b>관리자·작업 점검 접속 자동 제외 · 실제 손님 방문만 집계</b> — 관리자 헤더(X-Admin-Pin · X-Admin-Token)·자동화 브라우저(User-Agent 의 HeadlessChrome · Playwright · Puppeteer · bot · curl · python)·ref/path 의 qa · preview= · test 점검 플래그, 프런트의 navigator.webdriver · 관리자 로그인 흔적(ceo.sess.v1 · llano_admin_pin · mys_admin_pin) · ?preview= · ?qa= 접속은 서버가 기록하지 않고 <b>ignored: admin_or_qa</b> 로 돌려보냅니다.
     추적 시작: 2026-12-20 · 갱신: <span id="footPoll">10초</span>마다 자동 · IP는 마지막 자리를 가려 저장(예 223.38.12.***) · 이메일·성함은 가림 처리 · 데이터: <b>llano-api</b> KV 실시간.
   </div>
 </div>
