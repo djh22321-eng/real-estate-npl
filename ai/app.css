@@ -4480,3 +4480,249 @@ body .welcome.lk-welcome .lk-greet .hero-slogan{align-self:center!important;min-
 /* 말풍선 AI 비서 아바타 — 공식 마스코트 */
 .avatar.avm{background:radial-gradient(circle at 50% 58%,#F4FCF8 0%,#DCF4E8 100%)!important;display:flex;align-items:center;justify-content:center}
 .avatar.avm img{object-fit:contain!important;width:100%;height:100%!important;padding:1px}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   👑 2026-12-21 (v183-royalgold) — 로열 리치 골드 헤더 + 라노 민트 AI 답변
+   · 대표님 확정: 상단 메뉴 위 바(.topbar + .snd-bar + .mode-tabs)는 하나로
+     이어지는 로열 리치 골드 바. 탭은 각진 박스 테두리 없이 클린 알약.
+   · AI 답변 말풍선(.msg:not(.me) .bubble)은 카카오톡 말풍선 모양 그대로 두고
+     "색만" 라노 민트 에메랄드(#E7F7EF 바탕 · #0A4D36 글씨)로 구분 — 테두리 0.
+   · 내 질문 말풍선(.msg.me .bubble)은 카카오톡 노란색(#FEE500) 유지.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --lk-rg1:#C89B2E; --lk-rg2:#B38318; --lk-rg3:#9B6E0E;
+  --lk-rg-cream:#FFF9E8; --lk-rg-ink:#3B2B03; --lk-rg-em:#0F5C43;
+  --lk-mint-bg:#E7F7EF; --lk-mint-ink:#0A4D36; --lk-mint-strong:#0A593F;
+}
+
+/* ① 상단 바 — 로열 리치 골드 (meadow·sky·white·bloom·prairie·vivid 모두 이 바가 이깁니다) */
+.topbar,
+body[data-theme] .topbar,
+body[data-theme="meadow"] .topbar,
+body[data-theme="sky"] .topbar,
+body[data-theme="white"] .topbar,
+body[data-theme="bloom"] .topbar,
+body[data-theme="prairie"] .topbar,
+body[data-theme="vivid"] .topbar{
+  background:linear-gradient(135deg,#C89B2E 0%,#B38318 55%,#9B6E0E 100%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom:1px solid rgba(255,236,178,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,205,.48), inset 0 -1px 0 rgba(255,238,190,.26), 0 3px 12px -8px rgba(64,42,0,.7)!important;
+}
+/* 다크 모드 — 딥 다크 골드로 가독성 유지 */
+body[data-theme="dark"] .topbar{
+  background:linear-gradient(135deg,#5B4212 0%,#46330C 55%,#332407 100%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom-color:rgba(240,211,123,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,231,160,.2), 0 3px 12px -8px rgba(0,0,0,.8)!important;
+}
+/* 브랜드명(b) 순백 · 부제(i) 크림 골드 */
+.topbar .top-brand b,
+body[data-theme] .topbar .top-brand b,
+.topbar .top-brand .top-name,
+body[data-theme] .topbar .top-brand .top-name,
+body[data-theme="dark"] .topbar .top-brand .top-name{
+  color:#FFFFFF!important;text-shadow:0 1px 2px rgba(72,48,0,.42)!important;
+}
+.topbar .top-brand i,
+body[data-theme] .topbar .top-brand i{color:#FFF3CC!important}
+/* 로고 락업 — 골드 위에서도 민트 LLANO · 크림골드 부제가 또렷하게 */
+.topbar .top-brand .tb-banner-light{display:none!important}
+.topbar .top-brand .tb-banner-dark{display:block!important}
+.topbar .top-brand .tb-banner,
+body[data-theme] .topbar .top-brand .tb-banner,
+body[data-theme="dark"] .topbar .top-brand .tb-banner{
+  filter:drop-shadow(0 1px 1.2px rgba(46,30,0,.62)) drop-shadow(0 0 1.5px rgba(46,30,0,.35))!important;
+}
+/* ☰ · 🔍 · 👤+ · ⋯ — 골드 위 딥 에메랄드 버튼 + 순백 아이콘 (고대비) */
+.topbar .icon-btn.menu-btn,
+.topbar #btnMore.icon-btn,
+.topbar .top-actions .h-btn,
+body[data-theme] .topbar .icon-btn.menu-btn,
+body[data-theme] .topbar #btnMore.icon-btn,
+body[data-theme] .topbar .top-actions .h-btn,
+body[data-theme="dark"] .topbar .icon-btn.menu-btn,
+body[data-theme="dark"] .topbar #btnMore.icon-btn,
+body[data-theme="dark"] .topbar .top-actions .h-btn{
+  color:#FFFFFF!important;
+  background:linear-gradient(180deg,#15805E 0%,#0F5C43 100%)!important;
+  border:1px solid rgba(255,243,204,.62)!important;
+  box-shadow:0 2px 5px -2px rgba(48,32,0,.6), inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+.topbar .icon-btn.menu-btn:hover,
+.topbar #btnMore.icon-btn:hover,
+.topbar .top-actions .h-btn:hover,
+body[data-theme] .topbar .icon-btn.menu-btn:hover,
+body[data-theme] .topbar #btnMore.icon-btn:hover,
+body[data-theme] .topbar .top-actions .h-btn:hover,
+body[data-theme="dark"] .topbar .icon-btn.menu-btn:hover,
+body[data-theme="dark"] .topbar #btnMore.icon-btn:hover,
+body[data-theme="dark"] .topbar .top-actions .h-btn:hover{
+  background:linear-gradient(180deg,#1B9670 0%,#127457 100%)!important;
+  border-color:#FFF3CC!important;color:#FFFFFF!important;
+}
+.topbar .icon-btn.menu-btn:active,
+.topbar #btnMore.icon-btn:active,
+.topbar .top-actions .h-btn:active,
+body[data-theme] .topbar .icon-btn.menu-btn:active,
+body[data-theme] .topbar #btnMore.icon-btn:active,
+body[data-theme] .topbar .top-actions .h-btn:active,
+body[data-theme="dark"] .topbar .icon-btn.menu-btn:active,
+body[data-theme="dark"] .topbar #btnMore.icon-btn:active,
+body[data-theme="dark"] .topbar .top-actions .h-btn:active{
+  background:linear-gradient(180deg,#0F5C43 0%,#0B4532 100%)!important;
+  border-color:#FFE9A8!important;color:#FFFFFF!important;
+}
+/* 🔍 · 👤+ 선 아이콘은 순백 (#btnMore ⋯ 점은 currentColor 로 이미 순백) */
+.topbar #btnTopSearch svg,
+.topbar #btnTopAddFr svg,
+body[data-theme] .topbar #btnTopSearch svg,
+body[data-theme] .topbar #btnTopAddFr svg{stroke:#FFFFFF!important}
+.topbar .top-actions .h-btn.dot::after{
+  background:linear-gradient(180deg,#FFF0BE,#F6C74E);box-shadow:0 0 0 2px #0F5C43;
+}
+
+/* ② 소리 줄 — 골드 바에 이어지는 골드 벨트(상단 바·탭과 한 덩어리) */
+.snd-bar,
+body[data-theme] .snd-bar,
+body[data-theme="meadow"] .snd-bar,
+body[data-theme="sky"] .snd-bar,
+body[data-theme="white"] .snd-bar,
+body[data-theme="bloom"] .snd-bar,
+body[data-theme="prairie"] .snd-bar,
+body[data-theme="vivid"] .snd-bar{
+  background:linear-gradient(180deg,#B58519 0%,#A67713 100%)!important;
+  border-bottom:1px solid rgba(255,238,184,.42)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body[data-theme="dark"] .snd-bar{
+  background:linear-gradient(180deg,#4B350D 0%,#3D2B09 100%)!important;
+  border-bottom-color:rgba(240,211,123,.4)!important;
+}
+.snd-pill,
+body[data-theme] .snd-pill,
+body[data-theme="dark"] .snd-pill{
+  background:rgba(255,249,232,.94)!important;border:1px solid rgba(112,78,10,.42)!important;
+  color:#3B2B03!important;box-shadow:0 1px 2px rgba(64,42,0,.22)!important;font-weight:700!important;
+}
+.snd-pill.on,
+body[data-theme] .snd-pill.on,
+body[data-theme="dark"] .snd-pill.on{
+  background:#0F5C43!important;border-color:rgba(255,243,204,.65)!important;
+  color:#FFFFFF!important;box-shadow:0 2px 6px -2px rgba(8,45,32,.55)!important;
+}
+.snd-r .ico-round,
+body[data-theme] .snd-r .ico-round,
+body[data-theme="dark"] .snd-r .ico-round{
+  background:rgba(255,249,232,.94)!important;border:1px solid rgba(112,78,10,.42)!important;
+  box-shadow:0 1px 2px rgba(64,42,0,.22)!important;
+}
+.snd-r .ico-round svg,
+body[data-theme] .snd-r .ico-round svg,
+body[data-theme="dark"] .snd-r .ico-round svg{stroke:#3B2B03!important}
+.snd-r .ico-round.now.on,
+body[data-theme] .snd-r .ico-round.now.on,
+body[data-theme="dark"] .snd-r .ico-round.now.on{
+  background:linear-gradient(160deg,#14A87B,#0A5740)!important;border-color:#0A5740!important;
+  box-shadow:0 4px 10px -6px rgba(10,87,64,.7)!important;
+}
+.snd-r .ico-round.now.on svg,
+body[data-theme] .snd-r .ico-round.now.on svg,
+body[data-theme="dark"] .snd-r .ico-round.now.on svg{stroke:#FFFFFF!important}
+
+/* ③ 모드 탭 — 골드 위 클린 알약 (각진 박스 테두리 0) */
+.mode-tabs,
+body[data-theme] .mode-tabs,
+body[data-theme="meadow"] .mode-tabs,
+body[data-theme="sky"] .mode-tabs,
+body[data-theme="white"] .mode-tabs,
+body[data-theme="bloom"] .mode-tabs,
+body[data-theme="prairie"] .mode-tabs,
+body[data-theme="vivid"] .mode-tabs{
+  background:linear-gradient(180deg,#D9AF42 0%,#C79928 100%)!important;
+  border-bottom:1px solid rgba(255,240,196,.85)!important;
+  box-shadow:inset 0 1px 0 rgba(255,248,220,.4), 0 4px 12px -8px rgba(74,48,0,.6)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding-top:5px!important;padding-bottom:6px!important;gap:4px!important;
+}
+body[data-theme="dark"] .mode-tabs{
+  background:linear-gradient(180deg,#523A0E 0%,#3F2C09 100%)!important;
+  border-bottom-color:rgba(240,211,123,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,231,160,.16), 0 4px 12px -8px rgba(0,0,0,.7)!important;
+}
+.mode-tabs button,
+body[data-theme] .mode-tabs button,
+body[data-theme="dark"] .mode-tabs button{
+  height:36px!important;
+  background:#FFF9E8!important;
+  color:#3B2B03!important;
+  border:0!important;
+  border-radius:999px!important;
+  box-shadow:0 1px 2px rgba(64,42,0,.18)!important;
+  font-weight:800!important;
+}
+body[data-theme] .mode-tabs button:hover,
+body[data-theme="dark"] .mode-tabs button:hover{background:#FFFDF4!important;color:#2A1E02!important}
+.mode-tabs button.on,
+body[data-theme] .mode-tabs button.on,
+body[data-theme="dark"] .mode-tabs button.on{
+  background:#0F5C43!important;color:#FFFFFF!important;border:0!important;
+  box-shadow:0 3px 10px -4px rgba(10,55,40,.6)!important;font-weight:800!important;
+}
+
+/* ④ AI 답변 말풍선 — 카톡 말풍선 모양 그대로, 색만 라노 민트 에메랄드 (테두리 없음) */
+.msg:not(.me) .bubble,
+.msg.ai .bubble,
+body[data-theme] .msg:not(.me) .bubble,
+body[data-theme] .msg.ai .bubble,
+body[data-theme="prairie"] .msg:not(.me) .bubble,
+body[data-theme="vivid"] .msg:not(.me) .bubble,
+body[data-theme="meadow"] .msg:not(.me) .bubble,
+body[data-theme="sky"] .msg:not(.me) .bubble,
+body[data-theme="white"] .msg:not(.me) .bubble,
+body[data-theme="bloom"] .msg:not(.me) .bubble{
+  background:#E7F7EF!important;
+  color:#0A4D36!important;
+  border:0!important;
+  border-radius:4px 16px 16px 16px!important;
+  box-shadow:0 2px 8px -2px rgba(15,107,79,.14)!important;
+  font-weight:600!important;
+}
+.msg:not(.me) .bubble b,
+.msg:not(.me) .bubble strong,
+body[data-theme] .msg:not(.me) .bubble b,
+body[data-theme] .msg:not(.me) .bubble strong{color:#0A593F!important;font-weight:800!important}
+.msg:not(.me) .bubble a,
+body[data-theme] .msg:not(.me) .bubble a{color:#0A593F!important;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.msg:not(.me) .bubble code,
+body[data-theme] .msg:not(.me) .bubble code{background:#D3EFE1!important;border:1px solid #A9DDC5!important;color:#0A4D36!important}
+.msg:not(.me) .bubble.typing i{background:#6DBFA0!important}
+.msg:not(.me) .bubble.wide,
+body[data-theme] .msg:not(.me) .bubble.wide{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+/* 다크 모드 AI 답변 — 어두운 에메랄드 톤, 테두리 없음 */
+body[data-theme="dark"] .msg:not(.me) .bubble,
+body[data-theme="dark"] .msg.ai .bubble{
+  background:#14352A!important;color:#F1F5F9!important;border:0!important;
+  box-shadow:0 2px 8px -2px rgba(0,0,0,.45)!important;
+}
+body[data-theme="dark"] .msg:not(.me) .bubble b,
+body[data-theme="dark"] .msg:not(.me) .bubble strong,
+body[data-theme="dark"] .msg:not(.me) .bubble a{color:#7CE8BE!important}
+body[data-theme="dark"] .msg:not(.me) .bubble code{background:#1D4A3B!important;border-color:#2A6B54!important;color:#E6F4EF!important}
+body[data-theme="dark"] .msg:not(.me) .bubble.typing i{background:#58B592!important}
+
+/* ⑤ 내 질문 말풍선 — 카카오톡 노란색(#FEE500) 유지 */
+.msg.me .bubble,
+body[data-theme] .msg.me .bubble,
+body[data-theme="prairie"] .msg.me .bubble,
+body[data-theme="dark"] .msg.me .bubble{
+  background:#FEE500!important;
+  color:#191919!important;
+  border:0!important;
+  border-radius:16px 4px 16px 16px!important;
+  box-shadow:0 1px 2px rgba(30,55,80,.16)!important;
+  font-weight:700!important;
+}
+.msg.me .bubble b,
+body[data-theme] .msg.me .bubble b{color:#191919!important}
