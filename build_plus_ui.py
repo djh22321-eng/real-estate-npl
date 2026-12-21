@@ -208,12 +208,12 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <div class="ao-panel">
         <div class="ao-ph">
           <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
-          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-42.6%</span> · <span id="hubBest">+231.4%</span> 보기 →</a>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-42.4%</span> · <span id="hubBest">+231.4%</span> 보기 →</a>
         </div>
         <div class="ao-plist">
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 파주시 조리읍 봉일천리 269 파주푸르지오 108동 103호</b><small>2026-1200-070939 · 1/6 7회차 · 최저 2억 6,250만 (-34%)</small></div><em>예상 +61.4%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 미추홀구 숭의동 해담아트빌 6층 603호</b><small>2025타경511994 · 1/5 3차 · 최저 9,506만 (-37%)</small></div><em>예상 +63.1%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>인천 계양구 계산동 칠칠연립 가동 1층 106호</b><small>2025타경510630 · 1/5 3차 · 최저 5,390만 (-46%)</small></div><em>예상 +86.0%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 화성시 장안면 어은리 802-23 스카이빌 디동 4층 401호</b><small>2025타경56411 · 1/18 3차 · 최저 8,281만 (-54%)</small></div><em>예상 +156.8%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 화성시 남양읍 남양리 1009-1 1동 2층 1201호</b><small>2025타경1393 · 1/8 4차 · 최저 7,477만 (-38%)</small></div><em>예상 +58.5%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 고양시 일산서구 덕이동 어반캐슬 103동 지1층 비02호</b><small>2026타경1996 · 12/23 4차 · 최저 6,929만 (-37%)</small></div><em>예상 +52.0%</em></a>
         </div>
       </div>
 
