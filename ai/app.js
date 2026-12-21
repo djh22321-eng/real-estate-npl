@@ -455,7 +455,7 @@
       '<div class="lk-searchcard">' +
         '<form class="lk-field" id="lkSearchForm" autocomplete="off">' +
           '<svg class="mg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>' +
-          '<input id="lkSearchInput" type="search" enterkeyhint="search" data-tio-label="🔍 검색" placeholder="' + esc(t1('웹 · 이미지 · 맛집 · 시세 · 최저가 검색')) + '" aria-label="' + esc(t1('AI 통합 검색')) + '">' +
+          '<input id="lkSearchInput" type="search" enterkeyhint="search" data-tio-label="🔍 검색" placeholder="" aria-label="' + esc(t1('AI 통합 검색')) + '">' +
           '<button type="button" class="lk-mic" id="lkSearchMic" aria-label="' + esc(t1('음성으로 말하기')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v4"/></svg></button>' +
         '</form>' +
         '<div class="lk-grid4">' + tiles + '</div>' +
@@ -3499,7 +3499,7 @@
 
     var UI_STRINGS = {
       ko: {
-        modes: ['🤖 AI 비서', '💬 SNS 톡', '📹 화상·전화'],
+        modes: ['AI 비서', '💬 SNS 톡', '📹 화상·전화'],
         topCall: '📹 통화', topInstall: '📲 설치', online: '24시간 온라인',
         theme: '🎨 바탕색', newChat: '＋ 새 대화', cust: '🎛️ 툴 맞춤',
         pass: '라노 패스 · 친구초대', b2b: '단체·기업 전용 AI 분양', jobs: 'AI 일자리·채용 허브',
@@ -3530,7 +3530,7 @@
         }
       },
       en: {
-        modes: ['🤖 AI Assistant', '💬 SNS Talk', '📹 Video · Call'],
+        modes: ['AI Assistant', '💬 SNS Talk', '📹 Video · Call'],
         topCall: '📹 Call', topInstall: '📲 Install', online: '24/7 Online',
         theme: '🎨 Theme', newChat: '＋ New Chat', cust: '🎛️ Tools',
         pass: 'LLANO Pass · Invite', b2b: 'Team & Business AI', jobs: 'AI Jobs & Hiring Hub',
@@ -3561,7 +3561,7 @@
         }
       },
       ja: {
-        modes: ['🤖 AIアシスタント', '💬 SNSトーク', '📹 ビデオ・通話'],
+        modes: ['AIアシスタント', '💬 SNSトーク', '📹 ビデオ・通話'],
         topCall: '📹 通話', topInstall: '📲 インストール', online: '24時間オンライン',
         theme: '🎨 テーマ', newChat: '＋ 新しい会話', cust: '🎛️ ツール設定',
         pass: 'LLANOパス · 友達招待', b2b: '企業・団体専用AI導入', jobs: 'AI求人・雇用ハブ',
@@ -3592,7 +3592,7 @@
         }
       },
       zh: {
-        modes: ['🤖 AI 助手', '💬 SNS 聊天', '📹 视频·通话'],
+        modes: ['AI 助手', '💬 SNS 聊天', '📹 视频·通话'],
         topCall: '📹 通话', topInstall: '📲 安装', online: '24小时在线',
         theme: '🎨 主题', newChat: '＋ 新对话', cust: '🎛️ 自定义工具',
         pass: 'LLANO通行证 · 邀请好友', b2b: '企业与团队定制AI', jobs: 'AI就职与招聘中心',
@@ -4567,8 +4567,8 @@
             '<button type="button" class="ava-pick-btn" id="frEditAvaBtn">📷 ' + esc(t1('얼굴 사진 넣기')) + '</button>' +
             '<button type="button" class="ava-pick-del" id="frEditAvaDel" hidden>' + esc(t1('사진 지우기')) + '</button>' +
           '</div>' +
-          '<label class="fld"><span>' + esc(t1('친구 이름')) + '</span><input id="frEditName" placeholder="' + esc(t1('친구 이름')) + '" maxlength="20" autocomplete="off"></label>' +
-          '<label class="fld"><span>' + esc(t1('친구 전화번호')) + '</span><input id="frEditPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16" autocomplete="off"></label>' +
+          '<label class="fld"><span>' + esc(t1('친구 이름')) + '</span><input id="frEditName" placeholder="" maxlength="20" autocomplete="off"></label>' +
+          '<label class="fld"><span>' + esc(t1('친구 전화번호')) + '</span><input id="frEditPhone" inputmode="numeric" placeholder="" maxlength="16" autocomplete="off"></label>' +
           '<div class="fe-btns">' +
             '<button type="button" class="fe-save" id="frEditSave">💾 ' + esc(t1('저장')) + '</button>' +
             '<button type="button" class="fe-cancel" id="frEditCancel">' + esc(t1('취소')) + '</button>' +
@@ -5381,7 +5381,7 @@
           '<div class="dp-head"><b id="dpTitle">☎ ' + esc(t1('번호 직접 걸기')) + '</b>' +
             '<button type="button" class="dp-x" id="dpClose" aria-label="' + esc(t1('닫기')) + '">✕</button></div>' +
           '<p class="dp-sub">' + esc(t1('번호를 누르고 아래 초록 버튼을 누르면 바로 전화가 걸립니다')) + '</p>' +
-          '<div class="dp-show"><input id="dpInput" type="tel" inputmode="tel" autocomplete="off" maxlength="22" data-tio-label="☎ 번호 입력" placeholder="' + esc(t1('번호를 누르세요')) + '" aria-label="' + esc(t1('전화번호')) + '"><button type="button" class="dp-bk" id="dpBack" aria-label="' + esc(t1('한 자리 지우기')) + '">⌫</button></div>' +
+          '<div class="dp-show"><input id="dpInput" type="tel" inputmode="tel" autocomplete="off" maxlength="22" data-tio-label="☎ 번호 입력" placeholder="" aria-label="' + esc(t1('전화번호')) + '"><button type="button" class="dp-bk" id="dpBack" aria-label="' + esc(t1('한 자리 지우기')) + '">⌫</button></div>' +
           '<div class="dp-grid" id="dpGrid">' + dpKeysHtml() + '</div>' +
           '<a class="dp-call off" id="dpCall" href="tel:" role="button" aria-disabled="true"><span aria-hidden="true">📞</span><b>' + esc(t1('전화 걸기')) + '</b></a>' +
           '<div class="dp-foot"><button type="button" id="dpClear">' + esc(t1('전체 지우기')) + '</button>' +
@@ -5841,7 +5841,7 @@
             '<button type="button" class="cp2-tab" data-tab="room">👥 ' + esc(t1('모임방')) + '</button>' +
           '</div>' +
           '<div class="cp2-search" id="cp2SearchWrap" hidden data-tapopen="off"><span aria-hidden="true">🔍</span>' +
-            '<input id="cp2Q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(t1('이름 또는 번호')) + '" aria-label="' + esc(t1('이름 또는 번호로 찾기')) + '">' +
+            '<input id="cp2Q" type="search" autocomplete="off" enterkeyhint="search" placeholder="" aria-label="' + esc(t1('이름 또는 번호로 찾기')) + '">' +
             '<button type="button" class="cp2-clr" id="cp2Clr" aria-label="' + esc(t1('지우기')) + '" hidden>✕</button></div>' +
           '<div class="cp2-body" id="cp2Body"></div>' +
           '<div class="cp2-choose" id="cp2Choose" hidden>' +
@@ -6188,7 +6188,7 @@
         var html = '';
         html += '<button type="button" class="cp2-addroom" id="cp2AddRoom">＋ ' + esc(t1('모임방 추가')) + '</button>';
         html += '<div class="cp2-newrow" id="cp2NewRow" hidden>' +
-          '<input id="cp2NewName" type="text" maxlength="24" autocomplete="off" placeholder="' + esc(t1('모임방 이름 (예: 우리 가족 회의)')) + '" aria-label="' + esc(t1('모임방 이름')) + '">' +
+          '<input id="cp2NewName" type="text" maxlength="24" autocomplete="off" placeholder="" aria-label="' + esc(t1('모임방 이름')) + '">' +
           '<button type="button" class="n-ok" id="cp2NewOk">' + esc(t1('만들기')) + '</button>' +
           '<button type="button" class="n-no" id="cp2NewNo" aria-label="' + esc(t1('취소')) + '">✕</button>' +
           '</div>';
@@ -9536,7 +9536,7 @@
           '<p class="sheet-sub">' + esc(t1('친구를 누르면 바로 초대됩니다. 회원은 앱 벨 + 초대 톡, 번호만 있는 친구는 문자로 초대합니다.')) + '</p>' +
           '<button type="button" class="ci-link" id="ciCopyLink">🔗 ' + esc(t1('참가 링크 1탭 복사')) + '</button>' +
           '<div class="ci-url" id="ciUrl"></div>' +
-          '<label class="fld"><span>🔍 ' + esc(t1('친구 · 전화번호 찾기')) + '</span><input id="ciSearch" type="search" autocomplete="off" placeholder="' + esc(t1('이름 또는 전화번호')) + '"></label>' +
+          '<label class="fld"><span>🔍 ' + esc(t1('친구 · 전화번호 찾기')) + '</span><input id="ciSearch" type="search" autocomplete="off" placeholder=""></label>' +
           '<div class="ci-list" id="ciList"></div>' +
           '<div class="sheet-btns"><button type="button" class="ghost" id="ciClose">' + esc(t1('닫기')) + '</button></div>' +
           '</div>';
@@ -9908,7 +9908,7 @@
           : (INTERP.recOn ? t1('🎙️ 듣는 중…') : (INTERP.on ? t1('● 자동 인식 대기') : t1('● 꺼짐')));
       }
       var ph = INTERP.live ? t1('말하거나 입력하면 자동으로 번역됩니다') : t1('상대방이 연결되면 통역이 시작됩니다');
-      if ($('#interpInput')) $('#interpInput').placeholder = ph;
+      if ($('#interpInput')) $('#interpInput').placeholder = '';
       if ($('#ioTitle')) $('#ioTitle').textContent = t1('자동 언어 감지 · 원문 + 번역');
       var em = $('#ioEmpty');
       if (em) em.textContent = INTERP.live ? t1('통역 자막이 여기에 표시됩니다') : t1('상대방이 연결되면 통역이 시작됩니다');
@@ -11322,7 +11322,7 @@
       var v = String(rawValue(el) == null ? '' : rawValue(el));
       if (t.ph.value !== v) t.ph.value = v;
       var lab = labelOf(el);
-      if (lab && t.ph.getAttribute('placeholder') !== lab) t.ph.setAttribute('placeholder', lab);
+      if (t.ph.getAttribute('placeholder')) t.ph.setAttribute('placeholder', '');
     } catch (e) { }
   }
   function hookValue(el) {
@@ -11388,7 +11388,7 @@
     ph.setAttribute('data-tio-ph', '1');
     if (el.id) ph.setAttribute('data-tio-for', el.id);
     var lab = labelOf(el);
-    if (lab) ph.setAttribute('placeholder', lab);
+    ph.setAttribute('placeholder', '');   /* 2026-12-22 — 입력칸 안내문구 0건: 눌렀을 때 열리는 자리에도 글씨를 두지 않습니다 */
     var al = el.getAttribute('aria-label') || lab;
     if (al) ph.setAttribute('aria-label', al);
     try { el.parentNode.insertBefore(ph, el.nextSibling); } catch (eIns) { return false; }

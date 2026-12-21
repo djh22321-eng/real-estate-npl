@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-21 (v184-skyglass)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-22 (v185-yellowbar)
+   · 2026-12-22 (v185-yellowbar) — 💛🎨 상단 메뉴 위 바 = '+ 새 대화' 카톡 옐로우(#FEE500) · 탭은 클린 알약(선택 딥 에메랄드·비선택 순백) · 'AI 비서' 탭·테마 시트·지갑 아이콘 = 라노 공식 마스코트 · 모든 입력창·검색창 placeholder 0건(접힌 입력칸 twin 포함) · 민트 AI 답변·노란 내 질문 유지
    · 2026-12-21 (v184-skyglass) — 🩵🎨 상단 메뉴 위 바 = 에어리 스카이 글래스(상단바·소리줄·모드탭 한 덩어리, 탭은 클린 알약 — 선택 딥 에메랄드+순백, 비선택 순백·테두리 0) · AI 답변 말풍선 = 라노 민트 에메랄드(테두리 0, 카톡 말풍선 형태 유지) · 내 질문 노란색 유지 · 다크는 다크 상단바+형광 에메랄드 선택 탭 유지
    · 2026-12-21 (v182-mascot) — 🌿 라노 공식 마스코트 적용: 첫 화면 인사 옆 마스코트(눈 깜빡임 투명 WebP·숨쉬기·첫 등장/클릭 통통 바운스) + 말풍선 AI 비서 아바타 마스코트 교체
    · 2026-12-20 (v180-lock) — 🔒 유료 OpenAI 잠금 대응: 이미지·음성 요청에 uid, 음성 SDP 중계에 uid 를 함께 보냅니다
@@ -29,13 +30,13 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v184-skyglass';
+const VERSION = 'llano-ai-v185-yellowbar';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261221skyglass',
-  '/ai/app.js?v=20261221mascot',
+  '/ai/app.css?v=20261222yellow',
+  '/ai/app.js?v=20261222yellow',
   '/ai/mascot/llano_mascot.webp',
   '/ai/mascot/llano_mascot.png',
   '/ai/i18n27.js?v=20261218o',
@@ -46,9 +47,9 @@ const CORE = [
   '/ai/vendor/leaflet.js?v=1',
   '/ai/vendor/leaflet.css?v=1',
   '/ai/music.css?v=4',
-  '/ai/music.js?v=7',
+  '/ai/music.js?v=8',
   '/ai/i18n27_music.js?v=3',
-  '/ai/build-sim.js?v=5',
+  '/ai/build-sim.js?v=6',
   '/ai/manifest.webmanifest',
   '/ai/icon-mobius-white.png',
   '/ai/icon-mobius-white-192.png',

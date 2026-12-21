@@ -33,7 +33,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261221skyglass">
+<link rel="stylesheet" href="/ai/app.css?v=20261222yellow">
 <!-- 🌿 라노 공식 마스코트 (눈 깜빡임 투명 WebP · 숨쉬기 · 통통 바운스) -->
 <link rel="preload" as="image" href="/ai/mascot/llano_mascot.webp" type="image/webp">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
@@ -82,7 +82,7 @@
     <!-- 툴 · 기능 검색 -->
     <div class="rail-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>
-      <input id="railSearch" type="search" autocomplete="off" enterkeyhint="search" data-tio-label="🔍 툴 · 기능 검색" placeholder="툴 · 기능 검색 — 사주, 화상, 시세 …" aria-label="툴 · 기능 검색">
+      <input id="railSearch" type="search" autocomplete="off" enterkeyhint="search" data-tio-label="🔍 툴 · 기능 검색" placeholder="" aria-label="툴 · 기능 검색">
     </div>
 
     <div class="rail-sec">
@@ -249,7 +249,7 @@
 
     <!-- ────────── 🔄 창 변환 탭 (AI 비서 ↔ SNS 톡 ↔ 화상·전화) ────────── -->
     <nav class="mode-tabs" id="modeTabs" aria-label="화면 전환">
-      <button type="button" data-mode="ai" class="on">🤖 AI 비서</button>
+      <button type="button" data-mode="ai" class="on"><img class="mt-mascot" src="/ai/mascot/llano_mascot.webp" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src='/ai/mascot/llano_mascot.png'"> AI 비서</button>
       <button type="button" data-mode="sns">💬 SNS 톡</button>
       <button type="button" data-mode="call">📹 화상·전화</button>
     </nav>
@@ -267,7 +267,7 @@
       <!-- 2026-12-18 카톡 벤치마킹 — 상단 검색 (친구 · 대화방 · 통화기록) -->
       <div class="sns-searchbar" id="snsSearchBar">
         <svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>
-        <input id="snsTopSearch" type="search" autocomplete="off" enterkeyhint="search" data-tio-label="🔍 검색" placeholder="친구 · 대화방 · 통화기록 검색" aria-label="친구 · 대화방 · 통화기록 검색">
+        <input id="snsTopSearch" type="search" autocomplete="off" enterkeyhint="search" data-tio-label="🔍 검색" placeholder="" aria-label="친구 · 대화방 · 통화기록 검색">
         <button type="button" class="sns-search-mic" id="snsTopMic" aria-label="검색어 지우기" title="검색어 지우기">✕</button>
       </div>
 
@@ -299,7 +299,7 @@
       <div class="sns-pane" id="snsPaneFriends">
         <div class="sns-fsearch" hidden data-tapopen="off">
           <input id="snsFriendSearch" type="search" autocomplete="off" enterkeyhint="search"
-                 placeholder="🔍 이름 · 전화번호로 찾기" data-ph-short="🔍 이름·번호로 찾기" aria-label="이름 · 전화번호로 찾기">
+                 placeholder="" aria-label="이름 · 전화번호로 찾기">
         </div>
         <!-- 2026-12-16 — ☑️ 길게 누르기 선택 모드 바 (전체 선택 · N명 선택 · 🗑️ 선택 삭제(N) · 취소) -->
         <div class="fl-selbar" id="flSelBar" hidden>
@@ -390,7 +390,7 @@
         <form class="sns-form" id="snsForm" autocomplete="off">
           <input type="file" id="snsFile" hidden multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.hwp,.txt,.zip">
           <button type="button" class="sns-plus" id="snsPlus" aria-label="더 보내기 (사진·파일 · 위성 뷰 카드)">＋</button>
-          <input id="snsInput" data-tio-label="💬 채팅 입력" placeholder="친구에게 SNS 메시지 보내기..." maxlength="300">
+          <input id="snsInput" data-tio-label="💬 채팅 입력" placeholder="" maxlength="300">
           <button type="button" class="sns-mic" id="snsMic" aria-label="음성으로 입력">🎙️</button>
           <button type="submit" id="snsSend">전송</button>
         </form>
@@ -516,7 +516,7 @@
         <!-- 💬 2026-12-18 — 통화 중 입력창은 기본으로 숨김(접힘). 통화 컨트롤의 [💬 채팅]을 눌렀을 때만 올라와 영상 화면을 가리지 않습니다 -->
         <div class="call-chat" id="callChatBar" hidden data-tapopen="off">
           <form class="interp-form call-chat-form" id="interpForm" autocomplete="off">
-            <input id="interpInput" maxlength="200" placeholder="말하거나 입력하면 자동으로 번역됩니다" aria-label="통화 중 채팅·번역 입력">
+            <input id="interpInput" maxlength="200" placeholder="" aria-label="통화 중 채팅·번역 입력">
             <button type="submit" id="interpSend" aria-label="보내기">↑</button>
           </form>
           <button type="button" class="call-chat-x" id="btnCallChatClose" aria-label="채팅 닫기" title="채팅 닫기">✕</button>
@@ -559,7 +559,7 @@
       <button type="button" data-cs="bug" data-q="기타 오류를 신고합니다">🐞 기타 오류 신고</button>
     </div>
     <form class="cs-form" id="csForm" autocomplete="off">
-      <textarea id="csInput" rows="3" maxlength="800" placeholder="증상을 적어 주세요 (예: 카메라가 검게 나와요)"></textarea>
+      <textarea id="csInput" rows="3" maxlength="800" placeholder=""></textarea>
       <div class="cs-btns">
         <button type="button" class="ghost" id="csClose">닫기</button>
         <button type="submit" class="primary" id="csSend">보내기</button>
@@ -583,12 +583,12 @@
         <button type="button" class="ava-pick-del" id="profAvaDel" hidden>사진 지우기</button>
       </div>
     </div>
-    <label class="fld"><span>이름(호칭)</span><input id="profNick" maxlength="12" placeholder="Alex" autocomplete="name"></label>
+    <label class="fld"><span>이름(호칭)</span><input id="profNick" maxlength="12" placeholder="" autocomplete="name"></label>
     <details class="fld-more">
       <summary>사주·운세까지 바로 보려면 (선택)</summary>
       <div class="fld-grid">
-        <label class="fld"><span>생년월일</span><input id="profDate" type="text" inputmode="numeric" maxlength="10" placeholder="19690723 (숫자 8자리)"></label>
-        <label class="fld"><span>태어난 시간</span><input id="profTime" type="text" inputmode="numeric" maxlength="5" placeholder="1430 (모르면 비움)"></label>
+        <label class="fld"><span>생년월일</span><input id="profDate" type="text" inputmode="numeric" maxlength="10" placeholder=""></label>
+        <label class="fld"><span>태어난 시간</span><input id="profTime" type="text" inputmode="numeric" maxlength="5" placeholder=""></label>
         <label class="fld"><span>양력/음력</span><select id="profCal"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
         <label class="fld"><span>성별</span><select id="profGender"><option value="남">남</option><option value="여">여</option></select></label>
       </div>
@@ -607,8 +607,8 @@
     <h2>사주 원국을 세울 정보</h2>
     <p class="sheet-sub">태어난 시간을 넣으면 시주(時柱)·자녀·말년운까지 정확해집니다.</p>
     <div class="fld-grid">
-      <label class="fld"><span>생년월일 (숫자만 입력)</span><input id="birthDate" type="text" inputmode="numeric" maxlength="10" placeholder="예: 19900101"></label>
-      <label class="fld"><span>태어난 시간 (모르면 비움)</span><input id="birthTime" type="text" inputmode="numeric" maxlength="5" placeholder="예: 0930"></label>
+      <label class="fld"><span>생년월일 (숫자만 입력)</span><input id="birthDate" type="text" inputmode="numeric" maxlength="10" placeholder=""></label>
+      <label class="fld"><span>태어난 시간 (모르면 비움)</span><input id="birthTime" type="text" inputmode="numeric" maxlength="5" placeholder=""></label>
       <label class="fld"><span>양력/음력</span><select id="birthCal"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
       <label class="fld"><span>성별</span><select id="birthGender"><option value="남">남</option><option value="여">여</option></select></label>
     </div>
@@ -631,7 +631,7 @@
     <p class="sheet-sub">"이거 기억해 둬"라고 하면 여기에 저장되고, 다음 대화부터 라노 AI가 기억합니다.</p>
     <div class="memo-list" id="memoList"></div>
     <div class="memo-add">
-      <input id="memoInput" placeholder="예: 우리 회사 이름은 라노그룹" maxlength="140">
+      <input id="memoInput" placeholder="" maxlength="140">
       <button class="primary sm" id="memoAdd">추가</button>
     </div>
     <div class="sheet-btns"><button class="ghost" id="memoClose">닫기</button></div>
@@ -643,7 +643,7 @@
   <div class="sheet-card">
     <h2>이미지 만들기</h2>
     <p class="sheet-sub">실사풍으로 만듭니다. 한글 글자는 그림에 정확히 들어가지 않을 수 있습니다.</p>
-    <label class="fld"><span>무엇을 그릴까요?</span><textarea id="imgPrompt" rows="3" placeholder="예: 가을 한옥 마당에 놓인 커피 브랜드 포스터, 따뜻한 조명, 여백 있는 구도"></textarea></label>
+    <label class="fld"><span>무엇을 그릴까요?</span><textarea id="imgPrompt" rows="3" placeholder=""></textarea></label>
     <div class="seg" id="imgSize">
       <button data-size="1024x1024" class="on">정사각</button>
       <button data-size="1024x1792">세로(포스터)</button>
@@ -818,7 +818,7 @@
       <button type="button" data-preset="biz">🏢 기업·단체용</button>
     </div>
     <div class="cust-search">
-      <input id="custSearch" type="search" data-tio-label="🔍 툴 검색" placeholder="🔍 원하는 툴·기능 이름 검색" autocomplete="off" aria-label="툴 검색">
+      <input id="custSearch" type="search" data-tio-label="🔍 툴 검색" placeholder="" autocomplete="off" aria-label="툴 검색">
     </div>
     <div class="cust-list" id="custList"></div>
     <div class="sheet-btns">
@@ -850,15 +850,15 @@
           <button type="button" class="ava-pick-del" id="snsMyAvaDel" hidden>사진 지우기</button>
         </div>
       </div>
-      <label class="fld"><span>내 이름</span><input id="snsMyName" placeholder="Alex Kim" maxlength="20"></label>
-      <label class="fld"><span>내 전화번호</span><input id="snsMyPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16"></label>
+      <label class="fld"><span>내 이름</span><input id="snsMyName" placeholder="" maxlength="20"></label>
+      <label class="fld"><span>내 전화번호</span><input id="snsMyPhone" inputmode="numeric" placeholder="" maxlength="16"></label>
       <div class="sns-ph-btns">
         <button type="button" class="primary" id="snsJoinBtn">📲 내 번호로 가입·저장</button>
         <button type="button" class="ghost" id="snsPhoneChgBtn">🔁 번호만 바꾸기</button>
       </div>
       <div class="sns-acct" id="snsAcctBox">아직 가입 전입니다. 이름과 번호를 넣고 [내 번호로 가입]을 눌러 주세요.</div>
       <label class="fld"><span>내 계정 코드 (다른 기기에서 복구)</span>
-        <input id="snsAcctCode" readonly placeholder="가입하면 LN-XXXX-XXXX 코드가 발급됩니다">
+        <input id="snsAcctCode" readonly placeholder="">
       </label>
       <div class="sns-ph-btns">
         <button type="button" class="ghost" id="snsCodeCopy">📋 코드 복사</button>
@@ -875,8 +875,8 @@
           <button type="button" class="ava-pick-del" id="snsFriendAvaDel" hidden>사진 지우기</button>
         </div>
       </div>
-      <label class="fld"><span>친구 이름</span><input id="snsFriendName" placeholder="친구 이름" maxlength="20"></label>
-      <label class="fld"><span>친구 전화번호</span><input id="snsFriendPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="16"></label>
+      <label class="fld"><span>친구 이름</span><input id="snsFriendName" placeholder="" maxlength="20"></label>
+      <label class="fld"><span>친구 전화번호</span><input id="snsFriendPhone" inputmode="numeric" placeholder="" maxlength="16"></label>
       <div class="sns-ph-btns">
         <button type="button" class="primary" id="snsFriendBtn">➕ 친구 추가 → 1:1 톡방 열기</button>
       </div>
@@ -912,9 +912,9 @@
     </div>
 
     <div class="arc-form">
-      <label class="fld"><span>이름</span><input id="arcName" placeholder="이름" maxlength="20"></label>
-      <label class="fld"><span>연락처 (전화·메일)</span><input id="arcContact" placeholder="010-0000-0000 또는 메일" maxlength="60"></label>
-      <label class="fld"><span>계정 ID / 계정 코드</span><input id="arcAcct" placeholder="LN-XXXX-XXXX (자동 채움)" maxlength="30"></label>
+      <label class="fld"><span>이름</span><input id="arcName" placeholder="" maxlength="20"></label>
+      <label class="fld"><span>연락처 (전화·메일)</span><input id="arcContact" placeholder="" maxlength="60"></label>
+      <label class="fld"><span>계정 ID / 계정 코드</span><input id="arcAcct" placeholder="" maxlength="30"></label>
       <label class="fld"><span>보관 기간</span>
         <select id="arcPlan">
           <option value="archive_990">🔒 영구 백업 패스 — 월 990원</option>
@@ -941,7 +941,7 @@
       <div class="call-ph" id="callPh"><span>📹</span><p>아래 [카메라·마이크 켜기]로 내 화면을 확인하거나 바로 회의실에 입장하세요</p></div>
     </div>
     <div class="call-room-box">
-      <label class="fld"><span>회의실 / SNS 대화방 이름</span><input id="callRoomName" placeholder="예: 라노-글로벌-회의실" maxlength="24"></label>
+      <label class="fld"><span>회의실 / SNS 대화방 이름</span><input id="callRoomName" placeholder="" maxlength="24"></label>
       <div class="call-btns">
         <button type="button" class="ghost sm" id="callCamBtn">🎥 카메라·마이크 테스트</button>
         <button type="button" class="primary sm" id="callCopyBtn">🔗 초대 링크 복사 (SNS·카톡 전송)</button>
@@ -997,7 +997,7 @@
     <div class="cr-one" id="crPlanBox">
       <b id="crPlanName">무료 회원</b>
       <span class="cr-one-free">오늘 무료</span>
-      <em><span data-no-i18n>🤖</span> AI <i id="crAiTx">0 / 10</i></em>
+      <em><img class="mt-mascot cr-mt" src="/ai/mascot/llano_mascot.webp" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src='/ai/mascot/llano_mascot.png'"> AI <i id="crAiTx">0 / 10</i></em>
       <em><span data-no-i18n>🏛️</span> 공공 <i id="crGovTx">0 / 3</i></em>
     </div>
 
@@ -1036,7 +1036,7 @@
       <summary>▾ 이용 안내 · 쿠폰 번호가 있으신가요?</summary>
       <!-- 2026-12-17 — 번호 입력은 처음 화면에서 감췄습니다. 쿠폰을 이미 받은 분만 여기서 넣습니다. -->
       <div class="cr-code-row">
-        <input id="crCode" placeholder="LO-XXXX-XXXX-XXXX" maxlength="32" autocomplete="off" inputmode="text" enterkeyhint="done">
+        <input id="crCode" placeholder="" maxlength="32" autocomplete="off" inputmode="text" enterkeyhint="done">
         <button type="button" class="primary" id="crRedeem">사용</button>
       </div>
       <p class="cr-id">내 지갑 ID <code id="crUid">—</code> <button type="button" id="crCopy">복사</button></p>
@@ -1079,7 +1079,7 @@
     <h2>🎨 바탕색 구역별 맞춤 설정</h2>
     <p class="sheet-sub">AI 비서 · 좌측 메뉴판 · SNS 톡 창 바탕색을 각각 따로 고를 수 있어요.</p>
     <div class="theme-targets" id="themeTargets" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">
-      <button type="button" class="sns-act on" data-target="ai" style="padding:8px 4px;font-weight:800">🤖 AI 비서</button>
+      <button type="button" class="sns-act on" data-target="ai" style="padding:8px 4px;font-weight:800"><img class="mt-mascot" src="/ai/mascot/llano_mascot.webp" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src='/ai/mascot/llano_mascot.png'"> AI 비서</button>
       <button type="button" class="sns-act" data-target="rail" style="padding:8px 4px;font-weight:800">📋 메뉴판</button>
       <button type="button" class="sns-act" data-target="sns" style="padding:8px 4px;font-weight:800">💬 SNS 톡</button>
     </div>
@@ -1126,16 +1126,16 @@
       <div style="padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1"><b>5️⃣ AI 실무 사관학교 &amp; 취업 매칭</b><br>LLANO AI 툴 활용법을 교육해 인증하고, 이 앱을 분양받은 전 세계 기업·단체에 바로 취업 연결</div>
     </div>
     <div id="jobPanelHire" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-      <input id="hireCompany" placeholder="기업/단체명 (예: (주)라노 / 강남 부동산)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
-      <input id="hireRole" placeholder="모집 직무 (예: AI 지점장 / 중개사 / 사주 상담사 / 홍보 파트너)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
-      <input id="hirePay" placeholder="급여·수수료 조건 (예: 월 300만+인센티브 / 건당 20%)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <input id="hireCompany" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
+      <input id="hireRole" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <input id="hirePay" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
       <button type="button" class="primary" id="hireSubmit" style="height:40px;border-radius:10px">📢 구인 공고 올리기</button>
       <div id="hireList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:12.5px"></div>
     </div>
     <div id="jobPanelSeek" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-      <input id="seekName" placeholder="이름 또는 닉네임" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
-      <input id="seekRole" placeholder="희망 직무 (예: 1인 AI 지점장 / 글로벌 마케터 / 상담사)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
-      <input id="seekBio" placeholder="가능 언어·경력 한줄 소개 (예: 한국어·일본어 가능, 영업 5년)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <input id="seekName" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
+      <input id="seekRole" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+      <input id="seekBio" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
       <button type="button" class="primary" id="seekSubmit" style="height:40px;border-radius:10px">🙋 구직·창업 인재 등록</button>
       <div id="seekList" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:12.5px"></div>
     </div>
@@ -1181,8 +1181,8 @@
       </div>
 
       <div style="display:flex;flex-direction:column;gap:6px">
-        <input id="b2bName" placeholder="단체/회사명 (예: (주)한국유통 / 강남총동문회)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
-        <input id="b2bContact" placeholder="담당자 연락처 (전화번호 또는 이메일)" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
+        <input id="b2bName" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #0f6b4f;font-weight:700">
+        <input id="b2bContact" placeholder="" style="padding:9px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:600">
       </div>
     </div>
 
@@ -1216,7 +1216,7 @@
       <div class="geo-chips" id="geoChips"></div>
     </div>
     <form class="geo-search" id="geoSearch" autocomplete="off">
-      <input id="geoQ" type="text" data-tio-label="🔍 장소·주소 검색" placeholder="장소 이름 · 주소 (예: 도쿄타워)" maxlength="60" autocomplete="off">
+      <input id="geoQ" type="text" data-tio-label="🔍 장소·주소 검색" placeholder="" maxlength="60" autocomplete="off">
       <button type="submit" id="geoGo">🔍 찾기</button>
     </form>
     <div class="geo-results" id="geoRes" hidden></div>
@@ -1240,7 +1240,7 @@
     <!-- 2026-12-16 대표님 지시 — 큰 화면 지도에서 주소를 바로 치면 우주에서 그 자리까지 줌인 -->
     <form class="geo-find" id="geoViewForm" autocomplete="off">
       <input id="geoViewQ" maxlength="90" data-tio-label="🔍 주소·장소 검색" aria-label="주소·장소 검색"
-             placeholder="주소·장소를 넣으면 위성으로 줌인 (예: 에펠탑)">
+             placeholder="">
       <button type="submit" aria-label="찾기">🔍</button>
     </form>
     <div class="geo-quick" id="geoViewChips"></div>
@@ -1263,9 +1263,9 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=4" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261221mascot" defer></script>
-<script src="/ai/music.js?v=7" defer></script>
-<script src="/ai/build-sim.js?v=5" defer></script>
+<script src="/ai/app.js?v=20261222yellow" defer></script>
+<script src="/ai/music.js?v=8" defer></script>
+<script src="/ai/build-sim.js?v=6" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══
      · 이 앱에는 관리자 모드 버튼도, 관리자 무제한 표시도, ?sso= 코드를 받아 세션을 여는 코드도 없습니다.
      · 예전 탭(브라우저 저장소)에 남아 있을 수 있는 관리자 세션 키와 주소창의 ?sso= 코드는 들어오는 즉시 지웁니다. -->

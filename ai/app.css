@@ -4789,3 +4789,100 @@ body[data-theme="dark"] .msg.me .bubble{
 }
 .msg.me .bubble b,
 body[data-theme] .msg.me .bubble b{color:#191919!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   💛 2026-12-22 (v185-yellowbar) — 「+ 새 대화」와 같은 카톡 옐로우(#FEE500) 상단 바
+   · 대표님 지시(#99183 · #99186 · 12-21 19:10): 상단 바를 '+ 새 대화' 버튼과 같은
+     노란색으로. .topbar + .snd-bar + .mode-tabs 가 한 덩어리 노란 벨트로 이어집니다.
+   · 탭: 선택 = 딥 에메랄드(#0F6B4F) + 순백, 비선택 = 순백 알약(#FFFFFF) + 다크 글씨 (border 0).
+   · 브랜드 락업은 밝은 바탕용(라이트) 그대로 두고, 노란 바탕에서 또렷하도록 살짝 진하게.
+   · ☰ · 🔍 · 👤+ · ⋯ = 흰 알약 + 딥 에메랄드 아이콘 (v184 스카이 글래스 스타일 유지).
+   · 다크 모드(body[data-theme="dark"])는 v184 다크 상단 바 그대로 유지합니다.
+   · AI 답변 말풍선(라노 민트 #E7F7EF) · 내 질문/입력 노란색(#FEE500) 색 구분 유지.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --lk-yb:#FEE500;
+  --lk-yb-ink:#14232E;
+  --lk-yb-sub:#3F3300;
+  --lk-yb-line:rgba(94,70,0,.16);
+}
+
+/* ① 상단 바 — 카톡 옐로우 #FEE500 (밝은 테마 전부 이 바가 이깁니다 · 다크는 제외) */
+.topbar,
+body[data-theme="prairie"] .topbar,
+body[data-theme="vivid"] .topbar,
+body[data-theme="meadow"] .topbar,
+body[data-theme="sky"] .topbar,
+body[data-theme="white"] .topbar,
+body[data-theme="bloom"] .topbar{
+  background:var(--lk-yb)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-bottom:1px solid var(--lk-yb-line)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40), 0 2px 8px -6px rgba(94,70,0,.45)!important;
+}
+.topbar .top-brand b,
+body[data-theme="prairie"] .topbar .top-brand b,
+body[data-theme="vivid"] .topbar .top-brand b,
+body[data-theme="meadow"] .topbar .top-brand b,
+body[data-theme="sky"] .topbar .top-brand b,
+body[data-theme="white"] .topbar .top-brand b,
+body[data-theme="bloom"] .topbar .top-brand b,
+.topbar .top-brand .top-name{color:var(--lk-yb-ink)!important;-webkit-text-fill-color:var(--lk-yb-ink)!important}
+.topbar .top-brand i,
+body[data-theme="prairie"] .topbar .top-brand i,
+body[data-theme="vivid"] .topbar .top-brand i{color:var(--lk-yb-sub)!important}
+/* 로고 락업 — 노란 바탕에서도 글씨가 또렷하도록 살짝 진하게 */
+.topbar .top-brand .tb-banner,
+body[data-theme="prairie"] .topbar .top-brand .tb-banner,
+body[data-theme="vivid"] .topbar .top-brand .tb-banner,
+body[data-theme="meadow"] .topbar .top-brand .tb-banner,
+body[data-theme="sky"] .topbar .top-brand .tb-banner,
+body[data-theme="white"] .topbar .top-brand .tb-banner,
+body[data-theme="bloom"] .topbar .top-brand .tb-banner{filter:brightness(.78) saturate(1.12) contrast(1.06)!important}
+/* 🇰🇷 태극기 — 노란 바탕 위 흰 링 + 따뜻한 그림자 */
+.topbar .top-brand .tb-flag,
+body[data-theme="prairie"] .topbar .top-brand .tb-flag,
+body[data-theme="vivid"] .topbar .top-brand .tb-flag,
+body[data-theme="meadow"] .topbar .top-brand .tb-flag,
+body[data-theme="sky"] .topbar .top-brand .tb-flag,
+body[data-theme="white"] .topbar .top-brand .tb-flag,
+body[data-theme="bloom"] .topbar .top-brand .tb-flag{
+  box-shadow:0 1px 3px rgba(94,70,0,.40), 0 0 0 1px rgba(255,255,255,.95)!important;
+}
+
+/* ② 소리 줄 — 상단 바와 모드 탭 사이를 잇는 노란 벨트 */
+.snd-bar,
+body[data-theme="prairie"] .snd-bar,
+body[data-theme="vivid"] .snd-bar,
+body[data-theme="meadow"] .snd-bar,
+body[data-theme="sky"] .snd-bar,
+body[data-theme="white"] .snd-bar,
+body[data-theme="bloom"] .snd-bar{
+  background:var(--lk-yb)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-bottom:1px solid rgba(94,70,0,.10)!important;
+}
+
+/* ③ 모드 탭 — 노란 벨트 위 클린 알약 (선택 딥 에메랄드·비선택 순백·border 0) */
+.mode-tabs,
+body[data-theme="prairie"] .mode-tabs,
+body[data-theme="vivid"] .mode-tabs,
+body[data-theme="meadow"] .mode-tabs,
+body[data-theme="sky"] .mode-tabs,
+body[data-theme="white"] .mode-tabs,
+body[data-theme="bloom"] .mode-tabs{
+  background:var(--lk-yb)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-bottom:1px solid var(--lk-yb-line)!important;
+  box-shadow:0 4px 12px -10px rgba(94,70,0,.50)!important;
+}
+.mode-tabs button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+
+/* ④ 라노 공식 마스코트 — 'AI 비서' 탭·테마 시트·지갑 아이콘 */
+.mt-mascot{display:inline-block;width:19px;height:19px;border-radius:50%;object-fit:contain;vertical-align:-4px;background:radial-gradient(circle at 50% 58%,#F4FCF8 0%,#DCF4E8 100%);pointer-events:none}
+.mode-tabs .mt-mascot{width:22px!important;height:22px!important;vertical-align:0!important;flex:0 0 auto!important;box-shadow:0 1px 2px rgba(8,50,35,.22)!important}
+.mode-tabs button.on .mt-mascot{background:rgba(255,255,255,.94)!important}
+.cr-one em .mt-mascot{width:15px;height:15px;vertical-align:0}

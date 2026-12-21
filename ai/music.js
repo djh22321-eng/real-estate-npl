@@ -818,8 +818,7 @@
       '<div class="sheet-card">' +
       '<div class="mplay-hd"><h3>🎵 ' + esc(t('LLANO One 스튜디오 음악')) + '</h3>' +
       '<button class="mplay-close" id="msClose" type="button" aria-label="' + esc(t('닫기')) + '">✕</button></div>' +
-      '<form class="yt-form" id="msYtForm" autocomplete="off"><input id="msYtQ" maxlength="80" data-tio-label="🔍 노래·가수 검색" placeholder="' +
-      esc(t('노래·가수 검색 (임영웅, 아이유 밤편지, YOASOBI)')) + '"><button type="submit">🔎</button></form>' +
+      '<form class="yt-form" id="msYtForm" autocomplete="off"><input id="msYtQ" maxlength="80" data-tio-label="🔍 노래·가수 검색" placeholder=""><button type="submit">🔎</button></form>' +
       '<div class="yt-res" id="msYtRes" hidden></div>' +
       '<div class="mplay-now" id="msNow"><b id="msNowTx">' + esc(t('지금 재생 중')) + '</b><span id="msNowSub"></span></div>' +
       '<div class="mp-tabs" id="msTabs" role="tablist" aria-label="' + esc(t('장르')) + '">' + tabs + '</div>' +

@@ -283,30 +283,30 @@ textarea.inp{min-height:64px;resize:vertical;line-height:1.5;font-weight:600}
 
       <div class="fld">
         <label><span data-i18n="fName">갑 상호 · 단체명</span> <em>*</em></label>
-        <input class="inp" id="gapName" maxlength="60" placeholder="예: (주)한국유통 / 강남총동문회" data-i18n-ph="fNamePh" autocomplete="organization">
+        <input class="inp" id="gapName" maxlength="60" placeholder="" data-i18n-ph="fNamePh" autocomplete="organization">
       </div>
       <div class="two">
         <div class="fld">
           <label data-i18n="fBizno">사업자등록번호</label>
-          <input class="inp" id="gapBizno" maxlength="20" placeholder="123-45-67890" inputmode="numeric" data-i18n-ph="fBiznoPh">
+          <input class="inp" id="gapBizno" maxlength="20" placeholder="" inputmode="numeric" data-i18n-ph="fBiznoPh">
         </div>
         <div class="fld">
           <label data-i18n="fCeo">대표자명</label>
-          <input class="inp" id="gapCeo" maxlength="30" placeholder="홍길동" autocomplete="name" data-i18n-ph="fCeoPh">
+          <input class="inp" id="gapCeo" maxlength="30" placeholder="" autocomplete="name" data-i18n-ph="fCeoPh">
         </div>
       </div>
       <div class="fld">
         <label data-i18n="fAddr">주소</label>
-        <input class="inp" id="gapAddr" maxlength="120" placeholder="서울시 강남구 테헤란로 1, 3층" data-i18n-ph="fAddrPh" autocomplete="street-address">
+        <input class="inp" id="gapAddr" maxlength="120" placeholder="" data-i18n-ph="fAddrPh" autocomplete="street-address">
       </div>
       <div class="two">
         <div class="fld">
           <label data-i18n="fTel">연락처(담당자)</label>
-          <input class="inp" id="gapTel" maxlength="30" placeholder="010-0000-0000" inputmode="tel" data-i18n-ph="fTelPh" autocomplete="tel">
+          <input class="inp" id="gapTel" maxlength="30" placeholder="" inputmode="tel" data-i18n-ph="fTelPh" autocomplete="tel">
         </div>
         <div class="fld">
           <label data-i18n="fMail">이메일</label>
-          <input class="inp" id="gapMail" maxlength="60" placeholder="ceo@company.com" inputmode="email" data-i18n-ph="fMailPh" autocomplete="email">
+          <input class="inp" id="gapMail" maxlength="60" placeholder="" inputmode="email" data-i18n-ph="fMailPh" autocomplete="email">
         </div>
       </div>
 
@@ -369,7 +369,7 @@ textarea.inp{min-height:64px;resize:vertical;line-height:1.5;font-weight:600}
     <div class="card">
       <h2><span class="n">5</span><span data-i18n="s5">특약사항</span></h2>
       <p class="sub" data-i18n="s5sub">없으면 비워 두세요. 비우면 '별도의 특약이 없다'로 자동 기재됩니다.</p>
-      <textarea class="inp" id="special" maxlength="600" placeholder="예: ① 갑의 내부 승인 절차에 따라 발효일을 2주 늦출 수 있다. ② 갑의 요청 시 1회에 한해 전용 앱 이름을 변경한다." data-i18n-ph="specialPh"></textarea>
+      <textarea class="inp" id="special" maxlength="600" placeholder="" data-i18n-ph="specialPh"></textarea>
       <div class="chips" id="specialChips"></div>
     </div>
 
@@ -1005,7 +1005,7 @@ I18N.ja = {
     });
     $$('[data-i18n-ph]').forEach(function (el) {
       var k = el.getAttribute('data-i18n-ph');
-      if (u[k] != null) el.setAttribute('placeholder', u[k]);
+      el.setAttribute('placeholder', '');   /* 2026-12-22 — 입력칸 안내문구 0건 */
     });
     $('#provLine').textContent = L().prov;
     $('#mobSub').textContent = u.mobSub;
