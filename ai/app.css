@@ -4886,3 +4886,223 @@ body[data-theme="bloom"] .mode-tabs{
 .mode-tabs .mt-mascot{width:22px!important;height:22px!important;vertical-align:0!important;flex:0 0 auto!important;box-shadow:0 1px 2px rgba(8,50,35,.22)!important}
 .mode-tabs button.on .mt-mascot{background:rgba(255,255,255,.94)!important}
 .cr-one em .mt-mascot{width:15px;height:15px;vertical-align:0}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ✨ 2026-12-22 (v186-modernglass) — 모던 화이트 유리 광택 상단 바 + 버튼
+   · 대표님 승인(#99508): 카톡·라인·위챗 기준의 오래 봐도 눈이 편안한 모던 화이트 유리 톤.
+   · 상단 바(.topbar) = linear-gradient(180deg, rgba(255,255,255,.96), rgba(245,247,249,.94))
+     + backdrop-filter blur(18px) + 상단 안쪽 하이라이트 + 부드러운 그림자, border 0.
+   · 소리 줄·모드 탭 = 같은 화이트 유리 벨트. 선택 탭 = 딥 에메랄드 입체 그라데이션
+     (linear-gradient(180deg,#148A66,#0C5E44) + 상단 하이라이트 + 그림자 + 흰 글씨),
+     비선택 탭 = 순백(#FFFFFF) + 부드러운 그림자, border 0.
+   · 아이콘 알약 버튼(☰·🔍·👤+·⋯·소리 알약·음악 원형) = 테두리 0 + 유리 광택 + 그림자.
+   · AI 답변 말풍선(#E7F7EF/#0A4D36) · 내 질문 말풍선(#FEE500/#191919) = border 0 + 광택.
+   · 로고 락업(.tb-banner / .brand-lockup) = brightness(.68) contrast(1.25) saturate(1.18)
+     로 흰 유리 위에서도 진하게 딱 박히게 (투명 배경 유지 — 검은 사각 배경 금지).
+   · 다크 모드(body[data-theme="dark"])는 v184 다크 상단 바·형광 에메랄드 탭 그대로 유지.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --lk-mg-top:linear-gradient(180deg, rgba(255,255,255,.96), rgba(245,247,249,.94));
+  --lk-mg-belt:linear-gradient(180deg, rgba(255,255,255,.92), rgba(244,246,248,.92));
+  --lk-mg-pill:linear-gradient(180deg,#FFFFFF 0%,#F1F4F6 100%);
+  --lk-mg-em:linear-gradient(180deg,#148A66,#0C5E44);
+  --lk-mg-ink:#14232E;
+  --lk-mg-sub:#4A6478;
+}
+
+/* ① 상단 바 — 모던 화이트 유리 (밝은 테마 6종 공통 · 다크 제외) */
+.topbar,
+body:not([data-theme="dark"]) .topbar{
+  background:var(--lk-mg-top)!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+  backdrop-filter:blur(18px)!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 6px 20px rgba(15,60,45,.07)!important;
+}
+/* 브랜드명(b)·부제(i) — 화이트 유리 위 차분한 딥 잉크 */
+.topbar .top-brand b,
+.topbar .top-brand .top-name,
+body:not([data-theme="dark"]) .topbar .top-brand b,
+body:not([data-theme="dark"]) .topbar .top-brand .top-name{
+  color:#14232E!important;-webkit-text-fill-color:#14232E!important;
+  background:none!important;text-shadow:none!important;
+}
+.topbar .top-brand i,
+body:not([data-theme="dark"]) .topbar .top-brand i{color:#4A6478!important}
+/* 로고 락업 — 흰 유리 위에서도 선명하고 묵직하게 딱 박히게 (투명 유지 · 배경 없음) */
+.topbar .top-brand .tb-banner,
+.topbar .brand-lockup img,
+.brand-lockup .tb-banner,
+body:not([data-theme="dark"]) .topbar .top-brand .tb-banner,
+body:not([data-theme="dark"]) .topbar .brand-lockup img,
+body:not([data-theme="dark"]) .brand-lockup .tb-banner{
+  filter:brightness(.68) contrast(1.25) saturate(1.18)!important;
+  background:transparent!important;
+}
+/* 🇰🇷 태극기 — 화이트 유리 위 흰 링 + 은은한 그림자 */
+.topbar .top-brand .tb-flag,
+body:not([data-theme="dark"]) .topbar .top-brand .tb-flag{
+  box-shadow:0 1px 3px rgba(15,60,45,.28), 0 0 0 1px rgba(255,255,255,.95)!important;
+}
+/* ☰ · 🔍 · 👤+ · ⋯ — 테두리 0, 흰 유리 알약 + 광택 + 부드러운 그림자 */
+.topbar .icon-btn.menu-btn,
+.topbar #btnMore.icon-btn,
+.topbar .top-actions .h-btn,
+body:not([data-theme="dark"]) .topbar .icon-btn.menu-btn,
+body:not([data-theme="dark"]) .topbar #btnMore.icon-btn,
+body:not([data-theme="dark"]) .topbar .top-actions .h-btn{
+  color:#0F6B4F!important;
+  background:var(--lk-mg-pill)!important;
+  border:0!important;
+  border-radius:12px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(15,60,45,.05), 0 2px 6px rgba(15,60,45,.12)!important;
+}
+.topbar .icon-btn.menu-btn:hover,
+.topbar #btnMore.icon-btn:hover,
+.topbar .top-actions .h-btn:hover,
+body:not([data-theme="dark"]) .topbar .icon-btn.menu-btn:hover,
+body:not([data-theme="dark"]) .topbar #btnMore.icon-btn:hover,
+body:not([data-theme="dark"]) .topbar .top-actions .h-btn:hover{
+  background:linear-gradient(180deg,#FFFFFF 0%,#F6F8F9 100%)!important;
+  border:0!important;color:#0B5C43!important;
+  box-shadow:inset 0 1px 0 #FFFFFF, 0 4px 10px rgba(15,60,45,.16)!important;
+}
+.topbar .icon-btn.menu-btn:active,
+.topbar #btnMore.icon-btn:active,
+.topbar .top-actions .h-btn:active,
+body:not([data-theme="dark"]) .topbar .icon-btn.menu-btn:active,
+body:not([data-theme="dark"]) .topbar #btnMore.icon-btn:active,
+body:not([data-theme="dark"]) .topbar .top-actions .h-btn:active{
+  background:linear-gradient(180deg,#EEF3F1 0%,#F7FBF9 100%)!important;
+  border:0!important;color:#0B5C43!important;
+  box-shadow:inset 0 1px 2px rgba(15,60,45,.12)!important;
+}
+.topbar #btnTopSearch svg,
+.topbar #btnTopAddFr svg,
+body:not([data-theme="dark"]) .topbar #btnTopSearch svg,
+body:not([data-theme="dark"]) .topbar #btnTopAddFr svg{stroke:#0F6B4F!important}
+.topbar .top-actions .h-btn.dot::after,
+body:not([data-theme="dark"]) .topbar .top-actions .h-btn.dot::after{
+  background:linear-gradient(180deg,#FFD86B,#F2B93B);box-shadow:0 0 0 2px rgba(255,255,255,.95);
+}
+
+/* ② 소리 줄 — 상단 바 → 모드 탭으로 이어지는 화이트 유리 벨트 (border 0) */
+.snd-bar,
+body:not([data-theme="dark"]) .snd-bar{
+  background:var(--lk-mg-belt)!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+  backdrop-filter:blur(18px)!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.90)!important;
+}
+.snd-pill,
+body:not([data-theme="dark"]) .snd-pill{
+  background:var(--lk-mg-pill)!important;
+  border:0!important;color:#24332E!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98), 0 2px 5px rgba(15,60,45,.12)!important;
+  font-weight:800!important;
+}
+.snd-pill.on,
+body:not([data-theme="dark"]) .snd-pill.on{
+  background:var(--lk-mg-em)!important;
+  border:0!important;color:#FFFFFF!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 4px 10px -3px rgba(12,94,68,.55)!important;
+}
+.snd-r .ico-round,
+.snd-r .ico-round.now,
+body:not([data-theme="dark"]) .snd-r .ico-round,
+body:not([data-theme="dark"]) .snd-r .ico-round.now{
+  background:var(--lk-mg-pill)!important;
+  border:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98), 0 2px 5px rgba(15,60,45,.12)!important;
+}
+.snd-r .ico-round svg,
+body:not([data-theme="dark"]) .snd-r .ico-round svg{stroke:#0F6B4F!important}
+.snd-r .ico-round.now.on,
+body:not([data-theme="dark"]) .snd-r .ico-round.now.on{
+  background:var(--lk-mg-em)!important;
+  border:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 4px 10px -3px rgba(12,94,68,.55)!important;
+}
+.snd-r .ico-round.now.on svg,
+body:not([data-theme="dark"]) .snd-r .ico-round.now.on svg{stroke:#FFFFFF!important}
+.snd-r #sndPushBtn,
+body:not([data-theme="dark"]) .snd-r #sndPushBtn{
+  background:var(--lk-mg-pill)!important;
+  border:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98), 0 2px 5px rgba(15,60,45,.12)!important;
+}
+
+/* ③ 모드 탭 — 화이트 유리 위 클린 알약 (border 0 · 광택 + 그림자로 구분) */
+.mode-tabs,
+body:not([data-theme="dark"]) .mode-tabs{
+  background:var(--lk-mg-belt)!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+  backdrop-filter:blur(18px)!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.90), 0 6px 20px rgba(15,60,45,.07)!important;
+  padding-top:5px!important;padding-bottom:6px!important;gap:4px!important;
+}
+.mode-tabs button,
+body:not([data-theme="dark"]) .mode-tabs button{
+  height:36px!important;
+  background:#FFFFFF!important;
+  color:#24332E!important;
+  border:0!important;border-bottom:0!important;
+  border-radius:999px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98), 0 2px 6px rgba(15,60,45,.11)!important;
+  font-weight:800!important;
+}
+.mode-tabs button:hover,
+body:not([data-theme="dark"]) .mode-tabs button:hover{
+  background:#F7FAF9!important;color:#14232E!important;
+}
+.mode-tabs button.on,
+body:not([data-theme="dark"]) .mode-tabs button.on{
+  background:var(--lk-mg-em)!important;
+  color:#FFFFFF!important;
+  border:0!important;border-bottom:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30), 0 4px 12px -3px rgba(12,94,68,.55)!important;
+  font-weight:800!important;
+}
+.mode-tabs button.on:hover,
+body:not([data-theme="dark"]) .mode-tabs button.on:hover{
+  background:var(--lk-mg-em)!important;color:#FFFFFF!important;
+}
+.mode-tabs button.on .mt-mascot,
+body:not([data-theme="dark"]) .mode-tabs button.on .mt-mascot{
+  background:rgba(255,255,255,.94)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 3px rgba(6,48,33,.30)!important;
+}
+
+/* ④ AI 답변 말풍선 — 라노 민트(#E7F7EF/#0A4D36) · border 0 + 유리 광택 */
+.msg:not(.me) .bubble,
+.msg.ai .bubble,
+body:not([data-theme="dark"]) .msg:not(.me) .bubble,
+body:not([data-theme="dark"]) .msg.ai .bubble{
+  background:#E7F7EF!important;
+  color:#0A4D36!important;
+  border:0!important;
+  border-radius:4px 16px 16px 16px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 4px 12px -4px rgba(15,107,79,.20)!important;
+  font-weight:600!important;
+}
+body:not([data-theme="dark"]) .msg:not(.me) .bubble.wide,
+body:not([data-theme="dark"]) .msg.ai .bubble.wide{
+  background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;
+}
+
+/* ⑤ 내 질문 말풍선 — 카카오톡 노란색(#FEE500/#191919) 유지 · border 0 + 유리 광택 */
+.msg.me .bubble,
+body:not([data-theme="dark"]) .msg.me .bubble{
+  background:#FEE500!important;
+  color:#191919!important;
+  border:0!important;
+  border-radius:16px 4px 16px 16px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 3px 10px -3px rgba(120,95,0,.22)!important;
+  font-weight:700!important;
+}
