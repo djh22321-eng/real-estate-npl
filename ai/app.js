@@ -11546,7 +11546,7 @@
    대표님 지시(#99637): "라노를 켰을 때 우리 로고(마스코트)가 깜빡거리면서 반가워하는
    인사가 팍 나오고 열렸으면 좋겠네, 피클처럼."
    · 앱을 켤 때(페이지 첫 로드 1회) 마스코트가 통통 튀며 "안녕하세요! 반가워요" 를
-     팍 보여 주고 약 1.25초 안에 부드럽게 사라집니다.
+     팍 보여 주고 1초부터 0.26초에 걸쳐 부드럽게 사라집니다(약 1.26초에 끝).
    · 화면을 누르면(탭/클릭/키) 바로 스킵.
    ══════════════════════════════════════════════════════════════════════════ */
 (function llanoHiGreet() {
@@ -11600,6 +11600,6 @@
   el.addEventListener('touchstart', onTap, { capture: true, passive: false });
   el.addEventListener('click', onTap, true);
   document.addEventListener('keydown', onKey, true);
-  setTimeout(function () { finish(false); }, reduce ? 520 : 1250);
+  setTimeout(function () { finish(false); }, reduce ? 420 : 1000);
   window.LLANO_HI = { skip: function () { finish(true); }, version: 'v187-snsfit' };
 })();

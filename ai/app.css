@@ -5246,7 +5246,7 @@ html.vv-short .composer-wrap{padding-top:4px!important;padding-bottom:calc(4px +
 /* ── 👋 첫 진입 반가움 인사 (v187-snsfit · 약 1.25초 뒤 부드럽게 열림 · 탭하면 즉시 스킵) ── */
 .lhi{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(72% 56% at 50% 46%, rgba(255,255,255,.98) 0%, rgba(232,248,240,.97) 48%, rgba(8,58,42,.94) 100%);
-  opacity:1;animation:lhiIn .24s ease both;transition:opacity .28s ease, transform .28s ease;
+  opacity:1;animation:lhiIn .24s ease both;transition:opacity .26s ease, transform .26s ease;
   -webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
 @keyframes lhiIn{from{opacity:0}to{opacity:1}}
 .lhi.lhi-done{opacity:0;transform:scale(1.05);pointer-events:none}

@@ -36,8 +36,8 @@ const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261222snsfit',
-  '/ai/app.js?v=20261222snsfit',
+  '/ai/app.css?v=20261222snsfit2',
+  '/ai/app.js?v=20261222snsfit2',
   '/ai/mascot/llano_mascot.webp',
   '/ai/mascot/llano_mascot.png',
   '/ai/i18n27.js?v=20261218o',
