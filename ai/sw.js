@@ -45,7 +45,7 @@ const CORE = [
   '/ai/vendor/leaflet.js?v=1',
   '/ai/vendor/leaflet.css?v=1',
   '/ai/music.css?v=4',
-  '/ai/music.js?v=6',
+  '/ai/music.js?v=7',
   '/ai/i18n27_music.js?v=3',
   '/ai/build-sim.js?v=5',
   '/ai/manifest.webmanifest',

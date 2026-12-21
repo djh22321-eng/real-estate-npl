@@ -928,8 +928,10 @@
     if (!th) return;
     if (th.querySelector('.welcome')) { th.innerHTML = ''; th.classList.remove('centered'); }
     var w = el('div', 'msg mplay-note');
-    var av = el('div', 'avatar');
-    av.innerHTML = '<img src="/ai/jayeon_avatar.png" alt="라노 AI" loading="lazy" decoding="async">';
+    /* 2026-12-21 🌿 라노 공식 마스코트 — AI 말풍선 아바타 (눈 깜빡임 투명 WebP · 숨쉬기 · 클릭 통통) */
+    var av = el('div', 'avatar avm llm');
+    av.setAttribute('role', 'img'); av.setAttribute('aria-label', '라노 공식 마스코트'); av.title = '라노 공식 마스코트';
+    av.innerHTML = '<span class="llm-breathe"><img class="llm-img" src="./mascot/llano_mascot.webp" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.onerror=null;this.src=\'./mascot/llano_mascot.png\'"></span>';
     var col = el('div', 'col');
     var name = el('div', 'name', '라노 AI · 자연');
     var body = el('div', 'body');
