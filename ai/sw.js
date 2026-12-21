@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-22 (v186-modernglass)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-22 (v187-snsfit)
    · 2026-12-22 (v186-modernglass) — ✨🎨 상단 바·소리 줄·모드 탭·아이콘 알약 버튼·말풍선 = 모던 화이트 유리 광택(linear-gradient(rgba(255,255,255,.96)→rgba(245,247,249,.94)) + blur(18px) + 안쪽 하이라이트 + 부드러운 그림자, border 0) · 선택 탭 딥 에메랄드 입체 그라데이션(#148A66→#0C5E44)·비선택 순백 · 로고 락업 brightness(.68) contrast(1.25) saturate(1.18) · AI 답변 민트 #E7F7EF·내 질문 #FEE500 유지 · 다크는 기존 다크 바 유지
    · 2026-12-22 (v185-yellowbar) — 💛🎨 상단 메뉴 위 바 = '+ 새 대화' 카톡 옐로우(#FEE500) · 탭은 클린 알약(선택 딥 에메랄드·비선택 순백) · 'AI 비서' 탭·테마 시트·지갑 아이콘 = 라노 공식 마스코트 · 모든 입력창·검색창 placeholder 0건(접힌 입력칸 twin 포함) · 민트 AI 답변·노란 내 질문 유지
    · 2026-12-21 (v184-skyglass) — 🩵🎨 상단 메뉴 위 바 = 에어리 스카이 글래스(상단바·소리줄·모드탭 한 덩어리, 탭은 클린 알약 — 선택 딥 에메랄드+순백, 비선택 순백·테두리 0) · AI 답변 말풍선 = 라노 민트 에메랄드(테두리 0, 카톡 말풍선 형태 유지) · 내 질문 노란색 유지 · 다크는 다크 상단바+형광 에메랄드 선택 탭 유지
@@ -31,13 +31,13 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v186-modernglass';
+const VERSION = 'llano-ai-v187-snsfit';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261222modernglass',
-  '/ai/app.js?v=20261222modernglass',
+  '/ai/app.css?v=20261222snsfit',
+  '/ai/app.js?v=20261222snsfit',
   '/ai/mascot/llano_mascot.webp',
   '/ai/mascot/llano_mascot.png',
   '/ai/i18n27.js?v=20261218o',

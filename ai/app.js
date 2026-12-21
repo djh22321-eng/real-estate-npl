@@ -11493,3 +11493,113 @@
     version: 'v176-tapinput'
   };
 })();
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   📱 2026-12-22 (v187-snsfit) — 보이는 화면 높이 자동 맞춤 + 낮은 화면 압축
+   · window.visualViewport.height 를 --vvh 로 계속 동기화 →
+     .chat/.app 이 주소창·폰 키보드까지 포함한 '지금 보이는 높이'에 딱 맞습니다.
+   · 높이 ≤ 560px 이면 html.vv-short (상단 바·소리 줄·모드 탭·SNS 상단 자동 압축).
+   · 손가락 확대(scale > 1.05) 중에는 건드리지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function snsFitViewport() {
+  'use strict';
+  var root = document.documentElement;
+  if (!root) return;
+  var raf = 0;
+  function apply() {
+    raf = 0;
+    try {
+      var vv = window.visualViewport;
+      if (vv && vv.scale && vv.scale > 1.05) return;
+      var h = (vv && vv.height) ? vv.height : (window.innerHeight || 0);
+      var w = (vv && vv.width) ? vv.width : (window.innerWidth || 0);
+      if (!h || !w) return;
+      root.style.setProperty('--vvh', Math.round(h) + 'px');
+      root.style.setProperty('--vvw', Math.round(w) + 'px');
+      root.classList.add('vv-js');
+      root.classList.toggle('vv-short', h <= 560);
+    } catch (e) { }
+  }
+  function kick() {
+    if (raf) return;
+    if (window.requestAnimationFrame) raf = requestAnimationFrame(apply);
+    else { raf = 1; setTimeout(apply, 16); }
+  }
+  apply();
+  try {
+    window.addEventListener('resize', kick, { passive: true });
+    window.addEventListener('orientationchange', function () { setTimeout(apply, 60); setTimeout(apply, 420); });
+    window.addEventListener('pageshow', apply);
+    window.addEventListener('load', apply);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(apply, 60); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', kick, { passive: true });
+      window.visualViewport.addEventListener('scroll', kick, { passive: true });
+    }
+  } catch (eW) { }
+  window.LLANO_FIT = { apply: apply, version: 'v187-snsfit' };
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   👋 2026-12-22 (v187-snsfit) — 첫 진입 반가움 인사 (라노 공식 마스코트)
+   대표님 지시(#99637): "라노를 켰을 때 우리 로고(마스코트)가 깜빡거리면서 반가워하는
+   인사가 팍 나오고 열렸으면 좋겠네, 피클처럼."
+   · 앱을 켤 때(페이지 첫 로드 1회) 마스코트가 통통 튀며 "안녕하세요! 반가워요" 를
+     팍 보여 주고 약 1.25초 안에 부드럽게 사라집니다.
+   · 화면을 누르면(탭/클릭/키) 바로 스킵.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function llanoHiGreet() {
+  'use strict';
+  var el = document.getElementById('llanoHi');
+  if (!el) return;
+  var msg = document.getElementById('llanoHiMsg');
+  try {
+    var lang = String((window.LLANO18 && window.LLANO18.lang) || document.documentElement.lang || navigator.language || 'ko').toLowerCase();
+    if (msg && lang.indexOf('ko') !== 0) {
+      var T = {
+        en: 'Hello! Nice to meet you', ja: 'こんにちは！はじめまして', zh: '你好！很高兴见到你', 'zh-tw': '你好！很高興認識你',
+        es: '¡Hola! Encantado de verte', pt: 'Olá! Prazer em ver você', fr: 'Bonjour ! Ravi de vous voir',
+        de: 'Hallo! Schön, dich zu sehen', it: 'Ciao! Felice di vederti', nl: 'Hallo! Leuk je te zien',
+        ru: 'Привет! Рады видеть тебя', pl: 'Cześć! Miło cię widzieć', tr: 'Merhaba! Seni görmek güzel',
+        ar: 'مرحباً! يسعدني لقاؤك', hi: 'नमस्ते! आपसे मिलकर खुशी हुई', th: 'สวัสดี! ยินดีที่ได้พบ',
+        vi: 'Xin chào! Rất vui được gặp bạn', id: 'Halo! Senang bertemu', ms: 'Hai! Gembira berjumpa',
+        mn: 'Сайн уу! Танилцсандаа баяртай', kk: 'Сәлем! Танысқаныма қуаныштымын', km: 'សួស្តី! រីករាយដែលបានជួប',
+        bn: 'হ্যালো! আপনার সাথে দেখা হওয়ায় আনন্দিত', ur: 'سلام! آپ سے مل کر خوشی ہوئی', uz: 'Salom! Siz bilan tanishganimdan xursandman',
+        tl: 'Kumusta! Ikinagagalak kitang makita'
+      };
+      var full = lang.replace('_', '-');
+      msg.textContent = T[full] || T[lang.slice(0, 2)] || T.en;
+    }
+  } catch (e0) { }
+  var done = false;
+  function detach() {
+    try { el.removeEventListener('pointerdown', onTap, true); } catch (e1) { }
+    try { el.removeEventListener('touchstart', onTap, true); } catch (e2) { }
+    try { el.removeEventListener('click', onTap, true); } catch (e3) { }
+    try { document.removeEventListener('keydown', onKey, true); } catch (e4) { }
+  }
+  function finish(skip) {
+    if (done) return; done = true;
+    detach();
+    try { el.classList.add(skip ? 'lhi-off' : 'lhi-done'); } catch (e5) { }
+    setTimeout(function () {
+      try { el.hidden = true; el.style.display = 'none'; } catch (e6) { }
+    }, skip ? 140 : 300);
+  }
+  function onTap(ev) {
+    try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { }
+    finish(true);
+  }
+  function onKey(ev) {
+    if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') { finish(true); }
+  }
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e7) { }
+  el.addEventListener('pointerdown', onTap, true);
+  el.addEventListener('touchstart', onTap, { capture: true, passive: false });
+  el.addEventListener('click', onTap, true);
+  document.addEventListener('keydown', onKey, true);
+  setTimeout(function () { finish(false); }, reduce ? 520 : 1250);
+  window.LLANO_HI = { skip: function () { finish(true); }, version: 'v187-snsfit' };
+})();

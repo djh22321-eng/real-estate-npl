@@ -33,7 +33,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261222modernglass">
+<link rel="stylesheet" href="/ai/app.css?v=20261222snsfit">
 <!-- 🌿 라노 공식 마스코트 (눈 깜빡임 투명 WebP · 숨쉬기 · 통통 바운스) -->
 <link rel="preload" as="image" href="/ai/mascot/llano_mascot.webp" type="image/webp">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
@@ -1255,6 +1255,17 @@
   </div>
 </div>
 
+
+<!-- 👋 2026-12-22 (v187-snsfit) — 앱을 켜면 라노 마스코트가 반갑게 인사하고 화면이 열립니다 (약 1.25초 · 탭하면 즉시 스킵) -->
+<div class="lhi" id="llanoHi" role="status" aria-live="polite" aria-label="안녕하세요! 반가워요">
+  <div class="lhi-card">
+    <img class="lhi-mascot" src="/ai/mascot/llano_mascot.webp" alt="" draggable="false" decoding="async"
+         onerror="this.onerror=null;this.src='/ai/mascot/llano_mascot.png'">
+    <div class="lhi-msg" id="llanoHiMsg">안녕하세요! 반가워요</div>
+    <div class="lhi-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</div>
+
 <!-- 🖼️ 2026-12-17 (#77288) — 얼굴 사진 고르기 (친구·내 사진 공용 숨김 입력) -->
 <input type="file" id="avaFile" accept="image/*" hidden aria-hidden="true" tabindex="-1">
 <script src="/ai/i18n27.js?v=20261218o" defer></script>
@@ -1263,7 +1274,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=4" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261222modernglass" defer></script>
+<script src="/ai/app.js?v=20261222snsfit" defer></script>
 <script src="/ai/music.js?v=8" defer></script>
 <script src="/ai/build-sim.js?v=6" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══

@@ -5106,3 +5106,165 @@ body:not([data-theme="dark"]) .msg.me .bubble{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 3px 10px -3px rgba(120,95,0,.22)!important;
   font-weight:700!important;
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   📱 2026-12-22 (v187-snsfit) — SNS 톡 모바일 화면 자동 맞춤 · 하단 클릭 보장
+   · 원인(실측 재현):
+     (1) 화면이 가로로 넓고 짧은 상태(폰 가로 회전 740×360 · 640×360 등)에서
+         SNS 톡 상단 고정 블록(검색줄 42 + 4×2 격자 156 + 하위 탭 55 ≈ 270px)이
+         .sns-view 높이(211~241px)보다 커지자 .sns-pane 이 0px 로 눌려
+         [👥 친구][💬 대화방][🕒 통화 기록] 하위 탭·목록·입력줄이 화면 아래
+         (bottom 425 > vh 360)로 밀려 클릭이 되지 않았습니다.
+     (2) .chat 높이가 100dvh 고정이라 폰 키보드가 올라오면(보이는 높이만 줄어듦)
+         입력줄·전송 버튼이 키보드 뒤에 숨었습니다.
+   · 해결:
+     A. 보이는 높이(window.visualViewport.height)를 --vvh 로 계속 동기화 —
+        .chat/.app 이 항상 '지금 보이는 화면' 높이에 딱 맞습니다(주소창·키보드 포함).
+     B. 가로 넘침 0 — 모든 SNS 칸에 min-width:0 + max-width:100% + overflow-x:clip/hidden,
+        격자 트랙은 minmax(0,1fr), 긴 글/제목은 줄바꿈·말줄임.
+     C. 높이 ≤ 560px(가로 회전·키보드·작은 폰)이면 html.vv-short 로 상단 바·소리 줄·
+        모드 탭·SNS 상단을 자동 압축(4×2 격자 → 한 줄 가로 스크롤)하고
+        .sns-pane 최소 높이를 보장 + .sns-view 세로 스크롤 허용.
+     D. safe-area-inset-bottom 은 기존 .sns-form / .composer-wrap padding 그대로 유지.
+   · v186-modernglass(모던 화이트 유리 상단 바·border 0·민트/노란 말풍선·마스코트) 100% 보존.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* A. 보이는 화면 높이 자동 맞춤 (JS 가 --vvh 를 계속 갱신 · 없으면 100dvh) */
+html,body{max-width:100%;overflow-x:hidden}
+html.vv-js,html.vv-js body{height:var(--vvh,100%)}
+.app{min-height:100vh;min-height:100dvh;min-height:var(--vvh,100dvh);max-width:100%;overflow-x:clip}
+.chat{height:100vh;height:100dvh;height:var(--vvh,100dvh);max-height:100vh;max-height:100dvh;max-height:var(--vvh,100dvh);
+  width:100%;max-width:100%;overflow-x:clip;overflow-y:hidden}
+
+/* B. 가로 넘침 0 — 어떤 폰 폭에서도 scrollWidth <= clientWidth */
+.app,.chat,#snsView,.sns-view,.sns-pane,.sns-msgs,.sns-form,.sns-room-head,.sns-subtabs,.sns-searchbar,.sns-qgrid,.sns-pills,.sns-members-bar{min-width:0;max-width:100%}
+#snsView{width:100%;overflow-x:clip}
+.sns-pane{width:100%;overflow-x:hidden}
+.sns-msgs{overflow-x:hidden}
+.sns-msg{min-width:0}
+.sns-msg .sb{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.sns-room-title-wrap{min-width:0}
+.sns-room-title-wrap b,.sns-room-title-wrap i{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sns-qgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.sns-qgrid .sq{min-width:0;overflow:hidden}
+.sns-qgrid .sq b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mode-tabs{min-width:0}
+.mode-tabs button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sns-form{padding-bottom:calc(10px + var(--safe-b))}
+
+/* C-1. 높이가 낮은 화면 — JS 가 html.vv-short 를 붙이면 자동 압축 (키보드·작은 폰) */
+html.vv-short .topbar{min-height:46px!important;padding:calc(4px + var(--safe-t)) 10px 4px!important}
+html.vv-short .topbar .top-brand .tb-banner{height:30px!important}
+html.vv-short .topbar .top-brand .tb-flag{margin-top:4px!important;width:18px!important;height:12px!important}
+html.vv-short .topbar .icon-btn.menu-btn,.topbar .top-actions .h-btn,.topbar #btnMore.icon-btn{width:32px!important;height:32px!important;min-width:32px!important;border-radius:10px!important}
+html.vv-short .snd-bar{padding:2px 10px 2px!important;gap:4px!important;flex-wrap:nowrap!important}
+html.vv-short .snd-pill,.snd-push{height:22px!important;font-size:10px!important;padding:0 7px!important}
+html.vv-short .snd-r .ico-round{width:24px!important;height:24px!important}
+html.vv-short .snd-r .ico-round svg{width:13px!important;height:13px!important}
+html.vv-short .mode-tabs{padding:3px 8px!important;gap:4px!important}
+html.vv-short .mode-tabs button{height:29px!important;font-size:11.5px!important;padding:0 6px!important}
+html.vv-short .mode-tabs .mt-mascot{width:16px!important;height:16px!important}
+html.vv-short .sns-searchbar{height:30px!important;margin:4px 12px 0!important}
+html.vv-short .sns-qgrid{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;gap:2px!important;padding:3px 6px!important;margin:4px 12px 0!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html.vv-short .sns-qgrid::-webkit-scrollbar{display:none!important}
+html.vv-short .sns-qgrid .sq{flex:1 0 58px!important;padding:3px 0 2px!important;gap:2px!important}
+html.vv-short .sns-qgrid .sq .ic{width:28px!important;height:28px!important;border-radius:9px!important}
+html.vv-short .sns-qgrid .sq .ic svg{width:15px!important;height:15px!important}
+html.vv-short .sns-qgrid .sq b{font-size:9.5px!important}
+html.vv-short .sns-subtabs{padding:4px 8px!important;gap:5px!important}
+html.vv-short .sns-subtabs button[data-snstab]{height:34px!important;font-size:12px!important}
+html.vv-short .sns-subtabs .sns-sub-ic{width:34px!important;height:34px!important;font-size:15px!important}
+html.vv-short #snsView{overflow-y:auto!important;overscroll-behavior:contain}
+html.vv-short .sns-pane{min-height:96px}
+html.vv-short .sns-welcome,.sns-sechead{display:none!important}
+html.vv-short .sns-pills{padding-top:4px!important}
+html.vv-short .sns-pills button{height:28px!important;font-size:11px!important}
+html.vv-short .sns-room-foot{padding:5px 8px calc(5px + var(--safe-b))!important}
+html.vv-short .sns-room-foot .sns-new-room,.sns-room-foot .sns-lock-btn{height:32px!important;font-size:11.5px!important}
+html.vv-short .sns-room-head{flex-wrap:nowrap!important;padding:4px 8px!important;gap:5px!important;row-gap:4px!important}
+html.vv-short .sns-room-head>.sns-room-title-wrap{flex:1 1 0!important;min-width:0!important}
+html.vv-short .sns-room-head .sns-room-acts{flex:0 1 auto!important;min-width:0!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+html.vv-short .sns-room-head .sns-act{padding:4px 7px!important;font-size:10.5px!important;white-space:nowrap!important}
+html.vv-short .sns-back{height:28px!important;padding:0 8px!important;font-size:11px!important}
+html.vv-short .sns-room-head b{font-size:12px!important}
+html.vv-short .sns-room-head i{font-size:9.5px!important}
+html.vv-short .sns-room-ava{width:28px!important;height:28px!important}
+html.vv-short .sns-msgs{padding:8px 10px!important}
+html.vv-short .sns-form{padding:5px 8px calc(5px + var(--safe-b))!important;gap:5px!important}
+html.vv-short .sns-form input[type="text"],.sns-form input:not([type]){height:36px!important;font-size:12.5px!important}
+html.vv-short .sns-form button[type="submit"]{height:36px!important;padding:0 10px!important;font-size:12px!important}
+html.vv-short .sns-plus,.sns-mic{width:34px!important;height:34px!important;font-size:15px!important}
+html.vv-short .composer-wrap{padding-top:4px!important;padding-bottom:calc(4px + var(--safe-b))!important}
+
+/* C-2. 같은 압축 규칙을 높이 미디어쿼리로도 (JS 없이도 가로 회전에서 자동 맞춤) */
+@media (max-height:560px){
+  .topbar{min-height:46px!important;padding:calc(4px + var(--safe-t)) 10px 4px!important}
+  .topbar .top-brand .tb-banner{height:30px!important}
+  .topbar .top-brand .tb-flag{margin-top:4px!important;width:18px!important;height:12px!important}
+  .topbar .icon-btn.menu-btn,.topbar .top-actions .h-btn,.topbar #btnMore.icon-btn{width:32px!important;height:32px!important;min-width:32px!important;border-radius:10px!important}
+  .snd-bar{padding:2px 10px 2px!important;gap:4px!important;flex-wrap:nowrap!important}
+  .snd-pill,.snd-push{height:22px!important;font-size:10px!important;padding:0 7px!important}
+  .snd-r .ico-round{width:24px!important;height:24px!important}
+  .snd-r .ico-round svg{width:13px!important;height:13px!important}
+  .mode-tabs{padding:3px 8px!important;gap:4px!important}
+  .mode-tabs button{height:29px!important;font-size:11.5px!important;padding:0 6px!important}
+  .mode-tabs .mt-mascot{width:16px!important;height:16px!important}
+  .sns-searchbar{height:30px!important;margin:4px 12px 0!important}
+  .sns-qgrid{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;gap:2px!important;padding:3px 6px!important;margin:4px 12px 0!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sns-qgrid::-webkit-scrollbar{display:none!important}
+  .sns-qgrid .sq{flex:1 0 58px!important;padding:3px 0 2px!important;gap:2px!important}
+  .sns-qgrid .sq .ic{width:28px!important;height:28px!important;border-radius:9px!important}
+  .sns-qgrid .sq .ic svg{width:15px!important;height:15px!important}
+  .sns-qgrid .sq b{font-size:9.5px!important}
+  .sns-subtabs{padding:4px 8px!important;gap:5px!important}
+  .sns-subtabs button[data-snstab]{height:34px!important;font-size:12px!important}
+  .sns-subtabs .sns-sub-ic{width:34px!important;height:34px!important;font-size:15px!important}
+  #snsView{overflow-y:auto!important;overscroll-behavior:contain}
+  .sns-pane{min-height:96px}
+  .sns-welcome,.sns-sechead{display:none!important}
+  .sns-pills{padding-top:4px!important}
+  .sns-pills button{height:28px!important;font-size:11px!important}
+  .sns-room-foot{padding:5px 8px calc(5px + var(--safe-b))!important}
+  .sns-room-foot .sns-new-room,.sns-room-foot .sns-lock-btn{height:32px!important;font-size:11.5px!important}
+  .sns-room-head{flex-wrap:nowrap!important;padding:4px 8px!important;gap:5px!important;row-gap:4px!important}
+  .sns-room-head>.sns-room-title-wrap{flex:1 1 0!important;min-width:0!important}
+  .sns-room-head .sns-room-acts{flex:0 1 auto!important;min-width:0!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+  .sns-room-head .sns-act{padding:4px 7px!important;font-size:10.5px!important;white-space:nowrap!important}
+  .sns-back{height:28px!important;padding:0 8px!important;font-size:11px!important}
+  .sns-room-head b{font-size:12px!important}
+  .sns-room-head i{font-size:9.5px!important}
+  .sns-room-ava{width:28px!important;height:28px!important}
+  .sns-msgs{padding:8px 10px!important}
+  .sns-form{padding:5px 8px calc(5px + var(--safe-b))!important;gap:5px!important}
+  .sns-form input[type="text"],.sns-form input:not([type]){height:36px!important;font-size:12.5px!important}
+  .sns-form button[type="submit"]{height:36px!important;padding:0 10px!important;font-size:12px!important}
+  .sns-plus,.sns-mic{width:34px!important;height:34px!important;font-size:15px!important}
+  .composer-wrap{padding-top:4px!important;padding-bottom:calc(4px + var(--safe-b))!important}
+}
+
+/* ── 👋 첫 진입 반가움 인사 (v187-snsfit · 약 1.25초 뒤 부드럽게 열림 · 탭하면 즉시 스킵) ── */
+.lhi{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(72% 56% at 50% 46%, rgba(255,255,255,.98) 0%, rgba(232,248,240,.97) 48%, rgba(8,58,42,.94) 100%);
+  opacity:1;animation:lhiIn .24s ease both;transition:opacity .28s ease, transform .28s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+@keyframes lhiIn{from{opacity:0}to{opacity:1}}
+.lhi.lhi-done{opacity:0;transform:scale(1.05);pointer-events:none}
+.lhi.lhi-off{opacity:0;transition:opacity .12s ease;pointer-events:none}
+.lhi-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 18px}
+.lhi-mascot{width:clamp(112px,30vw,150px);height:clamp(112px,30vw,150px);object-fit:contain;border-radius:50%;display:block;
+  background:radial-gradient(circle at 50% 58%,#FFFFFF 0%,#DCF4E8 100%);
+  box-shadow:0 20px 44px -16px rgba(6,60,46,.48), inset 0 2px 0 rgba(255,255,255,.92), 0 0 0 6px rgba(255,255,255,.6);
+  animation:lhiPop .62s cubic-bezier(.2,1.6,.36,1) both}
+@keyframes lhiPop{0%{transform:scale(.35) rotate(-10deg);opacity:0}55%{transform:scale(1.13) rotate(4deg);opacity:1}
+  78%{transform:scale(.95) rotate(-1.5deg)}100%{transform:scale(1) rotate(0)}}
+.lhi-msg{font-size:clamp(17px,5vw,22px);font-weight:900;color:#0A4D36;letter-spacing:-.4px;line-height:1.25;
+  background:#FFFFFF;border-radius:999px;padding:9px 20px;white-space:nowrap;
+  box-shadow:0 14px 30px -14px rgba(6,60,46,.5), inset 0 1px 0 #fff;
+  animation:lhiMsg .5s cubic-bezier(.2,1.6,.36,1) .12s both}
+@keyframes lhiMsg{0%{transform:scale(.4) translateY(10px);opacity:0}70%{transform:scale(1.08) translateY(0);opacity:1}100%{transform:scale(1)}}
+.lhi-dots{display:flex;gap:6px;margin-top:2px}
+.lhi-dots i{width:7px;height:7px;border-radius:50%;background:#16A97C;opacity:.35;animation:lhiDot .9s ease-in-out infinite}
+.lhi-dots i:nth-child(2){animation-delay:.15s}.lhi-dots i:nth-child(3){animation-delay:.3s}
+@keyframes lhiDot{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.lhi-mascot,.lhi-msg,.lhi-dots i{animation:none!important}}
