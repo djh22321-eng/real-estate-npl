@@ -1478,4 +1478,4 @@ html.cpk .cpk-assist .au-mascot{display:block;flex:0 0 auto;width:100%;max-width
 html.cpk .cpk-assist .au-mascot .llm-img{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(3,30,46,.55))}
 html.cpk .cpk-assist[data-state="talk"] .au-mascot .llm-breathe{animation-duration:1.15s}
 html.cpk .cpk-assist video,html.cpk .cpk-assist img.au-fallback{display:none!important}
-@media(max-width:900px){ html.cpk .cpk-assist .au-fig{padding:6px 3px 0} html.cpk .cpk-assist .au-mascot{width:170%;max-width:none} }
+@media(max-width:900px){ html.cpk .cpk-assist .au-fig{padding:6px 3px 0} html.cpk .cpk-assist .au-mascot{width:140%;max-width:none} }
