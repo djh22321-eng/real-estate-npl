@@ -58,7 +58,7 @@ const SHELL = [
   /* 2026-12-14 🎵 세이지 상황실 전용 BGM — 웅장·역동 시네마틱 (인스트루멘탈 2:09 · 112kbps 1.8MB) */
   '/ceo/assets/audio/sage_living_breath.mp3?v=1',
   /* 2026-12-13 🚀 우주 비행선 함교 스킨 — 첫 화면·모든 창 공통 테마 + 세이지 두뇌 엔진 */
-  '/ceo/cockpit.css?v28',
+  '/ceo/cockpit.css?v29',
   '/ceo/cockpit.js?v=26',
   /* 2026-12-13 🤖 라노 자체 AI 비서실 — 피클형 대화·영구 교육·부서 지휘 */
   '/ceo/llano_pickle.js?v=23',

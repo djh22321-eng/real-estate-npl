@@ -1474,7 +1474,7 @@ html.cpk .cpk-links .cplk.vid{background:rgba(255,214,102,.16);border-color:rgba
 
 /* 함교 비서 = 공식 마스코트 (부를 때 통통 튀어 나와 섬) */
 html.cpk .cpk-assist .au-fig{display:flex;align-items:flex-start;justify-content:center;padding:10px 6px 0}
-html.cpk .cpk-assist .au-mascot{display:block;width:100%;max-width:162px}
+html.cpk .cpk-assist .au-mascot{display:block;flex:0 0 auto;width:100%;max-width:162px}
 html.cpk .cpk-assist .au-mascot .llm-img{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(3,30,46,.55))}
 html.cpk .cpk-assist[data-state="talk"] .au-mascot .llm-breathe{animation-duration:1.15s}
 html.cpk .cpk-assist video,html.cpk .cpk-assist img.au-fallback{display:none!important}
