@@ -12,7 +12,7 @@ OUT = '_shots_1216_sns'
 os.makedirs(OUT, exist_ok=True)
 
 MEMBERS = [
-    {"id": "u-1", "name": "김민수 라노 글로벌 홍보 파트너", "flag": "✨", "role": "AI 홍보 파트너 · 영상 제작", "phone": "01083029778", "online": True},
+    {"id": "u-1", "name": "김민수 라노 글로벌 홍보 파트너", "flag": "✨", "role": "AI 홍보 파트너 · 영상 제작", "phone": "01012345678", "online": True},
     {"id": "u-2", "name": "Myeongun Master AI Official", "flag": "🔮", "role": "24h Saju", "phone": "01012345678", "online": True},
     {"id": "u-3", "name": "Kevin", "flag": "🇺🇸", "role": "Global Partner", "phone": "", "online": True},
 ]
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     chk('이름 잘림 0', not any(r['nameTrunc'] for r in rows), [r['name'] for r in rows if r['nameTrunc']])
     chk('번호/상태 잘림 0', not any(r['statusTrunc'] for r in rows), [r['status'] for r in rows if r['statusTrunc']])
     chk('줄 전체 넘침 0', not any(r['rowTrunc'] for r in rows))
-    chk('번호 표시(010-8302-9778)', any('010-8302-9778' in r['status'] for r in rows), rows[0]['status'])
+    chk('번호 표시(010-1234-5678)', any('010-1234-5678' in r['status'] for r in rows), rows[0]['status'])
     chk('버튼 2개 · 화면 안', all(r['nbtn'] == 2 and r['lastRight'] <= r['vw'] + 1 for r in rows),
         [(r['nbtn'], r['lastRight'], r['vw']) for r in rows])
     ovf = pg.evaluate("()=>({doc:document.documentElement.scrollWidth, vw:window.innerWidth})")

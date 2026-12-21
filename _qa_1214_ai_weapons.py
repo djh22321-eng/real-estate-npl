@@ -243,7 +243,7 @@ def run():
             page.wait_for_timeout(300)
             check('내 정보에 1초 로그인 칸', page.query_selector('#qlPhone') is not None, '')
             page.fill('#profNick', '동호')
-            page.fill('#qlPhone', '01083029778')
+            page.fill('#qlPhone', '01012345678')
             page.click('#qlGo')
             page.wait_for_timeout(600)
             st = page.inner_text('#qlState')
