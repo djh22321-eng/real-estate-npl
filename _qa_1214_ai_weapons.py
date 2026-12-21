@@ -92,7 +92,7 @@ def serve(page):
                 body = json.loads(r.request.post_data or '{}')
                 if body.get('action') == 'load':
                     r.fulfill(status=200, content_type='application/json', body=json.dumps({
-                        'ok': True, 'found': True, 'name': body.get('name'), 'phoneMask': '010-****-9778',
+                        'ok': True, 'found': True, 'name': body.get('name'), 'phoneMask': '010-****-5678',
                         'birth': {'y': 1969, 'm': 7, 'd': 23, 'hourUnknown': False, 'h': 9, 'mi': 30,
                                   'gender': '남', 'calendar': 'solar'},
                         'memo': ['우리 회사는 라노그룹', '관심 아파트 역삼동'],
@@ -100,7 +100,7 @@ def serve(page):
                     }, ensure_ascii=False))
                 else:
                     r.fulfill(status=200, content_type='application/json', body=json.dumps({
-                        'ok': True, 'saved': True, 'name': body.get('name'), 'phoneMask': '010-****-9778',
+                        'ok': True, 'saved': True, 'name': body.get('name'), 'phoneMask': '010-****-5678',
                         'savedAt': 1, 'message': '저장했습니다.'
                     }, ensure_ascii=False))
                 return
