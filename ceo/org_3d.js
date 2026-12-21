@@ -660,7 +660,7 @@
     el.innerHTML =
       '<div class="hv-shell">' + hvCorners() +
         '<div class="hv-screen hv-jys">' +
-          '<img class="hv-face" alt="자연 총괄 비서실장" src="./assets/jayeon_chief.webp">' +
+          '<img class="hv-face llm llm-breathe" alt="라노 공식 마스코트 — 자연 총괄 비서실장" src="./assets/mascot/llano_mascot.webp" draggable="false" decoding="async">' +
           '<span class="hv-faceglow" aria-hidden="true"></span>' +
           '<span class="hv-scan" aria-hidden="true"></span>' +
           '<span class="hv-live"><i></i>상시 대기 · 24H</span>' +
@@ -669,7 +669,7 @@
             '<small>' + DEPTS.length + '개 부서 · ' + N_CREW + '명 총괄 대기 중</small></div>' +
         '</div>' +
         '<div class="hv-info">' +
-          '<div class="hv-hd"><span class="hv-em hv-emface"><img src="./assets/jayeon_chief_face.webp" alt=""></span>' +
+          '<div class="hv-hd"><span class="hv-em hv-emface"><img class="llm llm-breathe" src="./assets/mascot/llano_mascot.webp" alt="라노 공식 마스코트" draggable="false" decoding="async"></span>' +
             '<span class="hv-nm"><b>자연 · 총괄 비서실장</b><small>JAYEON · CHIEF OF STAFF</small></span></div>' +
           '<div class="hv-jykpi">' +
             '<span><b>' + DEPTS.length + '</b>부서</span><span><b>' + N_CREW + '</b>명</span>' +
@@ -1028,7 +1028,7 @@
       '<div class="og-stem dot"></div>' +
       '<button type="button" class="og-jayeon" data-jayeon="1" data-hv-src="jayeon" ' +
               'aria-label="자연 총괄 비서실장 — 전 부서 총괄 브리핑 열기"> ' +
-        '<span class="jv"><img class="jv-img" src="./assets/jayeon_chief_face.webp" alt="자연 총괄 비서실장"></span>' +
+        '<span class="jv"><img class="jv-img llm llm-breathe" src="./assets/mascot/llano_mascot.webp" alt="라노 공식 마스코트 — 자연 총괄 비서실장" draggable="false" decoding="async"></span>' +
         '<span class="jt"><b>자연 <small>총괄 비서실장</small></b>' +
           '<span class="jp">대표님 지시를 부서별로 나눠 내리고, 부서가 끝낸 일과 기록을 모아 보고합니다.</span>' +
           '<span class="jp" style="margin-top:4px;color:#8CF0C4">♾ 24시간 멈추지 않는 완전체 AI 지휘 체계 — 7개 부서 가동률 100% · 24시 자율 딥러닝 감시 · 자동 업그레이드 루틴</span>' +
@@ -1325,7 +1325,7 @@
       '</div>' +
       '<div class="og-jybody">' +
         '<div class="og-jyhero">' +
-          '<span class="jy-face"><img src="./assets/jayeon_chief_face.webp" alt="자연 총괄 비서실장"></span>' +
+          '<span class="jy-face"><img class="llm llm-breathe" src="./assets/mascot/llano_mascot.webp" alt="라노 공식 마스코트 — 자연 총괄 비서실장" draggable="false" decoding="async"></span>' +
           '<span class="jy-hello"><b>무엇을 도와드릴까요?</b>' +
             '<small>' + DEPTS.length + '개 부서 · ' + N_CREW + '명 총괄 대기 중 · 상시 대기</small></span>' +
           '<span class="jy-herostats"><span><b>' + N_LIVE + '</b>24시 가동</span>' +

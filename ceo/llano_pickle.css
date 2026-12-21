@@ -283,3 +283,7 @@ header.top .hbtns .lpkbtn .vl{display:none}
 /* 어플 다운로드 칩 */
 .lpk-chip.install{color:#0B3A2C;background:#E7FBF0;border-color:#A9DFC6;font-weight:900}
 .lpk-chip.install:hover{background:#D5F6E6}
+
+/* 2026-12-21 🌿 라노 AI 비서실 아바타 = 라노 공식 마스코트 (눈 깜빡임 WebP · 숨쉬기) */
+.lpk-sub img{object-fit:contain!important;background:radial-gradient(circle at 50% 58%,#F4FCF8,#DCF4E8)!important;padding:1px}
+.lpk-av{object-fit:contain!important;background:radial-gradient(circle at 50% 58%,#F4FCF8,#DCF4E8)!important;padding:1px}

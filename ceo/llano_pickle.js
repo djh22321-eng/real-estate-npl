@@ -145,7 +145,7 @@
   /* ── 화면 뼈대 ─────────────────────────────────────────── */
   function build() {
     if ($('lpkRoot')) return;
-    var av = './assets/jayeon_chief_face.webp';
+    var av = './assets/mascot/llano_mascot.webp';
     var html = '' +
       '<div class="lpk-mask" data-lpk="close"></div>' +
       '<section class="lpk-win" role="dialog" aria-modal="true" aria-label="라노 AI 비서실 — 대표님 전용">' +
@@ -158,7 +158,7 @@
           '<button class="lpk-hb" id="lpkClose" type="button" title="닫기" aria-label="닫기">✕</button>' +
         '</header>' +
         '<div class="lpk-sub">' +
-          '<img src="' + av + '" alt="">' +
+          '<img class="llm llm-breathe" src="' + av + '" alt="라노 공식 마스코트" draggable="false" decoding="async">' +
           '<span><b>자연</b> · 총괄 비서실장</span>' +
           '<span class="lpk-cnt" id="lpkCnt"><em>기억 —</em><em>대화 —</em></span>' +
         '</div>' +
@@ -231,7 +231,7 @@
     var row = document.createElement('div');
     row.className = 'lpk-row ' + (role === 'user' ? 'me' : role === 'sys' ? 'sys' : 'ai');
     var inner = '';
-    if (role === 'ai') inner += '<img class="lpk-av" src="./assets/jayeon_chief_face.webp" alt="">';
+    if (role === 'ai') inner += '<img class="lpk-av llm llm-breathe" src="./assets/mascot/llano_mascot.webp" alt="라노 공식 마스코트" draggable="false" decoding="async">';
     inner += '<div class="lpk-bub">' + esc(plain(text));
     if (opt.learned && opt.learned.length) {
       inner += '<div class="lpk-learned">🧠 교육함에 저장 — ' + esc(opt.learned.map(function (l) { return l.text; }).join(' / ')) + '</div>';

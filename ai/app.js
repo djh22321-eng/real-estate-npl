@@ -191,9 +191,33 @@
     var hh = h % 12; if (hh === 0) hh = 12;
     return (h < 12 ? '오전 ' : '오후 ') + hh + ':' + mi;
   }
+  /* ── 라노 공식 마스코트 (2026-12-21) — 눈 깜빡임(투명 WebP)·숨쉬기(CSS)·통통 바운스 ── */
+  var MASCOT_WEBP = './mascot/llano_mascot.webp';
+  var MASCOT_PNG = './mascot/llano_mascot.png';
+  function llmImgHtml(extra) {
+    return '<img class="llm-img" src="' + MASCOT_WEBP + '" alt="" ' + (extra || '') +
+      ' draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'' + MASCOT_PNG + '\'">';
+  }
+  function llmHop(m) {
+    if (!m || !m.classList) return;
+    m.classList.remove('llm-hop');
+    void m.offsetWidth;
+    m.classList.add('llm-hop');
+  }
+  function llmFirstHop(m) { if (m) setTimeout(function () { llmHop(m); }, 380); }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target, m = t && t.closest ? t.closest('.llm') : null;
+    if (m) llmHop(m);
+  }, { passive: true });
+  document.addEventListener('animationend', function (ev) {
+    if (ev && ev.animationName === 'llmHop' && ev.target && ev.target.classList) ev.target.classList.remove('llm-hop');
+  });
   function avatarEl() {
-    var a = el('div', 'avatar');
-    a.innerHTML = '<img src="/ai/jayeon_avatar.png" alt="라노 AI 자연" loading="lazy" decoding="async">';
+    var a = el('div', 'avatar avm llm');
+    a.setAttribute('role', 'img');
+    a.setAttribute('aria-label', '라노 공식 마스코트');
+    a.title = '라노 공식 마스코트';
+    a.innerHTML = '<span class="llm-breathe">' + llmImgHtml('loading="lazy"') + '</span>';
     return a;
   }
   function dayLabel(d) {
@@ -420,7 +444,12 @@
       return '<button type="button" class="lk-chip" data-lkq="' + esc(c[0]) + '"><span class="k">' + c[1] + '</span>' + esc(t1(c[0])) + '</button>';
     }).join('');
     w.innerHTML =
-      '<p class="hero-slogan">🌿 ' + esc(t1('하나로 다 통하는 세상, 라노 AI')) + '</p>' +
+      '<div class="lk-greet">' +
+        '<span class="llm llm-hero" id="lkHeroMascot" role="img" aria-label="라노 공식 마스코트 — 눌러서 인사하기" title="라노">' +
+          '<span class="llm-breathe">' + llmImgHtml('') + '</span>' +
+        '</span>' +
+        '<p class="hero-slogan">🌿 ' + esc(t1('하나로 다 통하는 세상, 라노 AI')) + '</p>' +
+      '</div>' +
       '<div class="lk-live" aria-hidden="true"><span class="pulse"></span><b>LIVE</b> ' + esc(t1('통역')) +
         ' <span class="lg">KR</span> 안녕하세요 <span class="ar">→</span> <span class="lg">JP</span> こんにちは <span class="ar">→</span> <span class="lg">US</span> Hello</div>' +
       '<div class="lk-searchcard">' +
@@ -442,6 +471,7 @@
         '<span class="on">KR</span><span>JP</span><span>US</span><span>VN</span><span>TH</span><span>ID</span><span>PH</span><span>MN</span>' +
       '</div></div>';
     threadEl.appendChild(w);
+    llmFirstHop(w.querySelector('#lkHeroMascot'));
 
     function lkAct(k) {
       try {
@@ -3483,7 +3513,7 @@
         camOn: '카메라 ON', micOn: '마이크 ON', camSwitch: '카메라 전환', callEnd: '통화 종료',
         aiPh: '',
         chips: ['오늘 내 운세', '부동산 진단', '이미지 만들어 줘', '친구와 통화'],
-        passTag: '무료권+구독',
+        passTag: '이용권+구독',
         langPrefix: '🌐 27개국 언어 · ',
         footLinks: ['라노', '명운사주', '라노마켓', '🏛️ 본사'],
         footSub: '24시간 · LLANO 글로벌 AI SNS',

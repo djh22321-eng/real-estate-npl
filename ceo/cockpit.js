@@ -127,17 +127,16 @@
               '<span class="core-tag"><img class="ct-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"><span>SAGE AI CORE · 4사 통제 두뇌</span></span>' +
             '</div>' +
 
-            /* 2026-12-13 함교 비서 — 뒤 배경 없는 실사 누끼 인물(투명 VP9)이 유리창 위에 직접 섭니다 */
+            /* 2026-12-21 🌿 함교 비서 = 라노 공식 마스코트 (눈 깜빡임 투명 WebP · 숨쉬기 · 부를 때 통통 바운스) */
             '<div class="cpk-assist" id="cpkAssist" data-state="idle" role="img" ' +
-              'aria-label="함교 비서 라노 — 말할 때 입이 움직이고, 누르면 대화가 열립니다" title="누르면 자연을 부릅니다">' +
+              'aria-label="함교 비서 라노 — 라노 공식 마스코트, 누르면 대화가 열립니다" title="누르면 자연을 부릅니다">' +
               '<span class="au-rim" aria-hidden="true"></span>' +
               '<span class="au-beam" aria-hidden="true"></span>' +
               '<div class="au-fig">' +
-                '<video id="auIdle" class="au-v on" src="./assets/assistant/ceo_av_idle.webm" ' +
-                  'poster="./assets/assistant/ceo_av_idle.png" muted loop playsinline preload="auto" aria-hidden="true"></video>' +
-                '<video id="auTalk" class="au-v" src="./assets/assistant/ceo_av_talk.webm" ' +
-                  'poster="./assets/assistant/ceo_av_talk.png" muted loop playsinline preload="auto" aria-hidden="true"></video>' +
-                '<img class="au-fallback" src="./assets/assistant/ceo_av_idle.png" alt="" aria-hidden="true">' +
+                '<span class="au-mascot llm" id="auMascot" aria-hidden="true">' +
+                  '<span class="llm-breathe"><img class="llm-img au-img" src="./assets/mascot/llano_mascot.webp" alt="" ' +
+                    'draggable="false" decoding="async" onerror="this.onerror=null;this.src=\'./assets/mascot/llano_mascot.png\'"></span>' +
+                '</span>' +
               '</div>' +
               '<span class="au-base" aria-hidden="true"></span>' +
             '</div>' +
@@ -325,15 +324,13 @@
     window.CEO_CONS = { open: setCons, toggle: toggleCons, state: function () { return { L: CONS.L, R: CONS.R }; } };
   }
 
-  /* 비서 누끼·영상을 미리 받아 두어, 부르는 즉시 그 자리에서 나타납니다 */
+  /* 비서 마스코트(투명 WebP)를 미리 받아 두어, 부르는 즉시 그 자리에서 움직입니다 */
   function preloadAssistant() {
     try {
-      ['ceo_av_idle.png', 'ceo_av_talk.png'].forEach(function (f) { var im = new Image(); im.decoding = 'async'; im.src = './assets/assistant/' + f; });
+      var im = new Image(); im.decoding = 'async'; im.src = './assets/mascot/llano_mascot.webp';
       var conn = navigator.connection || {};
       if (conn.saveData) return;
-      ['ceo_av_idle.webm', 'ceo_av_talk.webm'].forEach(function (f) {
-        try { fetch('./assets/assistant/' + f, { cache: 'force-cache' }).catch(function () {}); } catch (e) {}
-      });
+      try { fetch('./assets/mascot/llano_mascot.webp', { cache: 'force-cache' }).catch(function () {}); } catch (e) {}
     } catch (e) {}
   }
 
@@ -806,69 +803,23 @@
      2026-12-13 대표님 지시 — 함교에 선 사람이 말할 때는 입이 움직이는 talk 영상,
      말이 끝나면 숨 쉬는 idle 영상으로 스스로 돌아갑니다.
      음성 경로 3가지(일레븐랩스 성우 '미리' · OpenAI 실시간 음성 · 브라우저 음성) 모두 감지합니다. */
+  /* ── 8-2. 함교 비서 = 라노 공식 마스코트 (2026-12-21) ────────────────
+     · 평소엔 부드러운 숨쉬기(.llm-breathe) + 눈 깜빡임(투명 WebP 6초 루프).
+     · 부르면(말하거나 음성 창이 열리면) 함교 오른쪽에 통통 튀어 나와 서고,
+       말하는 동안 talk 상태(data-state="talk")로 호흡이 빨라집니다.
+     · 대화가 끝나면 0.7초 뒤 스르륵 물러납니다. (CEO_ASSIST.set API 그대로) */
   function assistAV() {
     var box = $('#cpkAssist');
     if (!box || box.getAttribute('data-b') === '1') return;
     box.setAttribute('data-b', '1');
-    var vi = $('#auIdle'), vt = $('#auTalk'), fb = box.querySelector('.au-fallback');
-    var state = 'idle', noAlpha = false;
+    var state = 'idle';
 
-    function draw(which) {
-      /* 누끼 첫 장면(PNG)을 먼저 보여 주고, 영상이 준비되면 그 위로 매끄럽게 넘깁니다 —
-         부르는 즉시 그 자리에 서 있도록 (2026-12-13 대표님 “부르면 매우 늦게 나와”). */
-      var v = which === 'talk' ? vt : vi;
-      var ready = false;
-      try { ready = !!(v && v.readyState >= 2 && v.videoWidth > 0); } catch (e) { ready = false; }
-      if (noAlpha || !ready) {
-        if (fb) {
-          var src = which === 'talk' ? './assets/assistant/ceo_av_talk.png' : './assets/assistant/ceo_av_idle.png';
-          if (fb.getAttribute('src') !== src) fb.setAttribute('src', src);
-          fb.classList.add('on');
-        }
-        vi.classList.remove('on'); vt.classList.remove('on');
-        try { vi.pause(); vt.pause(); } catch (e) {}
-        return;
-      }
-      var on = which === 'talk';
-      if (fb) fb.classList.remove('on');
-      vt.classList.toggle('on', on);
-      vi.classList.toggle('on', !on);
-      try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-      try { var o = on ? vi : vt; o.pause(); } catch (e) {}
-    }
     function set(s) {
       if (s === state) return;
       state = s;
       box.setAttribute('data-state', s);
-      draw(s);
     }
     window.CEO_ASSIST = { set: set, state: function () { return state; } };
-
-    /* 알파(투명)를 못 읽는 브라우저 — Safari 등은 누끼 PNG 로 대신합니다 */
-    function probe() {
-      try {
-        var c = doc.createElement('canvas'); c.width = 8; c.height = 8;
-        var x = c.getContext('2d'); x.drawImage(vi, 0, 0, 8, 8);
-        var d = x.getImageData(0, 0, 1, 1).data;
-        if (d[3] > 8) { noAlpha = true; draw(state); }
-      } catch (e) {}
-    }
-    if (vi && vi.requestVideoFrameCallback) {
-      try { vi.requestVideoFrameCallback(function () { probe(); }); } catch (e) { setTimeout(probe, 1400); }
-    } else { setTimeout(probe, 1400); }
-    /* Safari 처럼 VP9 알파를 아예 못 여는 경우 — 오류·무프레임이면 누끼 PNG 로 */
-    function fail() { if (!noAlpha) { noAlpha = true; draw(state); } }
-    if (vi) vi.addEventListener('error', fail);
-    if (vt) vt.addEventListener('error', fail);
-    /* 영상이 준비되는 대로 첫 장면 → 실제 영상으로 바꿔 끼웁니다 */
-    function warm() { try { draw(state); } catch (e) {} }
-    if (vi) { vi.addEventListener('loadeddata', warm); vi.addEventListener('canplay', warm); }
-    if (vt) { vt.addEventListener('loadeddata', warm); vt.addEventListener('canplay', warm); }
-    try { if (vi) { vi.load(); } if (vt) { vt.load(); } } catch (e) {}
-    setTimeout(function () { try { if (!vi || vi.readyState < 2 || !vi.videoWidth) fail(); } catch (e) { fail(); } }, 4000);
-    draw('idle');
-    /* 부르지 않았는데 계속 돌지 않도록 — 2.5초 뒤 한 번 멈춥니다 (부르면 다시 재생) */
-    setTimeout(function () { if (!shown) paused(); }, 2500);
 
     function speaking() {
       try { if (window.CEO_TTS && window.CEO_TTS.owns && window.CEO_TTS.owns()) return true; } catch (e) {}
@@ -887,11 +838,12 @@
       } catch (e) {}
       return false;
     }
-    function paused() {
-      try { if (vi) vi.pause(); if (vt) vt.pause(); } catch (e) {}
-    }
-    function resume() {
-      try { if (noAlpha) return; var v = state === 'talk' ? vt : vi; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    function hop() {
+      try {
+        var m = box.querySelector('.au-mascot');
+        if (!m) return;
+        m.classList.remove('llm-hop'); void m.offsetWidth; m.classList.add('llm-hop');
+      } catch (e) {}
     }
     /* 폰에서는 열린 음성 창 위쪽 빈자리에 서도록 — 창 높이에 맞춰 자리를 잡습니다 */
     function place() {
@@ -921,7 +873,7 @@
       if (want) {
         quietSince = 0;
         if (!shown) {
-          shown = true; place(); box.classList.add('show'); resume();
+          shown = true; place(); box.classList.add('show'); hop();
           /* 음성 창이 열리며 크기가 바뀌므로 조금 뒤 자리를 다시 잡습니다 */
           setTimeout(place, 180); setTimeout(place, 520); setTimeout(place, 1000);
         }
@@ -933,16 +885,9 @@
       if ((++tick % 6) === 0) place();
       /* 대화가 끝나면 0.7초 뒤 스르륵 물러나 사라집니다 */
       if (!quietSince) quietSince = Date.now();
-      else if (Date.now() - quietSince > 700) { shown = false; quietSince = 0; box.classList.remove('show'); set('idle'); paused(); }
+      else if (Date.now() - quietSince > 700) { shown = false; quietSince = 0; box.classList.remove('show'); set('idle'); }
     }, 160);
-    /* 화면이 가려지면 영상을 멈춰 배터리를 아낍니다 */
-    doc.addEventListener('visibilitychange', function () {
-      try {
-        if (doc.visibilityState === 'hidden') { paused(); }
-        else if (shown) { draw(state); resume(); }
-      } catch (e) {}
-    });
-    /* 누르면 자연을 부릅니다 */
+    /* 누르면 자연을 부릅니다 (통통 바운스는 전역 .llm 클릭 핸들러가 함께 처리) */
     box.addEventListener('click', function () {
       try {
         var b = $('#btnVoiceBottom') || $('#btnVoiceTop') || $('#cpkMic');
@@ -950,6 +895,16 @@
       } catch (e) {}
     });
   }
+
+  /* 🌿 2026-12-21 — 라노 공식 마스코트 클릭/터치 → 통통 바운스 */
+  doc.addEventListener('click', function (ev) {
+    var t = ev.target, m = t && t.closest ? t.closest('.llm') : null;
+    if (!m) return;
+    m.classList.remove('llm-hop'); void m.offsetWidth; m.classList.add('llm-hop');
+  }, { passive: true });
+  doc.addEventListener('animationend', function (ev) {
+    if (ev && ev.animationName === 'llmHop' && ev.target && ev.target.classList && ev.target.classList.contains('llm')) ev.target.classList.remove('llm-hop');
+  });
 
   function go() {
     doc.documentElement.classList.add('cpk');

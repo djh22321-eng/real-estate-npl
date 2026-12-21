@@ -667,7 +667,7 @@
     if (!body) return null;
     const row = document.createElement('div');
     row.className = 'llva-row ai';
-    row.innerHTML = '<span class="llva-av">🌿</span><div class="llva-b"></div>';
+    row.innerHTML = mascotAva() + '<div class="llva-b"></div>';
     body.appendChild(row);
     body.scrollTop = body.scrollHeight;
     return row.querySelector('.llva-b');
@@ -901,6 +901,26 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? '' : s)
     .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ═══ 2026-12-21 — 라노 공식 마스코트 (AI 안내 아바타) ═══════════════
+     · 눈 깜빡임 = 투명 애니메이션 WebP (6초 루프) · 숨쉬기 = CSS · 클릭/터치 = 통통 바운스 */
+  const MASCOT_WEBP = './assets/mascot/llano_mascot.webp';
+  const MASCOT_PNG = './assets/mascot/llano_mascot.png';
+  function mascotAva() {
+    return '<span class="llva-av llm" role="img" aria-label="라노 공식 마스코트" title="라노 공식 마스코트">' +
+      '<span class="llm-breathe"><img class="llm-img" src="' + MASCOT_WEBP + '" alt="" draggable="false" decoding="async" ' +
+      'onerror="this.onerror=null;this.src=&quot;' + MASCOT_PNG + '&quot;"></span></span>';
+  }
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target, m = t && t.closest ? t.closest('.llm') : null;
+      if (!m) return;
+      m.classList.remove('llm-hop'); void m.offsetWidth; m.classList.add('llm-hop');
+    }, { passive: true });
+    document.addEventListener('animationend', function (ev) {
+      if (ev && ev.animationName === 'llmHop' && ev.target && ev.target.classList) ev.target.classList.remove('llm-hop');
+    });
+  } catch (e) {}
 
   function won(v) {
     const n = Math.round(Number(v) || 0);
@@ -1186,7 +1206,7 @@
     if (!body) return;
     const row = document.createElement('div');
     row.className = 'llva-row ' + (mine ? 'me' : 'ai');
-    row.innerHTML = (mine ? '' : '<span class="llva-av">🌿</span>')
+    row.innerHTML = (mine ? '' : mascotAva())
       + '<div class="llva-b">' + html + '</div>';
     body.appendChild(row);
     body.scrollTop = body.scrollHeight;
@@ -1962,7 +1982,7 @@
     panel.setAttribute('aria-modal', 'false');
     panel.innerHTML =
       '<div class="llva-hd">' +
-        '<div class="llva-mark">' + (TXT_ONLY ? '💬' : '🎙️') + '</div>' +
+        '<div class="llva-mark llm" role="img" aria-label="라노 공식 마스코트" title="라노 공식 마스코트"><span class="llm-breathe"><img class="llm-img" src="' + MASCOT_WEBP + '" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=&quot;' + MASCOT_PNG + '&quot;"></span></div>' +
         '<div class="llva-tt"><b>' + esc(A('title')) + '</b><span>' + esc(A('sub')) + '</span></div>' +
         '<button type="button" class="llva-x" id="llvaClose" aria-label="' + esc(A('close')) + '">✕</button>' +
       '</div>' +

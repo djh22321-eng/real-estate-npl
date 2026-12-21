@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-20 (v180-lock)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-21 (v182-mascot)
+   · 2026-12-21 (v182-mascot) — 🌿 라노 공식 마스코트 적용: 첫 화면 인사 옆 마스코트(눈 깜빡임 투명 WebP·숨쉬기·첫 등장/클릭 통통 바운스) + 말풍선 AI 비서 아바타 마스코트 교체
    · 2026-12-20 (v180-lock) — 🔒 유료 OpenAI 잠금 대응: 이미지·음성 요청에 uid, 음성 SDP 중계에 uid 를 함께 보냅니다
    · 2026-12-20 (v179-ref) — 🔗 지인 초대(?ref=LA-XXXXX) · 이용권 지갑 공유 바(링크 복사·카톡 공유) · 결제창 10% 할인 배지 · 첫 코드 등록 10% 추가 적립
    · 2026-12-19 (v178-appdownload) — 📲 홈페이지 「안드로이드 앱 다운로드」 버튼 · 공식 트레이드 로고 아이콘 통일(manifest·파비콘·설치 시트) · /ai/download/ APK 는 서비스워커 캐시를 거치지 않음
@@ -27,13 +28,15 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v181-addr5f';
+const VERSION = 'llano-ai-v182-mascot';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
-  '/ai/app.css?v=20261220ref',
-  '/ai/app.js?v=20261220lock',
+  '/ai/app.css?v=20261221mascot',
+  '/ai/app.js?v=20261221mascot',
+  '/ai/mascot/llano_mascot.webp',
+  '/ai/mascot/llano_mascot.png',
   '/ai/i18n27.js?v=20261218o',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',

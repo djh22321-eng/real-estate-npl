@@ -175,3 +175,24 @@ body.llva-pro .toast-wrap{bottom:26px!important}
 @media print{
   .llva,.llva-fab{display:none!important}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   🌿 2026-12-21 — 라노 공식 마스코트 (AI 안내 비서 아바타 · llano.co.kr 공용)
+   · 눈 깜빡임 = 투명 애니메이션 WebP (./assets/mascot/llano_mascot.webp · 6초 루프)
+   · 숨쉬기 = CSS .llm-breathe · 클릭/터치 = .llm-hop (통통 바운스)
+   ══════════════════════════════════════════════════════════════════════════ */
+.llm{display:inline-block;position:relative;line-height:0;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.llm-breathe{display:block;transform-origin:50% 88%;animation:llmBreathe 4.2s ease-in-out infinite;will-change:transform}
+.llm-img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.llm-hop{animation:llmHop .95s cubic-bezier(.3,.72,.32,1) 1}
+@keyframes llmBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4%) scale(1.025)}}
+@keyframes llmHop{0%{transform:translateY(0) scale(1,1)}14%{transform:translateY(-17%) scale(.95,1.06)}28%{transform:translateY(0) scale(1.05,.95)}42%{transform:translateY(-9%) scale(.975,1.025)}56%{transform:translateY(0) scale(1.03,.97)}70%{transform:translateY(-3%) scale(1,1)}100%{transform:translateY(0) scale(1,1)}}
+@media (prefers-reduced-motion: reduce){.llm-breathe{animation:none}.llm-hop{animation:none}}
+
+/* 패널 머리 · 말풍선 아바타 — 마스코트가 꽉 차게 */
+.llva .llva-mark.llm{padding:1px;background:rgba(255,255,255,.16);overflow:visible}
+.llva .llva-mark.llm .llm-breathe{width:100%;height:100%}
+.llva .llva-mark.llm .llm-img{width:100%;height:100%;object-fit:contain}
+.llva .llva-av.llm{background:radial-gradient(circle at 50% 58%,#F4FCF8,#DCF4E8);border:1px solid #CFE2D5;overflow:hidden;padding:0}
+.llva .llva-av.llm .llm-breathe{width:100%;height:100%}
+.llva .llva-av.llm .llm-img{width:100%;height:100%;object-fit:contain}

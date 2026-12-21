@@ -718,3 +718,13 @@ html.cpk .og-jykpiant{background:rgba(30,140,90,.18);border-color:rgba(92,240,19
 .og-aistat{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
 .og-aistat .ab-go{padding:6px 11px;font-size:11px}
 @media(max-width:560px){ .og-ai-bn .ab-go{width:100%} .og-airow{grid-template-columns:64px minmax(0,1fr)} }
+
+/* ───────── 2026-12-21 🌿 총괄 비서실장 = 라노 공식 마스코트 (눈 깜빡임 WebP · 숨쉬기) ───────── */
+.og-jayeon .jv{background:radial-gradient(circle at 50% 62%,#F4FCF8 0%,#D5F1E4 100%)!important}
+.og-jayeon .jv-img{object-fit:contain!important;object-position:50% 50%!important;padding:3px;transform:none!important}
+.og-jayeon:hover .jv-img{transform:scale(1.08)!important}
+.og-hv .hv-face{object-fit:contain!important;object-position:50% 50%!important;padding:6px 0 30px}
+.og-hv .hv-emface{background:radial-gradient(circle at 50% 58%,#F4FCF8,#DCF4E8)!important}
+.og-hv .hv-emface img{object-fit:contain!important;object-position:50% 50%!important;padding:1px}
+.og-jyhero .jy-face{background:radial-gradient(circle at 50% 58%,#F4FCF8,#DCF4E8)}
+.og-jyhero .jy-face img{object-fit:contain!important;object-position:50% 50%!important}
