@@ -33,7 +33,7 @@
 <!-- 2026-12-13 대표님 선택 1안 — 나눔스퀘어라운드 (동글동글·친근). 굵기는 app.css 에서 500~600 으로 잡습니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound/nanumsquareround.min.css">
 <style>:root,html,body{color-scheme:light only}</style>
-<link rel="stylesheet" href="/ai/app.css?v=20261222snsfit2">
+<link rel="stylesheet" href="/ai/app.css?v=20261222sixfix">
 <!-- 🌿 라노 공식 마스코트 (눈 깜빡임 투명 WebP · 숨쉬기 · 통통 바운스) -->
 <link rel="preload" as="image" href="/ai/mascot/llano_mascot.webp" type="image/webp">
 <!-- 🎵 라노 (LLANO) 스튜디오 음악 5채널 플레이어 -->
@@ -283,17 +283,10 @@
         <button type="button" class="sq" data-sq="music"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.5l9-2.2v11"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.6" cy="15.3" r="2.6"/></svg></span><b>음악</b></button>
       </div>
 
-      <!-- 상단 하위 탭 — 크게, 한눈에 -->
-      <div class="sns-subtabs" id="snsSubtabs" role="tablist" aria-label="친구·대화방 전환">
-        <button type="button" role="tab" data-snstab="friends" class="on" aria-selected="true">👥 친구</button>
-        <button type="button" role="tab" data-snstab="rooms" aria-selected="false">💬 대화방</button>
-        <button type="button" role="tab" data-snstab="calllog" aria-selected="false">🕒 통화 기록</button>
-        <!-- 2026-12-17 (#77300) — 긴 글씨 대신 카톡처럼 아이콘 기호만: [🔍 찾기 토글] [👤+ 친구 추가] (뜻은 aria-label·title 로) -->
-        <button type="button" class="sns-sub-ic" id="snsFindBtn" aria-label="친구 찾기 — 이름·전화번호로 검색" title="🔍 친구 찾기 (이름·전화번호 검색)" aria-expanded="false" aria-controls="snsFriendSearch">🔍</button>
-        <button type="button" class="sns-sub-ic sns-sub-add" id="snsAddFriendBtn" aria-label="친구 추가 — 이름과 전화번호로 친구 등록" title="👤+ 친구 추가 (이름·전화번호로 등록)">👤+</button>
-        <!-- ☎ 2026-12-17 (#77402) — 키패드로 번호를 직접 눌러 바로 전화 (등록 안 된 번호도) -->
-        <button type="button" class="sns-sub-ic sns-sub-dial" id="snsDialBtn" aria-label="번호 직접 걸기 — 키패드로 전화" title="☎ 번호 직접 걸기 (키패드)">☎</button>
-      </div>
+      <!-- 2026-12-22 대표님 지시 — SNS 상단 중복 줄 정리: 예전 하위 탭 줄(친구·대화방·통화기록·🔍·👤+·☎)은
+           바로 위 8종 바로가기(#snsQGrid)와 같은 기능이 두 줄로 겹쳐 있어 하나로 합쳤습니다.
+           (친구·대화방·통화기록 = 위 8종의 탭, 번호걸기 = ☎, 친구추가 = 👤+ 는 그대로 있고,
+            찾기는 위 검색창 #snsTopSearch, 화상회의 = 화상·전화 탭, 음악 = 🎵 버튼으로 이어집니다.) -->
 
       <!-- ① 👥 친구 화면 -->
       <div class="sns-pane" id="snsPaneFriends">
@@ -1274,7 +1267,7 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=4" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/app.js?v=20261222snsfit2" defer></script>
+<script src="/ai/app.js?v=20261222sixfix" defer></script>
 <script src="/ai/music.js?v=8" defer></script>
 <script src="/ai/build-sim.js?v=6" defer></script>
 <!-- ═══ 🔒 2026-12-17 — 라노 원은 「사용자 모드」만 있습니다 (관리자 로그인·관리자 배지·SSO 수신 없음) ═══

@@ -46,6 +46,22 @@
   if (!Array.isArray(S.chapters)) S.chapters = [];
   if (!S.activeChapId) { S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId); }
 
+  /* 🔒 2026-12-22 — 예전에 기기에 저장된 대화(말풍선·예시 칩)에도 남아 있는 실제 사업자번호를
+     공개 예시 번호(123-45-67890)로 바꿉니다(대표님 지시 — 예시 버튼 사업자번호 제거). */
+  (function aiScrubBizNo() {
+    var NEEDLE = '549-08-03264', SAFE = '123-45-67890', hit = 0;
+    function scrub(v) {
+      if (typeof v === 'string') { if (v.indexOf(NEEDLE) >= 0) { hit++; return v.split(NEEDLE).join(SAFE); } return v; }
+      if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) v[i] = scrub(v[i]); return v; }
+      if (v && typeof v === 'object') { Object.keys(v).forEach(function (k) { v[k] = scrub(v[k]); }); return v; }
+      return v;
+    }
+    try {
+      scrub(S.thread); scrub(S.chapters); scrub(S.memo);
+      if (hit) { save(LS.thread, S.thread); save(LS.chapters, S.chapters); save(LS.memo, S.memo); }
+    } catch (eScrub) { }
+  })();
+
   function chapTitleFromThread(arr) {
     for (var i = 0; i < arr.length; i++) {
       if (arr[i] && arr[i].role === 'user' && arr[i].text) {
@@ -79,7 +95,21 @@
     save(LS.thread, S.thread);
     S.chips = []; renderQuickbar(); renderThread(); renderChapters();
     closeRail();
-    if (typeof switchMode === 'function') switchMode('ai');
+    /* 🧹 2026-12-22 — ☰ 저장된 대화에서 고른 대화는 방금 불러온 그대로 보여야 하므로
+       switchMode('ai') 의 '빈 창으로 새로 시작'을 잠시 끕니다. */
+    if (typeof switchMode === 'function') {
+      window.__llanoAiKeep = true;
+      try { switchMode('ai'); } finally { window.__llanoAiKeep = false; }
+    }
+  }
+  /* 🧹 2026-12-22 대표님 지시 — AI 비서 창은 열 때마다 항상 깨끗한 빈 대화로 시작합니다.
+     이전 대화는 지우지 않고 '저장된 대화'(☰ 메뉴)에 챕터로 보관만 합니다. */
+  function aiFreshStart() {
+    if (S.thread.length) { try { saveCurrentChapter(); } catch (eAF0) { } }
+    S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId);
+    S.thread = []; save(LS.thread, S.thread); S.chips = []; S.lastReply = '';
+    try { if (inputEl) { inputEl.value = ''; autoGrow(); } } catch (eAF1) { }
+    renderQuickbar(); renderThread(); renderChapters();
   }
   function deleteChapter(id) {
     S.chapters = S.chapters.filter(function (c) { return c.id !== id; });
@@ -400,7 +430,10 @@
     ensureDayPill();
     /* 2026-12-16 대표님 지시 — 화면에는 비서의 답변만 보입니다(내 질문 말풍선은 그리지 않음). */
     S.thread.forEach(function (m, idx) {
-      if (m && m.role === 'me') return;
+      if (!m) return;
+      /* 2026-12-22 대표님 지시 — 내가 친 글(노란 말풍선)도 AI 답변(민트 말풍선)과 색으로 확실히 구분해 함께 보입니다.
+         단, 길게 눌러 선택 삭제할 때는 기존처럼 답변 말풍선만 고릅니다. */
+      if (m.role === 'me' && TH_SEL.on) return;
       var node = buildMsg(m);
       if (!node) return;
       if (TH_SEL.on) thDecorate(node, idx);
@@ -1472,9 +1505,11 @@
       toast('🧠 기억해 두었습니다');
     }
 
-    pushMsg({ role: 'me', text: text, at: nowHM() });
-    /* 2026-12-16 대표님 지시 — 내가 한 질문은 화면에 띄우지 않습니다. 답변 자리에 대기 표시만 떴다가 답변으로 바뀝니다.
+    var _meMsg = { role: 'me', text: text, at: nowHM() };
+    pushMsg(_meMsg);
+    /* 2026-12-22 대표님 지시 — 내가 친 글은 노란 말풍선, 상대(AI)는 민트 말풍선으로 한눈에 색이 다르게 보입니다.
        (질문은 S.thread 에 남아 다음 턴의 history 로 서버에 함께 갑니다) */
+    try { threadEl.appendChild(buildMsg(_meMsg)); } catch (eMeB) { }
     scrollBottom();
     S.chips = []; renderQuickbar();
 
@@ -2040,7 +2075,7 @@
         role: 'ai',
         text: '🏛️ 공공데이터 · 정부조회를 열었습니다.\n· 건축물대장 — 용도·연면적·층·사용승인일·건폐율\n· 실거래가 — 아파트·연립·오피스텔·토지·상업업무용\n· 공시지가·토지 — 지목·면적·용도지역·㎡당 가격\n· 국세청 사업자 — 계속·휴업·폐업 상태\n주소나 사업자번호를 그대로 말하시면 즉시 조회해 표로 보여 드립니다.',
         at: nowHM(),
-        chips: ['서울 강남구 역삼동 736 건축물대장', '경기 고양시 일산동 공시지가', '부산 해운대구 우동 실거래가', '사업자번호 549-08-03264 상태']
+        chips: ['서울 강남구 역삼동 736 건축물대장', '경기 고양시 일산동 공시지가', '부산 해운대구 우동 실거래가', '사업자번호 123-45-67890 상태']
       };
       /* 🌍 2026-12-15 — 해외 기준이면 이 조회가 한국 공공데이터 전용임을 한 줄로 알립니다. */
       try {
@@ -2206,7 +2241,8 @@
     inputEl.style.height = Math.min(132, inputEl.scrollHeight) + 'px';
   }
 
-  $('#btnNew').addEventListener('click', newChat);
+  /* 2026-12-22 — 서람의 '＋ 새 대화'를 누르면 서람을 덮고 빈 대화 창을 바로 보여 줍니다 */
+  $('#btnNew').addEventListener('click', function () { try { closeRail(); } catch (eNR) { } newChat(); });
   $('#btnMore').addEventListener('click', function (e) {
     e.stopPropagation();
     var m = $('#moreMenu'); m.hidden = !m.hidden;
@@ -2236,7 +2272,8 @@
   function newChat() {
     if (S.thread.length) saveCurrentChapter();
     S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId);
-    S.thread = []; save(LS.thread, S.thread); S.chips = [];
+    S.thread = []; save(LS.thread, S.thread); S.chips = []; S.lastReply = '';
+    try { if (inputEl) { inputEl.value = ''; autoGrow(); } } catch (eNC0) { }
     renderQuickbar(); renderThread(); renderChapters();
     /* 2026-12-19 (v176-tapinput) — 새 대화를 열자마자 입력창 자동 포커스 삭제(눌렀을 때만 열림) */
   }
@@ -2339,7 +2376,7 @@
     if (navigator.share) {
       navigator.share({ title: '라노 (LLANO) · Global Open Talk', text: nick + '님이 글로벌 오픈톡에 초대했어요! 전 세계 친구와 1초 화상·음성·문자.', url: u }).catch(function () {});
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(u).then(function () { toast(t1('글로벌 오픈톡 초대 링크를 복사했어요!')); });
+      navigator.clipboard.writeText(u).then(function () { toast(t1('글로벌 오픈톡 초대 링크를 복사했어요!')); }).catch(function () { try { prompt('초대 링크:', u); } catch (e) { } });
     }
   });
 
@@ -2801,10 +2838,16 @@
   /* ── 시작 ────────────────────────────────────────────── */
   $('#memoCount').textContent = S.memo.length;
   /* 2026-12-18 — 메인 입력창은 27개국 모두 안내문구(placeholder)를 표시하지 않습니다 */
+  /* 🧹 2026-12-22 대표님 지시 — 앱에 들어오면 AI 비서 창은 항상 깨끗한 빈 대화로 시작합니다.
+     이전 대화는 지우지 않고 '저장된 대화'(☰ 메뉴)에 챕터로 보관만 합니다. */
+  if (S.thread.length) {
+    try { saveCurrentChapter(); } catch (eF0) { }
+    S.activeChapId = 'ch_' + Date.now(); save(LS.activeChap, S.activeChapId);
+    S.thread = []; save(LS.thread, S.thread); S.chips = []; S.lastReply = '';
+  }
   updateWho();
   renderThread();
-  if (S.thread.length && !S.chapters.length) saveCurrentChapter();
-  else renderChapters();
+  renderChapters();
   /* 2026-12-18 대표님 확정 — 첫 방문자 자동 팝업('내 정보' 시트) 끄기.
      앱을 열면 바로 메인 화면이 시원하게 보입니다. 내 정보는 필요할 때만
      프로필 아이콘(우측 상단 · 서랍 [내 정보])으로 직접 엽니다. */
@@ -3049,7 +3092,7 @@
       if (navigator.share) {
         navigator.share({ title: 'DH · 글로벌 AI SNS', text: '내 맞춤 AI 툴 공유! 접속하면 무료 이용권 혜택이 열립니다.', url: shareUrl }).catch(function () {});
       } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(shareUrl).then(function () { toast('내 맞춤 DH 공유 링크를 복사했어요!'); });
+        navigator.clipboard.writeText(shareUrl).then(function () { toast('내 맞춤 DH 공유 링크를 복사했어요!'); }).catch(function () { try { prompt('공유 링크:', shareUrl); } catch (e) { } });
       }
     });
     if ($('#passSubBtn')) $('#passSubBtn').addEventListener('click', function () {
@@ -3731,7 +3774,19 @@
       /* 남은 한국어(사전에 없는 것)를 화면 전체에서 한 번 더 훑습니다 */
       try { if (L18) L18.apply(document.body); } catch (e) {}
 
+      /* 🧹 2026-12-22 대표님 지시 — 언어를 바꾸거나 화면에 다시 들어올 때 검색창·입력창은 늘 빈칸
+         (안내문구·이전 검색어·입력값이 남지 않게) */
+      try { clearChatSearchInputs(); } catch (eClr0) { }
       document.title = '라노 (LLANO) · ' + info.label;
+    }
+    /* 🧹 2026-12-22 — 검색창·채팅 입력창을 깨끗한 빈칸으로 (placeholder 는 HTML에서 이미 0건) */
+    function clearChatSearchInputs() {
+      try {
+        ['#input', '#snsInput', '#snsTopSearch', '#snsFriendSearch', '#railSearch', '#custSearch', '#interpInput', '#lkSearchInput'].forEach(function (s) {
+          var i0 = $(s); if (i0 && i0.value) i0.value = '';
+        });
+        lkRoomsQ = ''; CL_Q = '';
+      } catch (e) { }
     }
     if ($('#langToggle') && $('#langBar')) {
       $('#langToggle').addEventListener('click', function () {
@@ -4978,28 +5033,10 @@
     function mentRender(name) {
       return mentGet().replace(/\[이름\]|\[name\]|\{이름\}/g, name || '친구');
     }
-    /* 📵 부재중 기록 — 1:1 톡방에 시스템 메시지로 남깁니다 */
+    /* 📵 2026-12-22 대표님 지시 — 부재중/통화 내역은 '통화기록' 탭에만 남깁니다(대화방에는 채팅만).
+       통화 기록은 callLogStart/callLogFinish/callLogAdd 가 이미 통화기록에 쌓으므로, 여기서는 대화방에 쓰지 않습니다. */
     function missPost(roomId, name) {
-      roomId = String(roomId || '');
-      if (!/^dm-/.test(roomId)) return Promise.resolve(null);
-      var nm = String(name || '친구').slice(0, 24);
-      var txt = '📞 ' + nm + '님이 통화를 걸었어요 (부재중)';
-      if (MISS_SEEN[roomId] && Date.now() - MISS_SEEN[roomId] < 60000) return Promise.resolve(null);
-      MISS_SEEN[roomId] = Date.now();
-      try {
-        var r = snsRooms.filter(function (x) { return x.id === roomId; })[0];
-        if (r) {
-          r.msgs = r.msgs || [];
-          r.msgs.push({ who: '라노', me: false, text: txt, at: nowHM(), sys: true });
-          if (r.msgs.length > 200) r.msgs = r.msgs.slice(-200);
-          saveSns();
-          if (activeRoomId === roomId && $('#snsView') && !$('#snsView').hidden) renderSns();
-        }
-      } catch (e0) { }
-      return sharePost('/ai/sns/messages', {
-        room: roomId, who: '라노', text: txt,
-        id: 'miss' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
-      }).catch(function () { return null; });
+      return Promise.resolve(null);
     }
     /* 💬 부재중 알림 · 초대 멘트 공유 시트 */
     function missSheet(name, phone, roomId) {
@@ -7509,10 +7546,44 @@
         x.classList.toggle('on', !!act && x.getAttribute('data-sq') === act);
       });
     }
+    /* 2026-12-22 대표님 지시 — 부재중·통화 기록은 '통화기록' 탭에만: 대화방 목록에서는 통화 메모만 있는 방을 숨기고,
+       미리보기·제목에서는 통화 메모를 건너뛰어 마지막 채팅 메시지를 보여 줍니다. */
+    function snsCallNoteText(t) {
+      t = String(t || '').trim();
+      return /^📞\s.*(통화를 걸었어요|부재중|거절|취소|연결)/.test(t) || /^📹\s.*(초대했어요|부재중|거절|통화)/.test(t);
+    }
+    function snsIsCallNote(m) {
+      if (!m) return false;
+      var t = String(m.text || '').trim();
+      if (m.img || m.geo) return false;
+      return snsCallNoteText(t);
+    }
+    function snsRoomLastChat(r) {
+      var ms = (r && r.msgs) || [];
+      for (var i = ms.length - 1; i >= 0; i--) { if (!snsIsCallNote(ms[i])) return ms[i]; }
+      return null;
+    }
+    function snsRoomIsChat(r) {
+      var ms = (r && r.msgs) || [];
+      if (!ms.length) return true;          /* 새로 연 빈 대화방·공개방은 그대로 */
+      return !!snsRoomLastChat(r);           /* 통화 메모만 쌓인 방은 대화방 목록에서 뺌 */
+    }
+    /* 전화번호는 대화방 목록·미리보기·제목에 그대로 찍지 않습니다 — 가운데를 가려 이름·별칭만 보이게 */
+    function snsMaskPhones(s) {
+      s = String(s == null ? '' : s);
+      return s.replace(/(\+?82[-\s.]?)?0?1[016789][-.\s.]?\d{3,4}[-.\s.]?\d{4}/g, function (m) {
+        var d = m.replace(/[^0-9]/g, '');
+        if (d.indexOf('82') === 0) d = '0' + d.slice(2);
+        return d.slice(0, 3) + '-****-' + d.slice(-4);
+      }).replace(/(^|[^0-9])(0[2-6]\d?)[-.\s.]?(\d{3,4})[-.\s.]?(\d{4})(?![0-9])/g, function (m, p, a, b, c) {
+        return p + a + '-****-' + c;
+      });
+    }
     function lkRoomList() {
       var q = String(lkRoomsQ || '').trim().toLowerCase();
       return snsRooms.filter(function (r) {
         if (!r) return false;
+        if (!snsRoomIsChat(r)) return false;   /* 통화 메모만 있는 방은 '통화기록' 탭에만 */
         if (lkPill === 'open' && !LK_PUBLIC_IDS[String(r.id)]) return false;
         if (lkPill === 'saju' && String(r.id) !== 'saju') return false;
         if (lkPill === 'daily' && String(r.id) !== 'daily') return false;
@@ -7546,6 +7617,12 @@
       snsTabCur = (tab === 'rooms' || tab === 'calllog') ? tab : 'friends';
       snsChatOpen = false;
       try { localStorage.setItem(SNS_TAB_LS, snsTabCur); } catch (e) { }
+      /* 🧹 2026-12-22 — 탭을 옮길 때 상단 검색창·검색어를 비워 이전 검색어가 남지 않게 */
+      try {
+        var _ts0 = $('#snsTopSearch'); if (_ts0 && _ts0.value) _ts0.value = '';
+        var _fs0 = $('#snsFriendSearch'); if (_fs0 && _fs0.value) _fs0.value = '';
+        lkRoomsQ = ''; CL_Q = '';
+      } catch (eClrTab) { }
       renderSns();
       try { snsFindApply(); } catch (eFA) { }
       /* 대화방 목록은 열 때마다 서버에서 새 소식을 한 번 당겨옵니다 */
@@ -7556,6 +7633,8 @@
       try { if (MSG_SEL.on) { MSG_SEL.on = false; MSG_SEL.ids = {}; msgSelSyncBar(); } } catch (eMS0) { }
       if (rid) activeRoomId = rid;
       snsChatOpen = true;
+      /* 🧹 2026-12-22 — 대화방에 들어올 때 채팅 입력칸은 빈칸으로 */
+      try { var _si0 = $('#snsInput'); if (_si0 && _si0.value) _si0.value = ''; } catch (eSi0) { }
       try { if (window.LLANO_TAPIN) window.LLANO_TAPIN.closeAll(); } catch (eTI2) { }
       renderSns();
       shareRoomSwitch();
@@ -7932,23 +8011,27 @@
         return;
       }
       lkList.forEach(function (r) {
-        var msgs = r.msgs || [];
-        var last = msgs.length ? msgs[msgs.length - 1] : null;
+        /* 2026-12-22 — 미리보기는 마지막 '채팅' 메시지 기준(부재중·통화 메모는 건너뜀) */
+        var last = snsRoomLastChat(r);
         var prev = last ? ((last.me ? t1('나') + ': ' : '') + String(last.text || (last.img ? t1('📷 사진') : ''))) : t1(r.sub || '');
         if (prev.length > 46) prev = prev.slice(0, 46) + '…';
+        prev = snsMaskPhones(prev);
         var rid = String(r.id);
         var picked = RM_SEL.on && !!RM_SEL.ids[rid];
         var row = el('button', 'sns-room-row' + (r.id === activeRoomId ? ' on' : '') +
           (RM_SEL.on ? ' sel' : '') + (picked ? ' picked' : ''));
         row.type = 'button';
-        row.title = r.title;
         /* 2026-12-17 (#77311) — 1:1 방(dm-…)은 상대 얼굴 사진, 사진이 없거나 단체방이면 기존 이모지 */
         var dmMemR = snsDmMemberOfRoom(r.id);
         var avR = dmMemR ? snsAvatarOf(dmMemR) : '';
+        var titleShown = snsMaskPhones(snsRoomName(r.title));
+        /* 2026-12-22 — 방 제목이 전화번호로만 되어 있으면 전화번호 대신 친구 이름만 표시 */
+        if (dmMemR && dmMemR.name && /\d{3,4}[-.\s.]?\d{4}/.test(String(r.title || ''))) titleShown = snsMaskPhones(String(dmMemR.name));
+        row.title = titleShown;
         row.innerHTML =
           (RM_SEL.on ? selCheckHtml(picked) : '') +
           '<span class="rr-ava' + (avR ? ' has-img' : '') + '" aria-hidden="true">' + (avR ? avaSlotHtml(avR, '') : esc(snsRoomEmoji(r.title))) + '</span>' +
-          '<span class="rr-txt"><b>' + esc(snsRoomName(r.title)) + '</b><i>' + esc(prev) + '</i></span>' +
+          '<span class="rr-txt"><b>' + esc(titleShown) + '</b><i>' + esc(prev) + '</i></span>' +
           '<span class="rr-meta">' + (snsUnreadOf(rid) ? '<i class="rr-un" aria-label="' + esc(t1('읽지 않음')) + '">' + (snsUnreadOf(rid) > 99 ? '99+' : String(snsUnreadOf(rid))) + '</i>' : '') + esc(last ? (last.at || '') : '') + '</span>';
         if (RM_SEL.on) {
           row.setAttribute('role', 'checkbox');
@@ -7970,7 +8053,7 @@
 
       var cur = snsRooms.find(function (r) { return r.id === activeRoomId; }) || snsRooms[0];
       if (!cur) { if ($('#snsMsgs')) $('#snsMsgs').innerHTML = ''; return; }
-      if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = cur.title;
+      if ($('#snsRoomTitle')) $('#snsRoomTitle').textContent = snsMaskPhones(cur.title);
       if ($('#snsRoomSub')) $('#snsRoomSub').textContent = t1(cur.sub) + (friends.length ? t1(' · 친구 {n}명', { n: friends.length }) : '');
       /* 2026-12-17 (#77311) — 1:1 대화방 헤더 얼굴 사진 (있을 때만) */
       var avaHd = $('#snsRoomAva');
@@ -8694,7 +8777,7 @@
         b.textContent = t1('🔗 방 초대 링크 복사');
         b.addEventListener('click', function () {
           var u = location.origin + '/ai/?call=' + encodeURIComponent(String(NETCALL.room).replace(/\s+/g, '-'));
-          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast(t1('화상방 초대 링크를 복사했어요!')); });
+          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast(t1('화상방 초대 링크를 복사했어요!')); }).catch(function () { try { toast(u); } catch (e0) { } });
         });
         host.parentNode.appendChild(b);
       } catch (e) { }
@@ -9338,6 +9421,9 @@
 
     var pendingCallRoom = '', pendingCallName = '', pendingCallPhone = '';
     function switchMode(mode) {
+      /* 🧹 2026-12-22 — 다른 화면에서 AI 비서로 돌아오는 건지 판단(진입 전에 AI 창이 보이고 있었는지) */
+      var _wasAi = false;
+      try { _wasAi = !threadEl.hidden && ($('#snsView') ? $('#snsView').hidden : true) && ($('#callView') ? $('#callView').hidden : true); } catch (eWA) { }
       if (mode !== 'sns' && snsSelMode) { try { snsSelExit(); } catch (eSel1) { } }
       /* 2026-12-17 — 화면을 옮기면 AI 대화 선택 모드도 닫습니다(다른 화면에 바가 남지 않게) */
       try { if (mode !== 'ai' && window.LLANO_THREAD_SEL_OFF) window.LLANO_THREAD_SEL_OFF(); } catch (eSel2) { }
@@ -9383,12 +9469,17 @@
         threadEl.hidden = true;
         if (comp) comp.hidden = true;
         if ($('#snsView')) $('#snsView').hidden = false;
+        /* 🧹 2026-12-22 — SNS 톡에 다시 들어올 때 검색창·채팅 입력창은 빈칸으로 */
+        try { clearChatSearchInputs(); } catch (eClrS) { }
         renderSns();
         try { snsSyncPanes(); } catch (e) { }
       } else {
         threadEl.hidden = false;
         if (comp) comp.hidden = false;
         if ($('#snsView')) $('#snsView').hidden = true;
+        /* 🧹 2026-12-22 대표님 지시 — AI 비서 탭으로 다시 들어오면 항상 깨끗한 빈 대화 창으로 시작
+           (이전 대화는 '저장된 대화'에 보관). ☰ 저장된 대화에서 불러오는 중이면(__llanoAiKeep) 그대로 둡니다. */
+        if (!_wasAi && !window.__llanoAiKeep) { try { aiFreshStart(); } catch (eAFS) { } }
       }
     }
     if ($('#btnCallOpts')) $('#btnCallOpts').addEventListener('click', function () { callOptsToggle(); });
@@ -10599,7 +10690,7 @@
     if ($('#snsCodeCopy')) $('#snsCodeCopy').addEventListener('click', function () {
       var c = ACCT.code || '';
       if (!c) { toast('아직 계정 코드가 없습니다 — 먼저 가입해 주세요'); return; }
-      if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { toast('📋 계정 코드 ' + c + ' 를 복사했습니다'); });
+      if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { toast('📋 계정 코드 ' + c + ' 를 복사했습니다'); }).catch(function () { toast('내 계정 코드: ' + c); });
       else toast('내 계정 코드: ' + c);
     });
     if ($('#snsFriendBtn')) $('#snsFriendBtn').addEventListener('click', function () { snsAddFriend(); });
@@ -10714,7 +10805,7 @@
       if (navigator.share) {
         navigator.share({ title: 'LLANO 친구 초대', text: nick + '님이 LLANO SNS 대화방에 초대했어요!', url: u }).catch(function () {});
       } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(u).then(function () { toast('친구 가입·대화방 초대 링크를 복사했어요!'); });
+        navigator.clipboard.writeText(u).then(function () { toast('친구 가입·대화방 초대 링크를 복사했어요!'); }).catch(function () { try { prompt('초대 링크:', u); } catch (e) { } });
       }
     });
     /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방 이동 + 라노 마크·설치·초대 원스톱 창 오픈 */
@@ -11189,7 +11280,7 @@
     var aBtn = q('#btnTopAddFr');
     if (aBtn && !aBtn.__lk) {
       aBtn.__lk = 1;
-      aBtn.addEventListener('click', function () { var b = q('#snsAddFriendBtn'); if (b) b.click(); });
+      aBtn.addEventListener('click', function () { var b = q('#snsQGrid [data-sq="add"]'); if (b) b.click(); });
     }
 
     /* ② 접이식 🎵 — 평소엔 아이콘만, 누를 때만 미니 플레이어가 펼쳐집니다 */
