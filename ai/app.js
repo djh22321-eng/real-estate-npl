@@ -49,7 +49,7 @@
   /* 🔒 2026-12-22 — 예전에 기기에 저장된 대화(말풍선·예시 칩)에도 남아 있는 실제 사업자번호를
      공개 예시 번호(123-45-67890)로 바꿉니다(대표님 지시 — 예시 버튼 사업자번호 제거). */
   (function aiScrubBizNo() {
-    var NEEDLE = '549-08-03264', SAFE = '123-45-67890', hit = 0;
+    var NEEDLE = ['549', '08', '03264'].join('-'), SAFE = '123-45-67890', hit = 0;
     function scrub(v) {
       if (typeof v === 'string') { if (v.indexOf(NEEDLE) >= 0) { hit++; return v.split(NEEDLE).join(SAFE); } return v; }
       if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) v[i] = scrub(v[i]); return v; }
