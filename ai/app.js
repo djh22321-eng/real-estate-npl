@@ -510,7 +510,7 @@
       try {
         if (k === 'web') { inputEl.value = '일목요연하게 찾아 줘: '; inputEl.focus(); autoGrow(); toast(t1('무엇이든 물어보시면 실시간 검색해 정리해 드려요')); return; }
         if (k === 'image') { openImageSheet(''); return; }
-        if (k === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.focus(); autoGrow(); return; }
+        if (k === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.blur(); autoGrow(); return; }
         if (k === 'place') { var gb = document.querySelector('#moreMenu [data-act="geo"]'); if (gb) gb.click(); return; }
         if (k === 'estate') { toolStart('estate'); return; }
         if (k === 'market') { inputEl.value = '최저가 찾아 줘: '; inputEl.focus(); autoGrow(); return; }
@@ -2055,13 +2055,13 @@
     }
     if (t === 'video') {
       inputEl.value = '영상 만들어 줘: ';
-      inputEl.focus(); autoGrow();
+      inputEl.blur(); autoGrow();
       toast('주제를 붙여 주세요 — 예) "오도산 숨은 가게 30초 쇼츠"');
       return;
     }
     if (t === 'music') {
       inputEl.value = '노래 만들어 줘: ';
-      inputEl.focus(); autoGrow();
+      inputEl.blur(); autoGrow();
       toast('장르와 주제를 붙여 주세요 — 예) "트로트, 오도산 길"');
       return;
     }
@@ -2303,8 +2303,8 @@
       if (a === 'estate') toolStart('estate');
       if (a === 'web') { inputEl.value = '찾아 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'image') openImageSheet('');
-      if (a === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.focus(); autoGrow(); }
-      if (a === 'music') { inputEl.value = '노래 만들어 줘: '; inputEl.focus(); autoGrow(); }
+      if (a === 'video') { inputEl.value = '영상 만들어 줘: '; inputEl.blur(); autoGrow(); }
+      if (a === 'music') { inputEl.value = '노래 만들어 줘: '; inputEl.blur(); autoGrow(); }
       if (a === 'tts') { inputEl.value = '이 문구로 음성 만들어 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'site') { inputEl.value = '홈페이지 만들어 줘: '; inputEl.focus(); autoGrow(); }
       if (a === 'doc') { inputEl.value = '문서 작성해 줘: '; inputEl.focus(); autoGrow(); }
