@@ -6516,10 +6516,10 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
         <span class="mnchip g" id="mnEstateCt">회원 대기 –</span>
       </div>
       <div class="mnacts">
-        <a class="mnlink warm" href="https://llano.co.kr/#apply" target="_blank" rel="noopener">정회원 신청 ↗</a>
-        <a class="mnlink" href="https://llano.co.kr/#board-s1" target="_blank" rel="noopener">오늘 추천물건 ↗</a>
-        <a class="mnlink" href="https://llano.co.kr/#board-s8" target="_blank" rel="noopener">법원경매 조회 ↗</a>
-        <a class="mnlink" href="https://llano.co.kr/#board-s9" target="_blank" rel="noopener">NPL 5사 ↗</a>
+        <a class="mnlink warm" href="https://llano.co.kr/#apply" target="_blank" rel="noopener" data-lmx-admin="llano">정회원 신청 ↗</a>
+        <a class="mnlink" href="https://llano.co.kr/#board-s1" target="_blank" rel="noopener" data-lmx-admin="llano">오늘 추천물건 ↗</a>
+        <a class="mnlink" href="https://llano.co.kr/#board-s8" target="_blank" rel="noopener" data-lmx-admin="llano">법원경매 조회 ↗</a>
+        <a class="mnlink" href="https://llano.co.kr/#board-s9" target="_blank" rel="noopener" data-lmx-admin="llano">NPL 5사 ↗</a>
       </div>
       <p class="mndo"><b>지금 할 일</b> — 오늘 추천물건 3건을 카톡으로 5명에게. 5,900원 1건 이용권으로 들어온 손님은 <b>13,100원만 더 내면 정회원</b>이 되니, 안내 문구를 반드시 함께 보내세요.</p>
     </div>
@@ -7163,7 +7163,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       <a class="card lk" href="https://dalkyeol.pages.dev/ja/" target="_blank" rel="noopener">
         <span class="ic">🌙</span><span class="tx"><b>月縁占い</b><span>dalkyeol.pages.dev/ja · 四柱推命（日本版）</span></span><span class="ar">↗</span>
       </a>
-      <a class="card lk" href="https://atomy-control.pages.dev/" target="_blank" rel="noopener" data-atomy1214="1">
+      <a class="card lk" href="https://atomy-control.pages.dev/" target="_blank" rel="noopener" data-atomy1214="1" data-lmx-admin="atomy">
         <span class="ic">🌐</span><span class="tx"><b>애터미 글로벌</b><span>atomy-control.pages.dev · 애터미 글로벌 컨트롤</span></span><span class="ar">↗</span>
       </a>
       <a class="card lk" href="https://youtu.be/BIEbInMgzlc" target="_blank" rel="noopener">
@@ -7779,27 +7779,65 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     /* 2026-12-17 — 라노 앱(llanoone.com/ai)은 사용자 모드만: 관리자 세션을 넘기지 않습니다 */
     atomy: 'https://atomy-control.pages.dev/'
   };
+  /* 2026-12-24 — 클릭한 링크의 #hash(#admin·#products·#apply 등) 보존:
+     링크 주소가 그 사이트의 허용 호스트일 때만 링크 주소를 도착지로 씁니다(대표 URL 은 그대로 폴백). */
+  var ADMIN_HOSTS = {
+    llano: ['llano.co.kr'],
+    saju: ['myeongunsaju.com'],
+    shop: ['llanomarket.com'],
+    dalkyeol: ['dalkyeol.com'],
+    atomy: ['atomy-control.pages.dev']
+  };
+  function adminUrlFor(btn, site) {
+    var base = ADMIN_URLS[site] || ADMIN_URLS.llano;
+    var href = '';
+    try { href = btn && btn.getAttribute ? String(btn.getAttribute('href') || '') : ''; } catch (e) { href = ''; }
+    if (!href) return base;
+    try {
+      var u = new URL(href);
+      if (u.protocol === 'https:' && (ADMIN_HOSTS[site] || []).indexOf(u.hostname) >= 0) return u.href;
+    } catch (e2u) { /* 잘못된 주소는 대표 URL 로 */ }
+    return base;
+  }
+  /* ?sso=1회용 코드는 해시 앞(쿼리)에 붙입니다 — https://llano.co.kr/?sso=…&#35;admin 처럼 해시를 보존합니다. */
+  function withSso(u, code) {
+    var h = '', i = u.indexOf('#');
+    if (i >= 0) { h = u.slice(i); u = u.slice(0, i); }
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'sso=' + encodeURIComponent(code) + h;
+  }
   /* 어드민 세션 토큰 — 관제실 PIN으로 한 번 받아 두고, 창을 닫을 때까지(만료 24시간) 다시 씁니다. */
   var TOKKEY = 'ceo.tok.v1';
+  var LSSESS = 'ceo.sess.v1';
   function tokGet() {
     try {
       var j = JSON.parse(sessionStorage.getItem(TOKKEY) || 'null');
       if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return String(j.t);
     } catch (e) { /* 무시 */ }
+    /* 2026-12-24 — 새 탭·홈 화면 앱 재실행·지문/얼굴(패스키) 로그인처럼 이 탭의 sessionStorage 가 비어 있어도
+       관제실은 localStorage 의 30일 세션 토큰(ceo.sess.v1)으로 열립니다. 그 토큰으로도 /ceo/sso/code 가
+       200 으로 코드를 발급하므로 2순위로 읽습니다. PIN·토큰은 주소창에 나가지 않고 60초 1회용 코드만 넘어갑니다. */
+    try {
+      var k = JSON.parse(localStorage.getItem(LSSESS) || 'null');
+      if (k && k.t && (!k.until || Date.parse(k.until) > Date.now())) return String(k.t);
+    } catch (e2) { /* 무시 */ }
     return '';
   }
   function tokSet(t, until) { try { sessionStorage.setItem(TOKKEY, JSON.stringify({ t: t, until: until || '' })); } catch (e) { /* 무시 */ } }
   function tokClear() { try { sessionStorage.removeItem(TOKKEY); } catch (e) { /* 무시 */ } }
   function openAdminSite(btn) {
     var site = btn.getAttribute('data-lmx-admin') || 'llano';
-    var url = ADMIN_URLS[site] || ADMIN_URLS.llano;
+    var url = adminUrlFor(btn, site);
     var pin = '';
     try { pin = String(sessionStorage.getItem('ceo.pin.v1') || ''); } catch (e0) { pin = ''; }
     var win = null;
     try { win = window.open('', '_blank'); } catch (e1) { win = null; }
-    function plain() {
-      try { if (win && !win.closed) win.location.href = url; else window.open(url, '_blank'); } catch (e3) { window.open(url, '_blank'); }
+    /* 2026-12-24 — 인앱 WebView 처럼 window.open 이 null(차단)을 돌려주면 무반응 대신 같은 탭으로 이동합니다. */
+    function openUrl(u) {
+      try { if (win && !win.closed) { win.location.href = u; return; } } catch (e1a) { /* 아래 폴백 */ }
+      try { var w = window.open(u, '_blank'); if (w) return; } catch (e1b) { /* 아래 폴백 */ }
+      try { window.location.href = u; } catch (e1c) { /* 무시 */ }
     }
+    function plain() { openUrl(url); }
     /* 2026-12-23 — 저장해 둔 세션 토큰이 서버에서 이미 폐기·만료됐으면(다른 창에서 '관리자 모드 나가기' 등)
        PIN 으로 새 토큰을 한 번만 다시 받아 이동합니다. 예전에는 곧바로 일반 열기로 떨어져 자동 로그인이 안 됐습니다. */
     function freshToken(cb) {
@@ -7822,8 +7860,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       }).then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) {
           if (d && d.ok && d.code) {
-            var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'sso=' + encodeURIComponent(d.code);
-            try { if (win && !win.closed) win.location.href = u; else window.open(u, '_blank'); } catch (e4) { window.open(u, '_blank'); }
+            openUrl(withSso(url, d.code));
             return;
           }
           /* 세션이 만료·폐기됐으면 PIN 으로 새 토큰을 받아 한 번 더 시도합니다. */
@@ -17227,7 +17264,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     box.innerHTML =
       '<a class="nv" href="https://map.naver.com/p/search/' + q + '" target="_blank" rel="noopener">🗺️ 네이버지도</a>' +
       '<a class="kk" href="https://map.kakao.com/link/roadview/' + lat.toFixed(6) + ',' + lng.toFixed(6) + '" target="_blank" rel="noopener">🚶 카카오 로드뷰</a>' +
-      '<a class="ln" href="https://llano.co.kr/analyzer.html?addr=' + q + '&view=rights#rights" target="_blank" rel="noopener">📑 라노 권리분석</a>';
+      '<a class="ln" href="https://llano.co.kr/analyzer.html?addr=' + q + '&view=rights#rights" target="_blank" rel="noopener" data-lmx-admin="llano">📑 라노 권리분석</a>';
   }
 
   /* ── 칩(추천 매물 · 오늘 접수 주소) ── */
@@ -20648,7 +20685,7 @@ var BP = (function(){
           '<div class="big">' + esc(r.big) + '</div>' +
           (r.meta ? '<div class="meta">' + esc(r.meta) + '</div>' : '') +
           '<div class="acts"><button type="button" data-shact="nab" data-addr="' + esc(r.addr) + '">🧭 내비</button>' +
-          '<a href="https://llano.co.kr/analyzer.html?addr=' + encodeURIComponent(r.addr) + '&view=rights#rights" target="_blank" rel="noopener">📑 권리분석</a></div>' +
+          '<a href="https://llano.co.kr/analyzer.html?addr=' + encodeURIComponent(r.addr) + '&view=rights#rights" target="_blank" rel="noopener" data-lmx-admin="llano">📑 권리분석</a></div>' +
           '</div>';
       }
       return '<div class="shr">' +
@@ -20661,7 +20698,7 @@ var BP = (function(){
         '<span>출처 경매마당 · 대법원</span></div>' +
         '<div class="acts"><button type="button" data-shact="sat" data-addr="' + esc(r.addr) + '">🛰️ 위성</button>' +
         '<button type="button" data-shact="nab" data-addr="' + esc(r.addr) + '">🧭 내비</button>' +
-        '<a href="https://llano.co.kr/analyzer.html?addr=' + encodeURIComponent(r.addr) + '&view=rights#rights" target="_blank" rel="noopener">📑 권리분석</a></div>' +
+        '<a href="https://llano.co.kr/analyzer.html?addr=' + encodeURIComponent(r.addr) + '&view=rights#rights" target="_blank" rel="noopener" data-lmx-admin="llano">📑 권리분석</a></div>' +
         '</div>';
     }).join('');
   }
@@ -24733,9 +24770,9 @@ var BP = (function(){
       </div>
       <div class="cvv-meta"><span>라노 그룹 · 글로벌 AI 기업</span><i></i><span>대표 임동호</span><i></i><span>1분 7초</span><i></i><span>YouTube 공개본</span></div>
       <div class="cvv-links">
-        <a href="https://llano.co.kr" target="_blank" rel="noopener">라노 부동산·NPL</a>
-        <a href="https://myeongunsaju.com" target="_blank" rel="noopener">명운사주 24시 AI</a>
-        <a href="https://llanomarket.com" target="_blank" rel="noopener">라노마켓</a>
+        <a href="https://llano.co.kr" target="_blank" rel="noopener" data-lmx-admin="llano">라노 부동산·NPL</a>
+        <a href="https://myeongunsaju.com" target="_blank" rel="noopener" data-lmx-admin="saju">명운사주 24시 AI</a>
+        <a href="https://llanomarket.com" target="_blank" rel="noopener" data-lmx-admin="shop">라노마켓</a>
         <a href="https://youtu.be/Fxdzzarw3AQ" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>
       </div>
       <div class="cvv-speech">
