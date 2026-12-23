@@ -11415,7 +11415,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         vipCopyText(links, P.emoji + ' ' + P.label + ' 발급 · 링크를 복사했습니다');
         vcResultPaint(g, P);
         try { vipShow(g); } catch (e){}
-        var capNote = (P.kind === 'unlimited' && g.until) ? ' · 서버 상한 ' + g.until + '까지' : (g.until ? ' · ' + vipDateText(g.until) + '까지' : ' · 기간 없음');
+        var capNote = P.kind === 'single' ? ' · 1회 사용' : ((P.kind === 'unlimited' && g.until) ? ' · 서버 상한 ' + g.until + '까지' : (g.until ? ' · ' + vipDateText(g.until) + '까지' : ' · 기간 없음'));
         toast(P.emoji + ' ' + P.label + ' 발급 · ' + vipSiteName(g.site) + capNote + ' · 링크 복사됨');
       })
       .catch(function(e){
@@ -11435,7 +11435,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     }).join('');
     box.hidden = false;
     box.innerHTML = '<div class="vc-rhd"><b>' + P.emoji + ' ' + esc(P.label) + ' 발급 완료</b>' +
-      '<span>' + esc(vipSiteName(g.site)) + (g.until ? ' · ' + esc(vipDateText(g.until)) + '까지' : ' · 기간 없음') + ' · 링크 복사됨</span></div>' +
+      '<span>' + esc(vipSiteName(g.site)) + (g.kind === 'single' ? ' · 1회 사용' : (g.until ? ' · ' + esc(vipDateText(g.until)) + '까지' : ' · 기간 없음')) + ' · 링크 복사됨</span></div>' +
       links +
       '<div class="vc-rbtns">' +
       '<button class="btn vpgold" type="button" data-act="vipShare" data-id="' + esc(g.id) + '">💬 카톡 보내기</button>' +
