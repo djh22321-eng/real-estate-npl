@@ -1,0 +1,224 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   🌤️ 라노 (LLANO) 현지 자동 날씨 배지 — 2026-12-24 · 독립 CSS (외부 의존 0)
+   ──────────────────────────────────────────────────────────────────────────
+   · 어느 사이트 상단 헤더에나 그대로 붙일 수 있는 자가 완결형 위젯
+     (index.html 연결: local-weather.css + local-weather.js 2줄)
+   · 모든 클래스는 lwx- 접두사 — 호스트 사이트 CSS 와 충돌하지 않습니다.
+   · 배지 = 아이콘 + 기온 알약 1개, 누르면 팝오버(현재 도시·기온·5일 예보·GPS·도시 변경)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.lwx {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  line-height: 1;
+  font-family: 'Pretendard Variable', Pretendard, 'NanumSquareRound', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+/* ── 상단 알약 배지 (아이콘 + 기온) ─────────────────────────────────── */
+.lwx-badge {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px 0 8px;
+  border: 1px solid rgba(15, 107, 79, .20);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff, #f0f6f4);
+  color: #063b2b;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(6, 59, 43, .10);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  direction: ltr;
+  transition: background .15s, border-color .15s, transform .12s;
+}
+.lwx-badge[hidden] { display: none !important; }
+.lwx-badge:hover { background: #ffffff; border-color: #10b981; }
+.lwx-badge:active { transform: scale(.95); }
+.lwx-badge:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+.lwx-ic { display: inline-block; font-size: 15px; line-height: 1; transform: translateY(-.5px); }
+.lwx-t { font-variant-numeric: tabular-nums; font-weight: 800; }
+.lwx-badge.is-loading { opacity: .55; }
+
+/* ── 팝오버 (body 에 붙는 fixed 카드 · backdrop-filter 컨테이닝 블록 영향 없음) ── */
+.lwx-pop {
+  position: fixed;
+  z-index: 120000;
+  box-sizing: border-box;
+  width: 336px;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 13px 14px 12px;
+  border: 1px solid rgba(15, 107, 79, .16);
+  border-radius: 18px;
+  background: #ffffff;
+  color: #0b2a20;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: 0 20px 52px -18px rgba(4, 30, 22, .50), 0 2px 8px rgba(4, 30, 22, .08);
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-font-smoothing: antialiased;
+}
+.lwx-pop[hidden] { display: none !important; }
+.lwx-pop * { box-sizing: border-box; }
+
+.lwx-hd { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.lwx-city {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 15.5px; font-weight: 800; letter-spacing: -.3px; color: #082019;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lwx-flag { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+.lwx-x {
+  flex: 0 0 auto;
+  width: 28px; height: 28px; margin: 0; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: #f1f5f4; color: #48606f;
+  font-size: 13px; line-height: 1; font-weight: 700;
+  cursor: pointer;
+}
+.lwx-x:hover { background: #e3ece9; color: #082019; }
+
+.lwx-now { display: flex; align-items: center; gap: 10px; padding: 2px 0 10px; }
+.lwx-now-ic { font-size: 40px; line-height: 1; flex: 0 0 auto; }
+.lwx-now-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lwx-now-t { font-size: 30px; font-weight: 900; letter-spacing: -1px; line-height: 1; color: #063b2b; font-variant-numeric: tabular-nums; }
+.lwx-now-l { font-size: 12.5px; font-weight: 700; color: #48606f; }
+
+.lwx-days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 9px 0 10px;
+  border-top: 1px solid #e6efec;
+}
+.lwx-day { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.lwx-dw { font-size: 11px; font-weight: 700; color: #48606f; white-space: nowrap; }
+.lwx-di { font-size: 19px; line-height: 1.1; }
+.lwx-dt { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lwx-dt b { font-size: 12px; font-weight: 800; color: #0b2a20; }
+.lwx-dt i { font-style: normal; font-size: 11px; font-weight: 600; color: #7b8f99; }
+
+.lwx-gps,
+.lwx-form button.lwx-go,
+.lwx-auto {
+  font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.lwx-gps {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: 40px; margin: 0; padding: 0 10px;
+  border: 1px solid #b7e6d1; border-radius: 12px;
+  background: linear-gradient(180deg, #eefbf4, #e0f5ea);
+  color: #065f46; font-size: 13px; font-weight: 800; letter-spacing: -.2px;
+  white-space: nowrap;
+}
+.lwx-gps:hover { background: #d9f4e6; border-color: #10b981; }
+.lwx-gps:disabled { opacity: .6; cursor: default; }
+
+.lwx-form { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; }
+.lwx-in {
+  flex: 1 1 auto; min-width: 0; height: 38px; margin: 0; padding: 0 11px;
+  border: 1px solid #cbd8d4; border-radius: 11px;
+  background: #ffffff; color: #0b2a20;
+  font-size: 16px; /* iOS 확대 방지 */
+  font-family: inherit; font-weight: 600; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+@media (min-width: 560px) { .lwx-in { font-size: 13px; } }
+.lwx-in::placeholder { color: #8a9ba3; font-weight: 500; }
+.lwx-in:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .14); }
+.lwx-form button.lwx-go {
+  flex: 0 0 auto; height: 38px; margin: 0; padding: 0 13px;
+  border: 1px solid #0f6b4f; border-radius: 11px;
+  background: #0f6b4f; color: #ffffff;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.1px; white-space: nowrap;
+}
+.lwx-form button.lwx-go:hover { background: #0b5a42; }
+.lwx-form button.lwx-go:disabled { opacity: .6; cursor: default; }
+
+.lwx-auto {
+  display: block; width: 100%; margin: 8px 0 0; padding: 6px 4px;
+  border: 0; background: none;
+  color: #0f766e; font-size: 12px; font-weight: 700; text-align: center;
+}
+.lwx-auto:hover { text-decoration: underline; }
+
+.lwx-msg { margin: 7px 2px 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #b45309; word-break: keep-all; }
+.lwx-msg:empty { display: none; }
+
+/* ── 다크 테마 대응 (호스트가 body[data-theme="dark"] 를 쓸 때) ─────── */
+body[data-theme="dark"] .lwx-badge {
+  background: linear-gradient(180deg, #102e26, #0a1f19);
+  border-color: #24728a; color: #eafff7;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+body[data-theme="dark"] .lwx-pop {
+  background: #0f231e; border-color: rgba(120, 220, 185, .22); color: #eafff7;
+  box-shadow: 0 20px 52px -18px rgba(0, 0, 0, .75);
+}
+body[data-theme="dark"] .lwx-city,
+body[data-theme="dark"] .lwx-now-t,
+body[data-theme="dark"] .lwx-dt b { color: #eafff7; }
+body[data-theme="dark"] .lwx-now-l,
+body[data-theme="dark"] .lwx-dw { color: #9fc4b7; }
+body[data-theme="dark"] .lwx-days { border-top-color: rgba(120, 220, 185, .18); }
+body[data-theme="dark"] .lwx-x { background: #1b3a32; color: #cfe9df; }
+body[data-theme="dark"] .lwx-in { background: #122a24; border-color: #2c5248; color: #eafff7; }
+body[data-theme="dark"] .lwx-in::placeholder { color: #7fa398; }
+body[data-theme="dark"] .lwx-gps { background: linear-gradient(180deg, #123a2e, #0d2c23); border-color: #1f6b53; color: #8ff0c8; }
+body[data-theme="dark"] .lwx-auto { color: #5fd3b0; }
+
+/* ── 라노 앱 상단 헤더 전용 배치 (2026-12-24) ───────────────────────────
+   · 앱 헤더(.app .topbar)는 로고 묶음이 화면 정중앙에 절대 배치되고
+     오른쪽 .top-actions 에는 아이콘 3개가 꽉 차 있어서, 좁은 화면에서는
+     배지가 로고를 가리게 됩니다.
+   · 그래서 좁은 화면(≤999px)에서는 ☰ 왼쪽 버튼 바로 옆의 빈자리(로고 왼쪽)에
+     absolute 로 띄웁니다 — 기존 ☰·로고·아이콘 위치는 그대로 0px도 손대지 않습니다.
+     (넓은 화면 ≥1000px 은 기존처럼 .top-actions 맨 앞 — 로고와 겹치지 않는 빈자리) */
+@media (max-width: 999px) {
+  .app .topbar .lwx {
+    position: absolute;
+    left: auto;
+    inset-inline-start: 52px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+}
+@media (max-width: 380px) {
+  .app .topbar .lwx { inset-inline-start: 48px; }
+}
+/* 아주 좁은 화면(≤345px)에서는 로고와 겹칠 수 있어 배지만 숨깁니다(앱의 다른 배지와 같은 규칙) */
+@media (max-width: 345px) {
+  .app .topbar .lwx { display: none !important; }
+}
+
+/* ── 좁은 화면(모바일 상단 헤더) — 배지를 더 작게 ──────────────────── */
+@media (max-width: 430px) {
+  .lwx-badge { height: 29px; padding: 0 7px 0 6px; gap: 2px; font-size: 11.5px; }
+  .lwx-ic { font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .lwx-badge { height: 28px; padding: 0 5px 0 4px; gap: 1px; font-size: 11px; letter-spacing: -.4px; }
+  .lwx-ic { font-size: 12px; }
+}
+@media (max-width: 335px) {
+  .lwx-badge { padding: 0 5px; }
+  .lwx-t { font-size: 10.5px; }
+}

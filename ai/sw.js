@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
-   라노 AI (LLANO AI) 서비스워커 · 2026-12-22 (v189-nokb)
+   라노 AI (LLANO AI) 서비스워커 · 2026-12-24 (v190-wx)
+   · 2026-12-24 (v190-wx) — 🌤️ 상단 현지 자동 날씨 배지(local-weather.js·local-weather.css · 독립 파일 · 권한 창 0개 · 위치 저장 0건) · 네트워크 우선 캐시에 추가
    · 2026-12-22 (v189-nokb) — ⌨️ 영상 제작·노래 제작 클릭 시 입력창 자동 포커스(폰 키보드 자동 팝업) 제거
    · 2026-12-22 (v188-6fix) — 🚀 6대 개편: AI 비서 늘 빈 창 시작(이전 대화는 저장된 대화에 보관) · 예시 칩 사업자번호 제거 · SNS 톡 상단 중복 줄 정리(8종 바로가기 한 줄) · 대화방에는 채팅만(부재중/통화는 통화기록에만·전화번호 마스킹) · 내 질문(노란 말풍선) vs AI 답변(민트) 구분 · 검색·입력창 늘 빈칸
    · 2026-12-22 (v186-modernglass) — ✨🎨 상단 바·소리 줄·모드 탭·아이콘 알약 버튼·말풍선 = 모던 화이트 유리 광택(linear-gradient(rgba(255,255,255,.96)→rgba(245,247,249,.94)) + blur(18px) + 안쪽 하이라이트 + 부드러운 그림자, border 0) · 선택 탭 딥 에메랄드 입체 그라데이션(#148A66→#0C5E44)·비선택 순백 · 로고 락업 brightness(.68) contrast(1.25) saturate(1.18) · AI 답변 민트 #E7F7EF·내 질문 #FEE500 유지 · 다크는 기존 다크 바 유지
@@ -33,7 +34,7 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v189-nokb';
+const VERSION = 'llano-ai-v190-wx';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
@@ -53,6 +54,8 @@ const CORE = [
   '/ai/music.js?v=8',
   '/ai/i18n27_music.js?v=3',
   '/ai/build-sim.js?v=6',
+  '/ai/local-weather.css?v=20261224',
+  '/ai/local-weather.js?v=20261224',
   '/ai/manifest.webmanifest',
   '/ai/icon-mobius-white.png',
   '/ai/icon-mobius-white-192.png',
@@ -82,7 +85,7 @@ const CORE = [
 
 /* 네트워크 우선 대상 — 화면·핵심 스타일·핵심 스크립트
    (이 파일들이 캐시 우선이면 폰에서 어제 화면이 계속 떠서 배율·레이아웃 수정이 안 보입니다) */
-const NET_FIRST_RE = /^\/ai\/(?:(?:index\.html)?|(?:app|music|i18n27|i18n27_wallet|i18n27_cam|i18n27_geo|i18n27_music|geo-share|build-sim)\.(?:css|js))$/;
+const NET_FIRST_RE = /^\/ai\/(?:(?:index\.html)?|(?:app|music|i18n27|i18n27_wallet|i18n27_cam|i18n27_geo|i18n27_music|geo-share|build-sim|local-weather)\.(?:css|js))$/;
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
