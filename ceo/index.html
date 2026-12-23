@@ -5459,9 +5459,13 @@ body[data-theme] .emgRow code{color:#7C5A00;background:#FFF7D6}
 try{var _skin=localStorage.getItem('ceo.skin.v1');if(_skin==='green'){document.documentElement.setAttribute('data-skin','green');var _sb=document.getElementById('skinGreenBase'),_sg=document.getElementById('skinGreenCss');if(_sb)_sb.media='all';if(_sg)_sg.media='all';}}catch(e){}</script>
 <!-- 2026-12-13 🎙️ 비서 ON/OFF — 첫 그림 전에 꺼짐 상태를 먼저 반영(아바타 깜빡임 없음) -->
 <script>try{if(localStorage.getItem('ceo.assist.v1')==='0')document.documentElement.setAttribute('data-assist','off');}catch(e){}</script>
+<!-- 2026-12-24 🫥 비서 부동 창은 기본 닫힘 — 저장된 열림 상태만 첫 그림 전에 반영 -->
+<script>try{if(localStorage.getItem('ceo.avdock.v1')==='1')document.documentElement.setAttribute('data-avdock','1');}catch(e){}</script>
 <!-- 2026-12-13 🛰️ 위성 ↔ 📺 유튜브·TV 전환 · 🎙️ 비서 ON/OFF (독립 모듈) -->
 <link rel="stylesheet" href="./sat_tv.css?v=5">
 <link rel="stylesheet" href="./assist_power.css?v=5">
+<!-- 2026-12-24 🌤️ 상단 현지 자동 날씨 배지 (자가 완결형 · 라노 앱과 같은 위젯 · 위치 저장 0건 · 권한 창 0개 · 0원) -->
+<link rel="stylesheet" href="./local-weather.css?v=20261224">
 <!-- 2026-12-21 🌿 함교 비서 — 라노 공식 마스코트(눈 깜빡임 투명 WebP)를 미리 받아 두어 부르는 즉시 나타납니다 -->
 <link rel="preload" as="image" href="./assets/mascot/llano_mascot.webp" type="image/webp">
 <style id="ceo-vision-css">
@@ -5874,6 +5878,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <button class="mntab" data-act="tab" data-tab="money" role="tab">💰 수익·제작실</button>
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
     <button class="asqtab" data-act="tab" data-tab="asqueue" role="tab" title="24시간 AS 자동 접수함 — 승인 대기 티켓을 1탭으로 승인·보류·완료">🛠️ AS 승인 큐<span class="b zero" id="b-asqueue">0</span></button>
+    <button class="fnltab" data-act="tab" data-tab="funnel" role="tab" title="📊 방문·이탈 현황 — 단계별 인원·전환율·이탈률·재방문 (익명 숫자만 · 개인정보 0건)">📊 방문·이탈 현황</button>
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
     <button class="viptab" data-act="tab" data-tab="vip" role="tab">👑 VIP 권한</button>
     <button class="billtab" data-act="tab" data-tab="bills" role="tab">💳 고정비·만기</button>
@@ -6490,7 +6495,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
       <div class="mnacts">
         <a class="mnlink warm" href="https://myeongunsaju.com/#products" target="_blank" rel="noopener" data-lmx-admin="saju">명운사주 상품·신청 ↗</a>
         <a class="mnlink" href="https://dalkyeol.com/" target="_blank" rel="noopener" data-lmx-admin="dalkyeol">달결 한국판 ↗</a>
-        <a class="mnlink" href="https://dalkyeol.pages.dev/ja/" target="_blank" rel="noopener">月縁 일본판 ↗</a>
+        <a class="mnlink" href="https://dalkyeol.pages.dev/ja/" target="_blank" rel="noopener" data-lmx-admin="dalkyeol">月縁 일본판 ↗</a>
         <button class="mnlink" type="button" data-mn-tab="orders">접수 확인 →</button>
       </div>
       <p class="mndo"><b>지금 할 일</b> — 새 접수는 3시간 안에 첫 답장. 9,900원 상담을 전화 15분(15,000원)으로 한 단계 올리면 같은 손님에서 매출이 1.5배가 됩니다.</p>
@@ -7160,7 +7165,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       <a class="card lk" href="https://dalkyeol.com/" target="_blank" rel="noopener" data-lmx-admin="dalkyeol">
         <span class="ic"><img src="./icons/dalkyeol-192.png" alt="" width="26" height="26" style="width:26px;height:26px;border-radius:7px;display:block"></span><span class="tx"><b>달결사주</b><span>dalkyeol.com · 24시 AI 사주 상담</span></span><span class="ar">↗</span>
       </a>
-      <a class="card lk" href="https://dalkyeol.pages.dev/ja/" target="_blank" rel="noopener">
+      <a class="card lk" href="https://dalkyeol.pages.dev/ja/" target="_blank" rel="noopener" data-lmx-admin="dalkyeol">
         <span class="ic">🌙</span><span class="tx"><b>月縁占い</b><span>dalkyeol.pages.dev/ja · 四柱推命（日本版）</span></span><span class="ar">↗</span>
       </a>
       <a class="card lk" href="https://atomy-control.pages.dev/" target="_blank" rel="noopener" data-atomy1214="1" data-lmx-admin="atomy">
@@ -7785,7 +7790,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     llano: ['llano.co.kr'],
     saju: ['myeongunsaju.com'],
     shop: ['llanomarket.com'],
-    dalkyeol: ['dalkyeol.com'],
+    dalkyeol: ['dalkyeol.com', 'dalkyeol.pages.dev'],
     atomy: ['atomy-control.pages.dev']
   };
   function adminUrlFor(btn, site) {
@@ -8048,6 +8053,66 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       <span>🔐 관리자 PIN·세션 토큰이 있을 때만 서버가 내려줍니다 (GET /admin/as/queue · POST /admin/as/decision)</span>
       <span>🆕 <b>[TEST]</b> 배지가 붙은 티켓은 점검용 — 1탭으로 정리하세요</span>
       <span>🏷️ 접수번호 형식 AS-YYYYMMDD-XXXX</span>
+    </div>
+  </section>
+  <!-- ══════════ 📊 방문·이탈 현황 (2026-12-24) ══════════
+       · 공개 익명 카운터 POST /ai/funnel 이 KV에 남긴 «날짜 × 사이트 × 단계별 숫자»만 읽습니다.
+       · 개인정보(IP·이름·이메일·생년월일·GPS) 저장 0건 · 관리자 PIN·세션 토큰으로만 조회합니다. -->
+  <section data-panel="funnel" hidden>
+    <div class="card fnl-hero">
+      <div class="fnl-hl">
+        <span class="fnl-ic" aria-hidden="true">📊</span>
+        <div class="fnl-ht">
+          <h2>방문·이탈 현황 <i>VISITOR FUNNEL</i></h2>
+          <p>어느 단계로 들어와 어디서 나가는지 한 화면으로 봅니다 · 개인정보 0건 · 날짜 × 사이트 × 단계별 숫자만 집계(90일 뒤 자동 삭제)</p>
+          <p class="fnl-excl"><span aria-hidden="true">🚫</span>관리자 · VIP 실험 · 자동 점검 방문은 집계 제외 — 일반 방문 숫자만 셉니다</p>
+        </div>
+      </div>
+      <div class="fnl-hr">
+        <span class="fnl-live" id="fnlLive"><i></i>불러오는 중</span>
+        <span class="fnl-when" id="fnlWhen">—</span>
+        <button class="btn xs" id="fnlReload" type="button">↻ 새로고침</button>
+      </div>
+    </div>
+
+    <div class="card fnl-filters" role="group" aria-label="방문·이탈 현황 필터">
+      <div class="fnl-frow"><span class="lb">기간</span>
+        <button class="fnl-chip on" type="button" data-fnlperiod="1" aria-pressed="true">오늘</button>
+        <button class="fnl-chip" type="button" data-fnlperiod="7" aria-pressed="false">7일</button>
+        <button class="fnl-chip" type="button" data-fnlperiod="30" aria-pressed="false">30일</button>
+      </div>
+      <div class="fnl-frow"><span class="lb">사이트</span>
+        <button class="fnl-chip on" type="button" data-fnlsite="" aria-pressed="true">전체</button>
+        <button class="fnl-chip" type="button" data-fnlsite="mys" aria-pressed="false">명운사주</button>
+        <button class="fnl-chip" type="button" data-fnlsite="dk" aria-pressed="false">달결</button>
+        <button class="fnl-chip" type="button" data-fnlsite="shop" aria-pressed="false">라노마켓</button>
+        <button class="fnl-chip" type="button" data-fnlsite="llano" aria-pressed="false">부동산</button>
+        <button class="fnl-chip" type="button" data-fnlsite="app" aria-pressed="false">라노 앱</button>
+      </div>
+    </div>
+
+    <div class="card fnl-notice" id="fnlNotice" hidden>
+      <span class="fnl-nmsg" id="fnlNMsg">🔐 관리자 인증이 필요합니다.</span>
+      <button class="btn xs gold" id="fnlRelogin" type="button">🔒 잠금 후 PIN 다시 입력</button>
+    </div>
+
+    <div class="fnl-kpi" role="group" aria-label="방문·이탈 요약">
+      <div class="card fnl-k v"><em>첫 화면 도착</em><b id="fnlKView">–</b><span id="fnlKViewSub">선택 기간 · 선택 사이트의 도착 수</span></div>
+      <div class="card fnl-k c"><em>완료</em><b id="fnlKDone">–</b><span id="fnlKDoneSub">도착 → 완료</span></div>
+      <div class="card fnl-k r"><em>전체 전환율</em><b id="fnlKConv">–</b><span id="fnlKConvSub">도착 → 완료</span></div>
+      <div class="card fnl-k b"><em>재방문</em><b id="fnlKRet">–</b><span id="fnlKRetSub">도착 대비 –</span></div>
+    </div>
+
+    <div class="card fnl-card">
+      <div class="fnl-chd"><b>단계별 인원 · 전환율 · 이탈률</b><span class="fnl-csub" id="fnlRange">—</span></div>
+      <div class="fnl-funnel" id="fnlFunnel"><div class="fnl-empty">불러오는 중…</div></div>
+      <div class="fnl-sites" id="fnlSites" aria-label="사이트별 요약 (누르면 그 사이트만 보기)"></div>
+    </div>
+
+    <div class="fnl-foot">
+      <span>🔐 관리자 PIN·세션 토큰이 있을 때만 서버가 내려줍니다 (GET /admin/funnel)</span>
+      <span>📥 입력 — POST /ai/funnel (공개 · 허용 site 5종 × step 7종 화이트리스트만 · 관리자·VIP 실험·봇 UA 는 skipped)</span>
+      <span>🕵️ 저장은 날짜 × 사이트 × 단계별 «숫자»뿐 — IP·기기·이름·이메일·GPS 0건 · 90일 뒤 자동 삭제</span>
     </div>
   </section>
   </main>
@@ -9525,7 +9590,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     document.body.classList.add('authed');
     document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
-    showTab(['home','org','money','orders','bookings','shop','vault','brandvault','one','blueprint','links','vip','bills','receipts','asqueue'].indexOf(h) >= 0 ? h : 'home');
+    showTab(['home','org','money','orders','bookings','shop','vault','brandvault','one','blueprint','links','vip','bills','receipts','asqueue','funnel'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
     refresh(true);
     checkSites();
@@ -9612,6 +9677,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     if (name === 'receipts'){ try { rcLoad(false); } catch (e){ /* 무시 */ } }
     if (name === 'one'){ try { if (window.LLANO_ONE) window.LLANO_ONE.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'asqueue'){ try { if (window.AS_QUEUE) window.AS_QUEUE.onShow(); } catch (e){ /* 무시 */ } }
+    if (name === 'funnel'){ try { if (window.FUNNEL) window.FUNNEL.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'money'){ try { MN.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'org'){ try { if (window.ORG) window.ORG.onShow(); } catch (e) { /* 무시 */ } }
     if (name === 'vip') { try { vipFormPaint(); setTimeout(function(){ if (authed){ if (!VIP.checked) vipAdminCheck(); vipLoad(); } }, 160); } catch (e) { /* 무시 */ } }
@@ -15440,7 +15506,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   window.addEventListener('hashchange', function(){
     if (!authed) return;
     var h = (location.hash || '').replace('#','');
-    if (['home','orders','bookings','shop','vault','blueprint','links','asqueue'].indexOf(h) >= 0) showTab(h);
+    if (['home','orders','bookings','shop','vault','blueprint','links','asqueue','funnel'].indexOf(h) >= 0) showTab(h);
   });
 
   /* ══════════ 3D 우주 위성 관제 — MapLibre Globe · Esri World Imagery · Fly-To (2026-12-10) ══════════
@@ -25772,5 +25838,415 @@ var BP = (function(){
   }, 2500);
 })();
 </script>
+
+<!-- 📊 2026-12-24 — 방문·이탈 현황 (fnl- 접두사만 사용 · 기존 화면과 섞지 않습니다) -->
+<style id="fnl-css">
+.fnl-hero{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 15px;margin:0 0 10px}
+.fnl-hl{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 260px}
+.fnl-ic{display:grid;place-items:center;width:44px;height:44px;flex:0 0 auto;border-radius:13px;font-size:22px;background:rgba(124,232,255,.1);border:1px solid rgba(124,232,255,.36);box-shadow:inset 0 1px 0 rgba(184,241,255,.25)}
+.fnl-ht{min-width:0}
+.fnl-ht h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.02em;color:var(--ink);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.fnl-ht h2 i{font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.fnl-ht p{margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.fnl-ht p.fnl-excl{margin:5px 0 0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,213,107,.45);background:rgba(255,213,107,.10);font-size:10.5px;font-weight:900;color:#FFE0A6;line-height:1.45;max-width:100%;overflow-wrap:anywhere}
+.fnl-hr{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fnl-live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:var(--mint2);white-space:nowrap}
+.fnl-live i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:fnlPulse 2s infinite}
+.fnl-live.bad{color:var(--red)}.fnl-live.bad i{background:var(--red);animation:none}
+@keyframes fnlPulse{0%{box-shadow:0 0 0 0 rgba(123,255,196,.55)}70%{box-shadow:0 0 0 9px rgba(123,255,196,0)}100%{box-shadow:0 0 0 0 rgba(123,255,196,0)}}
+@media(prefers-reduced-motion:reduce){.fnl-live i{animation:none}}
+.fnl-when{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.fnl-filters{padding:10px 13px;margin:0 0 10px;display:flex;flex-direction:column;gap:7px}
+.fnl-frow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.fnl-frow .lb{font-size:10.5px;font-weight:900;color:var(--muted);min-width:38px;letter-spacing:.02em}
+.fnl-chip{border:1px solid var(--line2);background:rgba(124,232,255,.05);color:var(--ink2);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fnl-chip:hover{border-color:var(--line)}
+.fnl-chip.on{background:rgba(124,232,255,.16);border-color:rgba(124,232,255,.6);color:#7CE8FF;font-weight:900}
+.fnl-notice{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 13px;margin:0 0 10px;border-color:rgba(255,138,138,.5) !important;box-shadow:0 0 0 1.4px rgba(255,138,138,.4),0 14px 30px -22px #000 !important}
+.fnl-nmsg{font-size:12.5px;font-weight:900;color:#FFD1D1;flex:1 1 200px;line-height:1.5}
+.fnl-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 10px}
+@media(max-width:760px){.fnl-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fnl-k{position:relative;padding:11px 13px 11px 15px;min-width:0;overflow:hidden}
+.fnl-k::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line);border-radius:4px}
+.fnl-k.v::before{background:var(--teal)}.fnl-k.c::before{background:var(--mint)}.fnl-k.r::before{background:var(--amber)}.fnl-k.b::before{background:var(--gold2)}
+.fnl-k em{display:block;font-style:normal;font-size:11.5px;font-weight:900;color:var(--muted)}
+.fnl-k b{display:block;margin-top:3px;font-size:25px;font-weight:900;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.fnl-k span{display:block;margin-top:2px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.fnl-card{padding:12px 14px 14px;margin:0 0 10px}
+.fnl-chd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.fnl-chd b{font-size:13.5px;font-weight:900;color:var(--ink)}
+.fnl-csub{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fnl-funnel{display:flex;flex-direction:column;gap:9px}
+.fnl-empty{padding:26px 12px;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.6}
+.fnl-empty span{display:block;margin-top:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.85}
+.fnl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.fnl-rl{flex:0 0 152px;display:flex;align-items:center;gap:6px;min-width:0}
+.fnl-n{width:20px;height:20px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#04202b;background:var(--teal)}
+.fnl-row.first .fnl-n{background:#7CE8FF}
+.fnl-row.last .fnl-n{background:var(--gold2)}
+.fnl-rl b{font-size:12.5px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-rb{flex:1 1 120px;min-width:90px;height:14px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;border:1px solid var(--line2)}
+.fnl-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--mint));min-width:2px;transition:width .35s ease}
+.fnl-row.first .fnl-bar{background:linear-gradient(90deg,#38BDF8,#7CE8FF)}
+.fnl-row.last .fnl-bar{background:linear-gradient(90deg,#F2D675,#FFD56B)}
+.fnl-rc{flex:0 0 68px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fnl-rc b{font-size:15px;font-weight:900;color:var(--ink)}
+.fnl-rc span{font-size:10.5px;font-weight:800;color:var(--muted);margin-left:2px}
+.fnl-rr{flex:0 0 158px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.3;text-align:right}
+.fnl-rr span{font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.fnl-rr .cv{color:var(--mint2)}
+.fnl-rr .ex{color:var(--amber)}
+@media(max-width:760px){
+  .fnl-rl{flex:1 1 auto}
+  .fnl-rb{flex:1 1 100%;order:3}
+  .fnl-rr{flex:0 0 auto;align-items:flex-end}
+}
+.fnl-sites{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line2)}
+@media(max-width:760px){.fnl-sites{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fnl-site{border:1px solid var(--line2);border-radius:11px;padding:8px 9px;background:rgba(255,255,255,.03);cursor:pointer;text-align:left;color:var(--ink2);font-family:inherit;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fnl-site:hover{border-color:var(--line)}
+.fnl-site.on{border-color:rgba(124,232,255,.6);background:rgba(124,232,255,.1)}
+.fnl-site em{display:block;font-style:normal;font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-site b{display:block;margin-top:2px;font-size:16px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.fnl-site b i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--muted)}
+.fnl-site span{display:block;font-size:10px;font-weight:800;color:var(--muted);line-height:1.35}
+.fnl-foot{display:flex;flex-direction:column;gap:3px;margin:2px 2px 0;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5}
+</style>
+
+<script id="fnl-js">
+/* ══════════════════════════════════════════════════════════════════════════
+   📊 방문·이탈 현황 (2026-12-24) — 익명 퍼널 카운터를 관제실에서 한 화면으로
+   · GET  /admin/funnel?days=1|7|30   (X-Admin-Pin 또는 세션 토큰 · 무인증 401)
+   · 수집: POST /ai/funnel { site, step } — 날짜×사이트×단계별 숫자만(개인정보 0건)
+   · PIN·토큰은 관제실 세션(window.__CEO_SESSION)에서만 읽고 저장·표시하지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var loading = false;
+  var data = null;
+  var fPeriod = '1';
+  var fSite = '';
+  var SITE = { mys: '명운사주', dk: '달결', shop: '라노마켓', llano: '부동산', app: '라노 앱' };
+  var SITE_ORDER = ['mys', 'dk', 'shop', 'llano', 'app'];
+  var STEPS = [
+    { k: 'view', n: '1', label: '첫 화면 도착' },
+    { k: 'today_cal', n: '2', label: '오늘 운세·달력' },
+    { k: 'input_start', n: '3', label: '입력 시작' },
+    { k: 'sample_view', n: '4', label: '1장 미리보기' },
+    { k: 'pay_open', n: '5', label: '결제창 열기' },
+    { k: 'complete', n: '6', label: '완료' }
+  ];
+  var STEP_KEYS = STEPS.map(function(s){ return s.k; });
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function num(n){ try { return (Number(n) || 0).toLocaleString('ko-KR'); } catch (e) { return String(n || 0); } }
+  function pct(v){ var n = Number(v); if (!isFinite(n)) return '–'; return (Math.round(n * 10) / 10).toLocaleString('ko-KR'); }
+  function setText(id, v){ var e = $(id); if (e) e.textContent = v; }
+  function who(){
+    try {
+      var s = window.__CEO_SESSION;
+      if (!s || !s.authed || !s.authed()) return null;
+      return { pin: s.pin ? (s.pin() || '') : '', tok: s.tok ? (s.tok() || '') : '' };
+    } catch (e) { return null; }
+  }
+  function kst(ts){
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    try {
+      var parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+      var o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      if (o.month && o.day && o.hour) return o.month + '-' + o.day + ' ' + o.hour + ':' + (o.minute || '00');
+    } catch (e) {}
+    var p = function(x){ return (x < 10 ? '0' : '') + x; };
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function countsFor(W){
+    var out = {}, i, k;
+    for (i = 0; i < STEP_KEYS.length; i++) out[STEP_KEYS[i]] = 0;
+    out.return_visit = 0;
+    if (!W || !W.sites) return out;
+    var list = fSite ? [fSite] : SITE_ORDER;
+    for (i = 0; i < list.length; i++){
+      var s = W.sites[list[i]] || {};
+      for (k in out) out[k] += Number(s[k]) || 0;
+    }
+    return out;
+  }
+  function funnelOf(c){
+    var out = [], prev = 0;
+    for (var i = 0; i < STEPS.length; i++){
+      var cnt = Number(c[STEPS[i].k]) || 0;
+      var conv = null, ex = null;
+      if (i === 0){ conv = cnt > 0 ? 100 : null; }
+      else if (prev > 0){ conv = Math.min(100, Math.round(cnt / prev * 1000) / 10); ex = Math.round((100 - conv) * 10) / 10; }
+      out.push({ idx: i, k: STEPS[i].k, n: STEPS[i].n, label: STEPS[i].label, count: cnt, prev: prev, conv: conv, exit: ex });
+      prev = cnt;
+    }
+    return out;
+  }
+
+  function paint(){
+    var box = $('#fnlFunnel');
+    if (!box) return;
+    if (!data || !data.windows){
+      box.innerHTML = '<div class="fnl-empty">불러오는 중…</div>';
+      return;
+    }
+    var W = data.windows[fPeriod] || data.windows['7'] || data.windows['1'];
+    var c = countsFor(W);
+    var F = funnelOf(c);
+    var view = F[0].count, done = F[F.length - 1].count;
+    var ret = Number(c.return_visit) || 0;
+    var totalAll = ret;
+    for (var i = 0; i < F.length; i++) totalAll += F[i].count;
+
+    var perName = { '1': '오늘', '7': '최근 7일', '30': '최근 30일' }[fPeriod] || '';
+    var siteName = fSite ? (SITE[fSite] || fSite) : '전체 사이트';
+    setText('#fnlKView', num(view));
+    setText('#fnlKDone', num(done));
+    setText('#fnlKConv', view > 0 ? pct(done / view * 100) + '%' : '–');
+    setText('#fnlKRet', num(ret));
+    setText('#fnlKViewSub', perName + ' · ' + siteName + ' 도착');
+    setText('#fnlKDoneSub', view > 0 ? '도착의 ' + pct(done / view * 100) + '%' : '도착 → 완료');
+    setText('#fnlKConvSub', '도착 → 완료');
+    setText('#fnlKRetSub', view > 0 ? '도착 대비 ' + pct(ret / view * 100) + '%' : '도착 대비 –');
+    setText('#fnlRange', (W.from || '') + ' ~ ' + (W.to || '') + ' · ' + siteName);
+
+    if (totalAll === 0){
+      box.innerHTML = '<div class="fnl-empty">아직 집계된 방문이 없습니다<span>사이트에 익명 카운터가 연결되어 첫 방문이 들어오면 이 화면에 바로 표시됩니다 · 가상 숫자는 채우지 않습니다</span></div>';
+    } else {
+      var max = view > 0 ? view : 1;
+      var h = '';
+      for (var j = 0; j < F.length; j++){
+        var it = F[j];
+        var w = Math.max(0, Math.min(100, Math.round(it.count / max * 1000) / 10));
+        var cls = 'fnl-row' + (j === 0 ? ' first' : '') + (j === F.length - 1 ? ' last' : '');
+        var rr;
+        if (j === 0){
+          rr = '<span class="cv">' + (it.count > 0 ? '도착 기준 100%' : '도착 없음') + '</span><span>이 단계가 출발점</span>';
+        } else {
+          var drop = it.prev > it.count ? it.prev - it.count : 0;
+          var cv = it.conv == null ? '–' : pct(it.conv) + '%';
+          var ex = it.exit == null ? '–' : pct(it.exit) + '%';
+          rr = '<span class="cv">전환 ' + cv + '</span><span class="ex">이탈 ' + ex + (it.prev > 0 ? ' · ' + num(drop) + '명' : '') + '</span>';
+        }
+        h += '<div class="' + cls + '" data-step="' + esc(it.k) + '">' +
+          '<div class="fnl-rl"><span class="fnl-n">' + esc(it.n) + '</span><b>' + esc(it.label) + '</b></div>' +
+          '<div class="fnl-rb"><div class="fnl-bar" style="width:' + w + '%"></div></div>' +
+          '<div class="fnl-rc"><b>' + num(it.count) + '</b><span>명</span></div>' +
+          '<div class="fnl-rr">' + rr + '</div></div>';
+      }
+      box.innerHTML = h;
+    }
+
+    var sb = $('#fnlSites');
+    if (sb){
+      var sh = '';
+      for (var x = 0; x < SITE_ORDER.length; x++){
+        var sk = SITE_ORDER[x];
+        var ss = (W.sites && W.sites[sk]) || {};
+        var sv = Number(ss.view) || 0, sc = Number(ss.complete) || 0;
+        sh += '<button class="fnl-site' + (fSite === sk ? ' on' : '') + '" type="button" data-fnlsite="' + esc(sk) + '" aria-pressed="' + (fSite === sk ? 'true' : 'false') + '">' +
+          '<em>' + esc(SITE[sk] || sk) + '</em><b>' + num(sv) + ' <i>도착</i></b>' +
+          '<span>완료 ' + num(sc) + ' · ' + (sv > 0 ? pct(sc / sv * 100) + '%' : '–') + '</span></button>';
+      }
+      sb.innerHTML = sh;
+    }
+  }
+
+  function chipSet(attr, val){
+    var els = document.querySelectorAll('[data-fnl' + attr + ']');
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      if (el.className.indexOf('fnl-chip') < 0) continue;
+      var on = (el.getAttribute('data-fnl' + attr) || '') === val;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function notice(msg){
+    var n = $('#fnlNotice'), m = $('#fnlNMsg');
+    if (!n) return;
+    if (!msg){ n.hidden = true; return; }
+    if (m) m.textContent = msg;
+    n.hidden = false;
+  }
+  function live(ok, msg){
+    var l = $('#fnlLive');
+    if (!l) return;
+    l.classList.toggle('bad', !ok);
+    l.innerHTML = '<i></i>' + esc(msg);
+  }
+  function stamp(){
+    var w = $('#fnlWhen');
+    if (w) w.textContent = '마지막 갱신 ' + kst(new Date().toISOString());
+  }
+  function authNeed(){
+    live(false, 'PIN 인증 필요');
+    notice('🔐 관리자 인증이 필요합니다. 관제실 잠금을 풀고 다시 들어와 주세요.');
+    var box = $('#fnlFunnel');
+    if (box) box.innerHTML = '<div class="fnl-empty">🔐 PIN 인증이 필요합니다. 관제실 잠금을 풀고 다시 들어와 주세요.</div>';
+  }
+  function authExpired(){
+    live(false, 'PIN 인증 만료');
+    notice('🔐 관리자 인증이 만료됐습니다. 잠금 후 PIN을 다시 입력해 주세요.');
+    var box = $('#fnlFunnel');
+    if (box) box.innerHTML = '<div class="fnl-empty">🔐 관리자 인증이 만료됐습니다. 「🔒 잠금 후 PIN 다시 입력」을 눌러 PIN을 다시 넣어 주세요.</div>';
+  }
+
+  function load(){
+    if (loading) return Promise.resolve();
+    var w = who();
+    if (!w || (!w.pin && !w.tok)){ authNeed(); return Promise.resolve(); }
+    loading = true;
+    var h = { 'X-Admin-Pin': w.pin || '' };
+    if (w.tok) h['X-Admin-Token'] = w.tok;
+    return fetch(API + '/admin/funnel?days=' + fPeriod + '&_=' + Date.now(), { headers: h, cache: 'no-store', credentials: 'omit' })
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok || !d || d.ok !== true){
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      })
+      .then(function(d){
+        data = d;
+        notice('');
+        live(true, '실시간 연결');
+        paint();
+        return d;
+      })
+      .catch(function(e){
+        if (e && e.status === 401){ authExpired(); return; }
+        live(false, '연결 확인 필요');
+        notice('⚠️ 방문·이탈 현황을 불러오지 못했습니다: ' + ((e && e.message) || '연결 실패') + ' · 잠시 뒤 [↻ 새로고침]을 눌러 주세요.');
+      })
+      .then(function(){ loading = false; stamp(); });
+  }
+
+  function onShow(){
+    paint();
+    load();
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    var pbtn = t.closest('[data-fnlperiod]');
+    if (pbtn){
+      fPeriod = pbtn.getAttribute('data-fnlperiod') || '1';
+      chipSet('period', fPeriod);
+      paint();
+      load();
+      return;
+    }
+    var sbtn = t.closest('[data-fnlsite]');
+    if (sbtn){
+      fSite = sbtn.getAttribute('data-fnlsite') || '';
+      chipSet('site', fSite);
+      paint();
+      return;
+    }
+    var reBtn = t.closest('#fnlReload');
+    if (reBtn){ load(); return; }
+    var rlBtn = t.closest('#fnlRelogin');
+    if (rlBtn){ var lb = document.getElementById('btnLock'); if (lb) lb.click(); return; }
+  });
+
+  window.FUNNEL = { onShow: onShow, load: load };
+
+  /* PIN 으로 들어온 뒤 #funnel 로 바로 열었을 때를 위한 안전장치 */
+  setTimeout(function(){
+    if ((location.hash || '') === '#funnel' && who()) onShow();
+  }, 2500);
+})();
+</script>
+
+<!-- 🫥 2026-12-24 — 비서 부동 창 접기/부르기 (avd- 접두사만 사용 · 기존 화면과 섞지 않습니다) -->
+<style id="avdock-css">
+/* 기본 닫힘 — 「비서 ON」 토글(.apow) · 「자연아 부르기」 바(#btnVoiceBottom) · PC 알약(#assistFab)은 부를 때만 보입니다 */
+html:not([data-avdock="1"]) .apow,
+html:not([data-avdock="1"]) #btnVoiceBottom,
+html:not([data-avdock="1"]) #assistFab { display:none !important; }
+#avDockBtn{display:none;position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:127;
+  width:36px;height:36px;padding:0;border-radius:50%;border:1.5px solid rgba(125,211,252,.55);
+  background:radial-gradient(120% 140% at 25% 20%,rgba(56,189,248,.28),rgba(4,20,36,.96) 64%);
+  color:#EAF6FF;font:inherit;font-size:15px;line-height:1;align-items:center;justify-content:center;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  box-shadow:0 10px 24px -14px rgba(2,40,80,.9),0 0 18px -10px rgba(56,189,248,.55);transition:transform .14s, background .2s, border-color .2s;}
+body.authed #avDockBtn{display:inline-flex}
+#avDockBtn:active{transform:scale(.94)}
+#avDockBtn:focus-visible{outline:2px solid #7CE8FF;outline-offset:2px}
+#avDockBtn .avd-ic{display:block;font-size:16px;line-height:1}
+#avDockBtn .avd-dot{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:99px;background:#22C55E;box-shadow:0 0 6px rgba(34,197,94,.9)}
+#avDockBtn.open{border-color:rgba(255,122,140,.7);background:linear-gradient(135deg,rgba(90,20,32,.96),rgba(34,10,16,.98));color:#FFC7CF;box-shadow:0 10px 24px -18px #000,0 0 16px -12px rgba(255,77,94,.9)}
+#avDockBtn.open .avd-ic{font-size:14px;font-weight:900}
+/* 열렸을 때 — PC 알약(#assistFab)은 ✕ 버튼을 피해 왼쪽으로 */
+html[data-avdock="1"] #assistFab{right:calc(60px + env(safe-area-inset-right))}
+/* 폰 — 하단 독 위 · 세이지 칩 아래의 빈자리 (본문·바·칩과 겹침 0) */
+@media(max-width:900px){
+  #avDockBtn{right:calc(10px + env(safe-area-inset-right));bottom:calc(134px + env(safe-area-inset-bottom));width:34px;height:34px}
+  #avDockBtn .avd-ic{font-size:15px}
+  /* 열렸을 때 — 「자연아 부르기」 바는 ✕ 버튼을 피해 오른쪽을 비워 둡니다 (겹침 0) */
+  html[data-avdock="1"] #btnVoiceBottom{right:calc(54px + env(safe-area-inset-right))}
+}
+</style>
+<script id="avdock-js">
+/* ══════════════════════════════════════════════════════════════════════════
+   🫥 2026-12-24 — 비서 부동 창 접기/부르기 (기본 닫힘 · localStorage 기억)
+   · 「비서 ON」 토글(.apow) · 「자연아 부르기」 바(#btnVoiceBottom) · PC 알약(#assistFab)은
+     기본 닫힘으로 숨겨 본문을 가리지 않습니다.
+   · 화면 구석의 아주 작은 🌿 버튼(열면 ✕) 또는 상단 「자연 대화」 버튼으로 원할 때만 부릅니다.
+   · 상태는 localStorage 'ceo.avdock.v1' ('1' 열림 · 그 밖엔 닫힘)에 기억합니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var KEY = 'ceo.avdock.v1';
+  function isOpen(){ try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  var btn = null;
+  function paint(){
+    var open = isOpen();
+    try { if (open) document.documentElement.setAttribute('data-avdock', '1'); else document.documentElement.removeAttribute('data-avdock'); } catch (e) {}
+    if (!btn) return;
+    btn.classList.toggle('open', open);
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? '비서 창 닫기 — 완전히 숨깁니다' : '비서 창 열기 — 비서 ON 토글·자연아 부르기 보이기');
+    btn.setAttribute('title', open ? '✕ 비서 창 닫기 (완전히 숨기기)' : '🌿 비서 창 열기 — 누르면 비서 ON 토글·자연아 부르기 바가 나타납니다');
+    btn.innerHTML = open
+      ? '<span class="avd-ic" aria-hidden="true">✕</span>'
+      : '<span class="avd-ic" aria-hidden="true">🌿</span><span class="avd-dot" aria-hidden="true"></span>';
+  }
+  function set(open){
+    try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) {}
+    paint();
+    try { if (window.__ceoToast) window.__ceoToast(open ? '🌿 비서 창을 열었습니다 · ✕ 를 누르면 완전히 숨깁니다' : '비서 창을 숨겼습니다 · 오른쪽 아래 🌿 버튼으로 다시 부릅니다'); } catch (e) {}
+  }
+  function build(){
+    if (btn || !document.body) return;
+    btn = document.createElement('button');
+    btn.id = 'avDockBtn';
+    btn.type = 'button';
+    btn.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); set(!isOpen()); });
+    document.body.appendChild(btn);
+    paint();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  window.__ceoAvDock = { isOpen: isOpen, set: set, toggle: function(){ set(!isOpen()); } };
+})();
+</script>
+<!-- 2026-12-24 🌤️ 상단 현지 자동 날씨 배지 (자가 완결형 · 위치 저장 0건 · 권한 창 0개 · 0원) -->
+<script src="./local-weather.js?v=20261224" defer data-mount="header.top .hleft" data-insert="end" data-api="https://llano-api.djh22321.workers.dev"></script>
 </body>
 </html>
