@@ -208,12 +208,12 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <div class="ao-panel">
         <div class="ao-ph">
           <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
-          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-46.2%</span> · <span id="hubBest">+293.7%</span> 보기 →</a>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-47.2%</span> · <span id="hubBest">+293.7%</span> 보기 →</a>
         </div>
         <div class="ao-plist">
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 의정부시 가능동 862 가능역하우스토리리버블리스 101동 5층 505호</b><small>2026타경70705 · 12/29 4차 · 최저 1억 3,240만 (-66%)</small></div><em>예상 +293.7%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 의정부시 가능동 674-5 델프라임 101동 9층 901호</b><small>2025타경73887 · 12/29 4차 · 최저 1억 2,314만 (-64%)</small></div><em>예상 +267.3%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 시흥시 매화동 224-7 장한파크빌 에이동 5층 501호</b><small>2025타경52714 · 12/29 4차 · 최저 4,939만 (-62%)</small></div><em>예상 +213.8%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 김포시 장기동 1868-2 한강현대성우오스타 407동 3층 302호</b><small>2026타경30608 · 1/5 3차 · 최저 2억 5,823만 (-48%)</small></div><em>예상 +135.7%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 김포시 풍무동 147 양도마을(서해그랑블) 210동 1층 102호</b><small>2026타경138 · 1/5 3차 · 최저 2억 6,950만 (-49%)</small></div><em>예상 +121.2%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 부천시 오정구 내동 348 신영아파트 1동 1층 103호</b><small>2026타경31495 · 1/7 3차 · 최저 7,448만 (-43%)</small></div><em>예상 +71.8%</em></a>
         </div>
       </div>
 
