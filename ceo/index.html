@@ -5762,7 +5762,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
 <aside class="promoSide" id="promoSide" aria-label="홍보 메뉴">
   <img class="ps-logo" src="./icons/card-logo.png?v=20261219clean" alt="라노 LLANO 명함 로고">
   <span class="ps-h">홍보</span>
-  <a class="ps-it" href="https://youtu.be/BIEbInMgzlc" target="_blank" rel="noopener"><span class="ic">▶️</span><span>유튜브</span></a>
+  <a class="ps-it" href="https://www.youtube.com/@%EC%9E%84%EB%8F%99%ED%98%B8-v7i" target="_blank" rel="noopener"><span class="ic">▶️</span><span>유튜브</span></a>
   <a class="ps-it" href="https://www.instagram.com/myeongunsaju.kr/" target="_blank" rel="noopener"><span class="ic">📸</span><span>인스타</span></a>
   <a class="ps-it" href="https://m.blog.naver.com/djh22321" target="_blank" rel="noopener"><span class="ic">✍️</span><span>블로그</span></a>
   <span class="ps-div"></span>
@@ -5770,7 +5770,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
   <button class="ps-it gold" data-act="copy" data-kind="cafe" type="button"><span class="ic">📋</span><span>카페 문구</span></button>
   <button class="ps-it gold" data-act="copy" data-kind="kakao" type="button"><span class="ic">💬</span><span>카톡 문구</span></button>
   <span class="ps-div"></span>
-  <a class="ps-it" href="https://youtu.be/BIEbInMgzlc" target="_blank" rel="noopener"><span class="ic">🎬</span><span>홍보영상</span></a>
+  <button class="ps-it" data-act="tab" data-tab="promo" type="button"><span class="ic">🎬</span><span>홍보아카이브</span></button>
   <a class="ps-it" href="https://llano.co.kr/og-banner.png" target="_blank" rel="noopener"><span class="ic">🖼️</span><span>썸네일</span></a>
   <span class="ps-div"></span>
   <button class="ps-it gold" data-act="cpnGo" type="button"><span class="ic">🎟️</span><span>새 쿠폰 발급 · 추적</span></button>
@@ -5879,6 +5879,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
     <button class="asqtab" data-act="tab" data-tab="asqueue" role="tab" title="24시간 AS 자동 접수함 — 승인 대기 티켓을 1탭으로 승인·보류·완료">🛠️ AS 승인 큐<span class="b zero" id="b-asqueue">0</span></button>
     <button class="fnltab" data-act="tab" data-tab="funnel" role="tab" title="📊 방문·이탈 현황 — 단계별 인원·전환율·이탈률·재방문 (익명 숫자만 · 개인정보 0건)">📊 방문·이탈 현황</button>
+    <button class="prmtab" data-act="tab" data-tab="promo" role="tab" title="🎬 홍보 영상·발행 아카이브 — 유튜브 41편 · X 43건 · 블로그 1편 · 드라이브 8파일 (2026-12-24 oEmbed HTTP 200 실측)">🎬 홍보 아카이브<span class="b" id="b-promo">–</span></button>
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
     <button class="viptab" data-act="tab" data-tab="vip" role="tab">👑 VIP 권한</button>
     <button class="billtab" data-act="tab" data-tab="bills" role="tab">💳 고정비·만기</button>
@@ -7178,8 +7179,11 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
 
     <div class="sechd" id="hype"><h2>홍보 채널</h2><span class="sub">실제 채널 연결 · 누르면 바로 열립니다</span></div>
     <div class="links" style="margin-top:0">
-      <a class="card lk" href="https://youtu.be/BIEbInMgzlc" target="_blank" rel="noopener">
-        <span class="ic">▶️</span><span class="tx"><b>유튜브</b><span>임동호 채널 · 사주 ‘지도’ 영상</span></span><span class="ar">↗</span>
+      <button class="card lk" data-act="tab" data-tab="promo" type="button" style="text-align:left;width:100%;cursor:pointer">
+        <span class="ic">🎬</span><span class="tx"><b>유튜브 · 홍보 아카이브</b><span>공개 영상 41편 · X 43건 · 블로그 · 드라이브 전체 보기</span></span><span class="ar">→</span>
+      </button>
+      <a class="card lk" href="https://www.youtube.com/@%EC%9E%84%EB%8F%99%ED%98%B8-v7i" target="_blank" rel="noopener">
+        <span class="ic">▶️</span><span class="tx"><b>유튜브 채널</b><span>임동호 (@임동호-v7i) — 전체 영상</span></span><span class="ar">↗</span>
       </a>
       <a class="card lk" href="https://www.instagram.com/myeongunsaju.kr/" target="_blank" rel="noopener">
         <span class="ic">📸</span><span class="tx"><b>인스타그램</b><span>@myeongunsaju.kr</span></span><span class="ar">↗</span>
@@ -7274,7 +7278,63 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
 
   <!-- ══════════ 👑 VIP 권한 · 무제한 통제 (2026-12-11) ══════════ -->
   <section data-panel="vip" hidden>
-    <div class="sechd" id="vipTop"><h2>👑 VIP 권한 · 무제한 통제</h2><span class="vp-sub">라노·명운사주 무제한·기간권 발급 → 카톡으로 바로 보내기</span></div>
+    <div class="sechd" id="vipTop"><h2>👑 VIP · 회원 권한</h2><span class="vp-sub">회원 검색 → 1탭 부여 · 미가입자는 1탭 링크 쿠폰 — 라노 부동산 · 명운사주 · 달결 · 라노마켓 · 라노 AI</span></div>
+
+    <!-- ① 회원 검색 → 1탭 권한 부여 (2026-12-24) -->
+    <div class="card vp-form vm-card" id="vmSearchCard">
+      <div class="vp-fh"><b>🔍 회원 검색 → 바로 권한 부여</b><span>가입한 회원을 찾아 1탭으로 켜고 끕니다 — 링크 전송 불필요</span></div>
+      <div class="vp-row">
+        <label for="vmQ">이름 · 이메일 · 휴대폰 뒷 4자리</label>
+        <div class="vm-searchrow">
+          <input id="vmQ" type="search" maxlength="60" autocomplete="off" placeholder="예: 홍길동 · abc@naver.com · 1234" aria-label="회원 검색어">
+          <button class="btn vpgold vm-go" type="button" id="vmGo">🔍 검색</button>
+        </div>
+        <div class="vp-hint">2글자 이상 · 사이트를 고르면 그 사이트만 찾습니다 · 결과는 관리자 PIN이 있을 때만 서버가 내려줍니다</div>
+      </div>
+      <div class="vp-row">
+        <label>사이트</label>
+        <div class="vp-chips" id="vmSiteChips">
+          <button class="vp-chip on" type="button" data-vmsite="all">전체</button>
+          <button class="vp-chip" type="button" data-vmsite="mys">🔮 명운사주</button>
+          <button class="vp-chip" type="button" data-vmsite="dk">🌙 달결</button>
+          <button class="vp-chip" type="button" data-vmsite="llano">🏠 라노 부동산</button>
+          <button class="vp-chip" type="button" data-vmsite="shop">🛒 라노마켓</button>
+          <button class="vp-chip" type="button" data-vmsite="app">📱 라노 AI</button>
+        </div>
+      </div>
+      <div class="vm-status" id="vmStatus" role="status" aria-live="polite">검색어를 넣고 [🔍 검색]을 눌러 주세요.</div>
+      <div class="vm-list" id="vmList"></div>
+    </div>
+
+    <!-- ② 미가입자용 1탭 링크 쿠폰 (2026-12-24) -->
+    <div class="card vp-form vm-card" id="vcPresetCard">
+      <div class="vp-fh"><b>⚡ 미가입자용 1탭 링크 쿠폰</b><span>아직 가입 전인 손님에게 — 버튼 한 번으로 발급 · 링크 복사 · 카톡 전송</span></div>
+      <div class="vp-row">
+        <label>대상 사이트</label>
+        <div class="vp-chips" id="vcSiteChips">
+          <button class="vp-chip" type="button" data-vcsite="saju">🔮 명운사주</button>
+          <button class="vp-chip" type="button" data-vcsite="dalkyeol">🌙 달결</button>
+          <button class="vp-chip on" type="button" data-vcsite="llano">🏠 라노 부동산</button>
+          <button class="vp-chip" type="button" data-vcsite="market">🛒 라노마켓</button>
+          <button class="vp-chip" type="button" data-vcsite="app">📱 라노 AI</button>
+          <button class="vp-chip" type="button" data-vcsite="both">🏠🔮🌙 3사 통합</button>
+        </div>
+        <div class="vp-hint" id="vcSiteHint">라노 부동산 · 코드 1개</div>
+      </div>
+      <div class="vm-presets" role="group" aria-label="1탭 권한 프리셋">
+        <button class="vm-preset p1" type="button" data-vcpreset="trial1"><span class="vm-pi" aria-hidden="true">🎁</span><b>1회 체험권</b><span>쿠폰 1회용 · 체험 한 번</span></button>
+        <button class="vm-preset p2" type="button" data-vcpreset="vip7d"><span class="vm-pi" aria-hidden="true">⭐</span><b>7일 실험권</b><span>오늘부터 7일 · 무제한</span></button>
+        <button class="vm-preset p3" type="button" data-vcpreset="vip_unlimited"><span class="vm-pi" aria-hidden="true">👑</span><b>무제한 VIP권</b><span>기간 없음 · 무제한</span></button>
+      </div>
+      <div class="vp-row vm-memorow">
+        <label for="vcMemo">받는 분 메모 <em>선택 — 비워도 됩니다</em></label>
+        <input id="vcMemo" type="text" maxlength="60" autocomplete="off" placeholder="예: 12/24 부동산카페 · 강남 셀러">
+      </div>
+      <div class="vc-result" id="vcResult" hidden></div>
+      <p class="vp-tip">버튼을 누르면 <b>발급 → 링크 클립보드 복사 → 토스트 → [💬 카톡 보내기]</b>가 바로 이어집니다. 발급한 권한은 아래 <b>VIP 명단</b>에서 <b>회수·다시 부여</b>할 수 있습니다.<br>※ 달결·라노마켓·라노 AI 코드는 각 사이트의 쿠폰 적용이 열린 뒤부터 그 화면에서 쓰입니다.</p>
+    </div>
+
+
 
     <div class="card vp-hero">
       <div class="vp-top">
@@ -7320,57 +7380,9 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       <p class="vp-tip">관제실에서 <b>PIN을 한 번</b> 넣으면, <b>관리자로 열기</b>가 <b>60초짜리 1회용 코드</b>를 받아 다섯 사이트(라노 부동산·명운사주·달결·라노마켓·파트너 보조도구)를 관리자로 열어 줍니다(창을 닫을 때까지 유지). PIN·토큰이 <b>주소창에 남지 않습니다</b>. <b>라노 앱(llanoone.com/ai)은 사용자 모드만</b> 있어 관리자로 열지 않습니다.</p>
     </div>
 
-    <div class="card vp-form">
-      <div class="vp-fh"><b>👑 VIP 발급</b><span>대상·기간·이름만 정하면 코드와 링크가 바로 나옵니다</span></div>
-
-      <div class="vp-row">
-        <label>① 대상 사이트</label>
-        <div class="vp-chips" id="vipSiteChips">
-          <button class="vp-chip on" type="button" data-act="vipSite" data-v="llano">🏠 라노 부동산</button>
-          <button class="vp-chip" type="button" data-act="vipSite" data-v="saju">🔮 명운사주</button>
-          <button class="vp-chip" type="button" data-act="vipSite" data-v="both">🏠🔮 3사 통합</button>
-        </div>
-        <div class="vp-hint" id="vipSiteHint">라노 부동산 · 코드 1개</div>
-      </div>
-
-      <div class="vp-row">
-        <label>② 권한 종류</label>
-        <div class="vp-chips" id="vipKindChips">
-          <button class="vp-chip on" type="button" data-act="vipKind" data-v="unlimited">♾️ 무제한 이용권</button>
-          <button class="vp-chip" type="button" data-act="vipKind" data-v="period">🗓️ 기간 지정 무료 이용권</button>
-        </div>
-      </div>
-
-      <div class="vp-row" id="vipPeriodRow" hidden>
-        <label>③ 이용 기간 <em>오늘부터 며칠 / 특정 날짜까지</em></label>
-        <div class="vp-chips" id="vipDaysChips">
-          <button class="vp-chip" type="button" data-act="vipDays" data-v="0">오늘까지</button>
-          <button class="vp-chip" type="button" data-act="vipDays" data-v="3">3일</button>
-          <button class="vp-chip on" type="button" data-act="vipDays" data-v="7">7일</button>
-          <button class="vp-chip" type="button" data-act="vipDays" data-v="30">30일</button>
-          <button class="vp-chip" type="button" data-act="vipDays" data-v="custom">직접 선택</button>
-        </div>
-        <div id="vipDateWrap" hidden><input id="vipUntil" type="date" aria-label="이용 마지막 날짜"></div>
-      </div>
-
-      <div class="vp-row">
-        <label for="vipTo">④ 받는 분 이름 <em>카톡 문구에 그대로 들어갑니다</em></label>
-        <input id="vipTo" type="text" maxlength="20" autocomplete="off" placeholder="예: 홍길동 실장">
-      </div>
-      <div class="vp-row">
-        <label for="vipMemo">⑤ 메모 (선택)</label>
-        <input id="vipMemo" type="text" maxlength="60" autocomplete="off" placeholder="예: 12/11 부동산카페 · 강남 셀러">
-      </div>
-
-      <div class="vp-actions">
-        <button class="btn vpgold" type="button" data-act="vipIssue">👑 VIP 발급하고 카톡 보내기</button>
-        <button class="btn" type="button" data-act="vipGuide">🎟️ 1회용 쿠폰 추적표</button>
-      </div>
-      <p class="vp-tip">발급하면 <b>서버에 기록</b>되고 명단에서 <b>회수(정지)·삭제</b>할 수 있습니다. 명운사주는 같은 PIN으로 관리자 모드를 열면 대표님 본인은 무제한입니다.<br>※ 지금 코드가 사이트에서 적용되는 범위: <b>라노 = 권리분석 1건 무료</b>, <b>명운사주 = 50% 우대</b>. 기간권·무제한의 <b>서버 처리(발급·검증·추적·회수)는 이미 켜져</b> 있고, 사이트 화면에서 무제한으로 열리게 하는 적용만 다음 단계입니다(대표님 승인 후).</p>
-    </div>
-
     <div class="card vp-track" id="vipTrack">
       <div class="thd"><b>VIP 명단 · 사용 추적</b><span class="bl-sp"></span>
+        <button class="btn xs" type="button" data-act="vipGuide">🎟️ 쿠폰 추적표</button>
         <button class="btn xs" type="button" data-act="vipRefresh">새로고침</button>
       </div>
       <div class="cpn-tot" id="vipTot">
@@ -8115,6 +8127,73 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       <span>🕵️ 저장은 날짜 × 사이트 × 단계별 «숫자»뿐 — IP·기기·이름·이메일·GPS 0건 · 90일 뒤 자동 삭제</span>
     </div>
   </section>
+
+  <!-- ══════════ 🎬 홍보 영상·발행 아카이브 (2026-12-24) ══════════
+       · 데이터: ceo/promo-archive.json (work/_1224_vip_promo_audit.json · oEmbed HTTP 200 실측)
+       · 유튜브 41편(썸네일 i.ytimg.com) · X 43건 · 블로그 1편 · 드라이브 8파일
+       · 조회수는 oEmbed 에서 제공하지 않아 «확인 필요» 로만 표시합니다 (가상 숫자 0)
+       · 비공개·삭제·구버전 6건은 기본 접기 -->
+  <section data-panel="promo" hidden>
+    <div class="sechd" id="prmTop"><h2>🎬 홍보 영상·발행 아카이브</h2><span class="sub">유튜브 41편 · X 43건 · 블로그 1편 · 드라이브 8파일 — 2026-12-24 oEmbed HTTP 200 실측</span></div>
+
+    <div class="card prm-hero">
+      <div class="prm-hl">
+        <span class="prm-ic" aria-hidden="true">🎬</span>
+        <div class="prm-ht">
+          <h2>홍보 영상·발행 아카이브 <i>PROMO ARCHIVE</i></h2>
+          <p class="prm-excl"><span aria-hidden="true">✅</span> 공개 확인(oEmbed HTTP 200)된 발행물만 셉니다 · 조회수는 oEmbed 미제공이라 <b>확인 필요</b>로 둡니다 (가상 숫자 0)</p>
+        </div>
+      </div>
+      <div class="prm-hr">
+        <span class="prm-live" id="prmLive"><i></i>불러오는 중</span>
+        <span class="prm-when" id="prmWhen">—</span>
+        <button class="btn xs" id="prmReload" type="button">↻ 새로고침</button>
+      </div>
+    </div>
+
+    <div class="prm-kpi" role="group" aria-label="홍보 아카이브 요약">
+      <div class="card prm-k all"><em>총 공개 발행</em><b id="prmKTotal">–</b><span>유튜브 · X · 블로그 공개분</span></div>
+      <div class="card prm-k yt"><em>유튜브</em><b id="prmKYt">–</b><span id="prmKYtSub">공개 영상</span></div>
+      <div class="card prm-k x"><em>X 게시물</em><b id="prmKX">–</b><span id="prmKXSub">2026-12-12 ~ 12-23</span></div>
+      <div class="card prm-k bl"><em>블로그 · 드라이브</em><b id="prmKBl">–</b><span id="prmKBlSub">네이버 블로그 1편 · 드라이브 8파일</span></div>
+    </div>
+
+    <div class="card prm-filters" role="group" aria-label="홍보 아카이브 필터">
+      <div class="prm-frow"><span class="lb">사업</span>
+        <button class="prm-chip on" type="button" data-prmbiz="" aria-pressed="true">전체<span class="n" id="prmCntAll"></span></button>
+        <button class="prm-chip" type="button" data-prmbiz="mys" aria-pressed="false">명운사주<span class="n" id="prmCnt_mys"></span></button>
+        <button class="prm-chip" type="button" data-prmbiz="llano" aria-pressed="false">라노 부동산<span class="n" id="prmCnt_llano"></span></button>
+        <button class="prm-chip" type="button" data-prmbiz="dalkyeol" aria-pressed="false">달결<span class="n" id="prmCnt_dalkyeol"></span></button>
+        <button class="prm-chip" type="button" data-prmbiz="market" aria-pressed="false">라노마켓<span class="n" id="prmCnt_market"></span></button>
+        <button class="prm-chip" type="button" data-prmbiz="group" aria-pressed="false">그룹 본사<span class="n" id="prmCnt_group"></span></button>
+        <button class="prm-chip" type="button" data-prmbiz="app" aria-pressed="false">라노 앱<span class="n" id="prmCnt_app"></span></button>
+      </div>
+      <div class="prm-frow"><span class="lb">채널</span>
+        <button class="prm-chip on" type="button" data-prmch="" aria-pressed="true">전체</button>
+        <button class="prm-chip" type="button" data-prmch="yt" aria-pressed="false">▶️ 유튜브</button>
+        <button class="prm-chip" type="button" data-prmch="x" aria-pressed="false">𝕏 X</button>
+        <button class="prm-chip" type="button" data-prmch="blog" aria-pressed="false">✍️ 블로그</button>
+        <button class="prm-chip" type="button" data-prmch="drive" aria-pressed="false">📁 드라이브</button>
+      </div>
+    </div>
+
+    <div class="prm-toast" id="prmToast" role="status" aria-live="polite" hidden></div>
+
+    <div class="prm-list" id="prmList">
+      <div class="card prm-empty">불러오는 중…</div>
+    </div>
+
+    <div class="card prm-privcard">
+      <button class="prm-privtoggle" id="prmPrivToggle" type="button" aria-expanded="false">🔒 비공개 · 삭제 · 구버전 6건 보기</button>
+      <div class="prm-priv" id="prmPriv" hidden></div>
+    </div>
+
+    <div class="prm-foot">
+      <span>🔎 실측: YouTube oEmbed · X publish oEmbed · 네이버 블로그 web_fetch — 2026-12-24 조회 HTTP 200 만 «공개»로 셉니다</span>
+      <span>🎬 유튜브 채널 <a href="https://www.youtube.com/@%EC%9E%84%EB%8F%99%ED%98%B8-v7i" target="_blank" rel="noopener">임동호 (@임동호-v7i) ↗</a> · 데이터 파일 <b>ceo/promo-archive.json</b></span>
+      <span>🚫 인스타그램 3건은 공개 여부 미확인(계정 비활성 기록)이라 공개 건수에서 뺐습니다 · 조회수는 oEmbed 가 주지 않아 «확인 필요» 표시만 합니다</span>
+    </div>
+  </section>
   </main>
 
   <footer class="ft">
@@ -8189,7 +8268,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   <div class="mask" data-act="promoClose"></div>
   <div class="panel" role="dialog" aria-modal="true" aria-label="홍보 메뉴">
     <div class="pdh"><b>📣 홍보 메뉴</b><button type="button" data-act="promoClose" aria-label="닫기">✕</button></div>
-    <a class="ps-it" href="https://youtu.be/BIEbInMgzlc" target="_blank" rel="noopener"><span class="ic">▶️</span><span>유튜브 열기</span></a>
+    <a class="ps-it" href="https://www.youtube.com/@%EC%9E%84%EB%8F%99%ED%98%B8-v7i" target="_blank" rel="noopener"><span class="ic">▶️</span><span>유튜브 채널 열기</span></a>
     <a class="ps-it" href="https://www.instagram.com/myeongunsaju.kr/" target="_blank" rel="noopener"><span class="ic">📸</span><span>인스타그램 열기 (@myeongunsaju.kr)</span></a>
     <a class="ps-it" href="https://m.blog.naver.com/djh22321" target="_blank" rel="noopener"><span class="ic">✍️</span><span>네이버 블로그 열기</span></a>
     <span class="ps-div" style="width:100%"></span>
@@ -8197,7 +8276,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     <button class="ps-it gold" data-act="copy" data-kind="cafe" type="button"><span class="ic">📋</span><span>카페 문구 복사</span></button>
     <button class="ps-it gold" data-act="copy" data-kind="kakao" type="button"><span class="ic">💬</span><span>카톡 문구 복사</span></button>
     <span class="ps-div" style="width:100%"></span>
-    <a class="ps-it" href="https://youtu.be/BIEbInMgzlc" target="_blank" rel="noopener"><span class="ic">🎬</span><span>홍보 영상 바로 보기</span></a>
+    <button class="ps-it" data-act="tab" data-tab="promo" type="button"><span class="ic">🎬</span><span>홍보 아카이브 열기 (41편)</span></button>
     <a class="ps-it" href="https://llano.co.kr/og-banner.png" target="_blank" rel="noopener"><span class="ic">🖼️</span><span>홍보 썸네일 열기</span></a>
     <span class="ps-div" style="width:100%"></span>
     <button class="ps-it gold" data-act="cpnGo" type="button"><span class="ic">🎟️</span><span>새 쿠폰 발급 · 추적</span></button>
@@ -9590,7 +9669,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     document.body.classList.add('authed');
     document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
-    showTab(['home','org','money','orders','bookings','shop','vault','brandvault','one','blueprint','links','vip','bills','receipts','asqueue','funnel'].indexOf(h) >= 0 ? h : 'home');
+    showTab(['home','org','money','orders','bookings','shop','vault','brandvault','one','blueprint','links','vip','bills','receipts','asqueue','funnel','promo'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
     refresh(true);
     checkSites();
@@ -9678,6 +9757,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     if (name === 'one'){ try { if (window.LLANO_ONE) window.LLANO_ONE.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'asqueue'){ try { if (window.AS_QUEUE) window.AS_QUEUE.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'funnel'){ try { if (window.FUNNEL) window.FUNNEL.onShow(); } catch (e){ /* 무시 */ } }
+    if (name === 'promo'){ try { if (window.PROMO) window.PROMO.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'money'){ try { MN.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'org'){ try { if (window.ORG) window.ORG.onShow(); } catch (e) { /* 무시 */ } }
     if (name === 'vip') { try { vipFormPaint(); setTimeout(function(){ if (authed){ if (!VIP.checked) vipAdminCheck(); vipLoad(); } }, 160); } catch (e) { /* 무시 */ } }
@@ -11084,15 +11164,30 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
               form: { site: 'llano', kind: 'unlimited', days: 7, custom: '' } };
   var VIP_ST = { active: '사용중', used: '사용완료', expired: '기간만료', revoked: '회수' };
 
+  /* 2026-12-24 — 사이트 6종(명운사주 · 달결 · 라노 부동산 · 라노마켓 · 라노 AI · 3사 통합) */
+  var VCS = {
+    saju:     { code:'SJ', label:'명운사주',    base:'https://myeongunsaju.com/' },
+    dalkyeol: { code:'DK', label:'달결',        base:'https://dalkyeol.com/' },
+    llano:    { code:'LN', label:'라노 부동산', base:'https://llano.co.kr/' },
+    market:   { code:'MK', label:'라노마켓',    base:'https://llanomarket.com/' },
+    app:      { code:'AI', label:'라노 앱',     base:'https://llanoone.com/ai/' }
+  };
+  function vcsKey(site){ return VCS[site] ? site : (site === 'shop' ? 'market' : 'llano'); }
+  function vcsTypesFor(site){ return site === 'both' ? ['LN', 'SJ', 'DK'] : [VCS[vcsKey(site)].code]; }
   function vipSiteName(site){
-    if (site === 'saju') return '명운사주';
-    if (site === 'shop') return '라노마켓';
-    if (site === 'both') return '라노 부동산 + 명운사주';
-    return '라노 부동산';
+    if (site === 'both') return '3사 통합(라노 부동산 · 명운사주 · 달결)';
+    return VCS[vcsKey(site)].label;
   }
-  function vipSiteOfCode(code){ return String(code || '').charAt(0) === 'S' ? 'saju' : 'llano'; }
+  function vipSiteOfCode(code){
+    var c = String(code || '').charAt(0).toUpperCase();
+    if (c === 'S') return 'saju';
+    if (c === 'D') return 'dalkyeol';
+    if (c === 'M') return 'market';
+    if (c === 'A') return 'app';
+    return 'llano';
+  }
   function vipLink(site, code){
-    var base = site === 'saju' ? 'https://myeongunsaju.com/' : site === 'shop' ? 'https://llanomarket.com/' : 'https://llano.co.kr/';
+    var base = VCS[vcsKey(site)].base;
     return base + '?coupon=' + encodeURIComponent(code || '');
   }
   function vipAddDays(base, n){
@@ -11127,7 +11222,10 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   }
   function vipKindText(g){
     if (!g) return '';
+    if (g.kind === 'single') return '1회 체험권';
     if (g.kind === 'period') return (g.days != null ? g.days + '일' : '') + (g.until ? ' · ' + vipDateText(g.until) + '까지' : '');
+    /* 서버가 만료 상한을 적용해 until 을 돌려줬으면 그 날짜를 그대로 보여 줍니다 (거짓 «기간 없음» 표기 금지) */
+    if (g.until) return '무제한 · ' + vipDateText(g.until) + '까지';
     return '무제한 · 기간 없음';
   }
   function vipStatusOf(g){
@@ -11189,12 +11287,11 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     if (!list.length){ box.innerHTML = '<div class="cpn-empty">이 상태의 VIP가 없습니다.</div>'; return; }
     box.innerHTML = list.map(function(g){
       var st = vipStatusOf(g);
-      var chips = g.site === 'both'
-        ? '<span class="vp-site">라노</span><span class="vp-site saju">명운사주</span>'
-        : (g.site === 'saju' ? '<span class="vp-site saju">명운사주</span>' : '<span class="vp-site">라노</span>');
+      var chipKeys = g.site === 'both' ? ['llano', 'saju', 'dalkyeol'] : [vcsKey(g.site)];
+      var chips = chipKeys.map(function(k){ return '<span class="vp-site ' + esc(k) + '">' + esc(vipSiteName(k)) + '</span>'; }).join('');
       var sub = ['발급 ' + esc(cpnTime(g.issuedAt))];
-      sub.push('<b>' + esc(g.kind === 'period' ? vipKindText(g) : '무제한') + '</b>');
-      if (g.kind === 'period' && st === 'active') sub.push(esc(vipDDay(g.until)));
+      sub.push('<b>' + esc(vipKindText(g)) + '</b>');
+      if (g.until && st === 'active') sub.push(esc(vipDDay(g.until)));
       if (g.memo) sub.push(esc(g.memo));
       var usedAt = '', usedWhere = '';
       (g.codes || []).forEach(function(c){
@@ -11206,9 +11303,11 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       if (usedWhere) sub.push(esc(usedWhere));
       sub = sub.filter(function(x){ return !!x; });
       var codes = (g.codes || []).map(function(c){ return '<span>' + esc(c) + '</span>'; }).join('');
-      var acts = '<button class="btn" type="button" data-act="vipShare" data-id="' + esc(g.id) + '">💬 카톡 전송</button>' +
-        '<button class="btn" type="button" data-act="vipCopy" data-id="' + esc(g.id) + '">📋 문구</button>' +
-        (st === 'revoked' ? '' : '<button class="btn danger" type="button" data-act="vipRevoke" data-id="' + esc(g.id) + '">회수</button>') +
+      var acts = '<button class="btn" type="button" data-act="vipCopy" data-id="' + esc(g.id) + '">📋 복사</button>' +
+        '<button class="btn" type="button" data-act="vipShare" data-id="' + esc(g.id) + '">💬 카톡</button>' +
+        (st === 'revoked'
+          ? '<button class="btn gold" type="button" data-act="vipRegrant" data-id="' + esc(g.id) + '">다시 부여</button>'
+          : '<button class="btn danger" type="button" data-act="vipRevoke" data-id="' + esc(g.id) + '">회수</button>') +
         '<button class="btn" type="button" data-act="vipDelete" data-id="' + esc(g.id) + '">삭제</button>';
       return '<div class="vp-it">' +
         '<div class="vp-l1"><span class="vp-who">' + esc(g.to || '이름 없음') + '</span>' + chips +
@@ -11219,44 +11318,65 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     }).join('');
   }
 
-  /* ── 발급 폼 ── */
-  function vipFormPaint(){
-    var f = VIP.form;
-    $$('#vipSiteChips .vp-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === f.site); });
-    $$('#vipKindChips .vp-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === f.kind); });
-    var pr = $('#vipPeriodRow'); if (pr) pr.hidden = f.kind !== 'period';
-    $$('#vipDaysChips .vp-chip').forEach(function(b){ b.classList.toggle('on', String(b.getAttribute('data-v')) === String(f.days)); });
-    var dw = $('#vipDateWrap'); if (dw) dw.hidden = String(f.days) !== 'custom';
-    var inp = $('#vipUntil');
-    if (inp){
-      inp.min = todayKST();
-      if (!inp.value) inp.value = vipAddDays(todayKST(), 7);
-    }
-    var hint = $('#vipSiteHint');
-    if (hint) hint.textContent = f.site === 'both' ? '라노 부동산 + 명운사주 · 코드 2개를 한 번에 발급'
-      : (f.site === 'saju' ? '명운사주 · 코드 1개' : '라노 부동산 · 코드 1개');
+  /* ── ① 회원 검색 (GET /ceo/members/search) · ② 1탭 링크 쿠폰 프리셋 ── */
+  var VC = { site: 'llano', busy: false, last: null };
+  var VC_PRESET = {
+    trial1:        { label: '1회 체험권',   emoji: '🎁', kind: 'single',    days: null, to: '체험' },
+    vip7d:         { label: '7일 실험권',   emoji: '⭐', kind: 'period',    days: 7,    to: '지인' },
+    vip_unlimited: { label: '무제한 VIP권', emoji: '👑', kind: 'unlimited', days: null, to: 'VIP' }
+  };
+  function vcFormPaint(){
+    $$('#vcSiteChips .vp-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-vcsite') === VC.site); });
+    var hint = $('#vcSiteHint');
+    if (hint) hint.textContent = VC.site === 'both' ? '라노 부동산 + 명운사주 + 달결 · 코드 3개' : (vipSiteName(VC.site) + ' · 코드 1개');
   }
-  function vipIssueOptsFromForm(){
-    var f = VIP.form;
-    var to = $('#vipTo') ? String($('#vipTo').value || '').trim() : '';
-    var memo = $('#vipMemo') ? String($('#vipMemo').value || '').trim() : '';
-    var until = '';
-    if (f.kind === 'period'){
-      if (String(f.days) === 'custom') until = ($('#vipUntil') && $('#vipUntil').value) || '';
-      else until = vipAddDays(todayKST(), Number(f.days) || 0);
-    }
-    return {
-      to: to, memo: memo, site: f.site, kind: f.kind,
-      days: (f.kind === 'period' && String(f.days) !== 'custom') ? Number(f.days) : null,
-      until: until
-    };
+  function vmFormPaint(){
+    $$('#vmSiteChips .vp-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-vmsite') === VM.site); });
   }
+  function vipFormPaint(){ vcFormPaint(); vmFormPaint(); }
+
+  /* 쿠폰 코드 발급(공통) — 중간 실패 시 이미 발급된 코드는 서버에서 지워 찌꺼기를 남기지 않습니다 */
+  function vcIssueRaw(o){
+    var site = o.site === 'both' ? 'both' : vcsKey(o.site);
+    var kind = o.kind === 'period' ? 'period' : (o.kind === 'single' ? 'single' : 'unlimited');
+    var perm = kind === 'single' ? 'single' : 'unlimited';
+    var untilIn = kind === 'period' ? String(o.until || '') : '';
+    var types = vcsTypesFor(site);
+    var got = [], failedT = '';
+    var chain = Promise.resolve();
+    types.forEach(function(t){
+      chain = chain.then(function(){
+        return apiSend('/coupon/issue', { type: t, count: 1, note: String(o.note || '').slice(0, 80), until: untilIn, perm: perm }).then(function(d){
+          var it = d && d.items && d.items[0];
+          if (!it || !it.code) throw new Error('발급 결과가 비었습니다');
+          got.push({ type: t, code: it.code, until: it.until || '' });
+        }).catch(function(e){ failedT = t; throw e; });
+      });
+    });
+    return chain.then(function(){
+      var realUntil = '';
+      if (kind === 'unlimited'){
+        var us = got.map(function(x){ return x.until || ''; }).filter(Boolean).sort();
+        realUntil = us.length ? us[us.length - 1] : '';
+        if (realUntil >= '9999-12-31') realUntil = '';
+      }
+      return { site: site, kind: kind, codes: got.map(function(x){ return x.code; }), until: kind === 'period' ? untilIn : realUntil };
+    }, function(e){
+      var seq = Promise.resolve();
+      got.forEach(function(x){ seq = seq.then(function(){ return apiSend('/coupon/delete', { code: x.code }).catch(function(){}); }); });
+      return seq.then(function(){
+        if (e && e.code === 'BAD_TYPE' && failedT) e.message = '서버에 ' + failedT + ' 쿠폰 타입이 아직 없습니다(배포 대기)';
+        throw e;
+      });
+    });
+  }
+
   function vipCreate(o){
     o = o || {};
     var to = String(o.to || '').trim().slice(0, 20);
     if (!to) return Promise.reject(new Error('받는 분 이름을 적어 주세요'));
-    var site = (o.site === 'saju' || o.site === 'both') ? o.site : 'llano';
-    var kind = o.kind === 'period' ? 'period' : 'unlimited';
+    var site = o.site === 'both' ? 'both' : vcsKey(o.site);
+    var kind = o.kind === 'period' ? 'period' : (o.kind === 'single' ? 'single' : 'unlimited');
     var until = String(o.until || '');
     if (kind === 'period'){
       if (!/^\d{4}-\d{2}-\d{2}$/.test(until)) return Promise.reject(new Error('이용 기간을 골라 주세요'));
@@ -11264,52 +11384,246 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     }
     var days = (kind === 'period' && o.days != null && o.days !== '') ? Math.max(0, Number(o.days) || 0) : null;
     var memo = String(o.memo || '').trim().slice(0, 60);
-    var note = (to + (memo ? ' · ' + memo : '') + (kind === 'period' ? ' · ' + until + '까지' : ' · 무제한')).slice(0, 80);
-    var sites = site === 'both' ? ['llano', 'saju'] : [site];
-    var codes = [];
-    var chain = Promise.resolve();
-    sites.forEach(function(s){
-      chain = chain.then(function(){
-        return apiSend('/coupon/issue', { type: s === 'saju' ? 'SJ' : 'LN', count: 1, note: note, until: (kind === 'period' ? until : ''), perm: 'unlimited' }).then(function(d){
-          var it = d && d.items && d.items[0];
-          if (!it || !it.code) throw new Error('발급 결과가 비었습니다');
-          codes.push(it.code);
-        });
-      });
-    });
-    return chain.then(function(){
+    var note = (to + (memo ? ' · ' + memo : '') + (kind === 'period' ? ' · ' + until + '까지' : (kind === 'single' ? ' · 1회 체험' : ' · 무제한'))).slice(0, 80);
+    return vcIssueRaw({ site: site, kind: kind, until: until, note: note }).then(function(res){
       var g = {
         id: 'vip' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        to: to, memo: memo, site: site, kind: kind,
+        to: to, memo: memo, site: site, kind: res.kind,
         days: kind === 'period' ? days : null,
-        until: kind === 'period' ? until : '',
+        until: res.until,
         from: todayKST(), issuedAt: new Date().toISOString(),
-        status: 'active', codes: codes, by: '대표님'
+        status: 'active', codes: res.codes, by: '대표님'
       };
       var list = [g].concat(VIP.items.filter(function(x){ return x && x.id !== g.id; }));
       return vipPersist(list).then(function(){ return g; }, function(){ return g; });
     });
   }
-  function vipIssue(btn){
-    var o = vipIssueOptsFromForm();
-    if (!o.to){ toast('받는 분 이름을 적어 주세요', true); if ($('#vipTo')) $('#vipTo').focus(); return; }
-    if (o.kind === 'period' && !o.until){ toast('이용 기간을 골라 주세요', true); return; }
-    btn = btn || $('[data-act="vipIssue"]');
-    var orig = btn ? btn.textContent : '';
-    if (btn){ btn.setAttribute('disabled', 'disabled'); btn.textContent = '발급 중…'; }
-    vipCreate(o).then(function(g){
-      if ($('#vipTo')) $('#vipTo').value = '';
-      if ($('#vipMemo')) $('#vipMemo').value = '';
-      VIP.last = g;
-      vipShow(g);
-      toast(g.to + '님께 VIP를 발급했습니다');
+
+  /* ② 미가입자용 1탭 링크 쿠폰 — 누르는 즉시 발급 + 링크 복사 + 토스트 + [💬 카톡 보내기] */
+  function vcPresetIssue(preset, btn){
+    var P = VC_PRESET[preset]; if (!P) return;
+    if (VC.busy) return;
+    var memo = $('#vcMemo') ? String($('#vcMemo').value || '').trim().slice(0, 60) : '';
+    var until = P.kind === 'period' ? vipAddDays(todayKST(), P.days) : '';
+    VC.busy = true;
+    if (btn){ btn.setAttribute('disabled', 'disabled'); btn.classList.add('busy'); }
+    vipCreate({ to: P.to, memo: memo, site: VC.site, kind: P.kind, days: P.days, until: until })
+      .then(function(g){
+        if ($('#vcMemo')) $('#vcMemo').value = '';
+        VC.last = g; VIP.last = g;
+        var links = (g.codes || []).map(function(c){ return vipLink(vipSiteOfCode(c), c); }).join('\n');
+        vipCopyText(links, P.emoji + ' ' + P.label + ' 발급 · 링크를 복사했습니다');
+        vcResultPaint(g, P);
+        try { vipShow(g); } catch (e){}
+        var capNote = (P.kind === 'unlimited' && g.until) ? ' · 서버 상한 ' + g.until + '까지' : (g.until ? ' · ' + vipDateText(g.until) + '까지' : ' · 기간 없음');
+        toast(P.emoji + ' ' + P.label + ' 발급 · ' + vipSiteName(g.site) + capNote + ' · 링크 복사됨');
+      })
+      .catch(function(e){
+        if (e && e.status === 401){ toast('관리자 세션이 만료됐습니다 · 잠금 후 PIN을 다시 넣어 주세요', true); return; }
+        toast('발급하지 못했습니다 · ' + shortErr(e), true);
+        vcResultError(e);
+      })
+      .then(function(){ VC.busy = false; if (btn){ btn.removeAttribute('disabled'); btn.classList.remove('busy'); } });
+  }
+  function vcResultPaint(g, P){
+    var box = $('#vcResult'); if (!box) return;
+    var links = (g.codes || []).map(function(c){
+      var s = vipSiteOfCode(c);
+      return '<div class="vc-rrow"><span class="vc-rsite">' + esc(vipSiteName(s)) + '</span>' +
+        '<span class="vc-rcode">' + esc(c) + '</span>' +
+        '<a class="vc-rlink" href="' + esc(vipLink(s, c)) + '" target="_blank" rel="noopener">' + esc(vipLink(s, c)) + '</a></div>';
+    }).join('');
+    box.hidden = false;
+    box.innerHTML = '<div class="vc-rhd"><b>' + P.emoji + ' ' + esc(P.label) + ' 발급 완료</b>' +
+      '<span>' + esc(vipSiteName(g.site)) + (g.until ? ' · ' + esc(vipDateText(g.until)) + '까지' : ' · 기간 없음') + ' · 링크 복사됨</span></div>' +
+      links +
+      '<div class="vc-rbtns">' +
+      '<button class="btn vpgold" type="button" data-act="vipShare" data-id="' + esc(g.id) + '">💬 카톡 보내기</button>' +
+      '<button class="btn" type="button" data-act="vipCopyLink" data-id="' + esc(g.id) + '">🔗 링크 복사</button>' +
+      '<button class="btn" type="button" data-act="vipCopy" data-id="' + esc(g.id) + '">📋 문구 복사</button>' +
+      '</div>';
+  }
+  function vcResultError(e){
+    var box = $('#vcResult'); if (!box) return;
+    box.hidden = false;
+    box.innerHTML = '<div class="vc-rerr">⚠️ ' + esc(shortErr(e)) +
+      (e && e.code === 'BAD_TYPE' ? ' · 이 사이트의 쿠폰 타입은 llano-api 배포 후 열립니다. 지금은 위 [🔍 회원 검색]에서 1탭 권한 부여를 쓰실 수 있습니다.' : '') + '</div>';
+  }
+
+  /* ① 회원 검색 → 1탭 권한 부여/회수 (GET /ceo/members/search · POST /ceo/members/grant · /ceo/members/revoke) */
+  var VM = { q: '', site: 'all', members: [], total: 0, loading: false, busy: '', done: false };
+  function vmStatus(msg, bad){
+    var s = $('#vmStatus'); if (!s) return;
+    s.textContent = msg || '';
+    s.classList.toggle('bad', !!bad);
+  }
+  function vmBadge(m){
+    var plan = String(m.plan || '').toLowerCase();
+    if (plan === 'admin') return { cls: 'admin', txt: '관리자' };
+    if (m.unlimited) return { cls: 'vip', txt: '무제한 VIP' };
+    var exp = String(m.expireAt || '');
+    if (m.active && exp && exp >= todayKST()){
+      var diff = Math.round((Date.parse(exp + 'T00:00:00+09:00') - Date.parse(todayKST() + 'T00:00:00+09:00')) / 86400000);
+      if (diff <= 8) return { cls: 'trial', txt: '7일 실험' };
+      return { cls: 'member', txt: '이용 중' };
+    }
+    if (plan === 'member') return { cls: 'member', txt: '이용 중' };
+    return { cls: 'free', txt: '일반' };
+  }
+  function vmSiteKey(site){
+    if (site === 'dk') return 'dalkyeol';
+    if (site === 'mys') return 'saju';
+    if (site === 'shop') return 'market';
+    if (site === 'ai') return 'app';
+    return vcsKey(site);
+  }
+  function vmRow(m){
+    var b = vmBadge(m);
+    var sk = vmSiteKey(m.site);
+    var siteLabel = m.siteLabel || vipSiteName(sk);
+    var sub = [];
+    if (m.email) sub.push(esc(m.email));
+    if (m.phoneLast4) sub.push('뒷4자리 ****' + esc(m.phoneLast4));
+    if (m.code) sub.push('코드 ' + esc(m.code));
+    if (m.expireAt) sub.push('만료 ' + esc(m.expireAt));
+    if (m.updatedAt) sub.push('갱신 ' + esc(String(m.updatedAt).slice(0, 10)));
+    var active = !!m.active && b.cls !== 'free';
+    var acts = '<button class="btn xs vmu" type="button" data-vmgrant="vip7d" data-site="' + esc(m.site) + '" data-id="' + esc(m.id) + '">🎁 7일 실험</button>' +
+      '<button class="btn xs vmu gold" type="button" data-vmgrant="vip_unlimited" data-site="' + esc(m.site) + '" data-id="' + esc(m.id) + '">👑 무제한 VIP</button>' +
+      (active
+        ? '<button class="btn xs danger vmu" type="button" data-vmrevoke="1" data-site="' + esc(m.site) + '" data-id="' + esc(m.id) + '">회수</button>'
+        : '<button class="btn xs vmu" type="button" data-vmgrant="trial1" data-site="' + esc(m.site) + '" data-id="' + esc(m.id) + '">🎁 1회 체험</button>');
+    return '<div class="vm-row"><div class="vm-main">' +
+      '<div class="vm-l1"><span class="vm-name">' + esc(m.name || '(이름 없음)') + '</span>' +
+      '<span class="vp-site ' + esc(sk) + '">' + esc(siteLabel) + '</span>' +
+      '<span class="vm-badge ' + b.cls + '">' + esc(b.txt) + '</span></div>' +
+      '<div class="vm-l2">' + sub.join(' · ') + '</div></div>' +
+      '<div class="vm-acts">' + acts + '</div></div>';
+  }
+  function vmPaint(){
+    var box = $('#vmList'); if (!box) return;
+    if (!VM.members.length){ box.innerHTML = ''; return; }
+    box.innerHTML = VM.members.map(vmRow).join('');
+  }
+  function vmSearch(){
+    if (VM.loading) return Promise.resolve();
+    var q = $('#vmQ') ? String($('#vmQ').value || '').trim() : '';
+    if (q.length < 2){ vmStatus('검색어를 2글자 이상 넣어 주세요 (이름 · 이메일 · 휴대폰 뒷 4자리)', true); return Promise.resolve(); }
+    VM.q = q; VM.loading = true;
+    vmStatus('검색 중…', false);
+    var url = '/ceo/members/search?q=' + encodeURIComponent(q) + '&site=' + encodeURIComponent(VM.site) + '&limit=50&_=' + Date.now();
+    return apiGet(url).then(function(d){
+      VM.members = Array.isArray(d.members) ? d.members : [];
+      VM.total = (d.total != null ? Number(d.total) : VM.members.length) || 0;
+      VM.done = true;
+      vmStatus(VM.total
+        ? VM.total + '명 찾음' + (VM.total > VM.members.length ? ' · 상위 ' + VM.members.length + '명 표시' : '') + ' · 줄 오른쪽 버튼 1탭으로 바로 부여·회수'
+        : '«' + q + '» 검색 결과가 없습니다 · 이름·이메일·뒷 4자리로 다시 찾아보세요', !VM.total);
+      vmPaint();
+      return d;
     }).catch(function(e){
-      toast('발급하지 못했습니다 · ' + shortErr(e), true);
-      if (e && e.status === 401) lockDown();
-    }).then(function(){
-      if (btn){ btn.removeAttribute('disabled'); btn.textContent = orig; }
+      VM.members = []; VM.total = 0; VM.done = false; vmPaint();
+      if (e && e.status === 401){ vmStatus('🔐 관리자 인증이 만료됐습니다 · 잠금 후 PIN을 다시 넣어 주세요', true); }
+      else if (e && e.status === 404){ vmStatus('🔌 회원 검색 API가 아직 배포 전입니다(llano-api /ceo/members/search) · 배포가 끝나면 [🔍 검색]을 다시 눌러 주세요', true); }
+      else { vmStatus('⚠️ 회원을 검색하지 못했습니다 · ' + shortErr(e), true); }
+    }).then(function(){ VM.loading = false; });
+  }
+  function vmFind(site, id){
+    for (var i = 0; i < VM.members.length; i++){
+      var m = VM.members[i];
+      if (String(m.site) === String(site) && String(m.id) === String(id)) return m;
+    }
+    return null;
+  }
+  function vmGrant(site, id, preset, btn){
+    if (VM.busy) return;
+    var P = VC_PRESET[preset] || {};
+    VM.busy = id + ':' + preset;
+    if (btn) btn.setAttribute('disabled', 'disabled');
+    apiSend('/ceo/members/grant', { site: site, id: id, preset: preset }).then(function(){
+      var m = vmFind(site, id);
+      toast((P.emoji || '✅') + ' ' + ((m && m.name) || id) + '님께 ' + (P.label || preset) + ' 권한을 바로 부여했습니다');
+      VM.busy = '';
+      return vmSearch();
+    }).catch(function(e){
+      VM.busy = '';
+      if (btn) btn.removeAttribute('disabled');
+      if (e && e.status === 401){ toast('관리자 인증이 만료됐습니다 · 잠금 후 PIN을 다시 넣어 주세요', true); return; }
+      if (e && e.status === 404){ toast('회원 권한 API가 아직 배포 전입니다 (llano-api /ceo/members/grant)', true); return; }
+      toast('권한을 부여하지 못했습니다 · ' + shortErr(e), true);
     });
   }
+  function vmRevoke(site, id, btn){
+    if (VM.busy) return;
+    VM.busy = id + ':revoke';
+    if (btn) btn.setAttribute('disabled', 'disabled');
+    apiSend('/ceo/members/revoke', { site: site, id: id }).then(function(){
+      var m = vmFind(site, id);
+      toast('회수했습니다 · ' + ((m && m.name) || id) + '님 권한을 껐습니다');
+      VM.busy = '';
+      return vmSearch();
+    }).catch(function(e){
+      VM.busy = '';
+      if (btn) btn.removeAttribute('disabled');
+      if (e && e.status === 401){ toast('관리자 인증이 만료됐습니다 · 잠금 후 PIN을 다시 넣어 주세요', true); return; }
+      if (e && e.status === 404){ toast('회원 권한 API가 아직 배포 전입니다 (llano-api /ceo/members/revoke)', true); return; }
+      toast('회수하지 못했습니다 · ' + shortErr(e), true);
+    });
+  }
+  /* 회수된 줄 [다시 부여] — 같은 사이트·같은 종류로 새 코드를 발급해 그 줄을 되살립니다 */
+  function vipRegrant(btn){
+    var g = vipFind(btn.getAttribute('data-id'));
+    if (!g) return;
+    if (btn.getAttribute('disabled')) return;
+    btn.setAttribute('disabled', 'disabled');
+    var o = { to: g.to || 'VIP', memo: g.memo || '', site: g.site || 'llano' };
+    if (g.kind === 'single') o.kind = 'single';
+    else if (g.kind === 'period'){ o.kind = 'period'; o.days = 7; o.until = vipAddDays(todayKST(), 7); }
+    else o.kind = 'unlimited';
+    var note = (o.to + (o.memo ? ' · ' + o.memo : '') + (o.kind === 'period' ? ' · ' + o.until + '까지' : ' · 무제한')).slice(0, 80);
+    vcIssueRaw({ site: o.site, kind: o.kind, until: o.until || '', note: note }).then(function(res){
+      g.codes = res.codes; g.kind = res.kind; g.until = res.until; g.status = 'active';
+      if (o.kind === 'period') g.days = o.days; else g.days = null;
+      g.issuedAt = new Date().toISOString(); delete g.revokedAt;
+      var list = VIP.items.map(function(x){ return x && x.id === g.id ? g : x; });
+      return vipPersist(list).then(function(){
+        toast(g.to + '님께 새 코드로 다시 부여했습니다');
+        vipLoad(true);
+      });
+    }).catch(function(e){
+      if (e && e.status === 401){ toast('관리자 인증이 만료됐습니다 · 잠금 후 PIN을 다시 넣어 주세요', true); return; }
+      toast('다시 부여하지 못했습니다 · ' + shortErr(e), true);
+    }).then(function(){ btn.removeAttribute('disabled'); });
+  }
+
+  /* ①·② 클릭 처리 (data-act 와 겹치지 않는 vm-/vc- 속성만) */
+  document.addEventListener('click', function(ev){
+    var t = ev.target && ev.target.closest ? ev.target : null;
+    if (!t) return;
+    var sbtn = t.closest('[data-vmsite]');
+    if (sbtn){
+      VM.site = sbtn.getAttribute('data-vmsite') || 'all'; vmFormPaint();
+      var qv = $('#vmQ') ? String($('#vmQ').value || '').trim() : '';
+      if (qv.length >= 2) vmSearch();
+      return;
+    }
+    if (t.closest('#vmGo')){ vmSearch(); return; }
+    var gbtn = t.closest('[data-vmgrant]');
+    if (gbtn){ vmGrant(gbtn.getAttribute('data-site') || '', gbtn.getAttribute('data-id') || '', gbtn.getAttribute('data-vmgrant') || 'vip7d', gbtn); return; }
+    var rbtn = t.closest('[data-vmrevoke]');
+    if (rbtn){ vmRevoke(rbtn.getAttribute('data-site') || '', rbtn.getAttribute('data-id') || '', rbtn); return; }
+    var cbtn = t.closest('[data-vcsite]');
+    if (cbtn){ VC.site = cbtn.getAttribute('data-vcsite') || 'llano'; vcFormPaint(); return; }
+    var pbtn = t.closest('[data-vcpreset]');
+    if (pbtn){ vcPresetIssue(pbtn.getAttribute('data-vcpreset') || '', pbtn); return; }
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key !== 'Enter') return;
+    var t = ev.target;
+    if (t && t.id === 'vmQ'){ ev.preventDefault(); vmSearch(); }
+  });
+  /* 옛 폼 버튼(data-act=vipIssue)은 화면에서 빠졌습니다 — 남아 있어도 안전하게 안내 */
+  function vipIssue(){ toast('위 1탭 프리셋 버튼 중 하나를 눌러 주세요'); }
 
   function vipShow(g){
     VIP.last = g;
@@ -11320,8 +11634,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       var rows = [];
       rows.push('<div class="vp-r"><em>받는 분</em><b>' + esc(g.to || '') + '</b></div>');
       rows.push('<div class="vp-r"><em>대상</em><b>' + esc(vipSiteName(g.site)) + '</b></div>');
-      rows.push('<div class="vp-r"><em>권한</em><b>' + esc(g.kind === 'period' ? '기간 지정 무료 이용권' : '무제한 이용권') + '</b></div>');
-      rows.push('<div class="vp-r"><em>이용 기간</em><b>' + esc(g.kind === 'period' ? vipDateText(g.until) + '까지' : '기간 없이 무제한') + '</b></div>');
+      rows.push('<div class="vp-r"><em>권한</em><b>' + esc(g.kind === 'single' ? '1회 체험권' : (g.kind === 'period' ? '기간 이용권' : '무제한 이용권')) + '</b></div>');
+      rows.push('<div class="vp-r"><em>이용 기간</em><b>' + esc(g.kind === 'single' ? '1회 사용' : (g.until ? vipDateText(g.until) + '까지' : '기간 없이 무제한')) + '</b></div>');
       if (g.memo) rows.push('<div class="vp-r"><em>메모</em><b>' + esc(g.memo) + '</b></div>');
       sum.innerHTML = rows.join('');
     }
@@ -11330,7 +11644,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       box.innerHTML = (g.codes || []).map(function(code){
         var site = vipSiteOfCode(code);
         var link = vipLink(site, code);
-        return '<div class="vp-cr2"><span class="vp-sn">' + (site === 'saju' ? '🔮 명운사주' : '🏠 라노 부동산') + '</span>' +
+        return '<div class="vp-cr2"><span class="vp-sn">' + esc(vipSiteName(site)) + '</span>' +
           '<span class="vp-cd">' + esc(code) + '</span>' +
           '<a class="vp-lk" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(link) + '</a></div>';
       }).join('');
@@ -11342,27 +11656,27 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
 
   /* ── 카톡·문자로 보낼 문구 ── */
   function vipPeriodPhrase(g){
-    if (!g || g.kind !== 'period') return '기간 제한 없이 무제한';
-    return vipDateText(g.until) + '까지 무료';
+    if (!g || g.kind === 'single') return '1회 체험';
+    if (g.kind !== 'period') return '기간 제한 없이 무제한';
+    return vipDateText(g.until) + '까지 이용';
   }
+  var VC_MSG = {
+    saju:     { line: '24시간 AI 사주 상담과 정밀 사주풀이 리포트를 바로 보실 수 있습니다.' },
+    dalkyeol: { line: '24시간 AI 사주 상담으로 연애·궁합·재회를 바로 물어보실 수 있습니다.' },
+    llano:    { line: '주소 하나만 넣으면 실거래가·건축물대장·경매·권리분석을 한 장으로 정리해 드립니다.' },
+    market:   { line: '라노마켓에서 쓸 수 있는 VIP 이용권입니다.' },
+    app:      { line: '라노 앱에서 쓸 수 있는 VIP 이용권입니다.' }
+  };
   function vipMsgFor(g, code){
     var site = vipSiteOfCode(code);
     var to = (g && g.to) ? g.to : '고객';
-    if (site === 'saju'){
-      return '[명운사주] 👑 VIP 초대\n\n' +
-        to + '님, 명운사주 VIP를 보내드립니다.\n' +
-        '24시간 AI 사주 상담과 정밀 사주풀이 리포트를 바로 보실 수 있습니다.\n\n' +
-        '· 이용 기간 : ' + vipPeriodPhrase(g) + '\n' +
-        '· VIP 코드 : ' + code + '\n\n' +
-        '▶ 바로 열기\n' + vipLink('saju', code) + '\n\n' +
-        '※ ' + to + '님께만 드린 전용 링크입니다. 다른 분께 전달하지 마세요.';
-    }
-    return '[라노 부동산] 👑 VIP 초대\n\n' +
-      to + '님, 라노 부동산 VIP를 보내드립니다.\n' +
-      '주소 하나만 넣으면 실거래가·건축물대장·경매·권리분석을 한 장으로 정리해 드립니다.\n\n' +
+    var m = VC_MSG[site] || VC_MSG.llano;
+    return '[' + vipSiteName(site) + '] 👑 VIP 초대\n\n' +
+      to + '님, ' + vipSiteName(site) + ' VIP를 보내드립니다.\n' +
+      m.line + '\n\n' +
       '· 이용 기간 : ' + vipPeriodPhrase(g) + '\n' +
       '· VIP 코드 : ' + code + '\n\n' +
-      '▶ 바로 열기\n' + vipLink('llano', code) + '\n\n' +
+      '▶ 바로 열기\n' + vipLink(site, code) + '\n\n' +
       '※ ' + to + '님께만 드린 전용 링크입니다. 다른 분께 전달하지 마세요.';
   }
   function vipText(g){
@@ -11533,12 +11847,12 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       .then(function(g){
         try { showTab('vip'); } catch (e){}
         setTimeout(function(){ try { vipShow(g); } catch (e){} }, 260);
-        var what = g.kind === 'period'
-          ? ((g.days != null ? g.days + '일 ' : '') + '무료 이용권')
-          : '무제한 이용권';
-        var periodTxt = g.kind === 'period'
-          ? (vipDateText(g.until) + '까지 무료로 쓰실 수 있고')
-          : '기간 제한 없이 쓰실 수 있고';
+        var what = g.kind === 'single'
+          ? '1회 체험권'
+          : (g.kind === 'period' ? ((g.days != null ? g.days + '일 ' : '') + '이용권') : '무제한 이용권');
+        var periodTxt = g.kind === 'single'
+          ? '1회 쓸 수 있고'
+          : (g.kind === 'period' ? (vipDateText(g.until) + '까지 쓰실 수 있고') : '기간 제한 없이 쓰실 수 있고');
         return g.to + '님께 ' + vipSiteName(g.site) + ' ' + what + '을 발급했습니다. ' +
           periodTxt + ', 코드는 ' + g.codes.join(', ') + '입니다. 카톡으로 보내실 수 있게 전송 창을 띄웠습니다.';
       });
@@ -11749,7 +12063,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     var el = ev.target.closest('[data-act]');
     if (!el) return;
     var act = el.getAttribute('data-act');
-    if (act === 'tab'){ showTab(el.getAttribute('data-tab')); return; }
+    if (act === 'tab'){ try { var _pd = $('#promoDrawer'); if (_pd && !_pd.hidden) closePromo(); } catch (e){} showTab(el.getAttribute('data-tab')); return; }
     if (act === 'promo'){ openPromo(); return; }
     if (act === 'promoClose'){ closePromo(); return; }
     if (act === 'copy'){ copyText(el.getAttribute('data-kind')); return; }
@@ -11777,6 +12091,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     if (act === 'vipCopy'){ vipCopy(el); return; }
     if (act === 'vipCopyLink'){ vipCopyLink(el); return; }
     if (act === 'vipRevoke'){ vipRevoke(el); return; }
+    if (act === 'vipRegrant'){ vipRegrant(el); return; }
     if (act === 'vipDelete'){ vipDelete(el); return; }
     if (act === 'guide'){ openInstall(); return; }
     if (act === 'voice'){ openVoice(); return; }
@@ -15506,7 +15821,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   window.addEventListener('hashchange', function(){
     if (!authed) return;
     var h = (location.hash || '').replace('#','');
-    if (['home','orders','bookings','shop','vault','blueprint','links','asqueue','funnel'].indexOf(h) >= 0) showTab(h);
+    if (['home','orders','bookings','shop','vault','blueprint','links','asqueue','funnel','promo'].indexOf(h) >= 0) showTab(h);
   });
 
   /* ══════════ 3D 우주 위성 관제 — MapLibre Globe · Esri World Imagery · Fly-To (2026-12-10) ══════════
@@ -26170,6 +26485,365 @@ var BP = (function(){
   /* PIN 으로 들어온 뒤 #funnel 로 바로 열었을 때를 위한 안전장치 */
   setTimeout(function(){
     if ((location.hash || '') === '#funnel' && who()) onShow();
+  }, 2500);
+})();
+</script>
+
+<!-- 🎬 2026-12-24 — 홍보 영상·발행 아카이브 + VIP 1탭 (prm- · vm- · vc- 접두사만 사용 · 기존 화면과 섞지 않습니다) -->
+<style id="prm-css">
+/* 탭 강조 */
+nav.tabs button.prmtab{color:#7DD3FC;border-color:rgba(125,211,252,.32);background:rgba(125,211,252,.09)}
+nav.tabs button.prmtab.on{background:linear-gradient(135deg,#7DD3FC,#38BDF8);border-color:transparent;color:#062033}
+/* 히어로 */
+.prm-hero{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 15px;margin:0 0 10px}
+.prm-hl{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 260px}
+.prm-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;background:rgba(125,211,252,.12)}
+.prm-ht{min-width:0}
+.prm-ht h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.01em}
+.prm-ht h2 i{font-style:normal;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.08em;margin-left:6px}
+.prm-excl{margin:3px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+.prm-hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.prm-live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--mint2)}
+.prm-live i{width:7px;height:7px;border-radius:99px;background:var(--mint2);display:inline-block}
+.prm-live.bad{color:var(--amber)}
+.prm-live.bad i{background:var(--amber)}
+.prm-when{font-size:10.5px;color:var(--muted)}
+/* 요약 카드 4종 */
+.prm-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+@media(max-width:760px){.prm-kpi{grid-template-columns:repeat(2,1fr)}}
+.prm-k{padding:11px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.prm-k em{font-style:normal;font-size:11px;font-weight:800;color:var(--muted)}
+.prm-k b{font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.prm-k span{font-size:10.5px;color:var(--muted);line-height:1.45;word-break:keep-all}
+.prm-k.yt b{color:#FF6B6B}
+.prm-k.x b{color:#7DD3FC}
+.prm-k.bl b{color:#F2D675}
+/* 필터 */
+.prm-filters{padding:10px 13px;margin:0 0 10px;display:flex;flex-direction:column;gap:8px}
+.prm-frow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prm-frow .lb{font-size:11px;font-weight:800;color:var(--muted);min-width:34px}
+.prm-chip{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink2);font:inherit;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:99px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.prm-chip .n{font-size:10px;opacity:.75;margin-left:4px;font-weight:700}
+.prm-chip.on{background:rgba(125,211,252,.18);border-color:rgba(125,211,252,.55);color:#E0F2FE}
+.prm-chip:active{transform:scale(.97)}
+/* 목록 */
+.prm-list{display:flex;flex-direction:column;gap:12px}
+.prm-sec{padding:12px 13px;border:1px solid var(--line2);border-radius:16px;background:rgba(255,255,255,.025)}
+.prm-sech{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.prm-sech b{font-size:13.5px;font-weight:900}
+.prm-sech span{font-size:11px;color:var(--muted)}
+.prm-grid{display:grid;gap:9px}
+.prm-grid-v{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
+.prm-grid-x{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+/* 유튜브 카드 */
+.prm-v{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border:1px solid var(--line2);border-radius:13px;overflow:hidden;background:rgba(255,255,255,.03);transition:transform .12s,border-color .2s;min-width:0}
+.prm-v:hover{border-color:rgba(125,211,252,.5)}
+.prm-v:active{transform:scale(.985)}
+.prm-thumb{position:relative;display:block;aspect-ratio:16/9;background:#0b1a2a;overflow:hidden}
+.prm-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.prm-nothumb{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.prm-fmt{position:absolute;left:7px;top:7px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff}
+.prm-fmt.shorts{background:rgba(239,68,68,.9)}
+.prm-fmt.wide{background:rgba(56,189,248,.9);color:#04202f}
+.prm-vb{display:flex;align-items:center;gap:6px;padding:0 9px;flex-wrap:wrap}
+.prm-biz{font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;white-space:nowrap;background:rgba(148,163,184,.16);color:#CBD5E1}
+.prm-biz.mys{background:rgba(167,139,250,.18);color:#C4B5FD}
+.prm-biz.llano{background:rgba(52,211,153,.15);color:var(--mint2)}
+.prm-biz.dalkyeol{background:rgba(129,140,248,.22);color:#A5B4FC}
+.prm-biz.market{background:rgba(251,146,60,.18);color:#FDBA74}
+.prm-biz.group{background:rgba(242,214,117,.18);color:#F2D675}
+.prm-biz.app{background:rgba(125,211,252,.18);color:#7DD3FC}
+.prm-date{font-size:10.5px;color:var(--muted)}
+.prm-vt{padding:0 9px;font-size:12px;font-weight:800;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px;word-break:keep-all}
+.prm-more{margin:0 9px 9px auto;align-self:flex-end;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:#7DD3FC;white-space:nowrap}
+/* X 카드 */
+.prm-x{display:flex;flex-direction:column;gap:6px;padding:10px 11px;text-decoration:none;color:inherit;border:1px solid var(--line2);border-radius:13px;background:rgba(255,255,255,.03);transition:transform .12s,border-color .2s;min-width:0}
+.prm-x:hover{border-color:rgba(125,211,252,.5)}
+.prm-x:active{transform:scale(.985)}
+.prm-xh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prm-ch{font-size:11px;font-weight:900;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.prm-xt{font-size:11.5px;line-height:1.6;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+/* 블로그 · 드라이브 */
+.prm-blog{display:flex;gap:10px;align-items:center;padding:11px 12px;text-decoration:none;color:inherit;border:1px solid var(--line2);border-radius:13px;background:rgba(255,255,255,.03);min-width:0}
+.prm-btx{min-width:0;flex:1}
+.prm-btx b{display:block;font-size:12.5px;font-weight:900;line-height:1.45;word-break:keep-all}
+.prm-btx span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted)}
+.prm-drv{display:flex;flex-direction:column;gap:6px}
+.prm-drvf{display:flex;gap:9px;align-items:center;padding:9px 11px;text-decoration:none;color:inherit;border:1px solid var(--line2);border-radius:11px;background:rgba(255,255,255,.03);min-width:0}
+.prm-dtx{min-width:0;flex:1}
+.prm-dtx b{display:block;font-size:12px;font-weight:900;word-break:break-all}
+.prm-dtx span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.prm-drvf .prm-more{margin:0}
+.prm-empty{padding:22px;text-align:center;font-size:12px;color:var(--muted)}
+/* 비공개 · 삭제 · 구버전 접기 */
+.prm-privcard{margin-top:12px;padding:0;overflow:hidden}
+.prm-privtoggle{width:100%;text-align:left;font:inherit;font-size:12px;font-weight:900;color:var(--ink2);background:transparent;border:0;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.prm-privtoggle[hidden]{display:none}
+.prm-privtoggle:after{content:'▾';margin-left:auto;color:var(--muted)}
+.prm-privtoggle[aria-expanded="true"]:after{content:'▴'}
+.prm-priv{border-top:1px solid var(--line2);padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.prm-priv[hidden]{display:none}
+.prm-prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;border-radius:10px;border:1px dashed var(--line2);background:rgba(255,255,255,.02)}
+.prm-prow .pt{flex:1 1 200px;min-width:0;font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.45}
+.prm-pst{font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(248,113,113,.14);color:#FCA5A5;white-space:nowrap}
+.prm-prep{font-size:10.5px;color:var(--muted)}
+.prm-prow a{font-size:10.5px;font-weight:900;color:#7DD3FC;text-decoration:none;white-space:nowrap}
+.prm-foot{display:flex;flex-direction:column;gap:3px;margin:12px 2px 0;font-size:10.5px;color:var(--muted);line-height:1.6}
+.prm-foot a{color:#7DD3FC;text-decoration:none;font-weight:800}
+.prm-toast{margin:0 0 8px;padding:9px 12px;border-radius:11px;font-size:11.5px;font-weight:800;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:var(--mint2)}
+.prm-toast.bad{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.35);color:#FCA5A5}
+/* ── VIP 1탭 UI (vm- · vc-) ── */
+.vm-card{padding-bottom:16px}
+.vm-searchrow{display:flex;gap:8px;flex-wrap:wrap}
+.vm-searchrow input{flex:1 1 210px}
+.vm-searchrow .vm-go{flex:none;padding:10px 16px}
+.vm-status{margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.vm-status.bad{color:#FCA5A5}
+.vm-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.vm-list:empty{display:none}
+.vm-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.03)}
+.vm-main{flex:1 1 220px;min-width:0}
+.vm-l1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.vm-name{font-size:13px;font-weight:900;color:var(--ink)}
+.vm-badge{font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.vm-badge.free{background:rgba(148,163,184,.16);color:#CBD5E1}
+.vm-badge.trial{background:rgba(125,211,252,.16);color:#7DD3FC}
+.vm-badge.member{background:rgba(52,211,153,.14);color:var(--mint2)}
+.vm-badge.vip{background:rgba(242,214,117,.18);color:#F2D675}
+.vm-badge.admin{background:rgba(248,113,113,.16);color:#FCA5A5}
+.vm-l2{margin-top:3px;font-size:11px;color:var(--muted);word-break:break-all}
+.vm-acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.vm-acts .btn{padding:6px 10px;font-size:11px;border-radius:9px;white-space:nowrap}
+.vm-card .vp-it .vp-site.dalkyeol,.vm-row .vp-site.dalkyeol{background:rgba(167,139,250,.16);color:#C4B5FD}
+.vm-row .vp-site.market{background:rgba(52,211,153,.14);color:var(--mint2)}
+.vm-row .vp-site.app{background:rgba(125,211,252,.16);color:#7DD3FC}
+.vm-row .vp-site{font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;white-space:nowrap;background:rgba(45,212,191,.13);color:var(--teal)}
+.vm-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:640px){.vm-presets{grid-template-columns:1fr}}
+.vm-preset{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 10px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font:inherit;transition:transform .12s,border-color .2s,background .2s;text-align:center;-webkit-tap-highlight-color:transparent}
+.vm-preset:active{transform:scale(.98)}
+.vm-preset .vm-pi{font-size:22px;line-height:1}
+.vm-preset b{font-size:13.5px;font-weight:900}
+.vm-preset span:last-child{font-size:10.5px;color:var(--muted)}
+.vm-preset.p2{border-color:rgba(125,211,252,.4);background:rgba(125,211,252,.08)}
+.vm-preset.p3{border-color:rgba(242,214,117,.45);background:linear-gradient(160deg,rgba(242,214,117,.16),rgba(242,214,117,.04))}
+.vm-preset.busy,.vm-preset[disabled]{opacity:.55;pointer-events:none}
+.vc-result{margin-top:2px;padding:11px 12px;border-radius:12px;border:1px solid rgba(242,214,117,.4);background:rgba(242,214,117,.07)}
+.vc-result[hidden]{display:none}
+.vc-rhd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.vc-rhd b{font-size:13px;font-weight:900}
+.vc-rhd span{font-size:11px;color:var(--muted)}
+.vc-rrow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11.5px;padding:3px 0}
+.vc-rsite{font-weight:800}
+.vc-rcode{font-family:'SF Mono',ui-monospace,monospace;font-weight:800;color:var(--gold2)}
+.vc-rlink{color:var(--mint2);word-break:break-all;font-size:11px}
+.vc-rbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vc-rbtns .btn{padding:7px 10px;font-size:11.5px;border-radius:9px}
+.vc-rerr{font-size:11.5px;color:#FCA5A5;line-height:1.6}
+.vp-it .vp-site.dalkyeol{background:rgba(167,139,250,.16);color:#C4B5FD}
+.vp-it .vp-site.market{background:rgba(52,211,153,.14);color:var(--mint2)}
+.vp-it .vp-site.app{background:rgba(125,211,252,.16);color:#7DD3FC}
+</style>
+<!-- 🎬 2026-12-24 — 홍보 영상·발행 아카이브 (prm- 접두사만 사용 · 기존 화면과 섞지 않습니다) -->
+<script id="prm-js">
+/* ══════════════════════════════════════════════════════════════════════════
+   🎬 홍보 영상·발행 아카이브 — ceo/promo-archive.json (oEmbed HTTP 200 실측)
+   · 유튜브 41편(썸네일 i.ytimg.com/vi/<id>/mqdefault.jpg) · X 43건 · 블로그 1편 · 드라이브 8파일
+   · 사업 필터 × 채널 필터 · 비공개·삭제·구버전 6건은 기본 접기
+   · 조회수는 oEmbed 가 주지 않아 «확인 필요» 로만 표시합니다 (가상 숫자 0)
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var URL_JSON = './promo-archive.json?v=20261224';
+  var D = null, loading = false, fBiz = '', fCh = '';
+  function $(s){ return document.querySelector(s); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
+  function setText(id, v){ var e = $(id); if (e) e.textContent = v; }
+  function kstNow(){
+    try { return new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit' }).format(new Date()); }
+    catch (e){ return ''; }
+  }
+  function chipSet(attr, val){
+    var els = document.querySelectorAll('[data-prm' + attr + ']');
+    for (var i = 0; i < els.length; i++){
+      var on = (els[i].getAttribute('data-prm' + attr) || '') === val;
+      els[i].classList.toggle('on', on);
+      els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function live(ok, msg){
+    var l = $('#prmLive'); if (!l) return;
+    l.classList.toggle('bad', !ok);
+    l.innerHTML = '<i></i>' + esc(msg);
+  }
+  function toast(msg, bad){
+    var t = $('#prmToast'); if (!t) return;
+    if (!msg){ t.hidden = true; return; }
+    t.textContent = msg; t.className = 'prm-toast' + (bad ? ' bad' : ''); t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.hidden = true; }, 3200);
+  }
+
+  function load(){
+    if (loading) return Promise.resolve();
+    loading = true;
+    setText('#prmWhen', '불러오는 중…');
+    return fetch(URL_JSON, { cache: 'no-store', credentials: 'omit' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){
+        if (!d || !Array.isArray(d.youtube) || !Array.isArray(d.x)) throw new Error('데이터 형식이 올바르지 않습니다');
+        D = d;
+        live(true, '데이터 연결');
+        paint();
+        setText('#prmWhen', '실측 2026-12-24 · 갱신 ' + kstNow());
+        return d;
+      })
+      .catch(function(e){
+        live(false, '데이터 확인 필요');
+        var box = $('#prmList');
+        if (box) box.innerHTML = '<div class="card prm-empty">⚠️ 홍보 아카이브를 불러오지 못했습니다 · ' + esc((e && e.message) || '연결 실패') + '<br>잠시 뒤 [↻ 새로고침]을 눌러 주세요.</div>';
+      })
+      .then(function(){ loading = false; });
+  }
+
+  function passBiz(b){ return !fBiz || b === fBiz; }
+  function shortDate(s){ return String(s || '').slice(5, 10); }
+
+  function secYt(list){
+    var sh = list.filter(function(y){ return y.fmt === 'shorts'; }).length;
+    return '<div class="prm-sec"><div class="prm-sech"><b>▶️ 유튜브</b><span>' + list.length + '편 · 쇼츠 ' + sh + ' · 16:9 ' + (list.length - sh) + ' · oEmbed HTTP 200 공개 확인 · 조회수 확인 필요(oEmbed 미제공)</span></div><div class="prm-grid prm-grid-v">' +
+      list.map(function(y){
+        return '<a class="prm-v" href="' + esc(y.url) + '" target="_blank" rel="noopener">' +
+          '<span class="prm-thumb"><img src="' + esc(y.thumb) + '" alt="" loading="lazy" width="320" height="180"><span class="prm-fmt ' + esc(y.fmt) + '">' + esc(y.fmtLabel) + '</span></span>' +
+          '<span class="prm-vb"><span class="prm-biz ' + esc(y.biz) + '">' + esc(y.bizLabel) + '</span><span class="prm-date">' + esc(y.date) + '</span></span>' +
+          '<span class="prm-vt">' + esc(y.title) + '</span>' +
+          '<span class="prm-more">보기 ↗</span></a>';
+      }).join('') + '</div></div>';
+  }
+  function secX(list){
+    return '<div class="prm-sec"><div class="prm-sech"><b>𝕏 X 게시물</b><span>' + list.length + '건 · publish.twitter.com oEmbed HTTP 200 공개 확인</span></div><div class="prm-grid prm-grid-x">' +
+      list.map(function(x){
+        var text = String(x.text || '');
+        var cut = text.length >= 170 && !/[.!?…"')\]]$/.test(text);
+        return '<a class="prm-x" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
+          '<span class="prm-xh"><span class="prm-ch" aria-hidden="true">𝕏</span><span class="prm-biz ' + esc(x.biz) + '">' + esc(x.bizLabel) + '</span><span class="prm-date">' + esc(x.date) + '</span></span>' +
+          '<span class="prm-xt">' + esc(text) + (cut ? '…' : '') + '</span>' +
+          '<span class="prm-more">보기 ↗</span></a>';
+      }).join('') + '</div></div>';
+  }
+  function secBlog(list){
+    return '<div class="prm-sec"><div class="prm-sech"><b>✍️ 블로그</b><span>' + list.length + '편 · web_fetch HTTP 200 공개 확인</span></div><div class="prm-grid">' +
+      list.map(function(b){
+        return '<a class="prm-blog" href="' + esc(b.url) + '" target="_blank" rel="noopener"><span class="prm-ic" aria-hidden="true">✍️</span>' +
+          '<span class="prm-btx"><b>' + esc(b.title) + '</b><span>' + esc(b.bizLabel) + ' · ' + esc(b.channel || '네이버 블로그') + ' · ' + esc(b.date) + '</span></span>' +
+          '<span class="prm-more">보기 ↗</span></a>';
+      }).join('') + '</div></div>';
+  }
+  function secDrive(list){
+    var dr = D.drive || {};
+    var all = dr.files || [];
+    var folder = (!fBiz || fBiz === 'app')
+      ? '<a class="prm-drvf" href="' + esc(dr.folderUrl || '') + '" target="_blank" rel="noopener"><span class="prm-ic" aria-hidden="true">📁</span><span class="prm-dtx"><b>' + esc(dr.folderLabel || '라노 홍보자료실') + '</b><span>Google 드라이브 폴더 · 비공개' + (dr.published ? ' · ' + esc(dr.published) : '') + '</span></span><span class="prm-more">열기 ↗</span></a>'
+      : '';
+    return '<div class="prm-sec"><div class="prm-sech"><b>📁 드라이브 홍보자료</b><span>' + list.length + (list.length !== all.length ? ' / ' + all.length : '') + '파일 · ' + esc(dr.note || '비공개') + '</span></div><div class="prm-drv">' + folder +
+      list.map(function(f){
+        return '<a class="prm-drvf" href="' + esc(f.url) + '" target="_blank" rel="noopener"><span class="prm-ic" aria-hidden="true">🎞️</span><span class="prm-dtx"><b>' + esc(f.name) + '</b><span>' + esc(f.desc) + '</span></span><span class="prm-more">열기 ↗</span></a>';
+      }).join('') + '</div></div>';
+  }
+
+  function imgGuard(){
+    var imgs = document.querySelectorAll('#prmList .prm-thumb img');
+    for (var i = 0; i < imgs.length; i++){
+      (function(img){
+        img.addEventListener('error', function(){
+          var t = img.parentNode;
+          if (t && !t.querySelector('.prm-nothumb')){
+            img.style.display = 'none';
+            var sp = document.createElement('span'); sp.className = 'prm-nothumb'; sp.textContent = '썸네일 확인 필요';
+            t.appendChild(sp);
+          }
+        });
+      })(imgs[i]);
+    }
+  }
+
+  function paintPrivate(){
+    var box = $('#prmPriv'), tg = $('#prmPrivToggle');
+    if (!box || !tg || !D) return;
+    var list = D.private || [];
+    if (!list.length){ tg.hidden = true; return; }
+    tg.hidden = false;
+    var open = tg.getAttribute('aria-expanded') === 'true';
+    tg.textContent = '🔒 비공개 · 삭제 · 구버전 ' + list.length + '건 ' + (open ? '접기' : '보기');
+    if (tg.getAttribute('data-done') === '1') return;
+    box.innerHTML = list.map(function(p){
+      return '<div class="prm-prow"><span class="prm-biz ' + esc(p.biz) + '">' + esc(p.bizLabel) + '</span><span class="prm-pst">' + esc(p.statusLabel) + '</span>' +
+        '<span class="pt">' + esc(p.title) + ' <span class="prm-prep">· ' + esc(p.date) + '</span></span>' +
+        (p.replacedBy ? '<a href="https://youtu.be/' + esc(p.replacedBy) + '" target="_blank" rel="noopener">교체본 보기 ↗</a>' : '') +
+        '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">열기 ↗</a></div>';
+    }).join('');
+    tg.setAttribute('data-done', '1');
+  }
+
+  function paint(){
+    if (!D) return;
+    var s = D.summary || {};
+    var yt = D.youtube || [], xs = D.x || [], bl = D.blog || [], dr = (D.drive && D.drive.files) || [];
+    setText('#prmKTotal', String(s.publicTotal != null ? s.publicTotal : (yt.length + xs.length + bl.length)));
+    setText('#prmKYt', String(yt.length));
+    setText('#prmKX', String(xs.length));
+    setText('#prmKBl', bl.length + '편 · ' + dr.length + '파일');
+    var sh = yt.filter(function(y){ return y.fmt === 'shorts'; }).length;
+    setText('#prmKYtSub', '쇼츠 ' + sh + '편 · 16:9 ' + (yt.length - sh) + '편');
+    var xd = xs.map(function(x){ return String(x.date || '').slice(0, 10); }).filter(Boolean).sort();
+    setText('#prmKXSub', xd.length ? (xd[0] + ' ~ ' + shortDate(xd[xd.length - 1])) : '공개 확인');
+    setText('#prmKBlSub', '네이버 블로그 ' + bl.length + '편 · 드라이브 ' + dr.length + '파일 (영상 6 · 자막 1 · 카피 1)');
+    var bb = s.byBusiness || {};
+    setText('#prmCntAll', String(s.publicTotal != null ? s.publicTotal : (yt.length + xs.length + bl.length)));
+    ['mys', 'llano', 'dalkyeol', 'market', 'group', 'app'].forEach(function(k){
+      var c = bb[k] || {};
+      setText('#prmCnt_' + k, String((c.youtube || 0) + (c.x || 0) + (c.blog || 0) + (c.drive || 0)));
+    });
+    var b = $('#b-promo'); if (b) b.textContent = String(s.publicTotal != null ? s.publicTotal : (yt.length + xs.length + bl.length));
+
+    var yts = (fCh === '' || fCh === 'yt') ? yt.filter(function(y){ return passBiz(y.biz); }) : [];
+    var xss = (fCh === '' || fCh === 'x') ? xs.filter(function(y){ return passBiz(y.biz); }) : [];
+    var bls = (fCh === '' || fCh === 'blog') ? bl.filter(function(y){ return passBiz(y.biz); }) : [];
+    var drs = (fCh === '' || fCh === 'drive') ? dr.filter(function(y){ return passBiz(y.biz); }) : [];
+    var n = yts.length + xss.length + bls.length + drs.length;
+    var h = '';
+    if (!n) h = '<div class="card prm-empty">이 필터에 맞는 발행물이 없습니다 · 다른 사업·채널을 눌러 보세요.</div>';
+    else h = (yts.length ? secYt(yts) : '') + (xss.length ? secX(xss) : '') + (bls.length ? secBlog(bls) : '') + (drs.length ? secDrive(drs) : '');
+    var box = $('#prmList'); if (box) box.innerHTML = h;
+    imgGuard();
+    paintPrivate();
+  }
+
+  function onShow(){ if (D) paint(); else load(); }
+
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    var b = t.closest('[data-prmbiz]');
+    if (b){ fBiz = b.getAttribute('data-prmbiz') || ''; chipSet('biz', fBiz); paint(); return; }
+    var c = t.closest('[data-prmch]');
+    if (c){ fCh = c.getAttribute('data-prmch') || ''; chipSet('ch', fCh); paint(); return; }
+    if (t.closest('#prmReload')){ load(); return; }
+    var tg = t.closest('#prmPrivToggle');
+    if (tg){
+      var pv = $('#prmPriv'); if (!pv) return;
+      var open = pv.hidden;
+      pv.hidden = !open;
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      paintPrivate();
+      return;
+    }
+  });
+
+  window.PROMO = { onShow: onShow, load: load, paint: paint, state: function(){ return { biz: fBiz, ch: fCh, loaded: !!D }; } };
+
+  /* PIN 으로 들어온 뒤 #promo 로 바로 열었을 때를 위한 안전장치 */
+  setTimeout(function(){
+    if ((location.hash || '') === '#promo' && document.body.classList.contains('authed')) onShow();
   }, 2500);
 })();
 </script>
