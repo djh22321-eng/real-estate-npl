@@ -3,7 +3,7 @@
    · 화면 껍데기(HTML·앱 아이콘·매니페스트·대표 이미지)만 캐시해, 오프라인에서도 본사 포털이 열립니다.
    · 3D 투어 영상(.mp4)·외부 CDN(폰트·유튜브 썸네일)은 가로막지 않고 브라우저가 직접 받습니다.
    · 지사·파트너 신청(llano-api /lead)은 캐시하지 않고 항상 네트워크로 보냅니다. */
-const CACHE = 'llano-group-v10';
+const CACHE = 'llano-group-v11';
 const SHELL = [
   '/group/',
   '/group/index.html',
@@ -16,6 +16,8 @@ const SHELL = [
   '/group/assets/hq-golden-720.webp',
   '/group/assets/hq-tour-poster.jpg',
   '/group/assets/ai-ceo-portrait.webp',
+  '/group/local-weather.css?v=20261224',
+  '/group/local-weather.js?v=20261224',
   /* 2026-12-21 📜 공식 브랜드 & 상표 아카이브 — 보호 미리보기 9종(360px · LLANO © 2026 워터마크) */
   '/group/assets/brand/llano-trade-logo.png?v=20261221brand',
   '/group/assets/brand/mys-official-logo.png?v=20261221brand',
