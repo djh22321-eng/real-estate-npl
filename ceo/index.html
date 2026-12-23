@@ -127,7 +127,7 @@ button{font:inherit;color:inherit}
   border-radius:99px;padding:6px 10px;box-shadow:0 4px 12px -6px rgba(0,0,0,.9)}
 .lock .lockinst:active{transform:scale(.98)}
 .lock .lockinst[hidden]{display:none}
-@media(max-height:700px){
+@media(max-height:820px){
   .lock{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .lock .lgmark{width:102px;height:46px;border-radius:0}
   .lock .lgmark svg{width:20px;height:20px}
@@ -5621,6 +5621,81 @@ main img,main video,main canvas,main iframe{max-width:100%}
 .ticker,.mbar,.banner{max-width:100%}
 /* 넓은 표는 잘리는 대신 그 자리에서 옆으로 넘겨 봅니다 */
 main .tblwrap,main .scrollx,main [data-scrollx]{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>
+<!-- ══════════════════════════════════════════════════════════════════════
+     2026-12-24 대표님 지시 — 「위·아래 자동 맞춤」
+     “관제실 화면이 자동 맞춤이 돼가지고 다 보이도록 해야 되는데, 위하고 아래가 잘 보이지가 않네.”
+     · 위: 상태바(safe-area-inset-top) · 위 링크막대·헤더 버튼줄·탭·음악바를 화면 높이에 맞춰 압축
+     · 아래: 100dvh(모바일 주소창·하단 바) · safe-area-inset-bottom · 짧은 화면에서도 잠금창이 한 화면에
+     · 세이지 상황실 칩(sc-chip)을 🌿 버튼 옆 한 줄로 내려 본문을 덮던 띠를 없앰
+     (버튼·탭·기능·문구는 하나도 빼지 않고 배치와 여백만 화면에 맞춥니다)
+     ══════════════════════════════════════════════════════════════════════ -->
+<style id="fit1224">
+/* ① 위 상태바 안전여백 — 맨 위 「라노 AI 비서 앱」 링크 막대가 상태바에 가리지 않게 */
+.lpk-topbar{padding-top:calc(8px + env(safe-area-inset-top))}
+@media(min-width:641px){ .lpk-topbar{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px} }
+
+/* ② 100dvh — 모바일 주소창·하단 바가 보일 때 100vh 는 화면 밖으로 넘쳐 아래가 잘립니다 */
+@supports (height:100dvh){
+  html,body{min-height:100dvh}
+  .lock{height:100dvh}
+  .satstage.fs{height:100dvh!important}
+  .sheet{max-height:88dvh}
+  .asheet,.vsheet{max-height:92dvh}
+  .camsheet{max-height:calc(100dvh - 24px)}
+  .cvv-panel{max-height:92dvh}
+  .lpk-win{height:min(780px,calc(100dvh - 36px))}
+  .brvLbIn{max-height:96dvh}
+  .vstudio{max-height:min(86dvh,780px)}
+  .srchud{max-height:76dvh}
+  .briefhud{max-height:82dvh}
+  .vlog{max-height:44dvh}
+  .clist{max-height:32dvh}
+  body.vs-open main{padding-bottom:min(92dvh,860px)}
+}
+@media(min-width:700px){ @supports (height:100dvh){ .vsheet{max-height:88dvh} } }
+@media(max-width:640px){ @supports (height:100dvh){ .cvv-panel{max-height:100dvh} } }
+@media(max-width:560px){ @supports (height:100dvh){ .camsheet,.lpk-win{max-height:100dvh} } }
+
+/* ③ 폰(≤560) — 위쪽이 화면 절반을 먹지 않게: 헤더 버튼은 한 줄 가로스크롤 · 탭 6칸×3줄 · 음악바 한 줄 */
+@media(max-width:560px){
+  .lpk-topbar{padding:5px 9px;padding-top:calc(5px + env(safe-area-inset-top));gap:7px}
+  .lpk-topbar .tb-ic{width:22px;height:22px;font-size:12px;border-radius:7px}
+  .lpk-topbar .tb-tx b{font-size:11.5px}
+  .lpk-topbar .tb-go{font-size:10.5px;padding:2px 8px}
+
+  /* 헤더 버튼 줄 — 세 줄(104px) → 한 줄(34px) 가로 스크롤. 버튼·순서 그대로 */
+  header.top .hbtns{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 0 3px}
+  header.top .hbtns::-webkit-scrollbar{display:none}
+  header.top .hbtns>*{flex:0 0 auto}
+
+  /* 함교 탭 20개 — 5칸×4줄(189px) → 6칸×4줄·낮은 칸(≈135px) */
+  html.cpk nav.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px;margin:5px 0 2px}
+  html.cpk nav.tabs button{min-height:30px!important;padding:1px!important;border-radius:8px!important;
+    font-size:9px!important;letter-spacing:-.4px!important;line-height:1.05!important}
+
+  /* 음악 바 — 두 줄(82px) → 한 줄(≈46px) */
+  .mbar{flex-wrap:nowrap;gap:5px;padding:5px 7px}
+  .mbar .mb-txt{flex:1 1 30px;min-width:0}
+
+  /* 세이지 상황실 칩 — 칩(33) + 🌿(34) 두 줄 ≈100px 띠 → 🌿 옆 한 줄(34px)로 */
+  html:not([data-avdock="1"]) body.authed .sc-chip{bottom:calc(134px + env(safe-area-inset-bottom))!important;
+    right:calc(50px + env(safe-area-inset-right))!important;height:34px;padding:5px 10px 5px 7px;font-size:10px;gap:5px}
+  html:not([data-avdock="1"]) body.authed .sc-chip img{width:18px;height:18px}
+}
+
+/* ④ 노트북·PC(≥1241) — 탭(20개) 한 줄 · 독(12개) 한 줄, 위 링크막대 살짝 낮춤 */
+@media(min-width:1241px){
+  html.cpk nav.tabs{grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+  html.cpk nav.tabs button{min-height:46px;padding:3px 2px;font-size:10px;letter-spacing:-.45px;line-height:1.1}
+  html.cpk .dock{grid-template-columns:repeat(12,minmax(0,1fr))}
+}
+@media(min-width:1241px) and (max-width:1400px){
+  html.cpk .dock{gap:4px}
+  html.cpk .dock-it{padding:8px 4px;gap:4px;font-size:10.5px}
+  html.cpk nav.tabs button{font-size:9.5px}
+}
 </style>
 <style id="sage-logo-css">
 /* ══════════════════════════════════════════════════════════════════════
