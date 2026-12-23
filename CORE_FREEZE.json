@@ -1,7 +1,7 @@
 {
   "schema": "llano-core-freeze/v1",
   "title": "LLANO 전사 핵심 코어 동결 잠금",
-  "lockedAt": "2026-12-22",
+  "lockedAt": "2026-12-23",
   "doc": "ARCHITECTURE_FREEZE.md",
   "verify": "python3 scripts/verify_core.py",
   "intentionalChange": "ALLOW_CORE_CHANGE=1 python3 scripts/verify_core.py --update",
@@ -167,8 +167,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 2032444,
-      "sha256": "0770de81d6aa9c45fe1ace745821a6f20a82317724bd9545f0dcffdd5e6b8537"
+      "bytes": 2056619,
+      "sha256": "c41d3fd2df1298a9eb4dd5e7b4d15759fc43abb33ee41a57047257a5b248c188"
     },
     {
       "path": "analyzer.html",
@@ -223,8 +223,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 2276718,
-      "sha256": "175a26a477bfcbf3771517fa074f91f34d769ba466602b38ae81a25cedbc92a6"
+      "bytes": 2296895,
+      "sha256": "875685de6a25f178e311d38958aade320d3dc1420ce391622137d94c33672398"
     }
   ]
 }
