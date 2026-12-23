@@ -5873,6 +5873,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <button class="ogtab" data-act="tab" data-tab="org" role="tab">🏢 조직도</button>
     <button class="mntab" data-act="tab" data-tab="money" role="tab">💰 수익·제작실</button>
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
+    <button class="asqtab" data-act="tab" data-tab="asqueue" role="tab" title="24시간 AS 자동 접수함 — 승인 대기 티켓을 1탭으로 승인·보류·완료">🛠️ AS 승인 큐<span class="b zero" id="b-asqueue">0</span></button>
     <button data-act="tab" data-tab="bookings" role="tab">예약표<span class="b zero" id="b-bookings">0</span></button>
     <button class="viptab" data-act="tab" data-tab="vip" role="tab">👑 VIP 권한</button>
     <button class="billtab" data-act="tab" data-tab="bills" role="tab">💳 고정비·만기</button>
@@ -7951,6 +7952,67 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     <div class="brvLoad" id="brvLoad">PIN 인증 후 원본 목록을 불러옵니다.</div>
     <div class="vfoot">🛡️ 원본 경로(/ceo-brand-vault/*.bin)는 암호문이라 열쇠 없이는 열 수 없습니다 · PIN 오입력은 5회/1시간 차단 · 목록과 열쇠는 GET /ceo/brand-vault 응답으로만 내려갑니다.</div>
   </section>
+  <!-- ══════════ 🛠️ AS 승인 큐 (2026-12-23) ══════════
+       · 24시간 AS 자동 접수(llano-api GET /admin/as/queue · POST /admin/as/decision)를 관제실에서 1탭으로 처리합니다.
+       · 관리자 PIN·세션 토큰은 관제실 세션(window.__CEO_SESSION)에서만 읽고 화면·주소·저장소에 쓰지 않습니다. -->
+  <section data-panel="asqueue" hidden>
+    <div class="card asq-hero">
+      <div class="asq-hl">
+        <span class="asq-ic" aria-hidden="true">🛠️</span>
+        <div class="asq-ht">
+          <h2>AS 승인 큐 <i>AS APPROVAL QUEUE</i></h2>
+          <p>24시간 자동 접수된 AS 티켓을 한 화면에서 승인·보류·완료합니다 · 규칙 기반 분류·1차 답변(외부 모델 호출 없음)</p>
+        </div>
+      </div>
+      <div class="asq-hr">
+        <span class="asq-live" id="asqLive"><i></i>불러오는 중</span>
+        <span class="asq-when" id="asqWhen">—</span>
+        <button class="btn xs" id="asqReload" type="button">↻ 새로고침</button>
+      </div>
+    </div>
+
+    <div class="asq-kpi" role="group" aria-label="AS 승인 큐 요약">
+      <div class="card asq-k wait"><em>승인 대기</em><b id="asqNumWait">–</b><span>승인·보류·완료 결정을 기다립니다</span></div>
+      <div class="card asq-k auto"><em>자동 완료</em><b id="asqNumAuto">–</b><span>결제가 확인된 주문 · 자동 처리</span></div>
+      <div class="card asq-k sage"><em>세이지 복기함</em><b id="asqNumSage">–</b><span>의견·참고로 기록된 접수</span></div>
+      <div class="card asq-k all"><em>전체</em><b id="asqNumAll">–</b><span>접수된 AS 티켓 전체</span></div>
+    </div>
+
+    <div class="card asq-notice" id="asqNotice" hidden>
+      <span class="asq-nmsg" id="asqNMsg">🔐 관리자 인증이 필요합니다.</span>
+      <button class="btn xs gold" id="asqRelogin" type="button">🔒 잠금 후 PIN 다시 입력</button>
+    </div>
+
+    <div class="card asq-filters" role="group" aria-label="AS 승인 큐 필터">
+      <div class="asq-frow"><span class="lb">브랜드</span>
+        <button class="asq-chip on" type="button" data-asqbrand="" aria-pressed="true">전체</button>
+        <button class="asq-chip" type="button" data-asqbrand="mys" aria-pressed="false">명운사주</button>
+        <button class="asq-chip" type="button" data-asqbrand="dk" aria-pressed="false">달결</button>
+      </div>
+      <div class="asq-frow"><span class="lb">상태</span>
+        <button class="asq-chip on" type="button" data-asqstatus="" aria-pressed="true">전체<span class="n" id="asqCountAll"></span></button>
+        <button class="asq-chip" type="button" data-asqstatus="needs_approval" aria-pressed="false">승인 대기<span class="n" id="asqCountWait"></span></button>
+        <button class="asq-chip" type="button" data-asqstatus="needs_review" aria-pressed="false">확인 필요<span class="n" id="asqCountReview"></span></button>
+        <button class="asq-chip" type="button" data-asqstatus="auto_resolved" aria-pressed="false">자동 완료<span class="n" id="asqCountAuto"></span></button>
+        <button class="asq-chip" type="button" data-asqstatus="logged_for_sage" aria-pressed="false">세이지 복기함<span class="n" id="asqCountSage"></span></button>
+        <button class="asq-chip" type="button" data-asqstatus="approved" aria-pressed="false">승인됨<span class="n" id="asqCountApproved"></span></button>
+        <button class="asq-chip" type="button" data-asqstatus="held" aria-pressed="false">보류<span class="n" id="asqCountHeld"></span></button>
+        <button class="asq-chip" type="button" data-asqstatus="resolved" aria-pressed="false">완료<span class="n" id="asqCountResolved"></span></button>
+      </div>
+    </div>
+
+    <div class="asq-toast" id="asqToast" role="status" aria-live="polite" hidden></div>
+
+    <div class="asq-list" id="asqList">
+      <div class="card asq-empty">PIN 인증 후 AS 티켓을 불러옵니다…</div>
+    </div>
+
+    <div class="asq-foot">
+      <span>🔐 관리자 PIN·세션 토큰이 있을 때만 서버가 내려줍니다 (GET /admin/as/queue · POST /admin/as/decision)</span>
+      <span>🆕 <b>[TEST]</b> 배지가 붙은 티켓은 점검용 — 1탭으로 정리하세요</span>
+      <span>🏷️ 접수번호 형식 AS-YYYYMMDD-XXXX</span>
+    </div>
+  </section>
   </main>
 
   <footer class="ft">
@@ -9426,7 +9488,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     document.body.classList.add('authed');
     document.title = '라노 관제실';
     var h = (location.hash || '').replace('#','');
-    showTab(['home','org','money','orders','bookings','shop','vault','brandvault','one','blueprint','links','vip','bills','receipts'].indexOf(h) >= 0 ? h : 'home');
+    showTab(['home','org','money','orders','bookings','shop','vault','brandvault','one','blueprint','links','vip','bills','receipts','asqueue'].indexOf(h) >= 0 ? h : 'home');
     applyTheme(); applySettingsToUI();
     refresh(true);
     checkSites();
@@ -9512,6 +9574,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     if (name === 'bills'){ try { billPaint(); } catch (e){ /* 무시 */ } }
     if (name === 'receipts'){ try { rcLoad(false); } catch (e){ /* 무시 */ } }
     if (name === 'one'){ try { if (window.LLANO_ONE) window.LLANO_ONE.onShow(); } catch (e){ /* 무시 */ } }
+    if (name === 'asqueue'){ try { if (window.AS_QUEUE) window.AS_QUEUE.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'money'){ try { MN.onShow(); } catch (e){ /* 무시 */ } }
     if (name === 'org'){ try { if (window.ORG) window.ORG.onShow(); } catch (e) { /* 무시 */ } }
     if (name === 'vip') { try { vipFormPaint(); setTimeout(function(){ if (authed){ if (!VIP.checked) vipAdminCheck(); vipLoad(); } }, 160); } catch (e) { /* 무시 */ } }
@@ -15340,7 +15403,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   window.addEventListener('hashchange', function(){
     if (!authed) return;
     var h = (location.hash || '').replace('#','');
-    if (['home','orders','bookings','shop','vault','blueprint','links'].indexOf(h) >= 0) showTab(h);
+    if (['home','orders','bookings','shop','vault','blueprint','links','asqueue'].indexOf(h) >= 0) showTab(h);
   });
 
   /* ══════════ 3D 우주 위성 관제 — MapLibre Globe · Esri World Imagery · Fly-To (2026-12-10) ══════════
@@ -25190,5 +25253,487 @@ var BP = (function(){
 /* PC 부르기 알약 아바타 */
 .assist-fab .af-ava img{object-fit:contain!important;object-position:50% 50%!important}
 </style>
+<!-- 🛠️ 2026-12-23 — AS 승인 큐 (asq- 접두사만 사용 · 기존 화면과 섞지 않습니다) -->
+<style id="asq-css">
+.asq-hero{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 15px;margin:0 0 10px}
+.asq-hl{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 260px}
+.asq-ic{display:grid;place-items:center;width:44px;height:44px;flex:0 0 auto;border-radius:13px;font-size:22px;background:rgba(124,232,255,.1);border:1px solid rgba(124,232,255,.36);box-shadow:inset 0 1px 0 rgba(184,241,255,.25)}
+.asq-ht{min-width:0}
+.asq-ht h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.02em;color:var(--ink);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.asq-ht h2 i{font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.asq-ht p{margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.asq-hr{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.asq-live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:var(--mint2);white-space:nowrap}
+.asq-live i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:asqPulse 2s infinite}
+.asq-live.bad{color:var(--red)}.asq-live.bad i{background:var(--red);animation:none}
+@keyframes asqPulse{0%{box-shadow:0 0 0 0 rgba(123,255,196,.55)}70%{box-shadow:0 0 0 9px rgba(123,255,196,0)}100%{box-shadow:0 0 0 0 rgba(123,255,196,0)}}
+.asq-when{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.asq-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 10px}
+@media(max-width:760px){.asq-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.asq-k{position:relative;padding:11px 13px 11px 15px;min-width:0;overflow:hidden}
+.asq-k::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line);border-radius:4px}
+.asq-k.wait::before{background:var(--amber)}.asq-k.auto::before{background:var(--mint)}.asq-k.sage::before{background:var(--gold2)}.asq-k.all::before{background:var(--teal)}
+.asq-k em{display:block;font-style:normal;font-size:11.5px;font-weight:900;color:var(--muted)}
+.asq-k b{display:block;margin-top:3px;font-size:25px;font-weight:900;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.asq-k.wait b{color:var(--amber)}.asq-k.auto b{color:var(--mint2)}.asq-k.all b{color:var(--ink)}
+.asq-k span{display:block;margin-top:2px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.4}
+.asq-notice{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 13px;margin:0 0 10px;border-color:rgba(255,138,138,.5) !important;box-shadow:0 0 0 1.4px rgba(255,138,138,.4),0 14px 30px -22px #000 !important}
+.asq-nmsg{font-size:12.5px;font-weight:900;color:#FFD1D1;flex:1 1 200px;line-height:1.5}
+.asq-filters{padding:10px 13px;margin:0 0 10px;display:flex;flex-direction:column;gap:7px}
+.asq-frow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.asq-frow .lb{font-size:10.5px;font-weight:900;color:var(--muted);min-width:38px;letter-spacing:.02em}
+.asq-chip{border:1px solid var(--line2);background:rgba(124,232,255,.05);color:var(--ink2);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.asq-chip:hover{border-color:var(--line)}
+.asq-chip.on{background:rgba(124,232,255,.16);border-color:rgba(124,232,255,.6);color:#7CE8FF;font-weight:900}
+.asq-chip .n{font-size:10px;margin-left:3px;opacity:.85;font-variant-numeric:tabular-nums}
+.asq-toast{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(123,255,196,.12);border:1px solid rgba(123,255,196,.45);color:var(--mint2);font-size:12px;font-weight:900;line-height:1.5}
+.asq-toast.bad{background:rgba(255,138,138,.12);border-color:rgba(255,138,138,.5);color:#FFD1D1}
+.asq-list{display:flex;flex-direction:column;gap:10px}
+.asq-empty{padding:26px 14px;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted)}
+.asq-tk{overflow:hidden;min-width:0}
+.asq-tk.test{border-color:rgba(255,213,107,.55) !important;box-shadow:0 0 0 1.4px rgba(255,213,107,.55),0 14px 30px -22px #000 !important}
+.asq-th{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 13px;border-bottom:1px solid var(--line2)}
+.asq-no{font-family:'SF Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:900;letter-spacing:.01em;color:var(--ink);overflow-wrap:anywhere}
+.asq-tag{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:900;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink2);white-space:nowrap;line-height:1.5}
+.asq-tag.test{background:#FFD56B;color:#3A2400;border-color:#FFD56B}
+.asq-tag.st-needs_approval{background:rgba(255,213,107,.16);color:var(--amber);border-color:rgba(255,213,107,.55)}
+.asq-tag.st-needs_review{background:rgba(255,138,138,.15);color:#FFB4B4;border-color:rgba(255,138,138,.55)}
+.asq-tag.st-auto_resolved{background:rgba(123,255,196,.14);color:var(--mint2);border-color:rgba(123,255,196,.5)}
+.asq-tag.st-logged_for_sage{background:rgba(124,232,255,.13);color:#7CE8FF;border-color:rgba(124,232,255,.5)}
+.asq-tag.st-approved{background:rgba(63,224,166,.18);color:#B6FFE0;border-color:rgba(63,224,166,.6)}
+.asq-tag.st-held{background:rgba(255,185,59,.16);color:#FFE0A6;border-color:rgba(255,185,59,.55)}
+.asq-tag.st-resolved{background:rgba(207,239,255,.1);color:var(--ink2);border-color:rgba(207,239,255,.3)}
+.asq-whens{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.asq-tb{padding:10px 13px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.asq-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:4px 12px;font-size:11.5px;line-height:1.5}
+.asq-kv div{min-width:0;overflow-wrap:anywhere}
+.asq-kv em{font-style:normal;color:var(--muted);font-weight:800;margin-right:4px}
+.asq-kv b{font-weight:800;color:var(--ink)}
+.asq-msg{margin:0;border-left:3px solid var(--mint);border-radius:0 10px 10px 0;background:rgba(123,255,196,.07);padding:8px 11px;font-size:12.5px;font-weight:700;line-height:1.6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.asq-msg.empty{border-left-color:var(--line);color:var(--muted)}
+.asq-reply{font-size:11.5px;font-weight:700;line-height:1.55;color:var(--ink2);border-left:2px solid var(--line);padding-left:9px;overflow-wrap:anywhere}
+.asq-reply em{font-style:normal;color:var(--muted);font-weight:900;margin-right:5px}
+.asq-ev{border:1px dashed var(--line);border-radius:11px;padding:8px 10px;background:rgba(124,232,255,.04);font-size:11.5px;line-height:1.5}
+.asq-ev h4{margin:0 0 5px;font-size:11px;font-weight:900;color:#7CE8FF;letter-spacing:.02em}
+.asq-ev .asq-kv{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.asq-audit{border-top:1px solid var(--line2);padding:0 13px}
+.asq-audit summary{cursor:pointer;list-style:none;padding:8px 0;font-size:11.5px;font-weight:900;color:var(--muted);user-select:none}
+.asq-audit summary::-webkit-details-marker{display:none}
+.asq-audit summary::before{content:'▸ ';display:inline-block}
+.asq-audit[open] summary::before{content:'▾ '}
+.asq-arow{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:11px;padding:5px 0;border-top:1px dashed var(--line2);color:var(--ink2);line-height:1.5;overflow-wrap:anywhere}
+.asq-arow b{color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
+.asq-arow em{font-style:normal;color:var(--muted);font-weight:800}
+.asq-act{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 13px;border-top:1px solid var(--line2);background:rgba(4,18,26,.35)}
+.asq-note{flex:1 1 170px;min-width:0;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700}
+.asq-act .btn{min-width:64px;justify-content:center}
+.asq-foot{display:flex;gap:8px 16px;flex-wrap:wrap;margin:12px 2px 4px;font-size:11px;font-weight:800;color:var(--muted);line-height:1.5}
+@media(max-width:560px){
+  .asq-hero{padding:11px 12px}
+  .asq-ht h2{font-size:16px}
+  .asq-k b{font-size:21px}
+  .asq-th{padding:9px 11px}
+  .asq-tb{padding:9px 11px}
+  .asq-act{padding:9px 11px}
+  .asq-audit{padding:0 11px}
+  .asq-whens{margin-left:0;width:100%}
+  .asq-act .btn{flex:1 1 28%}
+  .asq-note{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.asq-live i{animation:none}}
+</style>
+<script id="asq-js">
+/* ══════════════════════════════════════════════════════════════════════════
+   🛠️ AS 승인 큐 (2026-12-23) — 24시간 AS 자동 접수함을 관제실에서 1탭 처리
+   · GET  /admin/as/queue?limit=200            (X-Admin-Pin 또는 세션 토큰)
+   · POST /admin/as/decision { ticket, action: approve|hold|resolve, note }
+   · PIN·토큰은 관제실 세션(window.__CEO_SESSION)에서만 읽고 저장·표시하지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var timer = null, loading = false, busy = '';
+  var all = [], counts = {}, noteDraft = {}, openedAudit = {};
+  var fBrand = '', fStatus = '';
+
+  var ST = {
+    needs_approval: '승인 대기',
+    needs_review: '확인 필요',
+    auto_resolved: '자동 완료',
+    logged_for_sage: '세이지 복기함',
+    approved: '승인됨',
+    held: '보류',
+    resolved: '완료'
+  };
+  var TYPE = {
+    pdf: '📄 소장본 PDF 재발송',
+    call: '📞 1:1 상담 연결',
+    birth: '🎂 생년월일·시간 정정',
+    refund: '💸 환불 요청',
+    feedback: '💬 의견·제안',
+    other: '❓ 기타 문의'
+  };
+  var LANG = { ko: '한국어', en: 'English', ja: '日本語', tw: '繁體中文' };
+  var BRAND = { mys: '명운사주', dk: '달결' };
+  var REASON = {
+    BRAND_MISMATCH: '브랜드 불일치',
+    ORDER_NOT_CONFIRMED: '주문 미확정',
+    PRODUCT_MISMATCH: '상품 불일치'
+  };
+  var ACTION_NAME = { approve: '승인', hold: '보류', resolve: '완료' };
+
+  function $(s){ return document.querySelector(s); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function num(n){ try { return (Number(n) || 0).toLocaleString('ko-KR'); } catch (e) { return String(n || 0); } }
+  function who(){
+    try {
+      var s = window.__CEO_SESSION;
+      if (!s || !s.authed || !s.authed()) return null;
+      return { pin: s.pin ? (s.pin() || '') : '', tok: s.tok ? (s.tok() || '') : '' };
+    } catch (e) { return null; }
+  }
+  function kst(ts){
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    try {
+      var parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+      var o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      if (o.month && o.day && o.hour) return o.month + '-' + o.day + ' ' + o.hour + ':' + (o.minute || '00');
+    } catch (e) {}
+    var p = function(x){ return (x < 10 ? '0' : '') + x; };
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function isTest(t){
+    var s = [t && t.name, t && t.message, t && t.nameMasked, t && t.emailMasked, t && t.email, t && t.adminNote].join(' ');
+    return /\[TEST\]/i.test(s);
+  }
+  function kv(label, val){
+    if (val === '' || val == null) return '';
+    return '<div><em>' + esc(label) + '</em><b>' + esc(val) + '</b></div>';
+  }
+  function money(v, cur){
+    var n = Number(v) || 0;
+    if (!n) return '';
+    try { return n.toLocaleString('ko-KR') + ' ' + (cur || 'KRW'); } catch (e) { return String(n) + ' ' + (cur || 'KRW'); }
+  }
+
+  function evidenceHtml(ev){
+    if (!ev) return '';
+    var rows = '';
+    rows += kv('주문번호', ev.orderId || '');
+    rows += kv('영수증', ev.receipt || '');
+    rows += kv('상품', ((ev.productLabel || '') + (ev.product ? ' (' + ev.product + ')' : '')).trim());
+    rows += kv('결제 상태', ((ev.statusLabel || ev.status || '') + (ev.confirmed ? ' · 결제 확인' : ' · 미확정')).trim());
+    rows += kv('금액', money(ev.paidAmount || ev.price, ev.paidCurrency || ev.currency));
+    rows += kv('결제수단', ev.psp || '');
+    rows += kv('주문 시각', kst(ev.orderedAt));
+    rows += kv('결제 시각', kst(ev.paidAt));
+    rows += kv('승인 시각', (kst(ev.approvedAt) + (ev.approvedBy ? ' · ' + ev.approvedBy : '')).trim());
+    if (ev.expiresAt) rows += kv('이용 만료', kst(ev.expiresAt) + (ev.memberExists ? ' · ' + (ev.memberActive ? '이용 중' : '만료') : ''));
+    rows += kv('회원코드', ev.memberCode || '');
+    rows += kv('환불 시각', kst(ev.refundedAt));
+    if (!rows) return '';
+    return '<div class="asq-ev"><h4>🧾 주문·결제 증거 (관리자 전용)</h4><div class="asq-kv">' + rows + '</div></div>';
+  }
+
+  function auditHtml(t){
+    var a = Array.isArray(t.audit) ? t.audit : [];
+    if (!a.length) return '';
+    var rows = a.slice().reverse().map(function(x){
+      return '<div class="asq-arow"><b>' + esc(kst(x.at)) + '</b><em>' + esc(x.by || '') + '</em><span>' +
+        esc(x.action || '') + ' · ' + esc(x.status || '') + (x.note ? ' · ' + esc(x.note) : '') + '</span></div>';
+    }).join('');
+    return '<details class="asq-audit" data-asqaudit="' + esc(t.ticket) + '"' + (openedAudit[t.ticket] ? ' open' : '') +
+      '><summary>🧾 감사 로그 ' + a.length + '건</summary>' + rows + '</details>';
+  }
+
+  function ticketHtml(t){
+    var st = t.status || '';
+    var test = isTest(t);
+    var note = noteDraft[t.ticket] || '';
+    var dis = (busy === t.ticket || (busy && busy !== t.ticket)) ? ' disabled' : '';
+    var masked = [];
+    if (t.nameMasked) masked.push('이름 ' + t.nameMasked);
+    if (t.emailMasked) masked.push('이메일 ' + t.emailMasked);
+    var plain = [];
+    if (t.name) plain.push('이름 ' + t.name);
+    if (t.email) plain.push('이메일 ' + t.email);
+    var meta = '';
+    meta += kv('최근 변경', kst(t.updatedAt));
+    meta += kv('주문번호(입력)', t.orderId || '');
+    meta += kv('주문 매칭', t.matched ? ('매칭 · ' + (t.matchVia || '')) : '미매칭');
+    if (t.reviewReason) meta += kv('확인 사유', REASON[t.reviewReason] || t.reviewReason);
+    if (t.actionKind) meta += kv('자동 조치', (t.actionKind === 'resend' ? 'PDF 재발송' : (t.actionKind === 'reconnect' ? '상담 재연결' : t.actionKind)));
+    if (t.actionToken) meta += kv('안내 토큰', t.actionToken);
+
+    var h = '<article class="card asq-tk' + (test ? ' test' : '') + '" data-asqticket="' + esc(t.ticket) + '">';
+    h += '<div class="asq-th">';
+    h += '<span class="asq-no">' + esc(t.ticket) + '</span>';
+    if (test) h += '<span class="asq-tag test">[TEST] 점검용</span>';
+    h += '<span class="asq-tag st-' + esc(st) + '">' + esc(ST[st] || t.statusLabel || st) + '</span>';
+    h += '<span class="asq-tag">' + esc(BRAND[t.brand] || t.brand || '') + '</span>';
+    h += '<span class="asq-tag">' + esc(TYPE[t.type] || t.type || '') + '</span>';
+    h += '<span class="asq-tag">' + esc(LANG[t.lang] || t.lang || '') + '</span>';
+    h += '<span class="asq-whens">접수 ' + esc(kst(t.createdAt)) + '</span>';
+    h += '</div>';
+    h += '<div class="asq-tb">';
+    h += '<div class="asq-kv">' + meta + '</div>';
+    h += '<div class="asq-kv">' + kv('마스킹', masked.join(' · ') || '—') + kv('복호화(관리자)', plain.join(' · ') || '—') + '</div>';
+    h += '<div class="asq-msg' + (t.message ? '' : ' empty') + '">' + (t.message ? esc(t.message) : '고객 메시지가 없습니다.') + '</div>';
+    if (t.firstReply) h += '<div class="asq-reply"><em>1차 답변</em>' + esc(t.firstReply) + '</div>';
+    if (t.adminNote) h += '<div class="asq-reply"><em>관리자 메모</em>' + esc(t.adminNote) + '</div>';
+    h += evidenceHtml(t.evidence);
+    h += '</div>';
+    h += auditHtml(t);
+    h += '<div class="asq-act">';
+    h += '<input class="asq-note" type="text" maxlength="500" data-asqnote="' + esc(t.ticket) + '" placeholder="선택 메모 (예: 확인 후 안내 완료)" value="' + esc(note) + '" aria-label="' + esc(t.ticket) + ' 처리 메모">';
+    h += '<button class="btn xs pri" type="button" data-asqdec="approve" data-ticket="' + esc(t.ticket) + '"' + dis + '>✓ 승인</button>';
+    h += '<button class="btn xs gold" type="button" data-asqdec="hold" data-ticket="' + esc(t.ticket) + '"' + dis + '>⏸ 보류</button>';
+    h += '<button class="btn xs em" type="button" data-asqdec="resolve" data-ticket="' + esc(t.ticket) + '"' + dis + '>✔ 완료</button>';
+    h += '</div>';
+    h += '</article>';
+    return h;
+  }
+
+  function countFor(status){
+    var n = 0;
+    for (var i = 0; i < all.length; i++){
+      var t = all[i];
+      if (fBrand && t.brand !== fBrand) continue;
+      if (status && t.status !== status) continue;
+      n++;
+    }
+    return n;
+  }
+  function setText(id, v){ var e = $(id); if (e) e.textContent = v; }
+
+  function paintKpi(){
+    var c = counts || {};
+    setText('#asqNumWait', num(c.needs_approval || 0));
+    setText('#asqNumAuto', num(c.auto_resolved || 0));
+    setText('#asqNumSage', num(c.logged_for_sage || 0));
+    setText('#asqNumAll', num(c.total || 0));
+    setText('#asqCountAll', String(countFor('')));
+    setText('#asqCountWait', String(countFor('needs_approval')));
+    setText('#asqCountReview', String(countFor('needs_review')));
+    setText('#asqCountAuto', String(countFor('auto_resolved')));
+    setText('#asqCountSage', String(countFor('logged_for_sage')));
+    setText('#asqCountApproved', String(countFor('approved')));
+    setText('#asqCountHeld', String(countFor('held')));
+    setText('#asqCountResolved', String(countFor('resolved')));
+    var b = $('#b-asqueue');
+    if (b){ b.textContent = String(c.needs_approval || 0); b.classList.toggle('zero', !(c.needs_approval || 0)); }
+  }
+
+  function paint(){
+    paintKpi();
+    var box = $('#asqList');
+    if (!box) return;
+    var ae = document.activeElement;
+    if (ae && ae.classList && ae.classList.contains('asq-note')) return;   /* 메모 입력 중에는 다시 그리지 않습니다 */
+    var rows = all.filter(function(t){
+      if (fBrand && t.brand !== fBrand) return false;
+      if (fStatus && t.status !== fStatus) return false;
+      return true;
+    });
+    if (!all.length){
+      box.innerHTML = '<div class="card asq-empty">아직 접수된 AS 티켓이 없습니다. 접수되면 이 화면에 바로 표시됩니다.</div>';
+      return;
+    }
+    if (!rows.length){
+      box.innerHTML = '<div class="card asq-empty">이 필터에 맞는 AS 티켓이 없습니다. · 다른 브랜드·상태를 눌러 보세요.</div>';
+      return;
+    }
+    box.innerHTML = rows.map(ticketHtml).join('');
+  }
+
+  function notice(msg){
+    var n = $('#asqNotice'), m = $('#asqNMsg');
+    if (!n) return;
+    if (!msg){ n.hidden = true; return; }
+    if (m) m.textContent = msg;
+    n.hidden = false;
+  }
+  function toast(msg, bad){
+    var t = $('#asqToast');
+    if (!t) return;
+    if (!msg){ t.hidden = true; return; }
+    t.textContent = msg;
+    t.className = 'asq-toast' + (bad ? ' bad' : '');
+    t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.hidden = true; }, bad ? 6000 : 3500);
+  }
+  function live(ok, msg){
+    var l = $('#asqLive');
+    if (!l) return;
+    l.classList.toggle('bad', !ok);
+    l.innerHTML = '<i></i>' + esc(msg);
+  }
+  function stamp(){
+    var w = $('#asqWhen');
+    if (w) w.textContent = '마지막 갱신 ' + kst(new Date().toISOString());
+  }
+
+  function authExpired(){
+    clearInterval(timer); timer = null;
+    loading = false; busy = '';
+    live(false, 'PIN 인증 만료');
+    stamp();
+    var box = $('#asqList');
+    if (box) box.innerHTML = '<div class="card asq-empty">🔐 관리자 인증이 만료됐습니다. 「🔒 잠금 후 PIN 다시 입력」을 눌러 PIN을 다시 넣어 주세요.</div>';
+    notice('🔐 관리자 인증이 만료됐습니다. 잠금 후 PIN을 다시 입력해 주세요.');
+  }
+  function authNeed(){
+    live(false, 'PIN 인증 필요');
+    var box = $('#asqList');
+    if (box) box.innerHTML = '<div class="card asq-empty">🔐 PIN 인증이 필요합니다. 관제실 잠금을 풀고 다시 들어와 주세요.</div>';
+    notice('🔐 PIN 인증이 필요합니다. 잠금 후 PIN을 다시 입력해 주세요.');
+  }
+
+  function load(){
+    if (loading) return Promise.resolve();
+    var w = who();
+    if (!w || (!w.pin && !w.tok)){ authNeed(); return Promise.resolve(); }
+    loading = true;
+    var h = { 'X-Admin-Pin': w.pin || '' };
+    if (w.tok) h['X-Admin-Token'] = w.tok;
+    return fetch(API + '/admin/as/queue?limit=200&_=' + Date.now(), { headers: h, cache: 'no-store', credentials: 'omit' })
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok || !d || d.ok !== true){
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      })
+      .then(function(d){
+        all = Array.isArray(d.tickets) ? d.tickets : [];
+        counts = d.counts || {};
+        notice('');
+        live(true, '실시간 연결');
+        paint();
+        return d;
+      })
+      .catch(function(e){
+        if (e && e.status === 401){ authExpired(); return; }
+        live(false, '연결 확인 필요');
+        notice('⚠️ AS 승인 큐를 불러오지 못했습니다: ' + ((e && e.message) || '연결 실패') + ' · 잠시 뒤 [↻ 새로고침]을 눌러 주세요.');
+      })
+      .then(function(){ loading = false; stamp(); });
+  }
+
+  function decide(ticket, action){
+    if (busy) return;
+    var w = who();
+    if (!w || (!w.pin && !w.tok)){ authNeed(); return; }
+    var note = String(noteDraft[ticket] || '').trim();
+    busy = ticket;
+    paint();
+    var h = { 'Content-Type': 'application/json', 'X-Admin-Pin': w.pin || '' };
+    if (w.tok) h['X-Admin-Token'] = w.tok;
+    fetch(API + '/admin/as/decision', { method: 'POST', headers: h, body: JSON.stringify({ ticket: ticket, action: action, note: note }), cache: 'no-store', credentials: 'omit' })
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok || !d || d.ok !== true){
+            var e = new Error((d && (d.message || d.error)) || ('처리 실패(' + r.status + ')'));
+            e.status = r.status; throw e;
+          }
+          return d;
+        });
+      })
+      .then(function(d){
+        delete noteDraft[ticket];
+        busy = '';
+        toast('✅ ' + ticket + ' · ' + (ACTION_NAME[action] || action) + ' 처리했습니다 (' + (ST[d.status] || d.statusLabel || d.status || '') + ')');
+        return load();
+      })
+      .catch(function(e){
+        busy = '';
+        if (e && e.status === 401){ authExpired(); return; }
+        toast('⚠️ ' + ticket + ' 처리 실패: ' + ((e && e.message) || '연결 실패'), true);
+        paint();
+      });
+  }
+
+  function chipSet(attr, val){
+    var els = document.querySelectorAll('[data-asq' + attr + ']');
+    for (var i = 0; i < els.length; i++){
+      var on = (els[i].getAttribute('data-asq' + attr) || '') === val;
+      els[i].classList.toggle('on', on);
+      els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    var brandBtn = t.closest('[data-asqbrand]');
+    if (brandBtn){
+      fBrand = brandBtn.getAttribute('data-asqbrand') || '';
+      chipSet('brand', fBrand);
+      paint();
+      return;
+    }
+    var statBtn = t.closest('[data-asqstatus]');
+    if (statBtn){
+      fStatus = statBtn.getAttribute('data-asqstatus') || '';
+      chipSet('status', fStatus);
+      paint();
+      return;
+    }
+    var decBtn = t.closest('[data-asqdec]');
+    if (decBtn){
+      var tk = decBtn.getAttribute('data-ticket') || '';
+      var ac = decBtn.getAttribute('data-asqdec') || '';
+      if (tk && ac) decide(tk, ac);
+      return;
+    }
+    var reBtn = t.closest('#asqReload');
+    if (reBtn){ load(); return; }
+    var rlBtn = t.closest('#asqRelogin');
+    if (rlBtn){ var lb = document.getElementById('btnLock'); if (lb) lb.click(); return; }
+  });
+
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var tk = t.getAttribute('data-asqnote');
+    if (tk) noteDraft[tk] = t.value;
+  });
+
+  document.addEventListener('toggle', function(e){
+    var d = e.target;
+    if (!d || !d.getAttribute) return;
+    var tk = d.getAttribute('data-asqaudit');
+    if (tk) openedAudit[tk] = !!d.open;
+  }, true);
+
+  function onShow(){
+    paint();
+    load();
+    if (timer) clearInterval(timer);
+    timer = setInterval(function(){
+      var p = document.querySelector('[data-panel="asqueue"]');
+      if (p && !p.hidden && !busy) load();
+    }, 30000);
+  }
+
+  window.AS_QUEUE = { onShow: onShow, load: load, decide: decide };
+
+  /* PIN 으로 들어온 뒤 #asqueue 로 바로 열었을 때를 위한 안전장치 */
+  setTimeout(function(){
+    if ((location.hash || '') === '#asqueue' && who()) onShow();
+  }, 2500);
+})();
+</script>
 </body>
 </html>
