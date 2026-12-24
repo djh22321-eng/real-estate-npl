@@ -194,7 +194,7 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
     </div>
 
     <div class="ao-icons" id="hubGrid" aria-label="전체 메뉴">
-      <a class="ao-icon" style="--ac:#B91C1C;--bg:#FEF2F2" href="#board-s1" data-sec="s1"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">36</span></b><span>저평가 리스트</span></a>
+      <a class="ao-icon" style="--ac:#B91C1C;--bg:#FEF2F2" href="#board-s1" data-sec="s1"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 20V14M10 20V9M16 20V5M20 20H2"/></svg></i><b>추천물건 <span id="hubCount">41</span></b><span>저평가 리스트</span></a>
       <a class="ao-icon" style="--ac:#1E3A8A;--bg:#EFF6FF" href="#board-s2" data-sec="s2"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 10l7-6 7 6v8H3z"/><circle cx="17" cy="15" r="3.5"/><path d="M20 18l2 2"/></svg></i><b>주소·5종분석</b><span>팩트→자동계산</span></a>
       <a class="ao-icon" style="--ac:#C2410C;--bg:#FFF7ED" href="#board-s3" data-sec="s3"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><b>급매 매칭</b><span>직거래 연결</span></a>
       <a class="ao-icon" style="--ac:#92400E;--bg:#FEFCE8" href="#board-s4" data-sec="s4"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12h6M10 9l2 6 2-6"/></svg></i><b>담보·자금</b><span>4단계 한도</span></a>
@@ -208,12 +208,12 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <div class="ao-panel">
         <div class="ao-ph">
           <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">3</span>건)</h3>
-          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-47.2%</span> · <span id="hubBest">+293.7%</span> 보기 →</a>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-48.6%</span> · <span id="hubBest">+293.7%</span> 보기 →</a>
         </div>
         <div class="ao-plist">
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 김포시 장기동 1868-2 한강현대성우오스타 407동 3층 302호</b><small>2026타경30608 · 1/5 3차 · 최저 2억 5,823만 (-48%)</small></div><em>예상 +135.7%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 김포시 풍무동 147 양도마을(서해그랑블) 210동 1층 102호</b><small>2026타경138 · 1/5 3차 · 최저 2억 6,950만 (-49%)</small></div><em>예상 +121.2%</em></a>
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 부천시 오정구 내동 348 신영아파트 1동 1층 103호</b><small>2026타경31495 · 1/7 3차 · 최저 7,448만 (-43%)</small></div><em>예상 +71.8%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 양주시 덕정동 536 일성트루엘 106동 4층 402호</b><small>2026타경71421 · 1/6 3차 · 최저 1억 9,551만 (-44%)</small></div><em>예상 +84.0%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 고양시 일산동구 식사동 729-21 식사블루힐 2층 201호</b><small>2026타경2333 · 12/29 4차 · 최저 1억 2,314만 (-66%)</small></div><em>예상 +282.9%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 양주시 백석읍 복지리 231-16 포레나 2층 201호</b><small>2026타경70808 · 1/6 4차 · 최저 1억 1,628만 (-66%)</small></div><em>예상 +277.6%</em></a>
         </div>
       </div>
 
