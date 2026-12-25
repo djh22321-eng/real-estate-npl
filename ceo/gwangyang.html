@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04141C">
+<meta name="robots" content="noindex,nofollow">
+<title>🏢 광양건설 통합 관제실 — 라노 CEO 관제실</title>
+<meta name="description" content="라노 CEO 관제실 — 광양건설 매각부동산 통합 관제실(비공개 · 관제실 PIN 인증 후에만 열림)">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{
+  margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;color:#EAF6F2;
+  background:#04121A;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:13px;line-height:1.4;
+}
+a{color:#8FE9C8;text-decoration:none}
+button,input{font-family:inherit}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ── 전체 틀: 얇은 상단 바 + 본문(iframe) ── */
+.gyw{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0}
+.gybar{
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;
+  padding:6px 10px;min-height:42px;min-width:0;
+  background:linear-gradient(90deg,rgba(8,38,45,.98),rgba(5,22,34,.98) 55%,rgba(4,16,24,.98));
+  border-bottom:1px solid rgba(110,231,183,.24);
+  box-shadow:0 10px 26px -22px #000;
+}
+.gyback{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;color:#EAF6F2;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(150,220,255,.32);transition:.15s;
+}
+.gyback:hover{background:rgba(255,255,255,.14)}
+.gyback .bs{display:none}
+.gysave{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:900;color:#06261C;
+  background:linear-gradient(180deg,#8CF3CE,#34D399);border:1.5px solid #5FE3B0;transition:.15s;
+}
+.gysave:hover{filter:brightness(1.06)}
+.gysave[hidden]{display:none}
+.gysep{flex:0 0 auto;width:1px;height:18px;background:rgba(150,220,200,.25);margin:0 2px}
+.gytit{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
+.gytit .gyic{flex:0 0 auto;font-size:15px;line-height:1}
+.gytit b{font-size:13px;font-weight:900;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gytit .gyver{flex:0 0 auto;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;color:#7BFFC4;background:rgba(18,183,106,.15);border:1px solid rgba(18,183,106,.45)}
+.gysp{flex:1 1 auto;min-width:4px}
+.gystamp{flex:0 0 auto;font-size:11px;font-weight:800;color:#9CCDBF;white-space:nowrap}
+.gyauth{flex:0 0 auto;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;color:#7BFFC4;background:rgba(18,183,106,.15);border:1px solid rgba(18,183,106,.5);white-space:nowrap}
+.gyauth.need{color:#FFC2C2;background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.5)}
+.gyrbtn{
+  flex:0 0 auto;cursor:pointer;width:30px;height:30px;border-radius:999px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#EAF6F2;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(150,220,255,.3);transition:.15s;
+}
+.gyrbtn:hover{background:rgba(255,255,255,.14)}
+.gyrbtn.spin{opacity:.5;pointer-events:none}
+
+.gymain{position:relative;flex:1 1 auto;min-height:0;background:#04121A}
+.gyframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#EBF3FA}
+.gyframe[hidden]{display:none}
+.gystate{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:22px;text-align:center;background:#04121A;color:#B6D6CE;font-size:12.5px;font-weight:800;
+}
+.gystate[hidden]{display:none}
+.gystate .gymsg{max-width:420px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.gyspin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(95,227,176,.25);border-top-color:#5FE3B0;animation:gyspin .9s linear infinite}
+@keyframes gyspin{to{transform:rotate(360deg)}}
+.gystate .gyretry{cursor:pointer;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:900;color:#06261C;background:linear-gradient(180deg,#8CF3CE,#34D399);border:0}
+
+/* ── PIN 게이트 (ceo/members.html 과 동일한 모양) ── */
+.gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(2,10,14,.86);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:380px;border-radius:20px;padding:22px 20px 18px;text-align:center;
+  background:linear-gradient(165deg,rgba(12,52,46,.98),rgba(5,22,32,.99));
+  border:1.5px solid rgba(95,227,176,.4);box-shadow:0 30px 80px -30px #000}
+.gate-card .lk{font-size:36px;line-height:1;filter:drop-shadow(0 0 14px rgba(95,227,176,.55))}
+.gate-card h3{margin:10px 0 4px;font-size:17px;font-weight:900;color:#fff}
+.gate-card p{margin:0 0 14px;font-size:12px;font-weight:700;color:#9CCDBF;line-height:1.5}
+.gate-card input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(150,220,200,.3);background:rgba(0,0,0,.3);color:#fff;font-size:18px;font-weight:900;letter-spacing:.28em;text-align:center;outline:none}
+.gate-card input:focus{border-color:#5FE3B0;box-shadow:0 0 0 3px rgba(95,227,176,.2)}
+.gate-card button{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;cursor:pointer;font-size:14.5px;font-weight:900;
+  background:linear-gradient(180deg,#8BF0C8,#34D399);color:#03231A}
+.gate-card button:disabled{opacity:.6;cursor:default}
+.gate-err{min-height:18px;margin-top:8px;font-size:12px;font-weight:800;color:#FFB4B4}
+
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:900;
+  background:rgba(8,40,36,.96);border:1.5px solid rgba(95,227,176,.5);color:#C4FFE6;box-shadow:0 16px 40px -20px #000;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+.toast.on{opacity:1}
+
+@media (max-width:620px){
+  .gybar{gap:5px;padding:5px 7px;min-height:40px}
+  .gyback{padding:4px 8px;font-size:11.5px}
+  .gyback .bl{display:none}
+  .gyback .bs{display:inline}
+  .gysave{padding:4px 9px;font-size:11px}
+  .gysep{display:none}
+  .gytit b{font-size:11.5px}
+  .gytit .gyver{display:none}
+  .gystamp{display:none}
+  .gyauth{padding:3px 7px;font-size:10px}
+  .gyauth .atx{display:none}
+  .gyrbtn{width:28px;height:28px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div class="gyw" id="gyw">
+
+  <!-- ══════════ 얇은 상단 바 — 인증 후에만 내용이 보입니다 ══════════ -->
+  <header class="gybar" id="gybar">
+    <a class="gyback" href="./index.html" title="라노 CEO 관제실로 돌아가기">← <span class="bl">CEO 관제실로 돌아가기</span><span class="bs">관제실</span></a>
+    <button class="gysave" id="btnOffline" type="button" hidden
+            title="지금 열린 광양건설 통합 관제실 v3 원문 HTML을 내 노트북·다른 PC에 저장 — 인터넷 없이 열립니다 (추가 요청 없음)"
+            aria-label="오프라인 HTML 저장">⬇ 오프라인 HTML 저장</button>
+    <span class="gysep" aria-hidden="true"></span>
+    <div class="gytit">
+      <span class="gyic" aria-hidden="true">🏢</span>
+      <b>광양건설 통합 관제실</b>
+      <span class="gyver" id="gyVer">v3</span>
+    </div>
+    <span class="gysp" aria-hidden="true"></span>
+    <span class="gystamp mono" id="stamp">연결 중…</span>
+    <span class="gyauth need" id="authChip" aria-label="PIN 필요"><span class="alc" id="authLc">🔒</span><span class="atx" id="authTx"> PIN 필요</span></span>
+    <button class="gyrbtn" id="btnRefresh" type="button" title="지금 바로 다시 불러오기" aria-label="다시 불러오기">⟳</button>
+  </header>
+
+  <!-- ══════════ 본문 — 인증된 v3 HTML 전용 iframe ══════════ -->
+  <main class="gymain" id="gymain">
+    <div class="gystate" id="stateBox">
+      <div class="gyspin" id="stateSpin" aria-hidden="true"></div>
+      <div class="gymsg" id="stateTxt">관제실 PIN 인증을 확인하는 중…</div>
+      <button class="gyretry" id="stateRetry" type="button" hidden>다시 불러오기</button>
+    </div>
+    <iframe id="gyframe" class="gyframe" title="광양건설 매각부동산 통합 관제실" hidden></iframe>
+  </main>
+</div>
+
+<!-- ══════════ PIN 게이트 ══════════ -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="lk">🔐</div>
+    <h3>관제실 PIN으로 열기</h3>
+    <p>관제실과 같은 PIN·같은 세션입니다.<br>PIN을 넣으면 광양건설 통합 관제실이 열립니다.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 PIN" maxlength="32">
+    <button id="pinGo" type="submit">열기</button>
+    <div class="gate-err" id="pinErr"></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  if (window.__LLANO_GWANGYANG__) return;
+  window.__LLANO_GWANGYANG__ = true;
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var SESSKEY = 'ceo.sess.v1';
+  var PINKEY = 'ceo.pin.v1';
+
+  /* 인증된 v3 HTML 원문은 오직 메모리(S.html)에만 둡니다 — localStorage·캐시에 남기지 않습니다. */
+  var S = { token: '', pin: '', busy: false, html: '', meta: null, lastAt: 0 };
+
+  function $(s) { return document.querySelector(s); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function kst(ms) { return new Date((Number(ms) || 0) + 9 * 3600 * 1000); }
+  function hms(ms) { var d = kst(ms); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); }
+  function shortErr(e, status) {
+    if (status === 401) return 'PIN 인증이 필요합니다';
+    if (!e) return '연결 실패';
+    var s = String(e.message || e);
+    if (/Failed to fetch|NetworkError|load failed/i.test(s)) return '인터넷 연결을 확인해 주세요';
+    return s.slice(0, 70);
+  }
+  function setStamp(t) { var el = $('#stamp'); if (el) el.textContent = t || ''; }
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  /* ── 인증 (관제실·회원 명단·손익판과 같은 세션 토큰 ceo.sess.v1 공유) ── */
+  function sessRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e) { }
+    return null;
+  }
+  function sessWrite(t, until) {
+    S.token = String(t || '');
+    try { localStorage.setItem(SESSKEY, JSON.stringify({ t: S.token, until: until || '' })); } catch (e) { }
+  }
+  function adminH() {
+    var h = {};
+    if (S.token) h['X-Admin-Token'] = S.token;
+    if (S.pin) h['X-Admin-Pin'] = S.pin;
+    return h;
+  }
+  function gate(show, msg) {
+    var g = $('#gate'), chip = $('#authChip');
+    if (g) g.hidden = !show;
+    if (chip) {
+      chip.className = 'gyauth' + (show ? ' need' : '');
+      chip.setAttribute('aria-label', show ? 'PIN 필요' : 'PIN 인증됨');
+      var lc = $('#authLc'), tx = $('#authTx');
+      if (lc) lc.textContent = show ? '🔒' : '🔐';
+      if (tx) tx.textContent = show ? ' PIN 필요' : ' PIN 인증됨';
+    }
+    var er = $('#pinErr');
+    if (er) er.textContent = msg || '';
+  }
+  function clearFrame(msg) {
+    S.html = ''; S.meta = null;
+    var f = $('#gyframe');
+    if (f) { f.hidden = true; try { f.removeAttribute('srcdoc'); } catch (e) { } }
+    var off = $('#btnOffline'); if (off) off.hidden = true;
+    var sb = $('#stateBox'), sp = $('#stateSpin'), rt = $('#stateRetry'), tx = $('#stateTxt');
+    if (sb) sb.hidden = false;
+    if (sp) sp.hidden = false;
+    if (rt) rt.hidden = true;
+    if (tx) tx.textContent = msg || '불러오는 중…';
+  }
+  function authFail() {
+    S.token = ''; S.pin = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e) { }
+    try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+    clearFrame('PIN 인증이 필요합니다.');
+    gate(true, '세션이 만료되었습니다. PIN을 다시 넣어 주세요.');
+    setStamp('PIN 대기');
+  }
+  function getJSON(path) {
+    var h = adminH();
+    return fetch(API + path, { headers: h, cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+  function postJSON(path, body) {
+    var h = adminH(); h['Content-Type'] = 'application/json';
+    return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('처리 실패(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+
+  /* ── 인증된 v3 HTML을 같은 출처 iframe(srcdoc)에 그립니다 ──
+     · srcdoc 문서는 부모(llano.co.kr)의 출처를 그대로 물려받으므로
+       v3의 localStorage(gy_* 키)·테마 저장·사용자 부동산 대입이 그대로 동작합니다.
+     · sandbox 속성을 주지 않아 스크립트·저장소·다운로드가 막히지 않습니다. */
+  function renderFrame() {
+    var f = $('#gyframe'), sb = $('#stateBox');
+    if (!f || !S.html) return;
+    if (sb) sb.hidden = true;
+    f.hidden = false;
+    f.srcdoc = S.html;
+    var off = $('#btnOffline'); if (off) off.hidden = false;
+    var ver = $('#gyVer'); if (ver && S.meta && S.meta.version) ver.textContent = S.meta.version;
+  }
+
+  /* ── 자료 불러오기 (GET /ceo/gwangyang · PIN/세션 토큰 필수) ── */
+  function load(silent) {
+    if (S.busy) return Promise.resolve();
+    S.busy = true;
+    var btn = $('#btnRefresh');
+    if (btn && !silent) btn.classList.add('spin');
+    if (!S.html) clearFrame('광양건설 통합 관제실을 불러오는 중…');
+    setStamp('불러오는 중…');
+    return getJSON('/ceo/gwangyang').then(function (d) {
+      if (!d || !d.html) throw new Error('자료가 비어 있습니다');
+      S.html = d.html;
+      S.meta = { version: d.version || 'v3', md5: d.md5 || '', bytes: d.bytes || 0, updatedAt: d.updatedAt || '' };
+      S.lastAt = Date.now();
+      gate(false);
+      setStamp('PIN 인증됨 · ' + hms(Date.now()) + ' 갱신');
+      renderFrame();
+    }).catch(function (e) {
+      if (e && e.status === 401 && (S.token || S.pin)) { authFail(); return; }
+      if (e && e.status === 401) { clearFrame('PIN 인증이 필요합니다.'); gate(true, 'PIN이 필요합니다.'); setStamp('PIN 대기'); return; }
+      if (!S.html) {
+        clearFrame('불러오지 못했습니다 — ' + shortErr(e, e && e.status));
+        var sp = $('#stateSpin'), rt = $('#stateRetry'); if (sp) sp.hidden = true; if (rt) rt.hidden = false;
+        setStamp('연결 실패');
+      } else {
+        toast('새로고침 실패 — ' + shortErr(e, e && e.status));
+      }
+    }).then(function () {
+      S.busy = false;
+      if (btn) btn.classList.remove('spin');
+    });
+  }
+
+  /* ── ⬇ 오프라인 HTML 저장 — 이미 받아 둔 인증된 v3 HTML 문자열 그대로 Blob 저장(추가 요청 0) ── */
+  function saveOffline() {
+    if (!S.html) { toast('먼저 불러와 주세요'); return; }
+    var d = kst(Date.now());
+    var ymd = String(d.getUTCFullYear()) + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate());
+    var name = '광양건설_매각부동산_통합관제실_v3_' + ymd + '.html';
+    try {
+      var blob = new Blob([S.html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) { } }, 2000);
+      toast('⬇ ' + name + ' 저장');
+    } catch (e) {
+      toast('저장 실패 — ' + shortErr(e, 0));
+    }
+  }
+
+  function bind() {
+    $('#btnRefresh').addEventListener('click', function () { load(false); });
+    $('#btnOffline').addEventListener('click', saveOffline);
+    $('#stateRetry').addEventListener('click', function () { load(false); });
+    var form = $('#gateForm'), inp = $('#pinInput');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pin = String((inp && inp.value) || '').trim();
+      if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
+      $('#pinErr').textContent = '확인 중…';
+      $('#pinGo').disabled = true;
+      postJSON('/ceo/session', { pin: pin, site: 'ceo', days: 30 }).then(function (d) {
+        S.pin = pin; S.token = String((d && d.token) || '');
+        if (S.token) sessWrite(S.token, d.until || '');
+        else { try { sessionStorage.setItem(PINKEY, pin); } catch (e) { } }
+        if (inp) inp.value = '';
+        $('#pinGo').disabled = false;
+        gate(false);
+        load(false);
+      }).catch(function (e) {
+        $('#pinGo').disabled = false;
+        gate(true, 'PIN이 맞지 않습니다 (' + shortErr(e, e && e.status) + ')');
+      });
+    });
+  }
+
+  function boot() {
+    bind();
+    var s = sessRead();
+    if (s) {
+      S.token = s.t; S.pin = '';
+      getJSON('/ceo/session?token=' + encodeURIComponent(S.token)).then(function () {
+        gate(false);
+        load(false);
+      }).catch(function () {
+        S.token = '';
+        try { localStorage.removeItem(SESSKEY); } catch (e1) { }
+        try { S.pin = sessionStorage.getItem(PINKEY) || ''; } catch (e2) { S.pin = ''; }
+        if (S.pin) { gate(false); load(false); }
+        else { clearFrame('PIN 인증이 필요합니다.'); gate(true, ''); setStamp('PIN 대기'); }
+      });
+    } else {
+      try { S.pin = sessionStorage.getItem(PINKEY) || ''; } catch (e3) { S.pin = ''; }
+      if (S.pin) { gate(false); load(false); }
+      else { clearFrame('PIN 인증이 필요합니다.'); gate(true, ''); setStamp('PIN 대기'); }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* 검수용 — 다른 화면에서 상태만 읽어 볼 수 있게(HTML 원문은 노출하지 않음) */
+  window.LLANO_GWANGYANG = {
+    refresh: function () { return load(true); },
+    saveOffline: saveOffline,
+    state: function () {
+      return { hasHtml: !!S.html, chars: S.html.length, meta: S.meta, token: !!S.token, pin: !!S.pin, busy: S.busy };
+    }
+  };
+})();
+</script>
+</body>
+</html>
