@@ -284,6 +284,7 @@ nav.tabs button{
   padding:8px 13px;border-radius:11px;cursor:pointer;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;
 }
 nav.tabs button.on{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.3);color:var(--mint2)}
+nav.tabs button.memtab{color:#FFE39A;border-color:rgba(255,213,107,.45);background:rgba(255,213,107,.1);font-weight:900}
 nav.tabs button .b{
   display:inline-block;min-width:16px;margin-left:5px;padding:0 4px;border-radius:99px;
   background:rgba(251,191,36,.16);color:var(--amber);font-size:10.5px;line-height:15px;font-weight:900;
@@ -5891,6 +5892,14 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
         <i class="dot" aria-hidden="true" style="background:#5FE3B0;box-shadow:0 0 8px #5FE3B0"></i>
         <span class="lb1">📡 사주·글로벌 실시간 ↗</span><span class="lb2">📡 사주 관제 ↗</span><span class="lb3">사주</span>
       </a>
+      <!-- 2026-12-25 대표님 지시 — 👥 회원 가입 명단을 별도 메뉴·전용 창으로 -->
+      <a class="inst" id="btnMembersTop" href="./members.html" target="_blank" rel="noopener"
+         aria-label="👥 회원 가입 명단 창 열기" title="👥 회원 가입 명단 — 명운사주·달결·라노 부동산·라노마켓·라노 앱 전체 회원을 실제 손님 / 테스트·점검으로 구분 (새 창 · 관제실 PIN 세션 그대로)"
+         style="text-decoration:none;border-color:rgba(255,213,107,.85);order:-1;background:linear-gradient(135deg,rgba(70,54,10,.96),rgba(28,22,6,.98))">
+        <span class="ib" aria-hidden="true">👥</span>
+        <i class="dot" aria-hidden="true" style="background:#FFD56B;box-shadow:0 0 8px #FFD56B"></i>
+        <span class="lb1">👥 회원 가입 명단</span><span class="lb2">👥 회원 명단</span><span class="lb3">회원</span>
+      </a>
       <button class="vbtn visionbtn" id="btnVisionTop" type="button" data-act="vision" aria-label="대표 비전 연설 — 영상과 연설문 전문 보기" title="라노 그룹 임동호 대표 글로벌 비전 연설 — 누르면 영상과 연설문 전문이 바로 열립니다">🎬 <span class="vl">대표 비전 연설</span></button>
       <a class="vbtn" id="btnYtTop" style="background:#cc0000;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="유튜브 바로 열기">▶ <span class="vl">유튜브</span></a>
       <a class="vbtn" id="btnNfTop" style="background:#e50914;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer" title="넷플릭스 바로 열기">🎬 <span class="vl">넷플릭스</span></a>
@@ -5949,6 +5958,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <button class="pbtab" data-act="cardopen" type="button" aria-label="전화번호부 열기"
             title="📇 전화번호부 — 명함을 찍어 바로 등록하고, 한 번 눌러 전화">📇 전화번호부<span class="b zero" id="b-cards">0</span></button>
     <button class="on" data-act="tab" data-tab="home" role="tab">관제</button>
+    <button class="memtab" id="btnMembersTab" type="button" onclick="window.open('./members.html','_blank','noopener')" title="👥 회원 가입 명단 — 전사 회원 전체를 실제 손님 / 테스트·점검으로 구분해 보기 (새 창 · 관제실 PIN 세션 그대로)">👥 회원 가입 명단</button>
     <button class="ogtab" data-act="tab" data-tab="org" role="tab">🏢 조직도</button>
     <button class="mntab" data-act="tab" data-tab="money" role="tab">💰 수익·제작실</button>
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
@@ -5978,6 +5988,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <button class="dock-it" data-act="tab" data-tab="vault"><span class="ic">📁</span><b>자료함</b></button>
     <a class="dock-it" href="./pnl.html" target="_blank" rel="noopener" title="💹 실시간 손익판 — 매출·수수료·세금·비용·순수익 (새 창)"><span class="ic">💹</span><b>손익판 ↗</b></a>
     <a class="dock-it" href="./saju-live.html" target="_blank" rel="noopener" title="📡 사주·달결 글로벌 실시간 관제 — 방문·가입·결제·AI 상담 + OpenAI 모션 그래픽 (새 창)"><span class="ic">📡</span><b>사주 관제 ↗</b></a>
+    <a class="dock-it" href="./members.html" target="_blank" rel="noopener" title="👥 회원 가입 명단 — 전사 회원 전체 · 실제 손님 / 테스트·점검 구분 (새 창)"><span class="ic">👥</span><b>회원 명단 ↗</b></a>
 
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04141C">
+<meta name="robots" content="noindex,nofollow">
+<title>👥 회원 가입 명단 — 라노 CEO 관제실</title>
+<meta name="description" content="라노 CEO 관제실 회원 가입 명단 — 명운사주·달결·라노 부동산·라노마켓·라노 앱 전체 회원을 실제 손님 / 테스트·점검으로 구분해 보는 대표님 전용 창">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:0;min-height:100vh;color:#EAF6F2;
+  background:#04121A;
+  background-image:
+    radial-gradient(1200px 560px at 6% -8%, rgba(13,74,63,.85) 0%, transparent 62%),
+    radial-gradient(1000px 520px at 96% 0%, rgba(12,46,76,.8) 0%, transparent 60%),
+    linear-gradient(180deg,#04161F 0%,#04121A 55%,#030C12 100%);
+  background-attachment:fixed;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.45;
+}
+a{color:#8FE9C8;text-decoration:none}
+button,select,input{font-family:inherit}
+.wrap{max-width:1380px;margin:0 auto;padding:12px 12px 34px}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ── 상단 바 ── */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px;
+  border-radius:16px;border:1.5px solid rgba(110,231,183,.24);
+  background:linear-gradient(135deg,rgba(9,42,44,.94),rgba(5,22,34,.97));
+  box-shadow:0 18px 44px -32px #000, inset 0 1px 0 rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{height:38px;width:auto;display:block;filter:drop-shadow(0 0 12px rgba(95,227,176,.25))}
+.brand .bt{min-width:0}
+.brand h1{margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{display:block;font-size:11.5px;font-weight:700;color:#9CCDBF;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64vw}
+.top-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.stamp{font-size:11.5px;font-weight:800;color:#B6D6CE;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(150,220,200,.2);min-width:112px;text-align:center;white-space:nowrap}
+.tbtn{cursor:pointer;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:900;color:#EAF6F2;background:rgba(255,255,255,.07);border:1.5px solid rgba(150,220,255,.3);transition:.15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.14)}
+.tbtn.solid{background:linear-gradient(180deg,#FFE9A8,#FFD56B);color:#3A2400;border-color:#FFD56B}
+.tbtn.solid:hover{filter:brightness(1.05)}
+.tbtn.spin{opacity:.55;pointer-events:none}
+.auth-chip{font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;color:#7BFFC4;background:rgba(18,183,106,.15);border:1px solid rgba(18,183,106,.5)}
+.auth-chip.need{color:#FFC2C2;background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.5)}
+
+/* ── 요약 배지 ── */
+.sums{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:34px}
+.sumb{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:900;
+  border:1.5px solid rgba(150,220,200,.22);background:rgba(255,255,255,.045);color:#CFE9E2;white-space:nowrap}
+.sumb b{font-size:14px;font-weight:900}
+.sumb.total{color:#EAF6F2;border-color:rgba(150,220,200,.34)}
+.sumb.real{color:#7BFFC4;background:rgba(18,183,106,.13);border-color:rgba(52,211,153,.45)}
+.sumb.test{color:#FFD56B;background:rgba(255,213,107,.11);border-color:rgba(255,213,107,.45)}
+.sumb.own{color:#C4B5FD;background:rgba(196,181,253,.11);border-color:rgba(196,181,253,.45)}
+.sumb.unk{color:#C6DDD8;background:rgba(255,255,255,.06);border-color:rgba(150,220,200,.3)}
+
+/* ── 서비스별 요약 카드 ── */
+.svcgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px;min-height:79px}
+.svc{cursor:pointer;text-align:left;min-width:0;border-radius:14px;padding:10px 11px;color:#DDF3EC;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.025));
+  border:1.5px solid rgba(110,231,183,.18);transition:.15s;display:flex;flex-direction:column;gap:2px}
+.svc:hover{background:rgba(255,255,255,.09)}
+.svc .si{font-size:11.5px;font-weight:900;color:#9CCDBF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc .sn{margin-top:2px;font-size:24px;font-weight:900;letter-spacing:-.03em;color:#fff;line-height:1.05}
+.svc .sn small{font-size:11.5px;font-weight:900;color:#9FDCC9;margin-left:2px}
+.svc .ss{font-size:10.5px;font-weight:700;color:#86AEA6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc.on{border-color:#5FE3B0;background:linear-gradient(160deg,rgba(16,86,68,.62),rgba(8,34,30,.62));box-shadow:0 10px 26px -18px rgba(95,227,176,.7)}
+.svc.on .si{color:#B8F5DC}
+.svc.zero .sn{color:#7E9F98}
+.svc.other{border-style:dashed}
+
+/* ── 필터 ── */
+.filters{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;border-radius:14px;min-height:45px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(110,231,183,.14)}
+.fgrp{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.fgrp .fl{font-size:11px;font-weight:900;color:#8FB8AF;margin-right:2px;letter-spacing:.02em}
+.fbtn{cursor:pointer;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:900;color:#BFE3DA;background:rgba(255,255,255,.05);border:1px solid rgba(150,220,200,.22);transition:.15s;white-space:nowrap}
+.fbtn:hover{background:rgba(255,255,255,.12)}
+.fbtn.on{background:linear-gradient(180deg,#5FE3B0,#2FBF8C);color:#032019;border-color:#5FE3B0;box-shadow:0 4px 14px -6px rgba(95,227,176,.6)}
+.fbtn b{font-weight:900}
+.fbtn.on b{color:#032019}
+.fhint{margin-left:auto;font-size:11px;color:#7FA69E}
+
+/* ── 공통 카드 ── */
+.card{border-radius:16px;padding:12px 12px 13px;margin-bottom:10px;min-width:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.025));
+  border:1.5px solid rgba(110,231,183,.16);box-shadow:0 14px 36px -28px #000}
+.card h2{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 9px;font-size:13.5px;font-weight:900;color:#EFFFF8;letter-spacing:-.01em}
+.card h2 small{font-weight:800;color:#8FB8AF;font-size:11px;margin-left:4px}
+.card h2 .cnt{margin-left:auto;font-size:11px;font-weight:900;color:#9FDCC9;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);padding:2px 8px;border-radius:999px}
+.empty{padding:14px 10px;border-radius:12px;text-align:center;font-size:12px;color:#8FB0A9;background:rgba(255,255,255,.03);border:1px dashed rgba(150,220,200,.22)}
+.mut{color:#8FB0A9}
+
+/* ── 회원 목록 ── */
+.rlist{display:flex;flex-direction:column;gap:6px;min-width:0}
+#list{min-height:347px}
+.row{min-width:0;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.035);border:1px solid rgba(150,220,200,.12)}
+.row.t-real{border-left:3px solid #34D399}
+.row.t-test{border-left:3px solid #FFD56B;background:rgba(255,213,107,.045)}
+.row.t-owner{border-left:3px solid #C4B5FD}
+.row.t-unknown{border-left:3px solid #8FB0A9}
+.r1{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-width:0}
+.when{font-size:11px;color:#9FDCC9;font-weight:800;white-space:nowrap}
+.sitechip{font-size:10.5px;font-weight:900;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(150,220,200,.22);color:#CFE9E2;white-space:nowrap}
+.ident{font-size:12.5px;font-weight:900;color:#fff;min-width:0;overflow-wrap:anywhere}
+.ident .em{color:#9FDCC9;font-weight:800}
+.r1 .spacer{flex:1 1 auto;min-width:0}
+.cbadge{font-size:10px;font-weight:900;padding:1px 7px;border-radius:6px;white-space:nowrap;border:1px solid}
+.cbadge.real{color:#7BFFC4;background:rgba(18,183,106,.14);border-color:rgba(52,211,153,.42)}
+.cbadge.test{color:#FFD56B;background:rgba(255,213,107,.12);border-color:rgba(255,213,107,.45)}
+.cbadge.owner{color:#C4B5FD;background:rgba(196,181,253,.12);border-color:rgba(196,181,253,.45)}
+.cbadge.unknown{color:#C6DDD8;background:rgba(255,255,255,.07);border-color:rgba(150,220,200,.3)}
+.gbadge{font-size:10px;font-weight:900;padding:1px 7px;border-radius:6px;white-space:nowrap;background:rgba(18,183,106,.15);color:#7BFFC4;border:1px solid rgba(52,211,153,.35)}
+.gbadge.std{background:rgba(255,255,255,.07);color:#C6DDD8;border-color:rgba(150,220,200,.22)}
+.gbadge.guest{background:rgba(255,255,255,.05);color:#B9D6CE;border-color:rgba(150,220,200,.2)}
+.gbadge.own{background:rgba(196,181,253,.13);color:#D9CEFF;border-color:rgba(196,181,253,.4)}
+.r2{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:10.5px;font-weight:700;color:#8FB0A9;min-width:0}
+.r2 span{overflow-wrap:anywhere}
+.r2 .k{color:#6F958C}
+.r2 .code{font-family:ui-monospace,Menlo,monospace;color:#FFE39A}
+.r2 .why{color:#E8C878}
+.memtest{margin-top:2px}
+.memtest>summary{cursor:pointer;list-style:none;font-size:11.5px;font-weight:900;color:#FFD56B;padding:7px 10px;border-radius:10px;background:rgba(255,213,107,.08);border:1px dashed rgba(255,213,107,.38)}
+.memtest>summary::-webkit-details-marker{display:none}
+.memtest>summary:before{content:"▸ ";display:inline-block;width:10px}
+.memtest[open]>summary:before{content:"▾ "}
+.memtest .rlist{margin-top:6px}
+.pager{display:flex;justify-content:center;margin-top:9px}
+.more{cursor:pointer;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:900;color:#EAF6F2;background:rgba(255,255,255,.07);border:1.5px solid rgba(150,220,200,.3)}
+.more:hover{background:rgba(255,255,255,.14)}
+
+/* ── 하단 ── */
+.foot{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(150,220,200,.12);font-size:11px;font-weight:700;color:#7FA69E;line-height:1.6}
+.foot b{color:#BFE9DC}
+.foot p{margin:0 0 4px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:900;
+  background:rgba(8,40,36,.96);border:1.5px solid rgba(95,227,176,.5);color:#C4FFE6;box-shadow:0 16px 40px -20px #000;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+
+/* ── PIN 게이트 ── */
+.gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(2,10,14,.86);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:380px;border-radius:20px;padding:22px 20px 18px;text-align:center;
+  background:linear-gradient(165deg,rgba(12,52,46,.98),rgba(5,22,32,.99));
+  border:1.5px solid rgba(95,227,176,.4);box-shadow:0 30px 80px -30px #000}
+.gate-card .lk{font-size:36px;line-height:1;filter:drop-shadow(0 0 14px rgba(95,227,176,.55))}
+.gate-card h3{margin:10px 0 4px;font-size:17px;font-weight:900;color:#fff}
+.gate-card p{margin:0 0 14px;font-size:12px;font-weight:700;color:#9CCDBF;line-height:1.5}
+.gate-card input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(150,220,200,.3);background:rgba(0,0,0,.3);color:#fff;font-size:18px;font-weight:900;letter-spacing:.28em;text-align:center;outline:none}
+.gate-card input:focus{border-color:#5FE3B0;box-shadow:0 0 0 3px rgba(95,227,176,.2)}
+.gate-card button{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;cursor:pointer;font-size:14.5px;font-weight:900;
+  background:linear-gradient(180deg,#8BF0C8,#34D399);color:#03231A}
+.gate-card button:disabled{opacity:.6;cursor:default}
+.gate-err{min-height:18px;margin-top:8px;font-size:12px;font-weight:800;color:#FFB4B4}
+
+@media (max-width:1120px){
+  .svcgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .wrap{padding:8px 8px 26px}
+  .sums{min-height:105px}
+  .svcgrid{min-height:226px}
+  .filters{min-height:71px}
+  #list{min-height:446px}
+  .stamp{min-width:96px}
+  .brand img{height:30px}
+  .brand h1{font-size:13.5px}
+  .brand .sub{font-size:10.5px;max-width:56vw}
+  .top-r{gap:5px}
+  .tbtn{padding:5px 9px;font-size:11px}
+  .stamp{font-size:10.5px;padding:3px 7px}
+  .svcgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .svc{padding:8px 9px}
+  .svc .sn{font-size:21px}
+  .sumb{padding:5px 10px;font-size:11.5px}
+  .sumb b{font-size:13px}
+  .fhint{display:none}
+  .fbtn{padding:4px 9px;font-size:11px}
+  .row{padding:7px 8px}
+  .r1{gap:4px 6px}
+  .ident{font-size:12px}
+  .r2{font-size:10px}
+  .card{padding:10px 9px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════════ 상단 바 ══════════ -->
+  <header class="top">
+    <div class="brand">
+      <img src="../assets/llano_trade_logo_alpha.png?v=20261218trade" alt="LLANO 라노">
+      <div class="bt">
+        <h1>👥 회원 가입 명단</h1>
+        <span class="sub">관제실 · 전사 회원 전체 · 실제 손님 / 테스트·점검 구분 · 서비스별</span>
+      </div>
+    </div>
+    <div class="top-r">
+      <span class="stamp mono" id="stamp">연결 중…</span>
+      <button class="tbtn solid" id="btnRefresh" type="button" title="지금 바로 새로고침">⟳ 새로고침</button>
+      <span class="auth-chip need" id="authChip">🔒 PIN 필요</span>
+      <a class="tbtn" href="./index.html" title="라노 CEO 관제실로">← 관제실</a>
+    </div>
+  </header>
+
+  <!-- ══════════ 상단 요약 배지 ══════════ -->
+  <section class="sums" id="sums" aria-label="전체 회원 요약"></section>
+
+  <!-- ══════════ 서비스별 건수 요약 카드 (클릭 → 즉시 필터) ══════════ -->
+  <section class="svcgrid" id="svcGrid" aria-label="서비스별 회원 수 — 누르면 바로 그 서비스 명단으로 필터"></section>
+
+  <!-- ══════════ 구분 필터 ══════════ -->
+  <div class="filters">
+    <div class="fgrp" id="fCls" role="group" aria-label="실제 손님 / 테스트·점검 구분 필터"></div>
+    <span class="fhint">카드·버튼 한 번으로 바로 필터 · 원문 개인정보 0건(마스킹) · 삭제 없음</span>
+  </div>
+
+  <!-- ══════════ 회원 명단 ══════════ -->
+  <section class="card">
+    <h2>👥 회원 명단 <small>[가입일시 · 마스킹 식별자 · 구분 · 등급 · 가입 경로]</small><span class="cnt" id="listCnt">0명</span></h2>
+    <div class="rlist" id="list"><div class="empty">불러오는 중…</div></div>
+    <div class="pager" id="pager" hidden></div>
+  </section>
+
+  <div class="foot">
+    <p><b>분류 규칙(보수적)</b> — <b>테스트·점검</b>: 이름이 QA·테스트·テスト·test·검수·초대·샘플로 시작 · 이메일 아이디가 test·qa·dummy·sample 로 시작 또는 @example.com · 계정 ID 에 test·qa 포함 · 연락처 0000…(0100000000)·같은 숫자 반복. <b>운영(대표)</b>: plan owner/admin. <b>실제 손님</b>: 위 근거가 하나도 없는 회원(실제 손님을 테스트로 잘못 넣지 않기 위해 보수적으로). <b>미확인</b>: 이름·이메일·연락처·ID 가 모두 없는 기록.</p>
+    <p><b>서비스 출처</b> — 기존 사주 회원 기록(sj:m:)에는 출처 필드가 없어, 확인된 근거(@guest.dalkyeol 게스트 주문 → 달결 · @dalkyeol.com 이메일 → 달결 · 달결 오픈 2026-12-12 전 가입 → 명운사주)로만 명운사주/달결을 나눴고, 나머지는 <b>미분류/기타</b>입니다.</p>
+    <p><b>표시 원칙</b> — 서버(llano-api /ceo/members/roster)가 가린 값(마스킹)만 내려줍니다. 원문 이메일·실명·전화번호·생년월일 0건 · 조회 전용(삭제·수정 없음) · 관제실 PIN 세션 공유.</p>
+  </div>
+</div>
+
+<!-- ══════════ PIN 게이트 ══════════ -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="lk">🔐</div>
+    <h3>관제실 PIN으로 열기</h3>
+    <p>관제실과 같은 PIN·같은 세션입니다.<br>PIN을 넣으면 바로 회원 가입 명단이 열립니다.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 PIN" maxlength="32">
+    <button id="pinGo" type="submit">열기</button>
+    <div class="gate-err" id="pinErr"></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  if (window.__LLANO_MEMBERS__) return;
+  window.__LLANO_MEMBERS__ = true;
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var SESSKEY = 'ceo.sess.v1';
+  var PINKEY = 'ceo.pin.v1';
+  var LIMIT = 30;
+
+  var S = { token: '', pin: '', busy: false, data: null, lastAt: 0, site: 'all', cls: 'all', limit: LIMIT };
+
+  function $(s) { return document.querySelector(s); }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function kst(ms) { return new Date((Number(ms) || 0) + 9 * 3600 * 1000); }
+  function hms(ms) { var d = kst(ms); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); }
+  function fmtWhen(iso) {
+    var t = Date.parse(String(iso || ''));
+    if (!isFinite(t)) return '—';
+    var d = kst(t);
+    return String(d.getUTCFullYear()).slice(2) + '.' + pad2(d.getUTCMonth() + 1) + '.' + pad2(d.getUTCDate()) + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+  function shortErr(e, status) {
+    if (status === 401) return 'PIN 인증이 필요합니다';
+    if (!e) return '연결 실패';
+    var s = String(e.message || e);
+    if (/Failed to fetch|NetworkError|load failed/i.test(s)) return '인터넷 연결을 확인해 주세요';
+    return s.slice(0, 60);
+  }
+
+  /* ── 인증 (관제실·손익판·사주 관제와 같은 세션 토큰 ceo.sess.v1 공유) ── */
+  function sessRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e) { }
+    return null;
+  }
+  function sessWrite(t, until) {
+    S.token = String(t || '');
+    try { localStorage.setItem(SESSKEY, JSON.stringify({ t: S.token, until: until || '' })); } catch (e) { }
+  }
+  function adminH() {
+    var h = {};
+    if (S.token) h['X-Admin-Token'] = S.token;
+    if (S.pin) h['X-Admin-Pin'] = S.pin;
+    return h;
+  }
+  function gate(show, msg) {
+    var g = $('#gate'), chip = $('#authChip');
+    if (g) g.hidden = !show;
+    if (chip) {
+      chip.className = 'auth-chip' + (show ? ' need' : '');
+      chip.textContent = show ? '🔒 PIN 필요' : '🔐 PIN 인증됨';
+    }
+    if (msg) { var er = $('#pinErr'); if (er) er.textContent = msg; }
+  }
+  function authFail() {
+    S.token = ''; S.pin = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e) { }
+    try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+    gate(true, '세션이 만료되었습니다. PIN을 다시 넣어 주세요.');
+    $('#stamp').textContent = 'PIN 대기';
+  }
+  function getJSON(path) {
+    var h = adminH();
+    return fetch(API + path, { headers: h, cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+  function postJSON(path, body) {
+    var h = adminH(); h['Content-Type'] = 'application/json';
+    return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('처리 실패(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+
+  /* ── 자료 불러오기 ── */
+  function load(silent) {
+    if (S.busy) return Promise.resolve();
+    S.busy = true;
+    var btn = $('#btnRefresh');
+    if (btn && !silent) btn.classList.add('spin');
+    return getJSON('/ceo/members/roster').then(function (d) {
+      S.data = d; S.lastAt = Date.now();
+      gate(false);
+      $('#stamp').textContent = '마지막 갱신 ' + hms(Date.now());
+      S.limit = LIMIT;
+      render();
+    }).catch(function (e) {
+      if (e && e.status === 401 && (S.token || S.pin)) { authFail(); return; }
+      if (!S.data) {
+        $('#stamp').textContent = '연결 실패 — ' + shortErr(e, e && e.status);
+        $('#list').innerHTML = '<div class="empty">회원 명단을 불러오지 못했습니다.<br>' + esc(shortErr(e, e && e.status)) + '</div>';
+      } else {
+        $('#stamp').textContent = '갱신 실패 — 잠시 뒤 다시 시도 (' + shortErr(e, e && e.status) + ')';
+      }
+      if (e && e.status === 401) gate(true, 'PIN이 필요합니다.');
+    }).then(function () {
+      S.busy = false;
+      if (btn) btn.classList.remove('spin');
+    });
+  }
+
+  /* ── 표시 도우미 ── */
+  var SITES = [
+    { k: 'all', icon: '🌐', label: '전체', cap: '전체 서비스' },
+    { k: 'mys', icon: '🔮', label: '명운사주', cap: 'myeongunsaju.com' },
+    { k: 'dk', icon: '🌙', label: '달결', cap: 'dalkyeol.com' },
+    { k: 'llano', icon: '🏠', label: '라노 부동산', cap: 'llano.co.kr' },
+    { k: 'shop', icon: '🛒', label: '라노마켓', cap: 'llanomarket.com' },
+    { k: 'app', icon: '📲', label: '라노 앱', cap: 'llano.co.kr/ai' },
+    { k: 'other', icon: '❔', label: '미분류/기타', cap: '출처 미기록' }
+  ];
+  var CLS = [
+    { k: 'all', label: '전체' },
+    { k: 'real', label: '실제 손님' },
+    { k: 'test', label: '테스트·점검' },
+    { k: 'owner', label: '운영(대표)' },
+    { k: 'unknown', label: '미확인' }
+  ];
+  function siteMeta(k) { for (var i = 0; i < SITES.length; i++) if (SITES[i].k === k) return SITES[i]; return SITES[SITES.length - 1]; }
+  function clsLabel(k) { return k === 'real' ? '실제' : k === 'test' ? '테스트' : k === 'owner' ? '운영' : '미확인'; }
+  function rowsAll() { return (S.data && Array.isArray(S.data.members)) ? S.data.members : []; }
+  function siteRows() {
+    var all = rowsAll();
+    if (S.site === 'all') return all;
+    return all.filter(function (r) { return r.site === S.site; });
+  }
+  function clsRows() {
+    var arr = siteRows();
+    if (S.cls === 'all') return arr;
+    return arr.filter(function (r) { return r.cls === S.cls; });
+  }
+
+  /* ── 상단 요약 배지 ── */
+  function renderSums() {
+    var d = S.data; if (!d) return;
+    var st = d.stats || {};
+    var c = st.cls || {};
+    var t = st.sites || {};
+    var h = '<span class="sumb total">전체 <b>' + num(st.total) + '명</b></span>' +
+      '<span class="sumb real">실제 손님 <b>' + num(c.real) + '명</b></span>' +
+      '<span class="sumb test">테스트·점검 <b>' + num(c.test) + '명</b></span>' +
+      (num(c.owner) ? '<span class="sumb own">운영(대표) <b>' + num(c.owner) + '명</b></span>' : '') +
+      '<span class="sumb unk">미확인 <b>' + num(c.unknown) + '명</b></span>' +
+      '<span class="sumb total">명운사주 <b>' + num(t.mys) + '</b> · 달결 <b>' + num(t.dk) + '</b> · 부동산 <b>' + num(t.llano) + '</b> · 마켓 <b>' + num(t.shop) + '</b> · 앱 <b>' + num(t.app) + '</b>' + (num(t.other) ? ' · 미분류 <b>' + num(t.other) + '</b>' : '') + '</span>';
+    $('#sums').innerHTML = h;
+  }
+
+  /* ── 서비스별 요약 카드 (클릭 → 즉시 필터) ── */
+  function renderSvc() {
+    var d = S.data; if (!d) return;
+    var st = d.stats || {};
+    var sites = st.sites || {};
+    var total = num(st.total);
+    var h = '';
+    for (var i = 0; i < SITES.length; i++) {
+      var s = SITES[i];
+      if (s.k === 'other' && !num(sites.other)) continue;
+      var n = s.k === 'all' ? total : num(sites[s.k]);
+      h += '<button class="svc' + (S.site === s.k ? ' on' : '') + (n ? '' : ' zero') + (s.k === 'other' ? ' other' : '') + '" type="button" data-site="' + s.k + '" aria-pressed="' + (S.site === s.k ? 'true' : 'false') + '">' +
+        '<span class="si">' + s.icon + ' ' + esc(s.label) + '</span>' +
+        '<span class="sn">' + n + '<small>명</small></span>' +
+        '<span class="ss">' + esc(s.cap) + '</span></button>';
+    }
+    $('#svcGrid').innerHTML = h;
+  }
+
+  /* ── 구분 필터 (현재 서비스 기준 건수) ── */
+  function renderCls() {
+    var arr = siteRows();
+    var cnt = { all: arr.length, real: 0, test: 0, owner: 0, unknown: 0 };
+    arr.forEach(function (r) { if (cnt[r.cls] != null) cnt[r.cls]++; });
+    var h = '<span class="fl">구분</span>';
+    for (var i = 0; i < CLS.length; i++) {
+      var c = CLS[i];
+      if (c.k === 'unknown' && !cnt.unknown && S.cls !== 'unknown') continue;
+      if (c.k === 'owner' && !cnt.owner && S.cls !== 'owner') continue;
+      h += '<button class="fbtn' + (S.cls === c.k ? ' on' : '') + '" type="button" data-cls="' + c.k + '" aria-pressed="' + (S.cls === c.k ? 'true' : 'false') + '">' + esc(c.label) + ' <b>' + num(cnt[c.k]) + '</b></button>';
+    }
+    $('#fCls').innerHTML = h;
+  }
+
+  /* ── 한 줄 ── */
+  function rowHtml(r) {
+    var sm = siteMeta(r.site);
+    var testWhy = (r.cls === 'test' && r.why) ? '<span class="why">테스트 근거: ' + esc(r.why) + '</span>' : '';
+    var gradeCls = r.cls === 'owner' ? ' own' : (r.grade === '게스트' ? ' guest' : (r.grade === '일반' ? ' std' : ''));
+    var ident = '<span>' + esc(r.nm || '(이름 없음)') + '</span>' + (r.em ? ' <span class="em">' + esc(r.em) + '</span>' : '') + (r.id && !r.code ? ' <span class="em">' + esc(r.id) + '</span>' : '');
+    var bits = [];
+    if (r.code) bits.push('<span><span class="k">코드</span> <span class="code">' + esc(r.code) + '</span></span>');
+    if (r.phone) bits.push('<span><span class="k">연락처</span> ' + esc(r.phone) + '</span>');
+    if (r.plan) bits.push('<span><span class="k">plan</span> ' + esc(r.plan) + '</span>');
+    bits.push('<span><span class="k">가입 경로</span> ' + esc(r.src || '—') + '</span>');
+    return '<div class="row t-' + esc(r.cls) + '">' +
+      '<div class="r1">' +
+        '<span class="when mono">' + esc(fmtWhen(r.since)) + '</span>' +
+        '<span class="sitechip">' + sm.icon + ' ' + esc(r.siteLabel || sm.label) + '</span>' +
+        '<span class="ident">' + ident + '</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="cbadge ' + esc(r.cls) + '">' + clsLabel(r.cls) + '</span>' +
+        '<span class="gbadge' + gradeCls + '">' + esc(r.grade || '일반') + '</span>' +
+      '</div>' +
+      '<div class="r2">' + bits.join('') + testWhy + '</div>' +
+    '</div>';
+  }
+
+  /* ── 목록 ── */
+  function renderList() {
+    var d = S.data; if (!d) return;
+    var box = $('#list'), pager = $('#pager');
+    var arr = clsRows();
+    $('#listCnt').textContent = arr.length + '명' + (S.site !== 'all' ? ' · ' + siteMeta(S.site).label : '') + (S.cls !== 'all' ? ' · ' + CLS.filter(function (x) { return x.k === S.cls; })[0].label : '');
+    if (!arr.length) {
+      box.innerHTML = '<div class="empty">이 조건에 맞는 회원이 없습니다.' + (S.site === 'shop' ? '<br>라노마켓은 서버 회원 기록이 아직 0명입니다.' : '') + '</div>';
+      pager.hidden = true; pager.innerHTML = '';
+      return;
+    }
+    if (S.cls === 'all') {
+      var main = arr.filter(function (r) { return r.cls !== 'test'; });
+      var tests = arr.filter(function (r) { return r.cls === 'test'; });
+      var h = '';
+      var mainShow = main.slice(0, S.limit);
+      h += mainShow.map(rowHtml).join('');
+      if (!main.length && tests.length) h += '<div class="empty">이 서비스에는 실제 손님 회원이 없고 <b>테스트·점검 ' + tests.length + '명</b>뿐입니다. 아래에서 펼쳐 볼 수 있습니다.</div>';
+      if (tests.length) {
+        h += '<details class="memtest"' + (main.length ? '' : ' open') + '><summary>🧪 테스트·점검 ' + tests.length + '명 · 펼쳐 보기</summary><div class="rlist">' + tests.slice(0, S.limit).map(rowHtml).join('') + '</div></details>';
+      }
+      box.innerHTML = h;
+      if (main.length > S.limit || tests.length > S.limit) {
+        pager.hidden = false;
+        pager.innerHTML = '<button class="more" type="button" data-more="1">더 보기 (현재 ' + Math.min(S.limit, Math.max(main.length, tests.length)) + '명 / 전체 ' + arr.length + '명)</button>';
+      } else { pager.hidden = true; pager.innerHTML = ''; }
+      return;
+    }
+    box.innerHTML = arr.slice(0, S.limit).map(rowHtml).join('');
+    if (arr.length > S.limit) {
+      pager.hidden = false;
+      pager.innerHTML = '<button class="more" type="button" data-more="1">더 보기 (현재 ' + S.limit + '명 / 전체 ' + arr.length + '명)</button>';
+    } else { pager.hidden = true; pager.innerHTML = ''; }
+  }
+
+  function render() {
+    renderSums(); renderSvc(); renderCls(); renderList();
+  }
+
+  /* ── 클릭 처리 ── */
+  function bind() {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target : null;
+      if (!t) return;
+      var sb = t.closest('[data-site]');
+      if (sb) {
+        S.site = sb.getAttribute('data-site') || 'all';
+        S.cls = 'all'; S.limit = LIMIT;
+        render();
+        return;
+      }
+      var cb = t.closest('[data-cls]');
+      if (cb) {
+        S.cls = cb.getAttribute('data-cls') || 'all';
+        S.limit = LIMIT;
+        render();
+        return;
+      }
+      var mb = t.closest('[data-more]');
+      if (mb) { S.limit += LIMIT; renderList(); return; }
+    });
+    $('#btnRefresh').addEventListener('click', function () { load(false); });
+    var form = $('#gateForm'), inp = $('#pinInput');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pin = String((inp && inp.value) || '').trim();
+      if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
+      $('#pinErr').textContent = '확인 중…';
+      $('#pinGo').disabled = true;
+      postJSON('/ceo/session', { pin: pin, site: 'ceo', days: 30 }).then(function (d) {
+        S.pin = pin; S.token = String((d && d.token) || '');
+        if (S.token) sessWrite(S.token, d.until || '');
+        else { try { sessionStorage.setItem(PINKEY, pin); } catch (e) { } }
+        if (inp) inp.value = '';
+        $('#pinGo').disabled = false;
+        gate(false);
+        load(false);
+      }).catch(function (e) {
+        $('#pinGo').disabled = false;
+        gate(true, 'PIN이 맞지 않습니다 (' + shortErr(e, e && e.status) + ')');
+      });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && (S.token || S.pin) && S.lastAt && Date.now() - S.lastAt > 60000) load(true);
+    });
+  }
+
+  function boot() {
+    bind();
+    var s = sessRead();
+    if (s) {
+      S.token = s.t; S.pin = '';
+      getJSON('/ceo/session?token=' + encodeURIComponent(S.token)).then(function () {
+        gate(false);
+        load(false);
+      }).catch(function () {
+        S.token = '';
+        try { localStorage.removeItem(SESSKEY); } catch (e1) { }
+        try { S.pin = sessionStorage.getItem(PINKEY) || ''; } catch (e2) { S.pin = ''; }
+        if (S.pin) { gate(false); load(false); }
+        else { gate(true, ''); }
+      });
+    } else {
+      try { S.pin = sessionStorage.getItem(PINKEY) || ''; } catch (e3) { S.pin = ''; }
+      if (S.pin) { gate(false); load(false); }
+      else { gate(true, ''); }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.LLANO_MEMBERS = { refresh: function () { return load(true); }, data: function () { return S.data; }, state: function () { return S; } };
+})();
+</script>
+</body>
+</html>

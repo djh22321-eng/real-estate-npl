@@ -274,6 +274,26 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
 .memrow .mcode{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#FFE39A}
 .memrow .badge{margin-left:auto;font-size:10px;font-weight:900;padding:1px 6px;border-radius:7px;background:rgba(18,183,106,.16);color:#7BFFC4;border:1px solid rgba(52,211,153,.35)}
 .memrow .badge.std{background:rgba(255,255,255,.07);color:#C6DDD8;border-color:rgba(150,220,200,.22)}
+/* 🏷️ 2026-12-25 실제 손님 / 테스트·점검 구분 표시 */
+.mem-mini .mt .memall{margin-left:auto;font-size:10.5px;font-weight:900;color:#8FE9C8;text-decoration:none;border:1px solid rgba(150,220,200,.3);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mem-mini .mt .memall:hover{background:rgba(95,227,176,.14)}
+.mempills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.mp{font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.mp b{font-weight:900}
+.mp.real{color:#7BFFC4;background:rgba(18,183,106,.14);border-color:rgba(52,211,153,.42)}
+.mp.test{color:#FFD56B;background:rgba(255,213,107,.12);border-color:rgba(255,213,107,.42)}
+.mp.own{color:#C4B5FD;background:rgba(196,181,253,.12);border-color:rgba(196,181,253,.42)}
+.mp.unk{color:#C6DDD8;background:rgba(255,255,255,.06);border-color:rgba(150,220,200,.26)}
+.memrow .mtag{margin-left:auto;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.memrow .mtag.real{color:#7BFFC4;background:rgba(18,183,106,.14);border:1px solid rgba(52,211,153,.4)}
+.memrow .mtag.test{color:#FFD56B;background:rgba(255,213,107,.12);border:1px solid rgba(255,213,107,.42)}
+.memrow .mtag.own{color:#C4B5FD;background:rgba(196,181,253,.12);border:1px solid rgba(196,181,253,.42)}
+.memrow .mtag + .badge{margin-left:0}
+.memtest{margin-top:6px}
+.memtest>summary{cursor:pointer;list-style:none;font-size:11px;font-weight:900;color:#FFD56B;padding:5px 8px;border-radius:9px;background:rgba(255,213,107,.08);border:1px dashed rgba(255,213,107,.35)}
+.memtest>summary::-webkit-details-marker{display:none}
+.memtest>summary:before{content:"▸ ";}
+.memtest[open]>summary:before{content:"▾ ";}
 
 /* ── 주문 ── */
 .ostats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -1005,20 +1025,41 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
           '<span class="sr">' + ago(e.t) + '</span></div>';
       }).join('');
     }
-    /* 최근 회원 (서버 회원 기록) */
+    /* 최근 회원 (서버 회원 기록) — 🏷️ 2026-12-25 실제 손님 / 테스트·점검 구분 분리 (삭제 없음 · 테스트는 접힘) */
     var mm = $('#memMini');
     var ms = (d.members && d.members.stats) || { total: 0, member: 0 };
     var rec = (d.members && d.members.recent) || [];
     var showRec = rec.filter(function (m) { return !S.filterCc || S.filterCc === 'all'; });
-    var h = '<div class="mt">🗂️ 최근 가입 회원 <b>' + num(ms.total) + '명</b> · 정회원 <b>' + num(ms.member) + '</b> · 일반 <b>' + Math.max(0, num(ms.total) - num(ms.member)) + '</b> <span class="mut" style="margin-left:auto;font-size:10.5px;font-weight:700">서버 회원 기록</span></div>';
+    function memCls(m) {
+      if (m && m.cls) return m.cls;
+      if (m && /^te\*\*\*@dalkyeol\.com$/i.test(String(m.em || ''))) return 'test';
+      if (m && m.guest && /^QA/i.test(String(m.nm || ''))) return 'test';
+      return 'real';
+    }
+    function memRow(m, isTest) {
+      var when = m && m.since ? String(m.since).slice(5, 16).replace('T', ' ') : '';
+      var gr = m.guest ? '게스트' : (m.active ? '정회원' : '일반');
+      var c = memCls(m);
+      var tag = isTest ? '<span class="mtag test">테스트</span>' : (c === 'owner' ? '<span class="mtag own">운영</span>' : (c === 'unknown' ? '<span class="mtag">미확인</span>' : '<span class="mtag real">실제</span>'));
+      return '<div class="memrow"><span class="mut mono" style="font-size:10.5px">' + esc(when) + '</span><span>' + esc(m.em || '') + ' ' + esc(m.nm || '') + '</span>' +
+        (m.mc ? '<span class="mcode">' + esc(m.mc) + '</span>' : '') + tag +
+        '<span class="badge' + (m.active ? '' : ' std') + '">' + gr + '</span></div>';
+    }
+    var realRec = [], testRec = [], ownRec = [], unkRec = [];
+    showRec.forEach(function (m) { var c0 = memCls(m); if (c0 === 'test') testRec.push(m); else if (c0 === 'owner') ownRec.push(m); else if (c0 === 'unknown') unkRec.push(m); else realRec.push(m); });
+    var bc = (ms && ms.byCls) || { real: realRec.length, test: testRec.length, owner: ownRec.length, unknown: unkRec.length };
+    var h = '<div class="mt">🗂️ 최근 가입 회원 <b>' + num(ms.total) + '명</b> <span class="mut" style="font-size:10.5px;font-weight:700">서버 회원 기록' + (showRec.length < num(ms.total) ? ' · 최근 ' + showRec.length + '명' : '') + '</span><a class="memall" href="./members.html" target="_blank" rel="noopener">전체 명단 →</a></div>';
+    h += '<div class="mempills"><span class="mp real">실제 손님 <b>' + num(bc.real) + '명</b></span><span class="mp test">테스트·점검 <b>' + num(bc.test) + '명</b></span>' +
+      (num(bc.owner) ? '<span class="mp own">운영(대표) <b>' + num(bc.owner) + '명</b></span>' : '') +
+      (num(bc.unknown) ? '<span class="mp unk">미확인 <b>' + num(bc.unknown) + '명</b></span>' : '') + '</div>';
     if (!showRec.length) h += '<div class="memrow"><span class="mut">회원 기록이 없습니다.</span></div>';
     else {
-      h += showRec.slice(0, 8).map(function (m) {
-        var when = m.since ? String(m.since).slice(5, 16).replace('T', ' ') : '';
-        return '<div class="memrow"><span class="mut mono" style="font-size:10.5px">' + esc(when) + '</span><span>' + esc(m.em) + ' ' + esc(m.nm) + '</span>' +
-          (m.mc ? '<span class="mcode">' + esc(m.mc) + '</span>' : '') +
-          '<span class="badge' + (m.active ? '' : ' std') + '">' + (m.active ? '정회원' : (m.guest ? '게스트' : '일반')) + '</span></div>';
-      }).join('');
+      var upRec = realRec.concat(ownRec, unkRec);
+      h += upRec.map(function (m) { return memRow(m, false); }).join('');
+      if (testRec.length) {
+        h += '<details class="memtest"><summary>🧪 테스트·점검 <b>' + testRec.length + '명</b> · 펼쳐 보기</summary>' +
+          testRec.map(function (m) { return memRow(m, true); }).join('') + '</details>';
+      }
     }
     mm.innerHTML = h;
   }
