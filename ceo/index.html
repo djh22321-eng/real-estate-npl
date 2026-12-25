@@ -286,6 +286,7 @@ nav.tabs button{
 nav.tabs button.on{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.3);color:var(--mint2)}
 nav.tabs button.memtab{color:#FFE39A;border-color:rgba(255,213,107,.45);background:rgba(255,213,107,.1);font-weight:900}
 nav.tabs button.gytab{color:#7DD3FC;border-color:rgba(125,211,252,.42);background:rgba(125,211,252,.09);font-weight:900}
+nav.tabs button.bfttab{color:#FFB27A;border-color:rgba(255,170,90,.45);background:rgba(255,170,90,.10);font-weight:900}
 nav.tabs button .b{
   display:inline-block;min-width:16px;margin-left:5px;padding:0 4px;border-radius:99px;
   background:rgba(251,191,36,.16);color:var(--amber);font-size:10.5px;line-height:15px;font-weight:900;
@@ -5909,6 +5910,14 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
         <i class="dot" aria-hidden="true" style="background:#7DD3FC;box-shadow:0 0 8px #7DD3FC"></i>
         <span class="lb1">🏢 광양건설 통합 관제실</span><span class="lb2">🏢 광양건설 관제실</span><span class="lb3">광양</span>
       </a>
+      <!-- 2026-12-25 대표님 지시 — 🔥 (주)베이스 프랜차이즈 컨트롤타워 v1 를 비공개(PIN) 별도 메뉴로 -->
+      <a class="inst" id="btnBaseFranchiseTop" href="./base-franchise.html" target="_blank" rel="noopener"
+         aria-label="🔥 베이스 프랜차이즈 컨트롤타워 창 열기" title="🔥 베이스 프랜차이즈 컨트롤타워 — (주)베이스 4대 브랜드 프랜차이즈 컨트롤타워 v1 · 매장별 성적표·부진점 신호등 · 관제실 PIN 인증 후에만 열림 (새 창 · 관제실 PIN 세션 그대로 · 인증 후 오프라인 HTML 저장 가능)"
+         style="text-decoration:none;border-color:rgba(255,170,90,.85);order:-1;background:linear-gradient(135deg,rgba(74,36,10,.96),rgba(30,14,4,.98))">
+        <span class="ib" aria-hidden="true">🔥</span>
+        <i class="dot" aria-hidden="true" style="background:#FFA95A;box-shadow:0 0 8px #FFA95A"></i>
+        <span class="lb1">🔥 베이스 프랜차이즈</span><span class="lb2">🔥 베이스 컨트롤타워</span><span class="lb3">베이스</span>
+      </a>
       <button class="vbtn visionbtn" id="btnVisionTop" type="button" data-act="vision" aria-label="대표 비전 연설 — 영상과 연설문 전문 보기" title="라노 그룹 임동호 대표 글로벌 비전 연설 — 누르면 영상과 연설문 전문이 바로 열립니다">🎬 <span class="vl">대표 비전 연설</span></button>
       <a class="vbtn" id="btnYtTop" style="background:#cc0000;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="유튜브 바로 열기">▶ <span class="vl">유튜브</span></a>
       <a class="vbtn" id="btnNfTop" style="background:#e50914;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;gap:4px" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer" title="넷플릭스 바로 열기">🎬 <span class="vl">넷플릭스</span></a>
@@ -5969,6 +5978,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <button class="on" data-act="tab" data-tab="home" role="tab">관제</button>
     <button class="memtab" id="btnMembersTab" type="button" onclick="window.open('./members.html','_blank','noopener')" title="👥 회원 가입 명단 — 전사 회원 전체를 실제 손님 / 테스트·점검으로 구분해 보기 (새 창 · 관제실 PIN 세션 그대로)">👥 회원 가입 명단</button>
     <button class="gytab" id="btnGwangyangTab" type="button" onclick="window.open('./gwangyang.html','_blank','noopener')" title="🏢 광양건설 통합 관제실 — 광양건설 매각부동산 통합 관제실 v3 · 관제실 PIN 인증 후에만 열림 (새 창 · 관제실 PIN 세션 그대로)">🏢 광양건설 통합 관제실</button>
+    <button class="bfttab" id="btnBaseFranchiseTab" type="button" onclick="window.open('./base-franchise.html','_blank','noopener')" title="🔥 베이스 프랜차이즈 컨트롤타워 — (주)베이스 4대 브랜드 프랜차이즈 컨트롤타워 v1 · 매장별 성적표·부진점 신호등 · 관제실 PIN 인증 후에만 열림 (새 창 · 관제실 PIN 세션 그대로)">🔥 베이스 프랜차이즈</button>
     <button class="ogtab" data-act="tab" data-tab="org" role="tab">🏢 조직도</button>
     <button class="mntab" data-act="tab" data-tab="money" role="tab">💰 수익·제작실</button>
     <button data-act="tab" data-tab="orders" role="tab">주문·접수<span class="b zero" id="b-orders">0</span></button>
@@ -6000,6 +6010,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <a class="dock-it" href="./saju-live.html" target="_blank" rel="noopener" title="📡 사주·달결 글로벌 실시간 관제 — 방문·가입·결제·AI 상담 + OpenAI 모션 그래픽 (새 창)"><span class="ic">📡</span><b>사주 관제 ↗</b></a>
     <a class="dock-it" href="./members.html" target="_blank" rel="noopener" title="👥 회원 가입 명단 — 전사 회원 전체 · 실제 손님 / 테스트·점검 구분 (새 창)"><span class="ic">👥</span><b>회원 명단 ↗</b></a>
     <a class="dock-it" href="./gwangyang.html" target="_blank" rel="noopener" title="🏢 광양건설 통합 관제실 — 광양건설 매각부동산 통합 관제실 v3 · 관제실 PIN 인증 후에만 열림 (새 창)"><span class="ic">🏢</span><b>광양건설 ↗</b></a>
+    <a class="dock-it" href="./base-franchise.html" target="_blank" rel="noopener" title="🔥 베이스 프랜차이즈 컨트롤타워 — (주)베이스 4대 브랜드 프랜차이즈 컨트롤타워 v1 · 매장별 성적표·부진점 신호등 · 관제실 PIN 인증 후에만 열림 (새 창)"><span class="ic">🔥</span><b>베이스 프랜차이즈 ↗</b></a>
 
     <button class="dock-it" data-act="promo"><span class="ic">📣</span><b>홍보 채널</b></button>
   </div>
