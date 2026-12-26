@@ -1699,7 +1699,7 @@
     /* 한도·결제 관련 오류면 구매 창을 함께 띄웁니다(딱딱한 오류 문구만 남기지 않음) */
     try {
       if (/한도|limit|quota|credit|이용권|잔액|429|too\s*many/i.test(String(msg || '')) && typeof window.LLANO_CREDIT_PAYWALL === 'function') {
-        window.LLANO_CREDIT_PAYWALL('오늘 무료 사용 한도를 다 썼어요. 이용권을 선택하면 바로 이어서 쓸 수 있어요!');
+        window.LLANO_CREDIT_PAYWALL('오늘 AI 사용 한도를 다 썼어요. 이용권을 선택하면 바로 이어서 쓸 수 있어요!');
       }
     } catch (eS) { }
     var m = { role: 'ai', text: '⚠ ' + (msg || '잠시 문제가 생겼습니다.') + '\n다시 한 번 말씀해 주시면 바로 이어서 하겠습니다.', at: nowHM() };
@@ -3090,7 +3090,7 @@
       var enabled = ALL_TOOLS.filter(function (t) { return enabledMap[t.id] !== false; }).map(function (t) { return t.id; }).join(',');
       var shareUrl = location.origin + '/ai/?tools=' + encodeURIComponent(enabled);
       if (navigator.share) {
-        navigator.share({ title: 'DH · 글로벌 AI SNS', text: '내 맞춤 AI 툴 공유! 접속하면 무료 이용권 혜택이 열립니다.', url: shareUrl }).catch(function () {});
+        navigator.share({ title: 'DH · 글로벌 AI SNS', text: '내 맞춤 AI 툴 공유! 접속하면 AI 이용권 혜택이 열립니다.', url: shareUrl }).catch(function () {});
       } else if (navigator.clipboard) {
         navigator.clipboard.writeText(shareUrl).then(function () { toast('내 맞춤 DH 공유 링크를 복사했어요!'); }).catch(function () { try { prompt('공유 링크:', shareUrl); } catch (e) { } });
       }
@@ -3137,8 +3137,8 @@
       var un = !!w.unlimited;
       var limAi = (w.limit && w.limit.ai) || 10, limGov = (w.limit && w.limit.gov) || 3;
       var useAi = (w.free && w.free.ai) || 0, useGov = (w.free && w.free.gov) || 0;
-      if ($('#crPlanName')) $('#crPlanName').textContent = w.planLabel || crTr('무료 회원');
-      if ($('#crPlanNote')) $('#crPlanNote').textContent = un ? crTr('무제한') : crTr('오늘 무료 사용량');
+      if ($('#crPlanName')) $('#crPlanName').textContent = (w.planLabel && w.planLabel.indexOf('무료') < 0) ? w.planLabel : '이용권 회원';
+      if ($('#crPlanNote')) $('#crPlanNote').textContent = un ? crTr('무제한') : '오늘 AI 사용량';
       if ($('#crAiTx')) $('#crAiTx').textContent = un ? crTr('무제한') : (useAi + ' / ' + limAi);
       if ($('#crGovTx')) $('#crGovTx').textContent = un ? crTr('무제한') : (useGov + ' / ' + limGov);
       if ($('#crAiBar')) {
@@ -3172,7 +3172,7 @@
       if (chip && tx) {
         chip.classList.toggle('pass', un);
         chip.classList.toggle('low', !un && (Number(w.left.ai) <= 0 && cr <= 0));
-        tx.textContent = un ? crTr('무제한') : (crTr('무료') + ' ' + (Number(w.left.ai) >= 0 ? w.left.ai : 0) + ' · 🎟️' + cr);
+        tx.textContent = un ? crTr('무제한') : ('AI ' + (Number(w.left.ai) >= 0 ? w.left.ai : 0) + ' · 🎟️' + cr);
       }
       /* 2026-12-18 — 결제 수단을 누른 직후 payGo()가 띄운 안내(crMsg)를 지갑 재조회가 지우지 않게 합니다.
          (지갑을 새로 열 때의 초기화는 openCreditSheet()의 crMsg('', '')가 맡습니다.) */
@@ -3316,8 +3316,8 @@
       try {
         openCreditSheet();
         setTimeout(function () { openPaySheet('pass9900'); }, 260);
-        toast('🎟️ ' + (why || crTr('오늘 무료 사용 한도를 다 썼어요. 이용권을 선택하면 바로 이어서 쓸 수 있어요!')));
-        if ($('#crMsg')) crMsg(crTr('오늘 무료 사용 한도를 다 썼어요. 아래 상품을 누르면 결제 수단이 나옵니다.'), 'bad');
+        toast('🎟️ ' + (why || '오늘 AI 사용 한도를 다 썼어요. 이용권을 선택하면 바로 이어서 쓸 수 있어요!'));
+        if ($('#crMsg')) crMsg('오늘 AI 사용 한도를 다 썼어요. 아래 상품을 누르면 결제 수단이 나옵니다.', 'bad');
       } catch (e4) { }
     };
     if ($('#crCopy')) $('#crCopy').addEventListener('click', function () {
@@ -10717,7 +10717,7 @@
     $$('.arc-plan').forEach(function (c) {
       c.addEventListener('click', function () {
         var ns = c.getAttribute('data-plan');
-        if (ns === 'free') { toast('무료는 최근 14일 보관입니다 — 이 창을 닫으시면 그대로 쓰십니다'); return; }
+        if (ns === 'free') { toast('기본 보관은 최근 14일입니다 — 이 창을 닫으시면 그대로 쓰십니다'); return; }
         $$('.arc-plan').forEach(function (x) { x.classList.toggle('on', x === c); });
         if (ns && $('#arcPlan')) $('#arcPlan').value = ns;
       });
