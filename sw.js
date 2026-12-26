@@ -7,7 +7,7 @@
 /* 2026-12-17 — 화면을 덮던 누끼 아바타 '실장'(studio/) 을 내리면서, 미리 받아 두던
    아바타 영상·얼굴(약 1.1MB)도 캐시 목록에서 뺐습니다. 첫 설치·오프라인 준비가 그만큼 가볍습니다.
    (AI 안내는 글 Q&A 위젯 src/llano_voice_assistant.js — 필요할 때 네트워크에서 바로 받습니다) */
-const VERSION = 'llano-sw-20261225-evening-auction3';
+const VERSION = 'llano-sw-20261226-morning-auction3';
 const CORE = [
   '/', '/index.html', '/analyzer.html', '/privacy.html', '/manifest.webmanifest',
   '/src/llano_voice_assistant.js?v=20261221mascot',
