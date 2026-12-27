@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04141C">
+<meta name="robots" content="noindex,nofollow">
+<title>🧠 세이지 979장 100% 활용 감시판 — 라노 CEO 관제실</title>
+<meta name="description" content="라노 CEO 관제실 — 세이지 979장 100% 활용 감시판(비공개 · 관제실 PIN 인증 후에만 열림)">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{
+  margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;color:#EAF6F2;
+  background:#04121A;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:13px;line-height:1.4;
+}
+a{color:#8FE9C8;text-decoration:none}
+button,input{font-family:inherit}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+.sgw{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0}
+.sgbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;
+  padding:6px 10px;min-height:42px;min-width:0;
+  background:linear-gradient(90deg,rgba(8,38,45,.98),rgba(5,22,34,.98) 55%,rgba(4,16,24,.98));
+  border-bottom:1px solid rgba(110,231,183,.24);
+  box-shadow:0 10px 26px -22px #000;
+}
+.sgback{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;color:#EAF6F2;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(150,220,255,.32);transition:.15s;
+}
+.sgback:hover{background:rgba(255,255,255,.14)}
+.sgback .bs{display:none}
+.sgsep{flex:0 0 auto;width:1px;height:18px;background:rgba(150,220,200,.25);margin:0 2px}
+.sgtit{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
+.sgtit .sgic{flex:0 0 auto;font-size:15px;line-height:1}
+.sgtit b{font-size:13px;font-weight:900;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgtit .sgver{flex:0 0 auto;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;color:#7BFFC4;background:rgba(18,183,106,.15);border:1px solid rgba(18,183,106,.45)}
+.sgsp{flex:1 1 auto;min-width:4px}
+.sgstamp{flex:0 0 auto;font-size:11px;font-weight:800;color:#9CCDBF;white-space:nowrap}
+.sgauth{flex:0 0 auto;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;color:#7BFFC4;background:rgba(18,183,106,.15);border:1px solid rgba(18,183,106,.5);white-space:nowrap}
+.sgauth.need{color:#FFC2C2;background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.5)}
+.sgrbtn{
+  flex:0 0 auto;cursor:pointer;width:30px;height:30px;border-radius:999px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#EAF6F2;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(150,220,255,.3);transition:.15s;
+}
+.sgrbtn:hover{background:rgba(255,255,255,.14)}
+.sgrbtn.spin{opacity:.5;pointer-events:none}
+
+.sgmain{position:relative;flex:1 1 auto;min-height:0;background:#04121A}
+.sgframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0b1f3a}
+.sgframe[hidden]{display:none}
+.sgstate{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:22px;text-align:center;background:#04121A;color:#B6D6CE;font-size:12.5px;font-weight:800;
+}
+.sgstate[hidden]{display:none}
+.sgstate .sgmsg{max-width:420px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.sgspin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(95,227,176,.25);border-top-color:#5FE3B0;animation:sgspin .9s linear infinite}
+@keyframes sgspin{to{transform:rotate(360deg)}}
+.sgstate .sgretry{cursor:pointer;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:900;color:#06261C;background:linear-gradient(180deg,#8CF3CE,#34D399);border:0}
+
+.gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(2,10,14,.86);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:380px;border-radius:20px;padding:22px 20px 18px;text-align:center;
+  background:linear-gradient(165deg,rgba(12,52,46,.98),rgba(5,22,32,.99));
+  border:1.5px solid rgba(95,227,176,.4);box-shadow:0 30px 80px -30px #000}
+.gate-card .lk{font-size:36px;line-height:1;filter:drop-shadow(0 0 14px rgba(95,227,176,.55))}
+.gate-card h3{margin:10px 0 4px;font-size:17px;font-weight:900;color:#fff}
+.gate-card p{margin:0 0 14px;font-size:12px;font-weight:700;color:#9CCDBF;line-height:1.5}
+.gate-card input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(150,220,200,.3);background:rgba(0,0,0,.3);color:#fff;font-size:18px;font-weight:900;letter-spacing:.28em;text-align:center;outline:none}
+.gate-card input:focus{border-color:#5FE3B0;box-shadow:0 0 0 3px rgba(95,227,176,.2)}
+.gate-card button{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;cursor:pointer;font-size:14.5px;font-weight:900;
+  background:linear-gradient(180deg,#8BF0C8,#34D399);color:#03231A}
+.gate-card button:disabled{opacity:.6;cursor:default}
+.gate-err{min-height:18px;margin-top:8px;font-size:12px;font-weight:800;color:#FFB4B4}
+
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:900;
+  background:rgba(8,40,36,.96);border:1.5px solid rgba(95,227,176,.5);color:#C4FFE6;box-shadow:0 16px 40px -20px #000;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+.toast.on{opacity:1}
+
+@media (max-width:620px){
+  .sgbar{gap:5px;padding:5px 7px;min-height:40px}
+  .sgback{padding:4px 8px;font-size:11.5px}
+  .sgback .bl{display:none}
+  .sgback .bs{display:inline}
+  .sgsep{display:none}
+  .sgtit b{font-size:11.5px}
+  .sgtit .sgver{display:none}
+  .sgstamp{display:none}
+  .sgauth{padding:3px 7px;font-size:10px}
+  .sgauth .atx{display:none}
+  .sgrbtn{width:28px;height:28px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div class="sgw" id="sgw">
+  <header class="sgbar" id="sgbar">
+    <a class="sgback" href="./index.html" title="라노 CEO 관제실로 돌아가기">← <span class="bl">CEO 관제실로 돌아가기</span><span class="bs">관제실</span></a>
+    <span class="sgsep" aria-hidden="true"></span>
+    <div class="sgtit">
+      <span class="sgic" aria-hidden="true">🧠</span>
+      <b>세이지 979장 100% 활용 감시판</b>
+      <span class="sgver" id="sgVer">v6.1</span>
+    </div>
+    <span class="sgsp" aria-hidden="true"></span>
+    <span class="sgstamp mono" id="stamp">연결 중…</span>
+    <span class="sgauth need" id="authChip" aria-label="PIN 필요"><span class="alc" id="authLc">🔒</span><span class="atx" id="authTx"> PIN 필요</span></span>
+    <button class="sgrbtn" id="btnRefresh" type="button" title="지금 바로 다시 불러오기" aria-label="다시 불러오기">⟳</button>
+  </header>
+
+  <main class="sgmain" id="sgmain">
+    <div class="sgstate" id="stateBox">
+      <div class="sgspin" id="stateSpin" aria-hidden="true"></div>
+      <div class="sgmsg" id="stateTxt">관제실 PIN 인증을 확인하는 중…</div>
+      <button class="sgretry" id="stateRetry" type="button" hidden>다시 불러오기</button>
+    </div>
+    <iframe id="sgframe" class="sgframe" title="세이지 979장 100% 활용 감시판" hidden></iframe>
+  </main>
+</div>
+
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="lk">🔐</div>
+    <h3>관제실 PIN으로 열기</h3>
+    <p>관제실과 같은 PIN·같은 세션입니다.<br>PIN을 넣으면 세이지 979장 감시판이 열립니다.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 PIN" maxlength="32">
+    <button id="pinGo" type="submit">열기</button>
+    <div class="gate-err" id="pinErr"></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  if (window.__LLANO_SAGE100__) return;
+  window.__LLANO_SAGE100__ = true;
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var SESSKEY = 'ceo.sess.v1';
+  var PINKEY = 'ceo.pin.v1';
+
+  /* 인증된 감시판 HTML·health 는 오직 메모리(S.html·S.health)에만 둡니다 — localStorage·캐시에 남기지 않습니다. */
+  var S = { token: '', pin: '', busy: false, html: '', health: null, meta: null, lastAt: 0 };
+
+  function $(s) { return document.querySelector(s); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function kst(ms) { return new Date((Number(ms) || 0) + 9 * 3600 * 1000); }
+  function hms(ms) { var d = kst(ms); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); }
+  function shortErr(e, status) {
+    if (status === 401) return 'PIN 인증이 필요합니다';
+    if (!e) return '연결 실패';
+    var s = String(e.message || e);
+    if (/Failed to fetch|NetworkError|load failed/i.test(s)) return '인터넷 연결을 확인해 주세요';
+    return s.slice(0, 70);
+  }
+  function setStamp(t) { var el = $('#stamp'); if (el) el.textContent = t || ''; }
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  function sessRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e) { }
+    return null;
+  }
+  function sessWrite(t, until) {
+    S.token = String(t || '');
+    try { localStorage.setItem(SESSKEY, JSON.stringify({ t: S.token, until: until || '' })); } catch (e) { }
+  }
+  function adminH() {
+    var h = {};
+    if (S.token) h['X-Admin-Token'] = S.token;
+    if (S.pin) h['X-Admin-Pin'] = S.pin;
+    return h;
+  }
+  function gate(show, msg) {
+    var g = $('#gate'), chip = $('#authChip');
+    if (g) g.hidden = !show;
+    if (chip) {
+      chip.className = 'sgauth' + (show ? ' need' : '');
+      chip.setAttribute('aria-label', show ? 'PIN 필요' : 'PIN 인증됨');
+      var lc = $('#authLc'), tx = $('#authTx');
+      if (lc) lc.textContent = show ? '🔒' : '🔐';
+      if (tx) tx.textContent = show ? ' PIN 필요' : ' PIN 인증됨';
+    }
+    var er = $('#pinErr');
+    if (er) er.textContent = msg || '';
+  }
+  function clearFrame(msg) {
+    S.html = ''; S.health = null; S.meta = null;
+    var f = $('#sgframe');
+    if (f) { f.hidden = true; try { f.removeAttribute('srcdoc'); } catch (e) { } }
+    var sb = $('#stateBox'), sp = $('#stateSpin'), rt = $('#stateRetry'), tx = $('#stateTxt');
+    if (sb) sb.hidden = false;
+    if (sp) sp.hidden = false;
+    if (rt) rt.hidden = true;
+    if (tx) tx.textContent = msg || '불러오는 중…';
+  }
+  function authFail() {
+    S.token = ''; S.pin = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e) { }
+    try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+    clearFrame('PIN 인증이 필요합니다.');
+    gate(true, '세션이 만료되었습니다. PIN을 다시 넣어 주세요.');
+    setStamp('PIN 대기');
+  }
+  function getJSON(path) {
+    var h = adminH();
+    return fetch(API + path, { headers: h, cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+  function postJSON(path, body) {
+    var h = adminH(); h['Content-Type'] = 'application/json';
+    return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('처리 실패(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+
+  /* 감시판 HTML 안의 #sageHealthData 자리에 인증된 health JSON 을 그대로 박아 넣습니다(추가 요청 0). */
+  function buildDoc() {
+    var js = JSON.stringify(S.health || {}).replace(/</g, '\\u003c');
+    var inject = '<' + 'script id="sageHealthData" type="application/json">' + js + '<' + '/script>';
+    var h = String(S.html || '');
+    var marker = '<script id="sageHealthData" type="application/json"></script>';
+    if (h.indexOf(marker) >= 0) return h.replace(marker, inject);
+    return h.replace('</head>', inject + '</head>');
+  }
+  function renderFrame() {
+    var f = $('#sgframe'), sb = $('#stateBox');
+    if (!f || !S.html) return;
+    if (sb) sb.hidden = true;
+    f.hidden = false;
+    f.srcdoc = buildDoc();
+    var ver = $('#sgVer'); if (ver && S.meta && S.meta.version) ver.textContent = S.meta.version;
+  }
+
+  function load(silent) {
+    if (S.busy) return Promise.resolve();
+    S.busy = true;
+    var btn = $('#btnRefresh');
+    if (btn && !silent) btn.classList.add('spin');
+    if (!S.html) clearFrame('세이지 979장 감시판을 불러오는 중…');
+    setStamp('불러오는 중…');
+    return getJSON('/ceo/sage-100pct').then(function (d) {
+      if (!d || !d.html) throw new Error('자료가 비어 있습니다');
+      S.html = d.html;
+      S.health = d.health || null;
+      S.meta = { version: d.version || 'v6.1', md5: d.md5 || '', bytes: d.bytes || 0, updatedAt: d.updatedAt || '' };
+      S.lastAt = Date.now();
+      gate(false);
+      setStamp('PIN 인증됨 · ' + hms(Date.now()) + ' 갱신');
+      renderFrame();
+    }).catch(function (e) {
+      if (e && e.status === 401 && (S.token || S.pin)) { authFail(); return; }
+      if (e && e.status === 401) { clearFrame('PIN 인증이 필요합니다.'); gate(true, 'PIN이 필요합니다.'); setStamp('PIN 대기'); return; }
+      if (!S.html) {
+        clearFrame('불러오지 못했습니다 — ' + shortErr(e, e && e.status));
+        var sp = $('#stateSpin'), rt = $('#stateRetry'); if (sp) sp.hidden = true; if (rt) rt.hidden = false;
+        setStamp('연결 실패');
+      } else {
+        toast('새로고침 실패 — ' + shortErr(e, e && e.status));
+      }
+    }).then(function () {
+      S.busy = false;
+      if (btn) btn.classList.remove('spin');
+    });
+  }
+
+  function bind() {
+    $('#btnRefresh').addEventListener('click', function () { load(false); });
+    $('#stateRetry').addEventListener('click', function () { load(false); });
+    var form = $('#gateForm'), inp = $('#pinInput');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pin = String((inp && inp.value) || '').trim();
+      if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
+      $('#pinErr').textContent = '확인 중…';
+      $('#pinGo').disabled = true;
+      postJSON('/ceo/session', { pin: pin, site: 'ceo', days: 30 }).then(function (d) {
+        S.pin = pin; S.token = String((d && d.token) || '');
+        if (S.token) sessWrite(S.token, d.until || '');
+        else { try { sessionStorage.setItem(PINKEY, pin); } catch (e) { } }
+        if (inp) inp.value = '';
+        $('#pinGo').disabled = false;
+        gate(false);
+        load(false);
+      }).catch(function (e) {
+        $('#pinGo').disabled = false;
+        gate(true, 'PIN이 맞지 않습니다 (' + shortErr(e, e && e.status) + ')');
+      });
+    });
+  }
+
+  function boot() {
+    bind();
+    var s = sessRead();
+    if (s) {
+      S.token = s.t; S.pin = '';
+      getJSON('/ceo/session?token=' + encodeURIComponent(S.token)).then(function () {
+        gate(false);
+        load(false);
+      }).catch(function () {
+        S.token = '';
+        try { localStorage.removeItem(SESSKEY); } catch (e1) { }
+        try { S.pin = sessionStorage.getItem(PINKEY) || ''; } catch (e2) { S.pin = ''; }
+        if (S.pin) { gate(false); load(false); }
+        else { clearFrame('PIN 인증이 필요합니다.'); gate(true, ''); setStamp('PIN 대기'); }
+      });
+    } else {
+      try { S.pin = sessionStorage.getItem(PINKEY) || ''; } catch (e3) { S.pin = ''; }
+      if (S.pin) { gate(false); load(false); }
+      else { clearFrame('PIN 인증이 필요합니다.'); gate(true, ''); setStamp('PIN 대기'); }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.LLANO_SAGE100 = {
+    refresh: function () { return load(true); },
+    state: function () {
+      return { hasHtml: !!S.html, chars: S.html.length, meta: S.meta, hasHealth: !!S.health,
+               healthStatus: S.health ? S.health.server_status : null, token: !!S.token, pin: !!S.pin, busy: S.busy };
+    }
+  };
+})();
+</script>
+</body>
+</html>
