@@ -254,11 +254,13 @@ button,input{font-family:inherit}
   /* 감시판 HTML 안의 #sageHealthData 자리에 인증된 health JSON 을 그대로 박아 넣습니다(추가 요청 0). */
   function buildDoc() {
     var js = JSON.stringify(S.health || {}).replace(/</g, '\\u003c');
-    var inject = '<' + 'script id="sageHealthData" type="application/json">' + js + '<' + '/script>';
+    var openTag = '<' + 'script id="sageHealthData" type="application/json">';
+    var closeTag = '<' + '/script>';
+    var inject = openTag + js + closeTag;
     var h = String(S.html || '');
-    var marker = '<script id="sageHealthData" type="application/json"></script>';
+    var marker = openTag + closeTag;
     if (h.indexOf(marker) >= 0) return h.replace(marker, inject);
-    return h.replace('</head>', inject + '</head>');
+    return h.replace('<' + '/head>', inject + '<' + '/head>');
   }
   function renderFrame() {
     var f = $('#sgframe'), sb = $('#stateBox');
