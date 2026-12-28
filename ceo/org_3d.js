@@ -976,14 +976,18 @@
     } catch (e){ return null; }
   }
   function aiBannerHTML(){
-    var ver = 'v2.4';
-    try { if (window.SAGE_CORE) ver = window.SAGE_CORE.version_state().ver; } catch (e){}
+    /* 2026-12-28 — 고정 v2.4 대신 실서버 실시간 값(sage-brain-stats.json)을 표시합니다 */
+    var ver = '확인 중';
+    try {
+      var lv = (window.SAGE_CORE && window.SAGE_CORE.live) ? window.SAGE_CORE.live() : null;
+      if (lv && (lv.engine || lv.version)) ver = (lv.engine || lv.version) + (lv.round != null ? ' · ' + lv.round + '회차' : '');
+    } catch (e){}
     return '<div class="og-ai-bn">' +
       '<span class="ab-ic">🧠</span>' +
       '<span class="ab-tx">' +
         '<b>라노 AI 센터 — 자율 딥러닝 &amp; 매출 극대화 행동강령</b>' +
         '<span class="ab-q">“누가 시켜서가 아니라 스스로 배우고, 익혀서, 만들고, 창조해서 실행시켜 돈을 버는 것 — 매출을 올리지 못하면 아무 의미가 없다.”</span>' +
-        '<span class="ab-k">7개 부서 매일 자율 딥러닝 → 세이지 브레인 코어에 축적 → 버전 진화 · <b>SAGE CORE ' + esc(ver) + '</b></span>' +
+        '<span class="ab-k">7개 부서 매일 자율 딥러닝 → 세이지 브레인 코어에 축적 → 버전 진화 · <b>SAGE <span class="og-ai-ver">' + esc(ver) + '</span></b></span>' +
       '</span>' +
       '<button class="ab-go" type="button" data-sagecore="1">🧠 세이지 코어 열기</button>' +
     '</div>';
@@ -1513,6 +1517,16 @@
 
   window.ORG = { mount:mount, onShow:onShow, video:ogVideo, setRevenue:setRevenue, open:open, close:close,
                  openJayeon:openJayeon, data:DEPTS, jayeon:JAYEON, _spins:spins, _greet:GREET };
+
+  /* 2026-12-28 — 세이지 실서버 통계가 새로 들어오면 조직도 배너 버전도 바로 갱신 */
+  window.addEventListener('sage-live-updated', function(){
+    try {
+      var lv = (window.SAGE_CORE && window.SAGE_CORE.live) ? window.SAGE_CORE.live() : null;
+      var txt = (lv && (lv.engine || lv.version)) ? ((lv.engine || lv.version) + (lv.round != null ? ' · ' + lv.round + '회차' : '')) : '확인 중';
+      var els = document.querySelectorAll('.og-ai-ver');
+      for (var i = 0; i < els.length; i++) els[i].textContent = txt;
+    } catch (e) {}
+  }, false);
 
   /* 잠금이 풀리기 전에 미리 만들지 않고, 방이 보일 때 index.html 이 onShow 를 부릅니다.
      혹시 부르지 않아도 스스로 한 번 시도합니다. */

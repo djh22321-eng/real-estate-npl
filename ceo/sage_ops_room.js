@@ -685,11 +685,24 @@
       nd.n = s.n || 0; nd.syn = s.syn || 0; nd.kb = s.kb || '0 B';
     });
 
-    /* 무대 중앙 라벨 */
+    /* 무대 중앙 라벨 — 2026-12-28 실서버 실시간 값(sage-brain-stats.json) 자동 표시 */
+    var lv = DATA.live || {};
     var ver = q('#srVer'), xp = q('#srXp'), syn = q('#srSyn');
-    if (ver) ver.textContent = 'SAGE CORE ' + (vs ? vs.ver : '—');
-    if (xp) xp.textContent = '경험치 ' + (vs ? vs.xp.toLocaleString() : '—') + ' XP' +
-      (vs && vs.next ? ' · ' + vs.pct + '% → ' + vs.next.ver : '');
+    if (ver) {
+      ver.textContent = lv.engine ? ('SAGE 실서버 ' + lv.engine + (lv.round != null ? ' · ' + lv.round + '회차' : ''))
+        : (lv.ready ? ('SAGE 실서버 ' + (lv.version || '')) : 'SAGE 실서버 확인 중…');
+    }
+    if (xp) {
+      if (lv.ready) {
+        var lp = [];
+        if (lv.cards != null) lp.push(lv.cards + '장 정본'); else if (lv.label) lp.push(lv.label);
+        if (lv.cases != null) lp.push('dailyCases ' + lv.cases + '건');
+        if (lv.candidates != null) lp.push('candidates ' + lv.candidates + '건');
+        xp.textContent = lp.length ? lp.join(' · ') : '실서버 통계 기준';
+      } else {
+        xp.textContent = '경험치 ' + (vs ? vs.xp.toLocaleString() : '—') + ' XP';
+      }
+    }
     if (syn) syn.textContent = '시냅스 ' + (st ? st.total.syn.toLocaleString() : '—') +
       ' · 누적 ' + (st ? st.total.n : '—') + '건 ' + (st ? st.total.kb : '');
 
@@ -725,8 +738,8 @@
     var eb = q('#srEvoBar'), el = q('#srEvoL'), er = q('#srEvoR'), eh = q('#srEvoHd');
     if (eb) eb.style.width = (vs ? vs.pct : 0) + '%';
     if (el) el.textContent = '경험치 ' + (vs ? vs.xp.toLocaleString() : '—') + ' XP';
-    if (er) er.textContent = vs && vs.next ? '다음 ' + vs.next.ver + ' 까지 ' + vs.left.toLocaleString() : '최고 단계';
-    if (eh) eh.textContent = vs ? vs.ver : '—';
+    if (er) er.textContent = vs && vs.next ? '다음 단계까지 ' + vs.left.toLocaleString() + ' XP' : '최고 단계';
+    if (eh) eh.textContent = '로컬 기록 기준';
 
     /* ── 부서 게이지 (실제 건수 비율) ── */
     var box = q('#srDepts');
@@ -1681,6 +1694,7 @@
         breath: (function () { var b = breathPhase(clock()); return { bpm: 15, periodMs: BREATH_MS, e: +b.e.toFixed(3), inhale: b.inhale }; })(),
         pipeLit: PIPE.lit.slice(), core: { x: Math.round(CORE.x), y: Math.round(CORE.y), r: Math.round(CORE.r) },
         ver: DATA && DATA.ver ? DATA.ver.ver : null, xp: DATA && DATA.ver ? DATA.ver.xp : null,
+        live: DATA && DATA.live ? DATA.live : null,
         total: DATA && DATA.stats ? DATA.stats.total.n : null,
         feed: (DATA && DATA.records ? DATA.records.length : 0)
       };

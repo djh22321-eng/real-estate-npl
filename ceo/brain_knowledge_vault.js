@@ -201,6 +201,154 @@
   function jwrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function kb(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB'; }
 
+  /* ──────────────────────────────────────────────────────────────
+     2026-12-28 — 🔮 세이지 실서버 실시간 버전·회차 자동 연동
+       회장님 지적: "관제실은 세이지 버전이 아직도 2.4네" · "자동으로 작동이 되지 않네"
+       · 명운사주 공개 통계(sage-brain-stats.json)를 열 때마다 새로 읽어
+         칩(#scChip·#scTopChip)·두뇌 HUD·세이지 상황실 패널에 표시합니다.
+       · 6시간 주기 세이지 딥러닝이 lastAddedHistory 에 "(N회차)"를 추가하면
+         화면을 고치지 않아도 회차·사례 수·후보 수·엔진 버전이 자동으로 바뀝니다.
+       · JSON 에 없는 항목은 지어내지 않고 "—" 또는 "확인 중"으로 둡니다.
+     ────────────────────────────────────────────────────────────── */
+  var SAGE_LIVE_URL = 'https://myeongunsaju.com/sage-brain-stats.json';
+  var SAGE_HEALTH_URL = 'https://llano-api.djh22321.workers.dev/health';
+  var SAGE_LIVE_LSK = 'sage.live.stats.v1';
+  var SAGE_LIVE_TTL = 10 * 60 * 1000;   /* 10분마다 조용히 새로 확인 */
+  var SL = { ready: false, data: null, health: null, at: 0, busy: false, err: '',
+    round: null, engine: '', version: '', cases: null, cards: null, candidates: null, label: '', updated: '' };
+
+  function slNum(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+  function slRoundOf(d) {
+    if (!d) return null;
+    var r = slNum(d.trainingRound); if (r == null) r = slNum(d.round);
+    var h = d.lastAddedHistory;
+    if (h && h.length) {
+      for (var i = h.length - 1; i >= 0; i--) {
+        var m = /\((\d+)\s*회차\)/.exec(String((h[i] && h[i].rulesWhat) || ''));
+        if (m) { var n = parseInt(m[1], 10); if (r == null || n > r) r = n; break; }
+      }
+    }
+    return r;
+  }
+  function slEngineOf(d, hp) {
+    var e = (d && (d.liveWorkerVersion || d.engineVersion || d.workerVersion)) || '';
+    if (!e && hp) {
+      e = hp.sageWorkerVersion || hp.sageVersion || hp.sageCoreVersion ||
+          (hp.sage && (hp.sage.workerVersion || hp.sage.version)) ||
+          (hp.sageEngine && hp.sageEngine.version) || '';
+      if (e === '1.0' || e === 'v1.0') e = '';   /* llano-api 기본 version 표기는 세이지 엔진 버전이 아님 */
+    }
+    e = String(e || '').trim();
+    if (e && !/^v/i.test(e)) e = 'v' + e;
+    return e;
+  }
+  function slValid(d) {
+    return !!d && typeof d === 'object' && typeof d.schema === 'string' && d.schema.indexOf('sage-brain-stats') === 0;
+  }
+  function slApply(d, hp) {
+    SL.ready = true; SL.at = Date.now(); SL.err = '';
+    if (d) SL.data = d;
+    if (hp) SL.health = hp;
+    var dd = SL.data || {};
+    SL.round = slRoundOf(dd);
+    SL.engine = slEngineOf(dd, SL.health);
+    SL.version = String(dd.version || '');
+    SL.cases = slNum(dd.dailyCases);
+    SL.cards = slNum(dd.cardsTotal);
+    SL.candidates = slNum(dd.candidatesCount);
+    SL.label = String(dd.engineCoreLabel || '');
+    SL.updated = String(dd.lastUpdated || '');
+    slPaintAll();
+    try { window.SAGE_LIVE = slLiveState(); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('sage-live-updated')); } catch (e) {}
+    return SL;
+  }
+  function slLiveState() {
+    return { ready: SL.ready, err: SL.err, engine: SL.engine, round: SL.round, version: SL.version,
+      cases: SL.cases, cards: SL.cards, candidates: SL.candidates, label: SL.label, updated: SL.updated, at: SL.at };
+  }
+  function slChipTail() {
+    var p = [];
+    if (SL.round != null) p.push(SL.round + '회차');
+    if (SL.engine) p.push(SL.engine);
+    else if (SL.version) p.push(SL.version);
+    return p.length ? ('· ' + p.join(' · ')) : '';
+  }
+  function slSummary() {
+    var p = [];
+    if (SL.engine) p.push('실서버 엔진 ' + SL.engine);
+    if (SL.label) p.push(SL.label);
+    if (SL.round != null) p.push(SL.round + '회차');
+    if (SL.cases != null) p.push('dailyCases ' + SL.cases + '건');
+    if (SL.candidates != null) p.push('candidates ' + SL.candidates + '건');
+    if (SL.updated) p.push('기준 ' + SL.updated);
+    return p.length ? p.join(' · ') : '세이지 실시간 통계 불러오는 중';
+  }
+  function slSetText(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+  function slPaintAll() {
+    var tail = slChipTail();
+    var cv = document.getElementById('scChipV'), cl = document.getElementById('scChipLb');
+    if (cv) cv.textContent = tail || (SL.ready ? '' : '확인 중…');
+    if (cl) cl.textContent = tail ? '세이지' : '세이지 상황실';
+    var chip = document.getElementById('scChip'); if (chip) chip.title = '세이지 실시간 작동·보안 상황실 — ' + slSummary();
+    var tv = document.getElementById('scTopChipV'); if (tv) tv.textContent = tail || (SL.ready ? '' : '확인 중…');
+    var tc = document.getElementById('scTopChip'); if (tc) tc.title = '세이지 실시간 작동·보안 상황실 열기 — ' + slSummary();
+    var bv = document.getElementById('bhCoreVer'); if (bv) bv.textContent = SL.engine || SL.version || (SL.ready ? '—' : '확인 중…');
+    var engineTxt = SL.engine || (SL.ready ? (SL.version || '—') : '확인 중…');
+    slSetText('scLiveBadgeVer', engineTxt);
+    slSetText('scLiveBadgeNote', SL.label ? SL.label : (SL.engine ? '실서버 엔진' : '세이지 실시간 통계 불러오는 중…'));
+    slSetText('scLiveEngine', SL.engine || (SL.ready ? '—' : '확인 중…'));
+    slSetText('scLiveCards', SL.cards != null ? (SL.cards + '장') : (SL.label ? SL.label : '—'));
+    slSetText('scLiveRound', SL.round != null ? (SL.round + '회차') : '—');
+    slSetText('scLiveCases', SL.cases != null ? (SL.cases + '건') : '—');
+    slSetText('scLiveCand', SL.candidates != null ? (SL.candidates + '건') : '—');
+    slSetText('scLiveStamp', SL.updated ? ('기준 ' + SL.updated + ' · 10분마다 자동 확인') : (SL.err ? '연결 실패 — 잠시 뒤 자동 재시도' : '불러오는 중…'));
+    try { if (window.SAGE_ROOM && OPEN && window.SAGE_ROOM.sync) window.SAGE_ROOM.sync(); } catch (e) {}
+  }
+  function slFetchJSON(url, ms) {
+    var ctrl = null, timer = 0, opts = { credentials: 'omit', mode: 'cors', cache: 'no-store' };
+    try { ctrl = new AbortController(); opts.signal = ctrl.signal; } catch (e) {}
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 6000);
+    return fetch(url, opts).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var ct = r.headers.get('content-type') || '';
+      if (ct && ct.indexOf('json') < 0) throw new Error('not-json');
+      return r.json();
+    }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  function slFetch(force) {
+    if (SL.busy) return Promise.resolve(slLiveState());
+    if (!force && SL.ready && SL.at && (Date.now() - SL.at) < 60 * 1000) return Promise.resolve(slLiveState());
+    SL.busy = true;
+    var p1 = slFetchJSON(SAGE_LIVE_URL + '?t=' + Date.now(), 6000).then(function (d) { if (!slValid(d)) throw new Error('schema'); return d; });
+    var p2 = slFetchJSON(SAGE_HEALTH_URL + '?t=' + Date.now(), 5000).catch(function () { return null; });
+    return Promise.all([p1.catch(function (e) { return { __err: e }; }), p2]).then(function (a) {
+      SL.busy = false;
+      var d = (a[0] && !a[0].__err) ? a[0] : null;
+      if (d) {
+        try { localStorage.setItem(SAGE_LIVE_LSK, JSON.stringify({ at: Date.now(), data: d })); } catch (e) {}
+        slApply(d, a[1]);
+      } else {
+        SL.err = '연결 실패';
+        slPaintAll();
+      }
+      return slLiveState();
+    });
+  }
+  function slBoot() {
+    try {
+      var cached = jread(SAGE_LIVE_LSK, null);
+      if (cached && cached.data && slValid(cached.data)) slApply(cached.data, null);
+    } catch (e) {}
+    slPaintAll();
+    slFetch(true);
+    setInterval(function () { if (!document.hidden) slFetch(false); }, SAGE_LIVE_TTL);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && (!SL.at || Date.now() - SL.at > 60000)) slFetch(true);
+    }, false);
+  }
+
   var REC = [];            /* 코어 기록 (모든 부서) */
   function recLoad() {
     var a = jread(LS.rec, null);
@@ -567,7 +715,8 @@
   function feed() {
     return {
       depts: DEPTS, stats: stats(), ver: verState(), integ: INTEG,
-      srv: SRV, seal: sealState(), snaps: SNAP.list(), records: REC
+      srv: SRV, seal: sealState(), snaps: SNAP.list(), records: REC,
+      live: slLiveState()
     };
   }
   function pokeDept(id) {
@@ -689,15 +838,30 @@
       '<span><b>세이지 실시간 작동 · 보안 상황실</b><i>미래 라노타워 데이터센터 · 7개 부서 딥러닝 지식 저장소 — ' + esc(todayKST()) + ' 기준</i></span>' +
       '<span class="sc-live">LIVE</span><button class="sc-x" type="button" aria-label="닫기">✕</button></div>';
 
+    /* 2026-12-28 — 버전 뱃지는 실서버 실시간 값(엔진·정본·회차)을 표시합니다. 내 기기 기록 경험치는 별도 게이지로만 보여 줍니다. */
+    var lvEngine = SL.engine || (SL.ready ? (SL.version || '—') : '확인 중…');
+    var lvBadgeNote = SL.label ? esc(SL.label) : (SL.engine ? '실서버 엔진' : '세이지 실시간 통계 불러오는 중…');
     hh += '<div class="sc-ver"><div class="sc-verbox">' +
-      '<div><span class="sc-badge"><img class="sc-badge-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true">SAGE CORE ' + esc(vs.ver) + '<small>딥러닝 진화 게이지 · ' + esc(vs.note) + '</small></span></div>' +
+      '<div><span class="sc-badge"><img class="sc-badge-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true">SAGE 실서버 <b id="scLiveBadgeVer">' + esc(lvEngine) + '</b><small id="scLiveBadgeNote">' + lvBadgeNote + '</small></span></div>' +
       '<div class="sc-xp"><div class="bar"><i style="width:' + vs.pct + '%"></i></div>' +
-        '<div class="lb"><span>경험치 ' + vs.xp.toLocaleString() + ' XP</span><span>' +
-        (vs.next ? ('다음 ' + vs.next.ver + ' 까지 ' + vs.left.toLocaleString() + ' XP · ' + vs.pct + '%') : '최고 단계') +
+        '<div class="lb"><span>내 기기 브레인 기록 ' + vs.xp.toLocaleString() + ' XP</span><span>' +
+        (vs.next ? ('다음 단계까지 ' + vs.left.toLocaleString() + ' XP · ' + vs.pct + '%') : '최고 단계') +
         '</span></div></div>' +
-      '<button class="sc-btn gold" type="button" data-sc="evolve">⚡ 버전업 진화 모션 실행</button>' +
+      '<button class="sc-btn gold" type="button" data-sc="evolve">⚡ 진화 모션 실행</button>' +
       '</div>' +
       '<div class="sc-ring"><i></i><i></i><i></i></div>' +
+      '</div>';
+
+    /* 🔮 2026-12-28 — 세이지 실서버 엔진 · 실시간 훈련 현황 (myeongunsaju.com/sage-brain-stats.json 자동 연동) */
+    h += '<div class="sc-sec"><h4>🔮 세이지 실서버 엔진 · 실시간 훈련 현황<span class="n" id="scLiveStamp">' +
+      (SL.updated ? ('기준 ' + esc(SL.updated) + ' · 10분마다 자동 확인') : (SL.err ? '연결 실패 — 잠시 뒤 자동 재시도' : '불러오는 중…')) + '</span></h4>' +
+      '<div class="sc-kpi">' +
+      '<div class="sc-k"><i>실서버 엔진</i><b id="scLiveEngine">' + esc(SL.engine || (SL.ready ? '—' : '확인 중…')) + '</b><small>SAGE_V3_CORE 실전 통변 규칙 5종 반영</small></div>' +
+      '<div class="sc-k"><i>지식 정본</i><b id="scLiveCards">' + (SL.cards != null ? esc(SL.cards + '장') : (SL.label ? esc(SL.label) : '—')) + '</b><small>cards_db.json 정본 지식카드</small></div>' +
+      '<div class="sc-k"><i>훈련 회차</i><b id="scLiveRound">' + (SL.round != null ? esc(SL.round + '회차') : '—') + '</b><small>dailyCases <span id="scLiveCases">' + (SL.cases != null ? esc(SL.cases + '건') : '—') + '</span></small></div>' +
+      '<div class="sc-k"><i>candidates/ 후보</i><b id="scLiveCand">' + (SL.candidates != null ? esc(SL.candidates + '건') : '—') + '</b><small>익명 통변 후보 규칙 대기</small></div>' +
+      '</div>' +
+      '<div class="sc-list" style="padding:0 12px 12px"><div class="sc-li"><span class="dt">LIVE</span><span>이 값은 <b>myeongunsaju.com/sage-brain-stats.json</b>을 열 때마다 새로 읽습니다 — 6시간 주기 세이지 딥러닝이 회차·사례·후보를 늘리면 화면을 고치지 않아도 자동으로 반영됩니다.</span></div></div>' +
       '</div>';
 
     /* 보안 · 불멸 백업 */
@@ -914,12 +1078,12 @@
       if (OPEN && ROOM_HOST && window.SAGE_ROOM) { window.SAGE_ROOM.mount(ROOM_HOST, { feed: feed, poke: pokeDept }); window.SAGE_ROOM.resume(); }
     }, 400);
     paint();
+    try { slFetch(true); } catch (e) {}
     verify().then(function () { if (OPEN) paint(); });
     probe().then(function () { if (OPEN) paint(); });
     sealNow('open').then(function () { if (OPEN) paint(); });
     syncAttach(); syncBurst(14);
-    var v = verState();
-    try { console.log('[SAGE] core ' + v.ver + ' · ' + stats().total.n + '건 · ' + stats().total.kb); } catch (e) {}
+    try { console.log('[SAGE] ' + (SL.engine || 'live 확인 중') + (SL.round != null ? ' · ' + SL.round + '회차' : '') + ' · 내 기기 기록 ' + stats().total.n + '건 · ' + stats().total.kb); } catch (e) {}
   }
   function close() {
     OPEN = false;
@@ -956,7 +1120,7 @@
       chip.id = 'scChip';
       chip.className = 'sc-chip';
       chip.type = 'button';
-      chip.innerHTML = '<img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"> 세이지 상황실 <b id="scChipV">v2.4</b>';
+      chip.innerHTML = '<img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true"> <span id="scChipLb">세이지 상황실</span> <b id="scChipV">확인 중…</b>';
       chip.addEventListener('click', open, false);
       document.body.appendChild(chip);
     }
@@ -985,15 +1149,10 @@
     }, false);
   }
   function chipPaint() {
-    var el = document.getElementById('scChipV');
-    var v = 'v2.4';
-    try { v = verState().ver; } catch (e) {}
-    if (el) el.textContent = v;
-    var tv = document.getElementById('scTopChipV');
-    if (tv) tv.textContent = v;
+    /* 2026-12-28 — 버전 표기는 전부 실서버 통계(sage-brain-stats.json)에서 옵니다. 예전 고정 v2.4 를 쓰지 않습니다. */
+    slPaintAll();
     /* 두뇌 HUD 저장량 줄 — 7개 부서 누적을 한 줄로 */
-    var t = document.getElementById('bhCoreVer'), s2 = document.getElementById('bhCoreSum');
-    if (t) t.textContent = v;
+    var s2 = document.getElementById('bhCoreSum');
     if (s2) {
       try {
         var st = stats();
@@ -1025,6 +1184,8 @@
     wire();
     setTimeout(wire, 1800);
     setTimeout(wire, 5000);
+    /* 2026-12-28 — 세이지 실서버 실시간 통계(버전·회차·사례·후보) 불러오기 + 10분 주기 자동 갱신 */
+    slBoot();
     /* 앱·포털에서 ?brain=1 로 들어오면 PIN 통과 뒤 코어를 바로 엽니다 */
     try {
       if (/[?&]brain=1/.test(location.search)) {
@@ -1052,6 +1213,7 @@
     },
     evolve: function () { evolve(); },
     stats: stats, version_state: verState,
+    live: slLiveState, live_refresh: function () { return slFetch(true); },
     integrity: function () { return verify(); },
     seal: function () { return sealNow('api'); },
     probe: probe,
