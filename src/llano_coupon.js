@@ -23,14 +23,14 @@
 
   /* 서버가 닿지 않을 때 쓰는 최소 정보(코드 목록은 여기 있고, 사용 여부는 서버가 최종 판단) */
   var META = {
-    'LLANO-VIP-FREE': { label: '라노 권리분석 리포트 1건 무료 이용권', listPrice: 5900, site: 'llano' }
+    'LLANO-VIP-FREE': { label: '라노 권리분석 리포트 1건 이용권', listPrice: 5900, site: 'llano' }
   };
   /* 1회용 고유 일련번호 — 관제실에서 발급할 때마다 새로 나오는 번호 (LN-XXXX-XXXX) */
   var SERIAL_RE = /^(LN|SJ)-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
   function isSerial(v) { return SERIAL_RE.test(norm(v || '')); }
   function labelOf(code) {
     var m = META[code];
-    return (m && m.label) || '라노 권리분석 리포트 1건 무료 이용권';
+    return (m && m.label) || '라노 권리분석 리포트 1건 이용권';
   }
 
   var CP = { code: '', label: '', kind: '', used: false, addr: '', graceUntil: 0, at: 0, count: 0, site: 'llano', perm: 'single', until: '' };
@@ -240,7 +240,7 @@
     } else if (CP.used) {
       txt = '<b>쿠폰 사용 완료</b> · ' + (CP.addr ? esc(CP.addr) : '오늘 조회한 물건') + '은(는) 오늘까지 다시 보실 수 있습니다. 다른 물건은 정회원·1건 이용권으로 열립니다.';
     } else {
-      txt = '<b>🎁 VIP 무료권이 적용되었습니다</b> — ' + (CP.label || labelOf(CP.code)) + (listPrice ? ' (' + listPrice + ' 상당)' : '') +
+      txt = '<b>🎁 VIP 이용권이 적용되었습니다</b> — ' + (CP.label || labelOf(CP.code)) + (listPrice ? ' (' + listPrice + ' 상당)' : '') +
         '<span class="lc-code">' + esc(CP.code) + '</span>' + (serial ? '<span style="margin-left:6px;font-size:11px;font-weight:900;color:#FDE68A">1회용</span>' : '');
     }
     var unlim = isUnlimited();
@@ -306,7 +306,7 @@
       '<div class="lc-modal" role="dialog" aria-modal="true" aria-label="쿠폰 코드 입력">' +
       '<div class="lc-h">🎁 쿠폰 코드 입력</div>' +
       '<div class="lc-b2">' +
-      '<div>받으신 쿠폰의 <b>일련번호</b>를 넣으면 <b>권리분석 리포트 1건이 무료</b>로 열립니다.<br>' +
+      '<div>받으신 쿠폰의 <b>일련번호</b>를 넣으면 <b>권리분석 리포트 1건</b>이 열립니다.<br>' +
       '카톡·문자로 받은 쿠폰 이미지의 QR을 스캔해도 같은 곳으로 옵니다.</div>' +
       '<input type="text" id="lc-code" autocomplete="off" spellcheck="false" placeholder="LN-XXXX-XXXX" maxlength="24">' +
       '<div class="lc-err" id="lc-err"></div>' +
@@ -364,7 +364,7 @@
           try { document.dispatchEvent(new CustomEvent('llano:coupon', { detail: { code: CP.code, used: false } })); } catch (e) { /* 무시 */ }
           toast(isUnlimited()
             ? ('👑 VIP 기간권이 적용되었습니다 · ' + String(CP.until).replace(/-/g, '.') + '까지 무제한으로 열립니다')
-            : '🎁 VIP 무료권이 적용되었습니다 · 주소를 조회하면 권리분석 리포트 1건이 열립니다');
+            : '🎁 VIP 이용권이 적용되었습니다 · 주소를 조회하면 권리분석 리포트 1건이 열립니다');
           return true;
         }
         if (d && d.valid === false && d.error === 'BAD_CODE') { toast('쿠폰 코드를 확인해 주세요.'); return false; }
@@ -389,7 +389,7 @@
         try { if (global.LLANO_AUTH && global.LLANO_AUTH.render) global.LLANO_AUTH.render(); } catch (e) { /* 무시 */ }
         try { if (global.LLANO_AUTH && global.LLANO_AUTH.clipReports) global.LLANO_AUTH.clipReports(); } catch (e) { /* 무시 */ }
         try { document.dispatchEvent(new CustomEvent('llano:coupon', { detail: { code: CP.code, used: false } })); } catch (e) { /* 무시 */ }
-        toast('🎁 VIP 무료권이 적용되었습니다 · 주소를 조회하면 권리분석 리포트 1건이 열립니다');
+        toast('🎁 VIP 이용권이 적용되었습니다 · 주소를 조회하면 권리분석 리포트 1건이 열립니다');
         return true;
       })
       .catch(function () {
@@ -414,7 +414,7 @@
       if (active()) continue;                       // 쿠폰을 쓰는 중·다 쓴 뒤에는 이 줄을 넣지 않습니다
       var line = document.createElement('div');
       line.className = 'lc-veil-line';
-      line.innerHTML = '🎁 <b>무료 쿠폰</b>이 있으신가요? 코드를 넣으면 이 리포트가 무료로 열립니다.' +
+      line.innerHTML = '🎁 <b>이용권 코드</b>가 있으신가요? 코드를 넣으면 이 리포트가 열립니다.' +
         '<button type="button">쿠폰 코드 입력</button>';
       var b = line.querySelector('button');
       if (b) b.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); openModal(); };

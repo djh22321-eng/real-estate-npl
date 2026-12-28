@@ -15784,7 +15784,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (cs && !p && !cs.value) cs.value = (PF.region === 'all' ? '' : PF.region + ' ') + (PF.type === 'all' ? '' : PF.type);
     var apply = document.getElementById('apply');
     if (window.S7GO) window.S7GO('apply');
-    if (apply) apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* 2026-12-28 — 다른 섹터(추천물건 보드 등)에서 「의뢰하기」를 누르면 #apply 가 숨은 패널에 있어 화면 이동이 안 되던 결함 수정: 해시 라우터로 s7 접수 패널을 연 뒤 그 위치로 이동합니다. */
+    if (apply && apply.offsetParent === null) {
+      try { if ((location.hash || '') !== '#apply') location.hash = 'apply'; } catch (e0) {}
+    } else if (apply) {
+      apply.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     setTimeout(function () {
       var n = document.getElementById('f-name');
       if (n) try { n.focus({ preventScroll: true }); } catch (e) {}
