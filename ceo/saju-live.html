@@ -528,7 +528,7 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
         <div class="oai-note" id="oaiDaysNote">기록이 쌓이면 막대가 차오릅니다.</div>
       </div>
     </div>
-    <div class="oai-note">집계 원천: <b>SG_GUARD</b> 실측 단가(1,400원/$ · gpt-4o-mini 입력 0.21원/1k·출력 0.84원/1k · gpt-5.5 1.75원/1k·14원/1k · ElevenLabs 0.386원/자 · OpenAI TTS 0.064원/자) × 서버가 기록한 실제 호출 <b>sg:day</b>. gpt-realtime(실시간 음성)과 이미지 생성은 분당·장당 단가가 변동해 <b>건수만</b> 셉니다(추정 금액을 지어내지 않음).</div>
+    <div class="oai-note">집계 원천: <b>SG_GUARD</b> 실측 단가(1,400원/$ · gpt-4o-mini 입력 0.21원/1k·출력 0.84원/1k · gpt-5.5 7원/1k·42원/1k · ElevenLabs 0.386원/자 · OpenAI TTS 0.064원/자) × 서버가 기록한 실제 호출 <b>sg:day</b>. gpt-realtime(실시간 음성)과 이미지 생성은 분당·장당 단가가 변동해 <b>건수만</b> 셉니다(추정 금액을 지어내지 않음).</div>
   </section>
 
   <!-- ══════════ 국가·서비스별 실시간 현황 ══════════ -->
@@ -1104,27 +1104,31 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
     { n: '01', cat: 'realtime', title: '실시간 음성 상담 대화', badge: 'gpt-realtime', bcls: 'c-hot', hot: '가장 비용 큼',
       desc: '명운사주 · 라노 실시간 음성 — 통화가 길어질수록 빠르게 누적', tag: 'PIN·유료 전용', fill: 'warm' },
     { n: '02', cat: 'report', title: 'A4 정밀 사주 리포트', badge: 'gpt-5.5', bcls: 'c-oai',
-      desc: '명운사주 심층 PDF AI 작성 — 최대 11,000토큰 · 1편 85~105원', tag: '유료 전용 · 20% 가드' },
+      desc: '명운사주 심층 PDF AI 작성 — 최대 11,000토큰', tag: '유료 전용 · 20% 가드' },
     { n: '03', cat: 'img', title: 'OpenAI 이미지 생성', badge: '/ai/gen-image', bcls: 'c-blue',
       desc: '라노 앱 이미지 생성 — 계정 이미지 모델 사용', tag: '유료 전용' },
     { n: '04', cat: 'tts', title: '음성 읽어주기 (TTS)', badge: 'ElevenLabs · OpenAI TTS', bcls: 'c-gold',
       desc: '상담사 목소리 출력 · 1회 최대 300자 제한(문장 경계 컷)', tag: 'PIN·유료 전용' },
     { n: '05', cat: 'chat', title: '일반 글 상담', badge: 'gpt-4o-mini', bcls: 'c-oai',
-      desc: '250~400자 간결 답변 · 최대 420토큰 · 1회 약 3.5원', tag: '유료 전용 · 20% 가드' },
+      desc: '250~400자 간결 답변 · 최대 420토큰', tag: '유료 전용 · 20% 가드' },
     { n: '06', cat: 'wai', title: '0원 체험 채팅', badge: 'Cloudflare Workers AI 8B', bcls: 'c-gray', zero: true,
       desc: '비결제 체험 대화 — OpenAI 호출 0원', tag: '비결제 체험 전용', tagOk: true },
     { n: '07', cat: 'engine', title: '만세력 · 오늘의 운세 · 영상 · 검색 등', badge: '자체 엔진', bcls: 'c-gray', zero: true, engine: true,
       desc: '자체 엔진 / 브라우저 처리 · OpenAI 호출 없음', tag: '비용 없음', tagOk: true }
   ];
-  function oaiRowData(r, t) {
+  function oaiRowData(r, t, g) {
+    /* 2026-12-28 — 단가·추정 라벨은 서버 guard(현재 SG_GUARD 공식 단가 기준)에서 실시간으로 읽습니다 */
+    var repMin = num(g && g.reportMin), repMax = num(g && g.reportMax), chatEst = num(g && g.chatPerCallEst);
+    var repLbl = (repMin && repMax) ? ('1편 ' + Math.round(repMin) + '~' + Math.round(repMax) + '원') : '단가 불러오는 중';
+    var chatLbl = chatEst ? ('1회 약 ' + chatEst + '원') : '단가 불러오는 중';
     if (r.cat === 'realtime') return { vol: num(t.realtime.n), volTxt: '세션 <b>' + num(t.realtime.n) + '</b>건', krw: null, unit: '분당 수십~백원대 · 분당 과금(단가 미고정)', est: num(t.realtime.n) * 100 };
-    if (r.cat === 'report') return { vol: num(t.report.n), volTxt: '리포트 <b>' + num(t.report.n) + '</b>편', krw: num(t.report.krw), unit: '1편 85~105원', est: num(t.report.krw) || num(t.report.n) * 95 };
+    if (r.cat === 'report') return { vol: num(t.report.n), volTxt: '리포트 <b>' + num(t.report.n) + '</b>편', krw: num(t.report.krw), unit: repLbl, est: num(t.report.krw) || num(t.report.n) * ((repMin + repMax) / 2 || 0) };
     if (r.cat === 'img') return { vol: num(t.img.n), volTxt: '생성 <b>' + num(t.img.n) + '</b>장', krw: null, unit: '장당 수십 원대 · 건수만 집계', est: num(t.img.n) * 30 };
     if (r.cat === 'tts') {
       var n = num(t.ttsEl.n) + num(t.ttsOai.n), ch = num(t.ttsEl.chars) + num(t.ttsOai.chars), krw = num(t.ttsEl.krw) + num(t.ttsOai.krw);
       return { vol: n, volTxt: '호출 <b>' + n + '</b>회 · ' + numFmt(ch) + '자', krw: krw, unit: 'ElevenLabs 0.386원/자 · OpenAI 0.064원/자', est: krw };
     }
-    if (r.cat === 'chat') return { vol: num(t.chat.n), volTxt: '상담 <b>' + num(t.chat.n) + '</b>회', krw: num(t.chat.krw), unit: '1회 약 3.5원', est: num(t.chat.krw) };
+    if (r.cat === 'chat') return { vol: num(t.chat.n), volTxt: '상담 <b>' + num(t.chat.n) + '</b>회', krw: num(t.chat.krw), unit: chatLbl, est: num(t.chat.krw) };
     if (r.cat === 'wai') return { vol: num(t.wai.n), volTxt: '체험 <b>' + num(t.wai.n) + '</b>회', krw: 0, unit: 'Workers AI 0원', est: 0 };
     return { vol: num(S.data.live.pv), volTxt: '방문 <b>' + num(S.data.live.pv) + '</b>회', krw: 0, unit: 'OpenAI 호출 없음', est: 0 };
   }
@@ -1159,7 +1163,7 @@ select.tbtn{appearance:none;padding-right:22px;background-image:linear-gradient(
     }
     $('#oaiPv').textContent = pv + '회 방문';
     /* 항목별 7줄 */
-    var rowData = OAI_ROWS.map(function (r) { return oaiRowData(r, t); });
+    var rowData = OAI_ROWS.map(function (r) { return oaiRowData(r, t, g); });
     var maxEst = 1; rowData.forEach(function (x) { if (!x.zero && num(x.est) > maxEst) maxEst = num(x.est); });
     var maxVol = 1; rowData.forEach(function (x) { if (num(x.vol) > maxVol) maxVol = num(x.vol); });
     var box = $('#oaiRows');
