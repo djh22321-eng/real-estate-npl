@@ -980,7 +980,9 @@
     var ver = '확인 중';
     try {
       var lv = (window.SAGE_CORE && window.SAGE_CORE.live) ? window.SAGE_CORE.live() : null;
-      if (lv && (lv.engine || lv.version)) ver = (lv.engine || lv.version) + (lv.round != null ? ' · ' + lv.round + '회차' : '');
+      if (lv && (lv.engine || lv.workerVer || lv.version)) {
+        ver = (lv.engine ? '엔진 ' + lv.engine + ' 반영' : (lv.version || '')) + (lv.workerVer ? ' · 라이브 워커 ' + lv.workerVer : '') + (lv.round != null ? ' · ' + lv.round + '회차' : '');
+      }
     } catch (e){}
     return '<div class="og-ai-bn">' +
       '<span class="ab-ic">🧠</span>' +
@@ -1522,7 +1524,9 @@
   window.addEventListener('sage-live-updated', function(){
     try {
       var lv = (window.SAGE_CORE && window.SAGE_CORE.live) ? window.SAGE_CORE.live() : null;
-      var txt = (lv && (lv.engine || lv.version)) ? ((lv.engine || lv.version) + (lv.round != null ? ' · ' + lv.round + '회차' : '')) : '확인 중';
+      var txt = (lv && (lv.engine || lv.workerVer || lv.version))
+        ? ((lv.engine ? '엔진 ' + lv.engine + ' 반영' : (lv.version || '')) + (lv.workerVer ? ' · 라이브 워커 ' + lv.workerVer : '') + (lv.round != null ? ' · ' + lv.round + '회차' : ''))
+        : '확인 중';
       var els = document.querySelectorAll('.og-ai-ver');
       for (var i = 0; i < els.length; i++) els[i].textContent = txt;
     } catch (e) {}

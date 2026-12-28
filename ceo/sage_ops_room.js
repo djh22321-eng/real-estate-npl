@@ -689,7 +689,7 @@
     var lv = DATA.live || {};
     var ver = q('#srVer'), xp = q('#srXp'), syn = q('#srSyn');
     if (ver) {
-      ver.textContent = lv.engine ? ('SAGE 실서버 ' + lv.engine + (lv.round != null ? ' · ' + lv.round + '회차' : ''))
+      ver.textContent = lv.engine ? ('SAGE 실서버 엔진 ' + lv.engine + (lv.workerVer ? ' · 워커 ' + lv.workerVer : '') + (lv.round != null ? ' · ' + lv.round + '회차' : ''))
         : (lv.ready ? ('SAGE 실서버 ' + (lv.version || '')) : 'SAGE 실서버 확인 중…');
     }
     if (xp) {

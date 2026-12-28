@@ -215,7 +215,7 @@
   var SAGE_LIVE_LSK = 'sage.live.stats.v1';
   var SAGE_LIVE_TTL = 10 * 60 * 1000;   /* 10분마다 조용히 새로 확인 */
   var SL = { ready: false, data: null, health: null, at: 0, busy: false, err: '',
-    round: null, engine: '', version: '', cases: null, cards: null, candidates: null, label: '', updated: '' };
+    round: null, engine: '', worker: '', version: '', cases: null, cards: null, candidates: null, label: '', updated: '' };
 
   function slNum(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
   function slRoundOf(d) {
@@ -230,16 +230,26 @@
     }
     return r;
   }
-  function slEngineOf(d, hp) {
-    var e = (d && (d.liveWorkerVersion || d.engineVersion || d.workerVersion)) || '';
+  /* 2026-12-28(정정) — '규칙 엔진 버전'과 '라이브 워커 배포 번호'를 섞지 않습니다.
+     · sageRuleVersion   = 세이지 실전 통변 규칙(SAGE_V3_CORE)을 마지막으로 반영한 배포 (예: v711)
+     · liveWorkerVersion = Cloudflare Worker(llano-api)의 현재 라이브 배포 번호 (예: v732) */
+  function slNormVer(v) {
+    v = String(v || '').trim();
+    if (v && !/^v/i.test(v)) v = 'v' + v;
+    return v;
+  }
+  function slRuleVerOf(d) {
+    d = d || {};
+    return slNormVer(d.sageRuleVersion || d.engineRuleVersion || d.ruleVersion || '');
+  }
+  function slWorkerVerOf(d, hp) {
+    d = d || {};
+    var e = slNormVer(d.liveWorkerVersion || d.workerDeployVersion || '');
     if (!e && hp) {
-      e = hp.sageWorkerVersion || hp.sageVersion || hp.sageCoreVersion ||
-          (hp.sage && (hp.sage.workerVersion || hp.sage.version)) ||
-          (hp.sageEngine && hp.sageEngine.version) || '';
-      if (e === '1.0' || e === 'v1.0') e = '';   /* llano-api 기본 version 표기는 세이지 엔진 버전이 아님 */
+      e = slNormVer(hp.sageWorkerVersion || hp.workerVersion || hp.liveWorkerVersion ||
+          (hp.sage && (hp.sage.workerVersion || hp.sage.liveWorkerVersion)) || '');
+      if (e === 'v1.0' || e === 'v1') e = '';   /* llano-api 기본 version 표기는 배포 번호가 아님 */
     }
-    e = String(e || '').trim();
-    if (e && !/^v/i.test(e)) e = 'v' + e;
     return e;
   }
   function slValid(d) {
@@ -251,7 +261,8 @@
     if (hp) SL.health = hp;
     var dd = SL.data || {};
     SL.round = slRoundOf(dd);
-    SL.engine = slEngineOf(dd, SL.health);
+    SL.engine = slRuleVerOf(dd);
+    SL.worker = slWorkerVerOf(dd, SL.health);
     SL.version = String(dd.version || '');
     SL.cases = slNum(dd.dailyCases);
     SL.cards = slNum(dd.cardsTotal);
@@ -264,20 +275,22 @@
     return SL;
   }
   function slLiveState() {
-    return { ready: SL.ready, err: SL.err, engine: SL.engine, round: SL.round, version: SL.version,
-      cases: SL.cases, cards: SL.cards, candidates: SL.candidates, label: SL.label, updated: SL.updated, at: SL.at };
+    return { ready: SL.ready, err: SL.err, engine: SL.engine, ruleVer: SL.engine, workerVer: SL.worker,
+      round: SL.round, version: SL.version, cases: SL.cases, cards: SL.cards, candidates: SL.candidates,
+      label: SL.label, updated: SL.updated, at: SL.at };
   }
   function slChipTail() {
     var p = [];
     if (SL.round != null) p.push(SL.round + '회차');
-    if (SL.engine) p.push(SL.engine);
-    else if (SL.version) p.push(SL.version);
+    if (SL.engine) p.push('엔진 ' + SL.engine);
+    if (SL.worker) p.push('워커 ' + SL.worker);
+    if (!SL.engine && !SL.worker && SL.version) p.push(SL.version);
     return p.length ? ('· ' + p.join(' · ')) : '';
   }
   function slSummary() {
     var p = [];
-    if (SL.engine) p.push('실서버 엔진 ' + SL.engine);
-    if (SL.label) p.push(SL.label);
+    if (SL.engine) p.push('엔진 ' + SL.engine + ' 반영');
+    if (SL.worker) p.push('라이브 워커 ' + SL.worker);
     if (SL.round != null) p.push(SL.round + '회차');
     if (SL.cases != null) p.push('dailyCases ' + SL.cases + '건');
     if (SL.candidates != null) p.push('candidates ' + SL.candidates + '건');
@@ -293,11 +306,14 @@
     var chip = document.getElementById('scChip'); if (chip) chip.title = '세이지 실시간 작동·보안 상황실 — ' + slSummary();
     var tv = document.getElementById('scTopChipV'); if (tv) tv.textContent = tail || (SL.ready ? '' : '확인 중…');
     var tc = document.getElementById('scTopChip'); if (tc) tc.title = '세이지 실시간 작동·보안 상황실 열기 — ' + slSummary();
-    var bv = document.getElementById('bhCoreVer'); if (bv) bv.textContent = SL.engine || SL.version || (SL.ready ? '—' : '확인 중…');
-    var engineTxt = SL.engine || (SL.ready ? (SL.version || '—') : '확인 중…');
+    var bv = document.getElementById('bhCoreVer');
+    if (bv) bv.textContent = SL.engine ? ('엔진 ' + SL.engine + (SL.worker ? ' · 워커 ' + SL.worker : '')) : (SL.version || (SL.ready ? '—' : '확인 중…'));
+    var engineTxt = SL.engine ? ('엔진 ' + SL.engine) : (SL.ready ? (SL.version || '—') : '확인 중…');
     slSetText('scLiveBadgeVer', engineTxt);
-    slSetText('scLiveBadgeNote', SL.label ? SL.label : (SL.engine ? '실서버 엔진' : '세이지 실시간 통계 불러오는 중…'));
+    slSetText('scLiveBadgeNote', slBadgeNote());
+    slSetText('scRulesStamp', rulesStamp());
     slSetText('scLiveEngine', SL.engine || (SL.ready ? '—' : '확인 중…'));
+    slSetText('scLiveWorker', SL.worker || (SL.ready ? '—' : '확인 중…'));
     slSetText('scLiveCards', SL.cards != null ? (SL.cards + '장') : (SL.label ? SL.label : '—'));
     slSetText('scLiveRound', SL.round != null ? (SL.round + '회차') : '—');
     slSetText('scLiveCases', SL.cases != null ? (SL.cases + '건') : '—');
@@ -347,6 +363,121 @@
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && (!SL.at || Date.now() - SL.at > 60000)) slFetch(true);
     }, false);
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     2026-12-28 — 📖 통변 규칙 4줄 요약 (PIN 인증 세이지 두뇌 안에서만 표시)
+       · 데이터: ./sage-rules-summary.json (관제실 전용 · 익명 · 공개 사이트 미배포)
+       · 분야별 칩(연애·속궁합·부모·자식·재물·직업·건강·운세 흐름) + 변동·기각 이력
+       · 카드 한 장은 딱 4줄: 무엇을 보나 / 어떻게 판정하나 / 현재 실측 상태 / 변동·발전 메모
+     ────────────────────────────────────────────────────────────── */
+  var RULES_URL = './sage-rules-summary.json';
+  var RULES = { data: null, err: '', loading: false, cur: 'love', at: 0 };
+  var PANEL_TAB = 'room';
+
+  function slBadgeNote() {
+    if (!SL.ready) return '세이지 실시간 통계 불러오는 중…';
+    var p = [];
+    if (SL.worker) p.push('라이브 워커 ' + SL.worker);
+    p.push('SAGE_V3_CORE 실전 통변 규칙 5종 반영');
+    if (SL.cards != null) p.push(SL.cards + '장 정본');
+    if (SL.round != null) p.push(SL.round + '회차');
+    if (SL.cases != null) p.push('dailyCases ' + SL.cases + '건');
+    if (SL.candidates != null) p.push('candidates 대기 ' + SL.candidates + '건');
+    return p.join(' · ');
+  }
+  function rulesStamp() {
+    var p = [];
+    if (SL.engine) p.push('엔진 ' + SL.engine + ' 반영');
+    if (SL.worker) p.push('라이브 워커 ' + SL.worker);
+    if (SL.round != null) p.push(SL.round + '회차');
+    if (SL.cards != null) p.push(SL.cards + '장 정본');
+    if (SL.cases != null) p.push('dailyCases ' + SL.cases + '건');
+    if (SL.candidates != null) p.push('candidates 대기 ' + SL.candidates + '건');
+    if (SL.updated) p.push('기준 ' + SL.updated);
+    return p.length ? p.join(' · ') : '실시간 통계 불러오는 중…';
+  }
+  function rulesLoad(cb) {
+    if (RULES.loading) return;
+    RULES.loading = true;
+    fetch(RULES_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        RULES.loading = false; RULES.at = Date.now(); RULES.err = '';
+        if (d && d.domains && d.domains.length) RULES.data = d; else RULES.err = '규칙 요약 형식이 올바르지 않습니다';
+        if (PANEL_TAB === 'rules' && OPEN) paint();
+        if (cb) cb();
+      })
+      .catch(function () {
+        RULES.loading = false; RULES.err = '규칙 요약을 불러오지 못했습니다 — 잠시 뒤 다시 열어 주세요';
+        if (PANEL_TAB === 'rules' && OPEN) paint();
+      });
+  }
+  function rulesHtml() {
+    if (!RULES.data) {
+      return '<div class="sc-rules"><div class="sc-rules-hd"><b>📖 통변 규칙 4줄 요약</b><span id="scRulesStamp">' + esc(rulesStamp()) + '</span></div>' +
+        '<div class="sc-rcard"><div class="sc-rrow"><span class="k">안내</span><span class="v">' + esc(RULES.err || '규칙 요약을 불러오는 중…') + '</span></div></div></div>';
+    }
+    var D = RULES.data, doms = D.domains || [], i;
+    var cur = RULES.cur, ok = false;
+    for (i = 0; i < doms.length; i++) if (doms[i].id === cur) ok = true;
+    if (!ok && cur !== 'changes') cur = RULES.cur = (doms[0] ? doms[0].id : 'changes');
+
+    var html = '<div class="sc-rules"><div class="sc-rules-hd"><b>📖 통변 규칙 4줄 요약</b><span id="scRulesStamp">' + esc(rulesStamp()) + '</span></div>' +
+      '<div class="sc-rchips" role="tablist" aria-label="분야별 통변 규칙">';
+    for (i = 0; i < doms.length; i++) {
+      var dm = doms[i];
+      html += '<button type="button" class="sc-rchip' + (dm.id === cur ? ' on' : '') + '" data-scr="' + esc(dm.id) + '" role="tab" aria-selected="' + (dm.id === cur ? 'true' : 'false') + '">' + esc((dm.emoji || '') + ' ' + (dm.label || dm.id)) + '</button>';
+    }
+    var CH = D.changes || {};
+    html += '<button type="button" class="sc-rchip' + (cur === 'changes' ? ' on' : '') + '" data-scr="changes" role="tab" aria-selected="' + (cur === 'changes' ? 'true' : 'false') + '">' + esc((CH.emoji || '🔁') + ' ' + (CH.label || '변동·기각 이력')) + '</button>';
+    html += '</div>';
+
+    if (cur === 'changes') {
+      html += '<div id="scRuleCard" role="tabpanel">';
+      var items = CH.items || [];
+      for (i = 0; i < items.length; i++) {
+        var it = items[i];
+        html += '<div class="sc-chg"><h5>' + esc(it.title || '') + (it.round ? '<em>' + esc(it.round) + '</em>' : '') + '</h5>' +
+          '<div class="row b"><i>BEFORE</i><span class="v">' + esc(it.before || '—') + '</span></div>' +
+          '<div class="row w"><i>WHY 변경</i><span class="v">' + esc(it.why || '—') + '</span></div>' +
+          '<div class="row a"><i>AFTER</i><span class="v">' + esc(it.after || '—') + '</span></div></div>';
+      }
+      html += '</div>';
+      var gr = D.growth || [];
+      if (gr.length) {
+        html += '<div class="sc-growth" style="margin-top:10px"><h5>📈 자동 성장 로그 — 최근 회차</h5>';
+        for (i = 0; i < gr.length; i++) {
+          var g = gr[i];
+          html += '<div class="g"><b>' + esc(String(g.round != null ? g.round + '회차' : '')) + '</b><span>' + esc(g.text || '') + '</span></div>';
+        }
+        html += '<div class="g"><b>대기</b><span>candidates/ ' + (SL.candidates != null ? esc(SL.candidates + '건') : '—') + ' — 실측 통과만 승격, 기각은 보조 참고로 격하</span></div>';
+        html += '</div>';
+      }
+    } else {
+      var d0 = doms[0];
+      for (i = 0; i < doms.length; i++) if (doms[i].id === cur) d0 = doms[i];
+      html += '<div class="sc-rcard" id="scRuleCard" role="tabpanel">' +
+        '<div class="sc-rrow"><span class="k">무엇을 보나</span><span class="v">' + esc(d0.what || '—') + '</span></div>' +
+        '<div class="sc-rrow"><span class="k">어떻게 판정하나</span><span class="v">' + esc(d0.how || '—') + '</span></div>' +
+        '<div class="sc-rrow st"><span class="k">현재 실측 상태</span><span class="v">' + esc(d0.state || '—') + '</span></div>' +
+        '<div class="sc-rrow mm"><span class="k">변동·발전 메모</span><span class="v">' + esc(d0.memo || '—') + '</span></div>' +
+        '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function setPanelTab(t) {
+    PANEL_TAB = (t === 'rules') ? 'rules' : 'room';
+    if (ROOT) ROOT.setAttribute('data-paneltab', PANEL_TAB);
+    if (PANEL_TAB === 'rules') {
+      if (!RULES.data) rulesLoad();
+      try { if (window.SAGE_ROOM) window.SAGE_ROOM.pause(); } catch (e) {}
+    }
+    paint();
+    if (PANEL_TAB === 'room' && window.SAGE_ROOM) {
+      try { window.SAGE_ROOM.mount(ROOM_HOST, { feed: feed, poke: pokeDept }); window.SAGE_ROOM.resume(); window.SAGE_ROOM.resize(); } catch (e) {}
+    }
   }
 
   var REC = [];            /* 코어 기록 (모든 부서) */
@@ -667,7 +798,45 @@
     + '.sc-hchip b{color:#FFE9A8;font-variant-numeric:tabular-nums}'
     + '.sc-hchip img{width:15px;height:15px;display:block;border-radius:50%;flex:none;filter:drop-shadow(0 0 6px rgba(255,214,120,.65))}'
     + '.sc-hchip:active{transform:scale(.96)}'
-    + '@media(max-width:720px){.sc-hchip{display:none}}';
+    + '@media(max-width:720px){.sc-hchip{display:none}}'
+    /* 2026-12-28 — 🧠 세이지 두뇌 메뉴 탭 + 📖 통변 규칙 4줄 요약 (PIN 인증 상황실 안에서만) */
+    + '.sc[data-paneltab="rules"] .sc-ver,.sc[data-paneltab="rules"] #scRoomHost{display:none}'
+    + '.sc-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 15px 0}'
+    + '.sc-tab{border:1px solid rgba(120,224,255,.32);background:rgba(8,28,48,.72);color:#BFE4FF;border-radius:999px;'
+    + 'padding:8px 14px;font-size:12px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;letter-spacing:-.01em}'
+    + '.sc-tab.on{border-color:rgba(251,191,36,.72);background:linear-gradient(120deg,rgba(52,38,8,.92),rgba(8,32,48,.92));color:#FFE9A8;'
+    + 'box-shadow:0 0 18px -6px rgba(251,191,36,.6)}'
+    + '.sc-rules{padding:12px 15px 18px}'
+    + '.sc-rules-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:2px 2px 10px}'
+    + '.sc-rules-hd b{font-size:16px;font-weight:900;color:#FFE9A8;letter-spacing:-.01em}'
+    + '.sc-rules-hd span{font-size:11px;font-weight:800;color:#8FC6E8;font-variant-numeric:tabular-nums;line-height:1.5}'
+    + '.sc-rchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}'
+    + '.sc-rchip{border:1px solid rgba(120,224,255,.28);background:rgba(8,28,48,.62);color:#BFE4FF;border-radius:999px;'
+    + 'padding:8px 12px;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}'
+    + '.sc-rchip.on{border-color:rgba(124,242,192,.78);background:rgba(10,60,48,.88);color:#B7F7D8}'
+    + '.sc-rcard{border:1px solid rgba(120,224,255,.22);border-radius:16px;padding:6px 16px;'
+    + 'background:linear-gradient(160deg,rgba(8,30,52,.72),rgba(4,16,30,.62))}'
+    + '.sc-rrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:13px 0;'
+    + 'border-bottom:1px dashed rgba(120,224,255,.16);align-items:start}'
+    + '.sc-rrow:last-child{border-bottom:0}'
+    + '.sc-rrow .k{font-size:10.5px;font-weight:900;color:#8FB9D2;letter-spacing:.02em;padding-top:3px}'
+    + '.sc-rrow .v{font-size:13.5px;font-weight:800;color:#EAF6FF;line-height:1.58;letter-spacing:-.01em;overflow-wrap:anywhere}'
+    + '.sc-rrow.st .v{color:#FFE3A6}'
+    + '.sc-rrow.mm .v{color:#B7F7D8}'
+    + '.sc-chg{border:1px solid rgba(120,224,255,.20);border-radius:14px;padding:12px 14px;margin:0 0 9px;background:rgba(6,24,42,.55)}'
+    + '.sc-chg h5{margin:0 0 8px;font-size:13.5px;font-weight:900;color:#EAF6FF;display:flex;flex-wrap:wrap;gap:6px;align-items:center}'
+    + '.sc-chg h5 em{font-style:normal;font-size:10px;font-weight:900;color:#FFE9A8;border:1px solid rgba(251,191,36,.45);border-radius:999px;padding:2px 7px}'
+    + '.sc-chg .row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:4px 0;font-size:12.5px;font-weight:800;line-height:1.55;overflow-wrap:anywhere}'
+    + '.sc-chg .row i{font-style:normal;font-size:9.5px;font-weight:900;color:#8FB9D2;padding-top:3px;letter-spacing:.02em}'
+    + '.sc-chg .row.b .v{color:#9EC4DC;text-decoration:line-through;text-decoration-color:rgba(158,196,220,.45)}'
+    + '.sc-chg .row.w .v{color:#FFD9A0}'
+    + '.sc-chg .row.a .v{color:#A7F3D0;font-weight:900}'
+    + '.sc-growth{border:1px solid rgba(124,242,192,.26);border-radius:14px;padding:11px 14px;margin-top:4px;background:rgba(8,44,38,.42)}'
+    + '.sc-growth h5{margin:0 0 7px;font-size:12px;font-weight:900;color:#A7F3D0}'
+    + '.sc-growth .g{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:4px 0;font-size:12px;font-weight:800;color:#D6F5EA;line-height:1.5;overflow-wrap:anywhere}'
+    + '.sc-growth .g b{color:#FFE9A8;font-variant-numeric:tabular-nums}'
+    + '@media(max-width:560px){.sc-tabs{padding:9px 12px 0}.sc-rules{padding:10px 12px 16px}.sc-rrow{grid-template-columns:1fr;gap:2px}'
+    + '.sc-rrow .k{padding-top:0}.sc-rrow .v{font-size:13px}.sc-chg .row{grid-template-columns:54px minmax(0,1fr)}.sc-growth .g{grid-template-columns:54px minmax(0,1fr)}}';
 
   function injectCSS() {
     if (document.getElementById('sageCoreCss')) return;
@@ -691,6 +860,7 @@
     ROOT.className = 'sc';
     ROOT.id = 'sageCore';
     ROOT.setAttribute('data-on', '0');
+    ROOT.setAttribute('data-paneltab', PANEL_TAB);
     ROOT.setAttribute('role', 'dialog');
     ROOT.setAttribute('aria-modal', 'true');
     ROOT.setAttribute('aria-label', '세이지 실시간 작동 · 보안 상황실 — 미래 본사 데이터센터와 7개 부서 딥러닝 지식 저장소');
@@ -701,6 +871,10 @@
       if (e.target === ROOT || (e.target.className || '').indexOf('sc-veil') >= 0) close();
       var x = e.target.closest ? e.target.closest('.sc-x') : null;
       if (x) close();
+      var tb = e.target.closest ? e.target.closest('[data-sctab]') : null;
+      if (tb) { setPanelTab(tb.getAttribute('data-sctab')); return; }
+      var rb = e.target.closest ? e.target.closest('[data-scr]') : null;
+      if (rb) { RULES.cur = rb.getAttribute('data-scr'); paint(); return; }
       var d = e.target.closest ? e.target.closest('.sc-d') : null;
       if (d) toggleDept(d);
       var b = e.target.closest ? e.target.closest('[data-sc]') : null;
@@ -833,102 +1007,29 @@
     var secOn = INTEG.ok;
     var hh = '', h = '';
 
-    /* 머리 — 제목 · 버전 · 진화 게이지 */
+    /* 머리 — 제목 + 메뉴 탭 (🧠 세이지 상황실 · 📖 통변 규칙 4줄 요약) */
     hh += '<div class="sc-hd"><span class="ic"><img src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="세이지 SAGE 공식 로고"></span>' +
-      '<span><b>세이지 실시간 작동 · 보안 상황실</b><i>미래 라노타워 데이터센터 · 7개 부서 딥러닝 지식 저장소 — ' + esc(todayKST()) + ' 기준</i></span>' +
+      '<span><b>세이지 두뇌</b><i>실시간 통계·버전·통변 규칙 — ' + esc(todayKST()) + ' 기준</i></span>' +
       '<span class="sc-live">LIVE</span><button class="sc-x" type="button" aria-label="닫기">✕</button></div>';
 
-    /* 2026-12-28 — 버전 뱃지는 실서버 실시간 값(엔진·정본·회차)을 표시합니다. 내 기기 기록 경험치는 별도 게이지로만 보여 줍니다. */
-    var lvEngine = SL.engine || (SL.ready ? (SL.version || '—') : '확인 중…');
-    var lvBadgeNote = SL.label ? esc(SL.label) : (SL.engine ? '실서버 엔진' : '세이지 실시간 통계 불러오는 중…');
-    hh += '<div class="sc-ver"><div class="sc-verbox">' +
-      '<div><span class="sc-badge"><img class="sc-badge-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true">SAGE 실서버 <b id="scLiveBadgeVer">' + esc(lvEngine) + '</b><small id="scLiveBadgeNote">' + lvBadgeNote + '</small></span></div>' +
-      '<div class="sc-xp"><div class="bar"><i style="width:' + vs.pct + '%"></i></div>' +
-        '<div class="lb"><span>내 기기 브레인 기록 ' + vs.xp.toLocaleString() + ' XP</span><span>' +
-        (vs.next ? ('다음 단계까지 ' + vs.left.toLocaleString() + ' XP · ' + vs.pct + '%') : '최고 단계') +
-        '</span></div></div>' +
-      '<button class="sc-btn gold" type="button" data-sc="evolve">⚡ 진화 모션 실행</button>' +
-      '</div>' +
-      '<div class="sc-ring"><i></i><i></i><i></i></div>' +
+    hh += '<div class="sc-tabs" role="tablist" aria-label="세이지 두뇌 메뉴">' +
+      '<button type="button" class="sc-tab' + (PANEL_TAB === 'room' ? ' on' : '') + '" data-sctab="room" role="tab" aria-selected="' + (PANEL_TAB === 'room' ? 'true' : 'false') + '">🧠 세이지 상황실</button>' +
+      '<button type="button" class="sc-tab' + (PANEL_TAB === 'rules' ? ' on' : '') + '" data-sctab="rules" role="tab" aria-selected="' + (PANEL_TAB === 'rules' ? 'true' : 'false') + '">📖 통변 규칙 4줄 요약</button>' +
       '</div>';
 
-    /* 🔮 2026-12-28 — 세이지 실서버 엔진 · 실시간 훈련 현황 (myeongunsaju.com/sage-brain-stats.json 자동 연동) */
-    h += '<div class="sc-sec"><h4>🔮 세이지 실서버 엔진 · 실시간 훈련 현황<span class="n" id="scLiveStamp">' +
-      (SL.updated ? ('기준 ' + esc(SL.updated) + ' · 10분마다 자동 확인') : (SL.err ? '연결 실패 — 잠시 뒤 자동 재시도' : '불러오는 중…')) + '</span></h4>' +
-      '<div class="sc-kpi">' +
-      '<div class="sc-k"><i>실서버 엔진</i><b id="scLiveEngine">' + esc(SL.engine || (SL.ready ? '—' : '확인 중…')) + '</b><small>SAGE_V3_CORE 실전 통변 규칙 5종 반영</small></div>' +
-      '<div class="sc-k"><i>지식 정본</i><b id="scLiveCards">' + (SL.cards != null ? esc(SL.cards + '장') : (SL.label ? esc(SL.label) : '—')) + '</b><small>cards_db.json 정본 지식카드</small></div>' +
-      '<div class="sc-k"><i>훈련 회차</i><b id="scLiveRound">' + (SL.round != null ? esc(SL.round + '회차') : '—') + '</b><small>dailyCases <span id="scLiveCases">' + (SL.cases != null ? esc(SL.cases + '건') : '—') + '</span></small></div>' +
-      '<div class="sc-k"><i>candidates/ 후보</i><b id="scLiveCand">' + (SL.candidates != null ? esc(SL.candidates + '건') : '—') + '</b><small>익명 통변 후보 규칙 대기</small></div>' +
-      '</div>' +
-      '<div class="sc-list" style="padding:0 12px 12px"><div class="sc-li"><span class="dt">LIVE</span><span>이 값은 <b>myeongunsaju.com/sage-brain-stats.json</b>을 열 때마다 새로 읽습니다 — 6시간 주기 세이지 딥러닝이 회차·사례·후보를 늘리면 화면을 고치지 않아도 자동으로 반영됩니다.</span></div></div>' +
-      '</div>';
-
-    /* 보안 · 불멸 백업 */
-    h += '<div class="sc-sec"><h4>🛡️ 철통 보안 · 불멸 자체 백업 가동 상태<span class="n">Zero-Trust</span></h4>' +
-      '<div class="sc-kpi">' +
-      '<div class="sc-k"><i>침투 차단 (24시간)</i><b>' + (SRV.block24h == null ? (SRV.ok ? '기록 없음' : '확인 중') : SRV.block24h + '건') + '</b><small>llano-api 감시 · PIN 오입력 IP 즉시 차단</small></div>' +
-      '<div class="sc-k"><i>무결성 (SHA-256 체인)</i><b style="color:' + (secOn ? '#7CF2C0' : '#FCA5A5') + '">' + (secOn ? '100%' : '점검 필요') + '</b><small>' + (INTEG.head ? esc(INTEG.head.slice(0, 10)) + '…' : '해시 계산 전') + ' · ' + (INTEG.checked || 0) + '건 서명</small></div>' +
-      '<div class="sc-k"><i>봉인 스냅샷 (AES-256-GCM)</i><b>' + (sn.length) + '일치</b><small>' + (se.on ? '최근 ' + esc(kstTime(se.at)) + ' · ' + se.kb : '아직 없음') + '</small></div>' +
-      '<div class="sc-k"><i>다중 미러</i><b>' + (SRV.ok ? '3중' : '2중') + '</b><small>이 기기 봉인 · 비공개 GitHub · llano-api KV</small></div>' +
-      '</div>' +
-      '<div class="sc-list" style="padding:0 12px 12px">' +
-        '<div class="sc-li"><span class="dt">L1</span><span><b style="color:#7CF2C0">이 기기 봉인</b> — PIN/세션에서만 열쇠를 파생(PBKDF2 120,000회 → AES-256-GCM). 열쇠는 어디에도 저장하지 않습니다.</span></div>' +
-        '<div class="sc-li"><span class="dt">L2</span><span><b style="color:#7CF2C0">비공개 GitHub 미러</b> — 일별 불변 스냅샷을 라노 소유 비공개 저장소에 보관(⬇ 파일로 내려받아 미러링).</span></div>' +
-        '<div class="sc-li"><span class="dt">L3</span><span><b style="color:#7CF2C0">라노 API KV</b> — ' + (SRV.ok ? '가동 중' : '연결 확인 중') + ' · 회사 규칙·교육 지식 영구 보관(라노 소유 계정).</span></div>' +
-      '</div>' +
-      '<div class="sc-list" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:0 12px 13px">' +
-        '<button class="sc-btn ghost" type="button" data-sc="verify">🔐 무결성 재검증</button>' +
-        '<button class="sc-btn ghost" type="button" data-sc="seal">🔒 지금 봉인</button>' +
-        '<button class="sc-btn ghost" type="button" data-sc="export">⬇ 스냅샷 내려받기</button>' +
-        '<button class="sc-btn" type="button" data-sc="learn">🧠 딥러닝 1회 실행</button>' +
-      '</div></div>';
-
-    /* 7개 부서 */
-    h += '<div class="sc-sec"><h4>🏢 7개 부서 실시간 딥러닝 현황<span class="n">누적 ' + st.total.n + '건 · ' + st.total.kb + ' · 시냅스 ' + st.total.syn.toLocaleString() + '</span></h4>' +
-      '<div class="sc-dept">';
-    DEPTS.forEach(function (d) {
-      var s = st.dept[d.id];
-      h += '<div class="sc-d" data-sc-dept="' + d.id + '" style="--tone:' + d.tone + '">' +
-        '<span class="em">' + d.em + '</span>' +
-        '<span><b>' + esc(d.name) + ' · ' + esc(d.lead) + '</b><small>' + esc(d.learn) + '</small></span>' +
-        '<span class="m">' +
-          '<span class="sc-tag">' + s.n + '건</span>' +
-          '<span class="sc-tag g">' + esc(s.kb) + '</span>' +
-          '<span class="sc-tag y">시냅스 ' + s.syn + '</span>' +
-          '<span class="sc-tag">' + esc(s.state) + '</span>' +
-        '</span></div>';
-    });
-    h += '</div></div>';
-
-    /* 글로벌 · 초격차 지표 */
-    h += '<div class="sc-sec"><h4>🌐 글로벌 스탠다드 · 원스톱 초격차 지표<span class="n">실측</span></h4>' +
-      '<div class="sc-kpi">' +
-      '<div class="sc-k"><i>3사 동시 응답</i><b>' + (SRV.latency == null ? '—' : SRV.latency + 'ms') + '</b><small>llano-api /health 응답</small></div>' +
-      '<div class="sc-k"><i>가동 엔드포인트</i><b>' + (SRV.endpoints || '—') + '개</b><small>부동산·사주·마켓 통합 API</small></div>' +
-      '<div class="sc-k"><i>부서 가동률</i><b>100%</b><small>7개 부서 · 24시 자율 루틴</small></div>' +
-      '<div class="sc-k"><i>지원 언어</i><b>한·일·영·중</b><small>달결 月縁 · 글로벌 27개국 채널</small></div>' +
-      '</div></div>';
-
-    /* 사업화 로드맵 */
-    h += '<div class="sc-sec"><h4>💎 라노 독점 데이터 → 사업화 로드맵</h4><div class="sc-road">' +
-      '<div><b>① 축적</b> — 7개 부서가 매일 시장·가격·전환 데이터를 코어에 남깁니다(이 화면의 건수·용량이 그 실측값).</div>' +
-      '<div><b>② 엔진화</b> — 축적분을 SAGE 규칙·가중치로 굳혀, 외부에서 같은 데이터를 모아도 재현되지 않는 판단 엔진으로 만듭니다.</div>' +
-      '<div><b>③ 상품화</b> — ① 유료 구독(월 정회원) ② B2B 라이선스(/b2b/core 암호키) ③ 3사 결제 전환(리포트·상담·상품) 세 갈래로 판매.</div>' +
-      '<div><b>④ 초격차</b> — 버전이 오를수록 같은 입력에 더 정확한 결론 → 가격이 아니라 결과로 증명되는 구조.</div>' +
-      '</div></div>';
-
-    /* 창업 실록 */
-    h += '<div class="sc-sec"><h4>📜 라노 그룹 창업 실록 — 회장님 지시 원문<span class="n">영구 보존</span></h4><div class="sc-chr">';
-    CHRONICLE.forEach(function (c) {
-      h += '<div class="sc-q"><p>' + esc(c.q) + '</p><u>' + esc(c.d) + ' · ' + esc(c.m) + '</u></div>';
-    });
-    h += '</div></div>';
-
-    h += '<div class="sc-list" style="padding:11px 15px 15px;color:#7FA6BE;font-size:10.5px">' +
-      '<div>※ 이 화면의 모든 수치는 이 기기의 실제 기록에서 계산합니다. 아이디어는 「가설·검증 전」으로 표시되며, 매출로 확정된 것은 실제 승인 데이터뿐입니다.</div>' +
-      '<div>※ 서버 저장소(llano-api)는 라노 소유 Cloudflare 계정의 KV이며, 외부 AI 플랫폼에는 어떤 데이터도 보내지 않습니다.</div>' +
-      '</div>';
+    if (PANEL_TAB === 'rules') {
+      h = rulesHtml();
+    } else {
+      /* 2026-12-28 — 상황실 탭: 실서버 실시간 값만 한 줄로 깔끔하게. 중복 섹션·긴 글은 덜어 냈습니다. */
+      var lvEngine = SL.engine ? ('엔진 ' + SL.engine) : (SL.ready ? (SL.version || '—') : '확인 중…');
+      hh += '<div class="sc-ver"><div class="sc-verbox">' +
+        '<div><span class="sc-badge"><img class="sc-badge-logo" src="./assets/sage_logo_emblem_96.png?v=20261220sage" alt="" aria-hidden="true">SAGE 실서버 <b id="scLiveBadgeVer">' + esc(lvEngine) + '</b>' +
+        '<small id="scLiveBadgeNote">' + esc(slBadgeNote()) + '</small></span></div>' +
+        '</div>' +
+        '<div class="sc-ring"><i></i><i></i><i></i></div>' +
+        '</div>';
+      h = '';
+    }
 
     head.innerHTML = hh;
     body.innerHTML = h;
@@ -1072,7 +1173,9 @@
     build();
     OPEN = true;
     ROOT.setAttribute('data-on', '1');
+    ROOT.setAttribute('data-paneltab', PANEL_TAB);
     document.body.style.overflow = 'hidden';
+    if (PANEL_TAB === 'rules') { if (!RULES.data) rulesLoad(); try { if (window.SAGE_ROOM) window.SAGE_ROOM.pause(); } catch (e) {} }
     if (window.SAGE_ROOM && ROOM_HOST) { window.SAGE_ROOM.mount(ROOM_HOST, { feed: feed, poke: pokeDept }); window.SAGE_ROOM.resume(); }
     else setTimeout(function () {
       if (OPEN && ROOM_HOST && window.SAGE_ROOM) { window.SAGE_ROOM.mount(ROOM_HOST, { feed: feed, poke: pokeDept }); window.SAGE_ROOM.resume(); }
