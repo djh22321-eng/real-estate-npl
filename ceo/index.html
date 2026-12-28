@@ -2721,6 +2721,25 @@ body[data-theme] .lvc{background:#FFFFFF;border-color:#DCEBF6}
 body[data-theme] .lvc.nil{background:#F7FCFF}
 body[data-theme] .l3head b{color:#0A2233}
 
+/* 🧪 테스트 기록 토글 (2026-12-28) — 실제 손님 집계에서 빠진 QA 기록을 지우지 않고 따로 보관 */
+.l3test{margin-left:6px;padding:4px 10px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.l3test span{font-weight:900}
+.l3test[aria-expanded="true"]{border-style:solid;color:var(--ink2)}
+.l3test[hidden]{display:none}
+.l3testbox{margin:-4px 0 12px;padding:10px 12px;border-radius:14px;border:1px dashed var(--line);background:var(--panel2);color:var(--ink2)}
+.l3testbox[hidden]{display:none}
+.l3testbox .th{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:900;color:var(--muted);margin-bottom:5px}
+.l3testbox .th span{font-weight:800}
+.l3testbox .tr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line);font-size:12px}
+.l3testbox .tr:first-of-type{border-top:0}
+.l3testbox .tr .nm{font-weight:900;font-size:13px;color:var(--ink)}
+.l3testbox .tr .pd{color:var(--ink2);font-size:11.5px}
+.l3testbox .tr .amt{font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
+.l3testbox .tr .st{font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.l3testbox .tr .tm{color:var(--muted);font-size:11px}
+.l3testbox .tf{margin-top:5px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.5}
+.l2 .bdk{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:rgba(167,139,250,.16);color:#6D28D9;font-size:10.5px;font-weight:900;margin-right:5px}
+
 /* ── 링크·예약표 ── */
 body[data-theme] .lk .ic{background:#E6F5FE;border-color:#BFE2F4}
 body[data-theme] .lk .tx b{color:#0A2233}
@@ -6174,8 +6193,10 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
     <div class="l3head">
       <span class="livechip"><i></i>LIVE</span><b>지금 이 순간</b>
       <span class="sub" id="l3sub">세 사업 실시간</span>
+      <button type="button" class="l3test" id="l3test" data-act="l3test" aria-expanded="false" aria-controls="l3testbox" hidden>🧪 테스트 <span id="l3testN">0</span>건</button>
     </div>
     <div class="live3" id="live3" aria-label="신규 가입자 · 구매·입금 진행 · 다음 1:1 예약"></div>
+    <div class="l3testbox" id="l3testbox" hidden aria-label="테스트·점검 기록 — 실제 손님 집계에서 제외"></div>
     <a class="vhome lano-ai-banner" href="/ai/" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(18,65,48,.94),rgba(6,28,20,.98));border:1.5px solid rgba(254,229,0,.6);box-shadow:0 12px 28px -14px rgba(0,0,0,.8),0 0 24px -10px rgba(254,229,0,.4);margin-bottom:12px" aria-label="라노 AI 비서 앱 다운로드 및 바로가기">
       <span class="ic" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><img src="/ai/icon-192.png?v=20261215leaf2icon" alt="라노 AI" style="width:38px;height:38px;border-radius:11px;box-shadow:0 4px 12px rgba(0,0,0,.4)"></span>
       <span class="tx" style="flex:1;display:flex;flex-direction:column;gap:3px"><b style="font-size:15px;color:#FFF;letter-spacing:-.02em;display:flex;align-items:center;gap:6px">라노 AI 비서 앱 <span style="font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;background:#FEE500;color:#191919">NEW 카톡 스타일</span></b><i style="font-style:normal;font-size:12px;color:#A8E7CB">사주 · 부동산 · 코인·주식 레이더 · 이미지/음성/홈페이지 제작 · 폰 홈 화면 1초 설치</i></span>
@@ -9935,14 +9956,106 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   }
 
 /* ══════════ 3사 읽기 ══════════ */
+  /* ══════════ 🧪 테스트 기록 분리 · 달결/명운사주 표기 · 통화 포맷 (2026-12-28) ══════════
+     · 기준은 회원 명단(members.html)과 같은 보수적 규칙 — 연락처 0100…(01000000000)·같은 숫자 반복,
+       이름이 테스트·점검·測試點檢·テスト点検·QA·TEST 등, 이메일 @example.com, isTest 표시가 있으면 테스트.
+     · 테스트 기록은 지우지 않습니다. 실제 손님 집계(지금 이 순간·이벤트·접수 관리·매출)에서 빼고 testRows 로만 보관합니다. */
+  function testNameWhy(nm){
+    var t = String(nm || '').trim(); if (!t) return '';
+    var m = t.match(/^(qa|test|dummy|sample)/i);
+    if (m){ var rest = t.slice(m[1].length); if (rest && /^[a-z]/.test(rest)) return ''; return m[1]; }
+    m = t.match(/^(테스트|テスト|검수|초대|샘플)/);
+    if (m) return m[1];
+    if (/(測試點檢|測試點检|测试点检|テスト点検|点検|點檢|点检|점검)/.test(t)) return '점검';
+    return '';
+  }
+  function testPhoneWhy(v){
+    var d = String(v || '').replace(/\D/g, ''); if (!d) return '';
+    if (/^0100+$/.test(d) || /^0+$/.test(d)) return '연락처 0100…';
+    if (/^(\d)\1{6,}$/.test(d)) return '연락처 같은 숫자 반복';
+    return '';
+  }
+  function testWhy(o){
+    if (!o) return '';
+    if (o.isTest === true || o.isTest === 1 || o.isTest === '1' || o.test === true || o.test === 1) return '테스트 표시';
+    var rx = [];
+    var w = testNameWhy(o.name || o.depositor || '');
+    if (w) rx.push('이름 ' + w + '…');
+    w = testPhoneWhy(o.contact || o.phone || o.tel || o.hp || '');
+    if (w) rx.push(w);
+    var em = String(o.email || '').trim().toLowerCase();
+    if (em && /@(example\.(com|org|net)|test\.com)$/.test(em)) rx.push('이메일 @' + em.split('@')[1]);
+    return rx.join(' · ');
+  }
+  function isTestRecord(o){ return !!testWhy(o); }
+  function curCode(o){
+    var c = String((o && (o.currency || o.cur)) || 'KRW').toUpperCase();
+    return (c === 'TWD' || c === 'JPY' || c === 'USD') ? c : 'KRW';
+  }
+  /* 천 단위 쉼표 — 어느 환경에서도 같은 결과(소수점 최대 2자리) */
+  function commaNum(n){
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    var p = String(v).split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+  }
+  /* 통화별 금액 표기 — TWD NT$250 · JPY ¥980 · USD $3.9 · KRW 19,900원 */
+  function fmtMoney(amt, cur){
+    var c = String(cur || 'KRW').toUpperCase();
+    var n = Number(amt) || 0;
+    if (c === 'TWD') return 'NT$' + commaNum(n);
+    if (c === 'JPY') return '¥' + commaNum(n);
+    if (c === 'USD') return '$' + commaNum(n);
+    if (c === 'KRW') return commaNum(Math.round(n)) + '원';
+    return c + ' ' + commaNum(n);
+  }
+  /* 통화가 섞인 합계는 원화로 더하지 않고 통화별로 묶어 표기 — 예: 19,900원 · NT$250 · ¥980 */
+  function moneyMixLabel(items){
+    var ord = ['KRW','TWD','JPY','USD'], sums = {}, seen = [];
+    (items || []).forEach(function(x){
+      var c = curCode({ currency: x.currency || x.cur });
+      if (seen.indexOf(c) < 0) seen.push(c);
+      sums[c] = (sums[c] || 0) + (Number(x.amount != null ? x.amount : x.amt) || 0);
+    });
+    seen.sort(function(a, b){ var ia = ord.indexOf(a), ib = ord.indexOf(b); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
+    return seen.map(function(c){ return fmtMoney(sums[c], c); }).join(' · ');
+  }
+  /* 주문 브랜드 — 달결(한국·일본·대만·글로벌)은 「달결」, 명운사주에서 온 건 「명운사주」 */
+  function sajuBrandOf(o){
+    var src = String((o && o.src) || '').toLowerCase();
+    if (src === 'dk' || src.indexOf('dk-') === 0) return '달결';
+    if (src === 'mys') return '명운사주';
+    var site = String((o && o.site) || '').toLowerCase();
+    var source = String((o && o.source) || '').toLowerCase();
+    if (site === 'myeongunsaju' || source === 'myeongunsaju') return '명운사주';
+    if (site.indexOf('dalkyeol') === 0 || source === 'dalkyeol' || site === 'dalgyeol') return '달결';
+    var cur = String((o && o.currency) || 'KRW').toUpperCase(), lg = String((o && o.lang) || '').toLowerCase();
+    if (cur === 'TWD' || cur === 'JPY' || lg === 'ja' || lg.indexOf('zh') === 0) return '달결';
+    return '명운사주';
+  }
+  function brandTag(x){
+    if (!x) return '';
+    if (x.site === 'llano') return '🏠 라노 부동산';
+    if (x.site === 'shop') return '🛍️ 라노마켓';
+    return x.brand === '달결' ? '🌙 달결' : '🔮 명운사주';
+  }
+
   function readLlano(p){
     return apiGet('/admin/leads', adminH()).then(function(d){
       var leads = d.leads || [];
-      var out = { ok:true, members:0, wait:0, review:0, done:0, total:leads.length,
-                  revenue:0, periodRevenue:0, periodMembers:0, queue:[], rows:[],
+      var out = { ok:true, members:0, wait:0, review:0, done:0, total:0,
+                  revenue:0, periodRevenue:0, periodMembers:0, queue:[], rows:[], testRows:[],
                   daily:{}, dailyCount:{}, todayApproved:0, todayCount:0, events:[] };
       var day = todayKST();
       leads.forEach(function(l){
+        var tw = testWhy(l);
+        if (tw){
+          out.testRows.push({ site:'llano', brand:'라노 부동산', id:l.id || '', receipt:l.receipt || '', name:maskName(l.name), testName:String(l.name || ''),
+            productLabel:l.typeLabel || '라노 접수', price:numv(l.payAmount), currency:'KRW', status:String(l.status || 'wait'),
+            statusLabel:LEAD_STATUS[String(l.status || 'wait')] || '대기', at:hm(l.at), atRaw:l.at || '', why:tw, sortKey:String(l.at || '') });
+          return;
+        }
+        out.total++;
         var st = String(l.status || 'wait');
         var amt = numv(l.payAmount) || (MEMBER_TYPES.indexOf(String(l.type || '')) >= 0 ? (Number(SET.cond.llanoFirst) || MEMBER_PRICE) : 0);
         var when = l.approvedAt || l.updatedAt || l.at;
@@ -9963,7 +10076,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       out.queue = out.rows.filter(function(r){ return r.status !== 'done'; }).slice(0,12);
       out.events = out.rows.slice(0,10).map(function(r){
         return { site:'llano', kind:r.statusLabel === '정회원 승인' ? '정회원 승인' : '신규 접수',
-          who:r.name, amt:r.payAmount, at:r.at, t:Date.parse(r.atRaw) || 0, status:r.status };
+          who:r.name, amt:r.payAmount, cur:'KRW', at:r.at, t:Date.parse(r.atRaw) || 0, status:r.status };
       });
       return out;
     });
@@ -9971,31 +10084,46 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
 
   function readSaju(p){
     return apiGet('/saju/admin/orders', adminH()).then(function(d){
-      var orders = d.orders || [], st = d.stats || {};
-      var out = { ok:true, total:numv(st.total) || orders.length, wait:numv(st.wait), approved:numv(st.approved),
-                  rejected:numv(st.rejected), done:numv(st.done), revenue:0, periodRevenue:0,
-                  todayCount:numv(d.today), todayRevenue:numv(d.todayRevenue), queue:[], today:[], rows:[],
+      var orders = d.orders || [];
+      var out = { ok:true, total:0, wait:0, approved:0, rejected:0, done:0, revenue:0, periodRevenue:0,
+                  todayCount:0, todayRevenue:0, queue:[], today:[], rows:[], testRows:[],
                   daily:{}, dailyCount:{}, todayApproved:0, events:[], bookings:[] };
       var day = todayKST();
       orders.forEach(function(o){
+        /* 🧪 테스트·점검 기록은 실제 집계에서 빼고 testRows 로만 보관합니다(지우지 않음) */
+        if (isTestRecord(o)){
+          out.testRows.push({ site:'saju', brand:sajuBrandOf(o), id:o.id || '', receipt:o.receipt || '',
+            name:maskName(o.name), testName:String(o.name || ''), productLabel:o.productLabel || o.product || '',
+            price:numv(o.price), currency:curCode(o), status:String(o.status || 'wait'),
+            statusLabel:SAJU_STATUS[o.status] || '입금 대기', at:hm(o.at), atRaw:o.at || '',
+            consultDate:o.consultDate || '', consultTime:o.consultTime || '', why:testWhy(o), sortKey:String(o.at || '') });
+          return;
+        }
         var s = String(o.status || 'wait');
+        var cur = curCode(o);
         var amt = numv(o.price);
         var when = o.approvedAt || o.updatedAt || o.at;
         var dd = kstDate(when), at = kstDate(o.at);
+        out.total++;
+        if (s === 'approved') out.approved++; else if (s === 'rejected') out.rejected++; else if (s === 'done') out.done++; else out.wait++;
         if (s === 'approved' || s === 'done'){
-          out.revenue += amt;
-          if (inPeriod(when, p)) out.periodRevenue += amt;
-          if (dd){ out.daily[dd] = (out.daily[dd] || 0) + amt; if (dd === day) out.todayApproved += amt; }
+          /* 2026-12-28 — 통화가 다른 금액(¥·NT$·$)은 원화 매출에 섞지 않습니다 */
+          if (cur === 'KRW'){
+            out.revenue += amt;
+            if (inPeriod(when, p)) out.periodRevenue += amt;
+            if (dd){ out.daily[dd] = (out.daily[dd] || 0) + amt; if (dd === day) out.todayApproved += amt; }
+          }
         }
-        if (at) out.dailyCount[at] = (out.dailyCount[at] || 0) + 1;
+        if (at){ out.dailyCount[at] = (out.dailyCount[at] || 0) + 1; if (at === day) out.todayCount++; }
         var row = { id:o.id, receipt:o.receipt || '', name:maskName(o.name),
-          productLabel:o.productLabel || o.product || '', price:amt, status:s,
+          productLabel:o.productLabel || o.product || '', price:amt, currency:cur, status:s,
           statusLabel:SAJU_STATUS[s] || '입금 대기', at:hm(o.at), atRaw:o.at || '',
           consultDate:o.consultDate || '', consultTime:o.consultTime || '', consultEnd:o.consultEnd || '',
-          phone:maskPhone(o.contact), sortKey:String(o.at || '') };
+          phone:maskPhone(o.contact), brand:sajuBrandOf(o), sortKey:String(o.at || '') };
         out.rows.push(row);
         if (row.consultDate) out.bookings.push(row);
       });
+      out.todayRevenue = out.todayApproved;
       out.rows.sort(function(a,b){ return a.sortKey < b.sortKey ? 1 : -1; });
       out.queue = out.rows.filter(function(r){ return r.status === 'wait'; }).slice(0,12);
       var today = todayKST();
@@ -10006,8 +10134,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         return k1 < k2 ? -1 : 1;
       });
       out.events = out.rows.slice(0,10).map(function(r){
-        return { site:'saju', kind:(r.status === 'approved' || r.status === 'done') ? '입금 승인' : (r.consultDate ? '1:1 예약' : '명운사주 접수'),
-          who:r.name, amt:r.price, at:r.at, t:Date.parse(r.atRaw) || 0, status:r.status };
+        return { site:'saju', brand:r.brand, kind:(r.status === 'approved' || r.status === 'done') ? '입금 승인' : (r.consultDate ? '1:1 예약' : '접수'),
+          who:r.name, amt:r.price, cur:r.currency, at:r.at, t:Date.parse(r.atRaw) || 0, status:r.status };
       });
       return out;
     });
@@ -10018,10 +10146,10 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       apiGet('/shop/admin/products', { 'X-Shop-Pin':PIN }),
       apiGet('/shop/admin/orders', { 'X-Shop-Pin':PIN })
     ]).then(function(res){
-      var prods = res[0].products || [], ords = res[1].orders || [], st = res[1].stats || {};
+      var prods = res[0].products || [], ords = res[1].orders || [];
       var out = { ok:true, products:prods.length, visible:0, soldout:0, hidden:0,
-                  orders:numv(st.all) || ords.length, wait:numv(st.wait), paid:numv(st.paid), ship:numv(st.ship),
-                  done:numv(st.done), cancel:numv(st.cancel), revenue:0, periodRevenue:0, queue:[], items:[],
+                  orders:0, wait:0, paid:0, ship:0,
+                  done:0, cancel:0, revenue:0, periodRevenue:0, queue:[], items:[], testRows:[],
                   rows:[], daily:{}, dailyCount:{}, todayApproved:0, events:[] };
       var day = todayKST();
       prods.forEach(function(x){
@@ -10033,6 +10161,17 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       var rows = [];
       ords.forEach(function(o){
         var s = String(o.status || 'wait');
+        if (isTestRecord(o)){
+          var ti = o.items || [];
+          var tl = (ti[0] && ti[0].name) || '주문';
+          if (ti.length > 1) tl = tl + ' 외 ' + (ti.length - 1) + '건';
+          out.testRows.push({ site:'shop', brand:'라노마켓', id:o.id || '', receipt:o.id || '', name:maskName(o.name), testName:String(o.name || ''),
+            productLabel:tl, label:tl, price:numv(o.total), currency:'KRW', status:s,
+            statusLabel:SHOP_STATUS[s] || '입금대기', at:hm(o.at), atRaw:o.at || '', why:testWhy(o), sortKey:String(o.at || '') });
+          return;
+        }
+        out.orders++;
+        if (out[s] != null) out[s]++; else out.wait++;
         var at = kstDate(o.at);
         if (s === 'paid' || s === 'ship' || s === 'done'){
           out.revenue += numv(o.total);
@@ -10052,7 +10191,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       out.rows = rows;
       out.queue = rows.filter(function(r){ return ['wait','paid','ship'].indexOf(r.status) >= 0; }).slice(0,12);
       out.events = rows.slice(0,10).map(function(r){
-        return { site:'shop', kind:'주문', who:r.name + ' · ' + r.label, amt:r.total, at:r.at, t:Date.parse(r.atRaw) || 0, status:r.status };
+        return { site:'shop', kind:'주문', who:r.name + ' · ' + r.label, amt:r.total, cur:'KRW', at:r.at, t:Date.parse(r.atRaw) || 0, status:r.status };
       });
       return out;
     });
@@ -10141,16 +10280,16 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       /* ── 최근 주문·접수 통합 피드 (세 사업 최신순) ── */
       var feed = [];
       (llano.rows || []).forEach(function(r){
-        feed.push({ site:'llano', name:r.name, label:r.typeLabel || '접수', amt:r.payAmount || 0,
+        feed.push({ site:'llano', brand:'라노', name:r.name, label:r.typeLabel || '접수', amt:r.payAmount || 0, cur:'KRW',
                     st:r.status, stLabel:r.statusLabel || '', at:r.at || '', raw:r.atRaw || '', addr:r.addr || '' });
       });
       (saju.rows || []).forEach(function(r){
-        feed.push({ site:'saju', name:r.name, label:r.productLabel || '사주 상담', amt:r.price || 0,
+        feed.push({ site:'saju', brand:(r.brand === '달결' ? '달결' : '명운사주'), name:r.name, label:r.productLabel || '사주 상담', amt:r.price || 0, cur:r.currency || 'KRW',
                     st:r.status, stLabel:r.statusLabel || '', at:r.at || '', raw:r.atRaw || '',
                     addr:r.consultDate ? ('상담 ' + r.consultDate + ' ' + (r.consultTime || '')) : '' });
       });
       (shop.rows || []).forEach(function(r){
-        feed.push({ site:'shop', name:r.name, label:r.label || '주문', amt:r.total || 0,
+        feed.push({ site:'shop', brand:'라노마켓', name:r.name, label:r.label || '주문', amt:r.total || 0, cur:'KRW',
                     st:r.status, stLabel:r.statusLabel || '', at:r.at || '', raw:r.atRaw || '', addr:r.addr || '' });
       });
       feed.sort(function(a, b){ return String(b.raw).localeCompare(String(a.raw)); });
@@ -10485,17 +10624,18 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     var list = S.events || [];
     var cls = { llano:'', saju:'g', shop:'t' };
     var label = { llano:'라노', saju:'사주', shop:'마켓' };
+    function evLabel(e){ return e.brand || label[e.site] || ''; }
     $('#eList').innerHTML = list.length ? list.map(function(e){
       return '<div class="erow"><i class="dt ' + (cls[e.site] || '') + '"></i>' +
         '<span class="who">' + esc(e.who || '') + '</span>' +
-        '<span class="kind">' + label[e.site] + ' · ' + esc(e.kind || '') + '</span>' +
-        (e.amt ? '<span class="amt">' + wonE(e.amt) + '</span>' : '<span class="amt"></span>') +
+        '<span class="kind">' + esc(evLabel(e)) + ' · ' + esc(e.kind || '') + '</span>' +
+        (e.amt ? '<span class="amt">' + esc(fmtMoney(e.amt, e.cur)) + '</span>' : '<span class="amt"></span>') +
         '<span class="tm">' + esc(e.at || '') + '</span></div>';
     }).join('') : '<div class="eempty">아직 표시할 이벤트가 없습니다.<br>새 접수가 들어오면 여기에 실시간으로 쌓입니다.</div>';
 
     /* 티커 */
     var items = list.length ? list.map(function(e){
-      return '<span class="ti"><i></i><b>' + label[e.site] + '</b> ' + esc(e.kind) + ' · ' + esc(e.who) + (e.amt ? ' · ' + won(e.amt) : '') + ' · ' + esc(e.at || '') + '</span>';
+      return '<span class="ti"><i></i><b>' + esc(evLabel(e)) + '</b> ' + esc(e.kind) + ' · ' + esc(e.who) + (e.amt ? ' · ' + esc(fmtMoney(e.amt, e.cur)) : '') + ' · ' + esc(e.at || '') + '</span>';
     }) : ['<span class="ti"><i></i><b>관제실</b> 실시간 데이터 연결됨</span>'];
     var html = items.join('');
     $('#tkTrack').innerHTML = html + html;
@@ -10538,7 +10678,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     box.innerHTML = list.map(function(r){
       var t = r.consultTime || '', e = r.consultEnd ? '–' + r.consultEnd : '';
       return '<div class="row"><span class="tm">' + esc(t) + '</span>' +
-        '<span class="who"><b>' + esc(r.name) + '</b><span>' + esc(r.productLabel) + ' · ' + esc(r.consultDate) + ' ' + esc(t + e) + '</span></span>' +
+        '<span class="who"><b>' + esc(r.name) + '</b><span>' + (r.brand === '달결' ? '🌙 달결 · ' : '') + esc(r.productLabel) + ' · ' + esc(r.consultDate) + ' ' + esc(t + e) + '</span></span>' +
         '<span class="chipst ' + stChip(r.status) + '">' + esc(r.statusLabel) + '</span></div>';
     }).join('');
   }
@@ -10560,7 +10700,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       return '<div class="bkday"><div class="dh">' + esc(dh) + '<span class="n">' + rows.length + '건</span></div>' +
         rows.map(function(r){
           return '<div class="bk"><span class="tm">' + esc((r.consultTime || '') + (r.consultEnd ? '~' + r.consultEnd : '')) + '</span>' +
-            '<span class="who"><b>' + esc(r.name) + '</b><span>' + esc(r.productLabel) + (r.phone ? ' · ' + esc(r.phone) : '') + '</span></span>' +
+            '<span class="who"><b>' + esc(r.name) + '</b><span>' + (r.brand === '달결' ? '🌙 달결 · ' : '') + esc(r.productLabel) + (r.phone ? ' · ' + esc(r.phone) : '') + '</span></span>' +
             '<span class="chipst ' + stChip(r.status) + '">' + esc(r.statusLabel) + '</span></div>';
         }).join('') + '</div>';
     }).join('');
@@ -10584,8 +10724,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     function sajuRow(r){
       return '<div class="it"><div class="l1"><span class="ttl">' + esc(r.name) + '</span>' +
         '<span class="no">' + esc(r.receipt) + '</span>' +
-        '<span class="amt">' + wonE(r.price) + '</span></div>' +
-        '<div class="l2"><span>' + esc(r.productLabel) + '</span>' +
+        '<span class="amt">' + esc(fmtMoney(r.price, r.currency)) + '</span></div>' +
+        '<div class="l2">' + (r.brand === '달결' ? '<span class="bdk">🌙 달결</span>' : '') + '<span>' + esc(r.productLabel) + '</span>' +
         (r.consultDate ? '<span>상담 ' + esc(r.consultDate) + ' ' + esc(r.consultTime) + '</span>' : '') +
         '<span>' + esc(r.at) + '</span></div>' +
         '<div class="acts">' + sajuBtns(r) + '</div></div>';
@@ -10718,6 +10858,40 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     return '<button type="button" class="lvc ' + (o.kind || '') + (o.nil ? ' nil' : '') + '" data-act="tab" data-tab="' +
       (o.tab || 'home') + '">' + head + body + '</button>';
   }
+  function liveTestRows(){
+    return ([]).concat((S.llano && S.llano.testRows) || [], (S.saju && S.saju.testRows) || [], (S.shop && S.shop.testRows) || [])
+      .sort(function(a, b){ return String(b.atRaw || '').localeCompare(String(a.atRaw || '')); });
+  }
+  function liveTestRow(r){
+    var d = kstDate(r.atRaw), t = hhmm(r.atRaw) || '';
+    var when = d ? ((d === todayKST() ? '오늘 ' : d.slice(5).replace('-', '/') + ' ') + t).trim() : (r.at || '');
+    return '<div class="tr">' +
+      '<span class="nm">' + esc(r.testName || r.name || '이름 없음') + '</span>' +
+      '<span class="pd">' + brandTag(r) + ' · ' + esc(r.productLabel || r.label || '') + '</span>' +
+      '<span class="amt">' + esc(fmtMoney(r.price != null ? r.price : r.total, r.currency)) + '</span>' +
+      '<span class="st">' + esc(r.statusLabel || '') + '</span>' +
+      '<span class="tm">' + esc(when) + (when ? ' 접수' : '') + (r.why ? ' · ' + esc(r.why) : '') + '</span>' +
+      '</div>';
+  }
+  function drawLiveTests(){
+    var tests = liveTestRows();
+    var btn = $('#l3test'), numEl = $('#l3testN'), tbox = $('#l3testbox');
+    if (!btn || !tbox) return;
+    if (numEl) numEl.textContent = String(tests.length);
+    btn.hidden = !tests.length;
+    if (!tests.length){ btn.setAttribute('aria-expanded', 'false'); tbox.hidden = true; tbox.innerHTML = ''; return; }
+    tbox.innerHTML = '<div class="th">🧪 테스트·점검 기록 ' + tests.length + '건<span>· 실제 손님 집계·매출에서 제외 · 기록은 지우지 않고 보관</span></div>' +
+      tests.map(liveTestRow).join('') +
+      '<div class="tf">전화 0100…(01000000000) · 이름 테스트·점검(測試點檢·テスト点検 등)으로 들어온 QA 기록입니다. 실제 손님 집계에는 넣지 않습니다.</div>';
+    tbox.hidden = btn.getAttribute('aria-expanded') !== 'true';
+  }
+  function toggleLiveTest(){
+    var btn = $('#l3test'), tbox = $('#l3testbox');
+    if (!btn || !tbox) return;
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    drawLiveTests();
+  }
   function drawLive3(){
     var box = $('#live3'); if (!box || !S) return;
     var L = (S.llano && S.llano.rows) || [], J = (S.saju && S.saju.rows) || [], P = (S.shop && S.shop.rows) || [];
@@ -10728,27 +10902,24 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       arr.forEach(function(x){ var t = ts(x.atRaw); if (!b || t > b.t) b = { x:x, t:t }; });
       return b ? b.x : null;
     }
-    function siteTag(site){
-      return site === 'llano' ? '🏠 라노 부동산 · ' : (site === 'saju' ? '🔮 명운사주 · ' : '🛍️ 라노마켓 · ');
-    }
     function stamp(x){
       var d = kstDate(x); if (!d) return '방금';
       var t = hhmm(x) || '';
       return (d === today ? '오늘 ' + t : d.slice(5).replace('-', '/') + ' ' + t).trim();
     }
 
-    /* ① 신규 가입자 — 라노·명운사주 접수 중 가장 최근 한 명 */
+    /* ① 신규 가입자 — 라노·명운사주(달결 포함) 접수 중 가장 최근 한 명 (테스트 기록은 rows 에서 빠짐) */
     var joins = [];
-    L.forEach(function(r){ joins.push({ r:r, site:'llano', label:r.typeLabel || '라노 접수', amt:numv(r.payAmount), atRaw:r.atRaw }); });
-    J.forEach(function(r){ joins.push({ r:r, site:'saju', label:r.productLabel || '명운사주 접수', amt:numv(r.price), atRaw:r.atRaw }); });
+    L.forEach(function(r){ joins.push({ r:r, site:'llano', brand:'라노 부동산', label:r.typeLabel || '라노 접수', amt:numv(r.payAmount), cur:'KRW', atRaw:r.atRaw }); });
+    J.forEach(function(r){ joins.push({ r:r, site:'saju', brand:r.brand || '명운사주', label:r.productLabel || '명운사주 접수', amt:numv(r.price), cur:curCode(r), atRaw:r.atRaw }); });
     var jToday = joins.filter(function(x){ return kstDate(x.r.atRaw) === today; }).length;
     var jn = newest(joins);
     var c1;
     if (jn){
       c1 = liveCard({ kind:'join', ic:'👤', title:'신규 가입자', count:'오늘 ' + jToday + '명', tab:'orders',
         big:jn.r.name || '이름 없음',
-        sub:siteTag(jn.site) + jn.label,
-        amt: jn.amt ? wonE(jn.amt) : '',
+        sub:brandTag(jn) + ' · ' + jn.label,
+        amt: jn.amt ? fmtMoney(jn.amt, jn.cur) : '',
         stl: jn.r.statusLabel || '', stc: liveCls(jn.r.status),
         foot: stamp(jn.r.atRaw) + ' 접수' });
     } else {
@@ -10757,21 +10928,20 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         foot:'새 접수가 들어오면 이름·상품이 여기에 바로 뜨고, 누르면 접수 관리로 갑니다.' });
     }
 
-    /* ② 지금 구매·입금 진행 — 입금 대기·입금 확인·배송 중 */
+    /* ② 지금 구매·입금 진행 — 입금 대기·입금 확인·배송 중. 통화가 다르면 원화로 더하지 않고 통화별로 묶어 표기 */
     var pays = [];
-    P.forEach(function(r){ if (['wait','paid','ship'].indexOf(r.status) >= 0) pays.push({ r:r, site:'shop', label:r.label || '주문', amt:numv(r.total), atRaw:r.atRaw }); });
-    J.forEach(function(r){ if (r.status === 'wait') pays.push({ r:r, site:'saju', label:r.productLabel || '명운사주 접수', amt:numv(r.price), atRaw:r.atRaw }); });
-    L.forEach(function(r){ if (r.status === 'wait' || r.status === 'review') pays.push({ r:r, site:'llano', label:r.typeLabel || '라노 접수', amt:numv(r.payAmount), atRaw:r.atRaw }); });
-    var pSum = 0; pays.forEach(function(x){ pSum += x.amt || 0; });
+    P.forEach(function(r){ if (['wait','paid','ship'].indexOf(r.status) >= 0) pays.push({ r:r, site:'shop', brand:'라노마켓', label:r.label || '주문', amt:numv(r.total), cur:'KRW', atRaw:r.atRaw }); });
+    J.forEach(function(r){ if (r.status === 'wait') pays.push({ r:r, site:'saju', brand:r.brand || '명운사주', label:r.productLabel || '명운사주 접수', amt:numv(r.price), cur:curCode(r), atRaw:r.atRaw }); });
+    L.forEach(function(r){ if (r.status === 'wait' || r.status === 'review') pays.push({ r:r, site:'llano', brand:'라노 부동산', label:r.typeLabel || '라노 접수', amt:numv(r.payAmount), cur:'KRW', atRaw:r.atRaw }); });
     var pn = newest(pays);
     var c2;
     if (pn){
       c2 = liveCard({ kind:'pay', ic:'💳', title:'구매·입금 진행', count: pays.length + '건', tab:'orders',
         big:pn.r.name || '이름 없음',
-        sub:siteTag(pn.site) + pn.label,
-        amt: pn.amt ? wonE(pn.amt) : '',
+        sub:brandTag(pn) + ' · ' + pn.label,
+        amt: pn.amt ? fmtMoney(pn.amt, pn.cur) : '',
         stl: pn.r.statusLabel || '', stc: liveCls(pn.r.status),
-        foot: '진행 ' + pays.length + '건 · 합계 ' + num(pSum) + '원' });
+        foot: '진행 ' + pays.length + '건 · 합계 ' + moneyMixLabel(pays) });
     } else {
       c2 = liveCard({ kind:'pay', ic:'💳', title:'구매·입금 진행', count:'0건', nil:true, tab:'orders',
         nilmsg:'지금 결제·입금 중인 건이 없습니다',
@@ -10784,8 +10954,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     if (!nb){
       var nowMin = (function(){
         try {
-          var s = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', hour12:false }).format(new Date());
-          var q = s.split(':'); return (+q[0]) * 60 + (+q[1]);
+          var s2 = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', hour12:false }).format(new Date());
+          var q = s2.split(':'); return (+q[0]) * 60 + (+q[1]);
         } catch (e){ return 0; }
       })();
       bks.forEach(function(r){
@@ -10809,8 +10979,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       if (nb.consultEnd) when += '~' + nb.consultEnd;
       c3 = liveCard({ kind:'book', ic:'📅', title:'다음 1:1 예약', count:'오늘 ' + bToday + '건', tab:'bookings',
         big:nb.name || '이름 없음',
-        sub:'🔮 명운사주 · ' + (nb.productLabel || '1:1 상담'),
-        amt: numv(nb.price) ? wonE(nb.price) : '',
+        sub:(nb.brand === '달결' ? '🌙 달결' : '🔮 명운사주') + ' · ' + (nb.productLabel || '1:1 상담'),
+        amt: numv(nb.price) ? fmtMoney(nb.price, nb.currency) : '',
         stl: when, stc: liveCls(nb.status),
         foot: (nb.statusLabel || '') + ' · 누르면 예약표' });
     } else {
@@ -10822,6 +10992,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     box.innerHTML = c1 + c2 + c3;
     var sub = $('#l3sub');
     if (sub) sub.textContent = '세 사업 실시간 · ' + clockKST();
+    /* 🧪 테스트 기록 — 실제 손님 집계에서 빠지고 이 토글에서만 따로 봅니다(지우지 않음) */
+    drawLiveTests();
   }
 
   /* ══════════ 3사 통합 매출 · 주문 한눈에 (2026-12-11) ══════════ */
@@ -10869,9 +11041,9 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     fb.innerHTML = feed.slice(0, 14).map(function(f){
       var m = HUB_SITE[f.site] || HUB_SITE.llano;
       return '<div class="hfr" data-act="tab" data-tab="orders" role="button" tabindex="0" title="주문·접수 전체 보기">' +
-        '<span class="tag ' + m.cls + '">' + m.tag + '</span>' +
+        '<span class="tag ' + m.cls + '">' + esc(f.brand || m.tag) + '</span>' +
         '<span class="who">' + esc(f.name || '고객') + '<em>' + esc(f.label || '') + '</em></span>' +
-        '<span class="amt">' + (f.amt ? wonE(f.amt) : '–') + '</span>' +
+        '<span class="amt">' + (f.amt ? esc(fmtMoney(f.amt, f.cur)) : '–') + '</span>' +
         '<span class="st ' + hubStCls(f.st) + '">' + esc(f.stLabel || '') + '</span>' +
         '<span class="tm">' + esc(f.at || '') + (f.addr ? ' · ' + esc(String(f.addr).slice(0, 22)) : '') + '</span>' +
       '</div>';
@@ -12224,6 +12396,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     if (!el) return;
     var act = el.getAttribute('data-act');
     if (act === 'tab'){ try { var _pd = $('#promoDrawer'); if (_pd && !_pd.hidden) closePromo(); } catch (e){} showTab(el.getAttribute('data-tab')); return; }
+    if (act === 'l3test'){ toggleLiveTest(); return; }
     if (act === 'promo'){ openPromo(); return; }
     if (act === 'promoClose'){ closePromo(); return; }
     if (act === 'copy'){ copyText(el.getAttribute('data-kind')); return; }
@@ -14041,8 +14214,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       ' (라노 ' + wonExact(tby.llano || 0) + ', 명운사주 ' + wonExact(tby.saju || 0) + ', 라노마켓 ' + wonExact(tby.shop || 0) + ')');
     out.push('오늘 신규 주문·접수: ' + num(t.todayCount || 0) + '건 (라노 ' + num(tcnt.llano || 0) + ', 사주 ' + num(tcnt.saju || 0) + ', 마켓 ' + num(tcnt.shop || 0) + ')');
     var recent = (S.feed || []).slice(0, 5).map(function(f){
-      var nm = f.site === 'llano' ? '라노' : f.site === 'saju' ? '명운사주' : '라노마켓';
-      return nm + ' ' + (f.name || '') + ' ' + (f.label || '') + (f.amt ? ' ' + won(f.amt) : '') + ' ' + (f.stLabel || '') + ' (' + (f.at || '') + ')';
+      var nm = f.brand || (f.site === 'llano' ? '라노' : f.site === 'saju' ? '명운사주' : '라노마켓');
+      return nm + ' ' + (f.name || '') + ' ' + (f.label || '') + (f.amt ? ' ' + fmtMoney(f.amt, f.cur) : '') + ' ' + (f.stLabel || '') + ' (' + (f.at || '') + ')';
     });
     out.push('최근 주문·접수: ' + (recent.length ? recent.join(' / ') : '없음'));
     out.push('라노 부동산: 이번 달 ' + won(l.periodRevenue || 0) + ' · 정회원 ' + num(l.members || 0) + '명 · 대기 ' + num(l.wait || 0) + ' 검토 ' + num(l.review || 0));
@@ -15182,7 +15355,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         var lim = Math.max(1, Math.min(5, Number(args.limit) || 3));
         var lines = [];
         (S.llano.queue || []).slice(0, lim).forEach(function(r){ lines.push('라노 ' + r.name + ' ' + (r.typeLabel || '') + ' ' + won(r.payAmount || 0)); });
-        (S.saju.queue || []).slice(0, lim).forEach(function(r){ lines.push('명운사주 ' + r.name + ' ' + (r.productLabel || '') + ' ' + won(r.price || 0)); });
+        (S.saju.queue || []).slice(0, lim).forEach(function(r){ lines.push((r.brand === '달결' ? '달결' : '명운사주') + ' ' + r.name + ' ' + (r.productLabel || '') + ' ' + fmtMoney(r.price || 0, r.currency)); });
         (S.shop.queue || []).slice(0, lim).forEach(function(r){ lines.push('라노마켓 ' + r.name + ' ' + (r.label || '') + ' ' + won(r.total || 0)); });
         if (!lines.length) return '대기 중인 신규 접수가 없습니다.';
         vAction('신규 접수 ' + lines.length + '건 읽기');
@@ -15319,8 +15492,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         var recent = (S.feed || []).slice(0, 3);
         if (recent.length){
           lines.push('최근 건은 ' + recent.map(function(f){
-            var nm = f.site === 'saju' ? '명운사주' : f.site === 'shop' ? '라노마켓' : '라노';
-            return nm + ' ' + f.name + ' ' + f.label + (f.amt ? ' ' + won(f.amt) : '');
+            var nm = f.brand || (f.site === 'saju' ? '명운사주' : f.site === 'shop' ? '라노마켓' : '라노');
+            return nm + ' ' + f.name + ' ' + f.label + (f.amt ? ' ' + fmtMoney(f.amt, f.cur) : '');
           }).join(', ') + '입니다.');
         }
         vAction('3사 통합 매출·최근 주문 읽기');
@@ -22230,8 +22403,8 @@ var BP = (function(){
       var pending = (l.wait || 0) + (l.review || 0) + (j.wait || 0) + (m.wait || 0) + (m.paid || 0) + (m.ship || 0);
       var und = MEMOS.filter(function(x){ return !x.done; });
       var recent = (S.feed || []).slice(0, 2).map(function(f){
-        var nm = f.site === 'saju' ? '명운사주' : f.site === 'shop' ? '라노마켓' : '라노';
-        return nm + ' ' + f.name + ' ' + (f.label || '') + (f.amt ? ' ' + wonExact(f.amt) : '');
+        var nm = f.brand || (f.site === 'saju' ? '명운사주' : f.site === 'shop' ? '라노마켓' : '라노');
+        return nm + ' ' + f.name + ' ' + (f.label || '') + (f.amt ? ' ' + fmtMoney(f.amt, f.cur) : '');
       });
       var nb = S.nextBooking || null;
       if (!nb){
@@ -22879,7 +23052,7 @@ var BP = (function(){
       if (q === 'call'){ switchView('phone'); speak('단축 다이얼입니다. 큰 번호를 한 번 누르면 전화가 걸립니다.'); return; }
       if (q === 'orders'){
         switchView('orders');
-        var f = (S.feed || []).slice(0, 3).map(function(r){ return (r.site === 'saju' ? '명운사주 ' : r.site === 'shop' ? '라노마켓 ' : '라노 ') + r.name + ' ' + r.label; });
+        var f = (S.feed || []).slice(0, 3).map(function(r){ return (r.brand || (r.site === 'saju' ? '명운사주' : r.site === 'shop' ? '라노마켓' : '라노')) + ' ' + r.name + ' ' + r.label; });
         speak(f.length ? ('최근 주문·접수입니다. ' + f.join('. ') + '.') : '최근 주문·접수가 없습니다.');
         return;
       }
