@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04141C">
+<meta name="robots" content="noindex,nofollow">
+<title>🎬 영상 보관함 — 라노 CEO 관제실</title>
+<meta name="description" content="라노 CEO 관제실 전용 영상 보관함 — 전사 활성 영상과 공식 유튜브 대표 영상을 한곳에서 클릭 한 번에 재생합니다.">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<style>
+:root{
+  --ink:#F2FBF7; --mut:#B4D8CE; --soft:#8FC4B7; --mint:#8BF0C8; --mint2:#34D399;
+  --gold:#F5D98E; --line:rgba(110,231,183,.22); --line2:rgba(150,220,200,.28);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:0;min-height:100vh;color:var(--ink);
+  background:#04121A;
+  background-image:
+    radial-gradient(1200px 560px at 6% -8%, rgba(13,74,63,.85) 0%, transparent 62%),
+    radial-gradient(1000px 520px at 96% 0%, rgba(12,46,76,.8) 0%, transparent 60%),
+    linear-gradient(180deg,#04161F 0%,#04121A 55%,#030C12 100%);
+  background-attachment:fixed;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;
+}
+body.modalopen{overflow:hidden}
+a{color:#8FE9C8;text-decoration:none}
+button{font-family:inherit}
+.wrap{max-width:1380px;margin:0 auto;padding:14px 14px 36px}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ── 상단 바 ── */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;
+  border-radius:18px;border:1.5px solid rgba(110,231,183,.28);
+  background:linear-gradient(135deg,rgba(9,42,44,.94),rgba(5,22,34,.97));
+  box-shadow:0 18px 44px -32px #000, inset 0 1px 0 rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand img{height:42px;width:auto;display:block;filter:drop-shadow(0 0 12px rgba(95,227,176,.25))}
+.brand .bt{min-width:0}
+.brand h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.brand .sub{display:block;font-size:14px;font-weight:700;color:#A9D2C7;margin-top:2px;line-height:1.35}
+.top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pill{font-size:14px;font-weight:900;color:#DDF3EC;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1.5px solid rgba(150,220,200,.24);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.total{color:#fff;border-color:rgba(95,227,176,.55);background:rgba(18,183,106,.14)}
+.pill b{font-size:15.5px;font-weight:900}
+.auth-chip{font-size:14px;font-weight:900;border-radius:999px;padding:6px 12px;color:#7BFFC4;background:rgba(18,183,106,.15);border:1.5px solid rgba(18,183,106,.55);white-space:nowrap}
+.auth-chip.need{color:#FFC2C2;background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.55)}
+.tbtn{cursor:pointer;border-radius:999px;padding:7px 13px;font-size:14.5px;font-weight:900;color:#EAF6F2;background:rgba(255,255,255,.08);border:1.5px solid rgba(150,220,255,.34);transition:.15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.16)}
+
+/* ── 필터 ── */
+.filters{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:11px 13px;margin-bottom:14px;border-radius:16px;
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(110,231,183,.16)}
+.fgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.chip{cursor:pointer;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:900;color:#D7EFE7;
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(150,220,200,.26);display:inline-flex;align-items:center;gap:7px;
+  transition:.15s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.chip:hover{background:rgba(255,255,255,.13)}
+.chip b{font-size:14px;font-weight:900;color:#9FDCC9;background:rgba(0,0,0,.24);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.chip.on{background:linear-gradient(180deg,#8BF0C8,#34D399);color:#03231A;border-color:#8BF0C8;box-shadow:0 6px 18px -8px rgba(95,227,176,.7)}
+.chip.on b{color:#053B2B;background:rgba(255,255,255,.45)}
+.chip.zero{opacity:.72}
+.fhint{margin-left:auto;font-size:14px;font-weight:700;color:#9CC4BA;white-space:nowrap}
+
+/* ── 카드 격자 ── */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vc{display:flex;flex-direction:column;min-width:0;border-radius:18px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.028));
+  border:1.5px solid rgba(110,231,183,.2);box-shadow:0 16px 40px -30px #000;
+  transition:transform .15s,border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.vc:hover,.vc:focus-within{transform:translateY(-2px);border-color:rgba(95,227,176,.6);box-shadow:0 20px 44px -26px rgba(0,0,0,.9)}
+.vthumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#02141b;overflow:hidden;cursor:pointer}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vthumb.vert img{object-fit:contain;background:radial-gradient(circle at 50% 35%,#10323c 0%,#04121a 70%)}
+.vthumb .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:rgba(143,196,183,.5)}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;
+  background:rgba(4,20,26,.78);border:2px solid rgba(95,227,176,.9);color:#EFFFF8;font-size:24px;
+  display:flex;align-items:center;justify-content:center;padding-left:4px;box-shadow:0 10px 26px -10px #000;pointer-events:none}
+.vdur{position:absolute;right:9px;bottom:9px;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,.84);color:#fff;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;pointer-events:none}
+.vkind{position:absolute;left:9px;top:9px;padding:3px 9px;border-radius:8px;font-size:13px;font-weight:900;color:#03231A;background:#8BF0C8;pointer-events:none}
+.vkind.yt{background:#FF4D4D;color:#fff}
+.vkind.vertlbl{left:auto;right:9px;top:9px;background:rgba(4,20,26,.82);color:#DDF3EC;border:1px solid rgba(150,220,200,.35)}
+.vbody{display:flex;flex-direction:column;gap:7px;padding:13px 14px 14px;flex:1 1 auto;min-width:0}
+.vtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vbadge{font-size:13.5px;font-weight:900;padding:3px 10px;border-radius:999px;border:1.5px solid;white-space:nowrap}
+.vtag{font-size:13.5px;font-weight:800;color:#9CCDBF}
+.vtitle{margin:0;font-size:17px;line-height:1.36;font-weight:900;color:#fff;letter-spacing:-.012em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vdesc{margin:0;font-size:14.5px;line-height:1.5;color:#B9DBD2;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vmeta{font-size:14px;font-weight:800;color:#93C8BB;font-variant-numeric:tabular-nums}
+.vgo{margin-top:auto;cursor:pointer;border:0;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:900;color:#03231A;
+  background:linear-gradient(180deg,#8BF0C8,#34D399);display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 8px 20px -12px rgba(52,211,153,.9);transition:.15s}
+.vgo:hover{filter:brightness(1.07)}
+.vgo:active{transform:scale(.985)}
+
+/* 브랜드 색 */
+.b-llano{color:#7BFFC4;background:rgba(18,183,106,.15);border-color:rgba(52,211,153,.55)}
+.b-pro{color:#F5D98E;background:rgba(245,217,142,.13);border-color:rgba(245,217,142,.55)}
+.b-mys{color:#D6C8FF;background:rgba(196,181,253,.14);border-color:rgba(196,181,253,.55)}
+.b-dalkyeol{color:#FFC2E2;background:rgba(249,168,212,.14);border-color:rgba(249,168,212,.55)}
+.b-group{color:#A5E1FF;background:rgba(125,211,252,.14);border-color:rgba(125,211,252,.55)}
+.b-other{color:#DCE7EC;background:rgba(203,213,225,.14);border-color:rgba(203,213,225,.5)}
+
+.empty{padding:28px 16px;border-radius:16px;text-align:center;font-size:15.5px;font-weight:800;color:#C4E2DA;
+  background:rgba(255,255,255,.035);border:1.5px dashed rgba(150,220,200,.3);line-height:1.75}
+.empty b{color:#fff}
+.empty a{font-weight:900;text-decoration:underline}
+
+/* ── 하단 안내 ── */
+.foot{margin-top:16px;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(150,220,200,.14);
+  font-size:14px;font-weight:700;color:#9CC4BA;line-height:1.7}
+.foot b{color:#CFEDE3}
+.foot p{margin:0 0 5px}
+.foot p:last-child{margin-bottom:0}
+
+/* ── PIN 게이트 ── */
+.gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(2,10,14,.88);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:400px;border-radius:20px;padding:24px 22px 20px;text-align:center;
+  background:linear-gradient(165deg,rgba(12,52,46,.98),rgba(5,22,32,.99));
+  border:1.5px solid rgba(95,227,176,.45);box-shadow:0 30px 80px -30px #000}
+.gate-card .lk{font-size:38px;line-height:1;filter:drop-shadow(0 0 14px rgba(95,227,176,.55))}
+.gate-card h3{margin:12px 0 6px;font-size:20px;font-weight:900;color:#fff}
+.gate-card p{margin:0 0 16px;font-size:14.5px;font-weight:700;color:#A9D2C7;line-height:1.55}
+.gate-card input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid rgba(150,220,200,.32);background:rgba(0,0,0,.32);color:#fff;font-size:20px;font-weight:900;letter-spacing:.26em;text-align:center;outline:none}
+.gate-card input:focus{border-color:#5FE3B0;box-shadow:0 0 0 3px rgba(95,227,176,.22)}
+.gate-card button{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;cursor:pointer;font-size:16px;font-weight:900;
+  background:linear-gradient(180deg,#8BF0C8,#34D399);color:#03231A}
+.gate-card button:disabled{opacity:.6;cursor:default}
+.gate-err{min-height:20px;margin-top:9px;font-size:14px;font-weight:800;color:#FFB4B4}
+
+/* ── 플레이어 모달 ── */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px;
+  background:rgba(1,8,12,.93);backdrop-filter:blur(8px)}
+.modal[hidden]{display:none}
+.mbox{width:min(1180px,96vw);max-height:96vh;display:flex;flex-direction:column;gap:10px;min-width:0}
+.mhead{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-width:0}
+.mbadge{font-size:14px;font-weight:900;padding:4px 11px;border-radius:999px;border:1.5px solid;white-space:nowrap}
+.mtitle{margin:0;font-size:18px;line-height:1.35;font-weight:900;color:#fff;letter-spacing:-.01em;
+  flex:1 1 280px;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mmeta{font-size:14px;font-weight:800;color:#9CC4BA;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mbtn{cursor:pointer;border-radius:999px;padding:8px 13px;font-size:14.5px;font-weight:900;color:#EAF6F2;background:rgba(255,255,255,.09);border:1.5px solid rgba(150,220,255,.36);white-space:nowrap}
+.mbtn:hover{background:rgba(255,255,255,.17)}
+.mclose{cursor:pointer;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:900;color:#03231A;
+  background:linear-gradient(180deg,#8BF0C8,#34D399);border:0;white-space:nowrap}
+.mclose:hover{filter:brightness(1.07)}
+.mstage{position:relative;background:#000;border-radius:18px;overflow:hidden;border:1.5px solid rgba(110,231,183,.45);
+  display:flex;align-items:center;justify-content:center;min-height:120px;max-height:80vh}
+.mstage video.mpv{display:block;width:auto;max-width:100%;max-height:78vh;height:auto;background:#000;outline:none}
+.mstage iframe.ypv{display:block;width:100%;aspect-ratio:16/9;max-height:78vh;border:0;background:#000}
+.mstage.vert iframe.ypv{width:auto;height:78vh;aspect-ratio:9/16;max-width:100%}
+.mstage .mmsg{position:absolute;left:0;right:0;bottom:0;padding:9px 14px;font-size:14.5px;font-weight:900;color:#FFD0D0;background:rgba(60,10,10,.92);text-align:center}
+.mfoot{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-width:0}
+.mdesc{font-size:14.5px;font-weight:700;color:#B9DBD2;min-width:0;flex:1 1 260px;line-height:1.5}
+.malt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.malt .albl{font-size:14px;font-weight:900;color:#9CC4BA}
+.malt button{cursor:pointer;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:900;color:#DDF3EC;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(150,220,200,.3)}
+.malt button.on{background:linear-gradient(180deg,#8BF0C8,#34D399);color:#03231A;border-color:#8BF0C8}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:95;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:900;
+  background:rgba(8,40,36,.96);border:1.5px solid rgba(95,227,176,.5);color:#C4FFE6;box-shadow:0 16px 40px -20px #000;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+
+@media (max-width:1080px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fhint{display:none}
+}
+@media (max-width:640px){
+  .wrap{padding:10px 10px 28px}
+  .top{padding:10px 12px;gap:8px}
+  .brand img{height:34px}
+  .brand h1{font-size:18px}
+  .brand .sub{font-size:13px}
+  .top-r{gap:6px}
+  .pill{font-size:13.5px;padding:5px 10px}
+  .pill b{font-size:14.5px}
+  .auth-chip{font-size:13.5px;padding:5px 10px}
+  .tbtn{font-size:14px;padding:6px 11px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .filters{padding:10px 10px;gap:8px}
+  .fgrp{gap:6px}
+  .chip{padding:8px 13px;font-size:14.5px}
+  .vtitle{font-size:17px}
+  .vdesc{font-size:14.5px}
+  .modal{padding:8px}
+  .mbox{width:100%;max-height:98vh;gap:8px}
+  .mbadge{order:1}
+  .mclose{order:2;margin-left:auto;padding:8px 14px}
+  .mtitle{order:3;flex:1 1 100%;font-size:17px}
+  .mmeta{order:4}
+  .mbtn{order:5;margin-left:auto}
+  .mstage{border-radius:14px}
+  .mstage video.mpv{max-height:62vh}
+  .mstage.vert iframe.ypv{height:62vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+
+  <!-- ══════════ 상단 바 ══════════ -->
+  <header class="top">
+    <div class="brand">
+      <img src="../assets/llano_trade_logo_alpha.png?v=20261218trade" alt="LLANO 라노">
+      <div class="bt">
+        <h1>🎬 영상 보관함</h1>
+        <span class="sub">관제실 PIN 전용 · 전사 활성 영상 원클릭 재생 · 원본 경로 그대로 참조(복사본 0)</span>
+      </div>
+    </div>
+    <div class="top-r">
+      <span class="pill total" id="sumTotal">총 <b>0</b>편</span>
+      <span class="pill" id="sumKind">MP4 0 · YouTube 0</span>
+      <span class="auth-chip need" id="authChip">🔒 PIN 필요</span>
+      <a class="tbtn" href="./index.html" title="라노 CEO 관제실로">← 관제실</a>
+    </div>
+  </header>
+
+  <!-- ══════════ PIN 인증 뒤 표시 ══════════ -->
+  <div id="app" hidden>
+
+    <!-- 브랜드 필터 -->
+    <div class="filters">
+      <div class="fgrp" id="brandChips" role="group" aria-label="브랜드 필터"></div>
+      <span class="fhint">카드 한 번 누르면 큰 화면으로 바로 재생 · 닫으면 정지</span>
+    </div>
+
+    <!-- 영상 카드 -->
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="empty" id="empty" hidden></div>
+
+    <div class="foot">
+      <p><b>수집 원칙</b> — llano.co.kr 저장소의 활성 MP4 20개(관제실 부서·배경 루프 포함) · 외부 실서버 공개 MP4 3편(명운사주 2 · 달결 1, HTTP 200 확인) · 공식 유튜브 대표작 8편(본편·쇼츠, oEmbed 200 확인). 모든 영상은 <b>기존 경로·원본 URL을 그대로 참조</b>하며 복사본은 0개입니다.</p>
+      <p><b>실측값</b> — 재생시간 · 용량 · 해상도는 ffprobe 실측값입니다. YouTube 재생시간은 oEmbed 가 제공하지 않아 표기하지 않았습니다. LLANO Pro 는 현재 공개된 영상이 0편입니다.</p>
+      <p><b>보호</b> — 관제실과 같은 PIN·같은 세션(localStorage <span class="mono">ceo.sess.v1</span>)입니다. PIN 인증 전에는 영상 목록이 열리지 않습니다. 개인 연락처 0건.</p>
+    </div>
+  </div>
+
+  <!-- ══════════ PIN 게이트 ══════════ -->
+  <div class="gate" id="gate" hidden>
+    <form class="gate-card" id="gateForm" autocomplete="off">
+      <div class="lk">🔐</div>
+      <h3>관제실 PIN으로 열기</h3>
+      <p>관제실과 같은 PIN·같은 세션입니다.<br>PIN을 넣으면 바로 영상 보관함이 열립니다.</p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 PIN" maxlength="32">
+      <button id="pinGo" type="submit">열기</button>
+      <div class="gate-err" id="pinErr"></div>
+    </form>
+  </div>
+
+  <!-- ══════════ 인라인 플레이어 모달 ══════════ -->
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mbox">
+      <div class="mhead">
+        <span class="mbadge" id="mBadge"></span>
+        <h2 class="mtitle" id="mTitle"></h2>
+        <span class="mmeta" id="mMeta"></span>
+        <a class="mbtn" id="mSrc" href="#" target="_blank" rel="noopener">↗ 원본 열기</a>
+        <button class="mclose" id="mClose" type="button">✕ 닫기</button>
+      </div>
+      <div class="mstage" id="mStage"></div>
+      <div class="mfoot">
+        <span class="mdesc" id="mDesc"></span>
+        <span class="malt" id="mAlt"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  if (window.__LLANO_VIDEO_VAULT__) return;
+  window.__LLANO_VIDEO_VAULT__ = true;
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var SESSKEY = 'ceo.sess.v1';
+  var PINKEY = 'ceo.pin.v1';
+
+  var CAT = [{"brand":"llano","kind":"mp4","tag":"대표 사용법","vert":false,"title":"라노 1분 사용법 — 주소 하나로 끝내는 부동산 권리분석","desc":"주소 하나로 권리분석 · AI 감정가 · 경매까지 — 1분 사용법 영상","src":"/assets/llano_guide_1min_20261229.mp4","poster":"/assets/llano_guide_1min_20261229_poster.jpg","dur":60.5,"size":16138565,"w":1280,"h":720,"date":"2026-12-29","id":"v01"},{"brand":"llano","kind":"mp4","tag":"쇼츠 · 세로","vert":true,"title":"라노 30초 사용법 — 주말 임장 필수 앱","desc":"30초로 보는 라노 부동산 핵심 — 주말 임장 필수 앱","src":"/promo-shorts-30s.mp4","poster":"/promo-shorts-poster.jpg","dur":30.0,"size":13877064,"w":1080,"h":1920,"date":"2026-12-05","id":"v02"},{"brand":"llano","kind":"mp4","tag":"시스템 가이드","vert":false,"title":"라노 부동산 시스템 — 구축·데이터·구동방식","desc":"주소 한 줄 권리분석 · 공공데이터 10종 · 자동 물건 탐색까지 (2분 09초)","src":"/ceo/assets/video/llano_re_guide_20261214.mp4","poster":"/ceo/assets/video/llano_re_guide_20261214_poster.jpg","dur":129.2,"size":15036340,"w":1920,"h":1080,"date":"2026-12-14","id":"v03"},{"brand":"llano","kind":"yt","yt":"xhPyjBFWcUE","fmt":"wide","tag":"YouTube · 본편","title":"주소 하나면 회원가입부터 권리분석까지 1분 | 전국 실거래·법원경매·공매·NPL·계약서·세금까지 한 화면 — 라노 부동산 실사용 가이드","desc":"라노 부동산 공식 유튜브 대표 본편 (oEmbed 2026-12-29 확인)","poster":"https://i.ytimg.com/vi/xhPyjBFWcUE/maxresdefault.jpg","watch":"https://www.youtube.com/watch?v=xhPyjBFWcUE","id":"v04"},{"brand":"llano","kind":"yt","yt":"QGv2jha2Llg","fmt":"shorts","tag":"YouTube · 쇼츠","vert":true,"title":"권리분석만 있는 게 아닙니다 — 실거래·경매·공매·NPL·계약서·세금·임장 한 화면 | 라노 부동산","desc":"라노 부동산 공식 유튜브 대표 쇼츠","poster":"https://i.ytimg.com/vi/QGv2jha2Llg/maxresdefault.jpg","watch":"https://www.youtube.com/shorts/QGv2jha2Llg","id":"v05"},{"brand":"mys","kind":"mp4","tag":"시스템 가이드","vert":false,"title":"명운사주 시스템 — 구축·습득자료·구동방식","desc":"강의 216편 · 지식카드 198장 · 고전 5서, 10인 AI 상담사의 구동 방식","src":"/ceo/assets/video/myeongunsaju_guide_20261214.mp4","poster":"/ceo/assets/video/myeongunsaju_guide_20261214_poster.jpg","dur":167.666667,"size":15177263,"w":1920,"h":1080,"date":"2026-12-14","id":"v06"},{"brand":"mys","kind":"mp4","tag":"공식 대표 영상","vert":false,"title":"명운사주 스토리 — 대가의 통찰, AI의 정밀함","desc":"명운사주 공개 대표 영상 (myeongunsaju.com 실서버 · HTTP 200 확인)","src":"https://myeongunsaju.com/assets/myeongun_story_v1.mp4","poster":"https://myeongunsaju.com/assets/og_thumb_v2.jpg","dur":73.333333,"size":17731269,"w":1920,"h":1080,"date":"2026-12-20","id":"v07"},{"brand":"mys","kind":"mp4","tag":"배경 루프","vert":false,"title":"명운사주 한옥 서재 3D 배경 — 모션 미리보기","desc":"명운사주 첫 화면 한옥 서재 배경 루프 (6.5초) · 실서버 HTTP 200 확인","src":"https://myeongunsaju.com/assets/hanok/myeongun_hanok_motion_preview.mp4","poster":"https://myeongunsaju.com/assets/hanok/myeongun_hanok_bg_2_web.jpg","alt":[{"label":"720p (모바일)","src":"https://myeongunsaju.com/assets/hanok/myeongun_hanok_motion_preview_720p.mp4","size":362269}],"dur":6.5,"size":835466,"w":1600,"h":900,"date":"2026-12-13","id":"v08"},{"brand":"mys","kind":"yt","yt":"HmrNcKT9lKQ","fmt":"wide","tag":"YouTube · 본편","title":"사주는 점이 아닙니다 — 대면 상담부터 A4 20쪽 정밀 리포트까지 | 명운사주","desc":"명운사주 공식 유튜브 대표 본편 (oEmbed 2026-12-29 확인)","poster":"https://i.ytimg.com/vi/HmrNcKT9lKQ/maxresdefault.jpg","watch":"https://www.youtube.com/watch?v=HmrNcKT9lKQ","id":"v09"},{"brand":"mys","kind":"yt","yt":"JEVAqIPqxt0","fmt":"shorts","tag":"YouTube · 쇼츠","vert":true,"title":"사주는 점이 아닙니다 — 생년월일 5초, 선생님이 마주 앉아 목소리로 풉니다 | 명운사주","desc":"명운사주 공식 유튜브 대표 쇼츠","poster":"https://i.ytimg.com/vi/JEVAqIPqxt0/maxresdefault.jpg","watch":"https://www.youtube.com/shorts/JEVAqIPqxt0","id":"v10"},{"brand":"dalkyeol","kind":"mp4","tag":"상담 영상 · 세로","vert":true,"title":"하린의 실제 사주 상담 — 3문 3답 맛보기","desc":"달결 하린 상담사의 실제 3문 3답 상담 미리보기 (dalkyeol.com 실서버 · HTTP 200 확인)","src":"https://dalkyeol.com/img/vid/harin_qa_preview.mp4","poster":"/ceo/assets/video/dalkyeol_harin_qa_poster.jpg","dur":92.066667,"size":4879091,"w":720,"h":1280,"date":"2026-12-24","id":"v11"},{"brand":"dalkyeol","kind":"yt","yt":"VEaVCtTqDUY","fmt":"wide","tag":"YouTube · 본편","title":"그 사람 속마음, 언제 연락이 올까? — 6축 궁합부터 대면 상담까지 | 달결","desc":"달결 공식 유튜브 대표 본편 (한국판)","poster":"https://i.ytimg.com/vi/VEaVCtTqDUY/maxresdefault.jpg","watch":"https://www.youtube.com/watch?v=VEaVCtTqDUY","id":"v12"},{"brand":"dalkyeol","kind":"yt","yt":"h4_w_5FbF24","fmt":"shorts","tag":"YouTube · 쇼츠","vert":true,"title":"그 사람 속마음, 언제 연락이 올까? — 30초로 보는 달결 사주 | 달결","desc":"달결 공식 유튜브 대표 쇼츠 (한국판)","poster":"https://i.ytimg.com/vi/h4_w_5FbF24/maxresdefault.jpg","watch":"https://www.youtube.com/shorts/h4_w_5FbF24","id":"v13"},{"brand":"dalkyeol","kind":"yt","yt":"CBTBnlkntDo","fmt":"wide","tag":"YouTube · 본편 (JP)","title":"あの人の本音、連絡はいつ来る？ — 六軸の相性から対面鑑定まで | 月縁 四柱推命","desc":"달결 일본판 공식 유튜브 대표 본편","poster":"https://i.ytimg.com/vi/CBTBnlkntDo/maxresdefault.jpg","watch":"https://www.youtube.com/watch?v=CBTBnlkntDo","id":"v14"},{"brand":"dalkyeol","kind":"yt","yt":"8NkQT-PvlYs","fmt":"shorts","tag":"YouTube · 쇼츠 (JP)","vert":true,"title":"あの人の本音、連絡はいつ来る？ — 30秒で見る四柱推命 | 月縁 四柱推命","desc":"달결 일본판 공식 유튜브 대표 쇼츠","poster":"https://i.ytimg.com/vi/8NkQT-PvlYs/maxresdefault.jpg","watch":"https://www.youtube.com/shorts/8NkQT-PvlYs","id":"v15"},{"brand":"group","kind":"mp4","tag":"대표 연설","vert":false,"title":"라노 그룹 글로벌 비전 연설 — 임동호 대표","desc":"전 세계 젊은이들에게 보내는 비전 선언 (720p 웹본)","src":"/ceo/assets/video/llano_vision_speech_20261213.mp4","poster":"/ceo/assets/video/llano_vision_speech_20261213_poster.jpg","watch":"https://youtu.be/Fxdzzarw3AQ","dur":74.2,"size":11348252,"w":1280,"h":720,"date":"2026-12-13","id":"v16"},{"brand":"group","kind":"mp4","tag":"3D 투어","vert":false,"title":"라노타워 3D 사옥 입체 투어","desc":"지상 40층 본사 외관과 층별 공간을 3D로 한 바퀴 (관제실판)","src":"/ceo/assets/video/llano_hq_3d_tour_20261214.mp4","poster":"/ceo/assets/video/llano_hq_3d_tour_20261214_poster.jpg","dur":28.6,"size":10362726,"w":1280,"h":720,"date":"2026-12-14","id":"v17"},{"brand":"group","kind":"mp4","tag":"3D 투어 · 풀HD","vert":false,"title":"라노 그룹 본사 사옥 3D 입체 투어 (풀HD)","desc":"1F 그랜드 로비 → 15F AI 센터 → 야간 AI 근무 플로어 (28초)","src":"/group/assets/hq-tour-1080.mp4","poster":"/group/assets/hq-tour-poster.jpg","alt":[{"label":"720p","src":"/group/assets/hq-tour-720.mp4","size":6586644}],"dur":28.6,"size":13588342,"w":1920,"h":1080,"date":"2026-12-14","id":"v18"},{"brand":"other","kind":"mp4","tag":"라노 AI 앱","vert":false,"title":"라노 AI — 전체 기능·보안·사용법 총정리","desc":"왜 만들었고, 무엇을 붙였고, 어떻게 잠갔는지 2분 15초 총정리","src":"/ceo/assets/video/llano_ai_guide_20261213.mp4","poster":"/ceo/assets/video/llano_ai_guide_20261213_poster.jpg","dur":135.3,"size":14929769,"w":1920,"h":1080,"date":"2026-12-13","id":"v19"},{"brand":"other","kind":"mp4","tag":"라노마켓","vert":false,"title":"라노마켓 — 구축·운영·향후방안","desc":"하루 만에 문을 연 과정, 위탁배송·24시간 AI CS, 다음은 결제","src":"/ceo/assets/video/llanomarket_guide_20261214.mp4","poster":"/ceo/assets/video/llanomarket_guide_20261214_poster.jpg","dur":115.3,"size":15833923,"w":1920,"h":1080,"date":"2026-12-14","id":"v20"},{"brand":"other","kind":"mp4","tag":"관제실 투자 전망실","vert":false,"title":"라노 애널리스트 — 금융투자 시스템","desc":"755개 원화 마켓 전수 스캔 · 4줄 진단 · 매매 타이밍 시뮬레이터","src":"/ceo/assets/video/invest_analyst_guide_20261214.mp4","poster":"/ceo/assets/video/invest_analyst_guide_20261214_poster.jpg","dur":116.333333,"size":22745765,"w":1920,"h":1080,"date":"2026-12-14","id":"v21"},{"brand":"other","kind":"mp4","tag":"관제실 루프","vert":false,"title":"비서 '자연' 스튜디오 루프","desc":"관제실 비서 자연 스튜디오 영상 루프 (8초 · 음성 없음)","src":"/ceo/d3assets/assistant_jayeon_studio.mp4","poster":"/ceo/d3assets/assistant_jayeon_poster.jpg","dur":8.0,"size":239216,"w":960,"h":540,"date":"2026-12-11","id":"v22"},{"brand":"other","kind":"mp4","tag":"관제실 루프","vert":false,"title":"데이터센터 배경 루프","desc":"세이지 상황실 · 관제실 배경 모션 (5초 루프)","src":"/ceo/assets/datacenter-bg.mp4","poster":"/ceo/assets/datacenter-bg.webp","dur":5.0,"size":5044180,"w":1440,"h":810,"date":"2026-12-13","id":"v23"},{"brand":"other","kind":"mp4","tag":"부서 소개 루프","vert":false,"title":"부동산·NPL 사업부 — 부서 소개 루프","desc":"관제실 조직도 부서 소개 5초 루프","src":"/ceo/assets/dept/re.mp4","poster":"/ceo/assets/dept/re.webp","dur":5.041667,"size":853454,"w":1280,"h":720,"date":"2026-12-13","id":"v24"},{"brand":"other","kind":"mp4","tag":"부서 소개 루프","vert":false,"title":"라노마켓 커머스 사업부 — 부서 소개 루프","desc":"관제실 조직도 부서 소개 5초 루프","src":"/ceo/assets/dept/market.mp4","poster":"/ceo/assets/dept/market.webp","dur":5.041667,"size":611965,"w":1280,"h":720,"date":"2026-12-13","id":"v25"},{"brand":"other","kind":"mp4","tag":"부서 소개 루프","vert":false,"title":"세이지(SAGE) 사주 사업부 — 부서 소개 루프","desc":"관제실 조직도 부서 소개 5초 루프","src":"/ceo/assets/dept/sage.mp4","poster":"/ceo/assets/dept/sage.webp","dur":5.041667,"size":590283,"w":1280,"h":720,"date":"2026-12-13","id":"v26"},{"brand":"other","kind":"mp4","tag":"부서 소개 루프","vert":false,"title":"재무·행정 관리실 — 부서 소개 루프","desc":"관제실 조직도 부서 소개 5초 루프","src":"/ceo/assets/dept/fin.mp4","poster":"/ceo/assets/dept/fin.webp","dur":5.041667,"size":547984,"w":1280,"h":720,"date":"2026-12-13","id":"v27"},{"brand":"other","kind":"mp4","tag":"부서 소개 루프","vert":false,"title":"홍보·유튜브 제작부 — 부서 소개 루프","desc":"관제실 조직도 부서 소개 5초 루프","src":"/ceo/assets/dept/promo.mp4","poster":"/ceo/assets/dept/promo.webp","dur":5.041667,"size":662962,"w":1280,"h":720,"date":"2026-12-13","id":"v28"},{"brand":"other","kind":"mp4","tag":"부서 소개 루프","vert":false,"title":"보안·B2B 기술부 — 부서 소개 루프","desc":"관제실 조직도 부서 소개 5초 루프","src":"/ceo/assets/dept/sec.mp4","poster":"/ceo/assets/dept/sec.webp","dur":5.041667,"size":852367,"w":1280,"h":720,"date":"2026-12-13","id":"v29"},{"brand":"other","kind":"mp4","tag":"부서 소개 루프","vert":false,"title":"투자·자산운용부 — 부서 소개 루프","desc":"관제실 조직도 부서 소개 5초 루프","src":"/ceo/assets/dept/invest.mp4","poster":"/ceo/assets/dept/invest.webp","dur":5.041667,"size":620366,"w":1280,"h":720,"date":"2026-12-13","id":"v30"}];
+  var BRANDS = {
+    all:      { label: '전체',       cls: 'b-llano' },
+    llano:    { label: '라노 부동산', cls: 'b-llano' },
+    pro:      { label: 'LLANO Pro',  cls: 'b-pro' },
+    mys:      { label: '명운사주',    cls: 'b-mys' },
+    dalkyeol: { label: '달결',       cls: 'b-dalkyeol' },
+    group:    { label: '라노 그룹',   cls: 'b-group' },
+    other:    { label: '기타',       cls: 'b-other' }
+  };
+  var ORDER = ['all', 'llano', 'pro', 'mys', 'dalkyeol', 'group', 'other'];
+  var EMPTY = {
+    pro: '<b>LLANO Pro</b> 전용 영상은 아직 공개된 것이 없습니다 (0편).<br>pro.llano.co.kr 에 영상을 올리면 여기에 바로 추가됩니다. · <a href="https://pro.llano.co.kr/" target="_blank" rel="noopener">LLANO Pro 열기 ↗</a>'
+  };
+
+  var S = { token: '', pin: '', brand: 'all', lastAt: 0, cur: null };
+  var $ = function (s) { return document.querySelector(s); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function hms(ms) { var d = new Date(ms + 9 * 3600 * 1000); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); }
+  function fmtDur(sec) {
+    var t = Math.max(0, Math.round(Number(sec) || 0));
+    return Math.floor(t / 60) + ':' + pad2(t % 60);
+  }
+  function fmtDurLong(sec) {
+    var t = Math.max(0, Math.round(Number(sec) || 0));
+    if (t < 60) return t + '초';
+    return Math.floor(t / 60) + '분 ' + pad2(t % 60) + '초';
+  }
+  function fmtSize(b) {
+    var n = Number(b) || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + 'MB';
+    return (n / 1024).toFixed(0) + 'KB';
+  }
+  function brandOf(k) { return BRANDS[k] || BRANDS.other; }
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+  function shortErr(e, status) {
+    if (status === 401) return 'PIN 인증이 필요합니다';
+    if (!e) return '연결 실패';
+    var s = String(e.message || e);
+    if (/Failed to fetch|NetworkError|load failed/i.test(s)) return '인터넷 연결을 확인해 주세요';
+    return s.slice(0, 60);
+  }
+
+  /* ── 인증: 관제실·회원 명단과 같은 세션 토큰(ceo.sess.v1) 공유 ── */
+  function sessRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e) { }
+    return null;
+  }
+  function sessWrite(t, until) {
+    S.token = String(t || '');
+    try { localStorage.setItem(SESSKEY, JSON.stringify({ t: S.token, until: until || '' })); } catch (e) { }
+  }
+  function gate(show, msg) {
+    var g = $('#gate'), chip = $('#authChip');
+    if (g) g.hidden = !show;
+    if (chip) {
+      chip.className = 'auth-chip' + (show ? ' need' : '');
+      chip.textContent = show ? '🔒 PIN 필요' : '🔐 PIN 인증됨';
+    }
+    if (msg) { var er = $('#pinErr'); if (er) er.textContent = msg; }
+  }
+  function authFail(msg) {
+    S.token = ''; S.pin = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e) { }
+    try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+    $('#app').hidden = true;
+    gate(true, msg || '세션이 만료되었습니다. PIN을 다시 넣어 주세요.');
+  }
+  function unlock() {
+    gate(false);
+    var app = $('#app');
+    if (app.hidden) { app.hidden = false; }
+    S.lastAt = Date.now();
+  }
+  function verifySession() {
+    return fetch(API + '/ceo/session?token=' + encodeURIComponent(S.token), {
+      headers: { 'X-Admin-Token': S.token }, cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.ok !== true) { var e = new Error((d && d.message) || '세션 확인 실패'); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+  function loginPin(pin) {
+    return fetch(API + '/ceo/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: pin, site: 'ceo', days: 30, page: '/ceo/videos.html' }),
+      cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.ok !== true) { var e = new Error((d && d.message) || 'PIN 확인 실패'); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+
+  /* ── 목록 그리기 ── */
+  function countOf(k) {
+    if (k === 'all') return CAT.length;
+    var n = 0; for (var i = 0; i < CAT.length; i++) if (CAT[i].brand === k) n++;
+    return n;
+  }
+  function renderChips() {
+    var h = '';
+    for (var i = 0; i < ORDER.length; i++) {
+      var k = ORDER[i], n = countOf(k);
+      h += '<button type="button" class="chip' + (k === S.brand ? ' on' : '') + (n === 0 ? ' zero' : '') + '" data-brand="' + k + '" aria-pressed="' + (k === S.brand ? 'true' : 'false') + '">' +
+        esc(brandOf(k).label) + ' <b>' + n + '</b></button>';
+    }
+    $('#brandChips').innerHTML = h;
+  }
+  function renderSums() {
+    var mp4 = 0, yt = 0;
+    for (var i = 0; i < CAT.length; i++) { if (CAT[i].kind === 'yt') yt++; else mp4++; }
+    $('#sumTotal').innerHTML = '총 <b>' + CAT.length + '</b>편';
+    $('#sumKind').textContent = 'MP4 ' + mp4 + ' · YouTube ' + yt;
+  }
+  function cardHTML(c, idx) {
+    var b = brandOf(c.brand);
+    var isYt = c.kind === 'yt';
+    var img = c.poster
+      ? '<img src="' + esc(c.poster) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
+      : '<span class="noimg" aria-hidden="true">🎬</span>';
+    var durTxt = isYt ? (c.fmt === 'shorts' ? '쇼츠' : '본편') : fmtDur(c.dur);
+    var metaTxt = isYt
+      ? ('YouTube · ' + (c.fmt === 'shorts' ? '쇼츠 9:16' : '본편 16:9') + ' · ' + esc(c.tag))
+      : (fmtDurLong(c.dur) + ' · ' + fmtSize(c.size) + ' · ' + c.w + '×' + c.h);
+    return '' +
+      '<article class="vc" data-i="' + idx + '" data-brand="' + c.brand + '" data-kind="' + c.kind + '">' +
+        '<button type="button" class="vthumb' + (c.vert ? ' vert' : '') + '" aria-label="' + esc(c.title) + ' — 바로 재생">' +
+          img +
+          '<span class="vkind' + (isYt ? ' yt' : '') + '">' + (isYt ? 'YouTube' : 'MP4') + '</span>' +
+          (c.vert ? '<span class="vkind vertlbl">9:16 세로</span>' : '') +
+          '<span class="vplay" aria-hidden="true">▶</span>' +
+          '<span class="vdur">' + esc(durTxt) + '</span>' +
+        '</button>' +
+        '<div class="vbody">' +
+          '<div class="vtop"><span class="vbadge ' + b.cls + '">' + esc(b.label) + '</span><span class="vtag">' + esc(c.tag || '') + '</span></div>' +
+          '<h3 class="vtitle">' + esc(c.title) + '</h3>' +
+          '<p class="vdesc">' + esc(c.desc || '') + '</p>' +
+          '<div class="vmeta">' + metaTxt + '</div>' +
+          '<button type="button" class="vgo" data-play="' + idx + '" aria-label="' + esc(c.title) + ' 바로 재생">▶ 바로 재생</button>' +
+        '</div>' +
+      '</article>';
+  }
+  function renderGrid() {
+    var h = '', n = 0;
+    for (var i = 0; i < CAT.length; i++) {
+      if (S.brand !== 'all' && CAT[i].brand !== S.brand) continue;
+      h += cardHTML(CAT[i], i); n++;
+    }
+    $('#grid').innerHTML = h;
+    var emp = $('#empty');
+    if (n === 0) {
+      emp.innerHTML = EMPTY[S.brand] || '이 브랜드의 영상이 아직 없습니다.';
+      emp.hidden = false;
+    } else {
+      emp.hidden = true; emp.innerHTML = '';
+    }
+    renderChips();
+  }
+
+  /* ── 플레이어 모달 ── */
+  function stopPlayer() {
+    var st = $('#mStage');
+    var v = st.querySelector('video');
+    if (v) {
+      try { v.pause(); } catch (e) { }
+      try { v.removeAttribute('src'); v.load(); } catch (e2) { }
+    }
+    st.innerHTML = '';
+  }
+  function closeModal() {
+    if ($('#modal').hidden) return;
+    stopPlayer();
+    $('#modal').hidden = true;
+    document.body.classList.remove('modalopen');
+    S.cur = null;
+  }
+  function stageMsg(msg) {
+    var st = $('#mStage');
+    var old = st.querySelector('.mmsg'); if (old) old.remove();
+    var d = document.createElement('div'); d.className = 'mmsg'; d.textContent = msg;
+    st.appendChild(d);
+  }
+  function setMetaText(c) {
+    $('#mMeta').textContent = c.kind === 'yt'
+      ? ('YouTube · ' + (c.fmt === 'shorts' ? '쇼츠 9:16' : '본편 16:9'))
+      : (fmtDurLong(c.dur) + ' · ' + fmtSize(c.size) + ' · ' + c.w + '×' + c.h);
+  }
+  function openCard(idx) {
+    var c = CAT[idx]; if (!c) return;
+    closeModal();
+    S.cur = c;
+    var b = brandOf(c.brand);
+    var badge = $('#mBadge'); badge.textContent = b.label; badge.className = 'mbadge ' + b.cls;
+    $('#mTitle').textContent = c.title;
+    $('#mDesc').textContent = c.desc || '';
+    var srcLink = $('#mSrc');
+    srcLink.href = c.kind === 'yt' ? (c.watch || ('https://www.youtube.com/watch?v=' + c.yt)) : c.src;
+    srcLink.textContent = c.kind === 'yt' ? '↗ 유튜브에서 열기' : '↗ 원본 파일';
+    setMetaText(c);
+
+    var st = $('#mStage');
+    st.className = 'mstage' + (c.vert ? ' vert' : '');
+    st.innerHTML = '';
+
+    if (c.kind === 'yt') {
+      var ifr = document.createElement('iframe');
+      ifr.className = 'ypv';
+      ifr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(c.yt) + '?autoplay=1&rel=0&playsinline=1';
+      ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+      ifr.setAttribute('allowfullscreen', '');
+      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      ifr.title = c.title;
+      st.appendChild(ifr);
+    } else {
+      var v = document.createElement('video');
+      v.className = 'mpv';
+      v.controls = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.preload = 'auto';
+      if (c.poster) v.poster = c.poster;
+      v.src = c.src;
+      v.addEventListener('error', function () {
+        stageMsg('영상 파일을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      });
+      st.appendChild(v);
+      try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
+    }
+
+    var altBox = $('#mAlt');
+    altBox.innerHTML = '';
+    if (c.alt && c.alt.length) {
+      var btns = '';
+      btns += '<span class="albl">화질</span>';
+      btns += '<button type="button" class="on" data-q="' + esc(c.src) + '">기본 ' + (/1080/.test(c.src) ? '1080p' : '원본') + '</button>';
+      for (var i = 0; i < c.alt.length; i++) {
+        btns += '<button type="button" data-q="' + esc(c.alt[i].src) + '" data-sz="' + (c.alt[i].size || 0) + '">' + esc(c.alt[i].label) + '</button>';
+      }
+      altBox.innerHTML = btns;
+    }
+
+    $('#modal').hidden = false;
+    document.body.classList.add('modalopen');
+    try { $('#mClose').focus({ preventScroll: true }); } catch (e) { }
+  }
+  function switchQuality(btn) {
+    var c = S.cur; if (!c || c.kind !== 'mp4') return;
+    var v = $('#mStage').querySelector('video'); if (!v) return;
+    var pos = 0, wasPlaying = !v.paused;
+    try { pos = v.currentTime || 0; } catch (e) { }
+    var src = btn.getAttribute('data-q');
+    var box = btn.parentNode;
+    var bts = box.querySelectorAll('button');
+    for (var i = 0; i < bts.length; i++) bts[i].classList.remove('on');
+    btn.classList.add('on');
+    v.src = src;
+    v.load();
+    try { if (pos > 0) v.currentTime = pos; } catch (e2) { }
+    try { var p = v.play(); if (p && p.catch) p.catch(function () { }); } catch (e3) { }
+    var sz = Number(btn.getAttribute('data-sz')) || 0;
+    if (sz) {
+      $('#mMeta').textContent = fmtDurLong(c.dur) + ' · ' + fmtSize(sz) + ' · ' + (src.indexOf('720') >= 0 ? '1280×720 (전환)' : c.w + '×' + c.h);
+    }
+  }
+
+  /* ── 이벤트 ── */
+  function bind() {
+    $('#brandChips').addEventListener('click', function (ev) {
+      var b = ev.target.closest('.chip'); if (!b) return;
+      S.brand = b.getAttribute('data-brand') || 'all';
+      renderGrid();
+    });
+    $('#grid').addEventListener('click', function (ev) {
+      var card = ev.target.closest('.vc'); if (!card) return;
+      var idx = Number(card.getAttribute('data-i'));
+      if (isFinite(idx)) openCard(idx);
+    });
+    $('#mClose').addEventListener('click', closeModal);
+    $('#modal').addEventListener('click', function (ev) { if (ev.target === $('#modal')) closeModal(); });
+    $('#mAlt').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-q]'); if (b) switchQuality(b);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !$('#modal').hidden) closeModal();
+    });
+    var form = $('#gateForm'), inp = $('#pinInput');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pin = String((inp && inp.value) || '').trim();
+      if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
+      $('#pinErr').textContent = '확인 중…';
+      $('#pinGo').disabled = true;
+      loginPin(pin).then(function (d) {
+        S.pin = pin; sessWrite(d.token || '', d.until || '');
+        try { sessionStorage.setItem(PINKEY, pin); } catch (e) { }
+        if (inp) inp.value = '';
+        $('#pinGo').disabled = false;
+        unlock();
+      }).catch(function (e) {
+        $('#pinGo').disabled = false;
+        gate(true, 'PIN이 맞지 않습니다 (' + shortErr(e, e && e.status) + ')');
+      });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && S.token && S.lastAt && Date.now() - S.lastAt > 60000) {
+        verifySession().then(function () { S.lastAt = Date.now(); }).catch(function (e) {
+          if (e && e.status === 401) authFail();
+        });
+      }
+    });
+  }
+
+  function boot() {
+    renderSums();
+    renderChips();
+    renderGrid();
+    bind();
+
+    var s = sessRead();
+    if (s) {
+      S.token = s.t;
+      verifySession().then(function () {
+        unlock();
+        renderGrid();
+      }).catch(function () {
+        S.token = '';
+        try { localStorage.removeItem(SESSKEY); } catch (e1) { }
+        var pin = ''; try { pin = sessionStorage.getItem(PINKEY) || ''; } catch (e2) { }
+        if (pin) {
+          loginPin(pin).then(function (d) {
+            S.pin = pin; sessWrite(d.token || '', d.until || '');
+            unlock(); renderGrid();
+          }).catch(function () { gate(true, ''); });
+        } else { gate(true, ''); }
+      });
+      return;
+    }
+    var pin2 = ''; try { pin2 = sessionStorage.getItem(PINKEY) || ''; } catch (e3) { }
+    if (pin2) {
+      loginPin(pin2).then(function (d) {
+        S.pin = pin2; sessWrite(d.token || '', d.until || '');
+        unlock(); renderGrid();
+      }).catch(function () { gate(true, ''); });
+    } else {
+      gate(true, '');
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.LLANO_VIDEO_VAULT = {
+    catalog: function () { return CAT; },
+    open: function (i) { openCard(i); },
+    close: function () { closeModal(); },
+    state: function () { return S; }
+  };
+})();
+</script>
+</body>
+</html>
