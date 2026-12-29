@@ -20914,29 +20914,66 @@ img,video,iframe,canvas{max-width:100%}
     var u = (data.unit && data.unit.ok) ? data.unit : null;
     var trades = data.trades || {};
     var order = ['apt', 'rh', 'offi'];
+    /* 2026-12-29 : 건물 용도에 맞는 거래 종류를 먼저 봅니다(오피스텔 건물에 아파트 동 전체가 붙지 않게). */
+    var kindHint = (function () {
+      var txt = [b.mainPurps || '', b.etcPurps || '', (u && u.unitBldNm) || '', b.name || ''].join(' ');
+      if (/오피스텔|업무시설/.test(txt)) return 'offi';
+      if (/연립|다세대|빌라/.test(txt)) return 'rh';
+      return 'apt';
+    })();
+    var kOrder = [kindHint].concat(order.filter(function (k) { return k !== kindHint; }));
     var series = null, seriesKey = '';
-    order.forEach(function (k) {
+    kOrder.forEach(function (k) {
       var t = trades[k];
       if (!series && t && t.ok && t.count) { series = t; seriesKey = k; }
     });
     var same = null;
-    order.forEach(function (k) {
+    kOrder.forEach(function (k) {
       var t = trades[k];
       if (same || !t || !t.ok) return;
       if (t.sameUnit && t.sameUnit.count) same = { t: t, su: t.sameUnit, key: k };
     });
-    var sameJibun = (series && series.sameJibun && series.sameJibun.count) ? series.sameJibun : null;
+    var sameJibun = null, sameJibunKey = '';
+    kOrder.forEach(function (k) {
+      var t = trades[k];
+      if (sameJibun || !t || !t.ok) return;
+      if (t.sameJibun && t.sameJibun.count) { sameJibun = t.sameJibun; sameJibunKey = k; }
+    });
+    var nearUnit = null;
+    kOrder.forEach(function (k) {
+      var t = trades[k];
+      if (nearUnit || !t || !t.ok) return;
+      if (t.sameArea && t.sameArea.count) nearUnit = { t: t, sa: t.sameArea, key: k };
+    });
 
     var nonResi = data.marketAllowed === false || b.nonResidential === true;
-    var area = (u && u.unitArea) || (same && same.su.avgArea) || null;
-    var price = null, priceBasis = '', samples = 0;
+    var unitArea = (u && u.unitArea) || 0;
+    var area = unitArea || (same && same.su.avgArea) || null;
+    var price = null, priceBasis = '', samples = 0, priceStat = null;
     if (!nonResi) {
-      if (same) { price = won(same.su.median); samples = same.su.count; priceBasis = (same.t.label || '실거래') + ' 같은 지번 ' + num(same.su.avgArea) + '㎡ ' + same.su.count + '건 중위'; }
-      else if (sameJibun) { price = won(sameJibun.median); samples = sameJibun.count; priceBasis = (series.label || '실거래') + ' 같은 지번 ' + sameJibun.count + '건 중위'; }
-      else if (series) { price = won(series.median); samples = series.count; priceBasis = (series.label || '실거래') + ' 동 전체 ' + series.count + '건 중위(다른 단지·평형 포함)'; }
-      if (!area && price) area = (series && series.avgArea) || null;
+      /* 2026-12-29 : 다른 단지·다른 평형의 '동 전체 중위'를 이 호실 면적으로 나누지 않습니다(평당 1억 오계산).
+         같은 지번 같은 평형 → 같은 건물(같은 지번) 유사 평형 → 같은 동 유사 평형(전용 ±30%) 순으로만 시세를 잡고,
+         유사 평형 표본이 없으면 시세·평당가를 비워 둡니다. 동 전체는 참고 줄에만 표시합니다. */
+      if (same) {
+        priceStat = same.su; samples = same.su.count;
+        priceBasis = (same.t.label || '실거래') + ' 같은 지번 ' + num(same.su.avgArea) + '㎡ ' + same.su.count + '건 중위';
+      } else if (sameJibun && (!unitArea || Math.abs((sameJibun.avgArea || unitArea) - unitArea) <= unitArea * 0.3)) {
+        priceStat = sameJibun; samples = sameJibun.count;
+        priceBasis = ((trades[sameJibunKey] || {}).label || '실거래') + ' 같은 건물(' + (sameJibun.name || '') + ') 유사 평형 ' + sameJibun.count + '건 중위';
+      } else if (nearUnit) {
+        priceStat = nearUnit.sa; samples = nearUnit.sa.count;
+        priceBasis = (nearUnit.t.label || '실거래') + ' 유사 평형(전용 ' + num(unitArea) + '㎡ ±30%) ' + nearUnit.sa.count + '건 중위';
+      }
+      if (priceStat) {
+        price = won(priceStat.median);
+        if (!area) area = priceStat.avgArea || null;
+      } else {
+        priceBasis = unitArea ? '유사 평형 실거래 없음' : '최근 6개월 실거래 없음';
+      }
     }
-    var perPyeong = (price && area) ? Math.round(price / (area / PYEONG)) : (nonResi ? null : ((series && series.perPyeong) || null));
+    var perPyeong = null;
+    if (!nonResi && priceStat) perPyeong = priceStat.perPyeong || ((price && area) ? Math.round(price / (area / PYEONG)) : null);
+    var perM2 = perPyeong ? Math.round(perPyeong / PYEONG) : null;
     var builtYear = null;
     if (b.useAprDay && String(b.useAprDay).length >= 4) builtYear = parseInt(String(b.useAprDay).slice(0, 4), 10) || null;
 
@@ -20978,8 +21015,9 @@ img,video,iframe,canvas{max-width:100%}
       bldg: b,
       unit: u,
       nonResi: nonResi,
-      series: series, seriesKey: seriesKey, same: same, sameJibun: sameJibun,
-      price: price, priceBasis: priceBasis, perPyeong: perPyeong, samples: samples,
+      series: series, seriesKey: seriesKey, same: same, sameJibun: sameJibun, nearUnit: nearUnit,
+      price: price, priceBasis: priceBasis, perPyeong: perPyeong, perM2: perM2, samples: samples,
+      priceStat: priceStat, bldgDelayed: !!data.bldgDelayed,
       area: area,
       builtYear: builtYear,
       name: (b.name || (data.resolved && data.resolved.bdNm) || '').trim(),
@@ -21116,6 +21154,59 @@ img,video,iframe,canvas{max-width:100%}
       }).join('');
   }
 
+  /* ── 🏛️ 법원경매 진행 현황 (2026-12-29) ─────────────────────────────
+     대표님 제보: 사건번호로 열었는데 진행 현황이 안 보이고, 아래 '법원경매 실시간' 카드가
+     다른 사건(같은 동 다른 번지)을 물고 왔습니다. 사건 상세(auction.detail)가 있을 때
+     국가 공부 실측 카드 맨 위에 진행 현황을 먼저 보여 주고, 감정가가 0이면 '미확정'으로 적습니다. */
+  function auctionProgressCardHtml(m) {
+    var want = String(m.caseNo || '').replace(/\s+/g, '');
+    var d = m.auctionDetail || null;
+    if (d && want && d.caseNo && String(d.caseNo).replace(/\s+/g, '') !== want) d = null;  // 다른 사건 상세는 버립니다
+    if (!d) {
+      if (!want) return '';
+      return '<div class="ah-card" style="margin-bottom:12px">' +
+        '<div class="ah-card-h"><b>🏛️ 법원경매 진행 현황</b><span class="ah-chip">' + esc(want) + '</span></div>' +
+        '<div class="ah-note">사건번호 <b>' + esc(want) + '</b>의 경매마당 진행 상세를 불러오지 못했습니다. ' +
+        '<a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener">대법원 경매정보</a>에서 사건번호로 확인하세요.</div></div>';
+    }
+    var g = d.gicheol || [];
+    var planned = g.filter(function (x) { return x && x.planned; })[0] || null;
+    var status;
+    if (!d.bidDate && planned) status = '예정물건 — 최초기일 예상 ' + (planned.date || '미정') + ' (매각기일 미지정)';
+    else if (d.bidDate) status = '매각기일 ' + d.bidDate + (d.bidTime ? ' ' + d.bidTime : '') + ' — 진행 중';
+    else status = '진행 중';
+    var apTxt = (Number(d.appraisal) > 0) ? money(d.appraisal) : '미확정 (감정평가서 분석 중)';
+    var lowTxt = (Number(d.low) > 0) ? money(d.low) : '미확정';
+    var rows = [
+      ['관할법원 · 담당계', '<b>' + esc(d.court || '—') + '</b>' + (d.dept ? ' · ' + esc(d.dept) : '') + (d.tel ? ' · ☎ ' + esc(d.tel) : '')],
+      ['경매형식 · 사건번호', esc(d.kind || '—') + (d.title ? ' (' + esc(d.title) + ')' : '') + ' · <b>' + esc(d.caseNo || '') + '</b>', true],
+      ['진행상태', '<b>' + esc(status) + '</b>'],
+      ['사건접수 · 개시결정', [d.receivedAt, d.startedAt].filter(Boolean).join(' · ') || '—'],
+      ['배당요구종기', d.dividendDue ? '<b>' + esc(d.dividendDue) + '</b>' : '—'],
+      ['청구금액', d.claim ? '<b>' + money(d.claim) + '</b> (' + num(d.claim) + '원)' : '—'],
+      ['감정가 / 최저가', '<b>' + esc(apTxt) + '</b> / ' + esc(lowTxt) + (d.appraisedAt && Number(d.appraisal) > 0 ? ' <span class="ah-tiny">(' + esc(d.appraisedAt) + ')</span>' : '')],
+      ['물건 · 면적', esc(d.use || '—') + (d.landArea ? ' · 토지 ' + num(d.landArea) + '㎡' : '') + (d.bldArea ? ' · 건물 ' + num(d.bldArea) + '㎡' : '')],
+      ['주소', '<b>' + esc(d.jibunAddr || d.addr || '—') + '</b>' + (d.roadAddr ? ' <span class="ah-tiny">(' + esc(d.roadAddr) + ')</span>' : ''), true]
+    ];
+    var gi = g.map(function (x) {
+      var res = x.result || (x.planned ? '예정' : (x.canceled ? '취소' : '—'));
+      return '<tr><td>' + esc(x.date || '—') + '</td><td>' + esc(x.kind || '') + '</td><td>' + esc(res) + '</td><td class="r">' + (Number(x.low) > 0 ? money(x.low) : '—') + '</td></tr>';
+    }).join('');
+    var giHtml = gi ? '<div class="ah-sub-h">📅 기일내역 <span>' + g.length + '건</span></div>' +
+      '<div class="ah-scroll"><table class="ah-t"><thead><tr><th>기일</th><th>종류</th><th>결과</th><th class="r">최저가</th></tr></thead><tbody>' + gi + '</tbody></table></div>' : '';
+    var others = (m.auctionItems || []).filter(function (x) { return x && x.caseNo && String(x.caseNo).replace(/\s+/g, '') === want && x.productId && x.productId !== d.productId; });
+    var otherNote = others.length ? '<div class="ah-note">※ 같은 사건번호 <b>' + esc(want) + '</b>가 다른 법원에도 있습니다: ' + others.map(function (x) { return esc((x.court || '') + (x.dept ? ' ' + x.dept : '') + ' · ' + (x.addr || '')); }).join(' / ') + ' — 위 카드는 주소가 일치하는 <b>' + esc(d.court || '') + '</b> 사건입니다.</div>' : '';
+    return '<div class="ah-card" style="margin-bottom:12px">' +
+      '<div class="ah-card-h"><b>🏛️ 법원경매 진행 현황</b>' +
+      '<span class="ah-chip">' + esc(d.court || '') + '</span>' + (d.dept ? '<span class="ah-chip">' + esc(d.dept) + '</span>' : '') +
+      '<span class="ah-chip">' + esc(d.kind || '경매') + '</span><span class="ah-chip">' + esc(d.caseNo || '') + '</span>' +
+      '<span class="ah-at">경매마당 · 대법원 법원경매정보</span></div>' +
+      '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(rows) + '</tbody></table></div>' +
+      giHtml + otherNote +
+      '<div class="ah-note">출처: 경매마당 API · 대법원 법원경매정보 (기준 ' + esc(m.at) + '). 기일 전 변경·취하가 있을 수 있으니 입찰 전 법원 공고를 다시 확인하세요.</div>' +
+      '</div>';
+  }
+
   function auctionCardHtml(m) {
     var au = m.auction;
     if (!au) return '';
@@ -21216,15 +21307,21 @@ img,video,iframe,canvas{max-width:100%}
       ['용도지역', (m.zones || []).join(' · ') || '—'],
       ['세대수 / 호수', [(m.hhld ? m.hhld + '세대' : ''), (m.ho ? m.ho + '호' : '')].filter(Boolean).join(' / ') || '—']
     ];
+    /* 2026-12-29 : 유사 평형 실거래가 없으면 시세·단가를 비우고, 동 전체(타 단지·타 평형)는 참고 줄로만 분리합니다. */
+    var noSim = '유사 평형 실거래 없음';
+    var refAll = (m.series && m.series.count)
+      ? '참고(타 단지·타 평형 전체): ' + (m.series.label || '실거래') + ' ' + ((m.data && m.data.geo && m.data.geo.dong) || '동') + ' 전체 ' + m.series.count + '건 · ' + money(m.series.min) + ' ~ ' + money(m.series.max) + ' · 중위 ' + money(m.series.median)
+      : '';
     var priceRows = m.nonResi
       ? [['시세 적용', '<span style="color:#B45309;font-weight:800">비주거 건물 — 주거 실거래 시세를 자동 대입하지 않았습니다</span>'],
         ['접근 방법', '수익환원(임대수익 ÷ 환원이율) 또는 토지·건물 기준으로 직접 입력']]
       : [
-        ['시세(중위)', m.price ? '<b>' + money(m.price) + '</b>' : '—'],
+        ['시세(중위)', m.price ? '<b>' + money(m.price) + '</b>' : '<span style="color:#B45309;font-weight:800">' + noSim + '</span>'],
         ['근거', m.priceBasis || '최근 6개월 실거래 없음'],
-        ['전용 ㎡당', (m.price && m.area) ? num(Math.round(m.price / m.area)) + '원' : '—'],
-        ['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : '—'],
-        ['최근 범위', (m.same && m.same.su) ? (money(m.same.su.min) + ' ~ ' + money(m.same.su.max)) : ((m.series && m.series.min) ? (money(m.series.min) + ' ~ ' + money(m.series.max)) : '—')]
+        ['전용 ㎡당', (m.price && m.perM2) ? num(m.perM2) + '원' : noSim],
+        ['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : noSim],
+        ['최근 범위', m.priceStat ? (money(m.priceStat.min) + ' ~ ' + money(m.priceStat.max)) : '—'],
+        ['참고(타 단지·타 평형 전체)', refAll || '—']
       ];
 
     var trades = m.nonResi
@@ -21233,7 +21330,7 @@ img,video,iframe,canvas{max-width:100%}
         '<div class="ah-scroll"><table class="ah-t ah-trades"><thead><tr><th>거래일</th><th>단지·동</th><th>전용</th><th>층</th><th class="r">거래금액</th></tr></thead><tbody>' +
         m.recent.map(function (r) {
           return '<tr><td>' + esc(r.ymd || '') + '</td><td>' + esc(r.name || '') + '</td><td>' + num(r.area) + '㎡</td><td>' + esc(r.floor || '-') + '</td><td class="r"><b>' + money(r.amount) + '</b></td></tr>';
-        }).join('') + '</tbody></table></div>') : '<div class="ah-sub-h">📊 국토부 최근 실거래</div><div class="ah-note">이 지번의 최근 6개월 실거래 신고가 없습니다.</div>');
+        }).join('') + '</tbody></table></div>') : '<div class="ah-sub-h">📊 국토부 최근 실거래</div><div class="ah-note">' + esc(((m.data && m.data.trades && m.data.trades.apt && m.data.trades.apt.reason) || (m.data && m.data.trades && m.data.trades.rh && m.data.trades.rh.reason) || (m.data && m.data.trades && m.data.trades.offi && m.data.trades.offi.reason) || '이 지번의 최근 6개월 실거래 신고가 없습니다.')) + '</div>');
 
     var onbid = (m.onbid && m.onbid.length)
       ? '<div class="ah-sub-h">🏛️ 온비드 공매 <span>' + (m.onbidSame ? '같은 지번' : '인근 참고') + '</span></div><div class="ah-onbid-list">' +
@@ -21259,8 +21356,10 @@ img,video,iframe,canvas{max-width:100%}
     var risk = '<div class="ah-risk ' + m.risk.level + '"><b>' + (m.risk.level === 'ok' ? '✅ 리스크 양호' : m.risk.level === 'warn' ? '⚠️ 확인 필요' : '⛔ 주의') + '</b>' +
       m.risk.ok.concat(m.risk.warn, m.risk.bad).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
 
-    return '<div class="ah-card">' +
+    return auctionProgressCardHtml(m) +
+      '<div class="ah-card">' +
       '<div class="ah-card-h"><b>🏢 국가 공부 실측</b><span class="ah-chip">건축물대장</span><span class="ah-chip">국토부 실거래</span><span class="ah-chip">온비드</span><span class="ah-at">' + esc(m.at) + ' 조회</span></div>' +
+      (m.bldgDelayed ? '<div class="ah-note" style="font-weight:800;color:#B45309">⚠️ 건축물대장 응답 지연 — 용도 확인 필요. 건물명·전유면적은 잠시 뒤 다시 조회해 주세요.</div>' : '') +
       '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(basic) + '</tbody></table>' +
       '<table class="ah-t"><tbody>' + rowsHtml(priceRows) + '</tbody></table></div>' +
       landBlocks +
@@ -21280,7 +21379,7 @@ img,video,iframe,canvas{max-width:100%}
     rows.push(['용도·구조', (m.purps || '—') + (m.strct ? ' · ' + m.strct : '')]);
     rows.push(['면적', (m.area ? '전유 ' + num(m.area) + '㎡ (' + num(m.area / PYEONG, 1) + '평)' : '—') + (m.totArea ? ' · 연면적 ' + num(m.totArea) + '㎡' : '')]);
     rows.push(['층·사용승인', [m.floors, m.useAprDay].filter(Boolean).join(' · ') || '—']);
-    rows.push(['실측 시세', m.nonResi ? '비주거 — 주거 실거래 미적용' : (m.price ? money(m.price) + ' (' + (m.priceBasis || '') + ')' : '실거래 없음')]);
+    rows.push(['실측 시세', m.nonResi ? '비주거 — 주거 실거래 미적용' : (m.price ? money(m.price) + ' (' + (m.priceBasis || '') + ')' : (m.priceBasis || '실거래 없음'))]);
     try {
       var rp0 = m.data && m.data.aiAppraisal;
       if (rp0 && rp0.total) rows.push(['AI 추정 감정가', money(rp0.total) + ' · 평당 ' + num(Math.round(rp0.perPyeong / 10000)) + '만원 · 신뢰도 ' + rp0.confidence + ' (추정)']);
@@ -21307,7 +21406,7 @@ img,video,iframe,canvas{max-width:100%}
       var _tm1 = m.data && m.data.__llanoTiming;
       if (_tm1) rows.push(['조회·분석', esc(_tm1.at) + ' 조회 · 분석 ' + esc(_tm1.sec) + '초 소요']);
     } catch (eAI) { /* 무시 */ }
-    rows.push(['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : '—']);
+    rows.push(['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : (m.nonResi ? '—' : '유사 평형 실거래 없음')]);
 
     var outRows = (o && o.rows) ? o.rows : [];
     var riskRows = (o && o.checks) ? o.checks : defaultChecks(m);
@@ -21640,8 +21739,8 @@ img,video,iframe,canvas{max-width:100%}
   // 실거래 실측값만으로 내는 저평가·투자성 판정 (전세가 미입력 상태의 기본 화면)
   function marketEstimateCard(m) {
     var p = m.price;
-    var max = (m.same && m.same.su && m.same.su.max) || (m.series && m.series.max) || null;
-    var min = (m.same && m.same.su && m.same.su.min) || (m.series && m.series.min) || null;
+    var max = (m.priceStat && m.priceStat.max) || (m.same && m.same.su && m.same.su.max) || null;
+    var min = (m.priceStat && m.priceStat.min) || (m.same && m.same.su && m.same.su.min) || null;
     var bid = roundMan(p * 0.7);
     var disc = p ? (1 - bid / p) : 0;
     var level = 'warn', label = '확인 필요', why = [];
@@ -21661,7 +21760,7 @@ img,video,iframe,canvas{max-width:100%}
       '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml([
         ['실측 시세(중위)', '<b>' + money(p) + '</b>'],
         ['최근 범위', (min && max) ? money(min) + ' ~ ' + money(max) : '—'],
-        ['전용 ㎡당', (m.price && m.area) ? num(Math.round(p / m.area)) + '원' : '—'],
+        ['전용 ㎡당', (m.price && m.perM2) ? num(m.perM2) + '원' : '—'],
         ['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : '—']
       ]) + '</tbody></table><table class="ah-t"><tbody>' + rowsHtml([
         ['입찰가 70% 가정', '<b>' + money(bid) + '</b>'],
@@ -21674,13 +21773,13 @@ img,video,iframe,canvas{max-width:100%}
   }
 
   function marketRows(res, m, label) {
-    var maxV = (m && m.same && m.same.su && m.same.su.max) || (m && m.series && m.series.max) || null;
+    var maxV = (m && m.priceStat && m.priceStat.max) || (m && m.same && m.same.su && m.same.su.max) || null;
     if (!res) {
       return {
         rows: [
           ['시세(매매가)', money(m.price) + ' (' + label + ')'],
           ['평당 단가', m.perPyeong ? num(m.perPyeong) + '원' : '—'],
-          ['최근 범위', maxV ? money((m.same && m.same.su && m.same.su.min) || (m.series && m.series.min)) + ' ~ ' + money(maxV) : '—'],
+          ['최근 범위', maxV ? money((m.priceStat && m.priceStat.min) || (m.same && m.same.su && m.same.su.min)) + ' ~ ' + money(maxV) : '—'],
           ['입찰가 70% 가정', money(roundMan(m.price * 0.7)) + ' · 시세 대비 -30%'],
           ['전세가율·갭', '전세가 미입력 — 넣으면 바로 계산'],
           ['5단계 의견', '전세가·월세를 넣고 [투자성 분석]을 누르면 계산됩니다']
@@ -22026,21 +22125,26 @@ img,video,iframe,canvas{max-width:100%}
   }
 
   function restoreLast() {
-    var q = '';
+    var q = '', cn = '';
     try {
       var sp = new URLSearchParams(location.search || '');
       q = (sp.get('addr') || '').trim();
+      cn = String(sp.get('case') || '').replace(/\s+/g, '');
     } catch (e) { /* 무시 */ }
     if (!q) q = lastAddr();
     if (!q) return;
-    var cache = readCache()[q];
+    /* 2026-12-29 : 주소와 함께 사건번호(case=)로 들어오면 그 사건으로 조회합니다.
+       전에는 case 파라미터를 무시해 진행 현황 없이 다른 사건으로 열렸습니다. */
+    var cache = readCache()[cn ? (q + '|' + cn) : q];
     if (cache && cache.data && cache.data.ok && Date.now() - cache.at < MAX_AGE) {
       apply(cache.data, q, { cached: true });
+      if (cn) { try { state.model.caseNo = state.model.caseNo || cn; } catch (eC) { /* 무시 */ } }
       return;
     }
     if (cache && cache.data && cache.data.ok) {
       apply(cache.data, q, { cached: true });     // 오래된 캐시라도 화면은 이어지게
     }
+    if (cn && auth().isAuthorized()) lookup(q, { caseNo: cn });
   }
 
   function boot() {
