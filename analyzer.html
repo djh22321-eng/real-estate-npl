@@ -3267,7 +3267,7 @@ body{color:#141c19}
                 <div class="step3"><span>2</span><b>전자계약 작성</b><p>전자계약시스템에 공인중개사와 함께 입력합니다. 중개사가 없으면 직접 거래(당사자) 계약으로 진행합니다.</p></div>
                 <div class="step3"><span>3</span><b>모바일 서명</b><p>휴대폰으로 전자서명 후 계약 체결. 계약서는 전자문서로 보관됩니다.</p></div>
               </div>
-              <div class="note" style="margin-top:12px">전자계약은 공인중개사가 중개하는 거래에서 주로 쓰입니다. 시스템 회원가입·공동인증서·휴대폰 본인확인이 필요하고, 실제 체결은 시스템 안에서 이루어집니다. 이 프로그램은 문안 준비까지만 돕습니다.</div>
+              <div class="note" style="margin-top:12px">전자계약은 공인중개사 중개 거래에서 주로 쓰이며 회원가입·공동인증서·휴대폰 본인확인이 필요합니다. 이 프로그램은 문안 준비까지만 돕니다.</div>
             </div>
           </div>
         </div>
@@ -5312,7 +5312,7 @@ body{color:#141c19}
   ];
   const ADDRESS_NOTICE = {
     title: '주소만으로 등기부를 자동으로 가져올 수는 없습니다',
-    text: '대법원 인터넷등기소는 공개 API가 없고 1건 열람에 700원이 듭니다. 그래서 이 화면은 ① 물건함에 있는 물건은 바로 권리분석을 띄우고 ② 새 주소는 원클릭 열람으로 열고 ③ 내려받은 등기부 PDF·텍스트를 아래에서 자동 판독하는 순서로 이어집니다.',
+    text: '인터넷등기소는 공개 API가 없어(1건 700원) — 물건함은 바로 분석, 새 주소는 원클릭 열람, 등기부 PDF·텍스트는 자동 판독합니다.',
     fee: 700
   };
 
@@ -5572,7 +5572,7 @@ body{color:#141c19}
       impliedCap, gap, verdict, table,
       monthlyConverted: conversion > 0 ? Math.round((rent * 12) / conversion) : 0,
       jeonseEquivalent: deposit + (conversion > 0 ? Math.round((rent * 12) / conversion) : 0),
-      note: '적정 매매가 = 보증금 + (순영업소득 ÷ 목표 수익률). 순영업소득은 월세×12에서 공실·관리비·유지비를 뺀 값입니다. 보증금 운용수익은 기본적으로 반영하지 않습니다(보수적).'
+      note: '적정 매매가 = 보증금 + (순영업소득 ÷ 목표 수익률). 순영업소득은 월세×12에서 공실·관리비·유지비를 뺀 값이며, 보증금 운용수익은 반영하지 않습니다(보수적).'
     };
   }
 
@@ -5640,7 +5640,7 @@ body{color:#141c19}
       ok: true, methods, availableCount: available.length, weighted, low, high,
       spread: weighted ? round4((high - low) / weighted) : 0, askPrice: ask, gap,
       verdict: ask > 0 ? (gap >= 0.1 ? { label: '저평가', color: 'teal' } : gap <= -0.1 ? { label: '고평가', color: 'red' } : { label: '적정', color: 'green' }) : null,
-      note: '세 가지 방법의 결과를 나란히 놓고 범위(low~high)로 봅니다. 한 방법만 믿지 말고, 값이 크게 벌어지면 입력값(면적·보정률·NOI)을 다시 확인하세요.'
+      note: '세 방법을 나란히 놓고 low~high 범위로 봅니다. 값이 크게 벌어지면 입력값(면적·보정률·NOI)을 다시 확인하세요.'
     };
   }
 
@@ -5929,7 +5929,7 @@ body{color:#141c19}
       ],
       notes: [
         '비례율·추정분담금은 조합의 사업성 분석 자료에 따라 달라집니다. 입주권 매수 전 조합의 최신 고지서를 확인하세요.',
-        '입주권 취득세는 권리가액 중 토지분에 4.6%, 준공 후 원시취득세는 건물분에 2.8%로 추정했습니다. 실제 세액은 감정평가서의 토지·건물 배분에 따릅니다.',
+        '입주권 취득세는 토지분 4.6%, 준공 후 원시취득세는 건물분 2.8% 추정입니다. 실제 세액은 감정평가서 배분에 따릅니다.',
         '대출 원금은 입주·매도 시 상환되는 것으로 보고 이자만 비용에 넣었습니다. 자기자본 수익률(ROE)을 함께 보세요.'
       ]
     };
@@ -6371,7 +6371,7 @@ body{color:#141c19}
       cheapestMonthly: ok.length ? min(ok, 'monthly').id : null,
       mostLimit: ok.length ? max(ok, 'limit').id : null,
       count: ok.length,
-      disclaimer: '참고 기준 금리대·한도로 계산한 시뮬레이션입니다. 실제 금리·한도·DSR은 은행 심사·우대조건·규제지역 여부에 따라 달라집니다. 아래 공식 비교처에서 확인하세요.'
+      disclaimer: '참고 금리대·한도의 시뮬레이션입니다. 실제 금리·한도·DSR은 은행 심사·우대조건·규제지역에 따라 달라집니다. 아래 공식 비교처에서 확인하세요.'
     };
   }
 
@@ -7127,7 +7127,7 @@ body{color:#141c19}
     const parsed = voiceParse(text);
     return {
       ok: parsed.ok, parsed, matches: voiceMatch(items, parsed), portals: voicePortals(parsed),
-      note: '정적 HTML에서는 전국 매물을 실시간으로 긁어오지 않습니다. 내장 물건·레이더에서 조건을 맞추고, 같은 조건으로 전국 포털 검색을 엽니다. 24시간 실시간 수집은 서버 워커와 공공데이터 API 키가 필요합니다.'
+      note: '정적 HTML에서는 전국 매물을 긁어오지 않습니다. 내장 물건·레이더에서 조건을 맞추고 같은 조건으로 전국 포털 검색을 엽니다.'
     };
   }
 
@@ -8331,8 +8331,8 @@ body{color:#141c19}
 
   const DEV_KINDS = { '관리': 1, '녹지': 1, '농림': 1, '보전': 1 };
   const DISCLAIMERS = [
-    '건폐율·용적률은 국토계획법 시행령 제84·85조의 법정 상한입니다. 지자체 조례·지구단위계획이 우선하므로 토지이음에서 실제 값을 확인하세요.',
-    '허가 가능성 판정은 개략 검토입니다. 실제 허가 여부는 관할 구청 건축과·심의 결과로 결정되며, 이 결과는 허가를 보증하지 않습니다.',
+    '건폐율·용적률은 국토계획법 시행령 제84·85조의 법정 상한입니다. 지자체 조례가 우선하므로 토지이음에서 확인하세요.',
+    '허가 가능성 판정은 개략 검토이며 실제 허가는 관할 구청 결정에 따릅니다.',
     '공사비·설계비·부담금·세율은 2026년 기준 개략 범위입니다. 실제 금액은 견적·고시·감정에 따라 달라집니다.',
     '이 화면은 공공 포털을 대신 조회하지 않습니다. 공공 API·자동 수집이 없는 사이트라 주소를 복사해 새 탭으로 엽니다.'
   ];
@@ -8576,7 +8576,7 @@ body{color:#141c19}
       verdict: verdictOf(zone, sector), checklist: checklist(zone, sector, areaSqm, planFloor, i.roadWidth),
       roadmap: rm, costs: cost, permits: s.permits, sectorNotes: s.notes,
       portals: PORTALS, disclaimers: DISCLAIMERS, downturnTips: DOWNTURN_TIPS,
-      notice: '이 결과는 사전 검토용입니다. 실제 허가 여부·금액은 관할 관청의 조례·심의·견적에 따라 달라지며, 토지이음에서 실제 용도지역과 규제를 먼저 확인하세요.'
+      notice: '사전 검토용입니다. 실제 허가·금액은 관할 관청 조례·심의·견적에 따르며, 토지이음에서 용도지역·규제를 확인하세요.'
     };
   }
 
@@ -11344,7 +11344,7 @@ body{color:#141c19}
       if (state.vals && 'caseNo' in state.vals) state.vals.caseNo = raw;
       showLookupError('사건번호 ' + raw + ' 는 등록된 분석 물건에서 찾지 못했습니다.' +
         (known.length ? ' (등록된 사건번호: ' + known.join(' · ') + ')' : '') +
-        ' 대법원 경매정보는 공개 API가 없어 모든 사건번호를 자동으로 불러올 수 없습니다. 아래 소재지에 지번 주소(예: 인천 부평구 부평동 442-17)를 넣어 주시면 실거래가·건축물대장을 바로 채워 드립니다.');
+        ' 대법원 경매정보는 공개 API가 없습니다. 아래 지번 주소를 넣으면 실거래가·건축물대장을 바로 채워 드립니다.');
       return;
     }
     state.caseHit = item;
@@ -12517,7 +12517,7 @@ body{color:#141c19}
     acqTaxRate: 4.6, interestTaxRate: 15.4,
     dueDiligence: 3000000, transferCost: 0, eviction: 3000000, otherCost: 0
   };
-  const PLEDGE_NOTE = '질권대출은 은행별·채권별 심사로 정해져 실시간 조회가 없습니다. 표준 비율(매입가의 60~80%)로 계산했으니 실제 한도·금리는 대출 검색에서 확인하거나 직접 고치세요.';
+  const PLEDGE_NOTE = '질권대출은 실시간 조회가 없어 표준 비율(매입가의 60~80%)로 계산했습니다. 실제 한도·금리는 대출 검색에서 확인하세요.';
 
   function build(params) {
     const p = Object.assign({}, DEFAULTS);
@@ -13771,7 +13771,7 @@ body{color:#141c19}
       + '최대 건축면적은 ' + Math.round(c.maxBuildingArea) + '제곱미터, 최대 연면적은 ' + Math.round(c.maxFloorArea) + '제곱미터, 약 ' + c.estFloors + '층입니다. '
       + '절차는 ' + r.roadmap.steps.length + '단계로, 약 ' + r.roadmap.totalMonths[0] + '개월에서 ' + r.roadmap.totalMonths[1] + '개월 걸립니다. '
       + '예상 필요경비는 ' + money(r.costs.total[0]) + '에서 ' + money(r.costs.total[1]) + '입니다. '
-      + '현장 임장 체크포인트입니다. 첫째, 도로 폭과 접도 상태, 둘째, 인접 대지와의 거리와 일조권, 셋째, 상하수도와 전기 인입 위치, 넷째, 지하 매설물과 정화조, 다섯째, 주변 분양가와 임대 시세, 여섯째, 진입로와 주차 동선입니다. '
+      + '현장 체크: 도로 폭·접도, 일조권, 상하수도·전기 인입, 지하 매설물·정화조, 주변 시세, 진입로·주차 동선. '
       + '실제 허가 여부는 토지이음에서 용도지역과 조례를 확인한 뒤 결정됩니다.';
   }
 
@@ -23401,7 +23401,7 @@ body{background:#F4F6F7;color:#0F1B26}
       '  </div>' +
       '  <div class="apr-foot">' +
       '    <b>출처</b> 국토교통부 아파트 매매 실거래가(최근 3개월, 해제거래 제외) · 건축HUB 건축물대장 세대수(hhldCnt)를 지번으로 연결했습니다. ' +
-      '실거래 신고 지연으로 최근 1~2개월은 일부만 반영될 수 있습니다. 세대수는 그 지번 건축물대장(총괄표제부) 값이라, 같은 지번에 단지명이 여럿이면 한 줄로 묶어 표시합니다.' +
+      '실거래 신고 지연으로 최근 1~2개월은 일부만 반영됩니다. 세대수는 건축물대장 총괄표제부 값입니다.' +
       '    <span class="apr-brand">LLANO Discovery</span>' +
       '  </div>' +
       '</div>';
