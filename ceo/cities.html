@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1F17">
+<meta name="robots" content="noindex,nofollow">
+<title>🗺️ 전국 80개 지회 지도 — 라노 CEO 관제실</title>
+<meta name="description" content="라노 CEO 관제실 — 전국 16개 시·도 80개 시·군·구(지회) 지도와 1클릭 목록. 운영 중 1곳(인천 연수구·송도국제도시)과 준비 중 79곳의 LAWD_CD·핵심 생활권·수요 태그·실거래 확인 건수·한국공인중개사협회 지회 매칭 단위">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<link rel="stylesheet" href="../group/pretendard-block.css">
+<link rel="stylesheet" href="../ai/vendor/leaflet.css?v=1">
+<!--
+  데이터 출처(2026-12-29 실측 정본)
+  · work/songdo-command/cities_master.json — 16개 시·도 · 80개 시·군·구(지회) · LAWD_CD 80/80 검증
+    (행정안전부 행정표준코드관리시스템 법정동코드 2026-12-28 게시분 + 국토교통부 아파트 매매 실거래가 API 2026-10 응답)
+  · 좌표 80개 — OpenStreetMap 행정경계(relation) 중심점 80/80 · Nominatim 실측 2026-12-29 (도시별 osmId 보존)
+  · 지도 타일 © OpenStreetMap contributors (ODbL) · Leaflet 1.9.4 (로컬 vendored) — 외부 유료 API 0원
+  · 협회 조직 수치 — 한국공인중개사협회 19개 시·도회 · 256개 시·군·구 지회 · 2,162개 읍·면·동 분회 (2026-09-08 보도 기준)
+-->
+<style>
+:root{
+  --bg:#0B1F17; --ink:#0B1F17; --ink2:#2E463B; --muted:#5A7165;
+  --gold:#F5D98E; --gold-deep:#C99A2E; --line:#E3ECE6; --line2:#CBDAD2;
+  --green:#0E9860; --navy:#1D4278;
+  --hh:clamp(470px,calc(100vh - 368px),820px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:0;min-height:100vh;color:#EAF3EE;
+  background:#0B1F17;
+  background-image:
+    radial-gradient(1100px 520px at 8% -10%, rgba(20,78,58,.85), transparent 62%),
+    radial-gradient(900px 460px at 96% 2%, rgba(66,52,18,.45), transparent 60%),
+    linear-gradient(180deg,#0C241A 0%,#0B1F17 55%,#081710 100%);
+  background-attachment:fixed;
+  font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+button,input{font-family:inherit}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.page{max-width:1520px;margin:0 auto;padding:10px 14px 28px}
+
+/* ── 상단 바 ── */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;
+  border-radius:16px;border:1.5px solid rgba(245,217,142,.45);
+  background:linear-gradient(135deg,rgba(21,66,50,.95),rgba(11,31,23,.97));
+  box-shadow:0 18px 44px -30px #000, inset 0 1px 0 rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand img{height:42px;width:auto;display:block;filter:drop-shadow(0 0 12px rgba(245,217,142,.22))}
+.brand .bt{min-width:0}
+.brand h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;color:#fff;line-height:1.2;white-space:nowrap}
+.brand .sub{display:block;font-size:13px;font-weight:700;color:#BCD8CC;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:66vw;word-break:keep-all}
+.top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.stamp{font-size:13px;font-weight:800;color:#E2F0E9;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(245,217,142,.34);white-space:nowrap}
+.tbtn{cursor:pointer;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:900;color:#0B1F17;background:linear-gradient(180deg,#FFF0C4,#F5D98E);border:1.5px solid #F5D98E;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tbtn:hover{filter:brightness(1.05)}
+.auth-chip{font-size:12.5px;font-weight:900;border-radius:999px;padding:5px 11px;color:#7BFFC4;background:rgba(18,183,106,.16);border:1px solid rgba(18,183,106,.55);white-space:nowrap}
+.auth-chip.need{color:#FFC9C9;background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.55)}
+
+/* ── 요약 카드 4개 ── */
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.sum{position:relative;overflow:hidden;background:#fff;color:var(--ink);border-radius:16px;padding:11px 14px 10px 18px;
+  border:1.5px solid #E9F0EB;box-shadow:0 14px 34px -28px #000}
+.sum::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#0B1F17}
+.sum.s3::before{background:#12A45C}
+.sum.s4::before{background:#D9A72E}
+.sum .sl{font-size:14px;font-weight:800;color:var(--ink2);letter-spacing:-.01em}
+.sum .sv{font-size:36px;font-weight:900;letter-spacing:-.04em;line-height:1.12;color:var(--ink)}
+.sum .sv small{font-size:17px;font-weight:900;margin-left:2px;letter-spacing:-.01em}
+.sum.s3 .sv{color:#0B7A4B}
+.sum.s4 .sv{color:#8A5E00}
+.sum .ss{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── 필터 ── */
+.filters{background:#fff;color:var(--ink);border-radius:16px;padding:10px 13px;margin-bottom:10px;border:1.5px solid #E9F0EB;box-shadow:0 14px 34px -28px #000}
+.frow{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.frow + .frow{margin-top:8px}
+.fgrp{display:flex;align-items:center;gap:6px;min-width:0}
+.fgrp.sidogroup{flex:1 1 100%}
+.fl{font-size:13.5px;font-weight:900;color:var(--ink2);white-space:nowrap;flex:0 0 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.chips.sido{flex:1 1 auto;min-width:0}
+.fbtn{cursor:pointer;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:800;color:#234136;background:#F2F7F4;border:1.5px solid #D5E3DB;white-space:nowrap;transition:.12s;line-height:1.25}
+.fbtn:hover{background:#E7F1EB;border-color:#A8C6B6}
+.fbtn b{font-weight:900}
+.fbtn.on{background:#0B1F17;color:#F5D98E;border-color:#0B1F17;box-shadow:0 5px 14px -8px rgba(11,31,23,.7)}
+.fbtn.on b{color:#fff}
+.fsearch{display:flex;align-items:center;gap:6px;margin-left:auto}
+.qwrap{position:relative;display:flex;align-items:center}
+.qin{width:252px;padding:9px 36px 9px 13px;border-radius:12px;border:1.5px solid #C9D9D0;background:#F7FAF8;font:inherit;font-size:15px;font-weight:700;color:#0B1F17;outline:none}
+.qin::placeholder{color:#83988D;font-weight:700}
+.qin::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.qin:focus{border-color:#0B1F17;box-shadow:0 0 0 3px rgba(11,31,23,.12)}
+.qclr{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:#E1ECE6;color:#234136;border-radius:50%;width:27px;height:27px;font-size:14px;font-weight:900;cursor:pointer;display:none;line-height:1}
+.qwrap.has .qclr{display:block}
+.rst{cursor:pointer;border-radius:12px;padding:9px 13px;font-size:14px;font-weight:900;color:#0B1F17;background:#F2F7F4;border:1.5px solid #D5E3DB;white-space:nowrap}
+.rst:hover{background:#E7F1EB}
+
+/* ── 본문: 좌측 지도 / 우측 상세+목록 ── */
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+.card{background:#fff;color:var(--ink);border-radius:16px;border:1.5px solid #E9F0EB;box-shadow:0 14px 34px -28px #000;min-width:0}
+
+.mapcard{overflow:hidden;display:flex;flex-direction:column;height:var(--hh);position:sticky;top:10px}
+.maphead{flex:0 0 auto;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:9px 14px;border-bottom:1.5px solid #E9F0EB;background:#FBFDFC}
+.maphead b.mh{font-size:16.5px;font-weight:900;letter-spacing:-.01em}
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.lgd{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.lgd .dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.dot.live{background:#12A45C}.dot.t1{background:#D9A72E}.dot.t23{background:#1D4278}
+#map{flex:1 1 auto;min-height:0;background:#DDE8E2;z-index:1}
+.mapfoot{flex:0 0 auto;padding:5px 12px;font-size:12.5px;font-weight:700;color:#5A7165;background:#FBFDFC;border-top:1px solid #E9F0EB;display:flex;gap:6px 12px;flex-wrap:wrap}
+.leaflet-container{font-family:inherit}
+.leaflet-container .leaflet-control-attribution{font-size:12px;font-weight:600;background:rgba(255,255,255,.86);color:#20302A}
+.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;font-size:20px!important;font-weight:900!important;color:#0B1F17!important}
+.mypin{background:transparent!important;border:0!important}
+.pin{display:block;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.45);transition:transform .14s}
+.pin.live{background:#12A45C;position:relative}
+.pin.live::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px solid rgba(18,164,92,.75);animation:pinpulse 1.7s ease-out infinite}
+.pin.t1{background:#D9A72E}
+.pin.t23{background:#1D4278}
+.pin.sel{box-shadow:0 0 0 4px rgba(245,217,142,.98),0 4px 12px rgba(0,0,0,.55);transform:scale(1.28)}
+@keyframes pinpulse{0%{transform:scale(.75);opacity:.95}100%{transform:scale(1.75);opacity:0}}
+.leaflet-tooltip.tip{background:#0B1F17;color:#F4FBF7;border:1.5px solid #F5D98E;border-radius:10px;padding:5px 9px;font-size:13px;font-weight:800;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+.leaflet-tooltip.tip::before{border-top-color:#F5D98E}
+.leaflet-tooltip-left.tip::before{border-left-color:#F5D98E}
+.leaflet-tooltip-right.tip::before{border-right-color:#F5D98E}
+
+.side{display:flex;flex-direction:column;gap:10px;min-width:0;height:var(--hh)}
+
+/* ── 상세 패널 ── */
+.detail{flex:0 0 auto;max-height:58%;overflow:auto;padding:12px 14px 14px;border:2px solid #F5D98E;position:relative}
+.detail[hidden]{display:none}
+.dtop{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.dclose{margin-left:auto;cursor:pointer;border:1.5px solid #CBDAD2;background:#F4F8F6;color:#2E463B;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:900;white-space:nowrap}
+.dclose:hover{background:#E3ECE6}
+.dname{margin:6px 0 2px;font-size:24px;font-weight:900;letter-spacing:-.025em;line-height:1.2;color:#0B1F17}
+.dtarget{font-size:15.5px;font-weight:800;color:#0B1F17}
+.dtarget b{font-weight:900}
+.drows{margin-top:9px}
+.drow{display:flex;gap:4px 12px;padding:7px 0;border-top:1px solid #EDF3EF;flex-wrap:wrap;align-items:flex-start}
+.drow .dk{flex:0 0 auto;min-width:118px;font-size:13.5px;font-weight:800;color:#5A7165;padding-top:1px}
+.drow .dv{flex:1 1 220px;font-size:15px;font-weight:800;color:#0B1F17;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.drow .dv b{font-weight:900}
+.drow .sm{font-size:13px;font-weight:700;color:#5A7165}
+.okmark{display:inline-block;font-size:12.5px;font-weight:900;color:#0B7A4B;background:#E7F7EF;border:1px solid #9EDCC0;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tbadge{display:inline-block;font-size:12.5px;font-weight:900;border-radius:999px;padding:2px 10px;border:1.5px solid #D5E3DB;white-space:nowrap;background:#F2F7F4;color:#234136}
+.tbadge.t1{background:#FBF1D4;color:#735000;border-color:#E4C36A}
+.tbadge.t2{background:#E9F0FA;color:#1B3E75;border-color:#B4C8E8}
+.tbadge.t3{background:#EFF2F1;color:#3E544A;border-color:#CBDAD2}
+.statbadge{display:inline-block;font-size:12.5px;font-weight:900;border-radius:999px;padding:2px 10px;border:1.5px solid;white-space:nowrap}
+.statbadge.live{background:#E7F7EF;color:#086B40;border-color:#7BD3A7}
+.statbadge.wait{background:#FBF3DC;color:#735000;border-color:#E9CD80}
+.dnote{margin-top:10px;padding:9px 11px;border-radius:11px;background:#F4F8F6;border:1px solid #DCE8E1;font-size:13.5px;font-weight:700;color:#2E463B;line-height:1.5}
+.dopen{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:11px;padding:13px 14px;border-radius:13px;background:linear-gradient(180deg,#0E7A4D,#0B1F17);color:#F5D98E;font-size:16.5px;font-weight:900;text-decoration:none;box-shadow:0 10px 22px -14px rgba(11,31,23,.85)}
+.dopen:hover{filter:brightness(1.12)}
+.waitbox{margin-top:11px;border-radius:13px;border:1.5px dashed #C99A2E;background:#FFFBF0;padding:10px 11px}
+.wcopy{width:100%;cursor:pointer;border-radius:11px;border:0;background:#0B1F17;color:#F5D98E;padding:12px 12px;font:inherit;font-size:15.5px;font-weight:900}
+.wcopy:hover{filter:brightness(1.18)}
+.ws{margin-top:7px;font-size:13px;font-weight:700;color:#5A7165;line-height:1.45}
+
+/* ── 목록 ── */
+.listcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.listhead{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px 9px;border-bottom:1.5px solid #E9F0EB;background:#FBFDFC}
+.listhead h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.01em}
+.listhead .lhint{font-size:12.5px;font-weight:700;color:#5A7165}
+.lcnt{margin-left:auto;font-size:13px;font-weight:900;color:#0B1F17;background:#F5D98E;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.clist{flex:1 1 auto;min-height:0;overflow:auto;padding:9px 10px 10px;display:flex;flex-direction:column;gap:7px;background:#F7FAF8}
+.ccard{display:block;width:100%;text-align:left;cursor:pointer;border-radius:13px;padding:9px 12px 9px 13px;background:#fff;border:1.5px solid #DFE9E3;border-left:5px solid #1D4278;font:inherit;color:#0B1F17;transition:border-color .12s,box-shadow .12s}
+.ccard.t1{border-left-color:#D9A72E}
+.ccard.live{border-left-color:#12A45C;background:#F4FCF8}
+.ccard:hover{border-color:#9EBFAF;box-shadow:0 8px 18px -14px rgba(11,31,23,.5)}
+.ccard.on{box-shadow:0 0 0 2.5px #0B1F17;background:#FFFDF2}
+.ccard .crow1{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap}
+.ccard .cname{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.ccard .csido{font-size:13px;font-weight:700;color:#5A7165}
+.ccard .crow1 .tbadge{margin-left:auto}
+.ccard .crow2{display:block;margin-top:2px;font-size:14px;font-weight:800;color:#2E463B}
+.ccard .crow3{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#5A7165}
+.ccard .crow3 b{font-weight:900;color:#0B1F17}
+.empty{padding:26px 12px;text-align:center;font-size:15px;font-weight:800;color:#5A7165}
+
+/* ── 하단 안내 ── */
+.foot{margin-top:14px;padding:0 4px;font-size:13.5px;line-height:1.65;color:#A9C6B8}
+.foot b{color:#E6F4EC}
+.foot p{margin:0 0 6px}
+
+/* ── PIN 게이트 · 토스트 ── */
+.gate{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:radial-gradient(900px 480px at 50% -10%,rgba(24,78,60,.9),transparent 60%),rgba(5,15,11,.97)}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:400px;background:#fff;color:#0B1F17;border-radius:22px;padding:24px 22px 20px;text-align:center;box-shadow:0 40px 90px -40px #000;border:2px solid #F5D98E}
+.gate-card .lk{font-size:38px;line-height:1}
+.gate-card h3{margin:10px 0 6px;font-size:20px;font-weight:900}
+.gate-card p{margin:0 0 16px;font-size:14px;font-weight:700;color:#5A7165;line-height:1.55}
+.gate-card input{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid #C9D9D0;background:#F7FAF8;font:inherit;font-size:19px;font-weight:900;letter-spacing:.24em;text-align:center;outline:none;color:#0B1F17}
+.gate-card input:focus{border-color:#0B1F17;box-shadow:0 0 0 3px rgba(11,31,23,.15)}
+.gate-card button{width:100%;margin-top:11px;padding:13px;border-radius:13px;border:0;background:#0B1F17;color:#F5D98E;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.gate-card button:disabled{opacity:.6}
+.gate-err{min-height:18px;margin-top:9px;font-size:13px;font-weight:800;color:#B42318}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:3000;background:#0B1F17;color:#F5D98E;border:1.5px solid #F5D98E;border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:900;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── 모바일 ── */
+@media (max-width:1020px){
+  :root{--hh:auto}
+  .page{padding:8px 8px 22px}
+  .top{padding:9px 11px;gap:8px}
+  .brand img{height:36px}
+  .brand h1{font-size:18px}
+  .brand .sub{font-size:12px;white-space:normal;max-width:100%}
+  .top-r{gap:6px;width:100%;margin-left:0}
+  .stamp{display:none}
+  .sums{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sum{padding:9px 11px 8px 15px}
+  .sum .sv{font-size:30px}
+  .sum .sv small{font-size:15px}
+  .sum .ss{font-size:12px}
+  .filters{padding:9px 10px}
+  .chips.sido{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;flex:1 1 100%}
+  .sum .ss{white-space:normal;line-height:1.3}
+  .chips.sido .fbtn{flex:0 0 auto}
+  .fgrp.sidogroup{flex-wrap:wrap}
+  .fsearch{width:100%;margin-left:0}
+  .qwrap{flex:1 1 auto}
+  .qin{width:100%}
+  .main{grid-template-columns:1fr;gap:10px}
+  .mapcard{height:auto;position:static}
+  #map{height:330px;flex:none}
+  .maphead{padding:8px 11px}
+  .maphead b.mh{font-size:15px}
+  .legend{gap:8px}
+  .lgd{font-size:12.5px}
+  .side{height:auto}
+  .listcard{overflow:visible}
+  .clist{overflow:visible;max-height:none}
+  .detail{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:1300;border-radius:22px 22px 0 0;max-height:min(64vh,600px);overflow:auto;margin:0;border:0;border-top:3px solid #F5D98E;box-shadow:0 -22px 60px rgba(0,0,0,.55);padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+  .dname{font-size:21px;margin:4px 0 1px}
+  .drow{padding:5px 0}
+  .drow .dk{min-width:100px}
+  .drow .dv{font-size:14.5px}
+  .drow.coord{display:none}
+  .dnote{margin-top:8px;padding:8px 10px;font-size:13px}
+  .dopen{margin-top:9px;padding:12px 12px;font-size:15.5px}
+  .waitbox{margin-top:8px;padding:8px 10px}
+  .wcopy{padding:11px 10px;font-size:15px}
+  .ws{font-size:12.5px;margin-top:5px}
+  .toast{bottom:18px}
+}
+@media (max-width:420px){
+  .sum .sv{font-size:27px}
+  .ccard .cname{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ PIN 게이트 뒤의 본문 ══════════ -->
+<div class="page" id="app" hidden>
+
+  <header class="top">
+    <div class="brand">
+      <img src="../assets/llano_trade_logo_alpha.png?v=20261218trade" alt="LLANO 라노">
+      <div class="bt">
+        <h1>🗺️ 전국 80개 지회 지도</h1>
+        <span class="sub">라노 CEO 관제실 · 전국 16개 시·도 · 80개 시·군·구(지회) 지도 + 1클릭 목록</span>
+      </div>
+    </div>
+    <div class="top-r">
+      <span class="stamp mono" id="stamp">PIN 확인 중…</span>
+      <span class="auth-chip need" id="authChip">🔒 PIN 필요</span>
+      <a class="tbtn" href="./index.html">← 관제실</a>
+    </div>
+  </header>
+
+  <!-- ══════════ 상단 요약 카드 4개 ══════════ -->
+  <section class="sums" id="sums" aria-label="전국 80개 지회 · 16개 시·도 · 운영 중 1곳 · 준비 중 79곳">
+    <div class="sum s1">
+      <div class="sl">전국 지회</div>
+      <div class="sv"><span id="sumTotal">80</span><small>곳</small></div>
+      <div class="ss">16개 시·도 · LAWD_CD 80/80 검증</div>
+    </div>
+    <div class="sum s2">
+      <div class="sl">시·도</div>
+      <div class="sv"><span id="sumSido">16</span><small>개</small></div>
+      <div class="ss">시·도별 원클릭 필터</div>
+    </div>
+    <div class="sum s3">
+      <div class="sl">🟢 운영 중</div>
+      <div class="sv"><span id="sumLive">1</span><small>곳</small></div>
+      <div class="ss">인천광역시 연수구(송도국제도시)</div>
+    </div>
+    <div class="sum s4">
+      <div class="sl">🟡 준비 중</div>
+      <div class="sv"><span id="sumWait">79</span><small>곳</small></div>
+      <div class="ss">이 지회 20~30분 우선 세팅</div>
+    </div>
+  </section>
+
+  <!-- ══════════ 원클릭 필터 ══════════ -->
+  <section class="filters" aria-label="시·도 · 우선순위 · 상태 · 검색 필터">
+    <div class="frow">
+      <div class="fgrp sidogroup">
+        <span class="fl">시·도</span>
+        <div class="chips sido" id="fSido" role="group" aria-label="시·도 필터"></div>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fgrp">
+        <span class="fl">우선순위</span>
+        <div class="chips" id="fTier" role="group" aria-label="우선순위 필터"></div>
+      </div>
+      <div class="fgrp">
+        <span class="fl">상태</span>
+        <div class="chips" id="fLive" role="group" aria-label="운영 상태 필터"></div>
+      </div>
+      <div class="fsearch">
+        <div class="qwrap" id="qwrap">
+          <input class="qin" id="q" type="search" inputmode="search" autocomplete="off" placeholder="도시·구 검색 (예: 연수구)" aria-label="도시·구 검색">
+          <button class="qclr" id="qClear" type="button" aria-label="검색어 지우기">✕</button>
+        </div>
+        <button class="rst" id="fReset" type="button">초기화</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 좌측 지도 / 우측 상세+목록 ══════════ -->
+  <main class="main">
+    <section class="card mapcard" id="mapCard" aria-label="대한민국 전국 80개 지회 지도">
+      <div class="maphead">
+        <b class="mh">🗺️ 대한민국 전국 지회 지도</b>
+        <div class="legend">
+          <span class="lgd"><i class="dot live"></i>운영 중 <b id="lgLive">1</b></span>
+          <span class="lgd"><i class="dot t1"></i>1차 <b id="lgT1">32</b></span>
+          <span class="lgd"><i class="dot t23"></i>2·3차 <b id="lgT23">48</b></span>
+        </div>
+      </div>
+      <div id="map" role="application" aria-label="전국 80개 시·군·구 지도 — 핀을 누르면 상세가 열립니다"></div>
+      <div class="mapfoot">
+        <span>핀 색: <b>초록</b>=운영 중 · <b>골드</b>=1차 · <b>네이비</b>=2·3차</span>
+        <span>지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</span>
+        <span class="mono" id="mapCnt">마커 80 / 80</span>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="지회 상세 및 목록">
+      <!-- 상세 패널 (핀·카드 클릭 시 열림) -->
+      <section class="card detail" id="detail" hidden aria-live="polite"></section>
+
+      <!-- 80개 지회 목록 카드 -->
+      <section class="card listcard" aria-label="80개 지회 목록">
+        <div class="listhead">
+          <h2>📋 80개 지회 목록</h2>
+          <span class="lhint">카드를 누르면 지도 이동 + 상세 열림</span>
+          <span class="lcnt" id="listCnt">80곳</span>
+        </div>
+        <div class="clist" id="clist" role="list"></div>
+        <div class="empty" id="empty" hidden>조건에 맞는 지회가 없습니다. 필터를 바꾸거나 검색어를 지워 보세요.</div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><b>데이터 출처</b> — ① <b>행정안전부 행정표준코드관리시스템</b> 법정동코드 전체자료(2026-12-28 게시분)에서 LAWD_CD 80/80 대조 검증 ② <b>국토교통부 아파트 매매 실거래가</b> 공공데이터 API 2026-10 응답(시군구 코드·명칭 일치 확인, 건수는 응답 표본 그대로) ③ 좌표 80곳은 <b>OpenStreetMap 행정경계(relation) 중심점</b>을 2026-12-29 실측(Nominatim)으로 확인 ④ 지도 타일 © <b>OpenStreetMap</b> contributors (ODbL).</p>
+    <p><b>표시 원칙</b> — 공인중개사 수·인구·거래량처럼 공공 표본으로 전수 검증되지 않은 수치는 넣지 않았습니다. 실거래 건수는 2026-10 아파트 매매 API 응답 건수(표본) 그대로입니다. <b>운영 상태</b>는 인천광역시 연수구(송도국제도시) 1곳만 실제 운영 중(<b>pro.llano.co.kr</b>)이고 나머지 79곳은 준비 중입니다.</p>
+    <p><b>한국공인중개사협회 지회 매칭 단위</b> — 협회 조직은 시·도회 19 · <b>시·군·구 지회 256</b> · 읍·면·동 분회 2,162(2026-09-08 기준)이며, 지회 1곳 = 시·군·구 1곳(공인중개사법 시행령 제32조 · 지회는 등록관청 신고)이 이 지도의 LAWD_CD 단위와 같습니다. 이 페이지는 <b>라노 CEO 관제실 PIN</b> 인증 후에만 열립니다 · 개인 연락처 0건 · 외부 유료 API 0원.</p>
+  </footer>
+</div>
+
+<!-- ══════════ PIN 게이트 ══════════ -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="lk">🔐</div>
+    <h3>관제실 PIN으로 열기</h3>
+    <p>관제실과 같은 PIN·같은 세션입니다.<br>PIN을 넣으면 전국 80개 지회 지도가 열립니다.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 PIN" maxlength="32">
+    <button id="pinGo" type="submit">열기</button>
+    <div class="gate-err" id="pinErr"></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../ai/vendor/leaflet.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  if (window.__LLANO_CITIES__) return;
+  window.__LLANO_CITIES__ = true;
+
+  /* ── 정본 데이터 (cities_master.json + OpenStreetMap 경계 중심 좌표 실측 80/80) ── */
+  var CITIES = [ { "slug": "gangnam", "sido": "서울특별시", "sigungu": "강남구", "target": "강남·압구정·대치", "lawd": "11680", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 180, "ym": "202610", "lat": 37.5177, "lng": 127.0473, "osmId": 2410520, "note": "" }, { "slug": "seocho", "sido": "서울특별시", "sigungu": "서초구", "target": "반포·서초·방배", "lawd": "11650", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 129, "ym": "202610", "lat": 37.4835, "lng": 127.0322, "osmId": 2414779, "note": "" }, { "slug": "songpa", "sido": "서울특별시", "sigungu": "송파구", "target": "잠실·가락·문정", "lawd": "11710", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 258, "ym": "202610", "lat": 37.5145, "lng": 127.1058, "osmId": 2419954, "note": "" }, { "slug": "gangdong", "sido": "서울특별시", "sigungu": "강동구", "target": "고덕·둔촌·강일", "lawd": "11740", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 218, "ym": "202610", "lat": 37.53, "lng": 127.1237, "osmId": 2419944, "note": "" }, { "slug": "yongsan", "sido": "서울특별시", "sigungu": "용산구", "target": "한남·이촌", "lawd": "11170", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 65, "ym": "202610", "lat": 37.5323, "lng": 126.99, "osmId": 2419955, "note": "" }, { "slug": "mapo", "sido": "서울특별시", "sigungu": "마포구", "target": "공덕·상암·용강", "lawd": "11440", "tier": "1차", "tag": "오피스·수익형", "live": 0, "trade": 134, "ym": "202610", "lat": 37.56657, "lng": 126.90153, "osmId": 2419949, "note": "" }, { "slug": "seongdong", "sido": "서울특별시", "sigungu": "성동구", "target": "성수·왕십리·옥수", "lawd": "11200", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 84, "ym": "202610", "lat": 37.5635, "lng": 127.0365, "osmId": 2419953, "note": "" }, { "slug": "yeongdeungpo", "sido": "서울특별시", "sigungu": "영등포구", "target": "여의도·영등포", "lawd": "11560", "tier": "1차", "tag": "오피스·수익형", "live": 0, "trade": 165, "ym": "202610", "lat": 37.5262, "lng": 126.8959, "osmId": 2414781, "note": "" }, { "slug": "yangcheon", "sido": "서울특별시", "sigungu": "양천구", "target": "목동·신정", "lawd": "11470", "tier": "1차", "tag": "학군·실수요", "live": 0, "trade": 159, "ym": "202610", "lat": 37.5171, "lng": 126.8663, "osmId": 2414780, "note": "" }, { "slug": "nowon", "sido": "서울특별시", "sigungu": "노원구", "target": "상계·중계", "lawd": "11350", "tier": "1차", "tag": "학군·실수요", "live": 0, "trade": 517, "ym": "202610", "lat": 37.654, "lng": 127.0567, "osmId": 2419950, "note": "" }, { "slug": "gangseo", "sido": "서울특별시", "sigungu": "강서구", "target": "마곡·화곡", "lawd": "11500", "tier": "1차", "tag": "오피스·수익형", "live": 0, "trade": 302, "ym": "202610", "lat": 37.56142, "lng": 126.82327, "osmId": 2414775, "note": "" }, { "slug": "songdo", "sido": "인천광역시", "sigungu": "연수구", "target": "송도국제도시", "lawd": "28185", "tier": "1차", "tag": "신도시·분양권", "live": 1, "trade": 437, "ym": "202610", "lat": 37.4098, "lng": 126.6787, "osmId": 2505211, "note": "pro.llano.co.kr 1호작(명진상황실 · 송도 1~11공구). RTMS 실거래 수집에 LAWD_CD=28185 사용 중." }, { "slug": "cheongna", "sido": "인천광역시", "sigungu": "서해구", "target": "청라국제도시", "lawd": "28275", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 277, "ym": "202610", "lat": 37.53277, "lng": 126.63416, "osmId": 19416425, "note": "" }, { "slug": "geomdan", "sido": "인천광역시", "sigungu": "검단구", "target": "인천검단신도시", "lawd": "28290", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 348, "ym": "202610", "lat": 37.59723, "lng": 126.66013, "osmId": 15864779, "note": "" }, { "slug": "namdong", "sido": "인천광역시", "sigungu": "남동구", "target": "구월·논현", "lawd": "28200", "tier": "1차", "tag": "오피스·수익형", "live": 0, "trade": 355, "ym": "202610", "lat": 37.4469, "lng": 126.73151, "osmId": 2505208, "note": "" }, { "slug": "bupyeong", "sido": "인천광역시", "sigungu": "부평구", "target": "부평역세권", "lawd": "28237", "tier": "1차", "tag": "역세권·재개발", "live": 0, "trade": 534, "ym": "202610", "lat": 37.50702, "lng": 126.72201, "osmId": 2503127, "note": "" }, { "slug": "michuhol", "sido": "인천광역시", "sigungu": "미추홀구", "target": "주안·학익", "lawd": "28177", "tier": "1차", "tag": "역세권·재개발", "live": 0, "trade": 273, "ym": "202610", "lat": 37.4636, "lng": 126.6502, "osmId": 2505207, "note": "" }, { "slug": "bundang", "sido": "경기도", "sigungu": "성남시 분당구", "target": "분당·판교", "lawd": "41135", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 301, "ym": "202610", "lat": 37.3826, "lng": 127.1188, "osmId": 5423194, "note": "" }, { "slug": "seongnam-sujeong", "sido": "경기도", "sigungu": "성남시 수정구", "target": "수정구·위례신도시", "lawd": "41131", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 79, "ym": "202610", "lat": 37.45034, "lng": 127.14629, "osmId": 5423192, "note": "" }, { "slug": "dongtan", "sido": "경기도", "sigungu": "화성시 동탄구", "target": "동탄2신도시", "lawd": "41597", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 379, "ym": "202610", "lat": 37.18721, "lng": 127.0984, "osmId": 13354995, "note": "" }, { "slug": "suji", "sido": "경기도", "sigungu": "용인시 수지구", "target": "수지·동천", "lawd": "41465", "tier": "1차", "tag": "학군·실수요", "live": 0, "trade": 505, "ym": "202610", "lat": 37.32229, "lng": 127.09721, "osmId": 8127737, "note": "" }, { "slug": "giheung", "sido": "경기도", "sigungu": "용인시 기흥구", "target": "동백·구성·보정", "lawd": "41463", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 393, "ym": "202610", "lat": 37.2801, "lng": 127.1148, "osmId": 8127738, "note": "" }, { "slug": "yeongtong", "sido": "경기도", "sigungu": "수원시 영통구", "target": "광교신도시·영통", "lawd": "41117", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 618, "ym": "202610", "lat": 37.2593, "lng": 127.0466, "osmId": 8125121, "note": "" }, { "slug": "gwacheon", "sido": "경기도", "sigungu": "과천시", "target": "과천·주암", "lawd": "41290", "tier": "1차", "tag": "고가 아파트·재건축", "live": 0, "trade": 26, "ym": "202610", "lat": 37.4289, "lng": 126.98817, "osmId": 2409169, "note": "" }, { "slug": "hanam", "sido": "경기도", "sigungu": "하남시", "target": "미사·감일·위례", "lawd": "41450", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 282, "ym": "202610", "lat": 37.53925, "lng": 127.21487, "osmId": 2409172, "note": "" }, { "slug": "ilsandong", "sido": "경기도", "sigungu": "고양시 일산동구", "target": "일산신도시", "lawd": "41285", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 221, "ym": "202610", "lat": 37.6588, "lng": 126.775, "osmId": 8125011, "note": "" }, { "slug": "deogyang", "sido": "경기도", "sigungu": "고양시 덕양구", "target": "창릉·삼송·화정", "lawd": "41281", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 527, "ym": "202610", "lat": 37.6369, "lng": 126.8322, "osmId": 8125012, "note": "" }, { "slug": "namyangju", "sido": "경기도", "sigungu": "남양주시", "target": "왕숙·다산·별내", "lawd": "41360", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 776, "ym": "202610", "lat": 37.63594, "lng": 127.21651, "osmId": 2409175, "note": "" }, { "slug": "bucheon", "sido": "경기도", "sigungu": "부천시 원미구", "target": "중동신도시·부천시청", "lawd": "41192", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 422, "ym": "202610", "lat": 37.50266, "lng": 126.78257, "osmId": 16924946, "note": "" }, { "slug": "pyeongtaek", "sido": "경기도", "sigungu": "평택시", "target": "고덕국제화지구·소사벌", "lawd": "41220", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 736, "ym": "202610", "lat": 36.9925, "lng": 127.11272, "osmId": 2409179, "note": "" }, { "slug": "siheung", "sido": "경기도", "sigungu": "시흥시", "target": "배곧신도시", "lawd": "41390", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 541, "ym": "202610", "lat": 37.37989, "lng": 126.80323, "osmId": 2409181, "note": "" }, { "slug": "gimpo", "sido": "경기도", "sigungu": "김포시", "target": "한강신도시·구래", "lawd": "41570", "tier": "1차", "tag": "신도시·분양권", "live": 0, "trade": 467, "ym": "202610", "lat": 37.61557, "lng": 126.71578, "osmId": 2409165, "note": "" }, { "slug": "haeundae", "sido": "부산광역시", "sigungu": "해운대구", "target": "마린시티·중동·좌동", "lawd": "26350", "tier": "2차", "tag": "고가 아파트·재건축", "live": 0, "trade": 356, "ym": "202610", "lat": 35.1629, "lng": 129.1638, "osmId": 4062934, "note": "" }, { "slug": "suyeong", "sido": "부산광역시", "sigungu": "수영구", "target": "광안리·남천동", "lawd": "26500", "tier": "2차", "tag": "고가 아파트·재건축", "live": 0, "trade": 142, "ym": "202610", "lat": 35.1454, "lng": 129.1127, "osmId": 4010740, "note": "" }, { "slug": "busanjin", "sido": "부산광역시", "sigungu": "부산진구", "target": "서면·초읍·부암", "lawd": "26230", "tier": "2차", "tag": "오피스·수익형", "live": 0, "trade": 381, "ym": "202610", "lat": 35.16323, "lng": 129.05295, "osmId": 4114426, "note": "" }, { "slug": "dongnae", "sido": "부산광역시", "sigungu": "동래구", "target": "사직·명륜·온천", "lawd": "26260", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 262, "ym": "202610", "lat": 35.2052, "lng": 129.0837, "osmId": 4110492, "note": "" }, { "slug": "busan-nam", "sido": "부산광역시", "sigungu": "남구", "target": "대연·문현·용호", "lawd": "26290", "tier": "2차", "tag": "역세권·재개발", "live": 0, "trade": 253, "ym": "202610", "lat": 35.1361, "lng": 129.0844, "osmId": 4068408, "note": "" }, { "slug": "busan-gangseo", "sido": "부산광역시", "sigungu": "강서구", "target": "명지·에코델타시티", "lawd": "26440", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 131, "ym": "202610", "lat": 35.212, "lng": 128.9805, "osmId": 3972378, "note": "" }, { "slug": "suseong", "sido": "대구광역시", "sigungu": "수성구", "target": "범어·만촌·수성의료지구", "lawd": "27260", "tier": "2차", "tag": "고가 아파트·재건축", "live": 0, "trade": 329, "ym": "202610", "lat": 35.8584, "lng": 128.6305, "osmId": 3959027, "note": "" }, { "slug": "dalseo", "sido": "대구광역시", "sigungu": "달서구", "target": "상인·월배·죽전", "lawd": "27290", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 429, "ym": "202610", "lat": 35.8297, "lng": 128.53309, "osmId": 3970414, "note": "" }, { "slug": "yuseong", "sido": "대전광역시", "sigungu": "유성구", "target": "도안·관평·지족", "lawd": "30200", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 469, "ym": "202610", "lat": 36.36207, "lng": 127.35641, "osmId": 3890428, "note": "" }, { "slug": "daejeon-seo", "sido": "대전광역시", "sigungu": "서구", "target": "둔산·도마", "lawd": "30170", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 504, "ym": "202610", "lat": 36.35518, "lng": 127.38385, "osmId": 3890427, "note": "" }, { "slug": "gwangju-seo", "sido": "전남광주통합특별시", "sigungu": "서구", "target": "상무지구·광천", "lawd": "12240", "tier": "2차", "tag": "오피스·수익형", "live": 0, "trade": 298, "ym": "202610", "lat": 35.15214, "lng": 126.89006, "osmId": 7348759, "note": "" }, { "slug": "gwangju-nam", "sido": "전남광주통합특별시", "sigungu": "남구", "target": "봉선·진월", "lawd": "12270", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 139, "ym": "202610", "lat": 35.1327, "lng": 126.9025, "osmId": 7348741, "note": "" }, { "slug": "gwangju-gwangsan", "sido": "전남광주통합특별시", "sigungu": "광산구", "target": "수완·하남·첨단", "lawd": "12330", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 336, "ym": "202610", "lat": 35.13964, "lng": 126.79382, "osmId": 7348758, "note": "" }, { "slug": "ulsan-nam", "sido": "울산광역시", "sigungu": "남구", "target": "삼산·옥동·달동", "lawd": "31140", "tier": "2차", "tag": "고가 아파트·재건축", "live": 0, "trade": 316, "ym": "202610", "lat": 35.5436, "lng": 129.3304, "osmId": 8127814, "note": "" }, { "slug": "sejong", "sido": "세종특별자치시", "sigungu": "세종특별자치시", "target": "세종신도시(한솔·보람)", "lawd": "36110", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 718, "ym": "202610", "lat": 36.48, "lng": 127.289, "osmId": 2349795, "note": "" }, { "slug": "cheongju-heungdeok", "sido": "충청북도", "sigungu": "청주시 흥덕구", "target": "하복대·가경·복대", "lawd": "43113", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 283, "ym": "202610", "lat": 36.62898, "lng": 127.37577, "osmId": 2541041, "note": "" }, { "slug": "cheonan-seobuk", "sido": "충청남도", "sigungu": "천안시 서북구", "target": "불당·백석·쌍용", "lawd": "44133", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 517, "ym": "202610", "lat": 36.87839, "lng": 127.15527, "osmId": 2474723, "note": "" }, { "slug": "asan", "sido": "충청남도", "sigungu": "아산시", "target": "배방·탕정", "lawd": "44200", "tier": "2차", "tag": "산업·혁신도시", "live": 0, "trade": 569, "ym": "202610", "lat": 36.78995, "lng": 127.00268, "osmId": 2546883, "note": "" }, { "slug": "jeonju-wansan", "sido": "전북특별자치도", "sigungu": "전주시 완산구", "target": "효자·서신·평화", "lawd": "52111", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 380, "ym": "202610", "lat": 35.8122, "lng": 127.1197, "osmId": 8132846, "note": "" }, { "slug": "jeonju-deokjin", "sido": "전북특별자치도", "sigungu": "전주시 덕진구", "target": "송천·만성·혁신도시", "lawd": "52113", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 344, "ym": "202610", "lat": 35.8294, "lng": 127.1342, "osmId": 8132847, "note": "" }, { "slug": "pohang-buk", "sido": "경상북도", "sigungu": "포항시 북구", "target": "환호·장성·양덕", "lawd": "47113", "tier": "2차", "tag": "산업·혁신도시", "live": 0, "trade": 236, "ym": "202610", "lat": 36.04349, "lng": 129.36861, "osmId": 7740686, "note": "" }, { "slug": "changwon-seongsan", "sido": "경상남도", "sigungu": "창원시 성산구", "target": "상남·중앙·가음정", "lawd": "48123", "tier": "2차", "tag": "고가 아파트·재건축", "live": 0, "trade": 409, "ym": "202610", "lat": 35.1983, "lng": 128.7027, "osmId": 7224482, "note": "" }, { "slug": "jeju", "sido": "제주특별자치도", "sigungu": "제주시", "target": "노형·아라·연동", "lawd": "50110", "tier": "2차", "tag": "관광·세컨하우스", "live": 0, "trade": 132, "ym": "202610", "lat": 33.49983, "lng": 126.53139, "osmId": 5523589, "note": "" }, { "slug": "wonju", "sido": "강원특별자치도", "sigungu": "원주시", "target": "원주혁신도시·무실", "lawd": "51130", "tier": "2차", "tag": "산업·혁신도시", "live": 0, "trade": 472, "ym": "202610", "lat": 37.3421, "lng": 127.91976, "osmId": 2529086, "note": "" }, { "slug": "chuncheon", "sido": "강원특별자치도", "sigungu": "춘천시", "target": "퇴계·석사·후평", "lawd": "51110", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 211, "ym": "202610", "lat": 37.88106, "lng": 127.72976, "osmId": 2517796, "note": "" }, { "slug": "yeongjong", "sido": "인천광역시", "sigungu": "영종구", "target": "영종하늘도시·운서", "lawd": "28155", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 100, "ym": "202610", "lat": 37.45645, "lng": 126.44334, "osmId": 13349474, "note": "" }, { "slug": "anyang-dongan", "sido": "경기도", "sigungu": "안양시 동안구", "target": "평촌신도시·범계", "lawd": "41173", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 398, "ym": "202610", "lat": 37.39231, "lng": 126.95131, "osmId": 5374803, "note": "" }, { "slug": "gwangmyeong", "sido": "경기도", "sigungu": "광명시", "target": "철산·광명역세권", "lawd": "41210", "tier": "2차", "tag": "역세권·재개발", "live": 0, "trade": 181, "ym": "202610", "lat": 37.47855, "lng": 126.86439, "osmId": 2409171, "note": "" }, { "slug": "ansan-danwon", "sido": "경기도", "sigungu": "안산시 단원구", "target": "고잔·중앙·선부", "lawd": "41273", "tier": "2차", "tag": "학군·실수요", "live": 0, "trade": 226, "ym": "202610", "lat": 37.319, "lng": 126.8122, "osmId": 5374953, "note": "" }, { "slug": "paju", "sido": "경기도", "sigungu": "파주시", "target": "운정신도시·교하", "lawd": "41480", "tier": "2차", "tag": "신도시·분양권", "live": 0, "trade": 417, "ym": "202610", "lat": 37.7599, "lng": 126.78015, "osmId": 2409177, "note": "" }, { "slug": "yeosu", "sido": "전남광주통합특별시", "sigungu": "여수시", "target": "여수 도심·웅천·소호", "lawd": "12130", "tier": "3차", "tag": "관광·세컨하우스", "live": 0, "trade": 144, "ym": "202610", "lat": 34.75463, "lng": 127.65986, "osmId": 7689289, "note": "" }, { "slug": "suncheon", "sido": "전남광주통합특별시", "sigungu": "순천시", "target": "신대지구·연향", "lawd": "12150", "tier": "3차", "tag": "신도시·분양권", "live": 0, "trade": 309, "ym": "202610", "lat": 34.95055, "lng": 127.4873, "osmId": 7680384, "note": "" }, { "slug": "mokpo", "sido": "전남광주통합특별시", "sigungu": "목포시", "target": "하당·옥암", "lawd": "12110", "tier": "3차", "tag": "학군·실수요", "live": 0, "trade": 247, "ym": "202610", "lat": 34.79033, "lng": 126.38475, "osmId": 7812645, "note": "" }, { "slug": "gwangyang", "sido": "전남광주통합특별시", "sigungu": "광양시", "target": "중마·광양만권", "lawd": "12190", "tier": "3차", "tag": "산업·혁신도시", "live": 0, "trade": 200, "ym": "202610", "lat": 34.94065, "lng": 127.69595, "osmId": 7680385, "note": "" }, { "slug": "gunsan", "sido": "전북특별자치도", "sigungu": "군산시", "target": "수송·미장·나운", "lawd": "52130", "tier": "3차", "tag": "산업·혁신도시", "live": 0, "trade": 276, "ym": "202610", "lat": 35.968, "lng": 126.7369, "osmId": 7619922, "note": "" }, { "slug": "iksan", "sido": "전북특별자치도", "sigungu": "익산시", "target": "부송·어양·모현", "lawd": "52140", "tier": "3차", "tag": "학군·실수요", "live": 0, "trade": 203, "ym": "202610", "lat": 35.94793, "lng": 126.9578, "osmId": 7619924, "note": "" }, { "slug": "chungju", "sido": "충청북도", "sigungu": "충주시", "target": "연수·중앙탑·기업도시", "lawd": "43130", "tier": "3차", "tag": "산업·혁신도시", "live": 0, "trade": 232, "ym": "202610", "lat": 36.99073, "lng": 127.92599, "osmId": 2538331, "note": "" }, { "slug": "cheongju-cheongwon", "sido": "충청북도", "sigungu": "청주시 청원구", "target": "오창·율량·사천", "lawd": "43114", "tier": "3차", "tag": "산업·혁신도시", "live": 0, "trade": 185, "ym": "202610", "lat": 36.6515, "lng": 127.4867, "osmId": 9842461, "note": "" }, { "slug": "gumi", "sido": "경상북도", "sigungu": "구미시", "target": "구미 도심·산동·옥계", "lawd": "47190", "tier": "3차", "tag": "산업·혁신도시", "live": 0, "trade": 473, "ym": "202610", "lat": 36.11955, "lng": 128.34447, "osmId": 7816731, "note": "" }, { "slug": "gyeongju", "sido": "경상북도", "sigungu": "경주시", "target": "보문·황성·용강", "lawd": "47130", "tier": "3차", "tag": "관광·세컨하우스", "live": 0, "trade": 198, "ym": "202610", "lat": 35.85567, "lng": 129.22488, "osmId": 7740688, "note": "" }, { "slug": "gimhae", "sido": "경상남도", "sigungu": "김해시", "target": "율하·장유·삼계", "lawd": "48250", "tier": "3차", "tag": "신도시·분양권", "live": 0, "trade": 581, "ym": "202610", "lat": 35.22791, "lng": 128.88954, "osmId": 7224485, "note": "" }, { "slug": "yangsan", "sido": "경상남도", "sigungu": "양산시", "target": "물금·증산·평산", "lawd": "48330", "tier": "3차", "tag": "신도시·분양권", "live": 0, "trade": 429, "ym": "202610", "lat": 35.335, "lng": 129.03706, "osmId": 7224487, "note": "" }, { "slug": "geoje", "sido": "경상남도", "sigungu": "거제시", "target": "고현·장평·옥포", "lawd": "48310", "tier": "3차", "tag": "관광·세컨하우스", "live": 0, "trade": 208, "ym": "202610", "lat": 34.88047, "lng": 128.62121, "osmId": 7831149, "note": "" }, { "slug": "jinju", "sido": "경상남도", "sigungu": "진주시", "target": "혁신도시·평거·충무공동", "lawd": "48170", "tier": "3차", "tag": "산업·혁신도시", "live": 0, "trade": 307, "ym": "202610", "lat": 35.18035, "lng": 128.108, "osmId": 7820650, "note": "" }, { "slug": "gangneung", "sido": "강원특별자치도", "sigungu": "강릉시", "target": "교동·유천·입암", "lawd": "51150", "tier": "3차", "tag": "관광·세컨하우스", "live": 0, "trade": 195, "ym": "202610", "lat": 37.75253, "lng": 128.87595, "osmId": 2537817, "note": "" }, { "slug": "sokcho", "sido": "강원특별자치도", "sigungu": "속초시", "target": "조양·청호·교동", "lawd": "51210", "tier": "3차", "tag": "관광·세컨하우스", "live": 0, "trade": 81, "ym": "202610", "lat": 38.20696, "lng": 128.59134, "osmId": 2517798, "note": "" }, { "slug": "seogwipo", "sido": "제주특별자치도", "sigungu": "서귀포시", "target": "동홍·서홍·강정", "lawd": "50130", "tier": "3차", "tag": "관광·세컨하우스", "live": 0, "trade": 55, "ym": "202610", "lat": 33.25285, "lng": 126.56103, "osmId": 5524156, "note": "" }, { "slug": "uijeongbu", "sido": "경기도", "sigungu": "의정부시", "target": "의정부역·금오·민락", "lawd": "41150", "tier": "3차", "tag": "학군·실수요", "live": 0, "trade": 531, "ym": "202610", "lat": 37.73807, "lng": 127.03397, "osmId": 2409183, "note": "" } ];
+  var ASSOC = { sido: 19, jihwe: 256, bunhwe: 2162, asOf: '2026-09-08' };
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var SESSKEY = 'ceo.sess.v1';
+  var PINKEY = 'ceo.pin.v1';
+
+  var S = { token: '', pin: '', sido: 'all', tier: 'all', live: 'all', q: '', sel: null, unlocked: false };
+
+  var bySlug = {};
+  var SIDO_ORDER = [];
+  CITIES.forEach(function (c) {
+    bySlug[c.slug] = c;
+    if (SIDO_ORDER.indexOf(c.sido) < 0) SIDO_ORDER.push(c.sido);
+  });
+
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function kst(ms) { return new Date((Number(ms) || 0) + 9 * 3600 * 1000); }
+  function hms(ms) { var d = kst(ms); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()); }
+  function ymLabel(ym) { ym = String(ym || ''); return ym.length === 6 ? ym.slice(0, 4) + '-' + ym.slice(4) : ym; }
+  function tierCls(t) { return t === '1차' ? 't1' : (t === '2차' ? 't2' : 't3'); }
+  function statusEmoji(c) { return c.live ? '🟢 운영 중' : '🟡 준비 중'; }
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('on'); }, 2600);
+  }
+  function shortErr(e, status) {
+    if (status === 401) return 'PIN 인증이 필요합니다';
+    if (!e) return '연결 실패';
+    var s = String(e.message || e);
+    if (/Failed to fetch|NetworkError|load failed/i.test(s)) return '인터넷 연결을 확인해 주세요';
+    return s.slice(0, 70);
+  }
+
+  /* ── 인증 (관제실·회원 명단·손익판·광양건설과 같은 세션 토큰 ceo.sess.v1 공유) ── */
+  function sessRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e) { }
+    return null;
+  }
+  function sessWrite(t, until) {
+    S.token = String(t || '');
+    try { localStorage.setItem(SESSKEY, JSON.stringify({ t: S.token, until: until || '' })); } catch (e) { }
+  }
+  function adminH() {
+    var h = {};
+    if (S.token) h['X-Admin-Token'] = S.token;
+    if (S.pin) h['X-Admin-Pin'] = S.pin;
+    return h;
+  }
+  function gate(show, msg) {
+    var g = $('#gate'), chip = $('#authChip');
+    if (g) g.hidden = !show;
+    if (chip) {
+      chip.className = 'auth-chip' + (show ? ' need' : '');
+      chip.textContent = show ? '🔒 PIN 필요' : '🔐 PIN 인증됨';
+    }
+    if (typeof msg === 'string') { var er = $('#pinErr'); if (er) er.textContent = msg; }
+  }
+  function authFail() {
+    S.token = ''; S.pin = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e) { }
+    try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+    gate(true, '세션이 만료되었습니다. PIN을 다시 넣어 주세요.');
+    var st = $('#stamp'); if (st) st.textContent = 'PIN 대기';
+  }
+  function getJSON(path) {
+    var h = adminH();
+    return fetch(API + path, { headers: h, cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+  function postJSON(path, body) {
+    var h = adminH(); h['Content-Type'] = 'application/json';
+    return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d || d.ok !== true) {
+            var e = new Error((d && (d.message || d.error)) || ('응답 오류(' + r.status + ')'));
+            e.status = r.status; e.code = d && d.error;
+            throw e;
+          }
+          return d;
+        });
+      });
+  }
+
+  /* ── 지도 (Leaflet 로컬 vendored + OpenStreetMap·Nominatim 실측 경계 중심 좌표 80개) ── */
+  var map = null;
+  var markers = {};
+  var LEAFLET_OK = false;
+
+  function pinSize(c) { return c.live ? 22 : (c.tier === '1차' ? 17 : (c.tier === '2차' ? 14 : 12)); }
+
+  function initMap() {
+    if (map) { try { map.invalidateSize(); } catch (e) { } return; }
+    if (typeof L === 'undefined' || !L.map) {
+      var mc = $('#map');
+      if (mc) mc.innerHTML = '<div class="empty" style="padding:48px 16px">지도 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.</div>';
+      return;
+    }
+    LEAFLET_OK = true;
+    map = L.map('map', {
+      zoomControl: true, attributionControl: true,
+      minZoom: 6, maxZoom: 17, zoomSnap: 0.25, wheelPxPerZoomLevel: 90
+    });
+    var attr = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: attr }).addTo(map);
+
+    CITIES.forEach(function (c) {
+      var sz = pinSize(c);
+      var cls = c.live ? 'live' : (c.tier === '1차' ? 't1' : 't23');
+      var ic = L.divIcon({
+        className: 'mypin',
+        html: '<span class="pin ' + cls + '" style="width:' + sz + 'px;height:' + sz + 'px"></span>',
+        iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2], tooltipAnchor: [0, -sz / 2]
+      });
+      var m = L.marker([c.lat, c.lng], { icon: ic, keyboard: true, riseOnHover: true, title: c.sigungu + ' (' + c.tier + ')' });
+      m.bindTooltip('<b>' + esc(c.sigungu) + '</b> · ' + esc(c.sido) + ' · ' + esc(c.tier) + ' · ' + statusEmoji(c),
+        { className: 'tip', direction: 'top', offset: [0, -3] });
+      m.on('click', function () { selectCity(c.slug, { from: 'map' }); });
+      markers[c.slug] = m;
+    });
+  }
+
+  function filtered() {
+    var q = S.q.toLowerCase().replace(/\s+/g, '');
+    return CITIES.filter(function (c) {
+      if (S.sido !== 'all' && c.sido !== S.sido) return false;
+      if (S.tier !== 'all' && c.tier !== S.tier) return false;
+      if (S.live === 'live' && !c.live) return false;
+      if (S.live === 'wait' && c.live) return false;
+      if (q) {
+        var hay = (c.sido + ' ' + c.sigungu + ' ' + c.target + ' ' + c.tag + ' ' + c.slug + ' ' + c.lawd).toLowerCase().replace(/\s+/g, '');
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function syncMarkers(list) {
+    if (!map) return;
+    var on = {};
+    list.forEach(function (c) { on[c.slug] = 1; });
+    CITIES.forEach(function (c) {
+      var m = markers[c.slug]; if (!m) return;
+      var has = map.hasLayer(m);
+      if (on[c.slug] && !has) m.addTo(map);
+      else if (!on[c.slug] && has) map.removeLayer(m);
+    });
+    updateSelClass();
+    var mc = $('#mapCnt'); if (mc) mc.textContent = '마커 ' + list.length + ' / ' + CITIES.length;
+  }
+
+  function updateSelClass() {
+    CITIES.forEach(function (c) {
+      var m = markers[c.slug]; if (!m) return;
+      var el = null; try { el = m.getElement(); } catch (e) { el = null; }
+      if (!el) return;
+      var pin = el.querySelector ? el.querySelector('.pin') : null;
+      if (pin) pin.classList.toggle('sel', c.slug === S.sel);
+      m.setZIndexOffset(c.slug === S.sel ? 1000 : (c.live ? 500 : 0));
+    });
+  }
+
+  function fitToFiltered(list) {
+    if (!map || !LEAFLET_OK || !list.length) return;
+    var b = L.latLngBounds(list.map(function (c) { return [c.lat, c.lng]; }));
+    map.fitBounds(b, { padding: [30, 30], maxZoom: 11, animate: true, duration: 0.45 });
+  }
+
+  /* ── 필터 칩 ── */
+  function chip(label, attrKey, val, on) {
+    return '<button type="button" class="fbtn' + (on ? ' on' : '') + '" data-' + attrKey + '="' + esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
+  }
+  function renderChips() {
+    var all = CITIES.length;
+    // 시·도 (16개)
+    var h = chip('전체 <b>' + all + '</b>', 'sido', 'all', S.sido === 'all');
+    SIDO_ORDER.forEach(function (sd) {
+      var n = CITIES.filter(function (c) { return c.sido === sd; }).length;
+      h += chip(esc(sd) + ' <b>' + n + '</b>', 'sido', sd, S.sido === sd);
+    });
+    $('#fSido').innerHTML = h;
+    // 우선순위
+    var t = chip('전체 <b>' + all + '</b>', 'tier', 'all', S.tier === 'all');
+    ['1차', '2차', '3차'].forEach(function (tr) {
+      var n = CITIES.filter(function (c) { return c.tier === tr; }).length;
+      t += chip(tr + ' <b>' + n + '</b>', 'tier', tr, S.tier === tr);
+    });
+    $('#fTier').innerHTML = t;
+    // 상태
+    var liveN = CITIES.filter(function (c) { return c.live; }).length;
+    var waitN = all - liveN;
+    var l = chip('전체 <b>' + all + '</b>', 'live', 'all', S.live === 'all');
+    l += chip('🟢 운영 중 <b>' + liveN + '</b>', 'live', 'live', S.live === 'live');
+    l += chip('🟡 준비 중 <b>' + waitN + '</b>', 'live', 'wait', S.live === 'wait');
+    $('#fLive').innerHTML = l;
+  }
+  function syncChipOn() {
+    $$('#fSido .fbtn').forEach(function (b) { var on = b.getAttribute('data-sido') === S.sido; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $$('#fTier .fbtn').forEach(function (b) { var on = b.getAttribute('data-tier') === S.tier; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $$('#fLive .fbtn').forEach(function (b) { var on = b.getAttribute('data-live') === S.live; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+
+  /* ── 80개 지회 목록 카드 ── */
+  function cardHTML(c) {
+    var cls = (c.live ? 'live' : tierCls(c.tier));
+    return '<button type="button" class="ccard ' + cls + (c.slug === S.sel ? ' on' : '') + '" data-slug="' + esc(c.slug) + '" role="listitem">'
+      + '<span class="crow1"><b class="cname">' + esc(c.sigungu) + '</b><span class="csido">' + esc(c.sido) + '</span>'
+      + '<span class="tbadge ' + tierCls(c.tier) + '">' + esc(c.tier) + '</span>'
+      + '<span class="statbadge ' + (c.live ? 'live' : 'wait') + '">' + statusEmoji(c) + '</span></span>'
+      + '<span class="crow2">' + esc(c.target) + ' · ' + esc(c.tag) + '</span>'
+      + '<span class="crow3"><span class="mono">LAWD_CD ' + esc(c.lawd) + '</span> · 실거래 <b class="mono">' + esc(c.trade) + '건</b> (' + esc(ymLabel(c.ym)) + ')</span>'
+      + '</button>';
+  }
+  function renderList(list) {
+    var el = $('#clist');
+    el.innerHTML = list.map(cardHTML).join('');
+    $('#empty').hidden = list.length > 0;
+    $('#listCnt').textContent = list.length === CITIES.length ? (CITIES.length + '곳') : (list.length + '곳 / ' + CITIES.length + '곳');
+  }
+
+  /* ── 상세 패널 ── */
+  function drow(k, v, cls) {
+    return '<div class="drow' + (cls ? ' ' + cls : '') + '"><span class="dk">' + k + '</span><span class="dv">' + v + '</span></div>';
+  }
+  function detailHTML(c) {
+    var live = !!c.live;
+    var h = '';
+    h += '<div class="dtop">'
+      + '<span class="statbadge ' + (live ? 'live' : 'wait') + '">' + statusEmoji(c) + '</span>'
+      + '<span class="tbadge ' + tierCls(c.tier) + '">' + esc(c.tier) + ' 우선순위</span>'
+      + '<button type="button" class="dclose" id="dClose" aria-label="상세 닫기">✕ 닫기</button>'
+      + '</div>';
+    h += '<h3 class="dname">' + esc(c.sido) + ' ' + esc(c.sigungu) + '</h3>';
+    h += '<div class="dtarget">🎯 핵심 생활권 — <b>' + esc(c.target) + '</b></div>';
+    h += '<div class="drows">'
+      + drow('LAWD_CD', '<b class="mono">' + esc(c.lawd) + '</b> <span class="okmark">✓ 법정동코드 검증</span>')
+      + drow('최근 확인 실거래', '<b class="mono">' + esc(c.trade) + '건</b> <span class="sm">(' + esc(ymLabel(c.ym)) + ' 아파트 매매 API 응답 건수)</span>')
+      + drow('수요 태그', esc(c.tag))
+      + drow('한국공인중개사협회<br>지회 매칭 단위', '시·군·구 지회 <b>1곳</b> — 「' + esc(c.sigungu) + '」 1개 시·군·구 = 지회 1개 단위'
+        + '<br><span class="sm">LAWD_CD ' + esc(c.lawd) + '와 같은 시·군·구 경계 · 협회 조직: 시·도회 ' + ASSOC.sido + ' · 시·군·구 지회 ' + ASSOC.jihwe + ' · 읍·면·동 분회 ' + ASSOC.bunhwe + ' (' + ASSOC.asOf + ' 기준)</span>')
+      + drow('좌표 (OSM 경계 중심)', '<span class="mono">' + c.lat.toFixed(4) + ', ' + c.lng.toFixed(4) + '</span> <span class="sm">· OpenStreetMap relation ' + esc(c.osmId) + '</span>', 'coord')
+      + '</div>';
+    if (live) {
+      if (c.note) h += '<div class="dnote">' + esc(c.note) + '</div>';
+      h += '<a class="dopen" href="https://pro.llano.co.kr/" target="_blank" rel="noopener">🟢 pro.llano.co.kr 바로 열기 →</a>';
+    } else {
+      h += '<div class="waitbox">'
+        + '<button type="button" class="wcopy" data-copy="' + esc(c.slug) + '">⏱ 이 지회 20~30분 우선 세팅</button>'
+        + '<div class="ws">누르면 이 지회 우선 세팅 요청 문구가 복사됩니다 — LAWD_CD·실거래·핵심 생활권 세팅까지 20~30분.</div>'
+        + '</div>';
+    }
+    return h;
+  }
+
+  function selectCity(slug, opts) {
+    var c = bySlug[slug]; if (!c) return;
+    opts = opts || {};
+    S.sel = slug;
+    var d = $('#detail');
+    d.innerHTML = detailHTML(c);
+    d.hidden = false;
+    $$('.ccard.on').forEach(function (el) { el.classList.remove('on'); });
+    var card = document.querySelector('.ccard[data-slug="' + slug.replace(/"/g, '') + '"]');
+    if (card) card.classList.add('on');
+    updateSelClass();
+    if (map && LEAFLET_OK) {
+      map.flyTo([c.lat, c.lng], 11, { duration: 0.65 });
+    }
+    if (window.innerWidth <= 1020) {
+      if (opts.from === 'list') {
+        var mc = $('#mapCard'); if (mc && mc.scrollIntoView) mc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      d.scrollTop = 0;
+    } else if (opts.from === 'map' && card && card.scrollIntoView) {
+      try { card.scrollIntoView({ block: 'nearest' }); } catch (e) { }
+    }
+  }
+  function closeDetail() {
+    S.sel = null;
+    var d = $('#detail');
+    d.hidden = true; d.innerHTML = '';
+    $$('.ccard.on').forEach(function (el) { el.classList.remove('on'); });
+    updateSelClass();
+  }
+
+  /* ── 복사 (우선 세팅 요청 문구) ── */
+  function fallbackCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.top = '-999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(t).then(function () { return true; }).catch(function () { return fallbackCopy(t); });
+    }
+    return Promise.resolve(fallbackCopy(t));
+  }
+
+  /* ── 필터 적용 ── */
+  function applyFilter(opts) {
+    opts = opts || {};
+    syncChipOn();
+    var list = filtered();
+    if (S.sel && !list.some(function (c) { return c.slug === S.sel; })) closeDetail();
+    renderList(list);
+    if (map) { syncMarkers(list); if (opts.fit !== false) fitToFiltered(list); }
+  }
+
+  function bindUI() {
+    // 요약 숫자 · 범례 (정본 데이터에서 계산)
+    var liveN = CITIES.filter(function (c) { return c.live; }).length;
+    var t1 = CITIES.filter(function (c) { return c.tier === '1차'; }).length;
+    var t23 = CITIES.length - t1;
+    $('#sumTotal').textContent = CITIES.length;
+    $('#sumSido').textContent = SIDO_ORDER.length;
+    $('#sumLive').textContent = liveN;
+    $('#sumWait').textContent = CITIES.length - liveN;
+    $('#lgLive').textContent = liveN;
+    $('#lgT1').textContent = t1;
+    $('#lgT23').textContent = t23;
+
+    renderChips();
+    syncChipOn();
+    renderList(filtered());
+
+    // 칩 클릭 (이벤트 위임)
+    $('#fSido').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button[data-sido]') : null; if (!b) return;
+      S.sido = b.getAttribute('data-sido'); applyFilter();
+    });
+    $('#fTier').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button[data-tier]') : null; if (!b) return;
+      S.tier = b.getAttribute('data-tier'); applyFilter();
+    });
+    $('#fLive').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button[data-live]') : null; if (!b) return;
+      S.live = b.getAttribute('data-live'); applyFilter();
+    });
+
+    // 검색창
+    var qin = $('#q'), qwrap = $('#qwrap'), qdeb = null;
+    function onQ() {
+      S.q = String(qin.value || '').trim();
+      qwrap.classList.toggle('has', !!S.q);
+      applyFilter();
+    }
+    qin.addEventListener('input', function () { clearTimeout(qdeb); qdeb = setTimeout(onQ, 110); });
+    qin.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { clearTimeout(qdeb); onQ(); } });
+    $('#qClear').addEventListener('click', function () { qin.value = ''; S.q = ''; qwrap.classList.remove('has'); applyFilter(); qin.focus(); });
+
+    // 초기화
+    $('#fReset').addEventListener('click', function () {
+      S.sido = 'all'; S.tier = 'all'; S.live = 'all'; S.q = '';
+      qin.value = ''; qwrap.classList.remove('has');
+      closeDetail();
+      applyFilter();
+    });
+
+    // 목록 카드 클릭
+    $('#clist').addEventListener('click', function (ev) {
+      var c = ev.target.closest ? ev.target.closest('.ccard') : null; if (!c) return;
+      selectCity(c.getAttribute('data-slug'), { from: 'list' });
+    });
+
+    // 상세 패널 내부 (닫기 · 요청 문구 복사)
+    $('#detail').addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('#dClose')) { closeDetail(); return; }
+      var cp = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+      if (cp) {
+        var c = bySlug[cp.getAttribute('data-copy')]; if (!c) return;
+        var txt = '[지회 우선 세팅 요청] ' + c.sido + ' ' + c.sigungu + ' 지회 (' + c.slug + ') · LAWD_CD ' + c.lawd
+          + ' · ' + c.target + ' · ' + c.tier + ' · ' + c.tag;
+        copyText(txt).then(function (ok) {
+          if (ok) toast('우선 세팅 요청 문구를 복사했습니다 — 관제실 비서에 붙여 넣으세요');
+          else toast('복사가 막혔습니다 — ' + c.sido + ' ' + c.sigungu + ' (' + c.lawd + ')');
+        });
+      }
+    });
+
+    // ESC → 상세 닫기
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && S.sel) closeDetail();
+    });
+    window.addEventListener('resize', function () { if (map) { try { map.invalidateSize(); } catch (e) { } } });
+  }
+
+  /* ── PIN 게이트 ── */
+  function bindGate() {
+    var form = $('#gateForm'), inp = $('#pinInput');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pin = String((inp && inp.value) || '').trim();
+      if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
+      $('#pinErr').textContent = '확인 중…';
+      $('#pinGo').disabled = true;
+      postJSON('/ceo/session', { pin: pin, site: 'ceo', days: 30 }).then(function (d) {
+        S.pin = pin; S.token = String((d && d.token) || '');
+        if (S.token) sessWrite(S.token, d.until || '');
+        else { try { sessionStorage.setItem(PINKEY, pin); } catch (e) { } }
+        if (inp) inp.value = '';
+        $('#pinGo').disabled = false;
+        gate(false);
+        unlock();
+      }).catch(function (e) {
+        $('#pinGo').disabled = false;
+        gate(true, 'PIN이 맞지 않습니다 (' + shortErr(e, e && e.status) + ')');
+      });
+    });
+  }
+
+  function unlock() {
+    if (S.unlocked) { try { if (map) map.invalidateSize(); } catch (e) { } return; }
+    S.unlocked = true;
+    gate(false);
+    $('#app').hidden = false;
+    var st = $('#stamp'); if (st) st.textContent = 'PIN 인증됨 · ' + hms(Date.now());
+    bindUI();
+    initMap();
+    var list = filtered();
+    if (map) { syncMarkers(list); fitToFiltered(list); }
+    setTimeout(function () { if (map) { try { map.invalidateSize(); } catch (e) { } } }, 80);
+  }
+
+  function tryPinSession() {
+    try { S.pin = sessionStorage.getItem(PINKEY) || ''; } catch (e) { S.pin = ''; }
+    if (!S.pin) { gate(true, ''); return; }
+    postJSON('/ceo/session', { pin: S.pin, site: 'ceo', days: 30 }).then(function (d) {
+      S.token = String((d && d.token) || '');
+      if (S.token) sessWrite(S.token, d.until || '');
+      unlock();
+    }).catch(function () {
+      S.pin = '';
+      try { sessionStorage.removeItem(PINKEY); } catch (e) { }
+      gate(true, '');
+    });
+  }
+
+  function boot() {
+    bindGate();
+    var s = sessRead();
+    if (s) {
+      S.token = s.t; S.pin = '';
+      getJSON('/ceo/session?token=' + encodeURIComponent(S.token)).then(function () {
+        unlock();
+      }).catch(function () {
+        S.token = '';
+        try { localStorage.removeItem(SESSKEY); } catch (e1) { }
+        tryPinSession();
+      });
+    } else {
+      tryPinSession();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* 검수용 — 화면 밖에서 상태만 읽을 수 있게 */
+  window.LLANO_CITIES = {
+    state: function () { return S; },
+    cities: function () { return CITIES; },
+    filtered: function () { return filtered(); },
+    select: function (slug) { selectCity(slug, { from: 'list' }); },
+    close: closeDetail,
+    mapReady: function () { return !!(map && LEAFLET_OK); },
+    view: function () { return map ? { zoom: map.getZoom(), lat: map.getCenter().lat, lng: map.getCenter().lng } : null; },
+    markerCount: function () { return map ? Object.keys(markers).filter(function (k) { return map.hasLayer(markers[k]); }).length : 0; }
+  };
+})();
+</script>
+</body>
+</html>
