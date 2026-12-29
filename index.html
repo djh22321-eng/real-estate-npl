@@ -4487,10 +4487,10 @@ html body #publicTopbar{
     position:relative!important;
     display:inline-flex!important;align-items:center!important;gap:6px!important;
     height:40px!important;min-height:40px!important;padding:0 13px!important;margin:0!important;
-    border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;
+    border:1px solid #D1E2DA!important;border-radius:10px!important;background:rgba(255,255,255,.72)!important;box-shadow:none!important;
     color:#0F172A!important;font-size:14px!important;font-weight:650!important;letter-spacing:-.015em!important;line-height:1!important;
     white-space:nowrap!important;text-decoration:none!important;
-    transition:background .18s ease,color .18s ease!important;
+    transition:background .18s ease,color .18s ease,border-color .18s ease!important;
   }
   html body #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"])::after{
     content:""!important;position:absolute!important;left:13px!important;right:13px!important;bottom:3px!important;height:2px!important;
@@ -4498,13 +4498,13 @@ html body #publicTopbar{
     transition:opacity .18s ease,transform .18s ease!important;
   }
   html body #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]):hover{
-    background:#EDF6F2!important;color:#0F5132!important;
+    background:#EDF6F2!important;border-color:#0F5132!important;color:#0F5132!important;
   }
   html body #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]):hover::after,
   html body #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]):focus-visible::after{opacity:1!important;transform:scaleX(1)!important}
-  html body #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]):focus-visible{outline:2px solid rgba(15,81,50,.45)!important;outline-offset:1px!important}
-  html body #publicTopbar .topnav a.tn-tax{background:transparent!important;color:#0F172A!important;box-shadow:none!important;font-weight:650!important;margin-left:0!important}
-  html body #publicTopbar .topnav a.tn-tax:hover{background:#EDF6F2!important;color:#0F5132!important}
+  html body #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]):focus-visible{border-color:#0F5132!important;background:#EDF6F2!important;outline:2px solid rgba(15,81,50,.45)!important;outline-offset:1px!important}
+  html body #publicTopbar .topnav a.tn-tax{background:rgba(255,255,255,.72)!important;color:#0F172A!important;box-shadow:none!important;font-weight:650!important;margin-left:0!important}
+  html body #publicTopbar .topnav a.tn-tax:hover{background:#EDF6F2!important;border-color:#0F5132!important;color:#0F5132!important}
   html body #publicTopbar .topnav a:not(#lrefNav)::before{width:15px!important;height:15px!important;background-size:15px 15px!important;opacity:.85}
 
   html body #publicTopbar #ctaPro,
@@ -4512,25 +4512,30 @@ html body #publicTopbar{
   html body #publicTopbar #ctaRequest{
     display:inline-flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;
     height:40px!important;min-height:40px!important;margin:0 0 0 2px!important;padding:0 12px!important;
-    border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;
+    border:1px solid #D1E2DA!important;border-radius:10px!important;background:rgba(255,255,255,.72)!important;box-shadow:none!important;
     color:#0F172A!important;font-size:14px!important;font-weight:600!important;letter-spacing:-.015em!important;line-height:1!important;
     white-space:nowrap!important;text-decoration:none!important;
-    transition:background .18s ease,color .18s ease!important;
+    transition:background .18s ease,color .18s ease,border-color .18s ease!important;
   }
   html body #publicTopbar #ctaPro:hover,
   html body #publicTopbar #lrefHead:hover,
-  html body #publicTopbar #ctaRequest:hover{background:#EDF6F2!important;color:#0F5132!important}
+  html body #publicTopbar #ctaRequest:hover{background:#EDF6F2!important;border-color:#0F5132!important;color:#0F5132!important}
+  html body #publicTopbar #ctaPro:focus-visible,
+  html body #publicTopbar #lrefHead:focus-visible,
+  html body #publicTopbar #ctaRequest:focus-visible{border-color:#0F5132!important;background:#EDF6F2!important}
   html body #publicTopbar #ctaPro::before,
   html body #publicTopbar #lrefHead::before,
   html body #publicTopbar #ctaRequest::before{width:15px!important;height:15px!important;background-size:15px 15px!important;opacity:.85}
 
   html body #publicTopbar .lang-slot{margin:0 0 0 2px!important}
   html body #publicTopbar #llanoI18nBar button{
-    height:40px!important;min-height:40px!important;padding:0 12px!important;border-radius:10px!important;
+    height:40px!important;min-height:40px!important;padding:0 12px!important;border-radius:10px!important;box-sizing:border-box!important;
+    border:1px solid #D1E2DA!important;background:rgba(255,255,255,.72)!important;
     color:#0F172A!important;font-size:14px!important;font-weight:600!important;letter-spacing:-.015em!important;
-    transition:background .18s ease,color .18s ease!important;
+    transition:background .18s ease,color .18s ease,border-color .18s ease!important;
   }
-  html body #publicTopbar #llanoI18nBar button:hover{background:#EDF6F2!important;color:#0F5132!important}
+  html body #publicTopbar #llanoI18nBar button:hover{background:#EDF6F2!important;border-color:#0F5132!important;color:#0F5132!important}
+  html body #publicTopbar #llanoI18nBar button:focus-visible{border-color:#0F5132!important;background:#EDF6F2!important}
 
   html body #publicTopbar .menu-btn{
     width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
@@ -4832,6 +4837,61 @@ html body #roleHub .vidcard{
   html body #roleHub .vidcard{padding:12px!important;border-radius:16px!important;margin-top:16px!important}
 }
 @media print{html body #heroRights{min-height:0!important;background:#fff!important}}
+
+/* ── 7. 2026-12-29 — 상단 메뉴 LLANO Pro(pro.llano.co.kr) 직결 버튼 ─────────────────
+   · RE:NPL Pro 바로 옆 · 다른 메뉴와 같은 1px 테두리 알약형 + 미세 에메랄드 강조
+   · 모바일(≤1180px)은 ☰ 서랍 규칙 그대로 — 이 버튼은 숨겨 가로 넘침 0 유지 */
+@media (min-width:1181px){
+  html body #publicTopbar #ctaLlanoPro{
+    order:3!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto!important;
+    height:40px!important;min-height:40px!important;margin:0 0 0 2px!important;padding:0 12px!important;
+    border:1px solid #A7DCC4!important;border-radius:10px!important;background:#F1FAF5!important;box-shadow:none!important;
+    color:#0F5132!important;font-size:14px!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1!important;
+    white-space:nowrap!important;text-decoration:none!important;
+    transition:background .18s ease,color .18s ease,border-color .18s ease!important;
+  }
+  html body #publicTopbar #ctaLlanoPro:hover,
+  html body #publicTopbar #ctaLlanoPro:focus-visible{background:#EDF6F2!important;border-color:#0F5132!important;color:#0F5132!important}
+  html body #publicTopbar #ctaLlanoPro:focus-visible{outline:2px solid rgba(15,81,50,.45)!important;outline-offset:1px!important}
+}
+@media (max-width:1180px){html body #publicTopbar #ctaLlanoPro{display:none!important}}
+
+/* ── 8. 2026-12-29 — 맨 위 안내 띠(라노마켓 혜택) : 딥 에메랄드 바탕 + 순백 글씨 ────── */
+html body #mktStrip.mkt-strip{background:#0F5132!important;border-bottom:1px solid rgba(255,255,255,.14)!important;color:#FFFFFF!important}
+html body #mktStrip .ms-l,html body #mktStrip .ms-l:hover{color:#FFFFFF!important}
+html body #mktStrip b{color:#A7F3D0!important;font-weight:800!important}
+html body #mktStrip .ms-short b{color:#A7F3D0!important}
+html body #mktStrip .ms-x{color:#FFFFFF!important}
+html body #mktStrip .ms-x:hover{background:rgba(255,255,255,.16)!important;color:#FFFFFF!important}
+
+/* ── 9. 1181~1439px — 9개 메뉴 + 로고가 한 줄에 꽉 차게 : 여백만 미세 조정 ────────── */
+@media (min-width:1181px) and (max-width:1439px){
+  html body #publicTopbar .wrap{padding:0 24px!important}
+  html body #publicTopbar .brand{margin-right:10px!important}
+  html body #publicTopbar .topnav{gap:0!important}
+  html body #publicTopbar #ctaPro,
+  html body #publicTopbar #ctaLlanoPro,
+  html body #publicTopbar #lrefHead,
+  html body #publicTopbar #ctaRequest{padding:0 10px!important}
+  html body #publicTopbar #llanoI18nBar button{padding:0 10px!important}
+}
+@media (min-width:1181px) and (max-width:1355px){
+  html body #publicTopbar .wrap{padding:0 16px!important}
+  html body #publicTopbar .brand{margin-right:8px!important}
+  html body #publicTopbar .topnav a:not(#lrefNav):not([href="#apply"]){padding:0 9px!important;font-size:13px!important;gap:4px!important}
+  html body #publicTopbar .topnav a:not(#lrefNav)::before{width:13px!important;height:13px!important;background-size:13px 13px!important}
+  html body #publicTopbar #ctaPro,
+  html body #publicTopbar #ctaLlanoPro,
+  html body #publicTopbar #lrefHead,
+  html body #publicTopbar #ctaRequest{padding:0 9px!important;font-size:13px!important;gap:4px!important;margin-left:1px!important}
+  html body #publicTopbar #ctaPro::before,
+  html body #publicTopbar #lrefHead::before,
+  html body #publicTopbar #ctaRequest::before{width:13px!important;height:13px!important;background-size:13px 13px!important}
+  html body #publicTopbar #llanoI18nBar button{padding:0 9px!important;font-size:13px!important}
+  html body #publicTopbar .la-guestlink{font-size:14px!important;padding:0 10px!important}
+  html body #publicTopbar #ctaMember.cta{font-size:14px!important;padding:0 14px!important;margin:0 0 0 6px!important}
+  html body #publicTopbar .cta-group .la-slot{margin:0 0 0 6px!important}
+}
 </style>
 </head>
 <body data-sec="hub">
@@ -4851,7 +4911,7 @@ html body #roleHub .vidcard{
 <header class="topbar" id="publicTopbar">
   <div class="wrap">
     <a class="brand" href="#board-hub" aria-label="LLANO Discovery — 섹터 허브(첫 화면)">
-      <img class="ll-logo" src="assets/llano_trade_logo_clean.png?v=20261219clean" width="102" height="46" alt="LLANO Discovery">
+      <img class="ll-logo" src="assets/llano_trade_logo_clean_3d.png?v=20261229a" width="111" height="46" alt="LLANO Discovery">
       <span class="brand-svc"><b>경매·NPL 리서치</b><small>LLANO DISCOVERY</small></span>
     </a>
     <nav class="topnav" id="topnav">
@@ -4865,6 +4925,7 @@ html body #roleHub .vidcard{
     <div class="lang-slot" id="langSlot" role="group" aria-label="Language"></div>
     <div class="cta-group">
       <a class="cta cta-pro" href="./analyzer.html" id="ctaPro" target="_self" title="RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동"><span class="cf-emo" aria-hidden="true">📊</span> RE:NPL Pro<span class="cta-suf"> 통합분석기</span></a>
+      <a class="cta-llanopro" href="https://pro.llano.co.kr/" id="ctaLlanoPro" target="_blank" rel="noopener" title="LLANO Pro · 전국 공인중개사 전용 업무 상황실">LLANO Pro</a>
       <a class="cta cta-member" href="#apply" id="ctaMember" title="정회원 가입 — 얼리버드 첫 달 19,000원 · 결제 방법(카드·무통장·전화)을 바로 고르실 수 있습니다">정회원 가입<span class="cta-price">첫 달 1.9만</span></a>
     </div>
   </div>
