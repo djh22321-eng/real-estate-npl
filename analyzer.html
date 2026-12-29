@@ -20939,12 +20939,13 @@ img,video,iframe,canvas{max-width:100%}
       if (sameJibun || !t || !t.ok) return;
       if (t.sameJibun && t.sameJibun.count) { sameJibun = t.sameJibun; sameJibunKey = k; }
     });
+    /* 2026-12-29 : 유사 평형(전용 ±30%) 표본도 건물 용도에 맞는 거래 종류만 씁니다.
+       (공동주택 호실에 오피스텔 평당가가 붙지 않도록 — 표본이 없으면 정직하게 비웁니다.) */
     var nearUnit = null;
-    kOrder.forEach(function (k) {
-      var t = trades[k];
-      if (nearUnit || !t || !t.ok) return;
-      if (t.sameArea && t.sameArea.count) nearUnit = { t: t, sa: t.sameArea, key: k };
-    });
+    (function () {
+      var t = trades[kindHint];
+      if (t && t.ok && t.sameArea && t.sameArea.count) nearUnit = { t: t, sa: t.sameArea, key: kindHint };
+    })();
 
     var nonResi = data.marketAllowed === false || b.nonResidential === true;
     var unitArea = (u && u.unitArea) || 0;
