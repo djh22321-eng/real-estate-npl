@@ -190,13 +190,13 @@
 "html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🏠</span> <span class=\"bdnav-tx\"><b>추천 물건</b><small>경매·공매</small></span>"
 },
 "21": {
-"key": "🧮 주소·5종팩트 분석",
+"key": "🧮 수익 계산기 5종경매·NPL·개발·매수·매도",
 "runs": [
 "🧮",
-"주소·5종",
-"팩트 분석"
+"수익 계산기 5종",
+"경매·NPL·개발·매수·매도"
 ],
-"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🧮</span> <span class=\"bdnav-tx\"><b>주소·5종</b><small>팩트 분석</small></span>"
+"html": "<span class=\"bdnav-ic\" aria-hidden=\"true\">🧮</span> <span class=\"bdnav-tx\"><b>수익 계산기 5종</b><small>경매·NPL·개발·매수·매도</small></span>"
 },
 "22": {
 "key": "🔥 급매 매칭투자자 연결",
@@ -1024,13 +1024,13 @@
 "html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3.5v17h18\"></path><path d=\"M17.6 16.6V9.4\"></path><path d=\"M12.4 16.6V4.6\"></path><path d=\"M7.2 16.6v-3.4\"></path></svg></i><span class=\"ai-tx\"><b>추천물건 <span id=\"hubCount\">59</span></b><small>저평가 리스트</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>"
 },
 "120": {
-"key": "주소·5종분석팩트→자동계산→",
+"key": "수익 계산기 5종경매·NPL·개발·매수·매도→",
 "runs": [
-"주소·5종분석",
-"팩트→자동계산",
+"수익 계산기 5종",
+"경매·NPL·개발·매수·매도",
 "→"
 ],
-"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.8 10.4 9.6 4.4l6.8 6v8.1a1.5 1.5 0 0 1-1.5 1.5H4.3a1.5 1.5 0 0 1-1.5-1.5z\"></path><path d=\"M6.9 20v-4.1h3.6V20\"></path><circle cx=\"17.2\" cy=\"15.4\" r=\"3.5\"></circle><path d=\"m19.7 17.9 2.1 2.1\"></path></svg></i><span class=\"ai-tx\"><b>주소·5종분석</b><small>팩트→자동계산</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>"
+"html": "<i><svg viewbox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.8 10.4 9.6 4.4l6.8 6v8.1a1.5 1.5 0 0 1-1.5 1.5H4.3a1.5 1.5 0 0 1-1.5-1.5z\"></path><path d=\"M6.9 20v-4.1h3.6V20\"></path><circle cx=\"17.2\" cy=\"15.4\" r=\"3.5\"></circle><path d=\"m19.7 17.9 2.1 2.1\"></path></svg></i><span class=\"ai-tx\"><b>수익 계산기 5종</b><small>경매·NPL·개발·매수·매도</small></span><span class=\"ai-arw\" aria-hidden=\"true\">→</span>"
 },
 "121": {
 "key": "급매 매칭직거래 연결→",
