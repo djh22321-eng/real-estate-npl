@@ -8,4 +8,5 @@ window.LLANO_I18N_TERMS = {"en":[["\\s*\\(\\s*(\\d+)\\s*회\\s*유찰[^)]*\\)","
 ;(function(){var D=window.LLANO_I18N_DICT=window.LLANO_I18N_DICT||{};
 D["주소 하나면 끝"]=D["주소 하나면 끝"]||{"en":"One address is all it takes","ja":"住所ひとつで完了","zh":"一个地址就搞定"};
 D["주소 또는 사건번호 입력"]=D["주소 또는 사건번호 입력"]||{"en":"Address or case number","ja":"住所または事件番号を入力","zh":"输入地址或案件编号"};
+D["중개사 전용"]=D["중개사 전용"]||{"en":"For brokers","ja":"宅建業者専用","zh":"中介专用"};
 })();
