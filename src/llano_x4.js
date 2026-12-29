@@ -1751,6 +1751,18 @@
       '<span class="x4-voice-slot" id="x4VoiceSlot"></span>' +
       '<button type="button" class="x4-tb x4-tb-main" id="x4OpenField"><svg class="x4-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>현장 임장 모드</span></button>';
     /* 2026-12-29 : '말로 찾기' 버튼은 분석기 상단 🎙️ 음성 메뉴로 통합 — 바로 쓰기 띠는 AI에게 묻기 · 현장 임장 모드 2개만 */
+    /* 2026-12-29 : llano.co.kr 모바일 상단 2행 — 바로 쓰기 띠 끝에 [LLANO Pro] 알약 (PC 1181px+ 에서는 CSS 로 숨김 · 분석기에는 안 붙임) */
+    if (DOC.getElementById('publicTopbar')) {
+      var _lp = DOC.createElement('a');
+      _lp.className = 'x4-pro';
+      _lp.id = 'x4LlanoPro';
+      _lp.href = 'https://pro.llano.co.kr/';
+      _lp.target = '_blank';
+      _lp.rel = 'noopener';
+      _lp.title = 'LLANO Pro · 전국 공인중개사 전용 업무 상황실';
+      _lp.textContent = 'LLANO Pro';
+      bar.appendChild(_lp);
+    }
     mountToolbar(bar);
     if (bar.classList.contains('x4-toolbar-sticky')) { setTimeout(syncBandTop, 400); setTimeout(syncBandTop, 1500); }
     var _f = DOC.getElementById('x4OpenField'); if (_f) _f.onclick = function () { openField(''); };

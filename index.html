@@ -4853,8 +4853,29 @@ html body #roleHub .vidcard{
   html body #publicTopbar #ctaLlanoPro:hover,
   html body #publicTopbar #ctaLlanoPro:focus-visible{background:#EDF6F2!important;border-color:#0F5132!important;color:#0F5132!important}
   html body #publicTopbar #ctaLlanoPro:focus-visible{outline:2px solid rgba(15,81,50,.45)!important;outline-offset:1px!important}
+  html body #publicTopbar #x4Toolbar .x4-pro{display:none!important}
 }
-@media (max-width:1180px){html body #publicTopbar #ctaLlanoPro{display:none!important}}
+@media (max-width:1180px){
+  html body #publicTopbar #ctaLlanoPro{display:none!important}
+  /* 2026-12-29 모바일 ☰ 서랍 — [LLANO Pro] 한 줄 버튼 (PC 버튼과 같은 연한 에메랄드 톤) */
+  html body #publicTopbar #stdDrawerExtra #ctaLlanoPro{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+    width:100%!important;min-height:46px!important;margin:0!important;padding:0 14px!important;
+    border:1px solid #A7DCC4!important;border-radius:10px!important;background:#F1FAF5!important;box-shadow:none!important;
+    color:#0F5132!important;font-size:14.5px!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1.2!important;
+    white-space:nowrap!important;text-decoration:none!important;text-align:center!important;
+  }
+  /* 2026-12-29 모바일 상단 2행(바로 쓰기 띠) — AI에게 묻기 · 현장 임장 모드 옆 [LLANO Pro] 알약 */
+  html body #publicTopbar #x4Toolbar .x4-pro{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;flex:0 0 auto!important;
+    height:34px!important;min-height:34px!important;margin:0!important;padding:0 11px!important;
+    border:1px solid #A7DCC4!important;border-radius:999px!important;background:#F1FAF5!important;box-shadow:none!important;
+    color:#0F5132!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1!important;
+    white-space:nowrap!important;text-decoration:none!important;cursor:pointer!important;
+  }
+  html body #publicTopbar #x4Toolbar .x4-pro:hover,
+  html body #publicTopbar #x4Toolbar .x4-pro:focus-visible{background:#E7F4EC!important;border-color:#0F5132!important;color:#0F5132!important}
+}
 
 /* ── 8. 2026-12-29 — 맨 위 안내 띠(라노마켓 혜택) : 딥 에메랄드 블랙 #0B1F17 + 순백 글씨 #F1F5F9 + 샴페인 골드 #E6C67A 강조 ── */
 html body #mktStrip.mkt-strip{background:#0B1F17!important;border-bottom:1px solid rgba(230,198,122,.28)!important;color:#F1F5F9!important}
@@ -21662,7 +21683,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 <!-- APT_RANK_END -->
 <script src="./src/llano_report.js?v=20261229clean" defer></script>
 <script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
-<script src="./src/llano_x4.js?v=20261229clean" defer></script>
+<script src="./src/llano_x4.js?v=20261229mobpro" defer></script>
 <script src="./src/llano_referral.js?v=20261220ref" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261221mascot" defer></script>
@@ -23160,7 +23181,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 
 </script>
 <!-- llano-guard:js:end -->
-<script src="src/llano_i18n_dict.js?v=20261229skyline2"></script>
+<script src="src/llano_i18n_dict.js?v=20261229mobpro"></script>
 <script src="src/llano_i18n.js?v=20261219clean"></script>
 <!-- 2026-12-17 — 스마트스토어 주문번호로 결제 확인(원클릭) -->
 <script src="src/naver_claim.js?v=20261217a" defer></script>
@@ -23174,8 +23195,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   if (!bar || !nav) return;
   var plan = [];
   function pick(sel) { return bar.querySelector(sel); }
-  var pwa = pick('.pwa-mini'), pro = pick('.cta-pro'), req = pick('.cta-request');
-  [pwa, pro, req].forEach(function (el) { if (el) plan.push({ el: el, parent: el.parentNode, next: el.nextSibling }); });
+  var pwa = pick('.pwa-mini'), pro = pick('.cta-pro'), req = pick('.cta-request'), lpro = pick('#ctaLlanoPro');
+  [pwa, pro, req, lpro].forEach(function (el) { if (el) plan.push({ el: el, parent: el.parentNode, next: el.nextSibling }); });
   var box = null;
 
   /* 서랍 안에서는 각 버튼을 서랍 폭에 맞춘 한 줄 버튼으로(기존 !important 규칙을 이기도록 인라인) */
@@ -23186,19 +23207,23 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     pro: { 'background': '#0B2239', 'color': '#FFFFFF', 'width': '100%', 'min-height': '46px',
            'justify-content': 'center', 'font-size': '14.5px', 'white-space': 'nowrap', 'line-height': '1.2' },
     req: { 'background': '#065F46', 'color': '#FFFFFF', 'width': '100%', 'min-height': '46px',
-           'justify-content': 'center', 'font-size': '14.5px', 'white-space': 'nowrap', 'line-height': '1.2' }
+           'justify-content': 'center', 'font-size': '14.5px', 'white-space': 'nowrap', 'line-height': '1.2' },
+    lpro: { 'display': 'inline-flex', 'align-items': 'center', 'background': '#F1FAF5', 'color': '#0F5132', 'border': '1px solid #A7DCC4',
+            'width': '100%', 'min-height': '46px', 'padding': '0 14px', 'border-radius': '10px',
+            'justify-content': 'center', 'font-size': '14.5px', 'font-weight': '700', 'white-space': 'nowrap', 'line-height': '1.2',
+            'letter-spacing': '-.015em', 'text-decoration': 'none', 'box-shadow': 'none' }
   };
   function paint(el, sty) { if (el) Object.keys(sty).forEach(function (k) { el.style.setProperty(k, sty[k], 'important'); }); }
-  function unpaint(el) { if (el) Object.keys(STY.pro).forEach(function (k) { el.style.removeProperty(k); }); }
+  function unpaint(el, sty) { if (el) Object.keys(sty || STY.pro).forEach(function (k) { el.style.removeProperty(k); }); }
 
   function toDrawer() {
     if (box) return;
     box = document.createElement('div');
     box.id = 'stdDrawerExtra';
-    box.setAttribute('aria-label', '앱 설치 · 통합분석기 · 분석 의뢰');
+    box.setAttribute('aria-label', '앱 설치 · 통합분석기 · LLANO Pro · 분석 의뢰');
     plan.forEach(function (p) { box.appendChild(p.el); });
     nav.appendChild(box);
-    paint(pwa, STY.pwa); paint(pro, STY.pro); paint(req, STY.req);
+    paint(pwa, STY.pwa); paint(pro, STY.pro); paint(req, STY.req); paint(lpro, STY.lpro);
     if (pwa) {
       if (!pwa._stdHtml) pwa._stdHtml = pwa.innerHTML;
       pwa.innerHTML = '📲 앱 설치 · 홈 화면에 추가';
@@ -23207,7 +23232,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
   }
   function restore() {
     if (!box) return;
-    unpaint(pwa); unpaint(pro); unpaint(req);
+    unpaint(pwa, STY.pwa); unpaint(pro, STY.pro); unpaint(req, STY.req); unpaint(lpro, STY.lpro);
     if (pwa && pwa._stdHtml) { pwa.innerHTML = pwa._stdHtml; pwa.style.removeProperty('padding'); }
     plan.forEach(function (p) {
       if (p.next && p.next.parentNode === p.parent) p.parent.insertBefore(p.el, p.next);
