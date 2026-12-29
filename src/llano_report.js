@@ -2690,8 +2690,11 @@
     var tag = c.auction ? '경매 물건' : ((kd && kd.cls === 'kind-npl') ? 'NPL 물건' : '');
     /* 용도는 쉬운 말로 — 아파트 / 오피스텔 / 빌라·주택 / 상가·빌딩 / 토지 / (경매) 공고 용도 */
     var use = '';
-    if (c.type === 'land') use = '토지';
-    else if (c.auction && d.use) use = c6Txt(d.use);
+    var _useTxt = c.auction ? c6Txt(d.use || '') : '';
+    var _useIsLand = /^(토지|대지|임야|전|답|과수원|목장|잡종지)/.test(_useTxt);
+    if (_useTxt && !_useIsLand) use = _useTxt;   /* 경매 공고에 적힌 용도(사무실·아파트·다세대 …)를 우선 */
+    else if (c.type === 'land') use = '토지';
+    else if (_useTxt) use = _useTxt;
     else if (b && (b.mainPurps || b.etcPurps)) {
       var raw = [b.mainPurps, b.etcPurps].filter(Boolean).join(' ');
       if (/아파트|공동주택/.test(raw)) use = '아파트';
