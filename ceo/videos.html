@@ -373,6 +373,7 @@ button{font-family:inherit}
     gate(false);
     var app = $('#app');
     if (app.hidden) { app.hidden = false; }
+    renderGrid();
     S.lastAt = Date.now();
   }
   function verifySession() {
@@ -619,7 +620,6 @@ button{font-family:inherit}
   function boot() {
     renderSums();
     renderChips();
-    renderGrid();
     bind();
 
     var s = sessRead();
@@ -627,7 +627,6 @@ button{font-family:inherit}
       S.token = s.t;
       verifySession().then(function () {
         unlock();
-        renderGrid();
       }).catch(function () {
         S.token = '';
         try { localStorage.removeItem(SESSKEY); } catch (e1) { }
@@ -635,7 +634,7 @@ button{font-family:inherit}
         if (pin) {
           loginPin(pin).then(function (d) {
             S.pin = pin; sessWrite(d.token || '', d.until || '');
-            unlock(); renderGrid();
+            unlock();
           }).catch(function () { gate(true, ''); });
         } else { gate(true, ''); }
       });
@@ -645,7 +644,7 @@ button{font-family:inherit}
     if (pin2) {
       loginPin(pin2).then(function (d) {
         S.pin = pin2; sessWrite(d.token || '', d.until || '');
-        unlock(); renderGrid();
+        unlock();
       }).catch(function () { gate(true, ''); });
     } else {
       gate(true, '');
