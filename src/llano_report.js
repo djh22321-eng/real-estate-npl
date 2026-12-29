@@ -2687,12 +2687,24 @@
   function rp6Row1(c) {
     var d = c.d || {}, b = c.b || {};
     var kd = docKind(c);
-    var tag = c.auction ? '경매 물건' : ((kd && kd.cls === 'kind-npl') ? 'NPL 물건' : ((TYPE_META[c.type] || {}).label || '부동산'));
-    var purp = '';
-    if (b && (b.mainPurps || b.etcPurps)) purp = [b.mainPurps, b.etcPurps].filter(Boolean).join(' / ');
-    else if (c.auction && d.use) purp = d.use;
-    var bits = [tag];
-    if (purp) bits.push(c6Txt(purp));
+    var tag = c.auction ? '경매 물건' : ((kd && kd.cls === 'kind-npl') ? 'NPL 물건' : '');
+    /* 용도는 쉬운 말로 — 아파트 / 오피스텔 / 빌라·주택 / 상가·빌딩 / 토지 / (경매) 공고 용도 */
+    var use = '';
+    if (c.type === 'land') use = '토지';
+    else if (c.auction && d.use) use = c6Txt(d.use);
+    else if (b && (b.mainPurps || b.etcPurps)) {
+      var raw = [b.mainPurps, b.etcPurps].filter(Boolean).join(' ');
+      if (/아파트|공동주택/.test(raw)) use = '아파트';
+      else if (/오피스텔/.test(raw)) use = '오피스텔';
+      else if (/연립|다세대|빌라|단독|주택/.test(raw)) use = '빌라·주택';
+      else if (/업무시설|근린생활|판매|상업|숙박|의료|교육/.test(raw)) use = '상가·빌딩';
+      else if (/공장|창고/.test(raw)) use = '공장·창고';
+      else use = c6Txt(b.mainPurps || '');
+    }
+    if (!use) use = (TYPE_META[c.type] || {}).label || '부동산';
+    var bits = [];
+    if (tag) bits.push(tag);
+    if (use) bits.push(use);
     if (c.type === 'land' && b && b.jimok) bits.push('지목 ' + b.jimok);
     bits.push(c6AreaTxt(c));
     return { main: esc(c6Address(c)), sub: esc(bits.join(' · ')) };
