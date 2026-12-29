@@ -1760,7 +1760,7 @@
       _lp.target = '_blank';
       _lp.rel = 'noopener';
       _lp.title = 'LLANO Pro · 전국 공인중개사 전용 업무 상황실';
-      _lp.textContent = 'LLANO Pro';
+      _lp.innerHTML = '<img src="assets/llano_pro_logo_3d.png?v=20261229gold" alt="LLANO Pro" style="height:22px;width:auto;display:block;object-fit:contain">';
       bar.appendChild(_lp);
     }
     mountToolbar(bar);

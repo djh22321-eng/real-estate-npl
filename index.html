@@ -4845,13 +4845,13 @@ html body #roleHub .vidcard{
   html body #publicTopbar #ctaLlanoPro{
     order:3!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto!important;
     height:40px!important;min-height:40px!important;margin:0 0 0 2px!important;padding:0 12px!important;
-    border:1px solid #A7DCC4!important;border-radius:10px!important;background:#F1FAF5!important;box-shadow:none!important;
+    border:1px solid rgba(184,134,11,0.45)!important;border-radius:10px!important;background:#FDFBF5!important;box-shadow:none!important;
     color:#0F5132!important;font-size:14px!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1!important;
     white-space:nowrap!important;text-decoration:none!important;
     transition:background .18s ease,color .18s ease,border-color .18s ease!important;
   }
   html body #publicTopbar #ctaLlanoPro:hover,
-  html body #publicTopbar #ctaLlanoPro:focus-visible{background:#EDF6F2!important;border-color:#0F5132!important;color:#0F5132!important}
+  html body #publicTopbar #ctaLlanoPro:focus-visible{background:#FFF7E0!important;border-color:rgba(184,134,11,0.8)!important;color:#0F5132!important}
   html body #publicTopbar #ctaLlanoPro:focus-visible{outline:2px solid rgba(15,81,50,.45)!important;outline-offset:1px!important}
   html body #publicTopbar #x4Toolbar .x4-pro{display:none!important}
 }
@@ -4861,20 +4861,21 @@ html body #roleHub .vidcard{
   html body #publicTopbar #stdDrawerExtra #ctaLlanoPro{
     display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
     width:100%!important;min-height:46px!important;margin:0!important;padding:0 14px!important;
-    border:1px solid #A7DCC4!important;border-radius:10px!important;background:#F1FAF5!important;box-shadow:none!important;
+    border:1px solid rgba(184,134,11,0.45)!important;border-radius:10px!important;background:#FDFBF5!important;box-shadow:none!important;
     color:#0F5132!important;font-size:14.5px!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1.2!important;
     white-space:nowrap!important;text-decoration:none!important;text-align:center!important;
   }
+  html body #publicTopbar #stdDrawerExtra #ctaLlanoPro img{height:30px!important;width:auto!important;display:block!important;object-fit:contain!important}
   /* 2026-12-29 모바일 상단 2행(바로 쓰기 띠) — AI에게 묻기 · 현장 임장 모드 옆 [LLANO Pro] 알약 */
   html body #publicTopbar #x4Toolbar .x4-pro{
     display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;flex:0 0 auto!important;
     height:34px!important;min-height:34px!important;margin:0!important;padding:0 11px!important;
-    border:1px solid #A7DCC4!important;border-radius:999px!important;background:#F1FAF5!important;box-shadow:none!important;
+    border:1px solid rgba(184,134,11,0.45)!important;border-radius:999px!important;background:#FDFBF5!important;box-shadow:none!important;
     color:#0F5132!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1!important;
     white-space:nowrap!important;text-decoration:none!important;cursor:pointer!important;
   }
   html body #publicTopbar #x4Toolbar .x4-pro:hover,
-  html body #publicTopbar #x4Toolbar .x4-pro:focus-visible{background:#E7F4EC!important;border-color:#0F5132!important;color:#0F5132!important}
+  html body #publicTopbar #x4Toolbar .x4-pro:focus-visible{background:#FFF7E0!important;border-color:rgba(184,134,11,0.8)!important;color:#0F5132!important}
 }
 
 /* ── 8. 2026-12-29 — 맨 위 안내 띠(라노마켓 혜택) : 딥 에메랄드 블랙 #0B1F17 + 순백 글씨 #F1F5F9 + 샴페인 골드 #E6C67A 강조 ── */
@@ -4946,7 +4947,7 @@ html body #mktStrip .ms-x:hover{background:rgba(255,255,255,.10)!important;color
     <div class="lang-slot" id="langSlot" role="group" aria-label="Language"></div>
     <div class="cta-group">
       <a class="cta cta-pro" href="./analyzer.html" id="ctaPro" target="_self" title="RE:NPL Pro — 부동산·NPL·경매 통합분석기로 이동"><span class="cf-emo" aria-hidden="true">📊</span> RE:NPL Pro<span class="cta-suf"> 통합분석기</span></a>
-      <a class="cta-llanopro" href="https://pro.llano.co.kr/" id="ctaLlanoPro" target="_blank" rel="noopener" title="LLANO Pro · 전국 공인중개사 전용 업무 상황실">LLANO Pro</a>
+      <a class="cta-llanopro" href="https://pro.llano.co.kr/" id="ctaLlanoPro" target="_blank" rel="noopener" title="LLANO Pro · 전국 공인중개사 전용 업무 상황실"><img src="assets/llano_pro_logo_3d.png?v=20261229gold" alt="LLANO Pro" style="height:26px;width:auto;display:block;object-fit:contain"></a>
       <a class="cta cta-member" href="#apply" id="ctaMember" title="정회원 가입 — 얼리버드 첫 달 19,000원 · 결제 방법(카드·무통장·전화)을 바로 고르실 수 있습니다">정회원 가입<span class="cta-price">첫 달 1.9만</span></a>
     </div>
   </div>
@@ -23208,7 +23209,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
            'justify-content': 'center', 'font-size': '14.5px', 'white-space': 'nowrap', 'line-height': '1.2' },
     req: { 'background': '#065F46', 'color': '#FFFFFF', 'width': '100%', 'min-height': '46px',
            'justify-content': 'center', 'font-size': '14.5px', 'white-space': 'nowrap', 'line-height': '1.2' },
-    lpro: { 'display': 'inline-flex', 'align-items': 'center', 'background': '#F1FAF5', 'color': '#0F5132', 'border': '1px solid #A7DCC4',
+    lpro: { 'display': 'inline-flex', 'align-items': 'center', 'background': '#FDFBF5', 'color': '#0F5132', 'border': '1px solid rgba(184,134,11,0.45)',
             'width': '100%', 'min-height': '46px', 'padding': '0 14px', 'border-radius': '10px',
             'justify-content': 'center', 'font-size': '14.5px', 'font-weight': '700', 'white-space': 'nowrap', 'line-height': '1.2',
             'letter-spacing': '-.015em', 'text-decoration': 'none', 'box-shadow': 'none' }
