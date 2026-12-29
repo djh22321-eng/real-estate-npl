@@ -40,6 +40,25 @@
   function date8(s) { s = String(s || ''); return s.length === 8 ? s.slice(0, 4) + '.' + s.slice(4, 6) + '.' + s.slice(6) : s; }
   function ymd(s) { return String(s || '').replace(/-/g, '.').slice(0, 10); }
 
+  /* 2026-12-29 : 사건번호 정규화 — '2025타경 52373'·'2025 타경 52373' → '2025타경52373'.
+     같은 사건번호가 여러 법원에 있을 수 있어 앞에 적은 법원명(예: 수원지방법원 안산지원)도 함께 뽑습니다. */
+  function caseQuery(raw) {
+    var s = String(raw || '').trim().replace(/\s+/g, ' ');
+    var m = s.match(/(20\d{2})\s*타\s*(경|채|합|기)\s*(\d{1,6})/);
+    if (!m) return null;
+    var caseNo = m[1] + '타' + m[2] + String(parseInt(m[3], 10));
+    var court = s.replace(m[0], ' ').replace(/사건번호|사건/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!/법원|지원|지법|본원/.test(court)) court = '';
+    return { caseNo: caseNo, court: court };
+  }
+  function resolvedAddrOf(lk) {
+    var g = (lk && lk.geo) || {};
+    var r = (lk && lk.resolved) || g.resolved || {};
+    if (r.jibunAddr) return r.jibunAddr;
+    if (g.sigungu && g.dong) return (g.sido && g.sido.name ? g.sido.name + ' ' : '') + (g.sigungu.name || '') + ' ' + g.dong + ' ' + (g.jibun || '');
+    return '';
+  }
+
   function isGuest() {
     try { return !(global.LLANO_AUTH && global.LLANO_AUTH.isAuthorized && global.LLANO_AUTH.isAuthorized()); }
     catch (e) { return true; }
@@ -534,31 +553,71 @@
   function runField(addr, speakAfter) {
     addr = String(addr || '').trim();
     if (addr.length < 2) { toast('주소나 단지명을 넣어 주세요.', true); return; }
+    var cq = caseQuery(addr);
     FIELD.addr = addr;
+    FIELD.caseInfo = cq;
     try { global.localStorage.setItem('llano_x4_lastaddr', addr); } catch (e) {}
     var input = DOC.getElementById('x4Addr'); if (input) input.value = addr;
-    renderNav(addr, null);
-    loading('「' + addr + '」 건축물대장·실거래·전월세를 조회하고 있습니다…');
+    renderNav(cq ? cq.caseNo : addr, null);
+    loading('「' + (cq ? (cq.court ? cq.court + ' ' : '') + cq.caseNo : addr) + '」 건축물대장·실거래·전월세를 조회하고 있습니다…');
     var h = DOC.getElementById('x4Hint');
     if (h) h.innerHTML = '국토부 건축물대장·실거래·온비드·경매마당을 실시간으로 조회합니다. 실거래는 최근 6개월, 전월세는 최근 3개월 기준입니다. <b>건축물이 없는 순수 토지는 토지 실거래·공시지가로 자동 전환됩니다.</b>';
 
-    var tasks = [
-      fetchJSON('/lookup?addr=' + encodeURIComponent(addr) + '&months=6', { timeout: 30000 }).catch(function () { return null; }),
-      fetchJSON('/rents?addr=' + encodeURIComponent(addr) + '&type=apt&months=3', { timeout: 25000 }).catch(function () { return null; }),
-      fetchJSON('/point?addr=' + encodeURIComponent(addr), { timeout: 15000 }).catch(function () { return null; })
-    ];
-    Promise.all(tasks).then(function (res) {
+    /* 2026-12-29 : 사건번호는 공백을 모두 뺀 '2025타경52373' 형식으로만 조회합니다.
+       사건번호로는 전월세·좌표 API가 주소를 못 읽으므로, /lookup이 물건 주소를 확정한 뒤 그 지번으로 다시 조회합니다. */
+    var lookupURL = '/lookup?addr=' + encodeURIComponent(cq ? cq.caseNo : addr) + '&months=6' + (cq && cq.court ? '&court=' + encodeURIComponent(cq.court) : '');
+    var lkP = fetchJSON(lookupURL, { timeout: 30000 }).catch(function () { return null; });
+    var restP;
+    if (!cq) {
+      restP = Promise.all([
+        fetchJSON('/rents?addr=' + encodeURIComponent(addr) + '&type=apt&months=3', { timeout: 25000 }).catch(function () { return null; }),
+        fetchJSON('/point?addr=' + encodeURIComponent(addr), { timeout: 15000 }).catch(function () { return null; })
+      ]);
+    } else {
+      restP = lkP.then(function (r1) {
+        var lk0 = r1 && r1.data;
+        var gaddr = (lk0 && lk0.ok) ? resolvedAddrOf(lk0) : '';
+        if (!gaddr) return [null, null];
+        return Promise.all([
+          fetchJSON('/rents?addr=' + encodeURIComponent(gaddr) + '&type=apt&months=3', { timeout: 25000 }).catch(function () { return null; }),
+          fetchJSON('/point?addr=' + encodeURIComponent(gaddr), { timeout: 15000 }).catch(function () { return null; })
+        ]);
+      });
+    }
+    Promise.all([lkP, restP]).then(function (resAll) {
+      var res = [resAll[0], resAll[1] && resAll[1][0], resAll[1] && resAll[1][1]];
       var lk = res[0] && res[0].data, rt = res[1] && res[1].data, pt = res[2] && res[2].data;
       if (!lk || !lk.ok) {
-        var why = (lk && (lk.reason || lk.error)) || '주소를 알아보지 못했습니다.';
         var out = DOC.getElementById('x4Out');
+        if (cq) {
+          var msg = (lk && (lk.reason || lk.error)) || '';
+          if (out) out.innerHTML = '<div class="x4-card"><h5>⚠ 사건번호 조회</h5><div class="x4-empty"><b>' + esc((cq.court ? cq.court + ' ' : '') + cq.caseNo) + '</b> 사건번호를 확인 중입니다.<br>' + (msg ? esc(msg) + '<br>' : '') +
+            '같은 사건번호가 여러 법원에 있을 수 있습니다. <b>법원명과 함께 다시 입력해 주세요.</b> 예: <b>수원지방법원 안산지원 ' + esc(cq.caseNo) + '</b></div></div>' +
+            '<div class="x4-nav">' + navLinks(cq.caseNo, null).map(function (l) { return '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>';
+          renderCheck(addr);
+          return;
+        }
+        var why = (lk && (lk.reason || lk.error)) || '주소를 알아보지 못했습니다.';
         if (out) out.innerHTML = '<div class="x4-card"><h5>⚠ 조회 결과</h5><div class="x4-empty">' + esc(why) + '<br>주소를 <b>「시·군·구 + 동 + 번지」</b> 형태로 넣어 주세요. 예: <b>서울 강남구 대치동 316</b></div></div>' +
           '<div class="x4-nav">' + navLinks(addr, null).map(function (l) { return '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>';
         renderCheck(addr);
         return;
       }
+      /* 사건번호로 조회했는데 경매 물건이 없거나 확인된 물건 주소가 조회 주소와 다르면 — 엉뚱한 주소로 그리지 않고 정직하게 안내합니다. */
+      if (cq) {
+        var au0 = lk.auction || {};
+        var a0 = au0.detail || (au0.items && au0.items[0]) || null;
+        var gj = String((lk.geo && lk.geo.dong) || '').replace(/\s+/g, '') + String((lk.geo && lk.geo.jibun) || '').replace(/\s+/g, '');
+        var aj = a0 ? String((a0.jibunAddr || '') + ' ' + (a0.addr || '')).replace(/\s+/g, '') : '';
+        if (!a0 || (gj && aj && aj.indexOf(gj) < 0)) {
+          var out2 = DOC.getElementById('x4Out');
+          if (out2) out2.innerHTML = '<div class="x4-card"><h5>⚠ 사건번호 조회</h5><div class="x4-empty"><b>' + esc((cq.court ? cq.court + ' ' : '') + cq.caseNo) + '</b> 사건번호를 확인 중입니다.<br>이 사건번호의 경매 물건을 확인하지 못했습니다. <b>법원명과 함께 다시 입력해 주세요.</b> 예: <b>수원지방법원 안산지원 ' + esc(cq.caseNo) + '</b></div></div>';
+          renderCheck(addr);
+          return;
+        }
+      }
       FIELD.data = lk; FIELD.rent = rt; FIELD.point = (pt && pt.ok) ? pt : null;
-      if (FIELD.point) renderNav(addr, FIELD.point);
+      if (FIELD.point) renderNav(cq ? (resolvedAddrOf(lk) || addr) : addr, FIELD.point);
       renderBrief(lk, rt, addr);
       renderCheck(addr);
       if (speakAfter !== false) speakBrief(lk, rt, addr);
@@ -623,11 +682,30 @@
     var out = DOC.getElementById('x4Out'); if (!out) return;
     var g = lk.geo || {}, b = lk.bldg || {}, u = lk.unit || {}, t = (lk.trades && lk.trades.apt) || {};
     var sj = t.sameJibun || null, su = t.sameUnit || null;
-    var res = lk.resolved || {};
+    var res = lk.resolved || (lk.geo && lk.geo.resolved) || {};
     var addrRoad = res.roadAddr || (g.roadNm ? (g.roadNm + ' ' + (g.roadNmBonbun || '')) : '');
     var addrJibun = res.jibunAddr || ((g.sigungu && g.sigungu.name ? g.sigungu.name + ' ' : '') + (g.dong || '') + ' ' + (g.bun ? String(parseInt(g.bun, 10)) : '') + (g.ji && g.ji !== '0000' ? '-' + parseInt(g.ji, 10) : ''));
 
-    var html = '<div class="x4-cards">';
+    /* 2026-12-29 : 사건번호는 같은 번호가 여러 법원에 있을 수 있습니다. 조용히 하나만 고르지 않고
+       지금 보고 있는 사건과 다른 법원의 같은 번호 사건을 모두 보여 주고, 눌러서 전환하게 합니다. */
+    var AU = lk.auction || {};
+    var AU0 = AU.detail || (AU.items && AU.items[0]) || AU.item || null;
+    var caseNoShown = lk.caseNo || (AU0 && AU0.caseNo) || '';
+    var html = '';
+    if (AU.ok && AU.items && AU.items.length > 1) {
+      html += '<div class="x4-casebar" style="margin:14px 0 0;padding:12px 14px;border:1.5px solid #BBF7D0;background:#F0FDF4;border-radius:14px">' +
+        '<div style="font-size:13px;font-weight:900;color:#15803D">⚖️ 사건번호 ' + esc(caseNoShown) + ' — 같은 번호가 ' + AU.items.length + '개 법원에 있습니다</div>' +
+        '<div style="font-size:12px;color:#475569;font-weight:700;margin-top:3px">입찰기일이 가까운 진행 사건을 먼저 보여 드립니다. 다른 법원 물건은 눌러서 전환하세요.</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' +
+        AU.items.map(function (it, i) {
+          var on = (i === 0);
+          return '<button type="button" data-x4case="' + esc((it.court || '') + ' ' + (it.caseNo || caseNoShown)) + '" style="text-align:left;cursor:pointer;border:1.5px solid ' + (on ? '#16A34A' : '#CBD5E1') + ';background:' + (on ? '#16A34A' : '#fff') + ';color:' + (on ? '#fff' : '#0F172A') + ';border-radius:10px;padding:7px 10px;font-size:11.5px;font-weight:800;line-height:1.45;max-width:100%">' +
+            '<b>' + esc(it.court || '법원 미상') + '</b>' + (on ? ' ✓' : '') +
+            (on && it.addr ? '<br>' + esc(String(it.addr).replace(/\s+/g, ' ')) : '') +
+            (it.bidDate ? '<br>입찰 ' + esc(it.bidDate) : ' · 입찰기일 없음(종료 추정)') + '</button>';
+        }).join('') + '</div></div>';
+    }
+    html += '<div class="x4-cards">';
     /* 2026-12-10 : 순수 토지(건축물 없음)는 아파트 실거래·전월세가 비어 '빈 화면'처럼 보였습니다.
        현장에서 필요한 순서(필지 → 토지 시세 → 공시지가 → 경매·공매)로 다시 그립니다. */
     var isLand = !!(lk.landMode || (lk.landReport && lk.landReport.mode === 'land'));
@@ -637,6 +715,7 @@
     var many = (b.ok && (b.buildingCount > 1 || (b.names && b.names.length > 1)));
     var un0 = (u && u.ok && u.unitBldNm) ? u.unitBldNm : '';
     var title = un0 || (many ? (addrJibun || addr) : (b.name || addrJibun || addr));
+    if (lk.caseNo && AU0 && AU0.addr && !(b.ok && b.name)) title = String(AU0.addr).replace(/\s+/g, ' ');
     html += '<div class="x4-card"><h5>' + (isLand ? '🏞️ 주소 · 필지' : '🏠 주소 · 건물') + ' <span class="x4-live">공공데이터</span></h5>' +
       '<div class="big">' + esc(title) + '</div>' +
       '<dl>' +
@@ -695,7 +774,7 @@
       (t.ok && (s.median || s.count)
         ? '<div class="big">' + won(s.median) + '</div>' +
           '<div class="sub">' + esc(head.label) + ' 중위 실거래 · ' + (s.count || 0) + '건 · 평당 ' + won(s.perPyeong) + (s.avgArea ? ' · 평균 ' + num(s.avgArea) + '㎡' : '') + '</div>'
-        : '<div class="x4-empty">최근 6개월 아파트 매매 실거래가 없습니다.<br>' + esc(t.reason || '연립·오피스텔은 5종 계산기에서 유형을 바꿔 확인하세요.') + '</div>') +
+        : '<div class="x4-empty">최근 6개월 아파트 매매 실거래가 없습니다.' + (t.reason && t.reason !== '생략' ? '<br>' + esc(t.reason) : '') + '</div>') +
       tradeRows(t.recent) +
       '</div>';
 
@@ -710,17 +789,22 @@
           (wol ? '<dt>월세</dt><dd>보증금 ' + won(wol.medianDeposit) + ' · 월 ' + won(wol.medianRent) + ' · ' + wol.count + '건</dd>' : '') +
           (rj.avgArea ? '<dt>평균면적</dt><dd>' + num(rj.avgArea) + '㎡</dd>' : '') + '</dl>' +
           '<div class="sub">같은 지번 우선 · 최근 3개월 · ' + esc(rent.label || '아파트') + '</div>'
-        : '<div class="x4-empty">' + esc(rent.reason || '전월세 실거래를 불러오지 못했습니다.') + '<br><b>전월세 API는 국토부 활용신청이 따로 필요합니다.</b> 매매 실거래·건축물대장은 위에 그대로 나옵니다.</div>') +
+        : '<div class="x4-empty">' + esc(rent.reason || '전월세 실거래를 불러오지 못했습니다.') + (/신고가 없습니다|거래가 없습니다/.test(String(rent.reason || '')) ? '' : '<br><b>전월세 API는 국토부 활용신청이 따로 필요합니다.</b> 매매 실거래·건축물대장은 위에 그대로 나옵니다.') + '</div>') +
       '</div>';
     }
 
     // ④ 공매·경매
     var ob = lk.onbid || {}, au = lk.auction || {};
-    var hasAuction = (ob.ok && ob.items && ob.items.length) || (au && au.ok && au.item);
+    var a0 = AU0 || au.detail || (au.items && au.items[0]) || au.item || null;
+    var hasAuction = (ob.ok && ob.items && ob.items.length) || !!(a0 && (a0.caseNo || a0.addr));
     html += '<div class="x4-card"><h5>⚖️ 공매 · 경매</h5>' +
       (hasAuction
         ? '<dl>' +
-          (au && au.ok && au.item ? '<dt>경매</dt><dd>' + esc(au.item.caseNo || '') + ' · 최저 ' + won(au.item.low || au.item.minBid) + (au.item.bidDate ? ' · ' + esc(au.item.bidDate) : '') + '</dd>' : '') +
+          (a0 ? '<dt>경매</dt><dd>' + esc(a0.caseNo || '') + (a0.court ? ' · ' + esc(a0.court) : '') + '</dd>' +
+            (a0.addr ? '<dt>물건</dt><dd>' + esc(String(a0.addr).replace(/\s+/g, ' ')) + '</dd>' : '') +
+            (a0.use ? '<dt>용도</dt><dd>' + esc(a0.use) + '</dd>' : '') +
+            (num(a0.appraisal) ? '<dt>감정가</dt><dd>' + won(a0.appraisal) + '</dd>' : '') +
+            '<dt>최저가</dt><dd><b>' + won(a0.low || a0.minBid) + '</b>' + (a0.bidDate ? ' · 입찰일 ' + esc(a0.bidDate) : ' · 입찰기일 없음(종료 추정)') + '</dd>' : '') +
           (ob.ok && ob.items && ob.items.length ? '<dt>온비드</dt><dd>' + esc(String(ob.items[0].name || '').slice(0, 30)) + ' · 감정 ' + won(ob.items[0].appraisal) + ' · 최저 ' + won(ob.items[0].lowBid) + '</dd>' : '') +
           '</dl><div class="sub">입찰 전 매각물건명세서·등기부 원문을 다시 확인하세요.</div>'
         : '<div class="x4-empty">이 주소의 진행 중인 공매·경매 물건이 확인되지 않았습니다.</div>') +
@@ -734,6 +818,9 @@
       '<button type="button" id="x4TtsOff">🔇 음성 끄기</button></div>';
 
     out.innerHTML = html;
+    $$('[data-x4case]', out).forEach(function (b) {
+      b.onclick = function () { runField(b.getAttribute('data-x4case'), true); };
+    });
     var replay = DOC.getElementById('x4Replay');
     if (replay) replay.onclick = function () { speakBrief(FIELD.data, FIELD.rent, FIELD.addr, true); };
     var off = DOC.getElementById('x4TtsOff');
