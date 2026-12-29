@@ -21201,7 +21201,7 @@ img,video,iframe,canvas{max-width:100%}
       '<span class="ah-chip">' + esc(d.court || '') + '</span>' + (d.dept ? '<span class="ah-chip">' + esc(d.dept) + '</span>' : '') +
       '<span class="ah-chip">' + esc(d.kind || '경매') + '</span><span class="ah-chip">' + esc(d.caseNo || '') + '</span>' +
       '<span class="ah-at">경매마당 · 대법원 법원경매정보</span></div>' +
-      '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(rows) + '</tbody></table></div>' +
+      '<div class="ah-scroll"><table class="ah-t" style="width:100%"><tbody>' + rowsHtml(rows) + '</tbody></table></div>' +
       giHtml + otherNote +
       '<div class="ah-note">출처: 경매마당 API · 대법원 법원경매정보 (기준 ' + esc(m.at) + '). 기일 전 변경·취하가 있을 수 있으니 입찰 전 법원 공고를 다시 확인하세요.</div>' +
       '</div>';
