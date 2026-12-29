@@ -3634,6 +3634,11 @@ footer{background:#ffffff!important;border-top:1.5px solid var(--pw-line)!import
 .bdnav-t.on .bdnav-tx small{color:#d1fae5!important}
 .bdnav-tx b{color:var(--pw-ink)!important}
 .bdnav-tx small{color:var(--pw-ink2)!important}
+/* 2026-12-29 세금기장 탭 흰 글씨 버그 — 위 .bdnav-t 규칙이 뒤에 와서 .bdnav-tax 초록 바탕을 #fafafa 로 덮고 글씨만 흰색이 남던 결함 수정. 비활성은 다른 탭과 같은 먹색 글씨, 활성(.on)만 초록 바탕+흰 글씨 */
+.bdnav-t.bdnav-tax:not(.on){background:#fafafa!important;border-color:var(--pw-line)!important;box-shadow:none!important}
+.bdnav-t.bdnav-tax:not(.on):hover{background:#ffffff!important;border-color:var(--pw-g2)!important}
+.bdnav-t.bdnav-tax:not(.on) .bdnav-tx b{color:#0B1F17!important}
+.bdnav-t.bdnav-tax:not(.on) .bdnav-tx small{color:#33413C!important}
 
 /* 회원 상태에서는 헤더 [정회원] CTA 를 숨겨 상태 배지 하나만 남깁니다 (중복 버튼 제거) */
 body[data-auth="member"] #ctaMember,body[data-auth="admin"] #ctaMember{display:none!important}
