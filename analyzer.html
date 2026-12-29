@@ -22236,8 +22236,7 @@ body{font-weight:500!important;color:#1E2923}
     if (!q && !cn) return;
     /* 2026-12-29 : 주소 없이 사건번호(case=)만으로 들어와도 그 사건으로 바로 조회합니다. */
     if (!q && cn) {
-      var caseInp = document.getElementById('ah-input-rights');
-      if (caseInp && !caseInp.value) caseInp.value = cn;
+      /* 2026-12-29 — 사건번호를 입력칸에 채워 두지 않고 바로 조회합니다(조회 후 글씨가 남지 않게). */
       if (auth().isAuthorized()) lookup(cn, { caseNo: cn });
       return;
     }
