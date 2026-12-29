@@ -1760,7 +1760,7 @@
       _lp.target = '_blank';
       _lp.rel = 'noopener';
       _lp.title = 'LLANO Pro · 전국 공인중개사 전용 업무 상황실';
-      _lp.innerHTML = '<span style="color:#FFFFFF;font-weight:800;letter-spacing:-0.01em">LLANO</span> <span style="color:#E6C67A;font-weight:900;letter-spacing:0.03em">PRO</span>';
+      _lp.innerHTML = '<span style="color:#FFFFFF;font-weight:800;letter-spacing:0.01em">LLANO</span> <span style="color:#F5D98E;font-weight:900;letter-spacing:0.04em">PRO</span>';
       bar.appendChild(_lp);
     }
     mountToolbar(bar);
