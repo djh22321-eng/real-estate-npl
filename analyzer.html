@@ -20949,6 +20949,12 @@ img,video,iframe,canvas{max-width:100%}
 
     var nonResi = data.marketAllowed === false || b.nonResidential === true;
     var unitArea = (u && u.unitArea) || 0;
+    if (!unitArea) {
+      /* 2026-12-29 : 건축물대장 전유면적을 못 받았으면 경매마당 물건의 건물면적(호실 규모 ≤500㎡)을 씁니다
+         (서버가 유사 평형 ±30% 필터에 쓴 것과 같은 기준). */
+      var _ab = Number((data.auction && data.auction.detail && data.auction.detail.bldArea) || 0);
+      if (_ab > 0 && _ab <= 500) unitArea = _ab;
+    }
     var area = unitArea || (same && same.su.avgArea) || null;
     var price = null, priceBasis = '', samples = 0, priceStat = null;
     if (!nonResi) {
