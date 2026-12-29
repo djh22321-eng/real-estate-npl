@@ -288,16 +288,35 @@
     for (var i = 0; i < nodes.length; i++) locTextNode(nodes[i]);
   }
 
-  /* 화면의 모든 문자 노드를 사전으로 번역/복원한다 (JS가 나중에 그린 문장 포함) */
+  /* 화면의 모든 문자 노드를 사전으로 번역/복원한다 (JS가 나중에 그린 문장 포함)
+     ※ 2026-12-29 수정 — 예전에는 번역해 넣은 노드(현재 값에 한글이 없음)를 다시 훑을 때
+        tText 가 null 을 돌려주면 __ko(한국어 원문)로 되돌려서, 3.6초 뒤 재번역 타이머마다
+        EN/JA/ZH 화면이 한국어로 돌아갔다. 이제는 내가 번역해 넣은 값(__out)이 그대로면
+        유지하고, 언어를 바꾼 경우에만 __ko 원문에서 현재 언어를 다시 찾는다. */
   function translateNode(nd) {
     if (!nd) return;
     if (lang === 'ko') {
-      if (nd.__ko != null) { nd.nodeValue = nd.__ko; nd.__ko = null; }
+      if (nd.__ko != null) { nd.nodeValue = nd.__ko; nd.__ko = null; nd.__out = null; }
       return;
     }
-    var hit = tText(nd.nodeValue);
-    if (hit != null) { if (nd.__ko == null) nd.__ko = nd.nodeValue; nd.nodeValue = hit; }
-    else if (nd.__ko != null) { nd.nodeValue = nd.__ko; nd.__ko = null; }
+    var cur = nd.nodeValue;
+    var hit = tText(cur);
+    if (hit != null) {
+      /* 지금 값이 한국어 원문 → 현재 언어로 번역 */
+      nd.__ko = cur;
+      nd.__out = hit;
+      if (cur !== hit) nd.nodeValue = hit;
+      return;
+    }
+    if (nd.__ko != null && (cur === nd.__out || cur === nd.__ko)) {
+      /* 이미 번역해 둔 노드(또는 언어 전환) → 원문에서 현재 언어를 다시 찾는다. 없으면 원문 유지. */
+      var again = tText(nd.__ko);
+      if (again != null) { if (cur !== again) nd.nodeValue = again; nd.__out = again; }
+      else if (cur === nd.__out && cur !== nd.__ko) { nd.nodeValue = nd.__ko; nd.__out = null; }
+      return;
+    }
+    /* JS가 다른 문장으로 바꾼 노드 — 추적만 초기화하고 되돌리지 않는다 */
+    if (nd.__ko != null) { nd.__ko = null; nd.__out = null; }
   }
   /* 속성(title·placeholder·aria-label·alt)도 사전으로 — JS가 나중에 만든 요소까지 */
   function translateAttrs(root) {
@@ -314,17 +333,27 @@
         if (cur == null || !cur) continue;
         if (lang === 'ko') {
           var back = el.getAttribute('data-ko-' + name);
-          if (back != null) { el.setAttribute(name, back); el.removeAttribute('data-ko-' + name); }
+          if (back != null) { el.setAttribute(name, back); el.removeAttribute('data-ko-' + name); el.removeAttribute('data-out-' + name); }
           continue;
         }
+        /* 2026-12-29 — translateNode 와 같은 수정: 이미 번역해 넣은 속성값(data-out)이면 3.6초 재번역에서
+           한국어(data-ko)로 되돌리지 않고, 언어를 바꾼 경우에만 data-ko 원문에서 다시 찾는다. */
         var rec = D[norm(cur)];
         var val = rec && rec[lang];
         if (val != null) {
           if (!el.getAttribute('data-ko-' + name)) el.setAttribute('data-ko-' + name, cur);
+          el.setAttribute('data-out-' + name, val);
           if (cur !== val) el.setAttribute(name, val);
         } else {
           var back2 = el.getAttribute('data-ko-' + name);
-          if (back2 != null) { el.setAttribute(name, back2); el.removeAttribute('data-ko-' + name); }
+          var out2 = el.getAttribute('data-out-' + name);
+          if (back2 != null && (cur === out2 || cur === back2)) {
+            var rec2 = D[norm(back2)], val2 = rec2 && rec2[lang];
+            if (val2 != null) { if (cur !== val2) el.setAttribute(name, val2); el.setAttribute('data-out-' + name, val2); }
+            else if (cur === out2 && cur !== back2) { el.setAttribute(name, back2); el.removeAttribute('data-out-' + name); }
+          } else if (back2 != null) {
+            el.removeAttribute('data-ko-' + name); el.removeAttribute('data-out-' + name);
+          }
         }
       }
     }

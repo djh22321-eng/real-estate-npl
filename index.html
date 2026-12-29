@@ -11173,7 +11173,130 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       why: '최저가 3억 1,150만 원은 같은 지번 전용 84.93㎡ 최근 거래(4억 9,000만, 2026.11.13 14층)보다 36.4% 낮습니다. 인수 권리·임차인이 없어 명도 위험이 작고, 보수적 매도가 4억 4,500만 원으로도 실투자금 1억 5,390만 원 대비 순이익 1억 198만 원(예상 수익률 +66.3%)이 남습니다.',
       saleTarget: 445000000,
       sourceNote: '법원 매각공고 · 국토부 실거래가 2026-12-01 조회 · 등기부 공적장부'
-    }};
+    },
+
+    /* 2026-12-29 : 고객맞춤 6카드(pickSegment)·히어로(fillHero)·바로가기(openReport)·샘플 불러오기(loadSample)·홍보문구(buildPromo)가 쓰는 기준 샘플 4건.
+       hidden:true + sample:true 라서 목록(listedKeys)·집계(59건)에는 섞이지 않습니다. */
+    howon: {
+      id: 'howon', hidden: true, sample: true, kind: '아파트', seg: 'small', pick: 84, addedOn: '2026-11-29',
+      name: '호원가든아파트 101동 1층 101호', shortName: '호원가든아파트 101동 101호',
+      caseNo: '2026타경344', court: '의정부지방법원', agency: 'court', bidDate: '2026-12-09 (수) 10:30',
+      addrJibun: '경기도 의정부시 호원동 360', geo: { lat: 37.717436, lng: 127.039694 }, addrRoad: '경기도 의정부시 호동로 56',
+      area: '84.96㎡ (25.7평)', built: '1997년 3월', floor: '1층 / 101호', households: '806세대 · 6개동 · 최고 24층',
+      landShare: '원문(등기부)에서 확인',
+      appraisal: 340000000, minBid: 238000000, market: 374360000, marketCount: 22,
+      fails: 1, failRate: 0.3,
+      marketRange: '3억 5,000만 ~ 4억 1,700만', median: 368000000,
+      tx: [
+        { d: '2026.11.20', f: '15층', a: 400000000 },
+        { d: '2026.11.11', f: '18층', a: 410000000 },
+        { d: '2026.11.11', f: '13층', a: 368000000 },
+        { d: '2026.11.06', f: '14층', a: 361000000 },
+        { d: '2026.11.06', f: '3층', a: 365000000 },
+        { d: '2026.10.23', f: '18층', a: 407000000 },
+        { d: '2026.09.17', f: '9층', a: 375000000 }
+      ],
+      ai: { floorAdj: -4.0, ageAdj: -1.0, trendAdj: 0.5 },
+      rent: { monthly: 55, deposit: 115000000, note: '전세 중위 3억 · 월세 중간 보증금 1억 1,500만/월 55만 (최근 1년)' },
+      jeonse: 300000000,
+      assumeWon: 0,
+      tenantNote: '대항력 없는 임차인 1명 — 명도 협의 대상',
+      rights: '말소기준권리 2022.6.30 근저당. 인수해야 할 권리 없음. 대항력 없는 임차인 1명은 명도 협의가 필요합니다.',
+      rightsShort: '인수 권리 없음 · 임차인 1명 명도 협의',
+      special: ['1층 — 일조·사생활·방범 현장 확인', '대항력 없는 임차인 1명: 명도비·기간 반영', '공유자 우선매수 신고 여부는 공고문 확인'],
+      point: '1층이라 일조·사생활을 현장에서 확인하고, 1층 실거래(2026.11.6 3층 3억 6,500만)와 차이를 함께 보세요.',
+      why: '전용 84.96㎡로 실거주에 충분하고, 최저가 2억 3,800만 원이면 실투자금 1억 1,876만 원 수준입니다. 1층은 같은 단지 3층 실거래(3억 6,500만)보다 통상 3~5% 낮게 거래되므로, 보수적 매도가를 1년 평균의 95%로 잡았습니다.',
+      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
+    },
+    sanggok: {
+      id: 'sanggok', hidden: true, sample: true, kind: '아파트', seg: 'credit', pick: 89, addedOn: '2026-11-29',
+      name: '현대아파트 123동 11층 1106호', shortName: '산곡동 현대아파트 123동 1106호',
+      caseNo: '2025타경500515', court: '인천지방법원 부평지원', agency: 'court', bidDate: '2026-12-09 (수) 10:00',
+      addrJibun: '인천광역시 부평구 산곡동 307', geo: { lat: 37.499181, lng: 126.702419 }, addrRoad: '인천광역시 부평구 경원대로 1269',
+      area: '84.60㎡ (25.6평)', built: '1985년', floor: '11층 / 1106호', households: '2,204세대 · 23개동',
+      landShare: '원문(등기부)에서 확인',
+      appraisal: 387000000, minBid: 270900000, market: 372920000, marketCount: 38,
+      fails: 1, failRate: 0.3,
+      marketRange: '3억 1,000만 ~ 4억 1,000만', median: 380000000,
+      tx: [
+        { d: '2026.11.22', f: '5층', a: 380000000 },
+        { d: '2026.11.14', f: '7층', a: 375000000 },
+        { d: '2026.10.22', f: '1층', a: 339000000 },
+        { d: '2026.10.21', f: '10층', a: 380000000 },
+        { d: '2026.10.09', f: '4층', a: 380000000 }
+      ],
+      ai: { floorAdj: 0, ageAdj: -2.0, trendAdj: 1.0 },
+      rent: { monthly: 0, deposit: 230000000, note: '전세 중위 2억 3,000만 · 전세가율 61% (최근 1년)' },
+      jeonse: 230000000,
+      assumeWon: 0,
+      tenantNote: '조사된 임차인 없음 — 현황조사 폐문부재',
+      rights: '말소기준권리 2022.12.2 근저당. 인수해야 할 권리와 조사된 임차인이 없습니다. 현황조사는 폐문부재였습니다.',
+      rightsShort: '인수 권리·임차인 없음 · 폐문부재',
+      special: ['1985년 준공 — 배관·수리비 현장 확인', '현황조사 폐문부재 — 실제 점유자 확인 필요', '미납 관리비 법원 열람으로 확인'],
+      point: '1985년 준공이라 배관·수리비를 임장에서 확인하고, 미납 관리비와 실제 점유자를 법원 현황조사로 다시 확인하세요.',
+      why: '말소기준권리가 2022년 12월 근저당이라 그 이후 권리는 매각으로 소멸하고 인수할 권리가 없습니다. 보증금을 돌려받지 못한 임차인·채권자에게는 배당 순서를 확인하기에 가장 교과서적인 사례입니다.',
+      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
+    },
+    changdong: {
+      id: 'changdong', hidden: true, sample: true, kind: '아파트', seg: 'investor', pick: 90, addedOn: '2026-11-29',
+      name: '창동금호어울림아파트 106동 2층 202호', shortName: '창동금호어울림 106동 202호',
+      caseNo: '2025타경13779', court: '서울북부지방법원', agency: 'court', bidDate: '2026-12-08 (화) 10:00',
+      addrJibun: '서울특별시 도봉구 창동 823', geo: { lat: 37.646430, lng: 127.043260 }, addrRoad: '서울특별시 도봉구 도봉로136가길 68',
+      area: '84.99㎡ (25.7평)', built: '2004년 1월', floor: '2층 / 202호', households: '299세대 · 7개동',
+      landShare: '원문(등기부)에서 확인',
+      appraisal: 820000000, minBid: 656000000, market: 870640000, marketCount: 11,
+      fails: 1, failRate: 0.2,
+      marketRange: '7억 9,000만 ~ 9억 6,000만', median: 883000000,
+      tx: [
+        { d: '2026.10.28', f: '9층', a: 960000000 },
+        { d: '2026.10.17', f: '4층', a: 935000000 },
+        { d: '2026.09.30', f: '18층', a: 910000000 },
+        { d: '2026.07.31', f: '21층', a: 930000000 },
+        { d: '2026.05.22', f: '1층', a: 890000000 },
+        { d: '2026.04.08', f: '2층', a: 800000000 },
+        { d: '2026.03.03', f: '7층', a: 812000000 }
+      ],
+      ai: { floorAdj: -2.5, ageAdj: 0, trendAdj: 2.5 },
+      rent: { monthly: 0, deposit: 590000000, note: '전세 5억 9,000만(2026.11.23, 4층) · 전세가율 63%' },
+      jeonse: 590000000,
+      assumeWon: 0,
+      tenantNote: '조사된 임차인 없음',
+      rights: '말소기준권리 2023.10.19 근저당. 인수 권리와 임차인이 모두 없습니다. 2층 저층입니다.',
+      rightsShort: '인수 권리·임차인 없음 · 2층 저층',
+      special: ['2층 저층 — 동·향·호가 차이 확인', '서울북부지원은 1회 유찰 저감률 20% 적용', '공유자 우선매수 신고 여부는 공고문 확인'],
+      point: '2층이라 동·향과 저층 호가 차이를 확인한 뒤 입찰가를 정하시는 게 안전합니다. 2026.4월 2층 실거래는 8억이었습니다.',
+      why: '서울 아파트인데 최저가가 1년 평균 실거래보다 24.7% 낮고 인수 권리·임차인이 모두 없습니다. 최근 6개월 거래가 9억 안팎으로 올라 1년 평균(8억 7,064만)을 보수적으로 적용했습니다.',
+      sourceNote: '법원 매각공고 · 국토부 실거래가 2026-11-30 조회 · 등기부 공적장부'
+    },
+    deokso: {
+      id: 'deokso', kind: '오피스텔', seg: 'shop', hidden: true, sample: true, pick: 181, addedOn: '',
+      name: '덕소마리드블랑 205호', shortName: '덕소마리드블랑 205호',
+      caseNo: '사건 미개시 (시세 시뮬레이션)', court: '의정부지법 남양주지원 관할', agency: 'sim', bidDate: '입찰 전 (가정)',
+      addrJibun: '경기도 남양주시 와부읍 덕소리 567-2', geo: { lat: 37.590053, lng: 127.215532 }, addrRoad: '경기도 남양주시 덕소로116번길 27',
+      area: '전용 24.87㎡ (7.5평)', built: '2017년 1월', floor: '2층 / 205호', households: '42세대 · 주차 31대',
+      appraisal: 135000000, minBid: 94500000, market: 132500000, marketCount: 2,
+      fails: 1, failRate: 0.3,
+      marketRange: '1억 3,500만 ~ 1억 6,000만 (동일 24.87㎡)', median: 135000000,
+      tx: [
+        { d: '2024.05.24', f: '5층', a: 135000000 },
+        { d: '2022.02.22', f: '4층', a: 160000000 },
+        { d: '2022.02.06', f: '4층', a: 149000000 },
+        { d: '2021.10.23', f: '6층', a: 158000000 }
+      ],
+      ai: { floorAdj: -2.0, ageAdj: 0, trendAdj: 0 },
+      rent: { monthly: 78, deposit: 15000000, note: '동일 면적 월세 보증금 1,000만/월 70만 3건 · 2,000만/월 84~90만 (2026년)' },
+      jeonse: 0,
+      capTarget: 6.0,
+      assumeWon: null,
+      tenantNote: '경매 사건 아님',
+      rights: '등기부 갑구 캐나다인 단독소유, 을구 기록 없음(무융자). 경매개시 기록이 없습니다. 외국인 매도인이라 거소·인감·비거주자 양도세 원천징수를 확인해야 합니다.',
+      rightsShort: '무융자 · 경매개시 없음 · 외국인 소유',
+      special: ['실제 경매 사건이 아닌 시세 시뮬레이션입니다'],
+      point: '실제 경매 사건이 아닙니다. 동일 면적 월세(보증금 1,000만/월 70만, 2,000만/월 84~90만)를 넣어 수익형 취득을 가정한 시뮬레이션입니다.',
+      why: '소형 수익형 물건의 실제 숫자(매매 1억 3,500만, 월세 70~90만)로 임대수익률과 취득 비용을 계산한 사례입니다. 상가·사무실을 직접 취득할 때의 계산 틀을 그대로 확인하실 수 있습니다.',
+      sourceNote: '시세 기반 가정 시뮬레이션 · 실제 매각 사건 아님 · 국토부 실거래가 2026-11-30 조회'
+    },
+  };
 
   function isReal(p) { return /타경|공매/.test(p.caseNo || '') || p.agency === 'onbid' || p.real === true; }
   function listedKeys() { return Object.keys(PROPERTIES).filter(function (k) { return !PROPERTIES[k].hidden; }); }
@@ -11408,8 +11531,12 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '<div class="rp-tip">경매·NPL 고객은 설명의 속도로 사무소를 고릅니다. 같은 물건을 5분 안에 표로 보내는 것만으로 재방문율이 달라집니다.</div>';
     }
     if (segId === 'investor') {
-      var rows = ['gasan', 'songnae', 'taewon', 'haeoreum'].map(function (id) {
-        var q = PROPERTIES[id], cc = calcFor(q);
+      /* 2026-12-29 — 숨은 물건 정리로 옛 비교용 키(gasan·songnae·taewon·haeoreum)가 사라져 calcFor(undefined) TypeError 가 나던 곳.
+         지금 공개 목록(listedKeys)에서 같은 가정으로 할인율 상위 4건을 골라 비교합니다. */
+      var pool = listedKeys().filter(function (k) { return k !== p.id; }).map(function (k) { return { p: PROPERTIES[k], c: calcFor(PROPERTIES[k]) }; });
+      pool.sort(function (a, b) { return b.c.discount - a.c.discount; });
+      var rows = pool.slice(0, 4).map(function (x) {
+        var q = x.p, cc = x.c;
         return '<tr><td>' + esc(q.shortName) + '<br><span style="font-size:12px;color:#33413C">' + esc(q.caseNo) + '</span></td>' +
           '<td class="num">-' + cc.discount.toFixed(1) + '%</td><td class="num">' + wonShort(cc.cash) + '</td>' +
           '<td class="num">' + pct(cc.roi) + '</td><td class="num">' + wonShort(cc.profit) + '</td></tr>';
@@ -13184,7 +13311,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       '<div class="kv"><span>시세 대비 할인</span><b style="color:var(--red)">-' + c.discount.toFixed(1) + '%</b></div>' +
       '<div class="kv"><span>AI 감정가</span><b>' + R.fmtWon(ai) + '</b></div>' +
       '<div class="kv"><span>보수적 매도가</span><b>' + R.fmtWon(c.sale) + '</b></div>' +
-      '<div class="kv"><span>입찰보증금 (' + (R.depositRateOf ? R.depositRateOf(p) : (isReauction(p) ? 20 : 10)) + '%' + (isReauction(p) ? ' · 재매각' : '') + ')</span><b>' + R.fmtWon(R.depositOf ? R.depositOf(p, c) : c.deposit) + '</b></div>' +
+      '<div class="kv"><span>입찰보증금 (' + (R.depositRateOf ? R.depositRateOf(p) : (R.isReauction && R.isReauction(p) ? 20 : 10)) + '%' + (R.isReauction && R.isReauction(p) ? ' · 재매각' : '') + ')</span><b>' + R.fmtWon(R.depositOf ? R.depositOf(p, c) : c.deposit) + '</b></div>' +
       '<div class="kv"><span>취득세 (' + C.tax + '%)</span><b>' + R.fmtWon(c.acqTax) + '</b></div>' +
       '<div class="kv"><span>등기·법무비</span><b>' + R.fmtWon(c.etcCost) + '</b></div>' +
       '<div class="kv"><span>명도비</span><b>' + R.fmtWon(c.evict) + '</b></div>' +
@@ -22860,7 +22987,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 </script>
 <!-- llano-guard:js:end -->
 <script src="src/llano_i18n_dict.js?v=20261229intro1min"></script>
-<script src="src/llano_i18n.js?v=20261219clean"></script>
+<script src="src/llano_i18n.js?v=20261229i18nfix"></script>
 <!-- 2026-12-17 — 스마트스토어 주문번호로 결제 확인(원클릭) -->
 <script src="src/naver_claim.js?v=20261217a" defer></script>
 
