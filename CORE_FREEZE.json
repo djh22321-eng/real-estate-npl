@@ -96,8 +96,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 275874,
-      "sha256": "e7d8cebc146fbafa5ff408bdc2f45838304d9ab56357d775428c8e59974e8ad6"
+      "bytes": 278089,
+      "sha256": "06e82185c5c33577b5ce5350fbc9ed465b12b33e9515493f4f9d37f0920e3ed3"
     },
     {
       "path": "index.html",
@@ -167,8 +167,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 2363040,
-      "sha256": "cf2e0c98e6f15aaa875cc60c716040a40276acf1af98153b3bb4a6a42bec22ff"
+      "bytes": 1849080,
+      "sha256": "c860b3ef67467557ce7385c2071cc9c3cb373bdd41628282851f368507aa8524"
     },
     {
       "path": "analyzer.html",
@@ -223,8 +223,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 2561368,
-      "sha256": "a532dc8a115e9d953af4c8f6079103bfc3f4be53cbdd918e0511afee6825a50b"
+      "bytes": 2128448,
+      "sha256": "4eb057a45cc137d314c4c97eb7e1dbd0998b86211b7ceaf17637db06e0828cd0"
     }
   ]
 }

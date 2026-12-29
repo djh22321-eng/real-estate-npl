@@ -1745,16 +1745,16 @@
     bar.className = 'x4-toolbar';
     bar.id = 'x4Toolbar';
     bar.setAttribute('role', 'toolbar');
-    bar.setAttribute('aria-label', '라노 빠른 실행 — AI 음성 비서 · 현장 임장 모드 · 말로 찾기');
+    bar.setAttribute('aria-label', '라노 빠른 실행 — AI 음성 비서 · 현장 임장 모드');
     bar.innerHTML =
       '<span class="x4-bar-t" aria-hidden="true">⚡ 바로 쓰기</span>' +
       '<span class="x4-voice-slot" id="x4VoiceSlot"></span>' +
-      '<button type="button" class="x4-tb x4-tb-main" id="x4OpenField"><svg class="x4-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>현장 임장 모드</span></button>' +
-      '<button type="button" class="x4-tb x4-tb-voice" id="x4OpenVoice"><span class="x4-dot"></span><svg class="x4-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>말로 찾기</span></button>';
+      '<button type="button" class="x4-tb x4-tb-main" id="x4OpenField"><svg class="x4-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>현장 임장 모드</span></button>';
+    /* 2026-12-29 : '말로 찾기' 버튼은 분석기 상단 🎙️ 음성 메뉴로 통합 — 바로 쓰기 띠는 AI에게 묻기 · 현장 임장 모드 2개만 */
     mountToolbar(bar);
     if (bar.classList.contains('x4-toolbar-sticky')) { setTimeout(syncBandTop, 400); setTimeout(syncBandTop, 1500); }
-    DOC.getElementById('x4OpenField').onclick = function () { openField(''); };
-    DOC.getElementById('x4OpenVoice').onclick = function () { startVoice(''); };
+    var _f = DOC.getElementById('x4OpenField'); if (_f) _f.onclick = function () { openField(''); };
+    var _v = DOC.getElementById('x4OpenVoice'); if (_v) _v.onclick = function () { startVoice(''); };
   }
 
   function mountToolbar(bar) {

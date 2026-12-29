@@ -319,6 +319,22 @@
   function tradeStat(c, key) {
     var t = c.t[key];
     if (!t || !t.ok) return null;
+    var _resi = (key === 'apt' || key === 'rh' || key === 'offi');
+    if (_resi) {
+      /* 2026-12-29 : 같은 지번 실거래가 없을 때 동 전체(다른 단지·다른 평형) 중위값을 이 호실 시세로 쓰지 않습니다.
+         analyzer.html 의 '국가 공부 실측' 과 같은 원칙 —
+         같은 지번 같은 평형(sameUnit) → 같은 지번 유사 평형(평균면적 ±30%) → 같은 동 유사 평형 ±30%(sameArea) 만 인정,
+         표본이 없으면 null → 화면은 '유사 평형 실거래 없음'으로 비웁니다. */
+      var _ua = num(c.areaValue) || 0;
+      if (t.sameUnit && t.sameUnit.count) return { stat: t.sameUnit, level: 'jibun', label: t.label, t: t, key: key };
+      if (t.sameJibun && t.sameJibun.count && (!_ua || !num(t.sameJibun.avgArea) || Math.abs(num(t.sameJibun.avgArea) - _ua) <= _ua * 0.3)) {
+        return { stat: t.sameJibun, level: 'jibun', label: t.label, t: t, key: key };
+      }
+      if (t.sameArea && t.sameArea.count) {
+        return { stat: t.sameArea, level: 'sameArea', label: (t.label || '실거래') + ' 유사 평형(전용 ±30%)', t: t, key: key };
+      }
+      return null;
+    }
     if (t.sameJibun && t.sameJibun.count) return { stat: t.sameJibun, level: 'jibun', label: t.label, t: t, key: key };
     if (t.count) return { stat: t, level: 'dong', label: t.label, t: t, key: key };
     return null;
@@ -1056,7 +1072,7 @@
   function recentRows(c, st) {
     if (!st) return [];
     var s = st.stat;
-    var list = (st.level === 'jibun' && s.recent) ? s.recent : (st.t.recent || []);
+    var list = (st.level !== 'dong' && s.recent) ? s.recent : (st.t.recent || []);
     if (!list.length) return [];
     return list.slice(0, 8);
   }
@@ -1085,7 +1101,7 @@
       if (arr.length) { arr.sort(function (a, b) { return a - b; }); ps = [arr[0], num(s.perPyeong) || arr[Math.floor(arr.length / 2)], arr[arr.length - 1]]; }
     }
     if (!ps.length) return '';
-    var scope = st.level === 'jibun' ? '같은 지번 ' + comma(num(s.count)) + '건' : '같은 동 ' + comma(num(s.count)) + '건';
+    var scope = st.level === 'jibun' ? '같은 지번 ' + comma(num(s.count)) + '건' : (st.level === 'sameArea' ? '유사 평형(전용 ±30%) ' + comma(num(s.count)) + '건' : '같은 동 ' + comma(num(s.count)) + '건');
     return '<div class="rp-range"><div><span>최저</span><b>' + perPyeongTxt(ps[0]) + '</b><em>평당</em></div>' +
       '<div><span>중위</span><b>' + perPyeongTxt(ps[1]) + '</b><em>평당</em></div>' +
       '<div><span>최고</span><b>' + perPyeongTxt(ps[2]) + '</b><em>평당</em></div></div>' +
@@ -1145,9 +1161,9 @@
     } catch (eS) { scopeN = ''; }
     if (st) {
       var s = st.stat;
-      var scope = st.level === 'jibun' ? '같은 지번 ' + comma(num(s.count)) + '건' : '같은 동 ' + comma(num(s.count)) + '건';
+      var scope = st.level === 'jibun' ? '같은 지번 ' + comma(num(s.count)) + '건' : (st.level === 'sameArea' ? '유사 평형(전용 ±30%) ' + comma(num(s.count)) + '건' : '같은 동 ' + comma(num(s.count)) + '건');
       right = kvTable([
-        [(st.level === 'jibun' ? '1년·6개월 실거래 (' + esc(st.label) + ')' : '같은 동 실거래 (' + esc(st.label) + ')'), '<b>' + wonS(s.median) + '</b> 중위 <span class="mini">' + scope + '</span>'],
+        [(st.level === 'jibun' ? '1년·6개월 실거래 (' + esc(st.label) + ')' : (st.level === 'sameArea' ? '유사 평형 실거래 (' + esc(st.label) + ')' : '같은 동 실거래 (' + esc(st.label) + ')')), '<b>' + wonS(s.median) + '</b> 중위 <span class="mini">' + scope + '</span>'],
         ['평균 거래액', wonS(s.avg) + ' <span class="mini">평균 ' + m2(s.avgArea) + '</span>'],
         ['거래 범위', (num(s.min) ? wonS(s.min) : '—') + ' ~ ' + (num(s.max) ? wonS(s.max) : '—'), 'val'],
         ['거래 건수', comma(num(s.count)) + '건 <span class="mini">' + esc(String(s.from || '').slice(0, 4)) + '.' + esc(String(s.from || '').slice(4, 6)) + '~' + esc(String(s.to || '').slice(0, 4)) + '.' + esc(String(s.to || '').slice(4, 6)) + '</span>'],
@@ -1159,7 +1175,18 @@
       var _lt = (c.t && c.t.land) || {};
       right = kvTable([[(TYPE_META[c.type] || {}).label + ' 실거래', (c.type === 'land'
         ? noData(_lt.quota ? '국토부 토지 실거래 일일 한도 초과 — 오늘 조회 불가(내일 복구)' : ((_lt.reason || '최근 토지 실거래 신고 없음') + ' · 국토부 실거래가에서 확인'))
-        : noData('최근 6개월 신고 없음 · 국토부 실거래가에서 확인'))]]);
+        : noData('유사 평형 실거래 없음 · 국토부 실거래가에서 확인'))]]);
+      /* 2026-12-29 : 동 전체(다른 단지·다른 평형) 중위는 이 호실 면적으로 나누지 않고 참고 줄로만 보여 줍니다. */
+      if (c.type === 'resi') {
+        var _ord = ['apt', 'rh', 'offi'];
+        for (var _oi = 0; _oi < _ord.length; _oi++) {
+          var _tt = c.t && c.t[_ord[_oi]];
+          if (_tt && _tt.ok && num(_tt.count)) {
+            right += '<p class="rp-note" style="margin-top:6px">참고(타 단지·타 평형 전체): ' + esc(_tt.label || _ord[_oi]) + ' 같은 동 전체 ' + comma(num(_tt.count)) + '건 · ' + wonS(_tt.min) + ' ~ ' + wonS(_tt.max) + ' · 중위 ' + wonS(_tt.median) + ' <span class="mini">— 이 호실 면적으로 나누지 않음</span></p>';
+            break;
+          }
+        }
+      }
       if (scopeN) right += '<p class="rp-note" style="color:#8A5A00;font-weight:800">※ ' + esc(scopeN) + '</p>';
     }
     html += '<div class="rp-two">' + left + '<div>' + right + '</div></div>';

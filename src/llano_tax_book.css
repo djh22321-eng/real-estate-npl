@@ -44,7 +44,7 @@
 .tbx-k.in b { color: #047857; }
 .tbx-k.out b { color: #B45309; }
 .tbx-k.tax b { color: #0F766E; }
-.tbx-k i { display: block; margin-top: 4px; font-style: normal; font-size: 11.5px; font-weight: 700; color: #94A3B8; line-height: 1.45; }
+.tbx-k i { display: block; margin-top: 4px; font-style: normal; font-size:12px; font-weight: 700; color: #94A3B8; line-height: 1.45; }
 
 /* ── 카드 · 그리드 ──────────────────────────────────────────────────── */
 .tbx-2col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 13px; margin-top: 13px; }
@@ -61,7 +61,7 @@
 .tbx-quick { display: grid; grid-template-columns: 118px minmax(0, 1.05fr) minmax(0, .95fr); gap: 8px; }
 .tbx-quick label, .tbx-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .tbx-quick label > span, .tbx-f > span, .tbx-lb {
-  font-size: 11.8px; font-weight: 900; color: #334155; letter-spacing: -.01em;
+  font-size:12px; font-weight: 900; color: #334155; letter-spacing: -.01em;
 }
 .tbx-quick .tbx-wide { grid-column: span 2; }
 .tbx input[type="text"], .tbx input[type="date"], .tbx input[type="number"], .tbx select, .tbx textarea {
@@ -73,9 +73,9 @@
 .tbx input[inputmode="numeric"] { text-align: right; font-variant-numeric: tabular-nums; }
 .tbx-paste { margin-top: 11px; }
 .tbx-paste .tbx-lb { display: block; margin-bottom: 5px; }
-.tbx-paste .tbx-lb span { font-weight: 700; color: #94A3B8; font-size: 11.3px; }
+.tbx-paste .tbx-lb span { font-weight: 700; color: #94A3B8; font-size:12px; }
 .tbx-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
-.tbx-hint { font-size: 11.8px; font-weight: 800; color: #047857; }
+.tbx-hint { font-size:12px; font-weight: 800; color: #047857; }
 .tbx-hint.err { color: #B91C1C; }
 
 .tbx-btn {
@@ -96,7 +96,7 @@
 .tbx-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tbx-tb { width: 100%; border-collapse: collapse; font-size: 12.8px; }
 .tbx-tb th, .tbx-tb td { padding: 7px 8px; border-bottom: 1px solid #EEF2F6; text-align: left; white-space: nowrap; }
-.tbx-tb th { font-size: 11.5px; font-weight: 900; color: #475569; background: #F8FAFC; border-bottom: 1.5px solid #E2E8F0; letter-spacing: -.01em; }
+.tbx-tb th { font-size:12px; font-weight: 900; color: #475569; background: #F8FAFC; border-bottom: 1.5px solid #E2E8F0; letter-spacing: -.01em; }
 .tbx-tb td.n, .tbx-tb th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .tbx-tb tr.sum td { font-weight: 900; background: #F0FDF4; color: #065F46; border-top: 1.5px solid #A7F3D0; }
 .tbx-tb tr.zero td { color: #CBD5E1; }
@@ -111,11 +111,11 @@
 .tbx-prev { margin-top: 12px; border: 1.5px solid #A7F3D0; border-radius: 13px; background: #F7FEFB; padding: 11px 12px 10px; }
 .tbx-prev-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .tbx-prev-h b { font-size: 13.5px; font-weight: 900; color: #065F46; }
-.tbx-prev-h span { font-size: 11.8px; font-weight: 700; color: #64748B; }
+.tbx-prev-h span { font-size:12px; font-weight: 700; color: #64748B; }
 .tbx-prev .tbx-tb input[type="text"], .tbx-prev .tbx-tb input[type="date"], .tbx-prev .tbx-tb select {
   padding: 5px 7px; font-size: 12.3px; border-radius: 8px;
 }
-.tbx-flag { display: inline-block; font-size: 10.5px; font-weight: 900; border-radius: 999px; padding: 2px 7px; }
+.tbx-flag { display: inline-block; font-size:12px; font-weight: 900; border-radius: 999px; padding: 2px 7px; }
 .tbx-flag.ok { background: #ECFDF5; color: #047857; }
 .tbx-flag.chk { background: #FFF7ED; color: #B45309; }
 
@@ -124,12 +124,12 @@
 .tbx-cfg .tbx-f.chk { justify-content: flex-end; }
 .tbx-cfg .tbx-f.chk label { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; color: #1E293B; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 9px 11px; cursor: pointer; }
 .tbx-cfg input[type="checkbox"] { width: 16px; height: 16px; accent-color: #047857; }
-.tbx-lease-note { grid-column: 1 / -1; font-size: 11.8px; font-weight: 700; color: #64748B; line-height: 1.55; }
+.tbx-lease-note { grid-column: 1 / -1; font-size:12px; font-weight: 700; color: #64748B; line-height: 1.55; }
 
 .tbx-res { margin-top: 12px; }
 .tbx-r4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
 .tbx-r { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 11px 13px; }
-.tbx-r span { display: block; font-size: 11.8px; font-weight: 800; color: #64748B; }
+.tbx-r span { display: block; font-size:12px; font-weight: 800; color: #64748B; }
 .tbx-r b { display: block; margin-top: 4px; font-size: 18px; font-weight: 900; letter-spacing: -.04em; color: #0F172A; font-variant-numeric: tabular-nums; }
 .tbx-r.key { background: linear-gradient(135deg, #065F46, #047857); border-color: #065F46; }
 .tbx-r.key span { color: #BBF7D0; }
@@ -142,13 +142,13 @@
 .tbx-calclist .cl { display: flex; align-items: baseline; gap: 10px; padding: 8px 13px; border-bottom: 1px solid #EEF2F6; font-size: 12.8px; }
 .tbx-calclist .cl:last-child { border-bottom: 0; }
 .tbx-calclist .cl b { flex: 1 1 auto; font-weight: 800; color: #334155; }
-.tbx-calclist .cl i { font-style: normal; font-size: 11.5px; font-weight: 700; color: #94A3B8; flex: 0 1 auto; }
+.tbx-calclist .cl i { font-style: normal; font-size:12px; font-weight: 700; color: #94A3B8; flex: 0 1 auto; }
 .tbx-calclist .cl span { flex: 0 0 auto; font-weight: 900; color: #0F172A; font-variant-numeric: tabular-nums; }
 .tbx-calclist .cl.tot { background: #F0FDF4; }
 .tbx-calclist .cl.tot b, .tbx-calclist .cl.tot span { color: #065F46; font-weight: 900; }
 .tbx-calclist .cl.tot span { font-size: 15px; }
 
-.tbx-note { margin-top: 10px; font-size: 11.8px; font-weight: 700; color: #64748B; line-height: 1.65; }
+.tbx-note { margin-top: 10px; font-size:12px; font-weight: 700; color: #64748B; line-height: 1.65; }
 .tbx-note b { color: #065F46; }
 .tbx-note.alert { background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 11px; padding: 9px 12px; color: #9A3412; }
 .tbx-note.alert b { color: #7C2D12; }
@@ -164,11 +164,11 @@
 .tbx-lock b { display: block; font-size: 14.5px; font-weight: 900; color: #064E3B; letter-spacing: -.025em; }
 .tbx-lock p { margin: 6px 0 11px; font-size: 12.3px; font-weight: 700; color: #475569; line-height: 1.65; }
 .tbx-lock .tbx-row { margin-top: 0; }
-.tbx-lock .tbx-price { font-size: 11.8px; font-weight: 800; color: #0F766E; }
+.tbx-lock .tbx-price { font-size:12px; font-weight: 800; color: #0F766E; }
 
 /* ── 내보내기 ───────────────────────────────────────────────────────── */
 .tbx-export { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.tbx-stat { margin-left: auto; font-size: 11.8px; font-weight: 800; color: #64748B; }
+.tbx-stat { margin-left: auto; font-size:12px; font-weight: 800; color: #64748B; }
 .tbx-stat b { color: #047857; }
 
 /* ── 인쇄(A4) ───────────────────────────────────────────────────────── */
