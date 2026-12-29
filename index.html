@@ -4901,6 +4901,9 @@ html body #heroRpt .hr-fivebar{max-width:1100px;margin:16px auto 4px;display:fle
 html body #heroRpt .hr-fivebtn{border:0;border-radius:12px;background:#0F5132;color:#FFFFFF;font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.02em;padding:15px 28px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(11,95,55,.7);transition:background .16s ease}
 html body #heroRpt .hr-fivebtn:hover{background:#0B5F37}
 @media print{html body #heroRpt .hr-fivebar{display:none!important}}
+/* ── 10. 2026-12-29 — 로그인(관리자·정회원) 중에는 상단 「정회원 가입」 버튼을 숨깁니다. 뒤에 온 !important 규칙보다 우선하도록 맨 끝에 둡니다. ── */
+html body[data-auth="admin"] #publicTopbar #ctaMember.cta,
+html body[data-auth="member"] #publicTopbar #ctaMember.cta{display:none!important}
 </style>
 <style id="crisp-font-20261229">
 /* ============================================================================
@@ -5133,7 +5136,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
       <a class="rl-tool" href="./analyzer.html#market" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">📊</span><span class="tx"><b>실거래가 vs 공시지가</b><small>같은 동·같은 지목 실거래와 공시지가 배율을 나란히 비교</small></span><span class="go">비교 →</span></a>
       <button type="button" class="rl-tool" data-rl-hero="1"><span class="ti" aria-hidden="true">💰</span><span class="tx"><b>적정 매수 상한가</b><small>리포트의 ‘가치 판단 · 적정 금액’에서 직거래·입찰 상한선 확인</small></span><span class="go">확인 →</span></button>
       <a class="rl-tool" href="./analyzer.html#loans" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🏦</span><span class="tx"><b>대출 한도 · 월 상환액</b><small>실측 시세로 1·2금융 한도와 DSR까지 진단</small></span><span class="go">진단 →</span></a>
-      <a class="rl-tool" href="./analyzer.html#valuation" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🧮</span><span class="tx"><b>취득세 · 보유세 계산</b><small>매수할 때 드는 세금과 매년 나가는 세금을 미리 계산</small></span><span class="go">계산 →</span></a>
+      <a class="rl-tool" href="./analyzer.html#tax" target="_blank" rel="noopener"><span class="ti" aria-hidden="true">🧮</span><span class="tx"><b>취득세 · 보유세 계산</b><small>매수할 때 드는 세금과 매년 나가는 세금을 미리 계산</small></span><span class="go">계산 →</span></a>
       <a class="rl-tool" href="#board-s12" data-sec="s12"><span class="ti" aria-hidden="true">📒</span><span class="tx"><b>집 사고팔 때 세금 (취득세·양도세)</b><small>취득세율 자동 판정 · 보유기간·1세대1주택 장특공제 · 다주택 중과까지 모의 산출</small></span><span class="go">계산 →</span></a>
     </div>
     <p class="rl-foot">매수 전 확인 순서: <b>권리분석 → 실거래·공시지가 비교 → 상한가 결정 → 대출·세금</b> · 등기부 권리는 발급용 등기부로 꼭 다시 확인하세요.</p>
@@ -7008,7 +7011,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
         <span class="tool-sub">등기부 붙여넣기 → 말소기준권리 · 인수 권리 · 인수금액</span>
         <em>권리분석 화면 열기 →</em>
       </a>
-      <a class="tool-card" href="./analyzer.html#valuation" target="_blank" rel="noopener">
+      <a class="tool-card" href="./analyzer.html#tax" target="_blank" rel="noopener">
         <span class="tool-ico">🧾</span>
         <b>세금</b>
         <span class="tool-sub">취득세 · 양도세 · 보유세 바로 계산</span>
@@ -7053,7 +7056,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
       <a class="tool-card" href="./analyzer.html#contract" target="_blank" rel="noopener">
         <span class="tool-ico">✍️</span>
         <b>전자계약</b>
-        <span class="tool-sub">매매·전세 계약서 · 특약 · 확인설명서</span>
+        <span class="tool-sub">매매·전세·입주권 계약서 자동 작성 · 특약 · 국토부 전자계약 연결 · 확인·설명서 체크</span>
         <em>전자계약 화면 열기 →</em>
       </a>
       <a class="tool-card" href="#board-s11">
@@ -7065,9 +7068,9 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
     </div>
     <div class="tool-sites hidden" id="toolSites">
       <a href="https://new.land.naver.com/" target="_blank" rel="noopener">네이버부동산</a>
-      <a href="https://www.hanbang.co.kr/" target="_blank" rel="noopener">한방(부동산114 계열)</a>
+      <a href="https://karhanbang.com/main/" target="_blank" rel="noopener">한방(한국공인중개사협회)</a>
       <a href="https://www.r114.com/" target="_blank" rel="noopener">R114</a>
-      <a href="https://www.ddangzipgo.com/" target="_blank" rel="noopener">땅집고</a>
+      <a href="https://realty.chosun.com/" target="_blank" rel="noopener">땅집고(조선일보 부동산)</a>
       <a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener">대법원 경매정보</a>
       <a href="https://www.onbid.co.kr/" target="_blank" rel="noopener">온비드 공매</a>
       <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a>
@@ -20072,7 +20075,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       key: 'uamco', name: '유암코', full: '연합자산관리', tone: 'blue', mark: '유',
       url: 'https://www.uamco.co.kr/',
       where: '매각자산정보 → 담보부채권',
-      note: '사이트가 자동·해외 접속을 차단합니다. 휴대폰에서는 정상 조회됩니다.',
+      note: '유암코 서버가 자동·해외 접속을 차단합니다. 한국 휴대폰·PC에서 직접 누르시면 정상 접속됩니다. (대표 02-2179-2400)',
+      badge: '직접 접속',
       verified: false
     },
     {
@@ -20093,7 +20097,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       key: 'daishin', name: '대신F&I', full: '대신에프엔아이', tone: 'violet', mark: '대',
       url: 'https://fg.daishin.com/group/group/child/child_info2.html',
       where: '계열사 안내(공개 물건목록 없음)',
-      note: '공개 매각물건 목록이 없습니다. 담당자 문의 또는 아래 경매마당·온비드에서 담보물건을 확인하세요.',
+      note: '별도 공개 매각물건 홈페이지가 없습니다. 담당자 문의(02-6712-1500) 또는 아래 경매마당·온비드에서 담보물건을 확인하세요.',
+      badge: '전화 문의',
       verified: false
     },
     {
@@ -20323,7 +20328,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
           '<a class="npl5-go" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">물건 조회 →</a>' +
           '<button type="button" class="npl5-copy" data-copy-url="' + esc(c.url) + '">주소 복사</button>' +
         '</div>' +
-        (c.verified ? '' : '<span class="npl5-badge">접속 제한</span>') +
+        ((c.badge || (!c.verified ? '직접 접속' : '')) ? '<span class="npl5-badge">' + esc(c.badge || '직접 접속') + '</span>' : '') +
       '</div>';
     }).join('') + '</div>' +
     '<p class="npl5-foot">※ 각 회사가 공개한 담보물건 목록으로 바로 이동합니다. 앱 내 미리보기에서 새 창이 막히면 <b>[주소 복사]</b>를 눌러 크롬·사파리에 붙여 넣어 여세요. ' +
