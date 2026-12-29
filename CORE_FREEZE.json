@@ -167,8 +167,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 1850430,
-      "sha256": "d86ff51c1ede49362decc97694334a249d18ae4e7e2b25aa98342477c846c4fb"
+      "bytes": 1875507,
+      "sha256": "b2d8d8d2651f99ce46701cd3d493a85da0c84b4388107a67f7ff61ea6f033c55"
     },
     {
       "path": "analyzer.html",
