@@ -326,7 +326,7 @@
       '<h2 class="cc-title">계약서 · <em>건축물대장 자동 체크</em></h2>' +
       '<p class="cc-sub">주소만 넣으면 <b>건축물대장 · 토지대장 · 개별공시지가</b>를 확인해 확인·설명 항목을 채우고, 고른 <b>표준 특약</b>을 계약서에 붙일 문안으로 정리합니다. 인쇄하면 그대로 계약 전 점검표가 됩니다.</p>' +
       '<div class="cc-find">' +
-      '<input class="cc-addr" id="ccAddr" type="text" autocomplete="off" enterkeyhint="search" placeholder="주소를 넣으세요 — 예) 서울 강남구 대치동 316 / 인천 연수구 선학동 340 8동 502호">' +
+      '<input class="cc-addr" id="ccAddr" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
       '<button type="button" class="cc-go" id="ccGo">대장 · 공시지가 자동 채움</button>' +
       '</div>' +
       '<div class="cc-chips"><span>예시</span>' +
@@ -543,6 +543,8 @@
       }
     } catch (e) { /* 무시 */ }
     st.addr = addr;
+    /* 2026-12-29 — 조회를 시작하면 입력칸을 비웁니다(결과·인쇄물에는 st.addr 그대로 표시). */
+    if (addrEl) addrEl.value = '';
     /* 주소가 바뀌면 앞 물건의 확인·메모·직접 입력값은 지웁니다(계약서에 다른 물건 값이 섞이지 않게). */
     var newProp = st.lastAddr && st.lastAddr !== addr;
     if (newProp) {
@@ -1026,7 +1028,6 @@
     paintChecks();
     paintOut();
     paintFacts();
-    if (st.addr) { var a = $('#ccAddr'); if (a) a.value = st.addr; }
   }
 
   function boot() {

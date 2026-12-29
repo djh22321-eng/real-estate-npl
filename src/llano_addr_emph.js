@@ -87,10 +87,8 @@
   function nicePlaceholder(el) {
     var ph = String(el.getAttribute('placeholder') || '');
     if (el.tagName !== 'INPUT') return;
-    if (!ph) {
-      if (/addr|jibun/i.test(String(el.id || ''))) el.setAttribute('placeholder', '여기에 분석할 주소를 입력하세요');
-      return;
-    }
+    /* 2026-12-29 — placeholder 가 비어 있으면 안내 글씨를 다시 넣지 않습니다(대표님 지시: 조회 입력창 안내 글씨 없음). */
+    if (!ph) return;
     if (ADDR_WORDS.test(ph)) return;
     if (/^예\s*[:)]/.test(ph)) el.setAttribute('placeholder', '주소 입력 예: ' + ph.replace(/^예\s*[:)]\s*/, ''));
     else if (ph.length <= 28) el.setAttribute('placeholder', '여기에 주소를 입력하세요 — ' + ph);

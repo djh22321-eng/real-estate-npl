@@ -5080,7 +5080,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
       <form class="hr-form" id="heroForm" autocomplete="off" action="#heroRpt" role="search">
         <div class="hr-field">
           <svg class="hr-pin" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <input id="heroAddr" type="text" placeholder="주소 또는 사건번호 입력" aria-label="주소 또는 지번·도로명 입력">
+          <input id="heroAddr" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="주소 또는 지번·도로명 입력">
         </div>
         <button type="submit" class="hr-go" id="heroGo">검색</button>
       </form>
@@ -5166,7 +5166,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
     <div class="hr-multi hr-multi-out">
       <button type="button" class="hr-multi-tog" id="heroMultiTog" aria-expanded="false" aria-controls="heroMultiBox"><span class="cf-emo" aria-hidden="true">🧾</span> 여러 지번 한 번에 (2필지 이상 · 합산표)</button>
       <div class="hr-multi-box" id="heroMultiBox" hidden>
-        <textarea id="heroMultiAddr" rows="3" aria-label="여러 지번 입력" placeholder="필지마다 한 줄씩 넣거나 쉼표로 붙여 넣으세요.&#10;예) 경기 용인시 처인구 이동읍 천리 975-1&#10;　  경기 용인시 처인구 이동읍 천리 975-2&#10;또는  경기 용인시 처인구 이동읍 천리 975-1, 975-2"></textarea>
+        <textarea id="heroMultiAddr" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="여러 지번 입력"></textarea>
         <div class="hr-multi-act">
           <button type="button" class="hr-multi-go" id="heroMultiGo">📊 필지별 합산 권리분석</button>
           <span>필지마다 차례로 조회합니다 — 2필지면 2배 시간이 걸립니다</span>
@@ -5330,7 +5330,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
         <div class="ao-sbody">
           <div class="ao-spane on" data-aopane="addr">
             <div class="ao-sline">
-              <input id="hubQ" type="text" placeholder="주소 또는 지번·도로명 입력" autocomplete="off" aria-label="주소 또는 사건번호">
+              <input id="hubQ" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="주소 또는 사건번호">
               <button type="button" class="ao-sbtn" id="hubGo">🔎 검색</button>
             </div>
             <div class="ao-addrn">건축물대장 · 실거래 · 공매 · 경매 진행까지 — <b>위 메인 박스와 같은 상세 리포트</b>가 나옵니다.</div>
@@ -5345,7 +5345,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
                 <option value="43">충청북도</option><option value="44">충청남도</option><option value="52">전라북도</option>
                 <option value="12">광주·전남</option><option value="47">경상북도</option><option value="48">경상남도</option><option value="50">제주도</option>
               </select>
-              <input id="aoCourtQ" type="text" placeholder="단지명·동 이름 (선택)" aria-label="단지명 또는 동 이름">
+              <input id="aoCourtQ" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="단지명 또는 동 이름">
               <button type="button" class="ao-sbtn" id="aoCourtGo">⚖️ 검색</button>
             </div>
             <div class="ao-chips">
@@ -5364,7 +5364,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
 
           <div class="ao-spane" data-aopane="case">
             <div class="ao-sline">
-              <input id="aoCaseQ" type="text" placeholder="사건번호를 입력하세요" autocomplete="off" aria-label="사건번호">
+              <input id="aoCaseQ" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="사건번호">
               <button type="button" class="ao-sbtn" id="aoCaseGo">⚖️ 조회</button>
             </div>
           </div>
@@ -5557,7 +5557,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
           </select>
         </label>
         <div class="pf-search">
-          <input id="pfQuery" type="search" placeholder="사건번호 · 단지명 · 주소 검색 (예: 2026타경344)" aria-label="사건번호 검색" autocomplete="off">
+          <input id="pfQuery" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="사건번호 검색">
           <button type="button" id="pfGo">검색</button>
         </div>
       </div>
@@ -5633,7 +5633,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
         <div class="bdfield bl-src-f">
           <label for="blAddr">주소만 넣으면 시세를 자동으로 채웁니다</label>
           <div class="bl-src-row">
-            <input id="blAddr" type="text" placeholder="도로명·지번 주소" autocomplete="off">
+            <input id="blAddr" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
             <button type="button" id="blLookup">🔎 시세 불러오기</button>
           </div>
           <span class="bdhint">국토부 실거래(같은 지번·같은 평형) 중위 시세를 <b>담보 시세</b> 칸에 넣고, 바로 아래 1금융·2금융·단기 한도와 월 이자까지 다시 계산합니다.</span>
@@ -5938,7 +5938,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
     <div class="f1-card" id="f1Card">
       <div class="f1-step"><span class="f1-no">1</span><div><b>주소·사건번호 팩트 조회</b><em>공공데이터 사실만 · 도로명 주소 자동 변환</em></div></div>
       <div class="f1-form">
-        <input class="f1-inp" id="f1Addr" type="text" placeholder="도로명·지번 주소 또는 사건번호를 입력하세요" autocomplete="off" aria-label="주소 또는 사건번호">
+        <input class="f1-inp" id="f1Addr" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="주소 또는 사건번호">
         <button class="f1-run" id="f1Run" type="button">🔎 조회</button>
       </div>
       <div class="f1-out" id="f1Out" aria-live="polite">
@@ -6549,6 +6549,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
   var FACT = null;         // 마지막 조회 결과(팩트)
   var FACT_ADDR = '';      // 5종 계산기에 넘길 주소
   var FACT_CASE = '';      // 사건번호
+  var LAST_RAW = '';       // 마지막 조회 입력값(입력칸은 조회 시작과 함께 비움)
 
   function esc(s) {
     return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -6787,6 +6788,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
     outEl.innerHTML = bits.join('');
     FACT = j;
     FACT_ADDR = addrText(geo) || rawInput;
+    window.__LLANO_LAST_ADDR = FACT_ADDR;
     // 2026-12-01 : 조회한 주소를 페이지 전체의 권리분석 링크로 넘깁니다.
     if (window.LLANO_SET_ADDR) window.LLANO_SET_ADDR(FACT_ADDR);
     FACT_CASE = caseItem ? caseItem.caseNo : '';
@@ -6804,7 +6806,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
       }
     } catch (e) { }
     var again = document.getElementById('f1Again');
-    if (again) again.onclick = function () { lookup(String(addrEl.value || '').trim(), true).then(function (j2) { if (j2 && j2.ok !== false) renderFacts(j2, String(addrEl.value || '').trim(), caseItem); }).catch(function () { }); };
+    if (again) again.onclick = function () { if (LAST_RAW) run(LAST_RAW, true); };
     var note = document.getElementById('f1GoalNote');
     if (note) note.innerHTML = '①단계에서 확인한 <b>' + esc(FACT_ADDR) + '</b>의 면적·용도·실거래가가 <b>아래 5종 계산기에 바로 반영됐습니다</b>. 유형(경매·NPL·개발·매수·매도)을 눌러 바꿔 보세요.';
   }
@@ -6826,8 +6828,8 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
     }).then(function (d) { CACHE[key] = { at: Date.now(), data: d }; return d; });
   }
 
-  function run() {
-    var raw = String(addrEl.value || '').replace(/\s+/g, ' ').trim();
+  function run(addrArg, skipCache) {
+    var raw = String(addrArg === undefined ? (addrEl.value || '') : addrArg).replace(/\s+/g, ' ').trim();
     if (!raw) {
       setWarn('주소나 사건번호를 넣어 주세요. <b>도로명 + 건물번호</b> · <b>지번 주소</b> · <b>사건번호(2026타경0000)</b> 중 하나면 됩니다.');
       try { addrEl.focus(); } catch (e) { }
@@ -6838,6 +6840,9 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
       try { addrEl.focus(); } catch (e) { }
       return;
     }
+    LAST_RAW = raw;
+    if (tmr) { clearTimeout(tmr); tmr = null; }   /* 입력 멈춤 자동조회 타이머 취소 — 빈 칸으로 다시 조회하지 않게 */
+    addrEl.value = '';   /* 2026-12-29 — 조회를 시작하면 입력칸 비움(결과·다시조회는 LAST_RAW/FACT_* 사용) */
     var cn = caseNoOf(raw);
     var caseItem = null;
     if (cn && window.DIAG5 && DIAG5.findCase) {
@@ -6851,7 +6856,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
     setLoading('🔎 공공데이터(건축물대장·실거래가·온비드)를 조회하고 있습니다…');
     var done = function () { if (runBtn) { runBtn.disabled = false; runBtn.textContent = '🔎 조회'; } };
 
-    lookup(target).then(function (j) {
+    lookup(target, skipCache).then(function (j) {
       done();
       if (caseItem && caseItem.caseNo && !j.resolved) { /* 사건번호 안내는 그대로 표시 */ }
       if (!j || j.ok === false) {
@@ -6877,8 +6882,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
             b.onclick = function () {
               var jb2 = String(b.getAttribute('data-jibun') || '').trim();
               if (!jb2) return;
-              addrEl.value = jb2;
-              run();
+              run(jb2);
             };
           });
           var jb = document.getElementById('f1Juso');
@@ -6957,21 +6961,22 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
       goGoal(b.getAttribute('data-f1go'));
     });
   }
-  if (runBtn) runBtn.onclick = run;
+  if (runBtn) runBtn.onclick = function () { run(); };
   addrEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
   Array.prototype.forEach.call(document.querySelectorAll('[data-f1ex]'), function (b) {
     b.onclick = function () {
-      addrEl.value = b.getAttribute('data-f1ex');
-      run();
+      run(b.getAttribute('data-f1ex'));
     };
   });
+  /* 2026-12-29 — 다른 화면(히어로·주소검색 탭·5종 버튼)에서 주소를 넘겨받아 조회할 때 쓰는 공개 함수 */
+  window.LLANO_F1_LOOKUP = function (a, skip) { run(a, skip); };
   // 주소 칸에 도로명을 넣고 Enter → 자동 조회(1.2초 멈춤)
   var tmr = null;
   addrEl.addEventListener('input', function () {
     var v = String(addrEl.value || '').trim();
     if (tmr) { clearTimeout(tmr); tmr = null; }
     if (v.length < 6) return;
-    tmr = setTimeout(function () { tmr = null; run(); }, 1400);
+    tmr = setTimeout(function () { tmr = null; if (v) run(v); }, 1400);
   });
 })();
 </script>
@@ -12433,10 +12438,10 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var q = $('#pfQuery');
     if (q) {
       q.addEventListener('input', function () { PF.q = q.value.trim(); renderResearch(); });
-      q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); PF.q = q.value.trim(); renderResearch(); } });
+      q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); PF.q = q.value.trim(); q.value = ''; renderResearch(); } });
     }
     var go = $('#pfGo');
-    if (go) go.onclick = function () { PF.q = q ? q.value.trim() : ''; renderResearch(); toast('ok', '검색했습니다', PF.q ? '“' + PF.q + '” 결과 ' + pfRows().length + '건' : '전체 물건을 보여드립니다.'); };
+    if (go) go.onclick = function () { PF.q = q ? q.value.trim() : ''; if (q) q.value = ''; renderResearch(); toast('ok', '검색했습니다', PF.q ? '“' + PF.q + '” 결과 ' + pfRows().length + '건' : '전체 물건을 보여드립니다.'); };
     $$('#pfSort button').forEach(function (b) {
       b.onclick = function () {
         var s = b.getAttribute('data-sort');
@@ -14200,6 +14205,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var LOAN_API = 'https://llano-api.djh22321.workers.dev';
     var blAddrEl = $('#blAddr'), blBtn = $('#blLookup'), blMsg = $('#blSrcMsg');
     var blCache = {};
+    var blLastAddr = '';   /* 2026-12-29 — 입력칸을 비운 뒤에도 검토 요청·표시에 주소를 씁니다 */
     var blAutoPrice = null;      // 자동으로 채운 시세(다른 주소 조회 실패 시 지움)
     function blMsgSet(level, html, lines) {
       if (!blMsg) return;
@@ -14268,6 +14274,9 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         try { blAddrEl.focus(); } catch (e) {}
         return;
       }
+      blLastAddr = addr;
+      window.__LLANO_LAST_ADDR = addr;
+      if (blAddrEl) blAddrEl.value = '';
       if (blBtn) { blBtn.disabled = true; blBtn.textContent = '조회 중…'; }
       blMsgSet('', '건축물대장과 국토부 실거래가를 조회하고 있습니다…');
       var done = function () { if (blBtn) { blBtn.disabled = false; blBtn.textContent = '🔎 시세 불러오기'; } };
@@ -14528,7 +14537,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       var bankHi = limits.bank[1];
       var e = {
         id: newId('DB'), at: new Date().toISOString(),
-        addr: String(($('#blAddr') && $('#blAddr').value) || '').trim() || '주소 미입력',
+        addr: blLastAddr || '주소 미입력',
         kind: t.label, price: price, senior: senior, dep: dep, need: need,
         term: ($('#blTerm') && $('#blTerm').value) || '',
         limits: limits, bankLtv: price ? Math.round(bankHi / price * 100) : 0,
@@ -19777,6 +19786,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         var e = document.getElementById(ids[j]);
         if (e && String(e.value || '').trim().length > 3) return String(e.value).trim();
       }
+      return String(window.__LLANO_LAST_ADDR || '') || (typeof window.LLANO_GET_ADDR === 'function' ? String(window.LLANO_GET_ADDR() || '') : '');
     } catch (e) { /* 무시 */ }
     return '';
   }
@@ -19845,6 +19855,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         if (!LA_CTX.addr) {           // 안내 띠·리포트 잠금 카드에서 열 때도 지금 조회한 주소를 1건에 묶습니다.
           var ai = document.getElementById('heroAddr') || document.getElementById('ccAddr');
           if (ai && String(ai.value || '').trim().length > 3) LA_CTX.addr = String(ai.value).trim();
+          if (!LA_CTX.addr) LA_CTX.addr = String(window.__LLANO_LAST_ADDR || '') || (typeof window.LLANO_GET_ADDR === 'function' ? String(window.LLANO_GET_ADDR() || '') : '');
         }
         openSingle(LA_CTX.feature, LA_CTX.addr);
         return;
@@ -20137,7 +20148,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         '</select></label>' +
         '<label class="cf-f"><span>법원</span><select id="cfCourt"><option value="">전체 법원</option></select></label>' +
         '<label class="cf-f cf-q"><span>사건번호 · 주소 · 단지/동 이름</span>' +
-          '<input id="cfQ" type="search" placeholder="예: 2025타경838 · 인천 부평구 청천동 176 · 송내대우아파트" /></label>' +
+          '<input id="cfQ" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /></label>' +
         '<button class="cf-go" type="submit">⚖️ 전국 경매 조회</button>' +
       '</form>' +
       '<div class="cf-chips" id="cfChips">' +
@@ -20226,12 +20237,16 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     }
   }
 
-  var state = { page: 1, busy: false };
+  var state = { page: 1, busy: false, q: '' };
 
   function search(opts) {
     opts = opts || {};
     if (state.busy) return;
-    var q = $('#cfQ') ? $('#cfQ').value.trim() : '';
+    var qInp = $('#cfQ');
+    var typed = qInp ? qInp.value.trim() : '';
+    if (typed) state.q = typed;
+    var q = state.q || '';
+    if (qInp && qInp.value) qInp.value = '';   /* 2026-12-29 — 조회 후 입력칸 비움(검색어는 state.q에 유지) */
     var sido = $('#cfSido') ? $('#cfSido').value : '';
     var court = $('#cfCourt') ? $('#cfCourt').value : '';
     var st = $('#cfStatus');
@@ -20274,6 +20289,8 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     loadCodes();
     var form = $('#cfForm');
     if (form) form.onsubmit = function (e) { e.preventDefault(); search(); };
+    var qInp0 = $('#cfQ');
+    if (qInp0) qInp0.addEventListener('input', function () { if (!qInp0.value.trim()) state.q = ''; });
     Array.prototype.forEach.call(host.querySelectorAll('[data-cfq]'), function (b) {
       b.onclick = function () {
         var v = b.getAttribute('data-cfq');
@@ -20390,6 +20407,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         var s = document.getElementById('aoSido');
         var q = document.getElementById('aoCourtQ');
         runCourt(s ? s.value : '', q ? q.value.trim() : '');
+        if (q) q.value = '';
       });
       var cq = document.getElementById('aoCourtQ');
       if (cq) cq.addEventListener('keydown', function (e) { if (e.key === 'Enter' && cg) cg.click(); });
@@ -20400,6 +20418,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (kg) kg.addEventListener('click', function () {
         var kq = document.getElementById('aoCaseQ');
         runCourt('', kq ? kq.value.trim() : '');
+        if (kq) kq.value = '';
       });
       var kqEl = document.getElementById('aoCaseQ');
       if (kqEl) kqEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && kg) kg.click(); });
@@ -21002,15 +21021,15 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 </script>
 <!-- APT_RANK_END -->
 <script src="./src/llano_report.js?v=20261229clean" defer></script>
-<script src="./src/llano_addr_emph.js?v=20261210b" defer></script>
-<script src="./src/llano_x4.js?v=20261229mobpro" defer></script>
+<script src="./src/llano_addr_emph.js?v=20261229clear" defer></script>
+<script src="./src/llano_x4.js?v=20261229clear" defer></script>
 <script src="./src/llano_referral.js?v=20261220ref" defer></script>
 <script src="./src/pwa-install.js?v=20261205a" defer></script>
 <script src="./src/llano_voice_assistant.js?v=20261229voice" defer></script>
 <!-- ===== 2026-12-10 · 정회원 특별할인 가입 팝업 (첫 방문 1회 · 오늘 하루 보지 않기) ===== -->
 <script src="./src/llano_popup.js?v=20261216mob" defer></script>
 <!-- ===== 2026-12-10 · 📋 계약서 · 건축물대장 자동 체크 ===== -->
-<script src="./src/llano_contract_check.js?v=20261210g" defer></script>
+<script src="./src/llano_contract_check.js?v=20261229clear" defer></script>
 <script src="./src/llano_tax_book.js?v=20261210tb" defer></script>
 <!-- ===== 2026-12-05 · 30초 사용법 영상 + 1분 활용 가이드 모달 ===== -->
 
@@ -21287,21 +21306,17 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     if (!document.getElementById('f1Addr') && location.hash !== '#board-s2') {
       try { location.hash = '#board-s2'; } catch (e) { }
     }
+    /* 2026-12-29 — 입력칸에 주소를 채우지 않고 조회 함수를 직접 부릅니다(조회 후 글씨가 남지 않게). */
     var tries = 0;
     var fill = function () {
       tries++;
-      var inp = document.getElementById('f1Addr');
-      var run = document.getElementById('f1Run');
       var out = document.getElementById('f1Out');
-      if (inp) {
-        inp.value = v;
-        try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
+      if (typeof window.LLANO_F1_LOOKUP === 'function') {
+        try { window.LLANO_F1_LOOKUP(v); } catch (e) { }
+        if (out) { try { out.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }
+        return;
       }
-      if (run && out && !out.querySelector('.f1-head,.f1-load,.f1-warn')) {
-        try { run.click(); } catch (e) { }
-      }
-      if (tries < 6) setTimeout(fill, 350);
-      if (tries >= 2 && out) { try { out.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }
+      if (tries < 20) setTimeout(fill, 220);
     };
     setTimeout(fill, 120);
     return true;
@@ -21315,6 +21330,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         e.preventDefault();
         var v = hq ? String(hq.value || '').trim() : '';
         if (!v) { if (hq) hq.focus(); return; }
+        if (hq) hq.value = '';   /* 2026-12-29 — 조회 후 입력칸에 글씨를 남기지 않습니다 */
         /* 2026-12-09 : 탭·페이지 이동 없이 첫 화면 메인 박스에서 바로 상세 리포트 */
         if (window.LLANO_HERO_LOOKUP) { window.LLANO_HERO_LOOKUP(v); return; }
         gotoFact(v);
@@ -21338,6 +21354,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         var v = String(cq.value || '').trim();
         if (!looksAddr(v)) return;
         e.preventDefault(); e.stopImmediatePropagation();
+        cq.value = '';
         gotoFact(v);
       }, true);
     }
@@ -21348,6 +21365,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         var sido = document.getElementById('aoSido');
         if (!v || (sido && String(sido.value || '').trim()) || !looksAddr(v)) return;
         e.preventDefault(); e.stopImmediatePropagation();
+        if (cq) cq.value = '';
         gotoFact(v);
       }, true);
     }
@@ -21454,8 +21472,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
     var raw = String(addr === undefined ? (input.value || '') : addr);
     /* 2026-12-10 : 여러 지번(쉼표·줄바꿈)을 한 번에 넣으면 다중 지번 통합 권리분석 (src/llano_multi_land.js) */
     if (window.LLANO_MULTI && LLANO_MULTI.isMulti(raw)) {
-      input.value = raw.trim();
-      try { if (LLANO_MULTI.run(raw, { target: rpt, anchor: '#heroRpt' })) return; } catch (eMl) { }
+      try { if (LLANO_MULTI.run(raw, { target: rpt, anchor: '#heroRpt' })) { input.value = ''; return; } } catch (eMl) { }
     }
     var v = raw.replace(/\s+/g, ' ').trim();
     if (!v) { showErr('주소를 넣어 주세요. <b>지번(동·번지)</b> 또는 <b>도로명 + 건물번호</b>면 됩니다.'); try { input.focus(); } catch (e) { } return; }
@@ -21473,6 +21490,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         var mTog = document.getElementById('heroMultiTog');
         var mTa = document.getElementById('heroMultiAddr');
         if (mTa) { try { mTa.value = mlText; } catch (eMt) { } }
+        input.value = '';
         showErr('🧾 <b>여러 주소가 한꺼번에 들어왔습니다.</b> 한 필지로 잘못 조회하지 않도록 멈췄습니다.<br>' +
           '아래 <b>「🧾 여러 지번 한 번에」</b> 칸에 주소를 한 줄씩 넣고 <b>[📊 필지별 합산 권리분석]</b>을 눌러 주세요.' +
           (mTog ? ' <button type="button" id="heroMultiFillOpen" style="border:1.5px solid #15803D;background:#F0FDF4;color:#065F46;border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:900;cursor:pointer">🧾 여러 지번 칸 열기</button>' : ''));
@@ -21494,7 +21512,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       try { input.focus(); } catch (e) { }
       return;
     }
-    input.value = v;
+    input.value = '';   /* 2026-12-29 — 조회를 시작하면 입력칸을 비웁니다(결과에는 주소가 그대로 표시) */
     btn.disabled = true;
     btn.textContent = '조회 중…';
     showLoad(v);
@@ -21525,6 +21543,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         }
         window.__LLANO_LAST_LOOKUP = j;
         var jibunAddr = (j.resolved && j.resolved.jibunAddr) || j.addr || v;
+        window.__LLANO_LAST_ADDR = jibunAddr;
         var roadAddr = (j.resolved && j.resolved.roadAddr) || '';
         var reg = [];
         try { reg = window.LLANO_FIND_CASES(jibunAddr, roadAddr) || []; } catch (e) { reg = []; }
@@ -21537,13 +21556,6 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
         done('<div class="hr-rptbar"><span>📑 <b>' + esc(jibunAddr) + '</b> 권리분석 · AI 감정가 리포트 — 조회 시점 기준</span>' +
           '<a href="#heroRpt" onclick="return false">위로 ↑</a></div>' + html +
           '<div class="hr-fivebar"><button type="button" class="hr-fivebtn" data-hero-five="' + esc(jibunAddr) + '">이 주소로 5종 수익 계산하기 →</button></div>');
-        /* 5종 분석기·다른 조회 도구에도 같은 주소를 넘겨 둡니다(입력값만, 자동 실행 없음). */
-        try {
-          var f1 = document.getElementById('f1Addr');
-          if (f1) f1.value = jibunAddr;
-          var hq = document.getElementById('hubQ');
-          if (hq && !hq.value) hq.value = jibunAddr;
-        } catch (e) { }
       })
       .catch(function (e) {
         btn.disabled = false; btn.innerHTML = BTN_HTML;
@@ -22180,9 +22192,11 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
       if (!v) { try { ta.focus(); } catch (e) { } return; }
       if (isMulti(v)) {
         run(v, { target: document.getElementById('heroRpt'), anchor: '#heroRpt' });
+        try { ta.value = ''; } catch (e) { }
         return;
       }
       /* 한 필지만 넣었으면 평소 메인 박스 조회로 */
+      try { ta.value = ''; } catch (e) { }
       if (global.LLANO_HERO_LOOKUP) { global.LLANO_HERO_LOOKUP(v.replace(/\s+/g, ' ')); return; }
       run(v, { target: document.getElementById('heroRpt'), anchor: '#heroRpt' });
     });
@@ -22776,5 +22790,18 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
 </script>
 
 <script src="/llano-app-download.js" defer></script>
+<!-- 2026-12-29 : 뒤로가기(bfcache)·새로고침으로 돌아와도 조회 입력칸에 이전 글씨가 남지 않게 비웁니다 -->
+<script id="llano-clear-lookup-20261229">
+(function () {
+  var IDS = ['heroAddr', 'heroMultiAddr', 'hubQ', 'aoCourtQ', 'aoCaseQ', 'pfQuery', 'blAddr', 'f1Addr', 'ccAddr'];
+  function clearAll() {
+    for (var i = 0; i < IDS.length; i++) {
+      var el = document.getElementById(IDS[i]);
+      if (el && el.value) el.value = '';
+    }
+  }
+  try { window.addEventListener('pageshow', function () { clearAll(); setTimeout(clearAll, 0); }); } catch (e) { }
+})();
+</script>
 </body>
 </html>

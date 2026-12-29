@@ -108,7 +108,7 @@
         '</select></label>' +
         '<label class="cf-f"><span>법원</span><select id="cfCourt"><option value="">전체 법원</option></select></label>' +
         '<label class="cf-f cf-q"><span>사건번호 · 주소 · 단지/동 이름</span>' +
-          '<input id="cfQ" type="search" placeholder="예: 2025타경838 · 인천 부평구 청천동 176 · 송내대우아파트" /></label>' +
+          '<input id="cfQ" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /></label>' +
         '<button class="cf-go" type="submit">⚖️ 전국 경매 조회</button>' +
       '</form>' +
       '<div class="cf-chips" id="cfChips">' +
@@ -197,12 +197,16 @@
     }
   }
 
-  var state = { page: 1, busy: false };
+  var state = { page: 1, busy: false, q: '' };
 
   function search(opts) {
     opts = opts || {};
     if (state.busy) return;
-    var q = $('#cfQ') ? $('#cfQ').value.trim() : '';
+    var qInp = $('#cfQ');
+    var typed = qInp ? qInp.value.trim() : '';
+    if (typed) state.q = typed;
+    var q = state.q || '';
+    if (qInp && qInp.value) qInp.value = '';   /* 2026-12-29 — 조회 후 입력칸 비움(검색어는 state.q에 유지) */
     var sido = $('#cfSido') ? $('#cfSido').value : '';
     var court = $('#cfCourt') ? $('#cfCourt').value : '';
     var st = $('#cfStatus');
@@ -245,6 +249,8 @@
     loadCodes();
     var form = $('#cfForm');
     if (form) form.onsubmit = function (e) { e.preventDefault(); search(); };
+    var qInp0 = $('#cfQ');
+    if (qInp0) qInp0.addEventListener('input', function () { if (!qInp0.value.trim()) state.q = ''; });
     Array.prototype.forEach.call(host.querySelectorAll('[data-cfq]'), function (b) {
       b.onclick = function () {
         var v = b.getAttribute('data-cfq');

@@ -404,7 +404,7 @@
       '<button type="button" class="x4-x" data-x4close="1">닫기 ✕</button></div>' +
       '<div class="x4-sheet-b">' +
       '<div class="x4-search">' +
-      '<input id="x4Addr" type="text" placeholder="예: 서울 강남구 대치동 316 / 대치동 은마아파트" autocomplete="off" aria-label="임장 주소">' +
+      '<input id="x4Addr" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="임장 주소">' +
       '<button type="button" class="x4-btn go" id="x4Go">🔎 현장 브리핑</button>' +
       '<button type="button" class="x4-btn voice" id="x4Mic">🎙️ 말로 찾기</button>' +
       '</div>' +
@@ -438,8 +438,6 @@
     mask.style.display = 'flex';
     try { DOC.body.classList.add('no-scroll'); } catch (e) {}
     if (addr) {
-      var input = DOC.getElementById('x4Addr');
-      if (input) input.value = addr;
       runField(addr, true);
     } else {
       setTimeout(function () { var i = DOC.getElementById('x4Addr'); if (i) try { i.focus(); } catch (e) {} }, 80);
@@ -557,7 +555,8 @@
     FIELD.addr = addr;
     FIELD.caseInfo = cq;
     try { global.localStorage.setItem('llano_x4_lastaddr', addr); } catch (e) {}
-    var input = DOC.getElementById('x4Addr'); if (input) input.value = addr;
+    /* 2026-12-29 — 조회를 시작하면 입력칸을 비웁니다(결과·지도 링크·체크리스트는 FIELD.addr 사용). */
+    var input = DOC.getElementById('x4Addr'); if (input) input.value = '';
     renderNav(cq ? cq.caseNo : addr, null);
     loading('「' + (cq ? (cq.court ? cq.court + ' ' : '') + cq.caseNo : addr) + '」 건축물대장·실거래·전월세를 조회하고 있습니다…');
     var h = DOC.getElementById('x4Hint');
@@ -1933,12 +1932,6 @@
       } catch (e) {}
     }
     global.addEventListener('hashchange', function () { setTimeout(mountAdmin, 300); });
-    // 관리자 화면에서 상태 변경 후 목록 갱신 편의
-    try {
-      var last = global.localStorage.getItem('llano_x4_lastaddr');
-      var inp = DOC.getElementById('x4Addr');
-      if (inp && last) inp.placeholder = '예: ' + last;
-    } catch (e) {}
   }
 
   global.LLANO_X4 = {
