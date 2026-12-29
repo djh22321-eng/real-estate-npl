@@ -1,7 +1,7 @@
 {
   "schema": "llano-core-freeze/v1",
   "title": "LLANO 전사 핵심 코어 동결 잠금",
-  "lockedAt": "2026-12-29",
+  "lockedAt": "2026-12-30",
   "doc": "ARCHITECTURE_FREEZE.md",
   "verify": "python3 scripts/verify_core.py",
   "intentionalChange": "ALLOW_CORE_CHANGE=1 python3 scripts/verify_core.py --update",
@@ -96,8 +96,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 301331,
-      "sha256": "b9124cceafbe5a77e51e00d0887f21fcbcc2c46292406532a8a2602acb8cbcfc"
+      "bytes": 303344,
+      "sha256": "3ebb8bad42025fabd7f3b5a8085dc1ccf5d0c4452c122e3375405641885e0547"
     },
     {
       "path": "index.html",
@@ -167,8 +167,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 1811313,
-      "sha256": "1a3a2b8cd00142035a0be38e1374ac0f3d7d969075d28b3b35c5303e1ea65187"
+      "bytes": 1811311,
+      "sha256": "a848c2c754a5df738d28dfb166876b82f2e45df0e64ffea7bb280636ea58f0e5"
     },
     {
       "path": "analyzer.html",
@@ -223,8 +223,8 @@
           "desc": "2026-12-19 시정 전 오표시 문구 — 되살아나면 안 됨"
         }
       ],
-      "bytes": 2086920,
-      "sha256": "6cd3c70917a207f1009b8436faa6951be01b4efc712e3e6dcd655defb56bd8eb"
+      "bytes": 2086918,
+      "sha256": "739cf7dcf46d2850d02ac2b8d177a366d2e730b78499268a0d3292cc111bc705"
     }
   ]
 }

@@ -1269,12 +1269,14 @@
     /* ① 실거래 */
     var tl = t.land || {}, ta = t.apt || {}, th = t.rh || {}, to = t.offi || {};
     var tradeTxt = '';
-    if (tl.ok && num(tl.count)) {
-      tradeTxt = '토지 ' + comma(num(tl.count)) + '건 · 중위 평당 ' + comma(Math.round(num(tl.perPyeong) / 10000)) + '만원';
+    var _ljv = isLand ? landJongStat({ landRep: { jibuk: p.jibuk || ol.jibuk || '', trades: tl } }) : null;
+    if (isLand && _ljv && num(_ljv.perPyeong)) {
+      /* 2026-12-30 : 토지 실거래가는 같은 지목 중위를 먼저 — 동 전체 전 지목 혼합은 참고로만 */
+      tradeTxt = '시·군·구 같은 지목(' + esc(_ljv.name) + ') ' + comma(num(_ljv.count)) + '건 · 중위 평당 ' + comma(Math.round(num(_ljv.perPyeong) / 10000)) + '만원';
+      if (tl.ok && num(tl.count) && num(tl.perPyeong)) tradeTxt += ' · 참고(전 지목 혼합 · 다른 지목 포함): 같은 동·리 ' + comma(num(tl.count)) + '건 중위 평당 ' + comma(Math.round(num(tl.perPyeong) / 10000)) + '만원';
+    } else if (tl.ok && num(tl.count)) {
+      tradeTxt = (isLand ? '참고(전 지목 혼합 · 다른 지목 포함): 같은 동·리 ' : '토지 ') + comma(num(tl.count)) + '건 · 중위 평당 ' + comma(Math.round(num(tl.perPyeong) / 10000)) + '만원';
       if (num(tl.perPyeongMin)) tradeTxt += ' (범위 ' + comma(Math.round(num(tl.perPyeongMin) / 10000)) + '~' + comma(Math.round(num(tl.perPyeongMax) / 10000)) + '만원 · 최근 ' + num(tl.months) + '개월)';
-    } else if (isLand && landJongStat({ landRep: { jibuk: p.jibuk || '', trades: t.land || {} } })) {
-      var _js2 = landJongStat({ landRep: { jibuk: p.jibuk || '', trades: t.land || {} } });
-      tradeTxt = '이 동·리 ' + num(tl.months) + '개월 토지 거래 없음 — 시·군·구 같은 지목(' + esc(_js2.name) + ') ' + comma(num(_js2.count)) + '건 중위 평당 ' + comma(Math.round(num(_js2.perPyeong) / 10000)) + '만원';
     } else if (num(tl.sigunguPerPyeong)) {
       tradeTxt = '이 동·리 ' + num(tl.months) + '개월 토지 거래 없음 — 시·군·구 전체 ' + comma(num(tl.sigunguCount)) + '건 중위 평당 ' + comma(Math.round(num(tl.sigunguPerPyeong) / 10000)) + '만원';
     } else if (isLand && tl.quota) {
@@ -1283,7 +1285,7 @@
       tradeTxt = '미확인 — ' + esc(String(tl.reason).slice(0, 80));
     }
     var resi = [ta, th, to].filter(function (x) { return x && x.ok && num(x.count); })[0];
-    if (resi) tradeTxt += (tradeTxt ? ' · ' : '') + esc(resi.label || '') + ' ' + comma(num(resi.count)) + '건 · 중위 ' + won(num(resi.median));
+    if (resi) tradeTxt += (tradeTxt ? ' · ' : '') + '참고(타 단지·타 평형 전체): ' + esc(resi.label || '') + ' ' + comma(num(resi.count)) + '건 · 중위 ' + won(num(resi.median));
     out.push(['실거래가', tradeTxt || '미확인 — 이 지번·동 최근 6개월 실거래 신고 없음']);
     /* ② 공시지가액 — 토지는 땅값 전체, 건물이 있는 땅은 ㎡당 단가만(대지 전체 금액은 건물값과
        비교할 수 없고, 은마처럼 큰 단지에서는 수조원대 숫자가 나와 화면을 망칩니다). */
@@ -2726,13 +2728,28 @@
       if (tl0.ok && num(tl0.perPyeong)) bits.push('참고: ' + c6Txt((c.geo && c.geo.dong) || '동') + ' 토지 실거래 ' + comma(num(tl0.count)) + '건 중위 평당 ' + perPyeongTxt(tl0.perPyeong));
     } else if (c.type === 'land') {
       var tl = t.land || {};
-      if (tl.ok && num(tl.perPyeong)) {
-        main = '평당 ' + perPyeongTxt(tl.perPyeong);
-        bits.push('토지 실거래 ' + comma(num(tl.count)) + '건 중위' + (num(tl.months) ? ' (' + num(tl.months) + '개월)' : ''));
-        if (num(tl.perPyeongMin) && num(tl.perPyeongMax)) bits.push('범위 ' + perPyeongTxt(tl.perPyeongMin) + '~' + perPyeongTxt(tl.perPyeongMax));
-      } else if (c.hasAI) {
+      var lj = landJongStat(c);
+      /* 2026-12-30 : 이 필지 시세 — 동 전체 '전 지목 혼합' 중위(tl.perPyeong)를 대표 가격으로 쓰지 않습니다.
+         ① 같은 지목으로 계산한 AI 추정가(c.hasAI) → ② 같은 지목 실거래(landJongStat) → ③ 미확인.
+         (여주 교동 30-3: AI 4,877만원·평당 27만원 vs 전 지목 혼합 평당 442만원 — 18배 충돌 수정) */
+      var ljSamePp = !!(lj && num(lj.perPyeong) && num(ap.perPyeong) && Math.abs(num(lj.perPyeong) - num(ap.perPyeong)) <= num(ap.perPyeong) * 0.05);
+      if (c.hasAI && num(c.total)) {
         main = won(c.total);
-        bits.push('LLANO AI 추정 감정가 (신뢰도 ' + esc(c.conf) + ')' + (num(ap.perPyeong) ? ' · 평당 ' + perPyeongTxt(ap.perPyeong) : ''));
+        bits.push('LLANO AI 추정 감정가 (신뢰도 ' + esc(c.conf) + ')' + (num(ap.perPyeong) ? ' · 평당 ' + perPyeongTxt(ap.perPyeong) : '') +
+          (ljSamePp ? ' (시·군·구 같은 지목 ' + esc(lj.name) + ' ' + comma(num(lj.count)) + '건 중위)' : ''));
+        if (lj && num(lj.perPyeong) && !ljSamePp) bits.push('시·군·구 같은 지목(' + esc(lj.name) + ') ' + comma(num(lj.count)) + '건 중위 평당 ' + perPyeongTxt(lj.perPyeong));
+      } else if (lj && num(lj.perPyeong)) {
+        main = '평당 ' + perPyeongTxt(lj.perPyeong);
+        bits.push('시·군·구 같은 지목(' + esc(lj.name) + ') 토지 실거래 ' + comma(num(lj.count)) + '건 중위');
+      } else if (tl.ok && num(tl.perPyeong)) {
+        main = '미확인';
+        bits.push('같은 지목 실거래 없음 — 지목·면적 확인 필요');
+      }
+      /* 동 전체 전 지목 혼합 통계는 절대 대표 가격으로 쓰지 않고 참고로만 구분 표기 */
+      if (tl.ok && num(tl.perPyeong)) {
+        bits.push('참고(전 지목 혼합 · 다른 지목 포함): ' + c6Txt((c.geo && c.geo.dong) || '동') + ' 토지 실거래 ' + comma(num(tl.count)) + '건 중위 평당 ' + perPyeongTxt(tl.perPyeong) +
+          (num(tl.perPyeongMin) && num(tl.perPyeongMax) ? ' · 범위 ' + perPyeongTxt(tl.perPyeongMin) + '~' + perPyeongTxt(tl.perPyeongMax) : '') +
+          (num(tl.months) ? ' · 최근 ' + num(tl.months) + '개월' : ''));
       }
     } else if (st && num(st.stat.median)) {
       main = won(num(st.stat.median));
@@ -2751,7 +2768,9 @@
       bits.push(ol.status === 'unavailable' ? '공시지가 미확인(브이월드 지연)' : '공시지가 미확인');
     }
     if (main === '미확인' && !(c.type === 'land' && auctionBldg)) {
-      bits.unshift(c.type === 'land' ? '토지 실거래 없음' : '유사 평형 실거래 없음');
+      if (c.type === 'land') {
+        if (!(t.land && t.land.ok && num(t.land.perPyeong))) bits.unshift('토지 실거래 없음');
+      } else bits.unshift('유사 평형 실거래 없음');
     }
     return { main: esc(main), sub: esc(bits.filter(Boolean).join(' · ')) };
   }

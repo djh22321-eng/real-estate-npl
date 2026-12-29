@@ -124,6 +124,16 @@
     return (p && p.classList && p.classList.contains('x4-lockshell')) ? p : null;
   }
 
+  /* 2026-12-30 : 이 호실 시세는 같은 평형(sameUnit) → 같은 지번(sameJibun) → 같은 동 유사 평형 ±30%(sameArea)만 인정.
+     동 전체 중위(다른 단지·다른 평형 포함 291건 · 9억 7,000만 등)는 이 호실 시세가 아니므로 숫자를 보여 주지 않습니다. */
+  function unitTradeStat(t) {
+    if (!t || !t.ok) return null;
+    if (t.sameUnit && t.sameUnit.count) return t.sameUnit;
+    if (t.sameJibun && t.sameJibun.count) return t.sameJibun;
+    if (t.sameArea && t.sameArea.count) return t.sameArea;
+    return null;
+  }
+
   function factChips(addr) {
     var k = String(addr || '').trim();
     if (FACT_CACHE[k]) return FACT_CACHE[k];
@@ -131,16 +141,18 @@
       var d = r && r.data;
       if (!d || !d.ok) return null;
       var b = d.bldg || {}, u = d.unit || {}, t = (d.trades && d.trades.apt) || {};
-      var tr = t.sameUnit || t.sameJibun || t;
+      var tr = unitTradeStat(t);
       var out = {
         addr: (d.resolved && (d.resolved.roadAddr || d.resolved.jibunAddr)) || k,
         jibun: (d.resolved && d.resolved.jibunAddr) || '',
         name: (u && u.unitBldNm) || b.name || '',
         area: (u && u.unitArea) ? u.unitArea + '㎡' : '',
         built: b.useAprDay ? date8(b.useAprDay).slice(0, 4) : '',
-        price: (t.ok && tr && tr.median) ? won(tr.median) : '',
-        perPy: (t.ok && tr && tr.perPyeong) ? won(tr.perPyeong) : '',
-        count: (t.ok && tr) ? tr.count : 0
+        price: (tr && tr.median) ? won(tr.median) : '',
+        perPy: (tr && tr.perPyeong) ? won(tr.perPyeong) : '',
+        count: tr ? tr.count : 0,
+        priceLabel: tr ? (tr === t.sameArea ? '최근 매매 중위(유사 평형 ±30%)' : '최근 매매 중위') : '',
+        noNear: !tr && !!(t.ok && Number(t.count))
       };
       FACT_CACHE[k] = out;
       return out;
@@ -170,8 +182,9 @@
       chips.push(['주소', f.jibun || f.addr]);
       if (f.area) chips.push(['전용면적', f.area]);
       if (f.built) chips.push(['준공', f.built + '년']);
-      if (f.price) chips.push(['최근 매매 중위', f.price + (f.count ? ' · ' + f.count + '건' : '')]);
+      if (f.price) chips.push([f.priceLabel || '최근 매매 중위', f.price + (f.count ? ' · ' + f.count + '건' : '')]);
       if (f.perPy) chips.push(['평당', f.perPy]);
+      if (!f.price && f.noNear) chips.push(['시세', '이 호실 유사 평형 실거래 없음']);
       body.innerHTML = chips.map(function (c) {
         return '<span class="x4-fact"><i>' + esc(c[0]) + '</i><b>' + esc(c[1]) + '</b></span>';
       }).join('');
@@ -680,7 +693,7 @@
   function renderBrief(lk, rt, addr) {
     var out = DOC.getElementById('x4Out'); if (!out) return;
     var g = lk.geo || {}, b = lk.bldg || {}, u = lk.unit || {}, t = (lk.trades && lk.trades.apt) || {};
-    var sj = t.sameJibun || null, su = t.sameUnit || null;
+    var sj = t.sameJibun || null, su = t.sameUnit || null, sa = unitTradeStat(t);
     var res = lk.resolved || (lk.geo && lk.geo.resolved) || {};
     var addrRoad = res.roadAddr || (g.roadNm ? (g.roadNm + ' ' + (g.roadNmBonbun || '')) : '');
     var addrJibun = res.jibunAddr || ((g.sigungu && g.sigungu.name ? g.sigungu.name + ' ' : '') + (g.dong || '') + ' ' + (g.bun ? String(parseInt(g.bun, 10)) : '') + (g.ji && g.ji !== '0000' ? '-' + parseInt(g.ji, 10) : ''));
@@ -729,24 +742,23 @@
       '</div>';
 
     if (isLand) {
-      /* ② 토지 시세 — 같은 동·리 실거래 (최근 최대 24개월) */
+      /* ② 토지 시세 — 같은 지번 → 시·군·구 같은 지목(landJongStat) → (표본 없을 때만) 같은 동·리 참고.
+         2026-12-30 : 동 전체 전 지목 혼합 평당(442만원/평)을 이 필지 시세로 쓰지 않습니다(AI 추정가와 18배 충돌). */
       var lt = (lk.trades && lk.trades.land) || {};
       var lsj = lt.sameJibun && lt.sameJibun.count ? lt.sameJibun : null;
-      var lpp = lsj ? lsj.perPyeong : lt.perPyeong;
-      var lcnt = lsj ? lsj.count : lt.count;
-      /* 동·리 거래가 없으면 시·군·구 같은 지목 통계를 현장에서 바로 보이게 씁니다. */
+      var ljib = String(LR.jibuk || (lk.parcel && lk.parcel.jibuk) || '').trim();
       var jongL = null;
-      (function () {
-        if (lpp) return;
-        var jk = String(LR.jibuk || '').trim();
-        var arr = (lt.sigunguByJong || []);
-        for (var i = 0; i < arr.length; i++) { if (jk && arr[i] && arr[i].name === jk && num(arr[i].perPyeong)) { jongL = arr[i]; break; } }
-      })();
-      if (!lpp && jongL) { lpp = jongL.perPyeong; lcnt = jongL.count; }
+      if (!lsj && ljib) {
+        var arrJ = (lt.sigunguByJong || []);
+        for (var i = 0; i < arrJ.length; i++) { if (arrJ[i] && arrJ[i].name === ljib && Number(arrJ[i].perPyeong) > 0) { jongL = arrJ[i]; break; } }
+      }
+      var lsame = lsj ? { s: lsj, label: '같은 지번' } : (jongL ? { s: jongL, label: '시·군·구 같은 지목(' + ljib + ')' } : null);
+      var lpp = lsame ? (Number(lsame.s.perPyeong) || 0) : (Number(lt.perPyeong) || 0);
+      var lcnt = lsame ? (lsame.s.count || 0) : (lt.count || 0);
       html += '<div class="x4-card"><h5>🌾 토지 실거래 <span class="x4-live">국토부 토지</span></h5>' +
-        (num(lpp)
+        (lpp > 0
           ? '<div class="big">평당 ' + won(lpp) + '</div>' +
-            '<div class="sub">' + (lsj ? '같은 지번' : (lt.ok ? '같은 동·리' : '시·군·구 같은 지목(' + esc(LR.jibuk || '') + ')')) + ' 중위 · ' + (lcnt || 0) + '건' + ((lt.ok && num(lt.perPyeongMin)) ? ' · ' + won(lt.perPyeongMin) + '~' + won(lt.perPyeongMax) : '') + (num(lt.months) ? ' · 최근 ' + num(lt.months) + '개월' : '') + '</div>'
+            '<div class="sub">' + (lsame ? esc(lsame.label) : '참고(전 지목 혼합 · 다른 지목 포함): 같은 동·리') + ' 중위 · ' + lcnt + '건' + ((!lsame && Number(lt.perPyeongMin)) ? ' · ' + won(lt.perPyeongMin) + '~' + won(lt.perPyeongMax) : '') + (Number(lt.months) ? ' · 최근 ' + num(lt.months) + '개월' : '') + '</div>'
           : '<div class="x4-empty">' + (lt.quota
             ? '국토부 토지 실거래 <b>일일 조회 한도 초과</b> — 오늘은 더 받을 수 없습니다(내일 자동 복구).<br>아래 공시지가·감정가 사례로 판단하세요.'
             : esc(lt.reason || '최근 토지 실거래 신고가 없습니다.')) + '</div>') +
@@ -767,7 +779,7 @@
         '</div>';
     } else {
     // ② 매매 실거래
-    var head = su ? { label: '같은 평형', s: su } : (sj ? { label: '같은 지번', s: sj } : { label: '동 전체', s: t });
+    var head = su ? { label: '같은 평형', s: su } : (sj ? { label: '같은 지번', s: sj } : (sa ? { label: '같은 동 유사 평형(전용 ±30%)', s: sa } : { label: '동 전체(다른 단지·평형 포함)', s: t }));
     var s = head.s || {};
     html += '<div class="x4-card"><h5>💰 매매 실거래 <span class="x4-live">국토부</span></h5>' +
       (t.ok && (s.median || s.count)
@@ -849,14 +861,20 @@
       if (num(LR.area)) lp.push('면적 ' + num(LR.area) + '제곱미터, ' + (Math.round(num(LR.area) / 3.305785 * 10) / 10) + '평.');
       if (LR.useZone) lp.push('용도지역 ' + LR.useZone + '.');
       if (num(LR.pricePerM2)) lp.push('개별공시지가 제곱미터당 ' + num(LR.pricePerM2) + '원' + (num(LR.officialValue) ? ', 공시지가액 ' + won(LR.officialValue) : '') + '.');
-      if (lt.ok && num(lt.perPyeong)) lp.push('같은 동리 토지 실거래 중위 평당 ' + won(lt.perPyeong) + ', ' + (lt.count || 0) + '건.');
+      var ljS = null;
+      if (LR.jibuk) {
+        var _ja = (lt.sigunguByJong || []);
+        for (var _ji = 0; _ji < _ja.length; _ji++) { if (_ja[_ji] && _ja[_ji].name === LR.jibuk && Number(_ja[_ji].perPyeong) > 0) { ljS = _ja[_ji]; break; } }
+      }
+      if (ljS) lp.push('시군구 같은 지목 ' + LR.jibuk + ' 토지 실거래 중위 평당 ' + won(ljS.perPyeong) + ', ' + (ljS.count || 0) + '건.');
+      if (lt.ok && Number(lt.perPyeong) > 0) lp.push((ljS ? '참고로 같은 동리 전체 전 지목 혼합 중위 평당 ' : '같은 동리 토지 실거래 중위 평당 ') + won(lt.perPyeong) + ', ' + (lt.count || 0) + '건.');
       else if (lt.quota) lp.push('토지 실거래는 국토부 일일 조회 한도를 넘어 오늘 받지 못했습니다.');
       var apL = LR.appraisal || {};
       if (apL.ok && num(apL.total)) lp.push('LLANO 토지 추정가 ' + won(apL.total) + '.');
       lp.push('현장에서 도로 접면과 맹지 여부, 지적 경계를 확인하세요.');
       return lp.join(' ');
     }
-    var s = t.sameUnit || t.sameJibun || t;
+    var s = unitTradeStat(t) || {};
     var parts = [];
     parts.push('현장 브리핑입니다.');
     var un = (lk.unit && lk.unit.ok && lk.unit.unitBldNm) ? lk.unit.unitBldNm + ' ' + (lk.unit.dongNm || '') + ' ' + (lk.unit.hoNm || '') : '';
@@ -865,7 +883,7 @@
     if (b.hhldCnt) parts.push(num(b.hhldCnt) + '세대.');
     if (b.mainPurps) parts.push('용도는 ' + b.mainPurps + '.');
     if (b.totArea) parts.push('연면적 ' + num(b.totArea) + '제곱미터.');
-    if (t.ok && s && s.median) parts.push('최근 매매 실거래 중위 ' + won(s.median) + ', ' + s.count + '건.');
+    if (t.ok && s && s.median) parts.push((s === t.sameArea ? '같은 동 유사 평형(전용 ±30%) 매매 실거래 중위 ' : '최근 매매 실거래 중위 ') + won(s.median) + ', ' + s.count + '건.');
     if (s && s.perPyeong) parts.push('평당 ' + won(s.perPyeong) + '.');
     if (rt && rt.ok) {
       var rj = rt.sameJibun || {};
