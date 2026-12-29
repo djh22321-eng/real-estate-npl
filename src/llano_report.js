@@ -2646,6 +2646,13 @@
   function c6AreaTxt(c) {
     var d = c.d || {}, b = c.b || {}, L = c.landRep || {}, ol = c.ol || {}, p = (c.j && c.j.parcel) || {};
     var av = num(c.areaValue);
+    /* 경매 물건 — 경매 공고의 건물·토지 면적을 먼저 (평균 거래면적 같은 추정 면적보다 정확) */
+    if (c.auction && (num(d.bldArea) || num(d.landArea))) {
+      var aab = [];
+      if (num(d.bldArea)) aab.push('건물 ' + m2(d.bldArea) + (pyung(d.bldArea) ? ' (' + pyung(d.bldArea) + ')' : ''));
+      if (num(d.landArea)) aab.push('토지 ' + m2(d.landArea));
+      return aab.join(' · ');
+    }
     if (c.type === 'land') {
       /* 경매 건물인데 건축물대장 지연으로 '토지'로 잡힌 경우 — 경매 공고의 건물·토지 면적을 함께 */
       if (c.auction && num(d.bldArea)) {
@@ -2730,8 +2737,6 @@
     }
     if (main === '미확인' && !(c.type === 'land' && auctionBldg)) {
       bits.unshift(c.type === 'land' ? '토지 실거래 없음' : '유사 평형 실거래 없음');
-    } else if (c.hasAI && main !== won(c.total)) {
-      bits.push('LLANO AI 추정 ' + won(c.total));
     }
     return { main: esc(main), sub: esc(bits.filter(Boolean).join(' · ')) };
   }
