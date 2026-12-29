@@ -20487,6 +20487,10 @@ img,video,iframe,canvas{max-width:100%}
   white-space: nowrap;
 }
 .ah-t td { border: 1px solid #DDE4E8; padding: 6px 9px; color: #0F1B26; font-weight: 600; }
+/* 2026-12-29 : .ah-cols 두 칸(526px) 안에서 긴 값(근거·참고 줄)이 칸을 밀고 나가 잘리던 표 — 고정 레이아웃 + 머리글 줄바꿈 */
+.ah-t.ah-fixcol { table-layout: fixed; width: 100%; }
+.ah-t.ah-fixcol th { white-space: normal; word-break: keep-all; }
+.ah-t.ah-fixcol td { word-break: keep-all; overflow-wrap: anywhere; }
 .ah-t td b { font-weight: 900; }
 .ah-trades th, .ah-trades td { white-space: nowrap; }
 .ah-trades .r { text-align: right; }
@@ -21367,8 +21371,8 @@ img,video,iframe,canvas{max-width:100%}
       '<div class="ah-card">' +
       '<div class="ah-card-h"><b>🏢 국가 공부 실측</b><span class="ah-chip">건축물대장</span><span class="ah-chip">국토부 실거래</span><span class="ah-chip">온비드</span><span class="ah-at">' + esc(m.at) + ' 조회</span></div>' +
       (m.bldgDelayed ? '<div class="ah-note" style="font-weight:800;color:#B45309">⚠️ 건축물대장 응답 지연 — 용도 확인 필요. 건물명·전유면적은 잠시 뒤 다시 조회해 주세요.</div>' : '') +
-      '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(basic) + '</tbody></table>' +
-      '<table class="ah-t"><tbody>' + rowsHtml(priceRows) + '</tbody></table></div>' +
+      '<div class="ah-cols"><table class="ah-t ah-fixcol"><tbody>' + rowsHtml(basic) + '</tbody></table>' +
+      '<table class="ah-t ah-fixcol"><tbody>' + rowsHtml(priceRows) + '</tbody></table></div>' +
       landBlocks +
       auctionCardHtml(m) +
       trades + landNrg + onbid + risk +
