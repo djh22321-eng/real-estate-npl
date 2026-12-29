@@ -2647,12 +2647,18 @@
     var d = c.d || {}, b = c.b || {}, L = c.landRep || {}, ol = c.ol || {}, p = (c.j && c.j.parcel) || {};
     var av = num(c.areaValue);
     if (c.type === 'land') {
+      /* 경매 건물인데 건축물대장 지연으로 '토지'로 잡힌 경우 — 경매 공고의 건물·토지 면적을 함께 */
+      if (c.auction && num(d.bldArea)) {
+        var ab = ['건물 ' + m2(d.bldArea) + (pyung(d.bldArea) ? ' (' + pyung(d.bldArea) + ')' : '')];
+        if (num(d.landArea)) ab.push('토지 ' + m2(d.landArea));
+        return ab.join(' · ');
+      }
       var la = av || num(L.area || p.area || ol.area) || num(d.landArea);
       return la ? ('토지 ' + m2(la) + (pyung(la) ? ' (' + pyung(la) + ')' : '')) : '면적 미확인';
     }
     if (av) {
       var lb = String(c.areaLabel || '');
-      var pre = /연면적/.test(lb) ? '연면적 ' : (/전용/.test(lb) ? '전용 ' : '');
+      var pre = /연면적/.test(lb) ? '연면적 ' : (/전유/.test(lb) ? '전유 ' : (/전용/.test(lb) ? '전용 ' : ''));
       return pre + m2(av) + (pyung(av) ? ' (' + pyung(av) + ')' : '');
     }
     var out = [];
@@ -2686,10 +2692,17 @@
   }
 
   function rp6Row2(c) {
-    var t = c.t || {}, ol = c.ol || {}, L = c.landRep || {}, ap = c.ap || {};
+    var t = c.t || {}, ol = c.ol || {}, L = c.landRep || {}, ap = c.ap || {}, d = c.d || {};
     var main = '미확인', bits = [];
     var st = mainStat(c);
-    if (c.type === 'land') {
+    var _use = String(d.use || '').trim();
+    var auctionBldg = !!(c.auction && _use && !/^(토지|대지|임야|전|답|과수원|목장|잡종지|대|창고|공장|주차장)/.test(_use));
+    if (c.type === 'land' && auctionBldg) {
+      /* 건축물대장 응답 지연으로 '토지'로 잡힌 경매 건물 — 같은 동 토지 통계를 이 호실 시세로 쓰지 않고 참고로만 */
+      var tl0 = t.land || {};
+      bits.push('건축물대장 응답 지연 — 이 호실 평형 실거래를 확인하지 못했습니다');
+      if (tl0.ok && num(tl0.perPyeong)) bits.push('참고: ' + c6Txt((c.geo && c.geo.dong) || '동') + ' 토지 실거래 ' + comma(num(tl0.count)) + '건 중위 평당 ' + perPyeongTxt(tl0.perPyeong));
+    } else if (c.type === 'land') {
       var tl = t.land || {};
       if (tl.ok && num(tl.perPyeong)) {
         main = '평당 ' + perPyeongTxt(tl.perPyeong);
@@ -2715,7 +2728,7 @@
     } else {
       bits.push(ol.status === 'unavailable' ? '공시지가 미확인(브이월드 지연)' : '공시지가 미확인');
     }
-    if (main === '미확인') {
+    if (main === '미확인' && !(c.type === 'land' && auctionBldg)) {
       bits.unshift(c.type === 'land' ? '토지 실거래 없음' : '유사 평형 실거래 없음');
     } else if (c.hasAI && main !== won(c.total)) {
       bits.push('LLANO AI 추정 ' + won(c.total));
