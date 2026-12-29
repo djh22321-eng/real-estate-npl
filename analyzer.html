@@ -19082,14 +19082,14 @@ body{font-weight:500!important;color:#1E2923}
     }
     return !!(addr && PASS.addr && sameAddr(addr, PASS.addr) && Date.now() < PASS.graceUntil);
   }
-  /* VIP 쿠폰(라노 무료 이용권)도 1건 이용권과 똑같이 이 1건을 엽니다. */
+  /* VIP 쿠폰(라노 이용권)도 1건 이용권과 똑같이 이 1건을 엽니다. */
   function couponAllows(addr) {
     try { return !!(global.LLANO_COUPON && global.LLANO_COUPON.allows && global.LLANO_COUPON.allows(addr)); }
     catch (e) { return false; }
   }
   function passAllows(addr) { return passAllowsRaw(addr) || couponAllows(addr); }
   function consumePass(addr) {
-    /* 무료 쿠폰이 있으면 쿠폰을 먼저 씁니다 — 유료 1건 이용권은 다른 물건에 남겨 둡니다. */
+    /* 쿠폰이 있으면 쿠폰을 먼저 씁니다 — 유료 1건 이용권은 다른 물건에 남겨 둡니다. */
     if (couponAllows(addr)) {
       try { global.LLANO_COUPON.consume(addr); } catch (e0) { /* 무시 */ }
       return;
