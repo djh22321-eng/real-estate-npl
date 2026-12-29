@@ -6965,7 +6965,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
         <span class="bpsub">라노 3사 · llano-api 허브 · 외부 데이터가 어디로 이어지고, 어디가 지금 막혔는지 한눈에</span>
       </div>
       <div class="bpacts">
-        <span class="bplive" id="bpLive"><i></i>24시간 자동 감시 가동 중 · 15분 간격</span>
+        <span class="bplive" id="bpLive"><i></i>24시간 자동 감시 가동 중 · 6시간 간격</span>
         <button class="btn em" type="button" data-bp="check">⚡ 실시간 점검</button>
         <button class="btn" type="button" data-bp="motion" id="bpMotion" aria-pressed="true">⏸ 흐름 멈춤</button>
       </div>
@@ -20686,16 +20686,16 @@ var BP = (function(){
 
     { id:'api', g:'hub', icon:'⚙️', title:'llano-api', sub:'Cloudflare Worker · 중앙 허브',
       kind:'중앙 허브 · 3사 모든 요청',
-      files:['work/llano-api/worker.js (6,444줄)','KV llano-leads (접수·회원·쿠폰)','비밀키: DATA_GO_KR · VWORLD · MADANGS · OPENAI · PII'],
+      files:['work/llano-api/worker.js (34,754줄)','KV llano-leads (접수·회원·쿠폰)','비밀키: DATA_GO_KR · VWORLD · MADANGS · OPENAI · PII'],
       eps:['/health','/lookup','/trades · /bldg · /geo','/onbid','/saju/*','/shop/*','/ai/realtime-session'],
       link:{ href:'https://llano-api.djh22321.workers.dev/health', label:'헬스체크 열기' },
       cause:'세 사이트가 모두 이 Worker 하나를 지나갑니다. 여기서 5xx가 나면 3사가 동시에 멈춥니다.' },
-    { id:'watch', g:'hub', icon:'🚨', title:'24시 감시봇', sub:'15분 간격 · 자동 오류 감시',
+    { id:'watch', g:'hub', icon:'🚨', title:'24시 감시봇', sub:'6시간 간격 · 자동 오류 감시',
       kind:'자동 감시 · 관제실 밖에서 도는 봇',
       files:['scheduled-actions/🚨-3사-사이트-24시-자동-오류-감시/action.md','check.sh (health.json 검사)','state/health.json (마지막 결과)'],
       eps:['3사 + llano-api 응답 검사','이상 시 즉시 보고 → 자동 복구 착수'],
       link:{ href:'https://llano.co.kr/ceo/', label:'관제실로' },
-      cause:'15분마다 라노·명운사주·라노마켓·llano-api를 확인합니다. 봇의 내부 로그는 이 화면에서 읽지 않고, 아래 상태는 등록·가동 확인입니다.' },
+      cause:'6시간마다 라노·명운사주·라노마켓·llano-api를 확인합니다. 봇의 내부 로그는 이 화면에서 읽지 않고, 아래 상태는 등록·가동 확인입니다.' },
 
     { id:'molit', g:'ext', icon:'🏢', title:'국토부 실거래·건축물', sub:'아파트·연립·오피스텔·상업',
       kind:'외부 데이터 · 공공데이터포털',
@@ -20737,7 +20737,7 @@ var BP = (function(){
     { id:'e2', from:'saju', to:'api', label:'/saju/*' },
     { id:'e3', from:'market', to:'api', label:'/shop/*' },
     { id:'e4', from:'ceo', to:'api', label:'/admin · /ceo' },
-    { id:'e5', from:'api', to:'watch', label:'감시 15분' },
+    { id:'e5', from:'api', to:'watch', label:'감시 6시간' },
     { id:'e6', from:'api', to:'molit', label:'실거래·건축물대장' },
     { id:'e7', from:'api', to:'vworld', label:'토지·공시지가' },
     { id:'e8', from:'api', to:'onbid', label:'공매·경매' },
@@ -20780,8 +20780,8 @@ var BP = (function(){
       body:'라노·명운사주·라노마켓·통합 네 섹터로 나누고, 섹터마다 사업 정보 총정리 A4 PDF를 맨 앞에 두었습니다. 명리 빅데이터 v1.0·벤치마킹·마스터가이드는 PIN 잠금으로만 열립니다. 옛 PIN 2026과 주소창 ?pin= 우회를 막았습니다.', st:'완료', stc:'done' },
     { at:'12-10 22:40', who:'자연', cls:'', title:'관제실 시스템 설계도 + 라이트 배색', inc:'관제실 자료함 PDF 미리보기 중복',
       body:'순백·바다색으로 관제실 전체를 밝히고, 4사 → llano-api → 외부 데이터가 흐르는 모션 설계도 탭을 추가.', st:'완료', stc:'done' },
-    { at:'12-10 21:38', who:'감시봇', cls:'bot', title:'24시 자동 오류 감시 가동 (15분)', inc:'온비드 회차 중복 표시',
-      body:'라노·명운사주·라노마켓·llano-api를 15분마다 확인하고, 이상이면 즉시 보고하고 자동 복구를 시작.', st:'가동 중', stc:'live' },
+    { at:'12-10 21:38', who:'감시봇', cls:'bot', title:'24시 자동 오류 감시 가동 (6시간)', inc:'온비드 회차 중복 표시',
+      body:'라노·명운사주·라노마켓·llano-api를 6시간마다 확인하고, 이상이면 즉시 보고하고 자동 복구를 시작.', st:'가동 중', stc:'live' },
     { at:'12-10 20:41', who:'자연', cls:'', title:'관제실 자료함 18건 암호화',
       body:'PDF·이미지를 AES-256-GCM 암호문(.bin)으로 ceo-vault에 두고 PIN 인증 때만 브라우저에서 복호화.', st:'완료', stc:'done' },
     { at:'12-10 18:40', who:'자연', cls:'', title:'라노 저녁 추천 3건 · SW v12', inc:'라노 토지 실거래 한도 · 상업용 오판',
@@ -21004,7 +21004,7 @@ var BP = (function(){
         (n.g === 'hub' ? '<span class="bp-hubring" aria-hidden="true"></span>' : '') +
         '<span class="bp-ic" aria-hidden="true">' + n.icon + '</span>' +
         '<span class="bp-tx"><b>' + n.title + '</b><i>' + n.sub + '</i>' +
-        (n.id === 'api' ? '<span class="bp-sub2">+ 24시간 감시봇 (15분)</span>' : '') +
+        (n.id === 'api' ? '<span class="bp-sub2">+ 24시간 감시봇 (6시간)</span>' : '') +
         '<span class="bp-cnt"></span></span>' +
         '<span class="bp-dot" aria-hidden="true"></span></button>';
     });
@@ -21123,7 +21123,7 @@ var BP = (function(){
       live.style.color = badN ? '#B91C1C' : '#046C4E';
       live.innerHTML = badN
         ? '<i></i>감시 가동 중 · 막힌 구간 ' + badN + '개'
-        : '<i></i>24시간 자동 감시 가동 중 · 15분 간격';
+        : '<i></i>24시간 자동 감시 가동 중 · 6시간 간격';
     }
   }
 
@@ -21141,7 +21141,7 @@ var BP = (function(){
       case 'saju': return '페이지 응답 ' + (P.saju ? P.saju.ms + 'ms' : '–') + ' · llano-api ' + (H.ok ? '정상' : '확인 필요');
       case 'market': return '페이지 응답 ' + (P.market ? P.market.ms + 'ms' : '–') + ' · 상품 ' + (SH.ok ? cnt(SH.count) + '종 응답' : '응답 실패');
       case 'ceo': return '페이지 응답 ' + (P.ceo ? P.ceo.ms + 'ms' : '–') + ' · 이 화면이 실시간으로 읽는 중';
-      case 'watch': return '15분 간격 등록 확인 · 마지막 결과는 <code>state/health.json</code> (이 화면에서는 내부 로그를 읽지 않습니다)';
+      case 'watch': return '6시간 간격 등록 확인 · 마지막 결과는 <code>state/health.json</code> (이 화면에서는 내부 로그를 읽지 않습니다)';
       case 'molit': return '건축물대장 ' + (L1.bldg && L1.bldg.ok ? ('ok · 동 ' + cnt((L1.bldg.names||[]).length) + '개') : '실패') +
         ' · 실거래 ' + tradesLine(L1) + (L2.bldg && L2.bldg.ok ? '' : ' · 태안: ' + ((L2.bldg && L2.bldg.reason) || '없음'));
       case 'vworld': return L1.parcel && L1.parcel.ok ? '토지특성 응답 정상' : 'parcel.ok=false — ' + ((L1.parcel && L1.parcel.reason) || '응답 없음') +
@@ -21191,7 +21191,7 @@ var BP = (function(){
       eps = [(e.from === 'api' ? '' : '') + e.label];
       link = { href: (b.id === 'vworld' ? 'https://www.eum.go.kr' : (a.link && a.link.href) || 'https://llano-api.djh22321.workers.dev/health'), label:'관련 화면 열기' };
       cause = e.id === 'e7' ? '브이월드 520 → 토지·공시지가가 비고 AI 감정가 신뢰도가 떨어집니다. 재확인 예약으로 추적 중.'
-            : e.id === 'e5' ? '감시봇이 15분마다 이 허브의 응답을 확인합니다.' : '이 구간은 ' + a.title + '와 ' + b.title + ' 사이의 요청 경로입니다.';
+            : e.id === 'e5' ? '감시봇이 6시간마다 이 허브의 응답을 확인합니다.' : '이 구간은 ' + a.title + '와 ' + b.title + ' 사이의 요청 경로입니다.';
       stv = edgeStatus(s, e);
     }
     var set = function(id, v){ var el = $(id); if (el) el.innerHTML = v; };
@@ -21216,7 +21216,7 @@ var BP = (function(){
       if (!list.length){
         hb.hidden = false;
         hb.innerHTML = '<div class="hh"><b>오류 · 복구 이력</b><em>아직 기록된 오류가 없습니다</em><span class="n">0건</span></div>' +
-          '<div class="hi"><p>이 구간은 지금까지 장애 기록이 없습니다. 24시간 감시봇이 15분마다 같은 항목을 확인합니다.</p></div>';
+          '<div class="hi"><p>이 구간은 지금까지 장애 기록이 없습니다. 24시간 감시봇이 6시간마다 같은 항목을 확인합니다.</p></div>';
       } else {
         var doneN = list.filter(function(x){ return x.st === 'done'; }).length;
         hb.hidden = false;
