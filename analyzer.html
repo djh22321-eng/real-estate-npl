@@ -2501,6 +2501,18 @@ body{color:#141c19}
   .topbar.tb2 .tb-live{width:auto!important;order:0!important;margin-left:0!important}
 }
 @media print{.ah-pdfbar,.cl-voice-wrap,.la-global-strip{display:none!important}}
+/* 2026-12-29 핵심 6줄 통일 — 맨 위 사진·지적도 + 핵심 6줄 카드, 세부는 접기 */
+.rp6-shell{margin-top:2px!important}
+.ah-more{margin:12px 0 0;border:1.5px solid #CBD5E1;border-radius:14px;background:#FFFFFF}
+.ah-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:14px 18px;font-size:16px;font-weight:900;color:#0F172A;letter-spacing:-.01em;line-height:1.4}
+.ah-more>summary::-webkit-details-marker{display:none}
+.ah-more>summary::marker{content:""}
+.ah-more>summary .rp6-ar{display:inline-block;transition:transform .15s;font-size:14px;color:#0F5132;line-height:1}
+.ah-more[open]>summary .rp6-ar{transform:rotate(180deg)}
+.ah-more>.ah-more-in{padding:0 10px 10px}
+.ah-more>.ah-more-in>.ah-card:first-child,.ah-more>.ah-more-in>.rp-doc:first-child{margin-top:0}
+@media(max-width:640px){.ah-more>summary{font-size:15px;padding:13px 14px}}
+@media print{.ah-more{border:0}.ah-more>summary{display:none!important}}
 /* 2026-12-29 — 왼쪽 사이드바 LLANO Pro(중개사 전용) 바로가기 1곳 */
 .llano-jump a.lj-pro{color:#ECFDF5;background:rgba(52,211,153,.16);box-shadow:inset 0 0 0 1px rgba(52,211,153,.45)}
 .llano-jump a.lj-pro:hover{background:rgba(52,211,153,.28);color:#fff}
@@ -17298,7 +17310,15 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
       ${auctionBox(j)}
       ${ob ? `<div style="margin-top:8px;font-size:12.5px">🏛️ <b>온비드 공매</b> — ${esc(ob.name || '')} · 감정 ${moneyShort(ob.appraisal)}${ob.round ? ' · ' + ob.round + '회차' : ''}${typeof ob.fails === 'number' ? ' · ' + ob.fails + '회 유찰' : ''}</div>` : ''}
       <div class="tiny muted" style="margin-top:8px">※ 건축물대장은 국가 공부이므로 정확하지만, 시세·채권·임차인은 등기부·매각물건명세서·현황조사서로 따로 확인해야 합니다.</div>
-    </div>` + ((window.LLANO_RPT && j && j.ok === true) ? window.LLANO_RPT.html(j) : '');
+    </div>` + (function () {
+      /* 2026-12-29 핵심 6줄 통일 — 정회원은 위쪽 공용 카드(ah-facts)에 핵심 6줄이 한 번만 나오므로 여기서는 접힌 세부만.
+         비회원은 공용 조회가 막혀 있으니 이 자리에서 핵심 6줄 리포트를 그대로 보여 줍니다. */
+      if (!(window.LLANO_RPT && j && j.ok === true)) return '';
+      var _ahOn = false;
+      try { _ahOn = !!(window.LLANO_AUTH && window.LLANO_AUTH.isAuthorized && window.LLANO_AUTH.isAuthorized()); } catch (e0) { _ahOn = false; }
+      if (_ahOn) return '<details class="ah-more ah-more-sub"><summary><span>세부 내역·계산 표 펼치기</span><span class="rp6-ar" aria-hidden="true">▾</span></summary><div class="ah-more-in">' + window.LLANO_RPT.html(j, { noCore6: true }) + '</div></details>';
+      return window.LLANO_RPT.html(j);
+    })();
   }
   function lookupPublicData(q, pre, caseNoWanted) {
     const box = $('#rights-addr-result');
@@ -17373,7 +17393,7 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
     try {
       const sp = new URLSearchParams(location.search || '');
       const hash = String(location.hash || '').replace(/^#/, '');
-      const wantRights = (sp.get('view') === 'rights' || hash === 'rights' || !!sp.get('addr'))
+      const wantRights = (sp.get('view') === 'rights' || hash === 'rights' || !!sp.get('addr') || (!!sp.get('case') && !sp.get('view')))
         && sp.get('view') !== 'auction' && sp.get('view') !== 'npl';
       // 메인·법원경매 목록의 [📊 경매·배당]으로 들어온 경우 — 그 화면을 열고 조회를 이어 갑니다.
       window.__LLANO_CASE = String(sp.get('case') || '');
@@ -21089,7 +21109,7 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
       if (global.LLANO_RPT && m && m.data && m.data.ok === true) {
         global.__LLANO_LAST_LOOKUP = m.data;
         // 경매·NPL 물건으로 열렸으면 사건번호·최저가·말소기준·수익률까지 같은 양식에 담습니다.
-        var rptOpt = {};
+        var rptOpt = { noCore6: true };   /* 2026-12-29 : 맨 위 '핵심 6줄'은 factsHtml 에서 한 번만 — 여기는 접히는 세부만 */
         if (m.auctionDetail && m.auctionDetail.caseNo) rptOpt.kind = 'auction';
         rptHtml = global.LLANO_RPT.html(m.data, rptOpt);
       }
@@ -21099,6 +21119,11 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
       if (facts) facts.innerHTML = factsHtml(m, v.id);
       var rep = document.getElementById('ah-report-' + v.id);
       if (rep) rep.innerHTML = rptHtml + reportHtml(m, v.id);
+      /* 2026-12-29 : 세부 토글은 하나만 — ah-report 의 리포트·1장 요약을 같은 details 안으로 옮겨 붙입니다. */
+      if (facts && rep && rep.firstChild) {
+        var moreIn = facts.querySelector('details.ah-more > .ah-more-in');
+        if (moreIn) { while (rep.firstChild) moreIn.appendChild(rep.firstChild); }
+      }
       var inp = document.getElementById('ah-input-' + v.id);
       if (inp && !inp.value) inp.value = m.q;
     });
@@ -21366,8 +21391,19 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
     var risk = '<div class="ah-risk ' + m.risk.level + '"><b>' + (m.risk.level === 'ok' ? '✅ 리스크 양호' : m.risk.level === 'warn' ? '⚠️ 확인 필요' : '⛔ 주의') + '</b>' +
       m.risk.ok.concat(m.risk.warn, m.risk.bad).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
 
-    return '<div class="ah-pdfbar"><span class="ah-pdfnote">A4 인쇄창이 열립니다 · 서버에 저장되지 않음</span>' +
-      '<button type="button" class="ah-print ah-pdfbtn" data-gate="A4 1장 요약 인쇄" data-print="' + esc(viewId || '') + '">📄 PDF 저장</button></div>' +
+    /* 2026-12-29 핵심 6줄 통일 — 맨 위에 큰 사진·지적도 + 핵심 6줄 카드(우측 상단 [📄 PDF 저장] 1개).
+       길고 복잡한 실측 표·진행 현황·1장 요약은 모두 <details> 로 접습니다. */
+    var _pdfBtn = '<button type="button" class="ah-print ah-pdfbtn" data-gate="A4 1장 요약 인쇄" data-print="' + esc(viewId || '') + '">📄 PDF 저장</button>';
+    var _core6 = '';
+    try {
+      if (global.LLANO_RPT && typeof global.LLANO_RPT.core6Html === 'function' && m && m.data && m.data.ok === true) {
+        _core6 = '<div class="rp-doc rp6-shell" style="border:0;padding:0;margin:0;background:transparent">' +
+          global.LLANO_RPT.core6Html(m.data, { actions: '<div class="ah-pdfbar" style="margin:0">' + _pdfBtn + '</div>' }) + '</div>';
+      }
+    } catch (eCore6) { _core6 = ''; }
+    if (!_core6) _core6 = '<div class="ah-pdfbar"><span class="ah-pdfnote">A4 인쇄창이 열립니다 · 서버에 저장되지 않음</span>' + _pdfBtn + '</div>';
+    return _core6 +
+      '<details class="ah-more"><summary><span>세부 내역·계산 표 펼치기</span><span class="rp6-ar" aria-hidden="true">▾</span></summary><div class="ah-more-in">' +
       auctionProgressCardHtml(m) +
       '<div class="ah-card">' +
       '<div class="ah-card-h"><b>🏢 국가 공부 실측</b><span class="ah-chip">건축물대장</span><span class="ah-chip">국토부 실거래</span><span class="ah-chip">온비드</span><span class="ah-at">' + esc(m.at) + ' 조회</span></div>' +
@@ -21379,7 +21415,8 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
       trades + landNrg + onbid + risk +
       '<div class="ah-src">출처: ' + esc((m.sources || []).slice(0, 4).join(' · ') || '국토교통부 건축물대장(건축HUB) · 실거래가 · 온비드') + '</div>' +
       '<div class="ah-note">※ 건축물대장·실거래는 국가 공부입니다. 채권·임차인·인수 권리는 등기부·매각물건명세서로 따로 확인해야 합니다.</div>' +
-      '</div>';
+      '</div>' +
+      '</div></details>';
   }
 
   /* ---------------------------------------------------------------- 1장 요약 */
@@ -22141,7 +22178,14 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
       cn = String(sp.get('case') || '').replace(/\s+/g, '');
     } catch (e) { /* 무시 */ }
     if (!q) q = lastAddr();
-    if (!q) return;
+    if (!q && !cn) return;
+    /* 2026-12-29 : 주소 없이 사건번호(case=)만으로 들어와도 그 사건으로 바로 조회합니다. */
+    if (!q && cn) {
+      var caseInp = document.getElementById('ah-input-rights');
+      if (caseInp && !caseInp.value) caseInp.value = cn;
+      if (auth().isAuthorized()) lookup(cn, { caseNo: cn });
+      return;
+    }
     /* 2026-12-29 : 주소와 함께 사건번호(case=)로 들어오면 그 사건으로 조회합니다.
        전에는 case 파라미터를 무시해 진행 현황 없이 다른 사건으로 열렸습니다. */
     var cache = readCache()[cn ? (q + '|' + cn) : q];
@@ -22153,7 +22197,8 @@ body:not([data-theme="dark_pro"]) .llano-jump a.lj-pro:hover{background:#0B6B3F!
     if (cache && cache.data && cache.data.ok) {
       apply(cache.data, q, { cached: true });     // 오래된 캐시라도 화면은 이어지게
     }
-    if (cn && auth().isAuthorized()) lookup(q, { caseNo: cn });
+    /* 2026-12-29 : 주소만 있는 ?addr= 로 들어와도 공용 분석 카드(핵심 6줄)를 띄우도록 조회합니다. */
+    if (auth().isAuthorized()) lookup(q, cn ? { caseNo: cn } : undefined);
   }
 
   function boot() {

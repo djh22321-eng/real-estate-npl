@@ -2627,6 +2627,249 @@
       'LTV·금리·보유기간·취득세·매도가율은 계산을 위한 <b>가정</b>입니다. 수익을 보장하지 않으며 최종 판단과 책임은 이용자에게 있습니다.</div>';
   }
 
+  /* ───────────── 2026-12-29 : 핵심 6줄 권리분석 ─────────────
+     대표님 확정 — 토지·건물·아파트·경매·NPL 구분 없이 맨 위에 같은 '핵심 6줄'만 크게 보여 주고,
+     길고 복잡한 기존 세부 표·계산식·원문은 모두 <details> 안으로 접습니다.
+     ① 물건 ② 시세 ③ 경매 ④ 권리 판정 ⑤ 입찰·매수 참고가 ⑥ 남은 확인
+     값은 실제 조회값만 쓰고, 없는 값은 '미확인·미확정'으로 정직하게 표기합니다. */
+  function c6Txt(s) { return String(s === undefined || s === null ? '' : s).replace(/\s+/g, ' ').trim(); }
+
+  function c6Address(c) {
+    var d = c.d || {};
+    var a = (c.auction && d.addr) ? d.addr : (c.jibunAddr || c.addr || '');
+    a = c6Txt(a);
+    var unit = c.hoNm ? ((c.dongNm ? c.dongNm + ' ' : '') + c.hoNm + '호') : '';
+    if (unit && a.indexOf(String(c.hoNm)) < 0) a += ' ' + unit;
+    return a || '주소 미확인';
+  }
+
+  function c6AreaTxt(c) {
+    var d = c.d || {}, b = c.b || {}, L = c.landRep || {}, ol = c.ol || {}, p = (c.j && c.j.parcel) || {};
+    var av = num(c.areaValue);
+    if (c.type === 'land') {
+      var la = av || num(L.area || p.area || ol.area) || num(d.landArea);
+      return la ? ('토지 ' + m2(la) + (pyung(la) ? ' (' + pyung(la) + ')' : '')) : '면적 미확인';
+    }
+    if (av) {
+      var lb = String(c.areaLabel || '');
+      var pre = /연면적/.test(lb) ? '연면적 ' : (/전용/.test(lb) ? '전용 ' : '');
+      return pre + m2(av) + (pyung(av) ? ' (' + pyung(av) + ')' : '');
+    }
+    var out = [];
+    if (num(d.bldArea)) out.push('건물 ' + m2(d.bldArea) + (pyung(d.bldArea) ? ' (' + pyung(d.bldArea) + ')' : ''));
+    if (num(d.landArea)) out.push('토지 ' + m2(d.landArea));
+    if (out.length) return out.join(' · ');
+    if (b && num(b.totArea)) return '연면적 ' + m2(b.totArea);
+    if (b && num(b.platArea)) return '대지 ' + m2(b.platArea);
+    return '면적 미확인';
+  }
+
+  function rp6Row(no, label, mainHtml, subHtml) {
+    return '<li class="rp6-row"><span class="rp6-no" aria-hidden="true">' + no + '</span>' +
+      '<span class="rp6-k">' + label + '</span>' +
+      '<div class="rp6-v"><div class="rp6-main">' + mainHtml + '</div>' +
+      (subHtml ? '<div class="rp6-sub">' + subHtml + '</div>' : '') + '</div></li>';
+  }
+
+  function rp6Row1(c) {
+    var d = c.d || {}, b = c.b || {};
+    var kd = docKind(c);
+    var tag = c.auction ? '경매 물건' : ((kd && kd.cls === 'kind-npl') ? 'NPL 물건' : ((TYPE_META[c.type] || {}).label || '부동산'));
+    var purp = '';
+    if (b && (b.mainPurps || b.etcPurps)) purp = [b.mainPurps, b.etcPurps].filter(Boolean).join(' / ');
+    else if (c.auction && d.use) purp = d.use;
+    var bits = [tag];
+    if (purp) bits.push(c6Txt(purp));
+    if (c.type === 'land' && b && b.jimok) bits.push('지목 ' + b.jimok);
+    bits.push(c6AreaTxt(c));
+    return { main: esc(c6Address(c)), sub: esc(bits.join(' · ')) };
+  }
+
+  function rp6Row2(c) {
+    var t = c.t || {}, ol = c.ol || {}, L = c.landRep || {}, ap = c.ap || {};
+    var main = '미확인', bits = [];
+    var st = mainStat(c);
+    if (c.type === 'land') {
+      var tl = t.land || {};
+      if (tl.ok && num(tl.perPyeong)) {
+        main = '평당 ' + perPyeongTxt(tl.perPyeong);
+        bits.push('토지 실거래 ' + comma(num(tl.count)) + '건 중위' + (num(tl.months) ? ' (' + num(tl.months) + '개월)' : ''));
+        if (num(tl.perPyeongMin) && num(tl.perPyeongMax)) bits.push('범위 ' + perPyeongTxt(tl.perPyeongMin) + '~' + perPyeongTxt(tl.perPyeongMax));
+      } else if (c.hasAI) {
+        main = won(c.total);
+        bits.push('LLANO AI 추정 감정가 (신뢰도 ' + esc(c.conf) + ')' + (num(ap.perPyeong) ? ' · 평당 ' + perPyeongTxt(ap.perPyeong) : ''));
+      }
+    } else if (st && num(st.stat.median)) {
+      main = won(num(st.stat.median));
+      bits.push(c6Txt(st.label || '유사 평형 실거래') + ' ' + comma(num(st.stat.count)) + '건 중위');
+      if (num(st.stat.perPyeong)) bits.push('평당 ' + perPyeongTxt(st.stat.perPyeong));
+    } else if (c.hasAI) {
+      main = won(c.total);
+      bits.push('LLANO AI 추정 감정가 (신뢰도 ' + esc(c.conf) + ')' + (num(ap.perPyeong) ? ' · 평당 ' + perPyeongTxt(ap.perPyeong) : ''));
+    }
+    var offVal = num(ol.value || L.officialValue || (c.j && c.j.parcel && c.j.parcel.value));
+    if (ol.status === 'ok' && num(ol.pricePerM2)) {
+      bits.push('공시지가 ' + comma(num(ol.pricePerM2)) + '원/㎡' + (offVal ? ' (공시지가액 ' + won(offVal) + ')' : ''));
+    } else if (offVal) {
+      bits.push('공시지가액 ' + won(offVal));
+    } else {
+      bits.push(ol.status === 'unavailable' ? '공시지가 미확인(브이월드 지연)' : '공시지가 미확인');
+    }
+    if (main === '미확인') {
+      bits.unshift(c.type === 'land' ? '토지 실거래 없음' : '유사 평형 실거래 없음');
+    } else if (c.hasAI && main !== won(c.total)) {
+      bits.push('LLANO AI 추정 ' + won(c.total));
+    }
+    return { main: esc(main), sub: esc(bits.filter(Boolean).join(' · ')) };
+  }
+
+  function rp6Row3(c) {
+    var d = c.d || {}, j = c.j || {};
+    if (c.auction) {
+      var main = (d.court || '법원 미확인') + (d.dept ? ' ' + d.dept : '') + ' · ' + (d.caseNo || '사건번호 미확인');
+      var stTxt;
+      if (d.bidDate) {
+        stTxt = '매각기일 ' + ymdP(d.bidDate) + (d.bidTime ? ' ' + d.bidTime : '') +
+          (num(d.fails) ? ' · ' + num(d.fails) + '회 유찰(이번 ' + (num(d.fails) + 1) + '회차)' : ' · 신건');
+      } else {
+        var planned = (d.gicheol || []).filter(function (x) { return x && x.planned; })[0] || null;
+        stTxt = '예정물건 · ' + (planned && planned.date ? '최초기일 예상 ' + planned.date + ' (매각기일 미지정)' : '매각기일 미지정');
+      }
+      var money = [];
+      money.push('감정가 ' + (num(d.appraisal) ? won(d.appraisal) : ('미확정' + (d.appraisedAt ? ' (' + d.appraisedAt + ')' : ''))));
+      money.push('최저가 ' + (num(d.low) ? won(d.low) : '미확정'));
+      if (num(d.claim)) money.push('청구금액 ' + won(d.claim) + ' (' + comma(num(d.claim)) + '원)');
+      return { main: esc(main), sub: esc((d.kind ? d.kind + ' · ' : '') + stTxt) + '<br>' + esc(money.join(' · ')) };
+    }
+    var ob = ((j.onbid && j.onbid.ok && j.onbid.items) ? j.onbid.items : []).filter(function (x) { return x && x.sameJibun; })[0] || null;
+    if (ob) {
+      return {
+        main: '온비드 공매 · ' + esc(ob.name || '공매 물건'),
+        sub: esc('감정 ' + won(ob.appraisal) + (ob.round ? ' · ' + ob.round + '회차' : '') +
+          (typeof ob.fails === 'number' ? ' · ' + ob.fails + '회 유찰' : '') + (ob.closeDate ? ' · 마감 ' + ob.closeDate : ''))
+      };
+    }
+    var auSame = ((j.auction && j.auction.items) ? j.auction.items : []).filter(function (x) { return x && sameJibunItem(x, c.geo); })[0] || null;
+    if (auSame) {
+      return {
+        main: '법원경매 진행 · ' + esc(auSame.caseNo || '사건번호 미확인'),
+        sub: esc([auSame.court || '', auSame.bidDate ? '매각기일 ' + ymdP(auSame.bidDate) : '', num(auSame.low) ? '최저 ' + won(auSame.low) : ''].filter(Boolean).join(' · '))
+      };
+    }
+    return { main: '일반 매물 · 경매 이력 없음', sub: '' };
+  }
+
+  function rp6Row4(c) {
+    var d = c.d || {};
+    if (c.auction) {
+      var tenants = d.tenants || [], assumeN = 0, assumeSum = 0;
+      tenants.forEach(function (x) {
+        var dp = num(x.deposit);
+        if (dp > 1e12) return;
+        if (x.assume === 'Y' || x.assume === true) { assumeSum += dp; assumeN++; }
+      });
+      if (assumeN) return { cls: 'danger', label: '위험', line: '낙찰 뒤 임차인 보증금 ' + wonS(assumeSum) + '원을 내가 돌려줘야 합니다 — 매각물건명세서 원문 확인.' };
+      if (!tenants.length && !(d.registry || []).length) {
+        return { cls: 'unknown', label: '미확인', line: '등기부·임차인 내역이 아직 없습니다 — 발급용 등기부와 매각물건명세서 원문으로 확인하세요.' };
+      }
+      if (tenants.length) {
+        var noAss = tenants.every(function (x) { return !(x.assume === 'Y' || x.assume === true); });
+        return {
+          cls: 'warn', label: '주의',
+          line: '임차인 ' + tenants.length + '명이 조회됩니다 — ' + (noAss ? '대항력이 없으면 인수 부담 0원, 매각물건명세서 원문으로 확인.' : '대항력·인수 여부를 매각물건명세서에서 확인.')
+        };
+      }
+      return { cls: 'warn', label: '주의', line: '임차인은 조회되지 않았지만 점유자·미납 관리비·등기부 원문 확인이 필요합니다.' };
+    }
+    var v = verdict(c);
+    if (v.lv === 'green') return { cls: 'safe', label: '안전', line: '큰 위험 신호는 없습니다 — 계약 전 등기부·현장만 확인하세요.' };
+    if (!c.hasAI && !c.b) return { cls: 'unknown', label: '미확인', line: '면적·공시지가 등 확인되지 않은 자료가 있어 판정을 보류했습니다 — 원문으로 확인하세요.' };
+    if (!c.hasAI) return { cls: 'warn', label: '주의', line: 'AI 추정 감정가 산출 보류 — ' + (c.ap.basis ? String(c.ap.basis).slice(0, 60) : '면적·실거래 자료가 부족합니다.') };
+    return { cls: 'warn', label: '주의', line: 'AI 추정 감정가 ' + won(c.total) + ' (신뢰도 ' + esc(c.conf) + ') — 계약 전 등기부·임대차 원문 확인이 필요합니다.' };
+  }
+
+  function rp6Row5(c) {
+    var d = c.d || {};
+    var market = c.hasAI ? c.total : 0;
+    if (c.auction) {
+      var assumeN = 0;
+      (d.tenants || []).forEach(function (x) { if (x.assume === 'Y' || x.assume === true) assumeN++; });
+      if (market && num(d.low)) {
+        var low = num(d.low);
+        var sale = Math.round(market * A.salePct / 100);
+        var mg = marginBid(sale, low);
+        if (mg <= 0) {
+          return { main: '안전 입찰 상한 없음', sub: '최저가 ' + wonS(low) + '원으로 사도 목표 수익 20%가 나오지 않습니다 · ' + (assumeN ? '인수 보증금 별도' : '인수금 0원 가정') };
+        }
+        return {
+          main: '안전 입찰 상한 ' + wonS(mg) + '원',
+          sub: '이번 최저가 ' + wonS(low) + '원 대비 ' + wonS(Math.max(0, mg - low)) + '원 여유 · 예상 수익률 20% 기준 · ' + (assumeN ? '인수 보증금 별도' : '인수금 0원 가정')
+        };
+      }
+      return {
+        main: '계산 보류',
+        sub: '감정가·최저가와 AI 추정 시세가 확인되면 안전 입찰 상한을 계산합니다' + (num(d.low) ? ' (현재 최저가 ' + wonS(num(d.low)) + '원)' : '') + '.'
+      };
+    }
+    if (market) {
+      var buy = Math.round(market * 0.85 / 10000) * 10000;
+      return { main: '적정 매수 상한 ' + wonS(buy) + '원', sub: 'AI 추정 시세 ' + won(market) + '의 85% — 취득세·매도비용·목표 수익 10% 반영 (이보다 싸게 사야 남습니다)' };
+    }
+    var ol = c.ol || {}, L = c.landRep || {};
+    var off = num(L.officialValue || ol.value);
+    if (off) return { main: '계산 보류', sub: '공시지가액 ' + wonS(off) + '원 참고 — 실거래 표본이 없어 매수 상한은 계산하지 않았습니다.' };
+    return { main: '계산 보류', sub: '실거래·AI 추정 시세가 확인되면 적정 매수 상한을 계산합니다.' };
+  }
+
+  function rp6Row6(c) {
+    var items = [];
+    if (c.auction) {
+      items = ['발급용 등기부 원문', '임차인 대항력·인수 여부', '미납 관리비·점유자', '현장 상태'];
+    } else if (c.type === 'land') {
+      items = ['발급용 등기부 원문', '토지이음 용도지역·행위제한', '도로 접면·맹지 여부', '중개소 호가 2곳'];
+    } else if (c.type === 'nrg') {
+      items = ['발급용 등기부 원문', '임대차·월세 계약', '미납 관리비', '위반건축물'];
+    } else {
+      items = ['발급용 등기부 원문', '임대차(전입·확정일자)', '미납 관리비', '위반건축물'];
+    }
+    var main = items.map(function (x) { return '<span class="rp6-chk">☐ ' + esc(x) + '</span>'; }).join('');
+    return { mainHtml: main, sub: '' };
+  }
+
+  function coreGalleryHtml(c) {
+    var d = c.d || {};
+    var photos = (d && d.photos) ? d.photos.filter(function (x) { return x && x.url; }).slice(0, 6) : [];
+    var ph = '';
+    if (photos.length) {
+      ph = '<div class="rp6-photos">' + photos.map(function (p) {
+        var u = /^https?:/i.test(String(p.url)) ? String(p.url) : (API_BASE + String(p.url));
+        return '<a class="rp6-photo" href="' + esc(u) + '" target="_blank" rel="noopener">' +
+          '<img src="' + esc(u) + '" alt="' + esc(p.caption || '물건 사진') + '" loading="lazy" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'rp6-photo-err\')">' +
+          '<span>' + esc(p.caption || '물건 사진') + '</span></a>';
+      }).join('') + '</div>';
+    }
+    return '<div class="rp6-gallery">' + ph + mapSection(c) + '</div>';
+  }
+
+  function core6FromC(c, opt) {
+    opt = opt || {};
+    var kd = docKind(c);
+    var r1 = rp6Row1(c), r2 = rp6Row2(c), r3 = rp6Row3(c), r4 = rp6Row4(c), r5 = rp6Row5(c), r6 = rp6Row6(c);
+    var act = opt.actions || '';
+    if (opt.pdf) act = '<button type="button" class="rp-btn rp6-pdf" data-lr-print="1">📄 PDF 저장</button>';
+    return '<section class="rp6" aria-label="핵심 6줄 권리분석">' +
+      '<div class="rp6-top"><div class="rp6-title"><span class="rp6-kicker">' + esc(((kd && kd.icon) || '') + ' ' + ((kd && kd.label) || '') + ' · 반드시 알아야 할 6가지') + '</span>' +
+      '<b>핵심 6줄 권리분석</b></div>' + (act ? '<div class="rp6-act">' + act + '</div>' : '') + '</div>' +
+      '<ol class="rp6-rows">' +
+      rp6Row(1, '물건', r1.main, r1.sub) +
+      rp6Row(2, '시세', r2.main, r2.sub) +
+      rp6Row(3, '경매', r3.main, r3.sub) +
+      rp6Row(4, '권리 판정', '<span class="rp6-badge ' + r4.cls + '">' + r4.label + '</span>', r4.line) +
+      rp6Row(5, '입찰·매수 참고가', r5.main, r5.sub) +
+      rp6Row(6, '남은 확인', r6.mainHtml, r6.sub) +
+      '</ol></section>';
+  }
+
   /* ───────────── 조립 ───────────── */
   function html(j, opt) {
     opt = opt || {};
@@ -2718,15 +2961,24 @@
        '토지가 나오지 않는' 화면이 되지 않게 합니다. */
     var landTop = (isLandDoc && !brief) ? landSummaryHtml(c) : '';
     var warnAddr = addrUnmatched(c) ? addrWarnHtml(c) : '';
-    var body = warnAddr + headHtml(c) + statusStrip(c) + tools + safe + deal + valueBox(c) + landTop +
+    var body = headHtml(c) + statusStrip(c) + tools + safe + deal + valueBox(c) + landTop +
       (brief0 ? '' : (statusSection(c) + buySellSection(c) + must)) + baseSection(c, brief0);
-    if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + (isLandDoc ? landDeepHtml(c) : '') + sPB + s5 + view + linksHtml(c) + chkList + mapSection(c);
+    if (!brief) body += scheduleSection(c) + rightsSection(c) + s4 + (isLandDoc ? landDeepHtml(c) : '') + sPB + s5 + view + linksHtml(c) + chkList;
     if (!brief) body += glossaryHtml(c);
     body += footHtml(c);
 
     if (!opt.noPrint) scheduleHydrate();
-    return '<div class="rp-doc' + (brief ? ' rp-brief' : '') + '" data-lr-card="1"' + (brief ? ' data-lr-brief="1"' : '') + ' data-lr-key="' + esc(key) + '" data-lr-kind="' + esc(c.kind) + '" data-lr-type="' + esc(c.type) + '">' +
-      body + '</div>';
+    var _cls = 'rp-doc' + (brief ? ' rp-brief' : '');
+    var _attr = ' data-lr-card="1"' + (brief ? ' data-lr-brief="1"' : '') + ' data-lr-key="' + esc(key) + '" data-lr-kind="' + esc(c.kind) + '" data-lr-type="' + esc(c.type) + '"';
+    /* 2026-12-29 핵심 6줄 통일 — ① 큰 사진·지적도·지도 → ② 핵심 6줄 → ③ 나머지 세부는 접기.
+       noCore6(analyzer 실측 카드 안) 은 접힌 세부 본문만 돌려줍니다. */
+    if (brief || opt.noCore6) return '<div class="' + _cls + '"' + _attr + '>' + body + '</div>';
+    var _gallery = coreGalleryHtml(c);
+    var _core6 = core6FromC(c, { pdf: !opt.noPrint });
+    var _more = '<details class="rp6-more"' + ((opt.noPrint || opt.expand) ? ' open' : '') + '>' +
+      '<summary><span>세부 내역·계산 표 펼치기</span><span class="rp6-ar" aria-hidden="true">▾</span></summary>' +
+      '<div class="rp6-rest">' + body + '</div></details>';
+    return '<div class="' + _cls + '"' + _attr + '>' + warnAddr + _gallery + _core6 + _more + '</div>';
   }
 
   /* ───────────── 스타일 ───────────── */
@@ -2863,11 +3115,13 @@
     '@media print{.rp-doc .rp-pb-sim{display:none!important}.rp-doc .rp-pb-base,.rp-doc .rp-pb-col,.rp-doc .rp-pb-2col{break-inside:avoid;page-break-inside:avoid}.rp-doc .rp-pb-col li{font-size:11px;line-height:1.45}.rp-doc .rp-pb-col .hd{font-size:11.4px}.rp-doc .rp-pb-base b{font-size:13px}.rp-doc .rp-pb-base em{font-size:10.4px}.rp-doc table.rt.pb th{font-size:11px}.rp-doc table.rt.pb td.val{font-size:11px}}'
   ].join('\n');
 
+  var RP6_CSS = ".rp-doc.rp6-shell{text-align:left;font-size:12.5px;color:#16202A;font-weight:400;line-height:1.6}\n.rp-doc.rp6-shell b{display:inline;color:inherit;font-size:inherit;font-weight:inherit}\n.rp6-gallery{margin:0 0 14px}\n.rp6-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 12px}\n.rp6-photo{position:relative;display:block;border:1.5px solid #D6E7DA;border-radius:14px;overflow:hidden;background:#F8FAF9;text-decoration:none;box-shadow:0 10px 24px -18px rgba(15,23,42,.5)}\n.rp6-photo img{display:block;width:100%;height:240px;object-fit:cover}\n.rp6-photo.rp6-photo-err img{display:none}\n.rp6-photo.rp6-photo-err::before{content:\"사진을 불러오지 못했습니다\";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748B;font-size:13.5px;font-weight:800}\n.rp6-photo span{position:absolute;left:10px;bottom:10px;background:rgba(15,23,42,.74);color:#fff;font-size:13px;font-weight:800;border-radius:8px;padding:4px 9px;line-height:1.2}\n.rp6{position:relative;z-index:3;margin:0 0 14px;border:2px solid #0F5132;border-radius:16px;background:#fff;padding:16px 18px 4px;box-shadow:0 16px 34px -28px rgba(15,23,42,.55);color:#0F172A;font-family:Pretendard,-apple-system,BlinkMacSystemFont,\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"맑은 고딕\",\"Noto Sans KR\",Roboto,sans-serif}\n.rp6-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid #0F5132}\n.rp6-title{min-width:0}\n.rp6-kicker{display:block;font-size:12.5px;font-weight:800;color:#0F5132;letter-spacing:-.01em;line-height:1.4}\n.rp6 .rp6-title b{display:block;font-size:23px;font-weight:900;color:#0F172A;letter-spacing:-.04em;line-height:1.25;margin-top:1px}\n.rp6-act{flex:0 0 auto;margin-left:auto}\n.rp6 .rp6-pdf,.rp-doc .rp-btn.rp6-pdf{border:0;border-radius:10px;background:#0F5132;color:#fff;font-size:14.5px;font-weight:900;padding:10px 16px;cursor:pointer;font-family:inherit;letter-spacing:-.01em}\n.rp6 .rp6-pdf:hover,.rp-doc .rp-btn.rp6-pdf:hover{background:#0B3D27}\n.rp6-rows{list-style:none;margin:0;padding:0}\n.rp6-row{display:grid;grid-template-columns:32px 128px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #E2E8F0}\n.rp6-row:last-child{border-bottom:0}\n.rp6-no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#0F5132;color:#fff;font-size:13.5px;font-weight:900;margin-top:1px;line-height:1}\n.rp6 .rp6-k{font-size:16.5px;font-weight:900;color:#0F5132;line-height:1.55;letter-spacing:-.02em;word-break:keep-all}\n.rp6-v{min-width:0}\n.rp6 .rp6-main{font-size:18px;font-weight:900;color:#0F172A;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:break-word}\n.rp6 .rp6-sub{margin-top:4px;font-size:15px;font-weight:700;color:#334155;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}\n.rp6 .rp6-badge{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:900;border-radius:999px;padding:3px 15px;line-height:1.5;letter-spacing:-.01em}\n.rp6 .rp6-badge.safe{background:#DCFCE7;color:#14532D;border:1.5px solid #4ADE80}\n.rp6 .rp6-badge.warn{background:#FEF3C7;color:#92400E;border:1.5px solid #F59E0B}\n.rp6 .rp6-badge.danger{background:#FEE2E2;color:#991B1B;border:1.5px solid #F87171}\n.rp6 .rp6-badge.unknown{background:#E2E8F0;color:#1E293B;border:1.5px solid #94A3B8}\n.rp6-chk{display:inline-block;margin-right:10px;white-space:nowrap}\n.rp6-more{margin:0 0 4px;border:1.5px solid #CBD5E1;border-radius:14px;background:#F8FAFC}\n.rp6-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:14px 18px;font-size:16px;font-weight:900;color:#0F172A;letter-spacing:-.01em;line-height:1.4}\n.rp6-more>summary::-webkit-details-marker{display:none}\n.rp6-more>summary::marker{content:\"\"}\n.rp6-ar{display:inline-block;transition:transform .15s;font-size:14px;color:#0F5132;line-height:1}\n.rp6-more[open]>summary .rp6-ar{transform:rotate(180deg)}\n.rp6-rest{padding:0 6px 6px}\n.rp6-rest .rp-head{padding-top:14px;border-top:1px dashed #CBD5E1}\n@media(max-width:640px){\n.rp6-photo img{height:200px}\n.rp6{padding:14px 12px 2px;border-radius:14px}\n.rp6 .rp6-title b{font-size:20px}\n.rp6-row{grid-template-columns:24px 78px minmax(0,1fr);gap:8px;padding:10px 0}\n.rp6-no{width:22px;height:22px;font-size:12px}\n.rp6 .rp6-k{font-size:14.5px}\n.rp6 .rp6-main{font-size:16px}\n.rp6 .rp6-sub{font-size:14px;line-height:1.55}\n.rp6 .rp6-badge{font-size:15px}\n.rp6-more>summary{font-size:15px;padding:13px 14px}\n.rp6-chk{margin-right:8px}\n}\n@media print{\nhtml.rp-printmode #llano-rpt-print .rp6-more>summary{display:none!important}\nhtml.rp-printmode #llano-rpt-print .rp6{border-width:1.5px;box-shadow:none}\nhtml.rp-printmode #llano-rpt-print .rp6-row{padding:6px 0}\nhtml.rp-printmode #llano-rpt-print .rp6 .rp6-main{font-size:14px}\nhtml.rp-printmode #llano-rpt-print .rp6 .rp6-sub{font-size:12px}\nhtml.rp-printmode #llano-rpt-print .rp6 .rp6-k{font-size:13px}\nhtml.rp-printmode #llano-rpt-print .rp6-photo img{height:150px}\n}\n";
+
   function ensureCss() {
     if (document.getElementById(CSS_ID)) { return; }
     var css = document.createElement('style');
     css.id = CSS_ID;
-    css.textContent = RP_CSS + RP_BRIEF_CSS + '\n' + RP_EXTRA_CSS;
+    css.textContent = RP_CSS + RP_BRIEF_CSS + '\n' + RP_EXTRA_CSS + '\n' + RP6_CSS;
     (document.head || document.documentElement).appendChild(css);
   }
 
@@ -3257,10 +3511,20 @@
     html: html, mount: mount, print: doPrint, tradesHtml: tradesHtml, parcelHtml: parcelHtml,
     statusHtml: statusHtml, statusRows: statusRows, valueHtml: valueHtml, valueRows: valueRows, valueBox: valueBox,
     ensureCss: ensureCss, bind: bind, kindOf: kindOf, hydrateRents: hydrateRents,
+    /* 2026-12-29 핵심 6줄 — analyzer 실측 카드 맨 위에도 같은 카드를 그립니다. */
+    core6Html: function (j, opt) {
+      try {
+        if (!j || j.ok !== true) return '';
+        opt = opt || {};
+        ensureCss(); bind();
+        var c6 = ctxOf(j, opt);
+        return coreGalleryHtml(c6) + core6FromC(c6, opt);
+      } catch (e6) { return ''; }
+    },
     hydrate: function (root) {
       try { hydrateRents(root || document); } catch (e) { }
       try { hydrateMaps(root || document); } catch (e2) { }
     },
-    version: '3.4'
+    version: '3.5'
   };
 })(typeof window !== 'undefined' ? window : globalThis);
