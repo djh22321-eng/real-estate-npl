@@ -5483,7 +5483,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
       </div>
     </div>
     <div class="cf-wrap" id="cfHost"></div>
-    <p class="npl5-foot" style="margin-top:14px">※ 감정가·최저가·유찰 횟수·매각기일은 대법원 법원경매정보를 정리한 <b>경매마당</b> 자료입니다.
+    <p class="npl5-foot" style="margin-top:14px">※ 감정가·최저가·유찰 횟수·매각기일은 대법원 법원경매정보를 정리한 <b>경매마당</b> 자료입니다. 데이터 제공: 경매마당(madangs.com)
       기일 전 변경·취하가 있으니 입찰 전 법원 공고로 다시 확인하세요. 권리분석·경매배당 계산은 <b>RE:NPL Pro</b>에서 이어집니다.</p>
   </div>
 </section>
@@ -7438,7 +7438,7 @@ html body #publicTopbar .topnav.open #lrefNav{color:#0B1F17!important;font-weigh
         <a href="#admin" id="adminLink">ADMIN</a>
       </div>
     </div>
-    <p class="foot-disc" style="color:#334155;font-size:12.5px;line-height:1.65"><b>라노 · LLANO Discovery</b> · 공식 문의: <a href="mailto:llanodiscovery@naver.com" style="color:#15803D;font-weight:700">llanodiscovery@naver.com</a> · <a href="./privacy.html" style="color:#15803D;font-weight:700">개인정보처리방침</a> · 전국 16개 시·도 24시 무인 분석 접수<br>사업자등록번호 549-08-03264 · 대표 임동호 · 서울특별시 강남구 언주로134길 18, 5층 (논현동, 신승빌딩)<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.</p>
+    <p class="foot-disc" style="color:#334155;font-size:12.5px;line-height:1.65"><b>라노 · LLANO Discovery</b> · 공식 문의: <a href="mailto:llanodiscovery@naver.com" style="color:#15803D;font-weight:700">llanodiscovery@naver.com</a> · <a href="./privacy.html" style="color:#15803D;font-weight:700">개인정보처리방침</a> · 전국 16개 시·도 24시 무인 분석 접수<br>사업자등록번호 549-08-03264 · 대표 임동호 · 서울특별시 강남구 언주로134길 18, 5층 (논현동, 신승빌딩)<br>법률 대리·중개·투자자문·수익 보장 서비스가 아닙니다. 모든 수치는 추정치이며, 최종 확인은 법원 열람·발급용 등기부·현장 임장으로 하시기 바랍니다.<br>경매·공매 데이터 제공: 경매마당(madangs.com) · 법원경매 기본정보 원천: 대법원 법원경매정보</p>
   </div>
 </footer>
 </div><!-- /publicView -->
@@ -20218,7 +20218,7 @@ python3 auto_promo_worker.py --schedule 08:30  # 매일 08:30</div>
             var bits = ['⚖️ <b>' + (j.mode === 'case' ? '사건번호 일치 ' + (j.total || 0) + '건' : '검색 ' + (j.total || 0) + '건 중 ' + (j.items || []).length + '건 표시') + '</b>'];
             if (j.notes && j.notes.length) bits.push(esc(j.notes.join(' · ')));
             if (j.partial) bits.push('최근 기일순 ' + j.scanned + '건을 살펴 찾은 결과입니다');
-            bits.push('<span class="cf-src">출처: 경매마당 API · 대법원 법원경매정보</span>');
+            bits.push('<span class="cf-src">데이터 제공: 경매마당(madangs.com) · 대법원 법원경매정보</span>');
             st.innerHTML = bits.join(' · ');
           } else {
             st.innerHTML = '<b class="cf-err">' + esc((j && (j.error || j.reason)) || '조회에 실패했습니다.') + '</b>';
