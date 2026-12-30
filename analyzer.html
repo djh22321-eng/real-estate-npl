@@ -17239,13 +17239,12 @@ body{font-weight:500!important;color:#1E2923}
       const prop = (state.properties || []).find((p) => String(p.caseNo || '').replace(/\s+/g, '') === cn);
       const addr = (item && item.addr) || (prop && prop.address) || '';
       if (!addr) {
+        /* 2026-12-30 : 등록 물건에 없어도 경매마당 공개 조회(/lookup?addr=사건번호&case=사건번호)로 그대로 진행합니다. */
         const box0 = $('#rights-addr-result');
         if (box0) box0.innerHTML = `<div class="card card-pad" style="margin-top:12px;border-left:3px solid var(--blue)">
           <div class="row"><span class="chip">사건번호</span><b style="font-size:15px">${esc(cn)}</b></div>
-          <p class="small muted" style="margin-top:6px">대법원 경매 사건정보는 공개 API가 없어 자동으로 가져오지 못합니다.
-            <a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener">대법원 경매정보</a>에서 사건을 확인한 뒤
-            <b>물건 주소</b>를 넣어 주시면 건축물대장·실거래·온비드 공매를 바로 보여 드립니다.</p></div>`;
-        renderRightsPlaceholder(cn);
+          <p class="small muted" style="margin-top:6px">경매마당 공개 정보로 <b>${esc(cn)}</b> 사건을 바로 불러옵니다…</p></div>`;
+        lookupPublicData(cn, null, cn);
         return;
       }
       caseCard = caseCardHtml(cn, item, prop);
@@ -17313,10 +17312,16 @@ body{font-weight:500!important;color:#1E2923}
       add('주소', d.jibunAddr || d.addr || '');
     }
     const gich = ((d && d.gicheol) || []).slice(0, 5).map((g) => `<tr><td>${esc(g.date || '')}</td><td>${esc(g.kind || '')}</td><td>${esc(g.result || '')}</td><td class="r">${g.low ? moneyShort(g.low) : '—'}</td></tr>`).join('');
-    const ten = ((d && d.tenants) || []).map((t) => `<tr><td>${esc(t.name || '—')}</td><td class="r">${t.deposit ? moneyShort(t.deposit) : '—'}</td><td>${esc(t.moveIn || '—')}</td><td>${esc(t.confirm || '—')}</td><td>${esc(t.demand || '—')}</td></tr>`).join('');
-    const reg = ((d && d.registry) || []).slice(0, 6).map((r) => `<tr><td>${esc(r.date || '')}</td><td>${esc(r.kind || '')}${r.gb ? ' ' + esc(r.gb) + '구' : ''}</td><td class="r">${r.amount ? moneyShort(r.amount) : '—'}</td><td>${esc(r.note || '')}</td></tr>`).join('');
-    const photos = ((d && d.photos) || []).filter((p) => p.url).slice(0, 3).map((p) => `<a href="${LLANO_API}${esc(p.url)}" target="_blank" rel="noopener" style="display:block;border:1.5px solid #D3DBE1;border-radius:10px;overflow:hidden;background:#F8FAFC;text-decoration:none"><img src="${LLANO_API}${esc(p.url)}" alt="${esc(p.caption || '물건 사진')}" loading="lazy" style="display:block;width:100%;height:110px;object-fit:cover"><span style="display:block;padding:5px 7px;font-size:12px;font-weight:800;color:#334155">${esc(p.caption || '물건 사진')}</span></a>`).join('');
-    const docs = ((d && d.docs) || []).slice(0, 3).map((x) => `<a class="chip" href="${LLANO_API}/madangs/file?u=${encodeURIComponent(x.url)}" target="_blank" rel="noopener">📄 ${esc(x.kind)}</a>`).join(' ');
+    /* 2026-12-30 : 차임·등기 전체·매각물건 목록·현황조사 원문·원문서류·사진 전체·API 미제공 체크란 (ADDR_HUB 공용 빌더) */
+    const AHD = (typeof window !== 'undefined' && window.LLANO_AH_DETAIL) ? window.LLANO_AH_DETAIL : {};
+    const tenHtml = (AHD.tenants && d) ? AHD.tenants(d) : '';
+    const regHtml = (AHD.registry && d) ? AHD.registry(d) : '';
+    const lotsHtml = (AHD.lots && d) ? AHD.lots(d) : '';
+    const inspHtml = (AHD.inspection && d) ? AHD.inspection(d) : '';
+    const photoHtml = (AHD.photos && d) ? AHD.photos(d, LLANO_API) : '';
+    const docHtml = (AHD.docs && d) ? AHD.docs(d, LLANO_API) : '';
+    const limHtml = (AHD.limited && d) ? AHD.limited(d) : '';
+    const legalHtml = (AHD.legal && d) ? AHD.legal() : '';
     return `<div style="margin-top:12px;border:2px solid #C9E3D2;border-radius:14px;padding:14px 14px 12px;background:linear-gradient(180deg,#F0F7FF,#FFFFFF)">
       <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
         <b style="font-size:15px;color:#0F1B26">⚖️ 법원경매 실시간</b>
@@ -17326,10 +17331,7 @@ body{font-weight:500!important;color:#1E2923}
       </div>
       ${rows.length ? `<div class="scroll-x" style="margin-top:8px"><table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><th style="width:30%">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${gich ? `<div style="margin-top:10px;font-size:13px;font-weight:800;color:#1E293B">📅 기일내역</div><div class="scroll-x"><table class="tbl"><thead><tr><th>기일</th><th>종류</th><th>결과</th><th class="r">최저가</th></tr></thead><tbody>${gich}</tbody></table></div>` : ''}
-      ${ten ? `<div style="margin-top:10px;font-size:13px;font-weight:800;color:#1E293B">👥 임차인 현황 <span class="tiny muted">(대항력·인수 여부는 일반형에서 미제공)</span></div><div class="scroll-x"><table class="tbl"><thead><tr><th>임차인</th><th class="r">보증금</th><th>전입일</th><th>확정일자</th><th>배당요구</th></tr></thead><tbody>${ten}</tbody></table></div>` : ''}
-      ${reg ? `<div style="margin-top:10px;font-size:13px;font-weight:800;color:#1E293B">📑 등기 요약 <span class="tiny muted">(열람 ${esc((d && d.registrySeenAt) || '—')} · 권리자명은 미제공)</span></div><div class="scroll-x"><table class="tbl"><thead><tr><th>등기일</th><th>권리</th><th class="r">채권액</th><th>비고</th></tr></thead><tbody>${reg}</tbody></table></div>` : ''}
-      ${photos ? `<div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">${photos}</div>` : ''}
-      ${docs ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${docs}</div>` : ''}
+      ${tenHtml}${regHtml}${lotsHtml}${inspHtml}${photoHtml}${docHtml}${limHtml}${legalHtml}
       <div class="tiny" style="margin-top:8px;color:#334155;font-weight:700">세부 등기사항은 <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a>에서 발급한 등기사항전부증명서를 아래 칸에 붙여넣으면 인수/소멸까지 판정합니다.</div>
     </div>`;
   }
@@ -17435,13 +17437,14 @@ body{font-weight:500!important;color:#1E2923}
         if (noBldg && jibun && !holder.dataset.retried) {
           holder.dataset.retried = '1';
           holder.innerHTML = '<div class="note" style="margin-top:12px">🏢 건축물대장을 지번(<b>' + esc(jibun) + '</b>)으로 다시 조회하고 있습니다…</div>';
-          fetch(LLANO_API + '/lookup?addr=' + encodeURIComponent(jibun) + '&months=6', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+          /* 2026-12-30 : 사건번호(case)로 들어온 조회는 지번 재조회에도 case 를 붙여 사건 상세(임차인·등기·매각물건)를 유지합니다. */
+          fetch(LLANO_API + '/lookup?addr=' + encodeURIComponent(jibun) + '&months=6' + (caseNoWanted ? '&case=' + encodeURIComponent(caseNoWanted) : ''), { headers: { Accept: 'application/json' }, cache: 'no-store' })
             .then((r2) => r2.json())
             .then((j2) => {
               if (!document.body.contains(holder)) return;
               if (j2 && j2.ok === true && j2.bldg && j2.bldg.ok) { holder.innerHTML = publicDataCardHtml(j2); return; }
               // 중계 서버가 잠시 비어 있는 응답을 캐시한 경우를 피해, 실거래를 빼고 건축물대장만 새로 받아 봅니다.
-              return fetch(LLANO_API + '/lookup?addr=' + encodeURIComponent(jibun) + '&months=1&trades=0', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+              return fetch(LLANO_API + '/lookup?addr=' + encodeURIComponent(jibun) + '&months=1&trades=0' + (caseNoWanted ? '&case=' + encodeURIComponent(caseNoWanted) : ''), { headers: { Accept: 'application/json' }, cache: 'no-store' })
                 .then((r3) => r3.json())
                 .then((j3) => {
                   if (!document.body.contains(holder)) return;
@@ -17491,7 +17494,10 @@ body{font-weight:500!important;color:#1E2923}
       if (!wantRights) return;
       showView('rights');                     // 먼저 화면을 켜야 결과가 보입니다
       window.__LLANO_CASE = String(sp.get('case') || '');
-      const addr = (sp.get('addr') || lastSeenAddr() || '').trim();
+      /* 2026-12-30 : ?case= 로 직접 들어오면 이전에 본 주소(localStorage.llanoLastAddr)를 쓰지 않습니다 —
+         사건번호 그 자체로만 조회합니다(예전에는 이전 주소 잔상이 이 카드에 남았습니다). */
+      const caseOnly = String(sp.get('case') || '').replace(/\s+/g, '');
+      const addr = (caseOnly && !sp.get('addr')) ? caseOnly : (sp.get('addr') || lastSeenAddr() || '').trim();
       if (addr) {
         // 이미 이 화면에서 조회한 결과가 있으면 두 번 조회하지 않습니다.
         if (!state.addressLookup) {
@@ -20069,7 +20075,7 @@ body{font-weight:500!important;color:#1E2923}
     if (t) return t;
     if (el.id === 'ccGo' || el.id === 'ccPrintBtn' || el.id === 'ccCopy' || el.id === 'ccAddr') return '계약서·건축물대장 자동 체크';
     if (el.id === 'heroMultiTog' || el.id === 'mlPrint' || el.id === 'mlReport') return '다중 지번 일괄 합산표';
-    if (el.classList && el.classList.contains('ah-print')) return 'A4 1장 요약 인쇄';
+    if (el.classList && el.classList.contains('ah-print')) return '정밀 권리분석 PDF 저장';
     if (el.id === 'btn-rights-addr' || el.closest && el.closest('#rights-addr-card')) return '주소로 권리 조회';
     if (el.id === 'pdf-zone') return '등기부 PDF 판독';
     if (el.id === 'btn-export' || el.id === 'genHtml') return 'HTML 저장';
@@ -20757,6 +20763,62 @@ body{font-weight:500!important;color:#1E2923}
 .ah-tiny{font-size:12.5px;font-weight:700;color:#33413C}
 .ah-t th{font-size:13px}
 .ah-t td{font-size:13.5px}
+/* ── 2026-12-30 정밀 권리분석 — 차임·등기 전체·매각물건 목록·현황조사 원문·체크란 (화면·PDF 공용) ── */
+.ah-t .r{text-align:right;white-space:nowrap}
+.ah-t.ah-long th,.ah-t.ah-long td{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.ah-t.ah-long th{width:auto}
+.ah-t.ah-long thead th{background:#EFF7F1;color:#14532D;font-weight:900}
+.ah-t.ah-long tr.ah-sum td{background:#F1F7F2;font-weight:900;border-top:2px solid #9BCAAB}
+.ah-t.ah-long tr.ah-jg-row td{background:#FAFBF6;border-top:0;padding-top:0}
+.ah-jg{display:inline-block;font-size:12.5px;font-weight:900;border-radius:999px;padding:2px 9px;margin-right:6px}
+.ah-jg-in{background:#FAEDEA;color:#8F2A1E;border:1px solid #EBC7C2}
+.ah-jg-out{background:#EDF6EF;color:#14532D;border:1px solid #BFE3CB}
+.ah-jg-unk{background:#FBF4EA;color:#8A4B1A;border:1px solid #E6CFB4}
+.ah-jg-l{font-size:12.5px;font-weight:800;color:#1E293B}
+.ah-jg-s{display:block;font-size:12px;font-weight:700;color:#33413C;margin-top:2px}
+.ah-pre{white-space:pre-wrap;font-size:13px;line-height:1.65;font-weight:600;color:#1E293B;background:#F8FAFC;border:1px solid #D3DBE1;border-radius:10px;padding:10px 12px;margin:6px 0 2px;word-break:keep-all}
+.ah-legal{margin:10px 0 4px;padding:10px 12px;border:1.5px solid #B45309;border-radius:10px;background:#FFFBEB;color:#7C2D12;font-size:13px;font-weight:800;line-height:1.6}
+.ah-mismatch{margin-top:8px;padding:8px 10px;border:1.5px solid #E6CFB4;border-radius:10px;background:#FBF4EA;color:#8A4B1A;font-weight:800}
+.ah-ck{white-space:nowrap;font-weight:900;color:#14532D}
+.ah-fill{font-size:12px;color:#33413C;line-height:1.7}
+.ah-fill-t th{width:30%}
+.ah-lim{margin-top:6px}
+.ah-t.ah-lim-t td:first-child{white-space:nowrap;text-align:center}
+.ah-t.ah-lim-t td{overflow-wrap:anywhere}
+.ah-t.ah-lim-t .ah-ck{font-size:12px}
+@media print{
+  #ah-print .ah-scroll{max-height:none!important;overflow:visible!important}
+  #ah-print .ah-t.ah-long{page-break-inside:auto}
+  #ah-print .ah-t.ah-long tr{page-break-inside:avoid}
+  #ah-print .ah-t.ah-long th{width:auto;background:#EFF7F1!important;color:#14532D!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #ah-print .ah-t.ah-long thead th{font-size:7.6pt}
+  #ah-print .ah-t.ah-long td{font-size:7.9pt;padding:.8mm 1.4mm}
+  #ah-print .ah-pre{white-space:pre-wrap;font-size:8pt;line-height:1.5;padding:1.8mm 2.2mm}
+  #ah-print .ah-legal{font-size:8.2pt;padding:1.8mm 2.2mm}
+  #ah-print .ah-sub-h{font-size:10pt;margin:3.2mm 0 1.2mm;page-break-after:avoid}
+  #ah-print .ah-note{font-size:7.6pt}
+  #ah-print .ah-photos{grid-template-columns:repeat(4,1fr);gap:1.5mm}
+  #ah-print .ah-photo img{height:22mm}
+  #ah-print .ah-photo span{font-size:7pt;padding:1mm 1.2mm}
+  #ah-print .ah-acts{display:none!important}
+  #ah-print .ah-print-page .rp-doc{border:0!important;box-shadow:none!important;padding:0!important;margin:8mm 0 0!important}
+  #ah-print .ah-print-page .rp-doc .rp-tools{display:none!important}
+  #ah-print .ah-print-page .rp-doc .rp-h{font-size:11pt}
+  #ah-print .ah-print-page .rp-doc table.rt{font-size:8.2pt}
+  #ah-print .ah-print-page .rp-doc .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #ah-print .ah-print-page .rp-doc .rp-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4mm}
+  #ah-print .ah-print-page .rp-doc table.rt th{width:auto}
+  #ah-print .ah-print-page .rp-doc table.rt.kvr th{width:26%}
+  #ah-print .ah-print-page .rp-doc table.rt.tx thead th:nth-child(1){width:16%}
+  #ah-print .ah-print-page .rp-doc table.rt.tx thead th:nth-child(2){width:15%}
+  #ah-print .ah-print-page .rp-doc table.rt.tx thead th:nth-child(3){width:9%}
+  #ah-print .ah-print-page .rp-doc table.rt.tx thead th:nth-child(4){width:22%}
+  #ah-print .ah-print-page .rp-doc table.rt.tx thead th:nth-child(5){width:38%}
+  #ah-print .ah-precision{margin-bottom:5mm}
+  #ah-print .ah-p-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:2px solid #1B6B2E;padding:0 0 2mm;margin:0 0 2mm}
+  #ah-print .ah-p-head b{font-size:15pt;color:#14532D;letter-spacing:-.02em}
+  #ah-print .ah-p-head span{font-size:8.6pt;font-weight:700;color:#33413C}
+}
 </style>
 <script>
 /* LLANO — 주소 하나로 모든 분석 화면 채우기 (src/addr_hub.js) */
@@ -21355,32 +21417,15 @@ body{font-weight:500!important;color:#1E2923}
     var giHtml = gich ? '<div class="ah-sub-h">📅 기일내역 <span>최근 ' + Math.min(6, d.gicheol.length) + '건</span></div>' +
       '<div class="ah-scroll"><table class="ah-t"><thead><tr><th>기일</th><th>종류</th><th>결과</th><th class="r">최저가</th><th>장소</th></tr></thead><tbody>' + gich + '</tbody></table></div>' : '';
 
-    var ten = (d.tenants || []).map(function (t) {
-      return '<tr><td>' + esc(t.name || '—') + '</td><td class="r">' + (t.deposit !== null && t.deposit !== undefined ? money(t.deposit) : '—') + '</td><td>' + esc(t.moveIn || '—') + '</td><td>' + esc(t.confirm || '—') + '</td><td>' + esc(t.demand || '—') + '</td></tr>';
-    }).join('');
-    var tenHtml = (d.tenants && d.tenants.length)
-      ? '<div class="ah-sub-h">👥 임차인 현황 <span>' + d.tenants.length + '명 · 보증금·전입일·배당요구</span></div>' +
-        '<div class="ah-scroll"><table class="ah-t"><thead><tr><th>임차인</th><th class="r">보증금</th><th>전입일</th><th>확정일자</th><th>배당요구</th></tr></thead><tbody>' + ten + '</tbody></table></div>' +
-        '<div class="ah-note">대항력·인수 여부는 일반형 발급키에서 제공되지 않습니다 — 매각물건명세서 원문으로 확인하세요.</div>'
-      : '<div class="ah-sub-h">👥 임차인 현황</div><div class="ah-note">경매마당에 등록된 임차인이 없습니다. 현황조사서·매각물건명세서로 다시 확인하세요.</div>';
-
-    var reg = (d.registry || []).slice(0, 8).map(function (r) {
-      return '<tr><td>' + esc(r.date || '') + '</td><td>' + esc(r.kind || '') + (r.gb ? ' <span class="ah-tiny">' + esc(r.gb) + '구</span>' : '') + '</td><td class="r">' + (r.amount ? money(r.amount) : '—') + '</td><td>' + esc(r.note || '') + '</td></tr>';
-    }).join('');
-    var regHtml = reg ? '<div class="ah-sub-h">📑 등기 요약 <span>최근 ' + Math.min(8, d.registry.length) + '건 · 열람 ' + esc(d.registrySeenAt || '—') + '</span></div>' +
-      '<div class="ah-scroll"><table class="ah-t"><thead><tr><th>등기일</th><th>권리</th><th class="r">채권액</th><th>비고</th></tr></thead><tbody>' + reg + '</tbody></table></div>' +
-      '<div class="ah-note">권리자 이름·권리 내용은 일반형에서 제공되지 않습니다. 세부 등기사항은 <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a>에서 발급한 등기사항전부증명서를 아래 판독기에 붙여넣으면 인수/소멸까지 판정합니다.</div>'
-      : '';
-
-    var photos = (d.photos || []).filter(function (p) { return p.url; }).slice(0, 3).map(function (p) {
-      return '<a class="ah-photo" href="' + files + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + files + esc(p.url) + '" alt="' + esc(p.caption || '물건 사진') + '" loading="lazy"><span>' + esc(p.caption || '물건 사진') + '</span></a>';
-    }).join('');
-    var photoHtml = photos ? '<div class="ah-sub-h">🖼️ 법원 물건 사진 <span>' + (d.photos || []).length + '장</span></div><div class="ah-photos">' + photos + '</div>' : '';
-
-    var docs = (d.docs || []).slice(0, 4).map(function (x) {
-      return '<a class="ah-chip" href="' + files + '/madangs/file?u=' + encodeURIComponent(x.url) + '" target="_blank" rel="noopener">📄 ' + esc(x.kind) + (x.date ? ' · ' + esc(x.date) : '') + '</a>';
-    }).join('');
-    var docHtml = docs ? '<div class="ah-sub-h">📄 원문 서류</div><div class="ah-docs">' + docs + '</div>' : '';
+    /* 2026-12-30 : 차임·등기 전체·매각물건 목록·현황조사 원문·원문서류·사진 전체·API 미제공 체크란 (공용 빌더) */
+    var tenHtml = ahTenantsHtml(d);
+    var regHtml = ahRegistryHtml(d);
+    var lotsHtml = ahLotsHtml(d);
+    var inspHtml = ahInspectionHtml(d);
+    var photoHtml = ahPhotosHtml(d, files);
+    var docHtml = ahDocsHtml(d, files);
+    var limHtml = ahLimitedHtml(d);
+    var legalHtml = ahLegalHtml();
 
     var multi = list.length > 1
       ? '<div class="ah-note">같은 주소에 진행 물건이 ' + list.length + '건 있습니다 — ' + list.map(function (x) { return esc(x.caseNo || '') + ' ' + esc(x.use || ''); }).join(' · ') + '</div>'
@@ -21391,13 +21436,218 @@ body{font-weight:500!important;color:#1E2923}
 
     if (_sameAsProgress) {
       return '<div class="ah-sub-h">⚖️ 경매마당 부가 정보 <span>진행 현황은 위 카드 참고</span></div>' +
-        tenHtml + regHtml + photoHtml + docHtml + multi + acts;
+        tenHtml + regHtml + lotsHtml + inspHtml + photoHtml + docHtml + multi + acts + limHtml + legalHtml;
     }
     return head +
       '<div class="ah-cols"><table class="ah-t"><tbody>' + rowsHtml(kpi) + '</tbody></table></div>' +
-      giHtml + tenHtml + regHtml + photoHtml + docHtml + multi + acts +
+      giHtml + tenHtml + regHtml + lotsHtml + inspHtml + photoHtml + docHtml + multi + acts + limHtml + legalHtml +
       '<div class="ah-note">데이터 제공: 경매마당(madangs.com) · 대법원 법원경매정보 (기준 ' + esc(m.at) + '). 기일 전 변경·취하가 있을 수 있으니 입찰 전 법원 공고를 다시 확인하세요.</div>';
   }
+
+  /* ── 2026-12-30 정밀 권리분석 — 경매마당 API 필드 전원 노출 + API 미제공 체크란 (화면·PDF 공용) ── */
+  var AH_LEGAL_NOTE = '1차 참고 분석 자료 · 최종 입찰 전 법원 원문(매각물건명세서·발급용 등기부·현황조사서) 확인 필수. 유치권·법정지상권·미납관리비는 공개 API로 확인 불가.';
+
+  function ahBaseRight(d) {
+    var reg = (d && d.registry) || [];
+    var i, r;
+    for (i = 0; i < reg.length; i++) if (/말소기준/.test(String((reg[i] && reg[i].note) || ''))) return reg[i];
+    var best = null;
+    for (i = 0; i < reg.length; i++) {
+      r = reg[i] || {};
+      if (!/근저당|가압류|압류|담보가등기|저당|경매개시|임의경매/.test(String(r.kind || ''))) continue;
+      if (!/^\d{4}-\d{2}-\d{2}/.test(String(r.date || ''))) continue;
+      if (!best || String(r.date) < String(best.date)) best = r;
+    }
+    return best;
+  }
+
+  function ahTenantJudge(t, d) {
+    t = t || {};
+    var moveIn = String(t.moveIn || '').trim();
+    var confirm = String(t.confirm || '').trim();
+    var base = ahBaseRight(d);
+    var bdate = base ? String(base.date || '') : '';
+    var bkind = base ? String(base.kind || '').replace(/\s+/g, ' ') : '';
+    var hasMove = /^\d{4}-\d{2}-\d{2}/.test(moveIn);
+    var cls = 'unk', label = '1차 판정 보류', line = '';
+    if (hasMove && bdate) {
+      if (moveIn < bdate) {
+        cls = 'in'; label = '1차 인수 가능성 ↑';
+        line = '전입일 ' + moveIn + '이 말소기준권리(' + bdate + ' ' + bkind + ')보다 앞섬 — 대항력 요건(인도·사업자등록)을 갖추면 인수';
+      } else {
+        cls = 'out'; label = '1차 배당 소멸 가능성';
+        line = '전입일 ' + moveIn + '이 말소기준권리(' + bdate + ' ' + bkind + ')보다 뒤 — 대항력이 없으면 배당으로 소멸';
+      }
+    } else if (hasMove) {
+      line = '전입일 ' + moveIn + ' · 말소기준권리를 등기 원문에서 확인해야 인수/소멸을 가릅니다';
+    } else {
+      line = '전입일이 API에 없어 1차 판정 보류 — 매각물건명세서 원문 확인';
+    }
+    var sub = [];
+    sub.push(confirm ? ('확정일자 ' + confirm + ' O → 우선변제권 가능') : '확정일자 없음 → 우선변제권 없음');
+    var dm = String(t.demand === null || t.demand === undefined ? '' : t.demand).trim();
+    sub.push(dm && dm !== '-' ? ('배당요구 ' + dm) : '배당요구 없음/미기재');
+    return '<span class="ah-jg ah-jg-' + cls + '">' + esc(label) + '</span><span class="ah-jg-l">' + esc(line) + '</span><span class="ah-jg-s">' + esc(sub.join(' · ')) + '</span>';
+  }
+
+  function ahTenantsHtml(d) {
+    var ts = (d && d.tenants) || [];
+    if (!ts.length) return '<div class="ah-sub-h">👥 임차인 현황</div><div class="ah-note">경매마당에 등록된 임차인이 없습니다. 현황조사서·매각물건명세서로 다시 확인하세요.</div>';
+    var rows = ts.map(function (t) {
+      var dep = (t.deposit !== null && t.deposit !== undefined && t.deposit !== '') ? money(t.deposit) : '—';
+      var rentRaw = (t.rent === null || t.rent === undefined) ? '' : String(t.rent).trim();
+      var rent = '';
+      if (rentRaw && isFinite(Number(rentRaw)) && Number(rentRaw) > 0) rent = '월 ' + num(Number(rentRaw)) + '원';
+      else rent = rentRaw ? esc(rentRaw) : '—';
+      return '<tr><td><b>' + esc(t.name || '—') + '</b></td><td class="r">' + esc(dep) + '</td><td class="r">' + rent + '</td><td>' + esc(t.moveIn || '—') + '</td><td>' + esc(t.confirm || '—') + '</td><td>' + esc(t.demand || '—') + '</td></tr>' +
+        '<tr class="ah-jg-row"><td colspan="6">' + ahTenantJudge(t, d) + '</td></tr>';
+    }).join('');
+    return '<div class="ah-sub-h">👥 임차인 현황 <span>' + ts.length + '명 · 보증금·차임(월세)·전입일·확정일자·배당요구·1차 대항력/인수 판정</span></div>' +
+      '<div class="ah-scroll"><table class="ah-t ah-long ah-ten"><thead><tr><th>임차인</th><th class="r">보증금</th><th class="r">차임</th><th>전입일</th><th>확정일자</th><th>배당요구</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="ah-note">※ 1차 대항력/인수 판정은 공개 API 필드(전입일·확정일자·등기 말소기준권리)만으로 계산한 참고값입니다. 대항력여부·인수여부는 API 미제공 항목 — 매각물건명세서 원문으로 확정하세요.</div>';
+  }
+
+  function ahRegistryHtml(d) {
+    var reg = (d && d.registry) || [];
+    if (!reg.length) return '';
+    var rows = reg.map(function (r, i) {
+      var kind = String(r.kind || '').replace(/\n/g, ' ') + (r.gb ? ' ' + r.gb + '구' : '') + (r.rank ? ' ' + r.rank + '순위' : '');
+      return '<tr><td class="r">' + (i + 1) + '</td><td>' + esc(r.date || '') + '</td><td>' + esc(kind) + '</td><td class="r">' + (r.amount ? num(r.amount) + '원' : '—') + '</td><td>' + esc(String(r.note || '').replace(/\n/g, ' ')) + '</td></tr>';
+    }).join('');
+    return '<div class="ah-sub-h">📑 등기부 현황 <span>전체 ' + reg.length + '건 · 열람 ' + esc(d.registrySeenAt || '—') + '</span></div>' +
+      '<div class="ah-scroll"><table class="ah-t ah-long ah-reg"><thead><tr><th class="r">#</th><th>등기일</th><th>권리(구분·순위)</th><th class="r">채권액</th><th>비고</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="ah-note">권리자 이름·권리 내용은 API 미제공 — <a href="https://www.iros.go.kr/" target="_blank" rel="noopener">인터넷등기소</a> 발급용 등기부등본(700원)으로 확인하세요.</div>';
+  }
+
+  function ahLotsHtml(d) {
+    var lots = (d && d.lots) || [];
+    if (!lots.length) return '';
+    var sLand = 0, sBld = 0, sApp = 0, nLand = 0, nBld = 0, nApp = 0;
+    var rows = lots.map(function (x, i) {
+      var la = (x.landArea === null || x.landArea === undefined || x.landArea === '') ? null : Number(x.landArea);
+      var ba = (x.bldArea === null || x.bldArea === undefined || x.bldArea === '') ? null : Number(x.bldArea);
+      var ap = Number(x.appraisal) || 0;
+      if (la !== null && isFinite(la)) { sLand += la; nLand++; }
+      if (ba !== null && isFinite(ba)) { sBld += ba; nBld++; }
+      if (ap > 0) { sApp += ap; nApp++; }
+      return '<tr><td class="r">' + esc(x.no !== undefined && x.no !== null ? x.no : (i + 1)) + '</td><td>' + esc(x.name || '—') + '</td><td>' + esc(x.use || '—') + '</td><td class="r">' + (la !== null && isFinite(la) ? num(la) + '㎡' : '—') + '</td><td class="r">' + (ba !== null && isFinite(ba) ? num(ba) + '㎡' : '—') + '</td><td class="r">' + (ap ? num(ap) + '원' : '—') + '</td></tr>';
+    }).join('');
+    var tLand = Number(d.landArea), tBld = Number(d.bldArea), tApp = Number(d.appraisal);
+    var miss = [];
+    function chk(label, sum, total, unit) {
+      if (!isFinite(total) || total <= 0) return;
+      if (Math.abs(sum - total) > 0.01) miss.push(label + ' 합계 ' + num(sum) + unit + ' vs API 총계 ' + num(total) + unit + ' (차 ' + (sum - total > 0 ? '+' : '') + num(Math.round((sum - total) * 100) / 100) + unit + ')');
+    }
+    if (tLand > 0) chk('토지면적', sLand, tLand, '㎡');
+    if (tBld > 0) chk('건물면적', sBld, tBld, '㎡');
+    if (tApp > 0) chk('감정가', sApp, tApp, '원');
+    var sumRow = '<tr class="ah-sum"><td class="r">합계</td><td>목록 ' + lots.length + '건 합계 (토지 ' + nLand + '·건물 ' + nBld + '·감정가 ' + nApp + '건)</td><td>—</td><td class="r">' + num(sLand) + '㎡</td><td class="r">' + num(sBld) + '㎡</td><td class="r">' + num(sApp) + '원</td></tr>';
+    var mis = miss.length
+      ? '<div class="ah-note ah-mismatch">⚠️ 목록 합계와 API 총계가 다릅니다 — ' + esc(miss.join(' · ')) + ' · 임의 보정하지 않았으니 매각물건명세서 원문으로 확인하세요.</div>'
+      : '<div class="ah-note">✅ 목록 합계가 API 총계와 같습니다 — 토지 ' + num(sLand) + '㎡ · 건물 ' + num(sBld) + '㎡ · 감정가 ' + num(sApp) + '원</div>';
+    return '<div class="ah-sub-h">📦 매각물건 목록 <span>' + lots.length + '건 · 필지별 지번·용도·면적·감정가</span></div>' +
+      '<div class="ah-scroll"><table class="ah-t ah-long ah-lots"><thead><tr><th class="r">번호</th><th>지번 · 명칭</th><th>용도</th><th class="r">토지면적</th><th class="r">건물면적</th><th class="r">감정가</th></tr></thead><tbody>' + rows + sumRow + '</tbody></table></div>' + mis +
+      '<div class="ah-note">API 총계: 토지 ' + (tLand ? num(tLand) + '㎡' : '—') + ' · 건물 ' + (tBld ? num(tBld) + '㎡' : '—') + ' · 감정가 ' + (tApp ? num(tApp) + '원' : '—') + '</div>';
+  }
+
+  function ahInspectionHtml(d) {
+    var ins = String((d && d.inspection) || '').replace(/\r\n?/g, '\n').trim();
+    var occ = String((d && d.occupancy) || '').replace(/\r\n?/g, '\n').trim();
+    var out = '';
+    if (ins) out += '<div class="ah-sub-h">📝 현황조사 원문 <span>법원 현황조사서 · 경매마당</span></div><div class="ah-pre ah-inspection">' + esc(ins) + '</div>';
+    if (occ) out += '<div class="ah-sub-h">🏠 점유조사 <span>점유 현황 · 경매마당</span></div><div class="ah-pre ah-occupancy">' + esc(occ) + '</div>';
+    if (!out) return '<div class="ah-sub-h">📝 현황조사 원문 · 점유조사</div><div class="ah-note">현황조사·점유조사 원문이 API에 없습니다 — 법원 현황조사서·매각물건명세서 원문을 확인하세요.</div>';
+    return out;
+  }
+
+  function ahDocsHtml(d, files) {
+    var all = (d && d.docs) || [];
+    if (!all.length) return '';
+    var chips = all.map(function (x) {
+      var u = String((x && x.url) || '');
+      var href = /^https?:/i.test(u) ? u : (files + '/madangs/file?u=' + encodeURIComponent(u));
+      return '<a class="ah-chip" href="' + esc(href) + '" target="_blank" rel="noopener">📄 ' + esc((x && x.kind) || '원문') + (x && x.date ? ' · ' + esc(x.date) : '') + '</a>';
+    }).join('');
+    return '<div class="ah-sub-h">📄 원문 서류 <span>' + all.length + '건 전체</span></div><div class="ah-docs">' + chips + '</div>';
+  }
+
+  function ahPhotosHtml(d, files) {
+    var all = ((d && d.photos) || []).filter(function (p) { return p && (p.url || p.caption); });
+    if (!all.length) return '';
+    var cards = all.map(function (p, i) {
+      var u = String(p.url || '');
+      var src = !u ? '' : (/^https?:/i.test(u) ? u : (files + u));
+      var cap = (p.no !== undefined && p.no !== null ? p.no : (i + 1)) + '. ' + (p.caption || '물건 사진');
+      if (!src) return '<div class="ah-photo"><span>' + esc(cap) + '</span></div>';
+      return '<a class="ah-photo" href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="' + esc(cap) + '" loading="lazy" onerror="this.style.display=\'none\'"><span>' + esc(cap) + '</span></a>';
+    }).join('');
+    return '<div class="ah-sub-h">🖼️ 법원 물건 사진 <span>' + all.length + '장 전체</span></div><div class="ah-photos">' + cards + '</div>';
+  }
+
+  function ahLimitedPlan(field) {
+    var f = String(field || '');
+    if (/대항력|인수여부/.test(f)) return ['대항력·인수 확정', '매각물건명세서 원문 확인'];
+    if (/권리자명|등기부현황/.test(f)) return ['권리자명·세부 등기', '인터넷등기소 등기부등본(700원) 발급'];
+    if (/미납관리비/.test(f)) return ['미납관리비·관리소 연락처', '관리사무소 직접 확인'];
+    if (/매각결과|당사자내역|예상배당/.test(f)) return ['낙찰·배당표', '대법원 경매정보 조회 + 수기 메모'];
+    if (/매각물건내목록/.test(f)) return ['매각물건 서류(건축물대장·배치도·등기부)', '건축물대장(정부24)·인터넷등기소·법원 문서 열람'];
+    return ['기타 확인 항목', '법원 원문·발급 서류로 확인'];
+  }
+
+  function ahLimitedHtml(d) {
+    var lim = (d && d.limited) || [];
+    if (!lim.length) return '';
+    var rows = lim.map(function (f, i) {
+      var pl = ahLimitedPlan(f);
+      return '<tr><td class="r">' + (i + 1) + '</td><td><b>' + esc(pl[0]) + '</b></td><td>' + esc(f) + '</td><td>' + esc(pl[1]) + '</td><td class="ah-ck">☐ 확인</td><td class="ah-fill">확인일 ____.__.__<br>결과 ____________</td></tr>';
+    }).join('');
+    return '<div class="ah-lim">' +
+      '<div class="ah-sub-h">📋 API 미제공 · 추가 기입 및 외부 확인 체크란 <span>경매마당 일반형 API 미제공 ' + lim.length + '개 항목</span></div>' +
+      '<div class="ah-note">아래 ' + lim.length + '개 항목은 공개 API에 없습니다. 외부 서류로 직접 확인한 뒤 ☐ 체크하고 빈칸에 수기 기입하세요. (수기 기입 내용은 저장되지 않습니다)</div>' +
+      '<div class="ah-scroll"><table class="ah-t ah-long ah-lim-t" style="table-layout:fixed"><thead><tr><th class="r" style="width:5%">#</th><th style="width:15%">확인 구분</th><th style="width:23%">API 미제공 필드</th><th style="width:20%">확인 방법(외부)</th><th style="width:8%">확인</th><th style="width:29%">확인일 · 수기 기입</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="ah-sub-h">✍️ 직접 확인 후 수기 기입 (빈칸)</div>' +
+      '<table class="ah-t ah-long ah-fill-t"><tbody>' +
+      '<tr><th>대항력·인수 확정 (매각물건명세서)</th><td>☐ 인수 ☐ 소멸 ☐ 미확인 · 인수 보증금 ____________원 · 메모 ____________________</td></tr>' +
+      '<tr><th>권리자명·세부 등기 (인터넷등기소 등기부등본 700원)</th><td>권리자 ______________________ · 열람일 ____________</td></tr>' +
+      '<tr><th>미납관리비 / 관리소 연락처</th><td>미납 ____________원 · 관리소 ☎ ____________ · 확인자 ________</td></tr>' +
+      '<tr><th>낙찰가·응찰자수 / 배당표 (대법원 경매정보)</th><td>낙찰가 ____________원 · 응찰 ____명 · 예상 배당 ____________원</td></tr>' +
+      '<tr><th>유치권·법정지상권 신고 여부</th><td>☐ 있음 ☐ 없음 ☐ 미확인 · 메모 ____________________</td></tr>' +
+      '</tbody></table>' +
+      '</div>';
+  }
+
+  function ahLegalHtml() {
+    return '<div class="ah-legal">⚠️ ' + esc(AH_LEGAL_NOTE) + '</div>';
+  }
+
+  /* 정밀 권리분석 PDF 앞부분 — 화면의 경매마당 상세 전부 + API 미제공 체크란 */
+  function auctionPrecisionHtml(m, view, d) {
+    var rows = [];
+    var add = function (k, v) { if (v !== undefined && v !== null && String(v).trim() !== '' && String(v) !== '—') rows.push([k, v]); };
+    add('사건번호 · 법원', '<b>' + esc(d.caseNo || '') + '</b> · ' + esc(d.court || '') + (d.dept ? ' ' + esc(d.dept) : '') + (d.tel ? ' (' + esc(d.tel) + ')' : ''));
+    add('진행 상태', esc(d.kind || '경매') + (d.title ? ' · ' + esc(d.title) : '') + (d.bidDate ? ' · 매각기일 ' + esc(d.bidDate) + (d.bidTime ? ' ' + esc(d.bidTime) : '') : '') + (Number(d.fails) > 0 ? ' · ' + Number(d.fails) + '회 유찰' : ' · 신건'));
+    add('감정가 → 최저가', '<b>' + money(d.appraisal) + '</b> → <b>' + money(d.low) + '</b>' + (d.ratio ? ' (' + d.ratio + '%)' : ''));
+    add('입찰보증금', (d.deposit ? money(d.deposit) : '—') + (d.depositRate ? ' (' + d.depositRate + '%)' : ''));
+    add('청구금액 · 채권합계', (d.claim ? money(d.claim) : '—') + (d.debtTotal ? ' / ' + money(d.debtTotal) : ''));
+    add('접수 · 개시 · 배당요구종기', [d.receivedAt, d.startedAt, d.dividendDue ? '배당요구종기 ' + d.dividendDue : ''].filter(Boolean).join(' · ') || '—');
+    add('물건 · 면적', esc(d.use || '—') + (d.landArea ? ' · 토지 ' + num(d.landArea) + '㎡' : '') + (d.bldArea ? ' · 건물 ' + num(d.bldArea) + '㎡' : ''));
+    add('소재지', '<b>' + esc(d.jibunAddr || d.addr || '—') + '</b>' + (d.roadAddr ? ' (' + esc(d.roadAddr) + ')' : ''), true);
+    add('등기 열람일', esc(d.registrySeenAt || '—'));
+    return '<div class="ah-precision">' +
+      '<div class="ah-p-head"><b>정밀 권리분석 리포트</b><span>' + esc((d.caseNo || '') + ' · ' + (d.court || '')) + '</span></div>' +
+      ahLegalHtml() +
+      '<div class="ah-sub-h">🏛️ 사건 개요</div><table class="ah-t ah-long"><tbody>' + rowsHtml(rows) + '</tbody></table>' +
+      ahTenantsHtml(d) + ahRegistryHtml(d) + ahLotsHtml(d) + ahInspectionHtml(d) +
+      ahDocsHtml(d, API_BASE) + ahPhotosHtml(d, API_BASE) +
+      ahLimitedHtml(d) + ahLegalHtml() +
+      '<div class="ah-note">데이터 제공: 경매마당(madangs.com) · 대법원 법원경매정보 (기준 ' + esc(m.at) + ')</div>' +
+      '</div>';
+  }
+
+  /* 초기 화면(주소로 권리 확인 카드)에서도 같은 정밀 상세를 그립니다. */
+  try {
+    global.LLANO_AH_DETAIL = { tenants: ahTenantsHtml, registry: ahRegistryHtml, lots: ahLotsHtml, inspection: ahInspectionHtml, docs: ahDocsHtml, photos: ahPhotosHtml, limited: ahLimitedHtml, legal: ahLegalHtml };
+  } catch (eAHD) { /* 무시 */ }
 
   function factsHtml(m, viewId) {
     var b = m.bldg || {};
@@ -21467,7 +21717,7 @@ body{font-weight:500!important;color:#1E2923}
 
     /* 2026-12-29 핵심 6줄 통일 — 맨 위에 큰 사진·지적도 + 핵심 6줄 카드(우측 상단 [📄 PDF 저장] 1개).
        길고 복잡한 실측 표·진행 현황·1장 요약은 모두 <details> 로 접습니다. */
-    var _pdfBtn = '<button type="button" class="ah-print ah-pdfbtn" data-gate="A4 1장 요약 인쇄" data-print="' + esc(viewId || '') + '">📄 PDF 저장</button>';
+    var _pdfBtn = '<button type="button" class="ah-print ah-pdfbtn" data-gate="정밀 권리분석 PDF 저장" data-print="' + esc(viewId || '') + '">📄 PDF 저장</button>';
     var _core6 = '';
     try {
       if (global.LLANO_RPT && typeof global.LLANO_RPT.core6Html === 'function' && m && m.data && m.data.ok === true) {
@@ -21777,8 +22027,14 @@ body{font-weight:500!important;color:#1E2923}
     if (ad) {
       rows.push(['경매 사건', (ad.caseNo || '') + ' · ' + (ad.court || '') + (ad.fails > 0 ? ' · ' + ad.fails + '회 유찰' : ' · 신건')]);
       rows.push(['감정가 → 최저가', money(ad.appraisal) + ' → ' + money(ad.low) + (ad.ratio ? ' (' + ad.ratio + '%)' : '')]);
-      rows.push(['임차인', (ad.tenants || []).length ? ad.tenants.length + '명 — 보증금·전입일은 왼쪽 카드 참고' : '등록된 임차인 없음(공개분)']);
-      rows.push(['등기 요약', (ad.registry || []).length ? ad.registry.length + '건 — 말소기준·근저당 순위를 원문 확인' : '—']);
+      rows.push(['임차인', (ad.tenants || []).length
+        ? ad.tenants.map(function (t) {
+            var rv = String(t.rent === null || t.rent === undefined ? '' : t.rent).trim();
+            var rentT = (rv && isFinite(Number(rv)) && Number(rv) > 0) ? ' · 차임 월 ' + num(Number(rv)) + '원' : (rv ? ' · 차임 ' + rv : '');
+            return (t.name || '이름 미확인') + ' — 보증금 ' + (t.deposit ? money(t.deposit) : '—') + rentT + (t.moveIn ? ' · 전입 ' + t.moveIn : '') + (t.confirm ? ' · 확정일자 ' + t.confirm : '');
+          }).join(' / ')
+        : '등록된 임차인 없음(공개분)']);
+      rows.push(['등기 현황', (ad.registry || []).length ? '전체 ' + ad.registry.length + '건 — 아래 등기부 현황 표(말소기준·순위) 참고' : '—']);
     }
     return {
       rows: rows,
@@ -22133,24 +22389,58 @@ body{font-weight:500!important;color:#1E2923}
   }
 
   /* ---------------------------------------------------------------- 인쇄 */
+  /* 2026-12-30 : 「PDF 저장」 = 정밀 권리분석 리포트(경매마당 상세 전부 + API 미제공 체크란 + LLANO_RPT 리서치 리포트) */
   function printSheet(view) {
-    if (!auth().isAuthorized()) { auth().gate('A4 1장 요약 인쇄'); return; }
+    if (!auth().isAuthorized()) { auth().gate('정밀 권리분석 PDF 저장'); return; }
     var m = state.model;
-    if (!m) { try { app().toast('error', '먼저 주소를 조회해 주세요', '위 주소창에서 조회하면 1장 요약이 만들어집니다.'); } catch (e) { /* 무시 */ } return; }
+    if (!m) { try { app().toast('error', '먼저 주소를 조회해 주세요', '위 주소창에서 조회하면 정밀 권리분석 PDF가 만들어집니다.'); } catch (e) { /* 무시 */ } return; }
     var host = document.getElementById('ah-print');
     if (!host) return;
     host.innerHTML = sheetForPrint(m, view || state.view);
     document.body.classList.add('ah-printing');
-    setTimeout(function () {
-      try { global.print(); } catch (e) { /* 무시 */ }
-      setTimeout(function () { document.body.classList.remove('ah-printing'); }, 800);
-    }, 120);
+    /* 인쇄 전용 사본의 사진은 lazy 대기를 풀어 미리 받습니다(사진 전체가 PDF에 들어가도록). */
+    try {
+      Array.prototype.forEach.call(host.querySelectorAll('img[loading="lazy"]'), function (im) {
+        im.setAttribute('loading', 'eager');
+        var s = im.getAttribute('src');
+        if (s) im.setAttribute('src', s);
+      });
+    } catch (eLazy) { /* 무시 */ }
+    try { if (global.LLANO_RPT && LLANO_RPT.hydrate) LLANO_RPT.hydrate(host); } catch (eH) { /* 무시 */ }
+    var done = false;
+    var cleanup = function () {
+      if (done) return; done = true;
+      document.body.classList.remove('ah-printing');
+      try { global.removeEventListener('afterprint', cleanup); } catch (eA) { /* 무시 */ }
+    };
+    try { global.addEventListener('afterprint', cleanup); } catch (eB) { /* 무시 */ }
+    var t0 = Date.now();
+    (function waitReady() {
+      var imgs = host.querySelectorAll('img');
+      var loading = 0;
+      for (var i = 0; i < imgs.length; i++) { if (!imgs[i].complete) loading++; }
+      if (loading && Date.now() - t0 < 4000) { setTimeout(waitReady, 150); return; }
+      setTimeout(function () {
+        try { global.print(); } catch (e) { cleanup(); }
+        setTimeout(cleanup, 8000);   /* afterprint 가 오지 않는 브라우저용 안전장치 */
+      }, 80);
+    })();
   }
 
   function sheetForPrint(m, view) {
-    var inner = reportHtml(m, view);
+    var d = m.auctionDetail || null;
+    var inner = '';
+    if (d) { try { inner += auctionPrecisionHtml(m, view, d); } catch (eP) { /* 무시 */ } }
+    try {
+      if (global.LLANO_RPT && m && m.data && m.data.ok === true) {
+        var opt = { noPrint: true, noCore6: true };
+        if (d && d.caseNo) opt.kind = 'auction';
+        inner += global.LLANO_RPT.html(m.data, opt);
+      }
+    } catch (eR) { /* 무시 */ }
+    if (!inner) inner = reportHtml(m, view);     /* 리포트 모듈이 없을 때만 옛 1장 요약 */
     return '<div class="ah-print-page">' +
-      '<div class="ah-print-brand"><b>LLANO</b> Discovery · RE:NPL Pro<span>' + esc(m.at) + '</span></div>' +
+      '<div class="ah-print-brand"><b>LLANO</b> Discovery · RE:NPL Pro · 정밀 권리분석 리포트<span>' + esc(m.at) + ' 조회</span></div>' +
       inner + '</div>';
   }
 
@@ -22249,14 +22539,14 @@ body{font-weight:500!important;color:#1E2923}
       q = (sp.get('addr') || '').trim();
       cn = String(sp.get('case') || '').replace(/\s+/g, '');
     } catch (e) { /* 무시 */ }
-    if (!q) q = lastAddr();
-    if (!q && !cn) return;
-    /* 2026-12-29 : 주소 없이 사건번호(case=)만으로 들어와도 그 사건으로 바로 조회합니다. */
-    if (!q && cn) {
-      /* 2026-12-29 — 사건번호를 입력칸에 채워 두지 않고 바로 조회합니다(조회 후 글씨가 남지 않게). */
+    /* 2026-12-30 : ?case= 만으로 들어오면 이전에 본 주소(localStorage.llanoLastAddr)를 버리고 그 사건으로만 조회합니다.
+       예전에는 lastAddr 이 먼저 적용되어 ?case=2024타경552 인데도 다른 주소(이전 조회)가 열렸습니다. */
+    if (cn && !q) {
       if (auth().isAuthorized()) lookup(cn, { caseNo: cn });
       return;
     }
+    if (!q) q = lastAddr();
+    if (!q) return;
     /* 2026-12-29 : 주소와 함께 사건번호(case=)로 들어오면 그 사건으로 조회합니다.
        전에는 case 파라미터를 무시해 진행 현황 없이 다른 사건으로 열렸습니다. */
     var cache = readCache()[cn ? (q + '|' + cn) : q];
