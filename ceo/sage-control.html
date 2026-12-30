@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04141C">
+<meta name="robots" content="noindex,nofollow">
+<title>📊 OpenAI 비용 · 통변 규칙 · 세이지 실행 현황 — 라노 CEO 관제실</title>
+<meta name="description" content="라노 CEO 관제실 전용 — OpenAI 단가·시간당 비용, 사주 통변 정본 규칙, 세이지 실행·검증 현황(비공개 · 관제실 PIN 인증 후에만 열림)">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<style>
+:root{
+  --ink:#F2FBF7; --mut:#B4D8CE; --soft:#8FC4B7; --mint:#8BF0C8; --mint2:#34D399;
+  --gold:#F5D98E; --amber:#FFC46B; --line:rgba(110,231,183,.22); --line2:rgba(150,220,200,.28);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:0;min-height:100vh;color:var(--ink);
+  background:#04121A;
+  background-image:
+    radial-gradient(1200px 560px at 6% -8%, rgba(13,74,63,.85) 0%, transparent 62%),
+    radial-gradient(1000px 520px at 96% 0%, rgba(12,46,76,.8) 0%, transparent 60%),
+    linear-gradient(180deg,#04161F 0%,#04121A 55%,#030C12 100%);
+  background-attachment:fixed;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.55;
+}
+a{color:#8FE9C8;text-decoration:none}
+button{font-family:inherit}
+.wrap{max-width:1380px;margin:0 auto;padding:14px 14px 40px}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+code.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;font-size:.92em;color:#C9FFE9}
+
+/* ── 상단 바 ── */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;
+  border-radius:18px;border:1.5px solid rgba(110,231,183,.28);
+  background:linear-gradient(135deg,rgba(9,42,44,.94),rgba(5,22,34,.97));
+  box-shadow:0 18px 44px -32px #000, inset 0 1px 0 rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand img{height:42px;width:auto;display:block;filter:drop-shadow(0 0 12px rgba(95,227,176,.25))}
+.brand .bt{min-width:0}
+.brand h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.02em;color:#fff;line-height:1.25}
+.brand .sub{display:block;font-size:14px;font-weight:700;color:#A9D2C7;margin-top:3px;line-height:1.4}
+.top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pill{font-size:14px;font-weight:900;color:#DDF3EC;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1.5px solid rgba(150,220,200,.24);white-space:nowrap;font-variant-numeric:tabular-nums}
+.auth-chip{font-size:14px;font-weight:900;border-radius:999px;padding:6px 12px;color:#7BFFC4;background:rgba(18,183,106,.15);border:1.5px solid rgba(18,183,106,.55);white-space:nowrap}
+.auth-chip.need{color:#FFC2C2;background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.55)}
+.tbtn{cursor:pointer;border-radius:999px;padding:7px 13px;font-size:14.5px;font-weight:900;color:#EAF6F2;background:rgba(255,255,255,.08);border:1.5px solid rgba(150,220,255,.34);transition:.15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.16)}
+
+/* ── 라이브 상태 바 ── */
+.livebar{border-radius:18px;border:1.5px solid rgba(110,231,183,.34);padding:13px 15px 14px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(6,52,42,.92),rgba(4,22,32,.96));box-shadow:0 16px 40px -30px #000}
+.lb-head{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:10px}
+.lb-ttl{font-size:18px;font-weight:900;color:#fff}
+.lb-src{font-size:13px;font-weight:700;color:#8FC4B7;overflow-wrap:anywhere}
+.lb-state{margin-left:auto;font-size:13.5px;font-weight:900;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.lb-state.wait{color:#CFE7DF;background:rgba(255,255,255,.07);border:1px solid rgba(150,220,200,.3)}
+.lb-state.ok{color:#7BFFC4;background:rgba(18,183,106,.16);border:1px solid rgba(18,183,106,.5)}
+.lb-state.fail{color:#FFC2C2;background:rgba(220,38,38,.18);border:1px solid rgba(220,38,38,.55)}
+.lb-rbtn{cursor:pointer;border-radius:999px;padding:4px 11px;font-size:13.5px;font-weight:900;color:#EAF6F2;background:rgba(255,255,255,.08);border:1.5px solid rgba(150,220,255,.3)}
+.lb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.lb-item{border-radius:13px;padding:9px 11px 8px;background:rgba(0,0,0,.26);border:1px solid rgba(110,231,183,.18);min-width:0}
+.lb-item .k{display:block;font-size:13px;font-weight:800;color:#9CCDBF;line-height:1.3}
+.lb-item .v{display:block;font-size:22px;font-weight:900;color:#fff;line-height:1.25;overflow-wrap:anywhere}
+.lb-item .v.ok{color:#7BFFC4}
+.lb-item .s{display:block;font-size:12.5px;font-weight:700;color:#8FC4B7;margin-top:1px;overflow-wrap:anywhere}
+.lb-fail{grid-column:1/-1;padding:16px 14px;border-radius:13px;font-size:16px;font-weight:900;color:#FFD0D0;background:rgba(60,10,10,.6);border:1.5px solid rgba(220,38,38,.5);line-height:1.6}
+.lb-fail small{display:block;font-size:13.5px;font-weight:700;color:#F0B9B9;margin-top:4px}
+
+/* ── 섹션 이동 칩 ── */
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.jump a{font-size:14.5px;font-weight:900;color:#DDF3EC;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1.5px solid rgba(150,220,200,.26);white-space:nowrap}
+.jump a:hover{background:rgba(255,255,255,.13)}
+
+/* ── 카드(섹션) ── */
+.card{border-radius:20px;padding:20px 22px 20px;margin-bottom:16px;min-width:0;
+  background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.028));
+  border:1.5px solid rgba(110,231,183,.2);box-shadow:0 16px 40px -30px #000}
+.card > h2{margin:0 0 6px;font-size:25px;font-weight:900;letter-spacing:-.02em;color:#fff;line-height:1.3}
+.card > h3{margin:18px 0 8px;font-size:19px;font-weight:900;color:#DFF6EE;line-height:1.35}
+.card .lead{margin:0 0 14px;font-size:15.5px;font-weight:700;color:#B9DBD2;line-height:1.6}
+.card .note{margin:12px 0 0;font-size:14.5px;font-weight:700;color:#9CC4BA;line-height:1.65}
+
+/* ── 표 ── */
+.tblwrap{width:100%;overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px}
+.tbl th{font-size:14px;font-weight:900;color:#9CCDBF;text-align:left;padding:9px 11px;border-bottom:1.5px solid rgba(110,231,183,.34);white-space:nowrap;vertical-align:bottom}
+.tbl td{padding:11px 11px;border-bottom:1px solid rgba(110,231,183,.13);vertical-align:middle;color:#E4F4EF;font-weight:700}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .mdl{font-weight:900;color:#fff;font-size:17px;white-space:nowrap}
+.tbl .mdl small{display:block;font-size:12.5px;font-weight:800;color:#8FC4B7;margin-top:1px}
+.tbl .hi{color:#7BFFC4;font-weight:900;font-size:19px}
+.tbl .big{font-size:18px;font-weight:900;color:#fff}
+.tbl tr.cur td{background:rgba(18,183,106,.10)}
+.tbl tr.bad td{background:rgba(245,158,11,.07)}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:900;border:1.5px solid;white-space:nowrap;line-height:1.5}
+.b-real{color:#7BFFC4;background:rgba(18,183,106,.15);border-color:rgba(52,211,153,.55)}
+.b-est{color:#F5D98E;background:rgba(245,217,142,.13);border-color:rgba(245,217,142,.5)}
+.b-ok{color:#7BFFC4;background:rgba(18,183,106,.15);border-color:rgba(52,211,153,.55)}
+.b-warn{color:#FFD08A;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.5)}
+.b-fail{color:#FFC2C2;background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.5)}
+.b-todo{color:#BFD7EA;background:rgba(125,211,252,.12);border-color:rgba(125,211,252,.45)}
+.b-cur{color:#03231A;background:linear-gradient(180deg,#8BF0C8,#34D399);border-color:#8BF0C8}
+
+/* ── 경고·안내 박스 ── */
+.warnbox{margin-top:14px;padding:13px 15px;border-radius:14px;font-size:15px;font-weight:800;color:#FFE2B8;background:rgba(245,158,11,.09);border:1.5px solid rgba(245,158,11,.42);line-height:1.6}
+.warnbox b{color:#FFD08A}
+.infobox{margin-top:12px;padding:13px 15px;border-radius:14px;font-size:15px;font-weight:800;color:#CFEDE3;background:rgba(255,255,255,.045);border:1px solid rgba(150,220,200,.2);line-height:1.6}
+.golink{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:12px 18px;border-radius:14px;font-size:17px;font-weight:900;color:#03231A;background:linear-gradient(180deg,#8BF0C8,#34D399);box-shadow:0 8px 20px -12px rgba(52,211,153,.9)}
+.golink:hover{filter:brightness(1.06)}
+
+/* ── 정본 규칙 흐름 ── */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 6px}
+.rstep{padding:14px 15px;border-radius:16px;background:rgba(0,0,0,.24);border:1.5px solid rgba(110,231,183,.22);min-width:0}
+.rstep .no{display:inline-block;font-size:13px;font-weight:900;color:#03231A;background:#8BF0C8;border-radius:999px;padding:1px 9px}
+.rstep > b{display:block;font-size:18.5px;color:#fff;margin:6px 0 5px;line-height:1.3}
+.rstep p b{display:inline;font-size:inherit;color:#EFFFDF;font-weight:900}
+.rstep p{margin:0;font-size:15px;color:#C4E2DA;font-weight:700;line-height:1.55}
+.rstep .big{font-size:17px;font-weight:900;color:#7BFFC4}
+.guards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:4px 0 0}
+.guard{padding:12px 10px;border-radius:14px;text-align:center;background:rgba(18,183,106,.10);border:1.5px solid rgba(52,211,153,.42);min-width:0}
+.guard b{display:block;font-size:17.5px;font-weight:900;color:#7BFFC4;line-height:1.3;overflow-wrap:anywhere}
+.guard span{display:block;font-size:13.5px;font-weight:800;color:#BFE5D9;margin-top:3px;line-height:1.3}
+
+/* ── 체크보드 (3분류) ── */
+.chk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.chk{border-radius:18px;padding:15px 15px 14px;border:1.5px solid;min-width:0}
+.chk.done{border-color:rgba(52,211,153,.45);background:rgba(18,183,106,.09)}
+.chk.warn{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)}
+.chk.todo{border-color:rgba(125,211,252,.42);background:rgba(125,211,252,.06)}
+.chk h3{margin:0 0 10px;font-size:20px;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chk .cnt{font-size:13.5px;font-weight:900;border-radius:999px;padding:2px 10px;background:rgba(0,0,0,.32);color:#DDF3EC}
+.chk ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.chk li{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.08)}
+.chk li > b{display:block;font-size:16.5px;color:#fff;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+.chk li .d b{display:inline;font-size:inherit;color:#fff;font-weight:900}
+.chk li .d{display:block;margin-top:3px;font-size:14.5px;color:#B9DBD2;line-height:1.55;font-weight:700;overflow-wrap:anywhere}
+.chk li .d em{font-style:normal;color:#FFD08A;font-weight:900}
+
+/* ── 하단 안내 ── */
+.foot{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(150,220,200,.14);font-size:14px;font-weight:700;color:#9CC4BA;line-height:1.7}
+.foot b{color:#CFEDE3}
+.foot p{margin:0 0 5px}
+.foot p:last-child{margin-bottom:0}
+
+/* ── PIN 게이트 (videos.html · cities.html 과 같은 패턴) ── */
+.gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(2,10,14,.88);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-card{width:100%;max-width:400px;border-radius:20px;padding:24px 22px 20px;text-align:center;
+  background:linear-gradient(165deg,rgba(12,52,46,.98),rgba(5,22,32,.99));
+  border:1.5px solid rgba(95,227,176,.45);box-shadow:0 30px 80px -30px #000}
+.gate-card .lk{font-size:38px;line-height:1;filter:drop-shadow(0 0 14px rgba(95,227,176,.55))}
+.gate-card h3{margin:12px 0 6px;font-size:20px;font-weight:900;color:#fff}
+.gate-card p{margin:0 0 16px;font-size:14.5px;font-weight:700;color:#A9D2C7;line-height:1.55}
+.gate-card input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid rgba(150,220,200,.32);background:rgba(0,0,0,.32);color:#fff;font-size:20px;font-weight:900;letter-spacing:.26em;text-align:center;outline:none}
+.gate-card input:focus{border-color:#5FE3B0;box-shadow:0 0 0 3px rgba(95,227,176,.22)}
+.gate-card button{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;cursor:pointer;font-size:16px;font-weight:900;
+  background:linear-gradient(180deg,#8BF0C8,#34D399);color:#03231A}
+.gate-card button:disabled{opacity:.6;cursor:default}
+.gate-err{min-height:20px;margin-top:9px;font-size:14px;font-weight:800;color:#FFB4B4}
+
+@media (max-width:1080px){
+  .lb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:1fr}
+  .guards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chk-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .wrap{padding:10px 10px 30px}
+  .top{padding:10px 12px;gap:8px}
+  .brand img{height:34px}
+  .brand h1{font-size:19px}
+  .brand .sub{font-size:13px}
+  .top-r{gap:6px}
+  .pill{font-size:13.5px;padding:5px 10px}
+  .auth-chip{font-size:13.5px;padding:5px 10px}
+  .tbtn{font-size:14px;padding:6px 11px}
+  .card{padding:15px 13px 15px;border-radius:17px}
+  .card > h2{font-size:21px}
+  .card > h3{font-size:17.5px}
+  .card .lead{font-size:15px}
+  .livebar{padding:11px 11px 12px}
+  .lb-ttl{font-size:16.5px}
+  .lb-item .v{font-size:20px}
+  .guards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chk h3{font-size:18.5px}
+
+  /* 표 → 모바일 카드형 */
+  .tbl{font-size:15.5px}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border:1.5px solid rgba(110,231,183,.22);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:rgba(255,255,255,.035)}
+  .tbl td{border:0;padding:6px 0 0;display:block;text-align:left}
+  .tbl td.num{text-align:left}
+  .tbl td::before{content:attr(data-l);display:block;font-size:12.5px;font-weight:900;color:#8FC4B7;letter-spacing:.01em;margin-bottom:1px}
+  .tbl td:first-child{display:block;text-align:left;font-size:18px;font-weight:900;color:#fff;padding:0 0 4px}
+  .tbl td:first-child::before{display:none}
+  .tbl td .hi{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+
+  <!-- ══════════ 상단 바 ══════════ -->
+  <header class="top">
+    <div class="brand">
+      <img src="../assets/llano_trade_logo_alpha.png?v=20261218trade" alt="LLANO 라노">
+      <div class="bt">
+        <h1>📊 OpenAI 비용 · 통변 규칙 · 세이지 실행 현황</h1>
+        <span class="sub">관제실 PIN 전용 · 실측과 추정을 배지로 구분 · 유료 OpenAI 호출 0원 · 문서 기준일 2026-12-30</span>
+      </div>
+    </div>
+    <div class="top-r">
+      <span class="auth-chip need" id="authChip">🔒 PIN 필요</span>
+      <a class="tbtn" href="./pnl.html" target="_blank" rel="noopener" title="손익판 — 누적 지출 원장·순수익">💹 손익판</a>
+      <a class="tbtn" href="./index.html" title="라노 CEO 관제실로">← 관제실</a>
+    </div>
+  </header>
+
+  <!-- ══════════ PIN 인증 뒤 표시 ══════════ -->
+  <div id="app" hidden>
+
+    <!-- ── 라이브 상태 바 ── -->
+    <section class="livebar" id="liveBar" aria-label="세이지 라이브 상태">
+      <div class="lb-head">
+        <span class="lb-ttl">🟢 라이브 상태</span>
+        <span class="lb-src mono">https://myeongunsaju.com/sage-brain-stats.json</span>
+        <span class="lb-state wait" id="lbState">불러오는 중…</span>
+        <button class="lb-rbtn" id="lbRetry" type="button" title="sage-brain-stats.json 다시 불러오기">↻ 다시 불러오기</button>
+      </div>
+      <div class="lb-grid" id="lbGrid" aria-live="polite">
+        <div class="lb-item"><span class="k">라이브 워커</span><b class="v mono">—</b></div>
+        <div class="lb-item"><span class="k">세이지 규칙</span><b class="v mono">—</b></div>
+        <div class="lb-item"><span class="k">누적 훈련 회차</span><b class="v mono">—</b></div>
+        <div class="lb-item"><span class="k">일일 사례</span><b class="v mono">—</b></div>
+        <div class="lb-item"><span class="k">카드 정본</span><b class="v mono">—</b></div>
+        <div class="lb-item"><span class="k">마지막 갱신</span><b class="v mono">—</b></div>
+      </div>
+    </section>
+
+    <!-- ── 섹션 이동 ── -->
+    <nav class="jump" aria-label="섹션 이동">
+      <a href="#secPrice">① OpenAI 단가·비용표</a>
+      <a href="#secRules">② 통변 정본 규칙</a>
+      <a href="#secResults">③ 실행·검증 결과</a>
+      <a href="#secCheck">④ 완료·미실행·미달 체크보드</a>
+      <a href="#secGate">⑤ 상용 합격 기준</a>
+    </nav>
+
+    <!-- ══════════ ① OpenAI 공식 단가 · 시간당 비용표 ══════════ -->
+    <section class="card" id="secPrice">
+      <h2>① OpenAI 공식 단가 · 시간당 비용표</h2>
+      <p class="lead">2026-12 말 확인 단가 · 환율 <b>1,400원 / $1</b> 가정.
+        텍스트는 <span class="badge b-real">실측</span> 토큰 사용량 <b class="mono">in 13,500 · out 100 tok</b>(1턴 기준)으로 계산했고,
+        10분·1시간은 턴 수 가정(<b>10분 = 10턴 · 1시간 = 60턴</b>)에 따른 <span class="badge b-est">추정</span>입니다.
+        음성은 오디오만 단순 <span class="badge b-est">추정</span>(분당 듣기 600 tok · 말하기 600 tok)입니다.</p>
+
+      <h3>💬 텍스트 모델 (1턴 = in 13,500 / out 100 tok)</h3>
+      <div class="tblwrap">
+        <table class="tbl" aria-label="텍스트 모델 비용표">
+          <thead>
+            <tr>
+              <th>모델</th>
+              <th class="num">1턴</th>
+              <th class="num">10분 추정</th>
+              <th class="num">1시간 추정</th>
+              <th>근거</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="cur">
+              <td class="mdl">gpt-4o-mini <span class="badge b-cur">현재 텍스트</span><small>명운사주 · 달결 라이브 가드 실측 모델</small></td>
+              <td data-l="1턴" class="num"><span class="hi mono">2.9원</span></td>
+              <td data-l="10분 추정" class="num big mono">29원</td>
+              <td data-l="1시간 추정" class="num big mono">176원</td>
+              <td data-l="근거"><span class="badge b-real">실측 토큰 기준</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">gpt-4.1-mini</td>
+              <td data-l="1턴" class="num"><span class="hi mono">7.8원</span></td>
+              <td data-l="10분 추정" class="num big mono">78원</td>
+              <td data-l="1시간 추정" class="num big mono">467원</td>
+              <td data-l="근거"><span class="badge b-est">추정</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">gpt-4.1</td>
+              <td data-l="1턴" class="num"><span class="hi mono">38.9원</span></td>
+              <td data-l="10분 추정" class="num big mono">389원</td>
+              <td data-l="1시간 추정" class="num big mono">2,335원</td>
+              <td data-l="근거"><span class="badge b-est">추정</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">gpt-4o</td>
+              <td data-l="1턴" class="num"><span class="hi mono">48.7원</span></td>
+              <td data-l="10분 추정" class="num big mono">487원</td>
+              <td data-l="1시간 추정" class="num big mono">2,920원</td>
+              <td data-l="근거"><span class="badge b-est">추정</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>🎙 음성 모델 (오디오만 단순 추정 · 분당 듣기 600 tok + 말하기 600 tok)</h3>
+      <div class="tblwrap">
+        <table class="tbl" aria-label="음성 모델 비용표">
+          <thead>
+            <tr>
+              <th>모델</th>
+              <th class="num">1분</th>
+              <th class="num">10분 추정</th>
+              <th class="num">1시간 추정</th>
+              <th>근거</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mdl">gpt-realtime-2.1-mini</td>
+              <td data-l="1분" class="num"><span class="hi mono">25원</span></td>
+              <td data-l="10분 추정" class="num big mono">252원</td>
+              <td data-l="1시간 추정" class="num big mono">1,512원</td>
+              <td data-l="근거"><span class="badge b-est">추정</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">gpt-realtime-2.1</td>
+              <td data-l="1분" class="num"><span class="hi mono">81원</span></td>
+              <td data-l="10분 추정" class="num big mono">806원</td>
+              <td data-l="1시간 추정" class="num big mono">4,838원</td>
+              <td data-l="근거"><span class="badge b-est">추정</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warnbox">⚠️ <b>구세대 모델 종료 예정</b> — <code class="k">gpt-4o</code> · <code class="k">gpt-4o-mini</code> · <code class="k">gpt-4.1</code> · <code class="k">gpt-4.1-mini</code> 는 <b>2027-01-14</b> 종료 예정(검색 표기 기준 · 공식 공지 원문 재확인 필요). 현재 라이브 텍스트 가드가 <code class="k">gpt-4o-mini</code> 이므로 종료 전 모델 전환이 필요합니다.</div>
+      <div class="infobox">현재 라이브 음성 경로 — <code class="k">gpt-realtime</code> 우선 → <code class="k">gpt-realtime-mini</code> 대체 (worker.js <code class="k">RT_MODELS</code> 실측). 위 표의 <code class="k">realtime-2.1</code> 계열은 2026-12 말 확인 단가 기준입니다.</div>
+
+      <a class="golink" href="./pnl.html" target="_blank" rel="noopener">💹 누적 지출 요약 · 손익판 열기 (/ceo/pnl.html)</a>
+    </section>
+
+    <!-- ══════════ ② 사주 통변 정본 규칙 1장 ══════════ -->
+    <section class="card" id="secRules">
+      <h2>② 사주 통변 정본 규칙 1장</h2>
+      <p class="lead"><b>단일 정본 원칙</b> — 계산과 연·월 판정은 <b>코드가 먼저 확정</b>하고, AI는 그 결론을 <b>바꾸지 않고 그대로</b> 말합니다.</p>
+
+      <div class="flow">
+        <div class="rstep">
+          <span class="no">STEP 1</span>
+          <b>코드가 먼저 확정</b>
+          <p>계산·연/월 판정은 <code class="k">sg50Line</code> + 진태양시 <b>-32분</b> · <b>8구간 통일</b>이 먼저 확정합니다.</p>
+        </div>
+        <div class="rstep">
+          <span class="no">STEP 2</span>
+          <b>정본 📌 줄 고정</b>
+          <p>엔진이 만든 <span class="big">📌 핵심 시기(엔진 기준)</span> 줄을 컨텍스트에 그대로 넣고, AI가 고쳐 쓰지 않습니다.</p>
+        </div>
+        <div class="rstep">
+          <span class="no">STEP 3</span>
+          <b>AI는 그대로 말한다</b>
+          <p>AI가 말하는 것은 <span class="big">결론 1줄 → 연/월 숫자 → 이유 1줄</span> 뿐입니다.</p>
+        </div>
+      </div>
+
+      <h3>🛡 4대 차단 가드 (실측 0건 확인)</h3>
+      <div class="guards">
+        <div class="guard"><b>2083 오염 0</b><span>응답·컨텍스트</span></div>
+        <div class="guard"><b>지난 달 표기 0</b><span>내년 포함만 표시</span></div>
+        <div class="guard"><b>희신==기신 0</b><span>7샘플 검사</span></div>
+        <div class="guard"><b>12운성 시지 모순 0</b><span>7샘플 검사</span></div>
+        <div class="guard"><b>402 PAYWALL 유지</b><span>비결제 게스트 차단</span></div>
+      </div>
+
+      <h3>🏠 두 사이트 현재 구조 — 명운사주 ↔ 달결 정본 통합</h3>
+      <div class="tblwrap">
+        <table class="tbl" aria-label="두 사이트 구조">
+          <thead>
+            <tr><th>구분</th><th>명운사주</th><th>달결</th><th>상태</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mdl">텍스트 모델</td>
+              <td data-l="명운사주">gpt-4o-mini</td>
+              <td data-l="달결">gpt-4o-mini</td>
+              <td data-l="상태"><span class="badge b-ok">동일</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">음성 모델</td>
+              <td data-l="명운사주">gpt-realtime → mini</td>
+              <td data-l="달결">gpt-realtime → mini</td>
+              <td data-l="상태"><span class="badge b-ok">동일</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">정본 계산</td>
+              <td data-l="명운사주">sg50Line · -32분</td>
+              <td data-l="달결">sg50Line · -32분</td>
+              <td data-l="상태"><span class="badge b-ok">통일 v741</span></td>
+            </tr>
+            <tr class="bad">
+              <td class="mdl">정본 통합 진행 상태</td>
+              <td data-l="명운사주">원국·진태양시·강약 54%·힘든 해·조심할 달 일치</td>
+              <td data-l="달결">풀리는 달(<code class="k">11월</code> vs <code class="k">2·3월</code>) · 2031년 생략 수리 진행 중</td>
+              <td data-l="상태"><span class="badge b-warn">수리 진행 중</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ ③ 실행·검증 결과표 ══════════ -->
+    <section class="card" id="secResults">
+      <h2>③ 실제 실행 · 검증 결과표 (v740 → v741 실측 기록)</h2>
+      <p class="lead">실서버 <code class="k">/ai/test-chat</code> 실제 호출 기록 그대로입니다.
+        출처: <span class="mono">scratch/dkfix_1230/v741_2q_results.json</span> · <span class="mono">v741_2q_verify.json</span> · <span class="mono">v741_truecheck.json</span> · <span class="mono">v741_sg50_check.json</span> · <span class="mono">scratch/dkcheck/v740_3q_results.json</span></p>
+
+      <div class="tblwrap">
+        <table class="tbl" aria-label="v740·v741 실측 결과">
+          <thead>
+            <tr>
+              <th>회차</th>
+              <th>시각 (KST)</th>
+              <th>문항</th>
+              <th>응답</th>
+              <th class="num">토큰 in / out</th>
+              <th class="num">비용</th>
+              <th>결과</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="bad">
+              <td class="mdl">v740<small>3문항 · 명운 서연 1 · 달결 하린 2</small></td>
+              <td data-l="시각" class="mono">2026-12-30 01:37</td>
+              <td data-l="문항">3문항</td>
+              <td data-l="응답">HTTP 200 ×3</td>
+              <td data-l="토큰" class="num mono">41,546 / 322</td>
+              <td data-l="비용" class="num"><span class="big mono">8.99원</span></td>
+              <td data-l="결과"><span class="badge b-fail">시주 불일치 적발</span> 명운 <b>신미(辛未)</b> vs 달결 <b>경오(庚午)</b></td>
+            </tr>
+            <tr class="cur">
+              <td class="mdl">v741<small>2문항 · 명운 서연 1 · 달결 하린(tot.) 1</small></td>
+              <td data-l="시각" class="mono">2026-12-30 11:31</td>
+              <td data-l="문항">2문항</td>
+              <td data-l="응답">HTTP 200 ×2</td>
+              <td data-l="토큰" class="num mono">27,356 / 184</td>
+              <td data-l="비용" class="num"><span class="big mono">5.90원</span></td>
+              <td data-l="결과"><span class="badge b-ok">일치 ✅</span> 원국·진태양시·강약 54%·힘든 해 2028·2029·조심할 달 2026.12 / 2027.1·4·5<br><span class="badge b-warn">불일치 확인</span> 풀리는 달 <code class="k">11월</code> vs <code class="k">2·3월</code> · 2031년 생략 — <b>수리 진행 중</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>🔎 항목별 대조 — v740(01:37) → v741(11:31)</h3>
+      <div class="tblwrap">
+        <table class="tbl" aria-label="v740 v741 항목별 대조">
+          <thead>
+            <tr><th>점검 항목</th><th>v740 · 01:37</th><th>v741 · 11:31</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mdl">원국 시주</td>
+              <td data-l="v740">명운 <b>신미(辛未)</b> vs 달결 <b>경오(庚午)</b> <span class="badge b-fail">불일치</span></td>
+              <td data-l="v741">두 사이트 <b>기유 신미 기해 경오(庚午)</b> <span class="badge b-ok">일치</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">진태양시</td>
+              <td data-l="v740">—</td>
+              <td data-l="v741">두 사이트 <b class="mono">12:28</b> (13:00 − 32분) <span class="badge b-ok">일치</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">강약</td>
+              <td data-l="v740">명운 중화 <b>51%</b> vs 달결 중화신강 <b>54%</b> <span class="badge b-fail">불일치</span></td>
+              <td data-l="v741">두 사이트 <b>54%</b> (명운 신강 · 달결 중화신강) <span class="badge b-ok">일치</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">용신 · 희신 · 기신</td>
+              <td data-l="v740">명운 불/물/나무 vs 달결 물/쇠/흙 <span class="badge b-fail">불일치</span></td>
+              <td data-l="v741">두 사이트 <b>물 / 쇠 / 흙</b> (yong 4 · yong2 3 · avoid 2) <span class="badge b-ok">일치</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">힘든 해</td>
+              <td data-l="v740">명운 2030·2033 vs 달결 2028·2029 <span class="badge b-fail">불일치</span></td>
+              <td data-l="v741">두 사이트 <b>2028 · 2029</b> <span class="badge b-ok">일치</span></td>
+            </tr>
+            <tr class="bad">
+              <td class="mdl">풀리는 해</td>
+              <td data-l="v740">명운 2026·2027·2031 / 달결 2026·2027·2031</td>
+              <td data-l="v741">명운 2026·2027·2031 / 달결 2026·2027 (<b>2031 생략</b>) <span class="badge b-warn">미달</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">조심할 달</td>
+              <td data-l="v740">명운 2026년 1·2·3·7월 (지난 달 포함) <span class="badge b-fail">불일치</span></td>
+              <td data-l="v741">두 사이트 <b>2026.12 · 2027.1·4·5</b> <span class="badge b-ok">일치</span></td>
+            </tr>
+            <tr class="bad">
+              <td class="mdl">풀리는 달</td>
+              <td data-l="v740">명운 2026년 5·6·11월 (달결 응답에 없음)</td>
+              <td data-l="v741">엔진·명운 <b>2027년 11월</b> / 달결 <b>2027년 2·3월</b> <span class="badge b-warn">불일치 · 수리중</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">2083 오염</td>
+              <td data-l="v740">0건</td>
+              <td data-l="v741"><b>0건</b> (응답 · 응답 JSON · 컨텍스트 모두 0) <span class="badge b-ok">통과</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">오프라인 7샘플</td>
+              <td data-l="v740">—</td>
+              <td data-l="v741">원국 7/7 · 강약% 7/7 · 용신/희신/기신 7/7 · 격국 7/7 · 12운성 7/7 <span class="badge b-ok">일치</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="infobox"><b>미실행 (0원 원칙)</b> — 유료 OpenAI 실음성 왕복 검증(립싱크 · 끼어들기 실기기 체감) · v741 이후 실제 AI 응답 재호출(수리 반영 후 재확인)은 유료 호출을 하지 않아 <b>미실행</b>입니다. → ④ 체크보드의 ⏳ 미실행 참고.</div>
+    </section>
+
+    <!-- ══════════ ④ 실행 완료 · 미실행 · 미달 체크보드 ══════════ -->
+    <section class="card" id="secCheck">
+      <h2>④ 실행 완료 · 미실행 · 미달 체크보드</h2>
+      <p class="lead">확인된 사실과 실측 수치만 기록했습니다. 점수·확률을 지어내지 않으며, 실행하지 못한 것은 <b>미실행</b>으로 그대로 둡니다.</p>
+      <div class="infobox" style="margin:0 0 14px"><b>⏱ 기록 기준 시점 11:45</b> — 그 뒤 11:54 라이브 워커 <b>v742</b> 배포 · 11:58 라이브 7샘플 캐처 검증(<span class="mono">v742_verify_live.json</span>)에서 풀리는 해·풀리는 달 포함 <b>7/7 일치</b>가 기록됐습니다(유료 AI 실호출 재검증은 미실행). 라이브 워커 버전은 상단 🟢 라이브 상태 바에 열 때마다 실시간 표시됩니다.</div>
+
+      <div class="chk-grid">
+        <!-- ✅ 실행 완료 -->
+        <div class="chk done">
+          <h3>✅ 실행 완료 <span class="cnt">8건</span></h3>
+          <ul>
+            <li><b>원국 · 진태양시 7/7 통일 (v741)</b><span class="d">오프라인 7샘플(1969~2003년생 · 서울/부산/대구): 원국 7/7 · 강약% 7/7 · 용신/희신/기신 7/7 · 격국 7/7 · 12운성 7/7 일치</span></li>
+            <li><b>📌 지난 달 표기 수리</b><span class="d">v741 응답: 조심할 달 <b>2026.12 · 2027.1·4·5</b> — 지난 달 표기 0건</span></li>
+            <li><b>2083 오염 0건</b><span class="d">v741 응답 · 응답 JSON · 컨텍스트 모두 0건</span></li>
+            <li><b>희신==기신 0건</b><span class="d">7샘플 검사 0건</span></li>
+            <li><b>402 PAYWALL 잠금</b><span class="d">비결제 게스트 상담 차단 유지</span></li>
+            <li><b>세이지 979 게이트</b><span class="d"><b>ok:true · violation_count 0</b> · cards_total 979 · 2026-12-30 11:54:27 재실행 실측</span></li>
+            <li><b>v740 3문항 실측 · 8.99원</b><span class="d">HTTP 200 ×3 · in 41,546 / out 322 · 시주 불일치 적발</span></li>
+            <li><b>v741 2문항 실측 · 5.90원</b><span class="d">HTTP 200 ×2 · in 27,356 / out 184 · 원국·진태양시·강약 54%·힘든 해·조심할 달 일치</span></li>
+          </ul>
+        </div>
+
+        <!-- ⚠️ 미달 · 수리중 -->
+        <div class="chk warn">
+          <h3>⚠️ 미달 · 수리중 <span class="cnt">3건</span></h3>
+          <ul>
+            <li><b>달결 「풀리는 달」</b><span class="d">엔진·명운 <b>11월</b> vs 달결 <b>2·3월</b> — 불일치 확인, <em>수리 진행 중</em></span></li>
+            <li><b>2031년 생략</b><span class="d">엔진 풀리는 해 <b>2026·2027·2031</b> vs 달결 <b>2026·2027</b> — <em>수리 진행 중</em></span></li>
+            <li><b>기존 블라인드 적중률</b><span class="d">과거 실측 참고: <b>v5.6 28.3% · v6.0 27.8%</b> — 목표치 미설정(맞춤 렌즈 검증 후 확정)</span></li>
+          </ul>
+        </div>
+
+        <!-- ⏳ 미실행 -->
+        <div class="chk todo">
+          <h3>⏳ 미실행 <span class="cnt">5건</span></h3>
+          <ul>
+            <li><b>유료 OpenAI 실음성 왕복</b><span class="d">립싱크 · 끼어들기 실기기 체감 — 0원 원칙으로 미실행</span></li>
+            <li><b>실결제 E2E 1건</b><span class="d">스마트스토어 / PayPal 실제 손님 결제 → 상담방 자동 오픈 — 미실행</span></li>
+            <li><b>v6.0 승격 여부 결정</b><span class="d">결정 전 — 미실행</span></li>
+            <li><b>gpt-4o / 4.1 2027-01-14 종료 공지 원문 확인 · 모델 전환</b><span class="d">검색 표기 기준만 확인 — 공식 공지 원문 재확인 필요</span></li>
+            <li><b>v741 이후 실제 AI 응답 재호출</b><span class="d">수리 반영 후 재확인 — 0원 원칙으로 미실행</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ ⑤ 명확한 통변 실전 합격 기준 (상용 게이트) ══════════ -->
+    <section class="card" id="secGate">
+      <h2>⑤ 명확한 통변 실전 합격 기준 (상용 게이트)</h2>
+      <p class="lead">이 표의 7개 항목이 모두 통과해야 「명확하게 통변한다」로 인정합니다. 상태: <span class="badge b-ok">✅ 통과</span> <span class="badge b-warn">⚠️ 미달·수리중</span> <span class="badge b-todo">⏳ 미실행</span></p>
+
+      <div class="tblwrap">
+        <table class="tbl" aria-label="상용 게이트 합격 기준">
+          <thead>
+            <tr><th>항목</th><th>현재 실측</th><th>합격 기준</th><th>상태</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mdl">원국 · 진태양시 · 강약% 일치</td>
+              <td data-l="현재 실측"><b>7/7 (100%)</b></td>
+              <td data-l="합격 기준">100%</td>
+              <td data-l="상태"><span class="badge b-ok">✅ 통과</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">힘든 해 · 조심할 달 일치</td>
+              <td data-l="현재 실측"><b>일치 (v741)</b></td>
+              <td data-l="합격 기준">100%</td>
+              <td data-l="상태"><span class="badge b-ok">✅ 통과</span></td>
+            </tr>
+            <tr class="bad">
+              <td class="mdl">풀리는 해 · 풀리는 달 일치</td>
+              <td data-l="현재 실측"><b>수리 진행중</b></td>
+              <td data-l="합격 기준">100%</td>
+              <td data-l="상태"><span class="badge b-warn">⚠️ 미달</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">치명 오류 (2083 · 지난 달 · 희신==기신 · 시지 모순)</td>
+              <td data-l="현재 실측"><b>0건</b></td>
+              <td data-l="합격 기준">0건</td>
+              <td data-l="상태"><span class="badge b-ok">✅ 통과</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">음성 동시 대화 실기기 왕복 (립싱크 · 끼어들기)</td>
+              <td data-l="현재 실측"><b>미실행</b></td>
+              <td data-l="합격 기준">최소 1회 통과</td>
+              <td data-l="상태"><span class="badge b-todo">⏳ 미실행</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">결제 → 상담방 자동 오픈 실결제 E2E</td>
+              <td data-l="현재 실측"><b>미실행</b></td>
+              <td data-l="합격 기준">최소 1건 통과</td>
+              <td data-l="상태"><span class="badge b-todo">⏳ 미실행</span></td>
+            </tr>
+            <tr>
+              <td class="mdl">블라인드 적중률 (과거 실측 참고)</td>
+              <td data-l="현재 실측"><b>27.8% ~ 28.3%</b><br><small style="font-weight:700;color:#8FC4B7">v6.0 27.8% · v5.6 28.3%</small></td>
+              <td data-l="합격 기준">목표치 미설정 (맞춤 렌즈 검증 후 확정)</td>
+              <td data-l="상태"><span class="badge b-todo">⏳ 미실행</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note">11:45 브리핑 기준 — 현재 통과 <b>3항목</b> · 미달·수리중 <b>1항목</b> · 미실행 <b>3항목</b> (7항목 중 <b>3항목</b> 통과 상태).</p>
+    </section>
+
+    <!-- ── 하단 안내 ── -->
+    <div class="foot">
+      <p><b>출처</b> — 라이브: <span class="mono">https://myeongunsaju.com/sage-brain-stats.json</span> (화면 열 때마다 실시간 조회 · 실패 시 값을 표시하지 않고 「불러오기 실패」로 표기). 실측 기록: <span class="mono">scratch/dkfix_1230/v741_2q_results.json · v741_2q_verify.json · v741_truecheck.json · v741_sg50_check.json</span> · <span class="mono">scratch/dkcheck/v740_3q_results.json</span> · <span class="mono">work/sage_versions/v6.0/check_sage_100pct_gate.py</span>.</p>
+      <p><b>원칙</b> — 유료 OpenAI 호출 0원 · 실측과 추정을 배지로 구분 · 없는 값은 지어내지 않음 · 개인정보(생년월일 등) 0건.</p>
+      <p><b>보호</b> — 관제실과 같은 PIN·같은 세션(localStorage <span class="mono">ceo.sess.v1</span>)입니다. PIN 인증 전에는 본문이 열리지 않습니다.</p>
+    </div>
+  </div>
+
+  <!-- ══════════ PIN 게이트 ══════════ -->
+  <div class="gate" id="gate" hidden>
+    <form class="gate-card" id="gateForm" autocomplete="off">
+      <div class="lk">🔐</div>
+      <h3>관제실 PIN으로 열기</h3>
+      <p>관제실과 같은 PIN·같은 세션입니다.<br>PIN을 넣으면 비용 · 통변 규칙 · 세이지 실행 현황이 열립니다.</p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 PIN" maxlength="32">
+      <button id="pinGo" type="submit">열기</button>
+      <div class="gate-err" id="pinErr"></div>
+    </form>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  if (window.__LLANO_SAGE_CONTROL__) return;
+  window.__LLANO_SAGE_CONTROL__ = true;
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var SESSKEY = 'ceo.sess.v1';
+  var PINKEY = 'ceo.pin.v1';
+  var STATS_URL = 'https://myeongunsaju.com/sage-brain-stats.json';
+
+  var S = { token: '', pin: '', lastAt: 0, live: null };
+  var $ = function (s) { return document.querySelector(s); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function shortErr(e, status) {
+    if (status === 401) return 'PIN 인증이 필요합니다';
+    if (!e) return '연결 실패';
+    var s = String(e.message || e);
+    if (/Failed to fetch|NetworkError|load failed/i.test(s)) return '인터넷 연결을 확인해 주세요';
+    return s.slice(0, 60);
+  }
+  function fmtKst(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso == null ? '' : iso);
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return k.getUTCFullYear() + '-' + pad2(k.getUTCMonth() + 1) + '-' + pad2(k.getUTCDate()) + ' ' + pad2(k.getUTCHours()) + ':' + pad2(k.getUTCMinutes());
+  }
+  function nowKst() {
+    var k = new Date(Date.now() + 9 * 3600 * 1000);
+    return pad2(k.getUTCHours()) + ':' + pad2(k.getUTCMinutes()) + ':' + pad2(k.getUTCSeconds());
+  }
+
+  /* ── 인증: 관제실·videos·cities 와 같은 세션 토큰(ceo.sess.v1) 공유 ── */
+  function sessRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e) { }
+    return null;
+  }
+  function sessWrite(t, until) {
+    S.token = String(t || '');
+    try { localStorage.setItem(SESSKEY, JSON.stringify({ t: S.token, until: until || '' })); } catch (e) { }
+  }
+  function gate(show, msg) {
+    var g = $('#gate'), chip = $('#authChip');
+    if (g) g.hidden = !show;
+    if (chip) {
+      chip.className = 'auth-chip' + (show ? ' need' : '');
+      chip.textContent = show ? '🔒 PIN 필요' : '🔐 PIN 인증됨';
+    }
+    if (msg) { var er = $('#pinErr'); if (er) er.textContent = msg; }
+  }
+  function authFail(msg) {
+    S.token = ''; S.pin = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e) { }
+    try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+    $('#app').hidden = true;
+    gate(true, msg || '세션이 만료되었습니다. PIN을 다시 넣어 주세요.');
+  }
+  function unlock() {
+    gate(false);
+    var app = $('#app');
+    if (app.hidden) { app.hidden = false; }
+    S.lastAt = Date.now();
+    if (!S.live) loadLive();
+  }
+  function verifySession() {
+    return fetch(API + '/ceo/session?token=' + encodeURIComponent(S.token), {
+      headers: { 'X-Admin-Token': S.token }, cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.ok !== true) { var e = new Error((d && d.message) || '세션 확인 실패'); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+  function loginPin(pin) {
+    return fetch(API + '/ceo/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: pin, site: 'ceo', days: 30, page: '/ceo/sage-control.html' }),
+      cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.ok !== true) { var e = new Error((d && d.message) || 'PIN 확인 실패'); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+
+  /* ── 라이브 상태 바: sage-brain-stats.json 실제 fetch (정적 폴백 없음) ── */
+  function itemHTML(k, v, sub, okCls) {
+    return '<div class="lb-item"><span class="k">' + esc(k) + '</span>' +
+      '<b class="v mono' + (okCls ? ' ok' : '') + '">' + esc(v) + '</b>' +
+      (sub ? '<span class="s">' + esc(sub) + '</span>' : '') + '</div>';
+  }
+  function renderLive(d) {
+    S.live = d;
+    var h = '';
+    h += itemHTML('라이브 워커', d.liveWorkerVersion || '미확인', d.liveWorkerDeployedAt ? ('배포 ' + fmtKst(d.liveWorkerDeployedAt)) : '', true);
+    h += itemHTML('세이지 규칙', d.sageRuleVersion || '미확인', d.sageRuleDeployedAt ? ('배포 ' + fmtKst(d.sageRuleDeployedAt)) : '', true);
+    h += itemHTML('누적 훈련 회차', (d.trainingRound != null ? d.trainingRound + '회' : '미확인'), 'trainingRound', false);
+    h += itemHTML('일일 사례', (d.dailyCases != null ? d.dailyCases + '건' : '미확인'), 'dailyCases', false);
+    h += itemHTML('카드 정본', (d.cardsTotal != null ? d.cardsTotal + '장' : '미확인'), 'cardsTotal', false);
+    h += itemHTML('마지막 갱신', d.lastUpdated || '미확인', '조회 ' + nowKst() + ' KST', false);
+    if (d.version) h += itemHTML('세이지 데이터', d.version, 'rules ' + (d.rules != null ? d.rules : '—') + ' · classics ' + (d.classics != null ? d.classics : '—'), false);
+    if (d.engineCoreLabel) h += itemHTML('엔진 코어', String(d.engineCoreLabel), 'engineCoreLabel', false);
+    $('#lbGrid').innerHTML = h;
+  }
+  function renderLiveFail(err) {
+    S.live = null;
+    var msg = (err && err.message) ? String(err.message).slice(0, 80) : '응답 없음';
+    $('#lbGrid').innerHTML = '<div class="lb-fail">⚠️ 불러오기 실패 — sage-brain-stats.json 응답을 받지 못해 라이브 값을 표시하지 않습니다.' +
+      '<small>사유: ' + esc(msg) + ' · 잠시 뒤 ↻ 다시 불러오기를 눌러 주세요. (정적 폴백 값을 보여주지 않습니다)</small></div>';
+  }
+  function loadLive() {
+    var st = $('#lbState');
+    if (st) { st.textContent = '불러오는 중…'; st.className = 'lb-state wait'; }
+    return fetch(STATS_URL, { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error('HTTP ' + r.status); e.http = r.status; throw e; }
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d || typeof d !== 'object' || d.liveWorkerVersion == null) { throw new Error('형식 오류'); }
+        renderLive(d);
+        if (st) { st.textContent = '실시간 연결됨 · ' + nowKst() + ' KST'; st.className = 'lb-state ok'; }
+        return d;
+      })
+      .catch(function (e) {
+        renderLiveFail(e);
+        if (st) { st.textContent = '불러오기 실패'; st.className = 'lb-state fail'; }
+        return null;
+      });
+  }
+
+  /* ── 이벤트 ── */
+  function bind() {
+    var form = $('#gateForm'), inp = $('#pinInput');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pin = String((inp && inp.value) || '').trim();
+      if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
+      $('#pinErr').textContent = '확인 중…';
+      $('#pinGo').disabled = true;
+      loginPin(pin).then(function (d) {
+        S.pin = pin; sessWrite(d.token || '', d.until || '');
+        try { sessionStorage.setItem(PINKEY, pin); } catch (e) { }
+        if (inp) inp.value = '';
+        $('#pinGo').disabled = false;
+        unlock();
+      }).catch(function (e) {
+        $('#pinGo').disabled = false;
+        gate(true, 'PIN이 맞지 않습니다 (' + shortErr(e, e && e.status) + ')');
+      });
+    });
+    $('#lbRetry').addEventListener('click', function () { loadLive(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && S.token && S.lastAt && Date.now() - S.lastAt > 60000) {
+        verifySession().then(function () { S.lastAt = Date.now(); }).catch(function (e) {
+          if (e && e.status === 401) authFail();
+        });
+      }
+    });
+  }
+
+  function boot() {
+    bind();
+    var s = sessRead();
+    if (s) {
+      S.token = s.t;
+      verifySession().then(function () {
+        unlock();
+      }).catch(function () {
+        S.token = '';
+        try { localStorage.removeItem(SESSKEY); } catch (e1) { }
+        var pin = ''; try { pin = sessionStorage.getItem(PINKEY) || ''; } catch (e2) { }
+        if (pin) {
+          loginPin(pin).then(function (d) {
+            S.pin = pin; sessWrite(d.token || '', d.until || '');
+            unlock();
+          }).catch(function () { gate(true, ''); });
+        } else { gate(true, ''); }
+      });
+      return;
+    }
+    var pin2 = ''; try { pin2 = sessionStorage.getItem(PINKEY) || ''; } catch (e3) { }
+    if (pin2) {
+      loginPin(pin2).then(function (d) {
+        S.pin = pin2; sessWrite(d.token || '', d.until || '');
+        unlock();
+      }).catch(function () { gate(true, ''); });
+    } else {
+      gate(true, '');
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.LLANO_SAGE_CONTROL = {
+    state: function () { return S; },
+    reloadLive: loadLive
+  };
+})();
+</script>
+</body>
+</html>
