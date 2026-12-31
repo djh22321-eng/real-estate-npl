@@ -208,10 +208,10 @@ AO_HUB = """<section class="hub bpanel on" id="hub" data-bp="hub" role="tabpanel
       <div class="ao-panel">
         <div class="ao-ph">
           <h3>🆕 오늘의 NEW 추천 물건 (<span id="hubNewCount">1</span>건)</h3>
-          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-48.6%</span> · <span id="hubBest">+317.9%</span> 보기 →</a>
+          <a href="#board-s1" data-sec="s1">전체 <span id="hubDisc">-48.7%</span> · <span id="hubBest">+317.9%</span> 보기 →</a>
         </div>
         <div class="ao-plist">
-          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 용인시 수지구 신봉동 911 신봉마을자이2차 207동 16층 1606호</b><small>2024타경91158 · 1/27 3회 · 최저 4억 9,630만 (-29%)</small></div><em>예상 +44.1%</em></a>
+          <a class="ao-prow" href="#board-s1" data-sec="s1"><div><b>경기 고양시 일산서구 덕이동 1521 덕이동태영아파트 104동 7층 702호</b><small>2025타경2305 · 1/20 3차 · 최저 1억 8,179만 (-43%)</small></div><em>예상 +100.7%</em></a>
         </div>
       </div>
 
