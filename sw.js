@@ -7,7 +7,7 @@
 /* 2026-12-17 — 화면을 덮던 누끼 아바타 '실장'(studio/) 을 내리면서, 미리 받아 두던
    아바타 영상·얼굴(약 1.1MB)도 캐시 목록에서 뺐습니다. 첫 설치·오프라인 준비가 그만큼 가볍습니다.
    (AI 안내는 글 Q&A 위젯 src/llano_voice_assistant.js — 필요할 때 네트워크에서 바로 받습니다) */
-const VERSION = 'llano-sw-20270101-evening-auction60';
+const VERSION = 'llano-sw-20270101-layout-v2';
 const CORE = [
   '/', '/index.html', '/analyzer.html', '/privacy.html', '/manifest.webmanifest',
   '/src/llano_voice_assistant.js?v=20261229voice',
@@ -27,7 +27,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k.startsWith('llano-sw-') && k !== VERSION).map((k) => caches.delete(k)));
       await self.clients.claim();
     })()
   );
@@ -41,6 +41,7 @@ self.addEventListener('fetch', (e) => {
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.origin !== self.location.origin) return;
+  if (!CORE.some(path => path.split('?')[0] === url.pathname) && !/\.(css|js|woff2?|png|svg|webp|ico|jpe?g)$/i.test(url.pathname)) return;
   if (url.pathname.endsWith('.mp4') || url.pathname.endsWith('.wav') || url.pathname.endsWith('.mp3')) return;
 
   e.respondWith(
@@ -53,7 +54,7 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       } catch (err) {
-        const hit = await caches.match(req, { ignoreSearch: true });
+        const hit = await (await caches.open(VERSION)).match(req, { ignoreSearch: req.mode === 'navigate' });
         if (hit) return hit;
         if (req.mode === 'navigate') {
           const shell = (await caches.match('/index.html')) || (await caches.match('/'));
