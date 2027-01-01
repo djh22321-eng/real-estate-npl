@@ -114,6 +114,7 @@
   function won(n) { return (Math.round(Number(n) || 0)).toLocaleString('ko-KR'); }
   function eok(n) {
     n = Number(n) || 0;
+    if (n >= 10000) n = Math.round(n / 10000) * 10000;
     if (n >= 100000000) {
       var a = Math.floor(n / 100000000), b = Math.round((n % 100000000) / 10000);
       return a + '억' + (b ? ' ' + won(b) + '만' : '');
@@ -122,7 +123,7 @@
     return won(n);
   }
   function pyeong(m2) { return (Number(m2) || 0) / 3.3058; }
-  function num(v, d) { var n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? n : (d || 0); }
+  function num(v, d) { var raw = String(v == null ? '' : v).trim(); var n = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(raw) ? Number(raw.replace(/,/g, '')) : NaN; return isFinite(n) && n > 0 ? n : (d || 0); }
   function toast(msg) {
     var t = $('#toast');
     if (!t) return;
@@ -131,12 +132,12 @@
     toast._t = setTimeout(function () { t.hidden = true; }, 2600);
   }
   function jget(path) {
-    return fetch(API + path, { method: 'GET' }).then(function (r) { return r.json(); });
+    return llJson(API + path, { method: 'GET' });
   }
   function jpost(path, body) {
-    return fetch(API + path, {
+    return llJson(API + path, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
-    }).then(function (r) { return r.json(); });
+    }, path === '/ai/gen-image' ? 120000 : 30000);
   }
 
   /* ── 화면 만들기 ─────────────────────────────────────────── */
@@ -274,6 +275,13 @@
     if (S.busy) return;
     var addr = ($('#bsAddr').value || '').trim();
     if (addr.length < 4) { toast('주소를 넣어 주세요. (예: 인천 연수구 선학동 340)'); return; }
+    for (var id of ['#bsArea','#bsRent','#bsPrice','#bsTicket']) {
+      var field = $(id);
+      if (field && field.value.trim() && !num(field.value, 0)) {
+        $('#bsPlanState').textContent = '면적과 금액은 양수로 입력하거나 비워 주세요.';
+        field.focus(); return;
+      }
+    }
     S.busy = true;
     $('#bsPlanState').textContent = '건축물대장·실거래를 조회하는 중…';
     $('#bsGo').disabled = true;
@@ -291,7 +299,7 @@
       var area = areaIn;
       /* 한 지번에 건물이 여러 동이면 대장의 면적은 '동 하나'의 값이라 전체로 쓰면 크게 틀립니다.
          이때는 자동으로 채우지 않고 직접 입력을 받습니다. */
-      if (!area && b.ok && !b.ambiguous) area = Number(b.totArea) || Number(b.archArea) || 0;
+      if (!area && b.ok && !b.ambiguous) area = num(b.totArea, 0);
       if (!area) area = 0;
       var plan = makePlan({ addr: addr, use: use, scope: scope, area: area, bldg: b, rents: rents });
       S.plan = plan;
@@ -588,18 +596,19 @@
     $('#bsAiImg').addEventListener('click', function () {
       var btn = this;
       btn.disabled = true;
-      $('#bsAiState').textContent = 'AI가 그림을 그리는 중… (최대 1분)';
+      $('#bsAiState').textContent = 'AI가 그림을 그리는 중… (최대 2분)';
       var prompt = style.name + ' 스타일 ' + room + ' 인테리어, ' + style.desc
         + ' 한국 아파트 실내, 자연광, 실제 사진 같은 질감, 가구 배치 포함, 화려한 장식 없이 정돈된 구도';
-      jpost('/ai/gen-image', { prompt: prompt, size: '1024x1024' }).then(function (r) {
-        if (r && r.ok && (r.dataUrl || r.image || r.b64 || r.data)) {
-          var src = r.dataUrl || r.image || r.b64 || r.data;
-          if (src.indexOf('data:') !== 0) src = 'data:image/png;base64,' + src;
+      jpost('/ai/gen-image', { uid: window.LLANO_CREDIT ? window.LLANO_CREDIT.uid() : '', prompt: prompt, size: '1024x1024' }).then(function (r) {
+        if (r && r.ok && (r.dataUrl || r.url || r.image || r.b64 || r.data)) {
+          var src = r.dataUrl || r.url || r.image || r.b64 || r.data;
+          if (typeof src !== 'string') throw new Error('image');
+          if (!/^https:\/\//i.test(src) && !/^data:image\/(png|jpeg|webp);base64,/i.test(src)) src = 'data:image/png;base64,' + src;
           S.after = src;
           $('#bsAiState').textContent = '';
           var box = document.createElement('div');
           box.className = 'bs-ba after';
-          box.innerHTML = '<i>AI 참고 이미지 · ' + esc(style.name) + '</i><img src="' + src + '" alt="AI 참고 이미지">';
+          box.innerHTML = '<i>AI 참고 이미지 · ' + esc(style.name) + '</i><img src="' + esc(src) + '" alt="AI 참고 이미지">';
           var host = $('#bsPres .bs-before');
           if (host) host.appendChild(box);
           toast('AI 참고 이미지를 만들었습니다');
@@ -633,8 +642,7 @@
       navigator.clipboard.writeText(text + '\n' + u).then(function () { toast('공유 링크를 복사했어요 — 카톡·SNS에 붙여 넣으세요'); })
         .catch(function () { toast(u); });
     } else toast(u);
-    /* SNS 톡 공용방에도 카드로 남깁니다(서버 공유). */
-    jpost('/ai/sns/messages', { room: 'global', who: '라노 건축 시뮬레이터', text: text + '\n' + u }).catch(function () { });
+
   }
 
   function planDoc() {

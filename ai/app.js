@@ -1600,6 +1600,7 @@
         return r.text().then(function (txt) {
           var j = null; try { j = JSON.parse(txt); } catch (e) { j = null; }
           if (!j) { fail('서버 응답을 읽지 못했습니다.'); return; }
+          if (!r.ok) { j.ok = false; j.message = j.message || j.error || ('HTTP ' + r.status); }
           finish(j);
         });
       }
@@ -1634,6 +1635,7 @@
       function pump() {
         return reader.read().then(function (rr) {
           if (rr.done) {
+            buf += dec.decode();
             var tail = buf.replace(/\r$/, '');
             if (tail) { handleLine(tail); buf = ''; }
             if (!finished) fail('응답이 중간에 끊겼습니다. 다시 한 번 말씀해 주세요.');
@@ -1641,10 +1643,11 @@
           }
           buf += dec.decode(rr.value, { stream: true });
           var i;
-          while ((i = buf.indexOf('\n')) >= 0) {
+          while (!finished && (i = buf.indexOf('\n')) >= 0) {
             handleLine(buf.slice(0, i));
             buf = buf.slice(i + 1);
           }
+          if (finished) return reader.cancel().catch(function () {});
           return pump();
         });
       }
@@ -6976,9 +6979,9 @@
       return h;
     }
     function sharePost(path, body) {
-      return fetch(API + path, {
+      return llJson(API + path, {
         method: 'POST', headers: shareAcctHdr(), body: JSON.stringify(body || {})
-      }).then(function (r) { return r.json(); }).then(function (j) { SHARE.on = !!(j && j.ok); SHARE.err = 0; return j; })
+      }).then(function (j) { SHARE.on = !!(j && j.ok); SHARE.err = 0; return j; })
         .catch(function () { SHARE.on = false; SHARE.err++; return null; });
     }
     function shareGet(path) {
@@ -6986,7 +6989,7 @@
       try {
         if (ACCT && ACCT.id) p += (p.indexOf('?') < 0 ? '?' : '&') + 'me=' + encodeURIComponent(String(ACCT.id));
       } catch (e0) { }
-      return fetch(p, { headers: shareAcctHdr() }).then(function (r) { return r.json(); })
+      return llJson(p, { headers: shareAcctHdr(), cache: 'no-store' })
         .then(function (j) { SHARE.on = !!(j && j.ok); SHARE.err = 0; return j; })
         .catch(function () { SHARE.on = false; SHARE.err++; return null; });
     }
@@ -7140,21 +7143,8 @@
           try { snsUnreadInitFromRooms(j && j.rooms); } catch (eU0) { }
         });
       }).then(function () {
-        return shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=0');
-      }).then(function (j) {
-        if (j && j.ok && Array.isArray(j.msgs)) {
-          var cur = shareCurRoom();
-          /* 2026-12-17 (#fixall) — 서버가 빈 값(권한·장애)을 주어도 이 기기의 대화를 지우지 않습니다 */
-          var got = j.msgs.map(shareMsgShape);
-          if (got.length || !(cur.msgs || []).length) cur.msgs = got;
-          SHARE.lastTs = Number(j.lastTs) || 0;
-          try { snsUnreadClear(cur.id); } catch (eU1) { }
-          saveSns();
-        }
-        shareBadge();
-        renderSns();
-        shareStartPoll();
-      }).catch(function () { shareBadge(); });
+        return loadRoom();
+      }).catch(function () { shareBadge(); }).finally(shareStartPoll);
     }
     function shareStartPoll() {
       if (SHARE.timer) return;
@@ -7296,71 +7286,86 @@
         });
       });
     }
-    function shareTick() {
-      if (document.hidden) return;
-      if ($('#snsView') && $('#snsView').hidden) return;
-      SHARE.tick++;
-      shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=' + (SHARE.lastTs || 0))
+    var roomEpoch = 0, reading = null;
+    function readMessages(full) {
+      var room = activeRoomId, epoch = roomEpoch, account = ACCT.id;
+      if (!room) return Promise.resolve();
+      if (reading && reading.room === room && reading.epoch === epoch) return reading.promise;
+      var task = reading = {room:room, epoch:epoch};
+      task.promise = shareGet('/ai/sns/messages?room=' + encodeURIComponent(room) + '&since=' + (full ? 0 : SHARE.lastTs || 0))
         .then(function (j) {
-          if (!j || !j.ok) { shareBadge(); return; }
-          if (Array.isArray(j.msgs) && j.msgs.length) {
-            var cur = shareCurRoom();
-            (cur.msgs = cur.msgs || []);
-            var fresh = 0;
-            j.msgs.forEach(function (m) {
-              var ts = Number(m.ts) || 0;
-              var dup = cur.msgs.some(function (x) {
-                if (Number(x.ts) === ts) return true;
-                /* 내가 방금 보낸 메시지(로컬 ts)와 서버 ts 가 다르므로 60초 안 같은 내용은 한 번만 */
-                return Math.abs((Number(x.ts) || 0) - ts) < 60000 && String(x.text || '') === String(m.t || '')
-                  && String(x.who || '') === String(m.w || '');
-              });
-              if (!dup) { cur.msgs.push(shareMsgShape(m)); if (String(m.w || '') !== shareMyName()) fresh++; }
-            });
-            SHARE.lastTs = Math.max(SHARE.lastTs || 0, Number(j.lastTs) || 0);
-            saveSns();
-            renderSns();
-            /* 보고 있는 방이면 읽은 것으로 — 배지·알림 없음 */
-            if (j.msgs.length && snsChatOpen) { try { snsUnreadClear(cur.id); } catch (eU2) { } }
-            if (fresh > 0 && snsChatOpen) { try { snsNotifyPing(1, cur.title || ''); } catch (eN0) { } }
+          if (epoch !== roomEpoch || room !== activeRoomId || account !== ACCT.id) return;
+          var cur = shareCurRoom();
+          if (!cur || cur.id !== room || !j || !j.ok || !Array.isArray(j.msgs)) return shareBadge();
+          var old = cur.msgs || [], next = full && j.msgs.length ? [] : old.slice(), fresh = 0;
+          var key = function (m) { return m.i ? 'id:' + m.i : JSON.stringify([m.ts,m.who,m.text,m.img]); };
+          var seen = new Set(next.map(key));
+          j.msgs.forEach(function (raw) {
+            if (!raw || typeof raw !== 'object') return;
+            var m = shareMsgShape(raw), k = key(m);
+            if (seen.has(k)) {
+              var echoed = next.find(function (x) { return x.delivery && key(x) === k; });
+              if (echoed) { delete echoed.delivery; echoed.ts = m.ts; }
+              return;
+            }
+            seen.add(k);
+            next.push(m);
+            if (!m.me) fresh++;
+          });
+          if (full && next.length) old.forEach(function (m) {
+            if (m.delivery && !seen.has(key(m))) next.push(m);
+          });
+          cur.msgs = next;
+          SHARE.lastTs = Math.max(SHARE.lastTs || 0, Number(j.lastTs) || 0);
+          if (full || j.msgs.length) {
+            saveSns(); renderSns();
+            if (snsChatOpen) snsUnreadClear(room);
+            if (!full && fresh && snsChatOpen) snsNotifyPing(fresh, cur.title || '');
           }
           shareBadge();
-          if (SHARE.tick % 4 === 0) shareGet('/ai/sns/members').then(function (mm) {
-            if (mm && mm.ok && mm.members) { shareMergeMembers(mm.members); renderMembersBar(); }
-          });
-        });
+        }).catch(function () { shareBadge(); }).finally(function () { if (reading === task) reading = null; });
+      return task.promise;
     }
-    /* 방을 바꾸면 그 방의 서버 대화를 새로 받아옵니다. */
+    function loadRoom() {
+      roomEpoch++;
+      SHARE.lastTs = 0;
+      return readMessages(true);
+    }
+    function shareTick() {
+      if (document.hidden || ($('#snsView') && $('#snsView').hidden)) return;
+      if (++SHARE.tick % 4 === 0) shareGet('/ai/sns/members').then(function (mm) {
+        if (mm && mm.ok && mm.members) { shareMergeMembers(mm.members); renderMembersBar(); }
+      });
+      return readMessages(false);
+    }
     function shareRoomSwitch() {
       if (!SHARE.booted) { shareBoot(); return; }
-      SHARE.lastTs = 0;
-      try { snsUnreadClear(activeRoomId); } catch (eU3) { }
-      shareGet('/ai/sns/messages?room=' + encodeURIComponent(activeRoomId) + '&since=0').then(function (j) {
-        /* 2026-12-17 (#fixall) — 권한 없음·서버 장애로 빈 응답이 와도 이 기기의 대화는 그대로 둡니다 */
-        if (!j || !j.ok) return;
-        var cur = shareCurRoom();
-        if (!cur) return;
-        var got = (j.msgs || []).map(shareMsgShape);
-        if (got.length || !(cur.msgs || []).length) cur.msgs = got;
-        SHARE.lastTs = Number(j.lastTs) || 0;
-        saveSns(); renderSns();
-      });
+      return loadRoom();
     }
     function shareSend(payload) {
       var cur = shareCurRoom();
+      if (!cur || cur.id !== activeRoomId) return toast('대화방을 다시 선택해 주세요.');
+      cur.msgs = cur.msgs || [];
       var nick = shareMyName() || '나';
       var id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      cur.msgs.push({ who: nick, me: true, text: payload.text || '', img: payload.img || '', at: nowHM(), ts: Date.now(), i: id });
+      var local = { delivery: 'pending', who: nick, me: true, text: payload.text || '', img: payload.img || '', at: nowHM(), ts: Date.now(), i: id };
+      cur.msgs.push(local);
       saveSns(); renderSns();
       sharePost('/ai/sns/messages', {
         room: cur.id, who: nick, text: payload.text || '', img: payload.img || '', id: id
       }).then(function (j) {
+        if (!local.delivery) return;
         if (j && j.ok) {
-          if (j.msg) SHARE.lastTs = Math.max(SHARE.lastTs || 0, Number(j.msg.ts) || 0);
-          shareBadge();
+          local.delivery = 'sent';
+          if (j.msg && j.msg.i) local.i = String(j.msg.i);
+          if (j.msg && j.msg.ts) local.ts = Number(j.msg.ts) || local.ts;
+          if (activeRoomId === cur.id) shareBadge();
         } else {
-          toast('서버에 못 보냈습니다 — 이 기기에만 저장했어요');
+          local.delivery = 'unknown';
+          toast('전송을 확인하지 못했습니다. 대화방을 확인해 주세요.');
         }
+        saveSns();
+        if (activeRoomId === cur.id) renderSns();
       });
     }
     /* 2026-12-15 — 다른 모듈(geo-share.js)에서도 톡방 전송·알림을 쓸 수 있게 열어 둡니다. */
@@ -7411,29 +7416,37 @@
         var img = new Image();
         var url = URL.createObjectURL(file);
         img.onload = function () {
+          var out = '';
+          try {
           var w = img.width, h = img.height, max = 900;
           if (w > max || h > max) {
             var k = Math.min(max / w, max / h);
-            w = Math.round(w * k); h = Math.round(h * k);
+            w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
           }
           var cv = document.createElement('canvas');
           cv.width = w; cv.height = h;
           cv.getContext('2d').drawImage(img, 0, 0, w, h);
-          var q = 0.62, out = cv.toDataURL('image/jpeg', q);
+          var q = 0.62; out = cv.toDataURL('image/jpeg', q);
           var guard = 0;
           while (out.length > 140000 && q > 0.3 && guard++ < 5) {
             q -= 0.12;
             out = cv.toDataURL('image/jpeg', q);
           }
-          URL.revokeObjectURL(url);
-          cb(out.length > 145000 ? '' : out);
+          while (out.length > 145000 && cv.width > 1 && cv.height > 1 && guard++ < 12) {
+            cv.width = Math.max(1, Math.floor(cv.width * .8));
+            cv.height = Math.max(1, Math.floor(cv.height * .8));
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            out = cv.toDataURL('image/jpeg', .45);
+          }
+          } catch (err) { out = ''; } finally { URL.revokeObjectURL(url); }
+          cb(out.length > 145000 || !out.startsWith('data:image/jpeg;base64,') ? '' : out);
         };
         img.onerror = function () { URL.revokeObjectURL(url); cb(''); };
         img.src = url;
       } catch (e) { cb(''); }
     }
 
-    function saveSns() { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) {} }
+    function saveSns() { try { localStorage.setItem(SNS_LS, JSON.stringify(snsRooms)); } catch (e) { if (!saveSns.warned) toast('기기 저장 실패 · 저장 공간과 브라우저 설정을 확인해 주세요.'); saveSns.warned = true; } }
     /* ══════════════════════════════════════════════════════════
        🌐 2026-12-15 SNS 자동 번역 — 새 메시지 + 이미 떠 있는 과거 메시지까지
        · 현재 언어와 같은 언어면 호출 없음 · 한 번 번역한 문장은 localStorage 캐시(비용 0)
@@ -7769,6 +7782,7 @@
       RM_SEL.on = false; RM_SEL.ids = {};
       if (!snsRooms.some(function (r) { return r.id === activeRoomId; })) {
         activeRoomId = snsRooms.length ? snsRooms[0].id : '';
+        roomEpoch++; SHARE.lastTs = 0;
         snsChatOpen = false;
       }
       try { saveSns(); } catch (e1) { }
@@ -8100,7 +8114,7 @@
         var geoMsg = null;
         try { if (window.LLANO_GEO && m.text) geoMsg = window.LLANO_GEO.parse(m.text); } catch (e) { geoMsg = null; }
         if (geoMsg) {
-          d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small>';
+          d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + (m.delivery === 'unknown' ? ' ⚠ 전송 미확인' : m.delivery === 'pending' ? ' …' : '') + '</small>';
           d.appendChild(window.LLANO_GEO.card(geoMsg));
           if (MSG_SEL.on) msgSelApply(d, mi);
           else attachSelLongPress(d, function () { if (!MSG_SEL.on) msgSelEnter(mi); });
@@ -8108,7 +8122,7 @@
           return;
         }
         var body = m.img ? ('<img src="' + esc(m.img) + '" alt="첨부사진">' + (m.text ? '<div style="margin-top:4px">' + esc(m.text) + '</div>' : '')) : esc(m.text);
-        d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + '</small><div class="sb">' + body + '</div>';
+        d.innerHTML = '<small>' + esc(m.who) + ' · ' + esc(m.at || '') + (m.delivery === 'unknown' ? ' ⚠ 전송 미확인' : m.delivery === 'pending' ? ' …' : '') + '</small><div class="sb">' + body + '</div>';
         /* 🌐 번역 줄 — 같은 언어면 원문 하나, 다른 언어면 번역문을 말풍선 아래에 */
         if (m.text && m.img !== undefined && String(m.text).trim() && !/^📎|^📷/.test(String(m.text).trim())) {
           var showTr = snsTransOn;
@@ -9676,6 +9690,7 @@
     });
     if ($('#btnMicToggle')) $('#btnMicToggle').addEventListener('click', function () {
       micOn = !micOn;
+      if (!micOn) interpStopRec(); else if (INTERP.live) interpStartRec();
       if (localStream) localStream.getAudioTracks().forEach(function (t) { t.enabled = micOn; });
       this.classList.toggle('on', micOn);
       this.classList.toggle('off', !micOn);
@@ -9843,7 +9858,7 @@
       }).then(function (bl) {
         if (!bl || !bl.size) throw new Error('tts_empty');
         var u = URL.createObjectURL(bl);
-        interpCachePut(item.g + '|' + item.text, u);
+        interpCachePut(item.lang + '|' + item.voice + '|' + item.text, u);
         return u;
       });
     }
@@ -9899,10 +9914,10 @@
       var t = String(text == null ? '' : text).slice(0, 400).trim();
       if (!t) return;
       var gg = (g === 'm' || g === 'f') ? g : myGender();
-      var key = gg + '|' + t;
+      var key = curLang() + '|' + igVoice(gg) + '|' + t;
       var hit = INTERP.cache[key] || '';
-      var item = { g: gg, text: t, lang: curLang(), url: hit, ready: null };
-      if (!hit) item.ready = interpTtsUrl(item);
+      var item = { g: gg, voice: igVoice(gg), text: t, lang: curLang(), url: hit, ready: null };
+      if (!hit) item.ready = interpTtsUrl(item).catch(function () { return ''; });
       INTERP.q.push(item);
       while (INTERP.q.length > 3) { INTERP.q.shift(); }
       interpPump();
@@ -9915,6 +9930,7 @@
       if (!go) { INTERP.playing = null; return; }
       go.then(function (url) {
         if (!INTERP.live || INTERP.playing !== it) return;
+        if (!url) throw Error('audio');
         var au = null;
         try { au = new Audio(); au.preload = 'auto'; au.src = url; } catch (e0) { au = null; }
         if (!au) throw new Error('no_audio');
@@ -9946,6 +9962,7 @@
         if (p && p.catch) p.catch(function () { interpSpeakBrowser(it.text, it.lang); fin(); });
       }).catch(function () {
         /* 네트워크·서버 장애일 때만 브라우저 기본 음성으로 마지막 폴백 */
+        if (!INTERP.live || INTERP.playing !== it) return;
         interpSpeakBrowser(it.text, it.lang);
         if (INTERP.playing === it) INTERP.playing = null;
         interpPump();
@@ -10007,7 +10024,10 @@
       if (mic) mic.classList.toggle('on', INTERP.recOn);
       try { callGridPad(); } catch (e0) { }
     }
-    function interpApplyLang() { try { interpPaint(); } catch (e) { } }
+    function interpApplyLang() { try {
+      if (INTERP.live && NETCALL.lang !== curLang()) { NETCALL.lang=curLang(); interpStopAudio(); interpStopRec(); interpStartRec(); }
+      interpPaint();
+    } catch (e) { } }
 
     /* 상대가 실제로 입장·연결됐는지 — 이때만 인식·번역·음성을 켭니다(지시 #70461). */
     function interpPeersLive() {
@@ -10028,7 +10048,10 @@
     }
     function interpLiveSet(v) {
       v = !!v && !!INTERP.on;
-      if (v === INTERP.live) return;
+      if (v === INTERP.live) {
+        if (v && micOn && !INTERP.rec && !document.hidden && !INTERP.paused && Date.now() >= INTERP.recHold) interpStartRec();
+        return;
+      }
       INTERP.live = v;
       if (v) {
         interpUnlock();
@@ -10094,10 +10117,10 @@
     }
     /* 번역 1건 — 성공/실패를 구분해 돌려줍니다(실패하면 배지 표시). */
     function trTextSafe(lang, txt) {
-      return fetch(API + '/ai/tr', {
+      return llJson(API + '/ai/tr', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ q: txt, to: lang })
-      }).then(function (r) { return r.json().catch(function () { return null; }); })
+      },12000)
         .then(function (j) {
           if (j && j.ok && j.out != null) return { ok: true, out: String(j.out || ''), engine: String(j.engine || '') };
           return { ok: false, out: '', engine: '', err: (j && j.error) || 'http' };
@@ -10106,7 +10129,9 @@
     }
     function interpTranslate(lang, txt, lineEl, opt) {
       opt = opt || {};
+      var session = NETCALL.me, room = NETCALL.room;
       return trTextSafe(lang, txt).then(function (r) {
+        if (!INTERP.live || session !== NETCALL.me || room !== NETCALL.room || lang !== curLang()) return '';
         if (r.ok && r.out && r.out !== txt) {
           trStore(lang, txt, r.out);
           interpFill(lineEl, r.out);
@@ -10225,7 +10250,7 @@
     }
     /* 내가 말한 것 — 같은 언어면 그대로, 다르면 번역해서 상대에게 넘깁니다.
        (내 목소리는 이미 마이크로 상대에게 가므로 내 번역문을 다시 읽어 주지 않습니다) */
-    function interpMine(text) {
+    function interpMine(text, spoken) {
       text = String(text || '').trim();
       /* 2026-12-16 — 상대 목록이 잠깐 비어 보여도(프레즌스 갱신 지연) 말이 사라지지 않게,
          '통역 켜짐 + 통화 화면 열림 + 접속 중'이면 보냅니다. (예전: INTERP.live 만 믿어 발화가 유실) */
@@ -10233,13 +10258,13 @@
       if (!INTERP.live && interpPeersLive()) { INTERP.live = true; interpPaint(); }
       var lang = curLang();
       var g = guessLang(text);
-      var srcL = g || lang;
+      var srcL = spoken || (!g || g === 'en' || (g === 'ru' && ['kk','mn','uz'].includes(lang)) || (g === 'zh' && ['zh-TW','ja'].includes(lang)) ? lang : g);
       var myG = myGender();
       var nick = (S.profile && S.profile.nick) || '';
       var needPeer = interpNeedsForPeers(srcL);
-      if (!needPeer && srcL === lang) { interpAdd('me', nick, text, '', srcL, myG); return; }
+      
       var line = interpAdd('me', nick, text, '', srcL, myG);
-      if (needPeer) interpBroadcast(text, '', srcL, myG);
+      interpBroadcast(text, '', srcL, myG);
       if (srcL === lang) return;
       interpTranslate(lang, text, line, {});
     }
@@ -10247,7 +10272,7 @@
     function interpPeer(payload) {
       /* 2026-12-16 — 상대가 보낸 자막이 왔다는 것은 '상대가 실제로 연결돼 있다'는 증거입니다.
          프레즌스가 잠깐 비어 보여도(INTERP.live=false) 자막을 버리지 않고 표시합니다. */
-      if (!payload || !payload.t || !INTERP.on) return;
+      if (!payload || !payload.t || !INTERP.on || !interpOnline()) return;
       if (!INTERP.live) { INTERP.live = true; try { interpPaint(); } catch (e0) { } }
       /* 2026-12-16 — 20초 중복 차단이 '네'·'맞아요' 같은 짧은 대답을 통째로 삼켰습니다
          (실측: 6초 간격 두 번 → 두 번째 완전 무시). 같은 문장이라도 2.5초가 지나면
@@ -10276,7 +10301,7 @@
       if (!pg && payload.f && NETCALL.peerG) pg = normG(NETCALL.peerG[payload.f]);
       if (!pg) pg = myGender();
       var mine = (S.profile && S.profile.nick) || '';
-      if (payload.who && mine && payload.who === mine) return; /* 내가 보낸 자막은 한 번만 */
+      if (payload.f && payload.f === NETCALL.me) return; /* 내가 보낸 자막은 한 번만 */
       /* 같은 언어끼리는 번역기를 돌리지 않습니다 — 원음 그대로 대화(지시 #70450) */
       if (g && g === lang) { interpAdd('peer', payload.who || '', payload.t, '', g, pg); return; }
       var line = interpAdd('peer', payload.who || '', payload.t, '', g, pg);
@@ -10356,14 +10381,16 @@
     });
 
     function interpStopRec() {
-      if (INTERP.rec) { try { INTERP.rec.stop(); } catch (e) { } }
+      clearTimeout(INTERP.retry);
+      var prev = INTERP.rec; INTERP.rec = null;
+      if (prev) { prev.onend = prev.onresult = prev.onerror = null; try { prev.abort(); } catch (e) { } }
       INTERP.recOn = false;
       interpPaint();
     }
     function interpStartRec() {
       /* 상대가 없으면(혼자 대기) 절대 켜지 않습니다 — 지시 #70461 */
       if (!INTERP.on) return;
-      if (!INTERP.live || !interpPeersLive()) { interpPaint(); return; }
+      if (!INTERP.live || !micOn || document.hidden || INTERP.paused || !interpPeersLive() || Date.now()<INTERP.recHold) { interpPaint(); return; }
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         /* 2026-12-18 — 여기서 입력칸에 자동 포커스하면 모바일 키보드가 통화 영상을 가립니다.
@@ -10374,13 +10401,15 @@
         }
         return;
       }
-      if (INTERP.recOn && INTERP.rec) { interpStopRec(); return; }
+      if (INTERP.rec) return;
       var rec = new SR();
+      var spokenLang = curLang();
       rec.lang = (L18 && L18.langInfo(curLang())) ? L18.langInfo(curLang()).speech : 'ko-KR';
       rec.continuous = true;
       rec.interimResults = true;
       var said = '';
       rec.onresult = function (ev) {
+        if (INTERP.rec !== rec || !micOn || !INTERP.live || document.hidden) return;
         var fin = '', interim = '';
         for (var i = ev.resultIndex; i < ev.results.length; i++) {
           if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
@@ -10391,14 +10420,14 @@
           INTERP.recFail = 0;   /* 한 문장이라도 들었으면 실패 횟수 초기화 */
           /* 내 통역 음성이 스피커로 나갔다가 다시 들어온 문장 → '내 발화'로 보내지 않습니다 */
           if (igEcho(fin)) {
-            if ($('#interpInput')) $('#interpInput').value = '';
+            if ($('#ioState')) $('#ioState').textContent = t1('🎙️ 듣는 중…');
             interpPaint();
             return;
           }
-          interpMine(fin);
-          if ($('#interpInput')) $('#interpInput').value = '';
+          interpMine(fin, spokenLang);
+          if ($('#ioState')) $('#ioState').textContent = t1('🎙️ 듣는 중…');
         } else if (interim && $('#interpInput')) {
-          $('#interpInput').value = interim;
+          if ($('#ioState')) $('#ioState').textContent = interim.slice(-36);
         }
       };
       /* 2026-12-17 (#fixall) — audio-capture/network 오류에서 250ms 무한 재시작하던 문제.
@@ -10426,12 +10455,10 @@
         INTERP.recHold = Date.now() + 1200;
       };
       rec.onend = function () {
-        INTERP.recOn = false; interpPaint();
-        if (Date.now() < Number(INTERP.recHold || 0)) return;   /* 대기 중이면 다시 켜지 않음 */
-        /* 상대가 연결돼 있고 통역이 켜져 있을 때만 계속 듣습니다(끊겨도 다시) */
-        if (INTERP.on && INTERP.live && $('#callView') && !$('#callView').hidden && interpPeersLive()) {
-          setTimeout(function () { if (INTERP.on && INTERP.live && !INTERP.recOn && Date.now() >= Number(INTERP.recHold || 0)) interpStartRec(); }, 250);
-        }
+        if (INTERP.rec !== rec) return;
+        INTERP.rec = null; INTERP.recOn = false; interpPaint();
+        clearTimeout(INTERP.retry);
+        INTERP.retry = setTimeout(interpStartRec, Math.max(350, INTERP.recHold - Date.now() + 20));
       };
       try {
         rec.start();
@@ -10445,6 +10472,8 @@
       if (!INTERP.on) { INTERP.on = true; }
       if (!interpPeersLive()) { toast(t1('상대방이 연결되면 통역이 시작됩니다')); interpPaint(); return; }
       INTERP.live = true;
+      if (INTERP.rec) { INTERP.paused=true; interpStopRec(); return; }
+      INTERP.paused=false; INTERP.recHold=0; INTERP.recFail=0;
       var SRm = window.SpeechRecognition || window.webkitSpeechRecognition;
       /* 음성 인식이 없는 브라우저에서 사용자가 🎙️를 직접 눌렀을 때만 채팅 입력칸을 열어 줍니다 */
       if (!SRm) { try { callChatToggle(true); } catch (eM0) { } }
@@ -10728,7 +10757,7 @@
       var id = 'room-' + Date.now().toString(36);
       var newRoom = { id: id, title: '💬 ' + name.trim(), sub: '내 친구·팀 대화방', msgs: [{ who: 'LLANO', me: false, text: '새 대화방이 열렸어요! 상단 [🔗 초대] 버튼으로 친구를 가입·초대하세요.', at: '방금' }] };
       snsRooms.push(newRoom);
-      activeRoomId = id; snsChatOpen = true; snsTabCur = 'rooms'; saveSns(); renderSns();
+      activeRoomId = id; roomEpoch++; SHARE.lastTs = 0; snsChatOpen = true; snsTabCur = 'rooms'; saveSns(); renderSns();
       sharePost('/ai/sns/rooms', { action: 'create', id: id, title: newRoom.title, sub: newRoom.sub, owner: shareMyName() });
     });
     if ($('#snsPlus') && $('#snsFile')) {
@@ -10750,15 +10779,19 @@
       $('#snsFile').addEventListener('change', function () {
         var files = Array.from(this.files || []);
         if (!files.length) return;
-        var self = this;
+        var self = this, selectedRoom = activeRoomId, selectedEpoch = roomEpoch;
         files.forEach(function (f) {
           if (f.type && f.type.indexOf('image/') === 0) {
             shareShrink(f, function (data) {
+              if (selectedRoom !== activeRoomId || selectedEpoch !== roomEpoch) return toast('방이 변경되어 사진 전송을 취소했습니다.');
               if (data) shareSend({ text: f.name, img: data });
-              else shareSend({ text: '📷 ' + f.name + ' (사진이 커서 글자로만 전송)' });
+              else toast('사진을 처리할 수 없습니다. 다른 사진을 선택해 주세요.');
             });
           } else {
-            shareSend({ text: '📎 ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + 'KB)' });
+            if (selectedRoom === activeRoomId && selectedEpoch === roomEpoch &&
+                window.confirm(f.name + '\n파일 본문은 전송되지 않습니다. 이름과 용량만 공유할까요?')) {
+              shareSend({ text: '📎 파일 정보 · ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + 'KB)' });
+            }
           }
         });
         self.value = '';
@@ -10811,7 +10844,7 @@
     /* 🌏 글로벌 오픈톡 웰컴 배너 — 누르면 오픈톡방 이동 + 라노 마크·설치·초대 원스톱 창 오픈 */
     if ($('#snsWelcome')) $('#snsWelcome').addEventListener('click', function () {
       var openRoom = snsRooms.filter(function (r) { return String(r.id).indexOf('global') === 0 || String(r.title).indexOf('글로벌 오픈톡') >= 0; })[0] || snsRooms[0];
-      if (openRoom && openRoom.id !== activeRoomId) { activeRoomId = openRoom.id; renderSns(); }
+      if (openRoom && openRoom.id !== activeRoomId) { activeRoomId = openRoom.id; shareRoomSwitch(); renderSns(); }
       try { if (window.__llanoDoInstall) window.__llanoDoInstall(); else if ($('#sheetInstall')) $('#sheetInstall').hidden = false; } catch (e) { if ($('#sheetInstall')) $('#sheetInstall').hidden = false; }
       var nick = (S.profile && S.profile.nick) ? S.profile.nick : 'LLANO친구';
       var u = location.origin + '/ai/?invite=' + encodeURIComponent(nick) + '&room=' + encodeURIComponent(activeRoomId) + '&install=1';

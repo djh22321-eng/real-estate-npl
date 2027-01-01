@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>라노 톡</title><link rel="stylesheet" href="talk.css">
+<header><a href="/ai/">LLANO</a><b>톡</b><a href="/search/">통합 검색</a><a href="/meet/" target="_blank" rel="noopener">통역 회의 ↗</a></header>
+<section id="auth" hidden><h1>라노 톡 시작하기</h1><p>이 서버의 새 톡 계정을 만듭니다. 기존 SNS 톡과 별개입니다.</p><form id="sign"><input id="name" maxlength="28" placeholder="표시 이름" required><input type="password" id="pin" placeholder="가입 코드 (운영자 설정 시)"><button>가입</button></form>
+<h3>다른 기기에서 로그인</h3><form id="login"><input id="secret" type="password" required placeholder="비공개 복구 코드"><button>로그인</button></form></section>
+<main id="app" hidden>
+<aside><h3 id="me"></h3><button id="copy">내 친구 코드 복사</button> <button id="out">로그아웃</button>
+<form id="friend"><input id="fid" placeholder="상대방 친구 코드" required><button>추가</button></form>
+<details id="choose"><summary>친구 선택 · 새 대화</summary><div id="friends"></div><button id="create">대화 시작</button></details>
+<h3>대화방</h3><input id="find" placeholder="대화방 찾기"><div id="rooms"></div></aside>
+<section id="room"><div id="empty">친구를 추가하거나 대화방을 선택하세요.</div>
+<div id="chat" hidden>
+<div class="bar"><button id="back">목록</button><b id="title"></b><button id="invite">회의 초대</button><button id="searchBtn">검색</button></div>
+<div id="searchRow" hidden><input id="q" placeholder="메시지 · 파일명 · 보낸 사람 검색"><button id="more">이전 결과</button></div>
+<div id="log"></div><small id="status"></small>
+<div class="bar"><select id="lang" aria-label="번역 언어"></select><span id="reply"></span><button id="cancel" hidden>취소</button></div>
+<form id="send"><input id="file" hidden type="file"><button type="button" id="attach">＋</button><input id="text" maxlength="4000" autocomplete="off" placeholder="메시지 입력"><button id="submit">전송</button></form>
+</div></section></main><div id="toast" role="alert" hidden></div>
+<script src="/ai/i18n27.js"></script><script src="talk.js"></script></html>

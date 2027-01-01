@@ -35,26 +35,29 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v191-1226fix';
+const VERSION = 'llano-ai-v193';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
   '/ai/app.css?v=20261222sixfix',
-  '/ai/app.js?v=20261222nokb',
+  '/ai/network.js?v=192',
+  '/ai/app.js?v=193',
+  '/ai/b2b-contract.html',
+  '/llano-app-download.js',
   '/ai/mascot/llano_mascot.webp',
   '/ai/mascot/llano_mascot.png',
   '/ai/i18n27.js?v=20261218o',
   '/ai/i18n27_wallet.js?v=1',
   '/ai/i18n27_cam.js?v=1',
   '/ai/i18n27_geo.js?v=4',
-  '/ai/geo-share.js?v=4',
+  '/ai/geo-share.js?v=192',
   '/ai/vendor/leaflet.js?v=1',
   '/ai/vendor/leaflet.css?v=1',
   '/ai/music.css?v=4',
   '/ai/music.js?v=8',
   '/ai/i18n27_music.js?v=3',
-  '/ai/build-sim.js?v=6',
+  '/ai/build-sim.js?v=192',
   '/ai/local-weather.css?v=20261224',
   '/ai/local-weather.js?v=20261224',
   '/ai/manifest.webmanifest',
@@ -86,13 +89,15 @@ const CORE = [
 
 /* 네트워크 우선 대상 — 화면·핵심 스타일·핵심 스크립트
    (이 파일들이 캐시 우선이면 폰에서 어제 화면이 계속 떠서 배율·레이아웃 수정이 안 보입니다) */
-const NET_FIRST_RE = /^\/ai\/(?:(?:index\.html)?|(?:app|music|i18n27|i18n27_wallet|i18n27_cam|i18n27_geo|i18n27_music|geo-share|build-sim|local-weather)\.(?:css|js))$/;
+const NET_FIRST_RE = /^\/ai\/(?:(?:index\.html)?|(?:network|app|music|i18n27|i18n27_wallet|i18n27_cam|i18n27_geo|i18n27_music|geo-share|build-sim|local-weather)\.(?:css|js))$/;
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
   e.waitUntil(
     caches.open(VERSION).then((c) =>
-      Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => null)))
+      Promise.all(CORE.map((u) => {
+        const job = c.add(new Request(u, { cache: 'reload' }));
+        return /^\/ai\/(index\.html|.*\.(js|css)(\?|$))/.test(u) ? job : job.catch(() => null);
+      })).then(() => self.skipWaiting())
     )
   );
 });
@@ -100,23 +105,29 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith('llano-ai-v') && k !== VERSION).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
 
 /* 네트워크 우선: 성공하면 캐시를 새 파일로 갱신, 실패할 때만 캐시 사용 */
 async function networkFirst(req, cacheKey) {
-  const c = await caches.open(VERSION);
+  const c = await caches.open(VERSION).catch(() => null);
+  if (!c) return fetch(req);
   const key = cacheKey || req;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const fresh = await fetch(req);
-    if (fresh && fresh.ok) c.put(key, fresh.clone()).catch(() => {});
+    const fresh = await fetch(req, {signal:controller.signal});
+    if (fresh.status >= 500) return (await c.match(key)) || fresh;
+    clearTimeout(timer);
+    if (fresh.status === 200 && !/no-store/i.test(fresh.headers.get('Cache-Control') || ''))
+      await c.put(key, fresh.clone()).catch(() => {});
     return fresh;
   } catch (err) {
     const hit = (await c.match(key)) || (await c.match(req, { ignoreSearch: true }));
     return hit || Response.error();
-  }
+  } finally { clearTimeout(timer); }
 }
 
 self.addEventListener('fetch', (e) => {
@@ -126,6 +137,8 @@ self.addEventListener('fetch', (e) => {
   try { url = new URL(req.url); } catch (err) { return; }
   /* 다른 도메인(llano-api 등)은 그대로 네트워크로 — 시세·대화는 캐시 금지 */
   if (url.origin !== self.location.origin) return;
+  if (req.headers.has('Range')) return;
+  if (url.pathname === '/llano-app-download.js') return e.respondWith(networkFirst(req));
   if (url.pathname.indexOf('/ai/') !== 0) return;
   /* 🎵 음원(/ai/audio/*.m4a)은 Range 스트리밍 — 큰 파일이라 캐시에 넣지 않고 브라우저에 맡깁니다 */
   if (url.pathname.indexOf('/ai/audio/') === 0) return;
@@ -135,11 +148,13 @@ self.addEventListener('fetch', (e) => {
 
   /* 화면 이동은 네트워크 우선(새 배포가 바로 반영), 실패하면 캐시 */
   if (req.mode === 'navigate') {
-    e.respondWith(networkFirst(req, '/ai/index.html'));
+    if (/^\/ai\/(index\.html)?$/.test(url.pathname)) e.respondWith(networkFirst(req, '/ai/index.html'));
+    else if (/^\/ai\/b2b-contract(\.html)?$/.test(url.pathname)) e.respondWith(networkFirst(req, '/ai/b2b-contract.html'));
     return;
   }
 
   /* 화면·핵심 CSS/JS 도 네트워크 우선 */
+  if (!/\.(?:css|js|webmanifest|png|jpe?g|webp|svg|ico|woff2?|gif)$/i.test(url.pathname)) return;
   if (NET_FIRST_RE.test(url.pathname)) {
     e.respondWith(networkFirst(req));
     return;
@@ -147,7 +162,8 @@ self.addEventListener('fetch', (e) => {
 
   /* 그 밖의 정적 파일(이미지·폰트 등)은 캐시 우선 + 뒤에서 조용히 갱신 */
   e.respondWith((async () => {
-    const c = await caches.open(VERSION);
+    const c = await caches.open(VERSION).catch(() => null);
+  if (!c) return fetch(req);
     const hit = await c.match(req);
     if (hit) {
       fetch(req).then((r) => { if (r && r.ok) c.put(req, r.clone()).catch(() => {}); }).catch(() => {});

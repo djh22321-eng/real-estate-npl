@@ -152,10 +152,10 @@
     return /[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f\u1780-\u17ff\u0600-\u06ff\u0900-\u097f\u0980-\u09ff]/.test(t);
   }
   function trText(txt, lang) {
-    return fetch(API + '/ai/tr', {
+    return llJson(API + '/ai/tr', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ q: txt, to: lang })
-    }).then(function (r) { return r.json(); })
+    }, 10000)
       .then(function (j) { return (j && j.ok) ? String(j.out || '') : ''; })
       .catch(function () { return ''; });
   }
@@ -501,14 +501,14 @@
   function nomSearch(q, lang) {
     var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=1'
       + '&accept-language=' + encodeURIComponent(lang) + '&q=' + encodeURIComponent(q);
-    return polite().then(function () { return fetch(u).then(function (r) { return r.ok ? r.json() : []; }); })
+    return polite().then(function () { return llJson(u, {}, 9000); })
       .then(shapeNominatim).catch(function () { return []; });
   }
   function omSearch(q, lang) {
     var l = (lang === 'zh-TW' ? 'zh' : lang) || 'en';
     var u = 'https://geocoding-api.open-meteo.com/v1/search?count=6&format=json&language='
       + encodeURIComponent(l) + '&name=' + encodeURIComponent(q);
-    return fetch(u).then(function (r) { return r.ok ? r.json() : null; })
+    return llJson(u, {}, 9000)
       .then(shapeOpenMeteo).catch(function () { return []; });
   }
   function toEnglish(q, lang) {

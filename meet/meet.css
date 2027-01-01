@@ -1,0 +1,32 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;font:15px/1.55 system-ui,sans-serif;color:#f3f7ff;background:#0d1522;--mint:#67ead2;--edge:#304051}
+body{margin:0;background:radial-gradient(ellipse at 8% 5%,#15454955,transparent 56%);min-height:100dvh}
+header,footer,.tools,#chat,.mark,#pages{display:flex;align-items:center;gap:10px}
+header{padding:13px 4%;border-bottom:1px solid var(--edge);min-height:64px}a{text-decoration:none;color:white;font:bold 22px system-ui}i{color:var(--mint);font-weight:400}
+#status{margin-left:auto;font-size:13px;color:#becdd9}button,input,select{font:inherit;border:1px solid var(--edge);border-radius:12px;padding:10px 14px;color:inherit;background:#203041;max-width:100%;min-width:0}
+button{font-weight:600;cursor:pointer;white-space:nowrap}button:hover{border-color:var(--mint)}button:disabled{opacity:.5}
+.primary,button[aria-pressed=true]{background:var(--mint);color:#073931}input,select{width:100%;background:#101c29;margin-top:5px}
+label{display:block;color:#c4d5df;font-size:14px;margin:12px 0}
+#lobby{width:min(500px,94%);margin:5vh auto;padding:clamp(20px,4vw,36px);border:1px solid var(--edge);background:#142232;border-radius:24px;box-shadow:0 25px 60px #0003}
+.mark{font-size:12px;color:var(--mint);letter-spacing:2px;gap:16px}h1{font-size:26px;margin-bottom:2px}p{font-size:14px;color:#b3c6d6}#mode{margin-top:0}#notice{color:#fed890}#join{width:100%;padding:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,30%);gap:16px;height:calc(100dvh - 160px);padding:16px}
+.stage,aside{display:flex;flex-direction:column;min-height:0;min-width:0;gap:10px}
+aside{padding:14px;border:1px solid var(--edge);background:#152232;border-radius:16px;position:relative}
+.tools{flex-wrap:wrap}.tools b{margin-right:auto}.tools button,#pages button,#people button{padding:5px 10px;font-size:13px}
+#grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex:1;gap:10px;min-height:0}
+.tile{position:relative;border-radius:16px;overflow:hidden;background:#1e3042;display:grid;place-items:center;border:2px solid transparent}
+.tile.active{border-color:var(--mint)}.tile strong{display:grid;place-items:center;width:min(70px,10vh);aspect-ratio:1;background:#395469;border-radius:50%;font-size:24px}
+video{position:absolute;width:100%;height:100%;object-fit:contain;background:#090e15}.tile span{position:absolute;bottom:7px;left:7px;border-radius:9px;background:#061021b8;font-size:13px;padding:4px 8px;max-width:94%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pages,footer{justify-content:center}#pages:has(button:disabled+span+button:disabled){display:none}
+#lines{flex:1;overflow:auto;min-height:0;overflow-wrap:anywhere}
+article{border-bottom:1px solid var(--edge);padding:9px 0}article small{color:var(--mint)}article p{margin:3px 0}article b{font-size:16px;font-weight:500}#chat input{margin:0}
+#settings label{margin:0;font-size:12px}#settings select{font-size:14px;padding:7px}
+#people{position:absolute;inset:0;background:#1b2a3a;border-radius:16px;overflow:auto;padding:16px;z-index:3}
+#people div{padding:10px 0;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}#people button{float:right}
+#leave,#end{color:#ffc5c5;background:#612534}#alert{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#ffedc6;color:#503805;padding:12px 19px;border-radius:12px;width:max-content;max-width:90vw;z-index:5}
+@media(max-width:760px){
+header{padding:8px;min-height:50px;gap:6px}header a{font-size:16px}#status{font-size:11px}button{font-size:12px;padding:8px}#invite{font-size:11px}
+.workspace{grid-template-columns:100%;grid-template-rows:minmax(170px,42%) minmax(230px,1fr);height:calc(100dvh - 139px);min-height:460px;padding:7px;gap:6px}aside{padding:8px;gap:5px}.stage{gap:4px}#grid{gap:4px}.tile span{font-size:11px;bottom:2px;left:2px}.tile strong{width:34px;font-size:17px}footer{gap:5px;flex-wrap:wrap;padding:3px 5px env(safe-area-inset-bottom)}#pages button{padding:1px 12px}#settings select{padding:4px}#engineRow{display:flex;align-items:center;white-space:nowrap;gap:12px}#chat input{padding:6px;font-size:16px}#lobby{margin:2vh auto}.tools{gap:5px}
+}
+#mix{display:grid;grid-template-columns:1fr 1fr;gap:6px}#mix select{display:block;padding:4px;width:100%}#mix label{margin:0;font-size:12px}#mix input{padding:0}#filter{padding:4px 8px;margin:0}

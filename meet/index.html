@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>라노 | 통역 회의</title>
+<link rel="stylesheet" href="meet.css">
+<header><a href="/ai/">LLANO <i>Meet</i></a><span id="status" role="status">연결 준비 중</span><button id="invite" hidden>초대 링크 복사</button></header>
+<main>
+<form id="lobby">
+<div class="mark"><svg width="64" height="64" viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" fill="none"><circle cx="32" cy="32" r="29"/><ellipse cx="32" cy="32" rx="14" ry="29"/><path d="M3 32h58M8 16q24 10 48 0M8 48q24-10 48 0"/></svg><strong>27 LANGUAGES</strong></div>
+<h1 id="heading">통역 회의 시작하기</h1><p id="mode"></p>
+<label>내 이름 · Name<input required id="name" maxlength="32" autocomplete="nickname" placeholder="참가자에게 표시할 이름"></label>
+<label id="pinRow" hidden>개설 코드<input type="password" id="pin" maxlength="128"></label>
+<div id="setup"></div>
+<p id="notice"></p><p>입장할 때 카메라와 마이크는 꺼져 있습니다. 통역 시 음성은 브라우저 또는 설정된 인식 서비스에서, 자막과 채팅은 번역 서버에서 처리됩니다. 통역은 AI 합성 음성입니다. 이어폰 사용을 권장합니다.</p>
+<button class="primary" id="join" disabled>회의 만들기</button>
+</form>
+<section id="meeting" hidden>
+<div class="workspace">
+<div class="stage"><div class="tools"><b id="count"></b><select id="size" style="width:auto;padding:4px;font-size:12px;margin:0" aria-label="화면 인원"><option value="0">전체 화면</option><option>4</option><option>9</option><option>16</option><option>25</option></select><button id="roster">참가자</button><button id="lock" hidden>입장 잠금</button><button id="end" hidden>전체 종료</button></div>
+<div id="grid"></div>
+<div id="pages"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div></div>
+<aside><div id="prefs"></div><div id="people" hidden></div>
+<div class="tools"><b>자막 · 채팅</b><button id="filterBtn">검색</button><button id="mixBtn">음성 설정</button><button id="clear">지우기</button></div>
+<input id="filter" type="search" hidden placeholder="발언자 · 원문 · 번역 검색">
+<div id="mix" hidden><label style="grid-column:1/-1">통역 방식<select id="human"><option value="">자동 번역 · 합성 음성</option><option value="original">참가자 원음만 듣기</option></select></label><label>다른 참가자 원음<input id="raw" type="range" value="85"></label><label>통역 음량<input id="dub" type="range" value="100"></label></div>
+<div id="lines" role="log" aria-live="polite"></div>
+<form id="chat"><input id="message" maxlength="1000" required placeholder="번역할 메시지" aria-label="메시지"><button class="primary">전송</button></form>
+</aside>
+</div>
+<footer><button id="mic">마이크 켜기</button><button id="cam">영상 켜기</button><button id="hand">손들기</button><button id="speak" aria-pressed="true">통역 음성 끄기</button><button id="audio" hidden>소리 허용</button><button id="leave">나가기</button></footer>
+</section>
+<div id="settings" hidden><div class="pair"><label>말하는 언어 · Speak<select id="src"></select></label><label>받는 언어 · Listen<select id="to"></select></label></div><label id="engineRow" hidden>음성 인식<select id="engine"><option value="browser">브라우저</option><option value="server">서버 음성 인식</option></select></label></div>
+<div id="alert" role="alert" hidden></div>
+</main><script src="/ai/i18n27.js"></script><script src="meet.js"></script></html>
