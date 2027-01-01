@@ -14827,8 +14827,29 @@ body #tb2 .topbar-actions button{padding-inline:5px!important}
   // ------------------------------------------------------------------ 저장/API
   const LS = {
     get(k, def) { try { const v = localStorage.getItem('renpl.' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
-    set(k, v) { try { localStorage.setItem('renpl.' + k, JSON.stringify(v)); } catch (e) { /* quota */ } },
-    del(k) { try { localStorage.removeItem('renpl.' + k); } catch (e) { /* noop */ } }
+    // 2027-01-02 : 저장 성공 true / 실패 false. 쿼타 초과 시 이 기능의 백업본·조회캐시만 정리 후 1회 자동 재시도(사용자 물건·회원 정보는 건드리지 않음).
+    set(k, v) {
+      const _key = 'renpl.' + k;
+      const _raw = JSON.stringify(v);
+      try { localStorage.setItem(_key, _raw); return true; }
+      catch (e) {
+        try {
+          Object.keys(localStorage).filter((x) => x.indexOf('renpl.properties.backup.') === 0).forEach((x) => localStorage.removeItem(x));
+          localStorage.removeItem('llanoLookupCacheV2');
+          localStorage.setItem(_key, _raw);
+          return true;
+        } catch (e2) { return false; }
+      }
+    },
+    del(k) { try { localStorage.removeItem('renpl.' + k); } catch (e) { /* noop */ } },
+    pruneBackups(keepN) {
+      try {
+        const keys = Object.keys(localStorage).filter((x) => x.indexOf('renpl.properties.backup.') === 0).sort();
+        const drop = keys.slice(0, Math.max(0, keys.length - (keepN || 0)));
+        drop.forEach((x) => localStorage.removeItem(x));
+        return drop.length;
+      } catch (e) { return 0; }
+    }
   };
 
   async function jsonFetch(url, opts = {}) {
@@ -14869,15 +14890,19 @@ body #tb2 .topbar-actions button{padding-inline:5px!important}
   const LocalApi = {
     async state() {
       const SEED_VERSION = (window.__SEED__ && window.__SEED__.seedVersion) || 'v1';
+      // 2027-01-02 : 예전 버전이 쿼타를 채우던 renpl.properties.backup.* 누적을 페이지 열 때 자동 정리(최신 1개만 유지)
+      LS.pruneBackups(1);
       let props = LS.get('properties', null);
       const savedVer = LS.get('seedVersion', null);
       if (!props) {
         props = JSON.parse(JSON.stringify(window.__SEED__.properties));
         LS.set('properties', props); LS.set('seedVersion', SEED_VERSION);
       } else if (savedVer !== SEED_VERSION) {
-        // 새 샘플 데이터로 교체 — 기존 목록은 백업해 두고, 사용자가 직접 등록한 물건은 유지합니다.
-        LS.set('properties.backup.' + (savedVer || 'before'), props);
+        // 새 샘플 데이터로 교체 — 사용자가 직접 등록한 물건은 유지합니다.
         const keep = savedVer ? props.filter((p) => !p.seed) : [];
+        // 2027-01-02 : 백업은 사용자 등록분이 있을 때만, 기존 백업을 전부 지운 뒤 1개만 기록(무한 누적 차단)
+        LS.pruneBackups(0);
+        if (keep.length) LS.set('properties.backup.' + (savedVer || 'before'), props);
         const seedProps = JSON.parse(JSON.stringify(window.__SEED__.properties));
         props = seedProps.concat(keep);
         LS.set('properties', props); LS.set('seedVersion', SEED_VERSION);
@@ -14891,7 +14916,7 @@ body #tb2 .topbar-actions button{padding-inline:5px!important}
       p.updatedAt = new Date().toISOString();
       const i = props.findIndex((x) => x.id === p.id);
       if (i >= 0) props[i] = Object.assign({}, props[i], p); else props.unshift(p);
-      LS.set('properties', props);
+      if (!LS.set('properties', props)) { const _qe = new Error('브라우저 저장 공간이 부족합니다. 잠시 후 다시 시도하거나 브라우저 캐시를 비워 주세요.'); _qe.code = 'quota'; throw _qe; }
       return { ok: true, property: p, properties: props };
     },
     async deleteProperty(id) {
@@ -16869,12 +16894,14 @@ body #tb2 .topbar-actions button{padding-inline:5px!important}
       });
       if (!data.name) return toast('error', '이름을 입력해 주세요');
       if (data.marketPrice && data.askPrice) data.discount = Math.round((1 - data.askPrice / data.marketPrice) * 1000) / 1000;
-      const res = await Api.saveProperty(data);
-      const saved = res.property || data;
-      const i = state.properties.findIndex((x) => x.id === saved.id);
-      if (i >= 0) state.properties[i] = saved; else state.properties.unshift(saved);
-      wrap.remove(); renderDashboard();
-      toast('ok', '저장했습니다', saved.name);
+      try {
+        const res = await Api.saveProperty(data);
+        const saved = res.property || data;
+        const i = state.properties.findIndex((x) => x.id === saved.id);
+        if (i >= 0) state.properties[i] = saved; else state.properties.unshift(saved);
+        wrap.remove(); renderDashboard();
+        toast('ok', '저장했습니다', saved.name);
+      } catch (e) { toast('error', '저장하지 못했습니다', e.message); }
     };
   }
 
@@ -17424,11 +17451,13 @@ body #tb2 .topbar-actions button{padding-inline:5px!important}
       tags: [item.typeLabel || item.type, item.source || ''].filter(Boolean),
       summary: item.reason || '', highlights: item.facts || [], note: `레이더에서 담음 · 마감 ${item.deadline || '-'}`
     };
-    const res = await Api.saveProperty(prop);
-    const saved = res.property || prop;
-    state.properties.unshift(saved);
-    renderDashboard(); updateNavBadges();
-    toast('ok', '물건함에 담았습니다', saved.name);
+    try {
+      const res = await Api.saveProperty(prop);
+      const saved = res.property || prop;
+      state.properties.unshift(saved);
+      renderDashboard(); updateNavBadges();
+      toast('ok', '물건함에 담았습니다', saved.name);
+    } catch (e) { toast('error', '저장하지 못했습니다', e.message); }
   }
 
   function currentRule() {
@@ -18629,10 +18658,14 @@ body #tb2 .topbar-actions button{padding-inline:5px!important}
       highlights: (r.flags || []).slice(0, 4).map((f) => f.label + ' — ' + f.detail),
       registryText: r.registryText, rightsParams: { tenant: r.tenantInput || {}, flags: r.flagsInput || [], marketValue: parseMoney($('#rights-market').value) }
     };
-    const res = await Api.saveProperty(prop);
-    state.properties.unshift(res.property || prop);
-    renderDashboard();
-    toast('ok', '저장했습니다', name);
+    try {
+      const res = await Api.saveProperty(prop);
+      state.properties.unshift(res.property || prop);
+      renderDashboard();
+      toast('ok', '저장했습니다', name);
+    } catch (e) {
+      toast('error', '저장하지 못했습니다', '브라우저 저장 공간이 부족합니다. 잠시 후 다시 시도하거나 브라우저 캐시를 비워 주세요.');
+    }
   }
 
   // ================================================================== 시세
@@ -19091,11 +19124,13 @@ body #tb2 .topbar-actions button{padding-inline:5px!important}
     const res = state.lastParsed;
     if (!res || !res.ok) return;
     const prop = Object.assign({}, res.property);
-    const saved = await Api.saveProperty(prop);
-    const item = saved.property || prop;
-    state.properties.unshift(item);
-    renderDashboard(); updateNavBadges();
-    toast('ok', '물건으로 등록했습니다', item.name);
+    try {
+      const saved = await Api.saveProperty(prop);
+      const item = saved.property || prop;
+      state.properties.unshift(item);
+      renderDashboard(); updateNavBadges();
+      toast('ok', '물건으로 등록했습니다', item.name);
+    } catch (e) { toast('error', '저장하지 못했습니다', e.message); }
   }
 
   // ================================================================== 평가·세금
