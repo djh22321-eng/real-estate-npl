@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>라노원 | 음성 상황실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081422;color:#f2f7ff;font:16px/1.6 system-ui;word-break:keep-all}main{max-width:780px;margin:auto;padding:6vh 18px}header,form{display:flex;gap:9px;align-items:center}header{justify-content:space-between;color:#6de6d7;letter-spacing:2px;font-weight:700}section,article,dialog{background:#10243a;border:1px solid #2a425b;border-radius:20px;padding:20px;margin:15px 0;color:inherit}dialog{margin:auto;width:min(92%,460px);color:white}dialog::backdrop{background:#020810cf}button,input{font:inherit;background:#203951;border:1px solid #395573;border-radius:12px;color:white;padding:12px;cursor:pointer}input{min-width:0;flex:1;background:#091928}button:hover,button:focus{border-color:#6de6d7}button:disabled{opacity:.55}.go{background:#69e4d1;color:#03252a;font-weight:bold}p,small{color:#b3c8dc}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px;margin-top:18px}#mic{width:100%;margin-bottom:12px;font-size:19px}pre,#target{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#bdd3e7}h1{margin-bottom:0}strong,#state{color:#75ebda}label{display:block;margin-top:14px}h3{margin:0}article button{margin:4px}#mode{letter-spacing:0}
+</style>
+<main><header>LLANO ONE <span id="mode">잠김</span></header><h1>음성 상황실</h1>
+<section id="gate"><h3>관리자 전용</h3><p>운영 접속은 라노원 공식 사이트에서만 가능합니다.</p>
+<form id="login"><input id="pin" type="password" placeholder="관리자 PIN" required autocomplete="off"><button class="go">접속</button></form><p id="err" role="alert"></p><button id="demo">예시 데이터로 체험</button></section>
+<div hidden id="desk"><section><button id="mic" class="go">● 눌러서 말하기</button>
+<form id="command"><input id="words" placeholder="전체 보고해 줘" aria-label="업무 지시" required><button>실행</button></form>
+<label><input type="checkbox" id="read"> 결과 요약을 음성으로 듣기</label>
+<small>음성은 브라우저의 인식 서비스로 전송될 수 있습니다. 비밀번호와 개인정보는 말하지 마세요.</small>
+<nav id="menu"></nav></section>
+<header><span id="state" role="status">대기 중</span><button id="lock">잠금</button></header>
+<div id="out"></div><p>문의 목록을 연 뒤 “문의 1번 완료 처리”라고 말씀하세요. 내용을 확인한 뒤 승인하면 처리됩니다.</p></div>
+<dialog id="confirm"><h3>문의 완료 처리</h3><p id="target"></p><p>완료 상태로 변경합니다. 고객에게 답장은 발송되지 않습니다.</p><button id="cancel">취소</button> <button class="go" id="approve">확인 후 처리</button></dialog></main>
+<script src="voice.js"></script></html>

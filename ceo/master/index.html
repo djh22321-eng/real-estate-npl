@@ -64,6 +64,8 @@ canvas{position:absolute;width:100%;height:100%}
 [hidden]{display:none!important}
 .backlink{border:1px solid #2c567a;background:#0b1930;padding:7px 12px;border-radius:999px;color:#9be8ff;font-weight:700;font-size:13px;white-space:nowrap}
 .backlink:hover{border-color:#44daff;color:#c9f4ff}
+.vlink{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;border:1px solid #46e0d0;background:linear-gradient(135deg,#0d3d4d,#0b2b45);color:#8ff5e8;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 0 14px #2ad7c533}
+.vlink:hover{border-color:#7ffbee;color:#eafffc;background:linear-gradient(135deg,#11566a,#0d3757)}
 .openlink{font-size:12.5px;font-weight:700;white-space:nowrap;border:1px solid #274461;border-radius:999px;padding:4px 9px;background:#0b1930}
 .st{font-weight:700;white-space:nowrap}
 #tasks{max-height:300px;overflow:auto}
@@ -110,6 +112,7 @@ canvas{position:absolute;width:100%;height:100%}
   .label{font-size:10px}
   .flex{gap:7px}
   .backlink{font-size:12.5px;padding:6px 10px}
+  .vlink{font-size:12.5px;padding:6px 10px}
   body,html{overflow-x:hidden}
 }
 /* ── 통합 지시·자료 본부 (IndexedDB 실저장) ── */
@@ -217,6 +220,7 @@ canvas{position:absolute;width:100%;height:100%}
     <div class="flex wrap">
       <span id="clock" class="sub"></span>
       <span id="pulse" class="w">● 점검 대기</span>
+      <a class="vlink" id="btnVoice" href="./voice/" target="_blank" rel="noopener" title="라노 음성 지시 상황실 (새 창 · 관리자 PIN)">🎙️ 음성 지시 상황실</a>
       <a class="backlink" href="../" title="기존 라노 CEO 관제실로 돌아가기">← 기존 관제실로 돌아가기</a>
       <button id="btnLock" type="button" title="이 브라우저의 관제실 세션을 잠급니다">🔒 잠금</button>
     </div>
