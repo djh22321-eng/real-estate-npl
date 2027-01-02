@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#030916">
 <meta name="robots" content="noindex,nofollow">
 <title>🛰️ LLANO 마스터 상황실 — 라노 통합 운영</title>
-<meta name="description" content="라노 마스터 상황실 — 전사 7개 서비스 상태판 · 11개 팀 · 로컬 업무함 (비공개 · 관제실 PIN 인증 후에만 열림)">
+<meta name="description" content="라노 마스터 상황실 — 전사 7개 서비스 상태판 · 11개 팀 · 통합 지시·자료함(IndexedDB) (비공개 · 관제실 PIN 인증 후에만 열림)">
 <link rel="icon" href="../icons/icon-192.png?v=6">
 <style>
 *{box-sizing:border-box}
@@ -16,8 +16,10 @@ a{color:#6fe7ff;text-decoration:none}
 b{font-weight:600}
 strong{letter-spacing:3px;font-size:21px}
 small,.sub{color:#91aac6;font-size:13px}
-button,input,textarea{font:inherit;color:inherit;border-radius:9px;border:1px solid #274461;padding:10px 14px;background:#0b1930;cursor:pointer}
+button,input,textarea,select{font:inherit;color:inherit;border-radius:9px;border:1px solid #274461;padding:10px 14px;background:#0b1930;cursor:pointer}
 input,textarea{width:100%;cursor:text;background:#040d1e;resize:vertical}
+select{max-width:100%}
+option{background:#0b1930;color:#e6f3ff}
 button:hover,.on{border-color:#44daff;color:#73edff;background:#0b2c42}
 button:disabled{opacity:.5;cursor:default}
 .c,a{color:#6fe7ff}
@@ -87,7 +89,13 @@ canvas{position:absolute;width:100%;height:100%}
   nav{order:-4;padding-top:10px;max-width:100%}
   #grid{display:contents}
   #sky{order:-3;height:340px;min-height:340px}
-  #command{order:-2}
+  #hub{order:-2;margin-top:0}
+  #command{order:-1}
+  .crow label{min-width:100px}
+  .filters select,.filters input{min-width:100px}
+  .hubtabs{margin-left:0}
+  .fcard{flex-wrap:wrap}
+  .libgrid{grid-template-columns:1fr}
   .bottom{display:contents}
   #feedbox{order:0}
   #statusbox{order:1}
@@ -104,6 +112,63 @@ canvas{position:absolute;width:100%;height:100%}
   .backlink{font-size:12.5px;padding:6px 10px}
   body,html{overflow-x:hidden}
 }
+/* ── 통합 지시·자료 본부 (IndexedDB 실저장) ── */
+#hub{margin-top:2px;border-color:#1f4d6e;background:linear-gradient(135deg,#0c2038f0,#071022f0);min-width:0}
+#grid{margin-top:15px}
+.hubhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hubtabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.hubtabs button{padding:8px 13px;font-size:13.5px;font-weight:700}
+.hubtabs .cnt{display:inline-block;margin-left:5px;font-size:11.5px;padding:1px 6px;border-radius:999px;background:#123c58;color:#8fe9ff}
+.hubnote{margin-top:7px;font-size:12.5px;color:#8fb3cf}
+.composer{margin-top:12px;padding:13px;border:1px solid #1c3c58;border-radius:13px;background:#061224cc;min-width:0}
+.crow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.crow label{font-size:12px;color:#8fb3cf;font-weight:700;display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1}
+.crow select{width:100%;padding:9px 10px}
+.inp-title{width:100%;margin-bottom:8px}
+#cBody{min-height:78px}
+.drop{margin-top:8px;border:1.5px dashed #2a5478;border-radius:12px;padding:12px;text-align:center;color:#8fb3cf;font-size:13px;cursor:pointer;background:#04101f;outline:none}
+.drop:hover,.drop:focus-visible,.drop.over{border-color:#44daff;background:#0b2c42;color:#bff3ff}
+.drop b{color:#73edff}
+.pending{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#0b2440;border:1px solid #24506f;border-radius:999px;padding:4px 6px 4px 10px;font-size:12.5px;max-width:100%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(230px,60vw)}
+.chip button{padding:1px 7px;border-radius:999px;border:0;background:#1b3e5c;font-size:12px;line-height:1.45}
+.composefoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.hubmsg{font-size:13px;color:#9be8ff;min-height:18px;margin-top:8px;overflow-wrap:anywhere}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.filters select,.filters input{width:auto;flex:1;min-width:120px;padding:9px 10px}
+.filters input[type=search]{min-width:150px}
+.inslist{margin-top:10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ins{border:1px solid #1a3651;border-radius:13px;padding:13px 14px;background:#07142b;min-width:0}
+.ins.p-high{border-color:#7a3340}
+.ins.p-mid{border-color:#6b5226}
+.inshead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.inshead b.t{font-size:15.5px;overflow-wrap:anywhere;flex:1;min-width:120px}
+.badge{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid #2a4d6b;background:#0b2440;white-space:nowrap;color:#9be8ff}
+.badge.b-high{color:#ffb4b4;border-color:#7a3340;background:#2a1016}
+.badge.b-mid{color:#ffd28a;border-color:#6b5226;background:#2a1f0c}
+.badge.b-run{color:#ffd28a;border-color:#6b5226;background:#2a1f0c}
+.badge.b-done{color:#65edbb;border-color:#1e5a48;background:#0b2a22}
+.insbody{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:7px;font-size:14px;color:#cfe4f6}
+.insmeta{margin-top:6px;font-size:12.5px;color:#8fb3cf;overflow-wrap:anywhere}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.fcard{display:flex;align-items:center;gap:8px;border:1px solid #1c3c58;border-radius:10px;padding:6px 8px;background:#040f22;max-width:100%;min-width:0}
+.fcard img{width:46px;height:46px;object-fit:cover;border-radius:7px;border:1px solid #1c3c58;background:#0b1930;flex:none}
+.ficon{width:46px;height:46px;display:grid;place-items:center;border-radius:7px;background:#0b2440;font-size:11px;font-weight:800;color:#8fe9ff;flex:none}
+.fmeta{min-width:0;flex:1}
+.fmeta b{display:block;font-size:12.5px;overflow-wrap:anywhere}
+.fmeta small{font-size:11.5px;overflow-wrap:anywhere}
+.fcard button{padding:5px 8px;font-size:12px;white-space:nowrap}
+.insacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.insacts button{padding:7px 10px;font-size:12.5px;font-weight:700}
+.editbox{margin-top:10px;padding:11px;border:1px solid #24506f;border-radius:11px;background:#04101f}
+.editbox .crow label{min-width:90px}
+.empty{padding:16px 4px;text-align:center;color:#8fb3cf;font-size:13.5px}
+.backup{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #17324a}
+.backup label{font-size:12.5px;color:#9bb9d2;display:flex;align-items:center;gap:6px;cursor:pointer}
+.backup input[type=checkbox]{width:auto;cursor:pointer}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px;min-width:0}
+#libList .fcard{padding:8px}
 /* ── PIN 게이트 (관제실·회원 명단·세이지 상황실과 같은 패턴) ── */
 .gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#0e2c52,#030916 72%)}
 .gate-card{width:100%;max-width:400px;border-radius:20px;padding:24px 22px 20px;text-align:center;background:linear-gradient(135deg,#0b1930f5,#070f20f7);border:1.5px solid #1e4466;box-shadow:0 24px 60px -30px #000}
@@ -138,6 +203,82 @@ canvas{position:absolute;width:100%;height:100%}
 
   <main>
     <nav id="nav" aria-label="11개 팀 이동"></nav>
+
+    <!-- ══════════ 통합 지시·자료 본부 (IndexedDB 실저장 · llanoMasterDB) ══════════ -->
+    <section id="hub" aria-label="통합 지시·자료 본부">
+      <div class="hubhead">
+        <h2>🗂️ 지시 · 자료 본부</h2>
+        <span class="sub" id="hubCounts"></span>
+        <div class="hubtabs" role="tablist" aria-label="지시·자료 본부 탭">
+          <button type="button" id="tabIns" class="on" role="tab" aria-selected="true" data-tab="ins">지시 목록<span class="cnt" id="cntIns">0</span></button>
+          <button type="button" id="tabLib" role="tab" aria-selected="false" data-tab="lib">자료함<span class="cnt" id="cntLib">0</span></button>
+        </div>
+      </div>
+      <p class="hubnote">이 브라우저(IndexedDB)에 저장됩니다. 기기 간 자동 동기화는 2단계(서버 DB/R2 연결)에서 지원</p>
+
+      <!-- ── 지시 탭 ── -->
+      <div id="paneIns">
+        <div class="composer" id="composer">
+          <div class="crow">
+            <label>대상 팀<select id="cTeam" aria-label="대상 팀"></select></label>
+            <label>중요도<select id="cPri" aria-label="중요도"><option>보통</option><option>중요</option><option>긴급</option></select></label>
+            <label>상태<select id="cStatus" aria-label="상태"><option>대기</option><option>진행중</option><option>완료</option></select></label>
+          </div>
+          <input id="cTitle" class="inp-title" type="text" maxlength="160" placeholder="지시 제목 (비워 두면 내용 앞부분으로 자동 설정)" aria-label="지시 제목">
+          <textarea id="cBody" rows="3" maxlength="5000" placeholder="모든 지시를 여기에 적으세요. 예: 1/3 마케팅 캠페인 문안 작성 후 홍보팀 공유" aria-label="지시 내용"></textarea>
+          <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="자료 첨부 — 파일 선택 또는 끌어다 놓기">
+            📎 <b>자료 첨부</b> — 파일을 여기로 끌어다 놓거나 눌러서 선택 (모든 파일 형식 · 여러 개 가능)
+          </div>
+          <p class="sub" style="margin-top:6px;font-size:12px">확장자 제한 없음: ZIP · PDF · HWP · XLSX · DOCX · MP3 · MP4 · PNG · JPG · TXT · JSON 등 무엇이든 · 용량 제한 없음 (브라우저 저장공간이 허용하는 만큼 그대로 저장)</p>
+          <input id="filePick" type="file" multiple hidden aria-label="파일 선택">
+          <div class="pending" id="pending"></div>
+          <div class="composefoot">
+            <button type="button" class="primary" id="btnAddIns">＋ 지시 등록</button>
+            <button type="button" id="btnClearIns">초기화</button>
+            <span class="sp"></span>
+            <small class="sub">저장 전 미리보기 없음 · 등록 즉시 IndexedDB에 기록</small>
+          </div>
+          <p class="hubmsg" id="hubMsg" role="status"></p>
+        </div>
+
+        <div class="filters">
+          <select id="fTeam" aria-label="팀별 필터"></select>
+          <select id="fStatus" aria-label="상태별 필터"><option value="">상태 전체</option><option>대기</option><option>진행중</option><option>완료</option></select>
+          <input id="fSearch" type="search" placeholder="검색 — 제목 · 내용 · 파일명" aria-label="지시 검색">
+        </div>
+        <div class="inslist" id="insList"></div>
+
+        <div class="backup">
+          <button type="button" id="btnExport">⬇ 전체 백업 내보내기 (JSON)</button>
+          <button type="button" id="btnImport">⬆ 백업 가져오기</button>
+          <input id="importPick" type="file" accept="application/json,.json" hidden aria-label="백업 JSON 선택">
+          <label><input type="checkbox" id="expFiles" checked> 첨부 파일 바이트 포함 (base64 · 용량 큼)</label>
+        </div>
+      </div>
+
+      <!-- ── 자료함 탭 ── -->
+      <div id="paneLib" hidden>
+        <div class="composer">
+          <div class="crow">
+            <label>자료 팀<select id="libTeam" aria-label="자료 팀"></select></label>
+            <span class="sp"></span>
+          </div>
+          <div class="drop" id="libDrop" tabindex="0" role="button" aria-label="단독 자료 업로드 — 파일 선택 또는 끌어다 놓기">
+            📎 <b>단독 자료 올리기</b> — 파일을 끌어다 놓거나 눌러서 선택 (지시에 묶이지 않은 자료 · 모든 형식)
+          </div>
+          <input id="libPick" type="file" multiple hidden aria-label="단독 자료 파일 선택">
+          <p class="sub" id="libQuota" style="margin-top:8px;font-size:12px"></p>
+        </div>
+        <div class="filters">
+          <select id="libKind" aria-label="파일 종류 필터"><option value="">종류 전체</option><option value="image">이미지</option><option value="pdf">PDF</option><option value="doc">문서</option><option value="sheet">스프레드시트</option><option value="zip">압축(ZIP)</option><option value="text">TXT</option><option value="audio">오디오</option><option value="video">영상</option><option value="etc">기타</option></select>
+          <select id="libTeamF" aria-label="자료 팀 필터"></select>
+          <select id="libDate" aria-label="날짜 필터"><option value="">날짜 전체</option><option value="today">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option></select>
+          <input id="libSearch" type="search" placeholder="검색 — 파일명 · 지시 제목" aria-label="자료 검색">
+        </div>
+        <p class="hubmsg" id="libMsg" role="status"></p>
+        <div class="libgrid" id="libList"></div>
+      </div>
+    </section>
 
     <div id="grid">
       <section id="statusbox">
@@ -201,7 +342,7 @@ canvas{position:absolute;width:100%;height:100%}
     </div>
 
     <div id="cards"></div>
-    <p class="sub foot-note">자료함(문서 초안·MP4 영상)은 2단계 서버 워커 연결 후 표시됩니다 · MP4 영상 제작은 워커 환경 미지원 (Docker 2단계) · 지시·업무함·운영 기록은 이 브라우저에만 저장되며 외부로 전송하지 않습니다.</p>
+    <p class="sub foot-note">문서 초안·MP4 영상 자동 생성은 2단계 서버 워커 연결 후 지원됩니다 · MP4 영상 제작은 워커 환경 미지원 (Docker 2단계) · 지시·자료함은 IndexedDB, 업무함·운영 기록은 localStorage로 이 브라우저에만 저장되며 외부로 전송하지 않습니다.</p>
   </main>
 </div>
 
@@ -281,11 +422,25 @@ canvas{position:absolute;width:100%;height:100%}
   };
   var TEAM_NAMES = Object.keys(TEAMS);
 
+  /* ── 통합 지시·자료 본부 상수 (IndexedDB 실저장) ── */
+  var DBNAME = 'llanoMasterDB', DBVER = 1;
+  var SUBS = ['전체'];
+  var PRIORITIES = ['보통', '중요', '긴급'];
+  var STATUSES = ['대기', '진행중', '완료'];
+  var KIND_LABEL = { image: '이미지', pdf: 'PDF', doc: '문서', sheet: '스프레드시트', zip: 'ZIP', text: 'TXT', audio: '오디오', video: '영상', etc: '기타' };
+  var MIGKEY = 'llano.master.v1.hubMigrated';
+
   var S = {
     token: '', pin: '', team: '총괄', unlocked: false,
     lastAt: 0, lastCheckAt: 0,
     results: {}, checking: {},
-    store: { tasks: [], log: [] }
+    store: { tasks: [], log: [] },
+    hub: {
+      ready: false, err: '', tab: 'ins', ins: [], files: {}, pending: [], editId: '', busy: false,
+      filter: { team: '전체', status: '', q: '' },
+      lib: { kind: '', team: '전체', date: '', q: '' },
+      urls: {}
+    }
   };
 
   function allKeys() { return SVC.map(function (v) { return v.key; }); }
@@ -535,7 +690,7 @@ canvas{position:absolute;width:100%;height:100%}
       ? 'MP4 영상 제작은 워커 환경 미지원 (Docker 2단계) — 지시는 업무함에 기록할 수 있습니다.'
       : v.sites.length
         ? '예: 명운사주 점검 · 접속 상태 보고 · 업무 …'
-        : '주제를 입력하세요. 개인정보나 비밀키는 제외하세요.';
+        : '주제를 입력하세요. 비밀번호나 인증키는 적지 마세요.';
     var acts = [];
     if (v.sites.length) {
       acts.push('<button type="button" class="primary" data-act="run">지시하기</button>');
@@ -588,7 +743,756 @@ canvas{position:absolute;width:100%;height:100%}
     }).join('');
   }
 
-  function renderAll() { renderNav(); renderSites(); renderSky(); renderFeed(); renderCommand(); renderTasks(); renderCards(); }
+  function renderAll() { renderNav(); renderSites(); renderSky(); renderFeed(); renderCommand(); renderTasks(); renderCards(); renderHub(); renderLib(); }
+
+  /* ══════════ 통합 지시·자료 본부 (IndexedDB: llanoMasterDB → instructions · files) ══════════ */
+  var IDB = { db: null };
+
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      if (!('indexedDB' in window)) { rej(new Error('이 브라우저는 IndexedDB를 지원하지 않습니다')); return; }
+      var r;
+      try { r = indexedDB.open(DBNAME, DBVER); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains('instructions')) db.createObjectStore('instructions', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('files')) {
+          var fs = db.createObjectStore('files', { keyPath: 'id' });
+          fs.createIndex('insId', 'insId');
+          fs.createIndex('ts', 'ts');
+        }
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error || new Error('IndexedDB 열기 실패')); };
+      r.onblocked = function () { rej(new Error('IndexedDB가 다른 탭에서 사용 중입니다')); };
+    });
+  }
+  function idbTx(store, mode, fn) {
+    return new Promise(function (res, rej) {
+      if (!IDB.db) { rej(new Error('IndexedDB가 열리지 않았습니다')); return; }
+      var tx, out, req;
+      try {
+        tx = IDB.db.transaction(store, mode);
+        out = tx.objectStore(store);
+        req = fn(out);
+      } catch (e) { rej(e); return; }
+      tx.oncomplete = function () { res(req ? req.result : undefined); };
+      tx.onerror = function () { rej(tx.error || new Error('IndexedDB 처리 실패')); };
+      tx.onabort = function () { rej(tx.error || new Error('IndexedDB 처리 취소')); };
+    });
+  }
+  function idbPut(store, rec) { return idbTx(store, 'readwrite', function (o) { return o.put(rec); }); }
+  function idbDel(store, key) { return idbTx(store, 'readwrite', function (o) { return o.delete(key); }); }
+  function idbGet(store, key) { return idbTx(store, 'readonly', function (o) { return o.get(key); }); }
+  function idbAll(store) { return idbTx(store, 'readonly', function (o) { return o.getAll(); }); }
+
+  function insById(id) {
+    for (var i = 0; i < S.hub.ins.length; i++) if (S.hub.ins[i].id === id) return S.hub.ins[i];
+    return null;
+  }
+  function extOf(name) { var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
+  function kindOf(f) {
+    var t = String(f.type || '').toLowerCase(), e = extOf(f.name);
+    if (t.indexOf('image/') === 0 || /^(png|jpe?g|gif|webp|bmp|svg|heic|avif)$/.test(e)) return 'image';
+    if (t.indexOf('audio/') === 0 || /^(mp3|wav|flac|aac|m4a|ogg|wma|mid)$/.test(e)) return 'audio';
+    if (t.indexOf('video/') === 0 || /^(mp4|mov|m4v|avi|mkv|webm|wmv)$/.test(e)) return 'video';
+    if (t === 'application/pdf' || e === 'pdf') return 'pdf';
+    if (/^(zip|rar|7z|tar|gz|alz|egg)$/.test(e) || /zip|compressed/.test(t)) return 'zip';
+    if (/^(csv|xls|xlsx|ods|numbers)$/.test(e)) return 'sheet';
+    if (/^(txt|md|log|json|xml)$/.test(e) || t.indexOf('text/') === 0) return 'text';
+    if (/^(doc|docx|hwp|hwpx|odt|rtf|ppt|pptx)$/.test(e)) return 'doc';
+    return 'etc';
+  }
+  function iconFor(kind, name) {
+    if (kind === 'pdf') return 'PDF';
+    if (kind === 'doc') return 'DOC';
+    if (kind === 'sheet') return 'XLS';
+    if (kind === 'zip') return 'ZIP';
+    if (kind === 'text') return 'TXT';
+    if (kind === 'image') return 'IMG';
+    if (kind === 'audio') return 'AUD';
+    if (kind === 'video') return 'VID';
+    var e = extOf(name); return e ? e.toUpperCase().slice(0, 4) : 'FILE';
+  }
+  function saveErrText(e) {
+    var n = (e && e.name) || '', m = String((e && e.message) || e || '');
+    if (n === 'QuotaExceededError' || /quota|exceeded|storage.*(full|space)/i.test(m)) {
+      return '브라우저 저장공간이 부족해 저장하지 못했습니다 (QuotaExceededError · 용량 한도 초과). 브라우저 저장공간을 비우거나 더 작은 파일로 다시 시도해 주세요.';
+    }
+    if (n === 'SecurityError' || n === 'InvalidStateError' || n === 'UnknownError') {
+      return '브라우저가 IndexedDB 저장을 막았습니다 (' + n + '). 사생활 보호 모드나 저장 차단 설정을 확인해 주세요.';
+    }
+    return String((e && e.message) || e || '알 수 없는 오류') + (n ? ' (' + n + ')' : '');
+  }
+  function refreshQuota() {
+    var el = $('#libQuota'); if (!el) return;
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (q) {
+        if (!q) return;
+        el.textContent = '브라우저 저장공간(이 사이트 전체): 사용 ' + fmtSize(q.usage || 0) + ' / 허용 ' + fmtSize(q.quota || 0);
+      }).catch(function () { el.textContent = ''; });
+    } else { el.textContent = '브라우저 저장공간 정보를 표시할 수 없습니다 (IndexedDB 허용 범위까지 저장).'; }
+  }
+  function fmtSize(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+  function hubMsg(t, cls) {
+    var el = $('#hubMsg'); if (!el) return;
+    el.textContent = t == null ? '' : String(t);
+    el.style.color = cls === 'err' ? '#ffb4b4' : '';
+  }
+  function libMsg(t, cls) {
+    var el = $('#libMsg'); if (!el) return;
+    el.textContent = t == null ? '' : String(t);
+    el.style.color = cls === 'err' ? '#ffb4b4' : '';
+  }
+
+  /* ── IndexedDB에서 지시·자료 불러오기 + 기존 localStorage 업무함 보존 복사 ── */
+  function hubLoad() {
+    return idbOpen().then(function (db) {
+      IDB.db = db;
+      return Promise.all([idbAll('instructions'), idbAll('files')]);
+    }).then(function (a) {
+      var ins = a[0] || [], files = a[1] || [];
+      S.hub.ins = ins.slice().sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); });
+      S.hub.files = {};
+      files.forEach(function (f) {
+        S.hub.files[f.id] = {
+          id: f.id, insId: f.insId || '', name: f.name || 'file', type: f.type || '',
+          size: Number(f.size) || (f.buf ? f.buf.byteLength : 0), ts: f.ts || 0,
+          team: f.team || '전체', source: f.source || (f.insId ? '지시' : '단독')
+        };
+      });
+      S.hub.ready = true; S.hub.err = '';
+      return hubMigrateLegacy();
+    }).then(function () {
+      renderHub(); renderLib(); refreshQuota();
+    }).catch(function (e) {
+      S.hub.ready = false;
+      S.hub.err = String((e && e.message) || e);
+      renderHub(); renderLib();
+    });
+  }
+
+  function hubMigrateLegacy() {
+    try { if (localStorage.getItem(MIGKEY) === '1') return Promise.resolve(0); } catch (e) { }
+    var legacy = loadStore();
+    var tasks = (legacy.tasks || []).slice();
+    if (!tasks.length) { try { localStorage.setItem(MIGKEY, '1'); } catch (e2) { } return Promise.resolve(0); }
+    var has = {};
+    S.hub.ins.forEach(function (v) { if (v.legacyId) has[v.legacyId] = 1; });
+    var todo = tasks.filter(function (t) { return t && t.id && !has[t.id]; }).reverse();
+    var n = 0;
+    return todo.reduce(function (p, t) {
+      return p.then(function () {
+        var body = String(t.owner ? t.owner + ' · ' : '') + String(t.body || '');
+        var rec = {
+          id: 'lg-' + String(t.id), title: ('기존 업무함 · ' + String(t.body || '')).slice(0, 60), body: body.slice(0, 5000),
+          team: TEAMS[t.team] ? t.team : '총괄', priority: '보통', status: t.done ? '완료' : '대기',
+          ts: Number(t.ts) || Date.now(), updatedAt: Date.now(), fileIds: [], legacyId: String(t.id)
+        };
+        return idbPut('instructions', rec).then(function () { S.hub.ins.push(rec); n++; });
+      });
+    }, Promise.resolve()).then(function () {
+      S.hub.ins.sort(function (x, y) { return (y.ts || 0) - (x.ts || 0); });
+      try { localStorage.setItem(MIGKEY, '1'); } catch (e3) { }
+      if (n) logAdd('기존 업무함 ' + n + '건을 지시·자료 본부로 복사했습니다 (원본은 그대로 유지)');
+      return n;
+    });
+  }
+
+  function cleanupFileLocal(id) {
+    delete S.hub.files[id];
+    if (S.hub.urls[id]) { try { URL.revokeObjectURL(S.hub.urls[id]); } catch (e) { } delete S.hub.urls[id]; }
+  }
+  function ensureThumbs(root) {
+    var imgs = (root || document).querySelectorAll('img[data-thumb]');
+    Array.prototype.forEach.call(imgs, function (img) {
+      var id = img.getAttribute('data-thumb');
+      if (S.hub.urls[id]) { img.src = S.hub.urls[id]; return; }
+      idbGet('files', id).then(function (rec) {
+        if (!rec || !rec.buf) return;
+        var url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type || 'application/octet-stream' }));
+        S.hub.urls[id] = url; img.src = url;
+      }).catch(function () { });
+    });
+  }
+  function downloadFile(id) {
+    return idbGet('files', id).then(function (rec) {
+      if (!rec || !rec.buf) throw new Error('파일 바이트를 찾을 수 없습니다');
+      var blob = new Blob([rec.buf], { type: rec.type || 'application/octet-stream' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = rec.name || 'file'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
+      hubMsg(rec.name + ' (' + fmtSize(rec.size) + ') 다운로드를 시작했습니다.');
+      libMsg(rec.name + ' (' + fmtSize(rec.size) + ') 다운로드를 시작했습니다.');
+    }).catch(function (e) {
+      var t = '다운로드 실패 — ' + String((e && e.message) || e);
+      hubMsg(t, 'err'); libMsg(t, 'err');
+    });
+  }
+
+  function renderPending() {
+    var box = $('#pending'); if (!box) return;
+    box.innerHTML = S.hub.pending.map(function (f, i) {
+      return '<span class="chip"><span title="' + esc(f.name) + '">📎 ' + esc(f.name) + ' · ' + esc(fmtSize(f.size)) + '</span>' +
+        '<button type="button" data-pend-del="' + i + '" aria-label="첨부 해제">✕</button></span>';
+    }).join('');
+  }
+  function addPending(list) {
+    var arr = Array.prototype.slice.call(list || []).filter(function (f) { return f && typeof f.name === 'string'; });
+    if (!arr.length) return;
+    var tot = 0;
+    arr.forEach(function (f) { S.hub.pending.push(f); tot += Number(f.size) || 0; });
+    renderPending();
+    hubMsg(arr.length + '개 파일을 첨부 목록에 담았습니다 (' + fmtSize(tot) + '). [지시 등록]을 누르면 IndexedDB에 저장됩니다.');
+  }
+
+  function addInstruction() {
+    if (S.hub.busy) return;
+    if (!S.hub.ready) { hubMsg('IndexedDB를 열지 못해 저장할 수 없습니다. ' + (S.hub.err || ''), 'err'); return; }
+    var team = $('#cTeam').value || '전체';
+    var pri = PRIORITIES.indexOf($('#cPri').value) >= 0 ? $('#cPri').value : '보통';
+    var status = STATUSES.indexOf($('#cStatus').value) >= 0 ? $('#cStatus').value : '대기';
+    var title = $('#cTitle').value.trim(), body = $('#cBody').value.trim();
+    var pend = S.hub.pending.slice();
+    if (!title && !body && !pend.length) { hubMsg('지시 내용이나 자료를 넣어 주세요.', 'err'); return; }
+    if (!title) title = ((body || (pend[0] && pend[0].name) || '자료').replace(/\s+/g, ' ')).slice(0, 40);
+    if (!body) body = pend.length ? ('첨부 자료 ' + pend.length + '건') : '';
+    var now = Date.now();
+    var rec = {
+      id: 'ins-' + now.toString(36) + Math.random().toString(36).slice(2, 8),
+      title: title.slice(0, 160), body: body.slice(0, 5000), team: team, priority: pri, status: status,
+      ts: now, updatedAt: now, fileIds: []
+    };
+    S.hub.busy = true;
+    var btn = $('#btnAddIns'); if (btn) btn.disabled = true;
+    hubMsg('IndexedDB에 저장 중…');
+    var metas = [];
+    var chain = Promise.resolve();
+    pend.forEach(function (f, idx) {
+      chain = chain.then(function () {
+        hubMsg('저장 중… (' + (idx + 1) + '/' + pend.length + ') ' + f.name + ' · ' + fmtSize(f.size));
+        return f.arrayBuffer().then(function (buf) {
+          var fid = 'f-' + now.toString(36) + '-' + idx + Math.random().toString(36).slice(2, 6);
+          var frec = { id: fid, insId: rec.id, name: f.name || ('file-' + idx), type: f.type || '', size: buf.byteLength, ts: now, team: team, source: '지시', buf: buf };
+          return idbPut('files', frec).then(function () {
+            rec.fileIds.push(fid);
+            metas.push({ id: fid, insId: rec.id, name: frec.name, type: frec.type, size: frec.size, ts: now, team: team, source: '지시' });
+          });
+        });
+      });
+    });
+    chain.then(function () { return idbPut('instructions', rec); })
+      .then(function () {
+        S.hub.ins.unshift(rec);
+        metas.forEach(function (m) { S.hub.files[m.id] = m; });
+        S.hub.pending = [];
+        $('#cTitle').value = ''; $('#cBody').value = '';
+        $('#cPri').value = '보통'; $('#cStatus').value = '대기';
+        S.hub.busy = false; if (btn) btn.disabled = false;
+        var f = S.hub.filter;
+        if (f.team !== '전체' && rec.team !== f.team && rec.team !== '전체') { f.team = '전체'; var ft = $('#fTeam'); if (ft) ft.value = '전체'; }
+        if (f.status && f.status !== rec.status) { f.status = ''; var fs2 = $('#fStatus'); if (fs2) fs2.value = ''; }
+        if (f.q) { f.q = ''; var fq = $('#fSearch'); if (fq) fq.value = ''; }
+        renderPending(); renderHub(); renderLib(); refreshQuota();
+        logAdd((team === '전체' ? '전체' : team + '팀') + ' 지시 등록 — ' + rec.title.slice(0, 50));
+        hubMsg('지시를 IndexedDB에 저장했습니다. · ' + fmt(now) + ' KST' + (metas.length ? ' · 자료 ' + metas.length + '개 첨부' : ''));
+      })
+      .catch(function (e) {
+        var rolled = metas.length;
+        metas.forEach(function (m) { idbDel('files', m.id).catch(function () { }); });
+        S.hub.busy = false; if (btn) btn.disabled = false;
+        renderPending(); renderHub(); renderLib();
+        hubMsg('저장 실패 — ' + saveErrText(e) + (rolled ? ' (이미 저장된 파일 ' + rolled + '개는 되돌렸습니다)' : ''), 'err');
+      });
+  }
+
+  function addStandalone(files) {
+    var arr = Array.prototype.slice.call(files || []).filter(function (f) { return f && typeof f.name === 'string'; });
+    if (!arr.length) return;
+    if (S.hub.busyLib) return;
+    if (!S.hub.ready) { libMsg('IndexedDB를 열지 못해 저장할 수 없습니다. ' + (S.hub.err || ''), 'err'); return; }
+    var team = $('#libTeam').value || '전체';
+    libMsg('자료 ' + arr.length + '개 IndexedDB에 저장 중…');
+    S.hub.busyLib = true;
+    var now = Date.now(), n = 0, total = 0, saved = [];
+    var chain = Promise.resolve();
+    arr.forEach(function (f, idx) {
+      chain = chain.then(function () {
+        libMsg('저장 중… (' + (idx + 1) + '/' + arr.length + ') ' + f.name + ' · ' + fmtSize(f.size));
+        return f.arrayBuffer().then(function (buf) {
+          var fid = 'f-' + now.toString(36) + '-s' + idx + Math.random().toString(36).slice(2, 6);
+          var frec = { id: fid, insId: '', name: f.name || ('file-' + idx), type: f.type || '', size: buf.byteLength, ts: now + idx, team: team, source: '단독', buf: buf };
+          return idbPut('files', frec).then(function () {
+            saved.push(fid);
+            S.hub.files[fid] = { id: fid, insId: '', name: frec.name, type: frec.type, size: frec.size, ts: frec.ts, team: team, source: '단독' };
+            n++; total += frec.size;
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      S.hub.busyLib = false;
+      renderHub(); renderLib(); refreshQuota();
+      logAdd('자료함 단독 자료 ' + n + '개 저장 — ' + fmtSize(total));
+      libMsg('자료함에 ' + n + '개 자료(' + fmtSize(total) + ')를 IndexedDB에 저장했습니다.');
+    }).catch(function (e) {
+      S.hub.busyLib = false;
+      var rolled = saved.length;
+      saved.forEach(function (fid) { idbDel('files', fid).catch(function () { }); cleanupFileLocal(fid); });
+      renderHub(); renderLib();
+      libMsg('자료 저장 실패 — ' + saveErrText(e) + (rolled ? ' (이미 저장된 파일 ' + rolled + '개는 되돌렸습니다)' : ''), 'err');
+    });
+  }
+
+  function saveEdit(id) {
+    var v = insById(id); if (!v) return;
+    if (!S.hub.ready) { hubMsg('IndexedDB가 열리지 않아 수정할 수 없습니다.', 'err'); return; }
+    var box = document.querySelector('.editbox[data-edit="' + id + '"]');
+    if (!box) return;
+    function val(k) { var el = box.querySelector('[data-ef="' + k + '"]'); return el ? el.value : ''; }
+    var title = val('title').trim() || v.title;
+    var tRaw = val('team');
+    var team = (tRaw === '전체' || TEAMS[tRaw]) ? tRaw : v.team;
+    var pri = PRIORITIES.indexOf(val('priority')) >= 0 ? val('priority') : v.priority;
+    var st = STATUSES.indexOf(val('status')) >= 0 ? val('status') : v.status;
+    var upd = Object.assign({}, v, { title: title.slice(0, 160), body: val('body').trim().slice(0, 5000), team: team, priority: pri, status: st, updatedAt: Date.now() });
+    if (st === '완료' && v.status !== '완료') upd.doneAt = Date.now();
+    idbPut('instructions', upd).then(function () {
+      Object.assign(v, upd);
+      S.hub.editId = '';
+      renderHub(); renderLib();
+      hubMsg('지시를 수정했습니다. · ' + fmt(Date.now()) + ' KST');
+      logAdd('지시 수정 — ' + v.title.slice(0, 50));
+    }).catch(function (e) { hubMsg('수정 실패 — ' + String((e && e.message) || e), 'err'); });
+  }
+
+  function cycleStatus(id) {
+    var v = insById(id); if (!v) return;
+    if (!S.hub.ready) { hubMsg('IndexedDB가 열리지 않아 저장할 수 없습니다.', 'err'); return; }
+    var next = v.status === '대기' ? '진행중' : v.status === '진행중' ? '완료' : '대기';
+    var upd = Object.assign({}, v, { status: next, updatedAt: Date.now() });
+    if (next === '완료') upd.doneAt = Date.now();
+    idbPut('instructions', upd).then(function () {
+      Object.assign(v, upd);
+      renderHub(); renderLib();
+      hubMsg('상태를 「' + next + '」(으)로 바꿨습니다. · ' + v.title.slice(0, 40));
+      logAdd('지시 상태 ' + next + ' — ' + v.title.slice(0, 50));
+    }).catch(function (e) { hubMsg('상태 변경 실패 — ' + String((e && e.message) || e), 'err'); });
+  }
+
+  function legacyCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) { }
+    ta.remove();
+    if (!ok) throw new Error('클립보드 복사가 브라우저에서 막혔습니다');
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).catch(function () { legacyCopy(txt); });
+    }
+    return new Promise(function (res) { legacyCopy(txt); res(); });
+  }
+  function insCopyText(v) {
+    var files = (v.fileIds || []).map(function (id) { return S.hub.files[id]; }).filter(Boolean);
+    var out = [];
+    out.push('[' + (v.team === '전체' ? '전체 팀' : v.team + '팀') + ' 지시 · ' + v.priority + ' · ' + v.status + '] ' + v.title);
+    if (v.body) out.push(v.body);
+    if (files.length) out.push('첨부: ' + files.map(function (f) { return f.name + ' (' + fmtSize(f.size) + ')'; }).join(', '));
+    out.push('등록 ' + fmtDay(v.ts));
+    return out.join('\n');
+  }
+  function copyIns(id) {
+    var v = insById(id); if (!v) return;
+    copyText(insCopyText(v)).then(function () {
+      hubMsg('지시 요약을 클립보드에 복사했습니다. 자연에게 채팅으로 붙여넣으세요.');
+    }).catch(function (e) { hubMsg('복사 실패 — ' + String((e && e.message) || e), 'err'); });
+  }
+
+  function deleteIns(id) {
+    var v = insById(id); if (!v) return;
+    if (!S.hub.ready) { hubMsg('IndexedDB가 열리지 않아 삭제할 수 없습니다.', 'err'); return; }
+    var fids = (v.fileIds || []).slice();
+    var chain = Promise.resolve();
+    fids.forEach(function (fid) {
+      chain = chain.then(function () { return idbDel('files', fid); }).then(function () { cleanupFileLocal(fid); });
+    });
+    chain.then(function () { return idbDel('instructions', id); }).then(function () {
+      S.hub.ins = S.hub.ins.filter(function (x) { return x.id !== id; });
+      if (S.hub.editId === id) S.hub.editId = '';
+      renderHub(); renderLib(); refreshQuota();
+      logAdd('지시 삭제 — ' + v.title.slice(0, 50));
+      hubMsg('지시와 첨부 자료를 IndexedDB에서 삭제했습니다.');
+    }).catch(function (e) { hubMsg('삭제 실패 — ' + String((e && e.message) || e), 'err'); });
+  }
+
+  function deleteFile(id) {
+    var f = S.hub.files[id]; if (!f) return;
+    if (!S.hub.ready) { libMsg('IndexedDB가 열리지 않아 삭제할 수 없습니다.', 'err'); return; }
+    idbDel('files', id).then(function () {
+      cleanupFileLocal(id);
+      if (f.insId) {
+        var ins = insById(f.insId);
+        if (ins) {
+          ins.fileIds = (ins.fileIds || []).filter(function (x) { return x !== id; });
+          ins.updatedAt = Date.now();
+          return idbPut('instructions', ins).catch(function () { });
+        }
+      }
+    }).then(function () {
+      renderHub(); renderLib(); refreshQuota();
+      logAdd('자료 삭제 — ' + f.name);
+      hubMsg('자료를 삭제했습니다. · ' + f.name);
+      libMsg('자료를 삭제했습니다. · ' + f.name);
+    }).catch(function (e) {
+      var t = '자료 삭제 실패 — ' + String((e && e.message) || e);
+      hubMsg(t, 'err'); libMsg(t, 'err');
+    });
+  }
+
+  /* ── 전체 백업 내보내기 / 가져오기 (JSON 수동 백업) ── */
+  function b64FromBuf(buf) {
+    var u8 = new Uint8Array(buf), chunk = 0x8000, out = '';
+    for (var i = 0; i < u8.length; i += chunk) out += String.fromCharCode.apply(null, u8.subarray(i, Math.min(u8.length, i + chunk)));
+    return btoa(out);
+  }
+  function bufFromB64(b64) {
+    var bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8.buffer;
+  }
+  function exportBackup() {
+    if (!S.hub.ready) { hubMsg('IndexedDB가 열리지 않아 내보낼 수 없습니다.', 'err'); return; }
+    var withFiles = !!($('#expFiles') && $('#expFiles').checked);
+    hubMsg('백업 준비 중…');
+    var ids = Object.keys(S.hub.files);
+    var filesOut = [], chain = Promise.resolve();
+    ids.forEach(function (id) {
+      var m = S.hub.files[id];
+      chain = chain.then(function () {
+        var base = { id: m.id, insId: m.insId || '', name: m.name, type: m.type, size: m.size, ts: m.ts, team: m.team, source: m.source };
+        if (!withFiles) { base.hasData = false; filesOut.push(base); return; }
+        return idbGet('files', id).then(function (rec) {
+          if (rec && rec.buf) { base.hasData = true; base.dataB64 = b64FromBuf(rec.buf); } else base.hasData = false;
+          filesOut.push(base);
+        });
+      });
+    });
+    chain.then(function () {
+      var payload = {
+        app: 'llano-master-hub', schema: 1, exportedAt: new Date().toISOString(),
+        note: 'LLANO 마스터 상황실 · 지시·자료 본부 백업 (수동)',
+        instructions: S.hub.ins, files: filesOut
+      };
+      var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      var name = 'llano-master-backup-' + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + '-' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + '.json';
+      var a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
+      hubMsg('백업 파일을 내보냈습니다 — 지시 ' + S.hub.ins.length + '건 · 자료 ' + filesOut.length + '개' + (withFiles ? ' (파일 바이트 포함)' : ' (파일 메타만 · 바이트 미포함)') + ' · ' + fmtSize(blob.size));
+      logAdd('지시·자료 백업 내보내기 — 지시 ' + S.hub.ins.length + '건 · 자료 ' + filesOut.length + '개' + (withFiles ? ' · 파일 포함' : ' · 메타만'));
+    }).catch(function (e) { hubMsg('백업 실패 — ' + String((e && e.message) || e), 'err'); });
+  }
+
+  function importBackup(file) {
+    if (!file) return;
+    if (!S.hub.ready) { hubMsg('IndexedDB가 열리지 않아 가져올 수 없습니다.', 'err'); return; }
+    hubMsg('백업 확인 중…');
+    file.text().then(function (txt) {
+      var j; try { j = JSON.parse(txt); } catch (e) { throw new Error('JSON 형식이 아닙니다'); }
+      if (!j || !Array.isArray(j.instructions)) throw new Error('이 화면의 백업 파일(app: llano-master-hub)이 아닙니다');
+      var existIns = {}; S.hub.ins.forEach(function (v) { existIns[v.id] = 1; });
+      var existF = {}; Object.keys(S.hub.files).forEach(function (k) { existF[k] = 1; });
+      var addI = 0, skipI = 0, addF = 0, skipF = 0, noData = 0;
+      var chain = Promise.resolve();
+      j.instructions.forEach(function (v) {
+        if (!v || !v.id) return;
+        chain = chain.then(function () {
+          if (existIns[v.id]) { skipI++; return; }
+          var tRaw = String(v.team || '전체');
+          var rec = {
+            id: String(v.id), title: String(v.title || '').slice(0, 160), body: String(v.body || '').slice(0, 5000),
+            team: (tRaw === '전체' || TEAMS[tRaw]) ? tRaw : '총괄',
+            priority: PRIORITIES.indexOf(v.priority) >= 0 ? v.priority : '보통',
+            status: STATUSES.indexOf(v.status) >= 0 ? v.status : '대기',
+            ts: Number(v.ts) || Date.now(), updatedAt: Number(v.updatedAt) || Number(v.ts) || Date.now(),
+            fileIds: Array.isArray(v.fileIds) ? v.fileIds.slice() : []
+          };
+          if (v.legacyId) rec.legacyId = String(v.legacyId);
+          return idbPut('instructions', rec).then(function () { S.hub.ins.push(rec); existIns[rec.id] = 1; addI++; });
+        });
+      });
+      (j.files || []).forEach(function (f) {
+        if (!f || !f.id) return;
+        chain = chain.then(function () {
+          if (existF[f.id]) { skipF++; return; }
+          var rec = {
+            id: String(f.id), insId: f.insId ? String(f.insId) : '', name: String(f.name || 'file'), type: String(f.type || ''),
+            size: Number(f.size) || 0, ts: Number(f.ts) || Date.now(), team: f.team || '전체', source: f.source || (f.insId ? '지시' : '단독')
+          };
+          var hasBuf = false;
+          if (typeof f.dataB64 === 'string' && f.dataB64) {
+            try { var buf = bufFromB64(f.dataB64); rec.buf = buf; rec.size = buf.byteLength; hasBuf = true; } catch (e) { hasBuf = false; }
+          }
+          if (!hasBuf) noData++;
+          return idbPut('files', rec).then(function () {
+            S.hub.files[rec.id] = { id: rec.id, insId: rec.insId, name: rec.name, type: rec.type, size: rec.size, ts: rec.ts, team: rec.team, source: rec.source };
+            existF[rec.id] = 1; addF++;
+          });
+        });
+      });
+      return chain.then(function () {
+        S.hub.ins.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        renderHub(); renderLib();
+        var msg = '백업 가져오기 완료 — 지시 ' + addI + '건' + (skipI ? ' (중복 ' + skipI + '건 건너뜀)' : '') + ' · 자료 ' + addF + '개' + (skipF ? ' (중복 ' + skipF + '개 건너뜀)' : '') + (noData ? ' · 바이트 없는 자료 ' + noData + '개는 메타만 복원' : '');
+        hubMsg(msg);
+        logAdd('지시·자료 백업 가져오기 — 지시 ' + addI + '건 · 자료 ' + addF + '개');
+      });
+    }).catch(function (e) { hubMsg('가져오기 실패 — ' + String((e && e.message) || e), 'err'); });
+  }
+
+  /* ── 렌더: 지시 목록 · 자료함 ── */
+  function fillTeamSelects() {
+    var opts = '<option value="전체">전체 팀</option>' + TEAM_NAMES.map(function (t) {
+      return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+    }).join('');
+    ['#cTeam', '#fTeam', '#libTeam', '#libTeamF'].forEach(function (sel) { var el = $(sel); if (el) el.innerHTML = opts; });
+    var ct = $('#cTeam'); if (ct) ct.value = TEAMS[S.team] ? S.team : '총괄';
+    var lt = $('#libTeam'); if (lt) lt.value = TEAMS[S.team] ? S.team : '총괄';
+    var ft = $('#fTeam'); if (ft) ft.value = S.hub.filter.team;
+    var lf = $('#libTeamF'); if (lf) lf.value = S.hub.lib.team;
+  }
+
+  function fileChip(f, showDel) {
+    var k = kindOf(f);
+    var thumb = k === 'image'
+      ? '<img data-thumb="' + esc(f.id) + '" alt="" loading="lazy">'
+      : '<span class="ficon">' + esc(iconFor(k, f.name)) + '</span>';
+    return '<div class="fcard" data-file="' + esc(f.id) + '">' + thumb +
+      '<div class="fmeta"><b>' + esc(f.name) + '</b><small class="sub">' + esc(KIND_LABEL[k] || '기타') + ' · ' + esc(fmtSize(f.size)) + ' · ' + esc(fmtDay(f.ts)) + (f.source === '단독' ? ' · 단독 자료' : '') + '</small></div>' +
+      '<button type="button" data-dl="' + esc(f.id) + '" title="원본 파일명 그대로 내려받기">⬇ 받기</button>' +
+      (showDel ? '<button type="button" data-fdel="' + esc(f.id) + '" title="자료 삭제">✕</button>' : '') +
+      '</div>';
+  }
+
+  function editForm(v) {
+    function opts(list, cur) { return list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+    return '<div class="editbox" data-edit="' + esc(v.id) + '">' +
+      '<div class="crow">' +
+      '<label>대상 팀<select data-ef="team">' + opts(SUBS.concat(TEAM_NAMES), v.team) + '</select></label>' +
+      '<label>중요도<select data-ef="priority">' + opts(PRIORITIES, v.priority) + '</select></label>' +
+      '<label>상태<select data-ef="status">' + opts(STATUSES, v.status) + '</select></label></div>' +
+      '<input class="inp-title" data-ef="title" type="text" maxlength="160" value="' + esc(v.title) + '" aria-label="제목 수정">' +
+      '<textarea data-ef="body" rows="3" maxlength="5000" aria-label="내용 수정">' + esc(v.body) + '</textarea>' +
+      '<div class="insacts"><button type="button" class="primary" data-act="save" data-id="' + esc(v.id) + '">저장</button>' +
+      '<button type="button" data-act="cancel" data-id="' + esc(v.id) + '">취소</button></div></div>';
+  }
+
+  function insCard(v) {
+    var files = (v.fileIds || []).map(function (id) { return S.hub.files[id]; }).filter(Boolean);
+    var priCls = v.priority === '긴급' ? 'b-high' : v.priority === '중요' ? 'b-mid' : '';
+    var stCls = v.status === '완료' ? 'b-done' : v.status === '진행중' ? 'b-run' : '';
+    var next = v.status === '대기' ? '진행중' : v.status === '진행중' ? '완료' : '대기';
+    var h = '<article class="ins' + (v.priority === '긴급' ? ' p-high' : v.priority === '중요' ? ' p-mid' : '') + '" data-ins="' + esc(v.id) + '">';
+    h += '<div class="inshead"><span class="badge ' + priCls + '">' + esc(v.priority) + '</span>' +
+      '<span class="badge ' + stCls + '">' + esc(v.status) + '</span>' +
+      '<span class="badge">' + (v.team === '전체' ? '전체 팀' : esc(v.team) + '팀') + '</span>' +
+      '<b class="t">' + esc(v.title) + '</b><small class="sub">' + esc(fmtDay(v.ts)) + '</small></div>';
+    if (v.body) h += '<p class="insbody">' + esc(v.body) + '</p>';
+    if (files.length) h += '<div class="files">' + files.map(function (f) { return fileChip(f, true); }).join('') + '</div>';
+    h += '<div class="insmeta">' + esc(fmtDay(v.ts)) + ' 등록 · 수정 ' + esc(fmtDay(v.updatedAt || v.ts)) + ' · 자료 ' + files.length + '개' + (v.legacyId ? ' · 기존 업무함에서 복사' : '') + '</div>';
+    if (S.hub.editId === v.id) {
+      h += editForm(v);
+    } else {
+      h += '<div class="insacts">' +
+        '<button type="button" data-act="cycle" data-id="' + esc(v.id) + '" title="상태 전환: 대기 → 진행중 → 완료">' + (next === '진행중' ? '▶ 진행중으로' : next === '완료' ? '✓ 완료로' : '↺ 대기로') + '</button>' +
+        '<button type="button" data-act="edit" data-id="' + esc(v.id) + '">✎ 수정</button>' +
+        '<button type="button" data-act="copy" data-id="' + esc(v.id) + '">⧉ 복사</button>' +
+        '<button type="button" data-act="del" data-id="' + esc(v.id) + '">🗑 삭제</button></div>';
+    }
+    h += '</article>';
+    return h;
+  }
+
+  function visibleIns() {
+    var f = S.hub.filter, q = String(f.q || '').trim().toLowerCase();
+    return S.hub.ins.filter(function (v) {
+      if (f.team !== '전체' && v.team !== f.team && v.team !== '전체') return false;
+      if (f.status && v.status !== f.status) return false;
+      if (q) {
+        var hay = (String(v.title || '') + ' ' + String(v.body || '') + ' ' + (v.fileIds || []).map(function (id) { var m = S.hub.files[id]; return m ? m.name : ''; }).join(' ')).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderHub() {
+    var box = $('#insList'); if (!box) return;
+    if (!S.hub.ready) {
+      box.innerHTML = '<p class="empty">' + (S.hub.err ? ('IndexedDB를 열지 못했습니다 — ' + esc(S.hub.err) + ' (저장·수정이 동작하지 않을 수 있습니다. 브라우저 사생활 보호 모드를 확인해 주세요.)') : 'IndexedDB에서 지시·자료를 불러오는 중…') + '</p>';
+      return;
+    }
+    var list = visibleIns();
+    box.innerHTML = list.length
+      ? list.map(insCard).join('')
+      : '<p class="empty">' + (S.hub.ins.length ? '조건에 맞는 지시가 없습니다. 위 필터를 바꿔 보세요.' : '아직 등록된 지시가 없습니다. 위 작성기에서 첫 지시를 등록해 보세요.') + '</p>';
+    ensureThumbs(box);
+    var todo = 0, run = 0, done = 0;
+    S.hub.ins.forEach(function (v) { if (v.status === '완료') done++; else if (v.status === '진행중') run++; else todo++; });
+    var fi = Object.keys(S.hub.files).length;
+    var ci = $('#cntIns'); if (ci) ci.textContent = S.hub.ins.length;
+    var cl = $('#cntLib'); if (cl) cl.textContent = fi;
+    var hc = $('#hubCounts'); if (hc) hc.textContent = '지시 ' + S.hub.ins.length + '건 · 대기 ' + todo + ' · 진행중 ' + run + ' · 완료 ' + done + ' · 자료 ' + fi + '개';
+  }
+
+  function visibleLibFiles() {
+    var L = S.hub.lib, q = String(L.q || '').trim().toLowerCase(), now = Date.now();
+    var insMap = {}; S.hub.ins.forEach(function (v) { insMap[v.id] = v; });
+    var arr = Object.keys(S.hub.files).map(function (k) { return S.hub.files[k]; }).filter(function (f) {
+      if (L.kind && kindOf(f) !== L.kind) return false;
+      if (L.team !== '전체' && f.team !== L.team && f.team !== '전체') return false;
+      if (L.date === 'today') {
+        var d = new Date((Number(f.ts) || 0) + 9 * 3600 * 1000), n = new Date(now + 9 * 3600 * 1000);
+        if (d.getUTCFullYear() !== n.getUTCFullYear() || d.getUTCMonth() !== n.getUTCMonth() || d.getUTCDate() !== n.getUTCDate()) return false;
+      } else if (L.date === '7' && (Number(f.ts) || 0) < now - 7 * 86400000) return false;
+      else if (L.date === '30' && (Number(f.ts) || 0) < now - 30 * 86400000) return false;
+      if (q) {
+        var ins = f.insId ? insMap[f.insId] : null;
+        var hay = (String(f.name || '') + ' ' + (ins ? String(ins.title || '') : '')).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    arr.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+    return arr;
+  }
+
+  function renderLib() {
+    var box = $('#libList'); if (!box) return;
+    if (!S.hub.ready) {
+      box.innerHTML = '<p class="empty">' + (S.hub.err ? ('IndexedDB를 열지 못했습니다 — ' + esc(S.hub.err)) : '자료함을 불러오는 중…') + '</p>';
+      return;
+    }
+    var insMap = {}; S.hub.ins.forEach(function (v) { insMap[v.id] = v; });
+    var arr = visibleLibFiles();
+    if (!arr.length) {
+      box.innerHTML = '<p class="empty">' + (Object.keys(S.hub.files).length ? '조건에 맞는 자료가 없습니다.' : '자료가 없습니다. 지시에 첨부하거나 [단독 자료 올리기]로 올려 보세요.') + '</p>';
+      return;
+    }
+    box.innerHTML = arr.map(function (f) {
+      var ins = f.insId ? insMap[f.insId] : null;
+      var card = fileChip(f, true);
+      if (ins) card = card.replace('<div class="fmeta">', '<div class="fmeta"><em class="sub" style="font-style:normal;display:block;font-size:11.5px">지시: ' + esc(String(ins.title || '').slice(0, 40)) + '</em>');
+      return card;
+    }).join('');
+    ensureThumbs(box);
+  }
+
+  function setTab(tab) {
+    S.hub.tab = tab === 'lib' ? 'lib' : 'ins';
+    var pi = $('#paneIns'), pl = $('#paneLib');
+    if (pi) pi.hidden = S.hub.tab !== 'ins';
+    if (pl) pl.hidden = S.hub.tab !== 'lib';
+    var bi = $('#tabIns'), bl = $('#tabLib');
+    if (bi) { bi.className = S.hub.tab === 'ins' ? 'on' : ''; bi.setAttribute('aria-selected', S.hub.tab === 'ins' ? 'true' : 'false'); }
+    if (bl) { bl.className = S.hub.tab === 'lib' ? 'on' : ''; bl.setAttribute('aria-selected', S.hub.tab === 'lib' ? 'true' : 'false'); }
+    if (S.hub.tab === 'lib') renderLib(); else renderHub();
+  }
+
+  function bindHub() {
+    Array.prototype.forEach.call(document.querySelectorAll('.hubtabs [data-tab]'), function (b) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+    });
+
+    function wireDrop(zone, input, onFiles) {
+      if (!zone || !input) return;
+      zone.addEventListener('click', function () { input.click(); });
+      zone.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+      input.addEventListener('change', function () { if (input.files && input.files.length) onFiles(input.files); input.value = ''; });
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.add('over'); });
+      });
+      ['dragleave', 'dragend'].forEach(function (ev) { zone.addEventListener(ev, function () { zone.classList.remove('over'); }); });
+      zone.addEventListener('drop', function (e) {
+        e.preventDefault(); e.stopPropagation(); zone.classList.remove('over');
+        var dt = e.dataTransfer; if (dt && dt.files && dt.files.length) onFiles(dt.files);
+      });
+    }
+    wireDrop($('#dropZone'), $('#filePick'), addPending);
+    wireDrop($('#libDrop'), $('#libPick'), addStandalone);
+    window.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); });
+    window.addEventListener('drop', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); });
+
+    var pend = $('#pending');
+    if (pend) pend.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-pend-del]') : null;
+      if (!b) return;
+      var i = Number(b.getAttribute('data-pend-del'));
+      if (i >= 0 && i < S.hub.pending.length) { S.hub.pending.splice(i, 1); renderPending(); }
+    });
+
+    var addB = $('#btnAddIns'); if (addB) addB.addEventListener('click', addInstruction);
+    var clrB = $('#btnClearIns'); if (clrB) clrB.addEventListener('click', function () {
+      S.hub.pending = []; renderPending();
+      ['#cTitle', '#cBody'].forEach(function (s) { var el = $(s); if (el) el.value = ''; });
+      var pr = $('#cPri'); if (pr) pr.value = '보통';
+      var st = $('#cStatus'); if (st) st.value = '대기';
+      hubMsg('작성기를 비웠습니다.');
+    });
+
+    var ft = $('#fTeam'); if (ft) ft.addEventListener('change', function () { S.hub.filter.team = ft.value; renderHub(); });
+    var fs = $('#fStatus'); if (fs) fs.addEventListener('change', function () { S.hub.filter.status = fs.value; renderHub(); });
+    var fq = $('#fSearch'); if (fq) fq.addEventListener('input', function () { S.hub.filter.q = fq.value; renderHub(); });
+
+    var il = $('#insList'); if (il) il.addEventListener('click', function (ev) {
+      var t = ev.target; if (!t || !t.closest) return;
+      var dl = t.closest('[data-dl]'); if (dl) { downloadFile(dl.getAttribute('data-dl')); return; }
+      var fd = t.closest('[data-fdel]'); if (fd) { deleteFile(fd.getAttribute('data-fdel')); return; }
+      var b = t.closest('[data-act]'); if (!b) return;
+      var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+      if (act === 'cycle') cycleStatus(id);
+      else if (act === 'copy') copyIns(id);
+      else if (act === 'edit') { S.hub.editId = id; renderHub(); }
+      else if (act === 'cancel') { S.hub.editId = ''; renderHub(); }
+      else if (act === 'save') saveEdit(id);
+      else if (act === 'del') {
+        var v = insById(id);
+        if (v && window.confirm('지시 「' + v.title.slice(0, 40) + '」와 첨부 자료를 IndexedDB에서 삭제할까요?')) deleteIns(id);
+      }
+    });
+
+    var ll = $('#libList'); if (ll) ll.addEventListener('click', function (ev) {
+      var t = ev.target; if (!t || !t.closest) return;
+      var dl = t.closest('[data-dl]'); if (dl) { downloadFile(dl.getAttribute('data-dl')); return; }
+      var fd = t.closest('[data-fdel]'); if (fd) {
+        var m = S.hub.files[fd.getAttribute('data-fdel')];
+        if (m && window.confirm('자료 「' + m.name + '」를 IndexedDB에서 삭제할까요?')) deleteFile(m.id);
+      }
+    });
+
+    var lk = $('#libKind'); if (lk) lk.addEventListener('change', function () { S.hub.lib.kind = lk.value; renderLib(); });
+    var lt = $('#libTeamF'); if (lt) lt.addEventListener('change', function () { S.hub.lib.team = lt.value; renderLib(); });
+    var ld = $('#libDate'); if (ld) ld.addEventListener('change', function () { S.hub.lib.date = ld.value; renderLib(); });
+    var ls = $('#libSearch'); if (ls) ls.addEventListener('input', function () { S.hub.lib.q = ls.value; renderLib(); });
+
+    var be = $('#btnExport'); if (be) be.addEventListener('click', exportBackup);
+    var bi = $('#btnImport'), ip = $('#importPick');
+    if (bi && ip) {
+      bi.addEventListener('click', function () { ip.click(); });
+      ip.addEventListener('change', function () { var f = ip.files && ip.files[0]; if (f) importBackup(f); ip.value = ''; });
+    }
+  }
 
   /* ── 지시 처리 (로컬) ── */
   function addTask(team, owner, body) {
@@ -637,6 +1541,14 @@ canvas{position:absolute;width:100%;height:100%}
     $('#q').value = '';
     setReply('');
     renderNav(); renderCommand(); renderTasks(); renderCards();
+    /* 팀 클릭 → 통합 지시·자료 목록 자동 필터 연결 (총괄 = 전체 보기) */
+    S.hub.filter.team = (t === '총괄' ? '전체' : t);
+    S.hub.lib.team = S.hub.filter.team;
+    var ft = $('#fTeam'); if (ft) ft.value = S.hub.filter.team;
+    var lf = $('#libTeamF'); if (lf) lf.value = S.hub.lib.team;
+    var ct = $('#cTeam'); if (ct) ct.value = TEAMS[t] ? t : '총괄';
+    var lt = $('#libTeam'); if (lt) lt.value = TEAMS[t] ? t : '총괄';
+    renderHub(); renderLib();
     try { $('#command').scrollIntoView({ block: 'nearest' }); } catch (e) { }
   }
 
@@ -769,7 +1681,10 @@ canvas{position:absolute;width:100%;height:100%}
     S.store = loadStore();
     C = $('#orb'); g = C && C.getContext ? C.getContext('2d') : null;
     bind();
+    fillTeamSelects();
+    bindHub();
     renderAll();
+    hubLoad();
     setInterval(function () { var c = $('#clock'); if (c) c.textContent = 'KST ' + fmt(Date.now()); }, 1000);
     setInterval(space, 65);
 
@@ -795,6 +1710,7 @@ canvas{position:absolute;width:100%;height:100%}
 
   window.LLANO_MASTER = {
     state: function () { return S; },
+    hubState: function () { return S.hub; },
     checkSites: checkSites,
     doCheck: doCheck,
     summary: summary
