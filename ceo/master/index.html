@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030916">
+<meta name="robots" content="noindex,nofollow">
+<title>🛰️ LLANO 마스터 상황실 — 라노 통합 운영</title>
+<meta name="description" content="라노 마스터 상황실 — 전사 7개 서비스 상태판 · 11개 팀 · 로컬 업무함 (비공개 · 관제실 PIN 인증 후에만 열림)">
+<link rel="icon" href="../icons/icon-192.png?v=6">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(ellipse at 49% 18%,#10264b55,transparent 65%),#030916;color:#e6f3ff;font:15px/1.55 Arial,"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+a{color:#6fe7ff;text-decoration:none}
+b{font-weight:600}
+strong{letter-spacing:3px;font-size:21px}
+small,.sub{color:#91aac6;font-size:13px}
+button,input,textarea{font:inherit;color:inherit;border-radius:9px;border:1px solid #274461;padding:10px 14px;background:#0b1930;cursor:pointer}
+input,textarea{width:100%;cursor:text;background:#040d1e;resize:vertical}
+button:hover,.on{border-color:#44daff;color:#73edff;background:#0b2c42}
+button:disabled{opacity:.5;cursor:default}
+.c,a{color:#6fe7ff}
+.g{color:#65edbb}
+.w{color:#ffba69}
+.sp{flex:1}
+h1,h2,p{margin:0}
+h1{font-size:27px}
+h2{font-size:17px}
+.flex{display:flex;align-items:center;gap:12px}
+.wrap{flex-wrap:wrap}
+.wrap button{font-size:13px;padding:8px 12px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #183048;justify-content:space-between;max-width:1640px;margin:auto;padding:18px 3vw}
+main{max-width:1640px;margin:auto;padding:0 3vw 26px}
+nav{display:flex;overflow:auto;white-space:nowrap;padding:12px 0 14px;gap:7px}
+nav button{flex:1;padding:9px 13px}
+section,.box{background:linear-gradient(135deg,#0b1930e8,#070f20e8);border:1px solid #1a3651;border-radius:16px;padding:19px;min-width:0}
+#grid{display:grid;grid-template-columns:1fr 1.8fr 1fr;gap:15px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid #172d46;font-size:14px}
+.row:last-child{border:0}
+.row p{overflow-wrap:anywhere}
+.row .sp{min-width:120px}
+.dot{width:7px;height:7px;display:inline-block;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;flex:none}
+.label{font:bold 11px monospace;color:#6bd9ff;letter-spacing:2px}
+#sky{height:100%;min-height:425px;position:relative;overflow:hidden;padding:0;background:radial-gradient(ellipse at 50% 46%,#0e3860,#040d21 66%,#040919)}
+canvas{position:absolute;width:100%;height:100%}
+.overlay{position:absolute;inset:16px;pointer-events:none}
+.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;text-shadow:0 1px 8px #00101e}
+.center b{font-size:48px;line-height:1.3}
+.node{position:absolute;transform:translate(-50%,-50%);padding:7px 12px;background:#051629ed;white-space:nowrap;font-size:14px;box-shadow:0 0 18px #059de329}
+.bottom{display:grid;grid-template-columns:1.9fr 1fr;gap:15px;margin-top:15px}
+.primary{background:#69e6ff;color:#031426;border-color:transparent;font-weight:bold}
+.primary:hover{color:#06121e;background:#b0f6ff}
+#feed{max-height:350px;overflow:auto}
+#feed .row{align-items:baseline}
+#reply{margin-top:12px;white-space:pre-wrap;color:#b1edff;overflow-wrap:anywhere}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:15px}
+.spacer{margin:10px 0}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.logo{display:inline-block;border:2px solid #70e5ff;transform:rotate(-35deg);border-radius:100%;width:34px;height:17px;position:relative;flex:none}
+.logo:after{content:'';position:absolute;inset:-6px 4px;border-radius:100%;background:linear-gradient(90deg,#1b6cff,#71efff);box-shadow:0 0 19px #179fff}
+[hidden]{display:none!important}
+.backlink{border:1px solid #2c567a;background:#0b1930;padding:7px 12px;border-radius:999px;color:#9be8ff;font-weight:700;font-size:13px;white-space:nowrap}
+.backlink:hover{border-color:#44daff;color:#c9f4ff}
+.openlink{font-size:12.5px;font-weight:700;white-space:nowrap;border:1px solid #274461;border-radius:999px;padding:4px 9px;background:#0b1930}
+.st{font-weight:700;white-space:nowrap}
+#tasks{max-height:300px;overflow:auto}
+.donebox{margin-top:10px}
+.donebox summary{cursor:pointer;color:#91aac6;font-size:13px}
+.warnline{margin-top:10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,186,105,.45);background:rgba(255,186,105,.08);color:#ffba69;font-size:13.5px;font-weight:700}
+.svcd{font-size:12.5px;overflow-wrap:anywhere}
+.svcrow{display:block}
+.svctop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.svcbot{display:flex;align-items:center;gap:8px;margin-top:5px}
+.svcbot .svcd{flex:1;min-width:0}
+.foot-note{margin-top:14px;line-height:1.6}
+@media(max-width:1100px){#grid{grid-template-columns:1fr 1.5fr}#feedbox{grid-column:span 2}#feed{max-height:165px}}
+@media(max-width:760px){
+  body{font-size:14.5px}
+  header{padding:14px 12px;gap:8px}
+  strong{font-size:16px}
+  #clock{display:none}
+  main{padding:0 12px 22px}
+  #app{min-width:0;max-width:100%}
+  main{display:flex;flex-direction:column;min-width:0;max-width:100%}
+  main>*{min-width:0;max-width:100%}
+  nav{order:-4;padding-top:10px;max-width:100%}
+  #grid{display:contents}
+  #sky{order:-3;height:340px;min-height:340px}
+  #command{order:-2}
+  .bottom{display:contents}
+  #feedbox{order:0}
+  #statusbox{order:1}
+  #cards{order:2}
+  .foot-note{order:3}
+  section{padding:14px}
+  h1{font-size:21px}
+  .center b{font-size:36px}
+  .node{font-size:12px;padding:7px 9px}
+  .row{padding:10px 0}
+  nav button{font-size:14px}
+  .label{font-size:10px}
+  .flex{gap:7px}
+  .backlink{font-size:12.5px;padding:6px 10px}
+  body,html{overflow-x:hidden}
+}
+/* ── PIN 게이트 (관제실·회원 명단·세이지 상황실과 같은 패턴) ── */
+.gate{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#0e2c52,#030916 72%)}
+.gate-card{width:100%;max-width:400px;border-radius:20px;padding:24px 22px 20px;text-align:center;background:linear-gradient(135deg,#0b1930f5,#070f20f7);border:1.5px solid #1e4466;box-shadow:0 24px 60px -30px #000}
+.gate-card .lk{font-size:38px;line-height:1;filter:drop-shadow(0 0 14px #44daff88)}
+.gate-card h3{margin:12px 0 6px;font-size:20px;font-weight:900;color:#fff}
+.gate-card p{margin:0 0 16px;font-size:14.5px;font-weight:700;color:#a9c6d8;line-height:1.55}
+.gate-card input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #274461;background:#040d1e;color:#fff;font-size:20px;font-weight:900;letter-spacing:.26em;text-align:center;outline:none}
+.gate-card input:focus{border-color:#5fe3ff;box-shadow:0 0 0 3px #44daff33}
+.gate-card button{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;cursor:pointer;font-size:16px;font-weight:900;background:linear-gradient(135deg,#69e6ff,#44b8ff);color:#031426}
+.gate-card button:disabled{opacity:.6;cursor:default}
+.gate-err{min-height:20px;margin-top:9px;font-size:14px;font-weight:800;color:#FFB4B4}
+.gate-back{display:inline-block;margin-top:10px;font-size:13px;color:#9be8ff}
+</style>
+</head>
+<body>
+
+<!-- ══════════ PIN 인증 후에만 보이는 본문 ══════════ -->
+<div id="app" hidden>
+  <header>
+    <div class="flex">
+      <i class="logo" aria-hidden="true"></i>
+      <strong>LLANO</strong>
+      <small>마스터 상황실 · 통합 운영</small>
+    </div>
+    <div class="flex wrap">
+      <span id="clock" class="sub"></span>
+      <span id="pulse" class="w">● 점검 대기</span>
+      <a class="backlink" href="../" title="기존 라노 CEO 관제실로 돌아가기">← 기존 관제실로 돌아가기</a>
+      <button id="btnLock" type="button" title="이 브라우저의 관제실 세션을 잠급니다">🔒 잠금</button>
+    </div>
+  </header>
+
+  <main>
+    <nav id="nav" aria-label="11개 팀 이동"></nav>
+
+    <div id="grid">
+      <section id="statusbox">
+        <div class="flex">
+          <h2>서비스 상태</h2>
+          <span class="sp"></span>
+          <button id="btnRefresh" type="button" title="지금 바로 7개 서비스에 브라우저에서 직접 요청해 응답을 확인합니다">↻ 새로고침</button>
+        </div>
+        <p class="sub svcd" style="margin:2px 0 4px">열 때 1회 · 이후 수동 갱신 (자동 주기 점검 없음)</p>
+        <div id="sites"></div>
+        <p class="sub svcd spacer">브라우저가 직접 보낸 실제 요청의 응답만 표시합니다. 응답을 읽지 못하면(CORS·네트워크) 초록으로 표시하지 않고 「확인 불가」로 적습니다.</p>
+      </section>
+
+      <section id="sky" aria-label="마스터 상황판">
+        <canvas id="orb"></canvas>
+        <div class="overlay">
+          <div class="label">01 / OPERATIONS</div>
+          <div style="position:absolute;bottom:0;left:0" id="stamp" class="sub"></div>
+        </div>
+        <div class="center">
+          <div class="label">LLANO MASTER</div>
+          <b id="ratio">– / 7</b>
+          <span class="sub">정상 응답</span>
+        </div>
+        <div id="nodes"></div>
+      </section>
+
+      <section id="feedbox">
+        <div class="flex">
+          <h2>운영 기록</h2>
+          <span class="sp"></span>
+          <small>한국 시간 · 이 브라우저 저장</small>
+        </div>
+        <div id="feed"></div>
+      </section>
+    </div>
+
+    <div class="bottom">
+      <section id="command">
+        <div class="flex wrap">
+          <h1 id="title"></h1>
+          <span class="sp"></span>
+          <small id="ai"></small>
+        </div>
+        <p class="sub" id="purpose"></p>
+        <p class="warnline" id="warn" hidden>🎬 MP4 영상 제작 — 워커 환경 미지원 (Docker 2단계)</p>
+        <textarea id="q" class="spacer" rows="2" aria-label="지시 입력" placeholder="지시를 입력하세요."></textarea>
+        <div class="flex wrap" id="actions"></div>
+        <p id="reply" role="status"></p>
+      </section>
+
+      <section id="taskbox">
+        <div class="flex wrap">
+          <h2>업무함</h2>
+          <span class="sp"></span>
+          <small id="taskCnt"></small>
+        </div>
+        <div id="tasks"></div>
+        <p class="sub svcd spacer">이 브라우저(localStorage)에만 저장됩니다 · 서버 동기화·자동 백업은 2단계 확장 (지금은 미연결)</p>
+      </section>
+    </div>
+
+    <div id="cards"></div>
+    <p class="sub foot-note">자료함(문서 초안·MP4 영상)은 2단계 서버 워커 연결 후 표시됩니다 · MP4 영상 제작은 워커 환경 미지원 (Docker 2단계) · 지시·업무함·운영 기록은 이 브라우저에만 저장되며 외부로 전송하지 않습니다.</p>
+  </main>
+</div>
+
+<!-- ══════════ PIN 게이트 ══════════ -->
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="lk">🔐</div>
+    <h3>관제실 PIN으로 열기</h3>
+    <p>관제실과 같은 PIN·같은 세션입니다.<br>PIN을 넣으면 마스터 상황실이 열립니다.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="관리자 PIN" maxlength="32" aria-label="관리자 PIN">
+    <button id="pinGo" type="submit">열기</button>
+    <div class="gate-err" id="pinErr"></div>
+    <a class="gate-back" href="../" title="기존 라노 CEO 관제실로 돌아가기">← 기존 관제실로 돌아가기</a>
+  </form>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  if (window.__LLANO_MASTER__) return;
+  window.__LLANO_MASTER__ = true;
+
+  var API = 'https://llano-api.djh22321.workers.dev';
+  var SESSKEY = 'ceo.sess.v1';
+  var PINKEY = 'ceo.pin.v1';
+  var LSKEY = 'llano.master.v1.store';
+  var MAXT = 200, MAXLOG = 200, FEED_SHOW = 25;
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(ms) {
+    var d = new Date((Number(ms) || 0) + 9 * 3600 * 1000);
+    return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+  }
+  function fmtDay(ms) {
+    var d = new Date((Number(ms) || 0) + 9 * 3600 * 1000);
+    return pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
+  function shortErr(e, status) {
+    if (status === 401) return 'PIN 인증이 필요합니다';
+    if (!e) return '연결 실패';
+    var s = String(e.message || e);
+    if (/Failed to fetch|NetworkError|load failed/i.test(s)) return '인터넷 연결을 확인해 주세요';
+    return s.slice(0, 60);
+  }
+
+  /* ── 7개 핵심 서비스 (실제 접속 주소) ── */
+  var SVC = [
+    { key: '명운사주', name: '명운사주', url: 'https://myeongunsaju.com/', note: '사주 상담' },
+    { key: '달결', name: '달결', url: 'https://dalkyeol.com/', note: '연애·궁합 사주' },
+    { key: '라노 부동산', name: '라노 부동산', url: 'https://llano.co.kr/', note: '부동산·경매' },
+    { key: '라노원', name: '라노원', url: 'https://llanoone.com/', note: 'SNS 앱' },
+    { key: '라노마켓', name: '라노마켓', url: 'https://llanomarket.com/', note: '쇼핑몰' },
+    { key: '라노 글로벌 파트너 도우미', name: '라노 글로벌 파트너 도우미', url: 'https://atomy-control.pages.dev/', note: '글로벌 파트너 보조 도구' },
+    { key: '라노 API', name: '라노 API', url: 'https://llano-api.djh22321.workers.dev/health', note: 'llano-api /health' }
+  ];
+
+  /* ── 11개 팀 ── */
+  var TEAMS = {
+    '총괄': { sites: ['라노 API', '라노 글로벌 파트너 도우미'], title: '공통 인프라·라노 글로벌 파트너 도우미', goal: '전체 장애 조정, 일일 보고, 운영 기록 백업' },
+    '사주': { sites: ['명운사주', '달결'], title: '명운·달결 상담', goal: '상담 연결, 음성 품질, 결과물 발송' },
+    '부동산': { sites: ['라노 부동산'], title: '라노 부동산', goal: '매물 정보, 실거래가 조회, 상담 문의' },
+    '마켓': { sites: ['라노마켓'], title: '라노마켓', goal: '상품 재고, 결제, 배송 지연' },
+    '라노원 SNS': { sites: ['라노원'], title: '라노원 SNS 앱', goal: '로그인, 게시물 업로드, 신고 처리' },
+    '마케팅': { sites: [], title: '캠페인 기획', goal: '고객층, 핵심 제안, 광고 문안과 성과 지표' },
+    '영상제작': { sites: [], title: '숏폼 스튜디오', goal: '세로형 자막 영상과 장면 구성' },
+    '홍보': { sites: [], title: '브랜드 소통', goal: '공지문, SNS 소개글, 배포 전 검수' },
+    '고객지원': { sites: [], title: '고객 경험', goal: '문의 분류, 응대 초안, 불만 해결 추적' },
+    '재무': { sites: [], title: '재무 관리', goal: '정산 확인, 지출 증빙, 예산 검토' },
+    '인사': { sites: [], title: '인사·총무', goal: '온보딩, 업무 인수인계, 사내 교육' }
+  };
+  var TEAM_NAMES = Object.keys(TEAMS);
+
+  var S = {
+    token: '', pin: '', team: '총괄', unlocked: false,
+    lastAt: 0, lastCheckAt: 0,
+    results: {}, checking: {},
+    store: { tasks: [], log: [] }
+  };
+
+  function allKeys() { return SVC.map(function (v) { return v.key; }); }
+
+  /* ── 로컬 저장 (이 브라우저에만) ── */
+  function loadStore() {
+    try {
+      var j = JSON.parse(localStorage.getItem(LSKEY) || 'null');
+      if (j && typeof j === 'object') {
+        return { tasks: Array.isArray(j.tasks) ? j.tasks : [], log: Array.isArray(j.log) ? j.log : [] };
+      }
+    } catch (e) { }
+    return { tasks: [], log: [] };
+  }
+  function saveStore() {
+    try { localStorage.setItem(LSKEY, JSON.stringify(S.store)); } catch (e) { }
+  }
+  function logAdd(msg) {
+    S.store.log.unshift({ ts: Date.now(), msg: String(msg == null ? '' : msg).slice(0, 300) });
+    if (S.store.log.length > MAXLOG) S.store.log.length = MAXLOG;
+    saveStore();
+    renderFeed();
+  }
+
+  /* ── 인증: 관제실·회원 명단·세이지 상황실과 같은 세션 토큰(ceo.sess.v1) 공유 ── */
+  function sessRead() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SESSKEY) || 'null');
+      if (j && j.t && (!j.until || Date.parse(j.until) > Date.now())) return j;
+    } catch (e) { }
+    return null;
+  }
+  function sessWrite(t, until) {
+    S.token = String(t || '');
+    try { localStorage.setItem(SESSKEY, JSON.stringify({ t: S.token, until: until || '' })); } catch (e) { }
+  }
+  function gate(show, msg) {
+    var g = $('#gate'), chip = $('#pulse');
+    if (g) g.hidden = !show;
+    if (chip && show) { chip.textContent = '● PIN 대기'; chip.className = 'w'; }
+    if (msg != null) { var er = $('#pinErr'); if (er) er.textContent = msg; }
+  }
+  function lockApp() {
+    S.unlocked = false;
+    var app = $('#app'); if (app) app.hidden = true;
+  }
+  function authFail(msg) {
+    S.token = ''; S.pin = '';
+    try { localStorage.removeItem(SESSKEY); } catch (e) { }
+    try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+    lockApp();
+    gate(true, msg || '세션이 만료되었습니다. PIN을 다시 넣어 주세요.');
+  }
+  function unlock() {
+    gate(false, '');
+    var app = $('#app');
+    if (app.hidden) app.hidden = false;
+    S.unlocked = true;
+    S.lastAt = Date.now();
+    renderAll();
+    /* 열 때 1회 점검 — 이후에는 수동 새로고침(또는 5분 이상 지난 뒤 탭 복귀)만 */
+    if (!S.lastCheckAt || Date.now() - S.lastCheckAt > 300000) doCheck(allKeys(), '열 때 자동');
+  }
+  function verifySession() {
+    return fetch(API + '/ceo/session?token=' + encodeURIComponent(S.token), {
+      headers: { 'X-Admin-Token': S.token }, cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.ok !== true) { var e = new Error((d && d.message) || '세션 확인 실패'); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+  function loginPin(pin) {
+    return fetch(API + '/ceo/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: pin, site: 'ceo', days: 30, page: '/ceo/master/' }),
+      cache: 'no-store', credentials: 'omit'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d || d.ok !== true) { var e = new Error((d && d.message) || 'PIN 확인 실패'); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+
+  /* ── 실제 응답 확인 (브라우저 fetch · 읽은 그대로만 표시) ── */
+  function probe(svc) {
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var tid = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) { } }, 12000) : null;
+    var opt = { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', redirect: 'follow' };
+    if (ctl) opt.signal = ctl.signal;
+    return fetch(svc.url, opt)
+      .then(function (r) {
+        return r.text().catch(function () { return ''; }).then(function (txt) { return { r: r, txt: txt || '' }; });
+      })
+      .then(function (o) {
+        var ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+        var r = o.r, txt = o.txt;
+        var res = { key: svc.key, ms: ms, at: Date.now(), http: r.status, ok: false, state: '점검 필요', detail: '' };
+        var chl = /cf-chl-|Just a moment|Attention Required/i.test(txt.slice(0, 4096));
+        if (svc.key === '라노 API') {
+          var j = null; try { j = JSON.parse(txt); } catch (e) { j = null; }
+          if (r.ok && j && j.ok === true && j.service === 'llano-api' && j.degraded !== true && !(j.missingData && j.missingData.length)) {
+            res.ok = true; res.state = '정상';
+            res.detail = 'HTTP ' + r.status + ' · 응답 정상 · version ' + (j.version || '—') +
+              ' · degraded ' + (j.degraded === true ? 'true' : 'false') +
+              ' · missingData ' + (j.missingData ? j.missingData.length : 0) +
+              ' · ' + ms + ' ms';
+          } else {
+            res.detail = 'HTTP ' + r.status + ' · ' + (!j ? 'JSON 형식 아님' :
+              ('ok=' + j.ok + ' · service=' + j.service + ' · degraded=' + j.degraded + ' · missingData=' + ((j.missingData && j.missingData.length) || 0))) + ' · ' + ms + ' ms';
+          }
+        } else {
+          if (r.ok && txt.trim().length > 0 && !chl) {
+            res.ok = true; res.state = '정상';
+            res.detail = 'HTTP ' + r.status + ' · 응답 본문 ' + txt.length.toLocaleString() + '자 · ' + ms + ' ms';
+          } else {
+            res.detail = 'HTTP ' + r.status + (chl ? ' · 접근 확인 화면(Cloudflare)' : (txt.trim() ? ' · 본문 확인 필요' : ' · 빈 응답')) + ' · ' + ms + ' ms';
+          }
+        }
+        return res;
+      })
+      .catch(function () {
+        var ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+        return {
+          key: svc.key, ms: ms, at: Date.now(), http: 0, ok: false, state: '확인 불가',
+          detail: '브라우저에서 응답을 읽지 못함 (CORS 또는 네트워크) · 직접 열어 확인 · ' + ms + ' ms'
+        };
+      })
+      .then(function (res) { if (tid) clearTimeout(tid); return res; });
+  }
+
+  function checkSites(keys) {
+    var want = (keys || []).filter(function (k, i, a) { return a.indexOf(k) === i; });
+    var list = SVC.filter(function (v) { return want.indexOf(v.key) >= 0; });
+    if (!list.length) return Promise.resolve([]);
+    list.forEach(function (v) { S.checking[v.key] = true; S.results[v.key] = S.results[v.key] ? Object.assign({}, S.results[v.key], { state: '점검 중' }) : { key: v.key, state: '점검 중', detail: '' }; });
+    renderSites(); renderSky();
+    var ps = list.map(function (v) {
+      return probe(v).then(function (res) {
+        S.results[res.key] = res; S.checking[res.key] = false;
+        renderSites(); renderSky();
+        return res;
+      });
+    });
+    return Promise.all(ps).then(function (rs) {
+      S.lastCheckAt = Date.now();
+      renderSites(); renderSky();
+      return rs;
+    });
+  }
+
+  function summary(keys) {
+    keys = (keys || []).filter(function (k) { return SVC.some(function (v) { return v.key === k; }); });
+    var missing = 0, rows = [];
+    keys.forEach(function (k) {
+      var r = S.results[k];
+      if (!r || r.state === '점검 중') { rows.push(k + ' 점검 전'); missing++; return; }
+      rows.push(k + ' ' + r.state + ' (' + (r.http ? ('HTTP ' + r.http + ' · ') : '') + r.ms + ' ms)');
+    });
+    if (keys.length && missing === keys.length) return '아직 측정된 응답이 없습니다. [즉시 점검]을 먼저 눌러 주세요. (측정값 없음 — 상태를 표시하지 않습니다)';
+    return rows.join(' · ');
+  }
+
+  function doCheck(targets, byLabel) {
+    targets = (targets || []).filter(function (k) { return SVC.some(function (v) { return v.key === k; }); });
+    if (!targets.length) { setReply('점검할 사이트가 없는 팀입니다.'); return Promise.resolve([]); }
+    setReply('점검 중… (' + targets.length + '곳 · 브라우저에서 실제 응답 확인)');
+    return checkSites(targets).then(function (rs) {
+      var ok = rs.filter(function (r) { return r.state === '정상'; }).length;
+      setReply(summary(targets) + '\n정상 ' + ok + ' / ' + rs.length + '곳 (실측 ' + fmt(Date.now()) + ' KST)');
+      logAdd((byLabel || S.team) + ' · 접속 점검 완료 — ' + ok + '/' + rs.length + '곳 정상 응답');
+      return rs;
+    });
+  }
+
+  /* ── 렌더 ── */
+  function setReply(t) { var el = $('#reply'); if (el) el.textContent = t == null ? '' : String(t); }
+
+  function renderNav() {
+    $('#nav').replaceChildren.apply($('#nav'), TEAM_NAMES.map(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = t; b.setAttribute('data-team', t);
+      b.className = (S.team === t ? 'on' : '');
+      b.setAttribute('aria-pressed', S.team === t ? 'true' : 'false');
+      return b;
+    }));
+    var nodes = $('#nodes');
+    nodes.replaceChildren.apply(nodes, TEAM_NAMES.slice(1, 5).map(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = t; b.setAttribute('data-team', t);
+      b.className = 'node' + (S.team === t ? ' on' : '');
+      b.style.left = (i % 2 ? 81 : 19) + '%';
+      b.style.top = (i < 2 ? 22 : 77) + '%';
+      return b;
+    }));
+  }
+
+  function renderSites() {
+    var h = SVC.map(function (v) {
+      var r = S.results[v.key];
+      var st = S.checking[v.key] ? '점검 중' : (r ? r.state : '점검 전');
+      var c = st === '정상' ? 'g' : 'w';
+      var detail = S.checking[v.key] ? '응답 확인 중…' : (r ? (r.detail + ' · ' + fmt(r.at) + ' KST') : '아직 점검하지 않음 — ↻ 새로고침을 눌러 주세요');
+      return '<div class="row svcrow" data-svc="' + esc(v.key) + '">' +
+        '<div class="svctop"><i class="dot ' + c + '" aria-hidden="true"></i><b>' + esc(v.name) + '</b><span class="sub">' + esc(v.note) + '</span>' +
+        '<span class="sp"></span><span class="st ' + c + '">' + esc(st) + '</span></div>' +
+        '<div class="svcbot"><p class="sub svcd">' + esc(detail) + '</p>' +
+        '<a class="openlink" href="' + esc(v.url) + '" target="_blank" rel="noopener" title="' + esc(v.url) + '">직접 열기 ↗</a></div></div>';
+    }).join('');
+    $('#sites').innerHTML = h;
+  }
+
+  function renderSky() {
+    var ok = SVC.filter(function (v) { return S.results[v.key] && S.results[v.key].state === '정상'; }).length;
+    $('#ratio').textContent = S.lastCheckAt ? (ok + ' / ' + SVC.length) : ('– / ' + SVC.length);
+    $('#stamp').textContent = S.lastCheckAt ? ('마지막 점검 ' + fmt(S.lastCheckAt) + ' KST') : '점검 전 — 새로고침을 눌러 주세요';
+    var pulse = $('#pulse');
+    if (pulse) {
+      if (S.checking && Object.keys(S.checking).some(function (k) { return S.checking[k]; })) { pulse.textContent = '● 점검 중'; pulse.className = 'w'; }
+      else { pulse.textContent = '● ' + (ok > 0 || S.lastCheckAt ? '상황실 열림' : '점검 대기'); pulse.className = 'g'; }
+    }
+  }
+
+  function renderFeed() {
+    var box = $('#feed'); if (!box) return;
+    var rows = S.store.log.slice(0, FEED_SHOW);
+    if (!rows.length) {
+      box.innerHTML = '<p class="sub spacer">운영 기록이 없습니다. 점검·업무 등록을 하면 이 브라우저에 기록됩니다.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(function (v) {
+      return '<div class="row"><small class="c">' + esc(fmt(v.ts)) + '</small><p>' + esc(v.msg) + '</p></div>';
+    }).join('');
+  }
+
+  function renderCommand() {
+    var team = S.team, v = TEAMS[team];
+    $('#title').textContent = team === '총괄' ? '총괄 에이전트' : team + '팀';
+    $('#purpose').textContent = v.goal + ' · ' + (v.sites.length ? '접속 상태 점검' : '내부 업무 지원 (로컬 기록)');
+    $('#ai').textContent = '0원 · 로컬 모드 · 워커 미연결';
+    $('#warn').hidden = team !== '영상제작';
+    var q = $('#q');
+    q.placeholder = team === '영상제작'
+      ? 'MP4 영상 제작은 워커 환경 미지원 (Docker 2단계) — 지시는 업무함에 기록할 수 있습니다.'
+      : v.sites.length
+        ? '예: 명운사주 점검 · 접속 상태 보고 · 업무 …'
+        : '주제를 입력하세요. 개인정보나 비밀키는 제외하세요.';
+    var acts = [];
+    if (v.sites.length) {
+      acts.push('<button type="button" class="primary" data-act="run">지시하기</button>');
+      acts.push('<button type="button" data-act="check">' + (team === '총괄' ? '전체 점검' : '즉시 점검') + '</button>');
+      acts.push('<button type="button" data-act="report">상태 보고</button>');
+      acts.push('<button type="button" data-act="task">업무 등록</button>');
+    } else {
+      acts.push('<button type="button" class="primary" data-act="task">업무 등록</button>');
+      acts.push('<button type="button" data-act="note">운영 기록에 남기기</button>');
+    }
+    $('#actions').innerHTML = acts.join('');
+  }
+
+  function renderTasks() {
+    var t = S.team;
+    var vis = S.store.tasks.filter(function (v) { return t === '총괄' || v.team === t; });
+    var pend = vis.filter(function (v) { return !v.done; });
+    var done = vis.filter(function (v) { return v.done; });
+    $('#taskCnt').textContent = '진행 ' + pend.length + '건' + (done.length ? ' · 완료 ' + done.length + '건' : '');
+    var h = '';
+    if (!pend.length) h = '<p class="sub spacer">진행 중인 업무가 없습니다.</p>';
+    else h = pend.map(function (v) {
+      return '<div class="row"><div class="sp"><p>' + esc(v.owner + ' · ' + v.body) + '</p>' +
+        '<small class="sub">' + esc(v.team) + '팀 · ' + esc(fmtDay(v.ts)) + '</small></div>' +
+        '<button type="button" data-done="' + esc(v.id) + '">완료 표시</button>' +
+        '<button type="button" data-del="' + esc(v.id) + '" title="이 브라우저 기록에서 삭제">삭제</button></div>';
+    }).join('');
+    if (done.length) {
+      h += '<details class="donebox"><summary>완료 ' + done.length + '건 보기</summary>' + done.map(function (v) {
+        return '<div class="row"><div class="sp"><p>✓ ' + esc(v.owner + ' · ' + v.body) + '</p>' +
+          '<small class="sub">' + esc(v.team) + '팀 · ' + esc(fmtDay(v.ts)) + '</small></div>' +
+          '<button type="button" data-del="' + esc(v.id) + '">삭제</button></div>';
+      }).join('') + '</details>';
+    }
+    $('#tasks').innerHTML = h;
+  }
+
+  function renderCards() {
+    var list = S.team === '총괄' ? TEAM_NAMES.slice(1) : [S.team];
+    $('#cards').innerHTML = list.map(function (t) {
+      var v = TEAMS[t];
+      var h = '<section><h2 class="c">' + esc(t) + '팀</h2><p class="sub spacer">' + esc(v.title) + ' — ' + esc(v.goal) + '</p>';
+      v.sites.forEach(function (n) {
+        h += '<button type="button" data-check="' + esc(n) + '">' + esc(n) + ' 점검</button> ';
+      });
+      if (t === '영상제작') h += '<p class="warnline">🎬 MP4 영상 제작 — 워커 환경 미지원 (Docker 2단계)</p>';
+      if (!v.sites.length && S.team !== t) h += '<button type="button" data-pick="' + esc(t) + '">팀 열기</button>';
+      h += '</section>';
+      return h;
+    }).join('');
+  }
+
+  function renderAll() { renderNav(); renderSites(); renderSky(); renderFeed(); renderCommand(); renderTasks(); renderCards(); }
+
+  /* ── 지시 처리 (로컬) ── */
+  function addTask(team, owner, body) {
+    S.store.tasks.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      team: team, owner: owner, body: String(body).slice(0, 350), ts: Date.now(), done: 0
+    });
+    if (S.store.tasks.length > MAXT) S.store.tasks.length = MAXT;
+    saveStore(); renderTasks();
+  }
+
+  function runText(raw) {
+    var q = String(raw == null ? '' : raw).trim();
+    if (!q) { setReply('지시 내용을 입력해 주세요.'); return; }
+    var team = S.team, v = TEAMS[team];
+    var allowed = team === '총괄' ? allKeys() : v.sites.slice();
+    var flat = q.replace(/\s+/g, '');
+    var mentioned = SVC.filter(function (s) { return flat.indexOf(s.key.replace(/\s+/g, '')) >= 0; }).map(function (s) { return s.key; });
+    if (q.indexOf('업무 ') === 0) {
+      var body = q.slice(3).trim();
+      if (!body) { setReply('업무 내용을 입력해 주세요.'); return; }
+      var owner = mentioned.length ? mentioned.join(', ') : (team === '총괄' ? '총괄팀' : team + '팀');
+      addTask(team, owner, body);
+      logAdd(team + ' · 업무 등록 — ' + body.slice(0, 60));
+      setReply(owner + ' 업무함에 기록했습니다. (이 브라우저에만 저장 · 외부 전송·실행 없음)');
+      return;
+    }
+    if (allowed.length && mentioned.some(function (n) { return allowed.indexOf(n) < 0; })) { setReply('다른 팀의 사이트입니다. 총괄 또는 해당 팀에서 지시하세요.'); return; }
+    if (!allowed.length) {
+      setReply('이 팀은 연결된 사이트가 없습니다. 문서 초안·제작은 2단계 서버 워커 연결 후 지원됩니다. "업무 …"로 업무함에 기록할 수 있습니다.');
+      return;
+    }
+    if (/삭제|결제|매출|배송|변경|수정|배포|재시작|복구|환불|발송|회원|백업|주문|음성|재고|게시물|매물|신고|로그인/.test(q)) {
+      setReply('해당 작업은 이 화면(0원 로컬 모드)에서 연결되지 않았습니다. "업무 "를 앞에 붙이면 업무함에 기록합니다.');
+      return;
+    }
+    var targets = mentioned.length ? mentioned : allowed;
+    if (/점검|확인|검사|접속/.test(q)) { doCheck(targets, team); return; }
+    if (/보고|요약|상태/.test(q)) { setReply(summary(targets)); return; }
+    setReply('이 화면(0원 로컬 모드)에서는 접속 점검 · 상태 보고 · 업무 등록만 동작합니다. "업무 "로 시작하거나 [업무 등록]을 눌러 기록하세요.');
+  }
+
+  function pick(t) {
+    if (!TEAMS[t]) return;
+    S.team = t;
+    $('#q').value = '';
+    setReply('');
+    renderNav(); renderCommand(); renderTasks(); renderCards();
+    try { $('#command').scrollIntoView({ block: 'nearest' }); } catch (e) { }
+  }
+
+  /* ── 이벤트 ── */
+  function bind() {
+    var form = $('#gateForm'), inp = $('#pinInput');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pin = String((inp && inp.value) || '').trim();
+      if (!/^.{4,32}$/.test(pin)) { gate(true, 'PIN은 4자리 이상 넣어 주세요.'); return; }
+      $('#pinErr').textContent = '확인 중…';
+      $('#pinGo').disabled = true;
+      loginPin(pin).then(function (d) {
+        S.pin = pin; sessWrite(d.token || '', d.until || '');
+        try { sessionStorage.setItem(PINKEY, pin); } catch (e) { }
+        if (inp) inp.value = '';
+        $('#pinGo').disabled = false;
+        unlock();
+      }).catch(function (e) {
+        $('#pinGo').disabled = false;
+        gate(true, 'PIN이 맞지 않습니다 (' + shortErr(e, e && e.status) + ')');
+      });
+    });
+
+    $('#btnLock').addEventListener('click', function () {
+      S.token = ''; S.pin = '';
+      try { localStorage.removeItem(SESSKEY); } catch (e) { }
+      try { sessionStorage.removeItem(PINKEY); } catch (e2) { }
+      lockApp();
+      gate(true, '잠갔습니다. PIN을 다시 넣어 주세요.');
+    });
+
+    $('#btnRefresh').addEventListener('click', function () {
+      var b = $('#btnRefresh'); if (b) b.disabled = true;
+      doCheck(allKeys(), '수동 새로고침').then(function () { if (b) b.disabled = false; });
+    });
+
+    $('#nav').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-team]') : null;
+      if (b) pick(b.getAttribute('data-team'));
+    });
+    $('#nodes').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-team]') : null;
+      if (b) pick(b.getAttribute('data-team'));
+    });
+    $('#actions').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+      if (!b) return;
+      var act = b.getAttribute('data-act'), q = $('#q').value.trim();
+      var v = TEAMS[S.team];
+      var targets = S.team === '총괄' ? allKeys() : v.sites.slice();
+      if (act === 'run') runText(q);
+      else if (act === 'check') doCheck(targets, S.team);
+      else if (act === 'report') setReply(summary(targets));
+      else if (act === 'task') runText('업무 ' + q);
+      else if (act === 'note') {
+        if (!q) { setReply('기록할 내용을 입력해 주세요.'); return; }
+        logAdd(S.team + ' · ' + q.slice(0, 80));
+        $('#q').value = '';
+        setReply('운영 기록에 남겼습니다. (이 브라우저에만 저장)');
+      }
+    });
+    $('#tasks').addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target : null;
+      if (!t) return;
+      var d = t.closest('[data-done]'), x = t.closest('[data-del]');
+      if (d) {
+        var id = d.getAttribute('data-done');
+        S.store.tasks.forEach(function (v) { if (v.id === id && !v.done) { v.done = 1; v.doneAt = Date.now(); } });
+        saveStore(); renderTasks(); logAdd('관리자가 업무 완료 표시');
+        setReply('완료로 표시했습니다.');
+      } else if (x) {
+        var id2 = x.getAttribute('data-del');
+        S.store.tasks = S.store.tasks.filter(function (v) { return v.id !== id2; });
+        saveStore(); renderTasks();
+        setReply('업무함에서 삭제했습니다. (이 브라우저 기록)');
+      }
+    });
+    $('#cards').addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target : null;
+      if (!t) return;
+      var c = t.closest('[data-check]'), p = t.closest('[data-pick]');
+      if (c) doCheck([c.getAttribute('data-check')], S.team);
+      else if (p) pick(p.getAttribute('data-pick'));
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !S.unlocked) return;
+      if (!S.lastAt || Date.now() - S.lastAt < 60000) return;
+      if (!S.token && !S.pin) return;
+      var vf = S.token ? verifySession() : loginPin(S.pin).then(function (d) { sessWrite(d.token || '', d.until || ''); return d; });
+      vf.then(function () {
+        S.lastAt = Date.now();
+        if (S.lastCheckAt && Date.now() - S.lastCheckAt > 300000) doCheck(allKeys(), '탭 복귀 자동 재점검');
+      }).catch(function (e) {
+        if (e && e.status === 401) authFail();
+      });
+    });
+  }
+
+  /* ── 우주 HUD 캔버스 (ZIP 원본 그대로) ── */
+  var C = null, g = null, phase = 0;
+  function space() {
+    if (!C || document.hidden || !S.unlocked || !C.clientWidth) return;
+    var W = C.clientWidth, H = C.clientHeight, R = Math.min(W * .35, H * .41);
+    if (C.width != W * 2 || C.height != H * 2) { C.width = W * 2; C.height = H * 2; }
+    g.setTransform(2, 0, 0, 2, W, H); g.clearRect(-W / 2, -H / 2, W, H);
+    for (var i = 1; i < 460; i++) { g.fillStyle = 'rgba(163,222,255,' + (.42 + .29 * Math.sin(i * 5 + phase * 5)) + ')'; g.fillRect(Math.sin(i * 128) * W / 2, Math.cos(i * 43) * H / 2, i % 12 ? 1 : 2, 1); }
+    var grad = g.createRadialGradient(0, 0, 0, 0, 0, R); grad.addColorStop(0, '#030c20'); grad.addColorStop(.65, '#083052'); grad.addColorStop(.96, '#105686'); grad.addColorStop(1, '#3aa7da');
+    g.fillStyle = grad; g.shadowBlur = 38; g.shadowColor = '#209bff'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.shadowBlur = 0;
+    g.save(); g.rotate(-.25);
+    for (var a = -32; a <= 32; a++) {
+      var lat = a * .048;
+      for (var j = 0; j < 136; j++) {
+        var u = j * .0462 + phase, x = Math.cos(lat) * Math.sin(u), z = Math.cos(lat) * Math.cos(u), y = Math.sin(lat);
+        if (z < 0) continue;
+        var v = Math.sin(j * .23 + a * .14) + Math.sin(a * .38 - j * .09) + Math.sin(j * .45 + a * .53) * .5;
+        g.fillStyle = v > .35 ? '#75eaff99' : '#48b6ff40'; g.fillRect(x * R, y * R, v > .35 ? 2 : 1, 1.5);
+      }
+    }
+    for (var k = 0; k < 3; k++) {
+      g.rotate(.35); g.strokeStyle = ['#63e8ffbb', '#7f9dff88', '#4fdcff77'][k]; g.beginPath(); g.ellipse(0, 0, R * 1.29, R * (.37 + k * .13), 0, 0, 7); g.stroke();
+      var ang = phase * (2 + k) + k * 2; g.fillStyle = '#ecffff'; g.shadowBlur = 13; g.shadowColor = '#34ffff'; g.beginPath(); g.arc(Math.cos(ang) * R * 1.29, Math.sin(ang) * R * (.37 + k * .13), 3, 0, 7); g.fill(); g.shadowBlur = 0;
+    }
+    g.restore(); var f = g.createRadialGradient(0, 0, 1, 0, 0, R * .8); f.addColorStop(0, '#04142aff'); f.addColorStop(1, '#04142a00'); g.fillStyle = f; g.fillRect(-R, -R, R * 2, R * 2);
+    phase += .009;
+  }
+
+  function boot() {
+    S.store = loadStore();
+    C = $('#orb'); g = C && C.getContext ? C.getContext('2d') : null;
+    bind();
+    renderAll();
+    setInterval(function () { var c = $('#clock'); if (c) c.textContent = 'KST ' + fmt(Date.now()); }, 1000);
+    setInterval(space, 65);
+
+    var s = sessRead();
+    if (s) {
+      S.token = s.t;
+      verifySession().then(function () { unlock(); }).catch(function () {
+        S.token = '';
+        try { localStorage.removeItem(SESSKEY); } catch (e1) { }
+        var pin = ''; try { pin = sessionStorage.getItem(PINKEY) || ''; } catch (e2) { }
+        if (pin) loginPin(pin).then(function (d) { S.pin = pin; sessWrite(d.token || '', d.until || ''); unlock(); }).catch(function () { gate(true, 'PIN을 다시 확인해 주세요.'); });
+        else gate(true, '');
+      });
+      return;
+    }
+    var pin2 = ''; try { pin2 = sessionStorage.getItem(PINKEY) || ''; } catch (e3) { }
+    if (pin2) loginPin(pin2).then(function (d) { S.pin = pin2; sessWrite(d.token || '', d.until || ''); unlock(); }).catch(function () { gate(true, ''); });
+    else gate(true, '');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.LLANO_MASTER = {
+    state: function () { return S; },
+    checkSites: checkSites,
+    doCheck: doCheck,
+    summary: summary
+  };
+})();
+</script>
+</body>
+</html>
