@@ -2334,7 +2334,7 @@
 
   $('#birthSave').addEventListener('click', function () {
     var p = parseQuickDate($('#birthDate').value);
-    if (!p) { toast('생년월일 숫자 8자리(예: 19690723)를 입력해 주세요.'); $('#birthDate').focus(); return; }
+    if (!p) { toast('생년월일 숫자 8자리(예: 20000101)를 입력해 주세요.'); $('#birthDate').focus(); return; }
     var unknown = $('#birthUnknown').checked;
     var hm = unknown ? null : parseQuickTime($('#birthTime').value);
     S.profile.birth = {
@@ -4191,6 +4191,7 @@
         /* 2026-12-16 (#76471) — 앱을 받은 사람이 여기서 바로 이름·번호를 등록합니다 */
         box.innerHTML = '';
         if (!snsSelMode && !q) box.appendChild(snsMeProfileRow());
+      if(!snsSelMode && window.LlanoTransfer && window.LlanoTransfer.rows(box,'people',q))return;
         var em = el('div', 'fl-empty');
         if (q) {
           em.innerHTML = '<b>🔍 ' + esc(t1('찾는 친구가 없습니다')) + '</b><span>' + esc(t1('이름이나 전화번호를 다시 확인해 주세요')) + '</span>';
@@ -4218,6 +4219,7 @@
       }
       box.innerHTML = '';
       if (!snsSelMode && !q) box.appendChild(snsMeProfileRow());
+      if(!snsSelMode && window.LlanoTransfer) window.LlanoTransfer.rows(box,'people',q);
       rows.forEach(function (m) {
         var key = String(m.id);
         var picked = snsSelMode && !!snsSelIds[key];
@@ -6435,7 +6437,7 @@
     var ACCT = null;
     try { ACCT = JSON.parse(localStorage.getItem(ACCT_LS) || 'null'); } catch (e) { ACCT = null; }
     if (!ACCT || typeof ACCT !== 'object') ACCT = {};
-    function acctSave() { try { localStorage.setItem(ACCT_LS, JSON.stringify(ACCT)); } catch (e) {} }
+    function acctSave() { if(llMoveAccount!==ACCT.id){llMoveAccount=ACCT.id;if(window.LlanoTransfer)window.LlanoTransfer.lock();} try { localStorage.setItem(ACCT_LS, JSON.stringify(ACCT)); } catch (e) {} }
     function phNorm(v) {
       var d = String(v || '').replace(/[^0-9]/g, '');
       if (d.indexOf('82') === 0 && d.length >= 12) d = '0' + d.slice(2);
@@ -6522,6 +6524,75 @@
           toast('🔑 복구 완료 — 친구 ' + (j.friends || []).length + '명 · 대화방을 이어서 씁니다');
         });
     }
+    var llMoveAccount=ACCT.id;
+    (function contactDiscovery(){
+      var el=function(k){return document.getElementById('ct'+k);};
+      if(!el('Send')){
+        /* v196 0원 배포: contact-api 서버 미배포 → Twilio 패널 없이 파일 가져오기/보관함만 연결, 서버 동작은 안내 */
+        if(typeof window!=='undefined'&&window.LlanoTransfer)window.LlanoTransfer.init(function(){return ACCT.id;},function(){renderFriendList();snsPaintRooms();},async function(){return {summary:'현재 서버 연동 준비 중입니다.'};},function(){toast('휴대폰 주소록 자동 연결은 현재 서버 연동 준비 중입니다.');},function(f){
+          var m=snsMembers.find(function(x){return x.id===f.id;});
+          if(m&&!snsIsRemoved(m)){snsShowTab('rooms');openMemberDm(m,true);}
+        });
+        return;
+      }
+      var key='llano.contacts.195',busy=false,last=0;
+      function session(){try{var x=JSON.parse(localStorage.getItem(key));if(x&&x.id===ACCT.id)return x;}catch(e){}return {};}
+      function show(s){el('Status').textContent=s;}
+      async function api(action,data){
+        var id=ACCT.id,auth=session().token;
+        if(!id)throw Error('먼저 본인 번호로 라노원에 가입하세요.');
+        if(!auth&&!['send','verify'].includes(action))throw Error('본인 인증을 먼저 해 주세요.');
+        var r=await fetch('/contact-api/'+action,{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:auth||''},body:JSON.stringify(data||{})});
+        if(id!==ACCT.id)throw Error('계정이 변경되었습니다.');
+        var d=await r.json();
+        if(!r.ok)throw Error(({SMS:'문자 발송 또는 인증 실패',ACCOUNT:'현재 가입 계정의 번호를 확인하세요.',LOGIN:'다시 인증하세요.',CONSENT:'전화번호로 찾기를 활성화하세요.',LIMIT:'요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.',CONFIG:'문자 서비스가 설정되지 않았습니다.'})[d.error]||'서버 연결을 확인하세요.');
+        return d;
+      }
+      function bind(k,fn){el(k).onclick=async function(){
+        if(busy)return;busy=true;
+        try{await fn();}catch(e){show(e.message||'요청 실패');}finally{busy=false;}
+      };}
+      function identity(){var phone=phNorm(el('Phone').value);if(!/^010\d{8}$/.test(phone))throw Error('010 번호 11자리를 확인하세요.');return {id:ACCT.id,phone:phone};}
+      bind('Send',async function(){await api('send',identity());show('문자를 확인하세요.');});
+      bind('Check',async function(){var x=identity();x.code=el('Otp').value.trim();var d=await api('verify',x);localStorage.setItem(key,JSON.stringify(d));el('Otp').value='';el('Phone').value='';show('인증 완료 · 검색 동의를 선택하고 활성화하세요.');});
+      bind('Enable',async function(){if(!el('Agree').checked)throw Error('검색 동의가 필요합니다.');await api('enable',{consent:true});show('활성화 완료 · 전체 동기화 또는 연락처 선택을 누르세요.');});
+      bind('Pair',async function(){var p=await api('pair');el('Launch').href='intent://pair?code='+p.code+'#Intent;scheme=llanocontacts;package=kr.co.llano.app;end';el('Launch').hidden=false;show('3분 안에 아래 앱 열기를 누르세요.');});
+      async function refresh(){
+        var d=await api('list'),n=0;
+        d.friends.forEach(function(f){if(!snsIsRemoved(f)&&!snsMembers.some(function(m){return m.id===f.id;})){if(addFriendMember({id:f.id,name:f.name,role:'연락처 친구'}))n++;}});
+        renderMembersBar();renderFriendList();last=Date.now();show('전체 일치 '+d.friends.length+'명 · 새로 추가 '+n+'명');return d.friends;
+      }
+      bind('List',refresh);
+      bind('Pick',async function(){
+        if(!navigator.contacts||!navigator.contacts.select)throw Error('이 브라우저에서는 안드로이드 앱 연결을 이용하세요.');
+        var rows=await navigator.contacts.select(['tel'],{multiple:true}),phones=new Set();
+        rows.forEach(function(r){(r.tel||[]).forEach(function(t){var p=phNorm(t);if(/^010\d{8}$/.test(p))phones.add(p);});});
+        await fromNumbers(phones);
+      });
+      async function fromNumbers(phones){
+        var who=ACCT.id;
+        if(!who||!session().token)throw Error('휴대폰 주소록 자동 연결 설정에서 먼저 인증하고 검색을 활성화하세요.');
+        var ids=[];
+        for(var p of phones){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('p:'+p));ids.push('u-'+Array.from(new Uint8Array(h).slice(0,6),function(x){return x.toString(16).padStart(2,'0');}).join(''));}
+        for(var i=0;i<ids.length;i+=80){
+          if(who!==ACCT.id)throw Error('계정이 변경되었습니다.');
+          await api('sync',{ids:ids.slice(i,i+80)});
+        }
+        if(who!==ACCT.id)throw Error('계정이 변경되었습니다.');
+        var hits=await refresh();
+        var selected=new Set(ids);
+        var found=hits.filter(function(f){return selected.has(f.id)&&!snsIsRemoved(f);});
+        return {summary:'선택한 번호 중 '+found.length+'명 일치',friend:found.length===1?found[0]:null};
+      }
+      if(typeof window!=='undefined'&&window.LlanoTransfer)window.LlanoTransfer.init(function(){return ACCT.id;},function(){renderFriendList();snsPaintRooms();},fromNumbers,function(){openPhoneSheet('friend');var panel=el('Phone').closest('details');panel.open=true;panel.scrollIntoView();},function(f){
+        var m=snsMembers.find(function(x){return x.id===f.id;});
+        if(m&&!snsIsRemoved(m)){snsShowTab('rooms');openMemberDm(m,true);}
+      });
+      bind('Off',async function(){if(!confirm('자동 친구 연결을 해제할까요? 기존 기기 친구 목록은 그대로 남습니다.'))return;
+        await api('remove');localStorage.removeItem(key);el('Launch').hidden=true;el('Agree').checked=false;show('해제 완료 · 기존 기기 친구는 목록에서 삭제할 수 있습니다.');});
+      function update(){if(!busy&&session().token&&Date.now()-last>15000&&!document.hidden)el('List').click();}
+      document.addEventListener('visibilitychange',update);setTimeout(update,2000);
+    })();
     function addFriendMember(f) {
       if (!f || !f.id) return null;
       if (snsIsRemoved(f)) return null;   /* 2026-12-16 — 사용자가 지운 친구는 서버 목록에서 다시 와도 넣지 않음 */
@@ -8007,6 +8078,7 @@
       var lkPubN = snsRooms.filter(function (r) { return r && LK_PUBLIC_IDS[String(r.id)]; }).length;
       if ($('#snsPillOpenN')) $('#snsPillOpenN').textContent = String(lkPubN);
       var lkList = lkRoomList();
+      if(!RM_SEL.on && lkPill==='all' && window.LlanoTransfer && window.LlanoTransfer.rows(listEl,'rooms',lkRoomsQ) && !lkList.length)return;
       if (!snsRooms.length) {
         var emR = el('div', 'fl-empty');
         emR.innerHTML = '<div class="fl-empty-ic" aria-hidden="true">💬</div>' +
@@ -10619,7 +10691,7 @@
         Array.prototype.forEach.call(qg.querySelectorAll('[data-sq]'), function (x) { x.classList.toggle('on', x === b); });
         try {
           if (k === 'friends') snsShowTab('friends');
-          else if (k === 'rooms') snsShowTab('rooms');
+          else if (k === 'rooms') {lkPill='all';$$('#snsPills button').forEach(function(x){x.classList.toggle('on',x.dataset.pill==='all');});snsShowTab('rooms');}
           else if (k === 'open') snsOpenChat('global', false);
           else if (k === 'calllog') snsShowTab('calllog');
           else if (k === 'video') { var cb = document.querySelector('#modeTabs [data-mode="call"]'); if (cb) cb.click(); }
