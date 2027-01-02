@@ -828,8 +828,8 @@
 <!-- ────────── 📞 번호로 가입 · 친구추가 · 계정 복구 (2026-12-15) ────────── -->
 <div class="sheet" id="sheetSnsPhone" hidden role="dialog" aria-modal="true" aria-label="번호로 가입·친구추가">
   <div class="sheet-card" style="max-width:min(540px,100%)">
-    <h2>📞 번호로 가입 · 친구추가</h2>
-    <p class="sheet-sub">전화번호만 넣으면 <b>친구를 찾아 1:1 톡방을 바로 열고 통화까지</b> 걸 수 있습니다.</p>
+    <h2 id="snsPhTitle">📞 번호로 가입 · 친구추가</h2>
+    <p class="sheet-sub" id="snsPhSub">전화번호만 넣으면 <b>친구를 찾아 1:1 톡방을 바로 열고 통화까지</b> 걸 수 있습니다.</p>
     <p class="sns-note">🔐 <b>고유 계정 기반 서버 저장</b>이라 전화기·번호가 바뀌어도 내 친구·대화가 이어집니다. (기본 보관 최근 14일 · 영구 보관은 R2 확장 시 무제한)</p>
 
     <div class="sns-ph-tabs" id="snsPhTabs">
@@ -853,6 +853,10 @@
         <button type="button" class="ghost" id="snsPhoneChgBtn">🔁 번호만 바꾸기</button>
       </div>
       <div class="sns-acct" id="snsAcctBox">아직 가입 전입니다. 이름과 번호를 넣고 [내 번호로 가입]을 눌러 주세요.</div>
+      <div class="sns-ph-btns">
+        <button type="button" class="ghost" id="snsImportBtn">📥 전화번호 가져오기</button>
+        <button type="button" class="ghost" id="snsProfMoreBtn">🎂 생년월일·사주 정보</button>
+      </div>
       <label class="fld"><span>내 계정 코드 (다른 기기에서 복구)</span>
         <input id="snsAcctCode" readonly placeholder="">
       </label>
@@ -1271,8 +1275,8 @@
 <script src="/ai/i18n27_geo.js?v=4" defer></script>
 <script src="/ai/geo-share.js?v=192" defer></script>
 <script src="/ai/i18n27_music.js?v=3" defer></script>
-<script src="/ai/transfer.js?v=196" defer></script>
-<script src="/ai/app.js?v=196" defer></script>
+<script src="/ai/transfer.js?v=196pi" defer></script>
+<script src="/ai/app.js?v=196pi" defer></script>
 <script src="/ai/music.js?v=8" defer></script>
 <script src="/ai/build-sim.js?v=192" defer></script>
 <!-- 🌤️ 2026-12-24 — 상단 현지 자동 날씨 배지 (접속자 실제 위치 · Cloudflare request.cf + Open-Meteo · 위치 저장 0건) -->

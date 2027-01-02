@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
    라노 AI (LLANO AI) 서비스워커 · 2026-12-26 (v191-1226fix)
+   · 2027-01-02 (v196-profile-import) — 「내 정보」 한 화면(이름·전화번호·가입·📥 전화번호 가져오기·생년월일) · transfer.js 계정 없음 안내에 [내 번호·계정 등록하러 가기] 버튼 · app.js?v=196pi · transfer.js?v=196pi
    · 2026-12-26 (v191-1226fix) — QA 3건 수정: 숨은 시트 금지어 '무료' 전면 제거(지갑·패스·번호가입·보관함·B2B) · app.js?v=1226fix
    · 2026-12-24 (v190-wx) — 🌤️ 상단 현지 자동 날씨 배지(local-weather.js·local-weather.css · 독립 파일 · 권한 창 0개 · 위치 저장 0건) · 네트워크 우선 캐시에 추가
    · 2026-12-22 (v189-nokb) — ⌨️ 영상 제작·노래 제작 클릭 시 입력창 자동 포커스(폰 키보드 자동 팝업) 제거
@@ -35,15 +36,15 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v196';
+const VERSION = 'llano-ai-v196-profile-import';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
   '/ai/index.html',
   '/ai/app.css?v=20261222sixfix',
   '/ai/network.js?v=192',
-  '/ai/transfer.js?v=196',
-  '/ai/app.js?v=196',
+  '/ai/transfer.js?v=196pi',
+  '/ai/app.js?v=196pi',
   '/ai/b2b-contract.html',
   '/llano-app-download.js',
   '/ai/mascot/llano_mascot.webp',

@@ -2141,10 +2141,18 @@
     } catch (e6) { }
     return false;
   }
+  /* 2027-01-02 — 「내 정보」는 ① 내 번호·계정 한 화면(이름·전화번호·가입·📥 전화번호 가져오기)으로 열고,
+     생년월일·사주 정보는 그 화면의 [🎂 생년월일·사주 정보] 버튼(openProfile('detail'))으로만 엽니다. */
   function openProfile(first) {
+    if (first !== 'detail') {
+      if (window.LLANO_OPEN_ACCOUNT) window.LLANO_OPEN_ACCOUNT('me');
+      if ($('#snsPhTitle')) $('#snsPhTitle').textContent = '내 정보';
+      if ($('#snsPhSub')) $('#snsPhSub').innerHTML = '이름과 전화번호를 넣고 저장하면 <b>프로필과 계정이 바로 등록</b>됩니다.';
+      return;
+    }
     var p = S.profile;
-    $('#profTitle').textContent = first ? '라노 AI입니다 👋' : '내 정보';
-    $('#profSub').textContent = first ? '어떻게 불러 드릴까요? 이름만 넣으면 바로 시작합니다.' : '이름과 생년월일을 바꾸면 다음 답변부터 반영됩니다.';
+    $('#profTitle').textContent = '생년월일 · 사주 정보';
+    $('#profSub').textContent = '사주·운세 풀이에 쓰는 정보입니다. 모르면 비워 두어도 됩니다.';
     $('#profNick').value = p.nick || '';
     if (p.birth) {
       $('#profDate').value = p.birth.y + '-' + String(p.birth.m).padStart(2, '0') + '-' + String(p.birth.d).padStart(2, '0');
@@ -2152,11 +2160,11 @@
       $('#profCal').value = p.birth.calendar === 'lunar' ? 'lunar' : 'solar';
       $('#profGender').value = p.birth.gender || '남';
     }
-    $('#profSkip').hidden = !first;
-    if (first) aiWelcomeDone();          /* 자동으로 한 번 떴으면 다시 자동으로 뜨지 않게 */
+    $('#profSkip').hidden = false;
+    $('#profSkip').textContent = '닫기';
+    $('#profSave').textContent = '저장';
     $('#sheetProfile').hidden = false;
     try { if (window.LLANO_AVATAR) window.LLANO_AVATAR.paintMine(); } catch (eAvP) { }
-    /* 2026-12-19 (v176-tapinput) — 내 정보 창을 열자마자 이름 칸에 자동 포커스(폰 키보드가 바로 올라오던 것) 삭제 */
   }
   function parseQuickDate(raw) {
     var d = String(raw || '').replace(/[^0-9]/g, '');
@@ -2321,9 +2329,10 @@
     aiWelcomeDone();
     $('#sheetProfile').hidden = true;
     if (!S.thread.length) renderThread();
-    toast(S.profile.nick ? S.profile.nick + '님, 반갑습니다!' : '시작합니다!');
+    toast(S.profile.nick ? S.profile.nick + ' 님, 저장했습니다' : '저장했습니다');
+    try { openProfile(false); } catch (ePS0) { }   /* 생년월일·사주 정보 저장 → 내 정보 한 화면으로 복귀 */
   });
-  $('#profSkip').addEventListener('click', function () { aiWelcomeDone(); $('#sheetProfile').hidden = true; });
+  $('#profSkip').addEventListener('click', function () { aiWelcomeDone(); $('#sheetProfile').hidden = true; try { openProfile(false); } catch (ePS1) { } });
   /* 바깥을 눌러 닫아도, Esc 로 닫아도 «본 것»으로 남깁니다 */
   try {
     $('#sheetProfile').addEventListener('click', function (e) { if (e.target === $('#sheetProfile')) aiWelcomeDone(); });
@@ -6464,10 +6473,13 @@
     }
     function openPhoneSheet(tab) {
       closeSheets();
+      if ($('#snsPhTitle')) $('#snsPhTitle').textContent = '📞 번호로 가입 · 친구추가';
+      if ($('#snsPhSub')) $('#snsPhSub').innerHTML = '전화번호만 넣으면 <b>친구를 찾아 1:1 톡방을 바로 열고 통화까지</b> 걸 수 있습니다.';
       if ($('#sheetSnsPhone')) $('#sheetSnsPhone').hidden = false;
       snsPhTab(tab || 'me');
       acctPaint();
     }
+    try { window.LLANO_OPEN_ACCOUNT = openPhoneSheet; } catch (eOP0) { }   /* 2027-01-02 — 「내 정보」(openProfile)에서 이 화면을 엽니다 */
     function snsPhTab(t) {
       $$('#snsPhTabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-phtab') === t); });
       if ($('#phPaneMe')) $('#phPaneMe').hidden = t !== 'me';
@@ -6481,6 +6493,8 @@
       var ph = raw ? phNorm(raw) : '';
       if (!nm) { toast('이름을 넣어 주세요'); return; }
       if (raw && !ph) { toast('전화번호를 010-0000-0000 형식으로 넣어 주세요'); return; }
+      /* 2027-01-02 — 「내 정보」 한 화면: 이름을 프로필 이름(호칭)에도 바로 저장 */
+      try { if (S.profile.nick !== nm) { S.profile.nick = nm; save(LS.profile, S.profile); updateWho(); } } catch (ePJ0) { }
       toast(withPhone ? '📲 내 번호로 가입 중…' : '🔁 번호 변경 중…');
       if (withPhone === 'change' && ACCT.id) {
         sharePost('/ai/sns/members', { action: 'phone', id: ACCT.id, phone: ph }).then(function (j) {
@@ -6497,6 +6511,7 @@
         .then(function (j) {
           if (!j || !j.ok) { toast((j && j.message) || '가입하지 못했습니다 — 잠시 뒤 다시 시도해 주세요'); return; }
           ACCT = { id: j.me.id, name: j.me.name, phone: ph, code: j.me.code, friends: j.friends || [], avatar: j.me.avatar || myAvatarUrl() };
+          try { S.profile.nick = j.me.name || nm; save(LS.profile, S.profile); updateWho(); } catch (ePJ1) { }
           acctSave(); acctPaint();
           if (j.members) { shareMergeMembers(j.members); renderMembersBar(); }
           toast('✅ 가입 완료 · 계정 코드 ' + j.me.code + ' — 다른 기기에서 이 코드로 복구하세요');
@@ -10787,6 +10802,9 @@
     });
     if ($('#snsJoinBtn')) $('#snsJoinBtn').addEventListener('click', function () { snsJoin(true); });
     if ($('#snsPhoneChgBtn')) $('#snsPhoneChgBtn').addEventListener('click', function () { snsJoin('change'); });
+    /* 2027-01-02 — ① 내 번호·계정 안의 📥 전화번호 가져오기 · 🎂 생년월일·사주 정보 */
+    if ($('#snsImportBtn')) $('#snsImportBtn').addEventListener('click', function () { try { if (window.LlanoTransfer && window.LlanoTransfer.open) window.LlanoTransfer.open(); } catch (eIM0) { } });
+    if ($('#snsProfMoreBtn')) $('#snsProfMoreBtn').addEventListener('click', function () { try { closeSheets(); openProfile('detail'); } catch (ePM2) { } });
     if ($('#snsRestoreBtn')) $('#snsRestoreBtn').addEventListener('click', function () { snsRestore(''); });
     if ($('#snsCodeCopy')) $('#snsCodeCopy').addEventListener('click', function () {
       var c = ACCT.code || '';

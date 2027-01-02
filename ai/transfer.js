@@ -120,9 +120,15 @@ async function save(next,epoch){
  if(epoch!==gen||id!==account())return
  data=next;paint();manage()
 }
+function goAccount(){
+ dialog.close()
+ const o=window.LLANO_OPEN_ACCOUNT
+ if(typeof o==='function')o('me');else{const b=document.getElementById('snsPhoneBtn');if(b)b.click()}
+ const m=document.getElementById('snsMyName');if(m)setTimeout(()=>{try{m.focus()}catch(e){}},120)
+}
 function manage(){
  touch()
- if(!account()){show('먼저 라노원에 로그인하세요');item(dialog,'p','내 프로필에서 계정을 등록한 뒤 다시 눌러주세요.');return}
+ if(!account()){show('내 번호·계정을 먼저 등록해 주세요');item(dialog,'p','먼저 내 번호·계정을 등록하면 바로 가져올 수 있어요.');button(dialog,'내 번호·계정 등록하러 가기',goAccount).className='accent';return}
  if(!ready()){
  show('한 번에 가져오기')
  item(dialog,'p','이 기기에서만 열리는 보관함입니다. 처음에는 새 비밀번호를 정하세요. 잊어버리면 복구할 수 없습니다.')
@@ -238,5 +244,5 @@ function rows(box,kind,q){
  if(n<list.length){const b=button(box,'더 보기 · '+(list.length-n),()=>{b.remove();more()});b.className='lmrow'}}
  more();return list.length>0
 }
-window.LlanoTransfer={init(a,p,m,c,d){account=a;paint=p;match=m;connect=c;dm=d},rows,lock}
+window.LlanoTransfer={init(a,p,m,c,d){account=a;paint=p;match=m;connect=c;dm=d},rows,lock,open:manage}
 })();
