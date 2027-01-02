@@ -13594,7 +13594,12 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       au.addEventListener('playing', function (){ MUS.on = true; MUS.playAfter = 0; MUS.reconnectAt = 0; clearTimeout(MUS.stallT); msState('playing'); paintMusic(); msPosition(); });
       au.addEventListener('timeupdate', function (){ if (!au.paused){ msPosition(); if (au.readyState >= 3) clearTimeout(MUS.stallT); } });
       au.addEventListener('pause', function (){
-        if (MUS.kind === 'radio' || MUS.kind === 'local'){ MUS.on = false; paintMusic(); msState('paused'); }
+        if (MUS.kind === 'radio' || MUS.kind === 'local'){
+          MUS.on = false; paintMusic();
+          /* 2027-01-02 — 대표님이 끄신 게 아니면(재생 의사 살아 있음) OS에 ‘일시정지’로 알리지 않습니다.
+             탭이 숨겨질 때 브라우저가 잠깐 멈춘 것까지 정지로 알리면 잠금화면·알림 미디어 컨트롤이 사라집니다. */
+          if (!MUS_WANT.want) msState('paused');
+        }
       });
       /* 🎵 2027-01-02 — 라이브 스트림 멈칫(stalled·waiting) 재연결 가드 (직접 정지·통화 중·OFF 에서는 미발동) */
       au.addEventListener('waiting', musStreamWait);
@@ -13624,10 +13629,13 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
        · 화면 복귀(visibilitychange·focus·pageshow)와 첫 터치에서 끊김 없이 이어서 나오게 합니다.
        · 유튜브는 정지 상태면 다시 재생, 라디오는 끊긴 스트림을 새로 연결, 내장 음원은 멈춰 있으면 다시 재생. */
     function resumeAudio(){
-      if (V.on || musicMicBusy()) return;     /* 비서와 통화(마이크) 중에는 건드리지 않습니다 */
-      if (!bgKeepOn()) return;                /* 🔁 전환시 OFF — 돌아와도 ▶ 를 누르기 전에는 켜지 않습니다 */
+      if (V.on || V.connecting) return;       /* 비서와 통화(마이크) 중에는 건드리지 않습니다 */
+      if (!bgKeepOn()) return;                /* 🔁 전환시 OFF — 돌아와도 ▶ 를 누르기 전에는 켜지지 않습니다 */
+      try { if (document.visibilityState === 'hidden') return; } catch (e){}   /* 2027-01-02 — 숨김 상태에선 되살리지 않습니다 (다시 보이면 wake 가 켭니다) */
+      if (!MUS_WANT.want && !MUS_PEND) return;
+      wakeQuiet();                            /* 2027-01-02 — 호출어 마이크가 잡고 있으면 먼저 놓아 이어재생을 막지 않게 */
+      if (musicMicBusy()) return;
       if (MUS_PEND && !MUS_WANT.want){ pendAttempt(); return; }
-      if (!MUS_WANT.want) return;
       MUS.reviveN = 0; clearTimeout(MUS.reviveT);
       var c0 = CH[MUS.ch];
       if (MUS.kind === 'yt'){
@@ -13673,8 +13681,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
         }
       }, 2600);
     }
-    function wake(){ /* 3중 호출 — 브라우저·앱이 늦게 깨는 경우까지 잡습니다 */
-      [100, 400, 900].forEach(function (ms){ setTimeout(resumeAudio, ms); });
+    function wake(){ /* 5중 호출 — 브라우저·앱이 늦게 깨는 경우까지 잡습니다 (2027-01-02: 1.8·3초 꼬리 추가) */
+      [100, 400, 900, 1800, 3000].forEach(function (ms){ setTimeout(resumeAudio, ms); });
     }
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible') wake();
@@ -13683,6 +13691,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     window.addEventListener('pagehide', function(){ if (!bgKeepOn()) bgPauseOnLeave(); });
     window.addEventListener('focus', wake);
     window.addEventListener('pageshow', wake);
+    document.addEventListener('resume', wake);   /* 2027-01-02 — 크롬이 숨긴 탭을 얼렸다(freeze) 풀면(resume) 곧바로 이어재생 */
     /* 자동재생이 막힌 경우 — 화면 복귀 뒤 첫 터치에서 바로 이어서 재생 */
     document.addEventListener('pointerdown', function(ev){
       if (V.on || ASS.open) return;   /* 비서 창을 열어 말하는 중에는 소리를 새로 켜지 않습니다 */
