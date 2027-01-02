@@ -35,7 +35,7 @@
    · 2026-12-17 (#77402) — 📞 전화기 버튼 = 바로 일반전화 · ☎ 키패드 · 🎙 음성→검색란 자동 검색 · 🏷️ 라노 (LLANO)
    · 2026-12-17 (v161-useronly) — 🔒 관리자 모드 제거(사용자 모드만) · ☑️ 기록 선택 삭제 · 🪙 코인·주식 제거 · 👋 첫 방문 팝업 1회만
    ══════════════════════════════════════════════════════════════ */
-const VERSION = 'llano-ai-v197-simple';
+const VERSION = 'llano-ai-v196';
 const API_BASE = 'https://llano-api.djh22321.workers.dev';
 const CORE = [
   '/ai/',
@@ -61,8 +61,6 @@ const CORE = [
   '/ai/build-sim.js?v=192',
   '/ai/local-weather.css?v=20261224',
   '/ai/local-weather.js?v=20261224',
-  '/ai/simple-v2.css?v=197',
-  '/ai/simple-v2.js?v=197',
   '/ai/manifest.webmanifest',
   '/ai/icon-mobius-white.png',
   '/ai/icon-mobius-white-192.png',
@@ -92,7 +90,7 @@ const CORE = [
 
 /* 네트워크 우선 대상 — 화면·핵심 스타일·핵심 스크립트
    (이 파일들이 캐시 우선이면 폰에서 어제 화면이 계속 떠서 배율·레이아웃 수정이 안 보입니다) */
-const NET_FIRST_RE = /^\/ai\/(?:(?:index\.html)?|(?:network|app|music|i18n27|i18n27_wallet|i18n27_cam|i18n27_geo|i18n27_music|geo-share|build-sim|local-weather|simple-v2)\.(?:css|js))$/;
+const NET_FIRST_RE = /^\/ai\/(?:(?:index\.html)?|(?:network|app|music|i18n27|i18n27_wallet|i18n27_cam|i18n27_geo|i18n27_music|geo-share|build-sim|local-weather)\.(?:css|js))$/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
