@@ -4344,6 +4344,10 @@ html.zoomed .btitle{min-width:0;overflow:hidden;text-overflow:ellipsis}
   animation:mbOffPulse 1.9s infinite ease-in-out}
 .mb-off.active-playing:active{transform:scale(.94);background:rgba(239,68,68,.62)!important}
 @keyframes mbOffPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.1)}50%{box-shadow:0 0 16px 0 rgba(239,68,68,.85)}}
+/* ── 2027-01-02 · 🔁 배경 유지 ON(다른 앱을 봐도 계속) / ⏸ 전환시 OFF(다른 앱 가면 즉시 정지) ── */
+.mbar .mb-bg{width:auto;padding:0 9px;font-size:10.5px;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;letter-spacing:-.2px}
+.mbar .mb-bg.on{background:linear-gradient(135deg,rgba(52,211,153,.28),rgba(212,175,55,.16));border-color:rgba(52,211,153,.6);color:#C7F9E4}
+.mbar .mb-bg.off{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#9FB6C9}
 .mb-vol{width:70px;flex:none;height:4px;margin:0;-webkit-appearance:none;appearance:none;border-radius:99px;
   background:linear-gradient(90deg,var(--gold,#D4AF37),rgba(52,211,153,.7))}
 #musicBar input.mb-vol{width:70px!important;flex:0 0 70px;height:4px;margin:0}
@@ -4378,6 +4382,11 @@ body[data-theme] .mb-off.active-playing{background:rgba(239,68,68,.16)!important
 body[data-theme] .mb-chip{background:#FFFFFF;border-color:#E6D9AE;color:#334155}
 body[data-theme] .mb-grp>b{color:#8A6508}
 body[data-theme] .mb-chip.on{background:linear-gradient(135deg,#FFF3C4,#FFFFFF);color:#92400E;border-color:#D4AF37}
+body[data-theme] .mbar .mb-bg.on{background:linear-gradient(135deg,#DCFCE7,#FFF3C4);border-color:#16A34A;color:#166534}
+body[data-theme] .mbar .mb-bg.off{background:#F1F5F9;border-color:#CBD5E1;color:#64748B}
+.mb-hint{margin:7px 0 0;font-size:10px;font-weight:700;color:#9FB6C9;line-height:1.4;letter-spacing:-.1px}
+body[data-theme] .mb-hint{color:#5B7789}
+@media(max-width:560px){ .mbar .mb-bg{padding:0 7px;font-size:10px} }
 @media(max-width:760px){ .mb-vol{display:none} }
 @media(max-width:560px){
   .mbar{gap:6px;padding:6px 8px}
@@ -6057,7 +6066,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
   <div class="ticker" id="ticker" aria-hidden="true"><div class="tk" id="tkTrack"><span class="ti"><i></i><b>관제실</b> 실시간 데이터 연결 중…</span></div></div>
 
   <!-- ══ 1줄 미니 오디오 바 · 노래(유튜브) + 실시간 라디오 (영상 화면 없이 소리만) ══ -->
-  <div class="mbar" id="musicBar">
+  <div class="mbar" id="musicBar" title="잠금화면에서 정지 가능 · 유튜브 노래는 정책상 앱 전환 시 중단">
     <button class="mb-cover" id="mCover" type="button" aria-label="음악 채널 목록 열기">
       <img id="mArt" alt="" loading="lazy" referrerpolicy="no-referrer" hidden>
       <span class="mb-eq" id="mEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -6073,6 +6082,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
       <button class="mb-b" id="mNext" type="button" aria-label="다음 곡">⏭</button>
     </div>
     <button class="mb-b mb-list" id="mList" type="button" aria-label="음악 채널 목록">☰<i>채널</i></button>
+    <button class="mb-b mb-bg on" id="mBg" type="button" aria-pressed="true" aria-label="다른 앱에서도 계속 재생" title="다른 앱을 봐도 음악이 계속 나옵니다 (정지 버튼 누르기 전까지)">🔁 계속 ON</button>
     <input class="mb-vol" id="mVol" type="range" min="0" max="100" value="70" aria-label="음량">
     <button class="mb-b mb-off" id="mStop" type="button" aria-label="음악 끄기">⏻</button>
     <div class="mb-sheet" id="mSheet" hidden>
@@ -6081,6 +6091,7 @@ html.cpk #moneyPanel .mnb-hd .ic.sage-ic-tile{background:transparent !important}
         <button id="mGo" type="button">틀기</button>
       </div>
       <div id="mSheetIn"></div>
+      <div class="mb-hint" id="mHint">잠금화면에서 정지 가능 · 유튜브 노래는 정책상 앱 전환 시 중단</div>
     </div>
     <div class="mb-yt" id="ytDock" aria-hidden="true"><div id="ytHost"></div></div>
     <audio id="mAudio" preload="none" playsinline></audio>
@@ -12851,6 +12862,33 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
      새로고침 뒤에는 브라우저가 소리를 막을 수 있어서 곧바로 want=true로 두지 않고 '대기(MUS_PEND)'로 잡아 둡니다.
      (그렇게 해야 음악이 실제로 날 때까지 호출어 마이크를 막지 않습니다) */
   var MUS_PEND = false;
+  /* 🔁 2027-01-02 대표님 지시 — “다른 앱을 봐도 안 꺼지게(ON) / 다른 앱을 보면 꺼지게(OFF)” 직접 설정
+     · 기본 ON · localStorage 'ceo.music.bgKeep' ('0'일 때만 OFF) */
+  var MUS_BG = { keep:true };
+  try { MUS_BG.keep = (localStorage.getItem('ceo.music.bgKeep') !== '0'); } catch (e){}
+  function bgKeepOn(){ return MUS_BG.keep !== false; }
+  function bgKeepSave(){ try { localStorage.setItem('ceo.music.bgKeep', bgKeepOn() ? '1' : '0'); } catch (e){} }
+  function bgKeepPaint(){
+    var b = document.getElementById('mBg'); if (!b) return;
+    var on = bgKeepOn();
+    b.classList.toggle('on', on); b.classList.toggle('off', !on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '🔁 계속 ON' : '⏸ 전환시 OFF';
+    var tip = on ? '다른 앱을 봐도 음악이 계속 나옵니다 (정지 버튼 누르기 전까지)'
+                 : '다른 앱으로 전환하면 음악이 바로 멈춥니다';
+    b.title = tip; b.setAttribute('aria-label', tip);
+  }
+  /* 🎙 비서 통화·마이크 인식 중인가 — 이때는 음악을 되살리지 않습니다 */
+  function musicMicBusy(){
+    try {
+      if (typeof V !== 'undefined' && V && (V.on || V.connecting)) return true;
+      if (typeof ASS !== 'undefined' && ASS && ASS.open){
+        var rt = (window.__ceoRT && window.__ceoRT()) || null;
+        if (rt && rt.on) return true;
+      }
+    } catch (e){}
+    return false;
+  }
   var MS_ART = 'https://llano.co.kr/ceo/icons/card-logo.png?v=20261219clean';
   /* 🔇 “꺼 줘” 한마디로 음악을 끄는 말인가 — 음악이 나는 동안에만 참이 됩니다 (2026-12-14 대표님 지시)
      · “내 차 추적 꺼 줘”, “로드뷰 꺼 줘”처럼 다른 대상을 끄는 말은 음악을 건드리지 않습니다. */
@@ -12872,24 +12910,59 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   var HLS_SRC = './vendor/hls.light.min.js';
 
   /* 🎵 마이크(호출어)·화면 전환이 <audio>(라디오·자연 소리)를 멈춰도,
-     대표님이 직접 끄신 게 아니면 350ms 뒤 1~2회 되살립니다 (2026-12-12) */
+     대표님이 직접 끄신 게 아니면 짧게 4번까지(0.25→0.7→1.5→3초) 되살립니다 (2026-12-12 / 2027-01-02 보강)
+     · 🔁 전환시 OFF · 통화/마이크 인식 중 · 직접 정지·일시정지(want=false) · ended 에서는 절대 되살리지 않습니다.
+     · 같은 1분 안에 12번을 넘기면 멈춥니다 (끊임없이 멈추는 환경에서 무한 반복 방지) */
   function musAudioPauseGuard(){
     var au = MUS.el;
     if (!au || !MUS_WANT.want || MUS.internalPause || au.ended || V.on) return;
     if (MUS.kind !== 'radio' && MUS.kind !== 'local') return;
+    if (!bgKeepOn() || musicMicBusy()) return;
+    var now = Date.now();
+    if (!MUS.revWinAt || now - MUS.revWinAt > 60000){ MUS.revWinAt = now; MUS.revWinN = 0; }
     clearTimeout(MUS.audioRevT);
     MUS.audioRevN = 0;
+    var delays = [250, 700, 1500, 3000];
     (function tick(){
-      if (!MUS_WANT.want || MUS.audioRevN >= 2) return;
+      if (!MUS_WANT.want || MUS.internalPause || !bgKeepOn() || musicMicBusy()) return;
+      if (MUS.audioRevN >= delays.length || MUS.revWinN >= 12) return;
+      var wait = delays[MUS.audioRevN];
       MUS.audioRevN++;
       MUS.audioRevT = setTimeout(function(){
-        if (!MUS_WANT.want) return;
+        if (!MUS_WANT.want || MUS.internalPause || !bgKeepOn() || musicMicBusy()) return;
         var a = mAudio();
-        if (!a || !a.paused) return;
+        if (!a || !a.paused || a.ended) return;
+        MUS.revWinN++;
         try { var p = a.play(); if (p && p.catch) p.catch(function(){}); } catch (e){}
         tick();
-      }, 350);
+      }, wait);
     })();
+  }
+  /* 🎵 2027-01-02 — 라디오 라이브 스트림이 멈칫(stalled·waiting)하면 5초 뒤 한 번 새로 연결합니다.
+     · 직접 정지·일시정지 · 통화/마이크 중 · ended · 🔁 전환시 OFF · 오류(error 핸들러가 처리) 에서는 발동하지 않습니다.
+     · 60초에 최대 3번, 재연결 사이 8초 간격 — 무한 재연결을 막습니다. */
+  function musStreamWait(){
+    try {
+      if (!MUS_WANT.want || MUS.internalPause || MUS.kind !== 'radio' || !bgKeepOn() || musicMicBusy()) return;
+      var au = mAudio(); if (!au || au.ended) return;
+      clearTimeout(MUS.stallT);
+      MUS.stallT = setTimeout(function(){ musStreamGuard(); }, 5000);
+    } catch (e){}
+  }
+  function musStreamGuard(){
+    try {
+      if (!MUS_WANT.want || MUS.internalPause || MUS.kind !== 'radio' || !bgKeepOn() || musicMicBusy()) return;
+      var au = mAudio(); if (!au || au.ended) return;
+      if (au.error) return;                                 /* 오류는 기존 error 핸들러(radioRetryMse·radioFailed)가 처리 */
+      if (!au.paused && au.readyState >= 3) return;          /* 소리가 계속 들어오고 있으면 그대로 */
+      var c = CH[MUS.ch]; if (!c || c.kind !== 'radio') return;
+      var now = Date.now();
+      if (!MUS.stallWinAt || now - MUS.stallWinAt > 60000){ MUS.stallWinAt = now; MUS.stallWinN = 0; }
+      if (MUS.stallWinN >= 3) return;
+      if (MUS.stallAt && now - MUS.stallAt < 8000) return;   /* 앞 재연결과 8초 간격 (playing 이 reconnectAt 을 지워도 유지) */
+      MUS.stallWinN++; MUS.stallAt = now; MUS.reconnectAt = now; MUS.playAfter = 0;
+      radioPlay(c);
+    } catch (e){}
   }
   function mAudio(){
     if (!MUS.el){
@@ -13065,7 +13138,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       MUS.on = false; msState('paused'); paintMusic();
       /* 🎵 대표님이 끄신 게 아니라(재생 의사가 살아 있음) 브라우저·마이크가 멈춘 경우
          — 350ms 뒤 1~2회 스스로 다시 재생해 음악이 끊기지 않게 합니다 (2026-12-12) */
-      if (MUS_WANT.want && !V.on){
+      if (MUS_WANT.want && !V.on && bgKeepOn()){
         clearTimeout(MUS.reviveT); MUS.reviveN = 0;
         MUS.reviveT = setTimeout(musRevive, 350);
       }
@@ -13085,7 +13158,7 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   }
   /* 🎵 스스로 멈춘 유튜브·오디오를 되살립니다 (최대 2회, 1.5초 간격) */
   function musRevive(){
-    if (!MUS_WANT.want || MUS.reviveN >= 2 || V.on) return;   /* 대화(마이크) 중에는 되살리지 않음 */
+    if (!MUS_WANT.want || MUS.reviveN >= 2 || V.on || !bgKeepOn()) return;   /* 대화(마이크) 중·🔁 전환시 OFF 에는 되살리지 않음 */
     MUS.reviveN++;
     try {
       if (MUS.kind === 'yt' && MUS.player && MUS.ytReady){
@@ -13297,17 +13370,21 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   function musPause(){
     MUS_PEND = false;
     MUS_WANT.want = false;
+    clearTimeout(MUS.audioRevT); MUS.audioRevN = 0; clearTimeout(MUS.stallT);
+    MUS.internalPause = true;        /* 직접 멈춤 — 잠금화면 ⏸·⏹ 모두 이 경로로 자동 재개 없음 */
     var c = CH[MUS.ch];
     if (MUS.kind === 'yt'){ try { if (MUS.player && MUS.ytReady) MUS.player.pauseVideo(); } catch (e){} }
     else { var au = mAudio(); if (au){ try { au.pause(); } catch (e){} } }
     MUS.on = false; msState('paused'); paintMusic();
     if (c) setNow(MUS.title, c.ic + ' ' + c.nm + ' · 멈춤', MUS.art);
     clearTimeout(MUS.reviveT); MUS.reviveN = 0;
+    setTimeout(function(){ MUS.internalPause = false; }, 150);
     setTimeout(function(){ if (!musicBusy()) wakeKick(); }, 800);   /* 🎵 음악을 끄면 호출어 대기 복귀 */
   }
   function musResume(){
     MUS_PEND = false;
     MUS_WANT.want = true; MUS.reviveN = 0; clearTimeout(MUS.reviveT);
+    saveMusicState();
     wakeQuiet();
     var c = CH[MUS.ch];
     if (!c){ musStart('top'); return; }
@@ -13325,6 +13402,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
   function musStop(){
     MUS_PEND = false;
     MUS_WANT.want = false;
+    clearTimeout(MUS.audioRevT); MUS.audioRevN = 0; clearTimeout(MUS.stallT);
+    MUS.internalPause = true;
     ytHardStop(); hlsDestroy();
     var au = mAudio();
     if (au){ try { au.pause(); au.removeAttribute('src'); au.load(); } catch (e){} }
@@ -13335,7 +13414,26 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     paintMusic();
     saveMusicState();
     clearTimeout(MUS.reviveT); MUS.reviveN = 0;
+    setTimeout(function(){ MUS.internalPause = false; }, 150);
     setTimeout(function(){ if (!musicBusy()) wakeKick(); }, 800);   /* 🎵 음악을 끄면 호출어 대기 복귀 */
+  }
+  /* 🔁 2027-01-02 — 전환시 OFF: 다른 앱으로 가는 순간(화면 숨김·페이지 이탈) 바로 멈춥니다.
+     돌아와도 대표님이 ▶ 를 누르기 전에는 스스로 켜지 않습니다 (재생 의사 want=false 로 기억·저장). */
+  function bgPauseOnLeave(){
+    try {
+      if (bgKeepOn()) return;
+      if (!MUS_WANT.want && !MUS.on && !MUS_PEND) return;   /* 이미 멈춰 있으면 그대로 */
+      clearTimeout(MUS.audioRevT); MUS.audioRevN = 0; clearTimeout(MUS.stallT); clearTimeout(MUS.reviveT);
+      MUS.internalPause = true;
+      MUS_PEND = false; MUS_WANT.want = false;
+      if (MUS.kind === 'yt'){ try { if (MUS.player && MUS.ytReady) MUS.player.pauseVideo(); } catch (e){} }
+      var au = mAudio(); if (au){ try { au.pause(); } catch (e){} }
+      MUS.on = false; msState('paused'); paintMusic();
+      var c = CH[MUS.ch];
+      if (c) setNow(MUS.title, c.ic + ' ' + c.nm + ' · 멈춤', MUS.art);
+      saveMusicState();
+      setTimeout(function(){ MUS.internalPause = false; }, 200);
+    } catch (e){}
   }
   function musStep(dir){
     dir = (dir === -1) ? -1 : 1;
@@ -13488,15 +13586,19 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
 
   (function initMusic(){
     restoreMusicState();
+    bgKeepPaint();
     var vol = document.getElementById('mVol'); if (vol) vol.value = String(Math.round(MUS.vol * 100));
     var au = mAudio();
     if (au){
       au.volume = MUS.vol;
-      au.addEventListener('playing', function (){ MUS.on = true; MUS.playAfter = 0; MUS.reconnectAt = 0; msState('playing'); paintMusic(); msPosition(); });
-      au.addEventListener('timeupdate', function (){ if (!au.paused) msPosition(); });
+      au.addEventListener('playing', function (){ MUS.on = true; MUS.playAfter = 0; MUS.reconnectAt = 0; clearTimeout(MUS.stallT); msState('playing'); paintMusic(); msPosition(); });
+      au.addEventListener('timeupdate', function (){ if (!au.paused){ msPosition(); if (au.readyState >= 3) clearTimeout(MUS.stallT); } });
       au.addEventListener('pause', function (){
-        if (MUS.kind === 'radio' || MUS.kind === 'local'){ MUS.on = false; paintMusic(); }
+        if (MUS.kind === 'radio' || MUS.kind === 'local'){ MUS.on = false; paintMusic(); msState('paused'); }
       });
+      /* 🎵 2027-01-02 — 라이브 스트림 멈칫(stalled·waiting) 재연결 가드 (직접 정지·통화 중·OFF 에서는 미발동) */
+      au.addEventListener('waiting', musStreamWait);
+      au.addEventListener('stalled', musStreamWait);
       au.addEventListener('error', function (){
         if (MUS.kind !== 'radio') return;
         var rc = CH[MUS.ch]; if (!rc) return;
@@ -13522,7 +13624,8 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
        · 화면 복귀(visibilitychange·focus·pageshow)와 첫 터치에서 끊김 없이 이어서 나오게 합니다.
        · 유튜브는 정지 상태면 다시 재생, 라디오는 끊긴 스트림을 새로 연결, 내장 음원은 멈춰 있으면 다시 재생. */
     function resumeAudio(){
-      if (V.on) return;                       /* 비서와 통화(마이크) 중에는 건드리지 않습니다 */
+      if (V.on || musicMicBusy()) return;     /* 비서와 통화(마이크) 중에는 건드리지 않습니다 */
+      if (!bgKeepOn()) return;                /* 🔁 전환시 OFF — 돌아와도 ▶ 를 누르기 전에는 켜지 않습니다 */
       if (MUS_PEND && !MUS_WANT.want){ pendAttempt(); return; }
       if (!MUS_WANT.want) return;
       MUS.reviveN = 0; clearTimeout(MUS.reviveT);
@@ -13575,7 +13678,9 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     }
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible') wake();
+      else if (!bgKeepOn()) bgPauseOnLeave();     /* 🔁 전환시 OFF — 다른 앱 가는 즉시 정지 */
     });
+    window.addEventListener('pagehide', function(){ if (!bgKeepOn()) bgPauseOnLeave(); });
     window.addEventListener('focus', wake);
     window.addEventListener('pageshow', wake);
     /* 자동재생이 막힌 경우 — 화면 복귀 뒤 첫 터치에서 바로 이어서 재생 */
@@ -13636,8 +13741,9 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
       if (MUS.kind === 'yt'){ try { if (MUS.player && MUS.ytReady) MUS.player.pauseVideo(); } catch (e){} }
       else { var a = mAudio(); if (a && !a.paused){ try { a.pause(); } catch (e){} } }
       MUS.on = false; paintMusic();
-    }    function revive(){
+    }    function revive(force){
       if (!MUS_WANT.want || MUS.internalPause) return;
+      if (!force && !bgKeepOn()) return;     /* 🔁 전환시 OFF — 스스로 되살리지 않습니다 (통화 종료 직후만 예외) */
       var c = CH[MUS.ch]; if (!c) return;
       /* ── 유튜브 ── */
       if (MUS.kind === 'yt'){
@@ -13681,10 +13787,11 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     function tick(){
       if (!visible()) return;                  /* 화면이 가려진 동안은 건드리지 않습니다 — 돌아오면 wake() 가 켭니다 */
       if (liveTalking()){ holdForTalk(); return; }
+      var wasTalk = holdTalk;
       if (holdTalk){ holdTalk = false; blockedN = 0; ytMiss = 0; }   /* 통화 끝 — 아래에서 바로 이어서 재생 */
       if (!MUS_WANT.want) return;
       var now = Date.now(); if (now - last < 900) return; last = now;
-      revive();
+      revive(wasTalk);
     }
     setInterval(tick, 1200);
     document.addEventListener('visibilitychange', function(){
@@ -13698,16 +13805,18 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     resolve: function (q, prefer){ return musResolve(q, prefer); },
     search: function (q){ return musSearchPlay(q); },
     want: function (){ return !!MUS_WANT.want; },
+    bgKeep: function (v){ if (v === undefined) return bgKeepOn(); MUS_BG.keep = !!v; bgKeepSave(); bgKeepPaint(); return bgKeepOn(); },
+    micBusy: function (v){ try { if (v === undefined) return musicMicBusy(); V.on = !!v; return musicMicBusy(); } catch (e){ return false; } },
     start: function (k){ return musStart(k); },
-    stop: musStop, step: musStep, toggle: musToggle,
+    stop: musStop, pause: musPause, resume: musResume, step: musStep, toggle: musToggle,
     stopIntent: function (q){ return musicStopIntent(q); },
     state: function (){
       var p = MUS.player, st = null, vd = null;
       try { if (p && MUS.ytReady){ st = p.getPlayerState(); vd = p.getVideoData(); } } catch (e){}
       return { ch: MUS.ch, idx: MUS.idx, on: MUS.on, kind: MUS.kind, title: MUS.title, sub: MUS.sub,
-               want: !!MUS_WANT.want, pending: !!MUS_PEND,
+               want: !!MUS_WANT.want, pending: !!MUS_PEND, bgKeep: bgKeepOn(), internalPause: !!MUS.internalPause,
                ytReady: MUS.ytReady, ytState: st, media: vd, vol: MUS.vol,
-               audio: (function (){ var a = mAudio(); return a ? { ready: a.readyState, paused: a.paused, t: a.currentTime } : null; })() };
+               audio: (function (){ var a = mAudio(); return a ? { ready: a.readyState, paused: a.paused, t: a.currentTime, loop: !!a.loop, src: a.currentSrc || a.src || '' } : null; })() };
     }
   };
 
@@ -13717,6 +13826,12 @@ img.oneic{width:16px;height:16px;border-radius:5px;vertical-align:-3px;display:i
     var pv = document.getElementById('mPrev'); if (pv) pv.addEventListener('click', function (){ musStep(-1); });
     var st = document.getElementById('mStop'); if (st) st.addEventListener('click', function (){ musStop(); toast('🎵 음악을 껐습니다'); });
     var ls = document.getElementById('mList'); if (ls) ls.addEventListener('click', function (){ sheetToggle(); });
+    var bg = document.getElementById('mBg');
+    if (bg) bg.addEventListener('click', function (){
+      MUS_BG.keep = !bgKeepOn();
+      bgKeepSave(); bgKeepPaint();
+      toast(bgKeepOn() ? '🔁 다른 앱을 봐도 음악이 계속 납니다' : '⏸ 다른 앱으로 전환하면 음악이 멈춥니다');
+    });
     var cv = document.getElementById('mCover'); if (cv) cv.addEventListener('click', function (){ sheetToggle(); });
     var vo = document.getElementById('mVol');
     if (vo) vo.addEventListener('input', function (){
